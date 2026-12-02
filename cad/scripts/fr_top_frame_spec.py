@@ -1,9 +1,9 @@
-r"""Pure-data dimensional contract shared by the top-frame casting and drawing.
+r"""Pure-data dimensional contract shared by the top-frame weldment and drawing.
 
 PURE DATA, no SolidWorks/COM imports.  ``build_fr_top_frame`` imports the marked-
 dimension NAME map, notes and the machined-surface geometry from here;
 ``draw_fr_top_frame`` keeps exactly ``DRAWING_DIMENSIONS`` and imports the rest of
-the casting's plan geometry from ``build_fr_top_frame`` for its view math.
+the frame's plan geometry from ``build_fr_top_frame`` for its view math.
 
 2026-08-02 rederive (ch30 px measurement anchored on the 394x224 column pitch
 + GT bundle rescale + ch19 closeups): the ring absorbed the old top-crossbar
@@ -17,52 +17,35 @@ stay physical millimetres, each owned nominal the exact decimal of its
 printed inch value; stations other subsystems own (the knife line, the
 summing axis, the keeper fit-up) flow through unsnapped.
 
-Owner ruling 2026-11-10 (#2333, option a): the frame is a one-off gray-iron
-sand casting (ASTM A48 CLASS 25B) poured from a 3D-printed pattern and
-machined on its seats only.  Machined: the faced top and underside planes;
-the four corner-boss tops; the two west bosses' keeper reliefs (owner ruling
-2026-11-11, #1038, K5: ``KEEPER_BOSS_RELIEF_FROM_SOCKET``); the edge breaks
-bordering those faced planes (cut
-after facing, the stock covers the edge on the pattern); the tube sockets,
-cap recesses and their mouth chamfers; the gooseneck bore and its mouth
-chamfer; the set-screw tap and its spot face; the cross-screw counterbores,
-clearance holes and far-wall taps; the hanger holes, dowel reams and
-knockouts; and the keeper taps transferred at assembly.  The drafted walls,
-rims, barrels and boss bottoms, and the edge breaks between two of them,
-stay as cast.  The registry row (``cad/config/parts/fr-top-frame.yaml``)
-carries the material and process.
+Owner ruling 2026-12-02 (Pedro, #3891, Q18 option A): the frame is a welded
+1018 fabrication of nine pieces (``WELDMENT_ITEMS``): four corner bosses
+from round bar, the front, rear and west rails milled to their T from flat
+bar, the crossbar with its four gussets from one flat, and the east rail
+with its hub and set-screw boss from square bar.  Each piece is milled
+before welding, the frame is welded, stress relieved at an outside shop
+(Q22 a) and then machined on its seats: the faced top and underside planes;
+the four corner-boss tops; the two west bosses' keeper reliefs (owner
+ruling 2026-11-11, #1038, K5: ``KEEPER_BOSS_RELIEF_FROM_SOCKET``); the edge
+breaks bordering those faced planes; the tube sockets, cap recesses and
+their mouth chamfers; the gooseneck bore and its mouth chamfer; the
+cross-screw counterbores, clearance holes and far-wall taps; the hanger
+holes, dowel reams and knockouts; and the keeper taps transferred at
+assembly.  The walls milled before welding carry no draft.  The registry
+row (``cad/config/parts/fr-top-frame.yaml``) carries the material and
+process.
 
-Owner rulings B1-B6 and D1-D6 (#2333, 2026-11-10) make the model the casting:
+The earlier casting rulings that still describe the welded frame:
 
-* B1, draft: every drag face takes ``DRAFT_DEG``.  Added draft (the nominal
-  at the face's end far from the faced top, the wall thickening toward the
-  top) on the rail webs, the crossbar web and side walls, the plan gussets,
-  junction lands, hub rib, hub V-gussets and the set-screw boss's side walls.
-  Taken-out draft (the nominal on the faced top plane) on the corner-boss
-  barrels.  Machined faces take none.
-* D1: the faces B1 does not name take their draft taken out
-  (``DRAFT_TAKEN_OUT_ON_UNNAMED_FACES``): both .32 flange rims, with the
-  hub-rib and junction-land strips flush with them, and the set-screw boss
-  face keep their nominal on the faced top; the hub boss barrel keeps its
-  Ø1.18 on the underside plane.
-* B2: every printed dimension with an as-cast end carries ``AS_CAST_BAND``
-  natively; machined-to-machined dimensions keep the title block.
+* B2 (#2333): every printed dimension with an end the welding can move
+  carries ``AS_WELDED_BAND`` natively; machined-to-machined dimensions keep
+  the title block.
 * B3: the four corner-boss tops are machined seats (``SURFACE_FINISHES``).
 * B4: the set-screw boss runs the full rail height, flush with the faced top.
-* B5: datum D, the crossbar's median plane, stays as cast.
-* B6: the casting is set up on native datum targets E1-E3 (boss bottoms),
-  F1-F2 (rear lower barrels) and G1.
-* D2: G1 stands on the west rear lower barrel and the hole table's origin
-  is the F-G (west, rear) corner.  The socket coordinates are basic under
-  a two-tier position, printed as two single-segment frames; the hanger
-  holes leave the table for the socket axes.
+* B5: datum D is the crossbar's median plane, its width ±.03.
 * D3: each rail web's median plane holds ``RAIL_WEB_POSITION_ZONE`` to its
   socket axes (datum B, the four-socket pattern).
-* D4: added draft prints +1°/-0, taken-out draft ±1°
-  (``DRAFT_ADDED_DEVIATIONS_DEG``, ``DRAFT_TAKEN_OUT_DEVIATIONS_DEG``).
 * D5: the cross-screw counterbore floors stand .62 from the socket axis
   (``fr_frame_attachment_spec.TOP_SCREW_SEAT_Z``).
-* D6: the socket position's upper tier is ``SOCKET_PATTERN_LOCATION_ZONE``.
 
 Main's delegated ruling 2026-11-11 (#2333): each corner boss's Ø1.77 barrel
 on the faced top holds ``BOSS_POSITION_ZONE`` to the socket pattern
@@ -124,7 +107,7 @@ IN = 25.4
 #
 # The stations and diameters the cut surfaces sit at. They live in the spec (not
 # in ``build_fr_top_frame``) because a surface-finish symbol on the sheet has to be
-# provenance-checked against the very face spec the casting authors -- see
+# provenance-checked against the very face spec the part authors -- see
 # ``_drawing_contract``'s drawing-surface-finish-provenance rule. Everything
 # else about the plan geometry stays in the build script.
 FRONT_COLUMN_Z = FRAME_FRONT_COLUMN_Z  # -112.014
@@ -141,7 +124,7 @@ HANGER_CROSSBAR_WIDTH_PLACES = 2
 FLANGE_THICKNESS_MM = 8.128  # .32 final top flange, including the faced right rail top
 FLANGE_THICKNESS_PLACES = 2
 BOSS_ABOVE = 4.572  # .18 boss proud of the rail top (corner-crop step)
-BOSS_DIA = 44.958  # 1.77 user ruling 2026-10-10: all four upper/lower bosses, as cast
+BOSS_DIA = 44.958  # 1.77 user ruling 2026-10-10: all four upper/lower bosses; 1-3/4 bar as bought lands in its ±.03
 # Owner ruling 2026-11-11 (#1038, question 3, option K5) amends that Ø1.77
 # ruling on the two WEST (fulcrum-side) bosses only: at the .300 station
 # pitch the MHA-CH-07 keepers stand 5.715 further out per side, and their
@@ -150,11 +133,10 @@ BOSS_DIA = 44.958  # 1.77 user ruling 2026-10-10: all four upper/lower bosses, a
 # step: a pass across the rail, square to it, that removes the proud .18 of
 # the barrel inboard of a straight chord.  Its floor IS the faced top, one
 # plane with it, because each foot's outboard end rests there (the foot tips
-# stand 4.19 / 3.18 inside the barrels' cast edges).  The casting pattern is
-# unchanged (all four
-# barrels are still cast Ø1.77): a cast-in flat would carry its own draft,
-# ±.03 band and position zone, which the foot margin cannot pay at this
-# depth, and would change the pattern print.
+# stand 4.19 / 3.18 inside the barrels' edges).  All four barrels stay the
+# Ø1.77 bar: a flat milled on the boss before welding would carry the
+# weld's ±.03 band and position zone, which the foot margin cannot pay at
+# this depth.
 # The chord stands .67 from the socket axis toward mid-rail, machined to
 # machined, so the title block's .XX holds it (the east bosses are not cut).
 # ``build_fr_top_frame`` proves the foot, the tap and the wall the step
@@ -188,14 +170,22 @@ KEEPER_RELIEF_CALLOUT = (
 )
 BORE_DIA = COLUMN_SOCKET_DIAMETER
 # Every rail's web thickness, centred on its centreline (the keeper plan of
-# MHA-CH-00 draws the west rail's web faces from it).  As cast it prints
-# .51 ±.03 on the faced underside, its median held to the socket axes by
-# RAIL_WEB_POSITION_ZONE (owner rulings B2 and D3, #2333); the keeper and
-# cross-tap walls are proved at those limits (build_fr_top_frame).
-WEB_T = 12.954  # .51 user ruling: retain loose bands plus realistic deep-drill wander
+# MHA-CH-00 draws the west rail's web faces from it).  It prints .60 ±.03,
+# its median held to the socket axes by RAIL_WEB_POSITION_ZONE (owner rulings
+# B2 and D3, #2333); the keeper and cross-tap walls are proved at those
+# limits (build_fr_top_frame).  The web was .51 on the drafted casting, where
+# the 2° the web gained toward the top left the MHA-CH-07 keeper's 2-56 tap
+# drill .0767 of wall; milled plumb from bar it left .043, under rule 17's
+# .060 floor.  Owner ruling #3891 Q52 A (Pedro, 2026-12-02): all three rail
+# webs .60.
+WEB_T = 15.24  # .60
+# The crossbar's web keeps .51: Q52 widened the rails only, and the crossbar
+# pockets either side of its web stay wide enough for an end mill carrying
+# the R.12 root.
+CROSSBAR_WEB_T = 12.954  # .51
 CAP_RECESS_FLOOR_Y = HALF_H + BOSS_ABOVE - CAP_RECESS_DEPTH  # 6.5151
 # The cross-screw and set-screw taps share one axis plane, the attachment's
-# TOP_SCREW_Y in the casting's frame: .72 below the rail top, .90 below the
+# TOP_SCREW_Y in the frame's own axes: .72 below the rail top, .90 below the
 # boss top, both on the .XX grid (machinist review: the mid-plane's .7185
 # has no .XX station).
 SCREW_AXIS_Y = TOP_SCREW_Y - TOP_FRAME_MID_Y  # -0.0381
@@ -215,66 +205,41 @@ GOOSENECK_BORE_DIA_PLACES = 4
 # the bore runs RING_HEIGHT + HUB_BOSS_DROP (build_fr_top_frame's HubBoss).
 HUB_BOSS_DROP = 7.874  # .31 boss bottom local -26.1239
 
-# --- As-cast band and draft (owner rulings B1-B3, D1, D4; #2333) ---------------
+# --- As-welded band (owner ruling B2, #2333; #3891 Q18 A) ---------------------
 #
-# B2: a printed dimension with an as-cast end prints this symmetric band,
-# authored on its model dimension (``_drawing_tolerances``); every proof that
-# reads an as-cast limit charges it.  B1: drag faces take 2°.
-# Owner ruling 2026-11-10 (#2333, D4): where the draft is added the angle
-# prints +1°/-0 (a wall only ever thickens toward the top), where it is taken
-# out ±1° (the faced-top outline is nominal).  Every proof uses the angle
-# extreme that binds it.
-AS_CAST_BAND = 0.762  # ±.03
-DRAFT_DEG = 2.0
-DRAFT_ADDED_DEVIATIONS_DEG = (1.0, 0.0)  # (upper, lower)
-DRAFT_TAKEN_OUT_DEVIATIONS_DEG = (1.0, 1.0)  # (upper, lower) magnitudes
-DRAFT_DEG_MIN = DRAFT_DEG - DRAFT_TAKEN_OUT_DEVIATIONS_DEG[1]  # 1°
-DRAFT_DEG_MAX = DRAFT_DEG + DRAFT_TAKEN_OUT_DEVIATIONS_DEG[0]  # 3°
-DRAFT_ADDED_DEG_MIN = DRAFT_DEG - DRAFT_ADDED_DEVIATIONS_DEG[1]  # 2°
-DRAFT_TAN = tan(radians(DRAFT_DEG))
-DRAFT_ANGLE_PLACES = 0
-# Owner ruling 2026-11-10 (#2333, D1): the faces B1 leaves unnamed -- the .32
-# flange's outer and window rims with the hub-rib and junction-land strips
-# flush with them, the hub boss barrel and the set-screw boss face -- take
-# their draft TAKEN OUT: each keeps its nominal on the faced plane it meets
-# (the hub barrel's Ø1.18 on the underside).  ``build_fr_top_frame`` models
-# and proves this sense only, and refuses the other.
-DRAFT_TAKEN_OUT_ON_UNNAMED_FACES = True
+# A printed dimension with an end the welding can move (a face of one piece
+# to a face of another, or to a seat machined after welding) prints this
+# symmetric band, authored on its model dimension (``_drawing_tolerances``);
+# every proof that reads such a limit charges it.  The pieces are milled
+# square before welding: no face carries draft.
+AS_WELDED_BAND = 0.762  # ±.03
 
 # Stations the removed rail sections cut at.  The model stands each section's
-# as-cast widths on construction lines at these stations, so the dimension a
+# as-welded widths on construction lines at these stations, so the dimension a
 # section imports lands on the profile it cuts (``draw_fr_top_frame`` cuts
 # E-E and M-M at the first and holds H-H to the second).
 SIDE_SECTION_Z = -56.0
 RAIL_SECTION_X = 44.4
 
-# --- Cast datum targets (owner rulings B6 and D2, #2333) ----------------------
-#
-# The casting is fixtured on six cast points for its first cut: E1-E3 on three
-# corner-boss bottoms, F1 and F2 on the two rear barrels' rear generators and
-# G1 on the rear-west barrel's west generator.  A barrel target stands this
-# far over the boss bottom, mid-height on the band that hangs below the
-# faced underside (the cross-screw counterbore opens the barrel above it);
-# a boss-bottom target this far from its socket axis, mid-width on the
-# bottom's ring.  Both print BASIC at DATUM_TARGET_PLACES.
-# ``build_fr_top_frame.CAST_DATUM_TARGETS`` places the six.
-DATUM_TARGET_BARREL_HEIGHT = 3.302  # .13
-DATUM_TARGET_BOTTOM_RADIUS = 16.002  # .63
-DATUM_TARGET_PLACES = 2
-
 # --- Gooseneck set-screw boss (east-rail hub) ---------------------------------
 #
 # User ruling 2026-10-12 (option (a), no jam nut): the MHA-FR-VN-52 square-head
-# cup-point set screw that pinches the gooseneck's bare leg enters the hub through a cast
-# boss on the hub pad's outer face, spot-faced square to the tap. The spot
-# face starts the thread square on a machined face (the head stands proud of
-# it: the cup point bites the post first); it prints .XX from the bore axis
-# the screw pinches across.  Owner ruling B4 (#2333): the boss runs the full
-# rail height, flush with the faced top, and its cast face (taken-out draft,
-# nominal at the top) stands .95 from the bore axis, .12 over the spot face.
+# cup-point set screw that pinches the gooseneck's bare leg enters the hub
+# through a boss on the hub pad's outer face, spot-faced square to the tap.
+# The spot face starts the thread square on a machined face (the head stands
+# proud of it: the cup point bites the post first).  Owner ruling B4 (#2333):
+# the boss runs the full rail height, flush with the faced top, and its face
+# stands .95 from the bore axis, .12 over the spot face.  #3891 Q47 default
+# A: the tap and the spot face are cut on the east-rail piece before welding
+# (on end it stands 7.85, under the mill's 17.0 daylight; the welded frame
+# would stand 17.35), so the bore drilled after welding finds them where the
+# welding left the piece: the spot face and the boss face print their
+# distance from the bore axis with ``HUB_SET_FROM_AXIS_BAND``, the piece's
+# ±.01 plus the as-welded ±.03.
 HUB_SET_SPOT_FROM_AXIS = 21.082  # .83
 HUB_SET_SPOT_PLACES = 2
-HUB_SET_BOSS_FROM_AXIS = 24.13  # .95 cast face at the faced top
+HUB_SET_BOSS_FROM_AXIS = 24.13  # .95 boss face at the faced top
+HUB_SET_FROM_AXIS_BAND = 1.016  # ±.04
 HUB_SET_SPOT_DIA = 9.906  # .39 clears the 1/4 square head's 8.98 diagonal at its .XX minimum
 HUB_SET_BOSS_W = 18.034  # .71 along the rail, centred on the tap (spot land: build)
 SET_SCREW_THREAD = "1/4-20"
@@ -294,7 +259,7 @@ def _sag(radius: float) -> float:
 # cut-to-length #10-24 plain hex bolt (MHA-SM-VN-52). Its SAE washer bears on
 # the FACED top plane; the block's top seat bears on the FINISHED
 # underside. Owner ruling 2026-10-24 (T+H3): each MHA-SM-VN-53 dowel
-# PRESSES into this soft casting, into a blind ream cut from the faced
+# PRESSES into the welded 1018 crossbar, into a blind ream cut from the faced
 # underside, with a knockout drilled up from the ream's bottom on its drawn
 # axis to the faced top, its coaxiality the title block's implied ±.005
 # (drawing-guidelines.md rule 16, a pressed dowel needs a way out; the
@@ -377,7 +342,7 @@ HANGER_X = -15.0
 # plate grows .25 at its FRONT end only (6.00 -> 6.25), so the front knife
 # mount stands 6.35 further out and the rear one stays: each station is its
 # trunnion's mid-length off the summing axis, 82.55 + 10.86 and
-# 76.20 + 10.86.  The crossbar's cast pockets do not move.
+# 76.20 + 10.86.  The crossbar's pockets do not move.
 HEX_Z_MID_FRONT = 93.41
 HEX_Z_MID_REAR = 87.06
 STUD_Z_FRONT = SUMMING_Z - HEX_Z_MID_FRONT  # -90.322
@@ -458,34 +423,28 @@ HANGER_PIN_HOLE_DEPTH_MAX = HANGER_PIN_HOLE_DEPTH + max(HANGER_PIN_HOLE_DEPTH_BA
 # carries them, and MHA-CH-00's fit-up check (the shaft slides freely
 # through both keeper bores) accepts the 0.04 seat zone the keeper stack
 # spends (owner ruling 2026-11-20 (Pedro), #1659 option B).
-# Owner rulings B6, D2, D3 and D6 (#2333): the four tube sockets (datum B, the 4X
-# pattern) are located BASIC from the casting's target frame E|F|G by a
-# two-tier position (two single-segment frames: drawing-guidelines.md allows
-# no composite frame), the pattern within Ø.06 of the cast datums and the
-# sockets among themselves within Ø.010 to the faced underside A; each rail
-# web's median plane stands within .06 of its socket-axis line (⌖.06|A|B).
-# Main's delegated ruling 2026-11-11 (#2333): each corner boss's Ø1.77
-# barrel on the faced top stands within Ø.06 of its own socket
-# (⌖Ø.06|A|B).  The cast targets F and G touch the barrels 1.56 under the
-# faced top, where a 2° ±1° barrel's radius runs ±.042, so the sockets'
-# Ø.06 to E|F|G alone does not hold a barrel to its socket; this frame is
-# the offset the wall and keeper-foot stacks charge between the two
+# Owner ruling D3 (#2333): the four tube sockets (datum B, the 4X pattern)
+# hold their mutual location within Ø.010 to the faced underside A, BASIC
+# 15.512 by 8.820 among themselves (the hole table counts from the rear-west
+# socket's axis); each rail web's median plane stands within .06 of its
+# socket-axis line (⌖.06|A|B).  Owner rulings B6, D2 and D6 located the
+# pattern on the casting's own targets E|F|G as well; the welded frame has
+# no such surfaces (#3891 Q18 A), so that tier is gone.  Main's delegated
+# ruling 2026-11-11 (#2333): each corner boss's Ø1.77 barrel on the faced
+# top stands within Ø.06 of its own socket (⌖Ø.06|A|B), the offset the wall
+# and keeper-foot stacks charge between the two
 # (build_fr_top_frame._SOCKET_BARREL_OFFSET).
 GEOMETRIC_TOLERANCES_IN: dict[str, str] = {
     "knife-hanger crossbar centring": ".010",
     "knife-hanger press ream perpendicularity": ".001",
-    "tube socket pattern location": ".06",
-    "tube socket pattern refinement": ".010",
+    "tube socket pattern position": ".010",
     "rail web position": ".06",
     "corner boss position": ".06",
 }
 GEOMETRIC_TOLERANCES_MM: dict[str, float] = {
     key: float(value) * IN for key, value in GEOMETRIC_TOLERANCES_IN.items()
 }
-SOCKET_PATTERN_LOCATION_ZONE = GEOMETRIC_TOLERANCES_MM["tube socket pattern location"]
-SOCKET_PATTERN_REFINEMENT_ZONE = GEOMETRIC_TOLERANCES_MM[
-    "tube socket pattern refinement"
-]
+SOCKET_PATTERN_ZONE = GEOMETRIC_TOLERANCES_MM["tube socket pattern position"]
 RAIL_WEB_POSITION_ZONE = GEOMETRIC_TOLERANCES_MM["rail web position"]
 BOSS_POSITION_ZONE = GEOMETRIC_TOLERANCES_MM["corner boss position"]
 HANGER_CROSSBAR_CENTER_ZONE = float(
@@ -549,7 +508,7 @@ HANGER_KNOCKOUT_ENTRY_DEPTH = (
 # air, from the underside to the faced top at the grip's far limit, 36.63,
 # its cut a ~14 D run from the shallowest ream; a jobber #51 (3/4 in
 # flute) falls short, so the shop's tool is a taper-length #51 pecked in
-# the cast iron, 2 in flute and 3-3/4 in overall (Cleveland HSS taper
+# the 1018 crossbar, 2 in flute and 3-3/4 in overall (Cleveland HSS taper
 # length, MSC Direct 63725519:
 # https://www.mscdirect.com/product/details/63725519), its flutes clearing
 # the whole depth.
@@ -603,18 +562,19 @@ HANGER_KNOCKOUT_CALLOUT_BELOW = "MHA-SM-VN-53 KNOCKOUT"
 # terms): the thread is full only where its major circle lies wholly in metal,
 # so the bore's sag across the hole is lost, and so is the one-pitch entry
 # chamfer; the flat spot face loses none. The spot face sits at the near end
-# of its .XX band, the 33/64 drill at the title block's DRILLED HOLES limit.
+# of its ±.04 band (Q47), the 33/64 drill at the title block's DRILLED HOLES
+# limit.
 GOOSENECK_BORE_DIA_MIN = GOOSENECK_BORE_DIA
 GOOSENECK_BORE_DIA_MAX = GOOSENECK_BORE_DIA + DRILL_OVERSIZE  # 13.198, .5196
 _GOOSENECK_BORE_RADIUS_MAX = GOOSENECK_BORE_DIA_MAX / 2.0
 SET_SCREW_THREAD_TERMS = {
     "spot face from bore axis at its minimum": HUB_SET_SPOT_FROM_AXIS
-    - printed_band_mm(HUB_SET_SPOT_PLACES, unit=UNIT),
+    - HUB_SET_FROM_AXIS_BAND,
     "bore radius at its maximum": -_GOOSENECK_BORE_RADIUS_MAX,
     "bore sag across the thread": -_sag(_GOOSENECK_BORE_RADIUS_MAX),
     "one-pitch entry chamfer": -SET_SCREW_PITCH,
 }
-SET_SCREW_FULL_THREAD_MIN = sum(SET_SCREW_THREAD_TERMS.values())  # 12.14
+SET_SCREW_FULL_THREAD_MIN = sum(SET_SCREW_THREAD_TERMS.values())  # 11.38
 SET_SCREW_FULL_THREAD_NOMINAL = (
     HUB_SET_SPOT_FROM_AXIS
     - GOOSENECK_BORE_DIA / 2.0
@@ -638,14 +598,14 @@ if GOOSENECK_SLIP_MIN <= 0.0:
         "over the tube's largest mill OD; the leg would not slide"
     )
 # The 3/4 in MHA-FR-VN-52 still reaches the leg at the worst case: the spot
-# face at the far end of its .XX band, the leg at its smallest OD pushed
+# face at the far end of its ±.04 band, the leg at its smallest OD pushed
 # against the bore's far wall at its largest.  One pitch of thread-start
 # margin keeps the head off the spot face when the cup point bites.
 SET_SCREW_REACH_MAX = (
     HUB_SET_SPOT_FROM_AXIS
-    + printed_band_mm(HUB_SET_SPOT_PLACES, unit=UNIT)
+    + HUB_SET_FROM_AXIS_BAND
     - (TUBE_DIA_MIN - _GOOSENECK_BORE_RADIUS_MAX)
-)  # 15.29
+)  # 16.05
 if SET_SCREW_REACH_MAX >= SET_SCREW_LENGTH - SET_SCREW_PITCH:
     raise AssertionError(
         f"MHA-FR-VN-52 needs {SET_SCREW_REACH_MAX:.2f} mm from the spot face to "
@@ -672,7 +632,7 @@ SET_SCREW_TORQUE_MAX_NM = 1.0
 # grade.
 #
 # * The four tube-socket bores take the MHA-FR-03 columns on a match-fitted close
-#   hand-slip; a cast bore wall cannot hold that fit and would score the tube.
+#   hand-slip; an unmachined bore wall cannot hold that fit and would score the tube.
 # * The four cap-recess floors carry no finish: each MHA-FR-VN-54 cap seats on
 #   its tube end (build_fr_frame_assembly asserts it), 1.5 mm above the floor,
 #   so the recess only clears the cap skirt.
@@ -729,19 +689,14 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "WebProfile": {"SideWebT", "FrWebT"},
     # The rail height is the same finished thickness as the grip: the web
     # ring's own depth, printed in the geometry front view as a reference.
-    # One draft angle prints per owner-ruling-D4 band, on sheet 7's elevation:
-    # the web ring's for the faces B1 adds draft to, the upper boss barrels'
-    # for the faces B1/D1 take it out of (the top flange's own angle, the
-    # same 2° ±1°, is not printed a second time).
-    "WebRing": {"RingHeight", "WebRingDraft"},
+    "WebRing": {"RingHeight"},
     "TopFlange": {"FlangeT"},
     "Crossbar": {"HangerGrip"},
-    # DStation: datum D's median from the G plane (owner ruling D2).
+    # DStation: datum D's median from the west (A3-A4) socket axes.
     "BarProfile": {"BarWidth", "GussetRunE", "LandEndW", "DStation"},
     "BarPocketProfile": {"PocketLength", "PocketFromSocket", "CrossbarWebT"},
     "BarPockets": {"PocketDepth"},
     "BossUpProfile": {"C0Dia"},
-    "BossesUpper": {"BossesUpperDraft"},
     "BossesLower": {"BossBelowTop"},
     "BoreProfile": {"B0X", "B0Z", "B0Dia"},
     "CounterboreRearProfile": {"CB1Dia"},
@@ -771,10 +726,10 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "HangerPinHoles": {"HangerPinHoleDepth"},
 }
 
-# Owner ruling B2 (#2333): the model dimensions with an as-cast end.  The
-# build authors ``AS_CAST_BAND`` on each (``_drawing_tolerances``), printed
-# at the dimension's own places.
-AS_CAST_DIMENSIONS: dict[str, tuple[str, ...]] = {
+# Owner ruling B2 (#2333): the model dimensions with an end the welding can
+# move.  The build authors ``AS_WELDED_BAND`` on each
+# (``_drawing_tolerances``), printed at the dimension's own places.
+AS_WELDED_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "OuterProfile": ("SideFlangeWidth", "FrFlangeWidth"),
     "WebProfile": ("SideWebT", "FrWebT"),
     "TopFlange": ("FlangeT",),
@@ -788,24 +743,13 @@ AS_CAST_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "HubBossProfile": ("HubDia",),
     "HubBoss": ("HubBossDrop",),
     "RibProfile": ("RibWidth",),
-    "SetBossProfile": ("SetBossWidth", "SetBossFace"),
+    "SetBossProfile": ("SetBossWidth",),
     "TRootFillets": ("RootR",),
 }
-# Owner ruling 2026-11-10 (#2333, D4): each drafted feature's own draft-angle
-# dimension and the band it prints, (upper, lower) magnitudes in degrees.
-# The set-screw boss is one extrude: its B1-added side walls set its band,
-# which its D1 taken-out face then holds inside its own ±1°.
-DRAFT_ANGLE_DIMENSIONS: dict[str, tuple[str, tuple[float, float]]] = {
-    "WebRing": ("WebRingDraft", DRAFT_ADDED_DEVIATIONS_DEG),
-    "HubRib": ("HubRibDraft", DRAFT_ADDED_DEVIATIONS_DEG),
-    "Crossbar": ("CrossbarDraft", DRAFT_ADDED_DEVIATIONS_DEG),
-    "BarPockets": ("BarPocketsDraft", DRAFT_ADDED_DEVIATIONS_DEG),
-    "HubGussetPlate": ("HubGussetPlateDraft", DRAFT_ADDED_DEVIATIONS_DEG),
-    "SetBoss": ("SetBossDraft", DRAFT_ADDED_DEVIATIONS_DEG),
-    "TopFlange": ("TopFlangeDraft", DRAFT_TAKEN_OUT_DEVIATIONS_DEG),
-    "BossesUpper": ("BossesUpperDraft", DRAFT_TAKEN_OUT_DEVIATIONS_DEG),
-    "BossesLower": ("BossesLowerDraft", DRAFT_TAKEN_OUT_DEVIATIONS_DEG),
-    "HubBoss": ("HubBossDraft", DRAFT_TAKEN_OUT_DEVIATIONS_DEG),
+# #3891 Q47 default A: the set-screw boss face, cut on the east-rail piece
+# before welding, from the gooseneck bore drilled after it.
+HUB_SET_FROM_AXIS_DIMENSIONS: dict[str, tuple[str, ...]] = {
+    "SetBossProfile": ("SetBossFace",),
 }
 
 
@@ -837,11 +781,10 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "FrFlangeWidth": 2,
     },
     "WebProfile": {"SideWebT": 2, "FrWebT": 2},
-    "WebRing": {"RingHeight": HANGER_GRIP_PLACES, "WebRingDraft": DRAFT_ANGLE_PLACES},
+    "WebRing": {"RingHeight": HANGER_GRIP_PLACES},
     "TopFlange": {"FlangeT": FLANGE_THICKNESS_PLACES},
     "Crossbar": {"HangerGrip": HANGER_GRIP_PLACES},
     "BossUpProfile": {"C0Dia": 2},
-    "BossesUpper": {"BossesUpperDraft": DRAFT_ANGLE_PLACES},
     "BossesLower": {"BossBelowTop": 2},
     "BoreProfile": {"B0Dia": 3},
     "CounterboreRearProfile": {"CB1Dia": 2},
@@ -853,7 +796,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     },
     "BarPocketProfile": {"PocketLength": 2, "PocketFromSocket": 2, "CrossbarWebT": 2},
     # The pocket is the .XXX grip less the .32 flange: it prints the grip's
-    # places, and its as-cast band prints at them.
+    # places, and its as-welded band prints at them.
     "BarPockets": {"PocketDepth": HANGER_GRIP_PLACES},
     "HubGussetPlateProfile": {"GussetT": 2},
     "HubGussetProfile": {"GussetSpan": 2},
@@ -902,12 +845,12 @@ for _feature, _dimensions in DRAWING_PRECISION.items():
 # own contract, instead of as a literal in the drawing script.  Keyed by the
 # recipe's own dimension label.
 DRAWING_REFERENCE_PRECISION: dict[str, int] = {
-    # Sheet 2, GEOMETRY: the overall envelope (as-cast ends, references), the
-    # faced top's rim break in H-H and the crossbar flange's thickness in
+    # Sheet 2, GEOMETRY: the overall envelope (as-welded ends, references),
+    # the faced top's rim break in H-H and the crossbar flange's thickness in
     # M-M, a reference to the rails' own FlangeT.  Every other size on that
-    # sheet is a model dimension with its ±.03 (AS_CAST_DIMENSIONS).
-    "overall casting width": 2,
-    "overall casting depth": 2,
+    # sheet is a model dimension with its ±.03 (AS_WELDED_DIMENSIONS).
+    "overall width": 2,
+    "overall depth": 2,
     "top rim chamfer": 2,
     "crossbar flange thickness": FLANGE_THICKNESS_PLACES,
     # Sheet 3, HOLES-SOCKETS: hole stations baseline from the socket axes (X
@@ -941,7 +884,7 @@ DRAWING_REFERENCE_PRECISION: dict[str, int] = {
     "keeper relief step from socket axis": KEEPER_BOSS_RELIEF_PLACES,
     # Sheet 5, HUB-SET-SCREW: hub station, set-tap axis, gusset ramp and the
     # removed set-screw boss section K-K (spot face, thread run; the boss
-    # face prints its as-cast .95 on sheet 6's DETAIL J).
+    # face prints its .95 on sheet 6's DETAIL J).
     # The hub station is the summing axis's (SUMMING_Z): it flows through.
     "hub from left front socket": 3,
     "set screw axis from rail top": 2,
@@ -952,9 +895,6 @@ DRAWING_REFERENCE_PRECISION: dict[str, int] = {
     # grip and ream depth are imported; the ream's station from the screw
     # axis is measured.
     "dowel hole from hanger axis": HANGER_PIN_X_PLACES,
-    # Sheet 7, CAST-DATUMS: the datum targets' BASIC locations.
-    "boss bottom target from socket axis": DATUM_TARGET_PLACES,
-    "barrel target above boss bottom": DATUM_TARGET_PLACES,
 }
 
 # Use the canonical printed-band reader, not the unrounded inch grades.
@@ -988,14 +928,9 @@ KEEPER_TAP_DRILL_WANDER_DEG = 0.3
 # wall is judged (``build_fr_top_frame``).
 DRILL_DRIFT_PER_MM = tan(radians(KEEPER_TAP_DRILL_WANDER_DEG))  # 0.00524
 # The keeper's 2-56 receiver wall in the rail web (build_fr_top_frame's
-# KEEPER_TAP_DRILL_WALL_MARGIN) with the lug centre charged at MHA-CH-00's
-# printed .114 ±.004 is .0767 at the 2° minimum added draft, under the .080
-# target and over the .060 floor: accepted at .076, the .0767 floored to
-# the .001 reading unit (delegated ruling 2026-11-24 (Main), precedent:
-# owner ruling 2026-11-01 (thin walls accepted as minor); no owner number
-# changed, #2144 (rulings.md D15); RV-14). The added draft's
-# callout states this held wall.
-KEEPER_TAP_WALL_ACCEPTED_MM = 0.076 * IN
+# KEEPER_TAP_DRILL_WALL_MARGIN), with the lug centre charged at MHA-CH-00's
+# printed .114 ±.004, holds rule 17's .080 target in the .60 web (#3891 Q52
+# default A); the drafted casting's .0767 (RV-14) is gone with the draft.
 # The knockout's offset from its ream.  The print locates each knockout on
 # its ream only by the drawn common axis (owner ruling 2026-10-27: no method
 # note, no frame), so its real worst case is the title block's implied zero
@@ -1026,13 +961,13 @@ if HANGER_KNOCKOUT_PUNCH_LAND_MIN <= 0.0:
 # MHA-FR-00 carries the corner match marks).
 # User rulings 2026-10-14 and 2026-10-18 (aesthetics; exception RV-04): the
 # base's 1/16 in x 45 general break (printed at the base rim break's one
-# place, 1.6) overrides the title block's 0.25 max break on the convex casting
+# place, 1.6) overrides the title block's 0.25 max break on the convex
 # edges the model chamfers; hole, bore, counterbore, tap and slot mouths keep
 # the title-block break (the counterbore and tap walls are proved without a
-# chamfer).  Owner ruling 2026-11-07 rescopes the note to the convex cast
-# edges where the .06 break fits, the ones the views show chamfered.  The
-# edges under a knife seat, beside the hub boss or on a shelf too narrow at
-# the as-cast limits
+# chamfer).  Owner ruling 2026-11-07 rescopes the note to the convex edges
+# where the .06 break fits, the ones the views show chamfered.  The edges
+# under a knife seat, beside the hub boss or on a shelf too narrow at the
+# as-welded limits
 # (build_fr_top_frame._external_edge_breaks: the front crossbar side
 # bottoms, the four gusset hypotenuse bottoms, the crossbar flange's
 # underside edges, the hub rib's inner bottom, the V-gusset ramp edges and
@@ -1041,26 +976,62 @@ if HANGER_KNOCKOUT_PUNCH_LAND_MIN <= 0.0:
 # title block's .010 break applies, so no edge reads SHARP anywhere and
 # nothing is noted.  Each row stays within the 64 characters the unnumbered
 # first row printed on sheet 3 (EDGE_NOTE_XY).
-# Owner ruling 2026-10-18 (exception RV-02, #1625): the cast inside corners
-# the model leaves sharp (window corners, flange junctions) take the casting's
-# own root radius at most; the R.12 T-roots are dimensioned (the "UNLESS
-# NOTED").  No geometry change.  Owner audit 2026-11-29 (inside-corner
-# seats): note 2 names CAST corners only, so the machined corners (the cap
-# recesses' floors, build_fr_top_frame.CAP_RECESS_FLOOR_CORNER_R_MAX) take
-# the title block's INSIDE CORNERS R.040 MAX, and the cross-screw
-# counterbores' floors print their own limit (COUNTERBORE_FLOOR_CORNER_*).
+# The casting's inside-corner note (R.12 MAX on the cast window corners and
+# flange junctions, RV-02) is gone with the casting (#3891 Q18 A): those
+# corners are weld joints now, sized by their weld symbols (sheet 7), the
+# milled T-roots carry their dimensioned R.12, and every other machined
+# corner takes the title block's INSIDE CORNERS R.040 MAX or its own limit
+# (the cap recesses' floors, build_fr_top_frame.CAP_RECESS_FLOOR_CORNER_R_MAX;
+# the cross-screw counterbores' floors, COUNTERBORE_FLOOR_CORNER_*).
 # #290: the 1/16 in break is non-functional
 # stock relief, so it prints .06 at .XX with the model on it (Main's
 # fleet-wide ruling; it supersedes B6's .063): every clearance that charges
 # its leg holds at .06 + .01 (build_fr_top_frame.EDGE_BREAK_PRINTED_MAX).
 EDGE_CHAMFER = 1.524  # .06 legs
-INSIDE_CORNER_R_MAX = 3.048  # .12
 _EDGE_CHAMFER_TEXT = render_number(
     EDGE_CHAMFER / IN, UNIT, DRAWING_REFERENCE_PRECISION["top rim chamfer"]
 )
-DRAWING_NOTES = (
-    f"1. CONVEX CAST EDGES {_EDGE_CHAMFER_TEXT} X 45° WHERE SHOWN.\n"
-    f"2. CAST INSIDE CORNERS R{render_number(INSIDE_CORNER_R_MAX / IN, UNIT, 2)} MAX UNLESS NOTED."
+DRAWING_NOTES = f"CONVEX EDGES {_EDGE_CHAMFER_TEXT} X 45° WHERE SHOWN."
+
+# --- Weldment (owner rulings 2026-12-02, #3891: Q18 A nine pieces of 1018,
+# Q21 process-neutral welding, Q22 a outside stress relief, Q23 one drawing
+# with the pieces as items, AWS A2.4 symbols and a general weld note) -------
+#
+# Sheet 7's item table: each piece's quantity and the 1018 cold-finished bar
+# it is cut from (``cad/config/shop-equipment/stock-to-order.toml``).  Cut
+# lengths: a front/rear rail reaches its two bosses' copes on the 15.512
+# pitch (14.57 corner to corner), the west and east rails theirs on the
+# 8.820 (7.68), the crossbar runs between the two rail lands with a .40
+# tongue into each (8.12), and a boss stands 1.93 before its top is faced
+# (1.69 + .18 + .06); each takes a saw allowance.
+WELDMENT_TABLE_TITLE = "ITEMS"
+WELDMENT_TABLE_HEADER = ("ITEM", "QTY", "DESCRIPTION", "1018 CF STOCK")
+WELDMENT_ITEMS: tuple[tuple[str, str, str, str], ...] = (
+    ("1", "4", "CORNER BOSS", "Ø1-3/4 X 2.00"),
+    ("2", "2", "FRONT AND REAR RAIL", "1-1/2 X 2 X 14.75"),
+    ("3", "1", "WEST RAIL", "1-1/2 X 2 X 7.85"),
+    ("4", "1", "CROSSBAR WITH 4 GUSSETS", "2 X 2-1/2 X 8.25"),
+    ("5", "1", "EAST RAIL WITH HUB", "2 X 2 X 7.85"),
+)
+# Each joint's AWS A2.4 symbol (owner ruling Q23): J1, a rail's coped end on
+# its boss's barrel, eight places, a 3/16 fillet all around (web, flange,
+# top and underside; the facing after welding leaves at least 1/8 of it on
+# the faced planes); J2, the crossbar's .40 tongue in its rail land and the
+# gusset feet along the land, two places, a 3/16 bevel groove from the top
+# and from the underside, flush with both faced planes.  The loads are the
+# instrument's own weight and the knife and keeper forces, a few pounds:
+# the sizes are the smallest that fuse 1018 this thick without a crater,
+# and keep the heat, and so the distortion, low.
+WELD_FILLET_SIZE = "3/16"
+WELD_GROOVE_DEPTH = "3/16"
+WELD_JOINT_COUNTS = {"J1": "8X", "J2": "2X"}
+# The general weld note (rule 7: a spec, never a method): the weld metal's
+# strength, the stress relief the owner ruled (Q22 a) and Harvey's tip 5:
+# the drawing says the final sizes are taken after welding.
+WELD_NOTES = (
+    "1. WELD METAL 70 KSI MIN (ER70S-6 OR EQUAL). WELD SIZES MIN.\n"
+    "2. STRESS RELIEVE 1100-1250 °F, 1 HR PER INCH, 1 HR MIN.\n"
+    "3. DIMENSIONS APPLY AFTER WELDING AND STRESS RELIEF."
 )
 # Owner audit 2026-11-29 (inside-corner seats): each cross-screw
 # counterbore's floor corner stays inside the MHA-FR-VN-53 head's radial air
