@@ -283,6 +283,7 @@ part_metadata(
         ("dt_cone_pivot_post_pieces", "SLEEVE_LENGTH_PLACES"), ("dt_cone_pivot_post_pieces", "CROSS_BORE_PLACES"),
         ("dt_cone_pivot_post_pieces", "PLUG_LENGTH_PLACES"), ("dt_cone_pivot_post_pieces", "SOCKET_PLACES"),
         ("dt_cone_pivot_post_pieces", "SOCKET_FLOOR_PLACES"), ("dt_cone_pivot_post_notes", "BUILT_UP_PERMISSION_NOTE"),
+        "MOUNT_HOLE_CALLOUT_PLACES", "MOUNT_CBORE_DEPTH_PLACES",
     ),
 )
 
@@ -521,6 +522,12 @@ CRANK_BOSS_FACES = requirement(
     # pair bound by its bands (no single plane).
     **_size_requirement("face_pair", {"length": ("CRANK_BOSS_LENGTH", "CrankBossLen"), "station": ("CRANK_BOSS_NORTH_FACE", "CrankBossStartZ")}),
 )
+# The mounting holes' diameters print in the Hole Wizard callout at
+# MOUNT_HOLE_CALLOUT_PLACES and the counterbore depth at
+# MOUNT_CBORE_DEPTH_PLACES (RV-02); only the stations follow the plan's
+# MountWestX/MountEastX dimensions.
+_HOLE_PLACES = cone.MOUNT_HOLE_CALLOUT_PLACES
+_CBORE_DEPTH_PLACES = cone.MOUNT_CBORE_DEPTH_PLACES
 for _side, _x, _dim in (("west", -cone.ATTACHMENT_X, "MountWestX"), ("east", cone.ATTACHMENT_X, "MountEastX")):
     _name = f"mount_{_side}"
     requirement(
@@ -528,10 +535,10 @@ for _side, _x, _dim in (("west", -cone.ATTACHMENT_X, "MountWestX"), ("east", con
         requirements=("dia", "thru", "station"), fields={
             "at": ([_x, cone.BLOCK_HEIGHT, 0.0], ("ATTACHMENT_X", "BLOCK_HEIGHT")), "axis": ([0.0, -1.0, 0.0], ("__frame__",)),
             "process": ("drill", (("_drawing_hole_callout", "add_native_hole_callout"),)),
-            "dia": (_drilled_band(cone.ATTACHMENT_THRU_DIA, _P[_dim], unit=cone.UNIT), ("ATTACHMENT_THRU_DIA", "UNIT", ("_drawing_hole_callout", "add_native_hole_callout"))),
+            "dia": (_drilled_band(cone.ATTACHMENT_THRU_DIA, _HOLE_PLACES, unit=cone.UNIT), ("ATTACHMENT_THRU_DIA", "UNIT", ("_drawing_hole_callout", "add_native_hole_callout"))),
             "nominal_dia": (cone.ATTACHMENT_THRU_DIA, ("ATTACHMENT_THRU_DIA",)), "thru": (True, (("draw_dt_cone_pivot_post", "build"),)),
             "station": (_band(_x, _P[_dim], unit=cone.UNIT), ("ATTACHMENT_X", "UNIT")), "station_nominal": (_x, ("ATTACHMENT_X",)),
-        }, precision={"dia": _P[_dim], "station": _P[_dim]},
+        }, precision={"dia": _HOLE_PLACES, "station": _P[_dim]},
     )
     requirement(
         f"{_name}_counterbore", kind="counterbore", faces=(
@@ -540,10 +547,10 @@ for _side, _x, _dim in (("west", -cone.ATTACHMENT_X, "MountWestX"), ("east", con
         ),
         requirements=("dia", "depth", "floor_corner_r_max"), fields={
             "parent": (_name, (("draw_dt_cone_pivot_post", "build"),)),
-            "dia": (_band(cone.ATTACHMENT_CBORE_DIA, _P[_dim], unit=cone.UNIT), ("ATTACHMENT_CBORE_DIA", "UNIT")), "nominal_dia": (cone.ATTACHMENT_CBORE_DIA, ("ATTACHMENT_CBORE_DIA",)),
-            "depth": (_band(cone.ATTACHMENT_CBORE_DEPTH, _P[_dim], unit=cone.UNIT), ("ATTACHMENT_CBORE_DEPTH", "UNIT")), "depth_ref": (cone.ATTACHMENT_CBORE_DEPTH, ("ATTACHMENT_CBORE_DEPTH",)),
+            "dia": (_band(cone.ATTACHMENT_CBORE_DIA, _HOLE_PLACES, unit=cone.UNIT), ("ATTACHMENT_CBORE_DIA", "UNIT")), "nominal_dia": (cone.ATTACHMENT_CBORE_DIA, ("ATTACHMENT_CBORE_DIA",)),
+            "depth": (_band(cone.ATTACHMENT_CBORE_DEPTH, _CBORE_DEPTH_PLACES, unit=cone.UNIT), ("ATTACHMENT_CBORE_DEPTH", "UNIT")), "depth_ref": (cone.ATTACHMENT_CBORE_DEPTH, ("ATTACHMENT_CBORE_DEPTH",)),
             "floor_corner_r_max": (MOUNT_CBORE_CORNER_R_MAX, ("MOUNT_CBORE_CORNER_R_MAX", "MOUNT_CBORE_CORNER_NOTE")),
-        }, precision={"dia": _P[_dim], "depth": _P[_dim]},
+        }, precision={"dia": _HOLE_PLACES, "depth": _CBORE_DEPTH_PLACES},
     )
 # The collar thrust face's station stands above the section's upper (north
 # face) extension line, clear of the plan's callouts on the left and the

@@ -178,6 +178,21 @@ def test_mounting_hole_callouts_cite_their_split_helper_owner() -> None:
         )
 
 
+def test_mounting_hole_bands_follow_the_callout_places_not_the_stations() -> None:
+    """The callout prints the counterbore Ø.453 at three places (RV-02), so
+    its band is .448-.458, not the stations' two-place .440-.460 around .45."""
+    from _feature_requirements import requirements_for
+
+    assert (spec.MOUNT_HOLE_CALLOUT_PLACES, spec.MOUNT_CBORE_DEPTH_PLACES) == (3, 2)
+    requirements = requirements_for(drawing)
+    for name in ("mount_west", "mount_east"):
+        counterbore = requirements[f"{name}_counterbore"]
+        low, high = counterbore.fields["dia"][0]
+        assert (round(low / 25.4, 4), round(high / 25.4, 4)) == (0.448, 0.458)
+        assert counterbore.precision == {"dia": 3, "depth": 2}
+        assert requirements[name].precision["dia"] == 3
+
+
 def _landscape_sheet() -> tuple[object, tuple]:
     from _layout_geometry import DrawableRegion
     from _drawing_types import DRAWING_TEMPLATES, DrawingLayout
