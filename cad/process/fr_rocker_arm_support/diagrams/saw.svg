@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 1.5 px/mm (38 px/in), side B up as Setup 4 left it (+Y away from the FOOT, which is toward you). Left, plan from above: the outline 192.02 x 177.8; pocket B 165.1 square, corners R6.35; the cavity slot between the cavity wall (127 square, corners R12.7) and the boss (its web ledge 107.95 square, its uncut block 101.6 square); the four tabs 6.35 wide across the slot, pinwheel, 25.4 off each side's middle (-Y wall at X +25.4, +X wall at Y +25.4, +Y wall at X -25.4, -X wall at Y -25.4); the four 1-2-3 blocks on end (1 x 2 in up), dashed, under the slant rim at the corners. The junior hacksaw's blade (6 in, tools-hand.toml junior-hacksaw; frame not drawn) down the slot against the -X wall at its tab. Right, section along X at Y -25.4 through that tab, from the front: the bench, the blocks (in front of this section, dashed) 76.2 up, the side A slant face level on them (the slab's 7.5 deg tilt about X does not show in this section), the frame's end bars 46.8 thick here, the web 12.7, the boss 76.2 thick hanging 61.5 over a rag, the tab 2.79 high on the slot's floor, the blade beside it. -->
+  <!-- Hand picture, to scale at 1.5 px/mm (38 px/in), side B up as Setup 4 left it (+Y away from the FOOT, which is toward you). Left, plan from above: the outline 192.02 x 177.8; pocket B 165.1 square, corners R6.35; the cavity slot between the cavity wall (127 square, corners R12.7) and the boss (its web ledge 107.95 square, its uncut block 101.6 square); the four tabs 6.35 wide across the slot, pinwheel, 25.4 off each side's middle (-Y wall at X +25.4, +X wall at Y +25.4, +Y wall at X -25.4, -X wall at Y -25.4); the four 1-2-3 blocks on end (1 x 2 in up), dashed, under the slant rim at the corners. The junior hacksaw's blade (6 in, tools-hand.toml junior-hacksaw; frame not drawn) down the slot against the -X wall at its tab. Right, section along X at Y -25.4 through that tab, from the front: the bench, the blocks (in front of this section, dashed) 76.2 up, the side A slant face level on them (the slab's 7.5 deg tilt about X does not show in this section), the frame's end bars 46.8 thick here, the web 12.7, the boss 76.2 thick, its lower face 58.3 above the bench at its middle, a jack screw of the set (fixtures.jack-screw-set-hhip-3900-0266, 2.25-3.375 in) under it just touching (schematic, Ø15), the tab 2.79 high on the slot's floor, the blade beside it. -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
   <text class="title" x="20" y="22">Op 290: saw the four tabs, side B up on four 1-2-3 blocks on end (to scale, 38 px/in)</text>
   <!-- Plan. -->
@@ -31,7 +31,8 @@
   <rect class="fixture-table" x="400" y="380" width="340" height="20"/>
   <rect class="hidden" x="418.3" y="265.7" width="38.1" height="114.3" fill="none"/>
   <rect class="hidden" x="663.7" y="265.7" width="38.1" height="114.3" fill="none"/>
-  <rect class="fixture-support" x="490" y="372" width="140" height="8"/>
+  <rect class="clamp" x="552" y="300" width="16" height="80"/>
+  <rect class="clamp" x="546" y="290" width="28" height="10"/>
   <rect class="part-kept" x="416.0" y="195.5" width="20.2" height="70.2"/>
   <rect class="part-kept" x="683.8" y="195.5" width="20.2" height="70.2"/>
   <rect class="part-kept" x="436.2" y="221.1" width="28.55" height="19.0"/>
@@ -50,8 +51,11 @@
   <text class="label" x="404" y="170">tab</text>
   <line class="leader" x1="420" y1="174" x2="470" y2="236"/>
   <circle class="leader-dot" cx="470" cy="236" r="2"/>
-  <text class="label" x="510" y="336">rag under the boss</text>
-  <line class="leader" x1="560" y1="342" x2="560" y2="372"/>
+  <text class="label" x="578" y="322">jack screw,</text>
+  <text class="label" x="578" y="338">just touching</text>
+  <text class="label" x="578" y="354">the boss</text>
+  <line class="leader" x1="576" y1="334" x2="570" y2="340"/>
+  <circle class="leader-dot" cx="570" cy="340" r="2"/>
   <text class="label" x="400" y="420">blocks on end (in front, dashed): side A's slant face</text>
   <text class="label" x="400" y="436">lies on them at the four corners</text>
   <line class="leader" x1="440" y1="410" x2="437" y2="390"/>

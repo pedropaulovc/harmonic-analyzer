@@ -712,15 +712,15 @@ tool = "hacksaw"
 drilling = "none"
 sizing = "other"
 uses = ["files"]
-instruction = "Jacks back, nuts off; lift the frame and boss straight off the studs. Set it side B up on four 1-2-3 blocks on end, one under the slant rim near each corner, the boss hanging over a rag. Saw the four tabs (and any skin marked at Op 280) with the junior hacksaw down the slot against the cavity wall; the boss drops out. File each stub flush with the wall and its chamfer, smooth file, strokes along the wall."
-diagram = { file = "diagrams/saw.svg", alt = "To scale. Plan from above, side B up: the frame on four 1-2-3 blocks on end under its slant rim near the corners, the boss inside the cavity held by four tabs, the junior hacksaw's blade down the slot against the −X cavity wall at its tab, its stroke along the wall. Section along X through that tab: the blocks on the bench, the boss hanging over a rag, the blade in the slot beside the tab." }
-inspection = "At each of the four places a fingernail drawn along the cavity wall catches no step, and the lower rim's chamfer runs through."
+instruction = "Jacks back, nuts off; lift the frame and boss off the studs. Side B up on four 1-2-3 blocks on end under the slant rim's corners; a jack screw of the set under the boss's middle, run up to just touch. Junior hacksaw down the slot against the cavity wall: the four tabs (and any skin marked at Op 280). Lift the frame off the boss. File each stub flush with the wall and its chamfer, smooth file, along the wall."
+diagram = { file = "diagrams/saw.svg", alt = "To scale. Plan from above, side B up: the frame on four 1-2-3 blocks on end under its slant rim near the corners, the boss inside the cavity held by four tabs, the junior hacksaw's blade down the slot against the −X cavity wall at its tab, its stroke along the wall. Section along X through that tab: the blocks on the bench, a jack screw under the boss's middle just touching it, the blade in the slot beside the tab." }
+inspection = "A fingernail along the wall at each tab catches no step; the lower rim's chamfer runs through."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Micrometer on the web at four places round the cavity."
+instruction = "Calipers on the web at four places round the cavity."
 inspection = "Web {{cad.web_plus_z_thickness_min_in:.3dot}}–{{cad.web_plus_z_thickness_max_in:.3dot}} at each."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.web_plus_z_thickness_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.web_plus_z_thickness_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -728,8 +728,8 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "First file the step where the two outline passes meet round the mid-plane flush, smooth file, strokes along the face; on the foot underside leave it as smooth as the milled face. Then the two end faces' foot edges (along the foot's width; not the top edges): scribe {{cad.rim_chamfer_leg_in:.2dot}} from the edge on the end face and on the foot (height gauge on the surface plate), file the chamfer to both lines."
-inspection = "Each leg filed to its scribed line, the line just split: leg {{cad.rim_chamfer_leg_min_in:.2dot}}–{{cad.rim_chamfer_leg_max_in:.2dot}} along the end face and along the foot (calipers' depth rod from the uncut face beyond the chamfer). If a leg is short: file on to the line."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rim_chamfer_leg_band_mm}}" }]
+inspection = "Each leg filed to its scribed line, the line just split, on the end face and on the foot. If a line still shows whole: file on to it."
+gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.rim_chamfer_leg_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
