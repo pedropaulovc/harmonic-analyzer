@@ -540,3 +540,12 @@ name = "320 grit aluminium-oxide sandpaper sheets"
 kind = "abrasive_sheet"
 status = "to_order"
 cite = ["cad/config/parts/dt-crank-handle.yaml finish"]
+
+# MHA-DT-34's finish (bright turned, clear lacquer) is put on after its skim
+# with MHA-DT-08, on that part's traveler.
+[consumables.clear-lacquer-spray-rustoleum-1906830]
+name = "Rust-Oleum Specialty Lacquer spray, clear gloss, 11 oz (1906830)"
+kind = "lacquer"
+make = "Rust-Oleum"
+status = "to_order"
+cite = ["cad/config/parts/dt-crank-handle-ferrule.yaml finish", "https://www.rustoleum.com/product-catalog/consumer-brands/specialty/lacquer-spray (Specialty Lacquer Spray, 1906830 gloss clear)"]

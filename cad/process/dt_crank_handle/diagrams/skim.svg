@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above, to scale at 150 px/in: the stub Setup 2 left in the 4-jaw, a spigot turned on its end to the counterbore's size C, .30 long, its shoulder faced square. The handle on the spigot, MHA-DT-34 bonded on its tenon; the MT3 dead centre's cone through the ferrule's hole in the bore's mouth at the tenon's end; the sharp-nose tool skimming the ferrule from its free end toward the oak's shoulder; the brass to come off hatched. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 6: the ferrule skimmed with the handle (to scale)</text>
+  <rect class="clamp" x="20" y="44.31" width="120" height="46"/>
+  <rect class="clamp" x="20" y="249.69" width="120" height="46"/>
+  <rect class="fixture-vise" x="-6" y="24.31" width="26" height="291.38"/>
+  <text class="label-on-clamp" x="24" y="60.31">4-jaw</text>
+  <path class="part-kept" d="M17 90.31L188 90.31L188 136.18L233 136.18L233 203.82L188 203.82L188 249.69L17 249.69Z"/>
+  <path class="part-kept" d="M188 119.75L191.3 112.79L194.6 111.08L197.9 110.67L201.2 110.44L204.5 110.23L207.8 110.02L211.1 109.83L214.4 109.64L217.7 109.46L221 109.29L224.3 109.13L227.6 108.98L230.9 108.83L234.2 108.7L237.5 108.57L240.8 108.46L244.1 108.35L247.4 108.25L250.7 108.16L254 108.08L257.3 108.01L260.6 107.95L263.9 107.89L267.2 107.85L270.5 107.81L273.8 107.78L277.1 107.76L280.4 107.75L283.7 107.75L287 107.78L290.3 107.84L293.6 107.93L296.9 108.05L300.2 108.21L303.5 108.39L306.8 108.61L310.1 108.86L313.4 109.14L316.7 109.46L320 109.8L323.3 110.18L326.6 110.59L329.9 111.04L333.2 111.51L336.5 112.02L339.8 112.56L343.1 113.14L346.4 113.75L349.7 114.39L353 115.06L356.3 115.77L359.6 116.51L362.9 117.29L366.2 118.1L369.5 118.95L372.8 119.83L376.1 120.75L379.4 121.7L382.7 122.69L386 123.71L389.3 124.78L392.6 125.87L395.9 127.01L399.2 128.18L402.5 129.39L405.8 130.64L409.1 131.93L412.4 133.25L415.7 134.51L419 135.66L422.3 136.72L425.6 137.67L428.9 138.53L432.2 139.3L435.5 139.98L438.8 140.56L442.1 141.06L445.4 141.47L448.7 141.79L452 142.03L455.3 142.18L458.6 142.25L461.9 142.19L465.2 141.92L468.5 141.43L471.8 140.7L475.1 139.73L478.4 138.51L481.7 137.01L485 135.2L488 147.65L518 147.65L518 192.35L488 192.35L485 204.8L481.7 202.99L478.4 201.49L475.1 200.27L471.8 199.3L468.5 198.57L465.2 198.08L461.9 197.81L458.6 197.75L455.3 197.82L452 197.97L448.7 198.21L445.4 198.53L442.1 198.94L438.8 199.44L435.5 200.02L432.2 200.7L428.9 201.47L425.6 202.33L422.3 203.28L419 204.34L415.7 205.49L412.4 206.75L409.1 208.07L405.8 209.36L402.5 210.61L399.2 211.82L395.9 212.99L392.6 214.13L389.3 215.22L386 216.29L382.7 217.31L379.4 218.3L376.1 219.25L372.8 220.17L369.5 221.05L366.2 221.9L362.9 222.71L359.6 223.49L356.3 224.23L353 224.94L349.7 225.61L346.4 226.25L343.1 226.86L339.8 227.44L336.5 227.98L333.2 228.49L329.9 228.96L326.6 229.41L323.3 229.82L320 230.2L316.7 230.54L313.4 230.86L310.1 231.14L306.8 231.39L303.5 231.61L300.2 231.79L296.9 231.95L293.6 232.07L290.3 232.16L287 232.22L283.7 232.25L280.4 232.25L277.1 232.24L273.8 232.22L270.5 232.19L267.2 232.15L263.9 232.11L260.6 232.05L257.3 231.99L254 231.92L250.7 231.84L247.4 231.75L244.1 231.65L240.8 231.54L237.5 231.43L234.2 231.3L230.9 231.17L227.6 231.02L224.3 230.87L221 230.71L217.7 230.54L214.4 230.36L211.1 230.17L207.8 229.98L204.5 229.77L201.2 229.56L197.9 229.33L194.6 228.92L191.3 227.21L188 220.25Z"/>
+  <path class="hidden" d="M188 136.18L239 136.18L239 203.82L188 203.82"/>
+  <path class="hidden" d="M239 157.93L472 157.93L479 170L472 182.07L239 182.07"/>
+  <text class="label" x="263" y="83">the handle, pushed on to the shoulder</text>
+  <line class="centre-line" x1="7" y1="170" x2="668" y2="170"/>
+  <rect class="part-rest" x="488" y="133.25" width="42" height="14.1"/>
+  <rect class="part-rest" x="488" y="192.65" width="42" height="14.1"/>
+  <rect class="part-removed" x="488" y="127.81" width="42" height="5.44"/>
+  <rect class="part-removed" x="488" y="206.75" width="42" height="5.44"/>
+  <path class="clamp" d="M497.09 170L519.09 157L567.09 152L567.09 188L519.09 183Z"/>
+  <text class="label" x="538" y="136">dead centre, waxed, through</text>
+  <text class="label" x="538" y="152">the ferrule's hole</text>
+  <path class="cutter" d="M524 206.75L533 230.75L533 290.75L514.25 284.75L495.5 290.75L495.5 230.75Z"/>
+  <line class="arrow" x1="570" y1="276.75" x2="520" y2="276.75"/>
+  <text class="label" x="238" y="320">sharp-nose tool: the ferrule to Ø{{cad.shoulder_dia_mm:in.2dot}}, up to the oak's shoulder</text>
+  <text class="label" x="558" y="80">MHA-DT-34</text>
+  <line class="leader" x1="554" y1="84" x2="518" y2="130.25"/>
+  <circle class="leader-dot" cx="518" cy="130.25" r="2"/>
+</svg>

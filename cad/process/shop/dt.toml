@@ -680,3 +680,12 @@ short = "320 paper"
 [tools.bench-grinder-duracraft-60650]
 description = "Bench grinder, 6 in"
 short = "bench grinder"
+# MHA-DT-08 bonds MHA-DT-34 on its tenon (inventory
+# consumables.epoxy-30-minute) and lacquers it after the skim (inventory
+# consumables.clear-lacquer-spray-rustoleum-1906830); both to buy.
+[tools.epoxy-30-minute]
+description = "30-minute epoxy, two-part"
+short = "30-minute epoxy"
+[tools.clear-lacquer-spray-rustoleum-1906830]
+description = "Rust-Oleum Specialty Lacquer spray, clear gloss (1906830)"
+short = "clear lacquer spray"

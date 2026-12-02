@@ -1,23 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
-  <!-- Hand picture: the handle in section, to scale at 230 px/in: blue tape (drawn as bands) round the tenon up to the shoulder and over the counterbore's mouth, a rolled strip of tape in the bore's tenon end; the grip's outside and the butt end's flat bare. -->
+  <!-- Hand picture: the handle in section, to scale at 230 px/in, MHA-DT-34 (grey) skimmed on its tenon: blue tape (drawn as bands) round the ferrule and over the counterbore's mouth, a rolled strip of tape in the ferrule's hole; the grip's outside and the butt end's flat bare. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="20" y="22">Setup 5: what the tape covers before the ink (to scale)</text>
+  <text class="title" x="20" y="22">Setup 7: what the tape covers before the ink (to scale)</text>
   <path class="part-kept" d="M110 115.73L114.22 115.73L118.43 115.73L122.65 115.73L126.87 115.73L131.08 115.73L135.3 115.73L139.52 115.73L143.73 115.73L147.95 115.73L152.17 115.73L156.38 93.92L160.6 96.64L164.82 98.98L169.03 101L173.25 102.7L177.47 104.13L181.68 105.29L185.9 106.19L190.12 106.84L194.33 107.26L198.55 107.44L202.77 107.43L206.98 107.31L211.2 107.11L215.42 106.82L219.63 106.43L223.85 105.96L228.07 105.39L232.28 104.72L236.5 103.96L240.72 103.11L244.93 102.16L249.15 101.11L253.37 99.96L257.58 98.71L261.8 97.35L266.02 95.89L270.23 94.32L274.45 92.64L278.67 90.96L282.88 89.33L287.1 87.74L291.32 86.18L295.53 84.67L299.75 83.2L303.97 81.77L308.18 80.38L312.4 79.03L316.62 77.72L320.83 76.44L325.05 75.21L329.27 74.01L333.48 72.85L337.7 71.72L341.92 70.64L346.13 69.59L350.35 68.58L354.57 67.6L358.78 66.67L363 65.76L367.22 64.9L371.43 64.07L375.65 63.27L379.87 62.51L384.08 61.79L388.3 61.1L392.52 60.45L396.73 59.83L400.95 59.24L405.17 58.69L409.38 58.18L413.6 57.7L417.82 57.25L422.03 56.84L426.25 56.46L430.47 56.12L434.68 55.81L438.9 55.54L443.12 55.29L447.33 55.09L451.55 54.91L455.77 54.77L459.98 54.67L464.2 54.6L468.42 54.56L472.63 54.55L476.85 54.56L481.07 54.58L485.28 54.6L489.5 54.64L493.72 54.69L497.93 54.74L502.15 54.81L506.37 54.88L510.58 54.96L514.8 55.06L519.02 55.16L523.23 55.27L527.45 55.39L531.67 55.52L535.88 55.66L540.1 55.81L544.32 55.97L548.53 56.14L552.75 56.32L556.97 56.51L561.18 56.7L565.4 56.91L569.62 57.13L573.83 57.35L578.05 57.59L582.27 57.83L586.48 58.09L590.7 58.35L594.92 58.62L599.13 58.9L603.35 59.2L607.57 60.24L611.78 63.02L616 72.95L616 227.05L611.78 236.98L607.57 239.76L603.35 240.8L599.13 241.1L594.92 241.38L590.7 241.65L586.48 241.91L582.27 242.17L578.05 242.41L573.83 242.65L569.62 242.87L565.4 243.09L561.18 243.3L556.97 243.49L552.75 243.68L548.53 243.86L544.32 244.03L540.1 244.19L535.88 244.34L531.67 244.48L527.45 244.61L523.23 244.73L519.02 244.84L514.8 244.94L510.58 245.04L506.37 245.12L502.15 245.19L497.93 245.26L493.72 245.31L489.5 245.36L485.28 245.4L481.07 245.42L476.85 245.44L472.63 245.45L468.42 245.44L464.2 245.4L459.98 245.33L455.77 245.23L451.55 245.09L447.33 244.91L443.12 244.71L438.9 244.46L434.68 244.19L430.47 243.88L426.25 243.54L422.03 243.16L417.82 242.75L413.6 242.3L409.38 241.82L405.17 241.31L400.95 240.76L396.73 240.17L392.52 239.55L388.3 238.9L384.08 238.21L379.87 237.49L375.65 236.73L371.43 235.93L367.22 235.1L363 234.24L358.78 233.33L354.57 232.4L350.35 231.42L346.13 230.41L341.92 229.36L337.7 228.28L333.48 227.15L329.27 225.99L325.05 224.79L320.83 223.56L316.62 222.28L312.4 220.97L308.18 219.62L303.97 218.23L299.75 216.8L295.53 215.33L291.32 213.82L287.1 212.26L282.88 210.67L278.67 209.04L274.45 207.36L270.23 205.68L266.02 204.11L261.8 202.65L257.58 201.29L253.37 200.04L249.15 198.89L244.93 197.84L240.72 196.89L236.5 196.04L232.28 195.28L228.07 194.61L223.85 194.04L219.63 193.57L215.42 193.18L211.2 192.89L206.98 192.69L202.77 192.57L198.55 192.56L194.33 192.74L190.12 193.16L185.9 193.81L181.68 194.71L177.47 195.87L173.25 197.3L169.03 199L164.82 201.02L160.6 203.36L156.38 206.08L152.17 184.27L147.95 184.27L143.73 184.27L139.52 184.27L135.3 184.27L131.08 184.27L126.87 184.27L122.65 184.27L118.43 184.27L114.22 184.27L110 184.27Z"/>
   <path class="hidden" d="M110 131.49L616 131.49M110 168.51L616 168.51"/>
   <path class="hidden" d="M616 98.13L537.8 98.13L537.8 201.87L616 201.87"/>
   <line class="centre-line" x1="90" y1="150" x2="636" y2="150"/>
-  <rect class="clamp" x="110" y="110.73" width="46" height="5"/>
-  <rect class="clamp" x="110" y="184.27" width="46" height="5"/>
+  <rect class="part-rest" x="91.6" y="93.65" width="64.4" height="21.62"/>
+  <rect class="part-rest" x="91.6" y="184.73" width="64.4" height="21.62"/>
+  <rect class="clamp" x="91.6" y="88.65" width="64.4" height="5"/>
+  <rect class="clamp" x="91.6" y="206.35" width="64.4" height="5"/>
   <rect class="clamp" x="616" y="98.13" width="5" height="103.73"/>
-  <rect class="clamp" x="110" y="131.49" width="46" height="37.03"/>
-  <text class="label" x="14" y="70">tape round the tenon</text>
-  <line class="leader" x1="100" y1="74" x2="124" y2="112.73"/>
-  <circle class="leader-dot" cx="124" cy="112.73" r="2"/>
-  <text class="label" x="14" y="240">tape plug in the bore</text>
-  <line class="leader" x1="100" y1="230" x2="126" y2="156"/>
-  <circle class="leader-dot" cx="126" cy="156" r="2"/>
+  <rect class="clamp" x="91.6" y="115.27" width="18.4" height="69.46"/>
+  <text class="label" x="8" y="60">tape round the ferrule</text>
+  <line class="leader" x1="70" y1="64" x2="105.6" y2="90.65"/>
+  <circle class="leader-dot" cx="105.6" cy="90.65" r="2"/>
+  <text class="label" x="8" y="250">tape plug in the ferrule's hole</text>
+  <line class="leader" x1="70" y1="238" x2="99.6" y2="156"/>
+  <circle class="leader-dot" cx="99.6" cy="156" r="2"/>
   <text class="label" x="506" y="276">tape over the counterbore's mouth</text>
   <line class="leader" x1="596" y1="264" x2="618" y2="180"/>
   <circle class="leader-dot" cx="618" cy="180" r="2"/>
-  <text class="label" x="310" y="34">bare: the grip, the shoulder's rim, the butt end's flat</text>
+  <text class="label" x="310" y="34">bare: the grip, the butt end's flat</text>
 </svg>

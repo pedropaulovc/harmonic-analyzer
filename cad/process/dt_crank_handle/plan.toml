@@ -8,9 +8,11 @@
 # waxed in the counterbore's mouth.
 # Order of manufacture: MHA-DT-34 (its N hole is read here for the tenon)
 # first; this handle; then MHA-DT-35, turned to the counterbore read here.
-# The ferrule and the cup are bonded on at assembly (MHA-DT-00 steps 7-7F),
-# after this sheet's finish: the drawing's finish masks the bore, the tenon
-# and the counterbore for those bonds.
+# This sheet bonds the ferrule on the tenon and skims it to its installed
+# Ø.49 with the handle on the lathe (MHA-DT-34 note 1), before the oak's
+# ebonize and varnish, then lacquers the brass (MHA-DT-34's finish). The butt
+# cup is bonded in at assembly (MHA-DT-00 step 7); the counterbore stays
+# bare for it.
 # - Setup 1, bench: a 3.75 piece sawn off the square.
 # - Setup 2, lathe, 4-jaw on the square, 2.90 out, .82 in the jaws, the butt
 #   end out, Z0 the faced butt end. While the piece is a stiff square: the
@@ -34,9 +36,14 @@
 #   thousandths off each other, is past the shoulder, where the wall is .10.
 # - Setup 4, bench: the #20 passed through by hand, edges broken, the sizes
 #   read.
-# - Setup 5, bench: the drawing's finish (P220, India ink, three coats of
-#   satin wiping varnish with P320 between; bore, tenon and counterbore
-#   masked).
+# - Setup 5, bench: MHA-DT-34 bonded on the tenon with 30-minute epoxy, the
+#   #20's waxed shank in the bore, 24 h.
+# - Setup 6, lathe: the handle back on the spigot, the dead centre in the
+#   bore's mouth at the tenon's end (through the ferrule's hole); the
+#   ferrule skimmed to Ø.49, flush with the oak's shoulder.
+# - Setup 7, bench: the drawing's finish (P220, India ink, three coats of
+#   satin wiping varnish with P320 between; bore, ferrule and counterbore
+#   masked), then the ferrule's clear lacquer.
 # The drawing's radii are references (the tangencies fix them); the profile
 # is accepted on its printed diameters at their stations. The counterbore's
 # diameter and depth are references: bored to them on the DRO and read for
@@ -73,7 +80,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Make first", "MHA-DT-34, the ferrule: Setup 2 turns the tenon to its hole. MHA-DT-35, the butt cup, is made after: its body is turned to the counterbore this sheet records as C."],
+  ["Make first", "MHA-DT-34, the ferrule: Setup 2 turns the tenon to its hole, Setup 5 bonds it on and Setup 6 skims it. MHA-DT-35, the butt cup, is made after: its body is turned to the counterbore this sheet records as C."],
+  ["Spigot", "Setup 3 turns a spigot on the stub left in the 4-jaw; Setup 6 uses it again. Leave the stub chucked between them if the lathe can stand a day."],
   ["Oak", "Dry cuts only: no oil or coolant touches the oak, and the hands stay clean of oil. Vacuum the dust and chips off the ways when the job is done."],
   ["Ends", "The butt end is out of the chuck and is Z0; the tenon is cut beside the chuck. The drawing's stations read from the tenon's end, {{cad.butt_end_station_mm:in.2dot}} from the butt end."],
 ]
@@ -201,6 +209,31 @@ ref = "loupe-10x-reticle"
 id = "grinder"
 name = "Bench grinder"
 ref = "bench-grinder-duracraft-60650"
+
+[[tools]]
+id = "epoxy"
+name = "30-minute epoxy"
+ref = "epoxy-30-minute"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
+[[tools]]
+id = "degreaser"
+name = "Cleaner-degreaser"
+ref = "cleaner-degreaser-birchwood-casey"
+
+[[tools]]
+id = "lacquer"
+name = "Clear lacquer spray"
+ref = "clear-lacquer-spray-rustoleum-1906830"
+
+[[tools]]
+id = "dti"
+name = "Dial test indicator on its magnetic base"
+ref = "dti"
 
 [[tools]]
 id = "part"
@@ -521,7 +554,74 @@ gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
-title = "Bench: ebonize and varnish"
+title = "Bench: bond the ferrule on the tenon"
+machine = "Bench"
+holding = "In the hand; then stood on its butt end to cure."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/bond.svg", alt = "To scale: the handle in section, MHA-DT-34 on the tenon against the shoulder, standing .08 past the tenon's end; the #20 drill's shank through the bore." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "degreaser"
+drilling = "none"
+sizing = "other"
+uses = ["swabs", "drill-20"]
+instruction = "Wipe MHA-DT-34's hole with a swab wet with the degreaser; let it dry. Rub {{fluid.centre}} on the #20 drill's shank and push it through the bore from the counterbore, out of the tenon's end: it keeps the epoxy out of the bore."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "epoxy"
+drilling = "none"
+sizing = "other"
+uses = ["swabs", "drill-20"]
+instruction = "Mix the epoxy; a thin film round the tenon, none on the shoulder. Push the ferrule on with a twist, hard on the shoulder all round. Swab the squeezed-out epoxy off the shoulder's rim and out of the ferrule's open end. Stand it on its butt end 24 hours; then twist the drill out."
+inspection = "After the 24 hours: the ferrule does not move by hand, and no light shows under it at the shoulder. Moves or stands off: pull it off, scrape the epoxy off it and the oak, and bond it again."
+gauge_checks = "other"
+
+[[setups]]
+machine_kind = "lathe"
+title = "Lathe: skim the ferrule with the handle"
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+uses = ["dti", "dead-centre"]
+holding = "The stub with Setup 3's spigot in the 4-jaw. Left chucked since Setup 3: as it is. Taken out: chuck it again and bring the spigot to run within .001 on the dial test indicator by the four jaws. The handle's counterbore pushed on the spigot, the butt end hard on its shoulder. The MT3 dead centre's cone, a smear of {{fluid.centre}} on it, through the ferrule's hole into the bore's mouth at the tenon's end; the quill snug and locked. The centre's push on the spigot's shoulder drives the handle: light cuts only."
+datum = "Cross-slide DRO in inch diameter mode, set in this setup's first op to the ferrule's miked size after a first cleaning pass."
+diagram = { file = "diagrams/skim.svg", alt = "To scale: the handle on the spigot, the dead centre through the ferrule's hole in the bore's mouth, the sharp-nose tool skimming the ferrule toward the oak's shoulder." }
+lathe_hold = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "sharp"
+fluid = "form"
+drilling = "none"
+sizing = "other"
+instruction = "Skim the ferrule's outside (MHA-DT-34 note 1). A first pass that just cleans it up all round; spindle stopped, mike it and set the cross-slide DRO to the reading. Then passes of .010 on the DRO, from the ferrule's free end toward the oak's shoulder, down to Ø{{cad.shoulder_dia_mm:in.2dot}}; stop each pass as the tool's point reaches the oak. The handle slips on the spigot: a little more on the quill, a lighter pass."
+rpm = 1200
+feed = "carriage handwheel, light and steady"
+cut_diameter_mm = 14.2875
+inspection = "Ferrule Ø{{cad.shoulder_dia_min_in:.2dot}}–{{cad.shoulder_dia_max_in:.2dot}} (micrometer), flush with the oak to the fingernail; its wall at the free end, hole to outside by the calipers' jaw tips at four places, .059 or more (MHA-DT-34 note 1). Over or proud: another pass. Wall under: another ferrule and handle (Setup 1)."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shoulder_dia_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "file"
+fluid = "form"
+drilling = "none"
+sizing = "other"
+instruction = "Break the ferrule's outside edge at its free end with one light stroke of the smooth file, the spindle turning (R.010 max). Tailstock back; pull the handle off the spigot."
+rpm = 1200
+feed = "file strokes, light"
+cut_diameter_mm = 12.446
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: ebonize and varnish the oak, lacquer the ferrule"
 machine = "Bench"
 holding = "On a dowel or wire through the bore, stood in a block so nothing touches the wet handle."
 indexing = "none"
@@ -529,14 +629,14 @@ envelope = "other"
 vise_hold = "other"
 beam = "other"
 uses = ["tape"]
-diagram = { file = "diagrams/mask.svg", alt = "To scale: the handle in section: the blue tape round the tenon and over the counterbore's mouth, the bore plugged with a rolled strip of tape; the grip's outside and the butt end's flat left bare for the ink and the varnish." }
+diagram = { file = "diagrams/mask.svg", alt = "To scale: the handle in section: the blue tape round the ferrule and over the counterbore's mouth, the ferrule's hole plugged with a rolled strip of tape; the grip's outside and the butt end's flat left bare for the ink and the varnish." }
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "roll-220"
 drilling = "none"
 sizing = "other"
-instruction = "Sand the grip with the 220 roll, along the grain, until no turning or file mark shows (FINISH: P220). Wipe the dust off with a dry cloth. Mask: blue tape round the tenon up to the shoulder; a disc of tape over the counterbore's mouth, trimmed to its edge; a rolled strip of tape in the bore's tenon end."
+instruction = "Sand the grip with the 220 roll, along the grain, until no turning or file mark shows (FINISH: P220). Wipe the dust off with a dry cloth. Mask: blue tape round the ferrule, its edge on the line where brass meets oak; a disc of tape over the counterbore's mouth, trimmed to its edge; a rolled strip of tape in the ferrule's hole."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -544,7 +644,7 @@ tool = "ink"
 drilling = "none"
 sizing = "other"
 instruction = "Ebonize: brush the India ink over the grip, the shoulder's rim and the butt end's flat, working it into the pores; wipe off the excess. Let it dry 1 hour; a second coat where the oak shows brown; dry overnight."
-inspection = "Even black, no bare oak, no ink on the tenon or in the counterbore. Bare patch: ink it again."
+inspection = "Even black, no bare oak, no ink on the ferrule or in the counterbore. Bare patch: ink it again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -552,7 +652,17 @@ speed_kind = "other"
 tool = "poly"
 drilling = "none"
 sizing = "other"
-instruction = "Varnish: wipe on a thin coat of the satin polyurethane with a clean lint-free cloth; let it dry 3 hours. Rub lightly with the 320 paper, wipe the dust off. Second coat, 3 hours, 320, wipe. Third coat; leave it overnight. Peel the tape and pull the plug."
+instruction = "Varnish: wipe on a thin coat of the satin polyurethane with a clean lint-free cloth; let it dry 3 hours. Rub lightly with the 320 paper, wipe the dust off. Second coat, 3 hours, 320, wipe. Third coat; leave it overnight. Peel the tape off the ferrule and the counterbore; leave the plug in."
 uses = ["paper-320"]
-inspection = "Three coats (FINISH: 3x satin poly, P320 between): an even satin black, no runs; the bore, the tenon and the counterbore bare oak. Varnish on them: scrape it off with a knife's edge."
+inspection = "Three coats (FINISH: 3x satin poly, P320 between): an even satin black, no runs; the ferrule bare brass, the counterbore bare oak. Varnish on them: scrape it off with a knife's edge."
+gauge_checks = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "lacquer"
+drilling = "none"
+sizing = "other"
+uses = ["tape", "swabs", "degreaser"]
+instruction = "The ferrule's lacquer (MHA-DT-34's finish: bright turned, clear lacquer). Tape round the oak, its edge on the line where oak meets brass, and wrap the grip in paper; a disc of tape on the ferrule's end face. Wipe the brass with a swab wet with the degreaser; let it dry. Two light coats of the clear lacquer on the ferrule's outside, 30 minutes apart. Leave it overnight; peel the tape and pull the plug."
+inspection = "The brass bright under an even clear coat, no bare patch; no lacquer on the oak, on the ferrule's end face or in the bores. Bare patch: another light coat."
 gauge_checks = "other"
