@@ -11,6 +11,7 @@ import pytest
 
 import _config
 from _printed_tolerance import printed_band_mm
+from _weld_notes import WELD_NOTES
 import ch_fulcrum_keeper_spec as keeper
 import rocker_bank_layout as rocker_bank
 import ch_vn_frame_side_screw_spec as keeper_screw
@@ -2810,9 +2811,9 @@ def test_weldment_sheet_states_items_joints_and_note_inside_the_frame() -> None:
     assert table_x > underside[2] + ink and note_x > underside[2] + ink
     assert table_y <= frame[3] - ink and note_y < table_y
     assert note_y - 3 * _ROW_PITCH >= TITLE_BLOCK[3] + ink
-    assert spec.WELD_NOTES.splitlines()[0].startswith("1. WELD METAL 70 KSI")
-    assert "STRESS RELIEVE 1100-1250 °F" in spec.WELD_NOTES
-    assert "AFTER WELDING" in spec.WELD_NOTES
+    assert WELD_NOTES.splitlines()[0].startswith("1. WELD METAL 70 KSI")
+    assert "STRESS RELIEVE 1100-1250 °F" in WELD_NOTES
+    assert "AFTER WELDING" in WELD_NOTES
     # Datum D's width rows stand in the band over the underside and under
     # the elevation's rail, not in a window (rule 14, machinist review of
     # fad41f8525); the callout stays one row (farm run 20261111T074741252Z

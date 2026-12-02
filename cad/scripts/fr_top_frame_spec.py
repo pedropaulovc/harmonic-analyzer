@@ -761,7 +761,7 @@ HUB_SET_FROM_AXIS_DIMENSIONS: dict[str, tuple[str, ...]] = {
 # marks, so ``draw_fr_top_frame`` imports each dimension verbatim and only reads
 # ``GetPrimaryPrecision2()`` back off the sheet.
 #
-# The title block's .XX is this casting's routine band; .XXX appears where a
+# The title block's .XX is this weldment's routine band; .XXX appears where a
 # wall, fit or stack reads the dimension, or where the X-direction faces
 # stand off the 15.512 socket pitch (only a .001 grid closes both the rail
 # and window widths on it).  Keeper positions are model-nominal references
@@ -1028,14 +1028,6 @@ WELD_GROOVE_DEPTH = "3/16"
 WELD_JOINT_COUNTS = {"J1": "8 PLACES", "J2": "2 PLACES"}
 # The crossbar's tongue into each rail land (the J2 seam the sheet draws).
 CROSSBAR_TONGUE = 10.16  # .40
-# The general weld note (rule 7: a spec, never a method): the weld metal's
-# strength, the stress relief the owner ruled (Q22 a) and Harvey's tip 5:
-# the drawing says the final sizes are taken after welding.
-WELD_NOTES = (
-    "1. WELD METAL 70 KSI MIN (ER70S-6 OR EQUAL). WELD SIZES MIN.\n"
-    "2. STRESS RELIEVE 1100-1250 °F, 1 HR PER INCH, 1 HR MIN.\n"
-    "3. DIMENSIONS APPLY AFTER WELDING AND STRESS RELIEF."
-)
 # Owner audit 2026-11-29 (inside-corner seats): each cross-screw
 # counterbore's floor corner stays inside the MHA-FR-VN-53 head's radial air
 # in the smallest counterbore (build_fr_top_frame checks it against
