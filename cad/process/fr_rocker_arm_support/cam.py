@@ -108,13 +108,17 @@ SAFE_MM = 1.0
 # flange nuts and the studs' ends (the plan's holding keeps each stud's end
 # at most stud_above_seat_mm above its nut's seat).
 CLEAR_MM = 50.8
-# File 01's rapids run this far above the FOOT edge: nothing stands above
-# the slab in the vise, and the spindle is near the top of its travel.
+# File 01's rapids run this far above the FOOT edge: the spindle is near the
+# top of its travel; the step clamps on the edge stand beyond the holes'
+# reach (keep-out boxes, FOOT_STUD_TOP_MM).
 FOOT_CLEAR_MM = 12.7
+# File 01's clamp studs (two kit studs joined by a coupling nut) stand at
+# most 10-1/2 in over the table (Setup 2's holding).
+FOOT_STUD_TOP_MM = 266.7
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
-# Path sampling: the passes are computed at this spacing; each move between
-# two nodes is checked at its midpoint.
+# Path sampling: the passes are computed at this spacing, every sample a
+# path node (_nodes).
 SAMPLE_MM = 0.5
 # Cutter-footprint sampling: its rim every RIM_STEP_DEG, an interior grid at
 # DISC_GRID_MM, and CHORD_POINTS along each chord the footprint cuts on the
@@ -136,6 +140,10 @@ NUT_RADIUS_MM = 12.7
 # tool's tip plus its holder's gauge and projection) stays at least
 # NOSE_CLEAR_MM above the stud's highest allowed end.
 NOSE_CLEAR_MM = 5.0
+# A tool in the R8 collet keeps at least this many of its diameters of shank
+# in the collet (the 3/8 end mill 4, the 1/4 chamfer mill 2.8 at the plan's
+# projections).
+COLLET_GRIP_MIN_DIA = 2.5
 STRAP_HEIGHT_MM = 25.4
 # Path tolerances: an outline's cutter centre may stray this far from its
 # offset (3 places, arc end-point rounding); a plan number the recipe
@@ -525,12 +533,14 @@ def _samples(a: float, b: float) -> list[float]:
 
 
 def _nodes(
-    points: list[tuple[float, float]], zs: list[float]
+    points: list[tuple[float, float]], zs: list[float], grade: float
 ) -> list[tuple[float, float, float]]:
-    """Path nodes from samples at SAMPLE_MM, every other one a node, each
-    odd sample the midpoint check of its move: where a straight move would
-    pass under the surface the cutter climbs first (rising) or descends last
-    (falling), so no move cuts below the field. Collinear nodes merge."""
+    """Path nodes from samples at SAMPLE_MM, every sample a node. Between two
+    samples whose heights differ by at most ``grade`` times their spacing
+    (the slant's own fall, the steepest slope the field has off its walls)
+    the cutter moves straight; across a wider step (a wall lies between
+    them, anywhere in the interval) it climbs first (rising) or descends
+    last (falling), so no move cuts below the field. Collinear nodes merge."""
     out: list[tuple[float, float, float]] = []
 
     def push(p):
@@ -538,25 +548,15 @@ def _nodes(
             return
         out.append(p)
 
-    last = len(points) - 1
-    i = 0
     push((points[0][0], points[0][1], zs[0]))
-    while i < last:
-        j = min(i + 2, last)
-        z0, z1 = zs[i], zs[j]
-        mid_ok = True
-        if j == i + 2:
-            mid_ok = (z0 + z1) / 2 >= zs[i + 1] - 1e-6
-        if abs(z1 - z0) < 1e-9 and mid_ok:
-            push((points[j][0], points[j][1], z1))
-        elif mid_ok:
-            push((points[j][0], points[j][1], z1))
-        else:
-            top = max(z0, z1, zs[i + 1])
-            push((points[i][0], points[i][1], top))
-            push((points[j][0], points[j][1], top))
-            push((points[j][0], points[j][1], z1))
-        i = j
+    for i in range(len(points) - 1):
+        (x0, y0), (x1, y1) = points[i], points[i + 1]
+        z0, z1 = zs[i], zs[i + 1]
+        if abs(z1 - z0) > grade * math.hypot(x1 - x0, y1 - y0) + 1e-6:
+            top = max(z0, z1)
+            push((x0, y0, top))
+            push((x1, y1, top))
+        push((x1, y1, z1))
     # Merge collinear runs.
     merged: list[tuple[float, float, float]] = []
     for p in out:
@@ -686,7 +686,7 @@ def _raster(
             pts, zs = runs.pop(index)
             if reverse:
                 pts, zs = pts[::-1], zs[::-1]
-            nodes = _nodes(pts, zs)
+            nodes = _nodes(pts, zs, field.g["k"])
             linked = False
             if (
                 position is not None
@@ -706,7 +706,9 @@ def _raster(
                 )
                 ld = field.drop(lpts)
                 if np.all(np.isfinite(ld)) and float(ld.max()) < top - SAFE_MM:
-                    lnodes = _nodes(lpts, [max(level, float(d)) for d in ld])
+                    lnodes = _nodes(
+                        lpts, [max(level, float(d)) for d in ld], field.g["k"]
+                    )
                     lines += _moves([position, *lnodes], previous)
                     position = lnodes[-1]
                     linked = True
@@ -1446,7 +1448,7 @@ def context(
         f"G0 Z{_r(clear):.3f}",
     ]
 
-    # --- File 01: foot holes (the slab in the vise, FOOT edge up) --------------
+    # --- File 01: foot holes (the slab standing on the table, FOOT edge up) ----
     # Z0 the FOOT edge. The foot face lies the bar's half width less the
     # part's half height below it: the drill's full diameter passes the
     # widest bar's foot.
@@ -1671,20 +1673,30 @@ def context(
     # a nut keeps the nose's face clear above the stud's end.
     nose_reach = p["spindle_nose_dia_max_mm"] / 2 + NUT_RADIUS_MM
     # Both tools in the R8 collet: the face is the tip plus the collet's
-    # gauge and the tool's projection.
-    face_of = {
-        "em-3-8": p["r8_collet_gauge_mm"] + p["em_projection_mm"],
-        "chamfer": p["r8_collet_gauge_mm"] + p["chamfer_projection_mm"],
+    # gauge and the tool's projection. Each keeps COLLET_GRIP_MIN_DIA of its
+    # diameters in the collet, and the collet stays above the stock's top.
+    projection_of = {
+        "em-3-8": p["em_projection_mm"],
+        "chamfer": p["chamfer_projection_mm"],
     }
+    overall_of = {"em-3-8": p["em_overall_mm"], "chamfer": p["chamfer_overall_mm"]}
+    for tool_id, projection in projection_of.items():
+        grip = overall_of[tool_id] - projection
+        if grip < COLLET_GRIP_MIN_DIA * _shop_tool(plan, shop, tool_id)["diameter_mm"]:
+            raise ValueError(
+                f"{tool_id}: {projection:g} out of the collet leaves {grip:.2f} of its "
+                f"{overall_of[tool_id]:g} length in it, under {COLLET_GRIP_MIN_DIA:g} diameters"
+            )
     for job in jobs:
         side = job.get("studs")
         if side is None:
             continue
-        if job["tool"] not in face_of:
+        if job["tool"] not in projection_of:
             raise ValueError(
                 f"{job['label']}: no holder face for {job['tool']} over the studs"
             )
-        face = face_of[job["tool"]]
+        projection = projection_of[job["tool"]]
+        face = p["r8_collet_gauge_mm"] + projection
         for key, _label, lines in job["ops"]:
             pos = [0.0, 0.0, clear]
             for line in lines:
@@ -1692,8 +1704,12 @@ def context(
                 if not words:
                     continue
                 end = [words.get(axis, pos[i]) for i, axis in enumerate("XYZ")]
+                low = min(pos[2], end[2])
+                if low + projection < top + SAFE_MM:
+                    raise ValueError(
+                        f"{key}: the collet comes down to the stock's top (tip Z{low:.3f})"
+                    )
                 for sx, sy in studs:
-                    low = min(pos[2], end[2])
                     if (
                         _segment_distance(pos[:2], end[:2], (sx, sy)) < nose_reach
                         and low + face < stud_end[side] + NOSE_CLEAR_MM
@@ -1724,6 +1740,23 @@ def context(
             ),
             top + STRAP_HEIGHT_MM,
         ),
+    ]
+    # File 01 (Setup 2): a step clamp on the FOOT edge's middle line at each
+    # end, its toe foot_clamp_toe_mm in from the shortest slab's sawn end;
+    # its stud stands FOOT_STUD_TOP_MM over the table, the narrowest bar's
+    # FOOT edge (Z0) lowest under it.
+    toe_x = p["blank_length_min_mm"] / 2 - p["foot_clamp_toe_mm"]
+    foot_clamp_top = FOOT_STUD_TOP_MM - p["bar_width_min_mm"]
+    foot_clamps = [
+        _box(
+            f"{name} step clamp",
+            (-far, -toe_x + STRAP_NOSE_MM)
+            if name == "west"
+            else (toe_x - STRAP_NOSE_MM, far),
+            (-STRAP_HALF_WIDTH_MM, STRAP_HALF_WIDTH_MM),
+            foot_clamp_top,
+        )
+        for name in ("west", "east")
     ]
     ring_points = [
         [_r(x), _r(y)]
@@ -1813,6 +1846,7 @@ def context(
                     {"z_top": top, "tools": [numbers["em-3-8"]], "loads_first": True},
                 ],
                 [walls_name, "spindle", {"rpm": rpm_em}],
+                [walls_name, "pauses", {"z_top": top, "count": 0}],
                 [walls_name, "depth", {"z_min": _r(web)}],
                 *([walls_name, check, kwargs] for check, kwargs in common),
                 [
@@ -1829,6 +1863,8 @@ def context(
                             }
                         ],
                         "z_top": top,
+                        "cut": "climb",
+                        "part": "right",
                     },
                 ],
                 [
@@ -1858,6 +1894,8 @@ def context(
                             }
                         ],
                         "z_top": top,
+                        "cut": "climb",
+                        "part": "right",
                     },
                 ],
                 [f"{outline_name}@1", "depth", {"z_min": _r(chamfer_low[side])}],
@@ -1888,6 +1926,7 @@ def context(
             },
         ],
         [fr_cavity, "spindle", {"rpm": [[rpm_em], [rpm_cm]]}],
+        [fr_cavity, "pauses", {"z_top": top, "count": 0}],
         [fr_cavity, "depth", {"z_min": _r(min(cav_levels[-1], cavity_chamfer_low))}],
         [f"{fr_cavity}@0", "rapids_clear", {"z_top": top}],
         [f"{fr_cavity}@0", "feed_out", {"z_top": top}],
@@ -1920,13 +1959,17 @@ def context(
                 ],
                 "tabs": cavity_tabs,
                 "z_top": web,
+                "cut": "climb",
+                "part": "right",
             },
         ],
     ]
     for k_, checks in enumerate(
         (
-            hole_checks(foot_xy, foot_spot_z, CENTRE_DRILL["body_mm"] / 2, 0.0, []),
-            hole_checks(foot_xy, foot_tip, d516 / 2, 0.0, []),
+            hole_checks(
+                foot_xy, foot_spot_z, CENTRE_DRILL["body_mm"] / 2, 0.0, foot_clamps
+            ),
+            hole_checks(foot_xy, foot_tip, d516 / 2, 0.0, foot_clamps),
         )
     ):
         expect += [[f"{fr_foot}@{k_}", check, kwargs] for check, kwargs in checks]

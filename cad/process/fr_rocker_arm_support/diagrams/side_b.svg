@@ -68,7 +68,7 @@
   <text class="datum-label" x="834.4" y="320.9">Z0</text>
   <path class="cutter" d="M527.9 264.4L527.9 169.2L542.1 169.2L542.1 264.4A7.1 1.8 0 0 1 527.9 264.4Z"/>
   <line class="hidden" x1="527.9" y1="197.8" x2="542.1" y2="197.8"/>
-  <rect class="cutter" x="513.0" y="139.2" width="44.0" height="30.0"/>
+  <path class="cutter" d="M502.0 169.2L568.0 169.2L568.0 139.2L551.5 134.2L518.5 144.2L502.0 139.2Z"/>
   <line class="arrow" x1="547.0" y1="252.4" x2="575.0" y2="252.4"/>
   <text class="label" x="470.0" y="131.0">3/8 in end mill, 2.50 out, on a rough level</text>
   <text class="label" x="640.0" y="196.0">studs, flange nuts on the boss</text>

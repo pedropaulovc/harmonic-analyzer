@@ -41,7 +41,7 @@
   <rect class="holes" x="614.6" y="267.6" width="15.5" height="114.3"/>
   <rect class="holes" x="709.9" y="267.6" width="15.5" height="114.3"/>
   <path class="cutter" d="M717.6 388.1L709.9 383.4L709.9 180.0L725.4 180.0L725.4 383.4Z"/>
-  <rect class="cutter" x="691.6" y="144.0" width="52.0" height="36.0"/>
+  <path class="cutter" d="M691.6 180.0L743.6 180.0L743.6 144.0L730.6 139.0L704.6 149.0L691.6 144.0Z"/>
   <line class="arrow" x1="751.6" y1="195.0" x2="751.6" y2="243.0"/>
   <rect class="clamp" x="455.0" y="249.6" width="81.6" height="18.0"/>
   <rect class="clamp" x="803.4" y="249.6" width="91.6" height="18.0"/>

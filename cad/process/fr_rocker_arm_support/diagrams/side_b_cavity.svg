@@ -22,7 +22,7 @@
   <text class="datum-label" x="394.4" y="275.9">Z0</text>
   <path class="cutter" d="M310.6 280.3L310.6 185.0L324.9 185.0L324.9 280.3A7.1 1.8 0 0 1 310.6 280.3Z"/>
   <line class="hidden" x1="310.6" y1="213.6" x2="324.9" y2="213.6"/>
-  <rect class="cutter" x="295.7" y="155.0" width="44.0" height="30.0"/>
+  <path class="cutter" d="M284.7 185.0L350.7 185.0L350.7 155.0L334.2 150.0L301.2 160.0L284.7 155.0Z"/>
   <text class="label" x="300.0" y="60.0">(plunged in levels, fed round the boss)</text>
   <text class="label" x="300.0" y="44.0">3/8 in end mill at the slot's bottom</text>
   <line class="leader" x1="330.0" y1="66.0" x2="325.8" y2="226.9"/>

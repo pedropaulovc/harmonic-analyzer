@@ -158,9 +158,13 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value) -> None:
         ({"rim_jack_x_mm": 69.85, "rim_jack_y_mm": 63.5}, "not on the rim"),
         # Jacks on the rim but drawn in toward the pocket: the slab's corners overhang them.
         ({"rim_jack_x_mm": 83.0, "rim_jack_y_mm": 83.0}, "past its corner jacks"),
+        # The chamfer mill so far out of the collet that under 2.5 diameters stay in it.
+        ({"chamfer_projection_mm": 50.0}, "under 2.5 diameters"),
+        # The chamfer mill so short out of the collet that the collet meets the slab.
+        ({"chamfer_projection_mm": 30.0}, "the collet comes down to the stock's top"),
     ],
 )
-def test_the_holds_screens_refuse_a_weak_setup_4(changes, match) -> None:
+def test_the_holds_and_tool_screens_refuse_a_weak_setup(changes, match) -> None:
     plan = copy.deepcopy(PLAN)
     plan["parameters"].update(changes)
     with pytest.raises(ValueError, match=match):
@@ -180,13 +184,22 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
 @pytest.mark.parametrize(
     ("program", "key", "pick", "change", "check"),
     [
-        # The pocket wall loop cut conventional (G2 inside the pocket).
+        # A corner arc of the pocket wall loop turned the wrong way (G2): the
+        # cutter swings round through the wall.
         (
             "fr-rocker-arm-support-04-a-walls",
             "a_walls",
             lambda line: line.startswith("G3 "),
             lambda line: "G2" + line[2:],
             "outline",
+        ),
+        # A foot hole's drill run into the west step clamp's lane.
+        (
+            "fr-rocker-arm-support-01-foot",
+            "foot_drill",
+            lambda line: line.startswith("G0 X"),
+            lambda line: "G0 X-90.000 Y0.000",
+            "keep_out",
         ),
         # A foot hole drilled short of the foot's inner face.
         (
@@ -212,3 +225,58 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(ctx, key, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path, program)}
+
+
+def test_the_pocket_walls_cut_conventional_are_caught(ctx, tmp_path) -> None:
+    """The wall loop run the other way round (mirrored across X0): the
+    outline check judges every pass point by the spindle's turn."""
+    seeded = copy.deepcopy(ctx)
+    lines = next(
+        op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == "a_walls"
+    )
+
+    def mirror(line: str) -> str:
+        if not re.match(r"G[123] X", line):
+            return line
+        line = re.sub(r"X(-?[\d.]+)", lambda m: f"X{-float(m[1]):.3f}", line)
+        line = re.sub(r"I(-?[\d.]+)", lambda m: f"I{-float(m[1]):.3f}", line)
+        return {"G2": "G3", "G3": "G2"}.get(line[:2], line[:2]) + line[2:]
+
+    lines[:] = [mirror(line) for line in lines]
+    _post(seeded, tmp_path)
+    found = _findings(seeded, tmp_path, "fr-rocker-arm-support-04-a-walls")
+    assert any(f.check == "cut" and "declared climb" in f.detail for f in found), found
+
+
+def _path_z(nodes, x: float) -> float:
+    """The lowest the path through ``nodes`` (along X) passes over ``x``."""
+    zs = [
+        a[2] + (b[2] - a[2]) * (x - a[0]) / (b[0] - a[0])
+        for a, b in zip(nodes, nodes[1:])
+        if min(a[0], b[0]) <= x <= max(a[0], b[0]) and a[0] != b[0]
+    ]
+    return min(zs)
+
+
+@pytest.mark.parametrize(
+    "zs",
+    [
+        # A wall rising in the second half-interval, then one falling in the first.
+        [0.0, 0.0, 3.0, 3.0, 3.0, 0.0, 0.0],
+        [3.0, 0.0, 0.0, 3.0, 0.0, 0.0, 3.0],
+        # The slant's own fall, sample to sample, then a wall.
+        [1.0, 0.9343, 0.8686, 0.8029, 5.0, 5.0],
+    ],
+)
+def test_nodes_climb_before_a_wall_and_descend_after_it(zs) -> None:
+    k = 0.131428
+    points = [(0.5 * i, 0.0) for i in range(len(zs))]
+    nodes = RECIPE._nodes(points, zs, k)
+    for i in range(len(zs) - 1):
+        z0, z1 = zs[i], zs[i + 1]
+        for t in (0.01, 0.5, 0.99):
+            z = _path_z(nodes, 0.5 * (i + t))
+            if abs(z1 - z0) > k * 0.5 + 1e-6:
+                assert z >= max(z0, z1) - 1e-9, (i, t, z)
+            else:
+                assert z >= min(z0, z1) - 1e-9, (i, t, z)

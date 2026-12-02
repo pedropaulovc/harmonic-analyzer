@@ -3,7 +3,7 @@
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="18">Op 240: side B's pocket rim chamfer, section along X at Y0 through the +X end face, side B up (enlarged 7x)</text>
   <polygon class="part-kept" points="60.0,285.3 149.8,285.3 149.8,157.3 165.8,141.3 275.1,141.3 291.1,157.3 291.1,368.8 60.0,368.8"/>
-  <path class="cutter" d="M144.4 162.6L111.1 129.3L111.1 36.3L177.8 36.3L177.8 129.3Z"/>
+  <path class="cutter" d="M144.4 162.6L111.1 129.3L111.1 36.3L127.8 41.3L161.1 31.3L177.8 36.3L177.8 129.3Z"/>
   <text class="label" x="66.3" y="215.5">pocket B</text>
   <text class="label" x="160.8" y="226.0">end face's rim</text>
   <text class="label" x="66.3" y="331.0">web</text>
