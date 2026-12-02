@@ -967,18 +967,23 @@ def context(
     _agree(plan, "check_trial_length_max_mm", max(overall) - width)
     for key, y in (("ylo", y_lo), ("yd", y_d), ("yhi", y_hi)):
         _agree(plan, f"relation_tip_x_{key}_mm", pressed(y, t)["tip_x"])
-    # Final acceptance on the drawing's own readable bands, read with the
-    # hook's ear face flat on the surface plate: the tab's far point (the
-    # printed tab end, to the inside surface, plus the design point's offset
-    # to the convex far point) and the far face's top at its station (the
-    # printed station to the face toward the plate, plus the sheet).
-    off = design["tip_x"] - design["tab_end_x"]
-    end_lo, end_hi = f["tab"]["end_x"]
-    _agree(plan, "accept_far_point_min_mm", end_lo + off)
-    _agree(plan, "accept_far_point_max_mm", end_hi + off)
-    face_lo, face_hi = f["far_face"]["x"]
-    _agree(plan, "accept_face_top_min_mm", face_lo + t)
-    _agree(plan, "accept_face_top_max_mm", face_hi + t)
+    # Final acceptance on the drawing's own bands, read with the hook's ear
+    # face flat on the surface plate, the arm's own thickness t (miked flat)
+    # taken off each reading. The tab's far point is the convex face's
+    # extreme, the printed end its concave square end: they stand t plus a
+    # sliver apart, the sliver under half the height gauge's step, so the
+    # reading less t is the printed end. The far face's top at the printed
+    # station: the printed point is on the face toward the plate and the
+    # straight crosses the station obliquely, so at the station the top
+    # face stands t / |sin h| over it (h the straight's heading).
+    sliver = design["tip_x"] - design["tab_end_x"] - t
+    gauge_step = shop["gauges"]["height-gauge"]["resolution_mm"]
+    if abs(sliver) > gauge_step / 2:
+        raise ValueError(
+            f"the far point stands {sliver:.4f} mm past t from the tab's end, over half the height gauge's step"
+        )
+    _els, walk_d = _walk(g, t, g["roll"], g["tab"])
+    _agree(plan, "face_top_t_factor", 1 / abs(math.sin(walk_d["straight_h"])))
 
     # The ear's bend over the drill shank: its radius the shank's, sprung
     # inside the printed band at every corner, and the overbend that lands
@@ -1027,6 +1032,25 @@ def context(
             f"the ear bent from the mark leaves the base {base_out:.3f} mm, outside its band"
         )
     _agree(plan, "ear_mark_from_end_mm", mark)
+    # The ear's squareness, read with the hook's ear face down on the surface
+    # plate and the base standing up, with the combination square: its rule
+    # bears on the base's flat from the bend's tangent (outside: the sprung
+    # inside radius plus the strip over the plate; inside: the radius over the
+    # ear's inner face), so the feeler leaf equals the printed angle's half
+    # band at one station above that, read up the rule from its end, slid
+    # down onto the face the stock stands on. Each station lies on the flat of
+    # the shortest base the drawing allows, on the thickest strip.
+    half_deg = (ear["angle"][1] - ear["angle"][0]) / 2
+    lever = p["ear_square_leaf_mm"] / math.tan(math.radians(half_deg))
+    station_out = ear_rf + t + lever
+    station_in = ear_rf + lever
+    _agree(plan, "ear_square_bearing_out_mm", ear_rf + t)
+    _agree(plan, "ear_square_lever_mm", lever)
+    _agree(plan, "ear_square_station_out_mm", station_out)
+    _agree(plan, "ear_square_station_in_mm", station_in)
+    base_low = f["base_end"]["length"][0]
+    if station_out > base_low or station_in + t_max > base_low:
+        raise ValueError("a squareness station stands past the shortest base's end")
 
     # The die faces: the strip's two faces as pressed at the design point,
     # in the chord frame (s from the outer face's top along the chord from
@@ -1316,6 +1340,21 @@ def context(
     base_top = stack_hi + t_max
     tip3 = stack_lo - p["holes_drill_past_mm"] - _point(d30)
     _agree(plan, "holes_tip_z_mm", tip3)
+    # The walls: with each hole's size and places inside their bands and the
+    # base's width and length inside theirs, the least wall to an edge; the
+    # drawing's WALL note is its floor, so the walls need no reading.
+    hole_r = holes_f["dia"][1] / 2
+    wall = min(
+        holes_f["y"][0] - hole_r,
+        f["side_edge"]["width"][0] - holes_f["y"][1] - hole_r,
+        f["base_end"]["length"][0] - holes_f["x_far"][1] - hole_r,
+    )
+    wall_note = re.fullmatch(r"WALL (\.\d+) MIN TO EDGES", holes_f["wall"])
+    if wall_note is None:
+        raise ValueError(f"screw_holes: unread wall note {holes_f['wall']!r}")
+    if wall < float(wall_note.group(1)) * 25.4:
+        raise ValueError(f"the holes' least wall {wall:.3f} mm is under the drawing's")
+    _agree(plan, "holes_wall_min_mm", wall)
     if -tip3 > p["spoil_drill_max_mm"]:
         raise ValueError(
             "the #30's point goes deeper into the plate than spoil_drill_max_mm"
