@@ -516,3 +516,52 @@ status = "to_order"
 purchase = "One roll of standard-duty household foil (not heavy duty), any grocery; none if one is in the kitchen."
 note = "Not on record as owned: to buy if the kitchen has none. MHA-DT-03-TL-05 step 13: one layer at a time under the 3-jaw's jaw at the high reading, about .0005-.0007 thick, each layer moving the seat's runout reading by about .0009."
 cite = ["U.S. Packaging & Wrapping, How Thick is Aluminum Foil (https://uspackagingandwrapping.com/blogs/packaging-blog/thickness-of-aluminum-foil), read 2026-11-30: standard duty about .0004 to .0007 in, heavy duty .0008 to .0010 in"]
+
+# --- MHA-FR-04 nameplate etch supplies (#3168) --------------------------------
+# Owner ruling 2026-11-20 (Pedro), #2313 "A": the field is etched ~.010
+# (.008-.012) through a resist, letters and border left proud. The products are
+# the traveler planner's default (2026-12-01, confirmed by Main the same day):
+# none is owned.
+[consumables.ferric-chloride-mg-415]
+name = "MG Chemicals 415 ferric chloride copper etchant, 945 mL bottle"
+kind = "etchant"
+make = "MG Chemicals"
+sku = "415-1L"
+source = "https://mgchemicals.com/products/circuit-board-design/copper-etchants/ferric-chloride-etching/"
+status = "to_order"
+purchase = "One 415-1L bottle (945 mL); the maker's page lists Digi-Key, Mouser, Micro Center and others; no price read."
+note = "Not owned: to buy. MHA-FR-04 nameplate: etches the field through the toner resist, in a plastic or glass tray, never diluted, never over 131 F. Reused from its own labelled plastic bottle; spent etchant goes to hazardous waste or is neutralised as the maker says, never down the drain as it is."
+cite = [
+  "MG Chemicals, 415 - Ferric Chloride product page (https://mgchemicals.com/products/circuit-board-design/copper-etchants/ferric-chloride-etching/), read 2026-12-01: 'ready to use copper etchant solution for printed circuit board and photoengraving processes'; 'Etching copper, brass, bronze, Damascus steel, stainless steel'; 'Can be stored and reused'; 'Do NOT dilute ferric chloride with water'; 'To speed up etching: Warm the ferric chloride solution between 35 to 55 °C [95 to 131 °F]'; 'Do NOT heat ferric chloride solution above 55 °C [131 °F]'; 415-1L 945 mL (1.99 pt) bottle.",
+  "Same page, FAQ, disposal: 'The solution must not be put down the drain because of residual copper ions left in it'; neutralise with sodium carbonate (washing soda) or sodium hydroxide to pH 7.0-8.0, let the sludge settle, pour off and dilute the liquid, bag the sludge.",
+]
+
+[consumables.press-n-peel-blue]
+name = "Techniks Press-n-Peel Blue transfer film, 20 sheets 8.5 x 11 in"
+kind = "resist_film"
+make = "Techniks"
+sku = "PNPB20"
+source = "https://www.techniks.com/"
+status = "to_order"
+purchase = "Techniks PNPB20, 20 sheets, $33.00 at the maker's store (read 2026-12-01), its smallest pack."
+note = "Not owned: to buy. MHA-FR-04 nameplate: the resist artwork is laser-printed (toner; never inkjet) mirrored on the film's dull side and ironed onto the polished plate. The maker warns that later Brother printers and copiers transfer poorly."
+cite = [
+  "Techniks store (https://www.techniks.com/), read 2026-12-01: PNPB20, 20 SHEETS PnP BLUE, 33.00; 'Note: We are getting reports that PnP is not working well with later model Brother brand copiers and laser printers'.",
+  "Techniks, How To (https://www.techniks.com/how_to.htm), read 2026-12-01: 'Photocopy or Laser Print circuit image onto the dull side (emulsion)'; cut 'leaving a 1/4\" border'; clean the metal, scrape burrs; image face down, 'a peice of plain paper between the iron and the film'; 'Suggested starting temperature is 275-325 degrees F. Iron setting is generally \"polyester\"'; 'Generally this is 1.5 to 10 min. DO NOT USE THE STEAM SETTING!'; 'Quench the board/film combination under cold running water. Peel the film off'; fills lifted with clear packing tape; 'Etch with Ferric Chloride'.",
+]
+
+[consumables.acetone]
+name = "Acetone, 1 qt can"
+kind = "solvent"
+status = "to_order"
+purchase = "One quart, any hardware store; no price read."
+note = "Not on record as owned: to buy. MHA-FR-04 nameplate: degreases the plate before the resist and takes the toner resist off after the etch."
+cite = ["Traveler planner's default, confirmed by Main 2026-12-01 (#3168: etching supplies)."]
+
+[consumables.packing-tape-clear]
+name = "Clear polypropylene packing tape, 2 in wide"
+kind = "tape"
+status = "to_order"
+purchase = "One roll, any office supplier; none if one is in the house."
+note = "Not on record as owned: to buy if the house has none. MHA-FR-04 nameplate: masks the plate's back from the etchant, and lifts toner fills off the resist (the film maker's method)."
+cite = ["Techniks, How To (https://www.techniks.com/how_to.htm), read 2026-12-01: 'cover the imaged copper board with clear packing tape, and then remove. This will pull all unwanted filled areas off the board'."]

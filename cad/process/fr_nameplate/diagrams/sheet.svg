@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 658" font-family="sans-serif" font-size="14">
+  <!-- Hand picture. The plan to scale at 4 px/mm: the spoil plate 152.4 x 127 mm (plate_length_mm, plate_width_mm), the brass strip 152.4 x 55.88 mm (blank_length_mm, blank_width_mm) against the fixed jaw, the plate's blue tape 2 x 1.41 in (71.63 mm) from the fixed jaw, the nameplate 100.33 x 45.466 mm with its left edge 5.08 mm from X0 and its top edge 5.08 mm from Y0 (part_left_x_mm, part_margin_y_mm), its corners the traced loop's (R about 4.03 mm), its holes Ø3.10 mm at 4.064 mm from their two edges. fr-nameplate-01-sheet's first cut drawn: the 1/16 in downcut end mill Ø1.5748 mm (sheet_cutter_dia_mm) at its first plunge, X.3750 Y-1.8300 in (posted NC: 9.525, -46.482 mm), in the left hole nearest the moving jaw. The section at 2 px/mm: jaws 44.9453 mm high (vise_jaw_height_mm), 1 in parallels 1/8 in thick, the plate 12.7 mm, the strip 1.6 mm on its tape stack (one line), the end mill's .186 in flutes and 1/8 in shank, broken off above. -->
+  <rect class="paper" x="0" y="0" width="1180" height="658"/>
+  <text class="title" x="20" y="24">Setup 2: spoil plate in the vise, the brass strip taped on, fr-nameplate-01-sheet (plan to scale, 102 px/in; section to scale, 51 px/in)</text>
+  <rect class="clamp" x="50" y="30" width="630" height="40"/>
+  <text class="label-on-clamp" x="70.0" y="55.0">fixed jaw</text>
+  <rect class="clamp" x="50" y="578" width="630" height="40"/>
+  <text class="label-on-clamp" x="70.0" y="603.0">moving jaw</text>
+  <rect class="fixture-plate" x="60" y="70" width="609.6" height="508"/>
+  <rect class="bond" x="60" y="70" width="609.6" height="286.5"/>
+  <text class="label" x="470.0" y="566.0">spoil plate 6 x 5 x 1/2</text>
+  <text class="label" x="200.0" y="346.0">blue tape, CA glue, blue tape (2 strips), to 2.82 in from the fixed jaw</text>
+  <text class="label" x="200.0" y="420.0">bare plate top: Z0 touched here</text>
+  <rect class="part-waste" x="60.0" y="70.0" width="609.6" height="223.5"/>
+  <text class="label" x="500.0" y="172.0">brass strip 2.20 x 6:</text>
+  <text class="label" x="500.0" y="189.0">BACK edge on the jaw,</text>
+  <text class="label" x="500.0" y="206.0">LEFT end at X0</text>
+  <rect class="part-kept" x="80.3" y="90.3" width="401.3" height="181.9" rx="16.1"/>
+  <circle class="holes" cx="96.6" cy="106.6" r="6.2"/>
+  <circle class="holes" cx="465.3" cy="106.6" r="6.2"/>
+  <circle class="holes" cx="96.6" cy="255.9" r="6.2"/>
+  <circle class="holes" cx="465.3" cy="255.9" r="6.2"/>
+  <text class="label" x="200.0" y="186.0">nameplate, top edge toward</text>
+  <text class="label" x="200.0" y="204.0">the fixed jaw</text>
+  <line class="hidden" x1="60" y1="213.3" x2="669.6" y2="213.3"/>
+  <line class="hidden" x1="60" y1="150.3" x2="669.6" y2="150.3"/>
+  <text class="label" x="134.0" y="318.0">dashed: tape seams, the strip's .79 and the plate's 1.41 in from the fixed jaw</text>
+  <line class="datum" x1="60" y1="34" x2="60" y2="628"/>
+  <text class="datum-label" x="64.0" y="640.0">X0 spoil plate's left end</text>
+  <line class="datum" x1="20" y1="70" x2="690" y2="70"/>
+  <text class="datum-label" x="520.0" y="88.0">Y0 fixed jaw face</text>
+  <circle class="cutter" cx="98.1" cy="255.9" r="3.15"/>
+  <line class="leader" x1="150" y1="470" x2="100.5" y2="258.5"/>
+  <circle class="leader-dot" cx="100.5" cy="258.5" r="2"/>
+  <text class="label" x="110" y="488">1/16 in end mill (Ø.062), the file's first plunge, at a quarter feed,</text>
+  <text class="label" x="110" y="506">near this hole's centre; one clockwise circle opens each hole;</text>
+  <text class="label" x="110" y="524">then the outline, anticlockwise, entered from beyond X0;</text>
+  <text class="label" x="110" y="542">3 levels, the last {{process.sheet_tip_into_plate_mm:in.3dot}} into the spoil plate</text>
+  <path class="arrow" fill="none" d="M30 181.2 L77 181.2"/>
+  <text class="title" x="790" y="300">Across the jaws, from the plate's right end (51 px/in)</text>
+  <rect class="fixture-vise" x="806" y="600" width="354" height="10"/>
+  <rect class="clamp" x="806" y="510.11" width="50" height="89.89"/>
+  <rect class="clamp" x="1110" y="510.11" width="50" height="89.89"/>
+  <rect class="fixture-support" x="856" y="549.2" width="6.35" height="50.8"/>
+  <rect class="fixture-support" x="1103.65" y="549.2" width="6.35" height="50.8"/>
+  <rect class="fixture-plate" x="856" y="523.8" width="254" height="25.4"/>
+  <rect class="part-kept" x="998.2" y="520.6" width="111.8" height="3.2"/>
+  <rect class="bond" x="1107.5" y="514.25" width="2.5" height="6.35"/>
+  <text class="label" x="1112" y="458">1/8 in</text>
+  <text class="label" x="1112" y="474">tape strip</text>
+  <text class="label" x="1112" y="490">on the jaw</text>
+  <line class="leader" x1="1120" y1="494" x2="1108.75" y2="515"/>
+  <circle class="leader-dot" cx="1108.75" cy="515" r="2"/>
+  <path class="cutter" d="M1018.62 523.6L1018.62 514.55L1015.47 514.55L1015.47 523.6A1.57 0.38 0 0 0 1018.62 523.6Z"/>
+  <path class="cutter" d="M1020.22 514.55L1020.22 452.06L1018.63 455.06L1017.05 452.06L1015.46 455.06L1013.87 452.06L1013.87 514.55Z"/>
+  <line class="arrow" x1="1004" y1="456.06" x2="1004" y2="482.06"/>
+  <text class="label" x="1030" y="372">1/16 in</text>
+  <text class="label" x="1030" y="388">end mill,</text>
+  <text class="label" x="1030" y="404">its first</text>
+  <text class="label" x="1030" y="420">plunge</text>
+  <line class="leader" x1="1034" y1="428" x2="1020.22" y2="476.06"/>
+  <circle class="leader-dot" cx="1020.22" cy="476.06" r="2"/>
+  <text class="label-on-clamp" x="831" y="590" text-anchor="middle">moving</text>
+  <text class="label-on-clamp" x="1135" y="590" text-anchor="middle">fixed</text>
+  <text class="label" x="890" y="372">brass strip, .063,</text>
+  <text class="label" x="890" y="388">on the tape stack</text>
+  <text class="label" x="890" y="404">{{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}: one line</text>
+  <line class="leader" x1="940" y1="412" x2="1003" y2="521.4"/>
+  <circle class="leader-dot" cx="1003" cy="521.4" r="2"/>
+  <text class="label" x="782" y="430">spoil plate 1/2 in, its</text>
+  <text class="label" x="782" y="446">back edge on the fixed</text>
+  <text class="label" x="782" y="462">jaw; jaw tops {{process.jaw_top_over_plate_mm:in.3dot}} above</text>
+  <line class="leader" x1="880" y1="470" x2="896" y2="533.8"/>
+  <circle class="leader-dot" cx="896" cy="533.8" r="2"/>
+  <text class="label" x="880" y="640">1 in parallels, one at each jaw</text>
+  <line class="leader" x1="878" y1="630" x2="860" y2="580"/>
+  <circle class="leader-dot" cx="860" cy="580" r="2"/>
+  <line class="leader" x1="1100" y1="630" x2="1106" y2="580"/>
+  <circle class="leader-dot" cx="1106" cy="580" r="2"/>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" font-family="sans-serif" font-size="14">
+  <!-- Hand picture. Left, to scale at 100 px/in: the plate 3.95 x 1.79 in with the resist on it: the border (the resist's inner edge .152 in from the left and right edges and .112 from the top and bottom: the field's .142 and .102 widened .010) with its lobes round the holes drawn as R.17 quarter discs, the field bare; the lettering is indicated by two lines of text, not traced. Right, schematic section, not to scale: tray, etchant, the plate face up on its tape tabs, tape on the back, enamel on the edge, resist on the border and one letter, the field etched between. -->
+  <rect class="paper" x="0" y="0" width="1000" height="400"/>
+  <text class="title" x="20" y="24">Setup 4: the resist and the stop-out on the plate (to scale, 100 px/in), and the plate in the etchant (section, schematic)</text>
+  <rect class="coating" x="80" y="70" width="395" height="179" rx="16"/>
+  <path class="part-kept" d="M112.2 81.2L442.8 81.2A17 17 0 0 0 459.8 98.2L459.8 220.8A17 17 0 0 0 442.8 237.8L112.2 237.8A17 17 0 0 0 95.2 220.8L95.2 98.2A17 17 0 0 0 112.2 81.2Z"/>
+  <circle class="holes" cx="96" cy="86" r="6.1"/>
+  <circle class="holes" cx="459" cy="86" r="6.1"/>
+  <circle class="holes" cx="96" cy="233" r="6.1"/>
+  <circle class="holes" cx="459" cy="233" r="6.1"/>
+  <text class="label" x="277" y="140" text-anchor="middle" font-weight="bold" font-size="22">WM GAERTNER &amp; CO</text>
+  <text class="label" x="277" y="212" text-anchor="middle" font-weight="bold" font-size="22">CHICAGO, U. S. A.</text>
+  <text class="label" x="170" y="275">black: resist (border, letters) and enamel (edge, hole walls);</text>
+  <text class="label" x="170" y="293">bare brass between them: the field, which the etchant cuts;</text>
+  <text class="label" x="170" y="309">lettering indicated only</text>
+  <line class="leader" x1="150" y1="320" x2="96" y2="239"/>
+  <circle class="leader-dot" cx="96" cy="239" r="2"/>
+  <text class="label" x="154" y="326">enamel down each hole's wall and all round the edge</text>
+  <text class="title" x="560" y="60">Section, schematic (not to scale)</text>
+  <path fill="none" stroke="#222" stroke-width="2" d="M565 150L565 255L955 255L955 150"/>
+  <line class="leader" x1="566" y1="170" x2="954" y2="170"/>
+  <rect class="bond" x="620" y="236" width="280" height="6"/>
+  <path class="part-kept" d="M620 236L620 206L660 206L660 216L730 216L730 206L760 206L760 216L860 216L860 206L900 206L900 236Z"/>
+  <rect class="coating" x="620" y="201" width="40" height="5"/>
+  <rect class="coating" x="730" y="201" width="30" height="5"/>
+  <rect class="coating" x="860" y="201" width="40" height="5"/>
+  <rect class="coating" x="615" y="201" width="5" height="35"/>
+  <rect class="coating" x="900" y="201" width="5" height="35"/>
+  <text class="label" x="575" y="318">tray, plastic or glass</text>
+  <line class="leader" x1="600" y1="304" x2="580" y2="256"/>
+  <circle class="leader-dot" cx="580" cy="256" r="2"/>
+  <text class="label" x="720" y="290">packing tape on the rear face</text>
+  <line class="leader" x1="760" y1="278" x2="760" y2="240"/>
+  <circle class="leader-dot" cx="760" cy="240" r="2"/>
+  <text class="label" x="580" y="110">enamel on the edge</text>
+  <line class="leader" x1="620" y1="116" x2="617" y2="215"/>
+  <circle class="leader-dot" cx="617" cy="215" r="2"/>
+  <text class="label" x="730" y="110">resist on a letter</text>
+  <line class="leader" x1="750" y1="116" x2="745" y2="203"/>
+  <circle class="leader-dot" cx="745" cy="203" r="2"/>
+  <text class="label" x="800" y="136">field, {{cad.field_depth_min_in:.3dot}}–{{cad.field_depth_max_in:.3dot}} deep</text>
+  <line class="leader" x1="820" y1="142" x2="810" y2="216"/>
+  <circle class="leader-dot" cx="810" cy="216" r="2"/>
+  <text class="label" x="850" y="164">etchant's surface</text>
+</svg>
