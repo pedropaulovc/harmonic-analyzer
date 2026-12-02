@@ -307,8 +307,8 @@ FRONT_CENTER = (0.080, 0.160)
 RIGHT_CENTER = (0.230, 0.160)
 # The isometric (94 x 88 mm at 3:1) stands upper right, clear of the title
 # block and right of the oil-hole note, high enough that VIEW E's distance
-# text passes under it.
-ISO_CENTER = (0.367, 0.221)
+# text, with its SEE NOTE row, passes under it.
+ISO_CENTER = (0.367, 0.229)
 # The toothspace pin seats on the straight pass's full-depth flank at the
 # REAR face (TOOTH_SPACE_INSPECTION_END_MM).  The nose view once used as the
 # end view looked at the step face, where the cutter's run-out leaves only
@@ -610,7 +610,7 @@ NOSE_CAPTION = f"VIEW {NOSE_VIEW_LETTER}"
 NOSE_CENTER = (0.292, 0.2105)
 NOSE_TEXT_AIR = 0.004
 NOSE_KEEP: dict[str, tuple[float, float]] = {
-    "FlatToAxis": (NOSE_CENTER[0] + HALF_OD + NOSE_TEXT_AIR, NOSE_CENTER[1] - 0.0287)
+    "FlatToAxis": (NOSE_CENTER[0] + HALF_OD + NOSE_TEXT_AIR, NOSE_CENTER[1] - 0.0250)
 }
 # The caption hangs REAR_CAPTION_GAP_M under the view's measured outline (the
 # tips plus 6.25 mm, 187.0 mm bottom in leaf 20261113T084309Z), as the rear

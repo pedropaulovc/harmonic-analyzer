@@ -101,9 +101,14 @@ def test_part_authors_every_callout_on_a_marked_dimension() -> None:
     assert STACK_NAME not in below["FaceWidth"]
     for name in ("FaceWidth", "OverallLength"):
         assert "FACED" not in below[name], name
-    # Rule 7: size and process rows, then at most two rows of words.
+    # Rule 7: size and process rows, then at most two rows of words; a
+    # SEE NOTE link to a numbered note is not a row of words.
     for name, text in below.items():
-        words = [row for row in text.split("\n") if row != callouts.BORE_PROCESS_CALLOUT]
+        words = [
+            row
+            for row in text.split("\n")
+            if row != callouts.BORE_PROCESS_CALLOUT and not row.startswith("SEE NOTE ")
+        ]
         assert len(words) <= 2, name
     # The boss is made to fit: its size prints REF, parenthesised by the
     # prefix and suffix lanes the part authors.
@@ -382,8 +387,9 @@ def test_cutter_stations_are_native_banded_model_dimensions() -> None:
         assert value not in spec.DRAWING_NOTES, value
     # A shop note states requirements only: the cutter is method.  The
     # tooth-edge exception is flagged at the teeth by a leader (rule 7), so
-    # the loose block keeps only the wall.
-    assert lines == [spec.FLAT_WALL_NOTE]
+    # the block keeps only the wall, numbered; the flat's callout links it.
+    assert lines == [f"1. {spec.FLAT_WALL_NOTE}"]
+    assert callouts.FLAT_CALLOUT.splitlines()[-1] == "SEE NOTE 1"
     assert max(len(line) for line in lines) <= 70
     # Short names, printed under the value, so the text stands left of VIEW
     # C's rear face; the rack's number prints where its width is covered.
@@ -512,13 +518,13 @@ def test_walls_meet_the_target_worst_case() -> None:
         if entry["id"] == "RV-04"
     )
     assert "the worst wall is .0730" in reason
-    assert "D-FLAT WALL TO BORE .072 MIN." in spec.DRAWING_NOTES.splitlines()
+    assert "1. D-FLAT WALL TO BORE .072 MIN." in spec.DRAWING_NOTES.splitlines()
     assert spec.FLAT_WALL_PRINTED <= spec.FLAT_WALL_WORST
     assert spec.FLAT_WALL_WORST - spec.FLAT_WALL_PRINTED < 0.001 * 25.4
     printed = re.search(r"(\d*\.\d+) MIN", spec.FLAT_WALL_NOTE)
     assert printed is not None
     assert float(printed.group(1)) * 25.4 == pytest.approx(spec.FLAT_WALL_PRINTED)
-    assert spec.FLAT_WALL_NOTE in spec.DRAWING_NOTES.splitlines()
+    assert f"{spec.FLAT_WALL_NOTE_NUMBER}. {spec.FLAT_WALL_NOTE}" in spec.DRAWING_NOTES.splitlines()
 
 
 def test_sheet_text_names_the_right_parts() -> None:

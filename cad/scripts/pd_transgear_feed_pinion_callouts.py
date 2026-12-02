@@ -30,6 +30,7 @@ from pd_cluster_stack_band import STACK_NAME
 from pd_rack_pinion_spec import inch_floor_mm, inch_text
 from pd_transgear_feed_pinion_spec import (
     BORE_DATUM,
+    FLAT_WALL_NOTE_NUMBER,
     HUB_NUMBER,
     PIN_NUMBER,
     TEETH,
@@ -84,12 +85,15 @@ BOSS_CALLOUT = f"TURN TO {HUB_NAME} {HUB_NUMBER}: SLIDES ON, NO ROCK"
 # the cup lands wholly on it at every limit
 # (pd_transgear_disc_hub_spec.SET_SCREW_FLAT_CHORD_MIN and
 # SET_SCREW_FLAT_END_CLEARANCE_WORST); the reason is in the part's necessity
-# file, not on the sheet (owner ruling 2026-11-24).  Two rows no wider than
+# file, not on the sheet (owner ruling 2026-11-24).  The flat's wall to the
+# bore is the numbered note its last row links (rule 7).  Rows no wider than
 # the screw's number: VIEW E prints the text right of its dimension line on
 # a shelf as long as its widest row, and the boss's dimension line stands
 # 40 mm right of it (a wider row ran that shelf across the boss's line, leaf
 # 20261124T014755Z, layout audit shoulder-crosses-line).
-FLAT_CALLOUT = "\n".join(("SET SCREW", HUB.SET_SCREW_NUMBER))
+FLAT_CALLOUT = "\n".join(
+    ("SET SCREW", HUB.SET_SCREW_NUMBER, f"SEE NOTE {FLAT_WALL_NOTE_NUMBER}")
+)
 # The step seats the hub's spigot: the tooth length places hub and disc.  Its
 # ±band is a term of the disc cluster's printed stack (transgear_cluster_fit.TL):
 # it keeps the hub's front face .000-.006 behind the sleeve's nose
