@@ -1097,6 +1097,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         raise ValueError("the cavity slot stops above the groove's chamfer on the wall")
     if not 0 < floor_up < c + e:
         raise ValueError("the cavity slot does not reach side A's groove")
+    _agree(plan, "groove_depth_mm", c + e)
+    _agree(plan, "groove_overlap_mm", c + e - floor_up)
     cav_levels = _levels(web, -web + floor_up, p["cavity_level_mm"])
     _agree(plan, "cavity_depth_mm", 2 * web - floor_up)
     if not math.isclose(_cut(plan, "cavity rough", "axial_doc_mm"), web - cav_levels[0], abs_tol=PLAN_TOL_MM):

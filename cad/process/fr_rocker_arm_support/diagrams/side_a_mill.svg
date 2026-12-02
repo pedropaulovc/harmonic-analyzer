@@ -12,7 +12,8 @@
   <rect class="clamp" x="360.9" y="202.7" width="38.1" height="13.5"/>
   <path class="cutter" d="M232.4 248.6L232.4 153.3L246.7 153.3L246.7 248.6A7.1 1.8 0 0 1 232.4 248.6Z"/>
   <line class="hidden" x1="232.4" y1="181.9" x2="246.7" y2="181.9"/>
-  <rect class="fixture-plate" x="217.5" y="123.3" width="44.0" height="30.0"/>
+  <rect class="cutter" x="217.5" y="123.3" width="44.0" height="30.0"/>
+  <text class="label" x="117.6" y="252.6">feed along X</text>
   <line class="datum" x1="217.6" y1="244.8" x2="542.4" y2="244.8"/>
   <text class="datum-label" x="546.4" y="248.8">Z0</text>
   <text class="label" x="30.0" y="60.0">3/8 in end mill, 2.50 out of the collet,</text>

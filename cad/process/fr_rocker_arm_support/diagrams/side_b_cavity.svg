@@ -4,7 +4,7 @@
   <text class="title" x="20" y="18">File 09: section along X through the studs (left, to scale, 38 px/in) and the slot's bottom at the wall (right, enlarged 10x)</text>
   <rect class="fixture-table" x="40.0" y="400.0" width="380.0" height="22.0"/>
   <rect class="fixture-support" x="172.8" y="323.8" width="114.3" height="76.2"/>
-  <polygon class="part-rest" points="149.4,209.5 310.6,209.5 310.6,274.0 325.2,274.0 325.2,276.2 306.2,276.2 306.2,323.8 153.8,323.8 153.8,276.2 134.8,276.2 134.8,274.0 149.4,274.0"/>
+  <polygon class="part-rest" points="149.4,209.5 310.6,209.5 310.6,275.0 325.2,275.0 325.2,276.2 306.2,276.2 306.2,323.8 153.8,323.8 153.8,276.2 134.8,276.2 134.8,275.0 149.4,275.0"/>
   <polygon class="part-kept" points="134.8,257.1 106.2,257.1 106.2,232.7 86.0,232.7 86.0,300.6 106.2,300.6 106.2,276.2 134.8,276.2"/>
   <polygon class="part-kept" points="325.2,257.1 353.8,257.1 353.8,232.7 374.0,232.7 374.0,300.6 353.8,300.6 353.8,276.2 325.2,276.2"/>
   <rect class="clamp" x="175.2" y="190.5" width="14.3" height="209.5"/>
@@ -17,9 +17,9 @@
   <rect class="fixture-support" x="318.3" y="276.2" width="33.0" height="12.0"/>
   <line class="datum" x1="69.6" y1="266.6" x2="390.4" y2="266.6"/>
   <text class="datum-label" x="394.4" y="270.6">Z0</text>
-  <path class="cutter" d="M310.6 274.0L310.6 178.8L324.9 178.8L324.9 274.0A7.1 1.8 0 0 1 310.6 274.0Z"/>
-  <line class="hidden" x1="310.6" y1="207.3" x2="324.9" y2="207.3"/>
-  <rect class="fixture-plate" x="295.7" y="148.8" width="44.0" height="30.0"/>
+  <path class="cutter" d="M310.6 275.0L310.6 179.8L324.9 179.8L324.9 275.0A7.1 1.8 0 0 1 310.6 275.0Z"/>
+  <line class="hidden" x1="310.6" y1="208.4" x2="324.9" y2="208.4"/>
+  <rect class="cutter" x="295.7" y="149.8" width="44.0" height="30.0"/>
   <text class="label" x="300.0" y="60.0">3/8 in end mill at the slot's bottom</text>
   <line class="leader" x1="330.0" y1="66.0" x2="325.8" y2="221.6"/>
   <circle class="leader-dot" cx="325.8" cy="221.6" r="2.0"/>
@@ -28,11 +28,11 @@
   <circle class="leader-dot" cx="200.0" cy="215.5" r="2.0"/>
   <text class="label" x="30.0" y="438.0">frame on the eight supports under its web,</text>
   <text class="label" x="30.0" y="454.0">held through the four tabs by the boss's studs</text>
-  <polygon class="part-rest" points="520.0,124.8 575.8,124.8 575.8,323.5 706.1,323.5 684.4,345.2 520.0,345.2"/>
+  <polygon class="part-rest" points="520.0,124.8 575.8,124.8 575.8,333.8 695.8,333.8 684.4,345.2 520.0,345.2"/>
   <polygon class="part-kept" points="722.5,177.6 745.4,154.8 850.0,154.8 850.0,345.2 745.4,345.2 722.5,322.4"/>
-  <line class="hidden" x1="575.8" y1="300.6" x2="722.5" y2="300.6"/>
+  <line class="hidden" x1="575.8" y1="311.0" x2="722.5" y2="311.0"/>
   <text class="label" x="587.5" y="227.5">cavity slot</text>
-  <text class="label" x="583.0" y="295.6">tab: .060 left on the floor, 4 places</text>
+  <text class="label" x="583.0" y="306.0">tab: .060 left on the floor, 4 places</text>
   <text class="label" x="760.0" y="235.0">web</text>
   <text class="label" x="529.0" y="182.5">boss</text>
   <text class="label" x="670.0" y="375.2">side A's groove: its upper flank is the rim's chamfer;</text>

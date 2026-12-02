@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, 15 px/mm: the web (12.7 thick) at the +X cavity wall (X 63.5), side A up. The groove's apex .508 inside the wall and 2.032 under the A face, 45 degree flanks; the chamfer mill Ø6.35 with its point at the apex. Dashed: file 09's slot (outer wall at 63.5, 9.525 + .254 wide) rising from side B to .762 under the A face. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="18">File 05, the groove: section of the web at the cavity line, side A up (enlarged 10x)</text>
+  <polygon class="part-kept" points="60.0,154.8 194.4,154.8 224.9,185.2 255.4,154.8 360.0,154.8 360.0,345.2 60.0,345.2"/>
+  <path class="cutter" d="M224.9 185.2L177.3 137.6L177.3 79.8L272.5 79.8L272.5 137.6Z"/>
+  <line class="hidden" x1="85.8" y1="345.2" x2="85.8" y2="166.2"/>
+  <line class="hidden" x1="85.8" y1="166.2" x2="232.5" y2="166.2"/>
+  <line class="hidden" x1="232.5" y1="166.2" x2="232.5" y2="345.2"/>
+  <text class="label" x="75.0" y="280.0">file 09's slot, from side B</text>
+  <text class="label" x="75.0" y="296.0">(dashed), ends .050 up in the groove</text>
+  <text class="label" x="262.5" y="235.0">web that stays</text>
+  <text class="label" x="64.5" y="124.8">cavity side: waste</text>
+  <text class="label" x="400.0" y="60.0">1/4 in 90° chamfer mill,</text>
+  <text class="label" x="400.0" y="76.0">its point .080 under side A's web face</text>
+  <line class="leader" x1="396.0" y1="70.0" x2="268.5" y2="94.8"/>
+  <circle class="leader-dot" cx="268.5" cy="94.8" r="2.0"/>
+  <text class="label" x="400.0" y="110.0">outer flank: the cavity rim's</text>
+  <text class="label" x="400.0" y="126.0">.06 x 45° chamfer</text>
+  <line class="leader" x1="396.0" y1="120.0" x2="244.4" y2="165.7"/>
+  <circle class="leader-dot" cx="244.4" cy="165.7" r="2.0"/>
+  <text class="label" x="300.0" y="372.0">the mill runs round the cavity line, anticlockwise seen from above</text>
+</svg>
