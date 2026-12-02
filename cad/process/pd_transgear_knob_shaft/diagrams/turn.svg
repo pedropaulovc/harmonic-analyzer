@@ -22,4 +22,5 @@
   <text class="datum-label" x="179.6" y="105">Z-{{process.runout_z_in:.3dot}}</text>
   <text class="label" x="373.6" y="290">toward the chuck: tips Ø{{process.tips_aim_in:.4dot}}; mike, write D</text>
   <text class="label" x="176" y="75">{{process.s3_out_in:.2dot}} out (rule)</text>
+  <text class="label" x="256" y="115">dashed: the shape still to cut</text>
 </svg>

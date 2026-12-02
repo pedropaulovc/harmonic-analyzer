@@ -673,7 +673,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The piece in the head as Holding. Lever indicator on its base on the table: on the tips near F, then on the .375 near the jaws, as the head turns one full turn by its crank."
-inspection = "Each reads {{process.tir_in:.3dot}} total or less, 25 divisions of the 0.001 mm dial (the teeth's runout to the journal: {{cad.tips_runout_max_mm:in.3dot}} TIR). If over: tailstock back, a layer of aluminium foil under the jaw at the high reading; centre in, indicate both again."
+inspection = "Each reads {{process.tir_in:.3dot}} total or less, 25 divisions of the lever indicator's dial (the teeth's runout to the journal: {{cad.tips_runout_max_mm:in.3dot}} TIR). If over: tailstock back, a layer of aluminium foil under the jaw at the high reading; centre in, indicate both again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
@@ -733,7 +733,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over its band: mike D again, check the cutter is the #7 and the Z0 and Y0 arithmetic, set Y0 again from a tooth tip on the leaf (never shift Y0 by W); run space 3 again, read W again. If W is under: stop; mike D and check the Y0 arithmetic. If Y0 was set wrong and the spaces are past {{cad.tips_plunge_max_mm:in.4dot}} deep: scrap; a new piece from Setup 1. If Y0 was right: on to space 15."
+instruction = "If W is over its band: check the D Setup 3 wrote, the cutter is the #7, and the Z0 and Y0 arithmetic; set Y0 again as Op 170 (never shift Y0 by W); index back to space 1, run spaces 1 to 3 again, read W again. If W is under: check D and the Y0 arithmetic. If Y0 was set wrong: set it again as Op 170; spaces past {{cad.tips_plunge_max_mm:in.4dot}} deep: scrap, a new piece from Setup 1; not past: on with space 4. If Y0 was right: on with space 4."
 
 [[setups.operations]]
 instruction = "After the last space, spindle stopped, the cutter clear: tailstock back, the piece out of the head's chuck."
@@ -997,7 +997,7 @@ instruction = "The cutter's burrs off the tooth ends at F and R: the smooth file
 
 [[setups.operations]]
 instruction = "Pass the shaft through the loose MHA-PD-15 thrust ring into the bush from the front, meshing with the disc (the front stub still on). Turn the shaft by the knurl with the fingers: the disc one full turn, then back."
-inspection = "No tight spot: the push stays the same all the way round, both ways; nowhere does it stiffen, catch or stop. If no tight spot: the fit is done; the shaft out, Setup 10 next. If a tight spot below {{cad.tips_plunge_max_mm:in.4dot}} written: the shaft out, Setup 9 next. If a tight spot at {{cad.tips_plunge_max_mm:in.4dot}} written: no more depth; mike D ({{cad.tips_dia_min_in:.4dot}}–{{cad.tips_dia_max_in:.4dot}}) and inspect the MHA-PD-06 disc to its sheet; the part out of its sheet is made again."
+inspection = "No tight spot: the push stays the same all the way round, both ways; nowhere does it stiffen, catch or stop. If no tight spot: the fit is done; the shaft out, Setup 10 next. If a tight spot below {{cad.tips_plunge_max_mm:in.4dot}} written: the shaft out, Setup 9 next. If a tight spot at {{cad.tips_plunge_max_mm:in.4dot}} written: no more depth; the D Setup 3 wrote against {{cad.tips_dia_min_in:.4dot}}–{{cad.tips_dia_max_in:.4dot}} (no later op cuts the tips), the MHA-PD-06 disc to its sheet; the part out of its sheet is made again."
 gauge_checks = "other"
 
 [[setups]]
@@ -1129,7 +1129,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "In the vise, tip up: file the pip flush with the tip's face, flat, not into the chamfer."
+instruction = "In the vise, tip up: file the pip flush with the tip's face, flat, not into the chamfer. Then break the face's edge and the thread's start with the smooth file, light (the title block's R.010 or .010 MAX)."
 inspection = "F to tip {{cad.front_face_station_min_in:.3dot}}–{{cad.front_face_station_max_in:.3dot}} (calipers' depth rod on F beside the knurl). If long: file the tip again. If short: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.front_face_station_band_mm}}" }]
 
