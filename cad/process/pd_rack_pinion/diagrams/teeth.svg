@@ -16,8 +16,8 @@
   <line class="centre-line" x1="248.56" y1="225" x2="646" y2="225"/>
   <circle class="cutter" cx="415.76" cy="417.92" r="70"/>
   <line class="arrow" x1="335.76" y1="437.92" x2="335.76" y2="397.92"/>
-  <text class="label" x="210.76" y="457.92">1. in by Y, .06 behind</text>
-  <text class="label" x="210.76" y="473.92">the front face</text>
+  <text class="label" x="210.76" y="457.92">1. in by Y at X−.1780,</text>
+  <text class="label" x="210.76" y="473.92">.06 behind the front face</text>
   <line class="arrow" x1="495.76" y1="457.92" x2="555.76" y2="457.92"/>
   <text class="label" x="497.76" y="475.92">2. feed +X, out past the rear face</text>
   <line class="datum" x1="430" y1="77" x2="430" y2="365"/>

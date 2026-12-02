@@ -4,15 +4,18 @@
 # a .1260 reamed running bore), from the 1/2 in 1018 CF round on hand
 # (stock.1018-round-1-2). The teeth take the stock #8 32DP cutter. Route
 # (gear conventions: the dt gear plans and cad/process/shop gears rows):
-# - Setup 1, lathe, 3-jaw on a 3-1/4 in piece, the nose out 1.65: face the
-#   nose (Z0), centre-drill it and bring up the MT3 dead centre (1.65 out on
-#   a Ø.313 boss is past the 3 x D an unsupported hold allows), turn the tips
+# - Setup 1, lathe, 3-jaw on a 3-1/4 in piece: the end .75 out (1.5 x D,
+#   no tailstock) to face the nose and centre-drill it; then the piece is
+#   drawn out to 1.65 and the MT3 dead centre brought up (1.65 out on a
+#   Ø.313 boss is past the 3 x D an unsupported hold allows), Z0 touched on
+#   the nose again; turn the tips
 #   back past the rear face into the waste to Z-1.42 so the cutter's entry
 #   lands on turned metal, rough the boss with the AR tool and finish it and
 #   the step with the sharp-nose tool (R.004 MAX root) to slide into the
 #   hub's reamed bore; centre out, drill #31 (it takes the centre hole) and
-#   ream .1260 past the part-off: one chucking, so tips, boss, step and bore
-#   run true together (the step's .001 squareness to the bore is held so).
+#   ream .1260 past the part-off: one chucking from the draw-out on, so tips,
+#   boss, step and bore run true together (the step's .001 squareness to the
+#   bore is held so).
 # - Setup 2, PM-30MV, BS-0 level at the table's left end: the piece's 1/2 in
 #   stub in its 3-jaw, the nose 2.25 out (the cutter's far edge at its entry
 #   reaches 2.097 behind the nose), the BS-0 tailstock's centre lightly in
@@ -31,11 +34,11 @@
 #   to a Ø.20 neck .02 past the rear face; the junior hacksaw cuts the neck.
 # - Setup 4, lathe, the tips in the jaws over paper: face the rear face to
 #   the .892 length.
-# - Setup 5, bench: the step's .535 from the rear face on the surface plate
-#   (lever indicator over a .535 gauge-block stack), burrs, the tooth-space
-#   runout to the bore (A): the sleeve hung by its bore on a minus pin in
-#   the V-block, the .0625 pin in each space (in the head it would read
-#   about the head's axis, not A), oil.
+# - Setup 5, bench: burrs (tooth ends, bore mouths), then the step's .535
+#   from the rear face on the surface plate (lever indicator over a .535
+#   gauge-block stack), the tooth-space runout to the bore (A): the sleeve
+#   hung by its bore on a minus pin in the V-block, the .0625 pin in each
+#   space (in the head it would read about the head's axis, not A), oil.
 # Not here: the Ø.043 oil hole, match-drilled through the hub at assembly.
 #
 # Route choices (decided without a ruling, 2026-12-02): the tailstock centre
@@ -53,12 +56,16 @@
 # DRO at each finish pass; the calipers' W is a reference reading only.
 #
 # Self-checks (2026-12-02):
-# - Grips: Setup 1 1.60 of the 1/2 in piece in the 3-jaw; Setup 2 about .98
-#   of the 1.81 stub in the head's 3-jaw; Setup 3 the stub 1.58 in; Setup 4
-#   the tips .285 in the jaws (the 3-jaw's least grip .175).
+# - Grips: Setup 1 2.50 of the 1/2 in piece in the 3-jaw for Ops 10-20,
+#   1.60 from the draw-out on; Setup 2 about .98 of the 1.81 stub in the
+#   head's 3-jaw; Setup 3 the stub 1.58 in; Setup 4 the tips .285 in the
+#   jaws (the 3-jaw's least grip .175).
 #   No vise holds the part (limits.vise_grip_min_mm does not apply).
-# - Stick-out: Setups 1 and 3 run 1.65 out on the dead centre; Setup 4 .25
-#   out on the tips (Ø.45: under 3 x D).
+# - Stick-out (rule T9, 3 x D without tailstock or steady): Setup 1 Ops
+#   10-20 .75 out on the Ø.50 bar, no tailstock (1.5 x D); Ops 30-70 1.65
+#   out on the dead centre (Op 60-70's drill and reamer from the tailstock,
+#   the turning done); Setup 3 1.65 out on the dead centre; Setup 4 .25 out
+#   on the tips (Ø.45: under 3 x D). Setup 2 held at both ends (Holding).
 # - Entries: the #31 drill starts in the No. 1 centre hole; the reamer in
 #   the drilled hole; the end mill's Z feed is beside the boss (Y-.38, .1
 #   past the boss's edge beyond its radius); each tooth pass enters by Y
@@ -102,8 +109,10 @@ blank_x_in = 0.5
 blank_y_in = 0.5
 blank_z_in = 3.25
 bar_dia_mm = 12.7
-# Setup 1: 1.65 out of the jaws, 1.60 in them (the 3-jaw's least grip is
-# .175, workholding.chuck-3jaw-6).
+# Setup 1: the end .75 out for Ops 10-20 (1.5 x the Ø.50, no tailstock),
+# then 1.65 out of the jaws, 1.60 in them (the 3-jaw's least grip is .175,
+# workholding.chuck-3jaw-6), on the dead centre.
+s1_face_out_in = 0.75
 s1_out_in = 1.65
 s1_out_mm = 41.91
 face_allowance_in = 0.02
@@ -370,9 +379,9 @@ uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the 1/2 in piece: {{process.s1_out_in:.2dot}} in out of the jaw fronts (rule), 1.60 in the jaws. From Op 20 to Op 50 the MT3 dead centre in the nose's centre hole, backed off only for Op 50's trials of the hub."
-datum = "Z0 (carriage DRO) the end faced in Op 10: the nose. Tips, boss, step and bore are all cut in this one chucking: they run true together, and the step stands square to the bore within the drawing's .001 so (not gauged)."
-diagram = { file = "diagrams/turn.svg", alt = "To scale, from above, at Op 30: the 1/2 in piece in the 3-jaw {{process.s1_out_in:.2dot}} in out, the MT3 dead centre in the nose; the AR tool turning the tips toward the chuck, the pass ending at Z-{{process.tips_to_z_in:.4dot}}." }
+holding = "3-jaw on the 1/2 in piece: for Ops 10–20 the end {{process.s1_face_out_in:.2dot}} in out of the jaw fronts (rule), no tailstock. From Op 20's draw-out {{process.s1_out_in:.2dot}} in out, 1.60 in the jaws, the MT3 dead centre in the nose's centre hole to Op 50, backed off only for Op 50's trials of the hub."
+datum = "Z0 (carriage DRO) the nose, faced in Op 10 and touched again with the AR tool in Op 30 after the draw-out. Tips, boss, step and bore are all cut in that one chucking: they run true together, and the step stands square to the bore within the drawing's .001 (not gauged)."
+diagram = { file = "diagrams/face.svg", alt = "To scale, from above, at Op 10: the 1/2 in piece in the 3-jaw {{process.s1_face_out_in:.2dot}} in out, no tailstock; the AR tool facing the end toward the centre, the .02 off hatched." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s1_out_mm}}", minimum_diameter_mm = "{{process.boss_dia_mm}}", support = "tailstock" }
 
 [[setups.operations]]
@@ -381,7 +390,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the end square, {{process.face_allowance_in:.2dot}} in off, to the centre; set DRO Z0 on it: the nose."
+instruction = "Face the end square, {{process.face_allowance_in:.2dot}} in off, to the centre: the nose."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
@@ -392,7 +401,7 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "The No. 1 centre drill from the tailstock: feed it until the mouth is about Ø.10, under the #31 drill, so the drill takes it out later. Then the MT3 dead centre, a dab of {{fluid.centre}} on its point, into the hole: the quill just snug, locked. Feel it again before each pass."
+instruction = "The No. 1 centre drill from the tailstock: feed it until the mouth is about Ø.10, under the #31 drill, so the drill takes it out later. Then loosen the jaws, draw the piece out to {{process.s1_out_in:.2dot}} in (a pencil line that far from the nose at the jaw fronts), tighten. The MT3 dead centre, a dab of {{fluid.centre}} on its point, into the hole: the quill just snug, locked. Feel it again before each pass."
 settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
 
@@ -402,7 +411,8 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the tips from Z0 to Z-{{process.tips_to_z_in:.2dot}}: one pass of .019 a side, then .005 a side, to Ø{{process.od_aim_in:.4dot}}. Spindle stopped: mike it and write the reading down as D (Setup 2 sets the probe and the cutter from it)."
+instruction = "Spindle stopped: touch the AR tool on the nose, DRO Z0. Turn the tips from Z0 to Z-{{process.tips_to_z_in:.2dot}}: one pass of .019 a side, then .005 a side, to Ø{{process.od_aim_in:.4dot}}. Spindle stopped: mike it and write the reading down as D (Setup 2 sets the probe and the cutter from it)."
+diagram = { file = "diagrams/turn.svg", alt = "To scale, from above, at Op 30: the 1/2 in piece in the 3-jaw {{process.s1_out_in:.2dot}} in out, the MT3 dead centre in the nose; the AR tool turning the tips toward the chuck, the pass ending at Z-{{process.tips_to_z_in:.4dot}}." }
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
@@ -524,7 +534,7 @@ speed_kind = "spindle"
 tool = "endmill"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-feed-pinion-01-flat: it loads the 1/4 end mill (`M6 T2`, the tool setter measures it). It sweeps across the boss's top at Z{{process.flat_z_in:.4dot}} in two passes, then retracts. Spindle stopped: mike from the flat to the boss's far side; calipers' depth rod from the nose to the flat's wall."
+instruction = "Run pd-transgear-feed-pinion-01-flat: it loads the 1/4 end mill (`M6 T2`). It sweeps across the boss's top at Z{{process.flat_z_in:.4dot}} in two passes, then retracts. Spindle stopped: mike from the flat to the boss's far side; calipers' depth rod from the nose to the flat's wall."
 settings = "endmill-carbide-3fl-1-4-lathe-1018"
 milling_cuts = [
   { name = "flat", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", stations_mm = "{{process.flat_station_mm}}" },
@@ -563,8 +573,8 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-feed-pinion-02-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass. Between runs: unlock the head's spindle, index one space (the Index line), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 2 teeth between the three spaces, square to the teeth, rocked for the least reading: W."
-inspection = "Acceptance, the depth {{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}} from Ø{{process.od_nominal_in:.4dot}}: the Y DRO reads Y{{process.plunge_in:.4dot}} at each finish pass. Not: stop; Op 190. Reference check only (the span is REF on the drawing), W after space 3: {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}, carry on to space 12; out of it, Op 190."
+instruction = "Run pd-transgear-feed-pinion-02-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass. Each run ends with the cutter at Y{{process.y_index_in:.4dot}}, its edge clear of the tips, and the spindle stopped (`M5`). Between runs: unlock the head's spindle, index one space (the Index line), lock, tally the space. After space {{process.span_stop_space:g}}: calipers' knife edges over the 2 teeth between the three spaces, square to the teeth, rocked for the least reading: W."
+inspection = "Acceptance, the depth {{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}} from Ø{{process.od_nominal_in:.4dot}}: the Y DRO reads Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}} (aim Y{{process.plunge_in:.4dot}}) at each finish pass. Outside it: stop; Op 190. Reference check only (the span is REF on the drawing), W after space 3: {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}, carry on to space 12; out of it, Op 190."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = "{{cad.tips_plunge_band_mm}}" }, { gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/teeth.svg", alt = "pd-transgear-feed-pinion-02-teeth, to scale, from above: the head's 3-jaw, the piece's stub in it, the turned tips, step and boss, the tailstock centre in the nose bore's mouth; the cutter on the operator's side at its Y entry behind the rear face's place, the feed +X arrowed." }
 fluid = "mill_hss"
@@ -576,7 +586,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If a finish pass is not at Y{{process.plunge_in:.4dot}}, or W after space 3 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Mike D again, work Op 170's arithmetic again, and read the Y DRO against the CNCjs Y at Y0. Y0 wrong: Op 170 again, the spaces cut shallow cut again at the right depth, then Op 180 from the next space. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, a new piece from Setup 1. D, the arithmetic and Y0 all right and the finish passes at Y{{process.plunge_in:.4dot}}: the depth is right (W is a reference reading only); Op 180 from the next space."
+instruction = "If a finish pass reads outside Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}} on the Y DRO, or W after space 3 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Mike D again, work Op 170's arithmetic again, and read the Y DRO against the CNCjs Y at Y0. Y0 wrong: Op 170 again, the spaces cut shallow cut again at the right depth, then Op 180 from the next space. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, a new piece from Setup 1. D, the arithmetic and Y0 all right and the finish passes inside the band: the depth is right (W is a reference reading only); Op 180 from the next space."
 
 [[setups.operations]]
 instruction = "Withdraw the tailstock's centre; the piece out of the head's chuck."
@@ -631,24 +641,14 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.nose_face_station_band
 
 [[setups]]
 machine_kind = "other"
-title = "Bench: the step's length, burrs off, tooth-space runout to the bore, oil"
+title = "Bench: burrs off, the step's length, tooth-space runout to the bore, oil"
 machine = "Bench"
 holding = "On the surface plate; in the hand; hung by its bore on a minus pin clamped in the V-block."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/step.svg", alt = "To scale: the sleeve standing on its rear face on the surface plate beside a .535 gauge-block stack; the lever indicator's stylus on the step's face beside the boss, zeroed on the stack." }
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "gauge-blocks"
-uses = ["surface-plate", "dti"]
-drilling = "none"
-sizing = "other"
-instruction = "Wring a .135 and a .400 block into a .535 stack on the surface plate. Lever indicator on its base on the plate, stylus on the stack's top: zero it. Stand the sleeve on its rear face beside it; stylus on the step's face beside the boss, three places round it."
-inspection = "Within ±.001 of zero at all three: the step {{cad.step_face_station_min_in:.3dot}}–{{cad.step_face_station_max_in:.3dot}} from the rear face. Over: face the rear face again as Op 220 by the excess if the length stays in band; if it would go under {{cad.nose_face_station_min_in:.3dot}}, scrap. Under: scrap; a new piece from Setup 1."
-gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.step_face_station_band_mm}}" }]
+diagram = { file = "diagrams/file.svg", alt = "To scale, from above: the finished sleeve, the smooth file laid along a tooth at the rear face, its stroke along the tooth arrowed; the tooth ends at the step and the bore mouths marked." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -663,6 +663,17 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Both bore mouths: the burr off with the deburring set's countersink blade, a light turn, .010 at most."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "gauge-blocks"
+uses = ["surface-plate", "dti"]
+drilling = "none"
+sizing = "other"
+instruction = "Wring a .135 and a .400 block into a .535 stack on the surface plate. Lever indicator on its base on the plate, stylus on the stack's top: zero it. Stand the sleeve on its rear face beside it; stylus on the step's face beside the boss, three places round it."
+inspection = "Within ±.001 of zero at all three: the step {{cad.step_face_station_min_in:.3dot}}–{{cad.step_face_station_max_in:.3dot}} from the rear face. Over: face the rear face again as Op 220 by the excess if the length stays in band, Op 230 on its tooth ends again, then this op again; if it would go under {{cad.nose_face_station_min_in:.3dot}}, scrap. Under: scrap; a new piece from Setup 1."
+gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.step_face_station_band_mm}}" }]
+diagram = { file = "diagrams/step.svg", alt = "To scale: the sleeve standing on its rear face on the surface plate beside a .535 gauge-block stack; the lever indicator's stylus on the step's face beside the boss, zeroed on the stack." }
 
 [[setups.operations]]
 speed_kind = "other"
