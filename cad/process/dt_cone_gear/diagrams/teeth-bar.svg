@@ -1,31 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 150 px/in, from above (X right, +Y up: away from the operator): the BS-0's 3-jaw on the bar (jaws schematic), the bar to the neck's step at X-1.20, the Ø.17 neck, T018's blank Ø.4154 from X-.3234 to X0; the #6 cutter's Ø1.75 swing on the operator's side at the finish depth, its centre at X-.6034 over the neck; the Y entry and the +X feed to X.0500 arrowed. -->
-  <rect class="paper" x="0" y="0" width="760" height="470"/>
+  <rect class="paper" x="0" y="0" width="760" height="520"/>
   <text class="title" x="20" y="22">Setup 7, dt-cone-gear-01-bar-end: the cutter at its entry over the neck (T018; to scale, 150 px/in)</text>
-  <rect class="part-kept" x="267.50" y="73.12" width="112.50" height="93.75"/>
-  <rect class="part-kept" x="380.00" y="107.25" width="131.49" height="25.50"/>
-  <rect class="part-kept" x="511.49" y="88.84" width="48.51" height="62.31"/>
-  <rect class="clamp" x="275.00" y="28.12" width="52.50" height="45.00"/>
-  <rect class="clamp" x="275.00" y="166.88" width="52.50" height="45.00"/>
-  <rect class="fixture-vise" x="237.50" y="5.62" width="37.50" height="228.75"/>
-  <line class="centre-line" x1="20.00" y1="120.00" x2="740.00" y2="120.00"/>
-  <circle class="cutter" cx="469.49" cy="275.40" r="131.25"/>
-  <line class="arrow" x1="308.24" y1="245.40" x2="308.24" y2="192.90"/>
-  <text class="label" x="302.2" y="260.4" text-anchor="end">1. in by Y, in air</text>
-  <line class="arrow" x1="479.49" y1="426.65" x2="577.50" y2="426.65"/>
-  <text class="label" x="583.5" y="430.6">2. feed +X to X.0500</text>
-  <line class="datum" x1="560.00" y1="45.00" x2="560.00" y2="172.50"/>
-  <text class="datum-label" x="564.0" y="57.0">X0</text>
-  <text class="label" x="600.0" y="70.0">T018's blank</text>
-  <line class="leader" x1="602.00" y1="75.00" x2="537.50" y2="88.84"/>
-  <circle class="leader-dot" cx="537.50" cy="88.84" r="2.00"/>
-  <text class="label" x="260.0" y="60.0">Ø.17 neck</text>
-  <line class="leader" x1="262.00" y1="65.00" x2="440.00" y2="107.25"/>
-  <circle class="leader-dot" cx="440.00" cy="107.25" r="2.00"/>
-  <text class="label" x="40.0" y="450.0">head 3-jaw on the bar, 1.55 from X0</text>
-  <line class="leader" x1="42.00" y1="436.00" x2="297.50" y2="210.00"/>
-  <circle class="leader-dot" cx="297.50" cy="210.00" r="2.00"/>
-  <text class="label" x="600.0" y="440.0">#6 cutter, Ø1.75</text>
-  <line class="leader" x1="602.00" y1="426.00" x2="548.24" y2="354.15"/>
-  <circle class="leader-dot" cx="548.24" cy="354.15" r="2.00"/>
+  <rect class="part-kept" x="215.00" y="103.12" width="165.00" height="93.75"/>
+  <rect class="part-kept" x="380.00" y="137.25" width="131.49" height="25.50"/>
+  <rect class="part-kept" x="511.49" y="118.84" width="48.51" height="62.31"/>
+  <rect class="clamp" x="277.50" y="58.12" width="50.00" height="45.00"/>
+  <rect class="clamp" x="277.50" y="196.88" width="50.00" height="45.00"/>
+  <rect class="fixture-vise" x="247.50" y="43.12" width="30.00" height="213.75"/>
+  <line class="centre-line" x1="20.00" y1="150.00" x2="740.00" y2="150.00"/>
+  <circle class="cutter" cx="469.49" cy="305.40" r="131.25"/>
+  <line class="arrow" x1="618.74" y1="327.90" x2="618.74" y2="267.90"/>
+  <text class="label" x="626.7" y="305.4">1. in by Y, in air</text>
+  <line class="arrow" x1="469.49" y1="454.65" x2="567.50" y2="454.65"/>
+  <text class="label" x="575.5" y="458.6">2. feed +X to X.0500</text>
+  <line class="datum" x1="560.00" y1="60.00" x2="560.00" y2="202.50"/>
+  <text class="datum-label" x="564.0" y="72.0">X0</text>
+  <text class="label" x="620.0" y="70.0">T018's blank</text>
+  <line class="leader" x1="622.00" y1="75.00" x2="537.50" y2="118.84"/>
+  <circle class="leader-dot" cx="537.50" cy="118.84" r="2.00"/>
+  <text class="label" x="420.0" y="70.0">Ø.17 neck</text>
+  <line class="leader" x1="422.00" y1="75.00" x2="440.00" y2="137.25"/>
+  <circle class="leader-dot" cx="440.00" cy="137.25" r="2.00"/>
+  <text class="label" x="40.0" y="505.0">head 3-jaw on the bar, 1.55 from X0</text>
+  <line class="leader" x1="42.00" y1="491.00" x2="302.50" y2="216.88"/>
+  <circle class="leader-dot" cx="302.50" cy="216.88" r="2.00"/>
+  <text class="label" x="40.0" y="330.0">#6 cutter, Ø1.75</text>
+  <line class="leader" x1="42.00" y1="316.00" x2="377.62" y2="305.40"/>
+  <circle class="leader-dot" cx="377.62" cy="305.40" r="2.00"/>
 </svg>

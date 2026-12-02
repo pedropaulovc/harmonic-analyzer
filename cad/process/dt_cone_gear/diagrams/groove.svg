@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 400 px/in, from above: the P1 blade (.0625 wide) with its tailstock-side face at Z-.3234, plunged from the operator's side to Ø.17: the gear's back face, square; its feed arrowed. -->
-  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <rect class="paper" x="0" y="0" width="760" height="470"/>
   <text class="title" x="20" y="22">Op 270: the groove at Z-.3234 (T018; to scale, 400 px/in)</text>
-  <rect class="part-kept" x="20.00" y="45.00" width="420.00" height="250.00"/>
-  <rect class="part-kept" x="440.00" y="86.92" width="160.00" height="166.16"/>
-  <rect class="part-removed" x="445.64" y="45.00" width="25.00" height="91.00"/>
-  <rect class="part-removed" x="445.64" y="204.00" width="25.00" height="91.00"/>
-  <rect class="cutter" x="445.64" y="204.00" width="25.00" height="160.00"/>
-  <line class="arrow" x1="458.14" y1="418.00" x2="458.14" y2="370.00"/>
-  <line class="centre-line" x1="10.00" y1="170.00" x2="750.00" y2="170.00"/>
-  <line class="dims" x1="470.64" y1="12.00" x2="470.64" y2="38.00"/>
-  <text class="label" x="470.6" y="6.0" text-anchor="middle">Z-.3234</text>
-  <text class="label" x="560.0" y="380.0">P1 blade, to Ø.17</text>
-  <line class="leader" x1="562.00" y1="366.00" x2="464.64" y2="290.00"/>
-  <circle class="leader-dot" cx="464.64" cy="290.00" r="2.00"/>
+  <rect class="part-kept" x="20.00" y="65.00" width="420.00" height="250.00"/>
+  <rect class="part-kept" x="440.00" y="106.92" width="160.00" height="166.16"/>
+  <rect class="part-removed" x="445.64" y="65.00" width="25.00" height="91.00"/>
+  <rect class="part-removed" x="445.64" y="224.00" width="25.00" height="91.00"/>
+  <rect class="cutter" x="445.64" y="224.00" width="25.00" height="160.00"/>
+  <line class="arrow" x1="458.14" y1="438.00" x2="458.14" y2="390.00"/>
+  <line class="centre-line" x1="10.00" y1="190.00" x2="750.00" y2="190.00"/>
+  <line class="dims" x1="470.64" y1="32.00" x2="470.64" y2="58.00"/>
+  <text class="label" x="470.6" y="26.0" text-anchor="middle">Z-.3234</text>
+  <text class="label" x="560.0" y="455.0">P1 blade, to Ø.17</text>
+  <line class="leader" x1="562.00" y1="441.00" x2="464.64" y2="310.00"/>
+  <circle class="leader-dot" cx="464.64" cy="310.00" r="2.00"/>
 </svg>

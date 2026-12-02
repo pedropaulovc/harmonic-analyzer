@@ -3,26 +3,27 @@
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="20" y="22">Ops 370 and 640: indexing one tooth on a plate circle (T012 shown: 3 turns + 5 holes)</text>
   <circle class="fixture-plate" cx="380.00" cy="220.00" r="180.00"/>
-  <circle class="hole" cx="380.00" cy="70.00" r="6.00"/>
-  <circle class="hole" cx="441.01" cy="82.97" r="6.00"/>
-  <circle class="hole" cx="491.47" cy="119.63" r="6.00"/>
-  <circle class="hole" cx="522.66" cy="173.65" r="6.00"/>
-  <circle class="hole" cx="529.18" cy="235.68" r="6.00"/>
-  <circle class="hole" cx="509.90" cy="295.00" r="6.00"/>
-  <circle class="hole" cx="468.17" cy="341.35" r="6.00"/>
-  <circle class="hole" cx="411.19" cy="366.72" r="6.00"/>
-  <circle class="hole" cx="348.81" cy="366.72" r="6.00"/>
-  <circle class="hole" cx="291.83" cy="341.35" r="6.00"/>
-  <circle class="hole" cx="250.10" cy="295.00" r="6.00"/>
-  <circle class="hole" cx="230.82" cy="235.68" r="6.00"/>
-  <circle class="hole" cx="237.34" cy="173.65" r="6.00"/>
-  <circle class="hole" cx="268.53" cy="119.63" r="6.00"/>
-  <circle class="hole" cx="318.99" cy="82.97" r="6.00"/>
+  <circle class="holes" cx="380.00" cy="70.00" r="6.00"/>
+  <circle class="holes" cx="441.01" cy="82.97" r="6.00"/>
+  <circle class="holes" cx="491.47" cy="119.63" r="6.00"/>
+  <circle class="holes" cx="522.66" cy="173.65" r="6.00"/>
+  <circle class="holes" cx="529.18" cy="235.68" r="6.00"/>
+  <circle class="holes" cx="509.90" cy="295.00" r="6.00"/>
+  <circle class="holes" cx="468.17" cy="341.35" r="6.00"/>
+  <circle class="holes" cx="411.19" cy="366.72" r="6.00"/>
+  <circle class="holes" cx="348.81" cy="366.72" r="6.00"/>
+  <circle class="holes" cx="291.83" cy="341.35" r="6.00"/>
+  <circle class="holes" cx="250.10" cy="295.00" r="6.00"/>
+  <circle class="holes" cx="230.82" cy="235.68" r="6.00"/>
+  <circle class="holes" cx="237.34" cy="173.65" r="6.00"/>
+  <circle class="holes" cx="268.53" cy="119.63" r="6.00"/>
+  <circle class="holes" cx="318.99" cy="82.97" r="6.00"/>
   <line class="clamp" x1="380.00" y1="220.00" x2="359.65" y2="51.22"/>
   <line class="clamp" x1="380.00" y1="220.00" x2="515.99" y2="322.01"/>
   <circle class="part-rest" cx="380.00" cy="70.00" r="6.00"/>
-  <circle class="tool-holder" cx="380.00" cy="220.00" r="14.00"/>
-  <line class="arrow" x1="418.74" y1="28.89" x2="564.88" y2="282.01"/>
+  <circle class="fixture-support" cx="380.00" cy="220.00" r="14.00"/>
+  <line class="arrow" x1="409.14" y1="27.19" x2="481.92" y2="53.76"/>
+  <text class="label" x="487.2" y="45.2">the crank this way, always</text>
   <text class="label" x="560.0" y="70.0">index pin, start hole</text>
   <line class="leader" x1="562.00" y1="56.00" x2="386.00" y2="70.00"/>
   <circle class="leader-dot" cx="386.00" cy="70.00" r="2.00"/>

@@ -4,9 +4,9 @@
   <text class="title" x="20" y="22">Setup 3, Op 90: face T024's piece, Z0 (to scale, 300 px/in)</text>
   <rect class="part-kept" x="20.00" y="121.25" width="540.00" height="187.50"/>
   <rect class="part-removed" x="560.00" y="121.25" width="6.00" height="187.50"/>
-  <rect class="clamp" x="275.00" y="31.25" width="105.00" height="90.00"/>
-  <rect class="clamp" x="275.00" y="308.75" width="105.00" height="90.00"/>
-  <rect class="fixture-vise" x="200.00" y="-13.75" width="75.00" height="457.50"/>
+  <rect class="clamp" x="330.00" y="76.25" width="50.00" height="45.00"/>
+  <rect class="clamp" x="330.00" y="308.75" width="50.00" height="45.00"/>
+  <rect class="fixture-vise" x="300.00" y="61.25" width="30.00" height="307.50"/>
   <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
   <path class="cutter" d="M566.00 197.00L584.00 122.00L701.00 122.00L701.00 182.00Z"/>
   <line class="arrow" x1="635.00" y1="80.00" x2="635.00" y2="155.00"/>

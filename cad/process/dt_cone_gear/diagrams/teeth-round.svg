@@ -8,27 +8,27 @@
   <rect class="fixture-support" x="520.00" y="91.50" width="45.00" height="57.00"/>
   <rect class="fixture-support" x="565.00" y="94.50" width="18.75" height="51.00"/>
   <rect class="fixture-support" x="583.75" y="107.70" width="45.00" height="24.60"/>
-  <rect class="clamp" x="276.49" y="29.25" width="52.50" height="45.00"/>
-  <rect class="clamp" x="276.49" y="165.75" width="52.50" height="45.00"/>
-  <rect class="fixture-vise" x="238.99" y="6.75" width="37.50" height="226.50"/>
+  <rect class="clamp" x="278.99" y="34.00" width="50.00" height="40.25"/>
+  <rect class="clamp" x="278.99" y="165.75" width="50.00" height="45.00"/>
+  <rect class="fixture-vise" x="248.99" y="30.00" width="30.00" height="195.75"/>
   <line class="centre-line" x1="20.00" y1="120.00" x2="740.00" y2="120.00"/>
   <circle class="cutter" cx="468.49" cy="284.85" r="131.25"/>
-  <line class="arrow" x1="307.24" y1="254.85" x2="307.24" y2="202.35"/>
-  <text class="label" x="301.2" y="269.9" text-anchor="end">1. in by Y</text>
+  <line class="arrow" x1="617.74" y1="307.35" x2="617.74" y2="247.35"/>
+  <text class="label" x="625.7" y="284.9">1. in by Y</text>
   <line class="arrow" x1="478.49" y1="436.10" x2="537.50" y2="436.10"/>
   <text class="label" x="543.5" y="440.1">2. feed +X to X.0500</text>
-  <line class="datum" x1="520.00" y1="45.00" x2="520.00" y2="172.50"/>
+  <line class="datum" x1="520.00" y1="45.00" x2="520.00" y2="78.00"/>
   <text class="datum-label" x="524.0" y="57.0">X0</text>
-  <text class="label" x="600.0" y="60.0">T024</text>
-  <line class="leader" x1="602.00" y1="65.00" x2="505.00" y2="79.41"/>
+  <text class="label" x="560.0" y="60.0">T024</text>
+  <line class="leader" x1="562.00" y1="65.00" x2="505.00" y2="79.41"/>
   <circle class="leader-dot" cx="505.00" cy="79.41" r="2.00"/>
-  <text class="label" x="660.0" y="160.0">collar TL-08, nut</text>
-  <line class="leader" x1="662.00" y1="146.00" x2="550.00" y2="148.50"/>
-  <circle class="leader-dot" cx="550.00" cy="148.50" r="2.00"/>
+  <text class="label" x="745.0" y="75.0" text-anchor="end">collar TL-08, nut</text>
+  <line class="leader" x1="743.00" y1="80.00" x2="572.50" y2="94.50"/>
+  <circle class="leader-dot" cx="572.50" cy="94.50" r="2.00"/>
   <text class="label" x="40.0" y="450.0">head 3-jaw on the grip</text>
   <line class="leader" x1="42.00" y1="436.00" x2="295.00" y2="210.00"/>
   <circle class="leader-dot" cx="295.00" cy="210.00" r="2.00"/>
-  <text class="label" x="600.0" y="440.0">#5 cutter, Ø1.75</text>
-  <line class="leader" x1="602.00" y1="426.00" x2="547.24" y2="363.60"/>
-  <circle class="leader-dot" cx="547.24" cy="363.60" r="2.00"/>
+  <text class="label" x="40.0" y="330.0">#5 cutter, Ø1.75</text>
+  <line class="leader" x1="42.00" y1="316.00" x2="376.62" y2="284.85"/>
+  <circle class="leader-dot" cx="376.62" cy="284.85" r="2.00"/>
 </svg>

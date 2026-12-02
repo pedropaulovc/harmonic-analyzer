@@ -3,14 +3,14 @@
   <rect class="paper" x="0" y="0" width="760" height="430"/>
   <text class="title" x="20" y="22">Setup 2, Op 20: face the end, Z0 (the 1-1/8 piece; to scale, 200 px/in)</text>
   <rect class="part-kept" x="20.00" y="107.50" width="570.00" height="225.00"/>
-  <rect class="clamp" x="400.00" y="47.50" width="70.00" height="60.00"/>
-  <rect class="clamp" x="400.00" y="332.50" width="70.00" height="60.00"/>
-  <rect class="fixture-vise" x="350.00" y="17.50" width="50.00" height="405.00"/>
+  <rect class="clamp" x="420.00" y="62.50" width="50.00" height="45.00"/>
+  <rect class="clamp" x="420.00" y="332.50" width="50.00" height="45.00"/>
+  <rect class="fixture-vise" x="390.00" y="47.50" width="30.00" height="345.00"/>
   <line class="centre-line" x1="10.00" y1="220.00" x2="750.00" y2="220.00"/>
   <rect class="part-removed" x="590.00" y="107.50" width="4.00" height="225.00"/>
   <path class="cutter" d="M594.00 204.00L606.00 154.00L684.00 154.00L684.00 194.00Z"/>
-  <line class="arrow" x1="640.00" y1="130.00" x2="640.00" y2="180.00"/>
-  <text class="label" x="634.0" y="140.0" text-anchor="end">feed toward the axis</text>
+  <line class="arrow" x1="640.00" y1="100.00" x2="640.00" y2="170.00"/>
+  <text class="label" x="648.0" y="116.0">feed toward the axis</text>
   <line class="datum" x1="590.00" y1="344.00" x2="590.00" y2="390.00"/>
   <text class="datum-label" x="594.0" y="390.0">Z0</text>
   <text class="label" x="600.0" y="410.0">AR tool</text>
