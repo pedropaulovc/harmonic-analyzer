@@ -188,6 +188,21 @@ RIB_BLEND_R = inside_corner_radius_mm(unit=UNIT)
 RIB_BLEND_R_PLACES = 3
 RIB_BLEND_R_BAND = (0.0, -RIB_BLEND_R)  # (upper, lower), R.040 MAX
 RIB_BLEND_R_TOL_TYPE = 6  # swTolType_e.swTolMAX
+# Local inside-corner limit (owner rulings 2026-12-02 (Pedro), Q28 A and
+# Q28b A: "print 12X R.13 (.12-.14), NOTHING SEATS IN THESE CORNERS"; "R.13
+# ring fillets all round each rib wall with the owned 1/4 ball end mill ...
+# where the +X flanks have a real wall (.33) the fillet is plain there").
+# A 1/4 in cutter is the smallest the shop runs in gray iron to these
+# depths, so the title block's R.040 MAX cannot be cut where a rib wall meets
+# the pivot cylinder (4 walls, seen from both sides: 8) or where a web side
+# arc meets the cylinder (2) or the boss (2). The radius prints at two
+# places, so the title block's .XX band is its .12-.14 limit. The ribs stand
+# only RIB_WRAP_R - CYL_R = .10 above the cylinder, less than the radius: a
+# ring fillet is tangent to the cylinder and ends on the rib's crest, beside
+# the wall's plane, and the wall is left only where a flank rises above it.
+MILLED_CORNER_R = 0.13 * MM_PER_IN  # 3.302
+MILLED_CORNER_R_PLACES = 2
+MILLED_CORNER_COUNT = 12
 
 # Counter-spring lower anchor (McMaster 9490T1, sm-vn-boss-hook) threads
 # directly through the summation-anchor boss without a nut, cut after the
@@ -235,6 +250,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "MiddleRibProfile": {"MiddleRibCounterAngle": 1},
     "KnifeStubReference": {"KnifeStubLength": 2},
     "KnifeRidgeFillet": {"KnifeRidgeRadius": KNIFE_RIDGE_R_PLACES},
+    "WebBossCornerFillets": {"MilledCornerRadius": MILLED_CORNER_R_PLACES},
     "KnifeEnvelopeReference": {
         name: KNIFE_ENVELOPE_PLACES
         for name in ("HexWidth", "HexHeight", "RidgeFromLeft", "RidgeFromRight")

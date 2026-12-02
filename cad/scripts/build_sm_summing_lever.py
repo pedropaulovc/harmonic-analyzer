@@ -153,6 +153,8 @@ from sm_summing_lever_spec import (
     KNIFE_RIDGE_R_BAND,
     KNIFE_RIDGE_R_PLACES,
     KNIFE_RIDGE_R_TOL_TYPE,
+    MILLED_CORNER_R,
+    MILLED_CORNER_R_PLACES,
     PLATE_L,
     PLATE_W_DEVIATIONS,
     PLATE_Z_MINUS,
@@ -1424,7 +1426,13 @@ def longitudinal_root_geometry(x_sign: float, face_y: float) -> tuple[
             min(RIB_INNER_Z_PLUS, summation_side_z(edge_x, 1.0)),
         )
     )
-    runs = ((ends[0], -RIB_T / 2.0), (RIB_T / 2.0, ends[1]))
+    # Each run stops one milled-corner radius short of its ends: at a rib wall
+    # the ring fillet (rib_ring_walls) covers the cylinder that far, at a web
+    # side arc the side-root fillet takes up to that much of the edge.
+    trim = MILLED_CORNER_R
+    runs = ((ends[0] + trim, -RIB_T / 2.0 - trim), (RIB_T / 2.0 + trim, ends[1] - trim))
+    if not PLATE_Z_MINUS < ends[0] - radius or not ends[1] + radius < PLATE_Z_PLUS:
+        raise ValueError("plate/cylinder blend violates inboard tangent-run premises")
     if any(
         not all(math.isfinite(value) for value in (start, stop))
         or not PLATE_Z_MINUS < start - radius < stop + radius < PLATE_Z_PLUS
@@ -1446,6 +1454,74 @@ def counter_flank_crease_x() -> float:
     return crease
 
 
+# The corner families a 1/4 in cutter leaves at the printed local limit
+# (sm_summing_lever_spec.MILLED_CORNER_R); every other family is modelled at
+# the title block's R.040 MAX.
+MILLED_CORNER_FAMILIES = ("WebBossCornerFillets", "CounterWebSideRootFillets")
+
+
+def root_family_radius(name: str) -> float:
+    """The radius a root family is modelled at."""
+    return MILLED_CORNER_R if name in MILLED_CORNER_FAMILIES else RIB_BLEND_R
+
+
+def root_dimension_name(name: str) -> str:
+    """The native radius dimension's name on a root family's feature."""
+    return {
+        "RibRootFillets": "RibRootRadius",
+        "WebBossCornerFillets": "MilledCornerRadius",
+    }.get(name, f"{name}Radius")
+
+
+# How far each ring fillet's closed section runs inside the cylinder and the
+# rib it joins, so the revolve merges through solid metal, not along a face.
+RIB_RING_BURY = 1.0
+
+
+def rib_ring_walls() -> tuple[tuple[str, float, float], ...]:
+    """Name, wall Z and the Z side its ring lies on (+1/-1), for each rib wall
+    that faces the open pivot cylinder: both end ribs' inner caps and the
+    middle rib's two sides. The outside caps are the body ends."""
+    return (
+        ("RibRingPlusEnd", RIB_INNER_Z_PLUS, -1.0),
+        ("RibRingMidPlus", RIB_T / 2.0, 1.0),
+        ("RibRingMidMinus", -RIB_T / 2.0, -1.0),
+        ("RibRingMinusEnd", RIB_INNER_Z_MINUS, 1.0),
+    )
+
+
+def rib_ring_section(
+    wall_z: float, side: float
+) -> tuple[tuple[float, float], ...]:
+    """One ring fillet's section as (radius from the pivot axis, world Z):
+    the arc's tangent point on the cylinder, the two buried corners inside
+    the cylinder and the rib, the rib crest behind the wall, the arc's end on
+    the crest, and the arc's centre.
+
+    The ribs stand ARC_R - CYL_R above the cylinder, less than the corner
+    radius, so the arc cannot reach tangency with the wall: it is tangent to
+    the cylinder, its centre one radius off the wall's plane, and ends at the
+    crest's radius, ``setback`` beside that plane. Where a flank or the web
+    rises above the crest the wall stands on from there."""
+    radius, rise = MILLED_CORNER_R, ARC_R - CYL_R
+    if not 0.0 < rise < radius or not RIB_RING_BURY < min(RIB_T, CYL_R):
+        raise ValueError("ring fillet violates its crest-ending premises")
+    setback = radius - math.sqrt(radius**2 - (radius - rise) ** 2)
+    tangent = (CYL_R, wall_z + side * radius)
+    inner = (CYL_R - RIB_RING_BURY, wall_z + side * radius)
+    buried = (CYL_R - RIB_RING_BURY, wall_z - side * RIB_RING_BURY)
+    crest_in = (ARC_R, wall_z - side * RIB_RING_BURY)
+    crest = (ARC_R, wall_z + side * setback)
+    centre = (CYL_R + radius, wall_z + side * radius)
+    return tangent, inner, buried, crest_in, crest, centre
+
+
+def rib_ring_volume_bound() -> float:
+    """More than one ring can add: the whole corner box, rise by radius,
+    swept round at the crest's radius (Pappus)."""
+    return math.tau * ARC_R * MILLED_CORNER_R * (ARC_R - CYL_R)
+
+
 def rib_root_edge_families() -> tuple[tuple[str, list[list[float]], float], ...]:
     """Explicit reentrant roots only; never the outside receiver/knife caps.
 
@@ -1459,16 +1535,11 @@ def rib_root_edge_families() -> tuple[tuple[str, list[list[float]], float], ...]
         for z in (*end_caps, *middle_caps)
         for y in (COEFFICIENT_TOP_Y, COEFFICIENT_BOTTOM_Y)
     ]
-    cylinder_picks = [[-CYL_R, 0.0, z] for z in end_caps]
-    cylinder_picks += [
-        [0.0, sign * CYL_R, z] for z in middle_caps for sign in (-1.0, 1.0)
-    ]
     counter_picks = [
         [-30.0, sign * COUNTER_WEB_T / 2.0, z]
         for z in middle_caps for sign in (-1.0, 1.0)
     ]
     families = [
-        ("RibCylinderRootFillets", cylinder_picks, 4.0 * math.tau * CYL_R),
         ("RibCounterRootFillets", counter_picks, 4.0 * SUM_H),
         ("RibRootFillets", plate_picks, 8.0 * RIB_REACH),
     ]
@@ -1482,12 +1553,17 @@ def rib_root_edge_families() -> tuple[tuple[str, list[list[float]], float], ...]
             [[edge_x, face_y, (start + end) / 2.0] for start, end in runs],
             sum(end - start for start, end in runs) + 4.0 * RIB_BLEND_R,
         ))
-    # The boss rim on both web faces, the web side's two creases into the
-    # boss at its Z extremes, and both middle-rib flank creases into the web.
-    # The flank stays inside the web wherever it meets the boss.
+    # Each web side arc leaving the boss at its Z quadrant, across the web:
+    # before the boss rim's rounds, which then end on these corners.
+    families.append((
+        "WebBossCornerFillets",
+        [[TIP_X, 0.0, sign * ANCHOR_R] for sign in (1.0, -1.0)],
+        2.0 * COUNTER_WEB_T,
+    ))
+    # The boss rim on both web faces and both middle-rib flank creases into
+    # the web. The flank stays inside the web wherever it meets the boss.
     crease_x = counter_flank_crease_x()
     web_picks = [[TIP_X + ANCHOR_R, sign * COUNTER_WEB_T / 2.0, 0.0] for sign in (1.0, -1.0)]
-    web_picks += [[TIP_X, 0.0, sign * ANCHOR_R] for sign in (1.0, -1.0)]
     web_picks += [[crease_x, sign * COUNTER_WEB_T / 2.0, 0.0] for sign in (1.0, -1.0)]
     families.append((
         "CounterWebJunctionFillets",
@@ -1498,7 +1574,7 @@ def rib_root_edge_families() -> tuple[tuple[str, list[list[float]], float], ...]
     families.append((
         "CounterWebSideRootFillets",
         [[-CYL_R, 0.0, summation_side_z(-CYL_R, sign)] for sign in (1.0, -1.0)],
-        2.0 * COUNTER_WEB_T + 8.0 * RIB_BLEND_R,
+        2.0 * COUNTER_WEB_T + 8.0 * MILLED_CORNER_R,
     ))
     # Both stub roots at the body end faces: two hexagon perimeters plus
     # one-radius corner neighbourhoods.
@@ -1531,7 +1607,7 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
     feature = _early_bound(raw, "IFeature")
     count = seen = 0
     knife = name == "KnifeShoulderFillets"
-    expected_radius = RIB_BLEND_R
+    expected_radius = root_family_radius(name)
     reach = [0.0, 0.0, 0.0]  # knife roots: max |x|, |y| and |z| measured
     longitudinal = {
         family: (x_sign, face_y) for family, x_sign, face_y in longitudinal_root_families()
@@ -1575,13 +1651,20 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
             (-COUNTER_WEB_T / 2.0 - RIB_BLEND_R, COUNTER_WEB_T / 2.0 + RIB_BLEND_R),
             (-ANCHOR_R - RIB_BLEND_R, ANCHOR_R + RIB_BLEND_R),
         )
+    elif name == "WebBossCornerFillets":
+        # Where each side arc leaves the boss at its Z quadrant, across the web.
+        envelope = (
+            (TIP_X - expected_radius, TIP_X + expected_radius),
+            (-COUNTER_WEB_T / 2.0 - RIB_BLEND_R, COUNTER_WEB_T / 2.0 + RIB_BLEND_R),
+            (-ANCHOR_R - expected_radius, ANCHOR_R + expected_radius),
+        )
     elif name == "CounterWebSideRootFillets":
         # Where each side arc leaves the pivot: across the web, within one
         # radius of the cylinder and of the arc (|Z| below).
         envelope = (
             (
-                -CYL_R - 2.0 * RIB_BLEND_R,
-                -math.sqrt(CYL_R**2 - (COUNTER_WEB_T / 2.0) ** 2) + RIB_BLEND_R,
+                -CYL_R - 2.0 * expected_radius,
+                -math.sqrt(CYL_R**2 - (COUNTER_WEB_T / 2.0) ** 2) + expected_radius,
             ),
             (-COUNTER_WEB_T / 2.0 - RIB_BLEND_R, COUNTER_WEB_T / 2.0 + RIB_BLEND_R),
             None,
@@ -1589,9 +1672,9 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
         # |Z| band of each side arc's root, keyed by the arc's Z side.
         side_bands = {
             side: (
-                abs(summation_side_z(-CYL_R - 2.0 * RIB_BLEND_R, side)),
-                abs(summation_side_z(envelope[0][1] - RIB_BLEND_R, side))
-                + 2.0 * RIB_BLEND_R,
+                abs(summation_side_z(-CYL_R - 2.0 * expected_radius, side)),
+                abs(summation_side_z(envelope[0][1] - expected_radius, side))
+                + 2.0 * expected_radius,
             )
             for side in (1.0, -1.0)
         }
@@ -1669,7 +1752,8 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
             raise RuntimeError(f"{name}: native face escapes the junction envelope: {extrema}")
         if longitudinal is not None:
             if not any(
-                start - RIB_BLEND_R - 1e-5 <= z_min <= z_max <= end + RIB_BLEND_R + 1e-5
+                start - MILLED_CORNER_R - RIB_BLEND_R - 1e-5 <= z_min
+                and z_max <= end + MILLED_CORNER_R + RIB_BLEND_R + 1e-5
                 for start, end in runs
             ):
                 raise RuntimeError(f"{name}: native face escapes the junction envelope: {extrema}")
@@ -1713,21 +1797,143 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
         )
 
 
-def _rib_root_fillets(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Bounded R.040 roots with no tangent propagation or geometry fallback."""
-    for name, picks, edge_length_bound in rib_root_edge_families():
+def _assert_rib_ring(adapter, name: str, wall_z: float, side: float) -> None:
+    """The revolve left the ring's own torus: about the pivot axis, tangent
+    to the cylinder, its centre circle one corner radius off the wall."""
+    raw = _early_bound(adapter.currentModel, "IPartDoc").FeatureByName(name)
+    if raw is None:
+        raise RuntimeError(f"{name}: missing native ring fillet")
+    for raw_face in _early_bound(raw, "IFeature").GetFaces() or ():
+        face = _early_bound(raw_face, "IFace2")
+        surface = _early_bound(face.GetSurface(), "ISurface")
+        if not surface.IsTorus():
+            continue
+        values = tuple(float(value) for value in surface.TorusParams)
+        if (
+            len(values) == 8
+            and all(math.isfinite(value) for value in values)
+            and math.hypot(values[0], values[1]) * 1000.0 < 1e-5
+            and abs(values[2] * 1000.0 - (wall_z + side * MILLED_CORNER_R)) < 1e-5
+            and abs(abs(values[5]) - 1.0) < 1e-8
+            and abs(values[6] * 1000.0 - (CYL_R + MILLED_CORNER_R)) < 1e-5
+            and abs(values[7] * 1000.0 - MILLED_CORNER_R) < 1e-5
+        ):
+            return
+    raise RuntimeError(f"{name}: no native R{MILLED_CORNER_R} torus about the pivot axis")
+
+
+def _rib_ring_fillets(adapter, drive_jobs: list[tuple[str, str]]) -> None:
+    """One revolved ring fillet at each rib wall facing the open cylinder
+    (rib_ring_walls, rib_ring_section): a native fillet of this radius cannot
+    be tangent to a wall lower than itself."""
+    from solidworks_mcp.adapters.base import RevolveParameters
+
+    for name, wall_z, side in rib_ring_walls():
         before = _measured_volume(adapter, f"before {name}")
+        # Top-plane sketch: world X across, world Z to -sketchY.
+        tangent, inner, buried, crest_in, crest, centre = (
+            (point[0], -point[1]) for point in rib_ring_section(wall_z, side)
+        )
+        dims = SketchDims()
+        check(f"{name} sketch", adapter.create_sketch("Top"))
+
+        def line(a, b, label):
+            return check(f"{name} {label}", adapter.add_line(a[0], a[1], b[0], b[1]))
+
+        set_sketch_direct_db(adapter, True)
+        axis = check(
+            f"{name} pivot axis", adapter.add_centerline(0.0, 0.0, 0.0, buried[1])
+        )
+        radial = line(tangent, inner, "radial edge in the cylinder")
+        core = line(inner, buried, "buried edge in the cylinder")
+        behind = line(buried, crest_in, "buried edge in the rib")
+        crest_edge = line(crest_in, crest, "crest edge")
+        # add_arc sweeps anticlockwise in sketch coordinates.
+        start, end = (crest, tangent) if side > 0.0 else (tangent, crest)
+        arc = check(
+            f"{name} corner arc",
+            adapter.add_arc(centre[0], centre[1], start[0], start[1], end[0], end[1]),
+        )
+        set_sketch_direct_db(adapter, False)
+
+        anchor_point_to_origin(adapter, f"{axis}.start", 0.0, 0.0, f"{name} axis start")
+        anchor_point_to_origin(adapter, f"{axis}.end", 0.0, buried[1], f"{name} axis end")
+        dims.record(None)
+        for segment, relation in (
+            (radial, "horizontal"), (core, "vertical"),
+            (behind, "horizontal"), (crest_edge, "vertical"),
+        ):
+            check(
+                f"{name} {relation}",
+                adapter.add_sketch_constraint(segment, None, relation),
+            )
+        anchor_point_to_origin(
+            adapter, f"{radial}.start", tangent[0], tangent[1], f"{name} tangent point"
+        )
+        dims.record(f"{name}CylR", '"CylR"')
+        dims.record(None)
+        dimension_between(
+            adapter, f"{radial}.start", f"{radial}.end", "horizontal_distance",
+            RIB_RING_BURY, f"{name} bury in the cylinder",
+        )
+        dims.record(None)
+        dimension_between(
+            adapter, f"{core}.start", f"{core}.end", "vertical_distance",
+            MILLED_CORNER_R + RIB_RING_BURY, f"{name} bury in the rib",
+        )
+        dims.record(None)
+        dimension_between(
+            adapter, f"{behind}.start", f"{behind}.end", "horizontal_distance",
+            ARC_R - CYL_R + RIB_RING_BURY, f"{name} crest radius",
+        )
+        dims.record(None)
         check(
-            f"{name}: selected concave roots R{RIB_BLEND_R}, reach {RIB_REACH}",
-            adapter.add_fillet(RIB_BLEND_R, picks, propagate=False),
+            f"{name} corner radius",
+            adapter.add_sketch_dimension(arc, None, "radial", MILLED_CORNER_R),
+        )
+        dims.record(f"{name}R", '"MilledCornerR"')
+        check(
+            f"{name} cylinder tangency",
+            adapter.add_sketch_constraint(
+                f"{arc}.center", f"{radial}.start", "horizontal_points"
+            ),
+        )
+        ensure_fully_defined(adapter, f"{name} ring section")
+        check(f"{name} exit sketch", adapter.exit_sketch())
+        name_last_feature(adapter, f"{name}Profile")
+        drive_jobs += dims.apply(adapter, f"{name}Profile")
+        check(
+            f"revolve {name}", adapter.create_revolve(RevolveParameters(angle=360.0))
         )
         name_last_feature(adapter, name)
-        dimension_name = "RibRootRadius" if name == "RibRootFillets" else f"{name}Radius"
-        [radius] = name_dimensions(adapter, name, [dimension_name])
-        drive_jobs.append((radius, '"RibBlendR"'))
+        addition = _measured_volume(adapter, f"after {name}") - before
+        upper_bound = rib_ring_volume_bound()
+        if not 0.0 < addition <= upper_bound:
+            raise RuntimeError(
+                f"{name}: ring fillet added {addition:.6f} mm^3, "
+                f"outside (0, {upper_bound:.6f}]"
+            )
+        _assert_rib_ring(adapter, name, wall_z, side)
+        _telemetry.success(f"{name}: native ring fillet added {addition:.6f} mm^3")
+
+
+def _rib_root_fillets(adapter, drive_jobs: list[tuple[str, str]]) -> None:
+    """Bounded roots at each family's radius (R.040, or the milled corner
+    limit) with no tangent propagation or geometry fallback."""
+    for name, picks, edge_length_bound in rib_root_edge_families():
+        before = _measured_volume(adapter, f"before {name}")
+        root_radius = root_family_radius(name)
+        milled = name in MILLED_CORNER_FAMILIES
+        check(
+            f"{name}: selected concave roots R{root_radius}, reach {RIB_REACH}",
+            adapter.add_fillet(root_radius, picks, propagate=False),
+        )
+        name_last_feature(adapter, name)
+        [radius] = name_dimensions(adapter, name, [root_dimension_name(name)])
+        drive_jobs.append((radius, '"MilledCornerR"' if milled else '"RibBlendR"'))
         after = _measured_volume(adapter, f"after {name}")
         addition = after - before
-        upper_bound = 2.0 * RIB_BLEND_R**2 * edge_length_bound
+        upper_bound = 2.0 * root_radius**2 * edge_length_bound
         if not 0.0 < addition <= upper_bound:
             raise RuntimeError(
                 f"{name}: native concave roots added {addition:.6f} mm^3, "
@@ -1735,7 +1941,7 @@ def _rib_root_fillets(adapter, drive_jobs: list[tuple[str, str]]) -> None:
             )
         _assert_root_feature_bounds(adapter, name, len(picks))
         _telemetry.success(
-            f"{name}: bounded native R.040 roots added {addition:.6f} mm^3"
+            f"{name}: bounded native R{root_radius} roots added {addition:.6f} mm^3"
         )
 
 
@@ -1752,8 +1958,9 @@ def _rib_radius_max_limits(adapter) -> None:
         for side in ("Upper", "Lower")
     ]
     owners += [
-        (name, "RibRootRadius" if name == "RibRootFillets" else f"{name}Radius")
+        (name, root_dimension_name(name))
         for name, _, _ in rib_root_edge_families()
+        if name not in MILLED_CORNER_FAMILIES
     ]
     lower, upper = deviations(RIB_BLEND_R_BAND)
     for feature, name in owners:
@@ -1771,6 +1978,21 @@ def _rib_radius_max_limits(adapter) -> None:
         ):
             raise RuntimeError(f"{name}@{feature}: R.040 MAX limits did not persist")
         set_dimension_display_precision(adapter, feature, name, RIB_BLEND_R_PLACES)
+
+
+def _milled_corner_dimensions(adapter) -> None:
+    """Every milled-corner radius is the spec's and prints at the places
+    whose title-block band is the local limit (R.13: .12-.14). Only the
+    web-to-boss corner's is marked for the drawing."""
+    owners = [(name, root_dimension_name(name)) for name in MILLED_CORNER_FAMILIES]
+    owners += [(f"{name}Profile", f"{name}R") for name, _, _ in rib_ring_walls()]
+    for feature, name in owners:
+        _, dimension = _named_dimension(adapter, feature, name)
+        if not math.isclose(
+            float(dimension.SystemValue) * 1000.0, MILLED_CORNER_R, abs_tol=1e-6
+        ):
+            raise RuntimeError(f"{name}@{feature}: native corner radius changed")
+        set_dimension_display_precision(adapter, feature, name, MILLED_CORNER_R_PLACES)
 
 
 def _counter_anchor_tap(adapter, drive_jobs: list[tuple[str, str]]) -> None:
@@ -2599,6 +2821,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "CylR", f"{CYL_R}mm")
     set_global(adapter, "RibT", f"{RIB_T}mm")
     set_global(adapter, "RibBlendR", f"{RIB_BLEND_R}mm")
+    set_global(adapter, "MilledCornerR", f"{MILLED_CORNER_R}mm")
     set_global(adapter, "RibPad", f"{RIB_PAD}mm")
     set_global(adapter, "SumH", f"{SUM_H}mm")
     set_global(adapter, "AnchorR", f"{ANCHOR_R}mm")
@@ -2650,6 +2873,7 @@ def build(adapter) -> dict[str, str]:
     _summation_plate(adapter, drive_jobs)
     _summation_anchor(adapter, drive_jobs)
     _middle_rib(adapter, drive_jobs)
+    _rib_ring_fillets(adapter, drive_jobs)
     _rib_root_fillets(adapter, drive_jobs)
     _counter_anchor_tap(adapter, drive_jobs)
     _bracket_mounting_taps(adapter)
@@ -2696,6 +2920,7 @@ def build(adapter) -> dict[str, str]:
     _drawing_dimension_contract(adapter)
     _knife_ridge_max_limit(adapter)
     _rib_radius_max_limits(adapter)
+    _milled_corner_dimensions(adapter)
     _receiver_model_bands(adapter)
     _receiver_coordinate_dimensions(adapter)
     _spring_row_coordinates(adapter)
@@ -2717,6 +2942,8 @@ def build(adapter) -> dict[str, str]:
         adapter, "summing lever after native receiver bands", v_built, 1e-5 * v_built
     )
     _assert_edge_rib_end_planes(adapter)
+    for name, wall_z, side in rib_ring_walls():
+        _assert_rib_ring(adapter, name, wall_z, side)
     for name, picks, _ in rib_root_edge_families():
         _assert_root_feature_bounds(adapter, name, len(picks))
     name_octant_views(

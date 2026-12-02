@@ -422,6 +422,7 @@ def _source_helpers(names: tuple[str, ...], **bindings):
     dependencies = (
         "_circumcenter", "summation_side_z", "longitudinal_root_families",
         "longitudinal_root_geometry", "counter_flank_crease_x", "knife_shoulder_picks",
+        "root_family_radius", "root_dimension_name",
     )
     if "_assert_receiver_profile_walls" in names:
         dependencies += ("_assert_receiver_plate_backing",)
@@ -448,6 +449,10 @@ def _source_helpers(names: tuple[str, ...], **bindings):
         "COEFFICIENT_BOTTOM_Y": spec.COEFFICIENT_BOTTOM_Y,
         "COUNTER_WEB_T": spec.COUNTER_WEB_T,
         "RIB_BLEND_R": spec.RIB_BLEND_R, "RIB_BLEND_R_PLACES": spec.RIB_BLEND_R_PLACES,
+        "MILLED_CORNER_R": spec.MILLED_CORNER_R,
+        "MILLED_CORNER_R_PLACES": spec.MILLED_CORNER_R_PLACES,
+        "MILLED_CORNER_FAMILIES": lever_build.MILLED_CORNER_FAMILIES,
+        "ARC_R": lever_build.ARC_R, "RIB_RING_BURY": lever_build.RIB_RING_BURY,
         "RIB_REACH": spec.RIB_REACH, "PLATE_W_DEVIATIONS": spec.PLATE_W_DEVIATIONS,
         "CYL_R": spec.CYL_R, "PLATE_L": spec.PLATE_L, "PLATE_W": spec.PLATE_W,
         "PLATE_Z_MINUS": spec.PLATE_Z_MINUS, "PLATE_Z_PLUS": spec.PLATE_Z_PLUS,
@@ -773,13 +778,14 @@ def test_lower_longitudinal_picks_cover_actual_junction_and_track_geometry_chang
         namespace.update(changes)
         families = namespace["rib_root_edge_families"]()
         _assert_lower_junction_picks_cover_both_runs(families, namespace)
-        # The original three cap-root families and their individual volume
-        # budgets are not replaced by a looser all-roots allowance.
-        assert [name for name, _, _ in families[:3]] == [
-            "RibCylinderRootFillets", "RibCounterRootFillets", "RibRootFillets",
+        # The two cap-root families and their individual volume budgets are
+        # not replaced by a looser all-roots allowance; the rib-to-cylinder
+        # corners are ring fillets now (rib_ring_walls), not a root family.
+        assert [name for name, _, _ in families[:2]] == [
+            "RibCounterRootFillets", "RibRootFillets",
         ]
-        assert [length for _, _, length in families[:3]] == pytest.approx([
-            4.0 * math.tau * namespace["CYL_R"], 4.0 * namespace["SUM_H"], 8.0 * namespace["RIB_REACH"],
+        assert [length for _, _, length in families[:2]] == pytest.approx([
+            4.0 * namespace["SUM_H"], 8.0 * namespace["RIB_REACH"],
         ])
         underside = [name for name, _, _ in families].index("CoefficientUndersideRootFillets")
         for index in (0, 1):
@@ -824,7 +830,13 @@ def test_boss_and_flank_crease_picks_lie_on_their_web_junctions() -> None:
     flank_x = spec.TIP_X + web / math.tan(math.radians(spec.COUNTER_FLANK_ANGLE_DEG))
     assert spec.TIP_X + spec.ANCHOR_R < flank_x < -spec.RIB_WRAP_R
     flank = [[pytest.approx(flank_x), web, 0.0], [pytest.approx(flank_x), -web, 0.0]]
-    assert families["CounterWebJunctionFillets"] == boss + creases + flank
+    assert families["CounterWebJunctionFillets"] == boss + flank
+    # The side arcs' creases into the boss are their own family, at the
+    # milled corner limit.
+    assert families["WebBossCornerFillets"] == creases
+    assert namespace["root_family_radius"]("WebBossCornerFillets") == spec.MILLED_CORNER_R
+    assert namespace["root_family_radius"]("CounterWebSideRootFillets") == spec.MILLED_CORNER_R
+    assert namespace["root_family_radius"]("CounterWebJunctionFillets") == spec.RIB_BLEND_R
     # Each web side arc ends on the boss's Z extreme on its own side.
     for side in (1.0, -1.0):
         assert namespace["summation_side_z"](spec.TIP_X, side) == pytest.approx(side * spec.ANCHOR_R)
@@ -1023,21 +1035,33 @@ def test_native_web_junction_and_knife_shoulder_envelopes_refuse_escaped_faces()
     audit(_feature_adapter(_NativeFeature(
         faces=[_root_face(exit_box, unknown=True), _root_face(minus_exit, unknown=True)],
     )), "CounterWebSideRootFillets", 2)
-    # The -Z arc leaves the pivot farther out than its +Z twin: the mirror of
-    # the +Z exit is no longer on the -Z arc's root.
-    mirrored_exit = (*exit_box[:2], -exit_box[5], *exit_box[3:5], -exit_box[2])
+    # A root well down the -Z side arc, toward the boss, is off its band.
+    stray_exit = (*exit_box[:2], minus_z + 11.6, *exit_box[3:5], minus_z + 12.4)
     with pytest.raises(RuntimeError, match="escapes"):
         audit(_feature_adapter(_NativeFeature(
-            faces=[_root_face(exit_box, unknown=True), _root_face(mirrored_exit, unknown=True)],
+            faces=[_root_face(exit_box, unknown=True), _root_face(stray_exit, unknown=True)],
         )), "CounterWebSideRootFillets", 2)
+    m = spec.MILLED_CORNER_R
     for escaped in (
-        (*exit_box[:2], side_z - 5.0, *exit_box[3:]),  # down the side arc
-        (*exit_box[:5], side_z + 5.0),  # up the pivot
-        (-spec.CYL_R - 3.0, *exit_box[1:]),
+        (*exit_box[:2], side_z - 12.0, *exit_box[3:]),  # down the side arc
+        (*exit_box[:5], side_z + 10.0),  # up the pivot
+        (-spec.CYL_R - 2.0 * m - 1.0, *exit_box[1:]),
         (exit_box[0], -web - 2.0 * r, *exit_box[2:]),
     ):
         with pytest.raises(RuntimeError, match="escapes"):
             audit(_feature_adapter(_NativeFeature(faces=[_root_face(escaped, unknown=True)])), "CounterWebSideRootFillets", 1)
+    # The web-to-boss corners: true cylinders at the milled corner limit,
+    # each within one radius of its boss quadrant.
+    corner = (spec.TIP_X - 0.5, -web, spec.ANCHOR_R - 0.5, spec.TIP_X + 0.6, web, spec.ANCHOR_R + 0.2)
+    twin = (*corner[:2], -corner[5], *corner[3:5], -corner[2])
+    corners = [_root_face(corner, radius=m), _root_face(twin, radius=m)]
+    audit(_feature_adapter(_NativeFeature(faces=corners)), "WebBossCornerFillets", 2)
+    with pytest.raises(RuntimeError, match="native root radius"):
+        audit(_feature_adapter(_NativeFeature(faces=[_root_face(corner), _root_face(twin)])), "WebBossCornerFillets", 2)
+    with pytest.raises(RuntimeError, match="escapes"):
+        audit(_feature_adapter(_NativeFeature(
+            faces=[_root_face((*corner[:3], spec.TIP_X + m + 0.1, *corner[4:]), radius=m)],
+        )), "WebBossCornerFillets", 1)
     with pytest.raises(RuntimeError, match=r"\(1 faces\)"):
         audit(_feature_adapter(_NativeFeature(faces=[_root_face(exit_box, unknown=True)])), "CounterWebSideRootFillets", 2)
     s = spec.RIB_BLEND_R
@@ -1138,15 +1162,19 @@ def test_extracted_root_operations_disable_propagation_and_gate_actual_added_vol
     else:
         helper(adapter, jobs)
         families = namespace["rib_root_edge_families"]()
-        assert operations == [(spec.RIB_BLEND_R, picks, False) for _, picks, _ in families]
+        radius_of = namespace["root_family_radius"]
+        assert operations == [(radius_of(name), picks, False) for name, picks, _ in families]
         assert proofs == [(name, len(picks)) for name, picks, _ in families]
-        assert len(jobs) == len(families) and all(expression == '"RibBlendR"' for _, expression in jobs)
+        assert [expression for _, expression in jobs] == [
+            '"MilledCornerR"' if name in lever_build.MILLED_CORNER_FAMILIES else '"RibBlendR"'
+            for name, _, _ in families
+        ]
 
 
 @pytest.mark.parametrize("new_name", [
     "CoefficientUndersideRootFillets", "CoefficientTopRootFillets",
     "CounterWebTopRootFillets", "CounterWebUndersideRootFillets", "CounterWebJunctionFillets",
-    "CounterWebSideRootFillets", "KnifeShoulderFillets",
+    "CounterWebSideRootFillets", "KnifeShoulderFillets", "WebBossCornerFillets",
 ])
 @pytest.mark.parametrize("increment", ["within", "zero", "negative", "excess"])
 def test_each_junction_family_has_its_own_increment_bound_without_relaxing_old_roots(
@@ -1159,11 +1187,15 @@ def test_each_junction_family_has_its_own_increment_bound_without_relaxing_old_r
     index = names.index(new_name)
     length = families[index][2]
     if new_name.startswith("Coefficient"):
+        # Each of the four run ends stops one milled-corner radius short of
+        # its rib wall, where the ring fillet starts.
         assert length == pytest.approx(
             namespace["RIB_INNER_Z_PLUS"] - namespace["RIB_INNER_Z_MINUS"]
-            - namespace["RIB_T"] + 4.0 * namespace["RIB_BLEND_R"]
+            - namespace["RIB_T"] - 4.0 * namespace["MILLED_CORNER_R"]
+            + 4.0 * namespace["RIB_BLEND_R"]
         )
-    upper = 2.0 * spec.RIB_BLEND_R**2 * length
+    radius_of = namespace["root_family_radius"]
+    upper = 2.0 * radius_of(new_name) ** 2 * length
     additions = {"within": upper * 0.5, "zero": 0.0, "negative": -1.0, "excess": upper + 0.01}
 
     def fillet(radius, picks, *, propagate):
@@ -1189,7 +1221,7 @@ def test_each_junction_family_has_its_own_increment_bound_without_relaxing_old_r
         with pytest.raises(RuntimeError, match="outside"):
             namespace["_rib_root_fillets"](adapter, [])
         applied = families[:index + 1]  # No later operation after a refused one.
-    assert operations == [(spec.RIB_BLEND_R, picks, False) for _, picks, _ in applied]
+    assert operations == [(radius_of(name), picks, False) for name, picks, _ in applied]
 
 
 def test_every_modeled_root_including_lower_longitudinal_family_gets_native_max_band() -> None:
@@ -1221,15 +1253,79 @@ def test_every_modeled_root_including_lower_longitudinal_family_gets_native_max_
         set_dimension_display_precision=lambda adapter, owner, name, places: precision.append((owner, name, places)),
     )
     namespace["_rib_radius_max_limits"](object())
-    families = namespace["rib_root_edge_families"]()
+    families = [
+        family for family in namespace["rib_root_edge_families"]()
+        if family[0] not in lever_build.MILLED_CORNER_FAMILIES
+    ]
+    # The milled corners carry the local limit instead (_milled_corner_dimensions).
     assert len(dimensions) == 6 + len(families)
+    assert not any(owner in lever_build.MILLED_CORNER_FAMILIES for owner, _ in dimensions)
     for owner, _, _ in families:
-        name = "RibRootRadius" if owner == "RibRootFillets" else f"{owner}Radius"
+        name = namespace["root_dimension_name"](owner)
         tolerance = dimensions[(owner, name)].Tolerance
         assert tolerance.Type == spec.RIB_BLEND_R_TOL_TYPE
         assert tolerance.GetMinValue() == -spec.RIB_BLEND_R / 1000.0
         assert tolerance.GetMaxValue() == 0.0
         assert (owner, name, spec.RIB_BLEND_R_PLACES) in precision
+
+
+def test_ring_fillet_sections_are_tangent_to_the_cylinder_and_end_on_the_crest() -> None:
+    namespace = _source_helpers(("rib_ring_walls", "rib_ring_section", "rib_ring_volume_bound"))
+    walls = namespace["rib_ring_walls"]()
+    half = spec.RIB_T / 2.0
+    assert [(wall, side) for _, wall, side in walls] == [
+        (spec.PLATE_Z_PLUS - spec.RIB_T, -1.0), (half, 1.0), (-half, -1.0),
+        (spec.PLATE_Z_MINUS + spec.RIB_T, 1.0),
+    ]
+    m, crest_r = spec.MILLED_CORNER_R, spec.RIB_WRAP_R
+    for _, wall, side in walls:
+        tangent, inner, buried, crest_in, crest, centre = namespace["rib_ring_section"](wall, side)
+        # Tangent to the cylinder: the centre stands one radius off it, level
+        # with the tangent point, one radius off the wall's plane.
+        assert tangent == (spec.CYL_R, pytest.approx(wall + side * m))
+        assert centre == (pytest.approx(spec.CYL_R + m), tangent[1])
+        # The arc ends on the crest's radius, just beside the wall's plane on
+        # the open side: the .10 wall is lower than the radius.
+        assert crest[0] == crest_r and math.dist(crest, centre) == pytest.approx(m)
+        assert 0.0 < side * (crest[1] - wall) < 0.1
+        # The closing edges run inside the cylinder and inside the rib.
+        assert inner[0] == buried[0] < spec.CYL_R and inner[1] == tangent[1]
+        assert crest_in[0] == crest_r and crest_in[1] == buried[1]
+        assert 0.0 < side * (wall - buried[1]) < spec.RIB_T
+    assert namespace["rib_ring_volume_bound"]() == pytest.approx(
+        math.tau * crest_r * m * (crest_r - spec.CYL_R)
+    )
+    # A rib standing as high as the radius needs no crest-ending arc.
+    namespace["ARC_R"] = spec.CYL_R + m + 0.01
+    with pytest.raises(ValueError, match="premises"):
+        namespace["rib_ring_section"](half, 1.0)
+
+
+@pytest.mark.parametrize("changed", [None, ("RibRingMidPlusProfile", "RibRingMidPlusR")])
+def test_every_milled_corner_radius_is_the_specs_and_prints_two_places(changed) -> None:
+    precision = []
+
+    def dimension(adapter, owner, name):
+        value = spec.MILLED_CORNER_R + (0.1 if (owner, name) == changed else 0.0)
+        return None, SimpleNamespace(SystemValue=value / 1000.0)
+
+    namespace = _source_helpers(
+        ("rib_ring_walls", "_milled_corner_dimensions"), _named_dimension=dimension,
+        set_dimension_display_precision=lambda adapter, owner, name, places: precision.append((owner, name, places)),
+    )
+    if changed is not None:
+        with pytest.raises(RuntimeError, match="corner radius changed"):
+            namespace["_milled_corner_dimensions"](object())
+        return
+    namespace["_milled_corner_dimensions"](object())
+    assert precision == [
+        ("WebBossCornerFillets", "MilledCornerRadius", 2),
+        ("CounterWebSideRootFillets", "CounterWebSideRootFilletsRadius", 2),
+        ("RibRingPlusEndProfile", "RibRingPlusEndR", 2),
+        ("RibRingMidPlusProfile", "RibRingMidPlusR", 2),
+        ("RibRingMidMinusProfile", "RibRingMidMinusR", 2),
+        ("RibRingMinusEndProfile", "RibRingMinusEndR", 2),
+    ]
 
 
 @pytest.mark.parametrize("result", [None, (False, 0.0, 0.0, 0.0), (True, 0.0, 0.0),

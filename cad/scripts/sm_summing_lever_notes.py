@@ -15,13 +15,19 @@ import math
 # side's millimetre .XX row); the lever's own plate band is
 # COEFFICIENT_T_DEVIATIONS.
 from magnifying_bracket_joint_layout import LINEAR_BAND as LINEAR_BAND
-from sm_summing_lever_spec import COEFFICIENT_T, COEFFICIENT_T_DEVIATIONS, HOLE_SPEC
+from sm_summing_lever_spec import (
+    COEFFICIENT_T,
+    COEFFICIENT_T_DEVIATIONS,
+    HOLE_SPEC,
+    MILLED_CORNER_COUNT,
+)
 
 # Marked-dimension contract. build_sm_summing_lever marks these.
 # Sizes every cast contour: coefficient plate, counter-web side radius,
 # positive rib profile, boss, and trunnion envelope/length/knife-edge radius.
 # The title block governs inside-corner R.040 MAX; modelled rib blends remain
-# native controls.
+# native controls. The twelve corners a 1/4 in cutter leaves print one local
+# limit on a web-to-boss corner (sm_summing_lever_spec.MILLED_CORNER_R).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "PlateProfile": {"PlateWidth", "PlateThickness"},
     "CoefficientsPlate": {"PlateLength"},
@@ -29,6 +35,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "SummationAnchorProfile": {"AnchorOuterDia"},
     "SummationAnchor": {"AnchorHeight"},
     "SummationPlateProfile": {"SummationArcRadius"},
+    "WebBossCornerFillets": {"MilledCornerRadius"},
     "SummationPlate": {"WebThickness"},
     "EdgeRibFrontProfile": {"EdgeRibFrontArcR", "RibReach"},
     "EdgeRibFront": {"EdgeRibThickness"},
@@ -70,6 +77,8 @@ DIMENSION_PREFIXES: dict[tuple[str, str], str] = {
     ("KnifeEnvelopeReference", "LowerFlankToSide"): "2X PER STUB ",
     # A linear dimension across the plan's cylinder band prints no Ø itself.
     ("CylinderReference", "CylinderDia"): "<MOD-DIAM>",
+    # The local corner limit's count, on the one corner that carries it.
+    ("WebBossCornerFillets", "MilledCornerRadius"): f"{MILLED_CORNER_COUNT}X R",
 }
 
 # The pivot cylinder's diameter is sized in the plan, across the band its
@@ -107,6 +116,8 @@ DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     "FlankToSide": KNIFE_SEAT_NOTE_LINK,
     "HexHeight": KNIFE_SEAT_NOTE_LINK,
     "AnchorOuterDia": "WEB ARCS RUN\nFROM QUADRANTS\nTO AXIS A AT ENDS",
+    # Why these corners may stand over the title block's R.040 MAX.
+    "MilledCornerRadius": "NOTHING SEATS IN\nTHESE CORNERS",
 }
 
 # Blind taps for the magnifying bracket, spotted through its holes at assembly

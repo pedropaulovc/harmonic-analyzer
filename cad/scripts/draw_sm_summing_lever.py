@@ -75,7 +75,11 @@ from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sheets import create_blank_drawing_sheets
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
 from _hole_spec import blind_cut_dia_mm
+from _printed_limits import drilled_limits, limits
 from _part_properties import part_drawing_unit
 from _printed_tolerance import printed_band_mm
 from _named_views import octant_view_name
@@ -84,6 +88,12 @@ from _paths import CAD_ROOT
 from _session import run_build
 from _surface_finish import surface_finish_by_key
 import _telemetry
+from build_sm_summing_lever import (
+    RIB_INNER_Z_MINUS,
+    RIB_INNER_Z_PLUS,
+    SUMMATION_SIDE_POINTS,
+    _circumcenter,
+)
 from magnifying_bracket_joint_layout import (
     DRILL_DEPTH,
     DRILL_DEPTH_BAND,
@@ -101,6 +111,7 @@ from sm_summing_lever_notes import (
     COUNTER_TAP_PRECISION,
     CYLINDER_REFERENCE_Z,
     DIMENSION_CALLOUTS_BELOW,
+    DRAWING_NOTES,
     DRAWING_DIMENSIONS,
     FRONT_VIEW_LETTER,
     SPRING_ROW_LOCATORS,
@@ -112,6 +123,7 @@ from sm_summing_lever_spec import (
     ANCHOR_H,
     ANCHOR_R,
     CHANNEL_PITCH,
+    CYL_DIA,
     COEFFICIENT_BOTTOM_Y,
     COEFFICIENT_T,
     COEFFICIENT_TOP_Y,
@@ -122,6 +134,7 @@ from sm_summing_lever_spec import (
     GEOMETRIC_TOLERANCES_IN,
     HEX_DEPTH,
     HEX_H,
+    HEX_W,
     HEX_Z_OUTER_MINUS,
     HEX_Z_OUTER_PLUS,
     HOLE_COUNT,
@@ -130,14 +143,22 @@ from sm_summing_lever_spec import (
     HOLE_X,
     HOLE_Z_FIRST,
     HOLE_Z_LAST,
+    KNIFE_FLANK_TO_SIDE_DEG,
     KNIFE_RIDGE_R,
+    MILLED_CORNER_COUNT,
+    MILLED_CORNER_R,
+    PLATE_L,
     KNIFE_RIDGE_R_TOL_TYPE,
     KNIFE_RIDGE_TANGENT_XY,
     PLATE_W,
     PLATE_Z_MINUS,
     PLATE_Z_PLUS,
     RIB_REACH,
+    RIB_T,
+    RIB_WRAP_R,
     RIDGE_ANGLE_DEG,
+    RIDGE_FROM_SIDE,
+    RIDGE_FROM_SIDE_TOL,
     SURFACE_FINISHES,
     TIP_X,
     UNIT,
@@ -222,6 +243,378 @@ def _top_xy(mx: float, mz: float) -> tuple[float, float]:
         TOP_CENTER[0] + (mx - _BBOX_CX) * _S / 1000.0,
         _TOP_ORIGIN_Y + mz * _S / 1000.0,
     )
+
+
+# Feature-export declarations (export_features; cad/docs/pipeline/
+# features-travelers.md): what this sheet prints, in the part frame (the build
+# docstring's layout: the pivot axis on Z through the origin, the coefficient
+# plate along +X, the boss on -X, the plate's thickness in Y; datum B is the
+# +Z body end, datum C the plate's top face). A band is the dimension's own
+# native band, else the title block's row for its printed places. The
+# declarations print nothing.
+_SELF = "draw_sm_summing_lever"
+_SPEC = "sm_summing_lever_spec"
+_NOTES = "sm_summing_lever_notes"
+_BUILD = "build_sm_summing_lever"
+_JOINT = "magnifying_bracket_joint_layout"
+_FRAME = ((_SPEC, "__frame__"),)
+_Y = (0.0, 1.0, 0.0)
+_Z = (0.0, 0.0, 1.0)
+
+
+def _plane(axis: str, value: float) -> dict[str, Any]:
+    return {"frame": "model", "axis": axis, "value": value}
+
+
+def _places(feature: str, name: str) -> int:
+    return DRAWING_PRECISION[feature][name]
+
+
+def _printed(model: float, feature: str, name: str) -> list[float]:
+    return limits(model, _places(feature, name), unit=UNIT)
+
+
+_KEEP = ((_SPEC, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "TOP_KEEP"))
+_FRONT = ((_SPEC, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "FRONT_KEEP"))
+# A station between the middle rib and the +Z end rib, clear of both, that
+# names one of each family of coplanar or coaxial faces.
+_BAY_Z = (RIB_T / 2.0 + RIB_INNER_Z_PLUS) / 2.0
+_END_RIB_Z = (RIB_INNER_Z_PLUS + PLATE_Z_PLUS) / 2.0
+
+part_metadata(
+    fields={
+        "material.thickness": (2.0 * RIB_WRAP_R, ((_SPEC, "RIB_WRAP_R"),)),
+    },
+    model_sources=(
+        (_SPEC, "__frame__"),
+        (_SPEC, "PLATE_Z_PLUS"),
+        (_SPEC, "PLATE_Z_MINUS"),
+        (_SPEC, "PLATE_W"),
+        (_SPEC, "RIB_WRAP_R"),
+    ),
+    precision_sources=(
+        (_SPEC, "DRAWING_PRECISION"),
+        (_NOTES, "SPRING_TAP_PRECISION"),
+        (_NOTES, "COUNTER_TAP_PRECISION"),
+        (_NOTES, "BASIC_PLACES"),
+    ),
+)
+# The body's two ends: datum B (+Z) and the 6.25 length from it (TOP_KEEP
+# "PlateLength").
+requirement(
+    "end_b",
+    kind="face",
+    faces=(PlanarFace(_Z, PLATE_Z_PLUS),),
+    requirements=("plane",),
+    fields={
+        "plane": (_plane("z", PLATE_Z_PLUS), (*_FRAME, (_SPEC, "PLATE_Z_PLUS"))),
+        "datum": ("B", ((_SELF, "build"),)),
+    },
+)
+requirement(
+    "end_far",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), -PLATE_Z_MINUS),),
+    requirements=("length",),
+    fields={
+        "plane": (_plane("z", PLATE_Z_MINUS), (*_FRAME, (_SPEC, "PLATE_Z_MINUS"))),
+        "length": (_printed(PLATE_L, "CoefficientsPlate", "PlateLength"), ((_SPEC, "PLATE_L"), *_KEEP)),
+        "length_nominal": (PLATE_L, ((_SPEC, "PLATE_L"),)),
+        "length_from": ("end_b", ((_SELF, "TOP_KEEP"),)),
+    },
+    precision={"length": _places("CoefficientsPlate", "PlateLength")},
+)
+# The coefficient plate: its free edge 1.75 from the pivot axis (TOP_KEEP
+# "PlateWidth"), its top face datum C and its .28 thickness (VIEW F,
+# BACK_KEEP "PlateThickness").
+requirement(
+    "plate_edge",
+    kind="face",
+    faces=(PlanarFace((1.0, 0.0, 0.0), PLATE_W),),
+    requirements=("width",),
+    fields={
+        "plane": (_plane("x", PLATE_W), (*_FRAME, (_SPEC, "PLATE_W"))),
+        "width": (_printed(PLATE_W, "PlateProfile", "PlateWidth"), ((_SPEC, "PLATE_W"), *_KEEP)),
+        "width_nominal": (PLATE_W, ((_SPEC, "PLATE_W"),)),
+        "width_from": ("pivot_cylinder", ((_SELF, "TOP_KEEP"),)),
+    },
+    precision={"width": _places("PlateProfile", "PlateWidth")},
+)
+requirement(
+    "plate_top",
+    kind="face",
+    faces=(PlanarFace(_Y, COEFFICIENT_TOP_Y, contains_x_mm=30.0, contains_z_mm=_BAY_Z),),
+    requirements=("plane",),
+    fields={
+        "plane": (_plane("y", COEFFICIENT_TOP_Y), (*_FRAME, (_SPEC, "COEFFICIENT_TOP_Y"))),
+        "datum": ("C", ((_SELF, "_plate_top_datum"),)),
+    },
+)
+requirement(
+    "plate_underside",
+    kind="face",
+    faces=(
+        PlanarFace((0.0, -1.0, 0.0), -COEFFICIENT_BOTTOM_Y, contains_x_mm=30.0, contains_z_mm=_BAY_Z),
+    ),
+    requirements=("thickness",),
+    fields={
+        "plane": (_plane("y", COEFFICIENT_BOTTOM_Y), (*_FRAME, (_SPEC, "COEFFICIENT_BOTTOM_Y"))),
+        "thickness": (
+            _printed(COEFFICIENT_T, "PlateProfile", "PlateThickness"),
+            ((_SPEC, "COEFFICIENT_T"), (_SPEC, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "BACK_KEEP")),
+        ),
+        "thickness_nominal": (COEFFICIENT_T, ((_SPEC, "COEFFICIENT_T"),)),
+        "thickness_from": ("plate_top", ((_SELF, "BACK_KEEP"),)),
+    },
+    precision={"thickness": _places("PlateProfile", "PlateThickness")},
+)
+# The counter web on -X: the plate's two faces carried across the pivot
+# (FRONT_KEEP "WebThickness"), its two sides one radius (TOP_KEEP
+# "SummationArcRadius") from the boss's Z quadrants to the pivot axis at the
+# body ends (DIMENSION_CALLOUTS_BELOW "AnchorOuterDia").
+_WEB_ARCS = {
+    side: _circumcenter(points[0], points[2], points[1])
+    for side, points in SUMMATION_SIDE_POINTS.items()
+}
+_WEB_ARC_R = math.dist(_WEB_ARCS[1.0], SUMMATION_SIDE_POINTS[1.0][0])
+_WEB_SOURCES = ((_BUILD, "SUMMATION_SIDE_POINTS"), (_BUILD, "_circumcenter"))
+requirement(
+    "web",
+    kind="profile",
+    faces=(
+        PlanarFace(_Y, COUNTER_WEB_T / 2.0, contains_x_mm=-30.0, contains_z_mm=25.0),
+        PlanarFace((0.0, -1.0, 0.0), COUNTER_WEB_T / 2.0, contains_x_mm=-30.0, contains_z_mm=25.0),
+    ),
+    requirements=("thickness", "side_radius"),
+    fields={
+        "thickness": (
+            _printed(COUNTER_WEB_T, "SummationPlate", "WebThickness"),
+            ((_SPEC, "COUNTER_WEB_T"), *_FRONT),
+        ),
+        "thickness_nominal": (COUNTER_WEB_T, ((_SPEC, "COUNTER_WEB_T"),)),
+        "side_radius": (
+            _printed(_WEB_ARC_R, "SummationPlateProfile", "SummationArcRadius"),
+            (*_WEB_SOURCES, *_KEEP),
+        ),
+        "side_radius_nominal": (_WEB_ARC_R, _WEB_SOURCES),
+        "side_plus_centre": ([_WEB_ARCS[1.0][0], 0.0, _WEB_ARCS[1.0][1]], _WEB_SOURCES),
+        "side_minus_centre": ([_WEB_ARCS[-1.0][0], 0.0, _WEB_ARCS[-1.0][1]], _WEB_SOURCES),
+        "side_callout": (
+            DIMENSION_CALLOUTS_BELOW["AnchorOuterDia"], ((_NOTES, "DIMENSION_CALLOUTS_BELOW"),)
+        ),
+    },
+    precision={
+        "thickness": _places("SummationPlate", "WebThickness"),
+        "side_radius": _places("SummationPlateProfile", "SummationArcRadius"),
+    },
+)
+# The pivot cylinder, Ø1.00 across its band in the plan (TOP_KEEP
+# "CylinderDia"), on the knife ridges' axis (datum A).
+requirement(
+    "pivot_cylinder",
+    kind="boss",
+    faces=(CylinderFace(CYL_DIA, contains_y_mm=CYL_DIA / 2.0 - 0.5, contains_z_mm=_BAY_Z),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, 0.0], (*_FRAME,)),
+        "axis": (_Z, (*_FRAME,)),
+        "dia": (_printed(CYL_DIA, "CylinderReference", "CylinderDia"), ((_SPEC, "CYL_DIA"), *_KEEP)),
+        "dia_nominal": (CYL_DIA, ((_SPEC, "CYL_DIA"),)),
+    },
+    precision={"dia": _places("CylinderReference", "CylinderDia")},
+)
+# The three ribs: one .20 thickness (TOP_KEEP "EdgeRibThickness"), one R.60
+# crest about the pivot (FRONT_KEEP "EdgeRibFrontArcR"), flanks tangent to it
+# reaching 1.41 along the plate (FRONT_KEEP "RibReach"); the middle rib's
+# counter flanks run 11.5° each side of the web to the boss's axis (FRONT_KEEP
+# "MiddleRibCounterAngle"). The local corner limit R.13 (TOP_KEEP
+# "MilledCornerRadius") holds where a rib wall meets the cylinder and where
+# a web side arc meets the cylinder or the boss.
+requirement(
+    "ribs",
+    kind="profile",
+    faces=(CylinderFace(2.0 * RIB_WRAP_R, contains_y_mm=RIB_WRAP_R - 0.5, contains_z_mm=_END_RIB_Z),),
+    requirements=("thickness", "crest_radius", "reach", "corner_r"),
+    fields={
+        "thickness": (_printed(RIB_T, "EdgeRibFront", "EdgeRibThickness"), ((_SPEC, "RIB_T"), *_KEEP)),
+        "thickness_nominal": (RIB_T, ((_SPEC, "RIB_T"),)),
+        "count": (3, ((_NOTES, "DIMENSION_PREFIXES"),)),
+        "stations_z": (
+            [PLATE_Z_MINUS, RIB_INNER_Z_MINUS, -RIB_T / 2.0, RIB_T / 2.0, RIB_INNER_Z_PLUS, PLATE_Z_PLUS],
+            ((_BUILD, "RIB_INNER_Z_MINUS"), (_BUILD, "RIB_INNER_Z_PLUS"), (_SPEC, "RIB_T")),
+        ),
+        "crest_radius": (
+            _printed(RIB_WRAP_R, "EdgeRibFrontProfile", "EdgeRibFrontArcR"),
+            ((_SPEC, "RIB_WRAP_R"), *_FRONT),
+        ),
+        "crest_radius_nominal": (RIB_WRAP_R, ((_SPEC, "RIB_WRAP_R"),)),
+        "reach": (_printed(RIB_REACH, "EdgeRibFrontProfile", "RibReach"), ((_SPEC, "RIB_REACH"), *_FRONT)),
+        "reach_nominal": (RIB_REACH, ((_SPEC, "RIB_REACH"),)),
+        "reach_from": ("pivot_cylinder", ((_SELF, "FRONT_KEEP"),)),
+        "counter_angle_deg": (
+            round(COUNTER_FLANK_ANGLE_DEG, _places("MiddleRibProfile", "MiddleRibCounterAngle")),
+            ((_SPEC, "COUNTER_FLANK_ANGLE_DEG"), (_SPEC, "DRAWING_PRECISION")),
+        ),
+        "counter_angle_nominal_deg": (COUNTER_FLANK_ANGLE_DEG, ((_SPEC, "COUNTER_FLANK_ANGLE_DEG"),)),
+        "corner_r": (
+            _printed(MILLED_CORNER_R, "WebBossCornerFillets", "MilledCornerRadius"),
+            ((_SPEC, "MILLED_CORNER_R"), *_KEEP),
+        ),
+        "corner_r_nominal": (MILLED_CORNER_R, ((_SPEC, "MILLED_CORNER_R"),)),
+        "corner_count": (MILLED_CORNER_COUNT, ((_SPEC, "MILLED_CORNER_COUNT"),)),
+        "corner_callout": (
+            DIMENSION_CALLOUTS_BELOW["MilledCornerRadius"], ((_NOTES, "DIMENSION_CALLOUTS_BELOW"),)
+        ),
+        # Covered material: the crests bound the part in Y.
+        "extent_y": ([-RIB_WRAP_R, RIB_WRAP_R], ((_SPEC, "RIB_WRAP_R"),)),
+    },
+    precision={
+        "thickness": _places("EdgeRibFront", "EdgeRibThickness"),
+        "crest_radius": _places("EdgeRibFrontProfile", "EdgeRibFrontArcR"),
+        "reach": _places("EdgeRibFrontProfile", "RibReach"),
+        "corner_r": _places("WebBossCornerFillets", "MilledCornerRadius"),
+    },
+)
+# The counter-spring anchor boss: Ø.75 (TOP_KEEP "AnchorOuterDia"), .75 high
+# about the web's mid-plane (FRONT_KEEP "AnchorHeight"), 3.00 from the pivot
+# axis and from datum B (the plan's two locations), tapped 10-24 through.
+requirement(
+    "boss",
+    kind="boss",
+    faces=(CylinderFace(2.0 * ANCHOR_R),),
+    requirements=("dia", "height"),
+    fields={
+        "at": ([TIP_X, 0.0, 0.0], ((_SPEC, "TIP_X"),)),
+        "axis": (_Y, (*_FRAME,)),
+        "dia": (_printed(2.0 * ANCHOR_R, "SummationAnchorProfile", "AnchorOuterDia"), ((_SPEC, "ANCHOR_R"), *_KEEP)),
+        "dia_nominal": (2.0 * ANCHOR_R, ((_SPEC, "ANCHOR_R"),)),
+        "height": (_printed(ANCHOR_H, "SummationAnchor", "AnchorHeight"), ((_SPEC, "ANCHOR_H"), *_FRONT)),
+        "height_nominal": (ANCHOR_H, ((_SPEC, "ANCHOR_H"),)),
+        "from_axis_ref": (-TIP_X, ((_SPEC, "TIP_X"), (_SELF, "build"))),
+        "from_end_b_ref": (PLATE_Z_PLUS, ((_SPEC, "PLATE_Z_PLUS"), (_SELF, "build"))),
+        "extent_x": ([TIP_X - ANCHOR_R, TIP_X + ANCHOR_R], ((_SPEC, "TIP_X"), (_SPEC, "ANCHOR_R"))),
+    },
+    precision={
+        "dia": _places("SummationAnchorProfile", "AnchorOuterDia"),
+        "height": _places("SummationAnchor", "AnchorHeight"),
+    },
+)
+requirement(
+    "boss_tap",
+    kind="threaded_hole",
+    faces=(CylinderFace(2.0 * COUNTER_R),),
+    requirements=("thread", "dia", "thru"),
+    fields={
+        "at": ([TIP_X, 0.0, 0.0], ((_SPEC, "TIP_X"),)),
+        "axis": (_Y, (*_FRAME,)),
+        "thread": (
+            f"{COUNTER_HOLE_SPEC.size.lstrip('#')} UNC-{COUNTER_HOLE_SPEC.thread_class}",
+            ((_SPEC, "COUNTER_HOLE_SPEC"),),
+        ),
+        "dia": (
+            drilled_limits(2.0 * COUNTER_R, COUNTER_TAP_PRECISION["hw-thrutapdrldia"], unit=UNIT),
+            ((_SPEC, "COUNTER_HOLE_SPEC"), (_SPEC, "UNIT"), (_NOTES, "COUNTER_TAP_PRECISION")),
+        ),
+        "nominal_dia": (2.0 * COUNTER_R, ((_SPEC, "COUNTER_HOLE_SPEC"),)),
+        "thru": (True, ((_SELF, "build"),)),
+    },
+    precision={"dia": COUNTER_TAP_PRECISION["hw-thrutapdrldia"]},
+)
+# The 20 spring-anchor taps: 6-32 through the plate on one BASIC row 1.5689
+# from datum A, the last .2914 from datum B, 19 pitches of .3000 (TOP_KEEP
+# "SpringRowX", "SpringStartZ", "SpringPitch"), position Ø.010 to A, B, C;
+# the plate leaves .22 of full thread (SPRING_TAP_CALLOUT_BELOW).
+_SPRING_Z = tuple(HOLE_Z_FIRST + CHANNEL_PITCH * index for index in range(HOLE_COUNT))
+requirement(
+    "spring_taps",
+    kind="threaded_hole",
+    faces=tuple(
+        CylinderFace(HOLE_DIA, contains_x_mm=HOLE_X, contains_z_mm=z) for z in _SPRING_Z
+    ),
+    requirements=("thread", "dia", "thru", "position_dia"),
+    fields={
+        "at": ([HOLE_X, 0.0, HOLE_Z_LAST], ((_SPEC, "HOLE_X"), (_SPEC, "HOLE_Z_LAST"))),
+        "axis": (_Y, (*_FRAME,)),
+        "count": (HOLE_COUNT, ((_SPEC, "HOLE_COUNT"),)),
+        "thread": (
+            f"{HOLE_SPEC.size.lstrip('#')} UNC-{HOLE_SPEC.thread_class}", ((_SPEC, "HOLE_SPEC"),)
+        ),
+        "dia": (
+            drilled_limits(HOLE_DIA, SPRING_TAP_PRECISION["hw-thrutapdrldia"], unit=UNIT),
+            ((_SPEC, "HOLE_SPEC"), (_SPEC, "UNIT"), (_NOTES, "SPRING_TAP_PRECISION")),
+        ),
+        "nominal_dia": (HOLE_DIA, ((_SPEC, "HOLE_SPEC"),)),
+        "thru": (True, ((_SELF, "build"),)),
+        "row_basic": (HOLE_X, ((_SPEC, "HOLE_X"), (_NOTES, "BASIC_PLACES"))),
+        "row_from": ("pivot_cylinder", ((_SELF, "TOP_KEEP"),)),
+        "start_basic": (HOLE_END_OFFSET_LAST, ((_SPEC, "HOLE_END_OFFSET_LAST"), (_NOTES, "BASIC_PLACES"))),
+        "start_from": ("end_b", ((_SELF, "TOP_KEEP"),)),
+        "pitch_basic": (CHANNEL_PITCH, ((_SPEC, "CHANNEL_PITCH"), (_NOTES, "BASIC_PLACES"))),
+        "position_dia": (
+            float(GEOMETRIC_TOLERANCES_IN["spring-hole pattern position"]) * 25.4,
+            ((_SPEC, "GEOMETRIC_TOLERANCES_IN"),),
+        ),
+        "position_datums": (["A", "B", "C"], ((_SELF, "build"),)),
+        "full_thread_note": (SPRING_TAP_CALLOUT_BELOW, ((_NOTES, "SPRING_TAP_CALLOUT_BELOW"),)),
+    },
+    precision={"dia": SPRING_TAP_PRECISION["hw-thrutapdrldia"]},
+)
+# The two blind 2-56 taps in the -Z end for the magnifying bracket, spotted
+# through its holes at assembly (BRACKET_TAP_CALLOUT_PROCESS): the stations
+# print REF.
+requirement(
+    "bracket_taps",
+    kind="threaded_hole",
+    faces=tuple(CylinderFace(TAP_DRILL_DIA, contains_x_mm=x) for x, _y, _z in LEVER_HOLE_POINTS),
+    requirements=("process",),
+    fields={
+        "axis": (_Z, (*_FRAME,)),
+        "count": (len(LEVER_HOLE_POINTS), ((_JOINT, "LEVER_HOLE_POINTS"),)),
+        "process": (
+            BRACKET_TAP_CALLOUT_PROCESS.strip(), ((_NOTES, "BRACKET_TAP_CALLOUT_PROCESS"),)
+        ),
+    },
+)
+# Each knife stub: .86 beyond its body end (TOP_KEEP "KnifeStubLength"), a
+# vertex-up hexagon .318 across its sides (reference) and .404 over its
+# vertices, the ridge .159 +/-.002 from each side, each upper flank 122.4° to
+# its side, the ridge round R.004 MAX (Detail D).
+requirement(
+    "knife_stubs",
+    kind="profile",
+    faces=(
+        PlanarFace(_Z, HEX_Z_OUTER_PLUS),
+        PlanarFace((0.0, 0.0, -1.0), -HEX_Z_OUTER_MINUS),
+    ),
+    requirements=("length", "height", "ridge_from_side", "ridge_r_max"),
+    fields={
+        "count": (2, ((_NOTES, "DIMENSION_PREFIXES"),)),
+        "length": (_printed(HEX_DEPTH, "KnifeStubReference", "KnifeStubLength"), ((_SPEC, "HEX_DEPTH"), *_KEEP)),
+        "length_nominal": (HEX_DEPTH, ((_SPEC, "HEX_DEPTH"),)),
+        "width_ref": (HEX_W, ((_SPEC, "HEX_W"),)),
+        "height": (
+            _printed(HEX_H, "KnifeEnvelopeReference", "HexHeight"),
+            ((_SPEC, "HEX_H"), (_SPEC, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "DETAIL_KEEP")),
+        ),
+        "height_nominal": (HEX_H, ((_SPEC, "HEX_H"),)),
+        "ridge_from_side": (
+            [RIDGE_FROM_SIDE - RIDGE_FROM_SIDE_TOL, RIDGE_FROM_SIDE + RIDGE_FROM_SIDE_TOL],
+            ((_SPEC, "RIDGE_FROM_SIDE"), (_SPEC, "RIDGE_FROM_SIDE_TOL")),
+        ),
+        "ridge_from_side_nominal": (RIDGE_FROM_SIDE, ((_SPEC, "RIDGE_FROM_SIDE"),)),
+        "flank_to_side_deg": (KNIFE_FLANK_TO_SIDE_DEG, ((_SPEC, "KNIFE_FLANK_TO_SIDE_DEG"),)),
+        "ridge_r_max": (KNIFE_RIDGE_R, ((_SPEC, "KNIFE_RIDGE_R"),)),
+        "ridge_at": ([0.0, HEX_H / 2.0, 0.0], ((_SPEC, "HEX_H"),)),
+        "datum": ("A", ((_SELF, "_ridge_datum"),)),
+        "seat_note": (DRAWING_NOTES, ((_NOTES, "DRAWING_NOTES"),)),
+        "extent_z": ([HEX_Z_OUTER_MINUS, HEX_Z_OUTER_PLUS], ((_SPEC, "HEX_Z_OUTER_MINUS"), (_SPEC, "HEX_Z_OUTER_PLUS"))),
+    },
+    precision={
+        "length": _places("KnifeStubReference", "KnifeStubLength"),
+        "height": _places("KnifeEnvelopeReference", "HexHeight"),
+        "ridge_from_side": _places("KnifeEnvelopeReference", "RidgeFromLeft"),
+    },
+)
 
 
 def _end_face_edge(edges: ViewEdges, *, x_mm: float) -> ViewEdge:
@@ -660,6 +1053,25 @@ def _shorten_radii(
     missing = sorted(wanted - seen)
     if missing:
         raise RuntimeError(f"{label}: radii to shorten missing: {missing}")
+
+
+def _land_milled_corner_leader(adapter: Any, annotations: list[Any]) -> None:
+    """Carry the 12X R.13's leader onto the corner it measures.
+
+    The web-to-boss corner is a short arc (the side arc leaves the boss 20°
+    off its tangent), and the text stands below and left of it, off the arc:
+    SolidWorks ends a radial leader at the circle point facing its text, in
+    air.  ``ArcExtensionLineOrOppositeSide`` True draws the arc's extension
+    out to that point (draw_ch_channel_lever._land_root_corner_leader)."""
+    found = [a for a in annotations if dimension_name(adapter, a) == "MilledCornerRadius"]
+    if len(found) != 1:
+        raise RuntimeError(f"expected one MilledCornerRadius dimension, found {len(found)}")
+    display = _early_bound(found[0].GetSpecificAnnotation(), "IDisplayDimension")
+    if bool(display.Diametric):
+        raise RuntimeError("the imported milled corner radius is not radial")
+    display.ArcExtensionLineOrOppositeSide = True
+    if not bool(display.ArcExtensionLineOrOppositeSide):
+        raise RuntimeError("MilledCornerRadius refused its arc extension line")
 
 
 def _apply_callouts(adapter: Any, annotations: list[Any], *, label: str) -> None:
@@ -1771,6 +2183,11 @@ TOP_KEEP = {
     # The boss's diameter names the web arcs' ends under its value; its
     # four lines stand left of its leader, above the anchor tap's callout.
     "AnchorOuterDia": (0.145, 0.168),
+    # The local corner limit, on the web-to-boss corner (owner rulings
+    # 2026-12-02, Q28 A and Q28b A): its three rows stand below the boss,
+    # between the boss Z location's line (x 0.150) and the boss X location's
+    # extension line (x 0.1972), above the 3X rib thickness.
+    "MilledCornerRadius": (0.175, 0.118),
     # Plan geometry: the cylinder band x 0.2286..0.2417, the -Z plate end at
     # y 0.1713 with its stub to 0.1821, the +Z end at 0.0919, the summation
     # web's arcs from the boss (x 0.2021) to the cylinder ends.
@@ -2057,6 +2474,7 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, top_annotations, ("SummationArcRadius",), label="top"
     )
     _shorten_radii(adapter, top_annotations, ("SummationArcRadius",), label="top")
+    _land_milled_corner_leader(adapter, top_annotations)
     _apply_callouts(
         adapter, [*front_annotations, *top_annotations], label="lever geometry",
     )
