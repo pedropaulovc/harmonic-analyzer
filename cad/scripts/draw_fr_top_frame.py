@@ -1447,13 +1447,14 @@ HANGER_Z_TEXT_XY = {
 # leader to the front-right socket's rim from the free margin right of it,
 # its 4X under it and datum B -- the pattern the rail webs are held to
 # (D3) -- hung under that.  A tag on a frame hangs from the frame's foot and
-# takes its y there: farm run 20261111T004615500Z printed "B" 25.84 mm under
-# a two-row block's top plus the offset set, 17.61 mm right of its left end;
-# one row is 6.1 mm shorter.
+# takes its x and y there: farm run 20261111T004615500Z printed "B" 25.84 mm
+# under a two-row block's top plus the offset set; one row is 6.1 mm
+# shorter.  Farm run 20261202T213911849Z printed it 13.37 mm right of this
+# single-datum frame's left end (the E|F|G frame's was 17.61).
 SOCKET_POSITION_FRAME_XY = (0.322, 0.2235)
 SOCKET_POSITION_QUANTITY = "4X"
 SOCKET_DATUM = "B"
-SOCKET_DATUM_SYMBOL_OFFSET = (0.01934, -0.03046)
+SOCKET_DATUM_SYMBOL_OFFSET = (0.01510, -0.03046)
 # The 4X Ø1.77 bosses' position to the socket pattern (Main's delegated
 # ruling 2026-11-11, #2333): ⌖Ø.06|A|B, the offset the wall and keeper-foot
 # stacks charge between a barrel and its socket.  The frame stands under
