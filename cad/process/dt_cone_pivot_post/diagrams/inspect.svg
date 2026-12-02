@@ -7,7 +7,7 @@
   <rect class="part-kept" x="248.79" y="152.62" width="102.42" height="64.01"/>
   <circle class="holes" cx="300.0" cy="288.56" r="13.37"/>
   <circle class="holes" cx="300.0" cy="184.87" r="13.37"/>
-  <rect class="fixture-support" x="516.0" y="92.0" width="24.0" height="288.0"/>
+  <rect class="cutter" x="516.0" y="92.0" width="24.0" height="288.0"/>
   <path class="cutter" d="M310.97 275.19L516.0 278.79L516.0 271.59L310.97 273.75Z"/>
   <line class="arrow" x1="444.0" y1="246.39" x2="444.0" y2="267.99"/>
   <text class="label" x="430" y="52">height gauge scriber on each bore's top and bottom:</text>

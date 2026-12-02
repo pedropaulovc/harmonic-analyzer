@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
   <!-- Front view, 2.4 px/mm, as Setup 14's picture: both pads faced; the 27/64 drill (to scale) at X0 through both plugs and the body between, its full diameter .05 past the lower pad's face. -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
-  <text class="title" x="20" y="22">Op 770 (dt-cone-pivot-post-06-journal, T4): the 27/64 drill through both pads (2.4 px/mm)</text>
+  <text class="title" x="20" y="22">Op 810 (dt-cone-pivot-post-06-journal, T4): the 27/64 drill through both pads (2.4 px/mm)</text>
   <line class="centre-line" x1="130.56" y1="270.0" x2="573.94" y2="270.0"/>
   <rect class="fixture-vise" x="112.08" y="162.0" width="76.8" height="216.0"/>
   <path class="fixture-support" d="M188.88 260.4L208.08 270.0L188.88 279.6Z"/>
