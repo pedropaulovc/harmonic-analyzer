@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 300 px/in, from above (the end right, -Z toward the chuck, left): the 3 in piece 1.75 out of the 3-jaw (jaws schematic, body cut short); the AR tool facing the end toward the centre, the .02 it takes off shaded; Z0 the faced end. -->
+  <rect class="paper" x="0" y="0" width="760" height="470"/>
+  <text class="title" x="20" y="22">Setup 2, Op 20: face the end, Z0 (to scale, 300 px/in)</text>
+  <rect class="part-kept" x="10.00" y="141.25" width="680.00" height="187.50"/>
+  <rect class="clamp" x="60.00" y="51.25" width="105.00" height="90.00"/>
+  <rect class="clamp" x="60.00" y="328.75" width="105.00" height="90.00"/>
+  <rect class="fixture-vise" x="10.00" y="55.00" width="50.00" height="360.00"/>
+  <line class="centre-line" x1="10.00" y1="235.00" x2="840.00" y2="235.00"/>
+  <rect class="part-removed" x="690.00" y="141.25" width="6.00" height="187.50"/>
+  <path class="cutter" d="M696.00 250.00L714.00 325.00L756.00 325.00L756.00 265.00Z"/>
+  <line class="arrow" x1="756.00" y1="340.00" x2="756.00" y2="286.00"/>
+  <text class="label" x="750.0" y="358.0" text-anchor="end">feed toward</text>
+  <text class="label" x="750.0" y="373.0" text-anchor="end">the centre</text>
+  <line class="datum" x1="690.00" y1="91.25" x2="690.00" y2="220.00"/>
+  <text class="datum-label" x="694.0" y="103.2">Z0</text>
+  <line class="dims" x1="165.00" y1="394.75" x2="165.00" y2="424.75"/>
+  <line class="dims" x1="699.00" y1="388.75" x2="699.00" y2="424.75"/>
+  <line class="dims" x1="165.00" y1="418.75" x2="699.00" y2="418.75"/>
+  <text class="label" x="427.5" y="436.8" text-anchor="middle">{{process.s2_out_in:.2dot}} out of the jaw fronts (rule)</text>
+  <text class="label" x="560.0" y="300.0">AR tool</text>
+  <line class="leader" x1="562.00" y1="305.00" x2="741.00" y2="304.00"/>
+  <circle class="leader-dot" cx="741.00" cy="304.00" r="2.00"/>
+  <text class="label" x="80.0" y="455.0">3-jaw</text>
+  <line class="leader" x1="82.00" y1="441.00" x2="120.00" y2="373.75"/>
+  <circle class="leader-dot" cx="120.00" cy="373.75" r="2.00"/>
+</svg>

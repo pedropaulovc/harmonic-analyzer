@@ -113,6 +113,7 @@ finish = "oil-iso-vg32"
 [cutting_fluids.copper_alloys]
 materials = [
   "lathe-c360",
+  "lathe-c675",
   "c260-h02",
   "c260-soft-sheet",
   "clamp-brass-hex",
