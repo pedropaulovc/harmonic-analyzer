@@ -548,7 +548,7 @@ diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the piece be
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe, the drum on its teeth and the steady rest: face end B, drill it"
-uses = ["steady", "surface-plate", "blocks-123"]
+uses = ["steady", "surface-plate", "blocks-123", "file"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw, steady rest"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -563,7 +563,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Before chucking: file the hacksaw's nub off end B flush with its parted face; stand the drum on end A on the surface plate against a 1-2-3 block and read end B with the height gauge: L. Chuck it and set the steady rest as Holding. Lever indicator on the tips between the steady and end B; turn the spindle by hand a tooth at a time, reading each tip at its crest; set the steady's jaws until they read alike."
+instruction = "Before chucking: the smooth file takes the parting nub off end B flush with its parted face; stand the drum on end A on the surface plate against a 1-2-3 block and read end B with the height gauge: L. Chuck it and set the steady rest as Holding. Lever indicator on the tips between the steady and end B; turn the spindle by hand a tooth at a time, reading each tip at its crest; set the steady's jaws until they read alike."
 inspection = "Highest to lowest tip {{process.tir_in:.3dot}} or less (25 divisions). Over: the steady's jaws again."
 gauge_checks = [{ gauge = "height-gauge", band_mm = [150.0, 160.0] }, { gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
