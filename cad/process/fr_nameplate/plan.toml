@@ -452,18 +452,15 @@ speed_kind = "spindle"
 tool = "em-sixteenth"
 drilling = "none"
 sizing = "other"
-instruction = "Run fr-nameplate-01-sheet (`M6 T1`: set 2800, then Cycle Start; about {{process.run_minutes:d}} min). Each hole is plunged near its centre at a quarter of the feed and opened by one circle; then the outline is cut round once, entered from beyond the plate's left end. Three levels each, the last {{process.sheet_tip_into_plate_mm:in.3dot}} into the spoil plate."
+steps = [
+  { kind = "action", text = "Run fr-nameplate-01-sheet (`M6 T1`: set 2800, then Cycle Start; about {{process.run_minutes:d}} min). Each hole is plunged near its centre at a quarter of the feed and opened by one circle; then the outline is cut round once, entered from beyond the plate's left end. Three levels, the last {{process.sheet_tip_into_plate_mm:in.3dot}} into the spoil plate." },
+  { kind = "stop", text = "If the cut smokes or smells hot: Feed Hold; let the strip cool to a finger, then the file again." },
+]
 settings = "endmill-carbide-3fl-1-16-downcut-c260-soft"
 fluid = "mill"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.blank_length_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "nameplate", kind = "part", area_mm2 = "{{process.plate_bond_area_mm2}}", width_mm = "{{cad.envelope_y_mm}}" }, { name = "waste", kind = "waste", area_mm2 = "{{process.waste_bond_area_mm2}}" }] } }
 milling_cuts = [
   { name = "sheet", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.sheet_cutter_dia_mm}}", axial_doc_mm = "{{process.level_depth_mm}}", radial_woc_mm = "{{process.sheet_cutter_dia_mm}}", traverse_mm = ["{{process.sheet_from_x_mm}}", "{{process.sheet_to_x_mm}}"] },
-]
-
-[[setups.operations]]
-steps = [
-  { kind = "action", text = "The file cuts dry: no flood or mist coolant and no water (the paper tape soaks and lets go)." },
-  { kind = "stop", text = "If the cut smokes or smells hot (CA softens with heat): Feed Hold; jog Z up clear and let the strip cool to a finger before running the file again." },
 ]
 
 [[setups]]
@@ -566,7 +563,7 @@ uses = ["packing-tape", "acetone"]
 steps = [
   { kind = "action", text = "Look over the resist, by eye and through a magnifier. Toner bridging a letter's counter or a gap: press a piece of packing tape over it and peel it off; the bridge comes away with it." },
   { kind = "check", text = "The border, every letter and the ornament solid and unbroken, edges crisp; the field and every counter bare brass; the resist's outer edge on the plate's edge all round, by eye." },
-  { kind = "stop", text = "If a letter, the ornament or the border is broken, lifted or out of place: wipe all the resist off with acetone, then Op 230's polish and wash again and a fresh print." },
+  { kind = "stop", text = "If a letter, the ornament or the border is broken, lifted or out of place: wipe all the resist off with acetone, then Op 220's polish and wash again and a fresh print." },
 ]
 
 [[setups.operations]]
@@ -592,9 +589,9 @@ instruction = "Trial piece first. Etchant 1/4 in deep in the tray, at room tempe
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Every {{process.trial_interval_min:d}} minutes lift the trial piece by a tab, rinse it under the tap, dry it and mike it at Op 300's place: the depth is that reading less this one. Write the minutes and the depth down; back in until it reads .010." },
+  { kind = "action", text = "Every {{process.trial_interval_min:d}} minutes lift the trial piece by a tab, rinse it under the tap, dry it and mike it at Op 290's place: the depth is that reading less this one. Write the minutes and the depth down; back in until it reads .010." },
   { kind = "check", text = "Trial piece: the minutes to .010 written down. The enamel band and the tape still whole." },
-  { kind = "stop", text = "If the band or the tape has lifted: the plate stays out of the etchant. Strip it with acetone and go back to Op 230; cure the enamel 24 hours longer this time." },
+  { kind = "stop", text = "If the band or the tape has lifted: the plate stays out of the etchant. Strip it with acetone and go back to Op 220; cure the enamel 24 hours longer this time." },
 ]
 
 [[setups.operations]]
@@ -604,13 +601,13 @@ drilling = "none"
 sizing = "other"
 steps = [
   { kind = "action", text = "The plate: lay it in face up, in the same etchant at the same temperature, for {{process.first_etch_percent:d}} % of the trial's minutes, rocking the tray every minute. Lift it by a tab, rinse it under the tap and dry it." },
-  { kind = "action", text = "Mike it at Op 300's two places in the field: the depth at each is that place's Op 300 reading less this one." },
+  { kind = "action", text = "Mike it at Op 290's two places in the field: the depth at each is that place's Op 290 reading less this one." },
 ]
 inspection = "Field {{cad.field_depth_min_in:.3dot}}–{{cad.field_depth_max_in:.3dot}} deep at both places (micrometer, the two readings' difference)."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.field_depth_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "If the field reads under {{cad.field_depth_min_in:.3dot}}: back into the etchant for the trial's minutes per .001 times the thousandths it is short of .010, then Op 330's readings again. If over {{cad.field_depth_max_in:.3dot}} at either place: the plate is scrap; Setups 1 to 4 again with a strip off the rest of the sheet and a shorter first immersion. In band: pour the etchant back into its own bottle through a plastic funnel for reuse; it never goes down the drain."
+instruction = "If the field reads under {{cad.field_depth_min_in:.3dot}}: back into the etchant for the trial's minutes per .001 times the thousandths it is short of .010, then Op 320's readings again. If over {{cad.field_depth_max_in:.3dot}} at either place: the plate is scrap; Setups 1 to 4 again with a strip off the rest of the sheet and a shorter first immersion. In band: pour the etchant back into its own bottle through a plastic funnel for reuse; it never goes down the drain."
 
 [[setups]]
 machine_kind = "other"
@@ -652,5 +649,5 @@ instruction = "A fresh sheet of the 600 paper, dry, on the surface plate: rub th
 [[setups.operations]]
 uses = ["polish", "oil"]
 instruction = "A dab of Simichrome on a sheet of plain paper lying on the surface plate: rub the face on it the same way, then wipe the face once with a clean dry cloth stretched over a flat block. Wipe Barricade oil over the whole plate; leave it overnight, then wipe off the excess."
-inspection = "FINISH: {{cad.finish}}. The border, every letter and the ornament bright, the field black, no bright scratch across the field. If the field is scratched or grey: Op 360 again on the field, then Op 370 and this op."
+inspection = "FINISH: {{cad.finish}}. The border, every letter and the ornament bright, the field black, no bright scratch across the field. If the field is scratched or grey: Op 350 again on the field, then Op 360 and this op."
 gauge_checks = "other"
