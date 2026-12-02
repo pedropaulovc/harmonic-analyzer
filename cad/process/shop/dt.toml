@@ -291,6 +291,8 @@ description = "6061-T6511 aluminium, flat bar, 1/4 x 5 in"
 description = "C36000 free-machining brass (360-H02, extruded), flat bar, 1/8 x 2-1/2 in"
 [stock.c360-round-9-16]
 description = "C36000 free-machining brass, round bar, 9/16 in"
+[stock.white-oak-square-1-1-16]
+description = "White oak, kiln-dried lumber square, 1-1/16 in (5/4), surfaced four sides"
 [stock.c360-round-gear-blanks]
 description = "C36000 free-cutting brass, H02, round bar, 2-5/8 in / 2-1/4 in / 1-3/4 in / 1-1/2 in / 1-1/8 in / 3/4 in"
 [stock.c675-round-5-8]
@@ -661,3 +663,20 @@ rpm = 2800
 chip_load_mm_per_tooth = 0.05588  # .0022 in; 2800 × 3 × .0022 = 18.5 in/min
 flutes = 3
 feed_unit = "in/min"
+
+# MHA-DT-08, the oak crank handle: its finishing supplies (ownership:
+# cad/config/shop-equipment/consumables.toml, same keys; to buy).
+[tools.india-ink-speedball-super-black]
+description = "Speedball Super Black India ink (waterproof)"
+short = "India ink"
+[tools.wipe-on-poly-satin-minwax]
+description = "Minwax Wipe-On Poly, clear satin"
+short = "satin wipe-on poly"
+[tools.sandpaper-320]
+description = "320 grit sandpaper"
+short = "320 paper"
+# The bench grinder (inventory tools.bench-grinder-duracraft-60650): MHA-DT-08
+# grinds the sharp-nose bit's end edge back on it when its nose is over 45°.
+[tools.bench-grinder-duracraft-60650]
+description = "Bench grinder, 6 in"
+short = "bench grinder"

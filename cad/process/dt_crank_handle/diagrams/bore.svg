@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 150 px/in: the 1-1/16 in square oak piece in the 4-jaw, .82 in the jaws and 2.90 out (process.stickout_in), the butt end to the right. The chuck is schematic; tools' bodies end in break lines. The 3/16 in end mill clamped in the boring holder, parallel to the axis, its end on the floor, its near flute on the wall at the counterbore's size. -->
+  <rect class="paper" x="0" y="0" width="760" height="390"/>
+  <text class="title" x="20" y="22">Setup 2, Op 50: the 3/16 end mill in the AXA No. 2 holder bores the counterbore (to scale)</text>
+  <rect class="clamp" x="20" y="44.31" width="120" height="46"/>
+  <rect class="clamp" x="20" y="249.69" width="120" height="46"/>
+  <rect class="fixture-vise" x="-6" y="24.31" width="26" height="291.38"/>
+  <text class="label-on-clamp" x="24" y="60.31">4-jaw</text>
+  <path class="part-kept" d="M17 90.31L575 90.31L575 249.69L17 249.69Z"/>
+  <path class="hidden" d="M575 136.18L524 136.18L524 203.82L575 203.82"/>
+  <line class="centre-line" x1="7" y1="170" x2="685" y2="170"/>
+  <line class="datum" x1="575" y1="46.31" x2="575" y2="84.31"/>
+  <text class="datum-label" x="581" y="58.31">Z0</text>
+  <path class="cutter" d="M524 175.7Q520 189.76 524 203.82L675 203.82L679 189.76L675 175.7Z"/>
+  <line class="arrow" x1="635" y1="215.82" x2="635" y2="245.82"/>
+  <text class="label" x="195" y="325.69">3/16 end mill: the wall out to Ø{{cad.counterbore_dia_mm:in.3dot}}, each pass in to Z-D; then C read</text>
+</svg>

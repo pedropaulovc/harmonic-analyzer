@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 150 px/in: the 1-1/16 in square oak piece in the 4-jaw, .82 in the jaws and 2.90 out (process.stickout_in), the butt end to the right. The chuck is schematic; tools' bodies end in break lines. The roughed piece stepped to the table's diameters, each band .10 long from the butt end; the finished profile dashed inside the steps; the table of each band's diameter below. -->
+  <rect class="paper" x="0" y="0" width="760" height="560"/>
+  <text class="title" x="20" y="22">Setup 2, Op 100: the steps of the table, the profile inside them (to scale)</text>
+  <rect class="clamp" x="20" y="44.31" width="120" height="46"/>
+  <rect class="clamp" x="20" y="249.69" width="120" height="46"/>
+  <rect class="fixture-vise" x="-6" y="24.31" width="26" height="291.38"/>
+  <text class="label-on-clamp" x="24" y="60.31">4-jaw</text>
+  <path class="part-kept" d="M17 90.31L207.5 90.31L207.5 102.5L233 102.5L233 146L275 146L275 131.75L290 131.75L290 138.5L305 138.5L305 139.25L320 139.25L320 136.25L335 136.25L335 131.75L350 131.75L350 125.75L365 125.75L365 121.25L380 121.25L380 116.75L395 116.75L395 113L410 113L410 110.75L425 110.75L425 108.5L440 108.5L440 107L455 107L455 106.25L470 106.25L470 106.25L485 106.25L485 106.25L500 106.25L500 106.25L515 106.25L515 106.25L530 106.25L530 107L545 107L545 107.75L560 107.75L560 108.5L575 108.5L575 231.5L560 231.5L560 232.25L545 232.25L545 233L530 233L530 233.75L515 233.75L515 233.75L500 233.75L500 233.75L485 233.75L485 233.75L470 233.75L470 233.75L455 233.75L455 233L440 233L440 231.5L425 231.5L425 229.25L410 229.25L410 227L395 227L395 223.25L380 223.25L380 218.75L365 218.75L365 214.25L350 214.25L350 208.25L335 208.25L335 203.75L320 203.75L320 200.75L305 200.75L305 201.5L290 201.5L290 208.25L275 208.25L275 194L233 194L233 237.5L207.5 237.5L207.5 249.69L17 249.69Z"/>
+  <line class="centre-line" x1="7" y1="170" x2="685" y2="170"/>
+  <path class="clamp" d="M555.5 170L577.5 157L625.5 152L625.5 188L577.5 183Z"/>
+  <text class="label" x="583" y="216">dead centre in the</text>
+  <text class="label" x="583" y="232">counterbore's mouth</text>
+  <line class="datum" x1="575" y1="46.31" x2="575" y2="84.31"/>
+  <text class="datum-label" x="581" y="58.31">Z0</text>
+  <path class="hidden" d="M575 119.75L571.25 112.44L567.5 110.88L563.75 110.57L560 110.32L556.25 110.09L552.5 109.86L548.75 109.65L545 109.44L541.25 109.25L537.5 109.07L533.75 108.9L530 108.75L526.25 108.6L522.5 108.47L518.75 108.35L515 108.23L511.25 108.13L507.5 108.05L503.75 107.97L500 107.9L496.25 107.85L492.5 107.81L488.75 107.78L485 107.76L481.25 107.75L477.5 107.76L473.75 107.82L470 107.91L466.25 108.05L462.5 108.22L458.75 108.44L455 108.7L451.25 109L447.5 109.34L443.75 109.72L440 110.15L436.25 110.61L432.5 111.12L428.75 111.67L425 112.26L421.25 112.9L417.5 113.58L413.75 114.3L410 115.06L406.25 115.87L402.5 116.72L398.75 117.62L395 118.56L391.25 119.55L387.5 120.58L383.75 121.66L380 122.78L376.25 123.95L372.5 125.17L368.75 126.44L365 127.75L361.25 129.11L357.5 130.53L353.75 131.99L350 133.49L346.25 134.89L342.5 136.15L338.75 137.29L335 138.31L331.25 139.2L327.5 139.98L323.75 140.64L320 141.18L316.25 141.61L312.5 141.93L308.75 142.14L305 142.24L301.25 142.2L297.5 141.89L293.75 141.28L290 140.38L286.25 139.16L282.5 137.59L278.75 135.64L275 133.25"/>
+  <path class="hidden" d="M575 220.25L571.25 227.56L567.5 229.12L563.75 229.43L560 229.68L556.25 229.91L552.5 230.14L548.75 230.35L545 230.56L541.25 230.75L537.5 230.93L533.75 231.1L530 231.25L526.25 231.4L522.5 231.53L518.75 231.65L515 231.77L511.25 231.87L507.5 231.95L503.75 232.03L500 232.1L496.25 232.15L492.5 232.19L488.75 232.22L485 232.24L481.25 232.25L477.5 232.24L473.75 232.18L470 232.09L466.25 231.95L462.5 231.78L458.75 231.56L455 231.3L451.25 231L447.5 230.66L443.75 230.28L440 229.85L436.25 229.39L432.5 228.88L428.75 228.33L425 227.74L421.25 227.1L417.5 226.42L413.75 225.7L410 224.94L406.25 224.13L402.5 223.28L398.75 222.38L395 221.44L391.25 220.45L387.5 219.42L383.75 218.34L380 217.22L376.25 216.05L372.5 214.83L368.75 213.56L365 212.25L361.25 210.89L357.5 209.47L353.75 208.01L350 206.51L346.25 205.11L342.5 203.85L338.75 202.71L335 201.69L331.25 200.8L327.5 200.02L323.75 199.36L320 198.82L316.25 198.39L312.5 198.07L308.75 197.86L305 197.76L301.25 197.8L297.5 198.11L293.75 198.72L290 199.62L286.25 200.84L282.5 202.41L278.75 204.36L275 206.75"/>
+  <path class="cutter" d="M417.5 229.25L426.5 253.25L426.5 313.25L407.75 307.25L389 313.25L389 253.25Z"/>
+  <text class="label" x="150" y="369.69">sharp-nose tool: each band to its diameter, from the butt end toward the chuck</text>
+  <text class="label" x="40" y="401.69">Band, inches from Z0 toward the chuck (the carriage DRO reads them minus): its diameter on the cross-slide DRO</text>
+  <text class="label" x="40" y="421.69">.00 to .10: Ø.82</text>
+  <text class="label" x="40" y="439.69">.10 to .20: Ø.83</text>
+  <text class="label" x="40" y="457.69">.20 to .30: Ø.84</text>
+  <text class="label" x="40" y="475.69">.30 to .40: Ø.85</text>
+  <text class="label" x="40" y="493.69">.40 to .50: Ø.85</text>
+  <text class="label" x="218" y="421.69">.50 to .60: Ø.85</text>
+  <text class="label" x="218" y="439.69">.60 to .70: Ø.85</text>
+  <text class="label" x="218" y="457.69">.70 to .80: Ø.85</text>
+  <text class="label" x="218" y="475.69">.80 to .90: Ø.84</text>
+  <text class="label" x="218" y="493.69">.90 to 1.00: Ø.82</text>
+  <text class="label" x="396" y="421.69">1.00 to 1.10: Ø.79</text>
+  <text class="label" x="396" y="439.69">1.10 to 1.20: Ø.76</text>
+  <text class="label" x="396" y="457.69">1.20 to 1.30: Ø.71</text>
+  <text class="label" x="396" y="475.69">1.30 to 1.40: Ø.65</text>
+  <text class="label" x="396" y="493.69">1.40 to 1.50: Ø.59</text>
+  <text class="label" x="574" y="421.69">1.50 to 1.60: Ø.51</text>
+  <text class="label" x="574" y="439.69">1.60 to 1.70: Ø.45</text>
+  <text class="label" x="574" y="457.69">1.70 to 1.80: Ø.41</text>
+  <text class="label" x="574" y="475.69">1.80 to 1.90: Ø.42</text>
+  <text class="label" x="574" y="493.69">1.90 to 2.00: Ø.51</text>
+</svg>

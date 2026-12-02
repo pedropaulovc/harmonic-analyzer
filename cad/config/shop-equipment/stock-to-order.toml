@@ -367,3 +367,12 @@ section_mm = [4.7625, 4.7625]
 length_in = [48.0]
 status = "to_order"
 cite = ["SDP/SI https://shop.sdp-si.com/a-1b12-y324.html read live 2026-11-27 through Scrapfly (a plain fetch is refused by Cloudflare, HTTP 403): Brass 32 DP Rectangular Inch Gear Rack | A 1B12-Y324; 1 - 9 $252.94 11 wks, 10 - 24 $119.66 11 wks, 25 - 49 $103.45 13 wks, 50 - 99 $81.17 13 wks; Availability: 9 unit(s) in stock available to ship now; Face Width 0.1875 Inch, Height 0.1875 Inch, Material Brass, Pitch Height 0.156 Inch, Quality Class Commercial, Stock Length 48 Inch, Substitute Part A 1B12-Y322", "SDP/SI D820 catalogue https://sdp-si.com/D820/PDFS/Gears.pdf p. 1-193 (A 1B12- 324: brass, 32 pitch, 3/16 face width and thickness; no accuracy listed)", "cad/config/parts/pd-feed-rack.yaml supplier_skus, material_specification", "cad/scripts/pd_feed_rack_spec.py PURCHASED_RACK_FACE_WIDTH_IN, PURCHASED_RACK_HEIGHT_IN, PURCHASED_RACK_LENGTH_IN"]
+
+[stock.white-oak-square-1-1-16]
+form = "square_bar"
+material = "White oak, kiln-dried lumber square, surfaced four sides"
+note = "To order: North Castle Hardwoods WOAK-054-L12-SQR, Dimensioned Lumber Squares - White Oak, 5/4 (finished 1-1/16 in square) x 12 in, $3.93, available (read live 2026-12-02). Allocation: dt-crank-handle (MHA-DT-08), one 3.75 in piece (the 2.20 in handle, the parting blade, .64 between the blade and the jaws and .82 in the 4-jaw); the rest of the 12 in serves two more tries. The sheet asks FAS, clear, straight grain along the axis, 6-8% MC: the listing states kiln-dried, stress-relieved squares of the maker's own grades, so the piece is looked over before it is sawn (traveler) and the clearest 3.75 in is used. Owner ruling 2026-12-01 (placeholder-traveler question 1, option A): turned on the metal lathe from a white-oak square of the 1 in class. Not owned."
+section_mm = [26.9875, 26.9875]
+length_mm = 304.8
+status = "to_order"
+cite = ["cad/config/parts/dt-crank-handle.yaml material_specification, process", "https://northcastlehw.com/products/white-oak-lumber-squares (variant 5/4 (1-1/16 in) / 12 in, SKU WOAK-054-L12-SQR, $3.93, read 2026-12-02)", "https://northcastlehw.com/collections/turning-blanks (5/4 wood squares are finished to 1-1/16 in; kiln-dried; lengths 12-36 in; read 2026-12-02)"]

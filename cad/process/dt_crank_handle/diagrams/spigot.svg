@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above, to scale at 150 px/in: the stub Setup 2 left in the 4-jaw, a spigot turned on its end to the counterbore's size C, .30 long, its shoulder faced square. The sharp-nose tool at the spigot's shoulder. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Setup 3: the spigot turned on the stub (to scale)</text>
+  <rect class="clamp" x="20" y="44.31" width="120" height="46"/>
+  <rect class="clamp" x="20" y="249.69" width="120" height="46"/>
+  <rect class="fixture-vise" x="-6" y="24.31" width="26" height="291.38"/>
+  <text class="label-on-clamp" x="24" y="60.31">4-jaw</text>
+  <path class="part-kept" d="M17 90.31L188 90.31L188 136.18L233 136.18L233 203.82L188 203.82L188 249.69L17 249.69Z"/>
+  <line class="centre-line" x1="7" y1="170" x2="668" y2="170"/>
+  <path class="cutter" d="M190 203.82L199 227.82L199 287.82L180.25 281.82L161.5 287.82L161.5 227.82Z"/>
+  <text class="label" x="258" y="110">spigot: Ø C, snug in the counterbore, {{process.spigot_length_in:.2dot}} long</text>
+  <line class="leader" x1="254" y1="114" x2="218" y2="140.18"/>
+  <circle class="leader-dot" cx="218" cy="140.18" r="2"/>
+  <text class="label" x="258" y="290">shoulder, faced square: the butt end seats on it</text>
+  <line class="leader" x1="254" y1="286" x2="190" y2="241.69"/>
+  <circle class="leader-dot" cx="190" cy="241.69" r="2"/>
+</svg>

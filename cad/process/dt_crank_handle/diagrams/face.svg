@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 150 px/in: the 1-1/16 in square oak piece in the 4-jaw, .82 in the jaws and 2.90 out (process.stickout_in), the butt end to the right. The chuck is schematic; tools' bodies end in break lines. The sharp-nose tool (the 1/4 in HSS bit) at the end's corner, facing toward the axis. -->
+  <rect class="paper" x="0" y="0" width="760" height="390"/>
+  <text class="title" x="20" y="22">Setup 2, Op 20: the sharp-nose tool faces the butt end (to scale)</text>
+  <rect class="clamp" x="20" y="44.31" width="120" height="46"/>
+  <rect class="clamp" x="20" y="249.69" width="120" height="46"/>
+  <rect class="fixture-vise" x="-6" y="24.31" width="26" height="291.38"/>
+  <text class="label-on-clamp" x="24" y="60.31">4-jaw</text>
+  <path class="part-kept" d="M17 90.31L575 90.31L575 249.69L17 249.69Z"/>
+  <line class="centre-line" x1="7" y1="170" x2="685" y2="170"/>
+  <line class="datum" x1="575" y1="46.31" x2="575" y2="84.31"/>
+  <text class="datum-label" x="581" y="58.31">Z0</text>
+  <path class="cutter" d="M575 219.69L584 243.69L584 303.69L565.25 297.69L546.5 303.69L546.5 243.69Z"/>
+  <line class="arrow" x1="615" y1="259.69" x2="615" y2="182"/>
+  <text class="label" x="160" y="34.31">{{process.stickout_in:.2dot}} out of the jaws</text>
+  <text class="label" x="325" y="369.69">sharp-nose tool: the end faced, corners to centre</text>
+</svg>
