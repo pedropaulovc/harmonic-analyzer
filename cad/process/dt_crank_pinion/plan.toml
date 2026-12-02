@@ -359,7 +359,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the boss and the neck beyond it: from the groove toward the chuck to Z-{{process.neck_to_z_in:.2dot}}, passes of .030 a side, the last .005 a side, to Ø{{process.boss_dia_aim_in:.2dot}}, each pass starting in the groove."
+instruction = "Spindle stopped: touch the AR tool on the faced end, DRO Z0 again. Turn the boss and the neck beyond it: from the groove toward the chuck to Z-{{process.neck_to_z_in:.2dot}}, passes of .030 a side, the last .005 a side, to Ø{{process.boss_dia_aim_in:.2dot}}, each pass starting in the groove."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
@@ -372,7 +372,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "The band, with the P1 blade: its tailstock-side face at Z-{{process.band_from_z_in:.3dot}}, plunge .003 a side, traverse toward the chuck by the carriage handwheel into the groove; again to Ø{{process.band_dia_aim_in:.3dot}}."
+instruction = "The band, with the P1 blade set on the faced end as in Op 60: its tailstock-side face at Z-{{process.band_from_z_in:.3dot}}, plunge .003 a side, traverse toward the chuck by the carriage handwheel into the groove; again to Ø{{process.band_dia_aim_in:.3dot}}."
 settings = "lathe-part-traverse-1018"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
 inspection = "Band Ø{{cad.turned_band_dia_min_in:.3dot}}–{{cad.turned_band_dia_max_in:.3dot}} (micrometer on its .13 width); the step at the blade's DRO reading, Z-{{cad.tips_shoulder_length_min_in:.2dot}} to Z-{{cad.tips_shoulder_length_max_in:.2dot}}. Band over: one more pass. Band under: scrap; a new piece."
@@ -507,7 +507,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If S is over {{process.span_check_max_in:.3dot}}: `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (S − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as Op 200 for 3 more spaces and read S over 2 of the new teeth: in band, carry on round past space 16 and through spaces 1–3 again (the plate comes back to the same holes). Still over: this op again."
+instruction = "If S is over {{process.span_check_max_in:.3dot}}: `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (S − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as Op 200 for 3 more spaces and read S over 2 of the new teeth: in band, carry on round past space 16 and again through every space cut before this correction (the tally shows them; the plate comes back to the same holes). Still over: this op again."
 
 [[setups.operations]]
 instruction = "After space 16, the spindle stopped and the cutter clear: the piece out of the head's chuck."
@@ -531,7 +531,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre, square. Spindle stopped: its chuck-side face on the toothed face's rim (a tooth's end), DRO Z0. Move it to DRO Z-<{{process.part_z_in:.2dot}} + its miked width> ({{process.blade_width_in:.4dot}} nominal): its tailstock-side face is then {{process.part_z_in:.2dot}} from the toothed face. A rod in the tailstock chuck into the bore to catch the pinion. Plunge through to the bore."
+instruction = "Blade on centre, square. Spindle stopped: its chuck-side face on the toothed face's rim (a tooth's end), DRO Z0. Move it to DRO Z-<{{process.part_z_in:.2dot}} + its miked width> ({{process.blade_width_in:.4dot}} nominal): its tailstock-side face is then {{process.part_z_in:.2dot}} from the toothed face. A rod from the tailstock chuck in the bore: the pinion parts onto it. Plunge through to the bore."
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.boss_dia_mm}}"
 
@@ -575,7 +575,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "The cutter's burrs off the tooth ends at the toothed face and along the band: the smooth file, light strokes, until the burr is gone and no further. The flanks, tips and roots keep their cut edges (the drawing's gear data). The boss's outer edge and both bore mouths: break the sharp edge, .010 at most."
+instruction = "The cutter's burrs off the tooth ends at the toothed face and at the groove wall ({{process.boss_from_z_in:.2dot}} from it): the smooth file, light strokes, until the burr is gone and no further. The flanks, tips and roots keep their cut edges (the drawing's gear data). The boss's outer edge and both bore mouths: break the sharp edge, .010 at most."
 
 [[setups.operations]]
 instruction = "Wipe the pinion with {{fluid.finish}}: the drawing's finish, {{cad.finish}}. Its tag (the bore's reading) stays with it to the crankshaft's traveler."

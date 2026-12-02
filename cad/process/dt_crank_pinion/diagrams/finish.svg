@@ -9,10 +9,10 @@
   <text class="label" x="20" y="76">burrs off</text>
   <line class="leader" x1="171.8" y1="56" x2="200" y2="96.44"/>
   <circle class="leader-dot" cx="200" cy="96.44" r="2"/>
-  <text class="label" x="560" y="60">along the band: tooth</text>
+  <text class="label" x="560" y="60">the groove wall: tooth</text>
   <text class="label" x="560" y="76">ends, burrs off</text>
-  <line class="leader" x1="556" y1="56" x2="318" y2="78.6"/>
-  <circle class="leader-dot" cx="318" cy="78.6" r="2"/>
+  <line class="leader" x1="556" y1="56" x2="365.6" y2="78.6"/>
+  <circle class="leader-dot" cx="365.6" cy="78.6" r="2"/>
   <text class="label" x="560" y="120">boss's outer edge:</text>
   <text class="label" x="560" y="136">break .010 max</text>
   <line class="leader" x1="556" y1="116" x2="484.4" y2="109.2"/>

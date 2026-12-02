@@ -510,7 +510,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over {{cad.tips_span_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as Op 170 for {{process.span_stop_space:g}} more spaces and read W over 3 of the new teeth: in band, carry on round past space 32 and through the first shallow spaces again (the plate comes back to the same holes). Still over: this op again."
+instruction = "If W is over {{cad.tips_span_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as Op 170 for {{process.span_stop_space:g}} more spaces and read W over 3 of the new teeth: in band, carry on round past space 32 and again through every space cut before this correction (the tally shows them; the plate comes back to the same holes). Still over: this op again."
 
 [[setups.operations]]
 instruction = "After the last space, the spindle stopped and the cutter clear: the V-block off, the tailstock's centre wound back, the piece out of the head's chuck."

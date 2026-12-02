@@ -659,6 +659,15 @@ material = "lathe-1018-cold-finished"
 sfm = 60
 feed = "tailstock quill by hand, light; a turn's dwell at depth"
 fluid = "drill"
+# The Ø2.786 blank parted to its Ø1.30 neck with the P1 blade: 60 % of the
+# LMS HSS turning speed for 1018 (about 75 ft/min, as lathe.toml's
+# lathe-part-1018-large) is 103 rpm there; set 100.
+[settings.lathe-part-1018-3in]
+tool = "cutoff-blade-p1"
+material = "lathe-1018-cold-finished"
+rpm = 100
+feed = "cross-slide handwheel, steady; back out to clear chips"
+fluid = "form"
 [settings.lathe-ream-0376-1018]
 tool = "reamer-0376"
 material = "lathe-1018-cold-finished"
