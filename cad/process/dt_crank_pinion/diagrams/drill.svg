@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, section through the axis, to scale at 260 px/in: the turned piece 1.30 out of the jaws (jaws schematic): tips Ø.742 to Z-.325, band Ø.730 to Z-.46, boss and neck Ø.56 to Z-1.15, the bar beyond; the N drill (Ø.302, 118° point) at the end of its cut, its lips' full diameter 1.00 from the toothed face, past the part-off's place (Z-.81 to Z-.8725, dashed); the tool drawn short to a break line. -->
+  <!-- Hand picture, from above, section through the axis, to scale at 260 px/in: the turned piece 1.30 out of the jaws (jaws schematic), the bar on into them: tips Ø.742 to Z-.325, band Ø.730 to Z-.46, boss and neck Ø.56 to Z-1.15, the bar beyond; the N drill (Ø.302, 118° point) at the end of its cut, 1.60 on the quill scale, its lips' full diameter 1.51 from the toothed face, past the part-off's place (Z-.81 to Z-.8725, dashed) and the reamer's lead; the tool drawn short to a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
   <text class="title" x="20" y="22">Setup 2, Op 100: the N drill at the end of its cut (to scale, 260 px/in)</text>
-  <line class="centre-line" x1="130" y1="180" x2="750" y2="180"/>
+  <line class="centre-line" x1="90" y1="180" x2="750" y2="180"/>
+  <rect class="part-rest" x="90" y="66.25" width="92" height="227.5"/>
   <path class="part-kept" d="M520 83.54L435.5 83.54L435.5 85.1L400.4 85.1L400.4 107.2L221 107.2L221 66.25L182 66.25L182 293.75L221 293.75L221 252.8L400.4 252.8L400.4 274.9L435.5 274.9L435.5 276.46L520 276.46Z"/>
   <rect class="clamp" x="132" y="36.25" width="50" height="30"/>
   <rect class="clamp" x="132" y="293.75" width="50" height="30"/>
@@ -15,8 +16,8 @@
   <text class="label" x="250" y="339.75">dashed: the part-off's place (Setup 4)</text>
   <line class="leader" x1="330" y1="325.75" x2="303.4" y2="272.8"/>
   <circle class="leader-dot" cx="303.4" cy="272.8" r="2"/>
-  <path class="part-removed" d="M520 140.74L260 140.74L236.41 180L260 219.26L520 219.26Z"/>
-  <path class="cutter" d="M236.41 180L260 140.74L730 140.74L738 160.37L730 180L738 199.63L730 219.26L260 219.26Z"/>
+  <path class="part-removed" d="M520 140.74L127.7 140.74L104 180L127.7 219.26L520 219.26Z"/>
+  <path class="cutter" d="M104 180L127.7 140.74L730 140.74L738 160.37L730 180L738 199.63L730 219.26L127.7 219.26Z"/>
   <text class="label" x="540" y="316.46">N drill, {{process.drill_depth_in:.2dot}} deep</text>
   <line class="leader" x1="538" y1="312.46" x2="468" y2="219.26"/>
   <circle class="leader-dot" cx="468" cy="219.26" r="2"/>

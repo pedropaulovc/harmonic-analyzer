@@ -1,24 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, section through the axis, to scale at 260 px/in: the piece's end .50 out of the jaws (jaws schematic) with the N-drilled trial hole .45 deep; the adjustable reamer (Ø.3135 over its blades, blade length and shank schematic, drawn short) reamed .40 deep; the micrometer's place over the blades at their middle. -->
+  <!-- Hand picture, from above, section through the axis, to scale at 260 px/in: the piece's end .50 out of the jaws (jaws schematic), the rest of the bar in them, with the N-drilled trial hole .90 deep on the quill scale (full diameter .81); the adjustable reamer (Ø.3135 over its blades, shank schematic, drawn short) turned by hand on the tailstock centre, its blades' full diameter .30 in, its taper lead beyond drawn .40 long (T, measured, at most .45); the micrometer's place over the blades at their middle. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
   <text class="title" x="20" y="22">Setup 1, Op 30: the adjustable reamer in the trial hole (to scale, 260 px/in)</text>
   <line class="centre-line" x1="120" y1="170" x2="740" y2="170"/>
   <rect class="clamp" x="190" y="34" width="60" height="22.25"/>
   <rect class="clamp" x="190" y="283.75" width="60" height="22.25"/>
   <text class="label-on-clamp" x="194" y="300">3-jaw</text>
+  <rect class="part-rest" x="120" y="56.25" width="130" height="227.5"/>
   <rect class="part-kept" x="250" y="56.25" width="130" height="227.5"/>
-  <path class="holes" d="M380 130.74L263 130.74L239.41 170L263 209.26L380 209.26Z"/>
-  <rect class="part-removed" x="276" y="129.25" width="104" height="1.5"/>
-  <rect class="part-removed" x="276" y="209.26" width="104" height="1.5"/>
-  <path class="cutter" d="M276 133.25L282 129.25L614 129.25L614 141.4L700 141.4L708 155.7L700 170L708 184.3L700 198.6L614 198.6L614 210.75L282 210.75L276 206.75Z"/>
+  <path class="holes" d="M380 130.74L169.7 130.74L146 170L169.7 209.26L380 209.26Z"/>
+  <rect class="part-removed" x="302" y="129.25" width="78" height="1.5"/>
+  <rect class="part-removed" x="302" y="209.26" width="78" height="1.5"/>
+  <path class="cutter" d="M198 132.3L302 129.25L614 129.25L614 141.4L700 141.4L708 155.7L700 170L708 184.3L700 198.6L614 198.6L614 210.75L302 210.75L198 207.7Z"/>
   <line class="arrow" x1="660" y1="109.25" x2="590" y2="109.25"/>
-  <text class="label" x="430" y="313.75">adjustable reamer, {{process.trial_ream_in:.2dot}} deep</text>
-  <line class="leader" x1="428" y1="309.75" x2="296" y2="210.75"/>
-  <circle class="leader-dot" cx="296" cy="210.75" r="2"/>
+  <text class="label" x="430" y="313.75">adjustable reamer: full blades {{process.trial_ream_in:.2dot}} in, the lead T beyond</text>
+  <line class="leader" x1="428" y1="309.75" x2="320" y2="210.75"/>
+  <circle class="leader-dot" cx="320" cy="210.75" r="2"/>
   <text class="label" x="470" y="46.25">mike over the blades here, at their middle</text>
   <line class="leader" x1="468" y1="42.25" x2="497" y2="129.25"/>
   <circle class="leader-dot" cx="497" cy="129.25" r="2"/>
   <text class="label" x="262" y="44">trial hole, drilled N (white)</text>
-  <line class="leader" x1="300" y1="48" x2="320" y2="150"/>
-  <circle class="leader-dot" cx="320" cy="150" r="2"/>
+  <line class="leader" x1="300" y1="48" x2="176" y2="150"/>
+  <circle class="leader-dot" cx="176" cy="150" r="2"/>
 </svg>

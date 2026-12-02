@@ -15,7 +15,7 @@
 #   the #7 cutter cuts the 16 spaces, one a run of dt-crank-pinion-01-teeth,
 #   in by Y just behind the teeth (over the boss, which is at the root's
 #   size, so the cutter runs out onto it) and fed +X out through the toothed
-#   face; a V-block on parallels behind the piece backs the cut at the teeth.
+#   face; a V-block on a 1-2-3 block and parallels behind the piece backs the cut.
 #   The depth is set from the miked tips: the span over 2 teeth is a REF on
 #   the drawing, the mesh is accepted at assembly.
 # - Setup 4, lathe: part off through the neck.
@@ -90,12 +90,18 @@ blank_x_in = 0.875
 blank_y_in = 0.875
 blank_z_in = 3.0
 bar_dia_mm = 22.225
-# Setup 1: the far end .50 out; the trial hole N drilled .45, reamed .40.
+# Setup 1: the far end .50 out; the trial hole N drilled .90. The set is a
+# hand reamer with a long taper lead and no published length (cnc.toml's
+# exemption): it is turned by hand on the tailstock centre, its blades'
+# full diameter .30 into the trial hole, its nose then .30 + T in (T the
+# lead, measured; at most .45 here): .75 against the drill's full diameter
+# at .81 (.90 less its .091 point).
 s1_out_in = 0.5
 s1_out_mm = 12.7
-trial_drill_in = 0.45
-trial_drill_mm = 11.43
-trial_ream_in = 0.4
+trial_drill_in = 0.9
+trial_drill_mm = 22.86
+trial_ream_in = 0.3
+ream_lead_max_in = 0.45
 # The adjustable reamer's two settings over its blades. The LMS 5948 set's
 # four reamers cover .250-.375 in 1/32 steps: the one that takes in .3135
 # opens from .3125, so the first cut is at its smallest.
@@ -118,10 +124,11 @@ boss_dia_mm = 14.224
 # .32-.33) to the teeth's boss-side end.
 band_from_z_in = 0.325
 band_dia_aim_in = 0.73
-# N drill to 1.00 on the quill scale; the reamer to .95: both past the
-# part-off at Z-.81.
-drill_depth_in = 1.0
-drill_depth_mm = 25.4
+# N drill to 1.60 on the quill scale; the reamer's full diameter to .95,
+# past the part-off's kerf (Z-.81 to Z-.8725), its nose then at most
+# .95 + .45 = 1.40 against the drill's full diameter at 1.51.
+drill_depth_in = 1.6
+drill_depth_mm = 40.64
 ream_depth_in = 0.95
 # Setup 3, the head level; X0 the toothed face. The teeth's boss-side end stands
 # .46 behind it; the cutter's centre comes in .06 behind that, over the boss.
@@ -181,7 +188,7 @@ space_width_mm = 3.4
 rough_plunge_mm = 1.770
 plunge_mm = 2.278
 cutter_feed_mm_min = 38.1
-# Setup 4: the blade's chuck-side face .81 from the toothed face: .02 over the
+# Setup 4: the blade's tailstock-side face .81 from the toothed face: .02 over the
 # .79 length for Setup 5's facing.
 part_z_in = 0.81
 blade_width_in = 0.0625
@@ -259,6 +266,11 @@ id = "v-blocks"
 name = "V-block"
 ref = "v-blocks"
 
+[[tools]]
+id = "blocks-123"
+name = "1-2-3 block"
+ref = "blocks-123"
+
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe: prove the adjustable reamer in the piece's far end"
@@ -287,22 +299,22 @@ speed_kind = "spindle"
 tool = "drill"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Drill N from the tailstock, {{process.trial_drill_in:.2dot}} on the quill scale from the lips' touch on the spot, clearing the chips at half depth."
+instruction = "Drill N from the tailstock, {{process.trial_drill_in:.2dot}} on the quill scale from the lips' touch on the spot, clearing the chips at half depth. Calipers along a blade of the reamer Op 30 takes: write T, its tapered lead, from the nose to where the blade stops rising. T over {{process.ream_lead_max_in:.2dot}}: drill on until the scale reads <T + .45>."
 settings = "lathe-drill-n-1018"
 cut_diameter_mm = 7.671
 hole_depth_mm = "{{process.trial_drill_mm}}"
 peck = "none"
 
 [[setups.operations]]
+fluid = "ream"
 cut_kind = "other"
-speed_kind = "spindle"
+speed_kind = "other"
 tool = "reamer"
 drilling = "none"
 sizing = "other"
-instruction = "The set's reamer whose range takes in .3135, by its round shank in the tailstock chuck. Set it over its blades, at their middle, to {{process.ream_first_in:.4dot}}, its smallest (micrometer; slacken the tail nut, tighten the nose nut to grow it). Zero the quill scale with its blades touching the hole's mouth; ream {{process.trial_ream_in:.2dot}} deep. Set it to {{process.ream_final_in:.4dot}}; ream again. Spindle stopped: telescoping gauge in the hole's mouth, two places 90° apart, each miked."
-diagram = { file = "diagrams/trial-ream.svg", alt = "To scale: the adjustable reamer from the tailstock in the trial hole, {{process.trial_ream_in:.2dot}} deep; the micrometer's place over its blades at their middle." }
-settings = "lathe-ream-adjustable-1018"
-cut_diameter_mm = "{{cad.bore_dia_mm}}"
+instruction = "Spindle stopped. The set's reamer whose range takes in .3135, set over its blades at their middle to {{process.ream_first_in:.4dot}}, its smallest (micrometer; tail nut slack, nose nut in to grow it). On the tailstock centre, a tap wrench on its square, nose at the mouth: zero the quill scale; turn it clockwise only, the tailstock wound in after it, to <{{process.trial_ream_in:.2dot}} + T>; out still clockwise. Set it to {{process.ream_final_in:.4dot}}; ream again. Telescoping gauge in the mouth, two places 90° apart, each miked."
+feed = "by hand, T-handle tap wrench"
+diagram = { file = "diagrams/trial-ream.svg", alt = "To scale, section: the adjustable reamer on the tailstock centre in the trial hole, its full blades {{process.trial_ream_in:.2dot}} in, the lead beyond; the micrometer's place over its blades at their middle." }
 inspection = "Bright, no rings. Under .3135: grow the reamer by half the shortfall, ream again. Write the reading and the reamer's blade reading on the part's tag; the reamer's nuts stay put."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
@@ -357,12 +369,11 @@ gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.tips_face_width_band_m
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
-tool = "ar"
+tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: touch the AR tool on the faced end, DRO Z0 again. Turn the boss and the neck beyond it: from the groove toward the chuck to Z-{{process.neck_to_z_in:.2dot}}, passes of .030 a side, the last .005 a side, to Ø{{process.boss_dia_aim_in:.2dot}}, each pass starting in the groove."
-settings = "lathe-ar-1018"
-power_feed = "longitudinal"
+instruction = "The boss and the neck beyond it, with the P1 blade as Op 60 left it (the DRO reads its tailstock-side face): in the groove, .010 a side in from the bar's outside, traverse toward the chuck by the carriage handwheel until the DRO reads Z-<{{process.neck_to_z_in:.2dot}} − its miked width>; back out, return to the groove, .010 deeper; the last .003 a side, to Ø{{process.boss_dia_aim_in:.2dot}}."
+settings = "lathe-part-traverse-1018"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}} (micrometer, just behind the groove's wall). Over: one more pass. Under: scrap; a new piece."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.boss_dia_band_mm}}" }]
@@ -398,7 +409,7 @@ speed_kind = "spindle"
 tool = "drill"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Drill N from the tailstock: zero the quill scale with the lips on the spot's rim, drill to {{process.drill_depth_in:.2dot}}, clearing the chips every 1/4 in. Its full diameter runs through the pinion and past the part-off."
+instruction = "Drill N from the tailstock: zero the quill scale with the lips on the spot's rim, drill to {{process.drill_depth_in:.2dot}}, clearing the chips every 1/4 in. Its full diameter runs through the pinion, past the part-off and the reamer's lead."
 diagram = { file = "diagrams/drill.svg", alt = "To scale, section: the N drill at the end of its cut, {{process.drill_depth_in:.2dot}} deep, past the part-off's place in the neck; the turned tips, band, boss and neck." }
 settings = "lathe-drill-n-1018"
 cut_diameter_mm = 7.671
@@ -406,28 +417,28 @@ hole_depth_mm = "{{process.drill_depth_mm}}"
 peck = { step_mm = 6.35, retract = "full" }
 
 [[setups.operations]]
+fluid = "ream"
 cut_kind = "other"
-speed_kind = "spindle"
+speed_kind = "other"
 tool = "reamer"
 drilling = "none"
 sizing = "other"
-instruction = "The adjustable reamer as Setup 1 left it. Shrink it to {{process.ream_first_in:.4dot}}, micrometer over the blades; zero the quill scale with its blades touching the bore's mouth; ream to {{process.ream_depth_in:.2dot}}. Bring the nuts back to the blade reading on the tag (micrometer over the blades) and ream again to {{process.ream_depth_in:.2dot}}, slowly; withdraw it turning."
-diagram = { file = "diagrams/ream.svg", alt = "To scale, section: the adjustable reamer through the drilled hole to {{process.ream_depth_in:.2dot}}, past the part-off's place." }
-settings = "lathe-ream-adjustable-1018"
-cut_diameter_mm = "{{cad.bore_dia_mm}}"
+instruction = "Spindle stopped. The adjustable reamer as Setup 1 left it, shrunk to {{process.ream_first_in:.4dot}} (micrometer over the blades). On the tailstock centre, a tap wrench on its square, nose at the bore's mouth: zero the quill scale; turn it clockwise only, the tailstock wound in after it, to <{{process.ream_depth_in:.2dot}} + T>; out still turning clockwise. Nuts back to the blade reading on the tag (micrometer over the blades); ream again the same way."
+feed = "by hand, T-handle tap wrench"
+diagram = { file = "diagrams/ream.svg", alt = "To scale, section: the adjustable reamer on the tailstock centre in the drilled hole, its full blades to {{process.ream_depth_in:.2dot}}, past the part-off's place, the lead beyond." }
 inspection = "Telescoping gauge in the bore's mouth, two places 90° apart, each miked; bright, no rings. Write this reading on the tag in place of the trial's: the crankshaft's seat is turned to it. Under the trial's reading: ream once more."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups]]
 machine_kind = "other"
 title = "CNC mill, dividing head level: cut the 16 teeth"
-uses = ["probe", "dti", "stub-arbor", "feelers", "v-blocks"]
+uses = ["probe", "dti", "stub-arbor", "feelers", "v-blocks", "blocks-123"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left end, level; the 24DP #7 cutter on the 1 in R8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 16 }
-holding = "The piece's 7/8 in stub in the head's 3-jaw, the turned end out: the toothed face {{process.stick_out_in:.2dot}} in from the jaw faces (rule), 1.25 in the jaws. Behind the piece, on the side away from the cutter: a V-block on its side on parallels, its V bearing on the tips along the teeth, strapped to the table (Op 190). The head's spindle locked for every cut."
+holding = "The piece's 7/8 in stub in the head's 3-jaw, the turned end out: the toothed face {{process.stick_out_in:.2dot}} in from the jaw faces (rule), 1.25 in the jaws. Behind the piece, on the side away from the cutter: a V-block on its side on a 1-2-3 block and parallels, its V's centre at the axis, touching the tips along the teeth, strapped to the table (Op 190). The head's spindle locked for every cut."
 datum = "Program dt-crank-pinion-01-teeth (`cam:dt_crank_pinion`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the toothed face, +X away from the head (Op 150); Z0 the cutter's central plane at the piece's axis (Op 170); Y0 the cutter's tooth tip on the tips' nominal Ø{{process.od_nominal_in:.3dot}}, +Y into the piece (Op 180)."
-diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-pinion-01-teeth, to scale. From the front: the head's 3-jaw, the piece's stub in it, neck, boss, band and tips; the cutter edge on at the axis's height. From above: the cutter on the operator's side at its Y entry over the boss, just behind the teeth; the feed +X arrowed." }
+diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-pinion-01-teeth, to scale, from above: the head's 3-jaw, the piece's stub in it, neck, boss, band and tips; the V-block behind; the cutter on the operator's side at its Y entry over the boss, just behind the teeth; the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.piece_length_mm}}"], clamp_mm = [0, "{{process.grip_mm}}"], section_mm = { diameter = "{{process.boss_dia_mm}}" } }
@@ -474,7 +485,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Z up clear of the piece; `G0 X{{process.x_touch_z_in:.4dot}}`, past the toothed face; jog Y until the cutter's centre is over the piece's axis line by eye (within 1/8 in). Turn a tooth to point −X: it stands over the tips' crest near X-.2000. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>` (D from Op 50)."
+instruction = "Z0. Z up clear of the piece; `G0 X{{process.x_touch_z_in:.4dot}}`, past the toothed face; `G0 Y0`: the cutter's centre over the piece's axis (Op 140). Turn a tooth to point −X: it stands over the tips' crest near X-.2000. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>` (D from Op 50)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -488,7 +499,7 @@ speed_kind = "other"
 tool = "v-blocks"
 drilling = "none"
 sizing = "other"
-instruction = "V-block behind the piece, on the side away from the cutter: on its side on parallels, its 2 in length along X over the teeth (its near end about .70 from the jaws, past the stub's shoulder at .60), its V toward the piece. Parallels chosen so both flanks of the V bear on the tips (a .002 leaf drags at each); slide it up snug, strap it to the table with a step clamp from the clamping kit. A drop of {{fluid.finish}} on the tips where it bears."
+instruction = "V-block on its side behind the piece, away from the cutter, on a 1-2-3 block standing 3 in tall; parallels laid flat and shims between make <{{process.head_centre_height_mm:in.3dot}} − 3.000 − v>, v miked from its side to its V's centre. Its 2 in along X over the teeth, near end about .70 from the jaws; slide it up until the V touches the tips (a .002 leaf drags where it bears); step-clamp the stack to the table. A drop of {{fluid.finish}} where it bears."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -523,7 +534,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the piece's 7/8 in stub, the pinion out: the toothed face {{process.s4_out_in:.2dot}} in from the jaw fronts (rule)."
 datum = "Z0 (carriage DRO) the toothed face, touched with the blade in Op 230."
-diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the piece in the 3-jaw, the P1 blade's chuck-side face {{process.part_z_in:.2dot}} from the toothed face, in the neck just beyond the boss, plunged through to the bore." }
+diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the piece in the 3-jaw, the P1 blade's tailstock-side face {{process.part_z_in:.2dot}} from the toothed face, in the neck just beyond the boss, plunged through to the bore." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s4_out_mm}}", minimum_diameter_mm = "{{process.boss_dia_mm}}", support = "none" }
 
 [[setups.operations]]
