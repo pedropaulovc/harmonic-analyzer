@@ -2,6 +2,17 @@
 # bought McMaster ANSI #25 plain-bore sprockets (6793K4, 6793K11, 6793K17,
 # hub on one side), reworked on the PM-30MV CNC in one vise set-up each,
 # then read on the bench. No lathe work.
+# Owner defaults, each auto-selected after timeout 2026-12-01, owner may
+# reverse:
+# - Q10 (a): the wheel is gripped by two shop-made gap pins (5/32 O1 drill
+#   rod, to make: fixtures.pd-transgear-removable-gap-pins), the work zero
+#   midway between the pins.
+# - Q11 (a): the hub is milled off on the CNC in the same set-up (the
+#   registry process text says so).
+# - Q12 (b): the bore is milled round on the teeth's zero to 25/64, then the
+#   13/32 drill sizes it; the drawing's 13/32 DRILL THRU stands.
+# - Q13 (a): the pin-offset reading is accepted on the printed band; out of
+#   band is scrap.
 # The requirement the route answers (necessity register N-01, the spec's
 # PIN_LOCATION_TOL comment): the chain follows the TEETH and the bought
 # bore runs out to them (about .003 eccentric), so the bore and both
