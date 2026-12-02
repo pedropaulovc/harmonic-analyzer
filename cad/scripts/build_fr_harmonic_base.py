@@ -288,7 +288,7 @@ RIM_CHAMFER = 1.524  # .06 legs, top rims + underside rim
 PAD_ROOT_R = 0.5  # pad-to-flange root fillet; modelled, never called out
 
 # Black deck + green land (user ruling 2026-10-09; ch11 p.21, ch13 p.25, ch30
-# p002/p003/p006): machined pad DECK_RISE above green casting top, painted
+# p002/p003/p006): machined pad DECK_RISE above the green-painted top, painted
 # PANEL_BLACK at face level so nameplate/seats sit at STACK_HEIGHT while column
 # sockets open on the green land. DECK_* constants live in fr_harmonic_base_spec.
 
@@ -869,7 +869,7 @@ def _fillet_section_area(r: float) -> float:
 def _interrupted_cross_hole_removal(
     hole_dia: float, cylindrical_depth: float, socket_dia: float
 ) -> float:
-    """Volume cut from casting by a blind cross hole interrupted by a socket."""
+    """Volume cut from the wall by a blind cross hole interrupted by a socket."""
     hole_r = hole_dia / 2.0
     socket_r = socket_dia / 2.0
     step = 0.001
@@ -881,7 +881,7 @@ def _interrupted_cross_hole_removal(
         socket_span = 2.0 * math.sqrt(max(0.0, socket_r * socket_r - dx * dx))
         volume += hole_chord * (cylindrical_depth - socket_span) * step
         x += step
-    # The 118-degree point lies wholly in the far casting wall.
+    # The 118-degree point lies wholly in the far wall.
     volume += math.pi / 3.0 * hole_r**3 * DRILL_POINT_H
     return volume
 
@@ -1853,7 +1853,7 @@ def build(adapter) -> dict[str, str]:
     # swallows a pocket corner, so the pocket needs no plan-corner radius.
     # Each boss centre stands on its socket's ColumnX/ColumnZ station, located
     # from X0 Y0 (machinist review, farm run 20261119T202848942Z: 'COAXIAL
-    # WITH SOCKETS' alone left the cast bosses unlocated, the sockets being
+    # WITH SOCKETS' alone left the bosses unlocated, the sockets being
     # reference stations transferred from MHA-FR-02).  SOCKET_BOSS_LOCATIONS
     # names each centre's X and Y; the marked four print as 2X pairs.
     socket_bosses = SketchDims()
@@ -2089,7 +2089,7 @@ def build(adapter) -> dict[str, str]:
         adapter, "cross-tap lugs", after + v_hang, 0.005 * v_hang + 10.0
     )
 
-    # Casting fillets on the eight socket-boss-to-wall junctions (the
+    # Pocket-corner fillets on the eight socket-boss-to-wall junctions (the
     # pocket's only reentrant vertical edges that run to the underside). The
     # end-wall junctions run up only to the lug bottom, the lug covering them
     # above; the side-wall junctions run the full pocket depth.
@@ -2151,7 +2151,7 @@ def build(adapter) -> dict[str, str]:
         0.02 * v_corner_fillets + 5.0,
     )
 
-    # Four native through 1/4-20 UNC-2B seats. Read the uncut casting first,
+    # Four native through 1/4-20 UNC-2B seats. Read the uncut metal first,
     # then prove real breakthrough and retained cylinder bounds after cutting.
     pre_holes = _volume(adapter)
     _verify_uncut_material(adapter, "SupportHoldDownSeats", HOLD_DOWN_SEAT_SPEC, HOLE_XZ)
@@ -2310,8 +2310,8 @@ def build(adapter) -> dict[str, str]:
     )
 
     # Ø9 spot seats on the front/rear pad faces. From each floor a bottoming
-    # tap is cut first across the near casting, the interrupted socket and the
-    # far casting; the #10 close clearance then opens the near wall, so only
+    # tap is cut first across the near wall, the interrupted socket and the
+    # far wall; the #10 close clearance then opens the near wall, so only
     # the far wall keeps thread (owner ruling 2026-11-05).
     v_spot = math.pi * (SCREW_SPOTFACE_DIAMETER / 2.0) ** 2 * BASE_SPOTFACE_DEPTH
     for side, sign, reverse in BASE_SCREW_FACES:
@@ -2887,7 +2887,7 @@ def _save_with_annotation_free_render(adapter) -> dict[str, str]:
 
     The part-owned surface-finish PMI is model annotation, so the isometric
     showed "A1-A4 BORES Ra 3.2" and "FLANGE EDGES, 4 SIDES" floating in 3D over
-    the casting. The part is saved first with its annotations shown; only the
+    the part. The part is saved first with its annotations shown; only the
     image hides them, and the teardown closes the document without saving, so
     the display toggle never reaches the .SLDPRT the drawing reads.
     """

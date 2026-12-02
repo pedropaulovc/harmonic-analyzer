@@ -189,13 +189,83 @@ length_mm = 1219.2
 status = "to_order"
 cite = ["OnlineMetals part 7322 https://www.onlinemetals.com/en/buy/alloy-steel/0-5-od-x-0-065-wall-x-0-37-id-alloy-steel-round-tube-4130-cond-n-seamless/pid/7322 read live 2026-11-14: 1/2 OD x .065 wall 4130 Cond. N seamless, 36 in $76.61; length tolerance +/-1/8 in (the 48 in price not read: the page refused a live read 2026-11-22, HTTP 403)", "Owner rulings 2026-10-27 (Pedro), https://github.com/pedropaulovc/harmonic-analyzer/issues/1951, 2026-11-08, https://github.com/pedropaulovc/harmonic-analyzer/issues/2315 and 2026-11-14, https://github.com/pedropaulovc/harmonic-analyzer/issues/2401", "Owner ruling 2026-11-22 (option A: order 48 in, trial-bend the ~23 in spare to 90 degrees before the real part), https://github.com/pedropaulovc/harmonic-analyzer/issues/2401#issuecomment-7085840331, superseding #2401's 36 in"]
 
-# MHA-FR-02 top-frame casting (owner rulings 2026-11-10 (Pedro), #2333).
-[stock.gray-iron-a48-25b-casting]
-form = "casting"
-material = "gray iron, ASTM A48 class 25B (a class 30B heat also conforms)"
-note = "Owner ruling 2026-11-10 (#2333, option a): a one-off gray-iron sand casting, ASTM A48 class 25B, poured by an outside jobbing foundry (a candidate service: none chosen, contacted or quoted) from a pattern the shop 3D-prints in sections from the finished-part model. The pattern carries the 2 degree draft as the model has it (owner rulings B1 and D1: added on the webs, crossbar, gussets, lands, hub rib and set-screw boss sides; taken out of the corner and hub boss barrels, the flange rims and the set-screw boss face), the machining stock and the foundry's shrink allowance (about 1/8 in per ft for gray iron), and parts on the faced top plane with the four boss tops in the cope. No cores or loose pieces: the sockets, bores and holes are cast solid. As-cast dimensions print +/-.03 (B2), and the first machining setup stands on six cast datum targets (B6: E1-E3 on three boss bottoms, F1-F2 on the two rear boss barrels, G1 on the rear-west boss barrel). The foundry stress relieves the casting and returns it cleaned, risers and gates removed. The shop machines the seats listed in the part's registry row (cad/config/parts/fr-top-frame.yaml). Allocation: fr-top-frame (MHA-FR-02). About 24.2 lb as cast (18.0 lb finished); envelope 17.35 x 10.59 x 1.93 in finished and 17.35 x 10.59 x 2.09 in as cast before the shrink allowance. Both masses are estimated from the finished model at 7.2 g/cm3, the as-cast one with every machined feature cast solid and .16 in stock on the faced top and boss tops, .12 in on the faced underside; neither is a foundry figure. Not quoted or ordered."
+# MHA-FR-02 top frame and MHA-FR-01 base, welded from 1018 cold-finished bar
+# and plate (owner rulings 2026-12-02 (Pedro), #3891: Q18 A and Q19 A,
+# superseding the top frame's gray-iron casting of owner ruling 2026-11-10,
+# #2333, and the base's cast-or-plate ruling of 2026-11-20, #620). One row
+# per bar size; each piece's cut length is the drawings' item table
+# (fr_top_frame_spec.WELDMENT_ITEMS, fr_harmonic_base_notes.WELDMENT_ITEMS)
+# plus a 1/8 in saw kerf, and the top frame's round and rail bars carry
+# the offcut the trial joint is welded on (owner ruling 2026-12-02, Q49).
+# Prices are Midwest Steel & Aluminum's cut-to-length configurator for 1018
+# cold-roll bar, read live 2026-12-02 (Price Each for the length given);
+# the deck plate also has a second source.
+[stock.1018-flat-3-4x12]
+form = "flat_bar"
+material = "1018 cold-finish carbon steel"
+note = "To order: 3/4 x 12 in 1018 cold-roll flat, one 14 in cut, Midwest Steel & Aluminum $125.62 (second source Speedy Metals, 3/4 x 12 1018 cold finished by the inch at $9.38 per inch, $131.32 for 14 in). Allocation: MHA-FR-01 item 1, the deck plate, 13.25 cut. A cold-finished flat this wide carries rolling stress that welding and the pocket-side cuts release: the outside stress relief before finish machining (Q22 a) takes it out, and the deck is faced after it. Not owned."
+section_mm = [304.8, 19.05]
+length_mm = 355.6
 status = "to_order"
-cite = ["https://github.com/pedropaulovc/harmonic-analyzer/issues/2333"]
+cite = ["Midwest Steel & Aluminum, 1018 Cold Roll Steel Flat Bar (https://www.midweststeelsupply.com/store/1018coldrollsteelflatbar), configurator read live 2026-12-02: size 3/4 x 12, length 14 in, Price Each $125.62, Cut Piece Total $125.62; Std. cut tolerance -.00\"/+.125\"", "Speedy Metals, 3/4\" x 12\" 1018 Steel Flat, Cold Finished (https://www.speedymetals.com/p-522-34-x-12-cold-finished-1018.aspx), read live 2026-12-02: By the Inch, Plus 1/8\", Minus 0, Base Price $9.38 (per inch); 12\" $168.81", "Owner ruling 2026-12-02 (Pedro), #3891 Q19 A; Q48 withdrawn by the coordinator 2026-12-02: the deck stays 1018"]
+
+[stock.1018-flat-3-4x1-3-4]
+form = "flat_bar"
+material = "1018 cold-finish carbon steel"
+note = "To order: 3/4 x 1-3/4 in 1018 cold-roll flat, one 28 in cut, Midwest Steel & Aluminum $62.60. Allocation: MHA-FR-01 item 3, the two long walls, 13.25 cut each. Not owned."
+section_mm = [44.45, 19.05]
+length_mm = 711.2
+status = "to_order"
+cite = ["Midwest Steel & Aluminum, 1018 Cold Roll Steel Flat Bar (https://www.midweststeelsupply.com/store/1018coldrollsteelflatbar), configurator read live 2026-12-02: size 3/4 x 1-3/4, length 28 in, Price Each $62.60"]
+
+[stock.1018-flat-3-8x1-1-2]
+form = "flat_bar"
+material = "1018 cold-finish carbon steel"
+note = "To order: 3/8 x 1-1/2 in 1018 cold-roll flat, one 28 in cut, Midwest Steel & Aluminum $35.84. Allocation: MHA-FR-01 items 4 and 5, the long rib (16.65 cut) and the cross rib (9.95 cut), half-lapped. Not owned."
+section_mm = [38.1, 9.525]
+length_mm = 711.2
+status = "to_order"
+cite = ["Midwest Steel & Aluminum, 1018 Cold Roll Steel Flat Bar (https://www.midweststeelsupply.com/store/1018coldrollsteelflatbar), configurator read live 2026-12-02: size 3/8 x 1-1/2, length 28 in, Price Each $35.84"]
+
+[stock.1018-flat-2x2-1-2]
+form = "flat_bar"
+material = "1018 cold-finish carbon steel"
+note = "To order: 2 x 2-1/2 in 1018 cold-roll flat, one 33 in cut, Midwest Steel & Aluminum $111.72. Allocation: MHA-FR-02 item 4, the crossbar with its four gussets (8.25 cut), and MHA-FR-01 item 2, the two end bars with their bosses and lugs (11.40 cut each). Not owned."
+section_mm = [63.5, 50.8]
+length_mm = 838.2
+status = "to_order"
+cite = ["Midwest Steel & Aluminum, 1018 Cold Roll Steel Flat Bar (https://www.midweststeelsupply.com/store/1018coldrollsteelflatbar), configurator read live 2026-12-02: size 2 x 2-1/2, length 33 in, Price Each $111.72"]
+
+[stock.1018-flat-1-1-2x2]
+form = "flat_bar"
+material = "1018 cold-finish carbon steel"
+note = "To order: 1-1/2 x 2 in 1018 cold-roll flat, one 40 in cut, Midwest Steel & Aluminum $117.29. Allocation: MHA-FR-02 item 2, the front and rear rails (14.75 cut each), and item 3, the west rail (7.85 cut); the 2 in left over is the trial joint's rail offcut. Not owned."
+section_mm = [50.8, 38.1]
+length_mm = 1016.0
+status = "to_order"
+cite = ["Midwest Steel & Aluminum, 1018 Cold Roll Steel Flat Bar (https://www.midweststeelsupply.com/store/1018coldrollsteelflatbar), configurator read live 2026-12-02: size 1-1/2 x 2, length 40 in, Price Each $117.29"]
+
+[stock.1018-square-2]
+form = "square_bar"
+material = "1018 cold-finish carbon steel"
+note = "To order: 2 in square 1018 cold-roll bar, one 10 in cut, Midwest Steel & Aluminum $38.17. Allocation: MHA-FR-02 item 5, the east rail with its hub and set-screw boss (7.85 cut). Not owned."
+section_mm = [50.8, 50.8]
+length_mm = 254.0
+status = "to_order"
+cite = ["Midwest Steel & Aluminum, 1018 Cold Roll Steel Square Bar (https://www.midweststeelsupply.com/store/1018coldrollsteelsquarebar), configurator read live 2026-12-02: size 2, length 10 in, Price Each $38.17"]
+
+# Outside stress relief of both frame weldments in one lot (owner ruling
+# 2026-12-02 (Pedro), #3891 Q22 a: 1100-1250 °F, before finish machining;
+# fallback b, no stress relief with a rough cut, a rest and a finish cut,
+# only if no shop takes it). Vendor search 2026-12-02, none contacted or
+# quoted: Seattle Heat Treaters (https://www.seattleheattreaters.com/services,
+# read 2026-12-02: "Stress Relieve/Anneal ... Commonly performed on
+# weldments", "Our capabilities for annealing and stress relieve is 110" x
+# 65" and up to 15,000lbs"; 206-763-2744) and Seattle Boiler Works
+# (https://www.seattleboiler.com/stress-relieving/, read 2026-12-02: "We can
+# meet your needs with a single item run to your specifications", "Heat
+# charts and letter of compliance available for additional fees", a fuel
+# surcharge). Both frames together fit either furnace many times over.
 
 # MHA-SM-03 summing lever (owner rulings 2026-12-01, Q3 A: machined from a
 # Dura-Bar G2 rectangle, no foundry; 2026-12-02, Q27 A: "Dura-Bar G2 1-1/2 x
@@ -320,11 +390,11 @@ cite = ["cad/config/parts/pn-pen-rod.yaml material_specification", "cad/scripts/
 [stock.1018-round-1-3-4]
 form = "round_bar"
 material = "1018 cold-finish carbon steel"
-note = "To order: 1-3/4 in round 1018 (or 12L14) CF, at least 1.5 in (one .33 in collar, dt_cone_gear_tl_keyed_arbor_spec.COLLAR_LENGTH, plus the stock assignment audit's .14 in cut and facing allowance and 1 in to hold). Source: the dt-cone-gear-tl-arbor-collar (MHA-DT-03-TL-04) registry row, default configuration C175, 1-3/4 in left at stock diameter (dt_cone_gear_tl_arbor_collar_spec.OD_BY_CONFIGURATION[\"C175\"]); no 1-3/4 in steel round is owned. Supplier and price not read. Not owned."
+note = "To order: 1-3/4 in round 1018 cold-roll bar, one 14 in cut, Midwest Steel & Aluminum $40.75. Allocation: MHA-FR-02 item 1, the four corner bosses (2.00 cut each, #3891 Q18 A); the dt-cone-gear-tl-arbor-collar (MHA-DT-03-TL-04), default configuration C175, 1-3/4 in left at stock diameter (dt_cone_gear_tl_arbor_collar_spec.OD_BY_CONFIGURATION[\"C175\"]), at least 1.5 in (one .33 in collar, dt_cone_gear_tl_keyed_arbor_spec.COLLAR_LENGTH, plus the stock assignment audit's .14 in cut and facing allowance and 1 in to hold; 1018 or 12L14 CF); the 2 in left over is the frame's trial-joint boss offcut. No 1-3/4 in steel round is owned. Not owned."
 dia_in = [1.75]
-length_in = [1.5]
+length_in = [14]
 status = "to_order"
-cite = ["cad/config/parts/dt-cone-gear-tl-arbor-collar.yaml material_specification, default_configuration, configuration_quantities", "cad/scripts/dt_cone_gear_tl_arbor_collar_spec.py OD_BY_CONFIGURATION", "cad/scripts/dt_cone_gear_tl_keyed_arbor_spec.py COLLAR_LENGTH"]
+cite = ["Midwest Steel & Aluminum, 1018 Cold Roll Steel Round Bar (https://www.midweststeelsupply.com/store/1018coldrollsteelroundbar), configurator read live 2026-12-02: size 1-3/4, length 14 in, Price Each $40.75", "cad/config/parts/dt-cone-gear-tl-arbor-collar.yaml material_specification, default_configuration, configuration_quantities", "cad/scripts/dt_cone_gear_tl_arbor_collar_spec.py OD_BY_CONFIGURATION", "cad/scripts/dt_cone_gear_tl_keyed_arbor_spec.py COLLAR_LENGTH", "cad/scripts/fr_top_frame_spec.py WELDMENT_ITEMS"]
 
 [stock.6061-flat-5-8x4]
 form = "flat_bar"
