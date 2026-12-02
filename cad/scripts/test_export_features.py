@@ -581,7 +581,12 @@ def test_cone_native_tolerances_angularity_and_exact_datums() -> None:
         rel=0.0,
         abs=1e-12,
     )
-    assert crank["height_from"] == "journal_bore"
+    # The crank axis is located from the cone bore along the post (model y);
+    # its height over the foot is the REF the sheet prints.
+    assert crank["separation_from"] == "journal_bore"
+    assert crank["separation_axis"] == "y"
+    assert crank["height_from"] == "foot_seat"
+    assert crank["process"] == features["journal_bore"]["process"] == "ream"
     assert crank["height_nominal"] == pytest.approx(cone.CRANK_BORE_HEIGHT)
     assert crank["at"] == pytest.approx([0.0, cone.CRANK_BORE_HEIGHT, 0.0])
     angularity = cone.GEOMETRIC_CONTROLS[0]
@@ -634,7 +639,7 @@ def test_cone_general_limits_are_the_inch_sheets_printed_limits() -> None:
     manifest = exporter.requirement_manifest("dt_cone_pivot_post")
     head = manifest["features"]["head"]
     # HEAD_DIA 42.672 prints 1.68 at .XX on the inch sheet: ±.01 in about it.
-    assert head["dia_nominal"] == cone.HEAD_DIA == 42.672
+    assert head["nominal_dia"] == cone.HEAD_DIA == 42.672
     assert head["dia"] == pytest.approx([1.67 * 25.4, 1.69 * 25.4], rel=0.0, abs=1e-9)
     # A 43.0 mm head fails the printed 1.68 ±.01, so the contract refuses it too.
     assert not head["dia"][0] <= 43.0 <= head["dia"][1]
@@ -706,7 +711,13 @@ def test_cone_axial_extents_map_through_source_frames_onto_authored_faces() -> N
 
     def ends(name: str) -> list[list[float]]:
         frame = frames[features[name]["frame"]]
-        return [_model_point([0.0, 0.0, z], frame) for z in features[name]["z_mm"]]
+        feature = features[name]
+        assert feature["kind"] == "outside_cylinder" and feature["axis"] == [0.0, 0.0, 1.0]
+        low = feature["at"][2]
+        return [
+            _model_point([0.0, 0.0, z], frame)
+            for z in (low, low + feature["length_nominal"])
+        ]
 
     foot, body_top = ends("body")
     head_base, head_top = ends("head")
