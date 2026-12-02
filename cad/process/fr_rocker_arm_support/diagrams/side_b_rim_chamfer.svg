@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, 15 px/mm: the web (12.7 thick) at the +X cavity wall (X 63.5), side B up; the cavity slot (to X 53.72) down to .762 above the A face, the boss beyond it; side A's groove at the A face; the chamfer mill Ø6.35 with its point .508 inside the wall and 2.032 under side B's rim, its flank on the 1.524 x 45° chamfer. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="18">Op 260: side B's cavity rim chamfer, section of the web at the +X cavity wall, side B up (enlarged 10x)</text>
+  <polygon class="part-rest" points="40.0,149.8 125.8,149.8 125.8,358.8 245.8,358.8 234.4,370.2 40.0,370.2"/>
+  <polygon class="part-kept" points="272.5,202.6 295.4,179.8 400.0,179.8 400.0,370.2 295.4,370.2 272.5,347.4"/>
+  <path class="cutter" d="M264.9 210.2L217.3 162.6L217.3 74.8L312.5 74.8L312.5 162.6Z"/>
+  <text class="label" x="49.0" y="192.5">boss</text>
+  <text class="label" x="310.0" y="260.0">web</text>
+  <text class="label" x="139.0" y="320.0">cavity slot</text>
+  <text class="label" x="400.0" y="40.0">1/4 in 90° chamfer mill down in the slot,</text>
+  <text class="label" x="400.0" y="56.0">its point .080 under the rim, .020 off the wall</text>
+  <line class="leader" x1="396.0" y1="50.0" x2="316.5" y2="89.8"/>
+  <circle class="leader-dot" cx="316.5" cy="89.8" r="2.0"/>
+  <text class="label" x="400.0" y="92.0">its flank cuts side B's .06 x 45° rim chamfer</text>
+  <line class="leader" x1="396.0" y1="88.0" x2="283.0" y2="191.8"/>
+  <circle class="leader-dot" cx="283.0" cy="191.8" r="2.0"/>
+  <text class="label" x="250.0" y="400.2">side A's groove (file 05): the lower rim's chamfer</text>
+  <line class="leader" x1="246.0" y1="394.2" x2="281.5" y2="359.8"/>
+  <circle class="leader-dot" cx="281.5" cy="359.8" r="2.0"/>
+  <text class="label" x="260.0" y="424.0">the mill runs round the cavity rim, anticlockwise seen from above</text>
+</svg>
