@@ -2,11 +2,11 @@
   <!-- Hand picture, to scale at 220 px/in, from above (the end right, -Z toward the chuck, left): the 3 in piece 1.80 out of the 3-jaw (jaws schematic, body cut short); the AR tool facing the end toward the centre, the .02 it takes off shaded; Z0 the faced end. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
   <text class="title" x="20" y="22">Setup 2, Op 20: face the end, Z0 (to scale, 220 px/in)</text>
-  <rect class="part-kept" x="-10.00" y="146.25" width="660.00" height="137.50"/>
-  <rect class="clamp" x="122.00" y="80.25" width="77.00" height="66.00"/>
-  <rect class="clamp" x="122.00" y="283.75" width="77.00" height="66.00"/>
-  <rect class="fixture-vise" x="67.00" y="50.00" width="55.00" height="330.00"/>
-  <line class="centre-line" x1="57.00" y1="215.00" x2="848.00" y2="215.00"/>
+  <rect class="part-kept" x="45.00" y="146.25" width="605.00" height="137.50"/>
+  <rect class="clamp" x="177.00" y="80.25" width="77.00" height="66.00"/>
+  <rect class="clamp" x="177.00" y="283.75" width="77.00" height="66.00"/>
+  <rect class="fixture-vise" x="122.00" y="50.00" width="55.00" height="330.00"/>
+  <line class="centre-line" x1="112.00" y1="215.00" x2="848.00" y2="215.00"/>
   <rect class="part-removed" x="650.00" y="146.25" width="4.40" height="137.50"/>
   <path class="cutter" d="M654.40 204.00L667.60 149.00L753.40 149.00L753.40 193.00Z"/>
   <line class="arrow" x1="709.40" y1="127.00" x2="709.40" y2="182.00"/>
