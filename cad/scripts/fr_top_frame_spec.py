@@ -1006,7 +1006,7 @@ DRAWING_NOTES = f"CONVEX EDGES {_EDGE_CHAMFER_TEXT} X 45° WHERE SHOWN."
 # tongue into each (8.12), and a boss stands 1.93 before its top is faced
 # (1.69 + .18 + .06); each takes a saw allowance.
 WELDMENT_TABLE_TITLE = "ITEMS"
-WELDMENT_TABLE_HEADER = ("ITEM", "QTY", "DESCRIPTION", "1018 CF STOCK")
+WELDMENT_TABLE_HEADER = ("ITEM", "QTY", "DESCRIPTION", "STOCK")
 WELDMENT_ITEMS: tuple[tuple[str, str, str, str], ...] = (
     ("1", "4", "CORNER BOSS", "Ø1-3/4 X 2.00"),
     ("2", "2", "FRONT AND REAR RAIL", "1-1/2 X 2 X 14.75"),

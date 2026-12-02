@@ -118,6 +118,7 @@ from fr_harmonic_base_spec import (
     PIVOT_SEAT_DIMENSIONS,
     POCKET_CEILING_Y,
     POCKET_CORNER_FILLET_R,
+    POCKET_FILLET_SUFFIX,
     POCKET_FILLET_TOL_TYPE,
     POCKET_HALF_X,
     POCKET_HALF_Z,
@@ -2858,14 +2859,20 @@ def build(adapter) -> dict[str, str]:
         places=DRAWING_PRECISION["BaseSpotFaceRear"]["SpotFaceDepth"],
         display_unit=UNIT,
     )
-    # Pocket corner fillets print as a single limit ("R.23 MAX"); swTolMAX
-    # prints the nominal value followed by MAX.
-    _display, fillet_radius = _named_dimension(
+    # Pocket corner fillets print as the single limit "R.26 MAX": no native
+    # tolerance, the word the suffix (POCKET_FILLET_SUFFIX).
+    text_suffix = 2  # swDimensionTextParts_e.swDimensionTextSuffix
+    display, fillet_radius = _named_dimension(
         adapter, "PocketFillets", "PocketFilletRadius"
     )
     tolerance = _early_bound(fillet_radius.Tolerance, "IDimensionTolerance")
     tolerance.Type = POCKET_FILLET_TOL_TYPE
-    if int(tolerance.Type) != POCKET_FILLET_TOL_TYPE:
+    display = _early_bound(display, "IDisplayDimension")
+    display.SetText(text_suffix, POCKET_FILLET_SUFFIX)  # void; read back
+    if (
+        int(tolerance.Type) != POCKET_FILLET_TOL_TYPE
+        or str(display.GetText(text_suffix) or "") != POCKET_FILLET_SUFFIX
+    ):
         raise RuntimeError(
             "PocketFilletRadius@PocketFillets: MAX limit did not persist"
         )

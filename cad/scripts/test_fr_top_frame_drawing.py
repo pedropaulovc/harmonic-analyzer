@@ -5520,7 +5520,8 @@ def test_registry_row_records_the_weldment_route():
     # process-neutral welding with ER70S-6, Q54 (final) no stress relief:
     # roughed, unclamped, rested, finished.  The casting route is gone.
     row = _config.parts("fr-top-frame")
-    assert "1018" in row["material"] and "WELD" in row["material"]
+    assert row["material"] == "LOW-CARBON STEEL, E.G. 1018 CF"
+    assert "welded" in row["material_specification"]
     assert "1018" in row["material_specification"]
     assert "IRON" not in row["material"] + row["material_specification"]
     assert row["process"].startswith("welded 1018 fabrication")

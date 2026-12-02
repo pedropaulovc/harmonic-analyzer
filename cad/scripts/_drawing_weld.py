@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from solidworks_mcp.adapters.solidworks.drawing import view_name
+from solidworks_mcp.adapters.sw_type_info import constant
 
 from _com import _early_bound
 from _drawing_common import rebuild_drawing
@@ -74,6 +75,24 @@ def _set_side(symbol: Any, top: bool, side: WeldSide, *, label: str) -> str:
     raise RuntimeError(f"{label}: no symbol form held the {side.groove} side: {tried}")
 
 
+def _ansi_weld_standard(draw: Any, *, label: str) -> None:
+    """Hold the drawing's base weld symbol standard at ANSI: under any other
+    a one-sided symbol draws ISO 2553's dashed identification line, which an
+    AWS A2.4 reader cannot place (machinist review, farm run
+    20261202T220956944Z)."""
+    extension = _early_bound(draw.Extension, "IModelDocExtension")
+    preference = constant("swDetailingDimensionStandard")
+    option = constant("swDetailingWeldSymbol")
+    ansi = constant("swDetailingStandardANSI")
+    before = int(extension.GetUserPreferenceInteger(preference, option))
+    if before != ansi:
+        if not extension.SetUserPreferenceInteger(preference, option, ansi):
+            raise RuntimeError(f"{label}: the ANSI weld symbol standard was refused")
+        if int(extension.GetUserPreferenceInteger(preference, option)) != ansi:
+            raise RuntimeError(f"{label}: the weld symbol standard reads back non-ANSI")
+    _telemetry.info(f"{label} weld symbol standard", before=before, ansi=ansi)
+
+
 @_telemetry.traced("drawing.weld_symbol", label_param="label")
 def add_weld_symbol(
     adapter: Any,
@@ -94,6 +113,7 @@ def add_weld_symbol(
     ``arrow_side`` prints the symmetric both-sides symbol."""
     _select(adapter, view, entity, interface, label=label)
     draw = adapter.currentModel
+    _ansi_weld_standard(draw, label=label)
     raw = draw.InsertWeldSymbol3()
     draw.ClearSelection2(True)
     if raw is None:

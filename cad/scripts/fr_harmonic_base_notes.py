@@ -74,7 +74,7 @@ SPOTFACE_FLOOR_CORNER_TEXT = _corner_text(SPOTFACE_FLOOR_CORNER_R_MAX)
 # the plate's edge, its .72 foot to the flange; the ribs span the pocket
 # (16.56 and 9.87), 1.37 tall, half-lapped where they cross.
 WELDMENT_TABLE_TITLE = "ITEMS"
-WELDMENT_TABLE_HEADER = ("ITEM", "QTY", "DESCRIPTION", "1018 CF STOCK")
+WELDMENT_TABLE_HEADER = ("ITEM", "QTY", "DESCRIPTION", "STOCK")
 WELDMENT_ITEMS: tuple[tuple[str, str, str, str], ...] = (
     ("1", "1", "DECK PLATE", "3/4 X 12 X 13.25"),
     ("2", "2", "END BAR WITH BOSSES AND LUGS", "2 X 2-1/2 X 11.40"),
