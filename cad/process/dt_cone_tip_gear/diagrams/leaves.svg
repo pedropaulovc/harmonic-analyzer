@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 200 px/in, from above (X right, +Y up: away from the operator): the BS-0's 3-jaw (jaws schematic, body cut short) on the bar end, the piece, the head tailstock's centre in the tail end; X0 the leaves' tail-side face; the fly cutter's swing circle (R.2875) on the operator's side at the finish depth with its centre at X-.4934 over the spigot, the Y entry and the +X feed to X.0600 arrowed, the swing's end position dashed. -->
+  <!-- Hand picture, to scale at 200 px/in, from above (X right, +Y up: away from the operator): the BS-0's 3-jaw (jaws schematic, body cut short) on the bar end, the piece, the head tailstock's centre in the tail end; X0 the leaves' tail-side face; the fly cutter's swing circle (R.2875) on the operator's side at the finish depth with its centre at X-.4934 over the spigot, the Y entry and the +X feed to X.0600 arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
   <text class="title" x="20" y="22">Setup 3, dt-cone-tip-gear-01-leaves: the fly cutter at its entry over the spigot (to scale, 200 px/in)</text>
   <rect class="part-kept" x="550.00" y="158.08" width="60.00" height="33.84"/>
@@ -14,7 +14,6 @@
   <path class="part-rest" d="M603.00 175.00L630.00 155.00L790.00 155.00L790.00 195.00L630.00 195.00Z"/>
   <line class="centre-line" x1="80.00" y1="175.00" x2="810.00" y2="175.00"/>
   <circle class="cutter" cx="401.32" cy="241.04" r="57.50"/>
-  <circle class="hidden" cx="512.00" cy="241.04" r="57.50"/>
   <circle class="leader-dot" cx="401.32" cy="241.04" r="2.00"/>
   <line class="arrow" x1="329.82" y1="281.04" x2="329.82" y2="231.04"/>
   <text class="label" x="323.8" y="297.0" text-anchor="end">1. in by Y,</text>
