@@ -188,9 +188,7 @@ def test_the_crest_arcs_sweep_the_walls_corner_over_the_rods_top(context, side) 
     crest = context["built"][f"{side}_root_crest"]
     levels = [c["e"] for c in crest]
     assert levels[-1] == pytest.approx(g["rod_r"])
-    over_rod = min(
-        e for e in context["levels"][side] if e > g["rod_r"] + p["stock_mm"]
-    )
+    over_rod = min(e for e in context["levels"][side] if e > g["rod_r"] + p["stock_mm"])
     above = over_rod
     for e in levels:
         assert 0.0 < above - e <= p["root_level_max_mm"] + 1e-9
@@ -212,9 +210,11 @@ def test_the_side_tabs_hold_the_rod_within_an_inch(context, side) -> None:
     # the window is open. The supports: the back tab's root on the hub's
     # back, the side tabs, the tip tab.
     g, p = context["geometry"], PLAN["parameters"]
-    supports = [(-g["hub_r"], -g["hub_r"]),
-                (g["mid_y"] - g["tab_half_w"], g["mid_y"] + g["tab_half_w"]),
-                (g["tip_y"], g["tip_y"])]
+    supports = [
+        (-g["hub_r"], -g["hub_r"]),
+        (g["mid_y"] - g["tab_half_w"], g["mid_y"] + g["tab_half_w"]),
+        (g["tip_y"], g["tip_y"]),
+    ]
     for k in range(101):
         y = g["hub_r"] + (g["tip_y"] - g["hub_r"]) * k / 100
         near = min(max(0.0, a - y, y - b) for a, b in supports)
@@ -237,7 +237,10 @@ def test_the_owned_eighth_reaches_the_root() -> None:
     # B (its shank, its own diameter, runs in the cut above them).
     tool = next(t for t in PLAN["tools"] if t["id"] == "em-eighth")
     assert tool["ref"] == "endmill-carbide-3fl-1-8"
-    assert SHOP["tools"][tool["ref"]]["flute_length_mm"] >= PLAN["parameters"]["root_reach_mm"]
+    assert (
+        SHOP["tools"][tool["ref"]]["flute_length_mm"]
+        >= PLAN["parameters"]["root_reach_mm"]
+    )
 
 
 def test_the_root_cutters_radius_is_the_drawings_corner() -> None:
@@ -445,6 +448,83 @@ def test_the_ball_comes_down_onto_the_rod_at_the_plunge_feed(context, side) -> N
         assert coming_down
 
 
+@pytest.mark.parametrize("side", ["top", "crown"])
+def test_the_eighth_comes_down_at_the_plunge_feed(context, side) -> None:
+    # Every descent of the 1/8 in end mill (root, crest and beside the tip
+    # tab) ends at the plunge feed, the 1/4 in end mill's: what lies under
+    # the level above may be metal.
+    p = PLAN["parameters"]
+    job = next(
+        j for j in context["jobs"] if j["frame"] == side and j["tool"] == "em-eighth"
+    )
+    assert job["plunge"] == pytest.approx(p["plunge_feed_per_min_mm"])
+    descents = 0
+    for op in job["ops"]:
+        run: list[str] = []
+        z = math.inf
+        for line in op[2] + ["G0"]:
+            words = dict(_WORD.findall(line))
+            new_z = float(words["Z"]) if "Z" in words else None
+            if line.startswith("G1 Z") and new_z is not None and new_z < z:
+                run.append(line)
+            elif run:
+                assert run[-1].endswith("F{plunge}"), (op[0], run)
+                descents += 1
+                run = []
+            if new_z is not None:
+                z = new_z
+    assert descents
+
+
+@pytest.mark.parametrize("side", ["top", "crown"])
+def test_the_root_enters_the_wall_where_the_wall_pass_cut_below_it(
+    context, side
+) -> None:
+    # Each root pass ends on the hub's wall inside a circle the 1/4 in end
+    # mill swept there at or below the pass's level: its wall pass at the
+    # first of its levels at or below began, beside the rod, with its side
+    # on the rod's side; a 1/8 in cutter on the wall is inside the 1/4 in
+    # one at the same angle (both touch the wall).
+    p = PLAN["parameters"]
+    g, r5, r6 = context["geometry"], context["cutters"]["r5"], context["cutters"]["r6"]
+    walls = [e for e in context["levels"][side] if e <= g["hub_half"] + 1e-9]
+    for b in context["built"][f"{side}_root"]:
+        e_wall = max(x for x in walls if x <= b["e"] + 1e-9)
+        assert b["e_wall"] == pytest.approx(e_wall)
+        reach = (
+            g["rod_r"]
+            if e_wall <= 0.0
+            else math.sqrt(max(g["rod_r"] ** 2 - e_wall**2, 0.0))
+        )
+        if e_wall >= g["rod_r"]:
+            continue  # over the rod: the wall pass ran the whole circle
+        x6 = reach + r6
+        began = math.atan2(math.sqrt((g["hub_r"] + r6) ** 2 - x6 * x6), x6)
+        assert b["a6"] <= began - p["root_overlap_mm"] / (g["hub_r"] + r5) + 1e-9, b
+
+
+def test_the_crown_contour_never_meets_a_side_tabs_strip(context) -> None:
+    # Setup 2 leaves the side tabs' strips standing across the window below
+    # its tabs' top. On each crown contour level above the tabs, a slot down
+    # each strip from the window's wall to the contour clears it first; on
+    # the levels at the tabs the contour stops beside them.
+    p = PLAN["parameters"]
+    g, r6 = context["geometry"], context["cutters"]["r6"]
+    stock = p["stock_mm"]
+    floor = p["crown_raster_z_mm"] - p["mouth_above_axis_mm"]
+    contour = [e for e in context["levels"]["crown"] if e < floor - 1e-9]
+    strips = context["built"]["crown_side_strips"]
+    above = [e for e in contour if e - stock >= g["tab_half_t"]]
+    assert above
+    assert sorted({s["e"] for s in strips}) == sorted(above)
+    for s in strips:
+        reach = math.sqrt(g["rod_r"] ** 2 - (s["e"] - stock) ** 2)
+        assert abs(s["x_wall"]) == pytest.approx(p["window_half_mm"] - r6)
+        assert abs(s["x_in"]) == pytest.approx(reach + stock + r6)
+        assert s["x_wall"] * s["x_in"] > 0.0
+    assert len(strips) == 2 * len(above)
+
+
 def test_every_jaw_keep_out_keeps_the_shops_jaw_floor(context) -> None:
     # _gcode applies the shop's 1.0 mm jaw clearance only to the shapes it
     # reads as jaws: every jaw box the recipe declares is one, and no support.
@@ -489,7 +569,10 @@ def test_the_window_raster_never_cuts_climb(context, tmp_path, side) -> None:
     job = next(
         j for j in context["jobs"] if j["frame"] == side and j["tool"] == "em-quarter"
     )
-    program = _gcode.read_program(tmp_path / f"{'dt-pinion-lever-01-top-rough' if side == 'top' else 'dt-pinion-lever-05-crown-rough'}.nc")
+    program = _gcode.read_program(
+        tmp_path
+        / f"{'dt-pinion-lever-01-top-rough' if side == 'top' else 'dt-pinion-lever-05-crown-rough'}.nc"
+    )
     cuts = [
         e
         for e in _gcode.engagements(program, job["stock"], context["cutters"]["r6"])
@@ -573,7 +656,8 @@ def test_the_tip_face_beside_the_tab_is_cut_but_for_the_small_corner(
     # What the 1/8 in end mill takes: the 1/4 in end mill's corner outside
     # its own on the face.
     taken = {
-        (x, y, e) for x, y, e in before
+        (x, y, e)
+        for x, y, e in before
         if y - g["tip_y"] < r5
         and math.hypot(abs(x) - tab - r5, y - g["tip_y"] - r5) <= r5 - TOL_MM
     }
@@ -716,7 +800,7 @@ def _seed(ctx: dict, key: str, pick, change, last: bool = False) -> dict:
             lambda line: line.startswith("G1 Z"),
             lambda line: "G1 Z-8.200 F{feed}",
             False,
-            "keep_out",
+            "holes",
         ),
         # The bore's floor circle run the other way round: a climb cut.
         (

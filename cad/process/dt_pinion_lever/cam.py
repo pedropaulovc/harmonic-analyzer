@@ -540,10 +540,14 @@ def _outline(
             return [_join(right, _mirror(right))]
         # Down the rod's side to the side tab, and on from its other side.
         mid = g["mid_y"]
-        if not meet < mid - gap and mid + gap < end_y:
+        if not (meet < mid - gap and mid + gap < end_y):
             raise ValueError("the side tabs' cutter gap meets the hub or the tip")
         right += [("L", (side_x, mid + gap))]
-        lower = [("P", (side_x, mid - gap)), ("L", (side_x, meet)), ("A", back, (0.0, 0.0), True)]
+        lower = [
+            ("P", (side_x, mid - gap)),
+            ("L", (side_x, meet)),
+            ("A", back, (0.0, 0.0), True),
+        ]
         return [right, lower, _mirror(lower), _mirror(right)]
     start = (side_x, meet)
     if tabs:
@@ -597,6 +601,7 @@ def _rough(
     stock: float,
     stepover: float,
     raster: bool,
+    strips: list[dict[str, float]] | None = None,
 ) -> int:
     """Clear the window round the part in ``levels``: at each (with
     ``raster``) passes along the rod (model Y) on :func:`raster_lines`, through
@@ -606,8 +611,15 @@ def _rough(
     part at the stock. Every span runs the way that cuts its line's steel
     side conventional (clockwise round it in model terms: +y with the steel
     at +x, -y with it at -x), the cutter lifted and brought back over the
-    next start. ``e_top``: the stock's top on this side (the first level
-    plunges from it). Returns the spans cut."""
+    next start. Without ``raster`` (the crown side below Setup 2's window
+    floor, cleared but for the tabs' strips): at each level above the tabs,
+    before the contour, a slot along each side tab's strip, centred on it
+    (the strip, the tab and its stock, narrower than the cutter), from the
+    window's wall in to the contour, entered at the plunge feed through what
+    the level above left; the contour then crosses the strip cut away, and
+    the rod widening down the levels never sets its outer edge on standing
+    steel. ``strips`` collects those slots. ``e_top``: the stock's top on
+    this side (the first level plunges from it). Returns the spans cut."""
     half_w, back, front = window
     y_lo, y_hi = -back + r, front - r
     grow = stock + r
@@ -642,6 +654,21 @@ def _rough(
                     w.path(path)
                     w.up()
                     spans += 1
+        if not raster and not lever.tabs_at(probe):
+            inner = lever.rod_reach(probe) + grow
+            for sign in (1.0, -1.0):
+                x_wall = sign * (half_w - r)
+                w.over(x_wall, lever.g["mid_y"])
+                w.down(e, cleared)
+                w.path(
+                    [
+                        ("P", (x_wall, lever.g["mid_y"])),
+                        ("L", (sign * inner, lever.g["mid_y"])),
+                    ]
+                )
+                w.up()
+                if strips is not None:
+                    strips.append({"e": e, "x_wall": x_wall, "x_in": sign * inner})
         for path in _outline(lever, side, probe, stock, r, rod=True):
             path = w.conventional(path)
             w.over(*path[0][1])
@@ -913,27 +940,41 @@ def _root(
     lever: Lever,
     w: Writer,
     levels: list[float],
+    walls: list[float],
+    cleared: float,
     r5: float,
     r6: float,
     rb: float,
     overlap: float,
 ) -> tuple[list[dict[str, float]], list[dict[str, float]]]:
     """The rod's root with the 1/8 in end mill in fine levels, ``levels``
-    from the lowest roughing level over the rod (it left a step standing
-    there) down past the axis plane, each side in turn, every level
-    conventional: in from past where the 1/4 in end mill's arc began on the
-    hub's wall, round the wall and along the rod's side to past where the
-    ball's last pass touched it, then up, back over the next level's start
-    and down to it. The rod and the hub's wall meet at the cutter's radius.
-    Then, at each level on or over the rod's top, the crest: an arc round the
-    hub's wall from one side's cut over the rod to the other's, taking the
-    cusp of the wall's corner the two sides' passes leave between them over
-    the rod's top. Returns the side passes and the crest arcs."""
+    from the lowest roughing level over the rod (``cleared``: it left a step
+    standing there) down past the axis plane, each side in turn, every level
+    conventional: in from past where the 1/4 in end mill's wall arc began on
+    the hub's wall (``walls``: its levels; the first at or below the level
+    cleared the wall down past it from there round), round the wall and
+    along the rod's side to past where the ball's last pass touched it, then
+    up, back over the next level's start and down to it, through the air to
+    the level above and on at the plunge feed. The rod and the hub's wall
+    meet at the cutter's radius. Then, at each level on or over the rod's
+    top, the crest: an arc round the hub's wall from one side's cut over the
+    rod to the other's, taking the cusp of the wall's corner the two sides'
+    passes leave between them over the rod's top. Returns the side passes
+    and the crest arcs."""
     g = lever.g
     rod_r, hub_r = g["rod_r"], g["hub_r"]
     big = hub_r + r5
+
+    def wall_start(e: float) -> float:
+        """The angle the 1/4 in end mill's arc began at, at ``e``, its side
+        on the rod's side (on the rod's top, x = 0, where it stands no
+        higher)."""
+        x6 = lever.rod_reach(e) + r6
+        return math.atan2(math.sqrt((hub_r + r6) ** 2 - x6 * x6), x6)
+
     out = []
     for sign in (1.0, -1.0):
+        above = cleared
         for e in levels:
             half = lever.rod_reach(e)
             side_x = half + r5
@@ -944,9 +985,16 @@ def _root(
             x_ball = (rod_r + rb) * math.sin(phi)
             y_ball = math.sqrt((hub_r + rb) ** 2 - x_ball * x_ball) + BALL_SHORT_MM
             y_start = max(y_ball, meet) + overlap
-            # The 1/4 in end mill's arc began where its side met the rod.
-            x6 = half + r6
-            a6 = math.atan2(math.sqrt((hub_r + r6) ** 2 - x6 * x6), x6) - overlap / big
+            # Past where the 1/4 in end mill's arc began at this height and
+            # at the first of its wall levels at or below it, where that ran
+            # beside the rod (the 1/8 in end mill there stands inside a
+            # circle it swept down past e; over the rod it swept the whole
+            # circle).
+            e_wall = max(x for x in walls if x <= e + 1e-9)
+            a6 = wall_start(e)
+            if lever.rod_reach(e_wall) > 0.0:
+                a6 = min(a6, wall_start(e_wall))
+            a6 -= overlap / big
             path = [
                 ("P", (side_x, y_start)),
                 ("L", (side_x, meet)),
@@ -956,11 +1004,19 @@ def _root(
                 path = _mirror(path)
             path = w.conventional(path)
             w.over(*path[0][1])
-            w.down(e)
+            w.down(e, above)
             w.path(path)
             w.up()
+            above = e
             out.append(
-                {"e": e, "x": sign * side_x, "y_start": y_start, "meet": meet, "a6": a6}
+                {
+                    "e": e,
+                    "x": sign * side_x,
+                    "y_start": y_start,
+                    "meet": meet,
+                    "a6": a6,
+                    "e_wall": e_wall,
+                }
             )
     # Over the top each side's pass stands at x = r5 (the rod is no wider):
     # the arcs start and end overlap inside those passes' cut.
@@ -974,7 +1030,7 @@ def _root(
             ]
         )
         w.over(*path[0][1])
-        w.down(e)
+        w.down(e, e)
         w.path(path)
         w.up()
         crest.append({"e": e, "a_end": a_end, "radius": big})
@@ -1335,6 +1391,7 @@ def context(
                 stock,
                 p["rough_stepover_mm"],
                 False,
+                built.setdefault("crown_side_strips", []),
             )
             built["crown_rough"] = spans
         lines[f"{side}_rough"] = w.lines
@@ -1364,7 +1421,15 @@ def context(
         # The root starts under the lowest roughing level over the rod.
         root_from = _levels(over_rod, rod_r, p["root_level_max_mm"])[:-1]
         built[f"{side}_root"], built[f"{side}_root_crest"] = _root(
-            lever, w, root_from + levels_root, r5, r6, rb, p["root_overlap_mm"]
+            lever,
+            w,
+            root_from + levels_root,
+            wall_top if side == "top" else wall_crown,
+            over_rod,
+            r5,
+            r6,
+            rb,
+            p["root_overlap_mm"],
         )
         lines[f"{side}_root"] = w.lines
         w = writer(side)
@@ -1505,7 +1570,9 @@ def context(
                 2 * r5,
                 rpm5,
                 feed5,
-                feed5,
+                # Into metal at the 1/4 in end mill's plunge feed: at the
+                # same 2800 rpm, .001 in/rev, a third of its own .003.
+                plunge6,
                 [
                     (f"{side}_root", "the rod's root"),
                     (f"{side}_tip_tab", "the rod's tip face beside the tab"),
@@ -1647,6 +1714,16 @@ def context(
                     }
                 )
             upper = e
+        # Below the axis plane a flat cutter must stay clear of the rod's
+        # widest: its full width shadows everything under it.
+        boxes.append(
+            {
+                "name": "the rod's shadow below its axis",
+                "x": xs,
+                "y": [_r(-rod_r), _r(rod_r)],
+                **band(w, -2 * rod_r, 0.0),
+            }
+        )
         return boxes
 
     def part_circles(side: str) -> list[dict[str, Any]]:
@@ -1686,7 +1763,14 @@ def context(
             "circles": part_circles(side),
         }
         for program, tool, rpm, radius, shapes, depth in (
-            (PROGRAM_NAMES[side]["rough"], "em-quarter", rpm6, r6, flat_shapes, rough_floor),
+            (
+                PROGRAM_NAMES[side]["rough"],
+                "em-quarter",
+                rpm6,
+                r6,
+                flat_shapes,
+                rough_floor,
+            ),
             (
                 ball_prog,
                 "ball",
@@ -1817,7 +1901,10 @@ def context(
                     for b in built[f"{side}_{key}"]
                 ],
             ),
-            (PROGRAM_NAMES[side]["root"], [w.xy(b["x"], 0.0)[1] for b in built[f"{side}_root"]]),
+            (
+                PROGRAM_NAMES[side]["root"],
+                [w.xy(b["x"], 0.0)[1] for b in built[f"{side}_root"]],
+            ),
         ):
             for sign in (-1.0, 1.0):
                 mine = [s for s in stations if s * sign > 1e-6]
@@ -1858,23 +1945,14 @@ def context(
             "holes",
             {"centres": [list(bore_xy), list(ref_xy)], "z_bottom": _r(spot_z)},
         ],
-        # The F drill's two holes end at two depths (check_holes takes one):
-        # the reference hole is the section's deepest point, and nothing on
-        # the bore's axis reaches below its drill point (a point shape, the
-        # drill's point within 0.1 of it).
+        # The F drill's two holes, each to its own depth: the bore to its
+        # drill point, the reference hole through.
         [
             f"{holes}@1",
-            "keep_out",
+            "holes",
             {
-                "radius": 0.1,
-                "circles": [
-                    {
-                        "name": "the bore below its drill point",
-                        "centre": list(bore_xy),
-                        "radius": 0.0,
-                        "z_top": _r(drill_tip),
-                    }
-                ],
+                "centres": [[*bore_xy, _r(drill_tip)], [*ref_xy, _r(ref_tip)]],
+                "z_bottom": _r(ref_tip),
             },
         ],
         [f"{holes}@1", "depth", {"z_min": _r(ref_tip)}],
