@@ -191,8 +191,8 @@ requirement(
             ("BORE_DIA_MIN", "BORE_DIA_MAX"),
         ),
         "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
-        "thru": (True, ("BORE_CALLOUT",)),
-        "process": ("ream", ("BORE_CALLOUT",)),
+        "thru": (True, (("pd_rack_pinion_callouts", "BORE_CALLOUT"),)),
+        "process": ("ream", (("pd_rack_pinion_callouts", "BORE_CALLOUT"),)),
         # Datum A, flagged on the bore; TOOTH SPACE RUNOUT reads TO A.
         "datum": ("A", (("draw_pd_rack_pinion", "build"), "TOOTH_SPACE_CALLOUT")),
         # The front entry's .010 X 45° chamfer, a field of the bore it breaks.
