@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 150 px/in, from the front (looking +Y, X right, Z up): T018's blank and neck on the axis, the .002 feeler blade on the outside's top; the cutter edge-on beside the gear, its centre .85 toward the viewer, a tooth's lower flat side on the feeler blade; its central plane D/2 + .002 + w/2 over the axis. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 320: Z0 from a tooth's flat side on the gear's outside (T018; to scale, 150 px/in)</text>
+  <text class="title" x="20" y="22">Op 320: Z0 from a tooth's flat side on the gear's outside (the 18-tooth gear shown; to scale, 150 px/in)</text>
   <rect class="part-kept" x="267.50" y="283.12" width="150.00" height="93.75"/>
   <rect class="part-kept" x="417.50" y="316.50" width="82.50" height="27.00"/>
   <rect class="part-kept" x="500.00" y="298.85" width="60.00" height="62.31"/>

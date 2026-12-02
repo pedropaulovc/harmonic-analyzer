@@ -39,9 +39,9 @@ IN = 25.4
 P = PLAN["parameters"]
 TEETH = tuple(spec.CONFIGURATION_TEETH)
 # The BS-0's plates (machines.toml machines.bs-0) and TL-01's circles; its
-# direct plate's notches.
+# direct plate's holes.
 PLATES = {"A": (15, 16, 17, 18, 19, 20), "B": (21, 23, 27, 29, 31, 33), "C": (37, 39, 41, 43, 47, 49), "TL-01": (24, 51, 57)}
-DIRECT_NOTCHES = 24
+DIRECT_HOLES = 24
 
 
 # A row of the table 'Gears': "<piece>. Outside Ø<aim>, band <lo>–<hi>. #<n> cutter; a tooth: <index>[; first
@@ -197,7 +197,7 @@ def test_the_cutters_index_first_index_and_pins_are_the_gears() -> None:
         lo, hi = (v / IN for v in spec.over_pins_limits_mm(n))
         assert _band(row["w"]) == pytest.approx((lo, hi), abs=0.00006), n
         assert spec.over_pins_pin_dia_mm(n) == pytest.approx(0.040 * IN, abs=0.001)
-        # "1 turn + 5 holes, 15 circle (A)" / "20 holes, 21 circle (B)" / "1 notch, 24 notches (direct plate)"
+        # "1 turn + 5 holes, 15 circle (A)" / "20 holes, 21 circle (B)" / "1 hole, 24 holes (direct plate)"
         text, plate = row["index"].rsplit(" (", 1)
         plate = plate.rstrip(")")
         parts = text.split(", ")
@@ -206,7 +206,7 @@ def test_the_cutters_index_first_index_and_pins_are_the_gears() -> None:
         turns = int(moves[0].split()[0]) if len(moves) == 2 else 0
         holes = int(moves[-1].split()[0])
         if plate == "direct plate":
-            assert circle == DIRECT_NOTCHES and turns == 0 and Fraction(holes, circle) == Fraction(1, n), n
+            assert circle == DIRECT_HOLES and turns == 0 and Fraction(holes, circle) == Fraction(1, n), n
             continue
         assert circle in PLATES[plate], n
         assert Fraction(turns) + Fraction(holes, circle) == Fraction(40, n), n

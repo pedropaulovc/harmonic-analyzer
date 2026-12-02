@@ -737,12 +737,12 @@ rpm = 108
 feed = "1.4 in/min"
 fluid = "mill_hss"
 # Drills for the two split bushes that hold T012 and T018 while their
-# parted faces are faced: L (.290) for T012's Ø.2896-.2916, 7/16 for T018's
-# Ø.4144-.4164 (no drill in the index lands within the slit's closing of
-# T018's tips but 27/64, whose shank is kept as a winding mandrel). C360
-# drilling row, 160 ft/min (pd.toml).
-[settings.lathe-drill-l-c360]
-tool = "drill-l"
+# sawn ends are faced: M (.295) for T012's Ø.2896-.2916 (its slit closes
+# .010), 7/16 for T018's Ø.4144-.4164 (no drill in the index lands within
+# the slit's closing of T018's tips but 27/64, whose shank is kept as a
+# winding mandrel). C360 drilling row, 160 ft/min (pd.toml).
+[settings.lathe-drill-m-c360]
+tool = "drill-m"
 material = "lathe-c360"
 sfm = 160
 feed = "tailstock quill by hand, steady; back out to clear chips every 1/4 in"

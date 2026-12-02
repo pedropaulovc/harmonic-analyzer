@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 220 px/in, from above, in section: the P1 blade (.0625 wide) with its tailstock-side face at Z-.3234, plunged from the operator's side through to the reamed bore; its feed arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
-  <text class="title" x="20" y="22">Op 70: the blade's tailstock-side face at Z-.3234 (T036; to scale, 220 px/in)</text>
+  <text class="title" x="20" y="22">Op 70: the blade's tailstock-side face at Z-.3234 (the 1-1/8 piece shown; to scale, 220 px/in)</text>
   <rect class="part-kept" x="20.00" y="91.25" width="445.40" height="247.50"/>
   <rect class="part-kept" x="465.40" y="128.81" width="94.60" height="172.37"/>
   <rect class="clamp" x="378.00" y="46.25" width="50.00" height="45.00"/>

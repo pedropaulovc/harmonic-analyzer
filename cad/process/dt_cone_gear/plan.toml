@@ -73,10 +73,10 @@
 #   the jaw face is S (calipers' depth rod) + the width behind X0.
 # - Depth from W over two Ø.040 pins in opposite spaces, the first run .004
 #   shallow; the opposite space is 20 crank turns away on every plate-indexed
-#   gear, 12 notches on the direct plate (T012, T024). Moving the cutter in
+#   gear, 12 holes on the direct plate (T012, T024). Moving the cutter in
 #   by d sinks each pin by d, so W falls by 2d: gain .5.
-# - Indexing as prechips selects it: the direct 24-notch plate wherever it
-#   divides the gear (T012 2 notches, T024 1), plate circles for the rest.
+# - Indexing as prechips selects it: the direct 24-hole plate wherever it
+#   divides the gear (T012 2 holes, T024 1), plate circles for the rest.
 #   Each mill setup's printed Index line is its first gear's (T012, T024,
 #   T030); the table 'Gears' gives every gear's.
 # - The tool length offset: the 3D probe's `M6 T99` sets one; console `G49`
@@ -85,7 +85,7 @@
 # - T012 and T018: indicated .0005 on the outside (turned with the bore),
 #   the teeth then read with a pin in every space: the readings within
 #   .0010, so the drawing's .0015 TIR to the bore holds with the .0005.
-#   Their split bushes are drilled (L, 7/16) and slit: no boring bar on
+#   Their split bushes are drilled (M, 7/16) and slit: no boring bar on
 #   record enters a .29 or .42 bore. The bore edges: T012's drawing gives
 #   .005-.008; T018's only the general .010 at most.
 # - The 48DP feeds: 4.0 in/min at 323 rpm on C360 (.0010 a tooth of 12,
@@ -131,9 +131,9 @@ rows = [
 [[notes]]
 title = "Gears"
 rows = [
-  ["T012", "5/8 C675, 2.5 in piece. Outside Ø.2906, band .2896–.2916. #8 cutter; a tooth: 2 notches, 24 notches (direct plate). No collar. W .3116–.3182 over two Ø.040 pins."],
+  ["T012", "5/8 C675, 2.5 in piece. Outside Ø.2906, band .2896–.2916. #8 cutter; a tooth: 2 holes, 24 holes (direct plate). No collar. W .3116–.3182 over two Ø.040 pins."],
   ["T018", "5/8 C675, 2.5 in piece. Outside Ø.4154, band .4144–.4164. #6 cutter; a tooth: 2 turns + 4 holes, 18 circle (A). No collar. W .4376–.4446 over two Ø.040 pins."],
-  ["T024", "5/8 C675, 1.5 in piece. Outside Ø.5402, band .5392–.5412. #5 cutter; a tooth: 1 notch, 24 notches (direct plate). Collar TL-08. W .5632–.5704 over two Ø.040 pins."],
+  ["T024", "5/8 C675, 1.5 in piece. Outside Ø.5402, band .5392–.5412. #5 cutter; a tooth: 1 hole, 24 holes (direct plate). Collar TL-08. W .5632–.5704 over two Ø.040 pins."],
   ["T030", "3/4 C360, 1.5 in piece. Outside Ø.6586, band .6576–.6596. #4 cutter; a tooth: 1 turn + 5 holes, 15 circle (A); first index 10 holes. Collar Ø.50. W .6820–.6961 over two Ø.040 pins."],
   ["T036", "1-1/8 C360, the 3 in bar. Outside Ø.7835, band .7825–.7845. #3 cutter; a tooth: 1 turn + 2 holes, 18 circle (A); first index 10 holes. Collar Ø.50. W .8073–.8219 over two Ø.040 pins."],
   ["T042", "1-1/8 C360, the 3 in bar. Outside Ø.9083, band .9073–.9093. #3 cutter; a tooth: 20 holes, 21 circle (B); first index 10 holes. Collar Ø.50. W .9323–.9469 over two Ø.040 pins."],
@@ -251,10 +251,10 @@ bar_tir_in = 0.0005
 bar_tir_mm = 0.0127
 pins_spread_in = 0.001
 pins_spread_mm = 0.0254
-# Setup 9: the split bushes, 3/4 C360, .45 long; T012's drilled L, T018's
-# 7/16 and slotted .07 wide (two hacksaw cuts) so it closes .021 on the
-# Ø.4164 tips; T012's one .03 cut closes .010 on .290-.2916. The gear stands
-# .13 out of the bush's face: the .1066 to face off and the filed stub.
+# Setup 9: the split bushes, 3/4 C360, .45 long; T018's 7/16 and slotted
+# .07 wide (two hacksaw cuts) so it closes .021 on the Ø.4164 tips; T012's
+# M (.295) with one .03 cut, closing .010 on its Ø.2896-.2916. The gear
+# stands .13 out of the bush's face: the .1066 to face off and the stub.
 bush_len_in = 0.45
 bush_out_in = 0.6
 bush_out_mm = 15.24
@@ -378,9 +378,9 @@ name = ".0615 reamer"
 ref = "reamer-0615"
 
 [[tools]]
-id = "drill-l"
-name = "L drill"
-ref = "drill-l"
+id = "drill-m"
+name = "M drill"
+ref = "drill-m"
 
 [[tools]]
 id = "drill-716"
@@ -762,7 +762,7 @@ speed_kind = "other"
 tool = "broach"
 drilling = "none"
 sizing = "other"
-instruction = "{{fluid.tap}} on the broach's teeth. The broach into the bushing's slot, pilot end down, teeth toward the slot's open side, square to the face. Press it through in one steady pass, no shim; never draw it back up through the cut. Catch it below. Bushing out; brush the chips out."
+instruction = "{{fluid.tap}} on the broach's teeth. The broach into the bushing's slot, pilot end down, teeth toward the slot's open side, square to the face. Press it through in one steady pass, no shim; never draw it back up through the cut. It drops through the press's base hole; pick it up from under the press. Bushing out; brush the chips out."
 feed = "arbor press lever, steady"
 inspection = "Calipers' inside jaws from the bore's far wall to the keyway's floor: T {{cad.keyway_t_min_in:.4dot}}–{{cad.keyway_t_max_in:.4dot}}. The key MHA-DT-VN-71 slides through the keyway by the fingers, with no rock. Out of band, the key refused or rocking: scrap; a new blank from Setup 2."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.keyway_t_band_mm}}" }]
@@ -786,7 +786,7 @@ uses = ["feelers"]
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the 2.5 in C675 piece, {{process.s6_out_in:.2dot}} in out of the jaw fronts (rule), the rest in the jaws; no tailstock. Each piece in turn: T012's, then T018's. The gear's outside is turned in one step and the neck in steps toward the chuck, each step finished before the next, so the uncut bar is always between the cut and the jaws. Never a pass back over a finished step."
 datum = "Z0 (carriage DRO) the end faced in Op 210: the gear's free face. The outside, bore and neck are cut in this one chucking."
-diagram = { file = "diagrams/barend.svg", alt = "To scale, from above: the 2.5 in piece {{process.s6_out_in:.2dot}} in out of the 3-jaw; the gear's outside from Z0 to Z-.40, the .0615 bore, the groove at Z-{{process.part_z_in:.4dot}} and the Ø{{process.neck_in:.2dot}} neck to Z-{{process.neck_end_in:.2dot}}; the AR tool at the neck's end." }
+diagram = { file = "diagrams/barend.svg", alt = "To scale, from above: the 2.5 in piece {{process.s6_out_in:.2dot}} in out of the 3-jaw; the gear's outside from Z0 to Z-{{process.bar_turn_in:.4dot}}, the .0615 bore, and the Ø{{process.neck_in:.2dot}} neck to Z-{{process.neck_end_in:.4dot}}; the AR tool at the neck's last step, its feed toward the chuck arrowed." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.piece_min_dia_mm}}", stock_diameter_mm = "{{process.piece_min_dia_mm}}", stickout_mm = "{{process.s6_out_mm}}", minimum_diameter_mm = "{{process.neck_mm}}", support = "none", load_diameter_mm = "{{process.piece_min_dia_mm}}" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{process.s6_chuck_z_mm}}" }
 
@@ -904,7 +904,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_out_mm}}"], clamp_mm = [0, "{{process.bar_grip_mm}}"], section_mm = { diameter = "{{process.bar_beam_eq_mm}}" } }
 
 [[setups.operations]]
-instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X, level. T012: direct indexing, the worm out of mesh, the plunger in a notch of the 24-notch direct plate. T018: the worm in mesh, plate A on, the index pin in the 18-hole circle, the sector arms set to one tooth (table 'Gears')."
+instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X, level. T012: direct indexing, the worm out of mesh, the plunger in a hole of the 24-hole direct plate. T018: the worm in mesh, plate A on, the index pin in the 18-hole circle, the sector arms set to one tooth (table 'Gears')."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -952,7 +952,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-01-bar-end: space 1, a rough pass and the finish pass. Unlock, index to the opposite space (T012: 12 notches; T018: 20 crank turns), lock; run it again. Spindle stopped: a Ø.040 pin in each, the micrometer over them, rocked for the most: W (about .008 over the table's band: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
+instruction = "Run dt-cone-gear-01-bar-end: space 1, a rough pass and the finish pass. Unlock, index to the opposite space (T012: 12 holes; T018: 20 crank turns), lock; run it again. Spindle stopped: a Ø.040 pin in each, the micrometer over them, rocked for the most: W (about .008 over the table's band: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
 diagram = { file = "diagrams/pins.svg", alt = "To scale: a gear end-on with two opposite spaces cut, a Ø.040 pin in each, the micrometer's faces over the pins reading W." }
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [
@@ -1026,12 +1026,12 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 19.05, stock_diameter_
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
-tool = "drill-l"
+tool = "drill-m"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "The bushes, one at a time: face the piece's end (AR tool), spot it (No. 3 centre drill), drill .60 deep: L for T012's, 7/16 for T018's (Op 400). Part a {{process.bush_len_in:.2dot}} length off (P1 blade). Hacksaw one slit through one side along its length: T012's one cut; T018's two side by side, .07 wide. Mark each with its gear."
-settings = "lathe-drill-l-c360"
-cut_diameter_mm = 7.366
+instruction = "The bushes, one at a time: face the piece's end (AR tool), spot it (No. 3 centre drill), drill .60 deep: M for T012's, 7/16 for T018's (Op 400). Part a {{process.bush_len_in:.2dot}} length off (P1 blade). Hacksaw one slit through one side along its length: T012's one cut; T018's two side by side, .07 wide. Mark each with its gear."
+settings = "lathe-drill-m-c360"
+cut_diameter_mm = 7.493
 hole_depth_mm = 15.24
 peck = "none"
 
@@ -1090,7 +1090,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.round_out_mm}}"], clamp_mm = [0, "{{process.round_grip_mm}}"], section_mm = { diameter = "{{process.round_seat_mm}}" } }
 
 [[setups.operations]]
-instruction = "The BS-0 as Op 280, set for direct indexing: the worm out of mesh, the plunger in a notch of the 24-notch direct plate (one tooth: one notch)."
+instruction = "The BS-0 as Op 280, set for direct indexing: the worm out of mesh, the plunger in a hole of the 24-hole direct plate (one tooth: one hole)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1146,7 +1146,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-02-round-arbor: space 1. Unlock, the plunger out, the spindle on by hand 12 notches (the opposite space), plunger in, lock; run it again. Spindle stopped: the Ø.040 pins in the two, W over them (about .5748: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
+instruction = "Run dt-cone-gear-02-round-arbor: space 1. Unlock, the plunger out, the spindle on by hand 12 holes (the opposite space), plunger in, lock; run it again. Spindle stopped: the Ø.040 pins in the two, W over them (about .5748: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [
   { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_round_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_c675_mm_min}}", stations_mm = "{{process.round_station_mm}}" },
@@ -1154,7 +1154,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over .5704: `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − .5668)>`. Run the file here; 12 notches to the first space, run; 12 notches back; read W again. Still over: Op 510 again. W .5632–.5704: on to Op 520. Under .5632: scrap; a new blank from Setup 3."
+instruction = "If W is over .5704: `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − .5668)>`. Run the file here; 12 holes to the first space, run; 12 holes back; read W again. Still over: Op 510 again. W .5632–.5704: on to Op 520. Under .5632: scrap; a new blank from Setup 3."
 inspection = "W .5632–.5704."
 gauge_checks = [{ gauge = "micrometers", band_mm = [14.30528, 14.48816] }]
 
@@ -1163,7 +1163,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Index one tooth (one notch, always the same way) and run the file, space after space, tallying each, round to space 1 again: 24 spaces. Then nut and collar off; the gear off the arbor."
+instruction = "Index one tooth (one hole, always the same way) and run the file, space after space, tallying each, round to space 1 again: 24 spaces. Then nut and collar off; the gear off the arbor."
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [
   { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_round_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_c675_mm_min}}", stations_mm = "{{process.round_station_mm}}" },
@@ -1265,7 +1265,7 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "Index one tooth (table 'Gears', the crank always the same way) and run the file, space after space, tallying each, round to space 1 again: as many spaces as the gear has teeth."
-diagram = { file = "diagrams/index.svg", alt = "A plate circle with the sector arms (T018 shown, the 18-hole circle): the pin moves from the first arm's hole to the second's, then the arms are swung on." }
+diagram = { file = "diagrams/index-keyed.svg", alt = "Plate A's 15-hole circle with the sector arms taking in 6 holes: a 30-tooth gear's tooth is 1 turn and 5 holes; the arms are swung on after each move." }
 settings = "gear-cutter-48dp-c360"
 milling_cuts = [
   { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_keyed_mm}}", rpm = 323, feed_mm_min = "{{process.cutter_feed_c360_mm_min}}", stations_mm = "{{process.keyed_station_mm}}" },

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 500 px/in, from above in section through the axis: the end of T018's piece, its outside Ø.4154 to Z-.40; the #53 drill from the tailstock at the end of its cut, .45 deep, past Z-.40, where the gear is sawn off; its feed arrowed. -->
+  <!-- Hand picture, to scale at 500 px/in, from above in section through the axis: the end of T018's piece, its outside Ø.4154 to Z-.4000; the #53 drill from the tailstock at the end of its cut, .45 deep, past Z-.4000, where the gear is sawn off; its feed arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Op 240: the #53 drill at .45 on the quill (to scale, 500 px/in)</text>
   <rect class="part-kept" x="20.00" y="43.75" width="250.00" height="312.50"/>
@@ -9,7 +9,7 @@
   <line class="centre-line" x1="10.00" y1="200.00" x2="750.00" y2="200.00"/>
   <line class="arrow" x1="720.00" y1="250.00" x2="670.00" y2="250.00"/>
   <text class="label" x="660.0" y="254.0" text-anchor="end">feed</text>
-  <text class="label" x="330.0" y="385.0">Z-.40, the gear's end</text>
+  <text class="label" x="330.0" y="385.0">Z-.4000, the gear's end</text>
   <line class="leader" x1="332.00" y1="371.00" x2="272.00" y2="301.85"/>
   <circle class="leader-dot" cx="272.00" cy="301.85" r="2.00"/>
   <text class="label" x="560.0" y="70.0">#53 drill</text>

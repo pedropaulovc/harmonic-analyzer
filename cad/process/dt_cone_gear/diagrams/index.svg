@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
   <!-- Hand picture, not to scale: plate A's 18-hole circle, the crank's index pin in one hole, the sector arms taking in 5 holes (4 hole spaces): T018's tooth is 2 full turns and 4 holes; the arms are swung on after each move. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Ops 360 and 630: indexing one tooth on a plate circle (T018 shown: 2 turns + 4 holes)</text>
+  <text class="title" x="20" y="22">Op 360: indexing one tooth on a plate circle (T018 shown: 2 turns + 4 holes)</text>
   <circle class="fixture-plate" cx="380.00" cy="220.00" r="180.00"/>
   <circle class="holes" cx="380.00" cy="70.00" r="6.00"/>
   <circle class="holes" cx="431.30" cy="79.05" r="6.00"/>
