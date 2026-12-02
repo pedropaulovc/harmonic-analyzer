@@ -97,6 +97,7 @@ KEEP_EDGE_FINDER: dict[str, dict[str, str]] = {
 # probe cannot set that zero}}.
 # A saw's file loads no tool, so the saw is zeroed on its own tooth.
 _SAW_TOOTH = "the slitting saw is the tool and its file loads none: its own tooth is zeroed on the face, which the probe cannot stand in for"
+_GEAR_CUTTER = "the Z0 is the gear cutter's central plane, set by its tooth's flat side and the miked width w: the tool setter reads a tool's lowest point, not a disc cutter's plane, and the file loads no tool, so a tooth touches the work or the arbor on the leaf"
 _SAW = "the Z0 is set at the slitting saw's own lower face, which the tool setter cannot measure, so the saw itself touches the work on the leaf"
 KEEP_HAND_Z: dict[str, dict[str, str]] = {
     "ch_amplitude_bar": {
@@ -107,6 +108,11 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
     },
     "dt_cone_tip_block": {
         "until a .002 leaf just drags under that tooth on W (the file loads no tool: the saw itself is zeroed); `G10 L20 P1 Z<the E-to-W reading taken before clamping + .0020>`.": _SAW_TOOTH,
+    },
+    "dt_cone_gear": {
+        "until a {{process.leaf_in:.3dot}} feeler blade just drags between that tooth's lower flat side and the outside's top: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + w/2>`": _GEAR_CUTTER,
+        "until the {{process.leaf_in:.3dot}} feeler blade just drags between the tooth's lower flat side and the seat's top: `G10 L20 P1 Z<G/2 + {{process.leaf_in:.4dot}} + w/2>`": _GEAR_CUTTER,
+        "until the {{process.leaf_in:.3dot}} feeler blade just drags between the tooth's lower flat side and the neck's top: `G10 L20 P1 Z<N/2 + {{process.leaf_in:.4dot}} + w/2>`": _GEAR_CUTTER,
     },
     "dt_cone_tip_gear": {
         "until a {{process.leaf_in:.3dot}} feeler blade just drags between the bar's cutting end and the crest: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + H − {{process.bit_radius_in:.4dot}}>`": "the Z0 is the fly cutter bit's axis, the form's centreline, inside the bar's cross hole: the tool setter cannot measure a fly cutter's bit and its file loads no tool, so the bar's own end is touched on the work and the bit's height over that end, read with calipers, is added",

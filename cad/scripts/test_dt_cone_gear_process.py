@@ -15,6 +15,7 @@ keyed arbor kit's setup table.
 from __future__ import annotations
 
 import copy
+import re
 import tomllib
 from fractions import Fraction
 from pathlib import Path
@@ -41,9 +42,20 @@ TEETH = tuple(spec.CONFIGURATION_TEETH)
 PLATES = {"A": (15, 16, 17, 18, 19, 20), "B": (21, 23, 27, 29, 31, 33), "C": (37, 39, 41, 43, 47, 49), "TL-01": (24, 51, 57)}
 
 
-def _table(title: str) -> dict[int, list[str]]:
-    rows = next(n["rows"] for n in PLAN["notes"] if n["title"] == title)
-    return {int(r[0][1:]): r for r in rows[1:]}
+# A row of the table 'Gears': "<piece>. Outside Ø<aim>, band <lo>–<hi>. #<n> cutter; a tooth: <index>[; first
+# index <k> holes]. No collar. | Collar <c>. W <lo>–<hi> over two Ø.040 pins."
+GEAR_ROW = re.compile(
+    r"(?P<piece>[^.]+(?:\.\d+)?[^.]*)\. Outside Ø(?P<aim>[\d.]+), band (?P<band>[\d.]+–[\d.]+)\. "
+    r"(?P<cutter>#\d) cutter; a tooth: (?P<index>[^;.]+\([A-Z0-9-]+\))(?:; first index (?P<first>\d+ holes))?\. "
+    r"(?:No collar|Collar (?P<collar>Ø[\d.]+|TL-08))\. W (?P<w>[\d.]+–[\d.]+) over two Ø\.040 pins\."
+)
+
+
+def _gears() -> dict[int, re.Match]:
+    rows = next(n["rows"] for n in PLAN["notes"] if n["title"] == "Gears")
+    table = {int(label[1:]): GEAR_ROW.fullmatch(text) for label, text in rows}
+    assert all(table.values()), [n for n, m in table.items() if not m]
+    return table
 
 
 def _num(text: str) -> float:
@@ -150,40 +162,40 @@ def test_each_groups_plunge_is_its_deepest_and_its_tip_its_least() -> None:
 
 def test_the_keyed_roots_clear_their_collars() -> None:
     collar = {"Ø.50": 0.50, "Ø1.00": 1.00, "Ø1.75": 1.75}
-    rows = _table("Teeth")
+    rows = _gears()
     for n in TEETH:
         if not spec.keyed(n):
             continue
         root = spec.outside_dia_mm(n) / IN - 2 * spec.stock_form_profile(n).plunge_mm / IN
-        assert collar[rows[n][4]] < root - 0.02, n
+        assert collar[rows[n]["collar"]] < root - 0.02, n
 
 
 def test_the_turned_outsides_are_the_drawings() -> None:
-    rows = _table("Blanks: the turned outside")
+    rows = _gears()
     assert sorted(rows) == sorted(TEETH)
     for n in TEETH:
         od = spec.outside_dia_mm(n) / IN
-        lo, hi = _band(rows[n][3])
+        lo, hi = _band(rows[n]["band"])
         assert (lo, hi) == pytest.approx((od - 0.002, od), abs=0.00006), n
-        assert _num(rows[n][2]) == pytest.approx(od - 0.001, abs=0.00006), n
-        bar = rows[n][1].split()[0]
+        assert _num(rows[n]["aim"]) == pytest.approx(od - 0.001, abs=0.00006), n
+        bar = rows[n]["piece"].split()[0]
         whole, _, frac = bar.partition("-")
         dia = float(Fraction(whole)) + (float(Fraction(frac)) if frac else 0.0) if frac else float(Fraction(whole))
         assert dia > od + 0.03, n
 
 
 def test_the_cutters_index_first_index_and_pins_are_the_gears() -> None:
-    rows = _table("Teeth")
+    rows = _gears()
     assert sorted(rows) == sorted(TEETH)
     first = {r[0]: r[3] for r in kit.SETUP_TABLE_ROWS}
     for n in TEETH:
         row = rows[n]
-        assert row[1] == f"#{spec.stock_form_profile(n).template.cutter_number}", n
+        assert row["cutter"] == f"#{spec.stock_form_profile(n).template.cutter_number}", n
         lo, hi = (v / IN for v in spec.over_pins_limits_mm(n))
-        assert _band(row[5]) == pytest.approx((lo, hi), abs=0.00006), n
+        assert _band(row["w"]) == pytest.approx((lo, hi), abs=0.00006), n
         assert spec.over_pins_pin_dia_mm(n) == pytest.approx(0.040 * IN, abs=0.001)
         # "1 turn + 5 holes, 15 circle (A)" / "20 holes, 21 circle (B)"
-        text, plate = row[2].rsplit(" (", 1)
+        text, plate = row["index"].rsplit(" (", 1)
         plate = plate.rstrip(")")
         parts = text.split(", ")
         circle = int(parts[1].split()[0])
@@ -194,7 +206,7 @@ def test_the_cutters_index_first_index_and_pins_are_the_gears() -> None:
         assert Fraction(turns) + Fraction(holes, circle) == Fraction(40, n), n
         if spec.keyed(n):
             # Half a tooth on the same circle, the kit's first index.
-            half = int(row[3].split()[0])
+            half = int(row["first"].split()[0])
             assert Fraction(half, circle) == Fraction(20, n) - Fraction(20, n).numerator // Fraction(20, n).denominator, n
             assert float(first[f"MHA-DT-03-T{n:03d}"].rstrip("°")) == pytest.approx(180 / n, abs=0.005), n
         # The opposite space is 20 crank turns on every gear.
