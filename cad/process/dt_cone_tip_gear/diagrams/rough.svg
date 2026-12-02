@@ -10,7 +10,7 @@
   <rect class="clamp" x="122.00" y="283.75" width="77.00" height="66.00"/>
   <rect class="fixture-vise" x="67.00" y="50.00" width="55.00" height="330.00"/>
   <line class="centre-line" x1="57.00" y1="215.00" x2="848.00" y2="215.00"/>
-  <path class="fixture-support" d="M642.30 215.00L672.00 193.00L837.00 193.00L837.00 237.00L672.00 237.00Z"/>
+  <path class="part-rest" d="M642.30 215.00L672.00 193.00L837.00 193.00L837.00 237.00L672.00 237.00Z"/>
   <path class="cutter" d="M408.00 234.80L463.00 248.00L463.00 413.00L419.00 413.00Z"/>
   <line class="arrow" x1="402.00" y1="347.00" x2="338.00" y2="347.00"/>
   <text class="label" x="333.0" y="351.0" text-anchor="end">feed toward the chuck</text>
