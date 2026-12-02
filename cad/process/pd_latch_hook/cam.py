@@ -796,7 +796,7 @@ def context(
         levels[-1] = _r(tip)
         return levels
 
-    # ===== HL01_sheet: the flat pattern and the trial strip =====
+    # ===== pd-latch-hook-01-sheet: the flat pattern and the trial strip =====
     em = shop["tools"][_plan_tool(plan, "em-sixteenth")["ref"]]
     dia = em["diameter_mm"]
     r = dia / 2
@@ -898,7 +898,7 @@ def context(
         lines1.append(f"G0 Z{_r(top1 + clear1):.3f}")
     boxes1 = plate_boxes(0.0, 0.0, p["spoil_cut_max_mm"])
 
-    # ===== HL02_former: the die halves =====
+    # ===== pd-latch-hook-02-former: the die halves =====
     e_mod = p["strip_modulus_mpa"]
     y_lo, y_hi = p["strip_yield_min_mpa"], p["strip_yield_max_mpa"]
     y_d = p["former_design_yield_mpa"]
@@ -1311,7 +1311,7 @@ def context(
     )
     channel_mid = [_r((q_out[0] + q_in[0]) / 2), _r((q_out[1] + q_in[1]) / 2)]
 
-    # ===== HL03_holes: the 2X screw holes through the base =====
+    # ===== pd-latch-hook-03-holes: the 2X screw holes through the base =====
     holes_f = f["screw_holes"]
     if (
         holes_f["axis"] != [0.0, 0.0, 1.0]
