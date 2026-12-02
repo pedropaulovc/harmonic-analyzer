@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above, to scale at 165 px/in: land 1 in the 4-jaw over brass shim strips (drawn 5 px thick), the collar's seat .25 from the jaw fronts (process.journal_gap_in), the collar, the journal and the .73 stub beyond toward the tailstock. The chuck, the steady rest's fingers (two of its three drawn) and the dead centre are schematic; the AR tool's insert is its 60° triangle, schematic size. The journal roughed Ø.470, dialed true; the AR tool facing the stub's sawn end. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="20" y="22">Setup 5, Op 180: the AR tool faces the stub's end, the steady rest on the roughed journal (to scale)</text>
+  <rect class="clamp" x="51" y="83.06" width="99" height="46"/>
+  <rect class="clamp" x="51" y="200.94" width="99" height="46"/>
+  <rect class="fixture-vise" x="25" y="63.06" width="26" height="203.88"/>
+  <text class="label-on-clamp" x="55" y="99.06">4-jaw</text>
+  <path class="part-kept" d="M26.25 134.06L191.25 134.06L191.25 195.94L26.25 195.94Z"/>
+  <path class="part-kept" d="M191.25 113.44L222.77 113.44L244.88 126.22L539.57 126.22L539.57 113.44L660.02 113.44L660.02 216.56L539.57 216.56L539.57 203.78L244.88 203.78L222.77 216.56L191.25 216.56Z"/>
+  <line class="centre-line" x1="18" y1="165" x2="735.02" y2="165"/>
+  <rect class="fixture-support" x="51" y="129.06" width="99" height="5"/>
+  <rect class="fixture-support" x="51" y="195.94" width="99" height="5"/>
+  <text class="label" x="18" y="281.94">brass shim strip under each jaw</text>
+  <line class="leader" x1="48" y1="269.94" x2="138" y2="198.94"/>
+  <circle class="leader-dot" cx="138" cy="198.94" r="2"/>
+  <rect class="fixture-support" x="504.17" y="76.22" width="18" height="50"/>
+  <rect class="fixture-support" x="504.17" y="203.78" width="18" height="50"/>
+  <text class="label" x="363.17" y="68.22">steady rest fingers on the roughed journal</text>
+  <path class="cutter" d="M660.02 216.56L695.74 277.8L624.3 277.8Z"/>
+  <line class="arrow" x1="708.02" y1="236.56" x2="708.02" y2="171"/>
+  <text class="label" x="440.02" y="296.56">AR tool faces the stub's end</text>
+  <text class="label" x="251.25" y="316.56">roughed journal: dialed true beside the collar and near the stub</text>
+</svg>

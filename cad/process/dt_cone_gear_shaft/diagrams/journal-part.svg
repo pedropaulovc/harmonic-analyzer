@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above, to scale at 165 px/in: land 1 in the 4-jaw over brass shim strips (drawn 5 px thick), the collar's seat .25 from the jaw fronts (process.journal_gap_in), the collar, the journal and the .73 stub beyond toward the tailstock. The chuck, the steady rest's fingers (two of its three drawn) and the dead centre are schematic; the AR tool's insert is its 60° triangle, schematic size. The journal finished and the thrust face faced; the P1 blade (1/16 wide) with its chuck-side face 1.700 from the thrust face (process.front_z_in), inside the journal. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="20" y="22">Setup 5, Op 220: the parting blade at the journal's front end (to scale)</text>
+  <rect class="clamp" x="51" y="83.06" width="99" height="46"/>
+  <rect class="clamp" x="51" y="200.94" width="99" height="46"/>
+  <rect class="fixture-vise" x="25" y="63.06" width="26" height="203.88"/>
+  <text class="label-on-clamp" x="55" y="99.06">4-jaw</text>
+  <path class="part-kept" d="M26.25 134.06L191.25 134.06L191.25 195.94L26.25 195.94Z"/>
+  <path class="part-kept" d="M191.25 113.44L211.88 113.44L211.88 128.91L508.88 128.91L508.88 126.22L529.66 126.22L529.66 113.44L650.12 113.44L650.12 216.56L529.66 216.56L529.66 203.78L508.88 203.78L508.88 201.09L211.88 201.09L211.88 216.56L191.25 216.56Z"/>
+  <line class="centre-line" x1="18" y1="165" x2="725.12" y2="165"/>
+  <rect class="fixture-support" x="51" y="129.06" width="99" height="5"/>
+  <rect class="fixture-support" x="51" y="195.94" width="99" height="5"/>
+  <text class="label" x="18" y="281.94">brass shim strip under each jaw</text>
+  <line class="leader" x1="48" y1="269.94" x2="138" y2="198.94"/>
+  <circle class="leader-dot" cx="138" cy="198.94" r="2"/>
+  <path class="clamp" d="M650.12 165L672.12 152L720.12 147L720.12 183L672.12 178Z"/>
+  <text class="label" x="654.12" y="215">dead centre</text>
+  <rect class="cutter" x="492.38" y="173.25" width="10.31" height="73.84"/>
+  <line class="arrow" x1="516.38" y1="245.09" x2="516.38" y2="207.09"/>
+  <text class="label" x="302.38" y="290.56">P1 blade: chuck-side face at Z+{{process.front_z_in:.3dot}},</text>
+  <text class="label" x="302.38" y="306.56">to a Ø{{process.neck_dia_in:.2dot}} neck</text>
+  <line class="datum" x1="211.88" y1="55" x2="211.88" y2="109.44"/>
+  <text class="datum-label" x="217.88" y="67">Z0: the thrust face</text>
+</svg>

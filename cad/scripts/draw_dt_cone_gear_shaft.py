@@ -80,15 +80,22 @@ from _drawing_types import DRAWING_TEMPLATES
 from _drawing_sections import create_section_view
 from _drawing_sheets import create_blank_drawing_sheets
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _gtol_torus import TorusFace
 from _layout_geometry import estimate_text_box
 from _machinist_review_mode import MachinistReviewMode
 from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
+from _printed_limits import limits
 from _session import run_build
 from _supplier_dimensions import supplier_reference_dimension
 from _surface_finish import surface_finish_by_key
 import _telemetry
 import cone_land_key
+import cone_tip_cluster
+import dt_cone_gear_shaft_spec as spec
 from dt_cone_gear_shaft_spec import (
     COLLAR_DIA,
     COLLAR_DIA_FRACTION_DENOMINATOR,
@@ -129,6 +136,286 @@ OUTPUTS = DrawingOutputs(
 SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md), in
+# the model frame: axis +Z, z = 0 the front stub face, the keyseat on +X.
+# The lengths keep the sheet's two origins: the journal runs back from the
+# collar's thrust face, the lands and the tip forward from its tip-side face.
+_P = spec.DRAWING_PRECISION_BY_NAME
+_FRAME = ("build_dt_cone_gear_shaft", "__frame__")
+_PRINT = (("cone_shaft_land_bands", "UNIT"), "DRAWING_PRECISION_BY_NAME")
+_KEY = "cone_land_key"
+_TIP = "cone_tip_cluster"
+_COLLAR_END = spec.COLLAR_END_STATION
+_STEP_Z = spec.SECTION_ENDS[1]
+_TIP_Z = spec.SECTION_ENDS[2]
+
+
+def _xx(value: float, name: str) -> list[float]:
+    """``value``'s printed limits at the places the sheet prints ``name`` at."""
+    return limits(value, _P[name], unit=spec.UNIT)
+
+
+part_metadata(
+    model_sources=(_FRAME, "SECTION_ENDS", "COLLAR_END_STATION"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "front_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, (_FRAME,)),
+        "outward": ([0.0, 0.0, -1.0], (_FRAME,)),
+    },
+)
+# The journal: a reference size turned to MHA-DT-05's bore (its callout's
+# clearance), its length back from the collar's thrust face at .XX, Ra 63.
+requirement(
+    "journal",
+    kind="outside_cylinder",
+    faces=(CylinderFace(spec.JOURNAL_DIA),),
+    requirements=("dia_ref", "diametral_clearance", "length", "finish_ra"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], (_FRAME,)),
+        "axis": ([0.0, 0.0, 1.0], (_FRAME,)),
+        "dia_ref": (spec.JOURNAL_DIA, ("JOURNAL_DIA", "MADE_TO_FIT_DIAMETERS")),
+        "diametral_clearance": (
+            list(spec.JOURNAL_DIAMETRAL_CLEARANCE_MM),
+            ("JOURNAL_DIAMETRAL_CLEARANCE_MM", "JOURNAL_FIT_CALLOUT"),
+        ),
+        "mates": ("MHA-DT-05", ("JOURNAL_FIT_CALLOUT",)),
+        "length": (_xx(spec.JOURNAL_END, "Sec0End"), ("JOURNAL_END", *_PRINT)),
+        "length_nominal": (spec.JOURNAL_END, ("JOURNAL_END",)),
+        "finish_ra": (
+            surface_finish_by_key(spec.SURFACE_FINISHES, "pivot_journal").roughness_um,
+            ("SURFACE_FINISHES",),
+        ),
+    },
+    precision={"dia_ref": _P["Sec0Dia"], "length": _P["Sec0End"], "finish_ra": 1},
+)
+# The collar: the 5/8 bar as supplied, its web at .XXX (note 4), both thrust
+# faces' edge break and roots as its stock callout prints them.
+requirement(
+    "thrust_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), -spec.COLLAR_START_STATION),),
+    requirements=("plane",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": spec.COLLAR_START_STATION},
+            ("COLLAR_START_STATION",),
+        ),
+        "outward": ([0.0, 0.0, -1.0], (_FRAME,)),
+    },
+)
+requirement(
+    "collar",
+    kind="outside_cylinder",
+    faces=(CylinderFace(spec.COLLAR_DIA),),
+    requirements=("dia_ref", "length", "edge_break_max", "root_r_max"),
+    fields={
+        "at": ([0.0, 0.0, spec.COLLAR_START_STATION], ("COLLAR_START_STATION",)),
+        "axis": ([0.0, 0.0, 1.0], (_FRAME,)),
+        "dia_ref": (spec.COLLAR_DIA, ("COLLAR_DIA", "COLLAR_STOCK_CALLOUT")),
+        "dia_ref_min": (
+            spec.STOCK_DIA + spec.STOCK_DIA_BAND[1],
+            ("STOCK_DIA", "STOCK_DIA_BAND"),
+        ),
+        "length": (
+            _xx(spec.COLLAR_THICKNESS, "CollarWidth"),
+            ("COLLAR_THICKNESS", *_PRINT),
+        ),
+        "length_nominal": (spec.COLLAR_THICKNESS, ("COLLAR_THICKNESS",)),
+        "edge_break_max": (
+            spec.THRUST_EDGE_BREAK_MAX,
+            ("THRUST_EDGE_BREAK_MAX", "COLLAR_STOCK_CALLOUT"),
+        ),
+        "root_r_max": (
+            spec.COLLAR_ROOT_RADIUS_MAX,
+            ("COLLAR_ROOT_RADIUS_MAX", "COLLAR_STOCK_CALLOUT"),
+        ),
+    },
+    precision={"length": _P["CollarWidth"]},
+)
+requirement(
+    "collar_seat",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), _COLLAR_END),),
+    requirements=("plane",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": _COLLAR_END},
+            ("COLLAR_END_STATION",),
+        ),
+        "outward": ([0.0, 0.0, 1.0], (_FRAME,)),
+    },
+)
+# Land 1 (note 1): a reference size turned last to its gears' bores; its
+# step from the collar's tip-side face at .XXX (note 4).
+requirement(
+    "land_1",
+    kind="outside_cylinder",
+    faces=(CylinderFace(spec.SECTION_DIAS[1], contains_z_mm=(_COLLAR_END + _STEP_Z) / 2.0),),
+    requirements=("dia_ref", "length"),
+    fields={
+        "at": ([0.0, 0.0, _COLLAR_END], ("COLLAR_END_STATION",)),
+        "axis": ([0.0, 0.0, 1.0], (_FRAME,)),
+        "dia_ref": (spec.SECTION_DIAS[1], ("SECTION_DIAS", "MADE_TO_FIT_DIAMETERS")),
+        "mates": ("MHA-DT-03 30T-120T, MHA-DT-07", ("DRAWING_NOTES",)),
+        "length": (
+            _xx(spec.SECTION_KNOBS[1], "Sec1End"),
+            ("SECTION_KNOBS", *_PRINT),
+        ),
+        "length_nominal": (spec.SECTION_KNOBS[1], ("SECTION_KNOBS",)),
+    },
+    precision={"dia_ref": _P["Sec1Dia"], "length": _P["Sec1End"]},
+)
+requirement(
+    "step_root",
+    kind="fillet",
+    faces=(
+        TorusFace(
+            spec.SECTION_DIAS[2] / 2.0 + spec.FILLET_RADIUS,
+            spec.FILLET_RADIUS,
+            (0.0, 0.0, _STEP_Z + spec.FILLET_RADIUS),
+        ),
+    ),
+    requirements=("radius_max",),
+    fields={
+        "at": ([0.0, 0.0, _STEP_Z], ("SECTION_ENDS",)),
+        "radius_max": (spec.FILLET_RADIUS, ("FILLET_RADIUS", "FILLET_R_TOL_TYPE")),
+    },
+)
+# Land 2 (note 2): a reference size turned last to the 24T's bore, its bond
+# clearance; the tip from the collar's tip-side face at .XXX (note 4).
+requirement(
+    "land_2",
+    kind="outside_cylinder",
+    faces=(CylinderFace(spec.SECTION_DIAS[2]),),
+    requirements=("dia_ref", "diametral_clearance"),
+    fields={
+        "at": ([0.0, 0.0, _STEP_Z], ("SECTION_ENDS",)),
+        "axis": ([0.0, 0.0, 1.0], (_FRAME,)),
+        "dia_ref": (spec.SECTION_DIAS[2], ("SECTION_DIAS", "MADE_TO_FIT_DIAMETERS")),
+        "diametral_clearance": (
+            list(spec.T024_BOND_CLEARANCE_MM),
+            ("T024_BOND_CLEARANCE_MM", "DRAWING_NOTES"),
+        ),
+        "mates": ("MHA-DT-03 24T", ("DRAWING_NOTES",)),
+        "length_nominal": (_TIP_Z - _STEP_Z, ("SECTION_ENDS",)),
+    },
+    precision={"dia_ref": _P["Sec2Dia"]},
+)
+requirement(
+    "tip_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), _TIP_Z),),
+    requirements=("station",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": _TIP_Z}, ("SECTION_ENDS",)),
+        "outward": ([0.0, 0.0, 1.0], (_FRAME,)),
+        "station": (_xx(spec.SECTION_KNOBS[2], "Sec2End"), ("SECTION_KNOBS", *_PRINT)),
+        "station_nominal": (spec.SECTION_KNOBS[2], ("SECTION_KNOBS",)),
+        "station_from": ("collar_seat", ("SECTION_ORIGINS",)),
+    },
+    precision={"station": _P["Sec2End"]},
+)
+# The socket (note 3): the .0615 reamer's hole, no band printed (its "dia" is
+# the modelled reamer band, for the hole checks), .20 deep at .XX.
+requirement(
+    "socket",
+    kind="hole",
+    faces=(
+        CylinderFace(spec.SOCKET_DIA, contains_z_mm=_TIP_Z - spec.SOCKET_DEPTH / 2.0, tolerance_mm=0.01),
+        PlanarFace((0.0, 0.0, 1.0), spec.SOCKET_FLOOR_STATION + spec.FRONT_STUB),
+    ),
+    requirements=("dia", "depth"),
+    fields={
+        "at": ([0.0, 0.0, _TIP_Z], ("SECTION_ENDS",)),
+        "axis": ([0.0, 0.0, -1.0], (_FRAME,)),
+        "dia": (
+            limits(spec.SOCKET_DIA, _P["SocketDia"], spec.SOCKET_DIA_BAND, unit=spec.UNIT),
+            ("SOCKET_DIA", "SOCKET_DIA_BAND"),
+        ),
+        "nominal_dia": (spec.SOCKET_DIA, ("SOCKET_DIA",)),
+        "reamer_dia": (spec.SOCKET_DIA, ("SOCKET_DIA", "SOCKET_CALLOUT")),
+        "process": ("ream", ("SOCKET_CALLOUT",)),
+        "depth": (
+            limits(spec.SOCKET_DEPTH, spec.SOCKET_DEPTH_PLACES, unit=spec.UNIT),
+            ("SOCKET_DEPTH", "SOCKET_DEPTH_PLACES", ("cone_shaft_land_bands", "UNIT")),
+        ),
+        "depth_nominal": (spec.SOCKET_DEPTH, ("SOCKET_DEPTH",)),
+        "mates": ("MHA-DT-37", ("DRAWING_NOTES",)),
+        "diametral_clearance_ref": (
+            list(cone_tip_cluster.SPIGOT_BOND_CLEARANCE_MM),
+            ((_TIP, "SPIGOT_BOND_CLEARANCE_MM"), "DRAWING_NOTES"),
+        ),
+    },
+    precision={"depth": spec.SOCKET_DEPTH_PLACES},
+)
+# The keyseat (section A-A): S from its floor to land 1's far side with its
+# explicit band, the width a reference (note 1: the key slides in it), the
+# end radius's centre from the collar's tip-side face at .XX, the floor
+# corners R.004 MAX. ``at`` is the end radius's centre on the floor.
+requirement(
+    "keyseat",
+    kind="keyseat",
+    faces=(
+        PlanarFace((1.0, 0.0, 0.0), cone_land_key.KEYSEAT_FLOOR_OFFSET_MM),
+        PlanarFace((0.0, 1.0, 0.0), -cone_land_key.KEYSEAT_WIDTH_MM / 2.0),
+        PlanarFace((0.0, -1.0, 0.0), -cone_land_key.KEYSEAT_WIDTH_MM / 2.0),
+        CylinderFace(
+            cone_land_key.KEYSEAT_WIDTH_MM,
+            contains_z_mm=_COLLAR_END + cone_land_key.KEY_END_SET_MM,
+            tolerance_mm=0.01,
+        ),
+    ),
+    requirements=("s", "end_set", "corner_r_max"),
+    fields={
+        "at": (
+            [
+                cone_land_key.KEYSEAT_FLOOR_OFFSET_MM,
+                0.0,
+                _COLLAR_END + cone_land_key.KEY_END_SET_MM,
+            ],
+            ((_KEY, "KEYSEAT_FLOOR_OFFSET_MM"), (_KEY, "KEY_END_SET_MM"), "COLLAR_END_STATION"),
+        ),
+        "s": (
+            limits(
+                cone_land_key.KEYSEAT_S_MM,
+                _P["Sec1KeyseatS"],
+                cone_land_key.KEYSEAT_S_BAND,
+                unit=spec.UNIT,
+            ),
+            ((_KEY, "KEYSEAT_S_MM"), (_KEY, "KEYSEAT_S_BAND")),
+        ),
+        "s_nominal": (cone_land_key.KEYSEAT_S_MM, ((_KEY, "KEYSEAT_S_MM"),)),
+        "width_ref": (
+            cone_land_key.KEYSEAT_WIDTH_MM,
+            ((_KEY, "KEYSEAT_WIDTH_MM"), "KEYSEAT_REFERENCES"),
+        ),
+        "end_set": (
+            _xx(cone_land_key.KEY_END_SET_MM, "Sec1KeyseatEndSet"),
+            ((_KEY, "KEY_END_SET_MM"), *_PRINT),
+        ),
+        "end_set_nominal": (cone_land_key.KEY_END_SET_MM, ((_KEY, "KEY_END_SET_MM"),)),
+        "end_set_from": ("collar_seat", ("SECTION_ORIGINS",)),
+        "end_set_axis": ("z", (_FRAME,)),
+        "corner_r_max": (
+            cone_land_key.KEYSEAT_FLOOR_CORNER_R_MAX_MM,
+            ((_KEY, "KEYSEAT_FLOOR_CORNER_R_MAX_MM"), "KEYSEAT_FLOOR_CORNER_NOTE"),
+        ),
+        "floor_nominal": (
+            cone_land_key.KEYSEAT_FLOOR_OFFSET_MM,
+            ((_KEY, "KEYSEAT_FLOOR_OFFSET_MM"),),
+        ),
+        "key": ("MHA-DT-VN-71", ("DRAWING_NOTES",)),
+    },
+    precision={"s": _P["Sec1KeyseatS"], "end_set": _P["Sec1KeyseatEndSet"]},
+)
+
 
 SHEET_SCALE = (1.0, 1.0)
 SIDE_SCALE = (1, 1)

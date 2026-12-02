@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: the finished shaft from the side, to scale at 95 px/in: journal, collar, land 1 with its keyseat on top (shown as its floor line), land 2 and the socket (dashed); where each length is read. -->
+  <rect class="paper" x="0" y="0" width="760" height="250"/>
+  <text class="title" x="20" y="22">Setup 7: the finished shaft, where each length is read (to scale)</text>
+  <path class="part-kept" d="M40 99.22L201.5 99.22L201.5 90.31L213.38 90.31L213.38 102.19L680.11 102.19L680.11 108.12L711.08 108.12L711.08 131.88L680.11 131.88L680.11 137.81L213.38 137.81L213.38 149.69L201.5 149.69L201.5 140.78L40 140.78Z"/>
+  <line class="centre-line" x1="30" y1="120" x2="723.08" y2="120"/>
+  <path class="hidden" d="M215.18 106.18L680.11 106.18"/>
+  <path class="hidden" d="M711.08 117L692.08 117L692.08 123L711.08 123"/>
+  <line class="leader" x1="40" y1="190" x2="201.5" y2="190"/>
+  <line class="leader" x1="40" y1="184" x2="40" y2="196"/>
+  <line class="leader" x1="201.5" y1="184" x2="201.5" y2="196"/>
+  <text class="label" x="120.75" y="184" text-anchor="middle">journal {{cad.journal_length_min_in:.2dot}}–{{cad.journal_length_max_in:.2dot}}</text>
+  <line class="leader" x1="213.38" y1="190" x2="680.11" y2="190"/>
+  <line class="leader" x1="213.38" y1="184" x2="213.38" y2="196"/>
+  <line class="leader" x1="680.11" y1="184" x2="680.11" y2="196"/>
+  <text class="label" x="446.74" y="184" text-anchor="middle">land 1 {{cad.land_1_length_min_in:.3dot}}–{{cad.land_1_length_max_in:.3dot}}</text>
+  <line class="leader" x1="213.38" y1="226" x2="711.08" y2="226"/>
+  <line class="leader" x1="213.38" y1="220" x2="213.38" y2="232"/>
+  <line class="leader" x1="711.08" y1="220" x2="711.08" y2="232"/>
+  <text class="label" x="462.23" y="220" text-anchor="middle">tip {{cad.tip_end_station_min_in:.3dot}}–{{cad.tip_end_station_max_in:.3dot}} from the collar's tip-side face</text>
+  <text class="label" x="171.5" y="68">collar {{cad.collar_length_min_in:.3dot}}–{{cad.collar_length_max_in:.3dot}} thick</text>
+  <line class="leader" x1="207.44" y1="74" x2="207.44" y2="90.31"/>
+  <circle class="leader-dot" cx="207.44" cy="90.31" r="2"/>
+  <text class="label" x="365.38" y="80">keyseat on top (floor dashed)</text>
+  <text class="label" x="561.08" y="80">socket Ø.0615, .20 deep (dashed)</text>
+</svg>

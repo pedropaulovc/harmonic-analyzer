@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 80 px/in: the 8.25 piece in the 3-jaw, .48 in the jaws and 7.75 out (process.stickout_in), the MT3 dead centre (schematic: its sizes are not on record) in end T's centre hole, Z0 end T. The chuck is schematic; the AR tool's insert is its 60° triangle, schematic size. The journal's last roughing pass, on its way from beside the collar to the stub at the jaws. -->
+  <rect class="paper" x="0" y="0" width="760" height="320"/>
+  <text class="title" x="20" y="22">Setup 3, Op 60: the AR tool roughs the journal beside the collar (to scale)</text>
+  <rect class="clamp" x="20" y="79" width="40" height="46"/>
+  <rect class="clamp" x="20" y="175" width="40" height="46"/>
+  <rect class="fixture-vise" x="-6" y="59" width="26" height="182"/>
+  <text class="label-on-clamp" x="24" y="95">3-jaw</text>
+  <path class="part-kept" d="M21.6 125L80 125L80 131.2L222.88 131.2L233.6 125L248.88 125L248.88 134.2L641.92 134.2L641.92 139.2L680 139.2L680 160.8L641.92 160.8L641.92 165.8L248.88 165.8L248.88 175L233.6 175L222.88 168.8L80 168.8L80 175L21.6 175Z"/>
+  <line class="centre-line" x1="12" y1="150" x2="755" y2="150"/>
+  <path class="clamp" d="M680 150L702 137L750 132L750 168L702 163Z"/>
+  <line class="datum" x1="680" y1="55" x2="680" y2="120"/>
+  <text class="datum-label" x="618" y="67">Z0: end T</text>
+  <text class="label" x="682" y="202">MT3 dead</text>
+  <text class="label" x="682" y="218">centre</text>
+  <path class="cutter" d="M152 168.8L169.32 198.49L134.68 198.49Z"/>
+  <line class="arrow" x1="222" y1="234.8" x2="152" y2="234.8"/>
+  <text class="label" x="132" y="256.8">AR tool, toward the chuck: the journal roughed to Ø{{process.journal_rough_in:.3dot}}, stopped at Z-{{process.journal_end_z_in:.2dot}}</text>
+  <text class="label" x="86.48" y="54">started {{process.ar_start_clear_in:.3dot}} clear of the collar's thrust face</text>
+  <line class="leader" x1="216.48" y1="60" x2="222.88" y2="131.2"/>
+  <circle class="leader-dot" cx="222.88" cy="131.2" r="2"/>
+</svg>

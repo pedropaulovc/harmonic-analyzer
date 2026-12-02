@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above, to scale at 260 px/in: land 1 in the 3-jaw over a brass shim wrap (drawn 5 px thick; the shim is about .005), .15 of land 1 out, land 2 beyond. The chuck is schematic. The .0615 reamer from the tailstock drill chuck, its tip fed process.socket_ream_feed_in from the tip's face, drawn short to a break line; the drilled hole runs on to .250 (dashed). -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="20" y="22">Setup 4, Op 150: the .0615 reamer in the socket (to scale)</text>
+  <rect class="clamp" x="55" y="70.25" width="195" height="46"/>
+  <rect class="clamp" x="55" y="223.75" width="195" height="46"/>
+  <rect class="fixture-vise" x="29" y="50.25" width="26" height="239.5"/>
+  <text class="label-on-clamp" x="59" y="86.25">3-jaw</text>
+  <path class="part-kept" d="M3 121.25L289 121.25L289 218.75L3 218.75Z"/>
+  <path class="part-kept" d="M289 137.5L373.76 137.5L373.76 202.5L289 202.5Z"/>
+  <line class="centre-line" x1="-4.8" y1="170" x2="563.76" y2="170"/>
+  <rect class="fixture-support" x="55" y="116.25" width="195" height="5"/>
+  <rect class="fixture-support" x="55" y="218.75" width="195" height="5"/>
+  <text class="label" x="94" y="55.25">brass shim wrap between the jaws and land 1</text>
+  <line class="leader" x1="124" y1="59.25" x2="238" y2="118.25"/>
+  <circle class="leader-dot" cx="238" cy="118.25" r="2"/>
+  <path class="hidden" d="M308.76 162.26L373.76 162.26M308.76 177.74L373.76 177.74"/>
+  <path class="cutter" d="M320.46 163.3L321.76 162L523.76 162L527.76 170L523.76 178L321.76 178L320.46 176.7Z"/>
+  <line class="arrow" x1="513.76" y1="196" x2="433.76" y2="196"/>
+  <text class="label" x="473.76" y="222">.0615 reamer, fed {{process.socket_ream_feed_in:.3dot}}</text>
+  <line class="datum" x1="373.76" y1="208.5" x2="373.76" y2="262.5"/>
+  <text class="datum-label" x="379.76" y="220.5">Z0: the tip</text>
+</svg>

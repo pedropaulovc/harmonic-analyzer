@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 80 px/in: the 8.25 piece in the 3-jaw, .48 in the jaws and 7.75 out (process.stickout_in), the MT3 dead centre (schematic: its sizes are not on record) in end T's centre hole, Z0 end T. The chuck is schematic; the AR tool's insert is its 60° triangle, schematic size. The sharp-nose tool (schematic) with its left side on the collar's tip-side face at Z-5.389, at the root with land 1. -->
+  <rect class="paper" x="0" y="0" width="760" height="320"/>
+  <text class="title" x="20" y="22">Setup 3, Op 100: the sharp-nose tool faces the collar's seat out from land 1 (to scale)</text>
+  <rect class="clamp" x="20" y="79" width="40" height="46"/>
+  <rect class="clamp" x="20" y="175" width="40" height="46"/>
+  <rect class="fixture-vise" x="-6" y="59" width="26" height="182"/>
+  <text class="label-on-clamp" x="24" y="95">3-jaw</text>
+  <path class="part-kept" d="M21.6 125L80 125L80 131.2L222.88 131.2L233.6 125L248.88 125L248.88 135L641.92 135L641.92 140L680 140L680 160L641.92 160L641.92 165L248.88 165L248.88 175L233.6 175L222.88 168.8L80 168.8L80 175L21.6 175Z"/>
+  <line class="centre-line" x1="12" y1="150" x2="755" y2="150"/>
+  <path class="clamp" d="M680 150L702 137L750 132L750 168L702 163Z"/>
+  <line class="datum" x1="680" y1="55" x2="680" y2="120"/>
+  <text class="datum-label" x="618" y="67">Z0: end T</text>
+  <text class="label" x="682" y="202">MT3 dead</text>
+  <text class="label" x="682" y="218">centre</text>
+  <path class="cutter" d="M248.88 165L262.88 215L242.88 215Z"/>
+  <line class="arrow" x1="282.88" y1="173" x2="282.88" y2="205"/>
+  <text class="label" x="292.88" y="209">sharp-nose tool: its left side on the collar's seat,</text>
+  <text class="label" x="292.88" y="225">Z-{{process.seat_z_in:.3dot}}, fed out from land 1</text>
+  <text class="label" x="451.92" y="80">then the step, Z-{{process.step_z_in:.3dot}}</text>
+  <line class="leader" x1="621.92" y1="84" x2="641.92" y2="135"/>
+  <circle class="leader-dot" cx="641.92" cy="135" r="2"/>
+</svg>
