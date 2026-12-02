@@ -175,9 +175,8 @@ description = "Malco smooth-finish slitting saw, 1 in diameter, .032 in thick, .
 diameter_mm = 25.4
 [tools.steady-rest-pm-1127]  # inventory fixtures.steady-rest-pm-1127
 description = "PM-1127VF-LB steady rest"
-[tools.blocks-123]  # inventory fixtures.blocks-123; MHA-DT-07's Z0 height transfer
-description = "1-2-3 block"
-short = "1-2-3 block"
+# tools.blocks-123 (MHA-DT-07's Z0 height transfer) is in common.toml:
+# MHA-MG-05 stands on the blocks too.
 
 # --- Lathe settings for the drill-rod pins (MHA-DT-25, MHA-DT-29) ----------------
 # lathe-ar-o1 (O1 drill rod, annealed as supplied; the 1/8 in rod may be O1 or

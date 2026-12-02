@@ -284,6 +284,7 @@ ref = "ca-accelerator-starbond"
 id = "blocks"
 name = "1-2-3 blocks, four"
 ref = "blocks-123"
+description = "1-2-3 blocks"
 
 [[tools]]
 id = "telescoping"

@@ -885,8 +885,9 @@ short = "steel rule"
 # 115-piece index (no plan names a number-size punch).
 [tools.transfer-punches]  # F-transfer-punches-fractional
 description = "Transfer punch set, fractional 3/32-1/2 by 64ths"
-[tools.blocks-123]  # inventory fixtures.blocks-123 (five on hand)
-description = "1-2-3 blocks"
+[tools.blocks-123]  # inventory fixtures.blocks-123 (five on hand); MHA-DT-07's Z0 height transfer, MHA-MG-05's Setup 5
+description = "1-2-3 block"
+short = "1-2-3 block"
 [tools.v-blocks]  # F-v-blocks; owner 2026-11-24 (matched or not: not stated)
 description = "V-blocks, two, 1.5 x 2 in, with two clamps"
 
