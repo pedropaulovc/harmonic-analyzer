@@ -15,22 +15,25 @@ head's 3-jaw, the head level at the table's left end, its fixed tailstock's
 centre in the front stub; the 48DP #7 involute cutter on the 7/8 stub arbor
 in the spindle, on the operator's side. pd-transgear-knob-shaft-01-teeth
 cuts one tooth space and ends; the operator indexes the head one space and
-runs it again, 15 times (and the first shallow spaces again).
+runs it again, 15 times. The teeth are made to fit (owner ruling Q51 C2):
+Setup 4 runs it to the first pass's depth; Setup 9 runs it again on the
+finished shaft, the journal in the head's 3-jaw, with Y0 moved in
+.0002-.0005 a time until the pair meshes with no tight spot, never past the
+drawing's depth MAX.
 
 Work frame (G54), set by the traveler's touch-offs: X0 the teeth's front
 face F, +X toward the tailstock; Z0 the cutter's central plane at the
-piece's axis; Y0 the cutter's tooth tip ``shallow_in`` outside the tips'
-nominal diameter (the first article's spaces are cut that much shallow, then
-Y0 is shifted from the span), +Y into the piece. The cutter never leaves Z0.
+piece's axis; Y0 the cutter's tooth tip on the tips' nominal diameter, +Y
+into the piece. The cutter never leaves Z0.
 
 Toolpath rules (shop/gears.toml conventions): the cutter turns M3 on the
 operator's side, so the feed is +X, conventional. Each pass enters by Y with
 the cutter's centre over the Ø.255 run-out just behind R (the run-out, the
-stud, the neck and the stub all stand inside the root, so the cutter runs
-out over them), then feeds along X until its centre is past F: the space is
-full depth along the whole tooth length. The entry is radial, on the
-cutter's own teeth. A rough pass, then the finish pass at the drawing's
-plunge.
+stud, the neck, the stub and, in Setup 9, the knurl's crests all stand
+inside the root, so the cutter runs out over them), then feeds along X
+until its centre is past F: the space is full depth along the whole tooth
+length. The entry is radial, on the cutter's own teeth. A rough pass, then
+the finish pass at the first pass's depth.
 """
 
 from __future__ import annotations
@@ -51,8 +54,9 @@ CAM_TOOLS = ("cutter",)
 IN = 25.4
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_IN = 0.0001
-# The least radial clearance between the root at full plunge and anything
-# the cutter runs out over (the run-out, the stud, the neck, the stub).
+# The least radial clearance between the root at the drawing's depth MAX and
+# anything the cutter runs out over (the run-out, the stud, the neck, the
+# stub, the knurl's crests).
 ROOT_CLEAR_IN = 0.002
 # The stock box FreeCAD's Job wants round the model: this far past it.
 STOCK_MARGIN_MM = 5.0
@@ -90,12 +94,16 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     tips = f["tips"]
     teeth = int(tips["teeth"])
     plunge_ref_in = float(tips["plunge_ref_mm"]) / IN
+    plunge_max_in = float(tips["plunge_max"]) / IN
     teeth_len_in = float(tips["length_nominal"]) / IN
     nominal_in = float(tips["nominal_dia"]) / IN
 
-    # The plan's printed numbers against the drawing's.
-    if abs(p["plunge_in"] - plunge_ref_in) > PLAN_TOL_IN:
-        raise ValueError(f"plan parameter plunge_in = {p['plunge_in']}: the drawing gives {plunge_ref_in:.4f}")
+    # The plan's printed numbers against the drawing's: the first pass under
+    # the nominal depth, and all the deepening it allows inside the MAX.
+    if not p["plunge_in"] < plunge_ref_in:
+        raise ValueError(f"plan parameter plunge_in = {p['plunge_in']}: the first pass must stand short of {plunge_ref_in:.4f}")
+    if p["plunge_in"] + p["deepen_total_max_in"] > plunge_max_in + PLAN_TOL_IN:
+        raise ValueError(f"the first pass {p['plunge_in']} + the deepening {p['deepen_total_max_in']} passes the drawing's {plunge_max_in:.4f} MAX")
     if abs(p["od_nominal_in"] - nominal_in) > PLAN_TOL_IN:
         raise ValueError("plan od_nominal_in is not the drawing's tip diameter")
     if abs((p["r_z_in"] - p["f_z_in"]) - teeth_len_in) > 0.001:
@@ -104,14 +112,17 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # the run-out behind R and ends past F.
     if not (p["x_start_in"] < -teeth_len_in and p["x_end_in"] > 0.0):
         raise ValueError("the cutter's centre must start behind R and end past F")
-    # Everything the cutter runs out over stands inside the root at full
-    # plunge (Y0 shifted to the drawing's depth).
-    root_r_in = nominal_in / 2 - p["plunge_in"]
+    # Everything the cutter runs out over stands inside the root at the
+    # drawing's depth MAX (the deepest Setup 9 may go). The knurl's crests:
+    # the REF Ø plus the most interference over the collar's bore.
+    root_r_in = nominal_in / 2 - plunge_max_in
+    knurl = f["knurl"]
     inside = {
         "run-out": p["runout_dia_in"],
         "stud": p["stud_max_in"],
         "neck": float(f["neck"]["dia"][1]) / IN,
         "stub": p["stub_dia_in"],
+        "knurl's crests": (float(knurl["dia_ref"]) + float(knurl["diametral_interference"][1])) / IN,
     }
     for name, dia in inside.items():
         if dia / 2 > root_r_in - ROOT_CLEAR_IN:

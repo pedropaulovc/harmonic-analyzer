@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from the side, to scale at 200 px/in: the journal in the two V-blocks on the surface plate, the teeth overhanging; the .040 pin along the top space, the lever indicator's stylus on the pin's top. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 8, Op 430: tooth-space runout to A on the V-blocks (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 11, Op 540: tooth-space runout to A on the V-blocks (to scale, 200 px/in)</text>
   <rect class="fixture-table" x="20" y="294" width="720" height="30"/>
   <polygon class="clamp" points="320,294 320,174 400,174 400,294"/>
   <polygon class="clamp" points="490,294 490,174 570,174 570,294"/>

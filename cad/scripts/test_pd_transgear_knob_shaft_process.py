@@ -108,7 +108,8 @@ def test_a_move_off_the_cutters_plane_is_caught(context, tmp_path) -> None:
 @pytest.mark.parametrize(
     ("key", "value"),
     [
-        ("plunge_in", 0.050),
+        ("plunge_in", 0.0465),
+        ("deepen_total_max_in", 0.0010),
         ("od_nominal_in", 0.36),
         ("r_z_in", 1.25),
         ("x_start_in", -0.20),
@@ -207,37 +208,39 @@ def test_the_aims_are_inside_the_drawing() -> None:
     assert F["rear_tap"]["thread_depth_min"] / IN < P["tap_mark_in"] - 0.02 < P["tap_mark_in"] < lo
 
 
-def test_the_depth_is_the_acceptance_and_the_span_a_sanity_check() -> None:
-    """Q45c: the depth of cut from the nominal tip Ø is the drawing's
-    controlled dimension, the span a reference."""
-    lo, hi = _band_in(TIPS["depth"])
-    assert (P["depth_min_in"], P["depth_max_in"]) == (pytest.approx(lo, abs=5e-5), pytest.approx(hi, abs=5e-5))
-    assert lo <= P["plunge_in"] <= hi
-    # The shift takes the shallow first spaces exactly to the plunge.
-    assert P["y_shift_set_in"] == pytest.approx(P["y_index_in"] - P["shallow_in"], abs=1e-6)
-    # Each caliper band holds the span the depth gives (W moves 2 sin 20°
-    # per unit of depth) at both ends of the depth band.
+def test_the_fit_stays_inside_the_drawings_depth() -> None:
+    """Q51 C2: cut to mesh with the made MHA-PD-06. The first pass stands
+    short of the nominal depth (REF), every deepening allowed together stays
+    inside the printed MAX, and the caliper span is a sanity check only."""
+    plunge_max = TIPS["plunge_max"] / IN
+    assert "plunge_max" in TIPS["requirements"] and "span_ref" in TIPS
+    assert P["first_pass_in"] == P["plunge_in"] < TIPS["plunge_ref_mm"] / IN < plunge_max
+    assert P["plunge_in"] + P["deepen_total_max_in"] == pytest.approx(plunge_max, abs=5e-5)
+    assert P["deepen_min_in"] < P["deepen_max_in"] <= P["deepen_total_max_in"]
+    assert P["deepen_mm"] == pytest.approx(P["deepen_max_in"] * IN, abs=1e-4)
+    assert P["plunge_mm"] == pytest.approx(P["plunge_in"] * IN, abs=1e-4)
+    # The span the first pass gives (W moves 2 sin 20° per unit of depth from
+    # the reference span at the nominal depth) sits inside the sanity band.
     gain = 2 * math.sin(math.radians(20))
     ref = sum(_band_in(TIPS["span_ref"])) / 2
-    for depth in (lo, hi):
-        span = ref - gain * (depth - P["plunge_in"])
-        assert P["span_check_min_in"] < span < P["span_check_max_in"]
-        shallow = span + gain * P["shallow_in"]
-        assert P["span_check_shallow_min_in"] < shallow < P["span_check_shallow_max_in"]
+    span = ref + gain * (TIPS["plunge_ref_mm"] / IN - P["plunge_in"])
+    assert P["span_check_min_in"] < span < P["span_check_max_in"]
 
 
 def test_the_cutter_clears_everything_it_runs_over() -> None:
-    """The root at full plunge stands over the run-out, the stud, the neck
-    and the stub; the cutter's rim stops short of the stock behind the
-    run-out and of the jaw faces and the tailstock's centre."""
-    root_r = P["od_nominal_in"] / 2 - P["plunge_in"]
+    """The root at the drawing's depth MAX stands over the run-out, the stud,
+    the neck, the stub and the knurl's crests; the cutter's rim stops short
+    of the stock behind the run-out and of the jaw faces (Setups 4 and 9) and
+    the tailstock's centre."""
+    root_r = P["od_nominal_in"] / 2 - TIPS["plunge_max"] / IN
     assert root_r >= F["tips"]["root_dia_min_mm"] / IN / 2
-    for dia in (P["runout_dia_in"], P["stud_max_in"], F["neck"]["dia"][1] / IN, P["stub_dia_in"]):
+    crests = (F["knurl"]["dia_ref"] + F["knurl"]["diametral_interference"][1]) / IN
+    for dia in (P["runout_dia_in"], P["stud_max_in"], F["neck"]["dia"][1] / IN, P["stub_dia_in"], crests):
         assert dia / 2 < root_r
     radius = P["cutter_dia_in"] / 2
     dx = math.sqrt(radius**2 - (radius - (P["blank_x_in"] / 2 - root_r)) ** 2)
     assert P["x_start_in"] - dx > -(P["runout_z_in"] - P["f_z_in"])
-    assert P["x_start_in"] - radius > -P["s4_out_in"]
+    assert P["x_start_in"] - radius > -min(P["s4_out_in"], P["s9_out_in"])
     assert P["x_end_in"] + radius < P["f_z_in"]
 
 
@@ -290,6 +293,26 @@ def test_the_holds_are_the_headers() -> None:
     # Setup 7: .12 out on the journal, inside three diameters.
     assert P["s7_out_in"] < 3 * P["journal_dia_mm"] / IN
     assert P["journal_dia_mm"] > SHOP["workholding"]["chuck-3jaw-6"]["grip_range_mm"][0]
+    # Setup 9: the journal in the head's jaws, F s9_out_in from them; the
+    # beam from the rear end to the front stub's end.
+    rear_to_f = TIPS["length_nominal"] / IN + F["rear_end"]["length_nominal"] / IN
+    assert P["s9_out_in"] == pytest.approx(rear_to_f - P["s9_grip_in"], abs=0.002)
+    assert P["s9_jaw_face_mm"] == pytest.approx(P["s9_grip_in"] * IN, abs=1e-3)
+    piece = rear_to_f + P["tip_z_in"] + P["tip_plane_z_in"]
+    assert P["s9_piece_length_mm"] == pytest.approx(piece * IN, abs=0.01)
+    teeth_mid = F["rear_end"]["length_nominal"] / IN + TIPS["length_nominal"] / IN / 2
+    assert P["s9_teeth_station_mm"] == pytest.approx(teeth_mid * IN, abs=0.01)
+    # The axis check on the journal, clear of the jaw faces and of R.
+    radius = P["probe_radius_mm"] / IN
+    assert P["probe_y_journal_in"] == pytest.approx(-(P["journal_dia_mm"] / IN / 2 + radius), abs=2e-4)
+    for x in (P["s9_check_x1_in"], P["s9_check_x1_in"] + P["s9_check_dx_in"]):
+        assert -P["s9_out_in"] < x - radius and x + radius < -TIPS["length_nominal"] / IN
+    # The re-pick stands short of the first pass's root.
+    assert 0 < P["first_pass_in"] - P["phase_y_in"] < 0.003
+    # Setup 10: the front stub's end out of the jaws, the dead centre in it.
+    out = rear_to_f - 0.35 + P["tip_z_in"]
+    assert P["s10_tip_out_in"] == pytest.approx(out, abs=0.005)
+    assert P["s10_out_mm"] == pytest.approx((out + P["tip_plane_z_in"]) * IN, abs=0.05)
 
 
 def test_the_gear_setting_is_the_cutters() -> None:

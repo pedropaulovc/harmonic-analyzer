@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
   <!-- Hand picture, section, to scale at 400 px/in: the journal's rear end in the 3-jaw (schematic) over the shim; the #50 drill from the tailstock at the end of its cut, .42 deep; the chamfer at the end. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
-  <text class="title" x="20" y="22">Setup 7, Op 400: the #50 drill at the end of its cut (to scale, 400 px/in)</text>
+  <text class="title" x="20" y="22">Setup 7, Op 380: the #50 drill at the end of its cut (to scale, 400 px/in)</text>
   <line class="centre-line" x1="40" y1="175" x2="760" y2="175"/>
   <polygon class="section" points="40,125.2 374,125.2 380,131.2 380,161 212,161 203.6,175 40,175"/>
   <polygon class="section" points="40,224.8 374,224.8 380,218.8 380,189 212,189 203.6,175 40,175"/>
