@@ -58,7 +58,7 @@ standing = true
 title = "This job"
 rows = [
   ["Make first", "Setups 1–3 make the bored and broached blank. Then the keyed arbor MHA-DT-03-TL-03 is fitted to its bore (that traveler) and the arbor kit is put together through step 9 of its sheet MHA-DT-03-TL-05 (the key MHA-DT-03-TL-06 bonded) before Setup 4."],
-  ["Faces", "Chamfered face: the first one faced (Setup 1), with the bore's chamfer. Parted face: the parted one (Setup 2). On the arbor the parted face seats on the shoulder and the chamfered face takes the collar."],
+  ["Faces", "Chamfered face: the first one faced (Setup 1), with the bore's chamfer. Parted face: the parted one (Setup 2)."],
 ]
 
 [cad]
@@ -110,6 +110,11 @@ x_north_in = -0.2676            # the parted face: .2617 / cos behind it
 x_start_in = -0.33              # the Y entry, .0624 behind the parted face
 x_end_in = 0.05                 # the cut's end, past the chamfered face
 x_rim_in = -0.42                # the probe's touch on the rim's top, mid-width
+# The probe's Z0 (Op 160) is the grip's crest by the jaws, .15 from them
+# (about X-1.40): the axis there .28 under the crossing, the crest .312 over
+# the axis; the rim's top corner stands 1.377 over the crossing, so 1.45
+# over that Z0: the ball travels at Z1.70, .25 over it.
+probe_clear_z_in = 1.7
 # Y0 the cutter's tooth tip .004 short of the outside (the first run's
 # allowance): with the tip on the .002 leaf it stands at Y.0020. The file
 # goes to the drawing's REF plunge, a rough pass .020 short of it first, each
@@ -520,7 +525,7 @@ speed_kind = "other"
 tool = "torque-driver"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. Slide the blank onto the arbor over the key to the shoulder, its chamfered face toward the tail. The Ø{{process.collar_dia_in:.2dot}} collar on against it, then the 1/4-28 nut: {{process.nut_torque_in_lb:g}} in-lb, dry (torque driver, 7/16 socket). Stand a 1-2-3 block 3 in tall on the table at X+3.0 under the axis, its 2 in along X (Ops 180 and 200)."
+instruction = "Lock the head's spindle. Slide the blank onto the arbor over the key to the shoulder, its chamfered face toward the tail. The Ø{{process.collar_dia_in:.2dot}} collar on against it, then the 1/4-28 nut: {{process.nut_torque_in_lb:g}} in-lb, dry (torque driver, 7/16 socket). Stand a 1-2-3 block 3 in tall on the table about 3 in toward +X from the chamfered face, under the axis, its 2 in along X (Ops 180 and 200)."
 inspection = "The blank does not turn or slide by hand. It does: nut and collar off, wipe the faces and the seat, mount it again."
 gauge_checks = "other"
 
@@ -529,7 +534,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. The ball beside the nut on the operator's side, .30 in from the blank's outside and .08 past the chamfered face, level with the nut's centre: touch the chamfered face toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (the ball's centre off the {{process.tilt_deg:g}}° face). Z up; `G0 X{{process.x_rim_in:.4dot}} Y0`: touch the rim's top downward, DRO Z: R. Z up; `G0 X3.0000 Y0`: touch the block's top downward, DRO Z: K. Raise; probe out."
+instruction = "X0. The ball beside the nut on the operator's side, .30 in from the blank's outside and .08 past the chamfered face, level with the nut's centre: touch the chamfered face toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (the ball's centre off the {{process.tilt_deg:g}}° face). `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X{{process.x_rim_in:.4dot}} Y0`: touch the rim's top downward, DRO Z: R. `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X3.0000 Y0`: touch the block's top downward, DRO Z: K. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -545,7 +550,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Z up clear of the blank; `G0 X3.0000 Y-1.4500`: the cutter's teeth over the 1-2-3 block, its spacers and nut beside it. Turn a tooth, not a gullet, over the block. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D − {{process.z_sub_in:.4dot}} + half of w − (R − K)>` (D from Op 20). Z up clear of the blank."
+instruction = "Z0. Z up until the arbor's nut stands above the blank's top; `G0 X3.0000 Y-1.4500`: the cutter's teeth over the 1-2-3 block, its spacers and nut beside it. Turn a tooth, not a gullet, over the block. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D − {{process.z_sub_in:.4dot}} + half of w − (R − K)>` (D from Op 20). Z up clear of the blank."
 diagram = { file = "diagrams/zblock.svg", alt = "To scale, from the right: the 1-2-3 block 3 in tall on the table under the axis's line; the cutter's tooth over it on the leaf, the spacers and nut under the cutter beside the block." }
 
 [[setups.operations]]
@@ -560,7 +565,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-crank-drive-gear-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over 7 teeth, square to the teeth (the jaws leaning {{process.tilt_deg:g}}° to the faces), rocked for the least reading: W (about .8383: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
+instruction = "Run dt-crank-drive-gear-01-teeth (set {{process.cutter_rpm:g}}): one space a run (rough, finish), ending spindle stopped, the cutter clear at Y{{process.y_index_in:.4dot}}. Then: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}: calipers'' knife edges over 7 teeth, square to the teeth (the jaws leaning {{process.tilt_deg:g}}° to the faces), rocked for the least reading: W (about .8383: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
 inspection = "W {{cad.tips_span_min_in:.4dot}}–{{cad.tips_span_max_in:.4dot}}: carry on to space 64. Over: Op 230. Under: the teeth are thin; scrap, a new blank from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tips_span_band_mm}}" }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 16-hole circle with the sector arms taking in 11 holes: the pin moves from the first arm's hole to the second's, 10 spaces, then the arms are swung on." }

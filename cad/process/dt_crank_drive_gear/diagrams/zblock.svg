@@ -6,9 +6,9 @@
   <line class="hidden" x1="40" y1="340" x2="740" y2="340"/>
   <rect class="fixture-support" x="445" y="190" width="50" height="150"/>
   <rect class="cutter" x="341.25" y="179" width="112.5" height="10"/>
-  <rect class="part-rest" x="372.5" y="70" width="50" height="109"/>
-  <rect class="part-rest" x="360" y="189" width="75" height="100"/>
-  <rect class="part-rest" x="360" y="289" width="75" height="25"/>
+  <rect class="cutter" x="372.5" y="70" width="50" height="109"/>
+  <rect class="cutter" x="360" y="189" width="75" height="100"/>
+  <rect class="cutter" x="360" y="289" width="75" height="25"/>
   <line class="centre-line" x1="470" y1="60" x2="470" y2="350"/>
   <text class="datum-label" x="476" y="74">Y0: the axis's line</text>
   <line class="arrow" x1="321.25" y1="120" x2="321.25" y2="170"/>

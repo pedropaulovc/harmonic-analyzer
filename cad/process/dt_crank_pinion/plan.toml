@@ -491,7 +491,7 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "Run dt-crank-pinion-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass, in by Y over the boss just behind the teeth and fed +X out past the toothed face. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 2 teeth between the three spaces, rocked for the least reading: S."
-inspection = "S {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}} (a REF span; the mesh is accepted at assembly): carry on to space 16. Over (shallow): Op 210. Under: thin teeth; scrap, a new piece from Setup 1."
+inspection = "S target {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}} (in-process: the drawing's span is REF, the mesh is accepted at assembly): carry on to space 16. Over (shallow): Op 210. Under: carry on round; write S on the tag for the mesh."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 16-hole circle with the sector arms taking in 9 holes: two full turns of the crank, then the pin moves from the first arm's hole to the second's, 8 spaces; then the arms are swung on." }
 fluid = "mill_hss"

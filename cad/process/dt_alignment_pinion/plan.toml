@@ -338,7 +338,7 @@ speed_kind = "spindle"
 tool = "drill"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Drill 5/16 from the tailstock: zero the quill scale with the lips' corners touching the faced end beside the spot, drill to {{process.drill_depth_in:.2dot}}, out to clear the chips every 1/4 in."
+instruction = "Drill 5/16 from the tailstock: zero the quill scale with the lips' corners touching the faced end beside the spot, drill to {{process.drill_depth_in:.2dot}}."
 diagram = { file = "diagrams/drill-a.svg", alt = "To scale, from above: the 5/16 drill from the tailstock at the end of its cut in end A, its full diameter 3.10 deep." }
 settings = "lathe-drill-5-16-c360"
 cut_diameter_mm = 7.9375
@@ -563,7 +563,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Before chucking: stand the drum on end A on the surface plate against a 1-2-3 block and read end B with the height gauge: L. Chuck it and set the steady rest as Holding. Lever indicator on the tips between the steady and end B; turn the spindle by hand a tooth at a time, reading each tip at its crest; set the steady's jaws until they read alike."
+instruction = "Before chucking: file the hacksaw's nub off end B flush with its parted face; stand the drum on end A on the surface plate against a 1-2-3 block and read end B with the height gauge: L. Chuck it and set the steady rest as Holding. Lever indicator on the tips between the steady and end B; turn the spindle by hand a tooth at a time, reading each tip at its crest; set the steady's jaws until they read alike."
 inspection = "Highest to lowest tip {{process.tir_in:.3dot}} or less (25 divisions). Over: the steady's jaws again."
 gauge_checks = [{ gauge = "height-gauge", band_mm = [150.0, 160.0] }, { gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
@@ -594,7 +594,7 @@ speed_kind = "spindle"
 tool = "drill"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Drill 5/16 from the tailstock: zero the quill scale with the lips' corners touching the faced end beside the spot, drill to {{process.drill_depth_in:.2dot}}, out to clear the chips every 1/4 in; at the end it breaks into end A's hole and the feel goes light."
+instruction = "Drill 5/16 from the tailstock: zero the quill scale with the lips' corners touching the faced end beside the spot, drill to {{process.drill_depth_in:.2dot}}; at the end it breaks into end A's hole and the feel goes light."
 diagram = { file = "diagrams/drill-b.svg", alt = "To scale, section: the drum in the jaws and the steady rest; the 5/16 drill from end B at 3.10, through into end A's hole." }
 settings = "lathe-drill-5-16-c360-steady"
 cut_diameter_mm = 7.9375
@@ -645,7 +645,7 @@ drilling = "none"
 sizing = "other"
 instruction = "If Op 280 reads the bore under {{cad.bore_dia_min_in:.4dot}}, or MHA-DT-22's traveler (Setup 7) sends the drum back for its whole bore: the drum in the soft jaws. Set the adjustable reamer to {{process.tight_ream_in:.4dot}}, or to the size that traveler writes (micrometer over its blades; never past {{process.ream_max_in:.4dot}}, the drawing's top); turn it in from each end to {{process.ream_reach_in:.2dot}} (a felt-pen mark on it), and out turning."
 diagram = { file = "diagrams/ream.svg", alt = "To scale, from above: the drum in the bench vise's prism soft jaws; the adjustable reamer in the T-handle tap wrench entering end B by hand." }
-inspection = "Bore at both ends: at least {{process.tight_ream_in:.4dot}} (or the size MHA-DT-22's traveler wrote), at most {{process.ream_max_in:.4dot}}."
+inspection = "Telescoping gauge in each mouth, read on the micrometer: at least {{process.tight_ream_in:.4dot}} (or the size MHA-DT-22's traveler wrote), at most {{process.ream_max_in:.4dot}}. Under: open the reamer .0005, ream again. Over: scrap; a new piece."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 fluid = "ream"
 feed = "by hand, T-handle tap wrench"
@@ -656,7 +656,7 @@ tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
 instruction = "If MHA-DT-22's traveler sends the drum back for its marked front end: the drum in the soft jaws. Set the adjustable reamer to the size that traveler writes (never past {{process.ream_max_in:.4dot}}); turn it in from the felt-pen-marked end {{process.front_ream_depth_in:.2dot}} deep (a mark on it), and out turning."
-inspection = "The marked end, {{process.front_ream_depth_in:.2dot}} deep: at least the size written, at most {{process.ream_max_in:.4dot}}."
+inspection = "Telescoping gauge in the marked mouth, read on the micrometer: at least the size written, at most {{process.ream_max_in:.4dot}}. Under: open the reamer .0005, ream again. Over: scrap; a new piece."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 fluid = "ream"
 feed = "by hand, T-handle tap wrench"
