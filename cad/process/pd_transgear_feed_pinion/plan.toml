@@ -26,14 +26,16 @@
 #   a tooth tip on the tips (referred to the drawing's Ø.4528, so the depth
 #   of cut is the drawing's whatever D is; the band's middle, .0690, read on
 #   the Y DRO). pd-transgear-feed-pinion-02-teeth cuts one space a run, 12
-#   runs; after 3, calipers read W over 2 teeth against a sanity band; after
-#   12, the .0625 pin in every space.
+#   runs; after 3, calipers read W over 2 teeth against a reference band.
 # - Setup 3, lathe, the dead centre in the bore's mouth: the blade plunges
 #   to a Ø.20 neck .02 past the rear face; the junior hacksaw cuts the neck.
 # - Setup 4, lathe, the tips in the jaws over paper: face the rear face to
 #   the .892 length.
 # - Setup 5, bench: the step's .535 from the rear face on the surface plate
-#   (lever indicator over a .535 gauge-block stack), burrs, oil.
+#   (lever indicator over a .535 gauge-block stack), burrs, the tooth-space
+#   runout to the bore (A): the sleeve hung by its bore on a minus pin in
+#   the V-block, the .0625 pin in each space (in the head it would read
+#   about the head's axis, not A), oil.
 # Not here: the Ø.043 oil hole, match-drilled through the hub at assembly.
 #
 # Route choices (decided without a ruling, 2026-12-02): the tailstock centre
@@ -48,7 +50,7 @@
 # shop's ±.001 row), and
 # prints the 2-tooth span as REF; the span exception RV-06 is gone. This
 # sheet sets the depth from the miked tips (Op 170) and reads it on the Y
-# DRO at each finish pass; the calipers' W is a sanity check only.
+# DRO at each finish pass; the calipers' W is a reference reading only.
 #
 # Self-checks (2026-12-02):
 # - Grips: Setup 1 1.60 of the 1/2 in piece in the 3-jaw; Setup 2 about .98
@@ -331,6 +333,16 @@ name = ".0625 gauge pin"
 ref = "gauge-pin-0625"
 
 [[tools]]
+id = "pins"
+name = "Pin gauge set (minus pins)"
+ref = "pin-gauges"
+
+[[tools]]
+id = "v-block"
+name = "V-block and its clamp"
+ref = "v-blocks"
+
+[[tools]]
 id = "gauge-blocks"
 name = "Gauge blocks, 81-piece"
 ref = "gauge-blocks-mitutoyo"
@@ -457,7 +469,7 @@ machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 12 }
 holding = "The piece's 1/2 in stub in the head's 3-jaw, the turned end out: the nose {{process.stick_out_in:.2dot}} in from the jaw faces (rule), 1.00 in the jaws. The BS-0 tailstock's centre, standing .75 or more out of its block, lightly in the nose bore's mouth (from Op 130). Rigidity: the piece held at both ends. The head's spindle locked for every cut."
 datum = "Programs pd-transgear-feed-pinion-01-flat and -02-teeth (`cam:pd_transgear_feed_pinion`). `G54`: X0 the nose, +X toward the tail (Op 120). For 01: Y0 and Z0 on the axis (Ops 100–110); it loads the 1/4 end mill. 02 loads no tool and runs on the cutter's own touch-offs: Z0 its central plane on the axis (Op 160), Y0 its tooth tip on Ø{{process.od_nominal_in:.4dot}}, +Y into the piece (Op 170)."
-diagram = { file = "diagrams/flat.svg", alt = "pd-transgear-feed-pinion-01-flat, to scale, from above: the head's 3-jaw, the piece's stub in it, the turned tips, step and boss, the tailstock centre in the nose bore's mouth; the 1/4 end mill at its two pass stations across the boss, the wall straight at X-.3020." }
+diagram = { file = "diagrams/flat.svg", alt = "pd-transgear-feed-pinion-01-flat, to scale, from above: the head's 3-jaw, the piece's stub in it, the turned tips, step and boss, the tailstock centre in the nose bore's mouth; the 1/4 end mill at its first pass across the boss, the stepover to the second arrowed, the wall straight at X-.3020." }
 envelope = { x_span_mm = 80.0, y_span_mm = 80.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.endmill_out_mm}}" }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.piece_span_mm}}"], supports_mm = [0, "{{process.piece_span_mm}}"], section_mm = { diameter = "{{process.least_section_mm}}" } }
@@ -544,7 +556,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Z up clear; `G0 Y-1.5000` (Op 100's Y0 is on the axis: the cutter's edge then stands .15 outside the tips). `G0 X{{process.x_touch_y_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`; set the Y DRO to the same number. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Z up clear; `G0 Y-1.5000` (Op 100's Y0 is on the axis: the cutter's edge then stands .15 outside the tips). `G0 X{{process.x_touch_y_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`; set the Y DRO (the mill's own scale DRO, apart from the CNCjs display) to the same number. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -564,16 +576,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Stop and find why before cutting on: D miked again, Op 170's arithmetic, the Y DRO against the controller at Y0. Y0 wrong: Op 170 again; spaces cut shallow are cut again at the right depth, round past the first. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, a new piece from Setup 1."
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "pin"
-drilling = "none"
-sizing = "other"
-instruction = "After space 12, spindle stopped, the cutter clear. The .0625 pin laid in the top space along the teeth; lever indicator on its base on the table, stylus on the pin's top: zero it. Index one space, the pin in the top space each time, and read: all 12 spaces."
-inspection = "Largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or less. Over: scrap; a new piece from Setup 1."
-gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
+instruction = "If a finish pass is not at Y{{process.plunge_in:.4dot}}, or W after space 3 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Mike D again, work Op 170's arithmetic again, and read the Y DRO against the CNCjs Y at Y0. Y0 wrong: Op 170 again, the spaces cut shallow cut again at the right depth, then Op 180 from the next space. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, a new piece from Setup 1. D, the arithmetic and Y0 all right and the finish passes at Y{{process.plunge_in:.4dot}}: the depth is right (W is a reference reading only); Op 180 from the next space."
 
 [[setups.operations]]
 instruction = "Withdraw the tailstock's centre; the piece out of the head's chuck."
@@ -587,8 +590,8 @@ uses = ["dead-centre", "hacksaw"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the piece's 1/2 in stub, the sleeve out: the nose {{process.s3_out_in:.2dot}} in from the jaw fronts (rule). The MT3 dead centre in the nose bore's mouth from Op 220's touch on."
-datum = "Z0 (carriage DRO) the nose, touched with the blade in Op 220."
+holding = "3-jaw on the piece's 1/2 in stub, the sleeve out: the nose {{process.s3_out_in:.2dot}} in from the jaw fronts (rule). The MT3 dead centre in the nose bore's mouth from Op 210's touch on."
+datum = "Z0 (carriage DRO) the nose, touched with the blade in Op 210."
 diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the piece in the 3-jaw, the dead centre in the nose bore's mouth, the P1 blade's tailstock-side face {{process.part_z_in:.3dot}} from the nose, plunged to the Ø{{process.neck_dia_in:.2dot}} neck." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s3_out_mm}}", minimum_diameter_mm = "{{process.root_dia_mm}}", support = "tailstock" }
 
@@ -609,7 +612,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the tooth tips over a strip of paper, the step toward the chuck, the parted end about {{process.s4_out_in:.2dot}} in from the jaw fronts. Snug only: the jaws bear on the tips."
-datum = "Z0 (carriage DRO) the parted end, touched with the AR tool in Op 230. The length is read out of the chuck."
+datum = "Z0 (carriage DRO) the parted end, touched with the AR tool in Op 220. The length is read out of the chuck."
 diagram = { file = "diagrams/rear.svg", alt = "To scale, from above: the sleeve in the 3-jaw on its tooth tips, the parted end out; the AR tool facing it toward the bore." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.tips_dia_mm}}", stock_diameter_mm = "{{cad.tips_dia_mm}}", stickout_mm = "{{process.s4_out_mm}}", minimum_diameter_mm = "{{process.root_dia_mm}}", support = "none" }
 
@@ -628,9 +631,9 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.nose_face_station_band
 
 [[setups]]
 machine_kind = "other"
-title = "Bench: the step's length, burrs off, oil"
+title = "Bench: the step's length, burrs off, tooth-space runout to the bore, oil"
 machine = "Bench"
-holding = "On the surface plate, then in the hand."
+holding = "On the surface plate; in the hand; hung by its bore on a minus pin clamped in the V-block."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -644,7 +647,7 @@ uses = ["surface-plate", "dti"]
 drilling = "none"
 sizing = "other"
 instruction = "Wring a .135 and a .400 block into a .535 stack on the surface plate. Lever indicator on its base on the plate, stylus on the stack's top: zero it. Stand the sleeve on its rear face beside it; stylus on the step's face beside the boss, three places round it."
-inspection = "Within ±.001 of zero at all three: the step {{cad.step_face_station_min_in:.3dot}}–{{cad.step_face_station_max_in:.3dot}} from the rear face. Over: face the rear face again as Op 230 by the excess if the length stays in band; if it would go under {{cad.nose_face_station_min_in:.3dot}}, scrap. Under: scrap; a new piece from Setup 1."
+inspection = "Within ±.001 of zero at all three: the step {{cad.step_face_station_min_in:.3dot}}–{{cad.step_face_station_max_in:.3dot}} from the rear face. Over: face the rear face again as Op 220 by the excess if the length stays in band; if it would go under {{cad.nose_face_station_min_in:.3dot}}, scrap. Under: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.step_face_station_band_mm}}" }]
 
 [[setups.operations]]
@@ -652,7 +655,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "The cutter's burrs off the tooth ends at the rear face and the step: the smooth file, light strokes, until the burr is gone. Then break those edges, the nose's outer edge and the flat's edges with one light stroke, .010 at most."
+instruction = "The cutter's burrs off the tooth ends at the rear face and the step: the smooth file, light strokes along the tooth, until the burr is gone and no further: no break or chamfer on any flank, tip or root edge (the drawing's note). Then break the nose's outer edge and the flat's edges with one light stroke, .010 at most."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -660,6 +663,16 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Both bore mouths: the burr off with the deburring set's countersink blade, a light turn, .010 at most."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "pin"
+uses = ["pins", "v-block", "surface-plate", "dti"]
+drilling = "none"
+sizing = "other"
+instruction = "Runout to the bore (A): the largest minus pin that enters the bore, clamped level in the V-block on the plate, 1.2 out. Hang the sleeve on it by its bore, nose outward. The .0625 pin in the top space; lever indicator on the plate, stylus down on that pin over the tips' middle: zero it. Turn the sleeve a space at a time, the .0625 pin to the top space each time, the stylus holding the bore down on the pin: read all 12."
+inspection = "Largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or less. Over: scrap; a new piece from Setup 1."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "Wipe the sleeve with {{fluid.finish}}: the drawing's finish, {{cad.finish}}."

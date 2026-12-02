@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 300 px/in: the parted sleeve in the 3-jaw (schematic body and jaws) on its tooth tips over a strip of paper, the step toward the chuck, the parted rear end .25 out (process.s4_out_in) at the right, the bore dashed; hatched: the .02 over the length and the neck's stub (Ø.20) left by the hacksaw, both faced away; the AR tool (schematic) facing toward the bore. X here is the distance from the rear face, positive toward the chuck. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 4, Op 230: the neck's stub and the .02 faced off to the .892 length (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 220: the neck's stub and the .02 faced off to the .892 length (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="60" y="35" width="90" height="360"/>
   <rect class="clamp" x="150" y="57.23" width="195" height="90"/>
   <rect class="clamp" x="150" y="282.77" width="195" height="90"/>
@@ -13,6 +13,7 @@
   <line class="hidden" x1="152.4" y1="233.9" x2="435" y2="233.9"/>
   <line class="centre-line" x1="45" y1="215" x2="720" y2="215"/>
   <path class="cutter" d="M435 286.77L465 296.77L465 386.77L443 386.77L443 306.77Z"/>
+  <line class="arrow" x1="483" y1="346.77" x2="483" y2="239.9"/>
   <text class="label" x="480" y="60">the neck's stub and the .02: faced</text>
   <text class="label" x="480" y="76">off in skims of .005</text>
   <line class="leader" x1="478" y1="72" x2="432" y2="191"/>

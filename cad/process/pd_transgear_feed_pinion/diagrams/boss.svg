@@ -9,6 +9,8 @@
   <path class="cutter" d="M383.5 151.68L389.5 111.68L389.5 41.68L423.5 41.68L423.5 121.68Z"/>
   <rect class="hidden" x="585" y="151.6" width="125" height="156.8"/>
   <line class="arrow" x1="720" y1="105" x2="640" y2="105"/>
+  <line class="arrow" x1="367.5" y1="147.68" x2="367.5" y2="121.05"/>
+  <line class="arrow" x1="550" y1="137.68" x2="431.5" y2="137.68"/>
   <text class="label" x="40" y="70">sharp-nose tool: face the step,</text>
   <text class="label" x="40" y="86">then the boss in .002 passes</text>
   <line class="leader" x1="246.6" y1="82" x2="379.5" y2="91.68"/>

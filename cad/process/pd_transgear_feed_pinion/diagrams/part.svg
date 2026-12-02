@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 200 px/in: the piece (teeth cut, not drawn; flat not drawn) in the 3-jaw by its 1/2 in stub, the nose 1.65 out (process.s3_out_in), the bore dashed; the MT3 dead centre (60° point, schematic body) in the bore's mouth; the P1 blade (1/16 wide, schematic holder) with its tailstock-side face .912 (process.part_z_in) from the nose, plunged to the Ø.20 neck (process.neck_dia_in), where the junior hacksaw cuts through with the spindle stopped. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 3, Op 220: the P1 blade .912 from the nose, plunged to the Ø.20 neck; the dead centre in the nose (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 210: the P1 blade .912 from the nose, plunged to the Ø.20 neck; the dead centre in the nose (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="50" y="60" width="100" height="300"/>
   <rect class="clamp" x="150" y="70" width="80" height="90"/>
   <rect class="clamp" x="150" y="260" width="80" height="90"/>

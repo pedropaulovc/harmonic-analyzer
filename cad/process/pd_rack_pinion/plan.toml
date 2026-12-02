@@ -31,7 +31,7 @@
 #   pd-rack-pinion-01-teeth cuts one space a run (rough .020 short, then the
 #   band's middle, .0458, read on the Y DRO); 150 runs, 4 spaces on plate
 #   A's 15-hole circle each. After space 18 the calipers read the span (REF
-#   on the drawing) against a sanity band. Tooth-space runout: the .040 pin
+#   on the drawing) against a reference band. Tooth-space runout: the .040 pin
 #   in 12 spaces on the
 #   arbor.
 # - Setup 4, bench: burrs off the tooth ends, the front bore mouth's .010 X
@@ -49,7 +49,7 @@
 # drawing controls the depth of cut from the nominal tips, .0448-.0468, and
 # prints the 17-tooth span as REF; the span exception RV-04 is gone. This
 # sheet sets the depth from the probed outside radius (Op 230) and reads it
-# on the Y DRO at each finish pass; the calipers' W is a sanity check only.
+# on the Y DRO at each finish pass; the calipers' W is a reference reading only.
 # MHA-PD-08's teeth are then cut to mesh with this disc.
 title = "Reducer Disc"
 part = "{{cad.drawing_number}}"
@@ -493,7 +493,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Its ball beside the body's operator side, .15 from the jaw faces, level with the body's axis by eye: touch toward +Y, `G10 L20 P1 Y<−(half of A + .0549)>` (the probe's Y0 on the axis). `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the axis. Touch toward +Y again; read DRO Y."
+instruction = "3D probe in (console `M6 T99`). Over the body's crest, .15 from the jaw faces: touch downward. `G91 G0 Z.1000`, `G0 Y-.6000`, `G0 Z<−(.1 + half of A + .0625)>`, `G90`: the ball's centre at the axis's height. Touch toward +Y, `G10 L20 P1 Y<−(half of A + .0549)>` (the probe's Y0 on the axis). `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the axis. Touch toward +Y again; read DRO Y."
 inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of −(half of A + .0549): the head's axis runs along X. Not: slacken the head's and the tailstock's bolts, tap both round together toward the reading, tighten; Op 170, then this op again."
 gauge_checks = "other"
 
@@ -532,7 +532,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Z up clear; `G0 Y-2.7000` (Op 180's Y0 is on the axis: the cutter's edge then stands about .24 outside the blank). `G0 X{{process.x_touch_y_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P1 Y<half of {{process.od_nominal_in:.4dot}} − R − .0020>`; set the Y DRO to the same number. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Z up clear; `G0 Y-2.7000` (Op 180's Y0 is on the axis: the cutter's edge then stands about .24 outside the blank). `G0 X{{process.x_touch_y_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P1 Y<half of {{process.od_nominal_in:.4dot}} − R − .0020>`; set the Y DRO (the mill's own scale DRO, apart from the CNCjs display) to the same number. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -552,7 +552,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Stop and find why before cutting on: R miked again, Op 230's arithmetic, the Y DRO against the controller at Y0. Y0 wrong: Op 230 again; spaces cut shallow are cut again at the right depth, round past the first. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, make another from Setup 1."
+instruction = "If a finish pass reads off Y{{process.plunge_in:.4dot}} on the Y DRO, or W after space 18 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Probe R again (Op 200), work Op 230's arithmetic again, and read the Y DRO against the CNCjs Y at Y0. Y0 wrong: Op 230 again, the spaces cut shallow cut again at the right depth, round past the first, then Op 240 from the next space. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, make another from Setup 1. R, the arithmetic and Y0 all right and the finish passes at Y{{process.plunge_in:.4dot}}: the depth is right (W is a reference reading only); Op 240 from the next space."
 
 [[setups.operations]]
 speed_kind = "other"
