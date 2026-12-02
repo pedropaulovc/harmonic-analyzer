@@ -336,6 +336,32 @@ vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 lying_grip_mm = 6.8453
 # The piece centred on the jaws: its left end (jaw width − its length)/2 in.
 vise_inset_mm = -15.8369
+# Self-check before review (2026-12-02), numbers from this plan and the
+# shop files:
+# - Grip: lying_grip_mm 6.8453 (jaw height 44.9453 less the stack's 38.1)
+#   against limits.vise_grip_min_mm 6.0; .539 of the bar's 12.70 thickness
+#   in the jaws. Projections: the 1/4 in tools 1.00 out for a .335 deepest
+#   cut, the 1/8 in end mill .75 out for a .21 deepest reach (root_reach_mm
+#   5.334), its shank gripped .75 of its 1.50.
+# - Plunges: every cutter that goes down into metal is center_cutting in
+#   tools-cutting.toml (the 1/4 in and 1/8 in carbide end mills, the ball,
+#   the 1/4 in HSS end mill); each comes down in the air at the cutting feed
+#   to cam.py's PLUNGE_ABOVE_MM 0.5 over what the level above left, then at
+#   the plunge feed. The ball's passes that skip the side tabs come back
+#   down past them the same way. The HSS end mill's floor plunge goes into
+#   the F drill's hole (Ø.257 over the .250 cutter), the drill's cone under
+#   its centre.
+# - Probe and rapids: the Y touch on the fixed jaw's face past the piece's
+#   left end, between the jaw's top (5.855 mm below face B) and the stack's
+#   top (12.70 mm below face B); the X touch on the piece's left end at the
+#   hub's axis, over the open middle between the stacks. Rapids stop
+#   SAFE_MM 1.0 over the stock's top and travel at CLEAR_MM 5.0 over it,
+#   above the jaws' tops (5.855 mm below it); nothing else stands in the
+#   vise.
+# - Walls at the drawing's limits: the hub's wall round the F bore, (.500
+#   min − .257)/2 = .1215; the rod's Ø.230 min carries the 1/8 in end mill's
+#   root corner R.0625 inside the R.060–.070 band; the side tabs' .12 x .08
+#   section at side_tab_stress_mpa 179.18, under half of 1018's yield.
 # Machine-capacity inputs (mm): heights from the table, tool lengths from
 # the spindle nose to the tip. Projections the author's choice: the 1/4 in
 # end mills and the ball 1.00 in out of the collet (the deepest cut, .335,
