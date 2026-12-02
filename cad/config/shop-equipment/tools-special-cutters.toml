@@ -25,7 +25,7 @@ note = "Not owned: to buy before running MHA-PD-03 or MHA-DT-03-TL-02. Owner dir
 flutes = 3
 
 [tools.endmill-carbide-3fl-1-16-loc-1-2]
-kind = "end_mill"
+kind = "endmill"
 make = "Accupro"
 sku = "35497056"
 source = "https://www.mscdirect.com/product/details/35497056"

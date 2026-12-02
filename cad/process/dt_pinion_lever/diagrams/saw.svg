@@ -13,7 +13,7 @@
   <line class="dims" x1="40" y1="71.41" x2="353.69" y2="71.41"/>
   <line class="dims" x1="40" y1="65.41" x2="40" y2="99.41"/>
   <line class="dims" x1="351.69" y1="65.41" x2="351.69" y2="99.41"/>
-  <text class="label" x="196.84" y="65.41" text-anchor="middle">4.75 marked: at least 4.72, not over 5.0</text>
+  <text class="label" x="196.84" y="65.41" text-anchor="middle">4.75 marked: at least 4.72, not over {{process.piece_max_mm:in.1dot}}</text>
   <text class="label" x="60.8" y="149.7">the piece: one lever,</text>
   <text class="label" x="60.8" y="165.7">face B up (marked)</text>
   <text class="label" x="361.69" y="63.81">saw blade</text>
