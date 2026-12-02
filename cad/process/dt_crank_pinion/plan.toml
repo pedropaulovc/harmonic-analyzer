@@ -347,7 +347,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face on the faced end's rim, DRO Z set to its miked width ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Groove with that face at Z-{{process.boss_from_z_in:.4dot}}, down to Ø{{process.boss_dia_aim_in:.2dot}}: the groove's tailstock-side wall is the teeth's boss-side end, square, its corner sharp (R{{cad.boss_shoulder_radius_max_mm:in.3dot}} MAX)."
+instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face on the faced end's rim and set the DRO Z to its miked width ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Groove with that face at Z-{{process.boss_from_z_in:.4dot}}, down to Ø{{process.boss_dia_aim_in:.2dot}}: the groove's tailstock-side wall is the teeth's boss-side end, square, its corner sharp (R{{cad.boss_shoulder_radius_max_mm:in.3dot}} MAX)."
 diagram = { file = "diagrams/groove.svg", alt = "To scale, from above: the P1 blade grooving at the teeth's boss-side end, its tailstock-side face at Z-{{process.boss_from_z_in:.4dot}}, down to the boss's diameter." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
