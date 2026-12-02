@@ -142,6 +142,15 @@ drill_60_tip_mm = -20.4052
 window_level_mm = 1.52
 window_bottom_mm = -18.07
 window_past_mm = 0.56
+# Op 320's station. The drawing's root width (6.604) is taken 14.0 from the
+# axis, inside the boss (R15.0), and its tip width (5.08) 45.0 from it, inside
+# the rim (bore R44.0): neither can be measured on the part. Halfway between
+# the boss and the rim bore, 29.5 from the axis, the same taper is
+# 6.604 - 1.524 x 15.5 / 31.0 = 5.842 wide (.230); the drawing's +/-.01 on
+# both widths gives .22-.24 there.
+spoke_mid_in = 0.23
+spoke_mid_min_in = 0.22
+spoke_mid_max_in = 0.24
 window_stepover_mm = 1.9
 window_finish_mm = 0.25
 spot_out_min_in = 0.57
@@ -514,7 +523,7 @@ diagram = { file = "diagrams/lathe-front-spigot.svg", alt = "To scale, a section
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.boss_dia_mm}}"
-inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}}, calipers. Spigot: the drum MHA-MG-10 is the gauge. It slides on to the boss face by hand, with no shake felt (clearance {{cad.spigot_diametral_clearance_min_in:.4dot}}–{{cad.spigot_diametral_clearance_max_in:.4dot}})."
+inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}}, calipers. Spigot: the drum MHA-MG-10 is the gauge. It slides on to the boss face by hand, with no shake felt."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.boss_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -668,15 +677,14 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "File ended, still bonded: the spokes' widths with the calipers' jaw tips, each spoke at the boss's fillets and at the rim's."
-inspection = "Root {{cad.spokes_root_width_min_in:.2dot}}–{{cad.spokes_root_width_max_in:.2dot}}, tip {{cad.spokes_tip_width_min_in:.2dot}}–{{cad.spokes_tip_width_max_in:.2dot}}. Fillets R{{cad.hub_fillets_radius_in:.2dot}} and R{{cad.rim_fillets_radius_in:.2dot}}, the spokes' 60° spacing, TIE 1 at X{{cad.tie1_station_x_in:.2dot}} Y{{cad.tie1_station_y_in:.2dot}} from the bore and its #50 depth {{cad.tie1_counter_drill_depth_min_in:.2dot}}–{{cad.tie1_counter_drill_depth_max_in:.2dot}}: not gauged, held by the file from Ops 250–270's zeros."
+instruction = "File ended, still bonded: each spoke's width at mid-length, halfway between the boss and the rim bore, with the calipers' jaw tips."
+inspection = "Each spoke {{process.spoke_mid_min_in:.2dot}}–{{process.spoke_mid_max_in:.2dot}} wide there, calipers: the drawing's {{cad.spokes_root_width_in:.2dot}} root and {{cad.spokes_tip_width_in:.2dot}} tip widths lie inside the boss and the rim, and their taper is {{process.spoke_mid_in:.2dot}} wide at mid-length. Fillets R{{cad.hub_fillets_radius_in:.2dot}} and R{{cad.rim_fillets_radius_in:.2dot}}, the spokes' 60° spacing, TIE 1 at X{{cad.tie1_station_x_in:.2dot}} Y{{cad.tie1_station_y_in:.2dot}} from the bore and its #50 depth {{cad.tie1_counter_drill_depth_min_in:.2dot}}–{{cad.tie1_counter_drill_depth_max_in:.2dot}}: not gauged, held by the file from Ops 250–270's zeros."
 gauge_checks = [
-  { gauge = "calipers", band_mm = "{{cad.spokes_root_width_band_mm}}" },
-  { gauge = "calipers", band_mm = "{{cad.spokes_tip_width_band_mm}}" },
+  { gauge = "calipers", band_mm = [5.588, 6.096] },
 ]
 
 [[setups.operations]]
-instruction = "If a spoke is over its band in Op 320: run mg-magnifying-wheel-01-windows again from its `M6 T4` stop as a spring pass and measure again. Under: the wheel is scrap; saw another slice (Setup 1)."
+instruction = "If a spoke is over .24 in Op 320: run mg-magnifying-wheel-01-windows again from its `M6 T4` stop as a spring pass and measure again. Under: the wheel is scrap; saw another slice (Setup 1)."
 
 [[setups.operations]]
 instruction = "Run mg-magnifying-wheel-02-clock-point (`M6 T1`, the #2 centre drill, spindle off): it ends with the point over the rim's front face on TIE 2's clock line. Jog Z down until the point is a paper's thickness off the face; mark a fine dot on the face exactly under the point, in marker. Jog Z up."
@@ -751,7 +759,7 @@ peck = { step_mm = 0.5, retract = "full" }
 milling_cuts = [
   { name = "tie 2 drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.016, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_60_feed_per_min_mm}}", stations_mm = [50.0] },
 ]
-inspection = "TIE 2: the #60 drill's shank passes through from the groove. Its clock {{cad.tie2_from_spoke_deg:g}}° ±1° from the spoke: not gauged, held by the dot (Op 390)."
+inspection = "TIE 2: the #60 drill's shank passes through from the groove. Its clock {{cad.tie2_from_spoke_deg:g}}° ±{{cad.tie2_from_spoke_tol_deg:g}}° from the spoke: not gauged, held by the dot (Op 390)."
 gauge_checks = "other"
 
 [[setups]]

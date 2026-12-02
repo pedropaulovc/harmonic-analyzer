@@ -558,6 +558,16 @@ def context(
     boss_face, hub_back = z_flat(g["boss_face"]), z_flat(g["back"])
     web_top, web_bottom = z_flat(g["web_front"]), z_flat(g["web_back"])
     rim_front, rim_back = z_flat(g["rim_front"]), z_flat(g["rim_back"])
+    # Op 320 measures each spoke halfway between the boss and the rim bore.
+    hub_r, rim_r = g["boss_r"], g["rim_bore_r"]
+    x0, x1 = hub_r - SPOKE_OVERLAP_MM, rim_r + SPOKE_OVERLAP_MM
+    mid_width = g["root"] + (g["tip"] - g["root"]) * ((hub_r + rim_r) / 2 - x0) / (
+        x1 - x0
+    )
+    if not math.isclose(float(p["spoke_mid_in"]) * IN, mid_width, abs_tol=0.127):
+        raise ValueError(
+            f"process.spoke_mid_in: the spokes are {mid_width / IN:.4f} wide at mid-length"
+        )
     _agree_in(plan, "front_floor_z_in", -web_top)
     _agree_in(plan, "front_recess_in", rim_front - web_top)
 
