@@ -24,6 +24,9 @@
   <line class="leader" x1="438.0" y1="236.0" x2="243.9" y2="224.9"/>
   <circle class="leader-dot" cx="243.9" cy="224.9" r="2"/>
   <text class="label" x="440.0" y="300.0">offset A = S − (b + p) / 2 + {{process.offset_add_in:.4dot}}</text>
-  <text class="label" x="440.0" y="340.0">pin hole B (under this anvil):</text>
+  <circle class="hidden" cx="215.0" cy="276.85" r="8.33"/>
+  <text class="label" x="440.0" y="340.0">pin hole B, dashed, under the lower anvil:</text>
   <text class="label" x="440.0" y="356.0">read the same way, over b and a pin in it</text>
+  <line class="leader" x1="438.0" y1="344.0" x2="220.1" y2="276.9"/>
+  <circle class="leader-dot" cx="220.1" cy="276.9" r="2"/>
 </svg>
