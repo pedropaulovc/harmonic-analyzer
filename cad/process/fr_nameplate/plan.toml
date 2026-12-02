@@ -533,10 +533,9 @@ tool = "wetordry"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Polish the face (the side without the R): a sheet of the 600 paper wet on the surface plate, the plate rubbed face down along its length under two fingers until the face is evenly bright, no sheet mark or scratch left. Rub the trial piece the same." },
-  { kind = "action", text = "Wash both with dish soap and water, rinse and dry; then wipe each face with acetone on a clean rag. Hold them by the edges from here on." },
+  { kind = "action", text = "Polish the face (not the R side) and the trial piece's on 600 paper, wet, on the surface plate, until evenly bright. Wash with dish soap, rinse, dry; wipe with acetone. Hold by the edges." },
   { kind = "check", text = "Rinse water sheets off the face without beading." },
-  { kind = "stop", text = "If it beads: wash and wipe with acetone again, then this check again." },
+  { kind = "stop", text = "If it beads: wash and wipe again, then this check again." },
 ]
 
 [[setups.operations]]
