@@ -534,7 +534,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Console `M6 T99`: the 3D probe. In the pocket, the DRO at Z .2700 (the ball .020 above the floor, its centre .030 under the top-face wall's edge: probed now, before file 05 chamfers that edge): at Y0 touch the left wall toward −X, raise Z clear of the boss, cross over, touch the right wall toward +X; at X0 touch the foot wall toward −Y, raise, cross over, touch the top-face wall toward +Y."
-inspection = "Pocket {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X and along Y: each pair's DRO readings' difference plus .110. If under: run fr-rocker-arm-support-04-a-walls again (the second pass takes off what the cutter's spring left) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
+inspection = "Pocket {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X and along Y: each pair's DRO readings' difference plus .110. If under: run fr-rocker-arm-support-04-a-walls again (`M6 T1`, the end mill {{process.em_projection_mm:in.2f}} out of the collet; its second pass takes off what the cutter's spring left) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
   { gauge = "mill-y-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
@@ -546,7 +546,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-rocker-arm-support-05-a-outline (`M6 T1`, the same end mill; set 2800): the outline (end faces, foot, top face) in one climb loop, {{process.outline_past_mm:in.3dot}} under Z0. The loop's flank leaves the foot underside, the locating seat, at the drawing's finish."
+instruction = "Run fr-rocker-arm-support-05-a-outline (`M6 T1`, the 3/8 in end mill back in its collet, {{process.em_projection_mm:in.2f}} out; set 2800): the outline (end faces, foot, top face) in one climb loop, {{process.outline_past_mm:in.3dot}} under Z0. The loop's flank leaves the foot underside, the locating seat, at the drawing's finish."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "outline finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.outline_depth_mm}}", radial_woc_mm = "{{process.finish_stock_mm}}", traverse_mm = [-96.012, 96.012] },
@@ -629,7 +629,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Console `M6 T99`: the 3D probe. In pocket B, the DRO at Z .2700 (the ball .020 above the floor, its centre .030 under the top-face wall's edge: probed now, before file 08 chamfers that edge): at Y0 touch the left wall toward −X, raise Z clear of the boss and the studs' ends, cross over, touch the right wall toward +X; at X0 touch the foot wall toward −Y, raise, cross over, touch the top-face wall toward +Y."
-inspection = "Pocket B {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X and along Y: each pair's DRO readings' difference plus .110. If under: run fr-rocker-arm-support-07-b-walls again and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
+inspection = "Pocket B {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X and along Y: each pair's DRO readings' difference plus .110. If under: run fr-rocker-arm-support-07-b-walls again (`M6 T1`, the end mill {{process.em_projection_mm:in.2f}} out of the collet) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
   { gauge = "mill-y-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
@@ -641,7 +641,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-rocker-arm-support-08-b-outline (`M6 T1`; set 2800): side B's outline loop, down to {{process.outline_past_mm:in.3dot}} past the mid-plane, over side A's."
+instruction = "Run fr-rocker-arm-support-08-b-outline (`M6 T1`, the 3/8 in end mill back in its collet, {{process.em_projection_mm:in.2f}} out; set 2800): side B's outline loop, down to {{process.outline_past_mm:in.3dot}} past the mid-plane, over side A's."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "side B outline", kind = "side", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.outline_depth_mm}}", radial_woc_mm = "{{process.finish_stock_mm}}", traverse_mm = [-96.012, 96.012] },

@@ -59,5 +59,6 @@
   <circle class="leader-dot" cx="570" cy="340" r="2"/>
   <text class="label" x="400" y="420">blocks on end (in front, dashed): side A's slant face</text>
   <text class="label" x="400" y="436">lies on them at the four corners</text>
-  <line class="leader" x1="440" y1="410" x2="437" y2="390"/>
+  <line class="leader" x1="440" y1="408" x2="437" y2="355"/>
+  <circle class="leader-dot" cx="437" cy="355" r="2"/>
 </svg>
