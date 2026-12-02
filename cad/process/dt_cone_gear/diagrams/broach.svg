@@ -6,8 +6,8 @@
   <rect class="part-removed" x="344.00" y="303.02" width="72.00" height="75.00"/>
   <rect class="part-kept" x="262.48" y="215.00" width="61.12" height="88.02"/>
   <rect class="part-kept" x="436.40" y="215.00" width="61.12" height="88.02"/>
-  <rect class="fixture-support" x="323.60" y="197.00" width="94.05" height="106.02"/>
-  <rect class="fixture-support" x="287.60" y="185.00" width="130.05" height="12.00"/>
+  <rect class="clamp" x="323.60" y="197.00" width="94.05" height="106.02"/>
+  <rect class="clamp" x="287.60" y="185.00" width="130.05" height="12.00"/>
   <rect class="cutter" x="417.65" y="95.00" width="25.95" height="283.02"/>
   <line class="arrow" x1="466.40" y1="65.00" x2="466.40" y2="155.00"/>
   <text class="label" x="474.4" y="95.0">ram down, one pass</text>

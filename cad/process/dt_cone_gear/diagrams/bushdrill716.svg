@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 250 px/in, from above, in section through the axis: the 3/4 C360 piece .60 out of the 3-jaw, the 7/16 drill from the tailstock at the end of its cut, .60 deep on the quill scale; its feed arrowed. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Op 420: the 7/16 drill .60 deep in T018's bush piece (to scale, 250 px/in)</text>
+  <rect class="part-kept" x="20.00" y="121.25" width="540.00" height="187.50"/>
+  <rect class="part-removed" x="410.00" y="160.31" width="150.00" height="109.38"/>
+  <rect class="clamp" x="360.00" y="76.25" width="50.00" height="45.00"/>
+  <rect class="clamp" x="360.00" y="308.75" width="50.00" height="45.00"/>
+  <rect class="fixture-vise" x="330.00" y="61.25" width="30.00" height="307.50"/>
+  <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
+  <path class="cutter" d="M410.00 215.00L442.86 160.31L750.00 160.31L750.00 269.69L442.86 269.69Z"/>
+  <line class="arrow" x1="700.00" y1="295.00" x2="650.00" y2="295.00"/>
+  <text class="label" x="640.0" y="299.0" text-anchor="end">feed</text>
+  <text class="label" x="745.0" y="60.0" text-anchor="end">7/16 drill, quill at .60</text>
+  <line class="leader" x1="743.00" y1="65.00" x2="690.00" y2="160.31"/>
+  <circle class="leader-dot" cx="690.00" cy="160.31" r="2.00"/>
+  <line class="datum" x1="560.00" y1="327.50" x2="560.00" y2="390.00"/>
+  <text class="datum-label" x="564.0" y="339.5">Z0</text>
+  <text class="label" x="30.0" y="415.0">3-jaw, .60 out</text>
+  <line class="leader" x1="32.00" y1="401.00" x2="385.00" y2="352.50"/>
+  <circle class="leader-dot" cx="385.00" cy="352.50" r="2.00"/>
+</svg>

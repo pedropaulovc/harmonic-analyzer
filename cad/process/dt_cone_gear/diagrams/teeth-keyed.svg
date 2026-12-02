@@ -2,12 +2,12 @@
   <!-- Hand picture, to scale at 100 px/in, from above (X right, +Y up): the keyed arbor between the head's 3-jaw (jaw faces 1.28 behind the shoulder) and the tail centre, T120 (Ø2.5336) from X-.2934 to X0, the Ø1.75 collar and the nut; the #2 cutter's Ø1.75 swing on the operator's side at the finish depth, its centre at X-.3434; the Y entry and the +X feed to X.0500 arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="520"/>
   <text class="title" x="20" y="22">Setup 11, dt-cone-gear-03-keyed: the cutter at its entry (T120; to scale, 100 px/in)</text>
-  <rect class="fixture-support" x="220.00" y="149.50" width="186.66" height="61.00"/>
-  <rect class="fixture-support" x="406.66" y="155.00" width="34.00" height="50.00"/>
+  <rect class="clamp" x="220.00" y="149.50" width="186.66" height="61.00"/>
+  <rect class="clamp" x="406.66" y="155.00" width="34.00" height="50.00"/>
   <rect class="part-kept" x="440.66" y="53.32" width="29.34" height="253.36"/>
-  <rect class="fixture-support" x="470.00" y="92.50" width="30.00" height="175.00"/>
-  <rect class="fixture-support" x="500.00" y="158.00" width="17.00" height="44.00"/>
-  <rect class="fixture-support" x="517.00" y="167.50" width="18.00" height="25.00"/>
+  <rect class="clamp" x="470.00" y="92.50" width="30.00" height="175.00"/>
+  <rect class="clamp" x="500.00" y="158.00" width="17.00" height="44.00"/>
+  <rect class="clamp" x="517.00" y="167.50" width="18.00" height="25.00"/>
   <path class="part-rest" d="M535.00 180.00L545.00 174.00L630.00 174.00L630.00 186.00L545.00 186.00Z"/>
   <rect class="clamp" x="262.66" y="104.50" width="50.00" height="45.00"/>
   <rect class="clamp" x="262.66" y="210.50" width="50.00" height="45.00"/>

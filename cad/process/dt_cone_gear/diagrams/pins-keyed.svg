@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 300 px/in: T030 end-on on the keyed arbor (seat and key in its bore), its two opposite spaces cut, a Ø.040 pin in each; the micrometer's faces over the pins reading W. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Op 610: W over two Ø.040 pins in opposite spaces (30 teeth shown; to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Op 650: W over two Ø.040 pins in opposite spaces (30 teeth shown; to scale, 300 px/in)</text>
   <circle class="part-kept" cx="380.00" cy="230.00" r="98.94"/>
   <path class="part-removed" d="M371.42 128.06L372.54 131.06L376.35 142.85L383.65 142.85L387.46 131.06L388.58 128.06Z"/>
   <circle class="part-rest" cx="380.00" cy="131.58" r="6.00"/>
   <path class="part-removed" d="M388.58 331.94L387.46 328.94L383.65 317.15L376.35 317.15L372.54 328.94L371.42 331.94Z"/>
   <circle class="part-rest" cx="380.00" cy="328.42" r="6.00"/>
-  <circle class="fixture-support" cx="380.00" cy="230.00" r="56.40"/>
+  <circle class="clamp" cx="380.00" cy="230.00" r="56.40"/>
   <rect class="part-rest" x="356.00" y="95.58" width="48.00" height="30.00"/>
   <rect class="part-rest" x="356.00" y="334.42" width="48.00" height="30.00"/>
   <line class="dims" x1="455.00" y1="125.58" x2="455.00" y2="334.42"/>

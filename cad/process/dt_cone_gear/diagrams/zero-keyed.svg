@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 150 px/in, from the front: the bare keyed arbor (grip Ø.61, neck Ø.50 .34 long to the shoulder at X-.2934, seat Ø.376, pilot Ø.275, thread), the .002 feeler blade on the neck's top at its middle; the cutter edge-on beside it, a tooth's lower flat side on the blade; its central plane N/2 + .002 + w/2 over the axis. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 570: Z0 from a tooth's flat side on the keyed arbor's neck (to scale, 150 px/in)</text>
-  <rect class="fixture-support" x="230.00" y="284.25" width="234.99" height="91.50"/>
-  <rect class="fixture-support" x="464.99" y="292.50" width="51.00" height="75.00"/>
-  <rect class="fixture-support" x="515.99" y="301.80" width="34.50" height="56.40"/>
-  <rect class="fixture-support" x="550.49" y="309.38" width="28.50" height="41.25"/>
-  <rect class="fixture-support" x="578.99" y="311.25" width="79.50" height="37.50"/>
+  <text class="title" x="20" y="22">Op 610: Z0 from a tooth's flat side on the keyed arbor's neck (to scale, 150 px/in)</text>
+  <rect class="clamp" x="230.00" y="284.25" width="234.99" height="91.50"/>
+  <rect class="clamp" x="464.99" y="292.50" width="51.00" height="75.00"/>
+  <rect class="clamp" x="515.99" y="301.80" width="34.50" height="56.40"/>
+  <rect class="clamp" x="550.49" y="309.38" width="28.50" height="41.25"/>
+  <rect class="clamp" x="578.99" y="311.25" width="79.50" height="37.50"/>
   <line class="centre-line" x1="20.00" y1="330.00" x2="740.00" y2="330.00"/>
   <rect class="fixture-plate" x="472.49" y="290.50" width="36.00" height="2.00"/>
   <rect class="cutter" x="359.24" y="280.00" width="262.50" height="10.50"/>

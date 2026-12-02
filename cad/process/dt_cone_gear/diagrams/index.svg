@@ -24,7 +24,7 @@
   <line class="clamp" x1="380.00" y1="220.00" x2="359.65" y2="51.22"/>
   <line class="clamp" x1="380.00" y1="220.00" x2="549.75" y2="210.73"/>
   <circle class="part-rest" cx="380.00" cy="70.00" r="6.00"/>
-  <circle class="fixture-support" cx="380.00" cy="220.00" r="14.00"/>
+  <circle class="clamp" cx="380.00" cy="220.00" r="14.00"/>
   <line class="arrow" x1="409.14" y1="27.19" x2="481.92" y2="53.76"/>
   <text class="label" x="487.2" y="45.2">the crank this way, always</text>
   <text class="label" x="560.0" y="70.0">index pin, start hole</text>
