@@ -26,9 +26,10 @@
   <text class="label" x="500" y="264">the blade on the rod's left side</text>
   <line class="leader" x1="496" y1="252" x2="354" y2="221"/>
   <circle class="leader-dot" cx="354" cy="221" r="2"/>
-  <text class="label" x="40" y="96">back tab, over the hub: it and the</text>
-  <text class="label" x="40" y="112">tip tab sawn after, on edge F</text>
-  <line class="leader" x1="190" y1="92" x2="378" y2="62"/>
+  <text class="label" x="40" y="96">back tab, over the hub:</text>
+  <text class="label" x="40" y="112">sawn after with the tip</text>
+  <text class="label" x="40" y="128">tab, on edge F</text>
+  <line class="leader" x1="212" y1="92" x2="378" y2="62"/>
   <circle class="leader-dot" cx="378" cy="62" r="2"/>
   <text class="label" x="40" y="320">tip tab, behind the jaws (they</text>
   <text class="label" x="40" y="336">touch only the frame's faces)</text>

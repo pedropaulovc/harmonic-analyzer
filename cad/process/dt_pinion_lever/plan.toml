@@ -671,7 +671,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "First the side tabs: stand the piece on its tip end in the bench vise's soft jaws, the rod upright, the jaws on the frame's two faces over its lowest .9 (the lever lies inside the bar's faces, clear of them). Unhook the hacksaw's blade at one end, pass it through the window beside the rod over one side tab, teeth down, its side flat on the rod, and hook it up again. Saw down through the tab close to the rod; then the other side tab the same way. The lever still hangs on its back and tip tabs."
+instruction = "First the side tabs: the piece on its tip end in the soft jaws, the rod upright, the jaws on the frame's faces over its lowest .9 (clear of the lever). Pass the hacksaw's blade through the window over one side tab (unhook, rehook), teeth down, its side flat on the rod; saw down through the tab close to the rod, then the other. The lever still hangs on its back and tip tabs."
 diagram = { file = "diagrams/side-tabs.svg", alt = "To scale: the piece standing on its tip end in the bench vise's soft jaws, the rod upright in the window; the side tabs at 1.57 from the hub's axis, from the rod's sides to the window's walls; the hacksaw's blade end-on, passed through the window against the rod's right side over the right side tab, teeth down; the back and tip tabs still holding." }
 feed = "hacksaw strokes, light at the break-through"
 
