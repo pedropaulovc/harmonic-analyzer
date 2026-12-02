@@ -115,7 +115,7 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
         "until a {{process.leaf_in:.3dot}} feeler blade just drags between that end and the crest: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + H − {{process.bit_radius_in:.4dot}}>`": "the Z0 is the fly cutter bit's axis, the form's centreline, inside the fly cutter bar's cross hole: the tool setter cannot measure a fly cutter's bit and its file loads no tool, so the fly cutter bar's own end is touched on the work and the bit's height over that end, read with calipers, is added",
     },
     "dt_crank_drive_gear": {
-        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the rim's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D + {{process.z_const_in:.4dot}} + half of w>`": _GEAR_CUTTER,
+        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D − {{process.z_sub_in:.4dot}} + half of w − (R − K)>`": _GEAR_CUTTER,
     },
     "pd_feed_rack": {
         "(the probe's ball would drop between them): `G10 L20 P1 Z.0020`": "the Z0 face is the 32 DP crests (.098 apart): the 1/8 in ball drops between them unless it sits on a crest, and where the crests fall along X is not known in that setup; the end mill's end spans several",

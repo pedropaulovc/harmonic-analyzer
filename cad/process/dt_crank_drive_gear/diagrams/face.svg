@@ -10,7 +10,7 @@
   <rect class="fixture-vise" x="219" y="34" width="34" height="312"/>
   <text class="label-on-clamp" x="257" y="59">3-jaw</text>
   <line class="datum" x1="393" y1="51" x2="393" y2="91"/>
-  <text class="datum-label" x="399" y="63">Z0 the faced end: the south face</text>
+  <text class="datum-label" x="399" y="63">Z0 the faced end: the chamfered face</text>
   <path class="cutter" d="M393 295L423 347L363 347Z"/>
   <line class="arrow" x1="443" y1="335" x2="443" y2="255"/>
   <text class="label" x="455" y="301">AR tool: {{process.face_allowance_in:.2dot}} off,</text>

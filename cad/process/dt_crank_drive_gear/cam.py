@@ -18,9 +18,9 @@ dt-crank-drive-gear-01-teeth cuts one tooth space and ends; the operator
 indexes the head one space and runs it again, 64 times.
 
 Work frame (G54), each axis set by the traveler's touch-offs with the cutter
-itself: X0 the south face where the cutter's plane meets it, +X toward the
+itself: X0 the chamfered face where the cutter's plane meets it, +X toward the
 tail; Z0 the cutter's central plane where it crosses the gear's axis, .07
-from the south face (the drawing's crossing); Y0 the cutter's tooth tip on
+from the chamfered face (the drawing's crossing); Y0 the cutter's tooth tip on
 the blank's outside less the first run's allowance, +Y into the blank. The
 cutter never leaves Z0.
 
@@ -28,9 +28,9 @@ Toolpath rules (machining-dfm "Cutter plan"): the cutter turns M3 on the
 operator's side, so its teeth run +X at the blank and the feed is +X,
 conventional, thrusting the blank toward the arbor's collar and nut. The
 kit's 1.26-1.30 standoff leaves no room to start clear of the blank behind
-its north face (the cutter's far edge would meet the jaws), so each pass
+its parted face (the cutter's far edge would meet the jaws), so each pass
 enters by Y, at the slower entry feed, with the cutter's centre just behind
-the north face, then feeds along X until its centre is past the south face:
+the parted face, then feeds along X until its centre is past the chamfered face:
 the space is full depth across the whole width. A rough pass, then the
 finish pass at the drawing's plunge.
 """
@@ -104,9 +104,9 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     if abs(p["tilt_deg"] - math.degrees(incline)) > 0.05:
         raise ValueError(f"plan tilt_deg {p['tilt_deg']}: the drawing's inclination is {math.degrees(incline):.4f}")
     # The pass is full depth across the width: the cutter's centre starts
-    # behind the north face and ends past the south face.
+    # behind the parted face and ends past the chamfered face.
     if not (p["x_start_in"] < p["x_north_in"] and p["x_end_in"] > 0.0):
-        raise ValueError("the cutter's centre must start behind the north face and end past the south face")
+        raise ValueError("the cutter's centre must start behind the parted face and end past the chamfered face")
     if not (p["first_run_shallow_in"] < p["rough_plunge_in"] < p["plunge_in"]):
         raise ValueError("the rough plunge must lie between the touch and the finish plunge")
     if abs(p["y_touch_set_in"] - (p["first_run_shallow_in"] - p["leaf_in"])) > PLAN_TOL_IN:

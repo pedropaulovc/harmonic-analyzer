@@ -16,7 +16,7 @@
   <rect class="cutter" x="367.62" y="235.5" width="4.38" height="182.01"/>
   <line class="arrow" x1="388" y1="387.51" x2="388" y2="327.51"/>
   <line class="datum" x1="393" y1="58.49" x2="393" y2="98.49"/>
-  <text class="datum-label" x="399" y="70.49">Z0 the south face</text>
+  <text class="datum-label" x="399" y="70.49">Z0 the chamfered face</text>
   <text class="label" x="423" y="347.51">P1 blade, its tailstock-side face</text>
   <text class="label" x="423" y="363.51">at Z-{{process.part_z_in:.3dot}}, to a Ø{{process.neck_dia_in:.2dot}} neck</text>
   <line class="leader" x1="421" y1="343.51" x2="372" y2="307.51"/>

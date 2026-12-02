@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 100 px/in: the blank (Ø2.786, .30 thick as parted) in the 3-jaw on its turned outside, its south face back on the ledge of the jaws' step (the jaws' shape schematic: a block behind the blank, a lip over its outside), the parted face .15 out of the jaw fronts; the neck's stub and the .038 to face off shown removed; the AR tool's insert (schematic size) at the rim, feeding toward the bore. -->
+  <!-- Hand picture, from above, to scale at 100 px/in: the blank (Ø2.786, .30 thick as parted) in the 3-jaw on its turned outside, its chamfered face back on the ledge of the jaws' step (the jaws' shape schematic: a block behind the blank, a lip over its outside), the parted face .15 out of the jaw fronts; the neck's stub and the .038 to face off shown removed; the AR tool's insert (schematic size) at the rim, feeding toward the bore. -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
   <text class="title" x="20" y="22">Setup 2, Op 90: the AR tool faces the parted face to the width (to scale, 100 px/in)</text>
   <line class="centre-line" x1="120" y1="240" x2="460" y2="240"/>
@@ -16,7 +16,7 @@
   <text class="label-on-clamp" x="221" y="409.3">3-jaw</text>
   <path class="cutter" d="M315 379.3L345 425.3L311 425.3Z"/>
   <line class="arrow" x1="365" y1="409.3" x2="365" y2="329.3"/>
-  <text class="label" x="390" y="140">south face back on the ledge</text>
+  <text class="label" x="390" y="140">chamfered face back on the ledge</text>
   <text class="label" x="390" y="156">of the jaws' step</text>
   <line class="leader" x1="388" y1="136" x2="287" y2="130.7"/>
   <circle class="leader-dot" cx="287" cy="130.7" r="2"/>
