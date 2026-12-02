@@ -1,1 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" width="100" height="50"><rect class="paper" x="0" y="0" width="100" height="50"/><text class="title" x="5" y="20">leaves</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 200 px/in, from above (X right, +Y up: away from the operator): the BS-0's 3-jaw (jaws schematic, body cut short) on the bar end, the piece, the head tailstock's centre in the tail end; X0 the north face; the fly cutter's swing circle (R.2875) on the operator's side at the finish depth with its centre at X-.4934 over the spigot, the Y entry and the +X feed to X.0600 arrowed, the swing's end position dashed. -->
+  <rect class="paper" x="0" y="0" width="760" height="470"/>
+  <text class="title" x="20" y="22">Setup 3, dt-cone-tip-gear-01-leaves: the fly cutter at its entry over the spigot (to scale, 200 px/in)</text>
+  <rect class="part-kept" x="550.00" y="158.08" width="60.00" height="33.84"/>
+  <rect class="part-kept" x="500.00" y="168.93" width="50.00" height="12.14"/>
+  <rect class="part-kept" x="441.32" y="158.08" width="58.68" height="33.84"/>
+  <rect class="part-kept" x="289.32" y="168.93" width="152.00" height="12.14"/>
+  <rect class="part-kept" x="230.00" y="158.08" width="59.32" height="33.84"/>
+  <rect class="part-kept" x="200.00" y="112.50" width="30.00" height="125.00"/>
+  <rect class="clamp" x="140.00" y="62.50" width="60.00" height="50.00"/>
+  <rect class="clamp" x="140.00" y="237.50" width="60.00" height="50.00"/>
+  <rect class="fixture-vise" x="90.00" y="55.00" width="50.00" height="240.00"/>
+  <path class="fixture-support" d="M603.00 175.00L630.00 155.00L790.00 155.00L790.00 195.00L630.00 195.00Z"/>
+  <line class="centre-line" x1="80.00" y1="175.00" x2="810.00" y2="175.00"/>
+  <circle class="cutter" cx="401.32" cy="241.04" r="57.50"/>
+  <circle class="hidden" cx="512.00" cy="241.04" r="57.50"/>
+  <circle class="leader-dot" cx="401.32" cy="241.04" r="2.00"/>
+  <line class="arrow" x1="329.82" y1="281.04" x2="329.82" y2="231.04"/>
+  <text class="label" x="323.8" y="297.0" text-anchor="end">1. in by Y,</text>
+  <text class="label" x="323.8" y="313.0" text-anchor="end">over the spigot</text>
+  <line class="arrow" x1="401.32" y1="312.54" x2="512.00" y2="312.54"/>
+  <text class="label" x="520.0" y="316.5">2. feed +X to X{{process.x_end_in:.4dot}}</text>
+  <line class="datum" x1="500.00" y1="80.00" x2="500.00" y2="280.00"/>
+  <text class="datum-label" x="504.0" y="90.0">X0</text>
+  <text class="label" x="330.0" y="70.0">leaves</text>
+  <line class="leader" x1="332.00" y1="75.00" x2="470.66" y2="158.08"/>
+  <circle class="leader-dot" cx="470.66" cy="158.08" r="2.00"/>
+  <text class="label" x="30.0" y="455.0">head 3-jaw on the bar end</text>
+  <line class="leader" x1="32.00" y1="441.00" x2="170.00" y2="267.50"/>
+  <circle class="leader-dot" cx="170.00" cy="267.50" r="2.00"/>
+  <text class="label" x="620.0" y="70.0">tailstock centre</text>
+  <line class="leader" x1="622.00" y1="75.00" x2="710.00" y2="155.00"/>
+  <circle class="leader-dot" cx="710.00" cy="155.00" r="2.00"/>
+  <text class="label" x="560.0" y="450.0">fly cutter's swing, R{{process.swing_in:.4dot}}</text>
+  <line class="leader" x1="562.00" y1="436.00" x2="441.57" y2="281.29"/>
+  <circle class="leader-dot" cx="441.57" cy="281.29" r="2.00"/>
+</svg>

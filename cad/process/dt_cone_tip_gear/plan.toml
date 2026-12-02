@@ -22,9 +22,9 @@
 #   Z0 its bit's axis (the form's centreline) from the bar's cutting end on a
 #   leaf on the leaves' crest plus the bit's height H over that end, read
 #   with the calipers' outside jaws; Y0 the bit's tip on a leaf on the
-#   leaves' outside; X0 the north face (3D probe). dt-cone-tip-gear-01-leaves
+#   leaves' outside; X0 the north face (3D probe on the bar's shoulder). dt-cone-tip-gear-01-leaves
 #   cuts one space a run (rough .020 short, then the plunge) and ends; the
-#   head is indexed by its direct plate, 4 notches a space. Spaces 1 and 4
+#   head is indexed by its direct plate, 4 holes a space. Spaces 1 and 4
 #   (opposite) are cut first, .004 shallow on purpose; the Ø.047 over-pins
 #   size read across them sets the depth.
 # - Setup 4, lathe: the piece back in the 3-jaw on the dead centre; the P1
@@ -112,12 +112,17 @@ stem_aim_mm = 1.5418
 head_out_in = 2.05
 leaves_tir_in = 0.0005
 leaves_tir_mm = 0.0127
-# The probe (cnc.toml cnc.touch-probe): .0549 effective radius. X0 on the
-# north face, the ball's centre .09 over the axis: over the pivot's .031, on
-# the face below the leaves' .085.
+# The probe (cnc.toml cnc.touch-probe): .0549 effective radius, a 1/8 ball.
+# The leaves' faces are rings .054 wide round Ø.0607 stems: narrower than
+# the ball's radius, so the ball cannot touch one without riding on the
+# stem. X0 is set from the bar's shoulder instead (the step at Z-1.90 of
+# Setup 2, facing the tail, a ring from the chuck stub's .085 to the bar's
+# .3125), turned in the same chucking as the north face, 1.35 from it. The
+# ball's centre .20 over the axis: clear of the stub, on the ring.
 probe_radius_mm = 1.395
-probe_over_axis_in = 0.09
-x_probe_set_in = 0.0549
+probe_over_axis_in = 0.2
+shoulder_to_north_in = 1.35
+x_probe_set_in = -1.2951
 # Z0: the bar's cutting end on the leaf on the leaves' crest; the bit's
 # axis stands H − its radius (.0625) over that end.
 leaf_in = 0.002
@@ -361,21 +366,21 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table'
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 6 }
 holding = "The piece's bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (the bar's shoulder .15 out); the tail end's centre hole on the head tailstock's centre, snug, a dab of {{fluid.centre}} on it. The leaves' outside indicated {{process.leaves_tir_in:.4dot}} TIR. The head's spindle locked for every cut."
-datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs. `G54`: X0 the north face, +X toward the tail (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140)."
+datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs. `G54`: X0 the north face, +X toward the tail, set from the bar's shoulder {{process.shoulder_to_north_in:.2dot}} from it (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140)."
 diagram = { file = "diagrams/leaves.svg", alt = "dt-cone-tip-gear-01-leaves, to scale, from above: the piece between the head's 3-jaw and its tailstock centre; the fly cutter's swing (R.288) on the operator's side with its centre .20 before the south face over the spigot, the Y entry and the +X feed to .06 past the north face arrowed." }
 envelope = { x_span_mm = 30.0, y_span_mm = 30.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.work_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.bar_out_mm}}", shortest_tool_mm = "{{process.bar_out_mm}}" }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.span_mm}}"], supports_mm = [0, "{{process.span_mm}}"], section_mm = { diameter = "{{process.beam_equiv_dia_mm}}" } }
 
 [[setups.operations]]
-instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X, level; its tailstock in the same slot to the right. Direct indexing: the plate's 24 notches, the plunger in notch 0."
+instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X, level; its tailstock in the same slot to the right. Direct indexing: the plate's 24 holes, the plunger in hole 0."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (rule); the tailstock's centre into the tail end, snug, a dab of {{fluid.centre}}; lock it. Lever indicator on its base on the table, on the leaves' outside; plunger out, turn the head one full turn by hand, plunger back in notch 0."
+instruction = "The bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (rule); the tailstock's centre into the tail end, snug, a dab of {{fluid.centre}}; lock it. Lever indicator on its base on the table, on the leaves' outside; plunger out, turn the head one full turn by hand, plunger back in hole 0."
 inspection = "{{process.leaves_tir_in:.4dot}} total or less: the leaves run true to the stems turned with them. Over: tailstock back, a layer of aluminium foil under the jaw at the high reading, the centre in again; indicate again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.leaves_tir_mm}}"] }]
 
@@ -384,7 +389,8 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). Over the leaves' crest, touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). Raise; the ball .10 past the north face toward the tail, `G0 Z{{process.probe_over_axis_in:.4dot}}`: over the pivot. Touch toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`. Raise; probe out."
+instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). The ball over the leaves' crest by eye; touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). Raise; jog the ball over the chuck stub, .10 from the bar's shoulder toward the tail; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch toward −X, on the shoulder: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (X0 the north face, {{process.shoulder_to_north_in:.2dot}} toward the tail). Raise; probe out."
+diagram = { file = "diagrams/probe.svg", alt = "To scale, from the front: the probe's ball on the bar's shoulder, its centre {{process.probe_over_axis_in:.2dot}} over the axis above the chuck stub; X0 the north face {{process.shoulder_to_north_in:.2dot}} toward the tail." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -398,7 +404,8 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Spindle stopped. `G0 X-.1500 Y0` (the bar over the leaves' crest), Z down by jog, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between the bar's cutting end and the crest: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + H − {{process.bit_radius_in:.4dot}}>`: the bit's axis, the form's centreline."
+instruction = "Z0. Spindle stopped. `G0 X-.1500` (the bar over the leaves), Y by jog until the bar's end is over the axis by eye, Z down by jog, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between the bar's cutting end and the crest: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + H − {{process.bit_radius_in:.4dot}}>`: Z0 is where the bit's axis, the form's centreline, meets the gear's axis."
+diagram = { file = "diagrams/zero.svg", alt = "To scale, from the front: the bar's cutting end on the {{process.leaf_in:.3dot}} leaf on the leaves' crest, the bit in the cross hole above; H from the bar's end to the bit's top; the bit's axis at D/2 + .002 + H − .0625 over the gear's axis, Z0." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -412,7 +419,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-gear-01-leaves (set {{process.cutter_rpm:g}}): space 1, a rough pass and the finish pass. Unlock, index 12 notches (the opposite space), lock; run it again: space 4. Spindle stopped: a Ø.047 pin in each, the micrometer over them, rocked for the most: W (about .2116: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
+instruction = "Run dt-cone-tip-gear-01-leaves (set {{process.cutter_rpm:g}}): space 1, a rough pass and the finish pass. Unlock, index 12 holes (the opposite space), lock; run it again: space 4. Spindle stopped: a Ø.047 pin in each, the micrometer over them, rocked for the most: W (about .2116: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
 diagram = { file = "diagrams/pins.svg", alt = "To scale: the leaves end-on with spaces 1 and 4 cut, a Ø.047 pin in each, the micrometer's faces over the pins reading W." }
 fluid = "mill_hss"
 rpm = 431
@@ -423,7 +430,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over {{cad.tips_over_pins_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − {{process.pins_mid_in:.5dot}})>`, which deepens every space by that much; run spaces 4 and 1 again (index 12 notches between) and read W again. Under {{cad.tips_over_pins_min_in:.4dot}}: the leaves are thin; scrap, a new piece from Setup 1."
+instruction = "If W is over {{cad.tips_over_pins_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − {{process.pins_mid_in:.5dot}})>`, which deepens every space by that much; run spaces 4 and 1 again (index 12 holes between) and read W again. Under {{cad.tips_over_pins_min_in:.4dot}}: the leaves are thin; scrap, a new piece from Setup 1."
 inspection = "W {{cad.tips_over_pins_min_in:.4dot}}–{{cad.tips_over_pins_max_in:.4dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_over_pins_band_mm}}" }]
 
@@ -432,8 +439,8 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Index 4 notches back from space 4 to space 5, run the file; 4 more to space 6, run; then 12 to space 2 and 4 to space 3, running the file at each. Spindle stopped: the pins in spaces 2 and 5, then 3 and 6, the micrometer over each pair."
-diagram = { file = "diagrams/index.svg", alt = "The BS-0's direct plate, 24 notches: a space every 4 notches; the plunger's notches for spaces 1 to 6 numbered round it." }
+instruction = "Index 4 holes back from space 4 to space 5, run the file; 4 more to space 6, run; then 12 to space 2 and 4 to space 3, running the file at each. Spindle stopped: the pins in spaces 2 and 5, then 3 and 6, the micrometer over each pair."
+diagram = { file = "diagrams/index.svg", alt = "The BS-0's direct plate, 24 holes: a space every 4 holes; the plunger's holes for spaces 1 to 6 numbered round it." }
 fluid = "mill_hss"
 rpm = 431
 feed = "0.44 in/min"
@@ -453,7 +460,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the piece's bar end, the bar's shoulder .15 out of the jaw fronts as in Setup 2; the dead centre in the tail end, snug."
 datum = "Z0 (carriage DRO) the tail end's rim, the blade's chuck-side face touched on it in Op 180."
-diagram = { file = "diagrams/part.svg", alt = "To scale: the blade's chuck-side face at Z-{{process.z_pivot_end_in:.2dot}}, cutting the tail stub off the pivot's end; then its tailstock-side face at Z-{{process.z_spigot_end_in:.4dot}}, cutting the gear off the chuck stub." }
+diagram = { file = "diagrams/part.svg", alt = "To scale: the blade's chuck-side face at Z-{{process.z_pivot_end_in:.3dot}}, cutting the tail stub off the pivot's end, the dead centre still in the stub." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.stem_aim_mm}}", support = "tailstock" }
 
 [[setups.operations]]
@@ -473,6 +480,7 @@ tool = "part"
 drilling = "none"
 sizing = "other"
 instruction = "A padded tray on the ways under the gear. With the blade's tailstock-side face at Z-{{process.z_spigot_end_in:.4dot}} (the DRO at Z−<{{process.z_spigot_end_in:.4dot}} + {{process.blade_width_in:.4dot}}>, the blade's miked width if not {{process.blade_width_in:.4dot}}), plunge through the chuck stub at the lathe's lowest speed, gently near the axis. Pick the gear out once the spindle stops."
+diagram = { file = "diagrams/part2.svg", alt = "To scale: the tail stub off; the blade's tailstock-side face at Z-{{process.z_spigot_end_in:.4dot}}, through the chuck stub; the tray under the gear." }
 settings = "lathe-part-c675"
 cut_diameter_mm = "{{process.leaves_aim_mm}}"
 

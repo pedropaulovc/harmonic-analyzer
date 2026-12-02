@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 300 px/in, from the front (looking +Y, X right, Z up): the leaves (Ø.1692) on the axis, the .002 leaf on their crest, the fly cutter bar (Ø.375, cut short) above with its cutting end on the leaf, the bit (Ø.125) through the bar's cross hole .34 from that end, standing out .100; the calipers' reading H from the bar's end to the bit's top; the bit's axis H − .0625 over the bar's end; Z0 the gear's axis, where the bit's axis stands when cutting. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Op 130: Z0 from the bar's end on the leaf on the crest (to scale, 300 px/in)</text>
+  <rect class="part-kept" x="285.00" y="334.62" width="88.02" height="50.76"/>
+  <rect class="part-kept" x="165.00" y="350.89" width="120.00" height="18.21"/>
+  <rect class="part-kept" x="373.02" y="350.89" width="75.00" height="18.21"/>
+  <rect class="fixture-plate" x="255.00" y="332.02" width="150.00" height="2.00"/>
+  <rect class="cutter" x="273.75" y="107.02" width="112.50" height="225.00"/>
+  <rect class="cutter" x="243.75" y="211.27" width="142.50" height="37.50"/>
+  <line class="centre-line" x1="195.00" y1="230.02" x2="465.00" y2="230.02"/>
+  <line class="dims" x1="222.00" y1="332.02" x2="222.00" y2="211.27"/>
+  <text class="label" x="216.0" y="285.0" text-anchor="end">H</text>
+  <line class="dims" x1="429.00" y1="360.00" x2="429.00" y2="230.02"/>
+  <text class="label" x="435.0" y="287.0">D/2 + .002 + H − .0625:</text>
+  <text class="label" x="435.0" y="303.0">the bit's axis over Z0</text>
+  <line class="datum" x1="60.00" y1="360.00" x2="720.00" y2="360.00"/>
+  <text class="datum-label" x="600.0" y="354.0">Z0, the gear's axis</text>
+  <text class="label" x="40.0" y="160.0">bit Ø.125 in the cross hole</text>
+  <line class="leader" x1="42.00" y1="165.00" x2="258.00" y2="230.02"/>
+  <circle class="leader-dot" cx="258.00" cy="230.02" r="2.00"/>
+  <text class="label" x="40.0" y="430.0">{{process.leaf_in:.3dot}} leaf on the leaves' crest</text>
+  <line class="leader" x1="42.00" y1="416.00" x2="270.00" y2="332.62"/>
+  <circle class="leader-dot" cx="270.00" cy="332.62" r="2.00"/>
+  <text class="label" x="520.0" y="80.0">fly cutter bar, spindle stopped</text>
+  <line class="leader" x1="522.00" y1="85.00" x2="375.00" y2="152.02"/>
+  <circle class="leader-dot" cx="375.00" cy="152.02" r="2.00"/>
+</svg>
