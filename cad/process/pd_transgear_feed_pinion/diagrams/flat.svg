@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 450 px/in, the nose end: the tips behind the step (X-.357), the boss (Ø.313) to the nose (X0) with the reamed bore dashed, the tailstock centre's cone in the bore's mouth (schematic). The 1/4 end mill (Ø.25, process.em_dia_in) at its two pass stations, X-.177 and X-.115 (process.flat_x1_in, flat_x2_in), each swept across Y from Y-.38 to Y.38 (process.flat_y_in); the wall left straight at X-.302 (.590 from the rear face), .055 in front of the step; the end mill's end at Z.138 (the flat), the boss's top .1565. -->
+  <rect class="paper" x="0" y="0" width="760" height="460"/>
+  <text class="title" x="20" y="22">Setup 2, pd-transgear-feed-pinion-01-flat: the 1/4 end mill's two passes across the boss (to scale, 450 px/in)</text>
+  <rect class="part-kept" x="200" y="128.34" width="109.35" height="203.31"/>
+  <rect class="part-kept" x="309.35" y="159.51" width="160.65" height="140.99"/>
+  <rect class="part-removed" x="334.1" y="196.79" width="135.9" height="66.42"/>
+  <line class="hidden" x1="200" y1="201.65" x2="470" y2="201.65"/>
+  <line class="hidden" x1="200" y1="258.35" x2="470" y2="258.35"/>
+  <path class="fixture-vise" d="M470 230L605 153.5L740 153.5L740 306.5L605 306.5Z"/>
+  <line class="centre-line" x1="177.5" y1="230" x2="749" y2="230"/>
+  <circle class="cutter" cx="390.35" cy="401" r="56.25"/>
+  <circle class="cutter" cx="418.25" cy="401" r="56.25"/>
+  <line class="arrow" x1="390.35" y1="338" x2="390.35" y2="95"/>
+  <line class="arrow" x1="478.25" y1="95" x2="478.25" y2="338"/>
+  <line class="datum" x1="334.1" y1="41" x2="334.1" y2="297.5"/>
+  <text class="datum-label" x="274.1" y="37">wall X−.302</text>
+  <text class="label" x="20" y="420">1. at X−.177, +Y across</text>
+  <line class="leader" x1="173.8" y1="416" x2="384.35" y2="441"/>
+  <circle class="leader-dot" cx="384.35" cy="441" r="2"/>
+  <text class="label" x="470" y="420">2. at X−.115, back −Y</text>
+  <line class="leader" x1="478.25" y1="406" x2="478.25" y2="320"/>
+  <circle class="leader-dot" cx="478.25" cy="320" r="2"/>
+  <text class="label" x="520" y="60">tailstock centre in</text>
+  <text class="label" x="520" y="76">the bore's mouth</text>
+  <line class="leader" x1="627.5" y1="80" x2="627.5" y2="185"/>
+  <circle class="leader-dot" cx="627.5" cy="185" r="2"/>
+  <text class="label" x="20" y="60">step X−.357: the wall stands .055 in front</text>
+  <line class="leader" x1="299.2" y1="56" x2="309.35" y2="159.51"/>
+  <circle class="leader-dot" cx="309.35" cy="159.51" r="2"/>
+</svg>

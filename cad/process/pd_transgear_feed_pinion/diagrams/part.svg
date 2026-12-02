@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 200 px/in: the piece (teeth cut, not drawn) in the 3-jaw by its 1/2 in stub, the nose 1.65 out (process.s3_out_in); the P1 blade (1/16 wide, schematic holder) with its tailstock-side face .912 (process.part_z_in) from the nose, plunging to the bore; a 1/8 rod from the tailstock in the bore catches the sleeve. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">Setup 3, Op 220: the P1 blade .912 from the nose, plunged through to the bore (to scale, 200 px/in)</text>
+  <rect class="fixture-vise" x="50" y="-30" width="100" height="480"/>
+  <rect class="clamp" x="150" y="70" width="80" height="90"/>
+  <rect class="clamp" x="150" y="260" width="80" height="90"/>
+  <rect class="part-rest" x="110" y="160" width="166" height="100"/>
+  <rect class="part-kept" x="276" y="164.82" width="212.6" height="90.36"/>
+  <rect class="part-kept" x="488.6" y="178.67" width="71.4" height="62.66"/>
+  <rect class="holes" x="348" y="197.4" width="212" height="25.2"/>
+  <line class="centre-line" x1="100" y1="210" x2="680" y2="210"/>
+  <rect class="cutter" x="365.1" y="214" width="12.5" height="136"/>
+  <line class="arrow" x1="351.1" y1="340" x2="351.1" y2="280"/>
+  <rect class="clamp" x="500" y="199" width="200" height="22"/>
+  <text class="label" x="40" y="380">P1 blade: its tailstock-side face .912</text>
+  <text class="label" x="40" y="396">from the nose, through to the bore</text>
+  <line class="leader" x1="292.8" y1="376" x2="365.1" y2="290"/>
+  <circle class="leader-dot" cx="365.1" cy="290" r="2"/>
+  <text class="label" x="470" y="70">1/8 rod in the bore</text>
+  <text class="label" x="470" y="86">from the tailstock chuck</text>
+  <line class="leader" x1="630.4" y1="82" x2="640" y2="200"/>
+  <circle class="leader-dot" cx="640" cy="200" r="2"/>
+</svg>
