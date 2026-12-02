@@ -408,6 +408,7 @@ id = "sharp"
 name = "Sharp-nose turning tool"
 short = "sharp-nose tool"
 ref = "lathe-tool-sharp-nose"  # R.004 MAX corners of the .030 neck and the journal's root at R (owner ruling 2026-11-29, #3902)
+description = "Sharp-nose turning tool, nose radius .004 in or less, tip under .016 wide"
 
 [[tools]]
 id = "part"
@@ -1140,7 +1141,7 @@ drilling = "none"
 sizing = "other"
 instruction = "The journal along the V of one V-block on the surface plate, the rear end at the block's end, held down in the V by hand. The Ø{{process.pin_in:.3dot}} pin along the top space; lever indicator on its base on the plate, stylus on the pin's top: zero it. Turn the part one space at a time, the pin in the top space each time: 15 readings."
 diagram = { file = "diagrams/runout.svg", alt = "To scale: the journal along the V of one V-block on the surface plate, the teeth past its end, the Ø{{process.pin_in:.3dot}} pin in the top space, the lever indicator's stylus on the pin's top." }
-inspection = "All 15 within {{cad.tips_runout_max_mm:in.3dot}} total, 51 divisions (the drawing's runout to A). If over: scrap; a new piece from Setup 1."
+inspection = "All 15 within {{cad.tips_runout_max_mm:in.3dot}} total, 50 divisions (the drawing's runout to A). If over: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 
 [[setups.operations]]
