@@ -604,9 +604,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_width_max_mm}}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.piece_max_mm}}"], clamp_mm = [0, "{{process.piece_max_mm}}"], section_mm = { y = "{{process.bar_width_max_mm}}", z = "{{process.bar_thickness_max_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: mike the piece's thickness on its frame toward the fixed jaw, about 1.6 in to the hub's left once turned, and write it down. Clamp it as Holding says."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.bar_thickness_min_mm}}", "{{process.bar_thickness_max_mm}}"] }]
-inspection = "Thickness {{process.bar_thickness_min_mm:in.4dot}}–{{process.bar_thickness_max_mm:in.4dot}}."
+instruction = "Before clamping: mike the piece's thickness on its frame toward the fixed jaw, about 1.6 in to the hub's left once turned, and write it down for the Z0 below (Op 10 gated it; no op since cut either face). Clamp it as Holding says."
 
 [[setups.operations]]
 instruction = "`G54` Y0: the hub's axis, from the fixed jaw's face, 3D probe."
@@ -646,7 +644,7 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-lever-06-crown-dome-rod (`M6 T2`, 1/4 in ball end mill; set 2800): the crown in rings from the apex out to its rim, {{process.semi_step_deg:.0f}}° apart at {{process.stock_mm:in.3dot}} over size, then on size {{process.dome_step_deg:.1f}}° apart; then the rod's lower half in passes along it. Here the passes on the fixed-jaw side start beside the hub; those on the moving-jaw side start past the tip."
+instruction = "Run dt-pinion-lever-06-crown-dome-rod (`M6 T2`, 1/4 in ball end mill, 1.00 in out of the collet; set 2800): the crown in rings from the apex out to its rim, {{process.semi_step_deg:.0f}}° apart at {{process.stock_mm:in.3dot}} over size, then on size {{process.dome_step_deg:.1f}}° apart; then the rod's lower half in passes along it. Here the passes on the fixed-jaw side start beside the hub; those on the moving-jaw side start past the tip."
 diagram = { file = "diagrams/crown-dome.svg", alt = "T2, to scale: dt-pinion-lever-06-crown-dome-rod, a section along the rod through the hub's axis seen from the front, face B down on the stacks, the rod to the left; the 1/4 in ball end mill on finishing ring 6 of 11 over the SR crown, its tip at Z.4540, crossing the section at X.1922 on its G3 ring round the hub's axis; the rod's crown half still rough." }
 settings = "ball-endmill-carbide-2fl-1-4-1018-cf"
 milling_cuts = [
@@ -670,7 +668,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-lever-07-crown-root (`M6 T3`, 1/8 in carbide end mill; set 2800): the root's lower half, the crest and the tip face beside the tip tab, as in Setup 2."
+instruction = "Run dt-pinion-lever-07-crown-root (`M6 T3`, 1/8 in carbide end mill, .75 out of the 1/8 in collet; set 2800): the root's lower half, the crest and the tip face beside the tip tab, as in Setup 2."
 diagram = { file = "diagrams/crown-root.svg", alt = "T3, to scale: dt-pinion-lever-07-crown-root, plan from above at the rod's root, the rod to the left, the window open through; the 1/8 in end mill on the deepest of 28 levels, Z.1900, in the corner between the rod's moving-jaw side and the hub's wall below the crown (X-.2598 Y-.1825), coming +X along the rod, then round the wall." }
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [

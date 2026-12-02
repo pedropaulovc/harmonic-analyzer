@@ -16,7 +16,7 @@
   <text class="datum-label" x="110.8" y="194" text-anchor="end">Z0 face B</text>
   <text class="label" x="598" y="100">F drill (Ø.257), no peck:</text>
   <text class="label" x="598" y="116">point Z-.3100 (.310</text>
-  <text class="label" x="598" y="132">below face B), L44</text>
+  <text class="label" x="598" y="132">below face B)</text>
   <line class="leader" x1="594" y1="96" x2="372.64" y2="100"/>
   <circle class="leader-dot" cx="372.64" cy="100" r="2"/>
   <text class="label" x="598" y="170">then the reference hole,</text>
