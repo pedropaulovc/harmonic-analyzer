@@ -34,7 +34,8 @@
 # 60-100 ft/min, free-cutting brass 150-300 ft/min for HSS. The PM-30MV's
 # spindle rests every 107.7 rpm (cad/config/shop-equipment/machines.toml):
 # - 24DP, Ø2-1/4, 1018: 108 rpm = 64 ft/min.
-# - 48DP, Ø1-3/4, C360 and C675: 323 rpm = 148 ft/min.
+# - 48DP, Ø1-3/4, C360: 323 rpm = 148 ft/min. C675 manganese bronze cuts
+#   far slower and takes a setting of its own.
 # Feeds: TTC lists no tooth count; a 2-1/4 in involute cutter has 12 teeth
 # and a 1-3/4 in one 12 or 14, so 1.5 in/min at 108 rpm is .0012 in a tooth
 # and 3.0 in/min at 323 rpm .0008 or less: light, for a blank on a Ø3/8
