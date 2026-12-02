@@ -41,6 +41,32 @@
 # Not gauged: the tooth runout to the bore (.002 TIR), held by the arbor's
 # .0005 in Op 140 and the outside turned with the bore; the .07 crossing and
 # the 12°, set by Ops 160 and 200 and proved by the span.
+#
+# Checked before review (holds, plunges, probe and rapid paths, walls):
+# - No vise holds. Chuck stick-outs (shop/common.toml limits.stickout_ld_max
+#   3.0): Setup 1 .90 out of Ø3, 1.10 gripped; Setup 2 .15 on the tips. The
+#   kit's arbor in the head's chuck stands 2.25 out to its nut over its Ø.61
+#   grip (3.7): the kit's own design (sheet MHA-DT-03-TL-05) with no tail
+#   centre; the cut's arbor deflection above is .0001 at the blank.
+# - Each pass enters by Y with the cutter's centre at X-.33, .062 behind
+#   the parted face: its arc takes the parted face's corner in a radial
+#   infeed at 1.0 in/min, at most the plunge less 1.125 - (1.125^2 -
+#   .062^2)^.5 = .0017 there, on the form cutter's peripheral teeth (no end
+#   cutting; a centre in air would need X-.70, the edge then in the jaws),
+#   then feeds +X out past the chamfered face. The drill starts in a spot,
+#   the countersink and reamer in the drilled hole.
+# - The stub arbor's spacers and nut hang under the cutter: the Z touch is
+#   on the 1-2-3 block about 3 in past the chamfered face, the stack beside
+#   the block (.2 clear) and .5 over the table; every cutter move over the
+#   blank is at a height where the nut clears its top; the Y0 touch comes
+#   down at Y-2.7, the stack's edge 1.95 off the axis against the rim's
+#   1.393 and the collar's .875.
+# - The probe travels at Z1.70 over the rim (1.45 over its Z0, see
+#   probe_clear_z_in); its touches are beside the grip, the nut and the
+#   rim's top, nothing between.
+# - Walls at the drawing's limits: the keyway's floor at T .4055 from the
+#   bore's far wall is .218 off the axis, under the teeth's root at about
+#   1.30: 1.08 of wall.
 title = "Crank Drive Gear"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
