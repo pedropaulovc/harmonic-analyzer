@@ -15,7 +15,7 @@
   <rect class="cutter" x="471.88" y="123.99" width="131.25" height="135.00"/>
   <line class="arrow" x1="386.25" y1="212.49" x2="386.25" y2="272.49"/>
   <text class="label" x="380.2" y="242.5" text-anchor="end">Z down by jog</text>
-  <line class="centre-line" x1="386.25" y1="282.24" x2="688.75" y2="282.24"/>
+  <line class="centre-line" x1="54.00" y1="282.24" x2="688.75" y2="282.24"/>
   <line class="dims" x1="60.00" y1="330.00" x2="60.00" y2="282.24"/>
   <text class="label" x="66.0" y="310.1">D/2 + .002 + w/2</text>
   <line class="datum" x1="30.00" y1="330.00" x2="740.00" y2="330.00"/>

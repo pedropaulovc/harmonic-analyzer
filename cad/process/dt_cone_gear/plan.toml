@@ -887,7 +887,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: the set's countersink in the bore's mouth by hand, a turn at a time, until a bright ring shows all round."
 diagram = { file = "diagrams/csk.svg", alt = "To scale, in section at the bore's mouth: the countersink held in the mouth by hand, the narrow ring it cuts shaded." }
-inspection = "The ring by eye against the .006 feeler blade laid beside it: T012 {{process.edge_break_min_in:.3dot}}–{{process.edge_break_max_in:.3dot}} wide, T018 .010 wide at most. T012 under: another turn. Over: face the end back .010 (Op 210's tool, a new Z0), turn the outside on to the new Z-{{process.bar_turn_in:.4dot}} (Op 220), and break it again."
+inspection = "The ring by eye along the axis, beside the .006 feeler blade on edge on the face: T012 {{process.edge_break_min_in:.3dot}}–{{process.edge_break_max_in:.3dot}}, T018 .010 at most. T012 under: another turn. Over: face back .010 (Op 210, a new Z0), the outside on to the new Z-{{process.bar_turn_in:.4dot}} (Op 220), break again."
 gauge_checks = "other"
 load_diameter_mm = "{{process.piece_min_dia_mm}}"
 
@@ -1135,7 +1135,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Still in the bush, spindle stopped: the set's countersink in the faced end's bore mouth by hand, a turn at a time, until a bright ring shows all round. The rims are the tooth ends: their burrs come off in Op 690."
 diagram = { file = "diagrams/csk-bush.svg", alt = "To scale, in section at the faced end's bore mouth: the countersink held in the mouth by hand, the narrow ring it cuts shaded." }
-inspection = "The ring by eye against the .006 feeler blade: T012 {{process.edge_break_min_in:.3dot}}–{{process.edge_break_max_in:.3dot}} wide, T018 .010 wide at most. T012 under: another turn. Over: scrap; a new piece from Setup 1."
+inspection = "The ring by eye along the axis, beside the .006 feeler blade stood on its edge on the face: T012 {{process.edge_break_min_in:.3dot}}–{{process.edge_break_max_in:.3dot}} wide, T018 .010 wide at most. T012 under: another turn. Over: scrap; a new piece from Setup 1."
 gauge_checks = "other"
 
 [[setups]]
