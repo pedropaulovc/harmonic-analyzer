@@ -14,10 +14,10 @@ value it prints.
 Every REAM and every band tighter than its title-block row names its mate
 and its fit at its own callout (drawing-guidelines.md rule 4): a standard
 fit name on the mate's drawing number, or the mate's name and number with
-an acceptance by the mate, and what the fit protects.  The teeth (tip and span)
-serve one mesh: each links the GEAR DATA block, which names the rack once
-and the span's matched fit.  That block is the drawing's own note
-(draw_pd_transgear_feed_pinion.GEAR_DATA_NOTE): its span row cites the
+an acceptance by the mate, and what the fit protects.  The tip links the
+GEAR DATA block, which names the rack once, prints the depth of cut and the
+two-tooth span as a reference.  That block is the drawing's own note
+(draw_pd_transgear_feed_pinion.GEAR_DATA_NOTE): its mesh row cites the
 MHA-PD-00 step that sets the mesh, so the assembly's numbering never re-keys
 this part.
 """
@@ -64,13 +64,9 @@ CALLOUT_BELOW = 4  # swDimensionTextCalloutBelow
 BORE_PROCESS_CALLOUT = "REAM THRU"
 BORE_FIT_CALLOUT = f"{PIN_NUMBER} IS TURNED TO THIS BORE"
 BORE_CALLOUT = f"{BORE_PROCESS_CALLOUT}\n{BORE_FIT_CALLOUT}"
-# The tip serves the rack mesh, named once in the gear data block.  The
-# two-tooth span's .0008 band is under the milled row and still controls (it
-# sets the cutter's radial setting limits, pd_transgear_feed_pinion_spec), so
-# its callout names its fit route as MHA-PD-06's and MHA-PD-08's spans do: a
-# matched fit, the block's span row naming how the mesh is set.
+# The tip serves the rack mesh, named once in the gear data block, which
+# also prints the depth of cut and the two-tooth span as a reference.
 MESH_CALLOUT = "SEE GEAR DATA"
-SPAN_CALLOUT = "MATCHED FIT,\nSEE GEAR DATA"
 # The hub as the shop reads it (its config title's last words; hard-coded
 # like HUB_NUMBER, checked against the registry by the drawing test).
 HUB_NAME = "DISC HUB"
@@ -143,7 +139,6 @@ CALLOUTS: dict[int, dict[tuple[str, str], str]] = {
     CALLOUT_BELOW: {
         ("SleeveProfile", "BoreDia"): BORE_CALLOUT,
         ("SleeveProfile", "OutsideDia"): MESH_CALLOUT,
-        ("SpanProfile", "ToothSpan"): SPAN_CALLOUT,
         ("SleeveProfile", "BossDia"): BOSS_CALLOUT,
         ("FlatReference", "FlatToAxis"): FLAT_CALLOUT,
         ("GearBlank", "FaceWidth"): FACE_WIDTH_CALLOUT,

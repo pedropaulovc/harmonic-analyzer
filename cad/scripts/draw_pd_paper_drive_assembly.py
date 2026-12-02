@@ -1900,14 +1900,15 @@ PIN_BOND_CURE_H = 24
 # NEEDLE MOVES), .008 MAX; it retires the half-division floor of the
 # delegated ruling of 2026-11-10, review finding #2960). What stays coded is
 # that the tightest mesh the fits allow does not bind: a positive shake at
-# the closest N may stand after the trial's move toward S, TRUE's error
-# included (owner ruling 2026-11-24, audit part 2 question C1;
-# knob_setting.TRIAL_LOWEST_CENTRE_MM, -.00069) closed by the largest
-# clearances; the spec picks that move so it does not. A tight spot at any
-# setting is still caught by the re-run trial.
+# the closest N a pair inside its drawings may stand, DETAIL K's setting
+# with TRUE's error (knob_setting.SET_LOWEST_CENTRE_MM): such a pair never
+# reads over the ceiling, so the trial never moves it toward S (owner ruling
+# 2026-12-02, Q51 C2; the move's own check is knob_setting.moved_pair_binds),
+# closed by the largest clearances. A tight spot at any setting is still
+# caught by the re-run trial.
 _REDUCER_CIRCULAR_BACKLASH_MM = (
     mesh_check.reducer_mesh(
-        knob_setting.TRIAL_LOWEST_CENTRE_MM - knob_setting.PRESSED_CLOSURE_MM[1]
+        knob_setting.SET_LOWEST_CENTRE_MM - knob_setting.PRESSED_CLOSURE_MM[1]
     ).backlash_mm[0],
     mesh_check.reducer_mesh(
         disc.CENTRE_DISTANCE_WINDOW[1] - knob_setting.PRESSED_CLOSURE_MM[0]

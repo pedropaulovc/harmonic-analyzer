@@ -73,7 +73,6 @@ from pd_transgear_knob_thrust_ring_spec import (
 from stock_form_cutter import (
     StockFormProfile,
     template_for_teeth,
-    translation_for_tangent_span,
 )
 
 MM_PER_IN = 25.4
@@ -97,7 +96,6 @@ DEDENDUM_FACTOR = (
 ) / MODULE_MM
 PITCH_DIA = TEETH * MODULE_MM
 RADIAL_SETTING = 0.266
-_SPAN_DESIGN_SETTING_BAND = (0.005, -0.005)
 # The disc's floor rule on the .0001 in grid (asserted below).
 OUTSIDE_DIA = 8.97382  # .3533
 OUTSIDE_DIA_BAND = gear_tip_band_mm("contact_critical")
@@ -109,52 +107,40 @@ CUTTER_GROUND_PROFILE = StockFormProfile(
     CUTTER_TEMPLATE.reference_teeth, CUTTER_TEMPLATE, CUTTER_TEMPLATE.tip_radius_mm, 0.0
 )
 
-# Match feed/disc convention: round tangent-span limits outward, then invert
-# those printed limits and charge evaluator error on both sides.
+# The span over two teeth at the nominal setting: the native span's model
+# value. Its limits are derived from the depth-of-cut window below and are a
+# reference (owner ruling Q45 c).
 SPAN_TEETH = 2
 SPAN_PLACES = 4
 SPAN_NOMINAL = STOCK_PROFILE.tangent_span_mm(SPAN_TEETH)
-_SPAN_DESIGN_PROFILES = tuple(
-    StockFormProfile(
-        TEETH, CUTTER_TEMPLATE, (OUTSIDE_DIA + tip) / 2.0, RADIAL_SETTING + setting
-    )
-    for setting in _SPAN_DESIGN_SETTING_BAND
-    for tip in OUTSIDE_DIA_BAND
-)
-_SPAN_GEOMETRY_ERROR = max(
-    profile.geometry_error_bound_mm for profile in _SPAN_DESIGN_PROFILES
-)
-_SPAN_CORNERS = tuple(
-    (
-        profile.tangent_span_mm(SPAN_TEETH) - 2.0 * profile.geometry_error_bound_mm,
-        profile.tangent_span_mm(SPAN_TEETH) + 2.0 * profile.geometry_error_bound_mm,
-    )
-    for profile in _SPAN_DESIGN_PROFILES
-)
-# Outward onto the printed .0001 in grid.
-SPAN_LIMITS = (
-    inch_floor_mm(min(row[0] for row in _SPAN_CORNERS), SPAN_PLACES),
-    inch_ceil_mm(max(row[1] for row in _SPAN_CORNERS), SPAN_PLACES),
-)
-SPAN_BAND = (SPAN_LIMITS[1] - SPAN_NOMINAL, SPAN_LIMITS[0] - SPAN_NOMINAL)
-SPAN_DEVIATIONS = deviations(SPAN_BAND)
 SPAN_TOL_TYPE = 3  # swTolType_e.swTolLIMIT
 SPAN_PREFIX = f"SPAN {SPAN_TEETH} TEETH "
-_SPAN_SENSITIVITY = 2.0 * math.sin(math.pi * SPAN_TEETH / TEETH)
-_SPAN_ROUNDING_ALLOWANCE = (
-    10**-SPAN_PLACES * MM_PER_IN + 4.0 * _SPAN_GEOMETRY_ERROR
-) / _SPAN_SENSITIVITY
-_SPAN_INVERSE_BOUNDS = (
-    RADIAL_SETTING + _SPAN_DESIGN_SETTING_BAND[1] - _SPAN_ROUNDING_ALLOWANCE,
-    RADIAL_SETTING + _SPAN_DESIGN_SETTING_BAND[0] + _SPAN_ROUNDING_ALLOWANCE,
-)
-RADIAL_SETTING_LIMITS = tuple(
-    translation_for_tangent_span(
-        TEETH, CUTTER_TEMPLATE, limit + sign * 2.0 * _SPAN_GEOMETRY_ERROR,
-        SPAN_TEETH, translation_bounds_mm=_SPAN_INVERSE_BOUNDS,
-    )
-    for limit, sign in zip(SPAN_LIMITS, (-1.0, 1.0), strict=True)
-)
+
+# --- depth of cut (owner ruling 2026-12-02, Q51 C2) ----------------------------
+# "Made to fit: disc PD-06 depth band .0450-.0468; knob shaft PD-08 cut to
+# mesh with the made disc (depth .0467 MAX, nominal REF, 'CUT TO MESH WITH
+# MHA-PD-06')." The plunge below the nominal tip circle: the pinion is cut
+# last, deepened by trial on the made disc until the pair runs; .0467 is the
+# cutter's supported deepest (the blank's tip land and support at the
+# deepest setting are asserted below), the only printed limit. The window's
+# shallow end is where the fit lands for the shallowest disc in its band:
+# the reducer's gates (paper_drive_mesh_check, pd_paper_drive_knob_setting_spec)
+# pass every pair of corners of the disc's band and this window, so a pinion
+# fitted to any disc in band lies inside it. (shallow, deep)
+DEPTH_PLACES = 4
+DEPTH_LIMITS = (0.0460 * MM_PER_IN, 0.0467 * MM_PER_IN)
+DEPTH_MAX = DEPTH_LIMITS[1]
+# The made disc the pinion is cut to mesh with.
+MESH_MATE_NUMBER = _config.parts("pd-rack-pinion")["number"]
+
+
+def setting_for_depth(depth_mm: float) -> float:
+    """The radial setting whose plunge below the nominal tip is ``depth_mm``."""
+    return OUTSIDE_DIA / 2.0 - CUTTER_TEMPLATE.root_radius_mm - depth_mm
+
+
+# (deep, shallow): the lowest setting first.
+RADIAL_SETTING_LIMITS = (setting_for_depth(DEPTH_LIMITS[1]), setting_for_depth(DEPTH_LIMITS[0]))
 RADIAL_SETTING_BAND = (
     RADIAL_SETTING_LIMITS[1] - RADIAL_SETTING,
     RADIAL_SETTING_LIMITS[0] - RADIAL_SETTING,
@@ -162,7 +148,7 @@ RADIAL_SETTING_BAND = (
 
 
 def manufactured_profiles() -> tuple[StockFormProfile, ...]:
-    """Printed-span-derived setting x accepted tip corners."""
+    """The depth-of-cut window's settings x accepted tip corners."""
     return tuple(
         StockFormProfile(TEETH, CUTTER_TEMPLATE, (OUTSIDE_DIA + tip) / 2.0, setting)
         for setting in RADIAL_SETTING_LIMITS
@@ -173,6 +159,28 @@ def manufactured_profiles() -> tuple[StockFormProfile, ...]:
 _PROFILE_CORNERS = manufactured_profiles()
 for _profile in _PROFILE_CORNERS:
     _profile.require_tip_land(0.25 * MODULE_MM)
+    _profile.tangent_span_mm(SPAN_TEETH)  # actual blank-clipped finite contacts
+# The span the window gives, the evaluator's error charged, outward onto the
+# .0001 in grid: a reference, printed in parentheses.
+SPAN_LIMITS = (
+    inch_floor_mm(
+        min(
+            p.tangent_span_mm(SPAN_TEETH) - 2.0 * p.geometry_error_bound_mm
+            for p in _PROFILE_CORNERS
+        ),
+        SPAN_PLACES,
+    ),
+    inch_ceil_mm(
+        max(
+            p.tangent_span_mm(SPAN_TEETH) + 2.0 * p.geometry_error_bound_mm
+            for p in _PROFILE_CORNERS
+        ),
+        SPAN_PLACES,
+    ),
+)
+SPAN_BAND = (SPAN_LIMITS[1] - SPAN_NOMINAL, SPAN_LIMITS[0] - SPAN_NOMINAL)
+SPAN_DEVIATIONS = deviations(SPAN_BAND)
+
 ROOT_DIA = 2.0 * STOCK_PROFILE.root_radius_min_mm
 ROOT_DIA_PLACES = 3
 ROOT_DIA_EXACT_MIN = min(2.0 * p.root_radius_min_mm for p in _PROFILE_CORNERS)

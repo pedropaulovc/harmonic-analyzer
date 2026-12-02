@@ -1,0 +1,13 @@
+# The paper drive's mesh gates (tolerance-policy.md, "Checks in spec modules
+# and tests"; cad/scripts/check_register.py). Entered for #3891 when the rack
+# mesh's contact-ratio floor left AGMA's 1.2: the feed rack mesh is checked
+# at its datum set band (RACK_BACKLASH_RANGE), which the setting by feel at
+# MHA-PD-00 places, so the check is after_setting; its loose terms are
+# pd-paper-drive-assembly-steps.yaml C-02 and C-03.
+checks:
+  - id: C-01
+    check: "RACK_CONTACT_RATIO_FLOOR"
+    kind: mesh
+    reason: "a tooth pair lets go; the feed hitches"
+    source: "owner ruling 2026-12-02 (Pedro), Q51 option c: the rack's contact-ratio floor 1.2 -> 1.178, what MHA-PD-10's depth of cut .0684-.0700 (pd_transgear_feed_pinion_spec.DEPTH_LIMITS, a band the mill holds) gives at the loose .14 datum, minimum tips, every printed corner (feed_rack_mesh(), 1.1785); the statistical gate on the feel set, pd-paper-drive-assembly-steps.yaml C-02, reads 1.129 there"
+    basis: after_setting

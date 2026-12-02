@@ -11,9 +11,9 @@ running fit is a numbered note its callout links by "SEE NOTE n"; the
 knurled band's press fit in the MHA-PD-22 drive collar is the knurl Ø's own
 callout, authored on the part and read back here (owner ruling 2026-11-29
 (#3902, operation video 2:07/3:35)); the mesh with the disc is the gear
-data block's, the span's matched fit accepted by its last row.  The front
-end view carries the leadered tooth-edge note.  VIEW C carries the gear's
-native acceptance dimensions: the span over two teeth (LIMITS) and the root
+data block's, which prints the depth of cut (.0467 MAX, the pinion cut to
+mesh with the made disc) and the span as a reference.  The front end view
+carries the leadered tooth-edge note.  VIEW C carries the gear's native root
 envelope (MIN).  The rear view identifies the actual running journal datum
 and calls out the rear #2-56 tap natively.  The 1/4-20 thread callout
 belongs to its real thread blank.  Cutter identity and approved inspection
@@ -84,7 +84,6 @@ from _surface_finish import surface_finish_by_key
 import _telemetry
 from paper_drive_stock_drawing import add_toothspace_callout, require_source_control
 import pd_transgear_knob_bush_geometry as BUSH
-from pd_paper_drive_assembly_steps import step_ref
 from _layout_audit import TEXT_CLEARANCE_HEIGHTS, TEXT_SEPARATION_HEIGHTS
 from _layout_geometry import Box
 from pd_transgear_knob_shaft_spec import (
@@ -206,7 +205,7 @@ _ABOVE_Y = SIDE_CENTER[1] + HALF_OD + 0.016
 _ROW_PITCH = 0.010
 _ROW_Y = tuple(SIDE_CENTER[1] - HALF_OD - 0.016 - i * _ROW_PITCH for i in range(6))
 # Raise overall text 5 mm above its row so its dimension line stands clear
-# over VIEW C's span text below (SPAN_TEXT_BOX).
+# over VIEW C below.
 _OVERALL_LIFT = 0.005
 # The face width's value and its two-row stack callout, ~58 mm wide.
 FACE_WIDTH_BLOCK_HALF_WIDTH = 0.029
@@ -361,7 +360,7 @@ requirement(
     "tips",
     kind="outside_cylinder",
     faces=(CylinderFace(OUTSIDE_DIA),),
-    requirements=("dia", "span", "runout_max"),
+    requirements=("dia", "plunge_max", "runout_max"),
     fields={
         "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
         "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
@@ -371,9 +370,15 @@ requirement(
         ),
         "nominal_dia": (OUTSIDE_DIA, ("OUTSIDE_DIA",)),
         "length_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
-        # Gear data: the accepted base tangent span over ``span_teeth``
-        # teeth, and the tooth-space runout to the journal over the gauge pin.
-        "span": (list(_spec.SPAN_LIMITS), ("SPAN_LIMITS",)),
+        # Gear data: the depth of cut's one limit below the nominal tip
+        # circle (the pinion is cut to mesh with the made MHA-PD-06 disc,
+        # owner ruling 2026-12-02, Q51 C2; ``plunge_ref_mm`` is the nominal
+        # REF), the base tangent span over ``span_teeth`` teeth as its
+        # reference (REF), and the tooth-space runout to the journal over
+        # the gauge pin.
+        "plunge_max": (_spec.DEPTH_MAX, ("DEPTH_MAX",)),
+        "mesh_mate": (_spec.MESH_MATE_NUMBER, ("MESH_MATE_NUMBER",)),
+        "span_ref": (list(_spec.SPAN_LIMITS), ("SPAN_LIMITS",)),
         "span_teeth": (SPAN_TEETH, ("SPAN_TEETH",)),
         "runout_max": (_spec.TOOTH_SPACE_RUNOUT_TIR_MM, ("TOOTH_SPACE_RUNOUT_TIR_MM",)),
         "runout_pin_dia_mm": (
@@ -387,7 +392,7 @@ requirement(
         "plunge_ref_mm": (WHOLE_DEPTH, ("WHOLE_DEPTH",)),
         "root_dia_min_mm": (_spec.ROOT_DIA_MIN, ("ROOT_DIA_MIN",)),
     },
-    precision={"dia": _P["OutsideDia"], "span": _spec.SPAN_PLACES},
+    precision={"dia": _P["OutsideDia"], "plunge_max": _spec.DEPTH_PLACES},
 )
 # (Ø.2490) is a reference: the journal is turned to the MHA-PD-28 bush's
 # reamed bore (note 1); ``dia_ref`` is the analysis band, never a printed limit.
@@ -539,11 +544,13 @@ requirement(
 # The sheet's notes for the feature manifest (export_features._notes_module).
 DRAWING_NOTES = NOTES
 
-# GEAR DATA block: cutting rows, mate (MHA-PD-06), and trial-mesh acceptance
-# at MHA-PD-00 (Main ruling 2026-10-10; no backlash number per owner ruling
-# 2026-11-24, #2417). Span limits print in VIEW C and still control. Wrap
-# long rows so the block ends left of REAR_X (#2019).
-TRIAL_MESH_STEP = step_ref("arm-plate-located")
+# GEAR DATA block: cutting rows, the depth of cut and the mate (MHA-PD-06).
+# Owner ruling 2026-12-02 (Pedro), Q51 C2: the pinion is cut to mesh with
+# the made disc, depth .0467 MAX (the cutter's supported deepest), nominal
+# REF (the WHOLE DEPTH row); rule 4 form 2, the member made last prints the
+# acceptance, so the disc is made first. No backlash number prints (owner
+# ruling 2026-11-24, #2417). The span prints as a reference in parentheses
+# (Q45 c). Wrap long rows so the block ends left of REAR_X (#2019).
 GEAR_DATA_ROWS = (
     ("NUMBER OF TEETH", f"{TEETH}"),
     ("DIAMETRAL PITCH", f"{DIAMETRAL_PITCH:.2f}"),
@@ -551,12 +558,21 @@ GEAR_DATA_ROWS = (
     ("PITCH DIAMETER (REF)", inch_text(PITCH_DIA, 4)),
     ("WHOLE DEPTH (REF)", inch_text(WHOLE_DEPTH, 4)),
     ("CUTTER", f"#{CUTTER_NUMBER}, {CUTTER_TOOTH_RANGE[0]}-{CUTTER_TOOTH_RANGE[1]}T"),
+    (
+        "DEPTH OF CUT",
+        f"{inch_text(_spec.DEPTH_MAX, _spec.DEPTH_PLACES)} MAX\n"
+        f"   BELOW THE \u00d8{inch_text(OUTSIDE_DIA, 4)} TIP",
+    ),
+    (
+        f"SPAN OVER {SPAN_TEETH} TEETH",
+        f"\n   ({inch_text(_spec.SPAN_LIMITS[0], _spec.SPAN_PLACES)} TO "
+        f"{inch_text(_spec.SPAN_LIMITS[1], _spec.SPAN_PLACES)})",
+    ),
     ("MATES WITH", "\n   ".join(_mate_name(_config.parts("pd-rack-pinion")).rsplit(" ", 1))),
     (
-        "SPAN",
-        f"CUT TO THE LIMITS SHOWN;\n   PROVED AT {TRIAL_MESH_STEP}\n   BY THE TRIAL MESH",
+        f"CUT TO MESH WITH {_spec.MESH_MATE_NUMBER}",
+        "\n   RUNS WITH NO TIGHT SPOT",
     ),
-    ("SPAN MATCHED FIT", "RUNS ON\n   MATE WITH NO TIGHT SPOT"),
 )
 GEAR_DATA_NOTE = "\n".join(
     ("GEAR DATA", *(f"{label}:  {value}" for label, value in GEAR_DATA_ROWS))
@@ -687,8 +703,7 @@ DIMENSION_CALLOUTS_ABOVE = {
 }
 if any("\n" in text for text in DIMENSION_CALLOUTS_ABOVE.values()):
     raise AssertionError("an above-callout with a line break does not print")
-# Face width names the disc cluster stack; span names matched fit and GEAR
-# DATA.
+# Face width names the disc cluster stack.
 # #2425: rear .015 X 45° chamfer prints as its own JournalProfile sketch
 # dimension under the rear end (" X 45°" suffix, pilot-corner clearance below;
 # a native chamfer dimension on the toothed side view crashed SolidWorks).
@@ -698,10 +713,8 @@ REAR_CHAMFER_FUNCTION = f"CLEARS {_config.parts('pd-transgear-knob-cup')['number
 REAR_CHAMFER_BLOCK_HALF_WIDTH = (
     len(REAR_CHAMFER_FUNCTION) * ABOVE_CALLOUT_CHAR_WIDTH / 2.0
 )
-SPAN_CALLOUT = f"MATCHED FIT,\n{GEAR_DATA_LINK}"
 DIMENSION_CALLOUTS_BELOW = {
     "FaceWidth": FACE_WIDTH_CALLOUT,
-    "ToothSpan": SPAN_CALLOUT,
     "RearChamferSize": REAR_CHAMFER_FUNCTION,
 }
 # The knurl's below-callout is authored on the part
@@ -935,15 +948,6 @@ def _enlarged_sheet_angle(model_deg: float) -> float:
     return math.pi - math.radians(model_deg)
 
 
-# Span anvils straddle SPAN_TEETH teeth about their gap bisector (model 36°,
-# sheet 144°). Dimension line sits 26 mm out along the bisector, text 23 mm
-# along it, clear of VIEW C's centre mark under it and of the overall
-# length's dimension line over it (SPAN_TEXT_BOX, checked below).
-SPAN_BISECTOR_SHEET_RAD = _enlarged_sheet_angle(
-    GAP_AZIMUTH_DEG + 180.0 * SPAN_TEETH / TEETH
-)
-_SPAN_LINE_OUT = 0.026
-_SPAN_TEXT_ALONG = 0.023
 # Root envelope text sits along sheet 192° (10 mm left of the teeth, under
 # the VIEW C label); its leader runs from the text's right shoulder along
 # the sheet 216° gap bisector onto a gap floor.
@@ -952,52 +956,11 @@ _ROOT_TEXT_OUT = 0.0565
 # Root leader shoulder offset from the root text anchor.
 ROOT_SHOULDER_FROM_TEXT = (0.0350, -0.00305)
 ENLARGED_KEEP: dict[str, tuple[float, float]] = {
-    "ToothSpan": (
-        ENLARGED_CENTER[0]
-        + _SPAN_LINE_OUT * math.cos(SPAN_BISECTOR_SHEET_RAD)
-        + _SPAN_TEXT_ALONG * math.sin(SPAN_BISECTOR_SHEET_RAD),
-        ENLARGED_CENTER[1]
-        + _SPAN_LINE_OUT * math.sin(SPAN_BISECTOR_SHEET_RAD)
-        - _SPAN_TEXT_ALONG * math.cos(SPAN_BISECTOR_SHEET_RAD),
-    ),
     "RootDia": (
         ENLARGED_CENTER[0] + _ROOT_TEXT_OUT * math.cos(ROOT_LEADER_SHEET_RAD),
         ENLARGED_CENTER[1] + _ROOT_TEXT_OUT * math.sin(ROOT_LEADER_SHEET_RAD),
     ),
 }
-# The span's printed text as the layout audit read it (run
-# 20261130T103659311Z): its whole block, and its last row "SEE GEAR DATA",
-# from the keep.  VIEW C's automatic centre mark runs its vertical line
-# ENLARGED_CENTRE_MARK_REACH over the axis; at 18.5 mm along, that line
-# struck "DATA" (machinist review, same run).  At 23 mm the row stands a
-# half text height over the line's end, and the overall's dimension line,
-# lifted with its text (_OVERALL_LIFT), stands that far over the block.
-SPAN_TEXT_EXTENT = (-0.0211, -0.0091, 0.0210, 0.0101)
-SPAN_LAST_ROW_EXTENT = (-0.0175, -0.0091, 0.0175, -0.0056)
-ENLARGED_CENTRE_MARK_REACH = 0.0228
-
-
-def _span_box(extent: tuple[float, float, float, float]) -> Box:
-    x, y = ENLARGED_KEEP["ToothSpan"]
-    left, bottom, right, top = extent
-    return Box(x + left, y + bottom, x + right, y + top)
-
-
-SPAN_TEXT_BOX = _span_box(SPAN_TEXT_EXTENT)
-SPAN_LAST_ROW_BOX = _span_box(SPAN_LAST_ROW_EXTENT)
-_MARK_TOP = ENLARGED_CENTER[1] + ENLARGED_CENTRE_MARK_REACH
-if (
-    SPAN_LAST_ROW_BOX.xmin < ENLARGED_CENTER[0] < SPAN_LAST_ROW_BOX.xmax
-    and SPAN_LAST_ROW_BOX.ymin - _MARK_TOP < TEXT_CLEARANCE
-):
-    raise AssertionError("VIEW C's centre mark strikes the span's last row")
-if (
-    SIDE_KEEP["OverallLength"][1] - OVERALL_LINE_DROP - SPAN_TEXT_BOX.ymax
-    < TEXT_CLEARANCE
-):
-    raise AssertionError("the overall's dimension line runs into the span's text")
-if text_gap(SPAN_TEXT_BOX, text_box("OverallLength")) < TEXT_SEPARATION:
-    raise AssertionError("the span's text reads as one callout with the overall's")
 
 
 def _activate_view(adapter: Any, view: Any, *, label: str) -> str:

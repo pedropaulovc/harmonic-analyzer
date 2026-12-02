@@ -133,15 +133,6 @@ _SPAN_CORNERS = tuple(
     )
     for profile in _SPAN_DESIGN_PROFILES
 )
-# Outward onto the printed .0001 in grid.
-SPAN_LIMITS = (
-    inch_floor_mm(min(row[0] for row in _SPAN_CORNERS), SPAN_PLACES),
-    inch_ceil_mm(max(row[1] for row in _SPAN_CORNERS), SPAN_PLACES),
-)
-SPAN_BAND = (SPAN_LIMITS[1] - SPAN_NOMINAL, SPAN_LIMITS[0] - SPAN_NOMINAL)
-SPAN_DEVIATIONS = deviations(SPAN_BAND)
-SPAN_TOL_TYPE = 3  # swTolType_e.swTolLIMIT
-SPAN_PREFIX = f"SPAN {SPAN_TEETH} TEETH "
 _SPAN_SENSITIVITY = 2.0 * math.sin(math.pi * SPAN_TEETH / TEETH)
 _SPAN_ROUNDING_ALLOWANCE = (
     10**-SPAN_PLACES * MM_PER_IN + 4.0 * _SPAN_GEOMETRY_ERROR
@@ -150,24 +141,20 @@ _SPAN_INVERSE_BOUNDS = (
     RADIAL_SETTING + _SPAN_DESIGN_SETTING_BAND[1] - _SPAN_ROUNDING_ALLOWANCE,
     RADIAL_SETTING + _SPAN_DESIGN_SETTING_BAND[0] + _SPAN_ROUNDING_ALLOWANCE,
 )
-# Every consumer spends these ACTUAL printed-span-inverted limits. The
-# nominal +/- .010 tool setup is only the design input, not the accepted band.
-RADIAL_SETTING_LIMITS = tuple(
-    translation_for_tangent_span(
-        TEETH,
-        CUTTER_TEMPLATE,
-        limit + sign * 2.0 * _SPAN_GEOMETRY_ERROR,
-        SPAN_TEETH,
-        translation_bounds_mm=_SPAN_INVERSE_BOUNDS,
-    )
-    for limit, sign in zip(SPAN_LIMITS, (-1.0, 1.0), strict=True)
-)
-RADIAL_SETTING_BAND = (
-    RADIAL_SETTING_LIMITS[1] - RADIAL_SETTING,
-    RADIAL_SETTING_LIMITS[0] - RADIAL_SETTING,
+# The blank's support: the design span's deepest corner, outward onto the
+# .0001 in grid and inverted with the evaluator's error charged, is the
+# lowest setting the blank is sized for. The depth of cut's deep limit
+# below may not pass it.
+_SUPPORT_SETTING = translation_for_tangent_span(
+    TEETH,
+    CUTTER_TEMPLATE,
+    inch_floor_mm(min(row[0] for row in _SPAN_CORNERS), SPAN_PLACES)
+    - 2.0 * _SPAN_GEOMETRY_ERROR,
+    SPAN_TEETH,
+    translation_bounds_mm=_SPAN_INVERSE_BOUNDS,
 )
 _MIN_SETTING_SUPPORT = StockFormProfile(
-    TEETH, CUTTER_TEMPLATE, PITCH_DIA / 2.0, RADIAL_SETTING_LIMITS[0]
+    TEETH, CUTTER_TEMPLATE, PITCH_DIA / 2.0, _SUPPORT_SETTING
 )
 SUPPORT_OUTSIDE_DIA_MM = 2.0 * _MIN_SETTING_SUPPORT.support_radius_max_mm
 # The finite translated tip VECTOR, not T + the reference tip radius, caps
@@ -182,10 +169,37 @@ OUTSIDE_DIA = inch_floor_mm(
 STOCK_PROFILE = StockFormProfile(
     TEETH, CUTTER_TEMPLATE, OUTSIDE_DIA / 2.0, RADIAL_SETTING
 )
+WHOLE_DEPTH = STOCK_PROFILE.plunge_mm
+
+# --- depth of cut (owner ruling 2026-12-02, Q51 C2) ----------------------------
+# The controlled tooth size: the cutter's plunge below the nominal tip
+# circle, cut to number on the mill (the band is wider than the mill's
+# +/-.0008 repeatability). "Made to fit: disc PD-06 depth band .0450-.0468;
+# knob shaft PD-08 cut to mesh with the made disc." The deep limit is the
+# blank's support, floored onto the .0001 in grid; the span over
+# SPAN_TEETH teeth is derived from these limits and prints as a reference
+# (Q45 c). (shallow, deep).
+DEPTH_PLACES = 4
+DEPTH_LIMITS = (0.0450 * MM_PER_IN, 0.0468 * MM_PER_IN)
+
+
+def setting_for_depth(depth_mm: float) -> float:
+    """The radial setting whose plunge below the nominal tip is ``depth_mm``."""
+    return OUTSIDE_DIA / 2.0 - CUTTER_TEMPLATE.root_radius_mm - depth_mm
+
+
+# (deep, shallow): the lowest setting first.
+RADIAL_SETTING_LIMITS = (setting_for_depth(DEPTH_LIMITS[1]), setting_for_depth(DEPTH_LIMITS[0]))
+if RADIAL_SETTING_LIMITS[0] < _SUPPORT_SETTING - 1e-9:
+    raise AssertionError("the depth of cut's deep limit passes the blank's support")
+RADIAL_SETTING_BAND = (
+    RADIAL_SETTING_LIMITS[1] - RADIAL_SETTING,
+    RADIAL_SETTING_LIMITS[0] - RADIAL_SETTING,
+)
 
 
 def manufactured_profiles() -> tuple[StockFormProfile, ...]:
-    """The printed span family crossed with the supported blank limits."""
+    """The depth-of-cut limits crossed with the supported blank limits."""
     return tuple(
         StockFormProfile(TEETH, CUTTER_TEMPLATE, (OUTSIDE_DIA + tip) / 2.0, setting)
         for setting in RADIAL_SETTING_LIMITS
@@ -204,7 +218,6 @@ ROOT_DEPTH_X_MIN = min(
     profile.root_point(profile.root_half_angle_rad)[0]
     for profile in _PROFILE_CORNERS
 )
-WHOLE_DEPTH = STOCK_PROFILE.plunge_mm
 TIP_LAND_MIN = min(profile.tip_land_mm for profile in _PROFILE_CORNERS)
 FINITE_GROUND_TIP_AIR_MIN = min(
     profile.support_radius_max_mm - profile.blank_radius_mm
@@ -218,6 +231,31 @@ for _profile in _PROFILE_CORNERS:
         <= _profile.geometry_error_bound_mm
     ):
         raise AssertionError(f"finite #{CUTTER_NUMBER} ground tip/closure reaches the accepted blank")
+
+# The span over SPAN_TEETH teeth the depth limits give, the evaluator's
+# error charged, outward onto the .0001 in grid: a reference (Q45 c). The
+# native span keeps it as its model limits; the sheet prints it in
+# parentheses.
+SPAN_LIMITS = (
+    inch_floor_mm(
+        min(
+            p.tangent_span_mm(SPAN_TEETH) - 2.0 * p.geometry_error_bound_mm
+            for p in _PROFILE_CORNERS
+        ),
+        SPAN_PLACES,
+    ),
+    inch_ceil_mm(
+        max(
+            p.tangent_span_mm(SPAN_TEETH) + 2.0 * p.geometry_error_bound_mm
+            for p in _PROFILE_CORNERS
+        ),
+        SPAN_PLACES,
+    ),
+)
+SPAN_BAND = (SPAN_LIMITS[1] - SPAN_NOMINAL, SPAN_LIMITS[0] - SPAN_NOMINAL)
+SPAN_DEVIATIONS = deviations(SPAN_BAND)
+SPAN_TOL_TYPE = 3  # swTolType_e.swTolLIMIT
+SPAN_PREFIX = f"SPAN {SPAN_TEETH} TEETH "
 
 
 # One certified pin, re-seated in every physical space, measures pattern
