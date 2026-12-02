@@ -424,6 +424,11 @@ id = "pin-gauges"
 name = "Pin gauges"
 ref = "pin-gauges"
 
+[[tools]]
+id = "surface-plate"
+name = "Surface plate"
+ref = "surface-plate"
+
 [[setups]]
 machine_kind = "other"
 title = "Bench: mike the sheet and the 1/2 x 6 bar; saw the sheet blank and the die blank"
@@ -458,6 +463,7 @@ tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
 instruction = "Square a line across the 1/2 x 6 bar {{process.die_blank_length_in:.2dot}} in from its end (the square's rule) and saw the length off with the miter saw, the bar flat on the saw bed: the die blank."
+diagram = { file = "diagrams/saw.svg", alt = "From the front of the miter saw, to scale: the 1/2 x 6 bar flat on the saw bed, the blade edge-on coming down on the squared line, the die blank 3.75 in to its right; the feed arrowed." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -661,19 +667,19 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Bench and vise: free the die halves; press and check the trial strip"
-uses = ["square", "file", "stone"]
+uses = ["square", "file", "stone", "surface-plate"]
 machine = "Bench; PM-30MV vise, spindle off"
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/trial.svg", alt = "From above, to scale: the two die halves stood on 1/2 in parallels against the vise jaws, faces facing, the trial strip on edge between them, its top end on the square's blade laid across both halves' top ends. Below, the pressed strip with the two caliper readings: across from its top straight's outer face to the tab's far point, and along from its top end to the tip." }
+diagram = { file = "diagrams/trial.svg", alt = "From above, to scale: the two die halves stood on 1/2 in parallels against the vise jaws, faces facing, the trial strip on edge between them, its top end on the square's blade laid across both halves' top ends. Below, the pressed strip with the two readings: across from its top straight's outer face to the tab's far point, and along from its top end to the tip." }
 # The gate: the trial strip, from the same sheet, is pressed before the hook.
 inspection = [
   "Trial strip, pressed: its top straight's outer face to the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; its top end to the tip {{process.check_trial_length_min_mm:in.3dot}}–{{process.check_trial_length_max_mm:in.3dot}}.",
 ]
 gauge_checks = [
-  { gauge = "calipers", band_mm = ["{{process.check_tip_x_min_mm}}", "{{process.check_tip_x_max_mm}}"] },
+  { gauge = "height-gauge", band_mm = ["{{process.check_tip_x_min_mm}}", "{{process.check_tip_x_max_mm}}"] },
   { gauge = "calipers", band_mm = ["{{process.check_trial_length_min_mm}}", "{{process.check_trial_length_max_mm}}"] },
 ]
 
@@ -692,7 +698,7 @@ instruction = "Stand the trial strip on edge between the faces, its top end on t
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Calipers: the fixed jaw flat on the strip's top straight's outer face (the face OUT pressed), the beam square to it, the moving jaw closed on the tab's far point. Then the length: one jaw on the top end, the other on the tip." },
+  { kind = "action", text = "Lay the strip on the surface plate, its top straight's outer face (the face OUT pressed) flat down, a finger holding it there; height gauge on the tab's far point, its highest point. Then the length, calipers: one jaw on the top end, the other on the tip." },
   { kind = "check", text = "Both readings in the setup's inspection line: go on with the hook." },
 ]
 
@@ -710,7 +716,7 @@ vise_hold = "other"
 beam = "other"
 diagram = { file = "diagrams/ear.svg", alt = "End view from the vise's left end, along the bend line, to scale: the flat hook gripped in the vise, the ear and arm between the jaws, the 3/32 drill's shank between the hook and the moving jaw at the jaw tops, its centre level with the mark at the jaw tops; the base standing up above the jaws, its bend over the shank to 91° arrowed. Below, the bent hook against the square." }
 inspection = [
-  "The ear's height {{cad.ear_top_height_min_in:.2dot}}–{{cad.ear_top_height_max_in:.2dot}} over the base's underside; the base {{cad.base_end_length_min_in:.2dot}}–{{cad.base_end_length_max_in:.2dot}} from the ear's outer face; the ear square to the base within 1°, read both ways at the ear's end: outside, no .010 feeler leaf enters between the square's blade and the ear's outer face; inside, no .010 leaf enters between the blade and the ear's inner face.",
+  "The ear's height {{cad.ear_top_height_min_in:.2dot}}–{{cad.ear_top_height_max_in:.2dot}} over the base's underside; the base {{cad.base_end_length_min_in:.2dot}}–{{cad.base_end_length_max_in:.2dot}} from the ear's outer face; the ear square to the base within 1°, read both ways at the ear's end: outside, no .009 feeler leaf enters between the square's blade and the ear's outer face; inside, no .009 leaf enters between the blade and the ear's inner face.",
 ]
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.ear_top_height_band_mm}}" },
@@ -800,18 +806,24 @@ steps = [
 [[setups]]
 machine_kind = "other"
 title = "Vise, spindle off: press the roll and the tab; check the hook"
-uses = ["square"]
+uses = ["square", "surface-plate"]
 machine = "PM-30MV vise, spindle off"
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die halves on their parallels against the jaws as in Setup 5, the hook's arm on edge between the faces, the ear's lower edge on the square's blade across the halves' top ends and the base standing off past them. Below, the formed hook with its two caliper readings: across from the ear's outer face to the tab's far point, and along from the strip's top end to the tip." }
+diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die halves on their parallels against the jaws as in Setup 5, the hook's arm on edge between the faces, the ear's lower edge on the square's blade across the halves' top ends and the base standing off past them. Below, the formed hook with its two readings: across from the ear's outer face to the tab's far point, and along from the strip's top end to the tip." }
+# The windows are the drawing's formed bands carried through these dies,
+# no tighter (cam.py, the window): a reading outside one puts a printed
+# value outside its band. In them the hook holds the roll start, R3.13,
+# R.38, the far face's station and height and the tab's end; the length
+# window holds the roll start and the far face's height, and the drawing's
+# (3.80) REF is not a limit.
 inspection = [
-  "The hook, pressed: the ear's outer face to the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; the strip's top end (the ear and base's edge opposite the arm) to the tip {{process.check_overall_min_mm:in.3dot}}–{{process.check_overall_max_mm:in.3dot}}. These windows are the drawing's formed bands carried through these dies, no tighter: a reading outside one puts a printed value outside its band. In them the hook holds roll start {{cad.roll_start_min_in:.2dot}}–{{cad.roll_start_max_in:.2dot}}, R{{cad.roll_radius_min_in:.2f}}–{{cad.roll_radius_max_in:.2f}}, R{{cad.tab_radius_min_in:.2dot}}–{{cad.tab_radius_max_in:.2dot}}, the far face {{cad.far_face_x_min_in:.2dot}}–{{cad.far_face_x_max_in:.2dot}} by {{cad.far_face_y_min_in:.2f}}–{{cad.far_face_y_max_in:.2f}}, the tab's end {{cad.tab_end_x_min_in:.2f}}–{{cad.tab_end_x_max_in:.2f}}; the length window holds the roll start and the far face's height, and the drawing's (3.80) is not a limit.",
+  "The hook, pressed: the ear's outer face to the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; the strip's top end (the ear and base's edge opposite the arm) to the tip {{process.check_overall_min_mm:in.3dot}}–{{process.check_overall_max_mm:in.3dot}}. The windows carry the drawing's formed bands through these dies.",
 ]
 gauge_checks = [
-  { gauge = "calipers", band_mm = ["{{process.check_tip_x_min_mm}}", "{{process.check_tip_x_max_mm}}"] },
+  { gauge = "height-gauge", band_mm = ["{{process.check_tip_x_min_mm}}", "{{process.check_tip_x_max_mm}}"] },
   { gauge = "calipers", band_mm = ["{{process.check_overall_min_mm}}", "{{process.check_overall_max_mm}}"] },
 ]
 
@@ -827,7 +839,7 @@ instruction = "Stand the hook's arm on edge between the faces, the ear's outer f
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Calipers: the fixed jaw flat on the ear's outer face, the beam square to it, the moving jaw closed on the tab's far point; write the reading down. Then the length: one jaw on the strip's top end, the other on the tip." },
+  { kind = "action", text = "Lay the hook on the surface plate, the ear's outer face flat down, a finger on the ear; height gauge on the tab's far point, its highest point; write the reading down. Then the length, calipers: one jaw on the strip's top end, the other on the tip." },
   { kind = "check", text = "Both readings in the setup's inspection line." },
   { kind = "stop", text = "If a reading is out: press again as firmly as the trial strip, the ear's corner on the blade, and measure again. If still out: scrap the hook; repeat Setups 1 to 3 and 6 to 8." },
 ]

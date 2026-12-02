@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="sans-serif" font-size="14">
+  <!-- Hand picture, to scale at 40 px/in, from the front of the miter saw. The 1/2 x 6 in 6061 bar (stock 6061-flat-1-2x6-54in) flat on the saw bed against the fence, its end 3.75 in (die_blank_length_in) to the right of the blade; the blade (saw-evolution-14) seen edge-on, coming down on the squared line, its feed arrowed. The bed is schematic. -->
+  <rect class="paper" x="0" y="0" width="900" height="420"/>
+  <text class="title" x="20" y="24">Setup 1, Op 40: the die blank sawn off the bar on the miter saw (from the front, to scale, 40 px/in)</text>
+  <rect class="fixture-support" x="60.0" y="300.0" width="780.0" height="40.0"/>
+  <text class="label-on-clamp" x="450.0" y="326.0" text-anchor="middle">saw bed (schematic)</text>
+  <rect class="part-rest" x="60.0" y="280.0" width="420.0" height="20.0"/>
+  <rect class="part-kept" x="482.0" y="280.0" width="150.0" height="20.0"/>
+  <text class="label" x="270.0" y="270.0" text-anchor="middle">rest of the 1/2 x 6 bar, flat on the bed</text>
+  <text class="label" x="557.0" y="362.0" text-anchor="middle">die blank, {{process.die_blank_length_in:.2dot}} in</text>
+  <line class="leader" x1="557.0" y1="348.0" x2="557.0" y2="300.0"/>
+  <rect class="cutter" x="479.0" y="140.0" width="4.0" height="134.0"/>
+  <text class="label" x="490.0" y="150.0">blade, edge-on, on the squared line</text>
+  <line class="arrow" x1="468.0" y1="100.0" x2="468.0" y2="165.0"/>
+  <text class="label" x="460.0" y="95.0" text-anchor="end">feed down</text>
+</svg>
