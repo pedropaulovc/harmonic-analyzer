@@ -10,9 +10,9 @@ shop = "../shop"
 stock_refs = ["gray-iron-round-1-3-4", "gray-iron-round-1-1-4"]
 
 [[tools]]
-id = "drill-m"
-name = "M drill"
-ref = "drill-m"  # Drills M
+id = "drill-m-taper-length"
+name = "M drill, taper length"
+ref = "drill-m-taper-length"  # 2X Ø.295 (M) DRILL THRU ALL: 3.49 in from the counterbore floors
 
 [[tools]]
 # Owner ruling 2026-11-23, tool audit Q11: "Both bores dia .4385 +.0005/0

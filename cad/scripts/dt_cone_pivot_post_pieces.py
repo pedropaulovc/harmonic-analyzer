@@ -83,6 +83,19 @@ PLUG_LENGTH = 0.44 * MM_PER_IN
 PLUG_LENGTH_PLACES = 2
 PLUG_COUNT = 2
 
+# The sockets' floor corners and each plug's seated end.  The title block
+# alone would let a corner be R.040 and the end's break as little as a
+# burr's, and a plug landing on that fillet stands off its floor.  The floor
+# corners print R.010 MAX and the seated end a .020 x 45 deg chamfer (three
+# places, so .015 at its least): a chamfer whose leg is longer than the
+# fillet's radius clears the whole fillet, so the plug's end face lands on
+# the flat floor.
+SOCKET_FLOOR_CORNER_R_MAX = 0.010 * MM_PER_IN
+PLUG_SEAT_CHAMFER = 0.020 * MM_PER_IN
+PLUG_SEAT_CHAMFER_PLACES = 3
+if not _limits(PLUG_SEAT_CHAMFER, PLUG_SEAT_CHAMFER_PLACES)[0] > SOCKET_FLOOR_CORNER_R_MAX:
+    raise AssertionError("the plug's seated-end chamfer meets the socket's floor fillet")
+
 # Each piece is made to its hole, so its finished Ø is the hole's limits
 # less the clearance; both windows lie inside the finished boss's .XX band.
 _CROSS_BORE_LIMITS = _limits(CROSS_BORE_DIA, CROSS_BORE_PLACES)
