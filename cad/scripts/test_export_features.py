@@ -903,7 +903,7 @@ def test_unsupported_part_is_rejected_without_a_bundle(tmp_path: Path) -> None:
         exporter.write_manifest("unrelated_part", tmp_path / "missing.STEP", revision="v40")
 
 
-@pytest.mark.parametrize("stem,module", [("ch_pivot_shaft", shaft), ("dt_cone_pivot_post", cone)])
+@pytest.mark.parametrize("stem,module", [("ch_pivot_shaft", shaft)])
 def test_construction_uses_the_actual_drawing_notes_and_explicit_permission(monkeypatch, stem, module) -> None:
     original = exporter.requirement_manifest(stem)
     assert original["construction"] == "one_piece"
@@ -926,6 +926,28 @@ def test_rocker_permits_its_hub_and_strap_construction_from_its_actual_notes() -
     assert manifest["construction"] == "built_up_permitted"
     assert rocker_notes.BUILT_UP_PERMISSION_NOTE in manifest["notes"]["manufacturing"]
     assert set(exporter._cite(rocker_notes, "DRAWING_NOTES")) <= set(manifest["cite"]["construction"])
+
+
+def test_cone_pivot_post_is_built_up_from_its_sheet_2_notes_and_pieces() -> None:
+    """Owner ruling 2026-12-02 (Q32 C): MHA-DT-05 is a body with a bonded
+    crank sleeve and two bonded pad plugs; its notes module states it, and
+    each piece and the hole it fills bind as features."""
+    import dt_cone_pivot_post_notes as post_notes
+    import dt_cone_pivot_post_pieces as post_pieces
+
+    manifest = exporter.requirement_manifest("dt_cone_pivot_post")
+    assert manifest["construction"] == "built_up_permitted"
+    assert manifest["notes"]["manufacturing"] == post_notes.DRAWING_NOTES.splitlines()
+    assert set(exporter._cite(post_notes, "DRAWING_NOTES")) <= set(manifest["cite"]["construction"])
+    features = manifest["features"]
+    sleeve, plug = features["crank_sleeve"], features["pad_plug"]
+    assert sleeve["kind"] == plug["kind"] == "piece"
+    assert sleeve["mate"] == "cross_bore" and plug["mate"] == "pad_socket"
+    assert sleeve["clearance"] == plug["clearance"] == pytest.approx(list(post_pieces.BOND_CLEARANCE))
+    assert plug["count"] == features["pad_socket"]["count"] == 2
+    assert features["cross_bore"]["kind"] == features["pad_socket"]["kind"] == "piece_bore"
+    low, high = features["pad_socket"]["floor"]
+    assert low < post_pieces.SOCKET_FLOOR < high
 
 
 @pytest.mark.parametrize("stem", exporter.SUPPORTED_PARTS)

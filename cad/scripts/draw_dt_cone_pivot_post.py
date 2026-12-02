@@ -41,6 +41,8 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 
 import _surface_finish
 import dt_cone_gear_shaft_spec as cone_shaft
+import dt_cone_pivot_post_notes as piece_notes
+import dt_cone_pivot_post_pieces as pieces
 import dt_cone_pivot_post_spec as cone
 from _feature_requirements import part_metadata, requirement
 from _printed_limits import drilled_limits as _drilled_band
@@ -84,6 +86,9 @@ from _part_properties import part_drawing_unit
 from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sections import create_section_view
+from _drawing_sheets import create_blank_drawing_sheets
+from _general_table import insert_general_table
+from _section_axis import position_section_caption
 from _drawing_view_display import set_hidden_lines_removed
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
@@ -134,6 +139,10 @@ MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
 
 SHEET_SCALE = (1.0, 1.0)
 _S = SHEET_SCALE[0] / 1000.0
+# Two sheets (owner ruling 2026-12-02, Q32 C): the finished post, then its
+# pieces, the items it is built up from, on the post's own drawing.
+SHEET_NAMES = ("POST", "PIECES")
+SHEET_SCALES = {name: SHEET_SCALE for name in SHEET_NAMES}
 
 # Third-angle: the plan sits above the front elevation, both at sheet scale.
 FRONT_CENTER = (0.098, 0.112)
@@ -1388,12 +1397,10 @@ def _clear_journal_axis_text(adapter: Any, journal_annotations: list[Any]) -> No
     ``_TEXT_LINE_CLEARANCE`` left of the crank spacing line."""
     from diagnostics.drawing_layout_audit import collect_document
 
-    sheets = collect_document(adapter)
-    if len(sheets) != 1:
-        raise RuntimeError(
-            f"cone pivot post must have one drawing sheet: {len(sheets)}"
-        )
-    box, line_x, shift = journal_axis_text_shift(sheets[0])
+    sheets = {sheet.name: sheet for sheet in collect_document(adapter)}
+    if tuple(sheets) != SHEET_NAMES:
+        raise RuntimeError(f"cone pivot post sheets read {tuple(sheets)}, not {SHEET_NAMES}")
+    box, line_x, shift = journal_axis_text_shift(sheets[SHEET_NAMES[0]])
     dimensions = [
         annotation
         for annotation in journal_annotations
@@ -1661,10 +1668,10 @@ def _assert_native_layout(
     )
     from diagnostics.drawing_layout_audit import collect_document
 
-    sheets = collect_document(adapter)
-    if len(sheets) != 1:
-        raise RuntimeError(f"cone pivot post must have one drawing sheet: {len(sheets)}")
-    sheet = sheets[0]
+    sheets = {sheet.name: sheet for sheet in collect_document(adapter)}
+    if tuple(sheets) != SHEET_NAMES:
+        raise RuntimeError(f"cone pivot post sheets read {tuple(sheets)}, not {SHEET_NAMES}")
+    sheet = sheets[SHEET_NAMES[0]]
 
     journal_box = Box(*_view_outline(journal))
     placement = view_placement_problems(
@@ -1803,6 +1810,322 @@ def _assert_native_layout(
     )
 
 
+# --- Sheet 2: the built-up post's items (dt_cone_pivot_post_pieces) --------
+# Each piece is declared on the finished face it becomes (the solid is one
+# merged body); kinds the drilled_block adapter does not model, so they bind
+# their bands and fields without geometry checks.
+_PIECES = "dt_cone_pivot_post_pieces"
+_PIECE_NOTES = "dt_cone_pivot_post_notes"
+_SELF = "draw_dt_cone_pivot_post"
+_PIECE_FRAME_SOURCES = ((_SELF, "_cone_source_frames"), (_SELF, "build"))
+_BOND_FIELDS = {
+    "clearance": (list(pieces.BOND_CLEARANCE), ((_PIECES, "BOND_CLEARANCE"), (_PIECE_NOTES, "BUILT_UP_PERMISSION_NOTE"))),
+    "compound": (pieces.BOND_COMPOUND, ((_PIECES, "BOND_COMPOUND"),)),
+    "cure_h": (pieces.BOND_CURE_HOURS, ((_PIECES, "BOND_CURE_HOURS"),)),
+}
+CRANK_SLEEVE = requirement(
+    "crank_sleeve", kind="piece", faces=(CylinderFace(cone.CRANK_BOSS_DIA),),
+    requirements=("length", "clearance"), fields={
+        "item": (2, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+        "count": (1, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+        "frame": ("crank_axis", ("CRANK_BORE_HEIGHT", *_PIECE_FRAME_SOURCES)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia_ref": (pieces.SLEEVE_DIA_REF, ((_PIECES, "SLEEVE_DIA_REF"),)),
+        "length": (_band(pieces.SLEEVE_LENGTH, pieces.SLEEVE_LENGTH_PLACES, unit=cone.UNIT), ((_PIECES, "SLEEVE_LENGTH"), "UNIT")),
+        "length_nominal": (pieces.SLEEVE_LENGTH, ((_PIECES, "SLEEVE_LENGTH"),)),
+        "mate": ("cross_bore", ((_PIECE_NOTES, "BUILT_UP_PERMISSION_NOTE"),)),
+        **_BOND_FIELDS,
+    }, precision={"length": pieces.SLEEVE_LENGTH_PLACES, "clearance": 4},
+)
+PAD_PLUG = requirement(
+    "pad_plug", kind="piece", faces=(CylinderFace(cone.CONE_BOSS_DIA),),
+    requirements=("length", "clearance"), fields={
+        "item": (3, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+        "count": (pieces.PLUG_COUNT, ((_PIECES, "PLUG_COUNT"),)),
+        "frame": ("cone_axis", ("BORE_HEIGHT", "INCLINE_DEG", *_PIECE_FRAME_SOURCES)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia_ref": (pieces.PLUG_DIA_REF, ((_PIECES, "PLUG_DIA_REF"),)),
+        "length": (_band(pieces.PLUG_LENGTH, pieces.PLUG_LENGTH_PLACES, unit=cone.UNIT), ((_PIECES, "PLUG_LENGTH"), "UNIT")),
+        "length_nominal": (pieces.PLUG_LENGTH, ((_PIECES, "PLUG_LENGTH"),)),
+        "mate": ("pad_socket", ((_PIECE_NOTES, "BUILT_UP_PERMISSION_NOTE"),)),
+        **_BOND_FIELDS,
+    }, precision={"length": pieces.PLUG_LENGTH_PLACES, "clearance": 4},
+)
+CROSS_BORE = requirement(
+    "cross_bore", kind="piece_bore", faces=(CylinderFace(cone.CRANK_BOSS_DIA),),
+    requirements=("dia",), fields={
+        "piece": ("body", ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+        "frame": ("crank_axis", ("CRANK_BORE_HEIGHT", *_PIECE_FRAME_SOURCES)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia": (_band(pieces.CROSS_BORE_DIA, pieces.CROSS_BORE_PLACES, unit=cone.UNIT), ((_PIECES, "CROSS_BORE_DIA"), "UNIT")),
+        "nominal_dia": (pieces.CROSS_BORE_DIA, ((_PIECES, "CROSS_BORE_DIA"),)),
+        "thru": (True, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+        "length_nominal": (cone.HEAD_DIA, ("HEAD_DIA",)),
+    }, precision={"dia": pieces.CROSS_BORE_PLACES},
+)
+PAD_SOCKET = requirement(
+    "pad_socket", kind="piece_bore", faces=(CylinderFace(cone.CONE_BOSS_DIA),),
+    requirements=("dia", "floor"), fields={
+        "piece": ("body", ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+        "count": (pieces.SOCKET_COUNT, ((_PIECES, "SOCKET_COUNT"),)),
+        "frame": ("cone_axis", ("BORE_HEIGHT", "INCLINE_DEG", *_PIECE_FRAME_SOURCES)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia": (_band(pieces.SOCKET_DIA, pieces.SOCKET_PLACES, unit=cone.UNIT), ((_PIECES, "SOCKET_DIA"), "UNIT")),
+        "nominal_dia": (pieces.SOCKET_DIA, ((_PIECES, "SOCKET_DIA"),)),
+        # Each socket's flat floor from the post axis, along the cone axis
+        # (both ends of the frame's z).
+        "floor": (_band(pieces.SOCKET_FLOOR, pieces.SOCKET_FLOOR_PLACES, unit=cone.UNIT), ((_PIECES, "SOCKET_FLOOR"), "UNIT")),
+        "floor_nominal": (pieces.SOCKET_FLOOR, ((_PIECES, "SOCKET_FLOOR"),)),
+        "floor_from": ("post_axis", ("__frame__",)),
+        "flat_floor": (True, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+    }, precision={"dia": pieces.SOCKET_PLACES, "floor": pieces.SOCKET_FLOOR_PLACES},
+)
+
+# Sheet 2's layout, sheet metres.  A 1:1 elevation carries the two cutting
+# planes and the roof's wall; SECTION D-D (crank axis height) shows the
+# sleeve through the head and the mounting holes through its seam, SECTION
+# E-E (cone axis height) the plugs in their sockets, both 2:1; the item
+# table stands over the title block and the bond notes under the views.
+# Letters D and E: A, B and C already name sheet 1's section, datums and
+# journal view.
+PIECES_FRONT_CENTER = (0.060, 0.170)
+JOINT_SECTION_SCALE = (2, 1)
+SLEEVE_SECTION_LETTER = "D"
+SLEEVE_SECTION_CENTER = (0.150, 0.165)
+SLEEVE_SECTION_CAPTION = (0.150, 0.088)
+PLUG_SECTION_LETTER = "E"
+PLUG_SECTION_CENTER = (0.300, 0.200)
+PLUG_SECTION_CAPTION = (0.300, 0.150)
+_JOINT_CUT_HALF_SPAN_MM = 25.0
+ITEM_TABLE_TOP_LEFT = (0.220, 0.128)
+PIECE_NOTES_XY = (0.016, 0.060)
+ROOF_WALL_NOTE_XY = (0.018, 0.246)
+_INCLINE = math.radians(cone.INCLINE_DEG)
+
+
+def _cone_plane_point(along_in: float, across_in: float) -> tuple[float, float, float]:
+    """Model mm of a point on the cone axis's horizontal plane, ``along`` the
+    cone axis and ``across`` it (inches)."""
+    along, across = along_in * cone.MM_PER_IN, across_in * cone.MM_PER_IN
+    return (
+        along * math.sin(_INCLINE) + across * math.cos(_INCLINE),
+        cone.BORE_HEIGHT,
+        along * math.cos(_INCLINE) - across * math.sin(_INCLINE),
+    )
+
+
+# Where each item label's leader lands (model mm) and its text stands.  In
+# D-D item 1 is head metal west of the sleeve, clear of the mounting hole,
+# and item 2 the sleeve outside the head, between its bore and its rim; in
+# E-E item 1 is body metal clear of hole and socket, item 3 a plug beside
+# the bore.
+SLEEVE_SECTION_LABELS = (
+    (piece_notes.ITEM_LABELS[1], (-17.0, cone.CRANK_BORE_HEIGHT, -8.0), (0.088, 0.230)),
+    (piece_notes.ITEM_LABELS[2], (8.0, cone.CRANK_BORE_HEIGHT, 38.0), (0.200, 0.118)),
+)
+PLUG_SECTION_LABELS = (
+    (piece_notes.ITEM_LABELS[1], _cone_plane_point(-0.25, -0.65), (0.205, 0.222)),
+    (piece_notes.ITEM_LABELS[3], _cone_plane_point(0.62, 0.28), (0.352, 0.238)),
+)
+# The roof's leader lands mid-way between the crank boss's top and the
+# post's top, a little off the elevation's centerline.
+_ROOF_POINT_MM = (
+    4.0,
+    (cone.BLOCK_HEIGHT + cone.CRANK_BORE_HEIGHT + cone.CRANK_BOSS_DIA / 2.0) / 2.0,
+    0.0,
+)
+_SW_LINE_CONTINUOUS = 0  # swLineStyles_e.swLineCONTINUOUS
+
+
+def _sheet_line(
+    adapter: Any, view: Any, ends_mm: tuple[tuple[float, float, float], ...], *, style: int, label: str
+) -> None:
+    """A sheet-owned black line between two model points projected through
+    ``view`` (as Section A-A's bore axis is drawn), in ``style``."""
+    ends = [
+        model_point_in_view(adapter, view, tuple(v / 1000.0 for v in end), label=f"{label} end {index}")
+        for index, end in enumerate(ends_mm)
+    ]
+    drawing = _early_bound(adapter.currentModel, "IDrawingDoc")
+    drawing.EditSheet()
+    sketch_manager = _early_bound(adapter.currentModel.SketchManager, "ISketchManager")
+    create = sketch_manager.CreateCenterLine if style == _SW_LINE_CENTER else sketch_manager.CreateLine
+    line = create(ends[0][0], ends[0][1], 0.0, ends[1][0], ends[1][1], 0.0)
+    if line is None:
+        raise RuntimeError(f"failed to draw {label}")
+    segment = _early_bound(line, "ISketchSegment")
+    segment.Color = 0  # COLORREF black, not the under-defined sketch blue
+    segment.Style = style
+    adapter.currentModel.ClearSelection2(True)
+    if int(segment.Color) != 0 or int(segment.Style) != style:
+        raise RuntimeError(
+            f"{label} did not keep its font: color={int(segment.Color)}, style={int(segment.Style)}"
+        )
+
+
+def _prepare_joint_section(adapter: Any, view: Any, label: str) -> None:
+    """Only the cut surface, at the joint sections' own 2:1."""
+    bound = _early_bound(view, "IView")
+    bound.UseParentScale = False
+    bound.UseSheetScale = 0
+    bound.ScaleRatio = double_array([float(v) for v in JOINT_SECTION_SCALE])
+    section = _early_bound(bound.GetSection(), "IDrSection")
+    section.SetDisplayOnlySurfaceCut(True)
+    rebuild_drawing(adapter, label=f"{label} cut surface and scale")
+    ratio = tuple(float(value) for value in bound.ScaleRatio)
+    if bool(bound.UseParentScale) or int(bound.UseSheetScale) != 0 or not math.isclose(
+        ratio[0] / ratio[1], JOINT_SECTION_SCALE[0] / JOINT_SECTION_SCALE[1]
+    ):
+        raise RuntimeError(f"{label}: independent 2:1 scale did not persist: {ratio=}")
+    if not bool(section.GetDisplayOnlySurfaceCut()):
+        raise RuntimeError(f"{label}: section retained geometry beyond the cut")
+    if bool(section.GetPartialSection()):
+        raise RuntimeError(f"{label}: cutting line did not close")
+
+
+def _joint_section(
+    adapter: Any,
+    parent: Any,
+    *,
+    model_y: float,
+    view_xy: tuple[float, float],
+    letter: str,
+    caption_xy: tuple[float, float],
+    label: str,
+) -> Any:
+    """A horizontal full section of the elevation at ``model_y``, 2:1."""
+    ends = [
+        model_point_in_view(
+            adapter, parent, (sign * _JOINT_CUT_HALF_SPAN_MM / 1000.0, model_y / 1000.0, 0.0),
+            label=f"{label} cut end {sign:+.0f}",
+        )
+        for sign in (-1.0, 1.0)
+    ]
+    section = create_section_view(
+        adapter,
+        parent,
+        line_start=(ends[0][0], ends[0][1]),
+        line_end=(ends[1][0], ends[1][1]),
+        view_xy=view_xy,
+        section_label=letter,
+        scale=JOINT_SECTION_SCALE,
+        label=label,
+    )
+    _prepare_joint_section(adapter, section, label)
+    set_hidden_lines_removed(adapter, section)
+    position_section_caption(adapter, section, caption_xy, label=label)
+    return section
+
+
+def _draw_pieces_sheet(adapter: Any) -> list[Any]:
+    """Sheet 2: where each piece is bonded and what each is as made."""
+    drawing = _early_bound(adapter.currentModel, "IDrawingDoc")
+    if not drawing.ActivateSheet(SHEET_NAMES[1]):
+        raise RuntimeError("failed to activate the cone pivot post's pieces sheet")
+    _pin_sheet_scale(adapter)
+    # Sheet-owned text first, while no view on this sheet is active.
+    insert_general_table(
+        adapter,
+        title=piece_notes.ITEM_TABLE_TITLE,
+        header=piece_notes.ITEM_TABLE_HEADER,
+        rows=piece_notes.ITEM_TABLE_ROWS,
+        top_left=ITEM_TABLE_TOP_LEFT,
+        label="cone pivot post item table",
+    )
+    if add_note(adapter, piece_notes.DRAWING_NOTES, *PIECE_NOTES_XY) is None:
+        raise RuntimeError("failed to add the cone pivot post's bond notes")
+    front = place_view(adapter, str(SOURCE), "*Front", *PIECES_FRONT_CENTER, scale=(1, 1))
+    set_hidden_lines_removed(adapter, front)
+    sleeve = _joint_section(
+        adapter, front, model_y=CRANK_BORE_HEIGHT, view_xy=SLEEVE_SECTION_CENTER,
+        letter=SLEEVE_SECTION_LETTER, caption_xy=SLEEVE_SECTION_CAPTION,
+        label="crank sleeve joint section",
+    )
+    plug = _joint_section(
+        adapter, front, model_y=BORE_HEIGHT, view_xy=PLUG_SECTION_CENTER,
+        letter=PLUG_SECTION_LETTER, caption_xy=PLUG_SECTION_CAPTION,
+        label="pad plug joint section",
+    )
+    add_view_centerline(
+        adapter, front, face_xy=model_point_in_view(
+            adapter, front, (0.0, 0.020, 0.0), label="pieces elevation body"
+        )[:2], label="pieces elevation body axis",
+    )
+    overshoot = _CENTERLINE_OVERSHOOT_MM
+    _sheet_line(
+        adapter, sleeve,
+        (
+            (0.0, CRANK_BORE_HEIGHT, CRANK_BOSS_START_Z - overshoot),
+            (0.0, CRANK_BORE_HEIGHT, CRANK_BOSS_END_Z + overshoot),
+        ),
+        style=_SW_LINE_CENTER, label="section D-D crank axis",
+    )
+    reach_in = (CONE_BOSS_LENGTH / 2.0 + overshoot) / cone.MM_PER_IN
+    _sheet_line(
+        adapter, plug,
+        (_cone_plane_point(-reach_in, 0.0), _cone_plane_point(reach_in, 0.0)),
+        style=_SW_LINE_CENTER, label="section E-E cone axis",
+    )
+    # The seams: each piece fills its hole, so the line between two items is
+    # drawn where the pieces module puts it, on the plane each section cuts.
+    for index, ((x0, z0), (x1, z1)) in enumerate(pieces.sleeve_seam_segments()):
+        _sheet_line(
+            adapter, sleeve,
+            ((x0, CRANK_BORE_HEIGHT, z0), (x1, CRANK_BORE_HEIGHT, z1)),
+            style=_SW_LINE_CONTINUOUS, label=f"crank sleeve seam {index}",
+        )
+    for index, ((x0, z0), (x1, z1)) in enumerate(pieces.plug_seam_segments()):
+        _sheet_line(
+            adapter, plug,
+            ((x0, BORE_HEIGHT, z0), (x1, BORE_HEIGHT, z1)),
+            style=_SW_LINE_CONTINUOUS, label=f"pad plug seam {index}",
+        )
+    rebuild_drawing(adapter, label="joint seams and axes")
+    for view, labels, name in (
+        (sleeve, SLEEVE_SECTION_LABELS, "D-D"),
+        (plug, PLUG_SECTION_LABELS, "E-E"),
+    ):
+        for text, point_mm, text_xy in labels:
+            add_leader_note(
+                adapter, text, text_xy=text_xy,
+                attach_xy=model_point_in_view(
+                    adapter, view, tuple(v / 1000.0 for v in point_mm), label=f"{name} {text}"
+                )[:2],
+                view=view, label=f"section {name} {text} label",
+            )
+    add_leader_note(
+        adapter, piece_notes.ROOF_WALL_NOTE, text_xy=ROOF_WALL_NOTE_XY,
+        attach_xy=model_point_in_view(
+            adapter, front, tuple(v / 1000.0 for v in _ROOF_POINT_MM), label="crank sleeve roof"
+        )[:2],
+        view=front, label="crank sleeve roof wall",
+    )
+    for view in (front, sleeve, plug):
+        set_hidden_lines_removed(adapter, view)
+    _pin_sheet_scale(adapter)
+    rebuild_drawing(adapter, label="final cone pivot post pieces sheet")
+    return [front, sleeve, plug]
+
+
+def _assert_pieces_sheet_placement(adapter: Any, views: list[Any]) -> None:
+    """Every sheet-2 view inside the inner border."""
+    from diagnostics.drawing_layout_audit import collect_document
+
+    sheets = {sheet.name: sheet for sheet in collect_document(adapter)}
+    if tuple(sheets) != SHEET_NAMES:
+        raise RuntimeError(f"cone pivot post sheets read {tuple(sheets)}, not {SHEET_NAMES}")
+    problems = view_placement_problems(
+        {
+            label: _view_outline(view)
+            for label, view in zip(("pieces elevation", "section D-D", "section E-E"), views, strict=True)
+        },
+        sheets[SHEET_NAMES[1]].region,
+        (),
+    )
+    if problems:
+        raise RuntimeError("cone pivot post pieces sheet placement failed:\n" + "\n".join(problems))
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -1845,6 +2168,9 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
+    create_blank_drawing_sheets(adapter, SHEET_NAMES, label="cone pivot post sheets")
+    if not _early_bound(drawing_model, "IDrawingDoc").ActivateSheet(SHEET_NAMES[0]):
+        raise RuntimeError("failed to activate the cone pivot post's first sheet")
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(1, 1))
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=(1, 1))
     journal = place_view(
@@ -2208,6 +2534,8 @@ def build(adapter: Any) -> dict[str, str]:
     )
 
     set_high_quality_shaded_with_edges(adapter, iso, label="pictorial isometric")
+    pieces_views = _draw_pieces_sheet(adapter)
+    _assert_pieces_sheet_placement(adapter, pieces_views)
 
     return finalize_drawing(
         adapter,
@@ -2215,6 +2543,9 @@ def build(adapter: Any) -> dict[str, str]:
         pdf_title="Cone Pivot Post Manufacturing Drawing",
         scale=SHEET_SCALE,
         layout=SPEC.layout,
+        expected_sheet_names=SHEET_NAMES,
+        sheet_layouts={name: SPEC.layout for name in SHEET_NAMES},
+        sheet_scales=SHEET_SCALES,
     )
 
 

@@ -428,8 +428,13 @@ def test_the_one_allowlisted_frame_is_the_crank_bore_angularity() -> None:
             _config.CONFIG_DIR, "dt_cone_pivot_post", "part"
         )
     }
-    # RV-02 is the callout-precision exception (its own test below).
-    assert set(exceptions) == {"RV-01", "RV-02"}
+    # RV-02 is the callout-precision exception (its own test below); RV-03
+    # the owner-accepted mounting-hole feather edges through the bonded crank
+    # sleeve (owner ruling 2026-12-02, Q43a).
+    assert set(exceptions) == {"RV-01", "RV-02", "RV-03"}
+    assert exceptions["RV-03"].kind == "accept"
+    assert "Q43a" in exceptions["RV-03"].reason
+    assert "section D-D" in exceptions["RV-03"].where
     exception = exceptions["RV-01"]
     assert exception.kind == "accept"
     assert "crank-bore diametral angularity frame" in exception.where
@@ -477,7 +482,7 @@ def test_v2_feature_topology_uses_midplane_extrusions_and_hole_wizard() -> None:
     }
 
 
-def test_part_config_is_a_machined_casting() -> None:
+def test_part_config_is_a_bonded_built_up_part() -> None:
     import _config
 
     config = _config.parts("dt-cone-pivot-post")
@@ -488,7 +493,10 @@ def test_part_config_is_a_machined_casting() -> None:
     assert "SSPC-SP 3" in finish
     assert "MASK MACHINED FACES" in finish
     assert "OIL BARE FACES ISO VG 32" in finish
-    assert config["process"] == "machined from solid stock or casting"
+    # Owner ruling 2026-12-02 (Q32 C): built up, not machined from one piece.
+    process = str(config["process"])
+    assert process.startswith("built up: turned body (item 1)")
+    assert "LOCTITE 638" in process and "cut after the cure" in process
     assert int(config["quantity"]) == 1
 
 
@@ -1122,3 +1130,62 @@ def test_view_c_is_labelled_by_its_letter_alone() -> None:
     assert drawing.JOURNAL_VIEW_LABEL == "VIEW C"
     head_left = drawing.JOURNAL_CENTER[0] - spec.HEAD_DIA / 2000.0
     assert head_left < drawing.JOURNAL_VIEW_LABEL_XY[0] < drawing.JOURNAL_CENTER[0]
+
+
+def test_pieces_sheet_states_the_bond_and_the_items() -> None:
+    """Owner ruling 2026-12-02 (Q32 C, Q43a): sheet 2 names the three items,
+    the bond and its clearance, what is cut after the cure, and the roof's
+    owner-ruled wall."""
+    import dt_cone_pivot_post_notes as notes
+    import dt_cone_pivot_post_pieces as pieces
+
+    assert drawing.SHEET_NAMES == ("POST", "PIECES")
+    assert notes.BUILT_UP_PERMISSION_NOTE in notes.DRAWING_NOTES
+    assert notes.DRAWING_NOTES.startswith("4. ") and "\n5. " in notes.DRAWING_NOTES
+    assert "CLEARANCE .0005-.003" in notes.DRAWING_NOTES
+    assert "LOCTITE 638" in notes.DRAWING_NOTES and "CURE 24 H" in notes.DRAWING_NOTES
+    assert notes.ROOF_WALL_NOTE == "WALL .065 MIN"
+    assert pieces.ROOF_WALL_MIN <= pieces.ROOF_WALL_WORST
+    # Every note line fits left of the title block (x 216 mm) at 2.5 mm a
+    # character from the notes' x.
+    assert all(
+        drawing.PIECE_NOTES_XY[0] + 0.0025 * len(line) < 0.216
+        for line in notes.DRAWING_NOTES.splitlines()
+    )
+    assert [row[0] for row in notes.ITEM_TABLE_ROWS if row[0]] == ["1", "2", "3"]
+    assert [row[1] for row in notes.ITEM_TABLE_ROWS if row[1]] == ["1", "1", "2"]
+    # D and E: A, B and C already name sheet 1's section, datums and view.
+    assert {drawing.SLEEVE_SECTION_LETTER, drawing.PLUG_SECTION_LETTER} == {"D", "E"}
+    assert len(pieces.sleeve_seam_segments()) == 4
+    assert len(pieces.plug_seam_segments()) == 8
+
+
+def test_pieces_sheet_labels_land_in_metal_of_their_item() -> None:
+    """Each item label's leader lands inside its item, clear of every hole the
+    section cuts."""
+    import dt_cone_pivot_post_pieces as pieces
+
+    (item1, (x, y, z), _), (item2, (sx, sy, sz), _) = drawing.SLEEVE_SECTION_LABELS
+    assert y == sy == spec.CRANK_BORE_HEIGHT
+    assert math.hypot(x, z) < spec.HEAD_DIA / 2.0
+    assert abs(z) > pieces.CROSS_BORE_DIA / 2.0 or abs(x) > pieces.CROSS_BORE_DIA / 2.0
+    assert math.hypot(abs(x) - spec.ATTACHMENT_X, z) > spec.ATTACHMENT_THRU_DIA / 2.0
+    assert spec.CRANK_BORE_DIA / 2.0 < abs(sx) < spec.CRANK_BOSS_DIA / 2.0
+    assert spec.HEAD_DIA / 2.0 < sz < spec.CRANK_BOSS_END_Z
+    incline = math.radians(spec.INCLINE_DEG)
+    for _, (px, py, pz), _ in drawing.PLUG_SECTION_LABELS:
+        assert py == spec.BORE_HEIGHT
+        along = px * math.sin(incline) + pz * math.cos(incline)
+        across = px * math.cos(incline) - pz * math.sin(incline)
+        assert abs(across) > spec.BORE_DIA / 2.0
+        for sign in (-1, 1):
+            assert math.hypot(px - sign * spec.ATTACHMENT_X, pz) > spec.ATTACHMENT_THRU_DIA / 2.0
+    (_, body, _), (_, plug, _) = drawing.PLUG_SECTION_LABELS
+    body_along = body[0] * math.sin(incline) + body[2] * math.cos(incline)
+    body_across = body[0] * math.cos(incline) - body[2] * math.sin(incline)
+    assert math.hypot(body[0], body[2]) < spec.BODY_DIA / 2.0
+    assert abs(body_across) > pieces.SOCKET_DIA / 2.0 or abs(body_along) < pieces.SOCKET_FLOOR
+    plug_along = plug[0] * math.sin(incline) + plug[2] * math.cos(incline)
+    plug_across = plug[0] * math.cos(incline) - plug[2] * math.sin(incline)
+    assert pieces.SOCKET_FLOOR < plug_along < spec.CONE_BOSS_LENGTH / 2.0
+    assert abs(plug_across) < spec.CONE_BOSS_DIA / 2.0
