@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 52 px/in. Left, from the front (looking +Y, X right, Z up): the BS-0's 3-jaw (schematic body and jaws, the body cut short) tilted 12.02° nose up, the keyed arbor (Ø.61 grip, Ø.495 neck, the shoulder 1.28 from the jaw faces), the blank (Ø2.786 x .2617) on it, the Ø1.75 x .33 collar, the nut and the thread's end; the cutter (Ø2.25, .28 wide schematic) edge on at Z0, its centre at the Y entry (X-.3300); X0 the south face at Z0, Z0 the cutter's plane, which crosses the axis .07 from the south face. Right, from above (X right, +Y up): the same, the tilted blank's faces seen as narrow ellipses; the cutter on the operator's side at X-.3300 at the finish depth, the Y entry and the +X feed arrowed. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Setup 4, dt-crank-drive-gear-01-teeth: the cutter at its Y entry behind the north face (to scale, 52 px/in)</text>
+  <text class="label" x="20" y="48">From the front (X right, Z up)</text>
+  <path class="fixture-vise" d="M77.36 166.77L95.16 162.98L136.32 356.24L118.52 360.03Z"/>
+  <path class="clamp" d="M105.99 213.84L146.68 205.17L166.18 296.72L125.49 305.38Z"/>
+  <path class="clamp" d="M153.12 235.43L200.93 225.25L207.54 256.27L159.73 266.46Z"/>
+  <path class="clamp" d="M201.55 228.17L218.85 224.49L224.21 249.66L206.92 253.35Z"/>
+  <path class="part-kept" d="M206.44 166.23L219.75 163.4L249.93 305.09L236.62 307.92Z"/>
+  <path class="clamp" d="M225.36 189.74L242.14 186.17L261.1 275.17L244.32 278.74Z"/>
+  <path class="clamp" d="M248.91 217.95L260.1 215.57L265.52 241L254.33 243.38Z"/>
+  <path class="clamp" d="M261.46 221.93L268.49 220.43L271.2 233.14L264.16 234.64Z"/>
+  <line class="centre-line" x1="95.4" y1="263.94" x2="307.57" y2="218.75"/>
+  <rect class="cutter" x="159.34" y="227.72" width="117" height="14.56"/>
+  <line class="datum" x1="235" y1="144" x2="235" y2="326"/>
+  <text class="datum-label" x="227" y="342">X0</text>
+  <line class="datum" x1="110.2" y1="235" x2="323.4" y2="235"/>
+  <text class="datum-label" x="327.4" y="239">Z0</text>
+  <text class="label" x="20" y="390">3-jaw of the head, tilted {{process.tilt_deg:g}}°, nose up</text>
+  <line class="leader" x1="110" y1="376" x2="144.21" y2="293.42"/>
+  <circle class="leader-dot" cx="144.21" cy="293.42" r="2"/>
+  <text class="label" x="20" y="410">arbor: shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces</text>
+  <text class="label" x="250" y="70">blank, south face</text>
+  <text class="label" x="250" y="86">to the collar</text>
+  <line class="leader" x1="248" y1="78" x2="221.3" y2="170.67"/>
+  <circle class="leader-dot" cx="221.3" cy="170.67" r="2"/>
+  <text class="label" x="300" y="120">Ø{{process.collar_dia_in:.2dot}} collar, nut</text>
+  <line class="leader" x1="298" y1="116" x2="236.34" y2="191.39"/>
+  <circle class="leader-dot" cx="236.34" cy="191.39" r="2"/>
+  <text class="label" x="250" y="330">cutter, edge on,</text>
+  <text class="label" x="250" y="346">in front of the blank</text>
+  <line class="leader" x1="248" y1="326" x2="250.6" y2="241.24"/>
+  <circle class="leader-dot" cx="250.6" cy="241.24" r="2"/>
+  <text class="label" x="400" y="48">From above (X right, +Y up: away from the operator)</text>
+  <rect class="clamp" x="470.74" y="103.2" width="40.69" height="93.6"/>
+  <rect class="clamp" x="511.43" y="134.14" width="47.81" height="31.72"/>
+  <rect class="clamp" x="559.24" y="137.13" width="17.29" height="25.74"/>
+  <ellipse class="part-kept" cx="576.53" cy="150" rx="15.09" ry="72.44"/>
+  <rect class="part-kept" x="576.53" y="77.56" width="13.31" height="144.87"/>
+  <ellipse class="part-kept" cx="589.84" cy="150" rx="15.09" ry="72.44"/>
+  <rect class="clamp" x="589.84" y="104.5" width="16.78" height="91"/>
+  <rect class="clamp" x="606.62" y="137" width="11.19" height="26"/>
+  <line class="centre-line" x1="464.63" y1="150" x2="662.8" y2="150"/>
+  <circle class="cutter" cx="572.84" cy="276.55" r="58.5"/>
+  <line class="arrow" x1="572.84" y1="341.55" x2="616" y2="341.55"/>
+  <text class="label" x="506.8" y="357.15">2. feed +X, out past the south face</text>
+  <line class="arrow" x1="504.2" y1="297.35" x2="504.2" y2="266.15"/>
+  <text class="label" x="408" y="312.95">1. in by Y, behind</text>
+  <text class="label" x="408" y="328.95">the north face</text>
+  <line class="datum" x1="590" y1="61.6" x2="590" y2="321.6"/>
+  <text class="datum-label" x="593.12" y="66.8">X0</text>
+  <text class="label" x="629" y="264.4">24DP #2 cutter,</text>
+  <text class="label" x="629" y="280.4">Ø2-1/4</text>
+  <line class="leader" x1="627.96" y1="267" x2="608.2" y2="260.95"/>
+  <circle class="leader-dot" cx="608.2" cy="260.95" r="2"/>
+</svg>

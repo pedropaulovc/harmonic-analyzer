@@ -98,6 +98,9 @@ KEEP_EDGE_FINDER: dict[str, dict[str, str]] = {
 # A saw's file loads no tool, so the saw is zeroed on its own tooth.
 _SAW_TOOTH = "the slitting saw is the tool and its file loads none: its own tooth is zeroed on the face, which the probe cannot stand in for"
 _SAW = "the Z0 is set at the slitting saw's own lower face, which the tool setter cannot measure, so the saw itself touches the work on the leaf"
+# An involute gear cutter on its arbor is the tool and its file loads none:
+# the Z0 is the cutter's own central plane, found from a tooth's flat side.
+_GEAR_CUTTER = "the gear cutter is the tool and its file loads none: the Z0 is the cutter's own central plane, which neither the probe nor the tool setter can find, so a tooth's flat side touches the work on the leaf"
 KEEP_HAND_Z: dict[str, dict[str, str]] = {
     "ch_amplitude_bar": {
         "until a .002 leaf just drags under the saw on that bar's top; `G10 L20 P1 Z<that bar's L-to-R reading + .0020>`": _SAW,
@@ -110,6 +113,9 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
     },
     "dt_cone_tip_gear": {
         "until a {{process.leaf_in:.3dot}} feeler blade just drags between that end and the crest: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + H − {{process.bit_radius_in:.4dot}}>`": "the Z0 is the fly cutter bit's axis, the form's centreline, inside the fly cutter bar's cross hole: the tool setter cannot measure a fly cutter's bit and its file loads no tool, so the fly cutter bar's own end is touched on the work and the bit's height over that end, read with calipers, is added",
+    },
+    "dt_crank_drive_gear": {
+        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the rim's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D + {{process.z_const_in:.4dot}} + half of w>`": _GEAR_CUTTER,
     },
     "pd_feed_rack": {
         "(the probe's ball would drop between them): `G10 L20 P1 Z.0020`": "the Z0 face is the 32 DP crests (.098 apart): the 1/8 in ball drops between them unless it sits on a crest, and where the crests fall along X is not known in that setup; the end mill's end spans several",

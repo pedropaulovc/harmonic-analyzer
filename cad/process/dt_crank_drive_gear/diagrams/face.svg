@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 70 px/in: the Ø3 x 2 in piece in the 3-jaw .90 out of the jaw fronts (process.s1_out_in), 1.10 in the jaws (dashed); the AR tool's insert (a 60° triangle, schematic size) on the free end's rim, feeding toward the axis; Z0 the faced end. The 3-jaw's body and jaws are schematic. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the end, the piece .90 in out of the jaws (to scale, 70 px/in)</text>
+  <line class="centre-line" x1="150" y1="190" x2="453" y2="190"/>
+  <rect class="part-kept" x="330" y="85" width="63" height="210"/>
+  <path class="hidden" d="M330 85L253 85L253 295L330 295"/>
+  <rect class="clamp" x="253" y="41" width="77" height="44"/>
+  <rect class="clamp" x="253" y="295" width="77" height="44"/>
+  <rect class="fixture-vise" x="219" y="34" width="34" height="312"/>
+  <text class="label-on-clamp" x="257" y="59">3-jaw</text>
+  <line class="datum" x1="393" y1="51" x2="393" y2="91"/>
+  <text class="datum-label" x="399" y="63">Z0 the faced end: the south face</text>
+  <path class="cutter" d="M393 295L423 347L363 347Z"/>
+  <line class="arrow" x1="443" y1="335" x2="443" y2="255"/>
+  <text class="label" x="455" y="301">AR tool: {{process.face_allowance_in:.2dot}} off,</text>
+  <text class="label" x="455" y="317">to the centre</text>
+  <line class="dims" x1="330" y1="365" x2="393" y2="365"/>
+  <text class="label" x="334" y="381">{{process.s1_out_in:.2dot}} out</text>
+</svg>
