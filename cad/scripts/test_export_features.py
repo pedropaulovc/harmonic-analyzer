@@ -606,9 +606,9 @@ def test_cone_native_tolerances_angularity_and_exact_datums() -> None:
         abs=1e-12,
     )
     assert features["mount_west"]["nominal_dia"] == cone.ATTACHMENT_THRU_DIA
-    assert features["mount_west"]["precision"]["dia"] == (
-        cone.DRAWING_PRECISION_BY_NAME["MountWestX"]
-    )
+    # The Hole Wizard callout prints the diameters at three places (RV-02).
+    assert features["mount_west"]["precision"]["dia"] == cone.MOUNT_HOLE_CALLOUT_PLACES == 3
+    assert features["mount_west_counterbore"]["precision"] == {"dia": 3, "depth": 2}
     selectors = exporter.feature_selectors("dt_cone_pivot_post")
     for datum in cone.PART_DATUMS:
         assert selectors[manifest["datums"][datum.letter]["feature"]] == (datum.face,)
