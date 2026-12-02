@@ -325,6 +325,16 @@ kind = "drill"
 status = "to_order"
 note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-FR-02 #51 DRILL 2X Ø.067 THRU FROM REAM POINT. fr_top_frame_spec.py: a jobber #51 falls short; Cleveland HSS taper length, MSC 63725519."
 
+[tools.drill-m-taper-length]
+make = "Qualtech"
+sku = "DWDTLM"
+source = "https://drillsandcutters.com/m-hss-taper-length-drill-bit/"
+purchase = "DrillsandCutters.com DWDTLM, Qualtech M (.2950) HSS 118 deg taper-length drill, black oxide, 4 in flute, 6-3/8 in overall, $12.08, in stock (read live 2026-12-02)."
+kind = "drill"
+status = "to_order"
+note = "Not owned: to buy (owner ruling 2026-12-02 (Pedro), Q31 A). MHA-DT-05 2X Ø.295 (M) DRILL THRU ALL: 3.49 in from the counterbore floor through the 3.73 post, past the reach of the index's jobber M (drill-m)."
+cite = ["DrillsandCutters.com, Qualtech DWDTLM (read 2026-12-02): M HSS taper length, 4 in flute, 6-3/8 in overall, $12.08: https://drillsandcutters.com/m-hss-taper-length-drill-bit/", "Owner ruling 2026-12-02 (Pedro), Q31 A (relayed by PlaceholderTravelers3891): taper-length letter M drill, to_order"]
+
 [tools.spot-drill-carbide-1-8]
 make = "Titan USA"
 sku = "TC18708"
