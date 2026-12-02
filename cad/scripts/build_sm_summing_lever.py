@@ -2391,10 +2391,15 @@ def _knife_stub_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
 def _knife_slot_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     """Hidden Top-plane reference for the +Z slot's plan sizes: the slot's
     length down its -X wall and the insert shank's down its +X wall, both
-    from the end face, and the slot's width across the shank's inner end.
-    Each line lies on a slot edge, so the plan shows nothing new; the slot
-    detail prints them for both slots (the cut's own dimensions are side
-    profiles). The Top-plane sketch maps world Z to -sketchY."""
+    from the end face, and the slot's width between the two lines' inner
+    ends (the slot's and the shank's), whose witnesses the slot detail
+    stands beyond the inner end. Each line lies on a slot edge, so the plan shows nothing
+    new; the slot detail prints them for both slots (the cut's own
+    dimensions are side profiles). No point of one line touches the other:
+    farm r14's third line across the shank's end shared the shank line's end
+    and lay on the slot line, so a redundant anchor came out driven and its
+    equation failed the rebuild. The Top-plane sketch maps world Z to
+    -sketchY."""
     reference = SketchDims()
     end_z, inner_z, shank_z = KNIFE_SLOT_ENDS[0]
     half = KNIFE_SLOT_W / 2.0
@@ -2406,30 +2411,33 @@ def _knife_slot_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     shank = check(
         "knife-shank length reference", adapter.add_line(half, -end_z, half, -shank_z)
     )
-    width = check(
-        "knife-slot width reference", adapter.add_line(-half, -shank_z, half, -shank_z)
-    )
     set_sketch_direct_db(adapter, False)
-    for line, kind, span, name, drive, start, stem in (
-        (slot, "vertical", KNIFE_SLOT_L, "KnifeSlotLength", '"KnifeSlotL"', (-half, -end_z), "KnifeSlotRef"),
-        (shank, "vertical", KNIFE_SHANK_L, "KnifeShankLength", '"KnifeShankL"', (half, -end_z), "KnifeShankRef"),
-        (width, "horizontal", KNIFE_SLOT_W, "KnifeSlotWidth", '"KnifeSlotW"', (-half, -shank_z), "KnifeSlotWidthRef"),
+    for line, span, name, drive in (
+        (slot, KNIFE_SLOT_L, "KnifeSlotLength", '"KnifeSlotL"'),
+        (shank, KNIFE_SHANK_L, "KnifeShankLength", '"KnifeShankL"'),
     ):
         _as_construction(adapter, line)
-        check(
-            f"{name} reference {kind}", adapter.add_sketch_constraint(line, None, kind)
-        )
+        check(f"{name} reference vertical", adapter.add_sketch_constraint(line, None, "vertical"))
         dimension_between(
-            adapter, f"{line}.start", f"{line}.end", f"{kind}_distance", span,
+            adapter, f"{line}.start", f"{line}.end", "vertical_distance", span,
             f"{name} reference",
         )
         reference.record(name, drive)
-        anchor_point_to_origin(adapter, f"{line}.start", *start, f"{name} reference start")
-        reference.record(f"{stem}X", '"KnifeSlotW" / 2')
-        reference.record(
-            f"{stem}Z",
-            '"PlateZPlus" - "KnifeShankL"' if stem == "KnifeSlotWidthRef" else '"PlateZPlus"',
-        )
+        if line == slot:
+            anchor_point_to_origin(adapter, f"{line}.start", -half, -end_z, f"{name} reference start")
+            reference.record("KnifeSlotRefX", '"KnifeSlotW" / 2')
+        else:
+            dimension_between(
+                adapter, f"{line}.start", "origin", "vertical_distance", end_z,
+                f"{name} reference start",
+            )
+        reference.record(f"{name.removesuffix('Length')}RefZ", '"PlateZPlus"')
+    # The shank line's X: the slot's width from the slot line, inner ends.
+    dimension_between(
+        adapter, f"{slot}.end", f"{shank}.end", "horizontal_distance", KNIFE_SLOT_W,
+        "KnifeSlotWidth reference",
+    )
+    reference.record("KnifeSlotWidth", '"KnifeSlotW"')
     ensure_fully_defined(adapter, "knife-slot reference sketch")
     check("exit knife-slot reference", adapter.exit_sketch())
     name_last_feature(adapter, "KnifeSlotReference")
