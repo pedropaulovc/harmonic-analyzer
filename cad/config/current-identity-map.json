@@ -2488,6 +2488,17 @@
       ]
     },
     {
+      "old_stem": "dt-cylinder-gear-tl-gang-arbor",
+      "old_number": null,
+      "introduced": "2026-12-02",
+      "new_identities": [
+        {
+          "stem": "dt-cylinder-gear-tl-gang-arbor",
+          "number": "MHA-DT-12-TL-04"
+        }
+      ]
+    },
+    {
       "old_stem": "dt-cylinder-gear-tl-cam-turning",
       "old_number": null,
       "introduced": "2026-11-12",

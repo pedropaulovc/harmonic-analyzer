@@ -8,7 +8,7 @@
 # the pattern locator is BASIC.
 necessity:
   - id: N-01
-    feature: "sheet 1, front view, Ø.3760 REAM THRU bore (MHA-DT-13 ENTERS, NO SHAKE)"
+    feature: "sheet 1, front view, Ø.376 REAM THRU bore (MHA-DT-13 ENTERS, NO SHAKE)"
     kind: gap
     reason: "drilled, the drum cocks into the cone tip's air"
     source: "dt_cone_tip_air (running cock from dt_cylinder_gear_spec.BORE_DIAMETRAL_CLEARANCE_MM: air 0.134 mm reamed, -0.401 mm at a V drill, fit audit 2026-11-23 second pass)"

@@ -556,6 +556,12 @@ status = "to_make"
 supply = "shop_made"
 note = "Not made: shop-made. drawing cross-check 2026-11-19: MHA-DT-12 cam throw .3402 ±.0020."
 
+[fixtures.dt-cylinder-gear-gang-arbor]
+kind = "fixture"
+status = "to_make"
+supply = "shop_made"
+note = "Not made: shop-made. Owner ruling 2026-12-02 (Q24 b): the MHA-DT-12 teeth are cut as two gangs of ten on gang arbor MHA-DT-12-TL-04 (its own traveler)."
+
 [fixtures.dt-cone-tip-form-cutter]
 kind = "fixture"
 status = "to_make"
