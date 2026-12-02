@@ -16,7 +16,7 @@ involute cutter on the 1 in R8 stub arbor in the spindle, on the operator's
 side. dt-crank-pinion-01-teeth cuts one tooth space and ends; the operator
 indexes the head one space and runs it again, 16 times.
 
-Work frame (G54), set by the traveler's touch-offs: X0 the south face, +X
+Work frame (G54), set by the traveler's touch-offs: X0 the toothed face, +X
 away from the head; Z0 the cutter's central plane at the piece's axis; Y0
 the cutter's tooth tip on the tips' nominal diameter, +Y into the piece. The
 cutter never leaves Z0.
@@ -25,7 +25,7 @@ Toolpath rules (shop/gears.toml conventions): the cutter turns M3 on the
 operator's side, so the feed is +X, conventional. Each pass enters by Y with
 the cutter's centre over the boss just behind the teeth (the boss stands
 inside the root, so the cutter runs out onto air there), then feeds along X
-until its centre is past the south face: the space is full depth along the
+until its centre is past the toothed face: the space is full depth along the
 whole tooth length. A rough pass, then the finish pass at the drawing's
 plunge.
 """
@@ -90,14 +90,14 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     if abs(p["plunge_in"] - plunge_ref_in) > PLAN_TOL_IN:
         raise ValueError(f"plan parameter plunge_in = {p['plunge_in']}: the drawing gives {plunge_ref_in:.4f}")
     if abs(p["boss_from_z_in"] - teeth_len_in) > 0.005:
-        raise ValueError(f"plan boss_from_z_in {p['boss_from_z_in']}: the teeth run {teeth_len_in:.3f} from the south face")
+        raise ValueError(f"plan boss_from_z_in {p['boss_from_z_in']}: the teeth run {teeth_len_in:.3f} from the toothed face")
     if abs(p["od_nominal_in"] - float(tips["nominal_dia"]) / IN) > PLAN_TOL_IN:
         raise ValueError("plan od_nominal_in is not the drawing's tip diameter")
     # The pass is full depth along the teeth: the cutter's centre starts over
-    # the boss behind them and ends past the south face; the boss stands
+    # the boss behind them and ends past the toothed face; the boss stands
     # inside the cutter's reach at full plunge.
     if not (p["x_start_in"] < -teeth_len_in and p["x_end_in"] > 0.0):
-        raise ValueError("the cutter's centre must start behind the teeth and end past the south face")
+        raise ValueError("the cutter's centre must start behind the teeth and end past the toothed face")
     root_r_in = p["od_nominal_in"] / 2 - p["plunge_in"]
     if float(boss["dia"][1]) / IN / 2 > root_r_in + 0.005:
         raise ValueError("the boss stands proud of the root: the cutter would cut it")
@@ -120,8 +120,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     plunges = [_mm(p["rough_plunge_in"]), _mm(p["plunge_in"])]
     lines = _space(x_start, x_end, plunges, _mm(p["y_clear_in"]), y_clear)
 
-    # Model: axis +Z, z = 0 the south face, teeth toward +z. Machine: X0 the
-    # south face, the piece toward -X (the head), +Y into the piece from the
+    # Model: axis +Z, z = 0 the toothed face, teeth toward +z. Machine: X0 the
+    # toothed face, the piece toward -X (the head), +Y into the piece from the
     # operator's side, Z up.
     frame = {"origin": [0.0, 0.0, 0.0], "axes": [[0.0, 0.0, -1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]]}
     r = float(tips["dia"][1]) / 2 + STOCK_MARGIN_MM

@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, section through the axis, to scale at 360 px/in: the finished pinion, south face left: tips Ø.742 over .325, band Ø.730 to .46, boss Ø.56 to .79, the reamed bore through. Callouts: only the edges Setup 6 works on. -->
+  <!-- Hand picture, section through the axis, to scale at 360 px/in: the finished pinion, toothed face left: tips Ø.742 over .325, band Ø.730 to .46, boss Ø.56 to .79, the reamed bore through. Callouts: only the edges Setup 6 works on. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 6: the finished pinion in section, the edges this setup works on (to scale, 360 px/in)</text>
   <line class="centre-line" x1="150" y1="210" x2="560" y2="210"/>
   <path class="part-kept" d="M200 76.44L317 76.44L317 78.6L365.6 78.6L365.6 109.2L484.4 109.2L484.4 153.57L200 153.57Z"/>
   <path class="part-kept" d="M200 343.56L317 343.56L317 341.4L365.6 341.4L365.6 310.8L484.4 310.8L484.4 266.43L200 266.43Z"/>
-  <text class="label" x="20" y="60">south face: tooth ends,</text>
+  <text class="label" x="20" y="60">toothed face: tooth ends,</text>
   <text class="label" x="20" y="76">burrs off</text>
   <line class="leader" x1="171.8" y1="56" x2="200" y2="96.44"/>
   <circle class="leader-dot" cx="200" cy="96.44" r="2"/>

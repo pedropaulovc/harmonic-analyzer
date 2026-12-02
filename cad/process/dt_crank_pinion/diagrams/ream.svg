@@ -10,7 +10,7 @@
   <line class="hidden" x1="309.4" y1="83.2" x2="309.4" y2="276.8"/>
   <line class="hidden" x1="293.15" y1="83.2" x2="293.15" y2="276.8"/>
   <line class="datum" x1="520" y1="43.54" x2="520" y2="89.54"/>
-  <text class="datum-label" x="526" y="57.54">Z0 the south face</text>
+  <text class="datum-label" x="526" y="57.54">Z0 the toothed face</text>
   <line class="arrow" x1="710" y1="121.25" x2="650" y2="121.25"/>
   <text class="label" x="250" y="339.75">dashed: the part-off's place (Setup 4)</text>
   <line class="leader" x1="330" y1="325.75" x2="303.4" y2="272.8"/>

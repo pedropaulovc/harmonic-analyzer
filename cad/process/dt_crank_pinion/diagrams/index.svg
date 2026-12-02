@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
   <!-- Hand picture, schematic (no size on record for the plate): the BS-0's plate A with its 16-hole circle, the two sector arms taking in 9 holes (8 spaces), the index pin at the first arm's hole. One space of the 16 is 2 1/2 turns of the 40:1 worm. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 3, Op 190: one index step is 2 turns and 8 hole spaces on the 16-hole circle (schematic)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 200: one index step is 2 turns and 8 hole spaces on the 16-hole circle (schematic)</text>
   <circle class="fixture-plate" cx="200" cy="200" r="150"/>
   <circle class="holes" cx="200" cy="80" r="5"/>
   <circle class="holes" cx="245.92" cy="89.13" r="5"/>

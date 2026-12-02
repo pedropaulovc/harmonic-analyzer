@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 260 px/in: the pinion in the 3-jaw on its tooth tips over a strip of paper (dashed along the jaws), its south face back on the jaws' step (jaw shape schematic: a block behind, a lip over the tips), the band and boss out; the bore dashed; the parted end's .02 to face off shown removed; the AR tool's insert (schematic size) on the end, feeding toward the bore. -->
+  <!-- Hand picture, from above, to scale at 260 px/in: the pinion in the 3-jaw on its tooth tips over a strip of paper (dashed along the jaws), its toothed face back on the jaws' step (jaw shape schematic: a block behind, a lip over the tips), the band and boss out; the bore dashed; the parted end's .02 to face off shown removed; the AR tool's insert (schematic size) on the end, feeding toward the bore. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 5, Op 220: the AR tool faces the boss's parted end to the length (to scale, 260 px/in)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 240: the AR tool faces the boss's parted end to the length (to scale, 260 px/in)</text>
   <line class="centre-line" x1="100" y1="180" x2="740" y2="180"/>
   <rect class="fixture-vise" x="104.2" y="24" width="34" height="312"/>
   <rect class="clamp" x="138.2" y="39.54" width="76" height="100"/>
@@ -22,7 +22,7 @@
   <text class="label" x="330" y="53.54">strip of paper between the jaws and the tooth tips</text>
   <line class="leader" x1="328" y1="49.54" x2="290" y2="82.04"/>
   <circle class="leader-dot" cx="290" cy="82.04" r="2"/>
-  <text class="label" x="330" y="336.46">south face back on the jaws' step</text>
+  <text class="label" x="330" y="336.46">toothed face back on the jaws' step</text>
   <line class="leader" x1="328" y1="332.46" x2="216.2" y2="256.46"/>
   <circle class="leader-dot" cx="216.2" cy="256.46" r="2"/>
 </svg>

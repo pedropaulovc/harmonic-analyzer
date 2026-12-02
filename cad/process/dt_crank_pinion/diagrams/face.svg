@@ -11,7 +11,7 @@
   <path class="hidden" d="M510 105.8L445 105.8L445 107L418 107L418 124L280 124L280 92.5"/>
   <path class="hidden" d="M510 254.2L445 254.2L445 253L418 253L418 236L280 236L280 267.5"/>
   <line class="datum" x1="510" y1="52.5" x2="510" y2="98.5"/>
-  <text class="datum-label" x="360" y="46.5">Z0 the faced end: the south face</text>
+  <text class="datum-label" x="360" y="46.5">Z0 the faced end: the toothed face</text>
   <path class="cutter" d="M510 267.5L536 313.5L484 313.5Z"/>
   <line class="arrow" x1="550" y1="303.5" x2="550" y2="227.5"/>
   <text class="label" x="565" y="300">AR tool</text>
