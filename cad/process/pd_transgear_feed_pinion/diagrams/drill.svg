@@ -2,7 +2,7 @@
   <!-- Hand picture, a section through the axis from above, to scale at 200 px/in: the turned piece in the 3-jaw as Setup 1's picture; the #31 drill (shop drill-31, Ø.120) from the tailstock with its 118° point, its full diameter 1.06 deep from the nose (the quill at 1.10 from the lips' touch), past the part-off's place (dashed, .912-.975 from the nose). The drill runs on to a break line; its length is not on record. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="20" y="22">Setup 1, Op 60: the #31 drill from the tailstock, past the part-off's place (to scale, 200 px/in)</text>
-  <rect class="fixture-vise" x="10" y="-30" width="100" height="480"/>
+  <rect class="fixture-vise" x="10" y="60" width="100" height="300"/>
   <rect class="clamp" x="110" y="70" width="80" height="90"/>
   <rect class="clamp" x="110" y="260" width="80" height="90"/>
   <rect class="part-rest" x="70" y="160" width="166" height="100"/>
@@ -14,9 +14,9 @@
   <line class="hidden" x1="337.6" y1="150" x2="337.6" y2="270"/>
   <line class="hidden" x1="325" y1="150" x2="325" y2="270"/>
   <line class="arrow" x1="700" y1="140" x2="640" y2="140"/>
-  <text class="label" x="60" y="70">part-off's place (dashed), .912–.975</text>
-  <text class="label" x="60" y="86">from the nose: the drill passes it</text>
-  <line class="leader" x1="299.6" y1="82" x2="332" y2="150"/>
+  <text class="label" x="300" y="60">part-off's place (dashed), .912–.975</text>
+  <text class="label" x="300" y="76">from the nose: the drill passes it</text>
+  <line class="leader" x1="332" y1="80" x2="332" y2="150"/>
   <circle class="leader-dot" cx="332" cy="150" r="2"/>
   <text class="label" x="430" y="360">#31 drill, its full diameter 1.06 deep</text>
   <text class="label" x="430" y="376">(the quill at 1.10), cleared every .10</text>

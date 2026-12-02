@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above (the cross slide at the bottom), to scale at 200 px/in: the 1/2 in 1018 piece in the 3-jaw (schematic jaws and body, the body cut short), 1.65 out (process.s1_out_in); the faced nose (Z0) at the right; the tips turned Ø.4518 (process.od_aim_in) to Z-1.42 (process.tips_to_z_in), the boss to the step at Z-.3570 (process.step_z_in), Ø.313 to the hub; hatched: the metal Ops 10-40 take off. The sharp-nose tool (schematic, not on record) at the boss's root. Not drawn: the AR tool (Ops 10-30). -->
+  <!-- Hand picture, from above (the cross slide at the bottom), to scale at 200 px/in: the 1/2 in 1018 piece in the 3-jaw (schematic jaws and body, the body cut short), 1.65 out (process.s1_out_in); the faced nose (Z0) at the right; the tips turned Ø.4518 (process.od_aim_in) to Z-1.42 (process.tips_to_z_in), the boss to the step at Z-.3570 (process.step_z_in), Ø.313 to the hub; hatched: the metal Ops 10-40 take off. The MT3 dead centre (60° point; body and quill schematic) in the No. 1 centre hole (mouth about Ø.10) in the nose. The sharp-nose tool (schematic, not on record) at the boss's root. Not drawn: the AR tool (Ops 30-40). -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 1: the tips, the boss and the step, all from the nose (Z0) in one chucking (to scale, 200 px/in)</text>
-  <rect class="fixture-vise" x="50" y="-30" width="100" height="480"/>
+  <text class="title" x="20" y="22">Setup 1: the tips, the boss and the step, all from the nose (Z0) in one chucking, the dead centre in the nose (to scale, 200 px/in)</text>
+  <rect class="fixture-vise" x="50" y="60" width="100" height="300"/>
   <rect class="clamp" x="150" y="70" width="80" height="90"/>
   <rect class="clamp" x="150" y="260" width="80" height="90"/>
   <rect class="part-rest" x="110" y="160" width="166" height="100"/>
@@ -15,15 +15,19 @@
   <rect class="part-removed" x="488.6" y="241.33" width="71.4" height="18.67"/>
   <rect class="part-removed" x="560" y="210" width="4" height="50"/>
   <line class="centre-line" x1="100" y1="210" x2="680" y2="210"/>
-  <path class="cutter" d="M489.4 178.67L497.4 148.67L497.4 58.67L519.4 58.67L519.4 152.67Z"/>
+  <path class="clamp" d="M542.68 210L601.57 176L681.57 176L681.57 138L841.57 138L841.57 282L681.57 282L681.57 244L601.57 244Z"/>
+  <text class="label" x="610" y="112">MT3 dead centre</text>
+  <line class="leader" x1="660" y1="116" x2="660" y2="176"/>
+  <circle class="leader-dot" cx="660" cy="176" r="2"/>
+  <path class="cutter" d="M489.4 178.67L497.4 148.67L497.4 88.67L519.4 88.67L519.4 152.67Z"/>
   <line class="datum" x1="560" y1="120" x2="560" y2="300"/>
   <text class="datum-label" x="564" y="124">Z0</text>
-  <text class="label" x="470" y="60">sharp-nose tool at the boss's root:</text>
-  <text class="label" x="470" y="76">the step at Z−.3570, root R.004 MAX</text>
-  <line class="leader" x1="499.4" y1="80" x2="499.4" y2="138.67"/>
-  <circle class="leader-dot" cx="499.4" cy="138.67" r="2"/>
-  <text class="label" x="150" y="350">tips Ø.4518, from Z0 to Z−1.42</text>
-  <text class="label" x="150" y="366">(past the rear face's place, Z−.892)</text>
+  <text class="label" x="380" y="70">sharp-nose tool at the boss's root:</text>
+  <text class="label" x="380" y="86">the step at Z−.3570, root R.004 MAX</text>
+  <line class="leader" x1="499.4" y1="90" x2="499.4" y2="128.67"/>
+  <circle class="leader-dot" cx="499.4" cy="128.67" r="2"/>
+  <text class="label" x="200" y="350">tips Ø.4518, from Z0 to Z−1.4200</text>
+  <text class="label" x="200" y="366">(past the rear face's place, Z−.8920)</text>
   <line class="leader" x1="380" y1="336" x2="380" y2="255.18"/>
   <circle class="leader-dot" cx="380" cy="255.18" r="2"/>
   <text class="label" x="470" y="350">boss Ø.313: the MHA-PD-17 hub's</text>
