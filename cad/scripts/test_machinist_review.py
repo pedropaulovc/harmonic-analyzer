@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import contextvars
+import errno
 import io
 import json
 import os
@@ -1933,28 +1934,69 @@ def test_omp_rpc_actual_session_readiness_precedes_prompt_and_reaps_on_failure(
     assert dict(os.environ) == before
 
 
-@pytest.mark.parametrize("patience", [60.0, 0.0])
+@pytest.mark.parametrize(
+    ("failure", "held", "removed"),
+    [
+        (lambda: PermissionError(13, "Access is denied"), 3, True),
+        (lambda: OSError(errno.ENOTEMPTY, "Directory not empty"), 3, True),
+        (lambda: FileNotFoundError(2, "vanished mid-walk"), 3, True),
+        (lambda: PermissionError(13, "Access is denied"), 1000, False),
+        (lambda: OSError(errno.EIO, "I/O error"), 1, False),
+    ],
+    ids=["denied", "delete-pending", "vanished", "outlasts-patience", "permanent"],
+)
 def test_omp_state_cleanup_outlasts_a_child_holding_the_home(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, patience: float,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure, held: int, removed: bool,
 ) -> None:
     """#4025: omp 19 leaves a child holding the private home briefly after exit."""
     import machinist_review_transport as transport
     home = tmp_path / "machrev-home-fixture"
     (home / "agent").mkdir(parents=True)
     (home / "agent" / "agent.db").write_bytes(b"transcript")
-    rmtree, held = shutil.rmtree, [3]
+    rmtree, attempts, clock, events = shutil.rmtree, [0], [100.0], []
     def locked(path, *args, **kwargs):
-        if held[0]:
-            held[0] -= 1
-            raise PermissionError(13, "Access is denied")
+        attempts[0] += 1
+        if attempts[0] <= held:
+            raise failure()
         rmtree(path, *args, **kwargs)
+    def sleep(seconds):
+        clock[0] += seconds
     monkeypatch.setattr(transport.shutil, "rmtree", locked)
-    monkeypatch.setattr(transport.time, "sleep", lambda _seconds: None)
-    monkeypatch.setattr(transport, "STATE_CLEANUP_PATIENCE_S", patience)
+    monkeypatch.setattr(transport.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(transport.time, "sleep", sleep)
+    monkeypatch.setattr(transport._telemetry, "event", lambda name, **attrs: events.append((name, attrs)))
     provenance = {"private_home": str(home)}
     transport.cleanup_state(provenance)
-    assert provenance["state_cleanup"] == ("removed" if patience else "incomplete")
-    assert home.exists() is not bool(patience)
+    assert provenance["state_cleanup"] == ("removed" if removed else "incomplete")
+    assert home.exists() is not removed
+    if removed:
+        assert events == [("machinist_review.state_cleanup_wait", {"retries": 3, "waited_s": 1.5})]
+    elif held == 1:
+        assert attempts[0] == 1 and clock[0] == 100.0  # A permanent error never waits.
+    else:
+        assert clock[0] - 100.0 == pytest.approx(transport.STATE_CLEANUP_PATIENCE_S)
+
+
+def test_omp_state_cleanup_first_try_emits_no_wait_and_final_sweep_never_waits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import machinist_review_transport as transport
+    events, sleeps = [], []
+    monkeypatch.setattr(transport._telemetry, "event", lambda name, **attrs: events.append(name))
+    monkeypatch.setattr(transport.time, "sleep", sleeps.append)
+    free = tmp_path / "machrev-home-free"
+    free.mkdir()
+    provenance = {"private_home": str(free)}
+    transport.cleanup_state(provenance)
+    assert provenance["state_cleanup"] == "removed" and not free.exists() and events == []
+    stuck = tmp_path / "machrev-home-stuck"
+    stuck.mkdir()
+    def denied(*_args, **_kwargs):
+        raise PermissionError(13, "Access is denied")
+    monkeypatch.setattr(transport.shutil, "rmtree", denied)
+    with transport.session_lifecycle():
+        transport.register_state(stuck)
+    assert stuck.exists() and sleeps == []
 
 
 # Observed on farm run 20261028T113956431Z (judge, the retired gooseneck spring-screw sheet):

@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from dataclasses import asdict
 from copy import deepcopy
+import errno
 import hashlib
 import json
 import os
@@ -133,7 +134,18 @@ def register_state(home: Path) -> None:
 STATE_CLEANUP_PATIENCE_S = 60.0
 
 
-def cleanup_state(provenance) -> None:
+def _held_by_exiting_child(exc: OSError) -> bool:
+    """A removal the exiting child can still race: a file it holds open
+    (denied, or delete-pending so its directory is not yet empty) or one it
+    deletes itself mid-walk."""
+    return (
+        isinstance(exc, (PermissionError, FileNotFoundError))
+        or exc.errno == errno.ENOTEMPTY
+        or getattr(exc, "winerror", None) == 145  # ERROR_DIR_NOT_EMPTY
+    )
+
+
+def cleanup_state(provenance, *, patience_s: float = STATE_CLEANUP_PATIENCE_S) -> None:
     """Delete lifecycle-owned native transcripts/blobs, never retained evidence."""
     value = provenance.get("private_home")
     if not value:
@@ -142,22 +154,22 @@ def cleanup_state(provenance) -> None:
     if not home.is_absolute() or not home.name.startswith("machrev-home-"):
         raise ValueError("refusing to remove an unowned reviewer state directory")
     started = time.monotonic()
+    retries = 0
     while True:
         try:
             if home.exists():
                 shutil.rmtree(home)
-        except PermissionError as exc:
-            error = exc
-            if time.monotonic() - started < STATE_CLEANUP_PATIENCE_S:
-                time.sleep(0.5)
-                continue
         except OSError as exc:
             error = exc
+            if _held_by_exiting_child(exc) and time.monotonic() - started < patience_s:
+                retries += 1
+                time.sleep(0.5)
+                continue
         else:
             provenance["state_cleanup"] = "removed"
-            waited = round(time.monotonic() - started, 1)
-            if waited:
-                _telemetry.event("machinist_review.state_cleanup_wait", waited_s=waited)
+            if retries:
+                _telemetry.event("machinist_review.state_cleanup_wait", retries=retries,
+                                 waited_s=round(time.monotonic() - started, 1))
             return
         provenance["state_cleanup"] = "incomplete"
         _telemetry.warn("machinist_review.state_cleanup", outcome="incomplete", error_category=type(error).__name__)
@@ -168,7 +180,8 @@ def cleanup_state(provenance) -> None:
 def session_lifecycle():
     """Own every registered reviewer state home until the aggregate completes.
 
-    Each attempt removes its own state; this retries any incomplete removal.
+    Each attempt removes its own state, waiting out omp's child; this final
+    sweep tries each remaining home once, never another full wait per home.
     """
     states: set[Path] = set()
     token = _SESSION_STATES.set(states)
@@ -177,7 +190,7 @@ def session_lifecycle():
     finally:
         _SESSION_STATES.reset(token)
         for home in states:
-            cleanup_state({"private_home": str(home)})
+            cleanup_state({"private_home": str(home)}, patience_s=0.0)
 
 
 class TransportError(RuntimeError):
