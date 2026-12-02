@@ -14,6 +14,7 @@
   <line class="datum" x1="470" y1="80" x2="470" y2="110"/>
   <text class="datum-label" x="476" y="92">Z0 the parted face</text>
   <path class="cutter" d="M470 202.7L500 254.7L440 254.7Z"/>
-  <text class="label" x="500" y="250">AR tool: face to Z−(L − 5.950),</text>
-  <text class="label" x="500" y="266">{{process.overall_aim_min_in:.3dot}}–{{process.overall_aim_max_in:.3dot}} overall</text>
+  <line class="arrow" x1="515" y1="245" x2="515" y2="175"/>
+  <text class="label" x="540" y="250">AR tool: face to Z−(L − 5.950),</text>
+  <text class="label" x="540" y="266">{{process.overall_aim_min_in:.3dot}}–{{process.overall_aim_max_in:.3dot}} overall</text>
 </svg>

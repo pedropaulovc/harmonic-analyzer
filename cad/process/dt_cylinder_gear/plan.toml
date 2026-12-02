@@ -524,6 +524,7 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "Spot the centre from the tailstock, about Ø.25 across: under the 23/64 drill, so the drill removes it."
+diagram = { file = "diagrams/spot.svg", alt = "To scale, the upper half: the slice in the 3-jaw by its rim, the boss turned; the No. 3 centre drill from the tailstock, its cone in the cam face to a mouth about Ø.25." }
 settings = "lathe-centre-c360"
 cut_diameter_mm = 2.778
 
@@ -534,6 +535,7 @@ tool = "drill"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Feed the 23/64 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{process.drill_depth_in:.2dot}}: its full diameter runs out of the back face into the chuck's bore."
+diagram = { file = "diagrams/drill.svg", alt = "To scale, the upper half: the slice in the 3-jaw by its rim; the 23/64 drill from the tailstock through it, its full diameter past the back face." }
 settings = "lathe-drill-23-64-c360"
 cut_diameter_mm = 9.128
 hole_depth_mm = "{{process.drill_depth_mm}}"
@@ -848,7 +850,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by sheet MHA-DT-12-TL-00 steps 13–22. Each gear on it by steps 23–29: bore on the stub, cam boss out, its notch over the clock pin, turned clockwise onto it, the washer and screw snug."
 datum = "The fixture's stub (the bore) and clock pin (the notch) set the cam's throw and its phase; Z0 (carriage DRO) the web face, touched beyond the boss."
-diagram = { file = "diagrams/cam.svg", alt = "To scale: a gear on the cam fixture in the 4-jaw, its boss out, turning eccentric to the bore; the AR tool roughing the cam, the sharp-nose tool's corner at the web face." }
+diagram = { file = "diagrams/cam.svg", alt = "To scale: a gear on the cam fixture in the 4-jaw, its boss out, turning eccentric to the bore; the AR tool roughing the boss toward the cam." }
 lathe_hold = "other"
 
 [[setups.operations]]
@@ -869,6 +871,7 @@ tool = "sharp"
 drilling = "none"
 sizing = "other"
 instruction = "Sharp-nose tool. Spindle stopped: touch it on the web face beyond the boss, DRO Z0. Finish the cam toward Ø{{process.cam_aim_in:.3dot}} along to Z0, then face out of the corner at Z0 across the crescent the boss left, the point just marking the web face beyond: the root R.004 MAX, the nose's. Spindle stopped: mike the cam. Then step 31 of the sheet (the gear off)."
+diagram = { file = "diagrams/camfinish.svg", alt = "To scale, the operator's half sectioned through the spindle's axis and the bore's: the cam fixture's body and stub, the gear's rim on the fixture, the cam standing out of the web face; the sharp-nose tool at the root corner, feeding along to the web face, then out." }
 settings = "dt-lathe-sharp-nose-c360-slow"
 feed = "carriage handwheel along, cross-slide handwheel out of the corner, light"
 cut_diameter_mm = "{{cad.cam_dia_mm}}"

@@ -6,6 +6,7 @@
   <path class="part-kept" d="M520 40.0L80 40.0L80 290.0L520 290.0Z"/>
   <path class="part-removed" d="M520 150.3L494.54 165L520 179.7Z"/>
   <path class="cutter" d="M494.54 165L520 150.3L544.0 145.0L660.0 145.0L660.0 185.0L544.0 185.0L520 179.7Z"/>
+  <line class="arrow" x1="650" y1="210" x2="570" y2="210"/>
   <line class="datum" x1="520" y1="40" x2="520" y2="70"/>
   <text class="datum-label" x="526" y="52">Z0</text>
   <text class="label" x="560" y="250">No. 1 centre drill, quill to {{process.centre_quill_depth_in:.4dot}}:</text>

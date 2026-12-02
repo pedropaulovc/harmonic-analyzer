@@ -9,7 +9,7 @@
   <rect class="clamp" x="-35.0" y="98.75" width="100.0" height="35.0"/>
   <rect class="clamp" x="-35.0" y="196.25" width="100.0" height="35.0"/>
   <rect class="fixture-vise" x="-65.0" y="73.75" width="30" height="182.5"/>
-  <text class="label-on-clamp" x="-31.0" y="113.75">3-jaw</text>
+  <text class="label-on-clamp" x="4" y="121">3-jaw</text>
   <path class="clamp" d="M690.0 165L742.0 135L870 129L870 201L742.0 195Z"/>
   <line class="datum" x1="690" y1="95" x2="690" y2="125"/>
   <text class="datum-label" x="696" y="107">Z0</text>

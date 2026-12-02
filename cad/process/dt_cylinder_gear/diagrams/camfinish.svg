@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -70 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 150 px/in, the operator's half only, sectioned through the spindle's axis (the cam's) and the bore's, .3402 apart: the cam fixture's Ø3.25 body (4-jaw not drawn) and its stub through the gear's bore; the gear's rim, back face on the fixture, teeth not drawn; the Ø1.204 cam standing .182 out of the web face. The sharp-nose tool (schematic; its R.004 nose and tip under .016 wide are the shop record's) at the root corner. -->
+  <rect class="paper" x="0" y="-70" width="760" height="360"/>
+  <text class="title" x="20" y="-48">Setup 7, Op 370: the sharp-nose tool finishes the cam and faces out of the corner (to scale, 150 px/in)</text>
+  <line class="centre-line" x1="230" y1="0" x2="600" y2="0"/>
+  <rect class="fixture-support" x="250" y="0" width="150" height="243.75"/>
+  <rect class="fixture-support" x="400" y="22.8" width="52" height="56.4"/>
+  <path class="part-kept" d="M400 0L445 0L445 22.8L400 22.8Z"/>
+  <path class="part-kept" d="M400 79.2L445 79.2L445 90.3L417.7 90.3L417.7 240.9L400 240.9Z"/>
+  <path class="cutter" d="M417.7 90.3L421.3 90.3L439.3 115.3L439.3 200L417.7 200Z"/>
+  <line class="arrow" x1="530" y1="100" x2="455" y2="100"/>
+  <line class="arrow" x1="460" y1="125" x2="460" y2="195"/>
+  <line class="datum" x1="417.7" y1="-8" x2="417.7" y2="-32"/>
+  <text class="datum-label" x="424" y="-24">Z0 the web face</text>
+  <text class="label" x="480" y="236">sharp-nose tool: the cam to Ø{{process.cam_aim_in:.3dot}}</text>
+  <text class="label" x="480" y="252">along to Z0, then out of the corner:</text>
+  <text class="label" x="480" y="268">the root R.004 MAX</text>
+  <text class="label" x="30" y="275">cam fixture body and stub (4-jaw not drawn)</text>
+  <line class="leader" x1="200" y1="262" x2="300" y2="230"/>
+  <circle class="leader-dot" cx="300" cy="230" r="2"/>
+</svg>

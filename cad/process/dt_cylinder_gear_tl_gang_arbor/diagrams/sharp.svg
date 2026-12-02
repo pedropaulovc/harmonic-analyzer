@@ -10,8 +10,9 @@
   <line class="arrow" x1="460.0" y1="306.0" x2="460.0" y2="216.0"/>
   <line class="datum" x1="400.0" y1="40" x2="400.0" y2="70"/>
   <text class="datum-label" x="406.0" y="52">shoulder Z-3.8000</text>
-  <text class="label" x="40" y="290">sharp-nose tool, left side at Z-{{process.shoulder_z_in:.3dot}}: the groove Ø{{process.groove_aim_in:.2dot}} to Z-{{process.groove_far_z_in:.3dot}},</text>
-  <text class="label" x="40" y="306">then the shoulder faced out to the grip; corners R.004 MAX</text>
+  <text class="label" x="40" y="274">sharp-nose tool, left side at Z-{{process.shoulder_z_in:.3dot}}:</text>
+  <text class="label" x="40" y="290">the groove Ø{{process.groove_aim_in:.2dot}} to Z-{{process.groove_far_z_in:.3dot}}, then the shoulder</text>
+  <text class="label" x="40" y="306">faced out to the grip; corners R.004 MAX</text>
   <text class="label" x="470" y="70">seat roughed Ø.386,</text>
   <text class="label" x="470" y="86">finished Ø.3758 (dashed)</text>
 </svg>

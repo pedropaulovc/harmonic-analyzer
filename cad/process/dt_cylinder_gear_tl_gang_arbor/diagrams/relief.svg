@@ -8,6 +8,7 @@
   <line class="datum" x1="640" y1="60" x2="640" y2="90"/>
   <text class="datum-label" x="646" y="72">Z0</text>
   <path class="cutter" d="M444.25 177.0L463.0 177.0L463.0 297.0L444.25 297.0Z"/>
+  <line class="arrow" x1="485" y1="285" x2="485" y2="195"/>
   <text class="label" x="40" y="290">P1 blade, tailstock-side face at Z-{{process.relief_z_in:.4dot}}, then Z-{{process.relief_second_z_in:.4dot}}:</text>
   <text class="label" x="40" y="306">the relief Ø{{process.relief_aim_in:.2dot}} from the thread's step to the pilot's end</text>
 </svg>

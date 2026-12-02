@@ -10,11 +10,12 @@
   <line class="centre-line" x1="180" y1="152.8" x2="480" y2="152.8"/>
   <line class="centre-line" x1="330" y1="10" x2="330" y2="302.8"/>
   <path class="cutter" d="M379.6 152.78L431.6 122.78L431.6 182.78Z"/>
+  <line class="arrow" x1="470" y1="205" x2="400" y2="205"/>
   <text class="label" x="520" y="60">the spindle's axis: the cam's,</text>
   <text class="label" x="520" y="76">.3402 off the bore</text>
   <line class="leader" x1="516" y1="56" x2="330" y2="152.8"/>
   <circle class="leader-dot" cx="330" cy="152.8" r="2"/>
-  <text class="label" x="520" y="250">boss Ø1.92 (shaded) turned</text>
-  <text class="label" x="520" y="266">down to the cam Ø1.204,</text>
-  <text class="label" x="520" y="282">the root R.004 MAX</text>
+  <text class="label" x="520" y="250">boss Ø1.92 (shaded) roughed</text>
+  <text class="label" x="520" y="266">toward Ø{{process.cam_rough_in:.3dot}}, each pass</text>
+  <text class="label" x="520" y="282">to Z+{{process.cam_rough_z_in:.3dot}}</text>
 </svg>
