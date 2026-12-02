@@ -426,7 +426,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "The sharp-nose tool: face the step at Z-{{process.step_z_in:.4dot}} (DRO) out to the tips, then turn the boss from Z0 to the step in passes of .002 a side, its root left sharp (R.004 MAX). After each pass from Ø.316 down, spindle stopped: quill back, try the MHA-PD-17 hub on from the nose, quill in snug and locked again. Stop when the hub slides on to the step by hand. Mike the boss: write B."
+instruction = "The sharp-nose tool: face the step at Z-{{process.step_z_in:.4dot}} (DRO) out to the tips, then turn the boss from Z0 to the step in passes of .002 a side, its root left sharp (R{{cad.step_face_root_radius_max_mm:in.3dot}} MAX). After each pass from Ø.316 down, spindle stopped: quill back, try the MHA-PD-17 hub on from the nose, quill in snug and locked again. Stop when the hub slides on to the step by hand. Mike the boss: write B."
 diagram = { file = "diagrams/boss.svg", alt = "To scale, from above: the sharp-nose tool at the boss's root, the step at Z-{{process.step_z_in:.4dot}}; the hub's bore tried on from the nose, the dead centre backed off." }
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, light"
