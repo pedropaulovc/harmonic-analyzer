@@ -83,19 +83,22 @@ def test_fitted_tenon_keeps_its_seat_and_wall() -> None:
     # The oak and the skimmed ring finish together at the skim contour (user
     # rulings 2026-09-30 and 2026-10-01), so the seat is the face over the
     # tenon outside its root relief; the bore keeps the wall floor of oak over
-    # the pivot bore with the bore's eccentricity.  Owner ruling 2026-10-24
-    # (#1900): cured on a mandrel through the pivot bore, the ring sits within
-    # the eccentricity of it, and the smallest stock still cleans up.
+    # the pivot bore with the bore's eccentricity.  Owner ruling 2026-12-02
+    # (Q33 B, #4033): bonded on MHA-DT-08's traveler with nothing but the
+    # tenon's fit to hold it, the ring sits off the bore by the tenon's
+    # eccentricity plus half the widest glue line, and the smallest stock
+    # still cleans up.
     assert handle.SHOULDER_R == pytest.approx(spec.INSTALLED_OUTER_DIA / 2.0)
-    assert handle.FERRULE_OFFSET_MAX == handle.BORE_ECCENTRICITY
+    offset = handle.BORE_ECCENTRICITY + spec.TENON_GLUE_LINE[1] / 2.0
+    assert handle.FERRULE_OFFSET_MAX == pytest.approx(offset)
     xx = printed_band_mm(2, unit=handle.UNIT)
     ecc = handle.BORE_ECCENTRICITY
     assert handle.FERRULE_SKIMMED_WALL_MIN == pytest.approx(
         (spec.INSTALLED_OUTER_DIA - xx) / 2.0
         - ecc
-        - (spec.BORE_DIA_MAX / 2.0 + ecc)
+        - (spec.BORE_DIA_MAX / 2.0 + offset)
     )
-    assert spec.STOCK_DIA_MIN / 2.0 >= (spec.INSTALLED_OUTER_DIA + xx) / 2.0 + 2.0 * ecc
+    assert spec.STOCK_DIA_MIN / 2.0 >= (spec.INSTALLED_OUTER_DIA + xx) / 2.0 + ecc + offset
     assert handle.FERRULE_SEAT_RADIAL_MIN >= handle.FERRULE_SEAT_RADIAL_FLOOR
     assert handle.TENON_STRAIGHT_WALL_MIN >= WALL_FLOOR_MM
 

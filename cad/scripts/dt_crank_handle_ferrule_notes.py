@@ -12,7 +12,7 @@ plus at most two lines of words).  The bore's matched fit sits on its own
 callout, naming the mate that sets it (rule 4); the OD's skim with the
 handle, and the walls that skim leaves, are note 1, flagged from the OD.
 The section already shows the bore running through, so THRU rides on its
-callout; bonding the ring on is the assembly's business, not this part's.
+callout; bonding the ring on is the handle traveler's business, not this part's.
 """
 
 from __future__ import annotations
@@ -43,7 +43,8 @@ def _floor_3pl(value_mm: float) -> float:
 
 # The skimmed brass at each end at the worst case, stated as plain facts
 # (rule 20): owner rulings 2026-10-24 (#1900, seat face) and 2026-10-26
-# (#1900, arm face), declared as minor exceptions RV-01 and RV-02 in
+# (#1900, arm face), on the ring's tenon-fit offset of owner ruling
+# 2026-12-02 (Q33 B, #4033), declared as minor exceptions RV-01 and RV-02 in
 # dt-crank-handle-ferrule.yaml.
 SEAT_FACE_WALL_MIN = _floor_3pl(FERRULE_MOUTH_WALL_MIN)
 ARM_FACE_WALL_MIN = _floor_3pl(FERRULE_ARM_FACE_WALL_MIN)
@@ -72,8 +73,9 @@ BORE_FIT_CALLOUT = "\n".join(
 # The OD is the 9/16-in rod as supplied: an untoleranced reference whose
 # supplier tolerance governs (owner rule; #290 reviews asked for a printed
 # band), skimmed to the grip contour with the handle after the epoxy cures
-# (user ruling 2026-10-01).  The skim and the walls it leaves are note 1,
-# flagged from the OD.
+# (user ruling 2026-10-01), on the handle's own traveler before the oak's
+# finish (owner ruling 2026-12-02, Q33 B).  The skim and the walls it leaves
+# are note 1, flagged from the OD.
 SKIM_NOTE = 1
 OUTER_DIA_CALLOUT = f"ROD AS SUPPLIED\nSEE NOTE {SKIM_NOTE}"
 SHEET_NOTES = "\n".join(

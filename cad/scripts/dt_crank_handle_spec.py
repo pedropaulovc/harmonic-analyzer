@@ -153,9 +153,10 @@ BORE_ECCENTRICITY = 0.1016  # .004
 # The MHA-DT-35 cup can sit off the bore axis by this eccentricity plus half its
 # widest glue line -- more than the screw's head and floor-hole clearances plus
 # its float in the bore take up (local review of 4b46c8b53).  So the cup is
-# epoxied in centred on the waxed MHA-DT-32 screw through it and the bore
-# (user ruling 2026-09-30, MHA-DT-00 step 7): it cures where the screw fits,
-# and the screw only turns about its own axis after.
+# epoxied in centred on a waxed #20 drill shank through its floor hole and the
+# bore (MHA-DT-00 step 7; user ruling 2026-09-30 centred it on MHA-DT-32, which
+# is cut to the bonded handle's stack and so made after): it cures where the
+# screw fits, and the screw only turns about its own axis after.
 CUP_OFFSET_MAX = BORE_ECCENTRICITY + COUNTERBORE_GLUE_LINE[1] / 2.0
 # The printed limit on the counterbore (bored to suit the cup): the largest
 # body, the widest glue line and .002 of margin, up to the next thousandth.
@@ -336,12 +337,14 @@ FERRULE_SEAT_RADIAL_MIN = (
 TENON_GLUE_LENGTH_MIN = round(
     TENON_LENGTH - _GENERAL_2PL - EDGE_BREAK_MAX_MM - FERRULE_SEAT_MOUTH_BREAK_MAX, 6
 )
-# Owner ruling 2026-10-24 (#1900): the ferrule cures on a mandrel through the
-# pivot bore, so its bore sits on that axis within the same eccentricity the
-# walls budget for anything turned true to the reamed bore, not riding the
-# tenon on its glue line (user ruling 2026-10-01).  MHA-DT-00 step 7 states it;
-# the skim, true to the bore, takes the ring to the contour.
-FERRULE_OFFSET_MAX = BORE_ECCENTRICITY
+# Owner ruling 2026-12-02 (Q33 B, #4033): the ferrule is bonded on the tenon
+# on MHA-DT-08's own traveler, held by nothing but the tenon's fit, so its
+# bore sits off the pivot bore by the tenon's eccentricity to the bore plus
+# half the widest glue line, as the cup's does (CUP_OFFSET_MAX).  Owner ruling
+# 2026-10-24 (#1900) had it cured on a mandrel through the pivot bore at
+# MHA-DT-00 step 7, within BORE_ECCENTRICITY.  The skim, on a centre in the
+# pivot bore, takes the ring to the contour true to the bore.
+FERRULE_OFFSET_MAX = BORE_ECCENTRICITY + TENON_GLUE_LINE[1] / 2.0
 # Brass left at the thin side: the smallest skimmed OD, off the bore by the
 # skim's own wander, over the largest bore on the ferrule's offset.
 FERRULE_SKIMMED_WALL_MIN = (

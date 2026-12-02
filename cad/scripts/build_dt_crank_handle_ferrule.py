@@ -172,7 +172,7 @@ def build(adapter) -> dict[str, str]:
 
     # The bore, which the oak tenon is turned to suit, holds both the MHA-DT-08
     # seat and the oak round the pivot bore at the title block's .XXX band.
-    # The OD is the rod as supplied, skimmed at assembly; the handle's end
+    # The OD is the rod as supplied, skimmed with the handle on its traveler; the handle's end
     # play is fitted on the MHA-DT-32 shoulder.
     # Every model edit precedes the INSTALLED split, so the split copies a
     # finished default (the MHA-DT-30 lesson).

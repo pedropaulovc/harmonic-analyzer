@@ -1432,7 +1432,7 @@ CONE_CRANK_STEPS = _note_text(
         # back end, the faces that must stay free for the stack float: they
         # are waxed so the compound cannot hold them.  The joint is degreased
         # first so no solvent carries the wax onto the land (Codjiflo review
-        # of PR #2531), and the wax comes off once T024 has cured (as 7E).
+        # of PR #2531), and the wax comes off once T024 has cured (as step 7's).
         "1P. DEGREASE T024'S BORE AND ITS MHA-DT-04 LAND.",
         f"1Q. COAT T030'S BACK FACE, THE KEY'S BACK END, THE FEELER LEAF AND THE {PHASING_COMB} BLADES WITH {HANDLE_RELEASE}, NONE ON THE LAND.",
         # T024 pressed onto the feeler on T030 closes the keyed stack onto the
@@ -1811,25 +1811,32 @@ CONE_CRANK_STEPS = _note_text(
         # Rule 23 (rubric sample round 12, #1): the taper-pinned crank arm's
         # bench acceptance.
         "6T. CHECK THAT MHA-DT-06 DOES NOT TURN OR SLIDE ON MHA-DT-11 BY HAND.",
-        # Local review of 747487c71 and owner ruling 2026-10-24 (#1900): the
-        # ferrule cures centred on the pivot bore.  Rule 23: the handle spins
-        # on the MHA-DT-32 shoulder, so the screw is staked in the arm's
-        # through tap (user ruling 2026-10-15); no threadlocker.
-        f"7. EPOXY MHA-DT-34 ON THE MHA-DT-08 TENON WITH {HANDLE_EPOXY}.",
-        "7A. EPOXY MHA-DT-35 IN THE MHA-DT-08 BUTT THE SAME WAY.",
-        f"7B. SLIDE MHA-DT-32 THROUGH BOTH BORES WITH A FILM OF {HANDLE_RELEASE} ON IT.",
+        # Owner ruling 2026-12-02 (Q33 B, #4033): MHA-DT-34 is bonded on the
+        # MHA-DT-08 tenon and skimmed with it on the handle's own traveler,
+        # before the oak's finish, so the handle arrives with it (step 7 says
+        # so; MHA-DT-34 note 1 gives the skim) and this step bonds the
+        # cup only.  The cup cures centred on a waxed #20 drill shank through
+        # its floor hole and the pivot bore (user ruling 2026-09-30 centred it
+        # on MHA-DT-32; MHA-DT-32 is cut to the bonded handle's stack, so it is
+        # made after; the shank fits both #20 holes as closely).  Rule 23: the
+        # handle spins on the MHA-DT-32 shoulder, so the screw is staked in the
+        # arm's through tap (user ruling 2026-10-15); no threadlocker.
+        "7. MHA-DT-08 ARRIVES WITH MHA-DT-34 BONDED AND SKIMMED ON IT.",
+        f"7A. EPOXY MHA-DT-35 IN THE MHA-DT-08 COUNTERBORE WITH {HANDLE_EPOXY}.",
+        # The wax is HANDLE_RELEASE, named where step 1 coats with it.
+        "7B. SLIDE A WAXED #20 DRILL SHANK THROUGH MHA-DT-35 INTO MHA-DT-08.",
         # Rule 23 (rubric sample round 5): the epoxy's cure before load and the
         # bond's bench acceptance.  Round 10 (rule 22): the cure is one action;
         # the centring requirement it carried had no check.  D54 (#3646): the
         # sheet names no epoxy product, so no maker's data sheet gives its
         # cure; 24 h stands as the floor and defers to the product's own.
-        "7C. LEAVE MHA-DT-32 IN BOTH BORES THROUGH THE EPOXY'S CURE, 24 H MIN.",
-        "7D. CHECK BY HAND THAT NEITHER MHA-DT-34 NOR MHA-DT-35 MOVES.",
-        # D54 (#3646): a part that moves is not held, so it pulls off; heat
+        "7C. LEAVE THE SHANK IN BOTH HOLES THROUGH THE EPOXY'S CURE, 24 H MIN.",
+        "7D. CHECK BY HAND THAT MHA-DT-35 DOES NOT MOVE.",
+        # D54 (#3646): a part that moves is not held, so it pulls out; heat
         # is barred beside the oak (drawing-guidelines rule 23).
-        "7E. IF ONE MOVES, PULL IT OFF AND SCRAPE THE EPOXY OFF IT AND THE OAK.",
-        "7F. IF 7D FAILED, REDO 7 OR 7A AND 7B-7F FOR THAT PART.",
-        "7G. WIPE THE WAX OFF MHA-DT-32.",
+        "7E. IF IT MOVES, PULL IT OUT AND SCRAPE THE EPOXY OFF IT AND THE OAK.",
+        "7F. IF 7D FAILED, REDO 7A-7F.",
+        "7G. PULL THE DRILL OUT.",
         "7H. SLIDE MHA-DT-08 ON MHA-DT-32.",
         "7J. THREAD MHA-DT-32 INTO MHA-DT-06, NO THREADLOCKER, SHOULDER TIGHT.",
         "7K. CHECK MHA-DT-08'S END PLAY ON MHA-DT-32 "

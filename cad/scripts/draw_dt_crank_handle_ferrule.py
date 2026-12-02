@@ -290,8 +290,9 @@ def build(adapter: Any) -> dict[str, str]:
     set_dimension_callouts(
         adapter, annotations, {"BoreDia": BORE_FIT_CALLOUT}, location="below"
     )
-    # The OD is the 9/16-in rod as supplied, skimmed at assembly: a reference
-    # printed as the rod's fraction, its skim and walls on the callout.
+    # The OD is the 9/16-in rod as supplied, skimmed with MHA-DT-08 on its
+    # traveler: a reference printed as the rod's fraction, its skim and walls
+    # in note 1.
     by_name = {dimension_name(adapter, a): a for a in annotations}
     supplier_reference_dimension(
         adapter,
