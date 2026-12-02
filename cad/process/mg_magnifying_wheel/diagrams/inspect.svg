@@ -15,10 +15,10 @@
   <circle class="paper" cx="250.00" cy="215.00" r="6.59"/>
   <circle class="cutter" cx="249.96" cy="184.26" r="2.00"/>
   <circle class="cutter" cx="118.23" cy="255.29" r="2.50"/>
-  <text class="label" x="20" y="380">radial wire tie</text>
-  <text class="label" x="20" y="396">hole, through</text>
-  <text class="label" x="20" y="412">the rim</text>
-  <line class="leader" x1="113.00" y1="408.00" x2="118.23" y2="255.29"/>
+  <text class="label" x="20" y="356">radial wire tie</text>
+  <text class="label" x="20" y="372">hole, through</text>
+  <text class="label" x="20" y="388">the rim</text>
+  <line class="leader" x1="113.00" y1="384.00" x2="118.23" y2="255.29"/>
   <circle class="leader-dot" cx="118.23" cy="255.29" r="2.00"/>
   <text class="label" x="20" y="60">boss-face wire</text>
   <text class="label" x="20" y="76">tie hole</text>

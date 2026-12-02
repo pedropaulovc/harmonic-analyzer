@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 330 px/in: a section through the wheel's axis and the boss-face wire tie hole, .439 from the axis: the spigot, the boss face .354 below Z0, the #50 counter-drill .315 deep (drill_50_full_mm) with its 118 deg point, the #60 through the hub's back face, its full diameter .020 past it (drill_60_past_mm) into the tape and the spoil plate. The drill chuck's nose (schematic) above the spigot's face. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 4, Op 300: the #60 through the boss-face wire tie hole, down the #50 counter-drill (section across the jaws, to scale)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 300: the #60 through the boss-face wire tie hole, down the #50 (section across the jaws, to scale)</text>
   <rect class="fixture-plate" x="30.00" y="358.28" width="430.00" height="50.00"/>
   <rect class="bond" x="35.12" y="354.65" width="389.76" height="3.64"/>
   <path class="part-kept" d="M35.12 216.93L147.50 216.93L147.50 100.00L198.95 100.00L198.95 354.65L35.12 354.65Z"/>

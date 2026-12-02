@@ -149,7 +149,8 @@ window_past_mm = 0.56
 # the boss and the rim bore, 29.5 from the axis, the same taper is
 # 6.604 - 1.524 x 15.5 / 31.0 = 5.842 wide (.230); the drawing's +/-.01 on
 # both widths gives .22-.24 there.
-tie1_y_in = 0.22                 # TIE 1's .22 from the bore as the drawing prints it (cad.tie1_station_y is signed, -Y of the model; the file drills it at G54 Y+.22, the front up).
+tie1_y_in = 0.22                 # The boss-face wire tie hole's .22 from the bore as the drawing prints it (cad.tie1_station_y is signed, -Y of the model). The file drills it on G54 +Y, .439 from the axis (cam.py FLAT_TURN_DEG).
+bore_ra_uin = 63                 # The drawing's Ra on the bore, in its printed unit (cam.py checks it against the export's finish_ra).
 spoke_mid_in = 0.23
 spoke_mid_min_in = 0.22
 spoke_mid_max_in = 0.24
@@ -453,7 +454,7 @@ instruction = "Ream .1885 through from the tailstock, in and out without stoppin
 diagram = { file = "diagrams/lathe-ream.svg", alt = "To scale, a section on the axis, the hub enlarged: the .1885 chucking reamer in the tailstock's drill chuck half way through the #16 hole." }
 settings = "mg-wheel-ream-1885-1018"
 cut_diameter_mm = 4.7879
-inspection = "Bore: the axle MHA-MG-07 is the gauge. It enters by hand and turns free, with no shake felt."
+inspection = "Bore: the axle MHA-MG-07 is the gauge. It enters by hand and turns free, with no shake felt. The wall bright and even (Ra {{process.bore_ra_uin:d}} µin), no rings or tears, by eye."
 gauge_checks = "other"
 
 [[setups.operations]]

@@ -307,6 +307,7 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "boss_r": float(f["boss"]["nominal_dia"]) / 2,
         "spigot_r": float(f["spigot"]["dia_ref"]) / 2,
         "bore_r": float(f["bore"]["nominal_dia"]) / 2,
+        "bore_ra_uin": round(float(f["bore"]["finish_ra"]) / 0.0254),
         "groove_bottom_r": float(f["groove"]["bottom_dia_nominal"]) / 2,
         "root": float(spokes["root_width_nominal"]),
         "tip": float(spokes["tip_width_nominal"]),
@@ -583,6 +584,10 @@ def context(
     ):
         raise ValueError(
             "process.tie1_y_in: not the drawing's TIE 1 offset from the bore"
+        )
+    if int(p["bore_ra_uin"]) != g["bore_ra_uin"]:
+        raise ValueError(
+            f"process.bore_ra_uin: the drawing's bore is Ra {g['bore_ra_uin']} uin"
         )
     _agree_in(plan, "front_floor_z_in", -web_top)
     _agree_in(plan, "front_recess_in", rim_front - web_top)

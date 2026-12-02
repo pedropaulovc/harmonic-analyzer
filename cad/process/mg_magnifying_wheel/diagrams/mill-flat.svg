@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 80 px/in: a section across the jaws through the wheel's axis, the fixed jaw at the right: the spoil plate (1/2 in thick, gripped across its 5 in) on a 1 in parallel against each jaw, the jaw tops .27 over the plate's top; the wheel back down on the plate, blue tape and CA (tape_stack_mm, .011) under the hub and the rim; the windows not yet cut. The #50 drill in the drill chuck (schematic) counter-drills the boss-face wire tie hole in the boss face, in the section's plane .439 from the axis toward the fixed jaw, its full diameter .315 below the boss face (drill_50_full_mm). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 4, Op 290: the wheel bonded to the spoil plate; the #50 counter-drills the boss-face wire tie hole (section across the jaws, to scale)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 290: the #50 counter-drills the boss-face wire tie hole (section across the jaws, to scale)</text>
   <rect class="fixture-plate" x="50.00" y="212.61" width="400.00" height="40.00"/>
   <rect class="fixture-support" x="50.00" y="252.61" width="10.00" height="80.00"/>
   <rect class="fixture-support" x="440.00" y="252.61" width="10.00" height="80.00"/>
