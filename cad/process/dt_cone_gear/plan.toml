@@ -94,64 +94,37 @@ rows = [
 [[notes]]
 title = "Pieces"
 rows = [
-  ["Bar", "Pieces", "Gears, in the order cut"],
-  ["2-5/8 C360", "one 2.25 in", "T120, T114, T108"],
-  ["2-1/4 C360", "the 3 in bar", "T102, T096, T090, T084"],
-  ["1-3/4 C360", "the 3 in bar", "T078, T072"],
-  ["1-1/2 C360", "the 3 in bar", "T066, T060, T054"],
-  ["1-1/8 C360", "the 3 in bar", "T048, T042, T036"],
-  ["3/4 C360", "one 1.5 in, one 2.0 in", "T030; the two split bushes (Setup 9)"],
-  ["5/8 C675", "one 1.5 in, two 2.5 in", "T024; T012 and T018, one piece each"],
+  ["2-5/8 C360", "One 2.25 in, cut in this order: T120, T114, T108."],
+  ["2-1/4 C360", "The 3 in bar, cut in this order: T102, T096, T090, T084."],
+  ["1-3/4 C360", "The 3 in bar, cut in this order: T078, T072."],
+  ["1-1/2 C360", "The 3 in bar, cut in this order: T066, T060, T054."],
+  ["1-1/8 C360", "The 3 in bar, cut in this order: T048, T042, T036."],
+  ["3/4 C360", "One 1.5 in, one 2.0 in, cut in this order: T030; the two split bushes (Setup 9)."],
+  ["5/8 C675", "One 1.5 in, two 2.5 in, cut in this order: T024; T012 and T018, one piece each."],
 ]
 
 [[notes]]
-title = "Blanks: the turned outside"
+title = "Gears"
 rows = [
-  ["Gear", "Piece", "Ø aim", "Ø band"],
-  ["T012", "5/8 C675, 2.5 in piece", ".2906", ".2896–.2916"],
-  ["T018", "5/8 C675, 2.5 in piece", ".4154", ".4144–.4164"],
-  ["T024", "5/8 C675, 1.5 in piece", ".5402", ".5392–.5412"],
-  ["T030", "3/4 C360, 1.5 in piece", ".6586", ".6576–.6596"],
-  ["T036", "1-1/8 C360, the 3 in bar", ".7835", ".7825–.7845"],
-  ["T042", "1-1/8 C360, the 3 in bar", ".9083", ".9073–.9093"],
-  ["T048", "1-1/8 C360, the 3 in bar", "1.0331", "1.0321–1.0341"],
-  ["T054", "1-1/2 C360, the 3 in bar", "1.1580", "1.1570–1.1590"],
-  ["T060", "1-1/2 C360, the 3 in bar", "1.2831", "1.2821–1.2841"],
-  ["T066", "1-1/2 C360, the 3 in bar", "1.4080", "1.4070–1.4090"],
-  ["T072", "1-3/4 C360, the 3 in bar", "1.5330", "1.5320–1.5340"],
-  ["T078", "1-3/4 C360, the 3 in bar", "1.6579", "1.6569–1.6589"],
-  ["T084", "2-1/4 C360, the 3 in bar", "1.7828", "1.7818–1.7838"],
-  ["T090", "2-1/4 C360, the 3 in bar", "1.9078", "1.9068–1.9088"],
-  ["T096", "2-1/4 C360, the 3 in bar", "2.0328", "2.0318–2.0338"],
-  ["T102", "2-1/4 C360, the 3 in bar", "2.1577", "2.1567–2.1587"],
-  ["T108", "2-5/8 C360, 2.25 in piece", "2.2827", "2.2817–2.2837"],
-  ["T114", "2-5/8 C360, 2.25 in piece", "2.4077", "2.4067–2.4087"],
-  ["T120", "2-5/8 C360, 2.25 in piece", "2.5326", "2.5316–2.5336"],
-]
-
-[[notes]]
-title = "Teeth"
-rows = [
-  ["Gear", "Cutter", "Index a tooth", "First index", "Collar", "W over two Ø.040 pins"],
-  ["T012", "#8", "3 turns + 5 holes, 15 circle (A)", "—", "—", ".3116–.3182"],
-  ["T018", "#6", "2 turns + 4 holes, 18 circle (A)", "—", "—", ".4376–.4446"],
-  ["T024", "#5", "1 turn + 10 holes, 15 circle (A)", "—", "TL-08", ".5632–.5704"],
-  ["T030", "#4", "1 turn + 5 holes, 15 circle (A)", "10 holes", "Ø.50", ".6820–.6961"],
-  ["T036", "#3", "1 turn + 2 holes, 18 circle (A)", "10 holes", "Ø.50", ".8073–.8219"],
-  ["T042", "#3", "20 holes, 21 circle (B)", "10 holes", "Ø.50", ".9323–.9469"],
-  ["T048", "#3", "20 holes, 24 circle (TL-01)", "10 holes", "Ø.50", "1.0573–1.0719"],
-  ["T054", "#3", "20 holes, 27 circle (B)", "10 holes", "Ø1.00", "1.1823–1.1969"],
-  ["T060", "#2", "10 holes, 15 circle (A)", "5 holes", "Ø1.00", "1.3077–1.3229"],
-  ["T066", "#2", "20 holes, 33 circle (B)", "10 holes", "Ø1.00", "1.4327–1.4479"],
-  ["T072", "#2", "10 holes, 18 circle (A)", "5 holes", "Ø1.00", "1.5577–1.5729"],
-  ["T078", "#2", "20 holes, 39 circle (C)", "10 holes", "Ø1.00", "1.6828–1.6979"],
-  ["T084", "#2", "10 holes, 21 circle (B)", "5 holes", "Ø1.00", "1.8078–1.8229"],
-  ["T090", "#2", "8 holes, 18 circle (A)", "4 holes", "Ø1.75", "1.9328–1.9479"],
-  ["T096", "#2", "10 holes, 24 circle (TL-01)", "5 holes", "Ø1.75", "2.0578–2.0729"],
-  ["T102", "#2", "20 holes, 51 circle (TL-01)", "10 holes", "Ø1.75", "2.1828–2.1979"],
-  ["T108", "#2", "10 holes, 27 circle (B)", "5 holes", "Ø1.75", "2.3078–2.3229"],
-  ["T114", "#2", "20 holes, 57 circle (TL-01)", "10 holes", "Ø1.75", "2.4328–2.4479"],
-  ["T120", "#2", "6 holes, 18 circle (A)", "3 holes", "Ø1.75", "2.5578–2.5729"],
+  ["T012", "5/8 C675, 2.5 in piece. Outside Ø.2906, band .2896–.2916. #8 cutter; a tooth: 3 turns + 5 holes, 15 circle (A). No collar. W .3116–.3182 over two Ø.040 pins."],
+  ["T018", "5/8 C675, 2.5 in piece. Outside Ø.4154, band .4144–.4164. #6 cutter; a tooth: 2 turns + 4 holes, 18 circle (A). No collar. W .4376–.4446 over two Ø.040 pins."],
+  ["T024", "5/8 C675, 1.5 in piece. Outside Ø.5402, band .5392–.5412. #5 cutter; a tooth: 1 turn + 10 holes, 15 circle (A). Collar TL-08. W .5632–.5704 over two Ø.040 pins."],
+  ["T030", "3/4 C360, 1.5 in piece. Outside Ø.6586, band .6576–.6596. #4 cutter; a tooth: 1 turn + 5 holes, 15 circle (A); first index 10 holes. Collar Ø.50. W .6820–.6961 over two Ø.040 pins."],
+  ["T036", "1-1/8 C360, the 3 in bar. Outside Ø.7835, band .7825–.7845. #3 cutter; a tooth: 1 turn + 2 holes, 18 circle (A); first index 10 holes. Collar Ø.50. W .8073–.8219 over two Ø.040 pins."],
+  ["T042", "1-1/8 C360, the 3 in bar. Outside Ø.9083, band .9073–.9093. #3 cutter; a tooth: 20 holes, 21 circle (B); first index 10 holes. Collar Ø.50. W .9323–.9469 over two Ø.040 pins."],
+  ["T048", "1-1/8 C360, the 3 in bar. Outside Ø1.0331, band 1.0321–1.0341. #3 cutter; a tooth: 20 holes, 24 circle (TL-01); first index 10 holes. Collar Ø.50. W 1.0573–1.0719 over two Ø.040 pins."],
+  ["T054", "1-1/2 C360, the 3 in bar. Outside Ø1.1580, band 1.1570–1.1590. #3 cutter; a tooth: 20 holes, 27 circle (B); first index 10 holes. Collar Ø1.00. W 1.1823–1.1969 over two Ø.040 pins."],
+  ["T060", "1-1/2 C360, the 3 in bar. Outside Ø1.2831, band 1.2821–1.2841. #2 cutter; a tooth: 10 holes, 15 circle (A); first index 5 holes. Collar Ø1.00. W 1.3077–1.3229 over two Ø.040 pins."],
+  ["T066", "1-1/2 C360, the 3 in bar. Outside Ø1.4080, band 1.4070–1.4090. #2 cutter; a tooth: 20 holes, 33 circle (B); first index 10 holes. Collar Ø1.00. W 1.4327–1.4479 over two Ø.040 pins."],
+  ["T072", "1-3/4 C360, the 3 in bar. Outside Ø1.5330, band 1.5320–1.5340. #2 cutter; a tooth: 10 holes, 18 circle (A); first index 5 holes. Collar Ø1.00. W 1.5577–1.5729 over two Ø.040 pins."],
+  ["T078", "1-3/4 C360, the 3 in bar. Outside Ø1.6579, band 1.6569–1.6589. #2 cutter; a tooth: 20 holes, 39 circle (C); first index 10 holes. Collar Ø1.00. W 1.6828–1.6979 over two Ø.040 pins."],
+  ["T084", "2-1/4 C360, the 3 in bar. Outside Ø1.7828, band 1.7818–1.7838. #2 cutter; a tooth: 10 holes, 21 circle (B); first index 5 holes. Collar Ø1.00. W 1.8078–1.8229 over two Ø.040 pins."],
+  ["T090", "2-1/4 C360, the 3 in bar. Outside Ø1.9078, band 1.9068–1.9088. #2 cutter; a tooth: 8 holes, 18 circle (A); first index 4 holes. Collar Ø1.75. W 1.9328–1.9479 over two Ø.040 pins."],
+  ["T096", "2-1/4 C360, the 3 in bar. Outside Ø2.0328, band 2.0318–2.0338. #2 cutter; a tooth: 10 holes, 24 circle (TL-01); first index 5 holes. Collar Ø1.75. W 2.0578–2.0729 over two Ø.040 pins."],
+  ["T102", "2-1/4 C360, the 3 in bar. Outside Ø2.1577, band 2.1567–2.1587. #2 cutter; a tooth: 20 holes, 51 circle (TL-01); first index 10 holes. Collar Ø1.75. W 2.1828–2.1979 over two Ø.040 pins."],
+  ["T108", "2-5/8 C360, 2.25 in piece. Outside Ø2.2827, band 2.2817–2.2837. #2 cutter; a tooth: 10 holes, 27 circle (B); first index 5 holes. Collar Ø1.75. W 2.3078–2.3229 over two Ø.040 pins."],
+  ["T114", "2-5/8 C360, 2.25 in piece. Outside Ø2.4077, band 2.4067–2.4087. #2 cutter; a tooth: 20 holes, 57 circle (TL-01); first index 10 holes. Collar Ø1.75. W 2.4328–2.4479 over two Ø.040 pins."],
+  ["T120", "2-5/8 C360, 2.25 in piece. Outside Ø2.5326, band 2.5316–2.5336. #2 cutter; a tooth: 6 holes, 18 circle (A); first index 3 holes. Collar Ø1.75. W 2.5578–2.5729 over two Ø.040 pins."],
 ]
 
 [cad]
@@ -458,6 +431,7 @@ machine_kind = "lathe"
 title = "Lathe: the 16 keyed blanks, each on its piece's end"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
+uses = ["hacksaw"]
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the piece, {{process.s2_out_in:.2dot}} in out of the jaw fronts (rule), at least .80 in the jaws; drawn out again for each blank. Pieces and gears: the table 'Pieces'."
 datum = "Z0 (carriage DRO) the end faced in Op 20: the blank's first face. Outside, bore and part-off are cut in that one chucking, so the outside runs true to the bore."
@@ -481,11 +455,11 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 to Z-{{process.turn_to_z_in:.2dot}} to the blank's Ø aim (table 'Blanks'), passes of .030 a side, the last two .005 a side. Spindle stopped: mike it; write the reading on the blank's tag as D (the mill sets the cutter's depth from it)."
+instruction = "Turn the outside from Z0 to Z-{{process.turn_to_z_in:.2dot}} to the blank's Ø aim (table 'Gears'), passes of .030 a side, the last two .005 a side. Spindle stopped: mike it; write the reading on the blank's tag as D (the mill sets the cutter's depth from it)."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = 66.675
-inspection = "D in the blank's Ø band (table 'Blanks'). Over: one more light pass. Under: scrap; a new piece from Setup 1."
+inspection = "D in the blank's Ø band (table 'Gears'). Over: one more light pass. Under: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -701,6 +675,7 @@ machine_kind = "lathe"
 title = "Lathe: T012 and T018 on the end of their 2.5 in pieces"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
+uses = ["feelers"]
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the 2.5 in C675 piece, {{process.s6_out_in:.2dot}} in out of the jaw fronts (rule), the rest in the jaws. Each piece in turn: T012's, then T018's."
 datum = "Z0 (carriage DRO) the end faced in Op 210: the gear's free face. The outside, bore and neck are cut in this one chucking."
@@ -724,7 +699,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 to Z-{{process.bar_turn_in:.2dot}} to the gear's Ø aim (table 'Blanks': T012 .2906, T018 .4154), passes of .020 a side, the last two .003 a side. Spindle stopped: mike it; write D on the tag."
+instruction = "Turn the outside from Z0 to Z-{{process.bar_turn_in:.2dot}} to the gear's Ø aim (table 'Gears': T012 .2906, T018 .4154), passes of .020 a side, the last two .003 a side. Spindle stopped: mike it; write D on the tag."
 settings = "lathe-ar-c675"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.piece_min_dia_mm}}"
@@ -814,7 +789,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_out_mm}}"], clamp_mm = [0, "{{process.bar_grip_mm}}"], section_mm = { diameter = "{{process.neck_mm}}" } }
 
 [[setups.operations]]
-instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X, level. Plate A on; the index pin in the 15-hole circle for T012, the 18 for T018; the sector arms set to the table 'Teeth'."
+instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X, level. Plate A on; the index pin in the 15-hole circle for T012, the 18 for T018; the sector arms set to the table 'Gears'."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -873,8 +848,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over the gear's band (table 'Teeth'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`, which deepens every space by that much. Run the file here; index 20 turns to the first space, run it; 20 turns back; read W again. Still over: Op 360 again. In band: on to Op 370. Under: the teeth are thin; scrap, a new piece from Setup 1."
-inspection = "W in the gear's band (table 'Teeth')."
+instruction = "If W is over the gear's band (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`, which deepens every space by that much. Run the file here; index 20 turns to the first space, run it; 20 turns back; read W again. Still over: Op 360 again. In band: on to Op 370. Under: the teeth are thin; scrap, a new piece from Setup 1."
+inspection = "W in the gear's band (table 'Gears')."
 gauge_checks = [{ gauge = "micrometers", band_mm = [7.91464, 8.08228] }]
 
 [[setups.operations]]
@@ -882,7 +857,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Index one tooth (table 'Teeth', the crank always the same way) and run the file, space after space, tallying each, until the circle closes on the first space: T012 12, T018 18."
+instruction = "Index one tooth (table 'Gears', the crank always the same way) and run the file, space after space, tallying each, until the circle closes on the first space: T012 12, T018 18."
 diagram = { file = "diagrams/index.svg", alt = "Plate A's 15-hole circle with the sector arms taking in 6 holes: T012's tooth is 3 turns and 5 holes; the arms are swung on after each move." }
 fluid = "mill_hss"
 rpm = 108
@@ -927,7 +902,7 @@ cut_diameter_mm = "{{process.neck_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe: split bushes; face T012 and T018 to the width"
-uses = ["hacksaw", "centre", "part"]
+uses = ["hacksaw", "centre", "part", "feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -1090,7 +1065,7 @@ uses = ["kit", "dti", "probe", "feelers", "torque-driver", "socket", "stub-arbor
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table's left end, its tailstock; the 48DP cutter on the 7/8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 120 }
-holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces, by the kit sheet MHA-DT-03-TL-05's steps 10–13. Each blank by its steps 15–30: on the key to the shoulder, its collar (table 'Teeth'), the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb dry, the tail centre in the arbor's end. The head's spindle locked for every cut."
+holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces, by the kit sheet MHA-DT-03-TL-05's steps 10–13. Each blank by its steps 15–30: on the key to the shoulder, its collar (table 'Gears'), the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb dry, the tail centre in the arbor's end. The head's spindle locked for every cut."
 datum = "Program dt-cone-gear-03-keyed (`cam:dt_cone_gear`); it loads no tool. `G54`: X0 the blank's parted face, +X away from the head (Op 560); Z0 the cutter's central plane on the arbor's axis (Op 580, at each cutter); Y0 the tooth tip {{process.first_run_shallow_in:.3dot}} short of each blank's outside (Op 610)."
 diagram = { file = "diagrams/teeth-keyed.svg", alt = "dt-cone-gear-03-keyed, to scale, from above: the keyed arbor between the head's 3-jaw and the tail centre, T120 on it with the Ø1.75 collar and nut; the #2 cutter on the operator's side, its centre .05 behind the blank's first face, the Y entry into the blank's corner and the +X feed arrowed." }
 envelope = { x_span_mm = 80.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", 33.0], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.stub_arbor_out_mm}}", shortest_tool_mm = "{{process.stub_arbor_out_mm}}" }
@@ -1098,7 +1073,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.keyed_span_mm}}"], supports_mm = [0, "{{process.keyed_span_mm}}"], section_mm = { diameter = "{{process.keyed_seat_mm}}" } }
 
 [[setups.operations]]
-instruction = "The BS-0 as Op 290, its tailstock in the same T-slot to the right. Each blank's plate and circle by the table 'Teeth' (A 15–20, B 21–33, C 37–49 holes; TL-01 24, 51, 57): plate on, the index pin in the circle, the sector arms set to one tooth."
+instruction = "The BS-0 as Op 290, its tailstock in the same T-slot to the right. Each blank's plate and circle by the table 'Gears' (A 15–20, B 21–33, C 37–49 holes; TL-01 24, 51, 57): plate on, the index pin in the circle, the sector arms set to one tooth."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1121,7 +1096,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`): the stub arbor in the 3/4 R8 collet, the cutter for the next range on it (table 'Teeth': #4 T030, #3 T036–T054, #2 T060–T120) as Op 320. Mike w across its teeth's flat sides. Lever indicator on a tooth's flat side, one turn by hand."
+instruction = "Spindle stopped (`M5`): the stub arbor in the 3/4 R8 collet, the cutter for the next range on it (table 'Gears': #4 T030, #3 T036–T054, #2 T060–T120) as Op 320. Mike w across its teeth's flat sides. Lever indicator on a tooth's flat side, one turn by hand."
 inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less. Over: remount as Op 320."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
@@ -1138,12 +1113,12 @@ speed_kind = "other"
 tool = "torque-driver"
 drilling = "none"
 sizing = "other"
-instruction = "Kit sheet steps 15–28 for the blank (its tag, the table 'Teeth'): the key's flat level and the head's spindle locked; the blank on over the key to the shoulder; its collar; the nut {{process.nut_torque_in_lb:g}} in-lb dry (torque driver, 7/16 socket); the tail centre into the arbor's end, light contact; the checks of steps 25–28."
+instruction = "Kit sheet steps 15–28 for the blank (its tag, the table 'Gears'): the key's flat level and the head's spindle locked; the blank on over the key to the shoulder; its collar; the nut {{process.nut_torque_in_lb:g}} in-lb dry (torque driver, 7/16 socket); the tail centre into the arbor's end, light contact; the checks of steps 25–28."
 inspection = "The blank does not turn or slide by hand, and the flat reads zero within .0003 again (step 27). Not: steps 24 back to 21 undone; wipe the faces, the seat and the key; mount again."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Kit sheet steps 29–30: unlock the head's spindle; turn the crank the blank's first index (table 'Teeth', half a tooth, either way), on the blank's own circle; lock."
+instruction = "Kit sheet steps 29–30: unlock the head's spindle; turn the crank the blank's first index (table 'Gears', half a tooth, either way), on the blank's own circle; lock."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1168,8 +1143,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over the blank's band (table 'Teeth'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`. Run the file here; 20 turns to the first space, run; 20 turns back; read W again. Still over: Op 630 again. In band: on to Op 640. Under: the teeth are thin; scrap, a new blank from Setup 2."
-inspection = "W in the blank's band (table 'Teeth')."
+instruction = "If W is over the blank's band (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`. Run the file here; 20 turns to the first space, run; 20 turns back; read W again. Still over: Op 630 again. In band: on to Op 640. Under: the teeth are thin; scrap, a new blank from Setup 2."
+inspection = "W in the blank's band (table 'Gears')."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_over_pins_band_mm}}" }]
 
 [[setups.operations]]
@@ -1177,7 +1152,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Index one tooth (table 'Teeth', the crank always the same way) and run the file, space after space, tallying each, round to space 1 again: as many spaces as the gear has teeth."
+instruction = "Index one tooth (table 'Gears', the crank always the same way) and run the file, space after space, tallying each, round to space 1 again: as many spaces as the gear has teeth."
 diagram = { file = "diagrams/index.svg", alt = "Plate A's 15-hole circle with the sector arms: the pin moves from the first arm's hole to the second's, then the arms are swung on." }
 fluid = "mill_hss"
 rpm = 323
