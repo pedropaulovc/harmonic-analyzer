@@ -1254,11 +1254,11 @@ class _FloorDimensionFakes:
     swInputDimValOnCreate (toggle 10) starts on, as SolidWorks resets it on
     entering a sketch (codjiflo round 2 on #4051)."""
 
-    def __init__(self, *, sticky_places: int | None = None) -> None:
+    def __init__(self, *, primary: int = -2, document_places: int = 2) -> None:
         self.toggle = True
         self.toggle_at_add: bool | None = None
-        self.places = -1
-        self.sticky_places = sticky_places
+        self.primary = primary
+        self.document_places = document_places
         self.prefix = ""
         fakes = self
 
@@ -1274,12 +1274,8 @@ class _FloorDimensionFakes:
             def GetDimension2(self, index):  # noqa: N802
                 return SimpleNamespace(SystemValue=spec_floor_m)
 
-            def SetPrecision3(self, primary, alt, tol, alt_tol):  # noqa: N802
-                assert (alt, tol, alt_tol) == (-1, -1, -1)
-                fakes.places = primary if fakes.sticky_places is None else fakes.sticky_places
-
             def GetPrimaryPrecision2(self):  # noqa: N802
-                return fakes.places
+                return fakes.primary
 
             def SetText(self, which, text):  # noqa: N802
                 fakes.prefix = text
@@ -1297,8 +1293,13 @@ class _FloorDimensionFakes:
             fakes.toggle_at_add = fakes.toggle
             return _Display()
 
+        def document_integer(which, option):
+            assert (which, option) == (24, 206)
+            return fakes.document_places
+
         model = SimpleNamespace(
             SelectionManager=manager, AddDimension2=add, ClearSelection2=lambda all_: None,
+            Extension=SimpleNamespace(GetUserPreferenceInteger=document_integer),
         )
 
         def get_toggle(which):
@@ -1325,19 +1326,24 @@ def _floor_dimension(monkeypatch: pytest.MonkeyPatch, fakes: _FloorDimensionFake
     )
 
 
-def test_floor_dimension_suppresses_the_modify_dialog_and_prints_its_places(
-    monkeypatch: pytest.MonkeyPatch,
+@pytest.mark.parametrize("primary", [-2, 2])
+def test_floor_dimension_suppresses_the_modify_dialog_and_checks_its_places(
+    monkeypatch: pytest.MonkeyPatch, primary: int,
 ) -> None:
-    fakes = _FloorDimensionFakes()
+    """The places are read, never written: the drawing does not own them
+    (test_drawing_specification_purity); -2 follows the document's default."""
+    fakes = _FloorDimensionFakes(primary=primary)
     _floor_dimension(monkeypatch, fakes)
     assert fakes.toggle_at_add is False
     assert fakes.toggle is True
-    assert fakes.places == drawing.pieces.SOCKET_FLOOR_PLACES == 2
+    assert drawing.pieces.SOCKET_FLOOR_PLACES == 2
     assert fakes.prefix == "2X "
 
 
-def test_floor_dimension_refuses_places_that_did_not_take(
-    monkeypatch: pytest.MonkeyPatch,
+@pytest.mark.parametrize(("primary", "document_places", "printed"), [(-2, 3, 3), (1, 2, 1)])
+def test_floor_dimension_refuses_places_other_than_the_pieces_module(
+    monkeypatch: pytest.MonkeyPatch, primary: int, document_places: int, printed: int,
 ) -> None:
-    with pytest.raises(RuntimeError, match="prints -1 places, not 2"):
-        _floor_dimension(monkeypatch, _FloorDimensionFakes(sticky_places=-1))
+    fakes = _FloorDimensionFakes(primary=primary, document_places=document_places)
+    with pytest.raises(RuntimeError, match=rf"prints {printed} places \(primary {primary}\), not 2"):
+        _floor_dimension(monkeypatch, fakes)

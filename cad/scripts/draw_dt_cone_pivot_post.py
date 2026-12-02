@@ -2036,9 +2036,10 @@ def _point_to_line_dimension(
     expected_mm: float, places: int, prefix: str, label: str,
 ) -> Any:
     """A dimension from a view sketch point to a view sketch line, its value
-    read back against ``expected_mm``, printed to ``places`` decimals and
-    ``prefix`` written ahead of it. SolidWorks resets swInputDimValOnCreate
-    on entering a sketch, so the Modify dialog is suppressed around the add."""
+    read back against ``expected_mm``, its printed decimals against
+    ``places`` and ``prefix`` written ahead of it. SolidWorks resets
+    swInputDimValOnCreate on entering a sketch, so the Modify dialog is
+    suppressed around the add."""
     _activate(adapter, view, label)
     draw = adapter.currentModel
     manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
@@ -2059,11 +2060,16 @@ def _point_to_line_dimension(
     measured = float(_early_bound(display.GetDimension2(0), "IDimension").SystemValue) * 1000.0
     if abs(measured - expected_mm) > 1e-3:
         raise RuntimeError(f"{label} measures {measured:.4f} mm, not {expected_mm:.4f} mm")
-    # swDoNotChangePrecisionSetting (-1) keeps the dual and tolerance places;
-    # SetPrecision3's status is undocumented, so the read-back proves it.
-    display.SetPrecision3(places, -1, -1, -1)
-    if int(display.GetPrimaryPrecision2()) != places:
-        raise RuntimeError(f"{label}: prints {display.GetPrimaryPrecision2()} places, not {places}")
+    primary = int(display.GetPrimaryPrecision2())
+    printed = primary
+    # swDimensionPrecisionSettings_e.swPrecisionFollowsDocumentSetting = -2:
+    # read the drawing's linear-dimension default (swconst R2026x:
+    # swDetailingLinearDimPrecision = 24, swDetailingLinearDimension = 206).
+    if primary == -2:
+        extension = _early_bound(draw.Extension, "IModelDocExtension")
+        printed = int(extension.GetUserPreferenceInteger(24, 206))
+    if printed != places:
+        raise RuntimeError(f"{label}: prints {printed} places (primary {primary}), not {places}")
     display.SetText(_DIMENSION_TEXT_PREFIX, prefix)
     if str(display.GetText(_DIMENSION_TEXT_PREFIX) or "") != prefix:
         raise RuntimeError(f"{label}: prefix {prefix!r} did not persist")
