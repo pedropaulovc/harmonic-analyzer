@@ -419,7 +419,7 @@ tool = "drill-40"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.pin_hole_a_dia_band_mm}}" }
 instruction = "Same file, `M6 T4` (#40, {{process.drill_out_min_in:.2dot}}–{{process.drill_out_max_in:.2dot}} out of the chuck: short, so it starts in its spot without bending; set 2369): both pin holes through, no peck. The file ends with the drill raised and the spindle stopped: still clamped, try the bore."
-diagram = { file = "diagrams/drill.svg", alt = "Op 100, to scale, the 24-tooth wheel drawn. From above: the #40 drill in pin hole A, the two holes in line with two teeth, 7.5° off the line of the gap pins; the drilled bore. Seen from +X, cut through hole A and the axis: the drill through the plate, its point in the air between the stacks." }
+diagram = { file = "diagrams/drill.svg", alt = "Op 100, to scale, the 24-tooth wheel drawn. From above: the #40 drill in pin hole 1, the two holes in line with two teeth, 7.5° off the line of the gap pins; the drilled bore. Seen from +X, cut through pin hole 1 and the axis: the drill through the plate, its point in the air between the stacks." }
 settings = "pd-removable-drill-40-steel"
 hole_depth_mm = 3.308
 peck = "none"
@@ -438,7 +438,7 @@ title = "Bench: deburr, read the pin holes' offsets, oil"
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "Op 130, to scale, the 24-tooth wheel drawn from above: gauge pin b in the bore and gauge pin p in pin hole A, the micrometer's anvils over the two, reading S; the offset from the bore's axis to the hole's is S less half of b + p, plus .0006." }
+diagram = { file = "diagrams/inspect.svg", alt = "Op 130, to scale, the 24-tooth wheel drawn from above: gauge pin b in the bore and gauge pin p in pin hole 1, the micrometer's anvils over the two, reading S; the offset from the bore's axis to the hole's is S less half of b + p, plus .0006." }
 vise_hold = "other"
 beam = "other"
 
@@ -454,7 +454,7 @@ speed_kind = "other"
 tool = "pin-gauges"
 drilling = "none"
 sizing = "other"
-instruction = "Each wheel: leave in the bore the largest pin that enters it (b) and in pin hole A the largest that enters it (p). Mike b and p themselves (their own diameters, not their markings). Mike over the two pins, the anvils' faces flat on both, close to the plate: S. Offset A = S − (b + p) / 2 + {{process.offset_add_in:.4dot}}, good to ±{{process.offset_uncertainty_in:.4dot}} (the anvils push each pin toward the other by up to half its clearance). The same for hole B."
+instruction = "Each wheel: leave in the bore the largest pin that enters it (b) and in pin hole 1 the largest that enters it (p). Mike b and p themselves (their own diameters, not their markings). Mike over the two pins, the anvils' faces flat on both, close to the plate: S. Offset 1 = S − (b + p) / 2 + {{process.offset_add_in:.4dot}}, good to ±{{process.offset_uncertainty_in:.4dot}} (the anvils push each pin toward the other by up to half its clearance). The same for pin hole 2."
 inspection = "Each offset {{process.offset_accept_min_in:.4dot}}–{{process.offset_accept_max_in:.4dot}} as read: the drawing's {{cad.pin_hole_a_offset_min_in:.4dot}}–{{cad.pin_hole_a_offset_max_in:.4dot}} less the reading's ±{{process.offset_uncertainty_in:.4dot}}, so the hole itself is inside the drawing's band. Each pin hole {{cad.pin_hole_a_dia_min_in:.3dot}}–{{cad.pin_hole_a_dia_max_in:.3dot}}: the {{cad.pin_hole_a_dia_min_in:.3dot}} pin enters, the {{cad.pin_hole_a_dia_max_in:.3dot}} pin does not."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pin_hole_a_offset_band_mm}}" }, { gauge = "pin-gauges-minus", band_mm = "{{cad.pin_hole_a_offset_band_mm}}" }, { gauge = "pin-gauges-minus", band_mm = "{{cad.pin_hole_a_dia_band_mm}}" }]
 

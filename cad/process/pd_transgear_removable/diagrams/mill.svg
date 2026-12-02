@@ -49,8 +49,8 @@
   <text class="label" x="580.0" y="341.6" text-anchor="middle">two 1-1/2 in stacks side by side at each jaw</text>
   <line class="leader" x1="514.0" y1="327.6" x2="467.6" y2="291.6"/>
   <circle class="leader-dot" cx="467.6" cy="291.6" r="2"/>
-  <line class="datum" x1="424.0" y1="240.0" x2="450.4" y2="240.0"/>
-  <text class="datum-label" x="424.0" y="234.0">Z0</text>
+  <line class="datum" x1="404.8" y1="240.0" x2="430.4" y2="240.0"/>
+  <text class="datum-label" x="404.8" y="234.0">Z0</text>
   <path class="cutter" d="M654.48 74.0L654.48 177.54Q669.48 184.74 684.48 177.54L684.48 74.0L676.98 70.0L669.48 74.0L661.98 70.0Z"/>
   <line class="arrow" x1="639.5" y1="100" x2="639.5" y2="168.6"/>
   <text class="label" x="430.0" y="92.0">one helical turn down to each level,</text>

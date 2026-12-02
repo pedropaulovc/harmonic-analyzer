@@ -41,13 +41,13 @@
   <line class="centre-line" x1="580.0" y1="120.0" x2="580.0" y2="303.6"/>
   <text class="label" x="716.4" y="319.6" text-anchor="middle">fixed jaw</text>
   <text class="label" x="443.6" y="319.6" text-anchor="middle">moving jaw</text>
-  <line class="datum" x1="424.0" y1="240.0" x2="450.4" y2="240.0"/>
-  <text class="datum-label" x="424.0" y="234.0">Z0</text>
+  <line class="datum" x1="404.8" y1="240.0" x2="430.4" y2="240.0"/>
+  <text class="datum-label" x="404.8" y="234.0">Z0</text>
   <path class="cutter" d="M573.44 74.0L573.44 252.00Q588.44 259.20 603.44 252.00L603.44 74.0L595.94 70.0L588.44 74.0L580.94 70.0Z"/>
   <line class="arrow" x1="618.4" y1="100" x2="618.4" y2="234.0"/>
-  <text class="label" x="430.0" y="92.0">down a helix, {{process.bore_helix_pitch_mm:in.3dot}} a turn;</text>
-  <text class="label" x="430.0" y="108.0">its end {{process.through_mm:in.3dot}} below the plate,</text>
-  <text class="label" x="430.0" y="124.0">between the stacks</text>
-  <line class="leader" x1="500.0" y1="130.0" x2="581.2" y2="255.6"/>
+  <text class="label" x="368.0" y="92.0">down a helix, {{process.bore_helix_pitch_mm:in.3dot}} a turn;</text>
+  <text class="label" x="368.0" y="108.0">its end {{process.through_mm:in.3dot}} below the plate,</text>
+  <text class="label" x="368.0" y="124.0">between the stacks</text>
+  <line class="leader" x1="440.0" y1="130.0" x2="581.2" y2="255.6"/>
   <circle class="leader-dot" cx="581.2" cy="255.6" r="2"/>
 </svg>

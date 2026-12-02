@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 1, Op 100, T4: the #40 drill in pin hole A (the 24-tooth wheel drawn, 120 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 100, T4: the #40 drill in pin hole 1 (the 24-tooth wheel drawn, 120 px/in)</text>
   <rect class="clamp" x="25.6" y="104.0" width="268.8" height="19.2"/>
   <rect class="clamp" x="25.6" y="376.8" width="268.8" height="19.2"/>
   <rect class="fixture-support" x="25.6" y="123.2" width="268.8" height="30.0"/>
@@ -24,11 +24,11 @@
   <circle class="leader-dot" cx="167.2" cy="367.5" r="2"/>
   <text class="label" x="26.0" y="60.0">from above</text>
   <text class="label" x="430.0" y="60.0">seen from +X, cut through the axis</text>
-  <text class="label" x="302.0" y="204.0">hole A, the #40</text>
+  <text class="label" x="302.0" y="204.0">hole 1, the #40</text>
   <text class="label" x="302.0" y="220.0">in it</text>
   <line class="leader" x1="300.0" y1="208.0" x2="164.3" y2="217.2"/>
   <circle class="leader-dot" cx="164.3" cy="217.2" r="2"/>
-  <text class="label" x="302.0" y="290.0">hole B</text>
+  <text class="label" x="302.0" y="290.0">hole 2</text>
   <line class="leader" x1="300.0" y1="286.0" x2="155.7" y2="282.8"/>
   <circle class="leader-dot" cx="155.7" cy="282.8" r="2"/>
   <path class="clamp" d="M706.8 220.9L726.0 220.9L726.0 303.6L724.4 299.6L722.8 303.6L721.2 299.6L719.6 303.6L718.0 299.6L716.4 303.6L714.8 299.6L713.2 303.6L711.6 299.6L710.0 303.6L708.4 299.6L706.8 303.6Z"/>
@@ -44,8 +44,8 @@
   <line class="centre-line" x1="580.0" y1="120.0" x2="580.0" y2="303.6"/>
   <text class="label" x="716.4" y="319.6" text-anchor="middle">fixed jaw</text>
   <text class="label" x="443.6" y="319.6" text-anchor="middle">moving jaw</text>
-  <line class="datum" x1="424.0" y1="240.0" x2="450.4" y2="240.0"/>
-  <text class="datum-label" x="424.0" y="234.0">Z0</text>
+  <line class="datum" x1="404.8" y1="240.0" x2="430.4" y2="240.0"/>
+  <text class="datum-label" x="404.8" y="234.0">Z0</text>
   <rect class="holes" x="606.91" y="240.0" width="11.76" height="13.2"/>
   <rect class="section" x="541.33" y="240.0" width="11.76" height="13.2"/>
   <path class="cutter" d="M606.91 74.0L606.91 255.63L612.79 259.16L618.67 255.63L618.67 74.0L615.73 70.0L612.79 74.0L609.85 70.0Z"/>
