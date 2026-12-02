@@ -164,7 +164,7 @@ ref = "telescoping-gauges-starrett-s579gz"
 
 [[tools]]
 id = "loupe"
-name = "10x loupe, its reticle in .1 mm divisions"
+name = "10x loupe, its reticle in .0039 in divisions"
 ref = "loupe-10x-reticle"
 
 [[tools]]
@@ -327,7 +327,7 @@ diagram = { file = "diagrams/counterbore.svg", alt = "To scale: the 3/16 end mil
 rpm = 1500
 feed = "carriage handwheel, light, to the floor"
 cut_diameter_mm = 11.43
-inspection = "Counterbore Ø{{cad.counterbore_dia_min_in:.2dot}}–{{cad.counterbore_dia_max_in:.2dot}}; the floor's corner, under the loupe, shows no round over 3 of the reticle's .1 mm divisions (R{{cad.counterbore_corner_radius_max_mm:in.3dot}} MAX). Small: another pass. Large, or a round in the corner: saw another piece (Setup 1)."
+inspection = "Counterbore Ø{{cad.counterbore_dia_min_in:.2dot}}–{{cad.counterbore_dia_max_in:.2dot}}; the floor's corner, under the loupe, shows no round over 3 of the reticle's .0039 in divisions (R{{cad.counterbore_corner_radius_max_mm:in.3dot}} MAX). Small: another pass. Large, or a round in the corner: saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.counterbore_dia_band_mm}}" }]
 
 [[setups.operations]]

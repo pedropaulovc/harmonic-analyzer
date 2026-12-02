@@ -10,7 +10,8 @@
   <path class="part-kept" d="M317.00 173.90L443.00 173.90L443.00 203.90L437.00 209.90L323.00 209.90L317.00 203.90Z"/>
   <rect class="cutter" x="443.00" y="164.90" width="317.00" height="9"/>
   <line class="arrow" x1="600" y1="143.90" x2="520" y2="143.90"/>
-  <text class="label" x="520.00" y="127.90">smooth file (schematic), flat across the head face</text>
+  <text class="label" x="520.00" y="111.90">smooth file (schematic),</text>
+  <text class="label" x="520.00" y="127.90">flat across the head face</text>
   <text class="label" x="30.00" y="80.00">the part-off pip filed flat; then the head's length</text>
   <text class="label" x="30.00" y="96.00">read with the calipers, {{cad.head_length_min_in:.3dot}}–{{cad.head_length_max_in:.3dot}}</text>
   <line class="leader" x1="26.00" y1="102.00" x2="376.00" y2="173.90"/>
