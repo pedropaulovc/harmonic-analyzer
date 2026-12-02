@@ -84,8 +84,8 @@
 #   pin of the .001 set passing, MHA-PD-22's bench, on its tag) and accepted
 #   at b + .0010 to b + .0025, the drawing's interference over the measured
 #   bore; the aim is b + .0018.
-# - The journal's REF Ø.2485-.2488 is the spec's analysis band: no step
-#   accepts by it. The note's fit (turns free in the knob bush's reamed bore,
+# - The journal's REF diameter is a reference size: no step accepts by it.
+#   The note's fit (turns free in the knob bush's reamed bore,
 #   no shake) is the acceptance, by trial on MHA-PD-19 with the bush pressed
 #   and reamed (MHA-PD-00 steps 11K and 11Q, made first).
 # - The fit's trial needs the journal in its bush, so the shaft is finished
@@ -720,7 +720,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-knob-shaft-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass to Y{{process.first_pass_in:.4dot}}. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 2 teeth between the three spaces, rocked for the least reading: W. In band: on to space 15. Write the depth down: {{process.first_pass_in:.4dot}} (Setup 9 starts from it)."
+instruction = "Run pd-transgear-knob-shaft-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass to Y{{process.first_pass_in:.4dot}}; write that depth down for Setup 9. Between runs: unlock the head's spindle, index one space (the Index line, the crank always the same way), lock, tally. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 2 teeth between the three spaces, rocked for the least reading: W. In band: on to space 15."
 inspection = "Sanity check, not the acceptance: W {{process.span_check_min_in:.4dot}}–{{process.span_check_max_in:.4dot}} (about .0969). The first pass stands {{process.first_pass_short_in:.4dot}} short of the fitting window's {{cad.tips_plunge_fit_min_mm:in.4dot}}: Setup 9 deepens the teeth to mesh with the made MHA-PD-06."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 15-hole circle with the sector arms taking in 11 holes: two full turns of the crank, then the pin moves from the first arm's hole to the second's, 10 spaces; then the arms are swung on." }
@@ -886,7 +886,7 @@ cut_diameter_mm = "{{process.journal_dia_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped, tailstock back: slide MHA-PD-19's bush over the stub onto the journal to R and turn it; off, centre back, snug. If it will not go or binds: a .0002 a side pass with the sharp-nose tool, try again."
-inspection = "The bush turns free along the whole journal with no shake (the drawing's note: the journal turned to its reamed bore). If it shakes: scrap; a new piece from Setup 1."
+inspection = "The bush turns free along the whole journal with no shake (the drawing's note: the journal turned to its reamed bore); the journal smooth to the nail, the drawing's Ra 63. If it shakes or is rough: scrap; a new piece from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]
