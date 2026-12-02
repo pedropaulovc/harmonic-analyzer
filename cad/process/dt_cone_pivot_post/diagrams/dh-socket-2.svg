@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" font-family="sans-serif" font-size="13">
+  <!-- Front view, 2.6 px/mm, as Setup 4's picture. Indexed so the socket's axis is vertical at X0 (the cone axis): the 1/2 end mill helix down to the flat floor .42 above the post's axis (hatched). The cross-bore (hidden) at X+1.701. The first socket below, hidden. -->
+  <rect class="paper" x="0" y="0" width="760" height="390"/>
+  <text class="title" x="20" y="22">Setup 7 (dt-cone-pivot-post-02-socket): 12° on, the second socket (2.6 px/mm)</text>
+  <line class="centre-line" x1="113.94" y1="190.0" x2="594.27" y2="190.0"/>
+  <rect class="fixture-vise" x="93.92" y="73.0" width="83.2" height="234.0"/>
+  <path class="fixture-support" d="M177.12 179.6L197.92 190.0L177.12 200.4Z"/>
+  <rect class="clamp" x="203.12" y="147.49" width="17.42" height="26.0"/>
+  <rect class="clamp" x="203.12" y="206.51" width="17.42" height="26.0"/>
+  <rect class="part-kept" x="197.92" y="173.49" width="33.02" height="33.02"/>
+  <rect class="part-kept" x="230.94" y="137.17" width="176.99" height="105.66"/>
+  <rect class="part-kept" x="407.93" y="134.53" width="69.34" height="110.94"/>
+  <rect class="part-kept" x="477.27" y="173.49" width="13.21" height="33.02"/>
+  <path class="fixture-support" d="M485.28 190.0L511.28 177.0L568.48 177.0L568.48 203.0L511.28 203.0Z"/>
+  <rect class="fixture-vise" x="568.48" y="86.0" width="65.0" height="208.0"/>
+  <rect class="fixture-support" x="280.68" y="242.83" width="26.0" height="65.0"/>
+  <line class="hidden" x1="413.87" y1="245.47" x2="413.87" y2="134.53"/>
+  <line class="hidden" x1="470.8" y1="245.47" x2="470.8" y2="134.53"/>
+  <rect class="part-removed" x="307.38" y="137.17" width="45.24" height="25.09"/>
+  <line class="hidden" x1="307.38" y1="242.83" x2="307.38" y2="217.74"/>
+  <line class="hidden" x1="352.62" y1="242.83" x2="352.62" y2="217.74"/>
+  <line class="hidden" x1="307.38" y1="217.74" x2="352.62" y2="217.74"/>
+  <path class="cutter" d="M319.6 162.26L352.62 162.26L352.62 32.26L319.6 32.26Z"/>
+  <line class="arrow" x1="373.42" y1="59.17" x2="373.42" y2="111.17"/>
+  <text class="label" x="400" y="52">1/2 end mill, helix down to the floor at Z+{{cad.cone_boss_socket_floor_in:.2dot}};</text>
+  <text class="label" x="400" y="68">the Ø{{cad.cone_boss_socket_dia_in:.3dot}} socket at X0</text>
+  <line class="leader" x1="397" y1="72" x2="336.11" y2="85.17"/>
+  <circle class="leader-dot" cx="336.11" cy="85.17" r="2"/>
+  <text class="label" x="20" y="52">indexed: 1 turn + 5 holes from Setup 6</text>
+  <text class="label" x="20" y="68">(15-hole circle)</text>
+  <text class="label" x="560" y="110">floor Z+{{cad.cone_boss_socket_floor_in:.2dot}}</text>
+  <line class="leader" x1="557" y1="114" x2="352.62" y2="162.26"/>
+  <circle class="leader-dot" cx="352.62" cy="162.26" r="2"/>
+  <text class="label" x="20" y="342">BS-0 head (schematic), carrier</text>
+  <text class="label" x="20" y="358">on the foot spigot</text>
+  <line class="leader" x1="178.94" y1="327" x2="178.94" y2="232.51"/>
+  <circle class="leader-dot" cx="178.94" cy="232.51" r="2"/>
+  <text class="label" x="560" y="342">BS-0 tailstock centre in</text>
+  <text class="label" x="560" y="358">the top spigot</text>
+  <line class="leader" x1="557" y1="330" x2="529.48" y2="203.0"/>
+  <circle class="leader-dot" cx="529.48" cy="203.0" r="2"/>
+  <text class="label" x="250" y="374">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
+  <line class="leader" x1="293.68" y1="359" x2="293.68" y2="274.03"/>
+  <circle class="leader-dot" cx="293.68" cy="274.03" r="2"/>
+</svg>

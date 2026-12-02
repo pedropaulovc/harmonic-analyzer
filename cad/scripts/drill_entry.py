@@ -198,11 +198,16 @@ def _nominal_dia(feature: Mapping[str, Any]) -> float | None:
 
 
 def geometry(
-    features: Mapping[str, Mapping[str, Any]], faces: Mapping[str, tuple[int, Sequence[float], Sequence[float] | None, Sequence[float]]]
+    features: Mapping[str, Mapping[str, Any]],
+    faces: Mapping[str, tuple[int, Sequence[float], Sequence[float] | None, Sequence[float]]],
+    frames: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> tuple[list[Cylinder], list[Plane], dict[str, str]]:
     """The cylinders and planar faces of one part, in mm, and each face label's
     feature. ``faces``: label -> (identity, parameters, outward normal, box)
-    as the face inventory records them (metres)."""
+    as the face inventory records them (metres). ``frames``: the bundle's
+    ``[frames]``; a feature in a named frame has its axis carried to the
+    model frame by that frame's x, y, z (the face inventory is model-frame
+    already)."""
     cylinders: list[Cylinder] = []
     owner: dict[str, str] = {}
     for name, feature in features.items():
@@ -212,9 +217,13 @@ def geometry(
         kind = feature.get("kind")
         if kind not in VOID_KINDS | OUTSIDE_KINDS or "axis" not in feature:
             continue
-        if feature.get("frame", "model") != "model":
-            raise ValueError(f"{name}: frame {feature.get('frame')!r}, not the model frame")
         axis = _unit(feature["axis"])
+        frame = feature.get("frame", "model")
+        if frame != "model":
+            basis = (frames or {}).get(frame)
+            if basis is None:
+                raise ValueError(f"{name}: frame {frame!r} is not in the bundle's [frames]")
+            axis = _unit(np.column_stack([basis["x"], basis["y"], basis["z"]]) @ axis)
         walls = []
         for label in labels:
             if label not in faces:  # a face of another configuration's STEP
@@ -458,7 +467,7 @@ def part_hazards(part: str, out: Path = _process_plans.CAD_OUT) -> list[Hazard]:
             for name, feature in document.get("features", {}).items()
             if feature.get("configuration") in (None, configuration)
         }
-        for hazard in hazards(part, *geometry(features, faces)):
+        for hazard in hazards(part, *geometry(features, faces, document.get("frames", {}))):
             found.setdefault((hazard.hole, hazard.condition), hazard)
     return list(found.values())
 

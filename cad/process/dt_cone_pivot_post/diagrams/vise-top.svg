@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
+  <!-- From the side (+Y right, across the jaws; +Z up), 2.2 px/mm, world Z0 the vise bed. The post upright on the 1/2 in pair of parallels against the jaws, the jaws (sections) on the body, the crank boss along the jaws (its section a circle). The 1/4 end mill in the first counterbore at Y+.51; each M drill hole 1.80 below its floor (hidden); the sleeve's section crossed by them. -->
+  <rect class="paper" x="0" y="0" width="760" height="460"/>
+  <text class="title" x="20" y="22">Setup 16 (dt-cone-pivot-post-07-mount-holes): upright, the counterbores and the M drill from the top (2.2 px/mm)</text>
+  <rect class="fixture-support" x="285.3" y="392.06" width="6.98" height="27.94"/>
+  <rect class="fixture-support" x="367.72" y="392.06" width="6.98" height="27.94"/>
+  <rect class="fixture-vise" x="219.3" y="321.12" width="66.0" height="98.88"/>
+  <rect class="fixture-vise" x="374.7" y="321.12" width="66.0" height="98.88"/>
+  <line class="fixture-table" x1="153.3" y1="420.0" x2="506.7" y2="420.0"/>
+  <rect class="part-kept" x="285.3" y="242.3" width="89.4" height="149.76"/>
+  <rect class="part-kept" x="283.06" y="183.63" width="93.88" height="58.67"/>
+  <circle class="part-kept" cx="330.0" cy="213.19" r="24.08"/>
+  <circle class="holes" cx="330.0" cy="213.19" r="12.25"/>
+  <rect class="part-removed" x="288.93" y="183.63" width="25.14" height="13.41"/>
+  <line class="hidden" x1="293.26" y1="197.04" x2="293.26" y2="297.62"/>
+  <line class="hidden" x1="309.74" y1="197.04" x2="309.74" y2="297.62"/>
+  <rect class="part-removed" x="345.93" y="183.63" width="25.14" height="13.41"/>
+  <line class="hidden" x1="350.26" y1="197.04" x2="350.26" y2="297.62"/>
+  <line class="hidden" x1="366.74" y1="197.04" x2="366.74" y2="297.62"/>
+  <path class="cutter" d="M357.1 197.04L371.07 197.04L371.07 131.04L357.1 131.04Z"/>
+  <line class="arrow" x1="384.27" y1="135.23" x2="384.27" y2="170.43"/>
+  <line class="centre-line" x1="330.0" y1="428.8" x2="330.0" y2="161.63"/>
+  <text class="label" x="420" y="52">1/4 end mill: counterbores Ø{{cad.mount_east_counterbore_dia_in:.2dot}} to Z-{{cad.mount_east_counterbore_depth_in:.2dot}}</text>
+  <text class="label" x="420" y="68">at Y±{{cad.mount_east_station_in:.2dot}}; then spot, M drill {{process.m_top_depth_in:.2dot}} below the floors</text>
+  <line class="leader" x1="417" y1="72" x2="364.09" y2="150.63"/>
+  <circle class="leader-dot" cx="364.09" cy="150.63" r="2"/>
+  <text class="label" x="470" y="300">M drill holes (hidden) to Z-2.04,</text>
+  <text class="label" x="470" y="316">through the sleeve's sides</text>
+  <line class="leader" x1="467" y1="288" x2="366.74" y2="221.99"/>
+  <circle class="leader-dot" cx="366.74" cy="221.99" r="2"/>
+  <text class="label" x="20" y="400">1/2 in parallels against the jaws</text>
+  <line class="leader" x1="247.4" y1="396.46" x2="288.6" y2="396.46"/>
+  <circle class="leader-dot" cx="288.6" cy="396.46" r="2"/>
+  <text class="datum-label" x="20" y="52">Z0 the top face; X0 Y0 the axis (probed</text>
+  <text class="datum-label" x="20" y="68">on the body above the jaws)</text>
+  <line class="datum" x1="265.46" y1="183.63" x2="284.53" y2="183.63"/>
+  <line class="leader" x1="265.46" y1="75" x2="265.46" y2="183.63"/>
+  <circle class="leader-dot" cx="265.46" cy="183.63" r="2"/>
+  <text class="label" x="560" y="400">jaws (sections) on the body</text>
+  <line class="leader" x1="557" y1="388" x2="407.7" y2="332.12"/>
+  <circle class="leader-dot" cx="407.7" cy="332.12" r="2"/>
+</svg>

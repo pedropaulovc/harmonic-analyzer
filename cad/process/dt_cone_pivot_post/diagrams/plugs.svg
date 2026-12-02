@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
+  <!-- Plan from above, 4 px/mm (+Z right; Z0 the faced end). The 1-1/4 bar in the 3-jaw on .75, 33.02 mm out. Kept: the plug Ø (S1 less .00175) to Z-1.10, the .020 x 45 chamfer on the end; the parting line at Z-.44. -->
+  <rect class="paper" x="0" y="0" width="760" height="300"/>
+  <text class="title" x="20" y="22">Setup 8: the pad plugs from the small bar's end (AR tool, then the blade) (4 px/mm)</text>
+  <rect class="fixture-vise" x="267.92" y="-90.0" width="60.0" height="480.0"/>
+  <rect class="clamp" x="327.92" y="44.15" width="60.0" height="36.0"/>
+  <rect class="clamp" x="327.92" y="219.85" width="60.0" height="36.0"/>
+  <text class="label" x="267.92" y="52">3-jaw (schematic)</text>
+  <rect class="part-rest" x="311.72" y="80.15" width="76.2" height="139.7"/>
+  <rect class="part-removed" x="408.24" y="80.15" width="111.76" height="139.7"/>
+  <rect class="part-rest" x="387.92" y="80.15" width="20.32" height="139.7"/>
+  <path class="part-kept" d="M408.24 184.54L517.97 184.54L520.0 182.51L520.0 117.49L517.97 115.46L408.24 115.46Z"/>
+  <line class="hidden" x1="475.3" y1="208.54" x2="475.3" y2="91.46"/>
+  <line class="centre-line" x1="287.92" y1="150.0" x2="640.0" y2="150.0"/>
+  <path class="cutter" d="M528.0 184.54L560.0 200.54L560.0 304.54L536.0 304.54L536.0 208.54Z"/>
+  <line class="arrow" x1="536.0" y1="331.85" x2="488.0" y2="331.85"/>
+  <text class="label" x="240" y="270">AR tool toward the chuck: the plug to S1 less {{process.bond_aim_in:.5f}},</text>
+  <text class="label" x="240" y="286">the end's corner {{process.plug_seat_chamfer_in:.3dot}} × 45°</text>
+  <line class="leader" x1="528.0" y1="255" x2="528.0" y2="184.54"/>
+  <circle class="leader-dot" cx="528.0" cy="184.54" r="2"/>
+  <text class="label" x="20" y="250">part off at Z-{{cad.cone_boss_plug_length_in:.2dot}}</text>
+  <text class="label" x="20" y="266">(the blade's chuck-side face)</text>
+  <line class="leader" x1="220.2" y1="238" x2="475.3" y2="208.54"/>
+  <circle class="leader-dot" cx="475.3" cy="208.54" r="2"/>
+  <text class="datum-label" x="740" y="80" text-anchor="end">Z0 the faced end</text>
+  <line class="leader" x1="220.2" y1="238" x2="520.0" y2="117.49"/>
+  <circle class="leader-dot" cx="520.0" cy="117.49" r="2"/>
+</svg>
