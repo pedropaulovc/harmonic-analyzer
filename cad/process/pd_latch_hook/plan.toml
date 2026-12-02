@@ -358,6 +358,7 @@ ref = "junior-hacksaw"
 [[tools]]
 id = "cutoff-saw"
 name = "Evolution miter saw"
+short = "miter saw, arm lowered by hand"
 ref = "saw-evolution-14"
 
 [[tools]]
@@ -446,12 +447,13 @@ ref = "feeler-gauges"
 
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauges"
-ref = "pin-gauges"
+name = "Minus pin gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "surface-plate"
 name = "Surface plate"
+description = "Surface plate, the shop's: the formed hook, 1.2 x 3.8 in, lies on it flat with room for the height gauge"
 ref = "surface-plate"
 
 [[setups]]
@@ -625,7 +627,7 @@ uses = ["file", "deburr"]
 steps = [
   { kind = "action", text = "Measure the flat hook with calipers: the setup's inspection line. Write the top bar's width down as w, to .001: Op 380 sets Y0 by it. Mike the arm halfway along and write it down as t, to .001: Op 440 takes it off its readings." },
   { kind = "check", text = "Every width in its band, and both parts lie flat on the plate." },
-  { kind = "stop", text = "If a width is out: scrap the hook. Find the cause (cutter, `G54`, the blank's seat), then cut a new blank and repeat Setups 1 to 3." },
+  { kind = "stop", text = "If a width is out: scrap the hook. Find the cause (cutter, `G54`, the blank's seat), then saw a new sheet blank (Ops 20, 30 and 50) and repeat Setups 2 and 3." },
 ]
 
 [[setups]]
@@ -756,7 +758,7 @@ instruction = "Push the base over the shank toward the moving jaw with a flat bl
 steps = [
   { kind = "action", text = "Calipers: the ear's height, the base's length. Ear's outer face down on the surface plate. Outside: stock and rule's end on the plate, rule on the base's underside, the .009 leaf slid in, lower edge at {{process.ear_square_station_out_mm:in.3dot}} on the rule. Inside: the same on the ear's inner face, rule on the base's top face, the leaf at {{process.ear_square_station_in_mm:in.3dot}}." },
   { kind = "check", text = "Each reading in its band and neither leaf enters." },
-  { kind = "stop", text = "If the inside leaf enters, press the base over more; if the outside one does, open it by hand; check again. If a size is out: scrap; repeat Setups 1 to 3 and 6." },
+  { kind = "stop", text = "If the inside leaf enters, press the base over more; if the outside one does, open it by hand; check again. If a size is out: scrap; a new sheet blank as Op 220 says, then Setups 2, 3 and 6." },
 ]
 
 [[setups]]
@@ -818,8 +820,8 @@ drilling = "none"
 sizing = "other"
 steps = [
   { kind = "action", text = "Free the base with the blade under the tape; peel it. Deburr each hole both faces by hand with the countersink: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max." },
-  { kind = "check", text = "Holes {{cad.screw_holes_dia_min_in:.3dot}}–{{cad.screw_holes_dia_max_in:.3dot}}: the .128 plus pin enters, the .132 minus pin does not; places per the inspection line." },
-  { kind = "stop", text = "If out: scrap the hook; repeat Setups 1 to 3, 6 and 7." },
+  { kind = "check", text = "Holes {{cad.screw_holes_dia_min_in:.3dot}}–{{cad.screw_holes_dia_max_in:.3dot}}: the .128 minus pin enters, the .132 does not; places per the inspection line." },
+  { kind = "stop", text = "If out: scrap the hook; a new sheet blank as Op 220 says, then Setups 2, 3, 6 and 7." },
 ]
 
 [[setups]]
@@ -861,7 +863,7 @@ instruction = "Stand the hook's arm on edge between the faces, the ear's outer f
 steps = [
   { kind = "action", text = "Mark the arm {{cad.far_face_y_nominal_in:.2f}} below the base's low edge (calipers). Lay the hook on the surface plate, the ear's outer face flat down, a finger on the ear. Height gauge: the tab's far point (its highest point), then the arm's top at the mark; take t off the first and {{process.face_top_t_factor:.2f}} t off the second." },
   { kind = "check", text = "Both readings in the setup's inspection line." },
-  { kind = "stop", text = "If one is out: press again as firmly as the trial strip, the ear's corner on the blade, and read again. If still out: scrap the hook; repeat Setups 1 to 3 and 6 to 8." },
+  { kind = "stop", text = "If one is out: press again as firmly as the trial strip, the ear's corner on the blade, and read again. If still out: scrap the hook; a new sheet blank as Op 220 says, then Setups 2, 3 and 6 to 8." },
 ]
 
 [[setups.operations]]
