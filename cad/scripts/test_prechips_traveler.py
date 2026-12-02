@@ -492,6 +492,18 @@ def test_standing_renders_the_shop_page_and_prints_it_beside(process, shop, monk
     assert _printed(pdf) == html.resolve().as_uri()
 
 
+def test_standing_on_two_sheets_passes(process, shop, monkeypatch):
+    # Owner 2026-12-02 (#3993): the shop values may take a second sheet.
+    out, _author = process
+    _uv_stub(monkeypatch)
+    monkeypatch.setattr(
+        wrapper, "print_pdf",
+        lambda _browser, html, pdf: pdf.write_bytes(_pdf(html.resolve().as_uri(), sheets=2)),
+    )
+    assert wrapper.main(["--standing", "--out", str(out)]) == 0
+    assert all(path.exists() for path in wrapper.standing_paths(out))
+
+
 def _previous_standing(out: Path) -> tuple[Path, Path]:
     paths = wrapper.standing_paths(out)
     paths[0].parent.mkdir(parents=True)

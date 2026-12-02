@@ -42,14 +42,20 @@ from test_traveler_zeroing import IN, plan_texts, probe_radius_in, standing_text
 _LITERAL = r"[−+-]?\d*\.\d+"
 _BINDING = r"[−+-]?\{\{(?:cad|process)\.\w+(?::[^}]*)?\}\}"
 VALUE = rf"(?:{_BINDING}|{_LITERAL})"
-# An entry the operator types (a whole code span) or reads off the DRO.
-ENTRY = re.compile(rf"`G10 L20 P1 ([XYZ])({VALUE})`|\breads? ([XYZ]) ?({VALUE})(?![\w}}])")
+# An entry the operator types: a whole code span.
+SPAN_ENTRY = re.compile(rf"`G10 L20 P1 ([XYZ])({VALUE})`")
+# A reading off the DRO: every axis value in a clause that opens with
+# "reads", up to the clause's end ("reads Y-2.5949 before ..., Y-2.5549 after").
+READS = re.compile(r"\breads?\b")
+CLAUSE_END = re.compile(r"[.;:](?=\s|$)")
+READING = re.compile(rf"(?<![\w{{])([XYZ]) ?({VALUE})(?![\w}}])")
+SHOP_RADII = {"probe radius": None, "edge finder radius": ".1000"}
 DERIVATION = re.compile(r"\s\(([^()]*)\)")
 # A binary + or − between two terms has a space on each side; a sign does not.
 OPERATOR = re.compile(r" ([+−-]) ")
 BINDING = re.compile(r"([−+-]?)\{\{(cad|process)\.(\w+)(?::([^}]*))?\}\}")
 LITERAL = re.compile(rf"(?<![\w.]){_LITERAL}(?![\w])")
-EDGE_FINDER_RADIUS = ".1000"
+EDGE_FINDER_RADIUS = SHOP_RADII["edge finder radius"]
 
 
 def _number(text: str, params: dict[str, float]) -> float | None:
@@ -65,13 +71,25 @@ def _number(text: str, params: dict[str, float]) -> float | None:
     return -value if sign in ("−", "-") else value
 
 
-def _bare(text: str, params: dict[str, float]) -> bool:
-    """A bare radius (the standing Zeroing row's own entry, literal or a
-    parameter that holds it) or zero."""
-    if text.lstrip("−+-") in {probe_radius_in(), EDGE_FINDER_RADIUS}:
+def _bare(axis: str, text: str, params: dict[str, float]) -> bool:
+    """Zero, or on X or Y a bare radius (the standing Zeroing row's own
+    entry, literal or a parameter that holds it); a Z touch takes no radius."""
+    radii = set() if axis == "Z" else {probe_radius_in(), EDGE_FINDER_RADIUS}
+    if text.lstrip("−+-") in radii:
         return True
     value = _number(text, params)
-    return value is not None and round(abs(value), 4) in {0.0, float(probe_radius_in()), float(EDGE_FINDER_RADIUS)}
+    return value is not None and round(abs(value), 4) in {0.0, *map(float, radii)}
+
+
+def entries(text: str) -> list[tuple[str, str, int, str]]:
+    """(axis, value, end, as printed) for each work-zero entry, in order."""
+    found = {m.start(): (m[1], m[2], m.end(), m[0]) for m in SPAN_ENTRY.finditer(text)}
+    for r in READS.finditer(text):
+        end = CLAUSE_END.search(text, r.end())
+        clause_end = end.start() if end else len(text)
+        for m in READING.finditer(text, r.end(), clause_end):
+            found.setdefault(m.start(), (m[1], m[2], m.end(), f"reads {m[0]}"))
+    return [found[key] for key in sorted(found)]
 
 
 def _terms(derivation: str) -> list[tuple[str, str]]:
@@ -90,12 +108,10 @@ def _term_value(term: str) -> str | None:
 
 def derivation_findings(text: str, params: dict[str, float]) -> list[str]:
     found = []
-    for m in ENTRY.finditer(text):
-        axis, value = (m[1], m[2]) if m[1] else (m[3], m[4])
-        if _bare(value, params):
+    for axis, value, end, shown in entries(text):
+        if _bare(axis, value, params):
             continue
-        shown = m[0]
-        d = DERIVATION.match(text, m.end())
+        d = DERIVATION.match(text, end)
         if d is None:
             example = "(the skim)" if axis == "Z" else "(left end −.5000 − probe radius .0549)"
             found.append(f"{shown}: no derivation after it (#3993: {shown} {example})")
@@ -122,14 +138,14 @@ def derivation_findings(text: str, params: dict[str, float]) -> list[str]:
             values.append((sign, term, number))
         if values is None:
             continue
-        radii = [(term, number) for _, term, number in values if "radius" in term]
+        radii = [(term, number) for _, term, number in values if any(name in term for name in SHOP_RADII)]
         if axis != "Z":
             if len(radii) != 1:
                 found.append(f"{shown} ({inside}): names no shop radius (probe radius {probe_radius_in()})")
                 continue
             term, number = radii[0]
-            want = EDGE_FINDER_RADIUS if "edge" in term else probe_radius_in()
-            bound = number.lstrip("−+-") == "{{process.probe_radius_mm:in.4dot}}" and "edge" not in term
+            want = EDGE_FINDER_RADIUS if "edge finder radius" in term else probe_radius_in()
+            bound = number.lstrip("−+-") == "{{process.probe_radius_mm:in.4dot}}" and want != EDGE_FINDER_RADIUS
             if number.lstrip("−+-") != want and not bound:
                 found.append(f"{shown} ({inside}): {number} is not the shop's {term.strip()} {want}")
                 continue
@@ -181,6 +197,11 @@ def test_every_work_zero_entry_shows_its_derivation(stem: str) -> None:
         "`G10 L20 P1 Z.0200` (.0200)",
         "`G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`.",
         "`G10 L20 P1 X-.1749` (left end −.1000 − edge finder radius .0749)",
+        "`G10 L20 P1 Z.1000`.",
+        "`G10 L20 P1 Z-.0549`.",
+        "the probe reads Y-2.5949 (front edge −2.5000 − edge stock .0400 − probe radius .0549) before, Y-2.5549 after.",
+        "it reads Y-2.5549 (front edge −2.5000 − probe radius .0549) and Z .1970 once faced.",
+        "`G10 L20 P1 X-.5549` (left end −.5000 − corner radius .0549)",
     ],
 )
 def test_a_bare_or_wrong_derivation_is_caught(text: str) -> None:
@@ -199,6 +220,9 @@ def test_a_bare_or_wrong_derivation_is_caught(text: str) -> None:
         "`G10 L20 P1 Z<the DRO Z + .0100>`",
         "`G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end {{cad.end_in:.4dot}} − probe radius .0549)",
         "W = 3.9940 enters `G10 L20 P1 Y-.0609` (W 3.9940 − 4.0000 nominal − probe radius .0549)",
+        "`G10 L20 P1 Y.2739` (pin radius .2190 + probe radius .0549)",
+        "the probe reads Y-2.5949 (front edge −2.5000 − edge stock .0400 − probe radius .0549) before, Y-2.5549 (front edge −2.5000 − probe radius .0549) after.",
+        "it reads X .0549 at Y0 and Z .1970 (the thickness target).",
     ],
 )
 def test_a_shown_derivation_passes(text: str) -> None:

@@ -370,7 +370,7 @@ turning_support = { kind = "chuck_only", chuck_z_mm = -18.669 }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Set the AR tool square to the axis, its point the leftmost part of tool and holder. Touch the thread end, DRO Z0; spindle stopped, bring the tool's left edge to the jaw fronts: the DRO reads from Z−(the Op 80 length − .295) to Z−{{process.spigot_stickout_mm:in.3dot}}, else re-chuck (Op 80 length over 1.025: face the thread end to 1.025 first, touch Z0 again). The shoulder's Z: −(that length − {{process.shoulder_aim_in:.3dot}}); for 1.020, Z−.7000. Never feed past it."
+instruction = "Set the AR tool square to the axis, its point the leftmost part of tool and holder. Touch the thread end, DRO Z0; spindle stopped, bring the tool's left edge to the jaw fronts: the DRO reads from Z−(the Op 80 length − .295) to Z−{{process.spigot_stickout_mm:in.3dot}} (the spigot stickout), else re-chuck (Op 80 length over 1.025: face the thread end to 1.025 first, touch Z0 again). The shoulder's Z: −(that length − {{process.shoulder_aim_in:.3dot}}); for 1.020, Z−.7000. Never feed past it."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
