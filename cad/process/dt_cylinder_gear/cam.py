@@ -9,7 +9,8 @@ count and plunge band come from the feature export (the tips' requirement),
 the notch's depth band from the notch's; the stations, the gang's length,
 the rough plunge, the clear positions and the first run's allowance from
 ``plan.toml`` ``[parameters]``; the cutter's and the saw's speeds and feeds
-from the shop (``shop/gears.toml``, ``shop/dt.toml``). The paths are written
+from the shop (``shop/dt.toml``: the gang's own cutter setting and the notch
+saw's). The paths are written
 here (``rt.custom``): straight lines.
 
 Route (``plan.toml``, owner ruling 2026-12-02, Q24 b): ten turned blanks on
@@ -149,7 +150,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
 
     cutter_tool = next(t for t in plan["tools"] if t["id"] == "cutter")
     saw_tool = next(t for t in plan["tools"] if t["id"] == "notch-saw")
-    cutter_setting = shop["settings"]["gear-cutter-48dp-c360"]
+    cutter_setting = shop["settings"]["gear-cutter-48dp-c360-gang"]
     saw_setting = shop["settings"]["cylinder-notch-saw-c360"]
     rpm = float(cutter_setting["rpm"])
     saw_rpm = float(saw_setting["rpm"])
