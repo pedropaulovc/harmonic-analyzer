@@ -185,21 +185,34 @@ def test_z0_is_probed_on_a_tooths_flat_land() -> None:
         assert radius - ball / 2 > p[f"{name}_hub_dia_mm"] / 2 + 1.0
 
 
-def test_the_holes_stand_to_the_teeth_as_drawn(ctx) -> None:
+def test_the_holes_stand_to_the_teeth_as_drawn_and_clear_the_stacks(ctx) -> None:
     # The model: a tooth on +X, the pin holes on +/-Y. Turned so a gap lies
-    # on the work's +Y (pin B), the holes lie on the model Y axis's image.
+    # on the work's +Y (pin B), the holes lie on the model Y axis's image,
+    # or that line turned on by whole teeth (the same holes to the same
+    # teeth), wherever the drill keeps the shop's jaw-clearance floor to the
+    # loose stacks under the plate.
+    p = PLAN["parameters"]
+    floor = cam_nc.jaw_clearance_min_mm()
+    d40 = SHOP["tools"]["drill-40"]["diameter_mm"]
     for name, teeth in RECIPE.WHEELS:
         turn = RECIPE.pattern_turn(teeth)
         gap = math.pi / 2 - turn  # the model angle on the work's +Y
-        k = (gap - math.pi / teeth) / (2 * math.pi / teeth)
+        pitch = 2 * math.pi / teeth
+        k = (gap - math.pi / teeth) / pitch
         assert k == pytest.approx(round(k), abs=1e-9)
-        assert 0 <= -turn < 2 * math.pi / teeth
+        assert 0 <= -turn < pitch
         (ax, ay), (bx, by) = ctx["wheels"][name]["holes"]
         assert (ax, ay) == pytest.approx((-bx, -by))
         assert math.hypot(ax, ay) == pytest.approx(7.0, abs=2e-3)
-        assert math.atan2(ay, ax) == pytest.approx(math.pi / 2 + turn, abs=1e-3)
-    # T18's holes lie on the gap pins' line; T12's and T24's on two teeth.
+        teeth_on = (math.atan2(ay, ax) - (math.pi / 2 + turn)) / pitch
+        assert teeth_on == pytest.approx(round(teeth_on), abs=1e-3)
+        stack_in = p[f"{name}_pin_centre_mm"] + p["gap_pin_dia_mm"] / 2 - p["parallel_stack_width_mm"]
+        assert stack_in - (abs(ay) + d40 / 2) >= floor
+    # T18's holes lie on the gap pins' line, T24's on two teeth next to it,
+    # both as drawn; T12's are clocked on two teeth, off the stacks.
     assert ctx["wheels"]["t18"]["holes"][0] == pytest.approx([0.0, 7.0])
+    (ax, ay), _b = ctx["wheels"]["t12"]["holes"]
+    assert abs(math.degrees(math.atan(ay / ax))) == pytest.approx(15.0, abs=1e-2)
 
 
 def test_the_hub_circles_stay_inside_the_gap_pins_and_the_teeth_and_reach_the_bore(ctx) -> None:

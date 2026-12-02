@@ -62,7 +62,9 @@
 #   milled hole; in the supplied bore alone it would follow that bore's
 #   runout), then spots and drills the two #40 holes as drawn: in line with
 #   two teeth on T12 and T24, with two gaps on T18 (the recipe turns the
-#   drawn pattern to the gap the pins sit in). pd-transgear-removable-07-
+#   drawn pattern to the gap the pins sit in; on T12 it clocks the holes on
+#   by two teeth, still on two teeth, so the #40 passes 5.3 mm, not 0.39 mm,
+#   from the loose stacks under the plate). pd-transgear-removable-07-
 #   bore-open mills a bore the .406 pin refuses (a drill cutting small) to
 #   Ø.4085.
 # - Setup 2, bench: deburr, read each pin hole's offset over two gauge pins
@@ -164,7 +166,8 @@ t24_hub_height_mm = 13.081
 t24_bore_mm = 9.525
 # Each gap pin's centre from the wheel's axis, seated on both working
 # flanks of its gap (ANSI B29.1 form, pd_transgear_removable_spec), and the
-# span over the two pins the jaws close on. cam.py recomputes all six.
+# span over the two pins the jaws close on. The process test recomputes the
+# centres from the tooth form; cam.py recomputes the spans from them.
 t12_pin_centre_mm = 12.7634
 t18_pin_centre_mm = 18.8065
 t24_pin_centre_mm = 24.8617
@@ -173,7 +176,7 @@ t18_over_pins_mm = 41.5817
 t24_over_pins_mm = 53.6921
 # Z0's touch: a tooth's flat land between its root and its side chamfer
 # (.418-.466, .655-.709 and .893-.949 from the axis), the tooth nearest +X.
-# cam.py recomputes each from the tooth form.
+# The process test recomputes each from the tooth form.
 t12_land_x_in = 0.4272
 t12_land_y_in = -0.1145
 t18_land_x_in = 0.6819
