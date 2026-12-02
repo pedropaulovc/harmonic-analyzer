@@ -160,7 +160,7 @@ def test_cross_screw_head_stays_below_the_counterbore_mouth_at_every_printed_ban
     # Owner rulings B1, B2 and D4 (#2333): the barrel prints Ø1.77 ±.03 on
     # the faced top and is taken out below it at 2° ±1°, so its small limit
     # goes with the steepest draft and the lowest tap axis.
-    boss_radius = (part.BOSS_DIA + boss_direction * spec.AS_CAST_BAND) / 2.0
+    boss_radius = (part.BOSS_DIA + boss_direction * spec.AS_WELDED_BAND) / 2.0
     draft = math.tan(math.radians(spec.DRAFT_DEG - boss_direction * 1.0))
     axis_y = spec.SCREW_AXIS_Y + boss_direction * spec.PRINTED_LINEAR_BAND_MM[axis_places]
     counterbore_radius = (
@@ -257,7 +257,7 @@ def test_cross_tap_ends_stay_in_the_real_boss_and_side_web_union() -> None:
     # Owner rulings B2 and D3 (#2333): the thinnest printed web, .51 -.03,
     # with its centre plane the half of its ⌖.06|A|B off the socket axes the
     # tap stands on, still holds the wall target about the thread and drill.
-    web_half = (spec.WEB_T - spec.AS_CAST_BAND) / 2.0 - spec.RAIL_WEB_POSITION_ZONE / 2.0
+    web_half = (spec.WEB_T - spec.AS_WELDED_BAND) / 2.0 - spec.RAIL_WEB_POSITION_ZONE / 2.0
     assert web_half == pytest.approx(5.334)  # .210
     assert part.SIDE_TAP_THREAD_WALL_MARGIN == pytest.approx(web_half - major_dia / 2.0)
     assert part.SIDE_TAP_DRILL_WALL_MARGIN == pytest.approx(
@@ -340,7 +340,7 @@ def test_keeper_relief_is_a_chord_step_that_leaves_the_cap_recess_its_wall() -> 
     band = spec.PRINTED_LINEAR_BAND_MM[spec.KEEPER_BOSS_RELIEF_PLACES]
     # The smallest barrel, off its socket by the bosses' position, still
     # reaches past the farthest printed chord.
-    least_barrel = (part.BOSS_DIA - spec.AS_CAST_BAND - spec.BOSS_POSITION_ZONE) / 2.0
+    least_barrel = (part.BOSS_DIA - spec.AS_WELDED_BAND - spec.BOSS_POSITION_ZONE) / 2.0
     assert part.KEEPER_RELIEF_BARREL_OVERLAP == pytest.approx(
         least_barrel - chord - band
     )
@@ -498,7 +498,7 @@ def test_complete_keeper_foot_clears_boss_at_every_printed_fitup_corner(
     )
     socket_pitch = (
         part.REAR_COLUMN_Z - part.FRONT_COLUMN_Z
-    ) + pitch_direction * spec.SOCKET_PATTERN_REFINEMENT_ZONE
+    ) + pitch_direction * spec.SOCKET_PATTERN_ZONE
     # C10 (ch_keeper_fitup): the front face by DRO, the rear pushed up to the
     # lever stack over a leaf; each face's deviation from the model.
     from ch_keeper_fitup import FACE_DEVIATIONS_MM
@@ -754,7 +754,7 @@ def test_flange_corner_crops_remove_all_four_nibs_outside_the_barrels() -> None:
     for sx in (-1.0, 1.0):
         for sz in (-1.0, 1.0):
             def at(dx: float, dz: float) -> bool:
-                return part._casting_occupies(
+                return part._solid_occupies(
                     sx * (part.COLUMN_X + dx), y, sz * (abs(part.FRONT_COLUMN_Z) + dz)
                 )
 
@@ -807,7 +807,7 @@ def test_flange_corner_crop_chord_holds_at_every_printed_limit() -> None:
     # taken-out draft limit on the barrel and on the faces.  At all four
     # corners the crop leaves no flange outside the barrel and stays clear
     # of the printed web.
-    band = spec.AS_CAST_BAND
+    band = spec.AS_WELDED_BAND
     z_col = abs(part.FRONT_COLUMN_Z)
     side_offset = part.OUTER_X - part.COLUMN_X
     fr_offset = part.OUTER_Z - z_col
@@ -927,7 +927,7 @@ def _t_flange_shelf(width: float, median_offset: float) -> float:
     B1/B2): half the narrowest flange with its rims taken out at the steepest
     3°, less half the thickest web at its steepest added lean, the web
     median's offset from the flange's and the largest root radius."""
-    band = spec.AS_CAST_BAND
+    band = spec.AS_WELDED_BAND
     steep = math.tan(math.radians(3.0))
     flange_half = (width - band) / 2.0 - part.FLANGE * steep
     web_half = (part.WEB_T + band) / 2.0 + part.POCKET_H * steep
@@ -941,7 +941,7 @@ def test_t_flange_underside_breaks_need_a_printed_shelf() -> None:
     # The rails' printed flats hold the printed worst leg and the sliver
     # land, so their flange undersides keep their breaks; the .99-wide
     # crossbar's does not, so its two stay unbroken at .06.
-    band = spec.AS_CAST_BAND
+    band = spec.AS_WELDED_BAND
     rail_median = part.RAIL_WEB_POSITION_ZONE / 2.0 + band / 2.0
     expected = {
         "side rail": _t_flange_shelf(part.RAIL_W_SIDE, rail_median),
@@ -1089,7 +1089,7 @@ def test_knife_seat_footprints_cover_the_one_pin_and_its_yaw() -> None:
 
     slip = dowel.SLIP_CLEARANCE_MAX / 2.0
     x_band = (
-        spec.AS_CAST_BAND
+        spec.AS_WELDED_BAND
         + spec.HANGER_CROSSBAR_CENTER_TOL
         + spec.HANGER_PIN_X_TOL
         + slip
@@ -1111,7 +1111,7 @@ def test_knife_seat_footprints_cover_the_one_pin_and_its_yaw() -> None:
         # front socket: the pattern's Ø.010 lies between them (#2628 (d)).
         z_band = (
             spec.PRINTED_LINEAR_BAND_MM[spec.DRAWING_REFERENCE_PRECISION[z_label]]
-            + part.SOCKET_PATTERN_REFINEMENT_ZONE
+            + part.SOCKET_PATTERN_ZONE
             + spec.HANGER_PIN_X_TOL
             + slip
         )
@@ -1156,7 +1156,7 @@ def test_edge_breaks_stay_clear_of_both_print_worst_knife_seats() -> None:
     assert part.EDGE_BREAK_PRINTED == pytest.approx(1.524)
     assert part.EDGE_BREAK_PRINTED_MAX == pytest.approx(1.778)
     reach = part.EDGE_BREAK_PRINTED_MAX + part._EDGE_LOCATION_BAND
-    gusset_z = part.LAND_FACE_Z0 - part.GUSSET
+    gusset_z = part.INNER_Z - part.GUSSET
     rear = part.KNIFE_SEAT_FOOTPRINTS["rear"]
     for x_bar, inward in ((part.BAR_X0, 1.0), (part.BAR_X1, -1.0)):
         bar_side_band = [
@@ -1169,8 +1169,8 @@ def test_edge_breaks_stay_clear_of_both_print_worst_knife_seats() -> None:
     front = part.KNIFE_SEAT_FOOTPRINTS["front"]
     hypotenuse_band = [
         (part.BAR_X0, -gusset_z),
-        (part.BAR_X0 - part.GUSSET, -part.LAND_FACE_Z0),
-        (part.BAR_X0 - part.GUSSET + reach * math.sqrt(2.0), -part.LAND_FACE_Z0),
+        (part.BAR_X0 - part.GUSSET, -part.INNER_Z),
+        (part.BAR_X0 - part.GUSSET + reach * math.sqrt(2.0), -part.INNER_Z),
         (part.BAR_X0 + reach * math.sqrt(2.0), -gusset_z),
     ]
     assert part._plan_gap(hypotenuse_band, front) < 0.5
@@ -1181,7 +1181,7 @@ def test_edge_break_picks_are_convex_and_the_gusset_junctions_are_not() -> None:
     # the added-draft faces stand at their nominals: the bar-side to gusset
     # junction is re-entrant, a pocket-end outer corner is right-angled and
     # convex.
-    gusset_z = part.LAND_FACE_Z0 - part.GUSSET
+    gusset_z = part.INNER_Z - part.GUSSET
     for x_bar in (part.BAR_X0, part.BAR_X1):
         for sz in (-1.0, 1.0):
             assert (
@@ -1239,7 +1239,7 @@ def test_edge_breaks_split_into_connected_chains_in_build_order() -> None:
     rib_hi = part.GOOSENECK_Z + part.HUB_RIB_W / 2.0
     for z_rib in (rib_lo, rib_hi):
         assert _has_point(
-            hub, [(-part.RIB_OUT_X0 - part.WEB_OUT_X) / 2.0, -part.HALF_H, z_rib]
+            hub, [(-part.OUTER_X - part.WEB_OUT_X) / 2.0, -part.HALF_H, z_rib]
         )
     # The crossbar: two web bottoms, four pocket-end bottoms and two rear
     # side bottoms on the underside (92° edges), and four full-depth pocket
@@ -1252,7 +1252,7 @@ def test_edge_breaks_split_into_connected_chains_in_build_order() -> None:
     bottom_lengths = (
         2.0 * 2.0 * part.BAR_POCKET_Z
         + 2.0 * (part.BAR_WEB_X0 - part.BAR_X0 + part.BAR_X1 - part.BAR_WEB_X1)
-        + 2.0 * (part.LAND_FACE_Z0 - part.GUSSET - part.BAR_POCKET_Z)
+        + 2.0 * (part.INNER_Z - part.GUSSET - part.BAR_POCKET_Z)
     )
     assert groups["CrossbarBreaks"][1] == pytest.approx(
         under * bottom_lengths + square * 4.0 * corner
@@ -1264,7 +1264,7 @@ def test_hub_rib_stubs_beside_the_set_boss_take_their_breaks(monkeypatch) -> Non
     # nominal and 4.191 at the as-cast limits (the narrowest rib less the
     # widest boss, halved): over the 3.556 that printed worst legs at both
     # its ends take, so it is broken and joins the boss's breaks to the rib's.
-    band = spec.AS_CAST_BAND
+    band = spec.AS_WELDED_BAND
     stub = ((part.HUB_RIB_W - band) - (part.HUB_SET_BOSS_W + band)) / 2.0
     nominal = (part.HUB_RIB_W - part.HUB_SET_BOSS_W) / 2.0
     assert (nominal, stub) == pytest.approx((4.953, 4.191))
@@ -1295,8 +1295,8 @@ def test_hub_rib_stubs_beside_the_set_boss_take_their_breaks(monkeypatch) -> Non
     boss_lo = part.GOOSENECK_Z - part.HUB_SET_BOSS_W / 2.0
     boss_hi = part.GOOSENECK_Z + part.HUB_SET_BOSS_W / 2.0
     stubs = [
-        [-part.RIB_OUT_X0, -part.HALF_H, (rib_lo + boss_lo) / 2.0],
-        [-part.RIB_OUT_X0, -part.HALF_H, (boss_hi + rib_hi) / 2.0],
+        [-part.OUTER_X, -part.HALF_H, (rib_lo + boss_lo) / 2.0],
+        [-part.OUTER_X, -part.HALF_H, (boss_hi + rib_hi) / 2.0],
     ]
     hub, removal, shared = groups["HubRailBreaks"]
     boss_picks, boss_removal, boss_shared = groups["HubSetBossBreaks"]
@@ -1309,14 +1309,14 @@ def test_hub_rib_stubs_beside_the_set_boss_take_their_breaks(monkeypatch) -> Non
     assert len(boss_picks) == 5
     corner = math.sqrt(
         part.RING_HEIGHT**2
-        + (part.SET_BOSS_FACE_X - part.SET_BOSS_FACE_X0) ** 2
+        + (part.SET_BOSS_FACE_X - part.SET_BOSS_FACE_X) ** 2
         + part.RIM_RECEDE**2
     )
     assert boss_removal == pytest.approx(
         0.5 * part.EDGE_CHAMFER**2 * 2.0 * corner
         + under * (part.HUB_SET_BOSS_W + 2.0 * part.SET_BOSS_PROUD)
     )
-    assert all(x <= -part.RIB_OUT_X0 for x, _y, _z in boss_picks)
+    assert all(x <= -part.OUTER_X for x, _y, _z in boss_picks)
 
 
 def test_edge_break_chains_leave_no_sliver_between_features(monkeypatch) -> None:
@@ -1367,7 +1367,7 @@ def test_external_edge_breaks_select_distinct_edges_and_skip_the_noted_ones() ->
             [
                 x_bar,
                 -part.HALF_H,
-                (part.BAR_POCKET_Z + part.LAND_FACE_Z0 - part.GUSSET) / 2.0,
+                (part.BAR_POCKET_Z + part.INNER_Z - part.GUSSET) / 2.0,
             ],
         )
     # Sharp: the crossbar T flange's underside edges (no printed shelf), the
@@ -1380,10 +1380,10 @@ def test_external_edge_breaks_select_distinct_edges_and_skip_the_noted_ones() ->
     for x, y, z in points:
         assert not (
             y == -part.HALF_H
-            and x == pytest.approx(-part.RIB_IN_X0)
+            and x == pytest.approx(-part.INNER_X)
             and rib_lo < z < rib_hi
         )
-        if y == -part.HALF_H and part.BAR_POCKET_Z < abs(z) < part.LAND_FACE_Z0:
+        if y == -part.HALF_H and part.BAR_POCKET_Z < abs(z) < part.INNER_Z:
             if z > 0.0 and x in (part.BAR_X0, part.BAR_X1):
                 continue  # a rear bar-side bottom
             # No front bar-side bottom; no hypotenuse bottom (x off the bar).
@@ -1490,7 +1490,7 @@ def _printed_receiver_stack():
     The keeper's own dimensions print on its sheet's unit; the root is the
     casting's, at its as-cast minimum, and the web's median stands half its
     ⌖.06 zone off the socket-axis line the keeper is set from."""
-    root_radius = part.ROOT_FILLET_R - spec.AS_CAST_BAND
+    root_radius = part.ROOT_FILLET_R - spec.AS_WELDED_BAND
     foot_places = keeper.DRAWING_PRECISION["Foot"]["Depth"]
     station_places = keeper.DRAWING_PRECISION["FootScrewSideReference"]["ScrewFromSide"]
     transverse_offset = max(
@@ -1559,7 +1559,7 @@ def _printed_receiver_stack():
 def _cast_web_half_width(y: float) -> float:
     """Half the thinnest as-cast web at height ``y``: its ±.03 minimum on the
     underside, thickened upward by the least (2°) added draft."""
-    return (part.WEB_T - spec.AS_CAST_BAND) / 2.0 + (
+    return (part.WEB_T - spec.AS_WELDED_BAND) / 2.0 + (
         y + part.HALF_H
     ) * math.tan(math.radians(2.0))
 
@@ -1589,9 +1589,9 @@ def test_printed_typ_top_flange_minimum_keeps_the_receiver_wall() -> None:
     minimum binds the faced keeper rail too, with no second facing
     allowance."""
     assert spec.DRAWING_PRECISION["TopFlange"]["FlangeT"] == spec.FLANGE_THICKNESS_PLACES
-    assert "FlangeT" in spec.AS_CAST_DIMENSIONS["TopFlange"]
+    assert "FlangeT" in spec.AS_WELDED_DIMENSIONS["TopFlange"]
     assert spec.FLANGE_THICKNESS_MM == part.FLANGE == pytest.approx(8.128)  # .32
-    flange_depth = spec.FLANGE_THICKNESS_MM - spec.AS_CAST_BAND
+    flange_depth = spec.FLANGE_THICKNESS_MM - spec.AS_WELDED_BAND
     assert flange_depth == pytest.approx(7.366)
     # The very minimum the part's receiver-wall guard is built on.
     assert flange_depth == pytest.approx(part.KEEPER_MIN_FLANGE_THICKNESS)
@@ -2164,7 +2164,7 @@ def test_side_rail_and_crossbar_print_as_two_sections_without_a_sheet_scale() ->
     }
     assert set(drawing.CROSSBAR_SECTION_KEEP) == set(drawing.CROSSBAR_SECTION_CALLOUTS)
     for name in ("SideWebT", "CrossbarWebT", "PocketDepth"):
-        assert name in set().union(*spec.AS_CAST_DIMENSIONS.values()), name
+        assert name in set().union(*spec.AS_WELDED_DIMENSIONS.values()), name
     flange = _labelled_call(tree, "_checked_dimension", "crossbar flange thickness")
     assert ast.unparse(flange.args[1]) == "crossbar_section"
     assert ast.literal_eval(_keyword(flange, "suffix")) == "CROSSBAR FLANGE"
@@ -2276,7 +2276,7 @@ def test_set_screw_boss_carries_the_spot_face_proud_of_the_rail() -> None:
     ]
     assert spec.printed_limit(spec.HUB_SET_SPOT_DIA, 2, -1.0) > 6.35 * math.sqrt(2.0)
     band = spec.PRINTED_LINEAR_BAND_MM
-    cast = spec.AS_CAST_BAND
+    cast = spec.AS_WELDED_BAND
     spot_r = (
         spec.HUB_SET_SPOT_DIA
         + band[spec.DRAWING_PRECISION["SetSpotProfile"]["SetSpotDia"]]
@@ -2516,7 +2516,7 @@ def test_hub_side_boss_width_and_spot_face_stand_clear_of_their_ink() -> None:
     }
     width_rows = drawing.HUB_LEFT_CALLOUTS["SetBossWidth"].splitlines()
     assert width_rows == ["SET-SCREW BOSS", "AT UNDERSIDE"]
-    assert "SetBossWidth" in spec.AS_CAST_DIMENSIONS["SetBossProfile"]
+    assert "SetBossWidth" in spec.AS_WELDED_DIMENSIONS["SetBossProfile"]
     assert spec.HUB_SET_BOSS_W / 25.4 == pytest.approx(0.71)
     width = _imported_dimension_block(
         drawing.SET_BOSS_WIDTH_TEXT_XY, "\n".join([".71 ±.03", *width_rows])
@@ -2633,7 +2633,7 @@ def test_crossbar_median_control_cancels_the_socket_station_chain() -> None:
     assert spec.HANGER_CROSSBAR_CENTER_ZONE == pytest.approx(0.254)  # .010
     assert spec.HANGER_CROSSBAR_CENTER_TOL == pytest.approx(0.127)
     assert part.HANGER_BAR_HALF_WIDTH_MIN == pytest.approx(
-        (part.BAR_X1 - part.BAR_X0 - spec.AS_CAST_BAND) / 2.0
+        (part.BAR_X1 - part.BAR_X0 - spec.AS_WELDED_BAND) / 2.0
     )
     assert part.HANGER_BAR_HALF_WIDTH_MIN == pytest.approx(12.192)
 
@@ -2657,8 +2657,8 @@ def test_hanger_x_locates_datum_d_not_a_hole() -> None:
         # one height, between the hanger holes, and D is their median.
         assert (y0, z0) == (y1, z1) == (pytest.approx(part.HALF_H - drawing.TOP_BREAK_DROP), 0.0)
         for x, outward in ((x0, -1.0), (x1, 1.0)):
-            assert part._casting_occupies(x - outward * 1e-6, y0, 0.0), (view, x)
-            assert not part._casting_occupies(x + outward * 1e-6, y0, 0.0), (view, x)
+            assert part._solid_occupies(x - outward * 1e-6, y0, 0.0), (view, x)
+            assert not part._solid_occupies(x + outward * 1e-6, y0, 0.0), (view, x)
         assert x1 - x0 > part.BAR_X1 - part.BAR_X0
         assert (x0 + x1) / 2.0 == pytest.approx(part.HANGER_X), view
     assert (
@@ -2691,7 +2691,7 @@ def test_hanger_x_locates_datum_d_not_a_hole() -> None:
     assert part.D_STATION == pytest.approx(233.0977, abs=5e-5)
     assert f"{part.D_STATION / 25.4:.2f}" == "9.18"
     assert "DStation" in spec.DRAWING_DIMENSIONS["BarProfile"]
-    assert "DStation" in spec.AS_CAST_DIMENSIONS["BarProfile"]
+    assert "DStation" in spec.AS_WELDED_DIMENSIONS["BarProfile"]
     assert spec.DRAWING_PRECISION_BY_NAME["DStation"] == 2
     assert [
         name
@@ -2902,9 +2902,9 @@ def test_sockets_hold_position_to_the_cast_frame_then_to_the_faced_underside() -
     import _drawing_gdt
 
     assert spec.GEOMETRIC_TOLERANCES_IN["tube socket pattern location"] == ".06"
-    assert spec.GEOMETRIC_TOLERANCES_IN["tube socket pattern refinement"] == ".010"
+    assert spec.GEOMETRIC_TOLERANCES_IN["tube socket pattern position"] == ".010"
     assert spec.SOCKET_PATTERN_LOCATION_ZONE == pytest.approx(0.06 * 25.4)
-    assert spec.SOCKET_PATTERN_REFINEMENT_ZONE == pytest.approx(0.010 * 25.4)
+    assert spec.SOCKET_PATTERN_ZONE == pytest.approx(0.010 * 25.4)
     assert drawing.SOCKET_POSITION_QUANTITY == "4X"
     assert "A" not in drawing.CAST_DATUM_FRAME
     signature = inspect.signature(_drawing_gdt.add_feature_control_frame)
@@ -3155,7 +3155,7 @@ def test_one_draft_angle_prints_for_each_band_on_sheet_sevens_elevation() -> Non
     lean = math.tan(math.radians(spec.DRAFT_DEG))
     for at_y in (-part.HALF_H + 1.0, y):
         face = part.WEB_OUT_X + (at_y + part.HALF_H) * lean
-        assert part._casting_occupies(face - 1e-3, at_y, z) and not part._casting_occupies(
+        assert part._solid_occupies(face - 1e-3, at_y, z) and not part._solid_occupies(
             face + 1e-3, at_y, z
         )
     assert web_lean == 1.0
@@ -3387,8 +3387,8 @@ def test_geometry_front_prints_the_models_rail_height_as_a_reference() -> None:
     # The model drives the depth and authors no band on it: it is not an
     # as-cast dimension (owner ruling B2's ±.03 table) and no tolerance call
     # in the build names the web ring or its dimension.
-    assert "WebRing" not in spec.AS_CAST_DIMENSIONS
-    assert "RingHeight" not in set().union(*spec.AS_CAST_DIMENSIONS.values())
+    assert "WebRing" not in spec.AS_WELDED_DIMENSIONS
+    assert "RingHeight" not in set().union(*spec.AS_WELDED_DIMENSIONS.values())
     build = Path(part.__file__).read_text(encoding="utf-8")
     for node in ast.walk(ast.parse(build)):
         if not isinstance(node, ast.Call):
@@ -3481,7 +3481,7 @@ def test_web_root_radius_stands_on_the_rail_sections_left_root() -> None:
     root clear of the flange width's extension line and the web width's
     arrow tail."""
     assert spec.DRAWING_DIMENSIONS["TRootFillets"] == {"RootR"}
-    assert "RootR" in spec.AS_CAST_DIMENSIONS["TRootFillets"]
+    assert "RootR" in spec.AS_WELDED_DIMENSIONS["TRootFillets"]
     assert spec.DRAWING_PRECISION_BY_NAME["RootR"] == 2
     assert part.ROOT_FILLET_R / 25.4 == pytest.approx(0.12)
     assert "RootR" not in drawing.GEOMETRY_FRONT_KEEP
@@ -3625,7 +3625,7 @@ def test_ream_sketch_holds_two_driven_circles_and_prints_no_band() -> None:
     build = Path(part.__file__).read_text(encoding="utf-8")
     assert "deviations(HANGER_PIN_HOLE_DIA_BAND)" not in build
     assert spec.DRAWING_PRECISION["HangerPinProfile"] == {"HangerPinHoleDia": 4}
-    assert "HangerPinProfile" not in spec.AS_CAST_DIMENSIONS
+    assert "HangerPinProfile" not in spec.AS_WELDED_DIMENSIONS
 
 
 def test_a_a_witnesses_start_past_the_rear_boss_off_the_cut_face() -> None:
@@ -3849,7 +3849,7 @@ def test_hanger_walls_meet_the_target_after_drift() -> None:
 
     # D is the median of both as-cast sides: each stands half the least
     # .99 -.03 from it (owner ruling B5).
-    outer_loss = spec.AS_CAST_BAND / 2.0
+    outer_loss = spec.AS_WELDED_BAND / 2.0
     walls = {
         "ream | screw hole": (
             spec.HANGER_PIN_X - off - ream_r - clearance_r,
@@ -3898,11 +3898,11 @@ def test_hanger_walls_meet_the_target_after_drift() -> None:
     # socket and the chained length), and the rear axis stands the socket
     # pattern's Ø.010 refinement off the front one.
     pocket = part.BAR_POCKET_HOLE_WALLS
-    cast = spec.AS_CAST_BAND
+    cast = spec.AS_WELDED_BAND
     assert part._POCKET_STATION == pytest.approx(
         min(abs(part.STUD_Z_FRONT), abs(part.STUD_Z_REAR))
         - spec.PRINTED_LINEAR_BAND_MM[3]
-        - spec.SOCKET_PATTERN_REFINEMENT_ZONE
+        - spec.SOCKET_PATTERN_ZONE
     )
     assert part._POCKET_END == pytest.approx(part.BAR_POCKET_Z + 2.0 * cast)
     station = part._POCKET_STATION - part._POCKET_END
@@ -3998,7 +3998,7 @@ def test_washer_support_on_the_faced_top_charges_all_printed_limits() -> None:
     # half width, centred on D.
     band = spec.PRINTED_LINEAR_BAND_MM
     assert part.HANGER_WASHER_BAR_TOP_MARGIN == pytest.approx(
-        (part.BAR_X1 - part.BAR_X0 - spec.AS_CAST_BAND) / 2.0
+        (part.BAR_X1 - part.BAR_X0 - spec.AS_WELDED_BAND) / 2.0
         - spec.HANGER_CROSSBAR_CENTER_TOL
         - part.EDGE_BREAK_PRINTED_MAX
         - reach
@@ -4010,11 +4010,11 @@ def test_washer_support_on_the_faced_top_charges_all_printed_limits() -> None:
     # from the rear sockets' axis (#2628 (d)), so the front end, measured
     # from the other socket row, also spends the pattern's Ø.010 and binds.
     places = spec.DRAWING_REFERENCE_PRECISION
-    half_flange = (part.RAIL_W_FR - spec.AS_CAST_BAND) / 2.0 - spec.AS_CAST_BAND / 2.0
+    half_flange = (part.RAIL_W_FR - spec.AS_WELDED_BAND) / 2.0 - spec.AS_WELDED_BAND / 2.0
     z_reach = band[places["front hanger z from lower sockets"]] + reach
     front_end_wall = (
         part.STUD_Z_FRONT - part.FRONT_COLUMN_Z + half_flange
-        - part.SOCKET_PATTERN_REFINEMENT_ZONE - z_reach
+        - part.SOCKET_PATTERN_ZONE - z_reach
     )
     rear_end_wall = part.REAR_COLUMN_Z - part.STUD_Z_REAR + half_flange - z_reach
     assert front_end_wall < rear_end_wall
@@ -4095,11 +4095,11 @@ def test_overall_plan_extremes_pick_the_scanned_edges_as_entities() -> None:
     for y in (part.HALF_H + part.BOSS_ABOVE, -part.HALF_H - part.BOSS_BELOW):
         assert part._boss_radius(y) < part.BOSS_DIA / 2.0
     assert part.SET_BOSS_FACE_X < -drawing.PLAN_HALF_X
-    assert part._casting_occupies(part.SET_BOSS_FACE_X + 1e-6, part.HALF_H, part.GOOSENECK_Z)
-    assert not part._casting_occupies(part.SET_BOSS_FACE_X - 1e-6, part.HALF_H, part.GOOSENECK_Z)
+    assert part._solid_occupies(part.SET_BOSS_FACE_X + 1e-6, part.HALF_H, part.GOOSENECK_Z)
+    assert not part._solid_occupies(part.SET_BOSS_FACE_X - 1e-6, part.HALF_H, part.GOOSENECK_Z)
     below = (part.HALF_H - 5.0, part.GOOSENECK_Z)  # receded 5 x tan 2° = .175 mm
-    assert not part._casting_occupies(part.SET_BOSS_FACE_X + 0.1, *below)
-    assert part._casting_occupies(part.SET_BOSS_FACE_X + 0.25, *below)
+    assert not part._solid_occupies(part.SET_BOSS_FACE_X + 0.1, *below)
+    assert part._solid_occupies(part.SET_BOSS_FACE_X + 0.25, *below)
     places = spec.DRAWING_REFERENCE_PRECISION
     overall_width = (drawing.PLAN_HALF_X - part.SET_BOSS_FACE_X) / 25.4
     assert f"{overall_width:.{places['overall casting width']}f}" == "17.35"
@@ -4226,8 +4226,8 @@ def _land_end_ink():
     name, (bar_face, land_end) = _land_end_kept()
     bar_x = centre[0] + bar_face * m_per_mm
     land_x = centre[0] + land_end * m_per_mm
-    bar_top = centre[1] - (part.LAND_FACE_Z0 - part.GUSSET) * m_per_mm - 0.001
-    land_top = centre[1] - part.LAND_FACE_Z0 * m_per_mm - 0.001
+    bar_top = centre[1] - (part.INNER_Z - part.GUSSET) * m_per_mm - 0.001
+    land_top = centre[1] - part.INNER_Z * m_per_mm - 0.001
     line_y = drawing.UNDERSIDE_KEEP[name][1]
     tx, ty = drawing.LAND_TEXT_OFFSET_XY
     text = Box(tx - 0.0084, ty - 0.00556, tx + 0.0084, ty + 0.0045)
@@ -4609,8 +4609,8 @@ def test_pad_width_leaves_the_plan_for_detail_j() -> None:
     assert drawing.HUB_BOTTOM_CALLOUTS["HubDia"] == "HUB BARREL\nAT UNDERSIDE"
     assert part.HUB_BOSS_DIA / 25.4 == pytest.approx(1.18, abs=5e-3)
     rim = (part.GOOSENECK_X + part.HUB_BOSS_DIA / 2.0, -part.HALF_H - 1.0, part.GOOSENECK_Z)
-    assert part._casting_occupies(rim[0] - 0.05, *rim[1:])
-    assert not part._casting_occupies(rim[0] - 0.02, *rim[1:])
+    assert part._solid_occupies(rim[0] - 0.05, *rim[1:])
+    assert not part._solid_occupies(rim[0] - 0.02, *rim[1:])
 
 
 def test_set_screw_boss_face_prints_on_detail_j_where_it_holds() -> None:
@@ -4624,7 +4624,7 @@ def test_set_screw_boss_face_prints_on_detail_j_where_it_holds() -> None:
     20261111T023438415Z: at x 212 "AT FACED TOP" touched the fence)."""
     assert spec.HUB_SET_BOSS_FROM_AXIS / 25.4 == pytest.approx(0.95)
     assert "SetBossFace" in spec.DRAWING_DIMENSIONS["SetBossProfile"]
-    assert "SetBossFace" in spec.AS_CAST_DIMENSIONS["SetBossProfile"]
+    assert "SetBossFace" in spec.AS_WELDED_DIMENSIONS["SetBossProfile"]
     assert spec.DRAWING_PRECISION_BY_NAME["SetBossFace"] == 2
     assert [
         name
@@ -5340,7 +5340,7 @@ def test_flange_widths_say_the_faced_top_they_hold_at() -> None:
         "2X SIDE FLANGE",
         "AT FACED TOP",
     ]
-    assert set(callouts) <= set(spec.AS_CAST_DIMENSIONS["OuterProfile"])
+    assert set(callouts) <= set(spec.AS_WELDED_DIMENSIONS["OuterProfile"])
     # A rim stands at its nominal on the faced top and has receded at the
     # flange's underside, on the side rails and on the front and rear ones.
     top, bottom = part.HALF_H - 1e-3, part.FLANGE_BOT_Y + 1e-3
@@ -5348,8 +5348,8 @@ def test_flange_widths_say_the_faced_top_they_hold_at() -> None:
         (part.OUTER_X - 0.05, spec.SIDE_SECTION_Z),
         (spec.RAIL_SECTION_X, part.OUTER_Z - 0.05),
     ):
-        assert part._casting_occupies(at[0], top, at[1])
-        assert not part._casting_occupies(at[0], bottom, at[1])
+        assert part._solid_occupies(at[0], top, at[1])
+        assert not part._solid_occupies(at[0], bottom, at[1])
     assert drawing.RAIL_SECTION_KEEP["FrFlangeWidth"][1] - 0.00833 == pytest.approx(
         0.22445, abs=1e-5
     )
@@ -5510,7 +5510,7 @@ def test_crossbar_pocket_depth_stands_between_the_side_rail_and_the_t() -> None:
         ("BarPocketProfile", "PocketFromSocket"),
     ):
         assert name in spec.DRAWING_DIMENSIONS[feature], name
-        assert name in spec.AS_CAST_DIMENSIONS[feature], name
+        assert name in spec.AS_WELDED_DIMENSIONS[feature], name
     assert drawing.BAR_POCKET_FROM_SOCKET == pytest.approx(
         abs(part.FRONT_COLUMN_Z) - part.BAR_POCKET_Z
     )
@@ -5585,7 +5585,7 @@ def test_keeper_feet_stay_on_the_faced_rail_top_and_keep_their_ligaments() -> No
     # (.06 + .01).  The flange's faces and the web's median each stand off
     # the rail's socket-axis line: half the flange's ±.03 and half the web's
     # ⌖.06 zone.
-    cast = spec.AS_CAST_BAND
+    cast = spec.AS_WELDED_BAND
     chamfer_places = spec.DRAWING_REFERENCE_PRECISION["top rim chamfer"]
     foot_places = keeper.DRAWING_PRECISION["Foot"]["Depth"]
     half_flange = (part.RAIL_W_SIDE - cast) / 2.0

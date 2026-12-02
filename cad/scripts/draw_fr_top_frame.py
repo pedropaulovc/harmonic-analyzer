@@ -4176,7 +4176,7 @@ def _socket_position_frame(adapter: Any, view: Any, edges: ViewEdges) -> None:
         quantity=SOCKET_POSITION_QUANTITY,
         lower_frame=(
             "position",
-            GEOMETRIC_TOLERANCES_IN["tube socket pattern refinement"],
+            GEOMETRIC_TOLERANCES_IN["tube socket pattern position"],
             ("A",),
         ),
         label="tube socket pattern position",
@@ -4871,7 +4871,7 @@ def build(adapter: Any) -> dict[str, str]:
             adapter, geometry_top,
             p0=(SET_BOSS_FACE_X, HALF_H, GOOSENECK_Z),
             p1=(PLAN_HALF_X, HALF_H, FRONT_COLUMN_Z),
-            text_xy=(GEOMETRY_TOP_CENTER[0], 0.2565), label="overall casting width",
+            text_xy=(GEOMETRY_TOP_CENTER[0], 0.2565), label="overall width",
             expected_mm=PLAN_HALF_X-SET_BOSS_FACE_X, orientation="horizontal",
             maximum=True, reference=True, suffix="OVERALL",
             entities=(
@@ -4888,7 +4888,7 @@ def build(adapter: Any) -> dict[str, str]:
             adapter, geometry_top,
             p0=(-COLUMN_X, HALF_H, -PLAN_HALF_Z),
             p1=(-COLUMN_X, HALF_H, PLAN_HALF_Z),
-            text_xy=(0.022, 0.145), label="overall casting depth",
+            text_xy=(0.022, 0.145), label="overall depth",
             expected_mm=2*PLAN_HALF_Z, orientation="vertical", maximum=True,
             reference=True,
             entities=(
