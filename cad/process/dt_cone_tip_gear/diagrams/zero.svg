@@ -6,7 +6,7 @@
   <rect class="part-kept" x="165.00" y="350.89" width="120.00" height="18.21"/>
   <rect class="part-kept" x="373.02" y="350.89" width="75.00" height="18.21"/>
   <rect class="fixture-plate" x="255.00" y="332.02" width="150.00" height="2.00"/>
-  <rect class="cutter" x="273.75" y="107.02" width="112.50" height="225.00"/>
+  <path class="cutter" d="M273.8,107.0 H386.2 V318.5 Q330.0,345.5 273.8,318.5 Z"/>
   <rect class="cutter" x="243.75" y="211.27" width="142.50" height="37.50"/>
   <line class="centre-line" x1="195.00" y1="230.02" x2="465.00" y2="230.02"/>
   <line class="dims" x1="222.00" y1="332.02" x2="222.00" y2="211.27"/>
