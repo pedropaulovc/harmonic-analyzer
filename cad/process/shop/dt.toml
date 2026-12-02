@@ -756,10 +756,36 @@ fluid = "ream"
 # The 48DP cutters (Ø1-3/4) on C67500 (T012, T018, T024): LittleMachineShop's
 # milling row for C67500 is 30-80 ft/min (header above), under the C360
 # setting's 148 (gears.toml); the PM-30MV's lowest stop, 108 rpm, is 49
-# ft/min. Feed at the C360 setting's chip, .0008 in a tooth of 12: 1.0 in/min.
+# ft/min. Feed .0011 in a tooth of 12, over the feed table's .001 floor:
+# 1.4 in/min.
 [settings.gear-cutter-48dp-c675]
 tool = "gear-cutters-48dp-20pa"
 material = "lathe-c675"
 rpm = 108
-feed = "1.0 in/min"
+feed = "1.4 in/min"
 fluid = "mill_hss"
+# Drills for the two split bushes that hold T012 and T018 while their
+# parted faces are faced: L (.290) for T012's Ø.2896-.2916, 7/16 for T018's
+# Ø.4144-.4164 (no drill in the index lands within the slit's closing of
+# T018's tips but 27/64, whose shank is kept as a winding mandrel). C360
+# drilling row, 160 ft/min (pd.toml).
+[settings.lathe-drill-l-c360]
+tool = "drill-l"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, steady; back out to clear chips every 1/4 in"
+fluid = "drill"
+[settings.lathe-drill-7-16-c360]
+tool = "drill-7-16"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, steady; back out to clear chips every 1/4 in"
+fluid = "drill"
+[tools.drill-7-16]  # Drills 7/16
+description = "7/16 (.4375 in) drill, 115-piece index"
+diameter_mm = 11.1125
+# T024's #8-32 nut on the round arbor MHA-DT-03-TL-07 (11/32 across flats)
+# at 10 in-lb dry on the torque driver: an 11/32 1/4-drive socket, to buy.
+[tools.socket-11-32-quarter-drive]
+description = "11/32 in 6-point socket, 1/4 in square drive"
+short = "11/32 socket"
