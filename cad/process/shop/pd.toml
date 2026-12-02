@@ -133,9 +133,6 @@ description = "Platen-clip bow former: four laminations of the .032 strip, each 
 short = "bow former"
 [tools.pd-rack-pinion-cutting-arbor]  # inventory fixtures.pd-rack-pinion-cutting-arbor
 description = "Shop-made work arbor with two backing discs for cutting the MHA-PD-06 teeth"
-[tools.blocks-123]  # inventory fixtures.blocks-123; MHA-PD-14's temper-trial reference
-description = "1-2-3 block, 1 x 2 x 3 in"
-short = "1-2-3 block"
 
 # --- MHA-PD-24 transgear rear bushing (cad/process/pd_transgear_rear_bushing) -
 # The Ø.1260-.1265 running bore on the MHA-PD-23 pin, drilled #31 and reamed

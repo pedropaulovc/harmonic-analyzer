@@ -52,19 +52,20 @@
 # (relation_yield_per_in_mpa), but only while that yield lies in the H02
 # range on record: a first reading outside the readings the dies give at
 # Y 359 and Y 290 (relation_tip_x_yhi_mm, _ylo_mm) means the sheet is not
-# half hard, and the hook is made from the H02 strip. The sheet's temper is
-# not on its packing list; the trial strip and the temper trial carry that
-# unknown.
+# as listed, and the hook is made from the H02 strip. The sheet is H02 by
+# its catalogue listing (McMaster-Carr 8956K425: temper designation H02,
+# ASTM B36, read 2026-12-02); its packing list states no temper, so the
+# trial strip and the temper trial confirm it.
 #
 # Program names, the [parameters] and the milling_cuts names are a contract
 # with cam.py. Tool numbers: T1 1/16 in end mill, T2 1/4 in end mill, T3 #30.
 title = "Latch Hook"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = ".032 C260 brass, H02 half hard (drawing); cut here from 260 brass sheet whose temper the hook proves (This job, Temper)"
+material = ".032 C260 brass, H02 half hard (drawing and the sheet's listing)"
 material_key = "c260-h02"
 milling_material = "brass"
-stock = "Qty {{process.quantity:g}}. 260 brass sheet .032 x 6 x 6 in (McMaster-Carr 8956K425): one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in blank off one corner; the rest is the platen clips'. 6061-T6511 flat bar 1/2 x 6 in: one {{process.die_blank_length_in:.2dot}} in length for the former."
+stock = "Qty {{process.quantity:g}}. Hook: 260 brass sheet .032 x 6 x 6 in, H02, ASTM B36 (McMaster-Carr 8956K425): one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in blank off a corner; the rest is the platen clips'. Former: 6061-T6511 flat bar 1/2 x 6 in, one {{process.die_blank_length_in:.2dot}} in length."
 shop = "../shop"
 stock_refs = ["c260-sheet-032-6x6", "6061-flat-1-2x6-54in"]
 standing = true
@@ -73,7 +74,7 @@ standing = true
 title = "This job"
 rows = [
   ["Parts", "One hook. The sheet file also cuts a trial strip beside it, and the former file cuts the former's two die halves from the 1/2 x 6 bar. The trial strip is pressed in the former before the hook and gates it. Keep the strip and the halves with the hook."],
-  ["Temper", "The drawing calls for H02 half hard. The trial strip (Op 340) and the hook's flex (Op 480) prove the sheet: a strip that reads outside the half-hard band, or an arm that takes a set, means the sheet is not half hard, and the hook is made from the H02 strip."],
+  ["Temper", "The sheet is listed H02 half hard, as the drawing calls for. The trial strip (Op 340) and the hook's flex (Op 480) confirm it: a strip that reads outside the half-hard band, or an arm that takes a set, means it is not, and the hook is made from the H02 strip."],
   ["Programs", "`cam:pd_latch_hook`: pd-latch-hook-01-sheet (Setup 2), pd-latch-hook-02-former (Setup 4), pd-latch-hook-03-holes (Setup 7). The same spoil plate, 1 in parallels and vise seat serve all three."],
 ]
 
@@ -431,9 +432,9 @@ name = "Pin gauges"
 ref = "pin-gauges"
 
 [[tools]]
-id = "block-123"
-name = "1-2-3 block"
-ref = "blocks-123"
+id = "dial"
+name = "Dial indicator"
+ref = "dial-indicators"
 
 [[setups]]
 machine_kind = "other"
@@ -708,7 +709,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "If a reading is out in Op 330 and the first reading is {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}: the sheet is half hard but harder or softer than these dies were cut for. Log both readings. In this part's plan set `former_design_yield_mpa` to <324.5 − {{process.relation_yield_per_in_mpa:.0f}} × (the first reading − {{process.relation_tip_x_yd_mm:in.3dot}})>, post `cam:pd_latch_hook` again, and repeat Setups 1 to 5 for a new strip and a new pair. If the first reading is outside {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}: the sheet is not half hard; scrap the strip and make the hook from the C26000 H02 strip (McMaster-Carr 8859K86) by this traveler from Setup 1."
+instruction = "If only the length is out in Op 330: seat the strip's top end hard on the blade, press again, Op 330 again. If the first reading is out but {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}: the dies miss this half-hard sheet. Log both; set `former_design_yield_mpa` to <324.5 − {{process.relation_yield_per_in_mpa:.0f}} × (the first reading − {{process.relation_tip_x_yd_mm:in.3dot}})>, post `cam:pd_latch_hook` again, repeat Setups 1 to 5. Outside {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}: not half hard. Mike the H02 strip (McMaster-Carr 8859K86) as Op 10, saw {{process.blank_length_in:.2dot}} in off it (its 2 in width is the blank's), then Setups 2, 3 and 5; the die halves serve."
 
 [[setups]]
 machine_kind = "other"
@@ -740,9 +741,9 @@ instruction = "Push the base over the shank toward the moving jaw with a flat bl
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Measure: the setup's inspection line. Outside: the square's stock on the base's underside, its blade up the ear's outer face. Inside: the stock on the base's top face, the blade up the ear's inner face." },
+  { kind = "action", text = "Calipers: the ear's height, the base's length. Square, outside: stock on the base's underside, blade up the ear's outer face. Inside: stock on the base's top face, blade up the ear's inner face." },
   { kind = "check", text = "Each reading in its band and neither leaf enters." },
-  { kind = "stop", text = "If the inside leaf enters (bent short of square): press the base over a little more and check again. If the outside leaf enters (bent past square): open it a little by hand and check again. If either size is out of its band: scrap the hook; cut a new blank and repeat Setups 1 to 3, then this setup." },
+  { kind = "stop", text = "Inside leaf enters (short of square): press the base over a little more. Outside leaf enters (past square): open it a little by hand. Then check again. A size out of band: scrap; repeat Setups 1 to 3, then this setup." },
 ]
 
 [[setups]]
@@ -758,6 +759,14 @@ diagram = { file = "diagrams/holes.svg", alt = "From above, to scale: the hook's
 envelope = { x_span_mm = ["{{cad.base_end_length_mm}}"], y_span_mm = ["{{cad.side_edge_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.tape_stack_max_mm}}", "{{process.ear_height_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.holes_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_30_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_30_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.base_end_length_mm}}"], seat = "spoil plate", seat_mm = ["{{process.holes_plate_from_mm}}", "{{process.holes_plate_to_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "base", kind = "part", area_mm2 = "{{process.holes_bond_area_mm2}}", width_mm = "{{cad.side_edge_width_mm}}" }] } }
+inspection = [
+  "First article: a .128 pin in each hole; calipers from the ear's outer face to each pin's far side, less .064: near {{cad.screw_holes_x_near_min_in:.3dot}}–{{cad.screw_holes_x_near_max_in:.3dot}}, far {{cad.screw_holes_x_far_min_in:.3dot}}–{{cad.screw_holes_x_far_max_in:.3dot}}; from the base's low edge to each pin's far side, less .064: {{cad.screw_holes_y_min_in:.3dot}}–{{cad.screw_holes_y_max_in:.3dot}}.",
+]
+gauge_checks = [
+  { gauge = "calipers", band_mm = "{{cad.screw_holes_x_near_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.screw_holes_x_far_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.screw_holes_y_band_mm}}" },
+]
 
 [[setups.operations]]
 instruction = "Spoil plate in the vise as Op 60 seats it; degrease the plate top and the base's underside; tape the plate under the hook's place (one strip) and the base's underside, trimmed flush. Mark on the plate's tape the ear's outer face line {{process.holes_ear_x_on_plate_mm:in.2dot}} from the plate's left end and the base's edge line {{process.holes_base_from_jaw_mm:in.2dot}} off the fixed jaw."
@@ -795,15 +804,15 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Plate out; free the base with the blade under the tape; peel it. Deburr each hole both faces, the countersink turned by hand: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max." },
-  { kind = "check", text = "Holes {{cad.screw_holes_dia_min_in:.3dot}}–{{cad.screw_holes_dia_max_in:.3dot}}: .128 pin in, .133 out. Each hole's edge .060 min from the base's long edges and end, calipers." },
-  { kind = "stop", text = "If a hole is out: scrap the hook; repeat Setups 1 to 3, 6 and 7." },
+  { kind = "action", text = "Free the base with the blade under the tape; peel it. Deburr each hole both faces by hand with the countersink: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max." },
+  { kind = "check", text = "Holes {{cad.screw_holes_dia_min_in:.3dot}}–{{cad.screw_holes_dia_max_in:.3dot}}: .128 pin in, .133 out; places per the inspection line; edges .060 min from the base's edges." },
+  { kind = "stop", text = "If out: scrap the hook; repeat Setups 1 to 3, 6 and 7." },
 ]
 
 [[setups]]
 machine_kind = "other"
 title = "Vise, spindle off: press the roll and the tab; check the hook; the temper trial"
-uses = ["square", "block-123"]
+uses = ["square", "dial"]
 machine = "PM-30MV vise, spindle off"
 indexing = "none"
 envelope = "other"
@@ -836,13 +845,14 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "Temper trial. Grip the base flat between two wood blocks in the bench vise, the arm free, and grip a 1-2-3 block in the same jaws beside them on the far face's side, its 3 in edge standing along the arm past the mark: the vise holds block and hook together. Mark the arm's far face (the straight's face that looks away from the ear's side) {{cad.far_face_y_nominal_in:.2f}} below the base's low edge. Butt the calipers' end on the 1-2-3 block, the depth rod square to the straight at the mark; read it, then set the rod {{process.flex_worst_in:.3dot}} shorter."
+instruction = "Temper trial. Grip the base flat in the vise with its bend just past the jaws' end, so the ear and the arm hang clear beside the vise. Mark the arm's far face (the straight's face that looks away from the ear's side) {{cad.far_face_y_nominal_in:.2f}} below the base's low edge. Dial indicator on its magnetic base on the table past the vise's end, the plunger square to the far face at the mark, preloaded about .05; zero the dial."
+diagram = { file = "diagrams/temper.svg", alt = "From the operator's side, to scale: the hook's base gripped in the vise, its bend just past the jaws' end, the ear and arm hanging edge-on; the dial indicator on its magnetic base on the table, its plunger on the arm's far face at the mark 2.77 below the base's low edge; the push toward it arrowed." }
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Push the arm at the mark toward the block until the far face meets the rod's end; hold one second; let go. Take the hook out and read the ear's face to the tab's far point again, as Op 460 does." },
-  { kind = "check", text = "The reading is within .002 of the one written down: the arm came back." },
-  { kind = "stop", text = "If it moved more: the sheet takes a set, so it is not half hard. Scrap the hook; order C26000 H02 strip, .032 x 2 x 12 in (McMaster-Carr 8859K86), and make the hook from it by this traveler from Setup 1." },
+  { kind = "action", text = "Push the arm at the mark, a finger beside the plunger, until the dial reads {{process.flex_worst_in:.3dot}} more; hold one second; let go." },
+  { kind = "check", text = "The dial comes back within .002 of zero: the arm took no set." },
+  { kind = "stop", text = "If it stays out more: the sheet takes a set, so it is not half hard. Scrap the hook; use the C26000 H02 strip (McMaster-Carr 8859K86) as Op 340 says: a {{process.blank_length_in:.2dot}} in length, then Setups 2, 3 and 5 to 8." },
 ]
 
 [[setups.operations]]
