@@ -195,6 +195,18 @@ def test_the_over_pins_size_sets_the_depth() -> None:
     assert TIPS["pin_dia_mm"] / IN == pytest.approx(0.047, abs=1e-4)
 
 
+def test_x0_is_set_from_the_bars_shoulder() -> None:
+    probe = P["probe_radius_mm"] / IN
+    ball = 0.0625  # the 1/8 ball's true radius (cnc.toml cnc.touch-probe)
+    assert P["shoulder_to_north_in"] == pytest.approx(P["z_bar_in"] - P["z_north_in"], abs=1e-4)
+    assert P["x_probe_set_in"] == pytest.approx(-P["shoulder_to_north_in"] + probe, abs=1e-4)
+    # A leaves' face is too narrow a ring for the ball; the shoulder's ring
+    # takes it: clear of the chuck stub, under the bar's outside.
+    face_ring = (P["leaves_aim_in"] - P["stem_aim_in"]) / 2
+    assert face_ring < ball
+    assert P["leaves_aim_in"] / 2 + ball < P["probe_over_axis_in"] < P["bar_dia_mm"] / IN / 2 - ball
+
+
 def test_the_index_is_the_heads() -> None:
     head = SHOP["machines"]["bs-0"]
     assert MILL["indexing"]["positions"] == spec.TEETH == 6

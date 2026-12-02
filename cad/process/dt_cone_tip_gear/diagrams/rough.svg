@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" width="100" height="50"><rect class="paper" x="0" y="0" width="100" height="50"/><text class="title" x="5" y="20">rough</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 220 px/in, from above: the AR tool's point at Ø.180 turning toward the chuck; the bar left Ø.625 past Z-1.90 and the dead centre in the tail end; the material the passes take off shaded. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Op 50: rough to Ø{{process.rough_dia_in:.3dot}} from Z0 to Z-{{process.z_bar_in:.2dot}} (to scale, 220 px/in)</text>
+  <rect class="part-kept" x="-10.00" y="146.25" width="242.00" height="137.50"/>
+  <rect class="part-kept" x="232.00" y="195.20" width="418.00" height="39.60"/>
+  <rect class="part-removed" x="232.00" y="146.25" width="418.00" height="48.95"/>
+  <rect class="part-removed" x="232.00" y="234.80" width="418.00" height="48.95"/>
+  <rect class="clamp" x="122.00" y="80.25" width="77.00" height="66.00"/>
+  <rect class="clamp" x="122.00" y="283.75" width="77.00" height="66.00"/>
+  <rect class="fixture-vise" x="67.00" y="50.00" width="55.00" height="330.00"/>
+  <line class="centre-line" x1="57.00" y1="215.00" x2="848.00" y2="215.00"/>
+  <path class="fixture-support" d="M642.30 215.00L672.00 193.00L837.00 193.00L837.00 237.00L672.00 237.00Z"/>
+  <path class="cutter" d="M408.00 234.80L463.00 248.00L463.00 413.00L419.00 413.00Z"/>
+  <line class="arrow" x1="402.00" y1="347.00" x2="338.00" y2="347.00"/>
+  <text class="label" x="333.0" y="351.0" text-anchor="end">feed toward the chuck</text>
+  <line class="datum" x1="650.00" y1="90.00" x2="650.00" y2="330.00"/>
+  <text class="datum-label" x="654.0" y="102.0">Z0</text>
+  <text class="label" x="250.0" y="80.0">taken off: Ø.625 to Ø{{process.rough_dia_in:.3dot}}</text>
+  <line class="leader" x1="252.00" y1="85.00" x2="518.00" y2="152.25"/>
+  <circle class="leader-dot" cx="518.00" cy="152.25" r="2.00"/>
+  <text class="label" x="620.0" y="400.0">AR tool</text>
+  <line class="leader" x1="622.00" y1="386.00" x2="441.00" y2="325.00"/>
+  <circle class="leader-dot" cx="441.00" cy="325.00" r="2.00"/>
+</svg>
