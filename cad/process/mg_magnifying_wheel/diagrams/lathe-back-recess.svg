@@ -8,6 +8,7 @@
   <path class="part-removed" d="M400.00 159.50L400.00 321.84L387.65 321.84L387.65 159.50Z"/>
   <line class="centre-line" x1="175.00" y1="62.00" x2="550.00" y2="62.00"/>
   <path class="cutter" d="M387.65 321.84L444.65 318.84L567.65 318.84L567.65 267.84L419.15 267.84Z"/>
+  <line class="arrow" x1="467.50" y1="204.50" x2="467.50" y2="257.00"/>
   <line class="datum" x1="400.00" y1="30.00" x2="400.00" y2="58.00"/>
   <text class="datum-label" x="406" y="44">Z0 the hub's back face</text>
   <text class="label" x="455" y="110">boss left Ø{{process.recess_end_dia_in:.2dot}}: turned next (Op 90)</text>

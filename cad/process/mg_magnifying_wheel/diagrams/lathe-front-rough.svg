@@ -4,11 +4,12 @@
   <text class="title" x="20" y="22">Setup 3, Op 170: the front roughed in two steps, then the two faces finished (half section, to scale)</text>
   <path class="fixture-vise" d="M227.50 50.00L227.50 436.00L164.50 436.00L171.50 397.40L164.50 358.80L171.50 320.20L164.50 281.60L171.50 243.00L164.50 204.40L171.50 165.80L164.50 127.20L171.50 88.60L164.50 50.00Z"/>
   <rect class="clamp" x="227.50" y="364.03" width="89.52" height="60.00"/>
-  <rect class="fixture-support" x="272.02" y="357.27" width="45.00" height="6.75"/>
+  <rect class="part-rest" x="272.02" y="357.27" width="45.00" height="6.75"/>
   <path class="part-kept" d="M400.00 76.13L400.00 101.00L346.86 101.00L346.86 152.00L333.55 152.00L333.55 320.00L332.02 320.00L332.02 357.27L312.00 357.27L308.39 351.95L304.79 357.27L284.77 357.27L284.77 321.84L296.59 321.84L296.59 150.59L284.25 150.59L284.25 76.13L400.00 76.13Z"/>
   <path class="part-removed" d="M416.50 62.00L416.50 320.00L333.55 320.00L333.55 152.00L346.86 152.00L346.86 101.00L400.00 101.00L400.00 62.00Z"/>
   <line class="centre-line" x1="175.00" y1="62.00" x2="550.00" y2="62.00"/>
   <path class="cutter" d="M346.86 101.00L349.86 158.00L349.86 236.00L400.86 236.00L400.86 132.50Z"/>
+  <line class="arrow" x1="448.00" y1="204.50" x2="425.50" y2="204.50"/>
   <line class="datum" x1="400.00" y1="30.00" x2="400.00" y2="58.00"/>
   <text class="datum-label" x="406" y="44">Z0 the spigot's face</text>
   <text class="label" x="455" y="110">AR: the spigot's face, then</text>

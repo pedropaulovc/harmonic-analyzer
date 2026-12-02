@@ -554,12 +554,13 @@ drilling = "none"
 sizing = "other"
 instruction = "The sharp-nose tool, touched on the spigot and on the boss face: clean the spigot's root into the corner, R{{process.root_radius_max_in:.3dot}} max, taking nothing off the spigot or the boss face. Try drum MHA-MG-10 on the spigot: it seats flat on the boss face all round."
 settings = "lathe-sharp-nose-1018"
+diagram = { file = "diagrams/lathe-front-root.svg", alt = "To scale, a half section on the axis: the sharp-nose tool's point in the corner between the spigot and the boss face, cleaning the spigot's root." }
 feed = "carriage and cross-slide handwheels, light"
 cut_diameter_mm = 12.7
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Out of the chuck: read the hub from its back face to the spigot's face with the calipers, and mike the spokes' thickness through both recesses at three places (the calipers' jaws seat on the rim's faces, not on the spokes)."
+instruction = "Out of the chuck: read the hub from its back face to the spigot's face with the calipers. Mike the spokes' thickness at three places, the micrometer's anvils on the two recesses' floors (calipers would bridge onto the rim's faces)."
 inspection = "Hub length {{cad.spigot_face_length_min_in:.3dot}}–{{cad.spigot_face_length_max_in:.3dot}}, calipers. Spokes {{cad.spokes_thickness_min_in:.2dot}}–{{cad.spokes_thickness_max_in:.2dot}} thick, micrometer."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.spigot_face_length_band_mm}}" },

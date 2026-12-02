@@ -4,7 +4,7 @@
   <text class="title" x="20" y="22">Setup 3, Op 140: the wheel in the 4-jaw, the rim's front face indicated (half section, to scale)</text>
   <path class="fixture-vise" d="M227.50 50.00L227.50 436.00L164.50 436.00L171.50 397.40L164.50 358.80L171.50 320.20L164.50 281.60L171.50 243.00L164.50 204.40L171.50 165.80L164.50 127.20L171.50 88.60L164.50 50.00Z"/>
   <rect class="clamp" x="227.50" y="364.03" width="89.52" height="60.00"/>
-  <rect class="fixture-support" x="272.02" y="357.27" width="45.00" height="6.75"/>
+  <rect class="part-rest" x="272.02" y="357.27" width="45.00" height="6.75"/>
   <path class="part-kept" d="M419.20 76.13L419.20 362.00L351.75 362.00L351.75 357.27L348.89 357.27L348.89 318.50L332.02 318.50L332.02 357.27L312.00 357.27L308.39 351.95L304.79 357.27L284.77 357.27L284.77 321.84L296.59 321.84L296.59 150.59L284.25 150.59L284.25 76.13L419.20 76.13Z"/>
   <line class="centre-line" x1="175.00" y1="62.00" x2="550.00" y2="62.00"/>
   <circle class="cutter" cx="333.82" cy="339.50" r="3.00"/>
