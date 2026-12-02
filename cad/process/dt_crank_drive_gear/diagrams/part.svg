@@ -4,7 +4,7 @@
   <text class="title" x="20" y="22">Setup 1, Op 70: the P1 blade parts down to the Ø1.30 neck (to scale, 70 px/in)</text>
   <line class="centre-line" x1="150" y1="190" x2="453" y2="190"/>
   <path class="part-kept" d="M330 85L361.5 85L361.5 92.49L393 92.49L393 287.51L361.5 287.51L361.5 295L330 295Z"/>
-  <path class="hidden" d="M330 85L253 85L253 295L330 295"/>
+  <rect class="part-rest" x="253" y="85" width="77" height="210"/>
   <rect class="part-removed" x="367.62" y="235.5" width="4.38" height="52.01"/>
   <rect class="part-removed" x="367.62" y="92.49" width="4.38" height="52.01"/>
   <line class="hidden" x1="351" y1="176.84" x2="393" y2="176.84"/>

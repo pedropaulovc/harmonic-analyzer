@@ -135,6 +135,7 @@ width_rough_over_in = 0.003
 # sin .208340, tan .213013). In the cutter's plane the faces stand
 # .2617 / cos apart; X0 the chamfered face there.
 tilt_deg = 12.0
+tilt_tol_deg = 1.0             # the drawing's tooth-line band, ± (tips.inclination_deg)
 x_cross_in = -0.0716            # the crossing: .07 / cos behind the chamfered face
 x_north_in = -0.2676            # the parted face: .2617 / cos behind it
 x_start_in = -0.33              # the Y entry, .0624 behind the parted face
@@ -459,6 +460,10 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.tips_dia_mm}}",
 
 [[setups.operations]]
 cut_kind = "other"
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
 instruction = "Before chucking: file the neck's sawn stub down near the parted face. Mike the blank across its faces at the rim, outside the stub: write L."
 
 [[setups.operations]]
@@ -519,7 +524,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 64 }
 holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. The blank on its seat over the key: parted face on the shoulder, chamfered face against the Ø{{process.collar_dia_in:.2dot}} collar MHA-DT-03-TL-04, the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb, dry: clamped across its whole width, the rim {{process.rim_past_collar_in:.2dot}} past the collar. No tail centre. The head's spindle locked for every cut."
-datum = "Program dt-crank-drive-gear-01-teeth (`cam:dt_crank_drive_gear`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the chamfered face at the cutter's height, +X toward the tail (Op 180); Z0 the cutter's central plane where it crosses the gear's axis .07 from the chamfered face (Op 200); Y0 the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the blank's outside, +Y into the blank (Op 210)."
+datum = "Program dt-crank-drive-gear-01-teeth (`cam:dt_crank_drive_gear`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the chamfered face at the cutter's height, +X toward the tail (Op 180); Z0 the cutter's central plane where it crosses the gear's axis {{cad.tips_crossing_nominal_mm:in.2dot}} from the chamfered face (Op 200); Y0 the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the blank's outside, +Y into the blank (Op 210)."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-drive-gear-01-teeth, to scale. From the front: the head's 3-jaw tilted 12°, the arbor, the blank on it against the collar and nut, the cutter's edge at the axis's height. From above: the cutter on the operator's side at its Y entry behind the parted face, the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}", "{{process.rim_over_plane_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -552,7 +557,7 @@ tool = "probe"
 drilling = "none"
 sizing = "other"
 instruction = "Raise the ball clear above the grip; `G0 Y0`: over its crest. `G91 G0 X-{{process.check_dx_in:.4dot}}`, `G90`: back beside the jaws. Touch the crest downward: `G10 L20 P1 Z0`. `G91 G0 Z.2000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`; touch the crest downward again; read DRO Z."
-inspection = "DRO Z {{process.check_dz_min_in:.3dot}}–{{process.check_dz_max_in:.3dot}}: the head stands at {{process.tilt_deg:g}}° within the drawing's 1°. Not: unlock the swivel, tap the nose up for a low reading (down for a high one), lock; this op again."
+inspection = "DRO Z {{process.check_dz_min_in:.3dot}}–{{process.check_dz_max_in:.3dot}}: the head stands at {{process.tilt_deg:g}}° within the drawing's {{process.tilt_tol_deg:g}}°. Not: unlock the swivel, tap the nose up for a low reading (down for a high one), lock; this op again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -600,7 +605,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-crank-drive-gear-01-teeth (set {{process.cutter_rpm:g}}): one space a run (rough, finish), ending spindle stopped, the cutter clear at Y{{process.y_index_in:.4dot}}. Then: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}: calipers'' knife edges over 7 teeth, square to the teeth (the jaws leaning {{process.tilt_deg:g}}° to the faces), rocked for the least reading: W (about .8383: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
+instruction = "Run dt-crank-drive-gear-01-teeth (set {{process.cutter_rpm:g}}): one space a run (rough, finish), ending spindle stopped, the cutter clear at Y{{process.y_index_in:.4dot}}. Then: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}: calipers' knife edges over 7 teeth, square to the teeth (the jaws leaning {{process.tilt_deg:g}}° to the faces), rocked for the least reading: W (about .8383: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
 inspection = "W {{cad.tips_span_min_in:.4dot}}–{{cad.tips_span_max_in:.4dot}}: carry on to space 64. Over: Op 230. Under: the teeth are thin; scrap, a new blank from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tips_span_band_mm}}" }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 16-hole circle with the sector arms taking in 11 holes: the pin moves from the first arm's hole to the second's, 10 spaces, then the arms are swung on." }
