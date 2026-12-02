@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 80 px/in, looking at the piece's wide face: the 4.75 x 2.25 piece standing on its tip end in the bench vise's soft jaws (jaws schematic, gripping the frame's two faces over its lowest .90; the lever lies inside the bar's faces, clear of them), the rod upright; the window (.53 either side of the rod's axis, from .53 behind the hub's axis to 3.70 along the rod) with the lever hanging in it on its tabs (.12 wide): the back tab over the hub, the tip tab under the rod's tip, and the two side tabs at 1.57 from the hub's axis (process.mid_tab_station_mm), from the rod's sides to the window's walls. The hacksaw's blade seen end-on (1/2 in tall, .025 thick, drawn 3 px) passed through the window against the rod's right side, over the right side tab, teeth down. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Setup 4: the side tabs first, the piece on its tip end, the blade down the rod's side (to scale, 80 px/in)</text>
+  <rect class="part-waste" x="290" y="30" width="180" height="21.6"/>
+  <rect class="part-waste" x="290" y="390" width="180" height="20"/>
+  <rect class="part-waste" x="290" y="51.6" width="47.6" height="338.4"/>
+  <rect class="part-waste" x="422.4" y="51.6" width="47.6" height="338.4"/>
+  <rect class="clamp" x="270" y="338" width="220" height="80"/>
+  <text class="label-on-clamp" x="276" y="408">soft jaws on the frame's faces</text>
+  <rect class="part-kept" x="375.2" y="51.6" width="9.6" height="22"/>
+  <rect class="part-kept" x="375.2" y="365.2" width="9.6" height="24.8"/>
+  <rect class="part-kept" x="337.6" y="214.6" width="32.8" height="9.6"/>
+  <rect class="part-kept" x="389.6" y="214.6" width="32.8" height="9.6"/>
+  <rect class="part-kept" x="370.4" y="94" width="19.2" height="271.2"/>
+  <circle class="part-kept" cx="380" cy="94" r="20.4"/>
+  <circle class="holes" cx="380" cy="94" r="10.3"/>
+  <rect class="cutter" x="389.6" y="174.6" width="3" height="40"/>
+  <line class="arrow" x1="400" y1="168" x2="400" y2="208"/>
+  <text class="label" x="500" y="176">hacksaw blade, end-on, teeth down,</text>
+  <text class="label" x="500" y="192">its side on the rod: through each</text>
+  <text class="label" x="500" y="208">side tab close to the rod</text>
+  <line class="leader" x1="496" y1="188" x2="393" y2="190"/>
+  <circle class="leader-dot" cx="393" cy="190" r="2"/>
+  <text class="label" x="500" y="248">the other side tab: the same,</text>
+  <text class="label" x="500" y="264">the blade on the rod's left side</text>
+  <line class="leader" x1="496" y1="252" x2="354" y2="221"/>
+  <circle class="leader-dot" cx="354" cy="221" r="2"/>
+  <text class="label" x="40" y="96">back tab, over the hub: it and the</text>
+  <text class="label" x="40" y="112">tip tab sawn after, on edge F</text>
+  <line class="leader" x1="190" y1="92" x2="378" y2="62"/>
+  <circle class="leader-dot" cx="378" cy="62" r="2"/>
+  <text class="label" x="40" y="320">tip tab, behind the jaws (they</text>
+  <text class="label" x="40" y="336">touch only the frame's faces)</text>
+  <line class="leader" x1="230" y1="316" x2="378" y2="375"/>
+  <circle class="leader-dot" cx="378" cy="375" r="2"/>
+  <text class="label" x="40" y="210">the frame (waste)</text>
+  <line class="leader" x1="160" y1="206" x2="300" y2="160"/>
+  <circle class="leader-dot" cx="300" cy="160" r="2"/>
+  <text class="label" x="500" y="60">the lever, rod upright</text>
+  <line class="leader" x1="496" y1="56" x2="384" y2="140"/>
+  <circle class="leader-dot" cx="384" cy="140" r="2"/>
+</svg>

@@ -29,7 +29,7 @@
   <circle class="leader-dot" cx="544" cy="172.55" r="2"/>
   <text class="label" x="566" y="190">back tab: the lever</text>
   <text class="label" x="566" y="206">hangs on it and the</text>
-  <text class="label" x="566" y="222">tip's tab</text>
+  <text class="label" x="566" y="222">tip and side tabs</text>
   <line class="leader" x1="562" y1="186" x2="435" y2="183.39"/>
   <circle class="leader-dot" cx="435" cy="183.39" r="2"/>
   <text class="label" x="566" y="250">Z0: the stacks' top</text>

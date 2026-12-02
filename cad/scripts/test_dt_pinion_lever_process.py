@@ -206,6 +206,32 @@ def test_the_crest_arcs_sweep_the_walls_corner_over_the_rods_top(context, side) 
         assert c["a_end"] > max(b["a6"] for b in sides)
 
 
+@pytest.mark.parametrize("side", ["top", "crown"])
+def test_the_side_tabs_hold_the_rod_within_an_inch(context, side) -> None:
+    # Rule T9: every station on the rod within about 1 in of a support once
+    # the window is open. The supports: the back tab's root on the hub's
+    # back, the side tabs, the tip tab.
+    g, p = context["geometry"], PLAN["parameters"]
+    supports = [(-g["hub_r"], -g["hub_r"]),
+                (g["mid_y"] - g["tab_half_w"], g["mid_y"] + g["tab_half_w"]),
+                (g["tip_y"], g["tip_y"])]
+    for k in range(101):
+        y = g["hub_r"] + (g["tip_y"] - g["hub_r"]) * k / 100
+        near = min(max(0.0, a - y, y - b) for a, b in supports)
+        assert near <= p["support_reach_max_mm"] + 1e-9, y
+    # The ball's passes low on the rod's sides leave the side tabs and their
+    # stock; those high on it run through.
+    rb, stock = context["cutters"]["rb"], p["stock_mm"]
+    for key in ("rod_semi", "rod_finish"):
+        for pass_ in context["built"][f"{side}_{key}"]:
+            low = pass_["e_centre"] - rb < g["tab_half_t"] + stock
+            assert (pass_["skip"] is not None) == low, pass_
+            if low:
+                lo, hi = pass_["skip"]
+                assert lo < g["mid_y"] - g["tab_half_w"] - stock
+                assert hi > g["mid_y"] + g["tab_half_w"] + stock
+
+
 def test_the_owned_eighth_reaches_the_root() -> None:
     # The 1/8 in end mill's .500 of flutes reach the root's bottom from face
     # B (its shank, its own diameter, runs in the cut above them).
@@ -326,6 +352,12 @@ def _gap_to_lever(g: dict, side: str, x: float, y: float, e: float) -> float:
         dy = max(0.0, y0 - y, y - y1)
         de = max(0.0, abs(e) - g["tab_half_t"])
         gaps.append(math.hypot(dx, dy, de))
+    # The side tabs and their stock, across the window at mid_y (their
+    # stock is the ball's to keep off, so the gap is to the stock's face).
+    stock = g["tab_stock"]
+    dy = max(0.0, abs(y - g["mid_y"]) - g["tab_half_w"] - stock)
+    de = max(0.0, abs(e) - g["tab_half_t"] - stock)
+    gaps.append(math.hypot(dy, de) + stock)
     return min(gaps)
 
 
@@ -392,18 +424,24 @@ def test_the_ball_comes_down_onto_the_rod_at_the_plunge_feed(context, side) -> N
                 passes.append([])
             if passes:
                 passes[-1].append(line)
-        assert len(passes) == len(context["built"][key])
+        # A pass split at the side tabs comes down a second time past them.
+        built = context["built"][key]
+        assert len(passes) == sum(2 if b["skip"] else 1 for b in built)
+        segments = iter(passes)
         coming_down = 0
-        for built, moves in zip(context["built"][key], passes, strict=True):
-            if not built["to_tip"]:
-                continue
-            coming_down += 1
-            descents = [line for line in moves if line.startswith("G1 Z")]
-            assert descents[-1].endswith("F{plunge}"), descents
-            for line in descents[:-1]:
-                z = float(dict(_WORD.findall(line))["Z"])
-                tip = z - mouth if side == "crown" else z + mouth
-                assert tip >= cleared - TOL_MM, (key, line)
+        for pass_ in built:
+            first = next(segments)
+            down = ([first] if pass_["to_tip"] else []) + (
+                [next(segments)] if pass_["skip"] else []
+            )
+            for moves in down:
+                coming_down += 1
+                descents = [line for line in moves if line.startswith("G1 Z")]
+                assert descents[-1].endswith("F{plunge}"), descents
+                for line in descents[:-1]:
+                    z = float(dict(_WORD.findall(line))["Z"])
+                    tip = z - mouth if side == "crown" else z + mouth
+                    assert tip >= cleared - TOL_MM, (key, line)
         assert coming_down
 
 
@@ -579,6 +617,10 @@ def test_the_tip_face_beside_the_tab_is_cut_but_for_the_small_corner(
         ("rough_woc_mm", 5.1435, "rough_woc_mm"),
         ("tip_tab_step_mm", 0.433, "tip_tab_step_mm"),
         ("tip_station_mm", 106.0, "tip_station_mm"),
+        ("mid_tab_station_mm", 46.0, "mid_tab_station_mm"),
+        ("support_reach_max_mm", 20.0, "support_reach_max_mm"),
+        ("side_tab_stress_mpa", 150.0, "side_tab_stress_mpa"),
+        ("side_tab_yield_fraction_max", 0.4, "side_tab_yield_fraction_max"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:

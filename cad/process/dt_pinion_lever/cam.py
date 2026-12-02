@@ -22,8 +22,9 @@ Route (plan text in ``plan.toml``): the whole lever is milled out of a
 same edge at the fixed jaw in both setups. The rod lies along the bar, its
 axis .20 below the bar's top (the mouth face, kept as bought); the hub's
 axis runs through the bar's thickness. A window round the part is cleared
-from each face, so the part ends hanging on two tabs on the rod's axis
-plane: one behind the hub, one past the rod's tip. Mouth face up,
+from each face, so the part ends hanging on four tabs on the rod's axis
+plane: one behind the hub, one past the rod's tip and one each side of the
+rod at mid-length (the rod is never more than .88 from one). Mouth face up,
 dt-pinion-lever-01-top-rough clears the window to a ball's radius past the axis plane
 (passes of the 1/4 in end mill along the rod, each cut one way, a contour at
 .010 stock round the part at each level) and finishes the hub's wall and the
@@ -287,7 +288,8 @@ def ball_step(rb: float, radius: float, scallop: float) -> float:
 class Lever:
     """The lever's section at a height ``e`` on either side of the rod's axis
     plane: the hub's disc (the crown's above its rim on the crown side), the
-    rod's strip and the two tabs."""
+    rod's strip and the tabs: one behind the hub, one past the tip and one
+    each side of the rod at ``mid_y`` (to the window's walls)."""
 
     def __init__(self, g: dict[str, float]):
         self.g = g
@@ -323,7 +325,8 @@ class Lever:
     ):
         """The y intervals a cutter centre on the line ``x`` at height ``e``
         must keep out of: the part's section at ``e`` grown by ``grow``
-        (stock plus the cutter's radius), the tabs to the window's ends."""
+        (stock plus the cutter's radius), the tabs to the window's ends and,
+        beside the rod, to its walls."""
         g = self.g
         out = []
         hub = self.hub_reach(side, e)
@@ -336,6 +339,9 @@ class Lever:
         if self.tabs_at(e) and abs(x) < g["tab_half_w"] + grow:
             out.append((-back - grow, 0.0))
             out.append((g["tip_y"], front + grow))
+        if self.tabs_at(e):
+            gap = g["tab_half_w"] + grow
+            out.append((g["mid_y"] - gap, g["mid_y"] + gap))
         return out
 
 
@@ -486,8 +492,8 @@ def _outline(
     """The cutter-centre paths (radius ``r``), clockwise in model terms, round
     the part's section at height ``e`` grown by ``stock``: the hub's (or
     crown's) arc and, with ``rod``, the rod's sides and tip; split where a tab
-    stands. Without ``rod`` the hub's arc runs between where the cutter meets
-    the rod's sides."""
+    stands (each rod side also at the side tabs). Without ``rod`` the hub's
+    arc runs between where the cutter meets the rod's sides."""
     g = lever.g
     hub = lever.hub_reach(side, e)
     if hub <= 0.0:
@@ -528,13 +534,17 @@ def _outline(
             right = [("P", (tip_x, end_y + r * math.sin(angle)))]
         else:
             raise ValueError("the tip tab is as wide as the rod")
-        right += [
-            ("A", (side_x, end_y), (corner_x, end_y), True),
-            ("L", (side_x, meet)),
-            ("A", back, (0.0, 0.0), True),
-        ]
-        left = _mirror(right)
-        return [right, left] if tabs else [_join(right, left)]
+        right += [("A", (side_x, end_y), (corner_x, end_y), True)]
+        if not tabs:
+            right += [("L", (side_x, meet)), ("A", back, (0.0, 0.0), True)]
+            return [_join(right, _mirror(right))]
+        # Down the rod's side to the side tab, and on from its other side.
+        mid = g["mid_y"]
+        if not meet < mid - gap and mid + gap < end_y:
+            raise ValueError("the side tabs' cutter gap meets the hub or the tip")
+        right += [("L", (side_x, mid + gap))]
+        lower = [("P", (side_x, mid - gap)), ("L", (side_x, meet)), ("A", back, (0.0, 0.0), True)]
+        return [right, lower, _mirror(lower), _mirror(right)]
     start = (side_x, meet)
     if tabs:
         return [
@@ -786,8 +796,13 @@ def _ball_passes(
     standing over the rod, and the ball's side meets it before its tip
     reaches the rod; then at the plunge feed) and leaves into the air past
     the tip. The pass over the top
-    (the rod on both sides of the ball) runs toward the hub. Each then goes
-    straight up. Returns each pass's angle, centre, ends and way."""
+    (the rod on both sides of the ball) runs toward the hub. A pass whose
+    ball would come within the tabs' stock of the side tabs (low on the rod's
+    side) stops that short of them, goes straight up, over and comes down
+    past them (in the air to ``cleared``, then at the plunge feed: the
+    roughing's corner beside the tab stands there) and runs on. Each then
+    goes straight up. Returns each pass's angle, centre, ends, way and the
+    span along the rod it leaves at the side tabs (None if none)."""
     g = lever.g
     reach = g["rod_r"] + stock + rb
     n = math.ceil(math.pi / step - 1e-9)
@@ -799,14 +814,27 @@ def _ball_passes(
         e_c = reach * math.cos(phi)
         y_hub = math.sqrt((g["hub_r"] + stock + rb) ** 2 - x_c * x_c) + BALL_SHORT_MM
         to_tip = abs(x_c) > 1e-9 and (w.along_x(-x_c) > 0.0) != w.flip
+        # The side tabs and their stock: a slab |e| <= tab_half_t + stock
+        # across the window, tab_half_w + stock each way along the rod.
+        above = e_c - g["tab_half_t"] - g["tab_stock"]
+        skip = None
+        if above < rb:
+            ry = math.sqrt(rb * rb - above * above) if above > 0.0 else rb
+            half = g["tab_half_w"] + g["tab_stock"] + ry
+            skip = (g["mid_y"] - half, g["mid_y"] + half)
+        start, end = (y_hub, y_tip) if to_tip else (y_tip, y_hub)
+        w.over(x_c, start)
         if to_tip:
-            w.over(x_c, y_hub)
             w.down(e_c - rb, cleared)
-            w.line(x_c, y_tip)
         else:
-            w.over(x_c, y_tip)
             w.down(e_c - rb)
-            w.line(x_c, y_hub)
+        if skip is not None:
+            near, far = skip if to_tip else skip[::-1]
+            w.line(x_c, near)
+            w.up()
+            w.over(x_c, far)
+            w.down(e_c - rb, cleared)
+        w.line(x_c, end)
         w.up()
         out.append(
             {
@@ -816,6 +844,7 @@ def _ball_passes(
                 "y_tip": y_tip,
                 "y_hub": y_hub,
                 "to_tip": to_tip,
+                "skip": skip,
             }
         )
     return out
@@ -1108,6 +1137,19 @@ def context(
         raise ValueError(
             f"a tab's corner stands {corner:.3f} off the rod's axis, outside the rod"
         )
+    # The side tabs (both sides of the rod, the rod's axis plane, to the
+    # window's walls): where along the rod the two spans between supports
+    # are equal, the back tab's root on the hub's back (the hub is solid) to
+    # the side tabs and the side tabs to the tip tab; no station along the
+    # rod then stands more than half such a span from a support.
+    mid_y = (tip_y - hub_r) / 2
+    _agree(plan, "mid_tab_station_mm", mid_y)
+    span = (mid_y - tab_w / 2) + hub_r
+    if span / 2 > p["support_reach_max_mm"] + 1e-9:
+        raise ValueError(
+            f"a station on the rod stands {span / 2:.3f} from a tab, over "
+            "process.support_reach_max_mm"
+        )
     # The reference hole: in the frame's side, clear of the window and of
     # the moving jaw's parallels, which on the narrowest bar stand
     # bar_width_min_mm - half_width_mm from the hub's axis.
@@ -1130,6 +1172,8 @@ def context(
         "crown_c": crown_c,
         "tab_half_w": tab_w / 2,
         "tab_half_t": tab_t / 2,
+        "tab_stock": stock,
+        "mid_y": mid_y,
     }
     lever = Lever(g)
 
@@ -1196,6 +1240,24 @@ def context(
     rpm6, feed6 = _setting(plan, shop, "window rough")
     plunge6 = p["plunge_feed_per_min_mm"]
     rpm_b, feed_b = _setting(plan, shop, "rod semi")
+    # The side tabs against the heaviest cut on the rod once Setup 3 frees
+    # it: the ball's semi-finishing pass, one roughing step deep at its chip
+    # load (2 flutes), the whole force on the two side tabs. Force: specific
+    # cutting force kc1 h^-mc times the chip's area. Across the rod the tabs
+    # pull or push end-on; up or down each is a beam fixed in the frame and
+    # held square at the rod (the two side tabs together), carrying half: its root
+    # bends at half the half-load times its length.
+    chip = feed_b / (rpm_b * 2)
+    force = p["kc1_mpa"] * chip ** -p["kc_mc"] * chip * step
+    tab_len = win_half - rod_r
+    inertia = tab_w * tab_t**3 / 12
+    tab_stress = (force / 2) * (tab_len / 2) * (tab_t / 2) / inertia
+    _agree(plan, "side_tab_stress_mpa", tab_stress)
+    if tab_stress > p["side_tab_yield_fraction_max"] * p["yield_mpa"]:
+        raise ValueError(
+            f"the side tabs bend at {tab_stress:.1f} MPa, over "
+            "process.side_tab_yield_fraction_max of process.yield_mpa"
+        )
     rpm5, feed5 = _setting(plan, shop, "root")
     scallop = p["scallop_max_mm"]
     rod_step = ball_step(rb, rod_r, scallop)
@@ -1561,6 +1623,15 @@ def context(
                     **band(w, -tab_t / 2, tab_t / 2),
                 }
             )
+        xs = sorted((w.xy(0.0, mid_y - tab_w / 2)[0], w.xy(0.0, mid_y + tab_w / 2)[0]))
+        boxes.append(
+            {
+                "name": "the side tabs",
+                "x": xs,
+                "y": [-win_half, win_half],
+                **band(w, -tab_t / 2, tab_t / 2),
+            }
+        )
         edges = _levels(rod_r, 0.0, p["keep_out_band_mm"])
         upper = rod_r
         xs = sorted((w.xy(0.0, 0.0)[0], w.xy(0.0, tip_y)[0]))
