@@ -23,10 +23,11 @@
 #   flat (1/4 end mill, measured by the tool setter) sweeps the D-flat across the
 #   boss in two passes, the wall straight at .590 from the rear face. The #8
 #   cutter is zeroed itself: Z from a tooth's flat side on the block, Y from
-#   a tooth tip on the tips (referred to the drawing's Ø.4528, so the plunge
-#   is the drawing's REF plunge whatever D is). pd-transgear-feed-pinion-02-
-#   teeth cuts one space a run, 12 runs; after 3, calipers read W over 2
-#   teeth against a blunder band; after 12, the .0625 pin in every space.
+#   a tooth tip on the tips (referred to the drawing's Ø.4528, so the depth
+#   of cut is the drawing's whatever D is; the band's middle, .0692, read on
+#   the Y DRO). pd-transgear-feed-pinion-02-teeth cuts one space a run, 12
+#   runs; after 3, calipers read W over 2 teeth against a sanity band; after
+#   12, the .0625 pin in every space.
 # - Setup 3, lathe, the dead centre in the bore's mouth: the blade plunges
 #   to a Ø.20 neck .02 past the rear face; the junior hacksaw cuts the neck.
 # - Setup 4, lathe, the tips in the jaws over paper: face the rear face to
@@ -42,8 +43,9 @@
 # the cutter); the #31 drill under the .1260 reamer (the placeholder's #32
 # left .010).
 #
-# The teeth's acceptance (owner rulings Q45 c and Q51 P4, 2026-12-02): the
-# drawing controls the depth of cut from the nominal tips, .0666-.0700, and
+# The teeth's acceptance (owner rulings Q45 c and Q51 option c, 2026-12-02):
+# the drawing controls the depth of cut from the nominal tips, .0684-.0700
+# (.0016: what the machine repeats to), and
 # prints the 2-tooth span as REF; the span exception RV-06 is gone. This
 # sheet sets the depth from the miked tips (Op 170) and reads it on the Y
 # DRO at each finish pass; the calipers' W is a sanity check only.
@@ -137,8 +139,8 @@ x_start_in = -0.972
 x_end_in = -0.452
 x_touch_y_in = -0.62
 od_nominal_in = 0.4528
-plunge_in = 0.0697
-rough_plunge_in = 0.0497
+plunge_in = 0.0692
+rough_plunge_in = 0.0492
 y_clear_in = -0.05
 y_index_in = -0.25
 leaf_in = 0.002
@@ -162,13 +164,13 @@ cutter_side_tir_mm = 0.0254
 #   axis): its edge .375 off the axis, the tips' radius .2264; the stub
 #   arbor's nut, under the cutter's centre, 1.5 off.
 # The span over 2 teeth moves 2 sin(π·2/12) = 1.0 times the depth: the REF
-# limits (.1515-.1523) widen to about .1550 at the .0666 depth. After space
+# limits (.1515-.1523) widen to about .1532 at the .0684 depth. After space
 # 3 the calipers read W against a sanity band round that.
 span_stop_space = 3
 span_check_min_in = 0.15
-span_check_max_in = 0.157
+span_check_max_in = 0.155
 span_check_min_mm = 3.81
-span_check_max_mm = 3.9878
+span_check_max_mm = 3.937
 # The D-flat (pd-transgear-feed-pinion-01-flat): the 1/4 end mill's end at
 # Z.1380 (the drawing's .138 from the axis), swept across Y in two passes:
 # its centre at X-.177 (the wall at X-.302: .590 from the rear face, inside
@@ -225,8 +227,8 @@ teeth_station_mm = 41.4
 flat_station_mm = 53.3
 cutter_dia_mm = 57.15
 space_width_mm = 2.5
-rough_plunge_mm = 1.262
-plunge_mm = 1.77
+rough_plunge_mm = 1.25
+plunge_mm = 1.758
 cutter_feed_mm_min = 38.1
 em_dia_mm = 6.35
 flat_depth_mm = 0.47

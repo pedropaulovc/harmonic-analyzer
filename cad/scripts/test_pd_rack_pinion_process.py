@@ -132,16 +132,18 @@ def test_context_refuses_a_plan_number_off_the_drawing(key, value) -> None:
         _context(plan)
 
 
-def test_the_plunge_lands_the_roots_on_the_specs_setting() -> None:
+def test_the_file_cuts_to_the_middle_of_the_drawings_depth() -> None:
     # Y0 is the tooth tip on the drawing's (largest) outside, so the root
-    # stands the REF plunge inside it whatever the turned D is: the spec's
-    # root at its radial setting.
+    # stands the file's plunge inside it whatever the turned D is: the middle
+    # of the drawing's depth of cut, and the deepest root on the spec's least.
     od = TIPS["nominal_dia"] / IN
     assert P["od_nominal_in"] == pytest.approx(od, abs=1e-4)
-    root = P["od_nominal_in"] / 2 - P["plunge_in"]
-    assert root == pytest.approx(TIPS["root_dia_ref_mm"] / IN / 2, abs=1e-4)
-    assert root >= spec.ROOT_DIA_MIN / IN / 2 - 1e-4
+    lo, hi = (v / IN for v in TIPS["plunge"])
+    assert P["plunge_in"] == pytest.approx((lo + hi) / 2, abs=1e-4)
+    assert od / 2 - hi >= spec.ROOT_DIA_MIN / IN / 2 - 1e-4
     assert P["rough_plunge_in"] == pytest.approx(P["plunge_in"] - 0.02, abs=1e-4)
+    assert P["plunge_mm"] == pytest.approx(P["plunge_in"] * IN, abs=1e-3)
+    assert P["rough_plunge_mm"] == pytest.approx(P["rough_plunge_in"] * IN, abs=1e-3)
 
 
 def test_the_arbor_clears_the_cutter_and_backs_the_web() -> None:
@@ -179,17 +181,19 @@ def test_the_arbors_deflection_is_the_plans() -> None:
     assert deflection <= P["arbor_deflection_in"]
 
 
-def test_the_depth_holds_the_drawings_span_and_the_check_brackets_it() -> None:
-    lo, hi = (v / IN for v in TIPS["span"])
+def test_the_calipers_sanity_band_brackets_the_span_over_the_depth_band() -> None:
+    # The span (REF) is the spec's at the REF plunge's ±.0004 setting window;
+    # it moves 2 sin(πN/z) per unit of depth, so across the drawing's depth
+    # band it reaches past the REF limits by that much.
+    lo, hi = (v / IN for v in TIPS["span_ref"])
     assert TIPS["span_teeth"] == spec.SPAN_TEETH == 17
-    assert P["span_check_min_in"] < lo < hi < P["span_check_max_in"]
+    sensitivity = 2 * math.sin(math.pi * spec.SPAN_TEETH / spec.TEETH)
+    ref = TIPS["plunge_ref_mm"] / IN
+    shallow, deep = (v / IN for v in TIPS["plunge"])
+    assert P["span_check_min_in"] < lo - sensitivity * max(0.0, deep - (ref + 0.0004))
+    assert P["span_check_max_in"] > hi + sensitivity * max(0.0, (ref - 0.0004) - shallow)
     assert P["span_check_min_mm"] == pytest.approx(P["span_check_min_in"] * IN, abs=1e-4)
     assert P["span_check_max_mm"] == pytest.approx(P["span_check_max_in"] * IN, abs=1e-4)
-    # A span changes 2 sin(πN/z) per unit of radial setting: the depth's
-    # doubt (the probe's R, the leaf, the axis's repeat, about .0005) moves
-    # it within half the drawing's band.
-    sensitivity = 2 * math.sin(math.pi * spec.SPAN_TEETH / spec.TEETH)
-    assert sensitivity * 0.0005 <= (hi - lo) / 2
 
 
 def test_the_index_is_the_heads() -> None:
