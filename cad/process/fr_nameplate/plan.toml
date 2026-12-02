@@ -257,7 +257,7 @@ ref = "aviation-snips-straight"
 
 [[tools]]
 id = "surface-plate"
-name = "Surface plate, 9 x 12 in or larger"
+name = "Surface plate"
 ref = "surface-plate"
 
 [[tools]]
@@ -287,7 +287,7 @@ ref = "black-alkyd-enamel"
 
 [[tools]]
 id = "swabs"
-name = "Cotton swabs, 3 in, paper stem"
+name = "Cotton swabs"
 ref = "cotton-swabs"
 
 [[tools]]
@@ -462,7 +462,7 @@ milling_cuts = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "While fr-nameplate-01-sheet runs, air blast the chips off as it goes; no flood or mist coolant and no water (the paper tape soaks and lets go)." },
+  { kind = "action", text = "The file cuts dry: no flood or mist coolant and no water (the paper tape soaks and lets go)." },
   { kind = "stop", text = "If the cut smokes or smells hot (CA softens with heat): Feed Hold; jog Z up clear and let the strip cool to a finger before running the file again." },
 ]
 
