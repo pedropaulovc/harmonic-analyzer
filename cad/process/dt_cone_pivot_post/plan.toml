@@ -448,7 +448,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.head_height_band_mm}}" },
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Shoulder short of {{cad.head_height_min_in:.2dot}}: face the top face again, .005 at a time, until it reads. Over {{cad.head_height_max_in:.2dot}}: face the shoulder back the same way. Head under {{cad.head_dia_min_in:.2dot}}: the body is scrap; start again from a new bar."
+instruction = "Over {{cad.head_height_max_in:.2dot}}: face the top face again, .005 at a time from the head's O.D. in to the spigot, until it reads. Short of {{cad.head_height_min_in:.2dot}}: face the shoulder back toward the chuck the same way, the head's Ø turned with it. Head under {{cad.head_dia_min_in:.2dot}}: the body is scrap; start again from a new bar."
 
 [[setups]]
 machine_kind = "lathe"
@@ -459,12 +459,12 @@ machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw over a brass shim wrap on {{process.grip_2_in:.2dot}} of the head from the top face (the top spigot back in the chuck), the shoulder {{process.shoulder_out_in:.2dot}} out of the jaw fronts and {{process.stickout_2_mm:in.2f}} in of bar out; the jaws closed firmly with the key."
-datum = "Z0 (carriage DRO) the head's shoulder, set by the AR tool on it (spindle stopped, a .002 feeler leaf between, DRO Z +.002); the foot face at Z-{{process.foot_face_z_in:.2dot}}. Cross-slide DRO in inch diameter mode."
+datum = "Z0 (carriage DRO) the head's shoulder plane, set from the bar's faced end (Op 100's calipers reading); the foot face at Z-{{process.foot_face_z_in:.2dot}}. Cross-slide DRO in inch diameter mode."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.head_dia_mm}}", stock_diameter_mm = "{{process.body_bar_dia_mm}}", stickout_mm = "{{process.stickout_2_mm}}", minimum_diameter_mm = "{{process.spigot_dia_mm}}", support = "tailstock" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: the DTI on the head's exposed {{process.shoulder_out_in:.2dot}} beside the jaws, the chuck turned by hand one turn. Then the AR tool's left side on the shoulder over a .002 feeler leaf, DRO Z +.002; take the leaf out."
+instruction = "Spindle stopped: the DTI on the head's exposed {{process.shoulder_out_in:.2dot}} beside the jaws, the chuck turned by hand one turn."
 inspection = "The head within .002 all round (0.05 mm on the lever indicator: the top centre hole on this chucking's axis, so the bores come out square to the foot face). Over: open the jaws, turn the post a third of a turn in them, close them and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }]
 
@@ -474,7 +474,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the bar's end to Z-{{process.foot_end_z_in:.2dot}}, to the centre with no pip."
+instruction = "Face the bar's end clean, to the centre with no pip. Calipers across the shoulder's ring (the head's step, facing the chuck) and the faced end; touch the AR tool on the end and set the DRO Z to minus that reading. Then face the end to Z-{{process.foot_end_z_in:.2dot}}."
 settings = "lathe-ar-gray-iron"
 power_feed = "cross"
 cut_diameter_mm = "{{process.body_bar_dia_mm}}"
@@ -495,7 +495,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough the body from the end to Z-.0100 in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.body_rough_in:.2dot}}; never past Z-.0100 (the shoulder face stays as Setup 2 left it)."
+instruction = "Rough the body from the end to Z-.0100 in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.body_rough_in:.2dot}}; never past Z-.0100 (the head's underside at Z0 is left for the finish pass)."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.body_bar_dia_mm}}"
@@ -757,7 +757,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cone_boss_bond_clearan
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over S1 less .0005: another light pass and mike again. Under S1 less .003: face that length off and turn the plug again from the rough stock behind it."
+instruction = "Over S1 less .0005: another light pass and mike again. Under S1 less .003: draw the bar out about .55 more, face it, rough another plug length to Ø{{process.plug_rough_in:.2dot}} and turn the plug again from Op 360's facing on."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -789,7 +789,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cone_boss_plug_length_ban
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A plug short: make it again from the bar."
+instruction = "A plug short: draw the bar out about .55 more, face it, rough another plug length to Ø{{process.plug_rough_in:.2dot}} and make that plug again as above."
 
 [[setups]]
 machine_kind = "lathe"
@@ -896,7 +896,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [0.889, 2.159] }]
 instruction = "A plug standing high: press it down at once with the clamp screw and read again; still high: push it out before the compound sets, clean both faces with the degreaser and bond it again."
 
 [[setups.operations]]
-instruction = "The sleeve: mark one end N. A thin coat of LOCTITE 638 round its side over the 1.7 from the N end (the length that sits in the cross-bore), none on the ends. Slide it into the cross-bore S end first with a quarter turn until the N end stands {{process.sleeve_proud_aim_in:.2dot}} past the head's rim line, read with the calipers' depth rod from the sleeve's end to the head's O.D. beside it (between the sleeve and the top face). Wipe off what squeezed out."
+instruction = "The sleeve: mark one end N; the other end is S. A thin coat of LOCTITE 638 round its side over the 1.7 from the N end (the length that sits in the cross-bore), none on the ends. Slide it into the cross-bore S end first with a quarter turn until the N end stands {{process.sleeve_proud_aim_in:.2dot}} past the head's rim line, read with the calipers' depth rod from the sleeve's end to the head's O.D. beside it (between the sleeve and the top face). Wipe off what squeezed out."
 inspection = "The N end {{process.sleeve_proud_min_in:.3dot}}–{{process.sleeve_proud_max_in:.3dot}} past the rim line."
 gauge_checks = [{ gauge = "calipers", band_mm = [0.3048, 1.1684] }]
 
@@ -1308,8 +1308,8 @@ speed_kind = "other"
 tool = "deburring-set"
 drilling = "none"
 sizing = "other"
-instruction = "Both journal bore rims and both crank bore rims: the RD16.5 90° countersink by hand, a few turns each, to a chamfer .003–.010 (Ø.445–.459 across, read with the calipers)."
-inspection = "Each rim's chamfer Ø.445–.459 across (journal bore: BREAK .003-.010 BOTH BORE RIMS)."
+instruction = "Both journal bore rims: the RD16.5 90° countersink by hand, a few turns each, to a chamfer .003–.010 (Ø.445–.459 across, read with the calipers)."
+inspection = "Each journal bore rim's chamfer Ø.445–.459 across (BREAK .003-.010 BOTH BORE RIMS)."
 gauge_checks = [{ gauge = "calipers", band_mm = [11.303, 11.659] }]
 
 [[setups.operations]]
@@ -1317,7 +1317,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Break every other edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the file's corner and the scraper, the counterbore mouths and the hole exits on the foot included; never lay the file flat on the foot, the pads' or the bosses' faces."
+instruction = "Break every other edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the file's corner and the scraper, the crank bore's rims (a light turn of the countersink), the counterbore mouths and the hole exits on the foot included; never lay the file flat on the foot, the pads' or the bosses' faces."
 
 [[setups.operations]]
 instruction = "The post on its foot on the surface plate. Height gauge: the crank bore's top and bottom at its mouth, the journal bore's the same; each bore's height is the mean of its two."
