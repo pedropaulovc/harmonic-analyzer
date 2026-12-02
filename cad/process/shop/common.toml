@@ -1063,6 +1063,9 @@ description = "1/16 in (.0620) 3-flute carbide downcut square end mill, .186 len
 short = "1/16 end mill"
 diameter_mm = 1.5748
 flute_length_mm = 4.7244
+# Centre cutting: Harvey's series page ("Variable Helix End Mills for Aluminum
+# Alloys - Square - Downcut", harveytool.com, read 2026-12-02: "center
+# cutting"), so the MHA-PD-14 sheet program may plunge it into waste.
 # Harvey's own speeds and feeds for the series (SF_896200, "Variable Helix End
 # Mills for Aluminum Alloys - Square - Downcut", harveyperformance.widen.net/
 # content/urxytgzfxb/pdf/SF_896200.pdf, read 2026-11-26), uncoated, Brass

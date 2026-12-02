@@ -334,3 +334,8 @@ kind = "spot_drill"
 status = "to_order"
 note = "Not owned: to buy. MHA-DT-11 drive-pin holes on the lathe (owner ruling 2026-11-22, option C2): spots each .0930 hole for the #43 drill; its Ø1/8 body and 2 in length let it stand 40 mm out of the headstock drill chuck past the Ø.375 stub, 2.24 mm from the cutter's axis."
 cite = ["Dixie Tool, Titan TC18708 (read 2026-11-22): 1/8 in solid carbide N/C spotting drill, 90°, 1/8 in shank, 1/4 in flute, 2.00 in overall: https://www.dixie-tool.com/drill-1-8-n-c-spot-90-deg-scarb-138686/"]
+
+[tools.drill-3-32]
+kind = "drill"
+status = "on_hand"
+note = "The 3/32 of the owned 115-piece index (1/16-1/2 by 64ths); its shank is the ear-bend mandrel of MHA-PD-14 pd-latch-hook (cad/process/pd_latch_hook/plan.toml), never cut with."
