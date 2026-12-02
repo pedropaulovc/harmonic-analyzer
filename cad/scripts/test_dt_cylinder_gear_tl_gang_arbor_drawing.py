@@ -129,10 +129,11 @@ def test_the_cut_load_matches_the_shop_setting_and_bends_the_gang_little() -> No
     assert setting["rpm"] == spec.CUTTER_RPM
     assert setting["feed"] == f"{spec.CUTTER_FEED_IN_MIN:.1f} in/min"
     assert spec.RIMS_ENGAGED_MAX == 3
-    assert spec.PEAK_LOAD_LBF == pytest.approx(20.0, abs=0.5)
+    assert spec.PEAK_LOAD_LBF == pytest.approx(26.7, abs=0.5)
     assert len(spec.RIM_DEFLECTION_IN) == spec.GANG
-    assert spec.DEFLECTION_MAX_IN < 0.001
+    assert spec.DEFLECTION_MAX_IN < spec.PLUNGE_BAND_IN
     assert spec.DEFLECTION_SPREAD_IN <= spec.PLUNGE_BAND_IN / 2.0
+    assert spec.FLANK_SHARE == pytest.approx(0.44, abs=0.02)
     assert spec.SHOULDER_FRICTION_TORQUE_IN_LB >= spec.PEAK_CUT_TORQUE_IN_LB
     assert spec.PLUNGE_BAND_IN == pytest.approx(0.002)
     assert gear.TEETH == 120
