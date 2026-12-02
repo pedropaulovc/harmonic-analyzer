@@ -1,7 +1,8 @@
 r"""Reproduction script: magnifying wheel (book ch. 21, pp. 50-53).
 
-A gray cast-iron spider: a turned Ø100 rim on six tapered cast spokes and a
-turned Ø30 hub boss. The boss carries an integral Ø.499 spigot on its front
+A steel spider machined from 4 in 1018 round (the original is a gray-iron
+casting): a turned Ø100 rim on six tapered spokes, left by milling the
+windows between them, and a turned Ø30 hub boss. The boss carries an integral Ø.499 spigot on its front
 (pen) side, on which the MHA-MG-10 brass drum is pressed. The lever wire wraps
 the drum, the pen wire runs in the rim's U-groove: the wire-centre radii
 49.2 / 9.85 give the wheel's 5x magnification. TIE 1 (lever wire) is an axial
@@ -62,7 +63,6 @@ from _drawing_marks import (
 )
 from _drawing_precision import _named_dimension, apply_drawing_precision
 from _drawing_prefix import set_dimension_prefix
-from _drawing_tolerances import set_dimension_symmetric_tolerance
 from _part_pmi import author_part_pmi
 from _visibility import blank_reference_geometry
 from _mg_wheel_rim_geometry import (
@@ -75,8 +75,6 @@ from _mg_wheel_rim_geometry import (
 )
 from mg_magnifying_wheel_geom import (
     BORE_DIA,
-    CAST_ROUND_R,
-    CAST_TOL,
     DRILL_POINT_DEG,
     HUB_BACK_Z,
     HUB_DIA,
@@ -106,10 +104,8 @@ from mg_magnifying_wheel_geom import (
     fillets_volume,
     side_meets_circle,
     spoke_half_width,
-    UNIT,
 )
 from mg_magnifying_wheel_spec import (
-    CAST_DIMENSIONS,
     DIAMETER_REFERENCE,
     DRAWING_DIMENSIONS,
     DRAWING_NOTES,
@@ -135,7 +131,7 @@ from mg_magnifying_wheel_spec import (
 from mg_wheel_bar_geom import WHEEL_BAR_Y as _YOKE_WHEEL_Y
 
 PART_NAME = "mg-magnifying-wheel"
-MATERIAL = "Gray Cast Iron"  # see _appearance.apply_material docstring
+MATERIAL = "Plain Carbon Steel"  # AISI 1018; see _appearance.apply_material
 
 # Wheel nominals live in mg_magnifying_wheel_geom (imported above).
 
@@ -229,17 +225,6 @@ V_RIM_FILLETS = (
 )
 if abs(V_HUB_FILLETS + V_RIM_FILLETS - fillets_volume()) > 1e-6:
     raise AssertionError("fillet gates do not sum to the geom's fillets_volume()")
-# Each R1 round removes a spandrel (1 - pi/4) R^2 swept about the axis at its
-# centroid, 0.2234 R in from the rim-bore corner (Pappus).
-_SPANDREL_OFFSET = (10.0 - 3.0 * math.pi) / (12.0 - 3.0 * math.pi) * CAST_ROUND_R
-V_ROUNDS = (
-    2
-    * (1.0 - math.pi / 4.0)
-    * CAST_ROUND_R**2
-    * 2.0
-    * math.pi
-    * (_RIM_IN_R + _SPANDREL_OFFSET)
-)
 # The U-groove: the band from its centre circle to the OD plus the round
 # bottom's half disc, each swept about the axis at its centroid (Pappus).
 _GROOVE_BAND = 2.0 * GROOVE_R * (_RIM_R - _GROOVE_CENTRE_R)
@@ -479,13 +464,12 @@ def _diameter_reference(adapter) -> list[tuple[str, str]]:
 
     A hidden sketch on SECTION_PLANE: the wheel axis as a centreline, and on
     each rim surface a construction witness REFERENCE_WITNESS_LEN long, the
-    OD's from the rim's back face, the rim bore's from the back rim-bore
-    round's tangent.  Each Ø is a diametric dimension from the axis to its
+    OD's and the rim bore's both from the rim's back face.  Each Ø is a diametric dimension from the axis to its
     witness's start, driven from the global its Front-plane circle is driven
     from, so the sketch restates the geometry and moves with it.  A third
     witness starts where the spokes' back face meets the rim bore, and
     SpokeFaceOffset locates it from the OD witness's start along the axis
-    (SPOKE_FACE_OFFSET): the part owns that size and its casting band, so A-A
+    (SPOKE_FACE_OFFSET): the part owns that size and its places, so A-A
     imports it like the spokes' thickness.  It adds no volume.
     """
     feature = DIAMETER_REFERENCE
@@ -498,7 +482,7 @@ def _diameter_reference(adapter) -> list[tuple[str, str]]:
     witnesses = (
         # (dimension, global, radius, model z of the witness start)
         ("RimOuterDiaDim", '"RimOuterDia"', _RIM_R, back),
-        ("RimInnerDiaDim", '"RimInnerDia"', _RIM_IN_R, back - CAST_ROUND_R),
+        ("RimInnerDiaDim", '"RimInnerDia"', _RIM_IN_R, back),
     )
     set_sketch_direct_db(adapter, True)
     axis = check(
@@ -1090,10 +1074,10 @@ def build(adapter) -> dict[str, str]:
     drive_jobs += _diameter_reference(adapter)
     drive_jobs += _spoke_reference(adapter)
 
-    # Cast fillets where each spoke side meets the boss (R.12) and the rim
-    # (R.16), picked mid-height on every junction edge, the edge the face view
-    # prints first; then the R.03 rounds on the rim bore's two edges, picked between
-    # the 0 and 60 deg spokes.
+    # Fillets where each spoke side meets the boss (R.12) and the rim
+    # (R.16), the corners the window end mill leaves, picked mid-height on
+    # every junction edge, the edge the face view prints first.  The rim
+    # bore's two edges stay square (the title block's edge break).
     _fillet(
         adapter,
         HUB_FILLET_R,
@@ -1113,18 +1097,6 @@ def build(adapter) -> dict[str, str]:
     )
     volume = volume_check(
         adapter, "rim fillets", volume + V_RIM_FILLETS, 0.02 * V_RIM_FILLETS
-    )
-    between = math.radians(180.0 / SPOKE_COUNT)
-    round_xy = [_RIM_IN_R * math.cos(between), _RIM_IN_R * math.sin(between)]
-    _fillet(
-        adapter,
-        CAST_ROUND_R,
-        [[*round_xy, RIM_AXIAL / 2.0], [*round_xy, -RIM_AXIAL / 2.0]],
-        "RimRounds",
-        "CastRoundR",
-    )
-    volume = volume_check(
-        adapter, "rim rounds", volume - V_ROUNDS, 0.02 * V_ROUNDS
     )
 
     # Pen-wire U-groove, revolve-cut in A-A's plane (_profile_mapper): two
@@ -1365,7 +1337,7 @@ def build(adapter) -> dict[str, str]:
     volume = volume_check(adapter, "tie 2", volume - V_TIE2, 0.05 * V_TIE2)
 
     apply_material(adapter, MATERIAL)
-    # Black-painted casting (p.51 photo); the brass drum is its own part.
+    # Black-painted spider (p.51 photo); the brass drum is its own part.
     apply_color(adapter, PANEL_BLACK)
 
     # The rim OD (book-annotated Ø100) and the boss Ø at its back face.
@@ -1422,14 +1394,8 @@ def build(adapter) -> dict[str, str]:
     # fits (mg_magnifying_wheel_spec.REFERENCE_DIMENSIONS): no band.  The
     # boss Ø rides the title block (mg_magnifying_wheel_geom.HUB_DIA), and so
     # do the hub's overall (fit audit MHA-MG-05.hub_length), the spigot
-    # length and the groove's R and bottom Ø at .XXX.  The bands are
-    # millimetres; UNIT prints them in inches.
-    # The as-cast sizes carry the casting band (mg_magnifying_wheel_spec).
-    for feature_name, dimension_names in CAST_DIMENSIONS.items():
-        for dimension_name in sorted(dimension_names):
-            set_dimension_symmetric_tolerance(
-                adapter, feature_name, dimension_name, CAST_TOL, display_unit=UNIT
-            )
+    # length and the groove's R and bottom Ø at .XXX.  The milled spokes,
+    # fillets, rim bore and web plane ride it at .XX: no band on the model.
     # The tie holes are drilled: the title block's DRILLED HOLES row governs
     # their size, and TIE 1's radius rides the title block's .XX.
     apply_drawing_precision(adapter, DRAWING_PRECISION)

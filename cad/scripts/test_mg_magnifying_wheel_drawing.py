@@ -75,9 +75,10 @@ def test_every_marked_dimension_has_model_places() -> None:
         for name, digits in names.items()
     }
     # The spigot and the bore are matched fits: a reference nominal, the
-    # acceptance on the callout.  The web's plane, cast, prints .61 +/-.03.
+    # acceptance on the callout.  The web's plane prints .61 on the title
+    # block's .XX row.
     assert spec.REFERENCE_DIMENSIONS == {"SpigotDia", "BoreDiaDim"}
-    print_shift = 0.03 * 25.4 + abs(-0.61 * 25.4 - geom.HUB_FRONT_Z)
+    print_shift = 0.01 * 25.4 + abs(-0.61 * 25.4 - geom.HUB_FRONT_Z)
     route_gaps = sh_vn_music_wire_lever_geom.run_gaps(
         sh_vn_music_wire_lever_geom.WIRE_START, sh_vn_music_wire_lever_geom.WIRE_END
     )
@@ -89,11 +90,12 @@ def test_every_marked_dimension_has_model_places() -> None:
 def test_tight_bands_sit_on_the_model_dimensions() -> None:
     # The boss Ø and TIE 1's two coordinates ride the title block's .XX: the
     # boss is sized for TIE 1's wall, so none carries a band of its own.
-    assert model_toleranced_dimensions(part) == {
-        ("feature_name", "dimension_name"): "CAST_TOL",
-    }
-    # The as-cast sizes carry the explicit +/-.03 casting band.
-    assert geom.CAST_TOL == pytest.approx(0.03 * 25.4)
+    # Machined from bar (owner ruling 2026-12-01), the spokes, fillets, rim
+    # bore and web plane ride it too: no model dimension carries a band, and
+    # the casting's +/-.03 is gone.
+    assert model_toleranced_dimensions(part) == {}
+    assert not hasattr(geom, "CAST_TOL")
+    assert not hasattr(mg_magnifying_wheel_spec, "CAST_DIMENSIONS")
     precision = mg_magnifying_wheel_spec.DRAWING_PRECISION
     assert precision["HubProfile"]["HubDia"] == 2
     tie1 = precision["Tie1Profile"]
@@ -126,8 +128,8 @@ def test_walls_and_groove_hold_at_the_printed_bands() -> None:
     assert spec.WALLS["tie1_to_bore"] == pytest.approx(
         tie1_r - offset - tie1_r_max - mg_magnifying_wheel_spec.WHEEL_BORE_MAX / 2.0
     )
-    # The cast spokes, fillets and rim bore at their +/-.03 casting band.
-    assert spec.WALLS["tie2_to_rim_fillet"] == pytest.approx(2.6006, abs=1e-3)
+    # The milled spokes, fillets and rim bore at the title block's +/-.01.
+    assert spec.WALLS["tie2_to_rim_fillet"] == pytest.approx(3.6803, abs=1e-3)
     assert spec.WALLS["tie1_to_hub_fillet"] >= spec.MIN_WALL
     # TIE 1 stands outboard of the drum it sits behind: its smallest
     # drum-side mouth, the #50, at its worst offset, still opens a wire
@@ -140,11 +142,21 @@ def test_walls_and_groove_hold_at_the_printed_bands() -> None:
     # 8 o'clock seen from the front, midway between two spokes.
     assert geom.TIE1_CLOCK_DEG == pytest.approx(-150.0, abs=0.1)
     # TIE 2 breaks into the bore at mid-width: its ligament ends at the
-    # rim-bore rounds, R.03 MAX (no model band), on a rim .31 wide at .XX.
-    assert spec.WALLS["tie2_to_rim_faces"] == pytest.approx(2.4599, abs=1e-3)
-    assert geom.CAST_ROUND_R == pytest.approx(0.03 * inch)
-    assert not hasattr(geom, "CAST_ROUND_BAND")
-    assert spec.ROUND_TEXT_SUFFIX == " MAX"
+    # rim-bore edges' break, the title block's .010 at most, on a rim .31
+    # wide at .XX.  The casting's R.03 MAX rounds are gone with the casting.
+    assert spec.WALLS["tie2_to_rim_faces"] == pytest.approx(
+        (0.31 - 0.01) * inch / 2.0
+        - 0.010 * inch
+        - (0.040 + 0.004) * inch / 2.0
+        - (rim.GROOVE_BOTTOM_DIA + 0.005 * inch - (3.46 - 0.01) * inch)
+        / 2.0
+        * math.tan(math.radians(0.3)),
+        abs=1e-3,
+    )
+    assert spec.WALLS["tie2_to_rim_faces"] == pytest.approx(2.9692, abs=1e-3)
+    assert not hasattr(geom, "CAST_ROUND_R")
+    assert "rim bore round" not in spec.DRAWING_REFERENCE_PRECISION
+    assert not hasattr(drawing, "ROUND_CALLOUT")
     # The fits' worst pair: the smallest spigot (.500 drilled drum bore less
     # the .0025 bond clearance) over the largest bore (.1877 pin + .0017).
     assert spec.WALLS["spigot_to_bore"] == pytest.approx((0.4975 - 0.1894) * inch / 2.0)
@@ -422,8 +434,7 @@ def test_linked_notes_specify_the_fits_the_ties_and_the_angle_the_spokes() -> No
     # The bore's REAM THRU callout carries the process; the notes do not.
     assert "REAMED" not in notes
     assert "RUNS ON" not in notes
-    # No design rationale on the round or the overall OD (rule 7).
-    assert drawing.ROUND_CALLOUT == "2X RIM BORE EDGES"
+    # No design rationale on the overall OD (rule 7).
     assert "RimOuterDiaDim" not in drawing.DIMENSION_CALLOUTS
     assert drawing.CALLOUTS_ABOVE["HubLength"] == "MHA-MG-07 LOCKNUT STACK"
     # An above-callout prints one line only.
@@ -456,12 +467,11 @@ def test_no_gdt_frames_and_one_sheet_dimension() -> None:
     )
     reference = spec.DIAMETER_REFERENCE
     assert "SpokeFaceOffset" in spec.DRAWING_DIMENSIONS[reference]
-    assert "SpokeFaceOffset" in spec.CAST_DIMENSIONS[reference]
+    assert set(spec.DRAWING_REFERENCE_PRECISION) == {"rim axial width"}
     assert spec.DRAWING_PRECISION[reference]["SpokeFaceOffset"] == 2
     assert "spoke face" not in spec.DRAWING_REFERENCE_PRECISION
     assert "SpokeFaceOffset" in drawing.SECTION_DIAMETER_KEEP
     assert "SpokeFaceOffset" not in spec.REFERENCE_DIAMETERS
-    assert "SpokeAxial" in spec.CAST_DIMENSIONS["Spoke"]
     assert not hasattr(mg_magnifying_wheel_spec, "GEOMETRIC_TOLERANCES_MM")
 
 

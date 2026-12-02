@@ -17,7 +17,12 @@ import math
 
 from _gtol_cylinder import CylinderFace
 from _inch_wall_limits import WALL_TARGET_MM
-from _printed_tolerance import angular_band_deg, drilled_oversize_mm
+from _printed_tolerance import (
+    angular_band_deg,
+    drilled_oversize_mm,
+    edge_break_chamfer_mm,
+    edge_break_radius_mm,
+)
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from _title_block_units import MM_PER_INCH, render_number
 from _mg_wheel_rim_geometry import (
@@ -31,8 +36,6 @@ from _mg_wheel_rim_geometry import (
 import sh_vn_music_wire_lever_geom as _lever
 from mg_magnifying_wheel_geom import (  # noqa: F401 (re-export)
     BORE_DIA,
-    CAST_ROUND_R,
-    CAST_TOL,
     DRILL_WANDER_DEG,
     DRUM_BOND_CLEARANCE,
     HUB_BACK_Z,
@@ -73,14 +76,12 @@ from mg_wheel_group import WHEEL_BORE_MAX
 # print. Face view carries bore, spoke, fillet, and tie dims; SECTION A-A
 # carries hub profile, groove, spoke thickness, spoke back-face offset, and rim
 # diameters (DIAMETER_REFERENCE, drawing-guidelines.md rule 11). Rim axial
-# width and rim-bore round R are added on the sheet (A-A cannot import a cut
-# fillet arc).
+# width is added on the sheet.
 #
 # Rim diameters lie on Front-plane circles that side views cannot import, so
 # DIAMETER_REFERENCE restates them in A-A's cutting plane (SECTION_PLANE = Top
 # plane through 0 deg and 180 deg spokes, rule 9) driven from the same globals,
-# with REFERENCE_WITNESS_LEN construction stubs starting at the rim back face
-# (OD) and back rim-bore round tangent (rim bore).
+# with REFERENCE_WITNESS_LEN construction stubs starting at the rim back face.
 #
 # SPOKE_REFERENCE (hidden Front-plane sketch) puts construction stubs through
 # the rim (SPOKE_STUB_R) on the 60 and 120 deg spokes for the driven "6X 60°"
@@ -179,41 +180,29 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
 # clearance on the finished axle, so each Ø is a reference nominal and its
 # callout names the mate and the acceptance.
 REFERENCE_DIMENSIONS = frozenset({"SpigotDia", "BoreDiaDim"})
-# The as-cast sizes carry the explicit +/-.03 casting band (CAST_TOL) at
-# .XX; the turned and drilled ones take the title block.
-CAST_DIMENSIONS: dict[str, set[str]] = {
-    DIAMETER_REFERENCE: {"RimInnerDiaDim", "SpokeFaceOffset"},
-    "SpokeProfile": {"SpokeRootWidth", "SpokeTipWidth"},
-    "Spoke": {"SpokeAxial"},
-    "HubProfile": {"HubFrontZ"},
-    "HubFillets": {"HubFilletR"},
-    "RimFillets": {"RimFilletR"},
-}
-_CAST_NAMES = set().union(*CAST_DIMENSIONS.values())
-# Places of the sheet-added dimensions (drawing-simplicity-policy.md `How the repository implements the guidelines`: the spec owns them,
-# the sheet only passes them through).  The rim-bore round is a single
-# limit, R.03 MAX: TIE2_FACE_WALL takes the R at that limit, and a sharp
-# edge falls under the title block's edge break.  The rim's axial width
+# Every size takes the title block: the spokes, fillets, rim bore and the
+# web's plane are milled or turned from bar (owner ruling 2026-12-01), so
+# the casting band they carried is dropped (owner ruling 2026-12-02, Q14 a).
+# Places of the sheet-added dimension (drawing-simplicity-policy.md `How the repository implements the guidelines`: the spec owns them,
+# the sheet only passes them through).  The rim's axial width
 # takes .XX: at .X its +/-.1 eats TIE 2's ligament to the rim faces.
 DRAWING_REFERENCE_PRECISION: dict[str, int] = {
-    "rim bore round": 2,
     "rim axial width": 2,
 }
 # The spokes' back face is located from the rim's back face on A-A
 # (DIAMETER_REFERENCE's SpokeFaceOffset, a model dimension so the part owns
-# its band) at .XX with the casting band (CAST_TOL), as the spokes' own
+# its row) at the title block's .XX, as the spokes' own
 # thickness is: the spokes stand centred in the rim, (RIM_AXIAL -
 # SPOKE_AXIAL) / 2 in from each face.
 SPOKE_FACE_OFFSET = (RIM_AXIAL - SPOKE_AXIAL) / 2.0
 # The rim's two Ø on DIAMETER_REFERENCE (printed with the Ø token).
 REFERENCE_DIAMETERS = ("RimInnerDiaDim", "RimOuterDiaDim")
-ROUND_TEXT_SUFFIX = " MAX"
 # The spigot root's radius prints as the single limit R.004 MAX: no native
 # band, " MAX" its suffix (pd_transgear_knob_bush_spec's shoulder root:
 # swTolMAX prints a lowercase "max.").  The drum seats over it
 # (mg_magnifying_wheel_geom.SPIGOT_ROOT_R_MAX).
 SPIGOT_ROOT_TOL_TYPE = 0  # swTolType_e.swTolNONE
-SPIGOT_ROOT_SUFFIX = ROUND_TEXT_SUFFIX
+SPIGOT_ROOT_SUFFIX = " MAX"
 
 # drawing-guidelines.md rule 7 (notes: few, flagged, never a method): the notes say only what no callout can.  The bore's running fit and
 # the spigot's bonded fit are fit statements (rule 4: the mate, the fit it
@@ -278,9 +267,8 @@ _PLACES = {
 
 
 def _printed(model: float, name: str) -> tuple[float, float]:
-    """(min, max) of a dimension: the casting band or the title block's row."""
-    band = (CAST_TOL, -CAST_TOL) if name in _CAST_NAMES else None
-    return printed_limits(model, _PLACES[name], band)
+    """(min, max) of a dimension on the title block's row for its places."""
+    return printed_limits(model, _PLACES[name])
 
 
 _RIM_OD = _printed(RIM_OUTER_DIA, "RimOuterDiaDim")
@@ -295,8 +283,9 @@ _RIM_AXIAL_MIN = printed_limits(
 # The groove's two sizes print .XXX on the title block's row (#2314).
 _GROOVE_BOTTOM = printed_limits(GROOVE_BOTTOM_DIA, _PLACES["GrooveBottomDia"])
 _GROOVE_R = printed_limits(GROOVE_R, _PLACES["GrooveR"])
-# R.03 MAX: the R's single limit is its nominal.
-_CAST_ROUND_MAX = CAST_ROUND_R
+# The rim bore's two edges are turned square: each may be broken as far as
+# the title block's edge break allows.
+_EDGE_BREAK_MAX = max(edge_break_radius_mm(unit=UNIT), edge_break_chamfer_mm(unit=UNIT))
 _HUB_DIA = _printed(HUB_DIA, "HubDia")
 # The ties are drilled to the title block's DRILLED HOLES row (+.004/0).
 _TIE_R_MAX = (TIE_HOLE_DIA + drilled_oversize_mm(unit=UNIT)) / 2.0
@@ -365,9 +354,9 @@ TIE2_SPOKE_WALL = (
     - _TIE2_WANDER
 )
 # TIE 2 to the rim's side faces: it breaks into the bore at mid-width, where
-# the faces end at the rim-bore rounds' tangent line (R.03 MAX: 3.810 - 0.762
-# - 0.559 - 0.029 = 2.460).
-TIE2_FACE_WALL = _RIM_AXIAL_MIN / 2.0 - _CAST_ROUND_MAX - _TIE_R_MAX - _TIE2_WANDER
+# the faces end at the rim-bore edges' largest break (.010: 3.810 - 0.254
+# - 0.559 - 0.029 = 2.968).
+TIE2_FACE_WALL = _RIM_AXIAL_MIN / 2.0 - _EDGE_BREAK_MAX - _TIE_R_MAX - _TIE2_WANDER
 # Spigot to bore at the smallest finished spigot and the largest finished
 # bore, and the groove floor to the rim ID.
 SPIGOT_WALL = (SPIGOT_DIA_MIN - WHEEL_BORE_MAX) / 2.0
@@ -386,14 +375,14 @@ for _name, _wall in WALLS.items():
     if _wall < MIN_WALL - 1e-9:
         raise AssertionError(f"wheel wall {_name} {_wall:.3f} < {MIN_WALL}")
 
-# The web and rim locate off the spigot face at .XX +/-.03 (HubFrontZ).  Moved the
+# The web and rim locate off the spigot face at the title block's .XX (HubFrontZ).  Moved the
 # whole row (and the 15.51 printed as .61) toward the pen side, the rim's
 # and the spokes' pen faces still clear the lever wire's run; the boss, the
 # spigot and the drum lane are hub stations the row does not move.  The pen
 # wire leaves the groove plumb, so the groove's shift only leans it.
 _WEB_SHIFT_MAX = max(
     abs(limit - HUB_FRONT_Z) for limit in _printed(HUB_FRONT_Z, "HubFrontZ")
-)  # 0.778
+)  # 0.270
 LEVER_WIRE_WEB_GAP = (
     min(_lever.RUN_GAPS["rim"], _lever.RUN_GAPS["spokes"]) - _WEB_SHIFT_MAX
 )  # follows the current fixture hook and drum route

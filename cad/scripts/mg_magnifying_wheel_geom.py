@@ -6,9 +6,11 @@ PURE DATA + math, no SolidWorks/COM and no drawing imports (the
 ``column_clamp_front_geom`` precedent): the assembly depends on whatever module
 it imports a constant from, so the drawing contract must NOT live here.
 
-A gray-iron spider (ch21 pp.50-53): turned hub, bore and rim, six tapered
-cast spokes. The hub carries an integral spigot on its front (pen) side; the
-brass drum (``mg_wheel_drum_geom``) is bonded on it.
+A steel spider machined from 4 in 1018 round (owner ruling 2026-12-01; the
+original, ch21 pp.50-53, is a gray-iron casting): hub, bore, rim and groove
+turned, the six tapered spokes left by milling the windows between them.
+The hub carries an integral spigot on its front (pen) side; the brass drum
+(``mg_wheel_drum_geom``) is bonded on it.
 
 Part frame: wheel axis local Z, origin on the spokes' mid-plane, local +Z
 toward the wheel bar (machine +z; the wheel is placed at identity). Front
@@ -40,7 +42,7 @@ import _mg_wheel_rim_geometry as _rim
 # #290: the registry row's drawing_unit (in) is this sheet's unit.  The hub
 # stations, boss Ø, spoke thickness and rim stay millimetre nominals (the
 # lever-wire run, the drum lane and the pen interfaces read them) and print
-# rounded; every check takes their PRINTED limits.  The cast spoke shapes and
+# rounded; every check takes their PRINTED limits.  The spoke shapes and
 # the ties sit on the inch grid.
 UNIT = drawing_unit("parts/mg-magnifying-wheel", _config.parts("mg-magnifying-wheel"))
 
@@ -95,7 +97,7 @@ HUB_LEN_LIMITS = printed_limits(HUB_LEN, HUB_LEN_PLACES)  # .767-.777
 # Spigot length against the drum's length, both on the title block's .XXX
 # row: the drum, bonded hard against the boss and seated flat on it
 # (SPIGOT_ROOT_R_MAX below), never stands proud of the spigot face,
-# so the front washer bears on the spigot (the iron), never on the drum: the
+# so the front washer bears on the spigot (the steel), never on the drum: the
 # drum's .344 stands .010 (both parts' .005) under the spigot's .354.  Both
 # print .XXX, so the comparison is between printed limits.
 SPIGOT_LEN_PLACES = 3
@@ -149,9 +151,10 @@ if not 0.0 < DRUM_BOND_CLEARANCE[0] < DRUM_BOND_CLEARANCE[1] <= LOCTITE_638_GAP_
 SPIGOT_DIA_MIN = DRUM_BORE + DRUM_BORE_BAND[1] - DRUM_BOND_CLEARANCE[1]  # .4975
 
 # --- spokes ------------------------------------------------------------------------
-# The as-cast sizes (spokes, fillets, rim bore, the web's plane) print .XX
-# with this explicit band, a casting's allowance (#290 owner ruling (b)).
-CAST_TOL = 0.762  # +/-.03
+# The milled sizes (spokes, fillets, rim bore, the web's plane) print .XX on
+# the title block's row: the wheel is machined from bar (owner ruling
+# 2026-12-01), so the casting's +/-.03 allowance of #290 ruling (b) is
+# dropped (owner ruling 2026-12-02, Q14 a).
 SPOKE_COUNT = 6  # counted on the p.51 full-page photo; 0 and 180 deg on the bar
 SPOKE_AXIAL = 4.0  # prints .16
 SPOKE_OVERLAP = 1.0  # the sketched spoke runs this far into the hub and rim
@@ -162,13 +165,10 @@ SPOKE_X0 = HUB_DIA / 2.0 - SPOKE_OVERLAP  # 14.0
 SPOKE_X1 = _rim.RIM_INNER_DIA / 2.0 + SPOKE_OVERLAP  # 45.0
 HUB_FILLET_R = 3.048  # .12
 RIM_FILLET_R = 4.064  # .16
-# The rim bore's two edges (the spoke faces stay sharp). TIE 2 breaks into the
-# bore at mid-width, so a bigger round eats its ligament to the rim side faces
-# (mg_magnifying_wheel_spec): the R prints as a single limit, R.03 MAX, so no
-# round is larger and a sharp edge falls under the title block's edge break.
-# Section A-A cannot import a fillet radius whose arc is the cut, so the R is
-# a sheet radial on the cut arc (user, option (a), 2026-10-12).
-CAST_ROUND_R = 0.762  # .03
+# The rim bore's two edges are turned square and take the title block's
+# edge break: the casting's R.03 MAX rounds are dropped with the casting
+# (owner ruling 2026-12-02, Q15 a); mg_magnifying_wheel_spec takes that break in TIE 2's
+# ligament to the rim's side faces.
 
 # --- wire ties ---------------------------------------------------------------------
 # Both ties are drilled: the title block's DRILLED HOLES row governs their
@@ -193,7 +193,7 @@ DRILL_WANDER_DEG = 0.3
 # The #60 runs through, counter-drilled #50 from the boss front (drum) face to
 # leave about .10 of #60 at the back face, where the toggle bears on its exit
 # (owner ruling 2026-11-20 on #2406: "A"): a #60 drilled through the whole
-# boss, 10 x D in cast iron, was the likeliest way to scrap a finished wheel.
+# boss, 10 x D, was the likeliest way to scrap a finished wheel.
 # The depth runs to the #50's shoulder; its 118 deg point narrows on to the
 # #60 beyond it.  The depth's one function is that land: it prints at the
 # title block's .XX, since its deepest .33 still leaves full #60
@@ -254,7 +254,7 @@ if TIE1_LAND_MIN <= 0.0:
         f"TIE 1's #50 breaks through the back face: {TIE1_LAND_MIN:.3f}"
     )
 # TIE 2 (pen wire): radial hole, groove bottom to rim ID, about 4:30 from the
-# front (photographed); 2 deg short of it so the worst printed casting keeps
+# front (photographed); 2 deg short of it so the worst printed wheel keeps
 # its wall to the 240 deg spoke's rim fillet (mg_magnifying_wheel_spec).
 TIE2_CLOCK_DEG = -43.0
 
@@ -268,7 +268,7 @@ def spoke_half_width(
     x: float, root: float = SPOKE_ROOT_WIDTH, tip: float = SPOKE_TIP_WIDTH
 ) -> float:
     """Spoke half-width at seed-frame station ``x`` (seed spoke on local +X),
-    for a spoke cast ``root`` wide at SPOKE_X0 and ``tip`` wide at SPOKE_X1."""
+    for a spoke ``root`` wide at SPOKE_X0 and ``tip`` wide at SPOKE_X1."""
     t = (x - SPOKE_X0) / (SPOKE_X1 - SPOKE_X0)
     return (root + t * (tip - root)) / 2.0
 
