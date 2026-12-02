@@ -15,15 +15,15 @@
   <text class="label" x="440.0" y="112.0">both pins, close to the plate</text>
   <line class="leader" x1="438.0" y1="100.0" x2="236.8" y2="134.8"/>
   <circle class="leader-dot" cx="236.8" cy="134.8" r="2"/>
-  <text class="label" x="440.0" y="170.0">pin p, the largest that</text>
-  <text class="label" x="440.0" y="186.0">enters pin hole A</text>
+  <text class="label" x="440.0" y="170.0">pin p, the largest that enters</text>
+  <text class="label" x="440.0" y="186.0">pin hole A, miked</text>
   <line class="leader" x1="438.0" y1="174.0" x2="220.1" y2="183.1"/>
   <circle class="leader-dot" cx="220.1" cy="183.1" r="2"/>
-  <text class="label" x="440.0" y="232.0">pin b, the largest that</text>
-  <text class="label" x="440.0" y="248.0">enters the bore</text>
+  <text class="label" x="440.0" y="232.0">pin b, the largest that enters</text>
+  <text class="label" x="440.0" y="248.0">the bore, miked</text>
   <line class="leader" x1="438.0" y1="236.0" x2="243.9" y2="224.9"/>
   <circle class="leader-dot" cx="243.9" cy="224.9" r="2"/>
-  <text class="label" x="440.0" y="300.0">offset A = S − (b + p) / 2 + {{process.pin_play_in:.4dot}}</text>
+  <text class="label" x="440.0" y="300.0">offset A = S − (b + p) / 2 + {{process.offset_add_in:.4dot}}</text>
   <text class="label" x="440.0" y="340.0">pin hole B (under this anvil):</text>
   <text class="label" x="440.0" y="356.0">read the same way, over b and a pin in it</text>
 </svg>
