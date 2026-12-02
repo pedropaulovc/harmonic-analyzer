@@ -1,22 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 530" width="760" height="530" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 400 px/in, from above: T018 with its teeth on the piece's end, the P1 blade's tailstock-side face at Z-.3234, square on the gear's back face, through the Ø.17 neck; its feed arrowed; a padded tray below. -->
-  <rect class="paper" x="0" y="0" width="760" height="530"/>
-  <text class="title" x="20" y="22">Setup 8: part T018 off in the neck (to scale, 400 px/in)</text>
-  <rect class="part-kept" x="20.00" y="136.00" width="450.64" height="68.00"/>
-  <rect class="part-kept" x="470.64" y="86.92" width="129.36" height="166.16"/>
-  <rect class="cutter" x="445.64" y="162.00" width="25.00" height="200.00"/>
-  <line class="arrow" x1="458.14" y1="418.00" x2="458.14" y2="370.00"/>
-  <rect class="fixture-plate" x="360.00" y="470.00" width="360.00" height="20.00"/>
-  <line class="centre-line" x1="10.00" y1="170.00" x2="750.00" y2="170.00"/>
-  <line class="dims" x1="470.64" y1="52.00" x2="470.64" y2="78.00"/>
-  <text class="label" x="470.6" y="46.0" text-anchor="middle">Z-.3234</text>
-  <text class="label" x="80.0" y="515.0">P1 blade</text>
-  <line class="leader" x1="82.00" y1="501.00" x2="447.64" y2="290.00"/>
-  <circle class="leader-dot" cx="447.64" cy="290.00" r="2.00"/>
-  <text class="label" x="560.0" y="515.0">padded tray</text>
-  <line class="leader" x1="562.00" y1="501.00" x2="440.00" y2="490.00"/>
-  <circle class="leader-dot" cx="440.00" cy="490.00" r="2.00"/>
-  <text class="label" x="560.0" y="60.0">T018</text>
-  <line class="leader" x1="562.00" y1="65.00" x2="540.00" y2="86.92"/>
-  <circle class="leader-dot" cx="540.00" cy="86.92" r="2.00"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 220 px/in, from the front: T018's piece upright in the bench vise's aluminium soft jaws, gripped on its Ø.625 below the neck's step; the Ø.18 neck and the gear (Ø.4154, its teeth cut) above; the junior hacksaw's blade across the neck just under the gear's end, its strokes arrowed. -->
+  <rect class="paper" x="0" y="0" width="760" height="520"/>
+  <text class="title" x="20" y="22">Setup 8: saw T018 off in the neck (to scale, 220 px/in)</text>
+  <rect class="part-kept" x="284.31" y="70.00" width="91.39" height="88.00"/>
+  <rect class="part-kept" x="310.20" y="158.00" width="39.60" height="121.00"/>
+  <rect class="part-kept" x="261.25" y="279.00" width="137.50" height="231.00"/>
+  <line class="hidden" x1="293.44" y1="72.00" x2="293.44" y2="156.00"/>
+  <line class="hidden" x1="311.72" y1="72.00" x2="311.72" y2="156.00"/>
+  <line class="hidden" x1="330.00" y1="72.00" x2="330.00" y2="156.00"/>
+  <line class="hidden" x1="348.28" y1="72.00" x2="348.28" y2="156.00"/>
+  <line class="hidden" x1="366.56" y1="72.00" x2="366.56" y2="156.00"/>
+  <rect class="clamp" x="129.25" y="323.00" width="132.00" height="176.00"/>
+  <rect class="clamp" x="398.75" y="323.00" width="132.00" height="176.00"/>
+  <rect class="fixture-vise" x="41.25" y="323.00" width="88.00" height="176.00"/>
+  <rect class="fixture-vise" x="530.75" y="323.00" width="88.00" height="176.00"/>
+  <rect class="cutter" x="44.00" y="159.76" width="572.00" height="5.28"/>
+  <line class="arrow" x1="550.00" y1="136.00" x2="660.00" y2="136.00"/>
+  <line class="arrow" x1="550.00" y1="136.00" x2="440.00" y2="136.00"/>
+  <text class="label" x="550.0" y="125.0" text-anchor="middle">light strokes</text>
+  <text class="label" x="560.0" y="60.0">T018, teeth cut</text>
+  <line class="leader" x1="562.00" y1="65.00" x2="363.00" y2="103.00"/>
+  <circle class="leader-dot" cx="363.00" cy="103.00" r="2.00"/>
+  <text class="label" x="600.0" y="470.0">junior hacksaw's blade</text>
+  <line class="leader" x1="602.00" y1="456.00" x2="605.00" y2="165.04"/>
+  <circle class="leader-dot" cx="605.00" cy="165.04" r="2.00"/>
+  <text class="label" x="40.0" y="250.0">Ø.18 neck</text>
+  <line class="leader" x1="42.00" y1="236.00" x2="310.20" y2="224.00"/>
+  <circle class="leader-dot" cx="310.20" cy="224.00" r="2.00"/>
+  <text class="label" x="40.0" y="505.0">soft jaws on the Ø.625, below the step</text>
+  <line class="leader" x1="42.00" y1="491.00" x2="198.00" y2="488.00"/>
+  <circle class="leader-dot" cx="198.00" cy="488.00" r="2.00"/>
 </svg>

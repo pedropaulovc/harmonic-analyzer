@@ -1,15 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 300 px/in, from above: the split brass bush (Ø.75 x .45, drilled 7/16, slit) in the 3-jaw, T018 in it with its parted face .05 out; the AR tool facing that face toward the bore; Z0 the parted face's rim. -->
+  <!-- Hand picture, to scale at 300 px/in, from above: the split brass bush (Ø.75 x .45, drilled 7/16, slit) in the 3-jaw, T018 in it with its sawn end .13 out; the .1166 to face off shaded; the AR tool facing that end toward the bore; Z0 the sawn end's rim. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 420: T018 in its split bush, the parted face out (to scale, 300 px/in)</text>
-  <rect class="fixture-support" x="370.00" y="102.50" width="135.00" height="46.80"/>
-  <rect class="fixture-support" x="370.00" y="280.70" width="135.00" height="46.80"/>
-  <rect class="part-kept" x="422.98" y="152.69" width="97.02" height="53.01"/>
-  <rect class="part-kept" x="422.98" y="224.30" width="97.02" height="53.01"/>
-  <rect class="part-removed" x="511.00" y="152.69" width="9.00" height="53.01"/>
-  <rect class="clamp" x="395.00" y="57.50" width="50.00" height="45.00"/>
-  <rect class="clamp" x="395.00" y="327.50" width="50.00" height="45.00"/>
-  <rect class="fixture-vise" x="365.00" y="42.50" width="30.00" height="345.00"/>
+  <text class="title" x="20" y="22">Op 410: T018 in its split bush, the sawn end out (to scale, 300 px/in)</text>
+  <rect class="fixture-support" x="346.00" y="102.50" width="135.00" height="46.80"/>
+  <rect class="fixture-support" x="346.00" y="280.70" width="135.00" height="46.80"/>
+  <rect class="part-kept" x="397.00" y="152.69" width="123.00" height="53.01"/>
+  <rect class="part-kept" x="397.00" y="224.30" width="123.00" height="53.01"/>
+  <rect class="part-removed" x="485.02" y="152.69" width="34.98" height="53.01"/>
+  <rect class="part-removed" x="485.02" y="224.30" width="34.98" height="53.01"/>
+  <rect class="clamp" x="401.00" y="57.50" width="50.00" height="45.00"/>
+  <rect class="clamp" x="401.00" y="327.50" width="50.00" height="45.00"/>
+  <rect class="fixture-vise" x="371.00" y="42.50" width="30.00" height="345.00"/>
   <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
   <path class="cutter" d="M520.00 155.00L538.00 80.00L655.00 80.00L655.00 140.00Z"/>
   <line class="arrow" x1="595.00" y1="50.00" x2="595.00" y2="95.00"/>
@@ -18,9 +19,12 @@
   <line class="leader" x1="602.00" y1="396.00" x2="610.00" y2="110.00"/>
   <circle class="leader-dot" cx="610.00" cy="110.00" r="2.00"/>
   <text class="label" x="30.0" y="410.0">split bush, jaw 1 on its slit</text>
-  <line class="leader" x1="32.00" y1="396.00" x2="430.00" y2="305.00"/>
-  <circle class="leader-dot" cx="430.00" cy="305.00" r="2.00"/>
+  <line class="leader" x1="32.00" y1="396.00" x2="400.00" y2="305.00"/>
+  <circle class="leader-dot" cx="400.00" cy="305.00" r="2.00"/>
   <text class="label" x="30.0" y="60.0">T018</text>
-  <line class="leader" x1="32.00" y1="65.00" x2="460.00" y2="170.00"/>
-  <circle class="leader-dot" cx="460.00" cy="170.00" r="2.00"/>
+  <line class="leader" x1="32.00" y1="65.00" x2="430.00" y2="170.00"/>
+  <circle class="leader-dot" cx="430.00" cy="170.00" r="2.00"/>
+  <text class="label" x="300.0" y="400.0">faced off: .1166</text>
+  <line class="leader" x1="302.00" y1="386.00" x2="505.00" y2="260.00"/>
+  <circle class="leader-dot" cx="505.00" cy="260.00" r="2.00"/>
 </svg>

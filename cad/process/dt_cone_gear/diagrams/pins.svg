@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 500 px/in: T018 end-on, its two opposite spaces cut (the first .004 shallow), a Ø.040 pin in each; the micrometer's faces over the pins reading W. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Op 350: W over two Ø.040 pins in opposite spaces (T018; to scale, 500 px/in)</text>
+  <text class="title" x="20" y="22">Op 340: W over two Ø.040 pins in opposite spaces (T018; to scale, 500 px/in)</text>
   <circle class="part-kept" cx="380.00" cy="230.00" r="104.10"/>
   <path class="part-removed" d="M364.96 120.90L366.92 125.90L374.22 147.25L385.78 147.25L393.08 125.90L395.04 120.90Z"/>
   <circle class="part-rest" cx="380.00" cy="128.85" r="10.00"/>

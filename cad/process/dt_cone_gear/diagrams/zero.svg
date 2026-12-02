@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 150 px/in, from the front (looking +Y, X right, Z up): T018's blank and neck on the axis, the .002 feeler blade on the outside's top; the cutter edge-on beside the gear, its centre .85 toward the viewer, a tooth's lower flat side on the feeler blade; its central plane D/2 + .002 + w/2 over the axis. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 330: Z0 from a tooth's flat side on the gear's outside (T018; to scale, 150 px/in)</text>
-  <rect class="part-kept" x="267.50" y="283.12" width="112.50" height="93.75"/>
-  <rect class="part-kept" x="380.00" y="317.25" width="131.49" height="25.50"/>
-  <rect class="part-kept" x="511.49" y="298.85" width="48.51" height="62.31"/>
+  <text class="title" x="20" y="22">Op 320: Z0 from a tooth's flat side on the gear's outside (T018; to scale, 150 px/in)</text>
+  <rect class="part-kept" x="267.50" y="283.12" width="150.00" height="93.75"/>
+  <rect class="part-kept" x="417.50" y="316.50" width="82.50" height="27.00"/>
+  <rect class="part-kept" x="500.00" y="298.85" width="60.00" height="62.31"/>
   <line class="centre-line" x1="20.00" y1="330.00" x2="740.00" y2="330.00"/>
   <rect class="fixture-plate" x="519.50" y="296.85" width="36.00" height="2.00"/>
   <rect class="cutter" x="406.25" y="286.35" width="262.50" height="10.50"/>
@@ -16,7 +16,7 @@
   <line class="dims" x1="60.00" y1="330.00" x2="60.00" y2="291.60"/>
   <text class="label" x="66.0" y="314.8">D/2 + .002 + w/2</text>
   <line class="datum" x1="30.00" y1="330.00" x2="740.00" y2="330.00"/>
-  <text class="datum-label" x="640.0" y="346.0">Z0, the axis</text>
+  <text class="datum-label" x="90.0" y="346.0">Z0, the axis</text>
   <text class="label" x="745.0" y="420.0" text-anchor="end">.002 feeler blade on the outside</text>
   <line class="leader" x1="743.00" y1="406.00" x2="552.50" y2="297.85"/>
   <circle class="leader-dot" cx="552.50" cy="297.85" r="2.00"/>

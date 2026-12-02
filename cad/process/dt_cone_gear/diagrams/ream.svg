@@ -18,7 +18,7 @@
   <line class="leader" x1="743.00" y1="75.00" x2="690.00" y2="175.40"/>
   <circle class="leader-dot" cx="690.00" cy="175.40" r="2.00"/>
   <line class="datum" x1="560.00" y1="314.00" x2="560.00" y2="380.00"/>
-  <text class="datum-label" x="564.0" y="380.0">Z0</text>
+  <text class="datum-label" x="564.0" y="326.0">Z0</text>
   <text class="label" x="30.0" y="465.0">3-jaw, .60 out</text>
   <line class="leader" x1="32.00" y1="451.00" x2="403.00" y2="347.00"/>
   <circle class="leader-dot" cx="403.00" cy="347.00" r="2.00"/>
