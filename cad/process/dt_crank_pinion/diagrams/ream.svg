@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, section through the axis, to scale at 260 px/in: the turned piece 1.30 out of the jaws (jaws schematic): tips Ø.742 to Z-.325, band Ø.730 to Z-.46, boss and neck Ø.56 to Z-1.15, the bar beyond; the adjustable reamer (Ø.3135 over its blades) at .95 on the quill scale in the N-drilled hole, past the part-off's place (Z-.81 to Z-.8725, dashed); the tool drawn short to a break line. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 2, Op 110: the adjustable reamer at the end of its cut (to scale, 260 px/in)</text>
+  <line class="centre-line" x1="130" y1="180" x2="750" y2="180"/>
+  <path class="part-kept" d="M520 83.54L435.5 83.54L435.5 85.1L400.4 85.1L400.4 107.2L221 107.2L221 66.25L182 66.25L182 293.75L221 293.75L221 252.8L400.4 252.8L400.4 274.9L435.5 274.9L435.5 276.46L520 276.46Z"/>
+  <rect class="clamp" x="132" y="36.25" width="50" height="30"/>
+  <rect class="clamp" x="132" y="293.75" width="50" height="30"/>
+  <text class="label-on-clamp" x="136" y="313.75">3-jaw</text>
+  <line class="hidden" x1="309.4" y1="83.2" x2="309.4" y2="276.8"/>
+  <line class="hidden" x1="293.15" y1="83.2" x2="293.15" y2="276.8"/>
+  <line class="datum" x1="520" y1="43.54" x2="520" y2="89.54"/>
+  <text class="datum-label" x="526" y="57.54">Z0 the toothed face</text>
+  <line class="arrow" x1="710" y1="121.25" x2="650" y2="121.25"/>
+  <text class="label" x="250" y="339.75">dashed: the part-off's place (Setup 4)</text>
+  <line class="leader" x1="330" y1="325.75" x2="303.4" y2="272.8"/>
+  <circle class="leader-dot" cx="303.4" cy="272.8" r="2"/>
+  <path class="holes" d="M520 140.74L260 140.74L236.41 180L260 219.26L520 219.26Z"/>
+  <rect class="part-removed" x="273" y="139.25" width="247" height="1.5"/>
+  <rect class="part-removed" x="273" y="219.26" width="247" height="1.5"/>
+  <path class="cutter" d="M273 143.25L279 139.25L730 139.25L738 159.62L730 180L738 200.38L730 220.75L279 220.75L273 216.75Z"/>
+  <text class="label" x="540" y="316.46">adjustable reamer, to {{process.ream_depth_in:.2dot}}</text>
+  <line class="leader" x1="538" y1="312.46" x2="468" y2="220.75"/>
+  <circle class="leader-dot" cx="468" cy="220.75" r="2"/>
+</svg>
