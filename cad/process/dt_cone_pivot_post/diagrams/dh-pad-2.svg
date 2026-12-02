@@ -13,7 +13,7 @@
   <rect class="part-kept" x="465.94" y="214.76" width="12.19" height="30.48"/>
   <path class="fixture-support" d="M473.33 230.0L497.33 218.0L550.13 218.0L550.13 242.0L497.33 242.0Z"/>
   <rect class="fixture-vise" x="550.13" y="134.0" width="60.0" height="192.0"/>
-  <rect class="fixture-support" x="284.47" y="278.77" width="24.0" height="60.0"/>
+  <rect class="fixture-support" x="264.96" y="278.77" width="24.0" height="60.0"/>
   <line class="hidden" x1="407.42" y1="281.21" x2="407.42" y2="178.79"/>
   <line class="hidden" x1="459.97" y1="281.21" x2="459.97" y2="178.79"/>
   <rect class="part-kept" x="309.27" y="179.59" width="41.46" height="24.81"/>
@@ -21,7 +21,7 @@
   <rect class="part-kept" x="309.27" y="255.6" width="41.46" height="24.81"/>
   <line class="hidden" x1="316.63" y1="280.41" x2="316.63" y2="179.59"/>
   <line class="hidden" x1="343.37" y1="280.41" x2="343.37" y2="179.59"/>
-  <path class="cutter" d="M320.25 179.59L350.73 179.59L350.73 95.59L320.25 95.59Z"/>
+  <path class="cutter" d="M350.73 175.93L346.92 177.53L343.11 178.67L339.3 179.36L335.49 179.59L331.68 179.36L327.87 178.67L324.06 177.53L320.25 175.93L320.25 95.59L330.41 100.39L340.57 90.79L350.73 95.59Z"/>
   <line class="arrow" x1="369.93" y1="107.59" x2="369.93" y2="150.79"/>
   <text class="label" x="400" y="52">1/2 end mill circling the pad, down to Z+{{process.pad_face_in:.3dot}}</text>
   <text class="label" x="400" y="68">then spot, 27/64 in {{process.peck_in:.2dot}} pecks, .4385 reamer through</text>
@@ -29,9 +29,9 @@
   <circle class="leader-dot" cx="335.49" cy="131.59" r="2"/>
   <text class="label" x="20" y="52">indexed: 1 turn + 5 holes from Setup 13</text>
   <text class="label" x="20" y="68">(15-hole circle)</text>
-  <text class="label" x="560" y="150">journal bore (hidden)</text>
-  <text class="label" x="560" y="166">through both pads</text>
-  <line class="leader" x1="557" y1="170" x2="343.37" y2="217.81"/>
+  <text class="label" x="560" y="100">journal bore (hidden)</text>
+  <text class="label" x="560" y="116">through both pads</text>
+  <line class="leader" x1="557" y1="120" x2="343.37" y2="217.81"/>
   <circle class="leader-dot" cx="343.37" cy="217.81" r="2"/>
   <text class="label" x="20" y="372">BS-0 head (schematic), carrier</text>
   <text class="label" x="20" y="388">on the foot spigot</text>
@@ -42,6 +42,6 @@
   <line class="leader" x1="557" y1="360" x2="514.13" y2="242.0"/>
   <circle class="leader-dot" cx="514.13" cy="242.0" r="2"/>
   <text class="label" x="250" y="404">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
-  <line class="leader" x1="296.47" y1="389" x2="296.47" y2="307.57"/>
-  <circle class="leader-dot" cx="296.47" cy="307.57" r="2"/>
+  <line class="leader" x1="276.96" y1="389" x2="276.96" y2="307.57"/>
+  <circle class="leader-dot" cx="276.96" cy="307.57" r="2"/>
 </svg>

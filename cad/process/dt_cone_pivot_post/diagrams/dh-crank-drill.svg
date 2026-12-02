@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
+  <!-- Front view, 2.4 px/mm, as Setup 11's picture: the S end faced; the 27/64 drill (to scale, 118° point) through the sleeve at X+1.701, its full diameter .05 past the N end, the point beyond. -->
+  <rect class="paper" x="0" y="0" width="760" height="460"/>
+  <text class="title" x="20" y="22">Op 630 (dt-cone-pivot-post-03-crank, T4): the 27/64 drill through the sleeve (2.4 px/mm)</text>
+  <line class="centre-line" x1="130.56" y1="270.0" x2="573.94" y2="270.0"/>
+  <rect class="fixture-vise" x="112.08" y="162.0" width="76.8" height="216.0"/>
+  <path class="fixture-support" d="M188.88 260.4L208.08 270.0L188.88 279.6Z"/>
+  <rect class="clamp" x="212.88" y="230.76" width="16.08" height="24.0"/>
+  <rect class="clamp" x="212.88" y="285.24" width="16.08" height="24.0"/>
+  <rect class="part-kept" x="208.08" y="254.76" width="30.48" height="30.48"/>
+  <rect class="part-kept" x="238.56" y="221.23" width="163.37" height="97.54"/>
+  <rect class="part-kept" x="401.93" y="218.79" width="64.01" height="102.42"/>
+  <rect class="part-kept" x="465.94" y="254.76" width="12.19" height="30.48"/>
+  <path class="fixture-support" d="M473.33 270.0L497.33 258.0L550.13 258.0L550.13 282.0L497.33 282.0Z"/>
+  <rect class="fixture-vise" x="550.13" y="174.0" width="60.0" height="192.0"/>
+  <rect class="fixture-support" x="264.96" y="318.77" width="24.0" height="60.0"/>
+  <rect class="part-kept" x="407.42" y="148.45" width="52.55" height="172.88"/>
+  <rect class="part-removed" x="420.83" y="148.45" width="25.72" height="172.88"/>
+  <path class="cutter" d="M433.69 332.1L446.55 324.38L446.55 105.25L437.98 100.45L429.41 110.05L420.83 105.25L420.83 324.38Z"/>
+  <line class="arrow" x1="461.46" y1="114.85" x2="461.46" y2="143.65"/>
+  <text class="label" x="420" y="52">27/64 drill in {{process.peck_in:.2dot}} pecks, its full diameter</text>
+  <text class="label" x="420" y="68">{{process.drill_past_mm:in.2dot}} past the lower face</text>
+  <line class="leader" x1="437.7" y1="75" x2="437.7" y2="124.45"/>
+  <circle class="leader-dot" cx="437.7" cy="124.45" r="2"/>
+  <text class="label" x="20" y="412">BS-0 head (schematic), carrier</text>
+  <text class="label" x="20" y="428">on the foot spigot</text>
+  <line class="leader" x1="190.56" y1="397" x2="190.56" y2="309.24"/>
+  <circle class="leader-dot" cx="190.56" cy="309.24" r="2"/>
+  <text class="label" x="560" y="412">BS-0 tailstock centre in</text>
+  <text class="label" x="560" y="428">the top spigot</text>
+  <line class="leader" x1="557" y1="400" x2="514.13" y2="282.0"/>
+  <circle class="leader-dot" cx="514.13" cy="282.0" r="2"/>
+  <text class="label" x="250" y="444">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
+  <line class="leader" x1="276.96" y1="429" x2="276.96" y2="347.57"/>
+  <circle class="leader-dot" cx="276.96" cy="347.57" r="2"/>
+</svg>

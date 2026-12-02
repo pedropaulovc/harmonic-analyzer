@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Plan from above, 4 px/mm, as Setup 8's picture (Z0 the faced end): the plug turned and chamfered; the P1 blade (1/16 wide, to scale) square to the bar, its end-side face at Z-.44, fed in toward the axis. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Op 390: the blade off at Z-.4400, its end-side face on the line (4 px/mm)</text>
+  <rect class="fixture-vise" x="267.92" y="42.15" width="60.0" height="235.7"/>
+  <rect class="clamp" x="327.92" y="54.15" width="60.0" height="36.0"/>
+  <rect class="clamp" x="327.92" y="229.85" width="60.0" height="36.0"/>
+  <text class="label" x="40" y="52">3-jaw (schematic)</text>
+  <line class="leader" x1="158.6" y1="42.15" x2="299.92" y2="42.15"/>
+  <circle class="leader-dot" cx="299.92" cy="42.15" r="2"/>
+  <rect class="part-rest" x="311.72" y="90.15" width="76.2" height="139.7"/>
+  <rect class="part-rest" x="387.92" y="90.15" width="20.32" height="139.7"/>
+  <rect class="part-kept" x="408.24" y="125.46" width="60.71" height="69.08"/>
+  <path class="part-kept" d="M475.3 194.54L517.97 194.54L520.0 192.51L520.0 127.49L517.97 125.46L475.3 125.46Z"/>
+  <line class="centre-line" x1="287.92" y1="160.0" x2="640.0" y2="160.0"/>
+  <path class="cutter" d="M468.95 186.54L475.3 186.54L475.3 282.54L468.95 282.54Z"/>
+  <line class="arrow" x1="491.3" y1="258.54" x2="491.3" y2="202.54"/>
+  <text class="label" x="20" y="305">P1 blade fed in, its end-side face at Z-{{cad.cone_boss_plug_length_in:.2dot}}:</text>
+  <text class="label" x="20" y="321">the plug {{cad.cone_boss_plug_length_min_in:.2dot}}–{{cad.cone_boss_plug_length_max_in:.2dot}} long</text>
+  <line class="leader" x1="335.8" y1="293" x2="472.1" y2="234.54"/>
+  <circle class="leader-dot" cx="472.1" cy="234.54" r="2"/>
+  <text class="datum-label" x="740" y="80" text-anchor="end">Z0 the faced end</text>
+  <line class="leader" x1="628.2" y1="84" x2="520.0" y2="127.49"/>
+  <circle class="leader-dot" cx="520.0" cy="127.49" r="2"/>
+</svg>

@@ -27,13 +27,13 @@
 #   reamer) through it (0°); 12° on, the first pad face; 168° on, the N face
 #   (180°); 12° on, the second pad face and the journal bore (192°).
 # - Setup 15, bench: both spigots sawn off and filed flush; the foot flat.
-# - Setup 16, mill, vise, post upright: the two counterbores and the M drill
-#   1.80 down from their floors.
+# - Setup 16, mill, vise, post upright on the vise bed: the two counterbores
+#   and the M drill's full diameter 1.80 below their floors.
 # - Setup 17, mill, vise, post upside down on its top face, the jaws on the
-#   crank boss's faces: the M drill 1.79 up from the foot to meet them. The
-#   holes are 3.49 long below the counterbores, 11.8 drill diameters, past
-#   the 10 a twist drill pecks to (prechips' drill_pecking); drilled from
-#   both ends each is 6.1.
+#   crank boss's faces: the M drill's full diameter 1.79 up from the foot,
+#   .10 into the holes from the top. The holes are 3.49 long below the
+#   counterbores, 11.8 drill diameters, past the 10 a twist drill pecks to
+#   (prechips' drill_pecking); drilled from both ends each is 6.1.
 # - Setup 18, bench: rims, edges, inspection, oil.
 #
 # The crank-to-journal angle (12.0247°, crank bore angularity Ø.003 to A,
@@ -72,7 +72,7 @@ title = "This job"
 rows = [
   ["Items", "Item 1 the body (Setups 2-7), item 2 the crank sleeve and items 3 the two pad plugs (Setups 8-9): drawing sheet 2."],
   ["DRO", "Lathe cross-slide DRO in inch diameter mode throughout."],
-  ["Readings to write", "Setup 2: Dh, the head. Setup 3: L, the body's length top face to foot face, and Db, the body. Setup 5: S1, the first socket. Setup 6: C, the cross-bore. Setup 7: S2, the second socket. Setups 8 and 9 turn the pieces to them."],
+  ["Readings to write", "Setup 1: Lb, the body bar's length. Setup 2: Dh, the head. Setup 3: L, the body's length top face to foot face, and Db, the body. Setup 5: S1, the first socket. Setup 6: C, the cross-bore. Setup 7: S2, the second socket. Setups 8 and 9 turn the pieces to them. Setup 13: N, the N face."],
   ["Dividing head", "Hold 1 (Setups 4-7) and hold 2 (Setups 11-14): the head on the left of the table, the tailstock on the right; plate A on, the crank on the 15-hole circle throughout, always turned the same way (the top of the head away from you)."],
 ]
 
@@ -139,25 +139,45 @@ foot_end_z_in = 3.18
 body_rough_in = 1.64
 foot_spigot_rough_in = 0.54
 # Hold 1 and hold 2 (Setups 4-7, 11-14): the post between centres on the
-# BS-0 (centre height 100 mm), the carrier on the foot spigot. The jack
-# under the body .55 toward the foot from the cone axis (clear of the
-# lower socket or pad and the bores), so 2.78 from the top face.
+# BS-0 (centre height 100 mm), the carrier on the foot spigot. The jack under
+# the body .87 toward the foot from the cone axis, so 3.10 from the top face:
+# clear of the lower pad (Ø.68, standing .03 past the body) and of the
+# journal drill's exit under it, and .63 inside the foot face.
 centre_height_mm = 100.0
-jack_from_top_in = 2.78
-# G54 in both holds: X0 the top face (probed at .70 above the axis), +X
-# toward the head (left); Y0 and Z0 the post's axis. The cone axis at
-# X = L − 1.500; the crank axis 1.701 nearer the top face.
+jack_from_top_in = 3.1
+# The BS-0's carrier (driving dog): smallest closing diameter, width along
+# the work and largest opening: owner measurement awaited (Q60). The machine
+# record (machines.bs-0) lists it on hand with no sizes, so these two hold
+# the sizes the route is written to (the Ø.50 x .50 foot spigot), not
+# readings; Setup 4's first operation checks the carrier on the spigot.
+# cam.py refuses the plan when either does not fit; set both to the owner's
+# readings when they come.
+carrier_grip_min_in = 0.5
+carrier_width_in = 0.5
+# The jack's swivel head (its size unrecorded): any head under Ø1.06 fits,
+# centred .87 from the cone axis it stays clear of the lower pad (Ø.68) and
+# .63 inside the foot face.
+# G54 in both holds: X0 the cone axis, set from the top face (probed at .70
+# above the axis) at X+(L − 1.500), +X toward the top face and the
+# tailstock (right); Y0 and Z0 the post's axis. The crank axis at X+1.701.
 probe_face_z_in = 0.7
 journal_height_in = 1.5
 separation_aim_in = 1.701
-# Nominal stations for the pictures and cam.py (L at 3.730).
+# Nominal stations for the pictures and cam.py (L at 3.730): the top face
+# 2.230 from the cone axis, the crank axis .529 from the top face.
 journal_x_in = 2.23
 crank_x_in = 0.529
 # Cross-bore: helically with the 1/2 end mill from above the head's top
-# (.84) to .05 past the axis, from both sides; .030 a turn.
+# (.845 at most) to .05 past the axis, from both sides; .030 a turn.
 cross_bore_top_in = 0.87
 cross_bore_bottom_in = -0.05
 helix_pitch_in = 0.03
+# Faces: .010 levels from the end's highest stock; drills' full diameters
+# and the reamers .05 past the far face; spots Ø.12.
+face_step_mm = 0.254
+drill_past_mm = 1.27
+ream_past_mm = 1.27
+spot_dia_mm = 3.048
 # Sockets: helically with the 1/2 end mill from above the body's top (.80)
 # to the floor .42 from the axis.
 socket_top_in = 0.83
@@ -201,8 +221,9 @@ crank_bore_depth_in = 2.836
 journal_bore_depth_in = 1.654
 peck_in = 0.25
 peck_mm = 6.35
-# The M drill: 1.80 below the counterbore floors from the top (Setup 16)
-# and 1.79 up from the foot (Setup 17), .10 overlap at the meeting; .15
+# The M drill: its full diameter 1.80 below the counterbore floors from the
+# top (Setup 16) and 1.79 up from the foot (Setup 17): the two full
+# diameters overlap .10 at the meeting (3.49 between floor and foot); .15
 # pecks (6.1 diameters each, full retract above 5).
 m_peck_in = 0.15
 m_peck_mm = 3.81
@@ -210,11 +231,10 @@ m_top_depth_in = 1.8
 m_top_depth_mm = 45.72
 m_foot_depth_in = 1.79
 m_foot_depth_mm = 45.466
-# Setup 16 (vise): the post upright, its foot on the 1/2 in pair of
-# parallels against the jaws, the head up; the jaws on the body and the
-# crank boss along the jaws. Setup 17: the post upside down, its top face on
-# the vise bed, the jaws on the crank boss's faces (.106-.966 above the bed).
-parallel_height_mm = 12.7
+# Setup 16 (vise): the post upright, its foot on the vise bed, the head up;
+# the jaws on the body (1.77 of it), the crank boss along the jaws. Setup 17:
+# the post upside down, its top face on the vise bed, the jaws on the crank
+# boss's faces (.106-.966 above the bed).
 vise_bed_height_mm = 73.3044
 vise_jaw_height_mm = 44.9453
 
@@ -267,7 +287,7 @@ ref = "drill-27-64"
 
 [[tools]]
 id = "reamer-4385"
-name = ".4385 reamer (7/16 over)"
+name = ".4385 reamer, 7/16 over"
 ref = "reamer-4385"
 
 [[tools]]
@@ -281,9 +301,9 @@ name = "1/2 in drill chuck on a 1/2 in straight arbor"
 ref = "drill-chuck-jt33-straight-1-2"
 
 [[tools]]
-id = "pin-gauges-minus"
-name = "Minus pin gauges: the mounting holes' .295 GO and .300 NO-GO"
-ref = "pin-gauges-minus"
+id = "pin-gauges"
+name = "Pin gauges: the mounting holes' .295 plus GO and .299 minus NO-GO"
+ref = "pin-gauges"
 
 [[tools]]
 id = "probe"
@@ -351,7 +371,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike each bar at both ends and the middle, two readings 90° apart at each place; rule its length."
+instruction = "Mike each bar at both ends and the middle, two readings 90° apart at each place; rule its length. Write the {{process.body_bar_listed_in:fraction}} bar's length as Lb on the traveler (Setup 2 grips it)."
 inspection = "The {{process.body_bar_listed_in:fraction}} bar Ø{{process.body_bar_min_mm:in.2dot}} or over everywhere and {{process.body_bar_length_min_mm:in.2f}} long or over; the {{process.small_bar_listed_in:fraction}} bar Ø{{process.small_bar_min_mm:in.2dot}} or over and {{process.small_bar_length_min_mm:in.2f}} long or over. Under either: that bar goes back to the supplier."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.body_bar_min_mm}}", "{{process.body_bar_dia_mm}}"] }]
 
@@ -363,7 +383,7 @@ uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on {{process.grip_1_in:.2dot}} of the {{process.body_bar_listed_in:fraction}} bar's one end, the rest {{process.stickout_1_mm:in.2f}} in out of the jaw fronts; the jaws closed firmly with the key. The free end becomes the post's top."
+holding = "3-jaw on {{process.grip_1_in:.2dot}} of the {{process.body_bar_listed_in:fraction}} bar's one end, the rest (Lb less {{process.grip_1_in:.2dot}}, {{process.stickout_1_mm:in.2f}} on a {{process.body_bar_length_in:.2f}} bar) out of the jaw fronts; the jaws closed firmly with the key. The free end becomes the post's top."
 datum = "Z0 (carriage DRO) the faced free end, the top spigot's end, set by each tool on it; stations are −Z from it. Cross-slide DRO in inch diameter mode."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.body_bar_dia_mm}}", stock_diameter_mm = "{{process.body_bar_dia_mm}}", stickout_mm = "{{process.stickout_1_mm}}", minimum_diameter_mm = "{{process.spigot_dia_mm}}", support = "tailstock" }
 
@@ -394,7 +414,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough the head from Z0 to Z-{{cad.head_height_in:.2dot}} plus {{process.top_spigot_in:.2dot}} (Z-1.25) in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.head_rough_in:.2dot}}, stopping each pass .010 short of Z-1.25."
+instruction = "Rough the head from Z0 to Z-{{cad.head_height_in:.2dot}} plus {{process.top_spigot_in:.2dot}} (Z-1.2500) in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.head_rough_in:.2dot}}, stopping each pass .010 short of Z-1.2500."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.body_bar_dia_mm}}"
@@ -405,7 +425,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish the head from Z-{{process.top_spigot_in:.2dot}} to Z-1.25 to Ø{{cad.head_dia_min_in:.2dot}}–{{cad.head_dia_max_in:.2dot}}, aiming {{cad.head_dia_in:.2dot}}, miking between the last light passes. Then face the shoulder at Z-1.25 out to the bar's O.D.: that face is the head's shoulder (Setup 3's Z0)."
+instruction = "Finish the head from Z-{{process.top_spigot_in:.2dot}} to Z-1.2500 to Ø{{cad.head_dia_min_in:.2dot}}–{{cad.head_dia_max_in:.2dot}}, aiming {{cad.head_dia_in:.2dot}}, miking between the last light passes. Then face the shoulder at Z-1.2500 out to the bar's O.D.: that face is the head's shoulder (Setup 3's Z0)."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.head_dia_mm}}"
@@ -435,7 +455,7 @@ instruction = "Shoulder short of {{cad.head_height_min_in:.2dot}}: face the top 
 machine_kind = "lathe"
 title = "Body, chucking 2: body, foot face and foot spigot"
 diagram = { file = "diagrams/chucking-2.svg", alt = "Plan from above, 3 px/mm: the head in the 3-jaw over a brass shim, the shoulder {{process.shoulder_out_in:.2dot}} out; the body, the foot face and the foot spigot drawn inside the stock, on the dead centre; the AR tool roughing toward the shoulder." }
-uses = ["dead-centre"]
+uses = ["dead-centre", "feelers"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -445,7 +465,9 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.head_dia_mm}}",
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: the AR tool's left side on the shoulder over a .002 feeler leaf, DRO Z +.002; take the leaf out."
+instruction = "Spindle stopped: the DTI on the head's exposed {{process.shoulder_out_in:.2dot}} beside the jaws, the chuck turned by hand one turn. Then the AR tool's left side on the shoulder over a .002 feeler leaf, DRO Z +.002; take the leaf out."
+inspection = "The head within 0.05 mm all round (the top centre hole on this chucking's axis: the bores come out square to the foot face). Over: open the jaws, turn the post a third of a turn in them, close them and read again."
+gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -474,7 +496,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough the body from the end to Z-.010 in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.body_rough_in:.2dot}}; never past Z-.010 (the shoulder face stays as Setup 2 left it)."
+instruction = "Rough the body from the end to Z-.0100 in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.body_rough_in:.2dot}}; never past Z-.0100 (the shoulder face stays as Setup 2 left it)."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.body_bar_dia_mm}}"
@@ -530,24 +552,29 @@ uses = ["probe", "jack"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "The BS-0 at the table's left, spindle horizontal along X, its centre in; its tailstock at the right; both bolted down on the T-slots. The post between centres, head toward the tailstock: the carrier clamped on the foot spigot, its tail in the driver; the top spigot's centre hole on the tailstock centre with a dab of {{fluid.centre}}, snug, locked. The jack under the body {{process.jack_from_top_in:.2dot}} from the top face (clear of the sockets to come), run up by hand to touch, never to lift."
+holding = "The BS-0 at the table's left, spindle horizontal along X, its centre in; its tailstock at the right; both bolted down on the T-slots. The post between centres, head toward the tailstock: the carrier clamped on the foot spigot, its tail in the driver; the top spigot's centre hole on the tailstock centre with a dab of {{fluid.centre}}, snug, locked. The jack under the body {{process.jack_from_top_in:.2dot}} from the top face (its head under Ø1.06: clear of the sockets and pads to come and inside the foot face), run up by hand to touch, never to lift."
 datum = "`G54`: X0 the cone axis, set from the top face (X+(L − {{process.journal_height_in:.3dot}})), +X toward the tailstock; Y0 and Z0 the post's axis. The crank axis at X+{{process.separation_aim_in:.3dot}}."
 envelope = "other"
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 107.442], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
 [[setups.operations]]
-instruction = "Before tightening the tailstock down: the DTI in the spindle on the body's top, swept along X from the shoulder to .3 from the foot face; then on the body's front side at its axis height the same way. Shift the tailstock across until each sweep reads within 0.05 mm; bolt it down and sweep both again."
-inspection = "Each sweep within 0.05 mm over the body's length (the post's axis parallel to X within .001 in 2.3 in)."
-gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }]
+instruction = "Before the post goes in: close the carrier on its foot spigot by hand. Its screw must grip the Ø{{process.spigot_dia_in:.2dot}} with the whole carrier on the spigot's {{process.foot_spigot_in:.2dot}}, clear of the foot face. If it will not close that small, or it is wider than the spigot: drive the post from the BS-0's 3-jaw instead, its jaws on the foot spigot, and the tailstock centre in the top spigot as below; the sweeps below then set the post true."
+inspection = "The carrier grips the spigot, its side clear of the foot face."
+gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "`G54` Y0, Z0: 3D probe on the head beside its shoulder."
-instruction_detailed = "Ball at the head's axis height, X about .15 left of the top face: touch the head from −Y, `G10 L20 P1 Y0`; lift, touch from +Y, `G10 L20 P1 Y<half the work Y reading>`; then over Y0, touch the head's top from above, `G10 L20 P1 Z<Dh/2 + .0625>` (Dh the head reading written in Setup 2; .0625 the ball's radius)."
+instruction = "Before tightening the tailstock down: the DTI in the spindle on the body's front side at its axis height, swept along X from the shoulder to .3 from the foot face; shift the tailstock across until it reads within 0.05 mm, bolt it down and sweep again. Then the same sweep along the body's top."
+inspection = "Front sweep within 0.05 mm; top sweep within 0.01 mm (the bores square to the post within .0005 in 2.3 in). Top over 0.01 mm: loosen the head's swivel locks, tilt the head until the top sweep reads, lock it and sweep both again."
+gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }, { gauge = "dti", band_mm = [0.0, 0.01] }]
+
+[[setups.operations]]
+instruction = "`G54` Y0, Z0: 3D probe on the head near the top face."
+instruction_detailed = "Ball at the head's axis height, X about .15 left of the top face: touch the head from −Y, `G10 L20 P1 Y0`; Z up clear, across, down, touch from +Y, `G10 L20 P1 Y<half the work Y reading>`; Z up, over Y0, touch the head's top from above, `G10 L20 P1 Z<Dh/2>` (Dh the head reading written in Setup 2)."
 
 [[setups.operations]]
 instruction = "`G54` X0: 3D probe toward −X on the top face, {{process.probe_face_z_in:.2dot}} above the axis (clear of the spigot and the tailstock centre)."
-instruction_detailed = "MDI `G54 G0 Y0`; jog Z to `Z.70`, X right until the ball stands about .15 right of the top face; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0625>` (L written in Setup 3). Jog X right .2 and Z up clear."
+instruction_detailed = "MDI `G54 G0 Y0`; jog Z to `Z.7000`, X right until the ball stands about .15 right of the top face; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0549>` (L written in Setup 3). Jog X right .2 and Z up clear."
 
 [[setups.operations]]
 fluid = "mill"
@@ -573,7 +600,7 @@ holding = "Unchanged from Setup 4."
 datum = "`G54` as Setup 4."
 envelope = "other"
 vise_hold = "other"
-beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 70.612], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
+beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
 [[setups.operations]]
 instruction = "Index 12°: lower the jack clear; crank 1 turn + 5 holes of the 15-hole circle, the way that turns the top of the head away from you (toward the column); run the jack up to touch. Every index in this hold and in hold 2 turns this same way."
@@ -591,12 +618,12 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The floor's station: 3D probe down on the floor beside its centre (Y.15); read the `G54` Z. Then the socket with a telescoping gauge on the micrometer, two readings 90° apart halfway down; write the smaller as S1 (Setup 8 turns this socket's plug to it)."
+instruction = "The floor's station: 3D probe down on the floor beside its centre (Y.1500); read the `G54` Z. Then the socket with a telescoping gauge on the micrometer, two readings 90° apart halfway down; write the smaller as S1 (Setup 8 turns this socket's plug to it)."
 inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}}."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.cone_boss_socket_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Floor high (over Z+{{cad.cone_boss_socket_floor_max_in:.2dot}}) or socket under {{cad.cone_boss_socket_dia_min_in:.3dot}}: run the program again and read again. Floor low or socket over: the body is scrap; start again from Setup 2. Mark the body beside this socket with a felt pen: 1."
+instruction = "Floor over Z+{{cad.cone_boss_socket_floor_max_in:.2dot}}: lower Z0 by the excess, run the file again, then set Z0 back. Socket under {{cad.cone_boss_socket_dia_min_in:.3dot}}: run the file again (a spring pass) and read again. Floor under Z+{{cad.cone_boss_socket_floor_min_in:.2dot}} or socket over {{cad.cone_boss_socket_dia_max_in:.3dot}}: the body is scrap; start again from Setup 2. Mark the body beside this socket with a felt pen: 1."
 
 [[setups]]
 machine_kind = "other"
@@ -651,7 +678,7 @@ holding = "Unchanged from Setup 4."
 datum = "`G54` as Setup 4."
 envelope = "other"
 vise_hold = "other"
-beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 70.612], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
+beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
 [[setups.operations]]
 instruction = "Index 12°: lower the jack clear; crank 1 turn + 5 holes, the same way; run the jack up to touch. Socket 1 now faces straight down."
@@ -704,7 +731,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough from Z0 to Z-1.10 to Ø{{process.plug_rough_in:.2dot}} in {{process.rough_doc_in:.3dot}} cuts per side."
+instruction = "Rough from Z0 to Z-1.1000 to Ø{{process.plug_rough_in:.2dot}} in {{process.rough_doc_in:.3dot}} cuts per side."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.small_bar_dia_mm}}"
@@ -715,7 +742,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish Z0 to Z-1.10 to S1 less {{process.bond_aim_in:.5f}} (note 4: S1 less .0005 to .003), miking between the last light passes. Then the end's corner chamfered {{process.plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side (the plug's seated end)."
+instruction = "Finish Z0 to Z-1.1000 to S1 less {{process.bond_aim_in:.5f}} (note 4: S1 less .0005 to .003), miking between the last light passes. Then the end's corner chamfered {{process.plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side (the plug's seated end)."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
@@ -732,7 +759,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Part off with the blade's chuck-side face at Z-{{cad.cone_boss_plug_length_in:.2dot}}: the plug {{cad.cone_boss_plug_length_min_in:.2dot}}–{{cad.cone_boss_plug_length_max_in:.2dot}} long. Catch it; mark its chamfered end with a felt pen: 1."
+instruction = "Part off with the blade's end-side face (the face touched on the end for Z0) at Z-{{cad.cone_boss_plug_length_in:.2dot}}: the plug {{cad.cone_boss_plug_length_min_in:.2dot}}–{{cad.cone_boss_plug_length_max_in:.2dot}} long. Hands clear: let the plug fall; pick it up from the bed or the chip tray only after the spindle has stopped. Mark its chamfered end with a felt pen: 1."
+diagram = { file = "diagrams/plugs-part.svg", alt = "Plan from above, 4 px/mm: the plug turned and chamfered; the 1/16 parting blade square to the bar, its end-side face {{cad.cone_boss_plug_length_in:.2dot}} from the faced end, fed in toward the axis." }
 settings = "lathe-part-gray-iron"
 cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
@@ -742,7 +770,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The second plug: face the parted end clean, DRO Z0 on it, finish Z0 to Z-.55 to S2 less {{process.bond_aim_in:.5f}} as above, chamfer the end's corner, mike it (S2 less .0005 to .003) and part it off {{cad.cone_boss_plug_length_in:.2dot}} long; mark its chamfered end: 2."
+instruction = "The second plug: face the parted end clean, DRO Z0 on it, finish Z0 to Z-.5500 to S2 less {{process.bond_aim_in:.5f}} as above, chamfer the end's corner, mike it (S2 less .0005 to .003) and part it off {{cad.cone_boss_plug_length_in:.2dot}} long the same way; mark its chamfered end: 2."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
@@ -796,7 +824,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough Z0 to Z-3.05 to Ø{{process.sleeve_rough_in:.2dot}} in {{process.rough_doc_in:.3dot}} cuts per side; finish to C less {{process.bond_aim_in:.5f}} (note 4: C less .0005 to .003), miking at both ends between the last light passes (the same reading at both: no taper)."
+instruction = "Rough Z0 to Z-3.0500 to Ø{{process.sleeve_rough_in:.2dot}} in {{process.rough_doc_in:.3dot}} cuts per side; finish to C less {{process.bond_aim_in:.5f}} (note 4: C less .0005 to .003), miking at both ends between the last light passes (the same reading at both: no taper)."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.crank_boss_dia_mm}}"
@@ -814,6 +842,7 @@ tool = "cutoff"
 drilling = "none"
 sizing = "other"
 instruction = "Part in with the blade's tailstock-side face at Z-{{cad.crank_boss_sleeve_length_in:.2dot}}, the centre still in, down to a Ø{{process.part_neck_in:.2dot}} neck. Spindle stopped: saw through the neck with the hacksaw beside the blade, holding the sleeve; back the centre off."
+diagram = { file = "diagrams/sleeve-part.svg", alt = "Plan from above, 2.4 px/mm: the sleeve turned, the dead centre still in its end; the parting blade's tailstock-side face {{cad.crank_boss_sleeve_length_in:.2dot}} from the faced end, in to a Ø{{process.part_neck_in:.2dot}} neck." }
 settings = "lathe-part-gray-iron"
 cut_diameter_mm = "{{cad.crank_boss_dia_mm}}"
 
@@ -854,7 +883,7 @@ inspection = "Each plug's end stands .04 to .08 past the body's O.D. at its midd
 gauge_checks = [{ gauge = "calipers", band_mm = [1.016, 2.032] }]
 
 [[setups.operations]]
-instruction = "The sleeve: a thin ring of LOCTITE 638 round its middle, none on its ends. Slide it through the cross-bore with a quarter turn until one end stands {{process.sleeve_proud_aim_in:.2dot}} past the head's rim line, read with the calipers' depth rod from the sleeve's end to the head's O.D. beside it (between the sleeve and the top face). That end is the crank boss's north end: mark it N. Wipe off what squeezed out."
+instruction = "The sleeve: mark one end N. A thin coat of LOCTITE 638 round its side over the 1.7 from the N end (the length that sits in the cross-bore), none on the ends. Slide it into the cross-bore S end first with a quarter turn until the N end stands {{process.sleeve_proud_aim_in:.2dot}} past the head's rim line, read with the calipers' depth rod from the sleeve's end to the head's O.D. beside it (between the sleeve and the top face). Wipe off what squeezed out."
 inspection = "The N end {{process.sleeve_proud_min_in:.3dot}}–{{process.sleeve_proud_max_in:.3dot}} past the rim line."
 gauge_checks = [{ gauge = "calipers", band_mm = [0.3048, 1.1684] }]
 
@@ -877,7 +906,7 @@ uses = ["probe", "jack", "drill-chuck"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "As Setup 4: the post between centres, head toward the tailstock, the carrier on the foot spigot, its tail in the driver with the sleeve's long end (the end not marked N) about upright; the jack under the body {{process.jack_from_top_in:.2dot}} from the top face, between the pads, run up to touch."
+holding = "As Setup 4: the post between centres, head toward the tailstock, the carrier on the foot spigot, its tail in the driver with the sleeve's long end (the end not marked N) about upright; the jack under the body {{process.jack_from_top_in:.2dot}} from the top face, clear of the lower pad, run up to touch."
 datum = "`G54` as Setup 4, set again: X0 the cone axis from the top face (L), Y0 and Z0 the post's axis from the body."
 envelope = "other"
 vise_hold = "other"
@@ -889,8 +918,8 @@ inspection = "Each sweep within 0.05 mm."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }]
 
 [[setups.operations]]
-instruction = "`G54` Y0, Z0 on the body, .85 left of the cone axis's mark (clear of the pads and the head); `G54` X0 on the top face as in Setup 4."
-instruction_detailed = "Ball at the axis height about .85 toward the top face from the pads: touch from −Y, `G10 L20 P1 Y0`; from +Y, `G10 L20 P1 Y<half the reading>`; over Y0 on the body's top, `G10 L20 P1 Z<Db/2 + .0625>` (Db the body reading, Setup 3). The top face toward −X at `Z.70`: `G10 L20 P1 X<L − 1.500 + .0625>`."
+instruction = "`G54` Y0, Z0 on the body about .75 toward the top face from the cone axis (between the pads and the head's shoulder); `G54` X0 on the top face as in Setup 4."
+instruction_detailed = "Ball at the axis height about .75 right of the pads' axis: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up, over Y0 on the body's top, `G10 L20 P1 Z<Db/2>` (Db the body reading, Setup 3). The top face toward −X at `Z.7000`: `G10 L20 P1 X<L − 1.500 + .0549>`."
 
 [[setups.operations]]
 instruction = "Sleeve upright: at X+{{process.separation_aim_in:.3dot}} touch the probe on the sleeve's −Y side at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}; read the work Y each time. Lower the jack, crank one hole of the 15-hole circle the way that brings the readings together, raise the jack, and touch again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero."
@@ -928,6 +957,7 @@ tool = "drill-27-64"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Same file, `M6 T4`, the 27/64 drill in the drill chuck: through the sleeve ({{process.crank_bore_depth_in:.3dot}}) in {{process.peck_in:.2dot}} pecks, clearing the chips each peck, its full diameter .05 past the sleeve's lower end (set 720)."
+diagram = { file = "diagrams/dh-crank-drill.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the 27/64 drill through the sleeve at X+{{process.separation_aim_in:.3dot}}, its full diameter {{process.drill_past_mm:in.2dot}} past the N end below." }
 settings = "dt-post-drill-27-64-gray-iron"
 hole_depth_mm = "{{cad.crank_boss_faces_length_mm}}"
 peck = { step_mm = "{{process.peck_mm}}", retract = "full" }
@@ -942,6 +972,7 @@ tool = "reamer-4385"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.crank_bore_dia_band_mm}}" }
 instruction = "Same file, `M6 T5`, the .4385 reamer in the drill chuck: through, fed in and back out running, its full diameter past the sleeve's lower end (set 430). The bore is the reamer's size (no band to gauge: the journals of MHA-DT-11 are turned to it)."
+diagram = { file = "diagrams/dh-crank-ream.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the .4385 reamer through the sleeve, its full diameter .05 past the N end below; its end chamfer drawn schematic." }
 settings = "dt-post-ream-4385-gray-iron"
 milling_cuts = [
   { name = "crank ream", kind = "drill", phase = "finish", cutter_dia_mm = 11.1379, flutes = 6, rpm = 430, feed_mm_min = 33.02, stations_mm = 13.4366 },
@@ -959,7 +990,7 @@ holding = "Unchanged from Setup 11."
 datum = "`G54` as Setup 11."
 envelope = "other"
 vise_hold = "other"
-beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 70.612], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
+beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
 [[setups.operations]]
 instruction = "Index 12°: lower the jack clear; crank 1 turn + 5 holes, the way that turns the top of the head away from you (toward the column), as in hold 1; raise the jack to touch. A pad is up. Every index in this hold turns this same way."
@@ -982,7 +1013,7 @@ inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{c
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "High: run the program again with its Z .003 lower and probe again. Low: the post is scrap."
+instruction = "High: lower Z0 by the excess, run the file again, set Z0 back and probe again. Low: the post is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -1014,12 +1045,12 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe down on the faced N end beside the bore; read the `G54` Z."
+instruction = "3D probe down on the faced N end beside the bore; read the `G54` Z and write it as N on the traveler (Setup 16 sets X0 from it)."
 inspection = "N face Z+{{cad.crank_boss_faces_station_min_in:.3dot}}–{{cad.crank_boss_faces_station_max_in:.3dot}} (its distance from the post's axis)."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "High: run the program again with its Z .003 lower and probe again. Low: the face is under its band and the post is scrap."
+instruction = "High: lower Z0 by the excess, run the file again, set Z0 back and probe again. Low: the face is under its band and the post is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -1033,7 +1064,7 @@ holding = "Unchanged from Setup 11."
 datum = "`G54` as Setup 11."
 envelope = "other"
 vise_hold = "other"
-beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 70.612], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
+beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
 [[setups.operations]]
 instruction = "Index 12°: lower the jack clear; crank 1 turn + 5 holes, the same way; raise the jack to touch. The other pad is up, opposite the first."
@@ -1074,6 +1105,7 @@ tool = "drill-27-64"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Same file, `M6 T4`: the 27/64 through both pads ({{process.journal_bore_depth_in:.3dot}}) in {{process.peck_in:.2dot}} pecks, its full diameter .05 past the lower pad's face (set 720)."
+diagram = { file = "diagrams/dh-journal-drill.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the 27/64 drill at X0 through both plugs and the body between them, its full diameter {{process.drill_past_mm:in.2dot}} past the lower pad's face." }
 settings = "dt-post-drill-27-64-gray-iron"
 hole_depth_mm = "{{cad.cone_boss_north_face_length_mm}}"
 peck = { step_mm = "{{process.peck_mm}}", retract = "full" }
@@ -1088,6 +1120,7 @@ tool = "reamer-4385"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.journal_bore_dia_band_mm}}" }
 instruction = "Same file, `M6 T5`: the .4385 reamer through, fed in and back out running (set 430). The bore is the reamer's size (MHA-DT-04's journals are turned to it)."
+diagram = { file = "diagrams/dh-journal-ream.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the .4385 reamer through both pads, its full diameter .05 past the lower pad's face; its end chamfer drawn schematic." }
 settings = "dt-post-ream-4385-gray-iron"
 milling_cuts = [
   { name = "journal ream", kind = "drill", phase = "finish", cutter_dia_mm = 11.1379, flutes = 6, rpm = 430, feed_mm_min = 33.02, stations_mm = 56.642 },
@@ -1126,25 +1159,25 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Mill, vise, post upright: counterbores and the mounting holes from the top"
-diagram = { file = "diagrams/vise-top.svg", alt = "From the side, 2.2 px/mm: the post upright on the 1/2 in parallels against the jaws; the 1/4 end mill in a counterbore at Y±{{cad.mount_east_station_in:.2dot}}; the M drill holes (hidden) {{process.m_top_depth_in:.2dot}} below the floors through the sleeve's sides." }
+diagram = { file = "diagrams/vise-top.svg", alt = "From the side, 2.2 px/mm: the post upright, its foot on the vise bed, the jaws on the body; the 1/4 end mill in a counterbore at Y±{{cad.mount_east_station_in:.2dot}}; the M drill holes (hidden) {{process.m_top_depth_in:.2dot}} below the floors through the sleeve's sides." }
 uses = ["probe", "drill-chuck"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "The PM 6 in vise. The 1/2 in pair of parallels on the vise bed, each against a jaw; the post upright on them, foot down, head up, the crank boss along the jaws; the jaws on the body (the pads point along the jaws, clear of them). Wiped dry; the vise snug, then the post turned by hand until the DTI reads the crank boss's N face square (below); then a full firm pull; tap the head down onto the parallels."
+holding = "The PM 6 in vise, no parallels. The post upright, its foot on the wiped vise bed, head up, the crank boss along the jaws; the jaws on the body's lowest 1.77 (the pads point along the jaws, clear of them). The vise snug, the post turned by hand until the DTI reads the crank boss square (below); then a full firm pull; tap the top face down so the foot sits on the bed. The cuts are on the top face, the post standing on the bed under them: the drill's push goes down the post to the bed."
 datum = "Program dt-cone-pivot-post-07-mount-holes. `G54`: X0 Y0 the post's axis, +X along the jaws toward the crank boss's S end; Z0 the top face."
 envelope = "other"
 vise_hold = "other"
-beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, 32.2453], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
+beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, 44.9453], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
 [[setups.operations]]
-instruction = "Square the crank boss: the DTI in the spindle on the boss's N face, swept across it along Y over its middle .6; turn the post in the snug jaws until it reads within 0.01 mm, then tighten fully and sweep again."
-inspection = "The N face reads within 0.01 mm over .6 (the mounting holes square to the crank axis within .05°)."
+instruction = "Square the crank boss: the DTI in the spindle on the sleeve's −Y side, swept along X over the S end's length past the head (about 1.1); turn the post in the snug jaws until it reads within 0.01 mm, then tighten fully and sweep again."
+inspection = "The sleeve's side within 0.01 mm over that length (the mounting holes in line square to the crank axis within .03°)."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.01] }]
 
 [[setups.operations]]
-instruction = "`G54` X0, Y0: 3D probe on the body above the jaws, between the pads' tops and the head's shoulder; Z0: the top face."
-instruction_detailed = "Ball at about 1.2 below the top face: touch the body from −Y, `G10 L20 P1 Y0`; from +Y, `G10 L20 P1 Y<half>`; then, the ball at Y0 and the same height, from −X, `G10 L20 P1 X0`; from +X, `G10 L20 P1 X<half>` (the pads are lower, clear of the ball). Over the top face at X0 Y.30 (beside the filed stub): `G10 L20 P1 Z0`."
+instruction = "`G54` Y0: 3D probe on the head's sides; Z0: the top face; X0: the crank boss's N face, from N (Setup 13)."
+instruction_detailed = "Ball about .30 below the top face beside the head: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half>`; Z up. Over the top face at Y.3000 beside the filed stub: `G10 L20 P1 Z0`. The ball at Y.3000, `Z-.5400`, left of the N face: touch toward +X, `G10 L20 P1 X<−N − .0549>`; X left .2, Z up clear."
 
 [[setups.operations]]
 fluid = "mill"
@@ -1176,7 +1209,8 @@ speed_kind = "spindle"
 tool = "drill-m-taper-length"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.mount_east_dia_band_mm}}" }
-instruction = "Same file, `M6 T6`, the taper-length M drill in the drill chuck: each hole {{process.m_top_depth_in:.2dot}} deep below its counterbore floor (to Z-2.04) in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set 1030). Setup 17 meets them from the foot."
+instruction = "Same file, `M6 T6`, the taper-length M drill in the drill chuck: each hole's full diameter {{process.m_top_depth_in:.2dot}} below its counterbore floor (Z-2.0400, the point .09 deeper) in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set 1030). Setup 17 meets them from the foot."
+diagram = { file = "diagrams/vise-top-drill.svg", alt = "From the side, 2.2 px/mm, as this setup's picture: the M drill in the second hole, its full diameter {{process.m_top_depth_in:.2dot}} below the counterbore floor; the first hole drilled (hidden)." }
 settings = "dt-post-drill-m-gray-iron"
 hole_depth_mm = "{{process.m_top_depth_mm}}"
 peck = { step_mm = "{{process.m_peck_mm}}", retract = "full" }
@@ -1200,15 +1234,15 @@ uses = ["probe", "drill-chuck"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "The PM 6 in vise, no parallels. The post upside down, its top face on the wiped vise bed, the foot up; the jaws on the crank boss's two faces (the boss across the jaws, its faces square to the axis); the head and the pads clear of the jaws. A full firm pull; tap the foot down so the top face sits on the bed."
-datum = "Program dt-cone-pivot-post-08-mount-holes-foot. `G54`: X0 Y0 the post's axis, Y along the crank boss; Z0 the foot face."
+holding = "The PM 6 in vise, no parallels. The post upside down, its top face on the wiped vise bed, the foot up; the jaws on the crank boss's two faces (the boss across the jaws, its faces square to the axis); the head and the pads clear of the jaws. A full firm pull; tap the foot down so the top face sits on the bed: the drill's push goes down the post to the bed."
+datum = "Program dt-cone-pivot-post-08-mount-holes-foot. `G54`: X0 Y0 the post's axis, +Y along the crank boss toward its S end; Z0 the foot face."
 envelope = "other"
 vise_hold = "other"
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [2.6924, 24.5364], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
 [[setups.operations]]
-instruction = "`G54` X0, Y0: 3D probe on the body above the jaws, between the head's shoulder and the pads (about 2.2 below the foot face); Z0: the foot face."
-instruction_detailed = "Ball about 2.2 below the foot face: touch the body from −X, `G10 L20 P1 X0`; from +X, `G10 L20 P1 X<half>`; then, the ball at X0, from −Y, `G10 L20 P1 Y0`; from +Y, `G10 L20 P1 Y<half>`. Over the foot face at X0 Y.30 (beside the filed stub): `G10 L20 P1 Z0`."
+instruction = "`G54` X0, Y0: 3D probe on the body about .80 below the foot face (above the pads and the jaws); Z0: the foot face."
+instruction_detailed = "Ball about .80 below the foot face: touch the body from −X, `G10 L20 P1 X0`; Z up, across, down, from +X, `G10 L20 P1 X<half>`; Z up, to X0, down, from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half>`; Z up. Over the foot face at X0 Y.3000 (beside the filed stub): `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 fluid = "drill"
@@ -1228,7 +1262,7 @@ speed_kind = "spindle"
 tool = "drill-m-taper-length"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.mount_east_dia_band_mm}}" }
-instruction = "Same file, `M6 T6`: each hole {{process.m_foot_depth_in:.2dot}} deep from the foot face (to Z-1.79) in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set 1030); it breaks into the hole from the top over the last .10."
+instruction = "Same file, `M6 T6`: each hole's full diameter {{process.m_foot_depth_in:.2dot}} up from the foot face (Z-1.7900, the point .09 deeper) in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set 1030); its full diameter runs .10 into the hole from the top."
 settings = "dt-post-drill-m-gray-iron"
 hole_depth_mm = "{{process.m_foot_depth_mm}}"
 peck = { step_mm = "{{process.m_peck_mm}}", retract = "full" }
@@ -1238,11 +1272,11 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Before unclamping: each hole with pin gauges from the foot."
-inspection = "The {{cad.mount_east_dia_min_in:.3dot}} pin passes right through each hole; the .300 pin does not enter."
-gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.mount_east_dia_band_mm}}" }]
+inspection = "The {{cad.mount_east_dia_min_in:.3dot}} plus pin passes right through each hole; the {{cad.mount_east_dia_max_in:.3dot}} minus pin does not enter."
+gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.mount_east_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "A hole the .295 pin stops in (a step where the two halves meet): feed the M drill slowly through it from the foot, running at 1030, which takes off the step; gauge again. The .300 pin enters: the post is scrap."
+instruction = "A hole the {{cad.mount_east_dia_min_in:.3dot}} pin stops in (a step where the two halves meet): feed the M drill slowly through it from the foot, running at 1030, which takes off the step; gauge again. The {{cad.mount_east_dia_max_in:.3dot}} pin enters: the post is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -1281,6 +1315,12 @@ gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.journal_bore_height_b
 instruction = "Calipers across the crank boss's two faces and across the two pads' faces."
 inspection = "Boss faces {{cad.crank_boss_faces_length_min_in:.3dot}}–{{cad.crank_boss_faces_length_max_in:.3dot}} apart; pad faces {{cad.cone_boss_north_face_length_min_in:.3dot}}–{{cad.cone_boss_north_face_length_max_in:.3dot}} apart."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crank_boss_faces_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.cone_boss_north_face_length_band_mm}}" }]
+
+[[setups.operations]]
+instruction = "Held by the process, not gauged here: the crank bore's angle within Ø.004 to A and B (12.0247° to the journal bore): one hold for both bores, the head square to the foot face within 0.05 mm (Setup 3), the top sweep within 0.01 mm (Setup 4) and the plate's 12.0000° index. The mounting holes .51 each side of the axis: the program, from the axis probed in Setups 16 and 17."
+
+[[setups.operations]]
+instruction = "Held by the process as well: both bores Ø.4385–.4390 and Ra 63, the reamer's own size and finish; the faces' Ra 63 and the foot's Ra 125, the finishing passes; the counterbore floors' corners R.005 max, the end mill's square corner; WALL .065 MIN, every hole placed from the probed axis within its band."
 
 [[setups.operations]]
 instruction = "Out of a band here: the post is scrap (the bores and faces cannot be cut back)."

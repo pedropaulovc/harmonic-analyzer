@@ -12,5 +12,5 @@
   <line class="arrow" x1="444.0" y1="246.39" x2="444.0" y2="267.99"/>
   <text class="label" x="430" y="52">height gauge scriber on each bore's top and bottom:</text>
   <text class="label" x="430" y="68">journal bore {{cad.journal_bore_height_min_in:.2dot}}–{{cad.journal_bore_height_max_in:.2dot}} above the foot;</text>
-  <text class="label" x="430" y="84">crank bore {{cad.crank_bore_separation_min_in:.3dot}}–{{cad.crank_boss_faces_length_max_in:.3dot}}</text>
+  <text class="label" x="430" y="84">crank bore {{cad.crank_bore_separation_min_in:.3dot}}–{{cad.crank_bore_separation_max_in:.3dot}} above the journal bore</text>
 </svg>

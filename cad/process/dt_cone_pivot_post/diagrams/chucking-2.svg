@@ -2,32 +2,34 @@
   <!-- Plan from above, 3 px/mm (+Z right; Z0 the head's shoulder). The head gripped .80 from the top face over a brass shim, the shoulder .25 out of the jaw fronts; the dead centre in the bar's faced end at Z-3.18. Kept: the body Ø1.60 to the foot face at Z-2.68 and the foot spigot Ø.50; hatched to come off. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
   <text class="title" x="20" y="22">Setup 3: chucking 2, the body and the foot spigot (AR tool), on the dead centre (3 px/mm)</text>
-  <rect class="fixture-vise" x="110.95" y="-15.0" width="45.0" height="360.0"/>
-  <rect class="clamp" x="155.95" y="72.49" width="45.0" height="27.0"/>
-  <rect class="clamp" x="155.95" y="230.51" width="45.0" height="27.0"/>
-  <text class="label" x="110.95" y="52">3-jaw (schematic)</text>
-  <rect class="part-kept" x="139.99" y="100.99" width="80.01" height="128.02"/>
-  <rect class="part-kept" x="124.75" y="145.95" width="15.24" height="38.1"/>
-  <rect class="part-removed" x="220.0" y="93.56" width="242.32" height="142.88"/>
-  <rect class="part-kept" x="220.0" y="104.04" width="204.22" height="121.92"/>
-  <rect class="part-kept" x="424.22" y="145.95" width="38.1" height="38.1"/>
-  <line class="centre-line" x1="100.0" y1="165.0" x2="582.32" y2="165.0"/>
-  <path class="fixture-support" d="M462.32 165.0L486.32 151.5L528.32 151.5L528.32 178.5L486.32 178.5Z"/>
-  <path class="cutter" d="M340.0 233.44L364.0 245.44L364.0 323.44L346.0 323.44L346.0 251.44Z"/>
-  <line class="arrow" x1="340.0" y1="344.44" x2="304.0" y2="344.44"/>
-  <text class="label" x="300" y="290">AR tool roughing toward the shoulder, {{process.rough_doc_in:.3dot}} per side, to</text>
-  <text class="label" x="300" y="306">Ø{{process.body_rough_in:.2dot}}; then the body Ø{{cad.body_dia_in:.2dot}} and the foot spigot</text>
-  <line class="leader" x1="340.0" y1="275" x2="340.0" y2="233.44"/>
-  <circle class="leader-dot" cx="340.0" cy="233.44" r="2"/>
+  <rect class="fixture-vise" x="110.95" y="68.49" width="45.0" height="203.02"/>
+  <rect class="clamp" x="155.95" y="77.49" width="45.0" height="27.0"/>
+  <rect class="clamp" x="155.95" y="235.51" width="45.0" height="27.0"/>
+  <text class="label" x="40" y="52">3-jaw (schematic)</text>
+  <line class="leader" x1="134.95" y1="59" x2="134.95" y2="68.49"/>
+  <circle class="leader-dot" cx="134.95" cy="68.49" r="2"/>
+  <rect class="part-kept" x="139.99" y="105.99" width="80.01" height="128.02"/>
+  <rect class="part-kept" x="124.75" y="150.95" width="15.24" height="38.1"/>
+  <rect class="part-removed" x="220.0" y="98.56" width="242.32" height="142.88"/>
+  <rect class="part-kept" x="220.0" y="109.04" width="204.22" height="121.92"/>
+  <rect class="part-kept" x="424.22" y="150.95" width="38.1" height="38.1"/>
+  <line class="centre-line" x1="100.0" y1="170.0" x2="582.32" y2="170.0"/>
+  <path class="fixture-support" d="M462.32 170.0L486.32 156.5L528.32 156.5L528.32 183.5L486.32 183.5Z"/>
+  <path class="cutter" d="M340.0 238.44L364.0 250.44L364.0 283.44L346.0 283.44L346.0 256.44Z"/>
+  <line class="arrow" x1="331.0" y1="262.44" x2="295.0" y2="262.44"/>
+  <text class="label" x="300" y="300">AR tool roughing toward the shoulder, {{process.rough_doc_in:.3dot}} per side, to</text>
+  <text class="label" x="300" y="316">Ø{{process.body_rough_in:.2dot}}; then the body Ø{{cad.body_dia_in:.2dot}} and the foot spigot</text>
+  <line class="leader" x1="340.0" y1="285" x2="340.0" y2="238.44"/>
+  <circle class="leader-dot" cx="340.0" cy="238.44" r="2"/>
   <text class="label" x="20" y="290">head in the jaws over a brass</text>
   <text class="label" x="20" y="306">shim, shoulder {{process.shoulder_out_in:.2dot}} out</text>
-  <line class="leader" x1="214.0" y1="275" x2="214.0" y2="229.01"/>
-  <circle class="leader-dot" cx="214.0" cy="229.01" r="2"/>
+  <line class="leader" x1="214.0" y1="275" x2="214.0" y2="234.01"/>
+  <circle class="leader-dot" cx="214.0" cy="234.01" r="2"/>
   <text class="datum-label" x="250" y="52">Z0 the head's shoulder</text>
-  <line class="leader" x1="220.2" y1="278" x2="220.0" y2="100.99"/>
-  <circle class="leader-dot" cx="220.0" cy="100.99" r="2"/>
+  <line class="leader" x1="247" y1="56" x2="220.0" y2="105.99"/>
+  <circle class="leader-dot" cx="220.0" cy="105.99" r="2"/>
   <text class="label" x="470" y="52">foot face Z-{{process.foot_face_z_in:.2dot}}; foot spigot to</text>
   <text class="label" x="470" y="68">Z-{{process.foot_end_z_in:.2dot}}; dead centre</text>
-  <line class="leader" x1="467" y1="72" x2="424.22" y2="104.04"/>
-  <circle class="leader-dot" cx="424.22" cy="104.04" r="2"/>
+  <line class="leader" x1="467" y1="72" x2="424.22" y2="109.04"/>
+  <circle class="leader-dot" cx="424.22" cy="109.04" r="2"/>
 </svg>

@@ -13,12 +13,12 @@
   <rect class="part-kept" x="477.27" y="173.49" width="13.21" height="33.02"/>
   <path class="fixture-support" d="M485.28 190.0L511.28 177.0L568.48 177.0L568.48 203.0L511.28 203.0Z"/>
   <rect class="fixture-vise" x="568.48" y="86.0" width="65.0" height="208.0"/>
-  <rect class="fixture-support" x="280.68" y="242.83" width="26.0" height="65.0"/>
+  <rect class="fixture-support" x="259.55" y="242.83" width="26.0" height="65.0"/>
   <line class="hidden" x1="413.87" y1="193.3" x2="413.87" y2="134.53"/>
   <line class="hidden" x1="470.8" y1="193.3" x2="470.8" y2="134.53"/>
   <rect class="part-removed" x="307.38" y="137.17" width="45.24" height="25.09"/>
-  <path class="cutter" d="M319.6 162.26L352.62 162.26L352.62 32.26L319.6 32.26Z"/>
-  <line class="arrow" x1="373.42" y1="59.17" x2="373.42" y2="111.17"/>
+  <path class="cutter" d="M352.62 158.3L348.49 160.03L344.36 161.27L340.24 162.02L336.11 162.26L331.98 162.02L327.85 161.27L323.73 160.03L319.6 158.3L319.6 84.26L330.61 89.46L341.61 79.06L352.62 84.26Z"/>
+  <line class="arrow" x1="368.22" y1="100.77" x2="368.22" y2="131.97"/>
   <text class="label" x="400" y="52">1/2 end mill, helix down to the floor at Z+{{cad.cone_boss_socket_floor_in:.2dot}};</text>
   <text class="label" x="400" y="68">the Ø{{cad.cone_boss_socket_dia_in:.3dot}} socket at X0</text>
   <line class="leader" x1="397" y1="72" x2="336.11" y2="85.17"/>
@@ -37,6 +37,6 @@
   <line class="leader" x1="557" y1="330" x2="529.48" y2="203.0"/>
   <circle class="leader-dot" cx="529.48" cy="203.0" r="2"/>
   <text class="label" x="250" y="374">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
-  <line class="leader" x1="293.68" y1="359" x2="293.68" y2="274.03"/>
-  <circle class="leader-dot" cx="293.68" cy="274.03" r="2"/>
+  <line class="leader" x1="272.55" y1="359" x2="272.55" y2="274.03"/>
+  <circle class="leader-dot" cx="272.55" cy="274.03" r="2"/>
 </svg>

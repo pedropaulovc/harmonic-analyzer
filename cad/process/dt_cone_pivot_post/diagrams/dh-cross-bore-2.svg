@@ -13,17 +13,17 @@
   <rect class="part-kept" x="477.27" y="173.49" width="13.21" height="33.02"/>
   <path class="fixture-support" d="M485.28 190.0L511.28 177.0L568.48 177.0L568.48 203.0L511.28 203.0Z"/>
   <rect class="fixture-vise" x="568.48" y="86.0" width="65.0" height="208.0"/>
-  <rect class="fixture-support" x="280.68" y="242.83" width="26.0" height="65.0"/>
+  <rect class="fixture-support" x="259.55" y="242.83" width="26.0" height="65.0"/>
   <rect class="part-removed" x="413.87" y="134.53" width="56.93" height="58.77"/>
   <line class="hidden" x1="413.87" y1="245.47" x2="413.87" y2="193.3"/>
   <line class="hidden" x1="470.8" y1="245.47" x2="470.8" y2="193.3"/>
   <line class="hidden" x1="413.87" y1="245.47" x2="470.8" y2="245.47"/>
-  <path class="cutter" d="M437.78 193.3L470.8 193.3L470.8 63.3L437.78 63.3Z"/>
-  <line class="arrow" x1="491.6" y1="56.53" x2="491.6" y2="108.53"/>
+  <path class="cutter" d="M470.8 189.34L466.67 191.07L462.54 192.31L458.41 193.05L454.29 193.3L450.16 193.05L446.03 192.31L441.9 191.07L437.78 189.34L437.78 115.3L448.78 120.5L459.79 110.1L470.8 115.3Z"/>
+  <line class="arrow" x1="486.4" y1="98.13" x2="486.4" y2="129.33"/>
   <text class="label" x="420" y="52">1/2 end mill, helix {{process.helix_pitch_in:.3dot}} a turn down to Z{{process.cross_bore_bottom_in:.2dot}};</text>
   <text class="label" x="420" y="68">the Ø{{cad.crank_boss_cross_bore_dia_in:.3dot}} hole at X+{{process.separation_aim_in:.3dot}}</text>
-  <line class="leader" x1="454.29" y1="75" x2="454.29" y2="82.53"/>
-  <circle class="leader-dot" cx="454.29" cy="82.53" r="2"/>
+  <line class="leader" x1="454.29" y1="75" x2="454.29" y2="124.13"/>
+  <circle class="leader-dot" cx="454.29" cy="124.13" r="2"/>
   <text class="datum-label" x="20" y="52">G54 X0 the cone axis; X+(L − {{process.journal_height_in:.3dot}})</text>
   <text class="datum-label" x="20" y="68">the top face; Z0 the post's axis</text>
   <line class="datum" x1="330.0" y1="258.43" x2="330.0" y2="79.97"/>
@@ -38,6 +38,6 @@
   <line class="leader" x1="557" y1="330" x2="529.48" y2="203.0"/>
   <circle class="leader-dot" cx="529.48" cy="203.0" r="2"/>
   <text class="label" x="250" y="374">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
-  <line class="leader" x1="293.68" y1="359" x2="293.68" y2="274.03"/>
-  <circle class="leader-dot" cx="293.68" cy="274.03" r="2"/>
+  <line class="leader" x1="272.55" y1="359" x2="272.55" y2="274.03"/>
+  <circle class="leader-dot" cx="272.55" cy="274.03" r="2"/>
 </svg>
