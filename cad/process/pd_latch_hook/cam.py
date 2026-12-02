@@ -726,18 +726,6 @@ def _flat(
     return hook, trial, {"low_w": low_w, "arm_w": arm_w, "root": root}
 
 
-def _seg_tangent(seg: tuple, at: str) -> tuple[float, float]:
-    """The unit way of a ``_loop`` segment at its ``"start"`` or ``"end"``."""
-    q = seg[1] if at == "start" else seg[2]
-    if seg[0] == "line":
-        length = math.dist(seg[1], seg[2])
-        return ((seg[2][0] - seg[1][0]) / length, (seg[2][1] - seg[1][1]) / length)
-    c = seg[3]
-    radius = math.dist(c, q)
-    v = ((q[0] - c[0]) / radius, (q[1] - c[1]) / radius)
-    return (v[1], -v[0]) if seg[4] else (-v[1], v[0])
-
-
 def context(
     features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any], step_path: str
 ) -> dict[str, Any]:
@@ -902,7 +890,12 @@ def context(
     e_mod = p["strip_modulus_mpa"]
     y_lo, y_hi = p["strip_yield_min_mpa"], p["strip_yield_max_mpa"]
     y_d = p["former_design_yield_mpa"]
-    _agree(plan, "former_design_yield_mpa", (y_lo + y_hi) / 2)
+    # The design yield: the middle of the H02 range as first posted; a trial
+    # strip's re-post (Setup 5) moves it, but never out of the range.
+    if not y_lo <= y_d <= y_hi:
+        raise ValueError(
+            f"process.former_design_yield_mpa {y_d:g} is outside the H02 range {y_lo:g}-{y_hi:g}"
+        )
     roll_die = _die_for(*g["roll"], y_d, e_mod, t)
     tab_die = _die_for(*g["tab"], y_d, e_mod, t)
     _agree(plan, "roll_die_radius_mm", roll_die[0])
@@ -967,6 +960,13 @@ def context(
     _agree(plan, "check_trial_length_max_mm", max(overall) - width)
     for key, y in (("ylo", y_lo), ("yd", y_d), ("yhi", y_hi)):
         _agree(plan, f"relation_tip_x_{key}_mm", pressed(y, t)["tip_x"])
+    _agree(
+        plan,
+        "relation_yield_per_in_mpa",
+        (y_hi - y_lo)
+        / (pressed(y_lo, t)["tip_x"] - pressed(y_hi, t)["tip_x"])
+        * IN,
+    )
     # Final acceptance on the drawing's own bands, read with the hook's ear
     # face flat on the surface plate, the arm's own thickness t (miked flat)
     # taken off each reading. The tab's far point is the convex face's
@@ -1025,13 +1025,25 @@ def context(
     flat_bar = ear_straight + allowance_model + (
         f["base_end"]["length_nominal"] - r_model - t
     )
-    mark = ear_h - ear_ri - t
-    base_out = flat_bar - mark - (math.pi / 2) * (ear_ri + neutral) + ear_ri + t
+    # The bend starts at the shank's axis, sunk shank_below_jaw_mm under the
+    # jaw tops so the jaws grip it above its equator; the mark stands at the
+    # jaw tops, as far past the bend's start along the still-flat strip. The
+    # shank's top stands over the jaw tops, and the base, pressed past
+    # square, must still clear the moving jaw's top at its end.
+    start = ear_h - ear_ri - t
+    base_out = flat_bar - start - (math.pi / 2) * (ear_ri + neutral) + ear_ri + t
     if not _within(base_out, f["base_end"]["length"]):
         raise ValueError(
             f"the ear bent from the mark leaves the base {base_out:.3f} mm, outside its band"
         )
-    _agree(plan, "ear_mark_from_end_mm", mark)
+    sink = p["shank_below_jaw_mm"]
+    if not 0 < sink < ear_ri:
+        raise ValueError("the shank's axis must sit under the jaw tops, its top over them")
+    _agree(plan, "shank_top_over_jaw_mm", ear_ri - sink)
+    droop = math.sin(math.radians(p["ear_press_deg"] - 90.0)) * (base_out - ear_ri - t)
+    if ear_ri - sink <= droop:
+        raise ValueError("the base pressed past square would touch the moving jaw's top")
+    _agree(plan, "ear_mark_from_end_mm", start + sink)
     # The ear's squareness, read with the hook's ear face down on the surface
     # plate and the base standing up, with the combination square: its rule
     # bears on the base's flat from the bend's tangent (outside: the sprung
@@ -1127,6 +1139,7 @@ def context(
     if not (e_end + place <= dia2 and skim + place <= dia2):
         raise ValueError("the blank's end or back skims are wider than the cutter")
     tip2 = p["die_tip_z_mm"]
+    _agree(plan, "die_tip_into_plate_mm", -tip2)
     if not -p["spoil_cut_max_mm"] <= tip2 <= 0.0:
         raise ValueError(
             "the die cutter's tip must stand at or below the plate top, within spoil_cut_max_mm"
@@ -1334,15 +1347,21 @@ def context(
     if not math.isclose(_cut(plan, "holes", "cutter_dia_mm"), d30, abs_tol=1e-3):
         raise ValueError("'holes' cutter_dia_mm is not the #30's")
     rpm3, feed3, op3 = _cut_speed(plan, "holes")
-    if float(shop["settings"][op3["settings"]]["rpm"]) != rpm3:
+    setting3 = shop["settings"][op3["settings"]]
+    if float(setting3["rpm"]) != rpm3:
         raise ValueError("'holes': its setting's rpm is not the cut's")
+    value3, unit3 = str(setting3["feed"]).split()
+    if unit3 != "in/min" or not math.isclose(float(value3) * IN, feed3, abs_tol=PLAN_TOL_MM):
+        raise ValueError("'holes': its setting's feed is not the cut's")
     base_len = f["base_end"]["length_nominal"]
     base_top = stack_hi + t_max
     tip3 = stack_lo - p["holes_drill_past_mm"] - _point(d30)
     _agree(plan, "holes_tip_z_mm", tip3)
     # The walls: with each hole's size and places inside their bands and the
-    # base's width and length inside theirs, the least wall to an edge; the
-    # drawing's WALL note is its floor, so the walls need no reading.
+    # base's width and length inside theirs, the least wall to an edge as cut;
+    # the hole's mouth and the outside edge each take an edge break, so the
+    # finished wall is that less two, and the drawing's WALL note is its
+    # floor: the walls need no reading.
     hole_r = holes_f["dia"][1] / 2
     wall = min(
         holes_f["y"][0] - hole_r,
@@ -1352,9 +1371,11 @@ def context(
     wall_note = re.fullmatch(r"WALL (\.\d+) MIN TO EDGES", holes_f["wall"])
     if wall_note is None:
         raise ValueError(f"screw_holes: unread wall note {holes_f['wall']!r}")
-    if wall < float(wall_note.group(1)) * 25.4:
-        raise ValueError(f"the holes' least wall {wall:.3f} mm is under the drawing's")
+    finished = wall - 2 * features["general_tolerances"]["edge_break_r"]
+    if finished < float(wall_note.group(1)) * IN - 1e-6:
+        raise ValueError(f"the holes' least finished wall {finished:.3f} mm is under the drawing's")
     _agree(plan, "holes_wall_min_mm", wall)
+    _agree(plan, "holes_wall_finished_min_mm", finished)
     if -tip3 > p["spoil_drill_max_mm"]:
         raise ValueError(
             "the #30's point goes deeper into the plate than spoil_drill_max_mm"
@@ -1381,11 +1402,11 @@ def context(
         raise ValueError("the hook does not lie on the plate in HL03")
     # The ear and the flat arm stand in the model's X −t..0 from the ear's
     # top edge's corner (Y W) to the tip; the drill's body must miss them.
-    wall = _box("ear and arm", (-t_max, 0.0), (-dev_tip, width), ear_top)
+    ear_box = _box("ear and arm", (-t_max, 0.0), (-dev_tip, width), ear_top)
     for hx, _hy in holes:
         if -hx - d30 / 2 < t_max:
             raise ValueError("a screw hole's drill would touch the ear")
-    boxes3 = plate_boxes(-ear_x, jaw_y, p["spoil_drill_max_mm"]) + [wall]
+    boxes3 = plate_boxes(-ear_x, jaw_y, p["spoil_drill_max_mm"]) + [ear_box]
     clear3 = max(jaw_top, ear_top) + CLEAR_MM
     zr3 = _r(base_top + SAFE_MM)
     lines3 = []

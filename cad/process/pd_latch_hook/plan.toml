@@ -214,7 +214,7 @@ relation_tip_x_yhi_mm = 27.2207
 # pair is posted for falls this much per inch the trial strip's first
 # reading stands over the design point's ((359 - 290) / (27.2207 -
 # 31.7795) MPa/mm x 25.4).
-relation_yield_per_in_mpa = 384.4
+relation_yield_per_in_mpa = 384.4446
 # The die blank's back edge from the fixed jaw as the sheet states it (the
 # size of die_blank_back_y_mm, 10 mm).
 die_blank_back_y_abs_in = 0.394
@@ -227,7 +227,14 @@ ear_press_deg = 90.8787
 # The ear's bend mark from the ear's end: the bend starts at the shank's
 # centre height, so the ear's outside height less the shank's radius and the
 # strip; recomputed.
-ear_mark_from_end_mm = 13.4906
+ear_mark_from_end_mm = 14.1206
+# The shank's axis this far under the jaw tops, so the jaws grip it above its
+# equator (the author's, about half the shank's radius, as
+# dt_pinion_spring's #2 shank); recomputed: its top that much over them,
+# set with the calipers' depth rod, and the mark that much past the bend's
+# start (cam.py also checks the base pressed past square clears the jaw).
+shank_below_jaw_mm = 0.63
+shank_top_over_jaw_mm = 0.5606
 # The squareness (Setup 6), the hook's ear face down on the surface plate,
 # the base standing up: the combination square's rule bears on the base's
 # flat from the bend's tangent, ear_square_bearing_out_mm over the plate
@@ -296,6 +303,7 @@ former_chip_load_in = 0.0022
 former_feed_mm_min = 469.392
 former_plunge_feed_mm_min = 117.348
 die_tip_z_mm = -0.1016
+die_tip_into_plate_mm = 0.1016
 die_depth_mm = 13.3856
 die_level_count = 5
 die_level_depth_mm = 2.6771
@@ -322,6 +330,8 @@ spoil_drill_max_mm = 1.27
 # Recomputed: the least wall from a hole to an edge with every size and
 # place in its band (the drawing's WALL .060 MIN is its floor).
 holes_wall_min_mm = 2.032
+# Recomputed: that wall less the hole mouth's and the outside edge's breaks.
+holes_wall_finished_min_mm = 1.524
 holes_tip_z_mm = -1.0046
 drill_30_dia_mm = 3.2639
 # The envelopes' tops: the drawing's thickest strip (.034) and tallest ear
@@ -625,7 +635,7 @@ uses = ["file", "deburr"]
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Measure the flat hook with calipers: the setup's inspection line. Write the top bar's width down as w, to .001: Op 380 sets Y0 by it. Mike the arm halfway along and write it down as t, to .001: Op 440 takes it off its readings." },
+  { kind = "action", text = "Measure the flat hook with calipers: the setup's inspection line. Write the top bar's width down as w, to .001: Op 380 sets Y0 by it. Mike the arm's thickness (the sheet's, about .032) halfway along and write it down as t, to .001: Op 450 takes it off its readings." },
   { kind = "check", text = "Every width in its band, and both parts lie flat on the plate." },
   { kind = "stop", text = "If a width is out: scrap the hook. Find the cause (cutter, `G54`, the blank's seat), then saw a new sheet blank (Ops 20, 30 and 50) and repeat Setups 2 and 3." },
 ]
@@ -676,7 +686,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-latch-hook-02-former (`M6 T2`: set 2800, then Cycle Start; about 25 min). It cuts the channel between the two faces the blank's whole length, five levels down to {{process.sheet_tip_into_plate_mm:in.3dot}} into the plate, then cuts each half round: its back edge, ends and face. Air blast the chips out of the channel as it goes."
+instruction = "Run pd-latch-hook-02-former (`M6 T2`: set 2800, then Cycle Start; about 25 min): the channel in five levels to {{process.die_tip_into_plate_mm:in.3dot}} into the plate, then each half round. Air blast the chips out; {{fluid.aluminium.mill}} only a drop on the cutter, never in the channel (wet tape lets go)."
 rpm = 2800
 feed = "18.5 in/min"
 fluid = "aluminium.mill"
@@ -694,7 +704,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/trial.svg", alt = "From above, to scale: the two die halves stood on 1/2 in parallels against the vise jaws, faces facing, the trial strip on edge between them, its top end on the square's blade laid across both halves' top ends. Below, the pressed strip with the two readings: across from its top straight's outer face to the tab's far point, and along from its top end to the tip." }
+diagram = { file = "diagrams/trial.svg", alt = "From above, to scale: the two die halves each leaning back on its jaw, stood on a 1/2 in parallel 1 in out from it, faces facing, the trial strip on edge between them, its top end on the square's blade laid across both halves' top ends. Below, the pressed strip with the two readings: across from its top straight's outer face to the tab's far point, and along from its top end to the tip." }
 # The gate: the trial strip, from the same sheet, is pressed before the hook.
 inspection = [
   "Die gate, in process (it sets the dies, it does not accept the hook): the trial strip's top straight's outer face to the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; its top end to the tip {{process.check_trial_length_min_mm:in.3dot}}–{{process.check_trial_length_max_mm:in.3dot}}.",
@@ -708,7 +718,7 @@ gauge_checks = [
 instruction = "Plate out of the vise. Free each die half with the blade under the plate's tape as Op 190 does; peel the tape; acetone off any CA. Mark the halves OUT (the one cut nearer the fixed jaw) and IN on their top faces. File the burr off every cut edge except the faces; stone the faces' edges lightly, one stroke."
 
 [[setups.operations]]
-instruction = "Vise open about 4 in. Stand a 1/2 in parallel on the bed against each jaw. Stand OUT on the fixed jaw's parallel and IN on the moving jaw's, back edges on the jaws, faces facing, both top ends (the halves' left ends as cut, where the face's straight run starts) flush: the square's blade laid across both."
+instruction = "Vise open about 4 in. Stand a 1/2 in parallel on the bed under each half's place, 1 in out from its jaw (the rule), its end 3/4 in past the halves' top ends. Stand OUT on the fixed jaw's parallel and IN on the moving jaw's, each leaning back on its jaw (its weight between jaw and parallel), faces facing, both top ends (the halves' left ends as cut, where the face's straight run starts) flush: the square's blade laid across both."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -719,12 +729,13 @@ instruction = "Stand the trial strip on edge between the faces, its top end on t
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Lay the strip on the surface plate, its top straight's outer face (the face OUT pressed) flat down, a finger holding it there; height gauge on the tab's far point, its highest point. Then the length, calipers: one jaw on the top end, the other on the tip." },
-  { kind = "check", text = "Both readings in the setup's inspection line: go on with the hook." },
+  { kind = "action", text = "Lay the strip on the surface plate, its top straight's outer face (OUT's side) flat down, a finger on it; height gauge on the tab's far point, its highest point. Then the length, calipers: top end to tip." },
+  { kind = "check", text = "Both readings in the setup's inspection line: go on with the hook (Setup 6 waits until both pass)." },
+  { kind = "stop", text = "Only the length out: seat the top end hard on the blade, press and read again; still out, Setups 4 and 5 again on a new die blank (Op 40). R, the first reading, out: Op 320." },
 ]
 
 [[setups.operations]]
-instruction = "If only the length is out in Op 310: seat the strip's top end hard on the blade, press again, Op 310 again. If the first reading R (in inches) is out but within {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}: the dies miss this sheet. Log both readings; in this job's plan.toml, [parameters], set `former_design_yield_mpa` (in MPa) to 324.5 − {{process.relation_yield_per_in_mpa:.0f}} × (R − {{process.relation_tip_x_yd_mm:in.3dot}}); post `cam:pd_latch_hook` again and repeat Setups 1 to 5. R outside {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}: the sheet is not half hard. Stop: set the sheet aside; the job waits for half-hard stock."
+instruction = "If R, Op 310's first reading (in), is out but within {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}, the dies miss this sheet; log both readings. In this job's plan.toml set the entry `former_design_yield_mpa` to {{process.former_design_yield_mpa:.1f}} − {{process.relation_yield_per_in_mpa:.0f}} × (R − {{process.relation_tip_x_yd_mm:in.3dot}}) and run `cam:pd_latch_hook`. Each time it stops it names one entry and the value it computes: write that value in and run it again, until it ends without an error and writes the programs. Print this traveler again (`prechips:pd_latch_hook`) and repeat Setups 1 to 5. If R is outside that range, the sheet is not half hard: set it aside; the job waits for half-hard stock."
 
 [[setups]]
 machine_kind = "other"
@@ -735,7 +746,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/ear.svg", alt = "End view from the vise's left end, along the bend line, to scale: the flat hook gripped in the vise, the ear and arm between the jaws, the 3/32 drill's shank between the hook and the moving jaw at the jaw tops, its centre level with the mark at the jaw tops; the base standing up above the jaws, its bend over the shank to 91° arrowed." }
+diagram = { file = "diagrams/ear.svg", alt = "End view from the vise's left end, along the bend line, to scale: the flat hook gripped in the vise, the ear and arm between the jaws, the mark level with the jaw tops, the 3/32 drill's shank between the hook and the moving jaw, its top just over the jaw tops; the base standing up above the jaws, its bend over the shank to 91° arrowed." }
 inspection = [
   "The ear's height {{cad.ear_top_height_min_in:.2dot}}–{{cad.ear_top_height_max_in:.2dot}} over the base's underside; the base {{cad.base_end_length_min_in:.2dot}}–{{cad.base_end_length_max_in:.2dot}} from the ear's outer face; the bend R{{cad.ear_bend_radius_min_in:.2dot}}–{{cad.ear_bend_radius_max_in:.2dot}} is the 3/32 shank's (R{{process.ear_formed_radius_min_mm:in.3dot}} as it springs). The ear square to the base within 1°, the ear's outer face down on the surface plate: the square's rule bears on the base's flat from the bend's tangent, {{process.ear_square_bearing_out_mm:in.3dot}} over the plate, and 1° opens .009 at {{process.ear_square_lever_mm:in.3dot}} above it. Outside, no .009 feeler leaf enters between the rule and the base's underside {{process.ear_square_station_out_mm:in.3dot}} over the plate; inside, none between the rule and the base's top face {{process.ear_square_station_in_mm:in.3dot}} over the ear's inner face.",
 ]
@@ -745,7 +756,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "With the square and a marker, mark a line across the top bar {{process.ear_mark_from_end_mm:in.3dot}} from the ear's end (the end the arm hangs below): the bend starts there. Grip the hook in the vise, the ear and the arm between the jaws, the base standing up above them, the mark level with the jaw tops; seen from the front (the moving jaw), the arm runs to the left of the ear. Lay the 3/32 drill's shank across the hook against the moving jaw's side, its centre level with the jaw tops, and close the vise on hook and shank."
+instruction = "With the square and a marker, mark a line across the top bar {{process.ear_mark_from_end_mm:in.3dot}} from the ear's end (the end the arm hangs below). Grip the hook in the vise, the ear and the arm between the jaws, the base standing up above them, the mark level with the jaw tops; seen from the front (the moving jaw), the arm runs to the left of the ear. Lay the 3/32 drill's shank across the hook against the moving jaw's side, its top {{process.shank_top_over_jaw_mm:in.3dot}} over the jaw tops (the calipers' depth rod), and close the vise on hook and shank: the bend starts at the shank's axis."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -775,12 +786,13 @@ envelope = { x_span_mm = ["{{cad.base_end_length_mm}}"], y_span_mm = ["{{cad.sid
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.base_end_length_mm}}"], seat = "spoil plate", seat_mm = ["{{process.holes_plate_from_mm}}", "{{process.holes_plate_to_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "base", kind = "part", area_mm2 = "{{process.holes_bond_area_mm2}}", width_mm = "{{cad.side_edge_width_mm}}" }] } }
 inspection = [
-  "First article: in each hole the largest pin that enters it, its size d: calipers from the ear's outer face to the pin's far side, less d/2: near {{cad.screw_holes_x_near_min_in:.3dot}}–{{cad.screw_holes_x_near_max_in:.3dot}}, far {{cad.screw_holes_x_far_min_in:.3dot}}–{{cad.screw_holes_x_far_max_in:.3dot}}; from the base's low edge to the pin's far side, less d/2: {{cad.screw_holes_y_min_in:.3dot}}–{{cad.screw_holes_y_max_in:.3dot}}. With the sizes and places in band every wall to an edge is {{process.holes_wall_min_mm:in.3dot}} or more ({{cad.screw_holes_wall}}).",
+  "First article: in each hole the largest pin that enters it, its size d: calipers from the ear's outer face to the pin's far side, less d/2: near {{cad.screw_holes_x_near_min_in:.3dot}}–{{cad.screw_holes_x_near_max_in:.3dot}}, far {{cad.screw_holes_x_far_min_in:.3dot}}–{{cad.screw_holes_x_far_max_in:.3dot}}; from the base's low edge to the pin's far side, less d/2: {{cad.screw_holes_y_min_in:.3dot}}–{{cad.screw_holes_y_max_in:.3dot}}. With the sizes and places in band every wall to an edge is {{process.holes_wall_min_mm:in.3dot}} or more as drilled, {{process.holes_wall_finished_min_mm:in.3dot}} after both edge breaks ({{cad.screw_holes_wall}}).",
 ]
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.screw_holes_x_near_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.screw_holes_x_far_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.screw_holes_y_band_mm}}" },
+  { gauge = "pin-gauges-minus", band_mm = "{{cad.screw_holes_dia_band_mm}}" },
 ]
 
 [[setups.operations]]
@@ -820,7 +832,7 @@ drilling = "none"
 sizing = "other"
 steps = [
   { kind = "action", text = "Free the base with the blade under the tape; peel it. Deburr each hole both faces by hand with the countersink: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max." },
-  { kind = "check", text = "Holes {{cad.screw_holes_dia_min_in:.3dot}}–{{cad.screw_holes_dia_max_in:.3dot}}: the .128 minus pin enters, the .132 does not; places per the inspection line." },
+  { kind = "check", text = "Holes {{cad.screw_holes_dia_min_in:.3dot}}–{{cad.screw_holes_dia_max_in:.3dot}}: the {{cad.screw_holes_dia_min_in:.3dot}} minus pin enters, the {{cad.screw_holes_dia_max_in:.3dot}} does not; places per the inspection line." },
   { kind = "stop", text = "If out: scrap the hook; a new sheet blank as Op 220 says, then Setups 2, 3, 6 and 7." },
 ]
 
@@ -833,7 +845,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die halves on their parallels against the jaws as in Setup 5, the hook's arm on edge between the faces, the ear's lower edge on the square's blade across the halves' top ends and the base standing off past them. Below, the formed hook, its ear's outer face on the surface plate, the far point's height read with the height gauge." }
+diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die halves on their parallels as in Setup 5, the hook's arm on edge between the faces, the ear's lower edge on the square's blade across the halves' top ends and the base standing off past them. Below, the formed hook, its ear's outer face on the surface plate, the far point's height read with the height gauge." }
 # Final acceptance on the drawing's formed bands (coordinator ruling
 # 2026-12-02 on what is read): the tab's end 1.13 ±.02 at the far point, the
 # far face .75 ±.02 on the arm's top at its station, each reading less the
@@ -842,7 +854,7 @@ diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die
 # cannot be read in the shop: the dies hold them, proved by the trial
 # strip's gate (Setup 5). The trial strip's windows are die targets only.
 inspection = [
-  "The hook, its ear's outer face flat on the surface plate, height gauge, each reading less the arm's thickness t (Op 220): the tab's far point less t {{cad.tab_end_x_min_in:.2dot}}–{{cad.tab_end_x_max_in:.2dot}} (the tab's end); at a mark {{cad.far_face_y_nominal_in:.2f}} below the base's low edge, the arm's top less {{process.face_top_t_factor:.2f}} t {{cad.far_face_x_min_in:.2dot}}–{{cad.far_face_x_max_in:.2dot}} (the far face: the arm crosses the mark aslant, so its two faces stand {{process.face_top_t_factor:.2f}} t apart there). R3.13, R.38 and the roll start are held by the dies, proved by the trial strip in Setup 5.",
+  "The hook, its ear's outer face flat on the surface plate, height gauge, each reading less the arm's thickness t (Op 220): the tab's far point less t {{cad.tab_end_x_min_in:.2dot}}–{{cad.tab_end_x_max_in:.2dot}} (the tab's end); at the Op 440 line, {{cad.far_face_y_nominal_in:.2f}} from the base's low edge, the arm's top less {{process.face_top_t_factor:.2f}} t {{cad.far_face_x_min_in:.2dot}}–{{cad.far_face_x_max_in:.2dot}} (the far face: the arm crosses the line aslant, so its two faces stand {{process.face_top_t_factor:.2f}} t apart there). R3.13, R.38 and the roll start are held by the dies, proved by the trial strip in Setup 5.",
 ]
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.tab_end_x_band_mm}}" },
@@ -850,7 +862,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "The halves on their parallels in the vise as Op 290 stood them, top ends flush on the square's blade, the parallels' ends flush with the top ends (the base stands past them)."
+instruction = "The halves on their parallels in the vise as Op 290 stood them, top ends flush on the square's blade (the hook's base passes under IN's top end, short of its parallel)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -860,8 +872,11 @@ sizing = "other"
 instruction = "Stand the hook's arm on edge between the faces, the ear's outer face on OUT's side, the arm's rear edge flush with the halves' top faces, the outer corner of the ear's lower edge on the blade. Close the vise by hand, firmly, until both faces bear on the arm along its whole length; open it and lift the hook out."
 
 [[setups.operations]]
+instruction = "Stand the hook on the top bar's top edge (the ear's and the base's edge) on the surface plate, the arm up, steadied against the square's blade standing on the plate. Set the height gauge's scriber to {{cad.far_face_y_nominal_in:.3dot}} + w (w from Op 220) and scribe a line across the arm's inner face, the face up when the ear lies down: the line stands {{cad.far_face_y_nominal_in:.2f}} from the base's low edge, square to it."
+
+[[setups.operations]]
 steps = [
-  { kind = "action", text = "Mark the arm {{cad.far_face_y_nominal_in:.2f}} below the base's low edge (calipers). Lay the hook on the surface plate, the ear's outer face flat down, a finger on the ear. Height gauge: the tab's far point (its highest point), then the arm's top at the mark; take t off the first and {{process.face_top_t_factor:.2f}} t off the second." },
+  { kind = "action", text = "Lay the hook on the surface plate, the ear's outer face flat down, a finger on the ear. Height gauge: the tab's far point (its highest point), then the arm's top at the Op 440 line; take t off the first and {{process.face_top_t_factor:.2f}} t off the second." },
   { kind = "check", text = "Both readings in the setup's inspection line." },
   { kind = "stop", text = "If one is out: press again as firmly as the trial strip, the ear's corner on the blade, and read again. If still out: scrap the hook; a new sheet blank as Op 220 says, then Setups 2, 3 and 6 to 8." },
 ]

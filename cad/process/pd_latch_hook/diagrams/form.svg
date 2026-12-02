@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" font-family="sans-serif" font-size="14">
-  <!-- Hand picture, to scale at 4 px/mm, from above. The two die halves as pd-latch-hook-02-former cuts them (its checked outline, cam:pd_latch_hook context), the inner half moved back 8 mm (die_shift_mm) to where it presses, each on a 1/2 in parallel (1/8 in thick) against its jaw, hidden under it; the hook between the faces as pressed (the faces themselves), its top end on the combination square's blade across both halves' top ends. The vise jaws' depth is schematic; the blade's width is the square's .047 in rule (schematic). The hook's ear continues the top straight 8.128 mm (side_edge width) past the top end and its base, 16.764 mm from the ear's outer face (base_end), runs under the inner half, hidden. Below, at the same scale, the strip as it comes out of the dies, sprung back at the design yield (the recipe's walk at former_design_yield_mpa, the tab cut back by its trim), turned so its top straight runs right, with the two caliper readings: square across from the top straight's outer face to the tab's far point, and along it from the top end to the tip. -->
+  <!-- Hand picture, to scale at 4 px/mm, from above. The two die halves as pd-latch-hook-02-former cuts them (its checked outline, cam:pd_latch_hook context), the inner half moved back 8 mm (die_shift_mm) to where it presses, each on a 1/2 in parallel (1/8 x 4 in) 1 in out from its jaw and 3/4 in past the top ends, hidden under it, the half leaning back on its jaw; the hook between the faces as pressed (the faces themselves), its top end on the combination square's blade across both halves' top ends. The vise jaws' depth is schematic; the blade's width is the square's .047 in rule (schematic). The hook's ear continues the top straight 8.128 mm (side_edge width) past the top end and its base, 16.764 mm from the ear's outer face (base_end), runs under the inner half, hidden. Below, at the same scale, the strip as it comes out of the dies, sprung back at the design yield (the recipe's walk at former_design_yield_mpa, the tab cut back by its trim), turned so its top straight runs right, with the two caliper readings: square across from the top straight's outer face to the tab's far point, and along it from the top end to the tip. -->
   <rect class="paper" x="0" y="0" width="1000" height="720"/>
   <text class="title" x="20" y="24">Setup 8, Op 430: the hook's arm pressed between the die halves (from above, to scale, 101.6 px/in)</text>
   <rect class="clamp" x="40.0" y="64.0" width="680.0" height="40.0"/>
@@ -8,10 +8,11 @@
   <text class="label-on-clamp" x="160.0" y="470.0">moving jaw</text>
   <path class="part-kept" d="M677.6,104.0 L92.0,104.0 L92.0,304.63 L148.75,267.29 A176.69,176.69 0 0 1 323.82,256.33 L420.74,303.98 A34.78,34.78 0 0 0 443.13,306.82 L455.54,304.26 L677.6,304.26 L677.6,104.0 Z"/>
   <path class="part-kept" d="M92.0,445.0 L677.6,445.0 L677.6,307.58 L455.54,307.58 L443.79,310.01 A38.03,38.03 0 0 1 419.31,306.89 L322.39,259.25 A173.44,173.44 0 0 0 150.54,270.01 L92.0,308.52 L92.0,445.0 Z"/>
-  <rect class="hidden" x="92.0" y="104.0" width="585.6" height="12.7"/>
-  <rect class="hidden" x="92.0" y="432.3" width="585.6" height="12.7"/>
+  <rect class="hidden" x="168.2" y="205.6" width="406.4" height="12.7"/>
+  <rect class="hidden" x="168.2" y="330.7" width="406.4" height="12.7"/>
   <text class="label" x="692.0" y="122.0">1/2 in parallels under the</text>
-  <text class="label" x="692.0" y="140.0">halves, against the jaws (hidden)</text>
+  <text class="label" x="692.0" y="140.0">halves, 1 in out from the jaws (hidden)</text>
+  <line class="leader" x1="688.0" y1="140.0" x2="574.6" y2="211.95"/>
   <path class="hidden" d="M92.0,304.63 L64.84,322.5 L101.7,378.52 L128.86,360.65 Z"/>
   <path class="part-arriving" d="M92.0,304.63 L64.84,322.5 L66.63,325.22 L93.79,307.35 Z"/>
   <text class="label" x="95.7" y="394.52">base, under the inner half (hidden)</text>
