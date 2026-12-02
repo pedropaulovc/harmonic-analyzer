@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 600 px/in, from above: the faced end of the 5/8 piece at right, the No. 1 centre drill (Ø1/8 body, 60° countersink, Ø3/64 pilot) from the tailstock chuck in it, the countersink about Ø.08 across. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Op 30: the No. 1 centre drill in the faced end (to scale, 600 px/in)</text>
+  <rect class="part-kept" x="20.00" y="30.00" width="280.00" height="320.00"/>
+  <path class="part-removed" d="M300.00 166.00L282.75 175.96L258.75 175.96L258.75 204.04L282.75 204.04L300.00 214.00Z"/>
+  <path class="cutter" d="M258.75 175.96L282.75 175.96L323.38 152.50L740.00 152.50L740.00 227.50L323.38 227.50L282.75 204.04L258.75 204.04Z"/>
+  <line class="centre-line" x1="20.00" y1="190.00" x2="750.00" y2="190.00"/>
+  <line class="dims" x1="312.00" y1="166.00" x2="312.00" y2="214.00"/>
+  <line class="leader" x1="312.00" y1="214.00" x2="340.00" y2="256.00"/>
+  <text class="label" x="344.0" y="262.0">about Ø.08</text>
+  <text class="label" x="420.0" y="70.0">No. 1 centre drill, from the tailstock chuck</text>
+  <line class="leader" x1="422.00" y1="75.00" x2="600.00" y2="152.50"/>
+  <circle class="leader-dot" cx="600.00" cy="152.50" r="2.00"/>
+  <text class="label" x="40.0" y="70.0">the faced end, Z0</text>
+  <line class="leader" x1="42.00" y1="75.00" x2="120.00" y2="118.00"/>
+  <circle class="leader-dot" cx="120.00" cy="118.00" r="2.00"/>
+</svg>

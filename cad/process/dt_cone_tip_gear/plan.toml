@@ -55,7 +55,7 @@
 title = "Cone Tip Gear"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C67500 manganese bronze, 5/8 in round (drawing: {{cad.material_spec}})"
+material = "C67500 manganese bronze, 5/8 in round, a high-strength brass (drawing: {{cad.material_name}})"
 stock = "Qty {{process.quantity:g}}. 5/8 in C67500 round: one {{process.piece_in:g}} in piece."
 shop = "../shop"
 stock_refs = ["c675-round-5-8"]
@@ -70,7 +70,7 @@ title = "This job"
 rows = [
   ["Ends", "TAIL END: the piece's end faced in Setup 2 (Z0), on the centre; its .30 is the tail stub, cut off in Setup 4. BAR END: the end in the jaws. The pivot is on the tail side of the leaves, the spigot on the bar side."],
   ["Stubs", "The tail stub and the chuck stub (the .30 between the spigot's end and the bar) stay at the leaves' diameter until Setup 4: they are what holds the part while the stems are turned and the leaves are cut."],
-  ["Handling", "Once the stems are turned, never lift the piece by the leaves or a stem: by the bar end only. Out of the chuck, it lives in a padded box."],
+  ["Handling", "From Op 70 until Op 190 parts the gear off, never lift the piece by the leaves or a stem: by the bar end only. Out of the chuck, it lives in a padded box."],
 ]
 
 [cad]
@@ -110,8 +110,8 @@ stem_aim_mm = 1.5418
 # Setup 3: the BS-0's 3-jaw on the bar end, its jaw faces at the bar's
 # shoulder less .15 (Z-2.05 from the tail end).
 head_out_in = 2.05
-leaves_tir_in = 0.0005
-leaves_tir_mm = 0.0127
+leaves_tir_in = 0.001
+leaves_tir_mm = 0.0254
 # The probe (cnc.toml cnc.touch-probe): .0549 effective radius, a 1/8 ball.
 # The leaves' faces are rings .054 wide round Ø.0607 stems: narrower than
 # the ball's radius, so the ball cannot touch one without riding on the
@@ -233,7 +233,7 @@ ref = "dt-cone-tip-cutter-bar"
 
 [[tools]]
 id = "cutter"
-name = "DT6-FORM1 fly cutter bit MHA-DT-37-TL-01"
+name = "Form cutter bit MHA-DT-37-TL-01"
 ref = "dt-cone-tip-form-cutter"
 
 [[tools]]
@@ -262,7 +262,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw a {{process.piece_in:g}} in piece off the bar (rule). File the burrs off both ends."
+instruction = "Saw a {{process.piece_in:g}} in piece off the bar (rule)."
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -273,7 +273,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the piece, {{process.s2_out_in:.2dot}} in out of the jaw fronts (rule), the rest in the jaws. The tailstock dead centre in the tail end's centre hole from Op 40 to the end of the setup."
 datum = "Z0 (carriage DRO) the tail end faced in Op 20. Each tool is touched on that end's rim, beside the centre, and set there."
-diagram = { file = "diagrams/turn.svg", alt = "To scale, from above: the piece in the 3-jaw {{process.s2_out_in:.2dot}} out, the dead centre in its tail end; the stations from Z0: tail stub to Z-{{process.z_pivot_end_in:.2dot}}, pivot to Z-{{process.z_north_in:.2dot}}, leaves to Z-{{process.z_south_in:.4dot}}, spigot to Z-{{process.z_spigot_end_in:.4dot}}, chuck stub to Z-{{process.z_bar_in:.2dot}}." }
+diagram = { file = "diagrams/face.svg", alt = "To scale, from above: the 3 in piece in the 3-jaw {{process.s2_out_in:.2dot}} out, the AR tool facing its end toward the centre, {{process.face_allowance_in:.2dot}} off; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.stem_aim_mm}}", support = "tailstock" }
 
 [[setups.operations]]
@@ -294,6 +294,7 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "Centre-drill the end with the No. 1 centre drill from the tailstock chuck, to about Ø.08 across the countersink: inside the Ø.1692 the end is turned to."
+diagram = { file = "diagrams/centre.svg", alt = "To scale: the No. 1 centre drill in the tailstock chuck, its countersink in the faced end about Ø.08 across." }
 settings = "lathe-centre-c675"
 cut_diameter_mm = 1.19
 
@@ -324,6 +325,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Finish from Z0 to Z-{{process.z_bar_in:.2dot}} to Ø{{process.leaves_aim_in:.4dot}}: passes of .002 on the diameter, the last .0005, miking near each end between passes (spindle stopped, the centre left in). Write the last reading at Z-.7000 as D (Setup 3 sets the cutter from it)."
+diagram = { file = "diagrams/turn.svg", alt = "To scale, from above: the AR tool at the end of the finish pass, the piece Ø{{process.leaves_aim_in:.4dot}} from Z0 to Z-{{process.z_bar_in:.2dot}} between the 3-jaw and the dead centre; ticked, the stations Ops 70 and 80 turn the stems between." }
 settings = "lathe-ar-c675"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.rough_dia_mm}}"
@@ -336,8 +338,8 @@ speed_kind = "spindle"
 tool = "sharp-nose"
 drilling = "none"
 sizing = "other"
-instruction = "The spigot. Spindle stopped: mike the tool's tip width w; touch its tailstock-side corner on the tail end's rim, DRO Z0. Each pass: plunge at Z-{{process.z_south_in:.4dot}} (that corner's nose leaves the root and the south face), feed toward the chuck until the DRO reads Z−<{{process.z_spigot_end_in:.4dot}} − w>, back out. Passes of .005 on the radius to Ø.070, then .001 on the diameter to Ø{{process.stem_aim_in:.4dot}}, miking at both ends and the middle."
-diagram = { file = "diagrams/spigot.svg", alt = "To scale: the sharp-nose tool turning the spigot between the leaves (south face at Z-{{process.z_south_in:.4dot}}) and the chuck stub (its face at Z-{{process.z_spigot_end_in:.4dot}}), the dead centre still in the tail end." }
+instruction = "The spigot. Spindle stopped: mike the tool's tip width w; touch its tailstock-side corner on the tail end's rim, DRO Z0. Each pass: plunge at Z-{{process.z_south_in:.4dot}} (that corner's nose leaves the root and the bar-side face), feed toward the chuck until the DRO reads Z−<{{process.z_spigot_end_in:.4dot}} − w>, back out. Passes of .005 on the radius to Ø.070, then .001 on the diameter to Ø{{process.stem_aim_in:.4dot}}, miking at both ends and the middle."
+diagram = { file = "diagrams/spigot.svg", alt = "To scale: the sharp-nose tool turning the spigot between the leaves (bar-side face at Z-{{process.z_south_in:.4dot}}) and the chuck stub (its face at Z-{{process.z_spigot_end_in:.4dot}}), the dead centre still in the tail end." }
 settings = "lathe-sharp-nose-c675"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.leaves_aim_mm}}"
@@ -350,8 +352,8 @@ speed_kind = "spindle"
 tool = "sharp-nose"
 drilling = "none"
 sizing = "other"
-instruction = "The pivot. Each pass: plunge with the tailstock-side corner at Z-{{process.z_pivot_end_in:.3dot}} (the tail stub's face), feed toward the chuck until the DRO reads Z−<{{process.z_north_in:.3dot}} − w> (the chuck-side corner's nose leaves the root and the north face), back out. Passes as Op 70, to Ø{{process.stem_aim_in:.4dot}}."
-diagram = { file = "diagrams/pivot.svg", alt = "To scale: the sharp-nose tool turning the pivot between the tail stub (its face at Z-{{process.z_pivot_end_in:.2dot}}) and the leaves' north face (Z-{{process.z_north_in:.2dot}}), the dead centre in the tail end." }
+instruction = "The pivot. Each pass: plunge with the tailstock-side corner at Z-{{process.z_pivot_end_in:.3dot}} (the tail stub's face), feed toward the chuck until the DRO reads Z−<{{process.z_north_in:.3dot}} − w> (the chuck-side corner's nose leaves the root and the tail-side face), back out. Passes as Op 70, to Ø{{process.stem_aim_in:.4dot}}; the last two with a freshly honed edge at the setting's feed, which leave the drawing's Ra 63 on the pivot."
+diagram = { file = "diagrams/pivot.svg", alt = "To scale: the sharp-nose tool turning the pivot between the tail stub (its face at Z-{{process.z_pivot_end_in:.2dot}}) and the leaves' tail-side face (Z-{{process.z_north_in:.2dot}}), the dead centre in the tail end." }
 settings = "lathe-sharp-nose-c675"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.leaves_aim_mm}}"
@@ -366,8 +368,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table'
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 6 }
 holding = "The piece's bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (the bar's shoulder .15 out); the tail end's centre hole on the head tailstock's centre, snug, a dab of {{fluid.centre}} on it. The leaves' outside indicated {{process.leaves_tir_in:.4dot}} TIR. The head's spindle locked for every cut."
-datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs. `G54`: X0 the north face, +X toward the tail, set from the bar's shoulder {{process.shoulder_to_north_in:.2dot}} from it (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140)."
-diagram = { file = "diagrams/leaves.svg", alt = "dt-cone-tip-gear-01-leaves, to scale, from above: the piece between the head's 3-jaw and its tailstock centre; the fly cutter's swing (R.288) on the operator's side with its centre .20 before the south face over the spigot, the Y entry and the +X feed to .06 past the north face arrowed." }
+datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs. `G54`: X0 the tail-side face, +X toward the tail, set from the bar's shoulder {{process.shoulder_to_north_in:.2dot}} from it (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140)."
+diagram = { file = "diagrams/leaves.svg", alt = "dt-cone-tip-gear-01-leaves, to scale, from above: the piece between the head's 3-jaw and its tailstock centre; the fly cutter's swing (R.288) on the operator's side with its centre .20 before the bar-side face over the spigot, the Y entry and the +X feed to .06 past the tail-side face arrowed." }
 envelope = { x_span_mm = 30.0, y_span_mm = 30.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.work_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.bar_out_mm}}", shortest_tool_mm = "{{process.bar_out_mm}}" }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.span_mm}}"], supports_mm = [0, "{{process.span_mm}}"], section_mm = { diameter = "{{process.beam_equiv_dia_mm}}" } }
@@ -389,8 +391,8 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). The ball over the leaves' crest by eye; touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). Raise; jog the ball over the chuck stub, .10 from the bar's shoulder toward the tail; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch toward −X, on the shoulder: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (X0 the north face, {{process.shoulder_to_north_in:.2dot}} toward the tail). Raise; probe out."
-diagram = { file = "diagrams/probe.svg", alt = "To scale, from the front: the probe's ball on the bar's shoulder, its centre {{process.probe_over_axis_in:.2dot}} over the axis above the chuck stub; X0 the north face {{process.shoulder_to_north_in:.2dot}} toward the tail." }
+instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). The ball over the leaves' crest by eye; touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). Raise; jog the ball over the chuck stub, .10 from the bar's shoulder toward the tail; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch toward −X, on the shoulder: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (X0 the tail-side face, {{process.shoulder_to_north_in:.2dot}} toward the tail). Raise; probe out."
+diagram = { file = "diagrams/probe.svg", alt = "To scale, from the front: the probe's ball on the bar's shoulder, its centre {{process.probe_over_axis_in:.2dot}} over the axis above the chuck stub; X0 the tail-side face {{process.shoulder_to_north_in:.2dot}} toward the tail." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -430,7 +432,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over {{cad.tips_over_pins_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − {{process.pins_mid_in:.5dot}})>`, which deepens every space by that much; run spaces 4 and 1 again (index 12 holes between) and read W again. Under {{cad.tips_over_pins_min_in:.4dot}}: the leaves are thin; scrap, a new piece from Setup 1."
+instruction = "If W is over {{cad.tips_over_pins_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − {{process.pins_mid_in:.5dot}})>`, which deepens every space by that much. Run the file here (space 4); index 12 holes to space 1, run it; index 12 holes back to space 4; read W again. Under {{cad.tips_over_pins_min_in:.4dot}}: the leaves are thin; scrap, a new piece from Setup 1."
 inspection = "W {{cad.tips_over_pins_min_in:.4dot}}–{{cad.tips_over_pins_max_in:.4dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_over_pins_band_mm}}" }]
 
@@ -439,8 +441,8 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Index 4 holes back from space 4 to space 5, run the file; 4 more to space 6, run; then 12 to space 2 and 4 to space 3, running the file at each. Spindle stopped: the pins in spaces 2 and 5, then 3 and 6, the micrometer over each pair."
-diagram = { file = "diagrams/index.svg", alt = "The BS-0's direct plate, 24 holes: a space every 4 holes; the plunger's holes for spaces 1 to 6 numbered round it." }
+instruction = "From space 4 (hole 12), always turning the head so the hole numbers rise: 4 holes to space 5 (hole 16), run the file; 4 to space 6 (hole 20), run; 8 to space 2 (hole 4), run; 4 to space 3 (hole 8), run. Spindle stopped: the pins in spaces 2 and 5, then 3 and 6, the micrometer over each pair."
+diagram = { file = "diagrams/index.svg", alt = "The BS-0's direct plate, 24 holes: a space every 4 holes; the plunger's holes for spaces 1 to 6 numbered round it, the head turned so the numbers rise." }
 fluid = "mill_hss"
 rpm = 431
 feed = "0.44 in/min"
@@ -479,7 +481,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "A padded tray on the ways under the gear. With the blade's tailstock-side face at Z-{{process.z_spigot_end_in:.4dot}} (the DRO at Z−<{{process.z_spigot_end_in:.4dot}} + {{process.blade_width_in:.4dot}}>, the blade's miked width if not {{process.blade_width_in:.4dot}}), plunge through the chuck stub at the lathe's lowest speed, gently near the axis. Pick the gear out once the spindle stops."
+instruction = "A padded tray on the ways under the gear. With the blade's tailstock-side face at Z-{{process.z_spigot_end_in:.4dot}} (the DRO at Z−<{{process.z_spigot_end_in:.4dot}} + {{process.blade_width_in:.4dot}}>, the blade's miked width if not {{process.blade_width_in:.4dot}}), plunge through the chuck stub, gently near the axis. Pick the gear out once the spindle stops."
 diagram = { file = "diagrams/part2.svg", alt = "To scale: the tail stub off; the blade's tailstock-side face at Z-{{process.z_spigot_end_in:.4dot}}, through the chuck stub; the tray under the gear." }
 settings = "lathe-part-c675"
 cut_diameter_mm = "{{process.leaves_aim_mm}}"
@@ -508,5 +510,5 @@ tool = "needle-files"
 drilling = "none"
 sizing = "other"
 instruction = "The fly cutter's burrs off the leaves' ends: the flat needle file laid flat on each face beside the stem, light strokes away from the tips, until the burr is gone and no further. No edge break on the leaves (the drawing's note 2)."
-inspection = "Calipers: spigot, south face to end, {{cad.leaves_south_spigot_length_min_in:.2dot}}–{{cad.leaves_south_spigot_length_max_in:.2dot}}; pivot, north face to end, {{cad.leaves_north_pivot_length_min_in:.2dot}}–{{cad.leaves_north_pivot_length_max_in:.2dot}}. Out: scrap."
+inspection = "Calipers: spigot, bar-side face to end, {{cad.leaves_south_spigot_length_min_in:.2dot}}–{{cad.leaves_south_spigot_length_max_in:.2dot}}; pivot, tail-side face to end, {{cad.leaves_north_pivot_length_min_in:.2dot}}–{{cad.leaves_north_pivot_length_max_in:.2dot}}. Out: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.leaves_south_spigot_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.leaves_north_pivot_length_band_mm}}" }]
