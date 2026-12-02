@@ -3756,6 +3756,7 @@ STEM_ENFORCED_KINDS: Mapping[str, frozenset[str]] = MappingProxyType(
                 "dt-cone-tip-bushing",
                 "dt-cone-tip-end-screw",
                 "dt-cone-tip-gear",
+                "dt-crank-handle-butt-cup",
                 "dt-crank-handle-ferrule",
                 "dt-crank-pinion",
                 "dt-pinion-bracket",
