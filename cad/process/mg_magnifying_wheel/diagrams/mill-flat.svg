@@ -20,8 +20,6 @@
   <line class="centre-line" x1="250.00" y1="74.00" x2="250.00" y2="220.61"/>
   <line class="datum" x1="30.00" y1="150.00" x2="220.00" y2="150.00"/>
   <text class="datum-label" x="30" y="144">Z0 the spigot's face</text>
-  <text class="label-on-clamp" x="16" y="231">jaw</text>
-  <text class="label-on-clamp" x="453" y="231">fixed</text>
   <text class="label" x="30" y="60">moving jaw (−Y) at the left,</text>
   <text class="label" x="30" y="76">fixed jaw (+Y) at the right</text>
   <text class="label" x="500" y="70">spindle nose (schematic) over the</text>
