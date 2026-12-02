@@ -705,7 +705,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/trial.svg", alt = "From above, to scale: the two die halves laid flat, each on two parallels laid flat against its jaw (the 1 in and the 1/2 in), faces facing, the trial strip on edge between them, its top end on the square's blade laid across both halves' top ends. Below, the pressed strip with the two readings: across from its top straight's outer face to the tab's far point, and along it from its top end to the tip." }
+diagram = { file = "diagrams/trial.svg", alt = "From above, to scale: the two die halves laid flat, each on parallels laid flat in two layers against its jaw (1/4 in high), faces facing, the trial strip on edge between them, its top end on the square's blade laid across both halves' top ends. Below, the pressed strip with the two readings: across from its top straight's outer face to the tab's far point, and along it from its top end to the tip." }
 # The gate: the trial strip, from the same sheet, is pressed before the hook.
 inspection = [
   "Die gate, in process (it sets the dies, it does not accept the hook): the trial strip's top straight's outer face to the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; its top end to the tip {{process.check_trial_length_min_mm:in.3dot}}–{{process.check_trial_length_max_mm:in.3dot}}.",
@@ -719,7 +719,7 @@ gauge_checks = [
 instruction = "Plate out of the vise. Free each die half with the blade under the plate's tape as Op 190 does; peel the tape; acetone off any CA. Mark the halves OUT (the one cut nearer the fixed jaw) and IN on their top faces. File the burr off every cut edge except the faces; stone the faces' edges lightly, one stroke."
 
 [[setups.operations]]
-instruction = "Vise open about 4 in. Lay four parallels flat on the bed (all 1/8 in thick), against each jaw one of the 1 in pair and one of the 1/2 in pair beside it, their left ends in line. Lay OUT on the fixed jaw's two and IN on the moving jaw's, back edges on the jaws, faces facing, both top ends (the halves' left ends as cut, where the face's straight run starts) 3/4 in left of the parallels' ends (the rule) and flush: the square's blade laid across both."
+instruction = "Vise open about 4 in. Lay parallels flat on the bed in two layers (each 1/8 in thick): against each jaw the 1 in on the 15/16 in, and beside them the 1/2 in on the 9/16 in, all left ends in line. Lay OUT on the fixed jaw's stack and IN on the moving jaw's, back edges on the jaws, faces facing, both top ends (the halves' left ends as cut, where the face's straight run starts) 3/4 in left of the parallels' ends (the rule) and flush: the square's blade laid across both."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -863,7 +863,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "The halves on their parallels in the vise as Op 290 laid them, top ends flush on the square's blade (the hook's base passes under IN's top end, short of its parallels)."
+instruction = "Plate and its 1 in parallels out of the vise. The halves on their parallels as Op 290 laid them, top ends flush on the square's blade (the hook's base passes under IN's top end, short of its parallels, over the bed)."
 
 [[setups.operations]]
 speed_kind = "other"
