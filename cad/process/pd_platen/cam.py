@@ -582,8 +582,7 @@ def context(
         raise ValueError(f"the thinnest blank leaves {last[0]:.3f} for the last face")
     # Setup 6's Z0: T1 touched over the spot Setup 5 mics, the middle of the
     # nominal blank's FRONT edge and the inset in from it, the tool's whole
-    # tip on the blank wherever it was placed. After a reset, X and Y on the
-    # plate's own edges at the probe's radius.
+    # tip on the blank wherever it was placed.
     inset = p["z_touch_inset_in"] * IN
     if inset - tol <= r:
         raise ValueError(
