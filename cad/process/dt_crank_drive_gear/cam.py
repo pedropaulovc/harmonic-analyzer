@@ -88,9 +88,9 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     p = plan["parameters"]
     tips = features["features"]["tips"]
     teeth = int(tips["teeth"])
-    incline = math.radians(float(tips["inclination_deg"]))
+    incline = math.radians(float(tips["inclination_nominal_deg"]))
     plunge_ref_in = float(tips["plunge_ref_mm"]) / IN
-    crossing_in = float(tips["crossing_ref_mm"]) / IN
+    crossing_in = float(tips["crossing_nominal_mm"]) / IN
     width_in = float(features["features"]["north_face"]["width_nominal"]) / IN
 
     # The plan's printed numbers against the drawing's.

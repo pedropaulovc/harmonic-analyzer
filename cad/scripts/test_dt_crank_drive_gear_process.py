@@ -124,7 +124,7 @@ def test_context_refuses_a_plan_number_off_the_drawing(key, value) -> None:
 def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     tilt = math.radians(spec.TOOTH_INCLINATION_DEG)
     c, s, t = math.cos(tilt), math.sin(tilt), math.tan(tilt)
-    crossing = TIPS["crossing_ref_mm"] / IN
+    crossing = TIPS["crossing_nominal_mm"] / IN
     width = FEATURES["features"]["north_face"]["width_nominal"] / IN
     od = TIPS["nominal_dia"] / IN
     probe = P["probe_radius_mm"] / IN
