@@ -3,10 +3,10 @@
   <rect class="paper" x="0" y="0" width="760" height="360"/>
   <text class="title" x="20" y="22">Setup 4, Op 200: Z0 from the 1-2-3 block, the cutter's flat side on the leaf (to scale, 50 px/in)</text>
   <text class="label" x="20" y="44">From the right (looking −X; +Y right, Z up), at X+3.0</text>
-  <line class="hidden" x1="40" y1="340" x2="740" y2="340"/>
+  <line class="leader" x1="40" y1="340" x2="740" y2="340"/>
   <rect class="fixture-support" x="445" y="190" width="50" height="150"/>
   <rect class="cutter" x="341.25" y="179" width="112.5" height="10"/>
-  <rect class="cutter" x="372.5" y="70" width="50" height="109"/>
+  <path class="cutter" d="M372.5 80L385 70L397.5 80L410 70L422.5 80L422.5 179L372.5 179Z"/>
   <rect class="cutter" x="360" y="189" width="75" height="100"/>
   <rect class="cutter" x="360" y="289" width="75" height="25"/>
   <line class="centre-line" x1="470" y1="60" x2="470" y2="350"/>
@@ -25,8 +25,8 @@
   <text class="label" x="40" y="316">beside the block, clear of the table</text>
   <line class="leader" x1="360" y1="296" x2="370" y2="300"/>
   <circle class="leader-dot" cx="370" cy="300" r="2"/>
-  <text class="label" x="40" y="100">1 in R8 stub arbor</text>
-  <line class="leader" x1="168" y1="96" x2="372.5" y2="110"/>
+  <text class="label" x="40" y="100">1 in R8 stub arbor, on up into the spindle</text>
+  <line class="leader" x1="348" y1="96" x2="372.5" y2="110"/>
   <circle class="leader-dot" cx="372.5" cy="110" r="2"/>
   <text class="label" x="600" y="334">table</text>
 </svg>

@@ -480,7 +480,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Burrs only, with a few light strokes of the smooth file: the bore's mouth on the parted face and both rims. No chamfer on the rims: they are the tooth tips' ends."
+instruction = "Burrs only, with a few light strokes of the smooth file: the bore's mouth and the rim on the parted face (it goes down on the press's plate). No chamfer on the rim: it is the tooth tips' end."
 
 [[setups]]
 machine_kind = "other"
@@ -560,7 +560,7 @@ speed_kind = "other"
 tool = "torque-driver"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. Slide the blank onto the arbor over the key to the shoulder, its chamfered face toward the tail. The Ø{{process.collar_dia_in:.2dot}} collar on against it, then the 1/4-28 nut: {{process.nut_torque_in_lb:g}} in-lb, dry (torque driver, 7/16 socket). Stand a 1-2-3 block 3 in tall on the table about 3 in toward +X from the chamfered face, under the axis, its 2 in along X (Ops 180 and 200)."
+instruction = "Lock the head's spindle. Slide the blank onto the arbor over the key to the shoulder, its chamfered face toward the tail. The Ø{{process.collar_dia_in:.2dot}} collar on against it, then the 1/4-28 nut: {{process.nut_torque_in_lb:g}} in-lb, dry (torque driver, 7/16 socket). Stand a 1-2-3 block 3 in tall on the table under the axis, its 2 in along X, its ends about 2 in and 4 in toward +X from the chamfered face (Ops 180 and 200)."
 inspection = "The blank does not turn or slide by hand. It does: nut and collar off, wipe the faces and the seat, mount it again."
 gauge_checks = "other"
 
