@@ -61,7 +61,7 @@
 title = "Cylinder Gear Cam Turning Fixture"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 4 in round (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 4 in round (drawing: {{cad.material_name}})"
 stock = "Lot: {{process.quantity:d}} body. A {{process.slice_in:.2dot}} slice of the 3 in piece of the Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 saws it."
 shop = "../shop"
 stock_refs = ["1018-round-4"]

@@ -69,6 +69,11 @@ where = "Op 40"
 reason = "The body's limit is computed from another recorded reading: the recorded MHA-DT-08 counterbore less the .002-.006 clearance."
 
 [[micrometer]]
+plan = "mg_magnifying_wheel"
+where = "Op 210"
+reason = "Access, not resolution: the spokes lie .08 inside both rim faces and .24 inside the rim's O.D., so the calipers' straight jaws seat on the rim's faces and never reach them; the micrometer's anvil and spindle reach the spokes over the rim."
+
+[[micrometer]]
 plan = "pd_platen"
 where = "Setup 7"
 reason = "The thickness reading is summed with a feeler leaf against the .157 envelope limit, and when over, the excess is written down and entered as the G10 Z for the re-skim."

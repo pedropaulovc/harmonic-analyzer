@@ -554,10 +554,10 @@ cut_diameter_mm = 12.7
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Out of the chuck: mike the hub from its back face to the spigot's face, and the spokes' thickness through both recesses at three places."
-inspection = "Hub length {{cad.spigot_face_length_min_in:.3dot}}–{{cad.spigot_face_length_max_in:.3dot}}. Spokes {{cad.spokes_thickness_min_in:.2dot}}–{{cad.spokes_thickness_max_in:.2dot}} thick."
+instruction = "Out of the chuck: read the hub from its back face to the spigot's face with the calipers, and mike the spokes' thickness through both recesses at three places (the calipers' jaws seat on the rim's faces, not on the spokes)."
+inspection = "Hub length {{cad.spigot_face_length_min_in:.3dot}}–{{cad.spigot_face_length_max_in:.3dot}}, calipers. Spokes {{cad.spokes_thickness_min_in:.2dot}}–{{cad.spokes_thickness_max_in:.2dot}} thick, micrometer."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = "{{cad.spigot_face_length_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.spigot_face_length_band_mm}}" },
   { gauge = "micrometers", band_mm = "{{cad.spokes_thickness_band_mm}}" },
 ]
 
