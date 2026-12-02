@@ -7,7 +7,7 @@
   <rect class="holes" x="70" y="108.12" width="260" height="143.76"/>
   <path class="cutter" d="M230.8 180L355.8 55L640 55L640 130L720 130L720 230L640 230L640 305L355.8 305Z"/>
   <line class="datum" x1="330" y1="300" x2="330" y2="340"/>
-  <text class="datum-label" x="336" y="338">Z0 the south face</text>
+  <text class="datum-label" x="336" y="338">Z0 the chamfered face</text>
   <line class="arrow" x1="600" y1="41" x2="520" y2="41"/>
   <text class="label" x="500" y="338">mouth Ø{{process.csk_mouth_aim_in:.3dot}} across at the face</text>
   <line class="leader" x1="498" y1="334" x2="330" y2="279.2"/>

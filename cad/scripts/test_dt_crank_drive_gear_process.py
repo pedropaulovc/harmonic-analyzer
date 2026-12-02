@@ -130,7 +130,7 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     probe = P["probe_radius_mm"] / IN
     assert P["x_cross_in"] == pytest.approx(-crossing / c, abs=1e-4)
     assert P["x_north_in"] == pytest.approx(-width / c, abs=1e-4)
-    # The probe's ball on the leaning south face.
+    # The probe's ball on the leaning chamfered face.
     assert P["x_probe_set_in"] == pytest.approx(probe / c, abs=1e-4)
     # The probe's Y0 on the grip's axis; the axis's rise along the check.
     assert P["grip_dia_in"] == pytest.approx(kit.arbor.GRIP_DIA / IN, abs=5e-3)
@@ -141,7 +141,7 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     assert P["check_dz_min_in"] >= P["check_dx_in"] * math.tan(tilt - degree) - 5e-4
     assert P["check_dz_max_in"] <= P["check_dx_in"] * math.tan(tilt + degree) + 5e-4
     # Z0 through the 1-2-3 block: the rim's top line stands D / 2c over the
-    # axis and rises along it at the tilt from the south face's centre
+    # axis and rises along it at the tilt from the chamfered face's centre
     # (crossing c along X and crossing s up from the crossing); the ball
     # reads the slope r (1/c - 1) high; the leaf adds its thickness.
     x_face = P["x_cross_in"] + crossing * c
@@ -149,7 +149,7 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     assert P["z_factor"] == pytest.approx(1 / (2 * c), abs=1e-4)
     assert P["z_sub_in"] == pytest.approx(-rim_const, abs=1e-4)
     # The probe's touch on the rim's top lands inside the blank's top, between
-    # the south face's corner and the north face's, the ball clear of both.
+    # the chamfered face's corner and the parted face's, the ball clear of both.
     south_corner = x_face - od / 2 * s
     assert south_corner - width / c + probe < P["x_rim_in"] < south_corner - probe
 

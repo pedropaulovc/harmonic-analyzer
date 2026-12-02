@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 100 px/in: the finished gear from its south face: the Ø2.786 tips, 64 tooth spaces as ticks down to the Ø2.617 root (schematic form), the Ø.3760 bore with its chamfer's Ø.496 mouth and the 1/16 keyway on +X to .2145 from the axis; the span over 7 teeth as a chord (.8356 long) at the tips. -->
+  <!-- Hand picture, to scale at 100 px/in: the finished gear from its chamfered face: the Ø2.786 tips, 64 tooth spaces as ticks down to the Ø2.617 root (schematic form), the Ø.3760 bore with its chamfer's Ø.496 mouth and the 1/16 keyway on +X to .2145 from the axis; the span over 7 teeth as a chord (.8356 long) at the tips. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 5: the finished gear, from its south face (to scale, 100 px/in)</text>
+  <text class="title" x="20" y="22">Setup 5: the finished gear, from its chamfered face (to scale, 100 px/in)</text>
   <circle class="part-kept" cx="230" cy="210" r="139.3"/>
   <line class="dims" x1="360.74" y1="203.58" x2="369.13" y2="203.16"/>
   <line class="dims" x1="359.48" y1="190.79" x2="367.79" y2="189.56"/>

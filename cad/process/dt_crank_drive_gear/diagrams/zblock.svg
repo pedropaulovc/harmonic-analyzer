@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from the right (looking -X, +Y right, Z up), to scale at 50 px/in: the 1-2-3 block standing 3 in tall on the table at X+3.0 under the axis's line (Y0), 1 in across Y; the #2 cutter (Ø2.25, .2 thick schematic) on the stub arbor with its centre at Y-1.45, its rim .175 over the block, its flat side on the leaf on the block's top; the spacers and nut under the cutter (schematic, 1.5 across, 2.5 deep) beside the block, .2 clear of it, and clear of the table; Z jogged down. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 4, Op 200: Z0 from the 1-2-3 block, the cutter's flat side on the leaf (to scale, 50 px/in)</text>
+  <text class="label" x="20" y="44">From the right (looking −X; +Y right, Z up), at X+3.0</text>
+  <line class="hidden" x1="40" y1="340" x2="740" y2="340"/>
+  <rect class="fixture-support" x="445" y="190" width="50" height="150"/>
+  <rect class="cutter" x="341.25" y="179" width="112.5" height="10"/>
+  <rect class="part-rest" x="372.5" y="70" width="50" height="109"/>
+  <rect class="part-rest" x="360" y="189" width="75" height="100"/>
+  <rect class="part-rest" x="360" y="289" width="75" height="25"/>
+  <line class="centre-line" x1="470" y1="60" x2="470" y2="350"/>
+  <text class="datum-label" x="476" y="74">Y0: the axis's line</text>
+  <line class="arrow" x1="321.25" y1="120" x2="321.25" y2="170"/>
+  <text class="label" x="236" y="150">jog Z down</text>
+  <text class="label" x="560" y="150">1-2-3 block, 3 in tall,</text>
+  <text class="label" x="560" y="166">its 2 in along X</text>
+  <line class="leader" x1="558" y1="162" x2="495" y2="200"/>
+  <circle class="leader-dot" cx="495" cy="200" r="2"/>
+  <text class="label" x="560" y="110">the cutter's tooth over the block,</text>
+  <text class="label" x="560" y="126">its flat side on the .002 leaf</text>
+  <line class="leader" x1="558" y1="106" x2="450" y2="185"/>
+  <circle class="leader-dot" cx="450" cy="185" r="2"/>
+  <text class="label" x="40" y="300">spacers and nut under the cutter (schematic),</text>
+  <text class="label" x="40" y="316">beside the block, clear of the table</text>
+  <line class="leader" x1="360" y1="296" x2="370" y2="300"/>
+  <circle class="leader-dot" cx="370" cy="300" r="2"/>
+  <text class="label" x="40" y="100">1 in R8 stub arbor</text>
+  <line class="leader" x1="168" y1="96" x2="372.5" y2="110"/>
+  <circle class="leader-dot" cx="372.5" cy="110" r="2"/>
+  <text class="label" x="600" y="334">table</text>
+</svg>
