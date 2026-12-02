@@ -4026,6 +4026,9 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             str((REPO_ROOT / "cad" / "config" / "drill-entry.toml").resolve()),
             # test_gauge_choice validates every gauge-choice declaration.
             str((REPO_ROOT / "cad" / "config" / "gauge-choice.toml").resolve()),
+            # The prechips_traveler and crank-handle process tests read the
+            # wood-turning config.
+            str(_process_plans.WOOD_TURNING_CONFIG.resolve()),
             # test_check_register reads every check and necessity register.
             *(
                 str(path.resolve())

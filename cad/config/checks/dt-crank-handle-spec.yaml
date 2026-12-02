@@ -11,3 +11,15 @@ checks:
     reason: "the oak butt splits round the counterbore"
     source: "owner ruling B on #1375; CREST_DIA derived from the counterbore's .XX upper limit"
     basis: worst_case
+  - id: C-03
+    check: "the nose leaves under .080 over the hole"
+    kind: wall
+    reason: "the oak nose splits over the drilled hole"
+    source: "owner ruling 2026-12-02 (crank handle Q40 B: nose Ø.50, wall .080 min), drawing-guidelines rule 17; NOSE_WALL_MIN at the .XX nose's lower limit and the 3/16 drill's DRILLED HOLES .1915"
+    basis: worst_case
+  - id: C-04
+    check: "the counterbore's floor corner reaches the hole"
+    kind: gap
+    reason: "the corner radius runs into the hole: no flat floor"
+    source: "COUNTERBORE_R - INSIDE_CORNER_R_MAX > PIVOT_BORE_FIT_MAX / 2: .225 - .012 = .213 over .0958, the drawing's Ø.45 counterbore, R.012 MAX corner and the 3/16 drill's DRILLED HOLES .1915; owner ruling 2026-12-02 (crank handle Q40 B: counterbore Ø.45 x .17, 3/16 hole through)"
+    basis: worst_case

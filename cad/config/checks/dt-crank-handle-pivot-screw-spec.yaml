@@ -17,3 +17,15 @@ checks:
     reason: "the smallest shoulder leaves too little seat on the arm"
     source: "SEAT_RADIAL_MIN = (SHOULDER_DIA_MIN - 2 x SEAT_EDGE_BREAK_MAX - SEAT_CONTACT_INNER_DIA) / 2 - THREAD_FIT_OFFSET_MAX: 0.234 mm at .167 under the title block edge break; local reviews of 1f3067ef2, fbf82ad96, 21bb244c5 and aed772158"
     basis: worst_case
+  - id: C-04
+    check: "head passes through the handle hole"
+    kind: gap
+    reason: "the smallest head drops through the largest hole"
+    source: "HEAD_DIA - HEAD_DIA_TOL > HANDLE_BORE_MAX: .41 over the 3/16 drill's DRILLED HOLES .1915; owner ruling 2026-12-02 (crank handle Q40 B: head Ø.42, 3/16 hole)"
+    basis: worst_case
+  - id: C-05
+    check: "the largest head does not enter the smallest MHA-DT-08 counterbore"
+    kind: gap
+    reason: "the head cannot seat on the counterbore floor"
+    source: "HEAD_DIA + HEAD_DIA_TOL < COUNTERBORE_DIA_MIN: .43 under .44; owner ruling 2026-12-02 (crank handle Q40 B: head Ø.42 in the Ø.45 counterbore)"
+    basis: worst_case

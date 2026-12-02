@@ -1,0 +1,7 @@
+checks:
+  - id: C-01
+    check: "MHA-DT-34 ring wall is under .080 at the worst case"
+    kind: wall
+    reason: "the brass ring's wall distorts round the hole"
+    source: "WALL_WORST = (.498 rod minimum - .1915 DRILLED HOLES maximum) / 2 = .153; drawing-guidelines rule 17 (wall target .080); owner ruling 2026-12-02 (crank handle Q40 B: ring Ø.500 x .280, 3/16 hole)"
+    basis: worst_case

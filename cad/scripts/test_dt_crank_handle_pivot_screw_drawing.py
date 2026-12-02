@@ -383,10 +383,11 @@ def test_head_bearing_acceptance_accounts_for_running_offset() -> None:
     assert seat.HEAD_BEARING_RADIAL_MIN == pytest.approx(
         seat.HEAD_BEARING_RADIAL_CONCENTRIC_MIN - spec.HANDLE_SIDE_FLOAT_MAX
     )
-    assert seat.HEAD_BEARING_RADIAL_MIN >= 0.1
-    # Coordinator decision 2026-12-02 on the head's wall air (option a, the
-    # ruled sizes): clear at nominal; at the far printed stack under a side
-    # load the rim may touch the oak, a rub, no bind and no printed limit.
+    assert seat.HEAD_BEARING_RADIAL_MIN > 0.0
+    # The head's wall air, delegated ruling 2026-12-02 (coordinator
+    # PlaceholderTravelers3891, option a: the ruled sizes), no precedent;
+    # owner review #2144: clear at nominal; at the far printed stack under a
+    # side load the rim may touch the oak, a rub, no bind and no printed limit.
     assert seat.HEAD_WALL_CLEARANCE_NOMINAL > 0.0
     assert seat.HEAD_WALL_CLEARANCE_WORST < 0.0
 

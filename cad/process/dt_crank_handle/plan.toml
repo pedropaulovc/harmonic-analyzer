@@ -432,7 +432,7 @@ envelope = "other"
 vise_hold = "other"
 beam = "other"
 uses = ["tape"]
-diagram = { file = "diagrams/finish.svg", alt = "To scale: the handle in section on its wire: blue tape discs on the nose face and over the counterbore's mouth for the varnish; the grip's outside and the butt end's flat bare." }
+diagram = { file = "diagrams/finish.svg", alt = "To scale: the handle in section on its wire: blue tape discs on the nose face and over the counterbore's mouth for the ink and the varnish; the grip's outside and the butt end's flat bare." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -447,8 +447,8 @@ tool = "ink"
 drilling = "none"
 sizing = "other"
 uses = ["swabs"]
-instruction = "Ebonize: swab the India ink over the grip, the nose face, the butt end's flat and inside the counterbore, working it into the pores; none down the hole (the wire masks it). Wipe off the excess. Let it dry 1 hour; a second coat where the oak shows brown; dry overnight."
-inspection = "Even black, no bare oak. Bare patch: ink it again."
+instruction = "Mask (FINISH): a disc of tape on the nose face, trimmed to its edge, and one over the counterbore's mouth, the wire through each disc's centre; they stay on through Op 180. Ebonize: swab the India ink over the grip and the butt end's flat, working it into the pores. Wipe off the excess. Let it dry 1 hour; a second coat where the oak shows brown; dry overnight."
+inspection = "Even black on the grip and the butt end's flat, no bare oak. Bare patch: ink it again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -457,6 +457,6 @@ tool = "poly"
 drilling = "none"
 sizing = "other"
 uses = ["paper-320"]
-instruction = "Mask: a disc of tape on the nose face, trimmed to its edge, and one over the counterbore's mouth. Varnish: wipe on a thin coat of the satin polyurethane with a clean lint-free cloth; let it dry 3 hours. Rub lightly with the 320 paper, wipe the dust off. Second coat, 3 hours, 320, wipe. Third coat; leave it overnight. Peel the tape off and pull the wire."
+instruction = "Varnish, the tape discs still on: wipe on a thin coat of the satin polyurethane with a clean lint-free cloth; let it dry 3 hours. Rub lightly with the 320 paper, wipe the dust off. Second coat, 3 hours, 320, wipe. Third coat; leave it overnight. Peel the tape off and pull the wire."
 inspection = "Three coats (FINISH: 3x satin poly, P320 between): an even satin black, no runs; no varnish on the nose face, in the counterbore or in the hole. Varnish there: scrape it off with a knife's edge."
 gauge_checks = "other"

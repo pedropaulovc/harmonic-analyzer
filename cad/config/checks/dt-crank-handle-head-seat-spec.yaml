@@ -11,3 +11,9 @@ checks:
     reason: "the handle binds between the ring and the head"
     source: "END_PLAY_MIN_SEATED = .010 - .004 = .006, the R.004 MAX radius on the unbroken mouth of MHA-DT-08's hole; owner ruling 2026-12-02 (crank handle Q40 B)"
     basis: worst_case
+  - id: C-03
+    check: "the head finds no bearing on the counterbore floor"
+    kind: gap
+    reason: "the head rides the hole's mouth, off the floor"
+    source: "HEAD_BEARING_RADIAL_MIN = ((.41 - .1915) / 2 - .025 - .010) - the handle's whole side float: about 1.6 mm of flat under-head annulus on the floor at the worst case; owner ruling 2026-12-02 (crank handle Q40 B: the head bears on the counterbore floor)"
+    basis: worst_case

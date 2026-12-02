@@ -20,8 +20,8 @@ open (``END_PLAY_MIN_SEATED``).
 
 With the handle's side float on the shoulder (MHA-DT-32's
 ``HANDLE_SIDE_FLOAT_MAX``) the head can reach the counterbore's wall at the
-far printed stack under a side load: polished steel on oak, no bind.  At
-nominal it clears (``HEAD_WALL_CLEARANCE_NOMINAL``).
+far printed stack under a side load: polished steel on oak, no bind
+(delegated ruling 2026-12-02 (coordinator PlaceholderTravelers3891, option a: the ruled sizes, no clearance printed), no precedent; owner review #2144).  At nominal it clears (``HEAD_WALL_CLEARANCE_NOMINAL``).
 
 Only the screw's builder and drawing import this module, so the seat's
 numbers re-key nothing else.  It therefore also carries the screw's complete
@@ -81,7 +81,7 @@ HEAD_BEARING_RADIAL_MIN = round(
 )
 # The head's radial air to the counterbore's wall: at nominal (the hole at
 # the middle of its drilled band), less the handle's nominal side float; at
-# the printed worst it may close (above).
+# the printed worst it may close (delegated ruling 2026-12-02 (coordinator PlaceholderTravelers3891, option a: the ruled sizes, no clearance printed), no precedent; owner review #2144).
 _SIDE_FLOAT_NOMINAL = (
     (screw.HANDLE_BORE_MIN + screw.HANDLE_BORE_MAX) / 2.0 - screw.SHOULDER_DIA
 ) / 2.0
@@ -103,11 +103,7 @@ for _ok, _what in (
         END_PLAY_MIN_SEATED > 0.0,
         "the under-head radius on the hole's mouth closes the end play",
     ),
-    (HEAD_BEARING_RADIAL_MIN >= 0.1, "under 0.1 mm of under-head bearing on the floor"),
-    (
-        HEAD_WALL_CLEARANCE_NOMINAL > 0.0,
-        "the nominal head touches the counterbore's wall",
-    ),
+    (HEAD_BEARING_RADIAL_MIN > 0.0, "the head finds no bearing on the counterbore floor"),
     (
         UNDER_HEAD_RADIUS_MAX + HEAD_CHAMFER_LIMITS[1]
         < (screw.HEAD_DIA - screw.HEAD_DIA_TOL - screw.SHOULDER_DIA_MAX) / 2.0,
