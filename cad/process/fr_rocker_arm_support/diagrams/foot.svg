@@ -27,7 +27,8 @@
   <rect class="clamp" x="211.8" y="420" width="24" height="10"/>
   <rect class="clamp" x="516.6" y="420" width="24" height="10"/>
   <rect class="clamp" x="567.4" y="420" width="24" height="10"/>
-  <rect class="cutter" x="319.2" y="125" width="44.1" height="38.2"/>
+  <path class="cutter" d="M319.2 163.2L363.3 163.2L363.3 125L352.27 120L330.23 130L319.2 125Z"/>
+  <line class="arrow" x1="356" y1="180" x2="356" y2="216"/>
   <path class="cutter" d="M337.3 163.2L337.3 237L341.27 239.36L345.24 237L345.24 163.2Z"/>
   <line class="datum" x1="401.6" y1="176" x2="401.6" y2="250"/>
   <text class="datum-label" x="406" y="186">X0; Z0 the edge</text>
@@ -59,7 +60,8 @@
   <rect class="clamp" x="747.3" y="197.8" width="25.4" height="19"/>
   <rect class="clamp" x="755.24" y="165" width="9.52" height="32.8"/>
   <rect class="clamp" x="748.4" y="186.8" width="23.2" height="11"/>
-  <rect class="cutter" x="755.4" y="125" width="44.1" height="38.2"/>
+  <path class="cutter" d="M755.4 163.2L799.5 163.2L799.5 125L788.47 120L766.43 130L755.4 125Z"/>
+  <line class="arrow" x1="792" y1="180" x2="792" y2="216"/>
   <path class="cutter" d="M773.48 163.2L773.48 237L777.45 239.36L781.42 237L781.42 163.2Z"/>
   <text class="label" x="804" y="300">side A</text>
   <text class="label" x="672" y="300">side B</text>

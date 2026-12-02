@@ -355,13 +355,14 @@ machine_kind = "other"
 title = "Check and mark the slab"
 machine = "Bench"
 indexing = "none"
+uses = ["surface-plate"]
 diagram = { file = "diagrams/slab.svg", alt = "The 3 x 8 x 8 in slab, side A up, to scale: X along the sawn length, the FOOT along one bar edge; dashed, where Setups 3 and 4 mill the part's outline, pocket, cavity and stud holes, and where Setup 2 drills the foot holes." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Calipers: the bar's thickness at the four corners. Stand the slab on a bar edge on the surface plate (54 lb: both hands): height gauge on its top edge at both sawn ends, the width. With a marker write A on one 8 x 8 face and B on the other, and FOOT along one bar edge (not a sawn end)."
+instruction = "Calipers: the bar's thickness at the four corners. Stand the slab on a bar edge on the surface plate: height gauge on its top edge at both sawn ends, the width. With a marker write A on one 8 x 8 face and B on the other, and FOOT along one bar edge (not a sawn end)."
 inspection = "Thickness {{process.bar_thickness_min_mm:in.3dot}}–{{process.bar_thickness_max_mm:in.3dot}} at every corner; width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}} at both ends (the foot holes' depth is posted for it). Write H, half the mean of the four ({{process.half_thickness_min_mm:in.3dot}}–{{process.half_thickness_max_mm:in.3dot}}), in the middle of side A and of side B: each side's Z0 is set from it."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.bar_thickness_min_mm}}", "{{process.bar_thickness_max_mm}}"] },
@@ -445,7 +446,7 @@ instruction = "Before clamping, the 3D probe in the spindle: jog Y to each bar e
 [[setups.operations]]
 instruction = "Clamped: `G54` X0 midway between the sawn ends, Y0 midway between the bar edges, Z0 H below side A (3D probe)."
 instruction_detailed = "3D probe, 1/4 in in from the FOOT edge and 1/2 in below side A (Op 30's station): touch the left sawn end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the FOOT edge toward +Y: `G10 L20 P1 Y0`; raise, cross over, touch the far edge toward −Y: `G10 L20 P1 Y<half the DRO Y>`. Ball on side A's middle: `G10 L20 P1 Z<H>`."
-inspection = "The DRO Y at the far edge, before halving, 8.100–8.120 (bar {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}} wide). If outside: the bar is not the one the files are posted for; do not cut, exchange it and start again at Setup 1."
+inspection = "The DRO Y at the far edge, before halving, 8.100–8.120 (Op 10's width plus the ball). If outside: a chip or burr is under the ball; clean both edges and probe again."
 gauge_checks = [
   { gauge = "mill-y-dro", band_mm = [205.735, 206.243] },
 ]
@@ -703,7 +704,7 @@ tool = "hacksaw"
 drilling = "none"
 sizing = "other"
 uses = ["files"]
-instruction = "Back the eight jacks off. Nuts off; lift the frame, the boss in it, straight up off the studs and lay it on a board on the bench, side B up. Saw the four tabs through (and any skin marked at Op 270), the junior hacksaw's blade down in the slot against the cavity wall; lift the boss out. File each stub flush with the cavity wall and with the chamfer under it, smooth file, strokes along the wall."
+instruction = "Jacks back, nuts off; lift the frame and boss straight off the studs. Set it side B up on four 1-2-3 blocks on end, one under the slant rim near each corner, the boss hanging over a rag. Saw the four tabs (and any skin marked at Op 270) with the junior hacksaw down the slot against the cavity wall; the boss drops out. File each stub flush with the wall and its chamfer, smooth file, strokes along the wall."
 inspection = "At each of the four places a fingernail drawn along the cavity wall catches no step, and the lower rim's chamfer runs through."
 gauge_checks = "other"
 
@@ -717,7 +718,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "The two end faces' foot edges (along the foot's width; not the top edges): scribe {{cad.rim_chamfer_leg_in:.2dot}} from the edge on the end face and on the foot (height gauge on the surface plate), file the chamfer to both lines."
+instruction = "First file the step where the two outline passes meet round the mid-plane flush, smooth file, strokes along the face; on the foot underside leave it as smooth as the milled face. Then the two end faces' foot edges (along the foot's width; not the top edges): scribe {{cad.rim_chamfer_leg_in:.2dot}} from the edge on the end face and on the foot (height gauge on the surface plate), file the chamfer to both lines."
 inspection = "Each leg filed to its scribed line, the line just split: leg {{cad.rim_chamfer_leg_min_in:.2dot}}–{{cad.rim_chamfer_leg_max_in:.2dot}} along the end face and along the foot (calipers' depth rod from the uncut face beyond the chamfer). If a leg is short: file on to the line."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rim_chamfer_leg_band_mm}}" }]
 
@@ -726,7 +727,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Burrs off: the foot holes' mouths both ends (scraper, no countersink), the pocket floors' edges at the cavity. File the step where the two outline passes meet round the mid-plane flush with a smooth file, strokes along the face; on the foot underside leave it as smooth as the milled face. Break the remaining edges per the title block."
+instruction = "Burrs off: the foot holes' mouths both ends (scraper, no countersink), the pocket floors' edges at the cavity. Break the remaining edges per the title block."
 
 [[setups.operations]]
 instruction = "Inspect on the surface plate, the foot down; record the readings."
