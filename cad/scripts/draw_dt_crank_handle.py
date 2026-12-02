@@ -209,8 +209,13 @@ requirement(
         "at": ([SHOULDER_X, 0.0, 0.0], ("SHOULDER_X",)),
         "radius_max": (INSIDE_CORNER_R_MAX, ("INSIDE_CORNER_R_MAX", "INSIDE_CORNER_R_TOL_TYPE")),
         "relief": (
-            [spec.TENON_ROOT_RELIEF_MIN, spec.TENON_ROOT_RELIEF_MAX],
-            ("TENON_ROOT_RELIEF_MIN", "TENON_ROOT_RELIEF_MAX", "TENON_ROOT_RELIEF_TOL"),
+            # The band the leg prints (nominal +/- its tolerance), inside the
+            # spec's limits where their span is odd in thousandths.
+            [
+                round(TENON_ROOT_RELIEF - spec.TENON_ROOT_RELIEF_TOL, 6),
+                round(TENON_ROOT_RELIEF + spec.TENON_ROOT_RELIEF_TOL, 6),
+            ],
+            ("TENON_ROOT_RELIEF", "TENON_ROOT_RELIEF_TOL"),
         ),
         "relief_nominal": (TENON_ROOT_RELIEF, ("TENON_ROOT_RELIEF",)),
         "relief_angle_deg": (45.0, ((_NOTES, "TENON_ROOT_RELIEF_CALLOUT"),)),
