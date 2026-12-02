@@ -590,7 +590,7 @@ def test_knurl_prints_reference_crests_with_its_press_fit_callout() -> None:
     rows = spec.KNURL_CALLOUT.splitlines()
     assert rows == [
         "STRAIGHT KNURL 40 TPI",
-        f"PRESS FIT IN {spec.DRIVE_COLLAR_NUMBER} BORE",
+        f"PRESS FIT IN DRIVE COLLAR {spec.DRIVE_COLLAR_NUMBER} BORE",
         "CRESTS TO MEASURED BORE +.0010/+.0025",
     ]
     assert drawing.PART_DIMENSION_CALLOUTS == {"KnurlDia": spec.KNURL_CALLOUT}
@@ -937,7 +937,7 @@ def test_tight_bands_name_their_mates_once_by_name_and_number() -> None:
     # authored on the part.
     assert sum("MHA-PD-22" in text for _number, text in drawing.NOTE_TEXTS) == 1
     knurl = drawing.PART_DIMENSION_CALLOUTS["KnurlDia"]
-    assert f"PRESS FIT IN {spec.DRIVE_COLLAR_NUMBER} BORE" in knurl.splitlines()
+    assert f"PRESS FIT IN DRIVE COLLAR {spec.DRIVE_COLLAR_NUMBER} BORE" in knurl.splitlines()
     assert all(len(line) <= drawing.NOTES_LINE_CHARS_MAX for line in drawing.NOTES.splitlines())
     # The journal is made to fit: its note says how it is accepted (by feel
     # in the bush's reamed bore), with no number and no reason;
