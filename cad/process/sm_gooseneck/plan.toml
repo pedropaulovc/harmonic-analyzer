@@ -378,8 +378,8 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe still in, ball over the plate top: `G10 L20 P1 Z0`; on the left end: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-instruction_detailed = "3D probe still in, ball over the plate top: `G10 L20 P1 Z0`. On the left end toward +X, 1/2 in behind the front edge, clear of the left clamp: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction = "3D probe still in, ball over the plate top: `G10 L20 P1 Z0`; on the left end: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end −{{process.arc_from_end_mm:in.4dot}} − probe radius .0549); on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0549). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction_detailed = "3D probe still in, ball over the plate top: `G10 L20 P1 Z0`. On the left end toward +X, 1/2 in behind the front edge, clear of the left clamp: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end −{{process.arc_from_end_mm:in.4dot}} − probe radius .0549); on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0549). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 
 [[setups.operations]]
 fluid = "mill_hss"
@@ -470,8 +470,8 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe still in, ball over the plate top: `G10 L20 P1 Z0`; on the right end: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-instruction_detailed = "3D probe still in, ball over the plate top: `G10 L20 P1 Z0`. On the right end toward −X, 1/2 in behind the front edge, clear of the right clamp: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction = "3D probe still in, ball over the plate top: `G10 L20 P1 Z0`; on the right end: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}` (right end {{process.arc_from_end_mm:in.4dot}} + probe radius .0549); on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0549). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction_detailed = "3D probe still in, ball over the plate top: `G10 L20 P1 Z0`. On the right end toward −X, 1/2 in behind the front edge, clear of the right clamp: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}` (right end {{process.arc_from_end_mm:in.4dot}} + probe radius .0549); on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0549). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 
 [[setups.operations]]
 fluid = "mill_hss"

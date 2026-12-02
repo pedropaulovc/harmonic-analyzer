@@ -800,7 +800,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm
 # edges, so from the jaws, after the shift.
 [[setups.operations]]
 instruction = "Every load, before the pair goes in (the vise open, the plate alone on the parallels): `G54` Y0 from W, this load's width, with the 3D probe on the fixed jaw's face as in Setup 2. X stays."
-instruction_detailed = "W = the sum of the two widths written on this load's blanks in Setup 1. Turned over as one stack, both blanks' centre lines move by 4.0000 − W. 3D probe, its ball .10 below the jaw top, on the fixed jaw's face from the work side toward +Y: `G10 L20 P1 Y<−.0549 + (W − 4.0000)>`, which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0609` and moves Y0 .0060 toward the fixed jaw. Then turn the pair over and clamp it as in the Holding."
+instruction_detailed = "W = the sum of the two widths written on this load's blanks in Setup 1. Turned over as one stack, both blanks' centre lines move by 4.0000 − W. 3D probe, its ball .10 below the jaw top, on the fixed jaw's face from the work side toward +Y: `G10 L20 P1 Y<−.0549 + (W − 4.0000)>`, which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0609` (W 3.9940 − 4.0000 nominal − probe radius .0549) and moves Y0 .0060 toward the fixed jaw. Then turn the pair over and clamp it as in the Holding."
 
 [[setups.operations]]
 instruction = "`G54` Z0: face D, the top of the blank against the fixed jaw, with the 3D probe."
@@ -1080,7 +1080,7 @@ gauge_checks = [
 instruction = "Jog Z only, up (X and Y untouched), until the clamped saw clears the blanks and the arbor can drop out of the spindle. Lift the arbor out, the saw still clamped on it (the screw untouched); console `M6 T99` for the 3D probe. The drill chuck goes in at the file's `M6 T3`."
 
 [[setups.operations]]
-instruction = "`G54` Z0 again for T3, the #1 centre drill: 3D probe, ball over the fork's F face of the blank against the fixed jaw ({{process.fork_thickness_mm:in.4dot}} above the plate): `G10 L20 P1 Z{{process.fork_thickness_mm:in.4dot}}`."
+instruction = "`G54` Z0 again for T3, the #1 centre drill: 3D probe, ball over the fork's F face of the blank against the fixed jaw: `G10 L20 P1 Z{{process.fork_thickness_mm:in.4dot}}` (the fork's F face, {{process.fork_thickness_mm:in.4dot}} above the plate)."
 
 [[setups.operations]]
 fluid = "drill"

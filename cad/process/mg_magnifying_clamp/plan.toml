@@ -302,7 +302,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "A sawn patch left on the end: abort the file, set `G54` Z0 .020 below the end as it now stands and run mg-magnifying-clamp-01-bottom again."
-instruction_detailed = "A sawn patch left on the end: abort the file. 3D probe, ball over the faced end: `G10 L20 P1 Z.0200`. Run mg-magnifying-clamp-01-bottom again."
+instruction_detailed = "A sawn patch left on the end: abort the file. 3D probe, ball over the faced end: `G10 L20 P1 Z.0200` (the {{process.bottom_skim_mm:in.3dot}} skim). Run mg-magnifying-clamp-01-bottom again."
 
 [[setups.operations]]
 speed_kind = "spindle"

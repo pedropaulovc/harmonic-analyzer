@@ -512,7 +512,7 @@ instruction = "Stand the parallel; lay the arbor on it, grip end left, the grip 
 
 [[setups.operations]]
 instruction = "3D probe in. `G54` rough Y0, and Z0."
-instruction_detailed = "3D probe in. Y: its ball .10 below the jaw tops between the jaws, about .5 past the thread end: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.probe_y_mm:in.4dot}}` (the grip's nominal .305 radius less the probe's .0549; Op 190 centres it). Raise clear of the jaws; MDI `G0 Y0`; over the seat's middle, touch its top: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe in. Y: its ball .10 below the jaw tops between the jaws, about .5 past the thread end: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.probe_y_mm:in.4dot}}` (fixed jaw .3050 − probe radius .0549). The jaw stands the grip's nominal half Ø from the axis; Op 190 centres it. Raise clear of the jaws; MDI `G0 Y0`; over the seat's middle, touch its top: `G10 L20 P1 Z0`."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"
