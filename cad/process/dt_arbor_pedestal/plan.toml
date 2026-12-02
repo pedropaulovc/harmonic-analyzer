@@ -1006,7 +1006,7 @@ steps = [
   { kind = "check", text = "Crown R{{cad.crown_radius_min_in:.3dot}}–{{cad.crown_radius_max_in:.3dot}}: calipers from the apex to the bore's near wall, plus half the bore's Ø." },
   { kind = "stop", text = "Crown over its band: Setup 8 again (its hold, the pad, its zeros) and run dt-arbor-pedestal-08-outline again as a spring pass; read again." },
 ]
-inspection = "Hold-down hole: the #15 drill's shank slips through; from F {{cad.hold_down_hole_station_min_in:.3dot}}–{{cad.hold_down_hole_station_max_in:.3dot}} and W {{cad.hold_down_hole_lateral_min_in:.3dot}}–{{cad.hold_down_hole_lateral_max_in:.3dot}} on the seat. Apex hole from F {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} on the top, a 4-40 screw's shank in it. Calipers to each shank less half its Ø (the #15's miked).\nStop: Crown under or a station outside: scrap; note its number and the reading in the logbook."
+inspection = "Hold-down hole: the #15 drill's shank slips through; from F {{cad.hold_down_hole_station_min_in:.3dot}}–{{cad.hold_down_hole_station_max_in:.3dot}} and W {{cad.hold_down_hole_lateral_min_in:.3dot}}–{{cad.hold_down_hole_lateral_max_in:.3dot}} on the seat. Apex hole from F {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} on the top, a 4-40 screw's shank in it. Calipers to each shank less half its Ø (each Ø read with the calipers).\nStop: Crown under or a station outside: scrap; note its number and the reading in the logbook."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.crown_radius_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.hold_down_hole_station_band_mm}}" },

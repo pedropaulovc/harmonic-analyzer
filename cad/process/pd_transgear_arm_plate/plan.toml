@@ -383,7 +383,7 @@ name = "Pin gauges, Class ZZ minus, .061-.500 set"
 ref = "pin-gauges-minus"  # A1-pin-set-061-500-combined
 # Traveler review 2026-11-25 on #3569: the row names the whole set to buy
 # and the three pins this traveler uses, with no slug and no plus pair.
-description = "This traveler uses three pins of the .061-.500 set, each miked before use: the .250 at the countersinks' rim and the .450 at K's chamfer, read with the calipers' depth rod, and the .438 stood in K as the plug the calipers read from"
+description = "This traveler uses three pins of the .061-.500 set: the .250 at the countersinks' rim (miked before use) and the .450 at K's chamfer, read with the calipers' depth rod, and the .438 stood in K as the plug the calipers read from"
 [[tools]]
 id = "tape"
 name = "ScotchBlue 2090 blue painter's tape, 1.41 in"
@@ -689,7 +689,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Chamfer K's face-A mouth by hand: the plate face A up on two 1 in parallels on the bench, K over the gap between them, the RD16.5 RotoDrive countersink (deburring set) square in K, a few light turns clockwise with even pressure; blow out, stand the .450 pin in K and check. Repeat in light turns until in band."
 diagram = { file = "diagrams/chamfer-k.svg", alt = "A section through K, the plate face A up on two 1 in parallels on the bench, K over the gap: the RD16.5 RotoDrive 90° countersink square in K's face-A mouth, turned clockwise by hand, its point below the plate." }
-instruction_detailed = "The plate face A up on two 1 in parallels on the bench, K over the gap between them, held flat by the other hand. Turn the RD16.5 RotoDrive 90° countersink in K's face-A mouth, aiming at .02 x 45°. Then the .450 pin standing in K, its end on the chamfer: the calipers' depth rod from face A beside it to the pin's top, less the pin's miked length, is where its end sits."
+instruction_detailed = "The plate face A up on two 1 in parallels on the bench, K over the gap between them, held flat by the other hand. Turn the RD16.5 RotoDrive 90° countersink in K's face-A mouth, aiming at .02 x 45°. Then the .450 pin standing in K, its end on the chamfer: the calipers' depth rod from face A beside it to the pin's top, less the pin's length read with the calipers, is where its end sits."
 inspection = "The pin's end {{process.chamfer_pin_depth_min_mm:in.4dot}}–{{process.chamfer_pin_depth_max_mm:in.4dot}} below face A (chamfer {{cad.press_hole_chamfer_leg_min_in:.3dot}}–{{cad.press_hole_chamfer_leg_max_in:.3dot}} x 45°). Higher: more light turns, then the pin check again. Lower: the chamfer is oversize; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.chamfer_pin_depth_min_mm}}", "{{process.chamfer_pin_depth_max_mm}}"] }]
 
@@ -723,7 +723,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Screw holes (Ø{{cad.screw_hole_1_dia_min_in:.3dot}}–{{cad.screw_hole_1_dia_max_in:.3dot}} as drilled; BASIC positions, Ø{{cad.screw_hole_1_position_dia_in:.3dot}} zone): a #1 drill's shank in each hole; the calipers over the .438 pin in K and each shank, less half the shank's miked Ø and half the pin's miked Ø. Each hole's place round K is the program's, from Setup 2's alignment check on the C edge."
+instruction = "Screw holes (Ø{{cad.screw_hole_1_dia_min_in:.3dot}}–{{cad.screw_hole_1_dia_max_in:.3dot}} as drilled; BASIC positions, Ø{{cad.screw_hole_1_position_dia_in:.3dot}} zone): a #1 drill's shank in each hole; the calipers over the .438 pin in K and each shank, less half the shank's Ø and half the pin's Ø, both read with the calipers. Each hole's place round K is the program's, from Setup 2's alignment check on the C edge."
 inspection = "{{process.screw_1_from_k_min_mm:in.3dot}}–{{process.screw_1_from_k_max_mm:in.3dot}} (the hole farther from the C edge) and {{process.screw_2_from_k_min_mm:in.3dot}}–{{process.screw_2_from_k_max_mm:in.3dot}} (the nearer). Outside: the hole is off its place or oversize; scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.screw_1_from_k_min_mm}}", "{{process.screw_1_from_k_max_mm}}"] },

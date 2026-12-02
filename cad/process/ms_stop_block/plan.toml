@@ -731,7 +731,7 @@ peck = { step_mm = 2.032, retract = "full" }
 milling_cuts = [
   { name = "thumb drill", kind = "drill", phase = "rough", cutter_dia_mm = 2.2606, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_43_feed_per_min_mm}}", stations_mm = "{{cad.thumb_tap_x_mm}}" },
 ]
-inspection = "Still clamped, a #43 shank pushed into the hole: thumb hole {{cad.thumb_tap_location_from_end_min_in:.3dot}}–{{cad.thumb_tap_location_from_end_max_in:.3dot}} from the locating end and {{cad.thumb_tap_location_from_mating_face_min_in:.3dot}}–{{cad.thumb_tap_location_from_mating_face_max_in:.3dot}} from the mating face: calipers from each face over the miked shank, less half its Ø.\nStop: Outside: scrap it and saw another slice (Setup 1)."
+inspection = "Still clamped, a #43 shank pushed into the hole: thumb hole {{cad.thumb_tap_location_from_end_min_in:.3dot}}–{{cad.thumb_tap_location_from_end_max_in:.3dot}} from the locating end and {{cad.thumb_tap_location_from_mating_face_min_in:.3dot}}–{{cad.thumb_tap_location_from_mating_face_max_in:.3dot}} from the mating face: calipers from each face over the shank, less half its Ø.\nStop: Outside: scrap it and saw another slice (Setup 1)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.thumb_tap_location_from_end_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.thumb_tap_location_from_mating_face_band_mm}}" },

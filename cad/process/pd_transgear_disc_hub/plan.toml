@@ -501,7 +501,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over the overall, for Setup 2. Let the hub fall into the chip tray."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over the overall, for Setup 2. Let the hub fall into the chip tray."
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.flange_dia_mm}}"
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the hub's flange and step turned on the bar; the P1 blade, drawn 1/16 wide, its tailstock-side face .374 from Z0, cutting in from the front; hatched, the slot it cuts." }
@@ -718,7 +718,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.step_dia_mm}}", along_
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.spigot_end_length_mm}}"], clamp_mm = ["{{process.cross_overhang_mm}}", "{{cad.spigot_end_length_mm}}"], section_mm = { diameter = "{{cad.spigot_dia_ref_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Mike the step across its O.D. as D and write it here. Load the hub as Holding, the spacer S (Ops 60–70) on the parallels at the jaws' right ends, across the jaws. Tap the hub down onto the parallels while snugging the vise; Ops 250–280 orient it."
+instruction = "Read the step across its O.D. with the calipers as D and write it here. Load the hub as Holding, the spacer S (Ops 60–70) on the parallels at the jaws' right ends, across the jaws. Tap the hub down onto the parallels while snugging the vise; Ops 250–280 orient it."
 
 [[setups.operations]]
 instruction = "`G54` Y0: the axis, half of D from the fixed jaw, the 3D probe."
@@ -831,7 +831,7 @@ sizing = "other"
 instruction = "Clear the tap's breakthrough burr inside the bore: grip the adjustable reamer's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws, still set as it last reamed the bore, and lower the hub's bore over it by hand, turning the hub clockwise as seen from above, never backwards, through the full length; lift it off still turning clockwise. Blow out the bore and the tap."
 
 [[setups.operations]]
-instruction = "A #0-80 screw (the MHA-PD-VN-73 set screw serves) runs into the tap by hand and through into the bore. Then the 3/64 drill's shank in the tap: calipers from the flange's rear face to the shank's far side, less half the miked shank, is the station."
+instruction = "A #0-80 screw (the MHA-PD-VN-73 set screw serves) runs into the tap by hand and through into the bore. Then the 3/64 drill's shank in the tap: calipers from the flange's rear face to the shank's far side, less half the shank's Ø read with the calipers, is the station."
 inspection = "The screw runs in by hand to the bore. Station {{cad.set_screw_tap_station_min_in:.3dot}}–{{cad.set_screw_tap_station_max_in:.3dot}} from the flange's rear face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.set_screw_tap_station_band_mm}}" }]
 

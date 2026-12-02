@@ -2,7 +2,7 @@
 # bench and trivially cut parts get travelers too). Route chosen for speed:
 # all at the bench, no machine. The section is the 1/16 undersized key
 # stock's as supplied (the sheet's (1/16") REF and WIDTH AND HEIGHT AS
-# SUPPLIED), miked once on arrival. Setup 1 chamfers the bottom face's two
+# SUPPLIED), read with the calipers once on arrival. Setup 1 chamfers the bottom face's two
 # long edges .010 X 45° (legs .005-.015 by the title block; filed to
 # .010 lines, scrapped past .015 limit lines) (owner ruling 2026-11-29, keyseat option A: the
 # arbor's keyseat floor corners are R.004 MAX, and an edge with only a break
@@ -105,7 +105,7 @@ ref = "sharpening-stone-two-grit"
 
 [[setups]]
 machine_kind = "other"
-title = "Bench: mike the bar, chamfer the bottom edges to scribed lines"
+title = "Bench: calipers over the bar, chamfer the bottom edges to scribed lines"
 uses = ["soft-jaws", "saw"]
 machine = "Bench and bench vise with aluminium soft jaws"
 holding = "The 1/16 square bar lying B up in the bench vise's aluminium soft jaws, gripped along the jaws' length on the two side faces beside B, B 1/32 in above the jaw tops, its laid-out end standing 1/2 in out past the jaws' end: the file works only on that end, clear of the jaws."
@@ -116,7 +116,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Over the bar's first 1/2 in, mark one long face B in marker: it goes down on the arbor's keyseat floor. Mike the bar across the two side faces beside B, just past the marked 1/2 in, and write the reading down as W (the section is as supplied: no band)."
+instruction = "Over the bar's first 1/2 in, mark one long face B in marker: it goes down on the arbor's keyseat floor. Read the bar across the two side faces beside B with the calipers, just past the marked 1/2 in, and write the reading down as W (the section is as supplied: no band)."
 
 [[setups.operations]]
 instruction = "Coat B and the two side faces beside it over the marked 1/2 in with blue marking fluid and let it dry."

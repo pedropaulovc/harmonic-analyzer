@@ -52,7 +52,7 @@ regrip_allowance_in = 0.02
 part_kerf_in = 0.075
 # The P1 cutoff blade's width: its record (cad/config/shop-equipment/
 # tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
-# The part-off op mikes the blade's cutting edge and presets the DRO to that.
+# The part-off op reads the blade's cutting edge with the calipers and presets the DRO to that.
 blade_width_in = 0.0625
 parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts.
@@ -147,7 +147,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.4dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2. Hands clear: let the spacer fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.4dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2. Hands clear: let the spacer fall; pick it up from the bed or the chip tray only after the spindle has stopped."
 settings = "lathe-part-c360"
 diagram = { file = "diagrams/part.svg", alt = "The 1/16 in parting blade fed in from the operator's side, its tailstock-side face at Z-{{cad.part_off_in:.3dot}}, the #10 hole through the spacer." }
 cut_diameter_mm = "{{cad.stock_dia_mm}}"

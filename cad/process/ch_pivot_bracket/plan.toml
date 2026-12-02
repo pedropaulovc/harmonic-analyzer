@@ -764,7 +764,7 @@ inspection = "No burr stands proud."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Inspect each bracket. Bore: the 1/4 in ground bar offcut, then the F drill's shank in it, its Ø miked."
+instruction = "Inspect each bracket. Bore: the 1/4 in ground bar offcut, then the F drill's shank in it, its Ø read with the calipers."
 inspection = "The offcut slides through by hand (tight: turn the F drill through it again as above, blow it out and try again). Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}: the bracket on its seat on the surface plate, the height gauge over the shank less half its Ø. Bore from W {{cad.bore_lateral_min_in:.3dot}}–{{cad.bore_lateral_max_in:.3dot}}: calipers from W over the shank, less half its Ø. Still tight, or a reading out: the bracket is scrap."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.bore_height_band_mm}}" },
@@ -772,7 +772,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Hold-down hole: the #15 drill's shank in it, its Ø miked."
+instruction = "Hold-down hole: the #15 drill's shank in it, its Ø read with the calipers."
 inspection = "The shank slips through. From I {{cad.hold_down_station_min_in:.3dot}}–{{cad.hold_down_station_max_in:.3dot}} and from W {{cad.hold_down_lateral_min_in:.3dot}}–{{cad.hold_down_lateral_max_in:.3dot}}: calipers over the shank less half its Ø. Tight: turn the #15 drill through by hand and try again. Still tight, or either out: the bracket is scrap."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.hold_down_station_band_mm}}" },

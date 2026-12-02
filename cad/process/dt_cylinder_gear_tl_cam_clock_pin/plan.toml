@@ -28,7 +28,7 @@
 #   in and polish the shank from end A.
 # - Setup 4, turned round, the sawn end .18 out: dial the rod to .0005 TIR at
 #   two stations (the shop's lever-indicator window), face to the .280
-#   length by the DRO from the miked blank, polish the shank band left out,
+#   length by the DRO from the blank's length read, polish the shank band left out,
 #   then step-turn the Ø.0375 tip toward the
 #   bush with the sharp-nose tool (its R.004 nose keeps the tip full size to
 #   the shoulder; the AR's R1/64 would leave a .016 long root fillet in the
@@ -322,7 +322,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped, slack two jaws and take the blank out. Mike its length across both ends: write it down, L. Slide end A into MHA-DT-12-TL-01's .0615 ream by hand, square to it, and rock it gently; pull it out again."
+instruction = "Spindle stopped, slack two jaws and take the blank out. Read its length across both ends with the calipers: write it down, L. Slide end A into MHA-DT-12-TL-01's .0615 ream by hand, square to it, and rock it gently; pull it out again."
 inspection = "L .285 or more. End A slides into the ream by hand and does not rock in it."
 gauge_checks = "other"
 

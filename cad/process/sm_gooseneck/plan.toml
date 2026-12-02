@@ -618,7 +618,7 @@ machine_kind = "other"
 title = "Accept the bend"
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/bend_check.svg", alt = "The bent tube: the micrometer across the middle of the bend, once in the bend's plane and once square to it; the inside of the bend free of ripples." }
+diagram = { file = "diagrams/bend_check.svg", alt = "The bent tube: the calipers across the middle of the bend, once in the bend's plane and once square to it; the inside of the bend free of ripples." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -629,7 +629,7 @@ inspection = "{{cad.bend_callout}}: no crease, ripple or wrinkle on the inside o
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Diagnostic for a kink starting: mike the O.D. at the middle of the bend across the bend's plane and square to it. A round bend's difference stays within {{process.ovality_max_mm:in.3dot}}; over it, look again for a kink."
+instruction = "Diagnostic for a kink starting: read the O.D. with the calipers at the middle of the bend, across the bend's plane and square to it. A round bend's difference stays within {{process.ovality_max_mm:in.3dot}}; over it, look again for a kink."
 
 [[setups.operations]]
 instruction = "A kink or a crease (the sheet's {{cad.bend_callout}}): scrap the tube. Order another 48 in of the tube (OnlineMetals 7322) and start again at Setup 1; the form is kept."

@@ -787,7 +787,7 @@ inspection = "The offcut slides through the bore by hand. Tight: turn the F dril
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Bore height and centring: the keeper on its seat on the surface plate, the F drill's shank in the bore, its Ø miked."
+instruction = "Bore height and centring: the keeper on its seat on the surface plate, the F drill's shank in the bore, its Ø read with the calipers."
 inspection = "Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}: the height gauge over the shank less half its Ø. Bore on the width's centre within ±{{cad.bore_off_centre_max_in:.3dot}}: calipers from F and from N over the shank, each less half its Ø; half their difference is the offset. Either out: the keeper is scrap."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.bore_height_band_mm}}" },
@@ -795,7 +795,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Foot hole: its size is the #41 drill's, as drilled (the drawing's Ø{{cad.foot_hole_dia_min_in:.3dot}}–{{cad.foot_hole_dia_max_in:.3dot}}); its position over the #41 drill's shank in it, the shank's Ø miked. Shank tight: turn the #41 drill through by hand first."
+instruction = "Foot hole: its size is the #41 drill's, as drilled (the drawing's Ø{{cad.foot_hole_dia_min_in:.3dot}}–{{cad.foot_hole_dia_max_in:.3dot}}); its position over the #41 drill's shank in it, the shank's Ø read with the calipers. Shank tight: turn the #41 drill through by hand first."
 inspection = "Its centre {{cad.foot_hole_station_min_in:.3dot}}–{{cad.foot_hole_station_max_in:.3dot}} from the foot tip and {{cad.foot_hole_lateral_min_in:.3dot}}–{{cad.foot_hole_lateral_max_in:.3dot}} from F, the face Setup 4 located it from: calipers over the shank less half its Ø. Either out: the keeper is scrap."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.foot_hole_station_band_mm}}" },

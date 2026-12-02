@@ -546,6 +546,10 @@ def main(argv: list[str] | None = None) -> int:
         try:
             with _telemetry.span("gauge_choice", stem=args.stem):
                 overfine = gauge_choice.check(args.stem, uv, version)
+        except gauge_choice.ProbeFailed as failed:
+            sys.stderr.write(failed.stderr)
+            exc, code = _render_failure(version, "gauge_choice probe", failed.code, failed.stderr)
+            return _fail(root, args.stem, exc, code, outputs)
         except Exception as exc:  # noqa: BLE001 - any gate error refuses the render, outputs removed
             return _fail(root, args.stem, exc, 2, outputs)
         if overfine:

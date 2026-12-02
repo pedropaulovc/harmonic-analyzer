@@ -294,7 +294,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_x_mm}}", alon
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, "{{cad.envelope_y_mm}}"], section_mm = { y = "{{cad.envelope_x_mm}}", z = "{{process.stack_height_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping, mike the block's and the plate's lengths. If they differ, put feeler leaves equal to the difference between the moving jaw and the shorter one's far end, so the jaws grip both."
+instruction = "Before clamping, read the block's and the plate's lengths with the calipers. If they differ, put feeler leaves equal to the difference between the moving jaw and the shorter one's far end, so the jaws grip both."
 
 [[setups.operations]]
 instruction = "`G54` X0 the locating edges, Y0 the fixed jaw's face: 3D probe."
@@ -336,7 +336,7 @@ milling_cuts = [
 instruction = "Unclamp. Keep the plate and block together on the bench, the plate's seating face and the block's mating face up; blow the chips out of both pilots."
 
 [[setups.operations]]
-instruction = "Pilot depth in the block: drop the #49 drill into each pilot shank end first, so it bottoms where the point begins; the calipers' depth rod from the block face to the drill's end, subtracted from the drill's miked length."
+instruction = "Pilot depth in the block: drop the #49 drill into each pilot shank end first, so it bottoms where the point begins; the calipers' depth rod from the block face to the drill's end, subtracted from the drill's length read with the calipers."
 inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} ±.01 below the block face (MHA-MS-02 Ø.073 ↧ .30, the title block's .XX row). Short: the next op. Deep: the block is out of its drawing (the drill has gone too far into it): note the depth in the logbook and scrap the block. The plate is good: keep it; make another block by its traveler (to its Setup 11) and run this setup again with this plate on it: its #49 pilots guide the drill."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_band_mm}}" }]
 

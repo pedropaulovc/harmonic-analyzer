@@ -70,7 +70,7 @@ regrip_allowance_in = 0.02
 part_kerf_in = 0.075
 # The P1 cutoff blade's width: its record (cad/config/shop-equipment/
 # tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
-# The part-off op mikes the blade's cutting edge and presets the DRO.
+# The part-off op reads the blade's cutting edge with the calipers and presets the DRO.
 blade_width_in = 0.0625
 parts_per_pull = 1
 # Clearance to the jaw fronts at the parting line (authored): the blade's
@@ -330,11 +330,11 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "AR back in the tool post: spindle running, touch it lightly on the seat face and set DRO Z0 there again. Turn the neck's blank from Z0 back to the head's rear face at Z-{{cad.shoulder_head_in:.3dot}} by the DRO, to Ø{{process.neck_blank_dia_mm:in.3dot}}, miking between passes and taking the last one light; finish the head's rear face square by feeding the AR out along it at that Z. Write the blank's last reading down as N0."
+instruction = "AR back in the tool post: spindle running, touch it lightly on the seat face and set DRO Z0 there again. Turn the neck's blank from Z0 back to the head's rear face at Z-{{cad.shoulder_head_in:.3dot}} by the DRO, to Ø{{process.neck_blank_dia_mm:in.3dot}}, reading it with the calipers between passes and taking the last one light; finish the head's rear face square by feeding the AR out along it at that Z. Write the blank's last reading down as N0."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.neck_blank_dia_mm}}"
-inspection = "Neck blank Ø{{process.neck_blank_dia_min_in:.3dot}}–{{process.neck_blank_dia_max_in:.3dot}}, micrometer (the seat Ø); seat face to the head's rear face {{cad.shoulder_head_min_in:.3dot}}–{{cad.shoulder_head_max_in:.3dot}}, the calipers' depth rod from the seat face."
+inspection = "Neck blank Ø{{process.neck_blank_dia_min_in:.3dot}}–{{process.neck_blank_dia_max_in:.3dot}}, calipers (the seat Ø); seat face to the head's rear face {{cad.shoulder_head_min_in:.3dot}}–{{cad.shoulder_head_max_in:.3dot}}, the calipers' depth rod from the seat face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_head_band_mm}}" }]
 
 [[setups.operations]]
@@ -421,7 +421,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Blade tip on centre height (to the tailstock centre). Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2. The nut drops into a tray set on the ways under the cut, clear of the chuck."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Blade tip on centre height (to the tailstock centre). Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2. The nut drops into a tray set on the ways under the cut, clear of the chuck."
 settings = "lathe-part-c360"
 diagram = { file = "diagrams/bar-part.svg", alt = "The P1 blade, its tailstock-side face at Z-{{cad.part_off_in:.3dot}}, parting the nut off into the tapped hole." }
 cut_diameter_mm = "{{cad.outer_dia_mm}}"

@@ -621,7 +621,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Still clamped: mic the #43 drill's shank and stand it shank-down in the hole. The calipers' outside jaws from L over the shank, less half the shank's Ø: the hole from L. The same from BK (it stands above the fixed jaw) over the shank: the hole from BK."
+instruction = "Still clamped: read the #43 drill's shank with the calipers and stand it shank-down in the hole. The calipers' outside jaws from L over the shank, less half the shank's Ø: the hole from L. The same from BK (it stands above the fixed jaw) over the shank: the hole from BK."
 inspection = "Hole from L {{cad.thumb_screw_tap_station_min_in:.3dot}}–{{cad.thumb_screw_tap_station_max_in:.3dot}}; from BK {{cad.thumb_screw_tap_depth_station_min_in:.3dot}}–{{cad.thumb_screw_tap_depth_station_max_in:.3dot}} (with the depth inside its band this keeps the thread's wall to each face at least {{process.tap_wall_min_mm:in.3dot}}, the drawing's WALL MIN). Outside either: the hole is drilled off its place: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.thumb_screw_tap_station_band_mm}}" },

@@ -478,7 +478,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.spoil_plate_width_mi
 instruction = "Every lot: take the blocks and the 1/2 and 9/16 in pairs out. Stack the set's 1 in pair on its 1/2 in pair, one stack against each jaw, centred along the jaws. Lay the plate flat on them, centred (its ends about 1 in past the stacks), milled edge toward the moving jaw, LEFT end to the left. Tap it down while closing the vise on the plate alone: its top stands about .36 above the jaws."
 
 [[setups.operations]]
-instruction = "Mic the plate at both ends (the anvil under its end, past the stacks): T, the thicker reading. Spindle stopped, touch the T1 tip on its top over a .002 feeler leaf at that end and note Z. Lift, pull the leaf and jog clear past the RIGHT end."
+instruction = "Calipers across the plate at both ends (the jaws over its end, past the stacks): T, the thicker reading. Spindle stopped, touch the T1 tip on its top over a .002 feeler leaf at that end and note Z. Lift, pull the leaf and jog clear past the RIGHT end."
 
 [[setups.operations]]
 instruction = "Face the plate's top: set 2650, start the spindle and bring Z to the noted Z less (.002 + T − .583). Face the whole top by hand jog in overlapping passes along X at most .4 apart, running off both ends and over both jaws' tops, so no lip is left at the edges; more than .050 to take off: two levels. Lift Z clear and stop the spindle."

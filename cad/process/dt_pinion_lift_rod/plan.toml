@@ -229,7 +229,7 @@ beam = "other"
 diagram = { file = "diagrams/saw.svg", alt = "The 1/4 in ground bar on the saw: one blank sawn a little over the faced length." }
 
 [[setups.operations]]
-instruction = "Mike the bar once where the blank comes from and write the reading down: Op 240 sets Y0 from it."
+instruction = "Read the bar once with the calipers where the blank comes from and write the reading down: Op 240 sets Y0 from it."
 
 [[setups.operations]]
 speed_kind = "other"

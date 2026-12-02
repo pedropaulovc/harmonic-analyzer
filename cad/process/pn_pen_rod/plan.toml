@@ -437,7 +437,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Groove, three plunges with the {{process.blade_width_in:.4dot}} blade to a floor of Ø{{process.groove_aim_dia_in:.3dot}}: zero the cross-slide dial with the blade's tip on the pivot. Its chuck-side face {{process.groove_plunge_1_in:.4dot}}, then {{process.groove_plunge_2_in:.4dot}}, then {{process.groove_plunge_3_in:.4dot}} toward the end from the shoulder (DRO Z−({{process.pivot_len_in:.3dot}} − each)); lock the carriage and plunge (the miked pivot − {{process.groove_aim_dia_in:.3dot}})/2 in on the radius each time, backing out for chips. The DRO holds the groove's stations."
+instruction = "Groove, three plunges with the {{process.blade_width_in:.4dot}} blade to a floor of Ø{{process.groove_aim_dia_in:.3dot}}: zero the cross-slide dial with the blade's tip on the pivot. Its chuck-side face {{process.groove_plunge_1_in:.4dot}}, then {{process.groove_plunge_2_in:.4dot}}, then {{process.groove_plunge_3_in:.4dot}} toward the end from the shoulder (DRO Z−({{process.pivot_len_in:.3dot}} − each)); lock the carriage and plunge (the pivot's last reading − {{process.groove_aim_dia_in:.3dot}})/2 in on the radius each time, backing out for chips. The DRO holds the groove's stations."
 diagram = { file = "diagrams/pivot-groove.svg", alt = "To scale: the 1/16 P1 blade at the groove's first station, plunged to the floor; the groove hatched, .165–.315 from the shoulder." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{process.pivot_aim_dia_mm}}"

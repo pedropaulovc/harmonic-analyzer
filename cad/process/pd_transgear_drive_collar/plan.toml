@@ -380,7 +380,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.slug_in:.3dot}}, the tip on centre height: the slug (the collar and its uncut stub) goes to the mill whole."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.slug_in:.3dot}}, the tip on centre height: the slug (the collar and its uncut stub) goes to the mill whole."
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale, cut through the axis: the turned collar on the bar, the P1 blade drawn 1/16 wide, its tailstock-side face at Z-.9500, cutting in from the front; hatched, the slot it cuts." }
 settings = "lathe-part-c360"
 cut_diameter_mm = 22.225
@@ -466,7 +466,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the pilot's front face and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}, the tip on centre height, through to the bore: the body about {{process.body_supply_in:.3dot}} long behind the seat face."
+instruction = "Bring the blade's chuck-side face onto the pilot's front face and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}, the tip on centre height, through to the bore: the body about {{process.body_supply_in:.3dot}} long behind the seat face."
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 inspection = "Body B, calipers across the outer rim from the seat face to the parted rear face: {{cad.rear_face_supply_length_min_mm:in.3dot}} MIN (the sheet's supply)."
@@ -509,7 +509,7 @@ gauge_checks = "other"
 # in band; a larger b is judged on the walls themselves, from this collar's
 # own pilot and floor, never by a pin limit (traveler review 2026-12-01).
 [[setups.operations]]
-instruction = "If b is .252 or over: mike the pilot (P) and read the undercut's floor with the calipers' outside jaw tips (U). (P − b − .001) / 2 .070 or more and (U − b − .001) / 2 .060 or more: go on to Op 210. Either under: scrapped, not reworked; make another from Setup 1."
+instruction = "If b is .252 or over: read the pilot with the calipers (P) and the undercut's floor with the calipers' outside jaw tips (U). (P − b − .001) / 2 .070 or more and (U − b − .001) / 2 .060 or more: go on to Op 210. Either under: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the collar clean and give it a light coat of {{fluid.finish}}; wipe the bore and the dowel holes dry for their presses."

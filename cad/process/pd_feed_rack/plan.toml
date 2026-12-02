@@ -653,6 +653,6 @@ inspection = "No burr at either end; the teeth at the ends unbent."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Hole 1's inset: the #0-80 screw run into it; the calipers from the front face over its thread, less half the screw's miked thread."
+instruction = "Hole 1's inset: the #0-80 screw run into it; the calipers from the front face over its thread, less half the screw's thread read with the calipers."
 inspection = "{{cad.tap_1_inset_min_in:.3dot}}–{{cad.tap_1_inset_max_in:.3dot}} from the front face. The other holes are on the same Y0, not gauged. Outside: scrap it and saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tap_1_inset_band_mm}}" }]

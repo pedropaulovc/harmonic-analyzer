@@ -32,7 +32,7 @@
   <line class="dims" x1="340" y1="213.25" x2="340" y2="256.25"/>
   <line class="dims" x1="330" y1="213.25" x2="350" y2="213.25"/>
   <line class="dims" x1="330" y1="256.25" x2="350" y2="256.25"/>
-  <text class="label" x="355" y="240">height {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}}, miked</text>
+  <text class="label" x="355" y="240">height {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}}, calipers</text>
   <text class="label" x="330" y="300">jaw tops .098 below the finished face;</text>
   <text class="label" x="330" y="318">the hole row is in the jaws, near T</text>
   <line class="leader" x1="231" y1="350" x2="330" y2="350"/>

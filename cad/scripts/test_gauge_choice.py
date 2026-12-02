@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
+import _process_plans
 import gauge_choice
 
 
@@ -54,8 +57,18 @@ def test_a_declaration_with_no_wide_micrometer_check_is_stale():
     assert all("delete the declaration" in line for line in found)
 
 
-def test_every_declaration_names_plan_place_and_reason():
+def test_a_plan_prechips_refused_is_a_finding_not_a_pass():
+    declared = [{"plan": "part", "where": "Op 30", "reason": "spread within .0005"}]
+    found = gauge_choice.findings("part", {"refused": "cad.features: expected the part's features"}, declared)
+    assert len(found) == 1 and "cad.features" in found[0]
+
+
+def test_every_declaration_names_an_enrolled_plan_a_place_and_a_reason_once():
+    seen = set()
     for item in gauge_choice.load_declarations():
         assert item.keys() == {"plan", "where", "reason"}, item
-        assert item["where"].split(" ")[0] in {"Setup", "Op"}, item
+        assert item["plan"] in _process_plans.TRAVELER_STEMS, item
+        assert re.fullmatch(r"(Setup|Op) [1-9][0-9]*", item["where"]), item
         assert item["reason"].strip(), item
+        assert (item["plan"], item["where"]) not in seen, item
+        seen.add((item["plan"], item["where"]))

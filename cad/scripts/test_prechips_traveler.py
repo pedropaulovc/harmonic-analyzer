@@ -254,6 +254,39 @@ def test_a_drill_entry_hazard_refuses_before_any_render(process, monkeypatch):
     assert not any(path.exists() for path in paths)
 
 
+def test_an_over_fine_micrometer_refuses_after_the_renders_and_prints_nothing(process, monkeypatch):
+    out, author = process
+    author("smoke_part")
+    monkeypatch.setattr(
+        wrapper.gauge_choice, "check",
+        lambda stem, _uv, _version: [f"{stem} Op 30: micrometers on .4300–.4500 in"],
+    )
+    calls = _uv_stub(monkeypatch)
+    assert wrapper.main(["smoke_part", "--out", str(out)]) == 2
+    assert all(cmd[0] == _UV for cmd in calls)  # no browser print
+    assert not any(path.exists() for path in plans.traveler_outputs("smoke_part", out))
+
+
+@pytest.mark.parametrize(
+    ("code", "stderr", "expected"),
+    [
+        (2, "error: Failed to fetch prechips==9.9.9\n", 1),  # uv's own failure
+        (2, "prechips: plan refused\n", 2),
+    ],
+)
+def test_a_failed_gauge_probe_exits_as_uv_or_prechips_failed(process, monkeypatch, code, stderr, expected):
+    out, author = process
+    author("smoke_part")
+
+    def fail(_stem, _uv, _version):
+        raise wrapper.gauge_choice.ProbeFailed("probe failed", code, stderr)
+
+    monkeypatch.setattr(wrapper.gauge_choice, "check", fail)
+    _uv_stub(monkeypatch)
+    assert wrapper.main(["smoke_part", "--out", str(out)]) == expected
+    assert not any(path.exists() for path in plans.traveler_outputs("smoke_part", out))
+
+
 def test_the_browser_prints_inside_a_host_print_slot(process, monkeypatch, tmp_path):
     monkeypatch.setattr(wrapper, "PRINT_SLOTS", 1)
     held = []
