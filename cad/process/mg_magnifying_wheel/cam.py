@@ -23,11 +23,13 @@ mills the six windows out whole with the 3/16 end mill: per window three
 levels of arcs about the wheel's axis from the window's middle outward (the
 first arc of each level ramps down along itself, zigzag), then one pass round the
 outline at full depth, counter-clockwise (climb). No slug is ever freed.
-mg-magnifying-wheel-02-clock-point is a stop file: it ends idle with the
+mg-magnifying-wheel-02-windows-again is that last section alone, the end
+mill only: the spring pass Op 330 runs when a spoke measures wide.
+mg-magnifying-wheel-03-clock-point is a stop file: it ends idle with the
 centre drill over the rim's front face on TIE 2's clock line, so the
 operator can jog Z down and mark the dot Setup 5 clocks the wheel by.
 Setup 5: the wheel on edge in the vise, TIE 2's clock line straight up.
-mg-magnifying-wheel-03-tie-2 drills #60 from the groove's bottom through the
+mg-magnifying-wheel-04-tie-2 drills #60 from the groove's bottom through the
 rim into the window.
 
 Work frames (G54). Setup 4, ``flat``: X0 Y0 the wheel's axis, Z0 the
@@ -54,8 +56,9 @@ from typing import Any
 STEM = "mg_magnifying_wheel"
 COMMENT = "MHA-MG-05 magnifying wheel"
 WINDOWS = "mg-magnifying-wheel-01-windows"
-CLOCK = "mg-magnifying-wheel-02-clock-point"
-TIE2 = "mg-magnifying-wheel-03-tie-2"
+AGAIN = "mg-magnifying-wheel-02-windows-again"
+CLOCK = "mg-magnifying-wheel-03-clock-point"
+TIE2 = "mg-magnifying-wheel-04-tie-2"
 # Programs in order, each listing its operation keys, one section per group
 # (a FreeCAD Job, or a manual section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
@@ -63,8 +66,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
         "mg-magnifying-wheel-01-windows",
         (("tie1_spot",), ("tie1_counter",), ("tie1_drill",), ("windows",)),
     ),
-    ("mg-magnifying-wheel-02-clock-point", ("clock_point",)),
-    ("mg-magnifying-wheel-03-tie-2", (("tie2_drill",),)),
+    ("mg-magnifying-wheel-02-windows-again", (("windows_again",),)),
+    ("mg-magnifying-wheel-03-clock-point", ("clock_point",)),
+    ("mg-magnifying-wheel-04-tie-2", (("tie2_drill",),)),
 )
 # Each program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -753,14 +757,19 @@ def context(
     low, high = windows[k2].arc_span(g["rim_bore_r"] - g["rim_fillet"], 0.0, k2)
     if not low < clock % (2 * math.pi) < high or math.hypot(*exit_xy) <= 0:
         raise ValueError("TIE 2 does not break out into a window")
-    _agree(
-        plan,
-        "centre_over_jaws_mm",
-        p["edge_parallel_mm"] + g["rim_r"] - p["vise_jaw_height_mm"],
-    )
-    _agree_in(plan, "centre_below_top_in", g["rim_r"])
-    if g["boss_r"] >= p["centre_over_jaws_mm"]:
-        raise ValueError("the hub does not stand over the jaw tops")
+    # Setup 5: the four 1-2-3 blocks stand clear of the boss and support the
+    # rim to within the shop's 1 in screen of its top; X0 is probed over them.
+    _agree_in(plan, "support_below_top_in", 2 * g["rim_r"] - p["block_height_mm"])
+    if p["support_below_top_in"] > 1.0:
+        raise ValueError("the blocks leave TIE 2 more than 1 in past its support")
+    if p["block_from_axis_in"] * IN <= g["boss_r"] + 2.0:
+        raise ValueError("the blocks do not clear the boss")
+    if (
+        not 2.0
+        < p["rim_probe_below_in"] * IN
+        < 2 * g["rim_r"] - p["block_height_mm"] - 5.0
+    ):
+        raise ValueError("the X0 touches are not on the rim over the blocks")
     for key, tip in (
         ("spot_out_min_in", spot_tip),
         ("drill_50_out_min_in", counter_tip),
@@ -916,6 +925,11 @@ def context(
             "ops": [["windows", "mill the six windows", window_lines]],
         },
         {
+            **section("em", em, "endmill", "window slot", None, "flat", flat_stock),
+            "label": "windows again",
+            "ops": [["windows_again", "mill the six windows again", window_lines]],
+        },
+        {
             **section(
                 "drill-60",
                 d60,
@@ -1029,6 +1043,22 @@ def context(
         [f"{WINDOWS}@3", "air_feed", {"z_top": _r(web_top + SAFE_MM)}],
         [f"{WINDOWS}@3", "keep_out", {"radius": radius, "circles": [spigot, boss]}],
         [f"{WINDOWS}@3", "depth", {"z_min": _r(bottom)}],
+        [
+            AGAIN,
+            "tool_changes",
+            {"z_top": 0.0, "tools": [t["em"]], "loads_first": True},
+        ],
+        [AGAIN, "spindle", {"rpm": [[speeds["window slot"][0]]]}],
+        [AGAIN, "pauses", {"z_top": 0.0, "count": 0}],
+        [
+            f"{AGAIN}@0",
+            "cleared",
+            {"points": grid, "radius": radius, "z": _r(bottom)},
+        ],
+        [f"{AGAIN}@0", "rapids_clear", {"z_top": _r(web_top)}],
+        [f"{AGAIN}@0", "air_feed", {"z_top": _r(web_top + SAFE_MM)}],
+        [f"{AGAIN}@0", "keep_out", {"radius": radius, "circles": [spigot, boss]}],
+        [f"{AGAIN}@0", "depth", {"z_min": _r(bottom)}],
         [
             CLOCK,
             "tap_stop",

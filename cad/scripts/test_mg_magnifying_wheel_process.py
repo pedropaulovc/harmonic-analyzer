@@ -97,6 +97,7 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
     assert ctx["numbers"] == {"spot": 1, "drill-50": 2, "drill-60": 3, "em": 4}
     assert [name for name, _groups in RECIPE.PROGRAMS] == [
         RECIPE.WINDOWS,
+        RECIPE.AGAIN,
         RECIPE.CLOCK,
         RECIPE.TIE2,
     ]
@@ -210,7 +211,7 @@ def test_the_window_outline_is_the_models(ctx) -> None:
         ("tie2_tip_mm", -5.0, "tie2_tip_mm"),
         ("tie2_wall_mm", 4.0, "tie2_wall_mm"),
         ("groove_depth_mm", 0.5, "groove_depth_mm"),
-        ("centre_over_jaws_mm", 12.0, "centre_over_jaws_mm"),
+        ("support_below_top_in", 1.2, "support_below_top_in"),
         ("dot_radius_in", 1.6, "rim's front face"),
         ("z_touch_x_in", 0.3, "Z touch"),
         ("em_feed_per_min_mm", 300.0, "em_feed_per_min_mm"),

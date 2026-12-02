@@ -1,44 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 150 px/in: the window between two spokes; the 3/16 end mill's roughing arcs about the wheel's axis, from the window's middle outward (window_stepover_mm apart), each level; the finish pass round the outline at full depth (dashed, the cutter's centre): the spoke flanks, the R.12 fillets at the boss (cad.hub_fillets) and the R.16 fillets at the rim bore (cad.rim_fillets). The cutter drawn on the finish pass. -->
-  <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 4, Op 310: one window, the 3/16 end mill's passes (from above, to scale)</text>
-  <path class="part-kept" d="M334.87 384.55L334.11 373.75L332.95 362.99L331.39 352.28L329.45 341.64L327.12 331.07L324.40 320.59L321.30 310.23L317.82 299.98L313.97 289.87L309.75 279.90L305.17 270.10L300.23 260.47L294.94 251.03L289.31 241.78L283.34 232.75L277.05 223.95L270.44 215.38L263.52 207.06L256.30 199.00L248.79 191.21L241.00 183.70L232.94 176.48L224.62 169.56L216.05 162.95L207.25 156.66L198.22 150.69L188.97 145.06L179.53 139.77L169.90 134.83L160.10 130.25L150.13 126.03L140.02 122.18L129.77 118.70L119.41 115.60L108.93 112.88L98.36 110.55L87.72 108.61L77.01 107.05L66.25 105.89L55.45 105.13L42.47 352.82L44.20 352.94L45.92 353.13L47.63 353.38L49.34 353.69L51.03 354.06L52.70 354.50L54.36 354.99L56.00 355.55L57.62 356.17L59.22 356.84L60.78 357.57L62.33 358.36L63.84 359.21L65.31 360.11L66.76 361.06L68.17 362.07L69.54 363.13L70.87 364.24L72.16 365.39L73.41 366.59L74.61 367.84L75.76 369.13L76.87 370.46L77.93 371.83L78.94 373.24L79.89 374.69L80.79 376.16L81.64 377.67L82.43 379.22L83.16 380.78L83.83 382.38L84.45 384.00L85.01 385.64L85.50 387.30L85.94 388.97L86.31 390.66L86.62 392.37L86.87 394.08L87.06 395.80L87.18 397.53Z"/>
-  <path class="paper" d="M112.24 348.74L113.58 350.41L115.11 351.91L116.81 353.21L118.65 354.31L120.61 355.18L122.66 355.81L124.77 356.19L126.90 356.32L129.04 356.19L131.15 355.82L259.87 324.70L263.88 323.34L267.58 321.31L270.88 318.65L273.65 315.46L275.83 311.83L277.33 307.87L278.11 303.72L278.15 299.49L277.45 295.31L276.03 291.33L276.03 291.33L267.75 274.91L258.33 259.11L247.82 244.03L236.27 229.72L223.74 216.26L210.28 203.73L195.97 192.18L180.89 181.67L165.09 172.25L148.67 163.97L148.67 163.97L144.69 162.55L140.51 161.85L136.28 161.89L132.13 162.67L128.17 164.17L124.54 166.35L121.35 169.12L118.69 172.42L116.66 176.12L115.30 180.13L84.18 308.85L83.81 310.96L83.68 313.10L83.81 315.23L84.19 317.34L84.82 319.39L85.69 321.35L86.79 323.19L88.09 324.89L89.59 326.42L91.26 327.76L91.26 327.76L93.67 329.52L96.01 331.37L98.28 333.29L100.49 335.29L102.64 337.36L104.71 339.51L106.71 341.72L108.63 343.99L110.48 346.33L112.24 348.74Z"/>
-  <polygon class="hidden" points="123.71,340.60 123.95,340.91 124.22,341.19 124.52,341.44 124.84,341.66 125.18,341.85 125.54,342.01 125.91,342.13 126.30,342.21 126.68,342.25 127.07,342.25 127.46,342.22 127.85,342.15 256.56,311.03 257.95,310.58 259.26,309.93 260.46,309.10 261.53,308.11 262.44,306.96 263.17,305.70 263.71,304.34 264.04,302.92 264.16,301.46 264.07,300.01 263.77,298.58 263.25,297.21 263.25,297.21 256.81,284.23 249.60,271.65 241.67,259.52 233.04,247.87 223.74,236.76 213.79,226.21 203.24,216.26 192.13,206.96 180.48,198.33 168.35,190.40 155.77,183.19 142.79,176.75 142.79,176.75 141.42,176.23 139.99,175.93 138.54,175.84 137.08,175.96 135.66,176.29 134.30,176.83 133.04,177.56 131.89,178.47 130.90,179.54 130.07,180.74 129.42,182.05 128.97,183.44 97.85,312.15 97.78,312.54 97.75,312.93 97.75,313.32 97.79,313.70 97.87,314.09 97.99,314.46 98.15,314.82 98.34,315.16 98.56,315.48 98.81,315.78 99.09,316.05 99.40,316.29 99.40,316.29 101.73,317.99 104.00,319.75 106.23,321.58 108.40,323.46 110.52,325.41 112.58,327.42 114.59,329.48 116.54,331.60 118.42,333.77 120.25,336.00 122.01,338.27 123.71,340.60"/>
-  <path class="leader" d="M125.86 341.10A104.12 104.12 0 0 0 98.90 314.14"/>
-  <path class="leader" d="M136.96 338.35A114.90 114.90 0 0 0 101.65 303.04"/>
-  <path class="leader" d="M148.02 335.74A125.69 125.69 0 0 0 104.26 291.98"/>
-  <path class="leader" d="M158.90 333.01A136.47 136.47 0 0 0 106.99 281.10"/>
-  <path class="leader" d="M169.78 330.41A147.25 147.25 0 0 0 109.59 270.22"/>
-  <path class="leader" d="M180.56 327.76A158.04 158.04 0 0 0 112.24 259.44"/>
-  <path class="leader" d="M191.35 325.20A168.82 168.82 0 0 0 114.80 248.65"/>
-  <path class="leader" d="M202.04 322.54A179.60 179.60 0 0 0 117.46 237.96"/>
-  <path class="leader" d="M212.76 319.99A190.39 190.39 0 0 0 120.01 227.24"/>
-  <path class="leader" d="M223.42 317.38A201.17 201.17 0 0 0 122.62 216.58"/>
-  <path class="leader" d="M234.08 314.81A211.95 211.95 0 0 0 125.19 205.92"/>
-  <path class="leader" d="M244.73 312.25A222.74 222.74 0 0 0 127.75 195.27"/>
-  <path class="leader" d="M255.35 309.70A233.52 233.52 0 0 0 130.30 184.65"/>
-  <path class="leader" d="M265.95 307.10A244.30 244.30 0 0 0 132.90 174.05"/>
-  <circle class="cutter" cx="142.79" cy="176.75" r="14.06"/>
-  <text class="label" x="470" y="70">3/16 end mill, on the finish pass</text>
-  <line class="leader" x1="468.00" y1="66.00" x2="148.79" y2="176.75"/>
-  <circle class="leader-dot" cx="148.79" cy="176.75" r="2.00"/>
-  <text class="label" x="470" y="130">finish pass (dashed: the cutter's</text>
-  <text class="label" x="470" y="146">centre) round the outline, at</text>
-  <text class="label" x="470" y="162">full depth</text>
-  <line class="leader" x1="468.00" y1="158.00" x2="131.89" y2="178.47"/>
-  <circle class="leader-dot" cx="131.89" cy="178.47" r="2.00"/>
-  <text class="label" x="470" y="220">roughing arcs about the axis,</text>
-  <text class="label" x="470" y="236">{{process.window_stepover_mm:in.3dot}} apart, from the middle</text>
-  <text class="label" x="470" y="252">one outward, three levels</text>
-  <line class="leader" x1="468.00" y1="248.00" x2="168.20" y2="277.72"/>
-  <circle class="leader-dot" cx="168.20" cy="277.72" r="2.00"/>
-  <text class="label" x="470" y="310">fillets R{{cad.rim_fillets_radius_in:.2dot}} at the rim bore</text>
-  <line class="leader" x1="468.00" y1="306.00" x2="270.88" y2="318.65"/>
-  <circle class="leader-dot" cx="270.88" cy="318.65" r="2.00"/>
-  <text class="label" x="470" y="370">fillets R{{cad.hub_fillets_radius_in:.2dot}} at the boss</text>
-  <line class="leader" x1="468.00" y1="366.00" x2="118.65" y2="354.31"/>
-  <circle class="leader-dot" cx="118.65" cy="354.31" r="2.00"/>
-  <text class="label" x="20" y="60">boss at the lower left,</text>
-  <text class="label" x="20" y="76">rim at the upper right</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 110 px/in. Left, from above: the window between two spokes; the 3/16 end mill's roughing arcs about the wheel's axis, from the window's middle outward (window_stepover_mm apart), each level; the finish pass round the outline at full depth (dashed, the cutter's centre): the spoke flanks, the R.12 fillets at the boss (cad.hub_fillets) and the R.16 fillets at the rim bore (cad.rim_fillets); the cutter drawn on the finish pass. Right, a section from the axis out through the window: the end mill in the 3/16 collet (spindle nose schematic) clear over the spigot, its end at Z-.7114 (window_bottom_mm), .022 below the spokes (window_past_mm) in the gap over the spoil plate. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Setup 4, Op 310: one window, the 3/16 end mill's passes (from above, and a section through the window; to scale)</text>
+  <path class="part-kept" d="M246.24 333.67L245.68 325.75L244.83 317.86L243.69 310.01L242.26 302.20L240.55 294.45L238.56 286.77L236.28 279.17L233.73 271.65L230.91 264.23L227.81 256.93L224.45 249.74L220.83 242.68L216.96 235.75L212.83 228.97L208.45 222.35L203.84 215.90L198.99 209.61L193.92 203.51L188.62 197.60L183.11 191.89L177.40 186.38L171.49 181.08L165.39 176.01L159.10 171.16L152.65 166.55L146.03 162.17L139.25 158.04L132.32 154.17L125.26 150.55L118.07 147.19L110.77 144.09L103.35 141.27L95.83 138.72L88.23 136.44L80.55 134.45L72.80 132.74L64.99 131.31L57.14 130.17L49.25 129.32L41.33 128.76L31.81 310.40L33.08 310.49L34.34 310.63L35.60 310.81L36.85 311.04L38.09 311.31L39.32 311.63L40.53 311.99L41.74 312.40L42.92 312.85L44.09 313.35L45.24 313.89L46.37 314.47L47.48 315.09L48.56 315.75L49.62 316.45L50.66 317.19L51.66 317.96L52.64 318.77L53.58 319.62L54.50 320.50L55.38 321.42L56.23 322.36L57.04 323.34L57.81 324.34L58.55 325.38L59.25 326.44L59.91 327.52L60.53 328.63L61.11 329.76L61.65 330.91L62.15 332.08L62.60 333.26L63.01 334.47L63.37 335.68L63.69 336.91L63.96 338.15L64.19 339.40L64.37 340.66L64.51 341.92L64.60 343.19Z"/>
+  <path class="paper" d="M82.98 307.41L83.96 308.63L85.08 309.73L86.33 310.69L87.68 311.49L89.11 312.13L90.62 312.59L92.16 312.87L93.73 312.97L95.30 312.88L96.84 312.60L191.24 289.78L194.18 288.78L196.90 287.29L199.31 285.34L201.35 283.00L202.94 280.34L204.04 277.44L204.62 274.39L204.65 271.29L204.13 268.23L203.09 265.31L203.09 265.31L197.02 253.27L190.11 241.68L182.40 230.62L173.93 220.13L164.74 210.26L154.87 201.07L144.38 192.60L133.32 184.89L121.73 177.98L109.69 171.91L109.69 171.91L106.77 170.87L103.71 170.35L100.61 170.38L97.56 170.96L94.66 172.06L92.00 173.65L89.66 175.69L87.71 178.10L86.22 180.82L85.22 183.76L62.40 278.16L62.12 279.70L62.03 281.27L62.13 282.84L62.41 284.38L62.87 285.89L63.51 287.32L64.31 288.67L65.27 289.92L66.37 291.04L67.59 292.02L67.59 292.02L69.35 293.32L71.07 294.67L72.74 296.08L74.36 297.55L75.93 299.07L77.45 300.64L78.92 302.26L80.33 303.93L81.68 305.65L82.98 307.41Z"/>
+  <polygon class="hidden" points="91.39,301.44 91.57,301.66 91.76,301.87 91.98,302.06 92.22,302.22 92.47,302.36 92.73,302.47 93.00,302.56 93.28,302.62 93.57,302.65 93.85,302.65 94.14,302.63 94.42,302.57 188.81,279.75 189.83,279.43 190.79,278.95 191.67,278.34 192.46,277.61 193.12,276.77 193.66,275.85 194.05,274.85 194.30,273.81 194.39,272.74 194.32,271.67 194.09,270.62 193.72,269.62 193.72,269.62 188.99,260.10 183.71,250.88 177.89,241.98 171.56,233.44 164.74,225.29 157.45,217.55 149.71,210.26 141.56,203.44 133.02,197.11 124.12,191.29 114.90,186.01 105.38,181.28 105.38,181.28 104.38,180.91 103.33,180.68 102.26,180.61 101.19,180.70 100.15,180.95 99.15,181.34 98.23,181.88 97.39,182.54 96.66,183.33 96.05,184.21 95.57,185.17 95.25,186.19 72.43,280.58 72.37,280.86 72.35,281.15 72.35,281.43 72.38,281.72 72.44,282.00 72.53,282.27 72.64,282.53 72.78,282.78 72.94,283.02 73.13,283.24 73.34,283.43 73.56,283.61 73.56,283.61 75.27,284.86 76.93,286.15 78.57,287.49 80.16,288.87 81.71,290.30 83.23,291.77 84.70,293.29 86.13,294.84 87.51,296.43 88.85,298.07 90.14,299.73 91.39,301.44"/>
+  <path class="leader" d="M92.96 301.81A76.36 76.36 0 0 0 73.19 282.04"/>
+  <path class="leader" d="M101.11 299.79A84.26 84.26 0 0 0 75.21 273.89"/>
+  <path class="leader" d="M109.21 297.87A92.17 92.17 0 0 0 77.13 265.79"/>
+  <path class="leader" d="M117.19 295.87A100.08 100.08 0 0 0 79.13 257.81"/>
+  <path class="leader" d="M125.17 293.97A107.99 107.99 0 0 0 81.03 249.83"/>
+  <path class="leader" d="M133.08 292.02A115.89 115.89 0 0 0 82.98 241.92"/>
+  <path class="leader" d="M140.99 290.15A123.80 123.80 0 0 0 84.85 234.01"/>
+  <path class="leader" d="M148.83 288.19A131.71 131.71 0 0 0 86.81 226.17"/>
+  <path class="leader" d="M156.69 286.33A139.62 139.62 0 0 0 88.67 218.31"/>
+  <path class="leader" d="M164.51 284.41A147.53 147.53 0 0 0 90.59 210.49"/>
+  <path class="leader" d="M172.32 282.52A155.43 155.43 0 0 0 92.48 202.68"/>
+  <path class="leader" d="M180.13 280.65A163.34 163.34 0 0 0 94.35 194.87"/>
+  <path class="leader" d="M187.93 278.78A171.25 171.25 0 0 0 96.22 187.07"/>
+  <path class="leader" d="M195.70 276.87A179.16 179.16 0 0 0 98.13 179.30"/>
+  <circle class="cutter" cx="105.38" cy="181.28" r="10.31"/>
+  <text class="label" x="275" y="70">3/16 end mill, on the</text>
+  <text class="label" x="275" y="86">finish pass</text>
+  <line class="leader" x1="273.00" y1="82.00" x2="110.38" y2="181.28"/>
+  <circle class="leader-dot" cx="110.38" cy="181.28" r="2.00"/>
+  <text class="label" x="275" y="130">finish pass (dashed: the</text>
+  <text class="label" x="275" y="146">cutter's centre) round</text>
+  <text class="label" x="275" y="162">the outline, full depth</text>
+  <line class="leader" x1="273.00" y1="158.00" x2="97.39" y2="182.54"/>
+  <circle class="leader-dot" cx="97.39" cy="182.54" r="2.00"/>
+  <text class="label" x="275" y="215">roughing arcs about the</text>
+  <text class="label" x="275" y="231">axis, {{process.window_stepover_mm:in.3dot}} apart, from</text>
+  <text class="label" x="275" y="247">the middle one outward</text>
+  <line class="leader" x1="273.00" y1="243.00" x2="124.01" y2="255.33"/>
+  <circle class="leader-dot" cx="124.01" cy="255.33" r="2.00"/>
+  <text class="label" x="275" y="300">fillets R{{cad.rim_fillets_radius_in:.2dot}} at the rim</text>
+  <line class="leader" x1="273.00" y1="296.00" x2="199.31" y2="285.34"/>
+  <circle class="leader-dot" cx="199.31" cy="285.34" r="2.00"/>
+  <text class="label" x="275" y="350">fillets R{{cad.hub_fillets_radius_in:.2dot}} at the boss</text>
+  <line class="leader" x1="273.00" y1="346.00" x2="87.68" y2="311.49"/>
+  <circle class="leader-dot" cx="87.68" cy="311.49" r="2.00"/>
+  <text class="label" x="20" y="400">from above: the boss at the lower left, the rim at the upper right</text>
+  <rect class="fixture-plate" x="460.00" y="216.09" width="248.19" height="33.00"/>
+  <rect class="bond" x="470.00" y="214.88" width="64.96" height="2.71"/>
+  <rect class="bond" x="660.55" y="214.88" width="25.98" height="2.71"/>
+  <path class="part-kept" d="M480.36 130.00L497.50 130.00L497.50 168.98L534.97 168.98L534.97 214.89L480.36 214.89Z"/>
+  <path class="part-kept" d="M660.55 179.85L686.53 179.85L686.53 194.54L682.63 197.18L686.53 199.82L686.53 214.50L660.55 214.50Z"/>
+  <path class="cutter" d="M589.61 60.00L610.23 60.00L610.23 205.68Q599.92 210.83 589.61 205.68Z"/>
+  <rect class="cutter" x="539.92" y="40.00" width="120.00" height="20.00"/>
+  <line class="arrow" x1="621.92" y1="70.00" x2="621.92" y2="104.00"/>
+  <line class="centre-line" x1="470.00" y1="30.00" x2="470.00" y2="256.09"/>
+  <line class="datum" x1="504.65" y1="130.00" x2="565.28" y2="130.00"/>
+  <text class="datum-label" x="505" y="124">Z0</text>
+  <text class="label" x="455" y="300">section from the axis out through the window,</text>
+  <text class="label" x="455" y="316">the plate cut short: the end mill's end stands</text>
+  <text class="label" x="455" y="332">{{process.window_past_mm:in.3dot}} below the spokes, in the gap over the</text>
+  <text class="label" x="455" y="348">spoil plate; the spindle nose (schematic) stays</text>
+  <text class="label" x="455" y="364">clear over the spigot, the end mill at least</text>
+  <text class="label" x="455" y="380">{{process.em_out_min_in:.2dot}} out of the collet</text>
 </svg>
