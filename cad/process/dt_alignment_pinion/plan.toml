@@ -36,7 +36,7 @@
 # paper and the steady rest on the tips, over (b) a split bushing. Also: a
 # neck behind the drum for the cutter's run-out and the part-off; Z0
 # touched before the tailstock goes on; both bore mouths cut to a 60° seat,
-# Ø.330, inside the title block's .010 chamfer.
+# Ø.324, both legs inside the title block's .010 chamfer.
 #
 # Checked with numbers:
 # - The V-block (Setup 3). The cutter, on the operator's side, pushes the
@@ -108,9 +108,11 @@ face_allowance_in = 0.02
 # overlap.
 drill_depth_in = 3.1
 drill_depth_mm = 78.74
-# The mouths' 60° seat: Ø.330, .0088 a side on the 5/16 hole, inside the
-# title block's chamfer .010 max.
-seat_dia_in = 0.33
+# The mouths' 60° seat: the title block's CHAMFER .010 MAX holds both legs,
+# so the 30° cone's axial leg .010 is .010 tan 30° = .0058 a side: Ø.3125 +
+# .0115 = Ø.324. The dead centre bears on that ring under the light
+# turning cuts of Setups 2 and 4.
+seat_dia_in = 0.324
 # Setup 2: the stub .60 in the jaws: the jaw fronts 7.23 from end A.
 grip_in = 0.6
 s2_out_in = 7.23
@@ -350,10 +352,10 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "The seat: the No. 6 centre drill from the tailstock into the hole's mouth until its 60° cone cuts a ring Ø{{process.seat_dia_in:.3dot}} across (calipers' jaws over the ring)."
-diagram = { file = "diagrams/seat-a.svg", alt = "To scale, section: the No. 6 centre drill from the tailstock, its 60° cone cutting the ring Ø.330 at end A's mouth." }
+diagram = { file = "diagrams/seat-a.svg", alt = "To scale, section: the No. 6 centre drill from the tailstock, its 60° cone cutting the ring Ø.324 at end A's mouth." }
 settings = "lathe-centre-c360"
 cut_diameter_mm = 8.382
-inspection = "Ring Ø{{process.seat_dia_in:.3dot}} or less (the title block's chamfer .010 max on the 5/16 hole is Ø.3325). Over: scrap; a new piece."
+inspection = "Ring Ø{{process.seat_dia_in:.3dot}} or less: the cone's legs within the title block's chamfer .010 max. Over: scrap; a new piece."
 gauge_checks = "other"
 
 [[setups]]
@@ -541,6 +543,7 @@ tool = "hacksaw"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: saw through the core in the groove, a hand under the drum to take it as it comes away; the dead centre still in end A until it is free."
+diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the piece between the 3-jaw and the dead centre, the spindle stopped; the hacksaw's blade in the parting groove at the Ø.10 core, the cut arrowed." }
 
 [[setups]]
 machine_kind = "lathe"
@@ -560,8 +563,8 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Before chucking: stand the drum on end A on the surface plate against a 1-2-3 block and read end B with the height gauge: L. Chuck it and set the steady rest as Holding. Lever indicator on the tips between the steady and end B as the spindle is turned by hand; set the steady's jaws until it reads true."
-inspection = "{{process.tir_in:.3dot}} total or less (25 divisions). Over: the steady's jaws again."
+instruction = "Before chucking: stand the drum on end A on the surface plate against a 1-2-3 block and read end B with the height gauge: L. Chuck it and set the steady rest as Holding. Lever indicator on the tips between the steady and end B; turn the spindle by hand a tooth at a time, reading each tip at its crest; set the steady's jaws until they read alike."
+inspection = "Highest to lowest tip {{process.tir_in:.3dot}} or less (25 divisions). Over: the steady's jaws again."
 gauge_checks = [{ gauge = "height-gauge", band_mm = [150.0, 160.0] }, { gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
@@ -605,10 +608,10 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "End B's mouth: the No. 6 centre drill into it until its cone cuts a ring Ø{{process.seat_dia_in:.3dot}} across, as at end A."
-diagram = { file = "diagrams/seat-b.svg", alt = "To scale, section: the No. 6 centre drill from the tailstock, its 60° cone cutting the ring Ø.330 at end B's mouth, the steady rest's jaws by it." }
+diagram = { file = "diagrams/seat-b.svg", alt = "To scale, section: the No. 6 centre drill from the tailstock, its 60° cone cutting the ring Ø.324 at end B's mouth, the steady rest's jaws by it." }
 settings = "lathe-centre-c360-steady"
 cut_diameter_mm = 8.382
-inspection = "Ring Ø{{process.seat_dia_in:.3dot}} or less (the chamfer .010 max is Ø.3325). Over: scrap; a new piece."
+inspection = "Ring Ø{{process.seat_dia_in:.3dot}} or less, as at end A. Over: scrap; a new piece."
 gauge_checks = "other"
 
 [[setups]]
