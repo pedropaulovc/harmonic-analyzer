@@ -612,7 +612,7 @@ instruction_detailed = "3D probe: the fixed jaw's face beside the piece toward +
 
 [[setups.operations]]
 instruction = "`G54` X0: the hub's axis, {{process.ref_hole_y_mm:in.3dot}} in right of the reference hole, the 3D probe centred in it along X."
-instruction_detailed = "The ball in the reference hole (near the piece's middle, toward the moving jaw), .05 below its top, near its middle: `G91 G38.2 X-.2000 F3.0`, `G90`, `G10 L20 P1 X0`; off that wall, `G91 G0 X.0300`, `G90`; `G91 G38.2 X.2000 F3.0`, `G90`, read the DRO X. MDI `G0 X<half that reading>`; `G10 L20 P1 X-{{process.ref_hole_y_mm:in.4dot}}` (the reference hole's centre, {{process.ref_hole_y_mm:in.3dot}} in left of the hub's axis)."
+instruction_detailed = "The ball in the reference hole (near the piece's middle, toward the moving jaw), .05 below its top, near its middle: `G91 G38.2 X-.2000 F3.0`, `G90`, `G10 L20 P1 X0` (a temporary zero, only to find the hole's centre); off that wall, `G91 G0 X.0300`, `G90`; `G91 G38.2 X.2000 F3.0`, `G90`, read the DRO X. MDI `G0 X<half that reading>`; `G10 L20 P1 X-{{process.ref_hole_y_mm:in.4dot}}` (reference hole centre −{{process.ref_hole_y_mm:in.4dot}} from the hub's axis)."
 
 [[setups.operations]]
 instruction = "The piece where Setup 2 cut it: the ball still in the reference hole, touch its front and back walls the same way along Y and read the mean's work Y."
