@@ -4599,15 +4599,19 @@ def build(adapter: Any) -> dict[str, str]:
         *crossbar_section_dimensions,
         *geometry_annotations,
     ]
-    # The plan extremes are the corner-boss barrels at the faced top's plane
-    # (R.885, plumb) and, on the east, the
-    # set-screw boss's face, .065 past the east barrels' tangent (owner
-    # ruling B4, #2333).  Each end is the scanned edge itself: a sheet-point
-    # hit test on a barrel's outline resolved to an inner circle (farm
-    # a03283b49: width 435 for 439).
+    # The plan extremes are the corner-boss barrels (R.885, plumb) and, on
+    # the east, the set-screw boss's face, .065 past the east barrels'
+    # tangent (owner ruling B4, #2333).  Each end is the scanned edge itself:
+    # a sheet-point hit test on a barrel's outline resolved to an inner
+    # circle (farm a03283b49: width 435 for 439).  A plumb barrel's visible
+    # outline from above is the foot of its top chamfer: the barrel's arcs
+    # at the faced top's plane lie under it, hidden (farm 20261202T210050933Z
+    # found only the chamfer foot, 3.048 above).
+    barrel_outline_y = HALF_H + BOSS_ABOVE - EDGE_CHAMFER
+
     def plan_barrel(x: float, z: float, label: str) -> Any:
         return geometry_top_edges.circle_at(
-            (x, HALF_H, z), BOSS_DIA/2,
+            (x, barrel_outline_y, z), BOSS_DIA/2,
             axis=(0.0, 1.0, 0.0), label=label,
             center_tol_mm=1e-4, radius_tol_mm=1e-4,
         ).edge

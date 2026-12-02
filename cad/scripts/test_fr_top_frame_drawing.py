@@ -2786,7 +2786,7 @@ def test_weldment_sheet_states_items_joints_and_note_inside_the_frame() -> None:
     assert table_y <= frame[3] - ink and note_y < table_y
     assert note_y - 3 * _ROW_PITCH >= TITLE_BLOCK[3] + ink
     assert WELD_NOTES.splitlines()[0].startswith("1. WELD METAL 70 KSI")
-    assert "STRESS RELIEVE 1100-1250 °F" in WELD_NOTES
+    assert "STRESS" not in WELD_NOTES
     assert "AFTER WELDING" in WELD_NOTES
     # Datum D's width rows stand in the band over the underside and under
     # the elevation's rail, not in a window (rule 14, machinist review of
@@ -5517,14 +5517,14 @@ def test_set_screw_boss_face_projects_past_the_east_boss_tangent() -> None:
 
 def test_registry_row_records_the_weldment_route():
     # Owner rulings 2026-12-02 (#3891): Q18 A welded 1018 fabrication, Q21
-    # process-neutral welding with ER70S-6, Q22 a outside stress relief
-    # before finish machining.  The casting route is gone.
+    # process-neutral welding with ER70S-6, Q54 d (provisional) no stress
+    # relief: roughed, unclamped, finished.  The casting route is gone.
     row = _config.parts("fr-top-frame")
     assert "1018" in row["material"] and "WELD" in row["material"]
     assert "1018" in row["material_specification"]
     assert "IRON" not in row["material"] + row["material_specification"]
     assert row["process"].startswith("welded 1018 fabrication")
-    assert "stress reliev" in row["process"]
+    assert "unclamped" in row["process"] and "stress" not in row["process"]
     assert part.MATERIAL == "Plain Carbon Steel"
     assert [item[1] for item in spec.WELDMENT_ITEMS] == ["4", "2", "1", "1", "1"]
     assert sum(int(item[1]) for item in spec.WELDMENT_ITEMS) == 9

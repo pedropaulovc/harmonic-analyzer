@@ -173,7 +173,7 @@ its first-root position; no second general note restates that location.
 - **`fr-harmonic-base` socket pattern (#2386).** The four Ø1.004 sockets
   are transferred from the finished MHA-FR-02 sockets (sheet 2 note 2; their
   table X/Y are reference), so the bored top frame is the master: its
-  sockets are bored after welding and stress relief within ⌖ Ø.010 | A of
+  sockets are bored after welding, roughing and finishing within ⌖ Ø.010 | A of
   each other, and the base takes
   whatever pattern it got. The 8.820 row pitch is past the 8.75 Y travel, so
   each row is a clamping: with the base clamped and the top frame set on
@@ -1034,8 +1034,9 @@ Owner rulings 2026-12-02 (#3891) make both frame parts welded fabrications
 of AISI 1018 cold-finished bar and plate: Q18 A the top frame, nine pieces;
 Q19 A the base, seven pieces, pocket corners R.26 MAX; Q21 welded at a
 makerspace or on a borrowed machine, process-neutral (MIG default, ER70S-6
-or equivalent, no preheat); Q22 a both weldments stress relieved together at
-an outside heat-treat shop, 1100-1250 °F, before finish machining; Q23 one
+or equivalent, no preheat); Q54 d (provisional) no stress relief, every
+machined face roughed leaving .02, unclamped to let it move, then finished
+(Q22's fallback b); Q23 one
 drawing per weldment with the pieces as items, AWS A2.4 symbols and a
 general weld note (`_weld_notes.WELD_NOTES`). The gray-iron casting of owner
 ruling 2026-11-10 (#2333 option a) is superseded, and with it the draft

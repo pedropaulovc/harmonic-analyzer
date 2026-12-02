@@ -1738,7 +1738,7 @@ def test_weldment_sheet_states_items_joints_and_note_inside_the_frame() -> None:
     assert set(notes.WELD_JOINT_COUNTS) == {"W1", "W2", "W3", "W4"}
     # W1's 3/8 groove stays inside the plate edge's contact under the step.
     assert 0.375 * 25.4 <= spec.GREEN_SKIN
-    assert "AFTER WELDING AND STRESS RELIEF" in _weld_notes.WELD_NOTES
+    assert _weld_notes.WELD_NOTES.endswith("DIMENSIONS APPLY AFTER WELDING.")
     # Each balloon's tip stands on its own piece's underside.
     plate, end_bar, wall, long_rib, cross_rib = (
         tip for _item, tip, _text in sheet.WELDMENT_BALLOONS
