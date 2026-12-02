@@ -12,7 +12,7 @@
   <line class="hidden" x1="310" y1="200.2" x2="510" y2="200.2"/>
   <rect class="part-removed" x="335.5" y="114" width="12.5" height="24.65"/>
   <rect class="cutter" x="335.5" y="201.35" width="12.5" height="150"/>
-  <rect class="part-rest" x="420" y="145" width="320" height="50"/>
+  <path class="part-rest" d="M420 145L740 145L748 157.5L740 170L748 182.5L740 195L420 195Z"/>
   <text class="label" x="600" y="110">catch rod, Ø1/4, in the bore</text>
   <text class="label" x="600" y="126">from the tailstock chuck</text>
   <line class="leader" x1="598" y1="122" x2="585" y2="145"/>

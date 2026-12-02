@@ -146,6 +146,7 @@ probe_radius_mm = 1.395
 x_probe_set_in = 0.0549
 # The probe's Y0 on the neck's axis: .28 + .0549 from the ball's centre. The
 # neck runs .60-1.29 from the jaw faces: the touches are at .75 and 1.15.
+neck_r_in = 0.28               # half of boss_dia_aim_in: the neck's surface to its axis
 probe_y_set_in = -0.3349
 cutter_rpm = 108
 cutter_feed_in_min = 1.5
@@ -375,7 +376,7 @@ sizing = "other"
 instruction = "The band, with the P1 blade set on the faced end as in Op 60: its tailstock-side face at Z-{{process.band_from_z_in:.3dot}}, plunge .003 a side, traverse toward the chuck by the carriage handwheel into the groove; again to Ø{{process.band_dia_aim_in:.3dot}}."
 settings = "lathe-part-traverse-1018"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
-inspection = "Band Ø{{cad.turned_band_dia_min_in:.3dot}}–{{cad.turned_band_dia_max_in:.3dot}} (micrometer on its .13 width); the step at the blade's DRO reading, Z-{{cad.tips_shoulder_length_min_in:.2dot}} to Z-{{cad.tips_shoulder_length_max_in:.2dot}}. Band over: one more pass. Band under: scrap; a new piece."
+inspection = "Band Ø{{cad.turned_band_dia_min_in:.3dot}}–{{cad.turned_band_dia_max_in:.3dot}} (micrometer on its .13 width); the step at the blade's DRO reading, Z-{{cad.tips_shoulder_length_min_in:.2dot}} to Z-{{cad.tips_shoulder_length_max_in:.2dot}}. Band under, or the step short of Z-{{cad.tips_shoulder_length_min_in:.2dot}}: scrap; a new piece. Band over: one more pass. Step past Z-{{cad.tips_shoulder_length_max_in:.2dot}}: the blade's face to Z-{{process.band_from_z_in:.3dot}}, plunge, traverse into the band."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.turned_band_dia_band_mm}}" },
   { gauge = "lathe-z-dro", band_mm = "{{cad.tips_shoulder_length_band_mm}}" },
@@ -448,7 +449,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Its ball beside the neck's operator side, .75 from the jaw faces, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (the probe's Y0 on the neck's axis). `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the neck. Touch toward +Y again; read DRO Y. Raise the probe clear."
+instruction = "3D probe in (console `M6 T99`). Its ball beside the neck's operator side, .75 from the jaw faces, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (neck to axis −{{process.neck_r_in:.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}): the probe's Y0 on the neck's axis. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the neck. Touch toward +Y again; read DRO Y. Raise the probe clear."
 inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of {{process.probe_y_set_in:.4dot}}: the head's axis runs along X. Not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
 gauge_checks = "other"
 
@@ -480,7 +481,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Jog Z up .05, then jog −Y (toward the operator) until the DRO reads Y-1.7000: the cutter stands clear beside the piece. `G0 X-.1600 Z0`: its centre over the tips, between the toothed face and the band. Turn a tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<−.0020 − half of (D − {{process.od_nominal_in:.4dot}})>`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Jog Z up .05, then `G0 Y-1.7000` (toward the operator): the cutter stands clear beside the piece. `G0 X-.1600 Z0`: its centre over the tips, between the toothed face and the band. Turn a tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<−.0020 − half of (D − {{process.od_nominal_in:.4dot}})>`. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "other"

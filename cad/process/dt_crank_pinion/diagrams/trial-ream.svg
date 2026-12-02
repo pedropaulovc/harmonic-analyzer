@@ -10,7 +10,7 @@
   <path class="holes" d="M380 130.74L263 130.74L239.41 170L263 209.26L380 209.26Z"/>
   <rect class="part-removed" x="276" y="129.25" width="104" height="1.5"/>
   <rect class="part-removed" x="276" y="209.26" width="104" height="1.5"/>
-  <path class="cutter" d="M276 133.25L282 129.25L614 129.25L614 141.4L700 141.4L706 170L700 198.6L614 198.6L614 210.75L282 210.75L276 206.75Z"/>
+  <path class="cutter" d="M276 133.25L282 129.25L614 129.25L614 141.4L700 141.4L708 155.7L700 170L708 184.3L700 198.6L614 198.6L614 210.75L282 210.75L276 206.75Z"/>
   <line class="arrow" x1="660" y1="109.25" x2="590" y2="109.25"/>
   <text class="label" x="430" y="313.75">adjustable reamer, {{process.trial_ream_in:.2dot}} deep</text>
   <line class="leader" x1="428" y1="309.75" x2="296" y2="210.75"/>

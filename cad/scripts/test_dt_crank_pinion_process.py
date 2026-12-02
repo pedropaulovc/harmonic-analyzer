@@ -162,4 +162,5 @@ def test_the_probe_numbers_are_the_probes() -> None:
     radius = P["probe_radius_mm"] / IN
     assert radius == pytest.approx(probe["effective_tip_dia_mm"] / 2 / IN, abs=1e-4)
     assert P["x_probe_set_in"] == pytest.approx(radius, abs=1e-4)
-    assert P["probe_y_set_in"] == pytest.approx(-(P["boss_dia_aim_in"] / 2 + radius), abs=1e-4)
+    assert P["neck_r_in"] == pytest.approx(P["boss_dia_aim_in"] / 2, abs=1e-4)
+    assert P["probe_y_set_in"] == pytest.approx(-(P["neck_r_in"] + radius), abs=1e-4)
