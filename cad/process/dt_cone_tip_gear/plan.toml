@@ -525,7 +525,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). The ball over the leaves' crest by eye; touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). `G0 Z.5000`: over the bar. Jog the ball over the spigot, .10 from the bar's face toward the tail; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch toward −X, on the bar's face: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (X0 the tail-side face). `G0 Z.5000`; probe out; console `G49`."
+instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). The ball over the leaves' crest by eye; touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). `G0 Z.5000`: over the bar. Jog the ball over the spigot, .10 from the bar's face toward the tail; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch toward −X, on the bar's face: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (bar's face −{{process.face_to_north_in:.4dot}} + probe radius .0549): X0 the tail-side face. `G0 Z.5000`; probe out; console `G49`."
 diagram = { file = "diagrams/probe.svg", alt = "To scale, from the front: the probe's ball on the bar's face, its bottom {{process.probe_over_axis_in:.2dot}} over the axis above the spigot; X0 the tail-side face {{process.face_to_north_in:.4dot}} toward the tail." }
 
 [[setups.operations]]
@@ -548,7 +548,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Z up .50; Y toward the operator .60; `G0 X-.1500`, `G0 Z0`. Turn the spindle by hand until the bit points at the work. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} feeler blade just drags between the bit's tip and the leaves' outside: `G10 L20 P1 Y{{process.y_touch_set_in:.4dot}}`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Z up .50; Y toward the operator .60; `G0 X-.1500`, `G0 Z0`. Turn the spindle by hand until the bit points at the work. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} feeler blade just drags between the bit's tip and the leaves' outside: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` (the first run's allowance less the feeler blade). `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"
