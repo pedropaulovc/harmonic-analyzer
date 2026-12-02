@@ -8,15 +8,15 @@
   <path class="leader" d="M448.75,528.0 L486.25,522.0 L523.75,528.0 L561.25,522.0 L598.75,528.0 L636.25,522.0 L673.75,528.0"/>
   <text class="label-on-clamp" x="307.5" y="402.0" text-anchor="middle">fixed jaw</text>
   <text class="label-on-clamp" x="561.25" y="402.0" text-anchor="middle">moving jaw</text>
-  <rect class="part-kept" x="420.0" y="176.03" width="7.32" height="275.38"/>
+  <rect class="part-kept" x="420.0" y="181.7" width="7.32" height="275.38"/>
   <circle class="fixture-support" cx="438.03" cy="335.67" r="10.72"/>
-  <path class="hidden" d="M420,176.03 L420,335.67 L420,335.67 L420.23,332.82 L420.9,330.04 L422.01,327.4 L423.52,324.97 L425.39,322.81 L427.59,320.97 L430.04,319.51 L432.7,318.45 L435.49,317.82 L438.35,317.64 L574.3,320.01"/>
-  <line class="arrow" x1="402.0" y1="185.03" x2="498.87" y2="204.72"/>
-  <rect class="fixture-support" x="366.0" y="158.03" width="40.5" height="54.0"/>
-  <text class="label" x="366.0" y="152.03" text-anchor="end">flat block (schematic)</text>
-  <text class="label" x="435.32" y="186.03">base, standing up</text>
-  <text class="label" x="189.0" y="456.42" text-anchor="end">ear (the arm runs toward you)</text>
-  <line class="leader" x1="195.0" y1="451.42" x2="420.0" y2="451.42"/>
+  <path class="hidden" d="M420,181.7 L420,335.67 L420,335.67 L420.23,332.82 L420.9,330.04 L422.01,327.4 L423.52,324.97 L425.39,322.81 L427.59,320.97 L430.04,319.51 L432.7,318.45 L435.49,317.82 L438.35,317.64 L570.57,319.67"/>
+  <line class="arrow" x1="402.0" y1="190.7" x2="498.87" y2="210.39"/>
+  <rect class="fixture-support" x="366.0" y="163.7" width="40.5" height="54.0"/>
+  <text class="label" x="366.0" y="157.7" text-anchor="end">flat block (schematic)</text>
+  <text class="label" x="435.32" y="191.7">base, standing up</text>
+  <text class="label" x="189.0" y="462.09" text-anchor="end">ear (the arm runs toward you)</text>
+  <line class="leader" x1="195.0" y1="457.09" x2="420.0" y2="457.09"/>
   <text class="label" x="478.0" y="249.0">3/32 drill shank, its top {{process.shank_top_over_jaw_mm:in.3dot}} over the jaw tops</text>
   <line class="leader" x1="446.13" y1="327.57" x2="474.0" y2="252.6"/>
   <text class="label" x="24.0" y="312.0">the mark, level with the jaw tops</text>

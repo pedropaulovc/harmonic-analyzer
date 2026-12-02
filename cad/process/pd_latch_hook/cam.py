@@ -327,7 +327,7 @@ def _loop(
                 " meet in a concave corner"
             )
         p = _meet(moved[k], moved[j])
-        for e, key, other in ((moved[k], "end", "start"), (moved[j], "start", "end")):
+        for e, key in ((moved[k], "end"), (moved[j], "start")):
             e[key] = p
             u = _tangent(elements[k] if e is moved[k] else elements[j], "start")
             a, b = e["start"], e["end"]
@@ -1011,9 +1011,9 @@ def context(
         "ear_press_deg",
         ear["angle_nominal"] * (ear_rf + t / 2) / (ear_ri + t / 2),
     )
-    # The bend mark: the strip wraps the shank from the shank's centre height
-    # (the jaw tops) up, so the mark is the bend's start: the ear's outside
-    # height less the shank's radius and the strip. The model's own bend
+    # The bend's start: the strip wraps the shank from the shank's axis up,
+    # so the bend starts the ear's outside height less the shank's radius
+    # and the strip from the ear's end. The model's own bend
     # (flat_centreline at the middle of its allowance) gives the neutral
     # offset; over the shank that allowance must still land the base's
     # outside length in its printed band from the same flat top bar.
@@ -1174,6 +1174,7 @@ def context(
         )
     _agree(plan, "die_least_width_mm", body)
     back_y = p["die_blank_back_y_mm"]
+    _agree(plan, "die_blank_back_y_abs_in", -back_y / IN)
     front_y = back_y - blank_l
     y0 = back_y - skim - body - hi_o
     fo, fi = faces["outer"], faces["inner"]

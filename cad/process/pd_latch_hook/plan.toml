@@ -19,10 +19,11 @@
 # end mill (a 1/2 x 1 bar's 5 mm of body behind a face fails the bond's lift
 # screen). Setup 5 frees the halves and presses the trial strip between them
 # in the vise: its two caliper readings gate the former. Setup 6 bends the
-# ear 90° R.05 over a 3/32 drill's shank in the vise: the strip wraps the
-# shank from the shank's centre height up, so the mark at the jaw tops is
-# the bend's start, the ear's outside height less the shank's radius and the
-# strip (ear_mark_from_end_mm; the recipe checks the base lands in its band
+# ear 90° R.05 over a 3/32 drill's shank in the vise: the shank's axis sunk
+# under the jaw tops, the strip wraps it from the axis up, so the bend starts
+# the ear's outside height less the shank's radius and the strip from the
+# ear's end, and the mark at the jaw tops stands the sink past that
+# (ear_mark_from_end_mm; the recipe checks the base lands in its band
 # with the model's bend allowance). The squareness is read both ways with
 # the combination square and the .009 feeler leaf at the station where the
 # leaf is 1° (ear_square_*): outside (over-bent) and inside (under-bent).
@@ -225,8 +226,8 @@ ear_formed_radius_min_mm = 1.2037
 ear_formed_radius_max_mm = 1.2091
 ear_press_deg = 90.8787
 # The ear's bend mark from the ear's end: the bend starts at the shank's
-# centre height, so the ear's outside height less the shank's radius and the
-# strip; recomputed.
+# axis, the ear's outside height less the shank's radius and the strip, and
+# the mark at the jaw tops stands shank_below_jaw_mm past it; recomputed.
 ear_mark_from_end_mm = 14.1206
 # The shank's axis this far under the jaw tops, so the jaws grip it above its
 # equator (the author's, about half the shank's radius, as
@@ -438,7 +439,7 @@ ref = "drill-3-32"
 id = "former"
 name = "Latch-hook former (the two die halves)"
 ref = "pd-latch-hook-former"
-description = "The outer and inner die halves cut in Setup 4, stood on 1/2 in parallels against the vise jaws"
+description = "The outer and inner die halves cut in Setup 4, laid flat in the vise on parallels lying flat against the jaws"
 
 [[tools]]
 id = "stone"
@@ -704,7 +705,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/trial.svg", alt = "From above, to scale: the two die halves each leaning back on its jaw, stood on a 1/2 in parallel 1 in out from it, faces facing, the trial strip on edge between them, its top end on the square's blade laid across both halves' top ends. Below, the pressed strip with the two readings: across from its top straight's outer face to the tab's far point, and along from its top end to the tip." }
+diagram = { file = "diagrams/trial.svg", alt = "From above, to scale: the two die halves laid flat, each on two parallels laid flat against its jaw (the 1 in and the 1/2 in), faces facing, the trial strip on edge between them, its top end on the square's blade laid across both halves' top ends. Below, the pressed strip with the two readings: across from its top straight's outer face to the tab's far point, and along it from its top end to the tip." }
 # The gate: the trial strip, from the same sheet, is pressed before the hook.
 inspection = [
   "Die gate, in process (it sets the dies, it does not accept the hook): the trial strip's top straight's outer face to the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; its top end to the tip {{process.check_trial_length_min_mm:in.3dot}}–{{process.check_trial_length_max_mm:in.3dot}}.",
@@ -718,7 +719,7 @@ gauge_checks = [
 instruction = "Plate out of the vise. Free each die half with the blade under the plate's tape as Op 190 does; peel the tape; acetone off any CA. Mark the halves OUT (the one cut nearer the fixed jaw) and IN on their top faces. File the burr off every cut edge except the faces; stone the faces' edges lightly, one stroke."
 
 [[setups.operations]]
-instruction = "Vise open about 4 in. Stand a 1/2 in parallel on the bed under each half's place, 1 in out from its jaw (the rule), its end 3/4 in past the halves' top ends. Stand OUT on the fixed jaw's parallel and IN on the moving jaw's, each leaning back on its jaw (its weight between jaw and parallel), faces facing, both top ends (the halves' left ends as cut, where the face's straight run starts) flush: the square's blade laid across both."
+instruction = "Vise open about 4 in. Lay four parallels flat on the bed (all 1/8 in thick), against each jaw one of the 1 in pair and one of the 1/2 in pair beside it, their left ends in line. Lay OUT on the fixed jaw's two and IN on the moving jaw's, back edges on the jaws, faces facing, both top ends (the halves' left ends as cut, where the face's straight run starts) 3/4 in left of the parallels' ends (the rule) and flush: the square's blade laid across both."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -729,8 +730,8 @@ instruction = "Stand the trial strip on edge between the faces, its top end on t
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Lay the strip on the surface plate, its top straight's outer face (OUT's side) flat down, a finger on it; height gauge on the tab's far point, its highest point. Then the length, calipers: top end to tip." },
-  { kind = "check", text = "Both readings in the setup's inspection line: go on with the hook (Setup 6 waits until both pass)." },
+  { kind = "action", text = "Lay the strip on the surface plate, its top straight's outer face (OUT's side) flat down, a finger on it; height gauge on the tab's far point, its highest point. Length: calipers' beam along the top straight's outer face, one jaw on the top end, the other on the tip." },
+  { kind = "check", text = "Both readings in the inspection line: go on (Setup 6 waits until both pass)." },
   { kind = "stop", text = "Only the length out: seat the top end hard on the blade, press and read again; still out, Setups 4 and 5 again on a new die blank (Op 40). R, the first reading, out: Op 320." },
 ]
 
@@ -845,7 +846,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die halves on their parallels as in Setup 5, the hook's arm on edge between the faces, the ear's lower edge on the square's blade across the halves' top ends and the base standing off past them. Below, the formed hook, its ear's outer face on the surface plate, the far point's height read with the height gauge." }
+diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die halves on their flat parallels as in Setup 5, the hook's arm on edge between the faces, the ear's lower edge on the square's blade across the halves' top ends and the base standing off past them. Below, the formed hook, its ear's outer face on the surface plate, the far point's height read with the height gauge." }
 # Final acceptance on the drawing's formed bands (coordinator ruling
 # 2026-12-02 on what is read): the tab's end 1.13 ±.02 at the far point, the
 # far face .75 ±.02 on the arm's top at its station, each reading less the
@@ -862,7 +863,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "The halves on their parallels in the vise as Op 290 stood them, top ends flush on the square's blade (the hook's base passes under IN's top end, short of its parallel)."
+instruction = "The halves on their parallels in the vise as Op 290 laid them, top ends flush on the square's blade (the hook's base passes under IN's top end, short of its parallels)."
 
 [[setups.operations]]
 speed_kind = "other"
