@@ -45,10 +45,13 @@
 # - Setup 7, lathe, 3-jaw over a brass shim wrap on the journal's rear, the
 #   rear end .12 out: face to the length from R, chamfer, #50 drill, #2-56
 #   bottoming tap by hand on the dead centre.
-# - Setup 8, bench and MHA-PD-00: the cutter's burrs off; the trial mesh at
-#   MHA-PD-00 step 12 with the made MHA-PD-06 (owner ruling Q51 C2: made to
-#   fit): no tight spot ends the fit (Setup 10 next), a tight spot sends the
-#   shaft to Setup 9.
+# - Setup 8, bench and MHA-PD-00's set-up: the cutter's burrs off; the
+#   fitting trial with the made MHA-PD-06 on the arm as MHA-PD-00 step 12
+#   sets it up, the plate at DETAIL K's aim and not moved during fitting
+#   (owner ruling Q51 C2: made to fit; the trial is this traveler's op, not
+#   step 12's acceptance, which comes later with finished parts): no tight
+#   spot ends the fit (Setup 10 next), a tight spot sends the shaft to
+#   Setup 9.
 # - Setup 9, CNC mill: the journal in the head's 3-jaw over a shim, the
 #   tailstock centre in the front stub; X0, Z0 and Y0 again, a space
 #   re-picked with the stopped cutter (the piece turned in the snug jaws),
@@ -61,7 +64,7 @@
 # Owner rulings applied (2026-12-02): Q51 C2, made to fit: the drawing
 # prints the depth .0467 MAX below the nominal tip Ø (the WHOLE DEPTH a
 # REF) and the teeth are cut to mesh with the made MHA-PD-06, which is made
-# first: a first pass to .0459, the trial at MHA-PD-00 step 12, then
+# first: a first pass to .0459, the fitting trial on MHA-PD-00's set-up, then
 # .0002-.0005 deeper a pass, each tried, until the pair runs with no tight
 # spot, never past .0467. Q45c, the span prints as a REF and the caliper
 # span is a sanity check (the earlier Q35a exception is gone). Q36a, the
@@ -271,7 +274,7 @@ cutter_side_tir_mm = 0.0254
 # Made to fit (owner ruling 2026-12-02, Q51 C2): the drawing prints the
 # depth below the nominal tip Ø .3533 as .0467 MAX (the WHOLE DEPTH .0464
 # a REF) and the teeth are cut to mesh with the made MHA-PD-06. Setup 4 cuts
-# a first pass to .0459; MHA-PD-00 step 12's trial (Setup 8) tells whether
+# a first pass to .0459; the fitting trial (Setup 8) tells whether
 # the pair runs with no tight spot; Setup 9 deepens .0002-.0005 a pass,
 # each followed by the trial, never past .0467: the shifts' total stays
 # within .0008. Y0 is set from a tooth tip on the miked D, corrected by
@@ -967,10 +970,10 @@ gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
-title = "Bench and MHA-PD-00 step 12: burrs off, the trial mesh with the made MHA-PD-06"
-machine = "Bench; MHA-PD-00 at step 12"
-diagram = { file = "diagrams/trial.svg", alt = "To scale, from the front: the MHA-PD-06 disc on its pin and the shaft's 15 teeth meshing with it at MHA-PD-00 step 12, the shaft turned by its knurl with the fingers, the disc one full turn and back." }
-holding = "In the hand. At MHA-PD-00 step 12 the journal runs in the MHA-PD-28 bush, the plate clamped at DETAIL K's setting, the disc cluster on its pin, as that step sets them."
+title = "Bench and MHA-PD-00's set-up: burrs off, the fitting trial with the made MHA-PD-06"
+machine = "Bench; MHA-PD-00 set up as its step 12"
+diagram = { file = "diagrams/trial.svg", alt = "To scale, from the front: the MHA-PD-06 disc on its pin and the shaft's 15 teeth meshing with it on MHA-PD-00's set-up, the shaft turned by its knurl with the fingers, the disc one full turn and back." }
+holding = "In the hand. On MHA-PD-00 set up as its step 12 (the disc cluster on its pin, the plate clamped at DETAIL K's aim and not moved during fitting) the journal runs in the MHA-PD-28 bush. This trial is the shaft's fitting, before it is a finished part; it is not step 12's acceptance."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -984,7 +987,7 @@ sizing = "other"
 instruction = "The cutter's burrs off the tooth ends at F and R: the smooth file, light strokes, until the burr is gone and no further. The flanks, tips and roots keep their cut edges (the gear data). Other sharp edges: break, {{cad.edge_break_in:.3dot}} at most."
 
 [[setups.operations]]
-instruction = "At MHA-PD-00 step 12: pass the shaft through the loose MHA-PD-15 thrust ring into the bush from the front, meshing with the disc (the front stub still on). Turn the shaft by the knurl with the fingers: the disc one full turn, then back."
+instruction = "Pass the shaft through the loose MHA-PD-15 thrust ring into the bush from the front, meshing with the disc (the front stub still on). Turn the shaft by the knurl with the fingers: the disc one full turn, then back."
 inspection = "No tight spot: the push stays the same all the way round, both ways; nowhere does it stiffen, catch or stop. If no tight spot: the fit is done; the shaft out, Setup 10 next. If a tight spot: the shaft out, Setup 9 next."
 gauge_checks = "other"
 
@@ -1065,7 +1068,7 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "The cutter at Y{{process.y_index_in:.4dot}}: `G10 L20 P1 Y<{{process.y_index_in:.4dot}} − s>`, s {{process.deepen_min_in:.4dot}}–{{process.deepen_max_in:.4dot}} (the larger for a hard tight spot, the smaller for a slight one). Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as Setup 4; the rough pass cuts air. Write the depth down: {{process.first_pass_in:.4dot}} + every s so far."
-inspection = "Depth {{cad.tips_plunge_max_mm:in.4dot}} MAX below the nominal tips: every s together {{process.deepen_total_max_in:.4dot}} at most. If the next s would pass it: stop, no more depth; MHA-PD-00 step 12's inspection of both gears to their sheets."
+inspection = "Depth {{cad.tips_plunge_max_mm:in.4dot}} MAX below the nominal tips: every s together {{process.deepen_total_max_in:.4dot}} at most. If the next s would pass it: stop, no more depth; the shaft and the MHA-PD-06 disc are inspected to their sheets."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = ["{{process.plunge_mm}}", "{{cad.tips_plunge_max_mm}}"] }]
 fluid = "mill_hss"
 rpm = 108
