@@ -17,21 +17,33 @@ from typing import Any
 
 from _arbor_root_detail import (
     CROP_MARGIN_MM,
+    DETAIL_LETTER,
     DIA_RISE,
+    LABEL_DROP,
+    LABEL_RUN,
+    LETTER_DROP,
     ROOTS_RUN,
     TEXT_GAP,
     WIDTH_DROP,
     WIDTH_RUN,
     RootDetail,
+    _activate_view,
+    _add_view_note,
     _crop,
+    _exact_circle,
     _view_dimension_names,
-    mark_and_label,
     place_detail,
 )
+from _com import _early_bound
 from _drawing_hidden_sketches import curate_view_dimensions
-from _drawing_projection import model_points_in_view
+from _drawing_projection import model_point_in_view, model_points_in_view
 
 GROOVE_NAMES = ("ShoulderGrooveDia", "ShoulderGrooveWidth", "ShoulderGrooveR")
+# The letter's note corner this far toward the tail of the mark's centre: the
+# focus stands .01 in tailward of the shoulder, whose length dimension's
+# extension line drops through the circle's foot, so the kit arbors' letter
+# (half a gap off the centre) would sit on that line.
+LETTER_RUN = 0.006
 
 __all__ = ("GROOVE_NAMES", "GrooveDetail", "dimension_then_crop", "mark_and_label", "place_detail")
 
@@ -100,3 +112,44 @@ def dimension_then_crop(adapter: Any, detail: GrooveDetail, view: Any) -> list[A
     if lost:
         raise RuntimeError(f"arbor groove detail lost {lost} to its crop")
     return annotations
+
+
+def mark_and_label(
+    adapter: Any,
+    detail: GrooveDetail,
+    view: Any,
+    side: Any,
+    sheet_scale: tuple[float, float],
+) -> None:
+    """The kit arbors' mark and label (``_arbor_root_detail.mark_and_label``),
+    the letter under the circle LETTER_RUN toward the tail, clear of the
+    shoulder's extension line."""
+    _activate_view(adapter, side, label="side view")
+    center = model_point_in_view(adapter, side, detail.focus_m, label="arbor detail mark")
+    tail = model_point_in_view(
+        adapter, side, (0.0, 0.0, detail.spec.ARBOR_END_Z / 1000.0), label="arbor tail"
+    )
+    toward_tail = math.copysign(1.0, tail[0] - center[0])
+    mark_radius = detail.radius_mm * detail.side_scale / 1000.0
+    circle = _exact_circle(adapter, side, center, mark_radius, label="arbor-detail mark")
+    segment = _early_bound(circle, "ISketchSegment")
+    segment.Color = 0  # COLORREF black, not the under-defined sketch blue.
+    if int(segment.Color) != 0:
+        raise RuntimeError("arbor-detail mark circle colour did not persist")
+    adapter.currentModel.ClearSelection2(True)
+    adapter.currentModel.EditRebuild3()
+    sheet = _early_bound(
+        _early_bound(adapter.currentModel, "IDrawingDoc").GetCurrentSheet(), "ISheet"
+    )
+    if not sheet.SetScale(*sheet_scale, False, False):
+        raise RuntimeError("failed to pin sheet scale before labelling the arbor detail")
+    letter_xy = (center[0] + toward_tail * LETTER_RUN, center[1] - mark_radius - LETTER_DROP)
+    label_xy = (
+        detail.center[0] - LABEL_RUN,
+        detail.center[1] - detail.crop_radius - LABEL_DROP,
+    )
+    for target, text, xy, label in (
+        (view, detail.label_text, label_xy, "arbor-detail label"),
+        (side, DETAIL_LETTER, letter_xy, "arbor-detail letter"),
+    ):
+        _add_view_note(adapter, target, text, xy, label=label)

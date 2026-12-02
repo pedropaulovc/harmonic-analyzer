@@ -608,4 +608,4 @@ CALLOUTS_BELOW: dict[str, str] = {
 CALLOUTS_ABOVE: dict[str, str] = {"ShoulderGrooveR": "2X"}
 DIMENSION_PREFIXES: dict[str, str] = {"TailCentreDia": CENTRE_PREFIX}
 DIMENSION_SUFFIXES: dict[str, str] = {"TailCentreDia": CENTRE_SUFFIX}
-ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:1"
+ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"
