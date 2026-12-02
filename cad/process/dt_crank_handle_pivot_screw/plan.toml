@@ -374,12 +374,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish the shoulder over the same length to Ø{{cad.shoulder_dia_min_in:.3dot}}–{{cad.shoulder_dia_max_in:.3dot}}, aiming at Ø{{process.shoulder_aim_dia_mm:in.3dot}}, miking at both ends and the middle between light passes; one last pass at the same setting for the drawing's Ra 63 µin finish, no feed marks you can catch with a fingernail."
+instruction = "Finish the shoulder over the same length to Ø{{cad.shoulder_dia_min_in:.3dot}}–{{cad.shoulder_dia_max_in:.3dot}}, aiming at Ø{{process.shoulder_aim_dia_mm:in.3dot}}, read with the calipers at both ends and the middle between light passes; one last pass at the same setting for the drawing's Ra 63 µin finish, no feed marks you can catch with a fingernail."
 settings = "dt-lathe-ar-1018-centre-finish"
 feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{process.shoulder_aim_dia_mm}}"
-inspection = "Shoulder Ø{{cad.shoulder_dia_min_in:.3dot}}–{{cad.shoulder_dia_max_in:.3dot}} at both ends and the middle."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shoulder_dia_band_mm}}" }]
+inspection = "Shoulder Ø{{cad.shoulder_dia_min_in:.3dot}}–{{cad.shoulder_dia_max_in:.3dot}} at both ends and the middle, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
