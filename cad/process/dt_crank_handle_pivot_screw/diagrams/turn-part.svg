@@ -21,9 +21,9 @@
   <text class="label" x="207.00" y="330.00">P1 blade: its tailstock-side face on Z−{{process.part_off_z_in:.3dot}}, in to a Ø.060 core;</text>
   <text class="label" x="207.00" y="346.00">spindle stopped, tailstock away, the core broken by hand</text>
   <text class="label" x="380.00" y="110.00">#4-40 at the tip, the relief at the seat</text>
-  <line class="leader" x1="378.00" y1="106.00" x2="650.00" y2="179.15"/>
+  <line class="leader" x1="376.00" y1="116.00" x2="650.00" y2="179.15"/>
   <circle class="leader-dot" cx="650.00" cy="179.15" r="2"/>
   <text class="label" x="590.00" y="150.00">dead centre in the tip</text>
-  <line class="leader" x1="588.00" y1="146.00" x2="730.00" y2="182.00"/>
+  <line class="leader" x1="586.00" y1="156.00" x2="730.00" y2="182.00"/>
   <circle class="leader-dot" cx="730.00" cy="182.00" r="2"/>
 </svg>

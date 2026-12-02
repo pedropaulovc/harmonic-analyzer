@@ -8,6 +8,7 @@
   <rect class="part-kept" x="30" y="86" width="350.00" height="106.25"/>
   <rect class="part-rest" x="383.00" y="86" width="342.00" height="106.25"/>
   <rect class="cutter" x="380.00" y="46" width="3" height="180"/>
+  <line class="arrow" x1="364.00" y1="96" x2="364.00" y2="176"/>
   <text class="label" x="44" y="144">the piece, {{process.blank_length_in:.2dot}} long: grain along it</text>
   <text class="label" x="230.00" y="40">hacksaw, on the waste side of the line</text>
   <text class="label" x="420.00" y="144">rest of the square</text>

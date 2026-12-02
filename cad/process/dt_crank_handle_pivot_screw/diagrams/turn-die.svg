@@ -20,10 +20,10 @@
   <text class="datum-label" x="232.61" y="316">the tip</text>
   <text class="label" x="320.00" y="250.00">#4-40 die, lettered face toward the chuck, its back square on the quill's face;</text>
   <text class="label" x="320.00" y="266.00">by hand: a half turn forward, a quarter back, the quill following, to the seat</text>
-  <line class="leader" x1="318.00" y1="246.00" x2="210.61" y2="230.00"/>
+  <line class="leader" x1="316.00" y1="236.00" x2="210.61" y2="230.00"/>
   <circle class="leader-dot" cx="210.61" cy="230.00" r="2"/>
   <text class="label" x="300.00" y="80.00">quill's face (tailstock)</text>
-  <line class="leader" x1="298.00" y1="76.00" x2="216.61" y2="145.00"/>
+  <line class="leader" x1="296.00" y1="86.00" x2="216.61" y2="145.00"/>
   <circle class="leader-dot" cx="216.61" cy="145.00" r="2"/>
   <text class="label" x="320.00" y="340.00">3-jaw on the rod, about .75 out: the thread cut within .75 of the jaws</text>
 </svg>

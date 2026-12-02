@@ -20,12 +20,12 @@
   <text class="label" x="217.00" y="330.00">P1 blade: its chuck-side face on Z−{{process.under_head_z_in:.3dot}}, plunged</text>
   <text class="label" x="217.00" y="346.00">to the shoulder's O.D.: the corner R{{cad.shoulder_corner_radius_max_mm:in.3dot}} MAX</text>
   <text class="label" x="380.00" y="110.00">shoulder Ø{{cad.shoulder_dia_min_in:.3dot}}–{{cad.shoulder_dia_max_in:.3dot}}, Ra 63 µin</text>
-  <line class="leader" x1="378.00" y1="106.00" x2="450.00" y2="172.80"/>
+  <line class="leader" x1="376.00" y1="116.00" x2="450.00" y2="172.80"/>
   <circle class="leader-dot" cx="450.00" cy="172.80" r="2"/>
   <text class="label" x="100.00" y="60.00">head Ø{{cad.head_dia_min_in:.2dot}}–{{cad.head_dia_max_in:.2dot}}</text>
-  <line class="leader" x1="98.00" y1="56.00" x2="175.00" y2="148.00"/>
+  <line class="leader" x1="96.00" y1="66.00" x2="175.00" y2="148.00"/>
   <circle class="leader-dot" cx="175.00" cy="148.00" r="2"/>
   <text class="label" x="590.00" y="150.00">dead centre in the tip</text>
-  <line class="leader" x1="588.00" y1="146.00" x2="730.00" y2="182.00"/>
+  <line class="leader" x1="586.00" y1="156.00" x2="730.00" y2="182.00"/>
   <circle class="leader-dot" cx="730.00" cy="182.00" r="2"/>
 </svg>

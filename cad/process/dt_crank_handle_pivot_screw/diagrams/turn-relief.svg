@@ -23,6 +23,6 @@
   <text class="label" x="574.00" y="330.00" text-anchor="end">P1 blade, its chuck-side face at Z−{{process.seat_z_in:.3dot}} + {{process.relief_step_in:.4dot}},</text>
   <text class="label" x="574.00" y="346.00" text-anchor="end">fed in to the Ø{{process.relief_aim_dia_in:.3dot}} floor; Op 230 cuts the 45° lead</text>
   <text class="label" x="300.00" y="110.00">seat face at Z-{{process.seat_z_in:.3dot}}</text>
-  <line class="leader" x1="298.00" y1="106.00" x2="614.00" y2="172.80"/>
+  <line class="leader" x1="296.00" y1="116.00" x2="614.00" y2="172.80"/>
   <circle class="leader-dot" cx="614.00" cy="172.80" r="2"/>
 </svg>

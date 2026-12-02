@@ -15,5 +15,6 @@
   <path class="cutter" d="M515.38 175.62L597.50 175.62L597.50 203.75L515.38 203.75Q508.62 189.69 515.38 175.62Z"/>
   <rect class="clamp" x="597.50" y="161.62" width="110" height="56.12"/>
   <text class="label-on-clamp" x="603.50" y="193.69">boring holder</text>
+  <line class="arrow" x1="707.50" y1="243.75" x2="627.50" y2="243.75"/>
   <text class="label" x="200" y="300.00">3/16 end mill: end on the floor (Z-D), near flute on the wall</text>
 </svg>

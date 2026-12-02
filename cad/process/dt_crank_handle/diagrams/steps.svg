@@ -19,6 +19,7 @@
   <text class="label" x="582.00" y="240.00">dead centre in the</text>
   <text class="label" x="582.00" y="256.00">hole's mouth on the floor</text>
   <path class="cutter" d="M362.00 227.00L371.00 251.00L371.00 311.00L353.00 311.00L353.00 251.00Z"/>
+  <line class="arrow" x1="442.00" y1="287.00" x2="382.00" y2="287.00"/>
   <text class="label" x="150" y="370.00">sharp-nose tool: each band to its diameter, from the butt end toward the chuck</text>
   <text class="label" x="40" y="402.00">Band, carriage DRO Z (Z0 the floor), toward the chuck: its diameter on the cross-slide DRO</text>
   <text class="label" x="40" y="422.00">+.17 to +.07: Ø.82</text>

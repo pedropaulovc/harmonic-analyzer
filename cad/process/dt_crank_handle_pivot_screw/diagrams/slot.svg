@@ -13,7 +13,7 @@
   <text class="label" x="520.00" y="127.90">smooth file, flat across the head face</text>
   <text class="label" x="30.00" y="80.00">the part-off pip filed flat; then the head's length</text>
   <text class="label" x="30.00" y="96.00">read with the calipers, {{cad.head_length_min_in:.3dot}}–{{cad.head_length_max_in:.3dot}}</text>
-  <line class="leader" x1="28.00" y1="76.00" x2="376.00" y2="173.90"/>
+  <line class="leader" x1="26.00" y1="102.00" x2="376.00" y2="173.90"/>
   <circle class="leader-dot" cx="376.00" cy="173.90" r="2"/>
   <text class="label" x="535.80" y="300.00">soft jaws on the shoulder,</text>
   <text class="label" x="535.80" y="316.00">over a paper wrap</text>

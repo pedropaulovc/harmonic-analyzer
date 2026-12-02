@@ -14,9 +14,10 @@
   <text class="datum-label" x="261.00" y="184.90" text-anchor="end">scribed {{cad.slot_depth_min_in:.3dot}} below the head face</text>
   <text class="datum-label" x="261.00" y="204.90" text-anchor="end">scribed {{cad.slot_depth_max_in:.3dot}} below it</text>
   <path class="cutter" d="M375.00 185.90L385.00 185.90L385.00 40L380.00 37L375.00 40Z"/>
+  <line class="arrow" x1="360.00" y1="48" x2="360.00" y2="165.90"/>
   <text class="label" x="410.00" y="70.00">hacksaw blade through the head's centre, square to</text>
   <text class="label" x="410.00" y="86.00">the face; the floor between the lines on both sides</text>
-  <line class="leader" x1="408.00" y1="66.00" x2="386.00" y2="90.00"/>
+  <line class="leader" x1="406.00" y1="92.00" x2="386.00" y2="90.00"/>
   <circle class="leader-dot" cx="386.00" cy="90.00" r="2"/>
   <text class="label" x="535.80" y="300.00">soft jaws on the shoulder,</text>
   <text class="label" x="535.80" y="316.00">over a paper wrap</text>
