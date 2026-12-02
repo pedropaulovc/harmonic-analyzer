@@ -16,9 +16,9 @@
   <text class="label" x="420" y="76">.0625 pin in the top space</text>
   <line class="leader" x1="577.1" y1="80" x2="577.1" y2="124.32"/>
   <circle class="leader-dot" cx="577.1" cy="124.32" r="2"/>
-  <text class="label" x="420" y="330">sleeve hung on the pin by its bore,</text>
-  <text class="label" x="420" y="346">the nose outward</text>
-  <line class="leader" x1="653" y1="326" x2="681.6" y2="211.33"/>
+  <text class="label" x="480" y="300">sleeve hung on the pin by its bore,</text>
+  <text class="label" x="480" y="316">the nose outward</text>
+  <line class="leader" x1="681.6" y1="286" x2="681.6" y2="211.33"/>
   <circle class="leader-dot" cx="681.6" cy="211.33" r="2"/>
   <text class="label" x="40" y="40">V-block and clamp; the minus pin</text>
   <text class="label" x="40" y="56">level in the groove, 1.2 out</text>
