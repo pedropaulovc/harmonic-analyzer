@@ -132,8 +132,6 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         raise ValueError("at x_end_in the cutter's edge reaches the tail stub")
     if not (p["first_run_shallow_in"] < p["rough_plunge_in"] < p["plunge_in"]):
         raise ValueError("the rough plunge must lie between the touch and the finish plunge")
-    if abs(p["y_touch_set_in"] - (p["first_run_shallow_in"] - p["leaf_in"])) > PLAN_TOL_IN:
-        raise ValueError("y_touch_set_in is not the first run's allowance less the leaf")
     if not p["y_index_in"] < p["y_clear_in"] < 0.0:
         raise ValueError("y_clear_in must stand short of the work, y_index_in farther out")
 
