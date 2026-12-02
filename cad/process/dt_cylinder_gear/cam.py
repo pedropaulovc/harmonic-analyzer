@@ -29,11 +29,13 @@ leave Z0.
 
 Toolpath rules (gears.toml conventions): under ``M3`` the teeth run +X at the
 gang, so each pass is fed +X (conventional), thrusting the gang toward the
-collar and nut. The arbor's standoff from the jaws (1.48, set by the saw's
-reach) leaves no room to start clear of blank 1 on the chuck side, so each
-pass enters by Y, at the slower entry feed, with the tool's centre just
-behind blank 1's back face, then feeds along X until its centre is past
-blank 10's rim: the space is full depth across every rim.
+collar and nut. The cutter enters by Y in the air behind blank 1's back face
+(its edge at full depth short of the rim) and feeds along X until its centre
+is past blank 10's rim: the space is full depth across every rim. The saw
+cannot: the arbor's standoff from the jaws (1.48) is set by its reach, so it
+enters by Y with its centre just behind blank 1's back face, through the
+space already cut, at half its feed. That entry is a peripheral (radial)
+feed of the slotting saw's teeth, not an end plunge.
 """
 
 from __future__ import annotations
@@ -85,18 +87,23 @@ def _pass(x_start: float, x_end: float, plunges: list[float], y_near: float, y_c
     return lines[:-1]
 
 
-def _check_reach(p: dict[str, Any], dia_in: float, x_start_in: float, depth_in: float, tips_r_in: float) -> None:
+def _check_reach(p: dict[str, Any], dia_in: float, x_start_in: float, depth_in: float, tips_r_in: float, *, enters_in_air: bool) -> None:
     """The disc's reach at its pass ends, at full depth: toward the jaws it
-    stays ``jaw_air_in`` inside the standoff; at the end its centre is past
-    blank 10's rim, and where it passes the arbor's tail end (the tailstock's
-    centre) it stands ``tailstock_air_in`` clear of the tailstock's assumed
-    half-width."""
+    stays ``jaw_air_in`` inside the standoff; entering in the air, its edge
+    stands ``entry_air_in`` short of blank 1's back face; at the end its
+    centre is past blank 10's rim, and where it passes the arbor's tail end
+    (the tailstock's centre) it stands ``tailstock_air_in`` clear of the
+    tailstock's assumed half-width."""
     radius = dia_in / 2
     if not x_start_in < 0.0:
         raise ValueError("the tool's centre must enter behind blank 1's back face")
     reach_jaws = radius - x_start_in
     if reach_jaws + p["jaw_air_in"] > p["standoff_min_in"] + 1e-9:
         raise ValueError(f"the {dia_in:g} in disc reaches {reach_jaws:.3f} toward the jaws: under {p['jaw_air_in']:g} air to the {p['standoff_min_in']:g} standoff")
+    if enters_in_air:
+        half_chord = (radius**2 - (radius - depth_in) ** 2) ** 0.5
+        if half_chord + p["entry_air_in"] > -x_start_in + 1e-9:
+            raise ValueError(f"the {dia_in:g} in disc at {depth_in:g} deep spans {half_chord:.4f} about its centre: under {p['entry_air_in']:g} air to blank 1's back face at the entry")
     x_end = p["x_end_in"]
     if not x_end > p["rim_end_in"]:
         raise ValueError("the tool's centre must end past blank 10's rim")
@@ -137,8 +144,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         raise ValueError("y_touch_set_in is not the first run's allowance less the leaf")
     if not p["y_index_in"] < p["y_clear_in"] < 0.0:
         raise ValueError("y_clear_in must stand short of the gang, y_index_in farther out")
-    _check_reach(p, p["cutter_dia_in"], p["x_start_in"], p["plunge_in"], tips_r)
-    _check_reach(p, p["saw_dia_in"], p["saw_x_start_in"], p["notch_in"], tips_r)
+    _check_reach(p, p["cutter_dia_in"], p["x_start_in"], p["plunge_in"], tips_r, enters_in_air=True)
+    _check_reach(p, p["saw_dia_in"], p["saw_x_start_in"], p["notch_in"], tips_r, enters_in_air=False)
 
     cutter_tool = next(t for t in plan["tools"] if t["id"] == "cutter")
     saw_tool = next(t for t in plan["tools"] if t["id"] == "notch-saw")

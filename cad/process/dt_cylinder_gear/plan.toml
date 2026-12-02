@@ -25,7 +25,8 @@
 # - Setup 5, PM-30MV, BS-0 at the table's left end, its tailstock's centre in
 #   the arbor's tail centre: dt-cylinder-gear-01-teeth cuts one space through
 #   the ten rims a run (rough .020 short, then the plunge), conventional +X
-#   from a Y entry behind blank 1's back face (gears.toml conventions); the
+#   from a Y entry in the air behind blank 1's back face (gears.toml
+#   conventions); the
 #   index by hand, 5 holes on plate A's 15-hole circle a space. The first
 #   spaces (1 and 61, opposite) are cut .004 shallow and the depth set from
 #   over two .040 pins; dt-cylinder-gear-02-notch saws the notch through the
@@ -69,6 +70,29 @@
 # .6015 (Ø1.203) less the throw's most .3422 less the bore's largest radius
 # .18825 (the reamer's .3765 analysis band) leaves .07105; the cam's Ø and
 # throw read here at their limits hold it.
+#
+# Self-check before review (coordinator's list, PR #4034's lesson):
+# - Vise grip: no setup holds in a vise (limits.vise_grip_min_mm does not
+#   apply). Chucks: Setup 2 .12 grip, .22 out on Ø2.625 (L/D .08); Setup 3
+#   the boss's full .182, .14 out (L/D .07); Setups 4-5 the arbor's grip .65
+#   or more, its tail on a centre (limits.stickout_ld_max 3 covers only
+#   unsupported work; the beam check covers the arbor).
+# - Plunges: the 23/64 drill starts on the centre drill's spot; the reamer
+#   follows the drill. The #2 cutter enters by Y in the air (its edge .053
+#   short of blank 1 at full depth). The saw enters by Y at half feed through
+#   space 61, already cut: a slotting saw's peripheral (radial) feed, not an
+#   end plunge; nothing here plunges an end mill.
+# - Probe paths: axis check, the ball .10 off the tips at Z0 and X.0590 or
+#   X2.7590, its body (Ø1.915) 2.0 above (rims at most Z+1.268), spanning
+#   X-.90 to +3.72: the BS-0's 5 in 3-jaw lies behind its jaw fronts at
+#   X-1.48, the tailstock's centre enters at X3.80. X0: the ball at X-.10
+#   Y-.85 between the jaw fronts and blank 1, over the Ø.61 grip, its body
+#   X-1.06 to +.86 and 2.0 up. The crest and block touches come from .10
+#   above. Rapids run at Z3.0000, or with the tool out at Y-1.0000 (the
+#   cutter's index position); the rims stand at most 1.268 from the axis.
+# - No-go: the .016 minus pin (.0158-.0160) enters any notch wider than
+#   itself, so a notch over the drawing's .016 MAX always fails; one
+#   .0158-.0160 wide may fail though good.
 #
 # Decided here, for the owner's eye:
 # - The cutter is zeroed in Z on a 4.000 gauge block stood on the table, its
@@ -185,11 +209,15 @@ block_in = 4.0
 block_y_in = -4.0
 block_x_in = 1.26
 leaf_in = 0.002
-# Teeth: the cutter's centre enters by Y .06 behind blank 1's back face (its
-# reach toward the jaws .935, inside their 1.48) and feeds +X until it is
-# past blank 10's rim. Y0 the tooth tip .004 short of the tips (the first
-# run's allowance): its tip on the .002 leaf stands at Y.0020.
-x_start_in = -0.06
+# Teeth: the cutter enters by Y in the air, its centre .33 behind blank 1's
+# back face: at full depth (.045) its edge spans ±.2768 about its centre
+# (√(.875² − .830²)), so it stands .053 short of blank 1's rim (cam.py
+# entry_air_in .03); its reach toward the jaws is .875 + .33 = 1.205, .275
+# inside their 1.48. It feeds +X until it is past blank 10's rim. Y0 the
+# tooth tip .004 short of the tips (the first run's allowance): its tip on
+# the .002 leaf stands at Y.0020.
+x_start_in = -0.33
+entry_air_in = 0.03
 x_end_in = 2.9
 x_touch_in = 1.26
 plunge_in = 0.045
@@ -628,7 +656,7 @@ machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 120 }
 holding = "The gang arbor by its Ø.61 grip in the BS-0's 3-jaw, {{process.grip_min_in:.2dot}} in or more in the jaws, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw fronts; the ten blanks clamped as Setup 4 left them. The BS-0 tailstock's centre in the arbor's tail centre, snug, locked. The head's spindle locked for every cut."
 datum = "Programs dt-cylinder-gear-01-teeth and dt-cylinder-gear-02-notch (`cam:dt_cylinder_gear`); they load no tool and run on the cutter's and the saw's own touch-offs. `G54`: X0 blank 1's back face, +X toward the tailstock; Y0 the cutting tool's tip {{process.first_run_shallow_in:.3dot}} short of the tips (the cutter) or on the tips' circle (the saw), +Y into the gang; Z0 the gang's axis, the tool's central plane there."
-diagram = { file = "diagrams/teeth.svg", alt = "dt-cylinder-gear-01-teeth, to scale, from above: the gang on the arbor between the BS-0's 3-jaw and its tailstock; the cutter on the operator's side at its Y entry behind blank 1's back face, the feed +X arrowed past blank 10." }
+diagram = { file = "diagrams/teeth.svg", alt = "dt-cylinder-gear-01-teeth, to scale, from above: the gang on the arbor between the BS-0's 3-jaw and its tailstock; the cutter on the operator's side at its Y entry in the air .33 behind blank 1's back face, the feed +X arrowed past blank 10." }
 envelope = { x_span_mm = 120.0, y_span_mm = 80.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.rim_over_axis_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.saw_arbor_nose_mm}}" }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = ["{{process.beam_start_mm}}", "{{process.beam_end_mm}}"], supports_mm = ["{{process.beam_start_mm}}", "{{process.beam_end_mm}}"], section_mm = { diameter = "{{process.beam_brass_equiv_dia_mm}}" } }

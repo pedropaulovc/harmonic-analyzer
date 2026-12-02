@@ -131,6 +131,7 @@ def test_a_move_off_the_tools_plane_is_caught(context, tmp_path) -> None:
         ("rim_end_in", 2.9),
         ("rough_plunge_in", 0.03),
         ("x_start_in", 0.01),
+        ("x_start_in", -0.25),
         ("x_start_in", -0.6),
         ("saw_x_start_in", -0.06),
         ("x_end_in", 2.8),
