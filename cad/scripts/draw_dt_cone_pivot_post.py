@@ -1920,7 +1920,7 @@ SLEEVE_SECTION_LABELS = (
 )
 PLUG_SECTION_LABELS = (
     (piece_notes.ITEM_LABELS[1], _cone_plane_point(-0.25, -0.65), (0.205, 0.222)),
-    (piece_notes.ITEM_LABELS[3], _cone_plane_point(0.62, 0.28), (0.352, 0.238)),
+    (piece_notes.ITEM_LABELS[3], _cone_plane_point(0.62, 0.28), (0.350, 0.176)),
 )
 # The roof's leader lands mid-way between the crank boss's top and the
 # post's top, a little off the elevation's centerline.
@@ -1944,8 +1944,14 @@ def _sheet_line(
     drawing = _early_bound(adapter.currentModel, "IDrawingDoc")
     drawing.EditSheet()
     sketch_manager = _early_bound(adapter.currentModel.SketchManager, "ISketchManager")
-    create = sketch_manager.CreateCenterLine if style == _SW_LINE_CENTER else sketch_manager.CreateLine
-    line = create(ends[0][0], ends[0][1], 0.0, ends[1][0], ends[1][1], 0.0)
+    # Straight into the database: a seam ends on the section's outline, and
+    # screen-space inference would otherwise snap its ends to that geometry.
+    sketch_manager.AddToDB = True
+    try:
+        create = sketch_manager.CreateCenterLine if style == _SW_LINE_CENTER else sketch_manager.CreateLine
+        line = create(ends[0][0], ends[0][1], 0.0, ends[1][0], ends[1][1], 0.0)
+    finally:
+        sketch_manager.AddToDB = False
     if line is None:
         raise RuntimeError(f"failed to draw {label}")
     segment = _early_bound(line, "ISketchSegment")
@@ -1956,6 +1962,9 @@ def _sheet_line(
         raise RuntimeError(
             f"{label} did not keep its font: color={int(segment.Color)}, style={int(segment.Style)}"
         )
+    drawn, wanted = float(segment.GetLength()), math.dist(ends[0][:2], ends[1][:2])
+    if abs(drawn - wanted) > 1e-6:
+        raise RuntimeError(f"{label} drew {drawn * 1000:.4f} mm, not its {wanted * 1000:.4f} mm")
 
 
 def _prepare_joint_section(adapter: Any, view: Any, label: str) -> None:
