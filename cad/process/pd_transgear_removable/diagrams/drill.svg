@@ -47,7 +47,7 @@
   <line class="datum" x1="404.8" y1="240.0" x2="430.4" y2="240.0"/>
   <text class="datum-label" x="404.8" y="234.0">Z0</text>
   <rect class="holes" x="606.91" y="240.0" width="11.76" height="13.2"/>
-  <rect class="section" x="541.33" y="240.0" width="11.76" height="13.2"/>
+  <rect class="holes" x="541.33" y="240.0" width="11.76" height="13.2"/>
   <path class="cutter" d="M606.91 74.0L606.91 255.63L612.79 259.16L618.67 255.63L618.67 74.0L615.73 70.0L612.79 74.0L609.85 70.0Z"/>
   <line class="arrow" x1="648.8" y1="100" x2="648.8" y2="234.0"/>
   <text class="label" x="430.0" y="92.0">the #40's point {{process.drill_tip_below_plate_in:.3dot}}</text>

@@ -398,8 +398,10 @@ def context(
     low_in, high_in = (v / IN for v in g["offset_band"])
     if not 0 < u < (high_in - low_in) / 2:
         raise ValueError("process.offset_uncertainty_in leaves no offset to accept")
-    _agree(plan, "offset_accept_min_in", round(low_in + u, 4) * IN, IN)
-    _agree(plan, "offset_accept_max_in", round(high_in - u, 4) * IN, IN)
+    # Exactly, not to PLAN_TOL_MM (.0004 in, wider than the .0001 reading).
+    for key, want in (("offset_accept_min_in", round(low_in + u, 4)), ("offset_accept_max_in", round(high_in - u, 4))):
+        if not math.isclose(float(p[key]), want, abs_tol=1e-9):
+            raise ValueError(f"process.{key}: {p[key]} is not the band less the reading's uncertainty, {want:.4f}")
 
     # Tools: the end mill under the supplied bores' largest; the 13/32 drill
     # inside the bore's band; the #40 inside its hole's band; the spot under
