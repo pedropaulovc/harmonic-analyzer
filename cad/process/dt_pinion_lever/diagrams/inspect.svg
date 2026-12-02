@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" width="760" height="450" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 6.4 px/mm: the finished lever (features nominal: hub Ø12.954, face B 5.08 above the rod's axis, SR10.319 crown to 7.366 below it, rod Ø6.096 to 86.106 from the hub's axis, root corners R1.5875 (the 1/8 end mill), bore Ø6.5278 F x 8.128 from face B). Top: seen from face B's side (down the hub's axis, the rod to the right). Below: seen from the rod's side (across it, face B up, the crown down), the bore dashed. The four tab stubs (tab_width_mm 3.048, tab_thickness_mm 2.032, on the rod's axis plane) filed: on the hub's back opposite the rod, on the rod's tip face and on the rod's two sides at 39.8145 from the hub's axis (mid_tab_station_mm), marked. Bands from the plan's Setup 4 inspections (features bands; tip_to_back_min/max_mm). -->
   <rect class="paper" x="0" y="0" width="760" height="450"/>
-  <text class="title" x="20" y="22">Setup 4, Op 300: the finished lever, where each size is measured (to scale)</text>
+  <text class="title" x="20" y="22">Setup 4, Ops 320–350: the finished lever, where each size is measured (to scale)</text>
   <path class="part-kept" d="M652.53 130.49L652.53 169.51L143.68 169.51L142.47 169.58L141.27 169.8L140.11 170.16L139 170.65L137.95 171.28L136.99 172.02L136.13 172.88L135.37 173.83L135.03 174.31L133.25 176.59L131.32 178.75L129.24 180.76L127.02 182.63L124.68 184.33L122.23 185.87L119.68 187.23L117.03 188.41L114.31 189.41L111.53 190.21L108.7 190.81L105.83 191.22L102.95 191.43L100.05 191.43L97.16 191.23L94.29 190.83L91.46 190.23L88.68 189.44L85.96 188.45L83.31 187.27L80.75 185.91L78.3 184.38L75.95 182.68L73.73 180.82L71.65 178.81L69.71 176.66L67.93 174.38L66.31 171.98L64.86 169.47L63.59 166.87L62.5 164.19L61.61 161.43L60.91 158.62L60.4 155.77L60.1 152.89L60 150L60.1 147.11L60.4 144.23L60.91 141.38L61.61 138.57L62.5 135.81L63.59 133.13L64.86 130.53L66.31 128.02L67.93 125.62L69.71 123.34L71.65 121.19L73.73 119.18L75.95 117.32L78.3 115.62L80.75 114.09L83.31 112.73L85.96 111.55L88.68 110.56L91.46 109.77L94.29 109.17L97.16 108.77L100.05 108.57L102.95 108.57L105.83 108.78L108.7 109.19L111.53 109.79L114.31 110.59L117.03 111.59L119.68 112.77L122.23 114.13L124.68 115.67L127.02 117.37L129.24 119.24L131.32 121.25L133.25 123.41L135.03 125.69L135.37 126.17L136.13 127.12L136.99 127.98L137.95 128.72L139 129.35L140.11 129.84L141.27 130.2L142.47 130.42L143.68 130.49Z"/>
   <circle class="holes" cx="101.45" cy="150" r="20.89"/>
   <line class="centre-line" x1="40.8" y1="150" x2="678.13" y2="150"/>
@@ -34,7 +34,7 @@
   <line class="dims" x1="40" y1="297.49" x2="60" y2="297.49"/>
   <line class="dims" x1="40" y1="377.14" x2="101.45" y2="377.14"/>
   <text class="label" x="40" y="401.14">face B to the apex .480–.500, mics</text>
-  <text class="label" x="40" y="417.14">(SR .40–.42 checked on the mill)</text>
+  <text class="label" x="40" y="417.14">(SR .40–.42: the path, not gauged)</text>
   <line class="dims" x1="242.25" y1="297.49" x2="242.25" y2="330"/>
   <line class="dims" x1="142.91" y1="297.49" x2="246.25" y2="297.49"/>
   <text class="label" x="250.25" y="275.49">rod's station .190–.210 below face B: Setup 2's</text>

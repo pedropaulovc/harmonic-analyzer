@@ -661,7 +661,7 @@ title = "Saw out, deburr, inspect, oil"
 uses = ["soft-jaws"]
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/cut-out.svg", alt = "To scale: the piece standing on edge F in the bench vise's soft jaws, gripped on the frame below the window; the hacksaw's blade passed through the window, teeth down, over the tip's tab; the back tab behind the hub next." }
+diagram = { file = "diagrams/side-tabs.svg", alt = "To scale: the piece standing on edge F in the bench vise's soft jaws, gripped on the frame below the window, the lever hanging in the window on its four tabs, the side tabs at 1.57 from the hub's axis running up and down from the rod to the window's walls; the hacksaw's blade end-on, passed through the window across the piece, lying flat on the rod's upper side with its teeth against the upper side tab; the lower side tab next, the blade flat under the rod." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -671,8 +671,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "First the side tabs: the piece on its tip end in the soft jaws, the rod upright, the jaws on the frame's faces over its lowest .9 (clear of the lever). Pass the hacksaw's blade through the window over one side tab (unhook, rehook), teeth down, its side flat on the rod; saw down through the tab close to the rod, then the other. The lever still hangs on its back and tip tabs."
-diagram = { file = "diagrams/side-tabs.svg", alt = "To scale: the piece standing on its tip end in the bench vise's soft jaws, the rod upright in the window; the side tabs at 1.57 from the hub's axis, from the rod's sides to the window's walls; the hacksaw's blade end-on, passed through the window against the rod's right side over the right side tab, teeth down; the back and tip tabs still holding." }
+instruction = "First the side tabs: the piece on edge F in the soft jaws, gripped on the frame below the window, the rod level. Pass the hacksaw's blade through the window across the piece (unhook, rehook), flat on the rod's top, teeth toward the tip against the upper side tab, the saw's back past the hub's end. Saw through the tab close to the rod; then the lower one, the blade flat under the rod."
 feed = "hacksaw strokes, light at the break-through"
 
 [[setups.operations]]
@@ -680,7 +679,8 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Then stand the piece on edge F in the bench vise's soft jaws, gripped on the frame below the window, the rod level. Unhook the hacksaw's blade at one end, pass it through the window over the tip's tab, teeth down, and hook it up again. Saw down through the tab close to the rod's tip face; then the back tab close to the hub, the lever held in the free hand: it comes free with that cut. Never bend or pry it."
+instruction = "Then, the piece still in the jaws, unhook the hacksaw's blade at one end, pass it through the window over the tip's tab, teeth down, and hook it up again. Saw down through the tab close to the rod's tip face; then the back tab close to the hub, the lever held in the free hand: it comes free with that cut. Never bend or pry it."
+diagram = { file = "diagrams/cut-out.svg", alt = "To scale: the piece standing on edge F in the bench vise's soft jaws, gripped on the frame below the window; the hacksaw's blade passed through the window, teeth down, over the tip's tab; the back tab behind the hub next." }
 feed = "hacksaw strokes, light at the break-through"
 
 [[setups.operations]]
