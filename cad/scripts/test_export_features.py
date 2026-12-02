@@ -940,14 +940,19 @@ def test_cone_pivot_post_is_built_up_from_its_sheet_2_notes_and_pieces() -> None
     assert manifest["notes"]["manufacturing"] == post_notes.DRAWING_NOTES.splitlines()
     assert set(exporter._cite(post_notes, "DRAWING_NOTES")) <= set(manifest["cite"]["construction"])
     features = manifest["features"]
-    sleeve, plug = features["crank_sleeve"], features["pad_plug"]
-    assert sleeve["kind"] == plug["kind"] == "piece"
-    assert sleeve["mate"] == "cross_bore" and plug["mate"] == "pad_socket"
-    assert sleeve["clearance"] == plug["clearance"] == pytest.approx(list(post_pieces.BOND_CLEARANCE))
-    assert plug["count"] == features["pad_socket"]["count"] == 2
-    assert features["cross_bore"]["kind"] == features["pad_socket"]["kind"] == "piece_bore"
-    low, high = features["pad_socket"]["floor"]
+    sleeve, plug = features["crank_boss"], features["cone_boss"]
+    assert (sleeve["piece"], sleeve["piece_item"]) == ("crank_sleeve", 2)
+    assert (plug["piece"], plug["piece_item"], plug["plug_count"]) == ("pad_plug", 3, 2)
+    for boss in (sleeve, plug):
+        assert boss["kind"] == "outside_cylinder"
+        assert boss["bond_clearance"] == pytest.approx(list(post_pieces.BOND_CLEARANCE))
+        assert "bond_clearance" in boss["requirements"]
+    low, high = sleeve["sleeve_length"]
+    assert low < post_pieces.SLEEVE_LENGTH < high
+    low, high = plug["socket_floor"]
     assert low < post_pieces.SOCKET_FLOOR < high
+    # No feature owns a face of another: the pieces add none of their own.
+    assert not {"crank_sleeve", "pad_plug", "cross_bore", "pad_socket"} & set(features)
 
 
 @pytest.mark.parametrize("stem", exporter.SUPPORTED_PARTS)

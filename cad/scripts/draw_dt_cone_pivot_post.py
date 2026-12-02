@@ -370,14 +370,79 @@ HEAD = requirement(
         "length_nominal": (round(cone.BLOCK_HEIGHT - cone.HEAD_BASE_Y, 12), _HEAD_SOURCES),
     }),
 )
+# The built-up post (owner ruling 2026-12-02, Q32 C): the crank boss is the
+# outside of item 2, the crank sleeve bonded through a cross-bore in the
+# head, and each cone boss pad the outside of an item 3 plug bonded in a
+# blind socket.  Every finished face already belongs to one feature, so the
+# piece as made and the hole it is bonded into ride on the boss feature it
+# becomes, under their own names (sheet 2's item table and note 4).
+_PIECES = "dt_cone_pivot_post_pieces"
+_PIECE_NOTES = "dt_cone_pivot_post_notes"
+_BOND_FIELDS = {
+    "bond_clearance": (list(pieces.BOND_CLEARANCE), ((_PIECES, "BOND_CLEARANCE"), (_PIECE_NOTES, "BUILT_UP_PERMISSION_NOTE"))),
+    "bond_compound": (pieces.BOND_COMPOUND, ((_PIECES, "BOND_COMPOUND"), (_PIECE_NOTES, "BUILT_UP_PERMISSION_NOTE"))),
+    "bond_cure_h": (pieces.BOND_CURE_HOURS, ((_PIECES, "BOND_CURE_HOURS"), (_PIECE_NOTES, "BUILT_UP_PERMISSION_NOTE"))),
+}
+_SLEEVE_FIELDS = {
+    "piece": ("crank_sleeve", ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+    "piece_item": (2, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+    "sleeve_length": (_band(pieces.SLEEVE_LENGTH, pieces.SLEEVE_LENGTH_PLACES, unit=cone.UNIT), ((_PIECES, "SLEEVE_LENGTH"), "UNIT")),
+    "sleeve_length_nominal": (pieces.SLEEVE_LENGTH, ((_PIECES, "SLEEVE_LENGTH"),)),
+    "cross_bore_dia": (_band(pieces.CROSS_BORE_DIA, pieces.CROSS_BORE_PLACES, unit=cone.UNIT), ((_PIECES, "CROSS_BORE_DIA"), "UNIT")),
+    "cross_bore_dia_nominal": (pieces.CROSS_BORE_DIA, ((_PIECES, "CROSS_BORE_DIA"),)),
+    "cross_bore_thru": (True, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+    **_BOND_FIELDS,
+}
+_SLEEVE_REQUIREMENTS = ("sleeve_length", "cross_bore_dia", "bond_clearance")
+_SLEEVE_PRECISION = {
+    "sleeve_length": pieces.SLEEVE_LENGTH_PLACES,
+    "cross_bore_dia": pieces.CROSS_BORE_PLACES,
+    "bond_clearance": 4,
+}
+_PLUG_FIELDS = {
+    "piece": ("pad_plug", ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+    "piece_item": (3, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+    "plug_count": (pieces.PLUG_COUNT, ((_PIECES, "PLUG_COUNT"),)),
+    "plug_length": (_band(pieces.PLUG_LENGTH, pieces.PLUG_LENGTH_PLACES, unit=cone.UNIT), ((_PIECES, "PLUG_LENGTH"), "UNIT")),
+    "plug_length_nominal": (pieces.PLUG_LENGTH, ((_PIECES, "PLUG_LENGTH"),)),
+    "socket_dia": (_band(pieces.SOCKET_DIA, pieces.SOCKET_PLACES, unit=cone.UNIT), ((_PIECES, "SOCKET_DIA"), "UNIT")),
+    "socket_dia_nominal": (pieces.SOCKET_DIA, ((_PIECES, "SOCKET_DIA"),)),
+    # Each socket's flat floor from the post axis, measured along the cone
+    # axis: the frame's origin, so no feature names it (``_from`` names one).
+    "socket_floor": (_band(pieces.SOCKET_FLOOR, pieces.SOCKET_FLOOR_PLACES, unit=cone.UNIT), ((_PIECES, "SOCKET_FLOOR"), "UNIT")),
+    "socket_floor_nominal": (pieces.SOCKET_FLOOR, ((_PIECES, "SOCKET_FLOOR"),)),
+    **_BOND_FIELDS,
+}
+_PLUG_REQUIREMENTS = ("plug_count", "plug_length", "socket_dia", "socket_floor", "bond_clearance")
+_PLUG_PRECISION = {
+    "plug_length": pieces.PLUG_LENGTH_PLACES,
+    "socket_dia": pieces.SOCKET_PLACES,
+    "socket_floor": pieces.SOCKET_FLOOR_PLACES,
+    "bond_clearance": 4,
+}
+
+
+def _bonded(
+    base: dict[str, Any], requirements: tuple[str, ...],
+    fields: dict[str, Any], precision: dict[str, int],
+) -> dict[str, Any]:
+    """A boss's own size requirement plus the bonded piece it is made of."""
+    return {
+        **base,
+        "requirements": (*base["requirements"], *requirements),
+        "fields": {**base["fields"], **fields},
+        "precision": {**base["precision"], **precision},
+    }
+
+
 CRANK_BOSS = requirement(
     "crank_boss", faces=(CylinderFace(cone.CRANK_BOSS_DIA),),
-    **_size_requirement("outside_cylinder", {"dia": ("CRANK_BOSS_DIA", "CrankBossDia")}, {
+    **_bonded(_size_requirement("outside_cylinder", {"dia": ("CRANK_BOSS_DIA", "CrankBossDia")}, {
         "frame": ("crank_axis", ("CRANK_BORE_HEIGHT", ("draw_dt_cone_pivot_post", "_cone_source_frames"), ("draw_dt_cone_pivot_post", "build"))),
         "at": ([0.0, 0.0, round(cone.CRANK_BOSS_START_Z, 12)], _CRANK_END_SOURCES),
         "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
         "length_nominal": (round(cone.CRANK_BOSS_END_Z - cone.CRANK_BOSS_START_Z, 12), _CRANK_END_SOURCES),
-    }),
+    }), _SLEEVE_REQUIREMENTS, _SLEEVE_FIELDS, _SLEEVE_PRECISION),
 )
 CRANK_BORE = requirement(
     "crank_bore", kind="hole", faces=(cone.SURFACE_FINISHES[1].face,),
@@ -520,12 +585,12 @@ JOURNAL_KEEP = {
 
 CONE_BOSS = requirement(
     "cone_boss", faces=(CylinderFace(cone.CONE_BOSS_DIA),),
-    **_size_requirement("outside_cylinder", {"dia": ("CONE_BOSS_DIA", "ConeBossDia")}, {
+    **_bonded(_size_requirement("outside_cylinder", {"dia": ("CONE_BOSS_DIA", "ConeBossDia")}, {
         "frame": ("cone_axis", ("BORE_HEIGHT", "INCLINE_DEG", "SURFACE_FINISHES", ("draw_dt_cone_pivot_post", "_cone_source_frames"), ("draw_dt_cone_pivot_post", "build"))),
         "at": ([0.0, 0.0, round(-cone.CONE_BOSS_LENGTH / 2, 12)], ("CONE_BOSS_LENGTH",)),
         "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
         "length_nominal": (cone.CONE_BOSS_LENGTH, ("CONE_BOSS_LENGTH",)),
-    }),
+    }), _PLUG_REQUIREMENTS, _PLUG_FIELDS, _PLUG_PRECISION),
 )
 JOURNAL_BORE = requirement(
     "journal_bore", kind="hole", faces=(cone.SURFACE_FINISHES[2].face,),
@@ -1810,76 +1875,6 @@ def _assert_native_layout(
     )
 
 
-# --- Sheet 2: the built-up post's items (dt_cone_pivot_post_pieces) --------
-# Each piece is declared on the finished face it becomes (the solid is one
-# merged body); kinds the drilled_block adapter does not model, so they bind
-# their bands and fields without geometry checks.
-_PIECES = "dt_cone_pivot_post_pieces"
-_PIECE_NOTES = "dt_cone_pivot_post_notes"
-_SELF = "draw_dt_cone_pivot_post"
-_PIECE_FRAME_SOURCES = ((_SELF, "_cone_source_frames"), (_SELF, "build"))
-_BOND_FIELDS = {
-    "clearance": (list(pieces.BOND_CLEARANCE), ((_PIECES, "BOND_CLEARANCE"), (_PIECE_NOTES, "BUILT_UP_PERMISSION_NOTE"))),
-    "compound": (pieces.BOND_COMPOUND, ((_PIECES, "BOND_COMPOUND"),)),
-    "cure_h": (pieces.BOND_CURE_HOURS, ((_PIECES, "BOND_CURE_HOURS"),)),
-}
-CRANK_SLEEVE = requirement(
-    "crank_sleeve", kind="piece", faces=(CylinderFace(cone.CRANK_BOSS_DIA),),
-    requirements=("length", "clearance"), fields={
-        "item": (2, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
-        "count": (1, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
-        "frame": ("crank_axis", ("CRANK_BORE_HEIGHT", *_PIECE_FRAME_SOURCES)),
-        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
-        "dia_ref": (pieces.SLEEVE_DIA_REF, ((_PIECES, "SLEEVE_DIA_REF"),)),
-        "length": (_band(pieces.SLEEVE_LENGTH, pieces.SLEEVE_LENGTH_PLACES, unit=cone.UNIT), ((_PIECES, "SLEEVE_LENGTH"), "UNIT")),
-        "length_nominal": (pieces.SLEEVE_LENGTH, ((_PIECES, "SLEEVE_LENGTH"),)),
-        "mate": ("cross_bore", ((_PIECE_NOTES, "BUILT_UP_PERMISSION_NOTE"),)),
-        **_BOND_FIELDS,
-    }, precision={"length": pieces.SLEEVE_LENGTH_PLACES, "clearance": 4},
-)
-PAD_PLUG = requirement(
-    "pad_plug", kind="piece", faces=(CylinderFace(cone.CONE_BOSS_DIA),),
-    requirements=("length", "clearance"), fields={
-        "item": (3, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
-        "count": (pieces.PLUG_COUNT, ((_PIECES, "PLUG_COUNT"),)),
-        "frame": ("cone_axis", ("BORE_HEIGHT", "INCLINE_DEG", *_PIECE_FRAME_SOURCES)),
-        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
-        "dia_ref": (pieces.PLUG_DIA_REF, ((_PIECES, "PLUG_DIA_REF"),)),
-        "length": (_band(pieces.PLUG_LENGTH, pieces.PLUG_LENGTH_PLACES, unit=cone.UNIT), ((_PIECES, "PLUG_LENGTH"), "UNIT")),
-        "length_nominal": (pieces.PLUG_LENGTH, ((_PIECES, "PLUG_LENGTH"),)),
-        "mate": ("pad_socket", ((_PIECE_NOTES, "BUILT_UP_PERMISSION_NOTE"),)),
-        **_BOND_FIELDS,
-    }, precision={"length": pieces.PLUG_LENGTH_PLACES, "clearance": 4},
-)
-CROSS_BORE = requirement(
-    "cross_bore", kind="piece_bore", faces=(CylinderFace(cone.CRANK_BOSS_DIA),),
-    requirements=("dia",), fields={
-        "piece": ("body", ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
-        "frame": ("crank_axis", ("CRANK_BORE_HEIGHT", *_PIECE_FRAME_SOURCES)),
-        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
-        "dia": (_band(pieces.CROSS_BORE_DIA, pieces.CROSS_BORE_PLACES, unit=cone.UNIT), ((_PIECES, "CROSS_BORE_DIA"), "UNIT")),
-        "nominal_dia": (pieces.CROSS_BORE_DIA, ((_PIECES, "CROSS_BORE_DIA"),)),
-        "thru": (True, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
-        "length_nominal": (cone.HEAD_DIA, ("HEAD_DIA",)),
-    }, precision={"dia": pieces.CROSS_BORE_PLACES},
-)
-PAD_SOCKET = requirement(
-    "pad_socket", kind="piece_bore", faces=(CylinderFace(cone.CONE_BOSS_DIA),),
-    requirements=("dia", "floor"), fields={
-        "piece": ("body", ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
-        "count": (pieces.SOCKET_COUNT, ((_PIECES, "SOCKET_COUNT"),)),
-        "frame": ("cone_axis", ("BORE_HEIGHT", "INCLINE_DEG", *_PIECE_FRAME_SOURCES)),
-        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
-        "dia": (_band(pieces.SOCKET_DIA, pieces.SOCKET_PLACES, unit=cone.UNIT), ((_PIECES, "SOCKET_DIA"), "UNIT")),
-        "nominal_dia": (pieces.SOCKET_DIA, ((_PIECES, "SOCKET_DIA"),)),
-        # Each socket's flat floor from the post axis, along the cone axis
-        # (both ends of the frame's z).
-        "floor": (_band(pieces.SOCKET_FLOOR, pieces.SOCKET_FLOOR_PLACES, unit=cone.UNIT), ((_PIECES, "SOCKET_FLOOR"), "UNIT")),
-        "floor_nominal": (pieces.SOCKET_FLOOR, ((_PIECES, "SOCKET_FLOOR"),)),
-        "floor_from": ("post_axis", ("__frame__",)),
-        "flat_floor": (True, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
-    }, precision={"dia": pieces.SOCKET_PLACES, "floor": pieces.SOCKET_FLOOR_PLACES},
-)
 
 # Sheet 2's layout, sheet metres.  A 1:1 elevation carries the two cutting
 # planes and the roof's wall; SECTION D-D (crank axis height) shows the
