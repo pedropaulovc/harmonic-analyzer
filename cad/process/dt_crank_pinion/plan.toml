@@ -244,7 +244,7 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "Spot the sawn end's centre from the tailstock, about Ø.25 across the countersink."
+instruction = "Spot the sawn end's centre from the tailstock, about Ø.25 across the spot."
 settings = "lathe-centre-1018"
 cut_diameter_mm = 2.778
 
@@ -270,7 +270,7 @@ instruction = "The set's reamer whose range takes in .3135, by its round shank i
 diagram = { file = "diagrams/trial-ream.svg", alt = "To scale: the adjustable reamer from the tailstock in the trial hole, {{process.trial_ream_in:.2dot}} deep; the micrometer's place over its blades at their middle." }
 settings = "lathe-ream-adjustable-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
-inspection = "Bright, no rings; the two readings within .0005 of each other. Under .3135: grow the reamer by half the shortfall, ream again. Write the reading and the reamer's blade reading on the part's tag; the reamer's nuts stay put."
+inspection = "Bright, no rings. Under .3135: grow the reamer by half the shortfall, ream again. Write the reading and the reamer's blade reading on the part's tag; the reamer's nuts stay put."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups]]
@@ -355,7 +355,7 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "Spot the centre from the tailstock, about Ø.25 across the countersink: under the N drill, so the drill removes it."
+instruction = "Spot the centre from the tailstock, about Ø.25 across the spot: under the N drill, so the drill removes it."
 settings = "lathe-centre-1018"
 cut_diameter_mm = 2.778
 
@@ -425,7 +425,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. The ball past the toothed face, level with the axis by eye, about .15 off the axis toward the operator (clear of the bore). Touch the toothed face toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`. Raise; probe out."
+instruction = "X0. The ball past the toothed face, level with the axis by eye, about .22 off the axis toward the operator (on the face, between the bore and the roots). Touch the toothed face toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -441,14 +441,14 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Z up clear of the piece; `G0 X{{process.x_touch_z_in:.4dot}}`, past the toothed face; jog Y until the cutter's centre is over the piece's axis line by eye (within 1/8 in). Turn a tooth to point −X: it stands over the tips' crest near X-.20. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>` (D from Op 50)."
+instruction = "Z0. Z up clear of the piece; `G0 X{{process.x_touch_z_in:.4dot}}`, past the toothed face; jog Y until the cutter's centre is over the piece's axis line by eye (within 1/8 in). Turn a tooth to point −X: it stands over the tips' crest near X-.2000. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>` (D from Op 50)."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Jog Z up .05, then jog −Y (toward the operator) until the DRO reads Y-1.7000: the cutter stands clear beside the piece. `G0 Z0`. Turn a tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<−.0020 − half of (D − {{process.od_nominal_in:.4dot}})>`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Jog Z up .05, then jog −Y (toward the operator) until the DRO reads Y-1.7000: the cutter stands clear beside the piece. `G0 X-.1600 Z0`: its centre over the tips, between the toothed face and the band. Turn a tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<−.0020 − half of (D − {{process.od_nominal_in:.4dot}})>`. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "other"

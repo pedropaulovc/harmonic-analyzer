@@ -17,5 +17,6 @@
   <text class="label" x="565" y="300">AR tool</text>
   <line class="dims" x1="250" y1="327.5" x2="510" y2="327.5"/>
   <text class="label" x="260" y="345.5">{{process.s2_out_in:.2dot}} out</text>
-  <text class="label" x="290" y="172">dashed: the shape to come (tips, band, boss and neck)</text>
+  <text class="label" x="560" y="200">dashed: the shape to come</text>
+  <text class="label" x="560" y="216">(tips, band, boss and neck)</text>
 </svg>

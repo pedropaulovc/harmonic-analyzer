@@ -3,9 +3,9 @@
   <rect class="paper" x="0" y="0" width="760" height="340"/>
   <text class="title" x="20" y="22">Setup 1, Op 30: the adjustable reamer in the trial hole (to scale, 260 px/in)</text>
   <line class="centre-line" x1="120" y1="170" x2="740" y2="170"/>
-  <rect class="clamp" x="190" y="20.25" width="60" height="36"/>
-  <rect class="clamp" x="190" y="283.75" width="60" height="36"/>
-  <text class="label-on-clamp" x="194" y="307.75">3-jaw</text>
+  <rect class="clamp" x="190" y="34" width="60" height="22.25"/>
+  <rect class="clamp" x="190" y="283.75" width="60" height="22.25"/>
+  <text class="label-on-clamp" x="194" y="300">3-jaw</text>
   <rect class="part-kept" x="250" y="56.25" width="130" height="227.5"/>
   <path class="holes" d="M380 130.74L263 130.74L239.41 170L263 209.26L380 209.26Z"/>
   <rect class="part-removed" x="276" y="129.25" width="104" height="1.5"/>
@@ -18,5 +18,7 @@
   <text class="label" x="470" y="46.25">mike over the blades here, at their middle</text>
   <line class="leader" x1="468" y1="42.25" x2="497" y2="129.25"/>
   <circle class="leader-dot" cx="497" cy="129.25" r="2"/>
-  <text class="label" x="130" y="44">trial hole, drilled N (white)</text>
+  <text class="label" x="262" y="44">trial hole, drilled N (white)</text>
+  <line class="leader" x1="300" y1="48" x2="320" y2="150"/>
+  <circle class="leader-dot" cx="320" cy="150" r="2"/>
 </svg>

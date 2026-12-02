@@ -3,7 +3,7 @@
   <rect class="paper" x="0" y="0" width="760" height="360"/>
   <text class="title" x="20" y="22">Setup 2, Op 60: the P1 blade grooves the teeth's boss-side end (to scale, 200 px/in)</text>
   <line class="centre-line" x1="100" y1="180" x2="740" y2="180"/>
-  <rect class="fixture-vise" x="106" y="20" width="34" height="320"/>
+  <rect class="fixture-vise" x="106" y="36" width="34" height="288"/>
   <rect class="clamp" x="140" y="52.5" width="110" height="40"/>
   <rect class="clamp" x="140" y="267.5" width="110" height="40"/>
   <text class="label-on-clamp" x="144" y="295.5">3-jaw</text>
@@ -14,7 +14,7 @@
   <rect class="cutter" x="405.5" y="236" width="12.5" height="140"/>
   <line class="arrow" x1="432" y1="356" x2="432" y2="306"/>
   <line class="datum" x1="510" y1="65.8" x2="510" y2="111.8"/>
-  <text class="datum-label" x="390" y="59.8">Z0 the toothed face</text>
+  <text class="datum-label" x="516" y="80">Z0 the toothed face</text>
   <line class="datum" x1="418" y1="50" x2="418" y2="111.8"/>
   <text class="datum-label" x="188" y="44">blade's tailstock-side face Z-{{process.boss_from_z_in:.4dot}}</text>
   <text class="label" x="448" y="336">P1 blade, down to the</text>
