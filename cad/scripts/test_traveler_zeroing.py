@@ -114,6 +114,9 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
     "dt_crank_drive_gear": {
         "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the rim's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D + {{process.z_const_in:.4dot}} + half of w>`": _GEAR_CUTTER,
     },
+    "dt_crank_pinion": {
+        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
+    },
     "pd_feed_rack": {
         "(the probe's ball would drop between them): `G10 L20 P1 Z.0020`": "the Z0 face is the 32 DP crests (.098 apart): the 1/8 in ball drops between them unless it sits on a crest, and where the crests fall along X is not known in that setup; the end mill's end spans several",
     },

@@ -7,7 +7,7 @@
   <path class="part-kept" d="M200 325.82L336.5 325.82L336.5 323.3L393.2 323.3L393.2 287.6L531.8 287.6L531.8 235.83L200 235.83Z"/>
   <text class="label" x="20" y="60">south face:</text>
   <text class="label" x="20" y="76">the toothed end</text>
-  <line class="leader" x1="90" y1="80" x2="200" y2="34.18"/>
+  <line class="leader" x1="122" y1="70" x2="200" y2="34.18"/>
   <circle class="leader-dot" cx="200" cy="34.18" r="2"/>
   <text class="label" x="560" y="60">boss Ø.56, its end faced</text>
   <line class="leader" x1="558" y1="56" x2="501.8" y2="52.4"/>
@@ -18,7 +18,8 @@
   <text class="label" x="560" y="180">bore: the tag's reading</text>
   <line class="leader" x1="558" y1="176" x2="471.8" y2="170"/>
   <circle class="leader-dot" cx="471.8" cy="170" r="2"/>
-  <text class="label" x="560" y="250">tips Ø.742: the 16 teeth, cut edges kept</text>
+  <text class="label" x="560" y="250">tips Ø.742: the 16 teeth,</text>
+  <text class="label" x="560" y="266">cut edges kept</text>
   <line class="leader" x1="558" y1="246" x2="284" y2="325.82"/>
   <circle class="leader-dot" cx="284" cy="325.82" r="2"/>
 </svg>

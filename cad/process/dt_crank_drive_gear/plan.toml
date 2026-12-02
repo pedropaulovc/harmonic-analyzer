@@ -132,8 +132,8 @@ grip_dia_in = 0.61
 probe_y_set_in = -0.3599
 check_dx_in = 0.7
 check_dz_in = 0.1491
-check_dz_min_in = 0.146
-check_dz_max_in = 0.152
+check_dz_min_in = 0.136
+check_dz_max_in = 0.162
 axis_agree_in = 0.001
 # Z0 from the rim top: the cutter's plane crosses the axis .07 from the
 # south face when a tooth's flat side stands .5 cos × D + .07 sin = .4890 D
@@ -464,7 +464,7 @@ uses = ["kit", "probe", "dti", "torque-driver", "socket", "stub-arbor", "feelers
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left end, tilted {{process.tilt_deg:g}}° nose up; the 24DP #2 cutter on the 1 in R8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 64 }
-holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. The blank on its seat over the key: north face on the shoulder, south (chamfered) face against the Ø{{process.collar_dia_in:.2dot}} collar MHA-DT-03-TL-04, the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb, dry: clamped across its whole width, the rim {{process.rim_past_collar_in:.2dot}} past the collar. No tail centre: tilted {{process.tilt_deg:g}}°, the head leaves its fixed tailstock no reach to the arbor (kit sheet step 24: the centre is for cone blanks). Rigidity: the cut's side load, about 5 lb ({{process.side_load_lb:g}} lb allowed), bends the arbor {{process.arbor_deflection_in:.4dot}} at the blank. The head's spindle locked for every cut."
+holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. The blank on its seat over the key: north face on the shoulder, south (chamfered) face against the Ø{{process.collar_dia_in:.2dot}} collar MHA-DT-03-TL-04, the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb, dry: clamped across its whole width, the rim {{process.rim_past_collar_in:.2dot}} past the collar. No tail centre. The head's spindle locked for every cut."
 datum = "Program dt-crank-drive-gear-01-teeth (`cam:dt_crank_drive_gear`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the south face at the cutter's height, +X toward the tail (Op 180); Z0 the cutter's central plane where it crosses the gear's axis .07 from the south face (Op 200); Y0 the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the blank's outside, +Y into the blank (Op 210)."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-drive-gear-01-teeth, to scale. From the front: the head's 3-jaw tilted 12°, the arbor, the blank on it against the collar and nut, the cutter's edge at the axis's height. From above: the cutter on the operator's side at its Y entry behind the north face, the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}", "{{process.rim_over_plane_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
@@ -472,7 +472,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.arbor_out_mm}}"], clamp_mm = [0, "{{process.arbor_grip_mm}}"], section_mm = { diameter = "{{process.arbor_seat_mm}}" } }
 
 [[setups.operations]]
-instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X. Swivel it to {{process.tilt_deg:g}}° on its scale, nose up; lock the swivel. Plate A on; the index pin in the 16-hole circle; the sector arms opened to take in 11 holes (10 spaces)."
+instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X. Swivel it to {{process.tilt_deg:g}}° on its scale, nose up; lock the swivel. Plate A on; the index pin in the 16-hole circle; the sector arms opened to take in 11 holes: one index step, 10 hole spaces."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -498,7 +498,7 @@ tool = "probe"
 drilling = "none"
 sizing = "other"
 instruction = "Raise the ball clear above the grip; `G0 Y0`: over its crest. `G91 G0 X-{{process.check_dx_in:.4dot}}`, `G90`: back beside the jaws. Touch the crest downward: `G10 L20 P1 Z0`. `G91 G0 Z.2000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`; touch the crest downward again; read DRO Z."
-inspection = "DRO Z {{process.check_dz_min_in:.3dot}}–{{process.check_dz_max_in:.3dot}}: the head stands at {{process.tilt_deg:g}}° within .25°. Not: unlock the swivel, tap the nose up for a low reading (down for a high one), lock; this op again."
+inspection = "DRO Z {{process.check_dz_min_in:.3dot}}–{{process.check_dz_max_in:.3dot}}: the head stands at {{process.tilt_deg:g}}° within the drawing's 1°. Not: unlock the swivel, tap the nose up for a low reading (down for a high one), lock; this op again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -574,7 +574,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/finish.svg", alt = "The finished gear from its south face: 64 teeth, the keyed bore with its chamfer; the calipers' place over 7 teeth." }
+diagram = { file = "diagrams/finish.svg", alt = "The finished gear from its south face: 64 teeth, cut edges kept; the burrs come off the tooth ends only." }
 
 [[setups.operations]]
 speed_kind = "other"
