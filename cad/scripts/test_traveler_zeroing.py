@@ -111,6 +111,9 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
     "pd_feed_rack": {
         "(the probe's ball would drop between them): `G10 L20 P1 Z.0020`": "the Z0 face is the 32 DP crests (.098 apart): the 1/8 in ball drops between them unless it sits on a crest, and where the crests fall along X is not known in that setup; the end mill's end spans several",
     },
+    "pd_rack_pinion": {
+        "and the block's top: `G10 L20 P1 Z<.0020 + half of w + half of A − H>`": "the form cutter is the tool and its file loads none: its own central plane is zeroed, from a tooth's flat side on the 1-2-3 block whose height to the arbor's crest the probe read; the tool setter would meet the stub arbor's nut, not the cutter",
+    },
 }
 
 

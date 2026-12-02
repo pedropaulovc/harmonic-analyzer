@@ -274,19 +274,52 @@ pieces = 1
 
 # The reducer disc (MHA-PD-06, 150T 48DP, .118 thick at Ø3.1655) cannot take
 # 150 form-cutter gashes on its own stiffness. To make: special to this part,
-# not owned. Sizes read from pd_rack_pinion_spec (bore Ø.501 REAM_H7, least
-# root Ø3.0719): the backing discs stop .036 under the least root radius, so
-# the #1 cutter's rim clears them at full depth.
+# not owned. Sizes read from pd_rack_pinion_spec (bore Ø.480, the .4800
+# reamer's, owner ruling 2026-11-29, #3902; least root Ø3.0719): the backing
+# discs stop .036 under the least root radius, so the #1 cutter's rim clears
+# them at full depth. The lengths (the MHA-PD-06 traveler's Setup 3, written
+# 2026-12-02; default pending owner ruling, sketch with the #3891 pd batch):
+# the body stands .90 out of the BS-0's jaws so that the Ø1-3/4 cutter at its
+# Y entry (centre .06 behind the disc) clears the jaws' faces by about .2;
+# the stack (disc .25 + blank .118 + disc .25 = .618) stands past the .60
+# journal, so the washer clamps the outer disc and never bottoms on the
+# journal's end. The traveler's process test (test_pd_rack_pinion_process)
+# reads the numeric fields below.
 [fixtures.pd-rack-pinion-cutting-arbor]
 name = "MHA-PD-06 disc cutting arbor with two Ø3.00 backing discs, shop-made"
 kind = "gear_blank_arbor"
 status = "to_make"
 supply = "shop_made"
-purchase = "Make from 1018 CF or 12L14 round (arbor) and 1/4 in 6061 plate (two discs). Arbor: Ø.75 body held in the BS-0 chuck, a square shoulder, then a Ø.480 journal .60 long turned in one setup with the shoulder and slid into a trial ream of the .480 reamer (a slide fit with no shake), then 7/16-20 UNF thread .50 long (its major clears the disc's bore) and a 60° centre in the end for the tailstock. Backing discs: Ø3.00 x .25, bored with the .480 reamer, both faces faced in one setup per disc. One 7/16-20 hex nut and flat washer clamp the stack. The .480 reamer (tools.reamer-4800; the disc's bore, owner ruling 2026-11-29, #3902, was .501) is not owned; to buy."
-note = "Workholding for cutting the MHA-PD-06 teeth (pd-rack-pinion.yaml process; machining-dfm.md, Paper drive): backing disc, disc blank, backing disc and nut on the journal, the arbor in the BS-0 chuck with the tailstock centre in its end. Indicate the backing disc rim within .001 TIR before cutting. The Ø3.00 discs stop .036 under the disc's least root Ø3.0719 (radius), so the #1 cutter reaches whole depth without touching them; they back the .118 web to within .036 of the tooth spaces on both faces."
+purchase = "Make on the PM-1127. Arbor, from a 3-1/4 in piece of 3/4 in 1018 CF round (stock.1018-round-3-4), the body's O.D. as bought: in the 3-jaw 1.35 out, face the end, centre drill it (#3), turn a Ø.480 journal .60 long from a square shoulder 1.10 from the end, finished once the MHA-PD-06 disc's bore is reamed (its traveler, Setup 2) until that bore slides on by hand with no shake, then turn the last .50 to 7/16-20 major (.4375) and single-point 7/16-20 UNF-2A (or cut it with a 7/16-20 die), checked with the nut. Turned round, face the body's end to 3.10 overall. Backing discs, two, from the owned 1/4 x 5 in 6061 flat (stock.6061-flat-1-4x5): saw two 3-1/4 in squares and take each through the MHA-PD-06 traveler's Setups 1-2 method (bonded to its backing plate in the 4-jaw, one face faced, drilled 15/32 and reamed .4800 through); then both on the journal under the nut and washer, the arbor's body in the 3-jaw and the tailstock centre in its end, turn their O.D. together to Ø3.00 +/-.005. Hardware: one 7/16-20 hex nut and one 7/16 SAE flat washer (about Ø.92 O.D.). The .4800 reamer (tools.reamer-4800) is not owned; to buy."
+note = "Workholding for cutting the MHA-PD-06 teeth (pd-rack-pinion.yaml process; machining-dfm.md, Paper drive): the body in the BS-0's 3-jaw, gripped about 1.1 in, the shoulder .85-.95 from the jaw faces; backing disc, disc blank, backing disc, washer and nut on the journal; the tailstock centre in the threaded end. The blank's turned outside indicated within .001 TIR before cutting. The Ø3.00 discs stop .036 under the disc's least root Ø3.0719 (radius), so the #1 cutter reaches whole depth without touching them; they back the .118 web to within .036 of the tooth spaces on both faces."
 pieces = 3
 backing_disc_dia_in = 3.00
+backing_disc_thickness_in = 0.25
+body_dia_in = 0.75
+body_grip_in = 1.1
+body_standoff_in = 0.90
 journal_dia_in = 0.480
+journal_length_in = 0.60
+thread = "7/16-20 UNF"
+thread_length_in = 0.50
+overall_length_in = 3.10
+
+# The MHA-PD-06 traveler's Setup 2 backing plate (and the arbor's backing
+# discs'): the blank, a 3-3/8 in square of 1/8 in brass, is bonded with the
+# shop's taped hold to its front face and the plate is gripped in the 6 in
+# 4-jaw (the MHA-DT-26 end disc's method, fixtures.dt-end-disc-backing-plate,
+# whose 3 in square is too small for this blank). The plate lies under the
+# whole blank, so the facing, the turned outside and the drill all cut over
+# it; the drill and reamer end in it.
+[fixtures.pd-rack-pinion-backing-plate]
+name = "Backing plate for the MHA-PD-06 disc blank, 6061, 4 x 4 x 1/2 in"
+kind = "fixture_plate"
+status = "to_make"
+supply = "shop_made"
+purchase = "Saw a 4 in length off the freed 1/2 x 6 in 6061 bar (stock.6061-flat-1-2x6-18in), then saw 2 in off its width: a 4 in square. File the sawn edges' burrs off; the faces stay as supplied."
+note = "Not made: shop-made from owned stock. Gripped in the 6 in 4-jaw on its four edges (4 in across, inside the jaws' 140 mm opening; about 5.66 in across the corners); the MHA-PD-06 blank and the arbor's two backing discs are bonded to its front face with consumables.hold-painters-tape-ca, and their drill and reamer end in it."
+pieces = 1
+side_in = 4.0
 
 # --- MHA-PD-17 disc hub: the Setup 3 flange mandrel (cad/process/pd_transgear_disc_hub/plan.toml)
 # Design F (owner ruling 2026-11-30, #3902) ends the hub at its .150 base
