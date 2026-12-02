@@ -1736,17 +1736,27 @@ for line in sys.stdin:
         if mode == "silent":
             print("fixture: deliberate stall", file=sys.stderr, flush=True)
             time.sleep(20)
-        names = ["mcp__sheets_view_sheet", "mcp__sheets_crop"]
+        # As omp 19: only tools named by --tools load; --no-tools loads no MCP.
+        names = sys.argv[sys.argv.index("--tools") + 1].split(",") if "--tools" in sys.argv else []
         if mode == "missing": names.pop()
         if mode == "extra": names.append("bash")
-        # Shape captured from installed v18.7.0 RPC, not a raw prompt template.
+        # Shape captured from installed RPC (v18.7.0; footer_v19 from v19.4.1),
+        # not a raw prompt template.
+        critical = (
+            "- Before yielding, MUST verify significant behavioral changes: run the specific test, command, or scenario covering the change.\n"
+        )
+        if mode == "footer_v19":
+            critical = (
+                "- Before yielding, MUST verify every code change after your last edit: the cheapest checks that cover it, plus each edge case the request names. NEVER run checks while edits are still coming.\n"
+                "- A reply to a code change MUST name the checks you ran after your last edit, and their results. None? You are not done: run them, then reply.\n"
+            )
         footer = (
             "<project-context>\n<workstation>\n- OS: fixture 1.0\n- Arch: x64\n"
             "- Model: anthropic/test:medium\n</workstation>\n</project-context>\n\n"
             "<critical>\n"
             "- Each response MUST advance the task; completion only stopping condition.\n"
             "- MUST default to informed action; do not ask for confirmation when tools or repo context can answer.\n"
-            "- Before yielding, MUST verify significant behavioral changes: run the specific test, command, or scenario covering the change.\n"
+            + critical +
             "</critical>"
         )
         parts = [system, footer]
@@ -1809,7 +1819,7 @@ if mode == "slow_shutdown":
 '''
 
 
-@pytest.mark.parametrize("catalog", ["valid", "missing", "extra", "silent", "malformed", "context", "provider", "prompt_rejected", "slow_shutdown", "footer_context", "footer_instruction", "trailing_malformed", "trailing_array", "trailing_tool", "trailing_execution", "trailing_unknown", "trailing_failure", "trailing_valid", "failure_then_malformed"])
+@pytest.mark.parametrize("catalog", ["valid", "footer_v19", "missing", "extra", "silent", "malformed", "context", "provider", "prompt_rejected", "slow_shutdown", "footer_context", "footer_instruction", "trailing_malformed", "trailing_array", "trailing_tool", "trailing_execution", "trailing_unknown", "trailing_failure", "trailing_valid", "failure_then_malformed"])
 def test_omp_rpc_actual_session_readiness_precedes_prompt_and_reaps_on_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, frozen_monotonic, catalog: str,
 ) -> None:
@@ -1865,7 +1875,7 @@ def test_omp_rpc_actual_session_readiness_precedes_prompt_and_reaps_on_failure(
         assert provenance["image_blobs"]
         assert normalized[-1]["type"] == "result" and not normalized[-1]["is_error"]
         assert clock[0] == 100 + startup  # The shutdown grace expired on the fixture's stall.
-    elif catalog in {"valid", "trailing_valid"}:
+    elif catalog in {"valid", "footer_v19", "trailing_valid"}:
         asyncio.run(invoke())
         assert Path(environments[0]["PI_CODING_AGENT_DIR"]).is_dir()
         assert mr.evaluate_sheet_evidence(normalized, reviewer="claude", sheet_count=1)["inspection_proven"]
@@ -1905,7 +1915,7 @@ def test_omp_rpc_actual_session_readiness_precedes_prompt_and_reaps_on_failure(
             assert "image_blobs" not in provenance
     requests = [json.loads(line) for line in (work / "protocol.jsonl").read_text().splitlines()]
     assert requests[0]["type"] == "get_state"
-    assert any(row["type"] == "prompt" for row in requests) is (catalog.startswith("trailing_") or catalog in {"valid", "prompt_rejected", "slow_shutdown", "failure_then_malformed"})
+    assert any(row["type"] == "prompt" for row in requests) is (catalog.startswith("trailing_") or catalog in {"valid", "footer_v19", "prompt_rejected", "slow_shutdown", "failure_then_malformed"})
     if catalog == "malformed":
         assert any(
             row.get("type") == "rpc_parse_error"

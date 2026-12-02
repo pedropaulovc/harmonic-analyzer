@@ -47,25 +47,36 @@ _ATTEMPT_DEADLINE: ContextVar[float | None] = ContextVar("machinist_review_attem
 # Match the existing OMP event bound, with room for batched results; this is a
 # parser limit, not an eagerly allocated buffer.
 MAX_EVENT_BUFFER_BYTES = 256 * 1024 * 1024
-# Captured from installed OMP v18.7.0 get_state, not its unrendered PROJECT
-# template. Only OS/architecture/model vary; the native critical block is fixed.
-_OMP_CRITICAL = (
+# Captured from installed OMP get_state (v18.7.0 through 18.20.0, then 19.4.1),
+# not its unrendered PROJECT template. Only OS/architecture/model vary; each
+# release family's native critical block is fixed, so a new wording fails
+# closed until it is captured here (#4025).
+_OMP_CRITICAL_BLOCKS = (
     "<critical>\n"
     "- Each response MUST advance the task; completion only stopping condition.\n"
     "- MUST default to informed action; do not ask for confirmation when tools or repo context can answer.\n"
     "- Before yielding, MUST verify significant behavioral changes: run the specific test, command, or scenario covering the change.\n"
-    "</critical>"
+    "</critical>",
+    "<critical>\n"
+    "- Each response MUST advance the task; completion only stopping condition.\n"
+    "- MUST default to informed action; do not ask for confirmation when tools or repo context can answer.\n"
+    "- Before yielding, MUST verify every code change after your last edit: the cheapest checks that cover it, plus each edge case the request names. NEVER run checks while edits are still coming.\n"
+    "- A reply to a code change MUST name the checks you ran after your last edit, and their results. None? You are not done: run them, then reply.\n"
+    "</critical>",
 )
 OMP_PROJECT_CONTEXT_RE = re.compile(
     r"<project-context>\n<workstation>\n"
     r"- OS: [^\n<>]+\n- Arch: [A-Za-z0-9_-]+\n"
     r"- Model: anthropic/[A-Za-z0-9._:/-]+\n"
-    r"</workstation>\n</project-context>\n\n" + re.escape(_OMP_CRITICAL)
+    r"</workstation>\n</project-context>\n\n"
+    r"(?:" + "|".join(map(re.escape, _OMP_CRITICAL_BLOCKS)) + r")"
 )
 OMP_EFFECTIVE_CONFIG = {
     "disabledProviders": ["native", "agents", "agents-md", "claude", "claude-md", "codex", "gemini", "github", "opencode"],
     "mcp": {"startupTimeoutMs": 0, "enableProjectConfig": True},
     "memory": {"backend": "off"}, "autolearn": {"enabled": False, "autoContinue": False},
+    # `--tools` loads Auto-QA's report_issue unless it is off.
+    "dev": {"autoqa": False},
     "includeWorkspaceTree": False,
 }
 
@@ -682,8 +693,11 @@ async def _omp_session(*, executable, broker_env, config, schema, model, effort,
     model_id = model.removeprefix("anthropic/")
     if "/" in model_id:
         raise ValueError("OMP Claude fallback requires the Anthropic provider")
+    # The sheet tools by name, never `--no-tools`: since omp 19 that flag also
+    # skips MCP, leaving get_state with no tools at all (#4025).
     command = [executable, "--mode", "rpc", "--no-ui", "--cwd", cwd,
-               "--config", str(overlay), "--no-tools", "--no-extensions", "--no-skills", "--no-rules",
+               "--config", str(overlay), "--tools", ",".join(sorted(OMP_TOOLS)),
+               "--no-extensions", "--no-skills", "--no-rules",
                "--no-lsp", "--no-pty", "--no-prewalk", "--no-title", "--auto-approve",
                "--system-prompt", OMP_SYSTEM_PROMPT,
                "--model", "anthropic/" + model_id, "--thinking", effort, "--session-dir", str(sessions)]
