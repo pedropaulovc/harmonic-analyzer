@@ -1,48 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 880" width="760" height="880" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 88 px/in. Top, from the front (looking +Y, X right, Z up): the BS-0's 3-jaw (schematic body and jaws), the piece's 7/8 stub in it, the toothed face 1.75 from the jaw faces: tips Ø.742, band Ø.730, boss and neck Ø.56 to 1.15 behind the toothed face; the cutter (Ø2.25, .28 wide schematic) edge on at Z0, its centre at the Y entry (X-.5200). Bottom, from above (X right, +Y up): the same; the cutter on the operator's side at X-.5200 at the finish depth, its edge over the boss just behind the teeth, clear of the stub and of the jaws; the Y entry and the +X feed arrowed. Behind the piece (+Y), the V-block on its side, 1.5 deep x 2 long, its front at Y+.30 where its V bears on the tips (the V apex dashed at Y+.525), its near end .70 from the jaw faces; a step clamp (schematic) straps it to the table. -->
-  <rect class="paper" x="0" y="0" width="760" height="880"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 530" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 88 px/in, from above (X right, +Y up: away from the operator): the BS-0's 3-jaw (schematic body and jaws), the piece's 7/8 stub in it, the toothed face 1.75 from the jaw faces: tips Ø.742, band Ø.730, boss and neck Ø.56 to 1.15 behind the toothed face; the cutter (Ø2.25) on the operator's side at X-.5200 at the finish depth, its central plane at the piece's axis (Z0), its edge over the boss just behind the teeth, clear of the stub and of the jaws; the Y entry and the +X feed arrowed. Behind the piece (+Y), the V-block on its side, 1.5 deep x 2 long, its front at Y+.30 where its V bears on the tips (the V apex dashed at Y+.525), its near end .70 from the jaw faces; a step clamp (schematic) straps it to the table; the parallels it stands on lie under it, hidden in this view. -->
+  <rect class="paper" x="0" y="0" width="760" height="530"/>
   <text class="title" x="20" y="22">Setup 3, dt-crank-pinion-01-teeth: the cutter at its Y entry, over the boss (to scale, 88 px/in)</text>
-  <text class="label" x="20" y="40">From the front (X right, Z up)</text>
-  <rect class="fixture-vise" x="58" y="49.2" width="30.8" height="281.6"/>
-  <rect class="clamp" x="88.8" y="106.4" width="57.2" height="167.2"/>
-  <path class="part-kept" d="M300 157.35L271.4 157.35L271.4 157.88L259.52 157.88L259.52 165.36L198.8 165.36L198.8 151.5L146 151.5L146 228.5L198.8 228.5L198.8 214.64L259.52 214.64L259.52 222.12L271.4 222.12L271.4 222.65L300 222.65Z"/>
-  <line class="centre-line" x1="49.2" y1="190" x2="361.6" y2="190"/>
-  <rect class="cutter" x="155.24" y="177.68" width="198" height="24.64"/>
-  <line class="datum" x1="300" y1="84.4" x2="300" y2="295.6"/>
-  <text class="datum-label" x="306" y="97.6">X0 the toothed face</text>
-  <line class="datum" x1="44.8" y1="190" x2="379.2" y2="190"/>
-  <text class="datum-label" x="383.2" y="194">Z0</text>
-  <text class="label" x="20" y="344">3-jaw of the head, level; the toothed face {{process.stick_out_in:.2dot}} from the jaw faces</text>
-  <line class="leader" x1="120" y1="330" x2="119.6" y2="251.6"/>
-  <circle class="leader-dot" cx="119.6" cy="251.6" r="2"/>
-  <text class="label" x="330" y="256">cutter, edge on, in front</text>
-  <line class="leader" x1="328" y1="252" x2="317.6" y2="198.8"/>
-  <circle class="leader-dot" cx="317.6" cy="198.8" r="2"/>
-  <text class="label" x="20" y="400">From above (X right, +Y up: away from the operator)</text>
-  <rect class="fixture-vise" x="58" y="459.2" width="30.8" height="281.6"/>
-  <rect class="clamp" x="88.8" y="516.4" width="57.2" height="167.2"/>
-  <path class="part-kept" d="M300 567.35L271.4 567.35L271.4 567.88L259.52 567.88L259.52 575.36L198.8 575.36L198.8 561.5L146 561.5L146 638.5L198.8 638.5L198.8 624.64L259.52 624.64L259.52 632.12L271.4 632.12L271.4 632.65L300 632.65Z"/>
-  <line class="centre-line" x1="49.2" y1="600" x2="361.6" y2="600"/>
-  <circle class="cutter" cx="254.24" cy="723.75" r="99"/>
-  <line class="arrow" x1="254.24" y1="838.15" x2="326.4" y2="838.15"/>
-  <text class="label" x="335.2" y="842.15">2. feed +X, out past the toothed face</text>
-  <line class="arrow" x1="124" y1="767.75" x2="124" y2="714.95"/>
-  <text class="label" x="20" y="789.75">1. in by Y, over the boss</text>
-  <line class="datum" x1="300" y1="520.8" x2="300" y2="855.2"/>
-  <text class="datum-label" x="304" y="874">X0</text>
-  <text class="label" x="405.6" y="688">24DP #7 cutter, Ø2-1/4, M3</text>
-  <line class="leader" x1="403.6" y1="684" x2="326.4" y2="679.75"/>
-  <circle class="leader-dot" cx="326.4" cy="679.75" r="2"/>
-  <text class="label" x="405.6" y="573.6">tips, band, boss, neck, stub</text>
-  <rect class="fixture-support" x="207.6" y="441.6" width="176" height="132"/>
-  <rect class="clamp" x="270" y="456" width="60" height="18"/>
-  <rect class="clamp" x="270" y="426" width="18" height="48"/>
-  <line class="hidden" x1="207.6" y1="553.8" x2="383.6" y2="553.8"/>
-  <text class="label" x="405.6" y="456">V-block on its side on parallels, behind the piece:</text>
-  <text class="label" x="405.6" y="472">its V on the tips, along the teeth; it backs the cut</text>
-  <line class="leader" x1="403.6" y1="468" x2="383.6" y2="500"/>
-  <circle class="leader-dot" cx="383.6" cy="500" r="2"/>
-  <text class="label" x="405.6" y="420">step clamp from the clamping kit, strapping the V-block</text>
-  <line class="leader" x1="403.6" y1="416" x2="330" y2="462"/>
-  <circle class="leader-dot" cx="330" cy="462" r="2"/>
+  <text class="label" x="20" y="40">From above (X right, +Y up: away from the operator)</text>
+  <rect class="fixture-vise" x="58" y="99.2" width="30.8" height="281.6"/>
+  <rect class="clamp" x="88.8" y="156.4" width="57.2" height="167.2"/>
+  <path class="part-kept" d="M300 207.35L271.4 207.35L271.4 207.88L259.52 207.88L259.52 215.36L198.8 215.36L198.8 201.5L146 201.5L146 278.5L198.8 278.5L198.8 264.64L259.52 264.64L259.52 272.12L271.4 272.12L271.4 272.65L300 272.65Z"/>
+  <line class="centre-line" x1="49.2" y1="240" x2="361.6" y2="240"/>
+  <circle class="cutter" cx="254.24" cy="363.75" r="99"/>
+  <line class="arrow" x1="254.24" y1="478.15" x2="326.4" y2="478.15"/>
+  <text class="label" x="335.2" y="482.15">2. feed +X, out past the toothed face</text>
+  <line class="arrow" x1="124" y1="407.75" x2="124" y2="354.95"/>
+  <text class="label" x="20" y="429.75">1. in by Y, over the boss</text>
+  <line class="datum" x1="300" y1="160.8" x2="300" y2="495.2"/>
+  <text class="datum-label" x="304" y="514">X0</text>
+  <text class="label" x="405.6" y="328">24DP #7 cutter, Ø2-1/4, M3</text>
+  <line class="leader" x1="403.6" y1="324" x2="326.4" y2="319.75"/>
+  <circle class="leader-dot" cx="326.4" cy="319.75" r="2"/>
+  <text class="label" x="405.6" y="213.6">tips, band, boss, neck, stub</text>
+  <text class="label" x="405.6" y="229.6">the cutter's central plane at the axis: Z0</text>
+  <rect class="fixture-support" x="207.6" y="81.6" width="176" height="132"/>
+  <rect class="clamp" x="270" y="96" width="60" height="18"/>
+  <rect class="clamp" x="270" y="66" width="18" height="48"/>
+  <line class="hidden" x1="207.6" y1="193.8" x2="383.6" y2="193.8"/>
+  <text class="label" x="405.6" y="96">V-block on its side on parallels, behind the piece:</text>
+  <text class="label" x="405.6" y="112">its V on the tips, along the teeth; it backs the cut</text>
+  <line class="leader" x1="403.6" y1="108" x2="383.6" y2="140"/>
+  <circle class="leader-dot" cx="383.6" cy="140" r="2"/>
+  <text class="label" x="405.6" y="60">step clamp from the clamping kit, strapping the V-block</text>
+  <line class="leader" x1="403.6" y1="56" x2="330" y2="102"/>
+  <circle class="leader-dot" cx="330" cy="102" r="2"/>
 </svg>

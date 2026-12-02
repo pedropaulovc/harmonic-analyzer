@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 100 px/in, the drum broken (drawn short between the jaws and the steady): end A .50 in the 3-jaw (schematic) over paper, end B with the steady rest's jaws (schematic) .75 from it; the AR tool facing end B (.02 removed). -->
+  <rect class="paper" x="0" y="0" width="760" height="310"/>
+  <text class="title" x="20" y="22">Setup 5, Op 230: the AR tool faces end B by the steady rest (to scale, 100 px/in; drum drawn short)</text>
+  <line class="centre-line" x1="20" y1="160" x2="750" y2="160"/>
+  <rect class="fixture-vise" x="76" y="60" width="34" height="200"/>
+  <rect class="clamp" x="110" y="87.4" width="50" height="36"/>
+  <rect class="clamp" x="110" y="196.6" width="50" height="36"/>
+  <text class="label-on-clamp" x="114" y="220.6">3-jaw</text>
+  <rect class="part-kept" x="110" y="125.4" width="190" height="69.2"/>
+  <rect class="part-kept" x="320" y="125.4" width="300" height="69.2"/>
+  <text class="label" x="298" y="164">≈</text>
+  <rect class="fixture-support" x="533" y="75.4" width="24" height="50"/>
+  <rect class="fixture-support" x="533" y="194.6" width="24" height="50"/>
+  <rect class="part-removed" x="618" y="125.4" width="2" height="69.2"/>
+  <path class="cutter" d="M622 188.6L632 212.6L612 212.6Z"/>
+  <line class="datum" x1="620" y1="70" x2="620" y2="121.4"/>
+  <text class="datum-label" x="626" y="76">Z0 end B</text>
+  <text class="label" x="20" y="290">3-jaw on the tips over paper, end A .50 in the jaws</text>
+  <text class="label" x="380" y="252">steady rest's jaws on the</text>
+  <text class="label" x="380" y="268">tips .75 from end B</text>
+  <line class="leader" x1="533" y1="238" x2="533" y2="224.6"/>
+  <circle class="leader-dot" cx="533" cy="224.6" r="2"/>
+  <text class="label" x="650" y="230">AR tool</text>
+  <line class="leader" x1="647" y1="223" x2="626" y2="208.6"/>
+  <circle class="leader-dot" cx="626" cy="208.6" r="2"/>
+</svg>

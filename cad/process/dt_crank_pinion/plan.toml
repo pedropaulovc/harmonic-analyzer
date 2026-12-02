@@ -341,7 +341,7 @@ tool = "part"
 drilling = "none"
 sizing = "other"
 instruction = "The band, with the P1 blade: its tailstock-side face at Z-{{process.band_from_z_in:.3dot}}, plunge .003 a side, traverse toward the chuck by the carriage handwheel into the groove; again to Ø{{process.band_dia_aim_in:.3dot}}."
-settings = "lathe-part-1018"
+settings = "lathe-part-traverse-1018"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
 inspection = "Band Ø{{cad.turned_band_dia_min_in:.3dot}}–{{cad.turned_band_dia_max_in:.3dot}} (micrometer on its .13 width); the step at the blade's DRO reading, Z-{{cad.tips_shoulder_length_min_in:.2dot}} to Z-{{cad.tips_shoulder_length_max_in:.2dot}}. Band over: one more pass. Band under: scrap; a new piece."
 gauge_checks = [
@@ -408,7 +408,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The stub in the head's 3-jaw as Holding. Lever indicator on its base on the table: on the tips near the toothed face, then on the neck .75 from the jaw faces, as the head turns one full turn by its crank."
-inspection = "Each reads {{process.tir_in:.3dot}} total or less: this holds the teeth's runout to the bore ({{cad.tips_runout_max_mm:in.3dot}} TIR on the drawing). Over: a layer of aluminium foil under the jaw at the high reading; indicate both again."
+inspection = "Each reads {{process.tir_in:.3dot}} total or less (25 divisions): this holds the teeth's runout to the bore ({{cad.tips_runout_max_mm:in.3dot}} TIR on the drawing). Over: a layer of aluminium foil under the jaw at the high reading; indicate both again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
@@ -433,7 +433,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped (`M5`): the 1 in R8 stub arbor in, the #7 cutter on it between its spacers on the arbor's key, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
-inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less. Over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
+inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less (25 divisions). Over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]

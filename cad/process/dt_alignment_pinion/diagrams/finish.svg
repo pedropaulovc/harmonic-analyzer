@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, section through the axis, to scale at 100 px/in: the finished drum 6.06 long, end A left; the 5/16 bore drilled from both ends; callouts only on the edges and bore this setup works on. -->
+  <rect class="paper" x="0" y="0" width="760" height="310"/>
+  <text class="title" x="20" y="22">Setup 6: the finished drum in section (to scale, 100 px/in)</text>
+  <line class="centre-line" x1="30" y1="170" x2="690" y2="170"/>
+  <rect class="part-kept" x="60" y="135.4" width="606" height="18.97"/>
+  <rect class="part-kept" x="60" y="185.62" width="606" height="18.97"/>
+  <text class="label" x="30" y="80">end A: tooth ends, burrs off</text>
+  <line class="leader" x1="62" y1="86" x2="62" y2="135.4"/>
+  <circle class="leader-dot" cx="62" cy="135.4" r="2"/>
+  <text class="label" x="420" y="80">end B: tooth ends, burrs off</text>
+  <line class="leader" x1="619" y1="79" x2="664" y2="135.4"/>
+  <circle class="leader-dot" cx="664" cy="135.4" r="2"/>
+  <text class="label" x="250" y="286">bore 5/16, drilled from each end; Ops 290–300 if sent back</text>
+  <line class="leader" x1="360" y1="272" x2="360" y2="189.62"/>
+  <circle class="leader-dot" cx="360" cy="189.62" r="2"/>
+</svg>
