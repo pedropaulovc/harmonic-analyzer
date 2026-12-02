@@ -28,12 +28,44 @@
 # - Setup 6, bench: burrs off, the length and bore read; the conditional
 #   ream ops; oil.
 #
-# Decided here, for the owner's eye: a neck behind the drum for the cutter's
-# run-out and the part-off; the head's tailstock centre and a V-block for
-# the 7.2 in between the jaws and the centre; Z0 touched before the
-# tailstock goes on; end B drilled in the steady rest (the drum gripped on
-# its teeth over paper at end A); both bore mouths cut to a 60° seat, Ø.330,
-# inside the title block's .010 chamfer.
+# Route choices (no owner ruling; the coordinator 2026-12-02: within this
+# plan's remit): Q1 (a) the drum turned on a sawn piece, cut on its stub in
+# the head with the tailstock centre in end A and a V-block behind it, then
+# parted off, over (b) a mandrel in the drilled bore (.3125-.3165: loose);
+# Q2 (a) end B faced and drilled with the drum gripped on its tips over
+# paper and the steady rest on the tips, over (b) a split bushing. Also: a
+# neck behind the drum for the cutter's run-out and the part-off; Z0
+# touched before the tailstock goes on; both bore mouths cut to a 60° seat,
+# Ø.330, inside the title block's .010 chamfer.
+#
+# Checked with numbers:
+# - The V-block (Setup 3). The cutter, on the operator's side, pushes the
+#   drum +Y into the V; the V's flanks bear on the tips at 45° each side of
+#   +Y, 135° = 12 spaces round from the space being cut. From space 13 on a
+#   cut space lies under each flank: the flat flank bridges it on the next
+#   tips, whose corners stand .347 (1 - cos 5.16°) = .0014 lower (11.25°
+#   pitch, the tip land about .9° wide), so the drum may move .0014 / sin 45°
+#   = .0020 into the V before it bears. The V never binds the index and is
+#   not re-set between spaces: a backstop. The drum alone between the jaws
+#   and the centre (the root Ø.614 less the bore as a solid Ø.6035, I =
+#   .0065 in^4, E 14e6 psi, the cut 4.19 from the jaws and 3.04 from the
+#   centre): .00008 in/lb, .0003 at an estimated 3 lb push (12 teeth at
+#   .0010 each, .040 deep in brass); the span over 3 teeth moves .684 x .0003
+#   = .0002 of its .004 band.
+# - The bore. 3.05 deep from each end is 9.8 diameters of the 5/16 drill,
+#   inside the 10-diameter limit. Both holes are drilled with the work
+#   turning on the spindle's axis; end B's axis is set to the tips (.001
+#   TIR, .0005 off), and the tips were turned on end A's seat. The drawing's
+#   bore at its .3125 low limit is a cylinder that passes end to end: Op 280
+#   runs the 5/16 drill's shank through from end B (the meet's step is under
+#   the bore's excess over the shank). MHA-DT-22's bond lands (.3085) clear
+#   .3125 by .002 a side and its journals sit .0004 under D at the mouths.
+# - The steady rest on the tips (Setup 5). Its fingers span several tips
+#   (pitch .068 at Ø.69), so they ride the tips, not the spaces; set by
+#   feel with an oil film; Setup 5 runs at 600 rpm (the tips at 109 ft/min)
+#   for the fingers. A burnish on the tips is cosmetic: the drum meshes on
+#   its flanks, and the tips' band is .690-.694. Paper under the chuck's
+#   jaws keeps them off the tips.
 title = "Alignment Pinion Drum"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -530,7 +562,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: touch the AR tool on end B, DRO Z0. Face from the outside to the centre in skims of .005 to Z−<L − {{process.length_aim_in:.2dot}}>."
-settings = "lathe-ar-c360"
+settings = "lathe-ar-c360-steady"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
 
@@ -541,7 +573,7 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "Spot the centre with the No. 3 centre drill, about Ø.25 across the spot."
-settings = "lathe-centre-c360"
+settings = "lathe-centre-c360-steady"
 cut_diameter_mm = 2.778
 
 [[setups.operations]]
@@ -552,7 +584,7 @@ drilling = "twist_drill"
 sizing = "other"
 instruction = "Drill 5/16 from the tailstock: zero the quill scale with the lips on the spot's rim, drill to {{process.drill_depth_in:.2dot}}, out to clear the chips every 1/4 in; at the end it breaks into end A's hole and the feel goes light."
 diagram = { file = "diagrams/drill-b.svg", alt = "To scale, section: the drum in the jaws and the steady rest; the 5/16 drill from end B at 3.05, through into end A's hole." }
-settings = "lathe-drill-5-16-c360"
+settings = "lathe-drill-5-16-c360-steady"
 cut_diameter_mm = 7.9375
 hole_depth_mm = "{{process.drill_depth_mm}}"
 peck = { step_mm = 6.35, retract = "full" }
@@ -564,7 +596,7 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "End B's mouth: the No. 6 centre drill into it until its cone cuts a ring Ø{{process.seat_dia_in:.3dot}} across, as at end A."
-settings = "lathe-centre-c360"
+settings = "lathe-centre-c360-steady"
 cut_diameter_mm = 8.382
 inspection = "Ring Ø{{process.seat_dia_in:.3dot}} or less (the chamfer .010 max is Ø.3325). Over: scrap; a new piece."
 gauge_checks = "other"
@@ -589,8 +621,8 @@ sizing = "other"
 instruction = "The cutter's burrs off the tooth ends at both ends: the smooth file, light strokes, until the burr is gone and no further. The flanks, tips and roots keep their cut edges (the drawing's note: remove burrs only, no chamfer)."
 
 [[setups.operations]]
-instruction = "Length: on the surface plate against the 1-2-3 block, the height gauge on end B. Bore: the telescoping gauge in each mouth, two places 90° apart, read on the micrometer."
-inspection = "Length {{cad.front_end_length_min_in:.2dot}}–{{cad.front_end_length_max_in:.2dot}}; bore Ø{{cad.bore_dia_min_in:.4dot}}–{{cad.bore_dia_max_in:.4dot}} at both ends. Long: Setup 5 again, a skim. Short: scrap. Bore tight (the smallest gauge does not enter): Op 290."
+instruction = "Length: on the surface plate against the 1-2-3 block, the height gauge on end B. Bore: the telescoping gauge in each mouth, two places 90° apart, read on the micrometer; then the 5/16 drill, shank first, pushed by hand from end B toward end A."
+inspection = "Length {{cad.front_end_length_min_in:.2dot}}–{{cad.front_end_length_max_in:.2dot}}; bore Ø{{cad.bore_dia_min_in:.4dot}}–{{cad.bore_dia_max_in:.4dot}} at both ends; the shank passes end to end. Long: Setup 5 again, a skim. Short, or the shank stops at the meet: scrap. Bore tight (the smallest gauge does not enter): Op 290."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.front_end_length_band_mm}}" }, { gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups.operations]]

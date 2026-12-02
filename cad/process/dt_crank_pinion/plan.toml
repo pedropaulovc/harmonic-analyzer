@@ -27,6 +27,17 @@
 # the teeth cut before parting, the piece in the head's chuck (no arbor
 # exists for a Ø.3135 bore); the R.016 MAX corner left by the AR insert's
 # own 1/64 nose; second-side grip on the tooth tips over paper.
+#
+# The V-block (rule T9), checked with numbers: its flanks bear on the tips
+# at 45° each side of +Y, 135° = 6 spaces (22.5° pitch) round from the
+# space being cut, so from space 7 on a cut space lies under each flank and
+# the flat flank bridges it on the next tips' corners, .371 (1 - cos 10.3°)
+# = .0060 lower (the tip land about 1.9° wide): the piece may then move
+# .0060 / sin 45° = .0085 into the V before it bears. It never binds the
+# index and is not re-set between spaces; past space 6 it is a backstop.
+# The piece alone out of the jaws, taken all at the Ø.56 boss (I = .0048
+# in^4, E 30e6 psi, the cut 1.75 out): 1.23e-5 in/lb, .00012 at an
+# estimated 10 lb push; the span over 2 teeth moves .684 x .00012 = .0001.
 title = "Crank Pinion"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
