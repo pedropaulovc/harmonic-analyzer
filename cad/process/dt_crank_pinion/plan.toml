@@ -38,6 +38,23 @@
 # The piece alone out of the jaws, taken all at the Ø.56 boss (I = .0048
 # in^4, E 30e6 psi, the cut 1.75 out): 1.23e-5 in/lb, .00012 at an
 # estimated 10 lb push; the span over 2 teeth moves .684 x .00012 = .0001.
+#
+# Checked before review (holds, plunges, probe paths, walls):
+# - No vise holds. Chuck stick-outs over the smallest diameter out of the
+#   jaws (shop/common.toml limits.stickout_ld_max 3.0): Setup 2 1.30 / .56 =
+#   2.3; Setup 4 the same; Setup 5 .50 on the tips; Setup 3 in the head's
+#   chuck 1.75 / .742 = 2.4 on the teeth, 3.1 on the Ø.56 boss behind them
+#   (the beam above: .00012 at the cut, and the V-block behind it).
+# - The cutter never plunges into metal: each pass enters by Y with its edge
+#   over the boss, which is at the root's size (aim Ø.56, r .280; the root
+#   at the finish depth r .281), then feeds +X out through the toothed face.
+#   The drills start in a spot, the reamers in a drilled hole.
+# - Probe paths: the ball works on the operator's side of the neck (Op 140)
+#   and on the toothed face .22 off the axis (Op 150), the V-block not yet on
+#   (Op 190) and always on the far (+Y) side; the cutter's Z touch is made
+#   past the toothed face (X+.925), its spacers and nut over nothing.
+# - Walls at the drawing's limits: the bore Ø.3135 in the Ø.55 boss leaves
+#   (.55 - .3135) / 2 = .118; the teeth's root Ø.562 over the bore .124.
 title = "Crank Pinion"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
