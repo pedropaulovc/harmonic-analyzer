@@ -673,6 +673,7 @@ sizing = "other"
 instruction = "Runout to the bore (A): the largest minus pin that enters the bore, clamped level in the V-block on the plate, 1.2 out. Hang the sleeve on it by its bore, nose outward. The .0625 pin in the top space; lever indicator on the plate, stylus down on that pin over the tips' middle: zero it. Turn the sleeve a space at a time, the .0625 pin to the top space each time, the stylus holding the bore down on the pin: read all 12."
 inspection = "Largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or less. Over: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
+diagram = { file = "diagrams/runout.svg", alt = "To scale, side view: the V-block and clamp on the surface plate, the minus pin level in its groove 1.2 out; the sleeve hung on the pin's end by its bore, nose outward; the .0625 pin in the top space; the lever indicator's stylus down on it." }
 
 [[setups.operations]]
 instruction = "Wipe the sleeve with {{fluid.finish}}: the drawing's finish, {{cad.finish}}."
