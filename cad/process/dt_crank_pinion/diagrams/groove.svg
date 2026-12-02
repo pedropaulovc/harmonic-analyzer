@@ -15,8 +15,8 @@
   <line class="arrow" x1="432" y1="356" x2="432" y2="306"/>
   <line class="datum" x1="510" y1="65.8" x2="510" y2="111.8"/>
   <text class="datum-label" x="390" y="59.8">Z0 the south face</text>
-  <line class="datum" x1="418" y1="85.8" x2="418" y2="111.8"/>
-  <text class="datum-label" x="188" y="79.8">blade's tailstock-side face Z-{{process.boss_from_z_in:.4dot}}</text>
+  <line class="datum" x1="418" y1="50" x2="418" y2="111.8"/>
+  <text class="datum-label" x="188" y="44">blade's tailstock-side face Z-{{process.boss_from_z_in:.4dot}}</text>
   <text class="label" x="448" y="336">P1 blade, down to the</text>
   <text class="label" x="448" y="352">boss's Ø{{process.boss_dia_aim_in:.2dot}}</text>
   <text class="label" x="416" y="172">tips Ø{{process.od_aim_in:.3dot}}</text>

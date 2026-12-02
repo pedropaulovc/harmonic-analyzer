@@ -44,7 +44,6 @@ title = "This job"
 rows = [
   ["Ends", "South face: the toothed end, faced first in Setup 2. The boss is the other end. The trial hole of Setup 1 is in the stub and never reaches the part."],
   ["Bore", "Reamed with the adjustable reamer as proved in Setup 1. Write the trial hole's size on the part's tag: the crankshaft MHA-DT-11's seat is turned to it."],
-  ["Teeth", "Setup 3 cuts them one space a run of one file; the head is indexed by hand between runs, 16 spaces."],
   ["Not here", "The 1/8 cross hole is drilled and reamed through the boss and the crankshaft together at assembly."],
 ]
 
@@ -380,14 +379,14 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 16 }
 holding = "The piece's 7/8 in stub in the head's 3-jaw, the turned end out: the south face {{process.stick_out_in:.2dot}} in from the jaw faces (rule), 1.25 in the jaws. No tail centre. The head's spindle locked for every cut."
-datum = "Program dt-crank-pinion-01-teeth (`cam:dt_crank_pinion`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the south face, +X away from the head (Op 140); Z0 the cutter's central plane at the piece's axis (Op 160); Y0 the cutter's tooth tip on the tips' nominal Ø{{process.od_nominal_in:.3dot}}, +Y into the piece (Op 170)."
+datum = "Program dt-crank-pinion-01-teeth (`cam:dt_crank_pinion`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the south face, +X away from the head (Op 150); Z0 the cutter's central plane at the piece's axis (Op 170); Y0 the cutter's tooth tip on the tips' nominal Ø{{process.od_nominal_in:.3dot}}, +Y into the piece (Op 180)."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-pinion-01-teeth, to scale. From the front: the head's 3-jaw, the piece's stub in it, neck, boss, band and tips; the cutter edge on at the axis's height. From above: the cutter on the operator's side at its Y entry over the boss, just behind the teeth; the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.piece_length_mm}}"], clamp_mm = [0, "{{process.grip_mm}}"], section_mm = { diameter = "{{process.boss_dia_mm}}" } }
 
 [[setups.operations]]
-instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X, the swivel at 0° on its scale and locked. Plate A on; the index pin in the 16-hole circle; the sector arms opened to take in 9 holes (8 spaces)."
+instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X, the swivel at 0° on its scale and locked. Plate A on; the index pin in the 16-hole circle; the sector arms opened to take in 9 holes: one index step is 2 turns and 8 hole spaces."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -435,7 +434,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Jog Z up .05, then Y toward the operator 1.70 on the DRO: the cutter stands clear beside the piece. `G0 Z0`. Turn a tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<.0020 − half of (D − {{process.od_nominal_in:.4dot}})>`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Jog Z up .05, then jog −Y (toward the operator) until the DRO reads Y-1.7000: the cutter stands clear beside the piece. `G0 Z0`. Turn a tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<.0020 − half of (D − {{process.od_nominal_in:.4dot}})>`. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -443,7 +442,7 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "Run dt-crank-pinion-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass, in by Y over the boss just behind the teeth and fed +X out past the south face. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 2 teeth between the three spaces, rocked for the least reading: S."
-inspection = "S {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}} (the drawing's span is a REF; the mesh is accepted at assembly): carry on to space 16. Over: the cut is shallow; Ops 160 and 170 again, then the three spaces again. Under: the teeth are thin; scrap, a new piece from Setup 1."
+inspection = "S {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}} (the drawing's span is a REF; the mesh is accepted at assembly): carry on to space 16. Over: the cut is shallow; Ops 170 and 180 again, then the three spaces again. Under: the teeth are thin; scrap, a new piece from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 16-hole circle with the sector arms taking in 9 holes: two full turns of the crank, then the pin moves from the first arm's hole to the second's, 8 spaces; then the arms are swung on." }
 fluid = "mill_hss"

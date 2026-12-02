@@ -1,25 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, section through the axis, to scale at 420 px/in: the finished pinion: tips Ø.742 over .325 from the south face, band Ø.730 to .46, boss Ø.56 to .79, the reamed bore through. -->
-  <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">Setup 6: the finished pinion in section (to scale, 420 px/in)</text>
-  <line class="centre-line" x1="150" y1="170" x2="600" y2="170"/>
-  <path class="part-kept" d="M200 14.18L336.5 14.18L336.5 16.7L393.2 16.7L393.2 52.4L531.8 52.4L531.8 104.17L200 104.17Z"/>
-  <path class="part-kept" d="M200 325.82L336.5 325.82L336.5 323.3L393.2 323.3L393.2 287.6L531.8 287.6L531.8 235.83L200 235.83Z"/>
-  <text class="label" x="20" y="60">south face:</text>
-  <text class="label" x="20" y="76">the toothed end</text>
-  <line class="leader" x1="122" y1="70" x2="200" y2="34.18"/>
-  <circle class="leader-dot" cx="200" cy="34.18" r="2"/>
-  <text class="label" x="560" y="60">boss Ø.56, its end faced</text>
-  <line class="leader" x1="558" y1="56" x2="501.8" y2="52.4"/>
-  <circle class="leader-dot" cx="501.8" cy="52.4" r="2"/>
-  <text class="label" x="560" y="110">band Ø.730</text>
-  <line class="leader" x1="558" y1="106" x2="363.8" y2="16.7"/>
-  <circle class="leader-dot" cx="363.8" cy="16.7" r="2"/>
-  <text class="label" x="560" y="180">bore: the tag's reading</text>
-  <line class="leader" x1="558" y1="176" x2="471.8" y2="170"/>
-  <circle class="leader-dot" cx="471.8" cy="170" r="2"/>
-  <text class="label" x="560" y="250">tips Ø.742: the 16 teeth,</text>
-  <text class="label" x="560" y="266">cut edges kept</text>
-  <line class="leader" x1="558" y1="246" x2="284" y2="325.82"/>
-  <circle class="leader-dot" cx="284" cy="325.82" r="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, section through the axis, to scale at 360 px/in: the finished pinion, south face left: tips Ø.742 over .325, band Ø.730 to .46, boss Ø.56 to .79, the reamed bore through. Callouts: only the edges Setup 6 works on. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 6: the finished pinion in section, the edges this setup works on (to scale, 360 px/in)</text>
+  <line class="centre-line" x1="150" y1="210" x2="560" y2="210"/>
+  <path class="part-kept" d="M200 76.44L317 76.44L317 78.6L365.6 78.6L365.6 109.2L484.4 109.2L484.4 153.57L200 153.57Z"/>
+  <path class="part-kept" d="M200 343.56L317 343.56L317 341.4L365.6 341.4L365.6 310.8L484.4 310.8L484.4 266.43L200 266.43Z"/>
+  <text class="label" x="20" y="60">south face: tooth ends,</text>
+  <text class="label" x="20" y="76">burrs off</text>
+  <line class="leader" x1="171.8" y1="56" x2="200" y2="96.44"/>
+  <circle class="leader-dot" cx="200" cy="96.44" r="2"/>
+  <text class="label" x="560" y="60">along the band: tooth</text>
+  <text class="label" x="560" y="76">ends, burrs off</text>
+  <line class="leader" x1="556" y1="56" x2="318" y2="78.6"/>
+  <circle class="leader-dot" cx="318" cy="78.6" r="2"/>
+  <text class="label" x="560" y="120">boss's outer edge:</text>
+  <text class="label" x="560" y="136">break .010 max</text>
+  <line class="leader" x1="556" y1="116" x2="484.4" y2="109.2"/>
+  <circle class="leader-dot" cx="484.4" cy="109.2" r="2"/>
+  <text class="label" x="560" y="260">bore mouths, both ends:</text>
+  <text class="label" x="560" y="276">break .010 max</text>
+  <line class="leader" x1="556" y1="256" x2="484.4" y2="266.43"/>
+  <circle class="leader-dot" cx="484.4" cy="266.43" r="2"/>
 </svg>

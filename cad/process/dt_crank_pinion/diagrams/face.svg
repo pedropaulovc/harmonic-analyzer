@@ -3,7 +3,7 @@
   <rect class="paper" x="0" y="0" width="760" height="360"/>
   <text class="title" x="20" y="22">Setup 2, Op 40: the AR tool faces the end, the piece 1.30 in out of the jaws (to scale, 200 px/in)</text>
   <line class="centre-line" x1="100" y1="180" x2="740" y2="180"/>
-  <rect class="fixture-vise" x="106" y="20" width="34" height="320"/>
+  <rect class="fixture-vise" x="106" y="36" width="34" height="288"/>
   <rect class="clamp" x="140" y="52.5" width="110" height="40"/>
   <rect class="clamp" x="140" y="267.5" width="110" height="40"/>
   <text class="label-on-clamp" x="144" y="295.5">3-jaw</text>
@@ -14,7 +14,7 @@
   <text class="datum-label" x="360" y="46.5">Z0 the faced end: the south face</text>
   <path class="cutter" d="M510 267.5L536 313.5L484 313.5Z"/>
   <line class="arrow" x1="550" y1="303.5" x2="550" y2="227.5"/>
-  <text class="label" x="560" y="184">AR tool</text>
+  <text class="label" x="565" y="300">AR tool</text>
   <line class="dims" x1="250" y1="327.5" x2="510" y2="327.5"/>
   <text class="label" x="260" y="345.5">{{process.s2_out_in:.2dot}} out</text>
   <text class="label" x="290" y="172">dashed: the shape to come (tips, band, boss and neck)</text>

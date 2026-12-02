@@ -17,8 +17,8 @@
   <line class="hidden" x1="214.2" y1="277.96" x2="300" y2="277.96"/>
   <path class="cutter" d="M424.8 252.8L450.8 298.8L418.8 298.8Z"/>
   <line class="arrow" x1="468.8" y1="282.8" x2="468.8" y2="212.8"/>
-  <text class="label" x="480.8" y="184">AR tool: the parted end</text>
-  <text class="label" x="480.8" y="200">faced to the {{process.length_aim_in:.2dot}} length</text>
+  <text class="label" x="490" y="290">AR tool: the parted end</text>
+  <text class="label" x="490" y="306">faced to the {{process.length_aim_in:.2dot}} length</text>
   <text class="label" x="330" y="53.54">strip of paper between the jaws and the tooth tips</text>
   <line class="leader" x1="328" y1="49.54" x2="290" y2="82.04"/>
   <circle class="leader-dot" cx="290" cy="82.04" r="2"/>
