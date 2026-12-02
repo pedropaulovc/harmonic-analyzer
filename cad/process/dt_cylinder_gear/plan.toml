@@ -51,10 +51,11 @@
 #   diameters of the grip), so the dead centre is in for every cut.
 # - Setup 5: the same arbor in the BS-0's 3-jaw, the BS-0 tailstock's centre
 #   in its tail centre: between supports 5.30 apart. The arbor's propped
-#   cantilever under the cutter's 20.0 lbf load bound (the arbor spec,
-#   dt_cylinder_gear_tl_gang_arbor_spec) gives at most .00084 at blank 10 and
-#   .00011 at blank 1: .00073 of spread, under half the .002 plunge band; the
-#   depth check reads blanks 1 and 10.
+#   cantilever under the cutter's 26.7 lbf load bound (the arbor spec,
+#   dt_cylinder_gear_tl_gang_arbor_spec, at gears.toml's 4.0 in/min) gives at
+#   most .00112 at blank 10 and .00015 at blank 1: .00097 of spread, under
+#   half the .002 plunge band (the rough pass from solid; the .020 finish
+#   pass loads it less); the depth check reads blanks 1 and 10.
 # - Setup 7: the cam fixture's own sheet sets its grip (TL-00 step 14).
 #
 # The depth (gears.toml first-article rule). The drawing gives the plunge
@@ -227,7 +228,7 @@ y_index_in = -1.0
 first_run_shallow_in = 0.004
 y_touch_set_in = 0.002
 cutter_rpm = 323
-cutter_feed_in_min = 3.0
+cutter_feed_in_min = 4.0
 plunge_feed_in_min = 1.0
 cutter_dia_in = 1.75
 cutter_teeth_min = 10
@@ -291,7 +292,7 @@ space_width_mm = 1.244
 rough_plunge_mm = 0.635
 plunge_mm = 1.143
 cutter_dia_mm = 44.45
-cutter_feed_mm_min = 76.2
+cutter_feed_mm_min = 101.6
 saw_dia_mm = 69.85
 saw_width_mm = 0.3556
 notch_mm = 3.048
@@ -731,7 +732,7 @@ sizing = "other"
 instruction = "Run dt-cylinder-gear-01-teeth (set {{process.cutter_rpm:g}}): space 1, a rough pass and the finish pass through the ten rims; it ends with the cutter out at Y{{process.y_index_in:.4dot}}. Unlock the head's spindle; {{process.opposite_turns:g}} whole crank turns the same way (space 61, the opposite one); lock. Run it again: space 61."
 fluid = "mill_hss"
 rpm = 323
-feed = "3.0 in/min; Y entry 1.0 in/min"
+feed = "4.0 in/min; Y entry 1.0 in/min"
 milling_cuts = [
   { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 10, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_plunge_mm}}", rpm = 323, feed_mm_min = "{{process.cutter_feed_mm_min}}", traverse_mm = [0.0, "{{process.rim_end_mm}}"] },
   { name = "space finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 10, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.plunge_mm}}", rpm = 323, feed_mm_min = "{{process.cutter_feed_mm_min}}", traverse_mm = [0.0, "{{process.rim_end_mm}}"] },
@@ -758,7 +759,7 @@ sizing = "other"
 instruction = "Run dt-cylinder-gear-01-teeth for each space in turn from space 62 round to space 60 (62 to 120, then 1, then 2 to 60): between runs unlock, index one space (5 holes on the 15-hole circle, from the first arm to the second; swing the arms on; the crank always the same way), lock, tick the space. The run in space 1 cuts no chips; then, after space 60, index once more and run space 61: no chips."
 fluid = "mill_hss"
 rpm = 323
-feed = "3.0 in/min; Y entry 1.0 in/min"
+feed = "4.0 in/min; Y entry 1.0 in/min"
 diagram = { file = "diagrams/index.svg", alt = "Plate A's 15-hole circle with the sector arms taking in 6 holes: the pin moves from the first arm's hole to the second's, 5 spaces, then the arms are swung on." }
 milling_cuts = [
   { name = "spaces rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 10, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_plunge_mm}}", rpm = 323, feed_mm_min = "{{process.cutter_feed_mm_min}}", traverse_mm = [0.0, "{{process.rim_end_mm}}"] },
