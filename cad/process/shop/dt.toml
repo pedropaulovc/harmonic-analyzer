@@ -149,6 +149,9 @@ description = "Shop-made fly cutter bar MHA-DT-37-TL-02 for the cone tip gear fo
 description = "Shop-made form cutter MHA-DT-37-TL-01 for the MHA-DT-37 tooth space"
 [tools.dt-cylinder-gear-cam-fixture]  # MHA-DT-12 cam throw .3402 ±.0020
 description = "Shop-made cam turning fixture MHA-DT-12-TL-01 (stub, clamp, clock pin) for the MHA-DT-12 cams"
+[tools.dt-cylinder-gear-gang-arbor]  # inventory fixtures.dt-cylinder-gear-gang-arbor; owner ruling 2026-12-02 (Q24 b): MHA-DT-12 teeth cut as two gangs of ten
+description = "Shop-made gang arbor MHA-DT-12-TL-04 for ten MHA-DT-12 blanks, with the keyed arbor kit's C175 collar MHA-DT-03-TL-04 and 1/4-28 nut MHA-DT-03-TL-VN-50"
+short = "gang arbor"
 [tools.follow-rest-pm-1127]  # inventory fixtures.follow-rest-pm-1127
 description = "PM-1127VF-LB follow rest"
 [tools.needle-files-swiss]  # MHA-DT-37-TL-01 file the tooth-space form (.0114-.0323)

@@ -1,0 +1,20 @@
+dt-cylinder-gear-tl-gang-arbor:
+  title: Cylinder Gear Gang Arbor
+  # Shop tooling: the parent MHA-DT-12 Number plus -TL-nn (subsystem-identities.md).
+  # Issue #3891: carries ten cylinder gears (MHA-DT-12) on their reamed bores,
+  # back faces to its integral shoulder, while their teeth and alignment notch
+  # are cut as one gang; two loads make the set of twenty. Owner ruling
+  # 2026-12-02 (Q24 b): gangs of ten on a shop-made gang arbor; the keyed arbor
+  # MHA-DT-03-TL-03 stays with the keyed cone gears. Clamped by the keyed arbor
+  # kit's C175 backing collar (MHA-DT-03-TL-04) and 1/4-28 nut
+  # (MHA-DT-03-TL-VN-50); gripped on its Ø.61 in the BS-0 3-jaw, the tail centre
+  # in the thread end. A standalone shop tool (no kit assembly); never in a
+  # machine assembly or BOM.
+  number: MHA-DT-12-TL-04
+  material: LOW-CARBON STEEL, E.G. 12L14 CF
+  material_specification: low-carbon cold-finished steel round, 5/8 in, ASTM A108 (12L14 or 1018)
+  finish: as machined
+  quantity: 1
+  tolerance_class: machined_block
+  drawing_unit: in
+  process: "turn from 5/8 in round in one chucking, the tail centre in the thread end's centre hole: the grip to the shoulder, the seat turned to the set's reamed bores, the pilot and thread relief, the shoulder's relief groove with the sharp-nose tool; single-point or die the 1/4-28 thread; part off and face the grip end; break edges, not the groove's roots"
