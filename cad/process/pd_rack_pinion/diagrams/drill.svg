@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, a section through the axis from above, to scale at 90 px/in: the plate, bond and blank (faced and turned) as Op 80's picture. The 15/32 drill (shop drill-15-32, Ø.4688) with its 118° point, its full diameter drawn .05 into the plate; it runs on to a break line (its length is not on record). The No. 3 centre drill's spot (Op 90) is under the drill and not drawn. -->
+  <rect class="paper" x="0" y="0" width="760" height="480"/>
+  <text class="title" x="20" y="22">Setup 2, Op 100: the 15/32 drill through from the tailstock, into the plate (to scale, 90 px/in)</text>
+  <rect class="fixture-vise" x="224" y="50" width="60" height="400"/>
+  <path class="clamp" d="M336 70L336 54L284 54L284 86L300 86L300 70Z"/>
+  <path class="clamp" d="M336 430L336 446L284 446L284 414L300 414L300 430Z"/>
+  <rect class="fixture-plate" x="300" y="70" width="45" height="360"/>
+  <rect class="bond" x="345" y="98.12" width="1.2" height="303.75"/>
+  <rect class="part-kept" x="346.2" y="107.64" width="10.62" height="284.71"/>
+  <rect class="part-removed" x="346.2" y="98.12" width="10.62" height="9.52"/>
+  <rect class="part-removed" x="346.2" y="392.36" width="10.62" height="9.52"/>
+  <rect class="holes" x="346.2" y="228.91" width="10.62" height="42.19"/>
+  <rect class="holes" x="340.5" y="228.91" width="5.7" height="42.19"/>
+  <line class="centre-line" x1="150" y1="250" x2="740" y2="250"/>
+  <text class="label" x="150" y="470">6 in 4-jaw on the backing plate's four edges (two jaws shown in section)</text>
+  <path class="cutter" d="M740 228.91L340.5 228.91L327.83 250L340.5 271.09L740 271.09L737 264.06L740 257.03L737 250L740 242.97L737 235.94Z"/>
+  <line class="arrow" x1="700" y1="203.91" x2="640" y2="203.91"/>
+  <text class="label" x="430" y="340">15/32 drill through, its full diameter</text>
+  <text class="label" x="430" y="356">.05 into the plate: the quill at .32</text>
+  <line class="leader" x1="428" y1="336" x2="386.82" y2="271.09"/>
+  <circle class="leader-dot" cx="386.82" cy="271.09" r="2"/>
+</svg>

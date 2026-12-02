@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 60 px/in: the 1/8 x 4 in flat on the saw bed, its edge on the fence, clamped in the saw's vise; a 3.375 in length (process.blank_side_in) marked off its end and sawn; then that piece turned a quarter and .625 sawn off its 4 in width (dotted), leaving the 3.375 in square. The saw's vise jaw and the fence are schematic (not on record); the blade's kerf is not on record: drawn as a heavy line at the cut. The flat runs on to a break line. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: a 3.375 in length off the 1/8 x 4 flat, then .625 off its width (to scale, 60 px/in)</text>
+  <rect class="fixture-table" x="20" y="40" width="720" height="290"/>
+  <rect class="part-kept" x="40" y="60" width="202.5" height="202.5"/>
+  <rect class="part-waste" x="40" y="262.5" width="202.5" height="37.5"/>
+  <path class="part-rest" d="M242.5 60L730 60L727 84L730 108L727 132L730 156L727 180L730 204L727 228L730 252L727 276L730 300L242.5 300Z"/>
+  <rect class="fixture-plate" x="20" y="300" width="720" height="8"/>
+  <rect class="clamp" x="330" y="30" width="130" height="30"/>
+  <text class="label-on-clamp" x="338" y="50">saw vise</text>
+  <rect class="cutter" x="242.5" y="40" width="3" height="280"/>
+  <line class="hidden" x1="40" y1="262.5" x2="242.5" y2="262.5"/>
+  <text class="label" x="60" y="160">a 3.375 in length:</text>
+  <text class="label" x="60" y="176">turned a quarter, .625</text>
+  <text class="label" x="60" y="192">sawn off its 4 in width</text>
+  <text class="label" x="60" y="208">(dotted): a 3.375 square</text>
+  <text class="label" x="480" y="356">fence: the flat's edge against it</text>
+  <line class="leader" x1="478" y1="352" x2="400" y2="304"/>
+  <circle class="leader-dot" cx="400" cy="304" r="2"/>
+  <text class="label" x="254.5" y="370"></text>
+  <text class="label" x="250" y="356">blade at the mark</text>
+</svg>

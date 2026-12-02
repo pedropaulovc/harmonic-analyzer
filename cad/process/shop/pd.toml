@@ -129,7 +129,11 @@ description = "Latch-hook former: two 6061 die halves cut from one length of the
 description = "Platen-clip bow former: four laminations of the .032 strip, each split into a male and a female die half (cut by pd-platen-clip-01-sheet)"
 short = "bow former"
 [tools.pd-rack-pinion-cutting-arbor]  # inventory fixtures.pd-rack-pinion-cutting-arbor
-description = "Shop-made work arbor with two backing discs for cutting the MHA-PD-06 teeth"
+description = "Shop-made disc cutting arbor: Ø.75 body, Ø.480 journal .60 long, 7/16-20 thread and centre; two Ø3.00 x .25 6061 backing discs, 7/16-20 nut and washer"
+short = "cutting arbor"
+[tools.blocks-123]  # inventory fixtures.blocks-123; MHA-PD-14's temper-trial reference
+description = "1-2-3 block, 1 x 2 x 3 in"
+short = "1-2-3 block"
 
 # --- MHA-PD-24 transgear rear bushing (cad/process/pd_transgear_rear_bushing) -
 # The Ø.1260-.1265 running bore on the MHA-PD-23 pin, drilled #31 and reamed
@@ -552,3 +556,74 @@ feed = "2.37 in/min"
 description = "Two gap pins, 5/32 in O1 drill rod, each 1/2 in long, ends filed square"
 short = "gap pins"
 diameter_mm = 3.96875
+# --- MHA-PD-06 reducer disc (cad/process/pd_rack_pinion/plan.toml) ----------
+# The blank's bore from the tailstock in C36000: the 15/32 drill and the
+# .4800 reamer (to buy) at the LittleMachineShop "Cutting Speeds" row (read
+# live 2026-11-22, lathe.toml header), Drilling & Reaming, Brass (C36000),
+# 160 ft/min: about 1,300 rpm at Ø.47-.48, as the MHA-PD-24 #31 and .1260
+# rows above. The drill and the reamer each end in the backing plate
+# (fixtures.pd-rack-pinion-backing-plate).
+[settings.lathe-drill-15-32-c360]
+tool = "drill-15-32"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+[settings.lathe-ream-4800-c360]
+tool = "reamer-4800"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
+# Setup 2's backing plate: ownership and the making are
+# cad/config/shop-equipment/fixtures.toml, same key.
+[tools.pd-rack-pinion-backing-plate]  # inventory fixtures.pd-rack-pinion-backing-plate
+description = "Backing plate: a 4 in square of the 1/2 in 6061 flat, faces as supplied"
+short = "backing plate"
+
+# --- MHA-PD-10 feed pinion sleeve (cad/process/pd_transgear_feed_pinion) -----
+# The running bore from the tailstock in 1018: the #31 (.1200) leaves the
+# .1260 reamer .006 on the diameter (the MHA-PD-24 rear bushing's pair). The
+# #31 at lathe.toml's 1018 drilling row, 60 ft/min (about 1,900 rpm); the
+# reamer at half of it, 30 ft/min, fed slowly and withdrawn turning, as the
+# MHA-DT-07 .3760 reamer (dt.toml lathe-ream-0376-1018).
+[settings.lathe-drill-31-1018]
+tool = "drill-31"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, pecking every .10; back fully out to clear chips"
+fluid = "drill"
+[settings.lathe-ream-1260-1018]
+tool = "reamer-1260"
+material = "lathe-1018-cold-finished"
+sfm = 30
+feed = "tailstock quill by hand, slow and steady; withdraw with the spindle running"
+fluid = "ream"
+
+# --- TEMPORARY: gear-cutting rows for shop/gears.toml (PR #4030) -------------
+# gears.toml is not on main yet (#4030 under review). These two rows render
+# the MHA-PD-06 and MHA-PD-10 travelers until it lands; at the rebase onto it
+# this block is deleted: gear-cutter-48dp-c360 is gears.toml's own row (its
+# feed asked raised to 4.0 in/min there, below), and gear-cutter-32dp-1018
+# moves into gears.toml with a Speeds line in its header ("32DP, Ø2-1/4,
+# 1018: 108 rpm = 64 ft/min (MHA-PD-10)").
+# Basis (gears.toml header): HSS form-relieved involute cutters, Machinery's
+# Handbook milling speeds, low-carbon steel 60-100 ft/min, free-cutting brass
+# 150-300 ft/min; the PM-30MV's spindle rests every 107.7 rpm. 48DP Ø1-3/4 in
+# C360: 323 rpm = 148 ft/min, 4.0 in/min, .00103 in a tooth on the cutter's
+# 12 teeth (gears.toml's 3.0 in/min is .00077, under the feed-factor table's
+# first row, .001, which prechips milling_deflection refuses). 32DP Ø2-1/4
+# in 1018: 108 rpm = 64 ft/min, 1.5 in/min, about .0012 in a tooth on the
+# cutter's 12 teeth.
+[settings.gear-cutter-48dp-c360]
+tool = "gear-cutters-48dp-20pa"
+material = "lathe-c360"
+rpm = 323
+feed = "4.0 in/min"
+fluid = "mill_hss"
+[settings.gear-cutter-32dp-1018]
+tool = "gear-cutters-32dp-20pa"
+material = "lathe-1018-cold-finished"
+rpm = 108
+feed = "1.5 in/min"
+fluid = "mill_hss"
