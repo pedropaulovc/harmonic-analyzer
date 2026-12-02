@@ -226,7 +226,7 @@ def _verify_cnc_endmill_kit(
     ordered_pieces = 0
     staged_pieces = 0
     expected_status_by_key = {
-        **{k: "not_received" for k in ORDERED_HAAS_ENDMILL_KEYS},
+        **{k: "on_hand" for k in ORDERED_HAAS_ENDMILL_KEYS},
         **{k: "to_order" for k in STAGED_TO_ORDER_ENDMILL_KEYS},
     }
     for key, expected_status in expected_status_by_key.items():
@@ -240,12 +240,12 @@ def _verify_cnc_endmill_kit(
                 raise ValueError(f"{key}: missing {required}")
         if not str(rec["source"]).startswith("https://"):
             raise ValueError(f"{key}: source must be an https URL")
-        if expected_status == "not_received" and "1000560581" not in str(rec["purchase"]):
-            raise ValueError(f"{key}: ordered Haas cutter must cite Order No. 1000560581")
+        if expected_status == "on_hand" and "1000560581" not in str(rec["purchase"]):
+            raise ValueError(f"{key}: Haas cutter must cite Order No. 1000560581")
         pieces = rec.get("pieces")
         if isinstance(pieces, bool) or not isinstance(pieces, int) or pieces <= 0:
             raise ValueError(f"{key}: pieces must be a positive int")
-        if expected_status == "not_received":
+        if expected_status == "on_hand":
             ordered_pieces += pieces
         else:
             staged_pieces += pieces
