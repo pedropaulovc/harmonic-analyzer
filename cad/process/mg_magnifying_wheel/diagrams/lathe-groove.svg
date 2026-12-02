@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, the rim's tool side enlarged, to scale at 800 px/in: the rim Ø3.94 from the rim's back face (Z-.0035) back to Z-.45, the raw Ø4 beyond; the R.024 groover, .048 wide (form_width_in), plunged at Z-.1610 (cad.groove_z_from_max_in), the rim's mid-width, to the groove's bottom Ø3.866 (cad.groove_bottom_dia). -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Setup 2, Op 60: the R.024 groover plunged to the groove's bottom (the rim enlarged, to scale)</text>
+  <path class="part-kept" d="M424.00 83.20L424.00 115.20L421.20 115.20L421.20 330.00L314.40 330.00L314.40 320.80L313.75 315.83L311.83 311.20L308.78 307.22L304.80 304.17L300.17 302.25L295.20 301.60L290.23 302.25L285.60 304.17L281.62 307.22L278.57 311.20L276.65 315.83L276.00 320.80L276.00 330.00L64.00 330.00L64.00 355.20L8.00 355.20L8.00 83.20Z"/>
+  <path class="cutter" d="M276.00 320.80L276.65 315.83L278.57 311.20L281.62 307.22L285.60 304.17L290.23 302.25L295.20 301.60L300.17 302.25L304.80 304.17L308.78 307.22L311.83 311.20L313.75 315.83L314.40 320.80L314.40 430.00L276.00 430.00Z"/>
+  <line class="arrow" x1="306.00" y1="400.00" x2="306.00" y2="360.00"/>
+  <line class="datum" x1="424.00" y1="44.00" x2="424.00" y2="110.00"/>
+  <text class="datum-label" x="432" y="56">Z0 the hub's</text>
+  <text class="datum-label" x="432" y="72">back face</text>
+  <text class="label" x="470" y="150">groover at Z-{{cad.groove_z_from_max_in:.4dot}},</text>
+  <text class="label" x="470" y="166">its nose at Ø{{cad.groove_bottom_dia_in:.3dot}}</text>
+  <line class="leader" x1="468.00" y1="162.00" x2="295.20" y2="301.60"/>
+  <circle class="leader-dot" cx="295.20" cy="301.60" r="2.00"/>
+  <text class="label" x="470" y="230">rim's back face, Z-{{cad.rim_back_face_z_from_max_in:.4dot}}</text>
+  <line class="leader" x1="468.00" y1="226.00" x2="421.20" y2="275.20"/>
+  <circle class="leader-dot" cx="421.20" cy="275.20" r="2.00"/>
+  <text class="label" x="470" y="400">R.024 groover, {{process.form_width_in:.3dot}} wide</text>
+  <line class="leader" x1="468.00" y1="396.00" x2="305.20" y2="400.00"/>
+  <circle class="leader-dot" cx="305.20" cy="400.00" r="2.00"/>
+  <text class="label" x="20" y="420">the rim, tool side, 800 px/in; chuck to the left</text>
+</svg>
