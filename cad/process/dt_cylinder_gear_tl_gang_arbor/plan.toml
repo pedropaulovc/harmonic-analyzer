@@ -26,6 +26,15 @@
 # grooving, threading and parting cut; Ops 20-30 face and centre-drill it
 # 1.00 out (1.6 diameters). Setup 3 faces the grip end .25 out of the jaws
 # (.4 diameter).
+#
+# Self-check before review (coordinator's list, PR #4034's lesson): no vise
+# hold and no probe (a lathe job). Grips: Setup 2 1.00 in the jaws (6.25 out
+# on the dead centre from Op 40; 1.00 out, L/D 1.6, for Ops 20-30, inside
+# limits.stickout_ld_max 3); Setup 3 on the Ø.61 grip with .25 out (L/D .4),
+# 5.70 back through the chuck. Every entry is radial or on the centre: the
+# centre drill on the faced end; the parting blade plunges the relief and
+# the part-off with its own front edge; the threading tool starts in the air
+# past the thread end; nothing plunges an end mill.
 title = "Cylinder Gear Gang Arbor"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -226,6 +235,8 @@ instruction = "The No. 1 centre drill in the tailstock drill chuck: touch its pi
 diagram = { file = "diagrams/centre.svg", alt = "To scale: the No. 1 centre drill from the tailstock in the faced thread end, its 60° cone to Ø{{process.centre_mouth_in:.4dot}}." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
+inspection = "The mouth across the calipers' knife jaws: Ø{{cad.tail_centre_dia_min_in:.3dot}}–{{cad.tail_centre_dia_max_in:.3dot}} (the drawing's). Small: feed .002 deeper on the quill and read again. Over: face .010 off the end and centre again (Setup 3 then takes .010 less off the grip end)."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tail_centre_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -242,6 +253,8 @@ diagram = { file = "diagrams/turn.svg", alt = "To scale: the piece in the 3-jaw 
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
+inspection = "Micrometer: the grip Ø{{cad.grip_dia_min_in:.2dot}}–{{cad.grip_dia_max_in:.2dot}} (the drawing's). Over: one more light pass. Under: scrap the piece, saw another (Setup 1)."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.grip_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -253,7 +266,7 @@ instruction = "Step the rest down in passes of .030 a side, each from Z0 toward 
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.grip_aim_mm}}"
-inspection = "Pilot Ø{{cad.pilot_dia_min_in:.3dot}}–{{cad.pilot_dia_max_in:.3dot}}; thread major Ø{{process.thread_major_min_in:.4dot}}–{{process.thread_major_max_in:.4dot}} (1/4-28 UNF-2A). Over: one more light pass. Under: scrap the piece, saw another (Setup 1)."
+inspection = "Micrometer: pilot Ø{{cad.pilot_dia_min_in:.3dot}}–{{cad.pilot_dia_max_in:.3dot}}; thread major Ø{{process.thread_major_min_in:.4dot}}–{{process.thread_major_max_in:.4dot}} (1/4-28 UNF-2A). Over: one more light pass. Under: scrap the piece, saw another (Setup 1)."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pilot_dia_band_mm}}" }, { gauge = "micrometers", band_mm = ["{{process.thread_major_min_mm}}", "{{process.thread_major_max_mm}}"] }]
 
 [[setups.operations]]
@@ -267,7 +280,7 @@ diagram = { file = "diagrams/sharp.svg", alt = "To scale: the sharp-nose tool's 
 settings = "lathe-sharp-nose-1018"
 feed = "cross-slide handwheel, light"
 cut_diameter_mm = "{{process.grip_aim_mm}}"
-inspection = "Groove Ø{{cad.shoulder_groove_dia_min_in:.2dot}}–{{cad.shoulder_groove_dia_max_in:.2dot}}, .02 wide (calipers' depth rod across the groove's walls is too coarse: the tool's width w and the two DRO stations give it). Spindle stopped: an edge of a steel rule across the shoulder face shows no light to the groove."
+inspection = "Groove Ø{{cad.shoulder_groove_dia_min_in:.2dot}}–{{cad.shoulder_groove_dia_max_in:.2dot}} (calipers' knife jaws), width {{cad.shoulder_groove_width_min_in:.2dot}}–{{cad.shoulder_groove_width_max_in:.2dot}} (the tool's miked width w and the two DRO stations give it; the calipers' depth rod is too coarse across it). Ø over: one more plunge. Ø under or the width out: scrap; saw another piece (Setup 1). Spindle stopped: an edge of a steel rule across the shoulder face shows no light to the groove."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -347,7 +360,7 @@ instruction = "Chuck it. Spindle stopped: change the gears back from the 28 TPI 
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.grip_dia_mm}}"
-inspection = "Overall {{cad.thread_end_overall_min_in:.2dot}}–{{cad.thread_end_overall_max_in:.2dot}}; from the grip end the shoulder {{cad.shoulder_station_min_in:.2dot}}–{{cad.shoulder_station_max_in:.2dot}}. Over: chuck it again and skim. Under: scrap; saw another piece (Setup 1)."
+inspection = "Calipers: overall {{cad.thread_end_overall_min_in:.2dot}}–{{cad.thread_end_overall_max_in:.2dot}}; from the grip end the shoulder {{cad.shoulder_station_min_in:.2dot}}–{{cad.shoulder_station_max_in:.2dot}} (the depth rod). Over: chuck it again and skim. Under: scrap; saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_end_overall_band_mm}}" }]
 
 [[setups]]

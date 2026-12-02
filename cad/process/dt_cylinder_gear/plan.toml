@@ -478,7 +478,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Twenty slices: for each, scribe {{process.slice_in:.2dot}} in from the bar's end and saw on the waste side of the line. File the burr off both faces' edges."
 feed = "saw arm lowered by hand, steady"
-inspection = "Each slice miked at three places near its rim: {{process.slice_in:.2dot}}–.37 everywhere. Thinner: set it aside; it will not face to the thickness."
+inspection = "In-process target: each slice miked at three places near its rim, {{process.slice_in:.2dot}}–.37 everywhere. Thinner: it will not face to the thickness; saw another in its place."
 gauge_checks = "other"
 
 [[setups]]
@@ -514,7 +514,7 @@ diagram = { file = "diagrams/boss.svg", alt = "To scale: the AR tool facing the 
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
-inspection = "Spindle stopped: the calipers' depth rod from the cam face to the web face, at three places: {{process.boss_length_min_in:.3dot}}–{{process.boss_length_max_in:.3dot}}. Short: face the web face again. Long: scrap; saw another slice."
+inspection = "In-process target (the drawing's (.182) is REF; Setup 3 accepts the rim, back face to web face, on its band): the calipers' depth rod from the cam face to the web face, spindle stopped, at three places, {{process.boss_length_min_in:.3dot}}–{{process.boss_length_max_in:.3dot}}. Short: face the web face again. Long: carry on; Setup 3's rim check decides."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.boss_length_min_mm}}", "{{process.boss_length_max_mm}}"] }]
 
 [[setups.operations]]
@@ -585,7 +585,7 @@ instruction = "Spindle stopped: touch the AR tool on the back face's rim, DRO Z0
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
-inspection = "Thickness the aim ±.0002 and {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} at all three places; the rim, back face to web face, {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}}. Write the mean on the card. Over: skim again. The three differ by more than .0005: it sat cocked; wipe the jaw fronts, seat it again, skim. Under {{cad.cam_face_thickness_min_in:.4dot}}: scrap; saw another slice."
+inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} (the drawing's) at all three places, and within .0002 of its aim (the set's running sum, an in-process target: off it but in band, write the mean; the next gear's aim takes it up). The rim, back face to web face, {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}}. Write the mean on the card. Over: skim again. The three differ by more than .0005: it sat cocked; wipe the jaw fronts, seat it again, skim. Thickness under {{cad.cam_face_thickness_min_in:.4dot}} or the rim under {{cad.web_face_width_min_in:.3dot}}: scrap; saw another slice."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_face_thickness_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.web_face_width_band_mm}}" }]
 
 [[setups.operations]]
