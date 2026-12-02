@@ -257,7 +257,7 @@ ref = "aviation-snips-straight"
 
 [[tools]]
 id = "surface-plate"
-name = "Surface plate"
+name = "Surface plate, 9 x 12 in or larger"
 ref = "surface-plate"
 
 [[tools]]
@@ -287,7 +287,7 @@ ref = "black-alkyd-enamel"
 
 [[tools]]
 id = "swabs"
-name = "Cotton swabs"
+name = "Cotton swabs, 3 in, paper stem"
 ref = "cotton-swabs"
 
 [[tools]]
@@ -327,7 +327,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike the sheet at three places along the edge the strip comes off, 1/2 in in."
+instruction = "Mike the sheet at three places along its straightest factory edge (Op 20 marks it BACK), 1/2 in in."
 inspection = "Every reading {{process.sheet_thickness_min_mm:in.3dot}}–{{process.sheet_thickness_max_mm:in.3dot}}. If one is outside: this is not the .063 sheet, and the route stops here (the cut's depth and the floor left under the etched field count on it)."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.sheet_thickness_min_mm}}", "{{process.sheet_thickness_max_mm}}"] }]
 

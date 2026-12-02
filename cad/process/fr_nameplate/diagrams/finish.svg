@@ -4,13 +4,13 @@
   <text class="title" x="20" y="24">Setup 5: the border and letters rubbed bright on the 600 paper (section, schematic), and the finished face (to scale, 100 px/in)</text>
   <rect class="fixture-table" x="40" y="250" width="400" height="60"/>
   <text class="label" x="330" y="290">surface plate</text>
-  <rect class="fixture-support" x="60" y="244" width="360" height="6"/>
+  <path class="dims" fill="none" d="M60 244L420 244L420 250L60 250Z"/>
   <path class="part-kept" d="M100 244L100 214L380 214L380 244L340 244L340 234L240 234L240 244L210 244L210 234L140 234L140 244Z"/>
   <rect class="coating" x="140" y="232" width="70" height="2"/>
   <rect class="coating" x="240" y="232" width="100" height="2"/>
   <line class="arrow" x1="100" y1="190" x2="220" y2="190"/>
   <text class="label" x="60" y="180">rub along the length, light strokes</text>
-  <text class="label" x="60" y="340">600 paper on the surface plate: it touches only the border and the letters</text>
+  <text class="label" x="60" y="340">600 paper (thin outline) on the surface plate: it touches only the border and the letters</text>
   <line class="leader" x1="80" y1="328" x2="75" y2="248"/>
   <circle class="leader-dot" cx="75" cy="248" r="2"/>
   <text class="label" x="330" y="140">blackened field, clear of the paper</text>

@@ -65,8 +65,8 @@
   <text class="label" x="890" y="372">brass strip, .063,</text>
   <text class="label" x="890" y="388">on the tape stack</text>
   <text class="label" x="890" y="404">{{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}: one line</text>
-  <line class="leader" x1="960" y1="412" x2="1060" y2="520.6"/>
-  <circle class="leader-dot" cx="1060" cy="520.6" r="2"/>
+  <line class="leader" x1="940" y1="412" x2="1003" y2="521.4"/>
+  <circle class="leader-dot" cx="1003" cy="521.4" r="2"/>
   <text class="label" x="782" y="430">spoil plate 1/2 in, its</text>
   <text class="label" x="782" y="446">back edge on the fixed</text>
   <text class="label" x="782" y="462">jaw; jaw tops {{process.jaw_top_over_plate_mm:in.3dot}} above</text>
