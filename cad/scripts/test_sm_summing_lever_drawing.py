@@ -870,9 +870,9 @@ def test_notes_are_short_stated_shortfalls() -> None:
         notes.FRONT_VIEW_NOTE,
         notes.DRAWING_NOTES,
     ):
-        # The insert note carries rule 23's bond (grade, clearance, degrease,
-        # apply, hold, cure) and the ridges' check: seven lines in all.
-        assert len(text.splitlines()) <= (7 if text is notes.DRAWING_NOTES else 4)
+        # Rule 7: at most four short lines, the insert note's bond (grade,
+        # clearance, degrease, apply, hold, cure) and ridge check included.
+        assert len(text.splitlines()) <= 4
         for word in ("RULE", "EXCEPTION", "RULING", "NYLON", "THREADLOCK"):
             assert word not in text.upper()
         # The one compound is the insert bond's retaining grade, by number.

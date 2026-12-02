@@ -255,7 +255,10 @@ SLOT_SKETCHES = ("KnifeSlotReference",)
 # of the plan's 3.00 at x 0.149.
 SLOT_KEEP = {
     "KnifeSlotWidth": (0.062, 0.145),
-    "KnifeShankLength": (0.114, 0.091),
+    # Two narrow rows (SHANK, SEE NOTE 2) centred between the fence's right
+    # edge (x ~0.1015 at this height) and the 1.19 line (x 0.131): one wide
+    # row struck both (machinist review r16).
+    "KnifeShankLength": (0.1163, 0.091),
     "KnifeSlotLength": (0.131, 0.106),
 }
 _COSMETIC_THREAD_ANNOTATION = 1  # swAnnotationType_e.swCosmeticThread
