@@ -1933,6 +1933,30 @@ def test_omp_rpc_actual_session_readiness_precedes_prompt_and_reaps_on_failure(
     assert dict(os.environ) == before
 
 
+@pytest.mark.parametrize("patience", [60.0, 0.0])
+def test_omp_state_cleanup_outlasts_a_child_holding_the_home(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, patience: float,
+) -> None:
+    """#4025: omp 19 leaves a child holding the private home briefly after exit."""
+    import machinist_review_transport as transport
+    home = tmp_path / "machrev-home-fixture"
+    (home / "agent").mkdir(parents=True)
+    (home / "agent" / "agent.db").write_bytes(b"transcript")
+    rmtree, held = shutil.rmtree, [3]
+    def locked(path, *args, **kwargs):
+        if held[0]:
+            held[0] -= 1
+            raise PermissionError(13, "Access is denied")
+        rmtree(path, *args, **kwargs)
+    monkeypatch.setattr(transport.shutil, "rmtree", locked)
+    monkeypatch.setattr(transport.time, "sleep", lambda _seconds: None)
+    monkeypatch.setattr(transport, "STATE_CLEANUP_PATIENCE_S", patience)
+    provenance = {"private_home": str(home)}
+    transport.cleanup_state(provenance)
+    assert provenance["state_cleanup"] == ("removed" if patience else "incomplete")
+    assert home.exists() is not bool(patience)
+
+
 # Observed on farm run 20261028T113956431Z (judge, the retired gooseneck spring-screw sheet):
 # OMP closed the cluster object before "reason", twice in a row.
 _OMP_MALFORMED_JUDGMENT = (

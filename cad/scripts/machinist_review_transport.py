@@ -127,6 +127,12 @@ def register_state(home: Path) -> None:
         owner.add(home)
 
 
+# omp 19 leaves a child process holding the private home's files for seconds
+# after the RPC process exits (#4025: 3 s bare, over 16 s after a review);
+# Windows refuses to delete them until it ends.
+STATE_CLEANUP_PATIENCE_S = 60.0
+
+
 def cleanup_state(provenance) -> None:
     """Delete lifecycle-owned native transcripts/blobs, never retained evidence."""
     value = provenance.get("private_home")
@@ -135,13 +141,27 @@ def cleanup_state(provenance) -> None:
     home = Path(value)
     if not home.is_absolute() or not home.name.startswith("machrev-home-"):
         raise ValueError("refusing to remove an unowned reviewer state directory")
-    try:
-        if home.exists():
-            shutil.rmtree(home)
-        provenance["state_cleanup"] = "removed"
-    except OSError as exc:
+    started = time.monotonic()
+    while True:
+        try:
+            if home.exists():
+                shutil.rmtree(home)
+        except PermissionError as exc:
+            error = exc
+            if time.monotonic() - started < STATE_CLEANUP_PATIENCE_S:
+                time.sleep(0.5)
+                continue
+        except OSError as exc:
+            error = exc
+        else:
+            provenance["state_cleanup"] = "removed"
+            waited = round(time.monotonic() - started, 1)
+            if waited:
+                _telemetry.event("machinist_review.state_cleanup_wait", waited_s=waited)
+            return
         provenance["state_cleanup"] = "incomplete"
-        _telemetry.warn("machinist_review.state_cleanup", outcome="incomplete", error_category=type(exc).__name__)
+        _telemetry.warn("machinist_review.state_cleanup", outcome="incomplete", error_category=type(error).__name__)
+        return
 
 
 @contextmanager
