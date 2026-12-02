@@ -967,6 +967,18 @@ def context(
     _agree(plan, "check_trial_length_max_mm", max(overall) - width)
     for key, y in (("ylo", y_lo), ("yd", y_d), ("yhi", y_hi)):
         _agree(plan, f"relation_tip_x_{key}_mm", pressed(y, t)["tip_x"])
+    # Final acceptance on the drawing's own readable bands, read with the
+    # hook's ear face flat on the surface plate: the tab's far point (the
+    # printed tab end, to the inside surface, plus the design point's offset
+    # to the convex far point) and the far face's top at its station (the
+    # printed station to the face toward the plate, plus the sheet).
+    off = design["tip_x"] - design["tab_end_x"]
+    end_lo, end_hi = f["tab"]["end_x"]
+    _agree(plan, "accept_far_point_min_mm", end_lo + off)
+    _agree(plan, "accept_far_point_max_mm", end_hi + off)
+    face_lo, face_hi = f["far_face"]["x"]
+    _agree(plan, "accept_face_top_min_mm", face_lo + t)
+    _agree(plan, "accept_face_top_max_mm", face_hi + t)
 
     # The ear's bend over the drill shank: its radius the shank's, sprung
     # inside the printed band at every corner, and the overbend that lands

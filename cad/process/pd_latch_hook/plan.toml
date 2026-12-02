@@ -195,6 +195,13 @@ check_overall_min_mm = 96.0826
 check_overall_max_mm = 97.1726
 check_trial_length_min_mm = 87.9546
 check_trial_length_max_mm = 89.0446
+# Recomputed: the final acceptance, the drawing's readable formed bands
+# read on the surface plate (cam.py): the tab's end 1.13 ±.02 carried to
+# the far point, the far face .75 ±.02 to its top surface.
+accept_far_point_min_mm = 29.0154
+accept_far_point_max_mm = 30.0314
+accept_face_top_min_mm = 19.3548
+accept_face_top_max_mm = 20.3708
 # Recomputed: the tab's far point these dies press at Y 290, 324.5 and 359
 # (nominal strip), the relation a re-post reads (springback depends on Y/t
 # only).
@@ -676,7 +683,7 @@ beam = "other"
 diagram = { file = "diagrams/trial.svg", alt = "From above, to scale: the two die halves stood on 1/2 in parallels against the vise jaws, faces facing, the trial strip on edge between them, its top end on the square's blade laid across both halves' top ends. Below, the pressed strip with the two readings: across from its top straight's outer face to the tab's far point, and along from its top end to the tip." }
 # The gate: the trial strip, from the same sheet, is pressed before the hook.
 inspection = [
-  "Trial strip, pressed: its top straight's outer face to the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; its top end to the tip {{process.check_trial_length_min_mm:in.3dot}}–{{process.check_trial_length_max_mm:in.3dot}}.",
+  "Die gate, in process (it sets the dies, it does not accept the hook): the trial strip's top straight's outer face to the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; its top end to the tip {{process.check_trial_length_min_mm:in.3dot}}–{{process.check_trial_length_max_mm:in.3dot}}.",
 ]
 gauge_checks = [
   { gauge = "height-gauge", band_mm = ["{{process.check_tip_x_min_mm}}", "{{process.check_tip_x_max_mm}}"] },
@@ -812,19 +819,19 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die halves on their parallels against the jaws as in Setup 5, the hook's arm on edge between the faces, the ear's lower edge on the square's blade across the halves' top ends and the base standing off past them. Below, the formed hook with its two readings: across from the ear's outer face to the tab's far point, and along from the strip's top end to the tip." }
-# The windows are the drawing's formed bands carried through these dies,
-# no tighter (cam.py, the window): a reading outside one puts a printed
-# value outside its band. In them the hook holds the roll start, R3.13,
-# R.38, the far face's station and height and the tab's end; the length
-# window holds the roll start and the far face's height, and the drawing's
-# (3.80) REF is not a limit.
+diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die halves on their parallels against the jaws as in Setup 5, the hook's arm on edge between the faces, the ear's lower edge on the square's blade across the halves' top ends and the base standing off past them. Below, the formed hook, its ear's outer face on the surface plate, the far point's height read with the height gauge." }
+# Final acceptance on the drawing's readable formed bands (coordinator
+# ruling 2026-12-02): the tab's end 1.13 ±.02 read at
+# the far point, the far face .75 ±.02 read on its top at its station (both
+# carried by cam.py). R3.13, R.38 and the roll start cannot be read in the
+# shop: the dies hold them, proved by the trial strip's gate (Setup 5). The
+# trial strip's windows are die targets only.
 inspection = [
-  "The hook, pressed: the ear's outer face to the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; the strip's top end (the ear and base's edge opposite the arm) to the tip {{process.check_overall_min_mm:in.3dot}}–{{process.check_overall_max_mm:in.3dot}}. The windows carry the drawing's formed bands through these dies.",
+  "The hook, its ear's outer face flat on the surface plate, height gauge: the tab's far point {{process.accept_far_point_min_mm:in.3dot}}–{{process.accept_far_point_max_mm:in.3dot}} (the tab's end 1.13 ±.02, plus the sheet); the far face's top {{process.accept_face_top_min_mm:in.3dot}}–{{process.accept_face_top_max_mm:in.3dot}} at a mark {{cad.far_face_y_nominal_in:.2f}} below the base's low edge (.75 ±.02, plus the sheet). R3.13, R.38 and the roll start are held by the dies, proved by the trial strip in Setup 5.",
 ]
 gauge_checks = [
-  { gauge = "height-gauge", band_mm = ["{{process.check_tip_x_min_mm}}", "{{process.check_tip_x_max_mm}}"] },
-  { gauge = "calipers", band_mm = ["{{process.check_overall_min_mm}}", "{{process.check_overall_max_mm}}"] },
+  { gauge = "height-gauge", band_mm = ["{{process.accept_far_point_min_mm}}", "{{process.accept_far_point_max_mm}}"] },
+  { gauge = "height-gauge", band_mm = ["{{process.accept_face_top_min_mm}}", "{{process.accept_face_top_max_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -839,9 +846,9 @@ instruction = "Stand the hook's arm on edge between the faces, the ear's outer f
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Lay the hook on the surface plate, the ear's outer face flat down, a finger on the ear; height gauge on the tab's far point, its highest point; write the reading down. Then the length, calipers: one jaw on the strip's top end, the other on the tip." },
+  { kind = "action", text = "Mark the arm {{cad.far_face_y_nominal_in:.2f}} below the base's low edge (calipers). Lay the hook on the surface plate, the ear's outer face flat down, a finger on the ear. Height gauge: the tab's far point (its highest point), then the far face's top at the mark." },
   { kind = "check", text = "Both readings in the setup's inspection line." },
-  { kind = "stop", text = "If a reading is out: press again as firmly as the trial strip, the ear's corner on the blade, and measure again. If still out: scrap the hook; repeat Setups 1 to 3 and 6 to 8." },
+  { kind = "stop", text = "If one is out: press again as firmly as the trial strip, the ear's corner on the blade, and read again. If still out: scrap the hook; repeat Setups 1 to 3 and 6 to 8." },
 ]
 
 [[setups.operations]]
