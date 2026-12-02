@@ -218,8 +218,8 @@ requirement(
         "cutter_runout_max": _P["CutterRunout"],
     },
 )
-# (Ø.313) is a reference: the boss is turned to the MHA-PD-17 hub's bore;
-# ``dia`` is the analysis band, never a printed limit.
+# (Ø.313) is a reference: the boss is turned to the MHA-PD-17 hub's bore, so
+# it exports the one reference size; its analysis band stays in the spec.
 requirement(
     "boss",
     kind="outside_cylinder",
@@ -228,11 +228,7 @@ requirement(
     fields={
         "at": ([0.0, 0.0, FACE_WIDTH], ("FACE_WIDTH",)),
         "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
-        "dia_ref": (
-            limits(BOSS_DIA, _P["BossDia"], _spec.BOSS_DIA_BAND, unit=_spec.UNIT),
-            ("BOSS_DIA", "BOSS_DIA_BAND", *_PRINT),
-        ),
-        "nominal_dia": (BOSS_DIA, ("BOSS_DIA",)),
+        "dia_ref": (BOSS_DIA, ("BOSS_DIA", *_PRINT)),
         "length_nominal": (OVERALL_LENGTH - FACE_WIDTH, ("OVERALL_LENGTH", "FACE_WIDTH")),
         "fit_to": (HUB_NUMBER, ("HUB_NUMBER",)),
     },
