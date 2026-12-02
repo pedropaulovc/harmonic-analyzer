@@ -563,5 +563,5 @@ name = "Clear polypropylene packing tape, 2 in wide"
 kind = "tape"
 status = "to_order"
 purchase = "One roll, any office supplier; none if one is in the house."
-note = "Not on record as owned: to buy if the house has none. MHA-FR-04 nameplate: masks the plate's back and edges from the etchant, and lifts toner fills off the resist (the film maker's method)."
+note = "Not on record as owned: to buy if the house has none. MHA-FR-04 nameplate: masks the plate's back from the etchant, and lifts toner fills off the resist (the film maker's method)."
 cite = ["Techniks, How To (https://www.techniks.com/how_to.htm), read 2026-12-01: 'cover the imaged copper board with clear packing tape, and then remove. This will pull all unwanted filled areas off the board'."]

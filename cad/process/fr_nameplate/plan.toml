@@ -497,6 +497,7 @@ uses = ["snips"]
 instruction = "Peel the tape strip off the fixed jaw's face. Spoil plate out of the vise, on the bench. No solvent soak: the pieces come off by peeling. Waste first: slide a single-edge razor blade flat under the plate's tape at the waste's sawn edge, work it along, and peel the waste off with its tape. Snip its wide right-hand end, about 1.8 x 2.2 in, off the two thin rails with the aviation snips and peel its tape: it is Setup 4's trial piece."
 
 [[setups.operations]]
+uses = ["acetone"]
 steps = [
   { kind = "action", text = "The nameplate: slide the blade flat under the plate's tape at a long edge and work it along the whole length a little at a time, so the tape, not the brass, bends. Never lever it up from one end." },
   { kind = "action", text = "Lay it tape-up on the spoil plate, hold it down flat close to the peel line, and peel its tape back on itself, low and slow, along its length. CA spots: acetone on a rag. Tape film: isopropyl alcohol." },
@@ -511,6 +512,7 @@ uses = ["deburr"]
 instruction = "Break the outline's edge on both faces, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with the smooth file held at 45°, one light stroke along each edge and round each corner. Break each hole's edge on both faces with the deburring set's countersink, turned by hand a turn or two, no more. The face that was down on the tape is the rear face from here on: scribe an R on it."
 
 [[setups.operations]]
+uses = ["surface-plate"]
 steps = [
   { kind = "action", text = "Measure the plate with the calipers and the pins: the setup's inspection lines. Lay it on the surface plate, each face down in turn." },
   { kind = "check", text = "Sizes in the inspection lines; the plate does not rock on the surface plate." },
