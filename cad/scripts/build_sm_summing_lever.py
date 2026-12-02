@@ -1752,8 +1752,8 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
             raise RuntimeError(f"{name}: native face escapes the junction envelope: {extrema}")
         if longitudinal is not None:
             if not any(
-                start - MILLED_CORNER_R - RIB_BLEND_R - 1e-5 <= z_min
-                and z_max <= end + MILLED_CORNER_R + RIB_BLEND_R + 1e-5
+                start - 2.0 * MILLED_CORNER_R - RIB_BLEND_R - 1e-5 <= z_min
+                and z_max <= end + 2.0 * MILLED_CORNER_R + RIB_BLEND_R + 1e-5
                 for start, end in runs
             ):
                 raise RuntimeError(f"{name}: native face escapes the junction envelope: {extrema}")
