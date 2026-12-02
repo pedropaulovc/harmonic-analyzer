@@ -375,8 +375,8 @@ sizing = "other"
 instruction = "The boss and the neck beyond it, with the P1 blade as Op 60 left it (the DRO reads its tailstock-side face): in the groove, .010 a side in from the bar's outside, traverse toward the chuck by the carriage handwheel until the DRO reads Z-<{{process.neck_to_z_in:.2dot}} − its miked width>; back out, return to the groove, .010 deeper; the last .003 a side, to Ø{{process.boss_dia_aim_in:.2dot}}."
 settings = "lathe-part-traverse-1018"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
-inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}} (micrometer, just behind the groove's wall). Over: one more pass. Under: scrap; a new piece."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.boss_dia_band_mm}}" }]
+inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}} (calipers on the boss). Over: one more pass. Under: scrap; a new piece."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.boss_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -387,9 +387,9 @@ sizing = "other"
 instruction = "The band, with the P1 blade set on the faced end as in Op 60: its tailstock-side face at Z-{{process.band_from_z_in:.3dot}}, plunge .003 a side, traverse toward the chuck by the carriage handwheel into the groove; again to Ø{{process.band_dia_aim_in:.3dot}}."
 settings = "lathe-part-traverse-1018"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
-inspection = "Band Ø{{cad.turned_band_dia_min_in:.3dot}}–{{cad.turned_band_dia_max_in:.3dot}} (micrometer on its .13 width); the step at the blade's DRO reading, Z-{{cad.tips_shoulder_length_min_in:.2dot}} to Z-{{cad.tips_shoulder_length_max_in:.2dot}}. Band under, or the step short of Z-{{cad.tips_shoulder_length_min_in:.2dot}}: scrap; a new piece. Band over: one more pass. Step past Z-{{cad.tips_shoulder_length_max_in:.2dot}}: the blade's face to Z-{{process.band_from_z_in:.3dot}}, plunge, traverse into the band."
+inspection = "Band Ø{{cad.turned_band_dia_min_in:.3dot}}–{{cad.turned_band_dia_max_in:.3dot}} (calipers on its .13 width); the step at the blade's DRO reading, Z-{{cad.tips_shoulder_length_min_in:.2dot}} to Z-{{cad.tips_shoulder_length_max_in:.2dot}}. Band under, or the step short of Z-{{cad.tips_shoulder_length_min_in:.2dot}}: scrap; a new piece. Band over: one more pass. Step past Z-{{cad.tips_shoulder_length_max_in:.2dot}}: the blade's face to Z-{{process.band_from_z_in:.3dot}}, plunge, traverse into the band."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = "{{cad.turned_band_dia_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.turned_band_dia_band_mm}}" },
   { gauge = "lathe-z-dro", band_mm = "{{cad.tips_shoulder_length_band_mm}}" },
 ]
 

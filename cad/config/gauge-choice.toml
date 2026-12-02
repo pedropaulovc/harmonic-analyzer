@@ -79,6 +79,11 @@ where = "Op 210"
 reason = "Access, not resolution: the spokes lie .08 inside both rim faces and .24 inside the rim's O.D., so the calipers' straight jaws seat on the rim's faces and never reach them; the micrometer's anvil and spindle reach the spokes over the rim."
 
 [[micrometer]]
+plan = "dt_crank_pinion"
+where = "Op 50"
+reason = "The tips' reading is written down as D and fed into the cutter's offsets: Setup 3's Z0 (half of D) and Y0 (half of D − .742) are set from it."
+
+[[micrometer]]
 plan = "pd_platen"
 where = "Setup 7"
 reason = "The thickness reading is summed with a feeler leaf against the .157 envelope limit, and when over, the excess is written down and entered as the G10 Z for the re-skim."
