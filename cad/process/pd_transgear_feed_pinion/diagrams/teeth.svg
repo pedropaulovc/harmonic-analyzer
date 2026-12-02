@@ -8,7 +8,7 @@
   <rect class="part-rest" x="155" y="142.5" width="192" height="75"/>
   <rect class="part-kept" x="347" y="146.12" width="159.45" height="67.77"/>
   <rect class="part-kept" x="506.45" y="156.5" width="53.55" height="47"/>
-  <path class="fixture-vise" d="M560 180L605 154.5L672.5 154.5L672.5 97.5L755 97.5L755 262.5L672.5 262.5L672.5 205.5L605 205.5Z"/>
+  <path class="clamp" d="M560 180L605 154.5L672.5 154.5L672.5 97.5L755 97.5L755 262.5L672.5 262.5L672.5 205.5L605 205.5Z"/>
   <line class="centre-line" x1="102.5" y1="180" x2="762.5" y2="180"/>
   <circle class="cutter" cx="414.2" cy="372.25" r="168.75"/>
   <line class="hidden" x1="426.2" y1="105" x2="426.2" y2="247.5"/>
@@ -16,20 +16,20 @@
   <line class="datum" x1="560" y1="75" x2="560" y2="225"/>
   <text class="datum-label" x="564" y="87">X0</text>
   <line class="arrow" x1="214.2" y1="402.25" x2="214.2" y2="362.25"/>
-  <text class="label" x="20" y="422.25">1. in by Y at X−.972</text>
+  <text class="label" x="20" y="422.25">1. in by Y at X−.9720</text>
   <line class="arrow" x1="564.2" y1="392.25" x2="624.2" y2="392.25"/>
-  <text class="label" x="564.2" y="410.25">2. feed +X to X−.452</text>
-  <text class="label" x="30" y="60">head's 3-jaw on the 1/2 in stub,</text>
-  <text class="label" x="30" y="76">jaw faces 2.25 from the nose</text>
-  <line class="leader" x1="192.5" y1="80" x2="192.5" y2="97.5"/>
-  <circle class="leader-dot" cx="192.5" cy="97.5" r="2"/>
-  <text class="label" x="300" y="60">rear face's place X−.892, the cut's end X−.452</text>
+  <text class="label" x="564.2" y="410.25">2. feed +X to X−.4520</text>
+  <text class="label" x="20" y="520">head's 3-jaw on the 1/2 in stub,</text>
+  <text class="label" x="20" y="536">jaw faces 2.25 from the nose</text>
+  <line class="leader" x1="147.5" y1="506" x2="147.5" y2="330"/>
+  <circle class="leader-dot" cx="147.5" cy="330" r="2"/>
+  <text class="label" x="300" y="60">rear face's place X−.8920, the cut's end X−.4520</text>
   <line class="leader" x1="426.2" y1="64" x2="426.2" y2="108"/>
   <circle class="leader-dot" cx="426.2" cy="108" r="2"/>
-  <text class="label" x="560" y="110">tailstock centre in the</text>
-  <text class="label" x="560" y="126">nose bore's mouth</text>
-  <line class="leader" x1="620" y1="130" x2="620" y2="162"/>
-  <circle class="leader-dot" cx="620" cy="162" r="2"/>
+  <text class="label" x="590" y="40">tailstock centre in the</text>
+  <text class="label" x="590" y="56">nose bore's mouth</text>
+  <line class="leader" x1="620" y1="60" x2="620" y2="154.5"/>
+  <circle class="leader-dot" cx="620" cy="154.5" r="2"/>
   <text class="label" x="560" y="470">32DP #8 cutter, Ø2-1/4,</text>
   <text class="label" x="560" y="486">on the 1 in stub arbor</text>
   <line class="leader" x1="558" y1="482" x2="534.2" y2="489.25"/>

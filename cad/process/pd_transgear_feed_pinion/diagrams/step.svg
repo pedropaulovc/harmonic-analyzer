@@ -7,7 +7,7 @@
   <rect class="part-kept" x="260.84" y="137" width="78.32" height="89.25"/>
   <rect class="fixture-plate" x="520" y="226.25" width="87.5" height="133.75"/>
   <line class="hidden" x1="520" y1="260" x2="607.5" y2="260"/>
-  <path class="clamp" d="M352.48 225.25L420 196.25L425 200.25"/>
+  <path class="leader" d="M352.48 225.25L420 196.25L425 200.25"/>
   <rect class="clamp" x="420" y="166.25" width="70" height="34"/>
   <text class="label" x="470" y="60">.535 stack: .135 + .400, wrung</text>
   <line class="leader" x1="560" y1="64" x2="560" y2="226.25"/>

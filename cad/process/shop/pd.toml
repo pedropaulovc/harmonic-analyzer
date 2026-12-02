@@ -602,6 +602,18 @@ material = "lathe-1018-cold-finished"
 sfm = 30
 feed = "tailstock quill by hand, slow and steady; withdraw with the spindle running"
 fluid = "ream"
+# The D-flat, milled on the PM-30MV after the lathe setups: a plan has one
+# material_key, so common.toml's 1/4 in end mill row in 1018 CF
+# (endmill-carbide-3fl-1-4-1018-cf, 2800 rpm, .0017 in/tooth) is repeated
+# under the lathe plans' key, as lathe.toml repeats the 1/8 in one.
+[settings.endmill-carbide-3fl-1-4-lathe-1018]
+fluid = "mill"
+tool = "endmill-carbide-3fl-1-4"
+material = "lathe-1018-cold-finished"
+rpm = 2800
+chip_load_mm_per_tooth = 0.04318  # .0017 in; 2800 × 3 × .0017 = 14.3 in/min
+flutes = 3
+feed_unit = "in/min"
 
 # --- TEMPORARY: gear-cutting rows for shop/gears.toml (PR #4030) -------------
 # gears.toml is not on main yet (#4030 under review). These two rows render
