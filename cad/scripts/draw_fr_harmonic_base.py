@@ -6,10 +6,11 @@ and manufacturing notes;
 sheet/template and export behavior lives in ``_drawing_common``.
 Dimension import and curation live in ``_drawing_dimension_import``.
 
-The base is a stepped gray-iron frame: a raised black deck stands 3.0 proud of
-a green land on the pad, four column sockets open on that land, and eighteen
-through-tapped hardware seats retain their original stations and threads.
-The casting is cored from below by a ribbed pocket with retained socket bosses
+The base is a stepped frame welded from seven 1018 pieces (owner rulings
+#3891 Q19 A and Q23; sheet 6 names them): a raised black deck stands .12
+proud of a green land on the pad, four column sockets open on that land, and
+eighteen through-tapped hardware seats retain their original stations and
+threads. A ribbed pocket below the deck carries the socket bosses
 and cross-tap lugs. The plate is 457 mm long, so the package runs 1:4 except
 the pictorial isometric (1:6) and the underside section and lug layout (1:2).
 Four sheets define the exterior, holes and sockets, pocket and ribs, and lug
@@ -65,6 +66,7 @@ from _drawing_hidden_sketches import (
     curate_view_dimensions as curate_hidden_owner_dimensions,
 )
 from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_precision
+from _drawing_leader_notes import add_leader_note
 from _drawing_leaders import set_near_side_diameter
 from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
@@ -72,6 +74,8 @@ from _drawing_sections import create_section_view
 from _drawing_sheets import create_blank_drawing_sheets
 from _drawing_tables import create_view_theoretical_datum, insert_hole_table, merged_rows
 from _drawing_view_display import set_hidden_lines_removed
+from _drawing_weld import CONTOUR_FLAT, WeldSide, add_weld_symbol
+from _general_table import add_note_block, anchor_note, insert_general_table
 from _gtol_face_resolve import resolve_faces
 from _hole_callout_thread_class import omit_title_block_thread_class
 from _inch_fraction import inch_fraction
@@ -80,6 +84,8 @@ from _paths import CAD_ROOT
 from _session import run_build
 from _surface_finish import surface_finish_by_key
 from _title_block_units import LENGTH_UNITS
+from _transgear_zone_line import require_placed, sketch_lines
+from _weld_notes import WELD_NOTES
 import _telemetry
 from build_fr_harmonic_base import (
     BASE_CROSS_TAP_DRILL_DIA,
@@ -121,6 +127,13 @@ from fr_frame_cross_screw import NEAR_WALL_CLEARANCE_DIAMETER
 from fr_harmonic_base_notes import (
     SOCKET_FLOOR_CORNER_TEXT,
     SPOTFACE_FLOOR_CORNER_TEXT,
+    WELD_FILLET_SIZE,
+    WELD_GROOVE_DEPTH,
+    WELD_JOINT_COUNTS,
+    WELD_W1_GROOVE_DEPTH,
+    WELDMENT_ITEMS,
+    WELDMENT_TABLE_HEADER,
+    WELDMENT_TABLE_TITLE,
 )
 from fr_harmonic_base_spec import (
     BOTTOM_FRONT_Z,
@@ -130,6 +143,7 @@ from fr_harmonic_base_spec import (
     COLUMN_SOCKET_XZ,
     COLUMN_X,
     CROSS_RIB_CENTER_X,
+    DECK_HALF_X,
     DECK_RISE,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
@@ -139,7 +153,12 @@ from fr_harmonic_base_spec import (
     PART_SURFACE_FINISHES,
     PIVOT_SEAT_DIMENSIONS,
     STACK_HEIGHT,
+    LONG_RIB_CENTER_Z,
+    POCKET_CEILING_Y,
     POCKET_HALF_X,
+    POCKET_HALF_Z,
+    RIB_RELIEF,
+    RIB_THICKNESS,
     UNIT,
     socket_bore_finish_key,
 )
@@ -162,7 +181,9 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (1.0, 4.0)
 VIEW_SCALE = SHEET_SCALE[0] / SHEET_SCALE[1]
 # Sheet 5 carries the front cross-tap elevation alone (see HOLE_SIDE_CENTER).
-SHEET_NAMES = ("GEOMETRY", "HOLES-SOCKETS", "UNDERSIDE", "UNDERSIDE-LUGS", "CROSS-TAPS")
+SHEET_NAMES = (
+    "GEOMETRY", "HOLES-SOCKETS", "UNDERSIDE", "UNDERSIDE-LUGS", "CROSS-TAPS", "WELDMENT",
+)
 CROSS_TAP_SHEET_SCALE = (1.0, 2.0)
 # Its sheet scale is the view's, so the label names the view and nothing else
 # (rule 9: a scale prints only where it differs from the sheet's).
@@ -1325,6 +1346,7 @@ FIRST_SHEET_VIEWS = (
     (SHEET_NAMES[2], "*Bottom"),
     (SHEET_NAMES[3], "*Bottom"),
     (SHEET_NAMES[4], "*Front"),
+    (SHEET_NAMES[5], "*Bottom"),
 )
 TAPPED_HOLE_NOTES = len(DECK_TAPPED_SEAT_FEATURES) * len(FIRST_SHEET_VIEWS)
 TABLE_HOLES = tuple(hole for hole in ALL_HOLES if hole not in TRANSFER_HOLES)
@@ -1486,6 +1508,38 @@ UNDERSIDE_LUGS_KEEP = {
 # sheet's, and the LUG BOTTOMS pointer that deferred to section B-B).
 LUGS_NOTE = "BOTTOM VIEW"
 LUGS_NOTE_XY = (0.140, 0.062)
+
+# Sheet 6 (WELDMENT), owner ruling Q23 (#3891): one drawing for the
+# weldment, the pieces as items.  The underside at the sheet's 1:4, the
+# front elevation over it (third angle: the bottom view under the front),
+# each spanning x 0.068-0.182; the item table and the weld note right of
+# them, over the title block.
+WELDMENT_BOTTOM_CENTER = (0.125, 0.150)
+WELDMENT_FRONT_CENTER = (0.125, 0.228)
+WELDMENT_BOTTOM_NOTE_XY = (0.110, 0.080)
+WELD_SEAM_LINE_STYLE = 2
+WELD_SEAM_LINE_WEIGHT = 0
+# The rib seam W4 points at: the long rib's north side between the west end
+# bar's seam and the cross rib, as model -X distances (mm).
+WELD_W4_SEAM_X = (150.0, 40.0)
+# The item balloons (the ITEMS table's numbers): each tip on its piece's
+# underside (model mm; the plate seen in the pocket ceiling, the ribs on
+# their relieved bottoms), each balloon in a margin beside the view.
+WELDMENT_BALLOONS: tuple[tuple[str, tuple[float, float, float], tuple[float, float]], ...] = (
+    ("1", (-60.0, POCKET_CEILING_Y, 60.0), (0.035, 0.200)),
+    ("2", (-220.0, 0.0, -60.0), (0.035, 0.120)),
+    ("3", (0.0, 0.0, -134.0), (0.095, 0.095)),
+    ("4", (-120.0, RIB_RELIEF, 0.0), (0.035, 0.160)),
+    ("5", (CROSS_RIB_CENTER_X, RIB_RELIEF, -60.0), (0.150, 0.095)),
+)
+_SW_BALLOON_CIRCULAR = 1  # swBalloonStyle_e.swBS_Circular
+_SW_BALLOON_FIT_2_CHARS = 2  # swBalloonFit_e
+WELD_W1_SYMBOL_XY = (0.200, 0.200)
+WELD_W4_SYMBOL_XY = (0.200, 0.110)
+WELD_W2_SYMBOL_XY = (0.060, 0.255)
+WELD_W3_SYMBOL_XY = (0.195, 0.255)
+WELDMENT_TABLE_TOP_LEFT = (0.240, 0.262)
+WELD_NOTE_XY = (0.240, 0.175)
 
 
 _SW_NOTE = 6  # swAnnotationType_e.swNote
@@ -1912,6 +1966,126 @@ def _visible_hole_table_entities(
     )
 
 
+def _weldment_sheet(adapter: Any, ddoc: Any) -> None:
+    """Sheet 6: the weldment (owner ruling Q23, #3891).
+
+    The underside carries the item balloons, the deck plate's end seams (W1)
+    and a rib's seam (W4); the front elevation over it carries the plate-to-
+    wall (W2) and wall-to-end-bar (W3) seams; the item table and the weld
+    note stand right of the views.  No dimension is imported here.
+    """
+    if not ddoc.ActivateSheet(SHEET_NAMES[5]):
+        raise RuntimeError("failed to activate harmonic-base weldment sheet")
+    # The underside first: SolidWorks hangs the tapped-hole notes on the
+    # sheet's first view (FIRST_SHEET_VIEWS).
+    bottom = place_view(
+        adapter, str(SOURCE), "*Bottom", *WELDMENT_BOTTOM_CENTER, scale=SHEET_SCALE
+    )
+    front = place_view(
+        adapter, str(SOURCE), "*Front", *WELDMENT_FRONT_CENTER, scale=SHEET_SCALE
+    )
+    set_hidden_lines_removed(adapter, bottom)
+    set_hidden_lines_removed(adapter, front)
+
+    def sheet(view: Any, x: float, y: float, z: float, label: str) -> tuple[float, float]:
+        point = model_point_in_view(
+            adapter, view, (x / 1000.0, y / 1000.0, z / 1000.0), label=label,
+        )
+        return (float(point[0]), float(point[1]))
+
+    font = {"style": WELD_SEAM_LINE_STYLE, "width": WELD_SEAM_LINE_WEIGHT}
+    # The deck plate's east end on its end bar, seen in the pocket ceiling
+    # rearward of the long rib (W1), and the long rib's rear side on the
+    # plate (W4), west of the cross rib.
+    rib_side = LONG_RIB_CENTER_Z + RIB_THICKNESS / 2.0
+    bottom_lines = {
+        "W1 east": (
+            sheet(bottom, DECK_HALF_X, POCKET_CEILING_Y, rib_side, "W1 seam south end"),
+            sheet(bottom, DECK_HALF_X, POCKET_CEILING_Y, POCKET_HALF_Z, "W1 seam north end"),
+        ),
+        "W4 long rib": (
+            sheet(bottom, -WELD_W4_SEAM_X[0], POCKET_CEILING_Y, rib_side, "W4 seam west end"),
+            sheet(bottom, -WELD_W4_SEAM_X[1], POCKET_CEILING_Y, rib_side, "W4 seam east end"),
+        ),
+    }
+    # On the front face: the plate's edge on the long wall (W2) between the
+    # end bars, and at each end bar the wall's end (W3) under the plate's
+    # end (W1).
+    front_lines = {
+        "W2": (
+            sheet(front, -DECK_HALF_X, POCKET_CEILING_Y, 0.0, "W2 seam west end"),
+            sheet(front, DECK_HALF_X, POCKET_CEILING_Y, 0.0, "W2 seam east end"),
+        ),
+    }
+    for sx, end in ((1.0, "east"), (-1.0, "west")):
+        front_lines[f"W3 {end}"] = (
+            sheet(front, sx * DECK_HALF_X, 0.0, 0.0, f"W3 {end} seam foot"),
+            sheet(front, sx * DECK_HALF_X, POCKET_CEILING_Y, 0.0, f"W3 {end} seam top"),
+        )
+        front_lines[f"W1 {end}"] = (
+            sheet(front, sx * DECK_HALF_X, POCKET_CEILING_Y, 0.0, f"W1 {end} seam foot"),
+            sheet(front, sx * DECK_HALF_X, GREEN_TOP, 0.0, f"W1 {end} seam top"),
+        )
+    seams = {
+        **sketch_lines(adapter, bottom, bottom_lines, label="weldment seam", **font),
+        **sketch_lines(adapter, front, front_lines, label="weldment seam", **font),
+    }
+    rebuild_drawing(adapter, label="weldment seams")
+    require_placed(adapter, seams, label="weldment seam", stage="drawn", **font)
+
+    # The item balloons, each on its piece's underside, from the margins.
+    for item, (x, y, z), text_xy in WELDMENT_BALLOONS:
+        note = _early_bound(
+            add_leader_note(
+                adapter,
+                item,
+                text_xy=text_xy,
+                attach_xy=sheet(bottom, x, y, z, f"item {item}"),
+                label=f"weldment item {item}",
+                view=bottom,
+            ),
+            "INote",
+        )
+        if not note.SetBalloon(_SW_BALLOON_CIRCULAR, _SW_BALLOON_FIT_2_CHARS):
+            raise RuntimeError(f"weldment item {item}: balloon style refused")
+    rebuild_drawing(adapter, label="weldment balloons")
+
+    symbols = (
+        (bottom, "W1 east", WELD_W1_SYMBOL_XY,
+         WeldSide(WELD_W1_GROOVE_DEPTH, "GBVL"), "W1", "deck plate end joint W1"),
+        (bottom, "W4 long rib", WELD_W4_SYMBOL_XY,
+         WeldSide(WELD_FILLET_SIZE, "FILL"), "W4", "rib joint W4"),
+        (front, "W2", WELD_W2_SYMBOL_XY,
+         WeldSide(WELD_GROOVE_DEPTH, "GBVL", CONTOUR_FLAT), "W2", "plate edge joint W2"),
+        (front, "W3 east", WELD_W3_SYMBOL_XY,
+         WeldSide(WELD_GROOVE_DEPTH, "GBVL", CONTOUR_FLAT), "W3", "wall end joint W3"),
+    )
+    for view, seam, symbol_xy, arrow_side, joint, label in symbols:
+        add_weld_symbol(
+            adapter, view,
+            entity=seams[seam].segment,
+            interface="ISketchSegment",
+            symbol_xy=symbol_xy,
+            arrow_side=arrow_side,
+            other_side=None,
+            all_around=False,
+            tail=WELD_JOINT_COUNTS[joint],
+            label=label,
+        )
+
+    insert_general_table(
+        adapter,
+        title=WELDMENT_TABLE_TITLE,
+        header=WELDMENT_TABLE_HEADER,
+        rows=WELDMENT_ITEMS,
+        top_left=WELDMENT_TABLE_TOP_LEFT,
+        label="weldment items",
+    )
+    weld_note = add_note_block(adapter, WELD_NOTES, WELD_NOTE_XY, label="weld note")
+    anchor_note(adapter, weld_note, WELD_NOTE_XY, label="weld note")
+    add_note(adapter, "BOTTOM VIEW", *WELDMENT_BOTTOM_NOTE_XY)
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -1959,7 +2133,7 @@ def build(adapter: Any) -> dict[str, str]:
             0: "Harmonic Base Manufacturing Drawing",
             1: "Harmonic Analyzer hobby-machinist book drawing",
             2: "Harmonic Analyzer Project",
-            3: "harmonic base; stepped; gray-iron frame",
+            3: "harmonic base; stepped; welded 1018 frame",
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
@@ -2485,6 +2659,8 @@ def build(adapter: Any) -> dict[str, str]:
     # Under the two cross-tap baselines' outer row, clear of the 16.756 text.
     add_note(adapter, CROSS_TAP_VIEW_LABEL, *HOLE_SIDE_LABEL_XY)
 
+    _weldment_sheet(adapter, ddoc)
+
     # drawing-simplicity-policy.md `How the repository implements the guidelines`'s proof obligation, now that no sheet code writes places:
     # every imported dimension must still print what its PART authored. A
     # silent fallback to the drawing document's two places would ask the shop
@@ -2541,6 +2717,7 @@ def build(adapter: Any) -> dict[str, str]:
             **dict.fromkeys(SHEET_NAMES[:3], SHEET_SCALE),
             SHEET_NAMES[3]: LUGS_SCALE,
             SHEET_NAMES[4]: CROSS_TAP_SHEET_SCALE,
+            SHEET_NAMES[5]: SHEET_SCALE,
         },
         redundant_note_substrings=FINAL_SHEET_REMOVED_NOTES,
         expected_redundant_notes=TAPPED_HOLE_NOTES,

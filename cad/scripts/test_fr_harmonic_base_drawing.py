@@ -88,7 +88,9 @@ def test_material_queries_distinguish_skin_ribs_walls_fillets_and_transfer_bound
         (0.0, spec.STACK_HEIGHT),
     )
     left_face = spec.CROSS_RIB_CENTER_X - spec.RIB_THICKNESS / 2.0
-    beside_junction = (left_face - 1.0, spec.RIB_THICKNESS / 2.0 + 1.0)
+    beside_junction = (
+        left_face - 1.0, spec.LONG_RIB_CENTER_Z + spec.RIB_THICKNESS / 2.0 + 1.0
+    )
     assert fasteners.retained_material_segments_mm(
         *beside_junction, fillet_radius_mm=0.0,
     ) == ((0.0, spec.POCKET_SKIN),)
@@ -116,7 +118,7 @@ def test_material_query_rejects_nonfinite_or_outside_deck_stations(xz) -> None:
         fr_harmonic_base_fasteners.retained_material_segments_mm(*xz)
 
 
-@pytest.mark.parametrize("radius", (-0.01, 6.01, math.nan, math.inf))
+@pytest.mark.parametrize("radius", (-0.01, 6.61, math.nan, math.inf))
 def test_material_query_rejects_radius_outside_the_printed_max(radius) -> None:
     with pytest.raises(ValueError):
         fr_harmonic_base_fasteners.retained_material_segments_mm(100.0, 50.0, fillet_radius_mm=radius)
@@ -1622,7 +1624,12 @@ def test_retained_volume_refuses_overlaps_and_subtracts_earlier_rib_metal() -> N
     shared = part.hanging_volume((on_rib,), (part.LONG_RIB_SHAPE,), bottom)
     assert alone == pytest.approx(math.pi * 64.0 * (part.POCKET_CEILING_Y - bottom), rel=1e-6)
     half_rib = fr_harmonic_base_spec.RIB_THICKNESS / 2.0
-    chord = 2.0 * (half_rib * math.sqrt(64.0 - half_rib**2) + 64.0 * math.asin(half_rib / 8.0))
+    centre_z = fr_harmonic_base_spec.LONG_RIB_CENTER_Z
+
+    def strip(t: float) -> float:
+        return t * math.sqrt(64.0 - t**2) + 64.0 * math.asin(t / 8.0)
+
+    chord = strip(centre_z + half_rib) - strip(centre_z - half_rib)
     assert alone - shared == pytest.approx(chord * (part.POCKET_CEILING_Y - bottom), rel=1e-6)
 
 
@@ -1631,7 +1638,7 @@ def test_through_cut_volume_integrates_skin_full_rib_and_half_rib_without_drill_
     area = math.pi * (part.FOOT_SCREW_HOLE_DIA / 2.0) ** 2
     skin = part.STACK_HEIGHT - part.POCKET_CEILING_Y
     rib = part.STACK_HEIGHT - part.RIB_RELIEF
-    edge = fr_harmonic_base_spec.RIB_THICKNESS / 2.0
+    edge = fr_harmonic_base_spec.LONG_RIB_CENTER_Z + fr_harmonic_base_spec.RIB_THICKNESS / 2.0
     for xz, depth in (((100.0, 50.0), skin), ((100.0, 0.0), rib), ((100.0, edge), (skin + rib) / 2.0)):
         assert part._through_holes_volume_mm3(seat, (xz,)) == pytest.approx(area * depth, rel=2e-4)
     combined = part._through_holes_volume_mm3(seat, ((100.0, 50.0), (100.0, edge)))
@@ -1687,7 +1694,7 @@ def test_shifted_cross_rib_volume_and_all_eighteen_skin_only_cut_footprints() ->
         2.0 * spec.POCKET_HALF_Z * spec.RIB_THICKNESS - spec.RIB_THICKNESS**2
     ) * (spec.POCKET_CEILING_Y - spec.RIB_RELIEF)
     assert cross_volume == pytest.approx(expected_cross)
-    assert cross_volume == pytest.approx(83003.1666)
+    assert cross_volume == pytest.approx(80960.1914)
 
 
 def test_spotface_depth_is_a_plain_counted_control_under_one_callout() -> None:
@@ -1708,3 +1715,86 @@ def test_spotface_depth_is_a_plain_counted_control_under_one_callout() -> None:
         "SpotFaceDia": "FLOOR CORNER R.010 MAX\nSEATS MHA-FR-VN-53"
     }
     assert sheet.SECTION_KEEP["SpotFaceDepth"][0] <= 0.3845
+
+
+def test_weldment_sheet_states_items_joints_and_note_inside_the_frame() -> None:
+    # Owner rulings #3891: Q19 A a welded box of seven 1018 pieces, Q23 one
+    # drawing with the pieces as items, AWS A2.4 symbols and a weld note.
+    import ast
+    import inspect
+
+    import _weld_notes
+    import draw_fr_harmonic_base as sheet
+    import fr_harmonic_base_notes as notes
+
+    spec = fr_harmonic_base_spec
+    assert sheet.SHEET_NAMES[5] == "WELDMENT"
+    assert sheet.FIRST_SHEET_VIEWS[-1] == ("WELDMENT", "*Bottom")
+    assert sum(int(row[1]) for row in notes.WELDMENT_ITEMS) == 7
+    assert all(row[3].count(" X ") == 2 for row in notes.WELDMENT_ITEMS)
+    assert [row[0] for row in notes.WELDMENT_ITEMS] == [
+        item for item, _tip, _text in sheet.WELDMENT_BALLOONS
+    ]
+    assert set(notes.WELD_JOINT_COUNTS) == {"W1", "W2", "W3", "W4"}
+    # W1's 3/8 groove stays inside the plate edge's contact under the step.
+    assert 0.375 * 25.4 <= spec.GREEN_SKIN
+    assert "AFTER WELDING AND STRESS RELIEF" in _weld_notes.WELD_NOTES
+    # Each balloon's tip stands on its own piece's underside.
+    plate, end_bar, wall, long_rib, cross_rib = (
+        tip for _item, tip, _text in sheet.WELDMENT_BALLOONS
+    )
+    assert plate[1] == spec.POCKET_CEILING_Y and abs(plate[0]) < spec.DECK_HALF_X
+    assert abs(plate[2] - spec.LONG_RIB_CENTER_Z) > spec.RIB_THICKNESS / 2.0
+    assert end_bar[1] == wall[1] == 0.0
+    assert spec.POCKET_HALF_X < abs(end_bar[0]) < spec.BOTTOM_LENGTH / 2.0
+    assert spec.POCKET_HALF_Z < abs(wall[2]) < spec.BOTTOM_WIDTH / 2.0
+    assert abs(wall[0]) < spec.DECK_HALF_X
+    assert long_rib[1] == cross_rib[1] == spec.RIB_RELIEF
+    assert abs(long_rib[2] - spec.LONG_RIB_CENTER_Z) < spec.RIB_THICKNESS / 2.0
+    assert abs(cross_rib[0] - spec.CROSS_RIB_CENTER_X) < spec.RIB_THICKNESS / 2.0
+    points = {
+        **{f"balloon {item}": text for item, _tip, text in sheet.WELDMENT_BALLOONS},
+        "W1": sheet.WELD_W1_SYMBOL_XY,
+        "W2": sheet.WELD_W2_SYMBOL_XY,
+        "W3": sheet.WELD_W3_SYMBOL_XY,
+        "W4": sheet.WELD_W4_SYMBOL_XY,
+        "table": sheet.WELDMENT_TABLE_TOP_LEFT,
+        "note": sheet.WELD_NOTE_XY,
+        "label": sheet.WELDMENT_BOTTOM_NOTE_XY,
+    }
+    for label, (x, y) in points.items():
+        assert 0.015 <= x <= 0.4168 and 0.015 <= y <= 0.2644, label
+        assert not (x >= _TITLE_BLOCK_M[0] and y <= _TITLE_BLOCK_M[3]), label
+    # The sheet draws one symbol per joint, on its own seam.
+    source = inspect.getsource(sheet._weldment_sheet)
+    joints = {
+        node.value
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Constant) and node.value in notes.WELD_JOINT_COUNTS
+    }
+    assert joints == set(notes.WELD_JOINT_COUNTS)
+
+
+def test_as_welded_dimensions_carry_the_band_and_the_pocket_depth_does_not() -> None:
+    import inspect
+
+    spec = fr_harmonic_base_spec
+    assert spec.AS_WELDED_BAND_MM == pytest.approx(0.03 * 25.4)
+    welded = {
+        name for names in spec.AS_WELDED_DIMENSIONS.values() for name in names
+    }
+    assert {"PocketLen", "PocketWid", "LongRibY", "CrossRibX", "RibRelief"} <= welded
+    # The underside is faced to the pocket depth, so it keeps the title block;
+    # the rib's bar size and the bosses' milled diameter are not welded ends.
+    assert not {"PocketDepth", "LongRibThickness", "SocketBossDia"} & welded
+    source = inspect.getsource(part.build)
+    assert "AS_WELDED_DIMENSIONS.items()" in source
+    assert "AS_WELDED_BAND_MM" in source
+    # Every import-time proof that mixes a milled-before-welding outline
+    # with a feature machined after it charges the as-welded band.
+    assert part.CROSS_TAP_BACKING_MARGINS == part.cross_tap_backing_margins_mm(
+        spec.AS_WELDED_BAND_MM
+    )
+    assert min(part.CROSS_TAP_BACKING_MARGINS.values()) > 0.0
+    assert spec.RIB_THICKNESS == pytest.approx(0.38 * 25.4)
+    assert spec.POCKET_CORNER_FILLET_R == pytest.approx(0.26 * 25.4)

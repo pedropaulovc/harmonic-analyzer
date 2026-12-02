@@ -1,7 +1,9 @@
 r"""Reproduction script: harmonic analyzer base (book ch. 6 / legacy part).
 
-The native part is the stepped, raised-rim gray-iron base defined by
-``fr_harmonic_base_spec``. Its flange, pad and deck share centred X/Z axes;
+The native part is the stepped base defined by ``fr_harmonic_base_spec``,
+welded from seven 1018 pieces (owner rulings #3891: Q19 A a welded box, Q23
+one drawing with the pieces as items); the model is the single finished
+body. Its flange, pad and deck share centred X/Z axes;
 the column sockets set the pad width and its finished deck lands.
 
 Top-face seats include the cone-swing pivot/lock/stop taps, the parked
@@ -12,14 +14,14 @@ world coordinates are copied into the native Hole Wizard cuts.
 
 Black deck and underside pocket (user ruling 2026-10-09, ch30 p002/p003/p006
 and ch26 p.71 photos): the black panel is a machined pad DECK_RISE proud of
-the green casting top, which carries the four column sockets on its land;
-underneath, one cored pocket inside a perimeter wall, crossed by two relieved
-ribs, full-height socket bosses and the retained frame cross-tap lugs.
+the green land, which carries the four column sockets; underneath, one
+pocket inside a perimeter wall, crossed by two relieved ribs, full-height
+socket bosses and the retained frame cross-tap lugs.
 
 Finishing (chamfer external, fillet internal; legacy 1/8-1/16 sizes): rounded
 full-height plan corners, C1.59 x 45 breaks on both plates' exposed top rims
 and the underside rim, a C0.79 break on the deck, the R0.50 pad-to-flange
-root fillet note 1 caps, and casting fillets on the pocket's reentrant
+root fillet note 1 caps, and milled corner radii on the pocket's reentrant
 junctions (ch06/ch30 photos: every exposed plate edge reads softened).
 
 Dimensions: cad/DIMENSIONS.md "Chapter 6" (annotated footprint, legacy
@@ -70,7 +72,10 @@ from _sketch_chains import define_rectilinear_chain
 from _sketch_circle import define_circle
 from _drawing_precision import _named_dimension, apply_drawing_precision
 from _drawing_marks import apply_drawing_properties, clear_dimensions_for_drawing, mark_dimensions_for_drawing
-from _drawing_tolerances import set_dimension_bilateral_tolerance
+from _drawing_tolerances import (
+    set_dimension_bilateral_tolerance,
+    set_dimension_symmetric_tolerance,
+)
 from _drawing_prefix import set_dimension_prefix
 from _holes import (
     DRILL_POINT_H,
@@ -83,6 +88,8 @@ from _fit_deviations import deviations
 from _gtol_face_resolve import resolve_faces
 from _part_pmi import author_part_pmi
 from fr_harmonic_base_spec import (
+    AS_WELDED_BAND_MM,
+    AS_WELDED_DIMENSIONS,
     BOTTOM_LENGTH,
     BOTTOM_THICKNESS,
     BOTTOM_WIDTH,
@@ -105,6 +112,7 @@ from fr_harmonic_base_spec import (
     DRAWING_PRECISION,
     GREEN_TOP,
     LINEAR_BAND_MM,
+    LONG_RIB_CENTER_Z,
     MM_PER_IN,
     PART_SURFACE_FINISHES,
     PIVOT_SEAT_DIMENSIONS,
@@ -244,7 +252,7 @@ def _verify_named_dimension(adapter, full_name: str, expected_mm: float) -> None
 
 
 PART_NAME = "fr-harmonic-base"
-MATERIAL = "Gray Cast Iron"  # see _appearance.apply_material docstring
+MATERIAL = "Plain Carbon Steel"  # AISI 1018 bar, welded; see _appearance.apply_material
 
 # Plate nominals (BOTTOM_*/TOP_*) live in fr_harmonic_base_spec.
 # DIMENSIONS.md ch6 annotates 46 x 28 cm (18.1 x 11.0 in); length keeps legacy
@@ -563,16 +571,18 @@ if not (
     raise AssertionError("cross-tap lug must end inside the pocket wall")
 if CROSS_TAP_LUG_WALLS["past tip"] < 1.5 * _CROSS_TAP_MAJOR:
     raise AssertionError("cross-tap lug ends less than 1.5D past the drill tip")
-if min(CROSS_TAP_LUG_WALLS.values()) - 1.5 * _general_band_mm() < WALL_TARGET_MM:
+if min(CROSS_TAP_LUG_WALLS.values()) - 1.5 * AS_WELDED_BAND_MM < WALL_TARGET_MM:
     raise AssertionError("cross-tap nominal drill/lug wall allowance falls under .080")
 
 # The socket bosses: 1/2 x (boss - bore) of wall round each bore, and the
 # boss swallows the pocket's plan corner, so the pocket needs no corner radius.
+# The boss is milled on its end bar before welding, the bore after: the boss
+# outline stands off the bore by the as-welded band.
 SOCKET_BOSS_WALL = (SOCKET_BOSS_DIA - COLUMN_SOCKET_DIAMETER) / 2.0
 if (
     SOCKET_BOSS_WALL
     - (COLUMN_SOCKET_MATCH_BORE_MAX - COLUMN_SOCKET_DIAMETER) / 2.0
-    - _general_band_mm()
+    - AS_WELDED_BAND_MM
     < WALL_TARGET_MM
 ):
     raise AssertionError("socket boss wall thins under .080 at the worst case")
@@ -627,7 +637,9 @@ def cross_tap_backing_margins_mm(band_mm: float) -> dict[str, float]:
     }
 
 
-CROSS_TAP_BACKING_MARGINS = cross_tap_backing_margins_mm(_general_band_mm())
+# Every term at the as-welded band: the lug, the socket boss and the pocket
+# wall are milled before welding and the cross tap after it (#3891).
+CROSS_TAP_BACKING_MARGINS = cross_tap_backing_margins_mm(AS_WELDED_BAND_MM)
 if (
     CROSS_TAP_BACKING_MARGINS["lug/skin join"] <= 0.0
     or min(CROSS_TAP_BACKING_MARGINS.values()) < 0.0
@@ -651,7 +663,8 @@ def _rect(x_span: tuple[float, float], z_span: tuple[float, float]) -> PocketSha
 
 SOCKET_BOSS_SHAPES = tuple(_disc(xz, SOCKET_BOSS_DIA / 2.0) for xz in COLUMN_SOCKET_XZ)
 LONG_RIB_SHAPE = _rect(
-    (-RIB_HALF_LENGTH_X, RIB_HALF_LENGTH_X), (-RIB_THICKNESS / 2.0, RIB_THICKNESS / 2.0)
+    (-RIB_HALF_LENGTH_X, RIB_HALF_LENGTH_X),
+    (LONG_RIB_CENTER_Z - RIB_THICKNESS / 2.0, LONG_RIB_CENTER_Z + RIB_THICKNESS / 2.0),
 )
 CROSS_RIB_SHAPE = _rect(
     (CROSS_RIB_CENTER_X - RIB_THICKNESS / 2.0, CROSS_RIB_CENTER_X + RIB_THICKNESS / 2.0),
@@ -993,9 +1006,10 @@ def _pocket_corner_fillets(fillet_r: float) -> list[tuple[list[float], float, fl
     for sa in (-1.0, 1.0):
         for sb in (-1.0, 1.0):
             corners += [
-                (sa * POCKET_HALF_X, sb * half_rib, RIB_RELIEF, square),
+                (sa * POCKET_HALF_X, LONG_RIB_CENTER_Z + sb * half_rib, RIB_RELIEF, square),
                 (CROSS_RIB_CENTER_X + sa * half_rib, sb * POCKET_HALF_Z, RIB_RELIEF, square),
-                (CROSS_RIB_CENTER_X + sa * half_rib, sb * half_rib, RIB_RELIEF, square),
+                (CROSS_RIB_CENTER_X + sa * half_rib, LONG_RIB_CENTER_Z + sb * half_rib,
+                 RIB_RELIEF, square),
             ]
     for (x, z), lug in zip(COLUMN_SOCKET_XZ, CROSS_TAP_LUG_SHAPES, strict=True):
         lug_z = z - math.copysign(CROSS_TAP_LUG_LENGTH, z)
@@ -1104,13 +1118,13 @@ def _through_holes_volume_mm3(seat: HoleSpec, stations) -> float:
         xx, zz = x + dx, z + dz
         bottom = np.full(dz.shape, POCKET_CEILING_Y)
         bottom = np.where((np.abs(xx) >= POCKET_HALF_X) | (np.abs(zz) >= POCKET_HALF_Z), 0.0, bottom)
-        bottom = np.where((np.abs(xx - CROSS_RIB_CENTER_X) <= half) | (np.abs(zz) <= half), np.minimum(bottom, RIB_RELIEF), bottom)
+        bottom = np.where((np.abs(xx - CROSS_RIB_CENTER_X) <= half) | (np.abs(zz - LONG_RIB_CENTER_Z) <= half), np.minimum(bottom, RIB_RELIEF), bottom)
         for sx in (-1.0, 1.0):
             for sz in (-1.0, 1.0):
                 for cx, cz, ax, az in (
-                    (sx * POCKET_HALF_X, sz * half, -sx, sz),
+                    (sx * POCKET_HALF_X, LONG_RIB_CENTER_Z + sz * half, -sx, sz),
                     (CROSS_RIB_CENTER_X + sx * half, sz * POCKET_HALF_Z, sx, -sz),
-                    (CROSS_RIB_CENTER_X + sx * half, sz * half, sx, sz),
+                    (CROSS_RIB_CENTER_X + sx * half, LONG_RIB_CENTER_Z + sz * half, sx, sz),
                 ):
                     u, v = (xx - cx) * ax, (zz - cz) * az
                     patch = (u >= 0) & (u <= fillet) & (v >= 0) & (v <= fillet) & (
@@ -1649,6 +1663,7 @@ def build(adapter) -> dict[str, str]:
         adapter, "PocketDepth", '"BottomThickness" + "TopThickness" - "PocketSkin"'
     )
     set_global(adapter, "RibThickness", f"{RIB_THICKNESS}mm")
+    set_global(adapter, "LongRibCenterZ", f"{LONG_RIB_CENTER_Z}mm")
     set_global(adapter, "CrossRibCenterX", f"{CROSS_RIB_CENTER_X}mm")
     set_global(adapter, "RibRelief", f"{RIB_RELIEF}mm")
     set_global(adapter, "SocketBossDia", f"{SOCKET_BOSS_DIA}mm")
@@ -1936,18 +1951,19 @@ def build(adapter) -> dict[str, str]:
         dims.record(location[1], location_drives[1])
 
     # Full-span ribs relieved RIB_RELIEF above bench, ending mid-wall (start
-    # offset equals relief). NW corner located from X0 Y0; CrossRib translates
-    # by CrossRibCenterX.
+    # offset equals relief). NW corner located from X0 Y0; LongRib stands
+    # LongRibCenterZ rearward of the centre plane, CrossRib translates by
+    # CrossRibCenterX.
     for tag, rib_shape, label, names, drives, location_drives in (
         (
             "LongRib",
             LONG_RIB_SHAPE,
-            "long rib (z = 0)",
+            f"long rib (z = {LONG_RIB_CENTER_Z:g})",
             ("LongRibLength", "LongRibThickness"),
             ('"TopLength" - "PocketWall"', '"RibThickness"'),
             (
                 '("BottomLength" - ("TopLength" - "PocketWall")) / 2',
-                '("BottomWidth" - "RibThickness") / 2',
+                '("BottomWidth" - "RibThickness") / 2 - "LongRibCenterZ"',
             ),
         ),
         (
@@ -2819,8 +2835,19 @@ def build(adapter) -> dict[str, str]:
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
     # Decimal places and explicit bands are authored here and read back by the
     # drawing (drawing-simplicity-policy.md). Spotface depth may run deep,
-    # never shallow (or the screw head rocks on an unfaced ring).
+    # never shallow (or the screw head rocks on an unfaced ring). Every
+    # dimension the welding can move carries the as-welded band (#3891).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
+    for feature_name, dimension_names in AS_WELDED_DIMENSIONS.items():
+        for dimension_name in dimension_names:
+            set_dimension_symmetric_tolerance(
+                adapter,
+                feature_name,
+                dimension_name,
+                AS_WELDED_BAND_MM,
+                places=DRAWING_PRECISION[feature_name][dimension_name],
+                display_unit=UNIT,
+            )
     # Tolerances print in the sheet's inch at the nominal's places: in mm a
     # .002 band needs four (0.0508), which printed ".483 +-.0020".
     set_dimension_bilateral_tolerance(

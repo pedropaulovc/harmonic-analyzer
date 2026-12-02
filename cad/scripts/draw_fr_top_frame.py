@@ -89,6 +89,7 @@ from _drawing_tables import create_view_theoretical_datum, insert_hole_table
 from _drawing_view_display import set_hidden_lines_removed
 from _gtol_face_resolve import resolve_faces
 from _general_table import add_note_block, anchor_note, insert_general_table
+from _weld_notes import WELD_NOTES
 from _drawing_weld import CONTOUR_FLAT, WeldSide, add_weld_symbol
 from _layout_audit import display_box, estimated_text_runs
 from fr_frame_cross_screw import NEAR_WALL_CLEARANCE_DIAMETER
@@ -195,7 +196,6 @@ from fr_top_frame_spec import (
     WELD_FILLET_SIZE,
     WELD_GROOVE_DEPTH,
     WELD_JOINT_COUNTS,
-    WELD_NOTES,
     WELDMENT_ITEMS,
     WELDMENT_TABLE_HEADER,
     WELDMENT_TABLE_TITLE,
@@ -531,7 +531,7 @@ CROSS_CLEARANCE_PRECISION = {"hw-diam": 3}
 _BLIND_DEPTH_TOKENS = re.compile(r"<HOLE-DEPTH>\s*<hw-depth>")
 # The mate and the far-wall-only requirement belong on the native cross-tap
 # leader (drawing-guidelines.md rule 7), not in a detached section note.  The
-# near casting wall is the #10 close clearance (owner ruling 2026-11-05),
+# near boss wall is the #10 close clearance (owner ruling 2026-11-05),
 # called out on its own, so the thread is the far wall's only; its
 # print-worst engagement is build_fr_top_frame's
 # TOP_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT.  The native count is the two taps
@@ -682,7 +682,7 @@ HUB_SECTION_CAPTION_XY = (0.330, 0.178)
 # 40d9d030e render).  The thread length nests inside the 21.0 and shares its
 # spot-face extension line: it stands nearer the rail top with its text out
 # LEFT, the 21.0 over it with its text out RIGHT, so neither leader leaves
-# its line across the other's extension lines.  The cast boss face is not
+# its line across the other's extension lines.  The boss face is not
 # dimensioned here: its .95 is the model's SetBossFace, a Top-plane sketch
 # dimension, which a section along the tap axis does not import (farm run
 # 20261111T015941119Z); DETAIL J, a view of that plane, prints it.
@@ -743,8 +743,8 @@ HUB_DETAIL_CAPTION_XY = (0.300, 0.090)
 # as one callout with it (machinist review at rubric 848e03f, rule 15, 2 of
 # 3 runs).  Its rows now stand ~20 mm over the grip value, 11 mm right of
 # F-F's +X BASIC box, and its right end ~16 mm outside the detail circle.
-# The barrel is drafted (owner ruling D1, #2333), so the row names it the
-# way sheet 7's draft callout does, not as a cylinder.
+# The row names it the hub barrel (Codjiflo round 2 of 518e3d01e1); the
+# plumb barrel needs no station (#3891).
 HUB_BOSS_DIA_TEXT_XY = (0.205, 0.124)
 # The 28.0 rail pad, RibProfile's native width (a Top-plane sketch, so it
 # imports into this view from below), where its two faces are drawn: farm
@@ -1052,7 +1052,7 @@ POCKET_FROM_SOCKET_LINE_XY = (
     POCKET_LENGTH_TEXT_XY[0],
     HUB_BOTTOM_CENTER[1] + (FRONT_COLUMN_Z - BAR_POCKET_Z) / 2.0 * _HUB_BOTTOM_M_PER_MM,
 )
-# VIEW L's as-cast locations are the model's own, each with its ±.03 (owner
+# VIEW L's as-welded locations are the model's own, each with its ±.03 (owner
 # ruling B2, #2333).
 UNDERSIDE_KEEP = {
     "LandEndW": LAND_END_TEXT_XY,
@@ -1095,8 +1095,8 @@ SIDE_SECTION_CENTER = (0.2967, 0.106)
 SIDE_SECTION_SCALE = (1, 3)
 SIDE_SECTION_CAPTION_XY = (0.2967, 0.0815)
 # E-E's web width stands under the web like H-H's, its line 5.4 mm under
-# the underside it is taken on (the web is drafted: .51 is its width there,
-# and the keeper tap's wall is proved from that station), its three rows
+# the underside like H-H's (the keeper tap's wall is proved in the plumb .60
+# web, #3891 Q52 A), its rows
 # left of the rail on that line.  Over the flange, as it stood, its
 # extension lines read as a width at the flange (takeover audit of
 # #2480).  Parked right of the rail (0.327) the 37.5 mm "2X SIDE RAIL WEB"
@@ -1173,7 +1173,7 @@ CROSSBAR_FLANGE_LINE_XY = _side_section_xy(
 CROSSBAR_FLANGE_TEXT_XY = (0.3936, 0.108)
 CROSSBAR_POCKET_DEPTH_LINE_XY = _side_section_xy(BAR_X0 - 8.0, (FLANGE_BOT_Y - HALF_H) / 2.0)
 CROSSBAR_POCKET_DEPTH_TEXT_XY = (0.3245, 0.1068)
-# E-E and M-M import their as-cast sizes off the stations the model stands
+# E-E and M-M import their as-welded sizes off the stations the model stands
 # them on (fr_top_frame_spec.SIDE_SECTION_Z): the side web, and the
 # crossbar's web and pocket depth.
 SIDE_SECTION_KEEP = {"SideWebT": SIDE_WEB_TEXT_XY}
@@ -1252,15 +1252,15 @@ SECTION_CUT_BASELINE_TEXT_GAP = (
 # the spot's rim to the view's top).  Its two rows land right, 4.8 over the
 # left barrel's top (107.2) and, estimated, 2.6 left of the width's wider
 # rows (test_hub_side_boss_width_and_spot_face_stand_clear_of_their_ink).
-# The width is the boss's on the underside, where its drafted side walls
-# start (they stand .10 wider on the faced top), so its last row says so:
-# three rows, the underline (y 123.7) 2.8 mm over where the two rows' stood.
+# The plumb boss's width holds top to bottom (#3891), so it says no station:
+# two rows, the underline 2.8 mm under where the casting's three rows put it,
+# where two rows stood before them.
 SET_BOSS_WIDTH_LINE_XY = (0.1465, 0.1150)
 SET_BOSS_WIDTH_TEXT_XY = (0.1465, 0.1320)
 SET_SPOT_DIA_TEXT_XY = (0.0958, 0.1177)
 
 # The first sheet contains only the frame and T-rail definition.  Every
-# width with an as-cast end is the model's own dimension, carrying its ±.03
+# width with an as-welded end is the model's own dimension, carrying its ±.03
 # (owner ruling B2, #2333), imported into the view that shows it true: the
 # side flange on the plan, the front/rear T in H-H, the side web in E-E, the
 # crossbar's web and pockets in M-M.
@@ -1474,8 +1474,8 @@ _TABLE_SIZE_CAN_CHANGE = 0  # swTableRowColChange_TableSizeCanChange
 # D's station from the west socket axes, the item balloons and the crossbar
 # joints' symbol; the rear elevation over it carries the rail-end joints'
 # symbol.  The item table and the weld note stand right of the views.
-# The pair stands as the cast-datum sheet placed it (view centres x 186),
-# clear of the title block (top y 64.7).
+# The pair stands as the casting's datum sheet placed it (view centres
+# x 186), clear of the title block (top y 64.7).
 DATUM_BOTTOM_CENTER = (0.150, 0.140)
 DATUM_FRONT_CENTER = (0.150, 0.222)
 # No dimension's rows stand inside the part's outline (machinist review of
@@ -1484,7 +1484,7 @@ DATUM_FRONT_CENTER = (0.150, 0.222)
 # 9.7 mm over the rear bosses, D's tag left of it on the line's extension.
 # The gusset run stands UNDER the view, 8.2 mm under the front bosses, and
 # D's station under that, from the west socket axes' line to the bar's
-# median, 5 mm over the title block.  All 36 mm left of the cast-datum
+# median, 5 mm over the title block.  All 36 mm left of the casting's datum
 # sheet's, with the views.
 DATUM_BOTTOM_KEEP = {
     "BarWidth": (0.145, 0.1945),
@@ -2742,7 +2742,7 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
     # wall each appear in it as two lines the tap interrupts -- picked as
     # faces, the upper by ``near``, since their Y extents depend on the spot.
     # The thread length and the .83 stand over the rail top, so they take the
-    # upper lines.  The cast boss face's .95 is DETAIL J's (HUB_BOTTOM_KEEP).
+    # upper lines.  The boss face's .95 is DETAIL J's (HUB_BOTTOM_KEEP).
     section_edges = scan_view_edges(view, label="K-K set-screw boss section")
     upper = (1, HALF_H/2.0, HALF_H/2.0)
     spot_edge, spot_point = _cut_face_edge(
@@ -4266,7 +4266,7 @@ def build(adapter: Any) -> dict[str, str]:
             0: "Top Frame Ring Manufacturing Drawing",
             1: "Harmonic Analyzer hobby-machinist book drawing",
             2: "Harmonic Analyzer Project",
-            3: "top frame; webbed gray iron ring casting; column bores",
+            3: "top frame; welded 1018 webbed ring; column bores",
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
@@ -4600,7 +4600,7 @@ def build(adapter: Any) -> dict[str, str]:
         *geometry_annotations,
     ]
     # The plan extremes are the corner-boss barrels at the faced top's plane
-    # (R.885, where both barrels' draft starts) and, on the east, the
+    # (R.885, plumb) and, on the east, the
     # set-screw boss's face, .065 past the east barrels' tangent (owner
     # ruling B4, #2333).  Each end is the scanned edge itself: a sheet-point
     # hit test on a barrel's outline resolved to an inner circle (farm
@@ -4708,7 +4708,7 @@ def build(adapter: Any) -> dict[str, str]:
     # No origin centrelines or X/Z axis tags on this sheet: nothing here is
     # dimensioned from the frame centre any more, and drawn axes would
     # invite reading it as the datum.
-    # The title block names no finish grade ("CAST/MACHINED"), so every
+    # The title block names no finish grade ("AS WELDED/MACHINED"), so every
     # surface that must be cut says so on the face: the tube sockets locate
     # the columns.  The symbol carries the part's own control and attaches
     # to the one model face that control names.
@@ -5050,7 +5050,7 @@ def build(adapter: Any) -> dict[str, str]:
     # leader-crosses-leader at (366.2,146.8); the alternatives measured worse
     # (text over the cut faces, or the recess-depth callout's stub through this
     # text), and no arrangement of three dimensions off one face avoids it.
-    # The overall is a reference: the boss bottom's as-cast 1.69 below the
+    # The overall is a reference: the boss bottom's as-welded 1.69 below the
     # faced top (BossBelowTop) plus the machined .18 above it.
     _checked_dimension(
         adapter, detail_section,
@@ -5479,7 +5479,7 @@ def build(adapter: Any) -> dict[str, str]:
         label="gooseneck set-tap drill",
     )
     # The boss width's symmetry axis: the tap's vertical centreline, drawn
-    # from under the rail to over the flange underside the boss is cast to.
+    # from under the rail to over the flange underside the boss stands on.
     _add_view_centerlines(
         adapter, detail_left,
         (((tap_x, -HALF_H - SECTION_AXIS_OVERRUN_MM, GOOSENECK_Z),

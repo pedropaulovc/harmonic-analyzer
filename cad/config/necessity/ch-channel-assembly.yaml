@@ -6,6 +6,6 @@
 necessity:
   - id: N-01
     feature: "sheet 5, VIEW F, lug centre .114 ±.004 off the MHA-FR-02 rail web centre (KeeperLugX)"
-    kind: gap
-    reason: "transferred foot tap's drill wall in rail web under .076"
-    source: "owner ruling X-A (50072e913, 2026-10-18); build_fr_top_frame.KEEPER_TAP_DRILL_WALL_MARGIN with the lug centre charged at the printed .114: .0767 (1.948 mm) at ±.004, accepted under the .080 target at build_fr_top_frame's KEEPER_TAP_WALL_ACCEPTED_MM .076 (MHA-FR-02 RV-14; delegated ruling 2026-11-24 (Main), precedent: owner ruling 2026-11-01 (thin walls accepted as minor); no owner number changed, #2144 (rulings.md D15)); .0757 (1.923 mm) at ±.005, so build_fr_top_frame raises 'keeper receiver leaves less than D15's accepted .076 with drill wander'"
+    kind: trace
+    reason: "lug centre moves every channel's fulcrum, the lever ratio"
+    source: "owner ruling X-A (50072e913, 2026-10-18): fulcrum gain sensitivity ~0.04%/mm, common to all channels, held at ±.004 (ch_fulcrum_keeper_spec.KEEPER_FITUP_X_BAND_MM). Since #3891 Q52 A (.60 rail webs) the transferred foot tap's wall no longer rides on this band: .0876 at ±.004, .0866 at ±.005, both over the .080 target"
