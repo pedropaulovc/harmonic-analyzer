@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 220 px/in, from above: T018's bush (Ø.75, drilled 7/16) upright in the bench vise's jaws; three hacksaw cuts side by side through the side toward the operator, .10 wide across them, shaded; the hacksaw's blade in the last cut, its strokes arrowed toward and away from the operator. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Op 440: T018's bush slit at the bench vise (to scale, 220 px/in)</text>
+  <rect class="clamp" x="165.50" y="102.00" width="132.00" height="176.00"/>
+  <rect class="clamp" x="462.50" y="102.00" width="132.00" height="176.00"/>
+  <circle class="part-kept" cx="380.00" cy="190.00" r="82.50"/>
+  <circle class="holes" cx="380.00" cy="190.00" r="48.12"/>
+  <rect class="part-removed" x="369.00" y="234.00" width="22.00" height="38.94"/>
+  <rect class="cutter" x="386.60" y="212.00" width="4.40" height="165.00"/>
+  <line class="arrow" x1="435.00" y1="311.00" x2="435.00" y2="377.00"/>
+  <line class="arrow" x1="435.00" y1="377.00" x2="435.00" y2="311.00"/>
+  <text class="label" x="446.0" y="348.4">strokes</text>
+  <line class="dims" x1="369.00" y1="289.00" x2="391.00" y2="289.00"/>
+  <line class="dims" x1="369.00" y1="273.60" x2="369.00" y2="295.60"/>
+  <line class="dims" x1="391.00" y1="273.60" x2="391.00" y2="295.60"/>
+  <text class="label" x="358.0" y="304.4" text-anchor="end">.10</text>
+  <text class="label" x="20.0" y="60.0">bench vise jaw</text>
+  <line class="leader" x1="22.00" y1="65.00" x2="231.50" y2="124.00"/>
+  <circle class="leader-dot" cx="231.50" cy="124.00" r="2.00"/>
+  <text class="label" x="745.0" y="60.0" text-anchor="end">T018's bush, upright</text>
+  <line class="leader" x1="743.00" y1="65.00" x2="435.00" y2="146.00"/>
+  <circle class="leader-dot" cx="435.00" cy="146.00" r="2.00"/>
+  <text class="label" x="745.0" y="380.0" text-anchor="end">the 7/16 bore</text>
+  <line class="leader" x1="743.00" y1="366.00" x2="380.00" y2="168.00"/>
+  <circle class="leader-dot" cx="380.00" cy="168.00" r="2.00"/>
+  <text class="label" x="745.0" y="415.0" text-anchor="end">hacksaw blade, the operator's side</text>
+  <line class="leader" x1="743.00" y1="401.00" x2="391.00" y2="366.00"/>
+  <circle class="leader-dot" cx="391.00" cy="366.00" r="2.00"/>
+</svg>

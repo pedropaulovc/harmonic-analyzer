@@ -35,10 +35,17 @@
   <path class="paper" d="M397.07 79.67L397.70 83.89L399.13 101.91L408.52 103.90L417.16 88.03L419.45 84.43Z"/>
   <circle class="paper" cx="380.00" cy="215.00" r="75.20"/>
   <rect class="paper" x="448.00" y="202.60" width="18.00" height="25.00"/>
-  <text class="label" x="745.0" y="80.0" text-anchor="end">tooth ends: burrs off, light</text>
-  <line class="leader" x1="743.00" y1="85.00" x2="460.00" y2="111.00"/>
-  <circle class="leader-dot" cx="460.00" cy="111.00" r="2.00"/>
+  <text class="label" x="40.0" y="400.0">tooth ends: burrs off, light</text>
+  <line class="leader" x1="42.00" y1="386.00" x2="292.00" y2="311.00"/>
+  <circle class="leader-dot" cx="292.00" cy="311.00" r="2.00"/>
   <text class="label" x="580.0" y="380.0">keyway</text>
   <line class="leader" x1="582.00" y1="366.00" x2="460.00" y2="215.00"/>
   <circle class="leader-dot" cx="460.00" cy="215.00" r="2.00"/>
+  <path class="cutter" d="M348.00 31.00L700.00 31.00L700.00 107.00L348.00 107.00Z"/>
+  <line class="arrow" x1="500.00" y1="49.00" x2="680.00" y2="49.00"/>
+  <text class="label" x="704.0" y="55.0">stroke</text>
+  <text class="label" x="40.0" y="60.0">smooth file, flat on the face</text>
+  <text class="label" x="40.0" y="76.0">across the tooth ends</text>
+  <line class="leader" x1="42.00" y1="81.00" x2="360.00" y2="87.00"/>
+  <circle class="leader-dot" cx="360.00" cy="87.00" r="2.00"/>
 </svg>

@@ -13,9 +13,9 @@
   <text class="label" x="642.5" y="30.0" text-anchor="end">feed toward the axis</text>
   <line class="datum" x1="590.00" y1="332.50" x2="590.00" y2="395.00"/>
   <text class="datum-label" x="594.0" y="395.0">Z0</text>
-  <text class="label" x="690.0" y="150.0">AR tool</text>
-  <line class="leader" x1="692.00" y1="155.00" x2="665.00" y2="157.50"/>
-  <circle class="leader-dot" cx="665.00" cy="157.50" r="2.00"/>
+  <text class="label" x="700.0" y="330.0">AR tool</text>
+  <line class="leader" x1="702.00" y1="316.00" x2="665.00" y2="190.00"/>
+  <circle class="leader-dot" cx="665.00" cy="190.00" r="2.00"/>
   <text class="label" x="30.0" y="415.0">3-jaw, .60 out</text>
   <line class="leader" x1="32.00" y1="401.00" x2="420.00" y2="357.50"/>
   <circle class="leader-dot" cx="420.00" cy="357.50" r="2.00"/>

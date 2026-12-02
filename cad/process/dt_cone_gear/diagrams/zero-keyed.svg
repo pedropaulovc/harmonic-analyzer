@@ -1,28 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 150 px/in, from the front: the bare keyed arbor (grip Ø.61, neck Ø.50 .34 long to the shoulder at X-.2934, seat Ø.376, pilot Ø.275, thread), the .002 feeler blade on the neck's top at its middle; the cutter edge-on beside it, a tooth's lower flat side on the blade; its central plane N/2 + .002 + w/2 over the axis. -->
+  <!-- Hand picture, to scale at 150 px/in, from the front: the first keyed blank of a range (30 teeth shown, Ø.6625) on the keyed arbor's seat, the Ø.50 neck and the Ø.61 grip behind it, its collar and the 1/4-28 nut beyond, the tail centre backed off; the .002 feeler blade on the blank's top; the cutter edge-on beside it, a tooth's lower flat side on the blade, the disc over nothing higher than the blank; its central plane D/2 + .002 + w/2 over the axis. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 610: Z0 from a tooth's flat side on the keyed arbor's neck (to scale, 150 px/in)</text>
+  <text class="title" x="20" y="22">Op 620: Z0 from a tooth's flat side on the range's first blank (30 teeth shown; to scale, 150 px/in)</text>
   <rect class="clamp" x="230.00" y="284.25" width="234.99" height="91.50"/>
   <rect class="clamp" x="464.99" y="292.50" width="51.00" height="75.00"/>
-  <rect class="clamp" x="515.99" y="301.80" width="34.50" height="56.40"/>
-  <rect class="clamp" x="550.49" y="309.38" width="28.50" height="41.25"/>
-  <rect class="clamp" x="578.99" y="311.25" width="79.50" height="37.50"/>
+  <rect class="part-kept" x="515.99" y="280.31" width="44.01" height="99.39"/>
+  <rect class="clamp" x="560.00" y="292.50" width="15.00" height="75.00"/>
+  <rect class="part-rest" x="575.00" y="292.12" width="24.00" height="75.75"/>
+  <rect class="clamp" x="599.00" y="311.25" width="60.00" height="37.50"/>
   <line class="centre-line" x1="20.00" y1="330.00" x2="740.00" y2="330.00"/>
-  <rect class="fixture-plate" x="472.49" y="290.50" width="36.00" height="2.00"/>
-  <rect class="cutter" x="359.24" y="280.00" width="262.50" height="10.50"/>
-  <rect class="cutter" x="452.99" y="262.00" width="75.00" height="18.00"/>
-  <rect class="cutter" x="424.87" y="127.00" width="131.25" height="135.00"/>
-  <line class="arrow" x1="339.24" y1="215.50" x2="339.24" y2="275.50"/>
-  <text class="label" x="333.2" y="245.5" text-anchor="end">Z down by jog</text>
-  <line class="centre-line" x1="339.24" y1="285.25" x2="641.74" y2="285.25"/>
-  <line class="dims" x1="60.00" y1="330.00" x2="60.00" y2="285.25"/>
-  <text class="label" x="66.0" y="311.6">N/2 + .002 + w/2</text>
+  <rect class="fixture-plate" x="519.50" y="278.31" width="36.00" height="2.00"/>
+  <rect class="cutter" x="406.25" y="267.81" width="262.50" height="10.50"/>
+  <rect class="cutter" x="500.00" y="249.81" width="75.00" height="18.00"/>
+  <rect class="cutter" x="471.88" y="114.81" width="131.25" height="135.00"/>
+  <line class="arrow" x1="386.25" y1="203.31" x2="386.25" y2="263.31"/>
+  <text class="label" x="380.2" y="233.3" text-anchor="end">Z down by jog</text>
+  <line class="centre-line" x1="386.25" y1="273.06" x2="688.75" y2="273.06"/>
+  <line class="dims" x1="60.00" y1="330.00" x2="60.00" y2="273.06"/>
+  <text class="label" x="66.0" y="305.5">D/2 + .002 + w/2</text>
   <line class="datum" x1="30.00" y1="330.00" x2="740.00" y2="330.00"/>
   <text class="datum-label" x="90.0" y="346.0">Z0, the axis</text>
-  <text class="label" x="745.0" y="420.0" text-anchor="end">.002 feeler blade on the neck</text>
-  <line class="leader" x1="743.00" y1="406.00" x2="505.49" y2="291.50"/>
-  <circle class="leader-dot" cx="505.49" cy="291.50" r="2.00"/>
+  <text class="label" x="745.0" y="420.0" text-anchor="end">.002 feeler blade on the blank</text>
+  <line class="leader" x1="743.00" y1="406.00" x2="552.50" y2="279.31"/>
+  <circle class="leader-dot" cx="552.50" cy="279.31" r="2.00"/>
   <text class="label" x="745.0" y="60.0" text-anchor="end">48DP cutter on the stub arbor, edge-on, spindle stopped</text>
-  <line class="leader" x1="743.00" y1="65.00" x2="580.49" y2="285.25"/>
-  <circle class="leader-dot" cx="580.49" cy="285.25" r="2.00"/>
+  <line class="leader" x1="743.00" y1="65.00" x2="627.50" y2="273.06"/>
+  <circle class="leader-dot" cx="627.50" cy="273.06" r="2.00"/>
 </svg>

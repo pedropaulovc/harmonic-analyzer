@@ -109,8 +109,6 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
     },
     "dt_cone_gear": {
         "until a {{process.leaf_in:.3dot}} feeler blade just drags between that tooth's lower flat side and the outside's top: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + w/2>`": _GEAR_CUTTER,
-        "until the {{process.leaf_in:.3dot}} feeler blade just drags between the tooth's lower flat side and the seat's top: `G10 L20 P1 Z<G/2 + {{process.leaf_in:.4dot}} + w/2>`": _GEAR_CUTTER,
-        "until the {{process.leaf_in:.3dot}} feeler blade just drags between the tooth's lower flat side and the neck's top: `G10 L20 P1 Z<N/2 + {{process.leaf_in:.4dot}} + w/2>`": _GEAR_CUTTER,
     },
     "dt_cone_tip_block": {
         "until a .002 leaf just drags under that tooth on W (the file loads no tool: the saw itself is zeroed); `G10 L20 P1 Z<the E-to-W reading taken before clamping + .0020>`.": _SAW_TOOTH,
