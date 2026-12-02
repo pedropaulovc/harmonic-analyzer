@@ -351,12 +351,12 @@ if not FEED_LOOSEST_MESH.contact_ratio_min >= FEED_CONTACT_RATIO_FLOOR:
 # re-sets the bottom guide, the guide screws slackened, per the first set,
 # crests level, before setting the mesh again by feel on a new hook; this
 # gate is why that loop ends. Its floor is owner ruling 2026-12-02 (Pedro,
-# Q51 option c): MHA-PD-10's depth band .0684-.0700, a band the mill holds,
-# with this stack's floor at what that band gives, 0.98852 written 0.988 and
-# compared unrounded (Main 2026-12-02: 0.989 was a rounding of it). The basis:
-# the statistical gate above reads 1.129 there, and the stack needs all five
-# terms (the four loose terms and the depth band) at their limits together.
-FEED_WORST_CASE_CONTACT_RATIO_FLOOR = 0.988
+# Q51 B): MHA-PD-10's depth band .0680-.0700, the table's milled row, with
+# this stack's floor at what that band gives (0.97220), compared unrounded.
+# The basis: the statistical gate above reads 1.113 there, and the stack
+# needs all five terms (the four loose terms and the depth band) at their
+# limits together.
+FEED_WORST_CASE_CONTACT_RATIO_FLOOR = 0.972
 FEED_WORST_CASE_MESH = mesh_check.feed_rack_mesh(
     (FEED_FIRST_BIND_BACKLASH_MM, FEED_WORST_CASE_BACKLASH_MM)
 )

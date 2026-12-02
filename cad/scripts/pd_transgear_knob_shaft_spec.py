@@ -117,9 +117,10 @@ SPAN_TOL_TYPE = 3  # swTolType_e.swTolLIMIT
 SPAN_PREFIX = f"SPAN {SPAN_TEETH} TEETH "
 
 # --- depth of cut (owner ruling 2026-12-02, Q51 C2) ----------------------------
-# "Made to fit: disc PD-06 depth band .0450-.0468; knob shaft PD-08 cut to
-# mesh with the made disc (depth .0467 MAX, nominal REF, 'CUT TO MESH WITH
-# MHA-PD-06')." The plunge below the nominal tip circle: the pinion is cut
+# Disc PD-06 cut to number (.0448-.0468), knob shaft PD-08 cut to mesh with
+# the made disc: depth .0467 MAX, nominal REF, "CUT TO MESH WITH MHA-PD-06";
+# fitting window .0462-.0467 (owner ruling 2026-12-02, Q51 C2 and its final
+# band B). The plunge below the nominal tip circle: the pinion is cut
 # last, deepened by trial on the made disc until the pair runs; .0467 is the
 # cutter's supported deepest (the blank's tip land and support at the
 # deepest setting are asserted below), the only printed limit. The window's
@@ -128,7 +129,7 @@ SPAN_PREFIX = f"SPAN {SPAN_TEETH} TEETH "
 # pass every pair of corners of the disc's band and this window, so a pinion
 # fitted to any disc in band lies inside it. (shallow, deep)
 DEPTH_PLACES = 4
-DEPTH_LIMITS = (0.0460 * MM_PER_IN, 0.0467 * MM_PER_IN)
+DEPTH_LIMITS = (0.0462 * MM_PER_IN, 0.0467 * MM_PER_IN)
 DEPTH_MAX = DEPTH_LIMITS[1]
 # The made disc the pinion is cut to mesh with.
 MESH_MATE_NUMBER = _config.parts("pd-rack-pinion")["number"]

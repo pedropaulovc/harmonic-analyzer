@@ -94,7 +94,7 @@ PITCH_DIA = TEETH * MODULE_MM
 # treated as the untranslated involute with rack and tip moved in by
 # s*cos(pi/N)), and stepping the generated flank through mesh agrees
 # (test_paper_drive_mesh_check); the depth band's shallow end (DEPTH_LIMITS)
-# gives the rack floor's 1.178. A smaller s raises contact ratio but brings
+# gives the rack floor's 1.162. A smaller s raises contact ratio but brings
 # the rack crest nearer the pinion's interference point.
 RADIAL_SETTING = 0.210
 # Design size printed at four inch places (.4528) so model matches print.
@@ -117,16 +117,16 @@ SPAN_NOMINAL = STOCK_PROFILE.tangent_span_mm(SPAN_TEETH)
 SPAN_TOL_TYPE = 3  # swTolType_e.swTolLIMIT
 SPAN_PREFIX = f"SPAN {SPAN_TEETH} TEETH "
 
-# --- depth of cut (owner ruling 2026-12-02, Q51 c) -----------------------------
+# --- depth of cut (owner ruling 2026-12-02, Q51 B) -----------------------------
 # The controlled tooth size: the cutter's plunge below the nominal tip
-# circle, cut to number on the mill: PD-10 depth band .0684-.0700 (option
-# c), with the rack mesh's contact-ratio floor at 1.178
+# circle, cut to number on the mill at the table's milled row (.002 wide):
+# PD-10 depth .0680-.0700, with the rack mesh's contact-ratio floor at 1.162
 # (paper_drive_mesh_check.RACK_CONTACT_RATIO_FLOOR) and the stacked loose
-# terms' at 0.989 (pd_paper_drive_assembly_steps). The deep end is the
+# terms' at 0.972 (pd_paper_drive_assembly_steps). The deep end is the
 # cutter's supported deepest (tip land and finite tip air asserted below).
 # (shallow, deep)
 DEPTH_PLACES = 4
-DEPTH_LIMITS = (0.0684 * MM_PER_IN, 0.0700 * MM_PER_IN)
+DEPTH_LIMITS = (0.0680 * MM_PER_IN, 0.0700 * MM_PER_IN)
 
 
 def setting_for_depth(depth_mm: float) -> float:

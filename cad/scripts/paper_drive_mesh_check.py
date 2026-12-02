@@ -69,11 +69,12 @@ CONTACT_RATIO_FLOOR = 1.2
 # hand-driven reducer (user decision 2026-10-11; see the module docstring).
 RUNOUT_CONTACT_RATIO_FLOOR = 1.1
 # The feed pinion on the bought rack, at the datum set band: owner ruling
-# 2026-12-02 (Pedro, Q51 option c), the rack's contact-ratio floor 1.2 ->
-# 1.178, what MHA-PD-10's depth of cut at a band the mill can hold
-# (.0684-.0700) gives at the loose datum; the statistical gate on the feel
-# set (pd_paper_drive_assembly_steps, C-02) reads 1.129 there.
-RACK_CONTACT_RATIO_FLOOR = 1.178
+# 2026-12-02 (Pedro, Q51 B), the rack's contact-ratio floor 1.2 -> 1.162,
+# what MHA-PD-10's depth of cut at the table's milled row (.0680-.0700)
+# gives at the loose datum (1.16213), compared unrounded; the statistical
+# gate on the feel set (pd_paper_drive_assembly_steps, C-02) reads 1.113
+# there.
+RACK_CONTACT_RATIO_FLOOR = 1.162
 # The rack mesh's existing physical gate (pd_paper_drive_assembly_steps).
 RACK_ROOT_CLEARANCE_FLOOR_MM = 0.25
 # AGMA fine-pitch standard clearance, 0.200/P + 0.002 in, at the reducer's

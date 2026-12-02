@@ -672,8 +672,8 @@ _BORE_SHEET_RADIUS = BORE_DIA * VIEW_SCALE[0] / 2000.0
 # mesh row cites the MHA-PD-00 step that sets the mesh, and a part property
 # would re-key the part on every renumbering of that sequence.  What a
 # machinist needs to cut and check the teeth (Main ruling 2026-10-10): the
-# depth of cut is cut to number (owner ruling 2026-12-02 (Pedro), Q51 option
-# c, .0684-.0700 below the nominal tip circle, a band the mill holds); the
+# depth of cut is cut to number (owner ruling 2026-12-02 (Pedro), Q51 B,
+# .0680-.0700 below the nominal tip circle, the table's milled row); the
 # two-tooth span prints as a reference in parentheses (Q45 c).  MHA-PD-00
 # sets the feed mesh depth with the arm and accepts it on function, so the
 # mesh row states that acceptance in words, names the step and prints no

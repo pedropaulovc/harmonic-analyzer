@@ -96,8 +96,8 @@ DRAWING_NOTES = "\n".join(
 # What a machinist needs to cut and check the teeth (Main ruling 2026-10-10):
 # the cutting rows, the controlled depth of cut and the mate. Owner ruling
 # 2026-12-02 (Pedro), Q51 C2: this disc is cut to number, its depth of cut
-# .0450-.0468 below the nominal tip circle (pd_rack_pinion_spec.DEPTH_LIMITS,
-# a band the mill holds), and the MHA-PD-08 pinion is cut to mesh with the
+# .0448-.0468 below the nominal tip circle (pd_rack_pinion_spec.DEPTH_LIMITS,
+# the table's milled row), and the MHA-PD-08 pinion is cut to mesh with the
 # made disc. Rule 4 form 2: the member made last (MHA-PD-08) prints the
 # acceptance; this sheet names that mate and says it is cut to this gear, so
 # the disc is made first. Q45 c: the span over SPAN_TEETH teeth prints as a

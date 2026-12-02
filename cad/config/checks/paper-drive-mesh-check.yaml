@@ -9,5 +9,5 @@ checks:
     check: "RACK_CONTACT_RATIO_FLOOR"
     kind: mesh
     reason: "a tooth pair lets go; the feed hitches"
-    source: "owner ruling 2026-12-02 (Pedro), Q51 option c: the rack's contact-ratio floor 1.2 -> 1.178, what MHA-PD-10's depth of cut .0684-.0700 (pd_transgear_feed_pinion_spec.DEPTH_LIMITS, a band the mill holds) gives at the loose .14 datum, minimum tips, every printed corner (feed_rack_mesh(), 1.1785); the statistical gate on the feel set, pd-paper-drive-assembly-steps.yaml C-02, reads 1.129 there"
+    source: "owner ruling 2026-12-02 (Pedro), Q51 B: the rack's contact-ratio floor 1.2 -> 1.162, what MHA-PD-10's depth of cut .0680-.0700 (pd_transgear_feed_pinion_spec.DEPTH_LIMITS, the table's milled row) gives at the loose .14 datum, minimum tips, every printed corner: feed_rack_mesh() 1.16213, compared unrounded. Basis: the statistical gate on the feel set, pd-paper-drive-assembly-steps.yaml C-02, reads 1.113 there"
     basis: after_setting

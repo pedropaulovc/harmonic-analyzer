@@ -43,5 +43,5 @@ checks:
     check: "a printed pair binds pressed shut at DETAIL K's setting"
     kind: mesh
     reason: "parts inside their drawings bind at the set centre"
-    source: "binds(): the tightest printed pair (pd_rack_pinion_spec.DEPTH_LIMITS, pd_transgear_knob_shaft_spec.DEPTH_LIMITS, both tip bands), both running fits pressed shut by their largest clearances, keeps backlash at SET_LOWEST_CENTRE_MM, DETAIL K's mid-band setting less TRUE's error (+.00016): such a pair never reads over the ceiling, so the trial never moves it toward S (owner ruling 2026-12-02 (Pedro), Q51 C2). It fails below N +.00014"
+    source: "binds(): the tightest printed pair (pd_rack_pinion_spec.DEPTH_LIMITS, pd_transgear_knob_shaft_spec.DEPTH_LIMITS, both tip bands), both running fits pressed shut by their largest clearances, keeps backlash at SET_LOWEST_CENTRE_MM, DETAIL K's mid-band setting less TRUE's error (+.000155): such a pair never reads over the ceiling, so the trial never moves it toward S (owner ruling 2026-12-02 (Pedro), Q51 C2; bands Q51 B: disc .0448-.0468, pinion window .0462-.0467). It fails below N +.000089; the margin at the setting is +.000048 in of backlash"
     basis: after_setting

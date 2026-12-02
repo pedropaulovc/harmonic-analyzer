@@ -12,7 +12,7 @@ necessity:
     feature: "steps 3B and 28P and setting table row 19, rack crests at the two ends WITHIN .001 of each other"
     kind: mesh
     reason: "crest drift takes the feed mesh's contact ratio under one"
-    source: "pd_paper_drive_assembly_steps.LEVEL_RACK_CREST_DRIFT, FEED_WORST_CASE_MESH: every loose term stacked, contact ratio 0.98852 over the 0.988 floor with the ends level (owner ruling 2026-12-02 (Pedro), Q51 option c; the .004 of drift the ±.002 band alone allows would take it lower); checks/pd-paper-drive-assembly-steps.yaml C-03, C-04; delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D48, fit audit part 2, B4)"
+    source: "pd_paper_drive_assembly_steps.LEVEL_RACK_CREST_DRIFT, FEED_WORST_CASE_MESH: every loose term stacked, contact ratio 0.97220 over the 0.972 floor with the ends level (owner ruling 2026-12-02 (Pedro), Q51 B; the .004 of drift the ±.002 band alone allows would take it lower); checks/pd-paper-drive-assembly-steps.yaml C-03, C-04; delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D48, fit audit part 2, B4)"
   - id: N-04
     feature: "sheet 7 DETAIL K, S to N 1.7242 +.002/-.001"
     kind: mesh

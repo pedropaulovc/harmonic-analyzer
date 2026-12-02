@@ -378,6 +378,10 @@ requirement(
         # the gauge pin.
         "plunge_max": (_spec.DEPTH_MAX, ("DEPTH_MAX",)),
         "mesh_mate": (_spec.MESH_MATE_NUMBER, ("MESH_MATE_NUMBER",)),
+        # The fitting window's shallow end (REF): a pinion fitted to any
+        # disc inside MHA-PD-06's band lands at or below it; the fit's first
+        # pass.
+        "plunge_fit_min_mm": (_spec.DEPTH_LIMITS[0], ("DEPTH_LIMITS",)),
         "span_ref": (list(_spec.SPAN_LIMITS), ("SPAN_LIMITS",)),
         "span_teeth": (SPAN_TEETH, ("SPAN_TEETH",)),
         "runout_max": (_spec.TOOTH_SPACE_RUNOUT_TIR_MM, ("TOOTH_SPACE_RUNOUT_TIR_MM",)),

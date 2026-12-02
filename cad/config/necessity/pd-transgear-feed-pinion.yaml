@@ -32,10 +32,10 @@ necessity:
     reason: "MHA-PD-VN-73 set screw's cup lands wholly on the flat"
     source: "owner ruling 2026-11-29 (#3902, hub drive by set screw on the flat); pd_transgear_disc_hub_spec.SET_SCREW_FLAT_CHORD_MIN (.1399 least chord over the .033 cup) and SET_SCREW_FLAT_END_CLEARANCE_WORST (.100 ahead of the end wall)"
   - id: N-05
-    feature: "sheet 1, GEAR DATA, DEPTH OF CUT .0684 TO .0700 BELOW THE Ø.4528 TIP"
+    feature: "sheet 1, GEAR DATA, DEPTH OF CUT .0680 TO .0700 BELOW THE Ø.4528 TIP"
     kind: mesh
     reason: "sets tooth thickness the MHA-PD-26 rack mesh is proved over"
-    source: "pd_transgear_feed_pinion_spec.DEPTH_LIMITS: owner ruling 2026-12-02 (Pedro), Q51 option c. Shallower, the teeth thicken and the rack stands off at its set backlash: contact ratio at the loose datum 1.1785 at .0684 over the rack floor 1.178 (paper_drive_mesh_check.RACK_CONTACT_RATIO_FLOOR, checks/paper-drive-mesh-check.yaml C-01); the feel set's statistical gate 1.129 over 1.0 and the full stack 0.98852 over 0.988 (checks/pd-paper-drive-assembly-steps.yaml C-02, C-03). Deeper than .0700 the cutter's form no longer covers the blank (tip land and finite tip air, pd_transgear_feed_pinion_spec). The span prints as a reference (Q45 c)"
+    source: "pd_transgear_feed_pinion_spec.DEPTH_LIMITS: owner ruling 2026-12-02 (Pedro), Q51 B, the table's milled row. Shallower, the teeth thicken and the rack stands off at its set backlash: contact ratio at the loose datum 1.16213 at .0680 over the rack floor 1.162 (paper_drive_mesh_check.RACK_CONTACT_RATIO_FLOOR, checks/paper-drive-mesh-check.yaml C-01); the feel set's statistical gate 1.11305 over 1.0 and the full stack 0.97220 over 0.972 (checks/pd-paper-drive-assembly-steps.yaml C-02, C-03). Deeper than .0700 the cutter's form no longer covers the blank (tip land and finite tip air, pd_transgear_feed_pinion_spec). The span prints as a reference (Q45 c)"
   - id: N-06
     feature: "sheet 1, section B-B, boss root at the step R.004 max."
     kind: gap

@@ -173,14 +173,15 @@ WHOLE_DEPTH = STOCK_PROFILE.plunge_mm
 
 # --- depth of cut (owner ruling 2026-12-02, Q51 C2) ----------------------------
 # The controlled tooth size: the cutter's plunge below the nominal tip
-# circle, cut to number on the mill (the band is wider than the mill's
-# +/-.0008 repeatability). "Made to fit: disc PD-06 depth band .0450-.0468;
-# knob shaft PD-08 cut to mesh with the made disc." The deep limit is the
-# blank's support, floored onto the .0001 in grid; the span over
+# circle, cut to number on the mill at the table's milled row (.002 wide).
+# Owner ruling 2026-12-02 (Pedro), Q51 C2 and its final band (B): disc
+# PD-06 depth .0448-.0468, the knob shaft PD-08 cut to mesh with the made
+# disc. The deep limit is the blank's support, floored onto the .0001 in
+# grid (one more .0001 passes _SUPPORT_SETTING); the span over
 # SPAN_TEETH teeth is derived from these limits and prints as a reference
 # (Q45 c). (shallow, deep).
 DEPTH_PLACES = 4
-DEPTH_LIMITS = (0.0450 * MM_PER_IN, 0.0468 * MM_PER_IN)
+DEPTH_LIMITS = (0.0448 * MM_PER_IN, 0.0468 * MM_PER_IN)
 
 
 def setting_for_depth(depth_mm: float) -> float:
