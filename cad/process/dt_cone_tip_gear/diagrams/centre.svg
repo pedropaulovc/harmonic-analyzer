@@ -8,9 +8,11 @@
   <line class="centre-line" x1="20.00" y1="200.00" x2="750.00" y2="200.00"/>
   <line class="arrow" x1="560.00" y1="255.00" x2="500.00" y2="255.00"/>
   <text class="label" x="570.0" y="259.0">feed toward the chuck</text>
-  <line class="dims" x1="340.00" y1="184.00" x2="340.00" y2="124.00"/>
-  <line class="dims" x1="340.00" y1="216.00" x2="340.00" y2="276.00"/>
-  <text class="label" x="346.0" y="136.0">about Ø.08 at the face</text>
+  <line class="dims" x1="326.00" y1="184.00" x2="260.00" y2="184.00"/>
+  <line class="dims" x1="326.00" y1="216.00" x2="260.00" y2="216.00"/>
+  <line class="dims" x1="270.00" y1="144.00" x2="270.00" y2="184.00"/>
+  <line class="dims" x1="270.00" y1="256.00" x2="270.00" y2="216.00"/>
+  <text class="label" x="266.0" y="138.0" text-anchor="end">Ø.08 at the face</text>
   <text class="label" x="440.0" y="70.0">No. 1 centre drill, from the tailstock chuck</text>
   <line class="leader" x1="442.00" y1="75.00" x2="640.00" y2="175.00"/>
   <circle class="leader-dot" cx="640.00" cy="175.00" r="2.00"/>

@@ -267,7 +267,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/saw.svg", alt = "The 5/8 bar in the saw's vise, the cut {{process.piece_in:g}} in from its end." }
+diagram = { file = "diagrams/saw.svg", alt = "From the front: the 5/8 bar in the saw's vise, the blade coming down through it {{process.piece_in:g}} in from its end." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -350,7 +350,7 @@ speed_kind = "spindle"
 tool = "sharp-nose"
 drilling = "none"
 sizing = "other"
-instruction = "The spigot. Spindle stopped: mike the tool's tip width w; touch its tailstock-side corner on the tail end's rim, DRO Z0. Each pass: plunge at Z-{{process.z_south_in:.4dot}} (that corner's nose leaves the root and the bar-side face), feed toward the chuck until the DRO reads Z−<{{process.z_spigot_end_in:.4dot}} − w>, back out. Passes of .005 on the radius to Ø.070, then .001 on the diameter to Ø{{process.stem_aim_in:.4dot}}, miking at both ends and the middle."
+instruction = "The spigot. Spindle stopped: mike the tool's tip width w; touch its chuck-side corner on the tail end's rim, DRO Z<+w> (the DRO reads its tailstock-side corner). Each pass: plunge at Z-{{process.z_south_in:.4dot}} (the root at the bar-side face), feed toward the chuck to Z−<{{process.z_spigot_end_in:.4dot}} − w>, back out. Passes of .005 on the radius to Ø.070, then .001 on the diameter to Ø{{process.stem_aim_in:.4dot}}, miking at both ends and the middle."
 diagram = { file = "diagrams/spigot.svg", alt = "To scale: the sharp-nose tool turning the spigot between the leaves (bar-side face at Z-{{process.z_south_in:.4dot}}) and the chuck stub (its face at Z-{{process.z_spigot_end_in:.4dot}}), the dead centre still in the tail end." }
 settings = "lathe-sharp-nose-c675"
 power_feed = "longitudinal"
@@ -418,15 +418,15 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Spindle stopped. `G0 X-.1500` (the bar over the leaves), Y by jog until the bar's end is over the axis by eye, Z down by jog, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between the bar's cutting end and the crest: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + H − {{process.bit_radius_in:.4dot}}>`: Z0 is where the bit's axis, the form's centreline, meets the gear's axis."
-diagram = { file = "diagrams/zero.svg", alt = "To scale, from the front: the bar's cutting end on the {{process.leaf_in:.3dot}} leaf on the leaves' crest, the bit in the cross hole above; H from the bar's end to the bit's top; the bit's axis at D/2 + .002 + H − .0625 over the gear's axis, Z0." }
+instruction = "Z0. Spindle stopped. `G0 X-.1500` (the bar over the leaves), Y by jog until the bar's end is over the axis by eye, Z down by jog, .001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between the bar's cutting end and the crest: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + H − {{process.bit_radius_in:.4dot}}>`: Z0 is where the bit's axis, the form's centreline, meets the gear's axis."
+diagram = { file = "diagrams/zero.svg", alt = "To scale, from the front: the bar's cutting end on the {{process.leaf_in:.3dot}} feeler blade on the leaves' crest, the bit in the cross hole above; H from the bar's end to the bit's top; the bit's axis at D/2 + .002 + H − .0625 over the gear's axis, Z0." }
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Z up .50; Y toward the operator .60; `G0 X-.1500`, `G0 Z0`. Turn the spindle by hand until the bit points at the work. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the bit's tip and the leaves' outside: `G10 L20 P1 Y{{process.y_touch_set_in:.4dot}}`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Z up .50; Y toward the operator .60; `G0 X-.1500`, `G0 Z0`. Turn the spindle by hand until the bit points at the work. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} feeler blade just drags between the bit's tip and the leaves' outside: `G10 L20 P1 Y{{process.y_touch_set_in:.4dot}}`. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"
