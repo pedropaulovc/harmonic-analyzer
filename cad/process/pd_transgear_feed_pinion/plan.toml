@@ -24,7 +24,7 @@
 #   boss in two passes, the wall straight at .590 from the rear face. The #8
 #   cutter is zeroed itself: Z from a tooth's flat side on the block, Y from
 #   a tooth tip on the tips (referred to the drawing's Ø.4528, so the depth
-#   of cut is the drawing's whatever D is; the band's middle, .0692, read on
+#   of cut is the drawing's whatever D is; the band's middle, .0690, read on
 #   the Y DRO). pd-transgear-feed-pinion-02-teeth cuts one space a run, 12
 #   runs; after 3, calipers read W over 2 teeth against a sanity band; after
 #   12, the .0625 pin in every space.
@@ -43,9 +43,9 @@
 # the cutter); the #31 drill under the .1260 reamer (the placeholder's #32
 # left .010).
 #
-# The teeth's acceptance (owner rulings Q45 c and Q51 option c, 2026-12-02):
-# the drawing controls the depth of cut from the nominal tips, .0684-.0700
-# (.0016: what the machine repeats to), and
+# The teeth's acceptance (owner rulings Q45 c and Q51 B, 2026-12-02): the
+# drawing controls the depth of cut from the nominal tips, .0680-.0700 (the
+# shop's ±.001 row), and
 # prints the 2-tooth span as REF; the span exception RV-06 is gone. This
 # sheet sets the depth from the miked tips (Op 170) and reads it on the Y
 # DRO at each finish pass; the calipers' W is a sanity check only.
@@ -139,8 +139,8 @@ x_start_in = -0.972
 x_end_in = -0.452
 x_touch_y_in = -0.62
 od_nominal_in = 0.4528
-plunge_in = 0.0692
-rough_plunge_in = 0.0492
+plunge_in = 0.069
+rough_plunge_in = 0.049
 y_clear_in = -0.05
 y_index_in = -0.25
 leaf_in = 0.002
@@ -163,9 +163,9 @@ cutter_side_tir_mm = 0.0254
 # - Op 170 brings the cutter down to Z0 at Y-1.5 (the probe's Y0 on the
 #   axis): its edge .375 off the axis, the tips' radius .2264; the stub
 #   arbor's nut, under the cutter's centre, 1.5 off.
-# The span over 2 teeth moves 2 sin(π·2/12) = 1.0 times the depth: the REF
-# limits (.1515-.1523) widen to about .1532 at the .0684 depth. After space
-# 3 the calipers read W against a sanity band round that.
+# The span over 2 teeth moves 2 sin(π·2/12) = 1.0 times the depth; its REF
+# limits cover the whole depth band. After space 3 the calipers read W
+# against a reference band round them.
 span_stop_space = 3
 span_check_min_in = 0.15
 span_check_max_in = 0.155
@@ -227,8 +227,8 @@ teeth_station_mm = 41.4
 flat_station_mm = 53.3
 cutter_dia_mm = 57.15
 space_width_mm = 2.5
-rough_plunge_mm = 1.25
-plunge_mm = 1.758
+rough_plunge_mm = 1.245
+plunge_mm = 1.753
 cutter_feed_mm_min = 38.1
 em_dia_mm = 6.35
 flat_depth_mm = 0.47
@@ -552,7 +552,7 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "Run pd-transgear-feed-pinion-02-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass. Between runs: unlock the head's spindle, index one space (the Index line), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 2 teeth between the three spaces, square to the teeth, rocked for the least reading: W."
-inspection = "Acceptance, the depth {{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}} from Ø{{process.od_nominal_in:.4dot}}: the Y DRO reads Y{{process.plunge_in:.4dot}} at each finish pass. Not: stop; Op 190. Sanity check only, W after space 3: {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}, carry on to space 12; out of it, Op 190."
+inspection = "Acceptance, the depth {{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}} from Ø{{process.od_nominal_in:.4dot}}: the Y DRO reads Y{{process.plunge_in:.4dot}} at each finish pass. Not: stop; Op 190. Reference check only (the span is REF on the drawing), W after space 3: {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}, carry on to space 12; out of it, Op 190."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = "{{cad.tips_plunge_band_mm}}" }, { gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/teeth.svg", alt = "pd-transgear-feed-pinion-02-teeth, to scale, from above: the head's 3-jaw, the piece's stub in it, the turned tips, step and boss, the tailstock centre in the nose bore's mouth; the cutter on the operator's side at its Y entry behind the rear face's place, the feed +X arrowed." }
 fluid = "mill_hss"

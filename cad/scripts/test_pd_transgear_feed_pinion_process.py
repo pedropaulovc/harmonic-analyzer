@@ -199,16 +199,12 @@ def test_the_flats_wall_and_checks_are_the_drawings() -> None:
     assert to_axis[0] - F["bore"]["dia"][1] / IN / 2 >= 0.072 - 1e-4
 
 
-def test_the_calipers_sanity_band_brackets_the_span_over_the_depth_band() -> None:
-    # The span (REF) is the spec's at the REF plunge's ±.0004 setting window;
-    # it moves 2 sin(πN/z) per unit of depth across the drawing's depth band.
+def test_the_calipers_reference_band_brackets_the_drawings_span() -> None:
+    # The drawing's span (REF) covers its whole depth band: the calipers'
+    # reference band brackets it.
     lo, hi = (v / IN for v in TIPS["span_ref"])
     assert TIPS["span_teeth"] == spec.SPAN_TEETH == 2
-    sensitivity = 2 * math.sin(math.pi * spec.SPAN_TEETH / spec.TEETH)
-    ref = TIPS["plunge_ref_mm"] / IN
-    shallow, deep = (v / IN for v in TIPS["plunge"])
-    assert P["span_check_min_in"] < lo - sensitivity * max(0.0, deep - (ref + 0.0004))
-    assert P["span_check_max_in"] > hi + sensitivity * max(0.0, (ref - 0.0004) - shallow)
+    assert P["span_check_min_in"] < lo < hi < P["span_check_max_in"]
 
 
 def test_the_index_is_the_heads() -> None:
