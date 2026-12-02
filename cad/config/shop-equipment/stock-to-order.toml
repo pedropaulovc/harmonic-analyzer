@@ -197,6 +197,33 @@ note = "Owner ruling 2026-11-10 (#2333, option a): a one-off gray-iron sand cast
 status = "to_order"
 cite = ["https://github.com/pedropaulovc/harmonic-analyzer/issues/2333"]
 
+# MHA-SM-03 summing lever (owner rulings 2026-12-01, Q3 A: machined from a
+# Dura-Bar G2 rectangle, no foundry; 2026-12-02, Q27 A: "Dura-Bar G2 1-1/2 x
+# 5-1/4 x 8-1/2", replacing the 1-1/4 x 5-1/2 first ruled). Dura-Bar sells G2
+# rectangles at their actual as-cast size and asks for clean-up stock: at
+# least .125 in a side for a section .750-1.500 high with a width:height
+# ratio of 3.000-4.999. Its rectangle stock list has no 1-1/4 x 5-1/2; the
+# 1.250 x 5.250 finishes 1.000 x 5.000, under the lever's 1.20 over its rib
+# crests. The 1.500 x 5.250 cleans the thickness up (.15 a side) and leaves
+# .06 a side on the 5.125 width, at the plate's free edge and the boss tip,
+# half the stated minimum (put to the owner with Q27); it fits the vise
+# (workholding.vise-pm-6 opens 5.75), which the 1.500 x 6.250 does not.
+# The 1-1/2 in section is the registry's test bar C (A48: 1.01-2.00 in).
+[stock.gray-iron-g2-rect-1-1-2x5-1-4]
+form = "flat_bar"
+material = "gray iron, Dura-Bar G2 continuous-cast (ASTM A48 class 40), as cast"
+note = "To order: one 8-1/2 in length of 1-1/2 x 5-1/4 in class 40 gray-iron flat (Dura-Bar G2 rectangle, sizes as cast and actual), cut by the supplier. Allocation: sm-summing-lever (MHA-SM-03), one, finished 1.20 x 5.125 x 7.96 in over the rib crests, the boss tip to the plate edge and the two knife stubs' ends. Sold to individuals by the inch at Speedy Metals: $7.32 an inch base price, cut +1/8/-0, 2.06 lb an inch (read 2026-12-02), so about $62 and 17.5 lb for 8-1/2 in before any cutting charge, tax and shipping (the cart total was not read). Its page prints 'Dimensions listed are actual. Material finishes 1/4 in under dimension listed'. Not owned."
+section_mm = [133.35, 38.1]
+length_mm = 215.9
+status = "to_order"
+cite = [
+  "Owner ruling 2026-12-02 (Pedro), Q27 A, relayed by the coordinator: 'Dura-Bar G2 1-1/2 x 5-1/4 x 8-1/2'; owner ruling 2026-12-01, Q3 A: the lever is machined from a Dura-Bar G2 rectangle",
+  "Speedy Metals, 1-1/2 in {A} x 5-1/4 in {B} Gray Cast Iron Class 40 flat, https://www.speedymetals.com/showproduct.aspx?productid=4262 (read live 2026-12-02): by the inch, cutting tolerance plus 1/8 in minus 0, 2.0600 lb, base price $7.32; 12 in $131.84; max length 72 in; 'Attention: Dimensions listed are actual. Material finishes 1/4 in under dimension listed.'",
+  "Dura-Bar, Stock Allowances, https://www.dura-bar.com/products/stock-sizes/stock-allowances (read live 2026-12-02): 'Rectangles & Squares are made to the actual dimensions. Clean-up stock must be considered when ordering'; minimum clean-up .125 in, height 0.750-1.500 in, ratio 3.000-4.999",
+  "Dura-Bar G2 Gray Iron rectangle stock list (DB RG Gray Book p. 2-18, http://www.bronzedistributor.com/2_DB_RG_Gray.pdf, read 2026-12-02): as-cast 1.250 x 5.250 finish 1.000 x 5.000; 1.500 x 5.250 finish 1.250 x 5.000; 1.500 x 6.250 finish 1.250 x 6.000; no 1.250 x 5.500",
+  "cad/config/parts/sm-summing-lever.yaml: test bar C, 1-1/2 in continuous-cast bar",
+]
+
 # MHA-DT-05 cone pivot post, built up (owner ruling 2026-12-02 (Pedro), Q32
 # C: body with a bonded crank sleeve and two bonded pad plugs; Q42 a: two
 # gray-iron rounds from Speedy Metals), replacing the G2 rectangle of the
