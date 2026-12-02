@@ -1,14 +1,14 @@
 # Cone tip gear MHA-DT-37 (T006), one off: six leaves Ø.1696 x .2934 on an
-# integral Ø.0615 spigot (.76, south) and pivot (.25, north), from the 5/8
+# integral Ø.0615 spigot (.76, the bar side) and pivot (.25, the tail side), from the 5/8
 # C67500 round (stock.c675-round-5-8, to order). The leaves are cut with the
 # DT6-FORM1 fly cutter, the bit MHA-DT-37-TL-01 in the bar MHA-DT-37-TL-02,
 # fitted by sheet MHA-DT-37-TL-00 (machining-dfm.md "T006 special cutter").
 # Route (owner ruling 2026-12-02, Q25: "a or b, whatever is easiest to
 # manufacture"; a taken, below):
 # - Setup 1, saw: a 3 in piece.
-# - Setup 2, lathe, one chucking: 3-jaw on the piece, 2.05 out, the
-#   tailstock dead centre in a #1 centre in its end. The whole 1.90 is
-#   turned to the leaves' Ø.1694 between the chuck and the centre, then the
+# - Setup 2, lathe, one chucking: 3-jaw on the piece, 1.80 out to face and
+#   centre-drill, then 2.05 out, the tailstock dead centre in a #1 centre in
+#   its end. The whole 1.90 is turned to the leaves' Ø.1692 between the chuck and the centre, then the
 #   spigot and the pivot are turned to Ø.0607 with the sharp-nose tool
 #   between two sacrificial stubs at the leaves' diameter: a chuck stub
 #   (.30, between the spigot's end and the bar) and a tail stub (.30, the
@@ -17,19 +17,19 @@
 #   stems (GEAR DATA: tooth runout to both Ø.0615 ends .002 TIR).
 # - Setup 3, PM-30MV, BS-0 level at the table's left end: the piece's bar end
 #   in the head's 3-jaw, the tail stub on the head's own tailstock centre,
-#   the leaves' outside indicated .0005 by a foil shim under a jaw. The fly
+#   the leaves' outside indicated .0010 TIR by a foil shim under a jaw. The fly
 #   cutter in the 3/8 R8 collet, on the operator's side, cutting under M3:
 #   Z0 its bit's axis (the form's centreline) from the bar's cutting end on a
 #   leaf on the leaves' crest plus the bit's height H over that end, read
 #   with the calipers' outside jaws; Y0 the bit's tip on a leaf on the
-#   leaves' outside; X0 the north face (3D probe on the bar's shoulder). dt-cone-tip-gear-01-leaves
+#   leaves' outside; X0 the tail-side face (3D probe on the bar's shoulder). dt-cone-tip-gear-01-leaves
 #   cuts one space a run (rough .020 short, then the plunge) and ends; the
 #   head is indexed by its direct plate, 4 holes a space. Spaces 1 and 4
 #   (opposite) are cut first, .004 shallow on purpose; the Ø.047 over-pins
 #   size read across them sets the depth.
 # - Setup 4, lathe: the piece back in the 3-jaw on the dead centre; the P1
-#   blade cuts the tail stub off at the pivot's end, then the gear off the
-#   chuck stub at the spigot's end.
+#   blade cuts the chuck stub down to a Ø.040 core at the spigot's end, then
+#   the tail stub off at the pivot's end; the core is broken by hand.
 # - Setup 5, bench: the parting pips off both ends, the cutter's burrs off
 #   the leaves' ends, the lengths.
 #
@@ -49,9 +49,32 @@
 # on record and nothing on this part can bear on its jaws (both stems are
 # Ø.0615); the centre in the tail stub is the support.
 # Not gauged: the tooth runout to both ends (.002 TIR), held by the single
-# chucking and the .0005 the leaves are indicated to on the head; the
+# chucking and the .0010 the leaves are indicated to on the head; the
 # leaves' form, the bit's (accepted by the gear it cuts, the over-pins size
 # here and the mesh at assembly, sheet note 2).
+# Self-check (holding, plunges, paths, walls; limits from shop/common.toml:
+# vise_grip_min_mm 6.0, stickout_ld_max 3.0):
+# - No vise. Setup 2's 3-jaw grips .95 of the 3 in piece (24 mm); Ops 20-30
+#   run 1.80 out, unsupported: 1.80 / .625 = 2.9 diameters. From Op 40 the
+#   piece is 2.05 out (3.3 diameters) with the dead centre in its end.
+#   Setup 3's head 3-jaw grips .93 of the bar end, the head's tailstock
+#   centre in the tail end; Setup 4 the same, the lathe's dead centre in it.
+# - The fly cutter never plunges into metal: each pass enters by Y with its
+#   centre at x_start_in, over the spigot .20 short of the leaves' bar-side
+#   face, where the bit's tip stands .011 over the Ø.0607 stem at the full
+#   plunge and its edge clears the leaves; cam.py refuses either clearance lost.
+# - Paths: the rapids run at Y-.0300 (the tip .030 outside the leaves) and
+#   Y-.3000 between X-.4934 and X.0600. The head's jaw faces stand at X-1.50
+#   (2.05 from the tail end, which is .55 past X0): the swing reaches X-.78,
+#   .72 clear. The bit at X.06 reaches X.21 at the tail stub's radius, .04
+#   short of the stub's face (X.25); the head's tailstock centre is past X.55.
+#   The probe (Op 110) leaves the crest by G0 Z.5000, .19 over the bar's
+#   Ø.625, before it is jogged along X; its touch on the shoulder is at
+#   Z.2000 (centre .2625 over the axis), over the Ø.1692 chuck stub (.085)
+#   and under the bar's .3125.
+# - Walls at the drawing's limits: the floor's Ø.0840-.0867 against the
+#   stems' Ø.0602-.0612 leaves .011 a side at the worst; W .2023-.2048 is the
+#   drawing's over-pins band, the leaves' least width at W min.
 title = "Cone Tip Gear"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
