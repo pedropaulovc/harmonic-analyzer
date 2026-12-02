@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 300 px/in, from above: the 5/8 C675 piece .60 out of the 3-jaw; the AR tool facing the sawn end toward the axis; Z0 the faced end. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Setup 3, Op 90: face T024's piece, Z0 (to scale, 300 px/in)</text>
+  <rect class="part-kept" x="20.00" y="121.25" width="540.00" height="187.50"/>
+  <rect class="part-removed" x="560.00" y="121.25" width="6.00" height="187.50"/>
+  <rect class="clamp" x="330.00" y="76.25" width="50.00" height="45.00"/>
+  <rect class="clamp" x="330.00" y="308.75" width="50.00" height="45.00"/>
+  <rect class="fixture-vise" x="300.00" y="61.25" width="30.00" height="307.50"/>
+  <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
+  <path class="cutter" d="M566.00 197.00L584.00 122.00L701.00 122.00L701.00 182.00Z"/>
+  <line class="arrow" x1="635.00" y1="80.00" x2="635.00" y2="155.00"/>
+  <text class="label" x="620.0" y="95.0" text-anchor="end">feed toward the axis</text>
+  <line class="datum" x1="560.00" y1="320.00" x2="560.00" y2="380.00"/>
+  <text class="datum-label" x="564.0" y="380.0">Z0</text>
+  <text class="label" x="600.0" y="410.0">AR tool</text>
+  <line class="leader" x1="602.00" y1="396.00" x2="650.00" y2="155.00"/>
+  <circle class="leader-dot" cx="650.00" cy="155.00" r="2.00"/>
+  <text class="label" x="30.0" y="410.0">3-jaw, .60 out</text>
+  <line class="leader" x1="32.00" y1="396.00" x2="360.00" y2="395.00"/>
+  <circle class="leader-dot" cx="360.00" cy="395.00" r="2.00"/>
+</svg>

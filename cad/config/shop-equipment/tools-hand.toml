@@ -225,6 +225,15 @@ kind = "socket"
 status = "to_order"
 note = "Not owned on record: to buy, or flip to on_hand if the owner's socket set has one. Turns the MHA-DT-03-TL-VN-50 nut on tools.torque-driver-real-avid-smart-torq's 1/4 in square-drive adapter."
 
+# The round cutting arbor's #8-32 nut (fixtures.dt-cone-gear-round-arbor-nut,
+# 11/32 across flats) is set at 10 in-lb dry on the same driver when T024 is
+# clamped for its teeth (cad/process/dt_cone_gear/plan.toml).
+[tools.socket-11-32-quarter-drive]
+name = "11/32 in 6-point socket, 1/4 in square drive"
+kind = "socket"
+status = "to_order"
+note = "Not owned on record: to buy, or flip to on_hand if the owner's socket set has one. Turns the round cutting arbor's #8-32 nut on tools.torque-driver-real-avid-smart-torq's 1/4 in square-drive adapter."
+
 # The stepped saw arbor's M8 clamp screw is set to 20 N·m
 # (tools.saw-arbor-r8-stepped clamp_torque_nm): the saw plans check the
 # arbor's friction drive against the preload that torque gives, so it is set

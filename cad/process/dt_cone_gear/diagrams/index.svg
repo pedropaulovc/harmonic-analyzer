@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, not to scale: plate A's 18-hole circle, the crank's index pin in one hole, the sector arms taking in 5 holes (4 hole spaces): T018's tooth is 2 full turns and 4 holes; the arms are swung on after each move. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">Op 360: indexing one tooth on a plate circle (T018 shown: 2 turns + 4 holes)</text>
+  <circle class="fixture-plate" cx="380.00" cy="220.00" r="180.00"/>
+  <circle class="holes" cx="380.00" cy="70.00" r="6.00"/>
+  <circle class="holes" cx="431.30" cy="79.05" r="6.00"/>
+  <circle class="holes" cx="476.42" cy="105.09" r="6.00"/>
+  <circle class="holes" cx="509.90" cy="145.00" r="6.00"/>
+  <circle class="holes" cx="527.72" cy="193.95" r="6.00"/>
+  <circle class="holes" cx="527.72" cy="246.05" r="6.00"/>
+  <circle class="holes" cx="509.90" cy="295.00" r="6.00"/>
+  <circle class="holes" cx="476.42" cy="334.91" r="6.00"/>
+  <circle class="holes" cx="431.30" cy="360.95" r="6.00"/>
+  <circle class="holes" cx="380.00" cy="370.00" r="6.00"/>
+  <circle class="holes" cx="328.70" cy="360.95" r="6.00"/>
+  <circle class="holes" cx="283.58" cy="334.91" r="6.00"/>
+  <circle class="holes" cx="250.10" cy="295.00" r="6.00"/>
+  <circle class="holes" cx="232.28" cy="246.05" r="6.00"/>
+  <circle class="holes" cx="232.28" cy="193.95" r="6.00"/>
+  <circle class="holes" cx="250.10" cy="145.00" r="6.00"/>
+  <circle class="holes" cx="283.58" cy="105.09" r="6.00"/>
+  <circle class="holes" cx="328.70" cy="79.05" r="6.00"/>
+  <line class="clamp" x1="380.00" y1="220.00" x2="359.65" y2="51.22"/>
+  <line class="clamp" x1="380.00" y1="220.00" x2="549.75" y2="210.73"/>
+  <circle class="part-rest" cx="380.00" cy="70.00" r="6.00"/>
+  <circle class="fixture-support" cx="380.00" cy="220.00" r="14.00"/>
+  <line class="arrow" x1="409.14" y1="27.19" x2="481.92" y2="53.76"/>
+  <text class="label" x="487.2" y="45.2">the crank this way, always</text>
+  <text class="label" x="560.0" y="70.0">index pin, start hole</text>
+  <line class="leader" x1="562.00" y1="56.00" x2="386.00" y2="70.00"/>
+  <circle class="leader-dot" cx="386.00" cy="70.00" r="2.00"/>
+  <text class="label" x="560.0" y="400.0">sector arms: 5 holes</text>
+  <line class="leader" x1="562.00" y1="386.00" x2="544.75" y2="211.01"/>
+  <circle class="leader-dot" cx="544.75" cy="211.01" r="2.00"/>
+  <text class="label" x="60.0" y="400.0">18-hole circle (plate A)</text>
+  <line class="leader" x1="62.00" y1="386.00" x2="258.65" y2="308.17"/>
+  <circle class="leader-dot" cx="258.65" cy="308.17" r="2.00"/>
+</svg>
