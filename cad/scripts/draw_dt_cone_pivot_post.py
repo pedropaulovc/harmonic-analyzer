@@ -280,7 +280,9 @@ def _size_requirement(
     for key, (constant, dimension) in dimensions.items():
         model = getattr(cone, constant)
         values[key] = (_band(model, _P[dimension], unit=cone.UNIT), (constant, "UNIT"))
-        values[f"{key}_nominal"] = (model, (constant,))
+        # A turned outside's nominal is ``nominal_dia``, as every
+        # outside_cylinder's; the other bands keep ``<key>_nominal``.
+        values["nominal_dia" if key == "dia" else f"{key}_nominal"] = (model, (constant,))
         precision[key] = _P[dimension]
     values.update(extras or {})
     return {"kind": kind, "requirements": tuple(dimensions), "fields": values, "precision": precision}
@@ -335,29 +337,37 @@ CONE_AXIS_LABEL = "CONE BORE AXIS"
 CONE_AXIS_LABEL_TIP_RADIUS_MM = 16.0
 CONE_AXIS_LABEL_XY = (0.122, 0.2095)
 
+# The post's turned outsides, each in its own source frame: ``at`` its low
+# end and ``axis`` the frame's +z, along which it runs ``length_nominal``.
 BODY = requirement(
     "body", faces=(CylinderFace(BODY_DIA),),
-    kind="boss", requirements=("dia", "height"), fields={
+    kind="outside_cylinder", requirements=("dia", "height"), fields={
         "dia": (_band(BODY_DIA, _P["MainBodyDia"], unit=cone.UNIT), ("BODY_DIA", "UNIT")),
-        "dia_nominal": (BODY_DIA, ("BODY_DIA",)),
+        "nominal_dia": (BODY_DIA, ("BODY_DIA",)),
         "height": (_band(cone.BLOCK_HEIGHT, _P["MainBodyHt"], unit=cone.UNIT), ("BLOCK_HEIGHT", "UNIT")),
         "height_nominal": (cone.BLOCK_HEIGHT, ("BLOCK_HEIGHT",)),
         "frame": ("body_axis", (*_HEAD_SOURCES, ("draw_dt_cone_pivot_post", "_cone_source_frames"), ("draw_dt_cone_pivot_post", "build"))),
-        "z_mm": ([0.0, round(cone.HEAD_BASE_Y, 12)], _HEAD_SOURCES),
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "length_nominal": (round(cone.HEAD_BASE_Y, 12), _HEAD_SOURCES),
     }, precision={"dia": _P["MainBodyDia"], "height": _P["MainBodyHt"]},
 )
 HEAD = requirement(
     "head", faces=(CylinderFace(cone.HEAD_DIA), PlanarFace((0, 1, 0), cone.BLOCK_HEIGHT)),
-    **_size_requirement("boss", {"dia": ("HEAD_DIA", "HeadDia"), "height": ("HEAD_HEIGHT", "HeadHt")}, {
+    **_size_requirement("outside_cylinder", {"dia": ("HEAD_DIA", "HeadDia"), "height": ("HEAD_HEIGHT", "HeadHt")}, {
         "frame": ("body_axis", (*_HEAD_SOURCES, ("draw_dt_cone_pivot_post", "_cone_source_frames"), ("draw_dt_cone_pivot_post", "build"))),
-        "z_mm": ([round(cone.HEAD_BASE_Y, 12), round(cone.BLOCK_HEIGHT, 12)], _HEAD_SOURCES),
+        "at": ([0.0, 0.0, round(cone.HEAD_BASE_Y, 12)], _HEAD_SOURCES),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "length_nominal": (round(cone.BLOCK_HEIGHT - cone.HEAD_BASE_Y, 12), _HEAD_SOURCES),
     }),
 )
 CRANK_BOSS = requirement(
     "crank_boss", faces=(CylinderFace(cone.CRANK_BOSS_DIA),),
-    **_size_requirement("boss", {"dia": ("CRANK_BOSS_DIA", "CrankBossDia")}, {
+    **_size_requirement("outside_cylinder", {"dia": ("CRANK_BOSS_DIA", "CrankBossDia")}, {
         "frame": ("crank_axis", ("CRANK_BORE_HEIGHT", ("draw_dt_cone_pivot_post", "_cone_source_frames"), ("draw_dt_cone_pivot_post", "build"))),
-        "z_mm": ([round(cone.CRANK_BOSS_START_Z, 12), round(cone.CRANK_BOSS_END_Z, 12)], _CRANK_END_SOURCES),
+        "at": ([0.0, 0.0, round(cone.CRANK_BOSS_START_Z, 12)], _CRANK_END_SOURCES),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "length_nominal": (round(cone.CRANK_BOSS_END_Z - cone.CRANK_BOSS_START_Z, 12), _CRANK_END_SOURCES),
     }),
 )
 CRANK_BORE = requirement(
@@ -365,11 +375,16 @@ CRANK_BORE = requirement(
     requirements=("dia", "thru", "finish_ra", "separation", "angularity_dia", "angularity_datums"), fields={
         "at": ([0.0, cone.CRANK_BORE_HEIGHT, 0.0], ("CRANK_BORE_HEIGHT",)),
         "axis": ([0.0, 0.0, 1.0], ("INCLINE_DEG",)),
+        "process": ("ream", (("draw_dt_cone_pivot_post", "DIMENSION_CALLOUTS"),)),
         "dia": (_band(cone.CRANK_BORE_DIA, _P["CrankBoreDia"], cone.RUNNING_BORE_BAND, unit=cone.UNIT), ("CRANK_BORE_DIA", "RUNNING_BORE_BAND")),
         "nominal_dia": (cone.CRANK_BORE_DIA, ("CRANK_BORE_DIA",)), "thru": (True, (("draw_dt_cone_pivot_post", "DIMENSION_CALLOUTS"),)),
         "finish_ra": (_surface_finish.MACHINED_UM, ("SURFACE_FINISHES",)),
+        # The crank axis is located from the cone bore's (View C), along
+        # the post (model y); its height over the foot prints REF.
         "separation": (_band(cone.CRANK_ABOVE_CONE, _P["CrankAboveCone"], cone.CRANK_ABOVE_CONE_BAND, unit=cone.UNIT), ("CRANK_ABOVE_CONE", "CRANK_ABOVE_CONE_BAND")),
-        "height_from": ("journal_bore", (("draw_dt_cone_pivot_post", "build"),)),
+        "separation_from": ("journal_bore", (("draw_dt_cone_pivot_post", "build"),)),
+        "separation_axis": ("y", ("__frame__",)),
+        "height_from": ("foot_seat", ("CRANK_BORE_HEIGHT",)),
         "height_nominal": (cone.CRANK_BORE_HEIGHT, ("CRANK_BORE_HEIGHT",)),
         "angularity_dia": (cone.CRANK_BORE_ANGULARITY_MM, ("CRANK_BORE_ANGULARITY_MM", "GEOMETRIC_CONTROLS")),
         "angularity_datums": (list(cone.GEOMETRIC_CONTROLS[0].datums), ("GEOMETRIC_CONTROLS",)),
@@ -416,7 +431,9 @@ CRANK_BOSS_FACES = requirement(
         PlanarFace((0, 0, -1), cone.CRANK_BOSS_NORTH_FACE),
         PlanarFace((0, 0, 1), cone.CRANK_BOSS_END_Z),
     ),
-    **_size_requirement("face", {"length": ("CRANK_BOSS_LENGTH", "CrankBossLen"), "station": ("CRANK_BOSS_NORTH_FACE", "CrankBossStartZ")}),
+    # Two faces, the length between them and the north one's station: a
+    # pair bound by its bands (no single plane).
+    **_size_requirement("face_pair", {"length": ("CRANK_BOSS_LENGTH", "CrankBossLen"), "station": ("CRANK_BOSS_NORTH_FACE", "CrankBossStartZ")}),
 )
 for _side, _x, _dim in (("west", -cone.ATTACHMENT_X, "MountWestX"), ("east", cone.ATTACHMENT_X, "MountEastX")):
     _name = f"mount_{_side}"
@@ -424,6 +441,7 @@ for _side, _x, _dim in (("west", -cone.ATTACHMENT_X, "MountWestX"), ("east", con
         _name, kind="hole", faces=(CylinderFace(cone.ATTACHMENT_THRU_DIA, contains_x_mm=_x),),
         requirements=("dia", "thru", "station"), fields={
             "at": ([_x, cone.BLOCK_HEIGHT, 0.0], ("ATTACHMENT_X", "BLOCK_HEIGHT")), "axis": ([0.0, -1.0, 0.0], ("__frame__",)),
+            "process": ("drill", (("_drawing_hole_callout", "add_native_hole_callout"),)),
             "dia": (_drilled_band(cone.ATTACHMENT_THRU_DIA, _P[_dim], unit=cone.UNIT), ("ATTACHMENT_THRU_DIA", "UNIT", ("_drawing_hole_callout", "add_native_hole_callout"))),
             "nominal_dia": (cone.ATTACHMENT_THRU_DIA, ("ATTACHMENT_THRU_DIA",)), "thru": (True, (("draw_dt_cone_pivot_post", "build"),)),
             "station": (_band(_x, _P[_dim], unit=cone.UNIT), ("ATTACHMENT_X", "UNIT")), "station_nominal": (_x, ("ATTACHMENT_X",)),
@@ -493,15 +511,18 @@ JOURNAL_KEEP = {
 
 CONE_BOSS = requirement(
     "cone_boss", faces=(CylinderFace(cone.CONE_BOSS_DIA),),
-    **_size_requirement("boss", {"dia": ("CONE_BOSS_DIA", "ConeBossDia")}, {
+    **_size_requirement("outside_cylinder", {"dia": ("CONE_BOSS_DIA", "ConeBossDia")}, {
         "frame": ("cone_axis", ("BORE_HEIGHT", "INCLINE_DEG", "SURFACE_FINISHES", ("draw_dt_cone_pivot_post", "_cone_source_frames"), ("draw_dt_cone_pivot_post", "build"))),
-        "z_mm": ([round(-cone.CONE_BOSS_LENGTH / 2, 12), round(cone.CONE_BOSS_LENGTH / 2, 12)], ("CONE_BOSS_LENGTH",)),
+        "at": ([0.0, 0.0, round(-cone.CONE_BOSS_LENGTH / 2, 12)], ("CONE_BOSS_LENGTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "length_nominal": (cone.CONE_BOSS_LENGTH, ("CONE_BOSS_LENGTH",)),
     }),
 )
 JOURNAL_BORE = requirement(
     "journal_bore", kind="hole", faces=(cone.SURFACE_FINISHES[2].face,),
     requirements=("dia", "thru", "finish_ra", "height", "unknown"), fields={
         "at": ([0.0, cone.BORE_HEIGHT, 0.0], ("BORE_HEIGHT",)),
+        "process": ("ream", (("draw_dt_cone_pivot_post", "DIMENSION_CALLOUTS"),)),
         "axis": ([-_NORMAL[0], 0.0, -_NORMAL[2]], ("INCLINE_DEG",)),
         "dia": (_band(cone.BORE_DIA, _P["JournalBoreDia"], cone.JOURNAL_BORE_BAND, unit=cone.UNIT), ("BORE_DIA", "JOURNAL_BORE_BAND")),
         "nominal_dia": (cone.BORE_DIA, ("BORE_DIA",)), "thru": (True, (("draw_dt_cone_pivot_post", "DIMENSION_CALLOUTS"),)),
@@ -726,13 +747,17 @@ CONE_BOSS_NORTH_FACE = requirement(
         "station": (_band(cone.CONE_BOSS_NORTH_STATION, _P["ConeBossNorthZ"], (cone.CONE_BOSS_NORTH_STATION_TOLERANCE_MM, -cone.CONE_BOSS_NORTH_STATION_TOLERANCE_MM), unit=cone.UNIT), ("CONE_BOSS_NORTH_STATION", "CONE_BOSS_NORTH_STATION_TOLERANCE_MM")),
         "station_nominal": (cone.CONE_BOSS_NORTH_STATION, ("CONE_BOSS_NORTH_STATION",)),
         "normal": (list(_NORMAL), ("SURFACE_FINISHES",)),
+        "plane": ({"frame": "cone_axis", "axis": "z", "value": round(-cone.CONE_BOSS_LENGTH / 2, 12)}, ("CONE_BOSS_LENGTH", ("draw_dt_cone_pivot_post", "_cone_source_frames"))),
         "finish_ra": (_surface_finish.MACHINED_UM, ("SURFACE_FINISHES",)),
     }, precision={"length": _P["ConeBossLen"], "station": _P["ConeBossNorthZ"]},
 )
 CONE_BOSS_SOUTH_FACE = requirement(
     "cone_boss_south_face", kind="face",
     faces=(PlanarFace(tuple(-v for v in _NORMAL), cone.CONE_BOSS_LENGTH / 2),),
-    requirements=(), fields={"normal": (tuple(-v for v in _NORMAL), ("SURFACE_FINISHES",))},
+    requirements=(), fields={
+        "normal": (tuple(-v for v in _NORMAL), ("SURFACE_FINISHES",)),
+        "plane": ({"frame": "cone_axis", "axis": "z", "value": round(cone.CONE_BOSS_LENGTH / 2, 12)}, ("CONE_BOSS_LENGTH", ("draw_dt_cone_pivot_post", "_cone_source_frames"))),
+    },
 )
 
 
