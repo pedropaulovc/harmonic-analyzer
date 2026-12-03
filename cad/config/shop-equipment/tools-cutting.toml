@@ -236,7 +236,8 @@ status = "on_hand"
 pieces = 1
 flutes = 3
 oal_in = 1.5
-cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 10: \"Uncoated Carbide Square 3-Flute End Mill, 1/8\" Mill Diameter, 1-1/2\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\""]
+center_cutting = true
+cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 10: \"Uncoated Carbide Square 3-Flute End Mill, 1/8\" Mill Diameter, 1-1/2\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster 88815A18 product page, read live 2026-12-02 (https://www.mcmaster.com/88815A18/): \"End Mill Type Center Cutting\", \"Shank Diameter 1/8\"\", \"Diameter Tolerance -0.0020\" to 0.0000\"\""]
 
 [tools.endmill-carbide-3fl-3-16]
 name = "Uncoated carbide square 3-flute end mill, 3/16 in, 2 in OAL"
@@ -257,7 +258,8 @@ status = "on_hand"
 pieces = 1
 flutes = 3
 oal_in = 3.0
-cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 14: \"Uncoated Carbide Square 3-Flute End Mill, 1/4\" Mill Diameter, 3\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\""]
+center_cutting = true
+cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 14: \"Uncoated Carbide Square 3-Flute End Mill, 1/4\" Mill Diameter, 3\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster 88815A43 product page, read live 2026-12-02 (https://www.mcmaster.com/88815A43/): \"End Mill Type Center Cutting\""]
 
 [tools.endmill-carbide-3fl-3-8]
 name = "Uncoated carbide square 3-flute end mill, 3/8 in, 4 in OAL"
@@ -301,7 +303,8 @@ pieces = 1
 flutes = 2
 dia_in = 0.25
 oal_in = 2.5
-cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 32: \"Uncoated Carbide Ball End Mill, 2 Flute, 1/4\" Mill Diameter, 2-1/2\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\""]
+center_cutting = true
+cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 32: \"Uncoated Carbide Ball End Mill, 2 Flute, 1/4\" Mill Diameter, 2-1/2\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster 8878A17 product page, read live 2026-12-02 (https://www.mcmaster.com/8878A17/): \"End Mill Type Center Cutting\""]
 
 [tools.chamfer-mill-carbide-1-4-30]
 name = "Carbide chamfering end mill, uncoated, 2-flute, 30 deg cut, 1/4 in"
@@ -372,7 +375,8 @@ status = "on_hand"
 pieces = 2
 flutes = 2
 oal_in = 3.0625
-cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 29: \"Uncoated High-Speed Steel Square End Mill, 2 Flute, 1/4\" Mill Diameter, 5/8\" Long Cut, 3-1/16\" Overall Length\", 2 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\""]
+center_cutting = true
+cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 29: \"Uncoated High-Speed Steel Square End Mill, 2 Flute, 1/4\" Mill Diameter, 5/8\" Long Cut, 3-1/16\" Overall Length\", 2 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster 3051A51 product page, read live 2026-12-02 (https://www.mcmaster.com/3051A51/): \"End Mill Type Center Cutting\", \"Shank Diameter 3/8\"\", \"Diameter Tolerance 0.000\" to 0.001\"\""]
 
 [tools.endmill-hss-tin-2fl-3-16]
 name = "TiN-coated HSS square end mill, 2-flute, 3/16 in, 2-5/16 in OAL"

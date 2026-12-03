@@ -385,6 +385,24 @@ feed = "5 in/min"
 description = "Steel arbor shim assortment, 1/4 in ID x 3/8 in OD, .001-.125 in, Precision Brand 25100"
 short = "shim washers"
 
+# --- MHA-DT-16 pinion engage lever (cad/process/dt_pinion_lever/plan.toml) -----
+# The owned 1/4 in 2-flute carbide ball end mill (common.toml
+# tools.ball-endmill-carbide-2fl-1-4, McMaster 8878A17) on 1018 cold-finished
+# at the PM-30MV: the lever's rod and SR crown. The square 1/4 in carbide end
+# mill's setting (common.toml settings.endmill-carbide-3fl-1-4-1018-cf: 2800
+# rpm, 183 ft/min, under the 6G table's 350 SFM; .0017 in/tooth, the 6G
+# Mild - 1018 row for 1/4 in), on its two flutes. The author's choice: no
+# ball row is on record; the ball's light finishing passes cut at a smaller
+# effective diameter, so the speed only falls further under the ceiling.
+[settings.ball-endmill-carbide-2fl-1-4-1018-cf]
+fluid = "mill"
+tool = "ball-endmill-carbide-2fl-1-4"
+material = "rocker-1018-cold-finished"
+rpm = 2800
+chip_load_mm_per_tooth = 0.04318  # .0017 in; 2800 × 2 × .0017 = 9.5 in/min
+flutes = 2
+feed_unit = "in/min"
+
 # --- MHA-DT-11 crankshaft (cad/process/dt_crankshaft/plan.toml) -------------
 # Drive-pin holes on the lathe (owner ruling 2026-11-22, option C2): the
 # cutters in a drill chuck on a straight arbor in the headstock 3-jaw, the

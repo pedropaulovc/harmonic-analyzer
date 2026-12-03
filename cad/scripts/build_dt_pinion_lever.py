@@ -12,7 +12,13 @@ proud of -Z face. Rod cylinder (ROD_DIA) revolves last about +Y from y = RodY0
 to ROD_LEN so no later feature crosses its axis.
 
 Volume check (mm^3): annulus + wall disc + spherical cap + rod cylinder -
-rod/hub overlap (Simpson quadrature).
+rod/hub overlap (Simpson quadrature), then the root's blend
+(``dt_pinion_lever_root.root_blend_volume``).
+
+Root (owner ruling 2026-12-02, Q17 b): the rod runs into the hub through a
+rolling R.065 fillet trimmed at the rod's crest planes; the front view prints
+it as 2X R.065 (.060-.070) from a hidden reference arc in the rod's axis
+plane (``dt_pinion_lever_root``).
 
 U36 (MHA-DT-30): through pin hole along local X (3 o'clock to grip) at
 mid-engagement, match-drilled at assembly through hub and lift rod.
@@ -51,6 +57,7 @@ from _sketch import (
     set_sketch_direct_db,
 )
 from _sketch_circle import define_circle
+from _sketch_chains import define_rectilinear_chain
 from _drawing_dimension_insert import add_diametric_linear_dimension
 from _drawing_precision import apply_drawing_precision
 from _drawing_marks import (
@@ -79,6 +86,17 @@ from dt_pinion_lever_spec import (
     ROD_Y0,
     SURFACE_FINISHES,
     WALL_T,
+)
+from dt_pinion_lever_root import (
+    ROOT_CORNER_PREFIX,
+    ROOT_CORNER_R,
+    ROOT_CORNER_SKETCH,
+    ROOT_CORNER_XY,
+    ROOT_TRIM_END_Z,
+    ROOT_TRIM_OUTER_R,
+    ROOT_TRIM_Z,
+    root_arc,
+    root_blend_volume,
 )
 
 PART_NAME = "dt-pinion-lever"
@@ -423,6 +441,96 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "Rod")
     volume_check(adapter, "lever", V_TOTAL, 0.01 * V_ROD)
 
+    # The root, 2X R.065 (dt_pinion_lever_root; owner ruling 2026-12-02,
+    # Q17 b): one rolling fillet round the rod-to-hub intersection, picked
+    # at the front view's +X corner (the loop propagates round), then a
+    # revolve-cut about the hub's axis trims what stands past the planes
+    # tangent to the rod's crest and underside: the end mill cuts the root
+    # in levels from the crest and sweeps the hub's wall across it above, so
+    # the crest corner stays sharp.
+    set_global(adapter, "RootCornerR", f"{ROOT_CORNER_R}mm")
+    v_fillet = root_blend_volume(ROOT_CORNER_R)
+    check(
+        "fillet rod root",
+        adapter.add_fillet(ROOT_CORNER_R, [[*ROOT_CORNER_XY, 0.0]], propagate=True),
+    )
+    name_last_feature(adapter, "RootFillet")
+    drive_jobs += [
+        (name_dimensions(adapter, "RootFillet", ["RootFilletR"])[0], '"RootCornerR"')
+    ]
+    volume_check(adapter, "root fillet", V_TOTAL + v_fillet, 0.05 * v_fillet)
+    # Right plane, u = -z, v = y: one annulus section each side of the rod's
+    # axis plane, from the hub's round out, from the trim plane past the
+    # hub's end; revolved about the hub's axis (the sketch's u axis).
+    check("create_sketch root crest trim", adapter.create_sketch("Right"))
+    axis = check(
+        "root crest trim axis",
+        adapter.add_centerline(0.0, 0.0, ROOT_TRIM_END_Z, 0.0),
+    )
+    anchor_point_to_origin(adapter, f"{axis}.start", 0.0, 0.0, "root crest trim axis")
+    check(
+        "root crest trim axis horizontal",
+        adapter.add_sketch_constraint(axis, None, "horizontal"),
+    )
+    dimension_between(
+        adapter,
+        f"{axis}.start",
+        f"{axis}.end",
+        "horizontal_distance",
+        ROOT_TRIM_END_Z,
+        "root crest trim axis",
+    )
+    for side, label in ((-1.0, "face B side"), (1.0, "crown side")):
+        u0, u1 = sorted((side * ROOT_TRIM_Z, side * ROOT_TRIM_END_Z))
+        corners = [
+            (u0, HUB_OD / 2.0),
+            (u1, HUB_OD / 2.0),
+            (u1, ROOT_TRIM_OUTER_R),
+            (u0, ROOT_TRIM_OUTER_R),
+        ]
+        define_rectilinear_chain(
+            adapter,
+            add_line_chain(adapter, corners),
+            corners,
+            label=f"root crest trim {label}",
+        )
+    ensure_fully_defined(adapter, "root crest trim sketch")
+    check("exit_sketch root crest trim", adapter.exit_sketch())
+    name_last_feature(adapter, "RootCrestTrimProfile")
+    check(
+        "revolve-cut root crest trim",
+        adapter.create_revolve(RevolveParameters(angle=360.0, is_cut=True)),
+    )
+    name_last_feature(adapter, "RootCrestTrim")
+    v_root = root_blend_volume(ROOT_CORNER_R, ROOT_TRIM_Z)
+    volume_check(adapter, "root crest trim", V_TOTAL + v_root, 0.05 * v_root)
+
+    # The printed radius: a reference arc in the rod's axis plane (Front)
+    # on the fillet's section at the +X corner, radius first so it takes
+    # the name, then its two tangent points anchored.
+    centre, on_rod, on_hub = root_arc(ROOT_CORNER_R)
+    check("create_sketch root corner reference", adapter.create_sketch("Front"))
+    set_sketch_direct_db(adapter, True)
+    arc = check(
+        "root corner reference arc", adapter.add_arc(*centre, *on_rod, *on_hub)
+    )
+    set_sketch_direct_db(adapter, False)
+    check(
+        "root corner reference radius",
+        adapter.add_sketch_dimension(arc, None, "radial", ROOT_CORNER_R),
+    )
+    anchor_point_to_origin(adapter, f"{arc}.start", *on_rod, "root corner on the rod")
+    anchor_point_to_origin(adapter, f"{arc}.end", *on_hub, "root corner on the hub")
+    ensure_fully_defined(adapter, "root corner reference sketch")
+    check("exit_sketch root corner reference", adapter.exit_sketch())
+    name_last_feature(adapter, ROOT_CORNER_SKETCH)
+    drive_jobs += [
+        (
+            name_dimensions(adapter, ROOT_CORNER_SKETCH, ["RootCornerR"])[0],
+            '"RootCornerR"',
+        )
+    ]
+
     # U36 pin hole along X at mid-engagement on Right plane (u = -z), cut
     # mid-plane 2 * HUB_OD deep (ThroughAll + both_directions only cut one side
     # on farm installs lacking swEndCondThroughAllBoth, r7). Clears the +Y grip.
@@ -520,7 +628,7 @@ def build(adapter) -> dict[str, str]:
     volume_check(
         adapter,
         "driven lever (equations neutral)",
-        V_TOTAL - v_hole,
+        V_TOTAL + v_root - v_hole,
         0.01 * V_ROD,
     )
 
@@ -528,6 +636,7 @@ def build(adapter) -> dict[str, str]:
     # DRILL, .257, fit audit F23: drawing-guidelines rule 4, form 1); everything rides the
     # title block at the part-authored decimal places.
     set_dimension_prefix(adapter, "CapProfile", "CapR", "SR")
+    set_dimension_prefix(adapter, ROOT_CORNER_SKETCH, "RootCornerR", ROOT_CORNER_PREFIX)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
@@ -544,7 +653,7 @@ def build(adapter) -> dict[str, str]:
             "Isometric View Note": ISOMETRIC_VIEW_NOTE,
         },
     )
-    blank_reference_sketches(adapter, REFERENCE_SKETCHES)
+    blank_reference_sketches(adapter, (*REFERENCE_SKETCHES, ROOT_CORNER_SKETCH))
     artefacts = save_part_and_images(adapter, PART_NAME)
     require_saved_drawing_properties(adapter, _SAVED_DRAWING_PROPERTIES)
     return artefacts

@@ -69,6 +69,11 @@ where = "Op 40"
 reason = "The body's limit is computed from another recorded reading: the recorded MHA-DT-08 counterbore less the .002-.006 clearance."
 
 [[micrometer]]
+plan = "dt_pinion_lever"
+where = "Op 320"
+reason = "Both readings are written down and fed into later limits: Op 350 subtracts half the hub's larger reading from the tip-to-back reading for the rod's length (3.38-3.40), and Op 340 adds half the rod's top-bottom reading at the side stubs to Setup 2's reading for the rod's station (.190-.210)."
+
+[[micrometer]]
 plan = "pd_platen"
 where = "Setup 7"
 reason = "The thickness reading is summed with a feeler leaf against the .157 envelope limit, and when over, the excess is written down and entered as the G10 Z for the re-skim."
