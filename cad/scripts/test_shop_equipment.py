@@ -327,3 +327,69 @@ def test_approved_cnc_endmill_kit_rejects_prechips_overlap_and_oversize_radius()
     bad_deferred = {**tools, "roughing-endmill-cobalt-1-2": {"status": "to_order"}}
     with pytest.raises(ValueError, match="deferred end-mill records remain"):
         _verify_cnc_endmill_kit(bad_deferred, shop_tools, known_numbers)
+
+
+def test_december_2026_arrivals_and_weldon_holder_order() -> None:
+    import re
+
+    inventory = _shop_equipment.load()
+    repo_root = CAD_ROOT.parent
+
+    # Newly ordered 1/2 in Weldon R8 end mill holder.
+    holder = inventory["holders"]["end-mill-holder-r8-1-2"]
+    assert holder["status"] == "not_received"
+    assert holder["sku"] == "202-5303"
+    assert holder["bore_in"] == 0.5
+    assert holder["taper"] == "R8"
+    assert holder["source"] == "https://www.shars.com/1-2-precision-r8-end-mill-tool-holder"
+    assert "200094004" in holder["purchase"]
+
+    # Arrived 2026-12-03: Haas #1000560732, Shars #200093600, and Shrum Tri Fly.
+    assert inventory["gauges"]["pin-gauges-minus"]["status"] == "on_hand"
+    assert inventory["gauges"]["radius-gauges"]["status"] == "on_hand"
+    assert inventory["fixtures"]["edge-clamps-low-profile"]["status"] == "on_hand"
+    assert inventory["tools"]["tap-guide-fisher"]["status"] == "on_hand"
+    for key in (
+        "reamer-1240",
+        "reamer-1260",
+        "reamer-1885",
+        "reamer-2490",
+        "reamer-2510",
+        "reamer-3740",
+        "reamer-4385",
+        "reamer-4990",
+        "reamer-5010",
+    ):
+        assert inventory["tools"][key]["status"] == "on_hand", key
+
+    trifly = inventory["tools"]["basebar-trifly"]
+    assert trifly["status"] == "on_hand"
+    assert trifly["inserts_aluminum"] == 3
+    assert trifly["inserts_steel"] == 3
+    assert "dia_in" not in trifly and "diameter_mm" not in trifly
+
+    # Cited 2026-12-03 arrival evidence photos exist, are non-empty, and carry
+    # no EXIF/GPS metadata.
+    from PIL import Image
+
+    cited = set()
+    for rec in (inventory["tools"]["reamer-4385"], trifly):
+        for entry in rec.get("cite", ()):
+            cited.update(
+                re.findall(r"research/shop-evidence/2026-12-03/[A-Za-z0-9._-]+\.jpg", entry)
+            )
+    assert cited == {
+        "research/shop-evidence/2026-12-03/shars-404-7303-reamer-set.jpg",
+        "research/shop-evidence/2026-12-03/shrum-trifly-inserts-tray.jpg",
+        "research/shop-evidence/2026-12-03/shrum-trifly-insert-steel.jpg",
+        "research/shop-evidence/2026-12-03/shrum-trifly-insert-aluminum.jpg",
+    }
+    for rel in cited:
+        target = repo_root / rel
+        assert target.is_file() and target.stat().st_size > 0, rel
+    for photo in sorted((repo_root / "research/shop-evidence").rglob("*.jpg")):
+        with Image.open(photo) as img:
+            assert len(img.getexif()) == 0, f"unstripped EXIF metadata in {photo}"
+        assert b"Exif\x00\x00" not in photo.read_bytes()[:65536], (
+            f"raw EXIF APP1 segment in {photo}"
+        )

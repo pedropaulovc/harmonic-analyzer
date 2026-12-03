@@ -25,11 +25,11 @@ KIT = "dt_cylinder_gear_tl_cam_turning"
 
 def test_the_stub_ream_has_a_reamer_that_cuts_inside_its_band() -> None:
     # Owner direction 2026-11-28: cut with the Shars 404-7303 set's .3740;
-    # the set was ordered the same day and tools.reamer-4385 carries the
-    # set's purchase for every member.
+    # the set was ordered the same day, received 2026-12-03, and
+    # tools.reamer-4385 carries the set's purchase for every member.
     tools = _shop_equipment.load()["tools"]
     record = tools["reamer-3740"]
-    assert record["status"] == "not_received"
+    assert record["status"] == "on_hand"
     assert tools["reamer-4385"]["sku"] == record["sku"]
     assert "Shars Order #200093600" in tools["reamer-4385"]["purchase"]
     lower, upper = spec.STUB_HOLE_DEVIATIONS

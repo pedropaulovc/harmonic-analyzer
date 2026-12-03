@@ -124,6 +124,26 @@ kind = "endmill"
 status = "on_hand"
 note = "The 5/16 in centre-cutting 2-flute end mill of the owned 20-piece set (tools.endmills-lms-6784, sizes_in 2_and_4_flute 5/16): cad/process/pd_support_bar/plan.toml counterbores clamp holes 1 and 2 with it. No purchase (#3429)."
 
+# Shrum Solutions 2 in Tri Fly face mill. Its cutting diameter (50.8 mm) and
+# 6061 setting stay in cad/process/shop/ch.toml under the same key.
+[tools.basebar-trifly]
+name = "Shrum Solutions Tri Fly 2 in 3-flute face mill, 3/4 in shank, with 6 inserts (3 aluminum, 3 steel)"
+kind = "face_mill"
+make = "Shrum Solutions"
+source = "https://www.shrumsolutions.com/product-page/tri-fly"
+purchase = "Received 2026-12-03 (Shrum Solutions listing read live 2026-12-03: $175.00; 2 in diameter, 3-flute, 3/4 in shank machined from solid 4140 bar, shipped with 3 inserts for aluminum and 3 inserts for steel; TCMT 32.52 / TCGT 32.52 compatible)."
+status = "on_hand"
+flutes = 3
+shank_dia_in = 0.75
+inserts_aluminum = 3
+inserts_steel = 3
+note = "On hand since 2026-12-03 (owner confirmed arrival with insert photos). Held by its smooth 3/4 in shank in the 3/4 in R8 collet (holders.r8-collets-south-bend-sb1280). Shipped with 6 triangular carbide inserts (3 coated steel TCMT 32.52 + 3 uncoated polished aluminum TCGT 32.52) and 2 spare Torx insert screws in a plastic tray; cutter diameter stays in cad/process/shop/ch.toml tools.basebar-trifly."
+cite = [
+  "Owner (Pedro) 2026-12-03: Shrum Solutions order arrived, \"tri fly face mill with 6 inserts\"",
+  "Owner (Pedro) 2026-12-03 photos research/shop-evidence/2026-12-03/shrum-trifly-inserts-tray.jpg (6 inserts + 2 spare screws), research/shop-evidence/2026-12-03/shrum-trifly-insert-steel.jpg (coated steel insert), and research/shop-evidence/2026-12-03/shrum-trifly-insert-aluminum.jpg (polished uncoated aluminum insert)",
+  "Shrum Solutions Tri Fly product page (https://www.shrumsolutions.com/product-page/tri-fly, read live 2026-12-03): $175.00, 2 in diameter, 3-flute, 3/4 in shank from solid 4140 bar, ships with 3 aluminum inserts and 3 steel inserts; TCMT 32.52 / TCGT 32.52",
+]
+
 # --- carrier (MHA-CH-06-TL-21) plan workholding, tools and gauges ---------
 
 # Traveler tools the shop owns (owner, Pedro, 2026-11-19): the centre drill,

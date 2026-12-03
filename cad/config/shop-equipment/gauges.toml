@@ -35,25 +35,26 @@ note = "owner confirmed on hand 2026-11-19"
 # It supersedes the 2026-11-19 no-pin-gauge decision (#3124 item 5):
 # travelers may accept holes with go/no-go pin gauges, this record staying
 # to_order until both halves arrive; the sizes the enrolled plans name are
-# listed in PR #3319's body. The minus half was ordered 2026-11-28
-# (gauges.pin-gauges-minus, not_received); the plus half is still to buy.
+# listed in PR #3319's body. The minus half was ordered 2026-11-28 and arrived
+# 2026-12-03 (gauges.pin-gauges-minus, on_hand); the plus half is still to buy.
 [gauges.pin-gauges]
-note = "Class ZZ pin gauges, minus and plus, covering the reamed sizes (owner ruling 2026-11-20, #3075; owner ruling 2026-11-21: \"ill buy pin gauges\"). Minus: ordered 2026-11-28, not yet received, as gauges.pin-gauges-minus (Shars 303-4501M0 .011-.060, as quotes-2026-11-17-rev3.xlsx A1-pin-set-011-060 recommended; Haas 09-0101 .061-.250 and 09-0116 .251-.500, the A1-pin-set-061-250 and A1-pin-set-251-500 boxes, in place of the recommended combined Shars 303-4516M1+2). Plus: the matching plus sets over the same range, not yet quoted or bought, so this record stays to_order. The placeholder process plans name it as cad/process/shop/ tools.pin-gauges."
+note = "Class ZZ pin gauges, minus and plus, covering the reamed sizes (owner ruling 2026-11-20, #3075; owner ruling 2026-11-21: \"ill buy pin gauges\"). Minus: on hand since 2026-12-03 as gauges.pin-gauges-minus (Shars 303-4501M0 .011-.060, as quotes-2026-11-17-rev3.xlsx A1-pin-set-011-060 recommended; Haas 09-0101 .061-.250 and 09-0116 .251-.500, the A1-pin-set-061-250 and A1-pin-set-251-500 boxes, in place of the recommended combined Shars 303-4516M1+2). Plus: the matching plus sets over the same range, not yet quoted or bought, so this record stays to_order. The placeholder process plans name it as cad/process/shop/ tools.pin-gauges."
 status = "to_order"
 
 # The minus half of gauges.pin-gauges, bought by the owner (Pedro) on
-# 2026-11-28 in two orders; not received. The plans name gauges.pin-gauges,
-# which stays to_order until the plus half is bought too.
+# 2026-11-28 in two orders and received 2026-12-03. The plans name
+# gauges.pin-gauges, which stays to_order until the plus half is bought too.
 [gauges.pin-gauges-minus]
 name = "Class ZZ minus pin gauge sets, .011-.500 in: Shars 303-4501M0, Haas Tooling 09-0101 and 09-0116"
 kind = "pin_gauge_set"
-purchase = "Ordered 2026-11-28: Shars Order #200093600 (6:36:12 PM, FedEx Express Saver flat rate $17.85): 1x Shars 303-4501M0 .011-.060 in minus steel plug gage set, 50 pieces, $38.40 before the Black Friday 20% (-$10.99 across it and the tap guide); Haas Tooling Order No. 1000560732 (2-day free shipping): 1x 09-0101 190-piece minus pin gauge set, ZZ, .061-.250 in, $94.97, and 1x 09-0116 250-piece minus pin gauge set, ZZ, .251-.500 in, $152.97, before Winner's Circle 10% and the TAKE10 coupon. Haas pages (read live 2026-11-28): grade ZZ, ASME B89.1.5, .001 in step, fit tolerance -.0002 in, 2.0 in OAL, no calibration certificate."
-status = "not_received"
+purchase = "Ordered 2026-11-28, received 2026-12-03: Shars Order #200093600 (6:36:12 PM, FedEx Express Saver flat rate $17.85): 1x Shars 303-4501M0 .011-.060 in minus steel plug gage set, 50 pieces, $38.40 before the Black Friday 20% (-$10.99 across it and the tap guide); Haas Tooling Order No. 1000560732 (2-day free shipping): 1x 09-0101 190-piece minus pin gauge set, ZZ, .061-.250 in, $94.97, and 1x 09-0116 250-piece minus pin gauge set, ZZ, .251-.500 in, $152.97, before Winner's Circle 10% and the TAKE10 coupon. Haas pages (read live 2026-11-28): grade ZZ, ASME B89.1.5, .001 in step, fit tolerance -.0002 in, 2.0 in OAL, no calibration certificate."
+status = "on_hand"
 pieces = 490
-note = "Ordered 2026-11-28 (not yet received): the minus half of gauges.pin-gauges (owner ruling 2026-11-20, #3075), the NO-GO end of a reamed-hole check."
+note = "On hand since 2026-12-03 (ordered 2026-11-28; both Shars #200093600 and Haas #1000560732 arrived): the minus half of gauges.pin-gauges (owner ruling 2026-11-20, #3075), the NO-GO end of a reamed-hole check."
 cite = [
   "Owner (Pedro) 2026-11-28, Shars Order #200093600 (placed Nov 28, 2026, 6:36:12 PM; FedEx Express Saver flat rate $17.85; Black Friday 20% -$10.99 applied to the pin set and tap guide; grand total $247.29): 1x 303-4501M0 .011-.060\" Minus Steel Plug Gage Set, $38.40",
   "Owner (Pedro) 2026-11-28, Haas Tooling Order No. 1000560732 (Winner's Circle 10% -$23.57, coupon TAKE10 -$26.19, 2-day free shipping, tax $22.38, total $234.53): 1x 09-0101 190-Piece Minus Pin Gauge Set, ZZ Grade, 0.061-0.250\", $94.97; 1x 09-0116 250-Piece Minus Pin Gauge Set, ZZ Grade, 0.251-0.500\", $152.97",
+  "Owner (Pedro) 2026-12-03: confirmed arrival of Haas Order No. 1000560732 and Shars Order #200093600",
 ]
 
 # Owned by the shop (Pedro, 2026-11-08): a Mitutoyo shop-grade 81-piece inch gauge
@@ -190,10 +191,10 @@ kind = "radius_gauge"
 make = "Haas Tooling"
 sku = "09-0241"
 source = "https://www.haastooling.com/p/09-0241"
-purchase = "Ordered 2026-11-28, Haas Tooling Order No. 1000560732 (2-day free shipping): 1x 09-0241 at $13.97 ($17.95 list) before Winner's Circle 10% and the TAKE10 coupon. Page read live 2026-11-28: 15 convex and 15 concave leaves, range 1/32-1/4 in, step 1/64 in, carbon steel, 2.8 in OAL, no inspection report or calibration certificate."
-status = "not_received"
-note = "Ordered 2026-11-28 (not yet received), in place of the recommended Starrett S167AZ. For MHA-PD-12 pd-guide-lock's 4X R.07 filed corners (.XX band R.06-.08): the 1/16 (R.0625) and 5/64 (R.0781) leaves bracket the band, and the set's 1/32-1/4 in by 1/64 range holds both, convex and concave."
-cite = ["Owner (Pedro) 2026-11-28, Haas Tooling Order No. 1000560732 (Winner's Circle 10% -$23.57, coupon TAKE10 -$26.19, 2-day free shipping, tax $22.38, total $234.53): 1x 09-0241 30-Piece Radius Gauge, 1/32\"-1/4\", $13.97", "https://www.haastooling.com/p/09-0241 read live 2026-11-28: Number of Leaves 15 Convex, 15 Concave; Range 1/32\" - 1/4\"; Incremental Step 1/64\""]
+purchase = "Ordered 2026-11-28, Haas Tooling Order No. 1000560732 (2-day free shipping), received 2026-12-03: 1x 09-0241 at $13.97 ($17.95 list) before Winner's Circle 10% and the TAKE10 coupon. Page read live 2026-11-28: 15 convex and 15 concave leaves, range 1/32-1/4 in, step 1/64 in, carbon steel, 2.8 in OAL, no inspection report or calibration certificate."
+status = "on_hand"
+note = "On hand since 2026-12-03 (ordered 2026-11-28), in place of the recommended Starrett S167AZ. For MHA-PD-12 pd-guide-lock's 4X R.07 filed corners (.XX band R.06-.08): the 1/16 (R.0625) and 5/64 (R.0781) leaves bracket the band, and the set's 1/32-1/4 in by 1/64 range holds both, convex and concave."
+cite = ["Owner (Pedro) 2026-11-28, Haas Tooling Order No. 1000560732 (Winner's Circle 10% -$23.57, coupon TAKE10 -$26.19, 2-day free shipping, tax $22.38, total $234.53): 1x 09-0241 30-Piece Radius Gauge, 1/32\"-1/4\", $13.97", "https://www.haastooling.com/p/09-0241 read live 2026-11-28: Number of Leaves 15 Convex, 15 Concave; Range 1/32\" - 1/4\"; Incremental Step 1/64\"", "Owner (Pedro) 2026-12-03: confirmed arrival of Haas Order No. 1000560732"]
 
 # --- measuring equipment on the mill -------------------------------------
 
