@@ -573,7 +573,7 @@ instruction_detailed = "Ball at the head's axis height, X about .15 left of the 
 
 [[setups.operations]]
 instruction = "`G54` X0: 3D probe toward −X on the top face, {{process.probe_face_z_in:.2dot}} above the axis (clear of the spigot and the tailstock centre)."
-instruction_detailed = "MDI `G54 G0 Y0`; jog Z to `Z.7000`, X right until the ball stands about .15 right of the top face; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0549>` (L written in Setup 3). Jog X right .2 and Z up clear."
+instruction_detailed = "MDI `G54 G0 Y0`; Z up to `Z1.0000` (clear over the head), X right until the ball stands about .15 right of the top face, then Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0549>` (L written in Setup 3). Jog X right .2 and Z up clear."
 
 [[setups.operations]]
 fluid = "mill"
@@ -617,7 +617,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The floor's station: 3D probe down on the floor beside its centre (Y.1500); read the `G54` Z. Then the socket with a telescoping gauge on the micrometer, two readings 90° apart halfway down; write the smaller as S1 (Setup 8 turns this socket's plug to it). Mark the body beside this socket with a felt pen: 1."
+instruction = "The floor's station: 3D probe down on the floor beside its centre (Y.1500); read the `G54` Z. Then the socket with a telescoping gauge on the micrometer, two readings 90° apart halfway down; write the smaller as S1 (Setup 8 turns this socket's plug to it). Scribe one short line on the body beside this socket: 1."
 inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}}."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.cone_boss_socket_dia_band_mm}}" }]
 
@@ -695,7 +695,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Probe its floor and read the socket as in Setup 5; write the smaller reading as S2. Mark the body beside it: 2."
+instruction = "Probe its floor and read the socket as in Setup 5; write the smaller reading as S2. Scribe two short lines on the body beside it: 2."
 inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}}."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.cone_boss_socket_dia_band_mm}}" }]
 
@@ -765,7 +765,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Part off with the blade's end-side face (the face touched on the end for Z0) at Z-{{cad.cone_boss_plug_length_in:.2dot}}: the plug {{cad.cone_boss_plug_length_min_in:.2dot}}–{{cad.cone_boss_plug_length_max_in:.2dot}} long. Mark its chamfered end with a felt pen: 1."
+instruction = "Part off with the blade's end-side face (the face touched on the end for Z0) at Z-{{cad.cone_boss_plug_length_in:.2dot}}: the plug {{cad.cone_boss_plug_length_min_in:.2dot}}–{{cad.cone_boss_plug_length_max_in:.2dot}} long. Scribe one line across its unchamfered end: plug 1."
 diagram = { file = "diagrams/plugs-part.svg", alt = "Plan from above, 4 px/mm: the plug turned and chamfered; the 1/16 parting blade square to the bar, its end-side face {{cad.cone_boss_plug_length_in:.2dot}} from the faced end, fed in toward the axis." }
 settings = "lathe-part-gray-iron"
 cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
@@ -776,7 +776,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The second plug: face the parted end clean, DRO Z0 on it, finish Z0 to Z-.5500 to S2 less {{process.bond_aim_in:.5f}} as above, chamfer the end's corner, mike it (S2 less .0005 to .003) and part it off {{cad.cone_boss_plug_length_in:.2dot}} long the same way; mark its chamfered end: 2."
+instruction = "The second plug: face the parted end clean, DRO Z0 on it, finish Z0 to Z-.5500 to S2 less {{process.bond_aim_in:.5f}} as above, chamfer the end's corner, mike it (S2 less .0005 to .003) and part it off {{cad.cone_boss_plug_length_in:.2dot}} long the same way; scribe two lines across its unchamfered end: plug 2."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
@@ -872,7 +872,7 @@ title = "Bench: bond the sleeve and the plugs, 24 h cure"
 diagram = { file = "diagrams/bond.svg", alt = "Front view, 2.6 px/mm: the body on the V-block, socket 1 up, the plug on its floor under the clamp screw; the sleeve through the cross-bore, its N end just past the head's rim; LOCTITE 638 on the sides only." }
 uses = ["degreaser", "loctite", "v-blocks"]
 machine = "Bench"
-holding = "The body in a V-block on the bench, its clamp over the body: the socket being bonded up."
+holding = "The body in a V-block on the bench, its clamp over the body, socket 1 up, for plug 1; for plug 2 the body in the bench vise over rag, socket 2 up, plug 1 hanging clear in the vise's throat (it stands past the body and would not let the body seat in the V)."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -888,7 +888,7 @@ instruction = "Degrease the sleeve, both plugs, the cross-bore and both sockets 
 instruction = "Plug 1: the body in the V-block, socket 1 up. A thin ring of LOCTITE 638 round the plug's side near its chamfered end (none in the socket). Push it in chamfered end first with a quarter turn, slowly so the air under it gets out, until it stops on the floor. Run the V-block's clamp screw down onto the plug's end, snug, and leave it 15 min. Wipe off what squeezed out."
 
 [[setups.operations]]
-instruction = "Plug 2 the same in socket 2 (the body turned over in the V-block, the clamp moved onto plug 2)."
+instruction = "Plug 2 the same in socket 2, the body in the bench vise over rag on the head and the foot end, socket 2 up: push it down onto its floor by hand and hold it there a minute; it then stays on the floor by its own weight. Leave it 15 min."
 inspection = "Each plug's end stands .035 to .085 past the body's O.D. at its middle (the floor's .41–.43 plus the plug's .43–.45, less the body's .795–.805 radius), read with the calipers' depth rod: it is on its floor."
 gauge_checks = [{ gauge = "calipers", band_mm = [0.889, 2.159] }]
 
@@ -932,7 +932,7 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }, { gauge = "dti", band_
 
 [[setups.operations]]
 instruction = "`G54` Y0, Z0 on the body about .75 toward the top face from the cone axis (between the pads and the head's shoulder); `G54` X0 on the top face as in Setup 4."
-instruction_detailed = "Ball at the axis height about .75 right of the pads' axis: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up, over Y0 on the body's top, `G10 L20 P1 Z<Db/2>` (Db the body reading, Setup 3). The top face toward −X at `Z.7000`: `G10 L20 P1 X<L − 1.500 + .0549>`."
+instruction_detailed = "Ball at the axis height about .75 right of the pads' axis: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up, over Y0 on the body's top, `G10 L20 P1 Z<Db/2>` (Db the body reading, Setup 3). Then Z up to `Z2.2000` (clear over the sleeve), X right until the ball stands about .15 right of the top face, Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0549>`; X right .2, Z up clear."
 
 [[setups.operations]]
 instruction = "Sleeve upright: at X+{{process.separation_aim_in:.3dot}} touch the probe on the sleeve's −Y side at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}; read the work Y each time. Lower the jack, move the crank one hole of the 15-hole circle toward the readings agreeing, always arriving at the hole the standard way (going back: past it by half a turn, then forward onto it), raise the jack, and touch again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero."
@@ -1006,7 +1006,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
 [[setups.operations]]
-instruction = "Index 12°: lower the jack clear; crank 1 turn + 5 holes, the way that turns the top of the head away from you (toward the column), as in hold 1; raise the jack to touch. A pad is up. Every index in this hold turns this same way."
+instruction = "Index 12°: lower the jack clear; crank 1 turn + 5 holes, the same way; raise the jack to touch. A pad is up."
 
 [[setups.operations]]
 fluid = "mill"
@@ -1285,11 +1285,11 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Before unclamping: each hole with pin gauges from the foot."
-inspection = "The {{cad.mount_east_dia_min_in:.3dot}} pin passes right through each hole; the {{cad.mount_east_dia_max_in:.3dot}} pin does not enter."
+inspection = "The {{cad.mount_east_dia_min_in:.3dot}} pin, held by its end, slides in from the foot past the meeting point (about 2.0 deep) with no step felt; the {{cad.mount_east_dia_max_in:.3dot}} pin does not enter."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.mount_east_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "A hole the {{cad.mount_east_dia_min_in:.3dot}} pin stops in (a step where the two halves meet): the M drill still in, MDI `S1030 M3`, `G0 X.5100 Y0` (or `X-.5100` for the other hole), `G0 Z.1000`, `G1 Z-1.9000 F3.1`, `G0 Z1.0000`, `M5`: it takes off the step; gauge again. The {{cad.mount_east_dia_max_in:.3dot}} pin enters: the post is scrap."
+instruction = "A hole the {{cad.mount_east_dia_min_in:.3dot}} pin stops in short of 2.0 (a step where the two halves meet): the M drill still in, MDI `S1030 M3`, `G0 X.5100 Y0` (or `X-.5100` for the other hole), `G0 Z.1000`, `G1 Z-1.9000 F3.1`, `G0 Z1.0000`, `M5`: it takes off the step; gauge again. The {{cad.mount_east_dia_max_in:.3dot}} pin enters: the post is scrap."
 
 [[setups]]
 machine_kind = "other"
