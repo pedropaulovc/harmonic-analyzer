@@ -123,17 +123,22 @@ status = "on_hand"
 note = "owner confirmed on hand 2026-11-19"
 
 # The bench vise every bench traveler grips in. Owner ruling 2026-11-29
-# (Pedro): an Irwin 4.5 in Steel Workshop Bench Vise with swivel base; jaw
-# width 4.5 in. No prechips workholding record: no plan sizes a setup from it
-# (its opening and heights are not read), so its jaw width stays here. Its
-# soft jaws: tools-hand.toml tools.soft-jaws-aluminium-5 (to buy).
-[fixtures.bench-vise-irwin-4-5]
-name = "Irwin 4.5 in Steel Workshop Bench Vise, swivel base"
+# (Pedro): an Irwin Steel Workshop Bench Vise with swivel base; jaw width
+# corrected to 6 in on 2026-12-02 (was recorded as 4.5 in). No prechips
+# workholding record: no plan sizes a setup from it (its opening and heights
+# are not read), so its jaw width stays here. Its soft jaws: tools-hand.toml
+# tools.soft-jaws-aluminium-5 (to buy).
+[fixtures.bench-vise-irwin-6]
+name = "Irwin 6 in Steel Workshop Bench Vise, swivel base"
 kind = "vise"
 make = "Irwin"
 status = "on_hand"
-jaw_width_in = 4.5
-note = "Owner 2026-11-29: on hand, jaw width 4.5 in. Model number not read off the vise; opening, throat and jaw height not measured."
+jaw_width_in = 6.0
+cite = [
+  "Owner (Pedro) 2026-11-29: Irwin Steel Workshop Bench Vise with swivel base",
+  "Owner (Pedro) 2026-12-02: \"also update bench vise size to 6 in\"",
+]
+note = "Owner 2026-12-02: on hand, jaw width 6 in (corrected from 4.5 in recorded 2026-11-29). Model number not read off the vise; opening, throat and jaw height not measured."
 
 # The PM-1127VF-LB lathe's rests. Owner (Pedro) 2026-11-17: "already have
 # follow and steady rests for the lathe". Owner-stated, not measured: make,
