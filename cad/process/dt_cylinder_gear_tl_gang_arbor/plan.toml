@@ -306,6 +306,8 @@ instruction = "Blade on centre, square. Spindle stopped: bring its chuck-side fa
 diagram = { file = "diagrams/relief.svg", alt = "To scale: the parting blade's tailstock-side face at Z-.5900, plunged to the Ø.18 relief between the thread and the pilot." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.thread_aim_mm}}"
+inspection = "Calipers' knife jaws: the relief Ø{{cad.relief_dia_min_in:.2dot}}–{{cad.relief_dia_max_in:.2dot}} (the drawing's). Over: plunge again. Under: scrap the piece, saw another (Setup 1)."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.relief_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
