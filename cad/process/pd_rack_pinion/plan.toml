@@ -485,7 +485,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Unlock the head's spindle. Lever indicator on its base on the table, stylus on the blank's turned outside: turn the head one full turn by its crank."
-inspection = "{{process.od_tir_in:.3dot}} total or less (the outside was turned with the bore). Over: centre back, jaws slack, aluminium foil under the jaw at the high reading, jaws tight, centre in snug and locked; indicate again."
+inspection = "{{process.od_tir_in:.3dot}} total or less ({{process.od_tir_mm:.3f}} mm on the indicator; the outside was turned with the bore). Over: centre back, jaws slack, aluminium foil under the jaw at the high reading, jaws tight, centre in snug and locked; indicate again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.od_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -509,7 +509,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0 and R. .3 past the outer disc's face on the tail side, `G0 Y0`, `G0 Z<H − half of A + 1.1375>`: the ball 1.2 above the axis, between the nut and the rim. Jog −X to .05 off; touch toward −X: `G10 L20 P1 X<t + .0549>`. Raise; `G0 X{{process.x_touch_y_in:.4dot}} Y-1.8000`, `G0 Z<H − half of A − .0625>` (the ball at the axis's height); jog +Y to .05 off. Touch the outside toward +Y: R = −(the DRO Y) − .0549. Raise; probe out."
+instruction = "X0 and R. .3 past the outer disc's face on the tail side, `G0 Y0`, `G0 Z<H − half of A + 1.1375>`: the ball 1.2 above the axis, between the nut and the rim. Jog −X to .05 off; touch toward −X: `G10 L20 P1 X<t + .0549>`. `G0 Z<H − half of A + 1.7500>` (over the rims), `G0 X{{process.x_touch_y_in:.4dot}} Y-1.8000`, `G0 Z<H − half of A − .0625>` (the axis's height); jog +Y to .05 off. Touch toward +Y: R = −(the DRO Y) − .0549. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -517,7 +517,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped (`M5`): the 7/8 stub arbor in the 3/4 R8 collet, the #1 cutter on it between its spacers, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
-inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less. Over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
+inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less ({{process.cutter_side_tir_mm:.3f}} mm on the indicator). Over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -560,7 +560,7 @@ tool = "pin-gauges"
 drilling = "none"
 sizing = "other"
 instruction = "After the last space, spindle stopped, the cutter clear. The .040 pin laid in the top space along the teeth; lever indicator on its base on the table, stylus on the pin's top: zero it. Index 12 spaces (13 every other time: 12, 13, 12 …), the pin in the top space each time, and read: 12 readings round the blank."
-inspection = "Largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or less. Over: scrap; make another from Setup 1, then Setup 3 from Op 160, indicating the outside first."
+inspection = "Largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or less ({{cad.tips_runout_max_mm:.3f}} mm on the indicator). Over: scrap; make another from Setup 1, then Setup 3 from Op 160, indicating the outside first."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 
 [[setups.operations]]

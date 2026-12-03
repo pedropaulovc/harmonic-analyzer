@@ -80,7 +80,7 @@ title = "Feed Pinion Sleeve"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel, 1/2 in round (drawing: {{cad.material_spec}})"
-stock = "Qty {{process.quantity:g}}. 1/2 in 1018 cold-finished round, one piece sawn {{process.blank_z_in:g}} in long."
+stock = "Qty {{process.quantity:g}}. One piece sawn {{process.blank_z_in:g}} in long."
 shop = "../shop"
 stock_refs = ["1018-round-1-2"]
 material_key = "lathe-1018-cold-finished"
@@ -135,6 +135,9 @@ ream_depth_in = 1.05
 stick_out_in = 2.25
 tir_in = 0.001
 tir_mm = 0.0254
+# The step against the .535 stack: the drawing's ±.001 read on the indicator.
+step_zero_in = 0.001
+step_zero_mm = 0.0254
 check_dx_in = 0.7
 axis_agree_in = 0.001
 probe_radius_mm = 1.395
@@ -494,7 +497,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The stub in the head's 3-jaw as Holding. Lever indicator on its base on the table: on the tips near the step, then near their far end, as the head turns one full turn by its crank."
-inspection = "Each reads {{process.tir_in:.3dot}} total or less: the tips were turned with the bore. Over: aluminium foil under the jaw at the high reading; indicate both again."
+inspection = "Each reads {{process.tir_in:.3dot}} total or less ({{process.tir_mm:.3f}} mm on the indicator): the tips were turned with the bore. Over: aluminium foil under the jaw at the high reading; indicate both again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
@@ -526,7 +529,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Bring the tailstock's centre into the nose bore's mouth, snug by hand, lock it. Lever indicator on the tips near the step: one full turn of the head."
-inspection = "{{process.tir_in:.3dot}} total or less. Over: the centre is off the axis; withdraw it, set the tailstock again on its slot and its height screw, then this op again."
+inspection = "{{process.tir_in:.3dot}} total or less ({{process.tir_mm:.3f}} mm on the indicator). Over: the centre is off the axis; withdraw it, set the tailstock again on its slot and its height screw, then this op again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
@@ -534,7 +537,7 @@ speed_kind = "spindle"
 tool = "endmill"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-feed-pinion-01-flat: it loads the 1/4 end mill (`M6 T2`). It sweeps across the boss's top at Z{{process.flat_z_in:.4dot}} in two passes, then retracts. Spindle stopped: mike from the flat to the boss's far side; calipers' depth rod from the nose to the flat's wall."
+instruction = "Run pd-transgear-feed-pinion-01-flat: it loads the 1/4 end mill (`M6 T2`). It sweeps across the boss's top at Z{{process.flat_z_in:.4dot}} in two passes, then retracts. Spindle stopped; withdraw the tailstock's centre: mike from the flat to the boss's far side; calipers' depth rod from the nose to the flat's wall. Then the centre back in as Op 130, and its indicator check again."
 settings = "endmill-carbide-3fl-1-4-lathe-1018"
 milling_cuts = [
   { name = "flat", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", stations_mm = "{{process.flat_station_mm}}" },
@@ -551,7 +554,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped (`M5`): the end mill out; the 1 in R8 stub arbor in, the #8 cutter on it between its spacers on the arbor's key, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
-inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less. Over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
+inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less ({{process.cutter_side_tir_mm:.3f}} mm on the indicator). Over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -671,7 +674,7 @@ uses = ["surface-plate", "dti"]
 drilling = "none"
 sizing = "other"
 instruction = "Wring a .135 and a .400 block into a .535 stack on the surface plate. Lever indicator on its base on the plate, stylus on the stack's top: zero it. Stand the sleeve on its rear face beside it; stylus on the step's face beside the boss, three places round it."
-inspection = "Within ±.001 of zero at all three: the step {{cad.step_face_station_min_in:.3dot}}–{{cad.step_face_station_max_in:.3dot}} from the rear face. Over: face the rear face again as Op 220 by the excess if the length stays in band, Op 230 on its tooth ends again, then this op again; if it would go under {{cad.nose_face_station_min_in:.3dot}}, scrap. Under: scrap; a new piece from Setup 1."
+inspection = "All three within ±{{process.step_zero_in:.3dot}} of zero (±{{process.step_zero_mm:.3f}} mm on the indicator): the step {{cad.step_face_station_min_in:.3dot}}–{{cad.step_face_station_max_in:.3dot}} from the rear face. Over: re-face as Op 220 by the excess if the length stays in band, then Op 230 and this op again; if under {{cad.nose_face_station_min_in:.3dot}}, scrap. Under: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.step_face_station_band_mm}}" }]
 diagram = { file = "diagrams/step.svg", alt = "To scale: the sleeve standing on its rear face on the surface plate beside a .535 gauge-block stack; the lever indicator's stylus on the step's face beside the boss, zeroed on the stack." }
 
@@ -682,7 +685,7 @@ uses = ["pins", "v-block", "surface-plate", "dti"]
 drilling = "none"
 sizing = "other"
 instruction = "Runout to the bore (A): the largest minus pin that enters the bore, clamped level in the V-block on the plate, 1.2 out. Hang the sleeve on it by its bore, nose outward. The .0625 pin in the top space; lever indicator on the plate, stylus down on that pin over the tips' middle: zero it. Turn the sleeve a space at a time, the .0625 pin to the top space each time, the stylus holding the bore down on the pin: read all 12."
-inspection = "Largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or less. Over: scrap; a new piece from Setup 1."
+inspection = "Largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or less ({{cad.tips_runout_max_mm:.3f}} mm on the indicator). Over: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 diagram = { file = "diagrams/runout.svg", alt = "To scale, side view: the V-block and clamp on the surface plate, the minus pin level in its groove 1.2 out; the sleeve hung on the pin's end by its bore, nose outward; the .0625 pin in the top space; the lever indicator's stylus down on it." }
 
