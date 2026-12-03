@@ -986,7 +986,7 @@ diameter_mm = 2.3622
 description = ".0615 in HSS chucking reamer"
 short = ".0615 reamer"
 diameter_mm = 1.5621
-[tools.radius-gauges]  # inventory gauges.radius-gauges (ordered 2026-11-28, not received); MHA-PD-12 4X R.07 filed corners
+[tools.radius-gauges]  # inventory gauges.radius-gauges (on hand since 2026-12-03); MHA-PD-12 4X R.07 filed corners
 description = "Haas Tooling 09-0241 radius gauge set, 1/32-1/4 in by 64ths, 15 convex and 15 concave leaves"
 short = "radius gauges"
 [tools.combination-square-starrett-c11h-12]  # inventory tools.combination-square-starrett-c11h-12; MHA-PD-12 filed edges and ends square

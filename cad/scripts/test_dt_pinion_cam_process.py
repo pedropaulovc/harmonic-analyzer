@@ -119,7 +119,7 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     assert PLAN["revision"] != "placeholder"
     assert STEM in _process_plans.enrolled_stems()
     tools = {t["id"]: t for t in PLAN["tools"]}
-    assert _statuses()[tools["reamer"]["ref"]] == "not_received"  # the Shars 404-7303 set
+    assert _statuses()[tools["reamer"]["ref"]] == "on_hand"  # the Shars 404-7303 set
     # Fit audit F19: the MHA-DT-17 rod gauges the bore; no Class ZZ pins.
     assert "pins" not in tools
     assert not {t["ref"] for t in PLAN["tools"]} & {"zz-pins-2510-2515"}
