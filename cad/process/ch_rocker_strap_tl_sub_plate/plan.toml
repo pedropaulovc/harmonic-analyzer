@@ -141,12 +141,14 @@ sp02_parallel_z_mm = 10.5664
 # cnc.pm-30mv-controller soft_limits_mm: X -531..0, Y -180..0): the soft
 # limits less the files' extreme work positions (cam.py checks every file
 # against this window, _gcode.check_travel), rounded inward to .1 mm. The
-# 5.075 in bar's 02-top spans Y -125.095 (the end stop's facing approach) to
-# +14.983 (the fence top's first pass), X -21.590 to +328.930; at G54 Y
-# -56.848 it raised ALARM:2 (owner, 2026-11-30).
+# 5.075 in bar's 02-top caps its front Y at sp02_y_min_mm (-111.760, -4.4000
+# in — cutter edge at -4.650, .075 past the bar's -4.575 front edge) so the
+# vise fits against the +Y stop (owner, 2026-12-02: G54 Y -2.64 in); it spans
+# Y -111.760 to +14.983 and X -21.590 to +328.930.
+sp02_y_min_mm = -111.76
 sp02_g54_x_min_mm = -509.4
 sp02_g54_x_max_mm = -329.0
-sp02_g54_y_min_mm = -54.9
+sp02_g54_y_min_mm = -68.2
 sp02_g54_y_max_mm = -15.0
 # Tapping under the spring tap guide (tools.tap-guide-fisher), on Setup 3's
 # 1.5 in parallels: the guide and the tap in its wrench together reach at
@@ -189,14 +191,18 @@ side_max_stepdown_mm = 7.62
 slot_step_mm = 3.5
 # ch-rocker-strap-tl-sub-plate-02-top, in the vise. The fence and stop tops are faced in three passes each
 # (12.7 mm plus the 0.5 mm overhang at both sides: face_woc_mm a pass), at
-# most the thickest bar's 0.381 mm off; the plate top (Z0) is milled from the
-# bar's top in one level, floor_woc_mm a pass (twenty-seven over the one-off
-# 5.075 in bar's 116.45 mm), at
-# most 2.26 mm deep; the fence and stop walls then take wall_finish_mm.
-# 4.7 mm is the widest cut dechatter v11 found stable at 2250 rpm.
+# most the thickest bar's 0.381 mm off; the plate top (Z0) first clears the
+# front 10.795 mm strip at Y sp02_y_min_mm in three light levels (<= 0.754 mm
+# deep each) so the cutter stays inside the Y soft limit at G54 Y -2.64 in,
+# then zigzags the remaining 105.16 mm in one level, floor_woc_mm a pass
+# (twenty-four passes), at most 2.26 mm deep; the fence and stop walls then
+# take wall_finish_mm.
+# 4.7 mm is the widest full-depth cut dechatter v11 found stable at 2250 rpm.
 face_woc_mm = 4.5667
 face_depth_max_mm = 0.381
-floor_woc_mm = 4.313
+front_strip_woc_mm = 10.795
+front_strip_depth_max_mm = 0.754
+floor_woc_mm = 4.3815
 floor_depth_max_mm = 2.2606
 wall_finish_mm = 0.254
 # The 1/8 in carbide end mill in the notches and pockets: equal levels of at
@@ -383,9 +389,10 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file: the plate top milled to Z0 in one level, twenty-seven zigzag passes along X from the front edge back, each in from the right end to {{process.wall_finish_mm:in.3dot}} off the stop face, stepping over along it."
+instruction = "Same file: the plate top milled to Z0 — first three light levels along X at the front edge (Y {{process.sp02_y_min_mm:in.4dot}}, clearing .075 past the front edge while staying inside the Y soft limit), then twenty-four full-depth zigzag passes along X back to the fence, each in from the right end to {{process.wall_finish_mm:in.3dot}} off the stop face."
 settings = "em-half-hss-6061-v11-wide"
 milling_cuts = [
+  { name = "plate top front strip", kind = "end", phase = "rough", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.front_strip_depth_max_mm}}", radial_woc_mm = "{{process.front_strip_woc_mm}}", rpm = 2250, feed_mm_min = 400.05, traverse_mm = [12.7, "{{cad.length_mm}}"] },
   { name = "plate top", kind = "end", phase = "finish", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.floor_depth_max_mm}}", radial_woc_mm = "{{process.floor_woc_mm}}", rpm = 2250, feed_mm_min = 400.05, traverse_mm = [12.7, "{{cad.length_mm}}"] },
 ]
 

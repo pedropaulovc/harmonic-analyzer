@@ -464,7 +464,17 @@ def context(
     wall_fin = p["wall_finish_mm"]
     clear_b, safe_b = _r(bar_top + CLEAR_MM), _r(bar_top + SAFE_MM)
     x_lo2 = x_lo
-    y_lo2 = _r(y_front - r1 - APPROACH_MM)
+    # One-off (owner, 2026-12-02): vise cannot move farther +Y (G54 Y -2.64 in),
+    # so cap all Y moves at sp02_y_min_mm (-4.400 in; cutter edge still clears
+    # .075 in past the bar's -4.575 in front edge). Stop facing enters from
+    # open air off the left end (x_lo2); plate top clears the front strip in
+    # light Z levels before normal zigzag passes; walls drop onto the milled
+    # Z0 floor at x_floor before stepping onto x_wall.
+    y_lim = _r(p["sp02_y_min_mm"])
+    if y_lim - r1 > y_front - oh + 1e-6:
+        raise ValueError(
+            f"sp02_y_min_mm {y_lim} does not clear the bar front edge {y_front} by {oh} mm"
+        )
     if (
         bar_top - z_face > p["face_depth_max_mm"] + 1e-6
         or bar_top - z0 > p["floor_depth_max_mm"] + 1e-6
@@ -489,45 +499,63 @@ def context(
         tops.append(f"G1 X{(x_hi if k % 2 == 0 else x_lo2):.3f}")
     tops += [
         f"G0 Z{clear_b:.3f}",
-        f"G0 X{stop_xs[0]:.3f} Y{y_lo2:.3f}",
+        f"G0 X{x_lo2:.3f} Y{y_lim:.3f}",
         f"G0 Z{safe_b:.3f}",
         f"G1 Z{z_face:.3f} F{{feed}}",
+        f"G1 X{stop_xs[0]:.3f}",
     ]
     for k, x in enumerate(stop_xs):
         if k:
             tops.append(f"G1 X{x:.3f}")
-        tops.append(f"G1 Y{(y0 if k % 2 == 0 else y_lo2):.3f}")
+        tops.append(f"G1 Y{(y0 if k % 2 == 0 else y_lim):.3f}")
+        if k == 1:
+            tops.append(f"G1 X{x0:.3f}")
     tops.append(f"G0 Z{clear_b:.3f}")
-    # The plate top: zigzag from the front edge back, the first pass -X in
-    # from the right end; the last must run -X so the fence wall's +X pass
-    # after it alternates.
+    # The plate top: clear the front strip at y_lim in light Z levels (entering
+    # from open air off the right end x_hi), then zigzag the remaining width
+    # back to the fence wall in an even count of passes (so total Z0 passes are
+    # odd and the last runs -X, alternating with the fence wall's +X pass).
+    strip_back = _r(y_lim + r1)
+    strip_doc = _cut(plan, "plate top front strip", "axial_doc_mm")
+    strip_levels = [_r(z) for z in _levels(bar_top, z0, strip_doc)]
     floor_woc = _cut(plan, "plate top", "radial_woc_mm")
-    n_fl, s_fl = _layout(y0 - y_front + oh - wall_fin, floor_woc, "plate top")
-    if n_fl % 2 == 0:
+    n_fl, s_fl = _layout(y0 - strip_back - wall_fin, floor_woc, "plate top")
+    if n_fl % 2 != 0:
         raise ValueError(
-            f"'plate top' posts {n_fl} passes: an even count ends +X, beside the fence wall's +X pass"
+            f"'plate top' posts {n_fl} remaining passes (plus 1 front-strip pass): must be even so the last ends -X"
         )
     last_floor = y0 - wall_fin - r1
     floor_ys = [_r(last_floor - s_fl * (n_fl - 1 - k)) for k in range(n_fl)]
     x_floor = _r(x0 + wall_fin + r1)
-    floor = [
+    floor = []
+    for z in strip_levels[:-1]:
+        floor += [
+            f"G0 Z{clear_b:.3f}",
+            f"G0 X{x_hi:.3f} Y{y_lim:.3f}",
+            f"G0 Z{safe_b:.3f}",
+            f"G1 Z{z:.3f} F{{feed}}",
+            f"G1 X{x_floor:.3f}",
+        ]
+    floor += [
         f"G0 Z{clear_b:.3f}",
-        f"G0 X{x_hi:.3f} Y{floor_ys[0]:.3f}",
+        f"G0 X{x_hi:.3f} Y{y_lim:.3f}",
         f"G0 Z{safe_b:.3f}",
         f"G1 Z{z0:.3f} F{{feed}}",
+        f"G1 X{x_floor:.3f}",
     ]
     for k, y in enumerate(floor_ys):
-        if k:
-            floor.append(f"G1 Y{y:.3f}")
-        floor.append(f"G1 X{(x_floor if k % 2 == 0 else x_hi):.3f}")
+        floor.append(f"G1 Y{y:.3f}")
+        floor.append(f"G1 X{(x_hi if k % 2 == 0 else x_floor):.3f}")
     floor.append(f"G0 Z{clear_b:.3f}")
-    # Walls: the stop face +Y (material at -X), round the corner onto the
+    # Walls: drop onto the already-milled Z0 floor at x_floor, step onto x_wall
+    # for the stop face +Y (material at -X), then round the corner onto the
     # fence face +X (material at +Y), at Z0 in one level.
     x_wall, y_wall = _r(x0 + r1), _r(y0 - r1)
     walls = [
-        f"G0 X{x_wall:.3f} Y{y_lo2:.3f}",
+        f"G0 X{x_floor:.3f} Y{y_lim:.3f}",
         f"G0 Z{safe_b:.3f}",
         f"G1 Z{z0:.3f} F{{feed}}",
+        f"G1 X{x_wall:.3f}",
         f"G1 Y{y_wall:.3f}",
         f"G1 X{x_hi:.3f}",
         f"G0 Z{clear_b:.3f}",
@@ -860,7 +888,7 @@ def context(
         for x in _steps(x0 + r1, x_right, 5.0)
         for y in _steps(y_front, y0 - r1, 5.0)
     ]
-    floor_points += [[x0, _r(y)] for y in _steps(y_front, y0 - r1, 5.0)] + [
+    floor_points += [[x0, _r(y)] for y in _steps(y_lim, y0 - r1, 5.0)] + [
         [_r(x), y0] for x in _steps(x0 + r1, x_right, 5.0)
     ]
     top_points = [
@@ -911,7 +939,7 @@ def context(
                 "face_passes",
                 {
                     "z": z0,
-                    "y": [y_front, y0],
+                    "y": [strip_back, y0],
                     "max_engagement": floor_woc,
                     "radius": r1,
                     "span": span,
