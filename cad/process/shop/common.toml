@@ -1149,9 +1149,9 @@ short = "hacksaw"
 # One magnetic aluminium pair serves every traveler's bench-vise grip.
 # Ownership and the purchase read: cad/config/shop-equipment/tools-hand.toml,
 # same key; the vise: cad/config/shop-equipment/fixtures.toml
-# fixtures.bench-vise-irwin-4-5.
+# fixtures.bench-vise-irwin-6.
 [tools.soft-jaws-aluminium-5]
-description = "Magnetic aluminium soft jaws for the 4.5 in bench vise, 5 x 1-1/8 in prism face (a horizontal and a vertical V-groove), pair"
+description = "Magnetic aluminium soft jaws for the 6 in bench vise, 5 x 1-1/8 in prism face (a horizontal and a vertical V-groove), pair"
 
 # The 4 in angle plate: MHA-FR-01/02 on edge (fr) and the MHA-MG-01 bracket
 # upright (mg). Ownership: cad/config/shop-equipment/ fixtures.angle-plate-4.

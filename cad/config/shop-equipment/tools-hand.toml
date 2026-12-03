@@ -179,6 +179,27 @@ status = "on_hand"
 cite = ["Owner (Pedro) 2026-11-24, relayed by Main, verbatim: \"also own Husky Professional #39104 - 1/2” Torque Wrench - 50-250 ft/lbs w/ Case\""]
 note = "On hand (owner, 2026-11-24). Range as he gave it."
 
+# Owner (Pedro) 2026-12-02: already owns the Husky H3DTWA 3/8 in drive click
+# torque wrench (Home Depot Internet #205913996, 20-100 ft-lb / 27.1-135.6 N·m,
+# +/-3% CW in the calibrated 20-100 ft-lb range, 18 in long). Covers the
+# PM-30MV R8 drawbar (25-30 ft-lb), but its 20 ft-lb (27.1 N·m) floor sits
+# above the stepped saw arbor's 20 N·m (14.75 ft-lb) spec
+# (tools.saw-arbor-r8-stepped) and above ISO 10642 M8 class 8.8 (23 N·m); the
+# owner noted on 2026-12-02 that he will look for a proper screw later.
+[tools.torque-wrench-husky-h3dtwa]
+name = "Husky H3DTWA torque wrench, 3/8 in drive, 20-100 ft-lb"
+kind = "torque_wrench"
+make = "Husky"
+sku = "H3DTWA"
+source = "https://www.homedepot.com/p/Husky-3-8-in-Drive-Torque-Wrench-20-ft-lbs-to-100-ft-lbs-H3DTWA/205913996"
+status = "on_hand"
+range_ft_lb = [20, 100]
+cite = [
+  "Owner (Pedro) 2026-12-02: \"already own the H3DTWA add it to inventory; ... ill look for a proper screw later\"",
+  "Home Depot Internet #205913996 (Husky H3DTWA, indexed listing 2026-12-02): 3/8 in drive, 20-100 ft-lb (27.1-135.6 N·m), +/-3% CW in upper 80%, 18 in long",
+]
+note = "On hand (owner, 2026-12-02). Covers the PM-30MV R8 drawbar (25-30 ft-lb). Its 20 ft-lb (27.1 N·m) calibrated floor is above the stepped saw arbor's 20 N·m (14.75 ft-lb) clamp spec (tools.saw-arbor-r8-stepped) and above ISO 10642 M8 class 8.8 (23 N·m)."
+
 # Range and bits from the maker's page (Real Avid, "A smarter way to torque!",
 # realavid.com/blogs/product-spotlights/precision-torque-driver-for-firearms-
 # smart-torq, read 2026-11-24): "10 to 70 in-lb. range", one click 1 in-lb;
@@ -436,10 +457,10 @@ status = "on_hand"
 note = "Owner 2026-11-29: on hand; make not confirmed. Blade 6 in, 32 TPI: assumed, owner 2026-11-29: whatever comes with a purchased hacksaw. Reference only (not the owned saw's identity): Bahco 228 junior hacksaw, Zoro G7622207, $14.15 (read live 2026-11-22). Cuts the small pieces in the bench vise: the MHA-DT-30 pin's .65 piece off the 1/16 drill rod, the MHA-DT-03-TL-06 key, the split bushes' slits, the MHA-DT-32 screw slot, the MHA-SM-01 gooseneck's two ends (1/2 in x .065 wall 4130 tube), the MHA-DT-24 and MHA-PD-03 sheet blanks and the MHA-PN-04 packing strips."
 
 # The bench vise's soft jaws. Owner ruling 2026-11-29 (Pedro): no soft jaws
-# are owned; pick a set for the Irwin 4.5 in bench vise
-# (fixtures.bench-vise-irwin-4-5) and buy it. Every traveler that grips in
-# the bench vise names this pair: filing (pins, key, wire, thin plate edges),
-# hand sawing, hand reaming and tapping, drill and reamer shanks gripped
+# are owned; pick a set for the Irwin bench vise (fixtures.bench-vise-irwin-6,
+# updated from 4.5 in to 6 in on 2026-12-02) and buy it. Every traveler that
+# grips in the bench vise names this pair: filing (pins, key, wire, thin plate
+# edges), hand sawing, hand reaming and tapping, drill and reamer shanks gripped
 # upright to clear a bore, threaded and finished parts over their own paper
 # or brass shim wrap. One aluminium pair serves them all; no fibre or rubber
 # pads, since every finished face a traveler grips is already wrapped.
@@ -449,9 +470,9 @@ kind = "soft_jaws"
 make = "Precise"
 sku = "3900-2265"
 source = "https://www.penntoolco.com/precise-5-x-1-1-8-aluminum-soft-prism-face-vise-jaws-with-magnet-3900-2265/"
-purchase = "Penn Tool Co. 3900-2265, Precise 5 x 1-1/8 in aluminum soft prism-face vise jaws with magnet, sold by the pair, $19.95, available (read live 2026-11-29). Listing: hardened aluminium alloy, two built-in circular permanent magnets on the back, a 120 deg horizontal V-groove and a vertical V-groove. The 4 in pair (3900-2263, $18.95) is shorter than the vise's 4.5 in jaws."
+purchase = "Penn Tool Co. 3900-2265, Precise 5 x 1-1/8 in aluminum soft prism-face vise jaws with magnet, sold by the pair, $19.95, available (read live 2026-11-29). Listing: hardened aluminium alloy, two built-in circular permanent magnets on the back, a 120 deg horizontal V-groove and a vertical V-groove. Originally picked when the bench vise was recorded as 4.5 in; with the vise corrected to 6 in (2026-12-02), a 6 in pair (e.g. Precise 3900-2267) matches full jaw width."
 status = "to_order"
-note = "Not owned: to buy (owner 2026-11-29). The 5 in pair covers the Irwin's 4.5 in jaws; the steel jaws hold the magnets. The pair's thickness is not published: the vise's opening with them on is not read."
+note = "Not owned: to buy (owner 2026-11-29). The steel jaws of fixtures.bench-vise-irwin-6 (6 in, corrected from 4.5 in on 2026-12-02) hold the magnets; the 5 in pair leaves 1 in uncovered unless swapped for a 6 in pair before ordering. The pair's thickness is not published: the vise's opening with them on is not read."
 
 [tools.aviation-snips-straight]
 make = "Irwin"
