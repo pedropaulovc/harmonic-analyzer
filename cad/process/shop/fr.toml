@@ -131,3 +131,19 @@ description = "1018 cold-finish carbon steel, square bar, 2 in"
 # cad/config/shop-equipment/consumables.toml, same key (to buy).
 [tools.alkyd-primer]
 description = "Alkyd metal primer"
+
+# The frame weldments' cross-screw drills ride in an ER16 collet chuck: the
+# drill chuck on its arbor is too long over a frame standing on its long edge
+# (#3891). Ownership: cad/config/shop-equipment/holders.toml, same keys.
+[tools.er16-collet-chuck-r8]
+description = "R8 shank ER16 collet chuck, 1.49 in out of the spindle nose (TMX 8-500-1608)"
+short = "ER16 collet chuck"
+[tools.er16-collet-4-5mm]
+description = "ER16 collet, 4.5 mm (grips .138-.177 in)"
+short = "ER16 4.5 mm collet"
+[tools.er16-collet-5-5mm]
+description = "ER16 collet, 5.5 mm (grips .177-.217 in)"
+short = "ER16 5.5 mm collet"
+[tools.er16-collet-wrench]
+description = "ER16 collet wrench, hex nut, 25 mm across flats"
+short = "ER16 wrench"
