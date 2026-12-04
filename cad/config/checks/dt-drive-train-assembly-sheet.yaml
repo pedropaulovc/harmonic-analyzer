@@ -5,5 +5,5 @@ checks:
     check: "MHA-DT-10's least air to T120 is too small to check by a look"
     kind: gap
     reason: "a look cannot tell a tight pair from contact"
-    source: "fit audit 2026-11-23 part 2 row B9 (no owner ruling touched); 1 mm is a judgement of what the eye resolves, not a measurement; pinion.T120_TURNED_BAND_RADIAL_WORST is 1.67 mm"
+    source: "fit audit 2026-11-23 part 2 row B9 (no owner ruling touched); 1 mm is a judgement of what the eye resolves, not a measurement; pinion.T120_TIP_RADIAL_WORST is 1.52 mm (owner ruling 2026-12-04, Q61 a: full tips)"
     basis: worst_case

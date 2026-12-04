@@ -61,16 +61,16 @@ def inch_min_text(limit_mm: float, places: int) -> str:
 FEELER_PLACES = 3
 
 # Fit audit 2026-11-23 part 2, B9 (drawing-guidelines rule 4: no gauge where
-# nothing fails; no owner ruling touched): with every part at its print worst
-# MHA-DT-10's turned band keeps pinion.T120_TURNED_BAND_RADIAL_WORST (1.67 mm)
-# to the T120 tips and its shoulder never overlaps T120 axially, so the pair
-# is checked by a look for daylight through one turn: no feeler, no push and
-# no fit-up cut.  No daylight means a part is out of print, hence the remedy
-# (a check and its remedy are separate steps, rule 22).
+# nothing fails): with every part at its print worst MHA-DT-10's full tips
+# keep pinion.T120_TIP_RADIAL_WORST (1.52 mm) to the T120 tips (owner ruling
+# 2026-12-04, Q61 a: no turned band), so the pair is checked by a look for
+# daylight through one turn: no feeler, no push and no fit-up cut.  No
+# daylight means a part is out of print, hence the remedy (a check and its
+# remedy are separate steps, rule 22).
 # [INFERENCE] A look tells daylight from contact reliably down to a few tenths
 # of a millimetre; the guard keeps the premise at 1 mm, so a change that eats
 # the air brings back a gauged check.
-if min(pinion.T120_TURNED_BAND_RADIAL_WORST, pinion.T120_SHOULDER_AIR_WORST) < 1.0:
+if pinion.T120_TIP_RADIAL_WORST < 1.0:
     raise AssertionError("MHA-DT-10's least air to T120 is too small to check by a look")
 T120_DAYLIGHT_CHECK = (
     "TURN MHA-DT-07 SLOWLY ONE FULL TURN: DAYLIGHT MUST SHOW ALL ROUND BETWEEN MHA-DT-10 "

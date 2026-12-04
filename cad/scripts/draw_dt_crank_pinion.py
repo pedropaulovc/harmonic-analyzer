@@ -83,7 +83,6 @@ from dt_crank_pinion_spec import (
     MESH_GEAR_NUMBER,
     OUTSIDE_DIA,
     OVERALL_LENGTH,
-    SHOULDER_LENGTH,
     SHOULDER_RADIUS,
     SHOULDER_RADIUS_TOL_TYPE,
 )
@@ -131,7 +130,7 @@ requirement(
     "tips",
     kind="outside_cylinder",
     faces=(CylinderFace(OUTSIDE_DIA),),
-    requirements=("dia", "shoulder_length", "face_width", "runout_max"),
+    requirements=("dia", "face_width", "runout_max"),
     fields={
         "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
         "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
@@ -145,13 +144,9 @@ requirement(
             ("OUTSIDE_DIA", "OUTSIDE_DIA_TOLERANCE_MM", *_PRINT),
         ),
         "nominal_dia": (OUTSIDE_DIA, ("OUTSIDE_DIA",)),
-        "length_nominal": (SHOULDER_LENGTH, ("SHOULDER_LENGTH",)),
-        # The full-tip shoulder's length and the teeth's whole width, both
-        # from the south face.
-        "shoulder_length": (
-            limits(SHOULDER_LENGTH, _P["ShoulderLength"], _spec.SHOULDER_LENGTH_BAND, unit=_spec.UNIT),
-            ("SHOULDER_LENGTH", "SHOULDER_LENGTH_BAND", *_PRINT),
-        ),
+        "length_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        # The teeth's whole width from the south face, all at the full tip
+        # diameter (owner ruling 2026-12-04, Q61 a: no turned band).
         "face_width": (
             limits(FACE_WIDTH, _P["FaceWidth"], _spec.FACE_WIDTH_BAND, unit=_spec.UNIT),
             ("FACE_WIDTH", "FACE_WIDTH_BAND", *_PRINT),
@@ -173,31 +168,8 @@ requirement(
     },
     precision={
         "dia": _P["OutsideDia"],
-        "shoulder_length": _P["ShoulderLength"],
         "face_width": _P["FaceWidth"],
     },
-)
-requirement(
-    "turned_band",
-    kind="outside_cylinder",
-    faces=(CylinderFace(_spec.TURNED_DIA),),
-    requirements=("dia",),
-    fields={
-        "at": ([0.0, 0.0, SHOULDER_LENGTH], ("SHOULDER_LENGTH",)),
-        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
-        "dia": (
-            limits(
-                _spec.TURNED_DIA,
-                _P["TurnedDia"],
-                (_spec.TURNED_DIA_TOLERANCE_MM, -_spec.TURNED_DIA_TOLERANCE_MM),
-                unit=_spec.UNIT,
-            ),
-            ("TURNED_DIA", "TURNED_DIA_TOLERANCE_MM", *_PRINT),
-        ),
-        "nominal_dia": (_spec.TURNED_DIA, ("TURNED_DIA",)),
-        "length_nominal": (_spec.TURNED_LENGTH, ("TURNED_LENGTH",)),
-    },
-    precision={"dia": _P["TurnedDia"]},
 )
 requirement(
     "boss",
@@ -236,11 +208,13 @@ requirement(
 )
 # The Ø1/8 retention-pin cross hole (REF), match-drilled and reamed through
 # the boss and MHA-DT-11 together at assembly (note 3); its station from the
-# boss end prints its own band (PinFromBossEnd).
+# boss end prints its own band (PinFromBossEnd). An assembly_hole, as
+# dt_crank_hub's seam: no traveler makes it and its diameter is a REF, which
+# a plain hole's banded `dia` would claim.
 _PIN_CALLOUT = (("dt_crank_pinion_notes", "PIN_HOLE_CALLOUT"),)
 requirement(
     "pin_hole",
-    kind="hole",
+    kind="assembly_hole",
     faces=(CylinderFace(_spec.PIN_DIA),),
     requirements=("thru", "process", "station"),
     fields={
@@ -385,30 +359,25 @@ def _position_section_caption(
 # tooth-tip and bore as construction-only model dimensions so they import natively.
 FRONT_KEEP: dict[str, tuple[float, float]] = {}
 # Longitudinal section layout:
-# - Above: BoreDia, OutsideDia, and the turned band step upward on the toothed
-#   face side so dimension lines do not cross text; each links its mate note (#1652).
+# - Above: BoreDia and OutsideDia step upward on the toothed face side so
+#   dimension lines do not cross text; each links its mate note (#1652).
 # - Below: lengths stack baseline from the toothed south face (shortest innermost).
-#   ShoulderLength sits left of the faced end and FaceWidth right of the boss end
-#   so their multi-line callouts clear extension lines; PinFromBossEnd reads from
-#   the boss north face on row 1.
+#   FaceWidth sits right of the boss end so its multi-line callout clears
+#   extension lines; PinFromBossEnd reads from the boss north face on row 1.
 # - Right: BossDia sits on a vertical line past the boss end (centered on axis,
 #   checked by _boss_dia_text_crossings); PinHoleDia leads up-right above the boss.
 _SIDE_BOTTOM = RIGHT_CENTER[1] - HALF_OD
 _SIDE_TOP = RIGHT_CENTER[1] + HALF_OD
 BOSS_DIA_TEXT_X = _side_x(OVERALL_LENGTH) + 0.049
-# Outside the faced end: centred clear of the end view's A arrow, with the
-# widest stack callout still left of the faced end's extension line.
-_LENGTH_TEXT_X = _side_x(0.0) - 0.0295
 # Right of the boss-end extension line so overall/pin-station lines do not cross text.
 _FACE_WIDTH_TEXT_X = _side_x(OVERALL_LENGTH) + 0.030
-# Turned diameter and pin-hole callouts share the top row; turned diameter grows
-# left from its leader, staying clear of the gear-data rows.
+# The pin-hole callout sits on the top row, staying clear of the gear-data rows.
 _TOP_ROW_Y = _SIDE_TOP + 0.065
 # Tooth-face shoulder radius (R.016 MAX), tighter than title-block inside corners
 # for MHA-DT-07 64T tooth-tip clearance (dt_crank_pinion_spec.SHOULDER_RADIUS).
 # Leader rises nearly plumb 3 mm right of the arc center to an elbow 26 mm above
 # the tooth tips, leaving the 3-row block (R.016 MAX / MHA-DT-07 / TIP CLR) clear
-# of both the turned-diameter line (left) and the pin-hole leader (right, #290).
+# of both the tip-diameter line (left) and the pin-hole leader (right, #290).
 SHOULDER_ARC_CENTRE = (
     _side_x(FACE_WIDTH + SHOULDER_RADIUS),
     RIGHT_CENTER[1] + HALF_BOSS + SHOULDER_RADIUS * VIEW_SCALE[0] / 1000.0,
@@ -435,10 +404,8 @@ RIGHT_KEEP = {
     # grows the block by a row, which stays clear of the tip diameter's.
     "BoreDia": (_side_x(0.0) - 0.0095, _SIDE_TOP + 0.010),
     "OutsideDia": (_side_x(0.0) - 0.003, _SIDE_TOP + 0.027),
-    "TurnedDia": (_side_x(SHOULDER_LENGTH + 1.5), _TOP_ROW_Y),
     "BossDia": (BOSS_DIA_TEXT_X, RIGHT_CENTER[1]),
     "PinHoleDia": (PIN_HOLE_ATTACH_X + PIN_HOLE_LINE_RUN_IN, _TOP_ROW_Y),
-    "ShoulderLength": (_LENGTH_TEXT_X, _SIDE_BOTTOM - 0.019),
     # Banded text exceeds the hole-to-end span, so it sits right of the end witness.
     "PinFromBossEnd": (_side_x(OVERALL_LENGTH) + 0.016, _SIDE_BOTTOM - 0.006),
     "FaceWidth": (_FACE_WIDTH_TEXT_X, _SIDE_BOTTOM - 0.026),
@@ -465,8 +432,6 @@ ISO_TEXT_CLEARANCE = 0.003
 DIMENSION_CALLOUTS = {
     "BoreDia": f"{BORE_PROCESS_CALLOUT}\nSEE NOTE {BORE_FIT_NOTE_NUMBER}",
     "OutsideDia": f"SEE NOTE {MESH_NOTE_NUMBER}",
-    "TurnedDia": f"SEE NOTE {MESH_NOTE_NUMBER}",
-    "ShoulderLength": f"SEE NOTE {MESH_NOTE_NUMBER}",
     "FaceWidth": f"SEE NOTE {MESH_NOTE_NUMBER}",
     # Reamed to the pin, so the size is a reference; the words carry the
     # operation and its mate, and link the pin's fit.

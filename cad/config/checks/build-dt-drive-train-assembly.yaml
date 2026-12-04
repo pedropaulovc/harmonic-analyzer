@@ -11,3 +11,9 @@ checks:
     reason: "a bought #25 plate rubs the post boss"
     source: "build_dt_drive_train_assembly: shortest printed seat collar (dt_crankshaft_spec COLLAR_LENGTH_MIN) less the chain floated rearmost on the thinnest wheel (_sprocket_seat_geometry CHAIN_REACH_REAR_WORST); owner ruling 2026-11-29 (#3902, operation video 2:07/3:35) moved the chain plane .117 rearward"
     basis: worst_case
+  - id: C-03
+    check: "T120_TIP_RADIAL_FLOOR"
+    kind: gap
+    reason: "MHA-DT-10's tooth tips rub the inclined 120T cone gear MHA-DT-03"
+    source: "build_dt_drive_train_assembly pinion_t120_tip_radial: worst radial air from the full tips (printed upper OutsideDia, owner ruling 2026-12-04 Q61 a: no turned band) to T120 at every printed, fit-offset and pose corner; 0.25 mm is the drive train's authored running-air floor (the floor the former turned-band and shoulder checks held), not a ruling or standard"
+    basis: worst_case

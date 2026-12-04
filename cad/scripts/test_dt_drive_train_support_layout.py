@@ -770,7 +770,7 @@ def test_crank_collar_bears_on_the_boss_and_the_end_stands_proud(monkeypatch) ->
     assert air == pytest.approx(
         nearest - drive.T120_POSE_RADIAL - drive.CRANK_SHAFT_END_RADIUS_MAX
     )
-    assert air >= drive.T120_TURNED_BAND_RADIAL_FLOOR
+    assert air >= drive.T120_TIP_RADIAL_FLOOR
     # Negative control: a collar standing off the boss is refused.
     with pytest.raises(AssertionError, match="off the post boss in the layout"):
         _drive_with(monkeypatch, cs, "COLLAR_BOSS_AIR", cs.COLLAR_BOSS_AIR + 0.5)
