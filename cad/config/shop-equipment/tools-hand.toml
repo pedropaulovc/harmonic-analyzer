@@ -457,7 +457,7 @@ status = "on_hand"
 note = "Owner 2026-11-29: on hand; make not confirmed. Blade 6 in, 32 TPI: assumed, owner 2026-11-29: whatever comes with a purchased hacksaw. Reference only (not the owned saw's identity): Bahco 228 junior hacksaw, Zoro G7622207, $14.15 (read live 2026-11-22). Cuts the small pieces in the bench vise: the MHA-DT-30 pin's .65 piece off the 1/16 drill rod, the MHA-DT-03-TL-06 key, the split bushes' slits, the MHA-DT-32 screw slot, the MHA-SM-01 gooseneck's two ends (1/2 in x .065 wall 4130 tube), the MHA-DT-24 and MHA-PD-03 sheet blanks and the MHA-PN-04 packing strips."
 
 # The MHA-FR-05 support's four cavity tabs (cad/process/fr_rocker_arm_support
-# Op 290) stand at the bottom of a .375 slot round a 5.00 in cavity, where no
+# Op 300) stand at the bottom of a .375 slot round a 5.00 in cavity, where no
 # hacksaw's frame reaches: the blade is threaded down the slot and through the
 # .05 gap beside the wall, the frame's back outside the part, about 2.8 in
 # along the wall from the farthest tab's blade.

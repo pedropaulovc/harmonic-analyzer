@@ -689,7 +689,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Before the nuts come off, console `M6 T99`: the 3D probe. Down in the cavity slot, the DRO at Z .0575 (the ball's bottom; its centre just under the rim's chamfer; lower, the probe's body would come down over the studs' ends), touch the cavity's two walls along X at Y0 and its two walls along Y at X0, raising Z clear of the boss to cross over (the tabs stand 1.000 off these lines). Then run a scriber's point round the slot's floor against the wall."
-inspection = "Cavity {{cad.cavity_size_min_in:.2dot}}–{{cad.cavity_size_max_in:.2dot}} along X and Y (the DRO readings' difference plus .110). If under: run file 09 again (its second pass takes what the cutter's spring left) and probe again; still under: stop, the end mill cuts small; note it in the logbook. The scriber drops into the groove all round but at the tabs; where a skin stops it, mark it: Op 290 saws it with the tabs."
+inspection = "Cavity {{cad.cavity_size_min_in:.2dot}}–{{cad.cavity_size_max_in:.2dot}} along X and Y (the DRO readings' difference plus .110). If under: run file 09 again (its second pass takes what the cutter's spring left) and probe again; still under: stop, the end mill cuts small; note it in the logbook. The scriber drops into the groove all round but at the tabs; where a skin stops it, mark it: Op 300 saws it with the tabs."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.cavity_size_band_mm}}" },
   { gauge = "mill-y-dro", band_mm = "{{cad.cavity_size_band_mm}}" },

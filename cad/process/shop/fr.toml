@@ -98,7 +98,7 @@ description = "Acetone, hardware-store grade"
 description = "Clear polypropylene packing tape, 2 in wide"
 short = "packing tape"
 
-# MHA-FR-05's four cavity tabs (cad/process/fr_rocker_arm_support Op 290):
+# MHA-FR-05's four cavity tabs (cad/process/fr_rocker_arm_support Op 300):
 # the blade threaded through the slot beside the wall. Ownership:
 # cad/config/shop-equipment/tools-hand.toml, same key.
 [tools.jewelers-saw]
