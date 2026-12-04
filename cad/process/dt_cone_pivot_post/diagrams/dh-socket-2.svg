@@ -7,6 +7,11 @@
   <path class="clamp" d="M177.12 179.6L197.92 190.0L177.12 200.4Z"/>
   <rect class="clamp" x="203.12" y="147.49" width="17.42" height="26.0"/>
   <rect class="clamp" x="203.12" y="206.51" width="17.42" height="26.0"/>
+  <rect class="fixture-vise" x="177.12" y="87.69" width="52.0" height="13.0"/>
+  <rect class="fixture-vise" x="195.32" y="100.69" width="7.8" height="31.2"/>
+  <rect class="fixture-vise" x="221.32" y="100.69" width="7.8" height="31.2"/>
+  <rect class="clamp" x="205.72" y="103.29" width="10.4" height="44.2"/>
+  <rect class="clamp" x="217.42" y="103.29" width="3.9" height="28.6"/>
   <rect class="part-kept" x="197.92" y="173.49" width="33.02" height="33.02"/>
   <rect class="part-kept" x="230.94" y="137.17" width="176.99" height="105.66"/>
   <rect class="part-kept" x="407.93" y="134.53" width="69.34" height="110.94"/>
@@ -31,9 +36,10 @@
   <text class="label" x="560" y="110">floor Z+{{cad.cone_boss_socket_floor_in:.2dot}}</text>
   <line class="leader" x1="557" y1="114" x2="352.62" y2="162.26"/>
   <circle class="leader-dot" cx="352.62" cy="162.26" r="2"/>
-  <text class="label" x="20" y="342">BS-0 head (schematic), carrier</text>
-  <text class="label" x="20" y="358">on the foot spigot</text>
-  <line class="leader" x1="178.94" y1="327" x2="178.94" y2="232.51"/>
+  <text class="label" x="20" y="326">BS-0 head (schematic), carrier</text>
+  <text class="label" x="20" y="342">on the foot spigot, its tail</text>
+  <text class="label" x="20" y="358">shimmed in the driver slot</text>
+  <line class="leader" x1="178.94" y1="311" x2="178.94" y2="232.51"/>
   <circle class="leader-dot" cx="178.94" cy="232.51" r="2"/>
   <text class="label" x="560" y="342">BS-0 tailstock centre in</text>
   <text class="label" x="560" y="358">the top spigot</text>

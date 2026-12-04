@@ -554,7 +554,7 @@ uses = ["probe", "jack"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "The BS-0 at the table's left, spindle horizontal along X, its centre in; its tailstock at the right; both bolted down on the T-slots. The post between centres, head toward the tailstock: the carrier clamped on the foot spigot, its tail in the driver; the top spigot's centre hole on the tailstock centre with a dab of {{fluid.centre}}, snug, locked. The jack under the body {{process.jack_from_top_in:.2dot}} from the top face (its swivel pad under Ø1.00: clear of the sockets and pads to come and inside the foot face), run up by hand to touch, never to lift."
+holding = "The BS-0 at the table's left, spindle horizontal along X, its centre in; its tailstock at the right; both bolted down on the T-slots. The post between centres, head toward the tailstock: the carrier clamped on the foot spigot, its tail in the driver slot with a shim strip on its free side, so the post cannot rock under the end mill's reversing side push; the top spigot's centre hole on the tailstock centre with a dab of {{fluid.centre}}, snug, locked. The jack under the body {{process.jack_from_top_in:.2dot}} from the top face (its swivel pad under Ø1.00: clear of the sockets and pads to come and inside the foot face), run up by hand to touch, never to lift."
 datum = "`G54`: X0 the cone axis, set from the top face (X+(L − {{process.journal_height_in:.3dot}})), +X toward the tailstock; Y0 and Z0 the post's axis. The crank axis at X+{{process.separation_aim_in:.3dot}}."
 envelope = "other"
 vise_hold = "other"
@@ -877,13 +877,16 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Dry fit first, no compound: each plug in its numbered socket and the sleeve through the cross-bore slide in by hand with no force, then out again."
+instruction = "Dry fit first, no compound: each plug in its numbered socket and the sleeve through the cross-bore, then out again."
+inspection = "Each piece slides in by hand with no force."
+gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Degrease the sleeve, both plugs, the cross-bore and both sockets with the cleaner-degreaser on a clean rag; let them dry; touch the bonded faces no more."
+cut_kind = "other"
+instruction = "If a piece binds: break the socket's or bore's edge and the piece's end corner with the file, clean both, and Op 510 again. Still binding: mike the piece (Op 380's or Op 470's band) and read its socket again (its S reading); a piece over its band is turned down into it."
 
 [[setups.operations]]
-instruction = "Plug 1, socket 1 up. A thin ring of LOCTITE 638 round the plug's side near its chamfered end (none in the socket). Push it in chamfered end first with a quarter turn, slowly so the air under it gets out, until it stops on the floor; hold it down there by hand a minute: it then stays on the floor by its own weight. At once read its end with the calipers' depth rod, the calipers' end resting on the body's crown beside the plug along the body's length (round the body the O.D. falls away: .076 lower at the plug's edge). Wipe off what squeezed out."
+instruction = "Degrease the sleeve, both plugs, the cross-bore and both sockets with the cleaner-degreaser on a clean rag; let them dry; touch the bonded faces no more. Plug 1, socket 1 up: a thin ring of LOCTITE 638 round its side near the chamfered end; push it in chamfered end first with a quarter turn, slowly (the air gets out), onto the floor; hold it there a minute. At once read its end with the calipers' depth rod resting on the body's crown beside the plug, along the body. Wipe off what squeezed out."
 inspection = "The plug's end .035 to .085 past the body's crown (the floor's .41–.43 plus the plug's .43–.45, less the body's .795–.805 radius): it is on its floor."
 gauge_checks = [{ gauge = "calipers", band_mm = [0.889, 2.159] }]
 
@@ -919,7 +922,7 @@ uses = ["probe", "jack", "drill-chuck"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "As Setup 4: the post between centres, head toward the tailstock, the carrier on the foot spigot with its tail in the driver (or the BS-0's 3-jaw on the foot spigot, if Setup 4 drove it that way), the sleeve's long end (the end not marked N) about upright. The carrier's tail held in the driver slot with a shim strip on its free side, so the post cannot rock under the end mill's reversing side push. The jack moved from the body to under the sleeve's N end (the lower end, .03 past the head), run up to touch: it carries the S end's facing and spot; it is lowered clear before the 27/64 drill comes through (the drill and the reamer push straight down the sleeve toward the post's axis, onto the centres)."
+holding = "As Setup 4: the post between centres, head toward the tailstock, the carrier on the foot spigot with its tail shimmed in the driver slot (or the BS-0's 3-jaw on the foot spigot, if Setup 4 drove it that way), the sleeve's long end (the end not marked N) about upright. The jack moved from the body to under the sleeve's N end (the lower end, .03 past the head), run up to touch: it carries the S end's facing and spot; it is lowered clear before the 27/64 drill comes through (the drill and the reamer push straight down the sleeve toward the post's axis, onto the centres)."
 datum = "`G54` as Setup 4, set again: X0 the cone axis from the top face (L), Y0 and Z0 the post's axis from the body."
 envelope = "other"
 vise_hold = "other"

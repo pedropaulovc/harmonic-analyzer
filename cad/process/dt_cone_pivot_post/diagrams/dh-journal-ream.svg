@@ -7,6 +7,11 @@
   <path class="clamp" d="M188.88 260.4L208.08 270.0L188.88 279.6Z"/>
   <rect class="clamp" x="212.88" y="230.76" width="16.08" height="24.0"/>
   <rect class="clamp" x="212.88" y="285.24" width="16.08" height="24.0"/>
+  <rect class="fixture-vise" x="188.88" y="175.56" width="48.0" height="12.0"/>
+  <rect class="fixture-vise" x="205.68" y="187.56" width="7.2" height="28.8"/>
+  <rect class="fixture-vise" x="229.68" y="187.56" width="7.2" height="28.8"/>
+  <rect class="clamp" x="215.28" y="189.96" width="9.6" height="40.8"/>
+  <rect class="clamp" x="226.08" y="189.96" width="3.6" height="26.4"/>
   <rect class="part-kept" x="208.08" y="254.76" width="30.48" height="30.48"/>
   <rect class="part-kept" x="238.56" y="221.23" width="163.37" height="97.54"/>
   <rect class="part-kept" x="401.93" y="218.79" width="64.01" height="102.42"/>
@@ -24,9 +29,10 @@
   <text class="label" x="420" y="68">its full diameter .05 past the lower face</text>
   <line class="leader" x1="417" y1="72" x2="334.01" y2="195.59"/>
   <circle class="leader-dot" cx="334.01" cy="195.59" r="2"/>
-  <text class="label" x="20" y="412">BS-0 head (schematic), carrier</text>
-  <text class="label" x="20" y="428">on the foot spigot</text>
-  <line class="leader" x1="190.56" y1="397" x2="190.56" y2="309.24"/>
+  <text class="label" x="20" y="396">BS-0 head (schematic), carrier</text>
+  <text class="label" x="20" y="412">on the foot spigot, its tail</text>
+  <text class="label" x="20" y="428">shimmed in the driver slot</text>
+  <line class="leader" x1="190.56" y1="381" x2="190.56" y2="309.24"/>
   <circle class="leader-dot" cx="190.56" cy="309.24" r="2"/>
   <text class="label" x="560" y="412">BS-0 tailstock centre in</text>
   <text class="label" x="560" y="428">the top spigot</text>
