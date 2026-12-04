@@ -123,6 +123,11 @@ axis_below_top_mm = 15.24
 # The knife slots: the 3/8 in end mill, floor .219 below the axis, .819
 # below Z0; measured across with the telescoping gauge before unclamping.
 slot_floor_below_top_mm = 20.79625
+# The slots' accepted width, inside the drawing's .430-.450: a stub centred
+# on its shank (the slot's reading less .0015) stands its ridge inside the
+# drawing's .2167-.2207 from W only for a slot .435-.443.
+slot_read_min_mm = 11.049
+slot_read_max_mm = 11.2522
 # Tapping under the spring tap guide (tools.tap-guide-fisher), Setup 5: the
 # guide and the tap in its wrench together reach at most tap_stack_max_mm
 # below the collet face, the spindle-to-table maximum (shop machines.pm-30mv,
@@ -213,6 +218,10 @@ ref = "c-clamps-3"
 id = "enamel"
 name = "RAL 6005 enamel"
 ref = "ral-6005-alkyd"
+[[tools]]
+id = "square"
+name = "Combination square, 12 in"
+ref = "combination-square-starrett-c11h-12"
 [[tools]]
 id = "heat-gun"
 name = "Heat gun"
@@ -431,17 +440,17 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Blow the chips out. Each slot's width at its middle, telescoping gauge and micrometers; write the readings on the sheet as wE (the slot at E) and wF (the far end's): Setup 9 sizes each insert's shank to its own slot."
-inspection = "Width {{cad.knife_slots_width_min_in:.3dot}}–{{cad.knife_slots_width_max_in:.3dot}}. If under: run sm-summing-lever-07-side-a-slots again (a spring pass) and read again. If over: the drawing's band is broken; stop, the lever is scrap."
+inspection = "Width {{process.slot_read_min_mm:in.3dot}}–{{process.slot_read_max_mm:in.3dot}}, inside the drawing's {{cad.knife_slots_width_min_in:.3dot}}–{{cad.knife_slots_width_max_in:.3dot}}: the stub centred on a shank .001–.002 under it then stands its ridge {{cad.knife_slots_ridge_from_wall_min_in:.4dot}}–{{cad.knife_slots_ridge_from_wall_max_in:.4dot}} from W. If under: run sm-summing-lever-07-side-a-slots again (a spring pass) and read again; still under: the lever is scrap. If over: the lever is scrap."
 gauge_checks = [
-  { gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.knife_slots_width_band_mm}}" },
-  { gauge = "micrometers", band_mm = "{{cad.knife_slots_width_band_mm}}" },
+  { gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.slot_read_min_mm}}", "{{process.slot_read_max_mm}}"] },
+  { gauge = "micrometers", band_mm = ["{{process.slot_read_min_mm}}", "{{process.slot_read_max_mm}}"] },
 ]
 
 [[setups]]
 machine_kind = "other"
 title = "Side B: rough, finish, round, taps, end faces"
 diagram = { file = "diagrams/side-b.svg", alt = "To scale: plan from above, side B up, P toward you, the blocks, clamps and jack as Setup 4, the 1/2 in end mill on a rough pass; the front view below." }
-uses = ["probe"]
+uses = ["probe", "square"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -654,6 +663,9 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [23.3172, "{{process.insert_length_mm}}"], section_mm = { y = 11.0744, z = 11.0744 } }
 
 [[setups.operations]]
+instruction = "`G54` with the 3D probe: X0 on the stub's end, Z0 on the shank's top; Y: touch the fixed jaw (W), `G10 L20 P1 Y<y>` (−probe radius .0549 + (wE or wF − .4375)/2, the insert's own slot), which centres the stub on its shank; again each time an insert is set."
+
+[[setups.operations]]
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
@@ -661,7 +673,7 @@ sizing = "other"
 fluid = "steel.mill"
 rpm = 2600
 feed = "7.8 in/min"
-instruction = "`G54` with the 3D probe: X0 on the stub's end, Y0 on the fixed jaw (W), Z0 on the shank's top; again each time an insert is set. Run sm-summing-lever-37-stub-top: `M6 T2`, the 1/4 in end mill; set 2600. The stub's two sides, {{cad.knife_stubs_ridge_from_side_in:.3dot}} either side of the ridge and the ridge {{cad.knife_slots_ridge_from_wall_in:.3dot}} from W, down past the stub's bottom; each side stops R.125 short of the shoulder (the root left round)."
+instruction = "Run sm-summing-lever-37-stub-top: `M6 T2`, the 1/4 in end mill; set 2600. The stub's two sides, {{cad.knife_stubs_ridge_from_side_in:.3dot}} either side of the ridge and the ridge {{cad.knife_slots_ridge_from_wall_in:.3dot}} from W, down past the stub's bottom; each side stops R.125 short of the shoulder (the root left round)."
 milling_cuts = [{ name = "stub sides", kind = "side", phase = "finish", material = "steel_o1", cutter_dia_mm = 6.35, flutes = 3, rpm = 2600, feed_mm_min = 198.12, axial_doc_mm = 2.54, radial_woc_mm = 1.5, stations_mm = [0.0, 18.542] }]
 
 [[setups.operations]]
@@ -677,7 +689,7 @@ milling_cuts = [{ name = "stub flanks", kind = "side", phase = "finish", materia
 
 [[setups.operations]]
 instruction = "Each ridge, flank and side under the loupe along its length."
-inspection = "The ridge one line, no flat and no burr (R{{cad.knife_stubs_ridge_r_max_in:.3dot}} max); the flanks and sides Ra 63 or finer: the ball's .010 stepover leaves a scallop under .0001 and each side is one finish pass, so no tear or chatter mark may show. If a flat is seen: re-hold and pick up as in Holding, Z0 .002 lower (`G10 L20 P1 Z.0020` on the shank's top), run that side's file again, then Op 330 again."
+inspection = "The ridge one line, no flat and no burr (R{{cad.knife_stubs_ridge_r_max_in:.3dot}} max); the flanks and sides Ra 63: no tear or chatter mark. If a flat is seen: re-hold and pick up as in Holding, Z0 .002 lower: on the shank's top `G10 L20 P1 Z.0020` (skim .0020), run that side's file again, then Op 340 again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -695,7 +707,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Each insert on the surface plate on W, the ridge pointing sideways: the height gauge on the stub's upper side (the side away from W); the micrometers across the stub's two sides; the calipers across its two ridges and along it, shoulder to end. The ridge stands at the upper side less half the width; the flanks' angle to the sides is the program's. The ridge's place between the sides is the program's too: the sides and the upper flanks are cut from one pick-up of W, and a shift of the lower flanks shows as a step at the ridge under the loupe (Op 330)."
+instruction = "Each insert on the surface plate on W, the ridge pointing sideways: the height gauge on the stub's upper side (the side away from W); the micrometers across the stub's two sides; the calipers across its two ridges and along it, shoulder to end. The ridge stands at the upper side less half the width; the flanks' angle to the sides is the program's. The ridge's place between the sides likewise (the Op 340 loupe check)."
 inspection = "Upper side {{process.stub_side_from_w_min_mm:in.4dot}}–{{process.stub_side_from_w_max_mm:in.4dot}} and width {{process.stub_width_min_mm:in.4dot}}–{{process.stub_width_max_mm:in.4dot}}, and the ridge from W, upper side less half the width, {{cad.knife_slots_ridge_from_wall_min_in:.4dot}}–{{cad.knife_slots_ridge_from_wall_max_in:.4dot}}. Height ridge to ridge {{cad.knife_stubs_height_min_in:.3dot}}–{{cad.knife_stubs_height_max_in:.3dot}}; length {{cad.knife_stubs_length_min_in:.2dot}}–{{cad.knife_stubs_length_max_in:.2dot}}. If out: the insert is scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.knife_stubs_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.knife_stubs_height_band_mm}}" }, { gauge = "height-gauge", band_mm = ["{{process.stub_side_from_w_min_mm}}", "{{process.stub_side_from_w_max_mm}}"] }, { gauge = "micrometers", band_mm = ["{{process.stub_width_min_mm}}", "{{process.stub_width_max_mm}}"] }]
 
@@ -704,7 +716,7 @@ instruction = "Degrease shank and slot with acetone. LOCTITE 638 on the shank; i
 
 [[setups.operations]]
 instruction = "After the 24 h cure, clamps off: the lever on its B-side crests on the surface plate, P against a 1-2-3 block so it cannot roll; the test indicator on the height gauge zeroed on E's ridge, then read on the far ridge."
-inspection = "The two ridges in line within {{cad.knife_slots_ridges_in_line_in:.3dot}}: the far ridge's reading 0 ± that. If out: heat the higher insert's end to about 250 °C (the heat gun) to break the 638 bond, clean it and its slot, then Op 350, Op 360 and Op 370 again."
+inspection = "The two ridges in line within {{cad.knife_slots_ridges_in_line_in:.3dot}}: the far ridge's reading 0 ± that. If out: heat the higher insert's end to about 250 °C (the heat gun) to break the 638 bond, clean it and its slot, then Op 360, Op 370 and Op 380 again."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.1016] }]
 
 [[setups]]
@@ -728,4 +740,4 @@ drilling = "none"
 sizing = "other"
 feed = "by brush"
 fluid = "steel.finish"
-instruction = "Brush the enamel on every iron face in two thin coats, the first dry to the touch before the second; cure as its tin says. Unmask, then wipe the inserts' bare faces with {{fluid.finish}}. Drawing: {{cad.finish}}."
+instruction = "Brush the enamel on every iron face in two thin coats, the first dry to the touch before the second; cure as its tin says. Unmask, then wipe the 21 tapped holes and the inserts' bare faces with {{fluid.finish}}. Drawing: {{cad.finish}}."
