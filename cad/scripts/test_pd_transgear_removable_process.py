@@ -129,13 +129,13 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     assert STEM in _process_plans.enrolled_stems()
     assert STEM in _cam_programs.CAM_STEMS
     # The gap pins are shop-made from the owned 5/32 in O1 rod; the minus
-    # pin set is ordered and the finish's ISO VG 32 machine oil is to buy.
+    # pin set is owned and the finish's ISO VG 32 machine oil is to buy.
     # The bought wheels have no stock record (the stock list reads their
     # SKUs).
     tools = {t["id"]: t for t in PLAN["tools"]}
     statuses = _statuses()
     assert statuses[tools["gap-pins"]["ref"]] == "to_make"
-    assert statuses[tools["pin-gauges"]["ref"]] == "not_received"
+    assert statuses[tools["pin-gauges"]["ref"]] == "on_hand"
     assert {key for key, status in statuses.items() if status == "to_order"} == {"oil-iso-vg32"}
     assert "stock_refs" not in PLAN
 
