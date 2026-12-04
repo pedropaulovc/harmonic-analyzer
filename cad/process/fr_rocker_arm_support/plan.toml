@@ -339,7 +339,7 @@ name = "Junior hacksaw"
 ref = "junior-hacksaw"
 [[tools]]
 id = "surface-plate"
-name = "Surface plate"
+name = "Granite surface plate"
 ref = "surface-plate"
 [[tools]]
 id = "primer"
