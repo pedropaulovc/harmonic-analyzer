@@ -659,3 +659,15 @@ pieces = 4
 purchase = "Harbor Freight item 93898, $4.79 for four (read live 2026-12-02)."
 note = "Not owned: to buy. Hold a rail square to its boss and a base wall to its end bar while it is clamped and tacked; 10 lb working load each, so they hold a piece, never the frame."
 cite = ["https://www.harborfreight.com/4-piece-magnetic-welding-holders-93898.html read live 2026-12-02: CHICAGO ELECTRIC Magnetic Welding Holders, 4-Pack, $4.79; Quantity 4; Working Load 10 lb.", "Owner ruling 2026-12-02 (Pedro), #3891 Q21"]
+
+# The angle grinder and flap discs the frame weldments' joint bevels and weld
+# cleanup take (owner 2026-12-02, #3891 Q56, relayed by the coordinator: the
+# grinder and flap discs are his or the makerspace's, nothing to buy). Make,
+# size and grits not recorded.
+[tools.angle-grinder-flap-disc]
+name = "4-1/2 in angle grinder with flap discs (the owner's or the makerspace's)"
+kind = "angle_grinder"
+status = "on_hand"
+location = "makerspace"
+note = "Available to use at the makerspace (the owner's own or the makerspace's, Q56). Make, model and disc grits not recorded."
+cite = ["Owner ruling 2026-12-02 (Pedro), #3891 Q56, relayed by the coordinator: drop the helmet, grinder, flap discs and F-clamps from the to-buy list"]
