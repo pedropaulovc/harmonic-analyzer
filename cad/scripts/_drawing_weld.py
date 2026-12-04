@@ -1,172 +1,265 @@
-"""Native AWS A2.4 weld symbols on drawing views.
+"""AWS A2.4 weld symbols drawn on a drawing sheet.
 
 Separate module so edits affect only the recipes that print a weldment.
 
-``add_weld_symbol`` selects the joint's model edge (or a view sketch segment
-drawn on a joint the single-body model merges away), inserts the native
-``IWeldSymbol`` on it, sets each side's size, groove and contour, the
-all-around flag and the tail, parks the symbol, and reads all of it back
-after the rebuild: a symbol that lost a text or its leader fails the build.
+SolidWorks' ``IWeldSymbol`` cannot print a one-sided AWS symbol: a symbol the
+API inserts carries ISO 2553's dashed identification line beside its
+reference line under every base standard, ANSI included (farm runs
+20261202T220956944Z and 20261204T214208304Z: the standard read back ANSI and
+the sheet printed the dashed line), and its symmetric form, the only one
+without that line, draws the same weld on both sides (farm run
+20261204T220709352Z: a one-sided symbol switched to it printed no weld at
+all).  An AWS reader cannot place either.  So ``add_weld_symbol`` draws the
+symbol itself, on the sheet's own sketch: the arrow from the reference line's
+leader end to the joint, the reference line, the weld's glyph from the ANSI
+weld library's shapes (``gtol.sym`` ``#AWLD``: FILL, a right triangle with
+its vertical leg on the left; GBVL, a vertical leg and a 45 degree leg
+meeting on the line) below the line for the arrow side and above it for the
+other side, the flush contour bar past a groove's open end, the all-around
+circle at the leader's corner and the tail; the size stands left of each
+glyph and the count in the tail, each a note whose printed text is measured
+and moved into place.
 """
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Any
 
-from solidworks_mcp.adapters.solidworks.drawing import view_name
-from solidworks_mcp.adapters.sw_type_info import constant
-
 from _com import _early_bound
+from _drawing_annotation_extent import move_annotation
 from _drawing_common import rebuild_drawing
+from _drawing_layout_audit import annotation_display
+from _layout_audit import display_box, estimated_text_runs
+from solidworks_mcp.adapters.solidworks.drawing import add_note
 import _telemetry
 
-# swWeldSymbolContourTypes_e.
-CONTOUR_NONE = 1
-CONTOUR_FLAT = 2
-# swWeldSymbolSymmetric_e.swWeldSymmetric: the same symbol both sides.
-_SYMMETRIC = 1
-# A one-sided symbol: the enum's 2 and 3 put ISO 2553's dashed
-# identification line above or below the reference line, and a symbol the
-# API inserts keeps one even under the ANSI base standard (farm runs
-# 20261202T220956944Z and 20261204T214208304Z: the standard read back ANSI,
-# the sheet printed the dashed line).  0, outside the enum, is the AWS form
-# with no identification line; the symbol's readback records what it kept.
-_NO_IDENTIFICATION_LINE = 0
-# swWeldSymbolTextTypes_e: (left text, symbol) above and below the line.
-_TEXT_INDEX = {True: (1, 2), False: (5, 6)}
-# The ANSI weld library in gtol.sym is #AWLD; SolidWorks names a library
-# symbol <LIB-NAME> in annotation text and the bare NAME in its weld
-# dialog.  Each form is tried in turn and the one the symbol reads back
-# stays (the API documents neither).
-_SYMBOL_FORMS = ("<AWLD-{name}>", "{name}")
+# The two AWS glyphs the frames use (gtol.sym #AWLD names).
+FILLET = "FILL"
+BEVEL_GROOVE = "GBVL"
+_GLYPHS = (FILLET, BEVEL_GROOVE)
+
+# Sheet sizes (m).  The glyph stands 3.2 mm off the line, about a text row;
+# the size note sits 1 mm left of it, its text 0.8 mm clear of the line; a
+# flush contour bar 0.8 mm past a groove's open end; the tail's legs 2.5 mm
+# at 45 degrees with the count 1 mm past their ends; the arrowhead 3 mm long
+# and 1.2 mm wide (ASME Y14.2's 3:1), closed and filled with strokes; the
+# all-around circle 1.6 mm in radius.
+REFERENCE_LENGTH = 0.024
+GLYPH = 0.0032
+_GLYPH_FROM_LINE_START = 0.012
+_SIZE_GAP = 0.001
+_TEXT_CLEAR = 0.0008
+_CONTOUR_GAP = 0.0008
+_TAIL_LEG = 0.0025
+_TAIL_TEXT_GAP = 0.001
+_ARROW_LENGTH = 0.003
+_ARROW_HALF_WIDTH = 0.0006
+_ARROW_FILL_STROKES = 4
+_ALL_AROUND_RADIUS = 0.0016
+# A placed note's printed text lands within this of where it was sent.
+_TEXT_TOL = 0.0003
+# swLineStyles_e.swLineCONTINUOUS, swLineWeights_e.swLW_THIN; COLORREF black.
+_SOLID = 0
+_THIN = 0
+_BLACK = 0
 
 
 @dataclass(frozen=True)
-class WeldSide:
-    """One side of the reference line: ``size`` (the left text), the #AWLD
-    ``groove`` name (FILL, GBVL, ...) and its contour."""
+class WeldSymbol:
+    """One joint kind's symbol.
 
+    ``tip`` is the arrow's point on the joint and ``leader_end`` the
+    reference line's end the arrow leaves (sheet m); the line runs
+    ``REFERENCE_LENGTH`` from it toward ``tail_dir`` (+1 right, -1 left),
+    where the tail opens.  ``glyph`` is FILLET or BEVEL_GROOVE, ``size`` its
+    size text; ``both_sides`` draws it on the other side too; ``flush`` adds
+    the flush contour bar to a groove; ``tail`` is the count."""
+
+    tip: tuple[float, float]
+    leader_end: tuple[float, float]
+    tail_dir: int
+    glyph: str
     size: str
-    groove: str
-    contour: int = CONTOUR_NONE
+    both_sides: bool
+    flush: bool
+    all_around: bool
+    tail: str
+
+    def __post_init__(self) -> None:
+        if self.glyph not in _GLYPHS:
+            raise ValueError(f"no AWS glyph {self.glyph!r}; known: {_GLYPHS}")
+        if self.tail_dir not in (1, -1):
+            raise ValueError("tail_dir is +1 (tail right) or -1 (tail left)")
+        if self.flush and self.glyph != BEVEL_GROOVE:
+            raise ValueError("a flush contour bar belongs to a groove")
+        if math.dist(self.tip, self.leader_end) < 3.0 * _ARROW_LENGTH:
+            raise ValueError("the arrow is too short to read")
+
+    @property
+    def line(self) -> tuple[float, float, float]:
+        """The reference line: (left x, right x, y)."""
+        x, y = self.leader_end
+        far = x + self.tail_dir * REFERENCE_LENGTH
+        return min(x, far), max(x, far), y
+
+    @property
+    def glyph_x(self) -> float:
+        """The glyph's left edge (its vertical leg)."""
+        return self.line[0] + _GLYPH_FROM_LINE_START
 
 
-def _select(adapter: Any, view: Any, entity: Any, interface: str, *, label: str) -> None:
-    draw = adapter.currentModel
-    if not _early_bound(draw, "IDrawingDoc").ActivateView(view_name(adapter, view)):
-        raise RuntimeError(f"{label}: failed to activate the view")
-    draw.ClearSelection2(True)
-    manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
-    data = manager.CreateSelectData()
-    data.View = view
-    if not bool(_early_bound(entity, interface).Select4(False, data)):
-        raise RuntimeError(f"{label}: failed to select the joint's {interface}")
-    if int(manager.GetSelectedObjectCount2(-1)) != 1:
-        raise RuntimeError(f"{label}: the joint selection does not hold one entity")
+def symbol_strokes(symbol: WeldSymbol) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+    """Every straight stroke of ``symbol`` (sheet m), the circle aside."""
+    left, right, y = symbol.line
+    strokes = [((left, y), (right, y))]
+    # The arrow: its shaft stops at the head's base; the head is closed and
+    # filled with strokes from its point to its base.
+    tx, ty = symbol.tip
+    lx, ly = symbol.leader_end
+    run = math.dist(symbol.tip, symbol.leader_end)
+    ux, uy = (tx - lx) / run, (ty - ly) / run
+    bx, by = tx - ux * _ARROW_LENGTH, ty - uy * _ARROW_LENGTH
+    nx, ny = -uy * _ARROW_HALF_WIDTH, ux * _ARROW_HALF_WIDTH
+    base = ((bx + nx, by + ny), (bx - nx, by - ny))
+    strokes.append(((lx, ly), (bx, by)))
+    strokes += [(symbol.tip, base[0]), (base[0], base[1]), (base[1], symbol.tip)]
+    for step in range(1, _ARROW_FILL_STROKES):
+        f = step / _ARROW_FILL_STROKES
+        strokes.append((
+            symbol.tip,
+            (base[0][0] + f * (base[1][0] - base[0][0]), base[0][1] + f * (base[1][1] - base[0][1])),
+        ))
+    # The tail opens away from the line's far end.
+    end = right if symbol.tail_dir > 0 else left
+    out = symbol.tail_dir * _TAIL_LEG
+    strokes += [((end, y), (end + out, y + _TAIL_LEG)), ((end, y), (end + out, y - _TAIL_LEG))]
+    # The glyph: below the line for the arrow side, above for the other.
+    a = symbol.glyph_x
+    for sign in _sides(symbol):
+        foot = y + sign * GLYPH
+        strokes.append(((a, y), (a, foot)))
+        if symbol.glyph == FILLET:
+            strokes.append(((a, foot), (a + GLYPH, y)))
+        else:
+            strokes.append(((a, y), (a + GLYPH, foot)))
+        if symbol.flush:
+            bar = foot + sign * _CONTOUR_GAP
+            strokes.append(((a, bar), (a + GLYPH, bar)))
+    return strokes
 
 
-def _set_side(symbol: Any, top: bool, side: WeldSide, *, label: str) -> str:
-    """Set one side's texts; returns the symbol form the weld kept."""
-    left_index, symbol_index = _TEXT_INDEX[top]
-    tried = []
-    for form in _SYMBOL_FORMS:
-        text = form.format(name=side.groove)
-        if not symbol.SetText(top, side.size, text, "", "", side.contour):
-            tried.append(f"{text!r} refused")
-            continue
-        kept = (str(symbol.GetText(left_index) or ""), str(symbol.GetText(symbol_index) or ""))
-        if kept == (side.size, text):
-            return text
-        tried.append(f"{text!r} read back {kept!r}")
-    raise RuntimeError(f"{label}: no symbol form held the {side.groove} side: {tried}")
+def _sides(symbol: WeldSymbol) -> tuple[int, ...]:
+    return (-1, 1) if symbol.both_sides else (-1,)
 
 
-def _ansi_weld_standard(draw: Any, *, label: str) -> None:
-    """Hold the drawing's base weld symbol standard at ANSI: under any other
-    a one-sided symbol draws ISO 2553's dashed identification line, which an
-    AWS A2.4 reader cannot place (machinist review, farm run
-    20261202T220956944Z)."""
-    extension = _early_bound(draw.Extension, "IModelDocExtension")
-    preference = constant("swDetailingDimensionStandard")
-    option = constant("swDetailingWeldSymbol")
-    ansi = constant("swDetailingStandardANSI")
-    before = int(extension.GetUserPreferenceInteger(preference, option))
-    if before != ansi:
-        if not extension.SetUserPreferenceInteger(preference, option, ansi):
-            raise RuntimeError(f"{label}: the ANSI weld symbol standard was refused")
-        if int(extension.GetUserPreferenceInteger(preference, option)) != ansi:
-            raise RuntimeError(f"{label}: the weld symbol standard reads back non-ANSI")
-    _telemetry.info(f"{label} weld symbol standard", before=before, ansi=ansi)
+def _sheet_scale(ddoc: Any) -> float:
+    sheet = _early_bound(ddoc.GetCurrentSheet(), "ISheet")
+    properties = [float(value) for value in sheet.GetProperties()]
+    return properties[2] / properties[3]
+
+
+def _text_box(adapter: Any, annotation: Any, text: str, *, label: str) -> Any:
+    display, refused = annotation_display(adapter, annotation)
+    runs = [raw for raw in display.get("texts", ()) if str(raw.get("t", "")).strip() == text]
+    box = display_box({"texts": runs}) if len(runs) == 1 else None
+    if refused or box is None or estimated_text_runs({"texts": runs}):
+        raise RuntimeError(
+            f"{label}: {text!r} is not one measured run ({len(runs)} runs, refused {refused})"
+        )
+    return box
+
+
+def _place_text(
+    adapter: Any,
+    text: str,
+    *,
+    edge_x: float,
+    align: str,
+    y: float,
+    valign: str,
+    label: str,
+) -> Any:
+    """A sheet note whose printed ``text`` has its ``align`` side ("left" or
+    "right") on ``edge_x`` and its ``valign`` side ("top", "bottom" or
+    "middle") on ``y``, measured after placing."""
+    note = add_note(adapter, text, edge_x, y)
+    if note is None:
+        raise RuntimeError(f"{label}: failed to add {text!r}")
+    annotation = _early_bound(_early_bound(note, "INote").GetAnnotation(), "IAnnotation")
+    for _attempt in range(3):
+        box = _text_box(adapter, annotation, text, label=label)
+        at_x = box.xmin if align == "left" else box.xmax
+        at_y = {"top": box.ymax, "bottom": box.ymin, "middle": (box.ymin + box.ymax) / 2.0}[valign]
+        dx, dy = edge_x - at_x, y - at_y
+        if math.hypot(dx, dy) <= _TEXT_TOL:
+            return annotation
+        move_annotation(adapter, annotation, dx, dy, label=label)
+    raise RuntimeError(f"{label}: {text!r} did not settle at ({edge_x:.4f}, {y:.4f})")
 
 
 @_telemetry.traced("drawing.weld_symbol", label_param="label")
-def add_weld_symbol(
-    adapter: Any,
-    view: Any,
-    *,
-    entity: Any,
-    interface: str,
-    symbol_xy: tuple[float, float],
-    arrow_side: WeldSide,
-    other_side: WeldSide | None,
-    all_around: bool,
-    tail: str,
-    label: str,
-) -> Any:
-    """One weld symbol on ``entity`` (``interface`` ``IEntity`` for a model
-    edge, ``ISketchSegment`` for a view sketch line), its reference line's
-    near end at ``symbol_xy`` (sheet m).  ``other_side`` equal to
-    ``arrow_side`` prints the symmetric both-sides symbol."""
-    _select(adapter, view, entity, interface, label=label)
+def add_weld_symbol(adapter: Any, ddoc: Any, sheet_name: str, symbol: WeldSymbol, *, label: str) -> None:
+    """Draw ``symbol`` on the sheet ``sheet_name`` (its own sketch, never a
+    view's, so no view's box grows) and read every stroke back."""
+    if not ddoc.ActivateSheet(sheet_name):
+        raise RuntimeError(f"{label}: failed to activate sheet {sheet_name!r}")
     draw = adapter.currentModel
-    _ansi_weld_standard(draw, label=label)
-    raw = draw.InsertWeldSymbol3()
     draw.ClearSelection2(True)
-    if raw is None:
-        raise RuntimeError(f"{label}: InsertWeldSymbol3 returned no symbol")
-    symbol = _early_bound(raw, "IWeldSymbol")
-    kept = {"arrow": _set_side(symbol, False, arrow_side, label=label)}
-    symmetric_before = int(symbol.GetSymmetric())
-    if other_side is not None:
-        kept["other"] = _set_side(symbol, True, other_side, label=label)
-        if other_side == arrow_side and not symbol.SetSymmetric(_SYMMETRIC):
-            raise RuntimeError(f"{label}: the symmetric both-sides form was refused")
-    else:
-        kept["identification_line_cleared"] = bool(
-            symbol.SetSymmetric(_NO_IDENTIFICATION_LINE)
-        )
-    if not symbol.SetPeripheral(all_around):
-        raise RuntimeError(f"{label}: the all-around flag was refused")
-    if not symbol.SetProcess(bool(tail), tail, False):
-        raise RuntimeError(f"{label}: the tail {tail!r} was refused")
-    annotation = _early_bound(symbol.GetAnnotation(), "IAnnotation")
-    if not annotation.SetPosition2(symbol_xy[0], symbol_xy[1], 0.0):
-        raise RuntimeError(f"{label}: failed to park the symbol at {symbol_xy}")
+    scale = _sheet_scale(ddoc)
+    manager = _early_bound(draw.SketchManager, "ISketchManager")
+    strokes = symbol_strokes(symbol)
+    previous = bool(manager.AddToDB)
+    manager.AddToDB = True
+    created = []
+    try:
+        for (x0, y0), (x1, y1) in strokes:
+            line = manager.CreateLine(x0 / scale, y0 / scale, 0.0, x1 / scale, y1 / scale, 0.0)
+            if line is None:
+                raise RuntimeError(f"{label}: failed to sketch a stroke at ({x0:.4f}, {y0:.4f})")
+            created.append(_early_bound(line, "ISketchSegment"))
+        if symbol.all_around:
+            cx, cy = symbol.leader_end
+            circle = manager.CreateCircleByRadius(
+                cx / scale, cy / scale, 0.0, _ALL_AROUND_RADIUS / scale
+            )
+            if circle is None:
+                raise RuntimeError(f"{label}: failed to sketch the all-around circle")
+            created.append(_early_bound(circle, "ISketchSegment"))
+    finally:
+        manager.AddToDB = previous
+    for segment in created:
+        segment.Color = _BLACK
+        segment.Style = _SOLID
+        segment.Width = _THIN
+    draw.ClearSelection2(True)
     rebuild_drawing(adapter, label=label)
-    readback = {
-        "arrow": (str(symbol.GetText(5) or ""), str(symbol.GetText(6) or "")),
-        "other": (str(symbol.GetText(1) or ""), str(symbol.GetText(2) or "")),
-        "tail": str(symbol.GetText(9) or ""),
-        "all_around": bool(symbol.GetPeripheral()),
-        "attached": bool(symbol.IsAttached()),
-        "leaders": int(symbol.GetLeaderCount()),
-        "entities": int(annotation.GetAttachedEntityCount3()),
-        "position": tuple(float(value) for value in annotation.GetPosition() or ()),
-        "symmetric": (symmetric_before, int(symbol.GetSymmetric())),
-        "lines": int(symbol.GetLineCount()),
-    }
-    _telemetry.info(f"{label} weld symbol", kept=kept, readback=readback)
-    expected_other = (
-        (other_side.size, kept["other"]) if other_side is not None else ("", "")
+    fonts = {(int(s.Color), int(s.Style), int(s.Width)) for s in created}
+    if fonts != {(_BLACK, _SOLID, _THIN)}:
+        raise RuntimeError(f"{label}: strokes print {fonts!r}, not thin solid black")
+
+    left, right, y = symbol.line
+    for sign in _sides(symbol):
+        _place_text(
+            adapter, symbol.size,
+            edge_x=symbol.glyph_x - _SIZE_GAP, align="right",
+            y=y + sign * _TEXT_CLEAR, valign="top" if sign < 0 else "bottom",
+            label=f"{label} size",
+        )
+    tail_x = (right + _TAIL_LEG + _TAIL_TEXT_GAP) if symbol.tail_dir > 0 else (
+        left - _TAIL_LEG - _TAIL_TEXT_GAP
     )
-    if (
-        readback["arrow"] != (arrow_side.size, kept["arrow"])
-        or readback["other"] != expected_other
-        or readback["tail"] != tail
-        or readback["all_around"] != all_around
-        or readback["leaders"] < 1
-        or readback["entities"] != 1
-    ):
-        raise RuntimeError(f"{label}: the weld symbol reads back {readback!r}")
-    return symbol
+    _place_text(
+        adapter, symbol.tail,
+        edge_x=tail_x, align="left" if symbol.tail_dir > 0 else "right",
+        y=y, valign="middle",
+        label=f"{label} tail",
+    )
+    _telemetry.info(
+        f"{label} weld symbol",
+        strokes=len(strokes),
+        all_around=symbol.all_around,
+        line=tuple(round(value * 1000.0, 2) for value in symbol.line),
+        tip=tuple(round(value * 1000.0, 2) for value in symbol.tip),
+    )
