@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, across the gang, to scale at 110 px/in: a blank's rim (Ø2.536, its teeth not drawn) and boss, the .040 pair (minus and plus) in opposite spaces at the top and the bottom, their centres at r 1.253; the micrometer's anvil and spindle (schematic) over them. -->
-  <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 5, Op 270: over the .040 pair in spaces 1 and 61 (to scale, 110 px/in, the teeth not drawn)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -30 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, across the gang, to scale at 110 px/in: a blank's rim (Ø2.536, its teeth not drawn) and boss, the .040 pair (minus and plus) seated in opposite spaces at the top and the bottom, their centres at r 1.253 (inside the tips' circle); the micrometer's anvil and spindle as outlines over them. -->
+  <rect class="paper" x="0" y="-30" width="760" height="400"/>
+  <text class="title" x="20" y="-10">Setup 5, Op 270: over the .040 pair in spaces 1 and 61 (to scale, 110 px/in, the teeth not drawn)</text>
   <circle class="part-kept" cx="300" cy="195" r="139.48"/>
   <circle class="part-rest" cx="300" cy="195" r="105.6"/>
   <circle class="paper" cx="300" cy="195" r="20.68"/>
-  <circle class="cutter" cx="300" cy="57.17" r="4.4"/>
-  <circle class="cutter" cx="300" cy="332.83" r="4.4"/>
-  <rect class="dims" x="280" y="22.77" width="40" height="30"/>
-  <rect class="dims" x="280" y="337.23" width="40" height="30"/>
-  <text class="label" x="470" y="90">micrometer (outline) over the .040 pair,</text>
-  <text class="label" x="470" y="106">spaces 1 and 61 (top and bottom),</text>
-  <text class="label" x="470" y="122">beside blank 1 and beside blank 10</text>
-  <line class="leader" x1="466" y1="86" x2="305" y2="47.2"/>
-  <circle class="leader-dot" cx="305" cy="47.2" r="2"/>
+  <circle class="cutter" cx="300" cy="57.17" r="2.2"/>
+  <circle class="cutter" cx="300" cy="332.83" r="2.2"/>
+  <rect class="dims" x="280" y="24.97" width="40" height="30"/>
+  <rect class="dims" x="280" y="335.03" width="40" height="30"/>
+  <text class="label" x="470" y="40">micrometer (outline) over the .040 pair,</text>
+  <text class="label" x="470" y="56">seated in spaces 1 and 61 (top and bottom),</text>
+  <text class="label" x="470" y="72">beside blank 1 and beside blank 10</text>
+  <line class="leader" x1="466" y1="44" x2="320" y2="40"/>
+  <circle class="leader-dot" cx="320" cy="40" r="2"/>
   <text class="label" x="470" y="250">reading less that blank's tips:</text>
   <text class="label" x="470" y="266">{{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}} accepted</text>
 </svg>

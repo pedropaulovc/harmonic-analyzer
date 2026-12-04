@@ -56,6 +56,12 @@ def test_the_seat_is_held_to_note_1_by_its_play() -> None:
     assert P["seat_play_max_in"] == pytest.approx(clearance, abs=1e-6)
     assert P["seat_play_max_mm"] == pytest.approx(spec.SEAT_CLEARANCE_MM[1], abs=1e-6)
     assert P["seat_aim_in"] * IN < spec.BORE_MIN_MM < P["seat_rough_in"] * IN
+    # The finish stops its R.016 nose's chuck-side point inside the groove:
+    # the nose's centre within .0015 of the groove's edge, its point short of
+    # the shoulder.
+    nose = 0.016
+    assert P["seat_finish_z_in"] - nose >= P["groove_far_z_in"] - 0.0015
+    assert P["seat_finish_z_in"] < P["shoulder_z_in"]
 
 
 def test_the_centre_drills_mouth_is_the_drawings_upper_half() -> None:

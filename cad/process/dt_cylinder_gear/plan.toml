@@ -110,11 +110,10 @@
 #   The block only stands as a height under a feeler leaf; nothing is held
 #   on it. It stays where it stands (a clean rag over it, its near face .5
 #   clear of the cutter's disc at the index position) until the saw's Z is
-#   set, so the saw finds it by the same probed face: in the cutter's frame
-#   the face is Ye + half blank 5's tips + .004 (the cutter's Y0 moved the
-#   frame by that much; the depth correction's few thou do not matter to the
-#   .075 of air at the saw's cap). It is lifted away before the saw runs (the
-#   saw's disc at the index position reaches over it).
+#   set, and both tools find it by its machine position (CNCjs MPos, taken
+#   with the probe in Op 210), which no G54 change moves. It is lifted away
+#   before the saw runs (the saw's disc at the index position reaches over
+#   it).
 # - The notch goes through the last space cut (any space serves: the notch is
 #   the gear's only clock, and the cam is turned to it).
 # - The over-pins are read with the gang on the arbor, the micrometer over
@@ -230,7 +229,6 @@ axis_agree_in = 0.0005
 # its face toward you near Y-4.0 in the probing frame (Y0 the axis): the
 # ball over its middle, then .35 below its top and touched toward +Y.
 block_in = 4.0
-block_y_in = -4.0
 block_mid_y_in = -3.82
 block_x_in = 1.26
 leaf_in = 0.002
@@ -549,7 +547,6 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "Spot the centre from the tailstock, about Ø.25 across: under the 23/64 drill, so the drill removes it."
-diagram = { file = "diagrams/spot.svg", alt = "To scale, the upper half: the slice in the 3-jaw by its rim, the boss turned; the No. 3 centre drill from the tailstock, its cone in the cam face to a mouth about Ø.25." }
 settings = "lathe-centre-c360"
 cut_diameter_mm = 2.778
 
@@ -646,7 +643,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The arbor's grip in the 3-jaw as Holding. Lever indicator on its base on the cross slide, on the grip beside the jaws, the spindle turned by hand one turn."
-inspection = "{{process.arbor_tir_in:.4dot}} total or less. Over: a strip of aluminium foil under the jaw at the high reading; read again."
+inspection = "{{process.arbor_tir_in:.4dot}} total or less ({{process.arbor_tir_mm:.3f}} mm on the dial). Over: a strip of aluminium foil under the jaw at the high reading; read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.arbor_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -699,7 +696,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The arbor's grip in the head's 3-jaw as Holding; slide the tailstock up and its centre into the tail centre, a dab of {{fluid.centre}} on it, snug; lock both. Lever indicator on its base on the table: on the grip beside the jaws, then on the tips of blanks 1 and 10, the head turned one turn by its crank each."
-inspection = "Grip {{process.arbor_tir_in:.4dot}} total or less; blanks 1 and 10 {{process.stack_tir_in:.3dot}} or less (this holds the teeth's runout to the bores, {{cad.tips_runout_max_mm:in.3dot}} TIR on the drawing). Grip over: foil under the jaw at the high reading; read all three again. Grip in, a blank over: the gang moved on the arbor; back to Setup 4."
+inspection = "Grip {{process.arbor_tir_in:.4dot}} total or less ({{process.arbor_tir_mm:.3f}} mm); blanks 1 and 10 {{process.stack_tir_in:.3dot}} or less ({{process.stack_tir_mm:.3f}} mm), for the drawing's {{cad.tips_runout_max_mm:in.3dot}} TIR of the teeth. Grip over: foil under the jaw at the high reading; read all three again. Grip in, a blank over: the gang moved; back to Setup 4."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.arbor_tir_mm}}"] }, { gauge = "dti", band_mm = [0, "{{process.stack_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -714,8 +711,8 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "`G0 X{{process.probe_x_near_in:.4dot}}` (over blank 1's rim): `G91 G38.2 Y.9000 F3.0`, `G90`; read DRO Y. `G91 G0 Y-.1000`, `G90`; `G0 X{{process.probe_x_far_in:.4dot}}` (over blank 10's rim): `G91 G38.2 Y.3000 F3.0`, `G90`; read DRO Y, then `G10 L20 P1 Y-<half blank 10's tips (card) + .0549>`: Y0 on the gang's axis, for the probe's moves (the cutter's own Y0 replaces it). `G91 G0 Y-.1000`, `G90`."
-inspection = "The two Y readings agree within {{process.axis_agree_in:.4dot}}: the gang's axis runs along X. Not: slacken the tailstock's bolts, tap it over toward the higher reading by half the difference, tighten; this op again."
+instruction = "`G0 X{{process.probe_x_near_in:.4dot}}` (over blank 1's rim): `G91 G38.2 Y.9000 F3.0`, `G90`; A1 = DRO Y + half blank 1's tips (card). `G91 G0 Y-.1000`, `G90`; `G0 X{{process.probe_x_far_in:.4dot}}` (over blank 10's rim): `G91 G38.2 Y.3000 F3.0`, `G90`; A10 = DRO Y + half blank 10's tips; then `G10 L20 P1 Y-<half blank 10's tips + probe radius .0549>`: Y0 on the gang's axis, for the probe's moves. `G91 G0 Y-.1000`, `G90`."
+inspection = "A1 and A10 agree within {{process.axis_agree_in:.4dot}}: the gang's axis runs along X. Not: slacken the tailstock's bolts, tap it over in Y to bring A10 toward A1 by their difference, tighten; this op again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -730,7 +727,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "`G0 X{{process.block_x_in:.4dot}} Y{{process.block_mid_y_in:.4dot}}`; stand the 4.000 gauge block on end on the clean table under the ball, wide faces toward you, the ball over its middle. `G0 Z.2000`; `G91 G38.2 Z-.3000 F3.0`, `G90`: write Zb (DRO Z). Its face: `G91 G0 Z.2000`, `G0 Y-.4000`, `G0 Z-.5500`, `G90`; `G91 G38.2 Y.4000 F3.0`, `G90`: write Ye, DRO Y + .0549. `G91 G0 Y-.1000`, `G90`; `G0 Z3.0000`; probe out. The block stays, a clean rag over it, until the saw's Z is set."
+instruction = "`G0 X{{process.block_x_in:.4dot}} Y{{process.block_mid_y_in:.4dot}}`; the 4.000 gauge block on end on the clean table under the ball, wide faces toward you. `G0 Z.2000`; `G91 G38.2 Z-.3000 F3.0`, `G90`: write Zb (DRO Z) and Xb (machine X, CNCjs MPos). Its face: `G91 G0 Z.2000`, `G0 Y-.4000`, `G0 Z-.5500`, `G90`; `G91 G38.2 Y.4000 F3.0`, `G90`: Ye = machine Y + probe radius .0549. `G91 G0 Y-.1000`, `G90`; `G0 Z3.0000`; probe out. The block stays, a rag over it, until the saw's Z."
 diagram = { file = "diagrams/zero.svg", alt = "To scale, from the tail end: the probe's ball on the top of the 4.000 gauge block standing on end on the table in front of the gang (Zb)." }
 
 [[setups.operations]]
@@ -739,7 +736,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped (`M5`): the 7/8 stub arbor in the 3/4 R8 collet, the #2 cutter on it over its key, teeth cutting with `M3` (clockwise seen from above), its nut tight. Count the cutter's teeth; mike its width across the flat sides of its teeth, inside the form: write w; calipers across the arbor's nut. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
-inspection = "{{process.cutter_teeth_min:g}} teeth or more, the nut Ø{{process.stub_nut_max_in:.2dot}} or under, side to side {{process.cutter_side_tir_in:.3dot}} or less. Fewer teeth or a wider nut: not this cutter or arbor (the load bound and the nut's clearance rest on them). Runout over: wipe the faces, mount again, read again."
+inspection = "{{process.cutter_teeth_min:g}} teeth or more, the nut Ø{{process.stub_nut_max_in:.2dot}} or under, side to side {{process.cutter_side_tir_in:.3dot}} or less ({{process.cutter_side_tir_mm:.3f}} mm). Fewer teeth or a wider nut: not this cutter or arbor (the load bound and the nut's clearance rest on them). Runout over: wipe the faces, mount again, read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -747,7 +744,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z for the cutter. Jog Z up until the cutter stands well clear of the rims and the block. `G0 X{{process.block_x_in:.4dot}} Y<Ye − .8000>`: the cutter's centre .80 beyond the block's face toward you, its teeth over the block's top and its nut clear of it; the rag off. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`. `G0 Z1.0000`; the rag back over the block."
+instruction = "Z for the cutter. Jog Z up until the cutter stands well clear of the rims and the block. `G53 G0 X<Xb> Y<Ye − .8000>`: the cutter's centre .80 beyond the block's face toward you, its teeth over the block's top and its nut clear of it; the rag off. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`. `G0 Z1.0000`; the rag back over the block."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -815,7 +812,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z for the saw. Jog Z up until the saw clears the rims and the block. `G0 X{{process.block_x_in:.4dot}} Y<Ye + half blank 5's tips + {{process.first_run_shallow_in:.4dot}} − .7000>` (the block's face in this frame, less .70): the rim over the block's top, the cap clear of its face; rag off. A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`. `G0 Z1.0000`; lift the block away (the saw at Y{{process.y_index_in:.4dot}} reaches over it)."
+instruction = "Z for the saw. Jog Z up until the saw clears the rims and the block. `G53 G0 X<Xb> Y<Ye − .7000>`: the saw's rim over the block's top, its cap clear of the face; the rag off. A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`. `G0 Z1.0000`; lift the block away (the saw at Y{{process.y_index_in:.4dot}} reaches over it)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -877,7 +874,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Tooth runout to the bore, each gear: hanging on the setting mandrel in the V-blocks (the bore's top on the mandrel's top). A .040 pin in the top space, the lever indicator on the pin. Turn the gear 10 spaces at a time; at each, the pin in the space now on top and the indicator on it: 12 readings."
-inspection = "Largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or under. Over: scrap the gear; a replacement as above."
+inspection = "Largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or under ({{cad.tips_runout_max_mm:.3f}} mm). Over: scrap the gear; a replacement as above."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 
 [[setups]]

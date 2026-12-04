@@ -15,7 +15,7 @@
   <circle class="stop-rod" cx="324.34" cy="78.75" r="1.5"/>
   <line class="centre-line" x1="180" y1="152.8" x2="480" y2="152.8"/>
   <line class="centre-line" x1="330" y1="10" x2="330" y2="302.8"/>
-  <path class="cutter" d="M379.6 152.78L431.6 122.78L431.6 182.78Z"/>
+  <path class="cutter" d="M379.6 152.78L409.6 135.46L409.6 170.1Z"/>
   <line class="arrow" x1="470" y1="205" x2="400" y2="205"/>
   <text class="label" x="520" y="60">the spindle's axis: the cam's,</text>
   <text class="label" x="520" y="76">.3402 off the bore</text>

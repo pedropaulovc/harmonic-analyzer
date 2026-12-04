@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 200 px/in, the upper half only: the blank reversed, its Ø1.92 boss in the 3-jaw (jaw schematic) its full .182, the web face on the jaw fronts; the sawn back face out, the AR tool (schematic) facing it toward the bore; Z0 the back face's rim. -->
+  <!-- Hand picture, from above, to scale at 200 px/in, the upper half only: the blank reversed, its Ø1.92 boss in the 3-jaw (jaw schematic) its full .182, the web face on the jaw fronts; the sawn back face out, the AR tool's insert (to scale, TCGT1102) facing it toward the bore; Z0 the back face's rim. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
   <text class="title" x="20" y="22">Setup 3, Op 90: the AR tool faces the back face, the boss in the jaws (to scale, 200 px/in)</text>
   <line class="centre-line" x1="60" y1="300" x2="740" y2="300"/>
@@ -9,9 +9,11 @@
   <text class="label-on-clamp" x="396.4" y="78.0">jaw on the boss</text>
   <line class="datum" x1="520" y1="40" x2="520" y2="70"/>
   <text class="datum-label" x="526" y="52">Z0 the back face</text>
-  <path class="cutter" d="M520 100.0L572 130.0L572 70.0Z"/>
+  <path class="cutter" d="M520 100.0L595.0 143.3L595.0 56.7Z"/>
   <line class="arrow" x1="610" y1="140.0" x2="610" y2="252.4"/>
   <text class="label" x="620" y="170.0">AR tool skims</text>
   <text class="label" x="620" y="186.0">to the aim</text>
-  <text class="label" x="80" y="80">the web face flat on the jaw fronts</text>
+  <text class="label" x="60" y="50">the web face flat on the jaw fronts</text>
+  <line class="leader" x1="270" y1="54" x2="492.4" y2="62"/>
+  <circle class="leader-dot" cx="492.4" cy="62" r="2"/>
 </svg>

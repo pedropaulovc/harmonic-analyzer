@@ -23,7 +23,7 @@
   <path class="clamp" d="M534.4 205L574.4 183L760 179L760 231L574.4 227Z"/>
   <line class="datum" x1="200" y1="40" x2="200" y2="70"/>
   <text class="datum-label" x="206" y="52">Z0 blank 1's back face</text>
-  <path class="cutter" d="M376.0 319.4L406.0 371.4L346.0 371.4Z"/>
+  <path class="cutter" d="M376.0 319.4L395.05 352.4L356.95 352.4Z"/>
   <line class="arrow" x1="336.0" y1="381.4" x2="226.0" y2="381.4"/>
   <text class="label" x="470" y="345">AR tool: the ten rims together</text>
   <text class="label" x="470" y="361">to the tips' Ø, toward the chuck</text>
