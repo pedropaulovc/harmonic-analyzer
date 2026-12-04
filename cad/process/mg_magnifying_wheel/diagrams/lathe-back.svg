@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, a half section on the axis (the axis at the top, the tool side below), to scale at 150 px/in: the .95 slice .55 out of the 3-jaw (s2_out_mm), .05 faced off (face_allowance_in) to Z0, the hub's back face; the AR at the rim's Ø3.94 (cad.rim_dia_mm) turning toward the chuck to Z-.45 (s2_turn_in), .05 short of the jaw fronts. Hatched: the face and the ring taken off. Chuck body (drawn short) and jaw schematic. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Setup 2, Op 40: the AR turns the rim Ø{{cad.rim_dia_in:.2dot}} back from Z0 (half section, to scale)</text>
+  <path class="fixture-vise" d="M265.00 50.00L265.00 436.00L202.00 436.00L209.00 397.40L202.00 358.80L209.00 320.20L202.00 281.60L209.00 243.00L202.00 204.40L209.00 165.80L202.00 127.20L209.00 88.60L202.00 50.00Z"/>
+  <rect class="clamp" x="265.00" y="362.00" width="60.00" height="60.00"/>
+  <path class="part-kept" d="M400.00 62.00L400.00 357.27L332.50 357.27L332.50 362.00L265.00 362.00L265.00 62.00Z"/>
+  <path class="part-removed" d="M407.50 62.00L407.50 362.00L400.00 362.00L400.00 62.00Z"/>
+  <path class="part-removed" d="M400.00 357.27L400.00 362.00L332.50 362.00L332.50 357.27Z"/>
+  <line class="centre-line" x1="175.00" y1="62.00" x2="550.00" y2="62.00"/>
+  <path class="cutter" d="M355.00 357.27L358.00 414.27L358.00 436.00L409.00 436.00L409.00 388.77Z"/>
+  <line class="arrow" x1="407.50" y1="399.50" x2="385.00" y2="399.50"/>
+  <line class="datum" x1="400.00" y1="30.00" x2="400.00" y2="58.00"/>
+  <text class="datum-label" x="406" y="44">Z0 the hub's back face</text>
+  <text class="label" x="455" y="120">hatched: the sawn face, about {{process.face_allowance_in:.2dot}},</text>
+  <text class="label" x="455" y="136">faced off to Z0</text>
+  <line class="leader" x1="453.00" y1="132.00" x2="403.75" y2="197.00"/>
+  <circle class="leader-dot" cx="403.75" cy="197.00" r="2.00"/>
+  <text class="label" x="455" y="220">hatched: the ring turned off to the</text>
+  <text class="label" x="455" y="236">rim Ø{{cad.rim_dia_in:.2dot}}, back to Z-{{process.s2_turn_in:.4dot}},</text>
+  <text class="label" x="455" y="252">.05 short of the jaw fronts</text>
+  <line class="leader" x1="453.00" y1="248.00" x2="377.50" y2="359.75"/>
+  <circle class="leader-dot" cx="377.50" cy="359.75" r="2.00"/>
+  <text class="label" x="455" y="400">AR turning toward the chuck</text>
+  <line class="leader" x1="453.00" y1="396.00" x2="373.00" y2="407.00"/>
+  <circle class="leader-dot" cx="373.00" cy="407.00" r="2.00"/>
+  <text class="label" x="20" y="150">half section on the axis,</text>
+  <text class="label" x="20" y="166">from above, 150 px/in:</text>
+  <text class="label" x="20" y="182">the axis at the top, the</text>
+  <text class="label" x="20" y="198">tool side below it; chuck</text>
+  <text class="label" x="20" y="214">schematic, drawn short</text>
+  <text class="label" x="20" y="230"></text>
+  <text class="label" x="20" y="246">the slice {{process.s2_out_mm:in.2dot}} out of</text>
+  <text class="label" x="20" y="262">the jaw fronts</text>
+</svg>

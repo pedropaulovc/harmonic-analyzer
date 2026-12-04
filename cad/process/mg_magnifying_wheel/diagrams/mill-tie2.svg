@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 650 px/in: a section across the jaws at X0 through the rim's top: the rim .315 wide, the R.024 groove at its mid-width, Z0 the rim's top; the #60 drill (.040) in the groove's bottom at Z-.0355 (groove_depth_mm), through the rim's .201 wall (tie2_wall_mm) into the window, its full diameter .020 past the rim bore (tie2_past_mm). The spokes' web, beyond the window, below. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">Setup 5, Op 390: the #60 from the groove's bottom through the rim (the rim's top enlarged, section across the jaws)</text>
+  <path class="part-kept" d="M147.64 100.00L234.40 100.00L234.40 107.47L234.53 109.51L234.93 111.51L235.59 113.44L236.49 115.27L237.62 116.97L238.97 118.50L240.50 119.85L242.20 120.98L237.00 253.54L147.64 253.54Z"/>
+  <path class="part-kept" d="M352.36 100.00L265.60 100.00L265.60 107.47L265.47 109.51L265.07 111.51L264.41 113.44L263.51 115.27L262.38 116.97L261.03 118.50L259.50 119.85L257.80 120.98L263.00 253.54L352.36 253.54Z"/>
+  <rect class="part-kept" x="198.82" y="253.54" width="102.36" height="0.01"/>
+  <rect class="part-rest" x="198.82" y="304.72" width="102.36" height="76.77"/>
+  <path class="cutter" d="M237.00 40.00L263.00 40.00L263.00 266.34L250.00 274.15L237.00 266.34Z"/>
+  <line class="arrow" x1="276.00" y1="46.00" x2="276.00" y2="84.00"/>
+  <line class="datum" x1="30.00" y1="100.00" x2="139.64" y2="100.00"/>
+  <text class="datum-label" x="30" y="94">Z0 the rim's top</text>
+  <text class="label" x="480" y="70">#60 drill, {{process.tie2_out_min_in:.2dot}}–.60 out</text>
+  <text class="label" x="480" y="86">of the chuck</text>
+  <line class="leader" x1="478.00" y1="82.00" x2="263.00" y2="66.00"/>
+  <circle class="leader-dot" cx="263.00" cy="66.00" r="2.00"/>
+  <text class="label" x="480" y="150">R.024 groove: it cradles</text>
+  <text class="label" x="480" y="166">the drill's point</text>
+  <line class="leader" x1="478.00" y1="162.00" x2="262.80" y2="112.80"/>
+  <circle class="leader-dot" cx="262.80" cy="112.80" r="2.00"/>
+  <text class="label" x="480" y="220">rim's wall, {{process.tie2_wall_mm:in.3dot}}</text>
+  <line class="leader" x1="478.00" y1="216.00" x2="326.77" y2="176.77"/>
+  <circle class="leader-dot" cx="326.77" cy="176.77" r="2.00"/>
+  <text class="label" x="480" y="290">rim bore; the drill's full</text>
+  <text class="label" x="480" y="306">diameter {{process.tie2_past_mm:in.3dot}} past it,</text>
+  <text class="label" x="480" y="322">in the window</text>
+  <line class="leader" x1="478.00" y1="318.00" x2="263.00" y2="261.22"/>
+  <circle class="leader-dot" cx="263.00" cy="261.22" r="2.00"/>
+  <text class="label" x="480" y="380">spokes' web, beyond the window</text>
+  <text class="label" x="480" y="396">(grey)</text>
+  <line class="leader" x1="478.00" y1="392.00" x2="288.39" y2="330.31"/>
+  <circle class="leader-dot" cx="288.39" cy="330.31" r="2.00"/>
+</svg>

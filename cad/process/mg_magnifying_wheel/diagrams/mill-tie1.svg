@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 330 px/in: a section through the wheel's axis and the boss-face wire tie hole, .439 from the axis: the spigot, the boss face .354 below Z0, the #50 counter-drill .315 deep (drill_50_full_mm) with its 118 deg point, the #60 through the hub's back face, its full diameter .020 past it (drill_60_past_mm) through the hub's tape and CA pad into the spoil plate. The drill chuck's nose (schematic) above the spigot's face. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Setup 4, Op 300: the #60 through the boss-face wire tie hole, down the #50 (section across the jaws, to scale)</text>
+  <rect class="fixture-plate" x="30.00" y="357.11" width="430.00" height="50.00"/>
+  <rect class="bond" x="35.12" y="354.65" width="389.76" height="2.47"/>
+  <path class="part-kept" d="M35.12 216.93L147.50 216.93L147.50 100.00L198.95 100.00L198.95 354.65L35.12 354.65Z"/>
+  <path class="part-kept" d="M261.05 100.00L312.50 100.00L312.50 216.93L363.35 216.93L363.35 320.87L368.30 323.85L368.30 354.65L261.05 354.65Z"/>
+  <path class="part-kept" d="M386.45 216.93L424.88 216.93L424.88 354.65L381.50 354.65L381.50 323.85L386.45 320.87Z"/>
+  <path class="cutter" d="M368.30 62.00L381.50 62.00L381.50 361.14L374.90 365.11L368.30 361.14Z"/>
+  <rect class="cutter" x="319.90" y="42.00" width="110.00" height="20.00"/>
+  <line class="arrow" x1="396.90" y1="68.00" x2="396.90" y2="96.00"/>
+  <line class="centre-line" x1="230.00" y1="42.00" x2="230.00" y2="377.11"/>
+  <line class="datum" x1="30.00" y1="100.00" x2="139.50" y2="100.00"/>
+  <text class="datum-label" x="30" y="94">Z0 the spigot's face</text>
+  <text class="label" x="40" y="209">boss face</text>
+  <text class="label" x="500" y="70">drill chuck (schematic) clear of</text>
+  <text class="label" x="500" y="86">the spigot: the #60 at least</text>
+  <text class="label" x="500" y="102">{{process.drill_60_out_min_in:.2dot}} out</text>
+  <line class="leader" x1="498.00" y1="98.00" x2="414.90" y2="56.00"/>
+  <circle class="leader-dot" cx="414.90" cy="56.00" r="2.00"/>
+  <text class="label" x="500" y="180">#50 counter-drill, {{process.drill_50_full_mm:in.3dot}} below</text>
+  <text class="label" x="500" y="196">the boss face</text>
+  <line class="leader" x1="498.00" y1="192.00" x2="386.45" y2="268.90"/>
+  <circle class="leader-dot" cx="386.45" cy="268.90" r="2.00"/>
+  <text class="label" x="500" y="270">#60 through the hub's back face,</text>
+  <text class="label" x="500" y="286">its full diameter {{process.drill_60_past_mm:in.3dot}} past it</text>
+  <line class="leader" x1="498.00" y1="282.00" x2="381.50" y2="346.85"/>
+  <circle class="leader-dot" cx="381.50" cy="346.85" r="2.00"/>
+  <text class="label" x="500" y="370">the hub's tape and CA pad, on the</text>
+  <text class="label" x="500" y="386">spoil plate</text>
+  <line class="leader" x1="498.00" y1="382.00" x2="434.90" y2="377.11"/>
+  <circle class="leader-dot" cx="434.90" cy="377.11" r="2.00"/>
+</svg>
