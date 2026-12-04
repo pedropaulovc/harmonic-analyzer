@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Front view, 2.6 px/mm, the post lying with socket 1 up on the V-block; the plug in it on its floor, the V-block clamp's screw on the plug's end; LOCTITE 638 film (thick lines) on the plug's and the sleeve's sides. The sleeve through the cross-bore, its N end .03 past the head's rim line. -->
-  <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 10: the plugs and the sleeve bonded, the body on the V-block (2.6 px/mm)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Front view, 2.6 px/mm, through the bench vise's jaws: the front jaw (schematic, drawn short) over rag on the body's sides from the foot face to 1.00 up it, the rest of the post out past the jaws' side edge; socket 1 up, plug 1 in it on its floor; LOCTITE 638 film (thick lines) on the plug's and the sleeve's sides. The sleeve down through the cross-bore, S end below, its N end .03 past the head's rim line at the top. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Setup 10: plug 1 and the sleeve bonded, the body's foot end in the bench vise (2.6 px/mm)</text>
   <rect class="part-kept" x="230.94" y="167.17" width="176.99" height="105.66"/>
   <rect class="part-kept" x="407.93" y="164.53" width="69.34" height="110.94"/>
   <rect class="part-kept" x="477.27" y="203.49" width="13.21" height="33.02"/>
@@ -10,24 +10,25 @@
   <rect class="part-arriving" x="307.55" y="163.21" width="44.9" height="29.05"/>
   <rect class="bond" x="306.34" y="167.17" width="2.08" height="25.09"/>
   <rect class="bond" x="351.58" y="167.17" width="2.08" height="25.09"/>
-  <rect class="part-arriving" x="413.94" y="85.94" width="56.79" height="191.51"/>
+  <rect class="part-arriving" x="413.94" y="162.55" width="56.79" height="191.51"/>
   <rect class="bond" x="412.83" y="164.53" width="2.08" height="110.94"/>
   <rect class="bond" x="469.76" y="164.53" width="2.08" height="110.94"/>
-  <path class="fixture-support" d="M239.0 350.83L395.0 350.83L395.0 246.0L317.0 262.43L239.0 246.0Z"/>
-  <rect class="clamp" x="319.6" y="98.21" width="20.8" height="65.0"/>
-  <rect class="clamp" x="226.0" y="82.61" width="169.0" height="15.6"/>
-  <line class="arrow" x1="356.0" y1="106.01" x2="356.0" y2="142.41"/>
-  <text class="label" x="380" y="52">V-block clamp screw snug on the plug's end, 15 min;</text>
-  <text class="label" x="380" y="68">the plug on its floor, standing .035–.085 past the O.D.</text>
-  <line class="leader" x1="377" y1="72" x2="340.4" y2="132.01"/>
-  <circle class="leader-dot" cx="340.4" cy="132.01" r="2"/>
-  <text class="label" x="470" y="370">sleeve N end {{process.sleeve_proud_min_in:.3dot}}–{{process.sleeve_proud_max_in:.3dot}} past the head's rim</text>
-  <line class="leader" x1="470.73" y1="355" x2="470.73" y2="277.45"/>
-  <circle class="leader-dot" cx="470.73" cy="277.45" r="2"/>
-  <text class="label" x="20" y="370">LOCTITE 638 on the plug's and the sleeve's sides only</text>
-  <line class="leader" x1="307.38" y1="355" x2="307.38" y2="184.46"/>
+  <rect class="fixture-vise" x="140.72" y="180.38" width="156.26" height="79.24"/>
+  <line class="arrow" x1="371.6" y1="111.21" x2="371.6" y2="147.61"/>
+  <text class="label" x="380" y="52">plug 1 pushed onto its floor, a minute by hand;</text>
+  <text class="label" x="380" y="68">its end .035–.085 past the body's crown</text>
+  <line class="leader" x1="377" y1="72" x2="352.45" y2="163.21"/>
+  <circle class="leader-dot" cx="352.45" cy="163.21" r="2"/>
+  <text class="label" x="540" y="110">sleeve S end first, from above;</text>
+  <text class="label" x="540" y="126">N end {{process.sleeve_proud_min_in:.3dot}}–{{process.sleeve_proud_max_in:.3dot}} past</text>
+  <text class="label" x="540" y="142">the head's rim, at the top</text>
+  <line class="leader" x1="537" y1="146" x2="470.73" y2="162.55"/>
+  <circle class="leader-dot" cx="470.73" cy="162.55" r="2"/>
+  <text class="label" x="20" y="404">LOCTITE 638 on the plug's and the sleeve's sides only</text>
+  <line class="leader" x1="307.38" y1="389" x2="307.38" y2="184.46"/>
   <circle class="leader-dot" cx="307.38" cy="184.46" r="2"/>
-  <text class="label" x="20" y="52">V-block under the body (schematic)</text>
-  <line class="leader" x1="239.0" y1="59" x2="239.0" y2="337.83"/>
-  <circle class="leader-dot" cx="239.0" cy="337.83" r="2"/>
+  <text class="label" x="20" y="52">bench vise front jaw (schematic) over rag,</text>
+  <text class="label" x="20" y="68">foot face to 1.00 up the body only</text>
+  <line class="leader" x1="263.96" y1="75" x2="263.96" y2="180.38"/>
+  <circle class="leader-dot" cx="263.96" cy="180.38" r="2"/>
 </svg>

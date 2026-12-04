@@ -183,11 +183,9 @@ socket_top_in = 0.83
 # The plugs' and sleeve's target: their hole's reading less the bond's
 # middle clearance, .00175 (note 4: .0005-.003).
 bond_aim_in = 0.00175
-# Sheet 2's socket floor corners R.010 MAX and the plug's .020 x 45°
-# seated-end chamfer (the manifest's cone_boss socket_floor_corner_r_max
-# 0.254 mm and plug_seat_chamfer 0.508 mm, fields with no _mm key).
+# Sheet 2's socket floor corners R.010 MAX (the manifest's cone_boss
+# socket_floor_corner_r_max 0.254 mm, a field with no _mm key).
 socket_corner_r_max_in = 0.01
-plug_seat_chamfer_in = 0.02
 # Setups 8-9 (small bar): .75 in the jaws. Plugs from the end, 1.30 out
 # (no tailstock, under 1 diameter); the sleeve after, 3.20 out on the
 # tailstock centre.
@@ -330,9 +328,9 @@ name = "LOCTITE 638 retaining compound"
 ref = "loctite-638"
 
 [[tools]]
-id = "v-blocks"
-name = "V-blocks with their clamps"
-ref = "v-blocks"
+id = "loupe"
+name = "10x measuring loupe with reticle"
+ref = "loupe-10x-reticle"
 
 [[tools]]
 id = "hacksaw"
@@ -362,7 +360,7 @@ ref = "deburring-set"  # owner audit 2026-11-29 (inside-corner seats): BREAK .00
 [[setups]]
 machine_kind = "other"
 title = "Bench: check the two bars"
-diagram = { file = "diagrams/bars.svg", alt = "Plan, 3 px/mm: the {{process.body_bar_listed_in:fraction}} in body bar and the {{process.small_bar_listed_in:fraction}} in sleeve and plug bar side by side, each miked at both ends and the middle." }
+diagram = { file = "diagrams/bars.svg", alt = "Plan, 3 px/mm: the {{process.body_bar_listed_in:fraction}} in body bar and the {{process.small_bar_listed_in:fraction}} in sleeve and plug bar side by side, each read with the calipers at both ends and the middle." }
 machine = "Bench"
 indexing = "none"
 envelope = "other"
@@ -370,9 +368,9 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike each bar at both ends and the middle, two readings 90° apart at each place; rule its length. Write the {{process.body_bar_listed_in:fraction}} bar's length as Lb on the traveler (Setup 2 grips it)."
+instruction = "Calipers on each bar at both ends and the middle, two readings 90° apart at each place; rule its length. Write the {{process.body_bar_listed_in:fraction}} bar's length as Lb on the traveler (Setup 2 grips it)."
 inspection = "The {{process.body_bar_listed_in:fraction}} bar Ø{{process.body_bar_min_mm:in.2dot}} or over everywhere and {{process.body_bar_length_min_mm:in.2f}} long or over; the {{process.small_bar_listed_in:fraction}} bar Ø{{process.small_bar_min_mm:in.2dot}} or over and {{process.small_bar_length_min_mm:in.2f}} long or over. Under either: that bar goes back to the supplier."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.body_bar_min_mm}}", "{{process.body_bar_dia_mm}}"] }]
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.body_bar_min_mm}}", "{{process.body_bar_dia_mm}}"] }]
 
 [[setups]]
 machine_kind = "lathe"
@@ -708,7 +706,7 @@ instruction = "The post out of the head; blow the chips out of the holes."
 [[setups]]
 machine_kind = "lathe"
 title = "Small bar: the two pad plugs (items 3)"
-diagram = { file = "diagrams/plugs.svg", alt = "Plan from above, 4 px/mm: the small bar in the 3-jaw; the plug turned to S1 less {{process.bond_aim_in:.5f}} with its end chamfer; the parting line {{cad.cone_boss_plug_length_in:.2dot}} from the end." }
+diagram = { file = "diagrams/plugs.svg", alt = "Plan from above, 4 px/mm: the small bar in the 3-jaw; the plug turned to S1 less {{process.bond_aim_in:.5dot}} with its end chamfer; the parting line {{cad.cone_boss_plug_length_in:.2dot}} from the end." }
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -744,7 +742,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish Z0 to Z-.5500 (the first plug's length and its kerf) to S1 less {{process.bond_aim_in:.5f}} (note 4: S1 less .0005 to .003), miking between the last light passes; the rest stays at the rough Ø for the second plug. Then the end's corner chamfered {{process.plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side (the plug's seated end)."
+instruction = "Finish Z0 to Z-.5500 (the first plug's length and its kerf) to S1 less {{process.bond_aim_in:.5dot}} (note 4: S1 less .0005 to .003), miking between the last light passes; the rest stays at the rough Ø for the second plug. Then the end's corner chamfered {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side (the plug's seated end)."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
@@ -757,7 +755,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cone_boss_bond_clearan
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over S1 less .0005: another light pass and mike again. Under S1 less .003: draw the bar out about .55 more, face it, rough another plug length to Ø{{process.plug_rough_in:.2dot}} and turn the plug again from Op 360's facing on."
+instruction = "Over S1 less .0005: another light pass and mike again. Under S1 less .003: part the undersize length off at Z-.5500 with the blade (as the next op) and throw it away; draw the bar out about .55 more and make the plug again from Op 360's facing on."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -776,7 +774,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The second plug: face the parted end clean, DRO Z0 on it, finish Z0 to Z-.5500 to S2 less {{process.bond_aim_in:.5f}} as above, chamfer the end's corner, mike it (S2 less .0005 to .003) and part it off {{cad.cone_boss_plug_length_in:.2dot}} long the same way; scribe two lines across its unchamfered end: plug 2."
+instruction = "The second plug: face the parted end clean, DRO Z0 on it, finish Z0 to Z-.5500 to S2 less {{process.bond_aim_in:.5dot}} as above, chamfer the end's corner, mike it (S2 less .0005 to .003) and part it off {{cad.cone_boss_plug_length_in:.2dot}} long the same way; scribe two lines across its unchamfered end: plug 2."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
@@ -794,7 +792,7 @@ instruction = "A plug short: draw the bar out about .55 more, face it, rough ano
 [[setups]]
 machine_kind = "lathe"
 title = "Small bar: the crank sleeve (item 2)"
-diagram = { file = "diagrams/sleeve.svg", alt = "Plan from above, 2.4 px/mm: the small bar drawn out on the dead centre; the sleeve turned to C less {{process.bond_aim_in:.5f}}; the parting line {{cad.crank_boss_sleeve_length_in:.2dot}} from the end." }
+diagram = { file = "diagrams/sleeve.svg", alt = "Plan from above, 2.4 px/mm: the small bar drawn out on the dead centre; the sleeve turned to C less {{process.bond_aim_in:.5dot}}; the parting line {{cad.crank_boss_sleeve_length_in:.2dot}} from the end." }
 uses = ["dead-centre", "hacksaw"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
@@ -830,7 +828,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough Z0 to Z-3.0500 to Ø{{process.sleeve_rough_in:.2dot}} in {{process.rough_doc_in:.3dot}} cuts per side; finish to C less {{process.bond_aim_in:.5f}} (note 4: C less .0005 to .003), miking at both ends between the last light passes (the same reading at both: no taper)."
+instruction = "Rough Z0 to Z-3.0500 to Ø{{process.sleeve_rough_in:.2dot}} in {{process.rough_doc_in:.3dot}} cuts per side; finish to C less {{process.bond_aim_in:.5dot}} (note 4: C less .0005 to .003), miking at both ends between the last light passes (the same reading at both: no taper)."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.crank_boss_dia_mm}}"
@@ -869,10 +867,10 @@ instruction = "Short: make the sleeve again from a new length of the 1 1/4 bar, 
 [[setups]]
 machine_kind = "other"
 title = "Bench: bond the sleeve and the plugs, 24 h cure"
-diagram = { file = "diagrams/bond.svg", alt = "Front view, 2.6 px/mm: the body on the V-block, socket 1 up, the plug on its floor under the clamp screw; the sleeve through the cross-bore, its N end just past the head's rim; LOCTITE 638 on the sides only." }
-uses = ["degreaser", "loctite", "v-blocks"]
+diagram = { file = "diagrams/bond.svg", alt = "Front view, 2.6 px/mm: the bench vise's jaws on the body's foot end only, socket 1 up, plug 1 on its floor; the sleeve down through the cross-bore, its N end just past the head's rim at the top; LOCTITE 638 on the sides only." }
+uses = ["degreaser", "loctite"]
 machine = "Bench"
-holding = "The body in a V-block on the bench, its clamp over the body, socket 1 up, for plug 1; for plug 2 the body in the bench vise over rag, socket 2 up, plug 1 hanging clear in the vise's throat (it stands past the body and would not let the body seat in the V)."
+holding = "The bench vise over rag, its jaws on the body's sides from the foot face to 1.00 up it only (the sockets start 1.16 from the foot face), the post's axis level and the rest of the post out past the jaws' side edge, clear of the vise. Socket 1 up for plug 1 and the sleeve; then the post turned half a turn in the jaws, socket 2 up, for plug 2 and the cure."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -885,23 +883,25 @@ instruction = "Dry fit first, no compound: each plug in its numbered socket and 
 instruction = "Degrease the sleeve, both plugs, the cross-bore and both sockets with the cleaner-degreaser on a clean rag; let them dry; touch the bonded faces no more."
 
 [[setups.operations]]
-instruction = "Plug 1: the body in the V-block, socket 1 up. A thin ring of LOCTITE 638 round the plug's side near its chamfered end (none in the socket). Push it in chamfered end first with a quarter turn, slowly so the air under it gets out, until it stops on the floor. Run the V-block's clamp screw down onto the plug's end, snug, and leave it 15 min. Wipe off what squeezed out."
-
-[[setups.operations]]
-instruction = "Plug 2 the same in socket 2, the body in the bench vise over rag on the head and the foot end, socket 2 up: push it down onto its floor by hand and hold it there a minute; it then stays on the floor by its own weight. Leave it 15 min."
-inspection = "Each plug's end stands .035 to .085 past the body's O.D. at its middle (the floor's .41–.43 plus the plug's .43–.45, less the body's .795–.805 radius), read with the calipers' depth rod: it is on its floor."
+instruction = "Plug 1, socket 1 up. A thin ring of LOCTITE 638 round the plug's side near its chamfered end (none in the socket). Push it in chamfered end first with a quarter turn, slowly so the air under it gets out, until it stops on the floor; hold it down there by hand a minute: it then stays on the floor by its own weight. At once read its end with the calipers' depth rod, the calipers' end resting on the body's crown beside the plug along the body's length (round the body the O.D. falls away: .076 lower at the plug's edge). Wipe off what squeezed out."
+inspection = "The plug's end .035 to .085 past the body's crown (the floor's .41–.43 plus the plug's .43–.45, less the body's .795–.805 radius): it is on its floor."
 gauge_checks = [{ gauge = "calipers", band_mm = [0.889, 2.159] }]
 
 [[setups.operations]]
-instruction = "A plug standing high: press it down at once with the clamp screw and read again; still high: push it out before the compound sets, clean both faces with the degreaser and bond it again."
+instruction = "A plug standing high: press it down by hand at once and read again; still high: push it out before the compound sets, clean both faces with the degreaser and bond it again."
 
 [[setups.operations]]
-instruction = "The sleeve: mark one end N; the other end is S. A thin coat of LOCTITE 638 round its side over the 1.7 from the N end (the length that sits in the cross-bore), none on the ends. Slide it into the cross-bore S end first with a quarter turn until the N end stands {{process.sleeve_proud_aim_in:.2dot}} past the head's rim line, read with the calipers' depth rod from the sleeve's end to the head's O.D. beside it (between the sleeve and the top face). Wipe off what squeezed out."
+instruction = "The sleeve, socket 1 still up: mark one end N; the other end is S. A thin coat of LOCTITE 638 round its side over the 1.7 from the N end (the length that sits in the cross-bore), none on the ends. Slide it down into the cross-bore from above, S end first, with a quarter turn, until the N end stands {{process.sleeve_proud_aim_in:.2dot}} past the head's rim line, read with the calipers' depth rod from the sleeve's end to the head's O.D. beside it (between the sleeve and the top face). Wipe off what squeezed out, and leave it 15 min."
 inspection = "The N end {{process.sleeve_proud_min_in:.3dot}}–{{process.sleeve_proud_max_in:.3dot}} past the rim line."
 gauge_checks = [{ gauge = "calipers", band_mm = [0.3048, 1.1684] }]
 
 [[setups.operations]]
-instruction = "Leave the post undisturbed on the V-block at room temperature for {{cad.crank_boss_bond_cure_h:d}} h before any cut."
+instruction = "Open the jaws, turn the post half a turn in them (socket 2 up, the sleeve's S end now up) and close them again on the foot end as before. Plug 2 the same in socket 2: compound, push it onto its floor, a minute by hand, the depth-rod reading along the body at once, and the same remedy if it stands high."
+inspection = "Plug 2's end .035 to .085 past the body's crown: it is on its floor."
+gauge_checks = [{ gauge = "calipers", band_mm = [0.889, 2.159] }]
+
+[[setups.operations]]
+instruction = "Leave the post undisturbed in the vise as it is, socket 2 up, at room temperature for {{cad.crank_boss_bond_cure_h:d}} h before any cut."
 
 [[setups.operations]]
 instruction = "After the cure: try to turn each piece by hand with a firm grip (sleeve by its ends, plugs by their ends)."
@@ -1198,7 +1198,7 @@ speed_kind = "spindle"
 tool = "endmill-carbide-3fl-1-4"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-pivot-post-07-mount-holes (`M6 T2`, the 1/4 end mill; set 2800): at X0 Y±{{cad.mount_east_station_in:.2dot}} each counterbore Ø{{cad.mount_east_counterbore_dia_in:.2dot}} by helix to its floor at Z-{{cad.mount_east_counterbore_depth_in:.2dot}}, one full circle and a pass over the middle there (the square corner leaves the floor's corners under R.005)."
+instruction = "Run dt-cone-pivot-post-07-mount-holes (`M6 T2`, the 1/4 end mill; set 2800): at X0 Y±{{cad.mount_east_station_in:.2dot}} each counterbore Ø{{cad.mount_east_counterbore_dia_in:.3dot}} by helix to its floor at Z-{{cad.mount_east_counterbore_depth_in:.2dot}}, one full circle and a pass over the middle there (the square corner leaves the floor's corners under R.005)."
 settings = "endmill-carbide-3fl-1-4-gray-iron"
 milling_cuts = [
   { name = "counterbores", kind = "slot", phase = "rough", cutter_dia_mm = 6.35, axial_doc_mm = 0.508, radial_woc_mm = 6.35, stations_mm = "{{cad.envelope_y_mm}}" },
@@ -1233,11 +1233,11 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Before unclamping: each counterbore with the calipers."
-inspection = "Counterbores Ø.448–.458, floors {{cad.mount_east_counterbore_depth_min_in:.2dot}}–{{cad.mount_east_counterbore_depth_max_in:.2dot}} deep."
-gauge_checks = [{ gauge = "calipers", band_mm = [11.3792, 11.6332] }, { gauge = "calipers", band_mm = "{{cad.mount_east_counterbore_depth_band_mm}}" }]
+inspection = "Counterbores Ø{{cad.mount_east_counterbore_dia_min_in:.3dot}}–{{cad.mount_east_counterbore_dia_max_in:.3dot}}, floors {{cad.mount_east_counterbore_depth_min_in:.2dot}}–{{cad.mount_east_counterbore_depth_max_in:.2dot}} deep."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.mount_east_counterbore_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.mount_east_counterbore_depth_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "A shallow counterbore: lower Z0 by the shortfall, run the file again, then set Z0 back. A small one: put in a new 1/4 end mill and run the file again. Over Ø.458 or deeper than {{cad.mount_east_counterbore_depth_max_in:.2dot}}: the post is scrap."
+instruction = "A shallow counterbore: lower Z0 by the shortfall, run the file again, then set Z0 back. A small one: put in a new 1/4 end mill and run the file again. Over Ø{{cad.mount_east_counterbore_dia_max_in:.3dot}} or deeper than {{cad.mount_east_counterbore_depth_max_in:.2dot}}: the post is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -1295,7 +1295,7 @@ instruction = "A hole the {{cad.mount_east_dia_min_in:.3dot}} pin stops in short
 machine_kind = "other"
 title = "Bench: rims, edges, inspect, oil"
 diagram = { file = "diagrams/inspect.svg", alt = "From the side, 2.4 px/mm: the post on its foot on the surface plate; the height gauge's scriber on the journal bore's top at its mouth." }
-uses = ["deburring-set", "file", "surface-plate", "feelers"]
+uses = ["deburring-set", "loupe", "file", "surface-plate", "feelers"]
 machine = "Bench"
 holding = "On the surface plate; the bench vise over rag on the body for the rims."
 indexing = "none"
@@ -1308,9 +1308,12 @@ speed_kind = "other"
 tool = "deburring-set"
 drilling = "none"
 sizing = "other"
-instruction = "Both journal bore rims: the RD16.5 90° countersink by hand, a few turns each, to a chamfer .003–.010 (Ø.445–.459 across, read with the calipers)."
-inspection = "Each journal bore rim's chamfer Ø.445–.459 across (BREAK .003-.010 BOTH BORE RIMS)."
-gauge_checks = [{ gauge = "calipers", band_mm = [11.303, 11.659] }]
+instruction = "Both journal bore rims: the RD16.5 90° countersink by hand, a turn or two at a time. Between turns, the loupe straight down on the pad's face: the bright band from the face to the bore is the chamfer's leg. Stop at 1½ reticle divisions (.004 each: .006) all round."
+inspection = "Each rim, by the loupe: the band even all round, 1 to 2½ divisions wide (.004–.010, inside BREAK .003-.010 BOTH BORE RIMS), no burr at either edge."
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "If a band is under 1 division somewhere: another light turn there and look again. If it is over 2½ divisions: the post is scrap."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1330,7 +1333,7 @@ inspection = "Boss faces {{cad.crank_boss_faces_length_min_in:.3dot}}–{{cad.cr
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crank_boss_faces_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.cone_boss_north_face_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Held by the process, not gauged here: the crank bore's angle within Ø.004 to A and B (12.0247° to the journal bore): one hold for both bores, the head square to the foot face within .002 (Setup 3), the top sweep within .001 (Setup 4) and the plate's 12.0000° index. The mounting holes .51 each side of the axis: the program, from the axis probed in Setups 16 and 17."
+instruction = "Held by the process, not gauged here: the crank bore's angle within Ø.004 to A and B (12.0247° to the journal bore): one hold for both bores, the head running true within .002 in Setup 3 (so the foot face there is faced square to it), the top sweep within .001 (Setup 4) and the plate's 12.0000° index. The mounting holes .51 each side of the axis: the program, from the axis probed in Setups 16 and 17."
 
 [[setups.operations]]
 instruction = "Held by the process as well: both bores are the .4385 reamer's own size (the MHA-DT-11 and MHA-DT-04 journals are turned to them) and its Ra 63; the faces' Ra 63 and the foot's Ra 125, the finishing passes; the counterbore floors' corners R.005 max, the end mill's square corner; WALL .065 MIN, every hole placed from the probed axis within its band."

@@ -54,6 +54,16 @@ where = "Op 710"
 reason = "W over the pins is fed into the cutter's Y offset (the DRO Y less half of W's excess over the band's middle, Op 710), so the reading's error goes straight into each gear's tooth depth."
 
 [[micrometer]]
+plan = "dt_cone_pivot_post"
+where = "Op 70"
+reason = "The head reading is written down as Dh and Setup 4 probes the post's axis from it: the probe's Z touch is set at Dh/2, an offset fed straight into the dividing-head holds."
+
+[[micrometer]]
+plan = "dt_cone_pivot_post"
+where = "Op 160"
+reason = "The body reading is written down as Db and Setup 11 probes the post's axis from it (the sleeve-upright touch at Db/2), an offset fed straight into the second dividing-head hold."
+
+[[micrometer]]
 plan = "dt_cone_tip_block"
 where = "Op 70"
 reason = "The middle N-to-S reading is written on each strip and the two strips' readings are compared: the spacer must be no thicker than the block and at most .002 thinner, and Setup 10 makes up the written difference with feeler leaves."

@@ -17,7 +17,7 @@
   <path class="fixture-support" d="M560.0 160.0L579.2 149.2L612.8 149.2L612.8 170.8L579.2 170.8Z"/>
   <path class="cutter" d="M536.0 186.27L555.2 195.87L555.2 229.47L540.8 229.47L540.8 200.67Z"/>
   <line class="arrow" x1="528.8" y1="205.47" x2="500.0" y2="205.47"/>
-  <text class="label" x="260" y="285">AR tool toward the chuck: Ø C less {{process.bond_aim_in:.5f}}</text>
+  <text class="label" x="260" y="285">AR tool toward the chuck: Ø C less {{process.bond_aim_in:.5dot}}</text>
   <line class="leader" x1="535.0" y1="273" x2="536.0" y2="186.27"/>
   <circle class="leader-dot" cx="536.0" cy="186.27" r="2"/>
   <text class="label" x="20" y="250">part to a Ø{{process.part_neck_in:.2dot}} neck at</text>

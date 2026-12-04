@@ -17,8 +17,8 @@
   <line class="centre-line" x1="287.92" y1="160.0" x2="640.0" y2="160.0"/>
   <path class="cutter" d="M528.0 194.54L560.0 210.54L560.0 242.54L536.0 242.54L536.0 218.54Z"/>
   <line class="arrow" x1="516.0" y1="226.54" x2="468.0" y2="226.54"/>
-  <text class="label" x="20" y="305">AR tool toward the chuck: the plug to S1 less {{process.bond_aim_in:.5f}},</text>
-  <text class="label" x="20" y="321">the end's corner {{process.plug_seat_chamfer_in:.3dot}} × 45°</text>
+  <text class="label" x="20" y="305">AR tool toward the chuck: the plug to S1 less {{process.bond_aim_in:.5dot}},</text>
+  <text class="label" x="20" y="321">the end's corner {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45°</text>
   <line class="leader" x1="376.6" y1="293" x2="528.0" y2="194.54"/>
   <circle class="leader-dot" cx="528.0" cy="194.54" r="2"/>
   <text class="label" x="420" y="52">part off at Z-{{cad.cone_boss_plug_length_in:.2dot}}</text>

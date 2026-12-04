@@ -9,8 +9,8 @@
   <rect class="part-kept" x="283.06" y="211.57" width="93.88" height="58.67"/>
   <circle class="part-kept" cx="330.0" cy="241.13" r="24.08"/>
   <circle class="holes" cx="330.0" cy="241.13" r="12.25"/>
-  <rect class="holes" x="288.93" y="211.57" width="25.14" height="13.41"/>
-  <rect class="holes" x="345.93" y="211.57" width="25.14" height="13.41"/>
+  <rect class="holes" x="288.84" y="211.57" width="25.32" height="13.41"/>
+  <rect class="holes" x="345.84" y="211.57" width="25.32" height="13.41"/>
   <line class="hidden" x1="350.26" y1="224.98" x2="350.26" y2="325.56"/>
   <line class="hidden" x1="366.74" y1="224.98" x2="366.74" y2="325.56"/>
   <rect class="part-removed" x="293.26" y="224.98" width="16.48" height="100.58"/>

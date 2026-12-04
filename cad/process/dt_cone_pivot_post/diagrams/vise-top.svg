@@ -9,19 +9,19 @@
   <rect class="part-kept" x="283.06" y="211.57" width="93.88" height="58.67"/>
   <circle class="part-kept" cx="330.0" cy="241.13" r="24.08"/>
   <circle class="holes" cx="330.0" cy="241.13" r="12.25"/>
-  <rect class="part-removed" x="288.93" y="211.57" width="25.14" height="13.41"/>
+  <rect class="part-removed" x="288.84" y="211.57" width="25.32" height="13.41"/>
   <line class="hidden" x1="293.26" y1="224.98" x2="293.26" y2="325.56"/>
   <line class="hidden" x1="309.74" y1="224.98" x2="309.74" y2="325.56"/>
-  <rect class="part-removed" x="345.93" y="211.57" width="25.14" height="13.41"/>
+  <rect class="part-removed" x="345.84" y="211.57" width="25.32" height="13.41"/>
   <line class="hidden" x1="350.26" y1="224.98" x2="350.26" y2="325.56"/>
   <line class="hidden" x1="366.74" y1="224.98" x2="366.74" y2="325.56"/>
-  <path class="cutter" d="M371.07 223.3L369.33 224.04L367.58 224.56L365.83 224.87L364.09 224.98L362.34 224.87L360.59 224.56L358.85 224.04L357.1 223.3L357.1 158.98L361.76 163.38L366.42 154.58L371.07 158.98Z"/>
-  <line class="arrow" x1="384.27" y1="163.17" x2="384.27" y2="198.37"/>
+  <path class="cutter" d="M371.16 223.3L369.41 224.04L367.66 224.56L365.92 224.87L364.17 224.98L362.42 224.87L360.68 224.56L358.93 224.04L357.19 223.3L357.19 158.98L361.84 163.38L366.5 154.58L371.16 158.98Z"/>
+  <line class="arrow" x1="384.36" y1="163.17" x2="384.36" y2="198.37"/>
   <line class="centre-line" x1="330.0" y1="428.8" x2="330.0" y2="189.57"/>
   <text class="label" x="420" y="52">1/4 end mill: counterbores Ø{{cad.mount_east_counterbore_dia_in:.2dot}} to Z-{{cad.mount_east_counterbore_depth_in:.2dot}}</text>
   <text class="label" x="420" y="68">at Y±{{cad.mount_east_station_in:.2dot}}; then spot, M drill {{process.m_top_depth_in:.2dot}} below the floors</text>
-  <line class="leader" x1="417" y1="72" x2="364.09" y2="178.57"/>
-  <circle class="leader-dot" cx="364.09" cy="178.57" r="2"/>
+  <line class="leader" x1="417" y1="72" x2="364.17" y2="178.57"/>
+  <circle class="leader-dot" cx="364.17" cy="178.57" r="2"/>
   <text class="label" x="470" y="300">M drill holes (hidden) to Z-2.0400,</text>
   <text class="label" x="470" y="316">through the sleeve's sides</text>
   <line class="leader" x1="467" y1="288" x2="366.74" y2="249.93"/>
@@ -31,7 +31,7 @@
   <circle class="leader-dot" cx="294.1" cy="420.0" r="2"/>
   <text class="datum-label" x="20" y="52">Z0 the top face; Y0 the axis (probed on the</text>
   <text class="datum-label" x="20" y="68">head's sides), X0 from the N face</text>
-  <line class="datum" x1="265.46" y1="211.57" x2="284.53" y2="211.57"/>
+  <line class="datum" x1="265.46" y1="211.57" x2="284.44" y2="211.57"/>
   <line class="leader" x1="265.46" y1="75" x2="265.46" y2="211.57"/>
   <circle class="leader-dot" cx="265.46" cy="211.57" r="2"/>
   <text class="label" x="560" y="400">jaws (sections) on the body</text>
