@@ -340,6 +340,14 @@ status = "to_order"
 note = "Not owned: to buy (owner ruling 2026-12-02 (Pedro), Q31 A). MHA-DT-05 2X Ø.295 (M) DRILL THRU ALL: 3.49 in from the counterbore floor through the 3.73 post, past the reach of the index's jobber M (drill-m)."
 cite = ["DrillsandCutters.com, Qualtech DWDTLM (read 2026-12-02): M HSS taper length, 4 in flute, 6-3/8 in overall, $12.08: https://drillsandcutters.com/m-hss-taper-length-drill-bit/", "Owner ruling 2026-12-02 (Pedro), Q31 A (relayed by PlaceholderTravelers3891): taper-length letter M drill, to_order"]
 
+[tools.drill-21-taper-length]
+make = "MariTool"
+source = "https://www.maritool.com/p14105/%2321-Taper-Length-Drill-118-deg-High-Speed-Steel/product_info.html"
+purchase = "MariTool #21 (.1590) HSS 118 deg taper-length drill, 3.375 in flute, 5.750 in overall, $9.50 (read live 2026-12-04). Same size: Republic Drill at MS Discount Tool, $9.90."
+kind = "drill"
+status = "to_order"
+note = "Not owned: to buy. The frame weldments' cross-screw tap drills (MHA-FR-01, MHA-FR-02: 10-32 tap drill to 1.93 or 1.94 past the spotface or counterbore floor), drilled with each frame on its long edge from the ER16 collet chuck: the index's jobber #21 (2-7/8 overall) leaves too little out of the collet to reach."
+
 [tools.spot-drill-carbide-1-8]
 make = "Titan USA"
 sku = "TC18708"
