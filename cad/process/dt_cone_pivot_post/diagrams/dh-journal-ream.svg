@@ -4,18 +4,17 @@
   <text class="title" x="20" y="22">Op 820 (dt-cone-pivot-post-06-journal, T5): the .4385 reamer through both pads (2.4 px/mm)</text>
   <line class="centre-line" x1="130.56" y1="270.0" x2="573.94" y2="270.0"/>
   <rect class="fixture-vise" x="112.08" y="162.0" width="76.8" height="216.0"/>
-  <path class="fixture-support" d="M188.88 260.4L208.08 270.0L188.88 279.6Z"/>
+  <path class="clamp" d="M188.88 260.4L208.08 270.0L188.88 279.6Z"/>
   <rect class="clamp" x="212.88" y="230.76" width="16.08" height="24.0"/>
   <rect class="clamp" x="212.88" y="285.24" width="16.08" height="24.0"/>
   <rect class="part-kept" x="208.08" y="254.76" width="30.48" height="30.48"/>
   <rect class="part-kept" x="238.56" y="221.23" width="163.37" height="97.54"/>
   <rect class="part-kept" x="401.93" y="218.79" width="64.01" height="102.42"/>
   <rect class="part-kept" x="465.94" y="254.76" width="12.19" height="30.48"/>
-  <path class="fixture-support" d="M473.33 270.0L497.33 258.0L550.13 258.0L550.13 282.0L497.33 282.0Z"/>
+  <path class="clamp" d="M473.33 270.0L497.33 258.0L550.13 258.0L550.13 282.0L497.33 282.0Z"/>
   <rect class="fixture-vise" x="550.13" y="174.0" width="60.0" height="192.0"/>
   <rect class="fixture-support" x="264.96" y="318.77" width="24.0" height="60.0"/>
-  <line class="hidden" x1="407.42" y1="321.21" x2="407.42" y2="218.79"/>
-  <line class="hidden" x1="459.97" y1="321.21" x2="459.97" y2="218.79"/>
+  <rect class="part-kept" x="407.42" y="219.79" width="52.55" height="169.11"/>
   <rect class="part-kept" x="309.27" y="219.59" width="41.46" height="24.81"/>
   <rect class="part-kept" x="309.27" y="295.6" width="41.46" height="24.81"/>
   <rect class="part-removed" x="316.63" y="219.59" width="26.74" height="100.82"/>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" width="760" height="450" font-family="sans-serif" font-size="13">
+  <!-- From the front (+X right, along the journal bore; +Z up), 2.4 px/mm, world Z0 the foot face. The post upright in the bench vise over rag, the jaws (sections, schematic) on the body's sides from the foot face up 1.00, the pads above them; the journal bore (hidden) through both pads at 1.50; the RD16.5 90° countersink (schematic) at the right pad's rim, turned by hand. -->
+  <rect class="paper" x="0" y="0" width="760" height="450"/>
+  <text class="title" x="20" y="22">Setup 18: the journal bore rims broken, the post in the bench vise (2.4 px/mm)</text>
+  <rect class="clamp" x="259.23" y="329.04" width="72.0" height="96.96"/>
+  <rect class="clamp" x="428.77" y="329.04" width="72.0" height="96.96"/>
+  <rect class="part-kept" x="331.23" y="226.63" width="97.54" height="163.37"/>
+  <rect class="part-kept" x="328.79" y="162.62" width="102.42" height="64.01"/>
+  <rect class="part-kept" x="329.79" y="168.59" width="169.11" height="52.55"/>
+  <rect class="part-kept" x="428.77" y="277.83" width="1.64" height="41.46"/>
+  <rect class="part-kept" x="329.59" y="277.83" width="1.64" height="41.46"/>
+  <line class="hidden" x1="329.59" y1="311.93" x2="430.41" y2="311.93"/>
+  <line class="hidden" x1="329.59" y1="285.19" x2="430.41" y2="285.19"/>
+  <line class="centre-line" x1="380.0" y1="438.0" x2="380.0" y2="138.62"/>
+  <path class="cutter" d="M416.69 298.56L436.49 278.76L436.49 318.36Z"/>
+  <rect class="cutter" x="436.49" y="290.88" width="28.8" height="15.36"/>
+  <path class="cutter" d="M465.29 312.96L532.49 312.96L537.29 303.36L527.69 293.76L532.49 284.16L465.29 284.16Z"/>
+  <line class="arrow" x1="508.49" y1="264.96" x2="474.89" y2="264.96"/>
+  <text class="label" x="430" y="52">RD16.5 90° countersink by hand at each</text>
+  <text class="label" x="430" y="68">journal bore rim; the loupe between turns</text>
+  <line class="leader" x1="450.89" y1="75" x2="450.89" y2="290.88"/>
+  <circle class="leader-dot" cx="450.89" cy="290.88" r="2"/>
+  <text class="label" x="20" y="330">bench vise jaws (sections)</text>
+  <text class="label" x="20" y="346">over rag, foot face to 1.00</text>
+  <text class="label" x="20" y="362">up the body</text>
+  <line class="leader" x1="206.6" y1="366.0" x2="259.23" y2="366.0"/>
+  <circle class="leader-dot" cx="259.23" cy="366.0" r="2"/>
+</svg>

@@ -4,18 +4,17 @@
   <text class="title" x="20" y="22">Setup 12 (dt-cone-pivot-post-05-pad-face): 12° on, the first pad faced (2.4 px/mm)</text>
   <line class="centre-line" x1="130.56" y1="230.0" x2="573.94" y2="230.0"/>
   <rect class="fixture-vise" x="112.08" y="122.0" width="76.8" height="216.0"/>
-  <path class="fixture-support" d="M188.88 220.4L208.08 230.0L188.88 239.6Z"/>
+  <path class="clamp" d="M188.88 220.4L208.08 230.0L188.88 239.6Z"/>
   <rect class="clamp" x="212.88" y="190.76" width="16.08" height="24.0"/>
   <rect class="clamp" x="212.88" y="245.24" width="16.08" height="24.0"/>
   <rect class="part-kept" x="208.08" y="214.76" width="30.48" height="30.48"/>
   <rect class="part-kept" x="238.56" y="181.23" width="163.37" height="97.54"/>
   <rect class="part-kept" x="401.93" y="178.79" width="64.01" height="102.42"/>
   <rect class="part-kept" x="465.94" y="214.76" width="12.19" height="30.48"/>
-  <path class="fixture-support" d="M473.33 230.0L497.33 218.0L550.13 218.0L550.13 242.0L497.33 242.0Z"/>
+  <path class="clamp" d="M473.33 230.0L497.33 218.0L550.13 218.0L550.13 242.0L497.33 242.0Z"/>
   <rect class="fixture-vise" x="550.13" y="134.0" width="60.0" height="192.0"/>
   <rect class="fixture-support" x="264.96" y="278.77" width="24.0" height="60.0"/>
-  <line class="hidden" x1="407.42" y1="281.21" x2="407.42" y2="178.79"/>
-  <line class="hidden" x1="459.97" y1="281.21" x2="459.97" y2="178.79"/>
+  <rect class="part-kept" x="407.42" y="111.1" width="52.55" height="169.11"/>
   <rect class="part-kept" x="309.27" y="179.59" width="41.46" height="24.81"/>
   <rect class="part-removed" x="309.27" y="177.57" width="41.46" height="2.02"/>
   <rect class="part-kept" x="309.27" y="255.6" width="41.46" height="26.83"/>

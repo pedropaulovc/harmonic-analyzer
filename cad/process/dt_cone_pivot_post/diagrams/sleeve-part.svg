@@ -14,7 +14,7 @@
   <rect class="part-kept" x="383.22" y="133.73" width="176.78" height="52.54"/>
   <rect class="part-kept" x="379.41" y="156.34" width="3.81" height="7.32"/>
   <line class="centre-line" x1="304.93" y1="160.0" x2="656.0" y2="160.0"/>
-  <path class="fixture-support" d="M560.0 160.0L579.2 149.2L612.8 149.2L612.8 170.8L579.2 170.8Z"/>
+  <path class="clamp" d="M560.0 160.0L579.2 149.2L612.8 149.2L612.8 170.8L579.2 170.8Z"/>
   <path class="cutter" d="M379.41 163.66L383.22 163.66L383.22 240.46L379.41 240.46Z"/>
   <line class="arrow" x1="392.82" y1="226.06" x2="392.82" y2="192.46"/>
   <text class="label" x="420" y="270">P1 blade in to a Ø{{process.part_neck_in:.2dot}} neck at Z-{{cad.crank_boss_sleeve_length_in:.2dot}};</text>

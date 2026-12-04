@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
-  <!-- Plan from above, 2.4 px/mm (+Z right; Z0 the faced end). The bar drawn out to 81.28 mm out of the jaws, the dead centre in its end. Kept: the sleeve Ø (C less .00175) x 2.90; turned to Z-3.05; parted to a Ø.12 neck at Z-2.90. -->
+  <!-- Plan from above, 2.4 px/mm (+Z right; Z0 the faced end). The bar drawn out 3.30 and faced back past the plugs' Ø.72 rough: 81.28 mm out of the jaws, the dead centre in its end. Kept: the sleeve Ø (C less .00175) x 2.90; turned to Z-3.05; parted to a Ø.12 neck at Z-2.90. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
   <text class="title" x="20" y="22">Setup 9: the crank sleeve on the dead centre (AR tool, then the blade) (2.4 px/mm)</text>
   <rect class="fixture-vise" x="292.93" y="89.29" width="36.0" height="141.42"/>
@@ -14,7 +14,7 @@
   <rect class="part-kept" x="383.22" y="133.73" width="176.78" height="52.54"/>
   <line class="hidden" x1="383.22" y1="200.67" x2="383.22" y2="119.33"/>
   <line class="centre-line" x1="304.93" y1="160.0" x2="656.0" y2="160.0"/>
-  <path class="fixture-support" d="M560.0 160.0L579.2 149.2L612.8 149.2L612.8 170.8L579.2 170.8Z"/>
+  <path class="clamp" d="M560.0 160.0L579.2 149.2L612.8 149.2L612.8 170.8L579.2 170.8Z"/>
   <path class="cutter" d="M536.0 186.27L555.2 195.87L555.2 229.47L540.8 229.47L540.8 200.67Z"/>
   <line class="arrow" x1="528.8" y1="205.47" x2="500.0" y2="205.47"/>
   <text class="label" x="260" y="285">AR tool toward the chuck: Ø C less {{process.bond_aim_in:.5dot}}</text>

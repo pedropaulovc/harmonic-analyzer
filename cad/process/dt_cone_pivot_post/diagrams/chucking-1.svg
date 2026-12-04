@@ -13,7 +13,7 @@
   <rect class="part-kept" x="464.75" y="105.99" width="80.01" height="128.02"/>
   <rect class="part-kept" x="544.76" y="150.95" width="15.24" height="38.1"/>
   <line class="centre-line" x1="189.39" y1="170.0" x2="680.0" y2="170.0"/>
-  <path class="fixture-support" d="M560.0 170.0L584.0 156.5L626.0 156.5L626.0 183.5L584.0 183.5Z"/>
+  <path class="clamp" d="M560.0 170.0L584.0 156.5L626.0 156.5L626.0 183.5L584.0 183.5Z"/>
   <path class="cutter" d="M524.0 238.44L548.0 250.44L548.0 283.44L530.0 283.44L530.0 256.44Z"/>
   <line class="arrow" x1="515.0" y1="262.44" x2="479.0" y2="262.44"/>
   <text class="label" x="250" y="300">AR tool roughing toward the chuck, {{process.rough_doc_in:.3dot}} per side, to Ø{{process.head_rough_in:.2dot}};</text>

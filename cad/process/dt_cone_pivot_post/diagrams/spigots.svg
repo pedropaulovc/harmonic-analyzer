@@ -9,7 +9,8 @@
   <line class="centre-line" x1="135.94" y1="150.0" x2="512.27" y2="150.0"/>
   <rect class="clamp" x="211.34" y="65.97" width="52.0" height="31.2"/>
   <rect class="clamp" x="211.34" y="202.83" width="52.0" height="31.2"/>
-  <rect class="cutter" x="198.08" y="102.29" width="3.12" height="95.42"/>
+  <rect class="cutter" x="197.56" y="91.89" width="4.16" height="105.82"/>
+  <rect class="cutter" x="191.84" y="81.49" width="15.6" height="10.4"/>
   <line class="arrow" x1="184.04" y1="86.69" x2="184.04" y2="176.91"/>
   <text class="label" x="20" y="52">hacksaw .02 outside the foot face;</text>
   <text class="label" x="20" y="68">then file the stub flush</text>
