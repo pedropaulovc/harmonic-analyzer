@@ -1053,7 +1053,7 @@ Deliberate departures:
   packages stay millimetre until converted, and purchased metric product
   lines keep labelled millimetre reference sheets. Dual dimensions would
   double the text on crowded sheets, so a view carries one unit (rule 26).
-- **Not applicable.** Delrin (#21), lead
-  times (#23), returning borrowed tools (#27), revision highlighting (#3; each
-  package is regenerated whole and the title block carries its revision), and
-  flex clamping (#35) concern a contract shop rather than this one builder.
+- **Not applicable.** Delrin (#21), lead times (#23), returning borrowed
+  tools (#27), revision highlighting (#3; each package is regenerated whole
+  and the title block carries its revision), and flex clamping (#35) concern
+  a contract shop rather than this one builder.
