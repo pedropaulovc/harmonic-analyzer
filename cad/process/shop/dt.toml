@@ -125,22 +125,8 @@ maker_chip_load_source = "Kodiak Cutting Tools, Micro End Mills - Carbide, uncoa
 description = "3/8 in ground setting mandrel: an offcut of the 3/8 precision-ground bar ordered for MHA-DT-13, long enough to pass both MHA-DT-02 pedestals, sawn ends deburred"
 
 # --- MHA-DT-12 cylinder gear (cad/process/dt_cylinder_gear/plan.toml) --------
-# The blank's bore from the tailstock: 23/64 through, then the .3760 reamer,
-# at the C36000 drilling and reaming row the #53 and .0615 settings cite
-# (Machinery's Handbook, drilling and reaming both 160-175 ft/min); the
-# reamer at half of it, fed slowly and withdrawn turning, as the 1018 one.
-[settings.lathe-drill-23-64-c360]
-tool = "jig-drill-23-64"
-material = "lathe-c360"
-sfm = 160
-feed = "tailstock quill by hand, steady; back out every 1/8 in to clear chips"
-fluid = "drill"
-[settings.lathe-ream-0376-c360]
-tool = "reamer-0376"
-material = "lathe-c360"
-sfm = 80
-feed = "tailstock quill by hand, slow and steady; withdraw with the spindle running"
-fluid = "ream"
+# The blank's bore drills and reams at the cone gears' C36000 rows
+# (settings.lathe-drill-23-64-c360 and settings.lathe-ream-0376-c360 below).
 # The gang's outside, turned between the 3-jaw and the dead centre across ten
 # rims on the Ø.376 arbor (an interrupted cut), and the cam, turned on the
 # 4-jaw cam fixture out of balance: the low range's 300 rpm, as
