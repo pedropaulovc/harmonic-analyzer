@@ -87,7 +87,10 @@ from _drawing_sheets import (
 )
 from _drawing_tables import create_view_theoretical_datum, insert_hole_table
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
 from _gtol_face_resolve import resolve_faces
+from _gtol_planar import PlanarFace
 from _general_table import add_note_block, anchor_note, insert_general_table
 from _weld_notes import WELD_NOTES
 from _drawing_weld import BEVEL_GROOVE, FILLET, WeldSymbol, add_weld_symbol
@@ -96,7 +99,9 @@ from fr_frame_cross_screw import NEAR_WALL_CLEARANCE_DIAMETER
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
 from _session import run_build
-from _surface_finish import surface_finish_by_key
+from _printed_limits import drilled_limits, limits
+from _printed_tolerance import inside_corner_radius_mm
+from _surface_finish import SEAT_UM, surface_finish_by_key
 import _telemetry
 from _title_block_units import LENGTH_UNITS, render_number
 from _transgear_zone_line import (
@@ -151,6 +156,20 @@ from build_fr_top_frame import (
     WEB_IN_Z,
     WEB_OUT_X,
     WEB_OUT_Z,
+    AS_WELDED_BAND,
+    CAP_RECESS_DEPTH_BAND,
+    CASTING_FULL_THREAD_DEPTH,
+    CORNER_FR_CUT,
+    CORNER_SIDE_CUT,
+    D_STATION,
+    HUB_BOSS_DIA,
+    HUB_RIB_W,
+    LAND_X0,
+    POCKET_H,
+    RAIL_W_FR,
+    RAIL_W_SIDE,
+    ROOT_FILLET_R,
+    TOP_CASTING_TAP_DRILL_DEPTH,
 )
 from fr_top_frame_spec import (
     CROSSBAR_TONGUE,
@@ -199,6 +218,27 @@ from fr_top_frame_spec import (
     WELDMENT_ITEMS,
     WELDMENT_TABLE_HEADER,
     WELDMENT_TABLE_TITLE,
+    COUNTERBORE_FLOOR_CORNER_R_MAX,
+    CROSSBAR_WEB_T,
+    DRAWING_NOTES,
+    DRAWING_NOTES_B,
+    DRAWING_NOTES_C,
+    HANGER_CROSSBAR_CENTER_ZONE,
+    HANGER_CROSSBAR_WIDTH,
+    HANGER_KNOCKOUT_SPEC,
+    HANGER_PIN_HOLE_DIA_BAND,
+    HANGER_PIN_PILOT_DIA,
+    HANGER_PIN_X_PLACES,
+    HANGER_PRESS_HOLE_PERPENDICULARITY_TOL,
+    HUB_SET_BOSS_W,
+    HUB_SET_FROM_AXIS_BAND,
+    HUB_SET_SPOT_DIA,
+    KEEPER_BOSS_RELIEF_PLACES,
+    KEEPER_BOSS_RELIEF_ROOT_R_MAX,
+    RAIL_WEB_POSITION_ZONE,
+    SET_SCREW_THREAD,
+    SOCKET_PATTERN_ZONE,
+    BOSS_POSITION_ZONE,
 )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -5740,6 +5780,497 @@ def build(adapter: Any) -> dict[str, str]:
         # held on its line after the settling rebuild (machinist review r4).
         settled_checks=(_pocket_from_socket_settled,),
     )
+
+
+# --- Feature requirements (the traveler's bindings, export_features) ---------
+#
+# The welded frame's finished seats and holes, the four bar pieces' printed
+# sizes and the weld symbols, in the model frame (mm, Y up, the ring
+# mid-plane at Y 0).  The prechips plan (cad/process/fr_top_frame) reads them
+# through flat_bar: the east rail with its hub is the bar, the bosses, the
+# front/rear rails, the west rail and the crossbar are its blank groups.
+# Import-inert: nothing on the sheet reads these.
+_SELF = "draw_fr_top_frame"
+_BUILD = "build_fr_top_frame"
+_ATTACH = "fr_frame_attachment_spec"
+_P = DRAWING_PRECISION_BY_NAME
+_R = DRAWING_REFERENCE_PRECISION
+_WELDED_BAND = (AS_WELDED_BAND, -AS_WELDED_BAND)
+_PIECE_BAND = (HUB_SET_FROM_AXIS_BAND, -HUB_SET_FROM_AXIS_BAND)
+_UNIT_SRC = "UNIT"
+_WELDED_SRC = ("AS_WELDED_BAND", "AS_WELDED_DIMENSIONS", _UNIT_SRC)
+_SEAT_RA = (SEAT_UM, (("_surface_finish", "SEAT_UM"), "SURFACE_FINISHES"))
+# One instance of each pattern, where its tool enters: the rear west socket
+# from the boss top, the front east cross screw from the boss barrel, the
+# hub set screw from its spot face.
+_SOCKET_TOP = [COLUMN_X, HALF_H + BOSS_ABOVE, REAR_COLUMN_Z]
+_CROSS_ENTRY = [COLUMN_X, SCREW_AXIS_Y, FRONT_COLUMN_Z - BOSS_DIA / 2.0]
+_CROSS_FLOOR = [COLUMN_X, SCREW_AXIS_Y, -TOP_SCREW_SEAT_Z]
+_SET_ENTRY = [SET_SPOT_FACE_X, HALF_H - SCREW_AXIS_BELOW_RAIL_TOP, GOOSENECK_Z]
+
+
+def _plane(axis: str, value: float) -> dict[str, Any]:
+    return {"frame": "model", "axis": axis, "value": value}
+
+
+def _welded(value: float, name: str) -> list[float]:
+    """A model dimension's as-welded limits (owner ruling B2: ±.03)."""
+    return limits(value, _P[name], _WELDED_BAND, unit=UNIT)
+
+
+part_metadata(
+    model_sources=("__frame__", (_BUILD, "__frame__"), ("frame_column_stations", "COLUMN_X")),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME", "DRAWING_REFERENCE_PRECISION"),
+)
+requirement(
+    "top",
+    kind="face",
+    faces=(PlanarFace((0.0, 1.0, 0.0), HALF_H),),
+    requirements=("plane", "finish_ra"),
+    fields={
+        "plane": (_plane("y", HALF_H), ("RING_HEIGHT",)),
+        "finish_ra": _SEAT_RA,
+        "note": (DRAWING_NOTES_B.replace("\n", " "), ("DRAWING_NOTES_B",)),
+        "rim_chamfer": (limits(EDGE_CHAMFER, _R["top rim chamfer"], unit=UNIT), ("EDGE_CHAMFER", _UNIT_SRC)),
+        "rim_chamfer_nominal": (EDGE_CHAMFER, ("EDGE_CHAMFER",)),
+        "edge_note": (DRAWING_NOTES, ("DRAWING_NOTES",)),
+    },
+    precision={"rim_chamfer": _R["top rim chamfer"]},
+)
+requirement(
+    "underside",
+    kind="face",
+    faces=(PlanarFace((0.0, -1.0, 0.0), HALF_H),),
+    requirements=("plane", "finish_ra", "grip"),
+    fields={
+        "plane": (_plane("y", -HALF_H), ("RING_HEIGHT",)),
+        "finish_ra": _SEAT_RA,
+        "grip": (limits(HANGER_GRIP, _P["HangerGrip"], unit=UNIT), ("HANGER_GRIP", "HANGER_GRIP_PLACES", _UNIT_SRC)),
+        "grip_nominal": (HANGER_GRIP, ("HANGER_GRIP",)),
+        "grip_from": ("top", ("HANGER_GRIP",)),
+        "datum": ("A", ("GEOMETRIC_TOLERANCES_IN",)),
+        "note": (DRAWING_NOTES_C.replace("\n", " "), ("DRAWING_NOTES_C",)),
+    },
+    precision={"grip": _P["HangerGrip"]},
+)
+requirement(
+    "boss_tops",
+    kind="face",
+    faces=(PlanarFace((0.0, 1.0, 0.0), HALF_H + BOSS_ABOVE, contains_x_mm=COLUMN_X, contains_z_mm=REAR_COLUMN_Z),),
+    requirements=("above_top", "finish_ra", "below_top", "dia"),
+    fields={
+        "plane": (_plane("y", HALF_H + BOSS_ABOVE), ("BOSS_ABOVE", "RING_HEIGHT")),
+        "finish_ra": _SEAT_RA,
+        "above_top": (limits(BOSS_ABOVE, _R["boss top above rail top"], unit=UNIT), ("BOSS_ABOVE", _UNIT_SRC)),
+        "above_top_nominal": (BOSS_ABOVE, ("BOSS_ABOVE",)),
+        "above_top_from": ("top", ("BOSS_ABOVE",)),
+        "below_top": (_welded(RING_HEIGHT + BOSS_BELOW, "BossBelowTop"), (*_WELDED_SRC, (_BUILD, "BOSS_BELOW"))),
+        "below_top_nominal": (RING_HEIGHT + BOSS_BELOW, ((_BUILD, "BOSS_BELOW"), "RING_HEIGHT")),
+        "dia": (_welded(BOSS_DIA, "C0Dia"), (*_WELDED_SRC, "BOSS_DIA")),
+        "dia_nominal": (BOSS_DIA, ("BOSS_DIA",)),
+        "overall_ref": (RING_HEIGHT + BOSS_BELOW + BOSS_ABOVE, ((_BUILD, "BOSS_BELOW"), "BOSS_ABOVE", "RING_HEIGHT")),
+        "position_zone": (BOSS_POSITION_ZONE, ("BOSS_POSITION_ZONE", "GEOMETRIC_TOLERANCES_IN")),
+        "count": (4, ("SURFACE_FINISHES",)),
+    },
+    precision={"above_top": _R["boss top above rail top"], "below_top": _P["BossBelowTop"], "dia": _P["C0Dia"]},
+)
+requirement(
+    "sockets",
+    kind="hole",
+    faces=(CylinderFace(BORE_DIA, contains_x_mm=COLUMN_X, contains_z_mm=REAR_COLUMN_Z),),
+    requirements=("dia_ref", "thru", "finish_ra", "position_zone", "pitch_x", "pitch_z", "mouth_chamfer"),
+    fields={
+        "at": (_SOCKET_TOP, (("frame_column_stations", "COLUMN_X"), "REAR_COLUMN_Z", "BOSS_ABOVE")),
+        "axis": ((0.0, -1.0, 0.0), ("BORE_DIA",)),
+        "dia_ref": (BORE_DIA, ("BORE_DIA", ("frame_column_stations", "COLUMN_SOCKET_DIAMETER"))),
+        "mate": (DETAIL_CALLOUTS["B0Dia"].split(": ", 1)[1].replace("\n", " "), ((_SELF, "DETAIL_CALLOUTS"),)),
+        "thru": (True, ("BORE_DIA",)),
+        "finish_ra": _SEAT_RA,
+        "position_zone": (SOCKET_PATTERN_ZONE, ("SOCKET_PATTERN_ZONE", "GEOMETRIC_TOLERANCES_IN")),
+        "pitch_x": (2.0 * COLUMN_X, (("frame_column_stations", "COLUMN_X"),)),
+        "pitch_z": (2.0 * REAR_COLUMN_Z, ("REAR_COLUMN_Z",)),
+        "mouth_chamfer": (limits(BORE_CHAMFER, _R["top bore mouth chamfer"], unit=UNIT), ((_BUILD, "BORE_CHAMFER"), _UNIT_SRC)),
+        "mouth_chamfer_nominal": (BORE_CHAMFER, ((_BUILD, "BORE_CHAMFER"),)),
+        "count": (4, ("SURFACE_FINISHES",)),
+    },
+    precision={"mouth_chamfer": _R["top bore mouth chamfer"]},
+)
+requirement(
+    "cap_recesses",
+    kind="hole",
+    faces=(CylinderFace(CAP_RECESS_DIAMETER, contains_x_mm=COLUMN_X, contains_z_mm=REAR_COLUMN_Z),),
+    requirements=("dia", "depth"),
+    fields={
+        "at": (_SOCKET_TOP, (("frame_column_stations", "COLUMN_X"), "REAR_COLUMN_Z", "BOSS_ABOVE")),
+        "axis": ((0.0, -1.0, 0.0), ((_ATTACH, "CAP_RECESS_DEPTH"),)),
+        "dia": (limits(CAP_RECESS_DIAMETER, _P["CapRecessDia"], unit=UNIT), ((_ATTACH, "CAP_RECESS_DIAMETER"), _UNIT_SRC)),
+        "dia_nominal": (CAP_RECESS_DIAMETER, ((_ATTACH, "CAP_RECESS_DIAMETER"),)),
+        "depth": (limits(CAP_RECESS_DEPTH, _P["CapRecessDepth"], CAP_RECESS_DEPTH_BAND, unit=UNIT), ((_ATTACH, "CAP_RECESS_DEPTH"), (_BUILD, "CAP_RECESS_DEPTH_BAND"))),
+        "depth_nominal": (CAP_RECESS_DEPTH, ((_ATTACH, "CAP_RECESS_DEPTH"),)),
+        "depth_from": ("boss_tops", ((_ATTACH, "CAP_RECESS_DEPTH"),)),
+        "floor_corner_r_max": (inside_corner_radius_mm(unit=UNIT), (("_printed_tolerance", "inside_corner_radius_mm"), _UNIT_SRC)),
+        "count": (4, ("SURFACE_FINISHES",)),
+    },
+    precision={"dia": _P["CapRecessDia"], "depth": _P["CapRecessDepth"]},
+)
+requirement(
+    "keeper_reliefs",
+    kind="notch",
+    faces=(PlanarFace((0.0, 0.0, 1.0), -(REAR_COLUMN_Z - KEEPER_BOSS_RELIEF_FROM_SOCKET)),),
+    requirements=("from_socket", "root_r_max"),
+    fields={
+        "from_socket": (limits(KEEPER_BOSS_RELIEF_FROM_SOCKET, KEEPER_BOSS_RELIEF_PLACES, unit=UNIT), ("KEEPER_BOSS_RELIEF_FROM_SOCKET", "KEEPER_BOSS_RELIEF_PLACES", _UNIT_SRC)),
+        "from_socket_nominal": (KEEPER_BOSS_RELIEF_FROM_SOCKET, ("KEEPER_BOSS_RELIEF_FROM_SOCKET",)),
+        "root_r_max": (KEEPER_BOSS_RELIEF_ROOT_R_MAX, ("KEEPER_BOSS_RELIEF_ROOT_R_MAX",)),
+        "floor": ("top", ("KEEPER_RELIEF_CALLOUT",)),
+        "callout": (KEEPER_RELIEF_CALLOUT.replace("\n", " "), ("KEEPER_RELIEF_CALLOUT",)),
+        "count": (2, ("KEEPER_BOSS_RELIEF_PLACES",)),
+    },
+    precision={"from_socket": KEEPER_BOSS_RELIEF_PLACES},
+)
+requirement(
+    "cross_counterbores",
+    kind="hole",
+    faces=(CylinderFace(COUNTERBORE_DIA, contains_x_mm=COLUMN_X, contains_z_mm=-TOP_SCREW_SEAT_Z - 2.0),),
+    requirements=("dia", "floor_from_axis", "axis_below_boss_top", "floor_corner_r_max"),
+    fields={
+        "at": (_CROSS_ENTRY, ("SCREW_AXIS_Y", "FRONT_COLUMN_Z", "BOSS_DIA")),
+        "axis": ((0.0, 0.0, 1.0), ((_BUILD, "SIDE_SCREW_FACES"),)),
+        "dia": (limits(COUNTERBORE_DIA, _P["CB1Dia"], unit=UNIT), ((_BUILD, "COUNTERBORE_DIA"), _UNIT_SRC)),
+        "dia_nominal": (COUNTERBORE_DIA, ((_BUILD, "COUNTERBORE_DIA"),)),
+        "floor_from_axis": (
+            limits(TOP_SCREW_SEAT_Z - REAR_COLUMN_Z, _R["counterbore floor from socket axis"], unit=UNIT),
+            ((_ATTACH, "TOP_SCREW_SEAT_Z"), "REAR_COLUMN_Z", _UNIT_SRC),
+        ),
+        "floor_from_axis_nominal": (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z, ((_ATTACH, "TOP_SCREW_SEAT_Z"), "REAR_COLUMN_Z")),
+        "axis_below_boss_top": (
+            limits(HALF_H + BOSS_ABOVE - SCREW_AXIS_Y, _R["cross screw axis from boss top"], unit=UNIT),
+            ("SCREW_AXIS_Y", "BOSS_ABOVE", "RING_HEIGHT", _UNIT_SRC),
+        ),
+        "axis_below_boss_top_nominal": (HALF_H + BOSS_ABOVE - SCREW_AXIS_Y, ("SCREW_AXIS_Y", "BOSS_ABOVE", "RING_HEIGHT")),
+        "depth_ref": (BOSS_DIA / 2.0 - (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z), ("BOSS_DIA", (_ATTACH, "TOP_SCREW_SEAT_Z"))),
+        "floor_corner_r_max": (COUNTERBORE_FLOOR_CORNER_R_MAX, ("COUNTERBORE_FLOOR_CORNER_R_MAX",)),
+        "count": (4, ((_BUILD, "SIDE_SCREW_FACES"),)),
+    },
+    precision={
+        "dia": _P["CB1Dia"],
+        "floor_from_axis": _R["counterbore floor from socket axis"],
+        "axis_below_boss_top": _R["cross screw axis from boss top"],
+    },
+)
+requirement(
+    "cross_clearances",
+    kind="hole",
+    faces=(CylinderFace(NEAR_WALL_CLEARANCE_DIAMETER, contains_x_mm=COLUMN_X),),
+    requirements=("dia", "process"),
+    fields={
+        "at": (_CROSS_FLOOR, ("SCREW_AXIS_Y", (_ATTACH, "TOP_SCREW_SEAT_Z"))),
+        "axis": ((0.0, 0.0, 1.0), ((_BUILD, "SIDE_SCREW_FACES"),)),
+        "dia": (drilled_limits(NEAR_WALL_CLEARANCE_DIAMETER, 3, unit=UNIT), (("fr_frame_cross_screw", "NEAR_WALL_CLEARANCE_DIAMETER"), _UNIT_SRC)),
+        "nominal_dia": (NEAR_WALL_CLEARANCE_DIAMETER, (("fr_frame_cross_screw", "NEAR_WALL_CLEARANCE_DIAMETER"),)),
+        "process": ("drill", ((_BUILD, "SIDE_CLEARANCE_SPEC"),)),
+        "runs_to": ("socket", ((_BUILD, "SIDE_CLEARANCE_SPEC"),)),
+    },
+    precision={"dia": 3},
+)
+requirement(
+    "cross_taps",
+    kind="threaded_hole",
+    faces=(CylinderFace(SIDE_TAP_DRILL_DIA, contains_x_mm=COLUMN_X),),
+    requirements=("thread", "dia", "drill_depth", "thread_depth"),
+    fields={
+        "at": (_CROSS_FLOOR, ("SCREW_AXIS_Y", (_ATTACH, "TOP_SCREW_SEAT_Z"))),
+        "axis": ((0.0, 0.0, 1.0), ((_BUILD, "SIDE_SCREW_FACES"),)),
+        "thread": (f"{SIDE_TAP_SPEC.size} UNF-{SIDE_TAP_SPEC.thread_class}", ((_BUILD, "SIDE_TAP_SPEC"),)),
+        "dia": (drilled_limits(SIDE_TAP_DRILL_DIA, 3, unit=UNIT), ((_BUILD, "SIDE_TAP_DRILL_DIA"), _UNIT_SRC)),
+        "nominal_dia": (SIDE_TAP_DRILL_DIA, ((_BUILD, "SIDE_TAP_DRILL_DIA"),)),
+        "drill_depth": (limits(TOP_CASTING_TAP_DRILL_DEPTH, 2, unit=UNIT), ((_ATTACH, "TOP_CASTING_TAP_DRILL_DEPTH"), _UNIT_SRC)),
+        "drill_depth_nominal": (TOP_CASTING_TAP_DRILL_DEPTH, ((_ATTACH, "TOP_CASTING_TAP_DRILL_DEPTH"),)),
+        "thread_depth": (limits(CASTING_FULL_THREAD_DEPTH, 2, unit=UNIT), ((_ATTACH, "CASTING_FULL_THREAD_DEPTH"), _UNIT_SRC)),
+        "thread_depth_nominal": (CASTING_FULL_THREAD_DEPTH, ((_ATTACH, "CASTING_FULL_THREAD_DEPTH"),)),
+        "depth_from": ("cross_counterbores", ((_BUILD, "SIDE_TAP_SPEC"),)),
+        "far_wall_only": (True, (("fr_frame_cross_screw", "NEAR_WALL_CLEARANCE_SIZE"),)),
+        "mate": ("MHA-FR-VN-53", ((_BUILD, "SIDE_TAP_SPEC"),)),
+    },
+    precision={"dia": 3, "drill_depth": 2, "thread_depth": 2},
+)
+requirement(
+    "gooseneck",
+    kind="hole",
+    faces=(CylinderFace(GOOSENECK_BORE_DIA),),
+    requirements=("dia", "thru", "process"),
+    fields={
+        "at": ([GOOSENECK_X, HALF_H, GOOSENECK_Z], ("GOOSENECK_X", (_BUILD, "GOOSENECK_Z"))),
+        "axis": ((0.0, -1.0, 0.0), ("GOOSENECK_DRILL",)),
+        "dia": (drilled_limits(GOOSENECK_BORE_DIA, _P["GnDia"], unit=UNIT), ("GOOSENECK_BORE_DIA", _UNIT_SRC)),
+        "nominal_dia": (GOOSENECK_BORE_DIA, ("GOOSENECK_BORE_DIA",)),
+        "thru": (True, ("GOOSENECK_DRILL",)),
+        "process": ("drill", ("GOOSENECK_DRILL",)),
+        "drill": (GOOSENECK_DRILL, ("GOOSENECK_DRILL",)),
+        "station_ref": (GOOSENECK_Z - FRONT_COLUMN_Z, ((_BUILD, "GOOSENECK_Z"), "FRONT_COLUMN_Z")),
+        "station_from": ("sockets", ((_BUILD, "GOOSENECK_Z"),)),
+    },
+    precision={"dia": _P["GnDia"], "station_ref": _R["hub from left front socket"]},
+)
+requirement(
+    "set_tap",
+    kind="threaded_hole",
+    faces=(CylinderFace(TAP_DRILL_MM[SET_SCREW_THREAD], contains_x_mm=SET_SPOT_FACE_X + 1.0),),
+    requirements=("thread", "dia", "thru", "axis_below_top"),
+    fields={
+        "at": (_SET_ENTRY, ((_BUILD, "SET_SPOT_FACE_X"), "SCREW_AXIS_BELOW_RAIL_TOP", (_BUILD, "GOOSENECK_Z"))),
+        "axis": ((1.0, 0.0, 0.0), ((_BUILD, "SET_TAP_SPEC"),)),
+        "thread": (f"{SET_SCREW_THREAD} UNC-2B", ("SET_SCREW_THREAD", (_BUILD, "SET_TAP_SPEC"))),
+        "dia": (drilled_limits(TAP_DRILL_MM[SET_SCREW_THREAD], 3, unit=UNIT), (("_hole_spec", "TAP_DRILL_MM"), _UNIT_SRC)),
+        "nominal_dia": (TAP_DRILL_MM[SET_SCREW_THREAD], (("_hole_spec", "TAP_DRILL_MM"),)),
+        "thru": (True, ((_BUILD, "SET_TAP_SPEC"),)),
+        "into": ("gooseneck", ((_BUILD, "SET_TAP_SPEC"),)),
+        "axis_below_top": (limits(SCREW_AXIS_BELOW_RAIL_TOP, _R["set screw axis from rail top"], unit=UNIT), ("SCREW_AXIS_BELOW_RAIL_TOP", _UNIT_SRC)),
+        "axis_below_top_nominal": (SCREW_AXIS_BELOW_RAIL_TOP, ("SCREW_AXIS_BELOW_RAIL_TOP",)),
+        "axis_below_top_from": ("top", ("SCREW_AXIS_BELOW_RAIL_TOP",)),
+        "mate": ("MHA-FR-VN-52", ("HUB_SET_BOSS_FROM_AXIS",)),
+    },
+    precision={"dia": 3, "axis_below_top": _R["set screw axis from rail top"]},
+)
+requirement(
+    "set_spot",
+    kind="hole",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), -SET_SPOT_FACE_X),),
+    requirements=("dia", "from_axis"),
+    fields={
+        "at": (_SET_ENTRY, ((_BUILD, "SET_SPOT_FACE_X"), "SCREW_AXIS_BELOW_RAIL_TOP", (_BUILD, "GOOSENECK_Z"))),
+        "axis": ((1.0, 0.0, 0.0), ((_BUILD, "SET_TAP_SPEC"),)),
+        "dia": (limits(HUB_SET_SPOT_DIA, _P["SetSpotDia"], unit=UNIT), ("HUB_SET_SPOT_DIA", _UNIT_SRC)),
+        "dia_nominal": (HUB_SET_SPOT_DIA, ("HUB_SET_SPOT_DIA",)),
+        "from_axis": (limits(HUB_SET_SPOT_FROM_AXIS, HUB_SET_SPOT_PLACES, _PIECE_BAND, unit=UNIT), ("HUB_SET_SPOT_FROM_AXIS", "HUB_SET_FROM_AXIS_BAND", _UNIT_SRC)),
+        "from_axis_nominal": (HUB_SET_SPOT_FROM_AXIS, ("HUB_SET_SPOT_FROM_AXIS",)),
+        "from_axis_from": ("gooseneck", ("HUB_SET_SPOT_FROM_AXIS",)),
+        "depth_ref": (HUB_SET_BOSS_FROM_AXIS - HUB_SET_SPOT_FROM_AXIS, ("HUB_SET_BOSS_FROM_AXIS", "HUB_SET_SPOT_FROM_AXIS")),
+    },
+    precision={"dia": _P["SetSpotDia"], "from_axis": HUB_SET_SPOT_PLACES},
+)
+requirement(
+    "set_boss",
+    kind="boss",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), -SET_BOSS_FACE_X),),
+    requirements=("width", "face_from_axis"),
+    fields={
+        "plane": (_plane("x", SET_BOSS_FACE_X), ((_BUILD, "SET_BOSS_FACE_X"),)),
+        "width": (_welded(HUB_SET_BOSS_W, "SetBossWidth"), (*_WELDED_SRC, "HUB_SET_BOSS_W")),
+        "width_nominal": (HUB_SET_BOSS_W, ("HUB_SET_BOSS_W",)),
+        "face_from_axis": (limits(HUB_SET_BOSS_FROM_AXIS, _P["SetBossFace"], _PIECE_BAND, unit=UNIT), ("HUB_SET_BOSS_FROM_AXIS", "HUB_SET_FROM_AXIS_BAND", _UNIT_SRC)),
+        "face_from_axis_nominal": (HUB_SET_BOSS_FROM_AXIS, ("HUB_SET_BOSS_FROM_AXIS",)),
+        "face_from_axis_from": ("gooseneck", ("HUB_SET_BOSS_FROM_AXIS",)),
+    },
+    precision={"width": _P["SetBossWidth"], "face_from_axis": _P["SetBossFace"]},
+)
+requirement(
+    "hub",
+    kind="boss",
+    faces=(CylinderFace(HUB_BOSS_DIA),),
+    requirements=("dia", "drop", "rib_width", "gusset_t", "gusset_span"),
+    fields={
+        "dia": (_welded(HUB_BOSS_DIA, "HubDia"), (*_WELDED_SRC, (_BUILD, "HUB_BOSS_DIA"))),
+        "dia_nominal": (HUB_BOSS_DIA, ((_BUILD, "HUB_BOSS_DIA"),)),
+        "drop": (_welded(HUB_BOSS_DROP, "HubBossDrop"), (*_WELDED_SRC, "HUB_BOSS_DROP")),
+        "drop_nominal": (HUB_BOSS_DROP, ("HUB_BOSS_DROP",)),
+        "drop_from": ("underside", ("HUB_BOSS_DROP",)),
+        "rib_width": (_welded(HUB_RIB_W, "RibWidth"), (*_WELDED_SRC, (_BUILD, "HUB_RIB_W"))),
+        "rib_width_nominal": (HUB_RIB_W, ((_BUILD, "HUB_RIB_W"),)),
+        "gusset_t": (_welded(HUB_GUSSET_T, "GussetT"), (*_WELDED_SRC, (_BUILD, "HUB_GUSSET_T"))),
+        "gusset_t_nominal": (HUB_GUSSET_T, ((_BUILD, "HUB_GUSSET_T"),)),
+        "gusset_span": (_welded(2.0 * HUB_GUSSET_HALF_OUT, "GussetSpan"), (*_WELDED_SRC, (_BUILD, "HUB_GUSSET_HALF_OUT"))),
+        "gusset_span_nominal": (2.0 * HUB_GUSSET_HALF_OUT, ((_BUILD, "HUB_GUSSET_HALF_OUT"),)),
+        "gusset_full_half_ref": (HUB_GUSSET_HALF_IN, ((_BUILD, "HUB_GUSSET_HALF_IN"),)),
+        "ramp_deg": (
+            math.degrees(math.atan2(HUB_BOSS_DROP, HUB_GUSSET_HALF_OUT - HUB_GUSSET_HALF_IN)),
+            ("HUB_BOSS_DROP", (_BUILD, "HUB_GUSSET_HALF_OUT"), (_BUILD, "HUB_GUSSET_HALF_IN")),
+        ),
+    },
+    precision={
+        "dia": _P["HubDia"], "drop": _P["HubBossDrop"], "rib_width": _P["RibWidth"],
+        "gusset_t": _P["GussetT"], "gusset_span": _P["GussetSpan"],
+    },
+)
+requirement(
+    "hanger_holes",
+    kind="hole",
+    faces=(CylinderFace(HANGER_CLEARANCE_DIA, contains_z_mm=STUD_Z_REAR),),
+    requirements=("dia", "thru", "process", "centring_zone"),
+    fields={
+        "at": ([HANGER_X, -HALF_H, STUD_Z_REAR], ("HANGER_X", "STUD_Z_REAR", "RING_HEIGHT")),
+        "axis": ((0.0, 1.0, 0.0), ("HANGER_HOLE_SPEC",)),
+        "dia": (drilled_limits(HANGER_CLEARANCE_DIA, HANGER_CLEARANCE_DIA_PLACES, unit=UNIT), ("HANGER_CLEARANCE_DIA", "HANGER_CLEARANCE_DIA_PLACES", _UNIT_SRC)),
+        "nominal_dia": (HANGER_CLEARANCE_DIA, ("HANGER_CLEARANCE_DIA",)),
+        "thru": (True, ("HANGER_HOLE_SPEC",)),
+        "process": ("drill", ("HANGER_HOLE_SPEC",)),
+        "drill": (HANGER_HOLE_DRILL, ("HANGER_HOLE_DRILL",)),
+        "centring_zone": (HANGER_CROSSBAR_CENTER_ZONE, ("HANGER_CROSSBAR_CENTER_ZONE", "GEOMETRIC_TOLERANCES_IN")),
+        "front_station_ref": (STUD_Z_FRONT - FRONT_COLUMN_Z, ("STUD_Z_FRONT", "FRONT_COLUMN_Z")),
+        "rear_station_ref": (STUD_Z_REAR - FRONT_COLUMN_Z, ("STUD_Z_REAR", "FRONT_COLUMN_Z")),
+        "x_ref": (HANGER_X, ("HANGER_X",)),
+        "count": (2, ("HANGER_PIN_XS",)),
+    },
+    precision={"dia": HANGER_CLEARANCE_DIA_PLACES},
+)
+requirement(
+    "dowel_reams",
+    kind="hole",
+    faces=(CylinderFace(HANGER_PIN_HOLE_DIA, contains_z_mm=STUD_Z_REAR),),
+    requirements=("dia", "depth_min", "perpendicularity", "from_hanger"),
+    fields={
+        "at": ([HANGER_X + HANGER_PIN_X, -HALF_H, STUD_Z_REAR], ("HANGER_X", "HANGER_PIN_X", "STUD_Z_REAR")),
+        "axis": ((0.0, 1.0, 0.0), ("HANGER_PIN_HOLE_CALLOUT",)),
+        "dia": (limits(HANGER_PIN_HOLE_DIA, _P["HangerPinHoleDia"], HANGER_PIN_HOLE_DIA_BAND, unit=UNIT), ("HANGER_PIN_HOLE_DIA", "HANGER_PIN_HOLE_DIA_BAND")),
+        "nominal_dia": (HANGER_PIN_HOLE_DIA, ("HANGER_PIN_HOLE_DIA",)),
+        "process": ("ream", ("HANGER_PIN_HOLE_CALLOUT",)),
+        "depth_min": (HANGER_PIN_HOLE_DEPTH, ("HANGER_PIN_HOLE_DEPTH", "HANGER_PIN_HOLE_DEPTH_BAND")),
+        "depth_from": ("underside", ("HANGER_PIN_HOLE_DEPTH",)),
+        "pilot_dia": (HANGER_PIN_PILOT_DIA, ("HANGER_PIN_PILOT_DIA",)),
+        "perpendicularity": (HANGER_PRESS_HOLE_PERPENDICULARITY_TOL, ("HANGER_PRESS_HOLE_PERPENDICULARITY_TOL", "GEOMETRIC_TOLERANCES_IN")),
+        "perpendicular_to": ("underside", ("GEOMETRIC_TOLERANCES_IN",)),
+        "from_hanger": (limits(HANGER_PIN_X, HANGER_PIN_X_PLACES, unit=UNIT), ("HANGER_PIN_X", "HANGER_PIN_X_PLACES", _UNIT_SRC)),
+        "from_hanger_nominal": (HANGER_PIN_X, ("HANGER_PIN_X",)),
+        "acceptance": (HANGER_PIN_HOLE_CALLOUT.split("\n")[1], ("HANGER_PIN_HOLE_CALLOUT",)),
+        "count": (2, ("HANGER_PIN_XS",)),
+    },
+    precision={"dia": _P["HangerPinHoleDia"], "from_hanger": HANGER_PIN_X_PLACES},
+)
+requirement(
+    "knockouts",
+    kind="hole",
+    faces=(CylinderFace(HANGER_KNOCKOUT_DIA, contains_z_mm=STUD_Z_REAR),),
+    requirements=("dia", "thru", "process"),
+    fields={
+        "at": ([HANGER_X + HANGER_PIN_X, HALF_H, STUD_Z_REAR], ("HANGER_X", "HANGER_PIN_X", "STUD_Z_REAR")),
+        "axis": ((0.0, -1.0, 0.0), ("HANGER_KNOCKOUT_SPEC",)),
+        "dia": (drilled_limits(HANGER_KNOCKOUT_DIA, HANGER_KNOCKOUT_DIA_PLACES, unit=UNIT), ("HANGER_KNOCKOUT_DIA", "HANGER_KNOCKOUT_DIA_PLACES", _UNIT_SRC)),
+        "nominal_dia": (HANGER_KNOCKOUT_DIA, ("HANGER_KNOCKOUT_DIA",)),
+        "thru": (True, ("HANGER_KNOCKOUT_SPEC",)),
+        "process": ("drill", ("HANGER_KNOCKOUT_SPEC",)),
+        "drill": (HANGER_KNOCKOUT_SPEC.size, ("HANGER_KNOCKOUT_SPEC",)),
+        "from": ("dowel_reams", ("HANGER_KNOCKOUT_CALLOUT_BELOW",)),
+    },
+    precision={"dia": HANGER_KNOCKOUT_DIA_PLACES},
+)
+# The bar pieces (sheet 7 ITEMS, WELDMENT_ITEMS).  Each blank group's piece
+# size: its finished length along the bar, its width and its thickness;
+# flats the frame keeps as bought (a boss's barrel, a front/rear rail's
+# 1-1/2 flange) bind their bar size.
+_RAIL_FR_LENGTH = 2.0 * COLUMN_X - 2.0 * CORNER_FR_CUT
+_RAIL_SIDE_LENGTH = 2.0 * abs(FRONT_COLUMN_Z) - 2.0 * CORNER_SIDE_CUT
+requirement(
+    "boss_pieces",
+    kind="boss",
+    faces=(CylinderFace(BOSS_DIA, contains_x_mm=COLUMN_X, contains_z_mm=REAR_COLUMN_Z),),
+    requirements=("length_ref", "bar_dia"),
+    fields={
+        "length_ref": (RING_HEIGHT + BOSS_BELOW + BOSS_ABOVE, ((_BUILD, "BOSS_BELOW"), "BOSS_ABOVE", "RING_HEIGHT")),
+        "bar_dia": (1.75 * IN, ("BOSS_DIA", "WELDMENT_ITEMS")),
+        "item": ("1", ("WELDMENT_ITEMS",)),
+    },
+)
+requirement(
+    "rails",
+    kind="profile",
+    faces=(PlanarFace((0.0, 0.0, -1.0), OUTER_Z),),
+    requirements=("flange_width", "web", "flange_t", "pocket", "root_r", "length_ref", "height_ref", "bar_width"),
+    fields={
+        "flange_width": (_welded(RAIL_W_FR, "FrFlangeWidth"), (*_WELDED_SRC, (_BUILD, "RAIL_W_FR"))),
+        "flange_width_nominal": (RAIL_W_FR, ((_BUILD, "RAIL_W_FR"),)),
+        "web": (_welded(WEB_T, "FrWebT"), (*_WELDED_SRC, "WEB_T")),
+        "web_nominal": (WEB_T, ("WEB_T",)),
+        "web_position_zone": (RAIL_WEB_POSITION_ZONE, ("RAIL_WEB_POSITION_ZONE", "GEOMETRIC_TOLERANCES_IN")),
+        "flange_t": (_welded(FLANGE, "FlangeT"), (*_WELDED_SRC, "FLANGE_THICKNESS_MM")),
+        "flange_t_nominal": (FLANGE, ("FLANGE_THICKNESS_MM",)),
+        "pocket": (_welded(POCKET_H, "PocketDepth"), (*_WELDED_SRC, (_BUILD, "POCKET_H"))),
+        "pocket_nominal": (POCKET_H, ((_BUILD, "POCKET_H"),)),
+        "root_r": (_welded(ROOT_FILLET_R, "RootR"), (*_WELDED_SRC, (_BUILD, "ROOT_FILLET_R"))),
+        "root_r_nominal": (ROOT_FILLET_R, ((_BUILD, "ROOT_FILLET_R"),)),
+        "length_ref": (_RAIL_FR_LENGTH, (("frame_column_stations", "COLUMN_X"), (_BUILD, "CORNER_FR_CUT"))),
+        "height_ref": (RING_HEIGHT, ("RING_HEIGHT",)),
+        "bar_width": (1.5 * IN, ((_BUILD, "RAIL_W_FR"), "WELDMENT_ITEMS")),
+        "land_x_ref": ([LAND_X0, LAND_X1], ((_BUILD, "LAND_X0"), (_BUILD, "LAND_X1"))),
+        "item": ("2", ("WELDMENT_ITEMS",)),
+    },
+    precision={
+        "flange_width": _P["FrFlangeWidth"], "web": _P["FrWebT"], "flange_t": _P["FlangeT"],
+        "pocket": _P["PocketDepth"], "root_r": _P["RootR"],
+    },
+)
+requirement(
+    "west_rail",
+    kind="profile",
+    faces=(PlanarFace((1.0, 0.0, 0.0), OUTER_X),),
+    requirements=("flange_width", "length_ref", "height_ref"),
+    fields={
+        "flange_width": (_welded(RAIL_W_SIDE, "SideFlangeWidth"), (*_WELDED_SRC, (_BUILD, "RAIL_W_SIDE"))),
+        "flange_width_nominal": (RAIL_W_SIDE, ((_BUILD, "RAIL_W_SIDE"),)),
+        "web": (_welded(WEB_T, "SideWebT"), (*_WELDED_SRC, "WEB_T")),
+        "web_nominal": (WEB_T, ("WEB_T",)),
+        "length_ref": (_RAIL_SIDE_LENGTH, ("FRONT_COLUMN_Z", (_BUILD, "CORNER_SIDE_CUT"))),
+        "height_ref": (RING_HEIGHT, ("RING_HEIGHT",)),
+        "item": ("3", ("WELDMENT_ITEMS",)),
+    },
+    precision={"flange_width": _P["SideFlangeWidth"], "web": _P["SideWebT"]},
+)
+requirement(
+    "crossbar",
+    kind="profile",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), -BAR_X0),),
+    requirements=("width", "web", "pocket_length", "gusset", "d_station", "length_ref", "plan_width_ref", "height_ref"),
+    fields={
+        "width": (_welded(HANGER_CROSSBAR_WIDTH, "BarWidth"), (*_WELDED_SRC, "HANGER_CROSSBAR_WIDTH")),
+        "width_nominal": (HANGER_CROSSBAR_WIDTH, ("HANGER_CROSSBAR_WIDTH",)),
+        "datum": ("D", ("HANGER_CROSSBAR_WIDTH",)),
+        "web": (_welded(CROSSBAR_WEB_T, "CrossbarWebT"), (*_WELDED_SRC, "CROSSBAR_WEB_T")),
+        "web_nominal": (CROSSBAR_WEB_T, ("CROSSBAR_WEB_T",)),
+        "pocket_length": (_welded(2.0 * BAR_POCKET_Z, "PocketLength"), (*_WELDED_SRC, (_BUILD, "BAR_POCKET_Z"))),
+        "pocket_length_nominal": (2.0 * BAR_POCKET_Z, ((_BUILD, "BAR_POCKET_Z"),)),
+        "gusset": (_welded(GUSSET, "GussetRunE"), (*_WELDED_SRC, (_BUILD, "GUSSET"))),
+        "gusset_nominal": (GUSSET, ((_BUILD, "GUSSET"),)),
+        "d_station": (_welded(D_STATION, "DStation"), (*_WELDED_SRC, (_BUILD, "D_STATION"))),
+        "d_station_nominal": (D_STATION, ((_BUILD, "D_STATION"),)),
+        "tongue_ref": (CROSSBAR_TONGUE, ("CROSSBAR_TONGUE",)),
+        "length_ref": (2.0 * INNER_Z + 2.0 * CROSSBAR_TONGUE, ((_BUILD, "INNER_Z"), "CROSSBAR_TONGUE")),
+        "plan_width_ref": (HANGER_CROSSBAR_WIDTH + 2.0 * GUSSET, ("HANGER_CROSSBAR_WIDTH", (_BUILD, "GUSSET"))),
+        "height_ref": (RING_HEIGHT, ("RING_HEIGHT",)),
+        "item": ("4", ("WELDMENT_ITEMS",)),
+    },
+    precision={
+        "width": _P["BarWidth"], "web": _P["CrossbarWebT"], "pocket_length": _P["PocketLength"],
+        "gusset": _P["GussetRunE"], "d_station": _P["DStation"],
+    },
+)
+# The bar: the east rail with its hub, from 2 x 2 square (item 5), its
+# finished extent from the set-screw boss face to the rail's inner face, the
+# hub's bottom to the faced top, corner to corner along the rail.
+requirement(
+    "east_rail",
+    kind="profile",
+    faces=(PlanarFace((1.0, 0.0, 0.0), -INNER_X),),
+    requirements=("length_ref",),
+    fields={
+        "length_ref": (_RAIL_SIDE_LENGTH, ("FRONT_COLUMN_Z", (_BUILD, "CORNER_SIDE_CUT"))),
+        "extent_x": ([SET_BOSS_FACE_X, -INNER_X], ((_BUILD, "SET_BOSS_FACE_X"), (_BUILD, "INNER_X"))),
+        "extent_y": ([-HALF_H - HUB_BOSS_DROP, HALF_H], ("HUB_BOSS_DROP", "RING_HEIGHT")),
+        "extent_z": ([-_RAIL_SIDE_LENGTH / 2.0, _RAIL_SIDE_LENGTH / 2.0], ("FRONT_COLUMN_Z", (_BUILD, "CORNER_SIDE_CUT"))),
+        "item": ("5", ("WELDMENT_ITEMS",)),
+    },
+)
+requirement(
+    "welds",
+    kind="profile",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), OUTER_X),),
+    requirements=("fillet", "groove"),
+    fields={
+        "fillet": (WELD_FILLET_SIZE, ("WELD_FILLET_SIZE",)),
+        "fillet_joints": (WELD_JOINT_COUNTS["J1"], ("WELD_JOINT_COUNTS",)),
+        "groove": (WELD_GROOVE_DEPTH, ("WELD_GROOVE_DEPTH",)),
+        "groove_joints": (WELD_JOINT_COUNTS["J2"], ("WELD_JOINT_COUNTS",)),
+        "note": (WELD_NOTES.replace("\n", " "), (("_weld_notes", "WELD_NOTES"),)),
+    },
+)
 
 
 def _parse_args() -> argparse.Namespace:
