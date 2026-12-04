@@ -45,7 +45,7 @@ necessity:
   - id: N-02
     feature: "step 6J, check 6 and setting table row 6: A .130 PIN ENTERS BETWEEN EACH END FACE OF MHA-SM-03 AND ITS MOUNT, BOTH ENDS AT ONCE"
     kind: gap
-    reason: "the R.13 MAX insert stub root rides up the bore mouth"
+    reason: "the R.13 MAX stub root rides up the bore mouth"
     source: >-
       Owner ruling 2026-12-04 (Pedro), Q63 a, as relayed by the coordinator: "print R.13 MAX
       at the insert stub root ... confirm the root blend's gap to the knife mounts; keep or add
