@@ -16,8 +16,8 @@
   <line class="centre-line" x1="100.0" y1="170.0" x2="582.32" y2="170.0"/>
   <path class="cutter" d="M462.32 209.29L486.32 221.29L486.32 287.29L468.32 287.29L468.32 227.29Z"/>
   <line class="arrow" x1="501.32" y1="245.29" x2="501.32" y2="203.29"/>
-  <rect class="fixture-support" x="152.95" y="102.39" width="51.0" height="3.6"/>
-  <rect class="fixture-support" x="152.95" y="234.01" width="51.0" height="3.6"/>
+  <rect class="clamp" x="152.95" y="102.39" width="51.0" height="3.6"/>
+  <rect class="clamp" x="152.95" y="234.01" width="51.0" height="3.6"/>
   <text class="label" x="300" y="300">AR tool facing the bar's end clean, to the centre</text>
   <line class="leader" x1="474.32" y1="285" x2="474.32" y2="251.29"/>
   <circle class="leader-dot" cx="474.32" cy="251.29" r="2"/>

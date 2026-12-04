@@ -17,8 +17,8 @@
   <path class="cutter" d="M456.32 168.2L461.42 168.2L466.52 165.23L528.32 165.23L528.32 174.77L466.52 174.77L461.42 171.8L456.32 171.8Z"/>
   <rect class="cutter" x="528.32" y="143.0" width="54.0" height="54.0"/>
   <line class="arrow" x1="552.32" y1="128.0" x2="510.32" y2="128.0"/>
-  <rect class="fixture-support" x="152.95" y="102.39" width="51.0" height="3.6"/>
-  <rect class="fixture-support" x="152.95" y="234.01" width="51.0" height="3.6"/>
+  <rect class="clamp" x="152.95" y="102.39" width="51.0" height="3.6"/>
+  <rect class="clamp" x="152.95" y="234.01" width="51.0" height="3.6"/>
   <text class="label" x="300" y="300">No. 1 centre drill from the tailstock chuck, about Ø.10 across</text>
   <line class="leader" x1="492.32" y1="285" x2="492.32" y2="174.77"/>
   <circle class="leader-dot" cx="492.32" cy="174.77" r="2"/>

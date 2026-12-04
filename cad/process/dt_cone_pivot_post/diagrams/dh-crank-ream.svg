@@ -13,7 +13,6 @@
   <rect class="part-kept" x="465.94" y="254.76" width="12.19" height="30.48"/>
   <path class="clamp" d="M473.33 270.0L497.33 258.0L550.13 258.0L550.13 282.0L497.33 282.0Z"/>
   <rect class="fixture-vise" x="550.13" y="174.0" width="60.0" height="192.0"/>
-  <rect class="fixture-support" x="264.96" y="318.77" width="24.0" height="60.0"/>
   <rect class="part-kept" x="407.42" y="148.45" width="52.55" height="172.88"/>
   <rect class="part-removed" x="420.33" y="148.45" width="26.73" height="172.88"/>
   <path class="cutter" d="M422.49 324.38L444.9 324.38L447.06 322.22L447.06 105.25L438.15 100.45L429.24 110.05L420.33 105.25L420.33 322.22Z"/>
@@ -30,7 +29,4 @@
   <text class="label" x="560" y="428">the top spigot</text>
   <line class="leader" x1="557" y1="400" x2="514.13" y2="282.0"/>
   <circle class="leader-dot" cx="514.13" cy="282.0" r="2"/>
-  <text class="label" x="250" y="444">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
-  <line class="leader" x1="276.96" y1="429" x2="276.96" y2="347.57"/>
-  <circle class="leader-dot" cx="276.96" cy="347.57" r="2"/>
 </svg>
