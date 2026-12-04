@@ -140,8 +140,8 @@ def test_the_tools_are_numbered_as_the_plan_prints_them(ctx) -> None:
         "em-quarter": 2,
         "ball-quarter": 3,
         "spot": 4,
-        "drill-36": 5,
-        "drill-25": 6,
+        "drill-35": 5,
+        "drill-24": 6,
         "em-3-8": 7,
         "tap-guide": 8,
     }

@@ -1,21 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <!-- Side view of E's end (looking +Y): the body's end face from the two slits, the .030 skin left between them, the end block beyond; the hacksaw in the skin's plane. -->
+  <!-- Side view of E's end (looking +Y): the bench vise jaws on E's end block (its A and B faces), the body's end face from the two slits, the .030 skin left between them; the hacksaw blade down the slit against its end-block face. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
   <text class="title" x="14" y="20">Setup 6: the skin at each end sawn through, on the end block's side (to scale, 5 px/mm; side view)</text>
   <path class="part-kept" d="M20.0 266.2L201.0 266.2L201.0 113.8L20.0 113.8Z"/>
   <path class="part-waste" d="M248.62 266.2L343.87 266.2L343.87 113.8L248.62 113.8Z"/>
   <path class="part-waste" d="M201.0 222.86L248.62 222.86L248.62 219.05L201.0 219.05Z"/>
-  <path class="cutter" d="M211.0 69.05L218.5 69.05L218.5 344.05L211.0 344.05Z"/>
-  <circle class="leader-dot" cx="248.5" cy="221.05" r="2.2"/>
-  <line class="leader" x1="248.5" y1="221.05" x2="634" y2="300"/>
+  <path class="clamp" d="M261.0 113.8L373.87 113.8L373.87 73.8L261.0 73.8Z"/>
+  <path class="clamp" d="M261.0 306.2L373.87 306.2L373.87 266.2L261.0 266.2Z"/>
+  <path class="cutter" d="M243.62 69.05L248.62 69.05L248.62 344.05L243.62 344.05Z"/>
+  <line class="arrow" x1="228.62" y1="89.05" x2="228.62" y2="159.05"/>
+  <circle class="leader-dot" cx="226.0" cy="221.05" r="2.2"/>
+  <line class="leader" x1="226.0" y1="221.05" x2="634" y2="300"/>
   <text class="label-halo" x="640" y="304" text-anchor="start">.030 skin</text>
   <text class="label" x="640" y="304" text-anchor="start">.030 skin</text>
-  <circle class="leader-dot" cx="218.5" cy="94.05" r="2.2"/>
-  <line class="leader" x1="218.5" y1="94.05" x2="634" y2="60"/>
-  <text class="label-halo" x="640" y="64" text-anchor="start">hacksaw blade</text>
-  <text class="label" x="640" y="64" text-anchor="start">hacksaw blade</text>
+  <circle class="leader-dot" cx="248.62" cy="94.05" r="2.2"/>
+  <line class="leader" x1="248.62" y1="94.05" x2="414" y2="120"/>
+  <text class="label-halo" x="420" y="124" text-anchor="start">hacksaw blade</text>
+  <text class="label" x="420" y="124" text-anchor="start">hacksaw blade</text>
+  <circle class="leader-dot" cx="343.87" cy="83.8" r="2.2"/>
+  <line class="leader" x1="343.87" y1="83.8" x2="414" y2="40"/>
+  <text class="label-halo" x="420" y="44" text-anchor="start">bench vise jaws on E's end block</text>
+  <text class="label" x="420" y="44" text-anchor="start">bench vise jaws on E's end block</text>
   <circle class="leader-dot" cx="201.0" cy="140.0" r="2.2"/>
-  <line class="leader" x1="201.0" y1="140.0" x2="294" y2="40"/>
-  <text class="label-halo" x="300" y="44" text-anchor="start">E (end face)</text>
-  <text class="label" x="300" y="44" text-anchor="start">E (end face)</text>
+  <line class="leader" x1="201.0" y1="140.0" x2="294" y2="200"/>
+  <text class="label-halo" x="300" y="204" text-anchor="start">E (end face)</text>
+  <text class="label" x="300" y="204" text-anchor="start">E (end face)</text>
 </svg>

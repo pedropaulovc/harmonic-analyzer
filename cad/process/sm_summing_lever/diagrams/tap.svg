@@ -4,9 +4,10 @@
   <text class="title" x="14" y="20">Setup 5: a #6-32 tap through by hand under the tap guide (to scale across, 6 px/mm; tap and guide lengths schematic)</text>
   <path class="part-kept" d="M200.0 372.0L440.0 372.0L440.0 330.0L200.0 330.0Z"/>
   <path class="part-threads" d="M369.49 372.0L390.51 372.0L390.51 330.0L369.49 330.0Z"/>
-  <path class="cutter" d="M369.49 210.0L369.49 390.0L390.51 390.0L390.51 210.0Z"/>
+  <path class="cutter" d="M369.49 210.0L369.49 390.0L369.49 390.0L372.11 391.03L374.74 391.91L377.37 392.49L380.0 392.7L382.63 392.49L385.26 391.91L387.89 391.03L390.51 390.0L390.51 210.0Z"/>
   <path class="cutter" d="M230.0 210.0L530.0 210.0L530.0 174.0L230.0 174.0Z"/>
-  <path class="cutter" d="M341.9 174.0L418.1 174.0L418.1 60.0L341.9 60.0Z"/>
+  <path class="cutter" d="M341.9 60.0L341.9 165.0L341.9 165.0L351.43 168.44L360.95 171.36L370.48 173.31L380.0 174.0L389.52 173.31L399.05 171.36L408.57 168.44L418.1 165.0L418.1 60.0Z"/>
+  <path class="cutter" d="M372.8 172.2L380.0 183.0L387.2 172.2Z"/>
   <line class="arrow" x1="308.0" y1="90.0" x2="308.0" y2="162.0"/>
   <circle class="leader-dot" cx="390.5" cy="300.0" r="2.2"/>
   <line class="leader" x1="390.5" y1="300.0" x2="554" y2="300"/>

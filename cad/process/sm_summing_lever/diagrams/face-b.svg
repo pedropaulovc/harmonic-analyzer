@@ -4,8 +4,8 @@
   <text class="title" x="14" y="20">Setup 3: face B in the vise (to scale, 2.6 px/mm; end view from the right)</text>
   <path class="fixture-table" d="M57.29 541.38L677.0 541.38L677.0 520.58L57.29 520.58Z"/>
   <path class="fixture-vise" d="M109.29 520.58L664.0 520.58L664.0 330.0L109.29 330.0Z"/>
-  <path class="fixture-vise" d="M560.0 330.0L625.0 330.0L625.0 213.14L560.0 213.14Z"/>
-  <path class="fixture-vise" d="M148.29 330.0L213.29 330.0L213.29 213.14L148.29 213.14Z"/>
+  <path class="clamp" d="M560.0 330.0L625.0 330.0L625.0 213.14L560.0 213.14Z"/>
+  <path class="clamp" d="M148.29 330.0L213.29 330.0L213.29 213.14L148.29 213.14Z"/>
   <path class="fixture-support" d="M551.75 330.0L560.0 330.0L560.0 263.96L551.75 263.96Z"/>
   <path class="fixture-support" d="M213.29 330.0L221.55 330.0L221.55 263.96L213.29 263.96Z"/>
   <path class="part-rest" d="M213.29 263.96L560.0 263.96L560.0 174.81L213.29 174.81Z"/>

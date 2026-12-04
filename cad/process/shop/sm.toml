@@ -202,6 +202,15 @@ feed = "by hand on the cross-slide handwheel, light and steady; stop at the DRO 
 fluid = "form"
 
 # --- MHA-SM-03 summing lever (cad/process/sm_summing_lever/plan.toml) --------
+# The tapping drills, from the owned 115-piece index. Ownership:
+# cad/config/shop-equipment/tools-drills.toml, same keys.
+[tools.drill-35]  # Drills #35
+description = "#35 (.1100 in) drill, 115-piece index"
+diameter_mm = 2.794
+[tools.drill-24]  # Drills #24
+description = "#24 (.1520 in) drill, 115-piece index"
+diameter_mm = 3.8608
+
 # The knife inserts' bar, a second piece of the owned TL-03 washer bar
 # (the 4.000 in piece on hand cannot give the washer and both inserts).
 # Ownership: cad/config/shop-equipment/stock-to-order.toml, same key.
@@ -226,21 +235,23 @@ rpm = 1600
 chip_load_mm_per_tooth = 0.0127  # .0005 in/lip; 1600 x 2 x .0005 = 1.6 in/min
 flutes = 2
 feed_unit = "in/min"
-# #36 (.1065): 80 x 3.82 / .1065 = 2869, set 2800 (the PM-30MV's top); .001 in/rev.
-[settings.drill-36-gray-iron]
+# #35 (.1100, inside the drawing's Ø.107 +.004/0 as printed): 80 x 3.82 /
+# .110 = 2778, set 2750; .001 in/rev.
+[settings.drill-35-gray-iron]
 fluid = "drill"
-tool = "drill-36"
+tool = "drill-35"
 material = "gray-iron"
-rpm = 2800
-chip_load_mm_per_tooth = 0.0127  # .0005 in/lip; 2800 x 2 x .0005 = 2.8 in/min
+rpm = 2750
+chip_load_mm_per_tooth = 0.0127  # .0005 in/lip; 2750 x 2 x .0005 = 2.75 in/min
 flutes = 2
 feed_unit = "in/min"
-# #25 (.1495): 80 x 3.82 / .1495 = 2044, set 2050; .002 in/rev.
-[settings.drill-25-gray-iron]
+# #24 (.1520, inside the drawing's Ø.150 +.004/0): 80 x 3.82 / .152 = 2010,
+# set 2000; .002 in/rev.
+[settings.drill-24-gray-iron]
 fluid = "drill"
-tool = "drill-25"
+tool = "drill-24"
 material = "gray-iron"
-rpm = 2050
-chip_load_mm_per_tooth = 0.0254  # .001 in/lip; 2050 x 2 x .001 = 4.1 in/min
+rpm = 2000
+chip_load_mm_per_tooth = 0.0254  # .001 in/lip; 2000 x 2 x .001 = 4.0 in/min
 flutes = 2
 feed_unit = "in/min"

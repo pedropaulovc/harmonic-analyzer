@@ -2,8 +2,8 @@
   <!-- Front view: the bar in the bench vise, its middle .50 out of the jaws' end, scribed at 2.000 from its end; the hacksaw blade on the line. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
   <text class="title" x="14" y="20">Setup 7: the 4140 bar sawn at its middle (to scale, 3 px/mm)</text>
-  <path class="fixture-vise" d="M90.0 260.0L261.9 260.0L261.9 219.05L90.0 219.05Z"/>
-  <path class="fixture-vise" d="M90.0 180.95L261.9 180.95L261.9 140.0L90.0 140.0Z"/>
+  <path class="clamp" d="M90.0 260.0L261.9 260.0L261.9 219.05L90.0 219.05Z"/>
+  <path class="clamp" d="M90.0 180.95L261.9 180.95L261.9 140.0L90.0 140.0Z"/>
   <path class="part-rest" d="M147.6 219.05L452.4 219.05L452.4 180.95L147.6 180.95Z"/>
   <path class="cutter" d="M298.2 320.0L301.8 320.0L301.8 80.0L298.2 80.0Z"/>
   <line class="arrow" x1="324.0" y1="80.0" x2="324.0" y2="158.0"/>

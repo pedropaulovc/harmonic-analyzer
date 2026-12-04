@@ -31,7 +31,7 @@ Route (plan text in ``plan.toml``):
   on every surface), -04-side-a-finish (the 1/4 in end mill: plate and web
   faces, rib walls, boss, the outline's walls to just past the mid-plane),
   -05-side-a-round (the 1/4 in ball: the cylinder, the rib tops, the R.13
-  rings), -06-side-a-holes (spot, the twenty #36, the #25 through the boss),
+  rings), -06-side-a-holes (spot, the twenty #35, the #24 through the boss),
   -07-side-a-slots (the 3/8 in end mill: the plate edge P full depth, the
   X reference on E's end block full depth, each end face's slit from the top
   to just under the knife slot's floor, then each knife slot from its slit).
@@ -118,8 +118,8 @@ CAM_TOOLS = (
     "em-quarter",
     "ball-quarter",
     "spot",
-    "drill-36",
-    "drill-25",
+    "drill-35",
+    "drill-24",
     "em-3-8",
     "tap-guide",
 )
@@ -1547,8 +1547,8 @@ def context(
         "round": _setting(plan, shop, "side a round"),
         "slots": _setting(plan, shop, "slots"),
         "spot": _setting(plan, shop, "spots"),
-        "drill-36": _setting(plan, shop, "spring holes"),
-        "drill-25": _setting(plan, shop, "boss hole"),
+        "drill-35": _setting(plan, shop, "spring holes"),
+        "drill-24": _setting(plan, shop, "boss hole"),
         "flats": _speed(plan, "flats"),
         "stub sides": _speed(plan, "stub sides"),
         "stub flanks": _speed(plan, "stub flanks"),
@@ -1949,15 +1949,15 @@ def context(
             ],
         ),
         section(
-            "drill-36",
-            speeds["drill-36"],
+            "drill-35",
+            speeds["drill-35"],
             "drill",
             "a",
             "spring holes",
             [
                 [
                     "a_drill_36",
-                    "#36 the spring holes",
+                    "#35 the spring holes",
                     _pecked(
                         spring_xy,
                         plate_top,
@@ -1969,15 +1969,15 @@ def context(
             ],
         ),
         section(
-            "drill-25",
-            speeds["drill-25"],
+            "drill-24",
+            speeds["drill-24"],
             "drill",
             "a",
             "boss hole",
             [
                 [
                     "a_drill_25",
-                    "#25 the boss",
+                    "#24 the boss",
                     _pecked(
                         [boss_xy],
                         boss_top,
@@ -2122,8 +2122,8 @@ def context(
             checks(name, 0, radius, boxes, 0.0)
     name = program(
         5,
-        ["spot", "drill-36", "drill-25"],
-        [speeds["spot"][0], speeds["drill-36"][0], speeds["drill-25"][0]],
+        ["spot", "drill-35", "drill-24"],
+        [speeds["spot"][0], speeds["drill-35"][0], speeds["drill-24"][0]],
         0.0,
     )
     holes = [*spring_xy, boss_xy]
