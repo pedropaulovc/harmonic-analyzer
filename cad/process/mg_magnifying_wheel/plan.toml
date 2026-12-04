@@ -577,7 +577,7 @@ gauge_checks = [
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Hub long in Op 210: chuck and indicate again (Holding, Op 140); with the AR, face the excess off the spigot's face, then the same off the boss face so Op 170's step holds, and clean the root again (Op 200). Spokes thick: the AR along the bed as in Op 180, the excess off the front recess's floor. Then Op 210 again. Hub short or spokes thin: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+instruction = "Hub long or spokes thick in Op 210: chuck and indicate again (Holding, Op 140). Hub long: with the AR, face the excess off the spigot's face, then the same off the boss face so Op 170's step holds, and clean the root again (Op 200). Spokes thick: the AR along the bed as in Op 180, the excess off the front recess's floor. Then Op 210 again. Hub short or spokes thin: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
 
 # Setup 4 by the numbers (mm; Z from the spigot's face, down negative).
 # Grip: the spoil plate, 12.7 thick, stands on 25.4 parallels; the jaws are
@@ -638,13 +638,13 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0: the spigot's axis along X, the 3D probe on both sides."
-instruction_detailed = "Console `M6 T99`, 3D probe in. Its ball about {{process.probe_below_in:.2dot}} below the spigot's face, .05–.10 off the spigot on its −X side, at Y0 by eye: touch toward +X, `G10 L20 P1 X0`. Raise Z clear of the spigot, cross over, lower to the same Z and touch the +X side toward −X: `G10 L20 P1 X<half the DRO X>`."
+instruction_detailed = "Console `M6 T99`, 3D probe in. Its ball about {{process.probe_below_in:.2dot}} below the spigot's face, on the spigot's −X side, at Y0 by eye: touch toward +X, `G10 L20 P1 X0`. Raise Z clear of the spigot, cross over, lower to the same Z and touch the +X side toward −X: `G10 L20 P1 X<half the DRO X>`."
 inspection = "Touch both sides again at that Z: the two DRO X readings are equal and opposite within .0010; else set X0 again."
 gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` Y0: the spigot's axis along Y, the 3D probe on both sides at X0."
-instruction_detailed = "Raise Z, jog to X0 beyond the spigot's −Y side. Ball {{process.probe_below_in:.2dot}} below the spigot's face, .05–.10 off: touch toward +Y, `G10 L20 P1 Y0`. Raise Z clear of the spigot, cross over, lower to the same Z and touch the +Y side toward −Y: `G10 L20 P1 Y<half the DRO Y>`."
+instruction_detailed = "Raise Z, jog to X0 beyond the spigot's −Y side. Ball {{process.probe_below_in:.2dot}} below the spigot's face: touch toward +Y, `G10 L20 P1 Y0`. Raise Z clear of the spigot, cross over, lower to the same Z and touch the +Y side toward −Y: `G10 L20 P1 Y<half the DRO Y>`."
 inspection = "Touch both sides again at that Z: the two DRO Y readings are equal and opposite within .0010; else set Y0 again."
 gauge_checks = "other"
 
@@ -714,9 +714,10 @@ gauge_checks = [
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em"
+uses = ["files"]
 drilling = "none"
 sizing = "other"
-instruction = "If a spoke is over .24 in Op 310's check: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the 3/16 end mill as Op 310 left it, at least {{process.em_out_min_in:.2dot}} out; set 2800): the finish pass round each outline again, as a spring pass. Then caliper the spokes again as Op 310 does. Under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+instruction = "If a spoke is outside .22–.24 in Op 310's check. Over .24: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the 3/16 end mill as Op 310 left it, at least {{process.em_out_min_in:.2dot}} out; set 2800), the finish pass again as a spring pass, and caliper again; still over: the smooth file on that spoke's flanks, evenly, clear of the fillets, to .24. Under .22: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock). Then Op 330."
 settings = "mg-wheel-em-3-16-1018"
 # The spring pass takes what the finish pass's deflection left: screened at
 # 0.05 radial, the whole depth.
@@ -784,7 +785,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` Y0: the rim's mid-width, the 3D probe on both faces at X0."
-instruction_detailed = "At X0, the ball {{process.face_probe_below_in:.2dot}} below the rim's top, .05–.10 off its −Y face: touch toward +Y, `G10 L20 P1 Y0`. Raise Z above the rim, cross over, lower to the same Z and touch the +Y face toward −Y: `G10 L20 P1 Y<half the DRO Y>`. Then the Z touch again at X0, beside the groove: `G10 L20 P1 Z0`."
+instruction_detailed = "At X0, the ball {{process.face_probe_below_in:.2dot}} below the rim's top, off its −Y face: touch toward +Y, `G10 L20 P1 Y0`. Raise Z above the rim, cross over, lower to the same Z and touch the +Y face toward −Y: `G10 L20 P1 Y<half the DRO Y>`. Then the Z touch again at X0, beside the groove: `G10 L20 P1 Z0`."
 inspection = "Touch both faces again: the two DRO Y readings are equal and opposite within .0010; else set Y0 again."
 gauge_checks = "other"
 
