@@ -45,7 +45,7 @@
 title = "Summing lever"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "Body: Dura-Bar G2 gray iron, as cast. Inserts: 4140 HT, 28–32 HRC (drawing: {{cad.material_spec}})"
+material = "Body: Dura-Bar continuous-cast gray iron, as cast. Inserts: 4140 HT, 28–32 HRC (drawing: {{cad.material_spec}})"
 stock = "Body: {{process.blank_thickness_in:.2f}} x {{process.blank_width_in:.2f}} flat, {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.3f}} long. Inserts: a 4.000 piece of .500 round."
 shop = "../shop"
 stock_refs = ["gray-iron-g2-rect-1-1-2x5-1-4", "4140-round-1-2-inserts"]
@@ -324,14 +324,14 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. Two 1-2-3 blocks on the table, 3 in up, 1 in along X and 2 in along Y: one under each end block, its outer face .20 inside the blank's end, from .20 toward P to 1.80 away from the pivot axis. The blank on them A up, P toward the column. A step clamp (LMS 1268) on each end block, its toe over the 1-2-3 block: centred 1.30 from the pivot axis away from P (on the end block's waste, clear of the body and of every cut), its inner edge 3.50 from the middle rib at E, 3.70 at the far end, the strap running out past the blank's end. Under the blank, each run up until it just bears, then locked: an HHIP 3901-0076 screw jack on a 1-2-3 block 2 in up under the middle; under the plate near P, 1.10 toward P from the axis, the machinist's jack (HHIP 3900-0070) 1.50 toward E from the middle and the jack screw (HHIP 3900-0266) 1.50 toward the far end."
+holding = "Vise off. Two 1-2-3 blocks on the table, 3 in up, 1 in along X and 2 in along Y: one under each end block, its outer face .20 inside the blank's end, from .20 toward P to 1.80 away from the pivot axis. The blank on them A up, P toward the column. A step clamp (LMS 1268) on each end block, its toe over the 1-2-3 block: centred 1.30 from the pivot axis away from P (on the end block's waste, clear of the body and of every cut), its inner edge 3.50 from the middle rib at E, 3.70 at the far end, the strap running out past the blank's end. Under the blank, each run up until it just bears, then locked: an HHIP 3901-0076 screw jack on a 1-2-3 block 2 in up under the middle and the other under the boss (3.00 from the axis away from P); under the plate near P, 1.10 toward P from the axis, the machinist's jack (HHIP 3900-0070) 1.50 toward E from the middle and the jack screw (HHIP 3900-0266) 1.50 toward the far end."
 datum = "Programs sm-summing-lever-03 to -07. `G54`: X0 the middle rib's centre, +X toward E; Y0 the pivot axis, +Y toward P; Z0 A, .60 above the axis."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 12.7, 12.7], y_span_mm = ["{{process.gate_width_max_mm}}", 12.7, 12.7], work_top_mm = ["{{process.block_height_mm}}", "{{process.faced_thickness_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", -0.254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 63.5], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 19.05] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports_mm = [-93.345, 86.995], section_mm = { y = 133.35, z = 15.24 } }
 
 [[setups.operations]]
-instruction = "Load as in Holding: blocks, blank A up, clamps snug, the three jacks up until each just bears and locked; clamps tight."
+instruction = "Load as in Holding: blocks, blank A up, clamps snug, the four jacks up until each just bears and locked; clamps tight."
 inspection = "Every clamp's top, nut included, at most 1.50 above A (steel rule); the toes on the end blocks only. If a clamp stands higher: change its step block for a lower one before Op 70."
 gauge_checks = "other"
 
@@ -392,7 +392,7 @@ sizing = { kind = "band", band_mm = "{{cad.spring_taps_dia_band_mm}}" }
 fluid = "drill"
 settings = "drill-35-gray-iron"
 rpm = 2750
-instruction = "Same file, `M6 T5`, the #35; set 2750. The 20 holes through the plate and on into side B's stock below it, pecked; their positions are the program's, in the G54 the slots and end faces are cut from."
+instruction = "Same file, `M6 T5`, the #35; set 2750. The 20 holes through the plate and on into side B's stock below it, pecked; their positions are the program's, in the same `G54` as the slots and end faces."
 diagram = { file = "diagrams/side-a-drill.svg", alt = "To scale across, a section through spring hole 1: the #35 at the bottom of its last peck, through the plate, its point in side B's stock." }
 hole_depth_mm = 12.0
 peck = { step_mm = 2.79, retract = "full" }
@@ -445,8 +445,8 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As Setup 4, the bar turned over about its long axis: B up, E still to the right, P now toward you. The screw jack on its block under the middle rib's crest; under the plate's A face, 1.10 toward P from the axis and clear of the spring holes, the machinist's jack 1.50 toward E from the middle and the jack screw, on a 1-2-3 block 1 in up, 1.50 toward the far end: they stay through the finish passes and the taps. Each run up until it just bears, then locked."
-datum = "Programs sm-summing-lever-08 to -32. `G54`: X0 Y0 as Setup 4 (X from E's block end, Y from P, both cut in Setup 4); Z0 B."
+holding = "As Setup 4, the bar turned over about its long axis: B up, E still to the right, P now toward you. Each run up until it just bears, then locked, and left through the finish passes and the taps: a screw jack on a 1-2-3 block 2 in up under the middle rib's crest; the machinist's jack under the boss's A face; under the plate's A face, 1.10 toward P from the axis and clear of the spring holes, the jack screw on a 1-2-3 block 1 in up 1.50 toward E from the middle, and the other screw jack on a 1-2-3 block 2 in up with a 1/2 in parallel on it 1.50 toward the far end."
+datum = "Programs sm-summing-lever-08 to -32. `G54`: X0 the middle rib's centre, +X toward E, picked up from E's block end; Y0 the pivot axis, +Y away from P (P at Y −1.7500, cut in Setup 4); Z0 B."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 12.7, 12.7], y_span_mm = ["{{process.gate_width_max_mm}}", 12.7, 12.7], work_top_mm = ["{{process.block_height_mm}}", "{{process.faced_thickness_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", 0.762], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 63.5], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 19.05] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports_mm = [-93.345, 86.995], section_mm = { diameter = 25.4 } }
@@ -695,7 +695,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Each insert on the surface plate on W, the ridge pointing sideways: the height gauge on the stub's upper side (the side away from W); the micrometers across the stub's two sides; the calipers across its two ridges and along it, shoulder to end. The ridge stands at the upper side less half the width; the flanks' angle to the sides is the program's."
+instruction = "Each insert on the surface plate on W, the ridge pointing sideways: the height gauge on the stub's upper side (the side away from W); the micrometers across the stub's two sides; the calipers across its two ridges and along it, shoulder to end. The ridge stands at the upper side less half the width; the flanks' angle to the sides is the program's. The ridge's place between the sides is the program's too: the sides and the upper flanks are cut from one pick-up of W, and a shift of the lower flanks shows as a step at the ridge under the loupe (Op 330)."
 inspection = "Upper side {{process.stub_side_from_w_min_mm:in.4dot}}–{{process.stub_side_from_w_max_mm:in.4dot}} and width {{process.stub_width_min_mm:in.4dot}}–{{process.stub_width_max_mm:in.4dot}}, and the ridge from W, upper side less half the width, {{cad.knife_slots_ridge_from_wall_min_in:.4dot}}–{{cad.knife_slots_ridge_from_wall_max_in:.4dot}}. Height ridge to ridge {{cad.knife_stubs_height_min_in:.3dot}}–{{cad.knife_stubs_height_max_in:.3dot}}; length {{cad.knife_stubs_length_min_in:.2dot}}–{{cad.knife_stubs_length_max_in:.2dot}}. If out: the insert is scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.knife_stubs_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.knife_stubs_height_band_mm}}" }, { gauge = "height-gauge", band_mm = ["{{process.stub_side_from_w_min_mm}}", "{{process.stub_side_from_w_max_mm}}"] }, { gauge = "micrometers", band_mm = ["{{process.stub_width_min_mm}}", "{{process.stub_width_max_mm}}"] }]
 
@@ -703,7 +703,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.knife_stubs_length_band_m
 instruction = "Degrease shank and slot with acetone. LOCTITE 638 on the shank; insert E into the slot at E, F into the far one: pushed onto the slot's floor and W against its plate-side wall, its shoulder flush with the end face; clamp. Cure 24 h before load."
 
 [[setups.operations]]
-instruction = "The lever on its B-side crests on the surface plate, P against a 1-2-3 block so it cannot roll; the test indicator on the height gauge zeroed on E's ridge, then read on the far ridge."
+instruction = "After the 24 h cure, clamps off: the lever on its B-side crests on the surface plate, P against a 1-2-3 block so it cannot roll; the test indicator on the height gauge zeroed on E's ridge, then read on the far ridge."
 inspection = "The two ridges in line within {{cad.knife_slots_ridges_in_line_in:.3dot}}: the far ridge's reading 0 ± that. If out: heat the higher insert's end to about 250 °C (the heat gun) to break the 638 bond, clean it and its slot, then Op 350, Op 360 and Op 370 again."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.1016] }]
 
@@ -728,4 +728,4 @@ drilling = "none"
 sizing = "other"
 feed = "by brush"
 fluid = "steel.finish"
-instruction = "Brush the enamel on every iron face in two thin coats, the first dry to the touch before the second; cure as its tin says. Unmask, then wipe the inserts' bare faces with the ISO VG 32 machine oil. Drawing: {{cad.finish}}."
+instruction = "Brush the enamel on every iron face in two thin coats, the first dry to the touch before the second; cure as its tin says. Unmask, then wipe the inserts' bare faces with {{fluid.finish}}. Drawing: {{cad.finish}}."

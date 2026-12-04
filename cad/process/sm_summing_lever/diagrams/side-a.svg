@@ -11,6 +11,7 @@
   <circle class="hidden" cx="380.0" cy="202.87" r="18.0"/>
   <circle class="hidden" cx="448.58" cy="152.58" r="12.6"/>
   <circle class="hidden" cx="311.42" cy="152.58" r="12.6"/>
+  <circle class="hidden" cx="380.0" cy="340.03" r="12.6"/>
   <circle class="cutter" cx="272.0" cy="157.87" r="11.43"/>
   <line class="arrow" x1="272.0" y1="141.67" x2="272.0" y2="103.87"/>
   <circle class="leader-dot" cx="522.73" cy="276.16" r="2.2"/>
@@ -40,6 +41,18 @@
   <path class="fixture-support" d="M371.0 480.58L389.0 480.58L389.0 434.86L371.0 434.86Z"/>
   <path class="fixture-support" d="M435.98 572.02L461.18 572.02L461.18 434.86L435.98 434.86Z"/>
   <path class="fixture-support" d="M298.82 572.02L324.02 572.02L324.02 434.86L298.82 434.86Z"/>
+  <circle class="leader-dot" cx="448.58" cy="506.86" r="2.2"/>
+  <line class="leader" x1="448.58" y1="506.86" x2="501" y2="610"/>
+  <text class="label-halo" x="507" y="614" text-anchor="start">machinist's jack (plate)</text>
+  <text class="label" x="507" y="614" text-anchor="start">machinist's jack (plate)</text>
+  <circle class="leader-dot" cx="311.42" cy="506.86" r="2.2"/>
+  <line class="leader" x1="311.42" y1="506.86" x2="306" y2="610"/>
+  <text class="label-halo" x="300" y="614" text-anchor="end">jack screw (plate)</text>
+  <text class="label" x="300" y="614" text-anchor="end">jack screw (plate)</text>
+  <circle class="leader-dot" cx="380.0" cy="542.86" r="2.2"/>
+  <line class="leader" x1="380.0" y1="542.86" x2="380" y2="632"/>
+  <text class="label-halo" x="386" y="636" text-anchor="start">screw jacks on 2 in blocks: middle, boss behind</text>
+  <text class="label" x="386" y="636" text-anchor="start">screw jacks on 2 in blocks: middle, boss behind</text>
   <path class="part-rest" d="M179.97 434.86L568.6 434.86L568.6 380.0L179.97 380.0Z"/>
   <path class="clamp" d="M540.02 380.0L649.6 380.0L649.6 365.6L540.02 365.6Z"/>
   <path class="clamp" d="M98.97 380.0L210.84 380.0L210.84 365.6L98.97 365.6Z"/>
@@ -47,20 +60,4 @@
   <line class="leader" x1="452.0" y1="380.0" x2="446" y2="368"/>
   <text class="label-halo" x="440" y="372" text-anchor="end">A (Z0)</text>
   <text class="label" x="440" y="372" text-anchor="end">A (Z0)</text>
-  <circle class="leader-dot" cx="380.0" cy="542.86" r="2.2"/>
-  <line class="leader" x1="380.0" y1="542.86" x2="380" y2="632"/>
-  <text class="label-halo" x="386" y="636" text-anchor="start">screw jack on a 1-2-3 block 2 in up (middle)</text>
-  <text class="label" x="386" y="636" text-anchor="start">screw jack on a 1-2-3 block 2 in up (middle)</text>
-  <circle class="leader-dot" cx="448.58" cy="506.86" r="2.2"/>
-  <line class="leader" x1="448.58" y1="506.86" x2="500.8" y2="610"/>
-  <text class="label-halo" x="506.8" y="614" text-anchor="start">machinist's jack under the plate</text>
-  <text class="label" x="506.8" y="614" text-anchor="start">machinist's jack under the plate</text>
-  <circle class="leader-dot" cx="311.42" cy="506.86" r="2.2"/>
-  <line class="leader" x1="311.42" y1="506.86" x2="306" y2="610"/>
-  <text class="label-halo" x="300" y="614" text-anchor="end">jack screw under the plate</text>
-  <text class="label" x="300" y="614" text-anchor="end">jack screw under the plate</text>
-  <circle class="leader-dot" cx="225.84" cy="506.86" r="2.2"/>
-  <line class="leader" x1="225.84" y1="506.86" x2="99.6" y2="610"/>
-  <text class="label-halo" x="93.6" y="614" text-anchor="end">1-2-3 block</text>
-  <text class="label" x="93.6" y="614" text-anchor="end">1-2-3 block</text>
 </svg>
