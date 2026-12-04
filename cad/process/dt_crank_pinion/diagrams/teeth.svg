@@ -29,6 +29,7 @@
   <line class="hidden" x1="207.6" y1="193.8" x2="383.6" y2="193.8"/>
   <text class="label" x="405.6" y="96">V-block on its side on a 1-2-3 block, behind the piece:</text>
   <text class="label" x="405.6" y="112">its V on the tips, along the teeth; it backs the cut</text>
+  <text class="label" x="405.6" y="128">under it the parallels and shims (not seen from above)</text>
   <line class="leader" x1="403.6" y1="108" x2="383.6" y2="140"/>
   <circle class="leader-dot" cx="383.6" cy="140" r="2"/>
   <text class="label" x="405.6" y="60">step clamp from the clamping kit, strapping the V-block</text>
