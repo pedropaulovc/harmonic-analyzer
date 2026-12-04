@@ -2,7 +2,7 @@
   <!-- From the side, 2.4 px/mm, world Z0 the surface plate. The post on its foot; the height gauge's scriber (schematic) touching the journal bore's top at its mouth (1.50 above the foot, its section a circle), then its bottom, then the crank bore's the same (3.201 above the foot). -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="20" y="22">Op 1000: the bores' heights on the surface plate (2.4 px/mm)</text>
-  <rect class="fixture-plate" x="60.0" y="380.0" width="624.0" height="28.8"/>
+  <rect class="fixture-table" x="60.0" y="380.0" width="624.0" height="28.8"/>
   <rect class="part-kept" x="251.23" y="216.63" width="97.54" height="163.37"/>
   <rect class="part-kept" x="248.79" y="152.62" width="102.42" height="64.01"/>
   <circle class="holes" cx="300.0" cy="288.56" r="13.37"/>
