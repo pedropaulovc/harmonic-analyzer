@@ -158,3 +158,22 @@ description = "#21 (.1590 in) HSS taper-length drill, 3-3/8 in flute, 5-3/4 in o
 short = "#21 taper-length drill"  # 5-3/4 in overall
 diameter_mm = 4.0386
 flute_length_mm = 85.725
+
+# The frame weldments' fit-up and welding at the makerspace (#3891 Q21, Q49,
+# Q55, Q56). Ownership: cad/config/shop-equipment/ (fixtures, tools-hand,
+# consumables, machines), same keys.
+[tools.weld-table-makerspace]
+description = "Modular welding table with fit-up kit (makerspace), 36 x 24 in top, 5/8 in holes on a 2 in pitch"
+short = "weld table"
+[tools.welding-magnets-4]
+description = "Magnetic welding holders, 45/90/135°, four"
+short = "welding magnets"
+[tools.welding-jacket-fr-cotton]
+description = "Flame-resistant cotton welding jacket"
+short = "FR jacket"
+[tools.mig-welder-makerspace]
+description = "MIG welder with ER70S-6 (or equal) solid wire and its shielding gas (makerspace)"
+short = "MIG welder"
+[tools.angle-grinder-flap-disc]
+description = "4-1/2 in angle grinder with flap discs"
+short = "angle grinder"
