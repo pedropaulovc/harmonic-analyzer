@@ -5,15 +5,15 @@
   <rect class="clamp" x="60.00" y="106.25" width="90.00" height="187.50"/>
   <rect class="part-kept" x="326.00" y="121.25" width="144.00" height="157.50"/>
   <rect class="part-rest" x="20.00" y="121.25" width="300.00" height="157.50"/>
-  <rect class="cutter" x="320.00" y="91.25" width="6.00" height="48.00"/>
+  <path class="cutter" d="M320.00 91.25L323.00 94.25L326.00 91.25L326.00 139.25L323.00 142.25L320.00 139.25Z"/>
   <line class="arrow" x1="323.00" y1="52.25" x2="323.00" y2="85.25"/>
   <text class="label" x="332.0" y="70.2">arm down</text>
   <line class="dims" x1="326.00" y1="303.75" x2="470.00" y2="303.75"/>
   <line class="dims" x1="326.00" y1="281.75" x2="326.00" y2="308.75"/>
   <line class="dims" x1="470.00" y1="281.75" x2="470.00" y2="308.75"/>
   <text class="label" x="398.0" y="320.8" text-anchor="middle">2.40 in</text>
-  <text class="label" x="250.0" y="60.0">saw blade</text>
-  <line class="leader" x1="252.00" y1="65.00" x2="320.00" y2="109.25"/>
+  <text class="label" x="30.0" y="60.0">saw blade (drawn short to break lines)</text>
+  <line class="leader" x1="32.00" y1="65.00" x2="320.00" y2="109.25"/>
   <circle class="leader-dot" cx="320.00" cy="109.25" r="2.00"/>
   <text class="label" x="30.0" y="330.0">rear vise jaw</text>
   <line class="leader" x1="32.00" y1="316.00" x2="80.00" y2="289.75"/>

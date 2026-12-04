@@ -27,8 +27,8 @@
   <line class="leader" x1="452.00" y1="386.00" x2="452.50" y2="237.50"/>
   <circle class="leader-dot" cx="452.50" cy="237.50" r="2.00"/>
   <text class="label" x="30.0" y="410.0">3-jaw, 1.05 out</text>
-  <line class="leader" x1="32.00" y1="396.00" x2="357.50" y2="365.00"/>
-  <circle class="leader-dot" cx="357.50" cy="365.00" r="2.00"/>
+  <line class="leader" x1="32.00" y1="396.00" x2="352.50" y2="315.62"/>
+  <circle class="leader-dot" cx="352.50" cy="315.62" r="2.00"/>
   <text class="label" x="440.0" y="120.0">P1 blade, last plunge</text>
   <line class="leader" x1="442.00" y1="106.00" x2="418.12" y2="120.00"/>
   <circle class="leader-dot" cx="418.12" cy="120.00" r="2.00"/>

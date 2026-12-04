@@ -17,6 +17,6 @@
   <line class="leader" x1="642.00" y1="65.00" x2="650.00" y2="170.00"/>
   <circle class="leader-dot" cx="650.00" cy="170.00" r="2.00"/>
   <text class="label" x="30.0" y="410.0">3-jaw, 1.05 out of the jaw fronts</text>
-  <line class="leader" x1="32.00" y1="396.00" x2="360.00" y2="330.00"/>
-  <circle class="leader-dot" cx="360.00" cy="330.00" r="2.00"/>
+  <line class="leader" x1="32.00" y1="396.00" x2="355.00" y2="305.00"/>
+  <circle class="leader-dot" cx="355.00" cy="305.00" r="2.00"/>
 </svg>
