@@ -193,7 +193,7 @@ def test_current_drive_train_record_matches_the_selected_production_specs() -> N
     upper, lower = gear64.FACE_WIDTH_BAND
     assert f"face {gear64.FACE_WIDTH:.4f} +{upper:.5f}/{lower:.5f}" in crank_row[1]
     for fragment in (
-        f"face {crank_pinion.FACE_WIDTH:g} +0/{crank_pinion.FACE_WIDTH_BAND[1]:g}",
+        f"face {crank_pinion.FACE_WIDTH:g} ±{crank_pinion.FACE_WIDTH_BAND[0]:g}",
         "the full blank diameter over the whole face (owner ruling 2026-12-04, Q61 a: "
         "no turned north band), checked against T120 by a look for daylight with no "
         "fit-up cut",

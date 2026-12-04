@@ -62,7 +62,7 @@ FEELER_PLACES = 3
 
 # Fit audit 2026-11-23 part 2, B9 (drawing-guidelines rule 4: no gauge where
 # nothing fails): with every part at its print worst MHA-DT-10's full tips
-# keep pinion.T120_TIP_RADIAL_WORST (1.41 mm) to the T120 tips (owner ruling
+# keep pinion.T120_TIP_RADIAL_WORST (1.52 mm) to the T120 tips (owner ruling
 # 2026-12-04, Q61 a: no turned band), so the pair is checked by a look for
 # daylight through one turn: no feeler, no push and no fit-up cut.  No
 # daylight means a part is out of print, hence the remedy (a check and its

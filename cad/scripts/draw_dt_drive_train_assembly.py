@@ -1683,7 +1683,7 @@ CONE_CRANK_STEPS = _note_text(
         # revolution after it (Codex P2 on #1154, review 3).  Fit audit
         # 2026-11-23 part 2, B9 (drawing-guidelines rule 4: no gauge where
         # nothing fails): with every part at its print worst the full tips
-        # keep dt_crank_pinion_spec.T120_TIP_RADIAL_WORST (1.41 mm) to the
+        # keep dt_crank_pinion_spec.T120_TIP_RADIAL_WORST (1.52 mm) to the
         # T120 tips (owner ruling 2026-12-04, Q61 a: no turned band), so a
         # look for daylight through one turn replaces the .004 feeler and its
         # fit-up cuts.

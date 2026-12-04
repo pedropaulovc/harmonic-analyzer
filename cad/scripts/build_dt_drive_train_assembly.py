@@ -1164,7 +1164,8 @@ _T120_NORTH_BAND = CONE_GEAR_FACE_WIDTH_BAND  # (upper, lower)
 
 # Arithmetic sum of worst-case fit offsets and axis tilts between 16T and T120
 # in the crank frame: (radial toward crank axis, axial along crank axis).
-_PINION_TIP_R_MAX = R16 + ADD16 + max(_PINION_TIP_RADIUS_BAND)
+# The 16T's tips at the printed upper OutsideDia (dt_crank_pinion_spec).
+_PINION_TIP_R_MAX = PINION_OUTSIDE_DIA / 2.0 + max(_PINION_TIP_RADIUS_BAND)
 _BAND_END_PAST_MESH = CRANK_MESH_PINION_HALF_FACE_MAX
 _T120_OVERHANG = (
     _T120_SOUTH_FACE_STATION

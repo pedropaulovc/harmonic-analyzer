@@ -228,7 +228,7 @@ PINION_BOSS_NORTH_GAP_RANGE = (SEAT_FEELER_MM, SEAT_GAP_MAX_MM)
 # the whole tooth length, at every printed-tolerance, fit-offset and pose
 # corner (build_dt_drive_train_assembly.T120_TIP_RADIAL), floored to 0.01
 # against its 0.25 floor.
-T120_TIP_RADIAL_WORST = 1.41
+T120_TIP_RADIAL_WORST = 1.52
 # Fit audit 2026-11-23 part 2, B9: MHA-DT-00 checks clearance visually for
 # daylight through one turn (T120_DAYLIGHT_CHECK); no fit-up rework needed.
 

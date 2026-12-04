@@ -653,6 +653,8 @@ def test_full_tips_clear_t120_and_a_bigger_tip_flips() -> None:
     assert clear >= bdt.T120_TIP_RADIAL_FLOOR
     assert bdt.CRANK_ROW_ENGAGEMENT_FRACTION_WORST >= bdt.CRANK_ROW_ENGAGEMENT_FLOOR
     tip_max = 2.0 * bdt._PINION_TIP_R_MAX
+    # The guard reads the printed tip diameter, never a retired ideal blank.
+    assert tip_max == pytest.approx(spec.OUTSIDE_DIA + spec.OUTSIDE_DIA_TOLERANCE_MM)
     oversize = nominal_axes(
         tip_dia=tip_max + 2.0 * (clear - bdt.T120_TIP_RADIAL_FLOOR + 0.01)
     )
