@@ -670,6 +670,10 @@ requirement(
 # less the bonded clearance, cut from the .500 4140 HT bar, the two ridges in
 # line within .004 after the cure (note 2).
 _SLOT_SOURCES = ((_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "SLOT_KEEP"))
+# VIEW F's ridge-to-plate-side-wall location (_knife_wall_location_check):
+# the shank's half-width, +/-RIDGE_FROM_SIDE_TOL, at three places.
+KNIFE_WALL_PLACES = 3
+_RIDGE_FROM_WALL = KNIFE_SLOT_W / 2.0
 requirement(
     "knife_slots",
     kind="slot",
@@ -713,6 +717,12 @@ requirement(
         "insert_bar_dia": (KNIFE_INSERT_BAR_DIA, ((_CUT, "KNIFE_INSERT_BAR_DIA"),)),
         "shank_clearance": (list(KNIFE_SHANK_CLEARANCE), ((_CUT, "KNIFE_SHANK_CLEARANCE"),)),
         "ridges_in_line": (KNIFE_RIDGES_IN_LINE, ((_CUT, "KNIFE_RIDGES_IN_LINE"),)),
+        "ridge_from_wall": (
+            [_RIDGE_FROM_WALL - RIDGE_FROM_SIDE_TOL, _RIDGE_FROM_WALL + RIDGE_FROM_SIDE_TOL],
+            ((_CUT, "KNIFE_SLOT_W"), (_SPEC, "RIDGE_FROM_SIDE_TOL"), (_SELF, "KNIFE_WALL_PLACES")),
+        ),
+        "ridge_from_wall_nominal": (_RIDGE_FROM_WALL, ((_CUT, "KNIFE_SLOT_W"),)),
+        "ridge_from_wall_from": ("plate-side slot wall", ((_SELF, "_knife_wall_location_check"),)),
         "insert_note": (INSERT_NOTE, ((_NOTES, "INSERT_NOTE"),)),
         "detail": (SLOT_DETAIL_LETTER, ((_NOTES, "SLOT_DETAIL_LETTER"),)),
     },
@@ -720,6 +730,7 @@ requirement(
         "width": _places("KnifeSlotReference", "KnifeSlotWidth"),
         "length": _places("KnifeSlotReference", "KnifeSlotLength"),
         "shank_length": _places("KnifeSlotReference", "KnifeShankLength"),
+        "ridge_from_wall": KNIFE_WALL_PLACES,
     },
 )
 
@@ -975,7 +986,6 @@ def _knife_height_location_check(adapter: Any, back: Any) -> Callable[[], None]:
 # shank face). The text stands above the rib and right of the slot, below the
 # (1.120) station's line, offset from the projected sharp.
 KNIFE_WALL_TEXT_OFFSET = (0.018, 0.0145)
-KNIFE_WALL_PLACES = 3
 
 
 @_telemetry.traced("drawing.knife_wall_location")
