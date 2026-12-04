@@ -7,8 +7,8 @@ match-drilled 1/8 in radial retention pin (`dt_crank_pinion_spec`).
 
 Dimensions: `cad/config/dimensions.yaml` ch12 crank-drive gear row and
 Appendix C #9. Teeth span 11.6 mm (past the 64T's 6.6472 mm face) with the
-south face against MHA-DT-05; north of ``SHOULDER_LENGTH`` the tips are turned
-down to ``TURNED_DIA`` to clear the inclined T120.
+south face against MHA-DT-05, at the full tip diameter over their length
+(owner ruling 2026-12-04, Q61 a: no turned band).
 
 Layout: gear axis = Z, teeth z = 0..FACE_WIDTH, boss z = FACE_WIDTH..OVERALL_LENGTH,
 pin at FACE_WIDTH + BOSS_LENGTH / 2 (W15).
@@ -47,7 +47,7 @@ from _sketch_circle import define_circle
 from _drawing_dimension_insert import add_diametric_linear_dimension
 from _drawing_precision import _named_dimension, apply_drawing_precision
 from _drawing_marks import apply_drawing_properties, clear_dimensions_for_drawing, mark_dimensions_for_drawing
-from _drawing_tolerances import set_dimension_bilateral_tolerance, set_dimension_symmetric_tolerance
+from _drawing_tolerances import set_dimension_symmetric_tolerance
 from _simplified_part import save_simplified_part
 from _fit_deviations import deviations
 from _gear import build_stock_form_gear, volume_check
@@ -73,15 +73,11 @@ from dt_crank_pinion_spec import (
     PIN_FROM_BOSS_END_PLACES,
     PIN_FROM_BOSS_END_TOL,
     PIN_STATION,
-    SHOULDER_LENGTH,
-    SHOULDER_LENGTH_LIMITS,
     SHOULDER_RADIUS,
     SHOULDER_RADIUS_BAND,
     SHOULDER_RADIUS_TOL_TYPE,
     SURFACE_FINISHES,
     STOCK_PROFILE,
-    stock_profile,
-    TURNED_DIA,
     UNIT,
 )
 
@@ -101,22 +97,6 @@ BOSS_GATE_FACE = CylinderFace(
     contains_z_mm=(FACE_WIDTH + OVERALL_LENGTH) / 2.0,
     tolerance_mm=BOSS_GATE_TOL_MM,
 )
-
-
-def turned_band_volume_mm3() -> float:
-    """Exact stock-form material removed between the turned circle and blank tip."""
-    turned_profile = stock_profile(outside_dia_mm=TURNED_DIA)
-    outer_area = (
-        math.pi * STOCK_PROFILE.blank_radius_mm**2
-        - STOCK_PROFILE.teeth * STOCK_PROFILE.gap_area_mm2
-    )
-    turned_area = (
-        math.pi * turned_profile.blank_radius_mm**2
-        - turned_profile.teeth * turned_profile.gap_area_mm2
-    )
-    if turned_area >= outer_area:
-        raise AssertionError("the turned diameter must remove actual stock tooth material")
-    return (outer_area - turned_area) * (FACE_WIDTH - SHOULDER_LENGTH)
 
 
 def _shoulder_radius_max_limit(adapter) -> None:
@@ -178,8 +158,6 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "BoreDia", f"{BORE_DIAMETER}mm")
     set_global(adapter, "BossDia", f"{BOSS_DIA}mm")
     set_global(adapter, "BossLength", f"{BOSS_LENGTH}mm")
-    set_global(adapter, "ShoulderLength", f"{SHOULDER_LENGTH}mm")
-    set_global(adapter, "TurnedDia", f"{TURNED_DIA}mm")
     set_global(adapter, "ShoulderRadius", f"{SHOULDER_RADIUS}mm")
 
     drive_jobs: list[tuple[str, str]] = []
@@ -260,7 +238,6 @@ def build(adapter) -> dict[str, str]:
     # face; pin_ref carries its reference diameter.
     lower_pts = [
         (0.0, -OUTSIDE_DIA / 2.0),
-        (-SHOULDER_LENGTH, -OUTSIDE_DIA / 2.0),
         (-FACE_WIDTH, -OUTSIDE_DIA / 2.0),
         (-FACE_WIDTH, -BOSS_DIA / 2.0),
         (-PIN_STATION, -BOSS_DIA / 2.0),
@@ -322,17 +299,14 @@ def build(adapter) -> dict[str, str]:
     check(
         "boss end over the lower witness end",
         adapter.add_sketch_constraint(
-            f"{boss_lines[2]}.start", f"{lower[4]}.end", "vertical_points"
+            f"{boss_lines[2]}.start", f"{lower[3]}.end", "vertical_points"
         ),
     )
     anchor_point_to_origin(
         adapter, f"{lower[0]}.start", 0.0, -OUTSIDE_DIA / 2.0, "lower witness start"
     )
     boss.record(None, '"OutsideDia" / 2')
-    for label, point, value in (
-        ("ShoulderLength", f"{lower[0]}.end", SHOULDER_LENGTH),
-        ("FaceWidth", f"{lower[1]}.end", FACE_WIDTH),
-    ):
+    for label, point, value in (("FaceWidth", f"{lower[0]}.end", FACE_WIDTH),):
         dimension_between(
             adapter, f"{lower[0]}.start", point, "horizontal_distance", value,
             f"lower witness {label}",
@@ -340,8 +314,8 @@ def build(adapter) -> dict[str, str]:
         boss.record(label, f'"{label}"')
     dimension_between(
         adapter,
-        f"{lower[2]}.start",
-        f"{lower[2]}.end",
+        f"{lower[1]}.start",
+        f"{lower[1]}.end",
         "vertical_distance",
         (OUTSIDE_DIA - BOSS_DIA) / 2.0,
         "lower witness step to the boss",
@@ -350,7 +324,7 @@ def build(adapter) -> dict[str, str]:
     dimension_between(
         adapter,
         f"{lower[0]}.start",
-        f"{lower[4]}.end",
+        f"{lower[3]}.end",
         "horizontal_distance",
         OVERALL_LENGTH,
         "boss OverallLength",
@@ -358,8 +332,8 @@ def build(adapter) -> dict[str, str]:
     boss.record("OverallLength", '"FaceWidth" + "BossLength"')
     dimension_between(
         adapter,
-        f"{lower[4]}.start",
-        f"{lower[4]}.end",
+        f"{lower[3]}.start",
+        f"{lower[3]}.end",
         "horizontal_distance",
         BOSS_LENGTH - PIN_FROM_BOSS_END,
         "pin station from the boss end",
@@ -374,7 +348,7 @@ def build(adapter) -> dict[str, str]:
     check(
         "pin-hole reference over the pin station",
         adapter.add_sketch_constraint(
-            f"{pin_ref}.center", f"{lower[3]}.end", "vertical_points"
+            f"{pin_ref}.center", f"{lower[2]}.end", "vertical_points"
         ),
     )
     check(
@@ -445,95 +419,6 @@ def build(adapter) -> dict[str, str]:
         + 2.0 * math.pi * spandrel_r * spandrel
     )
     volume = volume_check(adapter, "hub boss", volume + v_boss, 0.01 * v_boss)
-
-    # Turned band (user ruling c'' variant B, 2026-09-30): revolve-cut teeth
-    # north of SHOULDER_LENGTH down to TURNED_DIA to clear inclined T120.
-    # Sketched on Right (local x -> model -Z) so TurnedDia imports beside the
-    # side view (drawing-guidelines.md rule 11); outer extents stay above the boss.
-    band = SketchDims()
-    check("create_sketch turned band", adapter.create_sketch("Right"))
-    set_sketch_direct_db(adapter, True)
-    band_top = OUTSIDE_DIA - TURNED_DIA / 2.0
-    band_pts = [
-        (-SHOULDER_LENGTH, TURNED_DIA / 2.0),
-        (-OVERALL_LENGTH, TURNED_DIA / 2.0),
-        (-OVERALL_LENGTH, band_top),
-        (-SHOULDER_LENGTH, band_top),
-    ]
-    band_lines = add_line_chain(adapter, band_pts)
-    band_axis = check(
-        "turned band axis centerline",
-        adapter.add_centerline(0.0, 0.0, -SHOULDER_LENGTH, 0.0),
-    )
-    set_sketch_direct_db(adapter, False)
-    for i, line in enumerate(band_lines):
-        direction = "horizontal" if i % 2 == 0 else "vertical"
-        check(
-            f"turned band {direction} {line}",
-            adapter.add_sketch_constraint(line, None, direction),
-        )
-    check(
-        "turned band axis at the origin",
-        adapter.add_sketch_constraint(f"{band_axis}.start", "origin", "coincident"),
-    )
-    check(
-        "turned band axis level",
-        adapter.add_sketch_constraint(band_axis, None, "horizontal"),
-    )
-    check(
-        "turned band axis ends under the shoulder",
-        adapter.add_sketch_constraint(
-            f"{band_axis}.end", f"{band_lines[0]}.start", "vertical_points"
-        ),
-    )
-    dimension_between(
-        adapter,
-        f"{band_lines[0]}.start",
-        "origin",
-        "horizontal_distance",
-        SHOULDER_LENGTH,
-        "turned band ShoulderLength",
-    )
-    # Definition only: the printed shoulder length is BossProfile's lower
-    # witness, on the same faced end and global.
-    band.record(None, '"ShoulderLength"')
-    add_diametric_linear_dimension(
-        adapter,
-        band_axis,
-        band_lines[0],
-        (-(SHOULDER_LENGTH + FACE_WIDTH) / 2.0, -(TURNED_DIA / 2.0 + 5.0)),
-        "TurnedDia",
-    )
-    band.record("TurnedDia", '"TurnedDia"')
-    dimension_between(
-        adapter,
-        f"{band_lines[0]}.end",
-        "origin",
-        "horizontal_distance",
-        OVERALL_LENGTH,
-        "turned band far end",
-    )
-    band.record(None, '"FaceWidth" + "BossLength"')
-    dimension_between(
-        adapter,
-        f"{band_lines[1]}.start",
-        f"{band_lines[1]}.end",
-        "vertical_distance",
-        band_top - TURNED_DIA / 2.0,
-        "turned band rise past the tip",
-    )
-    band.record(None, '"OutsideDia" - "TurnedDia"')
-    ensure_fully_defined(adapter, "turned band sketch")
-    check("exit_sketch turned band", adapter.exit_sketch())
-    name_last_feature(adapter, "TurnedBandProfile")
-    drive_jobs += band.apply(adapter, "TurnedBandProfile")
-    check(
-        "revolve-cut turned band",
-        adapter.create_revolve(RevolveParameters(angle=360.0, is_cut=True)),
-    )
-    name_last_feature(adapter, "TurnedBand")
-    v_band = turned_band_volume_mm3()
-    volume = volume_check(adapter, "turned band", volume - v_band, 0.01 * v_band)
 
     # On-axis through bore (define_circle emits only the diameter dimension).
     bore = SketchDims()
@@ -609,15 +494,11 @@ def build(adapter) -> dict[str, str]:
     # Second rebuild tests the #906 silent boss-disappearance mode.
     force_rebuild(adapter)
     assert_boss_present(adapter, "driven crank pinion")
-    # Explicit bands (mm, printed in inches via UNIT): ShoulderLength
-    # (+.000/-.010 for T120 clearance), PinFromBossEnd, and ShoulderRadius MAX.
-    # Bore (.3135 reamer, MHA-DT-11 turned to fit), OutsideDia (.XXX),
-    # TurnedDia (.XXX), FaceWidth (.XX per machinist review r1,
+    # Explicit bands (mm, printed in inches via UNIT): PinFromBossEnd and
+    # ShoulderRadius MAX. Bore (.3135 reamer, MHA-DT-11 turned to fit),
+    # OutsideDia (.XXX), FaceWidth (.XX per machinist review r1,
     # 20261124T110807008Z), and BossDia use title-block/reamer rules (fit audit
-    # 2026-11-23: MHA-DT-10.bore, .outside_dia, .turned_band).
-    set_dimension_bilateral_tolerance(
-        adapter, "BossProfile", "ShoulderLength", *SHOULDER_LENGTH_LIMITS, display_unit=UNIT
-    )
+    # 2026-11-23: MHA-DT-10.bore, .outside_dia).
     set_dimension_symmetric_tolerance(
         adapter,
         "BossProfile",

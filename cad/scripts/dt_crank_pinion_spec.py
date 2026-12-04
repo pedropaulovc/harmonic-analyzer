@@ -201,7 +201,7 @@ FACE_WIDTH = 11.684  # .46: teeth grown north past the 64T row; south face stays
 # FaceWidth is the native GearBlank extrusion at the title block's .XX row
 # (.45-.47; machinist review r1, farm run 20261124T110807008Z, rule 4). Short
 # limit preserves 64T row engagement; long limit retains .0035 backlash, .016
-# root clearance, and 1.67 mm radial clearance from the turned band to T120
+# root clearance, and T120_TIP_RADIAL_WORST from the full tips to T120
 # (checked by crank_mesh_stack and build_dt_drive_train_assembly using actual
 # stock-form profiles across all manufactured/pose corners).
 FACE_WIDTH_BAND = (
@@ -209,32 +209,26 @@ FACE_WIDTH_BAND = (
     -printed_band_mm(2, unit=UNIT),
 )  # (upper, lower) deviations: the .XX row, +/-.01
 FACE_WIDTH_LIMITS = deviations(FACE_WIDTH_BAND)  # (lower, upper)
-# Full-OD shoulder over SHOULDER_LENGTH from the south face (+.000/-.010). The
-# assembly enforces a 0.25 mm T120 clearance floor, axis/fit offsets, and row
-# contact. The toothed south face sets directly off the restored MHA-DT-05
-# north boss face with the assembly step-4 feeler.
+# The toothed south face sets directly off the restored MHA-DT-05 north boss
+# face with the assembly step-4 feeler; the assembly enforces a 0.25 mm T120
+# clearance floor, axis/fit offsets, and row contact.
 SEAT_FEELER_MM = 0.254  # .010, one inch feeler leaf (#3042; 0.25 on the metric set)
 SEAT_GAP_MAX_MM = 1.0
 PINION_BOSS_NORTH_GAP_RANGE = (SEAT_FEELER_MM, SEAT_GAP_MAX_MM)
 
 
-SHOULDER_LENGTH = 8.382  # .33
-SHOULDER_LENGTH_BAND = (0.0, -0.254)  # +.000/-.010
-SHOULDER_LENGTH_LIMITS = deviations(SHOULDER_LENGTH_BAND)
-# North turned band below full blank OD; guards check upper OD against T120 and
-# lower OD over the tooth row.
-TURNED_DIA = 18.542  # .730
-# Title block .XXX band (+/-.005; fit audit 2026-11-23, MHA-DT-10.turned_band).
-TURNED_DIA_TOLERANCE_MM = 0.127
-TURNED_LENGTH = FACE_WIDTH - SHOULDER_LENGTH
-# T120 envelope clearances are verified against exact printed-corner assembly
-# calculations. Finite clearance floors to 0.01; inf means no T120 section
-# reaches the full-tip shoulder envelope (described in words on the sheets).
-T120_SHOULDER_AIR_WORST = math.inf
-# 1.6761 exact (cone swing +0.20 above standard per user ruling 2026-10-10,
-# inch running fits, turned band +/-.005 per fit audit 2026-11-23), floored to
-# 1.67 vs 0.25 clearance floor.
-T120_TURNED_BAND_RADIAL_WORST = 1.67
+# Owner ruling 2026-12-04 (Q61 a), superseding the 2026-09-30 option c''
+# variant B turn-down: the teeth run at the full tip diameter over the whole
+# face, with no turned north band and no banded full-OD shoulder. The band
+# was turned under the T120 rim when the 48DP geometry left it short; since
+# the 24DP crossed crank and the cone swing ruling of 2026-10-10 the T120
+# clears the full tips by T120_TIP_RADIAL_WORST, and the band only cost
+# contact ratio where a third of the 64T row bears on it.
+# Worst-case radial air from the full-OD tips (upper OutsideDia) to T120 over
+# the whole tooth length, at every printed-tolerance, fit-offset and pose
+# corner (build_dt_drive_train_assembly.T120_TIP_RADIAL), floored to 0.01
+# against its 0.25 floor.
+T120_TIP_RADIAL_WORST = 1.41
 # Fit audit 2026-11-23 part 2, B9: MHA-DT-00 checks clearance visually for
 # daylight through one turn (T120_DAYLIGHT_CHECK); no fit-up rework needed.
 
@@ -280,7 +274,7 @@ if BOSS_WALL_WORST < WALL_TARGET_MM:
         f"16T boss worst wall {BOSS_WALL_WORST:.3f} is under the .080 in target"
     )
 
-# Internal lathe corner where the turned band steps down to the boss: single
+# Internal lathe corner where the toothed length steps down to the boss: single
 # limit R.016 MAX (swTolMAX; rules 11 and 16, machinist review of 88d48ad2a7b4).
 # The worst-case 64T tip keeps radial clearance over a full R.016 ring around
 # the boss, and the form cutter runs out through it (TOOTH_RUNOUT_NOTE holds).
@@ -291,8 +285,8 @@ SHOULDER_RADIUS_TOL_TYPE = 6  # swTolType_e.swTolMAX: prints "R.016 MAX"
 SHOULDER_RADIUS_PLACES = 3
 if not prints_exactly(SHOULDER_RADIUS, SHOULDER_RADIUS_PLACES):
     raise AssertionError("the shoulder radius must print exactly at its places")
-if BOSS_DIA / 2.0 + SHOULDER_RADIUS >= (TURNED_DIA - TURNED_DIA_TOLERANCE_MM) / 2.0:
-    raise AssertionError("the shoulder radius must end on the turned band's face")
+if BOSS_DIA / 2.0 + SHOULDER_RADIUS >= (OUTSIDE_DIA - OUTSIDE_DIA_TOLERANCE_MM) / 2.0:
+    raise AssertionError("the shoulder radius must end on the toothed face")
 
 # Retention pin: 1/8 in drill-rod straight pin through boss and crankshaft,
 # match-drilled at assembly. Governed by light drive fit to the actual pin
@@ -317,8 +311,6 @@ PIN_STATION_LAYOUT_ALLOWANCE_MM = 0.254
 OVERALL_LENGTH_PLACES = 2
 SHAFT_LENGTH_PLACES = 2  # dt_crankshaft_spec prints its Depth here
 FACE_WIDTH_PLACES = 2
-SHOULDER_LENGTH_PLACES = FACE_WIDTH_PLACES  # stated like FaceWidth
-TURNED_DIA_PLACES = 3  # stated like the OutsideDia it cuts into
 OVERALL_LENGTH_GRADE_MM = printed_band_mm(OVERALL_LENGTH_PLACES, unit=UNIT)
 # W15 sizes the boss for a face accepted anywhere in the .XX row, the row
 # the face prints at.
@@ -358,21 +350,9 @@ OVERALL_LENGTH = round(FACE_WIDTH + BOSS_LENGTH, 9)
 for _name, _value, _places in (
     ("FACE_WIDTH", FACE_WIDTH, FACE_WIDTH_PLACES),
     ("OVERALL_LENGTH", OVERALL_LENGTH, OVERALL_LENGTH_PLACES),
-    ("SHOULDER_LENGTH", SHOULDER_LENGTH, SHOULDER_LENGTH_PLACES),
-    ("TURNED_DIA", TURNED_DIA, TURNED_DIA_PLACES),
 ):
     if not prints_exactly(_value, _places):
         raise AssertionError(f"{_name} {_value!r} does not print exactly at {_places} places")
-# The turned band is a real band of stub teeth at every accepted size: the
-# shoulder ends short of the tooth end, and the turned diameter stays above
-# the root (where the boss is) and below the tip.
-if SHOULDER_LENGTH + SHOULDER_LENGTH_LIMITS[1] >= FACE_WIDTH + FACE_WIDTH_LIMITS[0]:
-    raise AssertionError("the 16T full-OD shoulder reaches the tooth end")
-if not (
-    BOSS_DIA < TURNED_DIA - TURNED_DIA_TOLERANCE_MM
-    and TURNED_DIA + TURNED_DIA_TOLERANCE_MM < OUTSIDE_DIA - OUTSIDE_DIA_TOLERANCE_MM
-):
-    raise AssertionError("the 16T turned band must lie between the root and the tip")
 PIN_STATION = FACE_WIDTH + BOSS_LENGTH / 2.0
 PIN_AXIAL_LIGAMENT_WORST = pin_axial_ligament_worst(BOSS_LENGTH)
 if PIN_AXIAL_LIGAMENT_WORST < PIN_EDGE_MIN_WORST - 1e-9:
@@ -538,13 +518,12 @@ SURFACE_FINISHES: tuple[SurfaceFinishControl, ...] = ()
 # union across per-view keep maps.
 #
 # BossProfile is a Right-plane revolve with construction witnesses that owns
-# all side-view turned diameters and lengths except TurnedDia: BossDia,
-# OverallLength, and ShoulderRadius drive the revolve; OutsideDia, BoreDia,
-# FaceWidth, ShoulderLength, PinHoleDia, and PinFromBossEnd are equation-driven
-# reference dimensions (drawing-simplicity-policy.md; rule 11). Length
-# witnesses sit along the lower section outline so extension lines stay out of
-# the hatch and bore (machinist review r1 of #1652). TurnedBandProfile is the
-# Right-plane revolve cut turning the north teeth down.
+# all side-view turned diameters and lengths: BossDia, OverallLength, and
+# ShoulderRadius drive the revolve; OutsideDia, BoreDia, FaceWidth,
+# PinHoleDia, and PinFromBossEnd are equation-driven reference dimensions
+# (drawing-simplicity-policy.md; rule 11). Length witnesses sit along the
+# lower section outline so extension lines stay out of the hatch and bore
+# (machinist review r1 of #1652).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BossProfile": {
         "OutsideDia",
@@ -552,12 +531,10 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "BossDia",
         "OverallLength",
         "FaceWidth",
-        "ShoulderLength",
         "PinHoleDia",
         "PinFromBossEnd",
         "ShoulderRadius",
     },
-    "TurnedBandProfile": {"TurnedDia"},
 }
 
 # Model-authored decimal places (drawing-simplicity-policy.md):
@@ -565,10 +542,10 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # verifies GetPrimaryPrecision2() on import.
 # Inch sheet (#290):
 # - 4 places: BoreDia (.3135 reamer, no band).
-# - 3 places: OutsideDia (.XXX), TurnedDia (.XXX), PinHoleDia (REF),
-#   PinFromBossEnd, ShoulderRadius (R.016 MAX).
+# - 3 places: OutsideDia (.XXX), PinHoleDia (REF), PinFromBossEnd,
+#   ShoulderRadius (R.016 MAX).
 # - 2 places: FaceWidth (.XX, assembly checks 64T overlap and T120 clearance),
-#   ShoulderLength (banded), BossDia (.XX), OverallLength (.XX, W15 boss).
+#   BossDia (.XX), OverallLength (.XX, W15 boss).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BossProfile": {
         "OutsideDia": OUTSIDE_DIA_PLACES,
@@ -576,12 +553,10 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "BossDia": BOSS_DIA_PLACES,
         "OverallLength": OVERALL_LENGTH_PLACES,
         "FaceWidth": FACE_WIDTH_PLACES,
-        "ShoulderLength": SHOULDER_LENGTH_PLACES,
         "PinHoleDia": PIN_HOLE_DIA_PLACES,
         "PinFromBossEnd": PIN_FROM_BOSS_END_PLACES,
         "ShoulderRadius": SHOULDER_RADIUS_PLACES,
     },
-    "TurnedBandProfile": {"TurnedDia": TURNED_DIA_PLACES},
 }
 
 # Flat precision map read back off the sheet; ensures unique names across
@@ -602,13 +577,11 @@ for _feature, _dimensions in DRAWING_PRECISION.items():
             f"{_feature}: precision authored for unmarked dimensions {_unmarked}"
         )
 
-# Section A-A cuts through a tooth, making the turned band look like a solid
-# ring that stops the tooth spaces (machinist review of stack build). The note
-# clarifies that spaces run full face width and cutter runout onto the
-# root-diameter boss (BOSS_DIA = ROOT_DIA_MIN) is acceptable.
-TOOTH_RUNOUT_NOTE = (
-    "TEETH RUN FULL LENGTH THROUGH THE TURNED BAND; CUTTER RUNOUT INTO BOSS OK."
-)
+# Section A-A cuts through a tooth, making the toothed length look like a
+# solid ring that stops the tooth spaces (machinist review of stack build).
+# The note clarifies that spaces run full face width and cutter runout onto
+# the root-diameter boss (BOSS_DIA = ROOT_DIA_MIN) is acceptable.
+TOOTH_RUNOUT_NOTE = "TEETH: FULL LENGTH; CUTTER RUNOUT INTO BOSS OK."
 if not BOSS_DIA <= ROOT_DIA_MIN:
     raise AssertionError("the 16T boss must be turned to the root for the cutter runout")
 DRAWING_NOTES = TOOTH_RUNOUT_NOTE

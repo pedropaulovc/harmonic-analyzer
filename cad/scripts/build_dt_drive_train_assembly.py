@@ -1120,10 +1120,6 @@ from dt_crank_pinion_spec import (  # noqa: E402
     DRAWING_PRECISION_BY_NAME as PINION_DRAWING_PRECISION,
     OUTSIDE_DIA as PINION_OUTSIDE_DIA,
     OUTSIDE_DIA_TOLERANCE_MM as PINION_OUTSIDE_DIA_TOLERANCE,
-    SHOULDER_LENGTH as PINION_SHOULDER_LENGTH,
-    SHOULDER_LENGTH_LIMITS as PINION_SHOULDER_LIMITS,
-    TURNED_DIA as PINION_TURNED_DIA,
-    TURNED_DIA_TOLERANCE_MM as PINION_TURNED_DIA_TOLERANCE,
 )
 from gear_seat_fit import GEAR_SEAT_CLEARANCE  # noqa: E402
 
@@ -1131,10 +1127,6 @@ from gear_seat_fit import GEAR_SEAT_CLEARANCE  # noqa: E402
 # (crank +Z, cone +station), or up for the crank height.
 _PINION_FACE_BAND = printed_deviations(
     PINION_FACE, PINION_FACE_WIDTH_PLACES, PINION_FACE_LIMITS, unit=PINION_UNIT
-)
-_PINION_SHOULDER_BAND = printed_deviations(
-    PINION_SHOULDER_LENGTH, PINION_DRAWING_PRECISION["ShoulderLength"], PINION_SHOULDER_LIMITS,
-    unit=PINION_UNIT,
 )
 _PINION_TIP_RADIUS_BAND = tuple(
     d / 2.0
@@ -1145,13 +1137,6 @@ _PINION_TIP_RADIUS_BAND = tuple(
         unit=PINION_UNIT,
     )
 )
-_PINION_TURNED_DIA_BAND = printed_deviations(
-    PINION_TURNED_DIA,
-    PINION_DRAWING_PRECISION["TurnedDia"],
-    (-PINION_TURNED_DIA_TOLERANCE, PINION_TURNED_DIA_TOLERANCE),
-    unit=PINION_UNIT,
-)
-_PINION_TURNED_RADIUS_UP = _PINION_TURNED_DIA_BAND[1] / 2.0
 _BOSS_NORTH_BAND = printed_deviations(
     POST_CRANK_BOSS_NORTH_FACE, POST_DRAWING_PRECISION["CrankBossStartZ"], unit=POST_UNIT
 )
@@ -1227,7 +1212,7 @@ T120_POSE_TERMS = {
         PINION_BORE_DIAMETRAL_CLEARANCE[1] / 2.0,
         _PINION_COCK * _PINION_TIP_R_MAX,
     ),
-    # TurnedDia and OutsideDia are turned on the bore: use 0.05 TIR (half as eccentricity).
+    # OutsideDia is turned on the bore: use 0.05 TIR (half as eccentricity).
     "16T runout to the bore": (CRANK_MESH_TOOTH_RUNOUT_TIR / 2.0, 0.0),
     "post crank-bore angle": (
         (CRANK_MESH_LEVER + _BAND_END_PAST_MESH) * _POST_ANGLE,
@@ -1323,36 +1308,6 @@ def _convex_min_where(f, constraints, lo: np.ndarray, hi: np.ndarray) -> np.ndar
     return np.where(feasible, value, np.inf)
 
 
-def _t120_lowest(south: np.ndarray, dy: np.ndarray, reach: float) -> np.ndarray:
-    """Lowest machine Z of T120 within ``reach`` of the crank axis per corner
-    (``inf`` when out of reach)."""
-    north = south + CONE_FACE + _T120_NORTH_BAND[0]
-    above = Y_CRANK + dy - Y_DRIVE
-
-    def across(p: np.ndarray) -> np.ndarray:
-        half = np.sqrt(np.maximum(reach**2 - (p - _T120_CRANK_P) ** 2, 0.0))
-        return np.clip(0.0, above - half, above + half)
-
-    def span(p: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        q = np.sqrt(np.maximum(_TIP120**2 - across(p) ** 2, 0.0))
-        low = np.maximum((south - p * SIN_I) / COS_I, (p * COS_I - q) / SIN_I)
-        high = np.minimum((north - p * SIN_I) / COS_I, (p * COS_I + q) / SIN_I)
-        return low, high
-
-    def in_tip(p: np.ndarray) -> np.ndarray:
-        return np.abs(across(p)) - _TIP120
-
-    def in_faces(p: np.ndarray) -> np.ndarray:
-        low, high = span(p)
-        return low - high
-
-    centre = np.full_like(south, _T120_CRANK_P)
-    w = _convex_min_where(
-        lambda p: span(p)[0], (in_tip, in_faces), centre - reach, centre + reach
-    )
-    return _T120_ORIGIN[2] + w
-
-
 def _t120_nearest(
     south: np.ndarray, dy: np.ndarray, z_low: float, z_high: float, tip: float = _TIP120
 ) -> np.ndarray:
@@ -1410,66 +1365,50 @@ def _cone_corners(
     return corners[:, 0], corners[:, 1]
 
 
-def pinion_t120_clearances(
+def pinion_t120_tip_radial(
     *,
-    shoulder_length: float | None = PINION_SHOULDER_LENGTH,
-    turned_dia: float = PINION_TURNED_DIA,
+    tip_dia: float | None = None,
     face: float = PINION_FACE,
     pose_radial: float = T120_POSE_RADIAL,
     pose_axial: float = T120_POSE_AXIAL,
     end_plays: tuple[float, ...] = PINION_END_PLAY,
     cone_floats: tuple[float, ...] = _CONE_FLOATS,
     crank_heights: tuple[float, ...] = _CRANK_HEIGHT_BAND,
-) -> dict[str, float]:
-    """Worst-case 16T-to-T120 clearances across all printed tolerance corners.
-
-    Returns ``shoulder air`` (axial air above the full-OD shoulder) and
-    ``turned band radial`` (radial air outside the turned north band).
-    Passing ``shoulder_length=None`` models full-OD teeth to the north end.
-    """
-    tip_r = R16 + ADD16 + max(_PINION_TIP_RADIUS_BAND)
-    turned_r = turned_dia / 2.0 + _PINION_TURNED_RADIUS_UP
-    shoulders, ends = [], []
+) -> float:
+    """Worst-case radial air from the 16T's tips to T120 across all printed
+    tolerance corners, over the whole toothed length (owner ruling
+    2026-12-04, Q61 a: full tips, no turned band). ``tip_dia`` overrides the
+    upper printed tip diameter."""
+    tip_r = _PINION_TIP_R_MAX if tip_dia is None else tip_dia / 2.0
+    souths, ends = [], []
     for b1, play, d_face in itertools.product(
         _BOSS_NORTH_BAND, end_plays, _PINION_FACE_BAND
     ):
         south = _POST_BOSS_NORTH + b1 + PINION_SEAT_FEELER + play
-        end = south + face + d_face
-        ends.append(end)
-        if shoulder_length is None:
-            shoulders.append(end)
-        else:
-            shoulders.extend(
-                min(south + shoulder_length + d_shoulder, end)
-                for d_shoulder in _PINION_SHOULDER_BAND
-            )
+        souths.append(south)
+        ends.append(south + face + d_face)
     shift, dy = _cone_corners(cone_floats, crank_heights)
-    t120_south = _T120_SOUTH_FACE_STATION + shift
-    air = (
-        float(_t120_lowest(t120_south, dy, tip_r + pose_radial).min())
-        - pose_axial
-        - max(shoulders)
-    )
-    if shoulder_length is None:
-        return {"shoulder air": air, "turned band radial": math.inf}
     nearest = float(
         _t120_nearest(
-            t120_south, dy, min(shoulders) - pose_axial, max(ends) + pose_axial
+            _T120_SOUTH_FACE_STATION + shift,
+            dy,
+            min(souths) - pose_axial,
+            max(ends) + pose_axial,
         ).min()
     )
     if nearest >= _T120_REACH:
-        raise AssertionError(
-            "T120's nearest point to the turned band lies beyond the searched reach"
-        )
-    return {"shoulder air": air, "turned band radial": nearest - pose_radial - turned_r}
+        raise AssertionError("T120's nearest point to the 16T lies beyond the searched reach")
+    return nearest - pose_radial - tip_r
 
 
-PINION_T120_CLEARANCES = pinion_t120_clearances()
-T120_SHOULDER_AIR = PINION_T120_CLEARANCES["shoulder air"]
-T120_TURNED_BAND_RADIAL = PINION_T120_CLEARANCES["turned band radial"]
-T120_PINION_AIR_FLOOR = 0.25
-T120_TURNED_BAND_RADIAL_FLOOR = 0.25
-PINION_T120_CONCENTRIC = pinion_t120_clearances(pose_radial=0.0, pose_axial=0.0)
+T120_TIP_RADIAL = pinion_t120_tip_radial()
+T120_TIP_RADIAL_FLOOR = 0.25
+T120_TIP_RADIAL_CONCENTRIC = pinion_t120_tip_radial(pose_radial=0.0, pose_axial=0.0)
+if T120_TIP_RADIAL < T120_TIP_RADIAL_FLOOR:
+    raise AssertionError(
+        f"16T tips to T120 {T120_TIP_RADIAL:.4f} mm at print worst, under the "
+        f"{T120_TIP_RADIAL_FLOOR:.2f} mm floor"
+    )
 
 # Proud crankshaft end vs inclined cone stack (owner ruling D1, 2026-10-15):
 # check radial clearance of the max-diameter Ø9 seat against all 20 stacked
@@ -3103,12 +3042,9 @@ def build(adapter) -> dict[str, str]:
     )
     _telemetry.info(
         f"16T/boss north-face feeler {_BOSS_NORTH_GAP:.4f} mm; "
-        f"16T/T120 shoulder air {PINION_T120_CONCENTRIC['shoulder air']:.4f} >= "
-        f"{T120_PINION_AIR_FLOOR:.2f} mm, turned band radial "
-        f"{PINION_T120_CONCENTRIC['turned band radial']:.4f} >= "
-        f"{T120_TURNED_BAND_RADIAL_FLOOR:.2f} mm on the nominal axes; at the worst fit "
-        f"offsets and poses {T120_SHOULDER_AIR:.4f} "
-        f"and {T120_TURNED_BAND_RADIAL:.4f} mm, checked at fit-up by a look for daylight"
+        f"16T tips/T120 radial {T120_TIP_RADIAL_CONCENTRIC:.4f} mm on the nominal axes, "
+        f"{T120_TIP_RADIAL:.4f} >= {T120_TIP_RADIAL_FLOOR:.2f} mm at the worst fit offsets "
+        "and poses, checked at fit-up by a look for daylight"
     )
     _telemetry.info(
         f"16T covers {CRANK_ROW_ENGAGEMENT_FRACTION_WORST:.2%} of the 64T tooth row at worst "

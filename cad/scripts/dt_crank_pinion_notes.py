@@ -38,13 +38,14 @@ PIN_HOLE_CALLOUT = "\n".join(
     )
 )
 # Three short lines (drawing-guidelines.md rule 7). Note 1 names the two
-# mates the tip diameter, the turned band and the banded shoulder and
-# face-width lengths serve, once (rule 4: a mate serving several features is
-# named once): their short limits keep full tips in the 64T mesh, their long
-# ones the 120T gear's clearance (build_dt_drive_train_assembly proves both).
-# The turned band's fit-up note is gone (fit audit 2026-11-23 part 2, B9: the
-# band keeps 1.67 mm to T120 at print worst, so MHA-DT-00 looks for daylight
-# and no assembly cut remains to permit). Note 2 names the mate made to the
+# mates the tip diameter and the face-width length serve, once (rule 4: a
+# mate serving several features is named once): their short limits keep full
+# tips in the 64T mesh, their long ones the 120T gear's clearance
+# (build_dt_drive_train_assembly proves both). No fit-up note (fit audit
+# 2026-11-23 part 2, B9; owner ruling 2026-12-04, Q61 a: the full tips keep
+# dt_crank_pinion_spec.T120_TIP_RADIAL_WORST to T120 at print worst, so
+# MHA-DT-00 looks for daylight and no assembly cut remains to permit). Note 2
+# names the mate made to the
 # reamed bore, which carries the fit's acceptance on its own sheet (fit audit
 # 2026-11-23, MHA-DT-10.bore: the acceptance prints once, on the member made
 # last); the bore slides onto the crankshaft to its seat feeler and is then
@@ -82,15 +83,14 @@ MATE_ROW = (
     "MATES WITH",
     f"CRANK DRIVE GEAR {spec.MESH_GEAR_NUMBER}, 64T; TURNS FREE BY HAND (REF)",
 )
-# Section A-A cuts through a tooth, so the band reads as a solid ring and the
-# spaces seem to stop against it (machinist review of the stack build). They
-# do not: the band is the teeth turned down, and the spaces run the whole face
-# width out over the boss, turned to the root (BOSS_DIA = ROOT_DIA_MIN), which
-# is where the form cutter runs out. The boss's .X band allows it above the
-# root, so a cutter mark on the boss is permitted, not a reject. A tooth fact,
-# so it reads with the teeth, as the tooth edges do. Short enough to end
-# clear of the Ø.743 callout (fan-out r1 printed its OK under the Ø).
-TOOTH_RUNOUT = "FULL LENGTH OF TURNED BAND; CUTTER RUNOUT INTO BOSS OK"
+# Section A-A cuts through a tooth, so the toothed length reads as a solid
+# ring and the spaces seem to stop against it (machinist review of the stack
+# build). They do not: the spaces run the whole face width out over the boss,
+# turned to the root (BOSS_DIA = ROOT_DIA_MIN), which is where the form cutter
+# runs out. The boss's .X band allows it above the root, so a cutter mark on
+# the boss is permitted, not a reject. A tooth fact, so it reads with the
+# teeth, as the tooth edges do (owner ruling 2026-12-04, Q61 a: this wording).
+TOOTH_RUNOUT = "FULL LENGTH; CUTTER RUNOUT INTO BOSS OK"
 
 # The spur's normal and transverse sections coincide. Its physical tooth
 # count selects a different stock cutter from the inclined mate's virtual count.

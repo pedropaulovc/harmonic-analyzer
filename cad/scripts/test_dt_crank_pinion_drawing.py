@@ -55,8 +55,6 @@ def test_spec_is_the_single_source_of_the_marked_dimension_set() -> None:
         "BoreDia",
         "BossDia",
         "OverallLength",
-        "ShoulderLength",
-        "TurnedDia",
         "PinHoleDia",
         "PinFromBossEnd",
         "ShoulderRadius",
@@ -71,8 +69,7 @@ def test_spec_is_the_single_source_of_the_marked_dimension_set() -> None:
     # dimension-free.
     assert drawing.FRONT_KEEP == {}
     assert set(drawing.RIGHT_KEEP) == _printed
-    assert spec.DRAWING_DIMENSIONS["BossProfile"] == _printed - {"TurnedDia"}
-    assert spec.DRAWING_DIMENSIONS["TurnedBandProfile"] == {"TurnedDia"}
+    assert spec.DRAWING_DIMENSIONS == {"BossProfile": _printed}
 
 
 def test_the_blank_sizes_are_native_model_dimensions() -> None:
@@ -109,12 +106,12 @@ def test_precision_is_authored_on_the_part_and_only_read_by_the_sheet() -> None:
 def test_tooth_face_shoulder_prints_a_native_single_limit_radius() -> None:
     # Rules 11 and 16 (machinist review of 88d48ad2a7b4): the internal
     # shoulder at the tooth face prints "R0.4 MAX" (the model's own value
-    # is the limit, swTolMAX, down to sharp), and the arc ends on the turned
-    # band's face at its small limit.
+    # is the limit, swTolMAX, down to sharp), and the arc ends on the toothed
+    # face below the tips' small limit.
     assert spec.SHOULDER_RADIUS_BAND == (0.0, -spec.SHOULDER_RADIUS)
     assert spec.SHOULDER_RADIUS_TOL_TYPE == 6
     assert spec.BOSS_DIA / 2.0 + spec.SHOULDER_RADIUS < (
-        spec.TURNED_DIA - spec.TURNED_DIA_TOLERANCE_MM
+        spec.OUTSIDE_DIA - spec.OUTSIDE_DIA_TOLERANCE_MM
     ) / 2.0
     assert drawing.SHOULDER_RADIUS_TOL_TYPE == spec.SHOULDER_RADIUS_TOL_TYPE
     # Tighter than the title block's inside corners, so it names the
@@ -134,14 +131,6 @@ def test_grown_teeth_keep_the_south_seat_and_boss_length() -> None:
     assert spec.pin_axial_ligament_worst(spec.BOSS_LENGTH - step) < spec.PIN_EDGE_MIN_WORST
     assert spec.OVERALL_LENGTH == pytest.approx(spec.FACE_WIDTH + spec.BOSS_LENGTH)
     assert spec.PIN_STATION == pytest.approx(spec.FACE_WIDTH + spec.BOSS_LENGTH / 2.0)
-    # The turned band is a real band at every accepted size.
-    shoulder_long = spec.SHOULDER_LENGTH + spec.SHOULDER_LENGTH_LIMITS[1]
-    assert shoulder_long < spec.FACE_WIDTH + spec.FACE_WIDTH_LIMITS[0]
-    assert spec.BOSS_DIA < spec.TURNED_DIA - spec.TURNED_DIA_TOLERANCE_MM
-    assert (
-        spec.TURNED_DIA + spec.TURNED_DIA_TOLERANCE_MM
-        < spec.OUTSIDE_DIA - spec.OUTSIDE_DIA_TOLERANCE_MM
-    )
 
 
 def test_face_width_takes_the_title_block_row_and_the_mesh_still_closes() -> None:
@@ -155,7 +144,7 @@ def test_face_width_takes_the_title_block_row_and_the_mesh_still_closes() -> Non
     assert spec.FACE_WIDTH + spec.FACE_WIDTH_LIMITS[0] == pytest.approx(0.45 * 25.4)
     mesh = crank_mesh_stack.standard_check()
     assert mesh.backlash_min_mm > 0.0 and mesh.root_clearance_min_mm > 0.25
-    assert spec.T120_TURNED_BAND_RADIAL_WORST >= 0.25
+    assert spec.T120_TIP_RADIAL_WORST >= 0.25
     register = Path(__file__).resolve().parents[1] / "config" / "necessity"
     text = (register / "dt-crank-pinion.yaml").read_text(encoding="utf-8")
     assert "face width" not in text.split("necessity:", 1)[1]
@@ -301,16 +290,14 @@ def test_callouts_link_the_numbered_note_that_names_their_mate() -> None:
     assert set(callouts) == {
         "BoreDia",
         "OutsideDia",
-        "TurnedDia",
-        "ShoulderLength",
         "FaceWidth",
         "PinHoleDia",
         "ShoulderRadius",
     }
     mesh_link = f"SEE NOTE {notes.MESH_NOTE_NUMBER}"
-    # Fit audit part 2, B9: the turned band links note 1 (its T120 clearance);
-    # its fit-up note is gone with the feeler check.
-    for name in ("OutsideDia", "TurnedDia", "ShoulderLength", "FaceWidth"):
+    # Fit audit part 2, B9: the tips and the face link note 1 (the 64T mesh
+    # and the T120 clearance); no fit-up note remains.
+    for name in ("OutsideDia", "FaceWidth"):
         assert callouts[name] == mesh_link, name
     assert not hasattr(notes, "TURNED_DIA_NOTE_NUMBER")
     assert spec.BORE_PROCESS_CALLOUT == "REAM THRU"
@@ -470,28 +457,21 @@ def test_dimension_text_lands_clear_of_the_views_and_the_title_block() -> None:
     assert boss_x < drawing.ISO_CENTER[0] - half_od - 0.010
     assert boss_y == pytest.approx(drawing.RIGHT_CENTER[1])
     # The bore and tip diameters stand outside the toothed face, clear of the
-    # end view, stepped upward; the turned diameter's line rises inside its
-    # band past both to the highest row, so no dimension line runs through
-    # another diameter's text (the r4 crossing of the Ø18.55 line).
+    # end view, stepped upward, so no dimension line runs through another
+    # diameter's text.
     bore_x, bore_y = drawing.RIGHT_KEEP["BoreDia"]
     outside_x, outside_y = drawing.RIGHT_KEEP["OutsideDia"]
-    turned_x, turned_y = drawing.RIGHT_KEEP["TurnedDia"]
     assert drawing.FRONT_CENTER[0] + half_od < bore_x < outside_x < face_x
-    assert top < bore_y < outside_y - 0.010 < turned_y - 0.030
-    assert drawing._side_x(spec.SHOULDER_LENGTH) < turned_x < drawing._side_x(spec.FACE_WIDTH)
+    assert top < bore_y < outside_y - 0.010
     # Lengths below the view, baseline-stacked from the south face, shortest
-    # innermost. The banded two carry stack callouts outside their spans on
-    # opposite sides (r2 of #1652: stacked on one side, the 8.5 line struck
-    # the 11.6's limits); the pin station sits on the first row in its span.
-    for name in ("ShoulderLength", "FaceWidth", "OverallLength", "PinFromBossEnd"):
+    # innermost; the pin station sits on the first row in its span.
+    for name in ("FaceWidth", "OverallLength", "PinFromBossEnd"):
         assert drawing.RIGHT_KEEP[name][1] < drawing.RIGHT_CENTER[1] - half_od, name
     assert (
         drawing.RIGHT_KEEP["PinFromBossEnd"][1]
-        > drawing.RIGHT_KEEP["ShoulderLength"][1]
         > drawing.RIGHT_KEEP["FaceWidth"][1]
         > drawing.RIGHT_KEEP["OverallLength"][1]
     )
-    assert drawing.RIGHT_KEEP["ShoulderLength"][0] < face_x - 0.020
     assert drawing.RIGHT_KEEP["FaceWidth"][0] > drawing._side_x(spec.OVERALL_LENGTH) + 0.025
     pin_x, _pin_y = drawing.RIGHT_KEEP["PinFromBossEnd"]
     assert pin_x > drawing._side_x(spec.OVERALL_LENGTH)
@@ -508,15 +488,15 @@ def test_dimension_text_lands_clear_of_the_views_and_the_title_block() -> None:
         return hole_x + (attach_x - hole_x) * (y - hole_y) / (attach_y - hole_y)
 
     assert pin_line_x(boss_top) < drawing._side_x(spec.OVERALL_LENGTH) - 0.002
-    assert text_y > turned_y - 0.001 and text_x > turned_x + 0.050
-    # The shoulder radius's text and shoulder stand between the turned
-    # diameter's line and the pin hole's line; its elbow is up-right of the
+    assert text_y > outside_y
+    # The shoulder radius's text and shoulder stand between the tip
+    # diameter's text and the pin hole's line; its elbow is up-right of the
     # arc's centre so the leader lands on the arc.
     elbow_x, elbow_y = drawing.SHOULDER_RADIUS_ELBOW
     radius_x, radius_y = drawing.RIGHT_KEEP["ShoulderRadius"]
     centre_x, centre_y = drawing.SHOULDER_ARC_CENTRE
     assert centre_x < elbow_x and centre_y < elbow_y
-    assert turned_x + 0.005 < elbow_x
+    assert face_x < elbow_x
     text_right = radius_x + drawing.SHOULDER_RADIUS_TEXT_HALF_WIDTH
     shoulder_right = text_right + drawing.SHOULDER_RADIUS_OVERRUN
     assert elbow_x < radius_x - drawing.SHOULDER_RADIUS_TEXT_HALF_WIDTH
@@ -609,9 +589,7 @@ def test_w15_boss_walls_the_pin_and_the_shaft_end_stands_proud_at_every_limit() 
     import dt_feeler_leaves
 
     assert dt_feeler_leaves.leaf_stack(spec.SEAT_FEELER_MM) == (spec.SEAT_FEELER_MM,)
-    concentric = bdt.PINION_T120_CONCENTRIC
-    assert concentric["shoulder air"] >= bdt.T120_PINION_AIR_FLOOR
-    assert concentric["turned band radial"] >= bdt.T120_TURNED_BAND_RADIAL_FLOOR
+    assert bdt.T120_TIP_RADIAL_CONCENTRIC >= bdt.T120_TIP_RADIAL_FLOOR
     assert bdt.CRANK_ROW_ENGAGEMENT_FRACTION_WORST >= bdt.CRANK_ROW_ENGAGEMENT_FLOOR
 
 
@@ -661,56 +639,26 @@ def test_boss_gate_face_is_the_outboard_stub_not_a_gap_floor() -> None:
     assert spec.FACE_WIDTH < part.BOSS_GATE_FACE.contains_z_mm < spec.OVERALL_LENGTH
 
 
-def test_turned_band_clears_t120_and_each_negative_control_flips() -> None:
-    # Printed end-play and cone-float corners retain each current floor.
-    # A missing shoulder section cannot be made present by length alone;
-    # negative controls must first reach a real T120 section.
+def test_full_tips_clear_t120_and_a_bigger_tip_flips() -> None:
+    # Owner ruling 2026-12-04 (Q61 a): the teeth run at the full tip
+    # diameter over the whole face. Printed end-play and cone-float corners
+    # keep the radial floor; a tip grown by the measured margin breaks it.
     import build_dt_drive_train_assembly as bdt
 
-    def nominal_axes(**geometry) -> dict[str, float]:
-        return bdt.pinion_t120_clearances(pose_radial=0.0, pose_axial=0.0, **geometry)
+    def nominal_axes(**geometry) -> float:
+        return bdt.pinion_t120_tip_radial(pose_radial=0.0, pose_axial=0.0, **geometry)
 
     clear = nominal_axes()
-    assert clear == bdt.PINION_T120_CONCENTRIC
-    assert clear["shoulder air"] >= bdt.T120_PINION_AIR_FLOOR
-    assert clear["turned band radial"] >= bdt.T120_TURNED_BAND_RADIAL_FLOOR
+    assert clear == bdt.T120_TIP_RADIAL_CONCENTRIC
+    assert clear >= bdt.T120_TIP_RADIAL_FLOOR
     assert bdt.CRANK_ROW_ENGAGEMENT_FRACTION_WORST >= bdt.CRANK_ROW_ENGAGEMENT_FLOOR
-    # Increasing the turned radius consumes the measured radial margin.
+    tip_max = 2.0 * bdt._PINION_TIP_R_MAX
     oversize = nominal_axes(
-        turned_dia=spec.TURNED_DIA
-        + 2.0 * (clear["turned band radial"] - bdt.T120_TURNED_BAND_RADIAL_FLOOR + 0.01)
+        tip_dia=tip_max + 2.0 * (clear - bdt.T120_TIP_RADIAL_FLOOR + 0.01)
     )
-    assert oversize["turned band radial"] < bdt.T120_TURNED_BAND_RADIAL_FLOOR
-    longer = nominal_axes(shoulder_length=spec.FACE_WIDTH)
-    no_band = nominal_axes(shoulder_length=None)
-    if clear["shoulder air"] == math.inf:
-        assert longer["shoulder air"] == no_band["shoulder air"] == math.inf
-    else:
-        assert longer["shoulder air"] <= clear["shoulder air"]
-        assert no_band["shoulder air"] <= longer["shoulder air"]
-    # Enclose actual south-face rim points at every printed corner, then
-    # consume the resulting finite axial air. This is a real section-domain
-    # negative control, not a fictitious length transition through infinity.
-    shifts, heights = bdt._cone_corners(bdt._CONE_FLOATS, bdt._CRANK_HEIGHT_BAND)
-    section_reach = max(
-        math.hypot(
-            bdt.cone_station(bdt._T120_SOUTH_FACE_STATION + shift)[0] - bdt.X_CRANK,
-            bdt.Y_DRIVE - (bdt.Y_CRANK + height),
-        )
-        for shift, height in zip(shifts, heights, strict=True)
-    ) + bdt._TIP120
-    closing_radial_pose = (
-        section_reach - bdt._PINION_TIP_R_MAX + bdt.T120_PINION_AIR_FLOOR
-    )
-    reached = bdt.pinion_t120_clearances(
-        pose_radial=closing_radial_pose, pose_axial=0.0
-    )
-    assert math.isfinite(reached["shoulder air"])
-    closed = bdt.pinion_t120_clearances(
-        pose_radial=closing_radial_pose,
-        pose_axial=max(reached["shoulder air"], 0.0),
-    )
-    assert closed["shoulder air"] < bdt.T120_PINION_AIR_FLOOR
+    assert oversize < bdt.T120_TIP_RADIAL_FLOOR
+    # A shorter face never brings T120 nearer: the window only shrinks.
+    assert nominal_axes(face=spec.FACE_WIDTH / 2.0) >= clear
 
 
 def test_64t_pitch_cylinder_slice_law_is_only_a_physical_frame_construction() -> None:
@@ -801,99 +749,39 @@ def test_t120_radial_carries_every_fit_offset_and_axis_pose() -> None:
     budget = crank_side + cone_radial + cone_axial * sin_i
     assert bdt.T120_POSE_RADIAL >= budget - 1e-9
 
-    def concentric(turned_dia: float) -> float:
-        return bdt.pinion_t120_clearances(
-            turned_dia=turned_dia, pose_radial=0.0, pose_axial=0.0
-        )["turned band radial"]
+    def concentric(tip_dia: float) -> float:
+        return bdt.pinion_t120_tip_radial(tip_dia=tip_dia, pose_radial=0.0, pose_axial=0.0)
 
-    floor = bdt.T120_TURNED_BAND_RADIAL_FLOOR
+    floor = bdt.T120_TIP_RADIAL_FLOOR
+    tip_max = 2.0 * bdt._PINION_TIP_R_MAX
     # Derive the negative control from the current clearance threshold
     # instead of reusing a diameter that belongs to another tooth system.
-    marginal = (
-        spec.TURNED_DIA + 2.0 * (concentric(spec.TURNED_DIA) - floor) - seat_float
-    )
+    marginal = tip_max + 2.0 * (concentric(tip_max) - floor) - seat_float
     assert concentric(marginal) > floor
     assert concentric(marginal) - seat_float < floor
-    assert bdt.T120_TURNED_BAND_RADIAL <= concentric(spec.TURNED_DIA) - budget + 1e-9
+    assert bdt.T120_TIP_RADIAL <= concentric(tip_max) - budget + 1e-9
 
 
-def test_t120_clearance_facts_match_the_ordinary_floors_without_a_waiver() -> None:
-    # The current envelope passes the ordinary clearance floors. Its finite
-    # printed fact is exact and rounded down; an absent section is not a size.
+def test_t120_clearance_fact_matches_the_ordinary_floor_without_a_waiver() -> None:
+    # The current envelope passes the ordinary clearance floor. Its printed
+    # fact is exact and rounded down.
     import build_dt_drive_train_assembly as bdt
 
-    air, radial = bdt.T120_SHOULDER_AIR, bdt.T120_TURNED_BAND_RADIAL
+    radial = bdt.T120_TIP_RADIAL
     assert math.isfinite(radial)
-    assert radial >= bdt.T120_TURNED_BAND_RADIAL_FLOOR
-    assert air >= bdt.T120_PINION_AIR_FLOOR
-    assert spec.T120_SHOULDER_AIR_WORST == (
-        math.floor(air * 100.0) / 100.0 if math.isfinite(air) else math.inf
-    )
-    assert spec.T120_TURNED_BAND_RADIAL_WORST == math.floor(radial * 100.0) / 100.0
-    rss = bdt.pinion_t120_clearances(
+    assert radial >= bdt.T120_TIP_RADIAL_FLOOR
+    assert spec.T120_TIP_RADIAL_WORST == math.floor(radial * 100.0) / 100.0
+    rss = bdt.pinion_t120_tip_radial(
         pose_radial=math.hypot(*(r for r, _ in bdt.T120_POSE_TERMS.values())),
         pose_axial=math.hypot(*(a for _, a in bdt.T120_POSE_TERMS.values())),
     )
-    assert rss["shoulder air"] >= air
-    assert rss["turned band radial"] >= radial
-    # Increasing either feature consumes only its own stated margin.
-    wider = bdt.pinion_t120_clearances(
-        turned_dia=spec.TURNED_DIA
-        + 2.0 * (radial - spec.T120_TURNED_BAND_RADIAL_WORST + 0.01)
+    assert rss >= radial
+    # A larger tip consumes only the stated margin.
+    wider = bdt.pinion_t120_tip_radial(
+        tip_dia=2.0 * bdt._PINION_TIP_R_MAX
+        + 2.0 * (radial - spec.T120_TIP_RADIAL_WORST + 0.01)
     )
-    assert wider["turned band radial"] < spec.T120_TURNED_BAND_RADIAL_WORST
-    if math.isfinite(air):
-        longer = bdt.pinion_t120_clearances(
-            shoulder_length=spec.SHOULDER_LENGTH
-            + air
-            - spec.T120_SHOULDER_AIR_WORST
-            + 0.01
-        )
-        assert longer["shoulder air"] < spec.T120_SHOULDER_AIR_WORST
-    else:
-        assert air == math.inf
-
-
-def test_t120_shoulder_air_bounds_every_reachable_south_rim_point() -> None:
-    # Half-step samples do not define the answer: the continuous section
-    # search must bound them, or prove that the entire section is absent.
-    import numpy as np
-
-    import build_dt_drive_train_assembly as bdt
-
-    shifts, heights = bdt._cone_corners(bdt._CONE_FLOATS, bdt._CRANK_HEIGHT_BAND)
-    reach = bdt._PINION_TIP_R_MAX + bdt.T120_POSE_RADIAL
-    if bdt.T120_SHOULDER_AIR == math.inf:
-        assert np.isposinf(
-            bdt._t120_lowest(bdt._T120_SOUTH_FACE_STATION + shifts, heights, reach)
-        ).all()
-        assert spec.T120_SHOULDER_AIR_WORST == math.inf
-        return
-    shift = (
-        min(bdt._CONE_BOSS_NORTH_BAND)
-        + min(bdt._COLLAR_WIDTH_BAND)
-        + min(bdt._GEAR64_FACE_LIMITS)
-    )
-    dy = min(bdt._CRANK_HEIGHT_BAND)
-    theta = np.deg2rad((np.arange(7200) + 0.5) * 0.05)
-    centre = bdt.cone_station(bdt._T120_SOUTH_FACE_STATION + shift)
-    offset = bdt._TIP120 * np.cos(theta)
-    x = centre[0] + offset * bdt.COS_I
-    y = bdt.Y_DRIVE + bdt._TIP120 * np.sin(theta)
-    z = centre[2] - offset * bdt.SIN_I
-    inside = np.hypot(x - bdt.X_CRANK, y - (bdt.Y_CRANK + dy)) <= reach
-    assert inside.any()
-    shoulder_top = (
-        bdt._POST_BOSS_NORTH
-        + max(bdt._BOSS_NORTH_BAND)
-        + bdt.PINION_SEAT_FEELER
-        + max(bdt.PINION_END_PLAY)
-        + spec.SHOULDER_LENGTH
-        + max(bdt._PINION_SHOULDER_BAND)
-    )
-    witness = float(z[inside].min()) - bdt.T120_POSE_AXIAL - shoulder_top
-    assert bdt.T120_SHOULDER_AIR <= witness
-    assert spec.T120_SHOULDER_AIR_WORST <= witness
+    assert wider < spec.T120_TIP_RADIAL_WORST
 
 
 def test_t120_search_never_looks_outside_the_section() -> None:
@@ -934,16 +822,15 @@ def _crank_step() -> str:
 
 
 def test_crank_step_looks_for_t120_daylight_before_the_free_turn() -> None:
-    # Fit audit 2026-11-23 part 2, B9: at print worst the band keeps
-    # T120_TURNED_BAND_RADIAL_WORST to the T120 tips and the shoulder never
-    # overlaps T120, so the step looks for daylight through one turn after the
-    # seat is set, then runs the free-turn mesh check, then match-drills; no
-    # feeler and no fit-up cut remain on either sheet.
+    # Fit audit 2026-11-23 part 2, B9: at print worst the full tips keep
+    # T120_TIP_RADIAL_WORST to the T120 tips (owner ruling 2026-12-04, Q61 a),
+    # so the step looks for daylight through one turn after the seat is set,
+    # then runs the free-turn mesh check, then match-drills; no feeler and no
+    # fit-up cut remain on either sheet.
     import draw_dt_drive_train_assembly as drawing
     import dt_drive_train_assembly_sheet as sheet
 
-    assert spec.T120_TURNED_BAND_RADIAL_WORST >= 1.0
-    assert spec.T120_SHOULDER_AIR_WORST == math.inf
+    assert spec.T120_TIP_RADIAL_WORST >= 1.0
     step = " ".join(_crank_step().split())
     seat = step.index(f"{sheet.inch_text(drawing.PINION_SEAT_FEELER, sheet.FEELER_PLACES)} OFF")
     look = step.index(" ".join(sheet.T120_DAYLIGHT_CHECK.split()))
@@ -951,7 +838,13 @@ def test_crank_step_looks_for_t120_daylight_before_the_free_turn() -> None:
     free = step.index("NEVER BIND")
     assert seat < look < remedy < free < step.index("MATCH-DRILL")
     assert "TURN MHA-DT-10'S BAND DOWN" not in step and "FACE THE SHOULDER" not in step
-    for name in ("T120_FITUP_FEELER_MM", "TURNED_DIA_FITUP_MIN", "SHOULDER_LENGTH_FITUP_MIN"):
+    for name in (
+        "T120_FITUP_FEELER_MM",
+        "TURNED_DIA_FITUP_MIN",
+        "SHOULDER_LENGTH_FITUP_MIN",
+        "TURNED_DIA",
+        "SHOULDER_LENGTH",
+    ):
         assert not hasattr(spec, name), name
 
 

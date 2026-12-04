@@ -784,36 +784,25 @@ def _crankshaft_proud_end(drive) -> None:
 
 
 def _pinion_under_t120(drive) -> None:
-    assert (
-        drive.PINION_T120_CONCENTRIC["shoulder air"] >= drive.T120_PINION_AIR_FLOOR
-    ), (
-        f"16T full-OD shoulder leaves {drive.PINION_T120_CONCENTRIC['shoulder air']:.3f} mm to "
-        f"the inclined T120 on its nominal axis, below the {drive.T120_PINION_AIR_FLOOR:.2f}-mm "
-        "axial-air floor"
-    )
-    assert (
-        drive.PINION_T120_CONCENTRIC["turned band radial"]
-        >= drive.T120_TURNED_BAND_RADIAL_FLOOR
-    ), (
-        f"16T turned band passes {drive.PINION_T120_CONCENTRIC['turned band radial']:.3f} mm "
-        "inside the T120 rim on its nominal axis, below the "
-        f"{drive.T120_TURNED_BAND_RADIAL_FLOOR:.2f}-mm radial floor"
+    assert drive.T120_TIP_RADIAL_CONCENTRIC >= drive.T120_TIP_RADIAL_FLOOR, (
+        f"16T tips pass {drive.T120_TIP_RADIAL_CONCENTRIC:.3f} mm inside the T120 rim on "
+        f"its nominal axis, below the {drive.T120_TIP_RADIAL_FLOOR:.2f}-mm radial floor"
     )
     assert drive.CRANK_SHAFT_END_Z_MAX >= drive._SHAFT_NORTH_END - 1e-9, (
         "the crankshaft end's print-worst top falls below its model"
     )
     assert (
-        drive.CRANK_SHAFT_END_NORTH_AIR_WORST >= drive.T120_TURNED_BAND_RADIAL_FLOOR
+        drive.CRANK_SHAFT_END_NORTH_AIR_WORST >= drive.T120_TIP_RADIAL_FLOOR
     ), (
         f"the proud crankshaft end (top z {drive.CRANK_SHAFT_END_Z_MAX:.3f}) passes "
         f"{drive.CRANK_SHAFT_END_NORTH_AIR_WORST:.3f} mm from the {drive.CRANK_SHAFT_END_NORTH_NEIGHBOUR} "
-        f"at print-worst, below the {drive.T120_TURNED_BAND_RADIAL_FLOOR:.2f}-mm radial floor"
+        f"at print-worst, below the {drive.T120_TIP_RADIAL_FLOOR:.2f}-mm radial floor"
     )
     # Fit audit 2026-11-23 part 2, B9: MHA-DT-00 looks for daylight between
     # the 16T and T120 instead of reading a feeler, because the service worst
     # clearances stay well over a look's resolution (no fit-up cut remains).
-    assert min(drive.PINION_T120_CLEARANCES.values()) >= 1.0, (
-        f"16T to T120 worst clearances {drive.PINION_T120_CLEARANCES} fall under the "
+    assert drive.T120_TIP_RADIAL >= 1.0, (
+        f"16T to T120 worst clearance {drive.T120_TIP_RADIAL:.3f} mm falls under the "
         "1 mm a look for daylight is held to"
     )
     assert math.isclose(
@@ -1590,18 +1579,14 @@ def test_pinion_clears_t120_and_covers_the_64t_row_up_to_the_seat_gap_ceiling(
     assert ceiling == dt_crank_pinion_spec.SEAT_GAP_MAX_MM
     north = ceiling - floor
     plays = (*drive.PINION_END_PLAY, north / 2.0, north)
-    concentric = drive.pinion_t120_clearances(end_plays=plays, pose_radial=0.0, pose_axial=0.0)
-    assert concentric["shoulder air"] >= drive.T120_PINION_AIR_FLOOR
-    assert concentric["turned band radial"] >= drive.T120_TURNED_BAND_RADIAL_FLOOR
-    worst = drive.pinion_t120_clearances(end_plays=plays)
-    assert worst["shoulder air"] >= dt_crank_pinion_spec.T120_SHOULDER_AIR_WORST
-    assert worst["turned band radial"] >= dt_crank_pinion_spec.T120_TURNED_BAND_RADIAL_WORST
-    # Control: north is the opening direction for T120; a 16T run far north
-    # of the ceiling stands further off the rim, so the end play is live here.
-    assert (
-        drive.pinion_t120_clearances(end_plays=(north + 4.0,))["turned band radial"]
-        > worst["turned band radial"]
-    )
+    concentric = drive.pinion_t120_tip_radial(end_plays=plays, pose_radial=0.0, pose_axial=0.0)
+    assert concentric >= drive.T120_TIP_RADIAL_FLOOR
+    worst = drive.pinion_t120_tip_radial(end_plays=plays)
+    assert worst >= dt_crank_pinion_spec.T120_TIP_RADIAL_WORST
+    # Control: north is the opening direction for T120; once the 16T's whole
+    # tooth length runs north past T120's nearest point (about 10 mm past the
+    # ceiling) it stands further off the rim, so the end play is live here.
+    assert drive.pinion_t120_tip_radial(end_plays=(north + 10.0,)) > worst
     monkeypatch.setattr(drive, "PINION_END_PLAY", plays)
     assert (
         drive.crank_row_engagement(drive.CONE_FLOAT_NORTH)

@@ -1678,16 +1678,15 @@ CONE_CRANK_STEPS = _note_text(
         # ruling D1 (2026-10-15): no crank-seat washer -- the collar is held
         # hard on the boss's front face, the 16T set on its feeler off the
         # back face, and only then is its pin match-drilled (4E-4P).
-        # User ruling 2026-09-30 (#1154): the 16T's shoulder and turned band
-        # are checked against T120 before the pin is drilled, turning by hand,
-        # and the free-running revolution after them (Codex P2 on #1154,
-        # review 3).  Fit audit 2026-11-23 part 2, B9 (drawing-guidelines
-        # rule 4: no gauge where nothing fails; no owner ruling touched): with
-        # every part at its print worst the band keeps
-        # dt_crank_pinion_spec.T120_TURNED_BAND_RADIAL_WORST (1.67 mm) to the
-        # T120 tips and the shoulder never overlaps T120 axially, so a look for
-        # daylight through one turn replaces the .004 feeler and its two
-        # fit-up cuts (band turned down, shoulder faced back).
+        # User ruling 2026-09-30 (#1154): the 16T is checked against T120
+        # before the pin is drilled, turning by hand, and the free-running
+        # revolution after it (Codex P2 on #1154, review 3).  Fit audit
+        # 2026-11-23 part 2, B9 (drawing-guidelines rule 4: no gauge where
+        # nothing fails): with every part at its print worst the full tips
+        # keep dt_crank_pinion_spec.T120_TIP_RADIAL_WORST (1.41 mm) to the
+        # T120 tips (owner ruling 2026-12-04, Q61 a: no turned band), so a
+        # look for daylight through one turn replaces the .004 feeler and its
+        # fit-up cuts.
         # The pins enter the through holes from the seat face and only their
         # front ends stand out (PRESS_DEPTH is short of the collar's back):
         # the step names that press direction and cites the proud window's

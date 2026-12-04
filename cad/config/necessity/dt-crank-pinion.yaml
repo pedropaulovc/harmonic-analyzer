@@ -1,8 +1,11 @@
 # Why each ream and each band tighter than the title block stays on MHA-DT-10
 # (drawing-guidelines rule 4; owner ruling 2026-11-24: the reason lives here,
-# not on the sheet).  The bore reamed with MHA-DT-11's seat turned to it, the
-# tip diameter and the turned band at the title block are the fit audit's
-# rows for MHA-DT-10 (2026-11-23; each one kept stands on its entry below); the
+# not on the sheet).  The bore reamed with MHA-DT-11's seat turned to it and
+# the tip diameter at the title block are the fit audit's rows for MHA-DT-10
+# (2026-11-23; each one kept stands on its entry below); the turned north
+# band and its .33 +.000/-.010 full-OD shoulder (former N-04, kind gap) are
+# gone with owner ruling 2026-12-04 (Q61 a: full tips over the whole face,
+# superseding the 2026-09-30 option c'' variant B turn-down); the
 # backlash REF is owner ruling 2026-11-24, fit audit question 16.  The face
 # width's .46 +.000/-.010 (former N-03, kind mesh) takes the title block's
 # .XX row: its reason, 64T engagement and T120 clearance, is no mesh centre
@@ -20,8 +23,3 @@ necessity:
     kind: mesh
     reason: "bore shake is pinion run-out in the 64T mesh"
     source: "shaft_in_bushing clearance .0010-.0023 (BORE_DIAMETRAL_CLEARANCE); reamed with the owned adjustable set; MHA-DT-11's seat turned to the measured bore"
-  - id: N-04
-    feature: "sheet 1, section A-A, .33 +.000/-.010 full-OD shoulder length"
-    kind: gap
-    reason: "a longer shoulder closes the air to cone gear T120"
-    source: "build_dt_drive_train_assembly T120 clearances (SHOULDER_LENGTH_BAND)"

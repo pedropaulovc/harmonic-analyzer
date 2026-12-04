@@ -538,38 +538,13 @@ def test_changed_gear_bom_counts_come_from_their_specs() -> None:
         assert f"{teeth}T" in drawing.BOM_DESCRIPTIONS[stem]
 
 
-def test_t120_clearance_facts_match_the_actual_model() -> None:
+def test_t120_clearance_fact_matches_the_actual_model() -> None:
     import build_dt_drive_train_assembly as assembly
     import dt_crank_pinion_spec as pinion
 
-    actual_shoulder = assembly.T120_SHOULDER_AIR
-    assert not math.isnan(actual_shoulder)
-    if math.isinf(actual_shoulder):
-        assert actual_shoulder == math.inf
-        assert pinion.T120_SHOULDER_AIR_WORST == actual_shoulder
-        # The section helper, not a typed large air allowance, establishes absence.
-        shift, dy = assembly._cone_corners(
-            assembly._CONE_FLOATS, assembly._CRANK_HEIGHT_BAND
-        )
-        section = assembly._t120_lowest(
-            assembly._T120_SOUTH_FACE_STATION + shift,
-            dy,
-            assembly.R16
-            + assembly.ADD16
-            + max(assembly._PINION_TIP_RADIUS_BAND)
-            + assembly.T120_POSE_RADIAL,
-        )
-        assert all(float(value) == math.inf for value in section.flat)
-    else:
-        assert (
-            pinion.T120_SHOULDER_AIR_WORST
-            == math.floor(actual_shoulder * 100.0) / 100.0
-        )
-    actual_band = assembly.T120_TURNED_BAND_RADIAL
-    assert math.isfinite(actual_band)
-    assert (
-        pinion.T120_TURNED_BAND_RADIAL_WORST == math.floor(actual_band * 100.0) / 100.0
-    )
+    actual = assembly.T120_TIP_RADIAL
+    assert math.isfinite(actual)
+    assert pinion.T120_TIP_RADIAL_WORST == math.floor(actual * 100.0) / 100.0
 
 
 def test_step_one_sets_the_64t_against_the_shaft_collar() -> None:

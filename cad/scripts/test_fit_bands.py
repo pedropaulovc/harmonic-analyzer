@@ -151,14 +151,8 @@ NOT_FIT_BANDS: dict[tuple[str, str], str] = {
     ("build_dt_drive_train_assembly", "_PINION_FACE_BAND"): (
         "16T face print-worst deviations (clearance/engagement corners)"
     ),
-    ("build_dt_drive_train_assembly", "_PINION_SHOULDER_BAND"): (
-        "16T shoulder print-worst deviations (T120 air corners)"
-    ),
     ("build_dt_drive_train_assembly", "_PINION_TIP_RADIUS_BAND"): (
         "16T tip-radius print-worst deviations (T120 air corners)"
-    ),
-    ("build_dt_drive_train_assembly", "_PINION_TURNED_DIA_BAND"): (
-        "16T turned-band diameter print-worst deviations (T120 radial and band contact corners)"
     ),
     ("build_dt_drive_train_assembly", "_BOSS_NORTH_BAND"): (
         "post crank-boss north face print-worst deviations (16T station corners)"
