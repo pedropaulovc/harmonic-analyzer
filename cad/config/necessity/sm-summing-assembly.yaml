@@ -13,8 +13,12 @@
 # budget and the hanger-bolt stack charge"), so a bar looser than that lets
 # the front mount yaw past what those stacks hold.
 #
-# The owner's words behind it are quoted in N-01's source, which the
-# review reads.
+# N-02: the end-gap pin (step 6J, check 6, setting table row 6). Each knife
+# insert's stub root on MHA-SM-03 is R.13 MAX at the lever's end face, and
+# nothing else sets the lever along its knife line.
+#
+# The owner's words behind each are quoted in its source, which the review
+# reads.
 necessity:
   - id: N-01
     feature: "steps 5B-5D and check 5: (Ø.49) X 8.0 LONG GAUGE BAR, MADE TO THE MHA-SM-02 BORES, THROUGH BOTH MOUNTS"
@@ -38,3 +42,25 @@ necessity:
       What fails loose (gauges.toml): "the .496 floor caps the bar's play at .0040 in the
       largest bore, the clearance the knife rock budget and the hanger-bolt stack
       charge" (sm_knife_mount_spec KNIFE_GAUGE_BAR_DIA_MIN_IN, KNIFE_GAUGE_BAR_LENGTH_IN).
+  - id: N-02
+    feature: "step 6J, check 6 and setting table row 6: A .130 PIN ENTERS BETWEEN EACH END FACE OF MHA-SM-03 AND ITS MOUNT, BOTH ENDS AT ONCE"
+    kind: gap
+    reason: "the R.13 MAX insert stub root rides up the bore mouth"
+    source: >-
+      Owner ruling 2026-12-04 (Pedro), Q63 a, as relayed by the coordinator: "print R.13 MAX
+      at the insert stub root ... confirm the root blend's gap to the knife mounts; keep or add
+      the .130 pin check at MHA-SM-00 if the gap is as in Q29 a; add a necessity entry".
+      Owner ruling 2026-12-02 (Pedro), Q29 a, as recorded by the coordinator: "flat, R.13 MAX
+      stub roots, .130 pin check on SM-00"; its study: "Nothing on the print or the assembly
+      sheet sets the lever's position along the knife line ... So F needs one line on
+      MHA-SM-00: a .130 pin gauge (owned) enters the gap at both ends."
+      The gap is as in Q29 a: each insert's shank ends flush with the lever's end face
+      (sm_summing_lever_cut_spec KNIFE_SHANK_L, KNIFE_SLOT_ENDS), so its stub root, R.13 MAX
+      (sm_summing_lever_notes KNIFE_STUB_ROOT_R_MAX), stands where Q29 a's integral root
+      stood. Centred, each end face is .1525 from its mount: half of the 7.105 stud
+      spacing (fr_top_frame_spec STUD_Z_REAR - STUD_Z_FRONT) less the 6.25 body
+      (sm_summing_lever_spec PLATE_L) and one .55 mount (sm_knife_mount_spec
+      SUPPORT_Z_THICK); .1426 with the body and both mounts at their +.010 limits. That
+      is .0225 (.0126) past the root's largest radius, while the lever can slide .305 end
+      to end. A gap the .130 pin (gauges.pin-gauges-minus, owned) enters is wider than any
+      root the print allows, so the blend stays off the mount at both ends.

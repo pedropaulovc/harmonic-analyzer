@@ -78,6 +78,12 @@ SEAT_FEELER_MM = 0.127  # .005
 BRACKET_STATION_TOL_MM = (
     float(_config.title_block("linear_3pl", unit=UNIT)["value_in"]) * LENGTH_UNITS["in"]
 )
+# Each knife insert's stub root on MHA-SM-03 is R.13 MAX, at the lever's end
+# face (owner rulings 2026-12-02 (Pedro), Q29 P, and 2026-12-04, Q63 a), and
+# nothing but this check sets the lever along its knife line: a pin of the
+# root's largest radius entering between each end face and its mount keeps
+# the blend off the bore mouth (necessity N-02).
+END_GAP_PIN_MM = 3.302  # .130, the owned minus pin-gauge set
 
 
 def _length(length_mm: float, places: int) -> str:
@@ -179,6 +185,7 @@ ROCK_ROW = "4"
 # still fits the top border.
 LEVEL_ROW = "5"
 LEVEL_GAUGE = "DIGITAL ANGLE GAUGE"
+END_GAP_ROW = "6"
 # The stack step 4 measures at each hanger hole, named in the cut row.
 HANGER_STACK = "S"
 SETTING_TABLE_ROWS = (
@@ -221,6 +228,14 @@ SETTING_TABLE_ROWS = (
         "-",
         LEVEL_CRITERION,
         LEVEL_GAUGE,
+    ),
+    (
+        END_GAP_ROW,
+        "6J (CHECK 6)",
+        "EACH MHA-SM-03 END FACE TO MHA-SM-02",
+        "-",
+        f"A {_length(END_GAP_PIN_MM, 3)} PIN ENTERS",
+        "PIN GAUGE",
     ),
 )
 
@@ -368,6 +383,9 @@ ASSEMBLY_STEPS = (
     f"{ROCK_TRAVEL_MIN} EACH WAY, {setting_row(ROCK_ROW)} (CHECK 2).",
     "6H. TIGHTEN THE REAR MOUNT'S BOLT UNTIL ITS TOP SEAT IS DRAWN UP FLAT TO "
     "THE CROSSBAR UNDERSIDE (CHECK 1).",
+    "6J. SLIDE MHA-SM-03 ALONG ITS KNIFE EDGE UNTIL A "
+    f"{_length(END_GAP_PIN_MM, 3)} PIN GAUGE ENTERS BETWEEN EACH END FACE OF "
+    f"THE LEVER AND ITS MOUNT ({setting_row(END_GAP_ROW)}; CHECK 6).",
     "7. CHECK THE FREE ROCK AGAIN (CHECK 2) BEFORE THE COUNTER SPRING GOES ON.",
     # One line: bond note B names the compound.
     "8. BOND MHA-SM-05 INTO MHA-SM-01 PER BOND NOTE B (MAY BE DONE BEFORE STEP 1).",
@@ -412,6 +430,9 @@ ASSEMBLY_CHECKS = (
     f"({setting_row(LEVEL_ROW)}) AND THE GOOSENECK POST DOES NOT TURN OR "
     "SLIDE IN ITS HUB.",
     "5. AFTER STEP 5 THE GAUGE BAR SLIDES OUT OF BOTH MOUNTS' BORES BY HAND.",
+    f"6. AFTER STEP 6J A {_length(END_GAP_PIN_MM, 3)} PIN GAUGE ENTERS "
+    "BETWEEN EACH END FACE OF MHA-SM-03 AND ITS MOUNT, BOTH ENDS AT ONCE "
+    f"({setting_row(END_GAP_ROW)}).",
     BOND_NOTE_A,
     BOND_NOTE_B,
 )
