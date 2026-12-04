@@ -2181,7 +2181,8 @@ def test_set_screw_boss_carries_the_spot_face_proud_of_the_rail() -> None:
         spec.HUB_SET_SPOT_DIA
         + band[spec.DRAWING_PRECISION["SetSpotProfile"]["SetSpotDia"]]
     ) / 2.0
-    axis_band = band[spec.DRAWING_REFERENCE_PRECISION["set screw axis from rail top"]]
+    # Tapped on piece 5 before welding, the top faced after: the piece's ±.04.
+    axis_band = station
     axis_drop = part.SCREW_AXIS_BELOW_RAIL_TOP
     stock = (
         spec.HUB_SET_BOSS_FROM_AXIS
@@ -2203,8 +2204,8 @@ def test_set_screw_boss_carries_the_spot_face_proud_of_the_rail() -> None:
     assert lands == pytest.approx(
         {
             "across the boss": 2.794,
-            "under the faced top": 11.176,
-            "over the faced underside": 11.0998,
+            "under the faced top": 10.414,
+            "over the faced underside": 10.3378,
         },
         abs=5e-5,
     )

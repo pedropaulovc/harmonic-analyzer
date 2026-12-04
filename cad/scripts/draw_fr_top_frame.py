@@ -86,6 +86,7 @@ from _drawing_sheets import (
     place_pictorial_sheet,
 )
 from _drawing_tables import create_view_theoretical_datum, insert_hole_table
+from _drawing_tolerances import set_display_symmetric_tolerance
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
@@ -2445,6 +2446,19 @@ def _checked_dimension(
     return native
 
 
+def _piece_tolerance(native: Any, *, places: int, label: str) -> None:
+    """Print a sheet dimension cut on a bar piece before welding with the
+    piece's ±.04 from the faces and bore made after it (#3891 Q47 A)."""
+    set_display_symmetric_tolerance(
+        native,
+        _early_bound(native.GetDimension2(0), "IDimension"),
+        HUB_SET_FROM_AXIS_BAND,
+        label=label,
+        places=places,
+        display_unit=UNIT,
+    )
+
+
 def _witness_widening(
     segments: list[tuple[tuple[float, float], tuple[float, float]]],
     levels: tuple[float, float],
@@ -2812,13 +2826,19 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
         entities=(spot_edge, bore_edge),
         suffix="THREAD LENGTH", offset_text=HUB_SET_THREAD_OFFSET_XY,
     )
-    _checked_dimension(
-        adapter, view,
-        p0=(GOOSENECK_X, HALF_H+2.0, GOOSENECK_Z), p1=spot_point,
-        text_xy=HUB_SET_SPOT_LINE_XY, label="set-screw spot face from bore axis",
-        expected_mm=HUB_SET_SPOT_FROM_AXIS, orientation="horizontal",
-        entity_types=("SKETCHSEGMENT", "EDGE"), entities=(axes[0], spot_edge),
-        offset_text=HUB_SET_SPOT_OFFSET_XY,
+    # Cut on the east-rail piece before welding, against the bore drilled
+    # after it (#3891 Q47 A): the piece's ±.04, not the title block's.
+    _piece_tolerance(
+        _checked_dimension(
+            adapter, view,
+            p0=(GOOSENECK_X, HALF_H+2.0, GOOSENECK_Z), p1=spot_point,
+            text_xy=HUB_SET_SPOT_LINE_XY, label="set-screw spot face from bore axis",
+            expected_mm=HUB_SET_SPOT_FROM_AXIS, orientation="horizontal",
+            entity_types=("SKETCHSEGMENT", "EDGE"), entities=(axes[0], spot_edge),
+            offset_text=HUB_SET_SPOT_OFFSET_XY,
+        ),
+        places=HUB_SET_SPOT_PLACES,
+        label="set-screw spot face from bore axis",
     )
     _hide_cosmetic_threads(adapter, view, label="K-K set-screw boss section")
     _assert_section_display(
@@ -5552,13 +5572,19 @@ def build(adapter: Any) -> dict[str, str]:
         (((tap_x, -HALF_H - SECTION_AXIS_OVERRUN_MM, GOOSENECK_Z),
           (tap_x, FLANGE_BOT_Y + SECTION_AXIS_OVERRUN_MM, GOOSENECK_Z)),),
     )
-    _checked_dimension(
-        adapter, detail_left,
-        p0=(SET_BOSS_FACE_X, HALF_H, GOOSENECK_Z),
-        p1=(tap_x, SCREW_AXIS_Y, GOOSENECK_Z+tap_radius),
-        text_xy=(0.230, 0.1125), label="set screw axis from rail top",
-        expected_mm=SCREW_AXIS_BELOW_RAIL_TOP, orientation="vertical", center=True,
-        entities=(rail_top_edge, set_tap_edge), offset_text=(0.252, 0.1125),
+    # Tapped on the east-rail piece before welding, against the top faced
+    # after it (#3891 Q47 A): the piece's ±.04.
+    _piece_tolerance(
+        _checked_dimension(
+            adapter, detail_left,
+            p0=(SET_BOSS_FACE_X, HALF_H, GOOSENECK_Z),
+            p1=(tap_x, SCREW_AXIS_Y, GOOSENECK_Z+tap_radius),
+            text_xy=(0.230, 0.1125), label="set screw axis from rail top",
+            expected_mm=SCREW_AXIS_BELOW_RAIL_TOP, orientation="vertical", center=True,
+            entities=(rail_top_edge, set_tap_edge), offset_text=(0.252, 0.1125),
+        ),
+        places=DRAWING_REFERENCE_PRECISION["set screw axis from rail top"],
+        label="set screw axis from rail top",
     )
     # The boss's drop below the rail underside and the gussets' span are the
     # model's own dimensions, each with its ±.03 (HUB_LEFT_KEEP; owner ruling
@@ -6025,7 +6051,7 @@ requirement(
         "nominal_dia": (TAP_DRILL_MM[SET_SCREW_THREAD], (("_hole_spec", "TAP_DRILL_MM"),)),
         "thru": (True, ((_BUILD, "SET_TAP_SPEC"),)),
         "into": ("gooseneck", ((_BUILD, "SET_TAP_SPEC"),)),
-        "axis_below_top": (limits(SCREW_AXIS_BELOW_RAIL_TOP, _R["set screw axis from rail top"], unit=UNIT), ("SCREW_AXIS_BELOW_RAIL_TOP", _UNIT_SRC)),
+        "axis_below_top": (limits(SCREW_AXIS_BELOW_RAIL_TOP, _R["set screw axis from rail top"], _PIECE_BAND, unit=UNIT), ("SCREW_AXIS_BELOW_RAIL_TOP", "HUB_SET_FROM_AXIS_BAND", _UNIT_SRC)),
         "axis_below_top_nominal": (SCREW_AXIS_BELOW_RAIL_TOP, ("SCREW_AXIS_BELOW_RAIL_TOP",)),
         "axis_below_top_from": ("top", ("SCREW_AXIS_BELOW_RAIL_TOP",)),
         "mate": ("MHA-FR-VN-52", ("HUB_SET_BOSS_FROM_AXIS",)),
