@@ -1,61 +1,248 @@
-# Placeholder process plan (owner 2026-11-19): the tools this part needs, from
-# quotes-2026-11-17-rev3.xlsx, until its traveler is written. Not enrolled in
-# _process_plans.TRAVELER_STEMS; see cad/process/README.md, "Placeholder plans".
-title = "Summing Lever"
-part = "MHA-SM-03 Summing Lever"
-revision = "placeholder"
-material = "GRAY IRON, ASTM A48 CLASS 40C"
-stock = "To be written"
+# Summing lever MHA-SM-03 (qty 1), routed for the CNC mill (owner ruling
+# 2026-11-21: NC and travelers for every made part; the route is the
+# author's, chosen for speed). Owner rulings applied:
+# - 2026-12-01 Q3 A: the lever is machined from solid Dura-Bar G2 (ASTM A48
+#   class 40) gray iron; 2026-12-02 Q27 A: "Dura-Bar G2 1-1/2 x 5-1/4 x 8-1/2"
+#   (stock.gray-iron-g2-rect-1-1-2x5-1-4, to order).
+# - 2026-12-02 Q28 A / Q28b A: 12X R.13 local corner limit; R.13 ring fillets
+#   all round each rib wall with the owned 1/4 in ball end mill.
+# - 2026-12-02 Q29 P: the knives are two inserts machined from the owned
+#   .500 x 4.000 4140 HT bar (stock.4140-round-1-2), bonded with LOCTITE 638
+#   into slots milled from the top at each end of the lever; one part number,
+#   the inserts are items on its sheet.
+#
+# Route (WIP draft, SmLeverFinish 2026-12-04; design notes in the campaign
+# folder): Setup 1 gates the as-cast blank. Setups 2-3 face its two wide
+# faces to the ribs' crest height in the vise (sm-summing-lever-01, -02).
+# Setup 4, side A up on the table: the blank's two end blocks (1.125 beyond
+# each body end) on 1-2-3 blocks 3 in up under step clamps, a jack screw
+# under the middle; rough, finish and round side A's half of the body (-03,
+# -04, -05), drill the 20 spring holes and the boss (-06), cut both knife
+# slots, the upper half of each end face and the X reference on the +Z end
+# block (-07). Setup 5, turned over about the long axis: side B's half (-08,
+# -09, -10) set from the plate edge and the X reference cut full depth in
+# Setup 4; tap the 21 holes under the tap guide (-11 to -31); cut the lower
+# half of each end face, leaving a skin under each end rib's crest (-32).
+# Setup 6 bench: saw the skins, file the ends flush, deburr. Setup 7 lathe:
+# the two insert blanks off the 4140 bar, faced to length. Setups 8-9 mill
+# vise: square each shank (-33 to -36), then each stub's sides and flanks
+# (-37, -38). Setup 10: measure the inserts, bond them, cure. Setup 11:
+# enamel, mask, oil.
+title = "Summing lever"
+part = "{{cad.drawing_number}}"
+revision = "{{cad.revision}}"
+material = "Body: gray iron, Dura-Bar continuous-cast, ASTM A48 class 40, as cast. Knife inserts: 4140 cold-drawn alloy steel, heat treated, .500 round as supplied (drawing: {{cad.material_spec}})"
+stock = "Body: one {{process.blank_thickness_in:.2f}} x {{process.blank_width_in:.2f}} in gray-iron flat, {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.3f}} long as cut by the supplier. Inserts: the .500 x 4.000 4140 HT round."
 shop = "../shop"
-stock_refs = ["gray-iron-g2-rect-1-1-2x5-1-4"]
+stock_refs = ["gray-iron-g2-rect-1-1-2x5-1-4", "4140-round-1-2"]
+material_key = "gray-iron"
+milling_material = "gray_iron"
+
+standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Marks", "A and B the two wide faces (A up first), P the plate's long edge, E the +Z end (datum B's end), W the face of each insert's shank that goes against the slot's plate-side wall."],
+  ["Programs", "sm-summing-lever-01 to -10 the body, -11 to -31 the hand taps, -32 the end faces, -33 to -38 the inserts."],
+  ["Not made here", "The two 2-56 holes in the far end: {{cad.bracket_taps_process}}."],
+]
+
+[cad]
+file = "../../out/features/sm_summing_lever/features.toml"
+adapter = "flat_bar"
+part = "sm-summing-lever"
+
+[parameters]
+quantity = 1
+# The adapter's axes: the pivot axis along model Z, the plate's thickness
+# along model Y.
+blank_length_axis = 2
+blank_thickness_axis = 1
+blank_length_in = 8.5
+blank_length_max_in = 8.625
+blank_length_mm = 215.9
+blank_length_max_mm = 219.075
+blank_width_in = 5.25
+blank_width_mm = 133.35
+blank_thickness_in = 1.5
+blank_thickness_mm = 38.1
+# Incoming gate (as cast, Dura-Bar sizes "actual"): thick enough for the
+# crests plus a clean-up on each face, wide enough for the boss tip and the
+# plate edge (5.125) plus a clean-up, and inside the vise's 5.750.
+gate_thickness_min_mm = 35.56
+gate_thickness_max_mm = 40.64
+gate_width_min_mm = 132.08
+gate_width_max_mm = 135.89
+# Faced: A first to face_a_thickness, then B to the crests' height 2 x R.60;
+# both table setups take Z0 on a faced top .60 above the pivot axis, so the
+# two halves meet within the band's spread.
+face_a_thickness_mm = 34.29
+faced_thickness_mm = 30.48
+faced_thickness_min_mm = 30.4292
+faced_thickness_max_mm = 30.5308
+# Vise (shop workholding.vise-pm-6, repeated: prechips cannot read shop
+# records): jaws 1.7695 above the bed, 6.247 long; bed 2.886 above the table.
+vise_bed_height_mm = 73.3044
+vise_jaw_height_mm = 44.9453
+vise_jaw_width_mm = 158.6738
+parallel_height_mm = 25.4
+# Setups 2-3: the bar's left end .25 past the jaws' left ends, its right end
+# 2.13 past their right ends over the machinist's jack (3.886 under the bar).
+face_left_overhang_mm = 6.35
+face_right_overhang_mm = 54.05
+face_cutter_dia_mm = 12.7
+r8_collet_gauge_mm = 6.3
+half_mill_projection_mm = 28.45
+# Table (Setups 4-5): two 1-2-3 blocks on their 1 x 2 faces, 3 in up, one
+# under the outer part of each end block; a jack screw (HHIP 3900-0266) set
+# to 3.000 under the body's middle.
+block_height_mm = 76.2
+jack_height_mm = 76.2
+# The body: Z0 the faced top, Y0 the pivot axis .60 below it.
+axis_below_top_mm = 15.24
+# The knife slots: the 3/8 in end mill, floor .219 below the axis, .819
+# below Z0; measured across with the telescoping gauge before unclamping.
+slot_floor_below_top_mm = 20.79625
+# The 4140 bar: two insert blanks, each faced to the insert's overall length
+# (shank 1.00 + stub .855), aim insert_length_mm, band ±.005.
+insert_length_mm = 47.117
+insert_length_min_mm = 46.99
+insert_length_max_mm = 47.244
 
 [[tools]]
-id = "drill-50"
-name = "#50 drill"
-ref = "drill-50"  # Drills #50
-
+id = "em-half"
+name = "1/2 in carbide end mill"
+ref = "endmill-carbide-3fl-1-2"
+[[tools]]
+id = "em-quarter"
+name = "1/4 in carbide end mill"
+ref = "endmill-carbide-3fl-1-4"
+[[tools]]
+id = "ball-quarter"
+name = "1/4 in carbide ball end mill"
+ref = "ball-endmill-carbide-2fl-1-4"
+[[tools]]
+id = "em-3-8"
+name = "3/8 in carbide end mill"
+ref = "endmill-carbide-3fl-3-8"
+[[tools]]
+id = "spot"
+name = "#2 centre drill"
+ref = "jig-spot"
 [[tools]]
 id = "drill-36"
 name = "#36 drill"
-ref = "drill-36"  # Drills #36
-
+ref = "drill-36"
 [[tools]]
 id = "drill-25"
 name = "#25 drill"
-ref = "drill-25"  # Drills #25
-
+ref = "drill-25"
 [[tools]]
-id = "tap-10-24-plug"
-name = "#10-24 plug tap"
-ref = "tap-10-24-plug"  # Tap coverage #10-24 UNC
-
+id = "tap-guide"
+name = "Fisher spring tap guide"
+ref = "tap-guide-fisher"
 [[tools]]
-id = "tap-2-56-bottoming"
-name = "#2-56 bottoming tap"
-ref = "tap-2-56-bottoming"  # Tap coverage #2-56 UNC
-
-[[tools]]
-id = "tap-2-56-plug"
-name = "#2-56 plug tap"
-ref = "tap-2-56-plug"  # Tap coverage #2-56 UNC
-
-[[tools]]
-id = "tap-6-32-plug"
+id = "tap-6-32"
 name = "#6-32 plug tap"
-ref = "tap-6-32-plug"  # Tap coverage #6-32 UNC
-
-# Tool audit 2026-11-23 (row sine-bar-5): the 122.4° ±1° flank tilt is set
-# with the owned digital angle gauge, zeroed on the table and read on the
-# part's large side face; no sine bar and no gauge-block stack for it.
+ref = "tap-6-32-plug"
 [[tools]]
-id = "digital-angle-gauge"
-name = "Digital angle gauge"
-ref = "digital-angle-gauge"  # F-digital-angle-gauge; sets the 122.4° ±1° knife-edge flanks
+id = "tap-10-24"
+name = "#10-24 plug tap"
+ref = "tap-10-24-plug"
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+[[tools]]
+id = "saw"
+name = "Hacksaw"
+ref = "jig-files"
+[[tools]]
+id = "files"
+name = "Files"
+ref = "jig-files"
+[[tools]]
+id = "deburr"
+name = "Deburring tool"
+ref = "deburring-set"
+[[tools]]
+id = "loupe"
+name = "10x loupe with reticle"
+ref = "loupe-10x-reticle"
+[[tools]]
+id = "surface-plate"
+name = "Surface plate"
+ref = "surface-plate"
 
 [[setups]]
 machine_kind = "other"
-machine = "To be written"
-title = "Traveler to come"
+title = "Blank gate and marks"
+machine = "Bench"
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
 
 [[setups.operations]]
-instruction = "Process not written yet."
+instruction = "Mic the blank's thickness at both ends and the middle and calipers its width at both ends. Mark A on the flatter wide face, P on the straighter long edge and E on one end, marking fluid."
+inspection = "Thickness {{process.gate_thickness_min_mm:in.2f}}–{{process.gate_thickness_max_mm:in.2f}} and width {{process.gate_width_min_mm:in.2f}}–{{process.gate_width_max_mm:in.2f}} at every reading. Outside: the body does not clean up or the vise cannot hold it; do not cut this blank."
+gauge_checks = [
+  { gauge = "micrometers", band_mm = ["{{process.gate_thickness_min_mm}}", "{{process.gate_thickness_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.gate_width_min_mm}}", "{{process.gate_width_max_mm}}"] },
+]
+
+[[setups]]
+machine_kind = "other"
+title = "Face A"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+indexing = "none"
+machine_ref = "pm-30mv"
+holding = "Two 1 in parallels on the vise bed, one against each jaw. The blank on them A up, gripped on its long edges, P against the fixed jaw, its left end {{process.face_left_overhang_mm:in.2f}} past the jaws' left ends; the right end overhangs about 2.13 with the machinist's jack (HHIP 3900-0070) under it, screwed up snug, 1.5 in from the end."
+datum = "Program sm-summing-lever-01-face-a. `G54`: X0 the blank's left end, Y0 the fixed jaw (P), Z0 A's highest point."
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.gate_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.gate_width_max_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.gate_thickness_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.face_left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
+beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.face_left_overhang_mm}}", 165.0238], section_mm = { y = "{{process.gate_width_min_mm}}", z = "{{process.face_a_thickness_mm}}" }, vise_left = "start" }
+
+[[setups.operations]]
+instruction = "`G54` Y0 on the fixed jaw, X0 on the blank's left end, Z0 on A's highest point (3D probe at both ends and the middle, the highest reading)."
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "em-half"
+drilling = "none"
+sizing = "other"
+fluid = "mill"
+settings = "endmill-carbide-3fl-1-2-gray-iron"
+rpm = 2250
+milling_cuts = [{ name = "face a", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
+instruction = "Run sm-summing-lever-01-face-a: `M6 T1`, the 1/2 in end mill {{process.half_mill_projection_mm:in.2f}} out of its collet; set 2250. Zigzag passes along X until A is clean, down to {{process.face_a_thickness_mm:in.3f}} above the parallels."
+inspection = "A clean all over (no as-cast skin left). Skin left: run the file again with `G10 L20 P1 Z.0200` (one more .020 level)."
+gauge_checks = "other"
+
+[[setups]]
+machine_kind = "other"
+title = "Face B to the crests' height"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+indexing = "none"
+machine_ref = "pm-30mv"
+holding = "As Setup 2, turned over about its long axis: A down on the parallels, P still against the fixed jaw, the same end left; tapped down."
+datum = "Program sm-summing-lever-02-face-b. `G54`: X0, Y0 as Setup 2; Z0 the parallels' top (the 3D probe on the parallel beside the blank's left end)."
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.faced_thickness_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.gate_width_max_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.face_a_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.face_left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
+beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.face_left_overhang_mm}}", 165.0238], section_mm = { y = "{{process.gate_width_min_mm}}", z = "{{process.faced_thickness_mm}}" }, vise_left = "start" }
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "em-half"
+drilling = "none"
+sizing = "other"
+fluid = "mill"
+settings = "endmill-carbide-3fl-1-2-gray-iron"
+rpm = 2250
+milling_cuts = [{ name = "face b", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
+instruction = "Run sm-summing-lever-02-face-b (T1, set 2250): zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
+inspection = "Thickness {{process.faced_thickness_min_mm:in.4dot}}–{{process.faced_thickness_max_mm:in.4dot}} at both ends and the middle, micrometers, still clamped. Over: `G10 L20 P1 Z<the over-size>` and run the last pass again. Under: scrap; the crests would not clean up."
+gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.faced_thickness_min_mm}}", "{{process.faced_thickness_max_mm}}"] }]
