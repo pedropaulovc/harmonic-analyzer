@@ -201,6 +201,13 @@ def test_the_aims_are_inside_the_drawing() -> None:
     assert P["crest_over_b_max_in"] == pytest.approx(hi, abs=1e-9)
     assert P["crest_over_b_min_in"] <= P["crest_over_b_aim_in"] <= P["crest_over_b_max_in"]
     assert P["crest_stock_over_b_in"] > P["crest_over_b_max_in"]
+    # The micrometer's reading over the knurl's crests: an odd ridge count
+    # bridges two crests with one anvil and reads low by r (1 - cos(pi/n)).
+    ridges = round(math.pi * F["knurl"]["blank_dia_ref_mm"] / IN * F["knurl"]["tpi"])
+    assert ridges % 2 == 1
+    r = F["knurl"]["dia_ref"] / IN / 2
+    assert P["crest_read_low_in"] == pytest.approx(r * (1 - math.cos(math.pi / ridges)), abs=1e-4)
+    assert P["blank_z_min_in"] - P["face_allowance_in"] >= P["faced_length_in"] + 0.01
     # The chamfers: the tip's last pass starts one leg back from the tip on
     # the .247; the rear's last pass starts at the drawing's nominal leg.
     assert P["chamfer_start_z_in"] == pytest.approx(P["tip_z_in"] - (P["stud_aim_in"] - P["chamfer_dia_in"]) / 2, abs=1e-6)
