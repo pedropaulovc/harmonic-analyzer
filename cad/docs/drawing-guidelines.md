@@ -18,11 +18,14 @@ One builder, a first-time hobby machinist, making one of each part. Milled
 features are cut on a CNC mill, turned ones on a manual lathe with a DRO; the
 parts are assembled at a bench with
 hand tools. Inspection and setting use what a well-equipped hobby shop owns:
-rule, calipers, micrometers, a pin-gauge set in `.001 in` steps, feeler and
-thread gauges, a square, a granite
-surface plate with a height gauge and dial or test indicators, V-blocks, a sine
-bar and gauge blocks, a between-centres or bench-centre setup, and a torque
-screwdriver. There is no CMM, no optical comparator, no production line and no
+rule, tape measure, calipers, micrometers, telescoping bore gauges, a
+pin-gauge set in `.001 in` steps, feeler, radius and thread gauges, a square,
+a protractor and a digital angle gauge, a granite surface plate with a height
+gauge and dial, digital or test indicators on magnetic bases, V-blocks, a sine
+bar and gauge blocks, a between-centres or bench-centre setup, a lathe
+alignment bar, an edge finder and a touch probe on the mill, a measuring
+loupe, and a torque screwdriver and torque wrenches. There is no CMM, no
+optical comparator, no production line and no
 jig the package does not tell the builder to make.
 
 The machine is a hobby-scale scientific instrument, not aerospace hardware. One
