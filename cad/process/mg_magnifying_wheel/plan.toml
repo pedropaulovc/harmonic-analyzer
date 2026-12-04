@@ -108,6 +108,7 @@ rim_proud_in = 0.1
 s3_out_mm = 18.4
 indicate_tir_in = 0.002
 waste_dia_in = 3.44
+waste_feed_off_in = 0.05        # Op 150: power feed out this far short of its mid-gap stop; the handwheel on to it.
 rough_leave_in = 0.01
 spigot_aim_under_in = 0.0015     # Mid-band of the drawing's .0005-.0025 clearance in the drum's bore (note 2).
 rough_shoulder_z_in = 0.443      # .010 short of the rim's front face at Z-.4531.
@@ -153,7 +154,7 @@ drill_60_tip_mm = -20.4052
 window_level_mm = 1.52
 window_bottom_mm = -18.07
 window_past_mm = 0.56
-# Op 320's station. The drawing's root width (6.604) is taken 14.0 from the
+# Op 310's check station. The drawing's root width (6.604) is taken 14.0 from the
 # axis, inside the boss (R15.0), and its tip width (5.08) 45.0 from it, inside
 # the rim (bore R44.0): neither can be measured on the part. Halfway between
 # the boss and the rim bore, 29.5 from the axis, the same taper is
@@ -479,7 +480,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "6 in 4-jaw, each jaw on the rim's O.D. over a soft strip (This job: Soft strips), the back toward the chuck, the rim's front face {{process.rim_proud_in:.2dot}} proud of the jaw fronts, nothing behind the wheel. Jaws snug, indicated (Op 140), then tightened in turn."
-datum = "Z0 (carriage DRO): the spigot's face, {{cad.rim_front_face_z_from_min_in:.4dot}} in front of the rim's front face (Op 160). The cross-slide DRO reads diameter."
+datum = "Z0 (carriage DRO): the spigot's face, {{cad.rim_front_face_z_from_min_in:.4dot}} in front of the rim's front face (Op 160). Op 150 runs to a provisional Z0 in the blade's gap before it."
 diagram = { file = "diagrams/lathe-front.svg", alt = "To scale, a section on the axis: the wheel in the 4-jaw on its rim over the soft strips, the rim's front face proud of the jaws; the lever indicator's point in the gap on the rim's front face; the raw front, the waste ring still on it, toward the tailstock." }
 lathe_hold = "other"
 
@@ -496,8 +497,8 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the sawn front until it cleans up. Turn the waste ring away from the faced front back into the gap, in passes of .040 a side, to Ø{{process.waste_dia_in:.2dot}}: the rim's front face then stands open."
-diagram = { file = "diagrams/lathe-front-waste.svg", alt = "To scale, a section on the axis: the AR turning the waste ring off the front, from the faced front back into the blade's gap, down to Ø{{process.waste_dia_in:.2dot}}; hatched, the ring it takes off." }
+instruction = "Spindle stopped: set DRO Z to 0 with the AR's point in the blade's gap from outside the rim, midway between its walls by eye (this op's stop; Op 160 sets the real Z0). Face the sawn front until it cleans up. Turn the waste ring off from the faced front back into the gap, passes of .040 a side, to Ø{{process.waste_dia_in:.2dot}}: power feed to Z+{{process.waste_feed_off_in:.2dot}}, the handwheel on to Z0. The rim's front face then stands open."
+diagram = { file = "diagrams/lathe-front-waste.svg", alt = "To scale, a section on the axis: the AR turning the waste ring off the front, from the faced front back into the blade's gap, down to Ø{{process.waste_dia_in:.2dot}}, each pass ending at the provisional Z0 midway across the gap; hatched, the ring it takes off." }
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = 101.6
@@ -697,7 +698,7 @@ speed_kind = "spindle"
 tool = "em"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T4` (3/16 end mill in the 3/16 collet, at least {{process.em_out_min_in:.2dot}} out so the spindle nose clears the spigot; set 2800): the six windows, one at a time. Each is milled out whole in three levels, arcs from its middle outward and once round {{process.window_finish_mm:in.3dot}} inside its outline, then one finish pass round the outline at full depth, the cutter's end {{process.window_past_mm:in.3dot}} below the spokes in the gap over the plate. When the file ends, brush the chips out of the windows."
+instruction = "Same file, `M6 T4` (3/16 end mill in the 3/16 collet, at least {{process.em_out_min_in:.2dot}} out to clear the spigot; set 2800): the six windows, one at a time, each in three levels of arcs from its middle outward to {{process.window_finish_mm:in.3dot}} inside its outline, then one full-depth finish pass round the outline, the end {{process.window_past_mm:in.3dot}} below the spokes, over the plate. File ended: brush the chips out; still bonded, caliper each spoke halfway between the boss and the rim bore."
 diagram = { file = "diagrams/mill-window.svg", alt = "To scale. From above: one window between two spokes, the 3/16 end mill's arcs across it from its middle outward and the finish pass round its outline: the spoke flanks, the R{{cad.hub_fillets_radius_in:.2dot}} fillets at the boss and the R{{cad.rim_fillets_radius_in:.2dot}} fillets at the rim bore. Section from the axis out through the window: the end mill, its end {{process.window_past_mm:in.3dot}} below the spokes in the gap over the plate, the spindle nose clear over the spigot." }
 settings = "mg-wheel-em-3-16-1018"
 milling_cuts = [
@@ -705,10 +706,7 @@ milling_cuts = [
   { name = "window clear", kind = "side", phase = "rough", cutter_dia_mm = 4.7625, axial_doc_mm = 1.52, radial_woc_mm = "{{process.window_stepover_mm}}", stations_mm = [20.0, 50.0, 80.0] },
   { name = "window finish", kind = "side", phase = "finish", cutter_dia_mm = 4.7625, axial_doc_mm = 4.56, radial_woc_mm = "{{process.window_finish_mm}}", stations_mm = [20.0, 50.0, 80.0] },
 ]
-
-[[setups.operations]]
-instruction = "File ended, still bonded: each spoke's width at mid-length, halfway between the boss and the rim bore, with the calipers' jaw tips."
-inspection = "Each spoke {{process.spoke_mid_min_in:.2dot}}–{{process.spoke_mid_max_in:.2dot}} wide there, calipers: the drawing's {{cad.spokes_root_width_in:.2dot}} root and {{cad.spokes_tip_width_in:.2dot}} tip widths lie inside the boss and the rim, and their taper is {{process.spoke_mid_in:.2dot}} wide at mid-length. Fillets R{{cad.hub_fillets_radius_in:.2dot}} and R{{cad.rim_fillets_radius_in:.2dot}}, the spokes' 60° spacing, the boss-face wire tie hole's place, the drawing's {{cad.tie1_station_x_in:.2dot}} and {{process.tie1_y_in:.2dot}} from the bore, and its #50 depth {{cad.tie1_counter_drill_depth_min_in:.2dot}}–{{cad.tie1_counter_drill_depth_max_in:.2dot}}: not gauged, held by the file from Ops 250–270's zeros."
+inspection = "Each spoke {{process.spoke_mid_min_in:.2dot}}–{{process.spoke_mid_max_in:.2dot}} there: the drawing's {{cad.spokes_root_width_in:.2dot}} root to {{cad.spokes_tip_width_in:.2dot}} tip taper, {{process.spoke_mid_in:.2dot}} at mid-length. Fillets, the 60° spacing, the boss-face tie hole's place and its #50 depth: not gauged, held by the file (Ops 250–270's zeros)."
 gauge_checks = [
   { gauge = "calipers", band_mm = [5.588, 6.096] },
 ]
@@ -718,7 +716,7 @@ speed_kind = "spindle"
 tool = "em"
 drilling = "none"
 sizing = "other"
-instruction = "If a spoke is over .24 in Op 320: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the 3/16 end mill as Op 310 left it, at least {{process.em_out_min_in:.2dot}} out; set 2800): the finish pass round each outline again, as a spring pass. Then Op 320 again. Under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+instruction = "If a spoke is over .24 in Op 310's check: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the 3/16 end mill as Op 310 left it, at least {{process.em_out_min_in:.2dot}} out; set 2800): the finish pass round each outline again, as a spring pass. Then caliper the spokes again as Op 310 does. Under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
 settings = "mg-wheel-em-3-16-1018"
 # The spring pass takes what the finish pass's deflection left: screened at
 # 0.05 radial, the whole depth.
@@ -766,7 +764,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The wheel on edge on the vise bed, the spigot toward you, the dot uppermost by eye. Four 1-2-3 blocks stood 3 in tall on the bed, their 1 in across the jaws: one between each jaw and the rim each side of the hub, each about {{process.block_from_axis_in:.1dot}} from the wheel's axis, touching neither hub, boss nor spigot. The jaws close on the blocks and the blocks on the rim's two faces, up to {{process.support_below_top_in:.2dot}} below the rim's top."
-datum = "Program mg-magnifying-wheel-04-tie-2 (`cam:mg_magnifying_wheel`). `G54`: X0 the wheel's axis (3D probe on the rim, Op 370), Y0 the rim's mid-width (Op 380), Z0 the rim's top (Op 360); +Y toward the fixed jaw. The drill meets the groove's bottom at Z-{{process.groove_depth_mm:in.4dot}}."
+datum = "Program mg-magnifying-wheel-04-tie-2 (`cam:mg_magnifying_wheel`). `G54`: X0 the wheel's axis (3D probe on the rim, Op 360), Y0 the rim's mid-width (Op 370), Z0 the rim's top (Op 350); +Y toward the fixed jaw. The drill meets the groove's bottom at Z-{{process.groove_depth_mm:in.4dot}}."
 diagram = { file = "diagrams/mill-edge.svg", alt = "To scale. From the front, the moving jaw and the two front blocks left out: the wheel on edge on the vise bed, the fixed jaw and the two back 1-2-3 blocks behind it, one each side of the hub, the #60 drill over the rim's top at X0, the dot behind its point. Section across the jaws: jaw, block, rim, block, jaw; the drill in the groove's bottom." }
 envelope = "other"
 # Gripped through the four blocks (comment above): declared, not modelled.
@@ -792,7 +790,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Check the clock: probe out; console `M6 T3`, the #60 drill in the chuck, {{process.tie2_out_min_in:.2dot}}–.60 out, the spindle left off. Jog to X0, the point in front of the rim's front face, level with the dot."
-inspection = "The dot is behind the point within .010 by eye. If not: slacken the vise, turn the wheel by that much, tighten, and do Ops 360–390 again."
+inspection = "The dot is behind the point within .010 by eye. If not: slacken the vise, turn the wheel by that much, tighten, and do Ops 350–380 again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -800,7 +798,7 @@ speed_kind = "spindle"
 tool = "drill-60"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Run mg-magnifying-wheel-04-tie-2 (`M6 T3`, the #60 as Op 390 left it; set 2800): the radial wire tie hole from the groove's bottom through the rim into the window, pecks of {{process.tie2_peck_mm:in.3dot}} with full retract, its full diameter {{process.tie2_past_mm:in.3dot}} past the rim bore. The groove cradles the point: no spot."
+instruction = "Run mg-magnifying-wheel-04-tie-2 (`M6 T3`, the #60 as Op 380 left it; set 2800): the radial wire tie hole from the groove's bottom through the rim into the window, pecks of {{process.tie2_peck_mm:in.3dot}} with full retract, its full diameter {{process.tie2_past_mm:in.3dot}} past the rim bore. The groove cradles the point: no spot."
 diagram = { file = "diagrams/mill-tie2.svg", alt = "To scale, the rim's top enlarged, a section across the jaws: the #60 drill in the R.024 groove's bottom, through the rim's {{process.tie2_wall_mm:in.3dot}} wall into the window, its full diameter {{process.tie2_past_mm:in.3dot}} past the rim bore." }
 settings = "mg-wheel-drill-60-1018"
 hole_depth_mm = 5.6
@@ -808,7 +806,7 @@ peck = { step_mm = 0.5, retract = "full" }
 milling_cuts = [
   { name = "tie 2 drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.016, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_60_feed_per_min_mm}}", stations_mm = [50.0] },
 ]
-inspection = "Radial wire tie hole: the #60 drill's shank passes through from the groove. Its clock {{cad.tie2_from_spoke_deg:g}}° ±{{cad.tie2_from_spoke_tol_deg:g}}° from the spoke: not gauged, held by the dot (Op 390)."
+inspection = "Radial wire tie hole: the #60 drill's shank passes through from the groove. Its clock {{cad.tie2_from_spoke_deg:g}}° ±{{cad.tie2_from_spoke_tol_deg:g}}° from the spoke: not gauged, held by the dot (Op 380)."
 gauge_checks = "other"
 
 [[setups]]

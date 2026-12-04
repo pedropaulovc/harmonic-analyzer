@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370" width="760" height="370" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 60 px/in: the 3 in piece of the Ø4 bar (process.bar_dia_in), the .95 slice (process.slice_in) marked off its end and sawn on the waste side of the line. The saw's vise jaws are schematic (not on record); the blade's kerf is not on record: drawn as a heavy line at the cut. -->
+  <!-- Hand picture, from above, to scale at 60 px/in: the 3 in piece of the Ø4 bar (process.bar_dia_in), the .95 slice (process.slice_in) marked off its end and sawn on the waste side of the line. The saw's vise jaws are schematic (not on record); the blade's kerf is not on record: drawn as a heavy line at the cut. The blade is fed down into the page (the arm lowered by hand), marked ⊗ below its end. -->
   <rect class="paper" x="0" y="0" width="760" height="370"/>
   <text class="title" x="20" y="22">Setup 1, Op 20: one {{process.slice_in:.2dot}} slice off the 3 in piece of the Ø4.000 bar, from above (to scale, 60 px/in)</text>
   <rect class="fixture-table" x="20.00" y="50.00" width="720.00" height="300.00"/>
@@ -17,7 +17,10 @@
   <text class="label" x="320" y="216">sawn on the waste side of the scribe</text>
   <line class="leader" x1="318.00" y1="212.00" x2="88.00" y2="220.00"/>
   <circle class="leader-dot" cx="88.00" cy="220.00" r="2.00"/>
-  <text class="label" x="320" y="290">blade (its kerf schematic: a heavy line)</text>
+  <text class="label" x="320" y="290">blade, fed down into the page (⊗); its kerf schematic</text>
   <line class="leader" x1="318.00" y1="286.00" x2="118.50" y2="310.00"/>
   <circle class="leader-dot" cx="118.50" cy="310.00" r="2.00"/>
+  <circle class="leader" cx="118.50" cy="346.00" r="5"/>
+  <line class="leader" x1="114.96" y1="342.46" x2="122.04" y2="349.54"/>
+  <line class="leader" x1="114.96" y1="349.54" x2="122.04" y2="342.46"/>
 </svg>

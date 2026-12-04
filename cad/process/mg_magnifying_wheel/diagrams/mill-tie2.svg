@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 650 px/in: a section across the jaws at X0 through the rim's top: the rim .315 wide, the R.024 groove at its mid-width, Z0 the rim's top; the #60 drill (.040) in the groove's bottom at Z-.0355 (groove_depth_mm), through the rim's .201 wall (tie2_wall_mm) into the window, its full diameter .020 past the rim bore (tie2_past_mm). The spokes' web, beyond the window, below. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 5, Op 400: the #60 from the groove's bottom through the rim (the rim's top enlarged, section across the jaws)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 390: the #60 from the groove's bottom through the rim (the rim's top enlarged, section across the jaws)</text>
   <path class="part-kept" d="M147.64 100.00L234.40 100.00L234.40 107.47L234.53 109.51L234.93 111.51L235.59 113.44L236.49 115.27L237.62 116.97L238.97 118.50L240.50 119.85L242.20 120.98L237.00 253.54L147.64 253.54Z"/>
   <path class="part-kept" d="M352.36 100.00L265.60 100.00L265.60 107.47L265.47 109.51L265.07 111.51L264.41 113.44L263.51 115.27L262.38 116.97L261.03 118.50L259.50 119.85L257.80 120.98L263.00 253.54L352.36 253.54Z"/>
   <rect class="part-kept" x="198.82" y="253.54" width="102.36" height="0.01"/>

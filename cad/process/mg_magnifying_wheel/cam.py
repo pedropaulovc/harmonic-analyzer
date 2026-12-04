@@ -24,7 +24,7 @@ levels of arcs about the wheel's axis from the window's middle outward (the
 first arc of each level ramps down along itself, zigzag), then one pass round the
 outline at full depth, counter-clockwise (climb). No slug is ever freed.
 mg-magnifying-wheel-02-windows-again is that last section alone, the end
-mill only: the spring pass Op 330 runs when a spoke measures wide.
+mill only: the spring pass Op 320 runs when a spoke measures wide.
 mg-magnifying-wheel-03-clock-point is a stop file: it ends idle with the
 centre drill over the rim's front face on TIE 2's clock line, so the
 operator can jog Z down and mark the dot Setup 5 clocks the wheel by.
@@ -600,7 +600,7 @@ def context(
     boss_face, hub_back = z_flat(g["boss_face"]), z_flat(g["back"])
     web_top, web_bottom = z_flat(g["web_front"]), z_flat(g["web_back"])
     rim_front, rim_back = z_flat(g["rim_front"]), z_flat(g["rim_back"])
-    # Op 320 measures each spoke halfway between the boss and the rim bore.
+    # Op 310's check measures each spoke halfway between the boss and the rim bore.
     hub_r, rim_r = g["boss_r"], g["rim_bore_r"]
     x0, x1 = hub_r - SPOKE_OVERLAP_MM, rim_r + SPOKE_OVERLAP_MM
     mid_width = g["root"] + (g["tip"] - g["root"]) * ((hub_r + rim_r) / 2 - x0) / (
