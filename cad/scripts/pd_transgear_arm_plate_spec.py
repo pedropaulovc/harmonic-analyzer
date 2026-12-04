@@ -178,9 +178,14 @@ DRAWING_REFERENCE_PRECISION = {
 # Two sheets (drawing-guidelines.md rule 15): the rear face's plan with its
 # hole callouts and the isometric, then mounting face A's view with every
 # frame and datum, and its projected side view with the thickness and
-# datum A edge-on.  The face views say which face they show.
+# datum A edge-on.  The face views say which face they show.  The rear face's
+# plan is not projected from face A's view (it is on the other sheet), so it
+# is a lettered view with its viewing arrow beside the side view's rear face
+# (rule 9: a view named only in prose is unlabelled; rule 26: VIEW D, not a
+# prose name).  D: datums A, B and C hold the first three letters.
 SHEET_NAMES = ("REAR FACE", "FACE A")
-REAR_VIEW_LABEL = "REAR VIEW"
+REAR_VIEW_LETTER = "D"
+REAR_VIEW_LABEL = f"VIEW {REAR_VIEW_LETTER}"
 FRONT_VIEW_LABEL = "FRONT VIEW (FACE A)"
 
 ISO_VIEW_SCALE = (1, 1)

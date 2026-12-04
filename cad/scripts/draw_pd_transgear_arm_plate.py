@@ -1,6 +1,6 @@
 r"""Create the manufacturing drawing for the transgear arm plate (MHA-PD-19).
 
-Two sheets.  Sheet 1 (REAR FACE): the plan is ``*Front``, labelled REAR VIEW,
+Two sheets.  Sheet 1 (REAR FACE): the plan is ``*Front``, labelled VIEW D,
 looking at the rear face: the outline from the press-hole axis K (the end
 radius, the top corners, the kink), the reamed press hole for the MHA-PD-28
 bush, both screw holes, the locating holes, and the BASIC hole positions
@@ -15,7 +15,8 @@ looks at the mounting face A.  It carries the side edges from K and the
 overall width as a reference, the locator heights, datums B and C and every
 feature control frame, one frame for each 2X group.  Its side view
 (``*Left``, third-angle to its right, K level in both) shows the flat
-plate edge-on: the thickness with what it sets, and datum A on face A.
+plate edge-on: the thickness with what it sets, datum A on face A, and
+VIEW D's viewing arrow beside the rear face, looking at it.
 Every frame is plain (rule 26 bars the projected-zone modifier).
 
 Every kept dimension's text point is a model point (mm) projected through
@@ -63,11 +64,13 @@ from _drawing_edge_dimensions import add_edge_dimension, assert_dimension_measur
 from _drawing_edges import scan_view_edges
 from _drawing_gdt import PmiDrawingPlacement, project_part_pmi
 import _drawing_hidden_sketches as hidden_sketches
+from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sheets import create_blank_drawing_sheets
 from _drawing_view_display import set_hidden_lines_removed
+from _drawing_view_arrow import square_view_arrow
 from _machinist_review_mode import MachinistReviewMode
 from _feature_requirements import part_metadata, requirement
 from _gtol_cone import ConeFace
@@ -126,6 +129,7 @@ from pd_transgear_arm_plate_spec import (
     PART_DATUMS,
     PRESS_HOLE_BAND,
     REAR_VIEW_LABEL,
+    REAR_VIEW_LETTER,
     SHEET_NAMES,
     THICKNESS_CALLOUT,
 )
@@ -665,6 +669,14 @@ DATUM_C_XY = (_BACK_K[0] - 0.055, _BACK_K[1] + DATUM_C_MODEL_Y / 500.0)
 # Datum A tags face A edge-on in the side view, its tag left of the face,
 # between the face-A view's -X heights and the side view. Model mm.
 DATUM_A_MODEL = (0.0, _SCREW_Y, -10.0)
+# VIEW D's viewing arrow: level at K beside the side view's rear face, the
+# letter outboard, the tip a gap off the face (draw_ch_amplitude_bar's VIEW C
+# arrow), clear of the thickness dimension over the top and datum A on face A.
+VIEW_LETTER_HEIGHT = 0.005
+VIEW_ARROW_TIP_GAP = 0.0035
+VIEW_ARROW_LENGTH = 0.010
+REAR_ARROW_FACE_MODEL = (0.0, 0.0, REAR_FACE_Z)
+_FACE_A_AT_K_MODEL = (0.0, 0.0, 0.0)
 _ModelPoint = tuple[float, float, float]
 # A placed note reads back its own SetPosition point; a refused move leaves
 # it at the default drop, centimetres away.
@@ -789,6 +801,29 @@ def _add_linked_note(
     _require_note_in_view(
         add_property_linked_note(adapter, property_name, *xy), view, xy, label
     )
+
+
+def _add_rear_view_arrow(adapter: Any, side: Any) -> None:
+    """VIEW D's level letter arrow in the side view, pointing at the rear
+    face from outboard; its letter slides only across the arrow (y)."""
+    face = _sheet_xy(adapter, side, REAR_ARROW_FACE_MODEL, "side view rear face at K")
+    face_a = _sheet_xy(adapter, side, _FACE_A_AT_K_MODEL, "side view face A at K")
+    outward = math.copysign(1.0, face[0] - face_a[0])
+    tip_xy = (face[0] + outward * VIEW_ARROW_TIP_GAP, face[1])
+    text_xy = (
+        tip_xy[0] + outward * VIEW_ARROW_LENGTH,
+        tip_xy[1] + VIEW_LETTER_HEIGHT / 2.0,
+    )
+    label = f"view {REAR_VIEW_LETTER} viewing arrow"
+    note = add_leader_note(
+        adapter, REAR_VIEW_LETTER, text_xy=text_xy, attach_xy=tip_xy, view=side, label=label
+    )
+    points = square_view_arrow(
+        adapter, note, text_xy=text_xy, tip_xy=tip_xy, axis=1, label=label,
+        letter_height=VIEW_LETTER_HEIGHT,
+    )
+    if (points[0] - tip_xy[0]) * outward <= 0.0:
+        raise RuntimeError(f"{label} does not run onto the rear face: leader {points}")
 
 
 def build(adapter: Any) -> dict[str, str]:
@@ -970,6 +1005,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     if not auto_center_marks(adapter, back, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME centre marks to the face A view")
+    _add_rear_view_arrow(adapter, side)
     _add_note(adapter, back, FRONT_VIEW_LABEL, FRONT_LABEL_XY, "front view label")
 
     artefacts = finalize_drawing(
