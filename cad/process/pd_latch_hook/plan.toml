@@ -463,8 +463,8 @@ ref = "pin-gauges-minus"
 
 [[tools]]
 id = "surface-plate"
-name = "Surface plate"
-description = "Surface plate, the shop's: the formed hook, 1.2 x 3.8 in, lies on it flat with room for the height gauge"
+name = "Granite surface plate"
+description = "Granite surface plate, 12 x 18 in (Grizzly G9651): the formed hook, 1.2 x 3.8 in, lies on it flat with room for the height gauge"
 ref = "surface-plate"
 
 [[setups]]
@@ -522,7 +522,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on the fixed jaw, centred along the jaws: the jaw tops stand {{process.jaw_top_over_plate_mm:in.3dot}} above the plate top, and at the least stickout the collet's nose passes {{process.sheet_collet_over_jaw_mm:in.2dot}} over them at the cut. The blank bonded to its top: blue tape under its whole face, on the plate and on the blank, and a zigzag CA bead between that runs under the hook and the strip (stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}); its left end flush with the plate's left end, its back edge against a 1/8 in strip of the tape on the fixed jaw's face."
-datum = "Program pd-latch-hook-01-sheet. `G54`: X0 the plate's left end, Y0 the fixed jaw's bare face, Z0 the plate top, bare right of the tape; +Y toward the fixed jaw. The hook's top bar stands at X {{process.part_left_x_mm:in.3dot}}, its base's end at Y {{process.hook_base_end_y_mm:in.3dot}}. The blank moved or lifted on its bond before the file has cut (Op 150's push): Op 160. It moved after: the blank is scrap; saw a new one (Setup 1). The plate moved in the vise, the blank fast: seat it again as Op 60 does, then Ops 70 and 130 again."
+datum = "Program pd-latch-hook-01-sheet. `G54`: X0 the plate's left end, Y0 the fixed jaw's bare face, Z0 the plate top, bare right of the tape; +Y toward the fixed jaw. The hook's top bar stands at X {{process.part_left_x_mm:in.3dot}}, its base's end at Y {{process.hook_base_end_y_mm:in.3dot}}. The blank moved or lifted on its bond before the file has cut (Op 130's push): Op 160. It moved after: the blank is scrap; saw a new one (Setup 1). The plate moved in the vise, the blank fast: seat it again as Op 60 does, then Ops 70 and 140 again."
 diagram = { file = "diagrams/sheet.svg", alt = "Plan of the spoil plate in the vise, to scale: the blank on its tape against the fixed jaw, flush with the plate's left end; on it the hook's flat pattern, the ear and base as a bar across the blank at the left with the arm running along the blank toward the right, its full round tip at the right; the trial strip in the L's elbow. The 1/16 in end mill at the file's first plunge, on the path beside the top bar's edge, the anticlockwise way arrowed. A section across the jaws: the plate on a 1 in parallel at each jaw, the blank on its tape stack." }
 envelope = { x_span_mm = ["{{process.blank_length_mm}}"], y_span_mm = ["{{process.blank_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.tape_stack_max_mm}}", "{{process.strip_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.sheet_tip_z_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_sixteenth_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_sixteenth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -536,7 +536,7 @@ instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe.
 instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, touch the fixed jaw's face from the plate's side toward +Y, `G10 L20 P1 Y-.0549`. X: its ball .10 below the plate top, touch the plate's left end toward +X, `G10 L20 P1 X-.0549`. Probe out."
 
 [[setups.operations]]
-instruction = "Mike the blank 1/2 in in from each end and write both readings down: Op 140 subtracts them from its Z readings to find the tape stack."
+instruction = "Mike the blank 1/2 in in from each end and write both readings down: Op 150 subtracts them from its Z readings to find the tape stack."
 
 [[setups.operations]]
 instruction = "Clean: degrease the plate top and the blank's underside with isopropyl alcohol on a clean rag; wipe each dry with a fresh rag."
@@ -556,7 +556,14 @@ speed_kind = "other"
 tool = "glue"
 drilling = "none"
 sizing = "other"
-instruction = "Thick CA on the plate's tape in the blank's place, a zigzag bead about 1/16 wide, lines 3/4 in apart, 1/16 in off the jaw's strip to 1/4 in inside the blank's edges; none on bare metal. Mist the accelerator on the blank's tape; within about 10 seconds lower the blank, back edge on the jaw's strip, left end on the square's blade at the plate's end. Press it down with a flat block for 1 minute, then wait 5 minutes."
+instruction = "Thick CA on the plate's tape in the blank's place, a zigzag bead about 1/16 wide, lines 3/4 in apart, 1/16 in off the jaw's strip to 1/4 in inside the blank's edges; none on bare metal. Mist the accelerator on the blank's tape; within about 10 seconds lower the blank, back edge on the jaw's strip, left end on the square's blade at the plate's end."
+
+[[setups.operations]]
+steps = [
+  { kind = "action", text = "Press the blank down with a flat block for 1 minute, then wait 5 minutes. Push test: with the heel of the hand push the blank hard along and across; try to lift each corner with a thumbnail." },
+  { kind = "check", text = "No movement, no creak, no lifted corner." },
+  { kind = "stop", text = "If it moves: Op 160." },
+]
 
 [[setups.operations]]
 instruction = "3D probe, ball over the spoil plate's bare top right of the tape: `G10 L20 P1 Z0`."
@@ -565,18 +572,11 @@ instruction = "3D probe, ball over the spoil plate's bare top right of the tape:
 steps = [
   { kind = "action", text = "Check, stack: 3D probe, ball over the blank's top 1/2 in in from each end; read Z. Stack = reading − that end's Op 80 thickness. Probe out; console `M6 T1` (1/16 in end mill, {{process.em_sixteenth_projection_min_mm:in.2dot}}–{{process.em_sixteenth_projection_max_mm:in.2dot}} out of the collet)." },
   { kind = "check", text = "Each stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the two within .002 of each other." },
-  { kind = "stop", text = "If out of band or the ends apart by more: Op 160, then this op again." },
+  { kind = "stop", text = "If out of band or the ends apart by more: Op 160." },
 ]
 
 [[setups.operations]]
-steps = [
-  { kind = "action", text = "Check, push test: jog Z up clear. With the heel of the hand push the blank hard along and across; try to lift each corner with a thumbnail." },
-  { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "If it moves: Op 160, then Ops 140 and 150 again." },
-]
-
-[[setups.operations]]
-instruction = "Only after a Stop at Op 140 or 150, or a blank found moved before the file cut (Datum): jog Z up clear; the plate stays in the vise. Free the blank with a thin blade under the plate's tape as Op 190 does, peel all the tape, then Ops 90 to 150 again and go on to Op 170."
+instruction = "Only after a Stop at Op 130 or 150, or a blank found moved before the file cut (Datum): jog Z up clear; the plate stays in the vise. Free the blank with a thin blade under the plate's tape as Op 190 does, peel all the tape, then Ops 90 to 150 again and go on to Op 170."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -808,7 +808,7 @@ instruction = "A dot of thick CA under the base's place; mist the accelerator on
 
 [[setups.operations]]
 instruction = "`G54` X0 the ear's outer face, Y0 the base's low edge: 3D probe on the standing ear."
-instruction_detailed = "3D probe; ball .25 above the plate. X: at the middle of the ear's width, touch the ear's outer face toward −X, `G10 L20 P1 X.0549`. Y: raise Z clear of the ear; jog +Y until the ball is past the ear's edge, between it and the fixed jaw; MDI `G0 X-.0160` (the middle of the ear's thickness); lower the ball to .25 above the plate; touch the ear's edge toward −Y, `G10 L20 P1 Y<w + .0549>`, w from Op 220."
+instruction_detailed = "3D probe; ball .25 above the plate. X: at the middle of the ear's width, touch the ear's outer face toward −X, `G10 L20 P1 X.0549`. Y: raise Z clear of the ear; jog +Y until the ball is past the ear's edge, between it and the fixed jaw; MDI `G0 X-.0160` (the middle of the ear's thickness); lower the ball to .25 above the plate; touch the ear's edge toward −Y, `G10 L20 P1 Y<w + .0549>` (top bar width w + probe radius .0549), w from Op 220."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the spoil plate's bare top beside the tape: `G10 L20 P1 Z0`. Probe out; console `M6 T3` (#30 drill, at least {{process.drill_30_projection_min_mm:in.2dot}} out of the chuck, so the chuck clears the ear)."
@@ -832,7 +832,7 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Free the base with the blade under the tape; peel it. Deburr each hole both faces by hand with the countersink: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max." },
+  { kind = "action", text = "Free the base with the blade under the tape; peel it. Deburr each hole both faces by hand with the countersink, but the near hole's edge on the ear's side of the base with the set's scraper (the standing ear stops the countersink's cone there): R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max." },
   { kind = "check", text = "Holes {{cad.screw_holes_dia_min_in:.3dot}}–{{cad.screw_holes_dia_max_in:.3dot}}: the {{cad.screw_holes_dia_min_in:.3dot}} minus pin enters, the {{cad.screw_holes_dia_max_in:.3dot}} does not; places per the inspection line." },
   { kind = "stop", text = "If out: scrap the hook; a new sheet blank as Op 220 says, then Setups 2, 3, 6 and 7." },
 ]

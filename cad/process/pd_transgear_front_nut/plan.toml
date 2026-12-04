@@ -290,7 +290,7 @@ ref = "jig-files"
 
 [[tools]]
 id = "surface-plate"
-name = "Surface plate"
+name = "Granite surface plate"
 ref = "surface-plate"
 
 [[tools]]

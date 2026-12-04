@@ -262,7 +262,7 @@ ref = "aviation-snips-straight"
 
 [[tools]]
 id = "surface-plate"
-name = "Surface plate"
+name = "Granite surface plate"
 ref = "surface-plate"
 
 [[tools]]
@@ -446,7 +446,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "If Op 140 or 150 stopped, or the strip was found moved before the file cut: jog Z up clear; the spoil plate stays in the vise. Free the strip with a thin blade under the plate's tape, worked along its length, peel all the tape off strip and plate, then Ops 80–120 again, Ops 130–150, and on to Op 170."
+instruction = "If Op 140 or 150 stopped, or the strip was found moved before the file cut: jog Z up clear; the spoil plate stays in the vise. Free the strip with a thin blade under the plate's tape, worked along its length; peel all the tape off strip and plate, and the 1/8 in tape strip off the fixed jaw. Then Ops 80–120 again, Ops 130–150, and on to Op 170."
 
 # Three equal levels, the last with the tip into the spoil plate: the holes
 # plunged near their centres, the outline entered from the air beyond the

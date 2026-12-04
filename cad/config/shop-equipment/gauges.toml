@@ -157,10 +157,17 @@ status = "on_hand"
 pieces = 3
 
 [gauges.surface-plate]
-name = "Granite surface plate"
+name = "Grizzly G9651 granite surface plate, 12 x 18 x 3 in, no ledge"
 kind = "surface_plate"
+make = "Grizzly"
+sku = "G9651"
+material = "granite"
+length_in = 18.0
+width_in = 12.0
+thickness_in = 3.0
 status = "on_hand"
-note = "Owned (Pedro, 2026-11-17, PR #2874: \"I do have surface plate, and feeler gauges\"). Material granite and grade unmarked: each auto-selected after timeout 2026-12-02 (owner question Q59), owner may reverse; delegated ruling 2026-12-02 (Main), no precedent; owner review #2144. Size and maker unrecorded."
+note = "Owned (Pedro, 2026-11-17, PR #2874: \"I do have surface plate, and feeler gauges\"). Grizzly G9651, 12 x 18 x 3 in granite, no ledge; its grade is not marked (Pedro, 2026-12-04, owner question Q59)."
+cite = ["Owner (Pedro) 2026-11-17, PR #2874: \"I do have surface plate, and feeler gauges\"", "Owner (Pedro) 2026-12-04, owner question Q59, relayed by Main: Grizzly G9651, 12 x 18 x 3 in granite surface plate, no ledge; grade not marked"]
 
 [gauges.depth-micrometer]
 name = "Depth micrometer (or depth gauge)"
