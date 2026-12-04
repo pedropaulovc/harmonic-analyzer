@@ -68,6 +68,11 @@ sender = "CNCjs 1.11.5, Manual Tool Change (Custom Probing); the cncjs-probe 0.1
 display_units = "CNCjs units dropdown set to G20 (inches): the DRO shows the work and machine position in inches"
 # FluidNC config report_inches is off: $# and status reports are in mm, whatever the modal units.
 offsets_report = "mm"
+# Soft limits ($20=1): every axis homes toward + ($23=0) to machine 0 and
+# travels to minus its maximum travel ($130-$132); the alarm prints each limit
+# .006 wider. A posted file must keep every move inside them for the work
+# offset its traveler allows (cam_nc.soft_limits_mm, _gcode.check_travel).
+soft_limits_mm = { x = [-531.0, 0.0], y = [-180.0, 0.0], z = [-356.0, 0.0] }
 status = "on_hand"
 note = "The tool-change design was read against FluidNC 3.7.8, which has no manual tool change of its own (atc_manual arrives in 3.8), no expressions, variables or flow control, and no canned cycles (GCode.cpp 'Not supported'); CNCjs expands M6 and FreeCAD's post translates drill cycles to G0/G1. 4.1.1 runs the same config and the same CNCjs M6. Owner confirmed on hand 2026-11-19."
 cite = [
@@ -78,6 +83,7 @@ cite = [
   "Owner (Pedro) 2026-11-29, relayed by Main: CNCjs has a units dropdown that chooses the display, G20 or G21; it is set to G20. CNCjs 1.11.5 source (cncjs/cncjs b56f643a src/app/widgets/Axes/index.jsx lines 472-505, 813-821): modal G20 selects inches and the work position is printed with mapPositionToUnits, 4 places.",
   "FluidNC v3.7.8 source: Report.cpp report_util_axis_values prints $# offsets and positions in mm unless config report_inches; GCode.cpp reads G10 L2/L20 values in the modal units. Main 2026-11-29 (option B): no config change; travelers shift a zero with G10 L20 at the stopped tool, never $# or G10 L2.",
   "Session 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a (C:/src/cncjs-whb04b6-el400-integration, 2026-11-20/21): FluidNC upgraded to v4.1.1; config probe section pin gpio.5:pd, toolsetter_pin gpio.21:low:pu, check_mode_start true; pin test 3D probe Pn:P, Z probe Pn:T; G38.2 Z-10 F120 (3D probe) and G38.2 Z-10 F30 (Z probe) each stopped with [PRB:...:1]; cncjs-probe 0.1.2 mounted at /probe/ (integration PR #28, beb143b).",
+  "Owner (Pedro) 2026-11-30, the controller's $$ after a soft-limit ALARM:2 on ch-rocker-strap-tl-sub-plate-02-top: $20=1, $22=1, $23=0, $130=531.000, $131=180.000, $132=356.000; the alarm read 'limit [-180.006, 0.006] mm' on Y.",
 ]
 
 # The 3D probe's calibration as the travelers use it (inventory

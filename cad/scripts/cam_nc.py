@@ -201,6 +201,14 @@ def jaw_clearance_min_mm() -> float:
     return float(cnc["cnc"]["jaw-clearance"]["jaw_clearance_min_mm"])
 
 
+def soft_limits_mm() -> dict[str, tuple[float, float]]:
+    """The controller's soft limits, machine mm per axis (``cnc.toml``
+    cnc.pm-30mv-controller), the one inventory file ``cam_inputs`` declares."""
+    cnc = _shop_equipment.merge([_cam_programs.CNC_EQUIPMENT_PATH])
+    limits = cnc["cnc"]["pm-30mv-controller"]["soft_limits_mm"]
+    return {axis.upper(): (float(lo), float(hi)) for axis, (lo, hi) in limits.items()}
+
+
 # The sentence that opens the op running a listed file (the plan op whose
 # instruction says "Run <program>"), so the operator reads the stop where the
 # file is run: "Do not run this file: <why> (<issue>); stop and tell the

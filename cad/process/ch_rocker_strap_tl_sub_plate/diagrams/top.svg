@@ -1,23 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" font-family="sans-serif" font-size="13">
-  <!-- Setup 3. Plan (top), 2 px/mm, fixed jaw at the top: X0 Y0 (the stop and fence faces, cut later in the file) at (65.4, 85.4); the jaws 6.247 in wide (vise_jaw_width_mm), the plate centred on them; hatched, the fence top and the end-stop top this first cut faces. Section across the jaws (bottom), 3 px/mm, front at the left, at X 200. The first cut drawn: ch-rocker-strap-tl-sub-plate-02-top's first tool, the 1/2 in end mill to scale (half_cutter_dia_mm 12.7) facing the fence top at Z 1.880 (fence_height_mm), on the pass that stands least past the fence and not over the fixed jaw: ch-rocker-strap-tl-sub-plate-02-top's third pass, centre Y +5.850, fed +X from X -21.590 to 328.930 (its first two, Y +14.983 and +10.417, run out over the fixed jaw, 5.59 mm above its top); drawn at X +200. Its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (half_mill_projection_mm 48.8 out of the collet; the collet not drawn). The plate top, the stop and fence faces, the counterbore, the notches, the clamp pockets, the holes and the threads come later in the file and are not drawn (the pockets' picture, top-pockets.svg, and the drill and tap pictures show them). Jaws' depth and the vise body are not on record: drawn schematic. Parallels 1/8 in thick (the shaft plans' parallel_thickness_mm; this plan does not restate it), 1 in + 1/2 in stacked (parallel_height_mm 38.1), broken.  -->
-  <rect class="paper" x="0" y="0" width="760" height="500"/>
-  <text class="title" x="20" y="24">ch-rocker-strap-tl-sub-plate-02-top: the plate in the vise; the first cut, the fence top (plan 2 px/mm; section 4 px/mm)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 610" font-family="sans-serif" font-size="13">
+  <!-- Setup 2 (one-off 5.075 in bar, owner 2026-11-30). Plan (top), 2 px/mm, fixed jaw at the top: X0 Y0 (the stop and fence faces, cut later in the file) at (65.4, 85.4); the back edge Y +12.7 at y 60, the as-received front edge Y -116.205 (blank_width_in 5.075 from the back edge) at y 317.81; the jaws 6.247 in wide (vise_jaw_width_mm), the plate centred on them; a jack under each end, centred on the bar's width (Y -51.75); hatched, the fence top and the end-stop top this first cut faces. Section across the jaws (bottom), 4 px/mm, front at the left, at X 200, the bar broken at the left (its front edge and the moving jaw lie 1.04 in off the picture). The first cut drawn: ch-rocker-strap-tl-sub-plate-02-top's first tool, the 1/2 in end mill to scale facing the fence top at Z 1.880 (fence_height_mm), on its third pass, centre Y +5.850, fed +X. -->
+  <rect class="paper" x="0" y="0" width="760" height="610"/>
+  <text class="title" x="20" y="24">ch-rocker-strap-tl-sub-plate-02-top: the 5.075 in bar in the vise; the first cut, the fence top (plan 2 px/mm; section 4 px/mm)</text>
   <rect class="clamp" x="211.5" y="30" width="317.4" height="30"/>
-  <rect class="clamp" x="211.5" y="212.4" width="317.4" height="30"/>
-  <rect class="part-kept" x="40" y="60" width="660" height="152.4"/>
-  <path class="part-removed" d="M40 60L700 60L700 85.4L65.4 85.4L65.4 212.4L40 212.4Z"/>
-  <!-- A jack under each end, centred on the plate's width .50 in in from the
+  <rect class="clamp" x="211.5" y="317.81" width="317.4" height="30"/>
+  <rect class="part-kept" x="40" y="60" width="660" height="257.81"/>
+  <path class="part-removed" d="M40 60L700 60L700 85.4L65.4 85.4L65.4 317.81L40 317.81Z"/>
+  <!-- A jack under each end, centred on the bar's width .50 in in from the
        end (schematic: the jacks' heads are not on record). -->
-  <circle class="fixture-support" cx="65.4" cy="136.2" r="12.7"/>
-  <circle class="fixture-support" cx="674.6" cy="136.2" r="12.7"/>
-  <line class="leader" x1="62" y1="222" x2="65.4" y2="146"/>
-  <circle class="leader-dot" cx="65.4" cy="146" r="2"/>
-  <text class="label" x="20" y="234">jack (schematic) on a</text>
-  <text class="label" x="20" y="250">1-2-3 block lying flat</text>
-  <line class="leader" x1="672" y1="222" x2="674.6" y2="146"/>
-  <circle class="leader-dot" cx="674.6" cy="146" r="2"/>
-  <text class="label" x="740" y="234" text-anchor="end">jack (schematic) on a</text>
-  <text class="label" x="740" y="250" text-anchor="end">1-2-3 block on its 2 in side</text>
+  <circle class="fixture-support" cx="65.4" cy="188.91" r="12.7"/>
+  <circle class="fixture-support" cx="674.6" cy="188.91" r="12.7"/>
+  <line class="leader" x1="62" y1="327.41" x2="65.4" y2="198.91"/>
+  <circle class="leader-dot" cx="65.4" cy="198.91" r="2"/>
+  <text class="label" x="20" y="339.41">jack (schematic) on a</text>
+  <text class="label" x="20" y="355.41">1-2-3 block lying flat</text>
+  <line class="leader" x1="672" y1="327.41" x2="674.6" y2="198.91"/>
+  <circle class="leader-dot" cx="674.6" cy="198.91" r="2"/>
+  <text class="label" x="740" y="339.41" text-anchor="end">jack (schematic) on a</text>
+  <text class="label" x="740" y="355.41" text-anchor="end">1-2-3 block on its 2 in side</text>
   <circle class="cutter" cx="465.4" cy="73.7" r="12.7"/>
   <line class="arrow" x1="481.4" y1="73.7" x2="690" y2="73.7"/>
   <line class="leader" x1="548" y1="46" x2="471.4" y2="62.7"/>
@@ -30,28 +30,28 @@
   <line class="leader" x1="50" y1="46" x2="50" y2="70"/>
   <circle class="leader-dot" cx="50" cy="70" r="2"/>
   <text class="label" x="20" y="42">end stop</text>
-  <text class="title" x="20" y="268">Section across the jaws at X +7.87 (4 px/mm, front at the left)</text>
-  <rect class="clamp" x="95.2" y="374.83" width="40" height="97.43"/>
-  <rect class="clamp" x="440" y="374.83" width="40" height="97.43"/>
-  <path class="fixture-support" d="M147.9 402.26L147.9 472.26L144.72 475.26L141.55 472.26L138.38 475.26L135.2 472.26L135.2 402.26Z"/>
-  <path class="fixture-support" d="M440 402.26L440 472.26L436.82 475.26L433.65 472.26L430.48 475.26L427.3 472.26L427.3 402.26Z"/>
-  <path class="part-kept" d="M135.2 402.26L135.2 351.46L389.2 351.46L389.2 352.48L440 352.48L440 402.26Z"/>
-  <rect class="part-removed" x="389.2" y="351.46" width="50.8" height="1.02"/>
-  <path class="cutter" d="M438 346.38L438 290L433.77 293L429.53 290L425.3 293L421.07 290L416.83 293L412.6 290L408.37 293L404.13 290L399.9 293L395.67 290L391.43 293L387.2 290L387.2 346.38A25.4 6.1 0 0 0 438 346.38Z"/>
-  <text class="label" x="500" y="300">1/2 in end mill, to scale, the fence top's</text>
-  <text class="label" x="500" y="316">third pass (Y +.230), its tip at</text>
-  <text class="label" x="500" y="332">Z {{cad.fence_height_in:.3dot}}; fed +X (toward you)</text>
-  <line class="leader" x1="498" y1="316" x2="438" y2="316"/>
-  <circle class="leader-dot" cx="438" cy="316" r="2"/>
-  <text class="label" x="500" y="372">Z0 .146 above the jaws</text>
-  <line class="leader" x1="498" y1="368" x2="440" y2="360"/>
-  <circle class="leader-dot" cx="440" cy="360" r="2"/>
-  <text class="label" x="500" y="420">1 in + 1/2 in parallels stacked (broken);</text>
-  <text class="label" x="500" y="436">plate gripped on its milled edges,</text>
-  <text class="label" x="500" y="452">.27 in the jaws, underside down</text>
-  <line class="leader" x1="498" y1="416" x2="433.65" y2="432.26"/>
-  <circle class="leader-dot" cx="433.65" cy="432.26" r="2"/>
-  <text class="label" x="95.2" y="490.26">moving jaw</text>
-  <text class="label" x="20" y="324">hatched: the fence and end-stop</text>
-  <text class="label" x="20" y="340">tops this first cut faces</text>
+  <text class="label-halo" x="250" y="300">bar 5.075 in wide, its as-received edges in the jaws</text>
+  <text class="title" x="20" y="373.41">Section across the jaws at X +7.87 (4 px/mm, front at the left; the bar broken at the left)</text>
+  <rect class="clamp" x="440" y="480.24" width="40" height="97.43"/>
+  <path class="fixture-support" d="M440 507.67L440 577.67L436.82 580.67L433.65 577.67L430.48 580.67L427.3 577.67L427.3 507.67Z"/>
+  <path class="part-kept" d="M30 507.67L36 494.97L24 482.27L36 469.57L30 456.87L389.2 456.87L389.2 457.89L440 457.89L440 507.67Z"/>
+  <rect class="part-removed" x="389.2" y="456.87" width="50.8" height="1.02"/>
+  <path class="cutter" d="M438 451.79L438 395.41L433.77 398.41L429.53 395.41L425.3 398.41L421.07 395.41L416.83 398.41L412.6 395.41L408.37 398.41L404.13 395.41L399.9 398.41L395.67 395.41L391.43 398.41L387.2 395.41L387.2 451.79A25.4 6.1 0 0 0 438 451.79Z"/>
+  <text class="label" x="500" y="405.41">1/2 in end mill, to scale, the fence top's</text>
+  <text class="label" x="500" y="421.41">third pass (Y +.230), its tip at</text>
+  <text class="label" x="500" y="437.41">Z {{cad.fence_height_in:.3dot}}; fed +X (toward you)</text>
+  <line class="leader" x1="498" y1="421.41" x2="438" y2="421.41"/>
+  <circle class="leader-dot" cx="438" cy="421.41" r="2"/>
+  <text class="label" x="500" y="477.41">Z0 .146 above the jaws</text>
+  <line class="leader" x1="498" y1="473.41" x2="440" y2="465.41"/>
+  <circle class="leader-dot" cx="440" cy="465.41" r="2"/>
+  <text class="label" x="500" y="525.41">1 in + 1/2 in parallels stacked (broken);</text>
+  <text class="label" x="500" y="541.41">bar gripped on its as-received edges,</text>
+  <text class="label" x="500" y="557.41">.27 in the jaws, underside down</text>
+  <line class="leader" x1="498" y1="521.41" x2="433.65" y2="537.67"/>
+  <circle class="leader-dot" cx="433.65" cy="537.67" r="2"/>
+  <text class="label" x="20" y="530">front edge and moving jaw: 1.04 in</text>
+  <text class="label" x="20" y="546">further left (off the picture)</text>
+  <text class="label" x="20" y="429.41">hatched: the fence and end-stop</text>
+  <text class="label" x="20" y="445.41">tops this first cut faces</text>
 </svg>
