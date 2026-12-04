@@ -96,7 +96,10 @@ PITCH_TOOTH_THICKNESS_MM = STOCK_FORM.pitch_tooth_thickness_mm
 # in), which the stacks, the cam wall and the fixture consume; never printed.
 BORE_DIA = round(arbor.SHAFT_DIA + REAM_SLIDE[1], 9)  # 9.5504, .3760
 BORE_DIA_BAND = (round(REAM_SLIDE[0] - REAM_SLIDE[1], 9), 0.0)  # (upper, lower)
-BORE_PLACES = 4
+# Rule 4, form 3 writes a standard reamer's size as a 64th or .001 off it at
+# three places (Ø.376 REAM THRU): the .3760 reamer prints .376 (machinist
+# review of farm run 20261202T153126429Z).
+BORE_PLACES = 3
 # (minimum, maximum) diametral clearance on the arbor: .0010-.0023 in.
 BORE_DIAMETRAL_CLEARANCE_MM = (
     round(BORE_DIA + BORE_DIA_BAND[1] - (arbor.SHAFT_DIA + arbor.SHAFT_DIA_BAND[0]), 9),

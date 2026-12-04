@@ -53,9 +53,19 @@ from _paths import CAD_ROOT
 from _session import run_build
 from _surface_finish import surface_finish_by_key
 import _telemetry
+import dt_cylinder_gear_notes as _notes
+import dt_cylinder_gear_spec as _spec
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import limits
 from dt_cylinder_gear_cam_root_spec import CAM_ROOT_R_MAX
 from dt_cylinder_gear_notes import BORE_FIT_CALLOUT, CAM_ROOT_NOTE, CAM_WALL_NOTE
-from dt_cylinder_gear_phase_band import CAM_CENTER_XY
+from dt_cylinder_gear_phase_band import (
+    CAM_CENTER_XY,
+    CAM_NOTCH_PHASE_DEG,
+    NOTCH_PHASE_TOLERANCE_DEG,
+)
 from dt_cylinder_gear_spec import (
     BORE_DIA,
     CAM_DIA,
@@ -72,6 +82,198 @@ from dt_cylinder_gear_spec import (
 )
 
 CAM_X, CAM_Y = CAM_CENTER_XY  # the lobe stands half a pitch clockwise of +Y
+# The sheet's leadered notes for the feature manifest
+# (export_features._notes_module): kept here, the part build imports the
+# notes module.
+DRAWING_NOTES = "\n".join((BORE_FIT_CALLOUT.replace("\n", " "), CAM_WALL_NOTE, CAM_ROOT_NOTE))
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md), in
+# the model frame: the gear's axis +Z through the origin, z = 0 the back
+# face, the gear z = 0..FACE_WIDTH, the cam beyond it to OVERALL_THICKNESS;
+# +Y a tooth crest, the cam's lobe half a pitch clockwise of it, the notch
+# half a pitch the other way. The teeth are B-spline flanks no selector
+# names, so the gear data the traveler cuts to rides on the tip cylinder.
+_P = DRAWING_PRECISION_BY_NAME
+_PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
+_ECC = _spec.ECCENTRICITY
+_ECC_TOL = _spec.ECCENTRICITY_TOLERANCE_MM
+
+part_metadata(
+    model_sources=("FACE_WIDTH", "OVERALL_THICKNESS", "OUTSIDE_DIA", "BORE_DIA", "CAM_DIA"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "back_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, -1.0], ("FACE_WIDTH",)),
+    },
+)
+requirement(
+    "web_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), FACE_WIDTH),),
+    requirements=("width",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": FACE_WIDTH}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "width": (
+            limits(
+                FACE_WIDTH,
+                _P["FaceWidth"],
+                (_spec.FACE_WIDTH_TOLERANCE_MM, -_spec.FACE_WIDTH_TOLERANCE_MM),
+                unit=_spec.UNIT,
+            ),
+            ("FACE_WIDTH", "FACE_WIDTH_TOLERANCE_MM", *_PRINT),
+        ),
+        "width_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        "width_from": ("back_face", ("FACE_WIDTH",)),
+    },
+    precision={"width": _P["FaceWidth"]},
+)
+requirement(
+    "cam_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), OVERALL_THICKNESS),),
+    requirements=("thickness",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": OVERALL_THICKNESS},
+            ("OVERALL_THICKNESS",),
+        ),
+        "outward": ([0.0, 0.0, 1.0], ("OVERALL_THICKNESS",)),
+        "thickness": (
+            limits(
+                OVERALL_THICKNESS,
+                _P["OverallThickness"],
+                _spec.OVERALL_THICKNESS_BAND,
+                unit=_spec.UNIT,
+            ),
+            ("OVERALL_THICKNESS", "OVERALL_THICKNESS_BAND", *_PRINT),
+        ),
+        "thickness_nominal": (OVERALL_THICKNESS, ("OVERALL_THICKNESS",)),
+        "thickness_from": ("back_face", ("OVERALL_THICKNESS",)),
+        "cam_thickness_ref_mm": (CAM_THICKNESS, ("CAM_THICKNESS",)),
+    },
+    precision={"thickness": _P["OverallThickness"]},
+)
+requirement(
+    "tips",
+    kind="outside_cylinder",
+    faces=(CylinderFace(_spec.OUTSIDE_DIA),),
+    requirements=("dia", "plunge", "runout_max"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (list(_spec.outside_dia_limits_mm()), ("OUTSIDE_DIA", "OUTSIDE_DIA_BAND", *_PRINT)),
+        "nominal_dia": (_spec.OUTSIDE_DIA, ("OUTSIDE_DIA",)),
+        "length_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        # Gear data (dt_cylinder_gear_notes.GEAR_DATA): the cutter's plunge
+        # from the measured tip is the tooth thickness's acceptance.
+        "plunge": (list(_spec.whole_depth_limits_mm()), ("WHOLE_DEPTH", "WHOLE_DEPTH_BAND")),
+        "runout_max": (
+            _notes.TOOTH_RUNOUT_TIR_MM,
+            (("dt_cylinder_gear_notes", "TOOTH_RUNOUT_TIR_MM"),),
+        ),
+        "teeth": (_spec.TEETH, ("TEETH",)),
+        "cutter_dp": (float(_spec.DIAMETRAL_PITCH), ("DIAMETRAL_PITCH",)),
+        "cutter_number": (_spec.CUTTER_NUMBER, ("CUTTER_NUMBER",)),
+    },
+    precision={"dia": _P["OutsideDia"], "plunge": _spec.WHOLE_DEPTH_PLACES},
+)
+requirement(
+    "cam",
+    kind="outside_cylinder",
+    faces=(CylinderFace(CAM_DIA),),
+    requirements=("dia", "throw", "phase_tol_deg", "root_r_max", "wall_min", "finish_ra"),
+    fields={
+        "at": (
+            [CAM_X, CAM_Y, FACE_WIDTH],
+            (("dt_cylinder_gear_phase_band", "CAM_CENTER_XY"), "FACE_WIDTH"),
+        ),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (
+            limits(CAM_DIA, _P["CamDia"], _spec.CAM_DIA_BAND, unit=_spec.UNIT),
+            ("CAM_DIA", "CAM_DIA_BAND", *_PRINT),
+        ),
+        "nominal_dia": (CAM_DIA, ("CAM_DIA",)),
+        "length_nominal": (CAM_THICKNESS, ("CAM_THICKNESS",)),
+        # The cam's axis off the bore's: the channel's throw.
+        "throw": (
+            limits(_ECC, _P["CamCy"], (_ECC_TOL, -_ECC_TOL), unit=_spec.UNIT),
+            ("ECCENTRICITY", "ECCENTRICITY_TOLERANCE_MM", *_PRINT),
+        ),
+        "throw_nominal": (_ECC, ("ECCENTRICITY",)),
+        # The lobe's direction to the notch's centreline, one tooth pitch:
+        # the native NotchPhase and the band it prints.
+        "phase_tol_deg": (
+            NOTCH_PHASE_TOLERANCE_DEG,
+            (("dt_cylinder_gear_phase_band", "NOTCH_PHASE_TOLERANCE_DEG"),),
+        ),
+        "lobe_to_notch_deg": (
+            CAM_NOTCH_PHASE_DEG,
+            (("dt_cylinder_gear_phase_band", "CAM_NOTCH_PHASE_DEG"),),
+        ),
+        "root_r_max": (CAM_ROOT_R_MAX, (("dt_cylinder_gear_cam_root_spec", "CAM_ROOT_R_MAX"),)),
+        "wall_min": (_spec.CAM_WALL_MIN_MM, ("CAM_WALL_MIN_MM",)),
+        "finish_ra": (
+            surface_finish_by_key(SURFACE_FINISHES, "cam_follower").roughness_um,
+            ("SURFACE_FINISHES",),
+        ),
+    },
+    precision={"dia": _P["CamDia"], "throw": _P["CamCy"], "phase_tol_deg": _P["NotchPhase"]},
+)
+# REAM THRU prints no band (the bought 3/8 ground shaft MHA-DT-13 is the
+# gauge); ``dia`` is what the .3760 reamer is expected to cut.
+requirement(
+    "bore",
+    kind="hole",
+    faces=(CylinderFace(BORE_DIA),),
+    requirements=("dia", "thru", "finish_ra"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("BORE_DIA",)),
+        "axis": ([0.0, 0.0, 1.0], ("BORE_DIA",)),
+        "dia": (
+            [BORE_DIA + min(_spec.BORE_DIA_BAND), BORE_DIA + max(_spec.BORE_DIA_BAND)],
+            ("BORE_DIA", "BORE_DIA_BAND"),
+        ),
+        "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
+        "thru": (True, ("BORE_DIA",)),
+        "process": ("ream", (("dt_cylinder_gear_notes", "BORE_FIT_CALLOUT"),)),
+        "finish_ra": (
+            surface_finish_by_key(SURFACE_FINISHES, "cylinder_gear_bore").roughness_um,
+            ("SURFACE_FINISHES",),
+        ),
+    },
+    precision={"dia": _P["BoreDia"]},
+)
+# The alignment kerf, sawn into the tooth root half a pitch from +Y: its
+# width a single MAX limit, its depth from the tooth tips.
+requirement(
+    "notch",
+    kind="slot",
+    faces=(
+        PlanarFace((1.0, 0.0, 0.0), NOTCH_CENTER_X - _spec.NOTCH_WIDTH / 2.0),
+        PlanarFace((-1.0, 0.0, 0.0), -(NOTCH_CENTER_X + _spec.NOTCH_WIDTH / 2.0)),
+        PlanarFace((0.0, 1.0, 0.0), NOTCH_FLOOR_RADIUS),
+    ),
+    requirements=("width_max", "depth"),
+    fields={
+        "width_max": (_spec.NOTCH_WIDTH, ("NOTCH_WIDTH", "NOTCH_WIDTH_BAND")),
+        "depth": (
+            limits(_spec.NOTCH_DEPTH, _P["NotchDepth"], unit=_spec.UNIT),
+            ("NOTCH_DEPTH", *_PRINT),
+        ),
+        "depth_nominal": (_spec.NOTCH_DEPTH, ("NOTCH_DEPTH",)),
+        "center_x_mm": (NOTCH_CENTER_X, ("NOTCH_CENTER_X",)),
+        "floor_radius_mm": (NOTCH_FLOOR_RADIUS, ("NOTCH_FLOOR_RADIUS",)),
+        "phase_from_crest_deg": (_spec.NOTCH_PHASE_DEG, ("NOTCH_PHASE_DEG",)),
+    },
+    precision={"width_max": _P["NotchWidth"], "depth": _P["NotchDepth"]},
+)
 
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.

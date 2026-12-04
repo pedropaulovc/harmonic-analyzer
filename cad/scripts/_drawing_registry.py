@@ -625,6 +625,13 @@ DRAWINGS: tuple[DrawingSpec, ...] = (
         layout=DrawingLayout.LANDSCAPE,
     ),
     DrawingSpec(
+        name="dt_cylinder_gear_tl_gang_arbor",
+        part="dt_cylinder_gear_tl_gang_arbor",
+        artifact_stem="dt-cylinder-gear-tl-gang-arbor",
+        script_name="draw_dt_cylinder_gear_tl_gang_arbor.py",
+        layout=DrawingLayout.LANDSCAPE,
+    ),
+    DrawingSpec(
         name="dt_crank_drive_gear",
         part="dt_crank_drive_gear",
         artifact_stem="dt-crank-drive-gear",

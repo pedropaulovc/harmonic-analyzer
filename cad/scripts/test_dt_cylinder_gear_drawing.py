@@ -335,22 +335,22 @@ def test_the_cam_root_prints_its_single_limit_the_ring_chamfers_clear() -> None:
 def test_the_part_owns_every_printed_decimal_place() -> None:
     """drawing-simplicity-policy.md `How the repository implements the guidelines`: places are the tolerance, so the .SLDPRT carries them.
 
-    Inch places (#290): four on the reamed bore (the .3760 reamer's size) and on the two
-    kinematic values held to +/-.0010 (the stacking thickness that IS the
-    station pitch, and the cam throw); three on the +/-.002-class bands and
-    the .016 MAX kerf; the cam thickness is the one sheet-derived value, a
-    parenthesised reference.
+    Inch places (#290): three on the reamed bore (the .3760 reamer, printed
+    .376 by rule 4's form 3), on the +/-.002-class bands and the .016 MAX
+    kerf; four on the two kinematic values held to +/-.0010 (the stacking
+    thickness that IS the station pitch, and the cam throw); the cam
+    thickness is the one sheet-derived value, a parenthesised reference.
     """
     by_name = spec.DRAWING_PRECISION_BY_NAME
     assert set(by_name) == set().union(*spec.DRAWING_DIMENSIONS.values())
     assert {name for name, places in by_name.items() if places == 3} == {
+        "BoreDia",
         "FaceWidth",
         "OutsideDia",
         "CamDia",
         "NotchWidth",
     }
     assert {name for name, places in by_name.items() if places == 4} == {
-        "BoreDia",
         "CamCy",
         "OverallThickness",
     }

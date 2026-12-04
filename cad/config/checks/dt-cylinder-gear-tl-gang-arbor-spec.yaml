@@ -1,0 +1,104 @@
+# The cylinder gears' gang arbor checks (tolerance-policy.md, "Checks in spec
+# modules and tests"; cad/scripts/check_register.py). Owner ruling 2026-12-02
+# (Q24 b): the twenty MHA-DT-12 gears' teeth and notch are cut as two gangs of
+# ten on this arbor. Its seat, groove, pilot, relief and thread are the keyed
+# arbor's (dt-cone-gear-tl-keyed-arbor-spec.yaml carries those shared
+# floors); these are the checks the gang adds. Each .001 floor is the least
+# air the shop reads (tolerance-policy.md).
+checks:
+  - id: C-01
+    check: "the seat's play takes more than its share of the tooth TIR"
+    kind: mesh
+    reason: "a blank's play on the seat passes into its teeth"
+    source: "cone_drum_oblique_mesh tooth_cutting_runout_tir_mm (.002 TIR, cad/config/fits); the keyed arbor's PLAY_SHARE (two thirds) of it; note 1's .000-.001 clearance"
+    basis: worst_case
+  - id: C-02
+    check: "SEAT_RUNOUT_ALLOWANCE_MM"
+    kind: mesh
+    reason: "the seat's runout passes into the cut teeth"
+    source: "the module computes it: the .002 tooth TIR less the seat's .001 play; the mount's .0005 is the lever test indicator's reading (drawing-guidelines, What the shop holds)"
+    basis: worst_case
+  - id: C-03
+    check: "the notch saw is wider than the gear's .016 MAX kerf"
+    kind: gap
+    reason: "the saw's kerf nicks both neighbouring teeth"
+    source: "tools-cutting.toml tools.cylinder-notch-saw (TTC 10-215-014, .014 wide); dt_cylinder_gear_spec.NOTCH_WIDTH (.016 MAX)"
+    basis: worst_case
+  - id: C-04
+    check: "CHUCK_STANDOFF_MIN"
+    kind: gap
+    reason: "the saw's rim strikes the head's chuck jaws"
+    source: "the 2-3/4 notch saw's radius (tools-cutting.toml), larger than the 48 DP cutter's .875, run the keyed arbor's .05 overrun past blank 1's back face, plus its .05 jaw air"
+    basis: worst_case
+  - id: C-05
+    check: "the jaws hold too little grip with the shoulder clear"
+    kind: gap
+    reason: "the 3-jaw holds too short a grip for the cut"
+    source: "CHUCK_GRIP_MIN .65, about one grip diameter (Ø.61), .10 under the keyed arbor's .75 so the 5.95 overall reads in the 6 in calipers"
+    basis: worst_case
+  - id: C-06
+    check: "SEAT_END_COLLAR_AIR_MIN"
+    kind: gap
+    reason: "the collar bears on the arbor, not the gang"
+    source: "the module computes it: ten blanks at their .3000 ±.0010 thickness minimum (dt_cylinder_gear_spec.OVERALL_THICKNESS_BAND, .2990 each) less the seat's .XX length maximum and the title block's R.040 MAX inside corner"
+    basis: worst_case
+  - id: C-07
+    check: "SHOULDER_GROOVE_BORE_AIR_MIN"
+    kind: gap
+    reason: "a groove corner lifts blank 1 off the shoulder"
+    source: "owner audit 2026-11-29 (inside-corner seats, the keyed arbor's groove); the seat's least diameter (note 1's fit) over the groove's .XX Ø maximum and its R.004 MAX corner"
+    basis: worst_case
+  - id: C-08
+    check: "the tenth blank rides the seat over less than half its bore"
+    kind: gap
+    reason: "blank 10 tips on the seat's end"
+    source: "the module computes it: the seat's .XX length minimum less nine blanks at their thickness maximum, against half the thinnest blank"
+    basis: worst_case
+  - id: C-09
+    check: "the overall no longer reads in the 6 in calipers"
+    kind: gap
+    reason: "the shop cannot read the arbor's overall length"
+    source: "gauges.calipers, 0-152.4 mm (cad/config/shop-equipment/gauges.toml)"
+    basis: worst_case
+  - id: C-10
+    check: "the cutter meets the shoulder, collar or nut"
+    kind: gap
+    reason: "the cutter cuts the shoulder, collar or nut"
+    source: "the module computes ROOT_AIR: the gear's least root (dt_cylinder_gear_spec.ROOT_ENVELOPE_DIA_MM) over the C175 collar's reach, the grip's Ø.61 top limit and the nut's corners; AIR_MIN is the keyed arbor's .010"
+    basis: worst_case
+  - id: C-11
+    check: "the nut would seat on the thread's run-out"
+    kind: thread
+    reason: "the nut bottoms on the die's incomplete start"
+    source: "the thinnest gang's collar face less the relief's .XX end maximum and two pitches of the die's start (ASME B1.1 incomplete thread)"
+    basis: worst_case
+  - id: C-12
+    check: "PILOT_ENGAGEMENT_MIN"
+    kind: gap
+    reason: "the collar tilts off the pilot under the nut"
+    source: "the module computes it: the pilot's .XX end minimum less ten blanks at their thickness maximum, against .10 (under a third of the C175 collar's .33 bore)"
+    basis: worst_case
+  - id: C-13
+    check: "THREAD_PAST_NUT_MIN"
+    kind: thread
+    reason: "the nut runs off the thread's end"
+    source: "the thickest gang's collar face and the nut's thickness maximum (kit NUT_THICKNESS_MAX) against 1.5 pitches, the die's lead"
+    basis: worst_case
+  - id: C-14
+    check: "RELIEF_STRESS_PSI"
+    kind: thread
+    reason: "the nut's torque necks the thread relief"
+    source: "33 in-lb on tools.torque-driver-real-avid-smart-torq (10-70 in-lb in 1 in-lb steps); nut factor .2 dry unplated (Shigley, Table 8-15); AISI 1018 cold drawn yield 53.7 ksi (MatWeb); 60% of yield over the relief's Ø.17 least section"
+    basis: worst_case
+  - id: C-15
+    check: "DEFLECTION_SPREAD_IN"
+    kind: mesh
+    reason: "the rims' plunges spread past the depth band"
+    source: "the module computes it: settings.gear-cutter-48dp-c360-gang (cad/process/shop/dt.toml, .001 in a tooth on 10 teeth), unit power .50 hp per in^3/min for brass (Machinery's Handbook Table 3a), three rims engaged; a stepped propped cantilever at every section's least limit, E 29.7e6 psi; half the +.002/0 plunge band"
+    basis: worst_case
+  - id: C-16
+    check: "SHOULDER_FRICTION_TORQUE_IN_LB"
+    kind: joint
+    reason: "a blank turns on the seat mid-cut"
+    source: "the whole peak load of C-15 at the pitch radius against the shoulder's friction alone: 33 in-lb's 660 lbf preload, brass on steel lubricated .19 (Machinery's Handbook, coefficients of friction), the shoulder face's mean radius"
+    basis: worst_case

@@ -1,0 +1,63 @@
+# Placeholder process plan: the tools this shop-made arbor needs, until its
+# traveler is written. Not enrolled in _process_plans.TRAVELER_STEMS; see
+# cad/process/README.md, "Placeholder plans".
+title = "Cylinder Gear Gang Arbor"
+part = "MHA-DT-12-TL-04 Cylinder Gear Gang Arbor"
+revision = "placeholder"
+material = "1018 cold-finished steel"
+stock = "To be written"
+shop = "../shop"
+stock_refs = ["1018-round-5-8"]
+
+[[tools]]
+id = "saw"
+name = "14 in metal-cutting saw"
+ref = "saw-evolution-14"
+
+[[tools]]
+id = "ar"
+name = "AR turning tool"
+ref = "lathe-ar-tcmt-hfp"
+
+[[tools]]
+id = "centre"
+name = "No. 1 carbide centre drill"
+ref = "centre-drills-carbide-60"
+
+[[tools]]
+id = "dead-centre"
+name = "MT3 dead centre"
+ref = "dead-centre-mt3"
+
+[[tools]]
+id = "sharp"
+name = "Sharp-nose tool"
+ref = "lathe-tool-sharp-nose"
+
+[[tools]]
+id = "thread"
+name = "60° HSS threading bit"
+ref = "threading-bits-lms-6685"
+
+[[tools]]
+id = "hacksaw"
+name = "Hacksaw, 12 in, 24 TPI"
+ref = "hacksaw-12"
+
+[[tools]]
+id = "file"
+name = "Smooth file"
+ref = "jig-files"
+
+[[tools]]
+id = "nut"
+name = "1/4-28 arbor nut MHA-DT-03-TL-VN-50"
+ref = "dt-cone-gear-tl-vn-arbor-nut"
+
+[[setups]]
+machine_kind = "other"
+machine = "To be written"
+title = "Traveler to come"
+
+[[setups.operations]]
+instruction = "Process not written yet."
