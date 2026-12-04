@@ -1342,7 +1342,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0 on the block, each cutter range. Z up until the stub arbor's nut stands over the tailstock; over the block's middle along X, the cutter's centre about 1.25 to the operator's side of it: a tooth .12 over the block, the spacers and nut beside it. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between that tooth's lower flat side and the block's top: `G10 L20 P1 Z<w/2 + {{process.leaf_in:.4dot}} − A>` (the block's top A under the axis)."
+instruction = "Z0 on the block. Z up until the stub arbor's nut stands over the blank and the tailstock; over the block's middle along X, the cutter's centre about 1.25 to the operator's side of it: a tooth .12 over the block, the spacers and nut beside it. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between that tooth's lower flat side and the block's top: `G10 L20 P1 Z<w/2 + {{process.leaf_in:.4dot}} − A>` (the block's top A under the axis)."
 diagram = { file = "diagrams/zero-keyed.svg", alt = "To scale, from the right at the block: the 1-2-3 block under the axis's line past the tailstock, the range's cutter with a tooth on the .002 feeler blade on its top, the spacers and nut beside it; A from the block's top to the axis; the central plane w/2 + .002 over the block's top." }
 
 [[setups.operations]]
@@ -1353,7 +1353,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Z up until the stub arbor's nut stands over the blank's top; `G0 X-.1500`; jog Y until, seen from above, the cutter's rim stands .10 or more beside the blank's outside on the operator's side; `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} feeler blade just drags between the tooth's tip and the outside: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` (the first run's allowance − the feeler blade). `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Z up until the stub arbor's nut stands over the blank and the tailstock; `G0 X-.1500`; jog Y until, from above, the cutter's rim stands .10 or more beside the blank's outside on the operator's side; `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} feeler blade just drags between the tooth's tip and the outside: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` (the first run's allowance − the feeler blade). `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"
