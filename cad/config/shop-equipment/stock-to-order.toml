@@ -203,7 +203,7 @@ cite = ["OnlineMetals part 7322 https://www.onlinemetals.com/en/buy/alloy-steel/
 [stock.1018-flat-3-4x12]
 form = "flat_bar"
 material = "1018 cold-finish carbon steel"
-note = "To order: 3/4 x 12 in 1018 cold-roll flat, one 14 in cut, Midwest Steel & Aluminum $125.62 (second source Speedy Metals, 3/4 x 12 1018 cold finished by the inch at $9.38 per inch, $131.32 for 14 in). Allocation: MHA-FR-01 item 1, the deck plate, 13.25 cut. A cold-finished flat this wide carries rolling stress that welding and the pocket-side cuts release: the outside stress relief before finish machining (Q22 a) takes it out, and the deck is faced after it. Not owned."
+note = "To order: 3/4 x 12 in 1018 cold-roll flat, one 14 in cut, Midwest Steel & Aluminum $125.62 (second source Speedy Metals, 3/4 x 12 1018 cold finished by the inch at $9.38 per inch, $131.32 for 14 in). Allocation: MHA-FR-01 item 1, the deck plate, 13.25 cut. A cold-finished flat this wide carries rolling stress that welding and the pocket-side cuts release: with no stress relief (Q54, final), every face is roughed leaving .02, unclamped and rested overnight at room temperature before the finish cuts, and the deck is faced in them. Not owned."
 section_mm = [304.8, 19.05]
 length_mm = 355.6
 status = "to_order"
