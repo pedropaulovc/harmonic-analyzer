@@ -62,7 +62,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Faces", "Back: the side faced first (Setup 2); the hub's back face is Z0 there. Front: the spigot's side (Setup 3). Both recesses, the spokes between them, are turned; the windows between the spokes are milled (Setup 4)."],
+  ["Faces", "Back: the side faced first (Setup 2). Front: the spigot's side (Setup 3). Both recesses, the spokes between them, are turned; the windows between the spokes are milled (Setup 4)."],
   ["Mates", "Axle MHA-MG-07 is the bore's gauge; the spigot is turned to drum MHA-MG-10's measured bore. Have both at the lathe."],
   ["Stock", "The 3 in piece holds this {{process.slice_in:.2dot}} slice and MHA-DT-12-TL-01's 1.20 slice, and no spare of either. Saw this slice first: the saw's vise then holds 2 in of bar here and 1.20 there. A scrapped wheel needs another piece of the 4 in round."],
   ["Soft strips", "Setup 3: four strips of brass, copper or aluminium, {{process.strip_min_in:.3dot}}–{{process.strip_max_in:.3dot}} thick, about {{process.strip_width_in:.2dot}} x {{process.strip_length_in:.2dot}}, one between each jaw and the rim."],
@@ -199,6 +199,7 @@ ref = "saw-evolution-14"
 [[tools]]
 id = "ar"
 name = "AR turning tool"
+short = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
 
 [[tools]]
@@ -229,6 +230,7 @@ ref = "reamer-1885"
 [[tools]]
 id = "sharp"
 name = "Sharp-nose turning tool"
+description = "Sharp-nose turning tool, nose radius .004 in or less, tip under .016 wide"
 ref = "lathe-tool-sharp-nose"
 
 [[tools]]
@@ -375,7 +377,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rim_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Rim over Ø{{cad.rim_dia_max_in:.2dot}} in Op 40: another light finish pass, measure again. Under Ø{{cad.rim_dia_min_in:.2dot}}: scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+instruction = "Rim over Ø{{cad.rim_dia_max_in:.2dot}} in Op 40: another light finish pass, measure again. Under Ø{{cad.rim_dia_min_in:.2dot}}: the wheel is scrap (This job: Stock)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -471,7 +473,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the axle does not enter in Op 120: ream again, slower, with fresh {{fluid.ream}}, and try again. If it shakes: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+instruction = "If the axle does not enter in Op 120: ream again, slower, with fresh {{fluid.ream}}, and try again. If it shakes: the wheel is scrap (This job: Stock)."
 
 [[setups]]
 machine_kind = "lathe"
@@ -547,7 +549,7 @@ diagram = { file = "diagrams/lathe-front-spigot.svg", alt = "To scale, a section
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.boss_dia_mm}}"
-inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}}, calipers. Spigot B − {{cad.spigot_diametral_clearance_max_in:.4dot}} to B − {{cad.spigot_diametral_clearance_min_in:.4dot}}, micrometer, two places 90° apart: the drawing's clearance in the drum's bore. Over: another light pass, mike again. Under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}}, calipers. Spigot B − {{cad.spigot_diametral_clearance_max_in:.4dot}} to B − {{cad.spigot_diametral_clearance_min_in:.4dot}}, micrometer, two places 90° apart: the drawing's clearance in the drum's bore. Over: another light pass, mike again. Under: the wheel is scrap (This job: Stock)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.boss_dia_band_mm}}" },
   { gauge = "telescoping-gauges-starrett-s579gz", band_mm = [12.7, 12.8016] },
@@ -577,7 +579,7 @@ gauge_checks = [
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Hub long or spokes thick in Op 210: chuck and indicate again (Holding, Op 140). Hub long: with the AR, face the excess off the spigot's face, then the same off the boss face so Op 170's step holds, and clean the root again (Op 200). Spokes thick: the AR along the bed as in Op 180, the excess off the front recess's floor. Then Op 210 again. Hub short or spokes thin: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+instruction = "Hub long or spokes thick in Op 210: chuck and indicate again (Holding, Op 140). Hub long: with the AR, face the excess off the spigot's face, then the same off the boss face so Op 170's step holds, and clean the root again (Op 200). Spokes thick: the AR along the bed as in Op 180, the excess off the front recess's floor. Then Op 210 again. Hub short or spokes thin: the wheel is scrap (This job: Stock)."
 
 # Setup 4 by the numbers (mm; Z from the spigot's face, down negative).
 # Grip: the spoil plate, 12.7 thick, stands on 25.4 parallels; the jaws are
@@ -717,7 +719,7 @@ tool = "em"
 uses = ["files"]
 drilling = "none"
 sizing = "other"
-instruction = "If a spoke is outside .22–.24 in Op 310's check. Over .24: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the 3/16 end mill as Op 310 left it, at least {{process.em_out_min_in:.2dot}} out; set 2800), the finish pass again as a spring pass, and caliper again; still over: the smooth file on that spoke's flanks, evenly, clear of the fillets, to .24. Under .22: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock). Then Op 330."
+instruction = "If a spoke is outside .22–.24 in Op 310's check. Over .24: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the 3/16 end mill as Op 310 left it, at least {{process.em_out_min_in:.2dot}} out; set 2800), the finish pass again as a spring pass, and caliper again; still over: the smooth file on that spoke's flanks, evenly, clear of the fillets, to .24. Under .22: the wheel is scrap (This job: Stock). Then Op 330."
 settings = "mg-wheel-em-3-16-1018"
 # The spring pass takes what the finish pass's deflection left: screened at
 # 0.05 radial, the whole depth.
