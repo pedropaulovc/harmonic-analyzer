@@ -183,10 +183,10 @@ part = "dt-cone-gear"
 
 [parameters]
 # The bundle's configuration is T120 (stock_fit: envelope X, Y across, Z the
-# axis): its 2.40 in piece of the 2-5/8 bar. Three blanks take about
+# axis): its 2.40 in piece of the 2-5/8 bar. T120 and T114 take about
 # .41 each (.3234 to the blade's tailstock-side face, the .0625 blade, a
-# .02 face) and the sawn end .03: from 2.36 (the least Op 10 passes) 1.51
-# is left for T108, .60 out and .91 in the jaws.
+# .02 face) and the sawn end .03: from 2.40 1.54 is left for T108, .60 out
+# and .94 in the jaws; the least piece is 2.25 (.80 in the jaws).
 blank_x_in = 2.625
 blank_y_in = 2.625
 blank_z_in = 2.4
@@ -545,8 +545,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw the pieces in the table 'Pieces' (rule): from the 2-5/8 bar one 2.40 in; from the 3/4 bar one 1.5 in and one 2.0 in; from the 5/8 C675 bar one 1.5 in and two 2.5 in. The 3 in bars are used whole. Tag each piece with its gears."
 feed = "saw arm lowered by hand"
-inspection = "The 2-5/8 piece 2.36–2.50, calipers. Under 2.36: saw another 2.40 from the bar (T108 would lack its .80 in the jaws)."
-gauge_checks = [{ gauge = "calipers", band_mm = [59.944, 63.5] }]
+inspection = "The 2-5/8 piece 2.25 or more, calipers: the sawn end's .03, T120's and T114's .41 each, then T108 .60 out and .80 in the jaws. Under: saw another 2.40 from the bar."
+gauge_checks = [{ gauge = "calipers", band_mm = [57.15, 152.4] }]
 
 [[setups]]
 machine_kind = "lathe"
@@ -745,6 +745,8 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.od_min_mm}}
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Before chucking: file a hacksawn neck's stub down near the parted face. Mike the blank across its faces at the rim, outside any stub: write L."
+inspection = "The stub .01 or less proud: calipers across the faces at the stub against across them at the rim. More: file again."
+gauge_checks = [{ gauge = "calipers", band_mm = [0, 0.254] }]
 
 [[setups.operations]]
 cut_kind = "other"
