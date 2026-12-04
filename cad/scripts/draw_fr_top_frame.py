@@ -4212,6 +4212,7 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
             all_around=False,
             tail=WELD_JOINT_COUNTS["J2"],
         ),
+        view=bottom,
         label="crossbar joint J2",
     )
     front_edges = scan_view_edges(front, label="weldment elevation")
@@ -4231,6 +4232,7 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
             all_around=True,
             tail=WELD_JOINT_COUNTS["J1"],
         ),
+        view=front,
         label="rail end joint J1",
     )
 
