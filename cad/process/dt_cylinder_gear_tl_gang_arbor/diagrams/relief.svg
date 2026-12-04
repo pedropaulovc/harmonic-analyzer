@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 300 px/in: the arbor from Z0 (the thread end, the dead centre in, schematic) to Z-1.40: the thread's major Ø.247 to Z-.590, the relief Ø.18 to Z-.660, the pilot Ø.275 to Z-.880, the seat roughed. The P1 blade (.0625 wide, its holder schematic) at its first plunge, the tailstock-side face at Z-.5900. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Setup 2, Op 90: the parting blade plunges the thread relief (to scale, 300 px/in)</text>
+  <line class="centre-line" x1="140" y1="150" x2="700" y2="150"/>
+  <path class="part-kept" d="M640 112.95L463.0 112.95L463.0 123.0L442.0 123.0L442.0 108.75L376.0 108.75L376.0 92.1L220.0 92.1L220.0 207.9L376.0 207.9L376.0 191.25L442.0 191.25L442.0 177.0L463.0 177.0L463.0 187.05L640 187.05Z"/>
+  <path class="clamp" d="M640.0 150L692.0 120L870 114L870 186L692.0 180Z"/>
+  <line class="datum" x1="640" y1="60" x2="640" y2="90"/>
+  <text class="datum-label" x="646" y="72">Z0</text>
+  <path class="cutter" d="M444.25 177.0L463.0 177.0L463.0 297.0L444.25 297.0Z"/>
+  <line class="arrow" x1="485" y1="285" x2="485" y2="195"/>
+  <text class="label" x="40" y="290">P1 blade, tailstock-side face at Z-{{process.relief_z_in:.4dot}}, then Z-{{process.relief_second_z_in:.4dot}}:</text>
+  <text class="label" x="40" y="306">the relief Ø{{process.relief_aim_in:.2dot}} from the thread's step to the pilot's end</text>
+</svg>

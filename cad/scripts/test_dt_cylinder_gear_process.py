@@ -1,0 +1,299 @@
+"""The cylinder gear's plan and CAM recipe agree with its model, its gang
+arbor and its cam fixture.
+
+``cad/process/dt_cylinder_gear/cam.py`` writes its two programs itself; its
+``context`` runs here on the drawing's requirement manifest with no FreeCAD
+and no SolidWorks, and refuses any plan number that disagrees with the
+drawing or the arbor. Each posted program is stood in for by the recipe's
+own lines under the grbl post's spindle start, so every check the recipe
+declares runs on them, and seeded faults show each check catches what it
+guards. The plan's set-up arithmetic (the over-pins window from the
+drawing's own form, the index, the saw's touch, the cam's phase and throw
+reads, the minimum wall) is recomputed from the specs.
+"""
+
+from __future__ import annotations
+
+import copy
+import math
+import tomllib
+from pathlib import Path
+
+import pytest
+
+import _cam_programs
+import _gcode
+import _process_plans
+import cam_nc
+import draw_dt_cylinder_gear_tl_cam_turning_assembly as cam_sheet
+import dt_cone_gear_tl_keyed_arbor_spec as kit
+import dt_cylinder_gear_spec as spec
+import dt_cylinder_gear_tl_gang_arbor_spec as arbor
+import export_features
+from stock_form_cutter import StockFormProfile
+
+STEM = "dt_cylinder_gear"
+SHOP = _process_plans.load_shop()
+PLAN = tomllib.loads(_process_plans.plan_path(STEM).read_text(encoding="utf-8"))
+RECIPE = _cam_programs.load_recipe(STEM)
+FEATURES = export_features.requirement_manifest(STEM)
+IN = 25.4
+P = PLAN["parameters"]
+TIPS = FEATURES["features"]["tips"]
+TEETH_FILE, NOTCH_FILE = (name for name, _keys in RECIPE.PROGRAMS)
+
+
+def _context(plan: dict | None = None) -> dict:
+    return RECIPE.context(FEATURES, plan or PLAN, SHOP, "gear.step")
+
+
+@pytest.fixture(scope="module")
+def context() -> dict:
+    return _context()
+
+
+def _post(ctx: dict, out: Path, name: str, lines: list[str] | None = None, spindle: str = "M3") -> None:
+    """One program as the runtime posts it: the grbl preamble, the spindle
+    start (no M6: the tool is mounted and touched off), the lines with the
+    feeds in in/min, the postamble."""
+    tool = ctx["tools"][name]
+    text = [f"({name})", f"({ctx['comment']})", "(Begin preamble)", "G17 G90", "G20", "G54", f"{spindle} S{tool['rpm']:g}"]
+    text += [line.format(feed=f"{tool['feed']:.3f}", plunge=f"{tool['plunge']:.3f}") for line in (lines or ctx["lines"][name])]
+    text += ["M5", "G17 G90", "M2"]
+    (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
+
+
+def _post_all(ctx: dict, out: Path) -> None:
+    for name in (TEETH_FILE, NOTCH_FILE):
+        _post(ctx, out, name)
+
+
+def _findings(ctx: dict, out: Path) -> list:
+    return cam_nc.verify(RECIPE.expectations(ctx), out)
+
+
+def test_the_posted_programs_pass_their_checks(context, tmp_path) -> None:
+    _post_all(context, tmp_path)
+    assert _findings(context, tmp_path) == []
+    assert context["teeth"] == spec.TEETH == PLAN["setups"][4]["indexing"]["positions"] == 120
+
+
+def test_the_programs_run_on_tools_already_touched_off() -> None:
+    assert RECIPE.LOAD_FIRST_TOOL == ()
+    assert [name for name, _keys in RECIPE.PROGRAMS] == ["dt-cylinder-gear-01-teeth", "dt-cylinder-gear-02-notch"]
+    tools = {t["id"] for t in PLAN["tools"]}
+    assert set(RECIPE.CAM_TOOLS) <= tools
+
+
+def test_a_climb_pass_is_caught(context, tmp_path) -> None:
+    x0, x1 = (f"X{P[k] * IN:.4f}" for k in ("x_start_in", "x_end_in"))
+    swapped = [line.replace(x0, "@").replace(x1, x0).replace("@", x1) for line in context["lines"][TEETH_FILE]]
+    _post_all(context, tmp_path)
+    _post(context, tmp_path, TEETH_FILE, swapped)
+    assert any(f.check in ("passes", "cut") for f in _findings(context, tmp_path))
+
+
+def test_a_reversed_spindle_is_caught(context, tmp_path) -> None:
+    _post_all(context, tmp_path)
+    _post(context, tmp_path, NOTCH_FILE, spindle="M4")
+    assert any(f.check == "cut" for f in _findings(context, tmp_path))
+
+
+def test_a_deeper_finish_pass_is_caught(context, tmp_path) -> None:
+    deep = f"Y{(P['plunge_in'] + 0.002) * IN:.4f}"
+    lines = [line.replace(f"Y{P['plunge_in'] * IN:.4f}", deep) for line in context["lines"][TEETH_FILE]]
+    _post_all(context, tmp_path)
+    _post(context, tmp_path, TEETH_FILE, lines)
+    assert any(f.check == "passes" for f in _findings(context, tmp_path))
+
+
+def test_a_deeper_notch_is_caught(context, tmp_path) -> None:
+    deep = f"Y{(P['notch_in'] + 0.02) * IN:.4f}"
+    lines = [line.replace(f"Y{P['notch_in'] * IN:.4f}", deep) for line in context["lines"][NOTCH_FILE]]
+    _post_all(context, tmp_path)
+    _post(context, tmp_path, NOTCH_FILE, lines)
+    assert any(f.check == "passes" for f in _findings(context, tmp_path))
+
+
+def test_a_move_off_the_tools_plane_is_caught(context, tmp_path) -> None:
+    lines = [line.replace("Z0.0000", "Z-0.2540") for line in context["lines"][TEETH_FILE]]
+    _post_all(context, tmp_path)
+    _post(context, tmp_path, TEETH_FILE, lines)
+    assert any(f.check == "depth" for f in _findings(context, tmp_path))
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("plunge_in", 0.047),
+        ("plunge_in", 0.0455),
+        ("notch_in", 0.14),
+        ("rim_end_in", 2.9),
+        ("rough_plunge_in", 0.03),
+        ("x_start_in", 0.01),
+        ("x_start_in", -0.25),
+        ("x_start_in", -0.6),
+        ("saw_x_start_in", -0.06),
+        ("x_end_in", 2.8),
+        ("y_clear_in", 0.01),
+        ("cutter_rpm", 215),
+        ("saw_rpm", 323),
+        ("cutter_feed_in_min", 2.0),
+        ("tailstock_half_in", 1.3),
+    ],
+)
+def test_context_refuses_a_plan_number_off_the_drawing(key, value) -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"][key] = value
+    with pytest.raises(ValueError):
+        _context(plan)
+
+
+def _pins_less_od(plunge_in: float, od_in: float, pin_in: float) -> float:
+    """Over two pins in opposite spaces less the O.D., on the drawing's own
+    #2 form (stock_form_cutter) cut ``plunge_in`` deep from ``od_in``'s tips:
+    the pin's centre on the space's centreline where it stands its radius off
+    the flank."""
+    base = spec.STOCK_FORM
+    shift = (od_in * IN / 2 - base.blank_radius_mm) - (plunge_in * IN - base.plunge_mm)
+    form = StockFormProfile(spec.TEETH, spec.CUTTER_TEMPLATE, od_in * IN / 2, spec.CUTTER_RADIAL_TRANSLATION_MM + shift)
+    lo_u, hi_u = form.flank_parameter_min, form.flank_parameter_max
+    flank = [form.flank_point(lo_u + (hi_u - lo_u) * k / 3000, 1) for k in range(3001)]
+    radius = pin_in * IN / 2
+
+    def clearance(r: float) -> float:
+        return min(math.hypot(x - r, y) for x, y in flank)
+
+    lo, hi = form.root_radius_min_mm, form.blank_radius_mm + 2.0
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if clearance(mid) < radius else (lo, mid)
+    return (2 * (lo + hi) / 2 + pin_in * IN) / IN - od_in
+
+
+def test_the_over_pins_window_holds_the_plunge_band() -> None:
+    lo, hi = (v / IN for v in TIPS["plunge"])
+    od = TIPS["nominal_dia"] / IN
+    pin = P["pin_dia_in"]
+    shallow, deep = _pins_less_od(lo, od, pin), _pins_less_od(hi, od, pin)
+    # 2:1 with the plunge, and no matter the O.D.
+    assert shallow - deep == pytest.approx(2 * (hi - lo), abs=2e-5)
+    assert _pins_less_od(lo, od - 0.004, pin) == pytest.approx(shallow, abs=2e-5)
+    assert P["depth_gain"] == 2.0
+    # The pair is the minus set's .040 and the plus set's: their mean is
+    # .0400 within .0001, which moves the reading under .0004; the window is
+    # the drawing's plunge band at 2:1.
+    pair = shallow - _pins_less_od(lo, od, pin - 0.0001)
+    assert 0.0003 < pair < 0.0004
+    assert P["pins_less_od_min_in"] == pytest.approx(deep, abs=1e-4)
+    assert P["pins_less_od_max_in"] == pytest.approx(shallow, abs=1e-4)
+    assert P["pins_less_od_aim_in"] == pytest.approx((P["pins_less_od_min_in"] + P["pins_less_od_max_in"]) / 2, abs=1e-4)
+    assert P["pins_less_od_min_mm"] == pytest.approx(P["pins_less_od_min_in"] * IN, abs=1e-5)
+    assert P["pins_less_od_max_mm"] == pytest.approx(P["pins_less_od_max_in"] * IN, abs=1e-5)
+    # The plan's aim plunge is the band's middle; the first run reads
+    # .004 shallow at 2:1 over the aim.
+    assert P["plunge_in"] == pytest.approx((lo + hi) / 2, abs=1e-4)
+    first = _pins_less_od(P["plunge_in"] - P["first_run_shallow_in"], od, pin)
+    assert P["pins_first_in"] == pytest.approx(first, abs=2e-4)
+
+
+def test_the_index_is_the_heads() -> None:
+    head = SHOP["machines"]["bs-0"]
+    assert P["index_circle"] in head["plate_holes"]["A"]
+    assert head["worm_ratio"] * P["index_circle"] / spec.TEETH == P["index_holes"]
+    # Opposite space: half the teeth, whole crank turns.
+    assert head["worm_ratio"] * (spec.TEETH // 2) / spec.TEETH == P["opposite_turns"]
+
+
+def test_the_gang_is_the_arbors() -> None:
+    assert P["gang"] == arbor.GANG
+    assert P["quantity"] == arbor.SET_SIZE
+    assert P["standoff_min_in"] == pytest.approx(arbor.CHUCK_STANDOFF_SET / IN, abs=1e-6)
+    assert P["standoff_max_in"] == pytest.approx(arbor.STANDOFF / IN, abs=1e-6)
+    assert P["grip_min_in"] == pytest.approx(arbor.CHUCK_GRIP_MIN / IN, abs=1e-6)
+    assert P["grip_dia_in"] == pytest.approx(arbor.GRIP_DIA / IN, abs=1e-6)
+    assert P["arbor_end_in"] == pytest.approx(arbor.ARBOR_END / IN, abs=1e-6)
+    assert P["gang_out_in"] == pytest.approx(P["standoff_max_in"] + P["arbor_end_in"], abs=1e-6)
+    assert P["nut_torque_in_lb"] == arbor.NUT_TORQUE_IN_LB
+    assert P["collar_dia_in"] == pytest.approx(arbor.COLLAR_DIA / IN, abs=1e-6)
+    assert P["arbor_tir_in"] == pytest.approx(arbor.MOUNT_RUNOUT_READING_MM / IN, abs=1e-6)
+    assert P["relief_min_mm"] == pytest.approx(arbor.RELIEF_DIA, abs=1e-3)
+    assert P["jaw_air_in"] == pytest.approx(arbor.JAW_AIR / IN, abs=1e-6)
+    # The saw's reach sets the standoff: its centre at the overrun.
+    assert P["saw_x_start_in"] == pytest.approx(-arbor.CUTTER_OVERRUN / IN, abs=1e-6)
+    assert P["saw_dia_in"] == pytest.approx(2 * arbor.NOTCH_SAW_RADIUS / IN, abs=1e-6)
+    assert P["saw_width_in"] == pytest.approx(arbor.NOTCH_SAW_WIDTH / IN, abs=1e-6)
+    # The deflection spread stays under half the plunge band.
+    lo, hi = (v / IN for v in TIPS["plunge"])
+    assert arbor.DEFLECTION_SPREAD_IN < (hi - lo) / 2
+
+
+def test_the_beam_is_the_arbor_in_brass() -> None:
+    assert P["beam_start_mm"] == pytest.approx(-P["standoff_max_in"] * IN, abs=1e-3)
+    assert P["beam_end_mm"] == pytest.approx(P["arbor_end_in"] * IN, abs=1e-3)
+    moduli = 207.0 / 103.0  # prechips materials.steel_1018 / materials.brass
+    assert P["beam_brass_equiv_dia_mm"] == pytest.approx(arbor.SEAT_DIA * moduli**0.25, abs=1e-3)
+    assert P["rim_end_mm"] == pytest.approx(P["rim_end_in"] * IN, abs=1e-3)
+
+
+def test_the_saws_touch_is_a_tip_beside_the_space() -> None:
+    tip_r = TIPS["nominal_dia"] / IN / 2
+    half = math.pi / spec.TEETH
+    assert P["saw_touch_z_in"] == pytest.approx(tip_r * math.sin(half), abs=1e-4)
+    assert P["saw_tip_drop_in"] == pytest.approx(tip_r * (1 - math.cos(half)), abs=1e-4)
+    assert spec.NOTCH_PHASE_DEG == pytest.approx(math.degrees(half))
+    assert P["notch_pin_in"] <= spec.NOTCH_WIDTH / IN + 1e-9
+
+
+def test_the_boss_holds_the_cam() -> None:
+    cam = FEATURES["features"]["cam"]
+    reach = max(cam["throw"]) / IN + max(cam["dia"]) / IN / 2
+    assert P["boss_dia_in"] / 2 - reach >= 0.015
+    assert P["boss_dia_mm"] == pytest.approx(P["boss_dia_in"] * IN, abs=1e-3)
+    thickness = FEATURES["features"]["cam_face"]["thickness_nominal"] / IN
+    width = FEATURES["features"]["web_face"]["width_nominal"] / IN
+    assert P["boss_length_in"] == pytest.approx(thickness - width, abs=1e-4)
+    assert P["boss_length_min_mm"] == pytest.approx(P["boss_length_min_in"] * IN, abs=1e-4)
+    # The drill's full diameter through the faced slice.
+    faced = P["slice_in"] - P["face_allowance_in"]
+    point = 0.3594 / 2 / math.tan(math.radians(59))
+    assert P["drill_depth_in"] > faced + point
+
+
+def test_the_wall_holds_at_the_drawings_limits() -> None:
+    cam = FEATURES["features"]["cam"]
+    bore = FEATURES["features"]["bore"]
+    wall = min(cam["dia"]) / 2 - max(cam["throw"]) - max(bore["dia"]) / 2
+    assert wall >= cam["wall_min"] - 1e-6
+
+
+def test_the_phase_and_throw_reads_are_the_drawings() -> None:
+    cam = FEATURES["features"]["cam"]
+    throw = cam["throw_nominal"] / IN
+    lobe = cam["lobe_to_notch_deg"]
+    tol = 0.7
+    assert P["phase_drop_min_in"] >= throw * math.sin(math.radians(lobe - tol)) - 1e-6
+    assert P["phase_drop_max_in"] <= throw * math.sin(math.radians(lobe + tol)) + 1e-6
+    assert P["throw_swing_min_in"] == pytest.approx(2 * min(cam["throw"]) / IN, abs=1e-4)
+    assert P["throw_swing_max_in"] == pytest.approx(2 * max(cam["throw"]) / IN, abs=1e-4)
+    bore_r = (sum(FEATURES["features"]["bore"]["dia"]) / 2) / IN / 2
+    assert P["axis_below_mandrel_in"] == pytest.approx(bore_r, abs=1e-4)
+    assert P["notch_pin_below_mandrel_in"] == pytest.approx(bore_r - P["phase_pin_in"] / 2, abs=1e-4)
+    assert P["cam_aim_in"] == pytest.approx(sum(cam["dia"]) / 2 / IN, abs=1e-4)
+
+
+def test_the_cam_fixture_steps_are_the_sheets() -> None:
+    text = PLAN["setups"][6]["holding"]
+    assert f"steps {cam_sheet.GRIP_STEP - 1}–{len(cam_sheet._KIT)}" in text
+    assert f"steps {cam_sheet.FIRST_GEAR_STEP}–{len(cam_sheet.STEPS) - 2}" in text
+    assert cam_sheet.STEPS[len(cam_sheet.STEPS) - 2].startswith("TURN THE CAM")
+    assert f"steps 1–{cam_sheet.GRIP_STEP - 2} at the bench" in PLAN["notes"][0]["rows"][0][1]
+    finish = PLAN["setups"][6]["operations"][1]["instruction"]
+    assert f"step {len(cam_sheet.STEPS)} of the sheet" in finish
+    reset = PLAN["setups"][7]["operations"][0]["inspection"]
+    assert f"steps {cam_sheet.THROW_ZERO_STEP}–{len(cam_sheet._KIT)}" in reset
+
+
+def test_the_keyed_kit_lends_collar_and_nut() -> None:
+    assert arbor.COLLAR_DIA == kit.COLLAR_DIAS[-1]
+    assert arbor.NUT_TORQUE_IN_LB == P["nut_torque_in_lb"]

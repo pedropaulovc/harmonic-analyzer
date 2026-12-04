@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -60 760 390" width="760" height="390" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 200 px/in, the upper half only: the slice with its boss in the 3-jaw (jaw schematic); the .3760 reamer (its flutes not drawn) from the tailstock through the 23/64 hole, its end .13 past the back face. -->
+  <rect class="paper" x="0" y="-60" width="760" height="390"/>
+  <text class="title" x="20" y="-38">Setup 2, Op 60: the .3760 reamer through from the cam face (to scale, 200 px/in)</text>
+  <line class="centre-line" x1="60" y1="300" x2="740" y2="300"/>
+  <path class="part-kept" d="M496.0 262.4L496.0 37.5L523.6 37.5L523.6 108.0L560 108.0L560 262.4Z"/>
+  <rect class="clamp" x="496.0" y="-22.5" width="18.0" height="60"/>
+  <rect class="fixture-vise" x="442.0" y="30" width="30" height="270"/>
+  <line class="datum" x1="560" y1="40" x2="560" y2="70"/>
+  <text class="datum-label" x="566" y="52">Z0</text>
+  <path class="cutter" d="M470.0 262.4L740.0 262.4L740.0 300L470.0 300Z"/>
+  <line class="arrow" x1="700" y1="318" x2="620" y2="318"/>
+  <text class="label" x="570" y="216">.3760 reamer through,</text>
+  <text class="label" x="570" y="232">quill at {{process.drill_depth_in:.2dot}}: out of the</text>
+  <text class="label" x="570" y="248">back, into the chuck's bore</text>
+</svg>

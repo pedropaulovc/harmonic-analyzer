@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 88 px/in: the gang arbor by its Ø.61 grip in the 3-jaw (jaws and body schematic), its shoulder 1.49 from the jaw fronts; ten blanks (rim .118 wide, Ø1.92 boss) on the seat, back faces toward the shoulder; the C175 collar and the nut; the MT3 dead centre (schematic) in the tail centre. The AR tool's insert (schematic) on the rims' near side, feeding toward the chuck. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 4, Op 140: the AR tool turns the ten rims, the dead centre in (to scale, 88 px/in)</text>
+  <line class="centre-line" x1="40" y1="205" x2="740" y2="205"/>
+  <path class="part-rest" d="M11.68 178.16L200 178.16L200 188.46L456.96 188.46L456.96 192.9L476.32 192.9L476.32 197.08L482.48 197.08L482.48 194.13L534.4 194.13L534.4 215.87L482.48 215.87L482.48 212.92L476.32 212.92L476.32 217.1L456.96 217.1L456.96 221.54L200 221.54L200 231.84L11.68 231.84Z"/>
+  <path class="part-kept" d="M200.0 90.6L210.38 90.6L210.38 120.52L226.4 120.52L226.4 289.48L210.38 289.48L210.38 319.4L200.0 319.4Z"/>
+  <path class="part-kept" d="M226.4 90.6L236.78 90.6L236.78 120.52L252.8 120.52L252.8 289.48L236.78 289.48L236.78 319.4L226.4 319.4Z"/>
+  <path class="part-kept" d="M252.8 90.6L263.18 90.6L263.18 120.52L279.2 120.52L279.2 289.48L263.18 289.48L263.18 319.4L252.8 319.4Z"/>
+  <path class="part-kept" d="M279.2 90.6L289.58 90.6L289.58 120.52L305.6 120.52L305.6 289.48L289.58 289.48L289.58 319.4L279.2 319.4Z"/>
+  <path class="part-kept" d="M305.6 90.6L315.98 90.6L315.98 120.52L332.0 120.52L332.0 289.48L315.98 289.48L315.98 319.4L305.6 319.4Z"/>
+  <path class="part-kept" d="M332.0 90.6L342.38 90.6L342.38 120.52L358.4 120.52L358.4 289.48L342.38 289.48L342.38 319.4L332.0 319.4Z"/>
+  <path class="part-kept" d="M358.4 90.6L368.78 90.6L368.78 120.52L384.8 120.52L384.8 289.48L368.78 289.48L368.78 319.4L358.4 319.4Z"/>
+  <path class="part-kept" d="M384.8 90.6L395.18 90.6L395.18 120.52L411.2 120.52L411.2 289.48L395.18 289.48L395.18 319.4L384.8 319.4Z"/>
+  <path class="part-kept" d="M411.2 90.6L421.58 90.6L421.58 120.52L437.6 120.52L437.6 289.48L421.58 289.48L421.58 319.4L411.2 319.4Z"/>
+  <path class="part-kept" d="M437.6 90.6L447.98 90.6L447.98 120.52L464.0 120.52L464.0 289.48L447.98 289.48L447.98 319.4L437.6 319.4Z"/>
+  <path class="clamp" d="M464.0 128.0L493.04 128.0L493.04 282.0L464.0 282.0Z"/>
+  <path class="clamp" d="M493.04 183.0L512.4 183.0L512.4 227.0L493.04 227.0Z"/>
+  <rect class="clamp" x="11.68" y="138.16" width="57.2" height="40"/>
+  <rect class="clamp" x="11.68" y="231.84" width="57.2" height="40"/>
+  <rect class="fixture-vise" x="-13.32" y="30" width="25" height="330"/>
+  <text class="label-on-clamp" x="13.68" y="154.16">3-jaw</text>
+  <path class="clamp" d="M534.4 205L574.4 183L760 179L760 231L574.4 227Z"/>
+  <line class="datum" x1="200" y1="40" x2="200" y2="70"/>
+  <text class="datum-label" x="206" y="52">Z0 blank 1's back face</text>
+  <path class="cutter" d="M376.0 319.4L395.05 352.4L356.95 352.4Z"/>
+  <line class="arrow" x1="336.0" y1="381.4" x2="226.0" y2="381.4"/>
+  <text class="label" x="470" y="345">AR tool: the ten rims together</text>
+  <text class="label" x="470" y="361">to the tips' Ø, toward the chuck</text>
+  <text class="label" x="560" y="70">C175 collar and nut,</text>
+  <text class="label" x="560" y="86">{{process.nut_torque_in_lb:g}} in-lb</text>
+  <line class="leader" x1="556" y1="66" x2="481.6" y2="128.0"/>
+  <circle class="leader-dot" cx="481.6" cy="128.0" r="2"/>
+</svg>

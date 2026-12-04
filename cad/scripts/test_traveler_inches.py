@@ -102,6 +102,14 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
     },
     "dt_cone_tip_block": _M8_HEX | _CHAMFER | {"hex socket screw, 5 mm": _HEX},
     "dt_crank_arm": _CHAMFER,
+    "dt_cylinder_gear": {
+        "{{process.arbor_tir_mm:.3f}} mm": _DTI,
+        "{{process.stack_tir_mm:.3f}} mm": _DTI,
+        "{{process.cutter_side_tir_mm:.3f}} mm": _DTI,
+        "{{process.saw_side_tir_mm:.3f}} mm": _DTI,
+        "{{cad.tips_runout_max_mm:.3f}} mm": _DTI,
+    },
+    "dt_cylinder_gear_tl_gang_arbor": {"{{process.seat_play_max_mm:.3f}} mm": _DTI},
     "dt_crankshaft": {
         "Lever indicator, 0.001 mm": _DTI,
         "{{process.dti_x0_mm:.3f}} mm": _DTI,

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 80 px/in: the 5/8 in bar on the saw bed, the {{process.blank_length_in:.2dot}} piece beyond the blade, the bar's long end in the saw's vise (schematic). -->
+  <rect class="paper" x="0" y="0" width="760" height="220"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: a 7.25 in piece off the 5/8 bar, from above (to scale, 80 px/in)</text>
+  <rect class="fixture-table" x="10" y="50" width="740" height="150"/>
+  <rect class="part-kept" x="20" y="100" width="580.0" height="50.0"/>
+  <path class="part-rest" d="M600.0 100L745 100L742 112L745 125L742 138L745 150L600.0 150Z"/>
+  <rect class="clamp" x="620.0" y="70" width="80" height="30"/>
+  <rect class="clamp" x="620.0" y="150" width="80" height="30"/>
+  <text class="label-on-clamp" x="624.0" y="90">saw vise</text>
+  <rect class="cutter" x="600.0" y="64" width="3" height="122"/>
+  <text class="label" x="20" y="88">piece {{process.blank_length_in:.2dot}} in, sawn on the waste side of the line</text>
+</svg>

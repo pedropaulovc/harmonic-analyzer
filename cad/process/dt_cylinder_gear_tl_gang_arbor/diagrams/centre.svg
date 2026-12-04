@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 400 px/in: the faced thread end of the 5/8 piece; the No. 1 carbide centre drill from the tailstock at full depth: its Ø3/64 pilot 3/64 long with its 118° point, its 60° cone and its Ø1/8 body (cut short, a break line at its end), the pilot's tip .0700 past the face (the quill's travel from the pilot's touch), the cone's mouth Ø.0735. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Setup 2, Op 30: the No. 1 centre drill in the faced thread end (to scale, 400 px/in)</text>
+  <line class="centre-line" x1="60" y1="165" x2="740" y2="165"/>
+  <path class="part-kept" d="M520 40.0L80 40.0L80 290.0L520 290.0Z"/>
+  <path class="part-removed" d="M520 150.3L510.8 155.6L497.6 155.6L492 165L497.6 174.4L510.8 174.4L520 179.7Z"/>
+  <path class="cutter" d="M492 165L497.6 155.6L510.8 155.6L537.8 140L660 140L652 152L668 165L652 178L660 190L537.8 190L510.8 174.4L497.6 174.4Z"/>
+  <line class="arrow" x1="650" y1="215" x2="570" y2="215"/>
+  <line class="datum" x1="520" y1="40" x2="520" y2="70"/>
+  <text class="datum-label" x="526" y="52">Z0</text>
+  <text class="label" x="560" y="240">No. 1 centre drill</text>
+  <text class="label" x="560" y="256">(Ø1/8 body, 3/64 pilot),</text>
+  <text class="label" x="560" y="272">quill to {{process.centre_quill_depth_in:.4dot}}: a 60° cone,</text>
+  <text class="label" x="560" y="288">mouth Ø{{process.centre_mouth_in:.4dot}}</text>
+  <line class="leader" x1="555" y1="236" x2="520" y2="179.7"/>
+  <circle class="leader-dot" cx="520" cy="179.7" r="2"/>
+  <text class="label" x="300" y="315">pilot's tip {{process.centre_quill_depth_in:.4dot}} past the face</text>
+  <line class="leader" x1="420" y1="302" x2="492" y2="165"/>
+  <circle class="leader-dot" cx="492" cy="165" r="2"/>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Schematic: plate A's 15-hole circle, the sector arms taking in 6 holes (filled); the pin moves from the first arm's hole to the second's, 5 hole spaces, then the arms are swung on. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 5, Op 290: one index step, 5 holes on plate A's 15-hole circle</text>
+  <circle class="fixture-plate" cx="380" cy="190" r="150"/>
+  <circle class="part-rest" cx="380" cy="190" r="20"/>
+  <circle class="part-kept" cx="380.0" cy="70.0" r="8"/>
+  <circle class="part-kept" cx="428.81" cy="80.37" r="8"/>
+  <circle class="part-kept" cx="469.18" cy="109.7" r="8"/>
+  <circle class="part-kept" cx="494.13" cy="152.92" r="8"/>
+  <circle class="part-kept" cx="499.34" cy="202.54" r="8"/>
+  <circle class="part-kept" cx="483.92" cy="250.0" r="8"/>
+  <circle class="paper" cx="450.53" cy="287.08" r="8"/>
+  <circle class="paper" cx="404.95" cy="307.38" r="8"/>
+  <circle class="paper" cx="355.05" cy="307.38" r="8"/>
+  <circle class="paper" cx="309.47" cy="287.08" r="8"/>
+  <circle class="paper" cx="276.08" cy="250.0" r="8"/>
+  <circle class="paper" cx="260.66" cy="202.54" r="8"/>
+  <circle class="paper" cx="265.87" cy="152.92" r="8"/>
+  <circle class="paper" cx="290.82" cy="109.7" r="8"/>
+  <circle class="paper" cx="331.19" cy="80.37" r="8"/>
+  <line class="arrow" x1="380" y1="190" x2="380.0" y2="45.0"/>
+  <line class="arrow" x1="380" y1="190" x2="505.6" y2="262.5"/>
+  <text class="label" x="560" y="120">plate A, 15-hole circle:</text>
+  <text class="label" x="560" y="136">the arms take in 6 holes,</text>
+  <text class="label" x="560" y="152">the pin moves 5 spaces</text>
+  <text class="label" x="560" y="168">(a third of a turn) a tooth</text>
+</svg>

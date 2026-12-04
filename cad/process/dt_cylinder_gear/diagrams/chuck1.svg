@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -60 760 390" width="760" height="390" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in, the upper half only (the axis at the bottom): the .34 slice in the 3-jaw .09 deep (the jaw schematic), .25 out; the AR tool's insert (its triangle to scale, TCGT1102) facing .02 off toward the axis; Z0 the faced cam face. -->
+  <rect class="paper" x="0" y="-60" width="760" height="390"/>
+  <text class="title" x="20" y="-38">Setup 2, Op 20: the AR tool faces the cam face, the slice .25 in out of the jaws (to scale, 200 px/in)</text>
+  <line class="centre-line" x1="60" y1="300" x2="740" y2="300"/>
+  <path class="part-kept" d="M456.0 300L456.0 37.5L520 37.5L520 300Z"/>
+  <path class="part-removed" d="M520 300L520 37.5L524.0 37.5L524.0 300Z"/>
+  <rect class="clamp" x="456.0" y="-22.5" width="18.0" height="60"/>
+  <rect class="fixture-vise" x="402.0" y="30" width="30" height="270"/>
+  <text class="label-on-clamp" x="458.0" y="-2.5">jaw</text>
+  <line class="datum" x1="520" y1="-12.5" x2="520" y2="17.5"/>
+  <text class="datum-label" x="526" y="-0.5">Z0 the cam face</text>
+  <path class="cutter" d="M524.0 100.0L599.0 143.3L599.0 56.7Z"/>
+  <line class="arrow" x1="610" y1="140.0" x2="610" y2="270"/>
+  <text class="label" x="620" y="170.0">AR tool, .02 off:</text>
+  <text class="label" x="620" y="186.0">to the centre</text>
+</svg>

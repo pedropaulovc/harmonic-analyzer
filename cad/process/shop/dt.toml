@@ -127,6 +127,45 @@ maker_chip_load_source = "Kodiak Cutting Tools, Micro End Mills - Carbide, uncoa
 [tools.setting-mandrel-375]  # F-setting-mandrel-375
 description = "3/8 in ground setting mandrel: an offcut of the 3/8 precision-ground bar ordered for MHA-DT-13, long enough to pass both MHA-DT-02 pedestals, sawn ends deburred"
 
+# --- MHA-DT-12 cylinder gear (cad/process/dt_cylinder_gear/plan.toml) --------
+# The blank's bore drills and reams at the cone gears' C36000 rows
+# (settings.lathe-drill-23-64-c360 and settings.lathe-ream-0376-c360 below).
+# The gang's outside, turned between the 3-jaw and the dead centre across ten
+# rims on the Ø.376 arbor (an interrupted cut), and the cam, turned on the
+# 4-jaw cam fixture out of balance: the low range's 300 rpm, as
+# mg-lathe-ar-c360-centre, so the slender arbor does not whip and the
+# off-centre fixture runs smooth; the sharp-nose tool at its finest feed.
+[settings.dt-lathe-ar-c360-slow]
+fluid = "turn"
+tool = "lathe-ar-tcgt-hal"
+material = "lathe-c360"
+rpm = 300
+feed_mm_rev = 0.0635
+feed_unit = "in/rev"
+[settings.dt-lathe-sharp-nose-c360-slow]
+fluid = "form"
+tool = "lathe-tool-sharp-nose"
+material = "lathe-c360"
+rpm = 300
+feed_mm_rev = 0.0254
+feed_unit = "in/rev"
+# The notch: the .014 screw-slotting saw (72 teeth) on the stepped saw arbor.
+# HSS in free-cutting brass, 150-300 ft/min (gears.toml's speeds note): the
+# spindle's 215 rpm is 155 ft/min at Ø2-3/4, the low end for a blade this
+# thin. Feed .001 in a tooth (15.5 in/min), prechips' milling table's first
+# row and half the low end of the saw makers' starting range for HSS saws
+# (Martindale/Gaylee, Cutting Recommendations for Circular Saws, read
+# 2026-12-02: H.S.S. saws .002-.006 in per tooth; copper alloys, wrought,
+# 80-500 ft/min). At the notch's .12 depth the chip thins to about .0004
+# (2 × .001 × √(.12 / 2.75)), light, so the blade runs straight through the
+# ten rims.
+[settings.cylinder-notch-saw-c360]
+tool = "cylinder-notch-saw"
+material = "lathe-c360"
+rpm = 215
+feed = "15.5 in/min"
+fluid = "saw"
+
 # --- Drawing cross-check additions (2026-11-19) -------------------------------
 # Tools the v50 drawings call for that the quote workbook left out, from the
 # drawing cross-check of the placeholder plans (2026-11-19) and the owner's

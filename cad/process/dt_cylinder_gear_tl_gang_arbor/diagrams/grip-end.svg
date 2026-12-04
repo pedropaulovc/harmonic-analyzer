@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 140 px/in: the arbor in the 3-jaw on its Ø.61 grip over a paper strip (its thickness drawn 2 px, not to scale), the parted end .25 out of the jaw fronts with the neck's stub; the rest of the grip, the groove and the seat back in the chuck (dashed). The AR tool's insert (TCMT, schematic size) facing the stub off. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Setup 3, Op 140: the AR tool faces the grip end to the overall length (to scale, 140 px/in)</text>
+  <line class="centre-line" x1="60" y1="160" x2="560" y2="160"/>
+  <path class="part-kept" d="M470 117.3L435.0 117.3L435.0 202.7L470 202.7Z"/>
+  <path class="part-removed" d="M472.8 153.0L470 153.0L470 167.0L472.8 167.0Z"/>
+  <path class="hidden" d="M435.0 117.3L169.0 117.3L169.0 136.2L166.2 136.2L166.2 133.68L50.0 133.68"/>
+  <path class="hidden" d="M435.0 202.7L169.0 202.7L169.0 183.8L166.2 183.8L166.2 186.32L50.0 186.32"/>
+  <rect class="clamp" x="295.0" y="66.3" width="140.0" height="49.0"/>
+  <rect class="bond" x="295.0" y="115.3" width="140.0" height="2.0"/>
+  <rect class="bond" x="295.0" y="202.7" width="140.0" height="2.0"/>
+  <rect class="clamp" x="295.0" y="204.7" width="140.0" height="49.0"/>
+  <rect class="fixture-vise" x="265.0" y="43.3" width="30" height="233.4"/>
+  <text class="label-on-clamp" x="299.0" y="81.3">3-jaw</text>
+  <text class="label" x="60" y="300">a strip of paper between each jaw and the grip</text>
+  <line class="leader" x1="250" y1="290" x2="330" y2="204"/>
+  <circle class="leader-dot" cx="330" cy="204" r="2"/>
+  <line class="datum" x1="470" y1="80" x2="470" y2="110"/>
+  <text class="datum-label" x="476" y="92">Z0 the parted face</text>
+  <path class="cutter" d="M470 202.7L500 254.7L440 254.7Z"/>
+  <line class="arrow" x1="515" y1="245" x2="515" y2="175"/>
+  <text class="label" x="540" y="250">AR tool: face to Z−(L − 5.950),</text>
+  <text class="label" x="540" y="266">{{process.overall_aim_min_in:.3dot}}–{{process.overall_aim_max_in:.3dot}} overall</text>
+</svg>

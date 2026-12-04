@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -30 760 450" width="760" height="450" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (the operator at the bottom), to scale at 70 px/in: the gang on the arbor in the BS-0's 3-jaw (schematic), the .014 saw (Ø2.75) at the notch's .120 depth, its centre at X-.05, its rim reaching X-1.425 toward the jaw fronts at X-1.49 (marked); the feed +X. -->
+  <rect class="paper" x="0" y="-30" width="760" height="450"/>
+  <text class="title" x="20" y="-8">Setup 5, Op 330: dt-cylinder-gear-02-notch, the saw's Y entry and +X pass, from above (to scale, 70 px/in)</text>
+  <line class="centre-line" x1="40" y1="125" x2="740" y2="125"/>
+  <path class="part-rest" d="M80.2 103.65L230 103.65L230 111.84L434.4 111.84L434.4 115.38L449.8 115.38L449.8 118.7L454.7 118.7L454.7 116.36L496.0 116.36L496.0 133.65L454.7 133.65L454.7 131.3L449.8 131.3L449.8 134.62L434.4 134.62L434.4 138.16L230 138.16L230 146.35L80.2 146.35Z"/>
+  <path class="part-kept" d="M230.0 36.24L238.26 36.24L238.26 57.8L251.0 57.8L251.0 192.2L238.26 192.2L238.26 213.76L230.0 213.76Z"/>
+  <path class="part-kept" d="M251.0 36.24L259.26 36.24L259.26 57.8L272.0 57.8L272.0 192.2L259.26 192.2L259.26 213.76L251.0 213.76Z"/>
+  <path class="part-kept" d="M272.0 36.24L280.26 36.24L280.26 57.8L293.0 57.8L293.0 192.2L280.26 192.2L280.26 213.76L272.0 213.76Z"/>
+  <path class="part-kept" d="M293.0 36.24L301.26 36.24L301.26 57.8L314.0 57.8L314.0 192.2L301.26 192.2L301.26 213.76L293.0 213.76Z"/>
+  <path class="part-kept" d="M314.0 36.24L322.26 36.24L322.26 57.8L335.0 57.8L335.0 192.2L322.26 192.2L322.26 213.76L314.0 213.76Z"/>
+  <path class="part-kept" d="M335.0 36.24L343.26 36.24L343.26 57.8L356.0 57.8L356.0 192.2L343.26 192.2L343.26 213.76L335.0 213.76Z"/>
+  <path class="part-kept" d="M356.0 36.24L364.26 36.24L364.26 57.8L377.0 57.8L377.0 192.2L364.26 192.2L364.26 213.76L356.0 213.76Z"/>
+  <path class="part-kept" d="M377.0 36.24L385.26 36.24L385.26 57.8L398.0 57.8L398.0 192.2L385.26 192.2L385.26 213.76L377.0 213.76Z"/>
+  <path class="part-kept" d="M398.0 36.24L406.26 36.24L406.26 57.8L419.0 57.8L419.0 192.2L406.26 192.2L406.26 213.76L398.0 213.76Z"/>
+  <path class="part-kept" d="M419.0 36.24L427.26 36.24L427.26 57.8L440.0 57.8L440.0 192.2L427.26 192.2L427.26 213.76L419.0 213.76Z"/>
+  <path class="clamp" d="M440.0 63.75L463.1 63.75L463.1 186.25L440.0 186.25Z"/>
+  <path class="clamp" d="M463.1 107.5L478.5 107.5L478.5 142.5L463.1 142.5Z"/>
+  <path class="clamp" d="M496.0 125L536.0 103L536.0 55L760 55L760 195L536.0 195L536.0 147Z"/>
+  <text class="label-on-clamp" x="544.0" y="130">tailstock</text>
+  <rect class="clamp" x="80.2" y="43.65" width="45.5" height="60"/>
+  <rect class="clamp" x="80.2" y="146.35" width="45.5" height="60"/>
+  <rect class="fixture-vise" x="50.2" y="20" width="30" height="300"/>
+  <circle class="cutter" cx="226.5" cy="301.61" r="96.25"/>
+  <line class="arrow" x1="226.5" y1="301.6" x2="433.0" y2="301.6"/>
+  <line class="datum" x1="125.7" y1="291.61" x2="125.7" y2="341.61"/>
+  <text class="label" x="345" y="360">.014 saw, centre .05 behind blank 1;</text>
+  <text class="label" x="345" y="376">its rim 1.425 toward the jaws (.055 short)</text>
+</svg>
