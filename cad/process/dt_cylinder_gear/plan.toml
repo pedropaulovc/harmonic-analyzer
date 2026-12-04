@@ -128,7 +128,7 @@
 title = "Cylinder Gear"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass, 2-5/8 in round (drawing: {{cad.material_spec}})"
+material = "C36000 free-machining brass, 2-5/8 in round (drawing: Brass)"
 stock = "Qty {{process.quantity:g}}, a matched set. 2-5/8 in C360 round, 12 in bar (to order; shared with the cone gears MHA-DT-03): twenty slices {{process.slice_in:.2dot}} thick."
 shop = "../shop"
 stock_refs = ["c360-round-gear-blanks"]
@@ -504,7 +504,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Twenty slices: for each, scribe {{process.slice_in:.2dot}} in from the bar's end and saw on the waste side of the line. File the burr off both faces' edges."
 feed = "saw arm lowered by hand, steady"
-inspection = "In-process target: each slice miked at three places near its rim, {{process.slice_in:.2dot}}–.37 everywhere. Thinner: it will not face to the thickness; saw another in its place."
+inspection = "In-process target: each slice, calipers at three places near its rim, {{process.slice_in:.2dot}}–.37 everywhere. Thinner: it will not face to the thickness; saw another in its place."
 gauge_checks = "other"
 
 [[setups]]
@@ -739,7 +739,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped (`M5`): the 7/8 stub arbor in the 3/4 R8 collet, the #2 cutter on it over its key, teeth cutting with `M3` (clockwise seen from above), its nut tight. Count the cutter's teeth; mike its width across the flat sides of its teeth, inside the form: write w; calipers across the arbor's nut. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
-inspection = "{{process.cutter_teeth_min:g}} teeth or more, the nut Ø{{process.stub_nut_max_in:.2dot}} or under, side to side {{process.cutter_side_tir_in:.3dot}} or less ({{process.cutter_side_tir_mm:.3f}} mm). Fewer teeth or a wider nut: not this cutter or arbor (the load bound and the nut's clearance rest on them). Runout over: wipe the faces, mount again, read again."
+inspection = "{{process.cutter_teeth_min:g}} teeth or more, the nut Ø{{process.stub_nut_max_in:.2dot}} or under, side to side {{process.cutter_side_tir_in:.3dot}} or less ({{process.cutter_side_tir_mm:.3f}} mm). Fewer teeth or a wider nut: not this cutter or arbor (the arbor's bending and the nut's clearance over the block assume them). Runout over: wipe the faces, mount again, read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -868,7 +868,7 @@ tool = "pins"
 drilling = "none"
 sizing = "other"
 instruction = "Each gear: mike its tips; the .040 pair in opposite spaces (60 apart), held with a dab of {{fluid.centre}}; mike over them; less the tips. Wipe the pins and the spaces clean after."
-inspection = "Over pins less tips {{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}} (the drawing's plunge {{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}). Out: scrap the gear; a replacement through every setup, faced to the set's shortfall (Setup 3)."
+inspection = "Over pins less tips {{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}} (the drawing's plunge {{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}). Out: scrap the gear; its replacement comes from a further load of ten (Setups 1–5), faced to the set's shortfall (Setup 3)."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.pins_less_od_min_mm}}", "{{process.pins_less_od_max_mm}}"] }]
 
 [[setups.operations]]
@@ -914,7 +914,7 @@ diagram = { file = "diagrams/camfinish.svg", alt = "To scale, the operator's hal
 settings = "dt-lathe-sharp-nose-c360-slow"
 feed = "carriage handwheel along, cross-slide handwheel out of the corner, light"
 cut_diameter_mm = "{{cad.cam_dia_mm}}"
-inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps and skim. Under: scrap the gear; a replacement through every setup. Gears 0 and 10 (the first of each load): through Setup 8 now; the next gear only when they pass."
+inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps and skim. Under: scrap the gear; its replacement as in Op 360. Gears 0 and 10 (the first of each load): through Setup 8 now; the next gear only when they pass."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_dia_band_mm}}" }]
 
 [[setups]]
@@ -963,7 +963,7 @@ instruction = "Polish the cosmetic faces (the back face, the web face and the ca
 
 [[setups.operations]]
 instruction = "Final check, each gear: mike it over the cam (cam face to back face) and across the rim; write the final thickness on the tally card."
-inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}; rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}}. Out: scrap the gear; a replacement through every setup, faced to the set's shortfall (Setup 3)."
+inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}; rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}}. Out: scrap the gear; its replacement as in Op 360."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_face_thickness_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.web_face_width_band_mm}}" }]
 
 [[setups.operations]]
