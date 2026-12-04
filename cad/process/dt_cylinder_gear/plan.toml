@@ -141,7 +141,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Make first", "The gang arbor MHA-DT-12-TL-04 (its traveler), its seat turned to the bores reamed in Setup 2; the cam fixture kit MHA-DT-12-TL-01 (sheet MHA-DT-12-TL-00, steps 1–12 at the bench) before Setup 7. From the keyed arbor kit MHA-DT-03-TL-05: the C175 collar MHA-DT-03-TL-04 and the nut MHA-DT-03-TL-VN-50."],
+  ["Make first", "The cam fixture kit MHA-DT-12-TL-01 (sheet MHA-DT-12-TL-00, steps 1–12 at the bench) before Setup 7. From the keyed arbor kit MHA-DT-03-TL-05: the C175 collar MHA-DT-03-TL-04 and the nut MHA-DT-03-TL-VN-50. Between Setups 2 and 4: the gang arbor MHA-DT-12-TL-04 (its traveler), its seat turned to the bores reamed in Setup 2."],
   ["Faces", "Cam face: faced first (Setup 2), the cam's end. Web face: the boss's shoulder, the rim's face on the cam side. Back face: faced last (Setup 3), flat across the gear; on the arbor it faces the shoulder."],
   ["Two loads", "Gears 0–9, then gears 10–19: Setups 4–6 run once for each load, the zeros and the depth check taken again. Setup 7 after both loads."],
   ["Gear numbers", "Each gear lives in its own numbered envelope from Setup 3 on, its thickness on the tally card; nothing is marked on a gear."],
@@ -446,8 +446,14 @@ ref = "cylinder-notch-saw"
 
 [[tools]]
 id = "pins"
-name = "Pin gauges: the .040 pair (the minus set's and the plus set's), the .016 and .013 minus pins"
+name = "Pin gauges: the .040 pair (the minus set's and the plus set's), miked over"
 ref = "pin-gauges"
+
+[[tools]]
+id = "phase-pin"
+name = "Height gauge, with the .013 minus pin gauge"
+short = "height gauge; .013 minus pin"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "v-blocks"
@@ -608,7 +614,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Out of the chuck, mike the blank over the boss: write T; chuck it again as Holding. Spindle stopped: touch the AR tool on the back face's rim, DRO Z0. Face rim to bore in skims to Z−<T − the aim − {{process.thickness_rough_over_in:.3dot}}>. Out of the chuck, mike at three places 120° apart (mean m); chuck it again, touch, Z0, then one skim to Z−<m − the aim>; mike the three again and write the mean on the card."
+instruction = "Spindle stopped: the AR tool touched on the back face, DRO Z0. Face it in skims until it cleans up all round. Out of the chuck, mike over the boss: T; chuck it again, touch, Z0. Face to Z−<T − the aim − {{process.thickness_rough_over_in:.3dot}}>. Out, mike at three places 120° apart (mean m); chuck again, touch, Z0; one skim to Z−<m − the aim>; mike the three again, the mean on the card."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
@@ -920,7 +926,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_dia_band_mm}}" }]
 [[setups]]
 machine_kind = "other"
 title = "Bench: throw, phase, edges, polish, final thickness"
-uses = ["v-blocks", "dial", "mandrel", "surface-plate", "pins"]
+uses = ["v-blocks", "dial", "mandrel", "surface-plate", "phase-pin"]
 machine = "Bench"
 holding = "The gear hanging on the 3/8 setting mandrel laid in the V-blocks on the surface plate, the cam face toward you."
 indexing = "none"
@@ -940,7 +946,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "pins"
+tool = "phase-pin"
 drilling = "none"
 sizing = "other"
 instruction = "Phase: gears 0 and 10 as Op 390 finishes each. Height gauge on the surface plate: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top and bottom: the axis (mandrel top less {{process.axis_below_mandrel_in:.4dot}}) less half their sum is the drop."
