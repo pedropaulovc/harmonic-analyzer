@@ -151,6 +151,7 @@ from sm_summing_lever_spec import (
     COUNTER_HOLE_SPEC,
     COUNTER_WEB_T,
     GEOMETRIC_TOLERANCES_IN,
+    GEOMETRIC_TOLERANCES_MM,
     HEX_DEPTH,
     HEX_H,
     HEX_W,
@@ -262,6 +263,10 @@ SLOT_KEEP = {
     "KnifeShankLength": (0.1163, 0.091),
     "KnifeSlotLength": (0.131, 0.106),
 }
+
+# The lever's one geometric tolerance (spring-hole pattern position), in mm,
+# for its feature declaration; the 20X FCF reads the mapping by key.
+(_SPRING_POSITION_MM,) = GEOMETRIC_TOLERANCES_MM.values()
 _COSMETIC_THREAD_ANNOTATION = 1  # swAnnotationType_e.swCosmeticThread
 
 # Match the builder's native nominal checks (1e-6 mm), not manufacturing
@@ -594,8 +599,8 @@ requirement(
         "start_from": ("end_b", ((_SELF, "TOP_KEEP"),)),
         "pitch_basic": (CHANNEL_PITCH, ((_SPEC, "CHANNEL_PITCH"), (_NOTES, "BASIC_PLACES"))),
         "position_dia": (
-            float(GEOMETRIC_TOLERANCES_IN["spring-hole pattern position"]) * 25.4,
-            ((_SPEC, "GEOMETRIC_TOLERANCES_IN"),),
+            _SPRING_POSITION_MM,
+            ((_SPEC, "GEOMETRIC_TOLERANCES_MM"), (_SPEC, "GEOMETRIC_TOLERANCES_IN")),
         ),
         "position_datums": (["A", "B", "C"], ((_SELF, "build"),)),
         "full_thread_note": (SPRING_TAP_CALLOUT_BELOW, ((_NOTES, "SPRING_TAP_CALLOUT_BELOW"),)),
@@ -976,8 +981,8 @@ KNIFE_WALL_PLACES = 3
 @_telemetry.traced("drawing.knife_wall_location")
 def _knife_wall_location_check(adapter: Any, back: Any) -> Callable[[], None]:
     """One native VIEW F location, theoretical ridge to the plate-side slot
-    wall, ``.219 ±.002``: the band N-03 registers (two ridges in line within
-    2 x RIDGE_FROM_SIDE_TOL)."""
+    wall, ``.219 ±.002``: the band N-03 registers (each ridge kept to
+    RIDGE_FROM_SIDE_TOL of its wall holds N-02's in-line budget)."""
     label = "knife ridge from plate-side slot wall"
     draw = _early_bound(adapter.currentModel, "IModelDoc2")
     drawing = _early_bound(draw, "IDrawingDoc")
@@ -1056,7 +1061,7 @@ def _knife_wall_location_check(adapter: Any, back: Any) -> Callable[[], None]:
             or display.GetPrimaryPrecision2() != KNIFE_WALL_PLACES
         ):
             raise RuntimeError(f"{label}: lost its .XXX symmetric band")
-        _telemetry.success(f"{label}: native {measured:.6f} mm ±{RIDGE_FROM_SIDE_TOL} mm")
+        _telemetry.success(f"{label}: native {measured:.6f} mm, band {RIDGE_FROM_SIDE_TOL} mm")
 
     check_wall()
     return check_wall

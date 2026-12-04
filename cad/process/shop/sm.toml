@@ -78,7 +78,9 @@ description = "4130-N seamless alloy steel tube, round tube, 1/2 in OD x .065 in
 [stock.4140-ht-flat-5-8x1-1-4]
 description = "4140/4142 HT alloy steel, pre-hardened 28-32 HRC as supplied, flat bar, 5/8 x 1-1/4 in"
 [stock.gray-iron-g2-rect-1-1-2x5-1-4]
-description = "Gray iron, Dura-Bar G2 continuous-cast (ASTM A48 class 40), as-cast flat, 1-1/2 x 5-1/4 in"
+# Dura-Bar's grade G2 is its ASTM A48 class 40 gray iron (stock-to-order.toml,
+# Q27 A); the printed line names the class, since a bare G2 reads as a G word.
+description = "Gray iron, Dura-Bar continuous-cast, ASTM A48 class 40, as-cast flat, 1-1/2 x 5-1/4 in"
 
 # --- MHA-SM-02 knife mount (cad/process/sm_knife_mount/plan.toml) ------------
 # Cutting settings on 4140/4142 HT, pre-hardened 28-32 HRC as supplied

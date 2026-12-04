@@ -52,7 +52,9 @@ Run (SolidWorks already open)::
 
 from __future__ import annotations
 
+import ast
 import math
+import operator
 import re
 import sys
 
@@ -2598,10 +2600,33 @@ SPRING_ROW_GLOBALS_MM = {
 }
 
 
+_DRIVE_OPERATORS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+}
+
+
 def _evaluate_drive(expression: str, values: dict[str, float]) -> float:
-    """An equation-manager expression (arithmetic over quoted globals)."""
+    """An equation-manager expression (arithmetic over quoted globals).
+
+    Walked as a syntax tree, not ``eval``: a bare ``eval`` is an unclassified
+    read to the build graph's registry-row classifier, and this module is in
+    the drawing's closure."""
     python = re.sub(r'"([^"]+)"', lambda name: f"({values[name.group(1)]!r})", expression)
-    return float(eval(python, {"__builtins__": {}}))
+
+    def value(node: ast.expr) -> float:
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return float(node.value)
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+            inner = value(node.operand)
+            return -inner if isinstance(node.op, ast.USub) else inner
+        if isinstance(node, ast.BinOp) and type(node.op) in _DRIVE_OPERATORS:
+            return _DRIVE_OPERATORS[type(node.op)](value(node.left), value(node.right))
+        raise ValueError(f"unsupported drive expression {expression!r}")
+
+    return value(ast.parse(python, mode="eval").body)
 
 
 @_telemetry.traced("part.spring_row_equations")

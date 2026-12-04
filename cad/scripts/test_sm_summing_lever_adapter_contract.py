@@ -1782,7 +1782,8 @@ def test_spring_row_readback_requires_live_equations_and_matching_system_values(
         ),
     )
     namespace = _recipe_namespace(
-        ("_evaluate_drive", "_assert_spring_row_equations"),
+        ("_assert_spring_row_equations",),
+        _evaluate_drive=lever_build._evaluate_drive,
         _early_bound=lambda value, interface: value,
         _read_member=lambda value, name: getattr(value, name)(),
         _named_dimension=lambda adapter, owner, leaf: (
