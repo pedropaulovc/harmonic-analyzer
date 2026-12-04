@@ -633,6 +633,8 @@ requirement(
 # vertex-up hexagon .318 across its sides (reference) and .404 over its
 # vertices, the ridge .159 +/-.002 from each side, each upper flank 122.4° to
 # its side, the ridge round R.004 MAX (Detail D).
+# VIEW F's ridge-above-C location prints at the sheet's default two places.
+KNIFE_HEIGHT_PLACES = 2
 requirement(
     "knife_stubs",
     kind="profile",
@@ -640,7 +642,7 @@ requirement(
         PlanarFace(_Z, HEX_Z_OUTER_PLUS),
         PlanarFace((0.0, 0.0, -1.0), -HEX_Z_OUTER_MINUS),
     ),
-    requirements=("length", "height", "ridge_from_side", "ridge_r_max"),
+    requirements=("length", "height", "ridge_from_side", "ridge_r_max", "ridge_above_c"),
     fields={
         "count": (2, ((_NOTES, "DIMENSION_PREFIXES"),)),
         "length": (_printed(HEX_DEPTH, "KnifeStubReference", "KnifeStubLength"), ((_SPEC, "HEX_DEPTH"), *_KEEP)),
@@ -659,6 +661,15 @@ requirement(
         "flank_to_side_deg": (KNIFE_FLANK_TO_SIDE_DEG, ((_SPEC, "KNIFE_FLANK_TO_SIDE_DEG"),)),
         "ridge_r_max": (KNIFE_RIDGE_R, ((_SPEC, "KNIFE_RIDGE_R"),)),
         "ridge_at": ([0.0, HEX_H / 2.0, 0.0], ((_SPEC, "HEX_H"),)),
+        # VIEW F's .06: the theoretical ridge above datum C (the plate's top),
+        # at the sheet's two places (_knife_height_location_check).
+        "ridge_above_c": (
+            limits(HEX_H / 2.0 - COEFFICIENT_TOP_Y, KNIFE_HEIGHT_PLACES, unit=UNIT),
+            ((_SPEC, "HEX_H"), (_SPEC, "COEFFICIENT_TOP_Y"), (_SPEC, "UNIT"), (_SELF, "KNIFE_HEIGHT_PLACES")),
+        ),
+        "ridge_above_c_nominal": (
+            HEX_H / 2.0 - COEFFICIENT_TOP_Y, ((_SPEC, "HEX_H"), (_SPEC, "COEFFICIENT_TOP_Y")),
+        ),
         "datum": ("A", ((_SELF, "_ridge_datum"),)),
         "seat_note": (DRAWING_NOTES, ((_NOTES, "DRAWING_NOTES"),)),
         "extent_z": ([HEX_Z_OUTER_MINUS, HEX_Z_OUTER_PLUS], ((_SPEC, "HEX_Z_OUTER_MINUS"), (_SPEC, "HEX_Z_OUTER_PLUS"))),
@@ -667,6 +678,7 @@ requirement(
         "length": _places("KnifeStubReference", "KnifeStubLength"),
         "height": _places("KnifeEnvelopeReference", "HexHeight"),
         "ridge_from_side": _places("KnifeEnvelopeReference", "RidgeFromLeft"),
+        "ridge_above_c": KNIFE_HEIGHT_PLACES,
     },
 )
 # Each knife-insert slot (detail E, the +Z one; both one cut): .44 wide
@@ -983,7 +995,7 @@ def _knife_height_location_check(adapter: Any, back: Any) -> Callable[[], None]:
         if places == -2:
             extension = _early_bound(draw.Extension, "IModelDocExtension")
             places = extension.GetUserPreferenceInteger(24, 206)
-        if places != 2 or tolerance.Type != 0:
+        if places != KNIFE_HEIGHT_PLACES or tolerance.Type != 0:
             raise RuntimeError(f"{label}: lost ordinary two-place title-block control")
         _telemetry.success(f"{label}: native sharp/face-attached {measured:.6f} mm at .XX")
 
