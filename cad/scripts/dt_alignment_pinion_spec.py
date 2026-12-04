@@ -285,6 +285,22 @@ ARBOR_BORE_CALLOUT = (
     f"5/16 DRILL THRU\n{_ARBOR['number']} PINION ARBOR IS TURNED\n"
     "TO THIS BORE, BONDED FIT"
 )
+# Owner ruling Q50 b (2026-12-02, #3891): the bore may be reamed to fit
+# MHA-DT-22 within the drilled bore's own limits (5/16 at DRILLED HOLES
+# +.004/0, the ARBOR_BORE_BAND above), and the marked end is named as the
+# front end: the end MHA-DT-00 sets toward the MHA-DT-22 head (its drum station
+# runs from the head's rear face to this drum's front end). The mate and the
+# limits are bound here; the registry row's finish carries the teeth statement.
+BORE_REAM_LIMITS_MM = (
+    BORE_DIA + min(ARBOR_BORE_BAND),
+    BORE_DIA + max(ARBOR_BORE_BAND),
+)
+FINISH = (
+    f"bore drilled; may be reamed to fit {_ARBOR['number']} within "
+    f"{_inch(BORE_REAM_LIMITS_MM[0], 4)}-{_inch(BORE_REAM_LIMITS_MM[1], 4)} "
+    f"(front end: the end toward the {_ARBOR['number']} head); "
+    f"{_config.parts('dt-alignment-pinion')['finish']}"
+)
 # Rule 7: assembly bonding lives in dt_pinion_arbor_spec.ASSEMBLY_STEP. This
 # leadered note overrides the title-block edge break on teeth and tooth ends
 # (machinist review r1).

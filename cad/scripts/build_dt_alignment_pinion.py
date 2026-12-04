@@ -60,6 +60,7 @@ from dt_alignment_pinion_spec import (
     DRAWING_NOTES,
     DRAWING_PRECISION,
     FACE_WIDTH,
+    FINISH,
     GEAR_DATA,
     ISOMETRIC_VIEW_NOTE,
     OUTSIDE_DIA,
@@ -185,6 +186,7 @@ def build(adapter) -> dict[str, str]:
         adapter,
         PART_NAME,
         {
+            "Finish": FINISH,
             "Gear Data": GEAR_DATA,
             "Manufacturing Notes": DRAWING_NOTES,
             "Isometric View Note": ISOMETRIC_VIEW_NOTE,

@@ -111,8 +111,22 @@ def test_the_drum_bond_is_the_fitup_step_not_a_note() -> None:
 def test_part_metadata_preserves_material_finish_quantity() -> None:
     config = _config.parts("dt-alignment-pinion")
     assert config["material_specification"] == "C36000 free-machining brass"
-    assert config["finish"] == "bore drilled; may be reamed to fit MHA-DT-22 within .3125–.3165 (front end: the end MHA-DT-22 marks); teeth as cut"
+    assert config["finish"] == "teeth as cut"
     assert int(config["quantity"]) == 1
+
+
+def test_finish_states_the_ream_to_fit_within_the_drilled_limits() -> None:
+    # Owner ruling Q50 b: the title block's Finish cell lets the bore be reamed
+    # to fit MHA-DT-22, inside the 5/16 drill's own limits, and names the
+    # drum's front end, the end MHA-DT-22's drum station callout locates.
+    assert spec.FINISH == (
+        "bore drilled; may be reamed to fit MHA-DT-22 within .3125-.3165 "
+        "(front end: the end toward the MHA-DT-22 head); teeth as cut"
+    )
+    low, high = spec.BORE_REAM_LIMITS_MM
+    assert low == spec.BORE_DIA
+    assert high - low == pytest.approx(0.004 * 25.4)
+    assert "MHA-DT-01 FRONT END" in arbor.DRUM_STATION_CALLOUT
 
 
 def test_tooth_thickness_is_controlled_by_the_model_base_tangent_span() -> None:
