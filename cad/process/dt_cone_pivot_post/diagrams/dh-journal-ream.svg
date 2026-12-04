@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
-  <!-- Front view, 2.4 px/mm, as Setup 14's picture: the .4385 reamer (to scale; its end chamfer schematic) through both pads, its full diameter .05 past the lower pad's face. -->
+  <!-- Front view, 2.4 px/mm, as Setup 14's picture: the .4385 reamer (to scale; its end chamfer schematic) through both pads, its tip .12 past the lower pad's face. -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
   <text class="title" x="20" y="22">Op 810 (dt-cone-pivot-post-06-journal, T5): the .4385 reamer through both pads (2.4 px/mm)</text>
   <line class="centre-line" x1="130.56" y1="270.0" x2="573.94" y2="270.0"/>
@@ -23,10 +23,10 @@
   <rect class="part-kept" x="309.27" y="219.59" width="41.46" height="24.81"/>
   <rect class="part-kept" x="309.27" y="295.6" width="41.46" height="24.81"/>
   <rect class="part-removed" x="316.63" y="219.59" width="26.74" height="100.82"/>
-  <path class="cutter" d="M318.79 323.46L341.21 323.46L343.37 321.3L343.37 176.39L334.46 171.59L325.54 181.19L316.63 176.39L316.63 321.3Z"/>
+  <path class="cutter" d="M318.79 327.73L341.21 327.73L343.37 325.57L343.37 176.39L334.46 171.59L325.54 181.19L316.63 176.39L316.63 325.57Z"/>
   <line class="arrow" x1="357.77" y1="185.99" x2="357.77" y2="214.79"/>
   <text class="label" x="420" y="52">.4385 reamer fed through and back out, running,</text>
-  <text class="label" x="420" y="68">its full diameter .05 past the lower face</text>
+  <text class="label" x="420" y="68">its tip {{process.ream_past_mm:in.2dot}} past the lower face, its full diameter past it</text>
   <line class="leader" x1="417" y1="72" x2="334.01" y2="195.59"/>
   <circle class="leader-dot" cx="334.01" cy="195.59" r="2"/>
   <text class="label" x="20" y="396">BS-0 head (schematic), carrier</text>

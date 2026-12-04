@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
-  <!-- Front view, 2.4 px/mm, as Setup 14's picture: both pads faced; the 27/64 drill (to scale) at X0 through both plugs and the body between, its full diameter .05 past the lower pad's face. -->
+  <!-- Front view, 2.4 px/mm, as Setup 14's picture: both pads faced; the 27/64 drill (to scale) at X0 through both plugs and the body between, its full diameter .12 past the lower pad's face. -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
   <text class="title" x="20" y="22">Op 800 (dt-cone-pivot-post-06-journal, T4): the 27/64 drill through both pads (2.4 px/mm)</text>
   <line class="centre-line" x1="130.56" y1="270.0" x2="573.94" y2="270.0"/>
@@ -23,7 +23,7 @@
   <rect class="part-kept" x="309.27" y="219.59" width="41.46" height="24.81"/>
   <rect class="part-kept" x="309.27" y="295.6" width="41.46" height="24.81"/>
   <rect class="part-removed" x="317.14" y="219.59" width="25.72" height="100.82"/>
-  <path class="cutter" d="M330.0 331.19L342.86 323.46L342.86 176.39L334.29 171.59L325.71 181.19L317.14 176.39L317.14 323.46Z"/>
+  <path class="cutter" d="M330.0 335.46L342.86 327.73L342.86 176.39L334.29 171.59L325.71 181.19L317.14 176.39L317.14 327.73Z"/>
   <line class="arrow" x1="357.77" y1="185.99" x2="357.77" y2="214.79"/>
   <text class="label" x="420" y="52">27/64 drill in {{process.peck_in:.2dot}} pecks, its full diameter</text>
   <text class="label" x="420" y="68">{{process.drill_past_mm:in.2dot}} past the lower face</text>

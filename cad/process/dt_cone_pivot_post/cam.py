@@ -113,9 +113,6 @@ PECK_REENTRY_MM = 0.5
 JAW_DEPTH_MM = IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
-# The indexes of the two dividing-head holds (degrees about +X from the
-# cross-bore's first side up); the land angle is the drawing's.
-INDEXES = ("0", "12", "180", "192")
 
 
 def _plan_operations(plan: dict[str, Any]):
