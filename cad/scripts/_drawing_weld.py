@@ -32,7 +32,8 @@ from _drawing_annotation_extent import move_annotation
 from _drawing_common import rebuild_drawing
 from _drawing_layout_audit import annotation_display
 from _layout_audit import display_box, estimated_text_runs
-from solidworks_mcp.adapters.solidworks.drawing import add_note
+from _transgear_zone_line import sheet_to_sketch
+from solidworks_mcp.adapters.solidworks.drawing import add_note, view_name
 import _telemetry
 
 # The two AWS glyphs the frames use (gtol.sym #AWLD names).
@@ -200,30 +201,52 @@ def _place_text(
 
 
 @_telemetry.traced("drawing.weld_symbol", label_param="label")
-def add_weld_symbol(adapter: Any, ddoc: Any, sheet_name: str, symbol: WeldSymbol, *, label: str) -> None:
-    """Draw ``symbol`` on the sheet ``sheet_name`` (its own sketch, never a
-    view's, so no view's box grows) and read every stroke back."""
+def add_weld_symbol(
+    adapter: Any,
+    ddoc: Any,
+    sheet_name: str,
+    symbol: WeldSymbol,
+    *,
+    view: Any | None = None,
+    label: str,
+) -> None:
+    """Draw ``symbol`` on the sheet ``sheet_name`` and check every stroke's
+    font.  With no ``view``, in the sheet's own sketch (scaled by the sheet's
+    scale), so no view's box grows; with a ``view``, in that view's sketch
+    through its own transform, for a sheet whose views are drawn at another
+    scale than the sheet's (farm run 20261204T222726269Z: on the top frame's
+    1:3 sheet the sheet sketch put the strokes off their points)."""
     if not ddoc.ActivateSheet(sheet_name):
         raise RuntimeError(f"{label}: failed to activate sheet {sheet_name!r}")
     draw = adapter.currentModel
     draw.ClearSelection2(True)
-    scale = _sheet_scale(ddoc)
-    manager = _early_bound(draw.SketchManager, "ISketchManager")
     strokes = symbol_strokes(symbol)
+    points = [point for stroke in strokes for point in stroke]
+    circle_points = (
+        [symbol.leader_end, (symbol.leader_end[0] + _ALL_AROUND_RADIUS, symbol.leader_end[1])]
+        if symbol.all_around else []
+    )
+    if view is None:
+        scale = _sheet_scale(ddoc)
+        mapped = [(x / scale, y / scale, 0.0) for x, y in points + circle_points]
+    else:
+        if not ddoc.ActivateView(view_name(adapter, view)):
+            raise RuntimeError(f"{label}: failed to activate the view")
+        mapped = sheet_to_sketch(adapter, view, points + circle_points)
+    manager = _early_bound(draw.SketchManager, "ISketchManager")
     previous = bool(manager.AddToDB)
     manager.AddToDB = True
     created = []
     try:
-        for (x0, y0), (x1, y1) in strokes:
-            line = manager.CreateLine(x0 / scale, y0 / scale, 0.0, x1 / scale, y1 / scale, 0.0)
+        for index in range(len(strokes)):
+            start, end = mapped[2 * index], mapped[2 * index + 1]
+            line = manager.CreateLine(*start, *end)
             if line is None:
-                raise RuntimeError(f"{label}: failed to sketch a stroke at ({x0:.4f}, {y0:.4f})")
+                raise RuntimeError(f"{label}: failed to sketch stroke {index}")
             created.append(_early_bound(line, "ISketchSegment"))
-        if symbol.all_around:
-            cx, cy = symbol.leader_end
-            circle = manager.CreateCircleByRadius(
-                cx / scale, cy / scale, 0.0, _ALL_AROUND_RADIUS / scale
-            )
+        if circle_points:
+            centre, rim = mapped[-2], mapped[-1]
+            circle = manager.CreateCircleByRadius(*centre, math.dist(centre, rim))
             if circle is None:
                 raise RuntimeError(f"{label}: failed to sketch the all-around circle")
             created.append(_early_bound(circle, "ISketchSegment"))
