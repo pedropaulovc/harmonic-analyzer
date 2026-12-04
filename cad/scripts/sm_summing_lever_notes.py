@@ -133,6 +133,11 @@ def _inch(mm: float, places: int) -> str:
     return text[1:] if text.startswith("0.") else text
 
 
+# Each insert's stub-to-shoulder root: the 1/4 in end mill's radius left
+# there, a local limit over the title block's R.040 MAX (the stub's sides
+# are .40 deep, past a smaller cutter's reach). Printed under the stub length.
+KNIFE_STUB_ROOT_R_MAX = 0.13 * 25.4
+
 _CLEARANCE = "-".join(_inch(value, 3) for value in KNIFE_SHANK_CLEARANCE)
 DRAWING_NOTES = "\n".join(
     (
@@ -152,6 +157,7 @@ DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     "AnchorOuterDia": "WEB ARCS RUN\nFROM QUADRANTS\nTO AXIS A AT ENDS",
     "KnifeShankLength": f"SHANK\n{INSERT_NOTE_LINK}",
     "KnifeSlotWidth": f"END CORNERS R{_inch(KNIFE_SLOT_END_R_MAX, 2)} MAX\n{INSERT_NOTE_LINK}",
+    "KnifeStubLength": f"ROOT R{_inch(KNIFE_STUB_ROOT_R_MAX, 2)} MAX",
 }
 
 # Blind taps for the magnifying bracket, spotted through its holes at assembly

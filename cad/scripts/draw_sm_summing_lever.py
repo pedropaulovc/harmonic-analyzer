@@ -118,6 +118,7 @@ from sm_summing_lever_notes import (
     DRAWING_DIMENSIONS,
     FRONT_VIEW_LETTER,
     INSERT_NOTE,
+    KNIFE_STUB_ROOT_R_MAX,
     SLOT_DETAIL_LETTER,
     SPRING_ROW_LOCATORS,
     SPRING_TAP_CALLOUT_BELOW,
@@ -642,7 +643,7 @@ requirement(
         PlanarFace(_Z, HEX_Z_OUTER_PLUS),
         PlanarFace((0.0, 0.0, -1.0), -HEX_Z_OUTER_MINUS),
     ),
-    requirements=("length", "height", "ridge_from_side", "ridge_r_max", "ridge_above_c"),
+    requirements=("length", "height", "ridge_from_side", "ridge_r_max", "ridge_above_c", "root_r_max"),
     fields={
         "count": (2, ((_NOTES, "DIMENSION_PREFIXES"),)),
         "length": (_printed(HEX_DEPTH, "KnifeStubReference", "KnifeStubLength"), ((_SPEC, "HEX_DEPTH"), *_KEEP)),
@@ -660,6 +661,10 @@ requirement(
         "ridge_from_side_nominal": (RIDGE_FROM_SIDE, ((_SPEC, "RIDGE_FROM_SIDE"),)),
         "flank_to_side_deg": (KNIFE_FLANK_TO_SIDE_DEG, ((_SPEC, "KNIFE_FLANK_TO_SIDE_DEG"),)),
         "ridge_r_max": (KNIFE_RIDGE_R, ((_SPEC, "KNIFE_RIDGE_R"),)),
+        # The stub-to-shoulder root, printed under the stub length (KnifeStubLength).
+        "root_r_max": (
+            KNIFE_STUB_ROOT_R_MAX, ((_NOTES, "KNIFE_STUB_ROOT_R_MAX"), (_NOTES, "DIMENSION_CALLOUTS_BELOW")),
+        ),
         "ridge_at": ([0.0, HEX_H / 2.0, 0.0], ((_SPEC, "HEX_H"),)),
         # VIEW F's .06: the theoretical ridge above datum C (the plate's top),
         # at the sheet's two places (_knife_height_location_check).
