@@ -924,7 +924,7 @@ material = "lathe-1018-cold-finished"
 sfm = 60
 feed = "tailstock quill by hand, pecking every 1/4 in"
 fluid = "drill"
-# The turned band, the boss and the neck: the P1 blade plunged, then
+# The boss and the neck: the P1 blade plunged, then
 # traversed toward the chuck by the carriage; shop/lathe.toml's
 # lathe-part-1018 speed.
 [settings.lathe-part-traverse-1018]

@@ -129,10 +129,8 @@ def test_the_index_is_the_heads() -> None:
 
 def test_the_lengths_are_the_drawings() -> None:
     teeth = TIPS["face_width_nominal"] / IN
-    shoulder_lo, shoulder_hi = (v / IN for v in TIPS["shoulder_length"])
     length_lo, length_hi = (v / IN for v in F["boss_end"]["length"])
     assert P["boss_from_z_in"] == pytest.approx(teeth, abs=5e-3)
-    assert shoulder_lo <= P["band_from_z_in"] <= shoulder_hi
     assert length_lo <= P["length_aim_in"] <= length_hi
     # Parted long for the facing; the drill and reamer past the part-off;
     # the neck clear past the kerf.
@@ -140,8 +138,8 @@ def test_the_lengths_are_the_drawings() -> None:
     assert P["part_z_in"] > P["length_aim_in"]
     assert kerf_end < P["ream_depth_in"] < P["drill_depth_in"]
     assert kerf_end < P["neck_to_z_in"] < P["s2_out_in"]
-    # The tips, band and boss aims inside the drawing's bands.
-    for key, feature in (("od_aim_in", "tips"), ("band_dia_aim_in", "turned_band"), ("boss_dia_aim_in", "boss")):
+    # The tips and boss aims inside the drawing's bands.
+    for key, feature in (("od_aim_in", "tips"), ("boss_dia_aim_in", "boss")):
         lo, hi = (v / IN for v in F[feature]["dia"])
         assert lo <= P[key] <= hi
 

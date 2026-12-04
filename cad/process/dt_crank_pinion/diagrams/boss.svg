@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 260 px/in: the pinion in the 3-jaw on its tooth tips over a strip of paper (dashed along the jaws), its toothed face back on the jaws' step (jaw shape schematic: a block behind, a lip over the tips), the band and boss out; the bore dashed; the parted end's .02 to face off shown removed; the AR tool's insert (schematic size) on the end, feeding toward the bore. -->
+  <!-- Hand picture, from above, to scale at 260 px/in: the pinion in the 3-jaw on its tooth tips over a strip of paper (dashed along the jaws), its toothed face back on the jaws' step (jaw shape schematic: a block behind, a lip over the tips), the rest of the tips and the boss out; the bore dashed; the parted end's .02 to face off shown removed; the AR tool's insert (schematic size) on the end, feeding toward the bore. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 5, Op 240: the AR tool faces the boss's parted end to the length (to scale, 260 px/in)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 230: the AR tool faces the boss's parted end to the length (to scale, 260 px/in)</text>
   <line class="centre-line" x1="100" y1="180" x2="740" y2="180"/>
   <rect class="fixture-vise" x="104.2" y="24" width="34" height="312"/>
   <rect class="clamp" x="138.2" y="39.54" width="76" height="100"/>
@@ -9,7 +9,7 @@
   <rect class="clamp" x="138.2" y="220.46" width="76" height="100"/>
   <rect class="clamp" x="214.2" y="276.46" width="85.8" height="44"/>
   <text class="label-on-clamp" x="144.2" y="306.46">3-jaw</text>
-  <path class="part-kept" d="M214.2 83.54L298.7 83.54L298.7 85.1L333.8 85.1L333.8 107.2L424.8 107.2L424.8 252.8L333.8 252.8L333.8 274.9L298.7 274.9L298.7 276.46L214.2 276.46Z"/>
+  <path class="part-kept" d="M214.2 83.54L333.8 83.54L333.8 107.2L424.8 107.2L424.8 252.8L333.8 252.8L333.8 276.46L214.2 276.46Z"/>
   <rect class="part-removed" x="419.6" y="107.2" width="5.2" height="145.6"/>
   <line class="hidden" x1="214.2" y1="139.25" x2="424.8" y2="139.25"/>
   <line class="hidden" x1="214.2" y1="220.75" x2="424.8" y2="220.75"/>
