@@ -35,6 +35,7 @@ from _arbor_root_detail import (
     place_detail,
 )
 from _com import _early_bound
+import _telemetry
 from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_projection import model_point_in_view, model_points_in_view
 
@@ -94,6 +95,7 @@ def _detail_keep(
     }
 
 
+@_telemetry.traced("arbor_groove_detail.dimensions")
 def dimension_then_crop(adapter: Any, detail: GrooveDetail, view: Any) -> list[Any]:
     """Import and curate the groove's dimensions uncropped, then crop; any
     kept dimension the crop drops raises."""
@@ -114,6 +116,7 @@ def dimension_then_crop(adapter: Any, detail: GrooveDetail, view: Any) -> list[A
     return annotations
 
 
+@_telemetry.traced("arbor_groove_detail.mark_and_label")
 def mark_and_label(
     adapter: Any,
     detail: GrooveDetail,

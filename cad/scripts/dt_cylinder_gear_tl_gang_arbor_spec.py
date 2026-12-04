@@ -607,6 +607,8 @@ DIMENSION_TEXT: dict[str, str] = {"ThreadDia": THREAD_CALLOUT}
 CALLOUTS_BELOW: dict[str, str] = {
     "SeatDia": SEAT_NOTE_FLAG,
     "PilotDia": f"CLEARS {COLLAR_NUMBER}",
+    # States the rule-17 wall shortfall (rule 20): machinist exception RV-01
+    # in cad/config/parts/dt-cylinder-gear-tl-gang-arbor.yaml.
     "TailCentreDia": (
         f"CENTRE HOLE\nHOLDS WALL {inch_text(TAIL_CENTRE_WALL_TEXT * INCH, 3)} MIN"
     ),

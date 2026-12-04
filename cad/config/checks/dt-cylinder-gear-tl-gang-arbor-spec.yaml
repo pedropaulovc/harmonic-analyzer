@@ -40,7 +40,7 @@ checks:
     check: "SEAT_END_COLLAR_AIR_MIN"
     kind: gap
     reason: "the collar bears on the arbor, not the gang"
-    source: "the module computes it: ten blanks at their .XX thickness minimum less the seat's .XX length maximum and the title block's R.040 MAX inside corner"
+    source: "the module computes it: ten blanks at their .3000 ±.0010 thickness minimum (dt_cylinder_gear_spec.OVERALL_THICKNESS_BAND, .2990 each) less the seat's .XX length maximum and the title block's R.040 MAX inside corner"
     basis: worst_case
   - id: C-07
     check: "SHOULDER_GROOVE_BORE_AIR_MIN"
