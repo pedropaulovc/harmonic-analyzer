@@ -6,13 +6,13 @@
   <path class="part-rest" d="M512.4 148.08L555.8 148.08L555.8 131.92L512.4 131.92Z"/>
   <path class="part-rest" d="M151.5 148.08L194.9 148.08L194.9 131.92L151.5 131.92Z"/>
   <circle class="leader-dot" cx="552.4" cy="140.0" r="2.2"/>
-  <line class="leader" x1="552.4" y1="140.0" x2="500.8" y2="60"/>
-  <text class="label-halo" x="506.8" y="64" text-anchor="start">insert stubs masked, bare, oiled</text>
-  <text class="label" x="506.8" y="64" text-anchor="start">insert stubs masked, bare, oiled</text>
-  <circle class="leader-dot" cx="360.0" cy="80.0" r="2.2"/>
-  <line class="leader" x1="360.0" y1="80.0" x2="306" y2="330"/>
-  <text class="label-halo" x="300" y="334" text-anchor="end">enamel: every iron face</text>
-  <text class="label" x="300" y="334" text-anchor="end">enamel: every iron face</text>
+  <line class="leader" x1="552.4" y1="140.0" x2="560" y2="200"/>
+  <text class="label-halo" x="566" y="204" text-anchor="start">stubs masked, then oiled</text>
+  <text class="label" x="566" y="204" text-anchor="start">stubs masked, then oiled</text>
+  <circle class="leader-dot" cx="280.0" cy="80.0" r="2.2"/>
+  <line class="leader" x1="280.0" y1="80.0" x2="294" y2="330"/>
+  <text class="label-halo" x="300" y="334" text-anchor="start">enamel: every iron face</text>
+  <text class="label" x="300" y="334" text-anchor="start">enamel: every iron face</text>
   <circle class="holes" cx="497.6" cy="60.3" r="2.71"/>
   <circle class="holes" cx="482.36" cy="60.3" r="2.71"/>
   <circle class="holes" cx="467.12" cy="60.3" r="2.71"/>

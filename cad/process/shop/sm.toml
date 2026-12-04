@@ -202,6 +202,12 @@ feed = "by hand on the cross-slide handwheel, light and steady; stop at the DRO 
 fluid = "form"
 
 # --- MHA-SM-03 summing lever (cad/process/sm_summing_lever/plan.toml) --------
+# The knife inserts' bar, a second piece of the owned TL-03 washer bar
+# (the 4.000 in piece on hand cannot give the washer and both inserts).
+# Ownership: cad/config/shop-equipment/stock-to-order.toml, same key.
+[stock.4140-round-1-2-inserts]
+description = "4140 cold-drawn alloy steel, heat treated, round bar, 1/2 in, 4 in piece"
+
 # Its gray-iron drills (iron.toml: a plan's iron setting for a drill goes in
 # its family file). Speed: LittleMachineShop "Cutting Speeds"
 # (https://littlemachineshop.com/pages/cutting-speeds, read live 2026-12-01),

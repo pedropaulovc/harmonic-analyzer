@@ -12,6 +12,9 @@
   <path class="part-removed" d="M213.29 184.71L560.0 184.71L560.0 174.81L213.29 174.81Z"/>
   <path class="fixture-support" d="M365.85 520.58L407.44 520.58L407.44 263.96L365.85 263.96Z"/>
   <path class="cutter" d="M526.98 67.71L526.98 180.75L526.98 180.75L531.11 182.27L535.24 183.55L539.36 184.41L543.49 184.71L547.62 184.41L551.75 183.55L555.87 182.27L560.0 180.75L560.0 67.71Z"/>
+  <circle class="arrow" cx="507.09" cy="106.71" r="7" fill="none"/>
+  <line class="arrow" x1="502.09" y1="101.71" x2="512.0899999999999" y2="111.71"/>
+  <line class="arrow" x1="502.09" y1="111.71" x2="512.0899999999999" y2="101.71"/>
   <circle class="leader-dot" cx="386.64" cy="408.0" r="2.2"/>
   <line class="leader" x1="386.64" y1="408.0" x2="256" y2="400"/>
   <text class="label-halo" x="250" y="404" text-anchor="end">machinist's jack, snug</text>
@@ -29,9 +32,9 @@
   <text class="label-halo" x="560" y="384" text-anchor="start">1 in parallel</text>
   <text class="label" x="560" y="384" text-anchor="start">1 in parallel</text>
   <circle class="leader-dot" cx="560.0" cy="93.71" r="2.2"/>
-  <line class="leader" x1="560.0" y1="93.71" x2="441.6" y2="50"/>
-  <text class="label-halo" x="435.6" y="54" text-anchor="end">1/2 in end mill, T1, on its second pass (passes along X)</text>
-  <text class="label" x="435.6" y="54" text-anchor="end">1/2 in end mill, T1, on its second pass (passes along X)</text>
+  <line class="leader" x1="560.0" y1="93.71" x2="502.4" y2="50"/>
+  <text class="label-halo" x="496.4" y="54" text-anchor="end">1/2 in end mill, T1, on its second pass (into the page, along X)</text>
+  <text class="label" x="496.4" y="54" text-anchor="end">1/2 in end mill, T1, on its second pass (into the page, along X)</text>
   <circle class="leader-dot" cx="404.0" cy="184.71" r="2.2"/>
   <line class="leader" x1="404.0" y1="184.71" x2="266.8" y2="110"/>
   <text class="label-halo" x="260.8" y="114" text-anchor="end">B cut to 1.200 over the parallels</text>

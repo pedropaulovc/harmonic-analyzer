@@ -183,10 +183,11 @@ BALL_STOP_MM = 0.7
 BLOCK_INSET_MM = 0.2 * IN
 BLOCK_Y_MM = (-1.8 * IN, 0.2 * IN)
 # A step clamp's toe on each end block over its block: its inner edge
-# 3.50 in from X0 at E, 3.70 in at the far end; 2.40 in to the far side of
-# P, the toe and the strap .75 in wide, the strap running out past the end.
+# 3.50 in from X0 at E, 3.70 in at the far end; centred 1.30 in to the far
+# side of the axis from P, inside the block's span, the toe and the strap
+# .75 in wide, the strap running out past the end.
 CLAMP_TOE_IN_MM = (3.5 * IN, 3.7 * IN)
-CLAMP_Y_MM = (-2.4 * IN - 0.375 * IN, -2.4 * IN + 0.375 * IN)
+CLAMP_Y_MM = (-1.3 * IN - 0.375 * IN, -1.3 * IN + 0.375 * IN)
 CLAMP_REACH_MM = 60.0
 # The plan's highest clamp top over the faced top.
 CLAMP_TOP_MM = 1.5 * IN
@@ -195,19 +196,20 @@ CLAMP_TOP_MM = 1.5 * IN
 SLIT_UNDER_FLOOR_MM = 0.254
 END_SKIN_MM = 0.762
 # Side A's X reference on E's end block: a face this far inside the
-# shortest blank's end, from Y -1.50 to -.50 in (side A).
+# shortest blank's end, from Y +.20 to +1.20 in (side A), clear of the
+# clamp's strap.
 XREF_INSIDE_MM = 0.05 * IN
-XREF_Y_MM = (-1.5 * IN, -0.5 * IN)
+XREF_Y_MM = (0.2 * IN, 1.2 * IN)
 # Full-depth cuts (P, the X reference) go this far under the blank.
 UNDER_BLANK_MM = 0.254
 # Facing in the vise: the jaws' top over the parallels, the fixed jaw's
 # thickness (for its keep-out).
 JAW_THICK_MM = 25.0
-# The inserts in the vise: on 1/2 in parallels, the two blanks end to end
-# along the fixed jaw, the first .25 in from the jaws' left end, .50 in
-# apart; the 1/4 in end mill in two passes .50 mm either side of each
-# round's top.
-INSERT_PARALLEL_MM = 0.5 * IN
+# The insert blanks in the vise for their flats: on the vise bed, the two
+# end to end along the fixed jaw, the first .25 in from the jaws' left end,
+# .50 in apart; the 1/4 in end mill in two passes .50 mm either side of
+# each round's top. The stubs: each shank on a pair of 1/2 in parallels.
+STUB_PARALLEL_MM = 0.5 * IN
 INSERT_FIRST_X_MM = 0.25 * IN
 INSERT_GAP_MM = 0.5 * IN
 FLAT_OFFSET_MM = 0.5
@@ -1708,7 +1710,7 @@ def context(
     }
 
     # The inserts. Flats: X0 the jaws' left end, Y0 the fixed jaw, Z0 the
-    # parallels' top; the round on the parallels, then on a flat.
+    # vise bed; the round on the bed, then on a flat.
     bar = features["features"]["knife_slots"]["insert_bar_dia"]
     flat_r = finish_dia / 2
     flat_depth = (bar - g["shank"]) / 2
@@ -1730,7 +1732,7 @@ def context(
         lines = _face(
             [_r(height)], stock_top, stock_top + 2 * CLEAR_OVER_MM, flat_x, ys
         )
-        insert_jaw_top = p["vise_jaw_height_mm"] - INSERT_PARALLEL_MM
+        insert_jaw_top = p["vise_jaw_height_mm"]
         boxes = [
             _box(
                 "fixed jaw",
@@ -1780,7 +1782,7 @@ def context(
         for line in top_lines
     ]
     jaw_from = g["stub_length"] + STUB_JAW_GAP_MM
-    stub_jaw_top = p["vise_jaw_height_mm"] - INSERT_PARALLEL_MM - g["shank"]
+    stub_jaw_top = p["vise_jaw_height_mm"] - STUB_PARALLEL_MM - g["shank"]
     stub_boxes = [
         _box(
             "fixed jaw",

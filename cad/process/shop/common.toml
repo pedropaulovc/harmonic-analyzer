@@ -1225,12 +1225,6 @@ description = "Drill rod (O1 or W1 tool steel, annealed, ground), round bar, 1/1
 description = "C26000 ultra-formable brass sheet, .063 x 6 x 6 in (McMaster-Carr 8956K455)"
 
 # --- Records two families' plans name (moved here from a family file) ---
-# The owned 1/2 in 4140 HT bar: MHA-DT-12-TL-03 (the cam clamp washer) and
-# MHA-SM-03's two knife inserts (owner ruling 2026-12-02, Q29 P) are cut
-# from it. Ownership: cad/config/shop-equipment/stock-bought.toml, same key.
-[stock.4140-round-1-2]
-description = "4140 cold-drawn alloy steel, heat treated, round bar, 1/2 in"
-
 # Acetone: the FR etch supplies' degreaser and MHA-SM-03's bond prep.
 # Ownership: cad/config/shop-equipment/consumables.toml, same key.
 [tools.acetone]

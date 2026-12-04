@@ -7,14 +7,15 @@
   <path class="cutter" d="M369.49 210.0L369.49 390.0L390.51 390.0L390.51 210.0Z"/>
   <path class="cutter" d="M230.0 210.0L530.0 210.0L530.0 174.0L230.0 174.0Z"/>
   <path class="cutter" d="M341.9 174.0L418.1 174.0L418.1 60.0L341.9 60.0Z"/>
+  <line class="arrow" x1="308.0" y1="90.0" x2="308.0" y2="162.0"/>
   <circle class="leader-dot" cx="390.5" cy="300.0" r="2.2"/>
-  <line class="leader" x1="390.5" y1="300.0" x2="554" y2="120"/>
-  <text class="label-halo" x="560" y="124" text-anchor="start">#6-32 tap</text>
-  <text class="label" x="560" y="124" text-anchor="start">#6-32 tap</text>
+  <line class="leader" x1="390.5" y1="300.0" x2="554" y2="300"/>
+  <text class="label-halo" x="560" y="304" text-anchor="start">#6-32 tap</text>
+  <text class="label" x="560" y="304" text-anchor="start">#6-32 tap</text>
   <circle class="leader-dot" cx="500.0" cy="192.0" r="2.2"/>
-  <line class="leader" x1="500.0" y1="192.0" x2="554" y2="80"/>
-  <text class="label-halo" x="560" y="84" text-anchor="start">T-handle tap wrench</text>
-  <text class="label" x="560" y="84" text-anchor="start">T-handle tap wrench</text>
+  <line class="leader" x1="500.0" y1="192.0" x2="554" y2="150"/>
+  <text class="label-halo" x="560" y="154" text-anchor="start">T-handle tap wrench</text>
+  <text class="label" x="560" y="154" text-anchor="start">T-handle tap wrench</text>
   <circle class="leader-dot" cx="418.1" cy="90.0" r="2.2"/>
   <line class="leader" x1="418.1" y1="90.0" x2="538.8" y2="40"/>
   <text class="label-halo" x="544.8" y="44" text-anchor="start">tap guide, T8 (spindle off)</text>

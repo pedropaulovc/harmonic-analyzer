@@ -668,6 +668,11 @@ rpm = 240
 feed = "cross-slide handwheel, steady; back out to clear chips"
 fluid = "form"
 
+# The plan's stock_refs row; ownership: cad/config/shop-equipment/
+# stock-bought.toml, same key.
+[stock.4140-round-1-2]
+description = "4140 cold-drawn alloy steel, heat treated, round bar, 1/2 in"
+
 # --- MHA-DT-12-TL-02 cam fixture clock pin (cad/process/dt_cylinder_gear_tl_cam_clock_pin) ---
 # The Ø.0375 tip, step-turned on the 1/16 O1 rod with the sharp-nose HSS
 # tool (common.toml lathe-tool-sharp-nose). Speed: LittleMachineShop

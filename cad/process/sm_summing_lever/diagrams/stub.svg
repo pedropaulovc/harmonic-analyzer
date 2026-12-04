@@ -5,6 +5,12 @@
   <path class="fixture-vise" d="M199.83 150.0L559.83 150.0L559.83 30.0L199.83 30.0Z"/>
   <path class="fixture-vise" d="M199.83 336.45L559.83 336.45L559.83 216.45L199.83 216.45Z"/>
   <path class="part-rest" d="M60.0 216.45L342.7 216.45L342.7 150.0L60.0 150.0Z"/>
+  <path class="hidden" d="M211.83 216.45L547.83 216.45L547.83 197.4L211.83 197.4Z"/>
+  <path class="hidden" d="M211.83 169.05L547.83 169.05L547.83 150.0L211.83 150.0Z"/>
+  <circle class="leader-dot" cx="229.83" cy="206.85" r="2.2"/>
+  <line class="leader" x1="229.83" y1="206.85" x2="485" y2="380"/>
+  <text class="label-halo" x="491" y="384" text-anchor="start">1/2 in parallels (under the shank)</text>
+  <text class="label" x="491" y="384" text-anchor="start">1/2 in parallels (under the shank)</text>
   <path class="part-kept" d="M60.0 207.58L190.3 207.58L190.3 159.1L60.0 159.1Z"/>
   <circle class="cutter" cx="108.0" cy="140.05" r="19.05"/>
   <line class="arrow" x1="72.0" y1="111.1" x2="144.0" y2="111.1"/>
@@ -23,7 +29,7 @@
   <text class="label-halo" x="560" y="254" text-anchor="end">ridge, .219 from W</text>
   <text class="label" x="560" y="254" text-anchor="end">ridge, .219 from W</text>
   <circle class="leader-dot" cx="606.78" cy="330.0" r="2.2"/>
-  <line class="leader" x1="606.78" y1="330.0" x2="566" y2="400"/>
-  <text class="label-halo" x="560" y="404" text-anchor="end">W (shank face)</text>
-  <text class="label" x="560" y="404" text-anchor="end">W (shank face)</text>
+  <line class="leader" x1="606.78" y1="330.0" x2="566" y2="300"/>
+  <text class="label-halo" x="560" y="304" text-anchor="end">W (shank face)</text>
+  <text class="label" x="560" y="304" text-anchor="end">W (shank face)</text>
 </svg>

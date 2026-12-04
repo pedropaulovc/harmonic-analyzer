@@ -1,21 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <!-- End view: the insert on W on the surface plate, the test indicator on the height gauge across the ridge, zeroed on the gauge-block stack beside it. -->
+  <!-- End view from the stub's end: the insert on W on the surface plate, the stub's ridge pointing sideways; the height gauge's scriber on the stub's upper side. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="14" y="20">Setup 11: an insert's ridge read on the surface plate, then bonded (to scale, 6 px/mm)</text>
-  <path class="fixture-table" d="M140.0 356.0L620.0 356.0L620.0 320.0L140.0 320.0Z"/>
-  <path class="part-rest" d="M346.78 320.0L413.22 320.0L413.22 243.8L346.78 243.8Z"/>
-  <path class="fixture-support" d="M200.0 320.0L260.0 320.0L260.0 286.96L200.0 286.96Z"/>
-  <path class="cutter" d="M374.0 284.86L464.0 248.0L560.0 248.0L560.0 260.0L464.0 260.0Z"/>
-  <circle class="leader-dot" cx="230.0" cy="302.0" r="2.2"/>
-  <line class="leader" x1="230.0" y1="302.0" x2="145.2" y2="120"/>
-  <text class="label-halo" x="139.2" y="124" text-anchor="end">gauge-block stack</text>
-  <text class="label" x="139.2" y="124" text-anchor="end">gauge-block stack</text>
-  <circle class="leader-dot" cx="500.0" cy="254.0" r="2.2"/>
-  <line class="leader" x1="500.0" y1="254.0" x2="514" y2="120"/>
-  <text class="label-halo" x="520" y="124" text-anchor="start">test indicator (height gauge)</text>
-  <text class="label" x="520" y="124" text-anchor="start">test indicator (height gauge)</text>
-  <circle class="leader-dot" cx="380.0" cy="320.0" r="2.2"/>
-  <line class="leader" x1="380.0" y1="320.0" x2="514" y2="340"/>
-  <text class="label-halo" x="520" y="344" text-anchor="start">W down on the plate</text>
-  <text class="label" x="520" y="344" text-anchor="start">W down on the plate</text>
+  <text class="title" x="14" y="20">Setup 11: an insert's stub read on the surface plate, W down (to scale, 6 px/mm)</text>
+  <path class="fixture-table" d="M90.0 356.0L690.0 356.0L690.0 320.0L90.0 320.0Z"/>
+  <path class="part-rest" d="M330.0 320.0L396.45 320.0L396.45 253.55L330.0 253.55Z"/>
+  <path class="section" d="M394.03 286.66L378.64 262.42L347.8 262.42L332.42 286.66L347.8 310.9L378.64 310.9Z"/>
+  <path class="cutter" d="M375.22 262.42L375.22 244.42L123.22 244.42L123.22 257.62Z"/>
+  <circle class="leader-dot" cx="394.03" cy="286.66" r="2.2"/>
+  <line class="leader" x1="394.03" y1="286.66" x2="561.6" y2="250"/>
+  <text class="label-halo" x="567.6" y="254" text-anchor="start">ridge, pointing sideways</text>
+  <text class="label" x="567.6" y="254" text-anchor="start">ridge, pointing sideways</text>
+  <circle class="leader-dot" cx="183.22" cy="250.42" r="2.2"/>
+  <line class="leader" x1="183.22" y1="250.42" x2="304.8" y2="60"/>
+  <text class="label-halo" x="298.8" y="64" text-anchor="end">height gauge scriber on the upper side</text>
+  <text class="label" x="298.8" y="64" text-anchor="end">height gauge scriber on the upper side</text>
+  <circle class="leader-dot" cx="210.0" cy="338.0" r="2.2"/>
+  <line class="leader" x1="210.0" y1="338.0" x2="221.2" y2="350"/>
+  <text class="label-halo" x="215.2" y="354" text-anchor="end">W down on the surface plate</text>
+  <text class="label" x="215.2" y="354" text-anchor="end">W down on the surface plate</text>
 </svg>
