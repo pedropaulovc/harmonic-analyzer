@@ -16,7 +16,8 @@
 #   the #7 cutter cuts the 16 spaces, one a run of dt-crank-pinion-01-teeth,
 #   in by Y just behind the teeth (over the boss, which is at the root's
 #   size, so the cutter runs out onto it) and fed +X out through the toothed
-#   face; a V-block on a 1-2-3 block and parallels behind the piece backs the cut.
+#   face; a V-block on a 1-2-3 block, a parallel and feeler leaves behind
+#   the piece backs the cut.
 #   The depth is set from the miked tips: the span over 2 teeth is a REF on
 #   the drawing, the mesh is accepted at assembly.
 # - Setup 4, lathe: part off through the neck.
@@ -26,8 +27,8 @@
 # Decided here, for the owner's eye: the trial hole in the piece's own stub;
 # the neck beyond the boss (the cutter's run-out and the part-off's place);
 # the teeth cut before parting, the piece in the head's chuck (no arbor
-# exists for a Ø.3135 bore); the R.016 MAX corner left by the AR insert's
-# own 1/64 nose; second-side grip on the tooth tips over paper.
+# exists for a Ø.3135 bore); the R.016 MAX corner left by the P1 blade's
+# square corner; second-side grip on the tooth tips over paper.
 #
 # The V-block (rule T9), checked with numbers: its flanks bear on the tips
 # at 45° each side of +Y, 135° = 6 spaces (22.5° pitch) round from the
@@ -115,9 +116,16 @@ face_allowance_in = 0.02
 tips_to_z_in = 0.5
 od_aim_in = 0.742
 # The boss and the neck beyond it, one diameter: a groove at the teeth's
-# boss-side end (Z-.46, cad.tips_face_width), then turned back to Z-1.15, far
-# enough that the cutter's edge clears the 7/8 stub in Setup 3.
+# boss-side end (Z-.46, cad.tips_face_width), widened by three more P1
+# plunges to Z-.70 so the AR tool's trailing edge (a 60° insert, .091 down
+# from the tips needs .16 along Z) starts each pass clear of the teeth's
+# wall; then turned back to Z-1.15, far enough that the cutter's edge clears
+# the 7/8 stub in Setup 3.
 boss_from_z_in = 0.46
+groove_plunge_2_z_in = 0.52
+groove_plunge_3_z_in = 0.58
+groove_plunge_4_z_in = 0.64
+ar_start_z_in = 0.68
 neck_to_z_in = 1.15
 boss_dia_aim_in = 0.56
 boss_dia_mm = 14.224
@@ -300,7 +308,8 @@ instruction = "Drill N from the tailstock, {{process.trial_drill_in:.2dot}} on t
 settings = "lathe-drill-n-1018"
 cut_diameter_mm = 7.671
 hole_depth_mm = "{{process.trial_drill_mm}}"
-peck = "none"
+peck = { step_mm = 6.35, retract = "full" }
+peck_reason = "the N drill runs nearly 3 diameters deep in 1018 and on past it when T is over .45: a full retract every 1/4 in clears its chips"
 
 [[setups.operations]]
 fluid = "ream"
@@ -356,8 +365,8 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face on the faced end's rim and set the DRO Z to its miked width ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Groove with that face at Z-{{process.boss_from_z_in:.4dot}}, down to Ø{{process.boss_dia_aim_in:.2dot}}: the groove's tailstock-side wall is the teeth's boss-side end, square, its corner sharp (R{{cad.boss_shoulder_radius_max_mm:in.3dot}} MAX)."
-diagram = { file = "diagrams/groove.svg", alt = "To scale, from above: the P1 blade grooving at the teeth's boss-side end, its tailstock-side face at Z-{{process.boss_from_z_in:.4dot}}, down to the boss's diameter." }
+instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face on the faced end's rim and set the DRO Z to its miked width ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Groove with that face at Z-{{process.boss_from_z_in:.4dot}}, down to Ø{{process.boss_dia_aim_in:.2dot}}: its tailstock-side wall is the teeth's boss-side end, its corner sharp (R{{cad.boss_shoulder_radius_max_mm:in.3dot}} MAX). Widen it toward the chuck, plunging to the same Ø with the face at Z-{{process.groove_plunge_2_z_in:.4dot}}, Z-{{process.groove_plunge_3_z_in:.4dot}}, Z-{{process.groove_plunge_4_z_in:.4dot}}."
+diagram = { file = "diagrams/groove.svg", alt = "To scale, from above: the P1 blade grooving at the teeth's boss-side end, its tailstock-side face at Z-{{process.boss_from_z_in:.4dot}}, down to the boss's diameter; the groove widened toward the chuck by three more plunges, to Z-.7025." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
 inspection = "The blade's DRO reading at the wall: Z-{{cad.tips_face_width_min_in:.2dot}} to Z-{{cad.tips_face_width_max_in:.2dot}}. Beyond Z-{{cad.tips_face_width_max_in:.2dot}}: move the blade to Z-{{process.boss_from_z_in:.4dot}} and plunge again. Short of Z-{{cad.tips_face_width_min_in:.2dot}}: scrap; a new piece."
@@ -366,11 +375,12 @@ gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.tips_face_width_band_m
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
-tool = "part"
+tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The boss and the neck beyond it, with the P1 blade as Op 60 left it (the DRO reads its tailstock-side face): in the groove, .010 a side in from the bar's outside, traverse toward the chuck by the carriage handwheel until the DRO reads Z-<{{process.neck_to_z_in:.2dot}} − its miked width>; back out, return to the groove, .010 deeper; the last .003 a side, to Ø{{process.boss_dia_aim_in:.2dot}}."
-settings = "lathe-part-traverse-1018"
+instruction = "The boss and the neck beyond it with the AR tool, toward the chuck: each pass starts with the nose in the widened groove at Z-{{process.ar_start_z_in:.2dot}} and runs to Z-{{process.neck_to_z_in:.2dot}}, .030 a side, the last two .005 a side, to Ø{{process.boss_dia_aim_in:.2dot}}. The tool never reaches the teeth's wall."
+settings = "lathe-ar-1018"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}} (calipers on the boss). Over: one more pass. Under: scrap; a new piece."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.boss_dia_band_mm}}" }]
@@ -391,7 +401,7 @@ speed_kind = "spindle"
 tool = "drill"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Drill N from the tailstock: zero the quill scale with the lips on the spot's rim, drill to {{process.drill_depth_in:.2dot}}, clearing the chips every 1/4 in. Its full diameter runs through the pinion, past the part-off and the reamer's lead."
+instruction = "Drill N from the tailstock: zero the quill scale with the lips on the spot's rim, drill to {{process.drill_depth_in:.2dot}}, clearing the chips every 1/4 in. Its full diameter runs through the pinion, past the part-off and the reamer's lead. T (Op 20) over {{process.ream_lead_max_in:.2dot}}: drill on until the scale reads <T + 1.15>."
 diagram = { file = "diagrams/drill.svg", alt = "To scale, section: the N drill at the end of its cut, {{process.drill_depth_in:.2dot}} deep, past the part-off's place in the neck; the turned tips, boss and neck." }
 settings = "lathe-drill-n-1018"
 cut_diameter_mm = 7.671
@@ -418,7 +428,7 @@ uses = ["probe", "dti", "stub-arbor", "feelers", "v-blocks", "blocks-123"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left end, level; the 24DP #7 cutter on the 1 in R8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 16 }
-holding = "The piece's 7/8 in stub in the head's 3-jaw, the turned end out: the toothed face {{process.stick_out_in:.2dot}} in from the jaw faces (rule), 1.25 in the jaws. Behind the piece, on the side away from the cutter: a V-block on its side on a 1-2-3 block and parallels, its V's centre at the axis, touching the tips along the teeth, strapped to the table (Op 180). The head's spindle locked for every cut."
+holding = "The piece's 7/8 in stub in the head's 3-jaw, the turned end out: the toothed face {{process.stick_out_in:.2dot}} in from the jaw faces (rule), 1.25 in the jaws. Behind the piece, on the side away from the cutter: a V-block on its side on a 1-2-3 block, a 1/8 parallel and feeler leaves, its V's centre at the axis, touching the tips along the teeth, strapped to the table (Op 180). The head's spindle locked for every cut."
 datum = "Program dt-crank-pinion-01-teeth (`cam:dt_crank_pinion`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the toothed face, +X away from the head (Op 140); Z0 the cutter's central plane at the piece's axis (Op 160); Y0 the cutter's tooth tip on the tips' nominal Ø{{process.od_nominal_in:.3dot}}, +Y into the piece (Op 170)."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-pinion-01-teeth, to scale, from above: the head's 3-jaw, the piece's stub in it, neck, boss and tips; the V-block behind; the cutter on the operator's side at its Y entry over the boss, just behind the teeth; the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
@@ -481,7 +491,7 @@ speed_kind = "other"
 tool = "v-blocks"
 drilling = "none"
 sizing = "other"
-instruction = "V-block on its side behind the piece, away from the cutter, on a 1-2-3 block standing 3 in tall, parallels and shims between: <{{process.head_centre_height_mm:in.3dot}} − 3.000 − v> (head centre height − block − v, half the V-block's width miked across its sides). Its 2 in along X over the teeth, near end about .70 from the jaws; slide the stack −Y until the V touches the tips (a .002 leaf drags); step-clamp it to the table. A drop of {{fluid.finish}} where it bears."
+instruction = "V-block on its side behind the piece on a 1-2-3 block standing 3 in tall, a 1/8 parallel and feeler leaves making up <{{process.head_centre_height_mm:in.3dot}} − 3.000 − v> (head centre height − block − v, half the V-block's width miked across its sides). Its 2 in along X over the teeth, near end about .70 from the jaws; slide the stack −Y until the V touches the tips (a .002 leaf drags); step-clamp it. A drop of {{fluid.finish}} where it bears."
 
 [[setups.operations]]
 speed_kind = "spindle"

@@ -924,12 +924,3 @@ material = "lathe-1018-cold-finished"
 sfm = 60
 feed = "tailstock quill by hand, pecking every 1/4 in"
 fluid = "drill"
-# The boss and the neck: the P1 blade plunged, then
-# traversed toward the chuck by the carriage; shop/lathe.toml's
-# lathe-part-1018 speed.
-[settings.lathe-part-traverse-1018]
-tool = "cutoff-blade-p1"
-material = "lathe-1018-cold-finished"
-rpm = 300
-feed = "carriage and cross-slide handwheels, steady; back out to clear chips"
-fluid = "form"
