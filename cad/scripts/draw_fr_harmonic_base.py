@@ -1479,7 +1479,11 @@ LUGS_X_ROWS = (
     # 1.56's own text: left of X0 its text straddled X0's extension line and
     # the 1.25's dimension line (farm run 20261202T210050933Z).
     ("SocketBossNearX", -158.0),
-    ("Lug1X", -166.5),
+    # Its text's leading end about 7 mm right of its own extension line
+    # (sheet x 145.0): at
+    # -166.5 the line ran into its leading '2' (machinist review, farm runs
+    # 20261204T220709352Z, 20261204T222726269Z).
+    ("Lug1X", -150.0),
     ("CrossRibX", CROSS_RIB_CENTER_X - 90.0),
     ("Lug3X", -19.8),
     ("SocketBossFarX", 100.0),
