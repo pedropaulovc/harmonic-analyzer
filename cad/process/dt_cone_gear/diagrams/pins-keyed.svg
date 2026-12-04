@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 300 px/in: T030 end-on on the keyed arbor (seat and key in its bore), its two opposite spaces cut, a Ø.040 pin in each; the micrometer's faces over the pins reading W. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Op 700: W over two Ø.040 pins in opposite spaces (30 teeth shown; to scale, 300 px/in)</text>
+  <circle class="part-kept" cx="380.00" cy="230.00" r="98.94"/>
+  <path class="part-removed" d="M371.42 128.06L372.54 131.06L376.35 142.85L383.65 142.85L387.46 131.06L388.58 128.06Z"/>
+  <circle class="part-rest" cx="380.00" cy="131.58" r="6.00"/>
+  <path class="part-removed" d="M388.58 331.94L387.46 328.94L383.65 317.15L376.35 317.15L372.54 328.94L371.42 331.94Z"/>
+  <circle class="part-rest" cx="380.00" cy="328.42" r="6.00"/>
+  <circle class="clamp" cx="380.00" cy="230.00" r="56.40"/>
+  <rect class="part-rest" x="356.00" y="95.58" width="48.00" height="30.00"/>
+  <rect class="part-rest" x="356.00" y="334.42" width="48.00" height="30.00"/>
+  <line class="dims" x1="455.00" y1="125.58" x2="455.00" y2="334.42"/>
+  <text class="label" x="461.0" y="234.0">W</text>
+  <text class="label" x="560.0" y="80.0">micrometer's faces</text>
+  <line class="leader" x1="562.00" y1="85.00" x2="389.00" y2="110.58"/>
+  <circle class="leader-dot" cx="389.00" cy="110.58" r="2.00"/>
+  <text class="label" x="80.0" y="420.0">Ø.040 pin</text>
+  <line class="leader" x1="82.00" y1="406.00" x2="377.00" y2="326.00"/>
+  <circle class="leader-dot" cx="377.00" cy="326.00" r="2.00"/>
+  <text class="label" x="560.0" y="420.0">keyed arbor's seat</text>
+  <line class="leader" x1="562.00" y1="406.00" x2="410.00" y2="260.00"/>
+  <circle class="leader-dot" cx="410.00" cy="260.00" r="2.00"/>
+</svg>

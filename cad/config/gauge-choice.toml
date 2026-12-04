@@ -49,6 +49,11 @@ where = "Op 240"
 reason = "The ear reading sets the re-cut drop d, which Op 260 caps at the ear reading less its minimum less .001, a within-.001-of-a-limit computation."
 
 [[micrometer]]
+plan = "dt_cone_gear"
+where = "Op 710"
+reason = "W over the pins is fed into the cutter's Y offset (the DRO Y less half of W's excess over the band's middle, Op 710), so the reading's error goes straight into each gear's tooth depth."
+
+[[micrometer]]
 plan = "dt_cone_tip_block"
 where = "Op 70"
 reason = "The middle N-to-S reading is written on each strip and the two strips' readings are compared: the spacer must be no thicker than the block and at most .002 thinner, and Setup 10 makes up the written difference with feeler leaves."

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 800 px/in, from above in section through the axis: the free face of T018's piece at the bore's mouth, the .0615 reamed bore; the deburring set's countersink held in the mouth by hand (its body cut short), the narrow ring it cuts shaded; spindle stopped. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Op 260: the countersink in the bore's mouth (to scale, 800 px/in)</text>
+  <rect class="part-kept" x="20.00" y="58.84" width="400.00" height="332.32"/>
+  <rect class="holes" x="20.00" y="200.36" width="400.00" height="49.20"/>
+  <path class="part-removed" d="M420.00 249.64L420.00 254.84L414.80 249.64Z"/>
+  <path class="part-removed" d="M420.00 200.36L420.00 195.16L414.80 200.36Z"/>
+  <path class="cutter" d="M390.16 225.00L510.16 105.00L510.16 105.00L514.16 110.00L510.16 115.00L514.16 120.00L510.16 125.00L514.16 130.00L510.16 135.00L514.16 140.00L510.16 145.00L514.16 150.00L510.16 155.00L514.16 160.00L510.16 165.00L514.16 170.00L510.16 175.00L514.16 180.00L510.16 185.00L514.16 190.00L510.16 195.00L514.16 200.00L510.16 205.00L514.16 210.00L510.16 215.00L514.16 220.00L510.16 225.00L514.16 230.00L510.16 235.00L514.16 240.00L510.16 245.00L514.16 250.00L510.16 255.00L514.16 260.00L510.16 265.00L514.16 270.00L510.16 275.00L514.16 280.00L510.16 285.00L514.16 290.00L510.16 295.00L514.16 300.00L510.16 305.00L514.16 310.00L510.16 315.00L514.16 320.00L510.16 325.00L514.16 330.00L510.16 335.00L514.16 340.00L510.16 345.00L510.16 345.00Z"/>
+  <line class="centre-line" x1="10.00" y1="225.00" x2="750.00" y2="225.00"/>
+  <text class="label" x="745.0" y="42.0" text-anchor="end">countersink, by hand (its Ø.65 cone broken off)</text>
+  <line class="leader" x1="743.00" y1="47.00" x2="480.16" y2="137.00"/>
+  <circle class="leader-dot" cx="480.16" cy="137.00" r="2.00"/>
+  <text class="label" x="745.0" y="410.0" text-anchor="end">the ring: T012 .005-.008, T018 .010 at most</text>
+  <line class="leader" x1="743.00" y1="396.00" x2="422.00" y2="254.84"/>
+  <circle class="leader-dot" cx="422.00" cy="254.84" r="2.00"/>
+  <text class="label" x="40.0" y="418.0">the free face</text>
+  <line class="leader" x1="42.00" y1="404.00" x2="420.00" y2="305.00"/>
+  <circle class="leader-dot" cx="420.00" cy="305.00" r="2.00"/>
+</svg>

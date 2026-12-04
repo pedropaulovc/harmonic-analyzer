@@ -135,9 +135,9 @@ cite = ["https://github.com/pedropaulovc/harmonic-analyzer/issues/2204", "Online
 [stock.c675-round-5-8]
 form = "round_bar"
 material = "C67500 manganese bronze"
-note = "To order: 5/8 in round, at least 6 in. Allocation: dt-cone-gear T012, T018, T024 and dt-cone-tip-gear (MHA-DT-37). Neither McMaster-Carr nor OnlineMetals lists C67500 rod (read 2026-11-12); Atlas Bronze lists Ø.625 as 6750S-5 with no online price, and the other mills found sell it by quotation, so no price is recorded. Not owned."
+note = "To order: 5/8 in round, 12 in. Allocation: dt-cone-tip-gear (MHA-DT-37) a 3 in piece; dt-cone-gear T024 a 1.5 in piece, T012 and T018 a 2.5 in piece each (cut on the bar's end, cad/process/dt_cone_gear/plan.toml); 2.25 in spare. Neither McMaster-Carr nor OnlineMetals lists C67500 rod (read 2026-11-12); Atlas Bronze lists Ø.625 as 6750S-5 with no online price, and the other mills found sell it by quotation, so no price is recorded. Not owned."
 dia_in = [0.625]
-length_in = [6.0]
+length_in = [12.0]
 status = "to_order"
 cite = ["https://www.atlasbronze.com/C67500-Product-Sheet-s/1934.htm read 2026-11-12", "https://github.com/pedropaulovc/harmonic-analyzer/issues/2356"]
 

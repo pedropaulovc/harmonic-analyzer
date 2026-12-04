@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 300 px/in, section through T036's axis: the blank flat on the press's slotted plate, the 3/8 A bushing in its bore (collar on the top face), the 1/16 broach in the bushing's slot pressed down by the ram; T from the bore's far wall to the keyway's floor. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Setup 5: the 1/16 broach through the 3/8 A bushing (T036; to scale, 300 px/in)</text>
+  <rect class="fixture-plate" x="60.00" y="303.02" width="640.00" height="75.00"/>
+  <rect class="holes" x="393.65" y="303.02" width="66.75" height="75.00"/>
+  <rect class="part-kept" x="262.48" y="215.00" width="61.12" height="88.02"/>
+  <rect class="part-kept" x="436.40" y="215.00" width="61.12" height="88.02"/>
+  <rect class="part-removed" x="436.40" y="215.00" width="7.20" height="88.02"/>
+  <rect class="clamp" x="323.60" y="197.00" width="94.05" height="106.02"/>
+  <rect class="clamp" x="287.60" y="185.00" width="130.05" height="12.00"/>
+  <rect class="cutter" x="417.65" y="95.00" width="25.95" height="283.02"/>
+  <line class="arrow" x1="466.40" y1="65.00" x2="466.40" y2="155.00"/>
+  <text class="label" x="474.4" y="95.0">ram down, one pass</text>
+  <line class="dims" x1="323.60" y1="408.02" x2="443.60" y2="408.02"/>
+  <line class="dims" x1="323.60" y1="303.02" x2="323.60" y2="423.02"/>
+  <line class="dims" x1="443.60" y1="303.02" x2="443.60" y2="423.02"/>
+  <text class="label" x="380.0" y="424.0" text-anchor="middle">T</text>
+  <text class="label" x="80.0" y="120.0">3/8 A bushing</text>
+  <line class="leader" x1="82.00" y1="125.00" x2="333.60" y2="203.00"/>
+  <circle class="leader-dot" cx="333.60" cy="203.00" r="2.00"/>
+  <text class="label" x="560.0" y="420.0">1/16 broach</text>
+  <line class="leader" x1="562.00" y1="406.00" x2="441.40" y2="245.00"/>
+  <circle class="leader-dot" cx="441.40" cy="245.00" r="2.00"/>
+  <text class="label" x="80.0" y="420.0">blank</text>
+  <line class="leader" x1="82.00" y1="406.00" x2="272.48" y2="245.00"/>
+  <circle class="leader-dot" cx="272.48" cy="245.00" r="2.00"/>
+</svg>

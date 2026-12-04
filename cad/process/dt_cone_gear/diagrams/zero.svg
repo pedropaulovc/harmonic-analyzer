@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 90 px/in, from the right (looking -X, +Y right, Z up) at the block: the 1-2-3 block 3 in tall on the table under the axis's line (Y0), 2 to 4 in past the gear's free face; the cutter edge-on (its .20 width schematic) with its centre 1.25 to the operator's side, its rim .125 over the block, a tooth's lower flat side on the .002 feeler blade on the block's top; the spacers and nut under the cutter (schematic, Ø1.25, 1.10 deep) beside the block, .125 clear of it; the gear's outline behind at the axis, A = R - K - D/2 over the block's top; the central plane w/2 + .002 over the block's top. -->
+  <rect class="paper" x="0" y="0" width="760" height="470"/>
+  <text class="title" x="20" y="22">Op 330: Z0 on the 1-2-3 block, a tooth's flat side on the feeler blade (to scale, 90 px/in)</text>
+  <text class="label" x="20.0" y="44.0">From the right (looking −X; +Y right, Z up), at the block (2 to 4 in past the free face)</text>
+  <rect class="fixture-table" x="30.00" y="440.00" width="700.00" height="18.00"/>
+  <rect class="fixture-support" x="355.00" y="170.00" width="90.00" height="270.00"/>
+  <rect class="fixture-plate" x="355.00" y="168.00" width="22.50" height="2.00"/>
+  <rect class="cutter" x="208.75" y="150.00" width="157.50" height="18.00"/>
+  <rect class="cutter" x="231.25" y="168.00" width="112.50" height="99.00"/>
+  <rect class="cutter" x="242.50" y="136.50" width="90.00" height="13.50"/>
+  <path class="cutter" d="M253.75 136.50L253.75 70.00L258.94 74.00L264.13 70.00L269.33 74.00L274.52 70.00L279.71 74.00L284.90 70.00L290.10 74.00L295.29 70.00L300.48 74.00L305.67 70.00L310.87 74.00L316.06 70.00L321.25 74.00L321.25 136.50Z"/>
+  <line class="arrow" x1="192.75" y1="105.00" x2="192.75" y2="159.00"/>
+  <text class="label" x="186.8" y="141.0" text-anchor="end">jog Z down</text>
+  <line class="centre-line" x1="400.00" y1="56.00" x2="400.00" y2="454.00"/>
+  <circle class="part-rest" cx="400.00" cy="85.67" r="18.69"/>
+  <line class="centre-line" x1="370.00" y1="85.67" x2="430.00" y2="85.67"/>
+  <line class="dims" x1="526.00" y1="170.00" x2="526.00" y2="85.67"/>
+  <line class="dims" x1="449.00" y1="170.00" x2="535.00" y2="170.00"/>
+  <line class="dims" x1="422.69" y1="85.67" x2="535.00" y2="85.67"/>
+  <text class="label" x="532.0" y="123.8">A = R − K − D/2</text>
+  <text class="label" x="532.0" y="139.8">(the axis over the block's top)</text>
+  <line class="centre-line" x1="198.75" y1="159.00" x2="535.00" y2="159.00"/>
+  <text class="label" x="532.0" y="173.0">central plane:</text>
+  <text class="label" x="532.0" y="189.0">w/2 + .002 over the block's top</text>
+  <text class="datum-label" x="394.0" y="58.0" text-anchor="end">Y0: the axis's line</text>
+  <text class="label" x="520.0" y="250.0">a tooth's lower flat side</text>
+  <text class="label" x="520.0" y="266.0">on the .002 feeler blade</text>
+  <line class="leader" x1="522.00" y1="236.00" x2="360.40" y2="169.00"/>
+  <circle class="leader-dot" cx="360.40" cy="169.00" r="2.00"/>
+  <text class="label" x="560.0" y="340.0">1-2-3 block, 3 in tall,</text>
+  <text class="label" x="560.0" y="356.0">its 2 in along X</text>
+  <line class="leader" x1="562.00" y1="326.00" x2="445.00" y2="305.00"/>
+  <circle class="leader-dot" cx="445.00" cy="305.00" r="2.00"/>
+  <text class="label" x="20.0" y="360.0">spacers and nut under the cutter</text>
+  <text class="label" x="20.0" y="376.0">(schematic), beside the block</text>
+  <line class="leader" x1="22.00" y1="346.00" x2="231.25" y2="222.00"/>
+  <circle class="leader-dot" cx="231.25" cy="222.00" r="2.00"/>
+  <text class="label" x="241.8" y="96.0" text-anchor="end">7/8 stub arbor,</text>
+  <text class="label" x="241.8" y="112.0" text-anchor="end">on up into the spindle</text>
+  <line class="leader" x1="239.75" y1="82.00" x2="253.75" y2="100.00"/>
+  <circle class="leader-dot" cx="253.75" cy="100.00" r="2.00"/>
+  <text class="label" x="560.0" y="70.0">the work behind, its axis</text>
+  <line class="leader" x1="562.00" y1="75.00" x2="413.09" y2="72.58"/>
+  <circle class="leader-dot" cx="413.09" cy="72.58" r="2.00"/>
+  <text class="label" x="650.0" y="453.0">table</text>
+</svg>

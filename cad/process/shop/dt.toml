@@ -765,3 +765,82 @@ material = "lathe-1018-cold-finished"
 sfm = 30
 feed = "tailstock quill by hand, slow and steady; withdraw with the spindle running"
 fluid = "ream"
+
+# --- MHA-DT-03 cone gears (cad/process/dt_cone_gear) ---------------------------
+# The cone gears' bores from the tailstock. C360 (T030-T120): 23/64 then the
+# .3760 reamer, at the C360 drilling and reaming rows the other C360 bores
+# use (160 ft/min, pd.toml). C675 (T012, T018, T024): the #53 then the .0615
+# reamer, the C then the .2510 reamer, at LittleMachineShop's C67500 rows
+# (header above): drilling 120 ft/min, reaming 110.
+[settings.lathe-drill-23-64-c360]
+tool = "jig-drill-23-64"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, steady; back out to clear chips every 1/4 in"
+fluid = "drill"
+[settings.lathe-ream-0376-c360]
+tool = "reamer-0376"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
+[settings.lathe-drill-53-c675]
+tool = "drill-53"
+material = "lathe-c675"
+sfm = 120
+feed = "tailstock quill by hand, light and steady; back fully out to clear chips"
+fluid = "drill"
+[settings.lathe-ream-0615-c675]
+tool = "reamer-0615"
+material = "lathe-c675"
+sfm = 110
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
+[settings.lathe-drill-c-c675]
+tool = "drill-c"
+material = "lathe-c675"
+sfm = 120
+feed = "tailstock quill by hand, steady; back out to clear chips every 1/4 in"
+fluid = "drill"
+[settings.lathe-ream-2510-c675]
+tool = "reamer-2510"
+material = "lathe-c675"
+sfm = 110
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
+# The 48DP cutters (Ø1-3/4) on C67500 (T012, T018, T024): LittleMachineShop's
+# milling row for C67500 is 30-80 ft/min (header above), under the C360
+# setting's 148 (gears.toml); the PM-30MV's lowest stop, 108 rpm, is 49
+# ft/min. Feed .0011 in a tooth of 12, over the feed table's .001 floor:
+# 1.4 in/min.
+[settings.gear-cutter-48dp-c675]
+tool = "gear-cutters-48dp-20pa"
+material = "lathe-c675"
+rpm = 108
+feed = "1.4 in/min"
+fluid = "mill_hss"
+# Drills for the two split bushes that hold T012 and T018 while their
+# sawn ends are faced: M (.295) for T012's Ø.2896-.2916 (its slit closes
+# .010), 7/16 for T018's Ø.4144-.4164 (no drill in the index lands within
+# the slit's closing of T018's tips but 27/64, whose shank is kept as a
+# winding mandrel). C360 drilling row, 160 ft/min (pd.toml).
+[settings.lathe-drill-m-c360]
+tool = "drill-m"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, steady; back out to clear chips every 1/4 in"
+fluid = "drill"
+[settings.lathe-drill-7-16-c360]
+tool = "drill-7-16"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, steady; back out to clear chips every 1/4 in"
+fluid = "drill"
+[tools.drill-7-16]  # Drills 7/16
+description = "7/16 (.4375 in) drill, 115-piece index"
+diameter_mm = 11.1125
+# T024's #8-32 nut on the round arbor MHA-DT-03-TL-07 (11/32 across flats)
+# at 10 in-lb dry on the torque driver: an 11/32 1/4-drive socket, to buy.
+[tools.socket-11-32-quarter-drive]
+description = "11/32 in 6-point socket, 1/4 in square drive"
+short = "11/32 socket"
