@@ -262,7 +262,7 @@ ref = "aviation-snips-straight"
 
 [[tools]]
 id = "surface-plate"
-name = "Surface plate"
+name = "Granite surface plate"
 ref = "surface-plate"
 
 [[tools]]
@@ -392,7 +392,7 @@ instruction = "`G54` X0 the spoil plate's left end, Y0 the fixed jaw's face: 3D 
 instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, touch the fixed jaw's face from the plate's side toward +Y, `G10 L20 P1 Y-.0549`. X: its ball .10 below the plate top, touch the spoil plate's left end toward +X, `G10 L20 P1 X-.0549`. Probe out."
 
 [[setups.operations]]
-instruction = "Mike the strip 1/2 in in from each end and write the two readings down: Op 140 subtracts them from its Z readings to find the tape stack."
+instruction = "Mike the strip 1/2 in in from each end and write the two readings down: Op 150 subtracts them from its Z readings to find the tape stack."
 
 [[setups.operations]]
 instruction = "Clean: degrease the spoil plate's top and the strip's marked face with isopropyl alcohol on a clean rag; wipe each dry with a fresh rag."
@@ -425,7 +425,14 @@ instruction = "Tape the fixed jaw: knife a 1/8 in strip off the blue tape agains
 uses = ["glue"]
 steps = [
   { kind = "action", text = "Thick CA on the plate's tape in the strip's place: a 1/16 zigzag bead, lines 3/4 in apart, from 1/16 in off the jaw's tape to 1/4 in inside the strip's sawn edge and ends; none on bare metal. Mist the accelerator on the strip's tape, two or three sprays." },
-  { kind = "action", text = "Within about 10 seconds: lower the strip, BACK edge on the jaw's tape, LEFT end on a steel rule held against the plate's left end (no sliding after). Press its whole face with a flat block 1 minute. Wait 5 minutes." },
+  { kind = "action", text = "Within about 10 seconds: lower the strip, BACK edge on the jaw's tape, LEFT end on a steel rule held against the plate's left end (no sliding after)." },
+]
+
+[[setups.operations]]
+steps = [
+  { kind = "action", text = "Press the strip's whole face with a flat block 1 minute, then wait 5 minutes. Push test: with the heel of the hand push the strip hard along and across; try to lift each corner with a thumbnail." },
+  { kind = "check", text = "No movement, no creak, no lifted corner." },
+  { kind = "stop", text = "If it moves: Op 160." },
 ]
 
 [[setups.operations]]
@@ -435,18 +442,11 @@ instruction = "3D probe, ball over the spoil plate's bare top in front of the ta
 steps = [
   { kind = "action", text = "Check, stack: 3D probe, ball over the strip's top 1/2 in in from each end; read Z. Stack = reading − that end's Op 70 thickness. Probe out; console `M6 T1` (1/16 in end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet)." },
   { kind = "check", text = "Both stacks {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} and within .002 of each other." },
-  { kind = "stop", text = "If out of band or apart by more: Op 160, then this op again." },
+  { kind = "stop", text = "If out of band or apart by more: Op 160." },
 ]
 
 [[setups.operations]]
-steps = [
-  { kind = "action", text = "Check, push test: jog Z up clear. With the heel of the hand push the strip hard along and across; try to lift each corner with a thumbnail." },
-  { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "If it moves: Op 160, then Ops 140 and 150 again." },
-]
-
-[[setups.operations]]
-instruction = "If Op 140 or 150 stopped, or the strip was found moved before the file cut: jog Z up clear; the spoil plate stays in the vise. Free the strip with a thin blade under the plate's tape, worked along its length, peel all the tape off strip and plate, then Ops 80–120 again, Ops 130–150, and on to Op 170."
+instruction = "If Op 130 or 150 stopped, or the strip was found moved before the file cut: jog Z up clear; the spoil plate stays in the vise. Free the strip with a thin blade under the plate's tape, worked along its length; peel all the tape off strip and plate, and the 1/8 in tape strip off the fixed jaw. Then Ops 80–150 again and on to Op 170."
 
 # Three equal levels, the last with the tip into the spoil plate: the holes
 # plunged near their centres, the outline entered from the air beyond the
