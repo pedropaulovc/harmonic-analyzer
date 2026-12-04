@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 540" width="760" height="540" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 1.5 px/mm (38 px/in), side B up as Setup 4 left it (+Y away from the FOOT, which is toward you). Left, plan from above: the outline 192.02 x 177.8; pocket B 165.1 square, corners R6.35; the cavity slot between the cavity wall (127 square, corners R12.7) and the boss (its web ledge 107.95 square, its uncut block 101.6 square); the four tabs 6.35 wide across the slot, pinwheel, 25.4 off each side's middle (-Y wall at X +25.4, +X wall at Y +25.4, +Y wall at X -25.4, -X wall at Y -25.4); the four 1-2-3 blocks on end (1 x 2 in up), dashed, under the slant rim: at the end faces' middles (1 in along X from the end face, Y -25.4 to +25.4), at the foot (X -50.8 to 0) and at the top face (X 0 to 50.8), each of these 1 in along Y from the outline, so no block stands under a saw arm's path; the jack screw (cap 18.7 dia) dashed at X 0, Y -38.1. The jeweler's saw (tools-hand.toml jewelers-saw: 4 in throat, 5-1/8 in plain-end blade, 110 free between the clamps; arms 6 square, handle 14 dia x 75): its blade at Y -29.0 in the boss-side gap beside the -X wall (the slot floor .762 above the web's A face, side A's groove apex 2.032 above it: 1.27 open beside the wall), the frame in the wall's plane (X -63.2), its back 101.6 from the blade, past the FOOT. Right, section along Y at X -62.7 looking toward +X, the FOOT on the right: side A's slant face (31.75 below the mid-plane at the foot, 8.382 at the top face, 7.49 deg) level on the blocks 76.2 up, so the part tilts; cut faces: the web (12.7, centred) from Y 55.24 (the corner arcs) to the pocket walls at 82.55 each side, the rim to 88.9; the -X tab (Y -28.575 to -22.225, from the slot floor 2.794 up); behind, the boss (part-rest), the foot and top-face blocks and the jack screw at Y -38.1 (the boss's A face there 63.3 up, the cap touching at its +Y edge); in front, dashed, the -X end face's block. The saw's arms 110 apart inside; the rim at the foot 76.2 to 139.2 up. -->
-  <rect class="paper" x="0" y="0" width="760" height="540"/>
-  <text class="title" x="20" y="22">Op 290: saw the four tabs, side B up on four 1-2-3 blocks on end (to scale, 38 px/in)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 1.5 px/mm (38 px/in), side B up as Setup 4 left it (+Y away from the FOOT, which is toward you). Left, plan from above: the outline 192.02 x 177.8; pocket B 165.1 square, corners R6.35; the cavity slot between the cavity wall (127 square, corners R12.7) and the boss (its web ledge 107.95 square, its uncut block 101.6 square); the four tabs 6.35 wide across the slot, pinwheel, 25.4 off each side's middle (-Y wall at X +25.4, +X wall at Y +25.4, +Y wall at X -25.4, -X wall at Y -25.4); the four 1-2-3 blocks on end (1 x 2 in up), dashed, under the slant rim: at the end faces' middles (1 in along X from the end face, Y -25.4 to +25.4), at the foot (X -50.8 to 0) and at the top face (X 0 to 50.8), each of these 1 in along Y from the outline, so no block stands under a saw arm's path; under the boss, dashed: two jack screws (cap 18.7 dia) at X -25.4 and +25.4, Y -38.1, and a screw jack (HHIP 3901-0076; cap and base sizes unrecorded, drawn 13.3 and 16 dia, schematic) at X 0, Y +38.1 on the fifth 1-2-3 block laid flat (1 in up; 3 in along X, X -38.1 to +38.1; Y +10 to +60.8): the three enclose the boss's centre of mass (X 0, Y 0; tilted, it falls 2.6 toward +Y, 11 inside the triangle's sides). The jeweler's saw (tools-hand.toml jewelers-saw: 4 in throat, 5-1/8 in plain-end blade, 110 free between the clamps; arms 6 square, handle 14 dia x 75): its blade at Y -29.0 in the boss-side gap beside the -X wall (the slot floor .762 above the web's A face, side A's groove apex 2.032 above it: 1.27 open beside the wall), the frame in the wall's plane (X -63.2), its back 101.6 from the blade, past the FOOT. Right, section along Y at X -62.7 looking toward +X, the FOOT on the right: side A's slant face (31.75 below the mid-plane at the foot, 8.382 at the top face, 7.49 deg) level on the blocks 76.2 up, so the part tilts; cut faces: the web (12.7, centred) from Y 55.24 (the corner arcs) to the pocket walls at 82.55 each side, the rim to 88.9; the -X tab (Y -28.575 to -22.225, from the slot floor 2.794 up); behind, the boss (part-rest), the foot and top-face blocks, the two jack screws at Y -38.1 in line (the boss's A face there 63.3 up, each cap touching at its +Y edge) and the screw jack on its flat block at Y +38.1 (the A face 53.4 up, 28 of jack); in front, dashed, the -X end face's block. The saw's arms 110 apart inside; the rim at the foot 76.2 to 139.2 up. -->
+  <rect class="paper" x="0" y="0" width="760" height="560"/>
+  <text class="title" x="20" y="22">Ops 290–300: the boss on three jacks, its four tabs sawn (to scale, 38 px/in)</text>
   <!-- Plan. -->
   <rect class="part-kept" x="46.0" y="96.65" width="288.0" height="266.7"/>
   <rect class="part-kept" x="66.2" y="106.2" width="247.6" height="247.6" rx="9.5"/>
@@ -16,7 +16,10 @@
   <rect class="hidden" x="295.9" y="191.9" width="38.1" height="76.2" fill="none"/>
   <rect class="hidden" x="113.8" y="325.25" width="76.2" height="38.1" fill="none"/>
   <rect class="hidden" x="190.0" y="96.65" width="76.2" height="38.1" fill="none"/>
-  <circle class="hidden" cx="190.0" cy="287.15" r="14.0" fill="none"/>
+  <circle class="hidden" cx="151.9" cy="287.15" r="14.0" fill="none"/>
+  <circle class="hidden" cx="228.1" cy="287.15" r="14.0" fill="none"/>
+  <rect class="hidden" x="132.85" y="138.8" width="114.3" height="76.2" fill="none"/>
+  <circle class="hidden" cx="190.0" cy="172.85" r="10.0" fill="none"/>
   <rect class="cutter" x="90.7" y="272.2" width="9.0" height="162.4"/>
   <circle class="cutter" cx="95.2" cy="430.1" r="10.5"/>
   <line class="arrow" x1="78" y1="300" x2="78" y2="262"/>
@@ -30,16 +33,20 @@
   <text class="label" x="14" y="244">tab</text>
   <line class="leader" x1="38" y1="244" x2="100" y2="266"/>
   <circle class="leader-dot" cx="100" cy="266" r="2"/>
-  <text class="label" x="20" y="470">dashed: the 1-2-3 blocks on end under the slant</text>
-  <text class="label" x="20" y="486">rim at the middles of the end faces, foot and top</text>
-  <text class="label" x="20" y="502">face; the jack screw under the boss, 1-1/2 in</text>
-  <text class="label" x="20" y="518">toward the FOOT; arrow: the cut, into the tab</text>
+  <text class="label" x="20" y="470">dashed: four 1-2-3 blocks on end under the slant rim,</text>
+  <text class="label" x="20" y="486">at the end faces' middles and beside the foot's and</text>
+  <text class="label" x="20" y="502">the top face's, away from their tabs; under the boss,</text>
+  <text class="label" x="20" y="518">two jack screws and a screw jack on a fifth block,</text>
+  <text class="label" x="20" y="534">laid flat; arrow: the cut, into the tab</text>
   <!-- Section along Y at X -62.7, looking toward +X, the FOOT on the right. -->
   <rect class="fixture-table" x="400" y="470" width="350" height="20"/>
   <rect class="fixture-support" x="643.57" y="355.7" width="38.43" height="114.3"/>
   <rect class="fixture-support" x="413.0" y="355.7" width="38.43" height="114.3"/>
   <rect class="fixture-support" x="599.69" y="386.91" width="16" height="83.09"/>
   <rect class="fixture-support" x="593.69" y="376.91" width="28" height="10"/>
+  <rect class="fixture-support" x="460.6" y="431.9" width="75.55" height="38.1"/>
+  <rect class="fixture-support" x="486.36" y="399.28" width="16" height="32.62"/>
+  <rect class="fixture-support" x="484.36" y="391.28" width="20" height="8"/>
   <polygon class="part-rest" points="626.58,372.59 475.47,392.45 469.27,345.23 464.55,345.85 462.06,326.96 466.79,326.34 460.58,279.12 611.68,259.27 617.89,306.48 622.61,305.86 625.09,324.75 620.37,325.37"/>
   <polygon class="part-kept" points="462.67,346.1 422.05,351.44 422.61,355.7 413.0,355.7 409.73,330.77 419.01,328.29 419.57,332.55 460.18,327.21"/>
   <polygon class="part-kept" points="626.97,324.5 667.59,319.17 672.39,355.7 682.0,355.7 669.58,261.26 660.3,263.74 665.11,300.28 624.49,305.62"/>
@@ -62,10 +69,15 @@
   <text class="label" x="470" y="200">boss, behind</text>
   <line class="leader" x1="500" y1="206" x2="520" y2="300"/>
   <circle class="leader-dot" cx="520" cy="300" r="2"/>
-  <text class="label" x="400" y="508">jack screw behind, just touching the boss</text>
-  <line class="leader" x1="600" y1="497" x2="607" y2="450"/>
+  <text class="label" x="400" y="510">behind, touching the boss:</text>
+  <text class="label" x="400" y="526">two jack screws in line, and</text>
+  <text class="label" x="400" y="542">a screw jack on a flat block</text>
+  <line class="leader" x1="580" y1="505" x2="607" y2="450"/>
   <circle class="leader-dot" cx="607" cy="450" r="2"/>
-  <text class="label" x="400" y="526">blocks on end behind; dashed: in front</text>
-  <line class="leader" x1="660" y1="516" x2="660" y2="455"/>
+  <line class="leader" x1="470" y1="497" x2="494.36" y2="421.28"/>
+  <circle class="leader-dot" cx="494.36" cy="421.28" r="2"/>
+  <text class="label" x="600" y="526">blocks on end behind;</text>
+  <text class="label" x="600" y="542">dashed: in front</text>
+  <line class="leader" x1="650" y1="514" x2="660" y2="455"/>
   <circle class="leader-dot" cx="660" cy="455" r="2"/>
 </svg>
