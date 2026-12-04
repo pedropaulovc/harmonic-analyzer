@@ -576,7 +576,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "Only after a Stop at Op 130 or 150, or a blank found moved before the file cut (Datum): jog Z up clear; the plate stays in the vise. Free the blank with a thin blade under the plate's tape as Op 190 does, peel all the tape, then Ops 90 to 150 again and go on to Op 170."
+instruction = "Only after a Stop at Op 130 or 150, or a blank found moved before the file cut (Datum): jog Z up clear; the plate stays in the vise. Free the blank with a thin blade under the plate's tape as Op 190 does; peel all the tape off blank and plate, and the 1/8 in tape strip off the fixed jaw. Then Ops 90 to 150 again and go on to Op 170."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -832,7 +832,7 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Free the base with the blade under the tape; peel it. Deburr each hole both faces by hand with the countersink, but the near hole's edge on the ear's side of the base with the set's scraper (the standing ear stops the countersink's cone there): R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max." },
+  { kind = "action", text = "Free the base with the blade under the tape; peel it. Deburr each hole both faces by hand with the set's scraper: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max." },
   { kind = "check", text = "Holes {{cad.screw_holes_dia_min_in:.3dot}}–{{cad.screw_holes_dia_max_in:.3dot}}: the {{cad.screw_holes_dia_min_in:.3dot}} minus pin enters, the {{cad.screw_holes_dia_max_in:.3dot}} does not; places per the inspection line." },
   { kind = "stop", text = "If out: scrap the hook; a new sheet blank as Op 220 says, then Setups 2, 3, 6 and 7." },
 ]

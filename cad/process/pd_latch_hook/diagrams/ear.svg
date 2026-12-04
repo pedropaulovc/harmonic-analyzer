@@ -12,7 +12,7 @@
   <circle class="fixture-support" cx="438.03" cy="335.67" r="10.72"/>
   <path class="hidden" d="M420,181.7 L420,335.67 L420,335.67 L420.23,332.82 L420.9,330.04 L422.01,327.4 L423.52,324.97 L425.39,322.81 L427.59,320.97 L430.04,319.51 L432.7,318.45 L435.49,317.82 L438.35,317.64 L570.57,319.67"/>
   <line class="arrow" x1="402.0" y1="190.7" x2="498.87" y2="210.39"/>
-  <rect class="fixture-support" x="366.0" y="163.7" width="40.5" height="54.0"/>
+  <rect class="cutter" x="366.0" y="163.7" width="40.5" height="54.0"/>
   <text class="label" x="366.0" y="157.7" text-anchor="end">flat block (schematic)</text>
   <text class="label" x="435.32" y="191.7">base, standing up</text>
   <text class="label" x="189.0" y="462.09" text-anchor="end">ear (the arm runs toward you)</text>
