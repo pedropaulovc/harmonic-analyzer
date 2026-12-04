@@ -26,6 +26,13 @@ CONTOUR_NONE = 1
 CONTOUR_FLAT = 2
 # swWeldSymbolSymmetric_e.swWeldSymmetric: the same symbol both sides.
 _SYMMETRIC = 1
+# A one-sided symbol: the enum's 2 and 3 put ISO 2553's dashed
+# identification line above or below the reference line, and a symbol the
+# API inserts keeps one even under the ANSI base standard (farm runs
+# 20261202T220956944Z and 20261204T214208304Z: the standard read back ANSI,
+# the sheet printed the dashed line).  0, outside the enum, is the AWS form
+# with no identification line; the symbol's readback records what it kept.
+_NO_IDENTIFICATION_LINE = 0
 # swWeldSymbolTextTypes_e: (left text, symbol) above and below the line.
 _TEXT_INDEX = {True: (1, 2), False: (5, 6)}
 # The ANSI weld library in gtol.sym is #AWLD; SolidWorks names a library
@@ -120,10 +127,15 @@ def add_weld_symbol(
         raise RuntimeError(f"{label}: InsertWeldSymbol3 returned no symbol")
     symbol = _early_bound(raw, "IWeldSymbol")
     kept = {"arrow": _set_side(symbol, False, arrow_side, label=label)}
+    symmetric_before = int(symbol.GetSymmetric())
     if other_side is not None:
         kept["other"] = _set_side(symbol, True, other_side, label=label)
         if other_side == arrow_side and not symbol.SetSymmetric(_SYMMETRIC):
             raise RuntimeError(f"{label}: the symmetric both-sides form was refused")
+    else:
+        kept["identification_line_cleared"] = bool(
+            symbol.SetSymmetric(_NO_IDENTIFICATION_LINE)
+        )
     if not symbol.SetPeripheral(all_around):
         raise RuntimeError(f"{label}: the all-around flag was refused")
     if not symbol.SetProcess(bool(tail), tail, False):
@@ -141,6 +153,8 @@ def add_weld_symbol(
         "leaders": int(symbol.GetLeaderCount()),
         "entities": int(annotation.GetAttachedEntityCount3()),
         "position": tuple(float(value) for value in annotation.GetPosition() or ()),
+        "symmetric": (symmetric_before, int(symbol.GetSymmetric())),
+        "lines": int(symbol.GetLineCount()),
     }
     _telemetry.info(f"{label} weld symbol", kept=kept, readback=readback)
     expected_other = (
