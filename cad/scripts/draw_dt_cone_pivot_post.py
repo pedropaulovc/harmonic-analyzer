@@ -282,7 +282,8 @@ part_metadata(
         "DRAWING_PRECISION_BY_NAME", "GEOMETRIC_CONTROLS", ("_surface_finish", "ra"),
         ("dt_cone_pivot_post_pieces", "SLEEVE_LENGTH_PLACES"), ("dt_cone_pivot_post_pieces", "CROSS_BORE_PLACES"),
         ("dt_cone_pivot_post_pieces", "PLUG_LENGTH_PLACES"), ("dt_cone_pivot_post_pieces", "SOCKET_PLACES"),
-        ("dt_cone_pivot_post_pieces", "SOCKET_FLOOR_PLACES"), ("dt_cone_pivot_post_notes", "BUILT_UP_PERMISSION_NOTE"),
+        ("dt_cone_pivot_post_pieces", "SOCKET_FLOOR_PLACES"), ("dt_cone_pivot_post_pieces", "PLUG_SEAT_CHAMFER_PLACES"),
+        ("dt_cone_pivot_post_notes", "BUILT_UP_PERMISSION_NOTE"),
         "MOUNT_HOLE_CALLOUT_PLACES", "MOUNT_CBORE_DEPTH_PLACES",
     ),
 )
@@ -420,7 +421,8 @@ _PLUG_FIELDS = {
     "socket_floor": (_band(pieces.SOCKET_FLOOR, pieces.SOCKET_FLOOR_PLACES, unit=cone.UNIT), ((_PIECES, "SOCKET_FLOOR"), "UNIT")),
     "socket_floor_nominal": (pieces.SOCKET_FLOOR, ((_PIECES, "SOCKET_FLOOR"),)),
     "socket_floor_corner_r_max": (pieces.SOCKET_FLOOR_CORNER_R_MAX, ((_PIECES, "SOCKET_FLOOR_CORNER_R_MAX"), (_PIECE_NOTES, "SOCKET_CALLOUT"))),
-    "plug_seat_chamfer": (pieces.PLUG_SEAT_CHAMFER, ((_PIECES, "PLUG_SEAT_CHAMFER"), (_PIECE_NOTES, "ITEM_TABLE_ROWS"))),
+    "plug_seat_chamfer": (_band(pieces.PLUG_SEAT_CHAMFER, pieces.PLUG_SEAT_CHAMFER_PLACES, unit=cone.UNIT), ((_PIECES, "PLUG_SEAT_CHAMFER"), (_PIECE_NOTES, "ITEM_TABLE_ROWS"), "UNIT")),
+    "plug_seat_chamfer_nominal": (pieces.PLUG_SEAT_CHAMFER, ((_PIECES, "PLUG_SEAT_CHAMFER"),)),
     **_BOND_FIELDS,
 }
 _PLUG_REQUIREMENTS = (
@@ -431,6 +433,7 @@ _PLUG_PRECISION = {
     "plug_length": pieces.PLUG_LENGTH_PLACES,
     "socket_dia": pieces.SOCKET_PLACES,
     "socket_floor": pieces.SOCKET_FLOOR_PLACES,
+    "plug_seat_chamfer": pieces.PLUG_SEAT_CHAMFER_PLACES,
     "bond_clearance": 4,
 }
 
