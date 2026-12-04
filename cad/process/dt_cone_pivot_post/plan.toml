@@ -71,7 +71,7 @@ standing = true
 title = "This job"
 rows = [
   ["Items", "Item 1 the body (Setups 2-7), item 2 the crank sleeve and items 3 the two pad plugs (Setups 8-9): drawing sheet 2."],
-  ["Readings to write", "Setup 1: Lb, the body bar's length. Setup 2: Dh, the head. Setup 3: L, the body's length top face to foot face, and Db, the body. Setup 5: S1, the first socket. Setup 6: C, the cross-bore. Setup 7: S2, the second socket. Setups 8 and 9 turn the pieces to them. Setup 13: F, the faced N end's distance from the axis."],
+  ["Readings to write", "Lb (Setup 1), the body bar's length; Dh (Setup 2), the head; L and Db (Setup 3), the body's length and Ø; S1, C and S2 (Setups 5-7), the sockets and the cross-bore, which Setups 8 and 9 turn the pieces to; F (Setup 13), the faced N end's distance from the axis."],
   ["Dividing head", "Hold 1 (Setups 4-7) and hold 2 (Setups 11-14): the head on the left of the table, the tailstock on the right; plate A on, the crank on the 15-hole circle."],
 ]
 
@@ -375,7 +375,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.body_bar_min_mm}}", 
 [[setups]]
 machine_kind = "lathe"
 title = "Body, chucking 1: the top spigot and the head"
-diagram = { file = "diagrams/chucking-1.svg", alt = "Plan from above, 3 px/mm: the body bar in the 3-jaw on {{process.grip_1_in:.2dot}}, on the dead centre at its free end; the head and the top spigot drawn inside the stock; the AR tool roughing toward the chuck." }
+diagram = { file = "diagrams/chucking-1-face.svg", alt = "Plan from above, 3 px/mm: the body bar in the 3-jaw on {{process.grip_1_in:.2dot}}; the head and the top spigot drawn inside the stock; the AR tool facing the free end toward the axis." }
 uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
@@ -402,6 +402,7 @@ tool = "centre-1"
 drilling = "none"
 sizing = "other"
 instruction = "Centre-drill the end with the No. 1 centre drill from the tailstock chuck, to about Ø.10 across the countersink (inside the Ø{{process.spigot_dia_in:.2dot}} spigot). Then the dead centre in it, a dab of {{fluid.centre}} on its point, the quill snug and locked."
+diagram = { file = "diagrams/chucking-1-centre.svg", alt = "Plan from above, 3 px/mm, as this setup's picture: the No. 1 centre drill in the tailstock's drill chuck, in the faced free end on the axis." }
 settings = "lathe-centre-gray-iron"
 cut_diameter_mm = 1.191
 
@@ -412,6 +413,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Rough the head from Z0 to Z-{{cad.head_height_in:.2dot}} plus {{process.top_spigot_in:.2dot}} (Z-1.2500) in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.head_rough_in:.2dot}}, stopping each pass .010 short of Z-1.2500."
+diagram = { file = "diagrams/chucking-1.svg", alt = "Plan from above, 3 px/mm, as this setup's picture: the dead centre in the free end; the AR tool roughing toward the chuck." }
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.body_bar_dia_mm}}"
@@ -451,7 +453,7 @@ instruction = "Over {{cad.head_height_max_in:.2dot}}: face the top face again, .
 [[setups]]
 machine_kind = "lathe"
 title = "Body, chucking 2: body, foot face and foot spigot"
-diagram = { file = "diagrams/chucking-2.svg", alt = "Plan from above, 3 px/mm: the head in the 3-jaw over a brass shim, the shoulder {{process.shoulder_out_in:.2dot}} out; the body, the foot face and the foot spigot drawn inside the stock, on the dead centre; the AR tool roughing toward the shoulder." }
+diagram = { file = "diagrams/chucking-2-face.svg", alt = "Plan from above, 3 px/mm: the head in the 3-jaw over a brass shim, the shoulder {{process.shoulder_out_in:.2dot}} out; the body, the foot face and the foot spigot drawn inside the stock; the AR tool facing the bar's end toward the axis." }
 uses = ["dead-centre", "feelers"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
@@ -484,6 +486,7 @@ tool = "centre-1"
 drilling = "none"
 sizing = "other"
 instruction = "Centre-drill the end as in Setup 2, about Ø.10 across. The dead centre in it, a dab of {{fluid.centre}} on its point, the quill snug and locked."
+diagram = { file = "diagrams/chucking-2-centre.svg", alt = "Plan from above, 3 px/mm, as this setup's picture: the No. 1 centre drill in the tailstock's drill chuck, in the faced end on the axis." }
 settings = "lathe-centre-gray-iron"
 cut_diameter_mm = 1.191
 
@@ -494,6 +497,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Rough the body from the end to Z-.0100 in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.body_rough_in:.2dot}}; never past Z-.0100 (the head's underside at Z0 is left for the finish pass)."
+diagram = { file = "diagrams/chucking-2.svg", alt = "Plan from above, 3 px/mm, as this setup's picture: the dead centre in the faced end; the AR tool roughing toward the shoulder." }
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.body_bar_dia_mm}}"
@@ -645,7 +649,7 @@ speed_kind = "spindle"
 tool = "endmill-1-2"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-pivot-post-01-cross-bore again: the second half meets the first past the axis."
+instruction = "Run dt-cone-pivot-post-01-cross-bore again (`M6 T1`, the 1/2 end mill; set 2250): the second half meets the first past the axis."
 settings = "endmill-carbide-3fl-1-2-gray-iron"
 milling_cuts = [
   { name = "cross bore second side", kind = "slot", phase = "rough", cutter_dia_mm = 12.7, axial_doc_mm = 0.762, radial_woc_mm = 12.7, stations_mm = 13.4366 },
@@ -686,7 +690,7 @@ speed_kind = "spindle"
 tool = "endmill-1-2"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-pivot-post-02-socket again: the second socket opposite the first."
+instruction = "Run dt-cone-pivot-post-02-socket again (`M6 T1`, the 1/2 end mill; set 2250): the second socket opposite the first."
 settings = "endmill-carbide-3fl-1-2-gray-iron"
 milling_cuts = [
   { name = "socket two", kind = "slot", phase = "rough", cutter_dia_mm = 12.7, axial_doc_mm = 0.762, radial_woc_mm = 12.7, stations_mm = 0.0 },
@@ -742,16 +746,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish Z0 to Z-.5500 (the first plug's length and its kerf) to S1 less {{process.bond_aim_in:.5dot}} (note 4: S1 less .0005 to .003), miking between the last light passes; the rest stays at the rough Ø for the second plug. Then the end's corner chamfered {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side (the plug's seated end)."
+instruction = "Finish Z0 to Z-.5500 (the first plug's length and its kerf) to S1 less {{process.bond_aim_in:.5dot}} (note 4: S1 less .0005 to .003), miking between the last light passes, the last reading at two places 90° apart; the rest stays at the rough Ø for the second plug. Then the end's corner chamfered {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side (the plug's seated end)."
+inspection = "Between S1 less .003 and S1 less .0005 at both readings (note 4's clearance on the socket's smallest reading)."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cone_boss_bond_clearance_band_mm}}" }]
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Mike the turned diameter at two places 90° apart."
-inspection = "Between S1 less .003 and S1 less .0005 at every reading (note 4's clearance on the socket's smallest reading)."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cone_boss_bond_clearance_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -792,7 +792,7 @@ instruction = "A plug short: draw the bar out about .55 more, face it, rough ano
 [[setups]]
 machine_kind = "lathe"
 title = "Small bar: the crank sleeve (item 2)"
-diagram = { file = "diagrams/sleeve.svg", alt = "Plan from above, 2.4 px/mm: the small bar drawn out on the dead centre; the sleeve turned to C less {{process.bond_aim_in:.5dot}}; the parting line {{cad.crank_boss_sleeve_length_in:.2dot}} from the end." }
+diagram = { file = "diagrams/sleeve-face.svg", alt = "Plan from above, 2.4 px/mm: the small bar drawn out of the 3-jaw; the AR tool facing the end back past the plugs' rough toward the axis; the sleeve drawn inside the stock." }
 uses = ["dead-centre", "hacksaw"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
@@ -819,6 +819,7 @@ tool = "centre-1"
 drilling = "none"
 sizing = "other"
 instruction = "Centre-drill the end, about Ø.10 across (inside the crank bore that is drilled through it later). The dead centre in it, a dab of {{fluid.centre}} on its point, the quill snug and locked."
+diagram = { file = "diagrams/sleeve-centre.svg", alt = "Plan from above, 2.4 px/mm, as this setup's picture: the No. 1 centre drill in the tailstock's drill chuck, in the faced end on the axis." }
 settings = "lathe-centre-gray-iron"
 cut_diameter_mm = 1.191
 
@@ -828,16 +829,13 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough Z0 to Z-3.0500 to Ø{{process.sleeve_rough_in:.2dot}} in {{process.rough_doc_in:.3dot}} cuts per side; finish to C less {{process.bond_aim_in:.5dot}} (note 4: C less .0005 to .003), miking at both ends between the last light passes (the same reading at both: no taper)."
+instruction = "Rough Z0 to Z-3.0500 to Ø{{process.sleeve_rough_in:.2dot}} in {{process.rough_doc_in:.3dot}} cuts per side; finish to C less {{process.bond_aim_in:.5dot}} (note 4: C less .0005 to .003), miking at both ends between the last light passes (the same reading at both: no taper); the last readings at each end and the middle, two 90° apart at each."
+diagram = { file = "diagrams/sleeve.svg", alt = "Plan from above, 2.4 px/mm, as this setup's picture: the dead centre in the faced end; the sleeve turned to C less {{process.bond_aim_in:.5dot}}; the parting line {{cad.crank_boss_sleeve_length_in:.2dot}} from the end." }
+inspection = "Between C less .003 and C less .0005 at every reading."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.crank_boss_bond_clearance_band_mm}}" }]
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.crank_boss_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Mike the diameter at each end and the middle, two readings 90° apart at each."
-inspection = "Between C less .003 and C less .0005 at every reading."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.crank_boss_bond_clearance_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1088,7 +1086,7 @@ speed_kind = "spindle"
 tool = "endmill-1-2"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-pivot-post-05-pad-face again: this pad to Z+{{process.pad_face_in:.3dot}}."
+instruction = "Run dt-cone-pivot-post-05-pad-face again (`M6 T1`, the 1/2 end mill; set 2250): this pad to Z+{{process.pad_face_in:.3dot}}."
 settings = "endmill-carbide-3fl-1-2-gray-iron"
 milling_cuts = [
   { name = "pad face two", kind = "face", phase = "finish", cutter_dia_mm = 12.7, axial_doc_mm = 0.254, radial_woc_mm = 6.35, stations_mm = 56.642 },
@@ -1285,11 +1283,11 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Before unclamping: each hole with pin gauges from the foot."
-inspection = "The {{cad.mount_east_dia_min_in:.3dot}} pin, held by its end, slides in from the foot past the meeting point (about 2.0 deep) with no step felt; the {{cad.mount_east_dia_max_in:.3dot}} pin does not enter."
+inspection = "The {{cad.mount_east_dia_min_in:.3dot}} pin, held by its end, slides in from the foot to 2.0 deep (past the meeting zone, 1.69 to 1.79 from the foot face) with no step felt; the {{cad.mount_east_dia_max_in:.3dot}} pin does not enter."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.mount_east_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "A hole the {{cad.mount_east_dia_min_in:.3dot}} pin stops in short of 2.0 (a step where the two halves meet): the M drill still in, MDI `S1030 M3`, `G0 X.5100 Y0` (or `X-.5100` for the other hole), `G0 Z.1000`, `G1 Z-1.9000 F3.1`, `G0 Z1.0000`, `M5`: it takes off the step; gauge again. The {{cad.mount_east_dia_max_in:.3dot}} pin enters: the post is scrap."
+instruction = "If the {{cad.mount_east_dia_min_in:.3dot}} pin stops short of 1.69 from the foot face (the foot half drilled short): the M drill still in, MDI `S1030 M3`, `G0 X.5100 Y0` (or `X-.5100` for the other hole), `G0 Z.1000`, `G1 Z-1.9000 F3.1`, `G0 Z1.0000`, `M5`: it takes the half to its depth; gauge again. If it stops between 1.69 and 1.79 (the two halves off each other's axis), or the {{cad.mount_east_dia_max_in:.3dot}} pin enters: the post is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -1309,11 +1307,11 @@ tool = "deburring-set"
 drilling = "none"
 sizing = "other"
 instruction = "Both journal bore rims: the RD16.5 90° countersink by hand, a turn or two at a time. Between turns, the loupe straight down on the pad's face: the bright band from the face to the bore is the chamfer's leg. Stop at 1½ reticle divisions (.004 each: .006) all round."
-inspection = "Each rim, by the loupe: a band visible and even all round, no wider than 2½ divisions (.010; BREAK .003-.010 BOTH BORE RIMS), no burr at either edge."
+inspection = "Each rim, by the loupe: the band even all round, ¾ to 2½ divisions wide (.003–.010: BREAK .003-.010 BOTH BORE RIMS), no burr at either edge."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If the band is missing somewhere: another light turn there and look again. If it is over 2½ divisions: the post is scrap."
+instruction = "If the band is under ¾ division somewhere: another light turn there and look again. If it is over 2½ divisions: the post is scrap."
 
 [[setups.operations]]
 speed_kind = "other"

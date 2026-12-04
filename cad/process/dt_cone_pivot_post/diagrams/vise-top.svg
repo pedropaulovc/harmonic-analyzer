@@ -18,7 +18,7 @@
   <path class="cutter" d="M371.16 223.3L369.41 224.04L367.66 224.56L365.92 224.87L364.17 224.98L362.42 224.87L360.68 224.56L358.93 224.04L357.19 223.3L357.19 158.98L361.84 163.38L366.5 154.58L371.16 158.98Z"/>
   <line class="arrow" x1="384.36" y1="163.17" x2="384.36" y2="198.37"/>
   <line class="centre-line" x1="330.0" y1="428.8" x2="330.0" y2="189.57"/>
-  <text class="label" x="420" y="52">1/4 end mill: counterbores Ø{{cad.mount_east_counterbore_dia_in:.2dot}} to Z-{{cad.mount_east_counterbore_depth_in:.2dot}}</text>
+  <text class="label" x="420" y="52">1/4 end mill: counterbores Ø{{cad.mount_east_counterbore_dia_in:.3dot}} to Z-{{cad.mount_east_counterbore_depth_in:.2dot}}</text>
   <text class="label" x="420" y="68">at Y±{{cad.mount_east_station_in:.2dot}}; then spot, M drill {{process.m_top_depth_in:.2dot}} below the floors</text>
   <line class="leader" x1="417" y1="72" x2="364.17" y2="178.57"/>
   <circle class="leader-dot" cx="364.17" cy="178.57" r="2"/>

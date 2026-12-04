@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
   <!-- Plan from above, 2.4 px/mm, as Setup 9's picture (Z0 the faced end): the sleeve turned; the P1 blade (to scale) with its tailstock-side face at Z-2.90, fed in to a Ø.12 neck, the dead centre still in the end. The neck is then sawn through, spindle stopped. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="20" y="22">Op 500: the blade in at Z-2.9000 to a Ø.12 neck, the centre still in (2.4 px/mm)</text>
+  <text class="title" x="20" y="22">Op 480: the blade in at Z-2.9000 to a Ø.12 neck, the centre still in (2.4 px/mm)</text>
   <rect class="fixture-vise" x="292.93" y="89.29" width="36.0" height="141.42"/>
   <rect class="clamp" x="328.93" y="96.49" width="36.0" height="21.6"/>
   <rect class="clamp" x="328.93" y="201.91" width="36.0" height="21.6"/>

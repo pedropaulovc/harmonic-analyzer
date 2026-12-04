@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
-  <!-- Plan from above, 2.4 px/mm (+Z right; Z0 the faced end). The bar drawn out 3.30 and faced back past the plugs' Ø.72 rough: 81.28 mm out of the jaws, the dead centre in its end. Kept: the sleeve Ø (C less .00175) x 2.90; turned to Z-3.05; parted to a Ø.12 neck at Z-2.90. -->
+  <!-- Plan from above, 2.4 px/mm (+Z right; Z0 the faced end). The bar drawn out 3.30 and faced back past the plugs' Ø.72 rough: 81.28 mm out of the jaws. Kept: the sleeve Ø (C less .00175) x 2.90; turned to Z-3.05; parted to a Ø.12 neck at Z-2.90. The dead centre in the faced end; the AR tool toward the chuck. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="20" y="22">Setup 9: the crank sleeve on the dead centre (AR tool, then the blade) (2.4 px/mm)</text>
+  <text class="title" x="20" y="22">Op 460: on the dead centre, the AR tool turning the sleeve (2.4 px/mm)</text>
   <rect class="fixture-vise" x="292.93" y="89.29" width="36.0" height="141.42"/>
   <rect class="clamp" x="328.93" y="96.49" width="36.0" height="21.6"/>
   <rect class="clamp" x="328.93" y="201.91" width="36.0" height="21.6"/>
