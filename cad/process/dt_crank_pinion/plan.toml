@@ -499,7 +499,7 @@ speed_kind = "other"
 tool = "v-blocks"
 drilling = "none"
 sizing = "other"
-instruction = "V-block on its side behind the piece, away from the cutter, on a 1-2-3 block standing 3 in tall; parallels laid flat and shims between make <{{process.head_centre_height_mm:in.3dot}} − 3.000 − v>, v miked from its side to its V's centre. Its 2 in along X over the teeth, near end about .70 from the jaws; slide it up until the V touches the tips (a .002 leaf drags where it bears); step-clamp the stack to the table. A drop of {{fluid.finish}} where it bears."
+instruction = "V-block on its side behind the piece, away from the cutter, on a 1-2-3 block standing 3 in tall, parallels and shims between: <{{process.head_centre_height_mm:in.3dot}} − 3.000 − v> (head centre height − block − v, half the V-block's width miked across its sides). Its 2 in along X over the teeth, near end about .70 from the jaws; slide the stack −Y until the V touches the tips (a .002 leaf drags); step-clamp it to the table. A drop of {{fluid.finish}} where it bears."
 
 [[setups.operations]]
 speed_kind = "spindle"
