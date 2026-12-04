@@ -513,8 +513,8 @@ short = "1/8 end mill"
 diameter_mm = 3.175
 flute_length_mm = 12.7
 helix_deg = 30
-# 3/16 in: read by MHA-DT-35 (the butt cup's pocket, bored on the lathe with it
-# in the AXA No. 2 boring holder, shop/dt.toml) and MHA-MG-05 (the wheel's
+# 3/16 in: read by MHA-DT-08 (the handle's counterbore, bored on the lathe with
+# it in the AXA No. 2 boring holder, shop/dt.toml) and MHA-MG-05 (the wheel's
 # spoke windows, shop/mg.toml). Its page's length of cut and helix are not on
 # record.
 [tools.endmill-carbide-3fl-3-16]

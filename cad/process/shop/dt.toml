@@ -174,14 +174,10 @@ description = "PM-1127VF-LB follow rest"
 [tools.needle-files-swiss]  # MHA-DT-37-TL-01 file the tooth-space form (.0114-.0323)
 description = "Swiss-pattern needle file set"
 # MHA-DT-08's counterbore (cad/process/dt_crank_handle/plan.toml): the owned
-# 3/16 in carbide square end mill clamped in the AXA No. 2 V-groove boring
-# holder on centre height bores the 1/4 end mill's plunged hole out to
-# Ø.45, its end leaving the floor flat and its corner inside R.012 MAX
-# (inventory tools.endmill-carbide-3fl-3-16).
-[tools.endmill-carbide-3fl-3-16]
-description = "3/16 in 3-flute uncoated carbide square end mill, 2 in OAL (McMaster 88815A23), in the AXA No. 2 V-groove boring holder"
-short = "3/16 end mill"
-diameter_mm = 4.7625
+# 3/16 in carbide square end mill (common.toml tools.endmill-carbide-3fl-3-16)
+# clamped in the AXA No. 2 V-groove boring holder on centre height bores the
+# 1/4 end mill's plunged hole out to Ø.45, its end leaving the floor flat and
+# its corner inside R.012 MAX.
 [tools.reamer-3740]  # inventory tools.reamer-3740
 description = ".3740 in HSS chucking reamer (3/8 under, Shars 404-7303 set)"
 diameter_mm = 9.4996
