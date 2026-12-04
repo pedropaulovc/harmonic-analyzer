@@ -1,6 +1,6 @@
 machinist_exceptions:
   - id: TV-001
-    where: "Setup 10 Holding and Ops 560-580: T024's teeth cut on the round arbor MHA-DT-03-TL-07, its shoulder .98 or more from the jaw faces, no tail centre"
+    where: "Setup 10 Holding and Ops 570-590: T024's teeth cut on the round arbor MHA-DT-03-TL-07, its shoulder .98 or more from the jaw faces, no tail centre"
     finding: "The cut stands .98-1.27 in past the dividing head's jaws with nothing under or on the work there (rule T9's about-1-in rigidity screen)"
     reason: "Owner ruling 2026-11-20 (Pedro), #2356, on this arbor and this setup: \"Option 2. #8-32 end, Ø.38 collar, purchased #8-32 nut under the root, no tail centre; the overhung compliance (1.85-2.59x the 64T setup, estimated 0.65-1.3x its deflection at the lighter 48 DP cut) is accepted.\" (cad/config/parts/dt-cone-gear-tl-round-arbor.yaml). The Ø1.75 cutter's centre must travel to the gear's back face, so the jaws cannot stand nearer than about 1.17 in to the free face; TL-07 has no centre hole to take the head's tail centre."
     kind: accept

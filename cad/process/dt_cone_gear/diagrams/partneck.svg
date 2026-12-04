@@ -21,7 +21,8 @@
   <text class="label" x="600.0" y="60.0">T018, teeth cut</text>
   <line class="leader" x1="602.00" y1="65.00" x2="327.00" y2="87.00"/>
   <circle class="leader-dot" cx="327.00" cy="87.00" r="2.00"/>
-  <text class="label" x="600.0" y="175.0">junior hacksaw's blade</text>
+  <text class="label" x="600.0" y="175.0">junior hacksaw's blade,</text>
+  <text class="label" x="600.0" y="191.0">drawn short to break lines</text>
   <line class="leader" x1="602.00" y1="161.00" x2="516.00" y2="137.76"/>
   <circle class="leader-dot" cx="516.00" cy="137.76" r="2.00"/>
   <text class="label" x="600.0" y="225.0">Ø.18 neck</text>

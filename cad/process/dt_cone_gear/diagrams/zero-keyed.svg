@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 90 px/in, from the right (looking -X, +Y right, Z up) at the block: the 1-2-3 block 3 in tall on the table under the axis's line (Y0), 2 to 4 in past the tailstock; the range's cutter edge-on (its .20 width schematic) with its centre 1.25 to the operator's side, its rim .125 over the block, a tooth's lower flat side on the .002 feeler blade on the block's top; the spacers and nut under the cutter (schematic, Ø1.25, 1.10 deep) beside the block, .125 clear of it; T030's outline behind at the axis (the tailstock between, not drawn), A = R - K - G/2 over the block's top (G the grip's Ø); the central plane w/2 + .002 over the block's top. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Op 660: Z0 on the 1-2-3 block at each cutter range (to scale, 90 px/in)</text>
+  <text class="title" x="20" y="22">Op 670: Z0 on the 1-2-3 block at each cutter range (to scale, 90 px/in)</text>
   <text class="label" x="20.0" y="44.0">From the right (looking −X; +Y right, Z up), at the block (2 to 4 in past the tailstock)</text>
   <rect class="fixture-table" x="30.00" y="440.00" width="700.00" height="18.00"/>
   <rect class="fixture-support" x="355.00" y="170.00" width="90.00" height="270.00"/>

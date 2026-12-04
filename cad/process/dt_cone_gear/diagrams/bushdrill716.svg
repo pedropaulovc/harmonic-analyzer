@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 250 px/in, from above, in section through the axis: the 3/4 C360 piece .60 out of the 3-jaw, the 7/16 drill from the tailstock at the end of its cut, .60 deep on the quill scale; its feed arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 430: the 7/16 drill .60 deep in T018's bush piece (to scale, 250 px/in)</text>
+  <text class="title" x="20" y="22">Op 440: the 7/16 drill .60 deep in T018's bush piece (to scale, 250 px/in)</text>
   <rect class="part-kept" x="20.00" y="121.25" width="540.00" height="187.50"/>
   <rect class="part-removed" x="410.00" y="160.31" width="150.00" height="109.38"/>
   <rect class="clamp" x="360.00" y="76.25" width="50.00" height="45.00"/>
