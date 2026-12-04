@@ -4,7 +4,17 @@ dt-cone-pivot-post:
   finish: RAL 6005 ALKYD; SSPC-SP 3; 2-3 MIL DFT; MASK MACHINED FACES; OIL BARE FACES ISO VG 32
   quantity: 1
   tolerance_class: machined_block
-  process: "machined from solid stock or casting"
+  # Construction (owner ruling 2026-12-02, Pedro, Q32 C): built up from a
+  # turned body, a crank sleeve bonded through a cross-bore in its head and
+  # two pad plugs bonded in blind sockets, one part number and one drawing
+  # (the pieces are items on its sheet 2, as MHA-PN-02's), the outside shape
+  # and every mating size unchanged (dt_cone_pivot_post_pieces). This
+  # supersedes the integral ruling of 2026-11-20 ("A likely cast", #2359,
+  # #3140), whose process read "machined from solid stock or casting".
+  # Stock (owner ruling 2026-12-02, Q42 a): two gray-iron rounds, the body
+  # from 1-3/4 and the sleeve and plugs from 1-1/4 (the traveler's to_order
+  # records).
+  process: "built up: turned body (item 1) with a cross-bore through the head and two blind flat-floored sockets on the cone bore axis; solid crank sleeve (item 2) bonded through the cross-bore and two solid pad plugs (item 3) bonded in the sockets, each turned to its hole (.0005-.003 clearance, LOCTITE 638, 24 h cure); both .4385 bores, the four seat faces and the mounting holes cut after the cure"
   drawing_unit: in
   # Both journal heights and the body follow the shared raised-axis law in
   # _cone_axis_constants; the head height and mounting pitch are unchanged.
@@ -21,3 +31,13 @@ dt-cone-pivot-post:
       where: "the mounting counterbores' native Hole Wizard callout only: its hw-thruholedia and hw-cbdia callout variables' decimal places, written as 3 from dt_cone_pivot_post_spec.MOUNT_HOLE_CALLOUT_PLACES, and hw-cbdepth written as 2 from dt_cone_pivot_post_spec.MOUNT_CBORE_DEPTH_PLACES, at drawing time by draw_dt_cone_pivot_post.build (ICalloutLengthVariable.Precision)"
       finding: "a drawing script writes Hole Wizard callout places at render time instead of importing part-authored places (drawing-simplicity-policy.md model ownership, rules 3 and 4)"
       reason: "Owner ruling 2026-11-08 (Pedro), #2144 item 1.2: drawing-side ICalloutLengthVariable precision is the established merged pattern (22 call sites on main, e.g. draw_ch_rocker_arm_tl_oblique_base_bar.py:876). Native experiment run 20261102T230110877Z: part-authored HW diameter precision 4 did not reach the callout (read -1). This accepts no other precision, band, callout or package departure."
+    - id: "RV-03"
+      kind: "minor"
+      where: "sheet 2, section D-D: the two Ø.295 mounting holes drilled through the bonded seam of crank sleeve item 2 in body item 1, each cutting .052-.084 into the sleeve so the body's web to the seam runs out to a feather edge at four places"
+      finding: "web under the .060 floor (rule 17) between the mounting holes and the sleeve's cross-bore"
+      reason: "Owner ruling 2026-12-02 (Pedro, Q43a): \"Accept. The mount holes are drilled through body and sleeve together after the cure; the feather edges are backed by the bonded sleeve and the mount screws key it.\" This accepts no other wall, band, callout or package departure. (owner-accepted)"
+    - id: "RV-04"
+      kind: "minor"
+      where: "sheet 2, the front elevation: the WALL .065 MIN note on the roof of the head over crank sleeve item 2"
+      finding: "roof wall over the sleeve's cross-bore .065 at the printed limits, under the .080 target and over the .060 floor (rules 17, 20)"
+      reason: "Owner ruling 2026-12-02 (Pedro, Q43a (i)): the sheet prints WALL .065 MIN over the crank sleeve. The top at its least, the crank axis at its highest and the cross-bore at its largest leave .068 (dt_cone_pivot_post_pieces.ROOF_WALL_WORST), so .065 never overstates the minimum. This accepts no other wall, band, callout or package departure."

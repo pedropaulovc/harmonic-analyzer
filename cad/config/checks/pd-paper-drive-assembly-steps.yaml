@@ -15,13 +15,13 @@ checks:
     check: "the loosest feel set leaves the feed mesh"
     kind: mesh
     reason: "at the loosest station a tooth pair lets go"
-    source: "FEED_LOOSE_TERMS_MM by root sum square from the felt bind (FEED_FIRST_BIND_BACKLASH_MM): delegated ruling 2026-11-11 (Main), under the owner direction on #2416, owner review #2144; confirmed by owner ruling 2026-11-24 (tolerance-policy.md, 'After the setting': what is left after the setting may be combined by root sum square, the plain sum beside it). Contact ratio 1.164 over 1.0"
+    source: "FEED_LOOSE_TERMS_MM by root sum square from the felt bind (FEED_FIRST_BIND_BACKLASH_MM): delegated ruling 2026-11-11 (Main), under the owner direction on #2416, owner review #2144; confirmed by owner ruling 2026-11-24 (tolerance-policy.md, 'After the setting': what is left after the setting may be combined by root sum square, the plain sum beside it). Contact ratio 1.11305 over 1.0 at MHA-PD-10's depth band .0680-.0700"
     basis: after_setting
   - id: C-03
     check: "every loose term stacked leaves the feed mesh"
     kind: mesh
     reason: "every residual at its limit, a tooth pair lets go"
-    source: "delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D48, fit audit part 2, B4): the plain sum reported beside C-02 is also gated, so a build with every part inside its sheet passes step 28's steady-advance check without its rework. Contact ratio 1.023 over 1.0 with the crests level (C-04); 0.928 with the ±.002 band's .004 of drift"
+    source: "delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D48, fit audit part 2, B4): the plain sum reported beside C-02 is also gated, so a build with every part inside its sheet passes step 28's steady-advance check without its rework. Floor FEED_WORST_CASE_CONTACT_RATIO_FLOOR 0.972 (was 1.0): owner ruling 2026-12-02 (Pedro), Q51 B, MHA-PD-10's depth band .0680-.0700 (the table's milled row) with this floor at what that band gives, 0.97220, compared unrounded; basis: C-02's statistical gate reads 1.113 there, and the stack needs all five terms (the four loose terms and the depth band) at their limits together. Contact ratio 0.97220 over 0.972 with the crests level (C-04)"
     basis: after_setting
   - id: C-04
     check: "LEVEL_RACK_CREST_DRIFT"

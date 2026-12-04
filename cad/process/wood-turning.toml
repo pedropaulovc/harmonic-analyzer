@@ -1,0 +1,13 @@
+# Partial prechips turning config for the plans whose material is wood (the
+# materials cad/process/shop/fluids.toml's [cutting_fluids.wood] lists):
+# prechips_traveler.py renders them with it as --turning-config; every other
+# plan keeps prechips' packaged limits.
+#
+# Owner ruling 2026-12-02 (Pedro, placeholder-traveler question 41, option a):
+# a twist drill may run deeper than prechips' 10 diameters in wood only, the
+# check gated on the material. MHA-DT-08's 3/16 hole is drilled through the
+# oak from the counterbore's floor, past the part-off, in one pass pecked with
+# full retract. The 12 D cap is authored, not sourced: the deepest hole this
+# override lets a wood plan declare.
+[pecking]
+max_ld = 12.0

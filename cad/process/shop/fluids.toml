@@ -79,6 +79,9 @@ name = "WD-40"
 [fluids.oil-iso-vg32]
 name = "ISO VG 32 machine oil"
 
+[fluids.paste-wax]
+name = "paste wax"
+
 # Steels, stainless included: the high-sulfur oil wherever HSS cuts; carbide
 # turns and mills dry.
 [cutting_fluids.steel]
@@ -181,3 +184,20 @@ centre = "grease-sta-plex-red"
 fit = "wd-40"
 rust = "wd-40"
 finish = "oil-iso-vg32"
+
+# Wood (MHA-DT-08, white oak): every cut dry; oil or coolant stains the oak
+# and spoils the ink's and the varnish's hold. The dead centre runs on the oak
+# itself with a smear of paste wax (consumables.paste-wax), not grease.
+[cutting_fluids.wood]
+materials = ["white-oak"]
+drill = "dry"
+ream = "dry"
+tap = "dry"
+thread = "dry"
+turn = "dry"
+form = "dry"
+knurl = "dry"
+mill = "dry"
+mill_hss = "dry"
+saw = "dry"
+centre = "paste-wax"

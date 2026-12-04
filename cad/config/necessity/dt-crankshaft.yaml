@@ -15,13 +15,15 @@ necessity:
     source: "fit audit 2026-11-23, MHA-DT-11.drive_pin_holes; dt_crankshaft_spec DRIVE_PIN_PRESS_INTERFERENCE (checks/dt-crankshaft-spec.yaml C-01). The two pressed MHA-SH-VN-60 dowels are the only drive from this seat to the MHA-PD-09 sprocket; a hole .002 loose holds neither. Why Ø.0930: owner ruling 2026-11-28 (Pedro), option A, closing D9 (delegated ruling 2026-11-24 (Main), no precedent; owner review on #2144, https://github.com/pedropaulovc/harmonic-analyzer/issues/2144#issuecomment-7139937225): the bought dowel (ASME B18.8.2 hardened 3/32, McMaster 98381A433 since owner ruling 2026-11-29 (#3902), the same .09385-.09405 as the 98381A434 that ruling read) is oversize, so no size on rule 4 form 3's grid gives a usable press, and the .0930 is the necessary special size. The .0928 reamer (3/32 less .001) presses .00055-.00125, near the top of ANSI B4.1 FN5 (.0003-.0013); the 3/32 reamer (.0938) is about line to line (-.0004 to +.0003). The .0930 presses .00035-.00105, #290 row D14's window, whose upper end is the press's stated bound. The hole is the shared #25 seat's (_sprocket_seat_geometry.DRIVE_PIN_HOLE_DIA, MHA-PD-22's too); the candidate-by-candidate trial is on MHA-PD-22's N-01"
   # The wheel trial (owner ruling 2026-11-24, fit audit question 8) accepts
   # the pins' spacing only. The wheel's offset on the shaft comes from the
-  # pins alone: its bore has .018 radial air round the shank. At the
-  # ±.002 reamed-hole row the offset leaves the ANSI #25 plate .0008 mm
-  # from the spigot, under the floor. The band stays by D12, delegated ruling
-  # 2026-11-24 (Main), no precedent; owner review #2144 (N-02 names the
-  # failing check; batch-dt/crank/Q8-dt11-centre-shift.png): "Q8 chain
-  # clearance: MHA-DT-11 and the three MHA-PD-09 wheels keep ±.0009 (today's
-  # band), wheel holes located from the teeth; collar by trial."
+  # pins alone: its bore has .018 radial air round the shank. With the
+  # MHA-PD-09 holes at their ±.0015 (owner ruling 2026-12-02, Q44 A) the
+  # ANSI #25 plate keeps 0.0135 mm to the spigot at this band; at the ±.002
+  # reamed-hole row it would overlap the spigot by 0.014 mm. The band stays
+  # by D12, delegated ruling 2026-11-24 (Main), no precedent; owner review
+  # #2144 (N-02 names the failing check; batch-dt/crank/Q8-dt11-centre-
+  # shift.png): "Q8 chain clearance: MHA-DT-11 and the three MHA-PD-09
+  # wheels keep ±.0009 (today's band), wheel holes located from the teeth;
+  # collar by trial." Q44 A loosened only the wheels' holes.
   - id: N-02
     feature: "sheet 1, END view, 2X drive-pin offset .2756 ±.0009"
     kind: gap

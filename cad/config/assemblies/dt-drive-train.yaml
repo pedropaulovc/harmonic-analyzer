@@ -79,8 +79,7 @@ allowed_free_stems:
   - dt-crank-arm
   - dt-crank-drive-gear
   - dt-crank-handle
-  # MHA-DT-34/MHA-DT-35: bonded to the handle, they ride its crank spin.
-  - dt-crank-handle-butt-cup
+  # MHA-DT-34: the loose ring is located on the handle's frame and rides its crank spin.
   - dt-crank-handle-ferrule
   - dt-crank-handle-pivot-screw
   - dt-crank-hub

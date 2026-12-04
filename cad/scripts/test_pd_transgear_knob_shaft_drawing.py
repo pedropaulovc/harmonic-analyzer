@@ -34,7 +34,6 @@ from stock_form_cutter import (
     CutterTemplate,
     StockFormProfile,
     template_for_teeth,
-    translation_for_tangent_span,
 )
 from _test_stubbed_build import offline_adapter, stub_seat
 
@@ -73,7 +72,7 @@ def test_native_stock_source_is_the_selected_15t_48dp_master() -> None:
     assert "CUTTER:  #7, 14-16T" in drawing.GEAR_DATA_NOTE.splitlines()
 
 
-def test_span_is_actual_finite_contact_and_printed_limits_are_inverted() -> None:
+def test_span_is_actual_finite_contact_and_its_reference_covers_every_corner() -> None:
     assert spec.SPAN_TEETH == 2
     assert spec.SPAN_PLACES == 4
     assert spec.SPAN_NOMINAL == pytest.approx(spec.STOCK_PROFILE.tangent_span_mm(2))
@@ -84,28 +83,23 @@ def test_span_is_actual_finite_contact_and_printed_limits_are_inverted() -> None
         profile = StockFormProfile(spec.TEETH, spec.CUTTER_TEMPLATE, tip, setting)
         assert spec.RADIAL_SETTING_LIMITS[0] <= setting <= spec.RADIAL_SETTING_LIMITS[1]
         actual = profile.tangent_span_mm(2)
-        # The mechanics test's convention: the inverted setting limits land
-        # on the printed span within the evaluator error plus a few ulps.
-        error = 2 * profile.geometry_error_bound_mm + 8.0 * math.ulp(spec.SPAN_NOMINAL)
-        assert spec.SPAN_LIMITS[0] - error <= actual <= spec.SPAN_LIMITS[1] + error
+        # The reference window holds every corner's span with its evaluator
+        # error, rounded outward to .0001 (owner ruling Q45 c: it prints as a
+        # reference; the depth of cut controls).
+        error = 2 * profile.geometry_error_bound_mm
+        assert spec.SPAN_LIMITS[0] <= actual - error and actual + error <= spec.SPAN_LIMITS[1]
         a, b = span_contact_points_mm(profile, 2)
         assert math.dist(a, b) == pytest.approx(actual, abs=1e-10)
-    assert spec.SPAN_PREFIX == "SPAN 2 TEETH "
+    assert spec.SPAN_LIMITS == pytest.approx((0.0964 * 25.4, 0.0969 * 25.4))
     assert "BISECTOR" not in drawing.TOOTH_EDGE_NOTE  # method, not requirement
-    # Rounded limits, not the old provisional setting band, define acceptance.
+    # The depth of cut's window, not the span, sets the cutter (owner ruling
+    # 2026-12-02, Q51 C2 and B): .0462 to .0467 below the nominal tip.
     lo, hi = spec.RADIAL_SETTING_LIMITS
     assert lo < spec.RADIAL_SETTING < hi
-    outside = hi + 0.001
-    tip_min = (spec.OUTSIDE_DIA + min(spec.OUTSIDE_DIA_BAND)) / 2
-    rejected_span = StockFormProfile(
-        spec.TEETH, spec.CUTTER_TEMPLATE, tip_min, outside
-    ).tangent_span_mm(2)
-    assert rejected_span > spec.SPAN_LIMITS[1]
-    with pytest.raises(ValueError):
-        translation_for_tangent_span(
-            spec.TEETH, spec.CUTTER_TEMPLATE, rejected_span, 2,
-            translation_bounds_mm=spec.RADIAL_SETTING_LIMITS,
-        )
+    assert (lo, hi) == pytest.approx(
+        (spec.setting_for_depth(spec.DEPTH_LIMITS[1]), spec.setting_for_depth(spec.DEPTH_LIMITS[0]))
+    )
+
 
 
 def test_all_accepted_corners_keep_genuine_finite_ground_tip_in_air() -> None:
@@ -498,17 +492,15 @@ def test_every_native_dimension_is_placed_once_with_model_places() -> None:
     assert set(spec.DRAWING_PRECISION_BY_NAME) == marked
     # The front end view carries no dimension.
     assert not hasattr(drawing, "END_KEEP")
-    # The gear's acceptance prints as native dimensions in the 4:1 view from
-    # the tip (codjiflo P2 on cb74f3d8d): the span over two teeth from its
-    # driven carrier, the root envelope's MIN from its hidden circle.  The
-    # gear data block carries neither, as MHA-PD-06's.
-    assert spec.DRAWING_DIMENSIONS["SpanProfile"] == {"ToothSpan"}
+    # The root envelope's MIN prints natively in the 4:1 view from the tip,
+    # from its hidden circle (codjiflo P2 on cb74f3d8d).  The span is a
+    # reference in the gear data block (owner ruling Q45 c), not a native
+    # dimension.
+    assert "SpanProfile" not in spec.DRAWING_DIMENSIONS
     assert spec.DRAWING_DIMENSIONS["RootProfile"] == {"RootDia"}
-    assert spec.DRAWING_PRECISION["SpanProfile"] == {"ToothSpan": spec.SPAN_PLACES}
     assert spec.DRAWING_PRECISION["RootProfile"] == {"RootDia": spec.ROOT_DIA_PLACES}
-    assert set(drawing.ENLARGED_KEEP) == {"ToothSpan", "RootDia"}
-    # The span prints in VIEW C with its limits, not again in the block.
-    assert "SPAN OVER" not in drawing.GEAR_DATA_NOTE
+    assert set(drawing.ENLARGED_KEEP) == {"RootDia"}
+    assert "SPAN OVER 2 TEETH:" in drawing.GEAR_DATA_NOTE
     assert "ROOT" not in drawing.GEAR_DATA_NOTE
     assert "RootInspectionProfile" not in spec.DRAWING_DIMENSIONS
     assert "TipChamfer" not in marked  # "CHAMFER 45 DEG TO MINOR" sizes it
@@ -590,7 +582,7 @@ def test_knurl_prints_reference_crests_with_its_press_fit_callout() -> None:
     rows = spec.KNURL_CALLOUT.splitlines()
     assert rows == [
         "STRAIGHT KNURL 40 TPI",
-        f"PRESS FIT IN {spec.DRIVE_COLLAR_NUMBER} BORE",
+        f"PRESS FIT IN DRIVE COLLAR {spec.DRIVE_COLLAR_NUMBER} BORE",
         "CRESTS TO MEASURED BORE +.0010/+.0025",
     ]
     assert drawing.PART_DIMENSION_CALLOUTS == {"KnurlDia": spec.KNURL_CALLOUT}
@@ -937,7 +929,7 @@ def test_tight_bands_name_their_mates_once_by_name_and_number() -> None:
     # authored on the part.
     assert sum("MHA-PD-22" in text for _number, text in drawing.NOTE_TEXTS) == 1
     knurl = drawing.PART_DIMENSION_CALLOUTS["KnurlDia"]
-    assert f"PRESS FIT IN {spec.DRIVE_COLLAR_NUMBER} BORE" in knurl.splitlines()
+    assert f"PRESS FIT IN DRIVE COLLAR {spec.DRIVE_COLLAR_NUMBER} BORE" in knurl.splitlines()
     assert all(len(line) <= drawing.NOTES_LINE_CHARS_MAX for line in drawing.NOTES.splitlines())
     # The journal is made to fit: its note says how it is accepted (by feel
     # in the bush's reamed bore), with no number and no reason;
@@ -953,11 +945,10 @@ def test_tight_bands_name_their_mates_once_by_name_and_number() -> None:
     assert "CLEARANCE" not in printed.split("2. ")[0]
     # The relief's plain clearance names its mate by number.
     assert _config.parts("pd-transgear-thumbnut")["number"] in above["ReliefDia"]
-    # The mesh mate is the gear data block's alone; the tooth tips and the
-    # span link it as their route (F5), naming no mate themselves; the span's
-    # controlling limits name their matched fit, worded as MHA-PD-06's.
+    # The mesh mate is the gear data block's alone; the tooth tips link it
+    # as their route (F5), naming no mate themselves.
     assert callouts["OutsideDia"] == drawing.GEAR_DATA_LINK
-    assert callouts["ToothSpan"] == "MATCHED FIT,\nSEE GEAR DATA"
+    assert "ToothSpan" not in callouts
     disc_part = _config.parts("pd-rack-pinion")
     # The mate's number wraps onto its own continuation line (#2019).
     assert (
@@ -970,21 +961,30 @@ def test_tight_bands_name_their_mates_once_by_name_and_number() -> None:
     assert set(below) & set(drawing.DIMENSION_SUFFIXES) == {"RearChamferSize"}
 
 
-def test_gear_data_span_fit_is_accepted_by_the_trial_with_the_mate() -> None:
-    # The block's last row, worded as MHA-PD-06's: the span's matched fit
-    # accepted by running on the mate; no feeler backlash row (owner ruling
-    # 2026-11-24, audit part 2 question C2).
-    rows = " ".join(" ".join(drawing.GEAR_DATA_NOTE.splitlines()[-2:]).split())
-    assert rows == "SPAN MATCHED FIT: RUNS ON MATE WITH NO TIGHT SPOT"
-    # Fit audit part 2, B7: the row above it names the cutting aim and the
-    # trial that accepts the pair, MHA-PD-00's located step.
-    span = " ".join(" ".join(drawing.GEAR_DATA_NOTE.splitlines()[-5:-2]).split())
-    assert span == (
-        "SPAN: CUT TO THE LIMITS SHOWN; PROVED AT MHA-PD-00 STEP 12 BY THE TRIAL MESH"
+def test_gear_data_cuts_the_pinion_to_mesh_with_the_made_disc() -> None:
+    """Owner ruling 2026-12-02 (Pedro), Q51 C2 and B: the pinion is made
+    last and cut to mesh with the made MHA-PD-06 (rule 4 form 2): depth of
+    cut .0467 MAX below the nominal tip, the nominal a reference (the WHOLE
+    DEPTH row), accepted running on the disc at MHA-PD-00's located step,
+    where DETAIL K sets the extended centre (Codjiflo r1 on #4064). Q45 c:
+    the span prints as a reference in parentheses. No feeler backlash row
+    (owner ruling 2026-11-24, audit part 2 question C2)."""
+    rows = drawing.GEAR_DATA_NOTE.splitlines()
+    assert spec.DEPTH_MAX == pytest.approx(0.0467 * 25.4) == spec.DEPTH_LIMITS[1]
+    assert f"WHOLE DEPTH (REF):  {spec.WHOLE_DEPTH / 25.4:.4f}".replace("0.", ".", 1) in rows
+    assert "DEPTH OF CUT:  .0467 MAX" in rows
+    assert "   BELOW THE \u00d8.3533 TIP" in rows
+    assert rows[-7].strip() == "SPAN OVER 2 TEETH:" and rows[-6].strip() == "(.0964 TO .0969)"
+    disc_number = _config.parts("pd-rack-pinion")["number"]
+    assert spec.MESH_MATE_NUMBER == disc_number
+    trial = steps.step_ref("arm-plate-located")
+    assert drawing.TRIAL_MESH_STEP == trial == "MHA-PD-00 STEP 12"
+    assert " ".join(" ".join(rows[-3:]).split()) == (
+        f"CUT TO MESH WITH {disc_number}: RUNS WITH NO TIGHT SPOT AT {trial}"
     )
-    assert drawing.TRIAL_MESH_STEP == steps.step_ref("arm-plate-located")
-    assert "FEELER" not in drawing.GEAR_DATA_NOTE
-    assert "BACKLASH" not in drawing.GEAR_DATA_NOTE
+    for banned in ("LIMITS SHOWN", "MATCHED", "FEELER", "BACKLASH", "RULING"):
+        assert banned not in drawing.GEAR_DATA_NOTE
+
 
 
 def test_gear_data_block_ends_left_of_the_rear_witness_line() -> None:
@@ -1401,56 +1401,6 @@ def test_enlarged_view_fits_the_lower_left_field() -> None:
     assert label_x + label_width < cx - r - 0.010
     assert label_top < overall_y - 0.020
     assert drawing.ENLARGED_LABEL_TEXT.endswith("SCALE 4 : 1")
-
-
-def test_enlarged_span_stands_out_along_its_bisector_past_the_tips() -> None:
-    # The span's anvils straddle two teeth about a gap pair's bisector
-    # (model 36 deg); the mirrored view prints it at 144 deg.
-    bisector = drawing.SPAN_BISECTOR_SHEET_RAD
-    assert math.degrees(bisector) == pytest.approx(144.0)
-    cx, cy = drawing.ENLARGED_CENTER
-    x, y = drawing.ENLARGED_KEEP["ToothSpan"]
-    out = (x - cx) * math.cos(bisector) + (y - cy) * math.sin(bisector)
-    along = (x - cx) * math.sin(bisector) - (y - cy) * math.cos(bisector)
-    assert out == pytest.approx(0.026)
-    assert out > drawing.ENLARGED_HALF_OD + 0.005
-    # The text stands up and right, past the end of the bisector's
-    # construction line (2 blank radii out) and over the tooth tips.
-    assert along > 0.010
-    box = drawing.SPAN_TEXT_BOX
-    assert box == drawing._span_box(drawing.SPAN_TEXT_EXTENT)
-    bisector_end = spec.OUTSIDE_DIA * drawing._ES / 1000.0  # two blank radii
-    assert box.ymin > cy + bisector_end * math.sin(bisector) + 0.002
-    assert box.ymin > cy + drawing.ENLARGED_HALF_OD + 0.005
-    assert box.xmax < 0.216 - 0.010  # left of the title block
-
-
-def test_run_103659_centre_mark_clears_the_span_text() -> None:
-    # Machinist review, run 20261130T103659311Z: VIEW C's centre mark ran
-    # its vertical line (x 160.0, to 58.8 mm) up through the "A" of the
-    # span's "SEE GEAR DATA" row (57.1-60.7 mm, x 132.3-167.3).  The row now
-    # stands a half text height over the line's end; the overall's
-    # dimension line, lifted with its text, stands that far over the block,
-    # and the two texts no longer read as one callout (3.00 mm apart there).
-    cx, cy = drawing.ENLARGED_CENTER
-    mark_top = cy + drawing.ENLARGED_CENTRE_MARK_REACH
-    assert mark_top == pytest.approx(0.0588)
-    row = drawing.SPAN_LAST_ROW_BOX
-    assert row.xmin < cx < row.xmax  # the row still straddles the line...
-    assert row.ymin - mark_top >= drawing.TEXT_CLEARANCE  # ...over its end
-    overall_line = drawing.SIDE_KEEP["OverallLength"][1] - drawing.OVERALL_LINE_DROP
-    assert overall_line - drawing.SPAN_TEXT_BOX.ymax >= drawing.TEXT_CLEARANCE
-    overall = drawing.text_box("OverallLength")
-    assert drawing.text_gap(drawing.SPAN_TEXT_BOX, overall) >= drawing.TEXT_SEPARATION
-    # Negative control: the run's 18.5 mm along put the row on the line.
-    bisector = drawing.SPAN_BISECTOR_SHEET_RAD
-    run_keep = (
-        cx + 0.026 * math.cos(bisector) + 0.0185 * math.sin(bisector),
-        cy + 0.026 * math.sin(bisector) - 0.0185 * math.cos(bisector),
-    )
-    assert run_keep == pytest.approx((0.14984, 0.06625), abs=1e-4)
-    run_row_bottom = run_keep[1] + drawing.SPAN_LAST_ROW_EXTENT[1]
-    assert run_row_bottom < mark_top
 
 
 def test_enlarged_root_leader_runs_out_along_a_gap_bisector() -> None:

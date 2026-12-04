@@ -31,3 +31,19 @@ necessity:
     kind: gap
     reason: "a larger corner radius lifts the mounting screw heads"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_pivot_post_spec.MOUNT_CBORE_CORNER_R_MAX (the square end mill's own corner); owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C: MHA-DT-VN-61's HEAD UNDERSIDE EDGE .006-.010 X 45° clears it by .001 with the head pushed to the wall (dt_vn_post_mount_screw_spec.HEAD_EDGE_CORNER_MARGIN_MM)"
+# The built-up post (owner ruling 2026-12-02, Q32 C): each solid piece is
+# turned to its hole in body item 1 and bonded with LOCTITE 638 (sheet 2,
+# note 4). The holes take their title-block sizes; the clearance is the
+# shop's bonded slip fit (dt_cone_pivot_post_pieces.BOND_CLEARANCE, the band
+# MHA-CH-12 and MHA-DT-31 print). Its least lets the coated piece slide in by
+# hand; its greatest is where Henkel puts the compound's best strength.
+  - id: N-06
+    feature: "sheet 2, note 4, crank sleeve item 2 in the item 1 cross-bore, CLEARANCE .0005-.003, LOCTITE 638"
+    kind: gap
+    reason: "past .003 the 638 bond loses strength"
+    source: "Henkel Retaining Compound Design Guide, pp. 8-12 (https://assetcloud.roccommerce.net/files/_smcelectric/2/5/1/loctite_60943_catalog.pdf): optimal strength at a diametral bond gap of .003 in or less; dt_cone_pivot_post_pieces.BOND_CLEARANCE"
+  - id: N-07
+    feature: "sheet 2, note 4, 2X pad plug item 3 in the item 1 sockets, CLEARANCE .0005-.003, LOCTITE 638"
+    kind: gap
+    reason: "past .003 the 638 bond loses strength"
+    source: "Henkel Retaining Compound Design Guide, pp. 8-12: optimal strength at a diametral bond gap of .003 in or less; dt_cone_pivot_post_pieces.BOND_CLEARANCE"

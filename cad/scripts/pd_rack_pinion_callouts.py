@@ -12,9 +12,8 @@ callout links by ``SEE NOTE n``.  Rule 4: the reamed bore prints no band;
 its note names the mate, says that mate is turned to this bore (the
 acceptance, a clearance, prints once, on MHA-PD-17, made last) and what the
 ream protects (the
-necessity answer); one feature with several tight dimensions (the teeth:
-span and tip) names its mate once, in the GEAR DATA block both dimensions
-link.
+necessity answer); the teeth's tip names its mate once, in the GEAR DATA
+block it links, which prints the depth of cut and the span as a reference.
 """
 
 from __future__ import annotations
@@ -24,22 +23,24 @@ from pd_rack_pinion_spec import (
     BORE_FRONT_CHAMFER,
     CUTTER_NUMBER,
     CUTTER_TOOTH_RANGE,
+    DEPTH_LIMITS,
+    DEPTH_PLACES,
     DIAMETRAL_PITCH,
     HUB_NUMBER,
     MESH_PINION_TEETH,
     MOUTH_BREAK_MAX,
+    OUTSIDE_DIA,
+    OUTSIDE_DIA_PLACES,
     PITCH_DIA,
     PRESSURE_ANGLE_DEG,
+    SPAN_LIMITS,
+    SPAN_PLACES,
+    SPAN_TEETH,
     TAP_WALL_TEXT,
     TEETH,
     WHOLE_DEPTH,
     inch_text,
 )
-from pd_paper_drive_assembly_steps import step_ref
-
-# The trial mesh is MHA-PD-00's located step (12K-12N), where the pair runs
-# together on its real seats before the plate is doweled.
-TRIAL_MESH_STEP = step_ref("arm-plate-located")
 
 KNOB_NUMBER = "MHA-PD-08"
 SCREW_NUMBER = "MHA-SH-VN-59"
@@ -70,16 +71,8 @@ TAP_CALLOUT_LINES = (
     f"SEE NOTE {TAP_NOTE}",
 )
 TAP_CALLOUT_QUALIFIER = "\n".join(TAP_CALLOUT_LINES)
-# The span and the tip serve the one mesh: each links the GEAR DATA block,
-# which names the mate once.  The span's .0007 band is under the milled row
-# and still controls (paper_drive_mesh_check reads the span-inverted cutter
-# translations for backlash, root clearance and contact ratio), so its
-# callout names its fit route, a matched fit with MHA-PD-08 accepted by the
-# block's last row (rule 4: matching does not waive the limits).  One
-# line: the sheet's above-callout lane prints a single line (round 2 printed
-# nothing of a two-line one), 22 characters keeping it left of the
-# tooth-space control's leader.
-SPAN_CALLOUT = "MATCHED, SEE GEAR DATA"
+# The tip serves the mesh: it links the GEAR DATA block, which names the mate
+# once.
 MESH_CALLOUT = "SEE GEAR DATA"
 # The .XXX thickness is the screw engagement's: its least is the tapped
 # length (pd_transgear_disc_screw_spec), and .XX would cut that below
@@ -101,18 +94,24 @@ DRAWING_NOTES = "\n".join(
 )
 
 # What a machinist needs to cut and check the teeth (Main ruling 2026-10-10):
-# the cutting rows, the mate and the acceptance that is the span band's fit
-# route (rule 4): the pair runs together with no tight spot, tried at
-# MHA-PD-00's trial mesh.  No backlash number prints: a feeler leaf cannot be
-# laid between 48DP flanks (#2417), and MHA-PD-00 reads the mesh's shake on a
-# dial indicator (owner ruling 2026-11-24, audit part 2 question C2: "Yes.",
-# the feeler row deleted).  MHA-PD-08's GEAR DATA prints the same rows.  The
-# span prints on the face view with its limits, not again here.  The SPAN row
-# says the limits are cut to and the trial mesh proves the pair (drawing-
-# guidelines rule 4 form 4: gear tooth data keep the gear data block's rules,
-# rule 7; fit audit part 2, B7); the limits stay as printed (a wider band is
-# unproven: the mesh check reads the profiles derived from them, MHA-PD-06
-# RV-04).  ACCEPTED is a word the sheet may not print (rule 20).
+# the cutting rows, the controlled depth of cut and the mate. Owner ruling
+# 2026-12-02 (Pedro), Q51 C2: this disc is cut to number, its depth of cut
+# .0448-.0468 below the nominal tip circle (pd_rack_pinion_spec.DEPTH_LIMITS,
+# the table's milled row), and the MHA-PD-08 pinion is cut to mesh with the
+# made disc. Rule 4 form 2: the member made last (MHA-PD-08) prints the
+# acceptance; this sheet names that mate and says it is cut to this gear, so
+# the disc is made first. Q45 c: the span over SPAN_TEETH teeth prints as a
+# reference in parentheses (the dt crank pinion's form). No backlash number
+# prints: MHA-PD-00 reads the mesh's shake on a dial indicator (owner ruling
+# 2026-11-24, audit part 2 question C2).
+_DEPTH_TEXT = (
+    f"{inch_text(DEPTH_LIMITS[0], DEPTH_PLACES)} TO "
+    f"{inch_text(DEPTH_LIMITS[1], DEPTH_PLACES)}\n"
+    f"   BELOW THE \u00d8{inch_text(OUTSIDE_DIA, OUTSIDE_DIA_PLACES)} TIP"
+)
+_SPAN_REF_TEXT = (
+    f"({inch_text(SPAN_LIMITS[0], SPAN_PLACES)} TO {inch_text(SPAN_LIMITS[1], SPAN_PLACES)})"
+)
 _GEAR_DATA_ROWS = (
     ("NUMBER OF TEETH", f"{TEETH}"),
     ("DIAMETRAL PITCH", f"{DIAMETRAL_PITCH:.2f}"),
@@ -126,9 +125,13 @@ _GEAR_DATA_ROWS = (
         if CUTTER_TOOTH_RANGE[1] is None
         else f"#{CUTTER_NUMBER}, {CUTTER_TOOTH_RANGE[0]}-{CUTTER_TOOTH_RANGE[1]}T",
     ),
-    ("MATES WITH", f"KNOB SHAFT {KNOB_NUMBER}, {MESH_PINION_TEETH}T"),
-    ("SPAN", f"CUT TO THE LIMITS SHOWN; PROVED AT\n   {TRIAL_MESH_STEP} BY THE TRIAL MESH"),
-    ("SPAN MATCHED FIT", "RUNS ON MATE WITH NO TIGHT SPOT"),
+    ("DEPTH OF CUT", _DEPTH_TEXT),
+    (f"SPAN OVER {SPAN_TEETH} TEETH", _SPAN_REF_TEXT),
+    (
+        "MATES WITH",
+        f"KNOB SHAFT {KNOB_NUMBER}, {MESH_PINION_TEETH}T;\n"
+        f"   {KNOB_NUMBER} IS CUT TO MESH WITH THIS GEAR",
+    ),
 )
 GEAR_DATA_NOTE = "\n".join(
     ("GEAR DATA", *(f"{label}:  {value}" for label, value in _GEAR_DATA_ROWS))

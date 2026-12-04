@@ -55,6 +55,9 @@ diameter_mm = 7.366
 [tools.drill-m]  # Drills M
 description = "M (.2950 in) drill, 115-piece index"
 diameter_mm = 7.493
+[tools.drill-m-taper-length]  # MHA-DT-05 2X Ø.295 (M) DRILL THRU ALL
+description = "M (.2950 in) taper-length HSS drill, 4 in flute, 6-3/8 in overall (Qualtech DWDTLM)"
+diameter_mm = 7.493
 [tools.drill-v]  # Drills V
 description = "V (.3770 in) drill, 115-piece index"
 diameter_mm = 9.5758
@@ -170,17 +173,11 @@ fluid = "mill_hss"
 description = "PM-1127VF-LB follow rest"
 [tools.needle-files-swiss]  # MHA-DT-37-TL-01 file the tooth-space form (.0114-.0323)
 description = "Swiss-pattern needle file set"
-# Owner ruling 2026-11-26 (#3743, option A): owned 3/16 in carbide square end
-# mill (common.toml tools.endmill-carbide-3fl-3-16) clamped in the AXA No. 2
-# V-groove boring holder on center height to bore MHA-DT-35's .250 plunged
-# pocket .0125/side out to Ø.275 +/-.005, leaving its floor corner inside
-# R.015 MAX.
-[settings.dt-lathe-bore-em-3-16-1018]
-tool = "endmill-carbide-3fl-3-16"
-material = "lathe-1018-cold-finished"
-sfm = 350
-feed = "carriage by hand, light passes to the floor"
-fluid = "mill"
+# MHA-DT-08's counterbore (cad/process/dt_crank_handle/plan.toml): the owned
+# 3/16 in carbide square end mill (common.toml tools.endmill-carbide-3fl-3-16)
+# clamped in the AXA No. 2 V-groove boring holder on centre height bores the
+# 1/4 end mill's plunged hole out to Ø.45, its end leaving the floor flat and
+# its corner inside R.012 MAX.
 [tools.reamer-3740]  # inventory tools.reamer-3740
 description = ".3740 in HSS chucking reamer (3/8 under, Shars 404-7303 set)"
 diameter_mm = 9.4996
@@ -303,14 +300,16 @@ description = "6061-T6511 aluminium, flat bar, 1/2 x 3/4 in, 12 in length"
 description = "6061-T6511 aluminium, flat bar, 1/4 x 5 in"
 [stock.c360-flat-1-8x2-1-2]
 description = "C36000 free-machining brass (360-H02, extruded), flat bar, 1/8 x 2-1/2 in"
-[stock.c360-round-9-16]
-description = "C36000 free-machining brass, round bar, 9/16 in"
+[stock.white-oak-square-1-1-16]
+description = "White oak, kiln-dried lumber square, 1-1/16 in (5/4), surfaced four sides"
 [stock.c360-round-gear-blanks]
 description = "C36000 free-cutting brass, H02, round bar, 2-5/8 in / 2-1/4 in / 1-3/4 in / 1-1/2 in / 1-1/8 in / 3/4 in"
 [stock.c675-round-5-8]
 description = "C67500 manganese bronze, round bar, 5/8 in"
-[stock.gray-iron-casting-cone-pivot-post]
-description = "gray iron, class not ruled, casting for MHA-DT-05 cone pivot post"
+[stock.gray-iron-round-1-3-4]
+description = "gray cast iron (ASTM A48 class 40), continuous cast, round bar, 1-3/4 in (cast 1/8 in over)"
+[stock.gray-iron-round-1-1-4]
+description = "gray cast iron (ASTM A48 class 40), continuous cast, round bar, 1-1/4 in (cast 1/8 in over)"
 [stock.drill-rod-1-8]
 description = "AISI O1 tool steel drill rod, oil-hardening, annealed, ground, round bar, 1/8 in (McMaster-Carr 8893K148)"
 [stock.o1-drill-rod-5-32]
@@ -861,3 +860,18 @@ diameter_mm = 11.1125
 [tools.socket-11-32-quarter-drive]
 description = "11/32 in 6-point socket, 1/4 in square drive"
 short = "11/32 socket"
+# MHA-DT-08, the oak crank handle: its finishing supplies, and MHA-DT-34's
+# lacquer (ownership: cad/config/shop-equipment/consumables.toml, same keys;
+# to buy).
+[tools.india-ink-speedball-super-black]
+description = "Speedball Super Black India ink (waterproof)"
+short = "India ink"
+[tools.wipe-on-poly-satin-minwax]
+description = "Minwax Wipe-On Poly, clear satin"
+short = "satin wipe-on poly"
+[tools.sandpaper-320]
+description = "320 grit sandpaper"
+short = "320 paper"
+[tools.clear-lacquer-spray-rustoleum-1906830]
+description = "Rust-Oleum Specialty Lacquer spray, clear gloss (1906830)"
+short = "clear lacquer spray"

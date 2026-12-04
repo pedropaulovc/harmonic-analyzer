@@ -1,17 +1,18 @@
 r"""Build the crank handle (book ch. 11, pp. 12-15).
 
-Ebonized oak pear-shaped grip rotating on the crank-arm pivot. Per user ruling
-2026-09-29 (ch11 p.14/p.15), the bright brass ferrule (MHA-DT-34) and steel
-butt cup (MHA-DT-35) are separate parts, so the oak body carries a turned tenon
-and butt counterbore. Per user rulings 2026-09-30 (ch30 eight-views-4, CadQuery
-concept v4), five tangent arcs span the grip from the ferrule OD through a
-concave flare, S-curve, Ø21 swell, dome, and end round.
+Ebonized oak pear-shaped grip spinning on the MHA-DT-32 shoulder.  Owner
+ruling 2026-12-02 (Q40 B, the simplified custom handle): one piece of oak
+turned in one chucking, no tenon: a counterbore at the butt for the MHA-DT-32
+head, a 3/16 hole through, the nose at Ø.50 bearing on the loose MHA-DT-34
+ring.  Per user rulings 2026-09-30 (ch30 eight-views-4, CadQuery concept v4),
+five tangent arcs span the grip from the nose OD through a concave flare,
+S-curve, Ø21 swell, dome, and end round.
 
-Layout: handle axis along +X with x=0 at the ferrule's arm face. A single
-revolve creates the tenon, its 45-degree shoulder root relief (owner ruling
-2026-10-24, #1900), reamed bore, grip, counterbore, and R.012 MAX inside corner
-rounds (owner ruling A on #1661). Driven reference dimensions capture the four
-tangency-determined radii.
+Layout: handle axis along +X with x=0 at the ring's arm face (the oak's nose
+at the ring's length).  A single revolve creates the nose face, the drilled
+hole, the grip, the counterbore and its R.012 MAX floor corner round.  Driven
+reference dimensions capture the four tangency-determined radii and the oak
+overall.
 
 Run (SolidWorks already open)::
 
@@ -46,7 +47,6 @@ from _sketch import (
 from _drawing_dimension_insert import add_diametric_linear_dimension
 from _drawing_precision import _named_dimension, apply_drawing_precision
 from _drawing_marks import apply_drawing_properties, clear_dimensions_for_drawing, mark_dimensions_for_drawing
-from _drawing_tolerances import set_dimension_symmetric_tolerance
 from _fit_deviations import deviations
 from _saved_part_guard import require_saved_drawing_properties
 
@@ -68,7 +68,6 @@ from dt_crank_handle_spec import (  # noqa: E402
     DRAWING_PRECISION,
     END_ROUND_CENTER,
     END_ROUND_R,
-    FERRULE_LENGTH,
     FLARE_CENTER,
     FLARE_R,
     INFLECTION,
@@ -76,7 +75,12 @@ from dt_crank_handle_spec import (  # noqa: E402
     INSIDE_CORNER_R_MAX,
     INSIDE_CORNER_R_TOL_TYPE,
     ISOMETRIC_VIEW_NOTE,
+    NOSE_DIA,
+    NOSE_R,
+    NOSE_TO_FLOOR,
+    NOSE_X,
     OAK_END_X,
+    OVERALL_LENGTH,
     PEAK_R,
     PEAK_X,
     PIVOT_BORE_DIA,
@@ -84,42 +88,10 @@ from dt_crank_handle_spec import (  # noqa: E402
     S_CONCAVE_R,
     S_CONVEX_CENTER,
     S_CONVEX_R,
-    SHOULDER_R,
-    SHOULDER_X,
-    TENON_DIA,
-    TENON_LENGTH,
-    TENON_R,
-    TENON_ROOT_RELIEF,
-    TENON_ROOT_RELIEF_TOL,
-    TENON_ROOT_ROUND_REACH,
-    TENON_X0,
     WAIST_R,
     WAIST_X,
-    WOOD_LENGTH,
     profile_radius,
-    UNIT,
 )
-
-# The tenon root (owner ruling 2026-10-24, #1900): a 45-degree relief cone
-# cut into the shoulder, from the shoulder face TENON_ROOT_RELIEF out from the
-# tenon OD down to the tenon TENON_ROOT_RELIEF behind the face, its corner
-# with the tenon rounded at INSIDE_CORNER_R_MAX.  That round meets the tenon
-# TENON_ROOT_ROUND_REACH (R (1 + sqrt 2)) back from the corner and the cone
-# R (1 + sqrt 2) along it, R / sqrt 2 off the corner's centre each way.
-RELIEF_TOP = (SHOULDER_X, TENON_R + TENON_ROOT_RELIEF)
-_ROOT_CORNER = (SHOULDER_X + TENON_ROOT_RELIEF, TENON_R)
-ROOT_ON_TENON = (_ROOT_CORNER[0] - TENON_ROOT_ROUND_REACH, TENON_R)
-ROOT_CENTER = (ROOT_ON_TENON[0], TENON_R + INSIDE_CORNER_R_MAX)
-ROOT_ON_RELIEF = (
-    ROOT_CENTER[0] + INSIDE_CORNER_R_MAX / math.sqrt(2.0),
-    ROOT_CENTER[1] + INSIDE_CORNER_R_MAX / math.sqrt(2.0),
-)
-# The relief line's run from the root round to the shoulder face, by equation
-# from the leg and the round so the cone stays at 45 degrees.
-RELIEF_RUN = ROOT_ON_RELIEF[0] - SHOULDER_X
-_RELIEF_RUN_EXPR = '"TenonRootRelief" - "InsideCornerR" * 1.7071067812'
-# The root round turns 135 degrees, from the tenon OD to the 45-degree relief.
-ROOT_ARC_LENGTH = INSIDE_CORNER_R_MAX * 3.0 * math.pi / 4.0
 
 
 def _spandrel(
@@ -154,7 +126,7 @@ def _spandrel(
 
 
 def _nominal_volume() -> float:
-    """Revolved volume of the nominal profile, less the bore: the check that
+    """Revolved volume of the nominal profile, less the hole: the check that
     every arc was swept on the side the spec means (Simpson's rule)."""
 
     def solid(x0: float, x1: float, radius) -> float:
@@ -165,24 +137,17 @@ def _nominal_volume() -> float:
             total += (4 if i % 2 else 2) * radius(x0 + i * h) ** 2
         return math.pi * total * h / 3.0
 
-    grip = solid(SHOULDER_X, OAK_END_X, profile_radius)
-    tenon = math.pi * TENON_R**2 * TENON_LENGTH
+    grip = solid(NOSE_X, OAK_END_X, profile_radius)
     counterbore = math.pi * COUNTERBORE_R**2 * COUNTERBORE_DEPTH
-    bore = math.pi * (PIVOT_BORE_DIA / 2.0) ** 2 * (COUNTERBORE_FLOOR_X - TENON_X0)
-    # The relief turns a right triangle of legs c out of the shoulder at the
-    # tenon OD, its centroid c/3 above it: pi c^2 (r + c/3).
-    relief = math.pi * TENON_ROOT_RELIEF**2 * (TENON_R + TENON_ROOT_RELIEF / 3.0)
-    # Pappus: add revolved spandrel volume for both inside-corner fillets
-    # (45-deg tenon root relief corner and 90-deg counterbore floor corner).
-    diagonal = 1.0 / math.sqrt(2.0)
-    corners = 0.0
-    for corner, along in (
-        (_ROOT_CORNER, ((-1.0, 0.0), (-diagonal, diagonal))),
-        ((COUNTERBORE_FLOOR_X, COUNTERBORE_R), ((1.0, 0.0), (0.0, -1.0))),
-    ):
-        area, centroid_y = _spandrel(corner, along, INSIDE_CORNER_R_MAX)
-        corners += 2.0 * math.pi * area * centroid_y
-    return grip + tenon - relief - counterbore - bore + corners
+    bore = math.pi * (PIVOT_BORE_DIA / 2.0) ** 2 * (COUNTERBORE_FLOOR_X - NOSE_X)
+    # Pappus: add the revolved spandrel of the counterbore's floor round.
+    area, centroid_y = _spandrel(
+        (COUNTERBORE_FLOOR_X, COUNTERBORE_R),
+        ((1.0, 0.0), (0.0, -1.0)),
+        INSIDE_CORNER_R_MAX,
+    )
+    corner = 2.0 * math.pi * area * centroid_y
+    return grip - counterbore - bore + corner
 
 
 V_HANDLE = _nominal_volume()
@@ -206,16 +171,13 @@ def _make_driven(adapter, dimension_id: str, label: str) -> None:
         raise RuntimeError(f"{label}: dimension did not become driven")
 
 
-# The two R.012 MAX inside corners as solved: the counterbore's floor round
-# turns 90 degrees and the tenon root 135 degrees, into the relief's corner.
-INSIDE_CORNER_ARC_LENGTHS = tuple(
-    sorted((INSIDE_CORNER_R_MAX * math.pi / 2.0, ROOT_ARC_LENGTH))
-)
+# The R.012 MAX floor round as solved: a quarter turn from the wall to the floor.
+FLOOR_ROUND_ARC_LENGTH = INSIDE_CORNER_R_MAX * math.pi / 2.0
 
 
-def _check_root_arc_sweep(adapter) -> None:
-    """Read the rebuilt HandleProfile's inside-corner arcs back and require the
-    floor round's quarter and the tenon root's 135-degree sweep."""
+def _check_floor_arc_sweep(adapter) -> None:
+    """Read the rebuilt HandleProfile's inside-corner arc back and require the
+    floor round's quarter (not its 270-degree complement)."""
     part = _early_bound(adapter.currentModel, "IPartDoc")
     feature = _early_bound(part.FeatureByName("HandleProfile"), "IFeature")
     sketch = _early_bound(feature.GetSpecificFeature2(), "ISketch")
@@ -228,16 +190,14 @@ def _check_root_arc_sweep(adapter) -> None:
         radius = float(arc.GetRadius()) * 1000.0
         if math.isclose(radius, INSIDE_CORNER_R_MAX, abs_tol=1e-6):
             lengths.append(float(segment.GetLength()) * 1000.0)
-    lengths.sort()
-    if len(lengths) != 2 or not all(
-        math.isclose(got, want, abs_tol=1e-4)
-        for got, want in zip(lengths, INSIDE_CORNER_ARC_LENGTHS, strict=True)
+    if len(lengths) != 1 or not math.isclose(
+        lengths[0], FLOOR_ROUND_ARC_LENGTH, abs_tol=1e-4
     ):
         raise RuntimeError(
             f"HandleProfile R{INSIDE_CORNER_R_MAX:g} arcs are {lengths} long, not the "
-            f"floor round's and tenon root's {list(INSIDE_CORNER_ARC_LENGTHS)}"
+            f"floor round's {FLOOR_ROUND_ARC_LENGTH}"
         )
-    _telemetry.success(f"inside-corner arc sweeps read back: {lengths}")
+    _telemetry.success(f"floor-round arc sweep read back: {lengths}")
 
 
 def _inside_corner_max_limit(adapter, dimension_name: str) -> None:
@@ -278,10 +238,8 @@ def build(adapter) -> dict[str, str]:
 
     # Editable globals (mm suffixes required in this inch document).
     for name, value in (
-        ("FerruleLength", FERRULE_LENGTH),
-        ("TenonLength", TENON_LENGTH),
-        ("TenonDia", TENON_DIA),
-        ("ShoulderR", SHOULDER_R),
+        ("RingLength", NOSE_X),
+        ("NoseDia", NOSE_DIA),
         ("WaistX", WAIST_X),
         ("WaistDia", 2.0 * WAIST_R),
         ("InflectionX", INFLECTION[0]),
@@ -289,28 +247,24 @@ def build(adapter) -> dict[str, str]:
         ("PeakDia", 2.0 * PEAK_R),
         ("CrestDia", CREST_DIA),
         ("EndRoundR", END_ROUND_R),
-        ("WoodLength", WOOD_LENGTH),
+        ("NoseToFloor", NOSE_TO_FLOOR),
         ("CounterboreDia", COUNTERBORE_DIA),
         ("CounterboreDepth", COUNTERBORE_DEPTH),
         ("PivotBoreDia", PIVOT_BORE_DIA),
         ("InsideCornerR", INSIDE_CORNER_R_MAX),
-        ("TenonRootRelief", TENON_ROOT_RELIEF),
     ):
         set_global(adapter, name, f"{value}mm")
 
     drive_jobs: list[tuple[str, str]] = []
 
     bore_r = PIVOT_BORE_DIA / 2.0
-    tenon_corner = (TENON_X0, TENON_R)
-    shoulder_pt = (SHOULDER_X, SHOULDER_R)
+    nose_pt = (NOSE_X, NOSE_R)
     waist_pt = (WAIST_X, WAIST_R)
     peak_pt = (PEAK_X, PEAK_R)
     oak_end_pt = (OAK_END_X, COUNTERBORE_R)
     crest_pt = (OAK_END_X, END_ROUND_CENTER[1])
-    # The two inside corners, each an arc of INSIDE_CORNER_R_MAX tangent to its
-    # faces: the tenon root turns from the tenon OD into the shoulder relief
-    # (owner ruling 2026-10-24, #1900), the counterbore's floor corner from its
-    # wall into its floor.
+    # The counterbore's floor corner, an arc of INSIDE_CORNER_R_MAX tangent to
+    # its wall and its floor.
     corner_r = INSIDE_CORNER_R_MAX
     floor_round_start = (COUNTERBORE_FLOOR_X + corner_r, COUNTERBORE_R)
     floor_round_end = (COUNTERBORE_FLOOR_X, COUNTERBORE_R - corner_r)
@@ -324,25 +278,12 @@ def build(adapter) -> dict[str, str]:
         "add_centerline axis",
         adapter.add_centerline(0.0, 0.0, COUNTERBORE_FLOOR_X, 0.0),
     )
-    # Tenon: end face (from the reamed bore) -> OD, running on behind the
-    # shoulder face -> the root round -> the 45-degree relief back out to the
-    # shoulder face -> the shoulder up to the ferrule's OD.
-    tenon_end, tenon_top = add_line_chain(
-        adapter, [(TENON_X0, bore_r), tenon_corner, ROOT_ON_TENON], close=False
-    )
+    # The nose face, from the drilled hole up to the nose OD.
+    (nose_face,) = add_line_chain(adapter, [(NOSE_X, bore_r), nose_pt], close=False)
     # add_arc sweeps CCW from start to end; each is ordered so the sweep is the
     # minor arc on the silhouette side.  Concave arcs (centre above) run left
     # to right under their centre; convex ones (centre below) right to left.
-    tenon_root = check(
-        "tenon root arc",
-        adapter.add_arc(*ROOT_CENTER, *ROOT_ON_TENON, *ROOT_ON_RELIEF),
-    )
-    relief, shoulder = add_line_chain(
-        adapter, [ROOT_ON_RELIEF, RELIEF_TOP, shoulder_pt], close=False
-    )
-    flare = check(
-        "flare arc", adapter.add_arc(*FLARE_CENTER, *shoulder_pt, *waist_pt)
-    )
+    flare = check("flare arc", adapter.add_arc(*FLARE_CENTER, *nose_pt, *waist_pt))
     s_concave = check(
         "S-curve concave arc",
         adapter.add_arc(*S_CONCAVE_CENTER, *waist_pt, *INFLECTION),
@@ -355,10 +296,9 @@ def build(adapter) -> dict[str, str]:
     end_round = check(
         "end round arc", adapter.add_arc(*END_ROUND_CENTER, *crest_pt, *DOME_END)
     )
-    # Crest -> flat oak end face -> counterbore wall -> the floor round ->
-    # counterbore floor -> the reamed bore back to the tenon end face: the
-    # bore is part of the revolve, so its diameter prints on the section with
-    # the rest.
+    # Crest -> flat oak butt -> counterbore wall -> the floor round ->
+    # counterbore floor -> the drilled hole back to the nose face: the hole is
+    # part of the revolve, so its diameter prints on the section with the rest.
     oak_end_face, counterbore_wall = add_line_chain(
         adapter, [crest_pt, oak_end_pt, floor_round_start], close=False
     )
@@ -370,7 +310,7 @@ def build(adapter) -> dict[str, str]:
     )
     counterbore_floor, bore_wall = add_line_chain(
         adapter,
-        [floor_round_end, (COUNTERBORE_FLOOR_X, bore_r), (TENON_X0, bore_r)],
+        [floor_round_end, (COUNTERBORE_FLOOR_X, bore_r), (NOSE_X, bore_r)],
         close=False,
     )
     set_sketch_direct_db(adapter, False)
@@ -390,13 +330,11 @@ def build(adapter) -> dict[str, str]:
         ),
     )
     for label, entity, relation in (
-        ("tenon end", tenon_end, "vertical"),
-        ("tenon OD", tenon_top, "horizontal"),
-        ("tenon shoulder", shoulder, "vertical"),
-        ("oak end face", oak_end_face, "vertical"),
+        ("nose face", nose_face, "vertical"),
+        ("oak butt face", oak_end_face, "vertical"),
         ("counterbore wall", counterbore_wall, "horizontal"),
         ("counterbore floor", counterbore_floor, "vertical"),
-        ("reamed bore", bore_wall, "horizontal"),
+        ("drilled hole", bore_wall, "horizontal"),
     ):
         check(
             f"{label} {relation}",
@@ -413,8 +351,9 @@ def build(adapter) -> dict[str, str]:
             adapter.add_sketch_constraint(f"{arc}.center", point, "vertical_points"),
         )
     # Dimensions in creation order; SketchDims renames them by that order.
-    # The tangencies fix these four radii: each is made while the sketch is
-    # still free (so it never over-defines) and turned driven at once, a
+    # The tangencies fix these four radii, and the nose-to-floor length and
+    # the counterbore depth fix the oak overall: each is made while the sketch
+    # is still free (so it never over-defines) and turned driven at once, a
     # reference the drawing parenthesizes.
     for arc, radius, name in (
         (flare, FLARE_R, "FlareR"),
@@ -428,76 +367,42 @@ def build(adapter) -> dict[str, str]:
         )
         _make_driven(adapter, reference, name)
         profile.record(name)
+    overall = dimension_between(
+        adapter,
+        f"{nose_face}.end",
+        f"{counterbore_wall}.start",
+        "horizontal_distance",
+        OVERALL_LENGTH,
+        "oak overall from the nose face",
+    )
+    _make_driven(adapter, overall, "OverallLength")
+    profile.record("OverallLength")
     dimension_between(
         adapter,
-        f"{tenon_end}.start",
+        f"{nose_face}.start",
         "origin",
         "horizontal_distance",
-        TENON_X0,
-        "tenon end from the arm face",
+        NOSE_X,
+        "nose face from the arm face",
     )
-    profile.record("TenonStart", '"FerruleLength" - "TenonLength"')
+    profile.record("NoseStart", '"RingLength"')
     add_diametric_linear_dimension(
         adapter,
         centerline,
         bore_wall,
-        ((TENON_X0 + COUNTERBORE_FLOOR_X) / 2.0, bore_r + 3.0),
+        ((NOSE_X + COUNTERBORE_FLOOR_X) / 2.0, bore_r + 3.0),
         "PivotBoreDia",
     )
     profile.record("PivotBoreDia", '"PivotBoreDia"')
-    # To the shoulder face, where the relief leaves it: the tenon OD runs on
-    # behind the face to the root round in the relief.
-    dimension_between(
-        adapter,
-        f"{tenon_end}.end",
-        f"{shoulder}.start",
-        "horizontal_distance",
-        TENON_LENGTH,
-        "tenon length",
-    )
-    profile.record("TenonLength", '"TenonLength"')
-    # The root relief's leg on the shoulder face, up from the tenon OD at the
-    # tenon end's corner, so the dimension stands off the part's left end; the
-    # relief line's run to the root round holds it at 45 degrees.
-    dimension_between(
-        adapter,
-        f"{tenon_end}.end",
-        f"{relief}.end",
-        "vertical_distance",
-        TENON_ROOT_RELIEF,
-        "tenon root relief leg",
-    )
-    profile.record("TenonRootRelief", '"TenonRootRelief"')
-    dimension_between(
-        adapter,
-        f"{relief}.start",
-        f"{relief}.end",
-        "horizontal_distance",
-        RELIEF_RUN,
-        "tenon root relief run",
-    )
-    profile.record("TenonRootReliefRun", _RELIEF_RUN_EXPR)
-    # To the tenon end face's corner, not the OD line: the drawing hangs the
-    # diameter's shelf on the side its text stands from the measured point, so
-    # the fitted tenon's long callout can run right, into the sheet.
     add_diametric_linear_dimension(
         adapter,
         centerline,
-        f"{tenon_end}.end",
-        ((TENON_X0 + SHOULDER_X) / 2.0, TENON_R + 4.0),
-        "TenonDia",
+        f"{nose_face}.end",
+        (NOSE_X - 1.0, NOSE_R + 4.0),
+        "NoseDia",
     )
-    profile.record("TenonDia", '"TenonDia"')
-    add_diametric_linear_dimension(
-        adapter,
-        centerline,
-        f"{shoulder}.end",
-        (SHOULDER_X - 1.0, SHOULDER_R + 4.0),
-        "ShoulderDia",
-    )
-    profile.record("ShoulderDia", '"ShoulderR" * 2')
-    # The stations print from the tenon end face, the one faced end.
-    station = '"FerruleLength" + "TenonLength"'
+    profile.record("NoseDia", '"NoseDia"')
+    # The stations print from the nose face.
     for point, x, name, knob in (
         (f"{flare}.end", WAIST_X, "WaistStation", '"WaistX"'),
         (f"{s_concave}.end", INFLECTION[0], "InflectionStation", '"InflectionX"'),
@@ -505,13 +410,13 @@ def build(adapter) -> dict[str, str]:
     ):
         dimension_between(
             adapter,
-            f"{tenon_end}.end",
+            f"{nose_face}.end",
             point,
             "horizontal_distance",
-            x - TENON_X0,
-            f"{name} from the tenon end",
+            x - NOSE_X,
+            f"{name} from the nose face",
         )
-        profile.record(name, f"{knob} - {station}")
+        profile.record(name, f'{knob} - "RingLength"')
     for point, x, radius, name in (
         (f"{flare}.end", WAIST_X, WAIST_R, "WaistDia"),
         (f"{s_convex}.start", PEAK_X, PEAK_R, "PeakDia"),
@@ -550,31 +455,24 @@ def build(adapter) -> dict[str, str]:
         adapter.add_sketch_dimension(end_round, None, "radial", END_ROUND_R),
     )
     profile.record("EndRoundR", '"EndRoundR"')
-    # The inside corners at their single limit, both from the one knob.
-    for arc, name, label in (
-        (tenon_root, "TenonRootRadius", "tenon root radius"),
-        (floor_round, "CounterboreFloorRadius", "counterbore floor radius"),
-    ):
-        check(
-            label,
-            adapter.add_sketch_dimension(
-                arc, None, "radial", INSIDE_CORNER_R_MAX
-            ),
-        )
-        profile.record(name, '"InsideCornerR"')
-    # The oak overall, tenon end face to the oak's end at the counterbore
-    # mouth.
+    check(
+        "counterbore floor radius",
+        adapter.add_sketch_dimension(floor_round, None, "radial", INSIDE_CORNER_R_MAX),
+    )
+    profile.record("CounterboreFloorRadius", '"InsideCornerR"')
+    # Nose face to the counterbore floor below the floor round: the end
+    # play's printed length on this part.
     dimension_between(
         adapter,
-        f"{tenon_end}.end",
-        f"{counterbore_wall}.start",
+        f"{nose_face}.end",
+        f"{counterbore_floor}.start",
         "horizontal_distance",
-        OAK_END_X - TENON_X0,
-        "oak overall from the tenon end",
+        NOSE_TO_FLOOR,
+        "nose face to the counterbore floor",
     )
-    profile.record("OverallLength", '"TenonLength" + "WoodLength"')
-    # From the oak end to the floor below the floor round, the wall line
-    # stopping short of the floor by the round.
+    profile.record("NoseToFloor", '"NoseToFloor"')
+    # From the oak butt to the floor, the wall line stopping short of the
+    # floor by the round.
     dimension_between(
         adapter,
         f"{counterbore_wall}.start",
@@ -598,8 +496,6 @@ def build(adapter) -> dict[str, str]:
         (s_convex, dome, "swell"),
         (dome, end_round, "end round"),
         (end_round, oak_end_face, "end round crest"),
-        (tenon_top, tenon_root, "tenon root on the tenon OD"),
-        (tenon_root, relief, "tenon root on the relief"),
         (counterbore_wall, floor_round, "floor round on the counterbore wall"),
         (floor_round, counterbore_floor, "floor round on the counterbore floor"),
     ):
@@ -630,30 +526,19 @@ def build(adapter) -> dict[str, str]:
     volume_check(
         adapter, "driven crank handle (equations neutral)", V_HANDLE, 0.002 * V_HANDLE
     )
-    # Verify root arc sweep (135 deg vs 225 deg complement is within 0.2%
-    # volume tolerance; codjiflo on PR #1989).
-    _check_root_arc_sweep(adapter)
+    _check_floor_arc_sweep(adapter)
 
     # Named central axis for assembly mates (M6).
     name_bore_axis(adapter, "Front Plane", 0.0, "Top Plane", 0.0, "handle axis")
 
-    # Model-owned drawing tolerances and precision (drawing-simplicity-policy.md):
-    # TenonRootRelief carries its band; bore, tenon, and counterbore print as
-    # fit references; both inside corners use single MAX limits.
-    set_dimension_symmetric_tolerance(
-        adapter,
-        "HandleProfile",
-        "TenonRootRelief",
-        TENON_ROOT_RELIEF_TOL,
-        places=3,
-        display_unit=UNIT,
-    )
+    # Model-owned drawing precision (drawing-simplicity-policy.md): the floor
+    # corner uses its single MAX limit; every other size prints the title
+    # block's row its places select.
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
     apply_drawing_precision(adapter, DRAWING_PRECISION)
-    for name in ("TenonRootRadius", "CounterboreFloorRadius"):
-        _inside_corner_max_limit(adapter, name)
+    _inside_corner_max_limit(adapter, "CounterboreFloorRadius")
 
     apply_material(adapter, MATERIAL)
     # ch11 pp.20-21 and ch30 plates: ebonized (satin black) wood grip.

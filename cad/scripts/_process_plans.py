@@ -73,6 +73,25 @@ def plan_path(stem: str) -> Path:
     return PROCESS_ROOT / stem / "plan.toml"
 
 
+# The partial prechips turning config a plan whose material is wood renders
+# with (owner ruling 2026-12-02, placeholder-traveler question 41, option a:
+# a twist drill may run past 10 diameters in wood only).
+WOOD_TURNING_CONFIG = PROCESS_ROOT / "wood-turning.toml"
+
+
+def turning_config(stem: str, root: Path | None = None) -> Path | None:
+    """``WOOD_TURNING_CONFIG`` when the stem's plan names a wood
+    ``material_key`` (one the shop's ``[cutting_fluids.wood]`` lists), else
+    None: prechips' packaged limits."""
+    root = PROCESS_ROOT if root is None else Path(root)
+    plan = tomllib.loads((root / stem / "plan.toml").read_text(encoding="utf-8"))
+    material = plan.get("material_key")
+    if material is None:
+        return None
+    wood = load_shop(root / "shop")["cutting_fluids"]["wood"]["materials"]
+    return root / WOOD_TURNING_CONFIG.name if material in wood else None
+
+
 def family_parts(stem: str, root: Path | None = None) -> dict[str, str]:
     """A family plan's parts: the id its ``[[parts]]`` gives each, to the
     registry stem whose feature manifest it binds

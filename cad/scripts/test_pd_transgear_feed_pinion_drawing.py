@@ -89,10 +89,10 @@ def test_part_authors_every_callout_on_a_marked_dimension() -> None:
     assert callouts.HUB.SET_SCREW_NUMBER in below["FlatToAxis"]
     assert "FlatEnd" not in below
     assert below["OutsideDia"] == callouts.MESH_CALLOUT == "SEE GEAR DATA"
-    # The span's band still controls (it sets the cutter's radial setting
-    # limits): its callout names the matched fit and links the block's row.
-    assert below["ToothSpan"] == callouts.SPAN_CALLOUT
-    assert "MATCHED FIT" in callouts.SPAN_CALLOUT and "SEE GEAR DATA" in callouts.SPAN_CALLOUT
+    # The span prints as a reference in GEAR DATA (owner ruling Q45 c): no
+    # span dimension, no span callout.
+    assert "ToothSpan" not in below
+    assert not hasattr(callouts, "SPAN_CALLOUT")
     assert spec.PIN_NUMBER not in below["OverallLength"]
     assert spec.HUB_NUMBER in below["OverallLength"]
     # The disc cluster stack is named once, on the overall (r8 review, rule
@@ -101,9 +101,14 @@ def test_part_authors_every_callout_on_a_marked_dimension() -> None:
     assert STACK_NAME not in below["FaceWidth"]
     for name in ("FaceWidth", "OverallLength"):
         assert "FACED" not in below[name], name
-    # Rule 7: size and process rows, then at most two rows of words.
+    # Rule 7: size and process rows, then at most two rows of words; a
+    # SEE NOTE link to a numbered note is not a row of words.
     for name, text in below.items():
-        words = [row for row in text.split("\n") if row != callouts.BORE_PROCESS_CALLOUT]
+        words = [
+            row
+            for row in text.split("\n")
+            if row != callouts.BORE_PROCESS_CALLOUT and not row.startswith("SEE NOTE ")
+        ]
         assert len(words) <= 2, name
     # The boss is made to fit: its size prints REF, parenthesised by the
     # prefix and suffix lanes the part authors.
@@ -382,8 +387,9 @@ def test_cutter_stations_are_native_banded_model_dimensions() -> None:
         assert value not in spec.DRAWING_NOTES, value
     # A shop note states requirements only: the cutter is method.  The
     # tooth-edge exception is flagged at the teeth by a leader (rule 7), so
-    # the loose block keeps only the wall.
-    assert lines == [spec.FLAT_WALL_NOTE]
+    # the block keeps only the wall, numbered; the flat's callout links it.
+    assert lines == [f"1. {spec.FLAT_WALL_NOTE}"]
+    assert callouts.FLAT_CALLOUT.splitlines()[-1] == "SEE NOTE 1"
     assert max(len(line) for line in lines) <= 70
     # Short names, printed under the value, so the text stands left of VIEW
     # C's rear face; the rack's number prints where its width is covered.
@@ -512,13 +518,13 @@ def test_walls_meet_the_target_worst_case() -> None:
         if entry["id"] == "RV-04"
     )
     assert "the worst wall is .0730" in reason
-    assert "D-FLAT WALL TO BORE .072 MIN." in spec.DRAWING_NOTES.splitlines()
+    assert "1. D-FLAT WALL TO BORE .072 MIN." in spec.DRAWING_NOTES.splitlines()
     assert spec.FLAT_WALL_PRINTED <= spec.FLAT_WALL_WORST
     assert spec.FLAT_WALL_WORST - spec.FLAT_WALL_PRINTED < 0.001 * 25.4
     printed = re.search(r"(\d*\.\d+) MIN", spec.FLAT_WALL_NOTE)
     assert printed is not None
     assert float(printed.group(1)) * 25.4 == pytest.approx(spec.FLAT_WALL_PRINTED)
-    assert spec.FLAT_WALL_NOTE in spec.DRAWING_NOTES.splitlines()
+    assert f"{spec.FLAT_WALL_NOTE_NUMBER}. {spec.FLAT_WALL_NOTE}" in spec.DRAWING_NOTES.splitlines()
 
 
 def test_sheet_text_names_the_right_parts() -> None:
@@ -635,7 +641,6 @@ _NOMINAL = {
     "OverallLength": spec.OVERALL_LENGTH,
     "FullDepth": spec.FULL_DEPTH,
     "CutterRunout": spec.CUTTER_RUNOUT_MAX,
-    "ToothSpan": spec.SPAN_NOMINAL,
 }
 _DEVIATIONS = {
     "OutsideDia": spec.OUTSIDE_DIA_DEVIATIONS,
@@ -673,13 +678,7 @@ def _printed_text(name: str) -> str:
         value = lanes[callouts.TEXT_PREFIX].replace("<MOD-DIAM>", "\u00d8") + value
     elif name.endswith("Dia"):
         value = f"\u00d8{value}"
-    if name == "ToothSpan":
-        lower, upper = spec.SPAN_LIMITS
-        rows = [
-            f"{spec.SPAN_PREFIX}{_inch(upper, spec.SPAN_PLACES)}",
-            _inch(lower, spec.SPAN_PLACES),
-        ]
-    elif name in ("RootDia", "FullDepth"):
+    if name in ("RootDia", "FullDepth"):
         rows = [f"{value} min."]
     elif name == "FlatEnd":
         rows = [value, _inch(spec.FLAT_END_MIN, spec.FLAT_END_PLACES)]
@@ -1049,18 +1048,6 @@ def test_finish_leader_climbs_clear_of_its_own_text() -> None:
     assert ink_left > drawing.SHEET_INNER_BORDER[0]
 
 
-def test_finish_leader_stays_above_the_span_extension_lines() -> None:
-    """Stack6 review: the finish leader, landing at -135°, crossed the
-    two-tooth span's upper extension line. That line runs along the lower-left
-    diagonal, 2.7 mm above-left of the bore centre (stack6 render). Both
-    leader ends must stand farther above-left of that diagonal."""
-    cx, cy = drawing.FRONT_CENTER
-    sx, sy = drawing.FINISH_SYMBOL
-    for x, y in ((sx + _FINISH_SHOULDER_DX, sy), drawing.FINISH_ATTACH):
-        # Signed distance above-left of the 45° line through the centre.
-        assert ((y - cy) - (x - cx)) / math.sqrt(2.0) > 0.0027 + 0.001
-
-
 def test_finite_gear_data_and_model_consume_one_tooth_system() -> None:
     from _gear_fit_limits import gear_tip_band_mm
 
@@ -1092,17 +1079,29 @@ def test_finite_gear_data_and_model_consume_one_tooth_system() -> None:
         ("MATES WITH", f"FEED RACK {callouts.RACK_NUMBER}"),
     ):
         assert f"{label}:  {value}" in drawing.GEAR_DATA_NOTE
-    # The span prints once, on the end view with its limits.
-    for limit in spec.SPAN_LIMITS:
-        assert _inch(limit, spec.SPAN_PLACES) not in drawing.GEAR_DATA_NOTE
-    # The span band's fit route (rule 4): MHA-PD-00 sets the mesh depth to the
+    # The depth of cut is the controlled tooth size (owner ruling 2026-12-02,
+    # Q51 B: .0680-.0700 below the nominal tip, the table's milled row); the
+    # span prints as a reference in parentheses (Q45 c).
+    assert spec.DEPTH_LIMITS == pytest.approx((0.0680 * 25.4, 0.0700 * 25.4))
+    assert spec.DEPTH_LIMITS[1] - spec.DEPTH_LIMITS[0] == pytest.approx(0.002 * 25.4)
+    rows = drawing.GEAR_DATA_NOTE.splitlines()
+    assert "DEPTH OF CUT:  .0680 TO .0700" in rows
+    assert "   BELOW THE \u00d8.4528 TIP" in rows
+    assert "SPAN OVER 2 TEETH:  " in rows
+    assert (
+        f"   ({_inch(spec.SPAN_LIMITS[0], spec.SPAN_PLACES)} TO "
+        f"{_inch(spec.SPAN_LIMITS[1], spec.SPAN_PLACES)})" in rows
+    )
+    assert "LIMITS SHOWN" not in drawing.GEAR_DATA_NOTE
+    assert "MATCHED" not in drawing.GEAR_DATA_NOTE
+    # The mesh's acceptance (rule 4): MHA-PD-00 sets the mesh depth to the
     # actual teeth at the step the row cites and accepts it on function, so
     # neither sheet prints a backlash window for it (#2416, owner direction
     # 2026-11-11); the mesh check's band stays the builder's design proof.
     import pd_paper_drive_assembly_steps as steps
 
     label, value = drawing.GEAR_DATA_ROWS[-1]
-    assert label == "SPAN MATCHED FIT"
+    assert label == "MESH"
     assert "SET AT ASSY" in value
     assert drawing.MESH_SET_STEP == steps.step_ref("hanger-meshed")
     assert value.endswith(drawing.MESH_SET_STEP)
@@ -1128,7 +1127,10 @@ def test_tangent_span_is_real_supported_flank_inspection() -> None:
     assert spec.SPAN_NOMINAL == spec.STOCK_PROFILE.tangent_span_mm(spec.SPAN_TEETH)
     assert spec.SPAN_NOMINAL + spec.SPAN_BAND[1] == pytest.approx(lower)
     assert spec.SPAN_NOMINAL + spec.SPAN_BAND[0] == pytest.approx(upper)
+    # The model keeps the reference window as the native span's limits; the
+    # sheet does not import it (owner ruling Q45 c).
     assert spec.SPAN_TOL_TYPE == 3
+    assert "SpanProfile" not in spec.DRAWING_DIMENSIONS
     assert "BISECTOR" not in spec.DRAWING_NOTES  # method, not requirement
     assert part.author_span is stock_native.author_span
     assert part.apply_span_limits is stock_native.apply_span_limits

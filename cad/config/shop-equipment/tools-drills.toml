@@ -274,7 +274,7 @@ note = "quotes-2026-11-17-rev3.xlsx Drills 7/16: owned in 115-pc index (quality 
 [tools.drill-27-64]
 kind = "drill"
 status = "on_hand"
-note = "The 27/64 of the owned 115-piece index (1/16-1/2 by 64ths, as the 13/32 and 7/16 above); its shank is the winding mandrel of MHA-DT-27 dt-crank-pin-ring (cad/process/dt_crank_pin_ring/plan.toml), never cut with."
+note = "The 27/64 of the owned 115-piece index (1/16-1/2 by 64ths, as the 13/32 and 7/16 above); its shank is the winding mandrel of MHA-DT-27 dt-crank-pin-ring (cad/process/dt_crank_pin_ring/plan.toml), and it is the pre-drill for the .4385 reamer in cad/process/dt_crankshaft/plan.toml, cad/process/pd_transgear_arm_plate/plan.toml and cad/process/dt_cone_pivot_post/plan.toml (cutting wears the flutes, not the shank the mandrel uses)."
 
 [tools.drill-2]
 kind = "drill"
@@ -324,6 +324,16 @@ purchase = "MSC 63725519, Cleveland C08618 #51 (.0670) HSS 118 deg taper-length 
 kind = "drill"
 status = "to_order"
 note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-FR-02 #51 DRILL 2X Ø.067 THRU FROM REAM POINT. fr_top_frame_spec.py: a jobber #51 falls short; Cleveland HSS taper length, MSC 63725519."
+
+[tools.drill-m-taper-length]
+make = "Qualtech"
+sku = "DWDTLM"
+source = "https://drillsandcutters.com/m-hss-taper-length-drill-bit/"
+purchase = "DrillsandCutters.com DWDTLM, Qualtech M (.2950) HSS 118 deg taper-length drill, black oxide, 4 in flute, 6-3/8 in overall, $12.08, in stock (read live 2026-12-02)."
+kind = "drill"
+status = "to_order"
+note = "Not owned: to buy (owner ruling 2026-12-02 (Pedro), Q31 A). MHA-DT-05 2X Ø.295 (M) DRILL THRU ALL: 3.49 in from the counterbore floor through the 3.73 post, past the reach of the index's jobber M (drill-m)."
+cite = ["DrillsandCutters.com, Qualtech DWDTLM (read 2026-12-02): M HSS taper length, 4 in flute, 6-3/8 in overall, $12.08: https://drillsandcutters.com/m-hss-taper-length-drill-bit/", "Owner ruling 2026-12-02 (Pedro), Q31 A (relayed by PlaceholderTravelers3891): taper-length letter M drill, to_order"]
 
 [tools.spot-drill-carbide-1-8]
 make = "Titan USA"

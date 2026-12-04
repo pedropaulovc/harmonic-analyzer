@@ -443,13 +443,6 @@ DRAWINGS: tuple[DrawingSpec, ...] = (
         layout=DrawingLayout.LANDSCAPE,
     ),
     DrawingSpec(
-        name="dt_crank_handle_butt_cup",
-        part="dt_crank_handle_butt_cup",
-        artifact_stem="dt-crank-handle-butt-cup",
-        script_name="draw_dt_crank_handle_butt_cup.py",
-        layout=DrawingLayout.LANDSCAPE,
-    ),
-    DrawingSpec(
         name="sm_vn_boss_hook",
         part="sm_vn_boss_hook",
         artifact_stem="sm-vn-boss-hook",

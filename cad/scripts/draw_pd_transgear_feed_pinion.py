@@ -5,8 +5,7 @@ outside in the section's direction, VIEW E on the nose and an isometric at
 3:1 (the section takes B: A names the bore datum). The end view looks at the
 rear face (*Back), the third-angle left view of the section, whose rear face
 stands left (the 2026-10-27 ENFORCE review: a nose view there broke the
-projection). It carries the genuine native two-tooth span, finish, datum A
-and VIEW C's viewing arrow; VIEW D, named by an arrow on VIEW C, carries the
+projection). It carries the finish, datum A and VIEW C's viewing arrow; VIEW D, named by an arrow on VIEW C, carries the
 toothspace inspection callout on a full-depth flank and the root's MIN
 across two gap floors; VIEW C carries the cutter's full-depth station and
 run-out limit from the floor of the gap facing it; VIEW E, named by an
@@ -17,8 +16,8 @@ parts read like the lathe)) and the step face (the disc hub's seat) square to
 the bore, all imported natively from the part with the places, bands and
 callout text the part authored (``pd_transgear_feed_pinion_spec``,
 ``pd_transgear_feed_pinion_callouts``).  The GEAR DATA block is the
-drawing's own note: its span row cites the MHA-PD-00 step that sets the
-mesh.  The oil hole is drilled through the seated hub into the bore at
+drawing's own note: it prints the depth of cut, the two-tooth span as a
+reference, and its mesh row cites the MHA-PD-00 step that sets the mesh.  The oil hole is drilled through the seated hub into the bore at
 assembly, so the section carries only its drill note; its station belongs
 to the hub's sheet.  Decimal-inch sheet (#290); the model
 keeps its millimetre nominals.  Views C, D and E print at the sheet's 3:1, so
@@ -108,6 +107,186 @@ from pd_transgear_feed_pinion_spec import (
     TOOTH_EDGE_NOTE,
     WHOLE_DEPTH,
 )
+import pd_transgear_feed_pinion_spec as _spec
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import limits
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md), in
+# the model frame: the sleeve's axis +Z, z = 0 the rear face, the step onto
+# the boss at z = FACE_WIDTH, the nose at z = OVERALL_LENGTH, the D-flat on
+# -Y. The teeth are B-spline flanks no selector names, so the gear data the
+# traveler cuts and checks to rides on the tip cylinder. The Ø.043 set-screw
+# hole is match-drilled at assembly (MHA-PD-00) and is not declared: no
+# traveler op cuts it.
+_P = DRAWING_PRECISION_BY_NAME
+_PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
+_FIT = (_spec.FACE_WIDTH_BAND, -_spec.FACE_WIDTH_BAND)
+_NOSE = (_spec.OVERALL_LENGTH_BAND, -_spec.OVERALL_LENGTH_BAND)
+
+part_metadata(
+    model_sources=("FACE_WIDTH", "OVERALL_LENGTH", "OUTSIDE_DIA", "BOSS_DIA", "BORE_DIA"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "rear_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("__frame__",)),
+        "outward": ([0.0, 0.0, -1.0], ("__frame__",)),
+    },
+)
+requirement(
+    "step_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), FACE_WIDTH),),
+    requirements=("station", "perpendicularity", "root_radius_max"),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": FACE_WIDTH}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "station": (
+            limits(FACE_WIDTH, _P["FaceWidth"], _FIT, unit=_spec.UNIT),
+            ("FACE_WIDTH", "FACE_WIDTH_BAND", *_PRINT),
+        ),
+        "station_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        "station_from": ("rear_face", ("FACE_WIDTH",)),
+        "perpendicularity": (
+            _spec.STEP_FACE_PERPENDICULARITY,
+            ("STEP_FACE_PERPENDICULARITY",),
+        ),
+        "perpendicularity_to": ("bore", ("BORE_DATUM",)),
+        "root_radius_max": (_spec.BOSS_ROOT_RADIUS_MAX, ("BOSS_ROOT_RADIUS_MAX",)),
+    },
+    precision={"station": _P["FaceWidth"], "root_radius_max": _P["BossRootRadius"]},
+)
+requirement(
+    "nose_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), OVERALL_LENGTH),),
+    requirements=("station",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": OVERALL_LENGTH}, ("OVERALL_LENGTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "station": (
+            limits(OVERALL_LENGTH, _P["OverallLength"], _NOSE, unit=_spec.UNIT),
+            ("OVERALL_LENGTH", "OVERALL_LENGTH_BAND", *_PRINT),
+        ),
+        "station_nominal": (OVERALL_LENGTH, ("OVERALL_LENGTH",)),
+        "station_from": ("rear_face", ("OVERALL_LENGTH",)),
+    },
+    precision={"station": _P["OverallLength"]},
+)
+requirement(
+    "tips",
+    kind="outside_cylinder",
+    faces=(CylinderFace(OUTSIDE_DIA),),
+    requirements=(
+        "dia", "plunge", "runout_max", "full_depth_min", "cutter_runout_max", "root_dia_min_mm",
+    ),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia": (
+            limits(OUTSIDE_DIA, _P["OutsideDia"], _spec.OUTSIDE_DIA_BAND, unit=_spec.UNIT),
+            ("OUTSIDE_DIA", "OUTSIDE_DIA_BAND", *_PRINT),
+        ),
+        "nominal_dia": (OUTSIDE_DIA, ("OUTSIDE_DIA",)),
+        "length_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        # Gear data: the controlled depth of cut below the nominal tip circle
+        # (cut to number), the base tangent span over ``span_teeth`` teeth as
+        # its reference (REF), and the tooth-space runout to the bore over
+        # the gauge pin.
+        "plunge": (list(_spec.DEPTH_LIMITS), ("DEPTH_LIMITS",)),
+        "span_ref": (list(_spec.SPAN_LIMITS), ("SPAN_LIMITS",)),
+        "span_teeth": (_spec.SPAN_TEETH, ("SPAN_TEETH",)),
+        "runout_max": (_spec.TOOTH_SPACE_RUNOUT_TIR_MM, ("TOOTH_SPACE_RUNOUT_TIR_MM",)),
+        "runout_pin_dia_mm": (TOOTHSPACE_GAUGE_DIA_MM, ("TOOTHSPACE_GAUGE_DIA_MM",)),
+        "teeth": (TEETH, ("TEETH",)),
+        "cutter_dp": (DIAMETRAL_PITCH, ("DIAMETRAL_PITCH",)),
+        "cutter_number": (CUTTER_NUMBER, ("CUTTER_NUMBER",)),
+        "cutter_dia_max_mm": (_spec.CUTTER_DIA_MAX, ("CUTTER_DIA_MAX",)),
+        "plunge_ref_mm": (WHOLE_DEPTH, ("WHOLE_DEPTH",)),
+        "root_dia_min_mm": (_spec.ROOT_DIA_MIN, ("ROOT_DIA_MIN",)),
+        # The spaces stand at full depth this far from the rear face at
+        # least; the cutter's run-out on the boss ends by ``cutter_runout_max``.
+        "full_depth_min": (_spec.FULL_DEPTH_MIN, ("FULL_DEPTH_MIN",)),
+        "cutter_runout_max": (CUTTER_RUNOUT_MAX, ("CUTTER_RUNOUT_MAX",)),
+    },
+    precision={
+        "dia": _P["OutsideDia"],
+        "plunge": _spec.DEPTH_PLACES,
+        "full_depth_min": _P["FullDepth"],
+        "cutter_runout_max": _P["CutterRunout"],
+        "root_dia_min_mm": _P["RootDia"],
+    },
+)
+# (Ø.313) is a reference: the boss is turned to the MHA-PD-17 hub's bore, so
+# it exports the one reference size; its analysis band stays in the spec.
+requirement(
+    "boss",
+    kind="outside_cylinder",
+    faces=(CylinderFace(BOSS_DIA),),
+    requirements=("dia_ref",),
+    fields={
+        "at": ([0.0, 0.0, FACE_WIDTH], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia_ref": (BOSS_DIA, ("BOSS_DIA", *_PRINT)),
+        "length_nominal": (OVERALL_LENGTH - FACE_WIDTH, ("OVERALL_LENGTH", "FACE_WIDTH")),
+        "fit_to": (HUB_NUMBER, ("HUB_NUMBER",)),
+    },
+    precision={"dia_ref": _P["BossDia"]},
+)
+# Ø.126 REAM THRU prints no band (MHA-PD-23 is turned to this bore);
+# ``dia`` is the analysis band, what the reamer is taken to cut.
+requirement(
+    "bore",
+    kind="hole",
+    faces=(CylinderFace(BORE_DIA),),
+    requirements=("dia", "thru", "finish_ra"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia": (
+            limits(BORE_DIA, _P["BoreDia"], _spec.BORE_DIA_BAND, unit=_spec.UNIT),
+            ("BORE_DIA", "BORE_DIA_BAND", *_PRINT),
+        ),
+        "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
+        "thru": (True, (("pd_transgear_feed_pinion_callouts", "BORE_CALLOUT"),)),
+        "process": ("ream", (("pd_transgear_feed_pinion_callouts", "BORE_CALLOUT"),)),
+        "datum": (BORE_DATUM, ("BORE_DATUM",)),
+        # The drawing's Ra 63 on the running bore.
+        "finish_ra": (_spec.MACHINED_UM, ("SURFACE_FINISHES",)),
+    },
+    precision={"dia": _P["BoreDia"], "finish_ra": 1},
+)
+# The D-flat on -Y, from the nose back to its end wall; the cutter's corner
+# radius is free between the end wall's printed limits.
+requirement(
+    "flat",
+    kind="flat",
+    faces=(PlanarFace((0.0, -1.0, 0.0), _spec.FLAT_TO_AXIS),),
+    requirements=("to_axis", "end_station", "wall_min"),
+    fields={
+        "normal": ([0.0, -1.0, 0.0], ("__frame__",)),
+        "span": ([_spec.FLAT_END_STATION, OVERALL_LENGTH], ("FLAT_END_STATION", "OVERALL_LENGTH")),
+        "to_axis": (
+            limits(_spec.FLAT_TO_AXIS, _P["FlatToAxis"], _spec.FLAT_TO_AXIS_BAND, unit=_spec.UNIT),
+            ("FLAT_TO_AXIS", "FLAT_TO_AXIS_BAND", *_PRINT),
+        ),
+        "to_axis_nominal": (_spec.FLAT_TO_AXIS, ("FLAT_TO_AXIS",)),
+        "depth_ref_mm": (_spec.FLAT_DEPTH, ("FLAT_DEPTH",)),
+        "end_station": (
+            [_spec.FLAT_END_MIN, _spec.FLAT_END_STATION],
+            ("FLAT_END_MIN", "FLAT_END_STATION"),
+        ),
+        "end_station_from": ("rear_face", ("FLAT_END_STATION",)),
+        "wall_min": (_spec.FLAT_WALL_PRINTED, ("FLAT_WALL_PRINTED",)),
+    },
+    precision={"to_axis": _P["FlatToAxis"], "end_station": _P["FlatEnd"], "wall_min": 3},
+)
 
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
 
@@ -133,8 +312,8 @@ FRONT_CENTER = (0.080, 0.160)
 RIGHT_CENTER = (0.230, 0.160)
 # The isometric (94 x 88 mm at 3:1) stands upper right, clear of the title
 # block and right of the oil-hole note, high enough that VIEW E's distance
-# text passes under it.
-ISO_CENTER = (0.367, 0.221)
+# text, with its SEE NOTE row, passes under it.
+ISO_CENTER = (0.367, 0.229)
 # The toothspace pin seats on the straight pass's full-depth flank at the
 # REAR face (TOOTH_SPACE_INSPECTION_END_MM).  The nose view once used as the
 # end view looked at the step face, where the cutter's run-out leaves only
@@ -188,8 +367,7 @@ def _side_x(z_mm: float) -> float:
     return RIGHT_CENTER[0] + (z_mm - OVERALL_LENGTH / 2.0) * VIEW_SCALE[0] / 1000.0
 
 
-# The end view is pictorial and carries its center mark, the bore finish
-# and the two-tooth span (its rack mate under its limits).
+# The end view is pictorial and carries its center mark and the bore finish.
 # On the section, the tip and boss diameters print inline on the axis,
 # between their own extension lines and off the part (the crank hub's and
 # the disc hub's layout): the tip left of the rear face, where its witness
@@ -209,10 +387,10 @@ def _side_x(z_mm: float) -> float:
 # have an edge (2026-10-24 ENFORCE review): the root prints on the rear-face
 # view, where the full-depth gaps show their floors, and the cutter's
 # full-depth station and run-out limit (R9-67) on an outside view in the
-# section's direction, from the floor of the gap that faces it.  The span's
-# text stands 2.5 mm higher than with one callout row, so its matched-fit
-# row clears the toothspace control below (round 2).
-FRONT_KEEP: dict[str, tuple[float, float]] = {"ToothSpan": (FRONT_CENTER[0], 0.1145)}
+# section's direction, from the floor of the gap that faces it.  The
+# two-tooth span is a reference in the GEAR DATA block (owner ruling Q45 c),
+# so the end view imports no dimension.
+FRONT_KEEP: dict[str, tuple[float, float]] = {}
 _SIDE_TOP = RIGHT_CENTER[1] + HALF_OD
 _SIDE_BOTTOM = RIGHT_CENTER[1] - HALF_OD
 _REAR_X = _side_x(0.0)
@@ -252,13 +430,15 @@ RIGHT_KEEP: dict[str, tuple[float, float]] = {
     "FaceWidth": (_left_of(_REAR_X, _FACE_WIDTH_TEXT_WIDTH), _SIDE_BOTTOM - 0.0099),
     "FlatEnd": (_left_of(_REAR_X, _FLAT_END_TEXT_WIDTH), _SIDE_BOTTOM - 0.0278),
     "OverallLength": (RIGHT_CENTER[0], _SIDE_BOTTOM - 0.0452),
-    # The boss's root at the step (the hub spigot's seat), R.004 max.: above
-    # the step, centred 4 mm right of it and 25 mm over the gear's top, left
-    # of the oil hole note's leader, so its leader drops near-vertically to
-    # the corner right of the step face, wholly right of the step frame's
-    # leader (machinist review r1 of 9d8cd0ce: at +9 mm / +20 mm it ran
-    # through the frame's datum cell and across its leader).
-    "BossRootRadius": (_side_x(FACE_WIDTH) + 0.004, _SIDE_TOP + 0.025),
+    # The boss's root at the step (the hub spigot's seat), R.004 max.: the
+    # text's right end stands about 7 mm right of the step, 17 mm over the
+    # gear's top, above the step frame, so its leader leaves that end and
+    # drops to the root corner from the upper right, wholly right of the
+    # step face and of the frame's leader, and left of the oil hole note's
+    # leader (drawing review of ph-pd-decl-1202: centred 4 mm right of the
+    # step, its leader left the text's left end and crossed the frame's
+    # leader at the step's outer corner).
+    "BossRootRadius": (_side_x(FACE_WIDTH) - 0.0055, _SIDE_TOP + 0.0195),
 }
 
 # VIEW C: the *Left view looks along +X, the section's direction of sight,
@@ -435,7 +615,7 @@ NOSE_CAPTION = f"VIEW {NOSE_VIEW_LETTER}"
 NOSE_CENTER = (0.292, 0.2105)
 NOSE_TEXT_AIR = 0.004
 NOSE_KEEP: dict[str, tuple[float, float]] = {
-    "FlatToAxis": (NOSE_CENTER[0] + HALF_OD + NOSE_TEXT_AIR, NOSE_CENTER[1] - 0.0287)
+    "FlatToAxis": (NOSE_CENTER[0] + HALF_OD + NOSE_TEXT_AIR, NOSE_CENTER[1] - 0.0250)
 }
 # The caption hangs REAR_CAPTION_GAP_M under the view's measured outline (the
 # tips plus 6.25 mm, 187.0 mm bottom in leaf 20261113T084309Z), as the rear
@@ -494,15 +674,16 @@ NOTE_HEIGHT = 0.0025
 _BORE_SHEET_RADIUS = BORE_DIA * VIEW_SCALE[0] / 2000.0
 # The finite-form data block uses the upper-left lane.  It is the drawing's
 # own note (draw_pd_transgear_knob_shaft's pattern), not a part property: its
-# span row cites the MHA-PD-00 step that sets the mesh, and a part property
+# mesh row cites the MHA-PD-00 step that sets the mesh, and a part property
 # would re-key the part on every renumbering of that sequence.  What a
-# machinist needs to cut and check the teeth (Main ruling 2026-10-10); the
-# span prints on the end view with its limits, not again here.  The span's
-# .0008 band is matched to the rack at assembly: MHA-PD-00 sets the feed mesh
-# depth with the arm and accepts it on function, so the row states that
-# acceptance in words, names the step and prints no backlash window (owner
-# direction 2026-11-11, #2416; rule 4 wants the acceptance on the part, codjiflo
-# P2 on e690ffe).
+# machinist needs to cut and check the teeth (Main ruling 2026-10-10): the
+# depth of cut is cut to number (owner ruling 2026-12-02 (Pedro), Q51 B,
+# .0680-.0700 below the nominal tip circle, the table's milled row); the
+# two-tooth span prints as a reference in parentheses (Q45 c).  MHA-PD-00
+# sets the feed mesh depth with the arm and accepts it on function, so the
+# mesh row states that acceptance in words, names the step and prints no
+# backlash window (owner direction 2026-11-11, #2416; rule 4 wants the
+# acceptance on the part, codjiflo P2 on e690ffe).
 GEAR_DATA_XY = (0.016, 0.262)
 GEAR_DATA_CHAR_HEIGHT = 0.0025
 MESH_SET_STEP = assembly_steps.step_ref("hanger-meshed")
@@ -513,10 +694,21 @@ GEAR_DATA_ROWS = (
     ("PITCH DIAMETER (REF)", inch_text(PITCH_DIA, 4)),
     ("WHOLE DEPTH (REF)", inch_text(WHOLE_DEPTH, 4)),
     ("CUTTER", f"#{CUTTER_NUMBER}, {CUTTER_TOOTH_RANGE[0]}-{CUTTER_TOOTH_RANGE[1]}T"),
-    ("MATES WITH", f"FEED RACK {callouts.RACK_NUMBER}"),
-    # Three short lines keep the block left of the bore's callout.
+    # Short lines keep the block left of the bore's callout.
     (
-        "SPAN MATCHED FIT",
+        "DEPTH OF CUT",
+        f"{inch_text(_spec.DEPTH_LIMITS[0], _spec.DEPTH_PLACES)} TO "
+        f"{inch_text(_spec.DEPTH_LIMITS[1], _spec.DEPTH_PLACES)}\n"
+        f"   BELOW THE \u00d8{inch_text(OUTSIDE_DIA, 4)} TIP",
+    ),
+    (
+        f"SPAN OVER {_spec.SPAN_TEETH} TEETH",
+        f"\n   ({inch_text(_spec.SPAN_LIMITS[0], _spec.SPAN_PLACES)} TO "
+        f"{inch_text(_spec.SPAN_LIMITS[1], _spec.SPAN_PLACES)})",
+    ),
+    ("MATES WITH", f"FEED RACK {callouts.RACK_NUMBER}"),
+    (
+        "MESH",
         "RUNS ON MATE WITH NO\n"
         "   TIGHT SPOT OR SKIPPED TOOTH,\n"
         f"   SET AT ASSY PER {MESH_SET_STEP}",
@@ -581,14 +773,15 @@ FINISH_CHAR_HEIGHT = 0.0025
 # The step face (the disc hub's seat) shows edge-on in the section where the
 # cut passes through the tooth on +Y: the pick lands mid-face between the
 # boss and the tip.  The frame stands above the section, left of the step
-# and of the oil-hole note's leader, clear of the bore's shelf; its right
-# end stops short of the step so the boss root's R.004 max. leader drops
-# past it to the corner.
+# and under the R.004 max. text, clear of the bore's shelf; its right end
+# stops about 8 mm short of the step, so its leader's shoulder ends just
+# short of the step face and the leader drops steeply onto the face, while
+# the root's R.004 max. leader comes down right of the face.
 STEP_FACE_EDGE = (
     _side_x(FACE_WIDTH),
     RIGHT_CENTER[1] + (BOSS_DIA + OUTSIDE_DIA) / 4.0 * VIEW_SCALE[0] / 1000.0,
 )
-STEP_FRAME = (_side_x(FACE_WIDTH) - 0.042, _SIDE_TOP + 0.012)
+STEP_FRAME = (_side_x(FACE_WIDTH) - 0.0347, _SIDE_TOP + 0.0135)
 
 
 @_telemetry.traced("drawing.planar_centerline", label_param="label")

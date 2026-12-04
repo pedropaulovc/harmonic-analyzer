@@ -1,30 +1,27 @@
 r"""Create the curated machinist drawing for the crank handle.
 
-A turned, ebonized oak pear grip (book ch. 11).  User ruling 2026-09-29: the
-brass ferrule MHA-DT-34 and the steel butt cup MHA-DT-35 are separate parts, so
-this sheet prints only the oak -- a tenon for the ferrule at the crank end, a
-flared waist, an S-curve swell to the maximum, and a domed butt whose end
-round crests on a flat oak end round the cup bonded into its counterbore
+A turned, ebonized oak pear grip (book ch. 11).  Owner ruling 2026-12-02
+(Q40 B, simplified custom handle): one piece of oak turned in one chucking,
+no tenon -- the nose at Ø.50 bears on the loose brass ring MHA-DT-34, a 3/16
+hole runs through for the MHA-DT-32 shoulder, and the butt is counterbored
+for that screw's head, the bright disc.  A flared waist, an S-curve swell to
+the maximum and a domed butt whose end round crests on the flat oak end
 (user rulings 2026-09-30, concept v4).
 
 The sheet is plain (user ruling 2026-09-29): no datums, feature-control frames
 or basic dimensions, and no general notes (MHA-DT-08 machinist review of
 2026-10-18).  The longitudinal section A-A, taken on the end view's vertical
 centre line, is the handle's length view (drawing-guidelines.md rule 11
-(turned parts read like the lathe)): the profile, the reamed bore and the
-counterbore all sketch on the Front plane the section lies in, so nearly every
-size prints there.  The stations stack above it in a baseline from the tenon
-end face, with the tangency-fixed radii as references beneath them; the
+(turned parts read like the lathe)): the profile, the drilled hole and the
+counterbore all sketch on the Front plane the section lies in, so every size
+prints there.  The stations stack above it in a baseline from the nose face,
+with the tangency-fixed radii as references beneath them; the nose-to-floor
+length, which sets the handle's end play, runs inside the open hole; the
 diameters are dimensioned across their own cut, their text on shelves clear of
-the section; the fitted tenon and counterbore carry their mates and clearances
-as callouts, and the counterbore's floor corner its R.012 MAX single limit with
-the cup that seats on it.  The tenon root's relief cut into the ferrule
-shoulder (owner ruling 2026-10-24, #1900) prints in detail B, an 8:1 native
-detail of the section: the 45-degree relief's band with the ferrule it serves
-and the root's R.012 MAX, each on its own leader (MHA-DT-08 machinist review of
-3de09b959: at 4:1 the two crowded one tiny corner).  The end view stands on
-the section's axis and carries the cutting plane.  The sheet prints decimal
-inch (#290, ``drawing_unit: in``).
+the section; the counterbore's floor corner carries its R.012 MAX single limit
+with the head that seats on it.  The end view stands on the section's axis
+and carries the cutting plane.  The sheet prints decimal inch (#290,
+``drawing_unit: in``).
 
 Run with SolidWorks open::
 
@@ -38,17 +35,14 @@ import math
 import sys
 from typing import Any
 
-from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.solidworks.drawing import (
-    add_note,
     auto_center_marks,
     dimension_name,
     place_view,
-    view_name,
 )
 
 from _check import check
-from _com import _early_bound, _read_member
+from _com import _early_bound
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -64,15 +58,20 @@ from _drawing_dimensions import (
     set_reference_dimension,
 )
 from _drawing_notes import add_property_linked_note
-from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sections import create_section_view
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _gtol_torus import TorusFace
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
+from _printed_limits import drilled_limits, limits
 from _section_axis import create_section_axis_centerline, position_section_caption
 from _session import run_build
 import _telemetry
+import dt_crank_handle_spec as spec
 from dt_crank_handle_spec import (
     COUNTERBORE_DEPTH,
     COUNTERBORE_FLOOR_X,
@@ -84,31 +83,23 @@ from dt_crank_handle_spec import (
     INFLECTION,
     INSIDE_CORNER_R_MAX,
     INSIDE_CORNER_R_TOL_TYPE,
+    NOSE_X,
     OAK_END_X,
     PEAK_X,
+    PIVOT_BORE_DIA,
     REFERENCE_DIMENSIONS,
     REFERENCE_RADII,
     S_CONCAVE_CENTER,
     S_CONVEX_CENTER,
     S_CONVEX_R,
-    SHOULDER_R,
-    SHOULDER_X,
     TANGENT_POINT_DIAMETERS,
-    TENON_R,
-    TENON_ROOT_RELIEF,
-    TENON_ROOT_ROUND_REACH,
-    TENON_X0,
     WAIST_X,
     UNIT,
 )
 from dt_crank_handle_notes import (
-    COUNTERBORE_CALLOUT,
     COUNTERBORE_FLOOR_CALLOUT,
+    NOSE_TO_FLOOR_CALLOUT,
     PIVOT_BORE_CALLOUT,
-    SHEET_NOTES,
-    TENON_CALLOUT,
-    TENON_ROOT_CALLOUT,
-    TENON_ROOT_RELIEF_CALLOUT,
 )
 
 
@@ -127,26 +118,220 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
+# The traveler's requirements (cad/process/dt_crank_handle): the model frame
+# is the revolve's, X along the axis from the MHA-DT-10 arm face, the nose
+# face at NOSE_X; every station prints from that face.
+_P = DRAWING_PRECISION_BY_NAME
+_NOTES = "dt_crank_handle_notes"
+
+
+def _xx(value: float, name: str) -> list[float]:
+    """``value``'s printed limits at the places the sheet prints ``name`` at."""
+    return limits(value, _P[name], unit=UNIT)
+
+
+part_metadata(
+    model_sources=("NOSE_X", "WAIST_X", "PEAK_X", "COUNTERBORE_FLOOR_X", "OAK_END_X"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+# The nose face, bearing on the loose MHA-DT-34 ring: the stations' origin;
+# its diameter at .XX is the edge where the flare starts.
+requirement(
+    "nose_end",
+    kind="face",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), -NOSE_X),),
+    requirements=("plane", "dia"),
+    fields={
+        "plane": ({"frame": "model", "axis": "x", "value": NOSE_X}, ("NOSE_X",)),
+        "outward": ([-1.0, 0.0, 0.0], ("NOSE_X",)),
+        "dia": (_xx(spec.NOSE_DIA, "NoseDia"), ("NOSE_DIA", "UNIT")),
+        "dia_nominal": (spec.NOSE_DIA, ("NOSE_DIA",)),
+        "bears_on": (spec.RING_NUMBER, ("RING_NUMBER",)),
+        "wall_min": (spec.NOSE_WALL_MIN, ("NOSE_WALL_MIN",)),
+    },
+    precision={"dia": _P["NoseDia"]},
+)
+# The grip's profile: the flare to the waist, the S-curve to the swell and
+# the dome to the end round; the stations from the nose face and the
+# diameters at .XX, the tangency-fixed radii and the tangent point's diameter
+# references.  The faces named are the profile's tori with their tube
+# centres off the axis (the S-curve's convex arc and the dome turn about
+# centres below it); the corners at the swell bound the part across the axis.
+requirement(
+    "grip",
+    kind="profile",
+    faces=(
+        TorusFace(spec.WAIST_R + spec.FLARE_R, spec.FLARE_R, (WAIST_X, 0.0, 0.0)),
+        TorusFace(spec.WAIST_R + spec.S_CONCAVE_R, spec.S_CONCAVE_R, (WAIST_X, 0.0, 0.0)),
+        TorusFace(spec.END_ROUND_CY, spec.END_ROUND_R, (spec.END_ROUND_CX, 0.0, 0.0)),
+    ),
+    requirements=(
+        "waist_station",
+        "waist_dia",
+        "inflection_station",
+        "peak_station",
+        "peak_dia",
+        "crest_dia",
+        "end_round_r",
+    ),
+    fields={
+        "axis": ([1.0, 0.0, 0.0], ("NOSE_X",)),
+        "station_from": ("nose_end", ("NOSE_X",)),
+        "corners": (
+            [
+                [PEAK_X, spec.PEAK_R, 0.0],
+                [PEAK_X, -spec.PEAK_R, 0.0],
+                [PEAK_X, 0.0, spec.PEAK_R],
+                [PEAK_X, 0.0, -spec.PEAK_R],
+            ],
+            ("PEAK_X", "PEAK_R"),
+        ),
+        "waist_station": (_xx(WAIST_X - NOSE_X, "WaistStation"), ("WAIST_X", "NOSE_X", "UNIT")),
+        "waist_station_nominal": (WAIST_X - NOSE_X, ("WAIST_X", "NOSE_X")),
+        "waist_dia": (_xx(2.0 * spec.WAIST_R, "WaistDia"), ("WAIST_R", "UNIT")),
+        "waist_dia_nominal": (2.0 * spec.WAIST_R, ("WAIST_R",)),
+        "waist_wall_min": (spec.WAIST_WALL_MIN, ("WAIST_WALL_MIN",)),
+        "inflection_station": (
+            _xx(spec.INFLECTION_X - NOSE_X, "InflectionStation"),
+            ("INFLECTION_X", "NOSE_X", "UNIT"),
+        ),
+        "inflection_station_nominal": (spec.INFLECTION_X - NOSE_X, ("INFLECTION_X", "NOSE_X")),
+        "inflection_dia_ref": (2.0 * INFLECTION[1], ("INFLECTION", "TANGENT_POINT_DIAMETERS")),
+        "peak_station": (_xx(PEAK_X - NOSE_X, "PeakStation"), ("PEAK_X", "NOSE_X", "UNIT")),
+        "peak_station_nominal": (PEAK_X - NOSE_X, ("PEAK_X", "NOSE_X")),
+        "peak_dia": (_xx(HANDLE_MAX_DIA, "PeakDia"), ("HANDLE_MAX_DIA", "UNIT")),
+        "peak_dia_nominal": (HANDLE_MAX_DIA, ("HANDLE_MAX_DIA",)),
+        "crest_dia": (_xx(spec.CREST_DIA, "CrestDia"), ("CREST_DIA", "UNIT")),
+        "crest_dia_nominal": (spec.CREST_DIA, ("CREST_DIA",)),
+        "end_round_r": (_xx(spec.END_ROUND_R, "EndRoundR"), ("END_ROUND_R", "UNIT")),
+        "end_round_r_nominal": (spec.END_ROUND_R, ("END_ROUND_R",)),
+        "flare_r_ref": (spec.FLARE_R, ("FLARE_R", "REFERENCE_RADII")),
+        "s_concave_r_ref": (spec.S_CONCAVE_R, ("S_CONCAVE_R", "REFERENCE_RADII")),
+        "s_convex_r_ref": (S_CONVEX_R, ("S_CONVEX_R", "REFERENCE_RADII")),
+        "dome_r_ref": (spec.DOME_R, ("DOME_R", "REFERENCE_RADII")),
+        "flare_center": (list(FLARE_CENTER), ("FLARE_CENTER",)),
+        "s_concave_center": (list(S_CONCAVE_CENTER), ("S_CONCAVE_CENTER",)),
+        "s_convex_center": (list(S_CONVEX_CENTER), ("S_CONVEX_CENTER",)),
+        "dome_center": (list(spec.DOME_CENTER), ("DOME_CENTER",)),
+        "end_round_center": (list(END_ROUND_CENTER), ("END_ROUND_CENTER",)),
+        "dome_end": (list(spec.DOME_END), ("DOME_END",)),
+    },
+    precision={
+        "waist_station": _P["WaistStation"],
+        "waist_dia": _P["WaistDia"],
+        "inflection_station": _P["InflectionStation"],
+        "peak_station": _P["PeakStation"],
+        "peak_dia": _P["PeakDia"],
+        "crest_dia": _P["CrestDia"],
+        "end_round_r": _P["EndRoundR"],
+    },
+)
+# The oak's butt end, flat round the counterbore: the overall from the nose
+# face, a reference (the nose-to-floor length and the depth print).
+requirement(
+    "butt_end",
+    kind="face",
+    faces=(PlanarFace((1.0, 0.0, 0.0), OAK_END_X),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "x", "value": OAK_END_X}, ("OAK_END_X",)),
+        "outward": ([1.0, 0.0, 0.0], ("OAK_END_X",)),
+        "station": (spec.OVERALL_LENGTH, ("OVERALL_LENGTH", "REFERENCE_DIMENSIONS")),
+        "station_from": ("nose_end", ("NOSE_X",)),
+    },
+)
+# The counterbore the MHA-DT-32 head sits in: diameter and depth at .XX; the
+# floor corner's single limit.
+requirement(
+    "counterbore",
+    kind="counterbore",
+    faces=(CylinderFace(spec.COUNTERBORE_DIA),),
+    requirements=("dia", "depth", "corner_radius_max"),
+    fields={
+        "axis": ([-1.0, 0.0, 0.0], ("COUNTERBORE_DIA",)),
+        "at": ([OAK_END_X, 0.0, 0.0], ("OAK_END_X",)),
+        "dia": (_xx(spec.COUNTERBORE_DIA, "CounterboreDia"), ("COUNTERBORE_DIA", "UNIT")),
+        "dia_nominal": (spec.COUNTERBORE_DIA, ("COUNTERBORE_DIA",)),
+        "depth": (_xx(COUNTERBORE_DEPTH, "CounterboreDepth"), ("COUNTERBORE_DEPTH", "UNIT")),
+        "depth_nominal": (COUNTERBORE_DEPTH, ("COUNTERBORE_DEPTH",)),
+        "corner_radius_max": (
+            INSIDE_CORNER_R_MAX,
+            ("INSIDE_CORNER_R_MAX", "INSIDE_CORNER_R_TOL_TYPE"),
+        ),
+        "wall_min": (spec.BUTT_WALL_MIN, ("BUTT_WALL_MIN",)),
+    },
+    precision={
+        "dia": _P["CounterboreDia"],
+        "depth": _P["CounterboreDepth"],
+        "corner_radius_max": _P["CounterboreFloorRadius"],
+    },
+)
+# The counterbore's floor, the MHA-DT-32 head's seat: it stands the
+# nose-to-floor length from the nose face at .XXX (it sets the end play).
+requirement(
+    "head_seat",
+    kind="face",
+    faces=(PlanarFace((1.0, 0.0, 0.0), COUNTERBORE_FLOOR_X),),
+    requirements=("plane", "station"),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "x", "value": COUNTERBORE_FLOOR_X},
+            ("COUNTERBORE_FLOOR_X",),
+        ),
+        "outward": ([1.0, 0.0, 0.0], ("COUNTERBORE_FLOOR_X",)),
+        "station": (
+            limits(spec.NOSE_TO_FLOOR, _P["NoseToFloor"], unit=UNIT),
+            ("NOSE_TO_FLOOR", "NOSE_TO_FLOOR_PLACES", "UNIT", (_NOTES, "NOSE_TO_FLOOR_CALLOUT")),
+        ),
+        "station_nominal": (spec.NOSE_TO_FLOOR, ("NOSE_TO_FLOOR",)),
+        "station_from": ("nose_end", ("NOSE_X",)),
+        "seats": (spec.SCREW_NUMBER, ("SCREW_NUMBER", (_NOTES, "COUNTERBORE_FLOOR_CALLOUT"))),
+    },
+    precision={"station": _P["NoseToFloor"]},
+)
+# The pivot hole: the 3/16 drill's, at DRILLED HOLES, drilled from the
+# counterbore's floor through the nose.
+requirement(
+    "pivot_bore",
+    kind="hole",
+    faces=(CylinderFace(spec.PIVOT_BORE_DIA),),
+    requirements=("dia", "thru"),
+    fields={
+        "axis": ([-1.0, 0.0, 0.0], ("PIVOT_BORE_DIA",)),
+        "at": ([COUNTERBORE_FLOOR_X, 0.0, 0.0], ("COUNTERBORE_FLOOR_X",)),
+        "span": ([NOSE_X, COUNTERBORE_FLOOR_X], ("NOSE_X", "COUNTERBORE_FLOOR_X")),
+        "dia": (
+            drilled_limits(spec.PIVOT_BORE_DIA, _P["PivotBoreDia"], unit=UNIT),
+            ("PIVOT_BORE_DIA", "PIVOT_BORE_BAND", "UNIT"),
+        ),
+        "nominal_dia": (spec.PIVOT_BORE_DIA, ("PIVOT_BORE_DIA",)),
+        "thru": (True, ((_NOTES, "PIVOT_BORE_CALLOUT"),)),
+        "process": ("drill", ((_NOTES, "PIVOT_BORE_CALLOUT"),)),
+        "drill": (spec.PIVOT_BORE_DRILL, ("PIVOT_BORE_DRILL", (_NOTES, "PIVOT_BORE_CALLOUT"))),
+        "eccentricity_max": (spec.BORE_ECCENTRICITY, ("BORE_ECCENTRICITY",)),
+    },
+    precision={"dia": _P["PivotBoreDia"]},
+)
+
 # 4:1 gives the five-arc profile room for its stations, diameters and radii:
 # the section reads 224 x 84 on the sheet.
 SHEET_SCALE = (4.0, 1.0)
 VIEW_SCALE = (4, 1)
 _S = SHEET_SCALE[0] / 1000.0
 
-# Section lays the handle axis horizontal (tenon left, butt right, matching
-# MHA-DT-35), centred on the oak extent; end view shares the axis height. The
-# axis sits low enough that the S-curve concave centre falls below the station
-# rows so its radius line crosses none of them.
-FRONT_BBOX_CX = (TENON_X0 + OAK_END_X) / 2.0
+# Section lays the handle axis horizontal (nose left, butt right), centred on
+# the oak extent; end view shares the axis height. The axis sits low enough
+# that the S-curve concave centre falls below the station rows so its radius
+# line crosses none of them.
+FRONT_BBOX_CX = (NOSE_X + OAK_END_X) / 2.0
 FRONT_CENTER = (0.162, 0.130)
 RIGHT_CENTER = (0.362, FRONT_CENTER[1])
-# Lower-left stack (under the tenon callout): numbered notes at y=0.062,
-# section caption at y=0.041, iso note at y=0.026. The 1:1 isometric sits
-# right of the notes, under the reamed-bore block and left of the title block.
+# Lower-left stack: section caption at y=0.041, iso note at y=0.026. The 1:1
+# isometric sits right of them, under the drilled hole's block and left of
+# the title block.
 ISO_CENTER = (0.172, 0.036)
 ISO_NOTE_POS = (0.016, 0.026)
 CAPTION_XY = (0.045, 0.041)
-NOTES_XY = (0.016, 0.062)
 
 END_R = HANDLE_MAX_DIA * _S / 2.0
 
@@ -172,8 +357,8 @@ def _on_radius(
     )
 
 
-# Rows above the section, the stations in a baseline from the tenon end face,
-# shortest nearest: the two that end left of the waist below the S-curve's
+# Rows above the section, the stations in a baseline from the nose face,
+# shortest nearest: the one that ends at the waist below the S-curve's
 # concave centre, the three that run past it above it; the counterbore depth
 # from the oak end on the second row.
 _ROW = (0.195, 0.205, 0.242, 0.250, 0.258)
@@ -181,129 +366,68 @@ _ROW = (0.195, 0.205, 0.242, 0.250, 0.258)
 _SHELF = 0.0015
 _BELOW = 0.098
 _CALLOUT_ROW = 0.080
-# Fitted tenon's four-row block sits below the shoulder/waist shelves
-# (y=0.0951) and above the numbered notes so "(Ø.299)" clears the shelves.
-_TENON_CALLOUT_ROW = 0.078
+# The nose-to-floor length runs under the section, below the swell, its
+# extension lines down from the nose face and the counterbore floor, its text
+# left of the drilled hole's so the hole's leader stops above its line.
+_UNDER_SWELL_Y = _front_y(-HANDLE_MAX_DIA / 2.0)
+# Its line prints about 5 mm under the text: kept 5 mm over the title block.
+_LENGTH_ROW = _UNDER_SWELL_Y - 0.013
 FRONT_KEEP = {
-    "TenonLength": (_front_x((TENON_X0 + SHOULDER_X) / 2.0), _ROW[0]),
-    "WaistStation": (_front_x((TENON_X0 + WAIST_X) / 2.0), _ROW[1]),
-    "InflectionStation": (_front_x((TENON_X0 + INFLECTION[0]) / 2.0), _ROW[2]),
-    "PeakStation": (_front_x((TENON_X0 + PEAK_X) / 2.0), _ROW[3]),
+    "WaistStation": (_front_x((NOSE_X + WAIST_X) / 2.0), _ROW[0]),
+    "InflectionStation": (_front_x((NOSE_X + INFLECTION[0]) / 2.0), _ROW[2]),
+    "PeakStation": (_front_x((NOSE_X + PEAK_X) / 2.0), _ROW[3]),
     "OverallLength": (_front_x(FRONT_BBOX_CX), _ROW[4]),
     "CounterboreDepth": (_front_x(OAK_END_X - COUNTERBORE_DEPTH / 2.0), _ROW[1]),
+    "NoseToFloor": (_front_x(NOSE_X) + 0.040, _LENGTH_ROW),
     # Radii sit between station extension lines below the rows: convex arcs
     # outside, concave arcs between centre and arc. SConvexR at 105 deg clears
     # the inflection extension line and the counterbore floor block.
     "FlareR": _on_radius(FLARE_CENTER, 5.3, 245.0),
     "SConcaveR": _on_radius(S_CONCAVE_CENTER, 15.5, 285.0),
     "SConvexR": _on_radius(S_CONVEX_CENTER, S_CONVEX_R + 5.0, 105.0),
-    # Left-side keep keeps R77.3 clear of the oak-end extension line and the
-    # end-round callout.
-    "DomeR": (_front_x(OAK_END_X) - 0.0125, 0.185),
+    # Left-side keep keeps the dome radius clear of the counterbore depth's
+    # extension lines and the end-round callout.
+    "DomeR": (_front_x(OAK_END_X) - 0.030, 0.185),
     "EndRoundR": _on_radius(END_ROUND_CENTER, 8.1, 42.5),
-    # Diameters across their own cut: shoulder and waist shelves under the
-    # section; tenon and counterbore callouts below, above the title block;
-    # reamed bore lower still between them, clear of the swell.
-    "ShoulderDia": (_front_x(SHOULDER_X) + _SHELF, _BELOW),
+    # Diameters across their own cut: the nose's left of the nose face, its
+    # shelf running left; the waist's shelf under the section; the
+    # counterbore's below it, above the title block; the drilled hole's under
+    # the swell's left flank, clear of the swell and above the nose-to-floor
+    # line.
+    "NoseDia": (_front_x(NOSE_X) - 0.004, _BELOW),
     "WaistDia": (_front_x(WAIST_X) + _SHELF, _BELOW),
-    # InflectionDia "(Ø12.6)" sits 7 mm below the waist row so it clears the
-    # dropping swell outline and stays right of the tenon block.
+    # InflectionDia sits 7 mm below the waist row so it clears the dropping
+    # swell outline.
     "InflectionDia": (_front_x(INFLECTION[0]) + _SHELF, _BELOW - 0.007),
-    "TenonDia": (_front_x(TENON_X0) + 4.0 * _SHELF, _TENON_CALLOUT_ROW),
-    # Reamed bore's five-row block sits below the tangent-point shelf, right of
-    # the isometric, with its leader shoulder ~6 mm left of the title block.
-    "PivotBoreDia": (0.146, 0.068),
+    "PivotBoreDia": (_front_x(PEAK_X) - 0.035, _UNDER_SWELL_Y - 0.007),
     "CounterboreDia": (
         _front_x(OAK_END_X - COUNTERBORE_DEPTH) + 0.0055,
         _CALLOUT_ROW + 0.0015,
     ),
-    # The swell's diameter reads above the section, clear of the bore's
-    # callout, beside the 40.0 station's extension line.
+    # The swell's diameter reads above the section, beside the swell
+    # station's extension line.
     "PeakDia": (_front_x(PEAK_X) + 2.0 * _SHELF, 0.225),
-    # Crest line at x=0.299 clears the fitted bore text on the left and the end
-    # view outline on the right.
+    # Crest line clears the counterbore text on the left and the end view
+    # outline on the right.
     "CrestDia": (_front_x(OAK_END_X) + 0.025, 0.165),
     # Counterbore floor corner block sits up-left over the swell's left flank,
-    # clear of the swell-diameter line and the depth extension line. At 149 deg
-    # from the arc centre its leader lands directly on the upper-left arc.
-    "CounterboreFloorRadius": (_front_x(COUNTERBORE_FLOOR_X) - 0.0605, 0.1877),
+    # left of the swell station's extension line, its leader entering the oak
+    # under the swell's top and landing on the corner's upper-left quarter
+    # (about 160 deg from the arc centre).
+    "CounterboreFloorRadius": (_front_x(COUNTERBORE_FLOOR_X) - 0.085, 0.1852),
 }
 
-# DETAIL B: 8:1 native detail of section A-A showing the tenon root relief leg
-# and R0.3 MAX root clearly separated. Fence includes the tenon-end corner (so
-# the leg dimension imports), relief, root round, shoulder face, and bore.
-DETAIL_LETTER = "B"
-DETAIL_SCALE = (8, 1)
-_DS = DETAIL_SCALE[0] / DETAIL_SCALE[1] / 1000.0
-DETAIL_FOCUS_MM = (4.9, 4.5)
-DETAIL_RADIUS_MM = 3.4
-_TENON_END_CORNER = (TENON_X0, TENON_R)
-_RELIEF_TOP = (SHOULDER_X, TENON_R + TENON_ROOT_RELIEF)
-_ROOT_CENTER = (
-    SHOULDER_X + TENON_ROOT_RELIEF - TENON_ROOT_ROUND_REACH,
-    TENON_R + INSIDE_CORNER_R_MAX,
-)
-_ROOT_EXTENT = (_ROOT_CENTER[0] + INSIDE_CORNER_R_MAX, _ROOT_CENTER[1])
-_FENCE_MARGIN_MM = 0.3
-if any(
-    math.dist(DETAIL_FOCUS_MM, point) > DETAIL_RADIUS_MM - _FENCE_MARGIN_MM
-    for point in (
-        _TENON_END_CORNER,
-        _RELIEF_TOP,
-        _ROOT_EXTENT,
-        (SHOULDER_X, SHOULDER_R),
-    )
-):
-    raise AssertionError(
-        "detail B's fence must take in the tenon end's corner, the relief, its "
-        "root round and the ferrule shoulder's OD corner"
-    )
-# Upper right, clear of the top border, station rows, and end-view A arrow.
-DETAIL_CENTER = (0.345, 0.228)
-DETAIL_CROP_RADIUS = DETAIL_RADIUS_MM * _DS
-# Label hangs under the circle's lower left, between the 15.2 text and A arrow.
-DETAIL_LABEL_XY = (0.333, 0.197)
-# Detail-B fence letter sits up-left of the fence on section A-A.
-DETAIL_LETTER_XY = (0.036, 0.166)
-
-
-def _detail_xy(model_x_mm: float, model_y_mm: float) -> tuple[float, float]:
-    """Sheet point of a model point in detail B (as the section: +X right)."""
-    return (
-        DETAIL_CENTER[0] + (model_x_mm - DETAIL_FOCUS_MM[0]) * _DS,
-        DETAIL_CENTER[1] + (model_y_mm - DETAIL_FOCUS_MM[1]) * _DS,
-    )
-
-
-DETAIL_KEEP = {
-    # Relief leg (owner ruling 2026-10-24, #1900): vertical linear dimension
-    # placed outside the detail circle's left side so its four-row shelf sits
-    # above the upper extension line, clear of the top border and station rows.
-    "TenonRootRelief": (
-        _detail_xy(*_TENON_END_CORNER)[0] - 0.010,
-        _detail_xy(*_RELIEF_TOP)[1] + 0.0173,
-    ),
-    # Root R0.3 MAX block sits right of the detail circle, leader running left
-    # onto the arc and clear of the right border.
-    "TenonRootRadius": (0.394, _detail_xy(*_ROOT_CENTER)[1]),
-}
-# Every band renders from its model dimension; the callouts carry the reamed
-# bore's mate, the fitted tenon's and counterbore's mates and clearances, and
-# the part seating on each inside corner (drawing-guidelines.md rules 4 and 7).
+# Every band renders from its model dimension; the callouts carry the drill,
+# the end play the nose-to-floor length sets and the head seating on the
+# inside corner (drawing-guidelines.md rules 4 and 7).
 DIMENSION_CALLOUTS = {
     "PivotBoreDia": PIVOT_BORE_CALLOUT,
-    "TenonDia": TENON_CALLOUT,
-    "CounterboreDia": COUNTERBORE_CALLOUT,
-    "TenonRootRadius": TENON_ROOT_CALLOUT,
-    "TenonRootRelief": TENON_ROOT_RELIEF_CALLOUT,
+    "NoseToFloor": NOSE_TO_FLOOR_CALLOUT,
     "CounterboreFloorRadius": COUNTERBORE_FLOOR_CALLOUT,
 }
-# Each inside corner's text sits inside its arc's span, so its leader lands
-# on the arc itself: the tenon root's right of its centre in detail B (the
-# round turns from the tenon OD at -90 degrees to the relief at 45), the
-# counterbore floor's up-left of its centre (its upper-left quarter).
+# The inside corner's text sits inside its arc's span (up-left of its centre,
+# its upper-left quarter), so its leader lands on the arc itself.
 INSIDE_CORNER_ARC_EXTENSION = {
-    "TenonRootRadius": False,
     "CounterboreFloorRadius": False,
 }
 RADII = (*sorted(REFERENCE_RADII), "EndRoundR")
@@ -380,121 +504,6 @@ def _dress_inside_corner(adapter: Any, annotation: Any, *, name: str) -> None:
     )
 
 
-def _ferrule_seat_detail(adapter: Any, section: Any) -> Any:
-    """Native 8:1 detail B of the tenon root's relief in section A-A
-    (draw_dt_pinion_lever._hub_detail): fence, scale, outline, label and
-    letter each read back."""
-    draw = adapter.currentModel
-    drawing = _early_bound(draw, "IDrawingDoc")
-    parent = _early_bound(section, "IView")
-    if not drawing.ActivateView(view_name(adapter, section)):
-        raise RuntimeError("failed to activate detail B's parent section")
-    draw.ClearSelection2(True)
-    center = model_point_in_view(
-        adapter,
-        section,
-        (DETAIL_FOCUS_MM[0] / 1000.0, DETAIL_FOCUS_MM[1] / 1000.0, 0.0),
-        label="detail B fence centre",
-    )
-    sheet_xy = [center[:2], (center[0] + DETAIL_RADIUS_MM * _S, center[1])]
-    sketch = _early_bound(parent.GetSketch(), "ISketch")
-    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
-    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
-    points = []
-    for x, y in sheet_xy:
-        point = _early_bound(
-            utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint"
-        )
-        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
-        points.append(tuple(float(value) for value in projected.ArrayData))
-    # Add directly to the sketch DB so SolidWorks does not snap the circle to
-    # nearby section edges; read the fence back before creating the detail.
-    manager = _early_bound(draw.SketchManager, "ISketchManager")
-    previous_add_to_db = bool(manager.AddToDB)
-    manager.AddToDB = True
-    try:
-        fence = manager.CreateCircle(*points[0], *points[1])
-    finally:
-        manager.AddToDB = previous_add_to_db
-    if fence is None:
-        raise RuntimeError("failed to create detail B's fence")
-    arc = _early_bound(fence, "ISketchArc")
-    placed = _early_bound(arc.GetCenterPoint2(), "ISketchPoint")
-    placed_centre = [float(adapter._get_attr_or_call(placed, axis)) for axis in "XY"]
-    if math.dist(placed_centre, points[0][:2]) > 1e-9 or not math.isclose(
-        float(arc.GetRadius()), math.dist(points[0][:2], points[1][:2]), abs_tol=1e-9
-    ):
-        raise RuntimeError("detail B's fence moved from where it was placed")
-    draw.ClearSelection2(True)
-    if not _early_bound(fence, "ISketchSegment").Select4(False, None):
-        raise RuntimeError("failed to select detail B's fence")
-    detail = drawing.CreateDetailViewAt4(
-        *DETAIL_CENTER,
-        0.0,
-        0,  # swDetViewSTANDARD
-        *DETAIL_SCALE,
-        DETAIL_LETTER,
-        1,  # swDetCircleCIRCLE
-        True,
-        False,
-        False,
-        5,
-    )
-    if detail is None:
-        raise RuntimeError("CreateDetailViewAt4 returned no detail B")
-    detail = _early_bound(detail, "IView")
-    detail.ScaleRatio = double_array([float(value) for value in DETAIL_SCALE])
-    draw.ClearSelection2(True)
-    draw.EditRebuild3()
-    ratio = tuple(float(value) for value in detail.ScaleRatio)
-    if len(ratio) != 2 or not math.isclose(
-        ratio[0] / ratio[1], DETAIL_SCALE[0] / DETAIL_SCALE[1]
-    ):
-        raise RuntimeError(f"detail B scale {ratio!r}, expected {DETAIL_SCALE!r}")
-    outline = tuple(float(value) for value in detail.GetOutline())
-    position = tuple(float(value) for value in detail.Position)
-    if len(outline) != 4 or len(position) != 2:
-        raise RuntimeError("detail B has invalid bounds")
-    span = 2.0 * DETAIL_CROP_RADIUS
-    _telemetry.info(
-        f"detail B outline {outline[2] - outline[0]:.5f} x "
-        f"{outline[3] - outline[1]:.5f} m (fence {span:.5f})"
-    )
-    if min(outline[2] - outline[0], outline[3] - outline[1]) < 0.95 * span:
-        raise RuntimeError(f"detail B is smaller than its fence: {outline}")
-    target = [
-        position[axis] + DETAIL_CENTER[axis] - (outline[axis] + outline[axis + 2]) / 2.0
-        for axis in range(2)
-    ]
-    if not detail.SetViewPosition(double_array(target), False):
-        raise RuntimeError("failed to position detail B")
-    draw.EditRebuild3()
-    notes = tuple(_read_member(detail, "GetNotes") or ())
-    if len(notes) != 1:
-        raise RuntimeError(f"expected one native detail B label, found {len(notes)}")
-    note = _early_bound(notes[0], "INote")
-    annotation = _early_bound(_read_member(note, "GetAnnotation"), "IAnnotation")
-    label_xyz = (*DETAIL_LABEL_XY, 0.0)
-    if not annotation.SetPosition2(*label_xyz):
-        raise RuntimeError("failed to position detail B's label")
-    draw.EditRebuild3()
-    actual = tuple(float(value) for value in _read_member(annotation, "GetPosition"))
-    if math.dist(actual, label_xyz) > 1e-8:
-        raise RuntimeError(f"detail B's label position did not persist: {actual}")
-    circles = tuple(_read_member(parent, "GetDetailCircles") or ())
-    if len(circles) != 1:
-        raise RuntimeError(
-            f"expected one detail circle on section A-A, found {len(circles)}"
-        )
-    circle = _early_bound(circles[0], "IDetailCircle")
-    circle.SetLabelPosition(*DETAIL_LETTER_XY)
-    draw.EditRebuild3()
-    letter = tuple(float(value) for value in circle.GetLabelPosition())
-    if len(letter) != 2 or math.dist(letter, DETAIL_LETTER_XY) > 1e-8:
-        raise RuntimeError(f"detail B's letter did not persist: {letter}")
-    return detail
-
-
 def _drop_sheet_scale_from_caption(adapter: Any, view: Any, *, label: str) -> None:
     """Rule 9: a view prints its scale only when it differs from the sheet's.
 
@@ -563,7 +572,7 @@ def build(adapter: Any) -> dict[str, str]:
             0: "Crank Handle Manufacturing Drawing",
             1: "Harmonic Analyzer hobby-machinist book drawing",
             2: "Harmonic Analyzer Project",
-            3: "crank handle; turned oak pear grip; ferrule tenon and cup counterbore",
+            3: "crank handle; turned oak pear grip; drilled through, head counterbore at the butt",
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
@@ -583,41 +592,24 @@ def build(adapter: Any) -> dict[str, str]:
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(1, 1))
     for view in (front, right, iso):
         set_hidden_lines_removed(adapter, view)
-    detail = _ferrule_seat_detail(adapter, front)
-    set_hidden_lines_removed(adapter, detail)
-    for view, label in ((front, "section A-A"), (detail, "detail B")):
-        view.SetDisplayTangentEdges2(0)
-        if int(view.GetDisplayTangentEdges2()) != 0:
-            raise RuntimeError(f"failed to hide crank-handle {label} tangent edges")
-        view.UpdateViewDisplayGeometry()
+    front.SetDisplayTangentEdges2(0)
+    if int(front.GetDisplayTangentEdges2()) != 0:
+        raise RuntimeError("failed to hide crank-handle section A-A tangent edges")
+    front.UpdateViewDisplayGeometry()
 
-    # Dimension Detail B first: its two dimensions live in HandleProfile with
-    # the section's, and SolidWorks won't re-import dimensions already on the
-    # sheet (nor import deleted ones into a detail after parent deletion).
-    # Detail keeps its two and deletes the rest; the section then takes those.
-    detail_annotations = curate_view_dimensions(
-        adapter,
-        detail,
-        keep=DETAIL_KEEP,
-        view_label="ferrule seat detail",
-        dimensions_by_feature=DRAWING_DIMENSIONS,
-    )
-    front_annotations = curate_view_dimensions(
+    annotations = curate_view_dimensions(
         adapter,
         front,
         keep=FRONT_KEEP,
         view_label="longitudinal section",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    annotations = [*front_annotations, *detail_annotations]
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
     by_name = {dimension_name(adapter, a): a for a in annotations}
-    # The tenon and the counterbore are bonded fits to the ferrule and cup,
-    # and the S-curve's tangent point is fixed by its arcs, so their sizes
-    # print as references; the #20 drilled pivot bore prints bare (D26,
-    # delegated ruling 2026-11-25 (Main), precedent: owner ruling 2026-11-24
-    # merging the fit policy; owner review #2144).
+    # The oak overall follows from the nose-to-floor length and the
+    # counterbore depth, and the S-curve's tangent point is fixed by its arcs,
+    # so both print as references; the drilled hole prints bare.
     for name in sorted(REFERENCE_DIMENSIONS | TANGENT_POINT_DIAMETERS):
         set_reference_dimension(
             adapter,
@@ -633,14 +625,12 @@ def build(adapter: Any) -> dict[str, str]:
         _dress_inside_corner(adapter, by_name[name], name=name)
     rebuild_drawing(adapter, label="crank-handle radii")
     create_section_axis_centerline(
-        adapter, front, length_mm=OAK_END_X - TENON_X0, label="crank handle axis"
+        adapter, front, length_mm=OAK_END_X - NOSE_X, label="crank handle axis"
     )
     if not auto_center_marks(adapter, right, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center mark to crank-handle end view")
 
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_POS)
-    if add_note(adapter, SHEET_NOTES, *NOTES_XY) is None:
-        raise RuntimeError("failed to add the crank handle's numbered notes")
 
     return finalize_drawing(
         adapter,

@@ -6,10 +6,10 @@
 # operation video 2:07/3:35).
 necessity:
   - id: N-01
-    feature: "sheet 1, view C, SPAN 2 TEETH .0969/.0964"
+    feature: "sheet 1, GEAR DATA, DEPTH OF CUT .0467 MAX BELOW THE Ø.3533 TIP; CUT TO MESH WITH MHA-PD-06: RUNS WITH NO TIGHT SPOT"
     kind: mesh
     reason: "sets mesh backlash with reducer disc MHA-PD-06"
-    source: "pd_transgear_knob_shaft_spec.SPAN_LIMITS; paper_drive_mesh_check"
+    source: "owner ruling 2026-12-02 (Pedro), Q51 C2: the pinion is cut to mesh with the made disc (rule 4 form 2, the member made last prints the acceptance; MHA-PD-06 says it is cut to that gear). .0467 MAX is the stock #7 cutter's supported deepest (pd_transgear_knob_shaft_spec.DEPTH_MAX, tip land asserted). Fitting window .0462-.0467 (DEPTH_LIMITS, owner ruling 2026-12-02, Q51 B; .0005 of room, stated on the traveler): a pinion fitted to any disc inside MHA-PD-06's .0448-.0468 lands in it, and the reducer gates pass at every corner of the two bands (the thickest pair pressed shut at DETAIL K's setting keeps +.000048 in of backlash, C-06): paper_drive_mesh_check.reducer_band_meshes and reducer_trial_low_mesh, pd_paper_drive_knob_setting_spec C-03 to C-06 (checks/pd-paper-drive-knob-setting-spec.yaml). The span prints as a reference (Q45 c)"
   - id: N-02
     feature: "sheet 1, side view, .232 ±.001 pinion face width"
     kind: gap

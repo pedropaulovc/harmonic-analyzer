@@ -752,7 +752,7 @@ KNOB_CHAIN_INNER_R = min(
 KNOB_COLLAR_R_WORST = (COLLAR.OD + max(COLLAR.OD_BAND)) / 2.0  # 8.75
 # Knob-wheel float on MHA-PD-22's pins (mirrors dt_crankshaft_spec.WHEEL_SEAT_FLOAT):
 # half hole-to-pin clearance plus pin-centre shift (COLLAR.PIN_CENTRE_SHIFT_MAX,
-# +/-.002 for REF targets per fit audit Q8) and hole-centre band (+/-.0009),
+# +/-.002 for REF targets per fit audit Q8) and hole-centre band (+/-.0015),
 # capped by pilot bore clearance.
 KNOB_SEAT_PIN_CENTRE_TOL = COLLAR.PIN_CENTRE_SHIFT_MAX
 KNOB_SEAT_HOLE_CENTRE_TOL = REMOVABLE.PIN_LOCATION_TOL

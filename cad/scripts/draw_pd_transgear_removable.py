@@ -52,13 +52,23 @@ from _paths import CAD_ROOT
 from _part_properties import part_drawing_unit
 from _session import run_build
 import _telemetry
-from _sprocket_seat_geometry import PLATE
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import drilled_limits, limits
+from _sprocket_seat_geometry import PIN_CIRCLE_RADIUS, PLATE
 import pd_transgear_removable_callouts as callouts
 from pd_transgear_removable_spec import (
+    BORE_DIA,
+    BORE_DRILL,
     DEFAULT_CONFIG,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
+    PIN_HOLE_DIA,
+    PIN_HOLE_DRILL,
+    PIN_LOCATION_TOL,
     TEETH,
+    UNIT,
     outside_dia,
 )
 
@@ -360,6 +370,109 @@ def _assert_dimension_callouts(adapter: Any, annotations: list[Any]) -> None:
     }
     if wrong:
         raise RuntimeError(f"imported callouts differ from the part's: {wrong!r}")
+
+
+# Feature-export declarations (export_features; cad/docs/pipeline/
+# features-travelers.md): what this sheet prints, in the part frame
+# (build_pd_transgear_removable: axis +Z through the origin, the supplied
+# plate z = 0..PLATE, the drive-pin holes on +/-Y, a tooth on +X).  The
+# plate's two faces are the supplied faces (the hub's side faced flush with
+# its plate); their corners bound the saved T24's tips, which no model
+# surface spans.  The bore and both pin holes are drilled (the title
+# block's DRILLED HOLES row), each pin centre stationed from the bore's axis
+# at the printed .2756 +/-.0015.  The declarations print nothing.
+_SELF = "draw_pd_transgear_removable"
+_SEAT = "_sprocket_seat_geometry"
+_TIP_RADIUS = outside_dia(TEETH[DEFAULT_CONFIG]) / 2.0
+_TIP_CORNERS = [
+    [x, y, 0.0]
+    for x in (-_TIP_RADIUS, _TIP_RADIUS)
+    for y in (-_TIP_RADIUS, _TIP_RADIUS)
+]
+_PIN_STATIONS = (("pin_hole_a", 1.0, "PinPosY"), ("pin_hole_b", -1.0, "PinNegY"))
+part_metadata(
+    model_sources=((_SEAT, "PLATE"), "BORE_DIA", "PIN_HOLE_DIA", (_SEAT, "PIN_CIRCLE_RADIUS")),
+    precision_sources=("DRAWING_PRECISION_BY_NAME",),
+)
+requirement(
+    "plate_back",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("__frame__",)),
+        "outward": ([0.0, 0.0, -1.0], ("__frame__",)),
+        "corners": (_TIP_CORNERS, ((_SELF, "_TIP_CORNERS"), "outside_dia", "DEFAULT_CONFIG")),
+    },
+)
+requirement(
+    "plate_front",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), PLATE),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": PLATE}, ((_SEAT, "PLATE"),)),
+        "outward": ([0.0, 0.0, 1.0], ((_SEAT, "PLATE"),)),
+        "corners": (
+            [[x, y, PLATE] for x, y, _z in _TIP_CORNERS],
+            ((_SELF, "_TIP_CORNERS"), (_SEAT, "PLATE")),
+        ),
+    },
+)
+requirement(
+    "bore",
+    kind="hole",
+    faces=(CylinderFace(BORE_DIA),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, PLATE], ((_SEAT, "PLATE"),)),
+        "axis": ([0.0, 0.0, -1.0], ("__frame__",)),
+        "dia": (
+            drilled_limits(BORE_DIA, DRAWING_PRECISION_BY_NAME["BoreDiaDim"], unit=UNIT),
+            ("BORE_DIA", "DRAWING_PRECISION_BY_NAME", "UNIT"),
+        ),
+        "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
+        "thru": (True, ("BORE_DRILL",)),
+        "process": ("drill", ("BORE_DRILL",)),
+    },
+    precision={"dia": DRAWING_PRECISION_BY_NAME["BoreDiaDim"]},
+)
+for _name, _sign, _station in _PIN_STATIONS:
+    requirement(
+        _name,
+        kind="hole",
+        faces=(CylinderFace(PIN_HOLE_DIA, contains_y_mm=_sign * PIN_CIRCLE_RADIUS),),
+        requirements=("dia", "offset"),
+        fields={
+            "at": ([0.0, _sign * PIN_CIRCLE_RADIUS, PLATE], ((_SEAT, "PIN_CIRCLE_RADIUS"), (_SEAT, "PLATE"))),
+            "axis": ([0.0, 0.0, -1.0], ("__frame__",)),
+            "dia": (
+                drilled_limits(
+                    PIN_HOLE_DIA, DRAWING_PRECISION_BY_NAME["PinPosDia"], unit=UNIT
+                ),
+                ("PIN_HOLE_DIA", "DRAWING_PRECISION_BY_NAME", "UNIT"),
+            ),
+            "nominal_dia": (PIN_HOLE_DIA, ("PIN_HOLE_DIA",)),
+            "thru": (True, ("PIN_HOLE_DRILL",)),
+            "process": ("drill", ("PIN_HOLE_DRILL",)),
+            "offset": (
+                limits(
+                    PIN_CIRCLE_RADIUS,
+                    DRAWING_PRECISION_BY_NAME[_station],
+                    (PIN_LOCATION_TOL, -PIN_LOCATION_TOL),
+                    unit=UNIT,
+                ),
+                ((_SEAT, "PIN_CIRCLE_RADIUS"), "PIN_LOCATION_TOL", "UNIT"),
+            ),
+            "offset_nominal": (PIN_CIRCLE_RADIUS, ((_SEAT, "PIN_CIRCLE_RADIUS"),)),
+            "offset_from": ("bore", ((_SELF, "FRONT_KEEP"),)),
+            "offset_axis": ("y", ("__frame__",)),
+        },
+        precision={
+            "dia": DRAWING_PRECISION_BY_NAME["PinPosDia"],
+            "offset": DRAWING_PRECISION_BY_NAME[_station],
+        },
+    )
 
 
 def build(adapter: Any) -> dict[str, str]:

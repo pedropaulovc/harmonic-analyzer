@@ -80,7 +80,6 @@ def test_the_turned_parts_are_enrolled() -> None:
         "ch_rocker_hub",
         "dt_cone_gear_tl_arbor_collar",
         "dt_crank_handle_ferrule",
-        "dt_crank_handle_butt_cup",
         "sm_gooseneck_end_plug",
         "dt_cylinder_end_disc",
         "mg_wheel_drum",

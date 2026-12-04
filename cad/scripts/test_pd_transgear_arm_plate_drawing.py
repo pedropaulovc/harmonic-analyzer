@@ -662,7 +662,7 @@ def test_the_screw_hole_callout_ends_left_of_hole_1_witness_line() -> None:
 
 def test_the_locating_hole_note_stands_under_the_plan_right_of_its_label() -> None:
     """The numbered note's block (top-left at its xy) stands right of the
-    REAR VIEW label and the bore's finish symbol (about 12 mm wide), left of
+    VIEW D label and the bore's finish symbol (about 12 mm wide), left of
     the title block (x > 0.216 below y 0.066), above the lower border."""
     x, y = drawing.LOCATOR_NOTE_XY
     lines = drawing.LOCATOR_NOTE.splitlines()
@@ -800,7 +800,12 @@ def test_the_callouts_name_each_fit_and_the_matched_pair() -> None:
 
 def test_two_sheets_label_each_face_view() -> None:
     assert spec.SHEET_NAMES == ("REAR FACE", "FACE A")
-    assert spec.REAR_VIEW_LABEL == "REAR VIEW"
+    # The rear face's plan is on the other sheet, not projected from face A's
+    # view: a lettered view whose viewing arrow is drawn in the side view,
+    # under a letter no datum uses.
+    assert spec.REAR_VIEW_LABEL == f"VIEW {spec.REAR_VIEW_LETTER}"
+    assert spec.REAR_VIEW_LETTER not in {datum.letter for datum in spec.PART_DATUMS}
+    assert spec.REAR_VIEW_LETTER not in "IOQ"
     assert "FACE A" in spec.FRONT_VIEW_LABEL
     # The countersinks are cut from the rear face, which *Front looks at;
     # *Back looks at face A.
@@ -892,7 +897,7 @@ def test_the_overall_references_stand_clear() -> None:
     press_top = drawing.PLAN_KEEP["PressHoleDia"][1] + 0.9 + press_lines * _LINE_MODEL / 2.0
     assert -geometry.END_R - press_top >= 2.0 / drawing.SHEET_SCALE[0]
     # Its widest line stands inside the left border and its foot above the
-    # REAR VIEW label's top.
+    # VIEW D label's top.
     widest = max(map(len, drawing.PLAN_CALLOUTS["PressHoleDia"].splitlines()))
     press_x = drawing.PLAN_KEEP["PressHoleDia"][0]
     assert _plan_sheet_x(press_x) - widest * _CHAR_MM / 2.0 / 1000.0 >= 0.0125 + 0.002

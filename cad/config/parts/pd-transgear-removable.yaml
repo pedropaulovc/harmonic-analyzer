@@ -8,7 +8,7 @@ pd-transgear-removable:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "modify McMaster 6793K4 (T12) / 6793K11 (T18) / 6793K17 (T24) steel plain-bore ANSI #25 sprockets, teeth, OD and plate faces as supplied: turn the hub off flush with the supplied plate; drill the bore 13/32 (.406) through; drill two #40 (.098) drive-pin holes through on a .551 pitch circle"
+  process: "modify McMaster 6793K4 (T12) / 6793K11 (T18) / 6793K17 (T24) steel plain-bore ANSI #25 sprockets, teeth, OD and plate faces as supplied, each on the CNC mill in one vise set-up located from the teeth: mill the hub off flush with the supplied plate; mill the bore round and drill it 13/32 (.406) through; drill two #40 (.098) drive-pin holes through on a .551 pitch circle"
   machinist_exceptions:
     - id: "RV-01"
       kind: "minor"
@@ -17,6 +17,6 @@ pd-transgear-removable:
       reason: "Owner ruling 2026-11-01: shared #25 sprocket-seat geometry; accepted as a permanent minor exception (revisit in #2141). The Ø.406 bore and the #40 drive-pin holes on R.2756 come from the shared sprocket seat (_sprocket_seat_geometry); .024 nominal, .018 MIN with both holes drilled oversize and the pin at its full location band (#1377)"
     - id: "RV-02"
       kind: "accept"
-      where: "the two #40 drive-pin holes' .2756 ±.0009 locations from the bore axis"
+      where: "the two #40 drive-pin holes' .2756 ±.0015 locations from the bore axis"
       finding: "drilled-hole location band tighter than the ±.005 drilled-hole row, a converted-mm value, with no fit route (rules 3, 4)"
-      reason: "Delegated ruling 2026-11-07 (Main), no precedent; owner review #2144 (fan-out F4). The band is the shared #25 sprocket seat's (_sprocket_seat_geometry.DRIVE_PIN_OFFSET_TOL), set by the dowel slip budget: the 3/32 pins of MHA-DT-11 and MHA-PD-22 enter these holes with .0039 diametral slip, and the pin and hole location bands spend .0036 of it, so neither can loosen; a cross-part transfer route was not taken now because it re-keys MHA-DT-11, MHA-PD-22 and both assemblies"
+      reason: "Owner ruling 2026-12-02 (Pedro), Q44 A: the requirement split by function. The band is the widest the two stacks it feeds allow (_sprocket_wheel_hole_band.WHEEL_PIN_HOLE_OFFSET_TOL): the bore-to-hole web keeps .018 MIN at its low side (.0181; ±.0016, first quoted from a rounded .2740, leaves .01799), and the drive train's ANSI #25 chain-plate air to the MHA-DT-11 seat spigot keeps 0.0135 mm over its 0.010 mm floor with the wheel floated on its pins (necessity N-01). The dowels' slip into the holes is the 2X callout's fit, SLIPS FREELY ONTO PINS OF MHA-DT-11 AND MHA-PD-22, accepted by that trial, not a spacing stack"

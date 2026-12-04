@@ -105,7 +105,7 @@ _INSERTED_SOURCES = {
     "dt_drive_train": "dt_alignment_pinion dt_arbor_pedestal sh_vn_arbor_set_screw dt_cone_gear dt_cone_gear_shaft "
     "dt_vn_cone_lock_knob dt_cone_pivot_post dt_vn_cone_pivot_screw dt_cone_swing_platform "
     "dt_cone_tip_block dt_cone_tip_bushing dt_cone_tip_end_screw dt_cone_tip_gear dt_vn_cone_tip_block_screw dt_vn_cone_tip_pinch_screw "
-    "dt_crank_arm dt_crank_drive_gear dt_crank_handle dt_crank_handle_butt_cup dt_crank_handle_ferrule "
+    "dt_crank_arm dt_crank_drive_gear dt_crank_handle dt_crank_handle_ferrule "
     "dt_crank_handle_pivot_screw dt_crank_hub dt_vn_crank_hub_pin dt_crank_pin "
     "dt_crank_pin_ring sh_vn_sprocket_drive_pin "
     "dt_crank_pinion dt_crank_pinion_pin dt_crankshaft dt_cylinder_end_disc dt_cylinder_gear "

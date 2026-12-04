@@ -130,6 +130,45 @@ def test_latest_release_renders_pro_then_hobby_then_prints_hobby_pdf(process, mo
     assert _printed(pdf) == hobby.resolve().as_uri()
 
 
+_WOOD_SHOP = '''[cutting_fluids.wood]
+materials = ["white-oak"]
+drill = "dry"
+'''
+
+
+@pytest.mark.parametrize(
+    ("material", "wood"), [("white-oak", True), ("lathe-c360", False), (None, False)]
+)
+def test_only_a_wood_plan_renders_with_the_wood_turning_config(
+    process, monkeypatch, material, wood
+):
+    # Owner ruling 2026-12-02 (Q41 a): past 10 D in wood only, gated on the
+    # plan's material as the shop's [cutting_fluids.wood] lists it.
+    out, author = process
+    author("smoke_part")
+    if material is not None:
+        plan = plans.plan_path("smoke_part")
+        plan.write_text(f'title = "Smoke"\nmaterial_key = "{material}"\n', encoding="utf-8")
+    shop = plans.PROCESS_ROOT / "shop"
+    shop.mkdir()
+    (shop / "fluids.toml").write_text(_WOOD_SHOP, encoding="utf-8")
+    calls = _uv_stub(monkeypatch)
+    assert wrapper.main(["smoke_part", "--out", str(out)]) == 0
+    _probe, *runs, _printing = calls
+    config = str(plans.PROCESS_ROOT / plans.WOOD_TURNING_CONFIG.name)
+    expected = ["--turning-config", config] if wood else []
+    assert [run[run.index("--out") + 2:] for run in runs] == [expected, expected]
+
+
+def test_the_wood_turning_config_raises_only_the_drill_depth_limit():
+    config = tomllib.loads(plans.WOOD_TURNING_CONFIG.read_text(encoding="utf-8"))
+    assert config.keys() == {"pecking"} and config["pecking"].keys() == {"max_ld"}
+    # Past prechips' packaged 10 D, deep enough for MHA-DT-08's hole.
+    assert config["pecking"]["max_ld"] > 10.0
+    assert plans.turning_config("dt_crank_handle") == plans.WOOD_TURNING_CONFIG
+    assert plans.turning_config("dt_crank_handle_ferrule") is None
+
+
 _FAMILY = '''title = "Smoke pair"
 [[parts]]
 id = "left"

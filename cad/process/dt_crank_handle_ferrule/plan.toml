@@ -1,26 +1,27 @@
-# Crank handle ferrule MHA-DT-34, one off, turned on the manual PM-1127VF-LB
-# (owner ruling 2026-11-21: turned parts get lathe travelers, no NC). Route
-# chosen for speed: one chucking on 9/16 in C36000 rod, its outside left as
-# supplied (drawing: ROD AS SUPPLIED, skimmed with MHA-DT-08 after cure):
-# face the end (Z0), spot, drill N (the drawing's N DRILL Ø.302
-# THRU at DRILLED HOLES, .302-.306) past the parting line, part off .28 from the faced
-# end; the parted face is the ferrule's other face, held to the .27-.29 band
-# by the DRO. Owner ruling 2026-11-24, fit audit question 15: the hole is the
-# N drill's, no pin reading and no tag; MHA-DT-08's tenon is turned to the
-# hole at the handle. Bench: deburr and check the length. The rod is not
-# miked (round 1 traveler review: its outside is REF, as supplied, and no
-# cut here depends on its size); its outside edges are broken after the skim
-# at the handle, which cuts away any break made here.
+# Crank handle ring MHA-DT-34, one off, turned on the manual PM-1127VF-LB
+# (owner ruling 2026-11-21: turned parts get lathe travelers, no NC). Owner
+# ruling 2026-12-02 (Q40 B, simplified custom handle): a loose brass ring on
+# the MHA-DT-32 shoulder, nothing bonded or skimmed. Route chosen for speed:
+# one chucking on the owned 1/2 in C36000 rod, its outside left as supplied
+# (drawing: ROD AS SUPPLIED): face the end (Z0), spot, drill 3/16 (the
+# drawing's 3/16 DRILL THRU at DRILLED HOLES, .1875-.1915) past the parting
+# line, part off .28 from the faced end; the parted face is the ring's other
+# face. Bench: file the parted face to the drawing's .275-.285 length, which
+# is one of the three printed lengths that set the handle's end play, break
+# the edges and lacquer it. The rod is not miked: its outside is REF, as
+# supplied, and no cut here depends on its size. The lacquer goes on the
+# outside only: the faces bear on MHA-DT-08's nose and the arm and the hole on
+# the MHA-DT-32 shoulder, and a film on the faces would take from the end play.
 #
-# Stock: 9/16 in C36000 rod is to order (cad/config/shop-equipment/
-# stock-to-order.toml c360-round-9-16, 1.5 in); none is on hand.
+# Stock: the owned 1/2 in C36000 round (cad/config/shop-equipment/
+# stock-bought.toml c360-round-1-2).
 title = "Crank Handle Ferrule"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass rod, 9/16 in"
-stock = "Lot: {{process.quantity:d}} ferrule. Ø{{process.stock_dia_in:.4dot}} rod, a piece {{process.bar_length_in:g}}–3 in long (longer rod is sawn to that first, never chucked whole); the ferrule takes {{cad.pitch_in:.2dot}} in of it, and a 3 in piece makes a second if the first is scrapped."
+material = "C36000 free-machining brass rod, 1/2 in"
+stock = "Lot: {{process.quantity:d}} ring. Ø{{process.stock_dia_in:.4dot}} rod, a piece {{process.bar_length_in:g}}–3 in long sawn off the bar (the bar is never chucked whole); the ring takes {{cad.pitch_in:.2dot}} in of it, and a 3 in piece makes a second if the first is scrapped."
 shop = "../shop"
-stock_refs = ["c360-round-9-16"]
+stock_refs = ["c360-round-1-2"]
 material_key = "lathe-c360"
 turning_material = "brass"
 
@@ -35,8 +36,8 @@ part = "dt-crank-handle-ferrule"
 
 [parameters]
 quantity = 1
-stock_dia_in = 0.5625
-# The 1.5 in piece to order and the length the 3-jaw grips of it.
+stock_dia_in = 0.5
+# The 1.5 in piece sawn off the bar and the length the 3-jaw grips of it.
 bar_length_in = 1.5
 chuck_grip_in = 0.75
 # Facing allowance: squares a sawn rod end.
@@ -64,9 +65,9 @@ name = "No. 3 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
-id = "drill-n"
-name = "N drill"
-ref = "drill-n"
+id = "drill-3-16"
+name = "3/16 drill"
+ref = "drill-3-16"
 
 [[tools]]
 id = "cutoff"
@@ -79,15 +80,25 @@ name = "Smooth file"
 short = "smooth file"
 ref = "jig-files"
 
+[[tools]]
+id = "lacquer"
+name = "Clear lacquer spray"
+ref = "clear-lacquer-spray-rustoleum-1906830"
+
+[[tools]]
+id = "tape"
+name = "Blue painter's tape"
+ref = "tape-scotchblue-2090"
+
 [[setups]]
 machine_kind = "lathe"
-title = "Rod: face, drill N, part off"
+title = "Rod: face, drill 3/16, part off"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.4dot}} rod, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
 datum = "Z0 (carriage DRO) the rod end faced in Op 10."
-diagram = { file = "diagrams/bar.svg", alt = "The 9/16 in rod in the 3-jaw, its end faced to Z0 (Op 10)." }
+diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in rod in the 3-jaw, its end faced to Z0 (Op 10)." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -107,20 +118,20 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "Spot the centre from the tailstock, about Ø.20 across the countersink: under the N drill, so the drill removes it."
+instruction = "Spot the centre from the tailstock, about Ø.12 across the countersink: under the 3/16 drill, so the drill removes it."
 settings = "lathe-centre-c360"
 cut_diameter_mm = 2.778
 
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
-tool = "drill-n"
+tool = "drill-3-16"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
-instruction = "Feed the N (.302) drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{cad.run_in:.2dot}}: the drill's full diameter then runs through the ferrule and past the parting line (the drawing's N DRILL THRU, Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} at DRILLED HOLES: the hole is the drill's, not read)."
-diagram = { file = "diagrams/bar-drill.svg", alt = "Op 30: the N drill from the tailstock at the end of its run, through the ferrule and past the parting line." }
-settings = "lathe-drill-n-c360"
-cut_diameter_mm = 7.6708
+instruction = "Feed the 3/16 (.1875) drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{cad.run_in:.2dot}}: the drill's full diameter then runs through the ring and past the parting line (the drawing's 3/16 DRILL THRU, Ø{{cad.bore_dia_min_in:.4dot}}–{{cad.bore_dia_max_in:.4dot}} at DRILLED HOLES: the hole is the drill's, not read)."
+diagram = { file = "diagrams/bar-drill.svg", alt = "Op 30: the 3/16 drill from the tailstock at the end of its run, through the ring and past the parting line." }
+settings = "lathe-drill-3-16-c360"
+cut_diameter_mm = 4.7625
 hole_depth_mm = "{{cad.run_mm}}"
 peck = "none"
 
@@ -131,7 +142,7 @@ tool = "cutoff"
 drilling = "none"
 sizing = "other"
 instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}."
-diagram = { file = "diagrams/bar-part.svg", alt = "Op 40: the parting blade at Z-{{cad.part_off_in:.2dot}}, cutting the ferrule off the drilled rod." }
+diagram = { file = "diagrams/bar-part.svg", alt = "Op 40: the parting blade at Z-{{cad.part_off_in:.2dot}}, cutting the ring off the drilled rod." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
@@ -141,7 +152,7 @@ title = "Bench: deburr and inspect"
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished ferrule: its {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} length, the rod outside as supplied and the N hole through." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished ring: its {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} length, the rod outside as supplied and the 3/16 hole through." }
 vise_hold = "other"
 beam = "other"
 
@@ -150,9 +161,14 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: file the parting burr off the parted face flat on the smooth file and break both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Measure the length across the faces with the calipers; long: file the parted face down a few more strokes and measure again."
-inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}."
+instruction = "Deburr: file the parting burr off the parted face flat on the smooth file, and break both ends of the hole and both outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Measure the length across the faces with the calipers; over {{cad.length_max_in:.3dot}}: file the parted face down a few more strokes and measure again. Under {{cad.length_min_in:.3dot}}, the ring is scrap: make another from the same piece."
+inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} (sets the handle's end play)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "The ferrule leaves this traveler bare. Its outside skim to the installed diameter with {{cad.bore_mate}} after the bond cures (drawing note 1), the break of its outside edges after that skim, and the drawing's clear-lacquer finish are all done there, after bonding, not here."
+speed_kind = "other"
+tool = "lacquer"
+drilling = "none"
+sizing = "other"
+uses = ["tape"]
+instruction = "Wipe the ring clean, a disc of tape on each face, and hang it on a wire through the hole. A thin coat of the clear lacquer spray on the outside (the drawing's finish); the faces and the hole stay bare: bearing faces. Let it dry on the wire; peel the tape."

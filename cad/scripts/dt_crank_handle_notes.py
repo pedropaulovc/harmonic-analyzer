@@ -1,87 +1,25 @@
-"""Callout and note text for the crank handle sheet (MHA-DT-08).
+"""Callout text for the crank handle sheet (MHA-DT-08).
 
-The fits, clearances and wall shortfalls the sheet prints, built from the part
-specs so the drawing script owns only their placement.
+Built from the part specs so the drawing script owns only their placement.
 """
 
 from __future__ import annotations
 
-import math
+from dt_crank_handle_spec import PIVOT_BORE_DRILL, SCREW_NUMBER
 
-from dt_crank_handle_spec import (
-    COUNTERBORE_GLUE_LINE,
-    CUP_NAME,
-    CUP_NUMBER,
-    FERRULE_NAME,
-    FERRULE_NUMBER,
-    TENON_GLUE_LINE,
-    TENON_STRAIGHT_WALL_MIN,
-    TENON_WALL_MIN,
-    inch_text,
-)
-
-
-def _range(band: tuple[float, float], places: int) -> str:
-    return f"{inch_text(band[0], places)}-{inch_text(band[1], places)}"
-
-
-def _floor_thou(value_mm: float) -> str:
-    """A wall floor rounded down to the printed thousandth (RV-01, RV-02)."""
-    return inch_text(math.floor(value_mm / 0.0254) * 0.0254, 3)
-
-
-# Rule 7: each callout is its size/process line plus at most two lines of
-# words; anything longer is a numbered note its callout flags (SEE NOTE n).
-# Rule 4: each fit by its standard name and its mate by name and full
-# number, the clearance its limits give as a reference.  The tenon and the
-# counterbore are epoxied (dt_crank_handle_ferrule_spec,
-# dt_crank_handle_butt_cup_spec), so bonded.  The bore is a plain #20
-# drilled hole at DRILLED HOLES, .1610-.1650 (owner ruling 2026-11-23, tool
-# audit Q14: "DRILL #20"; D26), which the tenon walls are judged at
-# (dt_crank_handle_spec.PIVOT_BORE_FIT_MAX).  Nothing is matched to it: the
-# MHA-DT-32 shoulder holds its own .1535-.1585 (owner ruling 2026-11-24, fit
-# audit question 14: "limits .1535-.1585"; delegated ruling 2026-11-25
-# (Main), no precedent; owner review #2144 (D35: MHA-DT-32's shoulder keeps
-# owner Q14's .1535-.1585 as a necessity band; Q14's trial retired with
-# D26)), so the callout is the drill alone (rule 25: the sheets agree).
-PIVOT_BORE_DRILL = "#20"
+# Owner ruling 2026-12-02 (Q40 B, simplified custom handle): the hole is the
+# 3/16 drill's, drilled through from the butt in one pecked pass, at DRILLED
+# HOLES.  The MHA-DT-32 shoulder runs in it and holds the title block's own
+# Ø.172 +/-.005, so the callout is the drill alone (rule 25: the sheets
+# agree).
 PIVOT_BORE_CALLOUT = f"{PIVOT_BORE_DRILL} DRILL THRU"
-TENON_NOTE_NUMBER = 1
-COUNTERBORE_NOTE_NUMBER = 2
-TENON_CALLOUT = (
-    f"BONDED FIT IN {FERRULE_NUMBER} {FERRULE_NAME}\n"
-    f"WITH EPOXY, SEE NOTE {TENON_NOTE_NUMBER}\n"
-    f"(CLEARANCE {_range(TENON_GLUE_LINE, 3)})"
-)
-COUNTERBORE_CALLOUT = (
-    f"BONDED FIT ON {CUP_NUMBER} {CUP_NAME}\n"
-    f"WITH EPOXY, SEE NOTE {COUNTERBORE_NOTE_NUMBER}\n"
-    f"(CLEARANCE {_range(COUNTERBORE_GLUE_LINE, 3)})"
-)
-# The wall shortfalls stay exact (owner exceptions RV-01 and RV-02).  The
-# counterbore's diameter is controlled by its bonded-fit clearance alone:
-# the largest cup plus the widest glue line stays under the Ø.435 the butt
-# wall is budgeted at (dt_crank_handle_spec.COUNTERBORE_DIA_MAX keeps .002
-# of margin), so no second limit prints (round 1 f08277cd).  The depth is a
-# reference, so note 2 states its acceptance.
-TENON_NOTE = (
-    f"{TENON_NOTE_NUMBER}. WALL {_floor_thou(TENON_STRAIGHT_WALL_MIN)} MIN; "
-    f"WALL {_floor_thou(TENON_WALL_MIN)} MIN AT TENON END."
-)
-COUNTERBORE_NOTE = (
-    f"{COUNTERBORE_NOTE_NUMBER}. DEPTH SETS {CUP_NUMBER} FACE FLUSH WITH OAK END."
-)
-# The tenon root's relief band and its R.012 MAX corner serve one function:
-# the relief keeps the root round behind the ferrule's seat face and leaves
-# it enough shoulder face (owner ruling 2026-10-24, #1900).  The mate and
-# that reason print once, in note 3, which both callouts flag (rules 4 and
-# 7; round 2 d6ae2a44: naming them on each callout repeated them).
-FERRULE_SEAT_NOTE_NUMBER = 3
-FERRULE_SEAT_NOTE = (
-    f"{FERRULE_SEAT_NOTE_NUMBER}. {FERRULE_NUMBER} {FERRULE_NAME} SEATS ON TENON SHOULDER."
-)
-SHEET_NOTES = f"{TENON_NOTE}\n{COUNTERBORE_NOTE}\n{FERRULE_SEAT_NOTE}"
-TENON_ROOT_CALLOUT = f"SEE NOTE {FERRULE_SEAT_NOTE_NUMBER}"
-TENON_ROOT_RELIEF_CALLOUT = f"X 45°\nSEE NOTE {FERRULE_SEAT_NOTE_NUMBER}"
-# The counterbore floor's single limit names the cup seating on it.
-COUNTERBORE_FLOOR_CALLOUT = f"{CUP_NUMBER}\nSEAT"
+# The nose-to-floor length is one of the three printed lengths that set the
+# handle's end play on the MHA-DT-32 shoulder (that spec's END_PLAY_RANGE),
+# so it prints at three places with its function named (rule 4: a
+# three-place size given a function names its mate).
+NOSE_TO_FLOOR_CALLOUT = f"SETS END PLAY ON {SCREW_NUMBER}"
+# The counterbore floor's single limit names the head that seats on it.
+COUNTERBORE_FLOOR_CALLOUT = f"{SCREW_NUMBER}\nHEAD SEAT"
+
+# The sheet prints no numbered note (export_features reads this).
+DRAWING_NOTES = ""

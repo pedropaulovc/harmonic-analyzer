@@ -30,7 +30,7 @@ Components of a built-up part are the detail parts a finished part may be made f
 |---|---|---:|---:|
 | `ha` / `HA` | Harmonic analyzer | 0 | 0 |
 | `ch` / `CH` | Channel | 10 | 5 |
-| `dt` / `DT` | Drive train | 37 | 13 |
+| `dt` / `DT` | Drive train | 36 | 13 |
 | `fr` / `FR` | Frame | 5 | 4 |
 | `mg` / `MG` | Magnifier | 10 | 4 |
 | `pd` / `PD` | Paper drive | 26 | 11 |
@@ -48,6 +48,7 @@ The 2026-11-29 owner ruling on #3902 moved the chain plane .117 rearward, which 
 The same ruling (folding in #3899) presses the MHA-PD-08 knob shaft into the MHA-PD-22 drive collar over a knurled band and retired the MHA-PD-VN-70 collar flat pin: PD vendor families went from 14 to 13.
 The same ruling (#3902, ruling 5) drives the MHA-PD-17 disc hub through the radial MHA-PD-VN-73 set screw on the feed sleeve's flat and retires the MHA-PD-VN-69 hub key pin: PD vendor families stay at 13.
 The 2026-11-30 owner ruling on #3902 (design F) closes the disc cluster with the brass MHA-PD-29 front pin-spanner nut on a #4-40 tail of the MHA-PD-23 pin, over a new made-steel MHA-PD-30 thrust washer, locked by a second MHA-PD-VN-73 set screw; it retires the MHA-PD-25 front bushing, the MHA-PD-VN-61 E-ring and the MHA-PD-VN-68 cluster shims: PD parts went from 25 to 26, and PD vendor families from 13 to 11.
+The 2026-12-02 owner ruling on the crank handle (Q40 B, the simplified custom handle) turns the oak MHA-DT-08 in one chucking with no tenon, makes MHA-DT-34 a loose brass ring and puts the MHA-DT-32 head in the butt counterbore as the bright disc, and retires the MHA-DT-35 butt cup: DT fabricated parts went from 37 to 36. Surviving comments that cite its builder as an example (the knob bush's and knob cup's) read as `0e6a8fcfbe:cad/scripts/build_dt_crank_handle_butt_cup.py`, not as a live module.
 
 SH contains fabricated parts used directly by several assemblies, currently the front and back column clamps, `sh-column-clamp-front` (MHA-SH-01) and `sh-column-clamp-back` (MHA-SH-02), and the shared vendor parts listed under [Shared vendor families](#shared-vendor-families). Each keeps one shared identity. The wheel axle nut, `mg-vn-wheel-axle-nut`, is a vendor part by commercial-process evidence. HA holds the top assembly only: its two former parts, the measuring stick and its stop, moved into the MS category on 2026-10-09 when the stop was re-derived as a block, a plate and stock screws inside their own `ms-measuring-stick` sub-assembly.
 
@@ -204,7 +205,7 @@ The measuring-stick cutover is recorded here and in the current registries, not 
 | part | `crank-handle-pivot-screw` | MHA-139 | `dt-crank-handle-pivot-screw` | MHA-DT-032 | `dt-crank-handle-pivot-screw` | MHA-DT-32 |
 | part | `pinion-arbor-collar` | MHA-144 | `dt-pinion-arbor-collar` | MHA-DT-033 | `dt-pinion-arbor-collar` | MHA-DT-33 |
 | part | `crank-handle-ferrule` | MHA-152 | `dt-crank-handle-ferrule` | MHA-DT-034 | `dt-crank-handle-ferrule` | MHA-DT-34 |
-| part | `crank-handle-butt-cup` | MHA-153 | `dt-crank-handle-butt-cup` | MHA-DT-035 | `dt-crank-handle-butt-cup` | MHA-DT-35 |
+| retired part | `crank-handle-butt-cup` | MHA-153 | `dt-crank-handle-butt-cup` | MHA-DT-035 | — | MHA-DT-35 (retired 2026-12-02; never reissued) |
 | retired part | `crank-seat-washer` | MHA-172 | `dt-crank-seat-washer` | MHA-DT-036 | — | MHA-DT-36 (retired; never reissued) |
 | part | — | — | — | — | `dt-cone-tip-gear` | MHA-DT-37 |
 | part | — | — | — | — | `dt-cone-tip-bushing` | MHA-DT-38 |

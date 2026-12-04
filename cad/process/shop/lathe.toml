@@ -269,6 +269,15 @@ sfm = 160
 feed = "tailstock quill by hand, steady"
 fluid = "drill"
 
+# MHA-DT-34 ring (C36000): the 3/16 hole through .28 of brass and past the
+# parting line in one steady feed, as the N drill above.
+[settings.lathe-drill-3-16-c360]
+tool = "drill-3-16"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+
 [settings.lathe-drill-10-c360]
 tool = "drill-10"
 material = "lathe-c360"
@@ -306,44 +315,12 @@ sfm = 60
 feed = "tailstock quill by hand, pecking"
 fluid = "drill"
 
-# MHA-DT-35 butt cup (1018): #20 through, #1 under the pocket (shallow, no
-# peck), the pocket plunged with the end mill below and the #20 hole's
-# floor-side edge chamfered.
-[settings.lathe-drill-20-1018]
-tool = "drill-20"
-material = "lathe-1018-cold-finished"
-sfm = 60
-feed = "tailstock quill by hand, pecking"
-fluid = "drill"
-
 [settings.lathe-drill-1-steady-1018]
 tool = "drill-1"
 material = "lathe-1018-cold-finished"
 sfm = 60
 feed = "tailstock quill by hand, steady"
 fluid = "drill"
-
-[settings.lathe-chamfer-1-4-1018]
-tool = "chamfer-mill-330ch-1-4-90"
-material = "lathe-1018-cold-finished"
-sfm = 65
-feed = "tailstock quill by hand, a light plunge"
-fluid = "mill"
-
-# MHA-DT-35 pocket plunged with the owned 1/4 in carbide square end mill in
-# the tailstock drill chuck, the work turning (owner ruling 2026-11-23, tool
-# audit Q6). Speed: the carbide end mills' 1018 ceiling in common.toml (The
-# Carbide End Mill Store, 6gtools.com, Mild - 1018: 350 SFM) is 5350 rpm on
-# .25, so the lathe's 2200 rpm top (144 ft/min). Feed by hand: the same
-# table's 1/4 in figure in 1018, .0017 in/tooth, is .005 in/rev on three
-# flutes; the plunge is fed lighter than that, and only the annulus the #1
-# drill leaves (about .010 a side) and the floor are cut.
-[settings.lathe-endmill-1-4-plunge-1018]
-tool = "endmill-carbide-3fl-1-4"
-material = "lathe-1018-cold-finished"
-sfm = 350
-feed = "tailstock quill by hand, light and steady, under .005 in/rev, backing out for chips"
-fluid = "mill"
 
 # The turned shafts and pins (ch_fulcrum_shaft, dt_crank_pinion_pin,
 # dt_pinion_pivot_shaft and mg_wheel_axle plans; lathe-ar-o1 moved here from

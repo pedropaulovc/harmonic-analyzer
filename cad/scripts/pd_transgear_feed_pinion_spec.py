@@ -55,7 +55,6 @@ from paper_drive_stock_inspection import toothspace_gauge_contact_mm
 from stock_form_cutter import (
     CutterTemplate,
     StockFormProfile,
-    translation_for_tangent_span,
 )
 
 MM_PER_IN = 25.4
@@ -89,16 +88,15 @@ DEDENDUM_FACTOR = (
     CUTTER_TEMPLATE.pitch_radius_mm - CUTTER_TEMPLATE.root_radius_mm
 ) / MODULE_MM
 PITCH_DIA = TEETH * MODULE_MM
-# The #8 form is translated s outward along each gap bisector. At 0.210
-# (printed limits 0.19992..0.22002) the rack mesh at the loose 0.14 datum and
-# the 11.40 minimum OD has contact ratio 1.215 by the closed form in
-# paper_drive_mesh_check (translation treated as the untranslated involute
-# with rack and tip moved in by s*cos(pi/N)), and stepping the generated flank
-# through mesh agrees (test_paper_drive_mesh_check). Both clear 1.2; the
-# interference margin is 0.070 mm. A smaller s raises contact ratio but
-# brings the rack crest nearer the pinion's interference point.
+# The #8 form is translated s outward along each gap bisector. At 0.210 the
+# rack mesh at the loose 0.14 datum and the 11.40 minimum OD has contact
+# ratio 1.215 by the closed form in paper_drive_mesh_check (translation
+# treated as the untranslated involute with rack and tip moved in by
+# s*cos(pi/N)), and stepping the generated flank through mesh agrees
+# (test_paper_drive_mesh_check); the depth band's shallow end (DEPTH_LIMITS)
+# gives the rack floor's 1.162. A smaller s raises contact ratio but brings
+# the rack crest nearer the pinion's interference point.
 RADIAL_SETTING = 0.210
-_SPAN_DESIGN_SETTING_BAND = (0.010, -0.010)
 # Design size printed at four inch places (.4528) so model matches print.
 OUTSIDE_DIA = 11.50112  # .4528
 OUTSIDE_DIA_PLACES = 4
@@ -110,56 +108,34 @@ OUTSIDE_DIA_BAND = gear_tip_band_mm(GEAR_CONTACT_CLASS)
 STOCK_PROFILE = StockFormProfile(
     TEETH, CUTTER_TEMPLATE, OUTSIDE_DIA / 2.0, RADIAL_SETTING
 )
-# Parallel-tangent span controls tooth thickness: provisional ±.010 translation
-# sets the design span, and outward-rounded printed limits define the accepted
-# translation family used downstream.
+# The span over two teeth at the nominal setting: the native span's model
+# value. Its limits are derived from the depth-of-cut band below and are a
+# reference (owner ruling Q45 c).
 SPAN_TEETH = 2
 SPAN_PLACES = 4
 SPAN_NOMINAL = STOCK_PROFILE.tangent_span_mm(SPAN_TEETH)
-_SPAN_DESIGN_PROFILES = tuple(
-    StockFormProfile(
-        TEETH, CUTTER_TEMPLATE, (OUTSIDE_DIA + tip) / 2.0, RADIAL_SETTING + setting
-    )
-    for setting in _SPAN_DESIGN_SETTING_BAND
-    for tip in OUTSIDE_DIA_BAND
-)
-_SPAN_GEOMETRY_ERROR = max(
-    profile.geometry_error_bound_mm for profile in _SPAN_DESIGN_PROFILES
-)
-_SPAN_CORNERS = tuple(
-    (
-        profile.tangent_span_mm(SPAN_TEETH) - 2.0 * profile.geometry_error_bound_mm,
-        profile.tangent_span_mm(SPAN_TEETH) + 2.0 * profile.geometry_error_bound_mm,
-    )
-    for profile in _SPAN_DESIGN_PROFILES
-)
-# Outward onto the printed .0001 in grid.
-SPAN_LIMITS = (
-    inch_floor_mm(min(row[0] for row in _SPAN_CORNERS), SPAN_PLACES),
-    inch_ceil_mm(max(row[1] for row in _SPAN_CORNERS), SPAN_PLACES),
-)
-SPAN_BAND = (SPAN_LIMITS[1] - SPAN_NOMINAL, SPAN_LIMITS[0] - SPAN_NOMINAL)
-SPAN_DEVIATIONS = deviations(SPAN_BAND)
 SPAN_TOL_TYPE = 3  # swTolType_e.swTolLIMIT
 SPAN_PREFIX = f"SPAN {SPAN_TEETH} TEETH "
-_SPAN_SENSITIVITY = 2.0 * math.sin(math.pi * SPAN_TEETH / TEETH)
-_SPAN_ROUNDING_ALLOWANCE = (
-    10**-SPAN_PLACES * MM_PER_IN + 4.0 * _SPAN_GEOMETRY_ERROR
-) / _SPAN_SENSITIVITY
-_SPAN_INVERSE_BOUNDS = (
-    RADIAL_SETTING + _SPAN_DESIGN_SETTING_BAND[1] - _SPAN_ROUNDING_ALLOWANCE,
-    RADIAL_SETTING + _SPAN_DESIGN_SETTING_BAND[0] + _SPAN_ROUNDING_ALLOWANCE,
-)
-RADIAL_SETTING_LIMITS = tuple(
-    translation_for_tangent_span(
-        TEETH,
-        CUTTER_TEMPLATE,
-        limit + sign * 2.0 * _SPAN_GEOMETRY_ERROR,
-        SPAN_TEETH,
-        translation_bounds_mm=_SPAN_INVERSE_BOUNDS,
-    )
-    for limit, sign in zip(SPAN_LIMITS, (-1.0, 1.0), strict=True)
-)
+
+# --- depth of cut (owner ruling 2026-12-02, Q51 B) -----------------------------
+# The controlled tooth size: the cutter's plunge below the nominal tip
+# circle, cut to number on the mill at the table's milled row (.002 wide):
+# PD-10 depth .0680-.0700, with the rack mesh's contact-ratio floor at 1.162
+# (paper_drive_mesh_check.RACK_CONTACT_RATIO_FLOOR) and the stacked loose
+# terms' at 0.972 (pd_paper_drive_assembly_steps). The deep end is the
+# cutter's supported deepest (tip land and finite tip air asserted below).
+# (shallow, deep)
+DEPTH_PLACES = 4
+DEPTH_LIMITS = (0.0680 * MM_PER_IN, 0.0700 * MM_PER_IN)
+
+
+def setting_for_depth(depth_mm: float) -> float:
+    """The radial setting whose plunge below the nominal tip is ``depth_mm``."""
+    return OUTSIDE_DIA / 2.0 - CUTTER_TEMPLATE.root_radius_mm - depth_mm
+
+
+# (deep, shallow): the lowest setting first.
+RADIAL_SETTING_LIMITS = (setting_for_depth(DEPTH_LIMITS[1]), setting_for_depth(DEPTH_LIMITS[0]))
 RADIAL_SETTING_BAND = (
     RADIAL_SETTING_LIMITS[1] - RADIAL_SETTING,
     RADIAL_SETTING_LIMITS[0] - RADIAL_SETTING,
@@ -167,7 +143,7 @@ RADIAL_SETTING_BAND = (
 
 
 def manufactured_profiles() -> tuple[StockFormProfile, ...]:
-    """Printed-span-derived translation x accepted tip corners."""
+    """The depth-of-cut band's settings x accepted tip corners."""
     return tuple(
         StockFormProfile(TEETH, CUTTER_TEMPLATE, (OUTSIDE_DIA + tip) / 2.0, setting)
         for setting in RADIAL_SETTING_LIMITS
@@ -216,6 +192,28 @@ for _profile in _PROFILE_CORNERS:
     )
     if _tip_air <= _profile.geometry_error_bound_mm:
         raise AssertionError("finite ground tip/closure reaches the accepted blank")
+    _profile.tangent_span_mm(SPAN_TEETH)  # actual blank-clipped finite contacts
+
+# The span the depth band gives, the evaluator's error charged, outward onto
+# the .0001 in grid: a reference, printed in parentheses.
+SPAN_LIMITS = (
+    inch_floor_mm(
+        min(
+            p.tangent_span_mm(SPAN_TEETH) - 2.0 * p.geometry_error_bound_mm
+            for p in _PROFILE_CORNERS
+        ),
+        SPAN_PLACES,
+    ),
+    inch_ceil_mm(
+        max(
+            p.tangent_span_mm(SPAN_TEETH) + 2.0 * p.geometry_error_bound_mm
+            for p in _PROFILE_CORNERS
+        ),
+        SPAN_PLACES,
+    ),
+)
+SPAN_BAND = (SPAN_LIMITS[1] - SPAN_NOMINAL, SPAN_LIMITS[0] - SPAN_NOMINAL)
+SPAN_DEVIATIONS = deviations(SPAN_BAND)
 
 
 # Tooth-centred rack-normal datum setup (distinct from all-phase running
@@ -598,7 +596,6 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "RootProfile": {"RootDia"},
     "FlatProfile": {"FlatEnd"},
     "FlatReference": {"FlatToAxis"},
-    "SpanProfile": {"ToothSpan"},
 }
 
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
@@ -615,7 +612,6 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "RootProfile": {"RootDia": ROOT_DIA_PLACES},
     "FlatProfile": {"FlatEnd": FLAT_END_PLACES},
     "FlatReference": {"FlatToAxis": FLAT_TO_AXIS_PLACES},
-    "SpanProfile": {"ToothSpan": SPAN_PLACES},
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {
     name: decimals
@@ -644,5 +640,8 @@ TOOTH_EDGE_NOTE = "DO NOT BREAK OR CHAMFER EDGES ON TOOTH FLANKS, TIPS OR ROOTS.
 # 2026-10-27, #1378; re-ruled at .072 MIN by delegated ruling 2026-11-11 Main,
 # no precedent; owner review #2144). Shop note states the requirement only
 # (Main ruling 2026-10-10); run-out length is dimensioned on the view.
+# Numbered, and linked from VIEW E's flat callout by "SEE NOTE 1" (rule 7:
+# a stated wall is flagged where it applies).
+FLAT_WALL_NOTE_NUMBER = 1
 FLAT_WALL_NOTE = f"D-FLAT WALL TO BORE {inch_text(FLAT_WALL_PRINTED, 3)} MIN."
-DRAWING_NOTES = FLAT_WALL_NOTE
+DRAWING_NOTES = f"{FLAT_WALL_NOTE_NUMBER}. {FLAT_WALL_NOTE}"

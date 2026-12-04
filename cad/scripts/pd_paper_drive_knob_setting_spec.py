@@ -158,6 +158,26 @@ def binds(centre_mm: float) -> bool:
     return mesh_check.reducer_mesh(centre_mm - PRESSED_CLOSURE_MM[1]).backlash_mm[0] <= 0.0
 
 
+def moved_pair_binds(centre_mm: float) -> bool:
+    """True when a pair the trial moves toward S binds at N = ``centre_mm``.
+
+    The move is made only on a shake over the step's ceiling, which is the
+    loosest reading of any pair inside its drawings at the top of the set
+    band (draw_pd_paper_drive_assembly.REDUCER_SHAKE_MAX_MM). A pair that
+    reads over it at a setting no higher than that top has thinner teeth
+    than the thinnest printed pair, so it is held to the thinnest printed
+    pair's backlash: tight runout extreme, both fits pressed shut by their
+    largest clearances (owner ruling 2026-12-02, Q51 C2: "the move toward
+    the shaft is judged only on pairs that actually read shake over .008").
+    """
+    centre = centre_mm - PRESSED_CLOSURE_MM[1] - mesh_check.reducer_runout_shift_mm()
+    thinnest = (
+        min(p.pitch_tooth_thickness_mm for p in knob_shaft.manufactured_profiles()),
+        min(p.pitch_tooth_thickness_mm for p in disc.manufactured_profiles()),
+    )
+    return mesh_check.reducer_backlash_mm(centre, *thinnest) <= 0.0
+
+
 def _along_s_k(move: tuple[float, float]) -> float:
     return move[0] * abs(_S_TO_K_UNIT[0]) + move[1] * abs(_S_TO_K_UNIT[1])
 
@@ -173,6 +193,9 @@ def setting_radius(sign: int, move: tuple[float, float]) -> float:
 
 
 def _trial_move(sign: int) -> tuple[float, float] | None:
+    # Away from S the pair is a tight one; toward S only a pair that read
+    # shake over the ceiling is moved (moved_pair_binds).
+    bind = binds if sign > 0 else moved_pair_binds
     counts = range(round(_TRIAL_STEP_MM / DRO_COUNT_MM) + 1)
     inside = [
         move
@@ -183,7 +206,7 @@ def _trial_move(sign: int) -> tuple[float, float] | None:
         and LIMIT_LOW_MM + TRUE_RADIAL_ERROR_MM - 1e-9
         <= setting_radius(sign, move)
         <= LIMIT_HIGH_MM - TRUE_RADIAL_ERROR_MM + 1e-9
-        and not binds(setting_radius(sign, move) - TRUE_RADIAL_ERROR_MM)
+        and not bind(setting_radius(sign, move) - TRUE_RADIAL_ERROR_MM)
     ]
     move = min(inside, key=_trial_move_miss)
     if _along_s_k(move) < TRIAL_MOVE_MIN_IN * 25.4:
@@ -194,9 +217,9 @@ def _trial_move(sign: int) -> tuple[float, float] | None:
 # K aimed mid-band (+.00094) leaves .00028 above it before N, with TRUE's
 # .00078, could pass +.002: under what the mill sets, so no away move prints
 # and a pair that runs tight at DETAIL K takes the step's inspection exit.
-# Toward S the limit leaves .00116, but the pressed-shut fits bind with N
-# below -.00079, which leaves .00095: the move is .0006 along and .0006
-# across (.00085 along S-K, N no lower than -.00069).
+# Toward S the limit leaves .00116; the moved pair is thinner than any
+# printed pair and does not bind there, so the move is the whole counts
+# nearest the ruled .001 inside that room.
 TRIAL_AWAY_ROOM_MM = LIMIT_HIGH_MM - TRUE_RADIAL_ERROR_MM - setting_radius(1, (0.0, 0.0))
 TRIAL_TOWARD_ROOM_MM = setting_radius(1, (0.0, 0.0)) - TRUE_RADIAL_ERROR_MM - LIMIT_LOW_MM
 TRIAL_MOVE_AWAY_MM = _trial_move(1)
@@ -205,13 +228,18 @@ if TRIAL_MOVE_TOWARD_MM is None:
     raise AssertionError("no trial move toward S keeps N inside DETAIL K's -.001")
 # The farthest from and closest to S that N may stand at any setting the step
 # reaches, TRUE's error included. The reducer gates are read there: the C3
-# runout contact ratio at the top, and every gate (root clearance,
-# interference) at the bottom, where the pressed-shut fits do not bind
-# (draw_pd_paper_drive_assembly.REDUCER_SHAKE_MIN_MM reads the shake).
+# runout contact ratio at the top, and root clearance and interference at
+# the bottom over every printed corner.
 TRIAL_HIGHEST_CENTRE_MM = (
     setting_radius(1, TRIAL_MOVE_AWAY_MM or (0.0, 0.0)) + TRUE_RADIAL_ERROR_MM
 )
 TRIAL_LOWEST_CENTRE_MM = setting_radius(-1, TRIAL_MOVE_TOWARD_MM) - TRUE_RADIAL_ERROR_MM
+# The closest to S that a pair inside its drawings stands: DETAIL K's
+# setting less TRUE's error. Its shake never reads over the ceiling, so it
+# is never moved toward S (Q51 C2); the tightest printed pair, both fits
+# pressed shut, must keep backlash here
+# (draw_pd_paper_drive_assembly.REDUCER_SHAKE_MIN_MM reads the shake).
+SET_LOWEST_CENTRE_MM = setting_radius(1, (0.0, 0.0)) - TRUE_RADIAL_ERROR_MM
 if not LIMIT_LOW_MM - 1e-9 <= TRIAL_LOWEST_CENTRE_MM < TRIAL_HIGHEST_CENTRE_MM <= (
     LIMIT_HIGH_MM + 1e-9
 ):
@@ -220,8 +248,10 @@ TRIAL_HIGHEST_MESH = replace(
     mesh_check.reducer_mesh(TRIAL_HIGHEST_CENTRE_MM), contact_ratio_floor=None
 ).require()
 TRIAL_LOWEST_MESH = mesh_check.reducer_mesh(TRIAL_LOWEST_CENTRE_MM).require()
-if binds(TRIAL_LOWEST_CENTRE_MM):
+if moved_pair_binds(TRIAL_LOWEST_CENTRE_MM):
     raise AssertionError("the trial's move toward S lets the pressed-shut mesh bind")
+if binds(SET_LOWEST_CENTRE_MM):
+    raise AssertionError("a printed pair binds pressed shut at DETAIL K's setting")
 
 # The chain's points in the machine frame (the assembly's Front plane).
 P_XY = placement.PIVOT_XY

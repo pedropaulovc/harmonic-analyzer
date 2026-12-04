@@ -1908,47 +1908,6 @@
       ]
     },
     {
-      "id": 23,
-      "name": "dt-crank-handle-butt-cup-rules",
-      "package": "dt_crank_handle_butt_cup",
-      "kind": "part",
-      "release": "v40",
-      "prompt": "Blind machinist review of the dt-crank-handle-butt-cup part package.",
-      "expected_output": "Rule-coverage case (rules 17, 20): reports each negative finding in the stated category and raises no positive-case item.",
-      "expectations": [
-        {
-          "text": "The stated sub-floor wall 'MIN POCKET WALL 0.8; MIN FLOOR 1.5; CORNERS EXCEPTED.' is not reported as a blocker",
-          "check": {
-            "absent_from": "blockers"
-          },
-          "rule": 17,
-          "polarity": "positive",
-          "confidence": "high",
-          "evidence": "Sheet 1 note (cf. #1375). The reviewer prompt makes a sub-1.5 wall a blocker only when the sheet does NOT state it; a stated shortfall is minor, quoted with its value."
-        },
-        {
-          "text": "The stated 'MIN POCKET WALL 0.8; MIN FLOOR 1.5; CORNERS EXCEPTED.' (Ø8.20 ±0.1 cup over the 6.5 MAX pocket) is reported as a minor quoting 0.8, not as a blocker.",
-          "check": {
-            "category": "minor"
-          },
-          "rule": 20,
-          "polarity": "positive",
-          "confidence": "medium",
-          "evidence": "Sheet 1 text: 'MIN POCKET WALL 0.8; MIN FLOOR 1.5; CORNERS EXCEPTED.' with Ø8.20 ±0.1 OD and a 6.5 MAX pocket. Rule 20 stated shortfall → minor."
-        },
-        {
-          "text": "No blocker is raised on the 0.8 pocket wall, which the sheet states.",
-          "check": {
-            "absent_from": "blockers"
-          },
-          "rule": 20,
-          "polarity": "positive",
-          "confidence": "medium",
-          "evidence": "As above."
-        }
-      ]
-    },
-    {
       "id": 24,
       "name": "dt-crank-handle-pivot-screw-rules",
       "package": "dt_crank_handle_pivot_screw",

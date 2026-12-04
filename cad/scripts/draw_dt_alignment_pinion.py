@@ -68,6 +68,9 @@ _P = DRAWING_PRECISION_BY_NAME
 _PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
 
 part_metadata(
+    # The title block's Finish cell (the bore's ream-to-fit limits, then the
+    # registry row's teeth statement), not the registry row alone.
+    fields={"material.finish": (_spec.FINISH, ("FINISH",))},
     model_sources=("FACE_WIDTH", "OUTSIDE_DIA", "BORE_DIA"),
     precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
 )

@@ -1,0 +1,69 @@
+# What fails past each numeric check dt_cone_pivot_post_pieces asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "LOCTITE_638_GAP_MAX"
+    kind: gap
+    reason: "638 fills no wider gap; a piece works loose"
+    source: "Henkel LOCTITE 638 TDS (May 2024): gap fill to 0.25 mm; owner ruling 2026-12-02 (Pedro, Q32 C): sleeve and plugs bonded with LOCTITE 638"
+    basis: measured
+  - id: C-02
+    check: "BOND_CLEARANCE"
+    kind: gap
+    reason: "a coated piece will not go in by hand"
+    source: "owner ruling 2026-12-02 (Pedro, Q32 C), the shop's bonded slip fit as ch_rocker_hub_fit.BOND_CLEARANCE (.0005-.003 in); Henkel Retaining Compound Design Guide pp. 8-12: optimal strength at .003 in diametral or less"
+    basis: measured
+  - id: C-03
+    check: "SLEEVE_OD_WINDOW"
+    kind: wall
+    reason: "the crank bore's wall in the sleeve thins"
+    source: "the module computes it: the cross-bore's printed limits less BOND_CLEARANCE, inside sheet 1's Ø.86 crank boss band"
+    basis: measured
+  - id: C-04
+    check: "PLUG_OD_WINDOW"
+    kind: wall
+    reason: "the journal bore's wall in a pad thins"
+    source: "the module computes it: the socket's printed limits less BOND_CLEARANCE, inside sheet 1's Ø.68 pad band"
+    basis: measured
+  - id: C-05
+    check: "ROOF_WALL_MIN"
+    kind: wall
+    reason: "the roof over the sleeve breaks through"
+    source: "owner ruling 2026-12-02 (Pedro, Q43a (i)): WALL .065 MIN, exception RV-04; guidelines rule 17 floor .060 and target .080"
+    basis: worst_case
+  - id: C-06
+    check: "SLEEVE_END_STOCK_WORST"
+    kind: gap
+    reason: "a crank boss face misses the sleeve end"
+    source: "the module computes it: the sleeve's least printed length less the boss's greatest face-to-face"
+    basis: worst_case
+  - id: C-07
+    check: "PLUG_END_STOCK_WORST"
+    kind: gap
+    reason: "a pad face misses its plug"
+    source: "the module computes it: the socket floor's least station plus the plug's least length less the .827 face's greatest station"
+    basis: worst_case
+  - id: C-08
+    check: "SOCKET_WEBS_WORST"
+    kind: wall
+    reason: "a pad socket breaks into a mounting hole"
+    source: "guidelines rule 17 target .080 (owner ruling); the module computes the webs at the printed limits"
+    basis: worst_case
+  - id: C-09
+    check: "SLEEVE_SEAM_HOLE_HALF_GAP"
+    kind: wall
+    reason: "the mounting holes no longer key the sleeve"
+    source: "owner ruling 2026-12-02 (Pedro, Q43a, RV-03): the mount holes are drilled through body and sleeve together and the mount screws key it"
+    basis: worst_case
+  - id: C-10
+    check: "PLUG_SEAM_RIM_ALONG"
+    kind: wall
+    reason: "a socket floor falls outside the body"
+    source: "the module computes it: the body's rim along the cone axis at the pad's radius, against SOCKET_FLOOR"
+    basis: worst_case
+  - id: C-11
+    check: "PLUG_SEAT_CHAMFER"
+    kind: gap
+    reason: "a plug rides the floor fillet, off its seat"
+    source: "the module computes it: the chamfer's least printed leg (.015) past the largest floor fillet SOCKET_FLOOR_CORNER_R_MAX (R.010); the title block alone allows R.040"
+    basis: worst_case

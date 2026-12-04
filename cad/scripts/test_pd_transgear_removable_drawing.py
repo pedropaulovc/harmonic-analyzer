@@ -18,6 +18,7 @@ import pd_transgear_removable_callouts as callouts
 import pd_transgear_removable_notes as notes
 import pd_transgear_removable_spec as spec
 import _sprocket_seat_geometry as seat_geometry
+import _sprocket_wheel_hole_band as wheel_holes
 from _drawing_contract import PRECISION_MIGRATED_DRAWINGS
 from _drawing_registry import DRAWINGS_BY_NAME
 
@@ -64,12 +65,18 @@ def test_every_marked_dimension_has_one_view_and_model_places() -> None:
             assert name in spec.DRAWING_DIMENSIONS[feature], (feature, name)
 
 
-def test_pin_locations_print_inside_the_shared_band() -> None:
-    """Each hole is located inside the band the shafts' pins share, so the
-    slip clearance absorbs both parts' spacing error; the drilled sizes print
-    their 3-place drill.  The offsets carry a native band, never REF: a
-    trial of the wheels on the pins bounds only their spacing (fit audit
-    question 8 is applied to MHA-PD-22's pins only)."""
+def test_pin_locations_print_the_band_function_allows() -> None:
+    """Owner ruling 2026-12-02, Q44 A: each hole prints .2756 +/-.0015, the
+    widest .0001 step its two stacks allow: the bore web (low side; .0001
+    wider leaves less than the note's .018 MIN) and the drive train's ANSI
+    chain-plate air to MHA-DT-11's spigot (both sides).  The dowels' slip is
+    the 2X callout's trial fit, not a spacing stack, and the shaft's own pins
+    stay at +/-.0009.  The offsets carry a native band, never REF: a trial
+    of the wheels on the pins bounds only their spacing (fit audit question
+    8 is applied to MHA-PD-22's pins only)."""
+    import build_dt_drive_train_assembly as bdt
+    import dt_crankshaft_spec
+
     assert spec.DRAWING_PRECISION_BY_NAME["PinPosY"] == 4
     assert spec.DRAWING_PRECISION_BY_NAME["PinNegY"] == 4
     assert spec.DRAWING_PRECISION_BY_NAME["BoreDiaDim"] == 3
@@ -81,17 +88,20 @@ def test_pin_locations_print_inside_the_shared_band() -> None:
     }
     assert not {"PinPosY", "PinNegY"} & spec.DRAWING_REFERENCE_DIMENSIONS
     assert "PinPosY" not in callouts.authored_text()["BorePinsProfile"]
-    assert spec.PIN_LOCATION_TOL <= seat_geometry.DRIVE_PIN_OFFSET_TOL
-    assert spec.PIN_SLIP_CLEARANCE_MIN >= 2.0 * (
-        seat_geometry.DRIVE_PIN_OFFSET_TOL + spec.PIN_LOCATION_TOL
-    )
-    import dt_crankshaft_spec
-
-    # The shaft's pins are located no looser than the wheel's holes.
-    assert (
-        dt_crankshaft_spec.DRIVE_PIN_SPACING_ERROR_MAX / 2.0
-        <= seat_geometry.DRIVE_PIN_OFFSET_TOL + 1e-12
-    )
+    assert spec.PIN_LOCATION_TOL == wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL
+    assert spec.PIN_LOCATION_TOL == pytest.approx(0.0015 * 25.4)
+    # The chain air holds at the band.
+    assert bdt.CHAIN_SPIGOT_RADIAL_AIR_ANSI >= bdt.CHAIN_RADIAL_AIR_WORST_MIN
+    # The web holds the note's .018 MIN at the band's low side, and .0001
+    # wider would not.
+    assert notes.BORE_PIN_WEB_WORST_IN == pytest.approx(0.018)
+    assert (notes._WEB_WORST - 0.0001 * 25.4) / 25.4 < 0.018
+    # The shaft's own pins do not loosen with the wheel's holes.
+    assert dt_crankshaft_spec.DRIVE_PIN_OFFSET_TOL == pytest.approx(0.0009 * 25.4)
+    assert dt_crankshaft_spec.WHEEL_SEAT_HOLE_CENTRE_TOL == spec.PIN_LOCATION_TOL
+    # The bands no longer fit the slip, so the fit is the callout's trial.
+    assert not hasattr(spec, "PIN_SLIP_CLEARANCE_MIN")
+    assert "SLIPS FREELY ONTO PINS OF" in callouts.PIN_HOLE_CALLOUT
     # The band has its register entry (rule 4).
     import yaml
 
@@ -101,7 +111,7 @@ def test_pin_locations_print_inside_the_shared_band() -> None:
         )
     )["necessity"]
     assert [(row["id"], row["kind"]) for row in registry] == [("N-01", "gap")]
-    assert ".2756 ±.0009" in registry[0]["feature"]
+    assert ".2756 ±.0015" in registry[0]["feature"]
     assert "MHA-DT-11" in registry[0]["reason"]
     assert "pd_transgear_removable_spec.PIN_LOCATION_TOL" in registry[0]["source"]
 
@@ -141,7 +151,7 @@ def test_web_worst_case_is_the_printed_limits() -> None:
     assert len(notes.DRAWING_NOTES.splitlines()) == 4
     # The holes' callout names the mates' pins by number (rule 7).
     rows = callouts.PIN_HOLE_CALLOUT.splitlines()
-    assert rows == ["#40 DRILL THRU", "SLIDING FIT ON PINS OF", "MHA-DT-11 AND MHA-PD-22"]
+    assert rows == ["#40 DRILL THRU", "SLIPS FREELY ONTO PINS OF", "MHA-DT-11 AND MHA-PD-22"]
 
 
 def test_sprocket_data_lists_every_configuration() -> None:

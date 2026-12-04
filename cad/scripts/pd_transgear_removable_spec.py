@@ -46,7 +46,7 @@ import math
 
 import _config
 import _sprocket_seat_geometry as seat
-from _dowel_dimensions import DIA_BAND_IN as DOWEL_DIA_BAND_IN
+import _sprocket_wheel_hole_band as wheel_holes
 from _package_units import drawing_unit
 
 # #290: the sheet prints decimal inch.  Its interface (plate, bore, pin holes
@@ -179,26 +179,29 @@ if type(CHAIN_LINK_COUNT) is not int or CHAIN_LINK_COUNT <= 0 or CHAIN_LINK_COUN
 # band every chain-float and drive-pin stack reads; the pilot is faced to
 # the measured plate at assembly.
 PLATE_PLACES = 3
-# Each pin centre prints .2756 (the shared 7.0 at four places) +/-.0009, the
-# shared +/-DRIVE_PIN_OFFSET_TOL the crank seat's pins also carry.
+# Each pin centre prints .2756 (the shared 7.0 at four places) +/-.0015,
+# wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL (owner ruling 2026-12-02, Q44 A),
+# looser than the +/-.0009 the crank seat's pins carry.
 # The wheel rides its seat on the two pins (its bore has .015-.018 radial air
 # on the crank shaft), so each centre's error floats the wheel, and the #25
 # chain wrapping it, toward MHA-DT-11's seat spigot: dt_crankshaft_spec.
 # WHEEL_SEAT_FLOAT charges this band, and the drive train's ANSI chain-plate
-# air to the spigot is +0.029 mm with it, -0.075 mm at the shop's drilled-hole
-# row (+/-.005), against its 0.010 mm floor.  A trial of the wheel on the pins
-# bounds only the holes' spacing, never a shift of the whole pattern, so fit
-# audit question 8's REF-by-trial is applied to MHA-PD-22's pins only
-# (cad/config/necessity/pd-transgear-removable.yaml N-01).  The datum is the
-# bore axis: the bore and both holes are drilled in one CNC set-up whose
-# centre is swept true to the supplied teeth, so the pattern is true to the
-# pitch circle the chain rides on.  +/-.0009 is inside no row of "What the
-# shop holds" (the narrowest hole location there is +/-.002, reamed or bored;
-# drilled +/-.005): RV-02 accepts it, and the traveler (placeholder
-# cad/process/pd_transgear_removable/plan.toml) must state how it is reached
-# and read.
+# air to the spigot is +0.0135 mm with it, -0.075 mm at the shop's drilled-
+# hole row (+/-.005), against its 0.010 mm floor; the band's low side keeps
+# the bore-to-hole web at .018 MIN (pd_transgear_removable_notes; .0001
+# wider would not).  A trial
+# of the wheel on the pins bounds only the holes' spacing, never a shift of
+# the whole pattern, so fit audit question 8's REF-by-trial is applied to
+# MHA-PD-22's pins only (cad/config/necessity/pd-transgear-removable.yaml
+# N-01).  The datum is the bore axis: the bore and both holes are drilled in
+# one CNC set-up whose centre is swept true to the supplied teeth, so the
+# pattern is true to the pitch circle the chain rides on.  +/-.0015 is inside
+# no row of "What the shop holds" (the narrowest hole location there is
+# +/-.002, reamed or bored; drilled +/-.005): RV-02 accepts it, and the
+# traveler (cad/process/pd_transgear_removable/plan.toml) states how it is
+# reached and read.
 PIN_LOCATION_PLACES = seat.DRIVE_PIN_OFFSET_PLACES
-PIN_LOCATION_TOL = seat.DRIVE_PIN_OFFSET_TOL
+PIN_LOCATION_TOL = wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL
 # The drills the bore and the pin holes are cut with, and their diameters (in).
 BORE_DRILL = ("13/32", 13.0 / 32.0)
 PIN_HOLE_DRILL = ("#40", 0.098)
@@ -253,14 +256,13 @@ for _what, _model, (_drill, _drill_in) in (
     _low, _high = _printed_limits(_model, 3, (0.004 * MM_PER_IN, 0.0))
     if not _low - 1e-9 <= _drill_in * MM_PER_IN <= _high + 1e-9:
         raise AssertionError(f"the {_drill} drill does not cut the printed {_what}")
-# Slip: the smallest pin hole over the largest 3/32 dowel absorbs the pins'
-# and the holes' spacing error (each pair's two centres at opposite ends of
-# their analysis scatter); the wheels' trial on the pins proves it.
-_PIN_HOLE_MIN = _printed_limits(PIN_HOLE_DIA, 3, (0.0, 0.0))[0]
-_DOWEL_MAX = seat.DRIVE_PIN_DIA + max(DOWEL_DIA_BAND_IN) * MM_PER_IN
-PIN_SLIP_CLEARANCE_MIN = _PIN_HOLE_MIN - _DOWEL_MAX  # 0.1003
-if PIN_SLIP_CLEARANCE_MIN < 2.0 * (seat.DRIVE_PIN_OFFSET_TOL + PIN_LOCATION_TOL):
-    raise AssertionError("pin + hole spacing error exceeds the pin holes' slip clearance")
+# The 3/32 dowels' slip into the holes is a functional requirement, not a
+# spacing stack (owner ruling 2026-12-02, Q44 A): each wheel slips on by
+# hand over the two drive dowels of MHA-DT-11 and of MHA-PD-22, the 2X
+# callout's "SLIPS FREELY ONTO PINS OF" (pd_transgear_removable_callouts.
+# PIN_HOLE_CALLOUT), accepted at that trial.  The bands no longer fit
+# inside the slip: the smallest hole over the largest dowel is .0039, and
+# the pins' and holes' spacing error at their bands is up to .0050.
 
 
 def chain_plate_inner_radius(teeth: int, plate_height: float) -> float:

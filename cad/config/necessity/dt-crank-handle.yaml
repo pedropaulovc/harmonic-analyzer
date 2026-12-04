@@ -1,0 +1,9 @@
+# Why each band tighter than the title block stays on MHA-DT-08, the oak crank
+# handle (drawing-guidelines rule 4; owner ruling 2026-11-24: the reason
+# lives here, not on the sheet). Read by the machinist review only.
+necessity:
+  - id: N-01
+    feature: "sheet 1, section A-A, R.012 MAX counterbore floor corner (MHA-DT-32 HEAD SEAT)"
+    kind: gap
+    reason: "title block R.040 stands the head off its floor"
+    source: "dt_crank_handle_head_seat_spec C-01: the head's .020 X 45 break (.015 at its lower limit) clears the corner by (.015 - .012) / sqrt 2 = .0021 with the head against the counterbore wall; at the title block's R.040 the corner stands the head's break R(2 - sqrt 2) - .015 = .008 off the floor, most of the end play's .010 lower limit. Owner ruling 2026-12-02 (crank handle Q40 B: the head bears on the counterbore floor; end play .025 +/-.015)"

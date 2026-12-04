@@ -12,7 +12,7 @@ necessity:
     feature: "steps 3B and 28P and setting table row 19, rack crests at the two ends WITHIN .001 of each other"
     kind: mesh
     reason: "crest drift takes the feed mesh's contact ratio under one"
-    source: "pd_paper_drive_assembly_steps.LEVEL_RACK_CREST_DRIFT, FEED_WORST_CASE_MESH: every loose term stacked, contact ratio 1.023 over the 1.0 floor with the ends level (0.928 with the ±.002 band's .004 of drift); checks/pd-paper-drive-assembly-steps.yaml C-03, C-04; delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D48, fit audit part 2, B4)"
+    source: "pd_paper_drive_assembly_steps.LEVEL_RACK_CREST_DRIFT, FEED_WORST_CASE_MESH: every loose term stacked, contact ratio 0.97220 over the 0.972 floor with the ends level (owner ruling 2026-12-02 (Pedro), Q51 B; the .004 of drift the ±.002 band alone allows would take it lower); checks/pd-paper-drive-assembly-steps.yaml C-03, C-04; delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D48, fit audit part 2, B4)"
   - id: N-04
     feature: "sheet 7 DETAIL K, S to N 1.7242 +.002/-.001"
     kind: mesh
@@ -69,10 +69,10 @@ necessity:
     reason: "journal play opens the reducer mesh's centre distance"
     source: "pd_transgear_knob_bush_geometry.BORE_DIA; the journal is turned to the reamed bore (rule 4 form 2)"
   - id: N-17
-    feature: "step 12U and setting table row 11, table moved toward S from DETAIL K's setting (sheet 7) .0006 ALONG AND .0006 ACROSS, DRO"
+    feature: "step 12U and setting table row 11, table moved toward S from DETAIL K's setting (sheet 7) .0008 ALONG AND .0006 ACROSS, DRO"
     kind: mesh
     reason: "a larger move binds the reducer mesh"
-    source: "pd_paper_drive_knob_setting_spec.TRIAL_MOVE_TOWARD_MM (_trial_move): whole counts of the installed DRO (.0002 in inch mode, DRO_COUNT_MM), the pair nearest the ruled .001 along S-K whose setting, TRUE's .00078 error charged (TRUE_RADIAL_ERROR_MM), keeps N inside DETAIL K's -.001 and passes the no-bind gate (binds(): the two running fits pressed shut leave backlash; it fails below N -.00079) and every reducer mesh gate at the lowest N (TRIAL_LOWEST_MESH.require(): contact ratio 1.32 over its 1.2 floor, root clearance, interference). .0006 and .0006 are three counts each, .00085 along S-K, N no lower than -.00069. A plain .0005 is not a count the DRO shows (2.5 counts). Owner ruling 2026-11-24, fit audit part 2 C1: \"Yes, the trial may move the plate within those limits.\""
+    source: "pd_paper_drive_knob_setting_spec.TRIAL_MOVE_TOWARD_MM (_trial_move): whole counts of the installed DRO (.0002 in inch mode, DRO_COUNT_MM), the pair nearest the ruled .001 along S-K whose setting, TRUE's .00078 error charged (TRUE_RADIAL_ERROR_MM), keeps N inside DETAIL K's -.001 and passes the no-bind gate for the pair it moves (moved_pair_binds(): only a pair reading shake over the ceiling is moved, owner ruling 2026-12-02 (Pedro), Q51 C2; the two running fits pressed shut leave it backlash; it fails below N -.00262) and every reducer mesh gate at the lowest N (TRIAL_LOWEST_MESH.require(): contact ratio 1.32 over its 1.2 floor, root clearance, interference). .0008 and .0006 are four and three counts, .00099 along S-K, N no lower than -.00084, inside DETAIL K's -.001 with TRUE's error charged. A plain .0005 is not a count the DRO shows (2.5 counts). Owner ruling 2026-11-24, fit audit part 2 C1: \"Yes, the trial may move the plate within those limits.\""
   - id: N-18
     feature: "steps 22C and 22J, MHA-PD-08 knurl .0010 TO .0025 over the MHA-PD-22 bore"
     kind: joint

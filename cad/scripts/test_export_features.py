@@ -581,7 +581,12 @@ def test_cone_native_tolerances_angularity_and_exact_datums() -> None:
         rel=0.0,
         abs=1e-12,
     )
-    assert crank["height_from"] == "journal_bore"
+    # The crank axis is located from the cone bore along the post (model y);
+    # its height over the foot is the REF the sheet prints.
+    assert crank["separation_from"] == "journal_bore"
+    assert crank["separation_axis"] == "y"
+    assert crank["height_from"] == "foot_seat"
+    assert crank["process"] == features["journal_bore"]["process"] == "ream"
     assert crank["height_nominal"] == pytest.approx(cone.CRANK_BORE_HEIGHT)
     assert crank["at"] == pytest.approx([0.0, cone.CRANK_BORE_HEIGHT, 0.0])
     angularity = cone.GEOMETRIC_CONTROLS[0]
@@ -601,9 +606,9 @@ def test_cone_native_tolerances_angularity_and_exact_datums() -> None:
         abs=1e-12,
     )
     assert features["mount_west"]["nominal_dia"] == cone.ATTACHMENT_THRU_DIA
-    assert features["mount_west"]["precision"]["dia"] == (
-        cone.DRAWING_PRECISION_BY_NAME["MountWestX"]
-    )
+    # The Hole Wizard callout prints the diameters at three places (RV-02).
+    assert features["mount_west"]["precision"]["dia"] == cone.MOUNT_HOLE_CALLOUT_PLACES == 3
+    assert features["mount_west_counterbore"]["precision"] == {"dia": 3, "depth": 2}
     selectors = exporter.feature_selectors("dt_cone_pivot_post")
     for datum in cone.PART_DATUMS:
         assert selectors[manifest["datums"][datum.letter]["feature"]] == (datum.face,)
@@ -634,7 +639,7 @@ def test_cone_general_limits_are_the_inch_sheets_printed_limits() -> None:
     manifest = exporter.requirement_manifest("dt_cone_pivot_post")
     head = manifest["features"]["head"]
     # HEAD_DIA 42.672 prints 1.68 at .XX on the inch sheet: ±.01 in about it.
-    assert head["dia_nominal"] == cone.HEAD_DIA == 42.672
+    assert head["nominal_dia"] == cone.HEAD_DIA == 42.672
     assert head["dia"] == pytest.approx([1.67 * 25.4, 1.69 * 25.4], rel=0.0, abs=1e-9)
     # A 43.0 mm head fails the printed 1.68 ±.01, so the contract refuses it too.
     assert not head["dia"][0] <= 43.0 <= head["dia"][1]
@@ -706,7 +711,13 @@ def test_cone_axial_extents_map_through_source_frames_onto_authored_faces() -> N
 
     def ends(name: str) -> list[list[float]]:
         frame = frames[features[name]["frame"]]
-        return [_model_point([0.0, 0.0, z], frame) for z in features[name]["z_mm"]]
+        feature = features[name]
+        assert feature["kind"] == "outside_cylinder" and feature["axis"] == [0.0, 0.0, 1.0]
+        low = feature["at"][2]
+        return [
+            _model_point([0.0, 0.0, z], frame)
+            for z in (low, low + feature["length_nominal"])
+        ]
 
     foot, body_top = ends("body")
     head_base, head_top = ends("head")
@@ -892,7 +903,7 @@ def test_unsupported_part_is_rejected_without_a_bundle(tmp_path: Path) -> None:
         exporter.write_manifest("unrelated_part", tmp_path / "missing.STEP", revision="v40")
 
 
-@pytest.mark.parametrize("stem,module", [("ch_pivot_shaft", shaft), ("dt_cone_pivot_post", cone)])
+@pytest.mark.parametrize("stem,module", [("ch_pivot_shaft", shaft)])
 def test_construction_uses_the_actual_drawing_notes_and_explicit_permission(monkeypatch, stem, module) -> None:
     original = exporter.requirement_manifest(stem)
     assert original["construction"] == "one_piece"
@@ -915,6 +926,33 @@ def test_rocker_permits_its_hub_and_strap_construction_from_its_actual_notes() -
     assert manifest["construction"] == "built_up_permitted"
     assert rocker_notes.BUILT_UP_PERMISSION_NOTE in manifest["notes"]["manufacturing"]
     assert set(exporter._cite(rocker_notes, "DRAWING_NOTES")) <= set(manifest["cite"]["construction"])
+
+
+def test_cone_pivot_post_is_built_up_from_its_sheet_2_notes_and_pieces() -> None:
+    """Owner ruling 2026-12-02 (Q32 C): MHA-DT-05 is a body with a bonded
+    crank sleeve and two bonded pad plugs; its notes module states it, and
+    each piece and the hole it fills bind as features."""
+    import dt_cone_pivot_post_notes as post_notes
+    import dt_cone_pivot_post_pieces as post_pieces
+
+    manifest = exporter.requirement_manifest("dt_cone_pivot_post")
+    assert manifest["construction"] == "built_up_permitted"
+    assert manifest["notes"]["manufacturing"] == post_notes.DRAWING_NOTES.splitlines()
+    assert set(exporter._cite(post_notes, "DRAWING_NOTES")) <= set(manifest["cite"]["construction"])
+    features = manifest["features"]
+    sleeve, plug = features["crank_boss"], features["cone_boss"]
+    assert (sleeve["piece"], sleeve["piece_item"]) == ("crank_sleeve", 2)
+    assert (plug["piece"], plug["piece_item"], plug["plug_count"]) == ("pad_plug", 3, 2)
+    for boss in (sleeve, plug):
+        assert boss["kind"] == "outside_cylinder"
+        assert boss["bond_clearance"] == pytest.approx(list(post_pieces.BOND_CLEARANCE))
+        assert "bond_clearance" in boss["requirements"]
+    low, high = sleeve["sleeve_length"]
+    assert low < post_pieces.SLEEVE_LENGTH < high
+    low, high = plug["socket_floor"]
+    assert low < post_pieces.SOCKET_FLOOR < high
+    # No feature owns a face of another: the pieces add none of their own.
+    assert not {"crank_sleeve", "pad_plug", "cross_bore", "pad_socket"} & set(features)
 
 
 @pytest.mark.parametrize("stem", exporter.SUPPORTED_PARTS)

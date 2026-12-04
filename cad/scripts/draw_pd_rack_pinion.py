@@ -2,15 +2,16 @@ r"""Create the curated manufacturing drawing for the rack-pinion reduction disc 
 
 Follows the batch gear-drawing pattern (see ``draw_cylinder_gear``). Drawn 1:1;
 the 150 physical teeth use the finite 48DP stock #1/reference-135 master.
-The face view (``*Front``, the rear face) prints the controlling native
-17-tooth actual-flank span, supported blank and bore with its reamed limits.
-The bore's fit and the native #0-80 tap callout's assembly transfer are
-numbered notes their callouts link (``pd_rack_pinion_callouts``); the span
-and the blank link the GEAR DATA block, which names the mesh once with its
-backlash acceptance (no bolt-circle position). Section A-A, cut on the bore
-axis where the edge view stood, prints the disc thickness (its size envelope
-holds the faces parallel, so no frame prints); its 10:1 detail B carries the
-bore's front-edge chamfer, which the face view cannot show.
+The face view (``*Front``, the rear face) prints the supported blank and the
+bore with its reamed limits. The bore's fit and the native #0-80 tap
+callout's assembly transfer are numbered notes their callouts link
+(``pd_rack_pinion_callouts``); the blank links the GEAR DATA block, which
+prints the controlled depth of cut, the 17-tooth span as a reference and
+names the mate cut to this gear (no bolt-circle position). Section A-A, cut
+on the bore axis where the edge view stood, prints the disc thickness (its
+size envelope holds the faces parallel, so no frame prints); its 10:1
+detail B carries the bore's front-edge chamfer, which the face view cannot
+show.
 Decimal-inch sheet (#290); the model keeps its millimetre nominals.
 """
 
@@ -62,11 +63,10 @@ from paper_drive_stock_drawing import add_toothspace_callout, require_source_con
 from pd_rack_pinion_callouts import (
     BORE_CALLOUT,
     CHAMFER_NOTE,
-    DRAWING_NOTES,
+    DRAWING_NOTES as _SHEET_NOTES,
     FACE_WIDTH_CALLOUT,
     GEAR_DATA_NOTE,
     MESH_CALLOUT,
-    SPAN_CALLOUT,
     TAP_CALLOUT_QUALIFIER,
 )
 from pd_rack_pinion_spec import (
@@ -88,6 +88,125 @@ from pd_rack_pinion_spec import (
     TOOTH_SPACE_CALLOUT,
     TOOTH_SPACE_CALLOUT_PROPERTY,
 )
+import pd_rack_pinion_spec as _spec
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import limits
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md), in
+# the model frame: the disc's axis +Z, z = 0 the front face (the one the
+# MHA-PD-17 flange clamps), the rear face at z = FACE_WIDTH. The teeth are
+# B-spline flanks no selector names, so the gear data the traveler cuts and
+# checks to rides on the tip cylinder. The three #0-80 taps are transferred
+# at assembly (MHA-PD-00) and are not declared: no traveler op cuts them.
+_P = DRAWING_PRECISION_BY_NAME
+_PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
+
+part_metadata(
+    model_sources=("FACE_WIDTH", "OUTSIDE_DIA", "BORE_DIA"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "front_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("__frame__",)),
+        "outward": ([0.0, 0.0, -1.0], ("__frame__",)),
+    },
+)
+requirement(
+    "rear_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), FACE_WIDTH),),
+    requirements=("width",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": FACE_WIDTH}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "width": (
+            limits(FACE_WIDTH, _P["FaceWidth"], unit=_spec.UNIT),
+            ("FACE_WIDTH", *_PRINT),
+        ),
+        "width_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        "width_from": ("front_face", ("FACE_WIDTH",)),
+    },
+    precision={"width": _P["FaceWidth"]},
+)
+requirement(
+    "tips",
+    kind="outside_cylinder",
+    faces=(CylinderFace(OUTSIDE_DIA),),
+    requirements=("dia", "plunge", "runout_max"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia": (
+            limits(OUTSIDE_DIA, _P["OutsideDia"], _spec.OUTSIDE_DIA_BAND, unit=_spec.UNIT),
+            ("OUTSIDE_DIA", "OUTSIDE_DIA_BAND", *_PRINT),
+        ),
+        "nominal_dia": (OUTSIDE_DIA, ("OUTSIDE_DIA",)),
+        "length_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        # Gear data (pd_rack_pinion_callouts.GEAR_DATA_NOTE): the controlled
+        # depth of cut below the nominal tip circle (cut to number; the
+        # MHA-PD-08 pinion is cut to mesh with this gear), the base tangent
+        # span over ``span_teeth`` teeth as its reference (REF), and the
+        # tooth-space runout to the bore over the gauge pin.
+        "plunge": (list(_spec.DEPTH_LIMITS), ("DEPTH_LIMITS",)),
+        "span_ref": (list(_spec.SPAN_LIMITS), ("SPAN_LIMITS",)),
+        "span_teeth": (_spec.SPAN_TEETH, ("SPAN_TEETH",)),
+        "runout_max": (
+            _spec.PART_TOOTH_SPACE_RUNOUT_TIR_MM,
+            ("PART_TOOTH_SPACE_RUNOUT_TIR_MM",),
+        ),
+        "runout_pin_dia_mm": (
+            TOOTH_SPACE_GAUGE_PIN_DIA_MM,
+            ("TOOTH_SPACE_GAUGE_PIN_DIA_MM",),
+        ),
+        "runout_spaces": (
+            _spec.TOOTH_SPACE_SAMPLE_SPACES,
+            ("TOOTH_SPACE_SAMPLE_SPACES",),
+        ),
+        "teeth": (TEETH, ("TEETH",)),
+        "cutter_dp": (DIAMETRAL_PITCH, ("DIAMETRAL_PITCH",)),
+        "cutter_number": (CUTTER_NUMBER, ("CUTTER_NUMBER",)),
+        "plunge_ref_mm": (_spec.WHOLE_DEPTH, ("WHOLE_DEPTH",)),
+        "root_dia_ref_mm": (_spec.ROOT_DIA, ("ROOT_DIA",)),
+    },
+    precision={"dia": _P["OutsideDia"], "plunge": _spec.DEPTH_PLACES},
+)
+# Ø.480 REAM THRU prints no band (note: the MHA-PD-17 spigot is turned to
+# it); ``dia`` is the analysis band, what the reamer is taken to cut.
+requirement(
+    "bore",
+    kind="hole",
+    faces=(CylinderFace(BORE_DIA),),
+    requirements=("dia", "thru", "chamfer"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia": (
+            [_spec.BORE_DIA_MIN, _spec.BORE_DIA_MAX],
+            ("BORE_DIA_MIN", "BORE_DIA_MAX"),
+        ),
+        "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
+        "thru": (True, (("pd_rack_pinion_callouts", "BORE_CALLOUT"),)),
+        "process": ("ream", (("pd_rack_pinion_callouts", "BORE_CALLOUT"),)),
+        # Datum A, flagged on the bore; TOOTH SPACE RUNOUT reads TO A.
+        "datum": ("A", (("draw_pd_rack_pinion", "build"), "TOOTH_SPACE_CALLOUT")),
+        # The front entry's .010 X 45° chamfer, a field of the bore it breaks.
+        "chamfer": (
+            list(_spec.BORE_FRONT_CHAMFER_LIMITS),
+            ("BORE_FRONT_CHAMFER_LIMITS",),
+        ),
+        "chamfer_nominal": (BORE_FRONT_CHAMFER, ("BORE_FRONT_CHAMFER",)),
+    },
+    precision={"dia": _spec.BORE_PLACES, "chamfer": 3},
+)
+
+# The sheet's notes for the feature manifest (export_features._notes_module).
+DRAWING_NOTES = _SHEET_NOTES
 
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -114,14 +233,14 @@ SECTION_CENTER = (0.320, 0.175)
 ISO_CENTER = (0.383, 0.210)  # clears the right zone border
 # Static bore seat (clamped to MHA-PD-17 flange): no finish symbol.
 # The GEAR DATA block is the sheet's (pd_rack_pinion_callouts.GEAR_DATA_NOTE:
-# the part's cutting rows, the mate and its backlash acceptance), top-left.
+# the part's cutting rows, the span's reference and the mate), top-left.
 GEAR_DATA_XY = (0.018, 0.262)
 GEAR_DATA_CHAR_HEIGHT = 0.0022
 # Numbered notes sit in the lower-left lane under the tap callout shoulder and
 # left of the title block (x=0.216).
 NOTES_XY = (0.020, 0.080)
 # Three rows sit in the upper-right lane above the gear views; x=0.262 routes
-# the leader to gap 18 cleanly right of the ToothSpan text.
+# the leader to gap 18.
 TOOTH_SPACE_CALLOUT_XY = (0.262, 0.260)
 TOOTH_SPACE_CALLOUT_CHAR_HEIGHT = 0.0035  # standard note font
 TOOTH_SPACE_GAP_INDEX = 18  # actual upper-right flank under the control-note lane
@@ -206,10 +325,6 @@ FRONT_KEEP = {
         _OD_SHOULDER[0] + OD_TEXT_BLOCK[0] / 2.0,
         _OD_SHOULDER[1] + OD_TEXT_BLOCK[1] / 2.0,
     ),
-    # Above the cutting line's upper arrow (y ~0.220): value rows and the
-    # route line above them sit at y ~0.229..0.243, under the tooth-space
-    # control and left of its leader.
-    "ToothSpan": (FRONT_CENTER[0], FRONT_CENTER[1] + 0.061),
 }
 # Below the cut disc, clear of the isometric; text sits right of the front
 # face extension line so extension and dimension lines do not strike it.
@@ -218,12 +333,11 @@ SECTION_KEEP = {
 }
 # Chamfer is sized by CHAMFER_NOTE on detail B. Bore process and note link
 # ride under its size on the bore's own leader to avoid converging leaders.
-# Tip and span link GEAR DATA; thickness states the screw engagement.
+# The tip links GEAR DATA; thickness states the screw engagement.
 DIMENSION_CALLOUTS = {
     "BoreDia": BORE_CALLOUT,
     "OutsideDia": MESH_CALLOUT,
 }
-DIMENSION_CALLOUTS_ABOVE = {"ToothSpan": SPAN_CALLOUT}
 SECTION_DIMENSION_CALLOUTS = {"FaceWidth": FACE_WIDTH_CALLOUT}
 # Lower-left tap callout: leader rises from the block's lower-right corner to
 # the lower-left tap's drill circle at 225° (off centre-mark lines), clear of
@@ -622,9 +736,6 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, [*front_annotations, *section_annotations], DRAWING_PRECISION_BY_NAME
     )
     set_dimension_callouts(adapter, front_annotations, DIMENSION_CALLOUTS)
-    set_dimension_callouts(
-        adapter, front_annotations, DIMENSION_CALLOUTS_ABOVE, location="above"
-    )
     set_dimension_callouts(adapter, section_annotations, SECTION_DIMENSION_CALLOUTS)
     # Detail B after every import: it imports nothing, and its note is the
     # chamfer's only size.

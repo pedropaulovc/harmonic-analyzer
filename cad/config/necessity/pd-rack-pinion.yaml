@@ -17,3 +17,8 @@ necessity:
     kind: gap
     reason: "a drilled hole thins the spigot wall or tap web"
     source: "pd_rack_pinion_spec.BORE_BAND, TAP_TO_BORE_WALL_ACCEPTED_MIN; pd_transgear_disc_hub_spec.BORE_WALLS_FINISHED; machinist_exceptions RV-03, pd-transgear-disc-hub RV-02"
+  - id: N-02
+    feature: "sheet 1, GEAR DATA, DEPTH OF CUT .0448 TO .0468 BELOW THE Ø3.1655 TIP; MHA-PD-08 IS CUT TO MESH WITH THIS GEAR"
+    kind: mesh
+    reason: "sets mesh backlash with the MHA-PD-08 pinion cut to it"
+    source: "pd_rack_pinion_spec.DEPTH_LIMITS: owner ruling 2026-12-02 (Pedro), Q51 C2 with its final band (B, the table's milled row), this disc cut to number and the MHA-PD-08 pinion cut to mesh with it (rule 4 form 2: the pinion's sheet prints the acceptance). Shallower than .0448, a pinion fitted inside .0462-.0467 no longer clears the thickest disc at DETAIL K's setting with both running fits pressed shut (pd_paper_drive_knob_setting_spec C-06, checks/pd-paper-drive-knob-setting-spec.yaml: +.000048 in of backlash at .0448); deeper than .0468 the cutter's form no longer covers the blank (pd_rack_pinion_spec._SUPPORT_SETTING). The span prints as a reference (Q45 c)"

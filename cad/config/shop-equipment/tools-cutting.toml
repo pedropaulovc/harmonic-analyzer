@@ -33,8 +33,7 @@ status = "on_hand"
 note = "Owner inventory 2026-11-13; lathe boring bar."
 
 # Owner inventory, 2026-11-13: the shop's 90 deg chamfer/countersinking cutter
-# (used, after #3743 opened MHA-DT-35's pocket to Ø.275, inside MHA-DT-35's
-# pocket to chamfer the #20 floor hole; replaces Harvey 902345-C3).
+# (replaces Harvey 902345-C3).
 # No 82 deg countersink is owned.
 [tools.chamfer-mill-330ch-1-4-90]
 name = "330CH 1/4 in 90 deg included 2-flute chamfer mill, 2-1/2 in OAL"
@@ -268,7 +267,7 @@ pieces = 2
 flutes = 3
 oal_in = 2.0
 cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 11: \"Uncoated Carbide Square 3-Flute End Mill, 3/16\" Mill Diameter, 2\" Overall Length\", 2 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\""]
-note = "Clamped in the AXA No. 2 V-groove boring holder on the lathe to bore MHA-DT-35's .250 plunged pocket .0125/side out to Ø.275 (#3743; retired from MHA-PN-02 in #3741)."
+note = "Owned; once clamped in the AXA No. 2 V-groove boring holder to bore the MHA-DT-35 butt cup's pocket (#3743), retired with that part (owner ruling 2026-12-02); before that MHA-PN-02's (#3741)."
 
 [tools.endmill-carbide-3fl-1-4]
 name = "Uncoated carbide square 3-flute end mill, 1/4 in, 3 in OAL"
@@ -279,7 +278,7 @@ pieces = 1
 flutes = 3
 oal_in = 3.0
 center_cutting = true
-cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 14: \"Uncoated Carbide Square 3-Flute End Mill, 1/4\" Mill Diameter, 3\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster 88815A43 product page, read live 2026-12-02 (https://www.mcmaster.com/88815A43/): \"End Mill Type Center Cutting\""]
+cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 14: \"Uncoated Carbide Square 3-Flute End Mill, 1/4\" Mill Diameter, 3\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster-Carr 88815A43 product page (read 2026-12-02, https://www.mcmaster.com/88815A43/): \"End Mill Type: Center Cutting\", \"Helix Angle: 30°\", \"Diameter Tolerance: -0.0020\\\" to 0.0000\\\"\", \"Manufacturer: Melin Tool\""]
 
 [tools.endmill-carbide-3fl-3-8]
 name = "Uncoated carbide square 3-flute end mill, 3/8 in, 4 in OAL"

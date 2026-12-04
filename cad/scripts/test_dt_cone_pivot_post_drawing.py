@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -175,6 +176,21 @@ def test_mounting_hole_callouts_cite_their_split_helper_owner() -> None:
             "UNIT",
             ("_drawing_hole_callout", "add_native_hole_callout"),
         )
+
+
+def test_mounting_hole_bands_follow_the_callout_places_not_the_stations() -> None:
+    """The callout prints the counterbore Ø.453 at three places (RV-02), so
+    its band is .448-.458, not the stations' two-place .440-.460 around .45."""
+    from _feature_requirements import requirements_for
+
+    assert (spec.MOUNT_HOLE_CALLOUT_PLACES, spec.MOUNT_CBORE_DEPTH_PLACES) == (3, 2)
+    requirements = requirements_for(drawing)
+    for name in ("mount_west", "mount_east"):
+        counterbore = requirements[f"{name}_counterbore"]
+        low, high = counterbore.fields["dia"][0]
+        assert (round(low / 25.4, 4), round(high / 25.4, 4)) == (0.448, 0.458)
+        assert counterbore.precision == {"dia": 3, "depth": 2}
+        assert requirements[name].precision["dia"] == 3
 
 
 def _landscape_sheet() -> tuple[object, tuple]:
@@ -428,8 +444,20 @@ def test_the_one_allowlisted_frame_is_the_crank_bore_angularity() -> None:
             _config.CONFIG_DIR, "dt_cone_pivot_post", "part"
         )
     }
-    # RV-02 is the callout-precision exception (its own test below).
-    assert set(exceptions) == {"RV-01", "RV-02"}
+    # RV-02 is the callout-precision exception (its own test below); RV-03
+    # the owner-accepted mounting-hole feather edges through the bonded crank
+    # sleeve and RV-04 the roof's WALL .065 MIN (owner ruling 2026-12-02,
+    # Q43a): rule-17 shortfalls, so kind minor (drawing-simplicity-policy.md,
+    # "Named exceptions").
+    assert set(exceptions) == {"RV-01", "RV-02", "RV-03", "RV-04"}
+    for name in ("RV-03", "RV-04"):
+        assert exceptions[name].kind == "minor"
+        assert "Q43a" in exceptions[name].reason
+    # RV-03's feather edges show on the cut through the sleeve; RV-04's note
+    # stands on the elevation, the only view of the head's roof.
+    assert "section D-D" in exceptions["RV-03"].where
+    assert exceptions["RV-04"].where.startswith("sheet 2, the front elevation:")
+    assert "WALL .065 MIN" in exceptions["RV-04"].where
     exception = exceptions["RV-01"]
     assert exception.kind == "accept"
     assert "crank-bore diametral angularity frame" in exception.where
@@ -477,7 +505,7 @@ def test_v2_feature_topology_uses_midplane_extrusions_and_hole_wizard() -> None:
     }
 
 
-def test_part_config_is_a_machined_casting() -> None:
+def test_part_config_is_a_bonded_built_up_part() -> None:
     import _config
 
     config = _config.parts("dt-cone-pivot-post")
@@ -488,7 +516,10 @@ def test_part_config_is_a_machined_casting() -> None:
     assert "SSPC-SP 3" in finish
     assert "MASK MACHINED FACES" in finish
     assert "OIL BARE FACES ISO VG 32" in finish
-    assert config["process"] == "machined from solid stock or casting"
+    # Owner ruling 2026-12-02 (Q32 C): built up, not machined from one piece.
+    process = str(config["process"])
+    assert process.startswith("built up: turned body (item 1)")
+    assert "LOCTITE 638" in process and "cut after the cure" in process
     assert int(config["quantity"]) == 1
 
 
@@ -1122,3 +1153,212 @@ def test_view_c_is_labelled_by_its_letter_alone() -> None:
     assert drawing.JOURNAL_VIEW_LABEL == "VIEW C"
     head_left = drawing.JOURNAL_CENTER[0] - spec.HEAD_DIA / 2000.0
     assert head_left < drawing.JOURNAL_VIEW_LABEL_XY[0] < drawing.JOURNAL_CENTER[0]
+
+
+def test_pieces_sheet_states_the_bond_and_the_items() -> None:
+    """Owner ruling 2026-12-02 (Q32 C, Q43a): sheet 2 names the three items,
+    the bond, its clearance and its cure before any cut, the plugs' seat,
+    and the roof's owner-ruled wall."""
+    import dt_cone_pivot_post_notes as notes
+    import dt_cone_pivot_post_pieces as pieces
+
+    assert drawing.SHEET_NAMES == ("POST", "PIECES")
+    assert notes.DRAWING_NOTES == notes.BUILT_UP_PERMISSION_NOTE
+    assert notes.DRAWING_NOTES.startswith("4. ") and "\n5. " not in notes.DRAWING_NOTES
+    assert "CLEARANCE .0005-.003" in notes.DRAWING_NOTES
+    assert "LOCTITE 638" in notes.DRAWING_NOTES and "CURE 24 H BEFORE ANY CUT" in notes.DRAWING_NOTES
+    assert notes.ROOF_WALL_NOTE == "WALL .065 MIN"
+    assert pieces.ROOF_WALL_MIN <= pieces.ROOF_WALL_WORST
+    # Rule 7: at most four lines, each left of the title block (x 216 mm) at
+    # 2.7 mm a character from the notes' x.
+    lines = notes.DRAWING_NOTES.splitlines()
+    assert len(lines) <= 4
+    assert all(drawing.PIECE_NOTES_XY[0] + 0.0027 * len(line) < 0.216 for line in lines)
+    assert [row[0] for row in notes.ITEM_TABLE_ROWS if row[0]] == ["1", "2", "3"]
+    assert [row[1] for row in notes.ITEM_TABLE_ROWS if row[1]] == ["1", "1", "2"]
+    pieces_text = " ".join(row[2] for row in notes.ITEM_TABLE_ROWS)
+    # Item 1's holes are dimensioned on the sections, not in the table
+    # (rule 7; machinist review run cpp-bu-r3).
+    assert "Ø.862" not in pieces_text and "Ø.685" not in pieces_text and ".42" not in pieces_text
+    assert notes.ITEM_TABLE_ROWS[0][2] == "BODY: SHEET 1 OUTSIDE, HOLES ON SECTIONS D-D, E-E"
+    # Rule 3: each three-place hole names the item it is made for.
+    assert notes.CROSS_BORE_CALLOUT.splitlines() == ["Ø.862 THRU", "FOR ITEM 2"]
+    assert notes.SOCKET_CALLOUT.splitlines() == ["2X Ø.685 FOR ITEMS 3", "CORNERS R.010 MAX"]
+    assert notes.SOCKET_FLOOR_PREFIX == "2X "
+    # Each plug lands on its floor: the corner fillet is shorter than the
+    # chamfer's least leg.
+    assert ".020 X 45° CHAMFER ON THE SEATED END" in pieces_text
+    # D and E: A, B and C already name sheet 1's section, datums and view.
+    assert {drawing.SLEEVE_SECTION_LETTER, drawing.PLUG_SECTION_LETTER} == {"D", "E"}
+    assert len(pieces.sleeve_seam_segments()) == 4
+    assert len(pieces.plug_seam_segments()) == 8
+    # The floor dimension runs to the south socket's floor piece, .42 from
+    # the post axis along the cone axis.
+    (x0, z0), (x1, z1) = pieces.plug_seam_segments()[drawing._SOUTH_FLOOR_SEGMENT]
+    incline = math.radians(spec.INCLINE_DEG)
+    for x, z in ((x0, z0), (x1, z1)):
+        assert math.isclose(x * math.sin(incline) + z * math.cos(incline), pieces.SOCKET_FLOOR)
+
+
+def test_item_one_callouts_land_on_their_seams() -> None:
+    """The cross-bore's callout lands on a sleeve seam inside the head and
+    the sockets' on a socket wall inside the body."""
+    import dt_cone_pivot_post_pieces as pieces
+
+    x, y, z = drawing.CROSS_BORE_CALLOUT_POINT_MM
+    assert y == spec.CRANK_BORE_HEIGHT and x == -pieces.SLEEVE_SEAM_X
+    assert pieces.SLEEVE_SEAM_HOLE_HALF_GAP < z < pieces.SLEEVE_SEAM_HALF_SPAN
+    px, py, pz = drawing.SOCKET_CALLOUT_POINT_MM
+    incline = math.radians(spec.INCLINE_DEG)
+    along = px * math.sin(incline) + pz * math.cos(incline)
+    across = px * math.cos(incline) - pz * math.sin(incline)
+    assert py == spec.BORE_HEIGHT
+    assert math.isclose(across, pieces.PLUG_SEAM_ACROSS)
+    assert -pieces.PLUG_SEAM_RIM_ALONG < along < -pieces.SOCKET_FLOOR
+
+
+def test_pieces_sheet_labels_land_in_metal_of_their_item() -> None:
+    """Each item label's leader lands inside its item, clear of every hole the
+    section cuts."""
+    import dt_cone_pivot_post_pieces as pieces
+
+    (item1, (x, y, z), _), (item2, (sx, sy, sz), _) = drawing.SLEEVE_SECTION_LABELS
+    assert y == sy == spec.CRANK_BORE_HEIGHT
+    assert math.hypot(x, z) < spec.HEAD_DIA / 2.0
+    assert abs(x) > pieces.CROSS_BORE_DIA / 2.0
+    assert math.hypot(abs(x) - spec.ATTACHMENT_X, z) > spec.ATTACHMENT_THRU_DIA / 2.0
+    assert spec.CRANK_BORE_DIA / 2.0 < abs(sx) < spec.CRANK_BOSS_DIA / 2.0
+    assert spec.HEAD_DIA / 2.0 < sz < spec.CRANK_BOSS_END_Z
+    incline = math.radians(spec.INCLINE_DEG)
+    for _, (px, py, pz), _ in drawing.PLUG_SECTION_LABELS:
+        assert py == spec.BORE_HEIGHT
+        across = px * math.cos(incline) - pz * math.sin(incline)
+        assert abs(across) > spec.BORE_DIA / 2.0
+        for sign in (-1, 1):
+            assert math.hypot(px - sign * spec.ATTACHMENT_X, pz) > spec.ATTACHMENT_THRU_DIA / 2.0
+    (_, body, _), (_, plug, _) = drawing.PLUG_SECTION_LABELS
+    body_along = body[0] * math.sin(incline) + body[2] * math.cos(incline)
+    body_across = body[0] * math.cos(incline) - body[2] * math.sin(incline)
+    assert math.hypot(body[0], body[2]) < spec.BODY_DIA / 2.0
+    assert abs(body_across) > pieces.SOCKET_DIA / 2.0 or abs(body_along) < pieces.SOCKET_FLOOR
+    plug_along = plug[0] * math.sin(incline) + plug[2] * math.cos(incline)
+    plug_across = plug[0] * math.cos(incline) - plug[2] * math.sin(incline)
+    assert pieces.SOCKET_FLOOR < plug_along < spec.CONE_BOSS_LENGTH / 2.0
+    assert abs(plug_across) < spec.CONE_BOSS_DIA / 2.0
+
+
+def test_joint_section_captions_stand_clear_of_their_axis_lines() -> None:
+    """Run cpp-bu-r1: SECTION D-D's crank axis centerline ran into its caption.
+    Each caption's top stays 2 mm below the lowest end of its view's axis
+    line (the view centred on its box, 2:1)."""
+    scale = drawing.JOINT_SECTION_SCALE[0] / drawing.JOINT_SECTION_SCALE[1] / 1000.0
+    overshoot = drawing._CENTERLINE_OVERSHOOT_MM
+    z_mid = (spec.CRANK_BOSS_START_Z + spec.CRANK_BOSS_END_Z) / 2.0
+    crank_end = drawing.SLEEVE_SECTION_CENTER[1] - (spec.CRANK_BOSS_END_Z + overshoot - z_mid) * scale
+    assert drawing.SLEEVE_SECTION_CAPTION[1] + 0.002 < crank_end
+    reach = (spec.CONE_BOSS_LENGTH / 2.0 + overshoot) * math.cos(math.radians(spec.INCLINE_DEG))
+    cone_end = drawing.PLUG_SECTION_CENTER[1] - reach * scale
+    assert drawing.PLUG_SECTION_CAPTION[1] + 0.002 < cone_end
+    # Both captions stay above the sheet-2 notes and the item table.
+    assert drawing.SLEEVE_SECTION_CAPTION[1] - 0.008 > drawing.PIECE_NOTES_XY[1]
+    assert drawing.PLUG_SECTION_CAPTION[1] - 0.010 > drawing.ITEM_TABLE_TOP_LEFT[1]
+
+
+class _FloorDimensionFakes:
+    """COM-shaped fakes for the sheet-2 floor dimension: the seat's
+    swInputDimValOnCreate (toggle 10) starts on, as SolidWorks resets it on
+    entering a sketch (codjiflo round 2 on #4051)."""
+
+    def __init__(self, *, primary: int = -2, document_places: int = 2) -> None:
+        self.toggle = True
+        self.toggle_at_add: bool | None = None
+        self.primary = primary
+        self.document_places = document_places
+        self.prefix = ""
+        fakes = self
+
+        class _Selectable:
+            def Select4(self, append, data):  # noqa: N802 - COM member name
+                fakes.selected += 1
+                return True
+
+        self.selected = 0
+        self.point, self.segment = _Selectable(), _Selectable()
+
+        class _Display:
+            def GetDimension2(self, index):  # noqa: N802
+                return SimpleNamespace(SystemValue=spec_floor_m)
+
+            def GetPrimaryPrecision2(self):  # noqa: N802
+                return fakes.primary
+
+            def SetText(self, which, text):  # noqa: N802
+                fakes.prefix = text
+
+            def GetText(self, which):  # noqa: N802
+                return fakes.prefix
+
+        spec_floor_m = drawing.pieces.SOCKET_FLOOR / 1000.0
+        manager = SimpleNamespace(
+            CreateSelectData=lambda: SimpleNamespace(View=None),
+            GetSelectedObjectCount2=lambda mark: fakes.selected,
+        )
+
+        def add(x, y, z):
+            fakes.toggle_at_add = fakes.toggle
+            return _Display()
+
+        def document_integer(which, option):
+            assert (which, option) == (24, 206)
+            return fakes.document_places
+
+        model = SimpleNamespace(
+            SelectionManager=manager, AddDimension2=add, ClearSelection2=lambda all_: None,
+            Extension=SimpleNamespace(GetUserPreferenceInteger=document_integer),
+        )
+
+        def get_toggle(which):
+            assert which == 10
+            return fakes.toggle
+
+        def set_toggle(which, value):
+            assert which == 10
+            fakes.toggle = value
+
+        self.adapter = SimpleNamespace(
+            currentModel=model,
+            swApp=SimpleNamespace(GetUserPreferenceToggle=get_toggle, SetUserPreferenceToggle=set_toggle),
+        )
+
+
+def _floor_dimension(monkeypatch: pytest.MonkeyPatch, fakes: _FloorDimensionFakes):
+    monkeypatch.setattr(drawing, "_activate", lambda adapter, view, label: None)
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, name: obj)
+    return drawing._point_to_line_dimension(
+        fakes.adapter, object(), fakes.point, fakes.segment, text_xy=(0.0, 0.0),
+        expected_mm=drawing.pieces.SOCKET_FLOOR, places=drawing.pieces.SOCKET_FLOOR_PLACES,
+        prefix="2X ", label="floor",
+    )
+
+
+@pytest.mark.parametrize("primary", [-2, 2])
+def test_floor_dimension_suppresses_the_modify_dialog_and_checks_its_places(
+    monkeypatch: pytest.MonkeyPatch, primary: int,
+) -> None:
+    """The places are read, never written: the drawing does not own them
+    (test_drawing_specification_purity); -2 follows the document's default."""
+    fakes = _FloorDimensionFakes(primary=primary)
+    _floor_dimension(monkeypatch, fakes)
+    assert fakes.toggle_at_add is False
+    assert fakes.toggle is True
+    assert drawing.pieces.SOCKET_FLOOR_PLACES == 2
+    assert fakes.prefix == "2X "
+
+
+@pytest.mark.parametrize(("primary", "document_places", "printed"), [(-2, 3, 3), (1, 2, 1)])
+def test_floor_dimension_refuses_places_other_than_the_pieces_module(
+    monkeypatch: pytest.MonkeyPatch, primary: int, document_places: int, printed: int,
+) -> None:
+    fakes = _FloorDimensionFakes(primary=primary, document_places=document_places)
+    with pytest.raises(RuntimeError, match=rf"prints {printed} places \(primary {primary}\), not 2"):
+        _floor_dimension(monkeypatch, fakes)

@@ -18,6 +18,7 @@ import pd_transgear_drive_collar_spec as collar
 import pd_transgear_knob_cup_spec as cup
 import pd_transgear_knob_shaft_spec as shaft
 import pd_transgear_knob_thrust_ring_spec as ring
+from stock_form_cutter import StockFormProfile
 from paper_drive_stock_envelope import (
     cutter_end_section_area_bounds_mm2,
     cutter_end_volume_bounds_mm3,
@@ -38,14 +39,19 @@ def test_actual_stock_master_and_real_printed_span_family():
     assert {p.blank_radius_mm for p in profiles} == {
         (shaft.OUTSIDE_DIA + d) / 2.0 for d in shaft.OUTSIDE_DIA_BAND
     }
-    # OUTWARD printing widens the ±0.005 design band on both sides; holding
-    # the shop to the design band alone would reject accepted spans.
-    high, low = shaft._SPAN_DESIGN_SETTING_BAND
-    assert shaft.RADIAL_SETTING_LIMITS[0] < shaft.RADIAL_SETTING + low
-    assert shaft.RADIAL_SETTING_LIMITS[1] > shaft.RADIAL_SETTING + high
+    # The depth-of-cut window sets the settings (owner ruling 2026-12-02,
+    # Q51 C2 and B): the plunge below the nominal tip, .0462 to .0467 (MAX).
+    assert shaft.DEPTH_LIMITS == pytest.approx((0.0462 * 25.4, 0.0467 * 25.4))
+    assert shaft.DEPTH_MAX == shaft.DEPTH_LIMITS[1]
     assert shaft.RADIAL_SETTING_LIMITS == pytest.approx(
-        (0.2579522225972215, 0.27356429027937207)
+        tuple(shaft.setting_for_depth(depth) for depth in reversed(shaft.DEPTH_LIMITS))
     )
+    for setting, depth in zip(shaft.RADIAL_SETTING_LIMITS, reversed(shaft.DEPTH_LIMITS)):
+        nominal_tip = StockFormProfile(
+            shaft.TEETH, shaft.CUTTER_TEMPLATE, shaft.OUTSIDE_DIA / 2.0, setting
+        )
+        assert nominal_tip.plunge_mm == pytest.approx(depth)
+    assert shaft.RADIAL_SETTING_LIMITS[0] < shaft.RADIAL_SETTING < shaft.RADIAL_SETTING_LIMITS[1]
     for profile in profiles:
         error = 2.0 * profile.geometry_error_bound_mm + 8.0 * math.ulp(shaft.SPAN_NOMINAL)
         assert shaft.SPAN_LIMITS[0] - error <= (
@@ -54,7 +60,7 @@ def test_actual_stock_master_and_real_printed_span_family():
         profile.require_tip_land(0.25 * shaft.MODULE_MM)
     # Deeper than the standard 1.25-module dedendum root at the deepest corner.
     assert shaft.ROOT_DIA_EXACT_MIN < shaft.PITCH_DIA - 2.5 * shaft.MODULE_MM
-    assert shaft.ROOT_DIA_EXACT_MIN == pytest.approx(6.599071465164203)
+    assert shaft.ROOT_DIA_EXACT_MIN == pytest.approx(6.599209794925104)
     assert shaft.ROOT_DIA_MIN <= shaft.ROOT_DIA_EXACT_MIN
     assert shaft.ROOT_DIA_MIN == 6.5786  # .259
     # The disc's convention: the finite tip vector at the lowest accepted
@@ -203,7 +209,7 @@ def test_straight_through_cutter_clears_the_journal_at_worst_case(monkeypatch):
     assert air == pytest.approx(shaft.JOURNAL_CUTTER_AIR_MIN)
     assert shaft.JOURNAL_CUTTER_AIR_FLOOR == 0.035
     assert shaft.JOURNAL_CUTTER_AIR_MIN > shaft.JOURNAL_CUTTER_AIR_FLOOR
-    assert shaft.JOURNAL_CUTTER_AIR_MIN == pytest.approx(0.11437573258184636)
+    assert shaft.JOURNAL_CUTTER_AIR_MIN == pytest.approx(0.11444489746229686)
     # The independent disk-envelope oracle removes nothing from the journal.
     for profile in profiles:
         lo, hi = _journal_envelope_removal(profile, journal_max)
@@ -239,7 +245,7 @@ def test_bearing_material_charges_breaks_axis_error_and_loose_float():
     assert shaft.REAR_BEARING_INNER_RADIUS_MAX == pytest.approx(3.782128330690917)
     assert shaft.REAR_BEARING_INNER_RADIUS_MAX > shaft.ROOT_DIA_EXACT_MIN / 2.0
     assert shaft.REAR_BEARING_AREA_MIN > 1.0
-    assert shaft.REAR_BEARING_AREA_MIN == pytest.approx(7.03856861320768)  # C3 tip
+    assert shaft.REAR_BEARING_AREA_MIN == pytest.approx(7.03942428749756)  # C3 tip
     # Not the uncharged centred claim on the bare ring bore.
     centred = shaft.gear_bearing_area_lower(shaft.STOCK_PROFILE, ring.ID / 2.0)
     assert centred == pytest.approx(14.171169300934473)
@@ -284,7 +290,7 @@ def test_actual_arbor_mount_has_room_and_a_manufacturable_spacer_wall():
     assert deep_x == shaft.ROOT_DEPTH_X_MIN
     assert deep_x < shaft.ROOT_DIA_EXACT_MIN / 2.0
     assert shaft.CUTTER_MOUNT_AIR_MIN > 5.0
-    assert shaft.CUTTER_MOUNT_AIR_MIN == pytest.approx(5.123960187793879)
+    assert shaft.CUTTER_MOUNT_AIR_MIN == pytest.approx(5.124029631863325)
 
 
 def test_complete_nominal_volume_is_straight_full_face_gaps():

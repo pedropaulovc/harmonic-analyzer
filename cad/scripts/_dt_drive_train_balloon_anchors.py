@@ -102,7 +102,6 @@ DRIVE_TRAIN_BALLOON_ANCHORS: dict[str, dict[str, BalloonAnchor]] = {
         "dt-vn-keeper-chain-screw": BalloonAnchor(),
         "dt-crank-handle": BalloonAnchor(),
         "dt-crank-handle-ferrule": BalloonAnchor(),
-        "dt-crank-handle-butt-cup": BalloonAnchor(),
         "dt-crank-handle-pivot-screw": BalloonAnchor(),
     },
     "pinion-rig": {
