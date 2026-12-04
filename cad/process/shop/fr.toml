@@ -138,6 +138,8 @@ description = "Alkyd metal primer"
 [tools.er16-collet-chuck-r8]
 description = "R8 shank ER16 collet chuck, 1.49 in out of the spindle nose (TMX 8-500-1608)"
 short = "ER16 collet chuck"
+# Its projection from the spindle nose, 1.49 in, is holders.er16-collet-chuck-r8
+# projection_in (cad/config/shop-equipment/holders.toml).
 [tools.er16-collet-4-5mm]
 description = "ER16 collet, 4.5 mm (grips .138-.177 in)"
 short = "ER16 4.5 mm collet"
@@ -147,3 +149,8 @@ short = "ER16 5.5 mm collet"
 [tools.er16-collet-wrench]
 description = "ER16 collet wrench, hex nut, 25 mm across flats"
 short = "ER16 wrench"
+[tools.drill-21-taper-length]  # MHA-FR-01 / MHA-FR-02 cross-screw tap drills from the ER16 chuck
+description = "#21 (.1590 in) HSS taper-length drill, 3-3/8 in flute, 5-3/4 in overall"
+short = "#21 taper-length drill"  # 5-3/4 in overall
+diameter_mm = 4.0386
+flute_length_mm = 85.725
