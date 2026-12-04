@@ -116,9 +116,31 @@ def set_dimension_symmetric_tolerance(
     sheet prints (the package's ``drawing_unit``), which sets the tolerance's
     places, never fewer than ``places`` (``_set_tolerance_precision``).
     """
+    display, dimension = _named_dimension(adapter, feature_name, dimension_name)
+    set_display_symmetric_tolerance(
+        display,
+        dimension,
+        tolerance_mm,
+        label=f"{dimension_name}@{feature_name}",
+        places=places,
+        display_unit=display_unit,
+    )
+
+
+def set_display_symmetric_tolerance(
+    display: Any,
+    dimension: Any,
+    tolerance_mm: float,
+    *,
+    label: str,
+    places: int | None = None,
+    display_unit: str = "mm",
+) -> None:
+    """Tolerance one dimension ±``tolerance_mm`` and verify the stored values:
+    a source-model dimension or one the drawing adds on a view (its own
+    ``IDisplayDimension`` and ``IDimension``)."""
     if tolerance_mm <= 0.0:
         raise ValueError("symmetric dimension tolerance must be positive")
-    display, dimension = _named_dimension(adapter, feature_name, dimension_name)
     tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
     tolerance.Type = 4  # swTolType_e.swTolSYMMETRIC
     tolerance_m = tolerance_mm / 1000.0
@@ -126,31 +148,23 @@ def set_dimension_symmetric_tolerance(
     # both all-configuration and active-configuration forms.  SetValues is the
     # source-model path already exercised by _holes._tolerance_hole_diameter.
     if not tolerance.SetValues(-tolerance_m, tolerance_m):
-        raise RuntimeError(
-            f"{dimension_name}@{feature_name}: SetValues rejected +/-{tolerance_mm} mm"
-        )
+        raise RuntimeError(f"{label}: SetValues rejected +/-{tolerance_mm} mm")
     if int(tolerance.Type) != 4:
-        raise RuntimeError(
-            f"{dimension_name}@{feature_name}: symmetric tolerance type did not persist"
-        )
+        raise RuntimeError(f"{label}: symmetric tolerance type did not persist")
     minimum = float(tolerance.GetMinValue())
     maximum = float(tolerance.GetMaxValue())
     if abs(minimum + tolerance_m) > 1e-9 or abs(maximum - tolerance_m) > 1e-9:
         raise RuntimeError(
-            f"{dimension_name}@{feature_name}: tolerance readback "
-            f"{minimum:g}/{maximum:g} m != +/-{tolerance_m:g} m"
+            f"{label}: tolerance readback {minimum:g}/{maximum:g} m != +/-{tolerance_m:g} m"
         )
     precision = _set_tolerance_precision(
         display,
         (-tolerance_mm, tolerance_mm),
         display_unit=display_unit,
-        label=f"{dimension_name}@{feature_name}",
+        label=label,
         places=places,
     )
-    _telemetry.success(
-        f"toleranced {dimension_name}@{feature_name}: +/-{tolerance_mm:g} mm "
-        f"({precision} decimals)"
-    )
+    _telemetry.success(f"toleranced {label}: +/-{tolerance_mm:g} mm ({precision} decimals)")
 
 
 def set_dimension_bilateral_tolerance(

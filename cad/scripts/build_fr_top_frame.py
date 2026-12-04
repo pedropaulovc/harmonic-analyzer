@@ -671,9 +671,9 @@ _SET_SPOT_R_MAX = (
     HUB_SET_SPOT_DIA
     + PRINTED_LINEAR_BAND_MM[DRAWING_PRECISION["SetSpotProfile"]["SetSpotDia"]]
 ) / 2.0  # 5.08
-_SET_AXIS_BAND = PRINTED_LINEAR_BAND_MM[
-    DRAWING_REFERENCE_PRECISION["set screw axis from rail top"]
-]
+# The set-screw axis is tapped on piece 5 before welding and the top faced
+# after it: the piece's ±.04 (#3891 Q47 A), printed on the sheet.
+_SET_AXIS_BAND = HUB_SET_FROM_AXIS_BAND
 SET_SPOT_STOCK_MIN = (HUB_SET_BOSS_FROM_AXIS - HUB_SET_FROM_AXIS_BAND) - (
     HUB_SET_SPOT_FROM_AXIS + HUB_SET_FROM_AXIS_BAND
 )  # 1.016, .040
