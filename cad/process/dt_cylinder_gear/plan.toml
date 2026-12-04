@@ -42,8 +42,11 @@
 #   thickness.
 #
 # Holds (traveler-guidelines T9, owner ruling 2026-11-28: rigidity gates):
-# - Setup 2: the Ø2.625 slice .12 in the jaws, .22 out (.08 of its
-#   diameter); drill and reamer thrust push it back into the jaws.
+# - Setup 2: the Ø2.625 slice .09 in the jaws (.12 on a .37 slice), .25 out
+#   (.10 of its diameter); drill and reamer thrust push it back into the
+#   jaws. The web face is cut at Z-.182 out to the rim: with the cam face's
+#   clean-up (.02, plus the slice's taper, .010 at most by Op 10) the jaw
+#   fronts stand .038 or more behind it.
 # - Setup 3: the Ø1.92 boss in the jaws its full .182, the web face on the
 #   jaw fronts; the back face stands .14 out (.07 of the rim's diameter).
 # - Setup 4: the arbor's Ø.61 grip in the 3-jaw at least .65 deep, its
@@ -77,7 +80,7 @@
 #
 # Self-check before review (coordinator's list, PR #4034's lesson):
 # - Vise grip: no setup holds in a vise (limits.vise_grip_min_mm does not
-#   apply). Chucks: Setup 2 .12 grip, .22 out on Ø2.625 (L/D .08); Setup 3
+#   apply). Chucks: Setup 2 .09 grip, .25 out on Ø2.625 (L/D .10); Setup 3
 #   the boss's full .182, .14 out (L/D .07); Setups 4-5 the arbor's grip .65
 #   or more, its tail on a centre (limits.stickout_ld_max 3 covers only
 #   unsupported work; the beam check covers the arbor).
@@ -108,12 +111,10 @@
 #   top and its face toward you probed: the 7/8 stub arbor's nut under the
 #   cutter would meet the rims before a tooth's flat side met their crest.
 #   The block only stands as a height under a feeler leaf; nothing is held
-#   on it. It stays where it stands (a clean rag over it, its near face .5
-#   clear of the cutter's disc at the index position) until the saw's Z is
-#   set, and both tools find it by its machine position (CNCjs MPos, taken
-#   with the probe in Op 210), which no G54 change moves. It is lifted away
-#   before the saw runs (the saw's disc at the index position reaches over
-#   it).
+#   on it. It stays where it stands (a clean rag over it, beyond the cutter's
+#   reach in X) until the saw's Z is set, and both tools find it by its
+#   machine position (CNCjs MPos, taken with the probe in Op 210), which no
+#   G54 change moves. It is lifted away before the saw runs.
 # - The notch goes through the last space cut (any space serves: the notch is
 #   the gear's only clock, and the cam is turned to it).
 # - The over-pins are read with the gang on the arbor, the micrometer over
@@ -161,10 +162,10 @@ blank_y_in = 2.625
 blank_z_in = 0.34
 slice_in = 0.34
 slice_dia_mm = 66.675
-# Setup 2: the slice .12 in the jaws, .22 out.
-s1_grip_in = 0.12
-s1_out_in = 0.22
-s1_out_mm = 5.588
+# Setup 2: the slice .09 in the jaws (.12 on a .37 slice), .25 out.
+s1_grip_in = 0.09
+s1_out_in = 0.25
+s1_out_mm = 6.35
 face_allowance_in = 0.02
 # The boss holds the finished cam with .015 to clean up: the cam reaches
 # .3422 + .6025 = .9447 from the bore's axis at most; Ø1.92 is .96.
@@ -226,13 +227,16 @@ probe_up_in = 1.5
 # The head's axis along X: the operator side of blanks 1 and 10 agree.
 axis_agree_in = 0.0005
 # Z: the 4.000 gauge block stood on end (its .35 side along Y) on the table,
-# its face toward you near Y-4.0 in the probing frame (Y0 the axis): the
-# ball over its middle, then .35 below its top and touched toward +Y. It
+# its face toward you near Y-3.175 in the probing frame (Y0 the axis, on the
+# centre T-slot): the ball over its middle, then .35 below its top and
+# touched toward +Y. The cutter then stands at Y-3.975 and the saw at
+# Y-3.875, inside the PM-30MV's ±4.375 Y travel about the centre slot. It
 # stands beyond the gang toward the tailstock, X4.06 to 5.44: the cutter's
 # disc reaches X3.78 at most (X2.90 + .875), so the block stays clear of it
-# at the index position, where the disc does reach over the block's Y.
+# at the index position, where the disc does reach over the block's Y; the
+# tailstock's body (2.00 across at its point, Op 160) is 1.8 from it in Y.
 block_in = 4.0
-block_mid_y_in = -3.82
+block_mid_y_in = -3.0
 block_x_in = 4.75
 leaf_in = 0.002
 # The cutter comes to blank 5 for its Y touch with its tooth tips about .21
@@ -261,6 +265,9 @@ cutter_dia_in = 1.75
 cutter_teeth_min = 10
 cutter_side_tir_in = 0.001
 cutter_side_tir_mm = 0.0254
+# The .014 saw: .002 under the notch's .016 MAX for its wobble.
+saw_side_tir_in = 0.001
+saw_side_tir_mm = 0.0254
 stub_nut_max_in = 1.5
 # The discs' reach (cam.py): .05 air to the jaw fronts at the entry (the
 # arbor spec's jaw air); at the arbor's tail end the tailstock, assumed no
@@ -462,8 +469,13 @@ ref = "v-blocks"
 
 [[tools]]
 id = "stone"
-name = "India stone"
-ref = "india-stone-ib8"
+name = "Two-grit sharpening stone"
+ref = "sharpening-stone-two-grit"
+
+[[tools]]
+id = "tape"
+name = "Blue painter's tape"
+ref = "tape-scotchblue-2090"
 
 [[tools]]
 id = "dial"
@@ -510,12 +522,13 @@ drilling = "none"
 sizing = "other"
 instruction = "Twenty slices: for each, scribe {{process.slice_in:.2dot}} in from the bar's end and saw on the waste side of the line. File the burr off both faces' edges."
 feed = "saw arm lowered by hand, steady"
-inspection = "In-process target: each slice, calipers at three places near its rim, {{process.slice_in:.2dot}}–.37 everywhere. Thinner: it will not face to the thickness; saw another in its place."
+inspection = "In-process target: each slice, calipers at three places near its rim, {{process.slice_in:.2dot}}–.37 everywhere, the three within .010 of each other. Thinner, or out of square: it will not face to the thickness or clear the jaws; saw another in its place."
 gauge_checks = "other"
 
 [[setups]]
 machine_kind = "lathe"
 title = "Chucking 1: cam face, boss and web face, bore"
+uses = ["mandrel"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -692,7 +705,7 @@ indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 120 }
 holding = "The gang arbor by its Ø.61 grip in the BS-0's 3-jaw, {{process.grip_min_in:.2dot}} in or more in the jaws, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw fronts; the ten blanks clamped as Setup 4 left them. The BS-0 tailstock's centre in the arbor's tail centre, snug, locked. The head's spindle locked for every cut."
 datum = "Programs dt-cylinder-gear-01-teeth and dt-cylinder-gear-02-notch (`cam:dt_cylinder_gear`); they load no tool and run on the cutter's and the saw's own touch-offs. `G54`: X0 blank 1's back face, +X toward the tailstock; Y0 the cutting tool's tip {{process.first_run_shallow_in:.3dot}} short of the tips (the cutter) or on the tips' circle (the saw), +Y into the gang, and for the probe's moves before them the gang's axis; Z0 the gang's axis, the tool's central plane there."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-cylinder-gear-01-teeth, to scale, from above: the gang on the arbor between the BS-0's 3-jaw and its tailstock; the cutter on the operator's side at its Y entry in the air .33 behind blank 1's back face, the feed +X arrowed past blank 10." }
-envelope = { x_span_mm = 170.0, y_span_mm = 80.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.rim_over_axis_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.saw_arbor_nose_mm}}" }
+envelope = { x_span_mm = 170.0, y_span_mm = 105.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.rim_over_axis_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.saw_arbor_nose_mm}}" }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = ["{{process.beam_start_mm}}", "{{process.beam_end_mm}}"], supports_mm = ["{{process.beam_start_mm}}", "{{process.beam_end_mm}}"], section_mm = { diameter = "{{process.beam_brass_equiv_dia_mm}}" } }
 
@@ -736,7 +749,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "`G0 X{{process.block_x_in:.4dot}} Y{{process.block_mid_y_in:.4dot}}`; the 4.000 gauge block on end on the clean table under the ball, wide faces toward you. `G0 Z.2000`; `G91 G38.2 Z-.3000 F3.0`, `G90`: write Zb (DRO Z) and Xb (machine X, CNCjs MPos). Its face: `G91 G0 Z.2000`, `G0 Y-.4000`, `G0 Z-.5500`, `G90`; `G91 G38.2 Y.4000 F3.0`, `G90`: Ye = machine Y + probe radius .0549. `G91 G0 Y-.1000`, `G90`; `G0 Z3.0000`; probe out. The block stays, a rag over it, until the saw's Z."
+instruction = "`G0 X{{process.block_x_in:.4dot}} Y{{process.block_mid_y_in:.4dot}}`; the 4.000 gauge block on end under the ball, wide faces toward you, 1.0 clear of the tailstock. `G0 Z.2000`; `G91 G38.2 Z-.3000 F3.0`, `G90`: write Zb (DRO Z) and Xb (machine X, CNCjs MPos). Its face: `G91 G0 Z.2000`, `G0 Y-.4000`, `G0 Z-.5500`, `G90`; `G91 G38.2 Y.4000 F3.0`, `G90`: Ye = machine Y + probe radius .0549. `G91 G0 Y-.1000`, `G90`; `G0 Z3.0000`; probe out. The block stays, a rag over it."
 diagram = { file = "diagrams/zero.svg", alt = "To scale, from the tail end: the probe's ball on the top of the 4.000 gauge block standing on end on the table in front of the gang (Zb)." }
 
 [[setups.operations]]
@@ -814,14 +827,16 @@ speed_kind = "other"
 tool = "torque-wrench"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped, the head still on space 61: the stub arbor and cutter out. Mike the saw: write s. The saw on the stepped arbor's 1 in step, teeth cutting with `M3`, the cap's M8 screw at 15 ft·lb on the torque wrench."
+instruction = "Spindle stopped, the head still on space 61: the stub arbor and cutter out. Mike the saw: write s. Wipe the arbor's step, the cap and the saw's faces; the saw on the 1 in step, teeth cutting with `M3`, the cap's M8 screw at 15 ft·lb on the torque wrench. Lever indicator on its base on the head, on the saw's side near its rim: one turn by hand."
+inspection = "Side to side {{process.saw_side_tir_in:.3dot}} or less ({{process.saw_side_tir_mm:.3f}} mm): the .014 blade has .002 under the notch's .016 MAX. Over: wipe the faces, mount again, read again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.saw_side_tir_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z for the saw. Jog Z up until the saw clears the rims and the block. `G53 G0 X<Xb> Y<Ye − .7000>`: the saw's rim over the block's top, its cap clear of the face; the rag off. A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`. `G0 Z1.0000`; lift the block away (the saw at Y{{process.y_index_in:.4dot}} reaches over it)."
+instruction = "Z for the saw. Jog Z up until the saw clears the rims and the block. `G53 G0 X<Xb> Y<Ye − .7000>`: the saw's rim over the block's top, its cap clear of the face; the rag off. Jog Z down, .001 steps near, until the leaf below just drags. A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`. `G0 Z1.0000`; lift the block away."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -866,7 +881,7 @@ speed_kind = "other"
 tool = "stone"
 drilling = "none"
 sizing = "other"
-instruction = "Each gear: the India stone's fine face flat on the back face's rim and on the web face's rim, a few light strokes toward the centre, until no burr catches a fingernail at the tooth ends and the notch's ends; never into a tooth space or across the tips."
+instruction = "Each gear: the stone's fine (320) side flat on the back face's rim and on the web face's rim, a few light strokes toward the centre, until no burr catches a fingernail at the tooth ends and the notch's ends; never into a tooth space or across the tips."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -926,7 +941,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_dia_band_mm}}" }]
 [[setups]]
 machine_kind = "other"
 title = "Bench: throw, phase, edges, polish, final thickness"
-uses = ["v-blocks", "dial", "mandrel", "surface-plate", "phase-pin"]
+uses = ["v-blocks", "dial", "mandrel", "surface-plate", "phase-pin", "tape"]
 machine = "Bench"
 holding = "The gear hanging on the 3/8 setting mandrel laid in the V-blocks on the surface plate, the cam face toward you."
 indexing = "none"
@@ -965,7 +980,7 @@ speed_kind = "other"
 tool = "stone"
 drilling = "none"
 sizing = "other"
-instruction = "Polish the cosmetic faces (the back face, the web face and the cam face): a few light strokes flat on the stone's fine face, oiled, only until the turning marks dull evenly. Not the bore, the cam's outside or the teeth (the drawing's finish, {{cad.finish}})."
+instruction = "Polish the cosmetic faces (the back face, the web face and the cam face): a few light strokes flat on the stone's fine (320) side, oiled, only until the turning marks dull evenly. Not the bore, the cam's outside or the teeth (the drawing's finish, {{cad.finish}})."
 
 [[setups.operations]]
 instruction = "Final check, each gear: mike it over the cam (cam face to back face) and across the rim; write the final thickness on the tally card."

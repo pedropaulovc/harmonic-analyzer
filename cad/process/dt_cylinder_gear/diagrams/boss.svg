@@ -5,7 +5,7 @@
   <line class="centre-line" x1="60" y1="300" x2="740" y2="300"/>
   <path class="part-kept" d="M496.0 300L496.0 37.5L523.6 37.5L523.6 108.0L560 108.0L560 300Z"/>
   <path class="part-removed" d="M523.6 37.5L560 37.5L560 108.0L523.6 108.0Z"/>
-  <rect class="clamp" x="496.0" y="-22.5" width="24.0" height="60"/>
+  <rect class="clamp" x="496.0" y="-22.5" width="18.0" height="60"/>
   <rect class="fixture-vise" x="442.0" y="30" width="30" height="270"/>
   <line class="datum" x1="560" y1="230" x2="560" y2="260"/>
   <text class="datum-label" x="566" y="248">Z0</text>

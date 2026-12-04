@@ -77,6 +77,6 @@ def test_the_threading_tool_backs_out_inside_the_relief() -> None:
     # flank's .0127 more at the crest: both stay short of the pilot's end.
     point = P["thread_retract_start_in"] + 0.012
     assert P["relief_z_in"] < point < P["pilot_end_z_in"]
-    assert P["thread_retract_clear_in"] + 0.0127 < P["pilot_end_z_in"]
+    assert P["thread_retract_clear_in"] + 0.012 + 0.0127 < P["pilot_end_z_in"]
     # The blade's two plunges span the relief, the second leaving the pilot.
     assert P["relief_second_z_in"] + P["blade_width_in"] <= P["pilot_end_z_in"] + 1e-6

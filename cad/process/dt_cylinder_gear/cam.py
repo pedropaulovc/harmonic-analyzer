@@ -109,7 +109,9 @@ def _check_reach(p: dict[str, Any], dia_in: float, x_start_in: float, depth_in: 
     if not x_end > p["rim_end_in"]:
         raise ValueError("the tool's centre must end past blank 10's rim")
     centre_y = tips_r_in - depth_in + radius
-    past = p["arbor_end_in"] - x_end
+    # The disc's nearest point to the axis over the tail end: its edge at the
+    # arbor's end, or its lowest point once the centre is past that end.
+    past = max(0.0, p["arbor_end_in"] - x_end)
     if past < radius:
         nearest = centre_y - (radius**2 - past**2) ** 0.5
         if nearest < p["tailstock_half_in"] + p["tailstock_air_in"]:

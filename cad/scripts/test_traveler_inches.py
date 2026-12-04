@@ -106,6 +106,7 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
         "{{process.arbor_tir_mm:.3f}} mm": _DTI,
         "{{process.stack_tir_mm:.3f}} mm": _DTI,
         "{{process.cutter_side_tir_mm:.3f}} mm": _DTI,
+        "{{process.saw_side_tir_mm:.3f}} mm": _DTI,
         "{{cad.tips_runout_max_mm:.3f}} mm": _DTI,
     },
     "dt_cylinder_gear_tl_gang_arbor": {"{{process.seat_play_max_mm:.3f}} mm": _DTI},

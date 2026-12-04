@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from the tail end along -X, to scale at 48 px/in: the gang's rim (Ø2.536) and boss on the BS-0's axis 3.937 over the table (the head schematic); the 4.000 gauge block standing on end on the table, its .35 side along Y, its face toward the operator at Y-4.00 and its middle at Y-3.82 in the probing frame (Y0 the axis); the 3D probe's ball (Ø.110) on its top. The probe's body (Ø1.915, 2.0 over the ball) is drawn as its stem only. -->
+  <!-- Hand picture, from the tail end along -X, to scale at 48 px/in: the gang's rim (Ø2.536) and boss on the BS-0's axis 3.937 over the table (the head schematic); the 4.000 gauge block standing on end on the table, its .35 side along Y, its face toward the operator at Y-3.175 and its middle at Y-3.00 in the probing frame (Y0 the axis); the 3D probe's ball (Ø.110) on its top. The probe's body (Ø1.915, 2.0 over the ball) is drawn as its stem only. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
   <text class="title" x="20" y="22">Setup 5, Op 210: the probe on the gauge block's top, Zb (to scale, 48 px/in)</text>
   <rect class="fixture-table" x="10" y="330" width="740" height="20"/>
@@ -7,19 +7,19 @@
   <circle class="part-kept" cx="470" cy="141.02" r="60.86"/>
   <circle class="part-rest" cx="470" cy="141.02" r="46.08"/>
   <rect class="fixture-vise" x="412.4" y="203.42" width="115.2" height="37.44"/>
-  <rect class="part-rest" x="278.0" y="138.0" width="16.8" height="192.0"/>
-  <circle class="cutter" cx="286.6" cy="132.72" r="2.64"/>
-  <line class="cutter" x1="286.6" y1="130.08" x2="286.6" y2="40"/>
-  <text class="label" x="300" y="70">probe's ball on the block's top:</text>
-  <text class="label" x="300" y="86">write Zb (DRO Z)</text>
-  <line class="leader" x1="296" y1="80" x2="289.5" y2="131"/>
-  <circle class="leader-dot" cx="289.5" cy="131" r="2"/>
+  <rect class="part-rest" x="317.6" y="138.0" width="16.8" height="192.0"/>
+  <circle class="cutter" cx="326.0" cy="132.72" r="2.64"/>
+  <line class="cutter" x1="326.0" y1="130.08" x2="326.0" y2="40"/>
+  <text class="label" x="340" y="70">probe's ball on the block's top:</text>
+  <text class="label" x="340" y="86">write Zb (DRO Z)</text>
+  <line class="leader" x1="336" y1="80" x2="328.9" y2="131"/>
+  <circle class="leader-dot" cx="328.9" cy="131" r="2"/>
   <text class="label" x="30" y="220">4.000 gauge block on end,</text>
   <text class="label" x="30" y="236">its wide faces toward you</text>
-  <line class="leader" x1="190" y1="225" x2="278" y2="240"/>
-  <circle class="leader-dot" cx="278" cy="240" r="2"/>
-  <text class="label" x="530" y="300">its face toward you at Y-4.0000</text>
-  <line class="leader" x1="526" y1="296" x2="278" y2="300"/>
-  <circle class="leader-dot" cx="278" cy="300" r="2"/>
+  <line class="leader" x1="190" y1="225" x2="317.6" y2="240"/>
+  <circle class="leader-dot" cx="317.6" cy="240" r="2"/>
+  <text class="label" x="530" y="300">its face toward you at Y-3.1750</text>
+  <line class="leader" x1="526" y1="296" x2="317.6" y2="300"/>
+  <circle class="leader-dot" cx="317.6" cy="300" r="2"/>
   <text class="label" x="412.4" y="258">BS-0 (schematic)</text>
 </svg>
