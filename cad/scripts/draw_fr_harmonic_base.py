@@ -87,6 +87,13 @@ from _title_block_units import LENGTH_UNITS
 from _transgear_zone_line import require_placed, sketch_lines
 from _weld_notes import WELD_NOTES
 import _telemetry
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import drilled_limits, limits
+import build_fr_harmonic_base as _build
+import fr_frame_attachment_spec as _attach
+import fr_harmonic_base_spec as _spec
 from build_fr_harmonic_base import (
     BASE_CROSS_TAP_DRILL_DIA,
     BASE_CROSS_TAP_SPEC,
@@ -125,7 +132,9 @@ from fr_frame_attachment_spec import (
 )
 from fr_frame_cross_screw import NEAR_WALL_CLEARANCE_DIAMETER
 from fr_harmonic_base_notes import (
+    SOCKET_FLOOR_CORNER_R_MAX,
     SOCKET_FLOOR_CORNER_TEXT,
+    SPOTFACE_FLOOR_CORNER_R_MAX,
     SPOTFACE_FLOOR_CORNER_TEXT,
     WELD_FILLET_SIZE,
     WELD_GROOVE_DEPTH,
@@ -1352,6 +1361,679 @@ TAPPED_HOLE_NOTES = len(DECK_TAPPED_SEAT_FEATURES) * len(FIRST_SHEET_VIEWS)
 TABLE_HOLES = tuple(hole for hole in ALL_HOLES if hole not in TRANSFER_HOLES)
 if len(TABLE_HOLES) != len(ALL_HOLES) - len(TRANSFER_HOLES):
     raise AssertionError("a transferred seat is not a unique base hole")
+
+# --- Feature-export declarations (export_features; cad/docs/pipeline/
+# features-travelers.md): what these sheets print, in the part frame
+# (build_fr_harmonic_base: X along the 18.00 length, +Y up from the flange
+# underside at Y 0 to the deck top, Z across the 11.31 width, the rear at +Z).
+# The hole table's X0 Y0 is the flange's rear-west sharp corner: X LOC runs
+# off the west end face, Y LOC (model -Z) off the rear face. A band is the
+# title block's row for the places the sheet prints (DRAWING_PRECISION,
+# HOLE_TABLE_PRECISION, CROSS_TAP_CALLOUT_PRECISION), the as-welded ±.03 where
+# AS_WELDED_DIMENSIONS gives it, or the dimension's own native band. The
+# declarations print nothing.
+# The sheets' numbered notes as printed (sheet 2's two, the hole table's tags
+# A1-A4 and D1; sheet 6's weld notes): the manifest's manufacturing notes.
+# The base is one welded part with no built-up permission.
+DRAWING_NOTES = "\n".join(
+    (pivot_seat_step("D1"), socket_note(["A1", "A2", "A3", "A4"]), WELD_NOTES)
+)
+_SPEC = "fr_harmonic_base_spec"
+_SELF = "draw_fr_harmonic_base"
+_BUILD = "build_fr_harmonic_base"
+_NOTES = "fr_harmonic_base_notes"
+_FASTENERS = "fr_harmonic_base_fasteners"
+_ATTACH = "fr_frame_attachment_spec"
+_P = DRAWING_PRECISION_BY_NAME
+_HALF_LENGTH = BOTTOM_LENGTH / 2.0
+_PAD_HALF_X = _spec.TOP_LENGTH / 2.0
+_PAD_HALF_Z = _spec.TOP_WIDTH / 2.0
+_DECK_HALF_Z = _spec.DECK_HALF_Z
+_WELDED = (_spec.AS_WELDED_BAND_MM, -_spec.AS_WELDED_BAND_MM)
+_WELDED_SOURCES = ("AS_WELDED_BAND_MM", "AS_WELDED_DIMENSIONS", "UNIT")
+_PRECISION = ("DRAWING_PRECISION", "UNIT")
+_TABLE = ((_SELF, "TABLE_HOLES"), "HOLE_TABLE_PRECISION", "UNIT")
+
+
+def _plane(axis: str, value: float) -> dict[str, Any]:
+    return {"frame": "model", "axis": axis, "value": value}
+
+
+def _general(nominal: float, name: str) -> list[float]:
+    """The title block's band on a dimension the sheet prints at ``_P[name]``."""
+    return limits(nominal, _P[name], unit=UNIT)
+
+
+def _welded(nominal: float) -> list[float]:
+    """The sheet's as-welded ±.03 on a dimension AS_WELDED_DIMENSIONS names."""
+    return limits(nominal, 2, _WELDED, unit=UNIT)
+
+
+_finish = {
+    control.key: control for control in PART_SURFACE_FINISHES
+}
+
+part_metadata(
+    model_sources=(
+        "BOTTOM_LENGTH",
+        "BOTTOM_WIDTH",
+        "STACK_HEIGHT",
+        "COLUMN_SOCKET_XZ",
+    ),
+    precision_sources=(
+        (_SPEC, "DRAWING_PRECISION"),
+        (_SPEC, "HOLE_TABLE_PRECISION"),
+        (_SELF, "CROSS_TAP_CALLOUT_PRECISION"),
+    ),
+)
+# The faced underside the base stands on (Ra 125): the heights' baseline.
+requirement(
+    "underside",
+    kind="face",
+    faces=(_finish["underside"].face,),
+    requirements=("plane", "finish_ra"),
+    fields={
+        "plane": (_plane("y", 0.0), ("SURFACE_FINISHES",)),
+        "finish_ra": (_finish["underside"].roughness_um, ("SURFACE_FINISHES",)),
+    },
+)
+# The black deck's top (Ra 125), .12 proud of the green land; the overall
+# (2.00) prints as a reference.
+requirement(
+    "deck_top",
+    kind="face",
+    faces=(_finish["deck"].face,),
+    requirements=("plane", "finish_ra", "rise"),
+    fields={
+        "plane": (_plane("y", STACK_HEIGHT), ("STACK_HEIGHT",)),
+        "finish_ra": (_finish["deck"].roughness_um, ("SURFACE_FINISHES",)),
+        "rise": (_general(DECK_RISE, "DeckRise"), ("DECK_RISE", *_PRECISION)),
+        "rise_nominal": (DECK_RISE, ("DECK_RISE",)),
+        "rise_from": ("green_land", ((_SELF, "SIDE_KEEP"),)),
+        "height_ref": (STACK_HEIGHT, ("STACK_HEIGHT", "DRAWING_REFERENCE_PRECISION")),
+    },
+    precision={"rise": _P["DeckRise"]},
+)
+# The green land round the deck, where the sockets open: 1.88 off the underside.
+requirement(
+    "green_land",
+    kind="face",
+    faces=(PlanarFace((0.0, 1.0, 0.0), GREEN_TOP),),
+    requirements=("plane", "height"),
+    fields={
+        "plane": (_plane("y", GREEN_TOP), ("GREEN_TOP",)),
+        "height": (_general(GREEN_TOP, "GreenTopHeight"), ("GREEN_TOP", *_PRECISION)),
+        "height_nominal": (GREEN_TOP, ("GREEN_TOP",)),
+        "height_from": ("underside", ((_SELF, "SIDE_KEEP"),)),
+    },
+    precision={"height": _P["GreenTopHeight"]},
+)
+# The flange's top face round the pad: the .50 flange.
+requirement(
+    "flange_top",
+    kind="face",
+    faces=(PlanarFace((0.0, 1.0, 0.0), _spec.BOTTOM_THICKNESS),),
+    requirements=("plane", "thickness"),
+    fields={
+        "plane": (_plane("y", _spec.BOTTOM_THICKNESS), ("BOTTOM_THICKNESS",)),
+        "thickness": (
+            _general(_spec.BOTTOM_THICKNESS, "BottomThickness"),
+            ("BOTTOM_THICKNESS", *_PRECISION),
+        ),
+        "thickness_nominal": (_spec.BOTTOM_THICKNESS, ("BOTTOM_THICKNESS",)),
+        "thickness_from": ("underside", ((_SELF, "SIDE_KEEP"),)),
+    },
+    precision={"thickness": _P["BottomThickness"]},
+)
+# The flange outline, 18.00 x 11.31: the west end is the table's X0, the rear
+# face its Y0.
+requirement(
+    "flange_west",
+    kind="face",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), _HALF_LENGTH),),
+    requirements=("plane",),
+    fields={"plane": (_plane("x", -_HALF_LENGTH), ("BOTTOM_LENGTH",))},
+)
+requirement(
+    "flange_east",
+    kind="face",
+    faces=(PlanarFace((1.0, 0.0, 0.0), _HALF_LENGTH),),
+    requirements=("plane", "length"),
+    fields={
+        "plane": (_plane("x", _HALF_LENGTH), ("BOTTOM_LENGTH",)),
+        "length": (_general(BOTTOM_LENGTH, "BottomLen"), ("BOTTOM_LENGTH", *_PRECISION)),
+        "length_nominal": (BOTTOM_LENGTH, ("BOTTOM_LENGTH",)),
+        "length_from": ("flange_west", ((_SELF, "GEOMETRY_TOP_KEEP"),)),
+    },
+    precision={"length": _P["BottomLen"]},
+)
+requirement(
+    "flange_rear",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), BOTTOM_REAR_Z),),
+    requirements=("plane",),
+    fields={"plane": (_plane("z", BOTTOM_REAR_Z), ("BOTTOM_REAR_Z",))},
+)
+requirement(
+    "flange_front",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), -BOTTOM_FRONT_Z),),
+    requirements=("plane", "width"),
+    fields={
+        "plane": (_plane("z", BOTTOM_FRONT_Z), ("BOTTOM_FRONT_Z",)),
+        "width": (_general(BOTTOM_WIDTH, "BottomWid"), ("BOTTOM_WIDTH", *_PRECISION)),
+        "width_nominal": (BOTTOM_WIDTH, ("BOTTOM_WIDTH",)),
+        "width_from": ("flange_rear", ((_SELF, "GEOMETRY_TOP_KEEP"),)),
+    },
+    precision={"width": _P["BottomWid"]},
+)
+# The pad outline, 17.50 x 10.81, .25 in from the flange's west end and rear
+# face (PadX / PadY).
+requirement(
+    "pad_west",
+    kind="face",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), _PAD_HALF_X),),
+    requirements=("plane", "station"),
+    fields={
+        "plane": (_plane("x", -_PAD_HALF_X), ("TOP_LENGTH",)),
+        "station": (_general(_HALF_LENGTH - _PAD_HALF_X, "PadX"), ("TOP_LENGTH", "BOTTOM_LENGTH", *_PRECISION)),
+        "station_nominal": (_HALF_LENGTH - _PAD_HALF_X, ("TOP_LENGTH", "BOTTOM_LENGTH")),
+        "station_from": ("flange_west", ((_SELF, "GEOMETRY_TOP_KEEP"),)),
+    },
+    precision={"station": _P["PadX"]},
+)
+requirement(
+    "pad_east",
+    kind="face",
+    faces=(PlanarFace((1.0, 0.0, 0.0), _PAD_HALF_X),),
+    requirements=("plane", "length"),
+    fields={
+        "plane": (_plane("x", _PAD_HALF_X), ("TOP_LENGTH",)),
+        "length": (_general(_spec.TOP_LENGTH, "TopLen"), ("TOP_LENGTH", *_PRECISION)),
+        "length_nominal": (_spec.TOP_LENGTH, ("TOP_LENGTH",)),
+        "length_from": ("pad_west", ((_SELF, "GEOMETRY_TOP_KEEP"),)),
+    },
+    precision={"length": _P["TopLen"]},
+)
+requirement(
+    "pad_rear",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), _PAD_HALF_Z),),
+    requirements=("plane", "station"),
+    fields={
+        "plane": (_plane("z", _PAD_HALF_Z), ("TOP_REAR_Z",)),
+        "station": (_general(BOTTOM_REAR_Z - _PAD_HALF_Z, "PadY"), ("TOP_REAR_Z", "BOTTOM_REAR_Z", *_PRECISION)),
+        "station_nominal": (BOTTOM_REAR_Z - _PAD_HALF_Z, ("TOP_REAR_Z", "BOTTOM_REAR_Z")),
+        "station_from": ("flange_rear", ((_SELF, "GEOMETRY_TOP_KEEP"),)),
+    },
+    precision={"station": _P["PadY"]},
+)
+requirement(
+    "pad_front",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), _PAD_HALF_Z),),
+    requirements=("plane", "width"),
+    fields={
+        "plane": (_plane("z", -_PAD_HALF_Z), ("TOP_FRONT_Z",)),
+        "width": (_general(_spec.TOP_WIDTH, "TopWid"), ("TOP_WIDTH", *_PRECISION)),
+        "width_nominal": (_spec.TOP_WIDTH, ("TOP_WIDTH",)),
+        "width_from": ("pad_rear", ((_SELF, "GEOMETRY_TOP_KEEP"),)),
+    },
+    precision={"width": _P["TopWid"]},
+)
+# The deck outline, 13.16 x 10.25, 2.42 in from the flange's west end and .53
+# in from its rear face (DeckX / DeckY).
+requirement(
+    "deck_west",
+    kind="face",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), DECK_HALF_X),),
+    requirements=("plane", "station"),
+    fields={
+        "plane": (_plane("x", -DECK_HALF_X), ("DECK_HALF_X",)),
+        "station": (_general(_HALF_LENGTH - DECK_HALF_X, "DeckX"), ("DECK_HALF_X", "BOTTOM_LENGTH", *_PRECISION)),
+        "station_nominal": (_HALF_LENGTH - DECK_HALF_X, ("DECK_HALF_X", "BOTTOM_LENGTH")),
+        "station_from": ("flange_west", ((_SELF, "GEOMETRY_TOP_KEEP"),)),
+    },
+    precision={"station": _P["DeckX"]},
+)
+requirement(
+    "deck_east",
+    kind="face",
+    faces=(PlanarFace((1.0, 0.0, 0.0), DECK_HALF_X),),
+    requirements=("plane", "length"),
+    fields={
+        "plane": (_plane("x", DECK_HALF_X), ("DECK_HALF_X",)),
+        "length": (_general(_spec.DECK_LENGTH, "DeckLen"), ("DECK_LENGTH", *_PRECISION)),
+        "length_nominal": (_spec.DECK_LENGTH, ("DECK_LENGTH",)),
+        "length_from": ("deck_west", ((_SELF, "GEOMETRY_TOP_KEEP"),)),
+    },
+    precision={"length": _P["DeckLen"]},
+)
+requirement(
+    "deck_rear",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), _DECK_HALF_Z),),
+    requirements=("plane", "station"),
+    fields={
+        "plane": (_plane("z", _DECK_HALF_Z), ("DECK_HALF_Z",)),
+        "station": (_general(BOTTOM_REAR_Z - _DECK_HALF_Z, "DeckY"), ("DECK_HALF_Z", "BOTTOM_REAR_Z", *_PRECISION)),
+        "station_nominal": (BOTTOM_REAR_Z - _DECK_HALF_Z, ("DECK_HALF_Z", "BOTTOM_REAR_Z")),
+        "station_from": ("flange_rear", ((_SELF, "GEOMETRY_TOP_KEEP"),)),
+    },
+    precision={"station": _P["DeckY"]},
+)
+requirement(
+    "deck_front",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), _DECK_HALF_Z),),
+    requirements=("plane", "width"),
+    fields={
+        "plane": (_plane("z", -_DECK_HALF_Z), ("DECK_HALF_Z",)),
+        "width": (_general(_spec.DECK_WIDTH, "DeckWid"), ("DECK_WIDTH", *_PRECISION)),
+        "width_nominal": (_spec.DECK_WIDTH, ("DECK_WIDTH",)),
+        "width_from": ("deck_rear", ((_SELF, "GEOMETRY_TOP_KEEP"),)),
+    },
+    precision={"width": _P["DeckWid"]},
+)
+# The plan corners: R.88 flange, R.63 pad, R.25 deck (GEOMETRY_CALLOUTS).
+for _name, _radius, _dim, _sources in (
+    ("flange_corners", _build.FLANGE_CORNER_R, "FlangeCornerRadius", ((_BUILD, "FLANGE_CORNER_R"),)),
+    ("pad_corners", _build.PAD_CORNER_R, "PadCornerRadius", ((_BUILD, "PAD_CORNER_R"),)),
+    ("deck_corners", _spec.DECK_CORNER_R, "DeckCornerRadius", ("DECK_CORNER_R",)),
+):
+    requirement(
+        _name,
+        kind="corner_radius",
+        faces=(CylinderFace(2.0 * _radius),),
+        requirements=("radius",),
+        fields={
+            "radius": (_general(_radius, _dim), (*_sources, *_PRECISION)),
+            "radius_nominal": (_radius, _sources),
+            "count": (4, ((_SELF, "GEOMETRY_CALLOUTS"),)),
+        },
+        precision={"radius": _P[_dim]},
+    )
+# The edge breaks: .06 X 45° on the flange and pad top edges and on the
+# underside rim (section A-A), .03 X 45° on the deck's top edge.
+# Each feature names its chamfer faces on the east end's edges: a 45° plane
+# through the edge's two legs.
+_ROOT2 = math.sqrt(2.0)
+_RIM = _build.RIM_CHAMFER
+for _name, _leg, _dim, _sources, _edges, _faces in (
+    (
+        "top_rim_chamfer", _RIM, "TopRimChamfer", ((_BUILD, "RIM_CHAMFER"),),
+        "flange and pad top edges",
+        (
+            PlanarFace((1.0, 1.0, 0.0), (_HALF_LENGTH + _spec.BOTTOM_THICKNESS - _RIM) / _ROOT2),
+            PlanarFace((1.0, 1.0, 0.0), (_PAD_HALF_X + GREEN_TOP - _RIM) / _ROOT2),
+        ),
+    ),
+    (
+        "underside_chamfer", _RIM, "BottomEdgeChamfer", ((_BUILD, "RIM_CHAMFER"),),
+        "underside rim",
+        (PlanarFace((1.0, -1.0, 0.0), (_HALF_LENGTH - _RIM) / _ROOT2),),
+    ),
+    (
+        "deck_chamfer", _spec.DECK_EDGE_BREAK, "DeckEdgeChamfer", ("DECK_EDGE_BREAK",),
+        "deck top edge",
+        (PlanarFace((1.0, 1.0, 0.0), (DECK_HALF_X + STACK_HEIGHT - _spec.DECK_EDGE_BREAK) / _ROOT2),),
+    ),
+):
+    requirement(
+        _name,
+        kind="chamfer",
+        faces=_faces,
+        requirements=("leg",),
+        fields={
+            "leg": (_general(_leg, _dim), (*_sources, *_PRECISION)),
+            "leg_nominal": (_leg, _sources),
+            "angle_deg": (45.0, ((_SELF, "SECTION_CALLOUTS"),)),
+            "edges": (_edges, ((_SELF, "SECTION_CALLOUTS"), (_SELF, "GEOMETRY_CALLOUTS"))),
+        },
+        precision={"leg": _P[_dim]},
+    )
+# The underside pocket: 16.56 x 9.87 as welded, 1.49 deep off the faced
+# underside to the deck plate's underside, every vertical corner R.26 MAX.
+requirement(
+    "pocket",
+    kind="pocket",
+    faces=(
+        PlanarFace((-1.0, 0.0, 0.0), -POCKET_HALF_X),
+        PlanarFace((1.0, 0.0, 0.0), -POCKET_HALF_X),
+        PlanarFace((0.0, 0.0, -1.0), -POCKET_HALF_Z),
+        PlanarFace((0.0, 0.0, 1.0), -POCKET_HALF_Z),
+        CylinderFace(2.0 * _spec.POCKET_CORNER_FILLET_R),
+    ),
+    requirements=("length", "width", "depth", "corner_radius_max"),
+    fields={
+        "length": (_welded(2.0 * POCKET_HALF_X), ("POCKET_HALF_X", *_WELDED_SOURCES)),
+        "length_nominal": (2.0 * POCKET_HALF_X, ("POCKET_HALF_X",)),
+        "width": (_welded(2.0 * POCKET_HALF_Z), ("POCKET_HALF_Z", *_WELDED_SOURCES)),
+        "width_nominal": (2.0 * POCKET_HALF_Z, ("POCKET_HALF_Z",)),
+        "depth": (_general(POCKET_CEILING_Y, "PocketDepth"), ("POCKET_CEILING_Y", *_PRECISION)),
+        "depth_nominal": (POCKET_CEILING_Y, ("POCKET_CEILING_Y",)),
+        "depth_from": ("underside", ((_SELF, "UNDERSIDE_SECTION_TEXT_MM"),)),
+        "corner_radius_max": (_spec.POCKET_CORNER_FILLET_R, ("POCKET_CORNER_FILLET_R", "POCKET_FILLET_SUFFIX")),
+        "corner_count": (POCKET_FILLET_COUNT, ((_BUILD, "POCKET_FILLET_COUNT"),)),
+    },
+    precision={"length": 2, "width": 2, "depth": _P["PocketDepth"]},
+)
+# The two ribs (3/8 bar), .38 thick, half-lapped where they cross: the long
+# rib's rear face 5.46 off the rear face, the cross rib's west face 9.24 off
+# the west end, both as welded; their bottoms .12 above the underside.
+_LONG_RIB_REAR_Z = LONG_RIB_CENTER_Z + RIB_THICKNESS / 2.0
+_CROSS_RIB_WEST_X = CROSS_RIB_CENTER_X - RIB_THICKNESS / 2.0
+requirement(
+    "long_rib",
+    kind="rib",
+    faces=(
+        PlanarFace((0.0, 0.0, 1.0), _LONG_RIB_REAR_Z),
+        PlanarFace((0.0, 0.0, -1.0), RIB_THICKNESS / 2.0 - LONG_RIB_CENTER_Z),
+    ),
+    requirements=("thickness", "station", "relief"),
+    fields={
+        "thickness": (_general(RIB_THICKNESS, "LongRibThickness"), ("RIB_THICKNESS", *_PRECISION)),
+        "thickness_nominal": (RIB_THICKNESS, ("RIB_THICKNESS",)),
+        "station": (_welded(BOTTOM_REAR_Z - _LONG_RIB_REAR_Z), ("LONG_RIB_CENTER_Z", "RIB_THICKNESS", *_WELDED_SOURCES)),
+        "station_nominal": (BOTTOM_REAR_Z - _LONG_RIB_REAR_Z, ("LONG_RIB_CENTER_Z", "RIB_THICKNESS")),
+        "relief": (_welded(RIB_RELIEF), ("RIB_RELIEF", *_WELDED_SOURCES)),
+        "relief_nominal": (RIB_RELIEF, ("RIB_RELIEF",)),
+    },
+    precision={"thickness": _P["LongRibThickness"], "station": 2, "relief": 2},
+)
+requirement(
+    "cross_rib",
+    kind="rib",
+    faces=(
+        PlanarFace((-1.0, 0.0, 0.0), -_CROSS_RIB_WEST_X),
+        PlanarFace((1.0, 0.0, 0.0), CROSS_RIB_CENTER_X + RIB_THICKNESS / 2.0),
+    ),
+    requirements=("thickness", "station"),
+    fields={
+        "thickness": (_general(RIB_THICKNESS, "CrossRibThickness"), ("RIB_THICKNESS", *_PRECISION)),
+        "thickness_nominal": (RIB_THICKNESS, ("RIB_THICKNESS",)),
+        "station": (_welded(_HALF_LENGTH + _CROSS_RIB_WEST_X), ("CROSS_RIB_CENTER_X", "RIB_THICKNESS", *_WELDED_SOURCES)),
+        "station_nominal": (_HALF_LENGTH + _CROSS_RIB_WEST_X, ("CROSS_RIB_CENTER_X", "RIB_THICKNESS")),
+    },
+    precision={"thickness": _P["CrossRibThickness"], "station": 2},
+)
+# The four Ø1.63 socket bosses standing in the pocket, located as welded from
+# X0 Y0 (sheet 4: 2X 1.24 / 2X 16.76, 2X 1.25 / 2X 10.07).
+_BOSS_X = sorted({_HALF_LENGTH + x for x, _z in COLUMN_SOCKET_XZ})
+_BOSS_Y = sorted({BOTTOM_REAR_Z - z for _x, z in COLUMN_SOCKET_XZ})
+requirement(
+    "socket_bosses",
+    kind="boss",
+    faces=(CylinderFace(_spec.SOCKET_BOSS_DIA),),
+    requirements=("dia", "near_x", "far_x", "near_y", "far_y"),
+    fields={
+        "dia": (_general(_spec.SOCKET_BOSS_DIA, "SocketBossDia"), ("SOCKET_BOSS_DIA", *_PRECISION)),
+        "dia_nominal": (_spec.SOCKET_BOSS_DIA, ("SOCKET_BOSS_DIA",)),
+        "near_x": (_welded(_BOSS_X[0]), ("COLUMN_SOCKET_XZ", *_WELDED_SOURCES)),
+        "far_x": (_welded(_BOSS_X[1]), ("COLUMN_SOCKET_XZ", *_WELDED_SOURCES)),
+        "near_y": (_welded(_BOSS_Y[0]), ("COLUMN_SOCKET_XZ", *_WELDED_SOURCES)),
+        "far_y": (_welded(_BOSS_Y[1]), ("COLUMN_SOCKET_XZ", *_WELDED_SOURCES)),
+        "count": (len(COLUMN_SOCKET_XZ), ("COLUMN_SOCKET_XZ",)),
+    },
+    precision={"dia": _P["SocketBossDia"], "near_x": 2, "far_x": 2, "near_y": 2, "far_y": 2},
+)
+# The four cross-tap lugs, their inner faces located as welded from X0 Y0
+# (sheet 4: 2X 1.56 / 2X 16.44, 2X 2.70 / 2X 8.61), their bottoms 1.04 off
+# the underside (section B-B, 4X).
+_LUG_SOURCES = ("CROSS_TAP_LUG_INNER_X", "CROSS_TAP_LUG_INNER_Z", "BOTTOM_LENGTH", "BOTTOM_REAR_Z")
+requirement(
+    "lugs",
+    kind="lug",
+    faces=(
+        PlanarFace((-1.0, 0.0, 0.0), -_spec.CROSS_TAP_LUG_INNER_X),
+        PlanarFace((1.0, 0.0, 0.0), -_spec.CROSS_TAP_LUG_INNER_X),
+        PlanarFace((0.0, 0.0, -1.0), -_spec.CROSS_TAP_LUG_INNER_Z),
+        PlanarFace((0.0, 0.0, 1.0), -_spec.CROSS_TAP_LUG_INNER_Z),
+        PlanarFace((0.0, -1.0, 0.0), -_spec.CROSS_TAP_LUG_BOTTOM_Y),
+    ),
+    requirements=("near_x", "far_x", "near_y", "far_y", "bottom"),
+    fields={
+        "near_x": (_welded(_HALF_LENGTH - _spec.CROSS_TAP_LUG_INNER_X), (*_LUG_SOURCES, *_WELDED_SOURCES)),
+        "far_x": (_welded(_HALF_LENGTH + _spec.CROSS_TAP_LUG_INNER_X), (*_LUG_SOURCES, *_WELDED_SOURCES)),
+        "near_y": (_welded(BOTTOM_REAR_Z - _spec.CROSS_TAP_LUG_INNER_Z), (*_LUG_SOURCES, *_WELDED_SOURCES)),
+        "far_y": (_welded(BOTTOM_REAR_Z + _spec.CROSS_TAP_LUG_INNER_Z), (*_LUG_SOURCES, *_WELDED_SOURCES)),
+        "bottom": (_welded(_spec.CROSS_TAP_LUG_BOTTOM_Y), ("CROSS_TAP_LUG_BOTTOM_Y", *_WELDED_SOURCES)),
+        "bottom_nominal": (_spec.CROSS_TAP_LUG_BOTTOM_Y, ("CROSS_TAP_LUG_BOTTOM_Y",)),
+        "count": (len(CROSS_TAP_LUG_SHAPES), ((_BUILD, "CROSS_TAP_LUG_SHAPES"),)),
+    },
+    precision={"near_x": 2, "far_x": 2, "near_y": 2, "far_y": 2, "bottom": 2},
+)
+# The four column sockets A1-A4 (hole table; note 2): Ø1.004 ↧.880 from the
+# green land, a matched fit to the MHA-FR-03 tube (slides in by hand, no
+# rock), transferred from the MHA-FR-02 sockets, so the table's X/Y and Ø are
+# reference; floor corner R.008 MAX; Ra 125.
+_SOCKET_TAGS = {(-1, 1): "a1", (-1, -1): "a2", (1, 1): "a3", (1, -1): "a4"}
+for (_sx, _sz), _tag in _SOCKET_TAGS.items():
+    _x, _z = _sx * COLUMN_X, _sz * abs(COLUMN_SOCKET_XZ[0][1])
+    requirement(
+        f"socket_{_tag}",
+        kind="socket",
+        faces=(CylinderFace(COLUMN_SOCKET_DIAMETER, contains_x_mm=_x, contains_z_mm=_z),),
+        requirements=("depth", "floor_corner_radius_max", "finish_ra"),
+        fields={
+            "at": ([_x, GREEN_TOP, _z], ("COLUMN_SOCKET_XZ", "GREEN_TOP")),
+            "axis": ((0.0, -1.0, 0.0), ("COLUMN_SOCKET_XZ",)),
+            "dia_ref": (COLUMN_SOCKET_DIAMETER, (("frame_column_stations", "COLUMN_SOCKET_DIAMETER"), *_TABLE)),
+            "depth": (
+                limits(_attach.COLUMN_SOCKET_DEPTH, HOLE_TABLE_PRECISION, unit=UNIT),
+                (("frame_column_stations", "COLUMN_SOCKET_DEPTH"), *_TABLE),
+            ),
+            "depth_nominal": (_attach.COLUMN_SOCKET_DEPTH, (("frame_column_stations", "COLUMN_SOCKET_DEPTH"),)),
+            "floor_corner_radius_max": (
+                SOCKET_FLOOR_CORNER_R_MAX,
+                ((_NOTES, "SOCKET_FLOOR_CORNER_R_MAX"), (_NOTES, "SOCKET_FLOOR_CORNER_TEXT")),
+            ),
+            "finish_ra": (
+                _finish[socket_bore_finish_key(_x, _z)].roughness_um,
+                ("SOCKET_BORE_FINISHES",),
+            ),
+            "tag": (_tag.upper(), _TABLE),
+            "station_ref": (_HALF_LENGTH + _x, ("COLUMN_SOCKET_XZ", *_TABLE)),
+            "lateral_ref": (BOTTOM_REAR_Z - _z, ("COLUMN_SOCKET_XZ", *_TABLE)),
+            "note": (socket_note([t.upper() for t in _SOCKET_TAGS.values()]), ((_SELF, "socket_note"), (_SELF, "SOCKET_NOTE_NUMBER"))),
+        },
+        precision={"depth": HOLE_TABLE_PRECISION},
+    )
+# The hole table's tapped seats made here, each THRU ALL into the pocket: B1
+# 4-40 (MHA-DT-20's stop), C1 1/4-20 (MHA-DT-20's lock), C2-C5 1/4-20
+# (MHA-FR-05's hold-downs). X LOC off the west end, Y LOC off the rear face.
+_TAPPED_SEATS = (
+    ("b1", STOP_SCREW_XZ, _build.STOP_SEAT_SPEC, STOP_SCREW_HOLE_DIA, "MHA-DT-20", "STOP_SCREW_XZ", "STOP_SEAT_SPEC"),
+    ("c1", LOCK_KNOB_XZ, _build.LOCK_SEAT_SPEC, LOCK_SCREW_HOLE_DIA, "MHA-DT-20", "LOCK_KNOB_XZ", "LOCK_SEAT_SPEC"),
+    *(
+        (f"c{index}", xz, _build.LOCK_SEAT_SPEC, HOLD_DOWN_TAP_DRILL_DIA, "MHA-FR-05", "HOLE_XZ", "LOCK_SEAT_SPEC")
+        for index, xz in zip(range(2, 6), (HOLE_XZ[0], HOLE_XZ[1], HOLE_XZ[2], HOLE_XZ[3]))
+    ),
+)
+for _tag, (_x, _z), _seat, _drill, _mate, _station_name, _spec_name in _TAPPED_SEATS:
+    _sources = ((_BUILD, _station_name), *_TABLE)
+    requirement(
+        f"seat_{_tag}",
+        kind="threaded_hole",
+        faces=(CylinderFace(_drill, contains_x_mm=_x, contains_z_mm=_z),),
+        requirements=("thread", "dia", "thru", "station", "lateral"),
+        fields={
+            "at": ([_x, STACK_HEIGHT, _z], ((_BUILD, _station_name), "STACK_HEIGHT")),
+            "axis": ((0.0, -1.0, 0.0), ((_BUILD, _spec_name),)),
+            "thread": (f"{_seat.size} UNC-{_seat.thread_class}", ((_BUILD, _spec_name),)),
+            "dia": (drilled_limits(_drill, HOLE_TABLE_PRECISION, unit=UNIT), ((_BUILD, _spec_name), *_TABLE)),
+            "nominal_dia": (_drill, ((_BUILD, _spec_name),)),
+            "thru": (True, ((_BUILD, _spec_name),)),
+            "tag": (_tag.upper(), _TABLE),
+            "mates": (_mate, ((_SELF, "HOLE_TABLE_ROW_NOTES"),)),
+            "station": (limits(_HALF_LENGTH + _x, HOLE_TABLE_PRECISION, unit=UNIT), _sources),
+            "station_nominal": (_HALF_LENGTH + _x, ((_BUILD, _station_name),)),
+            "station_from": ("flange_west", _TABLE),
+            "lateral": (limits(BOTTOM_REAR_Z - _z, HOLE_TABLE_PRECISION, unit=UNIT), _sources),
+            "lateral_nominal": (BOTTOM_REAR_Z - _z, ((_BUILD, _station_name),)),
+            "lateral_from": ("flange_rear", _TABLE),
+            "lateral_axis": ("z", _TABLE),
+        },
+        precision={"dia": HOLE_TABLE_PRECISION, "station": HOLE_TABLE_PRECISION, "lateral": HOLE_TABLE_PRECISION},
+    )
+# The seats made at assembly through their mates (hole table D1, note 1, and
+# the transfer callouts): not made by the part's traveler.
+for _name, _stations, _seat, _drill, _mate, _station_source, _spec_source, _callout in (
+    ("pivot_seat", (PIVOT_SCREW_XZ,), _build.PIVOT_SEAT_SPEC, PIVOT_SCREW_HOLE_DIA, "MHA-DT-20", ("cone_line", "PIVOT_XZ"), (_BUILD, "PIVOT_SEAT_SPEC"), "PIVOT_SEAT_FLAG"),
+    ("pedestal_seats", PEDESTAL_SCREW_XZ, _build.PEDESTAL_SEAT_SPEC, PEDESTAL_SCREW_HOLE_DIA, "MHA-DT-02", (_BUILD, "PEDESTAL_SCREW_XZ"), (_BUILD, "PEDESTAL_SEAT_SPEC"), "TRANSFER_PEDESTAL_CALLOUT"),
+    ("block_seats", BLOCK_SCREW_XZ, _build.BLOCK_SEAT_SPEC, BLOCK_SCREW_HOLE_DIA, "MHA-DT-18", (_BUILD, "BLOCK_SCREW_XZ"), (_BUILD, "BLOCK_SEAT_SPEC"), "TRANSFER_BLOCK_CALLOUT"),
+    ("nameplate_seats", NAMEPLATE_SCREW_XZ, _build.NAMEPLATE_SEAT_SPEC, NAMEPLATE_SCREW_HOLE_DIA, "MHA-FR-04", (_FASTENERS, "NAMEPLATE_SCREW_XZ"), (_FASTENERS, "NAMEPLATE_SEAT_SPEC"), "TRANSFER_NAMEPLATE_CALLOUT"),
+    ("spring_seat", FOOT_SCREW_XZ, _build.FOOT_SEAT_SPEC, FOOT_SCREW_HOLE_DIA, "MHA-DT-24", (_BUILD, "FOOT_SCREW_XZ"), (_BUILD, "FOOT_SEAT_SPEC"), "TRANSFER_SPRING_CALLOUT"),
+):
+    requirement(
+        _name,
+        kind="assembly_seats",
+        faces=tuple(
+            CylinderFace(_drill, contains_x_mm=x, contains_z_mm=z) for x, z in _stations
+        ),
+        requirements=("thread", "count"),
+        fields={
+            "thread": (f"{_seat.size} UNC-{_seat.thread_class}", (_spec_source,)),
+            "count": (len(_stations), (_station_source,)),
+            "dia_ref": (_drill, (_spec_source,)),
+            "made_at": ("assembly", ((_SELF, _callout),)),
+            "transfer_part": (_mate, ((_SELF, _callout),)),
+        },
+    )
+# The four cross-screw seats (sheet 5, section A-A): in the front and rear
+# pad faces on each socket's X, 1.50 up from the underside, a Ø.35 spotface
+# ↧(.169) +.020/0 (floor corner R.010 MAX), a Ø.206 clearance drilled to the
+# socket, then the Ø.159 ↧1.93 MIN tap drill and 10-32 UNF ↧1.81 in the far
+# wall, both depths from the spotface floor.
+_CROSS = ((_ATTACH, "BASE_SCREW_Y"), (_ATTACH, "BASE_SCREW_SEAT_Z"), "COLUMN_SOCKET_XZ")
+_CROSS_CALLOUT = ((_SELF, "CROSS_TAP_PROCESS"), (_SELF, "CROSS_TAP_CALLOUT_PRECISION"))
+_CROSS_DRILL_DEPTH = BASE_CROSS_TAP_SPEC.depth_mm
+_CROSS_THREAD_DEPTH = BASE_CROSS_TAP_SPEC.overrides_mm["ThreadDepth"]
+for _sx in (-1, 1):
+    for _sz, _face in ((-1, "front"), (1, "rear")):
+        _x = _sx * COLUMN_X
+        _name = f"cross_seat_{'west' if _sx < 0 else 'east'}_{_face}"
+        _nominal_x = _HALF_LENGTH + _x
+        requirement(
+            _name,
+            kind="cross_seat",
+            faces=(
+                CylinderFace(SCREW_SPOTFACE_DIAMETER, contains_x_mm=_x, contains_z_mm=_sz * BASE_SCREW_SEAT_Z),
+                CylinderFace(BASE_CROSS_TAP_DRILL_DIA, contains_x_mm=_x, contains_z_mm=_sz * (abs(COLUMN_SOCKET_XZ[0][1]) - COLUMN_SOCKET_DIAMETER / 2.0 - 2.0)),
+            ),
+            requirements=(
+                "spotface_dia",
+                "spotface_depth",
+                "spotface_floor_corner_radius_max",
+                "clearance_dia",
+                "dia",
+                "drill_depth_min",
+                "thread",
+                "thread_depth",
+                "station",
+                "height",
+            ),
+            fields={
+                "at": ([_x, BASE_SCREW_Y, _sz * BASE_SCREW_SEAT_Z], _CROSS),
+                "axis": ((0.0, 0.0, -float(_sz)), _CROSS),
+                "face": (_face, ((_BUILD, "BASE_SCREW_FACES"),)),
+                "spotface_dia": (
+                    _general(SCREW_SPOTFACE_DIAMETER, "SpotFaceDia"),
+                    ((_ATTACH, "SCREW_SPOTFACE_DIAMETER"), *_PRECISION),
+                ),
+                "spotface_dia_nominal": (SCREW_SPOTFACE_DIAMETER, ((_ATTACH, "SCREW_SPOTFACE_DIAMETER"),)),
+                "spotface_depth": (
+                    limits(BASE_SPOTFACE_DEPTH, _P["SpotFaceDepth"], _spec.SPOTFACE_DEPTH_BAND_MM, unit=UNIT),
+                    ((_BUILD, "BASE_SPOTFACE_DEPTH"), "SPOTFACE_DEPTH_BAND_MM", "UNIT"),
+                ),
+                "spotface_depth_nominal": (BASE_SPOTFACE_DEPTH, ((_BUILD, "BASE_SPOTFACE_DEPTH"),)),
+                "spotface_floor_corner_radius_max": (
+                    SPOTFACE_FLOOR_CORNER_R_MAX,
+                    ((_NOTES, "SPOTFACE_FLOOR_CORNER_R_MAX"), (_NOTES, "SPOTFACE_FLOOR_CORNER_TEXT")),
+                ),
+                "clearance_dia": (
+                    drilled_limits(NEAR_WALL_CLEARANCE_DIAMETER, CROSS_CLEARANCE_PRECISION["hw-diam"], unit=UNIT),
+                    (("fr_frame_cross_screw", "NEAR_WALL_CLEARANCE_DIAMETER"), (_SELF, "CROSS_CLEARANCE_PRECISION"), "UNIT"),
+                ),
+                "clearance_dia_nominal": (NEAR_WALL_CLEARANCE_DIAMETER, (("fr_frame_cross_screw", "NEAR_WALL_CLEARANCE_DIAMETER"),)),
+                "clearance_extent": (CROSS_CLEARANCE_EXTENT_TEXT, ((_SELF, "CROSS_CLEARANCE_EXTENT_TEXT"),)),
+                "dia": (
+                    drilled_limits(BASE_CROSS_TAP_DRILL_DIA, CROSS_TAP_CALLOUT_PRECISION["hw-tapdrldia"], unit=UNIT),
+                    ((_FASTENERS, "BASE_CROSS_TAP_DRILL_DIA"), *_CROSS_CALLOUT, "UNIT"),
+                ),
+                "nominal_dia": (BASE_CROSS_TAP_DRILL_DIA, ((_FASTENERS, "BASE_CROSS_TAP_DRILL_DIA"),)),
+                "drill_depth_min": (_CROSS_DRILL_DEPTH, ((_FASTENERS, "BASE_CROSS_TAP_SPEC"), *_CROSS_CALLOUT)),
+                "thread": (f"{BASE_CROSS_TAP_SPEC.size} UNF-{BASE_CROSS_TAP_SPEC.thread_class}", ((_FASTENERS, "BASE_CROSS_TAP_SPEC"),)),
+                "thread_depth": (
+                    limits(_CROSS_THREAD_DEPTH, CROSS_TAP_CALLOUT_PRECISION["hw-threaddepth"], unit=UNIT),
+                    ((_FASTENERS, "BASE_CROSS_TAP_SPEC"), *_CROSS_CALLOUT, "UNIT"),
+                ),
+                "thread_depth_nominal": (_CROSS_THREAD_DEPTH, ((_FASTENERS, "BASE_CROSS_TAP_SPEC"),)),
+                "depth_datum": ("spotface floor", _CROSS_CALLOUT),
+                "far_wall_only": (True, _CROSS_CALLOUT),
+                "mates": ("MHA-FR-VN-53", ((_SELF, "HOLE_SIDE_CALLOUTS"),)),
+                "station": (
+                    _general(_nominal_x, "CrossTapX" if _sx < 0 else "CrossTapFarX"),
+                    ("COLUMN_SOCKET_XZ", *_PRECISION, (_SELF, "HOLE_SIDE_KEEP")),
+                ),
+                "station_nominal": (_nominal_x, ("COLUMN_SOCKET_XZ",)),
+                "station_from": ("flange_west", ((_SELF, "HOLE_SIDE_KEEP"),)),
+                "height": (
+                    _general(BASE_SCREW_Y, "CrossScrewAxisHeight"),
+                    ((_ATTACH, "BASE_SCREW_Y"), *_PRECISION, (_SELF, "HOLE_SIDE_KEEP")),
+                ),
+                "height_nominal": (BASE_SCREW_Y, ((_ATTACH, "BASE_SCREW_Y"),)),
+                "height_from": ("underside", ((_SELF, "HOLE_SIDE_KEEP"),)),
+                "height_axis": ("y", ((_SELF, "HOLE_SIDE_KEEP"),)),
+            },
+            precision={
+                "spotface_dia": _P["SpotFaceDia"],
+                "spotface_depth": _P["SpotFaceDepth"],
+                "clearance_dia": CROSS_CLEARANCE_PRECISION["hw-diam"],
+                "dia": CROSS_TAP_CALLOUT_PRECISION["hw-tapdrldia"],
+                "thread_depth": CROSS_TAP_CALLOUT_PRECISION["hw-threaddepth"],
+                "station": _P["CrossTapX"],
+                "height": _P["CrossScrewAxisHeight"],
+            },
+        )
+# The stamped serial "2", 1/8 figure stamp (sheet 1, located by reference).
+requirement(
+    "serial_stamp",
+    kind="stamp",
+    faces=(PlanarFace((0.0, 1.0, 0.0), STACK_HEIGHT - _build.SERIAL_DEPTH),),
+    requirements=("text",),
+    fields={
+        "text": (SERIAL_TEXT, ((_BUILD, "SERIAL_TEXT"),)),
+        "depth_ref": (_build.SERIAL_DEPTH, ((_BUILD, "SERIAL_DEPTH"),)),
+        "height_in_ref": (SERIAL_HEIGHT_MM / 25.4, ((_BUILD, "SERIAL_HEIGHT_MM"),)),
+        "station_ref": (_HALF_LENGTH + SERIAL_XZ[0], ((_BUILD, "SERIAL_XZ"), (_SELF, "SERIAL_NOTE"))),
+        "lateral_ref": (BOTTOM_REAR_Z - SERIAL_XZ[1], ((_BUILD, "SERIAL_XZ"), (_SELF, "SERIAL_NOTE"))),
+    },
+)
+# The weldment (sheet 6): the items and the four joints' AWS symbols, and
+# the general weld notes.
+requirement(
+    "weldment",
+    kind="weldment",
+    faces=(PlanarFace((0.0, -1.0, 0.0), -POCKET_CEILING_Y),),
+    requirements=("w1_groove", "w2_groove", "w3_groove", "w4_fillet"),
+    fields={
+        "w1_groove": (WELD_W1_GROOVE_DEPTH, ((_NOTES, "WELD_W1_GROOVE_DEPTH"),)),
+        "w2_groove": (WELD_GROOVE_DEPTH, ((_NOTES, "WELD_GROOVE_DEPTH"),)),
+        "w3_groove": (WELD_GROOVE_DEPTH, ((_NOTES, "WELD_GROOVE_DEPTH"),)),
+        "w4_fillet": (WELD_FILLET_SIZE, ((_NOTES, "WELD_FILLET_SIZE"),)),
+        "w1_places": (WELD_JOINT_COUNTS["W1"], ((_NOTES, "WELD_JOINT_COUNTS"),)),
+        "w2_places": (WELD_JOINT_COUNTS["W2"], ((_NOTES, "WELD_JOINT_COUNTS"),)),
+        "w3_places": (WELD_JOINT_COUNTS["W3"], ((_NOTES, "WELD_JOINT_COUNTS"),)),
+        "w4_places": (WELD_JOINT_COUNTS["W4"], ((_NOTES, "WELD_JOINT_COUNTS"),)),
+        "notes": (" ".join(WELD_NOTES.splitlines()), (("_weld_notes", "WELD_NOTES"),)),
+        **{
+            f"item{item}_{key}": (value, ((_NOTES, "WELDMENT_ITEMS"),))
+            for item, qty, description, stock in WELDMENT_ITEMS
+            for key, value in (("qty", int(qty)), ("description", description), ("stock", stock))
+        },
+    },
+)
 
 # Sheet 3, the underside. The bottom view holds sheet 1's plan station, so it
 # reads as the plan turned over. SolidWorks' *Bottom view keeps machine +X to
