@@ -334,9 +334,9 @@ id = "files"
 name = "Files"
 ref = "jig-files"
 [[tools]]
-id = "hacksaw"
-name = "Junior hacksaw"
-ref = "junior-hacksaw"
+id = "jewelers-saw"
+name = "Jeweler's saw"
+ref = "jewelers-saw"
 [[tools]]
 id = "surface-plate"
 name = "Granite surface plate"
@@ -698,7 +698,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Free the boss, chamfer the foot's end edges, deburr, inspect, enamel"
-uses = ["files", "deburr", "surface-plate", "primer", "enamel", "hacksaw", "drill-5-16"]
+uses = ["files", "deburr", "surface-plate", "primer", "enamel", "jewelers-saw", "drill-5-16"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished support from the front and the end: end faces, foot, top face, the slant faces both sides, the pockets, the cavity through the web, the four foot holes; where each is measured from." }
@@ -708,12 +708,18 @@ beam = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "hacksaw"
+tool = "jewelers-saw"
 drilling = "none"
 sizing = "other"
-uses = ["files"]
-instruction = "Jacks back, nuts off; lift the frame and boss off the studs. Side B up on four 1-2-3 blocks on end under the slant rim's corners; a jack screw of the set under the boss's middle, run up to just touch. Junior hacksaw down the slot against the cavity wall: the four tabs (and any skin marked at Op 280). Lift the frame off the boss. File each stub flush with the wall and its chamfer, smooth file, along the wall."
-diagram = { file = "diagrams/saw.svg", alt = "To scale. Plan from above, side B up: the frame on four 1-2-3 blocks on end under its slant rim near the corners, the boss inside the cavity held by four tabs, the junior hacksaw's blade down the slot against the −X cavity wall at its tab, its stroke along the wall. Section along X through that tab: the blocks on the bench, a jack screw under the boss's middle just touching it, the blade in the slot beside the tab." }
+instruction = "Jacks back, nuts off; lift the frame and boss off the studs. Side B up on four 1-2-3 blocks on end under the slant rim, as drawn; a jack screw under the boss 1-1/2 in toward the FOOT, just touching. Each tab: thread the jeweler's saw's blade down the slot and the gap beside the wall, on the tab's side toward the wall's nearer end; clamp it taut, handle up; saw on the up stroke through the tab (and any skin marked at Op 280)."
+diagram = { file = "diagrams/saw.svg", alt = "To scale. Plan from above, side B up: the frame on four 1-2-3 blocks on end under its slant rim at the middles of the end faces, the foot and the top face, clear of the saw's arms, the boss inside the cavity held by four tabs, a jack screw under the boss toward the foot; the jeweler's saw's blade threaded down the slot beside the −X wall's tab, the frame's top arm along the wall out past the foot, the cut advancing into the tab. Section along Y just inside the −X wall: the part tilted on its slant face, the blade through the slot and the groove's gap beside the tab, the frame's arms over and under the foot rim, its back and handle past the foot; behind, the boss on the jack screw." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "files"
+drilling = "none"
+sizing = "other"
+instruction = "Lift the frame off the boss. File each stub flush with the wall and its chamfer, smooth file, along the wall."
 inspection = "A fingernail along the wall at each tab catches no step; the lower rim's chamfer runs through."
 gauge_checks = "other"
 
@@ -746,7 +752,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Stand the frame on an end face (milled by files 05 and 08, its mid-plane step filed flush at Op 310), either end: the length (height gauge); the foot's thickness (calipers, one jaw in the pocket). Then the foot holes: micrometer the 5/16 drill's shank; push the shank into each hole from the foot underside, through to the pocket, and lower the height gauge's scriber onto the top of the shank just outside the foot."
+instruction = "Stand the frame on an end face (milled by files 05 and 08, its mid-plane step filed flush at Op 320), either end: the length (height gauge); the foot's thickness (calipers, one jaw in the pocket). Then the foot holes: micrometer the 5/16 drill's shank; push the shank into each hole from the foot underside, through to the pocket, and lower the height gauge's scriber onto the top of the shank just outside the foot."
 diagram = { file = "diagrams/endface.svg", alt = "To scale, looking at side A: the frame standing on its end face on the surface plate, the foot on the right; the 5/16 drill's shank pushed into the lower foot hole from the foot underside, standing out to the right; the height gauge beside the frame, its scriber on top of the shank." }
 inspection = "Length {{cad.east_end_length_min_in:.2dot}}–{{cad.east_end_length_max_in:.2dot}}. Foot {{cad.foot_thickness_min_in:.2dot}}–{{cad.foot_thickness_max_in:.2dot}} thick to the pocket wall. Each hole's reading less half the shank: the lower pair {{cad.foot_hole_a1_station_min_in:.3dot}}–{{cad.foot_hole_a1_station_max_in:.3dot}}, the upper pair {{cad.foot_hole_a3_station_min_in:.3dot}}–{{cad.foot_hole_a3_station_max_in:.3dot}}."
 gauge_checks = [
