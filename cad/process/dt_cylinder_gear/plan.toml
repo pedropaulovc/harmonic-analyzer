@@ -227,10 +227,13 @@ probe_up_in = 1.5
 axis_agree_in = 0.0005
 # Z: the 4.000 gauge block stood on end (its .35 side along Y) on the table,
 # its face toward you near Y-4.0 in the probing frame (Y0 the axis): the
-# ball over its middle, then .35 below its top and touched toward +Y.
+# ball over its middle, then .35 below its top and touched toward +Y. It
+# stands beyond the gang toward the tailstock, X4.06 to 5.44: the cutter's
+# disc reaches X3.78 at most (X2.90 + .875), so the block stays clear of it
+# at the index position, where the disc does reach over the block's Y.
 block_in = 4.0
 block_mid_y_in = -3.82
-block_x_in = 1.26
+block_x_in = 4.75
 leaf_in = 0.002
 # The cutter comes to blank 5 for its Y touch with its tooth tips about .21
 # off the tips (Y0 still the axis: 1.267 + .875 + .21).
@@ -605,7 +608,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: touch the AR tool on the back face's rim, DRO Z0. Out of the chuck, mike the blank over the boss: write T. Face rim to bore in skims to Z−<T − the aim − {{process.thickness_rough_over_in:.3dot}}>. Out of the chuck, mike at three places 120° apart; chuck it again, touch, Z0, take the rest in one skim; mike the three again and write the mean on the card."
+instruction = "Out of the chuck, mike the blank over the boss: write T; chuck it again as Holding. Spindle stopped: touch the AR tool on the back face's rim, DRO Z0. Face rim to bore in skims to Z−<T − the aim − {{process.thickness_rough_over_in:.3dot}}>. Out of the chuck, mike at three places 120° apart (mean m); chuck it again, touch, Z0, then one skim to Z−<m − the aim>; mike the three again and write the mean on the card."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
@@ -671,7 +674,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Tailstock back. Break the tips' edges lightly with the smooth file held flat across each rim's two edges, the spindle stopped, a stroke each (the title block's edge break). Leave the gang on the arbor and the nut tight: the arbor goes to the mill as it is."
+instruction = "Tailstock back. Break each rim's two edges lightly with the smooth file, spindle stopped: a stroke at 45° on the corner, clear of the turned Ø (the title block's edge break). Leave the gang on the arbor and the nut tight: the arbor goes to the mill as it is."
 
 [[setups]]
 machine_kind = "other"
@@ -683,7 +686,7 @@ indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 120 }
 holding = "The gang arbor by its Ø.61 grip in the BS-0's 3-jaw, {{process.grip_min_in:.2dot}} in or more in the jaws, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw fronts; the ten blanks clamped as Setup 4 left them. The BS-0 tailstock's centre in the arbor's tail centre, snug, locked. The head's spindle locked for every cut."
 datum = "Programs dt-cylinder-gear-01-teeth and dt-cylinder-gear-02-notch (`cam:dt_cylinder_gear`); they load no tool and run on the cutter's and the saw's own touch-offs. `G54`: X0 blank 1's back face, +X toward the tailstock; Y0 the cutting tool's tip {{process.first_run_shallow_in:.3dot}} short of the tips (the cutter) or on the tips' circle (the saw), +Y into the gang, and for the probe's moves before them the gang's axis; Z0 the gang's axis, the tool's central plane there."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-cylinder-gear-01-teeth, to scale, from above: the gang on the arbor between the BS-0's 3-jaw and its tailstock; the cutter on the operator's side at its Y entry in the air .33 behind blank 1's back face, the feed +X arrowed past blank 10." }
-envelope = { x_span_mm = 120.0, y_span_mm = 80.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.rim_over_axis_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.saw_arbor_nose_mm}}" }
+envelope = { x_span_mm = 170.0, y_span_mm = 80.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.rim_over_axis_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.saw_arbor_nose_mm}}" }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = ["{{process.beam_start_mm}}", "{{process.beam_end_mm}}"], supports_mm = ["{{process.beam_start_mm}}", "{{process.beam_end_mm}}"], section_mm = { diameter = "{{process.beam_brass_equiv_dia_mm}}" } }
 
@@ -911,12 +914,8 @@ diagram = { file = "diagrams/camfinish.svg", alt = "To scale, the operator's hal
 settings = "dt-lathe-sharp-nose-c360-slow"
 feed = "carriage handwheel along, cross-slide handwheel out of the corner, light"
 cut_diameter_mm = "{{cad.cam_dia_mm}}"
-inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps and skim. Under: scrap the gear; a replacement through every setup."
+inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps and skim. Under: scrap the gear; a replacement through every setup. Gears 0 and 10 (the first of each load): through Setup 8 now; the next gear only when they pass."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_dia_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Stop after the first gear of each load (gears 0 and 10): take it through Setup 8's throw and phase reads now; turn the next only when they pass. Either fails: stop and set the fixture again by the sheet's steps 16–22."
 
 [[setups]]
 machine_kind = "other"
@@ -935,7 +934,7 @@ speed_kind = "other"
 tool = "dial"
 drilling = "none"
 sizing = "other"
-instruction = "Throw: gears 0 and 10 at Setup 7's stop, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
+instruction = "Throw: gears 0 and 10 as Op 390 finishes each, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
 inspection = "Swing {{process.throw_swing_min_in:.4dot}}–{{process.throw_swing_max_in:.4dot}}: twice the throw's {{cad.cam_throw_min_in:.4dot}}–{{cad.cam_throw_max_in:.4dot}}. Out: the gear is scrap; set the fixture again by the sheet's steps 16–22 before the next."
 gauge_checks = "other"
 
@@ -944,7 +943,7 @@ speed_kind = "other"
 tool = "pins"
 drilling = "none"
 sizing = "other"
-instruction = "Phase: gears 0 and 10 at Setup 7's stop. Height gauge on the surface plate: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top and bottom: the axis (mandrel top less {{process.axis_below_mandrel_in:.4dot}}) less half their sum is the drop."
+instruction = "Phase: gears 0 and 10 as Op 390 finishes each. Height gauge on the surface plate: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top and bottom: the axis (mandrel top less {{process.axis_below_mandrel_in:.4dot}}) less half their sum is the drop."
 inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (the sheet's steps 9–12) before the next."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.phase_drop_min_mm}}", "{{process.phase_drop_max_mm}}"] }]
 

@@ -307,7 +307,7 @@ instruction = "AR tool back in the post. Spindle stopped: touch it on the faced 
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.seat_rough_mm}}"
-inspection = "Every gear slides on to the shoulder; each one's play {{process.seat_play_max_in:.3dot}} or under ({{process.seat_play_max_mm:.3f}} mm on the dial: note 1's .000–.001 in each bore). One over: its bore is over .001 above the tightest; that gear is made again (the gear's traveler, Setups 1–3)."
+inspection = "Every gear slides on to the shoulder; each one's play {{process.seat_play_max_in:.3dot}} or under ({{process.seat_play_max_mm:.3f}} mm on the dial; note 1). One over: its bore is over .001 above the tightest; that gear is made again (its traveler, Setups 1–3). The tightest over too: the seat went under; scrap it, saw another (Setup 1)."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.seat_play_max_mm}}"] }]
 
 [[setups.operations]]
