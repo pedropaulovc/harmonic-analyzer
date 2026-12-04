@@ -1,0 +1,291 @@
+"""The summing lever's plan and CAM recipe agree with its drawing.
+
+``cad/process/sm_summing_lever/cam.py`` writes every program itself; its
+``context`` runs here once on the drawing's requirement manifest with no
+FreeCAD and no SolidWorks (about two minutes: the body's surfacing is read
+from a height map), and refuses any plan number that disagrees with the
+drawing. The posted programs are stood in for by the recipe's own lines under
+the grbl post's tool-change blocks, so every check the recipe declares runs
+on them, and seeded faults show the checks catch what they guard. The
+surfacing paths, too many short moves for the as-machined report, are held
+here against the height map they were cut from: no cutter below the body
+anywhere it stands, the roughing allowance kept. The inserts' programs are
+read back against the stub's drawing sizes.
+"""
+
+from __future__ import annotations
+
+import copy
+import math
+import re
+import tomllib
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+import _cam_programs
+import _gcode
+import _process_plans
+import cam_nc
+import export_features
+
+STEM = "sm_summing_lever"
+SHOP = _process_plans.load_shop()
+PLAN = tomllib.loads(_process_plans.plan_path(STEM).read_text(encoding="utf-8"))
+RECIPE = _cam_programs.load_recipe(STEM)
+FEATURES = export_features.requirement_manifest(STEM)
+F = FEATURES["features"]
+IN = 25.4
+# A posted coordinate is three places of a millimetre; the map is read on
+# its own disc of samples.
+GOUGE_TOL_MM = 0.01
+
+
+def _context(plan: dict = PLAN) -> dict:
+    return RECIPE.context(FEATURES, plan, SHOP, "cam.step")
+
+
+@pytest.fixture(scope="module")
+def ctx() -> dict:
+    return _context()
+
+
+def _post(ctx: dict, out: Path, override: dict[str, list[str]] | None = None) -> None:
+    """Each program as the runtime posts it: the grbl preamble, then per
+    section an M6 block (M5, the operator's %msg, M6, M3) and its lines, the
+    feeds in in/min; a tap stop's block and lines as they stand."""
+    sections = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
+    lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]} | (
+        override or {}
+    )
+    for name, groups in RECIPE.PROGRAMS:
+        text = [
+            f"({name})",
+            f"({ctx['comment']})",
+            "(Begin preamble)",
+            "G17 G90",
+            "G20",
+            "G54",
+        ]
+        keys = [group[0] if isinstance(group, tuple) else group for group in groups]
+        for key in keys:
+            if key in ctx["manual"]:
+                manual = ctx["manual"][key]
+                text += [
+                    "M5",
+                    f"%msg TOOL CHANGE: T{manual['tool']} {manual['label']}, {manual['setting']}",
+                    f"M6 T{manual['tool']}",
+                    *manual["gcode"],
+                ]
+                continue
+            job = sections[key]
+            number = ctx["numbers"][job["tool"]]
+            text += [
+                "M5",
+                f"%msg TOOL CHANGE: T{number} {ctx['names'][job['tool']]}, SET SPINDLE TO {job['rpm']:g} RPM",
+                f"M6 T{number}",
+                f"M3 S{job['rpm']:g}",
+                *(
+                    line.format(
+                        feed=f"{job['feed']:.3f}", plunge=f"{job['plunge']:.3f}"
+                    )
+                    for line in lines_of[key]
+                ),
+            ]
+        if not any(key in ctx["manual"] for key in keys):
+            text += ["M5", "G17 G90", "M2"]
+        (out / f"{name}.nc").write_text(
+            "\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8"
+        )
+
+
+def _findings(ctx: dict, out: Path) -> list:
+    return cam_nc.verify(RECIPE.expectations(ctx), out)
+
+
+def _lines(ctx: dict, key: str) -> list[str]:
+    return next(op[2] for job in ctx["jobs"] for op in job["ops"] if op[0] == key)
+
+
+def _feed_points(lines: list[str]) -> np.ndarray:
+    """(X, Y, Z) at the end of every feed move, the modal axes carried."""
+    at = {"X": math.nan, "Y": math.nan, "Z": math.nan}
+    points = []
+    for line in lines:
+        for axis, value in re.findall(r"([XYZ])(-?\d+\.\d+)", line):
+            at[axis] = float(value)
+        if line.startswith("G1"):
+            points.append((at["X"], at["Y"], at["Z"]))
+    return np.array(points)
+
+
+def test_the_plan_is_an_enrolled_flat_bar_traveler_and_cam_stem() -> None:
+    assert PLAN["revision"] != "placeholder"
+    assert STEM in _process_plans.enrolled_stems()
+    assert STEM in _cam_programs.CAM_STEMS
+    assert PLAN["cad"]["adapter"] == "flat_bar"
+
+
+def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> None:
+    _post(ctx, tmp_path)
+    assert _findings(ctx, tmp_path) == []
+    times = cam_nc.cycle_times(RECIPE.expectations(ctx), tmp_path)
+    assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
+
+
+def test_the_tools_are_numbered_as_the_plan_prints_them(ctx) -> None:
+    assert ctx["numbers"] == {
+        "em-half": 1,
+        "em-quarter": 2,
+        "ball-quarter": 3,
+        "spot": 4,
+        "drill-36": 5,
+        "drill-25": 6,
+        "em-3-8": 7,
+        "tap-guide": 8,
+    }
+    texts = " ".join(
+        op.get("instruction", "")
+        for setup in PLAN["setups"]
+        for op in setup.get("operations", ())
+    )
+    for tool, number in ctx["numbers"].items():
+        if tool != "tap-guide":
+            assert f"`M6 T{number}`" in texts or f"(T{number}," in texts, tool
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("faced_thickness_mm", 30.0),
+        ("axis_below_top_mm", 15.0),
+        ("slot_floor_below_top_mm", 20.0),
+        ("insert_length_mm", 47.5),
+    ],
+)
+def test_a_plan_number_off_the_drawing_is_refused(key, value) -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"][key] = value
+    with pytest.raises(ValueError, match=key):
+        _context(plan)
+
+
+@pytest.mark.parametrize(
+    ("key", "sign"),
+    [("a_rough", 1.0), ("a_finish", 1.0), ("b_rough", -1.0), ("b_finish", -1.0)],
+)
+def test_no_end_mill_path_stands_below_the_body(ctx, key, sign) -> None:
+    """Every feed point of the surfacing end mills stands on or over the
+    highest surface under the cutter (the rough's allowance kept over it)."""
+    g, s = ctx["geometry"], ctx["s"]
+    surface = RECIPE._Surface(g)
+    radius = (s["rough_dia"] if "rough" in key else s["finish_dia"]) / 2
+    keep = s["allowance"] if "rough" in key else 0.0
+    points = _feed_points(_lines(ctx, key))
+    z_along, x_across, h = points[:, 0], sign * points[:, 1], points[:, 2] + g["top"]
+    rest = RECIPE._flat_height(surface, x_across, z_along, radius)
+    worst = float(np.min(h - (rest + keep)))
+    assert worst > -GOUGE_TOL_MM, f"{key}: a feed point {-worst:.3f} mm into the body"
+
+
+@pytest.mark.parametrize(("key", "sign"), [("a_round", 1.0), ("b_round", -1.0)])
+def test_no_ball_tip_stands_below_the_body(ctx, key, sign) -> None:
+    g = ctx["geometry"]
+    surface = RECIPE._Surface(g)
+    points = _feed_points(_lines(ctx, key))
+    under = surface(sign * points[:, 1], points[:, 0])
+    tip = points[:, 2] + g["top"]
+    worst = float(np.min(np.where(np.isinf(under), np.inf, tip - under)))
+    assert worst > -GOUGE_TOL_MM, f"{key}: the ball's tip {-worst:.3f} mm into the body"
+
+
+def test_the_knife_slots_are_the_drawings(ctx) -> None:
+    slots = F["knife_slots"]
+    points = _feed_points(_lines(ctx, "a_slots"))
+    top = ctx["geometry"]["top"]
+    # Each slot's two walls: the 3/8 in end mill's two passes either side of
+    # the pivot axis, its inner end, its floor.
+    r = 3 / 8 * IN / 2
+    ys = sorted({round(y, 3) for _x, y, z in points if abs(y) < 2.0})
+    assert ys[-1] - ys[0] + 2 * r == pytest.approx(slots["width_nominal"], abs=0.002)
+    assert sum(ys) == pytest.approx(0.0, abs=0.002)
+    assert min(z for _x, y, z in points if abs(y) < 2.0) == pytest.approx(
+        slots["floor_y"] - top, abs=0.001
+    )
+    inner = [x for x, y, _z in points if abs(y) < 2.0]
+    assert max(x for x in inner if x < 0) == pytest.approx(
+        slots["minus_inner_z"] - r, abs=0.001
+    ) or min(x for x in inner if x < 0) == pytest.approx(
+        slots["minus_inner_z"] - r, abs=0.001
+    )
+    assert min(x for x in inner if x > 0) == pytest.approx(
+        slots["plus_inner_z"] + r, abs=0.001
+    )
+
+
+def test_each_end_keeps_its_skin_until_the_bench(ctx) -> None:
+    """Side B's slits stop the skin short of side A's: the body stays on its
+    end blocks until the saw."""
+    top = ctx["geometry"]["top"]
+    a = min(
+        z for _x, y, z in _feed_points(_lines(ctx, "a_slots")) if y > 30.0 or y < -15.0
+    )
+    b = min(z for _x, _y, z in _feed_points(_lines(ctx, "b_ends")))
+    assert -2 * top - a - b == pytest.approx(RECIPE.END_SKIN_MM, abs=0.002)
+
+
+def test_the_stub_programs_cut_the_drawings_stub(ctx) -> None:
+    slots, stubs = F["knife_slots"], F["knife_stubs"]
+    r = 1 / 4 * IN / 2
+    sides = sorted(
+        {round(y, 3) for _x, y, _z in _feed_points(_lines(ctx, "stub_sides"))}
+    )
+    # The sides' two passes stand the stub's half-width plus the cutter's
+    # radius either side of the ridge; the ridge the drawing's distance from W.
+    assert (sides[-1] - sides[0]) / 2 - r == pytest.approx(
+        stubs["ridge_from_side_nominal"], abs=0.001
+    )
+    assert (sides[-1] + sides[0]) / 2 == pytest.approx(
+        -slots["ridge_from_wall_nominal"], abs=0.001
+    )
+    flank = _feed_points(_lines(ctx, "stub_top"))
+    tips = flank[np.isclose(flank[:, 0], flank[:, 0].max())]
+    # The ball's centre, a radius over each programmed tip, stands a radius
+    # off the flank plane through the ridge.
+    theta = math.radians(stubs["flank_to_side_deg"] - 90.0)
+    ridge_y = -slots["ridge_from_wall_nominal"]
+    ridge_z = max(tips[:, 2]) + r - r / math.cos(theta)
+    for _x, y, z in tips:
+        sign = 1.0 if y > ridge_y else -1.0
+        distance = (sign * (y - ridge_y)) * math.sin(theta) + (
+            z + r - ridge_z
+        ) * math.cos(theta)
+        assert distance == pytest.approx(r, abs=0.002)
+
+
+def test_a_clamp_moved_into_the_rough_is_caught(ctx, tmp_path) -> None:
+    moved = copy.deepcopy(ctx)
+    for program, check, kwargs in moved["expect"]:
+        if program.startswith("sm-summing-lever-03-") and check == "keep_out":
+            box = next(b for b in kwargs["boxes"] if b["name"] == "E step clamp")
+            box["x"][0] = 60.0
+            box["y"] = [-30.0, 30.0]
+    _post(moved, tmp_path)
+    assert any(f.check == "keep_out" for f in _findings(moved, tmp_path))
+
+
+def test_a_slot_floor_cut_deeper_is_caught(ctx, tmp_path) -> None:
+    deeper = [
+        re.sub(r"Z(-20\.796)", "Z-21.300", line) for line in _lines(ctx, "a_slots")
+    ]
+    _post(ctx, tmp_path, {"a_slots": deeper})
+    assert any(f.check == "depth" for f in _findings(ctx, tmp_path))
+
+
+def test_a_rapid_into_the_stock_is_caught(ctx, tmp_path) -> None:
+    lines = list(_lines(ctx, "a_finish"))
+    at = next(k for k, line in enumerate(lines) if line.startswith("G1"))
+    lines.insert(at, "G0 Z-5.000")
+    _post(ctx, tmp_path, {"a_finish": lines})
+    assert any(f.check == "rapids_clear" for f in _findings(ctx, tmp_path))

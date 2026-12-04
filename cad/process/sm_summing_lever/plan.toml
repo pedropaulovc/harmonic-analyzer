@@ -124,10 +124,6 @@ id = "ball-quarter"
 name = "1/4 in carbide ball end mill"
 ref = "ball-endmill-carbide-2fl-1-4"
 [[tools]]
-id = "em-3-8"
-name = "3/8 in carbide end mill"
-ref = "endmill-carbide-3fl-3-8"
-[[tools]]
 id = "spot"
 name = "#2 centre drill"
 ref = "jig-spot"
@@ -139,6 +135,10 @@ ref = "drill-36"
 id = "drill-25"
 name = "#25 drill"
 ref = "drill-25"
+[[tools]]
+id = "em-3-8"
+name = "3/8 in carbide end mill"
+ref = "endmill-carbide-3fl-3-8"
 [[tools]]
 id = "tap-guide"
 name = "Fisher spring tap guide"
@@ -221,13 +221,13 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the vise bed, one against each jaw. The blank on them A up, gripped on its long edges, P against the fixed jaw, its left end {{process.face_left_overhang_mm:in.2f}} past the jaws' left ends; the right end overhangs about 2.13 with the machinist's jack (HHIP 3900-0070) under it, screwed up snug, 1.5 in from the end."
-datum = "Program sm-summing-lever-01-face-a. `G54`: X0 the blank's left end, Y0 the fixed jaw (P), Z0 A's highest point."
+datum = "Program sm-summing-lever-01-face-a. `G54`: X0 the blank's left end, Y0 the fixed jaw (P), Z0 the parallels' top."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.gate_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.gate_width_max_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.gate_thickness_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.face_left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.face_left_overhang_mm}}", 165.0238], section_mm = { y = "{{process.gate_width_min_mm}}", z = "{{process.face_a_thickness_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` Y0 on the fixed jaw, X0 on the blank's left end, Z0 on A's highest point (3D probe at both ends and the middle, the highest reading)."
+instruction = "`G54` Y0 on the fixed jaw, X0 on the blank's left end, Z0 on the parallel beside the blank's left end (3D probe)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -239,7 +239,7 @@ settings = "endmill-carbide-3fl-1-2-gray-iron"
 rpm = 2250
 milling_cuts = [{ name = "face a", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
 instruction = "Run sm-summing-lever-01-face-a: `M6 T1`, the 1/2 in end mill {{process.half_mill_projection_mm:in.2f}} out of its collet; set 2250. Zigzag passes along X until A is clean, down to {{process.face_a_thickness_mm:in.3f}} above the parallels."
-inspection = "A clean all over (no as-cast skin left). Skin left: run the file again with `G10 L20 P1 Z.0200` (one more .020 level)."
+inspection = "A clean all over (no as-cast skin left). Skin left: stop; the blank is too thin to clean up (back to the supplier)."
 gauge_checks = "other"
 
 [[setups]]
@@ -249,7 +249,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As Setup 2, turned over about its long axis: A down on the parallels, P still against the fixed jaw, the same end left; tapped down."
+holding = "As Setup 2, the blank turned end for end and over: A down on the parallels, P still against the fixed jaw, E now the left end, .25 past the jaws; tapped down."
 datum = "Program sm-summing-lever-02-face-b. `G54`: X0, Y0 as Setup 2; Z0 the parallels' top (the 3D probe on the parallel beside the blank's left end)."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.faced_thickness_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.gate_width_max_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.face_a_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.face_left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -275,11 +275,11 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. Two 1-2-3 blocks on the table, 3 in up, 1 in along X, 6.85 apart outside to outside: one under each end block, its outer face .10 inside the blank's end. The blank on them A up, P toward the column. A step clamp (LMS 1268) on each end block over its block, the toe 2.0 from P's far side (on the end block's waste, clear of the body and of every cut). The jack screw (HHIP 3900-0266) under the body's middle, run up until it just bears, then locked."
+holding = "Vise off. Two 1-2-3 blocks on the table, 3 in up, 1 in along X and 2 in along Y: one under each end block, its outer face .20 inside the blank's end, from .20 toward P to 1.80 away from the pivot axis. The blank on them A up, P toward the column. A step clamp (LMS 1268) on each end block over its block, the toe 2.40 from the pivot axis away from P (on the end block's waste, clear of the body and of every cut), its inner edge 3.50 from the middle rib at E, 3.70 at the far end, the strap running out past the blank's end. The jack screw (HHIP 3900-0266) under the body's middle, run up until it just bears, then locked."
 datum = "Programs sm-summing-lever-03 to -07. `G54`: X0 the middle rib's centre, +X toward E; Y0 the pivot axis, +Y toward P; Z0 A, .60 above the axis."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 12.7, 12.7], y_span_mm = ["{{process.gate_width_max_mm}}", 12.7, 12.7], work_top_mm = ["{{process.block_height_mm}}", "{{process.faced_thickness_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", -0.254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 63.5], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 19.05] }
 vise_hold = "other"
-beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports_mm = [-96.52, 89.535], section_mm = { diameter = 25.4 } }
+beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports_mm = [-93.345, 86.995], section_mm = { y = 133.35, z = 15.24 } }
 
 [[setups.operations]]
 instruction = "Load as in Holding: blocks, blank A up, clamps snug, jack up until it just bears and locked; clamps tight."
@@ -311,7 +311,7 @@ fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
 rpm = 2800
 instruction = "Run sm-summing-lever-04-side-a-finish: `M6 T2`, the 1/4 in end mill; set 2800. The plate and web faces, the rib walls, the boss and the outline's walls to the axis's plane."
-milling_cuts = [{ name = "side a finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 3.81, radial_woc_mm = 0.508, traverse_mm = [-87.0, 81.0] }]
+milling_cuts = [{ name = "side a finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -370,7 +370,12 @@ fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-gray-iron"
 rpm = 2800
 instruction = "Run sm-summing-lever-07-side-a-slots: `M6 T7`, the 3/8 in end mill; set 2800. Each knife slot in two passes, out through its end face, floor {{process.slot_floor_below_top_mm:in.3f}} below Z0; each end face to the axis's plane; P full depth to Y {{cad.plate_edge_width_in:.2dot}}; E's block end full depth (side B's X reference)."
-milling_cuts = [{ name = "slots", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 9.525, stations_mm = [-67.4, 61.1] }]
+milling_cuts = [
+  { name = "plate edge", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 7.7470, radial_woc_mm = 2.8575, traverse_mm = [-111.125, 104.775] },
+  { name = "x reference", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 7.7470, radial_woc_mm = 2.8575, stations_mm = [103.5050] },
+  { name = "slits", kind = "slot", phase = "rough", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 9.525, stations_mm = [-87.3125, 80.9625] },
+  { name = "slots", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 9.525, stations_mm = [-67.4, 61.1] },
+]
 
 [[setups.operations]]
 instruction = "Blow the chips out. Each slot's width at its middle, telescoping gauge and micrometers; write both readings on the sheet (Setup 8 sizes each shank to its slot)."
@@ -391,10 +396,10 @@ holding = "As Setup 4, the bar turned over about its long axis: B up, E still to
 datum = "Programs sm-summing-lever-08 to -32. `G54`: X0 Y0 as Setup 4 (X from E's block end, Y from P, both cut in Setup 4); Z0 B."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 12.7, 12.7], y_span_mm = ["{{process.gate_width_max_mm}}", 12.7, 12.7], work_top_mm = ["{{process.block_height_mm}}", "{{process.faced_thickness_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", 0.762], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 63.5], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 19.05] }
 vise_hold = "other"
-beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports_mm = [-96.52, 89.535], section_mm = { diameter = 25.4 } }
+beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports_mm = [-93.345, 86.995], section_mm = { diameter = 25.4 } }
 
 [[setups.operations]]
-instruction = "`G54` Z0 on B beside the middle. Y0 from P: probe toward +Y on P at X −3 and +3, Z −.30; `G10 L20 P1 Y<−1.7500 − .0549>`. X0 from E's block end: probe toward −X at Y −1.0, Z −.30: `G10 L20 P1 X<the X it was cut at + .0549>`."
+instruction = "`G54` Z0 on B beside the middle. Y0 from P: probe toward +Y on P at X −3 and +3, Z −.30; `G10 L20 P1 Y<−1.7500 − .0549>`. X0 from E's block end: probe toward −X at Y +1.0, Z −.30: `G10 L20 P1 X<4.0750 + .0549>`."
 inspection = "P's two readings within .001. Over: loosen the clamps, tap the bar round, set again."
 gauge_checks = "other"
 
@@ -418,7 +423,7 @@ fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
 rpm = 2800
 instruction = "Run sm-summing-lever-09-side-b-finish (T2, set 2800)."
-milling_cuts = [{ name = "side b finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 3.81, radial_woc_mm = 0.508, traverse_mm = [-87.0, 81.0] }]
+milling_cuts = [{ name = "side b finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -465,7 +470,7 @@ fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-gray-iron"
 rpm = 2800
 instruction = "Run sm-summing-lever-32-side-b-ends (T7, set 2800): each end face down to .030 above the bottom, leaving a skin under each end rib's crest that holds the body to its end block."
-milling_cuts = [{ name = "end faces", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 9.525, stations_mm = [-87.3, 81.0] }]
+milling_cuts = [{ name = "end slits b", kind = "slot", phase = "rough", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 9.525, stations_mm = [-87.3125, 80.9625] }]
 
 [[setups]]
 machine_kind = "other"
@@ -539,24 +544,24 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Both blanks along the jaws on a pair of 1/4 in parallels, one at each end of the jaws, gripped on the round for the first flat, then on two flats."
-datum = "Programs sm-summing-lever-33 to -36, one per flat. `G54`: X0 the jaws' left end, Y0 the fixed jaw, Z0 the parallels' top."
+holding = "Both blanks end to end along the fixed jaw on a pair of 1/2 in parallels, the first .25 in from the jaws' left end, the second .50 in after it; gripped on the round for flats 1 and 2 (flat 1 down for flat 2), on flats 1 and 2 for flats 3 and 4 (flat 3 down for flat 4)."
+datum = "Programs sm-summing-lever-33 to -36, one per flat. `G54`: X0 the jaws' left end, Y0 the fixed jaw, Z0 the parallels' top. Each file cuts to the nominal shank; for a slot that read other than .4375, `G10 L20 P1 Z<the reading − .4375>` before flats 2 and 4 (Z0 that much lower for a wider slot)."
 envelope = "other"
 vise_hold = "other"
-beam = "other"
+beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [0, "{{process.insert_length_mm}}"], section_mm = { diameter = 12.7 } }
 
 [[setups.operations]]
 speed_kind = "spindle"
-tool = "em-half"
+tool = "em-quarter"
 drilling = "none"
 sizing = "other"
 fluid = "steel.mill"
-rpm = 1300
+rpm = 2600
 feed = "7.8 in/min"
-instruction = "Four flats on each blank, turning it a quarter turn onto a cut flat between files: the shank square to each slot's measured width less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, the bar's corners left round. Mark W on the face against the fixed jaw for the last flat."
+instruction = "`M6 T2`, the 1/4 in end mill; set 2600. Run sm-summing-lever-33-shank-flat-1 (the rounds on the parallels), turn both blanks a quarter turn onto flat 1 and run sm-summing-lever-34-shank-flat-2; grip both on flats 1 and 2, the rounds on the parallels, run sm-summing-lever-35-shank-flat-3; flat 3 down, run sm-summing-lever-36-shank-flat-4. Each shank square to its slot's measured width less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, the bar's corners left round. Mark W on the face against the fixed jaw for flat 4."
 inspection = "Across each pair of flats: its slot's reading less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, micrometers."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.knife_slots_shank_clearance_band_mm}}" }]
-milling_cuts = "other"
+milling_cuts = [{ name = "flats", kind = "side", phase = "finish", material = "steel_o1", cutter_dia_mm = 6.35, flutes = 3, rpm = 2600, feed_mm_min = 198.12, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
 
 [[setups]]
 machine_kind = "other"
@@ -565,11 +570,22 @@ uses = ["probe", "loupe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Each insert gripped on its shank, W against the fixed jaw, the shank at one end of the jaws, its stub {{cad.knife_stubs_length_in:.2dot}} past the jaws' end; the other insert the same way at the other end."
-datum = "Programs sm-summing-lever-37 and -38. `G54`: Y0 W, Z0 the shank's top."
+holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, gripped on its shank, W against the fixed jaw, the shoulder 1/16 in past the jaws' left end, the stub overhanging."
+datum = "Programs sm-summing-lever-37 and -38, one insert at a time. `G54`: X0 the stub's end, Y0 W (the fixed jaw), Z0 the shank's top."
 envelope = "other"
 vise_hold = "other"
-beam = "other"
+beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [23.3172, "{{process.insert_length_mm}}"], section_mm = { y = 11.0744, z = 11.0744 } }
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "em-quarter"
+drilling = "none"
+sizing = "other"
+fluid = "steel.mill"
+rpm = 2600
+feed = "7.8 in/min"
+instruction = "Run sm-summing-lever-37-stub-top: `M6 T2`, the 1/4 in end mill; set 2600. The stub's two sides, {{cad.knife_stubs_ridge_from_side_in:.3dot}} either side of the ridge and the ridge {{cad.knife_slots_ridge_from_wall_in:.3dot}} from W, down past the stub's bottom; each side stops R.125 short of the shoulder (the root left round)."
+milling_cuts = [{ name = "stub sides", kind = "side", phase = "finish", material = "steel_o1", cutter_dia_mm = 6.35, flutes = 3, rpm = 2600, feed_mm_min = 198.12, axial_doc_mm = 2.54, radial_woc_mm = 1.5, stations_mm = [0.0, 18.542] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -577,10 +593,10 @@ tool = "ball-quarter"
 drilling = "none"
 sizing = "other"
 fluid = "steel.mill"
-rpm = 2800
-feed = "5.0 in/min"
-instruction = "Run sm-summing-lever-37-stub-top: the stub's sides {{cad.knife_stubs_ridge_from_side_in:.3dot}} either side of the ridge and its two upper flanks, the ridge {{cad.knife_slots_ridge_from_wall_in:.3dot}} from W. Turn both inserts over, W now on the moving jaw; run sm-summing-lever-38-stub-bottom: the two lower flanks."
-milling_cuts = "other"
+rpm = 2600
+feed = "5.2 in/min"
+instruction = "Same file, `M6 T3`, the 1/4 in ball end mill; set 2600: the two upper flanks, from the ridge out. Run it on the other insert. Then each insert turned end for end, top down, W still on the fixed jaw, the stub past the jaws' right end (`G54` X0 its end again): run sm-summing-lever-38-stub-bottom (T3, set 2600), the two lower flanks."
+milling_cuts = [{ name = "stub flanks", kind = "side", phase = "finish", material = "steel_o1", cutter_dia_mm = 6.35, flutes = 2, rpm = 2600, feed_mm_min = 132.08, axial_doc_mm = 3.0, radial_woc_mm = 0.25, stations_mm = [0.0, 18.542] }]
 
 [[setups.operations]]
 instruction = "Each ridge under the loupe along its length."
