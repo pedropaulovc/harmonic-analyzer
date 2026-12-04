@@ -299,10 +299,19 @@ def process_identity(pid: int) -> int | None:
 
 
 def process_alive(identity: dict | None) -> bool:
-    """Whether the recorded ``{pid, created}`` is still that same live process."""
+    """Whether the recorded ``{pid, created}`` is still that same live process.
+
+    A PID this user cannot open is not the recorded process: every recorded
+    identity is a process this user started, so it stays openable while it
+    lives. Its PID now names another process.
+    """
     if not identity or identity.get("created") is None:
         return False
-    return process_identity(int(identity["pid"])) == int(identity["created"])
+    try:
+        created = process_identity(int(identity["pid"]))
+    except PermissionError:
+        return False
+    return created == int(identity["created"])
 
 
 def _stop_process(identity: dict) -> bool:
@@ -1170,14 +1179,20 @@ def _cache_hits(outputs: Path | None, farm_tasks: set[str]) -> int:
 def _run_state(run_dir: Path) -> tuple[dict | None, bool, str]:
     """``(status.json, supervisor alive, state)``.
 
-    Liveness first: the supervisor writes status.json before it exits, so a
-    supervisor already gone with still no status.json never wrote one.
+    A finished run is read from status.json alone: its supervisor's PID may
+    since name any other process. Otherwise the probe decides, then status.json
+    is read again: the supervisor writes it before it exits, so a supervisor
+    already gone with still no status.json never wrote one.
     """
-    alive = process_alive(read_json(run_dir / "supervisor.json"))
     final = read_json(run_dir / "status.json")
     if final:
         return final, False, final["state"]
-    return None, alive, "running" if alive else "launcher-died"
+    if process_alive(read_json(run_dir / "supervisor.json")):
+        return None, True, "running"
+    final = read_json(run_dir / "status.json")
+    if final:
+        return final, False, final["state"]
+    return None, False, "launcher-died"
 
 
 def run_status(run_dir: Path) -> dict:
