@@ -291,14 +291,17 @@ ARBOR_BORE_CALLOUT = (
 # front end: the end MHA-DT-00 sets toward the MHA-DT-22 head (its drum station
 # runs from the head's rear face to this drum's front end). The mate and the
 # limits are bound here; the registry row's finish carries the teeth statement.
+# The FINISH cell holds two lines of about 52 characters (farm run
+# 20261204T183301057Z: a third line ran onto the MATERIAL label), so the front
+# end is named in the fewest words: toward the arbor's head.
 BORE_REAM_LIMITS_MM = (
     BORE_DIA + min(ARBOR_BORE_BAND),
     BORE_DIA + max(ARBOR_BORE_BAND),
 )
 FINISH = (
     f"bore drilled; may be reamed to fit {_ARBOR['number']} within "
-    f"{_inch(BORE_REAM_LIMITS_MM[0], 4)}-{_inch(BORE_REAM_LIMITS_MM[1], 4)} "
-    f"(front end: the end toward the {_ARBOR['number']} head); "
+    f"{_inch(BORE_REAM_LIMITS_MM[0], 4)}-{_inch(BORE_REAM_LIMITS_MM[1], 4)}, "
+    "front end toward its head; "
     f"{_config.parts('dt-alignment-pinion')['finish']}"
 )
 # Rule 7: assembly bonding lives in dt_pinion_arbor_spec.ASSEMBLY_STEP. This

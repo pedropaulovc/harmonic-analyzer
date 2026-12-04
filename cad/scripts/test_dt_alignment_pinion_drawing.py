@@ -120,8 +120,8 @@ def test_finish_states_the_ream_to_fit_within_the_drilled_limits() -> None:
     # to fit MHA-DT-22, inside the 5/16 drill's own limits, and names the
     # drum's front end, the end MHA-DT-22's drum station callout locates.
     assert spec.FINISH == (
-        "bore drilled; may be reamed to fit MHA-DT-22 within .3125-.3165 "
-        "(front end: the end toward the MHA-DT-22 head); teeth as cut"
+        "bore drilled; may be reamed to fit MHA-DT-22 within .3125-.3165, "
+        "front end toward its head; teeth as cut"
     )
     low, high = spec.BORE_REAM_LIMITS_MM
     assert low == spec.BORE_DIA
