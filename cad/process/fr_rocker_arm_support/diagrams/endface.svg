@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 1.25 px/mm (31.75 px/in), looking at side A: the frame standing on an end face on the surface plate, X up, the foot (6.35 thick) on the right, the top face on the left. Outline 177.8 wide x 192.02 tall; pocket 165.1 square, corners R6.35; the cavity 127 square, corners R12.7, 25.4 from the top face. Foot holes Ø7.94 across the foot (hidden) 35.687 and 156.313 above the plate (the far hole of each pair is behind the near one). The 5/16 drill's shank (Ø7.94) pushed into the lower hole from the foot underside, standing out 50.8, broken. The height gauge schematic (its column not to scale in height): base on the plate, scriber's bottom face on top of the shank. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Op 360: the frame on an end face, the foot holes read over the drill's shank (to scale, 32 px/in)</text>
+  <rect class="fixture-table" x="40" y="400" width="680" height="24"/>
+  <rect class="part-kept" x="150.0" y="160.0" width="222.25" height="240.0"/>
+  <rect class="part-kept" x="157.94" y="176.83" width="206.37" height="206.35" rx="7.94"/>
+  <rect class="holes" x="181.75" y="200.61" width="158.75" height="158.75" rx="15.9"/>
+  <line class="hidden" x1="364.31" y1="350.43" x2="372.25" y2="350.43"/>
+  <line class="hidden" x1="364.31" y1="360.35" x2="372.25" y2="360.35"/>
+  <line class="hidden" x1="364.31" y1="199.65" x2="372.25" y2="199.65"/>
+  <line class="hidden" x1="364.31" y1="209.57" x2="372.25" y2="209.57"/>
+  <path class="cutter" d="M358 350.43L436 350.43L433 353L437 355.39L433 358L436 360.35L358 360.35Z"/>
+  <path class="cutter" d="M405 344.4L665 344.4L665 300L680 300L680 40L695 40L695 380L720 380L720 400L620 400L620 380L665 380L665 350.43L405 350.43Z"/>
+  <line class="datum" x1="395" y1="355.39" x2="450" y2="355.39"/>
+  <line class="dims" x1="470" y1="400" x2="470" y2="355.39"/>
+  <line class="dims" x1="440" y1="355.39" x2="478" y2="355.39"/>
+  <text class="label" x="400" y="290">the lower pair's centre:</text>
+  <text class="label" x="400" y="306">{{cad.foot_hole_a1_station_min_in:.3dot}}–{{cad.foot_hole_a1_station_max_in:.3dot}} above the plate,</text>
+  <text class="label" x="400" y="322">the reading less half the shank</text>
+  <line class="leader" x1="465" y1="328" x2="470" y2="372"/>
+  <text class="label" x="400" y="190">the upper pair: the same, {{cad.foot_hole_a3_station_min_in:.3dot}}–{{cad.foot_hole_a3_station_max_in:.3dot}}</text>
+  <line class="leader" x1="400" y1="196" x2="372" y2="204.6"/>
+  <circle class="leader-dot" cx="372" cy="204.6" r="2"/>
+  <text class="label" x="560" y="120">height gauge</text>
+  <text class="label" x="560" y="136">(schematic)</text>
+  <line class="leader" x1="642" y1="124" x2="680" y2="140"/>
+  <text class="label" x="480" y="378">scriber on top of the shank</text>
+  <line class="leader" x1="490" y1="366" x2="428" y2="351.5"/>
+  <circle class="leader-dot" cx="426" cy="350.43" r="2"/>
+  <text class="label" x="300" y="436">5/16 drill's shank, from the foot underside through to the pocket</text>
+  <line class="leader" x1="420" y1="426" x2="420" y2="361"/>
+  <circle class="leader-dot" cx="420" cy="361" r="2"/>
+  <text class="label" x="20" y="320">end face down</text>
+  <text class="label" x="20" y="336">on the plate</text>
+  <text class="label" x="20" y="352">(milled by</text>
+  <text class="label" x="20" y="368">files 05, 08)</text>
+  <line class="leader" x1="100" y1="372" x2="152" y2="398"/>
+  <circle class="leader-dot" cx="152" cy="398" r="2"/>
+  <text class="label-halo" x="154" y="152">top face</text>
+  <text class="label-halo" x="370" y="152" text-anchor="end">foot</text>
+</svg>

@@ -57,7 +57,7 @@
   <text class="label" x="520.0" y="439.2">at or below it</text>
   <line class="leader" x1="565.0" y1="411.2" x2="580.0" y2="346.2"/>
   <circle class="leader-dot" cx="580.0" cy="346.2" r="2.0"/>
-  <text class="label" x="715.0" y="142.8">side B's rim: chamfered next (Op 260)</text>
+  <text class="label" x="715.0" y="142.8">side B's rim: chamfered next (Op 270)</text>
   <line class="leader" x1="760.0" y1="146.8" x2="727.0" y2="157.8"/>
   <circle class="leader-dot" cx="727.0" cy="157.8" r="2.0"/>
 </svg>

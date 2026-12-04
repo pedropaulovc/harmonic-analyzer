@@ -334,9 +334,9 @@ id = "files"
 name = "Files"
 ref = "jig-files"
 [[tools]]
-id = "hacksaw"
-name = "Junior hacksaw"
-ref = "junior-hacksaw"
+id = "jewelers-saw"
+name = "Jeweler's saw"
+ref = "jewelers-saw"
 [[tools]]
 id = "surface-plate"
 name = "Granite surface plate"
@@ -533,12 +533,20 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+instruction = "Console `M6 T99`: the 3D probe. In the pocket, the DRO at Z .2700 (the ball .020 above the floor, its centre .030 under the top-face wall's edge: probed now, before file 05 chamfers that edge): at Y0 touch the left wall toward −X, raise Z clear of the boss, cross over, touch the right wall toward +X; at X0 touch the foot wall toward −Y, raise, cross over, touch the top-face wall toward +Y."
+inspection = "Pocket {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X and along Y: each pair's DRO readings' difference plus .110. If under: run fr-rocker-arm-support-04-a-walls again (`M6 T1`, the end mill {{process.em_projection_mm:in.2f}} out of the collet; its second pass takes off what the cutter's spring left) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
+gauge_checks = [
+  { gauge = "mill-x-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
+  { gauge = "mill-y-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
+]
+
+[[setups.operations]]
 speed_kind = "spindle"
 tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-rocker-arm-support-05-a-outline (`M6 T1`, the same end mill; set 2800): the outline (end faces, foot, top face) in one climb loop, {{process.outline_past_mm:in.3dot}} under Z0. The loop's flank leaves the foot underside, the locating seat, at the drawing's finish."
+instruction = "Run fr-rocker-arm-support-05-a-outline (`M6 T1`, the 3/8 in end mill back in its collet, {{process.em_projection_mm:in.2f}} out; set 2800): the outline (end faces, foot, top face) in one climb loop, {{process.outline_past_mm:in.3dot}} under Z0. The loop's flank leaves the foot underside, the locating seat, at the drawing's finish."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "outline finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.outline_depth_mm}}", radial_woc_mm = "{{process.finish_stock_mm}}", traverse_mm = [-96.012, 96.012] },
@@ -555,13 +563,6 @@ diagram = { file = "diagrams/side_a_groove.svg", alt = "Enlarged section of the 
 settings = "fr-chamfer-mill-1018-cf"
 milling_cuts = [
   { name = "chamfers", kind = "side", phase = "finish", cutter_dia_mm = 3.556, flutes = 2, axial_doc_mm = 2.12, radial_woc_mm = 2.12, traverse_mm = [-96.012, 96.012] },
-]
-
-[[setups.operations]]
-instruction = "Before unclamping, console `M6 T99`: the 3D probe. In the pocket, {{process.finish_stock_mm:in.3dot}} or more above its floor: at Y0 touch the left wall toward −X, raise Z clear of the boss, cross over, touch the right wall toward +X."
-inspection = "Pocket {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X: the difference of the two DRO readings plus .110 (along Y the wall at the top face is too shallow under its chamfer for the ball: Op 320 reads it). If under: run fr-rocker-arm-support-04-a-walls again (the second pass takes off what the cutter's spring left) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
-gauge_checks = [
-  { gauge = "mill-x-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
 ]
 
 [[setups]]
@@ -627,12 +628,20 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+instruction = "Console `M6 T99`: the 3D probe. In pocket B, the DRO at Z .2700 (the ball .020 above the floor, its centre .030 under the top-face wall's edge: probed now, before file 08 chamfers that edge): at Y0 touch the left wall toward −X, raise Z clear of the boss and the studs' ends, cross over, touch the right wall toward +X; at X0 touch the foot wall toward −Y, raise, cross over, touch the top-face wall toward +Y."
+inspection = "Pocket B {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X and along Y: each pair's DRO readings' difference plus .110. If under: run fr-rocker-arm-support-07-b-walls again (`M6 T1`, the end mill {{process.em_projection_mm:in.2f}} out of the collet) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
+gauge_checks = [
+  { gauge = "mill-x-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
+  { gauge = "mill-y-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
+]
+
+[[setups.operations]]
 speed_kind = "spindle"
 tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-rocker-arm-support-08-b-outline (`M6 T1`; set 2800): side B's outline loop, down to {{process.outline_past_mm:in.3dot}} past the mid-plane, over side A's."
+instruction = "Run fr-rocker-arm-support-08-b-outline (`M6 T1`, the 3/8 in end mill back in its collet, {{process.em_projection_mm:in.2f}} out; set 2800): side B's outline loop, down to {{process.outline_past_mm:in.3dot}} past the mid-plane, over side A's."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "side B outline", kind = "side", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.outline_depth_mm}}", radial_woc_mm = "{{process.finish_stock_mm}}", traverse_mm = [-96.012, 96.012] },
@@ -679,18 +688,17 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Before the nuts come off, console `M6 T99`: the 3D probe. Down in the cavity slot, the DRO at Z .0575 (the ball's bottom; its centre just under the rim's chamfer; lower, the probe's body would come down over the studs' ends), touch the cavity's two walls along X at Y0 and its two walls along Y at X0, raising Z clear of the boss to cross over (the tabs stand 1.000 off these lines); then raise Z and touch pocket B's two walls along X at Y0, the DRO at Z .2700 or higher (the ball .020 or more above the floor). Then run a scriber's point round the slot's floor against the wall."
-inspection = "Cavity {{cad.cavity_size_min_in:.2dot}}–{{cad.cavity_size_max_in:.2dot}} along X and Y, pocket B {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} along X (the DRO readings' difference plus .110). If under: run file 09 or 07 again (its second pass takes what the cutter's spring left) and probe again; still under: stop, the end mill cuts small; note it in the logbook. The scriber drops into the groove all round but at the tabs; where a skin stops it, mark it: Op 280 saws it with the tabs."
+instruction = "Before the nuts come off, console `M6 T99`: the 3D probe. Down in the cavity slot, the DRO at Z .0575 (the ball's bottom; its centre just under the rim's chamfer; lower, the probe's body would come down over the studs' ends), touch the cavity's two walls along X at Y0 and its two walls along Y at X0, raising Z clear of the boss to cross over (the tabs stand 1.000 off these lines). Then run a scriber's point round the slot's floor against the wall."
+inspection = "Cavity {{cad.cavity_size_min_in:.2dot}}–{{cad.cavity_size_max_in:.2dot}} along X and Y (the DRO readings' difference plus .110). If under: run file 09 again (its second pass takes what the cutter's spring left) and probe again; still under: stop, the end mill cuts small; note it in the logbook. The scriber drops into the groove all round but at the tabs; where a skin stops it, mark it: Op 300 saws it with the tabs."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.cavity_size_band_mm}}" },
   { gauge = "mill-y-dro", band_mm = "{{cad.cavity_size_band_mm}}" },
-  { gauge = "mill-x-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
 ]
 
 [[setups]]
 machine_kind = "other"
 title = "Free the boss, chamfer the foot's end edges, deburr, inspect, enamel"
-uses = ["files", "deburr", "surface-plate", "primer", "enamel", "hacksaw", "drill-5-16"]
+uses = ["files", "deburr", "surface-plate", "primer", "enamel", "jewelers-saw", "drill-5-16"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished support from the front and the end: end faces, foot, top face, the slant faces both sides, the pockets, the cavity through the web, the four foot holes; where each is measured from." }
@@ -699,19 +707,29 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+instruction = "Jacks back, nuts off; lift the frame and boss off the studs. Side B up on four 1-2-3 blocks on end under the slant rim, as drawn: at the end faces' middles, and beside the foot's and the top face's middles on the side away from that wall's tab. Under the boss, each run up to just touch: two jack screws of the set, 1-1/2 in toward the FOOT, 1 in each side of the middle; a screw jack on the fifth block, laid flat, 1-1/2 in toward the top face."
+diagram = { file = "diagrams/saw.svg", alt = "To scale. Plan from above, side B up: the frame on four 1-2-3 blocks on end under its slant rim, at the end faces' middles and beside the foot's and the top face's middles away from their tabs, clear of the saw's arms; the boss inside the cavity held by four tabs, on two jack screws toward the foot and a screw jack on a block laid flat toward the top face; the jeweler's saw's blade threaded down the slot beside the −X wall's tab, the frame's top arm along the wall out past the foot, the cut advancing into the tab. Section along Y just inside the −X wall: the part tilted on its slant face, the blade through the slot and the groove's gap beside the tab, the frame's arms over and under the foot rim, its back and handle past the foot; behind, the boss on its three jacks." }
+
+[[setups.operations]]
 speed_kind = "other"
-tool = "hacksaw"
+tool = "jewelers-saw"
 drilling = "none"
 sizing = "other"
-uses = ["files"]
-instruction = "Jacks back, nuts off; lift the frame and boss straight off the studs. Set it side B up on four 1-2-3 blocks on end, one under the slant rim near each corner, the boss hanging over a rag. Saw the four tabs (and any skin marked at Op 270) with the junior hacksaw down the slot against the cavity wall; the boss drops out. File each stub flush with the wall and its chamfer, smooth file, strokes along the wall."
-inspection = "At each of the four places a fingernail drawn along the cavity wall catches no step, and the lower rim's chamfer runs through."
+instruction = "Each tab: thread the jeweler's saw's blade down the slot and the gap beside the wall, on the tab's side toward the wall's nearer end; clamp it taut, handle up, the frame's back outside the outline; saw on the up stroke through the tab (and any skin marked at Op 280)."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "files"
+drilling = "none"
+sizing = "other"
+instruction = "Lift the frame off the boss. File each stub flush with the wall and its chamfer, smooth file, along the wall."
+inspection = "A fingernail along the wall at each tab catches no step; the lower rim's chamfer runs through."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Micrometer on the web at four places round the cavity."
+instruction = "Calipers on the web at four places round the cavity."
 inspection = "Web {{cad.web_plus_z_thickness_min_in:.3dot}}–{{cad.web_plus_z_thickness_max_in:.3dot}} at each."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.web_plus_z_thickness_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.web_plus_z_thickness_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -719,8 +737,8 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "First file the step where the two outline passes meet round the mid-plane flush, smooth file, strokes along the face; on the foot underside leave it as smooth as the milled face. Then the two end faces' foot edges (along the foot's width; not the top edges): scribe {{cad.rim_chamfer_leg_in:.2dot}} from the edge on the end face and on the foot (height gauge on the surface plate), file the chamfer to both lines."
-inspection = "Each leg filed to its scribed line, the line just split: leg {{cad.rim_chamfer_leg_min_in:.2dot}}–{{cad.rim_chamfer_leg_max_in:.2dot}} along the end face and along the foot (calipers' depth rod from the uncut face beyond the chamfer). If a leg is short: file on to the line."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rim_chamfer_leg_band_mm}}" }]
+inspection = "Each leg filed to its scribed line, the line just split, on the end face and on the foot. If a line still shows whole: file on to it."
+gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.rim_chamfer_leg_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -731,24 +749,21 @@ instruction = "Burrs off: the foot holes' mouths both ends (scraper, no counters
 
 [[setups.operations]]
 instruction = "Inspect on the surface plate, the foot down; record the readings."
-inspection = "The foot lies flat without rocking; no tool mark on its underside that a fingernail catches. Height to the top face {{cad.top_face_height_min_in:.2dot}}–{{cad.top_face_height_max_in:.2dot}} (height gauge). Each pocket along Y: the height gauge's scriber up under the pocket's top-face wall and down on its foot wall, below the chamfers; the difference {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}}."
+inspection = "The foot lies flat without rocking; no tool mark on its underside that a fingernail catches. Height to the top face {{cad.top_face_height_min_in:.2dot}}–{{cad.top_face_height_max_in:.2dot}} (height gauge)."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.top_face_height_band_mm}}" },
-  { gauge = "height-gauge", band_mm = "{{cad.pockets_size_band_mm}}" },
 ]
 
 [[setups.operations]]
-instruction = "Stand the frame on an end face: the length (height gauge); the foot's thickness (calipers, one jaw in the pocket)."
-inspection = "Length {{cad.east_end_length_min_in:.2dot}}–{{cad.east_end_length_max_in:.2dot}}. Foot {{cad.foot_thickness_min_in:.2dot}}–{{cad.foot_thickness_max_in:.2dot}} thick to the pocket wall."
+instruction = "Stand the frame on an end face (milled by files 05 and 08, its mid-plane step filed flush at Op 330), either end: the length (height gauge); the foot's thickness (calipers, one jaw in the pocket). Then the foot holes: micrometer the 5/16 drill's shank; push the shank into each hole from the foot underside, through to the pocket, and lower the height gauge's scriber onto the top of the shank just outside the foot."
+diagram = { file = "diagrams/endface.svg", alt = "To scale, looking at side A: the frame standing on its end face on the surface plate, the foot on the right; the 5/16 drill's shank pushed into the lower foot hole from the foot underside, standing out to the right; the height gauge beside the frame, its scriber on top of the shank." }
+inspection = "Length {{cad.east_end_length_min_in:.2dot}}–{{cad.east_end_length_max_in:.2dot}}. Foot {{cad.foot_thickness_min_in:.2dot}}–{{cad.foot_thickness_max_in:.2dot}} thick to the pocket wall. Each hole's reading less half the shank: the lower pair {{cad.foot_hole_a1_station_min_in:.3dot}}–{{cad.foot_hole_a1_station_max_in:.3dot}}, the upper pair {{cad.foot_hole_a3_station_min_in:.3dot}}–{{cad.foot_hole_a3_station_max_in:.3dot}}."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.east_end_length_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_thickness_band_mm}}" },
+  { gauge = "height-gauge", band_mm = "{{cad.foot_hole_a1_station_band_mm}}" },
+  { gauge = "height-gauge", band_mm = "{{cad.foot_hole_a3_station_band_mm}}" },
 ]
-
-[[setups.operations]]
-instruction = "Foot holes from either end face: calipers from the end face, below its chamfer, to the shank of the 5/16 drill pushed into the hole, less half the shank (micrometer it first)."
-inspection = "The nearer pair {{cad.foot_hole_a1_station_min_in:.3dot}}–{{cad.foot_hole_a1_station_max_in:.3dot}}, the farther pair {{cad.foot_hole_a3_station_min_in:.3dot}}–{{cad.foot_hole_a3_station_max_in:.3dot}}."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.foot_hole_a1_station_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Paint (FINISH: {{cad.finish}}): RAL 6005 moss-green alkyd enamel over alkyd metal primer. Wash the part in detergent, rinse, dry thoroughly. Mask the foot underside and the top face (tape, trimmed to the edges)."
