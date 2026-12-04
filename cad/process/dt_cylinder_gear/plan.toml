@@ -16,7 +16,7 @@
 #   face), drill 23/64 and ream .3760 through, all in one chucking, so the
 #   web face is square to the bore.
 # - Setup 3, lathe chucking 2 (on the boss, the web face on the jaw fronts):
-#   face the back face to each gear's running-sum aim (the drawing's process
+#   face the back face to each gear's running-sum aim (the part's process
 #   note); gears numbered 0-19 in envelopes, a tally card.
 # - Setup 4, lathe: ten blanks on the gang arbor (back faces toward the
 #   shoulder, the C175 collar and the nut at 33 in-lb), the arbor between the
@@ -64,10 +64,11 @@
 # .0440-.0460 from the tips. Over two .040 pins in opposite spaces less the
 # gear's own O.D. moves 2:1 with it and does not depend on the O.D.: .0292 at
 # .0440 and .0252 at .0460 (the drawing's #2 form, stock_form_cutter, the pin
-# on its flanks at r 1.253). The pins are the minus set's (.0000/-.0002), and
-# over-pins less O.D. falls .0007 for a pin .0002 small (3.6 to 1), so the
-# window is .0252-.0285: in it, the plunge is in band whichever pin is used;
-# the aim is its middle, .0268. The test recomputes all of it.
+# on its flanks at r 1.253). The minus set holds one .040 pin, so the pair is
+# the .040 of the minus set (.0000/-.0002) and the .040 of the plus set
+# (+.0002/.0000, to order with it): their mean is .0400 within .0001, which
+# moves over-pins less O.D. .00035 at most. The window is the drawing's,
+# .0252-.0292; the aim is its middle, .0272. The test recomputes all of it.
 #
 # Minimum wall (the drawing's WALL .071 MIN TO BORE): the cam's least radius
 # .6015 (Ø1.203) less the throw's most .3422 less the bore's largest radius
@@ -85,23 +86,35 @@
 #   short of blank 1 at full depth). The saw enters by Y at half feed through
 #   space 61, already cut: a slotting saw's peripheral (radial) feed, not an
 #   end plunge; nothing here plunges an end mill.
-# - Probe paths: axis check, the ball .10 off the tips at Z0 and X.0590 or
-#   X2.7590, its body (Ø1.915) 2.0 above (rims at most Z+1.268), spanning
-#   X-.90 to +3.72: the BS-0's 5 in 3-jaw lies behind its jaw fronts at
-#   X-1.48, the tailstock's centre enters at X3.80. X0: the ball at X-.10
-#   Y-.85 between the jaw fronts and blank 1, over the Ø.61 grip, its body
-#   X-1.06 to +.86 and 2.0 up. The crest and block touches come from .10
-#   above. Rapids run at Z3.0000, or with the tool out at Y-1.0000 (the
-#   cutter's index position); the rims stand at most 1.268 from the axis.
+# - Probe paths (every move made before its zero is set is relative, `G91`,
+#   or a jog): X0 first, the ball jogged by eye into the gap between the jaw
+#   fronts and blank 1, about .85 out from the axis and level with it, its
+#   body (Ø1.915) 2.0 above (rims at most Z+1.268), spanning X-1.06 to +.86:
+#   the BS-0's 5 in 3-jaw lies behind its jaw fronts at X-1.48. Out by
+#   `G91 G0 X-.1 Y-.9`, the ball outside the rims whatever the eye's error
+#   (.3). The axis check's touches at X.0590 and X2.7590 then run in X0's
+#   frame; the second sets a probing Y0 on the gang's axis (half blank 10's
+#   tips plus the ball's .0549). Z0 on blank 5's crest at X1.2600 Y0 from 1.5
+#   up by `G91`. The block's top and its face toward you are touched in that
+#   frame; the tailstock's centre enters at X3.80. Rapids run at Z3.0000 once
+#   Z0 is set, or with the tool out at Y-1.0000 (the cutter's index
+#   position).
 # - No-go: the .016 minus pin (.0158-.0160) enters any notch wider than
 #   itself, so a notch over the drawing's .016 MAX always fails; one
 #   .0158-.0160 wide may fail though good.
 #
 # Decided here, for the owner's eye:
 # - The cutter is zeroed in Z on a 4.000 gauge block stood on the table, its
-#   top probed: the 7/8 stub arbor's nut under the cutter would meet the rims
-#   before a tooth's flat side met their crest. The block only stands as a
-#   height under a feeler leaf; nothing is held on it.
+#   top and its face toward you probed: the 7/8 stub arbor's nut under the
+#   cutter would meet the rims before a tooth's flat side met their crest.
+#   The block only stands as a height under a feeler leaf; nothing is held
+#   on it. It stays where it stands (a clean rag over it, its near face .5
+#   clear of the cutter's disc at the index position) until the saw's Z is
+#   set, so the saw finds it by the same probed face: in the cutter's frame
+#   the face is Ye + half blank 5's tips + .004 (the cutter's Y0 moved the
+#   frame by that much; the depth correction's few thou do not matter to the
+#   .075 of air at the saw's cap). It is lifted away before the saw runs (the
+#   saw's disc at the index position reaches over it).
 # - The notch goes through the last space cut (any space serves: the notch is
 #   the gear's only clock, and the cam is turned to it).
 # - The over-pins are read with the gang on the arbor, the micrometer over
@@ -201,17 +214,29 @@ rim_end_mm = 71.5772
 # Setup 5. The probe (cnc.toml cnc.touch-probe): .0549 effective radius.
 probe_radius_mm = 1.395
 probe_x_set_in = -0.0549
-probe_x_start_in = -0.1
 probe_x_near_in = 0.059
 probe_x_far_in = 2.759
-probe_y_back_face_in = -0.85
+probe_y_back_face_in = 0.85
+# The probe's moves before Y0 and Z0 exist: out of the gap by .9 (the eye's
+# .85 ± .3 leaves the ball outside the rims' 1.268 with its .055); the first
+# Y touch reaches .9 from there (the tips .43 off, the eye's .3 more); up 1.5
+# to come over the crest (ball .18 over it with the eye's level ± .1, the
+# touch reaching .4).
+probe_out_in = 0.9
+probe_up_in = 1.5
 # The head's axis along X: the operator side of blanks 1 and 10 agree.
 axis_agree_in = 0.0005
-# Z: the 4.000 gauge block's top, probed with Z0 on the gang's axis.
+# Z: the 4.000 gauge block stood on end (its .35 side along Y) on the table,
+# its face toward you near Y-4.0 in the probing frame (Y0 the axis): the
+# ball over its middle, then .35 below its top and touched toward +Y.
 block_in = 4.0
 block_y_in = -4.0
+block_mid_y_in = -3.82
 block_x_in = 1.26
 leaf_in = 0.002
+# The cutter comes to blank 5 for its Y touch with its tooth tips about .21
+# off the tips (Y0 still the axis: 1.267 + .875 + .21).
+cutter_y_approach_in = -2.35
 # Teeth: the cutter enters by Y in the air, its centre .33 behind blank 1's
 # back face: at full depth (.045) its edge spans ±.2768 about its centre
 # (√(.875² − .830²)), so it stands .053 short of blank 1's rim (cam.py
@@ -242,13 +267,13 @@ stub_nut_max_in = 1.5
 jaw_air_in = 0.05
 tailstock_half_in = 1.0
 tailstock_air_in = 0.25
-# The depth check (header): over two .040 minus pins less the O.D.
+# The depth check (header): over the .040 pair (minus and plus) less the O.D.
 pin_dia_in = 0.04
 pins_less_od_min_in = 0.0252
-pins_less_od_max_in = 0.0285
-pins_less_od_aim_in = 0.0268
+pins_less_od_max_in = 0.0292
+pins_less_od_aim_in = 0.0272
 pins_less_od_min_mm = 0.64008
-pins_less_od_max_mm = 0.7239
+pins_less_od_max_mm = 0.74168
 pins_spread_stop_in = 0.003
 pins_first_in = 0.0352
 depth_gain = 2.0
@@ -420,8 +445,8 @@ ref = "cylinder-notch-saw"
 
 [[tools]]
 id = "pins"
-name = "Pin gauges .040, .016 and .013 from the minus sets"
-ref = "pin-gauges-minus"
+name = "Pin gauges: the .040 pair (the minus set's and the plus set's), the .016 and .013 minus pins"
+ref = "pin-gauges"
 
 [[tools]]
 id = "v-blocks"
@@ -575,7 +600,7 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.boss_dia_mm
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The gears are numbered 0–19 in the order they reach this op, each in its own numbered envelope, its miked thickness written on the tally card. Gear k's aim: .3000 less the sum of gears 0 to k−1's miked deviations from .3000 (gear 0: .3000), inside {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}: the twenty stack on the shaft MHA-DT-13 to twenty times .3000. A replacement gear's aim: .3000 less the sum of the other nineteen's deviations."
+instruction = "The gears are numbered 0–19 in the order they reach this op, each in its own numbered envelope, its miked thickness written on the tally card. Gear k's aim: .3000 less the sum of gears 0 to k−1's miked deviations from .3000 (gear 0: .3000), so the twenty stack to twenty times .3000 on the shaft MHA-DT-13. A replacement gear's aim: .3000 less the sum of the other nineteen's deviations."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -587,7 +612,7 @@ instruction = "Spindle stopped: touch the AR tool on the back face's rim, DRO Z0
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
-inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} and rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}} (the drawing's) at the three places; the aim ±.0002 is an in-process target (off it but in band: the next aim takes it up). Three apart over .0005: reseat, skim. Over: skim. Under either: scrap; saw another slice."
+inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} and rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}} (the drawing's) at the three places. The aim is an in-process target: off it but in band, the gear is good and the next gear's aim takes it up. Over: skim. Under either: scrap; saw another slice."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_face_thickness_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.web_face_width_band_mm}}" }]
 
 [[setups.operations]]
@@ -659,7 +684,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 120 }
 holding = "The gang arbor by its Ø.61 grip in the BS-0's 3-jaw, {{process.grip_min_in:.2dot}} in or more in the jaws, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw fronts; the ten blanks clamped as Setup 4 left them. The BS-0 tailstock's centre in the arbor's tail centre, snug, locked. The head's spindle locked for every cut."
-datum = "Programs dt-cylinder-gear-01-teeth and dt-cylinder-gear-02-notch (`cam:dt_cylinder_gear`); they load no tool and run on the cutter's and the saw's own touch-offs. `G54`: X0 blank 1's back face, +X toward the tailstock; Y0 the cutting tool's tip {{process.first_run_shallow_in:.3dot}} short of the tips (the cutter) or on the tips' circle (the saw), +Y into the gang; Z0 the gang's axis, the tool's central plane there."
+datum = "Programs dt-cylinder-gear-01-teeth and dt-cylinder-gear-02-notch (`cam:dt_cylinder_gear`); they load no tool and run on the cutter's and the saw's own touch-offs. `G54`: X0 blank 1's back face, +X toward the tailstock; Y0 the cutting tool's tip {{process.first_run_shallow_in:.3dot}} short of the tips (the cutter) or on the tips' circle (the saw), +Y into the gang, and for the probe's moves before them the gang's axis; Z0 the gang's axis, the tool's central plane there."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-cylinder-gear-01-teeth, to scale, from above: the gang on the arbor between the BS-0's 3-jaw and its tailstock; the cutter on the operator's side at its Y entry in the air .33 behind blank 1's back face, the feed +X arrowed past blank 10." }
 envelope = { x_span_mm = 120.0, y_span_mm = 80.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.rim_over_axis_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.saw_arbor_nose_mm}}" }
 vise_hold = "other"
@@ -682,7 +707,14 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). Its ball .10 off blank 1's tips on the operator's side, at `G0 X{{process.probe_x_near_in:.4dot}}`, level with the axis by eye; its body stands 2.0 over the ball, above the rims and the chuck: `G91 G38.2 Y.2000 F3.0`, `G90`; read DRO Y. `G91 G0 Y-.1000`, `G90`; `G0 X{{process.probe_x_far_in:.4dot}}` (over blank 10's rim), at the same height; touch toward +Y the same way; read DRO Y. `G91 G0 Y-.1000`, `G90`."
+instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). X0: jog the ball, by eye, into the gap between the jaw fronts and blank 1, about .10 short of its back face, {{process.probe_y_back_face_in:.2dot}} out toward you and level with the axis; the body 2.0 above clears the rims and chuck. `G91 G38.2 X.3000 F3.0`, `G90`, `G10 L20 P1 X{{process.probe_x_set_in:.4dot}}`. Out: `G91 G0 X-.1000`, `G0 Y-{{process.probe_out_in:.4dot}}`, `G90`: the ball outside the rims."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "probe"
+drilling = "none"
+sizing = "other"
+instruction = "`G0 X{{process.probe_x_near_in:.4dot}}` (over blank 1's rim): `G91 G38.2 Y.9000 F3.0`, `G90`; read DRO Y. `G91 G0 Y-.1000`, `G90`; `G0 X{{process.probe_x_far_in:.4dot}}` (over blank 10's rim): `G91 G38.2 Y.3000 F3.0`, `G90`; read DRO Y, then `G10 L20 P1 Y-<half blank 10's tips (card) + .0549>`: Y0 on the gang's axis, for the probe's moves (the cutter's own Y0 replaces it). `G91 G0 Y-.1000`, `G90`."
 inspection = "The two Y readings agree within {{process.axis_agree_in:.4dot}}: the gang's axis runs along X. Not: slacken the tailstock's bolts, tap it over toward the higher reading by half the difference, tighten; this op again."
 gauge_checks = "other"
 
@@ -691,15 +723,15 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. The ball .10 over blank 5's crest at `G0 X{{process.x_touch_in:.4dot}}`, the crest by eye: `G91 G38.2 Z-.2000 F3.0`, `G90`, `G10 L20 P1 Z<half blank 5's tips (card)>`: Z0 the axis. `G0 Z3.0000`. The 4.000 gauge block on the clean table near X{{process.block_x_in:.4dot}} Y{{process.block_y_in:.4dot}}, clear of the head's base; the ball .10 over its middle: `G91 G38.2 Z-.2000 F3.0`, `G90`; write Zb (DRO Z). `G0 Z3.0000`."
-diagram = { file = "diagrams/zero.svg", alt = "To scale, from the operator's side: the probe on blank 5's crest (Z0 the axis), then on the 4.000 gauge block standing on the table in front of the gang; the cutter's tooth later on a leaf on the block's top." }
+instruction = "Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); `G91 G38.2 Z-.4000 F3.0`, `G90`, `G10 L20 P1 Z<half blank 5's tips (card)>`: Z0 the axis. `G0 Z3.0000`."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. `G0 X{{process.probe_x_start_in:.4dot}} Y{{process.probe_y_back_face_in:.4dot}}` over the gap between the jaws and blank 1, then lower to Z0: the ball faces blank 1's back face .85 out from the axis, beside the grip, .045 off it; the body 2.0 above, clear of the rims and the chuck. Touch toward +X: `G91 G38.2 X.2000 F3.0`, `G90`, `G10 L20 P1 X{{process.probe_x_set_in:.4dot}}`. `G91 G0 X-.2000`, `G90`; `G0 Z3.0000`; probe out."
+instruction = "`G0 X{{process.block_x_in:.4dot}} Y{{process.block_mid_y_in:.4dot}}`; stand the 4.000 gauge block on end on the clean table under the ball, wide faces toward you, the ball over its middle. `G0 Z.2000`; `G91 G38.2 Z-.3000 F3.0`, `G90`: write Zb (DRO Z). Its face: `G91 G0 Z.2000`, `G0 Y-.4000`, `G0 Z-.5500`, `G90`; `G91 G38.2 Y.4000 F3.0`, `G90`: write Ye, DRO Y + .0549. `G91 G0 Y-.1000`, `G90`; `G0 Z3.0000`; probe out. The block stays, a clean rag over it, until the saw's Z is set."
+diagram = { file = "diagrams/zero.svg", alt = "To scale, from the tail end: the probe's ball on the top of the 4.000 gauge block standing on end on the table in front of the gang (Zb)." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -715,24 +747,24 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z for the cutter. `G0 X{{process.block_x_in:.4dot}} Y<{{process.block_y_in:.4dot}} − .8000>`: the cutter's centre .80 beyond the block's edge toward the operator, its teeth over the block's top and its nut clear of it. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`. `G0 Z.5000`; lift the block away."
+instruction = "Z for the cutter. Jog Z up until the cutter stands well clear of the rims and the block. `G0 X{{process.block_x_in:.4dot}} Y<Ye − .8000>`: the cutter's centre .80 beyond the block's face toward you, its teeth over the block's top and its nut clear of it; the rag off. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`. `G0 Z1.0000`; the rag back over the block."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 for the cutter. `G0 X{{process.x_touch_in:.4dot}}` (over blank 5's rim) with the cutter well out toward the operator; `G0 Z0`. Turn a tooth to point at the gang. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and blank 5's tips: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0 for the cutter. `G0 X{{process.x_touch_in:.4dot}} Y{{process.cutter_y_approach_in:.4dot}}` (over blank 5's rim, the teeth about .21 off its tips); `G0 Z0`. Turn a tooth to point at the gang. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and blank 5's tips: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
-instruction = "Unlock the head's spindle; turn the crank until the pin drops into a hole; lock: that space is space 1. Tally card: spaces 1 to 120 in a row, each ticked as it is cut."
+instruction = "Unlock the head's spindle; turn the crank clockwise as you face it until the pin drops into a hole; lock: the space at the cutter is space 1. Every crank turn in this setup is clockwise, never back. Tally card: spaces 1 to 120 in a row, each ticked as it is cut."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cylinder-gear-01-teeth (set {{process.cutter_rpm:g}}): space 1, a rough pass and the finish pass through the ten rims; it ends with the cutter out at Y{{process.y_index_in:.4dot}}. Unlock the head's spindle; {{process.opposite_turns:g}} whole crank turns the same way (space 61, the opposite one); lock. Run it again: space 61."
+instruction = "Run dt-cylinder-gear-01-teeth (set {{process.cutter_rpm:g}}): space 1, a rough pass and the finish pass through the ten rims; it ends with the cutter out at Y{{process.y_index_in:.4dot}}. Unlock the head's spindle; {{process.opposite_turns:g}} whole crank turns: space 61, the opposite one, at the cutter; lock. Run it again: space 61."
 fluid = "mill_hss"
 rpm = 323
 feed = "3.23 in/min; Y entry 1.0 in/min"
@@ -746,20 +778,20 @@ speed_kind = "other"
 tool = "pins"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped, the cutter out at Y{{process.y_index_in:.4dot}}. Unlock; 10 whole crank turns (spaces 1 and 61 now at the top and the bottom); lock. A .040 pin in each, lying along the gang, held with a dab of {{fluid.centre}}, the pins' ends standing past blank 1's back face and past blank 10's rim. Mike over the two pins beside blank 1's back face, then beside blank 10's rim; less that blank's tips from the card: P1 and P10."
-diagram = { file = "diagrams/pins.svg", alt = "To scale, across the gang: two .040 pins in opposite spaces at the top and the bottom, the micrometer over them; the reading less the blank's tips." }
-inspection = "First run: about {{process.pins_first_in:.4dot}} (.004 shallow; the next op sets the depth). Later: P1 and P10 {{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}}: 10 turns back, lock, carry on (the op after next). Under {{process.pins_less_od_min_in:.4dot}}: thin teeth; the load is scrap. Over {{process.pins_spread_stop_in:.4dot}} apart: the gang moved; back to Setup 4."
+instruction = "Spindle stopped, the cutter out at Y{{process.y_index_in:.4dot}}. Unlock; 10 whole crank turns: space 91 at the cutter, spaces 1 and 61 at the top and the bottom; lock. The .040 pair, a pin in each space along the gang (a dab of {{fluid.centre}}), ends past blank 1's back face and blank 10's rim. Mike over them beside blank 1, then beside blank 10; less that blank's tips (card): P1 and P10."
+diagram = { file = "diagrams/pins.svg", alt = "To scale, across the gang: the .040 pair in opposite spaces at the top and the bottom, the micrometer over them; the reading less the blank's tips." }
+inspection = "First run: about {{process.pins_first_in:.4dot}} (.004 shallow; the next op sets the depth). Later, P1 and P10 {{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}}: unlock, 30 turns (space 61 at the cutter), lock; on to the op after next. Under {{process.pins_less_od_min_in:.4dot}}: thin teeth; the load is scrap. Over {{process.pins_spread_stop_in:.4dot}} apart: the gang moved; back to Setup 4."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.pins_less_od_min_mm}}", "{{process.pins_less_od_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "P1 and P10 over {{process.pins_less_od_max_in:.4dot}}: pins out; unlock, 10 turns back (space 1 again at the cutter), lock. `G10 L20 P1 Y<the DRO Y − (the mean of P1 and P10 − {{process.pins_less_od_aim_in:.4dot}}) / {{process.depth_gain:g}}>`, which deepens every cut by that much. Run the program again (space 1), {{process.opposite_turns:g}} turns, run it (space 61), and read the pins again as the last op."
+instruction = "P1 and P10 over {{process.pins_less_od_max_in:.4dot}}: pins out; unlock, 10 whole turns (space 1 at the cutter), lock. `G10 L20 P1 Y<the DRO Y − (the mean of P1 and P10 − {{process.pins_less_od_aim_in:.4dot}}) / {{process.depth_gain:g}}>`, which deepens every cut by that much. Run the program (space 1); {{process.opposite_turns:g}} turns (space 61), run it; then read the pins again by the op before, its 10 turns first."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cylinder-gear-01-teeth for each space in turn from space 62 round to space 60 (62 to 120, then 1, then 2 to 60): between runs unlock, index one space (5 holes on the 15-hole circle, from the first arm to the second; swing the arms on; the crank always the same way), lock, tick the space. The run in space 1 cuts no chips; then, after space 60, index once more and run space 61: no chips."
+instruction = "Space 61 at the cutter. Run dt-cylinder-gear-01-teeth for each space in turn from space 62 round to space 60 (62 to 120, then 1, then 2 to 60): between runs unlock, index one space (5 holes on the 15-hole circle, from the first arm to the second; swing the arms on), lock, tick the space. The run in space 1 cuts no chips; then, after space 60, index once more and run space 61: no chips."
 fluid = "mill_hss"
 rpm = 323
 feed = "3.23 in/min; Y entry 1.0 in/min"
@@ -773,10 +805,17 @@ gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
+tool = "torque-wrench"
+drilling = "none"
+sizing = "other"
+instruction = "Spindle stopped, the head still on space 61: the stub arbor and cutter out. Mike the saw: write s. The saw on the stepped arbor's 1 in step, teeth cutting with `M3`, the cap's M8 screw at 15 ft·lb on the torque wrench."
+
+[[setups.operations]]
+speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped, the head still on space 61: the stub arbor and cutter out. Mike the saw: write s. The saw on the stepped arbor's 1 in step, teeth cutting with `M3`, the cap's M8 screw at 15 ft·lb on the torque wrench. The block back; `G0 X{{process.block_x_in:.4dot}} Y<{{process.block_y_in:.4dot}} − .7000>`, the rim over it. A {{process.leaf_in:.3dot}} leaf under the saw on the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`. `G0 Z.5000`; the block away."
+instruction = "Z for the saw. Jog Z up until the saw clears the rims and the block. `G0 X{{process.block_x_in:.4dot}} Y<Ye + half blank 5's tips + {{process.first_run_shallow_in:.4dot}} − .7000>` (the block's face in this frame, less .70): the rim over the block's top, the cap clear of its face; rag off. A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`. `G0 Z1.0000`; lift the block away (the saw at Y{{process.y_index_in:.4dot}} reaches over it)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -798,7 +837,7 @@ diagram = { file = "diagrams/notch.svg", alt = "dt-cylinder-gear-02-notch, to sc
 milling_cuts = [
   { name = "notch", kind = "side", phase = "finish", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, axial_doc_mm = "{{process.saw_width_mm}}", radial_woc_mm = "{{process.notch_mm}}", rpm = 215, feed_mm_min = "{{process.saw_feed_mm_min}}", traverse_mm = [0.0, "{{process.rim_end_mm}}"] },
 ]
-inspection = "Spindle stopped: the .016 pin does not enter the notch at blank 1 or blank 10 (the drawing's {{cad.notch_width_max_mm:in.3dot}} MAX). It enters: the notch is wide; the load is scrap, and the saw is changed before the next."
+inspection = "Spindle stopped: the .016 minus pin does not enter the notch at blank 1 or blank 10 (the drawing's {{cad.notch_width_max_mm:in.3dot}} MAX). It enters: the notch is wide; the load is scrap, and the saw is changed before the next."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -828,7 +867,7 @@ speed_kind = "other"
 tool = "pins"
 drilling = "none"
 sizing = "other"
-instruction = "Each gear: mike its tips; two .040 pins in opposite spaces (60 apart), held with a dab of {{fluid.centre}}; mike over them; less the tips. Wipe the pins and the spaces clean after."
+instruction = "Each gear: mike its tips; the .040 pair in opposite spaces (60 apart), held with a dab of {{fluid.centre}}; mike over them; less the tips. Wipe the pins and the spaces clean after."
 inspection = "Over pins less tips {{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}} (the drawing's plunge {{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}). Out: scrap the gear; a replacement through every setup, faced to the set's shortfall (Setup 3)."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.pins_less_od_min_mm}}", "{{process.pins_less_od_max_mm}}"] }]
 

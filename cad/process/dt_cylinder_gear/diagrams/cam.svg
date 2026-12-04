@@ -1,12 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -30 760 390" width="760" height="390" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from the tailstock, to scale at 80 px/in: the fixture's Ø3.25 body in the 4-jaw (jaws not drawn) turning about the cam's axis; the gear (teeth not drawn) on its stub, bore .3402 off that axis; the Ø1.92 boss (shaded, removed) and the Ø1.204 cam; the AR tool's insert (schematic) at the cam. -->
-  <rect class="paper" x="0" y="-30" width="760" height="390"/>
-  <text class="title" x="20" y="-8">Setup 7, Op 360: the cam turned on the fixture, eccentric to the bore (to scale, 80 px/in)</text>
-  <circle class="fixture-support" cx="330" cy="152.78" r="130.0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -70 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from the tailstock, to scale at 80 px/in: the fixture's Ø3.25 body in the 4-jaw, its four jaws (schematic size) on the body's rim, turning about the cam's axis; the gear (teeth not drawn) on its stub, bore .3402 off that axis, the Ø.47 washer and the Ø5/16 head of the 10-32 screw over the bore; the clock pin (Ø.0375 tip, at -.0708, +.9254 from the spindle's axis) in the notch; the Ø1.92 boss (shaded, removed) and the Ø1.204 cam; the AR tool's insert (schematic) at the cam. -->
+  <rect class="paper" x="0" y="-70" width="760" height="430"/>
+  <text class="title" x="20" y="-48">Setup 7, Op 380: the cam turned on the fixture, eccentric to the bore (to scale, 80 px/in)</text>
+  <circle class="fixture-plate" cx="330" cy="152.78" r="130.0"/>
+  <rect class="clamp" x="300" y="-17.22" width="60" height="40"/>
+  <rect class="clamp" x="300" y="282.78" width="60" height="40"/>
+  <rect class="clamp" x="160" y="122.78" width="40" height="60"/>
+  <rect class="clamp" x="460" y="122.78" width="40" height="60"/>
   <circle class="part-kept" cx="330" cy="180" r="101.44"/>
   <circle class="part-removed" cx="330" cy="180" r="76.8"/>
   <circle class="part-kept" cx="330" cy="152.78" r="48.2"/>
-  <circle class="paper" cx="330" cy="180" r="15.04"/>
+  <circle class="clamp" cx="330" cy="180" r="18.8"/>
+  <circle class="clamp" cx="330" cy="180" r="12.5"/>
+  <circle class="stop-rod" cx="324.34" cy="78.75" r="1.5"/>
   <line class="centre-line" x1="180" y1="152.8" x2="480" y2="152.8"/>
   <line class="centre-line" x1="330" y1="10" x2="330" y2="302.8"/>
   <path class="cutter" d="M379.6 152.78L431.6 122.78L431.6 182.78Z"/>
@@ -15,6 +21,17 @@
   <text class="label" x="520" y="76">.3402 off the bore</text>
   <line class="leader" x1="516" y1="56" x2="330" y2="152.8"/>
   <circle class="leader-dot" cx="330" cy="152.8" r="2"/>
+  <text class="label" x="20" y="40">clock pin in the notch</text>
+  <line class="leader" x1="150" y1="44" x2="322.5" y2="77.5"/>
+  <circle class="leader-dot" cx="322.5" cy="77.5" r="2"/>
+  <text class="label" x="20" y="330">4-jaw: the jaws on the</text>
+  <text class="label" x="20" y="346">fixture's Ø3.25 body</text>
+  <line class="leader" x1="120" y1="320" x2="180" y2="182.78"/>
+  <circle class="leader-dot" cx="180" cy="182.78" r="2"/>
+  <text class="label" x="520" y="320">washer and screw, snug,</text>
+  <text class="label" x="520" y="336">over the bore</text>
+  <line class="leader" x1="516" y1="316" x2="344" y2="193"/>
+  <circle class="leader-dot" cx="344" cy="193" r="2"/>
   <text class="label" x="520" y="250">boss Ø1.92 (shaded) roughed</text>
   <text class="label" x="520" y="266">toward Ø{{process.cam_rough_in:.3dot}}, each pass</text>
   <text class="label" x="520" y="282">to Z+{{process.cam_rough_z_in:.3dot}}</text>

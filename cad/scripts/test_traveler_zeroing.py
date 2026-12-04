@@ -121,7 +121,7 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
     },
     "dt_cylinder_gear": {
         "until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`": "the gear cutter is the tool and its file loads none: its own tooth's flat side is zeroed on the probed gauge block (the stub arbor's nut under it would meet the rims before a tooth met their crest)",
-        "A {{process.leaf_in:.3dot}} leaf under the saw on the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`": _SAW,
+        "A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`": _SAW,
     },
     "pd_feed_rack": {
         "(the probe's ball would drop between them): `G10 L20 P1 Z.0020`": "the Z0 face is the 32 DP crests (.098 apart): the 1/8 in ball drops between them unless it sits on a crest, and where the crests fall along X is not known in that setup; the end mill's end spans several",

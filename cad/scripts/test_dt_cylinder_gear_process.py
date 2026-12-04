@@ -180,11 +180,13 @@ def test_the_over_pins_window_holds_the_plunge_band() -> None:
     assert shallow - deep == pytest.approx(2 * (hi - lo), abs=2e-5)
     assert _pins_less_od(lo, od - 0.004, pin) == pytest.approx(shallow, abs=2e-5)
     assert P["depth_gain"] == 2.0
-    # The minus pins read low: the window shrinks by their worst.
-    minus = shallow - _pins_less_od(lo, od, pin - 0.0002)
-    assert 0.0006 < minus < 0.0008
-    assert P["pins_less_od_min_in"] >= deep - 1e-4
-    assert P["pins_less_od_max_in"] <= shallow - minus + 1e-4
+    # The pair is the minus set's .040 and the plus set's: their mean is
+    # .0400 within .0001, which moves the reading under .0004; the window is
+    # the drawing's plunge band at 2:1.
+    pair = shallow - _pins_less_od(lo, od, pin - 0.0001)
+    assert 0.0003 < pair < 0.0004
+    assert P["pins_less_od_min_in"] == pytest.approx(deep, abs=1e-4)
+    assert P["pins_less_od_max_in"] == pytest.approx(shallow, abs=1e-4)
     assert P["pins_less_od_aim_in"] == pytest.approx((P["pins_less_od_min_in"] + P["pins_less_od_max_in"]) / 2, abs=1e-4)
     assert P["pins_less_od_min_mm"] == pytest.approx(P["pins_less_od_min_in"] * IN, abs=1e-5)
     assert P["pins_less_od_max_mm"] == pytest.approx(P["pins_less_od_max_in"] * IN, abs=1e-5)

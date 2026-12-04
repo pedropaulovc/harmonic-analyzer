@@ -28,7 +28,7 @@
   <text class="label" x="470" y="345">AR tool: the ten rims together</text>
   <text class="label" x="470" y="361">to the tips' Ø, toward the chuck</text>
   <text class="label" x="560" y="70">C175 collar and nut,</text>
-  <text class="label" x="560" y="86">30 in-lb</text>
+  <text class="label" x="560" y="86">{{process.nut_torque_in_lb:g}} in-lb</text>
   <line class="leader" x1="556" y1="66" x2="481.6" y2="128.0"/>
   <circle class="leader-dot" cx="481.6" cy="128.0" r="2"/>
 </svg>

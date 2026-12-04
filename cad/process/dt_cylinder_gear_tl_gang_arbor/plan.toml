@@ -9,9 +9,10 @@
 #   from Op 40: face the free end (the thread end, DRO Z0) and centre-drill it
 #   (the drawing's Ø.070 X 60° tail centre, its upper half for the dead
 #   centre's bearing); turn every diameter from Z0 with the AR tool, the seat
-#   to the reamed bores of the set (note 1's window on the micrometer); the
-#   sharp-nose tool cuts the shoulder groove and the shoulder face (the first
-#   blank's datum) with their R.004 MAX corners; the parting blade plunges
+#   to the reamed bores of the set (note 1's window: stepped down until the
+#   tightest gear slides on, then each gear's play read on the indicator); the
+#   sharp-nose tool cuts the shoulder groove and the shoulder face (the gears'
+#   seating face) with their R.004 MAX corners; the parting blade plunges
 #   the thread relief; the 1/4-28 thread is single-pointed toward the chuck
 #   into the relief; the blade parts the arbor off to a Ø.10 neck .02 past the
 #   grip end, sawn through with the hacksaw on the dead centre.
@@ -87,14 +88,17 @@ seat_end_z_in = 0.88
 pilot_end_z_in = 0.66
 relief_z_in = 0.59
 part_z_in = 5.97
-# Turning aims: each the middle of its band (the seat's: note 1's window).
+# Turning aims: each the middle of its band.
 grip_aim_in = 0.61
 seat_rough_in = 0.386
+# The seat (note 1): rough .010 over the bores; finished from the reamer's
+# .3760 less .0002 down in .0002 a side until every gear slides on, so the
+# tightest bore sets it. Each gear's play then reads its clearance directly:
+# the gear lifted on the seat under the lever indicator (.00004 a division)
+# moves by the bore less the seat, .001 at most by note 1.
 seat_aim_in = 0.3758
-# The set's reamed bores (dt_cylinder_gear_tl_gang_arbor_spec BORE_MIN_MM /
-# BORE_MAX_MM): the seat window leaves note 1's clearance in each.
-blank_bore_min_in = 0.376
-blank_bore_max_in = 0.3765
+seat_play_max_in = 0.001
+seat_play_max_mm = 0.0254
 pilot_aim_in = 0.275
 thread_aim_in = 0.247
 relief_aim_in = 0.18
@@ -183,6 +187,11 @@ id = "nut"
 name = "The keyed arbor kit's 1/4-28 hex nut MHA-DT-03-TL-VN-50 (McMaster 95462A505)"
 ref = "dt-cone-gear-tl-vn-arbor-nut"
 
+[[tools]]
+id = "dti"
+name = "Lever test indicator on its magnetic base"
+ref = "dti"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the piece"
@@ -205,7 +214,7 @@ feed = "saw arm lowered by hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Turn the arbor in one chucking, the dead centre in the thread end"
-uses = ["dead-centre", "hacksaw", "nut"]
+uses = ["dead-centre", "hacksaw", "nut", "dti"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -235,7 +244,7 @@ instruction = "The No. 1 centre drill in the tailstock drill chuck: touch its pi
 diagram = { file = "diagrams/centre.svg", alt = "To scale: the No. 1 centre drill from the tailstock in the faced thread end, its 60° cone to Ø{{process.centre_mouth_in:.4dot}}." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
-inspection = "The mouth across the calipers' knife jaws: Ø{{cad.tail_centre_dia_min_in:.3dot}}–{{cad.tail_centre_dia_max_in:.3dot}} (the drawing's). Small: feed .002 deeper on the quill and read again. Over: face .010 off the end and centre again (Setup 3 then takes .010 less off the grip end)."
+inspection = "The mouth across the calipers' knife jaws: Ø{{cad.tail_centre_dia_min_in:.3dot}}–{{cad.tail_centre_dia_max_in:.3dot}} (the drawing's). Small: feed .002 deeper on the quill and read again. Over: face .010 off the end and centre again."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tail_centre_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -275,7 +284,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Sharp-nose tool, on centre. Spindle stopped: touch its left side on the faced end, DRO Z0; mike its tip's width w. Shoulder groove: plunge to Ø{{process.groove_aim_in:.2dot}} with the left side at Z-{{process.shoulder_z_in:.3dot}}, then with the right side at Z-{{process.groove_far_z_in:.3dot}} (DRO −({{process.groove_far_z_in:.3dot}} + w)); clean between at Ø{{process.groove_aim_in:.2dot}}. Then face the shoulder from the groove out to the grip with the left side at Z-{{process.shoulder_z_in:.3dot}}: the first blank's datum, square; both corners R.004 MAX, the nose's."
+instruction = "Sharp-nose tool, on centre. Spindle stopped: touch its left side on the faced end, DRO Z0; mike its tip's width w. Shoulder groove: plunge to Ø{{process.groove_aim_in:.2dot}} with the left side at Z-{{process.shoulder_z_in:.3dot}}, then with the right side at Z-{{process.groove_far_z_in:.3dot}} (DRO −({{process.groove_far_z_in:.3dot}} + w)); clean between at Ø{{process.groove_aim_in:.2dot}}. Then face the shoulder from the groove out to the grip with the left side at Z-{{process.shoulder_z_in:.3dot}}: the gears' seating face, square; both corners R.004 MAX, the nose's."
 diagram = { file = "diagrams/sharp.svg", alt = "To scale: the sharp-nose tool's left side at the shoulder, Z-3.8000, the groove Ø.34 between Z-3.7800 and the shoulder; the seat roughed toward the thread end." }
 settings = "lathe-sharp-nose-1018"
 feed = "cross-slide handwheel, light"
@@ -289,12 +298,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "AR tool back in the post. Spindle stopped: touch it on the faced end's rim, DRO Z0 again. Finish the seat from Z-{{process.seat_end_z_in:.3dot}} to Z-{{process.groove_far_z_in:.3dot}} (into the groove) toward Ø{{process.seat_aim_in:.4dot}}, the last passes .0005 a side or less. Spindle stopped, tailstock back: mike the seat at its two ends and its middle; try each of the twenty gears on from the thread end to the shoulder by the fingers; then the dead centre back as in Op 40."
+instruction = "AR tool back in the post. Spindle stopped: touch it on the faced end's rim, DRO Z0 again. Finish the seat from Z-{{process.seat_end_z_in:.3dot}} to Z-{{process.groove_far_z_in:.3dot}} to Ø{{process.seat_aim_in:.4dot}}, then .0002 a side a pass; after each, tailstock back, try every gear on to the shoulder by the fingers, until all twenty slide on. Each gear's play: on the seat by the shoulder, the lever indicator on its rim's top; lift it, let it down. Dead centre back as in Op 40."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.seat_rough_mm}}"
-inspection = "Every gear slides on to the shoulder, and the seat mikes Ø{{cad.seat_dia_min_in:.4dot}} or over at all three places (so the largest bore, Ø{{process.blank_bore_max_in:.4dot}}, keeps note 1's .001). Tight on one: another .0002 a side. Under Ø{{cad.seat_dia_min_in:.4dot}}: scrap; saw another piece (Setup 1)."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.seat_dia_band_mm}}" }]
+inspection = "Every gear slides on to the shoulder; each one's play {{process.seat_play_max_in:.3dot}} or under (note 1's .000–.001 in each bore). One over: its bore is over .001 above the tightest; that gear is made again (the gear's traveler, Setups 1–3)."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.seat_play_max_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"

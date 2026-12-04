@@ -5,8 +5,8 @@
   <line class="centre-line" x1="60" y1="170" x2="700" y2="170"/>
   <path class="part-kept" d="M80 139.5L295.0 139.5L295.0 153.0L297.0 153.0L297.0 151.2L587.0 151.2L587.0 156.25L609.0 156.25L609.0 161.0L616.0 161.0L616.0 157.65L675.0 157.65L675.0 182.35L616.0 182.35L616.0 179.0L609.0 179.0L609.0 183.75L587.0 183.75L587.0 188.8L297.0 188.8L297.0 187.0L295.0 187.0L295.0 200.5L80 200.5Z"/>
   <path class="part-rest" d="M295.0 44.0L306.8 44.0L306.8 74.0L325.0 74.0L325.0 266.0L306.8 266.0L306.8 296.0L295.0 296.0Z"/>
-  <rect class="clamp" x="590.0" y="82.5" width="33.0" height="175.0"/>
-  <rect class="clamp" x="623.0" y="145.0" width="22.6" height="50.0"/>
+  <rect class="part-rest" x="590.0" y="82.5" width="33.0" height="175.0"/>
+  <rect class="part-rest" x="623.0" y="145.0" width="22.6" height="50.0"/>
   <text class="label" x="380" y="50">C175 collar MHA-DT-03-TL-04 on the pilot,</text>
   <text class="label" x="380" y="66">the nut MHA-DT-03-TL-VN-50 run on by hand</text>
   <line class="leader" x1="560" y1="74" x2="605.0" y2="82.5"/>
