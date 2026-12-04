@@ -369,8 +369,8 @@ instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face 
 diagram = { file = "diagrams/groove.svg", alt = "To scale, from above: the P1 blade grooving at the teeth's boss-side end, its tailstock-side face at Z-{{process.boss_from_z_in:.4dot}}, down to the boss's diameter; the groove widened toward the chuck by three more plunges, to Z-.7025." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
-inspection = "The blade's DRO reading at the wall: Z-{{cad.tips_face_width_min_in:.2dot}} to Z-{{cad.tips_face_width_max_in:.2dot}}. Beyond Z-{{cad.tips_face_width_max_in:.2dot}}: move the blade to Z-{{process.boss_from_z_in:.4dot}} and plunge again. Short of Z-{{cad.tips_face_width_min_in:.2dot}}: scrap; a new piece."
-gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.tips_face_width_band_mm}}" }]
+inspection = "The blade's DRO reading at the wall: Z-{{cad.tips_face_width_min_in:.2dot}} to Z-{{cad.tips_face_width_max_in:.2dot}}. Beyond Z-{{cad.tips_face_width_max_in:.2dot}}: move the blade to Z-{{process.boss_from_z_in:.4dot}} and plunge again. Short of Z-{{cad.tips_face_width_min_in:.2dot}}: scrap; a new piece. The groove's floor Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}} (calipers at each plunge). Over: plunge there again, deeper. Under: scrap; a new piece."
+gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.tips_face_width_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.boss_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -378,11 +378,11 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The boss and the neck beyond it with the AR tool, toward the chuck: each pass starts with the nose in the widened groove at Z-{{process.ar_start_z_in:.2dot}} and runs to Z-{{process.neck_to_z_in:.2dot}}, .030 a side, the last two .005 a side, to Ø{{process.boss_dia_aim_in:.2dot}}. The tool never reaches the teeth's wall."
+instruction = "The boss and the neck beyond it with the AR tool, toward the chuck. Spindle stopped: its nose on the faced end's rim, DRO Z0. Each pass starts with the nose in the widened groove at Z-{{process.ar_start_z_in:.2dot}} and runs to Z-{{process.neck_to_z_in:.2dot}}, .030 a side, the last two .005 a side, to Ø{{process.boss_dia_aim_in:.2dot}}."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
-inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}} (calipers on the boss). Over: one more pass. Under: scrap; a new piece."
+inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}} beyond Z-{{process.ar_start_z_in:.2dot}} (calipers). Over: one more pass. Under: scrap; a new piece."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.boss_dia_band_mm}}" }]
 
 [[setups.operations]]

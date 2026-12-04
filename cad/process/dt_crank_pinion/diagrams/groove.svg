@@ -9,10 +9,10 @@
   <text class="label-on-clamp" x="144" y="295.5">3-jaw</text>
   <rect class="part-kept" x="250" y="92.5" width="160" height="175"/>
   <rect class="part-kept" x="410" y="105.8" width="100" height="148.4"/>
-  <rect class="part-removed" x="405.5" y="105.8" width="12.5" height="18.2"/>
-  <rect class="part-removed" x="405.5" y="236" width="12.5" height="18.2"/>
-  <rect class="part-removed" x="369.5" y="92.5" width="36" height="31.5"/>
-  <rect class="part-removed" x="369.5" y="236" width="36" height="31.5"/>
+  <rect class="part-removed" x="410" y="105.8" width="8" height="18.2"/>
+  <rect class="part-removed" x="410" y="236" width="8" height="18.2"/>
+  <rect class="part-removed" x="369.5" y="92.5" width="40.5" height="31.5"/>
+  <rect class="part-removed" x="369.5" y="236" width="40.5" height="31.5"/>
   <rect class="cutter" x="405.5" y="236" width="12.5" height="140"/>
   <line class="arrow" x1="432" y1="356" x2="432" y2="306"/>
   <line class="datum" x1="510" y1="65.8" x2="510" y2="111.8"/>
