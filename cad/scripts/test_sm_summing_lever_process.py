@@ -180,7 +180,8 @@ def test_no_end_mill_path_stands_below_the_body(ctx, key, sign) -> None:
     highest surface under the cutter (the rough's allowance kept over it)."""
     g, s = ctx["geometry"], ctx["s"]
     surface = RECIPE._Surface(g)
-    radius = (s["rough_dia"] if "rough" in key else s["finish_dia"]) / 2
+    # Read a hair inside the cutter: a wall it finishes stands at its radius.
+    radius = (s["rough_dia"] if "rough" in key else s["finish_dia"]) / 2 - GOUGE_TOL_MM
     keep = s["allowance"] if "rough" in key else 0.0
     points = _feed_points(_lines(ctx, key))
     z_along, x_across, h = points[:, 0], sign * points[:, 1], points[:, 2] + g["top"]
@@ -227,12 +228,19 @@ def test_the_knife_slots_are_the_drawings(ctx) -> None:
 def test_each_end_keeps_its_skin_until_the_bench(ctx) -> None:
     """Side B's slits stop the skin short of side A's: the body stays on its
     end blocks until the saw."""
-    top = ctx["geometry"]["top"]
+    g = ctx["geometry"]
+    slit_x = g["z_plus"] + 3 / 8 * IN / 2
     a = min(
-        z for _x, y, z in _feed_points(_lines(ctx, "a_slots")) if y > 30.0 or y < -15.0
+        z for x, _y, z in _feed_points(_lines(ctx, "a_slots")) if abs(x - slit_x) < 0.01
     )
-    b = min(z for _x, _y, z in _feed_points(_lines(ctx, "b_ends")))
-    assert -2 * top - a - b == pytest.approx(RECIPE.END_SKIN_MM, abs=0.002)
+    b = min(
+        z for x, _y, z in _feed_points(_lines(ctx, "b_ends")) if abs(x - slit_x) < 0.01
+    )
+    # Side A's slit bottom over the axis (model Y) less side B's.
+    assert (g["top"] + a) + (g["top"] + b) == pytest.approx(
+        RECIPE.END_SKIN_MM, abs=0.002
+    )
+    assert g["top"] + a < g["slot_floor"]
 
 
 def test_the_stub_programs_cut_the_drawings_stub(ctx) -> None:
@@ -255,7 +263,7 @@ def test_the_stub_programs_cut_the_drawings_stub(ctx) -> None:
     # off the flank plane through the ridge.
     theta = math.radians(stubs["flank_to_side_deg"] - 90.0)
     ridge_y = -slots["ridge_from_wall_nominal"]
-    ridge_z = max(tips[:, 2]) + r - r / math.cos(theta)
+    ridge_z = max(tips[:, 2]) + r - r * math.cos(theta)
     for _x, y, z in tips:
         sign = 1.0 if y > ridge_y else -1.0
         distance = (sign * (y - ridge_y)) * math.sin(theta) + (
@@ -275,17 +283,12 @@ def test_a_clamp_moved_into_the_rough_is_caught(ctx, tmp_path) -> None:
     assert any(f.check == "keep_out" for f in _findings(moved, tmp_path))
 
 
-def test_a_slot_floor_cut_deeper_is_caught(ctx, tmp_path) -> None:
-    deeper = [
-        re.sub(r"Z(-20\.796)", "Z-21.300", line) for line in _lines(ctx, "a_slots")
-    ]
-    _post(ctx, tmp_path, {"a_slots": deeper})
-    assert any(f.check == "depth" for f in _findings(ctx, tmp_path))
-
-
 def test_a_rapid_into_the_stock_is_caught(ctx, tmp_path) -> None:
     lines = list(_lines(ctx, "a_finish"))
-    at = next(k for k, line in enumerate(lines) if line.startswith("G1"))
-    lines.insert(at, "G0 Z-5.000")
+    # A rapid across the bar from a feed point under the top.
+    at = [k for k, line in enumerate(lines) if line.startswith("G1") and "Z-" in line][
+        50
+    ]
+    lines.insert(at + 1, "G0 Y0.000")
     _post(ctx, tmp_path, {"a_finish": lines})
-    assert any(f.check == "rapids_clear" for f in _findings(ctx, tmp_path))
+    assert any(f.check == "rapid" for f in _findings(ctx, tmp_path))

@@ -119,6 +119,11 @@ where = "Op 50"
 reason = "The last crest reading is written down as D0 and sets the Setup 2 X datum at D0 + .002 (held to ±.001), and Op 240 accepts the rim against D0 - .001 to D0 + .005."
 
 [[micrometer]]
+plan = "sm_summing_lever"
+where = "Op 140"
+reason = "Each knife slot's reading is written down and sizes its insert's shank to .001-.002 under it (Setup 9), a value fed into an offset."
+
+[[micrometer]]
 plan = "sh_column_clamp"
 where = "Op 580"
 reason = "The recorded pre-face depths set the pair's Y0 and are subtracted in Op 730 to give the .015-.025 grip offset, and the SHORT window leaves only .001 of margin."

@@ -1465,6 +1465,17 @@ def context(
     slot_floor = -(top - g["slot_floor"])
     _agree(plan, "slot_floor_below_top_mm", -slot_floor)
     insert_length = g["shank_length"] + g["stub_length"]
+    # The tap stack's ceiling under the guide (Setup 5): the spindle-to-table
+    # maximum less the tool-change clearance, the blocks, the faced bar and
+    # the collet's gauge, rounded down to .01 in.
+    stack = (
+        shop["machines"]["pm-30mv"]["spindle_to_table_mm"][1]
+        - shop["limits"]["tool_change_clearance_mm"]
+        - p["block_height_mm"]
+        - 2 * g["crest_r"]
+        - p["r8_collet_gauge_mm"]
+    )
+    _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
     _agree(plan, "insert_length_mm", insert_length)
     g["top"] = top
     g["end_relief"] = END_RELIEF_MM
@@ -1533,9 +1544,9 @@ def context(
         "finish": _setting(plan, shop, "side a finish"),
         "round": _setting(plan, shop, "side a round"),
         "slots": _setting(plan, shop, "slots"),
-        "spot": _speed(plan, "spots"),
-        "drill-36": _speed(plan, "spring holes"),
-        "drill-25": _speed(plan, "boss hole"),
+        "spot": _setting(plan, shop, "spots"),
+        "drill-36": _setting(plan, shop, "spring holes"),
+        "drill-25": _setting(plan, shop, "boss hole"),
         "flats": _speed(plan, "flats"),
         "stub sides": _speed(plan, "stub sides"),
         "stub flanks": _speed(plan, "stub flanks"),
@@ -2129,7 +2140,7 @@ def context(
     checks(name, 0, slot_r, boxes_a, 0.0)
     for k, (xy, _what) in enumerate(taps):
         name = PROGRAMS[10 + k][0]
-        expect.append(
+        expect += [
             [
                 name,
                 "tap_stop",
@@ -2138,8 +2149,9 @@ def context(
                     "at": list(xy),
                     "machine_top": MACHINE_Z_TOP_MM,
                 },
-            ]
-        )
+            ],
+            [name, "air_feed", {"z_top": 0.0}],
+        ]
     name = program(31, ["em-3-8"], [speeds["slots"][0]], 0.0)
     checks(name, 0, slot_r, boxes_b, 0.0)
     for k, f in enumerate(flats):

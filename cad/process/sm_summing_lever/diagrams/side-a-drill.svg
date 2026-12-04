@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Section across the bar through spring hole 1 (looking +X): the plate .28 thick at its top .14 over the pivot axis, the side-B stock still under it; the #36 drill at the bottom of its last peck, its point in side B's stock. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="14" y="20">Setup 4, the holes: the #36 through a spring hole (to scale across, 8 px/mm; section)</text>
+  <path class="part-rest" d="M180.0 421.92L436.0 421.92L436.0 328.0L180.0 328.0Z"/>
+  <path class="part-kept" d="M180.0 328.0L415.6 328.0L415.6 272.0L180.0 272.0Z"/>
+  <path class="holes" d="M367.98 368.0L389.62 368.0L389.62 272.0L367.98 272.0Z"/>
+  <path class="cutter" d="M367.98 128.0L367.98 361.5L378.8 368.0L389.62 361.5L389.62 128.0Z"/>
+  <circle class="leader-dot" cx="389.6" cy="160.0" r="2.2"/>
+  <line class="leader" x1="389.6" y1="160.0" x2="554" y2="60"/>
+  <text class="label-halo" x="560" y="64" text-anchor="start">#36 drill, T5</text>
+  <text class="label" x="560" y="64" text-anchor="start">#36 drill, T5</text>
+  <circle class="leader-dot" cx="260.0" cy="272.0" r="2.2"/>
+  <line class="leader" x1="260.0" y1="272.0" x2="126" y2="200"/>
+  <text class="label-halo" x="120" y="204" text-anchor="end">plate top</text>
+  <text class="label" x="120" y="204" text-anchor="end">plate top</text>
+  <circle class="leader-dot" cx="260.0" cy="328.0" r="2.2"/>
+  <line class="leader" x1="260.0" y1="328.0" x2="266.8" y2="345"/>
+  <text class="label-halo" x="260.8" y="349" text-anchor="end">plate underside (cut from side B)</text>
+  <text class="label" x="260.8" y="349" text-anchor="end">plate underside (cut from side B)</text>
+  <circle class="leader-dot" cx="415.6" cy="300.0" r="2.2"/>
+  <line class="leader" x1="415.6" y1="300.0" x2="634" y2="230"/>
+  <text class="label-halo" x="640" y="234" text-anchor="start">P</text>
+  <text class="label" x="640" y="234" text-anchor="start">P</text>
+</svg>

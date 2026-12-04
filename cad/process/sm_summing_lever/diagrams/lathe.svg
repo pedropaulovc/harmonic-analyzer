@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Plan from above: the 3-jaw, the Ø.500 piece .75 in the jaws, the AR tool facing its end from the outside in. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="14" y="20">Setup 8: an insert blank faced to length in the 3-jaw (to scale, 6 px/mm)</text>
+  <path class="fixture-vise" d="M32.0 383.0L200.0 383.0L200.0 47.0L32.0 47.0Z"/>
+  <path class="part-rest" d="M85.7 253.1L368.42 253.1L368.42 176.9L85.7 176.9Z"/>
+  <path class="clamp" d="M85.7 176.9L200.0 176.9L200.0 131.0L85.7 131.0Z"/>
+  <path class="clamp" d="M85.7 299.0L200.0 299.0L200.0 253.1L85.7 253.1Z"/>
+  <path class="cutter" d="M368.42 173.0L416.0 161.0L560.0 161.0L560.0 203.0L404.0 203.0Z"/>
+  <line class="arrow" x1="386.0" y1="143.0" x2="386.0" y2="203.0"/>
+  <circle class="leader-dot" cx="140.0" cy="155.0" r="2.2"/>
+  <line class="leader" x1="140.0" y1="155.0" x2="134" y2="60"/>
+  <text class="label-halo" x="140" y="64" text-anchor="start">3-jaw</text>
+  <text class="label" x="140" y="64" text-anchor="start">3-jaw</text>
+  <circle class="leader-dot" cx="284.0" cy="215.0" r="2.2"/>
+  <line class="leader" x1="284.0" y1="215.0" x2="294" y2="320"/>
+  <text class="label-halo" x="300" y="324" text-anchor="start">4140 piece</text>
+  <text class="label" x="300" y="324" text-anchor="start">4140 piece</text>
+  <circle class="leader-dot" cx="440.0" cy="161.0" r="2.2"/>
+  <line class="leader" x1="440.0" y1="161.0" x2="554" y2="80"/>
+  <text class="label-halo" x="560" y="84" text-anchor="start">AR tool</text>
+  <text class="label" x="560" y="84" text-anchor="start">AR tool</text>
+</svg>

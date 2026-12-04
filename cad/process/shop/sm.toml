@@ -200,3 +200,41 @@ material = "lathe-1018-cold-finished"
 rpm = 300
 feed = "by hand on the cross-slide handwheel, light and steady; stop at the DRO X reading"
 fluid = "form"
+
+# --- MHA-SM-03 summing lever (cad/process/sm_summing_lever/plan.toml) --------
+# Its gray-iron drills (iron.toml: a plan's iron setting for a drill goes in
+# its family file). Speed: LittleMachineShop "Cutting Speeds"
+# (https://littlemachineshop.com/pages/cutting-speeds, read live 2026-12-01),
+# Drilling & Reaming, row Cast Iron (ASTM Class 20-40): drilling 80-100
+# ft/min, the low end taken, as iron.toml's lathe drills. Feeds: Machinery's
+# Handbook twist-drill feeds (PDF1381/p1060), under 1/8 in .001-.003 in/rev,
+# 1/8-1/4 in .002-.006, the low end of each tool's size range (the centre
+# drill half of it, its 3/16 body in the 1/8-1/4 range), as the 4140 drills
+# above; per lip of a two-lip drill.
+# #2 centre drill, its 3/16 body: 80 x 3.82 / .1875 = 1630, set 1600; .001 in/rev.
+[settings.jig-spot-gray-iron]
+fluid = "drill"
+tool = "jig-spot"
+material = "gray-iron"
+rpm = 1600
+chip_load_mm_per_tooth = 0.0127  # .0005 in/lip; 1600 x 2 x .0005 = 1.6 in/min
+flutes = 2
+feed_unit = "in/min"
+# #36 (.1065): 80 x 3.82 / .1065 = 2869, set 2800 (the PM-30MV's top); .001 in/rev.
+[settings.drill-36-gray-iron]
+fluid = "drill"
+tool = "drill-36"
+material = "gray-iron"
+rpm = 2800
+chip_load_mm_per_tooth = 0.0127  # .0005 in/lip; 2800 x 2 x .0005 = 2.8 in/min
+flutes = 2
+feed_unit = "in/min"
+# #25 (.1495): 80 x 3.82 / .1495 = 2044, set 2050; .002 in/rev.
+[settings.drill-25-gray-iron]
+fluid = "drill"
+tool = "drill-25"
+material = "gray-iron"
+rpm = 2050
+chip_load_mm_per_tooth = 0.0254  # .001 in/lip; 2050 x 2 x .001 = 4.1 in/min
+flutes = 2
+feed_unit = "in/min"

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Side view: the bar in the saw's vise, the blade at its middle. -->
+  <rect class="paper" x="0" y="0" width="760" height="300"/>
+  <text class="title" x="14" y="20">Setup 7: the 4140 bar cut in two (schematic, 3 px/mm)</text>
+  <path class="fixture-vise" d="M200.0 236.0L560.0 236.0L560.0 219.05L200.0 219.05Z"/>
+  <path class="part-rest" d="M235.1 219.05L524.9 219.05L524.9 180.95L235.1 180.95Z"/>
+  <path class="cutter" d="M376.4 180.95L383.6 180.95L383.6 20.0L376.4 20.0Z"/>
+  <line class="arrow" x1="404.0" y1="80.0" x2="404.0" y2="170.0"/>
+  <circle class="leader-dot" cx="290.0" cy="200.0" r="2.2"/>
+  <line class="leader" x1="290.0" y1="200.0" x2="228.8" y2="260"/>
+  <text class="label-halo" x="222.8" y="264" text-anchor="end">4140 bar, at least 3.80 long</text>
+  <text class="label" x="222.8" y="264" text-anchor="end">4140 bar, at least 3.80 long</text>
+  <circle class="leader-dot" cx="383.6" cy="80.0" r="2.2"/>
+  <line class="leader" x1="383.6" y1="80.0" x2="554" y2="80"/>
+  <text class="label-halo" x="560" y="84" text-anchor="start">saw blade</text>
+  <text class="label" x="560" y="84" text-anchor="start">saw blade</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Section through a spring hole (side B up): the plate, the hole drilled from side A; the tap in the T-handle wrench, the tap guide in the 1/2 in collet, its spring point in the wrench's centre hole; spindle off. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="14" y="20">Setup 5: a #6-32 tap through by hand under the tap guide (to scale across, 6 px/mm; tap and guide lengths schematic)</text>
+  <path class="part-kept" d="M200.0 372.0L440.0 372.0L440.0 330.0L200.0 330.0Z"/>
+  <path class="part-threads" d="M369.49 372.0L390.51 372.0L390.51 330.0L369.49 330.0Z"/>
+  <path class="cutter" d="M369.49 210.0L369.49 390.0L390.51 390.0L390.51 210.0Z"/>
+  <path class="cutter" d="M230.0 210.0L530.0 210.0L530.0 174.0L230.0 174.0Z"/>
+  <path class="cutter" d="M341.9 174.0L418.1 174.0L418.1 60.0L341.9 60.0Z"/>
+  <circle class="leader-dot" cx="390.5" cy="300.0" r="2.2"/>
+  <line class="leader" x1="390.5" y1="300.0" x2="554" y2="120"/>
+  <text class="label-halo" x="560" y="124" text-anchor="start">#6-32 tap</text>
+  <text class="label" x="560" y="124" text-anchor="start">#6-32 tap</text>
+  <circle class="leader-dot" cx="500.0" cy="192.0" r="2.2"/>
+  <line class="leader" x1="500.0" y1="192.0" x2="554" y2="80"/>
+  <text class="label-halo" x="560" y="84" text-anchor="start">T-handle tap wrench</text>
+  <text class="label" x="560" y="84" text-anchor="start">T-handle tap wrench</text>
+  <circle class="leader-dot" cx="418.1" cy="90.0" r="2.2"/>
+  <line class="leader" x1="418.1" y1="90.0" x2="538.8" y2="40"/>
+  <text class="label-halo" x="544.8" y="44" text-anchor="start">tap guide, T8 (spindle off)</text>
+  <text class="label" x="544.8" y="44" text-anchor="start">tap guide, T8 (spindle off)</text>
+  <circle class="leader-dot" cx="260.0" cy="351.0" r="2.2"/>
+  <line class="leader" x1="260.0" y1="351.0" x2="126" y2="330"/>
+  <text class="label-halo" x="120" y="334" text-anchor="end">plate</text>
+  <text class="label" x="120" y="334" text-anchor="end">plate</text>
+</svg>

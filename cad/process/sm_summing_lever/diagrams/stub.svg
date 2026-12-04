@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Top: plan from above, the insert's shank in the jaws, W on the fixed jaw, the stub past the jaws' left end; the 1/4 in end mill on the side nearer W. Bottom: the stub's end view, the ridge .219 from W, the hexagon it is cut to. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="14" y="20">Setup 10: a knife stub's sides and flanks (to scale, 6 px/mm)</text>
+  <path class="fixture-vise" d="M199.83 150.0L559.83 150.0L559.83 30.0L199.83 30.0Z"/>
+  <path class="fixture-vise" d="M199.83 336.45L559.83 336.45L559.83 216.45L199.83 216.45Z"/>
+  <path class="part-rest" d="M60.0 216.45L342.7 216.45L342.7 150.0L60.0 150.0Z"/>
+  <path class="part-kept" d="M60.0 207.58L190.3 207.58L190.3 159.1L60.0 159.1Z"/>
+  <circle class="cutter" cx="108.0" cy="140.05" r="19.05"/>
+  <line class="arrow" x1="72.0" y1="111.1" x2="144.0" y2="111.1"/>
+  <circle class="leader-dot" cx="121.2" cy="126.7" r="2.2"/>
+  <line class="leader" x1="121.2" y1="126.7" x2="254" y2="50"/>
+  <text class="label-halo" x="260" y="54" text-anchor="start">1/4 in end mill, T2</text>
+  <text class="label" x="260" y="54" text-anchor="start">1/4 in end mill, T2</text>
+  <circle class="leader-dot" cx="439.83" cy="150.0" r="2.2"/>
+  <line class="leader" x1="439.83" y1="150.0" x2="554" y2="60"/>
+  <text class="label-halo" x="560" y="64" text-anchor="start">W on the fixed jaw</text>
+  <text class="label" x="560" y="64" text-anchor="start">W on the fixed jaw</text>
+  <path class="part-removed" d="M606.78 363.22L673.22 363.22L673.22 296.78L606.78 296.78Z"/>
+  <path class="section" d="M640.0 299.2L664.24 314.58L664.24 345.42L640.0 360.8L615.76 345.42L615.76 314.58Z"/>
+  <circle class="leader-dot" cx="640.0" cy="299.2" r="2.2"/>
+  <line class="leader" x1="640.0" y1="299.2" x2="566" y2="250"/>
+  <text class="label-halo" x="560" y="254" text-anchor="end">ridge, .219 from W</text>
+  <text class="label" x="560" y="254" text-anchor="end">ridge, .219 from W</text>
+  <circle class="leader-dot" cx="606.78" cy="330.0" r="2.2"/>
+  <line class="leader" x1="606.78" y1="330.0" x2="566" y2="400"/>
+  <text class="label-halo" x="560" y="404" text-anchor="end">W (shank face)</text>
+  <text class="label" x="560" y="404" text-anchor="end">W (shank face)</text>
+</svg>
