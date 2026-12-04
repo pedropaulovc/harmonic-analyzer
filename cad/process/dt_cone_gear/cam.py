@@ -23,8 +23,8 @@ The operator indexes the BS-0 one tooth and runs the file again.
 Work frame (G54), set by the traveler's touch-offs: X0 the face away from
 the head (the free face on the bar, the parted face on an arbor), +X away
 from the head (3D probe on a jaw's front face); Z0 the cutter's central
-plane on the gear's axis (a tooth's flat side on a feeler blade on the
-gear's outside, the round arbor's seat or the keyed arbor's neck); Y0 the
+plane on the gear's axis (a tooth's flat side on a feeler blade on a 1-2-3
+block whose top the 3D probe reads against a miked round on the axis); Y0 the
 tooth tip on the outside less the first run's allowance, +Y into the work.
 The cutter never leaves Z0.
 

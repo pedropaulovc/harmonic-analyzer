@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 250 px/in, from above in section: the 3/4 C360 piece .60 out of the 3-jaw, drilled .60 deep; the P1 blade (.0625 wide), its tailstock-side face at Z-.4500, plunged from the operator's side through to the drilled hole; its feed arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 430: the blade's tailstock-side face at Z-.4500 (the M-drilled bush shown; to scale, 250 px/in)</text>
+  <text class="title" x="20" y="22">Op 440: the blade's tailstock-side face at Z-.4500 (the M-drilled bush shown; to scale, 250 px/in)</text>
   <rect class="part-kept" x="20.00" y="121.25" width="540.00" height="187.50"/>
   <rect class="holes" x="410.00" y="178.12" width="150.00" height="73.75"/>
   <rect class="clamp" x="360.00" y="76.25" width="50.00" height="45.00"/>

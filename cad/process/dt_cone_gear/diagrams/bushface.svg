@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 250 px/in, from above: the 2.0 in piece of 3/4 C360 .60 out of the 3-jaw (jaws schematic); the AR tool facing its end toward the axis, the skim shaded; Z0 the faced end. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 9, Op 390: face the 3/4 piece's end for a bush (to scale, 250 px/in)</text>
+  <text class="title" x="20" y="22">Setup 9, Op 400: face the 3/4 piece's end for a bush (to scale, 250 px/in)</text>
   <rect class="part-kept" x="20.00" y="126.25" width="570.00" height="187.50"/>
   <rect class="clamp" x="390.00" y="81.25" width="50.00" height="45.00"/>
   <rect class="clamp" x="390.00" y="313.75" width="50.00" height="45.00"/>

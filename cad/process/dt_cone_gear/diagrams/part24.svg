@@ -16,7 +16,7 @@
   <rect class="holes" x="395.00" y="177.35" width="165.00" height="75.30"/>
   <rect class="part-removed" x="444.23" y="252.65" width="18.75" height="43.38"/>
   <rect class="cutter" x="444.23" y="252.65" width="18.75" height="165.00"/>
-  <line class="arrow" x1="483.61" y1="440.00" x2="483.61" y2="350.00"/>
+  <line class="arrow" x1="483.61" y1="401.00" x2="483.61" y2="341.00"/>
   <text class="label" x="745.0" y="410.0" text-anchor="end">P1 blade, through to the bore</text>
   <line class="leader" x1="743.00" y1="396.00" x2="458.98" y2="365.00"/>
   <circle class="leader-dot" cx="458.98" cy="365.00" r="2.00"/>

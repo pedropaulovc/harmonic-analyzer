@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 800 px/in, in section through the axis: the faced end of the gear in its split bush at the bore's mouth, the .0615 bore; the deburring set's countersink held in the mouth by hand (its body cut short), the narrow ring it cuts shaded; spindle stopped. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 460: the countersink in the faced end's bore mouth (to scale, 800 px/in)</text>
+  <text class="title" x="20" y="22">Op 470: the countersink in the faced end's bore mouth (to scale, 800 px/in)</text>
   <rect class="part-kept" x="20.00" y="58.84" width="400.00" height="332.32"/>
   <rect class="holes" x="20.00" y="200.36" width="400.00" height="49.20"/>
   <path class="part-removed" d="M420.00 249.64L420.00 254.84L414.80 249.64Z"/>

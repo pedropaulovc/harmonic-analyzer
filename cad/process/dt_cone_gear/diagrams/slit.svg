@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 220 px/in, from above: T018's bush (Ø.75, drilled 7/16) upright in the bench vise's jaws; three hacksaw cuts side by side through the side toward the operator, .10 wide across them, shaded; the hacksaw's blade in the last cut, its strokes arrowed toward and away from the operator. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 440: T018's bush slit at the bench vise (to scale, 220 px/in)</text>
+  <text class="title" x="20" y="22">Op 450: T018's bush slit at the bench vise (to scale, 220 px/in)</text>
   <rect class="clamp" x="165.50" y="102.00" width="132.00" height="176.00"/>
   <rect class="clamp" x="462.50" y="102.00" width="132.00" height="176.00"/>
   <circle class="part-kept" cx="380.00" cy="190.00" r="82.50"/>

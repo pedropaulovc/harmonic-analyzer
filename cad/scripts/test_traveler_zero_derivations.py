@@ -16,8 +16,7 @@ LEFT end", and nothing on the sheet says where .5549 comes from. Two rules:
   named terms, one of them a named shop radius:
   ``G10 L20 P1 X-.5549`` (left end −.5000 − probe radius .0549); a reading
   the operator checks ("reads Y -2.5549") likewise. A Z entry other than zero
-  names what it is: ``G10 L20 P1 Z.0200`` (the skim); so does an X or Y set
-  by the tool itself over a feeler blade, which holds no radius. Where every term
+  names what it is: ``G10 L20 P1 Z.0200`` (the skim). Where every term
   resolves (a literal or the plan's ``{{process.*}}`` parameters), the terms
   must add up to the entry; a ``{{cad.*}}`` term is held by the plan's
   ``cam.py`` instead, so the sum is not checked here.
@@ -122,10 +121,7 @@ def derivation_findings(text: str, params: dict[str, float]) -> list[str]:
         # A zero set with the ball centred in a bore (the DRO halved) holds
         # no radius: one term naming the centre.
         centred = axis != "Z" and len(terms) == 1 and re.search(r"\bcent(?:re|er)\b", inside)
-        # A tool touched over a feeler blade holds no radius either: one term
-        # naming the blade.
-        feeler = axis != "Z" and len(terms) == 1 and re.search(r"\bfeeler blade\b", inside)
-        if (axis == "Z" or centred or feeler) and len(terms) == 1:
+        if (axis == "Z" or centred) and len(terms) == 1:
             if not re.search(r"[A-Za-z]{2}", BINDING.sub("", inside)):
                 found.append(f"{shown} ({inside}): the derivation does not name what the value is")
             continue
@@ -227,7 +223,6 @@ def test_a_bare_or_wrong_derivation_is_caught(text: str) -> None:
         "`G10 L20 P1 Y.2739` (pin radius .2190 + probe radius .0549)",
         "the probe reads Y-2.5949 (front edge −2.5000 − edge stock .0400 − probe radius .0549) before, Y-2.5549 (front edge −2.5000 − probe radius .0549) after.",
         "it reads X .0549 at Y0 and Z .1970 (the thickness target).",
-        "`G10 L20 P1 Y.0020` (the .002 feeler blade under the tooth's tip)",
     ],
 )
 def test_a_shown_derivation_passes(text: str) -> None:

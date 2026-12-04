@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 300 px/in, from above: the split brass bush (Ø.75 x .45, drilled 7/16, slit) in the 3-jaw, T018 in it with its sawn end .13 out; the .1166 to face off shaded; the AR tool facing that end toward the bore; Z0 the sawn end's rim. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 450: the 18-tooth gear in its split bush, the sawn end out (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Op 460: the 18-tooth gear in its split bush, the sawn end out (to scale, 300 px/in)</text>
   <rect class="clamp" x="346.00" y="102.50" width="135.00" height="46.80"/>
   <rect class="clamp" x="346.00" y="280.70" width="135.00" height="46.80"/>
   <rect class="part-kept" x="397.00" y="152.69" width="123.00" height="53.01"/>

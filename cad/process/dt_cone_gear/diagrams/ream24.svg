@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 300 px/in, from above in section: T024's piece, its outside turned to Ø.5402 to Z-.43; the .2510 reamer from the tailstock through the C hole to .55 on the quill, past the part-off's place at Z-.3234; its lead chamfer at the front; its feed arrowed. -->
+  <!-- Hand picture, to scale at 300 px/in, from above in section: T024's piece, its outside turned to Ø.5402 to Z-.43; the .2510 reamer from the tailstock at .45 on the quill, its full diameter past the part-off's place at Z-.3234 and its end short of the C hole's full diameter (to .537) and point (.610); its lead chamfer at the front; its feed arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 130: the .2510 reamer through the C hole to .55 (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Op 130: the .2510 reamer to .45 on the quill (to scale, 300 px/in)</text>
   <rect class="part-kept" x="20.00" y="121.25" width="411.00" height="187.50"/>
   <rect class="part-kept" x="431.00" y="133.97" width="129.00" height="162.06"/>
   <rect class="clamp" x="330.00" y="76.25" width="50.00" height="45.00"/>
@@ -13,11 +13,12 @@
   <text class="label" x="30.0" y="410.0">3-jaw, .60 out</text>
   <line class="leader" x1="32.00" y1="396.00" x2="360.00" y2="395.00"/>
   <circle class="leader-dot" cx="360.00" cy="395.00" r="2.00"/>
-  <rect class="part-removed" x="395.00" y="177.35" width="165.00" height="75.30"/>
-  <path class="cutter" d="M395.00 181.85L399.50 177.35L740.00 177.35L744.00 182.37L740.00 187.39L744.00 192.41L740.00 197.43L744.00 202.45L740.00 207.47L744.00 212.49L740.00 217.51L744.00 222.53L740.00 227.55L744.00 232.57L740.00 237.59L744.00 242.61L740.00 247.63L744.00 252.65L399.50 252.65L395.00 248.15Z"/>
+  <path class="holes" d="M425.00 178.70L398.81 178.70L377.00 215.00L398.81 251.30L425.00 251.30Z"/>
+  <rect class="part-removed" x="425.00" y="177.35" width="135.00" height="75.30"/>
+  <path class="cutter" d="M425.00 181.85L429.50 177.35L740.00 177.35L744.00 182.37L740.00 187.39L744.00 192.41L740.00 197.43L744.00 202.45L740.00 207.47L744.00 212.49L740.00 217.51L744.00 222.53L740.00 227.55L744.00 232.57L740.00 237.59L744.00 242.61L740.00 247.63L744.00 252.65L429.50 252.65L425.00 248.15Z"/>
   <line class="arrow" x1="720.00" y1="290.00" x2="670.00" y2="290.00"/>
   <text class="label" x="660.0" y="294.0" text-anchor="end">feed</text>
-  <text class="label" x="560.0" y="70.0">.2510 reamer</text>
+  <text class="label" x="560.0" y="70.0">.2510 reamer, quill at .45</text>
   <line class="leader" x1="562.00" y1="75.00" x2="700.00" y2="177.50"/>
   <circle class="leader-dot" cx="700.00" cy="177.50" r="2.00"/>
 </svg>
