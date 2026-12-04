@@ -129,6 +129,7 @@ from sm_summing_lever_cut_spec import (
     KNIFE_INSERT_BAR_DIA,
     KNIFE_RIDGES_IN_LINE,
     KNIFE_SHANK_CLEARANCE,
+    KNIFE_SHANK_CLEARANCE_PLACES,
     KNIFE_SHANK_L,
     KNIFE_SHANK_TOP_Y,
     KNIFE_SLOT_END_R_MAX,
@@ -490,9 +491,13 @@ requirement(
         "thickness": (_printed(RIB_T, "EdgeRibFront", "EdgeRibThickness"), ((_SPEC, "RIB_T"), *_KEEP)),
         "thickness_nominal": (RIB_T, ((_SPEC, "RIB_T"),)),
         "count": (3, ((_NOTES, "DIMENSION_PREFIXES"),)),
-        "stations_z": (
-            [PLATE_Z_MINUS, RIB_INNER_Z_MINUS, -RIB_T / 2.0, RIB_T / 2.0, RIB_INNER_Z_PLUS, PLATE_Z_PLUS],
-            ((_BUILD, "RIB_INNER_Z_MINUS"), (_BUILD, "RIB_INNER_Z_PLUS"), (_SPEC, "RIB_T")),
+        # Each rib's two wall stations (Z, mm), low to high: a band each.
+        "minus_end_z": (
+            [PLATE_Z_MINUS, RIB_INNER_Z_MINUS], ((_SPEC, "PLATE_Z_MINUS"), (_BUILD, "RIB_INNER_Z_MINUS")),
+        ),
+        "middle_z": ([-RIB_T / 2.0, RIB_T / 2.0], ((_SPEC, "RIB_T"),)),
+        "plus_end_z": (
+            [RIB_INNER_Z_PLUS, PLATE_Z_PLUS], ((_BUILD, "RIB_INNER_Z_PLUS"), (_SPEC, "PLATE_Z_PLUS")),
         ),
         "crest_radius": (
             _printed(RIB_WRAP_R, "EdgeRibFrontProfile", "EdgeRibFrontArcR"),
@@ -617,6 +622,7 @@ requirement(
     requirements=("process",),
     fields={
         "axis": (_Z, (*_FRAME,)),
+        "at": (list(LEVER_HOLE_POINTS[0]), ((_JOINT, "LEVER_HOLE_POINTS"),)),
         "count": (len(LEVER_HOLE_POINTS), ((_JOINT, "LEVER_HOLE_POINTS"),)),
         "process": (
             BRACKET_TAP_CALLOUT_PROCESS.strip(), ((_NOTES, "BRACKET_TAP_CALLOUT_PROCESS"),)
@@ -688,7 +694,7 @@ requirement(
             for end_z, _inner_z, shank_z in KNIFE_SLOT_ENDS
         ),
     ),
-    requirements=("width", "length", "shank_length"),
+    requirements=("width", "length", "shank_length", "ridge_from_wall", "shank_clearance"),
     fields={
         "count": (len(KNIFE_SLOT_ENDS), ((_CUT, "KNIFE_SLOT_ENDS"),)),
         "axis": (_Y, (*_FRAME,)),
@@ -711,9 +717,12 @@ requirement(
         "floor_y": (KNIFE_SLOT_FLOOR_Y, ((_CUT, "KNIFE_SLOT_FLOOR_Y"),)),
         "shank_top_y": (KNIFE_SHANK_TOP_Y, ((_CUT, "KNIFE_SHANK_TOP_Y"),)),
         "end_r_max": (KNIFE_SLOT_END_R_MAX, ((_CUT, "KNIFE_SLOT_END_R_MAX"),)),
-        "ends_z": (
-            [list(stations) for stations in KNIFE_SLOT_ENDS], ((_CUT, "KNIFE_SLOT_ENDS"),)
-        ),
+        # Each slot's inner end and its shank's inner end (Z, mm); the slot
+        # opens on its body end (end_b, end_far).
+        "plus_inner_z": (KNIFE_SLOT_ENDS[0][1], ((_CUT, "KNIFE_SLOT_ENDS"),)),
+        "plus_shank_inner_z": (KNIFE_SLOT_ENDS[0][2], ((_CUT, "KNIFE_SLOT_ENDS"),)),
+        "minus_inner_z": (KNIFE_SLOT_ENDS[1][1], ((_CUT, "KNIFE_SLOT_ENDS"),)),
+        "minus_shank_inner_z": (KNIFE_SLOT_ENDS[1][2], ((_CUT, "KNIFE_SLOT_ENDS"),)),
         "insert_bar_dia": (KNIFE_INSERT_BAR_DIA, ((_CUT, "KNIFE_INSERT_BAR_DIA"),)),
         "shank_clearance": (list(KNIFE_SHANK_CLEARANCE), ((_CUT, "KNIFE_SHANK_CLEARANCE"),)),
         "ridges_in_line": (KNIFE_RIDGES_IN_LINE, ((_CUT, "KNIFE_RIDGES_IN_LINE"),)),
@@ -722,7 +731,7 @@ requirement(
             ((_CUT, "KNIFE_SLOT_W"), (_SPEC, "RIDGE_FROM_SIDE_TOL"), (_SELF, "KNIFE_WALL_PLACES")),
         ),
         "ridge_from_wall_nominal": (_RIDGE_FROM_WALL, ((_CUT, "KNIFE_SLOT_W"),)),
-        "ridge_from_wall_from": ("plate-side slot wall", ((_SELF, "_knife_wall_location_check"),)),
+        "ridge_from_wall_side": ("plate-side slot wall", ((_SELF, "_knife_wall_location_check"),)),
         "insert_note": (INSERT_NOTE, ((_NOTES, "INSERT_NOTE"),)),
         "detail": (SLOT_DETAIL_LETTER, ((_NOTES, "SLOT_DETAIL_LETTER"),)),
     },
@@ -731,6 +740,7 @@ requirement(
         "length": _places("KnifeSlotReference", "KnifeSlotLength"),
         "shank_length": _places("KnifeSlotReference", "KnifeShankLength"),
         "ridge_from_wall": KNIFE_WALL_PLACES,
+        "shank_clearance": KNIFE_SHANK_CLEARANCE_PLACES,
     },
 )
 
