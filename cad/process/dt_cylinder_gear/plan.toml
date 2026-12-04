@@ -262,6 +262,11 @@ cutter_rpm = 323
 cutter_feed_in_min = 3.23
 plunge_feed_in_min = 1.0
 cutter_dia_in = 1.75
+# The cutter's O.D. as read at Op 220: the record's 1-3/4 OD within .02, so
+# its rim lands within .01 of where the console moves (the .21 approach off
+# the tips, the in-air entry, the teeth over the block) place it.
+cutter_dia_min_in = 1.73
+cutter_dia_max_in = 1.77
 cutter_teeth_min = 10
 cutter_side_tir_in = 0.001
 cutter_side_tir_mm = 0.0254
@@ -619,7 +624,7 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.boss_dia_mm
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The gears are numbered 0–19 in the order they reach this op, each in its own numbered envelope, its miked thickness written on the tally card. Gear k's aim: .3000 less the sum of gears 0 to k−1's miked deviations from .3000 (gear 0: .3000), so the twenty stack to twenty times .3000 on the shaft MHA-DT-13. A replacement gear's aim: .3000 less the sum of the other nineteen's deviations."
+instruction = "The gears are numbered 0–19 in the order they reach this op, each in its own numbered envelope, its miked thickness written on the tally card. Gear k's aim: .3000 less the sum of gears 0 to k−1's miked deviations from .3000 (gear 0: .3000), so the twenty stack to twenty times .3000 on the shaft MHA-DT-13. A replacement gear's aim: .3000 less the sum of the other nineteen's deviations. An aim outside {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}: aim at the nearer of the two; the sum carries the rest into the next gear's aim."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -757,8 +762,8 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`): the 7/8 stub arbor in the 3/4 R8 collet, the #2 cutter on it over its key, teeth cutting with `M3` (clockwise seen from above), its nut tight. Count the cutter's teeth; mike its width across the flat sides of its teeth, inside the form: write w; calipers across the arbor's nut. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
-inspection = "{{process.cutter_teeth_min:g}} teeth or more, the nut Ø{{process.stub_nut_max_in:.2dot}} or under, side to side {{process.cutter_side_tir_in:.3dot}} or less ({{process.cutter_side_tir_mm:.3f}} mm). Fewer teeth or a wider nut: not this cutter or arbor (the arbor's bending and the nut's clearance over the block assume them). Runout over: wipe the faces, mount again, read again."
+instruction = "Spindle stopped (`M5`): the 7/8 stub arbor in the 3/4 R8 collet, the #2 cutter (Ø{{process.cutter_dia_in:.2dot}} over its tips) on it over its key, teeth cutting with `M3` (clockwise seen from above), its nut tight. Count the cutter's teeth; calipers across its tips; mike its width across the flat sides of its teeth, inside the form: write w; calipers across the arbor's nut. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
+inspection = "{{process.cutter_teeth_min:g}} teeth or more, tips Ø{{process.cutter_dia_min_in:.2dot}}–{{process.cutter_dia_max_in:.2dot}}, nut Ø{{process.stub_nut_max_in:.2dot}} or under, side to side {{process.cutter_side_tir_in:.3dot}} or less ({{process.cutter_side_tir_mm:.3f}} mm). Teeth, tips or nut out: not this cutter or arbor (the moves and the arbor's bending assume them). Runout over: wipe the faces, mount again, read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
