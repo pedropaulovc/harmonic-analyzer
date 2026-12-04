@@ -236,11 +236,13 @@ requirement(
 )
 # The Ø1/8 retention-pin cross hole (REF), match-drilled and reamed through
 # the boss and MHA-DT-11 together at assembly (note 3); its station from the
-# boss end prints its own band (PinFromBossEnd).
+# boss end prints its own band (PinFromBossEnd). An assembly_hole, as
+# dt_crank_hub's seam: no traveler makes it and its diameter is a REF, which
+# a plain hole's banded `dia` would claim.
 _PIN_CALLOUT = (("dt_crank_pinion_notes", "PIN_HOLE_CALLOUT"),)
 requirement(
     "pin_hole",
-    kind="hole",
+    kind="assembly_hole",
     faces=(CylinderFace(_spec.PIN_DIA),),
     requirements=("thru", "process", "station"),
     fields={
