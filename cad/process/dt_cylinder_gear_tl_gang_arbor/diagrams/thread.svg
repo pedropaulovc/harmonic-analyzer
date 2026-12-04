@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 300 px/in: the arbor from Z0 to Z-1.40 with the relief cut; the 60° HSS threading bit (holder schematic) at its start, Z+.05 beside the dead centre (schematic), its pass toward the chuck ending in the relief. -->
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 300 px/in: the arbor from Z0 to Z-1.40 with the relief cut; the 60° point of the 5/16 square HSS threading bit (.3125 wide, to scale; holder not drawn) at its start, Z+.05 beside the dead centre (schematic), its pass toward the chuck ending in the relief. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
   <text class="title" x="20" y="22">Setup 2, Op 110: the threading bit cuts the 1/4-28 thread toward the chuck (to scale, 300 px/in)</text>
   <line class="centre-line" x1="140" y1="150" x2="720" y2="150"/>
@@ -7,8 +7,8 @@
   <path class="clamp" d="M640.0 150L692.0 120L870 114L870 186L692.0 180Z"/>
   <line class="datum" x1="640" y1="60" x2="640" y2="90"/>
   <text class="datum-label" x="646" y="72">Z0</text>
-  <path class="cutter" d="M655.0 193.05L665.0 211.05L665.0 317.05L645.0 317.05L645.0 211.05Z"/>
-  <line class="arrow" x1="635.0" y1="247.05" x2="461.5" y2="247.05"/>
-  <text class="label" x="40" y="290">60° threading bit, from Z+{{process.thread_start_z_in:.3dot}} toward the chuck; out briskly at Z-{{process.thread_retract_start_in:.3dot}},</text>
-  <text class="label" x="40" y="306">clear by Z-{{process.thread_retract_clear_in:.3dot}} in the relief: 1/4-28 UNF</text>
+  <path class="cutter" d="M655.0 193.05L701.9 274.3L701.9 325.0L608.1 325.0L608.1 274.3Z"/>
+  <line class="arrow" x1="600.0" y1="247.05" x2="461.5" y2="247.05"/>
+  <text class="label" x="40" y="290">5/16 HSS threading bit, 60°, from Z+{{process.thread_start_z_in:.3dot}} toward the chuck;</text>
+  <text class="label" x="40" y="306">out briskly at Z-{{process.thread_retract_start_in:.3dot}}, clear by Z-{{process.thread_retract_clear_in:.3dot}} in the relief: 1/4-28 UNF</text>
 </svg>
