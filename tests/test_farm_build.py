@@ -547,3 +547,101 @@ def test_a_dead_supervisor_takes_its_tree_and_is_never_called_cancelled(
     assert status["state"] == "cancelled"
     assert status["cancel"]["supervisor"] == "launcher-died"
     assert os.path.isdir(run_dir / "out")
+
+
+# --- a recorded PID now names a process this user cannot open ---------------------
+
+
+def _recorded_run(root, name, *, final_state=None):
+    """A run record whose supervisor PID 8396 now names someone else's process."""
+    run_dir = root / name
+    (run_dir / "leaves").mkdir(parents=True)
+    record = {
+        "run_id": name,
+        "tag": "run",
+        "display_name": "Reused PID test",
+        "commit": "0" * 40,
+        "targets": ["part:x"],
+        "leaf_timeout_minutes": 5,
+        "force_cache_refresh": [],
+        "force_cache_refresh_reason": None,
+        "cache_environment": {},
+        "started_at": "2026-12-01T02:40:39.799000+00:00",
+        "snapshot": str(run_dir / "snapshot"),
+        "job": f"farm-run-{name}",
+    }
+    farm_build.write_json(run_dir / "run.json", record)
+    farm_build.write_json(run_dir / "supervisor.json", {"pid": 8396, "created": 1})
+    if final_state:
+        farm_build.write_json(
+            run_dir / "status.json",
+            {
+                "state": final_state,
+                "exit_code": 0,
+                "finished_at": "2026-12-01T03:00:00+00:00",
+                "elapsed_s": 1200.0,
+                "outputs": None,
+            },
+        )
+    return run_dir
+
+
+@pytest.fixture
+def unopenable(monkeypatch):
+    """Every OpenProcess is refused, as for another user's process; counts calls."""
+    opened = []
+
+    def refuse(pid, access):
+        opened.append(pid)
+        raise ctypes.WinError(5)
+
+    monkeypatch.setattr(farm_build, "_open_process", refuse)
+    return opened
+
+
+@windows_only
+def test_list_reads_an_unopenable_recorded_pid_as_a_dead_supervisor(
+    tmp_path, unopenable, capsys
+):
+    root = tmp_path / "runs"
+    finished = _recorded_run(
+        root, "20261201T024039799Z-" + "a" * 32, final_state="succeeded"
+    )
+    orphaned = _recorded_run(root, "20261201T024039799Z-" + "b" * 32)
+    listing = ["list", "--runs-dir", str(root)]
+
+    assert farm_build.main([*listing, "--state", "running"]) == 0
+    assert capsys.readouterr().out == ""
+    assert farm_build.main(listing) == 0
+    rows = {
+        row["run_id"]: row["state"]
+        for row in map(json.loads, capsys.readouterr().out.splitlines())
+    }
+    assert rows == {finished.name: "succeeded", orphaned.name: "launcher-died"}
+    # A finished run never probes its supervisor's PID.
+    assert len(unopenable) == 2
+
+
+@windows_only
+def test_status_reads_an_unopenable_recorded_pid_as_a_dead_supervisor(
+    tmp_path, unopenable, capsys
+):
+    root = tmp_path / "runs"
+    run_dir = _recorded_run(root, "20261201T024039799Z-" + "c" * 32)
+    assert farm_build.main(["status", run_dir.name, "--runs-dir", str(root)]) == 0
+    status = json.loads(capsys.readouterr().out)
+    assert status["state"] == "launcher-died"
+    assert status["supervisor"] == {"pid": 8396, "created": 1, "alive": False}
+
+
+@windows_only
+def test_stop_refuses_a_pid_it_cannot_identify(unopenable):
+    with pytest.raises(PermissionError):
+        farm_build._stop_process({"pid": 8396, "created": 1})
+
+
+@windows_only
+def test_an_opened_pid_is_the_recorded_process_only_at_its_creation_time():
+    created = farm_build.process_identity(os.getpid())
+    assert farm_build.process_alive({"pid": os.getpid(), "created": created})
+    assert not farm_build.process_alive({"pid": os.getpid(), "created": created + 1})
