@@ -336,7 +336,7 @@ inspection = "Every clamp's top, nut included, at most 1.50 above A (steel rule)
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "`G54` Z0 on A beside the middle (3D probe). Y0 from P: probe toward −Y on P at X −3.0000 and +3.0000; `G10 L20 P1 Y<y>` (P 1.7500 + half of w − 5.1250 + probe radius .0549; w the width from Op 10). X0 from E: probe toward −X on E, `G10 L20 P1 X<x>` (E 3.0000 + half of L − 6.2500 + probe radius .0549; L the length from Op 10)."
+instruction = "`G54` with the 3D probe: Z0 on A beside the middle. X0 first: probe toward −X on E at Z −.3000, `G10 L20 P1 X<x>` (E 3.0000 + (L − 6.2500)/2 + probe radius .0549), L the length from Op 10. Then Y0: probe toward −Y on P at X −3.0000 and +3.0000, Z −.3000, `G10 L20 P1 Y<y>` after the second touch (P 1.7500 + (w − 5.1250)/2 + probe radius .0549), w the width from Op 10."
 inspection = "P's two readings within .020 of each other. If over: loosen the clamps, tap the blank square, set again from Op 70."
 gauge_checks = "other"
 
@@ -406,6 +406,7 @@ sizing = { kind = "band", band_mm = "{{cad.boss_tap_dia_band_mm}}" }
 fluid = "drill"
 settings = "drill-24-gray-iron"
 rpm = 2000
+diagram = { file = "diagrams/side-a-boss.svg", alt = "To scale across, a section through the boss: the #24 at the bottom of its last peck, through the boss, its point in side B's stock." }
 instruction = "Same file, `M6 T6`, the #24; set 2000. The boss's hole through the boss and on into side B's stock, pecked."
 hole_depth_mm = 22.0
 peck = { step_mm = 3.86, retract = "full" }
@@ -608,7 +609,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "On the vise bed, no parallels, along the fixed jaw: the first place .25 from the jaws' left end, the second .50 after it. Flats 1 and 3: both blanks, gripped on the round (flat 1), then on flats 1 and 2 (flat 3). Flats 2 and 4: one blank at a time at the first place, its sized flat down, the other place empty."
+holding = "On the vise bed, no parallels, along the fixed jaw: the first place .25 from the jaws' left end, the second .50 after it. Flat 1: both blanks, gripped on the round. Flats 2, 3 and 4: one blank at a time at the first place, the other place empty."
 datum = "Programs sm-summing-lever-33 to -36, one per flat. `G54`: X0 the jaws' left end, Y0 the fixed jaw, Z0 the vise bed. Each file cuts to the nominal .4360 shank; before flats 2 and 4 on a blank, Z0 is raised by its slot's reading (wE or wF) less .4375 (lowered for a narrower slot)."
 envelope = "other"
 vise_hold = "other"
@@ -633,7 +634,7 @@ sizing = "other"
 fluid = "steel.mill"
 rpm = 2600
 feed = "7.8 in/min"
-instruction = "A quarter turn, both gripped on flats 1 and 2, Z0 back on the vise bed: run sm-summing-lever-35-shank-flat-3. Then each blank alone, flat 3 down, Z0 raised by its own slot's reading less .4375: run sm-summing-lever-36-shank-flat-4. Mark W on the face that was against the fixed jaw."
+instruction = "Each blank alone, a quarter turn, gripped on flats 1 and 2, Z0 back on the vise bed: run sm-summing-lever-35-shank-flat-3. Then flat 3 down, Z0 raised by its own slot's reading less .4375: run sm-summing-lever-36-shank-flat-4. Mark W on the face that was against the fixed jaw."
 inspection = "Across each pair of flats: its own slot's reading (wE or wF) less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, the bar's corners left round, micrometers. If over: lower Z0 by the over-size and run that flat's file again on that blank alone. If under: that blank is scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.knife_slots_shank_clearance_band_mm}}" }]
 milling_cuts = [{ name = "flats 3 and 4", kind = "side", phase = "finish", material = "steel_o1", cutter_dia_mm = 6.35, flutes = 3, rpm = 2600, feed_mm_min = 198.12, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
@@ -676,7 +677,7 @@ milling_cuts = [{ name = "stub flanks", kind = "side", phase = "finish", materia
 
 [[setups.operations]]
 instruction = "Each ridge, flank and side under the loupe along its length."
-inspection = "The ridge one line, no flat and no burr (R{{cad.knife_stubs_ridge_r_max_in:.3dot}} max); the flanks and sides Ra 63 or finer: the ball's .010 stepover leaves a scallop under .0001 and each side is one finish pass, so no tear or chatter mark may show. If a flat is seen: run that side's file (-37 or -38) again on that insert, then look again."
+inspection = "The ridge one line, no flat and no burr (R{{cad.knife_stubs_ridge_r_max_in:.3dot}} max); the flanks and sides Ra 63 or finer: the ball's .010 stepover leaves a scallop under .0001 and each side is one finish pass, so no tear or chatter mark may show. If a flat is seen: re-hold and pick up as in Holding, Z0 .002 lower (`G10 L20 P1 Z.0020` on the shank's top), run that side's file again, then Op 330 again."
 gauge_checks = "other"
 
 [[setups.operations]]

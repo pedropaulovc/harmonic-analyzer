@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Section across the bar through the boss (looking +X): the boss Ø.750, .750 tall about the pivot axis's plane, the side-B stock still under it; the #24 drill at the bottom of its last peck, its point in side B's stock. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="14" y="20">Setup 4, the boss: the #24 through the boss (to scale across, 8 px/mm; section)</text>
+  <path class="part-rest" d="M207.8 371.92L552.2 371.92L552.2 326.2L207.8 326.2Z"/>
+  <path class="part-kept" d="M303.8 326.2L456.2 326.2L456.2 173.8L303.8 173.8Z"/>
+  <path class="holes" d="M364.56 349.8L395.44 349.8L395.44 173.8L364.56 173.8Z"/>
+  <path class="cutter" d="M364.56 109.8L364.56 340.52L380.0 349.8L395.44 340.52L395.44 109.8Z"/>
+  <line class="arrow" x1="444.0" y1="77.8" x2="444.0" y2="157.8"/>
+  <circle class="leader-dot" cx="395.44" cy="125.8" r="2.2"/>
+  <line class="leader" x1="395.44" y1="125.8" x2="554" y2="80"/>
+  <text class="label-halo" x="560" y="84" text-anchor="start">#24 drill, T6</text>
+  <text class="label" x="560" y="84" text-anchor="start">#24 drill, T6</text>
+  <circle class="leader-dot" cx="303.8" cy="250.0" r="2.2"/>
+  <line class="leader" x1="303.8" y1="250.0" x2="126" y2="200"/>
+  <text class="label-halo" x="120" y="204" text-anchor="end">boss</text>
+  <text class="label" x="120" y="204" text-anchor="end">boss</text>
+  <circle class="leader-dot" cx="255.8" cy="358.2" r="2.2"/>
+  <line class="leader" x1="255.8" y1="358.2" x2="206.0" y2="340"/>
+  <text class="label-halo" x="200.0" y="344" text-anchor="end">side B's stock, cut later</text>
+  <text class="label" x="200.0" y="344" text-anchor="end">side B's stock, cut later</text>
+</svg>
