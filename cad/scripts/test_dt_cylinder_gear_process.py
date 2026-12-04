@@ -290,7 +290,7 @@ def test_the_cam_fixture_steps_are_the_sheets() -> None:
     assert f"steps 1–{cam_sheet.GRIP_STEP - 2} at the bench" in PLAN["notes"][0]["rows"][0][1]
     finish = PLAN["setups"][6]["operations"][1]["instruction"]
     assert f"step {len(cam_sheet.STEPS)} of the sheet" in finish
-    reset = PLAN["setups"][6]["operations"][2]["instruction"]
+    reset = PLAN["setups"][7]["operations"][0]["inspection"]
     assert f"steps {cam_sheet.THROW_ZERO_STEP}–{len(cam_sheet._KIT)}" in reset
 
 
