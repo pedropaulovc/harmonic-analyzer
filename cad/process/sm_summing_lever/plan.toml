@@ -123,11 +123,6 @@ axis_below_top_mm = 15.24
 # The knife slots: the 3/8 in end mill, floor .219 below the axis, .819
 # below Z0; measured across with the telescoping gauge before unclamping.
 slot_floor_below_top_mm = 20.79625
-# The slots' accepted width, inside the drawing's .430-.450: a stub centred
-# on its shank (the slot's reading less .0015) stands its ridge inside the
-# drawing's .2167-.2207 from W only for a slot .435-.443.
-slot_read_min_mm = 11.049
-slot_read_max_mm = 11.2522
 # Tapping under the spring tap guide (tools.tap-guide-fisher), Setup 5: the
 # guide and the tap in its wrench together reach at most tap_stack_max_mm
 # below the collet face, the spindle-to-table maximum (shop machines.pm-30mv,
@@ -146,13 +141,10 @@ tap_wrench_reach_max_mm = 214.122
 insert_length_mm = 47.117
 insert_length_min_mm = 46.99
 insert_length_max_mm = 47.244
-# The stub checked on the surface plate, W down: its upper side stands the
-# ridge's distance from W plus the ridge-to-side distance; its width is
-# twice the ridge-to-side distance.
-stub_side_from_w_min_mm = 9.49465
-stub_side_from_w_max_mm = 9.69785
-stub_width_min_mm = 7.9784
-stub_width_max_mm = 8.1816
+# The stub's width across its sides: twice the drawing's .159 ±.002 from the
+# ridge to each side, as printed.
+stub_width_min_mm = 7.9756
+stub_width_max_mm = 8.1788
 
 [[tools]]
 id = "em-half"
@@ -440,10 +432,10 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Blow the chips out. Each slot's width at its middle, telescoping gauge and micrometers; write the readings on the sheet as wE (the slot at E) and wF (the far end's): Setup 9 sizes each insert's shank to its own slot."
-inspection = "Width {{process.slot_read_min_mm:in.3dot}}–{{process.slot_read_max_mm:in.3dot}}, inside the drawing's {{cad.knife_slots_width_min_in:.3dot}}–{{cad.knife_slots_width_max_in:.3dot}}: the stub centred on a shank .001–.002 under it then stands its ridge {{cad.knife_slots_ridge_from_wall_min_in:.4dot}}–{{cad.knife_slots_ridge_from_wall_max_in:.4dot}} from W. If under: run sm-summing-lever-07-side-a-slots again (a spring pass) and read again; still under: the lever is scrap. If over: the lever is scrap."
+inspection = "Width {{cad.knife_slots_width_min_in:.3dot}}–{{cad.knife_slots_width_max_in:.3dot}}. If under: run sm-summing-lever-07-side-a-slots again (a spring pass) and read again; still under: the lever is scrap. If over: the lever is scrap."
 gauge_checks = [
-  { gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.slot_read_min_mm}}", "{{process.slot_read_max_mm}}"] },
-  { gauge = "micrometers", band_mm = ["{{process.slot_read_min_mm}}", "{{process.slot_read_max_mm}}"] },
+  { gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.knife_slots_width_band_mm}}" },
+  { gauge = "micrometers", band_mm = "{{cad.knife_slots_width_band_mm}}" },
 ]
 
 [[setups]]
@@ -663,7 +655,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [23.3172, "{{process.insert_length_mm}}"], section_mm = { y = 11.0744, z = 11.0744 } }
 
 [[setups.operations]]
-instruction = "`G54` with the 3D probe: X0 on the stub's end, Z0 on the shank's top; Y: touch the fixed jaw (W), `G10 L20 P1 Y<y>` (−probe radius .0549 + (wE or wF − .4375)/2, the insert's own slot), which centres the stub on its shank; again each time an insert is set."
+instruction = "`G54` with the 3D probe: X0 on the stub's end, Z0 on the shank's top; Y: touch the fixed jaw (W), `G10 L20 P1 Y<y>` (−probe radius .0549 + (w − .4375)/2), w the insert's own slot reading, wE or wF: it centres the stub on its shank; again each time an insert is set."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -698,7 +690,7 @@ instruction = "Deburr each insert's shank edges and both ends R{{cad.edge_break_
 [[setups]]
 machine_kind = "other"
 title = "Inserts: measure and bond"
-diagram = { file = "diagrams/bond.svg", alt = "To scale, end view: an insert on W on the surface plate, the stub's ridge pointing sideways, the height gauge's scriber on the stub's upper side." }
+diagram = { file = "diagrams/bond.svg", alt = "To scale, a section across the end rib through the slot: the insert's shank on the floor, W on the plate-side wall, a 1/2 in parallel on edge on it and the C-clamp over the parallel and B." }
 uses = ["surface-plate", "acetone", "c-clamps", "loupe", "heat-gun"]
 machine = "Bench, surface plate"
 indexing = "none"
@@ -707,12 +699,12 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Each insert on the surface plate on W, the ridge pointing sideways: the height gauge on the stub's upper side (the side away from W); the micrometers across the stub's two sides; the calipers across its two ridges and along it, shoulder to end. The ridge stands at the upper side less half the width; the flanks' angle to the sides is the program's. The ridge's place between the sides likewise (the Op 340 loupe check)."
-inspection = "Upper side {{process.stub_side_from_w_min_mm:in.4dot}}–{{process.stub_side_from_w_max_mm:in.4dot}} and width {{process.stub_width_min_mm:in.4dot}}–{{process.stub_width_max_mm:in.4dot}}, and the ridge from W, upper side less half the width, {{cad.knife_slots_ridge_from_wall_min_in:.4dot}}–{{cad.knife_slots_ridge_from_wall_max_in:.4dot}}. Height ridge to ridge {{cad.knife_stubs_height_min_in:.3dot}}–{{cad.knife_stubs_height_max_in:.3dot}}; length {{cad.knife_stubs_length_min_in:.2dot}}–{{cad.knife_stubs_length_max_in:.2dot}}. If out: the insert is scrap; the job stops for a new bar."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.knife_stubs_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.knife_stubs_height_band_mm}}" }, { gauge = "height-gauge", band_mm = ["{{process.stub_side_from_w_min_mm}}", "{{process.stub_side_from_w_max_mm}}"] }, { gauge = "micrometers", band_mm = ["{{process.stub_width_min_mm}}", "{{process.stub_width_max_mm}}"] }]
+instruction = "Each insert: the micrometers across the stub's two sides; the calipers across its two ridges and along it, shoulder to end. The flanks' angle and the ridge's place between the sides are the program's (the Op 340 loupe check)."
+inspection = "Width {{process.stub_width_min_mm:in.3dot}}–{{process.stub_width_max_mm:in.3dot}}; height ridge to ridge {{cad.knife_stubs_height_min_in:.3dot}}–{{cad.knife_stubs_height_max_in:.3dot}}; length {{cad.knife_stubs_length_min_in:.2dot}}–{{cad.knife_stubs_length_max_in:.2dot}}. If out: the insert is scrap; the job stops for a new bar."
+gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.stub_width_min_mm}}", "{{process.stub_width_max_mm}}"] }, { gauge = "calipers", band_mm = "{{cad.knife_stubs_height_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.knife_stubs_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Degrease shank and slot with acetone. LOCTITE 638 on the shank; insert E into the slot at E, F into the far one: pushed onto the slot's floor and W against its plate-side wall, its shoulder flush with the end face; clamp. Cure 24 h before load."
+instruction = "Degrease shank and slot with acetone. LOCTITE 638 on the shank; insert E into the slot at E, F into the far one: W pushed against the slot's plate-side wall, its shoulder flush with the end face. A 1/2 in parallel on edge in the slot on the shank's top, a 3 in C-clamp over it and B, pressing the shank onto the floor. Cure 24 h before load."
 
 [[setups.operations]]
 instruction = "After the 24 h cure, clamps off: the lever on its B-side crests on the surface plate, P against a 1-2-3 block so it cannot roll; the test indicator on the height gauge zeroed on E's ridge, then read on the far ridge."
