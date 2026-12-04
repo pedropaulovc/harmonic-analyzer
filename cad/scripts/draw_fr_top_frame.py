@@ -90,7 +90,7 @@ from _drawing_view_display import set_hidden_lines_removed
 from _gtol_face_resolve import resolve_faces
 from _general_table import add_note_block, anchor_note, insert_general_table
 from _weld_notes import WELD_NOTES
-from _drawing_weld import CONTOUR_FLAT, WeldSide, add_weld_symbol
+from _drawing_weld import BEVEL_GROOVE, FILLET, WeldSymbol, add_weld_symbol
 from _layout_audit import display_box, estimated_text_runs
 from fr_frame_cross_screw import NEAR_WALL_CLEARANCE_DIAMETER
 from _machinist_review_mode import MachinistReviewMode
@@ -1520,15 +1520,16 @@ WELDMENT_BALLOONS: tuple[tuple[str, tuple[float, float, float], tuple[float, flo
 )
 _SW_BALLOON_CIRCULAR = 1  # swBalloonStyle_e.swBS_Circular
 _SW_BALLOON_FIT_2_CHARS = 2  # swBalloonFit_e
-# Each joint symbol's reference line, parked off its view: J2 up-left of
-# the underside over the east rail, J1 over the elevation's west end.  J2's
-# reference line runs about 18 mm right of its anchor and its leader leaves
-# the right end (122.9 mm with the anchor at x 105, farm run
-# 20261204T214208304Z), so with the anchor at 122 it leaves near 140 and
-# runs down to its seam (152.5, 171.0) about 8 mm right of datum D's tag
-# (133.2-136.1, 192.7-196.1), which leaders from 128 and 123 mm crossed
-# (farm runs 20261202T220956944Z, 20261204T214208304Z).
-WELD_J2_SYMBOL_XY = (0.122, 0.208)
+# Each joint symbol's leader end (sheet m); its reference line runs
+# _drawing_weld.REFERENCE_LENGTH left of it to the tail.  J2 below the
+# underside's east (left) end, its arrow running up and right to the front
+# seam's east gusset foot (about 139, 108 mm), left of the gusset dimensions'
+# extension lines (145 mm and right): from above the view it crossed the
+# crossbar's .99 dimension line or datum D's tag (farm runs
+# 20261202T220956944Z, 20261204T214208304Z, 20261204T220709352Z).  J1 over
+# the elevation's west end, its tail text left of it: to the right it ran
+# into the item table (farm run 20261204T220709352Z).
+WELD_J2_SYMBOL_XY = (0.120, 0.078)
 WELD_J1_SYMBOL_XY = (0.215, 0.250)
 # The item table and the weld note under it, right of the views.
 WELDMENT_TABLE_TOP_LEFT = (0.255, 0.262)
@@ -4192,33 +4193,44 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
             raise RuntimeError(f"weldment item {item}: balloon style refused")
     rebuild_drawing(adapter, label="weldment balloons")
 
-    # J2 on the rear seam's west gusset foot; J1 on the rear-west boss's
-    # inboard web joint, seen face-on in the elevation.
+    # J2 on the front seam's east gusset foot, from below the view (above
+    # it, the arrow crossed the crossbar's .99 dimension line: machinist
+    # review, farm run 20261204T220709352Z); J1 on the rear-west boss's
+    # inboard web joint, seen face-on in the elevation (the edge must be
+    # there to land on).
+    (x0, y0), (x1, y1) = lines["front seam 0"]
     add_weld_symbol(
-        adapter, bottom,
-        entity=seams["rear seam 4"].segment,
-        interface="ISketchSegment",
-        symbol_xy=WELD_J2_SYMBOL_XY,
-        arrow_side=WeldSide(WELD_GROOVE_DEPTH, "GBVL", CONTOUR_FLAT),
-        other_side=WeldSide(WELD_GROOVE_DEPTH, "GBVL", CONTOUR_FLAT),
-        all_around=False,
-        tail=WELD_JOINT_COUNTS["J2"],
+        adapter, ddoc, "WELDMENT",
+        WeldSymbol(
+            tip=((x0 + x1) / 2.0, (y0 + y1) / 2.0),
+            leader_end=WELD_J2_SYMBOL_XY,
+            tail_dir=-1,
+            glyph=BEVEL_GROOVE,
+            size=WELD_GROOVE_DEPTH,
+            both_sides=True,
+            flush=True,
+            all_around=False,
+            tail=WELD_JOINT_COUNTS["J2"],
+        ),
         label="crossbar joint J2",
     )
     front_edges = scan_view_edges(front, label="weldment elevation")
     web_cut = math.sqrt((BOSS_DIA / 2.0) ** 2 - (WEB_T / 2.0) ** 2)
+    joint = (COLUMN_X - web_cut, (FLANGE_BOT_Y - HALF_H) / 2.0, WEB_OUT_Z)
+    front_edges.exact_line_through(joint, label="rear-west rail end joint J1")
     add_weld_symbol(
-        adapter, front,
-        entity=front_edges.exact_line_through(
-            (COLUMN_X - web_cut, (FLANGE_BOT_Y - HALF_H) / 2.0, WEB_OUT_Z),
-            label="rear-west rail end joint J1",
-        ).edge,
-        interface="IEntity",
-        symbol_xy=WELD_J1_SYMBOL_XY,
-        arrow_side=WeldSide(WELD_FILLET_SIZE, "FILL"),
-        other_side=None,
-        all_around=True,
-        tail=WELD_JOINT_COUNTS["J1"],
+        adapter, ddoc, "WELDMENT",
+        WeldSymbol(
+            tip=sheet(front, *joint, "rear-west rail end joint J1"),
+            leader_end=WELD_J1_SYMBOL_XY,
+            tail_dir=-1,
+            glyph=FILLET,
+            size=WELD_FILLET_SIZE,
+            both_sides=False,
+            flush=False,
+            all_around=True,
+            tail=WELD_JOINT_COUNTS["J1"],
+        ),
         label="rail end joint J1",
     )
 

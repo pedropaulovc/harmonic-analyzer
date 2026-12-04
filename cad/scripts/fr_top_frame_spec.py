@@ -1010,9 +1010,9 @@ WELDMENT_TABLE_HEADER = ("ITEM", "QTY", "DESCRIPTION", "STOCK")
 WELDMENT_ITEMS: tuple[tuple[str, str, str, str], ...] = (
     ("1", "4", "CORNER BOSS", "Ø1-3/4 X 2.00"),
     ("2", "2", "FRONT AND REAR RAIL", "1-1/2 X 2 X 14.75"),
-    ("3", "1", "WEST RAIL", "1-1/2 X 2 X 7.85"),
+    ("3", "1", "SIDE RAIL", "1-1/2 X 2 X 7.85"),
     ("4", "1", "CROSSBAR WITH 4 GUSSETS", "2 X 2-1/2 X 8.25"),
-    ("5", "1", "EAST RAIL WITH HUB", "2 X 2 X 7.85"),
+    ("5", "1", "SIDE RAIL WITH HUB", "2 X 2 X 7.85"),
 )
 # Each joint's AWS A2.4 symbol (owner ruling Q23): J1, a rail's coped end on
 # its boss's barrel, eight places, a 3/16 fillet all around (web, flange,

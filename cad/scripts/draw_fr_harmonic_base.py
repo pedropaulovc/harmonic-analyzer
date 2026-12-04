@@ -74,7 +74,7 @@ from _drawing_sections import create_section_view
 from _drawing_sheets import create_blank_drawing_sheets
 from _drawing_tables import create_view_theoretical_datum, insert_hole_table
 from _drawing_view_display import set_hidden_lines_removed
-from _drawing_weld import CONTOUR_FLAT, WeldSide, add_weld_symbol
+from _drawing_weld import BEVEL_GROOVE, FILLET, WeldSymbol, add_weld_symbol
 from _general_table import add_note_block, anchor_note, insert_general_table
 from _gtol_face_resolve import resolve_faces
 from _hole_callout_thread_class import omit_title_block_thread_class
@@ -1542,15 +1542,18 @@ WELDMENT_BALLOONS: tuple[tuple[str, tuple[float, float, float], tuple[float, flo
 )
 _SW_BALLOON_CIRCULAR = 1  # swBalloonStyle_e.swBS_Circular
 _SW_BALLOON_FIT_2_CHARS = 2  # swBalloonFit_e
+# Each joint symbol's leader end (sheet m), the reference line running
+# _drawing_weld.REFERENCE_LENGTH from it toward its tail (+1 right, -1
+# left).  W1 and W4 right of the underside, their arrows running down-left
+# into the view; W2 over the elevation's west end, its arrow down-right to
+# the plate edge's middle; W3 under the elevation, left of its seam (166.8,
+# 226.4 mm), its arrow running up: a symbol over the seam put its text on
+# the item table (farm runs 20261202T213911849Z, 20261202T215840511Z).
 WELD_W1_SYMBOL_XY = (0.200, 0.200)
 WELD_W4_SYMBOL_XY = (0.200, 0.110)
-WELD_W2_SYMBOL_XY = (0.060, 0.255)
-# Under the elevation, left of its seam (166.8, 226.4 mm), its leader
-# running up and right: the symbol's text hangs right of and under its
-# anchor, so a leader running down from above crosses it (farm run
-# 20261202T213911849Z), and from straight over the seam SolidWorks puts
-# the text 40 mm right, on the item table (20261202T215840511Z).
-WELD_W3_SYMBOL_XY = (0.145, 0.203)
+WELD_W2_SYMBOL_XY = (0.084, 0.255)
+WELD_W3_SYMBOL_XY = (0.169, 0.203)
+WELD_TAIL_DIRS = {"W1": 1, "W4": 1, "W2": -1, "W3": -1}
 WELDMENT_TABLE_TOP_LEFT = (0.240, 0.262)
 WELD_NOTE_XY = (0.240, 0.175)
 
@@ -2063,26 +2066,33 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> None:
             raise RuntimeError(f"weldment item {item}: balloon style refused")
     rebuild_drawing(adapter, label="weldment balloons")
 
+    # Each symbol's arrow lands on the middle of its joint's seam line.
+    ends = {**bottom_lines, **front_lines}
     symbols = (
-        (bottom, "W1 east", WELD_W1_SYMBOL_XY,
-         WeldSide(WELD_W1_GROOVE_DEPTH, "GBVL"), "W1", "deck plate end joint W1"),
-        (bottom, "W4 long rib", WELD_W4_SYMBOL_XY,
-         WeldSide(WELD_FILLET_SIZE, "FILL"), "W4", "rib joint W4"),
-        (front, "W2", WELD_W2_SYMBOL_XY,
-         WeldSide(WELD_GROOVE_DEPTH, "GBVL", CONTOUR_FLAT), "W2", "plate edge joint W2"),
-        (front, "W3 east", WELD_W3_SYMBOL_XY,
-         WeldSide(WELD_GROOVE_DEPTH, "GBVL", CONTOUR_FLAT), "W3", "wall end joint W3"),
+        ("W1 east", WELD_W1_SYMBOL_XY, BEVEL_GROOVE, WELD_W1_GROOVE_DEPTH, False,
+         "W1", "deck plate end joint W1"),
+        ("W4 long rib", WELD_W4_SYMBOL_XY, FILLET, WELD_FILLET_SIZE, False,
+         "W4", "rib joint W4"),
+        ("W2", WELD_W2_SYMBOL_XY, BEVEL_GROOVE, WELD_GROOVE_DEPTH, True,
+         "W2", "plate edge joint W2"),
+        ("W3 east", WELD_W3_SYMBOL_XY, BEVEL_GROOVE, WELD_GROOVE_DEPTH, True,
+         "W3", "wall end joint W3"),
     )
-    for view, seam, symbol_xy, arrow_side, joint, label in symbols:
+    for seam, leader_end, glyph, size, flush, joint, label in symbols:
+        (x0, y0), (x1, y1) = ends[seam]
         add_weld_symbol(
-            adapter, view,
-            entity=seams[seam].segment,
-            interface="ISketchSegment",
-            symbol_xy=symbol_xy,
-            arrow_side=arrow_side,
-            other_side=None,
-            all_around=False,
-            tail=WELD_JOINT_COUNTS[joint],
+            adapter, ddoc, SHEET_NAMES[5],
+            WeldSymbol(
+                tip=((x0 + x1) / 2.0, (y0 + y1) / 2.0),
+                leader_end=leader_end,
+                tail_dir=WELD_TAIL_DIRS[joint],
+                glyph=glyph,
+                size=size,
+                both_sides=False,
+                flush=flush,
+                all_around=False,
+                tail=WELD_JOINT_COUNTS[joint],
+            ),
             label=label,
         )
 
