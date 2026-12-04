@@ -106,3 +106,55 @@ cite = [
   "Owner (Pedro) 2026-12-03, Shars Order #200094004: ordered https://www.shars.com/1-2-precision-r8-end-mill-tool-holder",
   "Shars 202-5303 product page (read live 2026-12-03): 1/2 in Precision R8 End Mill Tool Holder, $30.65, in stock, R8 shank, 1/2 in bore, H7 bore tolerance, 40-45 HRC alloy steel, 7/16-20 UNF drawbar",
 ]
+
+# --- Frame weldments' cross-screw holes (MHA-FR-01, MHA-FR-02) -------------
+# Each welded frame stands on its long edge on the PM-30MV for its four
+# cross-screw holes; the drill chuck on its arbor (3.74 in below the nose)
+# plus a #21 jobber passes the 17.0 in nose height, so the drills ride in an
+# ER16 collet chuck 1.49 in below the nose (#3891, option A' sent to the
+# owner 2026-12-04). Not owned: to buy.
+[holders.er16-collet-chuck-r8]
+name = "R8 shank ER16 collet chuck, 1.49 in projection from the spindle nose (TMX 8-500-1608)"
+kind = "collet_chuck"
+make = "TMX (Toolmex)"
+sku = "8-500-1608"
+source = "https://www.supplytoolsco.com/product/clearance-tmx-er-16-r8-shank-collet-chuck-27884"
+purchase = "$68.66 (read live 2026-12-04)"
+status = "to_order"
+projection_in = 1.49
+nose_dia_in = 1.26
+drawbar = "7/16-20"
+note = "Not owned: to buy. Holds the frame weldments' cross-screw drills (#21 and #5) with each frame on its long edge, inside the PM-30MV's 17.0 in nose height."
+cite = ["Supply Tools Co., Clearance TMX ER-16 R8 shank collet chuck (read 2026-12-04): R8 shank, ER16, nose Ø1.26, projection from nose 1.49 in, 7/16-20 drawbar, $68.66"]
+
+[holders.er16-collet-4-5mm]
+name = "ER16 collet, 4.5 mm (grips .1382-.1772 in), MariTool .177-ER16-4.5mm"
+kind = "collet"
+make = "MariTool"
+sku = ".177-ER16-4.5mm"
+source = "https://www.maritool.com/Collets-And-Sleeves-ER-Collets-ER16-Collets/c21_56_61/p23713/ER16-COLLET-4.5mm/product_info.html"
+purchase = "$20.30 (read live 2026-12-04)"
+status = "to_order"
+note = "Not owned: to buy. Holds the #21 (.1590) drill in the ER16 collet chuck."
+cite = ["MariTool ER16 collet 4.5mm (read 2026-12-04): grip range .1772-.1382 in, $20.30"]
+
+[holders.er16-collet-5-5mm]
+name = "ER16 collet, 5.5 mm (grips .1772-.2165 in), MariTool"
+kind = "collet"
+make = "MariTool"
+source = "https://www.maritool.com/Collets-And-Sleeves-ER-Collets-ER16-Collets/c21_56_61/"
+purchase = "about $20.30, the 4.5 mm collet's price (read live 2026-12-04)"
+status = "to_order"
+note = "Not owned: to buy. Holds the #5 (.2055) stub drill in the ER16 collet chuck. Same series as holders.er16-collet-4-5mm, the next size up (ER16 collets close .039 in)."
+cite = ["MariTool ER16 collets (read 2026-12-04): each size grips a .039 in range; the 4.5 mm reads .1382-.1772, so 5.5 mm reads .1772-.2165"]
+
+[holders.er16-collet-wrench]
+name = "ER16 collet wrench for hex ER16 nuts, 25 mm across flats (MariTool ER16-WRENCH)"
+kind = "wrench"
+make = "MariTool"
+sku = "ER16-WRENCH"
+source = "https://www.maritool.com/p475/ER16-Collet-Wrench/product_info.html"
+purchase = "$14.55 (read live 2026-12-04)"
+status = "to_order"
+note = "Not owned: to buy. Tightens the ER16 collet chuck's nut; check the chuck's nut is the hex style on receipt."
+cite = ["MariTool ER16 collet wrench (read 2026-12-04): hex ER16 nuts, 25 mm flats, $14.55"]
