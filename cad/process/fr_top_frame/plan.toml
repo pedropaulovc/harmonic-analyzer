@@ -309,9 +309,17 @@ id = "angle-plate"
 name = "4 in angle plate"
 ref = "angle-plate-4"
 [[tools]]
-id = "c-clamps"
-name = "C-clamps, 3 in, two"
-ref = "c-clamps-3"
+id = "c-clamps-6"
+name = "C-clamps, 6 in, four"
+ref = "c-clamps-6"
+[[tools]]
+id = "c-clamps-4"
+name = "C-clamps, 4 in, two"
+ref = "c-clamps-4"
+[[tools]]
+id = "uprights"
+name = "Setup uprights, 1 × 2 × 11 1018"
+ref = "upright-1x2"
 [[tools]]
 id = "rule"
 name = "48 in steel rule"
@@ -1493,23 +1501,23 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Angle plate: the cross holes, frame on edge (files 21, 22)"
-uses = ["probe", "er16", "er16-4-5", "er16-5-5", "er16-wrench", "angle-plate", "c-clamps", "pin-gauges"]
+uses = ["probe", "er16", "er16-4-5", "er16-5-5", "er16-wrench", "angle-plate", "uprights", "c-clamps-6", "c-clamps-4", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 4 in angle plates on the table, one behind each side rail (centred X ±7.756), their upright faces in line along X toward you, each bolted down with two T-slot studs through its foot. The frame on edge, rear bosses up, its top face flat against both uprights. A plug (Setup 1) in each down socket from A, 1.50 out, each plug resting on a 1-2-3 block lying flat (1 in up) clear of the boss: the down sockets' axis stands 1.50 above the table and the bosses hang clear of it. A step clamp over each plug, pressing it onto its block, from a T-slot stud beside the block. A C-clamp over each upright and the side rail in front of it. Each up boss stands straight above its plate on its side rail. Then turned end for end, the top face kept on the plates, for file 22."
+holding = "Two 4 in angle plates on the table, one behind each side rail (centred X ±7.756), their upright faces in line along X toward you, each bolted down with two T-slot studs through its foot. Against each plate's upright, an 11 in upright (1 × 2 1018) standing on end on the table, on edge: its 2 in along Y, 1 in along X, centred X ±7.10 (.66 inboard of the bosses' axes). The frame on edge, rear bosses up, its four boss tops (.18 proud of the top face) against the uprights' front edges. A plug (Setup 1) in each down socket from A, 1.50 out, each plug resting on a 1-2-3 block lying flat (1 in up) clear of the boss: the down sockets' axis stands 1.50 above the table and the bosses hang clear of it. A step clamp over each plug, pressing it onto its block, from a T-slot stud beside the block. On each side, three C-clamps, screws along Y, .81 inboard of the bosses' axis (X ±6.95): a 6 in over the plate's upright and the upright's front edge, 3.5 up; a 6 in over the plate's upright, the upright and the down boss on its axis (1.50 up), its frame up over the lower rail, its pad inboard of the plug; so the upright's foot is held to the bolted-down plate and cannot pivot; a 4 in over the upright's top and the up boss on its axis, lying flat, its frame round the boss's outboard side: each cut is .9 above it. Each upright, taken as a cantilever the full 10.3 in from the table to its top clamp, bends about its strong axis (the 2 in deep, along Y) under the cut's push toward the plate: about 53,000 lb/in, .0004 at 20 lbf; a push along X bends it about its weak axis: about 13,000 lb/in, .0015 at 20 lbf for one upright alone, the up rail sharing it with the other. Then turned end for end, the boss tops kept on the uprights, for file 22."
 datum = "fr-top-frame-21 and -22. `G54` X0 midway between the up sockets, Z0 their axis (both from a .250 pin in the up E hole); Y0 .8985 below the boss tops (the frame's mid-plane)."
-diagram = { file = "diagrams/cross.svg", alt = "Files 21 and 22, to scale: section on the left bosses' axes, looking along X: the left angle plate on +Y bolted down by its T-slot stud, the frame's top face against it under a C-clamp; the down socket's plug on its 1-2-3 block under a step clamp; the up boss at the top with the 5/16 in end mill at the counterbore's floor." }
+diagram = { file = "diagrams/cross.svg", alt = "Files 21 and 22, to scale: section through the left bosses, looking along X: the left angle plate on +Y bolted down by its T-slot stud, the 1 × 2 upright on edge between it and the bosses' tops, the 6 in C-clamps over plate, upright and down boss, the 4 in C-clamp over the upright's top and the up boss; the down socket's plug on its 1-2-3 block under a step clamp; the up boss at the top with the 5/16 in end mill at the counterbore's floor." }
 envelope = { x_span_mm = ["{{process.frame_x_mm}}", 7.9375], y_span_mm = [50.8, 7.9375], work_top_mm = ["{{process.frame_on_edge_mm}}"], deepest_cut_mm = ["{{process.cross_deepest_mm}}"], longest_tool_mm = ["{{process.er16_projection_mm}}", "{{process.tap21_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.cbore_projection_mm}}"] }
 vise_hold = "other"
 # The side rail stands up from the down boss, held on the plugs 1.50 up
-# (the boss's bottom .615 up); the angle plate's clamps hold it at most
-# 4 in up; the up boss is cut above them.
-beam = { axis = "z", hold = "cantilever", extent_mm = [15.621, 284.607], clamp_mm = [15.621, 101.6], section_mm = { x = 34.29, y = 36.4998 } }
+# (the boss's bottom .615 up); the uprights' clamps hold the down boss
+# and the up boss on its axis, 10.3 in up.
+beam = { axis = "z", hold = "cantilever", extent_mm = [15.621, 284.607], clamp_mm = [15.621, 262.0], section_mm = { x = 34.29, y = 36.4998 } }
 
 [[setups.operations]]
 instruction = "`G54` on a .250 pin in the up E hole: X0 Z0 on the up sockets; Y0 off the left up boss's top (3D probe)."
-instruction_detailed = "The .250 pin gauge into the up E hole from A, pushed to the plate. 3D probe, ball by eye on the pin's crest, then .125 lower and .30 off A: touch the pin's left side toward +X, `G10 L20 P1 X0`; raise over it, cross, touch its right side toward −X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre). Ball on the pin's crest: `G10 L20 P1 Z-.7359` (rear E hole −.8609 below the sockets' axis + pin radius .1250). Pull the pin. Ball at X-7.7560 Z.7000, .10 off the left up boss's top: touch it toward −Y, `G10 L20 P1 Y.9534` (boss top .8985 + probe radius .0549)."
+instruction_detailed = "The .250 pin gauge into the up E hole from A, .60 left out of A. 3D probe, ball by eye on the pin's crest, then .125 lower and .30 off A: touch the pin's left side toward +X, `G10 L20 P1 X0`; raise over it, cross, touch its right side toward −X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre). Ball on the pin's crest: `G10 L20 P1 Z-.7359` (rear E hole −.8609 below the sockets' axis + pin radius .1250). Pull the pin. Ball at X-7.7560 Z.7000, .10 off the left up boss's top: touch it toward −Y, `G10 L20 P1 Y.9534` (boss top .8985 + probe radius .0549)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1566,8 +1574,8 @@ hole_depth_mm = 20.8
 peck = { step_mm = 4.0, retract = "full" }
 
 [[setups.operations]]
-instruction = "Unclamp; turn the frame end for end, its top face kept on the plate: front bosses up, the plugs in the rear (now down) sockets on their blocks; clamp. `G54` as Op 850 on the front E hole, its centre now X.5906."
-instruction_detailed = "Unclamp; turn the frame end for end, top face kept on the plate, front bosses up, the plugs in the rear (now down) sockets on their blocks; clamp. The .250 pin into the up E hole from A, to the plate; 3D probe its sides as before: `G10 L20 P1 X0`, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; `G10 L20 P1 X.5906` (E hole +.5906 from the pattern's centre). Pin crest: `G10 L20 P1 Z-.7290` (front E hole −.8540 below the axis + pin radius .1250). Pull the pin. Ball at X-7.7560 Z.7000 off the left up boss's top, toward −Y: `G10 L20 P1 Y.9534` (boss top .8985 + probe radius .0549)."
+instruction = "Unclamp; turn the frame end for end, its top face kept on the uprights: front bosses up, the plugs in the rear (now down) sockets on their blocks; clamp as before. `G54` as Op 850 on the front E hole, its centre now X.5906."
+instruction_detailed = "Unclamp; turn the frame end for end, top face kept on the uprights, front bosses up, the plugs in the rear (now down) sockets on their blocks; clamp as before. The .250 pin into the up E hole from A, .60 left out of A; 3D probe its sides as before: `G10 L20 P1 X0`, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; `G10 L20 P1 X.5906` (E hole +.5906 from the pattern's centre). Pin crest: `G10 L20 P1 Z-.7290` (front E hole −.8540 below the axis + pin radius .1250). Pull the pin. Ball at X-7.7560 Z.7000 off the left up boss's top, toward −Y: `G10 L20 P1 Y.9534` (boss top .8985 + probe radius .0549)."
 
 [[setups.operations]]
 speed_kind = "spindle"
