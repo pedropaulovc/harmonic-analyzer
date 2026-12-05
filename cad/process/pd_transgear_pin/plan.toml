@@ -101,9 +101,9 @@
 # (cad/scripts/_live_centre.py), checked against each tool's width and edge
 # by cad/scripts/test_pd_transgear_pin_process.py: the journal's and the
 # tail's passes start inside the stub, short of the centre's nose; the
-# sharp-nose tool's touch on the stub's end clears it; the head, the dome's
-# steps and both cuts work over the bar. Only the AR's touch on the faced
-# end (Op 60) would reach the nose, so it is made with the quill drawn back.
+# head, the dome's steps and both cuts work over the bar. The touches on
+# the faced end are made with the quill drawn back: the AR's (Op 60) would
+# reach the nose, and the sharp-nose tool's (Op 100) follows suit.
 #
 # The domes (owner ruling 2026-11-23, tool audit Q5, option D: "buy the
 # LittleMachineShop 'Ball and Radius Turning Tool, Small' (SKU 2569, $124.95;
