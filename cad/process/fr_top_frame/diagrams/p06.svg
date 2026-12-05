@@ -20,6 +20,13 @@
   <line class="leader" x1="40.0" y1="360.0" x2="137.9" y2="280.8"/>
   <circle class="leader-dot" cx="137.9" cy="280.8" r="2.0"/>
   <text class="label" x="40.0" y="372.0">parallels; Z0 their top</text>
-  <text class="label" x="464.3" y="364.0" text-anchor="end">W on the fixed jaw (Y0)</text>
-  <text class="label" x="125.1" y="80.2">E</text>
+  <line class="leader" x1="40.0" y1="120.0" x2="137.9" y2="211.4"/>
+  <circle class="leader-dot" cx="137.9" cy="211.4" r="2.0"/>
+  <text class="label" x="40.0" y="116.0">E</text>
+  <line class="leader" x1="560.0" y1="120.0" x2="345.9" y2="211.4"/>
+  <circle class="leader-dot" cx="345.9" cy="211.4" r="2.0"/>
+  <text class="label" x="560.0" y="116.0">W, on the fixed jaw</text>
+  <line class="leader" x1="560.0" y1="200.0" x2="429.1" y2="204.0"/>
+  <circle class="leader-dot" cx="429.1" cy="204.0" r="2.0"/>
+  <text class="label" x="560.0" y="196.0">fixed jaw, Y0</text>
 </svg>

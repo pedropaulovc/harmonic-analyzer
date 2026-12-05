@@ -18,5 +18,8 @@
   <line class="leader" x1="40.0" y1="300.0" x2="299.4" y2="265.4"/>
   <circle class="leader-dot" cx="299.4" cy="265.4" r="2.0"/>
   <text class="label" x="40.0" y="312.0">vise jaws</text>
+  <rect class="hidden" x="131.4" y="150.0" width="243.8" height="7.6" fill="none"/>
+  <rect class="hidden" x="131.4" y="233.8" width="243.8" height="7.6" fill="none"/>
   <text class="label" x="40.0" y="50.0">X0 the rail's middle; the far end on a jack screw (off the picture, to the left)</text>
+  <text class="label" x="40.0" y="70.0">The rail top down, its flange on 1/2 parallels (dashed) along both jaws</text>
 </svg>
