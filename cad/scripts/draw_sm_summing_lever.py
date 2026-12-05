@@ -54,7 +54,6 @@ from _drawing_common import (
     rebuild_drawing,
     stamp_drawing_summary,
 )
-from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import (
     assert_imported_precision,
     offset_dimension_text,
@@ -2556,7 +2555,10 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (top, iso):
         _hidden_lines_removed_without_greyed_pass(view)
 
-    front_annotations = curate_view_dimensions(
+    # The hidden PlateTopReference owns VIEW G's crest above C: the
+    # hidden-owner curate shows it in this view, as the plan's shows the
+    # cylinder reference.
+    front_annotations = curate_hidden_dimensions(
         adapter,
         front,
         keep=FRONT_KEEP,
