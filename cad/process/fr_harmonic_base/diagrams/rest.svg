@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 22 px/in: the frame from the front on its underside on the bench, nothing clamped to it. -->
+  <rect class="paper" x="0" y="0" width="900" height="300"/>
+  <text class="title" x="16" y="18">Setup 11: the roughed frame standing free overnight (to scale, 22 px/in)</text>
+  <rect class="fixture-plate" x="186.0" y="200.0" width="528.0" height="11.0"/>
+  <rect class="part-kept" x="251.6" y="188.6" width="396.9" height="11.4"/>
+  <rect class="part-kept" x="257.1" y="158.2" width="385.9" height="30.4"/>
+  <rect class="part-kept" x="305.2" y="155.6" width="289.5" height="2.6"/>
+  <text class="label" x="450.0" y="134.0" text-anchor="middle">unclamped, at room temperature, until the next day</text>
+</svg>
