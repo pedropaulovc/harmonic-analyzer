@@ -16,6 +16,7 @@ import tomllib
 
 import pytest
 
+import _live_centre_tools as centre_tools
 import _process_plans
 import dt_crank_handle_spec as spec
 import export_features
@@ -112,3 +113,23 @@ def test_the_dead_centre_seats_in_the_hole_clear_of_the_counterbore_wall() -> No
     hole = FEATURES["pivot_bore"]["dia"][1]
     cone_at_mouth = hole + 2.0 * DEPTH[1] * math.tan(math.radians(30.0))
     assert cone_at_mouth < FEATURES["counterbore"]["dia"][0]
+
+
+def test_the_live_centre_would_meet_the_turning_so_the_dead_centre_stays() -> None:
+    # The live centre of record (fixtures.live-centre-mt3), its point in the
+    # hole's mouth on the floor. Its point fits: at the deepest counterbore's
+    # mouth it is inside the smallest counterbore's wall.
+    hole = FEATURES["pivot_bore"]["dia"]
+    point = centre_tools.CENTRE.radius_at(DEPTH[1] / IN, hole[1] / IN)
+    assert 2.0 * point < FEATURES["counterbore"]["dia"][0] / IN
+    # Its nose stands just past the butt end: Op 100's passes from the butt
+    # end (the sharp-nose tool's point on it, D past the floor, at the
+    # turned round's radius) would reach it, at the most room any drilled
+    # hole and counterbore depth leave. The profile's bands, smaller, reach
+    # it further.
+    room = max(
+        centre_tools.room_in(centre_tools.SHARP_NOSE, depth / IN, P["rough_dia_in"] / 2, dia / IN)
+        for depth in DEPTH
+        for dia in hole
+    )
+    assert room < centre_tools.ROOM_IN

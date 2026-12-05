@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø1/2 rod (process.stock_dia_in) 2.935 out of the jaw fronts (process.stickout_in), Z0 the tip; the head Ø.420 (process.head_aim_dia_mm), the shoulder Ø.172 (process.shoulder_aim_dia_mm) to the under-head face at Z-2.515 (process.under_head_z_in), the #4-40 blank Ø.1085 (process.thread_aim_dia_mm) to the seat at Z-.380 (process.seat_z_in), the part-off at Z-2.635 (process.part_off_z_in), the head's diameter turned on .10 past it. The 3-jaw's body and jaws are schematic; the dead centre schematic in the tip; the P1 blade (1/16 wide, cutoff-blade-p1) to scale across. Hatched: the first plunge (to Ø.094) and the second (to Ø.070). -->
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø1/2 rod (process.stock_dia_in) 2.935 out of the jaw fronts (process.stickout_in), Z0 the tip; the head Ø.420 (process.head_aim_dia_mm), the shoulder Ø.172 (process.shoulder_aim_dia_mm) to the under-head face at Z-2.515 (process.under_head_z_in), the #4-40 blank Ø.1085 (process.thread_aim_dia_mm) to the seat at Z-.380 (process.seat_z_in), the part-off at Z-2.635 (process.part_off_z_in), the head's diameter turned on .10 past it. The 3-jaw's body and jaws are schematic; the live centre in the tip, from fixtures.live-centre-mt3: its 60° point seated in the Ø.07 mouth (process.centre_mouth_in), its nose just past the picture's edge; the P1 blade (1/16 wide, cutoff-blade-p1) to scale across. Hatched: the first plunge (to Ø.094) and the second (to Ø.070). -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
   <text class="title" x="20" y="22">Setup 2, Op 220: the blade's second plunge, .0275 toward the tip, to the Ø.070 relief floor (to scale, 200 px/in)</text>
   <path class="part-rest" d="M40 140.00L143.00 140.00L143.00 240.00L40 240.00L37 223.33L40 206.67L37 190.00L40 173.33L37 156.67Z"/>
@@ -15,7 +15,7 @@
   <rect class="part-removed" x="614.00" y="199.40" width="12.50" height="1.45"/>
   <rect class="part-removed" x="619.50" y="179.15" width="12.50" height="3.85"/>
   <rect class="part-removed" x="619.50" y="197.00" width="12.50" height="3.85"/>
-  <path class="clamp" d="M684 190L725.57 166L750 166L750 214L725.57 214Z"/>
+  <polygon class="clamp" points="677.9,190.0 759.3,143.0 759.3,88.0 760.0,88.0 760.0,292.0 759.3,292.0 759.3,237.0"/>
   <path class="cutter" d="M619.50 375L619.50 197.00L632.00 197.00L632.00 375L625.75 372Z"/>
   <line class="arrow" x1="598.00" y1="365" x2="598.00" y2="325"/>
   <line class="datum" x1="690.0" y1="60" x2="690.0" y2="96"/>

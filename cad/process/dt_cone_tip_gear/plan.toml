@@ -30,7 +30,7 @@
 #   the plunge) and ends; the head is indexed by its direct plate, 4 holes a
 #   space. Spaces 1 and 4 (opposite) are cut first, .004 shallow on purpose;
 #   the Ø.047 over-pins size read across them sets the depth.
-# - Setup 4, lathe: the bar end back in the 3-jaw, the dead centre in the
+# - Setup 4, lathe: the bar end back in the 3-jaw, the live centre in the
 #   tail end; the P1 blade cuts into the bar at the spigot's end down to a
 #   Ø.040 core, which carries the gear to the bench.
 # - Setup 5, bench: the core and the tail stub sawn through with the junior
@@ -65,7 +65,7 @@
 #   so prechips' deflection screen models each step on the 5/8 bar behind
 #   it. Setup 3's head 3-jaw grips 1.23 of the bar end behind its jaw faces,
 #   the head's tailstock centre in the tail end; Setup 4 the same, the
-#   lathe's dead centre in it. Setup 5's bench vise grips the bar by .75 and
+#   lathe's live centre in it. Setup 5's bench vise grips the bar by .75 and
 #   the tail stub by .25 (6.4 mm, over vise_grip_min_mm 6.0).
 # - Torque through the stems. C67500: shear yield about 26 ksi, tensile
 #   yield 45 ksi. The stems' least Ø.0602 yield in torsion at
@@ -78,10 +78,12 @@
 #   this plan holds a slender section to. So no lathe cut turns the gear by
 #   a stem: Setup 2 cuts each step with the uncut bar behind it; Setup 4's
 #   blade cuts only into the bar at the spigot's end, its torque straight
-#   from the jaws through the Ø.625, and the stems carry only the dead
-#   centre's drag (snug and greased: about 5 lbf along the axis, 10 lbf on
-#   the 60° cone, μ .15 at its mean radius .03: .045 in·lbf, 25x on the
-#   stems, 3.1x on the core at its least Ø.030). The core and the tail stub
+#   from the jaws through the Ø.625, and the stems carry only the live
+#   centre's drag. Its point turns with the work on its bearings, so the
+#   drag is under a snug, greased dead centre's (about 5 lbf along the
+#   axis, 10 lbf on the 60° cone, μ .15 at its mean radius .03: .045
+#   in·lbf), which the stems would carry 25x and the core at its least
+#   Ø.030 3.1x. The core and the tail stub
 #   are sawn at the bench (Setup 5) with the bar or the stub in the vise, so
 #   the saw's push goes to the vise without passing through a stem; the gear
 #   is only steadied by a fingertip. Filing an end (Op 210), the gear is
@@ -119,6 +121,12 @@
 #   (Op 80), leaves (Setup 3), probe (Op 110), zero (Op 130), pins (Op 150),
 #   index (Op 170), part (Setup 4, Op 180), saw-core (Op 190), saw-stub
 #   (Op 200), finish (Setup 5).
+#
+# Setup 4 runs on the MT3 live centre. Tail-end clearance comes from the Z
+# Tools ZLC L03002-MT3's published sizes in fixtures.live-centre-mt3
+# (cad/scripts/_live_centre.py), checked against the blade's width by
+# cad/scripts/test_dt_cone_tip_gear_process.py: its only cut is into the
+# bar at the spigot's end, the whole gear between it and the centre.
 title = "Cone Tip Gear"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -168,11 +176,13 @@ z_pivot_end_in = 0.3
 z_north_in = 0.55
 z_south_in = 0.8434
 z_spigot_end_in = 1.6034
-# The tail stub: Ø.110 carries the No. 1 centre's Ø.07 countersink with a
-# .02 rim; it is sawn off at the bench (Setup 5), held in the vise by the
-# .25 of it below the saw.
+# The tail stub: Ø.110 carries the No. 1 centre's countersink (its mouth
+# below) with a .02 rim; it is sawn off at the bench (Setup 5), held in the
+# vise by the .25 of it below the saw.
 tail_stub_dia_in = 0.11
 tail_stub_dia_mm = 2.794
+# The No. 1 centre hole's mouth (Op 30), the live centre's seat in Setup 4.
+centre_mouth_in = 0.07
 # The leaves' aim, mid-band; roughed to .1732 first.
 leaves_aim_in = 0.1692
 leaves_aim_mm = 4.2977
@@ -245,7 +255,7 @@ cutter_feed_in_min = 0.44
 # Setup 4: the blade's width (tools.cutoff-blade-p1), miked in Op 180.
 blade_width_in = 0.0625
 # Setup 4: the blade cuts only into the bar at the spigot's end, down to a
-# core, its torque straight from the jaws; the dead centre in the tail end
+# core, its torque straight from the jaws; the live centre in the tail end
 # carries the gear's other end. The core carries the gear to the bench,
 # where it is sawn through (header, torque through the stems).
 core_in = 0.04
@@ -296,9 +306,9 @@ name = "No. 1 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
-id = "dead-centre"
-name = "MT3 dead centre"
-ref = "dead-centre-mt3"
+id = "live-centre"
+name = "MT3 live centre"
+ref = "live-centre-mt3"
 
 [[tools]]
 id = "sharp-nose"
@@ -405,8 +415,8 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "Centre-drill the end with the No. 1 centre drill from the tailstock chuck, to about Ø.07 across the countersink: inside the tail stub's Ø{{process.tail_stub_dia_in:.3dot}}. The head's tailstock centre runs in it in Setup 3."
-diagram = { file = "diagrams/centre.svg", alt = "To scale: the No. 1 centre drill in the tailstock chuck, its countersink in the faced end about Ø.07 across." }
+instruction = "Centre-drill the end with the No. 1 centre drill from the tailstock chuck, to about Ø{{process.centre_mouth_in:.2dot}} across the countersink: inside the tail stub's Ø{{process.tail_stub_dia_in:.3dot}}. The centres of Setups 3 and 4 run in it."
+diagram = { file = "diagrams/centre.svg", alt = "To scale: the No. 1 centre drill in the tailstock chuck, its countersink in the faced end about Ø{{process.centre_mouth_in:.2dot}} across." }
 settings = "lathe-centre-c675"
 cut_diameter_mm = 1.19
 load_diameter_mm = "{{process.bar_dia_mm}}"
@@ -589,13 +599,13 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_over_pins_band_mm
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe: the core at the spigot's end"
-uses = ["dead-centre", "feelers"]
+uses = ["live-centre", "feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the piece's bar end, the jaw fronts {{process.s2_out_in:.2dot}} from the tail end as in Setup 2 (the bar's face .15 out); the dead centre in the tail end's centre hole, a dab of {{fluid.centre}} on it, snug and no more."
+holding = "3-jaw on the piece's bar end, the jaw fronts {{process.s2_out_in:.2dot}} from the tail end as in Setup 2 (the bar's face .15 out); the MT3 live centre in the tail end's centre hole, the quill snug and locked."
 datum = "Z0 (carriage DRO) the bar's face, the spigot's end: set from the blade's chuck-side face in Op 180."
-diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the dead centre in the tail stub; the blade's tailstock-side face at Z0, the bar's face, plunged into the bar until a Ø{{process.core_in:.3dot}} core is left; the bar end in the 3-jaw." }
+diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the live centre in the tail stub; the blade's tailstock-side face at Z0, the bar's face, plunged into the bar until a Ø{{process.core_in:.3dot}} core is left; the bar end in the 3-jaw." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.stem_aim_mm}}", support = "tailstock" }
 
 [[setups.operations]]

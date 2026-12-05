@@ -38,6 +38,16 @@
 # the end work, all of it axial or light; every turning cut after is on the
 # dead centre.
 #
+# Setup 2 keeps the MT3 dead centre: the live centre does not fit here.
+# Its sizes come from the Z Tools ZLC L03002-MT3's published sizes in
+# fixtures.live-centre-mt3 (cad/scripts/_live_centre.py), checked by
+# cad/scripts/test_dt_crank_handle_process.py. Its point would fit: seated
+# in the 3/16 hole's mouth on the counterbore's floor, it stays inside the
+# counterbore's wall. Its nose would not: it starts just past the butt end,
+# wider than the butt, so the sharp-nose tool's passes from the butt end
+# (Ops 100-110) would reach it, and the file on the butt's rim (Op 120)
+# would meet it.
+#
 # Speeds: oak has no prechips material, so every lathe op states its rpm.
 # Turning: Dale Nish's rule (rpm x diameter in inches between 6,000 and
 # 9,000; "Selecting a Safe Lathe Speed", Hill Country Turners,

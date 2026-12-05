@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
-  <!-- As Setup 5's picture. The P1 blade (1/16 = 6.35 px wide, its height to a break) with its tailstock-side face at Z-2.622 (slug_part_z_in), fed in to about Ø.10, the dead centre in. -->
+  <!-- As Setup 5's picture. The P1 blade (1/16 = 6.35 px wide, its height to a break) with its tailstock-side face at Z-2.622 (slug_part_z_in), fed in to about Ø.10, the live centre in (from fixtures.live-centre-mt3: its 60° point seated in the Ø.08 mouth, process.centre_mouth_in, the cone to the point's base, the nose, then the bearing body, running off the picture's edge). -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
   <text class="title" x="20" y="22">Op 510: part the slug off, the blade's tailstock-side face at Z-{{process.slug_part_z_in:.3f}} (4 px/mm)</text>
   <line class="centre-line" x1="20" y1="150" x2="740" y2="150"/>
@@ -12,7 +12,7 @@
   <rect class="part-kept" x="357.44" y="127.78" width="162.56" height="44.45"/>
   <rect class="part-kept" x="341.69" y="115" width="15.75" height="70"/>
   <rect class="part-kept" x="240.6" y="130.95" width="101.09" height="38.1"/>
-  <path class="fixture-support" d="M520 150L544.25 136L580 136L577 143L580 150L577 157L580 164L544.25 164Z"/>
+  <polygon class="fixture-support" points="513.0,150.0 554.3,126.1 554.3,98.2 688.7,98.2 688.7,45.9 760.0,45.9 760.0,254.1 688.7,254.1 688.7,201.8 554.3,201.8 554.3,173.9"/>
   <path class="cutter" d="M247.25 290.8L247.25 155.08L253.6 155.08L253.6 290.8L250.43 287.8Z"/>
   <line class="arrow" x1="269.6" y1="258" x2="269.6" y2="228"/>
   <text class="label" x="330" y="270">P1 blade, tailstock-side face at Z-{{process.slug_part_z_in:.3dot}};</text>

@@ -23,6 +23,7 @@ import pytest
 
 import _cam_programs
 import _gcode
+import _live_centre_tools as centre_tools
 import _process_plans
 import cam_nc
 import dt_cone_tip_gear_spec as spec
@@ -277,7 +278,8 @@ def test_no_lathe_cut_turns_the_gear_by_a_stem() -> None:
     # under 3x, so the stub is sawn at the bench.
     assert t_yield / (f_cut * P["tail_stub_dia_in"] / 2) < 3
     # Setup 4's only cut is into the bar, its torque from the jaws; the stems
-    # carry the dead centre's drag (10 lbf on the cone, μ .15, radius .03).
+    # carry the live centre's drag, under a snug, greased dead centre's
+    # (10 lbf on the cone, μ .15, radius .03), the bound checked here.
     lathe4 = PLAN["setups"][3]
     assert lathe4["machine_ref"] == "pm-1127vf-lb"
     cuts = [op for op in lathe4["operations"] if op.get("tool") == "part"]
@@ -288,3 +290,13 @@ def test_no_lathe_cut_turns_the_gear_by_a_stem() -> None:
     # The tail stub and the core are sawn in the bench vise.
     bench = PLAN["setups"][4]
     assert [op.get("tool") for op in bench["operations"]][:2] == ["hacksaw", "hacksaw"]
+
+
+def test_setup_4s_cut_keeps_the_live_centre() -> None:
+    # The live centre of record (fixtures.live-centre-mt3) in the tail end:
+    # the blade's tailstock-side face on the bar's face, the whole gear
+    # between it and the centre.
+    width = P["blade_width_in"]
+    point = -P["z_spigot_end_in"] - width
+    room = centre_tools.room_in(centre_tools.BLADE, point, P["core_min_in"] / 2, P["centre_mouth_in"])
+    assert room >= centre_tools.ROOM_IN
