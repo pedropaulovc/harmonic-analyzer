@@ -218,6 +218,10 @@ FLAT_OFFSET_MM = 0.5
 # left round, R.125 in plan view); the sides cut .02 in under the stub.
 STUB_JAW_GAP_MM = 1 / 16 * IN
 STUB_UNDER_MM = 0.02 * IN
+# The ridge's R.004 crown stands 0-.0007 in under the sharp ridge the
+# drawing dimensions (R(1/sin 57.6° - 1), the flanks 122.4° to the sides):
+# Op 370 and Op 390 take half, .0004 in.
+CROWN_IN = 0.0004
 # The ball's stepover down each flank.
 FLANK_STEP_MM = 0.25
 
@@ -252,16 +256,6 @@ def _resolve(plan: dict[str, Any], value: Any, what: str) -> float:
 def _cut(plan: dict[str, Any], name: str, key: str) -> float:
     """Field ``key`` of the plan's milling cut ``name``."""
     return _resolve(plan, _op_with_cut(plan, name)[1][key], f"'{name}' {key}")
-
-
-def _speed(plan: dict[str, Any], name: str) -> tuple[float, float]:
-    """(rpm, mm/min) the drill cut ``name`` states; its operation prints the
-    same rpm (the operator sets it at the tool change)."""
-    op = _op_with_cut(plan, name)[0]
-    rpm, feed = _cut(plan, name, "rpm"), _cut(plan, name, "feed_mm_min")
-    if float(op["rpm"]) != rpm:
-        raise ValueError(f"'{name}' rpm {rpm:g} is not its operation's {op['rpm']}")
-    return rpm, feed
 
 
 def _setting(
@@ -1466,6 +1460,29 @@ def context(
     _agree(plan, "faced_thickness_mm", 2 * top)
     slot_floor = -(top - g["slot_floor"])
     _agree(plan, "slot_floor_below_top_mm", -slot_floor)
+    # Op 150's probe touches: each slot's floor at its middle, and datum C
+    # (the plate's top) beside it, on the plate between the cylinder's ring
+    # fillet and the spring holes.
+    _agree(plan, "slot_e_middle_x_mm", (g["slot_inner"][1] + g["z_plus"]) / 2)
+    _agree(plan, "slot_f_middle_x_mm", (g["slot_inner"][0] + g["z_minus"]) / 2)
+    c_y = p["c_touch_y_mm"]
+    if not (
+        g["cyl_r"] + g["corner_r"] + SAFE_MM
+        < c_y
+        < g["spring_holes"][0][0] - g["spring_dia"] / 2 - SAFE_MM
+    ):
+        raise ValueError("c_touch_y_mm is not on the plate's top clear of the holes")
+    # Op 370's gauge-block stacks, to .0001 in: the stub's upper side over
+    # W; the sharp ridge over the shank face that seats on the floor (-37's
+    # Z0 the nominal shank over it), and the crown's stack .0004 under it.
+    _agree(
+        plan, "w_stack_mm", round((g["ridge_from_wall"] + g["stub_half"]) / IN, 4) * IN
+    )
+    h_sharp = round(
+        (g["shank"] - g["stub_mid_below_shank_top"] + g["stub_height"] / 2) / IN, 4
+    )
+    _agree(plan, "h_sharp_mm", h_sharp * IN)
+    _agree(plan, "h_stack_mm", (h_sharp - CROWN_IN) * IN)
     insert_length = g["shank_length"] + g["stub_length"]
     # The tap stack's ceiling under the guide (Setup 5): the spindle-to-table
     # maximum less the tool-change clearance, the blocks, the faced bar and
@@ -1549,9 +1566,9 @@ def context(
         "spot": _setting(plan, shop, "spots"),
         "drill-35": _setting(plan, shop, "spring holes"),
         "drill-24": _setting(plan, shop, "boss hole"),
-        "flats": _speed(plan, "flats"),
-        "stub sides": _speed(plan, "stub sides"),
-        "stub flanks": _speed(plan, "stub flanks"),
+        "flats": _setting(plan, shop, "flats"),
+        "stub sides": _setting(plan, shop, "stub sides"),
+        "stub flanks": _setting(plan, shop, "stub flanks"),
     }
     if not math.isclose(speeds["face"][0], speeds["rough"][0]):
         raise ValueError(

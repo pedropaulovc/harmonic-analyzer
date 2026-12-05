@@ -161,6 +161,8 @@ def test_the_tools_are_numbered_as_the_plan_prints_them(ctx) -> None:
         ("faced_thickness_mm", 30.0),
         ("axis_below_top_mm", 15.0),
         ("slot_floor_below_top_mm", 20.0),
+        ("slot_e_middle_x_mm", 61.1),
+        ("slot_f_middle_x_mm", -67.4),
         ("insert_length_mm", 47.5),
     ],
 )
@@ -270,6 +272,14 @@ def test_the_stub_programs_cut_the_drawings_stub(ctx) -> None:
             z + r - ridge_z
         ) * math.cos(theta)
         assert distance == pytest.approx(r, abs=0.002)
+    # -37's Z0 stands the nominal shank over the face that seats on the
+    # floor (Op 310), so the ridge, seated on side A's floor, stands the
+    # drawing's height above datum C (the plate's top) whatever the shank.
+    top = ctx["geometry"]["top"]
+    floor = min(z for _x, y, z in _feed_points(_lines(ctx, "a_slots")) if abs(y) < 2.0)
+    c = F["plate_top"]["above_axis_nominal"] - top
+    seated_ridge = floor + ctx["geometry"]["shank"] + ridge_z
+    assert seated_ridge - c == pytest.approx(stubs["ridge_above_c_nominal"], abs=0.0254)
 
 
 def test_a_clamp_moved_into_the_rough_is_caught(ctx, tmp_path) -> None:
