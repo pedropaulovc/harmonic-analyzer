@@ -10,10 +10,10 @@
   <line class="hidden" x1="292.4" y1="181.1" x2="560" y2="181.1"/>
   <line class="hidden" x1="292.4" y1="218.9" x2="560" y2="218.9"/>
   <line class="centre-line" x1="272.4" y1="200" x2="590" y2="200"/>
-  <path class="cutter" d="M172.4 172L382.4 172L382.4 186L172.4 186Z"/>
+  <path class="cutter" d="M382.4 172L382.4 186L172.4 186L176.4 181.3L168.4 176.7L172.4 172Z"/>
   <line class="arrow" x1="192.4" y1="155" x2="367.4" y2="155"/>
-  <text class="label" x="20" y="60">smooth file along the tooth, light</text>
-  <text class="label" x="20" y="76">strokes: the burr only, no chamfer</text>
+  <text class="label" x="20" y="60">smooth file (drawn short) along the</text>
+  <text class="label" x="20" y="76">tooth, light strokes: the burr only</text>
   <line class="leader" x1="232.4" y1="80" x2="232.4" y2="172"/>
   <circle class="leader-dot" cx="232.4" cy="172" r="2"/>
   <text class="label" x="330" y="360">tooth ends at the step: the same</text>

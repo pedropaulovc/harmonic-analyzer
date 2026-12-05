@@ -383,7 +383,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the 1/2 in piece: for Ops 10–20 the end {{process.s1_face_out_in:.2dot}} in out of the jaw fronts (rule), no tailstock. From Op 20's draw-out {{process.s1_out_in:.2dot}} in out, 1.60 in the jaws, the MT3 dead centre in the nose's centre hole to Op 50, backed off only for Op 50's trials of the hub."
-datum = "Z0 (carriage DRO) the nose, faced in Op 10 and touched again with the AR tool in Op 30 after the draw-out. Tips, boss, step and bore are all cut in that one chucking: they run true together, and the step stands square to the bore within the drawing's .001 (not gauged)."
+datum = "Z0 (carriage DRO) the nose, faced in Op 10, touched again with the AR tool in Op 30 after the draw-out and with the sharp-nose tool in Op 50. Tips, boss, step and bore are all cut in that one chucking: they run true together, and the step stands square to the bore within the drawing's .001 (not gauged)."
 diagram = { file = "diagrams/face.svg", alt = "To scale, from above, at Op 10: the 1/2 in piece in the 3-jaw {{process.s1_face_out_in:.2dot}} in out, no tailstock; the AR tool facing the end toward the centre, the .02 off hatched." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s1_out_mm}}", minimum_diameter_mm = "{{process.boss_dia_mm}}", support = "tailstock" }
 
@@ -439,7 +439,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "The sharp-nose tool: face the step at Z-{{process.step_z_in:.4dot}} (DRO) out to the tips, then turn the boss from Z0 to the step in passes of .002 a side, its root left sharp (R{{cad.step_face_root_radius_max_mm:in.3dot}} MAX). After each pass from Ø.316 down, spindle stopped: quill back, try the MHA-PD-17 hub on from the nose, quill in snug and locked again. Stop when the hub slides on to the step by hand. Mike the boss: write B."
+instruction = "Spindle stopped: touch the sharp-nose tool on the nose, DRO Z0. Face the step at Z-{{process.step_z_in:.4dot}} out to the tips, then turn the boss from Z0 to the step in passes of .002 a side, its root sharp (R{{cad.step_face_root_radius_max_mm:in.3dot}} MAX). From Ø.316 down, after each pass, spindle stopped: quill back, try the MHA-PD-17 hub on from the nose, quill snug and locked. Stop when the hub slides on to the step by hand. Mike the boss: write B."
 diagram = { file = "diagrams/boss.svg", alt = "To scale, from above: the sharp-nose tool at the boss's root, the step at Z-{{process.step_z_in:.4dot}}; the MT3 dead centre in the nose." }
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, light"
