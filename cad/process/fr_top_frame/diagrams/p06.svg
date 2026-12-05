@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. W 39.6875 across at the fixed jaw, E 45.9 beside it; inner rebates cut to the flanges. -->
+  <!-- Generated hand picture, to scale. WEST 39.6875 across at the fixed jaw, EAST 45.9 beside it; inner rebates cut to the flanges. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 7, file 06: W and E on their outer sides (end view, to scale, 3.2 px/mm)</text>
+  <text class="title" x="20" y="20">Setup 7, file 06: WEST and EAST on their outer sides (end view, to scale, 3.2 px/mm)</text>
   <rect class="clamp" x="393.9" y="156.2" width="70.4" height="143.8"/>
   <rect class="clamp" x="49.6" y="156.2" width="70.4" height="143.8"/>
   <rect class="fixture-table" x="17.6" y="300.0" width="478.7" height="38.4"/>
@@ -23,10 +23,10 @@
   <text class="label" x="40.0" y="372.0">parallels; Z0 their top</text>
   <line class="leader" x1="40.0" y1="120.0" x2="137.9" y2="211.4"/>
   <circle class="leader-dot" cx="137.9" cy="211.4" r="2.0"/>
-  <text class="label" x="40.0" y="116.0">E</text>
+  <text class="label" x="40.0" y="116.0">EAST</text>
   <line class="leader" x1="560.0" y1="120.0" x2="345.9" y2="211.4"/>
   <circle class="leader-dot" cx="345.9" cy="211.4" r="2.0"/>
-  <text class="label" x="560.0" y="116.0">W, on the fixed jaw</text>
+  <text class="label" x="560.0" y="116.0">WEST, on the fixed jaw</text>
   <line class="leader" x1="560.0" y1="200.0" x2="429.1" y2="204.0"/>
   <circle class="leader-dot" cx="429.1" cy="204.0" r="2.0"/>
   <text class="label" x="560.0" y="196.0">fixed jaw, Y0</text>

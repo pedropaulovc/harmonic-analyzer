@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Underside up: E's top 76.2 above the table, level with the rails' tops on their blocks; E 36.5 to A, its hub 29.97 across standing 7.87 above A; the 33/64 (13.097) in from the hub's face through the hub and E, its point 1.0 below E's top into the air; E's jack screw 25.4 along E (behind the section) under E's top beside the exit; the #7 set-screw hole from E's outer side meeting the bore. -->
+  <!-- Generated hand picture, to scale. Underside up: EAST's top 76.2 above the table, level with the rails' tops on their blocks; EAST 36.5 to A, its hub 29.97 across standing 7.87 above A; the 33/64 (13.097) in from the hub's face through the hub and EAST, its point 1.0 below EAST's top into the air; EAST's jack screw 25.4 along EAST (behind the section) under EAST's top beside the exit; the #7 set-screw hole from EAST's outer side meeting the bore. -->
   <rect class="paper" x="0" y="0" width="760" height="520"/>
-  <text class="title" x="20" y="20">Setup 17, file 17: the 33/64 drill in from the hub's face, through E (section across E at the gooseneck, to scale, 2.5 px/mm)</text>
+  <text class="title" x="20" y="20">Setup 17, file 17: the 33/64 drill from the hub's face through EAST (section at the gooseneck, to scale, 2.5 px/mm)</text>
   <rect class="fixture-table" x="125.0" y="490.0" width="350.0" height="20.0"/>
   <rect class="part-kept" x="236.5" y="208.2" width="127.0" height="91.2"/>
   <rect class="part-kept" x="262.5" y="188.6" width="74.9" height="19.7"/>
@@ -23,11 +23,11 @@
   <text class="label" x="40.0" y="136.0">A (the underside), up</text>
   <line class="leader" x1="40.0" y1="330.0" x2="236.5" y2="294.5"/>
   <circle class="leader-dot" cx="236.5" cy="294.5" r="2.0"/>
-  <text class="label" x="40.0" y="342.0">E's top, down: the drill leaves here</text>
-  <line class="leader" x1="480.0" y1="400.0" x2="317.5" y2="390.0"/>
+  <text class="label" x="40.0" y="342.0">EAST's top, down: the drill leaves here</text>
+  <line class="leader" x1="440.0" y1="400.0" x2="317.5" y2="390.0"/>
   <circle class="leader-dot" cx="317.5" cy="390.0" r="2.0"/>
-  <text class="label" x="480.0" y="412.0">E's jack screw, 1.0 along E (behind the section)</text>
+  <text class="label" x="440.0" y="412.0">EAST's jack screw, 1.0 along (behind the section)</text>
   <line class="leader" x1="40.0" y1="470.0" x2="175.0" y2="500.0"/>
   <circle class="leader-dot" cx="175.0" cy="500.0" r="2.0"/>
-  <text class="label" x="40.0" y="466.0">table, 3 in below E's top</text>
+  <text class="label" x="40.0" y="466.0">table, 3 in below EAST's top</text>
 </svg>

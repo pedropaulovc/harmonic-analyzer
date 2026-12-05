@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. As Setup 15, E's jack screw and clamp 27.9 from the middle (25.4 past the gooseneck); the reams in the crossbar at X-7.38; the gooseneck drilled from the hub's face. -->
+  <!-- Generated hand picture, to scale. As Setup 15, EAST's jack screw and clamp 27.9 from the middle (25.4 past the gooseneck); the reams in the crossbar at X-7.38; the gooseneck drilled from the hub's face. -->
   <rect class="paper" x="0" y="0" width="900" height="460"/>
   <text class="title" x="20" y="20">Setup 17, file 17: the frame underside up, rear half, finished to A (from above, to scale, 0.95 px/mm)</text>
   <rect class="fixture-table" x="165.0" y="68.5" width="570.0" height="323.0"/>
@@ -56,11 +56,11 @@
   <text class="label" x="700.0" y="342.0">jack and block under the crossbar</text>
   <text class="label" x="203.0" y="340.4" text-anchor="end">R1 FRONT</text>
   <text class="label" x="203.0" y="127.6" text-anchor="end">R2 REAR</text>
-  <text class="label" x="693.2" y="234.0">W</text>
-  <text class="label" x="206.8" y="234.0" text-anchor="end">E</text>
+  <text class="label" x="693.2" y="234.0">WEST</text>
+  <text class="label" x="206.8" y="234.0" text-anchor="end">EAST</text>
   <circle class="part-kept" cx="262.9" cy="227.1" r="14.2"/>
   <circle class="holes" cx="262.9" cy="227.1" r="6.2" fill="#fff"/>
   <line class="leader" x1="40.0" y1="300.0" x2="249.6" y2="227.1"/>
   <circle class="leader-dot" cx="249.6" cy="227.1" r="2.0"/>
-  <text class="label" x="40.0" y="312.0">the gooseneck in E's hub; E's jack 1.0 past it</text>
+  <text class="label" x="40.0" y="312.0">the gooseneck in EAST's hub; EAST's jack 1.0 past it</text>
 </svg>
