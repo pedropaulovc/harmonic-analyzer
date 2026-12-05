@@ -1028,6 +1028,12 @@ resolution_mm = 0.0254
 [tools.feeler-gauges]  # inventory gauges.feeler-gauges
 description = "Pittsburgh SAE/metric feeler gauge set, 32 pieces"
 short = "feeler gauges"
+[tools.calipers]  # inventory gauges.calipers
+description = "Calipers, 6 in, reading .0005 in, with depth rod"
+short = "calipers"
+[tools.micrometers]  # inventory gauges.micrometers
+description = "Outside micrometers, 0-1, 1-2 and 2-3 in, reading .0001 in (LittleMachineShop)"
+short = "micrometers"
 
 # The mill's zeroing probe (#3867): inventory gauges.touch-probe-3d (wiring,
 # holder) and cnc.toml cnc.touch-probe (its calibration). The tool-setter
