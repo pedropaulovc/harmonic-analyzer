@@ -4,8 +4,6 @@
   <text class="title" x="20" y="20">Setup 11, file 11: X on its side (from above, to scale, 1.7 px/mm)</text>
   <rect class="clamp" x="275.1" y="62.6" width="269.7" height="37.4"/>
   <rect class="clamp" x="275.1" y="167.5" width="269.7" height="37.4"/>
-  <rect class="hidden" x="323.6" y="100.0" width="172.7" height="5.4" fill="none"/>
-  <rect class="hidden" x="323.6" y="162.1" width="172.7" height="5.4" fill="none"/>
   <rect class="part-kept" x="231.9" y="100.0" width="356.2" height="67.5"/>
   <rect class="part-removed" x="293.0" y="100.0" width="233.9" height="67.5"/>
   <circle class="cutter" cx="342.0" cy="134.0" r="10.8"/>
@@ -14,4 +12,6 @@
   <circle class="leader-dot" cx="348.8" cy="140.8" r="2.0"/>
   <text class="label" x="560.0" y="302.0">1/2 in end mill, rows along Y</text>
   <text class="label" x="275.1" y="55.8">fixed jaw, Y0 (X's top); dashed: the 1/2 parallels</text>
+  <rect class="hidden" x="323.6" y="100.0" width="172.7" height="5.4" fill="none"/>
+  <rect class="hidden" x="323.6" y="162.1" width="172.7" height="5.4" fill="none"/>
 </svg>
