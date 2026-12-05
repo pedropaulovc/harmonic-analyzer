@@ -15,7 +15,11 @@
   <rect class="clamp" x="473.0" y="220.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="511.0" cy="228.5" r="3.8"/>
   <circle class="cutter" cx="180.0" cy="362.5" r="3.8"/>
-  <text class="label" x="188.0" y="373.5">3/8 end mill, feeding along X</text>
+  <line class="arrow" x1="185.8" y1="362.5" x2="215.8" y2="362.5"/>
+  <polygon class="arrow" points="215.8,358.5 221.8,362.5 215.8,366.5"/>
+  <text class="label" x="177.0" y="406.5">3/8 end mill, feeding along X</text>
+  <line class="leader" x1="174.0" y1="402.5" x2="180.0" y2="366.2"/>
+  <circle class="leader-dot" cx="180.0" cy="366.2" r="2"/>
   <line class="datum" x1="280.0" y1="258.5" x2="320.0" y2="258.5"/>
   <line class="datum" x1="300.0" y1="278.5" x2="300.0" y2="238.5"/>
   <text class="datum-label" x="306.0" y="274.5">X0 Y0</text>

@@ -9,7 +9,7 @@
   <rect class="cutter" x="375.0" y="231.0" width="150.0" height="9.0"/>
   <polygon class="cutter" points="447.6,214.5 450.0,222.0 452.4,214.5"/>
   <rect class="cutter" x="442.5" y="144.0" width="15.0" height="70.5"/>
-  <rect class="fixture-support" x="436.5" y="102.0" width="27.0" height="42.0"/>
+  <rect class="cutter" x="436.5" y="102.0" width="27.0" height="42.0"/>
   <text class="label" x="471.0" y="291.0">the tap, its point in the hole</text>
   <text class="label" x="534.0" y="237.0">T-handle tap wrench</text>
   <text class="label" x="471.0" y="180.0">tap guide, its point in the wrench's centre hole</text>

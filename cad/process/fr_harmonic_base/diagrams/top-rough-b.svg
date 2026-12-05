@@ -24,7 +24,11 @@
   <text class="label" x="320.0" y="318.5">jack</text>
   <rect class="clamp" x="292.0" y="352.5" width="16.0" height="62.0"/>
   <circle class="cutter" cx="220.0" cy="272.5" r="3.8"/>
-  <text class="label" x="228.0" y="283.5">3/8 end mill, feeding along X</text>
+  <line class="arrow" x1="225.8" y1="272.5" x2="255.8" y2="272.5"/>
+  <polygon class="arrow" points="255.8,268.5 261.8,272.5 255.8,276.5"/>
+  <text class="label" x="217.0" y="470.5">3/8 end mill, feeding along X</text>
+  <line class="leader" x1="214.0" y1="466.5" x2="220.0" y2="276.2"/>
+  <circle class="leader-dot" cx="220.0" cy="276.2" r="2"/>
   <text class="label" x="488.0" y="326.5">W end</text>
   <text class="label" x="68.0" y="326.5">E end</text>
   <line class="datum" x1="280.0" y1="322.5" x2="320.0" y2="322.5"/>
