@@ -693,7 +693,6 @@ def context(
     hub_bottom_y = east["extent_y"][0]
     goose = fe["gooseneck"]
     goose_x, goose_z = goose["at"][0], goose["at"][2]
-    goose_r = goose["nominal_dia"] / 2
     if not math.isclose(goose_x, -col_x, abs_tol=1e-6):
         raise ValueError("the gooseneck is off the east column")
     from_inner = east_inner_x - goose_x  # the bore's axis in from the inner face
@@ -1129,7 +1128,6 @@ def context(
     ko_meet = (height - p["ream_depth_mm"] - p["ream_lead_mm"]) / 2
     ko_overlap = p["half_overlap_mm"]
     frame_stock = ((rows_x[0], rows_x[1]), (-far_y, far_y))
-    cm = dia("chamfer") / 2
     chamfer_e = p["chamfer_clear_mm"]
 
     def frame_programs(kind: str, y_rest: float, number: int) -> None:
@@ -1238,13 +1236,11 @@ def context(
                         {**goose_holes, "z_bottom": _r(goose_tip)})
             if kind == "top":
                 # The drawing chamfers the recess mouths only; the socket's
-                # edge at the recess floor takes the bench's .010 break.
+                # edge at the recess floor and the gooseneck's mouth take the
+                # bench's .010 break.
                 boss_z = z_of(boss_top_y)
                 ch = _circles(socket_centres, recess_r - chamfer_e, boss_z - mouth - chamfer_e, top, top + TABLE_CLEAR_MM)
-                if where == "rear":
-                    ch += _circles([xy(goose_x, goose_z)], goose_r - chamfer_e, z_of(top_y) - mouth - chamfer_e,
-                                   top, top + TABLE_CLEAR_MM)
-                if mouth + chamfer_e > _shop_tool(plan, shop, "chamfer")["flute_length_mm"] or goose_r - chamfer_e <= cm:
+                if mouth + chamfer_e > _shop_tool(plan, shop, "chamfer")["flute_length_mm"]:
                     raise ValueError("the chamfer mill cannot reach a mouth")
                 section(name, "chamfer", f"mouth chamfers {where}", top, [[f"chamfer_{where}", "chamfer the mouths .02", ch]], stock)
                 # This pair's knockout from the top face, to meet file 17's.

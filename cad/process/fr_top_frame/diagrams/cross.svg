@@ -26,7 +26,7 @@
   <rect class="clamp" x="664.9" y="530.0" width="9.0" height="60.0"/>
   <rect class="fixture-support" x="678.4" y="551.1" width="18.0" height="23.9"/>
   <path class="cutter" d="M394.0 110.6L394.0 156.8A6.0 1.4 0 0 0 406.0 156.8L406.0 110.6Z"/>
-  <rect class="clamp" x="376.0" y="80.6" width="48.0" height="30.0"/>
+  <rect class="cutter" x="376.0" y="80.6" width="48.0" height="30.0"/>
   <line class="arrow" x1="362.5" y1="113.2" x2="362.5" y2="143.2"/>
   <line class="leader" x1="560.0" y1="45.0" x2="400.0" y2="129.6"/>
   <circle class="leader-dot" cx="400.0" cy="129.6" r="2.0"/>
