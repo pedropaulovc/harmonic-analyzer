@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. E on its inner side, the set boss up; no bore yet: the #7 (5.105) from the spot face down to where the gooseneck's axis will be (dashed, drilled after welding). -->
+  <!-- Generated hand picture, to scale. EAST on its inner side, the set boss up; no bore yet: the #7 (5.105) from the spot face down to where the gooseneck's axis will be (dashed, drilled after welding). -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="20">Setup 10, file 09: the #7 drill to the gooseneck's axis (section across E at X-.1216, to scale, 3 px/mm)</text>
+  <text class="title" x="20" y="20">Setup 10, file 09: the #7 drill to the gooseneck's axis (section across EAST at X-.1216, to scale, 3 px/mm)</text>
   <rect class="fixture-support" x="120.0" y="306.9" width="360.0" height="38.1"/>
   <rect class="part-kept" x="223.8" y="154.5" width="152.4" height="152.4"/>
   <circle class="hidden" cx="300.0" cy="217.5" r="19.6" fill="none"/>
