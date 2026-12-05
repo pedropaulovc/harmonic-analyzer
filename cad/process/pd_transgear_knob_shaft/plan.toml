@@ -39,8 +39,8 @@
 #   so Setup 9's deepening runs out over the blank, never over crests (the
 #   spec's C-02). The front stub stays: Setup 9 runs on it.
 # - Setup 6, lathe, 6 in 4-jaw on the 15 teeth over a brass shim wrap (owner
-#   ruling 2026-12-02, Q36a), the dead centre in the rear stub: the tips true
-#   to .001, the journal roughed (the .375 shoulder gone, so the 2 in pin
+#   ruling 2026-12-02, Q36a), the dead centre in the rear stub: the Ø.255
+#   run-out (turned with the tips) true to .001, the journal roughed (the .375 shoulder gone, so the 2 in pin
 #   lies along its space over the roughed journal), then the Ø.040 pin in a
 #   space indicated true to .0005; the journal turned to the knob bush's
 #   reamed bore by trial, its R.004 MAX root with the sharp-nose tool; part
@@ -828,8 +828,8 @@ cut_diameter_mm = "{{process.stud_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Near depth (about .037 on the compound), spindle stopped, half-nuts open, the 20 TPI gears left set: the 20 TPI leaf of the screw pitch gauge seats along the thread. Then cross slide off, tailstock back: screw the MHA-PD-13 thumbnut over the stub and along the thread by the fingers only, and off. Centre back, {{fluid.centre}}, snug."
-inspection = "The nut runs the whole thread to the relief without forcing and without shake; the leaf seats with no light under it. If tight: a .001 compound pass on the same gears, try again. Once it runs: the gears back to the feed settings. If the nut shakes, or the leaf rocks (the pitch is wrong): scrap, a new piece from Setup 1."
+instruction = "Near depth (about .037 on the compound), spindle stopped, the half-nuts left closed on the 20 TPI gears: the 20 TPI leaf of the screw pitch gauge seats along the thread. Then cross slide back, tailstock back: screw the MHA-PD-13 thumbnut over the stub and along the thread by the fingers only, and off. Centre back, {{fluid.centre}}, snug."
+inspection = "The nut runs the whole thread to the relief without forcing and without shake; the leaf seats with no light under it. If tight: cross slide to its mark, a .001 compound pass, try again. Once it runs: half-nuts open, the gears back to the feed settings. If the nut shakes, or the leaf rocks (the pitch is wrong): scrap, a new piece from Setup 1."
 gauge_checks = "other"
 
 [[setups]]
@@ -852,7 +852,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The tips true first. Lever indicator on its base, stylus on the tips in their free .10 by R: turn the chuck by hand; adjust the jaws in opposite pairs, tighten evenly."
+instruction = "The run-out true first (turned with the tips in Setup 3). Lever indicator on its base, stylus on the Ø{{process.runout_dia_in:.3dot}} run-out beside R: turn the chuck by hand; adjust the jaws in opposite pairs, tighten evenly."
 inspection = "Within {{process.tir_in:.3dot}} total (25 divisions). If not: adjust the jaws and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
@@ -1022,7 +1022,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 15 }
 holding = "The journal in the head's 3-jaw over one wrap of .002 brass shim: {{process.s9_grip_in:.2dot}} in the jaws, F {{process.s9_out_in:.2dot}} from the jaw faces (rule). The tailstock's centre, a dab of {{fluid.centre}}, in the front stub's centre, snug, locked. The jaws snug only until the space is re-picked; the head's spindle locked for every cut."
-datum = "Program pd-transgear-knob-shaft-01-teeth again. `G54`: X0 F, +X toward the tailstock; Z0 the cutter's central plane at the axis, touched again once the jaws are tight; Y0 the cutter's tooth tip first from the tips (for the moves), then exact from the tooth seated in the re-picked space at the last depth written, then moved in by s; +Y into the piece."
+datum = "Program pd-transgear-knob-shaft-01-teeth again. `G54`: X0 F, +X toward the tailstock; Z0 the cutter's central plane at the axis, touched again once the jaws are tight; Y0 the cutter's tooth tip first from the tips (for the moves), then exact from the tooth seated in the re-picked space at the last depth written, then shifted so the file's Y{{process.first_pass_in:.4dot}} lands at the new depth (Op 500); +Y into the piece."
 diagram = { file = "diagrams/deepen.svg", alt = "To scale, from above: the journal in the head's 3-jaw over the shim, the tailstock's centre in the front stub; the cutter on the operator's side at its Y entry behind R; the feed +X out through F over the neck and the knurl's plain band." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -1090,13 +1090,9 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0 again, on the tightened piece. Unlock the head's spindle; crank to a crest at the top as Op 440 (10 holes, or 30, the same way); lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_seated_in:.4dot}}` (in Op 450's Y). A cutter tooth over the crest; jog Z down, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags under its flat side: `G10 L20 P1 Z<half of D + .0020 + half of w>`. Z up; crank on to 40 holes past the re-picked hole: a space at −Y; lock."
+instruction = "Z0 again, on the tightened piece. Unlock the head's spindle; crank to a crest at the top as Op 440 (10 holes, or 30, the same way); lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_seated_in:.4dot}}` (in Op 450's Y). A cutter tooth over the crest; jog Z down, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags under its flat side: `G10 L20 P1 Z<half of D + .0020 + half of w>`. Z up; unlock; crank on to 40 holes past the re-picked hole: a space at −Y; lock."
 
 [[setups.operations]]
-speed_kind = "other"
-tool = "feelers"
-drilling = "none"
-sizing = "other"
 instruction = "Y from the seated tooth. Spindle stopped (`M5`), the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, `G0 Z0`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, then in .0001 steps, rocking, until the tooth drags on both flanks at once: it sits at the last depth cut. `G10 L20 P1 Y<the depth written last>`; `G0 Y{{process.y_index_in:.4dot}}`."
 inspection = "At the last depth it drags both flanks together. If it drags one flank first: back to Op 460, the space re-picked."
 gauge_checks = "other"
@@ -1200,7 +1196,7 @@ speed_kind = "other"
 tool = "v-blocks"
 drilling = "none"
 sizing = "other"
-instruction = "The journal along the V of one V-block on the surface plate, the rear end at the block's end, held down in the V by hand. The Ø{{process.pin_in:.3dot}} pin along the top space; lever indicator on its base on the plate, stylus on the pin's top: zero it. Turn the part one space at a time, the pin in the top space each time: 15 readings."
+instruction = "The journal along the V of one V-block on the surface plate, the rear end at the block's end, held down in the V by hand. The Ø{{process.pin_in:.3dot}} pin along the top space; lever indicator on its base on the plate, stylus on the pin's top: zero it. Turn the part one space at a time, the pin in the top space each time, rocked in the V for the high reading: 15 readings."
 diagram = { file = "diagrams/runout.svg", alt = "To scale: the journal along the V of one V-block on the surface plate, the teeth past its end, the Ø{{process.pin_in:.3dot}} pin in the top space, the lever indicator's stylus on the pin's top." }
 inspection = "All 15 within {{cad.tips_runout_max_mm:in.3dot}} total, 50 divisions (the drawing's runout to A). If over: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
