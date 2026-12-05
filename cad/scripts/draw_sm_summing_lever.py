@@ -258,13 +258,15 @@ SLOT_DETAIL_LABEL_XY = (0.056, 0.152)
 SLOT_DETAIL_LETTER_OFFSET = (-0.016, 0.004)
 SLOT_SKETCHES = ("KnifeSlotReference",)
 # Sheet positions in detail E (2:1): the end face prints at y 0.176, the
-# shank's inner end at 0.227, the slot's at 0.237, the circle's right edge at
-# x 0.096. The width stands above the fence, under the border; both lengths
-# stand right of the circle and left of the plan's AnchorOuterDia block
-# (x 0.124 and up, y 0.179 and down): the shank's two rows between the circle
-# and the 1.19's line, the 1.19's row above the shank's.
+# shank's inner end at 0.227, the slot's at 0.237, the walls at x 0.044 and
+# 0.067, the circle's right edge at x 0.096. The width's three rows stand
+# right of both walls' witnesses, under the border: centred between them, the
+# witnesses ran up into the last row (farm r17d/r17f reviews, rule 14). Both
+# lengths stand right of the circle and left of the plan's AnchorOuterDia
+# block (x 0.124 and up, y 0.179 and down): the shank's two rows between the
+# circle and the 1.19's line, the 1.19's row above the shank's.
 SLOT_KEEP = {
-    "KnifeSlotWidth": (0.056, 0.255),
+    "KnifeSlotWidth": (0.104, 0.252),
     "KnifeShankLength": (0.108, 0.200),
     "KnifeSlotLength": (0.124, 0.222),
 }
