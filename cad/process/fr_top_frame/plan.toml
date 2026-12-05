@@ -274,11 +274,11 @@ name = "ER16 collet chuck, R8"
 ref = "er16-collet-chuck-r8"
 [[tools]]
 id = "er16-4-5"
-name = "ER16 collet 4–5 mm"
+name = "ER16 collet 4.5 mm"
 ref = "er16-collet-4-5mm"
 [[tools]]
 id = "er16-5-5"
-name = "ER16 collet 5–5.5 mm"
+name = "ER16 collet 5.5 mm"
 ref = "er16-collet-5-5mm"
 [[tools]]
 id = "er16-wrench"
