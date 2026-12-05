@@ -27,7 +27,7 @@
   <rect class="fixture-support" x="469.2" y="440.0" width="40.0" height="80.0"/>
   <rect class="part-rest" x="410.0" y="360.0" width="99.2" height="80.0"/>
   <rect class="part-removed" x="410.0" y="360.0" width="68.0" height="62.0"/>
-  <rect class="cutter" x="463.0" y="336.0" width="15.0" height="86.0"/>
+  <polygon class="cutter" points="463.0,336.0 463.0,420.8 464.2,422.0 476.8,422.0 478.0,420.8 478.0,336.0"/>
   <text class="label" x="522.0" y="396.0">A-A at X0: roof .45, share 1.55 deep</text>
   <text class="label" x="522.0" y="412.0">the block under the far inch</text>
 </svg>

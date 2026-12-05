@@ -30,7 +30,7 @@
   <rect class="fixture-support" x="760.0" y="400.0" width="60.0" height="120.0"/>
   <rect class="part-rest" x="700.0" y="355.0" width="174.0" height="45.0"/>
   <rect class="part-removed" x="700.0" y="355.0" width="33.3" height="45.0"/>
-  <rect class="cutter" x="710.8" y="322.0" width="22.5" height="79.8"/>
+  <polygon class="cutter" points="710.8,322.0 710.8,400.0 712.6,401.8 731.5,401.8 733.3,400.0 733.3,322.0"/>
   <text class="label" x="670.0" y="307.0">section at the rip</text>
   <text class="label" x="670.0" y="325.0">block 2 in, plate .75</text>
 </svg>

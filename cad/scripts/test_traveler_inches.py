@@ -77,6 +77,7 @@ _AIR = "the AVL055 air chamfer tool's own depth dial, set in mm"
 _DTI = "a reading off the shop's lever indicator (gauges.dti), graduated in 0.001 mm"
 _HEX = "the bought metric hex bit or key for the M8 socket screw, and its catalogue id"
 _CHAMFER = {"inserts, depth 0.2 mm": _AIR}
+_ER16 = "the bought ER16 collet's metric size, as sold"
 _M8_HEX = {
     "hex-bit-5mm": _HEX,
     "5 mm hex bit": _HEX,
@@ -138,6 +139,14 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
         "{{process.pin_level_dti_mm:.2f}} mm": _DTI,
     }
     | _er32(12),
+    "fr_harmonic_base": {
+        "ER16 4.5 mm": _ER16,
+        "ER16 5.5 mm": _ER16,
+        "er16-collet-4-5mm": "the bought ER16 collet's catalogue id",
+        "er16-collet-5-5mm": "the bought ER16 collet's catalogue id",
+        "chuck's 5.5 mm collet": _ER16,
+        "the 4.5 mm collet": _ER16,
+    },
     "fr_tube_frame": {"its reticle in .1 mm divisions": "the bought 10x loupe's own reticle marking"},
     "dt_pinion_bracket": _CHAMFER,
     "dt_pinion_pivot_block": _CHAMFER,
