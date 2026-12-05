@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. Rails 374.65 at z +-112.014 (inner faces), W and E 199.39, crossbar between the rails' land slots; bosses dia 44.45 at (+-197.0, +-112.0); tack order 1-8 crosswise. -->
+  <rect class="paper" x="0" y="0" width="900" height="520"/>
+  <text class="title" x="20" y="20">Setup 14: fit-up, tops down on 1-2-3 blocks on the weld table (from above, to scale, 1.0 px/mm)</text>
+  <rect class="fixture-table" x="120.0" y="70.0" width="660.0" height="400.0"/>
+  <rect class="part-kept" x="262.7" y="158.0" width="374.6" height="38.1"/>
+  <rect class="part-kept" x="262.7" y="343.9" width="374.6" height="38.1"/>
+  <rect class="part-kept" x="629.9" y="196.0" width="34.3" height="148.0"/>
+  <rect class="part-kept" x="235.8" y="196.0" width="34.3" height="148.0"/>
+  <rect class="part-kept" x="422.4" y="196.0" width="25.2" height="148.0"/>
+  <circle class="part-kept" cx="647.0" cy="158.0" r="22.2"/>
+  <circle class="holes" cx="647.0" cy="158.0" r="6.5" fill="#fff"/>
+  <text class="label" x="677.0" y="128.0" text-anchor="middle">1</text>
+  <circle class="part-kept" cx="253.0" cy="382.0" r="22.2"/>
+  <circle class="holes" cx="253.0" cy="382.0" r="6.5" fill="#fff"/>
+  <text class="label" x="223.0" y="412.0" text-anchor="middle">2</text>
+  <circle class="part-kept" cx="647.0" cy="382.0" r="22.2"/>
+  <circle class="holes" cx="647.0" cy="382.0" r="6.5" fill="#fff"/>
+  <text class="label" x="677.0" y="412.0" text-anchor="middle">3</text>
+  <circle class="part-kept" cx="253.0" cy="158.0" r="22.2"/>
+  <circle class="holes" cx="253.0" cy="158.0" r="6.5" fill="#fff"/>
+  <text class="label" x="223.0" y="128.0" text-anchor="middle">4</text>
+  <rect class="fixture-support" x="287.3" y="94.6" width="25.4" height="50.8" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="587.3" y="94.6" width="25.4" height="50.8" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="287.3" y="394.6" width="25.4" height="50.8" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="587.3" y="394.6" width="25.4" height="50.8" fill-opacity="0.5"/>
+  <line class="leader" x1="40.0" y1="500.0" x2="300.0" y2="420.0"/>
+  <circle class="leader-dot" cx="300.0" cy="420.0" r="2.0"/>
+  <text class="label" x="40.0" y="512.0">1-2-3 blocks under the rails</text>
+  <line class="leader" x1="600.0" y1="500.0" x2="667.0" y2="392.0"/>
+  <circle class="leader-dot" cx="667.0" cy="392.0" r="2.0"/>
+  <text class="label" x="600.0" y="512.0">J1 all round each boss; tack order numbered</text>
+  <line class="leader" x1="600.0" y1="40.0" x2="447.6" y2="210.0"/>
+  <circle class="leader-dot" cx="447.6" cy="210.0" r="2.0"/>
+  <text class="label" x="600.0" y="36.0">J2 both sides of X's ends</text>
+</svg>

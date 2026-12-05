@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. Tap 6.35, T-handle wrench schematic, the guide's spring point in the wrench's centre hole; the tap through into the bore. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="20">Setup 10, file 10: the 1/4-20 tap under the tap guide, by hand (section, to scale, 3 px/mm)</text>
+  <rect class="fixture-support" x="120.0" y="291.9" width="360.0" height="38.1"/>
+  <rect class="part-kept" x="223.8" y="139.5" width="152.4" height="152.4"/>
+  <circle class="holes" cx="300.0" cy="202.5" r="19.6" fill="#fff"/>
+  <path class="cutter" d="M290.5 40.5L290.5 194.2A9.5 2.3 0 0 0 309.5 194.2L309.5 40.5Z"/>
+  <rect class="cutter" x="195.0" y="28.5" width="210.0" height="18.0"/>
+  <path class="cutter" d="M280.9 -61.5L280.9 23.9A19.0 4.6 0 0 0 319.1 23.9L319.1 -61.5Z"/>
+  <line class="leader" x1="430.0" y1="40.0" x2="300.0" y2="-10.5"/>
+  <circle class="leader-dot" cx="300.0" cy="-10.5" r="2.0"/>
+  <text class="label" x="430.0" y="52.0">tap guide in the 1/2 in collet (spindle off)</text>
+  <line class="leader" x1="430.0" y1="100.0" x2="390.0" y2="37.5"/>
+  <circle class="leader-dot" cx="390.0" cy="37.5" r="2.0"/>
+  <text class="label" x="430.0" y="112.0">T-handle tap wrench (schematic)</text>
+  <line class="leader" x1="430.0" y1="300.0" x2="306.0" y2="169.5"/>
+  <circle class="leader-dot" cx="306.0" cy="169.5" r="2.0"/>
+  <text class="label" x="430.0" y="312.0">1/4-20 tap, through into the bore</text>
+</svg>

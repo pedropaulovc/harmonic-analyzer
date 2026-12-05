@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 360" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. E 50.8 wide at the fixed jaw, W 38.1 beside it, both 199.39; gooseneck at X 3.088 Y-21.908. -->
+  <rect class="paper" x="0" y="0" width="820" height="360"/>
+  <text class="title" x="20" y="20">Setup 6, file 05: E and W tops up (from above, to scale, 1.7 px/mm)</text>
+  <rect class="clamp" x="275.1" y="52.6" width="269.7" height="37.4"/>
+  <rect class="clamp" x="275.1" y="241.1" width="269.7" height="37.4"/>
+  <rect class="part-kept" x="240.5" y="90.0" width="339.0" height="86.4"/>
+  <rect class="part-kept" x="240.5" y="176.4" width="339.0" height="64.8"/>
+  <text class="label" x="245.6" y="137.6">E</text>
+  <text class="label" x="245.6" y="212.4">W</text>
+  <circle class="cutter" cx="461.0" cy="192.0" r="10.8"/>
+  <line class="arrow" x1="461.0" y1="192.0" x2="461.0" y2="124.0"/>
+  <line class="leader" x1="560.0" y1="320.0" x2="467.8" y2="198.8"/>
+  <circle class="leader-dot" cx="467.8" cy="198.8" r="2.0"/>
+  <text class="label" x="560.0" y="332.0">1/2 in end mill, rows along Y</text>
+  <circle class="holes" cx="415.2" cy="127.2" r="11.1" fill="none"/>
+  <line class="leader" x1="560.0" y1="60.0" x2="415.2" y2="116.2"/>
+  <circle class="leader-dot" cx="415.2" cy="116.2" r="2.0"/>
+  <text class="label" x="560.0" y="56.0">gooseneck, 33/64 through (next op)</text>
+  <text class="label" x="275.1" y="45.8">fixed jaw, Y0</text>
+</svg>
