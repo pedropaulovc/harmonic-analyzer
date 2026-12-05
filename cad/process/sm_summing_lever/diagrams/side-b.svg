@@ -11,7 +11,7 @@
   <circle class="hidden" cx="380.0" cy="277.16" r="18.0"/>
   <circle class="hidden" cx="448.58" cy="327.45" r="12.6"/>
   <circle class="hidden" cx="311.42" cy="327.45" r="12.6"/>
-  <circle class="hidden" cx="380.0" cy="140.0" r="12.6"/>
+  <circle class="hidden" cx="380.0" cy="167.43" r="12.6"/>
   <circle class="cutter" cx="272.0" cy="322.16" r="11.43"/>
   <line class="arrow" x1="272.0" y1="338.36" x2="272.0" y2="376.16"/>
   <circle class="leader-dot" cx="522.73" cy="277.31" r="2.2"/>
@@ -53,9 +53,9 @@
   <text class="label-halo" x="300" y="614" text-anchor="end">screw jack, block, 1/2 parallel</text>
   <text class="label" x="300" y="614" text-anchor="end">screw jack, block, 1/2 parallel</text>
   <circle class="leader-dot" cx="380.0" cy="542.86" r="2.2"/>
-  <line class="leader" x1="380.0" y1="542.86" x2="333.6" y2="632"/>
-  <text class="label-halo" x="339.6" y="636" text-anchor="start">middle: screw jack, 2 in block; boss: machinist's jack</text>
-  <text class="label" x="339.6" y="636" text-anchor="start">middle: screw jack, 2 in block; boss: machinist's jack</text>
+  <line class="leader" x1="380.0" y1="542.86" x2="341.2" y2="632"/>
+  <text class="label-halo" x="347.2" y="636" text-anchor="start">middle: screw jack, 2 in block; web: machinist's jack</text>
+  <text class="label" x="347.2" y="636" text-anchor="start">middle: screw jack, 2 in block; web: machinist's jack</text>
   <path class="part-rest" d="M179.97 434.86L568.6 434.86L568.6 380.0L179.97 380.0Z"/>
   <path class="clamp" d="M540.02 380.0L649.6 380.0L649.6 365.6L540.02 365.6Z"/>
   <path class="clamp" d="M98.97 380.0L210.84 380.0L210.84 365.6L98.97 365.6Z"/>

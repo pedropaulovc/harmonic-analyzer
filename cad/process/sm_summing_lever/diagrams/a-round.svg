@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Section across the bar between two ribs, side A up, P to the right: the cylinder, the plate and the web; side B's stock below, still uncut; the 1/4 in ball end mill on a pass over the cylinder. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="14" y="20">Setup 4, Op 100: the 1/4 in ball end mill rounding side A (to scale, 5 px/mm; section across a bay)</text>
+  <path class="part-rest" d="M47.09 258.58L647.17 258.58L647.17 190.0L47.09 190.0Z"/>
+  <path class="part-kept" d="M497.15 190.0L496.66 182.54L495.2 175.21L492.8 168.13L489.49 161.43L485.34 155.21L480.41 149.59L474.79 144.66L468.57 140.51L461.87 137.2L454.79 134.8L447.46 133.34L440.0 132.85L432.54 133.34L425.21 134.8L418.13 137.2L411.43 140.51L405.21 144.66L399.59 149.59L394.66 155.21L390.51 161.42L387.2 168.13L384.8 175.21L383.34 182.54L382.85 190.0Z"/>
+  <path class="part-kept" d="M492.65 190.0L640.02 190.0L640.02 174.25L492.65 174.25Z"/>
+  <path class="part-kept" d="M307.86 190.0L387.35 190.0L387.35 174.25L307.86 174.25Z"/>
+  <path class="cutter" d="M471.63 14.56L471.63 135.28L471.63 135.28L472.12 138.97L473.55 142.42L475.82 145.38L478.78 147.65L482.22 149.08L485.92 149.56L489.62 149.08L493.06 147.65L496.02 145.38L498.29 142.42L499.72 138.97L500.21 135.28L500.21 14.56Z"/>
+  <circle class="arrow" cx="539.92" cy="72.28" r="7" fill="none"/>
+  <line class="arrow" x1="534.92" y1="67.28" x2="544.92" y2="77.28"/>
+  <line class="arrow" x1="534.92" y1="77.28" x2="544.92" y2="67.28"/>
+  <circle class="leader-dot" cx="500.21" cy="108.28" r="2.2"/>
+  <line class="leader" x1="500.21" y1="108.28" x2="561.6" y2="50"/>
+  <text class="label-halo" x="567.6" y="54" text-anchor="start">1/4 in ball end mill, T3</text>
+  <text class="label" x="567.6" y="54" text-anchor="start">1/4 in ball end mill, T3</text>
+  <circle class="leader-dot" cx="400.0" cy="150.0" r="2.2"/>
+  <line class="leader" x1="400.0" y1="150.0" x2="126" y2="60"/>
+  <text class="label-halo" x="120" y="64" text-anchor="end">cylinder</text>
+  <text class="label" x="120" y="64" text-anchor="end">cylinder</text>
+  <circle class="leader-dot" cx="640.02" cy="190.0" r="2.2"/>
+  <line class="leader" x1="640.02" y1="190.0" x2="714" y2="210"/>
+  <text class="label-halo" x="720" y="214" text-anchor="start">P</text>
+  <text class="label" x="720" y="214" text-anchor="start">P</text>
+  <circle class="leader-dot" cx="321.36" cy="182.12" r="2.2"/>
+  <line class="leader" x1="321.36" y1="182.12" x2="66" y2="150"/>
+  <text class="label-halo" x="60" y="154" text-anchor="end">web</text>
+  <text class="label" x="60" y="154" text-anchor="end">web</text>
+  <circle class="leader-dot" cx="260.0" cy="224.29" r="2.2"/>
+  <line class="leader" x1="260.0" y1="224.29" x2="294" y2="310"/>
+  <text class="label-halo" x="300" y="314" text-anchor="start">side B's stock (cut in Setup 11)</text>
+  <text class="label" x="300" y="314" text-anchor="start">side B's stock (cut in Setup 11)</text>
+</svg>

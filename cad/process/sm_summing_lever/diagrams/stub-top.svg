@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- End view of the stub as held for -37: the shank behind it on the parallels (S down), W on the fixed jaw to the right; the 1/4 in ball end mill on an upper flank, its pass along the stub. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="14" y="20">Setup 8, Op 220: the upper flanks (to scale, 10 px/mm; end view of the stub, insert F)</text>
+  <path class="fixture-support" d="M279.82 350.0L380.56 350.0L380.56 290.0L279.82 290.0Z"/>
+  <path class="clamp" d="M385.56 290.0L505.56 290.0L505.56 159.26L385.56 159.26Z"/>
+  <path class="clamp" d="M154.82 290.0L274.82 290.0L274.82 159.26L154.82 159.26Z"/>
+  <path class="part-rest" d="M274.82 290.0L385.56 290.0L385.56 179.26L274.82 179.26Z"/>
+  <path class="part-kept" d="M330.0 183.1L370.4 208.74L370.4 260.14L330.0 285.78L289.6 260.14L289.6 208.74Z"/>
+  <circle class="cutter" cx="367.21" cy="169.11" r="31.75"/>
+  <circle class="leader-dot" cx="389.44" cy="146.88" r="2.2"/>
+  <line class="leader" x1="389.44" y1="146.88" x2="414" y2="40"/>
+  <text class="label-halo" x="420" y="44" text-anchor="start">1/4 in ball end mill, T3, on an upper flank</text>
+  <text class="label" x="420" y="44" text-anchor="start">1/4 in ball end mill, T3, on an upper flank</text>
+  <circle class="leader-dot" cx="445.56" cy="234.63" r="2.2"/>
+  <line class="leader" x1="445.56" y1="234.63" x2="594" y2="200"/>
+  <text class="label-halo" x="600" y="204" text-anchor="start">W on the fixed jaw</text>
+  <text class="label" x="600" y="204" text-anchor="start">W on the fixed jaw</text>
+  <circle class="leader-dot" cx="330.19" cy="320.0" r="2.2"/>
+  <line class="leader" x1="330.19" y1="320.0" x2="206.0" y2="320"/>
+  <text class="label-halo" x="200.0" y="324" text-anchor="end">S on the 1/2 in parallels</text>
+  <text class="label" x="200.0" y="324" text-anchor="end">S on the 1/2 in parallels</text>
+</svg>

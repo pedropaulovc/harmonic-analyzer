@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- End view of an insert lying on the surface plate on the shank face that seats on the slot's floor, W to the side; the stub's hexagon in front of the shank; the test indicator on the height gauge nulled on the ridge's crown. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="14" y="20">Setup 9, Op 260: an insert's ridge height h (to scale, 10 px/mm; end view)</text>
+  <text class="title" x="14" y="20">Setup 9, Op 270: an insert's ridge height h (to scale, 10 px/mm; end view)</text>
   <path class="fixture-plate" d="M20.0 325.0L600.0 325.0L600.0 300.0L20.0 300.0Z"/>
   <path class="part-rest" d="M204.63 300.0L315.37 300.0L315.37 189.26L204.63 189.26Z"/>
   <path class="part-kept" d="M260.0 193.1L300.4 218.74L300.4 270.14L260.0 295.78L219.6 270.14L219.6 218.74Z"/>

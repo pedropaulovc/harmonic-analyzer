@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Plan from above: the insert's shank in the jaws, S up, the stub past the jaws' right end; the 1/4 in ball end mill on a lower flank (now up). -->
+  <rect class="paper" x="0" y="0" width="760" height="300"/>
+  <text class="title" x="14" y="20">Setup 8, Op 230: -38, the insert turned end for end (to scale, 6 px/mm; plan)</text>
+  <path class="clamp" d="M200.17 150.0L560.17 150.0L560.17 90.0L200.17 90.0Z"/>
+  <path class="clamp" d="M200.17 276.45L560.17 276.45L560.17 216.45L200.17 216.45Z"/>
+  <path class="part-rest" d="M417.3 216.45L700.0 216.45L700.0 150.0L417.3 150.0Z"/>
+  <path class="part-kept" d="M569.7 207.58L700.0 207.58L700.0 159.1L569.7 159.1Z"/>
+  <circle class="cutter" cx="652.0" cy="174.34" r="19.05"/>
+  <line class="arrow" x1="688.0" y1="123.1" x2="616.0" y2="123.1"/>
+  <circle class="leader-dot" cx="638.8" cy="162.34" r="2.2"/>
+  <line class="leader" x1="638.8" y1="162.34" x2="336" y2="290"/>
+  <text class="label-halo" x="330" y="294" text-anchor="end">1/4 in ball end mill, T3, on a lower flank</text>
+  <text class="label" x="330" y="294" text-anchor="end">1/4 in ball end mill, T3, on a lower flank</text>
+  <circle class="leader-dot" cx="380.17" cy="120.0" r="2.2"/>
+  <line class="leader" x1="380.17" y1="120.0" x2="336" y2="44"/>
+  <text class="label-halo" x="330" y="48" text-anchor="end">W on the same jaw as for -37</text>
+  <text class="label" x="330" y="48" text-anchor="end">W on the same jaw as for -37</text>
+</svg>

@@ -1,28 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <!-- Section through a spring hole (side B up): the plate, the hole drilled from side A; the tap in the T-handle wrench, the tap guide in the 1/2 in collet, its spring point in the wrench's centre hole; spindle off. -->
+  <!-- Section through a spring hole, side A up: the plate, side B's stock still solid under it, the hole drilled on into it; the tap in the T-handle wrench with its tape flag at the plate's top, the tap guide in the 1/2 in collet, its spring point in the wrench's centre hole; spindle off. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="14" y="20">Setup 11: a #6-32 tap through by hand under the tap guide (to scale across, 6 px/mm; tap and guide lengths schematic)</text>
-  <path class="part-kept" d="M200.0 372.0L440.0 372.0L440.0 330.0L200.0 330.0Z"/>
-  <path class="part-threads" d="M369.49 372.0L390.51 372.0L390.51 330.0L369.49 330.0Z"/>
-  <path class="cutter" d="M369.49 210.0L369.49 390.0L369.49 390.0L372.11 391.03L374.74 391.91L377.37 392.49L380.0 392.7L382.63 392.49L385.26 391.91L387.89 391.03L390.51 390.0L390.51 210.0Z"/>
-  <path class="cutter" d="M230.0 210.0L530.0 210.0L530.0 174.0L230.0 174.0Z"/>
-  <path class="cutter" d="M341.9 60.0L341.9 165.0L341.9 165.0L351.43 168.44L360.95 171.36L370.48 173.31L380.0 174.0L389.52 173.31L399.05 171.36L408.57 168.44L418.1 165.0L418.1 60.0Z"/>
-  <path class="cutter" d="M372.8 172.2L380.0 183.0L387.2 172.2Z"/>
-  <line class="arrow" x1="308.0" y1="90.0" x2="308.0" y2="162.0"/>
-  <circle class="leader-dot" cx="390.5" cy="300.0" r="2.2"/>
-  <line class="leader" x1="390.5" y1="300.0" x2="554" y2="300"/>
-  <text class="label-halo" x="560" y="304" text-anchor="start">#6-32 tap</text>
-  <text class="label" x="560" y="304" text-anchor="start">#6-32 tap</text>
-  <circle class="leader-dot" cx="500.0" cy="192.0" r="2.2"/>
-  <line class="leader" x1="500.0" y1="192.0" x2="554" y2="150"/>
-  <text class="label-halo" x="560" y="154" text-anchor="start">T-handle tap wrench</text>
-  <text class="label" x="560" y="154" text-anchor="start">T-handle tap wrench</text>
-  <circle class="leader-dot" cx="418.1" cy="90.0" r="2.2"/>
-  <line class="leader" x1="418.1" y1="90.0" x2="538.8" y2="40"/>
-  <text class="label-halo" x="544.8" y="44" text-anchor="start">tap guide, T8 (spindle off)</text>
-  <text class="label" x="544.8" y="44" text-anchor="start">tap guide, T8 (spindle off)</text>
-  <circle class="leader-dot" cx="260.0" cy="351.0" r="2.2"/>
-  <line class="leader" x1="260.0" y1="351.0" x2="126" y2="330"/>
-  <text class="label-halo" x="120" y="334" text-anchor="end">plate</text>
-  <text class="label" x="120" y="334" text-anchor="end">plate</text>
+  <text class="title" x="14" y="20">Setup 10, Op 330: a #6-32 tap by hand under the tap guide, A up (to scale across, 6 px/mm; tap and guide lengths schematic)</text>
+  <path class="part-kept" d="M200.0 292.0L440.0 292.0L440.0 250.0L200.0 250.0Z"/>
+  <path class="part-rest" d="M200.0 364.0L440.0 364.0L440.0 292.0L200.0 292.0Z"/>
+  <path class="part-threads" d="M369.49 317.06L390.51 317.06L390.51 250.0L369.49 250.0Z"/>
+  <path class="cutter" d="M369.49 130.0L369.49 317.06L369.49 317.06L372.11 318.09L374.74 318.97L377.37 319.55L380.0 319.76L382.63 319.55L385.26 318.97L387.89 318.09L390.51 317.06L390.51 130.0Z"/>
+  <path class="bond" d="M362.29 250.0L397.71 250.0L397.71 238.0L362.29 238.0Z"/>
+  <path class="cutter" d="M230.0 130.0L530.0 130.0L530.0 94.0L230.0 94.0Z"/>
+  <path class="cutter" d="M341.9 34.0L341.9 85.0L341.9 85.0L351.43 88.44L360.95 91.36L370.48 93.31L380.0 94.0L389.52 93.31L399.05 91.36L408.57 88.44L418.1 85.0L418.1 34.0Z"/>
+  <path class="cutter" d="M372.8 92.2L380.0 103.0L387.2 92.2Z"/>
+  <line class="arrow" x1="308.0" y1="40.0" x2="308.0" y2="82.0"/>
+  <circle class="leader-dot" cx="390.51" cy="202.0" r="2.2"/>
+  <line class="leader" x1="390.51" y1="202.0" x2="434" y2="200"/>
+  <text class="label-halo" x="440" y="204" text-anchor="start">#6-32 tap, tape flag .44 from its point</text>
+  <text class="label" x="440" y="204" text-anchor="start">#6-32 tap, tape flag .44 from its point</text>
+  <circle class="leader-dot" cx="500.0" cy="112.0" r="2.2"/>
+  <line class="leader" x1="500.0" y1="112.0" x2="554" y2="120"/>
+  <text class="label-halo" x="560" y="124" text-anchor="start">T-handle tap wrench</text>
+  <text class="label" x="560" y="124" text-anchor="start">T-handle tap wrench</text>
+  <circle class="leader-dot" cx="418.1" cy="58.0" r="2.2"/>
+  <line class="leader" x1="418.1" y1="58.0" x2="538.8" y2="60"/>
+  <text class="label-halo" x="544.8" y="64" text-anchor="start">tap guide, T8 (spindle off)</text>
+  <text class="label" x="544.8" y="64" text-anchor="start">tap guide, T8 (spindle off)</text>
+  <circle class="leader-dot" cx="260.0" cy="271.0" r="2.2"/>
+  <line class="leader" x1="260.0" y1="271.0" x2="126" y2="250"/>
+  <text class="label-halo" x="120" y="254" text-anchor="end">plate</text>
+  <text class="label" x="120" y="254" text-anchor="end">plate</text>
+  <circle class="leader-dot" cx="260.0" cy="328.0" r="2.2"/>
+  <line class="leader" x1="260.0" y1="328.0" x2="259.2" y2="380"/>
+  <text class="label-halo" x="253.2" y="384" text-anchor="end">side B's stock (cut in Setup 11)</text>
+  <text class="label" x="253.2" y="384" text-anchor="end">side B's stock (cut in Setup 11)</text>
 </svg>

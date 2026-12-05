@@ -35,11 +35,14 @@ Route (plan text in ``plan.toml``):
   -07-side-a-slots (the 3/8 in end mill: the plate edge P full depth, the
   X reference on E's end block full depth, each end face's slit from the top
   to just under the knife slot's floor, then each knife slot from its slit).
+- Side A up again after the inserts (Setup 10): -39/-40 each slot's floor
+  made to its insert; -11 to -30 put the tap guide over each spring hole
+  (one file per hole, the operator taps by hand to a tape flag, side B's
+  stock still solid under the plate).
 - Side B up, set from P and the X reference: -08/-09/-10 mirror -03/-04/-05;
-  -11 to -31 put the tap guide over each tapped hole (one file per hole, the
-  operator taps by hand); -32-side-b-ends cuts each end face's slit from B
-  down to ``END_SKIN_MM`` short of side A's, the skin that holds the body to
-  its end blocks until the bench saws it.
+  -31 puts the tap guide over the boss; -32-side-b-ends cuts each end face's
+  slit from B down to ``END_SKIN_MM`` short of side A's, the skin that holds
+  the body to its end blocks until the bench saws it.
 - The inserts (4140, in the vise): -33 to -36 the four flats of both shanks,
   -37-stub-top each stub's sides and upper flanks, -38-stub-bottom its lower
   flanks, the insert turned end for end.
@@ -227,7 +230,7 @@ STUB_JAW_GAP_MM = 1 / 16 * IN
 STUB_UNDER_MM = 0.02 * IN
 # The ridge's R.004 crown stands 0-.0007 in under the sharp ridge the
 # drawing dimensions (R(1/sin 57.6° - 1), the flanks 122.4° to the sides):
-# Op 260 and Op 430 take half, .0004 in.
+# Op 270 and Op 430 take half, .0004 in.
 CROWN_IN = 0.0004
 # The ball's stepover down each flank.
 FLANK_STEP_MM = 0.25
@@ -1450,11 +1453,11 @@ def _flanks(
     return lines + [f"G0 Z{_f(clear)}"]
 
 
-def _tap_stop(xy: tuple[float, float], what: str) -> list[str]:
+def _tap_stop(xy: tuple[float, float], what: str, how: str) -> list[str]:
     return [
         f"G53 G0 Z{MACHINE_Z_TOP_MM:.3f}",
         f"G0 X{_f(xy[0])} Y{_f(xy[1])}",
-        f"({what}. JOG Z DOWN TO PUSH THE GUIDE POINT HOME IN THE WRENCH. TAP BY HAND THROUGH. JOG Z UP CLEAR)",
+        f"({what}. JOG Z DOWN TO PUSH THE GUIDE POINT HOME IN THE WRENCH. {how}. JOG Z UP CLEAR)",
         "M30",
     ]
 
@@ -1470,7 +1473,7 @@ def context(
     slot_floor = -(top - g["slot_floor"])
     _agree(plan, "slot_floor_below_top_mm", -slot_floor)
     _agree(plan, "slot_rough_floor_below_top_mm", -slot_floor - FLOOR_LEFT_MM)
-    # Op 290's and Op 300's probe touches: datum C (the plate's top) beside each slot, on
+    # Op 300's and Op 310's probe touches: datum C (the plate's top) beside each slot, on
     # the plate between the cylinder's ring fillet and the spring holes, and
     # each slot's floor at its middle.
     _agree(plan, "slot_e_middle_x_mm", (g["slot_inner"][1] + g["z_plus"]) / 2)
@@ -1482,7 +1485,7 @@ def context(
         < g["spring_holes"][0][0] - g["spring_dia"] / 2 - SAFE_MM
     ):
         raise ValueError("c_touch_y_mm is not on the plate's top clear of the holes")
-    # Op 260's gauge-block stacks, to .0001 in: the stub's upper side over
+    # Op 270's gauge-block stacks, to .0001 in: the stub's upper side over
     # W; the sharp ridge over S (-37's Z0 the nominal shank over it), and the
     # crown's stack .0004 under it.
     _agree(
@@ -1512,7 +1515,7 @@ def context(
         ):
             raise ValueError(f"{key}: the floor made to it leaves its bounds")
     insert_length = g["shank_length"] + g["stub_length"]
-    # The tap stack's ceiling under the guide (Setup 11): the spindle-to-table
+    # The tap stack's ceiling under the guide (Setups 10, 11): the spindle-to-table
     # maximum less the tool-change clearance, the blocks, the faced bar and
     # the collet's gauge, rounded down to .01 in.
     stack = (
@@ -1748,21 +1751,24 @@ def context(
         *_slit(slit_x[0], -slit_in, -slit_far, b_slit_levels, clear)[1:],
     ]
 
-    # Tap stops (side B: Y = -model X).
+    # Tap stops: the spring holes on side A (Setup 10, Y = model X), side B's
+    # stock under the plate; the boss on side B (Y = -model X).
     taps = [
-        ((_r(z), _r(-x)), f"#6-32 TAP IN SPRING HOLE {k}")
-        for k, (x, z) in enumerate(g["spring_holes"], 1)
+        (xy, f"#6-32 TAP IN SPRING HOLE {k}", "TAP BY HAND TO THE TAPE FLAG")
+        for k, xy in enumerate(spring_xy, 1)
     ]
-    taps.append(((0.0, _r(-g["tip_x"])), "#10-24 TAP IN THE BOSS"))
+    taps.append(
+        ((0.0, _r(-g["tip_x"])), "#10-24 TAP IN THE BOSS", "TAP BY HAND THROUGH")
+    )
     manual = {
         f"tap_{k:02d}": {
             "tool": numbers["tap-guide"],
             "label": names["tap-guide"],
             "setting": f"SPINDLE STAYS OFF. NEXT: {what}",
-            "gcode": _tap_stop(xy, what),
+            "gcode": _tap_stop(xy, what, how),
             "at": xy,
         }
-        for k, (xy, what) in enumerate(taps, 1)
+        for k, (xy, what, how) in enumerate(taps, 1)
     }
 
     # The inserts. Flats: X0 the jaws' left end, Y0 the fixed jaw, Z0 the
@@ -2207,7 +2213,7 @@ def context(
     ]
     name = program(6, ["em-3-8"], [speeds["slots"][0]], 0.0)
     checks(name, 0, slot_r, boxes_a, 0.0)
-    for k, (xy, _what) in enumerate(taps):
+    for k, (xy, _what, _how) in enumerate(taps):
         name = PROGRAMS[10 + k][0]
         expect += [
             [

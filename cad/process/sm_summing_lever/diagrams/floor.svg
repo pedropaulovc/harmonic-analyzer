@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Section across the end rib through the knife slot, A up, P to the right: the floor left .010 high by the slots program (dashed), the 3/8 in end mill on its pass at the finished floor. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="14" y="20">Op 290: the slot at E's floor made to its insert (to scale, 6 px/mm; section across the end rib)</text>
+  <text class="title" x="14" y="20">Op 300: the slot at E's floor made to its insert (to scale, 6 px/mm; section across the end rib)</text>
   <path class="part-kept" d="M168.0 301.44L432.0 301.44L432.0 118.56L168.0 118.56Z"/>
   <path class="part-kept" d="M432.0 231.0L566.7 231.0L566.7 189.0L432.0 189.0Z"/>
   <path class="holes" d="M266.66 243.34L333.34 243.34L333.34 118.56L266.66 118.56Z"/>
