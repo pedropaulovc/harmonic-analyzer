@@ -22,6 +22,8 @@
   <polygon class="cutter" points="654.7,224.8 654.7,243.3 657.0,244.6 659.3,243.3 659.3,224.8"/>
   <polygon class="cutter" points="641.6,192.0 641.6,219.3 647.1,224.8 666.9,224.8 672.4,219.3 672.4,192.0"/>
   <text class="label" x="696.6" y="218.2">#4 drill, .90 out</text>
-  <text class="label" x="712.0" y="348.0">angle plate</text>
-  <text class="label" x="712.0" y="400.8">C-clamp</text>
+  <text class="label" x="725.2" y="348.0">angle plate</text>
+  <line class="leader" x1="725.2" y1="351.0" x2="696.6" y2="447.0"/>
+  <circle class="leader-dot" cx="696.6" cy="447.0" r="2"/>
+  <text class="label" x="725.2" y="400.8">C-clamp</text>
 </svg>

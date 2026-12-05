@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 40 px/in: a section across the near face, the flange .50 thick, the pad's land to 1.88, the deck to 2.00; the 1/4 in 90° chamfer mill's cone on the pad's top edge cutting .06 x 45°; the flange's top edge .06 x 45° and the deck's .03 x 45° the same way; hatched, removed. -->
+  <rect class="paper" x="0" y="0" width="900" height="380"/>
+  <text class="title" x="16" y="18">Setup 12, file 09, T5: the chamfer mill on the flange's, pad's and deck's top edges (section, to scale, 40 px/in)</text>
+  <polygon class="part-kept" points="300.0,410.0 300.0,310.0 310.0,310.0 310.0,254.8 321.2,254.8 321.2,250.0 460.0,250.0 460.0,410.0"/>
+  <polygon class="part-removed" points="300.0,312.4 300.0,310.0 302.4,310.0"/>
+  <polygon class="part-removed" points="310.0,257.2 310.0,254.8 312.4,254.8"/>
+  <polygon class="part-removed" points="321.2,252.4 321.2,250.0 323.6,250.0"/>
+  <text class="label" x="472.0" y="234.0">the deck's top edge .03 x 45°</text>
+  <line class="leader" x1="472.0" y1="237.0" x2="322.4" y2="250.8"/>
+  <circle class="leader-dot" cx="322.4" cy="250.8" r="2"/>
+  <text class="label" x="472.0" y="270.0">the pad's top edge .06 x 45°</text>
+  <line class="leader" x1="469.0" y1="266.0" x2="311.2" y2="256.0"/>
+  <circle class="leader-dot" cx="311.2" cy="256.0" r="2"/>
+  <text class="label" x="472.0" y="326.0">the flange's top edge .06 x 45°, the same way</text>
+  <line class="leader" x1="469.0" y1="322.0" x2="301.2" y2="311.2"/>
+  <circle class="leader-dot" cx="301.2" cy="311.2" r="2"/>
+  <polygon class="cutter" points="301.0,256.2 306.0,261.2 311.0,256.2"/>
+  <polygon class="cutter" points="301.0,256.2 311.0,256.2 311.0,197.2 301.0,197.2"/>
+  <text class="label" x="86.0" y="221.2">1/4 in 90° chamfer mill</text>
+  <text class="label" x="86.0" y="237.2">feeding along X, its cone on the edge</text>
+</svg>

@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 40 px/in. Plan: the bar 11.50 x 2.50 TOP face down, inner face toward you; Y0 the outer face; hatched, removed: the ends to X +/-5.70, the inner face to Y -2.48, the pocket share Y -2.48 to -0.78 and X +/-4.935, 1.55 deep, round the two bosses (Dia 1.63 at X +/-4.41, Y -1.304, full height) and, to 1.10 deep, the two lugs (X +/-2.955 to the bosses, Y -1.62 to -0.78, shaded lighter); three 1-2-3 blocks lying flat (2 in across the bar, flush with its outer face) at X 0 and +/-4.00 and the clamps over them. Section A-A at X 0: the bar on a block 1 in up, the roof .45 thick over the share. -->
+  <!-- Hand picture, to scale at 40 px/in. Plan: the bar 11.43 x 2.50 (sawn 11.40-11.43) TOP face down, inner face toward you; Y0 the outer face; hatched, removed: the ends to X +/-5.70, the inner face to Y -2.48, the pocket share Y -2.48 to -0.78 and X +/-4.935, 1.55 deep, round the two bosses (Dia 1.63 at X +/-4.41, Y -1.304, full height) and, to 1.10 deep, the two lugs (X +/-2.955 to the bosses, Y -1.62 to -0.78, shaded lighter); three 1-2-3 blocks lying flat (2 in across the bar, flush with its outer face) at X 0 and +/-4.00 and the clamps over them. Section A-A at X 0: the bar on a block 1 in up, the roof .45 thick over the share. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 5, file 05: the end bar, plan and section A-A (to scale, 40 px/in)</text>
-  <rect class="part-rest" x="220.0" y="200.0" width="460.0" height="100.0"/>
-  <rect class="part-removed" x="220.0" y="299.2" width="460.0" height="0.8"/>
-  <rect class="part-removed" x="220.0" y="200.0" width="2.0" height="100.0"/>
-  <rect class="part-removed" x="678.0" y="200.0" width="2.0" height="100.0"/>
+  <rect class="part-rest" x="221.4" y="200.0" width="457.2" height="100.0"/>
+  <rect class="part-removed" x="221.4" y="299.2" width="457.2" height="0.8"/>
+  <rect class="part-removed" x="221.4" y="200.0" width="0.6" height="100.0"/>
+  <rect class="part-removed" x="678.0" y="200.0" width="0.6" height="100.0"/>
   <rect class="part-removed" x="252.6" y="231.2" width="394.8" height="68.0"/>
   <rect class="part-waste" x="273.6" y="231.2" width="58.2" height="33.6"/>
   <circle class="part-rest" cx="273.6" cy="252.2" r="32.6"/>
