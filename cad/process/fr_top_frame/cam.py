@@ -674,7 +674,9 @@ def context(
     mouth = sockets["mouth_chamfer_nominal"]
     recess = fe["cap_recesses"]
     recess_r = recess["dia_nominal"] / 2
-    recess_floor_y = boss_top_y - recess["depth_nominal"]
+    # The drawing's depth is .642 +.010/-0, its nominal the lower limit; the
+    # file cuts to the band's middle so the Z axis's error stays inside it.
+    recess_floor_y = boss_top_y - sum(recess["depth"]) / 2
     relief_z = col_z - fe["keeper_reliefs"]["from_socket_nominal"]
     land = rails["land_x_ref"]
     bar_x = fe["hanger_holes"]["x_ref"]
