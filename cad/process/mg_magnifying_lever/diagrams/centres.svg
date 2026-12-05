@@ -1,13 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 3: between the 3-jaw and the dead centre, the threading bit at Z+{{process.thread_start_z_in:.2dot}} over the pilot (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="20">Setup 3: between the 3-jaw and the live centre, the threading bit at Z+{{process.thread_start_z_in:.2dot}} over the pilot (to scale, 300 px/in)</text>
   <!-- To scale, 300 px/in: the Ø.250 rod, end B's plane Z0, the stub to Z+.50
        with its Ø.18 pilot from Z+.30, the thread to Z-.72. The LMS 6685 bit
        is 5/16 square (tools.threading-bits-lms-6685): 93.75 px, its 60 deg
        point at the thread's minor (Ø.19) over the pilot at Z+.40, its right
        side .025 past the stub's end. Its length out of the holder is not on
        record (break line). The rod's 7.2 in shown with a break; the 3-jaw
-       and the dead centre's body schematic (not on record). -->
+       schematic. The live centre from fixtures.live-centre-mt3: its 60 deg
+       point seated in the Ø.09 countersink, the cone to the point's base,
+       then the nose, running off the picture's edge (the bearing body lies
+       beyond). -->
   <!-- The 3-jaw, schematic (its jaws' and body's sizes are not on record):
        its jaw fronts to scale from the part. -->
   <rect class="fixture-vise" x="30.0" y="70" width="60" height="260"/>
@@ -18,12 +21,12 @@
   <rect class="part-kept" x="560.0" y="173.0" width="60.0" height="54.0"/>
   <rect class="part-threads" x="254.0" y="162.5" width="216.0" height="75.0"/>
   <path class="holes" d="M620.0 186.5L596.6 200L620.0 213.5Z"/>
-  <path class="clamp" d="M596.6 200L648.6 170L738.6 170L738.6 230L648.6 230Z"/>
-  <line class="leader" x1="694.6" y1="170" x2="694.6" y2="134"/>
-  <text class="label" x="580" y="80">dead centre in the stub's</text>
-  <text class="label" x="580" y="96">centre hole, a dab of</text>
-  <text class="label" x="580" y="112">{{fluid.centre}} on</text>
-  <text class="label" x="580" y="128">its point</text>
+  <polygon class="clamp" points="596.6,200 718.7,129.5 718.7,47 760,47 760,353 718.7,353 718.7,270.5"/>
+  <line class="leader" x1="680" y1="152" x2="680" y2="134"/>
+  <text class="label" x="545" y="80">live centre in the stub's</text>
+  <text class="label" x="545" y="96">centre hole: its point,</text>
+  <text class="label" x="545" y="112">then its nose; the bearing</text>
+  <text class="label" x="545" y="128">body off the picture</text>
   <path class="cutter" d="M590.0 228.5L627.5 293.5L627.5 380.0L623.6 383.0L619.7 380.0L615.8 383.0L611.9 380.0L608.0 383.0L604.1 380.0L600.2 383.0L596.2 380.0L592.3 383.0L588.4 380.0L584.5 383.0L580.6 380.0L576.7 383.0L572.8 380.0L568.9 383.0L565.0 380.0L561.1 383.0L557.2 380.0L553.3 383.0L549.4 380.0L545.5 383.0L541.6 380.0L537.7 383.0L533.8 325.9Z"/>
   <line class="arrow" x1="523.8" y1="345" x2="463.8" y2="345"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>

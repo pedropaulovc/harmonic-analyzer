@@ -4,7 +4,9 @@
   <!-- To scale, 300 px/in: the P1 blade .0625 wide (tools.cutoff-blade-p1
        width_in: 18.75 px), its chuck-side face on end B's plane, down to the
        Ø.06 neck after the plunges at Z+.100 and Z+.050. Its 1/2 in height runs
-       on past the break line. -->
+       on past the break line. The live centre from fixtures.live-centre-mt3:
+       its 60 deg point seated in the Ø.09 countersink, the cone to the point's
+       base, then the nose, running off the picture's edge. -->
   <!-- The 3-jaw, schematic (its jaws' and body's sizes are not on record):
        its jaw fronts to scale from the part. -->
   <rect class="fixture-vise" x="30.0" y="70" width="60" height="260"/>
@@ -17,12 +19,12 @@
   <rect class="part-removed" x="470.0" y="162.5" width="48.8" height="28.5"/>
   <rect class="part-removed" x="470.0" y="209.0" width="48.8" height="28.5"/>
   <path class="holes" d="M620.0 186.5L596.6 200L620.0 213.5Z"/>
-  <path class="clamp" d="M596.6 200L648.6 170L738.6 170L738.6 230L648.6 230Z"/>
-  <line class="leader" x1="694.6" y1="170" x2="694.6" y2="134"/>
-  <text class="label" x="580" y="80">dead centre in the stub's</text>
-  <text class="label" x="580" y="96">centre hole, a dab of</text>
-  <text class="label" x="580" y="112">{{fluid.centre}} on</text>
-  <text class="label" x="580" y="128">its point</text>
+  <polygon class="clamp" points="596.6,200 718.7,129.5 718.7,47 760,47 760,353 718.7,353 718.7,270.5"/>
+  <line class="leader" x1="680" y1="152" x2="680" y2="134"/>
+  <text class="label" x="545" y="80">live centre in the stub's</text>
+  <text class="label" x="545" y="96">centre hole: its point,</text>
+  <text class="label" x="545" y="112">then its nose; the bearing</text>
+  <text class="label" x="545" y="128">body off the picture</text>
   <path class="cutter" d="M470.0 209.0L488.8 209.0L488.8 380.0L484.1 383.0L479.4 380.0L474.7 383.0L470.0 380.0Z"/>
   <line class="arrow" x1="502.8" y1="330" x2="502.8" y2="270"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>

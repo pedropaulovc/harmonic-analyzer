@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" width="760" height="410" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 400 px/in: the journal's rear end and the rear stub, the MT3 dead centre still in it; the P1 blade from the operator's side, its chuck-side face at Z+1.560 from R, plunged to a Dia .04 core; the stock it removes hatched. -->
+  <!-- Hand picture, from above, to scale at 400 px/in: the journal's rear end and the rear stub, the MT3 live centre still in it (fixtures.live-centre-mt3: its 60 deg point seated in the Ø.09 countersink, the cone to the point's base, then the nose, clipped at the picture's edges); the P1 blade from the operator's side, its chuck-side face at Z+1.560 from R, plunged to a Dia .04 core; the stock it removes hatched. -->
   <rect class="paper" x="0" y="0" width="760" height="410"/>
   <text class="title" x="20" y="22">Setup 6, Op 320: the P1 blade cuts the rear stub's core (to scale, 400 px/in)</text>
   <line class="centre-line" x1="40" y1="200" x2="679.2" y2="200"/>
@@ -8,7 +8,7 @@
   <rect class="part-kept" x="309" y="150.2" width="70.2" height="99.6"/>
   <rect class="part-removed" x="284" y="150.2" width="25" height="41.8"/>
   <rect class="part-removed" x="284" y="208" width="25" height="41.8"/>
-  <polygon class="clamp" points="348,200 459.2,135.8 679.2,135.8 679.2,264.2 459.2,264.2"/>
+  <polygon class="clamp" points="348,200 510.8,106 510.8,40 530,34 550,46 570,34 590,46 610,34 630,46 650,34 670,46 690,34 710,46 730,34 750,46 760,40 760,360 750,354 730,366 710,354 690,366 670,354 650,366 630,354 610,366 590,354 570,366 550,354 530,366 510.8,360 510.8,294"/>
   <rect class="cutter" x="284" y="208" width="25" height="168"/>
   <line class="arrow" x1="244" y1="392" x2="244" y2="312"/>
   <text class="label" x="54" y="360">P1 blade, to a Ø{{process.core_dia_in:.2dot}} core</text>

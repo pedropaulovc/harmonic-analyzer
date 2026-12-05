@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 200 px/in: the piece (teeth cut, not drawn; flat not drawn) in the 3-jaw by its 1/2 in stub, the nose 1.65 out (process.s3_out_in), the bore dashed; the MT3 dead centre (60° point, schematic body) in the bore's mouth; the P1 blade (1/16 wide, schematic holder) with its tailstock-side face .912 (process.part_z_in) from the nose, plunged to the Ø.20 neck (process.neck_dia_in), where the junior hacksaw cuts through with the spindle stopped. -->
+  <!-- Hand picture, from above, to scale at 200 px/in: the piece (teeth cut, not drawn; flat not drawn) in the 3-jaw by its 1/2 in stub, the nose 1.65 out (process.s3_out_in), the bore dashed; the MT3 live centre from fixtures.live-centre-mt3 (its 60° point seated in the bore's mouth, the cone to the point's base, then the nose, running off the picture's edge); the P1 blade (1/16 wide, schematic holder) with its tailstock-side face .912 (process.part_z_in) from the nose, plunged to the Ø.20 neck (process.neck_dia_in), where the junior hacksaw cuts through with the spindle stopped. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 3, Op 210: the P1 blade .912 from the nose, plunged to the Ø.20 neck; the dead centre in the nose (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 210: the P1 blade .912 from the nose, plunged to the Ø.20 neck; the live centre in the nose (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="50" y="60" width="100" height="300"/>
   <rect class="clamp" x="150" y="70" width="80" height="90"/>
   <rect class="clamp" x="150" y="260" width="80" height="90"/>
@@ -10,7 +10,7 @@
   <rect class="part-kept" x="488.6" y="178.67" width="71.4" height="62.66"/>
   <rect class="holes" x="348" y="197.4" width="212" height="25.2"/>
   <line class="centre-line" x1="100" y1="210" x2="680" y2="210"/>
-  <path class="clamp" d="M538.18 210L597.07 176L677.07 176L677.07 138L837.07 138L837.07 282L677.07 282L677.07 244L597.07 244Z"/>
+  <polygon class="clamp" points="538.1,210 619.5,163 619.5,108 760,108 760,312 619.5,312 619.5,257"/>
   <rect class="part-removed" x="365.1" y="164.82" width="12.5" height="25.18"/>
   <rect class="part-removed" x="365.1" y="230" width="12.5" height="25.18"/>
   <rect class="cutter" x="365.1" y="230" width="12.5" height="120"/>
@@ -23,8 +23,8 @@
   <text class="label" x="230" y="76">in the groove, spindle stopped</text>
   <line class="leader" x1="371.1" y1="80" x2="371.1" y2="190"/>
   <circle class="leader-dot" cx="371.1" cy="190" r="2"/>
-  <text class="label" x="520" y="70">MT3 dead centre in</text>
-  <text class="label" x="520" y="86">the bore's mouth</text>
-  <line class="leader" x1="640.8" y1="82" x2="650" y2="176"/>
-  <circle class="leader-dot" cx="650" cy="176" r="2"/>
+  <text class="label" x="500" y="70">MT3 live centre in the bore's</text>
+  <text class="label" x="500" y="86">mouth: its point, then its nose</text>
+  <line class="leader" x1="600" y1="90" x2="600" y2="174"/>
+  <circle class="leader-dot" cx="600" cy="174" r="2"/>
 </svg>

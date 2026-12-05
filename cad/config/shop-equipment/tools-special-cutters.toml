@@ -57,7 +57,8 @@ source = "https://littlemachineshop.com/products/tool-bits-1-4-presharpened-indi
 purchase = "LittleMachineShop 1965, Tool Bit 1/4 in Right Hand Presharpened (HSS), $7.95, available (read live 2026-11-22); two in the cart: one whose nose is stoned to R.004 or less in the shop, one ground into the .020 groover (tools.grooving-tool-020; owner 2026-11-24: \"also buy the $7.95 pre-sharpened HSS bit\"). No stock insert for the owned TCMT-21.51 holders reads R.004: LittleMachineShop's TCMT-21.50 (3416) states R.008."
 kind = "turning_tool"
 status = "to_order"
-note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-PD-08 R.004 max. corners (the .030 neck at F since owner ruling 2026-11-29, #3902); MHA-PD-17 SPIGOT ROOT R.004 MAX; MHA-PD-23 R.005 MAX land-to-head corner; MHA-PN-04 R.008 max. shoulder."
+note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-PD-08 R.004 max. corners (the .030 neck at F since owner ruling 2026-11-29, #3902); MHA-PD-17 SPIGOT ROOT R.004 MAX; MHA-PD-23 R.005 MAX land-to-head corner; MHA-PN-04 R.008 max. shoulder. The shop grinds and stones the bit's trailing flank 30° off the axis (trailing_flank_deg), so a bit whose point works at a centred stub's end clears the centre's 60° point (cad/scripts/_live_centre_tools.py)."
+trailing_flank_deg = 30.0
 
 [tools.grooving-tool-020]
 kind = "grooving_tool"

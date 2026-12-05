@@ -23,6 +23,7 @@ import pytest
 
 import _cam_programs
 import _gcode
+import _live_centre_tools as tools
 import _process_plans
 import cam_nc
 import export_features
@@ -238,3 +239,49 @@ def test_the_piece_leaves_the_allowances() -> None:
     assert P["ream_depth_in"] > P["part_z_in"] + P["blade_width_in"]
     # The neck stands on the bore with wall.
     assert P["neck_dia_in"] / 2 - F["bore"]["dia"][1] / IN / 2 >= 0.03
+
+
+# The live centre of record (fixtures.live-centre-mt3) against each tool's
+# point and tailstock-side corner (_live_centre_tools): an op kept on it leaves
+# it ROOM_IN, an op given the dead centre leaves it less.
+def _setup_1_ops() -> dict[str, tuple[tools.Tool, float, float, bool]]:
+    """Setup 1's ops on a centre in the nose: (tool, its point's reach past
+    the nose, its point's radius, on the live centre)."""
+    return {
+        "Op 30: the AR tool touched on the nose's rim": (tools.AR, 0.0, P["bar_dia_mm"] / IN / 2, False),
+        "Op 30: the tips turned from the nose": (tools.AR, 0.0, P["od_aim_in"] / 2, False),
+        "Op 40: the boss roughed from the nose": (tools.AR, 0.0, P["boss_rough_dia_in"] / 2, False),
+        "Op 50: the sharp-nose tool touched on the nose's rim": (
+            tools.SHARP_NOSE,
+            0.0,
+            P["boss_rough_dia_in"] / 2,
+            True,
+        ),
+        "Op 50: the boss finished from the nose": (
+            tools.SHARP_NOSE,
+            0.0,
+            F["boss"]["dia_ref"] / IN / 2,
+            True,
+        ),
+    }
+
+
+@pytest.mark.parametrize("op", sorted(_setup_1_ops()))
+def test_setup_1_takes_the_live_centre_where_it_clears(op: str) -> None:
+    tool, far, radius, live = _setup_1_ops()[op]
+    room = tools.room_in(tool, far, radius, P["centre_mouth_in"])
+    assert (room >= tools.ROOM_IN) == live
+
+
+@pytest.mark.parametrize(
+    ("far", "radius"),
+    [
+        # The blade's chuck-side face touched on the nose's rim: the boss.
+        pytest.param(0.0, F["boss"]["dia_ref"] / IN / 2, id="Op 210 touch"),
+        # Plunged to the neck, then the hacksaw through to the bore.
+        pytest.param(-P["part_z_in"], 0.0, id="Op 210 part"),
+    ],
+)
+def test_the_part_off_keeps_the_live_centre(far: float, radius: float) -> None:
+    mouth = F["bore"]["dia"][1] / IN
+    assert tools.room_in(tools.BLADE, far, radius, mouth) >= tools.ROOM_IN
