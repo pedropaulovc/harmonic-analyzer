@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 160 px/in: the BS-0's 3-jaw (schematic) on the journal over the brass shim (drawn), F 1.33 from the jaw faces, the head's fixed tailstock centre in the front stub; the #7 48DP cutter (Dia 1.75) on the operator's side at its Y entry, its centre at X-.290 behind R; the feed +X out through F over the neck and the knurl. -->
+  <!-- Hand picture, from above, to scale at 160 px/in: the BS-0's 3-jaw (schematic) on the journal over the brass shim (drawn), F 1.33 from the jaw faces, the head's fixed tailstock centre in the front stub; the #7 48DP cutter (Dia 1.75) on the operator's side at its Y entry, its centre at X-.290 behind R; the feed +X out through F over the neck and the knurl's plain band (the knurl comes in Setup 10). -->
   <rect class="paper" x="0" y="0" width="760" height="560"/>
   <text class="title" x="20" y="22">Setup 9: the teeth deepened, the journal in the head's 3-jaw (to scale, 160 px/in)</text>
   <line class="centre-line" x1="60" y1="150" x2="692.3" y2="150"/>
@@ -10,10 +10,10 @@
   <rect class="clamp" x="100" y="170.4" width="80" height="56"/>
   <text class="label-on-clamp" x="104" y="220.4">BS-0 3-jaw</text>
   <text class="label" x="188" y="102">jaws over the brass shim</text>
-  <rect class="part-kept" x="84" y="130.1" width="272" height="39.8"/>
+  <rect class="part-kept" x="108" y="130.1" width="248" height="39.8"/>
   <rect class="part-kept" x="356" y="121.8" width="37.1" height="56.4"/>
   <rect class="part-kept" x="393.1" y="134" width="4.8" height="32"/>
-  <rect class="part-kept" x="397.9" y="129.8" width="9.6" height="40.4"/>
+  <rect class="part-kept" x="397.9" y="130.2" width="9.6" height="39.5"/>
   <rect class="part-kept" x="407.5" y="136.4" width="19.2" height="27.2"/>
   <rect class="part-kept" x="426.7" y="130.2" width="89.6" height="39.5"/>
   <rect class="part-kept" x="516.3" y="136.4" width="32" height="27.2"/>

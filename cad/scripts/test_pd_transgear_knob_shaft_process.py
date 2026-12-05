@@ -208,16 +208,23 @@ def test_the_aims_are_inside_the_drawing() -> None:
     r = F["knurl"]["dia_ref"] / IN / 2
     assert P["crest_read_low_in"] == pytest.approx(r * (1 - math.cos(math.pi / ridges)), abs=1e-4)
     assert P["blank_z_min_in"] - P["face_allowance_in"] >= P["faced_length_in"] + 0.01
-    # The chamfers: the tip's last pass starts one leg back from the tip on
-    # the .247; the rear's last pass starts at the drawing's nominal leg.
-    assert P["chamfer_start_z_in"] == pytest.approx(P["tip_z_in"] - (P["stud_aim_in"] - P["chamfer_dia_in"]) / 2, abs=1e-6)
+    # The chamfers: the AR's R.0157 nose (zeroed by its touches on a face and
+    # on the O.D.) cuts a 45° leg r (2 - sqrt 2) short of the DRO's move, so
+    # each last pass starts that much farther back: the tip's one leg back on
+    # the .247, the rear's at the drawing's nominal leg.
+    comp = P["ar_nose_r_in"] * (2 - math.sqrt(2))
+    assert P["nose_comp_in"] == pytest.approx(comp, abs=5e-5)
+    leg = (P["stud_aim_in"] - P["chamfer_dia_in"]) / 2
+    assert P["chamfer_start_z_in"] == pytest.approx(P["tip_z_in"] - leg - P["nose_comp_in"], abs=1e-6)
     lo, hi = _band_in(F["rear_end"]["chamfer"])
     assert P["rear_chamfer_leg_in"] == pytest.approx(F["rear_end"]["chamfer_nominal"] / IN, abs=1e-6)
     assert lo < P["rear_chamfer_leg_in"] < hi
-    # The tap: its full thread past the drawing's minimum, inside the drill.
+    assert P["rear_chamfer_start_in"] == pytest.approx(P["rear_chamfer_leg_in"] + P["nose_comp_in"], abs=1e-6)
+    # The tap: its full thread (two pitches of lead above its point, as the
+    # spec sizes the drill) past the drawing's minimum, inside the drill.
     lo, hi = _band_in(F["rear_tap"]["drill_depth"])
     assert lo <= P["drill_depth_in"] <= hi
-    assert F["rear_tap"]["thread_depth_min"] / IN < P["tap_mark_in"] - 0.02 < P["tap_mark_in"] < lo
+    assert F["rear_tap"]["thread_depth_min"] / IN < P["tap_mark_in"] - 2 / 56 < P["tap_mark_in"] < lo
 
 
 def test_the_fit_stays_inside_the_drawings_window() -> None:
@@ -247,15 +254,20 @@ def test_the_fit_stays_inside_the_drawings_window() -> None:
 
 
 def test_the_cutter_clears_everything_it_runs_over() -> None:
-    """The root at the drawing's depth MAX stands over the run-out, the stud,
-    the neck, the stub and the knurl's crests; the cutter's rim stops short
-    of the stock behind the run-out and of the jaw faces (Setups 4 and 9) and
-    the tailstock's centre."""
+    """The root at the drawing's depth MAX stands over the run-out, the stud
+    (the knurl's band is its plain blank: the knurl follows the last
+    deepening), the neck and the stub; the cutter's rim stops short of the
+    stock behind the run-out and of the jaw faces (Setups 4 and 9) and the
+    tailstock's centre."""
     root_r = P["od_nominal_in"] / 2 - TIPS["plunge_max"] / IN
     assert root_r >= F["tips"]["root_dia_min_mm"] / IN / 2
-    crests = (F["knurl"]["dia_ref"] + F["knurl"]["diametral_interference"][1]) / IN
-    for dia in (P["runout_dia_in"], P["stud_max_in"], F["neck"]["dia"][1] / IN, P["stub_dia_in"], crests):
+    for dia in (P["runout_dia_in"], P["stud_max_in"], F["neck"]["dia"][1] / IN, P["stub_dia_in"]):
         assert dia / 2 < root_r
+    # The drawing's process: the teeth are cut before the band is knurled.
+    # The knurl's setup follows every setup that runs the cutter.
+    knurl_setup = min(i for i, s in enumerate(PLAN["setups"]) for op in s["operations"] if op.get("tool") == "knurl")
+    cutter_setup = max(i for i, s in enumerate(PLAN["setups"]) for op in s["operations"] if op.get("tool") == "cutter")
+    assert knurl_setup > cutter_setup
     radius = P["cutter_dia_in"] / 2
     dx = math.sqrt(radius**2 - (radius - (P["blank_x_in"] / 2 - root_r)) ** 2)
     assert P["x_start_in"] - dx > -(P["runout_z_in"] - P["f_z_in"])

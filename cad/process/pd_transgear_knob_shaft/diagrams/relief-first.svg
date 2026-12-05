@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 250 px/in: the piece between the 3-jaw (schematic) on its rear .375 and the dead centre in the front stub; the P1 blade from the operator's side, its chuck-side face at Z+.090, plunged to the relief's Dia .170; the stock it removes hatched. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Setup 5, Op 210: the P1 blade's first plunge, the knurl's front (to scale, 250 px/in)</text>
+  <line class="centre-line" x1="40" y1="200" x2="740" y2="200"/>
+  <rect class="fixture-vise" x="32.5" y="36" width="37.5" height="388"/>
+  <rect class="clamp" x="70" y="98.1" width="125" height="55"/>
+  <rect class="clamp" x="70" y="246.9" width="125" height="55"/>
+  <text class="label-on-clamp" x="74" y="295.9">3-jaw</text>
+  <rect class="part-kept" x="595" y="178.8" width="50" height="42.5"/>
+  <rect class="part-kept" x="440.6" y="169.1" width="154.4" height="61.8"/>
+  <rect class="part-kept" x="425" y="178.8" width="15.6" height="42.5"/>
+  <rect class="part-kept" x="410" y="169.1" width="15" height="61.8"/>
+  <rect class="part-kept" x="402.5" y="175" width="7.5" height="50"/>
+  <rect class="part-kept" x="344.5" y="155.9" width="58" height="88.2"/>
+  <rect class="part-kept" x="244.5" y="168.1" width="100" height="63.8"/>
+  <rect class="part-kept" x="70" y="153.1" width="174.5" height="93.8"/>
+  <rect class="part-removed" x="425" y="169.1" width="15.6" height="9.6"/>
+  <rect class="part-removed" x="425" y="221.2" width="15.6" height="9.6"/>
+  <polygon class="clamp" points="625.5,200 695,159.9 758,159.9 758,240.1 695,240.1"/>
+  <rect class="cutter" x="425" y="221.2" width="15.6" height="105"/>
+  <line class="arrow" x1="465.6" y1="355" x2="465.6" y2="290"/>
+  <text class="label" x="473.6" y="325">P1 blade, to Ø{{process.relief_aim_in:.3dot}}</text>
+  <line class="datum" x1="402.5" y1="150" x2="402.5" y2="115"/>
+  <text class="datum-label" x="388.5" y="109">Z0 F</text>
+  <line class="datum" x1="425" y1="165" x2="425" y2="135"/>
+  <text class="datum-label" x="429" y="129">Z+{{process.relief_from_z_in:.3dot}}: the knurl's front</text>
+  <text class="label" x="515" y="145">stud Ø.247</text>
+  <text class="label" x="203" y="110">3-jaw on the rear .375</text>
+</svg>

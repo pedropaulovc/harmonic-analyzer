@@ -29,8 +29,8 @@ into the piece. The cutter never leaves Z0.
 Toolpath rules (shop/gears.toml conventions): the cutter turns M3 on the
 operator's side, so the feed is +X, conventional. Each pass enters by Y with
 the cutter's centre over the Ø.255 run-out just behind R (the run-out, the
-stud, the neck, the stub and, in Setup 9, the knurl's crests all stand
-inside the root, so the cutter runs out over them), then feeds along X
+stud, its knurl's plain .247 band, the neck and the stub all stand inside
+the root, so the cutter runs out over them; the knurl comes later), then feeds along X
 until its centre is past F: the space is full depth along the whole tooth
 length. The entry is radial, on the cutter's own teeth. A rough pass, then
 the finish pass at the first pass's depth.
@@ -55,8 +55,8 @@ IN = 25.4
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_IN = 0.0001
 # The least radial clearance between the root at the drawing's depth MAX and
-# anything the cutter runs out over (the run-out, the stud, the neck, the
-# stub, the knurl's crests).
+# anything the cutter runs out over (the run-out, the stud and its knurl's
+# plain band, the neck, the stub).
 ROOT_CLEAR_IN = 0.002
 # The stock box FreeCAD's Job wants round the model: this far past it.
 STOCK_MARGIN_MM = 5.0
@@ -114,16 +114,15 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     if not (p["x_start_in"] < -teeth_len_in and p["x_end_in"] > 0.0):
         raise ValueError("the cutter's centre must start behind R and end past F")
     # Everything the cutter runs out over stands inside the root at the
-    # drawing's depth MAX (the deepest Setup 9 may go). The knurl's crests:
-    # the REF Ø plus the most interference over the collar's bore.
+    # drawing's depth MAX (the deepest Setup 9 may go). The knurl comes after
+    # the last deepening (the drawing's process: the cutter runs out over the
+    # .247 blank, never over the crests), so the stud's Ø stands for its band.
     root_r_in = nominal_in / 2 - plunge_max_in
-    knurl = f["knurl"]
     inside = {
         "run-out": p["runout_dia_in"],
         "stud": p["stud_max_in"],
         "neck": float(f["neck"]["dia"][1]) / IN,
         "stub": p["stub_dia_in"],
-        "knurl's crests": (float(knurl["dia_ref"]) + float(knurl["diametral_interference"][1])) / IN,
     }
     for name, dia in inside.items():
         if dia / 2 > root_r_in - ROOT_CLEAR_IN:
