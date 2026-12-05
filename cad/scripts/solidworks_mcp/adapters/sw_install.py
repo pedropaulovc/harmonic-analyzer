@@ -151,6 +151,27 @@ def resolve_com_server_path() -> str | None:
     return _expand_short_path(exe_path)
 
 
+def server_type_library(name: str = "sldworks.tlb") -> Path | None:
+    """Return a type library installed beside the registered COM server.
+
+    Load SolidWorks typelibs by this path, never by a pinned registry version:
+    ``HKCR\\TypeLib`` keys are hex (2026 registers ``22.0`` = v34, 2027 ``23.0`` =
+    v35), so ``LoadRegTypeLib(guid, 34, 0)`` fails on a 2027-only seat.
+
+    Args:
+        name: The ``.tlb`` file name, e.g. ``"sldworks.tlb"``.
+
+    Returns:
+        Path | None: The typelib, or ``None`` when SolidWorks is not registered
+        or the file is absent.
+    """
+    exe = resolve_com_server_path()
+    if not exe:
+        return None
+    tlb = Path(exe).with_name(name)
+    return tlb if tlb.is_file() else None
+
+
 def release_year(major: int) -> int:
     """Return the marketing year of a SOLIDWORKS file-version or revision major.
 

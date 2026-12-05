@@ -14,6 +14,7 @@ from ctypes import wintypes
 import pytest
 
 import cut_release
+import package_native
 from solidworks_mcp.adapters import sw_install, sw_recovery
 
 pytestmark = pytest.mark.skipif(
@@ -34,24 +35,23 @@ def _short_path(path: str) -> str:
 
 @pytest.fixture
 def registered_server(tmp_path, monkeypatch):
-    """An install tree whose server is registered by its 8.3 path, as W4
-    registers R2027x (``C:\\PROGRA~1\\DASSAU~1\\SOLIDW~1\\SOLIDW~1\\SLDWORKS.exe``),
-    with no ``CurVer`` key, as 2027 has none."""
+    """An install tree whose server is registered by its 8.3 path when the
+    volume has 8.3 names, as W4 registers R2027x
+    (``C:\\PROGRA~1\\DASSAU~1\\SOLIDW~1\\SOLIDW~1\\SLDWORKS.exe``), with no
+    ``CurVer`` key, as 2027 has none."""
     install = tmp_path / "SOLIDWORKS 3DEXPERIENCE R2027x" / "SOLIDWORKS"
     install.mkdir(parents=True)
     exe = install / "SLDWORKS.exe"
     shutil.copyfile(sys._base_executable, exe)
-    short = _short_path(str(exe))
-    if short == str(exe):
-        pytest.skip("8.3 names are disabled on the tmp volume")
+    registered = _short_path(str(exe))
     registry = {
         r"SldWorks.Application\CLSID": _CLSID,
-        rf"CLSID\{_CLSID}\LocalServer32": f"{short} /automation",
+        rf"CLSID\{_CLSID}\LocalServer32": f"{registered} /automation",
     }
     monkeypatch.setattr(
         sw_install, "_read_default_value", lambda _root, subkey: registry.get(subkey)
     )
-    return exe
+    return exe, registered
 
 
 @pytest.mark.parametrize(("major", "year"), [(34, 2026), (35, 2027)])
@@ -60,10 +60,27 @@ def test_release_year_is_file_version_major_plus_1992(major, year):
 
 
 def test_short_registered_server_path_resolves_to_its_long_form(registered_server):
+    exe, registered = registered_server
+    if registered == str(exe):
+        pytest.skip("8.3 names are disabled on the tmp volume")
+
     path = sw_install.resolve_com_server_path()
 
-    assert path == str(registered_server)
+    assert path == str(exe)
     assert sw_install.is_3dexperience_install(path)
+
+
+def test_type_library_is_found_beside_the_registered_server(registered_server):
+    exe, _registered = registered_server
+    assert sw_install.server_type_library() is None
+    with pytest.raises(RuntimeError, match="no sldworks.tlb"):
+        package_native.sldworks_type_library()
+
+    tlb = exe.with_name("sldworks.tlb")
+    tlb.write_bytes(b"")
+
+    assert sw_install.server_type_library() == tlb
+    assert package_native.sldworks_type_library() == str(tlb)
 
 
 def test_installed_year_is_read_off_the_registered_servers_version(registered_server):
