@@ -7,7 +7,7 @@
 # becomes part of the lever; the stub's end faced, turned to a Ø.18 pilot
 # and centre-drilled; end B single-pointed 1/4-20 UNC-2A for .70-.72 (owner
 # 2026-11-05: single-pointed, not die-cut) between the 3-jaw on end A and
-# the dead centre in the stub, and tried in the MHA-MG-01 bracket over the
+# the live centre in the stub, and tried in the MHA-MG-01 bracket over the
 # pilot before the stub comes off; end B's face cut at Z0 by the cutoff
 # blade, leaving a Ø.06 neck to the stub; the stub sawn off through the neck
 # and the pip filed flush at the bench; turned round, end A a short stickout
@@ -42,16 +42,19 @@
 # afterwards), over the steady rest, a follow rest, a chuck-only hold .95
 # out, a centre in end B and a die.
 #
-# The dead centre clears the bit: the stub's outer .20 is a Ø.18 pilot,
+# The live centre clears the bit: the stub's outer .20 is a Ø.18 pilot,
 # under the bit's point (the thread's minor, Ø.19), so each pass starts at
 # Z+.40 over the pilot in air; the bit's right side is then .025 past the
-# stub's end, where the dead centre's 60° point is still inside the #1
-# centre drill's Ø.09 countersink (its cone reaches Ø.12 there), while the
-# bit's flank stands over .26 off the axis: no half-centre is needed. The
-# dead centre's nose is not measured. The tailstock taper is MT3 and the
-# owner's MT3 dead centre fits it (owner 2026-11-21: machines.pm-1127vf-lb,
-# tools.dead-centre-mt3, no longer the mill's tap guide). Op 90's dry run proves the
-# clearance before the first pass.
+# stub's end, its flank over .26 off the axis. The threading bit is touched
+# for Z on the stub's end at the pilot's rim, beside the centre; the AR tool
+# on the pilot's shoulder, since at the stub's end its holder would reach the
+# live centre's nose. The tail-end clearance comes from the Z Tools ZLC
+# L03002-MT3's published sizes in fixtures.live-centre-mt3
+# (cad/scripts/_live_centre.py), checked against each tool's width and edge
+# by cad/scripts/test_live_centre_mg_pd.py: every op of Setup 3 keeps the
+# live centre, the part-off (Op 190) plunging over the stub, clear of it.
+# The tailstock taper is MT3 (machines.pm-1127vf-lb). Op 90's dry run proves
+# the clearance before the first pass.
 #
 # Flagged: the ball turner (tools.ball-radius-turner-lms-2569) is to order;
 # the 6.59 length is read with the owned height gauge on the
@@ -119,16 +122,18 @@ stub_in = 0.5
 pilot_dia_in = 0.18
 pilot_dia_mm = 4.572
 pilot_length_in = 0.2
+# The No. 1 centre hole's mouth in the pilot's end (Op 40), half the pilot.
+centre_mouth_in = 0.09
 thread_start_z_in = 0.4
 # Out of the jaw fronts while the stub's end and end A are faced: under 3 × Ø.
 end_stickout_in = 0.4
-# Setup 3: end A's .60 in the jaws, the rest out to the dead centre.
+# Setup 3: end A's .60 in the jaws, the rest out to the live centre.
 centre_stickout_mm = 167.0
 # Op 190: the 1/16 P1 cutoff blade plunges at Z+.100 and Z+.050 first, then
 # at Z0 (end B's face) last, each down to a Ø.06 neck (each under one blade
 # width apart, no web): each plunge cuts on the chuck side of any neck already
 # cut, so its cutting torque never passes through the Ø.06 neck; the stub
-# rides on that neck (and the dead centre's friction) from the first plunge on. The
+# rides on that neck (and the live centre) from the first plunge on. The
 # groove is about .16 wide, room for the saw's kerf mid-groove; Setup 4 saws
 # through the neck.
 neck_dia_in = 0.06
@@ -185,10 +190,16 @@ name = "No. 1 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
+id = "live-centre"
+name = "MT3 live centre"
+ref = "live-centre-mt3"
+description = "MT3 live centre in the lathe tailstock: carries the stub's centre hole while end B is turned and threaded (Setup 3)"
+
+[[tools]]
 id = "dead-centre"
 name = "MT3 dead centre"
 ref = "dead-centre-mt3"
-description = "MT3 dead centre in the lathe tailstock: carries the stub's centre hole (Setup 3)"
+description = "MT3 dead centre in the lathe tailstock: its point the ball turner's centre-height gauge (Setup 6)"
 
 [[tools]]
 id = "part"
@@ -270,21 +281,21 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "The No. 1 centre drill in the tailstock drill chuck: drill the pilot's end until the countersink is about Ø.09 across, half the pilot."
+instruction = "The No. 1 centre drill in the tailstock drill chuck: drill the pilot's end until the countersink is about Ø{{process.centre_mouth_in:.2dot}} across, half the pilot."
 diagram = { file = "diagrams/stub-centre.svg", alt = "To scale across: the No. 1 centre drill from the tailstock in the pilot's end, its countersink about Ø.09." }
 settings = "lathe-centre-c360"
 cut_diameter_mm = 1.191
 
 [[setups]]
 machine_kind = "lathe"
-title = "End B: thread between the chuck and the dead centre"
-uses = ["dead-centre"]
+title = "End B: thread between the chuck and the live centre"
+uses = ["live-centre"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Not turned round: draw the rod out of the spindle bore toward the tailstock until only the other end's .60 in (end A) is in the jaws; 3-jaw over the shim wrap there; the MT3 dead centre in the tailstock, a dab of {{fluid.centre}} on its point, in the stub's centre hole, the quill just snug and locked (the centre seated and locked in the quill's MT3 taper). Renew the {{fluid.centre}} every few passes."
-datum = "Z0 (carriage DRO) end B's plane, {{process.stub_in:.3dot}} in from the stub's faced end: the AR tool (Op 60) and the threading bit (Op 80) are touched on the stub's end and set to Z+{{process.stub_in:.3dot}}; the cutoff blade as Op 180 sets it on the pilot's shoulder."
-diagram = { file = "diagrams/centres.svg", alt = "To scale: the rod between the 3-jaw on end A and the dead centre in the stub; the 5/16 threading bit's point at Z+.40 over the Ø.18 pilot, cutting end B's thread .70–.72 toward the chuck." }
+holding = "Not turned round: draw the rod out of the spindle bore toward the tailstock until only the other end's .60 in (end A) is in the jaws; 3-jaw over the shim wrap there; the MT3 live centre in the tailstock, in the stub's centre hole, the quill snug and locked (the centre seated and locked in the quill's MT3 taper)."
+datum = "Z0 (carriage DRO) end B's plane, {{process.stub_in:.3dot}} in from the stub's faced end: the AR tool (Op 60) is touched on the pilot's shoulder and set to Z+.300, the threading bit (Op 80) on the stub's end at the pilot's rim and set to Z+{{process.stub_in:.3dot}}; the cutoff blade as Op 180 sets it on the pilot's shoulder."
+diagram = { file = "diagrams/centres.svg", alt = "To scale: the rod between the 3-jaw on end A and the live centre in the stub; the 5/16 threading bit's point at Z+.40 over the Ø.18 pilot, cutting end B's thread .70–.72 toward the chuck." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.centre_stickout_mm}}", minimum_diameter_mm = "{{process.pilot_dia_mm}}", support = "tailstock" }
 
 [[setups.operations]]
@@ -297,7 +308,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Touch the AR tool on the stub's faced end, spindle stopped, and set DRO Z+{{process.stub_in:.3dot}}. Only if the rod read over {{process.thread_major_max_in:.4dot}}: turn from the pilot's shoulder (Z+.300) to Z-{{cad.thread_length_max_in:.3dot}} (the thread's length only; the rod beyond stays as bought) to {{process.thread_major_min_in:.4dot}}–{{process.thread_major_max_in:.4dot}} (the class 2A major), aiming .2460. Spindle stopped: mike it along the thread's length."
+instruction = "Touch the AR tool on the pilot's shoulder, clear of the live centre's nose, spindle stopped, and set DRO Z+.300. Only if the rod read over {{process.thread_major_max_in:.4dot}}: turn from the shoulder to Z-{{cad.thread_length_max_in:.3dot}} (the thread's length only; the rod beyond stays as bought) to {{process.thread_major_min_in:.4dot}}–{{process.thread_major_max_in:.4dot}} (the class 2A major), aiming .2460. Spindle stopped: mike it along the thread's length."
 inspection = "Thread major Ø{{process.thread_major_min_in:.4dot}}–{{process.thread_major_max_in:.4dot}} (when Op 60 turned it)."
 gauge_checks = [{ gauge = "micrometers", band_mm = [6.11632, 6.32206] }]
 settings = "mg-lathe-ar-c360-centre"
@@ -310,15 +321,15 @@ instruction = "Over {{process.thread_major_max_in:.4dot}}: take another light sk
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: change the gears and set the knobs to Op 110's 20 TPI settings. The threading bit on centre height and square to the axis; touch its point on the stub's faced end and set DRO Z+{{process.stub_in:.3dot}}; then touch it on the rod's O.D. over a cigarette-paper shim and zero DRO X there: X0 is the cross slide's mark for every pass."
+instruction = "Spindle stopped: change the gears and set the knobs to Op 110's 20 TPI settings. The threading bit on centre height and square to the axis; touch its point on the stub's faced end at the pilot's rim, beside the centre, and set DRO Z+{{process.stub_in:.3dot}}; then touch it on the rod's O.D. over a cigarette-paper shim and zero DRO X there: X0 is the cross slide's mark for every pass."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Dry run, spindle stopped, half-nuts open: the bit's point at Z+{{process.thread_start_z_in:.3dot}} over the pilot must clear the dead centre with daylight between them; run the carriage by hand to Z-{{process.thread_retract_clear_in:.3dot}}: the bit stays clear of the jaws."
+instruction = "Dry run, spindle stopped, half-nuts open: the bit's point at Z+{{process.thread_start_z_in:.3dot}} over the pilot must clear the live centre with daylight between them; run the carriage by hand to Z-{{process.thread_retract_clear_in:.3dot}}: the bit stays clear of the jaws."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The bit touches the dead centre: start the passes at Z+.350 instead (still over the pilot, whose shoulder is Z+.300) and run Op 90 again; still touching there: draw the quill back until the centre just holds and run Op 90 again before cutting."
+instruction = "The bit touches the live centre: start the passes at Z+.350 instead (still over the pilot, whose shoulder is Z+.300) and run Op 90 again; still touching there: draw the quill back until the centre just holds and run Op 90 again before cutting."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -340,7 +351,7 @@ instruction = "Spindle stopped: seat the 20 TPI leaf of the 40-piece set's screw
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Only once Op 130 passes: back the cross slide fully off and the tailstock away; steady the rod near end B with one hand and screw the magnifying bracket MHA-MG-01 (make it first) over the pilot to the thread's end with the fingers only, no wrench, and off again: it runs the whole thread without forcing and without shake. Bring the dead centre back, a dab of {{fluid.centre}} on its point, snug."
+instruction = "Only once Op 130 passes: back the cross slide fully off and the tailstock away; steady the rod near end B with one hand and screw the magnifying bracket MHA-MG-01 (make it first) over the pilot to the thread's end with the fingers only, no wrench, and off again: it runs the whole thread without forcing and without shake. Bring the live centre back, snug, the quill locked."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -364,8 +375,8 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Plunge at Z+.100, then at Z+.050, each to a Ø{{process.neck_dia_in:.2dot}} neck; then at DRO Z0 (its chuck-side face on end B's plane) to the same neck, last: a groove about .16 wide with the {{process.blade_width_in:.4dot}} blade, room for the saw. Back out for chips; the dead centre stays in."
-diagram = { file = "diagrams/centres-part.svg", alt = "To scale: the 1/16 cutoff blade's last plunge, its chuck-side face on end B's plane, down to the Ø.06 neck; the dead centre still in the stub." }
+instruction = "Plunge at Z+.100, then at Z+.050, each to a Ø{{process.neck_dia_in:.2dot}} neck; then at DRO Z0 (its chuck-side face on end B's plane) to the same neck, last: a groove about .16 wide with the {{process.blade_width_in:.4dot}} blade, room for the saw. Back out for chips; the live centre stays in."
+diagram = { file = "diagrams/centres-part.svg", alt = "To scale: the 1/16 cutoff blade's last plunge, its chuck-side face on end B's plane, down to the Ø.06 neck; the live centre still in the stub." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 180 px/in: the finished shaft in the 3-jaw (schematic) over the brass shim on the journal's rear .35, the MT3 dead centre still in the front stub; the P1 blade from the operator's side, its chuck-side face on the tip's plane Z+.770, plunged to a Dia .04 core; the stock it removes hatched. -->
+  <!-- Hand picture, from above, to scale at 180 px/in: the finished shaft in the 3-jaw (schematic) over the brass shim on the journal's rear .35, the MT3 live centre still in the front stub (fixtures.live-centre-mt3: its 60 deg point seated in the Ø.09 countersink, the cone to the point's base, then the nose, running off the picture's edge); the P1 blade from the operator's side, its chuck-side face on the tip's plane Z+.770, plunged to a Dia .04 core; the stock it removes hatched. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 10, Op 550: the P1 blade cuts the front stub's core at the tip (to scale, 180 px/in)</text>
   <line class="centre-line" x1="40" y1="190" x2="742.4" y2="190"/>
@@ -22,10 +22,10 @@
   <rect class="part-threads" x="443.6" y="207.6" width="100.8" height="4.6"/>
   <rect class="part-removed" x="544.4" y="174.7" width="11.2" height="11.7"/>
   <rect class="part-removed" x="544.4" y="193.6" width="11.2" height="11.7"/>
-  <polygon class="clamp" points="566.3,190 616.4,161.1 715.4,161.1 715.4,218.9 616.4,218.9"/>
+  <polygon class="clamp" points="566.4,190 639.6,147.7 639.6,98.2 760,98.2 760,281.8 639.6,281.8 639.6,232.3"/>
   <rect class="cutter" x="544.4" y="193.6" width="11.2" height="75.6"/>
   <line class="arrow" x1="573.6" y1="276.4" x2="573.6" y2="240.4"/>
-  <text class="label" x="581.6" y="262">P1 blade, to a Ø{{process.core_dia_in:.2dot}} core</text>
+  <text class="label" x="420" y="300">P1 blade, to a Ø{{process.core_dia_in:.2dot}} core</text>
   <line class="datum" x1="544.4" y1="164.8" x2="544.4" y2="136"/>
   <text class="datum-label" x="484.4" y="130">Z+{{process.tip_z_in:.3dot}}: the tip</text>
 </svg>

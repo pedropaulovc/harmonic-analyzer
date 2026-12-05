@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" width="760" height="410" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 400 px/in: the teeth in the 4-jaw (schematic) over the shim, the journal out toward the dead centre (off the sheet); the sharp-nose tool from the operator's side, its point at R at the end of a finishing pass along the journal, its flat flank along R; the last pass's stock hatched. -->
+  <!-- Hand picture, from above, to scale at 400 px/in: the teeth in the 4-jaw (schematic) over the shim, the journal out toward the live centre, shortened at a break line (the rear stub's end and the live centre in it lie beyond, off the sheet); the sharp-nose tool from the operator's side, its point at R at the end of a finishing pass along the journal, its flat flank along R; the last pass's stock hatched. -->
   <rect class="paper" x="0" y="0" width="760" height="410"/>
   <text class="title" x="20" y="22">Setup 6, Op 300: the sharp-nose tool at R, the end of a finishing pass (to scale, 400 px/in)</text>
   <line class="centre-line" x1="40" y1="200" x2="700" y2="200"/>
   <rect class="part-kept" x="40" y="160" width="100" height="80"/>
   <rect class="part-kept" x="140" y="129.5" width="92.8" height="141.1"/>
-  <rect class="part-kept" x="232.8" y="150.2" width="467.2" height="99.6"/>
+  <path class="part-kept" d="M232.8 150.2L700 150.2L703 162.65L700 175.1L703 187.55L700 200L703 212.45L700 224.9L703 237.35L700 249.8L232.8 249.8Z"/>
   <rect class="part-removed" x="232.8" y="149" width="467.2" height="1.2"/>
   <rect class="part-removed" x="232.8" y="249.8" width="467.2" height="1.2"/>
   <rect class="part-rest" x="140" y="127.1" width="52.8" height="2.4"/>
@@ -18,5 +18,6 @@
   <text class="label" x="372.8" y="340">the last pass, into R</text>
   <line class="datum" x1="232.8" y1="120" x2="232.8" y2="56"/>
   <text class="datum-label" x="202.8" y="50">Z0 R: the root R{{process.corner_r_max_in:.3dot}} MAX</text>
-  <text class="label" x="440" y="132">journal: to the knob bush's bore</text>
+  <text class="label" x="440" y="116">journal: to the knob bush's bore;</text>
+  <text class="label" x="440" y="132">the live centre beyond the break</text>
 </svg>

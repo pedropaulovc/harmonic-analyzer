@@ -19,6 +19,16 @@
 # (z -.970..-.770) and a .248 stub behind the rear end (z 1.782..2.030), each
 # with a #1 centre hole. The stubs carry the centres and are parted off.
 #
+# Tail-end clearance: from the Z Tools ZLC L03002-MT3's published sizes in
+# fixtures.live-centre-mt3 (cad/scripts/_live_centre.py), checked against
+# each tool's width and edge by
+# cad/scripts/test_pd_transgear_knob_shaft_process.py. The AR tool's passes
+# from the front stub's end (Ops 50-70) and from the rear stub's end (Op
+# 270) keep the dead centre: there the AR's holder would reach the live
+# centre's nose. The live centre takes its place after them; the rest of
+# Setups 3 and 6, and Setups 5 and 10, run on it, part-offs included (they
+# plunge over the stub). Setup 7's tap rides the dead centre.
+#
 # Route:
 # - Setup 1, lathe, 3-jaw: the sawn piece's rear end .50 out: face, #1 centre.
 # - Setup 2, lathe, turned round: the front end .50 out: face to 3.000, #1
@@ -32,14 +42,14 @@
 #   tailstock centre in the front stub; the #7 48DP cutter cuts the 15 spaces,
 #   one a run, in by Y just behind R and fed +X out through F: the first
 #   pass, .0461 deep, a caliper span sanity check.
-# - Setup 5, lathe: the rear .375 in the 3-jaw again, the dead centre in the
+# - Setup 5, lathe: the rear .375 in the 3-jaw again, the live centre in the
 #   front stub. The relief with the blade, the tip chamfer, single-point the
 #   1/4-20 to the MHA-PD-13 thumbnut. The knurl's band stays its plain .247
 #   blank: the drawing's process cuts the teeth before the band is knurled,
 #   so Setup 9's deepening runs out over the blank, never over crests (the
 #   spec's C-02). The front stub stays: Setup 9 runs on it.
 # - Setup 6, lathe, 6 in 4-jaw on the 15 teeth over a brass shim wrap (owner
-#   ruling 2026-12-02, Q36a), the dead centre in the rear stub: the Ø.255
+#   ruling 2026-12-02, Q36a), the live centre in the rear stub: the Ø.255
 #   run-out (turned with the tips) true to .001, the journal roughed (the .375 shoulder gone, so the 2 in pin
 #   lies along its space over the roughed journal), then the Ø.040 pin in a
 #   space indicated true to .0005; the journal turned to the knob bush's
@@ -62,7 +72,7 @@
 #   seated at the last depth; every space deepened .0001 then .0002 a pass
 #   inside the fitting window .0462-.0467 (.0005 of room), never past .0467;
 #   then Setup 8 again.
-# - Setup 10, lathe, 3-jaw over the shim on the journal's rear, the dead
+# - Setup 10, lathe, 3-jaw over the shim on the journal's rear, the live
 #   centre in the front stub: the knurl (the wheel's rear edge .005 ahead of
 #   F, in the neck; its front edge over the relief), the crests to the
 #   collar's written bore with the sharp-nose tool (its R.004 MAX nose turns
@@ -113,7 +123,7 @@
 # - Setup 1 and 2: the .375 piece .50 out of the 6 in 3-jaw, about 2.5 in
 #   gripped: .50 against 3 x .375 = 1.125 unsupported (lathe_holding).
 # - Setup 3: 1.80 out, 1.20 gripped (the jaw fronts at z .830, .198 behind
-#   the run-out's end), the dead centre in the front stub; the thinnest
+#   the run-out's end), the live centre in the front stub; the thinnest
 #   section in the span is the .200 stub at the centre, the stud Ø.247 over
 #   .74. Light passes on the AR's light setting.
 # - Setup 4: the rear .375 in the BS-0's 3-jaw, F 1.30 from the jaw faces,
@@ -124,7 +134,7 @@
 # - Setup 5: as Setup 3.
 # - Setup 6: the 4-jaw on the tips (Ø.3533 over a .002 shim, inside the
 #   4-jaw's Ø.2865 least grip and up), the jaw fronts .10 behind R: .132 of
-#   the teeth gripped, .10 left out for the pin; the dead centre in the rear
+#   the teeth gripped, .10 left out for the pin; the live centre in the rear
 #   stub 1.898 out; the journal Ø.249 is the least section, turned in .002
 #   passes with the sharp-nose tool.
 # - Setup 7: the journal (Ø.249) in the 3-jaw over a .002 brass shim, .35
@@ -137,21 +147,21 @@
 #   Ø.247 (the thread), the cut at the teeth's middle 42.32; each pass takes
 #   .0001-.0002 off a flank-and-root already cut.
 # - Setup 10: the journal's rear .35 in the 3-jaw over the shim, the front
-#   out: the tip's plane 2.20 out, the dead centre in the front stub 2.40
+#   out: the tip's plane 2.20 out, the live centre in the front stub 2.40
 #   out; the knurl band 1.49 from the jaw fronts and .91 from the stub's
 #   end; the blade plunges at the tip's plane to a Ø.04 core, sawn by hand.
 #
 # Rigidity:
-# - Turning between the 3-jaw and the dead centre at 1.80 out: the section
+# - Turning between the 3-jaw and the live centre at 1.80 out: the section
 #   at the stud is Ø.247, so every pass is light (.010 a side roughing at
-#   .0025 in/rev, .002 finishing) and the centre is snug with centre lube.
+#   .0025 in/rev, .002 finishing) and the centre is snug, the quill locked.
 # - The teeth: 48DP cutter, .0461 deep first, 1.5 in/min, conventional; the
 #   cut loads a pinned span of 57.66 mm on Ø.247; prechips milling_deflection
 #   screens it. Setup 9's passes are .0001-.0002 deep.
 # - The knurl: one firm plunge, slow (300 rpm), the wheel wider than the
 #   band; in Setup 10 the band 1.49 from the jaw fronts, .91 from the stub's
 #   end, the span 2.40 between them, the journal Ø.249 its least section.
-# - The journal: Ø.249 over 1.80 between the 4-jaw and the dead centre; .002
+# - The journal: Ø.249 over 1.80 between the 4-jaw and the live centre; .002
 #   a side passes with the sharp-nose at .001 in/rev.
 #
 # Clearances (Setup 4, inches from X0 = F, the piece toward -X):
@@ -231,6 +241,8 @@ bar_dia_mm = 9.525
 s1_out_in = 0.5
 s1_out_mm = 12.7
 face_allowance_in = 0.025
+# Both stubs' No. 1 centre holes' mouths (Ops 20 and 40).
+centre_mouth_in = 0.09
 faced_length_in = 3.0
 # Setup 3: 1.80 out of the jaw fronts (the jaw fronts at z .830). DRO Z0
 # the faced front end: the tip plane .200 in (z -.770), the stud's end at
@@ -390,10 +402,10 @@ crest_read_low_in = 0.0006
 core_dia_in = 0.04
 # Setup 10: the journal's rear .35 in the 3-jaw, the front out: the tip's
 # plane 1.20 + .232 + .770 = 2.20 out of the jaw fronts, the stub's end
-# 2.40 (61.01 mm), the dead centre in it.
+# 2.40 (61.01 mm), the live centre in it.
 s10_tip_out_in = 2.2
 s10_out_mm = 61.011
-# Setup 6: the 4-jaw's fronts .10 behind R; the dead centre in the rear
+# Setup 6: the 4-jaw's fronts .10 behind R; the live centre in the rear
 # stub. DRO Z0 R; the rear end 1.550 out, the rear stub's end 1.798.
 s6_jaw_back_in = 0.1
 s6_stickout_mm = 48.209
@@ -430,6 +442,11 @@ ref = "lathe-ar-tcmt-hfp"
 id = "centre"
 name = "No. 1 centre drill"
 ref = "centre-drills-carbide-60"
+
+[[tools]]
+id = "live-centre"
+name = "MT3 live centre"
+ref = "live-centre-mt3"
 
 [[tools]]
 id = "dead-centre"
@@ -557,7 +574,7 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "The No. 1 centre drill from the tailstock: in until the countersink is about Ø.09 across (calipers' inside jaws over the mouth)."
+instruction = "The No. 1 centre drill from the tailstock: in until the countersink is about Ø{{process.centre_mouth_in:.2dot}} across (calipers' inside jaws over the mouth)."
 diagram = { file = "diagrams/rear-centre.svg", alt = "To scale, from above: the No. 1 centre drill from the tailstock in the faced end, the countersink about Ø.09 across." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 2.286
@@ -592,19 +609,19 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "Chuck it again as Holding. The No. 1 centre drill from the tailstock: in until the countersink is about Ø.09 across. This is the front stub's centre: every later tailstock centre runs in it."
+instruction = "Chuck it again as Holding. The No. 1 centre drill from the tailstock: in until the countersink is about Ø{{process.centre_mouth_in:.2dot}} across. This is the front stub's centre: every later tailstock centre runs in it."
 diagram = { file = "diagrams/front-centre.svg", alt = "To scale, from above: the No. 1 centre drill from the tailstock in the faced front end, the countersink about Ø.09 across." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 2.286
 
 [[setups]]
 machine_kind = "lathe"
-title = "Lathe, drawn out on the dead centre: tips, stud, stub, neck, F, R"
-uses = ["dead-centre"]
+title = "Lathe, drawn out on the centres: tips, stud, stub, neck, F, R"
+uses = ["dead-centre", "live-centre"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Not turned round: draw the piece out until the faced front end stands {{process.s3_out_in:.2dot}} in from the jaw fronts (rule), 1.20 in the jaws; 3-jaw tight. The MT3 dead centre in the tailstock, a dab of {{fluid.centre}} on its point, in the front centre, the quill just snug and locked. Renew the {{fluid.centre}} every few passes."
+holding = "Not turned round: draw the piece out until the faced front end stands {{process.s3_out_in:.2dot}} in from the jaw fronts (rule), 1.20 in the jaws; 3-jaw tight. The MT3 dead centre in the tailstock, a dab of {{fluid.centre}} on its point, in the front centre, the quill just snug and locked, for the AR tool's Ops 50–70 from the faced end (its holder would reach the live centre's nose); from Op 70's end the MT3 live centre in its place, the quill snug and locked."
 datum = "Z0 (carriage DRO) the faced front end, touched with the AR tool. F stands at Z-{{process.f_z_in:.3dot}}, R at Z-{{process.r_z_in:.3dot}}."
 diagram = { file = "diagrams/turn.svg", alt = "To scale, from above: the piece {{process.s3_out_in:.2dot}} in out of the 3-jaw, the dead centre in its front end; the AR tool turning the tips toward the chuck. The turned shape to come is dashed: stub, stud, neck, tips, run-out." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s3_out_mm}}", minimum_diameter_mm = "{{process.stub_dia_mm}}", support = "tailstock" }
@@ -641,7 +658,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The front stub: from Z0 to Z-{{process.tip_plane_z_in:.3dot}} to Ø{{process.stub_dia_in:.3dot}} in passes of .010 a side; at Z-{{process.tip_plane_z_in:.3dot}} face the step square out to the stud: the tip's plane."
+instruction = "The front stub: from Z0 to Z-{{process.tip_plane_z_in:.3dot}} to Ø{{process.stub_dia_in:.3dot}} in passes of .010 a side; at Z-{{process.tip_plane_z_in:.3dot}} face the step square out to the stud: the tip's plane. Then, spindle stopped: the dead centre out, the MT3 live centre into the front centre, the quill snug and locked."
 settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.stud_dia_mm}}"
@@ -677,7 +694,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Touch the AR tool on the faced end's rim, DRO Z0. The run-out: from the groove toward the chuck to Z-{{process.runout_z_in:.3dot}} to Ø{{process.runout_dia_in:.3dot}}, each pass starting in the groove. The cutter runs out over it in Setup 4; Setup 6's journal starts in it."
+instruction = "Touch the AR tool on F's rim, DRO Z-{{process.f_z_in:.3dot}}. The run-out: from the groove toward the chuck to Z-{{process.runout_z_in:.3dot}} to Ø{{process.runout_dia_in:.3dot}}, each pass starting in the groove. The cutter runs out over it in Setup 4; Setup 6's journal starts in it."
 settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
@@ -776,14 +793,14 @@ gauge_checks = "other"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Lathe, on the dead centre again: relief, chamfer, thread"
-uses = ["dead-centre"]
+title = "Lathe, on the live centre again: relief, chamfer, thread"
+uses = ["live-centre"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the rear .375 as Setup 3: the faced front end {{process.s3_out_in:.2dot}} in from the jaw fronts (rule), clear of the teeth. The MT3 dead centre, a dab of {{fluid.centre}}, in the front centre, snug, locked."
+holding = "3-jaw on the rear .375 as Setup 3: the faced front end {{process.s3_out_in:.2dot}} in from the jaw fronts (rule), clear of the teeth. The MT3 live centre in the front centre, the quill snug and locked."
 datum = "Z0 (carriage DRO) F, +Z toward the tailstock: each tool touched on F's rim (outside the stud) and the DRO zeroed for it. The tip's plane is Z+{{process.tip_z_in:.3dot}}."
-diagram = { file = "diagrams/relief-first.svg", alt = "To scale, from above: the piece in the 3-jaw on its rear .375, the dead centre in the front stub; the P1 blade's chuck-side face at Z+{{process.relief_from_z_in:.3dot}}, plunged to Ø{{process.relief_aim_in:.3dot}}: the knurl's front." }
+diagram = { file = "diagrams/relief-first.svg", alt = "To scale, from above: the piece in the 3-jaw on its rear .375, the live centre in the front stub; the P1 blade's chuck-side face at Z+{{process.relief_from_z_in:.3dot}}, plunged to Ø{{process.relief_aim_in:.3dot}}: the knurl's front." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s3_out_mm}}", minimum_diameter_mm = "{{process.stub_dia_mm}}", support = "tailstock" }
 
 [[setups.operations]]
@@ -813,7 +830,7 @@ diagram = { file = "diagrams/chamfer.svg", alt = "To scale, from above: the AR t
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: the gears and knobs to the thread op's 20 TPI settings. The threading bit on centre height, square to the axis; its point on the tip's plane (outside the stub), DRO Z+{{process.tip_z_in:.3dot}}; on the stud over a cigarette paper, DRO X0: the cross slide's mark. Dry run, half-nuts open: from Z+{{process.thread_start_z_in:.3dot}} the bit clears the dead centre."
+instruction = "Spindle stopped: the gears and knobs to the thread op's 20 TPI settings. The threading bit on centre height, square to the axis; its point on the tip's plane (outside the stub), DRO Z+{{process.tip_z_in:.3dot}}; on the stud over a cigarette paper, DRO X0: the cross slide's mark. Dry run, half-nuts open: from Z+{{process.thread_start_z_in:.3dot}} the bit clears the live centre."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -828,20 +845,20 @@ cut_diameter_mm = "{{process.stud_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Near depth (about .037 on the compound), spindle stopped, the half-nuts left closed on the 20 TPI gears: the 20 TPI leaf of the screw pitch gauge seats along the thread. Then cross slide back, tailstock back: screw the MHA-PD-13 thumbnut over the stub and along the thread by the fingers only, and off. Centre back, {{fluid.centre}}, snug."
+instruction = "Near depth (about .037 on the compound), spindle stopped, the half-nuts left closed on the 20 TPI gears: the 20 TPI leaf of the screw pitch gauge seats along the thread. Then cross slide back, tailstock back: screw the MHA-PD-13 thumbnut over the stub and along the thread by the fingers only, and off. Live centre back, snug, the quill locked."
 inspection = "The nut runs the whole thread to the relief without forcing and without shake; the leaf seats with no light under it. If tight: cross slide to its mark, a .001 compound pass, try again. Once it runs: half-nuts open, the gears back to the feed settings. If the nut shakes, or the leaf rocks (the pitch is wrong): scrap, a new piece from Setup 1."
 gauge_checks = "other"
 
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe, 4-jaw on the teeth: the journal to the knob bush, rear stub off"
-uses = ["dead-centre", "dti", "pins"]
+uses = ["live-centre", "dead-centre", "dti", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "6 in 4-jaw on the tips over one wrap of .002 brass shim (ends butted), the stud in the chuck, the jaw fronts {{process.s6_jaw_back_in:.2dot}} behind R (rule): .13 of the teeth gripped. The MT3 dead centre, a dab of {{fluid.centre}}, in the rear stub's centre, snug, locked."
+holding = "6 in 4-jaw on the tips over one wrap of .002 brass shim (ends butted), the stud in the chuck, the jaw fronts {{process.s6_jaw_back_in:.2dot}} behind R (rule): .13 of the teeth gripped. The MT3 dead centre, a dab of {{fluid.centre}}, in the rear stub's centre, snug, locked, for Op 270's roughing from the stub's end (the AR's holder would reach the live centre's nose); from Op 270's end the MT3 live centre in its place, the quill snug and locked."
 datum = "Z0 (carriage DRO) R, touched with each tool. The rear end is Z+{{cad.rear_end_length_in:.3dot}}, the rear stub's end Z+{{process.stub_end_z_in:.3dot}}."
-diagram = { file = "diagrams/journal.svg", alt = "To scale, from above: the piece in the 4-jaw on its tips over the shim, R {{process.s6_jaw_back_in:.2dot}} out of the jaws, the dead centre in the rear stub; the AR tool roughing the journal toward R." }
+diagram = { file = "diagrams/journal.svg", alt = "To scale, from above: the piece in the 4-jaw on its tips over the shim, R {{process.s6_jaw_back_in:.2dot}} out of the jaws, the live centre in the rear stub; the AR tool roughing the journal toward R." }
 # Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6, whose
 # body length is not recorded): the hold's numbers are the header's.
 lathe_hold = "other"
@@ -862,7 +879,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: the AR tool on R's face outside the run-out, DRO Z0. Rough from the stub's end (Z+{{process.stub_end_z_in:.3dot}}) toward the chuck to Z+{{process.journal_rough_z_in:.3dot}}, inside the run-out (it ends at Z+.400), in passes of .010 a side to Ø{{process.journal_rough_dia_in:.3dot}}."
+instruction = "Spindle stopped: the AR tool on R's face outside the run-out, DRO Z0. Rough from the stub's end (Z+{{process.stub_end_z_in:.3dot}}) toward the chuck to Z+{{process.journal_rough_z_in:.3dot}}, inside the run-out (it ends at Z+.400), in passes of .010 a side to Ø{{process.journal_rough_dia_in:.3dot}}. Then, spindle stopped: the dead centre out, the MT3 live centre into the rear stub's centre, the quill snug and locked."
 settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
@@ -909,8 +926,8 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre: its chuck-side face on R's face and set DRO Z0. Plunge with that face at Z+{{process.rear_part_z_in:.3dot}} into the stub to a Ø{{process.core_dia_in:.2dot}} core, the dead centre in. Spindle stopped: saw the core through in the groove with the junior hacksaw, the centre still in; tailstock back, the part out."
-diagram = { file = "diagrams/rear-part.svg", alt = "To scale, from above: the P1 blade's chuck-side face at Z+{{process.rear_part_z_in:.3dot}} past the journal's end, plunged to a Ø{{process.core_dia_in:.2dot}} core; the dead centre in the rear stub." }
+instruction = "Blade on centre: its chuck-side face on R's face and set DRO Z0. Plunge with that face at Z+{{process.rear_part_z_in:.3dot}} into the stub to a Ø{{process.core_dia_in:.2dot}} core, the live centre in. Spindle stopped: saw the core through in the groove with the junior hacksaw, the centre still in; tailstock back, the part out."
+diagram = { file = "diagrams/rear-part.svg", alt = "To scale, from above: the P1 blade's chuck-side face at Z+{{process.rear_part_z_in:.3dot}} past the journal's end, plunged to a Ø{{process.core_dia_in:.2dot}} core; the live centre in the rear stub." }
 uses = ["hacksaw"]
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.journal_dia_mm}}"
@@ -1118,14 +1135,14 @@ instruction = "After the last space, spindle stopped, the cutter clear: tailstoc
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe, 3-jaw on the journal: knurl, crests, the front stub off"
-uses = ["dead-centre", "knurl-holder"]
+uses = ["live-centre", "knurl-holder"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over one wrap of .002 brass shim on the journal's rear .35, the rear end toward the chuck: the tip's plane {{process.s10_tip_out_in:.2dot}} in out of the jaw fronts (rule). The MT3 dead centre, a dab of {{fluid.centre}}, in the front stub's centre, snug, locked."
+holding = "3-jaw over one wrap of .002 brass shim on the journal's rear .35, the rear end toward the chuck: the tip's plane {{process.s10_tip_out_in:.2dot}} in out of the jaw fronts (rule). The MT3 live centre in the front stub's centre, the quill snug and locked."
 datum = "Z0 (carriage DRO) F, +Z toward the tailstock: each tool touched on F's rim (outside the stud) and the DRO zeroed for it. The tip's plane is Z+{{process.tip_z_in:.3dot}}."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.journal_dia_mm}}", stock_diameter_mm = "{{process.journal_dia_mm}}", stickout_mm = "{{process.s10_out_mm}}", minimum_diameter_mm = "{{process.stub_dia_mm}}", support = "tailstock" }
-diagram = { file = "diagrams/knurl.svg", alt = "To scale, from above: the fitted shaft, the dead centre in the front stub; the 40 TPI wheel in the bump holder plunged radially on the band, its chuck-side edge {{process.knurl_edge_z_in:.3dot}} ahead of F, its front edge over the relief." }
+diagram = { file = "diagrams/knurl.svg", alt = "To scale, from above: the fitted shaft, the live centre in the front stub; the 40 TPI wheel in the bump holder plunged radially on the band, its chuck-side edge {{process.knurl_edge_z_in:.3dot}} ahead of F, its front edge over the relief." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1164,11 +1181,11 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre: its chuck-side face on F's rim and set DRO Z0. Plunge with that face at Z+{{process.tip_z_in:.3dot}} (the tip's plane) into the stub to a Ø{{process.core_dia_in:.2dot}} core, the dead centre in. Spindle stopped: saw the core through in the groove with the junior hacksaw, the centre still in; tailstock back, the stub off."
+instruction = "Blade on centre: its chuck-side face on F's rim and set DRO Z0. Plunge with that face at Z+{{process.tip_z_in:.3dot}} (the tip's plane) into the stub to a Ø{{process.core_dia_in:.2dot}} core, the live centre in. Spindle stopped: saw the core through in the groove with the junior hacksaw, the centre still in; tailstock back, the stub off."
 uses = ["hacksaw"]
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.stub_dia_mm}}"
-diagram = { file = "diagrams/tip.svg", alt = "To scale, from above: the shaft in the 3-jaw over the brass shim on the journal's rear .35; the P1 blade's chuck-side face on the tip's plane, plunged into the stub to a Ø{{process.core_dia_in:.2dot}} core; the dead centre still in the stub." }
+diagram = { file = "diagrams/tip.svg", alt = "To scale, from above: the shaft in the 3-jaw over the brass shim on the journal's rear .35; the P1 blade's chuck-side face on the tip's plane, plunged into the stub to a Ø{{process.core_dia_in:.2dot}} core; the live centre still in the stub." }
 
 [[setups]]
 machine_kind = "other"

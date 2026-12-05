@@ -30,8 +30,16 @@
 #   of cut is the drawing's whatever D is; the band's middle, .0690, read on
 #   the Y DRO). pd-transgear-feed-pinion-02-teeth cuts one space a run, 12
 #   runs; after 3, calipers read W over 2 teeth against a reference band.
-# - Setup 3, lathe, the dead centre in the bore's mouth: the blade plunges
+# - Setup 3, lathe, the live centre in the bore's mouth: the blade plunges
 #   to a Ø.20 neck .02 past the rear face; the junior hacksaw cuts the neck.
+# Tail-end clearance: from the Z Tools ZLC L03002-MT3's published sizes in
+# fixtures.live-centre-mt3 (cad/scripts/_live_centre.py), checked against
+# each tool's width and edge by
+# cad/scripts/test_pd_transgear_feed_pinion_process.py. Setup 1's AR tool
+# works from the nose (Ops 30-40), where its holder would reach the live
+# centre's nose: those ops keep the dead centre, and the live centre takes
+# its place for the sharp-nose tool's boss (Op 50). Setup 3's blade and saw
+# work over the sleeve, clear of the live centre.
 # - Setup 4, lathe, the tips in the jaws over paper: face the rear face to
 #   the .892 length.
 # - Setup 5, bench: burrs (tooth ends, bore mouths), then the step's .535
@@ -63,8 +71,8 @@
 #   No vise holds the part (limits.vise_grip_min_mm does not apply).
 # - Stick-out (rule T9, 3 x D without tailstock or steady): Setup 1 Ops
 #   10-20 .75 out on the Ø.50 bar, no tailstock (1.5 x D); Ops 30-70 1.65
-#   out on the dead centre (Op 60-70's drill and reamer from the tailstock,
-#   the turning done); Setup 3 1.65 out on the dead centre; Setup 4 .25 out
+#   out on the centres (Op 60-70's drill and reamer from the tailstock,
+#   the turning done); Setup 3 1.65 out on the live centre; Setup 4 .25 out
 #   on the tips (Ø.45: under 3 x D). Setup 2 held at both ends (Holding).
 # - Entries: the #31 drill starts in the No. 1 centre hole; the reamer in
 #   the drilled hole; the end mill's Z feed is beside the boss (Y-.38, .1
@@ -111,10 +119,12 @@ blank_z_in = 3.25
 bar_dia_mm = 12.7
 # Setup 1: the end .75 out for Ops 10-20 (1.5 x the Ø.50, no tailstock),
 # then 1.65 out of the jaws, 1.60 in them (the 3-jaw's least grip is .175,
-# workholding.chuck-3jaw-6), on the dead centre.
+# workholding.chuck-3jaw-6), on the dead, then the live centre in the No. 1
+# centre hole, its mouth about Ø.10 (Op 20).
 s1_face_out_in = 0.75
 s1_out_in = 1.65
 s1_out_mm = 41.91
+centre_mouth_in = 0.1
 face_allowance_in = 0.02
 # The tips to Z-1.42: the cutter's chord at full depth reaches 1.368 behind
 # the nose at its entry (Setup 2), on turned metal.
@@ -249,7 +259,7 @@ flat_depth_mm = 0.47
 # Setup 3: the blade's tailstock-side face .912 from the nose: .02 over the
 # .892 length for Setup 4. The blade plunges to a Ø.20 neck (the bore .126:
 # .037 wall) and the junior hacksaw (.025 blade) cuts the neck in the
-# .0625 groove with the spindle stopped, the sleeve held on the dead centre
+# .0625 groove with the spindle stopped, the sleeve held on the live centre
 # (dt_cone_gear_tl_keyed_arbor's part-off); Setup 4 faces the neck's stub
 # away with the .02.
 part_z_in = 0.912
@@ -303,6 +313,11 @@ ref = "junior-hacksaw"
 id = "dti"
 name = "Lever test indicator on its magnetic base"
 ref = "dti"
+
+[[tools]]
+id = "live-centre"
+name = "MT3 live centre"
+ref = "live-centre-mt3"
 
 [[tools]]
 id = "dead-centre"
@@ -377,12 +392,12 @@ ref = "deburring-set"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Lathe: face the nose, turn the tips and boss on the dead centre, bore"
-uses = ["dead-centre"]
+title = "Lathe: face the nose, turn the tips on the dead centre and the boss on the live centre, bore"
+uses = ["dead-centre", "live-centre"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the 1/2 in piece: for Ops 10–20 the end {{process.s1_face_out_in:.2dot}} in out of the jaw fronts (rule), no tailstock. From Op 20's draw-out {{process.s1_out_in:.2dot}} in out, 1.60 in the jaws, the MT3 dead centre in the nose's centre hole to Op 50, backed off only for Op 50's trials of the hub."
+holding = "3-jaw on the 1/2 in piece: for Ops 10–20 the end {{process.s1_face_out_in:.2dot}} in out of the jaw fronts (rule), no tailstock. From Op 20's draw-out {{process.s1_out_in:.2dot}} in out, 1.60 in the jaws, the MT3 dead centre in the nose's centre hole for the AR tool's Ops 30–40 (its holder would reach the live centre's nose); from Op 40's end to Op 50 the MT3 live centre in its place, backed off only for Op 50's trials of the hub."
 datum = "Z0 (carriage DRO) the nose, faced in Op 10, touched again with the AR tool in Op 30 after the draw-out and with the sharp-nose tool in Op 50. Tips, boss, step and bore are all cut in that one chucking: they run true together, and the step stands square to the bore within the drawing's .001 (not gauged)."
 diagram = { file = "diagrams/face.svg", alt = "To scale, from above, at Op 10: the 1/2 in piece in the 3-jaw {{process.s1_face_out_in:.2dot}} in out, no tailstock; the AR tool facing the end toward the centre, the .02 off hatched." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s1_out_mm}}", minimum_diameter_mm = "{{process.boss_dia_mm}}", support = "tailstock" }
@@ -404,7 +419,7 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "The No. 1 centre drill from the tailstock: feed it until the mouth is about Ø.10, under the #31 drill, so the drill takes it out later. Then loosen the jaws, draw the piece out to {{process.s1_out_in:.2dot}} in (a pencil line that far from the nose at the jaw fronts), tighten. The MT3 dead centre, a dab of {{fluid.centre}} on its point, into the hole: the quill just snug, locked. Feel it again before each pass."
+instruction = "The No. 1 centre drill from the tailstock: feed it until the mouth is about Ø{{process.centre_mouth_in:.2dot}}, under the #31 drill, so the drill takes it out later. Then loosen the jaws, draw the piece out to {{process.s1_out_in:.2dot}} in (a pencil line that far from the nose at the jaw fronts), tighten. The MT3 dead centre, a dab of {{fluid.centre}} on its point, into the hole: the quill just snug, locked. Feel it again before each pass."
 settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
 
@@ -428,7 +443,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough the boss: from Z0 to Z-{{process.boss_rough_z_in:.3dot}}, passes of .030 a side, to Ø{{process.boss_rough_dia_in:.3dot}}."
+instruction = "Rough the boss: from Z0 to Z-{{process.boss_rough_z_in:.3dot}}, passes of .030 a side, to Ø{{process.boss_rough_dia_in:.3dot}}. Then, spindle stopped: the dead centre out, the MT3 live centre into the hole, the quill snug and locked."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
@@ -439,8 +454,8 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: touch the sharp-nose tool on the nose, DRO Z0. Face the step at Z-{{process.step_z_in:.4dot}} out to the tips, then turn the boss from Z0 to the step in passes of .002 a side, its root sharp (R{{cad.step_face_root_radius_max_mm:in.3dot}} MAX). From Ø.316 down, after each pass, spindle stopped: quill back, try the MHA-PD-17 hub on from the nose, quill snug and locked. Stop when the hub slides on to the step by hand. Mike the boss: write B."
-diagram = { file = "diagrams/boss.svg", alt = "To scale, from above: the sharp-nose tool at the boss's root, the step at Z-{{process.step_z_in:.4dot}}; the MT3 dead centre in the nose." }
+instruction = "Spindle stopped: touch the sharp-nose tool on the nose at its rim, beside the centre, DRO Z0. Face the step at Z-{{process.step_z_in:.4dot}} out to the tips, then turn the boss from Z0 to the step in passes of .002 a side, its root sharp (R{{cad.step_face_root_radius_max_mm:in.3dot}} MAX). From Ø.316 down, after each pass, spindle stopped: quill back, try the MHA-PD-17 hub on from the nose, quill snug and locked. Stop when the hub slides on to the step by hand. Mike the boss: write B."
+diagram = { file = "diagrams/boss.svg", alt = "To scale, from above: the sharp-nose tool at the boss's root, the step at Z-{{process.step_z_in:.4dot}}; the MT3 live centre in the nose." }
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, light"
 cut_diameter_mm = "{{process.boss_dia_mm}}"
@@ -453,7 +468,7 @@ speed_kind = "spindle"
 tool = "drill"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Dead centre out. Drill #31 from the tailstock: zero the quill scale with the lips on the centre hole's rim, drill to {{process.drill_depth_in:.2dot}}. Its full diameter runs through the sleeve and past the part-off."
+instruction = "Live centre out. Drill #31 from the tailstock: zero the quill scale with the lips on the centre hole's rim, drill to {{process.drill_depth_in:.2dot}}. Its full diameter runs through the sleeve and past the part-off."
 diagram = { file = "diagrams/drill.svg", alt = "To scale, section: the #31 drill at the end of its cut, {{process.drill_depth_in:.2dot}} deep, past the part-off's place; the turned tips and boss." }
 settings = "lathe-drill-31-1018"
 cut_diameter_mm = 3.048
@@ -598,14 +613,14 @@ gauge_checks = "other"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Lathe: part the sleeve off to a neck, the dead centre in the nose"
-uses = ["dead-centre", "hacksaw"]
+title = "Lathe: part the sleeve off to a neck, the live centre in the nose"
+uses = ["live-centre", "hacksaw"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the piece's 1/2 in stub, the sleeve out: the nose {{process.s3_out_in:.2dot}} in from the jaw fronts (rule). The MT3 dead centre in the nose bore's mouth from Op 210's touch on."
+holding = "3-jaw on the piece's 1/2 in stub, the sleeve out: the nose {{process.s3_out_in:.2dot}} in from the jaw fronts (rule). The MT3 live centre in the nose bore's mouth from Op 210's touch on, the quill snug and locked."
 datum = "Z0 (carriage DRO) the nose, touched with the blade in Op 210."
-diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the piece in the 3-jaw, the dead centre in the nose bore's mouth, the P1 blade's tailstock-side face {{process.part_z_in:.3dot}} from the nose, plunged to the Ø{{process.neck_dia_in:.2dot}} neck." }
+diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the piece in the 3-jaw, the live centre in the nose bore's mouth, the P1 blade's tailstock-side face {{process.part_z_in:.3dot}} from the nose, plunged to the Ø{{process.neck_dia_in:.2dot}} neck." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s3_out_mm}}", minimum_diameter_mm = "{{process.root_dia_mm}}", support = "tailstock" }
 
 [[setups.operations]]
@@ -614,7 +629,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre, square. Spindle stopped: its chuck-side face on the nose's rim, DRO Z0. Move it to DRO Z-<{{process.part_z_in:.3dot}} + its miked width> ({{process.blade_width_in:.4dot}} nominal): its tailstock-side face is then {{process.part_z_in:.3dot}} from the nose. Dead centre into the bore's mouth, a dab of {{fluid.centre}}, snug. Plunge to a Ø{{process.neck_dia_in:.2dot}} neck by calipers. Spindle stopped: the junior hacksaw through the neck in the groove; the sleeve stays on the centre."
+instruction = "Blade on centre, square. Spindle stopped: its chuck-side face on the nose's rim, DRO Z0. Move it to DRO Z-<{{process.part_z_in:.3dot}} + its miked width> ({{process.blade_width_in:.4dot}} nominal): its tailstock-side face is then {{process.part_z_in:.3dot}} from the nose. Live centre into the bore's mouth, snug, the quill locked. Plunge to a Ø{{process.neck_dia_in:.2dot}} neck by calipers. Spindle stopped: the junior hacksaw through the neck in the groove; the sleeve stays on the centre."
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
 

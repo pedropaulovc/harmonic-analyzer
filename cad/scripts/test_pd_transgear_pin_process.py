@@ -19,6 +19,7 @@ import tomllib
 
 import pytest
 
+import _live_centre_tools as centre_tools
 import _process_plans
 import export_features
 
@@ -302,3 +303,71 @@ def test_the_jaws_never_grip_the_shank(plan: dict, parameters: dict) -> None:
     )
     text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
     assert "shim wrap" not in text
+
+
+# The live centre of record (fixtures.live-centre-mt3) against each tool's
+# point and tailstock-side corner (_live_centre_tools): Setup 1 runs on it.
+def _live_centre_ops(
+    parameters: dict, features: dict
+) -> dict[str, tuple[centre_tools.Tool, float, float]]:
+    """Setup 1's ops on the centre: (tool, its point's reach past the stub's
+    end, its point's radius)."""
+    stub = parameters["centre_stub_in"]
+    start = parameters["turn_start_z_mm"] / IN - stub
+    allowance = parameters["finish_allowance_in"]
+    journal_r = features["outer"]["dia"][1] / IN / 2
+    tail_r = features["step"]["dia"][1] / IN / 2
+    return {
+        "Op 70: the journal roughed from the stub": (centre_tools.AR, start, journal_r + allowance),
+        "Op 80: the head turned from the seat": (
+            centre_tools.AR,
+            parameters["seat_rough_z_mm"] / IN - stub,
+            features["step_head"]["dia"][0] / IN / 2,
+        ),
+        "Op 100: the sharp-nose tool touched on the stub's rim": (
+            centre_tools.SHARP_NOSE,
+            0.0,
+            parameters["stock_dia_in"] / 2,
+        ),
+        "Op 120: the journal finished from the stub": (centre_tools.SHARP_NOSE, start, journal_r),
+        "Ops 150-160: the tail turned from the stub": (
+            centre_tools.SHARP_NOSE,
+            start,
+            tail_r + allowance,
+        ),
+        "Ops 180-190: the tip's dome steps and cut": (centre_tools.BLADE, -stub, 0.0),
+        "Ops 200-210: the head's cut and saw": (
+            centre_tools.BLADE,
+            -parameters["head_cut_chuck_face_in"] - stub,
+            0.0,
+        ),
+    }
+
+
+@pytest.mark.parametrize(
+    "op",
+    [
+        "Op 70: the journal roughed from the stub",
+        "Op 80: the head turned from the seat",
+        "Op 100: the sharp-nose tool touched on the stub's rim",
+        "Op 120: the journal finished from the stub",
+        "Ops 150-160: the tail turned from the stub",
+        "Ops 180-190: the tip's dome steps and cut",
+        "Ops 200-210: the head's cut and saw",
+    ],
+)
+def test_setup_1_keeps_the_live_centre(op: str, parameters: dict, features: dict) -> None:
+    tool, far, radius = _live_centre_ops(parameters, features)[op]
+    room = centre_tools.room_in(tool, far, radius, parameters["centre_mouth_in"])
+    assert room >= centre_tools.ROOM_IN
+
+
+def test_the_ar_is_touched_on_the_faced_end_with_the_quill_drawn_back(
+    plan: dict, parameters: dict
+) -> None:
+    # Op 60: at the faced end the AR's holder would reach the live centre's
+    # nose.
+    radius = parameters["stock_dia_in"] / 2
+    room = centre_tools.room_in(centre_tools.AR, 0.0, radius, parameters["centre_mouth_in"])
+    assert room < centre_tools.ROOM_IN
+    assert "Draw the quill back" in plan["setups"][0]["operations"][5]["instruction"]

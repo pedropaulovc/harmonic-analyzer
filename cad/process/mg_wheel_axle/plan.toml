@@ -46,6 +46,17 @@
 # (dead-centre-mt3). The #4-40 die, the 13/16 die stock and the size 1 centre
 # drill are on hand. No thread gauge is on record: the thread is accepted on
 # the MHA-MG-00 #4-40 nut.
+#
+# Setup 2 keeps the MT3 dead centre. Tail-end clearance comes from the Z
+# Tools ZLC L03002-MT3's published sizes in fixtures.live-centre-mt3
+# (cad/scripts/_live_centre.py), checked against the AR tool's width and
+# edge by cad/scripts/test_live_centre_mg_pd.py: each pass of the blank's
+# turning (Ops 50-60) starts just inside the stub's end, where the AR
+# holder's tailstock side would reach the live centre's nose. The grooving
+# tool's plunges after them (Ops 80-90) stay on the dead centre too: the
+# tool is ground from a 1/4 bit to no recorded tip length, so its body's
+# room by the live centre cannot be checked, and a centre change on the
+# finished thread blank gains nothing.
 title = "Wheel Axle"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -86,6 +97,8 @@ face_stickout_in = 0.3
 # .15 keeps the centre hole's bottom, about .08 deep, clear of the plunges).
 tip_stub_in = 0.15
 tip_stub_mm = 3.81
+# The No. 1 centre hole's mouth (Op 30).
+centre_mouth_in = 0.08
 # Pulled out of the jaw fronts: end_stickout_in + tip_stub_in.
 tip_pull_in = 0.65
 tip_pull_mm = 16.51
@@ -206,7 +219,7 @@ speed_kind = "spindle"
 tool = "centre-drill"
 drilling = "none"
 sizing = "other"
-instruction = "Centre-drill the end with the size 1 centre drill from the tailstock chuck, to about Ø.08 at the countersink: the hole stays inside the stub."
+instruction = "Centre-drill the end with the size 1 centre drill from the tailstock chuck, to about Ø{{process.centre_mouth_in:.2dot}} at the countersink: the hole stays inside the stub."
 settings = "lathe-centre-o1"
 cut_diameter_mm = 1.191
 diagram = { file = "diagrams/centre.svg", alt = "The size 1 centre drill from the tailstock chuck, fed into the faced end to Ø.08 at the countersink." }

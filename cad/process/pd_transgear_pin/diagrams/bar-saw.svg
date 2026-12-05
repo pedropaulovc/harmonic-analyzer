@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 220 px/in along and across the axis, from above (the cross-slide at the bottom), the same pin as Op 200's picture: the head's cut (1/16 = 13.75 px) at Z-1.980 to Z-2.043 in to about Ø.04 (dotted, the core); the tip's cut in to Ø.04 and the stub on the dead centre. The junior hacksaw's blade (tools.junior-hacksaw, 6 in, 32 TPI) seen edge-on from above, about .025 thick with its set (5.5 px, schematic: not on record), against the cut's tailstock-side face, stroking across the bar; its frame is above it and not shown, its length runs on past break lines. The 3-jaw's body and jaws and the MT3 dead centre are schematic (their sizes are not on record). Spindle stopped, the centre still in the stub. -->
+  <!-- To scale, 220 px/in along and across the axis, from above (the cross-slide at the bottom), the same pin as Op 200's picture: the head's cut (1/16 = 13.75 px) at Z-1.980 to Z-2.043 in to about Ø.04 (dotted, the core); the tip's cut in to Ø.04 and the stub on the live centre. The junior hacksaw's blade (tools.junior-hacksaw, 6 in, 32 TPI) seen edge-on from above, about .025 thick with its set (5.5 px, schematic: not on record), against the cut's tailstock-side face, stroking across the bar; its frame is above it and not shown, its length runs on past break lines. The 3-jaw's body and jaws are schematic (their sizes are not on record); the MT3 live centre from fixtures.live-centre-mt3, its 60 deg point seated in the Ø.08 countersink, its cone running off the picture's edge. Spindle stopped, the centre still in the stub. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 1, Op 210: the junior hacksaw saws the head's core through, spindle stopped, the centre still in (to scale, 220 px/in)</text>
   <rect class="fixture-vise" x="84.53" y="130.5" width="56" height="139"/>
@@ -18,7 +18,7 @@
   <rect class="clamp" x="140.53" y="142.5" width="40" height="30"/>
   <rect class="clamp" x="140.53" y="227.5" width="40" height="30"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
-  <path class="clamp" d="M689.9 200L747.06 167L760 167L760 233L747.06 233Z"/>
+  <polygon class="clamp" points="689.9,200 760,159.5 760,240.5"/>
   <path class="cutter" d="M213.53 112L216.28 108L219.03 112L219.03 288L216.28 292L213.53 288Z"/>
   <line class="arrow" x1="240" y1="250" x2="240" y2="300"/>
   <line class="arrow" x1="240" y1="150" x2="240" y2="100"/>
@@ -31,7 +31,7 @@
   <text class="label" x="440" y="120">the tip's cut, in to Ø.04 (Op 190)</text>
   <line class="leader" x1="560" y1="126" x2="661.5" y2="196"/>
   <circle class="leader-dot" cx="661.5" cy="196" r="2"/>
-  <text class="label" x="690" y="280">dead centre</text>
+  <text class="label" x="690" y="280">live centre</text>
   <text class="label" x="690" y="296">still in</text>
   <line class="leader" x1="720" y1="268" x2="740" y2="215"/>
   <circle class="leader-dot" cx="740" cy="215" r="2"/>

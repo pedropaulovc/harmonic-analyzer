@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 250 px/in: the piece between the 3-jaw (schematic) on its rear .375 and the dead centre in the front stub; the P1 blade from the operator's side, its chuck-side face at Z+.090, plunged to the relief's Dia .170; the stock it removes hatched. -->
+  <!-- Hand picture, from above, to scale at 250 px/in: the piece between the 3-jaw (schematic) on its rear .375 and the live centre in the front stub (to scale from fixtures.live-centre-mt3: the 60° point to its base, then the nose, off the sheet's edge); the P1 blade from the operator's side, its chuck-side face at Z+.090, plunged to the relief's Dia .170; the stock it removes hatched. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
   <text class="title" x="20" y="22">Setup 5, Op 210: the P1 blade's first plunge, the knurl's front (to scale, 250 px/in)</text>
   <line class="centre-line" x1="40" y1="200" x2="740" y2="200"/>
@@ -17,7 +17,7 @@
   <rect class="part-kept" x="70" y="153.1" width="174.5" height="93.8"/>
   <rect class="part-removed" x="425" y="169.1" width="15.6" height="9.6"/>
   <rect class="part-removed" x="425" y="221.2" width="15.6" height="9.6"/>
-  <polygon class="clamp" points="625.5,200 695,159.9 758,159.9 758,240.1 695,240.1"/>
+  <polygon class="clamp" points="625.5,200 727.3,141.2 727.3,72.5 760,72.5 760,327.5 727.3,327.5 727.3,258.8"/>
   <rect class="cutter" x="425" y="221.2" width="15.6" height="105"/>
   <line class="arrow" x1="465.6" y1="355" x2="465.6" y2="290"/>
   <text class="label" x="473.6" y="325">P1 blade, to Ø{{process.relief_aim_in:.3dot}}</text>

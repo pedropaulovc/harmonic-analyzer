@@ -21,6 +21,7 @@ import pytest
 
 import _cam_programs
 import _gcode
+import _live_centre_tools as tools
 import _process_plans
 import _shop_equipment
 import cam_nc
@@ -358,3 +359,102 @@ def test_the_gear_setting_is_the_cutters() -> None:
     assert setting["rpm"] == P["cutter_rpm"]
     # prechips' milling feed table starts at .001 in a tooth: 12 teeth.
     assert P["cutter_feed_in_min"] / (P["cutter_rpm"] * 12) >= 0.001
+
+
+# The live centre of record (fixtures.live-centre-mt3) against each tool's
+# point and tailstock-side corner (_live_centre_tools): an op kept on it leaves
+# it ROOM_IN, an op given the dead centre leaves it less.
+# The straight knurl wheel, 3/16 wide with square sides (knurl.svg's 1/2 x 3/16).
+KNURL = tools.Tool(width_in=3 / 16, rise_deg=0)
+
+
+def _centre_ops() -> dict[str, tuple[tools.Tool, float, float, bool]]:
+    """The lathe ops on a centre: (tool, its point's reach past the stub's
+    end, its point's radius, on the live centre). Setups 3, 5 and 10 run in
+    the front stub (its end F + .970 in Setups 5 and 10), Setup 6 in the rear
+    stub."""
+    stub_r = P["stub_dia_in"] / 2
+    front = P["f_z_in"]
+    knurl_r = F["knurl"]["blank_dia_ref_mm"] / IN / 2
+    core_r = P["core_dia_in"] / 2
+    return {
+        "Op 50: the AR tool touched on the faced end's rim": (tools.AR, 0.0, P["bar_dia_mm"] / IN / 2, False),
+        "Op 50: the tips turned from the faced end": (tools.AR, 0.0, P["tips_aim_in"] / 2, False),
+        "Op 60: the stud turned from the faced end": (tools.AR, 0.0, P["stud_min_in"] / 2, False),
+        "Op 70: the front stub turned": (tools.AR, 0.0, stub_r, False),
+        "Op 80: the sharp-nose tool touched on the stub's rim": (tools.SHARP_NOSE, 0.0, stub_r, True),
+        "Op 90: the blade touched on F and plunged at R": (
+            tools.BLADE,
+            -front,
+            P["runout_dia_in"] / 2,
+            True,
+        ),
+        "Op 100: the AR tool touched on F's rim": (
+            tools.AR,
+            -front,
+            F["neck"]["dia"][0] / IN / 2,
+            True,
+        ),
+        "Op 210: the relief plunged": (
+            tools.BLADE,
+            P["relief_to_z_in"] - P["blade_width_in"] - front,
+            F["relief"]["dia"][0] / IN / 2,
+            True,
+        ),
+        "Op 220: the chamfer's point clears the tip's face over the stub": (
+            tools.AR,
+            P["tip_z_in"] - front,
+            stub_r,
+            True,
+        ),
+        "Op 230: the bit touched on the tip's plane": (
+            tools.THREADING_BIT,
+            P["tip_z_in"] - front,
+            stub_r,
+            True,
+        ),
+        "Op 240: the bit's passes from over the stub": (
+            tools.THREADING_BIT,
+            P["thread_start_z_in"] - front,
+            stub_r,
+            True,
+        ),
+        "Op 270: the journal roughed from the rear stub's end": (
+            tools.AR,
+            0.0,
+            P["journal_rough_dia_in"] / 2,
+            False,
+        ),
+        "Op 300: the journal finished from the rear stub's end": (
+            tools.SHARP_NOSE,
+            0.0,
+            F["journal"]["nominal_dia"] / IN / 2,
+            True,
+        ),
+        "Op 320: the rear stub parted to its core": (
+            tools.BLADE,
+            P["rear_part_z_in"] - P["stub_end_z_in"],
+            core_r,
+            True,
+        ),
+        "Op 520: the knurl wheel on the band": (
+            KNURL,
+            P["knurl_edge_z_in"] - front,
+            knurl_r,
+            True,
+        ),
+        "Op 540: the crests turned from the relief": (
+            tools.SHARP_NOSE,
+            P["crest_from_z_in"] - front,
+            knurl_r,
+            True,
+        ),
+        "Op 550: the front stub parted to its core": (tools.BLADE, P["tip_z_in"] - front, core_r, True),
+    }
+
+
+@pytest.mark.parametrize("op", sorted(_centre_ops()))
+def test_each_op_takes_the_live_centre_where_it_clears(op: str) -> None:
+    tool, far, radius, live = _centre_ops()[op]
+    room = tools.room_in(tool, far, radius, P["centre_mouth_in"])
+    assert (room >= tools.ROOM_IN) == live

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 250 px/in: the fitted shaft between the 3-jaw (off the sheet, over the shim on the journal's rear .35) and the dead centre in the front stub; the straight 40 TPI wheel (1/2 x 3/16) in the bump holder from the operator's side, plunged radially, its chuck-side edge .005 ahead of F, its front edge over the relief; the knurled band drawn with its straight ridges. -->
+  <!-- Hand picture, from above, to scale at 250 px/in: the fitted shaft between the 3-jaw (off the sheet, over the shim on the journal's rear .35) and the live centre in the front stub (to scale from fixtures.live-centre-mt3: the 60° point to its base, then the nose, off the sheet's edge); the straight 40 TPI wheel (1/2 x 3/16) in the bump holder from the operator's side, plunged radially, its chuck-side edge .005 ahead of F, its front edge over the relief; the knurled band drawn with its straight ridges. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
   <text class="title" x="20" y="22">Setup 10, Op 520: the 40 TPI wheel plunged on the knurl's band (to scale, 250 px/in)</text>
   <line class="centre-line" x1="40" y1="200" x2="740" y2="200"/>
@@ -19,7 +19,7 @@
   <line class="leader" x1="410" y1="192" x2="425" y2="192"/>
   <line class="leader" x1="410" y1="184" x2="425" y2="184"/>
   <line class="leader" x1="410" y1="176" x2="425" y2="176"/>
-  <polygon class="clamp" points="625.5,200 695,159.9 758,159.9 758,240.1 695,240.1"/>
+  <polygon class="clamp" points="625.5,200 727.3,141.2 727.3,72.5 760,72.5 760,327.5 727.3,327.5 727.3,258.8"/>
   <rect class="cutter" x="403.7" y="228.9" width="46.9" height="125"/>
   <rect class="cutter" x="388.7" y="353.9" width="76.9" height="40"/>
   <line class="arrow" x1="381.2" y1="338.9" x2="381.2" y2="253.9"/>

@@ -22,5 +22,5 @@
   <line class="leader" x1="270" y1="312" x2="546.7" y2="250"/>
   <circle class="leader-dot" cx="546.7" cy="250" r="2"/>
   <text class="label" x="20" y="60">Op 60 then draws the bar out to {{cad.stickout_in:.2dot}}</text>
-  <text class="label" x="20" y="76">onto the dead centre for the turning.</text>
+  <text class="label" x="20" y="76">onto the MT3 live centre for the turning.</text>
 </svg>

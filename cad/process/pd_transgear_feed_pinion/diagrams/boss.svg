@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 500 px/in, the nose end only: the boss (Ø.313) from the nose to the step at Z-.3570, the tips (Ø.4518) behind it, the reamed bore not yet cut; the sharp-nose tool's point (nose R.004 or less, schematic) at the step's root; the MT3 dead centre (60° point; body schematic, cut short at the picture's edge) in the nose's No. 1 centre hole, as every pass is cut. -->
+  <!-- Hand picture, from above, to scale at 500 px/in, the nose end only: the boss (Ø.313) from the nose to the step at Z-.3570, the tips (Ø.4518) behind it, the reamed bore not yet cut; the sharp-nose tool's point (nose R.004 or less, schematic) at the step's root; the MT3 live centre (to scale from fixtures.live-centre-mt3: its 60° point to the point's base, then its nose, running off the picture's edge) in the nose's No. 1 centre hole, as every pass is cut. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 1, Op 50: the sharp-nose tool at the step's root, the dead centre in the nose (to scale, 500 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 50: the sharp-nose tool at the step's root, the live centre in the nose (to scale, 500 px/in)</text>
   <rect class="part-kept" x="185" y="117.05" width="196.5" height="225.9"/>
   <rect class="part-kept" x="381.5" y="151.68" width="178.5" height="156.65"/>
   <path class="part-rest" d="M185 117.05L182 139.64L185 162.23L182 184.82L185 207.41L182 230L185 252.59L182 275.18L185 297.77L182 320.36L185 342.95Z"/>
-  <path class="clamp" d="M516.5 230L700 124L760 124L760 336L700 336Z"/>
+  <polygon class="clamp" points="516.7,230 720.2,112.5 720.2,50 730,44 740,56 750,44 760,50 760,410 750,416 740,404 730,416 720.2,410 720.2,347.5"/>
   <line class="centre-line" x1="160" y1="230" x2="735" y2="230"/>
   <path class="cutter" d="M383.5 151.68L389.5 111.68L389.5 41.68L423.5 41.68L423.5 121.68Z"/>
   <line class="arrow" x1="367.5" y1="147.68" x2="367.5" y2="121.05"/>
@@ -14,7 +14,7 @@
   <text class="label" x="40" y="86">then the boss in .002 passes</text>
   <line class="leader" x1="246.6" y1="82" x2="379.5" y2="91.68"/>
   <circle class="leader-dot" cx="379.5" cy="91.68" r="2"/>
-  <text class="label" x="560" y="70">MT3 dead centre in the nose</text>
+  <text class="label" x="520" y="70">MT3 live centre in the nose</text>
   <line class="leader" x1="640" y1="74" x2="640" y2="158.7"/>
   <circle class="leader-dot" cx="640" cy="158.7" r="2"/>
   <text class="label" x="40" y="400">step at Z−.3570 by the DRO</text>

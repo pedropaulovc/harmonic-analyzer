@@ -39,6 +39,14 @@
 # about 1.5 threads, so the die is run on to the shoulder, then turned over
 # and run on again. No #4-40 ring gauge is on record: the thread is accepted
 # on the MHA-MG-VN-52 nut, as MHA-MG-07's.
+#
+# Setup 2 keeps the MT3 dead centre. Tail-end clearance comes from the Z
+# Tools ZLC L03002-MT3's published sizes in fixtures.live-centre-mt3
+# (cad/scripts/_live_centre.py), checked against the AR tool's width and
+# edge by cad/scripts/test_mg_magnifying_vertical_rod_process.py: the centre
+# carries only the #4-40 blank's turning (Ops 70-80), each pass starting
+# just inside the stub's end, where the AR's holder would reach the live
+# centre's nose.
 title = "Magnifying Vertical Rod"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -73,6 +81,8 @@ end_stickout_in = 0.45
 # faced off before the tip is chamfered (authored).
 tip_stub_in = 0.1
 tip_stub_mm = 2.54
+# The No. 1 centre hole's mouth (Op 50).
+centre_mouth_in = 0.08
 # Pulled out of the jaw fronts: end_stickout_in + tip_stub_in + the .03 the
 # first facing takes off (Op 40), so the faced tip stands .45 out.
 tip_pull_in = 0.58
@@ -224,7 +234,7 @@ speed_kind = "spindle"
 tool = "centre-drill"
 drilling = "none"
 sizing = "other"
-instruction = "Centre-drill the stub's end with the No. 1 centre drill from the tailstock chuck, to about Ø.08 at the countersink: the hole stays inside the stub."
+instruction = "Centre-drill the stub's end with the No. 1 centre drill from the tailstock chuck, to about Ø{{process.centre_mouth_in:.2dot}} at the countersink: the hole stays inside the stub."
 diagram = { file = "diagrams/tip-centre.svg", alt = "To scale across: the No. 1 centre drill from the tailstock in the stub's end, its countersink about Ø.08, inside the stub." }
 settings = "lathe-centre-c360"
 cut_diameter_mm = 1.191
