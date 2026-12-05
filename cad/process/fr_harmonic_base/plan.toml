@@ -788,7 +788,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-168.3, 168.3], supports_mm 
 
 [[setups.operations]]
 instruction = "Each wall: clamp it; `G54` X0 midway between the sawn ends, Y0 the TOP edge, Z0 its top face (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the top face and 1/2 in in from the TOP edge: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X2.40 (between blocks, clear of the clamps) touch the TOP edge toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (TOP edge .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top face at X0: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/4 in below the top face and 1/2 in in from the TOP edge: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X2.4000 (between blocks, clear of the clamps) touch the TOP edge toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (TOP edge .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top face at X0: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -864,7 +864,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-146.05, 146.05], supports_m
 
 [[setups.operations]]
 instruction = "For each bar: clamp it; `G54` X0 midway between the sawn ends, Y0 the far face, Z0 its top (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the top and 1/4 in in from the far face: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X2.00 (between blocks, clear of the clamps) touch the far face toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (far face .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top over the far half at X0: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/4 in below the top and 1/4 in in from the far face: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X2.0000 (between blocks, clear of the clamps) touch the far face toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (far face .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top over the far half at X0: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
