@@ -457,7 +457,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Sharp-nose tool: touch it on the stub's faced end at its rim and set DRO Z to +{{process.centre_stub_in:.3dot}}. Face the seat square at Z{{cad.outer_far_out_far_z_mm:in.3dot}} from the journal's rough size out to the head, in skims of .002 or less, its corner R{{cad.fillet_seat_radius_max_in:.3dot}} max (the tool's nose)."
+instruction = "Sharp-nose tool, the quill drawn back about 1/2 in: touch it on the stub's faced end and set DRO Z to +{{process.centre_stub_in:.3dot}}; the centre back in, snug, locked. Face the seat square at Z{{cad.outer_far_out_far_z_mm:in.3dot}} from the journal's rough size out to the head, in skims of .002 or less, its corner R{{cad.fillet_seat_radius_max_in:.3dot}} max (the tool's nose)."
 diagram = { file = "diagrams/bar-seat.svg", alt = "To scale: the sharp-nose tool on the seat at Z{{cad.outer_far_out_far_z_mm:in.3dot}}, fed out from the roughed journal to the head; the live centre in the stub." }
 settings = "lathe-sharp-nose-face-1018"
 power_feed = "cross"

@@ -382,7 +382,12 @@ def _centre_ops() -> dict[str, tuple[tools.Tool, float, float, bool]]:
         "Op 50: the tips turned from the faced end": (tools.AR, 0.0, P["tips_aim_in"] / 2, False),
         "Op 60: the stud turned from the faced end": (tools.AR, 0.0, P["stud_min_in"] / 2, False),
         "Op 70: the front stub turned": (tools.AR, 0.0, stub_r, False),
-        "Op 80: the sharp-nose tool touched on the stub's rim": (tools.SHARP_NOSE, 0.0, stub_r, True),
+        "Op 80: the sharp-nose tool touched on the tip's plane at the stud's rim": (
+            tools.SHARP_NOSE,
+            -P["tip_plane_z_in"],
+            P["stud_min_in"] / 2,
+            True,
+        ),
         "Op 90: the blade touched on F and plunged at R": (
             tools.BLADE,
             -front,

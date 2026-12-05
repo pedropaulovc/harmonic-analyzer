@@ -49,7 +49,7 @@
 #   so Setup 9's deepening runs out over the blank, never over crests (the
 #   spec's C-02). The front stub stays: Setup 9 runs on it.
 # - Setup 6, lathe, 6 in 4-jaw on the 15 teeth over a brass shim wrap (owner
-#   ruling 2026-12-02, Q36a), the live centre in the rear stub: the Ø.255
+#   ruling 2026-12-02, Q36a), a centre in the rear stub: the Ø.255
 #   run-out (turned with the tips) true to .001, the journal roughed (the .375 shoulder gone, so the 2 in pin
 #   lies along its space over the roughed journal), then the Ø.040 pin in a
 #   space indicated true to .0005; the journal turned to the knob bush's
@@ -123,7 +123,7 @@
 # - Setup 1 and 2: the .375 piece .50 out of the 6 in 3-jaw, about 2.5 in
 #   gripped: .50 against 3 x .375 = 1.125 unsupported (lathe_holding).
 # - Setup 3: 1.80 out, 1.20 gripped (the jaw fronts at z .830, .198 behind
-#   the run-out's end), the live centre in the front stub; the thinnest
+#   the run-out's end), a centre in the front stub; the thinnest
 #   section in the span is the .200 stub at the centre, the stud Ø.247 over
 #   .74. Light passes on the AR's light setting.
 # - Setup 4: the rear .375 in the BS-0's 3-jaw, F 1.30 from the jaw faces,
@@ -134,7 +134,7 @@
 # - Setup 5: as Setup 3.
 # - Setup 6: the 4-jaw on the tips (Ø.3533 over a .002 shim, inside the
 #   4-jaw's Ø.2865 least grip and up), the jaw fronts .10 behind R: .132 of
-#   the teeth gripped, .10 left out for the pin; the live centre in the rear
+#   the teeth gripped, .10 left out for the pin; a centre in the rear
 #   stub 1.898 out; the journal Ø.249 is the least section, turned in .002
 #   passes with the sharp-nose tool.
 # - Setup 7: the journal (Ø.249) in the 3-jaw over a .002 brass shim, .35
@@ -152,7 +152,7 @@
 #   end; the blade plunges at the tip's plane to a Ø.04 core, sawn by hand.
 #
 # Rigidity:
-# - Turning between the 3-jaw and the live centre at 1.80 out: the section
+# - Turning between the 3-jaw and a centre at 1.80 out: the section
 #   at the stud is Ø.247, so every pass is light (.010 a side roughing at
 #   .0025 in/rev, .002 finishing) and the centre is snug, the quill locked.
 # - The teeth: 48DP cutter, .0461 deep first, 1.5 in/min, conventional; the
@@ -405,7 +405,7 @@ core_dia_in = 0.04
 # 2.40 (61.01 mm), the live centre in it.
 s10_tip_out_in = 2.2
 s10_out_mm = 61.011
-# Setup 6: the 4-jaw's fronts .10 behind R; the live centre in the rear
+# Setup 6: the 4-jaw's fronts .10 behind R; a centre in the rear
 # stub. DRO Z0 R; the rear end 1.550 out, the rear stub's end 1.798.
 s6_jaw_back_in = 0.1
 s6_stickout_mm = 48.209
@@ -458,7 +458,6 @@ id = "sharp"
 name = "Sharp-nose turning tool"
 short = "sharp-nose tool"
 ref = "lathe-tool-sharp-nose"  # R.004 MAX corners of the .030 neck and the journal's root at R (owner ruling 2026-11-29, #3902)
-description = "Sharp-nose turning tool, nose radius .004 in or less, tip under .016 wide"
 
 [[tools]]
 id = "part"
@@ -669,7 +668,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Sharp-nose tool on centre. Spindle stopped: its point on the faced end's rim, DRO Z0. The neck: plunge between Z-{{process.neck_z_in:.3dot}} and Z-{{process.f_z_in:.3dot}} to Ø{{cad.neck_dia_in:.3dot}}; at Z-{{process.f_z_in:.3dot}} face out with the point to the tips' rim (F), at Z-{{process.neck_z_in:.3dot}} out to the stud. Corners as the point leaves them: R{{process.corner_r_max_in:.3dot}} MAX."
+instruction = "Sharp-nose tool on centre. Spindle stopped: its point on the tip's plane at the stud's rim, DRO Z-{{process.tip_plane_z_in:.3dot}}. The neck: plunge between Z-{{process.neck_z_in:.3dot}} and Z-{{process.f_z_in:.3dot}} to Ø{{cad.neck_dia_in:.3dot}}; at Z-{{process.f_z_in:.3dot}} face out with the point to the tips' rim (F), at Z-{{process.neck_z_in:.3dot}} out to the stud. Corners as the point leaves them: R{{process.corner_r_max_in:.3dot}} MAX."
 diagram = { file = "diagrams/neck.svg", alt = "To scale, from above: the sharp-nose tool's point in the neck at Z-{{process.f_z_in:.3dot}}, facing F out to the tips' rim; the stud and the tips either side." }
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, about .001 in/rev; the cross slide by hand at the faces"
@@ -858,7 +857,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "6 in 4-jaw on the tips over one wrap of .002 brass shim (ends butted), the stud in the chuck, the jaw fronts {{process.s6_jaw_back_in:.2dot}} behind R (rule): .13 of the teeth gripped. The MT3 dead centre, a dab of {{fluid.centre}}, in the rear stub's centre, snug, locked, for Op 270's roughing from the stub's end (the AR's holder would reach the live centre's nose); from Op 270's end the MT3 live centre in its place, the quill snug and locked."
 datum = "Z0 (carriage DRO) R, touched with each tool. The rear end is Z+{{cad.rear_end_length_in:.3dot}}, the rear stub's end Z+{{process.stub_end_z_in:.3dot}}."
-diagram = { file = "diagrams/journal.svg", alt = "To scale, from above: the piece in the 4-jaw on its tips over the shim, R {{process.s6_jaw_back_in:.2dot}} out of the jaws, the live centre in the rear stub; the AR tool roughing the journal toward R." }
+diagram = { file = "diagrams/journal.svg", alt = "To scale, from above: the piece in the 4-jaw on its tips over the shim, R {{process.s6_jaw_back_in:.2dot}} out of the jaws, the dead centre in the rear stub; the AR tool roughing the journal toward R." }
 # Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6, whose
 # body length is not recorded): the hold's numbers are the header's.
 lathe_hold = "other"

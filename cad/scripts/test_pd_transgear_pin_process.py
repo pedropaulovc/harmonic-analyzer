@@ -315,8 +315,8 @@ def _live_centre_ops(
     stub = parameters["centre_stub_in"]
     start = parameters["turn_start_z_mm"] / IN - stub
     allowance = parameters["finish_allowance_in"]
-    journal_r = features["outer"]["dia"][1] / IN / 2
-    tail_r = features["step"]["dia"][1] / IN / 2
+    journal_r = features["outer"]["dia"][0] / IN / 2
+    tail_r = features["step"]["dia"][0] / IN / 2
     return {
         "Op 70: the journal roughed from the stub": (centre_tools.AR, start, journal_r + allowance),
         "Op 80: the head turned from the seat": (
@@ -324,17 +324,13 @@ def _live_centre_ops(
             parameters["seat_rough_z_mm"] / IN - stub,
             features["step_head"]["dia"][0] / IN / 2,
         ),
-        "Op 100: the sharp-nose tool touched on the stub's rim": (
-            centre_tools.SHARP_NOSE,
-            0.0,
-            parameters["stock_dia_in"] / 2,
-        ),
         "Op 120: the journal finished from the stub": (centre_tools.SHARP_NOSE, start, journal_r),
-        "Ops 150-160: the tail turned from the stub": (
+        "Op 150: the tail roughed from the stub": (
             centre_tools.SHARP_NOSE,
             start,
             tail_r + allowance,
         ),
+        "Op 160: the tail finished from the stub": (centre_tools.SHARP_NOSE, start, tail_r),
         "Ops 180-190: the tip's dome steps and cut": (centre_tools.BLADE, -stub, 0.0),
         "Ops 200-210: the head's cut and saw": (
             centre_tools.BLADE,
@@ -349,9 +345,9 @@ def _live_centre_ops(
     [
         "Op 70: the journal roughed from the stub",
         "Op 80: the head turned from the seat",
-        "Op 100: the sharp-nose tool touched on the stub's rim",
         "Op 120: the journal finished from the stub",
-        "Ops 150-160: the tail turned from the stub",
+        "Op 150: the tail roughed from the stub",
+        "Op 160: the tail finished from the stub",
         "Ops 180-190: the tip's dome steps and cut",
         "Ops 200-210: the head's cut and saw",
     ],
@@ -362,12 +358,14 @@ def test_setup_1_keeps_the_live_centre(op: str, parameters: dict, features: dict
     assert room >= centre_tools.ROOM_IN
 
 
-def test_the_ar_is_touched_on_the_faced_end_with_the_quill_drawn_back(
+def test_the_touches_on_the_faced_end_are_made_with_the_quill_drawn_back(
     plan: dict, parameters: dict
 ) -> None:
     # Op 60: at the faced end the AR's holder would reach the live centre's
-    # nose.
+    # nose; Op 100's sharp-nose touch there is made the same way.
     radius = parameters["stock_dia_in"] / 2
     room = centre_tools.room_in(centre_tools.AR, 0.0, radius, parameters["centre_mouth_in"])
     assert room < centre_tools.ROOM_IN
-    assert "Draw the quill back" in plan["setups"][0]["operations"][5]["instruction"]
+    ops = plan["setups"][0]["operations"]
+    assert "Draw the quill back" in ops[5]["instruction"]
+    assert "the quill drawn back" in ops[9]["instruction"]

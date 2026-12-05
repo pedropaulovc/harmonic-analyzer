@@ -14,7 +14,7 @@
   <path class="part-removed" d="M501.1 250.4L569.95 250.4L569.95 227.45L513.7 227.45L513.7 237.8L507.4 237.8L507.4 245.0L501.1 245.0Z"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <path class="part-rest" d="M160 143.75L154 171.88L160 200L154 228.12L160 256.25L148 256.25L148 143.75Z"/>
-  <polygon class="clamp" points="664,200 760,144.6 760,255.4"/>
+  <polygon class="clamp" points="637.6,200 760,129.4 760,270.6"/>
   <path class="cutter" d="M513.7 390L513.7 227.45L569.95 227.45L569.95 390L541.83 387Z"/>
   <line class="arrow" x1="583.95" y1="300" x2="583.95" y2="250"/>
   <line class="datum" x1="520.0" y1="50" x2="520.0" y2="92"/>

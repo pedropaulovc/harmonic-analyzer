@@ -19,9 +19,6 @@ import _process_plans
 import export_features
 
 IN = 25.4
-# The .020 grooving tool, ground from a 1/4 HSS bit (tools.grooving-tool-020):
-# its tip's square sides.
-GROOVING = tools.Tool(width_in=0.02, rise_deg=0)
 
 
 def _plan(stem: str) -> dict:

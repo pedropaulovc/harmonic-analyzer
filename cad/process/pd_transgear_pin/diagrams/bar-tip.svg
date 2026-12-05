@@ -17,7 +17,7 @@
   <rect class="part-waste" x="666.91" y="187.68" width="9.79" height="24.64"/>
   <rect class="part-waste" x="676.7" y="172.5" width="22.0" height="55.0"/>
   <rect class="part-removed" x="654.7" y="193.29" width="13.75" height="13.42"/>
-  <polygon class="clamp" points="689.9,200 760,159.5 760,240.5"/>
+  <polygon class="clamp" points="683.5,200 760,155.8 760,244.2"/>
   <path class="cutter" d="M654.7 390L654.7 204.4L668.45 204.4L668.45 390L661.58 387Z"/>
   <line class="arrow" x1="639.7" y1="380" x2="639.7" y2="330"/>
   <line class="datum" x1="654.7" y1="50" x2="654.7" y2="92"/>

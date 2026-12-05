@@ -20,7 +20,7 @@
   <rect class="clamp" x="140.53" y="142.5" width="40" height="30"/>
   <rect class="clamp" x="140.53" y="227.5" width="40" height="30"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
-  <polygon class="clamp" points="689.9,200 760,159.5 760,240.5"/>
+  <polygon class="clamp" points="683.5,200 760,155.8 760,244.2"/>
   <path class="cutter" d="M205.28 390L205.28 204.4L219.03 204.4L219.03 390L212.16 387Z"/>
   <line class="arrow" x1="189.28" y1="380" x2="189.28" y2="330"/>
   <line class="datum" x1="654.7" y1="50" x2="654.7" y2="92"/>

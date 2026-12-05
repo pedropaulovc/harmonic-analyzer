@@ -21,20 +21,24 @@ class Tool:
     rise_deg: float  # that edge's angle off the axis (0: a square side)
 
 
+# Each tool is its bit, shank or blade alone: the holder clamping it sits
+# radially behind it, out of the centre's reach, and is not modelled.
+_TOOLS = _shop_equipment.load()["tools"]
+
 # tools.lathe-ar: the A R Warner AR holder's 3/8 shank, square to the axis; its
 # 60° TCMT insert's trailing edge stands 30° off the axis.
 AR = Tool(width_in=3 / 8, rise_deg=30)
 # tools.lathe-tool-sharp-nose: the 1/4 HSS bit, one flank square to the axis
-# (it faces F and R), the other 30° off it.
-SHARP_NOSE = Tool(width_in=1 / 4, rise_deg=30)
+# (it faces F and R), the other ground to the record's trailing flank.
+SHARP_NOSE = Tool(
+    width_in=1 / 4,
+    rise_deg=float(_TOOLS["lathe-tool-sharp-nose"]["trailing_flank_deg"]),
+)
 # tools.threading-bits-lms-6685: the 5/16 bit, its 60° point mid-width, each
 # flank 60° off the axis.
 THREADING_BIT = Tool(width_in=5 / 32, rise_deg=60)
 # tools.cutoff-blade-p1: square sides.
-BLADE = Tool(
-    width_in=float(_shop_equipment.load()["tools"]["cutoff-blade-p1"]["width_in"]),
-    rise_deg=0,
-)
+BLADE = Tool(width_in=float(_TOOLS["cutoff-blade-p1"]["width_in"]), rise_deg=0)
 
 CENTRE = _live_centre.load()
 
