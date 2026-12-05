@@ -19,9 +19,9 @@
   <circle class="holes" cx="89.0" cy="352.5" r="3.8"/>
   <rect class="clamp" x="473.0" y="344.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="511.0" cy="352.5" r="3.8"/>
-  <rect class="fixture-support" x="270.0" y="210.5" width="60.0" height="40.0"/>
-  <rect class="fixture-support" x="229.8" y="210.5" width="2.5" height="80.0"/>
-  <rect class="fixture-support" x="367.8" y="210.5" width="2.5" height="80.0"/>
+  <rect class="fixture-support" x="270.0" y="210.8" width="60.0" height="40.0"/>
+  <rect class="fixture-support" x="229.8" y="210.8" width="2.5" height="80.0"/>
+  <rect class="fixture-support" x="367.8" y="210.8" width="2.5" height="80.0"/>
   <circle class="fixture-support" cx="308.6" cy="322.5" r="9.0"/>
   <text class="label" x="326.0" y="311.5">jack</text>
   <circle class="cutter" cx="220.0" cy="272.5" r="3.8"/>

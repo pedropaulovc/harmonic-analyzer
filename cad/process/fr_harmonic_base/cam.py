@@ -43,6 +43,7 @@ tube slides in, so each socket is a file of its own.
 from __future__ import annotations
 
 import math
+import re
 from typing import Any
 
 STEM = "fr_harmonic_base"
@@ -73,7 +74,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the hand tools, the collets and taps are not).
-CAM_TOOLS = ("em-3-8", "spot", "drill-43", "drill-7", "chamfer", "spotface-em", "drill-4", "drill-21", "tap-guide")
+CAM_TOOLS = ("em-3-8", "spot", "drill-43", "drill-7", "chamfer", "spotface-em", "stub-5", "drill-21", "tap-guide")
 IN = 25.4
 # ANSI #2 combined drill and countersink, 60° included (catalogue sizes).
 CENTRE_DRILL = {"body_mm": 3 / 16 * IN, "pilot_mm": 5 / 64 * IN, "pilot_length_mm": 5 / 64 * IN, "point_deg": 60.0}
@@ -137,6 +138,12 @@ def _agree(plan: dict[str, Any], key: str, value: float) -> None:
     stated = plan["parameters"][key]
     if abs(stated - value) > PLAN_TOL_MM:
         raise ValueError(f"process.{key} {stated:g}, the recipe computes {value:.4f}")
+
+
+def _y_extent(lines: list[str]) -> tuple[float, float]:
+    """The lowest and highest Y a job's lines move to."""
+    ys = [float(m) for line in lines for m in re.findall(r"\bY(-?[\d.]+)", line)]
+    return min(ys), max(ys)
 
 
 def _spot_depth(dia: float) -> float:
@@ -602,7 +609,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         for z in _levels(deck_top + ff, land + ff, p["top_level_mm"] + 1e-6):  # the plate's rim past the deck's sides
             row = [rim if mirror else -rim]
             _face(tp, -(deck[0] + r + LEAD_MM), deck[0] + r + LEAD_MM, row, z)
-        _face_band(tp, lead, deck[0] + ff + r, rim, ymax, p["face_stepover_mm"], land + ff, mirror)  # the end bars
+        _face_band(tp, lead, deck[0] + ff + r, -rim, ymax, p["face_stepover_mm"], land + ff, mirror)  # the end bars
         for z in _levels(deck_top + ff, land + ff, p["top_level_mm"] + 1e-6):
             _rrect_band(tp, *deck, ff + r, ymax, band, z, lead)
         for z in _levels(land + ff, flange_top + ff, p["rough_level_max_mm"] + 1e-6):
@@ -641,7 +648,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         _face_band(tp, deck[0] + r + LEAD_MM, None, -deck[1], ymax, p["face_stepover_mm"], deck_top, mirror)
         rim = deck[1] + r
         _face(tp, -(pad[0] + r + LEAD_MM), pad[0] + r + LEAD_MM, [rim if mirror else -rim], land)
-        _face_band(tp, pad[0] + r + LEAD_MM, deck[0] + r, rim, ymax, p["face_stepover_mm"], land, mirror)
+        _face_band(tp, pad[0] + r + LEAD_MM, deck[0] + r, -rim, ymax, p["face_stepover_mm"], land, mirror)
         lead_f = flange[0] + ff + r + LEAD_MM
         _rrect_band(tp, *deck, r, ymax, band, land, lead_f)
         _rrect_band(tp, *pad, r, ymax, band, flange_top, lead_f)
@@ -759,7 +766,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     for cx, cy in centres:
         stub.drill(cx, cy, 0.0, -p["stub_depth_mm"], None)
     xstock = ((-flange[0], flange[0]), (-deck_top, 0.0), (-(2 * pad_face), 0.0))
-    jobs.append({**drill_job("stub", "drill-4", "#4 clearance", stub.lines, p["stub_feed_mm"]), "stock": xstock})
+    jobs.append({**drill_job("stub", "stub-5", "#5 clearance", stub.lines, p["stub_feed_mm"]), "stock": xstock})
     t21 = Path(CLAMP_RISE_MM / 3, 0.0)
     cross_tip = -p["cross_tip_mm"]
     for cx, cy in centres:
@@ -775,7 +782,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     t21.up()
     jobs.append({**drill_job("tap_drill", "drill-21", "#21 tap drills", t21.lines, p["drill_21_feed_mm"]), "stock": xstock})
     name = "fr-harmonic-base-14-cross"
-    standard(name, 0.0, ["spotface-em", "drill-4", "drill-21"], [[sf_rpm], [rpm_of["drill-4"]], [rpm_of["drill-21"]]], cross_tip)
+    standard(name, 0.0, ["spotface-em", "stub-5", "drill-21"], [[sf_rpm], [rpm_of["stub-5"]], [rpm_of["drill-21"]]], cross_tip)
     expect += [
         [f"{name}@0", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-sf_depth)}],
         [f"{name}@1", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-p["stub_depth_mm"])}],
@@ -841,6 +848,23 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             jobs.append(em_job(f"{tag}_circle{n + 1}", f"socket {tag} circle {n + 1}", cp2.lines, stock_s))
         name = f"fr-harmonic-base-{15 + i:02d}-socket-{tag.lower()}"
         standard(name, socket_top, ["em-3-8"], [[em_rpm]], floor, pauses=stops, spindle_off=True)
+
+    # Each clamping's paths stay on its own band (A: Y up to the overlap past
+    # the middle; B mirrored), where the other band's step clamps stand, and
+    # every program fits the mill's Y travel.
+    by_key = {j["key"]: j for j in jobs}
+    for key in ("top_rough_a", "top_finish_a", "chamfer_a", "top_rough_b", "top_finish_b", "chamfer_b",
+                "under_rough", "under_finish", "under_chamfer"):
+        lo, hi = _y_extent(by_key[key]["lines"])
+        past = -lo if key.endswith("_b") else hi
+        if past > ymax + 1e-6:
+            raise ValueError(f"{key} runs to {past:.3f} past the middle, over its band's {ymax:.3f}")
+    travel_y = shop["machines"]["pm-30mv"]["travel_mm"]["y"]
+    for program, sections in PROGRAMS:
+        keys = [k for sec in sections for k in ((sec,) if isinstance(sec, str) else sec)]
+        spans = [_y_extent(by_key[k]["lines"]) for k in keys if k in by_key]
+        if spans and max(h for _, h in spans) - min(lo for lo, _ in spans) > travel_y:
+            raise ValueError(f"{program} spans more than the mill's {travel_y} mm Y travel")
 
     return {
         "stem": STEM,
