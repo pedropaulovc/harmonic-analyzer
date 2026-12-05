@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, schematic (no size on record): the BS-0's direct-index plate, 24 notches round the spindle, the plunger in a notch; for 12 spaces the plunger moves on 2 notches each time. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="20" y="22">Setup 2, Op 80: one index step is 2 notches of the direct plate's 24 (schematic)</text>
+  <circle class="fixture-plate" cx="180" cy="180" r="135"/>
+  <circle class="clamp" cx="180" cy="60" r="6"/>
+  <circle class="holes" cx="211.06" cy="64.09" r="4"/>
+  <circle class="clamp" cx="240" cy="76.08" r="6"/>
+  <circle class="holes" cx="264.85" cy="95.15" r="4"/>
+  <circle class="clamp" cx="283.92" cy="120" r="6"/>
+  <circle class="holes" cx="295.91" cy="148.94" r="4"/>
+  <circle class="clamp" cx="300" cy="180" r="6"/>
+  <circle class="holes" cx="295.91" cy="211.06" r="4"/>
+  <circle class="clamp" cx="283.92" cy="240" r="6"/>
+  <circle class="holes" cx="264.85" cy="264.85" r="4"/>
+  <circle class="clamp" cx="240" cy="283.92" r="6"/>
+  <circle class="holes" cx="211.06" cy="295.91" r="4"/>
+  <circle class="clamp" cx="180" cy="300" r="6"/>
+  <circle class="holes" cx="148.94" cy="295.91" r="4"/>
+  <circle class="clamp" cx="120" cy="283.92" r="6"/>
+  <circle class="holes" cx="95.15" cy="264.85" r="4"/>
+  <circle class="clamp" cx="76.08" cy="240" r="6"/>
+  <circle class="holes" cx="64.09" cy="211.06" r="4"/>
+  <circle class="clamp" cx="60" cy="180" r="6"/>
+  <circle class="holes" cx="64.09" cy="148.94" r="4"/>
+  <circle class="clamp" cx="76.08" cy="120" r="6"/>
+  <circle class="holes" cx="95.15" cy="95.15" r="4"/>
+  <circle class="clamp" cx="120" cy="76.08" r="6"/>
+  <circle class="holes" cx="148.94" cy="64.09" r="4"/>
+  <text class="label" x="360" y="90">The direct-index plate's 24 notches (schematic).</text>
+  <text class="label" x="360" y="120">Large: the 12 notches the plunger takes,</text>
+  <text class="label" x="360" y="136">every second one.</text>
+  <text class="label" x="360" y="166">Plunger out; turn the spindle two notches</text>
+  <text class="label" x="360" y="182">the same way each time; plunger in; lock.</text>
+  <text class="label" x="360" y="230">plunger at the first notch</text>
+  <line class="leader" x1="358" y1="226" x2="180" y2="60"/>
+  <circle class="leader-dot" cx="180" cy="60" r="2"/>
+</svg>

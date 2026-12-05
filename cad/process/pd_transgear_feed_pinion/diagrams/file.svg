@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 300 px/in: the finished sleeve held in the hand (not drawn), the nose at the right: the boss (Ø.313) with its flat, the step, the tips (Ø.4528, .535 long, the tooth spaces drawn as lines) to the rear face at the left, the bore dashed; the smooth file (schematic, cut short) laid along a tooth at the rear face, its stroke along the tooth arrowed; marks at the tooth ends at the step and both bore mouths. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 5, Op 230: the smooth file along a tooth at the rear face, the burr only (to scale, 300 px/in)</text>
+  <rect class="part-kept" x="292.4" y="132.23" width="160.5" height="135.54"/>
+  <rect class="part-kept" x="452.9" y="153" width="107.1" height="93.99"/>
+  <line class="hidden" x1="292.4" y1="158" x2="452.9" y2="158"/>
+  <line class="hidden" x1="292.4" y1="200" x2="452.9" y2="200"/>
+  <line class="hidden" x1="292.4" y1="242" x2="452.9" y2="242"/>
+  <line class="hidden" x1="292.4" y1="181.1" x2="560" y2="181.1"/>
+  <line class="hidden" x1="292.4" y1="218.9" x2="560" y2="218.9"/>
+  <line class="centre-line" x1="272.4" y1="200" x2="590" y2="200"/>
+  <path class="cutter" d="M382.4 172L382.4 186L172.4 186L176.4 181.3L168.4 176.7L172.4 172Z"/>
+  <line class="arrow" x1="192.4" y1="155" x2="367.4" y2="155"/>
+  <text class="label" x="20" y="60">smooth file (drawn short) along the</text>
+  <text class="label" x="20" y="76">tooth, light strokes: the burr only</text>
+  <line class="leader" x1="232.4" y1="80" x2="232.4" y2="172"/>
+  <circle class="leader-dot" cx="232.4" cy="172" r="2"/>
+  <text class="label" x="330" y="360">tooth ends at the step: the same</text>
+  <line class="leader" x1="452.9" y1="346" x2="452.9" y2="245"/>
+  <circle class="leader-dot" cx="452.9" cy="245" r="2"/>
+  <text class="label" x="560" y="60">both bore mouths: Op 240</text>
+  <line class="leader" x1="560" y1="64" x2="560" y2="181.1"/>
+  <circle class="leader-dot" cx="560" cy="181.1" r="2"/>
+</svg>

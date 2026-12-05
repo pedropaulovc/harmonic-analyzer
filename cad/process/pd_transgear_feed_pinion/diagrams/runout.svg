@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, side view, to scale at 200 px/in: a V-block (1.5 x 2 in, its groove's line dashed) on the surface plate, its clamp over the minus pin (Ø.126) laid level in the groove 1.0 above the plate, the pin standing 1.2 out of the block's end; the sleeve hung on the pin's free end by its bore, the nose outward, the tips (Ø.4528, .535 long) toward the block, the boss beyond; the .0625 gauge pin laid in the top tooth space along the teeth; the lever indicator (schematic) on its base on the plate, its stylus down on the .0625 pin over the tips' middle. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Setup 5, Op 260: the sleeve on a minus pin in the V-block, the indicator on the .0625 pin (to scale, 200 px/in)</text>
+  <rect class="fixture-table" x="20" y="380" width="720" height="40"/>
+  <rect class="clamp" x="60" y="130" width="400" height="250"/>
+  <line class="hidden" x1="60" y1="192.6" x2="460" y2="192.6"/>
+  <rect class="clamp" x="180" y="104" width="120" height="26"/>
+  <rect class="part-rest" x="100" y="167.4" width="600" height="25.2"/>
+  <rect class="part-kept" x="521.6" y="134.82" width="107" height="90.36"/>
+  <rect class="part-kept" x="628.6" y="148.67" width="71.4" height="62.66"/>
+  <rect class="part-rest" x="527.6" y="126.32" width="95" height="12.5"/>
+  <path class="leader" d="M575.1 126.32L615.1 82.32L619.1 86.32"/>
+  <rect class="cutter" x="619.1" y="48.32" width="70" height="34"/>
+  <text class="label" x="420" y="60">lever indicator: stylus down on the</text>
+  <text class="label" x="420" y="76">.0625 pin in the top space</text>
+  <line class="leader" x1="577.1" y1="80" x2="577.1" y2="124.32"/>
+  <circle class="leader-dot" cx="577.1" cy="124.32" r="2"/>
+  <text class="label" x="480" y="300">sleeve hung on the pin by its bore,</text>
+  <text class="label" x="480" y="316">the nose outward</text>
+  <line class="leader" x1="681.6" y1="286" x2="681.6" y2="211.33"/>
+  <circle class="leader-dot" cx="681.6" cy="211.33" r="2"/>
+  <text class="label" x="40" y="40">V-block and clamp; the minus pin</text>
+  <text class="label" x="40" y="56">level in the groove, 1.2 out</text>
+  <line class="leader" x1="240" y1="60" x2="240" y2="104"/>
+  <circle class="leader-dot" cx="240" cy="104" r="2"/>
+</svg>

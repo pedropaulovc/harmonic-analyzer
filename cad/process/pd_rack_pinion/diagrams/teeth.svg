@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (X right, +Y up: away from the operator), to scale at 80 px/in. The BS-0's 3-jaw (schematic body and jaws; not on record) with the cutting arbor's Ø.75 body gripped, the shoulder .90 from the jaw faces (fixtures.pd-rack-pinion-cutting-arbor); on its Ø.480 journal the inner backing disc (Ø3.00 x .25), the blank (Ø3.1655 x .118, front face toward the chuck), the outer disc, the 7/16 washer (about Ø.92 x .06) and the 7/16-20 nut (schematic hex, about .69 x .38); the thread's end with the BS-0 tailstock's centre (schematic quill) in its 60° centre. The Ø1.75 cutter (its edge-on width is not drawn; seen from above it is a circle) on the operator's side at the Y entry, its centre at X-.178 (process.x_start_in), at the finish depth .0463 (process.plunge_in) inside Ø3.1655; its far edge 1.053 from X0, the jaw faces 1.268 at the shoulder's .90. X0 the blank's rear face. -->
+  <rect class="paper" x="0" y="0" width="760" height="560"/>
+  <text class="title" x="20" y="22">Setup 3, pd-rack-pinion-01-teeth: the cutter at its Y entry behind the front face (to scale, 80 px/in)</text>
+  <rect class="fixture-vise" x="256.56" y="65" width="44" height="320"/>
+  <rect class="clamp" x="300.56" y="123" width="28" height="72"/>
+  <rect class="clamp" x="300.56" y="255" width="28" height="72"/>
+  <rect class="clamp" x="248.56" y="195" width="152" height="60"/>
+  <rect class="clamp" x="400.56" y="105" width="20" height="240"/>
+  <rect class="part-kept" x="420.56" y="98.38" width="9.44" height="253.24"/>
+  <rect class="clamp" x="430" y="105" width="20" height="240"/>
+  <rect class="clamp" x="450" y="188.2" width="4.8" height="73.6"/>
+  <rect class="clamp" x="454.8" y="197.4" width="30.4" height="55.2"/>
+  <rect class="clamp" x="485.2" y="207.48" width="3.36" height="35.04"/>
+  <path class="clamp" d="M486 225L498 217.8L518 217.8L518 185L638 185L638 265L518 265L518 232.2L498 232.2Z"/>
+  <line class="centre-line" x1="248.56" y1="225" x2="646" y2="225"/>
+  <circle class="cutter" cx="415.76" cy="417.92" r="70"/>
+  <line class="arrow" x1="335.76" y1="437.92" x2="335.76" y2="397.92"/>
+  <text class="label" x="210.76" y="457.92">1. in by Y at X−.1780,</text>
+  <text class="label" x="210.76" y="473.92">.06 behind the front face</text>
+  <line class="arrow" x1="495.76" y1="457.92" x2="555.76" y2="457.92"/>
+  <text class="label" x="497.76" y="475.92">2. feed +X, out past the rear face</text>
+  <line class="datum" x1="430" y1="77" x2="430" y2="365"/>
+  <text class="datum-label" x="434" y="89">X0</text>
+  <text class="label" x="560" y="290">48DP #1 cutter, Ø1-3/4,</text>
+  <text class="label" x="560" y="306">on the 7/8 stub arbor</text>
+  <line class="leader" x1="558" y1="302" x2="465.36" y2="368.32"/>
+  <circle class="leader-dot" cx="465.36" cy="368.32" r="2"/>
+  <text class="label" x="20" y="70">head's 3-jaw: the arbor's Ø.75 body,</text>
+  <text class="label" x="20" y="86">shoulder .85–.95 from the jaw faces</text>
+  <line class="leader" x1="259.6" y1="82" x2="312.56" y2="177"/>
+  <circle class="leader-dot" cx="312.56" cy="177" r="2"/>
+  <text class="label" x="270" y="52">backing disc, Ø3.00</text>
+  <line class="leader" x1="397.4" y1="48" x2="410" y2="121"/>
+  <circle class="leader-dot" cx="410" cy="121" r="2"/>
+  <text class="label" x="440" y="52">blank, front face to the chuck</text>
+  <line class="leader" x1="438" y1="48" x2="425.2" y2="101"/>
+  <circle class="leader-dot" cx="425.2" cy="101" r="2"/>
+  <text class="label" x="520" y="100">outer disc, washer, 7/16-20 nut</text>
+  <line class="leader" x1="518" y1="96" x2="462" y2="201"/>
+  <circle class="leader-dot" cx="462" cy="201" r="2"/>
+  <text class="label" x="620" y="150">tailstock centre</text>
+  <line class="leader" x1="618" y1="146" x2="558" y2="193"/>
+  <circle class="leader-dot" cx="558" cy="193" r="2"/>
+</svg>

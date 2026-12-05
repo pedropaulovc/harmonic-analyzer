@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (X right, +Y up), to scale at 200 px/in, at Op 140: the BS-0's 3-jaw (schematic body and jaws) gripping the piece's 1/2 in stub, the jaw faces 2.25 from the nose (X0); the unturned stub to X-1.42, the tips (Ø.4518) to the step at X-.357, the boss (Ø.313) to the nose, the reamed bore dashed; the BS-0 tailstock's centre (60° cone, its block schematic, cut short at the edge) in the nose bore's mouth. The 1/4 end mill (Ø.25, process.em_dia_in) drawn once, at its first pass, X-.177 (process.flat_x1_in), swept +Y from Y-.38 to Y.38 (process.flat_y_in); the stepover to the second pass at X-.115 (process.flat_x2_in) arrowed at the far end; hatched: the flat, its wall left straight at X-.302 (.590 from the rear face), .055 in front of the step; the end mill's end at Z.138, the boss's top .1565. -->
+  <rect class="paper" x="0" y="0" width="760" height="460"/>
+  <text class="title" x="20" y="22">Setup 2, Op 140: pd-transgear-feed-pinion-01-flat, the first pass, the stepover arrowed (to scale, 200 px/in)</text>
+  <rect class="fixture-vise" x="-40" y="40" width="60" height="380"/>
+  <rect class="clamp" x="20" y="90" width="90" height="90"/>
+  <rect class="clamp" x="20" y="280" width="90" height="90"/>
+  <rect class="part-rest" x="20" y="180" width="256" height="100"/>
+  <rect class="part-kept" x="276" y="184.82" width="212.6" height="90.36"/>
+  <rect class="part-kept" x="488.6" y="198.67" width="71.4" height="62.66"/>
+  <rect class="part-removed" x="499.6" y="215.24" width="60.4" height="29.52"/>
+  <line class="hidden" x1="348" y1="217.4" x2="560" y2="217.4"/>
+  <line class="hidden" x1="348" y1="242.6" x2="560" y2="242.6"/>
+  <path class="clamp" d="M560 230L620 196L710 196L710 120L758 120L758 340L710 340L710 264L620 264Z"/>
+  <line class="centre-line" x1="-50" y1="230" x2="760" y2="230"/>
+  <circle class="cutter" cx="524.6" cy="306" r="25"/>
+  <line class="arrow" x1="494.6" y1="278" x2="494.6" y2="150"/>
+  <line class="arrow" x1="524.6" y1="126" x2="543" y2="126"/>
+  <line class="datum" x1="499.6" y1="120" x2="499.6" y2="260"/>
+  <line class="datum" x1="560" y1="90" x2="560" y2="290"/>
+  <text class="datum-label" x="564" y="102">X0</text>
+  <text class="label" x="20" y="440">head's 3-jaw on the 1/2 in stub,</text>
+  <text class="label" x="20" y="456">jaw faces 2.25 from the nose</text>
+  <line class="leader" x1="18" y1="436" x2="10" y2="420"/>
+  <circle class="leader-dot" cx="10" cy="420" r="2"/>
+  <text class="label" x="250" y="40">wall X−.3020, .055 in front of the step</text>
+  <line class="leader" x1="499.6" y1="44" x2="499.6" y2="120"/>
+  <circle class="leader-dot" cx="499.6" cy="120" r="2"/>
+  <text class="label" x="300" y="440">1/4 end mill: first pass at X−.1770, +Y,</text>
+  <text class="label" x="300" y="456">then over to X−.1150, back −Y; end at Z.1380</text>
+  <line class="leader" x1="514.6" y1="426" x2="514.6" y2="322"/>
+  <circle class="leader-dot" cx="514.6" cy="322" r="2"/>
+  <text class="label" x="590" y="40">tailstock centre in the</text>
+  <text class="label" x="590" y="56">nose bore's mouth</text>
+  <line class="leader" x1="650" y1="60" x2="650" y2="196"/>
+  <circle class="leader-dot" cx="650" cy="196" r="2"/>
+</svg>

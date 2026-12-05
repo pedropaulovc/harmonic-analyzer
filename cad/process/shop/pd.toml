@@ -129,7 +129,8 @@ description = "Latch-hook former: two 6061 die halves cut from one length of the
 description = "Platen-clip bow former: four laminations of the .032 strip, each split into a male and a female die half (cut by pd-platen-clip-01-sheet)"
 short = "bow former"
 [tools.pd-rack-pinion-cutting-arbor]  # inventory fixtures.pd-rack-pinion-cutting-arbor
-description = "Shop-made work arbor with two backing discs for cutting the MHA-PD-06 teeth"
+description = "Shop-made disc cutting arbor: Ø.75 body, Ø.480 journal .60 long, 7/16-20 thread and centre; two Ø3.00 x .25 6061 backing discs, 7/16-20 nut and washer"
+short = "cutting arbor"
 
 # --- MHA-PD-24 transgear rear bushing (cad/process/pd_transgear_rear_bushing) -
 # The Ø.1260-.1265 running bore on the MHA-PD-23 pin, drilled #31 and reamed
@@ -552,3 +553,58 @@ feed = "2.37 in/min"
 description = "Two gap pins, 5/32 in O1 drill rod, each 1/2 in long, ends filed square"
 short = "gap pins"
 diameter_mm = 3.96875
+# --- MHA-PD-06 reducer disc (cad/process/pd_rack_pinion/plan.toml) ----------
+# The blank's bore from the tailstock in C36000: the 15/32 drill and the
+# .4800 reamer (to buy) at the LittleMachineShop "Cutting Speeds" row (read
+# live 2026-11-22, lathe.toml header), Drilling & Reaming, Brass (C36000),
+# 160 ft/min: about 1,300 rpm at Ø.47-.48, as the MHA-PD-24 #31 and .1260
+# rows above. The drill and the reamer each end in the backing plate
+# (fixtures.pd-rack-pinion-backing-plate).
+[settings.lathe-drill-15-32-c360]
+tool = "drill-15-32"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+[settings.lathe-ream-4800-c360]
+tool = "reamer-4800"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
+# Setup 2's backing plate: ownership and the making are
+# cad/config/shop-equipment/fixtures.toml, same key.
+[tools.pd-rack-pinion-backing-plate]  # inventory fixtures.pd-rack-pinion-backing-plate
+description = "Backing plate: a 4 in square of the 1/2 in 6061 flat, faces as supplied"
+short = "backing plate"
+
+# --- MHA-PD-10 feed pinion sleeve (cad/process/pd_transgear_feed_pinion) -----
+# The running bore from the tailstock in 1018: the #31 (.1200) leaves the
+# .1260 reamer .006 on the diameter (the MHA-PD-24 rear bushing's pair). The
+# #31 at lathe.toml's 1018 drilling row, 60 ft/min (about 1,900 rpm); the
+# reamer at half of it, 30 ft/min, fed slowly and withdrawn turning, as the
+# MHA-DT-07 .3760 reamer (dt.toml lathe-ream-0376-1018).
+[settings.lathe-drill-31-1018]
+tool = "drill-31"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, pecking every .10; back fully out to clear chips"
+fluid = "drill"
+[settings.lathe-ream-1260-1018]
+tool = "reamer-1260"
+material = "lathe-1018-cold-finished"
+sfm = 30
+feed = "tailstock quill by hand, slow and steady; withdraw with the spindle running"
+fluid = "ream"
+# The D-flat, milled on the PM-30MV after the lathe setups: a plan has one
+# material_key, so common.toml's 1/4 in end mill row in 1018 CF
+# (endmill-carbide-3fl-1-4-1018-cf, 2800 rpm, .0017 in/tooth) is repeated
+# under the lathe plans' key, as lathe.toml repeats the 1/8 in one.
+[settings.endmill-carbide-3fl-1-4-lathe-1018]
+fluid = "mill"
+tool = "endmill-carbide-3fl-1-4"
+material = "lathe-1018-cold-finished"
+rpm = 2800
+chip_load_mm_per_tooth = 0.04318  # .0017 in; 2800 × 3 × .0017 = 14.3 in/min
+flutes = 3
+feed_unit = "in/min"
