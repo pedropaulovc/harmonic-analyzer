@@ -12,8 +12,8 @@
   <rect class="active-face" x="116.0" y="202.5" width="368.0" height="128.0"/>
   <rect class="fixture-support" x="125.0" y="322.5" width="40.0" height="60.0"/>
   <rect class="fixture-support" x="435.0" y="322.5" width="40.0" height="60.0"/>
-  <rect class="fixture-support" x="126.0" y="214.5" width="60.0" height="40.0"/>
-  <rect class="fixture-support" x="414.0" y="214.5" width="60.0" height="40.0"/>
+  <rect class="fixture-support" x="132.0" y="214.5" width="60.0" height="40.0"/>
+  <rect class="fixture-support" x="408.0" y="214.5" width="60.0" height="40.0"/>
   <rect class="bond" x="127.0" y="341.5" width="15.0" height="22.0"/>
   <rect class="clamp" x="57.0" y="344.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="89.0" cy="352.5" r="3.8"/>
