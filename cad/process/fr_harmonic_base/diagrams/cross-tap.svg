@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table over two strips of tape, 11.31 high, the seats at X +/-7.76. From the right: a 4 in angle plate (one behind each end bar), a 1 x 2 upright on edge against its face, 12 in tall; the frame's underside against the upright; a 6 in C-clamp over the plate, the upright and the land near the plate's top, a 4 in C-clamp over the upright and the land 1 in below the face; the 6 in pulley tap down the clearance hole into the tap-drilled far wall, the T-handle wrench on its shank above the face, turned by hand. -->
+  <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table over two strips of tape, 11.31 high, the seats at X +/-7.76. From the right: a 4 in angle plate (one behind each end bar), its foot held by step clamps; a 1 x 2 upright on edge against its face, 12 in tall, bolted to it by two 3/8-16 cap screws from behind, 1.25 and 3.25 up; the frame's underside against the upright; a 4 in C-clamp over the upright and the land 1.25 below the face, over the boss; the 6 in pulley tap down the clearance hole into the tap-drilled far wall, the T-handle wrench on its shank above the face, turned by hand. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 14: the #10-32 pulley tap in the T-handle wrench, down the clearance hole (to scale, 22 px/in)</text>
   <rect class="fixture-table" x="29.0" y="480.0" width="462.0" height="8.8"/>
@@ -11,18 +11,24 @@
   <rect class="part-removed" x="426.9" y="231.2" width="7.7" height="3.9"/>
   <line class="hidden" x1="430.7" y1="231.2" x2="430.7" y2="278.6"/>
   <text class="label" x="62.0" y="218.2">front face up; the seats at X ±7.76</text>
-  <rect class="clamp" x="84.9" y="400.8" width="8.8" height="8.8"/>
-  <rect class="clamp" x="84.9" y="249.0" width="8.8" height="8.8"/>
-  <rect class="clamp" x="426.3" y="400.8" width="8.8" height="8.8"/>
-  <rect class="clamp" x="426.3" y="249.0" width="8.8" height="8.8"/>
+  <rect class="clamp" x="84.9" y="254.1" width="8.8" height="8.8"/>
+  <rect class="clamp" x="426.3" y="254.1" width="8.8" height="8.8"/>
   <text class="label" x="62.0" y="506.4">tape under the flange face; behind each end bar an upright on its angle plate</text>
   <rect class="fixture-table" x="580.0" y="480.0" width="220.0" height="8.8"/>
   <rect class="fixture-support" x="690.0" y="216.0" width="44.0" height="264.0"/>
   <rect class="fixture-vise" x="734.0" y="392.0" width="13.2" height="88.0"/>
   <rect class="fixture-vise" x="734.0" y="466.8" width="88.0" height="13.2"/>
   <rect class="part-kept" x="646.0" y="231.2" width="44.0" height="248.8"/>
-  <rect class="clamp" x="647.1" y="400.8" width="106.7" height="8.8"/>
-  <rect class="clamp" x="647.1" y="249.0" width="93.5" height="8.8"/>
+  <rect class="clamp" x="647.1" y="254.1" width="93.5" height="8.8"/>
+  <rect class="clamp" x="747.2" y="446.3" width="8.2" height="12.3"/>
+  <line class="hidden" x1="714.2" y1="456.6" x2="747.2" y2="456.6"/>
+  <line class="hidden" x1="714.2" y1="448.4" x2="747.2" y2="448.4"/>
+  <rect class="clamp" x="747.2" y="402.3" width="8.2" height="12.3"/>
+  <line class="hidden" x1="714.2" y1="412.6" x2="747.2" y2="412.6"/>
+  <line class="hidden" x1="714.2" y1="404.4" x2="747.2" y2="404.4"/>
+  <rect class="fixture-support" x="839.6" y="466.8" width="17.6" height="13.2"/>
+  <rect class="clamp" x="778.0" y="455.8" width="79.2" height="11.0"/>
+  <line class="hidden" x1="828.6" y1="480.0" x2="828.6" y2="444.8"/>
   <polygon class="cutter" points="655.0,143.2 655.0,272.5 657.0,274.7 659.0,272.5 659.0,143.2"/>
   <rect class="cutter" x="613.0" y="145.4" width="88.0" height="6.6"/>
   <text class="label" x="712.0" y="165.2">T-handle tap wrench, by hand</text>
@@ -34,9 +40,12 @@
   <line class="leader" x1="756.0" y1="307.0" x2="725.2" y2="326.0"/>
   <circle class="leader-dot" cx="725.2" cy="326.0" r="2"/>
   <text class="label" x="756.0" y="238.0">4 in C-clamp</text>
-  <line class="leader" x1="756.0" y1="241.0" x2="738.4" y2="253.4"/>
-  <circle class="leader-dot" cx="738.4" cy="253.4" r="2"/>
-  <text class="label" x="756.0" y="431.6">6 in C-clamp</text>
-  <line class="leader" x1="753.0" y1="427.6" x2="751.6" y2="407.4"/>
-  <circle class="leader-dot" cx="751.6" cy="407.4" r="2"/>
+  <line class="leader" x1="756.0" y1="241.0" x2="738.4" y2="257.8"/>
+  <circle class="leader-dot" cx="738.4" cy="257.8" r="2"/>
+  <text class="label" x="769.2" y="422.8">two 3/8-16 cap screws</text>
+  <line class="leader" x1="766.2" y1="418.8" x2="753.8" y2="408.5"/>
+  <circle class="leader-dot" cx="753.8" cy="408.5" r="2"/>
+  <text class="label" x="791.2" y="440.4">step clamp (two)</text>
+  <line class="leader" x1="791.2" y1="443.4" x2="800.0" y2="455.8"/>
+  <circle class="leader-dot" cx="800.0" cy="455.8" r="2"/>
 </svg>
