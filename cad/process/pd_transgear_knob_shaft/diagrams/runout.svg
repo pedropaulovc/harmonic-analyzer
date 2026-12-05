@@ -16,7 +16,9 @@
   <rect class="stop-rod" x="206" y="164.7" width="104" height="8"/>
   <polygon class="cutter" points="253.2,164.7 259.2,152.7 323.2,84.7 309.2,74.7 249.2,150.7"/>
   <text class="label" x="333.2" y="84.7">lever indicator on the pin's top</text>
-  <text class="label" x="14" y="132.7">Ø{{process.pin_in:.3dot}} pin in the top space</text>
+  <text class="label" x="333.2" y="110">Ø{{process.pin_in:.3dot}} pin in the top space</text>
+  <line class="leader" x1="331" y1="114" x2="302" y2="166.7"/>
+  <circle class="leader-dot" cx="302" cy="168.7" r="3"/>
   <text class="label-on-clamp" x="294.4" y="372">one V-block on the surface plate:</text>
   <text class="label-on-clamp" x="294.4" y="390">the journal in its V, held down by hand</text>
   <text class="label" x="24" y="360">indicator's base</text>
