@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Tap 6.35, T-handle wrench schematic, the guide's spring point in the wrench's centre hole; the tap through the wall into the #7 beyond. -->
+  <!-- Generated hand picture, to scale. Tap 6.35, T-handle wrench schematic, the guide's spring point in the wrench's centre hole; the tap .80 deep in the #7, short of its bottom. -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
   <text class="title" x="20" y="20">Setup 10, file 10: the 1/4-20 tap under the tap guide, by hand (section, to scale, 3 px/mm)</text>
   <rect class="fixture-support" x="120.0" y="411.9" width="360.0" height="38.1"/>
@@ -17,7 +17,7 @@
   <text class="label" x="430.0" y="136.0">T-handle tap wrench (schematic)</text>
   <line class="leader" x1="430.0" y1="350.0" x2="309.0" y2="289.5"/>
   <circle class="leader-dot" cx="309.0" cy="289.5" r="2.0"/>
-  <text class="label" x="430.0" y="362.0">1/4-20 tap, through the wall</text>
+  <text class="label" x="430.0" y="362.0">1/4-20 tap, .80 deep in the #7</text>
   <line class="leader" x1="520.0" y1="400.0" x2="319.5" y2="328.5"/>
   <circle class="leader-dot" cx="319.5" cy="328.5" r="2.0"/>
   <text class="label" x="520.0" y="412.0">gooseneck, drilled after welding</text>

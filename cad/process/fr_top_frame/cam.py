@@ -1016,12 +1016,12 @@ def context(
         "set_tap": {
             "tool": numbers["tap-guide"],
             "label": names["tap-guide"],
-            "setting": "SPINDLE STAYS OFF. NEXT: 1/4-20 TAP THROUGH THE HUB'S WALL",
+            "setting": "SPINDLE STAYS OFF. NEXT: 1/4-20 TAP .80 DEEP IN THE #7",
             "gcode": [
                 f"G53 G0 Z{MACHINE_Z_TOP_MM:.3f}",
                 f"G0 X{set_at[0][0]:.3f} Y{set_at[0][1]:.3f}",
                 "(1/4-20 TAP IN THE #7 HOLE. JOG Z DOWN TO PUSH THE GUIDE POINT HOME IN THE WRENCH."
-                " TAP BY HAND THROUGH THE WALL INTO THE #7 BEYOND. JOG Z UP CLEAR)",
+                " TAP BY HAND TO .80 BELOW THE SPOT FACE, SHORT OF THE #7'S BOTTOM. JOG Z UP CLEAR)",
                 "M30",
             ],
             "at": list(set_at[0]),

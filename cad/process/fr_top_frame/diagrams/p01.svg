@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Plan: rails 374.65 and crossbar 209.55 centred along the 158.67 jaws, Y0 the fixed jaw, X 63.5 then two rails 38.1; jacks 25.4 from each rail end. End view: parallels 12.7, pieces 50.8 tall, the 1/2 in end mill on the last level at 39.6875. -->
+  <!-- Generated hand picture, to scale. Plan: rails 374.65 and crossbar 209.55 centred along the 158.67 jaws, Y0 the fixed jaw, X 63.5 then two rails 38.1; at each end a 1-2-3 block lying flat, 50.8 along X by 76.2 across both rails, a jack screw on it under each rail 25.4 from its end. End view: parallels 12.7, pieces 50.8 tall, the 1/2 in end mill on the last level at 39.6875. -->
   <rect class="paper" x="0" y="0" width="900" height="420"/>
   <text class="title" x="20" y="20">Setup 3, file 01: plan (left) and end view (right), to scale, 0.9 px/mm and 2.4 px/mm</text>
   <rect class="clamp" x="127.2" y="70.2" width="142.8" height="19.8"/>
@@ -7,15 +7,17 @@
   <rect class="part-kept" x="104.3" y="90.0" width="188.6" height="57.2"/>
   <rect class="part-kept" x="30.0" y="147.2" width="337.2" height="34.3"/>
   <rect class="part-kept" x="30.0" y="181.4" width="337.2" height="34.3"/>
+  <rect class="hidden" x="30.0" y="147.2" width="45.7" height="68.6" fill="none"/>
   <circle class="fixture-support" cx="52.9" cy="164.3" r="7.2"/>
   <circle class="fixture-support" cx="52.9" cy="198.6" r="7.2"/>
+  <rect class="hidden" x="321.5" y="147.2" width="45.7" height="68.6" fill="none"/>
   <circle class="fixture-support" cx="344.3" cy="164.3" r="7.2"/>
   <circle class="fixture-support" cx="344.3" cy="198.6" r="7.2"/>
   <circle class="cutter" cx="144.6" cy="164.3" r="5.7"/>
   <line class="arrow" x1="144.6" y1="164.3" x2="144.6" y2="126.0"/>
-  <line class="leader" x1="40.0" y1="300.0" x2="52.9" y2="198.6"/>
+  <line class="leader" x1="40.0" y1="345.0" x2="52.9" y2="198.6"/>
   <circle class="leader-dot" cx="52.9" cy="198.6" r="2.0"/>
-  <text class="label" x="40.0" y="312.0">jack screw under each rail end</text>
+  <text class="label" x="40.0" y="357.0">at each end a 1-2-3 block (dashed), a jack screw on it under each rail</text>
   <line class="leader" x1="260.0" y1="300.0" x2="144.6" y2="169.2"/>
   <circle class="leader-dot" cx="144.6" cy="169.2" r="2.0"/>
   <text class="label" x="260.0" y="312.0">1/2 in end mill, rows along Y</text>
