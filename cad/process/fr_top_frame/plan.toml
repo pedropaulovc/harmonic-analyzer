@@ -22,17 +22,18 @@
 # crossbar's sides, datum D).
 #
 # The mill's Y travel is 8.75 (common.toml): files 13, 17 and 20 (with Op
-# 860's touches) span 8.64-8.71 of it, so those clampings carry a printed
+# 810's touches) span 8.64-8.71 of it, so those clampings carry a printed
 # jog check; the four bosses (10.4 apart in Y) cannot be probed in one
 # clamping, so each half's bosses are probed in Setup 16 (Ops 560, 580)
 # before files 15/16 open their sockets. The socket band .003 (Ops 780,
-# 850) is the ⌖Ø.010's .005 radius less .002 the probe cannot see; D's
-# sweep .0005 (Op 490) and Op 860's .001 sit inside that .002.
+# 860) is the ⌖Ø.010's .005 radius less .002 the probe cannot see; D's
+# sweep .0005 (Op 490) and Op 810's .001 sit inside that .002. Op 810 ties
+# the front half's zero to the rear E hole before file 20 cuts.
 #
 # Stress-relief watch item (Q22/Q54): the faces are finished after a night
 # unclamped; the drift the welds can still leave is estimated at .0005-.0015
 # over the 17 in socket pattern (uncertainty x3); the sockets' last probe
-# checks (Ops 780 and 850).
+# checks (Ops 780 and 860).
 #
 # The rail webs' ⌖.06 A B is probed underside up (Ops 690 and 720), once
 # file 17 or 18 has faced A and finished the sockets' lower halves (B): top
@@ -335,7 +336,7 @@ name = "Outside micrometers, 0–3 in"
 ref = "micrometers"
 [[tools]]
 id = "angle-plate"
-name = "4 in angle plates, two; one leg of each drilled 13/32 twice, centred, 1.25 and 3.25 from the other leg's outer face"
+name = "4 in angle plates, two; one leg of each drilled 13/32 twice, centred across it, 1.25 and 3.25 from the other leg's outer face"
 ref = "angle-plate-4"
 description = "Angle plates 4x4x4 webbed end (LMS 5386), two, one leg of each drilled 13/32 twice"
 [[tools]]
@@ -1485,7 +1486,7 @@ peck = { step_mm = 1.524, retract = "full" }
 inspection = "The .060 pin gauge passes through from the ream into the top face."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 
-# Recess depth (Ops 780, 850). The ball is Ø3.18 (gauges.toml; .0549 is its
+# Recess depth (Ops 780, 860). The ball is Ø3.18 (gauges.toml; .0549 is its
 # effective radius for side touches only), so R .0626. At the socket's centre
 # X+.4650 it comes down onto the socket's sharp edge at the recess floor
 # (r .502): offset d = .037, so it meets the edge h = .0626 - sqrt(.0626^2 -
@@ -1512,8 +1513,16 @@ inspection = "Gooseneck DRO X −{{process.socket_x_in:.4dot}}, Y −.1216, each
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [2.9616, 3.2156] }, { gauge = "mill-x-dro", band_mm = [196.8754, 197.1294] }, { gauge = "mill-x-dro", band_mm = "{{cad.set_boss_face_from_axis_band_mm}}" }, { gauge = "mill-y-dro", band_mm = "{{cad.keeper_reliefs_from_socket_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the jack screws under the front half, the step clamps on the rear half as Setup 16; sweep D; clamp snug. Pick up on the front E hole; Z0 a block's top. Jog to `G54` Y−3.6200 and Y5.0850 as Op 500 (Op 860 probes the rear E hole)."
-instruction_detailed = "Unclamp; slide the frame along Y, not turned, front half under the spindle; jacks under it, step clamps on the rear half as Setup 16; sweep D; clamp snug. Front E hole as Op 580: its centre, then `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre) and `G10 L20 P1 Y3.5560` (front E hole, top up, +3.5560 from the socket pattern's centre); Z0 a block's top. Jog to `G54` Y−3.6200 and Y5.0850 (file 20 and Op 860: 8.71 of 8.75); past it: slide by the shortfall, sweep D, pick up again."
+instruction = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the jack screws under the front half, the step clamps on the rear half as Setup 16; sweep D; clamp snug. Pick up on the front E hole; Z0 a block's top. Jog to `G54` Y−3.6200 and Y5.0850 as Op 500 (Op 810 probes the rear E hole)."
+instruction_detailed = "Unclamp; slide the frame along Y, not turned, front half under the spindle; jacks under it, step clamps on the rear half as Setup 16; sweep D; clamp snug. Front E hole as Op 580: its centre, then `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre) and `G10 L20 P1 Y3.5560` (front E hole, top up, +3.5560 from the socket pattern's centre); Z0 a block's top. Jog to `G54` Y−3.6200 and Y5.0850 (file 20 and Op 810: 8.71 of 8.75); past it: slide by the shortfall, sweep D, pick up again."
+
+[[setups.operations]]
+instruction = "Still `T99`, in this `G54`, before file 20: the rear E hole .10 down, four touches, its centre's DRO X and Y."
+inspection = "DRO X −.5906 and Y −3.5491, each within .001: the two halves' work zeros agree, so the socket rows hold their 8.820 (front E hole +3.5560, rear −3.5491, rows ±4.4100). If out: pick up the front E hole again (Op 800), then this check again."
+gauge_checks = [
+  { gauge = "mill-x-dro", band_mm = [14.9758, 15.0266] },
+  { gauge = "mill-y-dro", band_mm = [90.1217, 90.1725] },
+]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1572,21 +1581,13 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 
 [[setups.operations]]
 instruction = "Console `M6 T99`, the 3D probe: the front sockets, recesses and west keeper step as the rear's, the step touched toward +Y; the front sockets' centres written in the logbook as front WEST and front EAST. Probe out: the grip, boss tops and tubes as the Check says."
-inspection = "As Ops 780 and 790's, front DRO Y {{process.socket_y_in:.4dot}}. Grip {{cad.underside_grip_min_in:.3dot}}–{{cad.underside_grip_max_in:.3dot}} top to A beside each ream (calipers, from the crossbar's side); the four boss tops {{cad.boss_tops_above_top_min_in:.3dot}}–{{cad.boss_tops_above_top_max_in:.3dot}} above the top (caliper depth rod); a tube (MHA-FR-03) slides into each socket, no rock. Out: stop, note it in the logbook."
+inspection = "As Ops 780 and 790's, front DRO Y {{process.socket_y_in:.4dot}}. Grip {{cad.underside_grip_min_in:.3dot}}–{{cad.underside_grip_max_in:.3dot}} top to A beside each ream (calipers, from the crossbar's side); each boss top {{cad.boss_tops_above_top_min_in:.3dot}}–{{cad.boss_tops_above_top_max_in:.3dot}} above the top (caliper depth rod), logged by its B number; a tube (MHA-FR-03) slides into each socket, no rock. Out: stop, note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [196.9262, 197.0786] },
   { gauge = "mill-y-dro", band_mm = [111.9378, 112.0902] },
   { gauge = "mill-y-dro", band_mm = "{{cad.keeper_reliefs_from_socket_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.underside_grip_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.boss_tops_above_top_band_mm}}" },
-]
-
-[[setups.operations]]
-instruction = "Still `T99`, in this `G54`: the rear E hole .10 down, four touches, its centre's DRO X and Y."
-inspection = "DRO X −.5906 and Y −3.5491, each within .001: the two halves' work zeros agree, so the socket rows hold their 8.820 (front E hole +3.5560, rear −3.5491, rows ±4.4100). If out: stop and note it in the logbook."
-gauge_checks = [
-  { gauge = "mill-x-dro", band_mm = [14.9758, 15.0266] },
-  { gauge = "mill-y-dro", band_mm = [90.1217, 90.1725] },
 ]
 
 # ---------------------------------------------------------------- Setup 19
@@ -1597,7 +1598,7 @@ uses = ["probe", "er16", "er16-4-5", "er16-5-5", "er16-wrench", "angle-plate", "
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 4 in angle plates on the table, one behind each side rail (centred X ±7.756), each standing on its plain leg, its drilled leg upright with its face toward you, the faces in line along X; each foot held down by two step clamps (LMS 1268 kit), toes on the foot between its webs, studs in the T-slot behind. Against each drilled leg's face, an 11 in upright (1 × 2 1018) standing on end on the table, on edge: its 2 in along Y (its stiff way for the cuts' push toward or off the plates), 1 in along X, centred X ±7.10 (.66 inboard of the bosses' axes), bolted to the plate by two 3/8-16 × 1-1/2 socket head cap screws from behind. The frame on edge, rear bosses up, its four boss tops (.18 proud of the top face) against the uprights' front edges, its lower end pressed to them by hand while the plugs are clamped. A plug (Setup 1) in each down socket from A, 1.50 out, each plug resting on a 1-2-3 block lying flat (1 in up) clear of the boss: the down sockets' axis stands 1.50 above the table and the bosses hang clear of it. A step clamp over each plug, pressing it onto its block, from a T-slot stud beside the block. A 4 in C-clamp over each upright's top and its up boss on the boss's axis, screw along Y, .81 inboard of the axis (X ±6.95), lying flat, its frame round the boss's outboard side: each cut is .9 above it. Then turned end for end, the boss tops kept on the uprights, for file 22."
+holding = "Two 4 in angle plates on the table, one behind each side rail, each centred on its upright's station X ±7.10 (so the drilled leg's centred holes meet the upright's tapped holes), each standing on its plain leg, its drilled leg upright with its face toward you, the faces in line along X; each foot held down by two step clamps (LMS 1268 kit), toes on the foot between its webs, studs in the T-slot behind. Against each drilled leg's face, an 11 in upright (1 × 2 1018) standing on end on the table, on edge: its 2 in along Y (its stiff way for the cuts' push toward or off the plates), 1 in along X, centred on its plate at X ±7.10 (.66 inboard of the bosses' axes), bolted to the plate by two 3/8-16 × 1-1/2 socket head cap screws from behind, 1.25 and 3.25 up. The frame on edge, rear bosses up, its four boss tops (.18 proud of the top face) against the uprights' front edges, its lower end pressed to them by hand while the plugs are clamped. A plug (Setup 1) in each down socket from A, 1.50 out, each plug resting on a 1-2-3 block lying flat (1 in up) clear of the boss: the down sockets' axis stands 1.50 above the table and the bosses hang clear of it. A step clamp over each plug, pressing it onto its block, from a T-slot stud beside the block. A 4 in C-clamp over each upright's top and its up boss on the boss's axis, screw along Y, .81 inboard of the axis (X ±6.95), lying flat, its frame round the boss's outboard side: each cut is .9 above it. Then turned end for end, the boss tops kept on the uprights, for file 22."
 datum = "fr-top-frame-21 and -22. `G54` X0 midway between the up sockets, Z0 their axis (both from a .250 pin in the up E hole); Y0 .8985 below the boss tops (the frame's mid-plane)."
 diagram = { file = "diagrams/cross.svg", alt = "Files 21 and 22, to scale: section through the left bosses, looking along X: the left angle plate on +Y, its foot under a step clamp, the 1 × 2 upright on edge bolted to it, the bosses' tops on the upright, the 4 in C-clamp over the upright's top and the up boss; the down socket's plug on its 1-2-3 block under a step clamp; the up boss at the top with the 5/16 in end mill at the counterbore's floor." }
 envelope = { x_span_mm = ["{{process.frame_x_mm}}", 7.9375], y_span_mm = [50.8, 7.9375], work_top_mm = ["{{process.frame_on_edge_mm}}"], deepest_cut_mm = ["{{process.cross_deepest_mm}}"], longest_tool_mm = ["{{process.er16_projection_mm}}", "{{process.tap21_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.cbore_projection_mm}}"] }
@@ -1780,7 +1781,7 @@ tool = "calipers"
 drilling = "none"
 sizing = "other"
 instruction = "Calipers round the frame, at each boss: the top flange of the rail and of WEST or EAST beside it, thick at its edge; the boss's height from its top to its bottom on its outboard side."
-inspection = "Each flange {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}}; each boss's bottom {{cad.boss_tops_below_top_min_in:.2dot}}–{{cad.boss_tops_below_top_max_in:.2dot}} below the top: its height less its top's height above the top (Op 850). Out: stop, note it in the logbook."
+inspection = "Each flange {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}}; each boss's bottom {{cad.boss_tops_below_top_min_in:.2dot}}–{{cad.boss_tops_below_top_max_in:.2dot}} below the top: its height less its top's height above the top (logged at Op 860). Out: stop, note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rails_flange_t_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.boss_tops_below_top_band_mm}}" }]
 
 # ---------------------------------------------------------------- Setup 21
