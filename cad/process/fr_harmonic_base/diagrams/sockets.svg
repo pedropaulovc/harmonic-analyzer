@@ -33,9 +33,11 @@
   <text class="label" x="233.9" y="206.0">C4</text>
   <circle class="holes" cx="455.1" cy="346.7" r="10.0"/>
   <circle class="cutter" cx="461.2" cy="346.7" r="3.8"/>
+  <text class="label" x="435.1" y="406.5">3/8 end mill, circling the bore</text>
+  <line class="leader" x1="432.1" y1="402.5" x2="461.4" y2="350.4"/>
+  <circle class="leader-dot" cx="461.4" cy="350.4" r="2"/>
   <text class="label" x="415.1" y="350.7">A2</text>
   <circle class="holes" cx="144.9" cy="346.7" r="10.0"/>
-  <circle class="cutter" cx="151.0" cy="346.7" r="3.8"/>
   <text class="label" x="158.9" y="350.7">A4</text>
   <text class="label" x="12.0" y="424.0">toward you</text>
   <text class="label" x="12.0" y="158.0">back of the table</text>

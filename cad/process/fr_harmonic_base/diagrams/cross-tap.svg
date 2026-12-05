@@ -23,6 +23,8 @@
   <rect class="cutter" x="613.0" y="145.4" width="88.0" height="6.6"/>
   <text class="label" x="712.0" y="165.2">T-handle tap wrench, by hand</text>
   <text class="label" x="712.0" y="209.2">6 in pulley tap</text>
-  <text class="label" x="712.0" y="348.0">angle plate</text>
-  <text class="label" x="712.0" y="400.8">C-clamp</text>
+  <text class="label" x="725.2" y="348.0">angle plate</text>
+  <line class="leader" x1="725.2" y1="351.0" x2="696.6" y2="447.0"/>
+  <circle class="leader-dot" cx="696.6" cy="447.0" r="2"/>
+  <text class="label" x="725.2" y="400.8">C-clamp</text>
 </svg>
