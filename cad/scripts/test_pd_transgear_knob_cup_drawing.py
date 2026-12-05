@@ -638,7 +638,7 @@ def test_the_travelers_name_the_assembly_steps_they_leave_work_for():
 
 
 def test_the_cup_travelers_pilot_gauge_bands_follow_the_spec():
-    # Op 70 and Op 170 declare their pin and micrometer bands as numbers (a
+    # Op 70 and Op 180 declare their pin and micrometer bands as numbers (a
     # list binding cannot add the pin set's step to a key); they must follow
     # PILOT_CLEARANCE, BORE_BAND and the journal as fitted to the bush
     # (codjiflo r2 on #3493).

@@ -225,7 +225,7 @@ def test_the_bore_is_hand_reamed_with_the_owned_adjustable_set() -> None:
     assert params["ream_second_set_in"] < 0.3135
     assert params["ream_open_step_in"] <= (nogo_least - go_top) + 1e-9
     remedy = ops[ops.index(ream) + 1]["instruction"]
-    assert remedy.startswith("If the GO is refused in Op 150")
+    assert remedy.startswith("If the GO is refused in Op 160")
     assert "{{process.ream_open_step_in:.4dot}}" in remedy
     exceptions = (_process_plans.plan_path(STEM).parent / "machinist_exceptions.yaml").read_text(
         encoding="utf-8"

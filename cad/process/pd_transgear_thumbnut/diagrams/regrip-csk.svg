@@ -1,3 +1,27 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Op 250: the 3/8 countersink in the dish's floor. Shell: prechips.bush_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="turned-bush" data-hold="regrip" data-out="far" data-grip="outer" data-holes="tap" data-work="countersink" data-seat="none" data-z0="out"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 415.0" width="720" height="415.0" font-family="Arial, Helvetica, sans-serif" font-size="14">
+  <!-- Hand picture, to scale, from the prechips turned-bush template's render (prechips.bush_diagrams), the 3-jaw's jaws and shim wrap redrawn as the ER-40 collet chuck: body, nut and collet schematic, the collet drawn short, its nose where the jaw fronts were. The 90° countersink from the tailstock in the #7 hole's mouth at the dish's floor. Styles: prechips.palette. -->
+  <rect class="paper" width="720" height="415.0"/>
+  <rect class="fixture-vise" x="89" y="145" width="60" height="250"/>
+  <path class="part-kept" d="M90.00 219.07L92.55 221.74L95.09 223.97L97.64 225.87L100.19 227.48L102.73 228.84L105.28 229.98L107.82 230.91L110.37 231.66L112.92 232.24L115.46 232.64L118.01 232.88L120.56 232.96L123.10 232.88L125.65 232.64L128.19 232.24L130.74 231.66L133.29 230.91L135.83 229.98L138.38 228.84L140.93 227.48L143.47 225.87L146.02 223.97L148.56 221.74L151.11 219.07L151.11 195.00L191.85 195.00L191.85 345.00L151.11 345.00L151.11 320.93L148.56 318.26L146.02 316.03L143.47 314.13L140.93 312.52L138.38 311.16L135.83 310.02L133.29 309.09L130.74 308.34L128.19 307.76L125.65 307.36L123.10 307.12L120.56 307.04L118.01 307.12L115.46 307.36L112.92 307.76L110.37 308.34L107.82 309.09L105.28 310.02L102.73 311.16L100.19 312.52L97.64 314.13L95.09 316.03L92.55 318.26L90.00 320.93Z"/>
+  <rect class="part-threads" x="90" y="251.39" width="101.85" height="37.22"/>
+  <rect class="hidden" x="90" y="251.39" width="101.85" height="37.22"/>
+  <polygon class="clamp" points="175,195 175,185 165,173 75,185 75,195"/>
+  <polygon class="clamp" points="175,345 175,355 165,367 75,355 75,345"/>
+  <polygon class="fixture-vise" points="173,184 164,172 149,172 149,155 173,155"/>
+  <polygon class="fixture-vise" points="173,356 164,368 149,368 149,385 173,385"/>
+  <path class="cutter" d="M157.1 210.0L157.1 266.8L191.9 301.5L226.6 266.8L226.6 210.0L222.7 207.0L218.9 210.0L215.0 207.0L211.1 210.0L207.3 207.0L203.4 210.0L199.6 207.0L195.7 210.0L191.9 207.0L188.0 210.0L184.1 207.0L180.3 210.0L176.4 207.0L172.6 210.0L168.7 207.0L164.8 210.0L161.0 207.0Z" transform="rotate(90 191.85 270.00)"/>
+  <line class="centre-line" x1="20" y1="270" x2="301.85" y2="270"/>
+  <line class="datum" x1="191.85" y1="185" x2="191.85" y2="355"/>
+  <line class="arrow" x1="243.47" y1="314.72" x2="213.47" y2="314.72"/>
+  <polyline class="leader" points="171.04 111.17 168 164 165 186"/>
+  <circle class="leader-dot" cx="165" cy="186" r="1.8"/>
+  <polyline class="leader" points="381.98 111.17 223.47 164 223.47 235.28"/>
+  <circle class="leader-dot" cx="223.47" cy="235.28" r="1.8"/>
+  <text class="datum-label" x="197.85" y="369" text-anchor="start">Z0</text>
+  <text class="label" x="171.04" y="74.17" text-anchor="middle">ER-40 collet chuck,</text>
+  <text class="label" x="171.04" y="90.17" text-anchor="middle">the collet on the knurled head;</text>
+  <text class="label" x="171.04" y="106.17" text-anchor="middle">nothing behind the part</text>
+  <text class="label" x="381.98" y="90.17" text-anchor="middle">tailstock:</text>
+  <text class="label" x="381.98" y="106.17" text-anchor="middle">countersink Ø.27 max × 90°</text>
+  <text class="title" x="20" y="24">Part turned round in the chuck, seen from above</text>
+</svg>

@@ -51,12 +51,18 @@
 # tools-cutting.toml: the MEDA 6045000 set's smallest bar is 3/8 in, the
 # S10R-SCLCR3 has a 10 mm shank, and the Micro 100 BB-180500S, to order,
 # reaches .500 deep), so the hole is not bored true.
-# Setup 3: the bush turned round, .40 of its Ø.64 section in the 3-jaw over
-# a shim wrap from the shoulder, the parted end (the hub face) out: faced to
-# .866 from the shoulder, read over a .350 gauge block standing on the
-# shoulder, then the Ø.52 boss turned from the hub face back to its step at
-# .35 (both at the title block's .XX row: the step bears on nothing). The
-# jaw fronts stand .116 behind the step, room for the AR to face it out.
+# Setup 3: the bush turned round, .40 of its Ø.64 section in the ER-40
+# collet chuck's 17 mm collet from the shoulder (owner ruling 2026-12-05,
+# audit Q-T2: a round regrip goes in the collet chuck, not the 3-jaw over a
+# shim wrap), the press diameter inside the collet's bore behind it, the
+# parted end (the hub face) out: faced to .866 from the shoulder, read over a
+# .350 gauge block standing on the shoulder, then the Ø.52 boss turned from
+# the hub face back to its step at .35 (both at the title block's .XX row:
+# the step bears on nothing). The collet's nose stands .116 behind the step,
+# room for the AR to face it out. PM publishes no runout for the chuck, so
+# Op 200 sets it with its adjusting screws on the .500 minus pin in the
+# 13 mm collet; nothing here is framed to the Ø.64, so the bush itself is not
+# indicated.
 #
 # No gauge is bought for the plate's hole (rule 4, form 2, the bush made to
 # the hole; the owner on the audit: "why do we need single micron
@@ -118,9 +124,21 @@ parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts: the bar stands 1.41 out,
 # inside three times the Ø.64's least, the step-turned hold's load section.
 jaw_clearance_in = 0.1
-# Setup 3: how much of the Ø.64 section the jaws take, from the shoulder:
+# Setup 3: how much of the Ø.64 section the collet takes, from the shoulder:
 # its .516 less room for the AR to face the boss's step.
 regrip_grip_in = 0.4
+# Setup 3's ER-40 collet (holders.er40-collets-accusize-3350-0586, each from
+# 1 mm under its size to its size; cad/scripts/test_collet_pd.py): the Ø.64's
+# .630-.650 band (16.00-16.51 mm) lies in the 17 mm collet's 16-17 mm. The
+# chuck's runout is set on the .500 minus pin (gauges.pin-gauges-minus) in
+# the 13 mm collet (the set stops at .500), to .0005 total on the lever
+# indicator (12 of its .001 mm divisions); the 17 mm collet changed in after
+# it adds its own .0003 (the maker's).
+collet_mm = 17
+runout_collet_mm = 13
+runout_pin_in = 0.5
+runout_tir_in = 0.0005
+runout_tir_mm = 0.0127
 # Left a side over the band's low end for the finish passes.
 finish_allowance_in = 0.01
 rough_radial_doc_mm = 0.5
@@ -228,6 +246,16 @@ id = "deburr"
 name = "Deburring countersink"
 short = "hand countersink"
 ref = "deburring-set"
+
+[[tools]]
+id = "collet-chuck"
+name = "ER-40 collet chuck (PM ER40-ADJ-D1-4), with its spanner"
+ref = "collet-chuck-er40-d1-4"
+
+[[tools]]
+id = "collets"
+name = "ER-40 collets, 13 and 17 mm"
+ref = "er40-collets-accusize-3350-0586"
 
 [[setups]]
 machine_kind = "lathe"
@@ -453,15 +481,25 @@ load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round: face the hub face to the shoulder station, turn the Ø.52 boss"
-uses = ["feelers"]
+uses = ["feelers", "collet-chuck", "collets", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the Ø.64 in the jaws from the shoulder (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, the press diameter clear of the jaws behind it; the parted end (the hub face) out. The Ø.64, the wrap and the jaws wiped dry; the chuck closed firmly at each key socket in turn. Nothing seats the bush axially."
-datum = "Z0 (carriage DRO): the hub face as faced in Op 210, {{cad.shoulder_in:.3dot}} from the shoulder, preset in Op 200 from the shoulder's reading over the .350 gauge block through a {{process.touch_leaf_in:.3dot}} feeler leaf. The boss's step is at Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}."
-diagram = { file = "diagrams/regrip.svg", alt = "The bush turned round, its Ø.64 in the jaws over a shim wrap with nothing behind it: the parted end faced to the shoulder station and the Ø.52 boss turned back to its step." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_datum_mm}}", minimum_diameter_mm = "{{cad.step_boss_turn_min_mm}}", support = "none" }
+holding = "The ER-40 collet chuck in place of the 3-jaw, its runout set first; the {{process.collet_mm:d}} mm collet on the Ø.64, {{process.regrip_grip_in:.2dot}} in of it in the collet from the shoulder (a pencil line that far from it at the collet's nose), the press diameter inside the collet's bore behind it; the parted end (the hub face) out. The Ø.64 and the collet wiped dry; the nut tightened with the chuck's spanner. Nothing seats the bush axially."
+datum = "Z0 (carriage DRO): the hub face as faced in Op 220, {{cad.shoulder_in:.3dot}} from the shoulder, preset in Op 210 from the shoulder's reading over the .350 gauge block through a {{process.touch_leaf_in:.3dot}} feeler leaf. The boss's step is at Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}."
+diagram = { file = "diagrams/regrip.svg", alt = "The bush turned round, its Ø.64 in the ER-40 collet with nothing behind it: the parted end faced to the shoulder station and the Ø.52 boss turned back to its step." }
+lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_datum_mm}}", minimum_diameter_mm = "{{cad.step_boss_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.outer_regrip_jaw_z_datum_mm}}" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "dti"
+drilling = "none"
+sizing = "other"
+instruction = "The collet chuck's runout, before the bush goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin and collet out; the {{process.collet_mm:d}} mm collet in."
+inspection = "The pin within {{process.runout_tir_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -503,7 +541,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_boss_dia_band_mm}}" 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the boss is over {{cad.step_boss_dia_max_in:.3dot}} in Op 220: another finish pass. If its step is short of {{cad.shoulder_boss_min_in:.2dot}}: turn on to Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}. Either way, check again as Op 220, then Op 240. If the boss is under {{cad.step_boss_dia_min_in:.3dot}}, or its step past {{cad.shoulder_boss_max_in:.2dot}}: scrapped, not reworked; make another from Setup 2."
+instruction = "If the boss is over {{cad.step_boss_dia_max_in:.3dot}} in Op 230: another finish pass. If its step is short of {{cad.shoulder_boss_min_in:.2dot}}: turn on to Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}. Either way, check again as Op 230, then Op 250. If the boss is under {{cad.step_boss_dia_min_in:.3dot}}, or its step past {{cad.shoulder_boss_max_in:.2dot}}: scrapped, not reworked; make another from Setup 2."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -513,7 +551,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shoulder_band_mm}}" },
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the shoulder is over {{cad.shoulder_max_in:.3dot}} in Op 240: chuck it again as Op 200 and repeat Ops 200–210 from that reading, then Ops 220–240 again. If it is under {{cad.shoulder_min_in:.3dot}}, or the length is outside its band with the shoulder in: scrapped, not reworked; make another from Setup 2."
+instruction = "If the shoulder is over {{cad.shoulder_max_in:.3dot}} in Op 250: chuck it again as Op 210 and repeat Ops 210–220 from that reading, then Ops 230–250 again. If it is under {{cad.shoulder_min_in:.3dot}}, or the length is outside its band with the shoulder in: scrapped, not reworked; make another from Setup 2."
 
 [[setups]]
 machine_kind = "other"

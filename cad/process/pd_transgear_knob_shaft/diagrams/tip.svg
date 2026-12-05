@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 180 px/in: the finished shaft in the 3-jaw (schematic) over the brass shim on the journal's rear .35, the MT3 live centre still in the front stub (fixtures.live-centre-mt3: its 60 deg point seated in the Ø.09 countersink, the cone to the point's base, then the nose, running off the picture's edge); the P1 blade from the operator's side, its chuck-side face on the tip's plane Z+.770, plunged to a Dia .04 core; the stock it removes hatched. -->
+  <!-- Hand picture, from above, to scale at 180 px/in: the finished shaft in the ER-40 collet (the chuck's body, nut and collet schematic, the collet drawn short) on the journal's rear .35, the MT3 live centre still in the front stub (fixtures.live-centre-mt3: its 60 deg point seated in the Ø.09 countersink, the cone to the point's base, then the nose, running off the picture's edge); the P1 blade from the operator's side, its chuck-side face on the tip's plane Z+.770, plunged to a Dia .04 core; the stock it removes hatched. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 10, Op 550: the P1 blade cuts the front stub's core at the tip (to scale, 180 px/in)</text>
+  <text class="title" x="20" y="22">Setup 10, Op 580: the P1 blade cuts the front stub's core at the tip (to scale, 180 px/in)</text>
   <line class="centre-line" x1="40" y1="190" x2="742.4" y2="190"/>
-  <rect class="part-rest" x="85" y="167.1" width="63" height="0.5"/>
-  <rect class="part-rest" x="85" y="212.4" width="63" height="0.5"/>
-  <rect class="fixture-vise" x="58" y="36" width="27" height="358"/>
-  <rect class="clamp" x="85" y="127.5" width="63" height="39.6"/>
-  <rect class="clamp" x="85" y="212.9" width="63" height="39.6"/>
-  <text class="label-on-clamp" x="89" y="246.5">3-jaw</text>
+  <rect class="fixture-vise" x="76" y="127.6" width="50" height="124.8"/>
+  <polygon class="clamp" points="148,167.6 148,159.6 138,151.6 78,163.6 78,167.6"/>
+  <polygon class="clamp" points="148,212.4 148,220.4 138,228.4 78,216.4 78,212.4"/>
+  <polygon class="fixture-vise" points="146,158.6 137,150.6 126,150.6 126,137.6 146,137.6"/>
+  <polygon class="fixture-vise" points="146,221.4 137,229.4 126,229.4 126,242.4 146,242.4"/>
+  <text class="label" x="40" y="276">ER-40 collet chuck</text>
   <rect class="part-kept" x="555.6" y="174.7" width="24.8" height="30.6"/>
   <rect class="part-kept" x="544.4" y="186.4" width="11.2" height="7.2"/>
   <rect class="part-kept" x="443.6" y="167.8" width="100.8" height="44.5"/>
@@ -17,7 +17,7 @@
   <rect class="part-kept" x="405.8" y="172" width="5.4" height="36"/>
   <rect class="part-kept" x="364" y="158.3" width="41.8" height="63.5"/>
   <rect class="part-kept" x="85" y="167.6" width="279" height="44.8"/>
-  <text class="label" x="156" y="114.4">3-jaw over the brass shim on the journal's rear .35</text>
+  <text class="label" x="156" y="114.4">the {{process.s10_collet_mm:d}} mm collet on the journal's rear .35</text>
   <rect class="part-threads" x="443.6" y="167.8" width="100.8" height="4.6"/>
   <rect class="part-threads" x="443.6" y="207.6" width="100.8" height="4.6"/>
   <rect class="part-removed" x="544.4" y="174.7" width="11.2" height="11.7"/>

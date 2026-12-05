@@ -12,8 +12,11 @@
 # the parting line, countersink the seat end and tap 1/4-20 through by hand
 # from the tailstock, all in the chucking that faced the seat (the thread
 # square to the seat it bears on), part off .02 long.
-# Setup 2: the nut turned round, its knurled head in the 3-jaw over a shim
-# wrap with only the smaller neck behind it; read the length on the calipers, preset the DRO
+# Setup 2: the nut turned round, its knurled head in the ER-40 collet chuck's
+# 21 mm collet (owner ruling 2026-12-05, audit Q-T2: a round regrip goes in
+# the collet chuck, not the 3-jaw over a shim wrap), the chuck's runout set
+# first on the .500 minus pin in the 13 mm collet, only the smaller neck
+# behind it; read the length on the calipers, preset the DRO
 # from it, face the rim to length; rechuck, set the compound to the dish's
 # flank by an indicator and turn the toolpost before any touch-off, then face
 # the dish's floor to its depth and corner on the DROs and cut the cone up
@@ -78,11 +81,23 @@ parts_per_pull = 1
 # and its holder carries the wheel in a side plate (about 1/8 in, not on
 # record: the knurl is to buy) on the chuck side of the wheel.
 jaw_clearance_in = 0.25
-# Setup 2: how much of the knurled head the jaws take, from its rear face;
-# the rim end stands out past them for the facing and the dish. The .22 cap
-# (owner ruling 2026-11-29, #3902) leaves .14 of jaw: the parted rim end
-# then stands .10 out, as the longer cap's .25 grip left it.
+# Setup 2: how much of the knurled head the collet takes, from its rear face;
+# the rim end stands out past it for the facing and the dish. The .22 cap
+# (owner ruling 2026-11-29, #3902) leaves .14 in the collet: the parted rim
+# end then stands .10 out, as the longer cap's .25 grip left it.
 regrip_grip_in = 0.14
+# Setup 2's ER-40 collet (holders.er40-collets-accusize-3350-0586, each from
+# 1 mm under its size to its size; cad/scripts/test_collet_pd.py): the
+# knurled head's .800-.820 band (20.32-20.83 mm) lies in the 21 mm collet's
+# 20-21 mm. The chuck's runout is set on the .500 minus pin
+# (gauges.pin-gauges-minus) in the 13 mm collet (the set stops at .500), to
+# .0005 total on the lever indicator (12 of its .001 mm divisions); the
+# 21 mm collet changed in after it adds its own .0003 (the maker's).
+collet_mm = 21
+runout_collet_mm = 13
+runout_pin_in = 0.5
+runout_tir_in = 0.0005
+runout_tir_mm = 0.0127
 # The neck's Ø.55 blank (authored from the drawing's seat Ø.55, .54-.56 at
 # .XX): turned from the seat face to the cap's rear face before the form,
 # so the arc ends on the seat face and under the cap at the blank's Ø. The
@@ -105,12 +120,12 @@ form_width_max_in = 0.330
 # hole. Its 3-5 chamfered threads (about .15-.25) then leave full thread to
 # about .50-.60 from the seat; the hole ends at the recess floor, .49-.53
 # from the seat, so at worst the last pitch there carries the chamfer's
-# partial thread, which the rim-end chase (Op 270, tap_chase_mark_in)
+# partial thread, which the rim-end chase (Op 280, tap_chase_mark_in)
 # clears. The drill runs past the tap's point, and its point (about .06)
 # stays short of the jaw fronts (.92 from the faced end).
 tap_drill_depth_mm = 20.32
 tap_mark_in = 0.75
-# The rim-end chase (Setup 2, Op 270): the seat-end tap leaves up to a
+# The rim-end chase (Setup 2, Op 280): the seat-end tap leaves up to a
 # chamfer's length of partial thread no farther than .56 - .50 = .06 under
 # the rim face, so the plug tap entered from the rim clears it when its point
 # reaches .06 + .25 = .31: marked .40 from its point (authored), well inside
@@ -130,12 +145,12 @@ tap_chase_mark_in = 0.40
 # set on the knurl's crests at touch, reads the nose's inner edge, so the
 # nose's centre is r out. That holds with the chuck-side edge 20°-25° off
 # the face: over 18.4° it clears the cone, under 30° the arc still reaches
-# the OD's inner normal (Op 190 bounds it). The floor flat
+# the OD's inner normal (Op 200 bounds it). The floor flat
 # ends at the centre and the sharp floor-cone corner lies a further
 # r sin t - r (1 - cos t) / tan t = .0026 out. The X DRO figure for the
 # corner Ø .350 is .350 - 2 (.0157 + .0026) = .313. The regrip's
 # eccentricity e moves one crest touch by up to 2e on the diameter, so
-# Op 210 touches a crest by each of the three jaws, 120° apart, and sets the
+# Op 220 touches a crest at three places 120° apart, and sets the
 # X DRO on their mean: e cos(a) summed at three equal spacings is zero, so
 # the mean is the crests' diameter about the spindle axis. The rim-end
 # countersink and chase follow the Setup 1 hole (the chase starts in its
@@ -149,7 +164,7 @@ tap_chase_mark_in = 0.40
 # The touch-offs go through a .001 cigarette paper, spindle stopped, so the
 # finished knurl and rim take no witness.
 recess_corner_x_dro_in = 0.313
-# After the cone (Op 230) the three crests touched again as in Op 210 give
+# After the cone (Op 240) the three crests touched again as in Op 220 give
 # the X datum's drift d against D0 + .002 (their mean, ±.001): the corner is
 # then .350 - d and the rim .590 - d ± .006 (depth and angle). With the
 # re-touch's ±.001 the rim stays in .58-.60 for a reading inside d = ±.003:
@@ -157,7 +172,7 @@ recess_corner_x_dro_in = 0.313
 # dish may be cut small (X touched off again and the dish recut).
 crest_drift_scrap_in = 0.001
 crest_drift_recut_in = 0.005
-# The floor is accepted on Op 220's X DRO figure (traveler review r3):
+# The floor is accepted on Op 230's X DRO figure (traveler review r3):
 # calipers on the floor ride the cone's wall, which rises 6x its height in
 # diameter, so a caliper reading is no check.
 compound_check_travel_in = 0.3
@@ -248,6 +263,26 @@ id = "deburr"
 name = "Deburring scraper"
 short = "deburring scraper"
 ref = "deburring-set"
+
+[[tools]]
+id = "collet-chuck"
+name = "ER-40 collet chuck (PM ER40-ADJ-D1-4), with its spanner"
+ref = "collet-chuck-er40-d1-4"
+
+[[tools]]
+id = "collets"
+name = "ER-40 collets, 13 and 21 mm"
+ref = "er40-collets-accusize-3350-0586"
+
+[[tools]]
+id = "pins-minus"
+name = "Class ZZ minus pin gauges, .251–.500 set (the .500)"
+ref = "pin-gauges-minus"
+
+[[tools]]
+id = "dti"
+name = "Lever test indicator on its magnetic base"
+ref = "dti"
 
 [[setups]]
 machine_kind = "lathe"
@@ -429,14 +464,24 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round on the head: face to length, cut the dish, countersink the rim end, chase the thread"
-uses = ["centre-dead"]
+uses = ["centre-dead", "collet-chuck", "collets", "pins-minus"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim on the knurled head, {{process.regrip_grip_in:.2dot}} in of it in the jaws from its rear face, the wrap cut no wider than that; the neck stands behind, inside the jaws' bore, and the parted rim end {{cad.outer_stickout_far_mm:in.2dot}} in out. The head, the wrap and the jaws wiped dry; the chuck closed firmly at each key socket in turn. Nothing seats the nut axially: Op 170 locates the seat face through the length read on the calipers."
-datum = "Z0: the faced rim, preset in Op 170 from the calipers length so the seat face (in the chuck) is Z-{{cad.length_in:.2dot}}; the setting error, about .002, stays inside the {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} band. After the length check the nut is rechucked, the compound set and the toolpost turned, and Z0 set again on the faced rim (Op 210); the dish's depth runs from it."
-diagram = { file = "diagrams/regrip.svg", alt = "The nut turned round, its knurled head in the jaws over a shim wrap with the neck inside the jaws' bore: the AR facing the parted rim to length." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
+holding = "The ER-40 collet chuck in place of the 3-jaw, its runout set first; the {{process.collet_mm:d}} mm collet on the knurled head, {{process.regrip_grip_in:.2dot}} in of it in the collet from its rear face; the neck stands behind, inside the collet's bore, and the parted rim end {{cad.outer_stickout_far_mm:in.2dot}} in out. The head and the collet wiped dry; the nut tightened with the chuck's spanner. Nothing seats the nut axially: Op 180 locates the seat face through the length read on the calipers."
+datum = "Z0: the faced rim, preset in Op 180 from the calipers length so the seat face (in the collet) is Z-{{cad.length_in:.2dot}}; the setting error, about .002, stays inside the {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} band. After the length check the nut is rechucked, the compound set and the toolpost turned, and Z0 set again on the faced rim (Op 220); the dish's depth runs from it."
+diagram = { file = "diagrams/regrip.svg", alt = "The nut turned round, its knurled head in the ER-40 collet with the neck inside the collet's bore: the AR facing the parted rim to length." }
+lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "dti"
+drilling = "none"
+sizing = "other"
+instruction = "The collet chuck's runout, before the nut goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin and collet out; the {{process.collet_mm:d}} mm collet in."
+inspection = "The pin within {{process.runout_tir_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -453,7 +498,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the length is over {{cad.length_max_in:.2dot}} in Op 170: chuck it again and repeat Op 170 from that reading. If under {{cad.length_min_in:.2dot}}: scrapped, not reworked; make another from Setup 1."
+instruction = "If the length is over {{cad.length_max_in:.2dot}} in Op 180: chuck it again and repeat Op 180 from that reading. If under {{cad.length_min_in:.2dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -467,11 +512,11 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the compound is outside {{process.compound_check_rise_min_in:.3dot}}–{{process.compound_check_rise_max_in:.3dot}} in Op 190: re-swing it and indicate again, before the touch-offs in Op 210."
+instruction = "If the compound is outside {{process.compound_check_rise_min_in:.3dot}}–{{process.compound_check_rise_max_in:.3dot}} in Op 200: re-swing it and indicate again, before the touch-offs in Op 220."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped, through a .001 paper: AR on the faced rim, DRO Z +.001. On the knurl by each jaw in turn, the chuck rocked till the paper drags hardest (a crest): set X (diameter) to D0 + .002 at the first, read it at the other two; then, the tool still at the third, preset X to its reading plus (D0 + .002 − the three readings' mean)."
+instruction = "Spindle stopped, through a .001 paper: AR on the faced rim, DRO Z +.001. On the knurl at three places a third of a turn apart (the chuck turned by hand), the chuck rocked till the paper drags hardest (a crest): set X (diameter) to D0 + .002 at the first, read it at the other two; then, the tool still at the third, preset X to its reading plus (D0 + .002 − the three readings' mean)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -497,18 +542,18 @@ settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.recess_dia_mm}}"
 diagram = { file = "diagrams/regrip-recess.svg", alt = "The AR on the swung compound cutting the dish's cone from the floor's corner up to the rim face." }
-inspection = "One clean cone from the floor's corner to the face. The floor is held by Op 220's X DRO figure (calipers ride the cone)."
+inspection = "One clean cone from the floor's corner to the face. The floor is held by Op 230's X DRO figure (calipers ride the cone)."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped. After the last cone pass, the nose clear of the face: back the cross slide out until the X DRO reads Ø.85 or more, then wind the compound back to its dial's zero (Op 210's X holds only there). Through the paper, touch a crest by each jaw in turn without resetting X; take the mean of the three X readings."
+instruction = "Spindle stopped. After the last cone pass, the nose clear of the face: back the cross slide out until the X DRO reads Ø.85 or more, then wind the compound back to its dial's zero (Op 220's X holds only there). Through the paper, touch a crest at the same three places without resetting X; take the mean of the three X readings."
 inspection = "Rim Ø{{cad.recess_dia_min_in:.2dot}}–{{cad.recess_dia_max_in:.2dot}}, which no tool reads on its edge: held when the crests' mean is D0 − {{process.crest_drift_scrap_in:.3dot}} to D0 + {{process.crest_drift_recut_in:.3dot}}."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If Op 230 left a step at the corner or the cone short of the face: repeat the last cone pass, then Op 240. If the crest mean in Op 240 is over D0 + {{process.crest_drift_recut_in:.3dot}} (the dish cut small): touch off X again (Op 210), face the floor out to X Ø{{process.recess_corner_x_dro_in:.3dot}} and repeat Ops 230–240. If it is under D0 − {{process.crest_drift_scrap_in:.3dot}} (the rim may lie over {{cad.recess_dia_max_in:.2dot}}): scrapped; make another from Setup 1."
+instruction = "If Op 240 left a step at the corner or the cone short of the face: repeat the last cone pass, then Op 250. If the crest mean in Op 250 is over D0 + {{process.crest_drift_recut_in:.3dot}} (the dish cut small): touch off X again (Op 220), face the floor out to X Ø{{process.recess_corner_x_dro_in:.3dot}} and repeat Ops 240–250. If it is under D0 − {{process.crest_drift_scrap_in:.3dot}} (the rim may lie over {{cad.recess_dia_max_in:.2dot}}): scrapped; make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -557,7 +602,7 @@ inspection = "Thread {{cad.tap_thread}} through: the screw runs freely end to en
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If the screw binds in Op 290: chase the thread again from the rim end as Op 270, and from the seat end with the plug tap to its Op 140 mark, and recheck. If it still binds: scrapped, not reworked; make another from Setup 1."
+instruction = "If the screw binds in Op 300: chase the thread again from the rim end as Op 280, and from the seat end with the plug tap to its Op 140 mark, and recheck. If it still binds: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the nut clean and give it, thread included, a light coat of {{fluid.finish}}."

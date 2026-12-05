@@ -318,7 +318,9 @@ short = "live centre"
 # The lathe's ER-40 collet chuck on the D1-4 spindle nose, its metric collets
 # and the ER-40 collet blocks (audit Q-T2/Q-T3, owner 2026-12-05); make, price
 # and status are cad/config/shop-equipment/fixtures (chuck, blocks) and
-# holders (collets), same keys.
+# holders (collets), same keys. This tools record puts the chuck on a plan's
+# Tools list, so the sheet's availability rows name it; the grip range a
+# lathe_hold checks is workholding.collet-chuck-er40-d1-4, same key.
 [tools.collet-chuck-er40-d1-4]
 description = "ER-40 adjustable collet chuck on the lathe's D1-4 spindle nose; runout set with its adjusting screws"
 short = "ER-40 collet chuck"
@@ -456,6 +458,25 @@ plate_holes = { A = [15, 16, 17, 18, 19, 20], B = [21, 23, 27, 29, 31, 33], C = 
 # No source gives its grip range or body size, so none is declared.
 [workholding.chuck-3jaw-5-bs0]
 kind = "chuck"
+
+# HA: fixtures.collet-chuck-er40-d1-4, the PM ER40-ADJ-D1-4 adjustable ER-40
+# collet chuck on the D1-4 spindle nose (owner ruling 2026-12-05, audit
+# Q-T2; to order). This record is what lathe_hold.chuck names, for the grip
+# range and the stick-out check; the plan's Tools list names the chuck through
+# tools.collet-chuck-er40-d1-4, same key, so its status prints. Grip range:
+# the collets' (holders.er40-collets-accusize-3350-0586, 4-26 mm by 1 mm,
+# each from 1 mm under its size), 3 to 26 mm; a plan names the collet whose
+# size S holds its grip Ø in (S-1, S]. PM publishes no body size (product
+# page and its manual, "PM ER40 Collet chucks V.1 5-2021", read 2026-12-05);
+# the declared body is the bound its unit box gives, 11 x 10 x 5 in
+# ("Unit Dimensions", product page read 2026-12-05): Ø at most 254 mm (10 in),
+# length at most 127 mm (5 in) — an over-estimate, so the swing and
+# between-centres checks err safe. Not measured.
+[workholding.collet-chuck-er40-d1-4]
+kind = "chuck"
+grip_range_mm = [3.0, 26.0]
+body_diameter_mm = 254.0
+body_length_mm = 127.0
 
 # HA: fixtures.chuck-3jaw-6, the PM-1127's standard 6 in 3-jaw (45952b66bc
 # inventory: body Ø158 x 72, #1413 placeholders). Grip range: least grip

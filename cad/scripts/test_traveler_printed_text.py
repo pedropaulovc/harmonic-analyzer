@@ -140,6 +140,8 @@ NAMED_TOOLS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = tuple(
         (r"\bmetal polish\b|\bSimichrome\b", re.I, {"metal-polish-simichrome"}),
         (r"\bfender washers?\b", re.I, {"mandrel-bolt-set-3-8-16"}),
         (r"\bpen rod MHA-PN-04\b", 0, {"pn-pen-rod-try-rod"}),
+        (r"\bcollet chuck\b", re.I, {"collet-chuck-er40-d1-4"}),
+        (r"\bmm collet\b|\bER-40 collets?\b(?! chuck| block)", 0, {"er40-collets-accusize-3350-0586"}),
     )
 )
 
