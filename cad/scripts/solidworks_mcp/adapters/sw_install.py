@@ -22,6 +22,7 @@ import ctypes
 import os
 import subprocess
 import sys
+from ctypes import wintypes
 from enum import StrEnum
 from pathlib import Path
 
@@ -43,6 +44,63 @@ _SW_PROCESS = "sldworks.exe"
 
 # Start-menu glob (folder/file) for the Platform-generated launch shortcut.
 _PLATFORM_SHORTCUT_GLOB = "Dassault Systemes SOLIDWORKS 3DEXPERIENCE*/SOLIDWORKS Design.lnk"
+
+#: SOLIDWORKS names a release by its marketing year, which is the file-version
+#: major of its ``sldworks.exe`` plus this offset (measured: 34.4.0.78 is 2026,
+#: 35.0.0.5115 is 2027). The ProgID's ``CurVer`` cannot stand in for it: 2027
+#: registers no ``SldWorks.Application\CurVer``.
+MAJOR_YEAR_OFFSET = 1992
+
+# VS_FIXEDFILEINFO.dwSignature.
+_FIXED_FILE_INFO_SIGNATURE = 0xFEEF04BD
+
+if os.name == "nt":
+    # Private library handles, so these prototypes cannot clash with another
+    # module's on the shared ``ctypes.windll`` objects.
+    _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    _kernel32.GetLongPathNameW.argtypes = (
+        wintypes.LPCWSTR,
+        wintypes.LPWSTR,
+        wintypes.DWORD,
+    )
+    _kernel32.GetLongPathNameW.restype = wintypes.DWORD
+    _version = ctypes.WinDLL("version", use_last_error=True)
+    _version.GetFileVersionInfoSizeW.argtypes = (wintypes.LPCWSTR, wintypes.LPDWORD)
+    _version.GetFileVersionInfoSizeW.restype = wintypes.DWORD
+    _version.GetFileVersionInfoW.argtypes = (
+        wintypes.LPCWSTR,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        wintypes.LPVOID,
+    )
+    _version.GetFileVersionInfoW.restype = wintypes.BOOL
+    _version.VerQueryValueW.argtypes = (
+        wintypes.LPCVOID,
+        wintypes.LPCWSTR,
+        ctypes.POINTER(wintypes.LPVOID),
+        ctypes.POINTER(wintypes.UINT),
+    )
+    _version.VerQueryValueW.restype = wintypes.BOOL
+
+
+class _FixedFileInfo(ctypes.Structure):
+    """``VS_FIXEDFILEINFO``, the root block of a version resource."""
+
+    _fields_ = [
+        ("dwSignature", wintypes.DWORD),
+        ("dwStrucVersion", wintypes.DWORD),
+        ("dwFileVersionMS", wintypes.DWORD),
+        ("dwFileVersionLS", wintypes.DWORD),
+        ("dwProductVersionMS", wintypes.DWORD),
+        ("dwProductVersionLS", wintypes.DWORD),
+        ("dwFileFlagsMask", wintypes.DWORD),
+        ("dwFileFlags", wintypes.DWORD),
+        ("dwFileOS", wintypes.DWORD),
+        ("dwFileType", wintypes.DWORD),
+        ("dwFileSubtype", wintypes.DWORD),
+        ("dwFileDateMS", wintypes.DWORD),
+        ("dwFileDateLS", wintypes.DWORD),
+    ]
 
 
 class LaunchStrategy(StrEnum):
@@ -87,9 +145,92 @@ def resolve_com_server_path() -> str | None:
     exe_path = _strip_server_command(command)
     if not exe_path:
         return None
-    # The registry usually stores an 8.3 short path (PROGRA~1\...), which hides
-    # the "3DEXPERIENCE" marker the edition check relies on — expand it.
+    # The registry may store an 8.3 short path (PROGRA~1\...; R2027x does on some
+    # workers and not on others), which hides the "3DEXPERIENCE" marker the
+    # edition check relies on and breaks any string comparison: expand it.
     return _expand_short_path(exe_path)
+
+
+def server_type_library(name: str = "sldworks.tlb") -> Path | None:
+    """Return a type library installed beside the registered COM server.
+
+    Load SolidWorks typelibs by this path, never by a pinned registry version:
+    ``HKCR\\TypeLib`` keys are hex (2026 registers ``22.0`` = v34, 2027 ``23.0`` =
+    v35), so ``LoadRegTypeLib(guid, 34, 0)`` fails on a 2027-only seat.
+
+    Args:
+        name: The ``.tlb`` file name, e.g. ``"sldworks.tlb"``.
+
+    Returns:
+        Path | None: The typelib, or ``None`` when SolidWorks is not registered
+        or the file is absent.
+    """
+    exe = resolve_com_server_path()
+    if not exe:
+        return None
+    tlb = Path(exe).with_name(name)
+    return tlb if tlb.is_file() else None
+
+
+def release_year(major: int) -> int:
+    """Return the marketing year of a SOLIDWORKS file-version or revision major.
+
+    Args:
+        major: The leading ``sldworks.exe`` file-version (or ``RevisionNumber``)
+            component, e.g. ``35``.
+
+    Returns:
+        int: The release's year, e.g. ``2027``.
+    """
+    return major + MAJOR_YEAR_OFFSET
+
+
+def installed_release_year() -> int | None:
+    """Return the marketing year of the SOLIDWORKS registered as the COM server.
+
+    Read off the version resource of :func:`resolve_com_server_path`'s
+    executable, so it names the release actually installed (the per-user
+    ``SOLIDWORKS <year>`` registry hive follows it).
+
+    Returns:
+        int | None: e.g. ``2027``, or ``None`` when SolidWorks is not registered
+        or its executable carries no readable version resource.
+    """
+    exe = resolve_com_server_path()
+    if not exe:
+        return None
+    major = file_version_major(exe)
+    return None if major is None else release_year(major)
+
+
+def file_version_major(path: str) -> int | None:
+    """Return the major component of a PE file's ``FILEVERSION``.
+
+    Args:
+        path: An executable or DLL path (long or 8.3 form).
+
+    Returns:
+        int | None: The major version, or ``None`` off Windows, for a missing
+        file, or for a file without a version resource.
+    """
+    if os.name != "nt":
+        return None
+    size = _version.GetFileVersionInfoSizeW(path, None)
+    if not size:
+        return None
+    data = ctypes.create_string_buffer(size)
+    if not _version.GetFileVersionInfoW(path, 0, size, data):
+        return None
+    block = wintypes.LPVOID()
+    length = wintypes.UINT()
+    if not _version.VerQueryValueW(
+        data, "\\", ctypes.byref(block), ctypes.byref(length)
+    ) or length.value < ctypes.sizeof(_FixedFileInfo):
+        return None
+    info = _FixedFileInfo.from_address(block.value)
+    if info.dwSignature != _FIXED_FILE_INFO_SIGNATURE:
+        return None
+    return info.dwFileVersionMS >> 16
 
 
 def is_3dexperience_install(exe_path: str | None) -> bool:
@@ -252,7 +393,7 @@ def _expand_short_path(path: str) -> str:
     """Expand a Windows 8.3 short path (``PROGRA~1``) to its long form.
 
     ``LocalServer32`` is frequently stored in 8.3 form, which collapses
-    ``SOLIDWORKS 3DEXPERIENCE R2026x`` to something like ``SOLIDW~1`` and hides
+    ``SOLIDWORKS 3DEXPERIENCE R2027x`` to something like ``SOLIDW~1`` and hides
     the ``3DEXPERIENCE`` marker the edition check depends on. Best-effort:
     returns ``path`` unchanged when expansion is unavailable (non-Windows) or
     the path no longer exists on disk.
@@ -265,12 +406,8 @@ def _expand_short_path(path: str) -> str:
     """
     if os.name != "nt":
         return path
-    try:
-        get_long_path_name = ctypes.windll.kernel32.GetLongPathNameW  # type: ignore[attr-defined]
-    except (AttributeError, OSError):  # pragma: no cover - non-Windows only
-        return path
     buffer = ctypes.create_unicode_buffer(4096)
-    length = get_long_path_name(path, buffer, len(buffer))
+    length = _kernel32.GetLongPathNameW(path, buffer, len(buffer))
     if 0 < length < len(buffer):
         return buffer.value
     return path

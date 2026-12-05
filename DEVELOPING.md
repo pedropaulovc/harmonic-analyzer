@@ -2065,7 +2065,7 @@ The toolchain (SolidWorks major version, COM adapter) is **not** in any
 `file_dep`, so a SW upgrade that changes geometry would otherwise serve a stale
 hit. Mix-ins guard this:
 
-- **`_DEFAULT_SALT`** (e.g. `sw2024-sp3`): bump it in the **same commit** that
+- **`_DEFAULT_SALT`** (currently `sw2027-sp0`): bump it in the **same commit** that
   adapts to a new SolidWorks version, so the cache busts in lockstep with the
   code. All seats must agree on the salt or they never share hits.
 - **`_CACHE_EPOCH`**: bump to invalidate *every* entry pipeline-wide (e.g. a

@@ -82,8 +82,10 @@ PERSISTENT_PLATFORM_PROCESSES: tuple[str, ...] = (
 #: Per-user connector connection parameters (tenant/URLs) written by the login.
 _SERVERS_KEY = r"Software\Dassault Systemes\SOLIDWORKSPDM\Servers\3DEXPERIENCE"
 
-#: Per-user connector load status written by sldworks.exe during startup.
-_LAST_RUN_KEY = r"Software\SolidWorks\SOLIDWORKS 2026\General\Last Run SolidWorks"
+#: Per-user connector load status written by sldworks.exe during startup. The
+#: product key is named by the installed release's year (``SOLIDWORKS 2027`` on
+#: R2027x), so ``{year}`` is filled by :func:`_last_run_key`, never hard-coded.
+_LAST_RUN_KEY = r"Software\SolidWorks\SOLIDWORKS {year}\General\Last Run SolidWorks"
 
 #: Constant connector application name in the launch command.
 _APP_NAME = "SWXCSWK_AP"
@@ -182,13 +184,25 @@ def read_connector_params() -> ConnectorParams | None:
     return ConnectorParams(space, my_apps, registry, tenant)
 
 
+def _last_run_key() -> str | None:
+    """Return the installed release's ``Last Run SolidWorks`` key, or ``None``.
+
+    The year comes from the registered COM server's file version
+    (:func:`sw_install.installed_release_year`); ``None`` when SolidWorks is not
+    registered.
+    """
+    year = sw_install.installed_release_year()
+    return None if year is None else _LAST_RUN_KEY.format(year=year)
+
+
 def read_last_run_status() -> dict[str, object]:
     """Return the ``Last Run SolidWorks`` connector-status values (empty on miss).
 
     Notable keys: ``CONNECTED_LOAD_STATUS`` (2 == loaded), ``SOLIDWORKS_ISCONNECTED``
     (1 == connected), ``CONNECTOR_LOAD_STATUS``, ``SW_3DEXPERIENCE_ADDIN``.
     """
-    return _read_key_values(_LAST_RUN_KEY)
+    key = _last_run_key()
+    return {} if key is None else _read_key_values(key)
 
 
 def is_connector_loaded() -> bool:
@@ -219,9 +233,13 @@ def reset_connector_status() -> None:
     """
     if winreg is None:
         return
+    subkey = _last_run_key()
+    if subkey is None:
+        logger.warning("Could not reset connector status flags: SolidWorks not registered")
+        return
     try:
         with winreg.OpenKey(
-            winreg.HKEY_CURRENT_USER, _LAST_RUN_KEY, 0, winreg.KEY_SET_VALUE
+            winreg.HKEY_CURRENT_USER, subkey, 0, winreg.KEY_SET_VALUE
         ) as key:
             winreg.SetValueEx(key, "CONNECTED_LOAD_STATUS", 0, winreg.REG_DWORD, 0)
             winreg.SetValueEx(key, "SOLIDWORKS_ISCONNECTED", 0, winreg.REG_DWORD, 0)

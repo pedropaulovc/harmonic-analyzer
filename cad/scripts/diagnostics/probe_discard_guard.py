@@ -18,11 +18,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # for package_native
 
-import comtypes
 import comtypes.client
 
 import _telemetry
-from package_native import SW_TYPELIB, SW_TYPELIB_VER, _discard_open_documents
+from package_native import _discard_open_documents, sldworks_type_library
 
 ASSEMBLY = r"C:\src\harmonic-analyzer\cad\out\sldasm\ha-harmonic-analyzer.SLDASM"
 SW_DOC_ASSEMBLY = 2
@@ -30,7 +29,7 @@ SW_OPEN_SILENT = 1
 
 
 def main() -> int:
-    mod = comtypes.client.GetModule((comtypes.GUID(SW_TYPELIB), *SW_TYPELIB_VER))
+    mod = comtypes.client.GetModule(sldworks_type_library())
     sw = comtypes.client.GetActiveObject("SldWorks.Application", interface=mod.ISldWorks)
     _telemetry.info(f"attached to SW revision {sw.RevisionNumber()}")
 

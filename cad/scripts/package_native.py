@@ -43,10 +43,6 @@ SIDECAR_NAME = "native-package.json"
 SIDECAR_SCHEMA = 1
 DRAWING_OUTPUTS = {drawing.name: drawing.outputs for drawing in DRAWINGS}
 
-# SolidWorks COM type library (SldWorks); the version pins the same revision the
-# pywin32 gen_py module exposes (...x0x34x0) so comtypes generates matching stubs.
-SW_TYPELIB = "{83A33D31-27C5-11CE-BFD4-00400513BB57}"
-SW_TYPELIB_VER = (34, 0)
 SW_DOC_ASSEMBLY = 2  # swDocumentTypes_e.swDocASSEMBLY
 SW_DOC_DRAWING = 3  # swDocumentTypes_e.swDocDRAWING
 SW_OPEN_SILENT = 1  # swOpenDocOptions_e.swOpenDocOptions_Silent
@@ -159,6 +155,22 @@ def _release_seat(sw: Any) -> None:
                 log(f"seat working directory moved to {left}")
 
 
+def sldworks_type_library() -> str:
+    """Path of the installed ``sldworks.tlb``, for ``comtypes.client.GetModule``.
+
+    By path, not by a pinned registry version, so the stubs match whichever
+    release is installed (see ``sw_install.server_type_library``).
+    """
+    from solidworks_mcp.adapters import sw_install
+
+    tlb = sw_install.server_type_library()
+    if tlb is None:
+        raise RuntimeError(
+            "no sldworks.tlb beside the registered SolidWorks COM server"
+        )
+    return str(tlb)
+
+
 def attach_solidworks() -> tuple[Any, str]:
     """Attach to the running SolidWorks via comtypes; return (ISldWorks, revision).
 
@@ -167,10 +179,9 @@ def attach_solidworks() -> tuple[Any, str]:
     (pywin32 issues #1303/#622). Attaches via GetActiveObject to the user's
     3DEXPERIENCE Platform instance (Makers rejects COM-launched sldworks.exe).
     """
-    import comtypes
     import comtypes.client
 
-    mod = comtypes.client.GetModule((comtypes.GUID(SW_TYPELIB), *SW_TYPELIB_VER))
+    mod = comtypes.client.GetModule(sldworks_type_library())
     sw = comtypes.client.GetActiveObject(
         "SldWorks.Application", interface=mod.ISldWorks
     )

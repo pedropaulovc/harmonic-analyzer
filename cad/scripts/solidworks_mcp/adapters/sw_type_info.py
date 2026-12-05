@@ -123,9 +123,12 @@ def _cache_entry_for(obj: Any) -> set[str]:
 def _load_wrapper() -> None:
     """Load the generated wrapper and extract per-interface method names.
 
-    The checked-in SOLIDWORKS 2026 wrapper is the normal path.  SOLIDWORKS keeps
-    existing automation interface IIDs and DISPIDs binary compatible between
-    releases, so it can bind those interfaces on older supported seats as well.
+    The checked-in wrapper is the normal path.  Its module name records where
+    it was generated (the SOLIDWORKS 2026, v34, type library), not the seat it
+    serves: SOLIDWORKS keeps existing automation interface IIDs and DISPIDs
+    binary compatible between releases, so it binds older supported seats and
+    newer ones alike.  Measured for 2027 (v35) on 2026-12-05: every IID and
+    DISPID matches, and 2027 only adds members, so ``sldworks_2026`` stays.
     ``gencache`` remains only as a compatibility fallback for an installation
     where the vendored artifact cannot be imported.
     """
