@@ -28,7 +28,7 @@ Work frames (each program's G54 unless named):
 - 02-04: X0 midway between the sawn ends, Y0 the far edge (the piece at -Y), Z0 its top.
 - 05: X0 midway between the sawn ends, Y0 the outer face (the bar at -Y), Z0 the bar's top as it lies.
 - 06, 13: deck down; X0 midway between the ends, Y0 the frame's middle (+Y to the back), Z0 the finished underside.
-- 07-12: deck up; X0 midway between the ends, Y0 the frame's middle (+Y the model's +Z, the rear), Z0 the finished underside.
+- 07-12: deck up; X0 midway between the ends, Y0 the frame's middle (07-08 symmetric; 09-12: X the model's -X, the W end on the right, +Y the model's +Z, the rear), Z0 the finished underside.
 - 14: on the angle plate; X0 midway between the flange's ends, Y0 the underside (the part at -Y), Z0 the pad's face, up.
 - 15-18: deck up; each socket's own G55-G58 (X0 Y0 its transferred centre, Z0 the finished underside).
 
@@ -73,7 +73,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the hand tools, the collets and taps are not).
-CAM_TOOLS = ("em-3-8", "spot", "drill-43", "drill-7", "chamfer", "spotface-em", "stub-5", "drill-21", "tap-guide")
+CAM_TOOLS = ("em-3-8", "spot", "drill-43", "drill-7", "chamfer", "spotface-em", "drill-4", "drill-21", "tap-guide")
 IN = 25.4
 # ANSI #2 combined drill and countersink, 60° included (catalogue sizes).
 CENTRE_DRILL = {"body_mm": 3 / 16 * IN, "pilot_mm": 5 / 64 * IN, "pilot_length_mm": 5 / 64 * IN, "point_deg": 60.0}
@@ -288,10 +288,13 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     flange = (plane("flange_east"), plane("flange_rear"), f["flange_corners"]["radius_nominal"])
     deck_top, land, flange_top = plane("deck_top"), plane("green_land"), plane("flange_top")
     pocket_depth = f["pocket"]["depth_nominal"]
-    holes = {f[k]["tag"]: (f[k]["at"][0], f[k]["at"][2]) for k in ("seat_b1", "seat_c1", "seat_c2", "seat_c3", "seat_c4", "seat_c5")}
+    # Deck up (09-12, 15-19) the frame lies with its W end (model -X) on the
+    # operator's right and its front (model -Z) toward them: machine X is
+    # minus the model X, machine Y the model Z.
+    holes = {f[k]["tag"]: (-f[k]["at"][0], f[k]["at"][2]) for k in ("seat_b1", "seat_c1", "seat_c2", "seat_c3", "seat_c4", "seat_c5")}
     sockets = {f[k]["tag"]: f[k] for k in ("socket_a1", "socket_a2", "socket_a3", "socket_a4")}
     for tag, key in (("C2", "c2"), ("C3", "c3"), ("C4", "c4"), ("C5", "c5")):
-        _agree(plan, f"{key}_x_mm", holes[tag][0])
+        _agree(plan, f"{key}_x_mm", -holes[tag][0])
     for tag, key in (("C2", "c2"), ("C3", "c3"), ("C5", "c5")):
         _agree(plan, f"{key}_y_mm", holes[tag][1])
 
@@ -738,7 +741,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     for cx, cy in centres:
         stub.drill(cx, cy, 0.0, -p["stub_depth_mm"], None)
     xstock = ((-flange[0], flange[0]), (-deck_top, 0.0), (-(2 * pad_face), 0.0))
-    jobs.append({**drill_job("stub", "stub-5", "#5 clearance", stub.lines, p["stub_feed_mm"]), "stock": xstock})
+    jobs.append({**drill_job("stub", "drill-4", "#4 clearance", stub.lines, p["stub_feed_mm"]), "stock": xstock})
     t21 = Path(CLAMP_RISE_MM / 3, 0.0)
     cross_tip = -p["cross_tip_mm"]
     for cx, cy in centres:
@@ -754,7 +757,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     t21.up()
     jobs.append({**drill_job("tap_drill", "drill-21", "#21 tap drills", t21.lines, p["drill_21_feed_mm"]), "stock": xstock})
     name = "fr-harmonic-base-14-cross"
-    standard(name, 0.0, ["spotface-em", "stub-5", "drill-21"], [[sf_rpm], [rpm_of["stub-5"]], [rpm_of["drill-21"]]], cross_tip)
+    standard(name, 0.0, ["spotface-em", "drill-4", "drill-21"], [[sf_rpm], [rpm_of["drill-4"]], [rpm_of["drill-21"]]], cross_tip)
     expect += [
         [f"{name}@0", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-sf_depth)}],
         [f"{name}@1", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-p["stub_depth_mm"])}],

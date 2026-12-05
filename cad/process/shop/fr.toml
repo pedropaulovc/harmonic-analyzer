@@ -76,8 +76,8 @@ tap_drill_mm = 4.0386  # #21 (.159), the drill the 10-32 UNF tap is sized on (dr
 [tools.drill-51-taper-length]  # MHA-FR-02 #51 DRILL 2X Ø.067 THRU FROM REAM POINT
 description = "#51 (.0670 in) taper-length HSS drill, 2 in flute, 3-3/4 in overall (MSC 63725519)"
 diameter_mm = 1.7018
-[tools.number-stamps]  # MHA-FR-01 STAMP "2" .14 HIGH
-description = "Steel number stamp set, characters about .14 in high"
+[tools.number-stamps]  # MHA-FR-01 STAMP "2" 1/8 FIGURE STAMP
+description = "Steel number stamp set, 1/8 in characters"
 [tools.tap-10-32-bottoming-pulley]  # MHA-FR-01 10-32 UNF ↧ 1.81 from the spot face; MHA-FR-02 10-32 UNF ↧ 1.81 from the spot face
 description = "#10-32 UNF bottoming pulley tap, 6 in overall, 4 flutes (Regal 015326AS)"
 short = "#10-32 pulley tap"
