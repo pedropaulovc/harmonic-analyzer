@@ -21,6 +21,8 @@ from sm_summing_lever_cut_spec import (
     KNIFE_SHANK_CLEARANCE,
     KNIFE_SLOT_END_R_MAX,
     MILLED_CORNER_COUNT,
+    RIDGE_ABOVE_C,
+    RIDGE_ABOVE_C_PLACES,
 )
 from sm_summing_lever_spec import COEFFICIENT_T, COEFFICIENT_T_DEVIATIONS, HOLE_SPEC
 
@@ -57,7 +59,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "KnifeSlotReference": {"KnifeSlotLength", "KnifeShankLength", "KnifeSlotWidth"},
     # VIEW F: each ridge from its slot's plate-side wall, the shank's bonded
     # face (necessity N-03), and above datum C, the seated insert's
-    # controlling height (Codjiflo #4123 round 3); the floor is cut to suit.
+    # controlling height (Codjiflo #4123 round 3); each floor is made to its insert.
     "KnifeWallReference": {"RidgeFromWall", "RidgeAboveC"},
     # VIEW G: the R.60 rib crest above datum C, the plate's tie to the
     # cylinder (Codjiflo #4123 round 4).
@@ -123,9 +125,9 @@ BRACKET_NUMBER = "MHA-MG-01"  # mg-magnifying-bracket
 # code review C09) and link note 1 once (rule 4). Detail D shows the knife
 # envelope, ridge round, and datum A at 10:1. Each stub is the hex end of an
 # insert (owner ruling 2026-12-02, Q29 P; its material is the title block's):
-# note 2 gives the insert's stock with its hex centred on the bar and its
-# square shank, the slot floor cut to suit (VIEW F's .064 above C controls the
-# seated ridge's height), its bonded fit (drawing-guidelines rule 23: grade,
+# note 2 gives the insert's stock and square shank, each slot floor made to
+# its insert for VIEW F's 2X .064 above C (rule 4: one part made to its mate),
+# its bonded fit (drawing-guidelines rule 23: grade,
 # clearance, degrease, apply to the shank, how it is held while it cures and
 # for how long) and the two ridges' in-line check after the cure
 # (sm_summing_lever_spec.KNIFE_STUB_RIDGE_OFFSET_MAX), in four lines with note
@@ -152,9 +154,10 @@ _CLEARANCE = "-".join(_inch(value, 3) for value in KNIFE_SHANK_CLEARANCE)
 # Note 2 permits the built-up lever (export_features: construction).
 BUILT_UP_PERMISSION_NOTE = "\n".join(
     (
-        f"{INSERT_NOTE}. 2X KNIFE INSERT, Ø{_inch(KNIFE_INSERT_BAR_DIA, 3)} BAR, HEX CENTRED ON BAR,"
-        " SQUARE SHANK; SLOT FLOOR",
-        f"   CUT TO SUIT RIDGE HEIGHT ABOVE C; SHANK {_CLEARANCE} UNDER SLOT; DEGREASE,",
+        f"{INSERT_NOTE}. 2X KNIFE INSERT, Ø{_inch(KNIFE_INSERT_BAR_DIA, 3)} BAR, SQUARE SHANK;"
+        " EACH SLOT FLOOR MADE TO ITS",
+        f"   INSERT FOR VIEW F 2X {_inch(RIDGE_ABOVE_C, RIDGE_ABOVE_C_PLACES)};"
+        f" SHANK {_CLEARANCE} UNDER SLOT; DEGREASE,",
         "   LOCTITE 638 ON SHANK, CLAMP SEATED 24 H; RIDGES IN LINE"
         f" {_inch(KNIFE_RIDGES_IN_LINE, 3)}.",
     )

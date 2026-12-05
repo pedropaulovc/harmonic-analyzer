@@ -714,10 +714,9 @@ requirement(
 )
 # Each knife-insert slot (detail E, the +Z one; both one cut): .44 wide
 # (SLOT_KEEP "KnifeSlotWidth"), 1.22 from the end face (KnifeSlotLength) and
-# its inner corners R.19 MAX; its floor cut to suit so the seated ridge lands
-# in VIEW F's .064 above C (note 2); the insert's shank 1.00 from the end face
-# (KnifeShankLength),
-# square to the slot less the bonded clearance, cut from the .500 4140 HT
+# its inner corners R.19 MAX; its floor made to its insert so the seated
+# ridge lands in VIEW F's .064 above C (note 2); the insert's shank 1.00 from
+# the end face (KnifeShankLength), square to the slot less the bonded clearance, cut from the .500 4140 HT
 # bar, the two ridges in line within .004 after the cure (note 2).
 _SLOT_SOURCES = ((_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "SLOT_KEEP"))
 # VIEW F's ridge-to-plate-side-wall location: the hidden KnifeWallReference's
@@ -762,7 +761,7 @@ requirement(
         ),
         "shank_length_nominal": (KNIFE_SHANK_L, ((_CUT, "KNIFE_SHANK_L"),)),
         "floor_y": (KNIFE_SLOT_FLOOR_Y, ((_CUT, "KNIFE_SLOT_FLOOR_Y"),)),
-        # The floor below the pivot axis is cut to suit each insert (note 2):
+        # The floor below the pivot axis is made to its insert (note 2):
         # the range a conforming insert can need to seat its ridge in VIEW F's
         # .064 above C.
         "floor_depth_range": (
@@ -2639,12 +2638,14 @@ def build(adapter: Any) -> dict[str, str]:
     )
     # Use the compact 2.5 mm finish body inside the lower pocket (between the
     # 76.20 witness, 76.20/39.85 line, and plate), clear of the 5.08 arrow and stub.
+    # Its text ends 1.2 mm outside detail E's boundary circle (farm r17p: at
+    # x 0.216 the circle struck the 63, rule 14).
     add_surface_finish(
         adapter,
         top,
         edge_entity=finish_ridge.edge,
         leader_attach_xy=_top_xy(ridge_x, -stub_mid_plus),
-        symbol_xy=(0.216, 0.084),
+        symbol_xy=(0.2115, 0.084),
         control=surface_finish_by_key(SURFACE_FINISHES, "knife_edge_ridge"),
         label="knife-edge ridge finish",
         char_height=0.0025,
