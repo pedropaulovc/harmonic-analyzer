@@ -38,6 +38,22 @@ status = "on_hand"
 note = "Possession: photo and LittleMachineShop package (archived inventory source.by). The set (LittleMachineShop 6745 page, read 2026-11-26): parallels 1/8 in thick and 4 in long, nine matched pairs 1/2 to 1 in high in 1/16 in steps, and two shim pairs 9/64 and 5/32 in. MHA-CH-02 Setup 2 uses the 15/16 in pair under its spoil plate and the 1 in pair stacked on the 1/2 in pair to face it (#3607)."
 cite = ["LittleMachineShop 6745, Thin Parallels, 4\" Long, 11 Pairs, Premium, https://littlemachineshop.com/products/thin-parallels-4-long-11-pairs-sized-by-16ths (read 2026-11-26): \"Parallels are 1/8\\\" thick and 4\\\" long\"; \"Heights are 1/2\\\", 9/16\\\", 5/8\\\", 11/16\\\", 3/4\\\", 13/16\\\", 7/8\\\", 15/16\\\", 1\\\"\"; \"Two pairs of shims are 9/64\\\" and 5/32\\\"\""]
 
+# Owner (Pedro) 2026-12-05, relayed by Main: he owns LittleMachineShop 1232,
+# ten pairs of thin parallels, 1/8 in thick and 6 in long, 1/2 to 1-5/8 in in
+# 1/8 in steps. Not recorded until then: the inventory held only the archived
+# 6745 set above, and no traveler names this one yet.
+[fixtures.parallels-lms-1232]
+name = "Thin parallels, 6 in long, 10 pairs, 1/2-1-5/8 in"
+kind = "parallels_set"
+make = "LittleMachineShop"
+sku = "1232"
+status = "on_hand"
+note = "Owned (owner 2026-12-05). The set (LittleMachineShop 1232 page, read 2026-12-05): parallels 1/8 in thick and 6 in long; pairs 1/2, 5/8, 3/4, 7/8, 1, 1-1/8, 1-1/4, 1-3/8, 1-1/2 and 1-5/8 in high; 52-58 Rc; parallel within .0002 top to bottom, pairs matched within .0004; fitted case."
+cite = [
+  "Owner (Pedro) 2026-12-05, relayed by Main: he owns LittleMachineShop 1232",
+  "LittleMachineShop 1232, Thin Parallels, 6\" Long, 10 Pairs, https://littlemachineshop.com/products/thin-parallels-6-long-10-pairs (read 2026-12-05): \"Parallels are 1/8\\\" thick and 6\\\" long\"; \"Heights are 1/2\\\", 5/8\\\", 3/4\\\", 7/8\\\", 1\\\", 1-1/8\\\", 1-1/4\\\", 1-3/8\\\", 1-1/2\\\", and 1-5/8\\\"\"; \"hardened to 52 to 58 Rc\"; \"Parallel within 0.0002\\\" on the top and bottom. The pairs are matched in height within 0.0004\\\"\"",
+]
+
 # Owner (Pedro) 2026-11-24, verbatim: "add to inventory 2 v blocks 1.5 x 2 in
 # with 2 clamps". Brand, accuracy, whether the two are a matched pair, and
 # which faces the 1.5 and 2 in are: not stated, not recorded.
@@ -155,17 +171,44 @@ kind = "follow_rest"
 status = "on_hand"
 cite = ["Owner (Pedro) 2026-11-17: \"already have follow and steady rests for the lathe\""]
 
-# The owner's MT3 live centre, for the PM-1127VF-LB tailstock (MT3,
-# machines.pm-1127vf-lb tailstock_taper). Owner (Pedro) 2026-12-05, in the
-# tooling-simplification audit request: he already owns an MT3 live centre.
-# Owner-stated, not measured: make, point diameter and body diameter are
-# unrecorded. Its prechips description is cad/process/shop/common.toml, same
-# key.
+# The PM-1127VF-LB's tailstock live centre: MT3 (machines.pm-1127vf-lb
+# tailstock_taper; Precision Matthews' PM-1127VF-LB product page, "Main
+# Specifications": "Tailstock Taper MT#3", read 2026-12-05 from its Wayback
+# copy of 2019-12-31). The same page's standard accessories list a headstock
+# and a tailstock dead centre, no live centre. The owner's live centre is a
+# LittleMachineShop 1592, a 2MT centre bought for his old Jet lathe (owner,
+# Pedro, 2026-12-05: "i bought the 2mt for the old jet lathe; need to check if
+# new pm lathe also has its own live centre; if pm docs say its 3mt then mark
+# live centre as to order until i confirm"): it does not fit the MT3 quill and
+# is not recorded here (no Jet-lathe tooling is). To order until the owner
+# confirms whether the PM came with one; if it did, its own sizes replace the
+# ones below and nothing else changes.
+# Sizes from the maker's published drawing and table (ZLC L03002, row MT3):
+# D, the point's tip to the bearing body's front face; C, the extended nose's
+# diameter behind the 60 degree point; B, the body's diameter. Every traveler's
+# tail-end clearance is computed from these fields (cad/scripts/_live_centre.py),
+# never typed into a plan. Its prechips description is
+# cad/process/shop/common.toml, same key.
 [fixtures.live-centre-mt3]
-name = "MT3 live centre (owner, 2026-12-05)"
+name = "Z Tools ZLC L03002-MT3 medium-duty extended-nose live centre, MT3"
 kind = "live_centre"
-status = "on_hand"
-cite = ["Owner (Pedro) 2026-12-05, relayed by Main: he already owns an MT3 live centre"]
+make = "Z Tools (zlivecenter.com)"
+sku = "L03002MT3"
+source = "https://zlivecenter.com/L03002MT3"
+purchase = "Z Tools L03002MT3, $49.95, \"Availability: In Stock\" (read live 2026-12-05)."
+status = "to_order"
+taper = "MT3"
+point_angle_deg = 60.0
+point_projection_in = 1.73
+nose_dia_in = 1.02
+body_dia_in = 2.05
+max_rpm = 3000
+note = "To order pending the owner's check whether the PM-1127VF-LB came with a live centre (owner 2026-12-05). point_projection_in, nose_dia_in and body_dia_in are the maker's published D, C and B for MT3, not measured; max_rpm 3,000 (MT3 row) is above the lathe's 2,200."
+cite = [
+  "Z Tools ZLC L03002-MT3 page, read live 2026-12-05 (https://zlivecenter.com/L03002MT3): \"Morse Taper #3\"; table row \"MT3 | 0.94 | 2.05 | 1.02 | 1.73 | 4.09 | 7.28 | 0.47 | 550 | 3,000 | 0.000197\" under \"Model | A | B | C | D | E | F | G | Max Load | Max Speed | Accuracy\"; drawing L03002d_2.jpg: D from the point's tip to the body's front face, C the nose's diameter, B the body's diameter; \"$49.95\", \"Availability: In Stock\"",
+  "Precision Matthews PM-1127VF-LB product page (Wayback 2019-12-31, read 2026-12-05, http://web.archive.org/web/20191231175250/http://www.precisionmatthews.com/shop/pm-1127vf-lb/): \"Tailstock Taper MT#3\"; included: \"Headstock Dead Center\", \"Tailstock Dead Center\"",
+  "Owner (Pedro) 2026-12-05, relayed by Main: \"i bought the 2mt for the old jet lathe; need to check if new pm lathe also has its own live centre; if pm docs say its 3mt then mark live centre as to order until i confirm\"",
+]
 
 # The lathe's 6 in 3-jaw, supplied with it (PM-1127VF-LB Operator's Manual
 # 2015, "Chuck": "comes equiped with a 6" 3-jaw chuck"). Its least grip,
@@ -598,7 +641,7 @@ cite = ["McMaster-Carr packing list, PO 1103PCAMPOS (8227120-01, 11/03/2026), li
 kind = "fixture"
 status = "to_make"
 supply = "shop_made"
-note = "Not made: shop-made. drawing cross-check 2026-11-19: MHA-DT-03 tooth indexing."
+note = "Not made: shop-made. drawing cross-check 2026-11-19: MHA-DT-03 tooth indexing. Stays: the owner keeps hand indexing over a 4th axis for now (owner, Pedro, 2026-12-05, tooling-simplification audit Q-T1, relayed by Main: \"i want to try some hand indexing before deciding to commit to 4th axis; esp 32 has space but it would require disassembly of controller from enclosure and i think cncjs is not designed for 4 axis\")."
 
 [fixtures.dt-cylinder-gear-cam-fixture]
 kind = "fixture"
