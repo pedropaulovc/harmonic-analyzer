@@ -17,6 +17,8 @@
   <rect class="fixture-support" x="630.0" y="246.4" width="108.0" height="36.0"/>
   <rect class="clamp" x="671.4" y="199.6" width="25.2" height="72.0"/>
   <circle class="cutter" cx="246.2" cy="306.1" r="6.8"/>
+  <line class="arrow" x1="257.0" y1="306.1" x2="311.0" y2="306.1"/>
+  <polygon class="arrow" points="311.0,300.7 320.0,306.1 311.0,311.5"/>
   <text class="label" x="260.6" y="340.0">3/8 end mill at the near edge's pass, feeding along X</text>
   <rect class="part-removed" x="458.4" y="271.2" width="14.2" height="28.1"/>
   <line class="datum" x1="123.8" y1="250.0" x2="174.2" y2="250.0"/>

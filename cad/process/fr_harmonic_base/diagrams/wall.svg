@@ -15,6 +15,8 @@
   <rect class="fixture-support" x="580.0" y="256.0" width="120.0" height="40.0"/>
   <rect class="clamp" x="626.0" y="194.0" width="28.0" height="90.0"/>
   <circle class="cutter" cx="290.8" cy="319.5" r="7.5"/>
+  <line class="arrow" x1="302.8" y1="319.5" x2="362.8" y2="319.5"/>
+  <polygon class="arrow" points="362.8,313.5 372.8,319.5 362.8,325.5"/>
   <text class="label" x="306.8" y="360.0">3/8 end mill at the near edge's pass, feeding along X</text>
   <line class="datum" x1="154.8" y1="250.0" x2="210.8" y2="250.0"/>
   <text class="datum-label" x="154.8" y="240.0">Y0 the far edge</text>

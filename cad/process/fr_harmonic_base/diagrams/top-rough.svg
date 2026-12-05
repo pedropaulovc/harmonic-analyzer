@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 wide (T-slots dashed), the frame, its middle +1.575 from the table's middle, its band for this run shaded; the step clamps' toes on the end bars +1.50 from the frame's middle; four 1-2-3 blocks lying flat: two under the near corners, two under the end bars' outer walls behind the middle; the two centre-drill marks. Section at an end bar, 18 px/in. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 wide (T-slots dashed), the frame, its middle +1.575 from the table's middle, its band for this run shaded; the step clamps' toes on the end bars +1.50 from the frame's middle; five 1-2-3 blocks lying flat: two under the near corners, two under the end bars' outer walls behind the middle, one under the near wall's middle; the jack under the ribs' crossing; the two centre-drill marks. Section at an end bar, 18 px/in. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
-  <text class="title" x="16" y="18">Setup 10, file 07: clamping A, deck up on four blocks (to scale)</text>
+  <text class="title" x="16" y="18">Setup 10, file 07: clamping A, deck up on five blocks and a jack (to scale)</text>
   <rect class="fixture-table" x="10.0" y="207.5" width="580.0" height="165.0"/>
   <line class="centre-line" x1="10.0" y1="340.0" x2="590.0" y2="340.0"/>
   <line class="centre-line" x1="10.0" y1="290.0" x2="590.0" y2="290.0"/>
