@@ -1,0 +1,9 @@
+# PENDING OWNER WORDING (Q65): option A was auto-selected after a timeout
+# 2026-12-04; the reason below is the agent's draft, not the owner's words.
+# Replace it with the owner's own sentence before this merges.
+machinist_exceptions:
+  - id: TV-001
+    where: "Setup 5 Holding and Ops 260-330: the gang of ten on the gang arbor MHA-DT-12-TL-04 between the BS-0's 3-jaw (shoulder 1.48-1.50 from the jaw fronts) and the BS-0 tailstock's centre, 5.30 apart, nothing under the gang between them"
+    finding: "The 48DP cutter and the .014 notch saw cut along X through the ten rims over a span of about 5.3 in between the jaws and the tail centre with no support under it (rule T9's about-4-in span screen)"
+    reason: "PENDING OWNER WORDING. Draft: Owner ruling 2026-12-02 (Q24 b) cuts the twenty gears as two gangs of ten on a shop-made gang arbor between the BS-0 chuck and its tail centre; the span follows from it (the jaws stand the notch saw's radius plus overrun and air from the shoulder, the seat carries ten blanks, the collar, nut and pilot the rest). The arbor's computed deflection under the 21.5 lbf peak cut load is .00012 at blank 1 to .00090 at blank 10, a spread of .00079, under half the .002 plunge band, and the depth is read over pins on blanks 1 and 10."
+    kind: accept
