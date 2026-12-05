@@ -2492,6 +2492,65 @@ def _knife_slot_floor_reference(adapter, drive_jobs: list[tuple[str, str]]) -> N
     blank_reference_sketches(adapter, ("KnifeSlotFloorReference",))
 
 
+# The wall mark's height (mm) on the plate-side slot wall, above the shank's
+# top in the open slot, where VIEW F draws the wall; the ridge mark's above
+# the theoretical sharp.
+KNIFE_WALL_MARK_H = 2.0
+KNIFE_RIDGE_MARK_H = 1.0
+
+
+def _knife_wall_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
+    """Hidden Front-plane reference for VIEW F's ridge-to-wall location: each
+    ridge's theoretical sharp from its slot's plate-side wall, the shank's
+    bonded face, at the ridge band (necessity N-03). The model owns its band,
+    places and EACH STUB count (Codjiflo #4123 review: the drawing set them on
+    a drawing dimension). Its own sketch, sharing no point with the envelope
+    reference."""
+    reference = SketchDims()
+    half = KNIFE_SLOT_W / 2.0
+    check("create knife-wall reference", adapter.create_sketch("Front"))
+    set_sketch_direct_db(adapter, True)
+    ridge = check(
+        "knife ridge mark",
+        adapter.add_line(0.0, HEX_H / 2.0, 0.0, HEX_H / 2.0 + KNIFE_RIDGE_MARK_H),
+    )
+    wall = check(
+        "knife plate-side wall mark",
+        adapter.add_line(half, KNIFE_SHANK_TOP_Y, half, KNIFE_SHANK_TOP_Y + KNIFE_WALL_MARK_H),
+    )
+    set_sketch_direct_db(adapter, False)
+    for line in (ridge, wall):
+        _as_construction(adapter, line)
+        check(f"knife-wall {line} vertical", adapter.add_sketch_constraint(line, None, "vertical"))
+    anchor_point_to_origin(adapter, f"{ridge}.start", 0.0, HEX_H / 2.0, "knife ridge mark")
+    reference.record("RidgeMarkY", '"HexH" / 2')
+    dimension_between(
+        adapter, f"{ridge}.start", f"{ridge}.end", "vertical_distance", KNIFE_RIDGE_MARK_H,
+        "knife ridge mark length",
+    )
+    reference.record(None)
+    dimension_between(
+        adapter, f"{ridge}.start", f"{wall}.start", "horizontal_distance", half,
+        "knife ridge from the plate-side wall",
+    )
+    reference.record("RidgeFromWall", '"KnifeSlotW" / 2')
+    dimension_between(
+        adapter, f"{wall}.start", "origin", "vertical_distance", KNIFE_SHANK_TOP_Y,
+        "knife wall mark above the axis",
+    )
+    reference.record("WallMarkY", '"KnifeSlotW" / 2')
+    dimension_between(
+        adapter, f"{wall}.start", f"{wall}.end", "vertical_distance", KNIFE_WALL_MARK_H,
+        "knife wall mark length",
+    )
+    reference.record(None)
+    ensure_fully_defined(adapter, "knife-wall reference sketch")
+    check("exit knife-wall reference", adapter.exit_sketch())
+    name_last_feature(adapter, "KnifeWallReference")
+    drive_jobs += reference.apply(adapter, "KnifeWallReference")
+    blank_reference_sketches(adapter, ("KnifeWallReference",))
+
+
 def _reference_display(adapter, feature_name: str, name: str) -> None:
     """Print ``name@feature_name`` as a reference, "(8.080)": untoleranced,
     in parentheses (its prefix and suffix)."""
@@ -2530,6 +2589,10 @@ def _drawing_dimension_contract(adapter) -> None:
         )
     _hex_width_reference(adapter)
     _reference_display(adapter, "KnifeSlotFloorReference", "KnifeSlotFloor")
+    set_dimension_symmetric_tolerance(
+        adapter, "KnifeWallReference", "RidgeFromWall", RIDGE_FROM_SIDE_TOL,
+        places=KNIFE_ENVELOPE_PLACES, display_unit=UNIT,
+    )
     for (feature_name, name), prefix in DIMENSION_PREFIXES.items():
         set_dimension_prefix(adapter, feature_name, name, prefix)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
@@ -3114,6 +3177,7 @@ def build(adapter) -> dict[str, str]:
     _knife_stub_reference(adapter, drive_jobs)
     _knife_slot_reference(adapter, drive_jobs)
     _knife_slot_floor_reference(adapter, drive_jobs)
+    _knife_wall_reference(adapter, drive_jobs)
 
     # Apply deferred drive equations after full rebuild, then verify measured
     # as-built volume stays unchanged.

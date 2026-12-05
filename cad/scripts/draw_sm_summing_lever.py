@@ -709,10 +709,11 @@ requirement(
 # less the bonded clearance, cut from the .500 4140 HT bar, the two ridges in
 # line within .004 after the cure (note 2).
 _SLOT_SOURCES = ((_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "SLOT_KEEP"))
-# VIEW F's ridge-to-plate-side-wall location (_knife_wall_location_check):
-# the shank's half-width, +/-RIDGE_FROM_SIDE_TOL, at three places.
-KNIFE_WALL_PLACES = 3
+# VIEW F's ridge-to-plate-side-wall location: the hidden KnifeWallReference's
+# RidgeFromWall (build_sm_summing_lever._knife_wall_reference), the shank's
+# half-width, +/-RIDGE_FROM_SIDE_TOL, its places the model's.
 _RIDGE_FROM_WALL = KNIFE_SLOT_W / 2.0
+WALL_SKETCHES = ("KnifeWallReference",)
 requirement(
     "knife_slots",
     kind="slot",
@@ -761,10 +762,10 @@ requirement(
         "ridges_in_line": (KNIFE_RIDGES_IN_LINE, ((_CUT, "KNIFE_RIDGES_IN_LINE"),)),
         "ridge_from_wall": (
             [_RIDGE_FROM_WALL - RIDGE_FROM_SIDE_TOL, _RIDGE_FROM_WALL + RIDGE_FROM_SIDE_TOL],
-            ((_CUT, "KNIFE_SLOT_W"), (_SPEC, "RIDGE_FROM_SIDE_TOL"), (_SELF, "KNIFE_WALL_PLACES")),
+            ((_CUT, "KNIFE_SLOT_W"), (_SPEC, "RIDGE_FROM_SIDE_TOL"), (_CUT, "DRAWING_PRECISION")),
         ),
         "ridge_from_wall_nominal": (_RIDGE_FROM_WALL, ((_CUT, "KNIFE_SLOT_W"),)),
-        "ridge_from_wall_side": ("plate-side slot wall", ((_SELF, "_knife_wall_location_check"),)),
+        "ridge_from_wall_side": ("plate-side slot wall", ((_SELF, "WALL_SKETCHES"),)),
         "insert_note": (INSERT_NOTE, ((_NOTES, "INSERT_NOTE"),)),
         "detail": (SLOT_DETAIL_LETTER, ((_NOTES, "SLOT_DETAIL_LETTER"),)),
     },
@@ -772,7 +773,7 @@ requirement(
         "width": _places("KnifeSlotReference", "KnifeSlotWidth"),
         "length": _places("KnifeSlotReference", "KnifeSlotLength"),
         "shank_length": _places("KnifeSlotReference", "KnifeShankLength"),
-        "ridge_from_wall": KNIFE_WALL_PLACES,
+        "ridge_from_wall": _places("KnifeWallReference", "RidgeFromWall"),
         "shank_clearance": KNIFE_SHANK_CLEARANCE_PLACES,
     },
 )
@@ -1022,102 +1023,6 @@ def _knife_height_location_check(adapter: Any, back: Any) -> Callable[[], None]:
 
     check_height()
     return check_height
-
-
-# VIEW F: the -Z ridge's lateral place from the slot's plate-side wall, the
-# insert shank's bonded face (machinist review r16: nothing tied the stub to a
-# shank face). The text stands above the rib and right of the slot, below the
-# (1.120) station's line, offset from the projected sharp.
-KNIFE_WALL_TEXT_OFFSET = (0.018, 0.0145)
-
-
-@_telemetry.traced("drawing.knife_wall_location")
-def _knife_wall_location_check(adapter: Any, back: Any) -> Callable[[], None]:
-    """One native VIEW F location, theoretical ridge to the plate-side slot
-    wall, ``.219 ±.002``: the band N-03 registers (each ridge kept to
-    RIDGE_FROM_SIDE_TOL of its wall holds N-02's in-line budget)."""
-    label = "knife ridge from plate-side slot wall"
-    draw = _early_bound(adapter.currentModel, "IModelDoc2")
-    drawing = _early_bound(draw, "IDrawingDoc")
-    view = _early_bound(back, "IView")
-    expected_mm = KNIFE_SLOT_W / 2.0
-    wall_point = (KNIFE_SLOT_W / 2.0, KNIFE_SHANK_TOP_Y + 2.0, PLATE_Z_MINUS)
-
-    def references() -> tuple[Any, Any, tuple[float, float]]:
-        vertex, xyz = _theoretical_knife_vertex_in_view(adapter, view)
-        wall = scan_view_edges(view, label=label).exact_line_through(
-            wall_point, label="VIEW F plate-side slot wall",
-        )
-        projected = model_points_in_view(
-            adapter, view, (xyz, _metres(wall_point)), label=label,
-        )
-        if not math.isclose(
-            abs(projected[0][0] - projected[1][0]), expected_mm / 1000.0,
-            rel_tol=0.0, abs_tol=1e-8,
-        ):
-            raise RuntimeError(f"{label}: VIEW F does not project the wall beside the sharp")
-        return vertex, wall.edge, projected[0]
-
-    vertex, wall, sharp_xy = references()
-    if drawing.ActivateView(view_name(adapter, view)) is not True:
-        raise RuntimeError(f"{label}: cannot activate VIEW F")
-    draw.ClearSelection2(True)
-    manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
-    selection = _early_bound(manager.CreateSelectData(), "ISelectData")
-    selection.View = view
-    try:
-        for index, (entity, interface) in enumerate(((vertex, "ISketchPoint"), (wall, "IEntity"))):
-            if (
-                _early_bound(entity, interface).Select4(index > 0, selection) is not True
-                or manager.GetSelectedObjectCount2(-1) != index + 1
-            ):
-                raise RuntimeError(f"{label}: native {interface} selection failed")
-        raw_dimension = draw.AddHorizontalDimension2(
-            sharp_xy[0] + KNIFE_WALL_TEXT_OFFSET[0], sharp_xy[1] + KNIFE_WALL_TEXT_OFFSET[1], 0.0,
-        )
-    finally:
-        draw.ClearSelection2(True)
-    if raw_dimension is None:
-        raise RuntimeError(f"{label}: native horizontal dimension was not created")
-    display = _early_bound(raw_dimension, "IDisplayDimension")
-    native = _early_bound(display.GetDimension2(0), "IDimension")
-    tolerance = _early_bound(native.Tolerance, "IDimensionTolerance")
-    band_m = RIDGE_FROM_SIDE_TOL / 1000.0
-    tolerance.Type = 4  # swTolType_e.swTolSYMMETRIC
-    if not tolerance.SetValues(-band_m, band_m):
-        raise RuntimeError(f"{label}: SetValues rejected the symmetric band")
-    display.SetPrecision3(KNIFE_WALL_PLACES, -1, KNIFE_WALL_PLACES, -1)
-    annotation = _early_bound(display.GetAnnotation(), "IAnnotation")
-
-    def check_wall() -> None:
-        if drawing.ActivateSheet(SHEET_NAMES[1]) is not True:
-            raise RuntimeError(f"{label}: cannot activate its native owner sheet")
-        vertex, wall, _ = references()
-        measured = assert_dimension_measures(
-            adapter, display, expected_mm=expected_mm, label=label,
-            entities=(vertex, wall), entity_types=("SKETCHPOINT", "EDGE"),
-        )
-        owned = view.GetAnnotations()
-        if (
-            not isinstance(owned, (tuple, list))
-            or sum(adapter.swApp.IsSame(item, annotation) == 1 for item in owned) != 1
-            or annotation.Visible != 1
-        ):
-            raise RuntimeError(f"{label}: native dimension is not visible and owned by VIEW F")
-        tol = _early_bound(
-            _early_bound(display.GetDimension2(0), "IDimension").Tolerance, "IDimensionTolerance"
-        )
-        if (
-            int(tol.Type) != 4
-            or abs(float(tol.GetMinValue()) + band_m) > 1e-9
-            or abs(float(tol.GetMaxValue()) - band_m) > 1e-9
-            or display.GetPrimaryPrecision2() != KNIFE_WALL_PLACES
-        ):
-            raise RuntimeError(f"{label}: lost its .XXX symmetric band")
-        _telemetry.success(f"{label}: native {measured:.6f} mm, band {RIDGE_FROM_SIDE_TOL} mm")
-
-    check_wall()
-    return check_wall
 
 
 # The Material cell's linked note wraps at about 155 pt, and the two-material
@@ -2570,6 +2475,9 @@ BACK_KEEP = {
     "ReceiverX0": (BACK_CENTER[0] - 0.005, BACK_CENTER[1] + 0.0315),
     "ReceiverX1": (BACK_CENTER[0] - 0.095, BACK_CENTER[1] + 0.0245),
     "ReceiverY0": (BACK_CENTER[0] - 0.082, BACK_CENTER[1] + 0.0085),
+    # Above the rib, right of the slot and below the (1.120) station's line,
+    # 18 mm right of and 14.5 mm above the projected sharp (farm r17 sheet).
+    "RidgeFromWall": (BACK_CENTER[0] - 0.003, BACK_CENTER[1] + 0.020),
 }
 # Keep the native blind-tap callout below the receiver; its only added row
 # identifies the bracket these holes fasten.
@@ -3090,18 +2998,22 @@ def build(adapter: Any) -> dict[str, str]:
         mounting_callout, BRACKET_TAP_PRECISION, label="two blind bracket mounting taps"
     )
     _dress_bracket_depth_callout(mounting_callout)
-    back_annotations = curate_hidden_dimensions(
-        adapter,
-        back,
-        keep=BACK_KEEP,
-        view_label="bracket receiver",
-        dimensions_by_feature=DIMENSIONS_BY_FEATURE,
-    )
+    # The wall reference is hidden in the saved part; show it only while
+    # curating VIEW F's dimensions.
+    with part_sketches_shown(
+        adapter, source_model, WALL_SKETCHES, label="knife wall reference", base_view=back,
+    ):
+        back_annotations = curate_hidden_dimensions(
+            adapter,
+            back,
+            keep=BACK_KEEP,
+            view_label="bracket receiver",
+            dimensions_by_feature=DIMENSIONS_BY_FEATURE,
+        )
     check_plate_thickness = _plate_thickness_check(adapter, back, back_annotations)
     _apply_callouts(adapter, back_annotations, label="bracket receiver")
     _receiver_axis_centerline(adapter, back)
     check_knife_height = _knife_height_location_check(adapter, back)
-    check_knife_wall = _knife_wall_location_check(adapter, back)
     # Keep the removed-view identity below the actual end profile.
     add_property_linked_note(adapter, "Back View Note", *BACK_VIEW_NOTE_XY)
     check_material = _fit_material_notes(adapter)
@@ -3147,7 +3059,7 @@ def build(adapter: Any) -> dict[str, str]:
         # Recheck after the final rebuild, before either drawing or PDF is saved.
         settled_checks=(
             check_thread_annotations, check_plate_thickness, check_dimension_ownership,
-            check_boss_faces, check_knife_height, check_knife_wall, check_material,
+            check_boss_faces, check_knife_height, check_material,
         ),
     )
 

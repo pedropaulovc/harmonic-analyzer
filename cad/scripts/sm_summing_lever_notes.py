@@ -58,6 +58,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     # Detail D: each slot's floor below the pivot axis, a reference (the
     # ridge's .06 above C controls the seated insert; farm r17d/r17e reviews).
     "KnifeSlotFloorReference": {"KnifeSlotFloor"},
+    # VIEW F: each ridge from its slot's plate-side wall, the shank's bonded
+    # face (necessity N-03).
+    "KnifeWallReference": {"RidgeFromWall"},
 }
 
 # Model-owned text the part writes onto its own dimensions (prefix compartment).
@@ -93,6 +96,7 @@ DIMENSION_PREFIXES: dict[tuple[str, str], str] = {
     ("KnifeSlotReference", "KnifeShankLength"): "2X ",
     # The opening parenthesis marks a reference (_reference_display closes it).
     ("KnifeSlotFloorReference", "KnifeSlotFloor"): "EACH SLOT FLOOR (",
+    ("KnifeWallReference", "RidgeFromWall"): "EACH STUB ",
 }
 
 # The pivot cylinder's diameter is sized in the plan, across the band its
@@ -144,15 +148,18 @@ def _inch(mm: float, places: int) -> str:
 KNIFE_STUB_ROOT_R_MAX = 0.13 * 25.4
 
 _CLEARANCE = "-".join(_inch(value, 3) for value in KNIFE_SHANK_CLEARANCE)
-DRAWING_NOTES = "\n".join(
+# Note 2 permits the built-up lever (export_features: construction).
+BUILT_UP_PERMISSION_NOTE = "\n".join(
     (
-        f"{KNIFE_SEAT_NOTE}. KNIFE-EDGE SEAT IN {KNIFE_MOUNT_NUMBER}",
         f"{INSERT_NOTE}. 2X KNIFE INSERT, {_inch(KNIFE_INSERT_BAR_DIA, 3)} DIA BAR, SHANK SQUARE"
         " WITH BAR CORNERS LEFT ROUND;",
         f"   BONDED IN SLOT, LOCTITE 638, {_CLEARANCE} UNDER SLOT AS MEASURED; DEGREASE,",
         "   APPLY TO SHANK, CLAMP SEATED, CURE 24 H; THEN RIDGES IN LINE WITHIN"
         f" {_inch(KNIFE_RIDGES_IN_LINE, 3)}.",
     )
+)
+DRAWING_NOTES = "\n".join(
+    (f"{KNIFE_SEAT_NOTE}. KNIFE-EDGE SEAT IN {KNIFE_MOUNT_NUMBER}", BUILT_UP_PERMISSION_NOTE)
 )
 DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     "RidgeFromLeft": KNIFE_SEAT_NOTE_LINK,

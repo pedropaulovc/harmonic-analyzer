@@ -21,7 +21,7 @@ necessity:
     reason: "ridge offset skews the knife line; hook arms differ"
     source: "the same fit audit as N-01: the two ridges were one prism's within 2 x .002 (sm_summing_lever_spec KNIFE_STUB_RIDGE_OFFSET_MAX), hook-arm spread 0.0815 mm over the 144.78 mm hole column; owner ruling 2026-12-02 (Pedro), Q29 P makes them two bonded inserts, so the bond must hold what the prism held"
   - id: N-03
-    feature: "VIEW F, -Z knife ridge .219 ±.002 from the slot's plate-side wall (the insert shank's bonded face)"
+    feature: "VIEW F, EACH STUB knife ridge .219 ±.002 from its slot's plate-side wall (the insert shank's bonded face)"
     kind: trace
     reason: "ridge offset skews the knife line; hook arms differ"
     source: "the same budget as N-02: each insert's ridge within .002 of its slot wall keeps the two ridges in line within 2 x .002 (sm_summing_lever_spec KNIFE_STUB_RIDGE_OFFSET_MAX), both slots cut on one line in one setup; owner ruling 2026-12-02 (Pedro), Q29 P"
