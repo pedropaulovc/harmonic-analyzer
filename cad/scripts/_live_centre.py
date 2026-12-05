@@ -51,6 +51,44 @@ class LiveCentre:
         the tailstock, so the tool's tailstock-side edge decides."""
         return tool_radius_in - self.radius_at(max(far_in, 0.0), mouth_dia_in)
 
+    def tool_clearance_in(
+        self,
+        point_in: float,
+        point_radius_in: float,
+        width_in: float,
+        rise_deg: float,
+        mouth_dia_in: float,
+    ) -> float:
+        """Least radial room between the centre and a tool whose point works
+        at ``point_radius_in``, ``point_in`` beyond the work's end face
+        (negative: over the work), and whose body runs ``width_in`` further
+        toward the tailstock, its edge rising from the point at ``rise_deg``
+        (0 for a square blade; the trailing edge of a turning insert or bit
+        otherwise). Below zero, the tool fouls the centre. Only the tool's
+        span past the end face can meet the centre; a tool wholly over the
+        work has unbounded room. The envelope steps out at the point's base
+        and at the body's face, so the tool is checked at its two ends and at
+        every step between them."""
+        tan_half = math.tan(math.radians(self.point_angle_deg / 2))
+        seat = mouth_dia_in / 2 / tan_half
+        far = point_in + width_in
+        steps = (
+            0.0,
+            self.point_dia_in / 2 / tan_half - seat,
+            self.point_projection_in - seat,
+        )
+        zs = [z for z in (point_in, far, *steps) if point_in <= z <= far and z >= 0]
+        tan_rise = math.tan(math.radians(rise_deg))
+        return min(
+            (
+                point_radius_in
+                + (z - point_in) * tan_rise
+                - self.radius_at(z, mouth_dia_in)
+                for z in zs
+            ),
+            default=math.inf,
+        )
+
 
 def load(equipment: dict | None = None) -> LiveCentre:
     """The live centre of record, from the shop inventory."""
