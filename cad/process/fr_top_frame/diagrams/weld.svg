@@ -30,8 +30,8 @@
   <rect class="clamp" x="270.1" y="349.0" width="14.0" height="14.0"/>
   <circle class="part-kept" cx="253.0" cy="266.9" r="15.0"/>
   <circle class="part-kept" cx="253.0" cy="266.9" r="6.5" fill="#fff"/>
-  <text class="label" x="450.0" y="408.0" text-anchor="middle">R1 FRONT</text>
-  <text class="label" x="450.0" y="136.0" text-anchor="middle">R2 REAR</text>
+  <text class="label" x="450.0" y="426.0" text-anchor="middle">R1 FRONT</text>
+  <text class="label" x="450.0" y="128.0" text-anchor="middle">R2 REAR</text>
   <text class="label" x="686.0" y="274.0">W</text>
   <text class="label" x="214.0" y="314.0" text-anchor="end">E</text>
   <text class="label" x="435.0" y="310.0" text-anchor="middle">X</text>
