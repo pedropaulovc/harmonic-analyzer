@@ -87,12 +87,14 @@ def test_a_negative_tool_width_is_refused_not_reported_clear() -> None:
 
 
 @pytest.mark.parametrize("mouth", [0.1, 0.125, 0.15625, 0.1875, 0.25, 0.3125])
-def test_a_flat_tool_spanning_a_step_meets_the_wider_side(mouth) -> None:
-    # Whatever the seat depth's rounding, the step is read on its far side.
+def test_a_rising_tool_spanning_a_step_is_tightest_on_its_wider_side(mouth) -> None:
+    # The tool's edge rises toward the tailstock, so both of its ends clear
+    # more than the step: only the step, read on its wider side, gives this
+    # room, whatever the seat depth's rounding.
     seat = mouth / 2 / 0.5773502691896257
     for step, wider in (
         (CENTRE.point_dia_in / 2 / 0.5773502691896257, CENTRE.nose_dia_in / 2),
         (CENTRE.point_projection_in, CENTRE.body_dia_in / 2),
     ):
-        room = CENTRE.tool_clearance_in(step - seat - 0.1, 1.2, 0.2, 0.0, mouth)
-        assert room == pytest.approx(1.2 - wider)
+        room = CENTRE.tool_clearance_in(step - seat - 0.1, 1.2, 0.2, 30.0, mouth)
+        assert room == pytest.approx(1.2 + 0.1 * 0.5773502691896257 - wider)
