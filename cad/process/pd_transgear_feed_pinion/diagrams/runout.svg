@@ -6,10 +6,10 @@
   <rect class="clamp" x="60" y="130" width="400" height="250"/>
   <line class="hidden" x1="60" y1="192.6" x2="460" y2="192.6"/>
   <rect class="clamp" x="180" y="104" width="120" height="26"/>
-  <rect class="fixture-support" x="100" y="167.4" width="600" height="25.2"/>
+  <rect class="part-rest" x="100" y="167.4" width="600" height="25.2"/>
   <rect class="part-kept" x="521.6" y="134.82" width="107" height="90.36"/>
   <rect class="part-kept" x="628.6" y="148.67" width="71.4" height="62.66"/>
-  <rect class="fixture-support" x="527.6" y="126.32" width="95" height="12.5"/>
+  <rect class="part-rest" x="527.6" y="126.32" width="95" height="12.5"/>
   <path class="leader" d="M575.1 126.32L615.1 82.32L619.1 86.32"/>
   <rect class="cutter" x="619.1" y="48.32" width="70" height="34"/>
   <text class="label" x="420" y="60">lever indicator: stylus down on the</text>

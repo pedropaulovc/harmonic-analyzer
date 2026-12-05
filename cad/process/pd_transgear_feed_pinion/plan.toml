@@ -440,7 +440,7 @@ tool = "sharp"
 drilling = "none"
 sizing = "other"
 instruction = "The sharp-nose tool: face the step at Z-{{process.step_z_in:.4dot}} (DRO) out to the tips, then turn the boss from Z0 to the step in passes of .002 a side, its root left sharp (R{{cad.step_face_root_radius_max_mm:in.3dot}} MAX). After each pass from Ø.316 down, spindle stopped: quill back, try the MHA-PD-17 hub on from the nose, quill in snug and locked again. Stop when the hub slides on to the step by hand. Mike the boss: write B."
-diagram = { file = "diagrams/boss.svg", alt = "To scale, from above: the sharp-nose tool at the boss's root, the step at Z-{{process.step_z_in:.4dot}}; the hub's bore tried on from the nose, the dead centre backed off." }
+diagram = { file = "diagrams/boss.svg", alt = "To scale, from above: the sharp-nose tool at the boss's root, the step at Z-{{process.step_z_in:.4dot}}; the MT3 dead centre in the nose." }
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, light"
 cut_diameter_mm = "{{process.boss_dia_mm}}"
@@ -477,7 +477,7 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "CNC mill, dividing head level: the D-flat and the 12 teeth"
 uses = ["probe", "block", "dti", "stub-arbor", "feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table's left end, its tailstock; the 1/4 end mill, then the 32DP #8 cutter on the 1 in R8 stub arbor"
+machine = "PM-30MV CNC (FluidNC, CNCjs; its MagXact MX-100M scale DRO) / BS-0 dividing head level at the table's left end, its tailstock; the 1/4 end mill, then the 32DP #8 cutter on the 1 in R8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 12 }
 holding = "The piece's 1/2 in stub in the head's 3-jaw, the turned end out: the nose {{process.stick_out_in:.2dot}} in from the jaw faces (rule), 1.00 in the jaws. The BS-0 tailstock's centre, standing .75 or more out of its block, lightly in the nose bore's mouth (from Op 130). Rigidity: the piece held at both ends. The head's spindle locked for every cut."
@@ -505,8 +505,8 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Its ball beside the tips' operator side, .15 behind the step, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y<−(half of D + .0549)>` (Y0 on the axis). `G91 G0 Y-.1000`, `G0 X-{{process.check_dx_in:.4dot}}`, `G90`: along the tips. Touch toward +Y again; read DRO Y."
-inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of −(half of D + .0549): the head's axis runs along X. Not: slacken the head's and the tailstock's bolts, tap both round together toward the reading, tighten; Op 90, then this op again."
+instruction = "3D probe in (console `M6 T99`). Its ball beside the tips' operator side, .15 behind the step, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y<−(half of D + .0549)>` (−half of D − probe radius .0549): Y0 on the axis. `G91 G0 Y-.1000`, `G0 X-{{process.check_dx_in:.4dot}}`, `G90`: along the tips. Touch toward +Y again; read DRO Y."
+inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of −(half of D + probe radius .0549): the head's axis runs along X. Not: slacken the head's and the tailstock's bolts, tap both round together toward the reading, tighten; Op 90, then this op again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -514,7 +514,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Raise; over the tips, `G0 Y0`. Touch the crest downward: `G10 L20 P1 Z<half of D>` (Z0 on the axis). Raise. Stand the 1-2-3 block on end on the table in front of the head, clear of the work, 3 in tall; touch its top downward: write the DRO Z as K. Raise; leave the block where it stands."
+instruction = "Raise; over the tips, `G0 Y0`. Touch the crest downward: `G10 L20 P1 Z<half of D>` (half of D, the crest over the axis): Z0 on the axis. Raise. Stand the 1-2-3 block on end on the table in front of the head, clear of the work, 3 in tall; touch its top downward: write the DRO Z as K. Raise; leave the block where it stands."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -562,14 +562,14 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Bring the cutter over the 1-2-3 block, a tooth over its top, the cutter's centre and the stub arbor's nut off the block beyond an edge. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P1 Z<K + .0020 + half of w>`. Raise; block away."
+instruction = "Z0. Bring the cutter over the 1-2-3 block, a tooth over its top, the cutter's centre and the stub arbor's nut off the block beyond an edge. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P1 Z<K + .0020 + half of w>` (block K + leaf .0020 + half of w): Z0 on the cutter's central plane at the axis. Raise; block away."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Z up clear; `G0 Y-1.5000` (Op 100's Y0 is on the axis: the cutter's edge then stands .15 outside the tips). `G0 X{{process.x_touch_y_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`; set the Y DRO (the mill's own scale DRO, apart from the CNCjs display) to the same number. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Z up clear; `G0 Y-1.5000` (the cutter's edge .15 outside the tips). `G0 X{{process.x_touch_y_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>` (half of Ø{{process.od_nominal_in:.4dot}} − half of D − leaf .0020); set the MagXact's Y DRO (apart from the CNCjs display) to the same number. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -674,7 +674,7 @@ uses = ["surface-plate", "dti"]
 drilling = "none"
 sizing = "other"
 instruction = "Wring a .135 and a .400 block into a .535 stack on the surface plate. Lever indicator on its base on the plate, stylus on the stack's top: zero it. Stand the sleeve on its rear face beside it; stylus on the step's face beside the boss, three places round it."
-inspection = "All three within ±{{process.step_zero_in:.3dot}} of zero (±{{process.step_zero_mm:.3f}} mm on the indicator): the step {{cad.step_face_station_min_in:.3dot}}–{{cad.step_face_station_max_in:.3dot}} from the rear face. Over: re-face as Op 220 by the excess if the length stays in band, then Op 230 and this op again; if under {{cad.nose_face_station_min_in:.3dot}}, scrap. Under: scrap; a new piece from Setup 1."
+inspection = "All three within ±{{process.step_zero_in:.3dot}} of zero (±{{process.step_zero_mm:.3f}} mm on the indicator): the step {{cad.step_face_station_min_in:.3dot}}–{{cad.step_face_station_max_in:.3dot}} from the rear face. Over: re-face as Op 220 by the excess if the length stays in band, then Ops 230–240 and this op again; if under {{cad.nose_face_station_min_in:.3dot}}, scrap. Under: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.step_face_station_band_mm}}" }]
 diagram = { file = "diagrams/step.svg", alt = "To scale: the sleeve standing on its rear face on the surface plate beside a .535 gauge-block stack; the lever indicator's stylus on the step's face beside the boss, zeroed on the stack." }
 
