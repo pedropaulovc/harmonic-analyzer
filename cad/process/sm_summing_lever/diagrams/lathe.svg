@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Plan from above: the 3-jaw, the Ø.500 piece .75 in the jaws, the AR tool facing its end from the outside in. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="14" y="20">Setup 8: an insert blank faced to length in the 3-jaw (to scale, 6 px/mm)</text>
+  <text class="title" x="14" y="20">Setup 6: an insert blank faced to length in the 3-jaw (to scale, 6 px/mm)</text>
   <path class="fixture-vise" d="M32.0 383.0L200.0 383.0L200.0 47.0L32.0 47.0Z"/>
   <path class="part-rest" d="M85.7 253.1L368.42 253.1L368.42 176.9L85.7 176.9Z"/>
   <path class="clamp" d="M85.7 176.9L200.0 176.9L200.0 131.0L85.7 131.0Z"/>

@@ -2060,16 +2060,16 @@ def context(
             "ends",
             [["b_ends", "end-face slits", b_ends_lines]],
         ),
-        section(
-            "em-3-8",
-            speeds["slots"],
-            "endmill",
-            "a",
-            "floors",
-            [
-                ["floor_e", "slot floor at E", floor_lines["floor_e"]],
-                ["floor_f", "slot floor at the far end", floor_lines["floor_f"]],
-            ],
+        *(
+            section(
+                "em-3-8",
+                speeds["slots"],
+                "endmill",
+                "a",
+                f"floor {end}",
+                [[key, f"slot floor at {end}", floor_lines[key]]],
+            )
+            for key, end in (("floor_e", "E"), ("floor_f", "the far end"))
         ),
     ]
     jobs += [

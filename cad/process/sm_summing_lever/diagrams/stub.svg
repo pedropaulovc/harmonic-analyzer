@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Top: plan from above, the insert's shank in the jaws, W on the fixed jaw, the stub past the jaws' left end; the 1/4 in end mill on the side nearer W. Bottom: the stub's end view, the ridge .219 from W, the hexagon it is cut to. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="14" y="20">Setup 10: a knife stub's sides and flanks (to scale, 6 px/mm)</text>
+  <text class="title" x="14" y="20">Setup 8: a knife stub's sides and flanks (to scale, 6 px/mm)</text>
   <path class="clamp" d="M199.83 150.0L559.83 150.0L559.83 30.0L199.83 30.0Z"/>
   <path class="clamp" d="M199.83 336.45L559.83 336.45L559.83 216.45L199.83 216.45Z"/>
   <path class="part-rest" d="M60.0 216.45L342.7 216.45L342.7 150.0L60.0 150.0Z"/>

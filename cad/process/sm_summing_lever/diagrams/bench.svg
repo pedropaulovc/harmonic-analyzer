@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Side view of E's end (looking +Y): the bench vise jaws on E's end block (its A and B faces), the body's end face from the two slits, the .030 skin left between them; the hacksaw blade down the slit against its end-block face. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="14" y="20">Setup 6: the skin at each end sawn through, on the end block's side (to scale, 5 px/mm; side view)</text>
+  <text class="title" x="14" y="20">Setup 12: the skin at each end sawn through, on the end block's side (to scale, 5 px/mm; side view)</text>
   <path class="part-kept" d="M20.0 266.2L201.0 266.2L201.0 113.8L20.0 113.8Z"/>
   <path class="part-waste" d="M248.62 266.2L343.87 266.2L343.87 113.8L248.62 113.8Z"/>
   <path class="part-waste" d="M201.0 222.86L248.62 222.86L248.62 219.05L201.0 219.05Z"/>

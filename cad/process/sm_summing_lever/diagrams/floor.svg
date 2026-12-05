@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Section across the end rib through the knife slot, A up, P to the right: the floor left .010 high by the slots program (dashed), the 3/8 in end mill on its pass at the finished floor, the 3D probe's ball on C, the plate's top, beside the slot. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="14" y="20">Setup 10: a slot's floor made to its insert (to scale, 6 px/mm; section across the end rib)</text>
+  <path class="part-kept" d="M168.0 301.44L432.0 301.44L432.0 118.56L168.0 118.56Z"/>
+  <path class="part-kept" d="M432.0 231.0L566.7 231.0L566.7 189.0L432.0 189.0Z"/>
+  <path class="holes" d="M266.66 243.34L333.34 243.34L333.34 118.56L266.66 118.56Z"/>
+  <line class="hidden" x1="266.66" y1="241.81" x2="333.34" y2="241.81"/>
+  <path class="cutter" d="M266.66 243.34L323.81 243.34L323.81 94.56L266.66 94.56Z"/>
+  <path class="cutter" d="M448.8 172.27L456.0 172.27L456.0 93.0L448.8 93.0Z"/>
+  <circle class="cutter" cx="452.4" cy="180.63" r="8.37"/>
+  <circle class="leader-dot" cx="295.24" cy="106.56" r="2.2"/>
+  <line class="leader" x1="295.24" y1="106.56" x2="335.2" y2="50"/>
+  <text class="label-halo" x="329.2" y="54" text-anchor="end">3/8 in end mill, T7, its pass at the floor</text>
+  <text class="label" x="329.2" y="54" text-anchor="end">3/8 in end mill, T7, its pass at the floor</text>
+  <circle class="leader-dot" cx="333.34" cy="241.81" r="2.2"/>
+  <line class="leader" x1="333.34" y1="241.81" x2="470.4" y2="262"/>
+  <text class="label-halo" x="476.4" y="266" text-anchor="start">floor left .010 high by -07 (dashed)</text>
+  <text class="label" x="476.4" y="266" text-anchor="start">floor left .010 high by -07 (dashed)</text>
+  <circle class="leader-dot" cx="300.0" cy="243.34" r="2.2"/>
+  <line class="leader" x1="300.0" y1="243.34" x2="531.2" y2="330"/>
+  <text class="label-halo" x="537.2" y="334" text-anchor="start">the floor made to the insert</text>
+  <text class="label" x="537.2" y="334" text-anchor="start">the floor made to the insert</text>
+  <circle class="leader-dot" cx="452.4" cy="180.63" r="2.2"/>
+  <line class="leader" x1="452.4" y1="180.63" x2="531.2" y2="70"/>
+  <text class="label-halo" x="537.2" y="74" text-anchor="start">3D probe on C, Z set from it</text>
+  <text class="label" x="537.2" y="74" text-anchor="start">3D probe on C, Z set from it</text>
+  <circle class="leader-dot" cx="566.7" cy="210.0" r="2.2"/>
+  <line class="leader" x1="566.7" y1="210.0" x2="714" y2="250"/>
+  <text class="label-halo" x="720" y="254" text-anchor="start">P</text>
+  <text class="label" x="720" y="254" text-anchor="start">P</text>
+  <circle class="leader-dot" cx="168.0" cy="270.0" r="2.2"/>
+  <line class="leader" x1="168.0" y1="270.0" x2="126" y2="370"/>
+  <text class="label-halo" x="120" y="374" text-anchor="end">end rib</text>
+  <text class="label" x="120" y="374" text-anchor="end">end rib</text>
+</svg>

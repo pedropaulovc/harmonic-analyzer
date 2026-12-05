@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Section through a spring hole (side B up): the plate, the hole drilled from side A; the tap in the T-handle wrench, the tap guide in the 1/2 in collet, its spring point in the wrench's centre hole; spindle off. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="14" y="20">Setup 5: a #6-32 tap through by hand under the tap guide (to scale across, 6 px/mm; tap and guide lengths schematic)</text>
+  <text class="title" x="14" y="20">Setup 11: a #6-32 tap through by hand under the tap guide (to scale across, 6 px/mm; tap and guide lengths schematic)</text>
   <path class="part-kept" d="M200.0 372.0L440.0 372.0L440.0 330.0L200.0 330.0Z"/>
   <path class="part-threads" d="M369.49 372.0L390.51 372.0L390.51 330.0L369.49 330.0Z"/>
   <path class="cutter" d="M369.49 210.0L369.49 390.0L369.49 390.0L372.11 391.03L374.74 391.91L377.37 392.49L380.0 392.7L382.63 392.49L385.26 391.91L387.89 391.03L390.51 390.0L390.51 210.0Z"/>

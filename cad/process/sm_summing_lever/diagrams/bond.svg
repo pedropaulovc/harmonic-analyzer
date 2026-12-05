@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Section across the end rib through the knife slot (looking along the lever): the shank on the slot's floor, W on the plate-side wall (P to the right), a 1/2 in parallel on edge on the shank's top and the 3 in C-clamp over the parallel and B. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="14" y="20">Setup 11: an insert bonded in its slot (to scale, 6 px/mm; section across the end rib)</text>
+  <text class="title" x="14" y="20">Setup 13: an insert bonded in its slot (to scale, 6 px/mm; section across the end rib)</text>
   <path class="part-kept" d="M198.0 291.44L462.0 291.44L462.0 108.56L198.0 108.56Z"/>
   <path class="holes" d="M296.66 233.34L363.34 233.34L363.34 108.56L296.66 108.56Z"/>
   <path class="part-rest" d="M296.89 233.34L363.34 233.34L363.34 166.89L296.89 166.89Z"/>

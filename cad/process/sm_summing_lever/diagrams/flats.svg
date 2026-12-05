@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- End view (looking +X): the vise jaws, the Ø.500 blank on the vise bed between them, against the fixed jaw, the 1/4 in end mill on its first pass .50 mm short of the round's top centre, the pass into the page. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="14" y="20">Setup 9: flat 1 on both blanks (to scale, 5 px/mm; end view)</text>
+  <text class="title" x="14" y="20">Setup 7: flat 1 on both blanks (to scale, 5 px/mm; end view)</text>
   <path class="fixture-vise" d="M80.0 350.0L605.0 350.0L605.0 300.0L80.0 300.0Z"/>
   <path class="clamp" d="M380.0 300.0L505.0 300.0L505.0 75.5L380.0 75.5Z"/>
   <path class="clamp" d="M191.5 300.0L316.5 300.0L316.5 75.5L191.5 75.5Z"/>

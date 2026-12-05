@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Front view: the bar in the bench vise, its middle .50 out of the jaws' end, scribed at 2.000 from its end; the hacksaw blade on the line. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="14" y="20">Setup 7: the 4140 bar sawn at its middle (to scale, 3 px/mm)</text>
+  <text class="title" x="14" y="20">Setup 5: the 4140 bar sawn at its middle (to scale, 3 px/mm)</text>
   <path class="clamp" d="M90.0 260.0L261.9 260.0L261.9 219.05L90.0 219.05Z"/>
   <path class="clamp" d="M90.0 180.95L261.9 180.95L261.9 140.0L90.0 140.0Z"/>
   <path class="part-rest" d="M147.6 219.05L452.4 219.05L452.4 180.95L147.6 180.95Z"/>
