@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 60 px/in: the drum 6.06 long in the bench vise's prism soft jaws (the vise's jaws schematic), its 5/16 bore hidden; the adjustable reamer (blades .4 in in the mouth, shank schematic) entering end B, in the T-handle tap wrench (schematic), turned in by hand, the feed arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 6, Op 300: the adjustable reamer turned in by hand, the drum in the soft jaws (to scale, 60 px/in)</text>
+  <text class="title" x="20" y="22">Setup 7, Op 320: the adjustable reamer turned in by hand, the drum in the soft jaws (to scale, 60 px/in)</text>
   <line class="centre-line" x1="40" y1="170" x2="740" y2="170"/>
   <rect class="fixture-vise" x="166.8" y="40" width="270" height="50"/>
   <rect class="fixture-vise" x="166.8" y="250" width="270" height="50"/>

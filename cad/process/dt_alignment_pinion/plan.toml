@@ -13,13 +13,17 @@
 #
 # Route (gear conventions: cad/process/shop/gears.toml):
 # - Setup 1, lathe: the 3/4 in bar through the spindle, end A .60 out: face
-#   it, drill 5/16 3.10 deep (a jobber drill's 3-3/16 flutes are the limit:
-#   the bore is drilled half from each end), and cut a 60° seat at its mouth
-#   with the No. 6 centre drill for the dead centres to come.
+#   it and cut a Ø.20 centre seat with the No. 3 centre drill for the
+#   centres of Setups 2-4. End A stays solid until the teeth are cut: a
+#   centre in the 5/16 bore's Ø.324 mouth would stand .003-.010 off Setup
+#   3's cutter at end A; in the Ø.20 seat it stands .063 or more off.
 # - Setup 2, lathe, the piece turned round: the far end's stub .60 in the
 #   jaws, the MT3 dead centre in end A's seat. Turn the drum Ø.692 over
 #   6.08 and a neck Ø.58 behind it (under the teeth's root, so the cutter
-#   runs out onto it; 1.08 long, so its edge clears the head's jaws).
+#   runs out onto it; 1.08 long, so its edge clears the head's jaws): the
+#   AR tool from Z-6.25 toward the chuck, then the P1 blade plunges the
+#   last .17 square to the drum's end (the AR tool's trailing edge would
+#   ramp into the drum there).
 # - Setup 3, CNC mill: the stub in the BS-0's 3-jaw, level, the head's
 #   tailstock centre in end A's seat, a V-block on a 1-2-3 block, a 1/8
 #   parallel and feeler leaves behind the drum's middle; the #4 48DP cutter
@@ -28,10 +32,13 @@
 #   the drawing's span over 3 teeth, read after space 4, sets the depth.
 # - Setup 4, lathe: the stub in the jaws, the dead centre in end A: part the
 #   drum off through the neck at its end, then the hacksaw.
-# - Setup 5, lathe: the drum on its teeth (paper) by end A, the steady rest
-#   on the tips by end B: face end B to the length; drill 5/16 3.10 deep to
-#   meet end A's hole; the same 60° mouth.
-# - Setup 6, bench: burrs off, the length and bore read; the conditional
+# - Setup 5, lathe: the drum on its teeth (paper) by end B, the steady rest
+#   on the tips by end A: drill 5/16 3.10 deep from end A (the drill starts
+#   in the seat and takes it out); its 60° mouth Ø.324.
+# - Setup 6, lathe: the drum on its teeth by end A, the steady rest by end
+#   B: face end B to the length; drill 5/16 3.10 deep to meet end A's hole;
+#   the same mouth.
+# - Setup 7, bench: burrs off, the length and bore read; the conditional
 #   ream ops; oil.
 #
 # Route choices (no owner ruling; the coordinator 2026-12-02: within this
@@ -39,10 +46,11 @@
 # the head with the tailstock centre in end A and a V-block behind it, then
 # parted off, over (b) a mandrel in the drilled bore (.3125-.3165: loose);
 # Q2 (a) end B faced and drilled with the drum gripped on its tips over
-# paper and the steady rest on the tips, over (b) a split bushing. Also: a
-# neck behind the drum for the cutter's run-out and the part-off; Z0
-# touched before the tailstock goes on; both bore mouths cut to a 60° seat,
-# Ø.324, both legs inside the title block's .010 chamfer.
+# paper and the steady rest on the tips, over (b) a split bushing (end A
+# likewise, Setup 5). Also: a neck behind the drum for the cutter's run-out
+# and the part-off; Z0 touched before the tailstock goes on; both bore
+# mouths cut to a 60° seat, Ø.324, both legs inside the title block's .010
+# chamfer.
 #
 # Checked with numbers:
 # - The V-block (Setup 3). The cutter, on the operator's side, pushes the
@@ -53,22 +61,28 @@
 #   pitch, the tip land about .9° wide), so the drum may move .0014 / sin 45°
 #   = .0020 into the V before it bears. The V never binds the index and is
 #   not re-set between spaces: a backstop. The drum alone between the jaws
-#   and the centre (the root Ø.614 less the bore as a solid Ø.6035, I =
-#   .0065 in^4, E 14e6 psi, the cut 4.19 from the jaws and 3.04 from the
-#   centre): .00008 in/lb, .0003 at an estimated 3 lb push (12 teeth at
-#   .0010 each, .040 deep in brass); the span over 3 teeth moves .684 x .0003
-#   = .0002 of its .004 band.
+#   and the centre (the root Ø.614, solid until Setup 5, I = .0070 in^4, E
+#   14e6 psi, the cut 4.19 from the jaws and 3.04 from the centre): .00007
+#   in/lb, .0002 at an estimated 3 lb push (12 teeth at .0010 each, .040
+#   deep in brass); the span over 3 teeth moves .58 x .0002 = .0001 of its
+#   .004 band.
+# - The tailstock centre at end A (Setup 3). The cutter's centre ends at X0
+#   (end A), its edge Ø1.75; the space at its deepest (the span at .1591,
+#   the root r .2984 at the tips' .690) puts the cutter's axis 1.173 off the
+#   drum's. The centre's 60° cone in the Ø.20 seat, r .10 + .577 X, comes
+#   closest to the edge where X = .875 sin 30°: .063, over the shop's 1 mm.
 # - The bore. 3.10 deep from each end is 9.9 diameters of the 5/16 drill,
 #   inside the 10-diameter limit. Both holes are drilled with the work
-#   turning on the spindle's axis; end B's axis is set to the tips (.001
-#   TIR, .0005 off), and the tips were turned on end A's seat. The drawing's
-#   bore at its .3125 low limit is a cylinder that passes end to end: Op 280
-#   runs the 5/16 drill's shank through from end B (the meet's step is under
-#   the bore's excess over the shank). MHA-DT-22's bond lands (.3085) clear
-#   .3125 by .002 a side and its journals sit .0004 under D at the mouths.
-# - The steady rest on the tips (Setup 5). Its fingers span several tips
+#   turning on the spindle's axis, each end's tips set true in the steady
+#   rest (.001 TIR, .0005 off); the tips were turned on end A's seat. The
+#   drawing's bore at its .3125 low limit is a cylinder that passes end to
+#   end: Op 300 runs the 5/16 drill's shank through from end B (the meet's
+#   step is under the bore's excess over the shank). MHA-DT-22's bond lands
+#   (.3085) clear .3125 by .002 a side and its journals sit .0004 under D at
+#   the mouths.
+# - The steady rest on the tips (Setups 5 and 6). Its fingers span several tips
 #   (pitch .068 at Ø.69), so they ride the tips, not the spaces; set by
-#   feel with an oil film; Setup 5 runs at 600 rpm (the tips at 109 ft/min)
+#   feel with an oil film; Setups 5 and 6 run at 600 rpm (the tips at 109 ft/min)
 #   for the fingers. A burnish on the tips is cosmetic: the drum meshes on
 #   its flanks, and the tips' band is .690-.694. Paper under the chuck's
 #   jaws keeps them off the tips.
@@ -88,8 +102,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Ends", "End A: faced and drilled first (Setup 1), on the dead centres in Setups 2–4. End B: the parted end, faced to the length and drilled in Setup 5."],
-  ["Bore", "5/16, drilled 3.10 from each end; the holes meet in the middle. MHA-DT-22's traveler measures it and marks its front end (toward that part's head); when its numbers ask for it, the drum comes back for Ops 290–300 (the whole bore) or Ops 290 and 310 (the front end)."],
+  ["Ends", "End A: faced and centre-drilled first (Setup 1), on the centres in Setups 2–4, drilled in Setup 5 after the teeth. End B: the parted end, faced to the length and drilled in Setup 6."],
+  ["Bore", "5/16, drilled 3.10 from each end; the holes meet in the middle. MHA-DT-22's traveler measures it and marks its front end (toward that part's head); when its numbers ask for it, the drum comes back for Ops 310–320 (the whole bore) or Ops 310 and 330 (the front end)."],
 ]
 
 [cad]
@@ -100,7 +114,7 @@ part = "dt-alignment-pinion"
 [parameters]
 quantity = 1
 # The piece (stock_fit: envelope X, Y across, Z the axis): 6.08 drum, 1.08
-# neck, .07 to the jaws, .60 in them, .02 faced off end A, .05 saw.
+# neck, .07 to the jaws, .60 in them, .02 faced off end A: 7.85.
 blank_x_in = 0.75
 blank_y_in = 0.75
 blank_z_in = 7.85
@@ -109,15 +123,20 @@ bar_dia_mm = 19.05
 s1_out_in = 0.6
 s1_out_mm = 15.24
 face_allowance_in = 0.02
-# 5/16 to 3.10 on the quill scale from each end, the lips' corners zeroed on
-# the faced end: 6.20 of full diameter over the 6.07 longest drum, .13 of
-# overlap.
+# Setup 1: end A's seat for the centres of Setups 2-4, cut with the No. 3
+# centre drill to a ring Ø.20: end A stays solid until the teeth are cut, so
+# the centre's 60° cone stands r .10 + .577 X off the axis past end A, not
+# the 5/16 bore's mouth (r .162): Setup 3's cutter then clears it (cam.py,
+# CENTRE_CLEARANCE_MIN_IN). The 5/16 drill removes the seat in Setup 5.
+centre_seat_dia_in = 0.2
+# 5/16 to 3.10 on the quill scale from each end (Setups 5 and 6), the lips'
+# corners zeroed on the end: 6.20 of full diameter over the 6.07 longest
+# drum, .13 of overlap.
 drill_depth_in = 3.1
 drill_depth_mm = 78.74
 # The mouths' 60° seat: the title block's CHAMFER .010 MAX holds both legs,
 # so the 30° cone's axial leg .010 is .010 tan 30° = .0058 a side: Ø.3125 +
-# .0115 = Ø.324. The dead centre bears on that ring under the light
-# turning cuts of Setups 2 and 4.
+# .0115 = Ø.324.
 seat_dia_in = 0.324
 # Setup 2: the stub .60 in the jaws: the jaw fronts 7.23 from end A.
 grip_in = 0.6
@@ -131,13 +150,24 @@ rough_dia_in = 0.702
 od_aim_in = 0.692
 od_nominal_in = 0.694
 neck_feed_out_z_in = 7.06
+# The neck: the AR tool's 30° trailing edge would cut a ramp back into the
+# drum (.061 / tan 30° + its nose, about .13) if it started at the drum's
+# end, so it starts at Z-6.25 and the P1 blade plunges the rest square from
+# the drum's end (its tailstock-side face at these four stations, .0625
+# wide, to Z-6.2625).
+neck_ar_start_z_in = 6.25
+groove_plunge_1_z_in = 6.08
+groove_plunge_2_z_in = 6.13
+groove_plunge_3_z_in = 6.18
+groove_plunge_4_z_in = 6.2
 # Setup 3, the head level; X0 end A. The drum's chuck-side end stands 6.08
 # behind it; the cutter's centre comes in .06 behind that, over the neck.
 # The cutter's edge then stands 7.015 out, .215 short of the jaws at 7.23.
 x_start_in = -6.14
 # The cut ends with the cutter's centre at end A: the space is full depth
-# there, and the tailstock centre's cone (r .157 + .577 X) stays at least
-# .014 inside the cutter's edge.
+# there; the tailstock centre's cone in end A's Ø.20 seat (r .10 + .577 X)
+# stays at least .063 inside the cutter's edge at the deepest the span
+# allows (cam.py checks it).
 x_end_in = 0.0
 # The Z touch: the cutter's centre a cutter radius (.875) past X-.075, so a
 # tooth pointing -X stands over the crest by end A and the arbor's nut
@@ -164,10 +194,11 @@ plunge_feed_in_min = 1.0
 cutter_dia_in = 1.75
 cutter_side_tir_in = 0.001
 cutter_side_tir_mm = 0.0254
-# The span over 3 teeth answers depth by 2 sin 20° = .684 per unit of
-# plunge: the Y shift is 1.46 × its excess over mid-band.
+# The span over 3 teeth answers depth by 2 sin(3 x 180°/32) = .5806 per
+# unit of plunge (the stock-form cutter, dt_alignment_pinion_spec): the Y
+# shift is 1.72 × its excess over mid-band.
 span_mid_in = 0.1611
-span_gain = 1.46
+span_gain = 1.72
 span_stop_space = 4
 # The V-block: 2 in long, its middle at the drum's (X-3.04): the spans to
 # the jaws and to the centre 3.1 and 2.0, under the shop's 4 in.
@@ -179,11 +210,11 @@ head_centre_height_mm = 100.0
 tips_over_axis_mm = 8.8
 arbor_nose_to_cutter_mm = 63.5
 # The deflection screen's beam: from the jaw faces (0; .60 of stub in them)
-# to the centre in end A (7.23 in); the drum's section, the root Ø.614 less
-# the 5/16 bore, as a solid Ø.6035 of the same stiffness; the cut at the
-# drum's middle, 1.15 + 3.04 = 4.19 in from the jaws.
+# to the centre in end A (7.23 in); the drum's section the root Ø.614,
+# solid (the bore is drilled after the teeth); the cut at the drum's
+# middle, 1.15 + 3.04 = 4.19 in from the jaws.
 grip_mm = 15.24
-section_dia_mm = 15.33
+section_dia_mm = 15.6
 teeth_station_mm = 106.4
 cutter_dia_mm = 44.45
 space_width_mm = 0.9
@@ -193,13 +224,14 @@ cutter_feed_mm_min = 101.6
 # Setup 4: the blade's tailstock-side face at the drum's end, 6.08 from A.
 blade_width_in = 0.0625
 core_dia_in = 0.1
-# Setup 5: end A .50 in the jaws over paper; the steady rest's jaws .75
-# from end B; the drum 5.56 out of the jaws.
+# Setup 5: end B .50 in the jaws over paper; the steady rest's jaws .75
+# from end A. Setup 6: end A .50 in the jaws, the steady .75 from end B.
+# The drum 5.56 out of the jaws either way.
 s5_grip_in = 0.5
 s5_out_mm = 141.224
-steady_from_b_in = 0.75
+steady_from_end_in = 0.75
 length_aim_in = 6.06
-# Ops 300-310: MHA-DT-22's numbers (cad/process/dt_pinion_arbor/plan.toml
+# Ops 310-330: MHA-DT-22's numbers (cad/process/dt_pinion_arbor/plan.toml
 # drum_tight_ream_in, drilled_bore_max_in, drum_ream_reach_in,
 # drum_front_ream_depth_in).
 tight_ream_in = 0.313
@@ -307,12 +339,12 @@ ref = "reamers-adjustable-lms-5948"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Lathe: face end A, drill it 5/16, cut its seat"
+title = "Lathe: face end A, cut its centre seat"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the 3/4 in piece, end A {{process.s1_out_in:.2dot}} in out of the jaw fronts (rule), the rest of the piece in the spindle."
-datum = "Z0 (carriage DRO) end A, faced in Op 10. Depths on the tailstock quill scale."
+datum = "Z0 (carriage DRO) end A, faced in Op 10."
 diagram = { file = "diagrams/face-a.svg", alt = "To scale, from above: the 3/4 in piece in the 3-jaw .60 out; the AR tool at end A's rim, fed across to the centre, .02 off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s1_out_mm}}", minimum_diameter_mm = "{{process.bar_dia_mm}}", support = "none" }
 
@@ -333,35 +365,12 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "Spot the centre with the No. 3 centre drill from the tailstock, about Ø.25 across the spot: under the 5/16 drill, so the drill removes it."
+instruction = "The centre seat for Setups 2–4: the No. 3 centre drill from the tailstock into the faced end until its 60° cone cuts a ring Ø{{process.centre_seat_dia_in:.2dot}} across (calipers' jaws over the ring). End A stays solid until Setup 5."
+diagram = { file = "diagrams/centre-a.svg", alt = "To scale, section: the No. 3 centre drill from the tailstock, its 60° cone cutting the ring Ø.20 in end A's faced end." }
 settings = "lathe-centre-c360"
-cut_diameter_mm = 2.778
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "drill"
-drilling = "twist_drill"
-sizing = "other"
-instruction = "Drill 5/16 from the tailstock: zero the quill scale with the lips' corners touching the faced end beside the spot, drill to {{process.drill_depth_in:.2dot}}, clearing the chips every 1/4 in."
-diagram = { file = "diagrams/drill-a.svg", alt = "To scale, from above: the 5/16 drill from the tailstock at the end of its cut in end A, its full diameter 3.10 deep." }
-settings = "lathe-drill-5-16-c360"
-cut_diameter_mm = 7.9375
-hole_depth_mm = "{{process.drill_depth_mm}}"
-peck = { step_mm = 6.35, retract = "full" }
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "centre"
-drilling = "none"
-sizing = "other"
-instruction = "The seat: the No. 6 centre drill from the tailstock into the hole's mouth until its 60° cone cuts a ring Ø{{process.seat_dia_in:.3dot}} across (calipers' jaws over the ring)."
-diagram = { file = "diagrams/seat-a.svg", alt = "To scale, section: the No. 6 centre drill from the tailstock, its 60° cone cutting the ring Ø.324 at end A's mouth." }
-settings = "lathe-centre-c360"
-cut_diameter_mm = 8.382
-inspection = "Ring Ø{{process.seat_dia_in:.3dot}} or less: the cone's legs within the title block's chamfer .010 max. Over: scrap; a new piece."
-gauge_checks = "other"
+cut_diameter_mm = 5.08
+inspection = "Ring Ø.19–.25 (at .25 the centre still clears Setup 3's cutter). Under: in a little more. Over: face end A .03 off (Op 10) and cut it again."
+gauge_checks = [{ gauge = "calipers", band_mm = [4.826, 6.35] }]
 
 [[setups]]
 machine_kind = "lathe"
@@ -371,7 +380,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the far end's stub, {{process.grip_in:.2dot}} in the jaws, end A out: {{process.s2_out_in:.2dot}} in from the jaw fronts (rule). The MT3 dead centre in end A's seat, a dab of {{fluid.centre}} on its point, the quill snug and locked."
-datum = "Z0 (carriage DRO) end A's rim, touched with the AR tool beside the dead centre in Op 50."
+datum = "Z0 (carriage DRO) end A's rim: touched with the AR tool beside the dead centre (Op 30, and again in Op 60), and with the blade's chuck-side face in Op 50."
 diagram = { file = "diagrams/rough.svg", alt = "To scale, from above: the piece between the 3-jaw on its stub and the dead centre in end A; the AR tool at end A's rim, fed toward the chuck, roughing the drum to Ø.702 over 6.08." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.neck_dia_mm}}", support = "tailstock" }
 
@@ -392,8 +401,8 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The neck: from Z-{{process.drum_to_z_in:.2dot}} toward the chuck to Z-{{process.neck_to_z_in:.2dot}}, passes of .030 a side, the last .005, to Ø{{process.neck_dia_in:.2dot}}. Each pass: throw out the power feed at Z-{{process.neck_feed_out_z_in:.2dot}}, the last .10 on the carriage handwheel (the jaws are .07 beyond)."
-diagram = { file = "diagrams/turn.svg", alt = "To scale, from above: the drum turned to Ø.692 over 6.08 from end A, the neck Ø.58 behind it to 7.16; the AR tool at the neck's end, fed toward the chuck." }
+instruction = "The neck: from Z-{{process.neck_ar_start_z_in:.2dot}} toward the chuck to Z-{{process.neck_to_z_in:.2dot}}, passes of .030 a side, the last .005, to Ø{{process.neck_dia_in:.2dot}}; each starts in at Z-{{process.neck_ar_start_z_in:.2dot}}, not at the drum's end (the tool's trailing edge would ramp into the drum). Each pass: throw out the power feed at Z-{{process.neck_feed_out_z_in:.2dot}}, the last .10 on the carriage handwheel (the jaws are .07 beyond)."
+diagram = { file = "diagrams/turn.svg", alt = "To scale, from above: the drum roughed to Ø.702 over 6.08 from end A, the neck Ø.58 from 6.25 to 7.16 and the ramp the tool's trailing edge leaves between; the AR tool at the neck's end, fed toward the chuck." }
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
@@ -403,10 +412,21 @@ gauge_checks = [{ gauge = "calipers", band_mm = [14.478, 14.986] }]
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
+tool = "part"
+drilling = "none"
+sizing = "other"
+instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face on the rim of end A, outside the dead centre, and set the DRO Z to its miked width ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Plunge to Ø{{process.neck_dia_in:.2dot}} with that face at Z-{{process.groove_plunge_1_z_in:.4dot}}, Z-{{process.groove_plunge_2_z_in:.4dot}}, Z-{{process.groove_plunge_3_z_in:.4dot}} and Z-{{process.groove_plunge_4_z_in:.4dot}}: the drum's end square, the ramp gone."
+diagram = { file = "diagrams/groove.svg", alt = "To scale, from above: the P1 blade at its last plunge, Z-6.20, the ramp between the drum's end and the neck removed; the drum's end square at 6.08 from end A." }
+settings = "lathe-part-c360"
+cut_diameter_mm = 17.8308
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish the drum, Z0 to Z-{{process.drum_to_z_in:.2dot}}: skim .25 in at end A .002 over Ø{{process.od_aim_in:.3dot}}, mike it, set the cross slide in by half the difference, and take the pass. Spindle stopped: mike it by end A, at the middle and by the chuck-side end; write the mean as D (Setup 3 reads it)."
+instruction = "Spindle stopped: the AR tool's left side on end A's rim again, DRO Z0 (Op 50 set it for the blade). Finish the drum, Z0 to Z-{{process.drum_to_z_in:.2dot}}: skim .25 in at end A .002 over Ø{{process.od_aim_in:.3dot}}, mike it, set the cross slide in by half the difference, and take the pass. Spindle stopped: mike it by end A, at the middle and by the chuck-side end; write the mean as D (Setup 3 reads it)."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
@@ -420,8 +440,8 @@ uses = ["probe", "dti", "stub-arbor", "feelers", "v-blocks", "blocks-123"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left end, level, its tailstock in line; the 48DP #4 cutter on the 7/8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 32 }
-holding = "The piece's stub in the head's 3-jaw, {{process.grip_in:.2dot}} in the jaws, end A out {{process.s2_out_in:.2dot}} in from the jaw faces (rule). From Op 140: the head's tailstock centre in end A's seat, snug and locked. From Op 160: behind the drum's middle, on the side away from the cutter, a V-block on its side on a 1-2-3 block, a 1/8 parallel and feeler leaves, its V on the tips, strapped to the table. The head's spindle locked for every cut."
-datum = "Program dt-alignment-pinion-01-teeth (`cam:dt_alignment_pinion`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 end A, +X away from the head (Op 110); Z0 the cutter's central plane at the drum's axis (Op 130); Y0 the cutter's tooth tip .004 short of the drum's outside, +Y into the drum (Op 150)."
+holding = "The piece's stub in the head's 3-jaw, {{process.grip_in:.2dot}} in the jaws, end A out {{process.s2_out_in:.2dot}} in from the jaw faces (rule). From Op 130: the head's tailstock centre in end A's seat, snug and locked. From Op 150: behind the drum's middle, on the side away from the cutter, a V-block on its side on a 1-2-3 block, a 1/8 parallel and feeler leaves, its V on the tips, strapped to the table. The head's spindle locked for every cut."
+datum = "Program dt-alignment-pinion-01-teeth (`cam:dt_alignment_pinion`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 end A, +X away from the head (Op 100); Z0 the cutter's central plane at the drum's axis (Op 120); Y0 the cutter's tooth tip .004 short of the drum's outside, +Y into the drum (Op 140)."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-alignment-pinion-01-teeth, to scale. From the front: the head's 3-jaw on the stub, neck and drum, the tailstock centre in end A, the cutter edge on at the axis's height. From above: the cutter on the operator's side at its Y entry over the neck, the V-block and its step clamp behind the drum's middle, the tailstock centre at end A; the feed +X arrowed." }
 envelope = { x_span_mm = 220.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -469,14 +489,14 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0, before the tailstock goes on. Z up clear; `G0 X{{process.x_touch_z_in:.4dot}}`, past end A; jog Y to put the cutter's centre over the axis by eye (within 1/8 in). A tooth turned to point −X stands over the crest by end A. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`. Z up .50; `G91 G0 Y-2.0000`, `G90`: clear of the tailstock."
+instruction = "Z0, before the tailstock goes on. Z up clear; `G0 X{{process.x_touch_z_in:.4dot}}`, past end A; `G0 Y<{{process.probe_radius_mm:in.4dot}} + half of D>` (Op 90's probe Y0): the cutter's centre over the axis. A tooth turned to point −X stands over the crest. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`. Z up .50; `G91 G0 Y-2.0000`, `G90`."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Bolt the head's tailstock to the table in line with the head, its key in the centre T-slot. Lever indicator on its base, on the drum's top by end A, set to zero. Wind the tailstock's centre into end A's seat with a dab of {{fluid.centre}}, snug, and lock it."
+instruction = "Bolt the head's tailstock to the table in line with the head, its key in the centre T-slot, placed so its centre stands .90 or more out of its body when seated (rule): the cutter's edge reaches .875 past end A. Lever indicator on its base, on the drum's top by end A, set to zero. Wind the tailstock's centre into end A's seat with a dab of {{fluid.centre}}, snug, and lock it."
 inspection = "The indicator moved .001 or less (25 divisions): the centre found the drum where it stood. Over: slacken the tailstock's bolts, let its centre find the seat, tighten; read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
@@ -500,7 +520,7 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "Run dt-alignment-pinion-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass, in by Y over the neck at the drum's chuck-side end and fed +X to end A. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 3 teeth between the four spaces, rocked for the least reading: W."
-inspection = "W {{cad.tips_span_min_in:.4dot}}–{{cad.tips_span_max_in:.4dot}}: carry on round to space 32. Over (the shallow first run): Op 180. Under: the teeth are thin; scrap, a new piece from Setup 1."
+inspection = "W {{cad.tips_span_min_in:.4dot}}–{{cad.tips_span_max_in:.4dot}}: carry on round to space 32. Over (the shallow first run): Op 170. Under: the teeth are thin; scrap, a new piece from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tips_span_band_mm}}" }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 16-hole circle with the sector arms taking in 5 holes: one full turn of the crank, then the pin moves from the first arm's hole to the second's, 4 hole spaces; then the arms are swung on." }
 fluid = "mill_hss"
@@ -512,7 +532,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over {{cad.tips_span_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as Op 170 for {{process.span_stop_space:g}} more spaces and read W over 3 of the new teeth: in band, carry on round past space 32 and again through every space cut before this correction (the tally shows them; the plate comes back to the same holes). Still over: this op again."
+instruction = "If W is over {{cad.tips_span_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as Op 160 for {{process.span_stop_space:g}} more spaces and read W over 3 of the new teeth: in band, carry on round past space 32 and again through every space cut before this correction (the tally shows them; the plate comes back to the same holes). Still over: this op again."
 
 [[setups.operations]]
 instruction = "After the last space, the spindle stopped and the cutter clear: the V-block off, the tailstock's centre wound back, the piece out of the head's chuck."
@@ -522,12 +542,12 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe, on the dead centre: part the drum off at its end"
-uses = ["dead-centre", "hacksaw"]
+uses = ["dead-centre", "hacksaw", "feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the stub, {{process.grip_in:.2dot}} in the jaws, as Setup 2; the MT3 dead centre in end A's seat, snug and locked."
-datum = "No DRO zero: the blade is set by a leaf on the drum's end (Op 200)."
+datum = "No DRO zero: the blade is set by a leaf on the drum's end (Op 190)."
 diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the piece between the 3-jaw and the dead centre; the P1 blade in the neck, its tailstock-side face at the drum's end, plunged to a Ø.10 core." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.neck_dia_mm}}", support = "tailstock" }
 
@@ -552,13 +572,61 @@ diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the piece be
 
 [[setups]]
 machine_kind = "lathe"
-title = "Lathe, the drum on its teeth and the steady rest: face end B, drill it"
-uses = ["steady", "surface-plate", "blocks-123", "file"]
+title = "Lathe, the drum on its teeth by end B and the steady rest: drill end A"
+uses = ["steady", "file"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw, steady rest"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the tooth tips at end A over a strip of paper, end A {{process.s5_grip_in:.2dot}} in the jaws, snug only. The steady rest on the bed, its three jaws on the tips {{process.steady_from_b_in:.2dot}} from end B, set by feel with a film of {{fluid.finish}}."
-datum = "Z0 (carriage DRO) end B, touched with the AR tool in Op 230. The length is read out of the chuck on the surface plate."
+holding = "3-jaw on the tooth tips at end B over a strip of paper, end B {{process.s5_grip_in:.2dot}} in the jaws, snug only. The steady rest on the bed, its three jaws on the tips {{process.steady_from_end_in:.2dot}} from end A, set by feel with a film of {{fluid.finish}}."
+datum = "Depths on the tailstock quill scale from end A's face (Setup 1's)."
+diagram = { file = "diagrams/hold-a.svg", alt = "To scale, from above, the drum drawn short: end B .50 in the 3-jaw on its tips over paper; the steady rest's jaws on the tips .75 from end A; end A's Ø.20 seat." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.tips_dia_mm}}", stock_diameter_mm = "{{cad.tips_dia_mm}}", stickout_mm = "{{process.s5_out_mm}}", minimum_diameter_mm = "{{cad.tips_dia_mm}}", support = "steady_rest" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "dti"
+drilling = "none"
+sizing = "other"
+instruction = "Before chucking: the smooth file takes the parting nub off end B flush with its parted face. Chuck it and set the steady rest as Holding. Lever indicator on the tips between the steady and end A; turn the spindle by hand a tooth at a time, reading each tip at its crest; set the steady's jaws until they read alike."
+inspection = "Highest to lowest tip {{process.tir_in:.3dot}} or less (25 divisions). Over: the steady's jaws again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "drill"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Drill 5/16 from the tailstock into end A's centre seat: zero the quill scale with the lips' corners touching end A's face beside the seat, drill to {{process.drill_depth_in:.2dot}}, clearing the chips every 1/4 in. The drill takes the seat out."
+diagram = { file = "diagrams/drill-a.svg", alt = "To scale, section: the drum in the jaws by end B and the steady rest by end A; the 5/16 drill from end A at 3.10." }
+settings = "lathe-drill-5-16-c360-steady"
+cut_diameter_mm = 7.9375
+hole_depth_mm = "{{process.drill_depth_mm}}"
+peck = { step_mm = 6.35, retract = "full" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "centre"
+drilling = "none"
+sizing = "other"
+instruction = "End A's mouth: the No. 6 centre drill from the tailstock into it until its 60° cone cuts a ring Ø{{process.seat_dia_in:.3dot}} across (calipers' jaws over the ring)."
+diagram = { file = "diagrams/seat-a.svg", alt = "To scale, section: the No. 6 centre drill from the tailstock, its 60° cone cutting the ring Ø.324 at end A's mouth, the steady rest's jaws by it." }
+settings = "lathe-centre-c360-steady"
+cut_diameter_mm = 8.382
+inspection = "Ring Ø{{process.seat_dia_in:.3dot}} or less: the cone's legs within the title block's chamfer .010 max. Over: scrap; a new piece."
+gauge_checks = "other"
+
+[[setups]]
+machine_kind = "lathe"
+title = "Lathe, the drum on its teeth by end A and the steady rest: face end B, drill it"
+uses = ["steady", "surface-plate", "blocks-123"]
+machine = "PM-1127VF-LB lathe / 6 in 3-jaw, steady rest"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "3-jaw on the tooth tips at end A over a strip of paper, end A {{process.s5_grip_in:.2dot}} in the jaws, snug only. The steady rest on the bed, its three jaws on the tips {{process.steady_from_end_in:.2dot}} from end B, set by feel with a film of {{fluid.finish}}."
+datum = "Z0 (carriage DRO) end B, touched with the AR tool in Op 250. The length is read out of the chuck on the surface plate."
 diagram = { file = "diagrams/face-b.svg", alt = "To scale, from above: the drum in the 3-jaw on its teeth at end A over paper, the steady rest's jaws on the tips .75 from end B; the AR tool facing end B." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.tips_dia_mm}}", stock_diameter_mm = "{{cad.tips_dia_mm}}", stickout_mm = "{{process.s5_out_mm}}", minimum_diameter_mm = "{{cad.tips_dia_mm}}", support = "steady_rest" }
 
@@ -568,7 +636,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Before chucking: the smooth file takes the parting nub off end B flush with its parted face; stand the drum on end A on the surface plate against a 1-2-3 block and read end B with the height gauge: L. Chuck it and set the steady rest as Holding. Lever indicator on the tips between the steady and end B; turn the spindle by hand a tooth at a time, reading each tip at its crest; set the steady's jaws until they read alike."
+instruction = "Before chucking: stand the drum on end A on the surface plate against a 1-2-3 block and read end B with the height gauge: L. Chuck it and set the steady rest as Holding. Lever indicator on the tips between the steady and end B; turn the spindle by hand a tooth at a time, reading each tip at its crest; set the steady's jaws until they read alike."
 inspection = "Highest to lowest tip {{process.tir_in:.3dot}} or less (25 divisions). Over: the steady's jaws again."
 gauge_checks = [{ gauge = "height-gauge", band_mm = [150.0, 160.0] }, { gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
@@ -624,7 +692,7 @@ machine_kind = "other"
 title = "Bench: burrs off, length and bore, the conditional reams, oil"
 uses = ["telescoping", "surface-plate", "blocks-123", "soft-jaws"]
 machine = "Bench"
-holding = "In the hand; the bench vise's soft jaws for Ops 300 and 310."
+holding = "In the hand; the bench vise's soft jaws for Ops 320 and 330."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -640,7 +708,7 @@ instruction = "The cutter's burrs off the tooth ends at both ends: the smooth fi
 
 [[setups.operations]]
 instruction = "Length: on the surface plate against the 1-2-3 block, the height gauge on end B. Bore: the telescoping gauge in each mouth, two places 90° apart, read on the micrometer; then the 5/16 drill, shank first, pushed by hand from end B toward end A."
-inspection = "Length {{cad.front_end_length_min_in:.2dot}}–{{cad.front_end_length_max_in:.2dot}}; bore Ø{{cad.bore_dia_min_in:.4dot}}–{{cad.bore_dia_max_in:.4dot}} at both ends; the shank passes end to end. Over {{cad.front_end_length_max_in:.2dot}}: Ops 220–230 again (a new L; face to Z−<L − {{process.length_aim_in:.2dot}}>), Ops 260–270, then this op. Short, the shank stops at the meet, or the bore over {{cad.bore_dia_max_in:.4dot}}: scrap; a new piece. Bore under {{cad.bore_dia_min_in:.4dot}}: Ops 290–300."
+inspection = "Length {{cad.front_end_length_min_in:.2dot}}–{{cad.front_end_length_max_in:.2dot}}; bore Ø{{cad.bore_dia_min_in:.4dot}}–{{cad.bore_dia_max_in:.4dot}} at both ends; the shank passes end to end. Over {{cad.front_end_length_max_in:.2dot}}: Ops 240–250 again (a new L; face to Z−<L − {{process.length_aim_in:.2dot}}>), Ops 280–290, then this op. Short, the shank stops at the meet, or the bore over {{cad.bore_dia_max_in:.4dot}}: scrap; a new piece. Bore under {{cad.bore_dia_min_in:.4dot}}: Ops 310–320."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.front_end_length_band_mm}}" }, { gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -648,14 +716,14 @@ speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "If Op 280 reads the bore under {{cad.bore_dia_min_in:.4dot}}, or MHA-DT-22's traveler (Setup 7) sends the drum back: the set's reamer whose range takes in the size, set over its blades at their middle (micrometer; tail nut slack, nose nut in to grow it) to {{process.tight_ream_in:.4dot}}, or to the size that traveler writes; never past {{process.ream_max_in:.4dot}}, the drawing's top. Calipers along a blade: T, its tapered lead, from the nose to where the blade stops rising."
+instruction = "If Op 300 reads the bore under {{cad.bore_dia_min_in:.4dot}}, or MHA-DT-22's traveler (Setup 7 or 8) sends the drum back: the set's reamer whose range takes in the size, set over its blades at their middle (micrometer; tail nut slack, nose nut in to grow it) to {{process.tight_ream_in:.4dot}}, or to the size that traveler writes; never past {{process.ream_max_in:.4dot}}, the drawing's top. Calipers along a blade: T, its tapered lead, from the nose to where the blade stops rising."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "If Op 280 or that traveler asks for the whole bore: the drum on its tips in the soft jaws' horizontal V-groove, snug; a felt-pen ring round the reamer <{{process.ream_reach_in:.2dot}} + T> from its nose. A tap wrench on its square: clockwise only into end B until the ring meets the mouth, out still turning clockwise; the same from end A."
+instruction = "If Op 300 or that traveler asks for the whole bore: the drum on its tips in the soft jaws' horizontal V-groove, snug; a felt-pen ring round the reamer <{{process.ream_reach_in:.2dot}} + T> from its nose. A tap wrench on its square: clockwise only into end B until the ring meets the mouth, out still turning clockwise; the same from end A."
 diagram = { file = "diagrams/ream.svg", alt = "To scale, from above: the drum in the bench vise's prism soft jaws; the adjustable reamer in the T-handle tap wrench entering end B by hand." }
 inspection = "Telescoping gauge in each mouth, two places 90° apart, miked: each at least the size set, at most {{process.ream_max_in:.4dot}}; the drill's shank passes. Under: grow the reamer .0005; this op again. Over {{process.ream_max_in:.4dot}}: scrap; a new piece."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
@@ -667,7 +735,7 @@ speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "If that traveler asks for the marked front end alone: the drum in the soft jaws as Op 300; a felt-pen ring round the reamer <{{process.front_ream_depth_in:.2dot}} + T> from its nose. A tap wrench on its square: clockwise only into the marked end until the ring meets the mouth, out still turning clockwise."
+instruction = "If that traveler asks for the marked front end alone: the drum in the soft jaws as Op 320; a felt-pen ring round the reamer <{{process.front_ream_depth_in:.2dot}} + T> from its nose. A tap wrench on its square: clockwise only into the marked end until the ring meets the mouth, out still turning clockwise."
 inspection = "Telescoping gauge in the marked mouth, two places 90° apart, miked: each at least the size set, at most {{process.ream_max_in:.4dot}}. Under: grow the reamer .0005; this op again. Over {{process.ream_max_in:.4dot}}: scrap; a new piece."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 fluid = "ream"

@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 70 px/in: the piece between the 3-jaw (schematic) on its stub and the MT3 dead centre (schematic) in end A; the P1 blade (1/16 wide, to scale, drawn short of its holder) from the cross-slide side in the neck, its tailstock-side face at the drum's end 6.08 from end A, plunged to a Ø.10 core; the cut on the far side shown removed. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="20" y="22">Setup 4, Op 200: the P1 blade parts the drum off at its end (to scale, 70 px/in)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 190: the P1 blade parts the drum off at its end (to scale, 70 px/in)</text>
   <line class="centre-line" x1="20" y1="150" x2="750" y2="150"/>
   <rect class="fixture-vise" x="25.9" y="60" width="34" height="180"/>
   <rect class="clamp" x="59.9" y="93.75" width="44" height="30"/>
   <rect class="clamp" x="59.9" y="176.25" width="44" height="30"/>
   <text class="label-on-clamp" x="63.9" y="194.25">3-jaw</text>
   <path class="part-kept" d="M610 125.78L184.4 125.78L184.4 129.7L108.8 129.7L108.8 123.75L61.9 123.75L61.9 176.25L108.8 176.25L108.8 170.3L184.4 170.3L184.4 174.22L610 174.22Z"/>
-  <path class="clamp" d="M589.99 150L652 125.5L722 125.5L722 174.5L652 174.5Z"/>
+  <path class="clamp" d="M597.9 150L640.3 125.5L722 125.5L722 174.5L640.3 174.5Z"/>
   <rect class="part-removed" x="180.02" y="129.7" width="4.38" height="16.8"/>
   <rect class="cutter" x="180.02" y="153.5" width="4.38" height="100"/>
   <line class="arrow" x1="200.4" y1="280" x2="200.4" y2="240"/>

@@ -114,6 +114,12 @@ def test_a_move_off_the_cutters_plane_is_caught(context, tmp_path) -> None:
         ("rough_plunge_in", 0.045),
         ("y_clear_in", 0.01),
         ("cutter_rpm", 200),
+        # A centre in a seat as wide as the bore's mouth, or the cut run past
+        # end A, brings the cutter's edge onto the tailstock centre's cone.
+        ("centre_seat_dia_in", 0.324),
+        ("x_end_in", 0.05),
+        # The span correction's gain is the stock-form cutter's, not 2 sin 20°.
+        ("span_gain", 1.46),
     ],
 )
 def test_context_refuses_a_plan_number_off_the_drawing(key, value) -> None:
@@ -139,11 +145,16 @@ def test_the_lengths_are_the_drawings() -> None:
     assert P["length_aim_in"] < P["drum_to_z_in"] < P["neck_to_z_in"] < P["s2_out_in"]
     assert P["s2_out_in"] - P["neck_to_z_in"] > 0
     assert P["blank_z_in"] >= P["s2_out_in"] + P["grip_in"] + P["face_allowance_in"]
-    # The two drillings meet: each 3.05 deep from its end, the length shorter
+    # The two drillings meet: each 3.10 deep from its end, the length shorter
     # than their sum.
     assert 2 * P["drill_depth_in"] - F["front_end"]["length"][1] / IN >= 0.1
     assert P["drill_depth_in"] / 0.3125 <= 10.0
-    assert P["s1_out_in"] < P["drill_depth_in"]
+    # The P1 plunges square the drum's end and reach the AR tool's start, each
+    # overlapping the last.
+    plunges = [P[f"groove_plunge_{i}_z_in"] for i in range(1, 5)]
+    assert plunges[0] == P["drum_to_z_in"]
+    assert all(0 < b - a < P["blade_width_in"] for a, b in zip(plunges, plunges[1:]))
+    assert plunges[-1] + P["blade_width_in"] > P["neck_ar_start_z_in"]
     # The tips' aim inside the drawing's band; the neck inside the root.
     tlo, thi = (v / IN for v in TIPS["dia"])
     assert tlo <= P["od_aim_in"] <= thi

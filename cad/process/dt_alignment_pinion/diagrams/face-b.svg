@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 100 px/in, the drum broken (drawn short between the jaws and the steady): end A .50 in the 3-jaw (schematic) over paper, end B with the steady rest's jaws (schematic) .75 from it; the AR tool facing end B (.02 removed). -->
   <rect class="paper" x="0" y="0" width="760" height="310"/>
-  <text class="title" x="20" y="22">Setup 5, Op 230: the AR tool faces end B by the steady rest (to scale, 100 px/in; drum drawn short)</text>
+  <text class="title" x="20" y="22">Setup 6, Op 250: the AR tool faces end B by the steady rest (to scale, 100 px/in; drum drawn short)</text>
   <line class="centre-line" x1="20" y1="160" x2="750" y2="160"/>
   <rect class="fixture-vise" x="76" y="60" width="34" height="200"/>
   <rect class="clamp" x="110" y="87.4" width="50" height="36"/>

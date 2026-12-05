@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
   <!-- Hand picture, section through the axis, to scale at 80 px/in: the drum in the 3-jaw (schematic) by end A and in the steady rest's jaws (schematic) by end B; end A's 5/16 hole 3.10 deep; the 5/16 drill from end B at 3.10, its point through into end A's hole. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="20" y="22">Setup 5, Op 250: the 5/16 drill from end B meets end A's hole (to scale, 80 px/in)</text>
+  <text class="title" x="20" y="22">Setup 6, Op 270: the 5/16 drill from end B meets end A's hole (to scale, 80 px/in)</text>
   <line class="centre-line" x1="20" y1="160" x2="750" y2="160"/>
   <rect class="fixture-vise" x="26" y="70" width="34" height="180"/>
   <rect class="clamp" x="60" y="100.32" width="40" height="30"/>

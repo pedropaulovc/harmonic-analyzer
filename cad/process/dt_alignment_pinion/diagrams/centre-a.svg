@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, section through the axis, to scale at 200 px/in, the piece drawn short: end A of the 3/4 in piece, solid; the No. 3 centre drill (7/64 pilot 7/64 long with its 118° point, 60° cone, 1/4 body, drawn short to a break line) from the tailstock, its cone cutting the ring Ø.20 in the faced end. -->
+  <rect class="paper" x="0" y="0" width="760" height="350"/>
+  <text class="title" x="20" y="22">Setup 1, Op 20: the No. 3 centre drill cuts end A's Ø.20 centre seat (to scale, 200 px/in)</text>
+  <line class="centre-line" x1="20" y1="170" x2="740" y2="170"/>
+  <path class="section" d="M60 95L520 95L520 150L504.3 159.06L482.4 159.06L475.8 170L482.4 180.94L504.3 180.94L520 190L520 245L60 245Z"/>
+  <path class="cutter" d="M475.8 170L482.4 159.06L504.3 159.06L520 150L528.66 145L720 145L730 157.5L720 170L730 182.5L720 195L528.66 195L520 190L504.3 180.94L482.4 180.94Z"/>
+  <line class="arrow" x1="700" y1="124" x2="630" y2="124"/>
+  <text class="label" x="560" y="330">No. 3 centre drill, from the tailstock</text>
+  <line class="leader" x1="640" y1="316" x2="640" y2="195"/>
+  <circle class="leader-dot" cx="640" cy="195" r="2"/>
+  <text class="label" x="250" y="330">ring Ø{{process.centre_seat_dia_in:.2dot}} across the 60° cone</text>
+  <line class="leader" x1="519" y1="316" x2="519" y2="190.5"/>
+  <circle class="leader-dot" cx="519" cy="190.5" r="2"/>
+  <text class="label" x="60" y="46">end A of the piece, solid (section)</text>
+  <line class="leader" x1="160" y1="52" x2="160" y2="120"/>
+  <circle class="leader-dot" cx="160" cy="120" r="2"/>
+</svg>

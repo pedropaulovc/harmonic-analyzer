@@ -33,6 +33,7 @@ pass, then the finish pass at the drawing's plunge.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 STEM = "dt_alignment_pinion"
@@ -53,6 +54,9 @@ PLAN_TOL_IN = 0.0001
 STOCK_MARGIN_MM = 5.0
 # The cutter's edge stays this far from the head's jaws at its Y entry.
 JAW_CLEARANCE_MIN_IN = 0.1
+# The cutter's edge stays this far from the head's tailstock centre at end A
+# (cad/config/shop-equipment/cnc.toml jaw_clearance_min_mm, 1 mm).
+CENTRE_CLEARANCE_MIN_IN = 1.0 / IN
 
 
 def _r(value: float) -> float:
@@ -100,6 +104,25 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         raise ValueError(f"plan drum_to_z_in {p['drum_to_z_in']}: the drum is {drum_in:.3f} long plus end B's facing")
     if not (p["x_start_in"] < -p["drum_to_z_in"] and p["x_end_in"] >= 0.0):
         raise ValueError("the cutter's centre must start behind the drum and end at end A or past it")
+    # The head's tailstock centre in end A's seat: its 60° cone stands
+    # r_seat + tan 30° (X - x_end) off the axis past end A. The cutter's edge
+    # at its deepest (the span at the drawing's low limit, the tips at
+    # theirs) comes closest where X - x_end = R sin 30°, the cone's normal.
+    span_lo, span_hi = (float(v) / IN for v in tips["span"])
+    # The span over k teeth moves 2 sin(k pi / z) per unit of plunge (the
+    # stock-form cutter, dt_alignment_pinion_spec); Op 170's gain is its
+    # inverse.
+    sensitivity = 2.0 * math.sin(math.pi * int(tips["span_teeth"]) / teeth)
+    if abs(p["span_gain"] - 1.0 / sensitivity) > 0.005:
+        raise ValueError(f"plan span_gain {p['span_gain']} is not 1 / {sensitivity:.4f}")
+    deepest_in = p["plunge_in"] + (span_hi - span_lo) / sensitivity
+    axis_off_in = float(tips["dia"][0]) / IN / 2 - deepest_in + p["cutter_dia_in"] / 2
+    centre_gap_in = (
+        axis_off_in - p["centre_seat_dia_in"] / 2 - math.hypot(1.0, math.tan(math.radians(30.0))) * p["cutter_dia_in"] / 2
+        - math.tan(math.radians(30.0)) * p["x_end_in"]
+    )
+    if p["x_end_in"] > 0.0 or centre_gap_in < CENTRE_CLEARANCE_MIN_IN:
+        raise ValueError(f"the cutter's edge comes {centre_gap_in:.4f} in from the tailstock centre's cone in end A")
     root_r_in = p["od_nominal_in"] / 2 - p["plunge_in"]
     if p["neck_dia_in"] / 2 > root_r_in - 0.005:
         raise ValueError("the neck stands proud of the root: the cutter would cut it")
@@ -134,7 +157,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # from the operator's side, Z up.
     frame = {"origin": [0.0, 0.0, 0.0], "axes": [[0.0, 0.0, -1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]]}
     r = float(tips["dia"][1]) / 2 + STOCK_MARGIN_MM
-    stock = ((-r, r), (-r, r), (-r, drum_in * IN + STOCK_MARGIN_MM))
+    stock = ((-drum_in * IN - STOCK_MARGIN_MM, STOCK_MARGIN_MM), (-r, r), (-r, r))
     name = PROGRAMS[0][0]
     expect: list[list[Any]] = [
         [name, "tool_changes", {"z_top": 0.0, "tools": [], "loads_first": False}],
