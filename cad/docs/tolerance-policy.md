@@ -749,8 +749,9 @@ check register; one that cannot give the three answers is removed, not kept beca
   View G's actual-edge boss-top/coefficient-top location is
   **9.525−3.50 = 6.025 mm**, printed **.24** under the `.XX` ±.01 in band.
   The **19.05 mm** boss and **7.00 mm** web remain centered on Y=0; the web
-  shares the coefficient plate's top and bottom faces. VIEW F retains its
-  native theoretical-vertex-to-top dimension, **1.634 mm**, printed **.06**.
+  shares the coefficient plate's top and bottom faces. VIEW F prints the
+  plate's **.28 CENTRED ON Ø1.00 AXIS** and each seated knife ridge's
+  theoretical sharp **1.634 mm** above datum C, printed **2X .064** (`.XXX`).
   The existing sheet-2 isometric shows the
   underside rear-bottom-right **(+X,−Y,−Z)** at **1:4**, keeping six views.
   The gooseneck end plug (MHA-SM-05) remains Ø.500 to retain the counter's double loop.

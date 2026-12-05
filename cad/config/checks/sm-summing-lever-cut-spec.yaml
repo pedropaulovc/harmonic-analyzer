@@ -1,37 +1,44 @@
 # What fails past each numeric check sm_summing_lever_cut_spec asserts
 # (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
-# Every check reads the printed limits: slot .44, lengths 1.21 and 1.00, floor
-# .22 and cylinder Ø1.00 at the title block's .XX; vertex height .404 and the
-# ridge's .064 above C at its .XXX; the shank is the slot as measured less the
-# bond's .001-.002 (note 2).
+# Every check reads the printed limits: slot .44, lengths 1.22 and 1.00, the
+# plate's .28 CENTRED ON Ø1.00 AXIS (each face .14 from the axis) and cylinder
+# Ø1.00 at the title block's .XX; vertex height .404 and the ridge's .064
+# above C at its .XXX; the shank is the slot as measured less the bond's
+# .001-.002 (note 2).
 checks:
   - id: C-01
     check: "SLOT_SIDE_WALL"
     kind: wall
     reason: "iron beside each slot falls under the wall target"
-    source: "the module computes it: the smallest cylinder (Ø.99) at the deepest floor (.23) less half the widest slot (.45): .213 in against the .080 target (sm_summing_lever_spec.WALL_TARGET_MM, rules 17 and 20)"
+    source: "the module computes it: the smallest cylinder (Ø.99) at the deepest floor of note 2's reference aim (.240, KNIFE_SLOT_FLOOR_DEPTH_REF) less half the widest slot (.45): .208 in against the .080 target (sm_summing_lever_spec.WALL_TARGET_MM, rules 17 and 20); nominal .23"
     basis: worst_case
   - id: C-02
     check: "SLOT_FLOOR_WALL"
     kind: wall
     reason: "iron under each slot floor falls under the wall target"
-    source: "the module computes it: the smallest cylinder radius (.495) less the deepest floor (.23): .265 in against the .080 target (rules 17 and 20)"
+    source: "the module computes it: the smallest cylinder radius (.495) less the deepest floor of the reference aim (.240): .255 in against the .080 target (rules 17 and 20); nominal .28"
     basis: worst_case
   - id: C-03
-    check: "SHANK_ABOVE_RIDGE_MIN"
+    check: "HEX_INSIDE_BAR_MIN"
     kind: gap
-    reason: "hexagon runs past the shank's square; stub not whole"
-    source: "the module computes it on the insert's own axis, so the floor and datum C drop out: half the smallest shank (.428) less half the tallest vertex height (.409) leaves the shank's top .0095 in above the ridge on every seated insert, and the widest shoulder (.161, KNIFE_SHOULDER_X_MAX) stands inside the shank's .214 half-width. Codjiflo #4123 round 1 compared the shank's top with the ridge across inserts; the margin is per insert"
+    reason: "hexagon runs past the bar; stub not whole"
+    source: "the module computes it: note 2 centres the hex on the .500 bar, so its tallest vertex (half of .409) and widest shoulder (.161, KNIFE_SHOULDER_X_MAX, at a quarter of .409) stand inside the bar's .250 radius by .0455 in at least. Codjiflo #4123 round 4: the hex's place on the shank was unprinted"
     basis: worst_case
   - id: C-04
     check: "PLATE_TOP_Y_LIMITS"
     kind: trace
     reason: "spring anchors and receivers shift against the knife line"
-    source: "the module computes it: the floor (.21-.23 below the axis), half the shank (.214-.2245), half the vertex height (.1995-.2045), less the ridge above C (.059-.069), put datum C .1145-.1600 above the pivot axis (model .1378); sm_summing_lever_profile.PLATE_TOP_Y_ALLOWANCE charges that span to the receiver pilot walls, worst 3.75 mm against the 2.03 mm floor. Ridge above C high or low by d moves the 19 channel-spring anchors and the MHA-MG-01 receivers, all on C, d against the knife line: the channel springs hang plumb (spring_force_model: direction x 5e-6), so their arms move 5e-6 d; wire 1's arm moves .27 d (error_budget.wire_moment_arm: .034 mm of 166.9 at d = .005, .02%), a common gain the clamp-radius calibration takes up. Nothing binds inside the title block's .XXX, so .064 prints at it (no tight band, no necessity entry)"
+    source: "the module computes it: VIEW F's .28 CENTRED ON Ø1.00 AXIS puts datum C .13-.15 above the pivot axis (model .1378); sm_summing_lever_profile.PLATE_TOP_Y_ALLOWANCE charges that span to the receiver pilot walls, worst 3.79 mm against the 2.03 mm floor. The floor is cut so each seated ridge lands in VIEW F's .064 above C: half the shank (.214-.2245) and half the vertex height (.1995-.2045), less C above the axis and the ridge above C (.059-.069), give note 2's .19-.24 reference aim (KNIFE_SLOT_FLOOR_DEPTH_REF, .1945-.2400). Ridge above C high or low by d moves the 19 channel-spring anchors and the MHA-MG-01 receivers, all on C, d against the knife line: the channel springs hang plumb (spring_force_model: direction x 5e-6), so their arms move 5e-6 d; wire 1's arm moves .27 d (error_budget.wire_moment_arm: .034 mm of 166.9 at d = .005, .02%), a common gain the clamp-radius calibration takes up. Nothing binds inside the title block's .XXX, so .064 prints at it (no tight band, no necessity entry)"
     basis: worst_case
   - id: C-05
-    check: "the shank must stop clear of the slot's cutter corners"
+    check: "KNIFE_SLOT_CORNER_SPARE"
     kind: gap
     reason: "shank corners ride into the slot's R.19 cutter corners"
-    source: "the module computes it: the shortest slot (1.20) less the longest shank (1.01) leaves .19 in, the corners' largest radius (KNIFE_SLOT_END_R_MAX, R.19 MAX); Codjiflo #4123 rounds 1 and 2"
+    source: "the module computes it: the shortest slot (1.21) less the longest shank (1.01) leaves .20 in, the corners' largest radius (KNIFE_SLOT_END_R_MAX, R.19 MAX) with .010 to spare; Codjiflo #4123 rounds 1, 2 and 4"
+    basis: worst_case
+  - id: C-06
+    check: "the modelled floor must lie inside its reference aim"
+    kind: trace
+    reason: "model's floor disagrees with note 2's printed aim"
+    source: "the module computes it: the modelled floor (.21875, half the .4375 slot below the axis) lies inside note 2's .1945-.2400 reference aim (KNIFE_SLOT_FLOOR_DEPTH_REF)"
     basis: worst_case

@@ -21,11 +21,9 @@ import sm_summing_lever_spec as spec
 
 Point = tuple[float, float]
 
-# PlateProfile.PlateTopY independently drives CoefficientTopY. Nominal centring
-# does not halve the shop's face-location allowance: the printed chain through
-# each seated knife insert locates the actual face from the pivot axis (the
-# .22 floor, the shank, half the .404 vertex height, less the ridge's .064
-# above C; sm_summing_lever_cut_spec.PLATE_TOP_Y_LIMITS). Charge its excursion.
+# PlateProfile.PlateTopY independently drives CoefficientTopY. VIEW F's .28
+# CENTRED ON Ø1.00 AXIS locates each face .14 from the pivot axis at the .XX
+# row (sm_summing_lever_cut_spec.PLATE_TOP_Y_LIMITS). Charge its excursion.
 PLATE_TOP_Y_ALLOWANCE = max(
     cut.PLATE_TOP_Y_LIMITS[1] - spec.COEFFICIENT_TOP_Y,
     spec.COEFFICIENT_TOP_Y - cut.PLATE_TOP_Y_LIMITS[0],

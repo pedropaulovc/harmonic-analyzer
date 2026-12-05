@@ -136,11 +136,13 @@ from sm_summing_lever_cut_spec import (
     KNIFE_SHANK_TOP_Y,
     KNIFE_SLOT_END_R_MAX,
     KNIFE_SLOT_ENDS,
+    KNIFE_SLOT_FLOOR_DEPTH_REF,
     KNIFE_SLOT_FLOOR_Y,
     KNIFE_SLOT_L,
     KNIFE_SLOT_W,
     MILLED_CORNER_COUNT,
     MILLED_CORNER_R,
+    PLATE_TOP_Y_LIMITS,
     RIDGE_ABOVE_C,
 )
 from sm_summing_lever_spec import (
@@ -243,9 +245,7 @@ DETAIL_LABEL_XY = (0.115, 0.071)
 # Target (400, 170) mm, right of ReceiverX0 and below its Y173 mm underline;
 # SetLabelPosition leaves the source circle and datum A unchanged.
 DETAIL_LETTER_OFFSET = (0.085, 0.020)
-# Detail D also prints the slots' floor from the hidden KnifeSlotFloorReference
-# (build_sm_summing_lever._knife_slot_floor_reference).
-KNIFE_SKETCHES = ("KnifeEnvelopeReference", "KnifeSlotFloorReference")
+KNIFE_SKETCHES = ("KnifeEnvelopeReference",)
 # The +Z knife-insert slot at 2:1 in sheet 1's open upper-left field, cut
 # from the plan: a 20 mm model fence (10 mm on the 1:2 plan) from the slot's
 # inner end to the start of the stub. Its sizes come from the hidden
@@ -396,8 +396,8 @@ requirement(
     precision={"length": _places("CoefficientsPlate", "PlateLength")},
 )
 # The coefficient plate: its free edge 1.75 from the pivot axis (TOP_KEEP
-# "PlateWidth"), its top face datum C and its .28 thickness (VIEW F,
-# BACK_KEEP "PlateThickness").
+# "PlateWidth"), its top face datum C and its .28 thickness CENTRED ON PIVOT
+# AXIS (VIEW F, BACK_KEEP "PlateThickness"), so C stands .14 above the axis.
 requirement(
     "plate_edge",
     kind="face",
@@ -415,11 +415,18 @@ requirement(
     "plate_top",
     kind="face",
     faces=(PlanarFace(_Y, COEFFICIENT_TOP_Y, contains_x_mm=30.0, contains_z_mm=_BAY_Z),),
-    requirements=("plane",),
+    requirements=("plane", "above_axis"),
     fields={
         "plane": (_plane("y", COEFFICIENT_TOP_Y), (*_FRAME, (_SPEC, "COEFFICIENT_TOP_Y"))),
         "datum": ("C", ((_SELF, "_plate_top_datum"),)),
+        "above_axis": (
+            list(PLATE_TOP_Y_LIMITS),
+            ((_CUT, "PLATE_TOP_Y_LIMITS"), (_NOTES, "DIMENSION_CALLOUTS_BELOW"), (_SELF, "BACK_KEEP")),
+        ),
+        "above_axis_nominal": (COEFFICIENT_TOP_Y, ((_SPEC, "COEFFICIENT_TOP_Y"),)),
+        "above_axis_from": ("pivot_cylinder", ((_NOTES, "DIMENSION_CALLOUTS_BELOW"),)),
     },
+    precision={"above_axis": _places("PlateProfile", "PlateThickness")},
 )
 requirement(
     "plate_underside",
@@ -702,11 +709,12 @@ requirement(
     },
 )
 # Each knife-insert slot (detail E, the +Z one; both one cut): .44 wide
-# (SLOT_KEEP "KnifeSlotWidth"), 1.21 from the end face (KnifeSlotLength), its
-# floor .22 below the pivot axis (detail D) and its inner corners R.19 MAX; the
-# insert's shank 1.00 from the end face (KnifeShankLength), square to the slot
-# less the bonded clearance, cut from the .500 4140 HT bar, the two ridges in
-# line within .004 after the cure (note 2).
+# (SLOT_KEEP "KnifeSlotWidth"), 1.22 from the end face (KnifeSlotLength) and
+# its inner corners R.19 MAX; its floor cut so the seated ridge lands in
+# VIEW F's .064 above C, note 2 giving the floor's depth below the axis as a
+# reference aim; the insert's shank 1.00 from the end face (KnifeShankLength),
+# square to the slot less the bonded clearance, cut from the .500 4140 HT
+# bar, the two ridges in line within .004 after the cure (note 2).
 _SLOT_SOURCES = ((_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "SLOT_KEEP"))
 # VIEW F's ridge-to-plate-side-wall location: the hidden KnifeWallReference's
 # RidgeFromWall (build_sm_summing_lever._knife_wall_reference), the shank's
@@ -728,7 +736,7 @@ requirement(
         ),
     ),
     requirements=(
-        "width", "length", "shank_length", "floor_depth", "ridge_from_wall", "shank_clearance",
+        "width", "length", "shank_length", "ridge_from_wall", "shank_clearance",
     ),
     fields={
         "count": (len(KNIFE_SLOT_ENDS), ((_CUT, "KNIFE_SLOT_ENDS"),)),
@@ -750,13 +758,14 @@ requirement(
         ),
         "shank_length_nominal": (KNIFE_SHANK_L, ((_CUT, "KNIFE_SHANK_L"),)),
         "floor_y": (KNIFE_SLOT_FLOOR_Y, ((_CUT, "KNIFE_SLOT_FLOOR_Y"),)),
-        # Detail D's 2X .22 SLOT FLOOR below the pivot axis, at the title block.
-        "floor_depth": (
-            _printed(-KNIFE_SLOT_FLOOR_Y, "KnifeSlotFloorReference", "KnifeSlotFloor"),
-            ((_CUT, "KNIFE_SLOT_FLOOR_Y"), (_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "DETAIL_KEEP")),
+        # Note 2's reference aim for the floor below the pivot axis: what the
+        # seated insert needs to put its ridge in VIEW F's .064 above C.
+        "floor_depth_ref": (
+            list(KNIFE_SLOT_FLOOR_DEPTH_REF),
+            ((_CUT, "KNIFE_SLOT_FLOOR_DEPTH_REF"), (_NOTES, "INSERT_NOTE")),
         ),
         "floor_depth_nominal": (-KNIFE_SLOT_FLOOR_Y, ((_CUT, "KNIFE_SLOT_FLOOR_Y"),)),
-        "floor_depth_from": ("pivot_cylinder", ((_SELF, "DETAIL_KEEP"),)),
+        "floor_depth_from": ("pivot_cylinder", ((_NOTES, "INSERT_NOTE"),)),
         "shank_top_y": (KNIFE_SHANK_TOP_Y, ((_CUT, "KNIFE_SHANK_TOP_Y"),)),
         "end_r_max": (KNIFE_SLOT_END_R_MAX, ((_CUT, "KNIFE_SLOT_END_R_MAX"),)),
         # Each slot's inner end and its shank's inner end (Z, mm); the slot
@@ -781,7 +790,6 @@ requirement(
         "width": _places("KnifeSlotReference", "KnifeSlotWidth"),
         "length": _places("KnifeSlotReference", "KnifeSlotLength"),
         "shank_length": _places("KnifeSlotReference", "KnifeShankLength"),
-        "floor_depth": _places("KnifeSlotFloorReference", "KnifeSlotFloor"),
         "ridge_from_wall": _places("KnifeWallReference", "RidgeFromWall"),
         "shank_clearance": KNIFE_SHANK_CLEARANCE_PLACES,
     },
@@ -2246,10 +2254,6 @@ DETAIL_KEEP = {
     # Y98.66 witness.
     "LowerFlankToSide": (0.0683, 0.1082),
     "KnifeRidgeRadius": (0.1890, 0.221),
-    # The slots' floor below the axis, right of the fence: the axis witness
-    # runs out along the hexagon's centreline, the floor's under the bottom
-    # vertex, both above the width's (.318) row.
-    "KnifeSlotFloor": (0.214, 0.135),
 }
 # Keep the native arc radius. R3's low shelf routed through the final SEAT T.
 # Above the height's Y201.3401 witness, the two-row block stays left of the

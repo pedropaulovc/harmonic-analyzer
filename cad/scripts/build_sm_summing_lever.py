@@ -2447,53 +2447,6 @@ def _knife_slot_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     blank_reference_sketches(adapter, ("KnifeSlotReference",))
 
 
-# The floor mark's X span (mm) on the slot floor, -X of the axis so Detail D
-# (from *Back, +X to the left) prints it right of the hexagon's centre, and
-# inside its 6.6 mm fence: (-3.0, floor) lies 6.31 mm from the axis.
-KNIFE_SLOT_FLOOR_MARK_X = (1.0, 3.0)
-
-
-def _knife_slot_floor_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Hidden Front-plane mark on the knife slots' floor, for Detail D's
-    controlling floor location from the pivot axis (farm r17d/r17e reviews:
-    the slots' depth printed nowhere, and the bonded shank leaves no floor
-    edge to size; Codjiflo #4123 round 2: as a reference it left the seated
-    ridge's height unchecked). A short level line under the hexagon's bottom
-    vertex; its own sketch, so it shares no point with the envelope
-    reference."""
-    reference = SketchDims()
-    near, far = KNIFE_SLOT_FLOOR_MARK_X
-    check("create knife-slot floor reference", adapter.create_sketch("Front"))
-    set_sketch_direct_db(adapter, True)
-    mark = check(
-        "knife-slot floor mark",
-        adapter.add_line(-near, KNIFE_SLOT_FLOOR_Y, -far, KNIFE_SLOT_FLOOR_Y),
-    )
-    set_sketch_direct_db(adapter, False)
-    _as_construction(adapter, mark)
-    check("knife-slot floor mark horizontal", adapter.add_sketch_constraint(mark, None, "horizontal"))
-    dimension_between(
-        adapter, f"{mark}.start", "origin", "vertical_distance", -KNIFE_SLOT_FLOOR_Y,
-        "knife-slot floor below the axis",
-    )
-    reference.record("KnifeSlotFloor", '"KnifeSlotW" / 2')
-    dimension_between(
-        adapter, f"{mark}.start", "origin", "horizontal_distance", near,
-        "knife-slot floor mark start",
-    )
-    reference.record(None)
-    dimension_between(
-        adapter, f"{mark}.start", f"{mark}.end", "horizontal_distance", far - near,
-        "knife-slot floor mark length",
-    )
-    reference.record(None)
-    ensure_fully_defined(adapter, "knife-slot floor reference sketch")
-    check("exit knife-slot floor reference", adapter.exit_sketch())
-    name_last_feature(adapter, "KnifeSlotFloorReference")
-    drive_jobs += reference.apply(adapter, "KnifeSlotFloorReference")
-    blank_reference_sketches(adapter, ("KnifeSlotFloorReference",))
-
-
 # The wall mark's height (mm) on the plate-side slot wall, above the shank's
 # top in the open slot, where VIEW F draws the wall; the ridge mark's above
 # the theoretical sharp. The datum C mark lies on the plate's top between the
@@ -3203,7 +3156,6 @@ def build(adapter) -> dict[str, str]:
     _cylinder_reference(adapter, drive_jobs)
     _knife_stub_reference(adapter, drive_jobs)
     _knife_slot_reference(adapter, drive_jobs)
-    _knife_slot_floor_reference(adapter, drive_jobs)
     _knife_wall_reference(adapter, drive_jobs)
 
     # Apply deferred drive equations after full rebuild, then verify measured

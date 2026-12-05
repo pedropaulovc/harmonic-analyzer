@@ -418,8 +418,8 @@ stack/design checks, not a strength or native-geometry certificate.
 against `RECEIVER_PILOT_WALL_MIN`, using the actual tangent profile, printed
 shape/plate limits, correlated actual-top/free-edge positions, and the printed
 pilot radius plus drill wander. The independent native **PlateTopY** dimension
-takes **±0.4243 mm**, the larger printed excursion of the sheet's knife-ridge
-(**.404**, `.XXX`) to coefficient-top (**.06**, `.XX`) chain. **ReceiverY0**
+takes **±0.31 mm**, the larger printed excursion of VIEW F's **.28 CENTRED ON
+Ø1.00 AXIS** (each face **.14 ±.01 in** from the pivot axis). **ReceiverY0**
 remains **±.002 in (0.0508 mm) from the actual top**, so top/axis motion stays
 correlated; the independent thickness takes its printed **.28 ±.01 in** limits
 (−0.142/+0.366 mm about 7.00). The boundary test constructs
@@ -457,11 +457,12 @@ attachments are the boss upper rim and the actual +Z coefficient-top edge,
 with projected +Y checked before annotation and attachment/value rechecked
 after settling. The **19.05 mm** boss length remains; the counter web is
 **7.00 mm** thick and shares both coefficient-plate faces at **Y=±3.50 mm**.
-The boss, web and coefficient plate all share Y=0, but the drawing retains
-the real-face location instead of dimensioning from an intangible midplane.
-VIEW F's theoretical knife vertex-to-top location is
-**HEX_H/2 − COEFFICIENT_TOP_Y = 1.634 mm**, printed **.06**;
-both locations remain associative native dimensions, not typed values.
+The boss, web and coefficient plate all share Y=0: VIEW F prints the plate's
+**.28 CENTRED ON Ø1.00 AXIS**, tying datum C to the real cylinder, and each
+seated knife ridge **2X .064** above datum C (**HEX_H/2 − COEFFICIENT_TOP_Y =
+1.634 mm**, `.XXX`), the insert's controlling height; the slot floors are cut
+to suit, note 2 giving their depth below the axis only as a reference aim.
+Both locations remain associative native dimensions, not typed values.
 
 The source-neighbour intent is **X reach 35.814 mm (1.41 in) before the worst
 protruding anchor-shank footprint at X37.970 mm** (no jam nut, #2326), not a claim of axial separation. Charging the
