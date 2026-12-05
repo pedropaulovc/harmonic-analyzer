@@ -168,14 +168,16 @@ def _witness_clearance(
 
 
 def _plate_top_y_limits() -> tuple[float, float]:
-    """The printed chain: the top .06 (.XX) below the knife ridge, which stands
-    half the .404 (.XXX) vertex height above the axis."""
+    """The printed chain through a seated knife insert, from the sheet's own
+    numbers: the 2X .22 floor below the axis (.XX), half the shank (the .44
+    slot at .XX less the bond's .001-.002), half the .404 vertex height
+    (.XXX), less the 2X .064 ridge above C (.XXX)."""
     xx, xxx = printed_band_mm(2, unit="in"), printed_band_mm(3, unit="in")
-    ridge = round(spec.HEX_H / spec.MM_PER_IN, 3) * spec.MM_PER_IN / 2.0
-    drop = round((spec.HEX_H / 2.0 - spec.COEFFICIENT_TOP_Y) / spec.MM_PER_IN, 2) * spec.MM_PER_IN
-    low = ridge - xxx / 2.0 - (drop + xx) - spec.COEFFICIENT_TOP_Y
-    high = ridge + xxx / 2.0 - (drop - xx) - spec.COEFFICIENT_TOP_Y
-    allowance = max(-low, high)
+    inch = spec.MM_PER_IN
+    floor, slot, vertex, ridge = 0.22 * inch, 0.44 * inch, 0.404 * inch, 0.064 * inch
+    low = -(floor + xx) + (slot - xx - 0.002 * inch) / 2.0 + (vertex - xxx) / 2.0 - (ridge + xxx)
+    high = -(floor - xx) + (slot + xx - 0.001 * inch) / 2.0 + (vertex + xxx) / 2.0 - (ridge - xxx)
+    allowance = max(spec.COEFFICIENT_TOP_Y - low, high - spec.COEFFICIENT_TOP_Y)
     return spec.COEFFICIENT_TOP_Y - allowance, spec.COEFFICIENT_TOP_Y + allowance
 
 

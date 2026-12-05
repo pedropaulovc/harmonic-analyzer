@@ -433,10 +433,10 @@ Wizard pilot and cosmetic threads; it does not establish all finished-hole
 wall thicknesses.
 
 Native backing verification emits one `part.receiver_plate_backing` child span
-with `receivers`/`boundaries` counts; knife-height dimension insertion emits one
-`drawing.knife_height_location` child span with `dimensions`/`references` counts.
-These operation-level spans add no per-witness spans or COM reads; the returned
-settled-height check and all geometry/acceptance checks remain unchanged.
+with `receivers`/`boundaries` counts. This operation-level span adds no
+per-witness spans or COM reads. The knife ridge's height above datum C is a
+model-owned dimension of the lever's hidden `KnifeWallReference` sketch,
+imported into VIEW F like the other knife locations.
 
 Owner issue **#2129** centers both the coefficient plate and the separate
 counter-arm web on **Y=0**, each **7.00 mm** thick with faces at

@@ -24,6 +24,8 @@ above the shank and the .21 gap at its inner end.
 
 from __future__ import annotations
 
+from _printed_tolerance import printed_deviations
+
 import sm_summing_lever_spec as _lever
 
 MM_PER_IN = _lever.MM_PER_IN
@@ -52,11 +54,14 @@ KNIFE_SLOT_W = 0.4375 * MM_PER_IN  # 11.1125, two passes of the 3/8 cutter
 # the corner's whole radius (Codjiflo #4123 reviews, rounds 1 and 2).
 KNIFE_SLOT_L = 1.21 * MM_PER_IN
 KNIFE_SLOT_FLOOR_Y = -KNIFE_SLOT_W / 2.0  # -5.55625, the shank centred on the axis
-# The floor controls the seated insert's height (Detail D, EACH SLOT FLOOR
-# .219 ±.002 below the axis; necessity N-04): with the insert's own bands it
-# holds the ridge inside VIEW F's .06 above C band (the guard below).
-KNIFE_SLOT_FLOOR_TOL = 0.002 * MM_PER_IN
-KNIFE_SLOT_FLOOR_PLACES = 3
+# Detail D prints each slot's floor below the pivot axis at the title block
+# (2X .22 SLOT FLOOR): it bounds the walls round the slot and the axis-to-C
+# chain below. The seated ridge's height is VIEW F's own dimension.
+KNIFE_SLOT_FLOOR_PLACES = 2
+# VIEW F: each seated ridge's theoretical sharp above datum C (the plate's
+# top), EACH STUB .064 at the title block's .XXX; the floor is cut to suit.
+RIDGE_ABOVE_C = _lever.HEX_H / 2.0 - _lever.COEFFICIENT_TOP_Y  # 1.634 (.0643)
+RIDGE_ABOVE_C_PLACES = 3
 KNIFE_SHANK_L = 1.00 * MM_PER_IN  # 25.4, flush with the end face
 KNIFE_SHANK_TOP_Y = KNIFE_SLOT_FLOOR_Y + KNIFE_SLOT_W  # +5.55625
 # The 3/8 cutter's radius left in the slot's inner corners: a local limit
@@ -89,38 +94,68 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     ),
     "KnifeSlotFloorReference": {"KnifeSlotFloor": KNIFE_SLOT_FLOOR_PLACES},
     # VIEW F: each ridge from its slot's plate-side wall, at the ridge band's
-    # places (_lever.RIDGE_FROM_SIDE_TOL).
-    "KnifeWallReference": {"RidgeFromWall": _lever.KNIFE_ENVELOPE_PLACES},
+    # places (_lever.RIDGE_FROM_SIDE_TOL), and above datum C.
+    "KnifeWallReference": {
+        "RidgeFromWall": _lever.KNIFE_ENVELOPE_PLACES,
+        "RidgeAboveC": RIDGE_ABOVE_C_PLACES,
+    },
 }
 
-# Iron left around each slot at nominal (drawing-guidelines rules 17/20).
-SLOT_SIDE_WALL = (
-    (_lever.CYL_R**2 - KNIFE_SLOT_FLOOR_Y**2) ** 0.5 - KNIFE_SLOT_W / 2.0
-)  # beside the slot at its floor: 5.87 (.23)
-SLOT_FLOOR_WALL = _lever.CYL_R + KNIFE_SLOT_FLOOR_Y  # under the floor: 7.14 (.28)
+
+def _printed_limits(model: float, places: int) -> tuple[float, float]:
+    """The smallest and largest value a conforming part may show (mm): the
+    model value as the sheet prints it, at the title block's band."""
+    lower, upper = printed_deviations(model, places, unit=_lever.UNIT)
+    return model + lower, model + upper
+
+
+# Every guard below reads the printed limits (cad/config/checks/
+# sm-summing-lever-cut-spec.yaml): the slot .44 and lengths at .XX, the floor
+# .22 at .XX, the vertex height .404 at .XXX, the ridge .064 above C at .XXX,
+# the cylinder Ø1.00 at .XX; the shank is the slot as measured less the
+# bond's .001-.002.
+_SLOT_W = _printed_limits(KNIFE_SLOT_W, KNIFE_SLOT_PLACES)
+_SLOT_L = _printed_limits(KNIFE_SLOT_L, KNIFE_SLOT_PLACES)
+_SHANK_L = _printed_limits(KNIFE_SHANK_L, KNIFE_SLOT_PLACES)
+_FLOOR = _printed_limits(-KNIFE_SLOT_FLOOR_Y, KNIFE_SLOT_FLOOR_PLACES)
+_HEX_H = _printed_limits(_lever.HEX_H, _lever.KNIFE_ENVELOPE_PLACES)
+_RIDGE_ABOVE_C = _printed_limits(RIDGE_ABOVE_C, RIDGE_ABOVE_C_PLACES)
+_CYL_R = tuple(
+    d / 2.0
+    for d in _printed_limits(
+        _lever.CYL_DIA, _lever.DRAWING_PRECISION["CylinderReference"]["CylinderDia"]
+    )
+)
+_SHANK = (_SLOT_W[0] - KNIFE_SHANK_CLEARANCE[1], _SLOT_W[1] - KNIFE_SHANK_CLEARANCE[0])
+
+# Iron left round each slot (drawing-guidelines rules 17/20), the smallest
+# cylinder with the deepest floor and the widest slot.
+SLOT_SIDE_WALL = (_CYL_R[0] ** 2 - _FLOOR[1] ** 2) ** 0.5 - _SLOT_W[1] / 2.0  # 5.41 (.213)
+SLOT_FLOOR_WALL = _CYL_R[0] - _FLOOR[1]  # 6.73 (.265)
 for _name, _wall in (("side", SLOT_SIDE_WALL), ("floor", SLOT_FLOOR_WALL)):
     if _wall < _lever.WALL_TARGET_MM:
         raise AssertionError(
             f"knife slot {_name} wall {_wall:.3f} mm is under the "
             f"{_lever.WALL_TARGET_MM} mm target"
         )
-# The printed .XX band (slot width, slot and shank lengths, the ridge's .06
-# above C).
-_XX_BAND = 0.01 * MM_PER_IN
-# The smallest shank: the narrowest slot, less the bond's largest clearance.
-_SHANK_MIN = KNIFE_SLOT_W - _XX_BAND - KNIFE_SHANK_CLEARANCE[1]
-if (
-    not _lever.HEX_H / 2.0 + _lever.HEX_BAND / 2.0 < _SHANK_MIN / 2.0
-    or not _lever.HEX_W / 2.0 + _lever.HEX_BAND / 2.0 < _SHANK_MIN / 2.0
-):
+# The hexagon lies inside the smallest shank's square: its vertex and its
+# shoulders, both measured from the insert's own axis, so the floor and C
+# drop out. SHANK_ABOVE_RIDGE_MIN is the smallest rise of the shank's top
+# over the ridge on any seated insert: .0095.
+SHANK_ABOVE_RIDGE_MIN = _SHANK[0] / 2.0 - _HEX_H[1] / 2.0
+if SHANK_ABOVE_RIDGE_MIN <= 0.0 or _lever.KNIFE_SHOULDER_X_MAX >= _SHANK[0] / 2.0:
     raise AssertionError("the hex stub must lie inside the smallest shank's square")
-# The seated ridge's height: the floor's band, half the shank's (it is fitted
-# to the slot as measured, the slot at .XX) and half the hexagon's height band
-# stay inside the ridge's .06 above C band.
-if KNIFE_SLOT_FLOOR_TOL + _XX_BAND / 2.0 + _lever.HEX_BAND / 2.0 > _XX_BAND:
-    raise AssertionError("the slot floor's band lets the ridge leave its .06 above C band")
+# The plate's top (datum C) from the pivot axis, through the seated insert:
+# the floor, half the shank, half the vertex height, less the ridge above C.
+# sm_summing_lever_profile charges this span to the receiver pilot walls.
+PLATE_TOP_Y_LIMITS = (
+    -_FLOOR[1] + _SHANK[0] / 2.0 + _HEX_H[0] / 2.0 - _RIDGE_ABOVE_C[1],
+    -_FLOOR[0] + _SHANK[1] / 2.0 + _HEX_H[1] / 2.0 - _RIDGE_ABOVE_C[0],
+)
+if not PLATE_TOP_Y_LIMITS[0] < _lever.COEFFICIENT_TOP_Y < PLATE_TOP_Y_LIMITS[1]:
+    raise AssertionError("the printed chain must hold the plate's modelled top")
 # The shank's end corners stand clear of the slot's end corners at the
 # printed limits: the shortest slot less the longest shank leaves at least
 # the corner's largest radius.
-if KNIFE_SLOT_L - KNIFE_SHANK_L - 2.0 * _XX_BAND < KNIFE_SLOT_END_R_MAX - 1e-9:
+if _SLOT_L[0] - _SHANK_L[1] < KNIFE_SLOT_END_R_MAX - 1e-9:
     raise AssertionError("the shank must stop clear of the slot's cutter corners")

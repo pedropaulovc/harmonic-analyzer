@@ -222,14 +222,16 @@ def test_pitch_proof_rejects_an_equal_pitch_between_other_holes(identity) -> Non
 
 def test_knife_height_location_budgets_whole_right_hand_text_and_route():
     """Projection of R2 VIEW F geometry/ink, not regenerated native proof."""
-    x, y = drawing.KNIFE_HEIGHT_LOCATION_XY
+    x, y = drawing.BACK_KEEP["RidgeAboveC"]
+    assert notes.DIMENSION_CALLOUTS_ABOVE == {"RidgeAboveC": "2X"}
     # R2 PlateThickness and receiver readbacks establish model origin X314.3625,
     # Y150 mm; *Back reverses X. The boss's actual right end is X400.0875 mm.
     spec = sm_summing_lever_spec
     boss_end = 0.3143625 - spec.TIP_X / 1000.0 + spec.ANCHOR_R / 1000.0
     assert x - boss_end >= 0.003
-    # Same ordinary four-character native row/shoulder as the measured 7.00.
-    text = Box(x, y - 0.0027781, x + 0.0116375, y + 0.0007219)
+    # Same ordinary four-character native row/shoulder as the measured 7.00,
+    # the 2X count one 5.6 mm row above it (r17k's tap callout pitch).
+    text = Box(x, y - 0.0027781, x + 0.0116375, y + 0.0007219 + 0.0056)
     assert 0.4318 - 0.0127 - text.xmax >= 0.00357
     neighbors = (
         Box(0.3289257, 0.1066122, 0.3894868, 0.1213316),  # whole tap callout

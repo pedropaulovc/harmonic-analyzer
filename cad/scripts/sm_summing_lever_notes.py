@@ -55,12 +55,12 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "LowerFlankToSide",
     },
     "KnifeSlotReference": {"KnifeSlotLength", "KnifeShankLength", "KnifeSlotWidth"},
-    # Detail D: each slot's floor below the pivot axis, controlling the seated
-    # insert's height (necessity N-04; Codjiflo #4123 round 2).
+    # Detail D: each slot's floor below the pivot axis, at the title block.
     "KnifeSlotFloorReference": {"KnifeSlotFloor"},
     # VIEW F: each ridge from its slot's plate-side wall, the shank's bonded
-    # face (necessity N-03).
-    "KnifeWallReference": {"RidgeFromWall"},
+    # face (necessity N-03), and above datum C, the seated insert's
+    # controlling height (Codjiflo #4123 round 3).
+    "KnifeWallReference": {"RidgeFromWall", "RidgeAboveC"},
 }
 
 # Model-owned text the part writes onto its own dimensions (prefix compartment).
@@ -172,6 +172,10 @@ DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     "KnifeSlotWidth": f"END CORNERS R{_inch(KNIFE_SLOT_END_R_MAX, 2)} MAX\n{INSERT_NOTE_LINK}",
     "KnifeStubLength": f"ROOT R{_inch(KNIFE_STUB_ROOT_R_MAX, 2)} MAX",
 }
+# VIEW F's ridge above datum C stands in the sheet's right-hand lane, which
+# holds only a four-character row beside the frame: its count prints above
+# the value (both stubs; the floor's count is detail D's 2X).
+DIMENSION_CALLOUTS_ABOVE: dict[str, str] = {"RidgeAboveC": "2X"}
 
 # Blind taps for the magnifying bracket, spotted through its holes at assembly
 # (owner ruling 2026-11-08, #2144 item 11.1, Pedro; MHA-SM-00): stations print
@@ -182,8 +186,9 @@ BRACKET_TAP_CALLOUT_PROCESS = f"SPOT THRU {BRACKET_NUMBER} AT ASSEMBLY\n"
 # Decimal places (#290).
 # Spring pattern BASIC row X, start Z, and pitch (1.5689 / .2914 / .3000) print
 # at 4 places (< .00005 in) from the hidden SpringRowCoordinates sketch (which
-# owns BASIC type, places, and 19X count). Boss-top (.24), knife-ridge (.06),
-# and 3.00 anchor X/Z use document .XX (inside sm_summing_lever_profile.PLATE_TOP_Y_ALLOWANCE).
+# owns BASIC type, places, and 19X count). Boss-top (.24) and 3.00 anchor X/Z
+# use document .XX; the knife ridge's .064 above C prints at the model's .XXX
+# (both inside sm_summing_lever_profile.PLATE_TOP_Y_ALLOWANCE).
 BASIC_PLACES = 4
 SPRING_ROW_LOCATORS = ("SpringRowX", "SpringStartZ", "SpringPitch")
 # Hole Wizard drill diameters print .XXX (#36 = .107, #25 = .150). THRU ALL

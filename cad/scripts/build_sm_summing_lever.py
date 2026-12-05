@@ -138,8 +138,6 @@ from sm_summing_lever_cut_spec import (
     KNIFE_SHANK_L,
     KNIFE_SHANK_TOP_Y,
     KNIFE_SLOT_ENDS,
-    KNIFE_SLOT_FLOOR_PLACES,
-    KNIFE_SLOT_FLOOR_TOL,
     KNIFE_SLOT_FLOOR_Y,
     KNIFE_SLOT_L,
     KNIFE_SLOT_W,
@@ -2498,20 +2496,25 @@ def _knife_slot_floor_reference(adapter, drive_jobs: list[tuple[str, str]]) -> N
 
 # The wall mark's height (mm) on the plate-side slot wall, above the shank's
 # top in the open slot, where VIEW F draws the wall; the ridge mark's above
-# the theoretical sharp.
+# the theoretical sharp. The datum C mark lies on the plate's top between the
+# rib's reach and the free edge, where VIEW F draws the top as an edge.
 KNIFE_WALL_MARK_H = 2.0
 KNIFE_RIDGE_MARK_H = 1.0
+KNIFE_C_MARK_X = ((RIB_REACH + PLATE_W) / 2.0, PLATE_W)
 
 
 def _knife_wall_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Hidden Front-plane reference for VIEW F's ridge-to-wall location: each
+    """Hidden Front-plane reference for VIEW F's two knife locations: each
     ridge's theoretical sharp from its slot's plate-side wall, the shank's
-    bonded face, at the ridge band (necessity N-03). The model owns its band,
-    places and EACH STUB count (Codjiflo #4123 review: the drawing set them on
-    a drawing dimension). Its own sketch, sharing no point with the envelope
-    reference."""
+    bonded face, at the ridge band (necessity N-03), and above datum C (the
+    plate's top) at the title block's .XXX, the seated insert's controlling
+    height (Codjiflo #4123 round 3: the floor-to-ridge chain left printed
+    rounding out). The model owns both bands, places and EACH STUB counts
+    (Codjiflo #4123 round 1: the drawing set them on drawing dimensions). Its
+    own sketch, sharing no point with the envelope reference."""
     reference = SketchDims()
     half = KNIFE_SLOT_W / 2.0
+    near, far = KNIFE_C_MARK_X
     check("create knife-wall reference", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
     ridge = check(
@@ -2522,10 +2525,16 @@ def _knife_wall_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
         "knife plate-side wall mark",
         adapter.add_line(half, KNIFE_SHANK_TOP_Y, half, KNIFE_SHANK_TOP_Y + KNIFE_WALL_MARK_H),
     )
+    datum_c = check(
+        "datum C mark",
+        adapter.add_line(near, COEFFICIENT_TOP_Y, far, COEFFICIENT_TOP_Y),
+    )
     set_sketch_direct_db(adapter, False)
-    for line in (ridge, wall):
+    for line in (ridge, wall, datum_c):
         _as_construction(adapter, line)
+    for line in (ridge, wall):
         check(f"knife-wall {line} vertical", adapter.add_sketch_constraint(line, None, "vertical"))
+    check("datum C mark horizontal", adapter.add_sketch_constraint(datum_c, None, "horizontal"))
     anchor_point_to_origin(adapter, f"{ridge}.start", 0.0, HEX_H / 2.0, "knife ridge mark")
     reference.record("RidgeMarkY", '"HexH" / 2')
     dimension_between(
@@ -2546,6 +2555,21 @@ def _knife_wall_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     dimension_between(
         adapter, f"{wall}.start", f"{wall}.end", "vertical_distance", KNIFE_WALL_MARK_H,
         "knife wall mark length",
+    )
+    reference.record(None)
+    dimension_between(
+        adapter, f"{ridge}.start", f"{datum_c}.start", "vertical_distance",
+        HEX_H / 2.0 - COEFFICIENT_TOP_Y, "knife ridge above datum C",
+    )
+    reference.record("RidgeAboveC", '"HexH" / 2 - "CoefficientTopY"')
+    dimension_between(
+        adapter, f"{datum_c}.start", "origin", "horizontal_distance", near,
+        "datum C mark start",
+    )
+    reference.record(None)
+    dimension_between(
+        adapter, f"{datum_c}.start", f"{datum_c}.end", "horizontal_distance", far - near,
+        "datum C mark length",
     )
     reference.record(None)
     ensure_fully_defined(adapter, "knife-wall reference sketch")
@@ -2592,10 +2616,6 @@ def _drawing_dimension_contract(adapter) -> None:
             places=KNIFE_ENVELOPE_PLACES, display_unit=UNIT,
         )
     _hex_width_reference(adapter)
-    set_dimension_symmetric_tolerance(
-        adapter, "KnifeSlotFloorReference", "KnifeSlotFloor", KNIFE_SLOT_FLOOR_TOL,
-        places=KNIFE_SLOT_FLOOR_PLACES, display_unit=UNIT,
-    )
     set_dimension_symmetric_tolerance(
         adapter, "KnifeWallReference", "RidgeFromWall", RIDGE_FROM_SIDE_TOL,
         places=KNIFE_ENVELOPE_PLACES, display_unit=UNIT,
