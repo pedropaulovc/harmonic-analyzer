@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 30 px/in: the spindle stopped; the tap guide in the 1/2 in collet, its point in the centre hole in the top of the T-handle tap wrench; the wrench holding the tap, the tap's point in the drilled hole through the deck; the spring-loaded point follows the tap down as it is turned by hand. -->
+  <!-- Hand picture, to scale at 30 px/in: the spindle stopped; the tap guide in the 1/2 in collet, its point in the centre hole in the top of the T-handle tap wrench; the wrench holding the 1/4-20 tap (B1's #4-40, Ø.112, the same way), the tap's point in the drilled hole through the deck; the spring-loaded point follows the tap down as it is turned by hand. -->
   <rect class="paper" x="0" y="0" width="900" height="420"/>
-  <text class="title" x="16" y="18">Setup 12, files 10, 11, 19: the tap guide over the hole, the tap in the T-handle wrench (section, to scale, 30 px/in)</text>
+  <text class="title" x="16" y="18">Setup 12, files 10, 11, 19: the tap guide over the hole, the 1/4-20 tap in the T-handle wrench; B1's #4-40 the same way (section, to scale, 30 px/in)</text>
   <rect class="part-kept" x="270.0" y="314.7" width="360.0" height="15.3"/>
   <rect class="part-removed" x="447.0" y="314.7" width="6.0" height="15.3"/>
-  <rect class="cutter" x="446.2" y="264.0" width="7.5" height="54.0"/>
+  <polygon class="cutter" points="446.2,264.0 446.2,317.1 448.2,317.9 450.0,318.0 451.8,317.9 453.8,317.1 453.8,264.0"/>
   <rect class="cutter" x="441.0" y="222.0" width="18.0" height="42.0"/>
   <rect class="cutter" x="375.0" y="231.0" width="150.0" height="9.0"/>
   <polygon class="cutter" points="447.6,214.5 450.0,222.0 452.4,214.5"/>
   <rect class="cutter" x="442.5" y="144.0" width="15.0" height="70.5"/>
   <rect class="cutter" x="436.5" y="102.0" width="27.0" height="42.0"/>
-  <text class="label" x="471.0" y="291.0">the tap, its point in the hole</text>
+  <text class="label" x="471.0" y="291.0">the 1/4-20 tap, its point in the hole</text>
   <text class="label" x="534.0" y="237.0">T-handle tap wrench</text>
   <text class="label" x="471.0" y="180.0">tap guide, its point in the wrench's centre hole</text>
   <text class="label" x="471.0" y="123.0">1/2 in collet, spindle off</text>

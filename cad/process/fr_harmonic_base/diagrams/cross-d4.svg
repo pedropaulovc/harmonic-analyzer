@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table over two strips of tape, 11.31 high, the seats at X +/-7.76. From the right: a 4 in angle plate (one behind each end bar), its foot held by step clamps; a 1 x 2 upright on edge against its face, 12 in tall, bolted to it by two 3/8-16 cap screws from behind, 1.25 and 3.25 up; the frame's underside against the upright; a 4 in C-clamp over the upright and the land 1.25 below the face, over the boss; the ER16 chuck 1.49 out of the nose, the #4 drill .90 out at the bottom of its hole, .61 below the pad's face. -->
+  <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table over two strips of tape, 11.31 high, the seats at X +/-7.76. From the right: a 4 in angle plate (one behind each end bar), its foot held by step clamps; a 1 x 2 upright on edge against its face, 12 in tall, bolted to it by two 3/8-16 cap screws from behind, 1.25 and 3.25 up; the frame's underside against the upright; a 4 in C-clamp over the upright and the land 1.25 below the face, over the boss; the ER16 chuck 1.49 out of the nose, the #5 stub drill .90 out at the bottom of its hole, .61 below the pad's face. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
-  <text class="title" x="16" y="18">Setup 14, file 14, T7: the #4 drill in the ER16 chuck at the bottom of its hole (to scale, 22 px/in)</text>
+  <text class="title" x="16" y="18">Setup 14, file 14, T7: the #5 stub drill in the ER16 chuck at the bottom of its hole (to scale, 22 px/in)</text>
   <rect class="fixture-table" x="29.0" y="480.0" width="462.0" height="8.8"/>
   <rect class="part-kept" x="62.0" y="231.2" width="396.0" height="248.8"/>
   <rect class="bond" x="73.0" y="478.2" width="143.0" height="1.8"/>
@@ -32,7 +32,7 @@
   <line class="hidden" x1="828.6" y1="480.0" x2="828.6" y2="444.8"/>
   <polygon class="cutter" points="654.7,230.3 654.7,248.8 657.0,250.1 659.3,248.8 659.3,230.3"/>
   <polygon class="cutter" points="641.6,197.5 641.6,224.8 647.1,230.3 666.9,230.3 672.4,224.8 672.4,197.5"/>
-  <text class="label" x="696.6" y="223.7">#4 drill, .90 out</text>
+  <text class="label" x="696.6" y="211.6">#5 stub drill, .90 out</text>
   <text class="label" x="756.0" y="348.0">angle plate</text>
   <line class="leader" x1="756.0" y1="351.0" x2="740.6" y2="396.4"/>
   <circle class="leader-dot" cx="740.6" cy="396.4" r="2"/>
