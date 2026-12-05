@@ -14,9 +14,9 @@
   <rect class="part-kept" x="120.0" y="137.4" width="30.9" height="121.9"/>
   <rect class="part-removed" x="150.9" y="137.4" width="96.1" height="36.6"/>
   <rect class="hidden" x="247.0" y="174.0" width="19.9" height="48.8" fill="none"/>
-  <line class="leader" x1="40.0" y1="250.0" x2="257.0" y2="210.0"/>
+  <line class="leader" x1="200.0" y1="375.0" x2="257.0" y2="210.0"/>
   <circle class="leader-dot" cx="257.0" cy="210.0" r="2.0"/>
-  <text class="label" x="40.0" y="262.0">E's hub, against W (middle only)</text>
+  <text class="label" x="200.0" y="387.0">E's hub, against W (middle only)</text>
   <line class="leader" x1="470.0" y1="330.0" x2="297.9" y2="229.2"/>
   <circle class="leader-dot" cx="297.9" cy="229.2" r="2.0"/>
   <text class="label" x="470.0" y="342.0">inner rebates down: the flanges on the parallels</text>
