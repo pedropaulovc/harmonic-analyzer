@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 600" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 620" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. Down axis 38.1 up on the plug and block, up axis 224.028 above it; the 5/16 end mill 31.75 out at the counterbore's floor 15.748 above the up axis. -->
-  <rect class="paper" x="0" y="0" width="880" height="600"/>
-  <text class="title" x="20" y="20">Setup 19, file 21: the frame on edge against the angle plate, counterbore (section on the left bosses' axes, to scale, 1.5 px/mm)</text>
+  <rect class="paper" x="0" y="0" width="880" height="620"/>
+  <text class="title" x="20" y="20">Setup 19, file 21: the frame on edge against the uprights, counterbore (section on the left bosses' axes, to scale, 1.5 px/mm)</text>
   <rect class="fixture-table" x="175.0" y="575.0" width="525.0" height="15.0"/>
   <rect class="fixture-support" x="434.2" y="155.9" width="76.2" height="419.1"/>
   <rect class="fixture-support" x="510.4" y="422.6" width="23.8" height="152.4"/>
@@ -31,9 +31,9 @@
   <line class="leader" x1="560.0" y1="45.0" x2="400.0" y2="129.6"/>
   <circle class="leader-dot" cx="400.0" cy="129.6" r="2.0"/>
   <text class="label" x="560.0" y="41.0">5/16 in end mill, interpolating the counterbore</text>
-  <line class="leader" x1="600.0" y1="560.0" x2="600.4" y2="563.0"/>
-  <circle class="leader-dot" cx="600.4" cy="563.0" r="2.0"/>
-  <text class="label" x="600.0" y="556.0">4 in angle plate (one of two)</text>
+  <line class="leader" x1="640.0" y1="600.0" x2="570.4" y2="563.0"/>
+  <circle class="leader-dot" cx="570.4" cy="563.0" r="2.0"/>
+  <text class="label" x="640.0" y="612.0">4 in angle plate (one of two)</text>
   <line class="leader" x1="600.0" y1="300.0" x2="471.7" y2="305.0"/>
   <circle class="leader-dot" cx="471.7" cy="305.0" r="2.0"/>
   <text class="label" x="600.0" y="296.0">1 × 2 upright on edge, the boss tops on it</text>
@@ -55,9 +55,9 @@
   <line class="leader" x1="30.0" y1="505.0" x2="305.1" y2="493.9"/>
   <circle class="leader-dot" cx="305.1" cy="493.9" r="2.0"/>
   <text class="label" x="30.0" y="517.0">step clamp over the plug</text>
-  <line class="leader" x1="620.0" y1="520.0" x2="669.4" y2="533.0"/>
+  <line class="leader" x1="760.0" y1="500.0" x2="669.4" y2="533.0"/>
   <circle class="leader-dot" cx="669.4" cy="533.0" r="2.0"/>
-  <text class="label" x="620.0" y="516.0">T-slot stud</text>
+  <text class="label" x="760.0" y="496.0">T-slot stud</text>
   <line class="leader" x1="30.0" y1="120.0" x2="369.9" y2="181.8"/>
   <circle class="leader-dot" cx="369.9" cy="181.8" r="2.0"/>
   <text class="label" x="30.0" y="116.0">up boss, its socket's axis Z0</text>
