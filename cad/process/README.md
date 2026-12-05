@@ -590,6 +590,38 @@ A traveler that passes is not permission to machine: shop measurements,
 physical setup verification and machining approval are still required. See the
 [feature/traveler contract](../docs/pipeline/features-travelers.md).
 
+### Builder's dry run before the first review
+
+Before the first machinist review of a traveler longer than about ten sheets,
+go through it once as the builder at the machine: every operation in order,
+with the part's drawing and, for a milled part, its `cam.py` open beside it.
+At each operation check:
+
+- **The part going in.** What is already cut, what is clamped and where, which
+  faces are the references, and which marks and logged values exist. A mark or
+  logged value a later operation uses must still be there when it is needed,
+  not cut away, covered by the clamp or measured before the cut that sets it.
+- **Every printed band against the drawing.** A final acceptance band matches
+  the drawing's limits: never looser, never tighter
+  ([traveler guidelines](../docs/traveler-guidelines.md) rules T2, T14 and
+  T15). Only an in-process target may be tighter, and only with its printed,
+  derived reason (stock left for a later operation or a stress release).
+- **Every drawing requirement is accounted for.** Map each requirement on the
+  drawing to the operation that makes and accepts it: a check where scrap risk
+  or fit needs one, a **First article only** check or a process-held statement
+  for routine CNC geometry (rules T2 and T10), or a stated deferral when the
+  feature is made at assembly or after joining its parent part. A requirement
+  with no home is a finding; a check the rules do not ask for is one too
+  (rule T15).
+- **Every value the CAM cuts.** Each dimension the NC program cuts to lies
+  inside the band the traveler prints for it.
+
+Write the findings down, fix them in the plan, the CAM recipe or the part, and
+only then request the review. A blind review does not see `cam.py`, and on a
+long traveler its rounds surface a few local defects at a time, so cross-sheet
+state and CAM values are caught here or round after round. The dry run is a
+pre-review check, not machining approval.
+
 ### Homing and work offsets
 
 The mill is homed once a session, not once a setup (owner, Pedro, 2026-11-24:
