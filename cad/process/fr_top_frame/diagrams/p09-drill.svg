@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. E on its inner side, the set boss up; the #7 (5.105) from the spot face down into the 33/64 bore, its point 1.0 past the bore's axis side. -->
-  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
   <text class="title" x="20" y="20">Setup 10, file 09: the #7 drill into the gooseneck bore (section across E at X-.1216, to scale, 3 px/mm)</text>
-  <rect class="fixture-support" x="120.0" y="251.9" width="360.0" height="38.1"/>
-  <rect class="part-kept" x="223.8" y="99.5" width="152.4" height="152.4"/>
-  <circle class="holes" cx="300.0" cy="162.5" r="19.6" fill="#fff"/>
-  <polygon class="cutter" points="300.0,159.5 292.3,154.9 292.3,-20.5 307.7,-20.5 307.7,154.9"/>
-  <line class="arrow" x1="330.0" y1="-20.5" x2="330.0" y2="54.5"/>
-  <line class="leader" x1="430.0" y1="40.0" x2="300.0" y2="84.5"/>
-  <circle class="leader-dot" cx="300.0" cy="84.5" r="2.0"/>
-  <text class="label" x="430.0" y="36.0">#7 drill, pecked .15, into the bore</text>
-  <line class="leader" x1="430.0" y1="300.0" x2="312.0" y2="162.5"/>
-  <circle class="leader-dot" cx="312.0" cy="162.5" r="2.0"/>
-  <text class="label" x="430.0" y="312.0">gooseneck bore, 33/64 (Setup 6)</text>
+  <rect class="fixture-support" x="120.0" y="306.9" width="360.0" height="38.1"/>
+  <rect class="part-kept" x="223.8" y="154.5" width="152.4" height="152.4"/>
+  <circle class="holes" cx="300.0" cy="217.5" r="19.6" fill="#fff"/>
+  <polygon class="cutter" points="300.0,214.5 292.3,209.9 292.3,79.5 307.7,79.5 307.7,209.9"/>
+  <line class="arrow" x1="330.0" y1="34.5" x2="330.0" y2="109.5"/>
+  <line class="leader" x1="430.0" y1="70.0" x2="300.0" y2="139.5"/>
+  <circle class="leader-dot" cx="300.0" cy="139.5" r="2.0"/>
+  <text class="label" x="430.0" y="66.0">#7 drill, pecked .15, into the bore</text>
+  <line class="leader" x1="430.0" y1="350.0" x2="312.0" y2="217.5"/>
+  <circle class="leader-dot" cx="312.0" cy="217.5" r="2.0"/>
+  <text class="label" x="430.0" y="362.0">gooseneck bore, 33/64 (Setup 6)</text>
 </svg>

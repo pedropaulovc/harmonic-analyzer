@@ -12,9 +12,9 @@
   <line class="leader" x1="600.0" y1="70.0" x2="520.0" y2="195.7"/>
   <circle class="leader-dot" cx="520.0" cy="195.7" r="2.0"/>
   <text class="label" x="600.0" y="66.0">the cope's centre, X7.7560</text>
-  <line class="leader" x1="600.0" y1="300.0" x2="478.0" y2="207.6"/>
+  <line class="leader" x1="500.0" y1="300.0" x2="478.0" y2="207.6"/>
   <circle class="leader-dot" cx="478.0" cy="207.6" r="2.0"/>
-  <text class="label" x="600.0" y="312.0">3/8 in end mill, climbing round the R.875</text>
+  <text class="label" x="500.0" y="312.0">3/8 in end mill, climbing round the R.875</text>
   <line class="leader" x1="40.0" y1="300.0" x2="299.4" y2="265.4"/>
   <circle class="leader-dot" cx="299.4" cy="265.4" r="2.0"/>
   <text class="label" x="40.0" y="312.0">vise jaws</text>
