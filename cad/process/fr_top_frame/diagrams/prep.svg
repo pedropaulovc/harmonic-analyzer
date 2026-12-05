@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Crossbar end: J2 double bevel 3/16 x 45 deg, 1/16 land; tongue chamfers .20 x 45; slot mouth .15 x 45. -->
+  <!-- Generated hand picture, to scale. Crossbar end, 39.69 high before facing: J2 double bevel 6.6 x 45 deg top and bottom (3/16 after the top's 1.52 and the underside's 1.66 are faced off), 26.5 square in the middle. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
   <text class="title" x="20" y="20">Setup 13: weld prep (to scale, 4 px/mm)</text>
-  <polygon class="part-kept" points="40.0,220.0 200.0,220.0 200.0,143.8 200.0,137.4 200.0,61.2 40.0,61.2"/>
-  <polygon class="part-removed" points="200.0,220.0 200.0,143.8 123.8,220.0"/>
-  <polygon class="part-removed" points="200.0,61.2 200.0,137.4 123.8,61.2"/>
-  <line class="leader" x1="420.0" y1="60.0" x2="176.0" y2="73.2"/>
-  <circle class="leader-dot" cx="176.0" cy="73.2" r="2.0"/>
-  <text class="label" x="420.0" y="56.0">J2 bevel, 3/16 × 45°, top and bottom; 1/16 land</text>
+  <polygon class="part-kept" points="40.0,220.0 173.6,220.0 200.0,193.6 200.0,87.7 173.6,61.2 40.0,61.2"/>
+  <polygon class="part-removed" points="200.0,220.0 200.0,193.6 173.6,220.0"/>
+  <polygon class="part-removed" points="200.0,61.2 200.0,87.7 173.6,61.2"/>
+  <line class="leader" x1="420.0" y1="60.0" x2="192.0" y2="69.2"/>
+  <circle class="leader-dot" cx="192.0" cy="69.2" r="2.0"/>
+  <text class="label" x="420.0" y="56.0">J2 bevel .26 × 45°, top and bottom; 1.04 left square</text>
   <text class="label" x="40.0" y="280.0">Flap disc on the angle grinder; the R.040 corners and chamfers filed.</text>
 </svg>

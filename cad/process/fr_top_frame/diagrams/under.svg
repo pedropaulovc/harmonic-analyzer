@@ -50,7 +50,7 @@
   <text class="label" x="660.0" y="142.0">jack screws (six), under the cut half</text>
   <line class="leader" x1="700.0" y1="180.0" x2="435.8" y2="144.4"/>
   <circle class="leader-dot" cx="435.8" cy="144.4" r="2.0"/>
-  <text class="label" x="700.0" y="192.0">E hole (pick-up)</text>
+  <text class="label" x="700.0" y="192.0">E holes, drilled by this file</text>
   <line class="leader" x1="700.0" y1="330.0" x2="435.8" y2="292.7"/>
   <circle class="leader-dot" cx="435.8" cy="292.7" r="2.0"/>
   <text class="label" x="700.0" y="342.0">jack and block under the crossbar</text>
