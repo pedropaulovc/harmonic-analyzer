@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. Pieces: R1, R2 374.65 x 38.1; W 199.39 x 38.1; E 199.39 x 50.8; X 209.55 x 63.5; B1-B4 50.8 long, dia 44.45. The 14 in blade on the R1 cut. -->
-  <rect class="paper" x="0" y="0" width="900" height="330"/>
+  <rect class="paper" x="0" y="0" width="900" height="380"/>
   <text class="title" x="20" y="20">Setup 1: the nine pieces as sawn and marked (to scale, 1.2 px/mm)</text>
   <rect class="part-kept" x="40.0" y="70.0" width="449.6" height="45.7"/>
-  <text class="label" x="499.2" y="97.7">R1 FRONT</text>
+  <text class="label" x="47.2" y="97.7">R1 FRONT</text>
   <rect class="part-kept" x="40.0" y="130.1" width="449.6" height="45.7"/>
-  <text class="label" x="499.2" y="157.8">R2 REAR</text>
+  <text class="label" x="47.2" y="157.8">R2 REAR</text>
   <rect class="part-kept" x="40.0" y="190.2" width="239.3" height="45.7"/>
   <text class="label" x="47.2" y="217.9">W</text>
   <rect class="part-kept" x="297.3" y="190.2" width="239.3" height="61.0"/>
@@ -26,5 +26,5 @@
   <line class="leader" x1="700.0" y1="50.0" x2="490.5" y2="58.0"/>
   <circle class="leader-dot" cx="490.5" cy="58.0" r="2.0"/>
   <text class="label" x="700.0" y="46.0">14 in blade, down through the bar</text>
-  <text class="label" x="560.0" y="300.0">Rest of each bar grey; each piece's mark on an end.</text>
+  <text class="label" x="560.0" y="350.0">Rest of each bar grey; each piece's mark on an end.</text>
 </svg>

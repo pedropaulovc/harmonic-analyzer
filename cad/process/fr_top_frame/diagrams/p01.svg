@@ -23,20 +23,20 @@
   <text class="label" x="31.8" y="135.0">X</text>
   <text class="label" x="31.8" y="169.2">R1</text>
   <text class="label" x="31.8" y="203.4">R2</text>
-  <rect class="clamp" x="620.0" y="258.1" width="35.2" height="71.9"/>
-  <rect class="clamp" x="361.3" y="258.1" width="35.2" height="71.9"/>
-  <rect class="fixture-table" x="345.3" y="330.0" width="325.9" height="19.2"/>
-  <rect class="fixture-support" x="623.2" y="309.7" width="5.1" height="20.3"/>
-  <rect class="fixture-support" x="835.2" y="309.7" width="5.1" height="20.3"/>
-  <rect class="part-kept" x="741.9" y="246.2" width="101.6" height="63.5"/>
-  <rect class="part-removed" x="741.9" y="228.4" width="101.6" height="17.8"/>
-  <rect class="part-kept" x="681.0" y="246.2" width="61.0" height="63.5"/>
-  <rect class="part-removed" x="681.0" y="228.4" width="61.0" height="17.8"/>
-  <rect class="part-kept" x="620.0" y="246.2" width="61.0" height="63.5"/>
-  <rect class="part-removed" x="620.0" y="228.4" width="61.0" height="17.8"/>
-  <path class="cutter" d="M701.3 174.2L701.3 243.7A10.2 2.4 0 0 0 721.6 243.7L721.6 174.2Z"/>
-  <line class="leader" x1="620.0" y1="120.0" x2="651.5" y2="233.2"/>
-  <circle class="leader-dot" cx="651.5" cy="233.2" r="2.0"/>
+  <rect class="clamp" x="814.8" y="258.1" width="35.2" height="71.9"/>
+  <rect class="clamp" x="556.1" y="258.1" width="35.2" height="71.9"/>
+  <rect class="fixture-table" x="540.1" y="330.0" width="325.9" height="19.2"/>
+  <rect class="fixture-support" x="594.5" y="309.7" width="5.1" height="20.3"/>
+  <rect class="fixture-support" x="806.5" y="309.7" width="5.1" height="20.3"/>
+  <rect class="part-kept" x="713.2" y="246.2" width="101.6" height="63.5"/>
+  <rect class="part-removed" x="713.2" y="228.4" width="101.6" height="17.8"/>
+  <rect class="part-kept" x="652.2" y="246.2" width="61.0" height="63.5"/>
+  <rect class="part-removed" x="652.2" y="228.4" width="61.0" height="17.8"/>
+  <rect class="part-kept" x="591.3" y="246.2" width="61.0" height="63.5"/>
+  <rect class="part-removed" x="591.3" y="228.4" width="61.0" height="17.8"/>
+  <path class="cutter" d="M672.6 174.2L672.6 243.7A10.2 2.4 0 0 0 692.9 243.7L692.9 174.2Z"/>
+  <line class="leader" x1="620.0" y1="120.0" x2="622.8" y2="233.2"/>
+  <circle class="leader-dot" cx="622.8" cy="233.2" r="2.0"/>
   <text class="label" x="620.0" y="116.0">cut away: down to 1.5625 above the parallels</text>
-  <text class="label" x="620.0" y="362.0">parallels; Z0 their top</text>
+  <text class="label" x="591.3" y="362.0">parallels; Z0 their top</text>
 </svg>
