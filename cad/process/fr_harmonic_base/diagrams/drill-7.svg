@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 40 px/in: the #7 (.201) drill in the drill chuck at the bottom of a C hole, its point .03 past the .51 deck into the pocket; full retract between pecks. -->
+  <rect class="paper" x="0" y="0" width="900" height="380"/>
+  <text class="title" x="16" y="18">Setup 12, file 09, T4: the #7 drill through the deck at C1-C5 (section, to scale, 40 px/in)</text>
+  <rect class="part-kept" x="210.0" y="279.6" width="480.0" height="20.4"/>
+  <rect class="part-kept" x="210.0" y="300.0" width="16.0" height="54.8"/>
+  <rect class="part-removed" x="446.0" y="279.6" width="8.0" height="20.4"/>
+  <polygon class="cutter" points="446.0,172.0 446.0,302.4 450.0,304.8 454.0,302.4 454.0,172.0"/>
+  <rect class="cutter" x="440.0" y="124.0" width="20.0" height="48.0"/>
+  <text class="label" x="474.0" y="204.0">#7 drill (.201), pecks of .201</text>
+  <text class="label" x="474.0" y="224.0">drill chuck above</text>
+  <text class="label" x="570.0" y="270.0">the deck, .51 thick</text>
+  <text class="label" x="234.0" y="336.0">the pocket (open below)</text>
+  <text class="label" x="474.0" y="314.0">the point .03 past the deck, the full Dia through</text>
+</svg>
