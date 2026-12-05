@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 40 px/in: the #43 (.089) drill in the drill chuck at the bottom of B1, its point .03 past the .51 deck into the pocket; full retract between pecks. -->
+  <!-- Hand picture, to scale at 40 px/in: the #43 (.089) drill in the drill chuck at the bottom of B1, its point .11 past the .51 deck into the pocket; full retract between pecks. -->
   <rect class="paper" x="0" y="0" width="900" height="380"/>
   <text class="title" x="16" y="18">Setup 12, file 09, T3: the #43 drill through the deck at B1 (section, to scale, 40 px/in)</text>
   <rect class="part-kept" x="210.0" y="279.6" width="480.0" height="20.4"/>
   <rect class="part-kept" x="210.0" y="300.0" width="16.0" height="54.8"/>
   <rect class="part-removed" x="448.2" y="279.6" width="3.6" height="20.4"/>
-  <polygon class="cutter" points="448.2,172.0 448.2,303.7 450.0,304.8 451.8,303.7 451.8,172.0"/>
+  <polygon class="cutter" points="448.2,172.0 448.2,303.3 450.0,304.4 451.8,303.3 451.8,172.0"/>
   <rect class="cutter" x="440.0" y="124.0" width="20.0" height="48.0"/>
   <text class="label" x="474.0" y="204.0">#43 drill (.089), pecks of .089</text>
   <text class="label" x="474.0" y="224.0">drill chuck above</text>
   <text class="label" x="570.0" y="270.0">the deck, .51 thick</text>
   <text class="label" x="234.0" y="336.0">the pocket (open below)</text>
-  <text class="label" x="474.0" y="314.0">the point .03 past the deck, the full Dia through</text>
+  <text class="label" x="474.0" y="314.0">the point .11 past the deck: the full Dia through it</text>
 </svg>
