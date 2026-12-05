@@ -304,6 +304,9 @@ def test_the_z_touch_keeps_the_arbor_nut_beside_the_piece() -> None:
     # The Y touch starts with the cutter's centre there: its rim clear
     # beside the piece.
     assert P["y_touch_clear_in"] + radius < -(P["od_nominal_in"] / 2 + 0.1)
+    # Setup 9's second Z touch runs in Op 450's Y (zero: a tooth's tip on
+    # the tips' nominal Ø): the same rim position past the axis.
+    assert P["y_touch_z_seated_in"] == pytest.approx(rim + P["od_nominal_in"] / 2, abs=1e-4)
 
 
 def test_the_holds_are_the_headers() -> None:

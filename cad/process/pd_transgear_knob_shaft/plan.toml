@@ -262,6 +262,7 @@ x_end_in = 0.05
 x_touch_in = -0.116             # the cutter's centre for the touches: the teeth's middle
 y_touch_z_in = -0.85            # the cutter's centre for the Z touch: its rim .025 past the axis
 y_touch_clear_in = -1.2         # the cutter's centre for the Y touch's start: its rim .148 clear of the tips
+y_touch_z_seated_in = 0.2017   # the same rim .025 past the axis in Setup 9's Y from the tips (Op 450): .025 + half of .3533
 plunge_in = 0.0461
 rough_plunge_in = 0.0264
 y_clear_in = -0.05
@@ -618,7 +619,7 @@ instruction = "Spindle stopped: touch the AR tool on the faced end's rim, DRO Z0
 settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
-inspection = "Ø{{cad.tips_dia_min_in:.4dot}}–{{cad.tips_dia_max_in:.4dot}}. If over: one more .0005 pass. If under: scrap; a new piece from Setup 1."
+inspection = "Ø{{cad.tips_dia_min_in:.4dot}}–{{cad.tips_dia_max_in:.4dot}}. If over: one more .0005 a side pass. If under: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -766,7 +767,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over its band: check the D Setup 3 wrote, the cutter is the #7, and the Z0 and Y0 arithmetic; set Y0 again as Op 170 (never shift Y0 by W); index back to space 1, run spaces 1 to 3 again, read W again. If W is under: check D and the Y0 arithmetic. If Y0 was set wrong: set it again as Op 170; spaces past {{cad.tips_plunge_max_mm:in.4dot}} deep: scrap, a new piece from Setup 1; not past: on with space 4. If Y0 was right: on with space 4."
+instruction = "If W is over its band: check the D Setup 3 wrote, the cutter is the #7, and the Z0 and Y0 arithmetic; set Y0 again as Op 170 (never shift Y0 by W); index on, the same way, round to space 1, run spaces 1 to 3 again, read W again: in band, or over with D, the cutter and Y0 right, on with space 4 (the Op 390 trial decides). If W is under: check D and the Y0 arithmetic. If Y0 was set wrong: set it again as Op 170; spaces past {{cad.tips_plunge_max_mm:in.4dot}} deep: scrap, a new piece from Setup 1; not past: on with space 4. If Y0 was right: on with space 4."
 
 [[setups.operations]]
 instruction = "After the last space, spindle stopped, the cutter clear: tailstock back, the piece out of the head's chuck."
@@ -1060,14 +1061,14 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0 for the moves. Unlock the head's spindle; crank 10 holes; if a space, not a tip, then centres at the top, crank 20 holes back instead: a tip, the crest, at the top; lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_in:.4dot}}` as Setup 4. Turn a cutter tooth over the crest. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`."
+instruction = "Z0 for the moves. Unlock the head's spindle; crank 10 holes, the index way; if a space, not a tip, then centres at the top, crank 20 holes more, the same way: a tip, the crest, at the top; lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_in:.4dot}}` as Setup 4. Turn a cutter tooth over the crest. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 for the moves. Jog Z up .05; unlock the head's spindle, crank the 10 holes back to Op 420's hole: that tooth's tip again at −Y; lock. `G0 Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a cutter tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`, D as Setup 3 wrote it. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0 for the moves. Jog Z up .05; unlock the head's spindle, crank on, the same way, to 40 holes past Op 420's hole (one tooth on): a tip again at −Y; lock. `G0 Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a cutter tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`, D as Setup 3 wrote it. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 instruction = "Re-pick a space. Spindle stopped (`M5`), the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, turning the piece by hand in the snug jaws so the tooth enters a space; rock the cutter and turn the piece until the tooth touches neither flank. Tighten the jaws evenly. `G0 Y{{process.y_index_in:.4dot}}`."
@@ -1089,7 +1090,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0 again, on the tightened piece. Unlock the head's spindle; crank to a crest at the top as Op 440; lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_in:.4dot}}`. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`. Z up clear; crank back to the re-picked space's hole; lock."
+instruction = "Z0 again, on the tightened piece. Unlock the head's spindle; crank to a crest at the top as Op 440 (10 holes, or 30, the same way); lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_seated_in:.4dot}}` (in Op 450's Y). A cutter tooth over the crest; jog Z down, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags under its flat side: `G10 L20 P1 Z<half of D + .0020 + half of w>`. Z up; crank on to 40 holes past the re-picked hole: a space at −Y; lock."
 
 [[setups.operations]]
 speed_kind = "other"

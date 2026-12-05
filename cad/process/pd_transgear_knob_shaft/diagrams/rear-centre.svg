@@ -8,7 +8,7 @@
   <rect class="clamp" x="115" y="236.2" width="150" height="66"/>
   <text class="label-on-clamp" x="119" y="296.2">3-jaw</text>
   <rect class="part-kept" x="85" y="123.8" width="322.5" height="112.5"/>
-  <polygon class="cutter" points="392.5,174 403.9,174 407.5,166.5 416.5,161.2 677.5,161.2 677.5,198.8 416.5,198.8 407.5,193.5 403.9,186 392.5,186"/>
+  <polygon class="cutter" points="388.3,180 392.5,173 403.9,173 407.5,166.5 416.5,161.2 677.5,161.2 677.5,198.8 416.5,198.8 407.5,193.5 403.9,187 392.5,187"/>
   <line class="arrow" x1="732.5" y1="180" x2="696.5" y2="180"/>
   <text class="label" x="427.5" y="105">No. 1 centre drill from the tailstock:</text>
   <text class="label" x="427.5" y="121">the countersink about Ø.09 across</text>

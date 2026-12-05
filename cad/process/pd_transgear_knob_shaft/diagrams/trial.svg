@@ -2,8 +2,7 @@
   <!-- Hand picture, from the front, to scale at 100 px/in: the MHA-PD-06 disc (150T, Dia 3.166 over the tips) on its pin and the knob shaft's 15 teeth (Dia .353) meshing with it at the 1.724 centre distance, the plate clamped at DETAIL K's aim and not moved; the shaft turned by its stud with the fingers, the disc one full turn and back. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="20" y="22">Setup 8, Op 390: the fitting trial, the shaft turned in the made MHA-PD-06 (to scale, 100 px/in)</text>
-  <circle class="part-kept" cx="230" cy="225" r="158.3"/>
-  <circle class="hidden" cx="230" cy="225" r="156.2"/>
+  <circle class="part-rest" cx="230" cy="225" r="158.3"/>
   <circle class="leader-dot" cx="230" cy="225" r="3"/>
   <circle class="part-kept" cx="402.4" cy="225" r="17.7"/>
   <circle class="leader-dot" cx="402.4" cy="225" r="2"/>
