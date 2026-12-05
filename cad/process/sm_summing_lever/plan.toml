@@ -539,7 +539,7 @@ sizing = "other"
 settings = "lathe-ar-4140-ht"
 power_feed = "cross"
 cut_diameter_mm = 12.7
-instruction = "Each piece .75 in the jaws: face the sawn end clean. Turned end for end, .75 in the jaws: read its length L with the calipers, touch the AR tool on the end and zero DRO Z there, face to Z−[L − {{process.insert_length_mm:in.3f}}] in passes of .010 at most."
+instruction = "Each piece .75 in the jaws: face the sawn end clean. Turned end for end, .75 in the jaws: read its length Li with the calipers, touch the AR tool on the end and zero DRO Z there, face to Z−[Li − {{process.insert_length_mm:in.3f}}] in passes of .010 at most."
 inspection = "Length {{process.insert_length_min_mm:in.3f}}–{{process.insert_length_max_mm:in.3f}}, calipers. If over: face it again. If under: it goes on while over 1.845 (stub .85 and shank .99 still made); under that, the job stops for a new bar."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.insert_length_min_mm}}", "{{process.insert_length_max_mm}}"] }]
 
@@ -603,7 +603,7 @@ material_key = "4140-ht-28-32-hrc"
 milling_material = "steel_o1"
 
 [[setups.operations]]
-instruction = "`G54` with the 3D probe, again each time an insert is set: X0 on the stub's end. Y on the fixed jaw: insert F (W on it) `G10 L20 P1 Y-.0549`; insert E `G10 L20 P1 Y<−.0549 + sW − .4375>` (sW across W and the face opposite, Op 190, less .4375 nominal, less probe radius .0549). The ridge's distance from W is the program's. Z for -37: touch the shank's top, `G10 L20 P1 Z<s − .4360>`, s the insert's reading across S and its top (Op 190): the ridge then stands the same height over S whatever s is. Z for -38: touch S, `G10 L20 P1 Z0`."
+instruction = "`G54` with the 3D probe, again each time an insert is set: X0 on the stub's end. Y on the fixed jaw: insert F (W on it) `G10 L20 P1 Y-.0549` (− probe radius .0549); insert E `G10 L20 P1 Y<−.0549 + sW − .4375>` (sW − .4375 nominal − probe radius .0549), sW across W and the face opposite (Op 190). The ridge's distance from W is the program's. Z for -37: touch the shank's top, `G10 L20 P1 Z<s − .4360>`, s the insert's reading across S and its top (Op 190): the ridge then stands the same height over S whatever s is. Z for -38: touch S, `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -671,7 +671,7 @@ gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_
 
 [[setups.operations]]
 instruction = "Each insert's shank dry in its own slot (the bar on the bench): S on the floor, W against the plate-side wall, the shoulder to the end face; then the feeler gauge's .002 leaf tried beside the face opposite W."
-inspection = "The shank slides in to the floor by hand with no force and no rock; the .002 leaf does not enter. If tight: Setup 7 again, Z0 .0005 lower, flat 2's file run again on that insert alone (W and S stay as cut), then this Op again. If the leaf enters: the insert is scrap; the job stops for a new bar."
+inspection = "The shank slides in to the floor by hand with no force and no rock; the .002 leaf does not enter. If tight: Setup 7 again, Z0 .0005 lower, flat 2's file run again on that insert alone (W and S stay as cut), its shank edges deburred as Op 250, then this Op again. If the leaf enters: the insert is scrap; the job stops for a new bar."
 gauge_checks = "other"
 
 [[setups]]
@@ -853,7 +853,7 @@ instruction = "Degrease shank and slot with acetone. LOCTITE 638 on the shank; i
 [[setups.operations]]
 instruction = "After the 24 h cure, clamps off. The V-blocks on the surface plate, one under the cylinder in each bay, the plate and the web clear of their tops, C up; an HHIP 3901-0076 screw jack under the boss, on parallels to reach. The test indicator on the height gauge: the jack run until C reads the same within .001 at the plate's free edge and beside the cylinder. At each end: the indicator nulled on C at the slot's middle, the gauge read (H1); then nulled on the ridge's crown, swept across it, read (H2). The ridge above C is `<H2 − H1 + .0004>`."
 diagram = { file = "diagrams/vblocks.svg", alt = "To scale, end view from E: a V-block under the cylinder on the surface plate, the plate and web clear of its top, C up, the screw jack on parallels under the boss, the test indicator on the height gauge nulled on the ridge's crown." }
-inspection = "Each ridge above C {{cad.knife_stubs_ridge_above_c_min_in:.3dot}}–{{cad.knife_stubs_ridge_above_c_max_in:.3dot}} (the readings hold it to about ±.0015); the two ridges in line, E's and the far end's within {{cad.knife_slots_ridges_in_line_in:.3dot}} of each other. If out: heat the insert's end (the higher one when only the in-line reading is out) to about 250 °C (the heat gun) to break the 638 bond, clean it and its slot, then Op 420 and this Op again; still out: the lever is scrap."
+inspection = "Each ridge above C {{cad.knife_stubs_ridge_above_c_min_in:.3dot}}–{{cad.knife_stubs_ridge_above_c_max_in:.3dot}}; the two ridges in line, E's and the far end's within {{cad.knife_slots_ridges_in_line_in:.3dot}} of each other. If out: the heat gun on the insert's end (the higher one if only in-line is out) to about 250 °C breaks the 638; pull the insert, gun off and unplugged, all cooled to room temperature; scrape the old 638 off shank and slot (deburring tool); Op 420 and this Op again; still out: scrap."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.knife_stubs_ridge_above_c_band_mm}}" }, { gauge = "dti", band_mm = [0.0, 0.1016] }]
 
 [[setups]]
