@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, schematic (no size on record for the plate): the BS-0's plate A with its 16-hole circle, the two sector arms taking in 5 holes (4 spaces), the index pin at the first arm's hole. One index step for 32 teeth on the 40:1 worm: 40/32 = 1 turn and 4 hole spaces on the 16-hole circle. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">Setup 3, Op 160: one index step is 1 turn and 4 hole spaces on the 16-hole circle (schematic)</text>
+  <circle class="fixture-plate" cx="200" cy="200" r="150"/>
+  <circle class="holes" cx="200" cy="80" r="5"/>
+  <circle class="holes" cx="245.92" cy="89.13" r="5"/>
+  <circle class="holes" cx="284.85" cy="115.15" r="5"/>
+  <circle class="holes" cx="310.87" cy="154.08" r="5"/>
+  <circle class="holes" cx="320" cy="200" r="5"/>
+  <circle class="holes" cx="310.87" cy="245.92" r="5"/>
+  <circle class="holes" cx="284.85" cy="284.85" r="5"/>
+  <circle class="holes" cx="245.92" cy="310.87" r="5"/>
+  <circle class="holes" cx="200" cy="320" r="5"/>
+  <circle class="holes" cx="154.08" cy="310.87" r="5"/>
+  <circle class="holes" cx="115.15" cy="284.85" r="5"/>
+  <circle class="holes" cx="89.13" cy="245.92" r="5"/>
+  <circle class="holes" cx="80" cy="200" r="5"/>
+  <circle class="holes" cx="89.13" cy="154.08" r="5"/>
+  <circle class="holes" cx="115.15" cy="115.15" r="5"/>
+  <circle class="holes" cx="154.08" cy="89.13" r="5"/>
+  <line class="clamp" x1="200" y1="200" x2="182.04" y2="51.08"/>
+  <line class="clamp" x1="200" y1="200" x2="348.92" y2="217.96"/>
+  <circle class="clamp" cx="200" cy="80" r="7"/>
+  <text class="label" x="380" y="90">Plate A, the 16-hole circle (schematic size).</text>
+  <text class="label" x="380" y="120">The sector arms take in 5 holes: 4 hole spaces.</text>
+  <text class="label" x="380" y="150">1. Pin out; 1 full turn of the crank, then on from the first</text>
+  <text class="label" x="380" y="166">   arm's hole to the hole at the second arm; pin in.</text>
+  <text class="label" x="380" y="196">2. Swing the arms on until the first arm is</text>
+  <text class="label" x="380" y="212">   against the pin again.</text>
+  <text class="label" x="380" y="242">Overshot: back a quarter turn, then up to the</text>
+  <text class="label" x="380" y="258">hole again the same way.</text>
+  <text class="label" x="380" y="300">the index pin at the first arm</text>
+  <line class="leader" x1="378" y1="296" x2="208" y2="80"/>
+  <circle class="leader-dot" cx="208" cy="80" r="2"/>
+</svg>

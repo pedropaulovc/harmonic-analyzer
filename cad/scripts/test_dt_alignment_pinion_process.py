@@ -1,0 +1,187 @@
+"""The alignment pinion drum's plan and CAM recipe agree with its model.
+
+``cad/process/dt_alignment_pinion/cam.py`` writes its one-space program
+itself; its ``context`` runs here on the drawing's requirement manifest with
+no FreeCAD and no SolidWorks, and refuses any plan number that disagrees with
+the drawing. The posted program is stood in for by the recipe's own lines
+under the grbl post's spindle start, so every check the recipe declares runs
+on them, and seeded faults show each check catches what it guards. The
+plan's set-up arithmetic (the touch-offs, the index, the lengths, the
+conditional reams MHA-DT-22's traveler points to) is recomputed from the
+drawing, the shop and the arbor's plan.
+"""
+
+from __future__ import annotations
+
+import copy
+import tomllib
+from pathlib import Path
+
+import pytest
+
+import _cam_programs
+import _gcode
+import _process_plans
+import _shop_equipment
+import cam_nc
+import dt_alignment_pinion_spec as spec
+import export_features
+
+STEM = "dt_alignment_pinion"
+SHOP = _process_plans.load_shop()
+PLAN = tomllib.loads(_process_plans.plan_path(STEM).read_text(encoding="utf-8"))
+ARBOR = tomllib.loads(_process_plans.plan_path("dt_pinion_arbor").read_text(encoding="utf-8"))["parameters"]
+RECIPE = _cam_programs.load_recipe(STEM)
+FEATURES = export_features.requirement_manifest(STEM)
+IN = 25.4
+P = PLAN["parameters"]
+F = FEATURES["features"]
+TIPS = F["tips"]
+TEETH_SETUP = next(s for s in PLAN["setups"] if isinstance(s.get("indexing"), dict))
+
+
+def _context(plan: dict | None = None) -> dict:
+    return RECIPE.context(FEATURES, plan or PLAN, SHOP, "drum.step")
+
+
+@pytest.fixture(scope="module")
+def context() -> dict:
+    return _context()
+
+
+def _post(ctx: dict, out: Path, lines: list[str] | None = None, spindle: str = "M3") -> None:
+    """The program as the runtime posts it: the grbl preamble, the spindle
+    start (no M6: the cutter is on its arbor, touched off), the lines with
+    the feeds in in/min, the postamble."""
+    tool = ctx["tool"]
+    (name, _keys), = RECIPE.PROGRAMS
+    text = [f"({name})", f"({ctx['comment']})", "(Begin preamble)", "G17 G90", "G20", "G54", f"{spindle} S{tool['rpm']:g}"]
+    text += [line.format(feed=f"{tool['feed']:.3f}", plunge=f"{tool['plunge']:.3f}") for line in (lines or ctx["lines"])]
+    text += ["M5", "G17 G90", "M2"]
+    (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
+
+
+def _findings(ctx: dict, out: Path) -> list:
+    return cam_nc.verify(RECIPE.expectations(ctx), out)
+
+
+def test_the_posted_space_passes_its_checks(context, tmp_path) -> None:
+    _post(context, tmp_path)
+    assert _findings(context, tmp_path) == []
+    assert context["teeth"] == spec.TEETH == TEETH_SETUP["indexing"]["positions"]
+
+
+def test_the_program_runs_on_the_cutter_already_touched_off() -> None:
+    assert RECIPE.LOAD_FIRST_TOOL == ()
+    assert [name for name, _keys in RECIPE.PROGRAMS] == ["dt-alignment-pinion-01-teeth"]
+
+
+def test_a_climb_pass_is_caught(context, tmp_path) -> None:
+    x0, x1 = (f"X{P[k] * IN:.4f}" for k in ("x_start_in", "x_end_in"))
+    swapped = [line.replace(x0, "@").replace(x1, x0).replace("@", x1) for line in context["lines"]]
+    _post(context, tmp_path, swapped)
+    assert any(f.check in ("passes", "cut") for f in _findings(context, tmp_path))
+
+
+def test_a_reversed_spindle_is_caught(context, tmp_path) -> None:
+    _post(context, tmp_path, spindle="M4")
+    assert any(f.check == "cut" for f in _findings(context, tmp_path))
+
+
+def test_a_deeper_finish_pass_is_caught(context, tmp_path) -> None:
+    deep = f"Y{(P['plunge_in'] + 0.002) * IN:.4f}"
+    lines = [line.replace(f"Y{P['plunge_in'] * IN:.4f}", deep) for line in context["lines"]]
+    _post(context, tmp_path, lines)
+    assert any(f.check == "passes" for f in _findings(context, tmp_path))
+
+
+def test_a_move_off_the_cutters_plane_is_caught(context, tmp_path) -> None:
+    lines = [line.replace("Z0.0000", "Z-0.2540") for line in context["lines"]]
+    _post(context, tmp_path, lines)
+    assert any(f.check == "depth" for f in _findings(context, tmp_path))
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("plunge_in", 0.045),
+        ("od_nominal_in", 0.75),
+        ("drum_to_z_in", 6.00),
+        ("x_start_in", -6.0),
+        ("x_end_in", -0.01),
+        ("neck_dia_in", 0.62),
+        ("x_start_in", -6.9),
+        ("rough_plunge_in", 0.045),
+        ("y_clear_in", 0.01),
+        ("cutter_rpm", 200),
+        # A centre in a seat as wide as the bore's mouth, or the cut run past
+        # end A, brings the cutter's edge onto the tailstock centre's cone.
+        ("centre_seat_dia_in", 0.324),
+        ("x_end_in", 0.05),
+        # The span correction's gain is the stock-form cutter's, not 2 sin 20°.
+        ("span_gain", 1.46),
+    ],
+)
+def test_context_refuses_a_plan_number_off_the_drawing(key, value) -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"][key] = value
+    with pytest.raises(ValueError):
+        _context(plan)
+
+
+def test_the_index_is_the_heads() -> None:
+    head = SHOP["machines"]["bs-0"]
+    # 40:1 worm: 40/32 is one turn and 4 spaces on a 16-hole circle.
+    turns, holes = divmod(head["worm_ratio"] * 16 // spec.TEETH, 16)
+    assert (turns, holes) == (1, 4)
+    assert head["worm_ratio"] * 16 % spec.TEETH == 0
+    assert 16 in head["plate_holes"]["A"]
+
+
+def test_the_lengths_are_the_drawings() -> None:
+    lo, hi = (v / IN for v in F["front_end"]["length"])
+    assert lo <= P["length_aim_in"] <= hi
+    # Turned and parted past the length, faced back to it at end B.
+    assert P["length_aim_in"] < P["drum_to_z_in"] < P["neck_to_z_in"] < P["s2_out_in"]
+    assert P["s2_out_in"] - P["neck_to_z_in"] > 0
+    assert P["blank_z_in"] >= P["s2_out_in"] + P["grip_in"] + P["face_allowance_in"]
+    # The two drillings meet: each 3.10 deep from its end, the length shorter
+    # than their sum.
+    assert 2 * P["drill_depth_in"] - F["front_end"]["length"][1] / IN >= 0.1
+    assert P["drill_depth_in"] / 0.3125 <= 10.0
+    # The P1 plunges square the drum's end and reach the AR tool's start, each
+    # overlapping the last.
+    plunges = [P[f"groove_plunge_{i}_z_in"] for i in range(1, 5)]
+    assert plunges[0] == P["drum_to_z_in"]
+    assert all(0 < b - a < P["blade_width_in"] for a, b in zip(plunges, plunges[1:]))
+    assert plunges[-1] + P["blade_width_in"] > P["neck_ar_start_z_in"]
+    # The tips' aim inside the drawing's band; the neck inside the root.
+    tlo, thi = (v / IN for v in TIPS["dia"])
+    assert tlo <= P["od_aim_in"] <= thi
+    assert P["neck_dia_in"] / 2 < P["od_nominal_in"] / 2 - P["plunge_in"]
+
+
+def test_the_span_correction_is_the_drawings_band() -> None:
+    lo, hi = (v / IN for v in TIPS["span"])
+    assert P["span_mid_in"] == pytest.approx((lo + hi) / 2, abs=1e-4)
+    assert TIPS["span_teeth"] == 3
+
+
+def test_the_probe_numbers_are_the_probes() -> None:
+    probe = _shop_equipment.load()["cnc"]["touch-probe"]
+    radius = P["probe_radius_mm"] / IN
+    assert radius == pytest.approx(probe["effective_tip_dia_mm"] / 2 / IN, abs=1e-4)
+    assert P["x_probe_set_in"] == pytest.approx(radius, abs=1e-4)
+
+
+def test_the_reams_are_the_arbors() -> None:
+    # MHA-DT-22's traveler sends the drum back for Ops 290 and 300: the sizes
+    # and depths here are the arbor plan's.
+    assert P["tight_ream_in"] == ARBOR["drum_tight_ream_in"]
+    assert P["ream_max_in"] == ARBOR["drilled_bore_max_in"]
+    assert P["ream_reach_in"] == ARBOR["drum_ream_reach_in"] <= P["drill_depth_in"]
+    # The reamer from each end overlaps itself at the longest drum.
+    assert 2 * P["ream_reach_in"] > F["front_end"]["length"][1] / IN
+    assert P["front_ream_depth_in"] == ARBOR["drum_front_ream_depth_in"]
+    blo, bhi = (v / IN for v in F["bore"]["dia"])
+    assert blo <= P["tight_ream_in"] <= P["ream_max_in"] <= bhi + 1e-4

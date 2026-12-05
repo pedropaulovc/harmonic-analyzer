@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 80 px/in: the 3/4 in piece in the 3-jaw (schematic body and jaws) .60 out of the jaw fronts; the AR tool (schematic triangle) at end A's rim, fed across toward the centre, the .02 it takes off shown removed; the piece runs on into the spindle (drawn short). -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces end A (to scale, 80 px/in)</text>
+  <line class="centre-line" x1="60" y1="170" x2="740" y2="170"/>
+  <rect class="fixture-vise" x="276" y="60" width="34" height="220"/>
+  <rect class="clamp" x="310" y="100" width="70" height="40"/>
+  <rect class="clamp" x="310" y="200" width="70" height="40"/>
+  <text class="label-on-clamp" x="314" y="228">3-jaw</text>
+  <rect class="part-kept" x="120" y="140" width="308" height="60"/>
+  <rect class="part-removed" x="428" y="140" width="1.6" height="60"/>
+  <path class="cutter" d="M430 192L442 220L420 220Z"/>
+  <line class="arrow" x1="458" y1="230" x2="458" y2="180"/>
+  <line class="datum" x1="428" y1="70" x2="428" y2="136"/>
+  <text class="datum-label" x="434" y="78">Z0 end A, once faced</text>
+  <text class="label" x="560" y="260">AR tool, fed across to</text>
+  <text class="label" x="560" y="276">the centre, .02 off</text>
+  <line class="leader" x1="557" y1="253" x2="434" y2="216"/>
+  <circle class="leader-dot" cx="434" cy="216" r="2"/>
+  <line class="dims" x1="380" y1="270" x2="428" y2="270"/>
+  <text class="label" x="382" y="264">{{process.s1_out_in:.2dot}} out</text>
+  <text class="label" x="60" y="320">the piece runs on into the spindle</text>
+  <line class="leader" x1="130" y1="306" x2="130" y2="200"/>
+  <circle class="leader-dot" cx="130" cy="200" r="2"/>
+</svg>

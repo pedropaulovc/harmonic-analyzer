@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 70 px/in: the piece between the 3-jaw (schematic) on its stub and the MT3 dead centre (schematic) in end A's seat; the P1 blade (1/16 wide, to scale, drawn short of its holder) from the cross-slide side at its last plunge, its tailstock-side face at Z-6.20, at the neck's Ø.58; the ramp between the drum's end (6.08) and 6.25 shown removed. -->
+  <rect class="paper" x="0" y="0" width="760" height="320"/>
+  <text class="title" x="20" y="22">Setup 2, Op 50: the P1 blade squares the drum's end, its last plunge (to scale, 70 px/in)</text>
+  <line class="centre-line" x1="20" y1="160" x2="750" y2="160"/>
+  <rect class="fixture-vise" x="25.9" y="70" width="34" height="180"/>
+  <rect class="clamp" x="59.9" y="103.75" width="44" height="30"/>
+  <rect class="clamp" x="59.9" y="186.25" width="44" height="30"/>
+  <text class="label-on-clamp" x="63.9" y="204.25">3-jaw</text>
+  <path class="part-kept" d="M610 135.43L184.4 135.43L184.4 139.7L108.8 139.7L108.8 133.75L61.9 133.75L61.9 186.25L108.8 186.25L108.8 180.3L184.4 180.3L184.4 184.57L610 184.57Z"/>
+  <path class="part-removed" d="M184.4 135.43L180.9 135.43L172.5 139.7L184.4 139.7Z"/>
+  <path class="part-removed" d="M184.4 184.57L180.9 184.57L172.5 180.3L184.4 180.3Z"/>
+  <path class="clamp" d="M597.9 160L640.3 135.5L722 135.5L722 184.5L640.3 184.5Z"/>
+  <rect class="cutter" x="171.63" y="180.3" width="4.38" height="80"/>
+  <line class="arrow" x1="190" y1="290" x2="190" y2="262"/>
+  <line class="datum" x1="610" y1="56" x2="610" y2="131.43"/>
+  <text class="datum-label" x="530" y="50">Z0 end A</text>
+  <text class="label" x="200" y="66">the drum's end, square, 6.08 from end A;</text>
+  <text class="label" x="200" y="82">the ramp removed</text>
+  <line class="leader" x1="197" y1="76" x2="184.4" y2="135.43"/>
+  <circle class="leader-dot" cx="184.4" cy="135.43" r="2"/>
+  <text class="label" x="204" y="282">P1 blade, its tailstock-side face at Z-{{process.groove_plunge_4_z_in:.4dot}} (the last of four</text>
+  <text class="label" x="204" y="298">plunges from Z-{{process.groove_plunge_1_z_in:.4dot}}), down to the neck's Ø{{process.neck_dia_in:.2dot}}</text>
+  <text class="label" x="560" y="250">MT3 dead centre in end A's seat</text>
+  <line class="leader" x1="673" y1="236" x2="673" y2="184.5"/>
+  <circle class="leader-dot" cx="673" cy="184.5" r="2"/>
+</svg>
