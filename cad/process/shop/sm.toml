@@ -105,6 +105,27 @@ rpm = 1300
 chip_load_mm_per_tooth = 0.0508  # .002 in; 1300 × 3 × .002 = 7.8 in/min
 flutes = 3
 feed_unit = "in/min"
+# MHA-SM-03 summing lever's two knife inserts (cad/process/sm_summing_lever/
+# plan.toml), cut from 1/2 in 4140 HT round on the PM-30MV with the 1/4 in
+# tools: the same handbook row, 170 × 3.82 / .25 = 2598, set 2600; .001
+# in/tooth, the 1/2 in row's .002 scaled with the diameter (prechips'
+# feed-factor table's first row).
+[settings.endmill-carbide-3fl-1-4-4140-ht]
+fluid = "mill"
+tool = "endmill-carbide-3fl-1-4"
+material = "4140-ht-28-32-hrc"
+rpm = 2600
+chip_load_mm_per_tooth = 0.0254  # .001 in; 2600 × 3 × .001 = 7.8 in/min
+flutes = 3
+feed_unit = "in/min"
+[settings.ball-endmill-carbide-2fl-1-4-4140-ht]
+fluid = "mill"
+tool = "ball-endmill-carbide-2fl-1-4"
+material = "4140-ht-28-32-hrc"
+rpm = 2600
+chip_load_mm_per_tooth = 0.0254  # .001 in; 2600 × 2 × .001 = 5.2 in/min
+flutes = 2
+feed_unit = "in/min"
 # Drills and reamers (HSS): Machinery's Handbook Table 17, Speeds for Drilling,
 # Reaming and Threading Plain Carbon and Alloy Steels (PDF1384/p1063), the same
 # alloy steels at 275-325 HB: drilling 45 (35) ft/min, reaming 30 (25) ft/min;

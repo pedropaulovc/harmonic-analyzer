@@ -35,13 +35,12 @@
 # threads and inserts, oiled bare faces. Table setups: a jack screw under
 # the middle and the machinist's jack under the plate near P.
 #
-# The inserts' cutting data are this plan's own (a setting must share the
-# plan's material key, gray iron): sm.toml's 4140 HT end-mill row
-# (Machinery's Handbook, 170 ft/min uncoated carbide at 275-325 HB) taken
-# to the 1/4 in tools, 170 x 3.82 / .25 = 2598, set 2600, at .001 in/tooth
-# (the 1/2 in row's .002 scaled with the diameter; prechips' feed-factor
-# table's first row); prechips' steel_o1 row stands in for 4140 HT in the
-# force estimate, as in dt_cylinder_gear_tl_cam_clamp_washer.
+# Every material other than the plan's gray iron is declared where it is cut:
+# the 4140 HT insert setups (7-10) carry material key 4140-ht-28-32-hrc and
+# print it, naming sm.toml's and dt.toml's 4140 HT rows (the 1/4 in tools'
+# rows, 2600 rpm at .001 in/tooth, are sm.toml's); prechips' steel_o1 row
+# stands in for 4140 HT in the force estimates, as in
+# dt_cylinder_gear_tl_cam_clamp_washer.
 title = "Summing lever"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -50,7 +49,6 @@ stock = "Body: {{process.blank_thickness_in:.2f}} x {{process.blank_width_in:.2f
 shop = "../shop"
 stock_refs = ["gray-iron-g2-rect-1-1-2x5-1-4", "4140-round-1-2-inserts"]
 material_key = "gray-iron"
-turning_material = "steel_o1"
 milling_material = "gray_iron"
 
 standing = true
@@ -567,6 +565,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
+material_key = "4140-ht-28-32-hrc"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -587,6 +586,8 @@ holding = "3-jaw on the Ø.500 piece, .75 in the jaws."
 datum = "Z0 (carriage DRO) the end being faced, touched with the AR tool before each facing."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 12.7, stock_diameter_mm = 12.7, stickout_mm = 31.75, minimum_diameter_mm = 12.7, support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -31.75 }
+material_key = "4140-ht-28-32-hrc"
+turning_material = "steel_o1"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -594,9 +595,8 @@ speed_kind = "spindle"
 tool = "lathe-ar"
 drilling = "none"
 sizing = "other"
-fluid = "steel.turn"
-rpm = 2200
-feed = "by hand, cross slide"
+settings = "lathe-ar-4140-ht"
+power_feed = "cross"
 cut_diameter_mm = 12.7
 instruction = "Each piece .75 in the jaws: face the sawn end clean. Turned end for end, .75 in the jaws: read its length L with the calipers, touch the AR tool on the end and zero DRO Z there, face to Z−[L − {{process.insert_length_mm:in.3f}}] in passes of .010 at most."
 inspection = "Length {{process.insert_length_min_mm:in.3f}}–{{process.insert_length_max_mm:in.3f}}, calipers. If over: face it again. If under: it goes on while over 1.845 (stub .85 and shank .99 still made); under that, the job stops for a new bar."
@@ -615,30 +615,32 @@ datum = "Programs sm-summing-lever-33 to -36, one per flat. `G54`: X0 the jaws' 
 envelope = "other"
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [0, "{{process.insert_length_mm}}"], section_mm = { diameter = 12.7 } }
+material_key = "4140-ht-28-32-hrc"
+milling_material = "steel_o1"
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-fluid = "steel.mill"
+fluid = "mill"
+settings = "endmill-carbide-3fl-1-4-4140-ht"
 rpm = 2600
-feed = "7.8 in/min"
 instruction = "`G54` with the 3D probe: X0 on the jaws' left end, Y0 on the fixed jaw, Z0 on the vise bed beside the blanks. Mark one blank's end E, the other F. `M6 T2`, the 1/4 in end mill 1.75 out of its collet; set 2600. Run sm-summing-lever-33-shank-flat-1 on both. Then blank E alone, flat 1 down, Z0 raised by wE − .4375: run sm-summing-lever-34-shank-flat-2; Z0 back, the same for blank F with wF."
-milling_cuts = [{ name = "flats", kind = "side", phase = "finish", material = "steel_o1", cutter_dia_mm = 6.35, flutes = 3, rpm = 2600, feed_mm_min = 198.12, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
+milling_cuts = [{ name = "flats", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, rpm = 2600, feed_mm_min = 198.12, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-fluid = "steel.mill"
+fluid = "mill"
+settings = "endmill-carbide-3fl-1-4-4140-ht"
 rpm = 2600
-feed = "7.8 in/min"
 instruction = "Each blank alone, a quarter turn, gripped on flats 1 and 2, Z0 back on the vise bed: run sm-summing-lever-35-shank-flat-3. Then flat 3 down, Z0 raised by its own slot's reading less .4375: run sm-summing-lever-36-shank-flat-4. Mark W on the face that was against the fixed jaw."
 inspection = "Across each pair of flats: its own slot's reading (wE or wF) less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, the bar's corners left round, micrometers. If over: lower Z0 by the over-size and run that flat's file again on that blank alone. If under: that blank is scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.knife_slots_shank_clearance_band_mm}}" }]
-milling_cuts = [{ name = "flats 3 and 4", kind = "side", phase = "finish", material = "steel_o1", cutter_dia_mm = 6.35, flutes = 3, rpm = 2600, feed_mm_min = 198.12, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
+milling_cuts = [{ name = "flats 3 and 4", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, rpm = 2600, feed_mm_min = 198.12, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
 
 [[setups]]
 machine_kind = "other"
@@ -653,6 +655,8 @@ datum = "Programs sm-summing-lever-37 and -38, one insert at a time. `G54`: X0 t
 envelope = "other"
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [23.3172, "{{process.insert_length_mm}}"], section_mm = { y = 11.0744, z = 11.0744 } }
+material_key = "4140-ht-28-32-hrc"
+milling_material = "steel_o1"
 
 [[setups.operations]]
 instruction = "`G54` with the 3D probe: X0 on the stub's end, Z0 on the shank's top; Y: touch the fixed jaw (W), `G10 L20 P1 Y<y>` (−probe radius .0549 + (w − .4375)/2), w the insert's own slot reading, wE or wF: it centres the stub on its shank; again each time an insert is set."
@@ -662,22 +666,22 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-fluid = "steel.mill"
+fluid = "mill"
+settings = "endmill-carbide-3fl-1-4-4140-ht"
 rpm = 2600
-feed = "7.8 in/min"
-instruction = "Run sm-summing-lever-37-stub-top: `M6 T2`, the 1/4 in end mill; set 2600. The stub's two sides, {{cad.knife_stubs_ridge_from_side_in:.3dot}} either side of the ridge and the ridge {{cad.knife_slots_ridge_from_wall_in:.3dot}} from W, down past the stub's bottom; each side stops R.125 short of the shoulder (the root left round)."
-milling_cuts = [{ name = "stub sides", kind = "side", phase = "finish", material = "steel_o1", cutter_dia_mm = 6.35, flutes = 3, rpm = 2600, feed_mm_min = 198.12, axial_doc_mm = 2.54, radial_woc_mm = 1.5, stations_mm = [0.0, 18.542] }]
+instruction = "Run sm-summing-lever-37-stub-top: `M6 T2`, the 1/4 in end mill; set 2600. The stub's two sides, {{cad.knife_stubs_ridge_from_side_in:.3dot}} either side of the ridge and the ridge {{cad.knife_slots_ridge_from_wall_in:.3dot}} from W, down past the stub's bottom; each side stops at the shoulder, the cutter's R.125 left as the root (R{{cad.knife_stubs_root_r_max_in:.2dot}} max)."
+milling_cuts = [{ name = "stub sides", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, rpm = 2600, feed_mm_min = 198.12, axial_doc_mm = 2.54, radial_woc_mm = 1.5, stations_mm = [0.0, 18.542] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "ball-quarter"
 drilling = "none"
 sizing = "other"
-fluid = "steel.mill"
+fluid = "mill"
+settings = "ball-endmill-carbide-2fl-1-4-4140-ht"
 rpm = 2600
-feed = "5.2 in/min"
 instruction = "Same file, `M6 T3`, the 1/4 in ball end mill; set 2600: the two upper flanks, from the ridge out. Run it on the other insert. Then each insert turned end for end as in Holding, `G54` picked up again: run sm-summing-lever-38-stub-bottom (T3, set 2600), the two lower flanks."
-milling_cuts = [{ name = "stub flanks", kind = "side", phase = "finish", material = "steel_o1", cutter_dia_mm = 6.35, flutes = 2, rpm = 2600, feed_mm_min = 132.08, axial_doc_mm = 3.0, radial_woc_mm = 0.25, stations_mm = [0.0, 18.542] }]
+milling_cuts = [{ name = "stub flanks", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, rpm = 2600, feed_mm_min = 132.08, axial_doc_mm = 3.0, radial_woc_mm = 0.25, stations_mm = [0.0, 18.542] }]
 
 [[setups.operations]]
 instruction = "Each ridge, flank and side under the loupe along its length."
