@@ -304,7 +304,7 @@ dodo.py            doit build graph (part→assembly DAG; refresh vs full rebuil
 A book supplement must reproduce for years, so the toolchain is pinned like a
 compiler:
 
-- **SolidWorks**: 3DEXPERIENCE for Makers, **R2026x** (the COM API surface and
+- **SolidWorks**: 3DEXPERIENCE for Makers, **R2027x** (the COM API surface and
   file format change yearly; readers need a compatible release).
 - **Python**: managed by `uv` from `pyproject.toml` + `uv.lock` (always `uv` +
   venv, never `--system`).

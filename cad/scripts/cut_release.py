@@ -49,6 +49,7 @@ from _release_artwork import ARTWORK_DIR, NOTED_ARTWORK
 from _release_drawing_diff import extract_release_pdfs, previous_published_release
 from export_models import stage_release_neutral
 from features_bound import stage_bound_features
+from solidworks_mcp.adapters.sw_install import release_year
 
 import _telemetry
 import trim_renders
@@ -1338,12 +1339,21 @@ def _provenance_section(facts: dict[str, Any]) -> str:
     return (
         f"- Source commit: {link} ({git.get('describe', '?')}), "
         f"working tree {tree}\n"
-        f"- Built with SOLIDWORKS 3DEXPERIENCE R2026x, revision "
-        f"`{facts['sw_revision']}`\n"
+        f"- Built with SOLIDWORKS 3DEXPERIENCE {platform_release(facts['sw_revision'])}, "
+        f"revision `{facts['sw_revision']}`\n"
         f"- `PROVENANCE.json` + `SHA256SUMS.txt` ship inside the bundle "
         f"({integ.get('file_count', '?')} files hashed; verify with "
         f"`sha256sum -c SHA256SUMS.txt`)\n"
     )
+
+
+def platform_release(revision: str) -> str:
+    """Name the 3DEXPERIENCE platform release of a SOLIDWORKS revision.
+
+    ``ISldWorks.RevisionNumber`` leads with the file-version major, so
+    ``"35.0.0"`` is SOLIDWORKS 2027 on platform ``R2027x``.
+    """
+    return f"R{release_year(int(revision.split('.')[0]))}x"
 
 
 def sha_fallback(commit: str) -> str:

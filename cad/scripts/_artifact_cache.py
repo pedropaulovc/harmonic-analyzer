@@ -45,10 +45,13 @@ from typing import BinaryIO
 _CACHE_EPOCH = "4"
 
 # Committed defaults (overridable via HARMONIC_CACHE_* env vars).
-# Bump _DEFAULT_SALT in the same commit that adapts to a new SolidWorks version.
+# Bump _DEFAULT_SALT in the same commit that adapts to a new SolidWorks version:
+# a seat saves native files in its own release's format, which an older seat
+# cannot open, and no SolidWorks version is in any key. sw2027-sp0 is the
+# 2026-12-05 cutover to 3DEXPERIENCE R2027x (SOLIDWORKS 2027 SP0, 35.0.0.5115).
 _DEFAULT_ACCOUNT = "stswbuildcache07aba2"
 _DEFAULT_CONTAINER = "buildcache"
-_DEFAULT_SALT = "sw2024-sp3"
+_DEFAULT_SALT = "sw2027-sp0"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
