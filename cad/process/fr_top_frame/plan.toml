@@ -661,8 +661,8 @@ settings = "ball-endmill-carbide-2fl-1-4-1018-cf"
 milling_cuts = [
   { name = "rails inner root", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.048, radial_woc_mm = 3.048, traverse_mm = [-187.325, 187.325] },
 ]
-inspection = "Flange {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} thick at both ends (caliper); the slot .010–.030 wider than the tongue's {{cad.crossbar_width_nominal_in:.3dot}} (calipers; the tongue is cut in Op 400, where it is tried in the slot). If the slot is narrow: run file 03 again. If it is wide: stop and note it in the logbook."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rails_flange_t_band_mm}}" }]
+inspection = "Flange .350–.410 thick at both ends (caliper): the drawing's {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} plus the .060 top allowance; the slot .010–.030 wider than the tongue's {{cad.crossbar_width_nominal_in:.3dot}} (calipers). If the slot is narrow: run file 03 again. If the flange is out or the slot wide: stop and note it in the logbook."
+gauge_checks = [{ gauge = "calipers", band_mm = [8.89, 10.414] }]
 
 # ---------------------------------------------------------------- Setup 5
 [[setups]]
@@ -1160,7 +1160,7 @@ diagram = { file = "diagrams/under-e.svg", alt = "To scale, the section through 
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }
 fluid = "drill"
-instruction = "Same file, `M6 T9` (the E drill; set 900): both E holes through the crossbar, pecked .25."
+instruction = "Same file, `M6 T9` (the E drill; set 900): both E holes through the crossbar, pecked .25. When the file ends: console `M6 T99`, the 3D probe, .10 down each E hole, four touches: its centre's DRO X."
 rpm = 900
 feed = "2.7 in/min"
 milling_cuts = [
@@ -1168,8 +1168,8 @@ milling_cuts = [
 ]
 hole_depth_mm = 40.0
 peck = { step_mm = 6.35, retract = "full" }
-inspection = "Each Ø{{cad.hanger_holes_dia_min_in:.3dot}}–{{cad.hanger_holes_dia_max_in:.3dot}}: the .250 pin enters, the .254 does not."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }]
+inspection = "Each Ø{{cad.hanger_holes_dia_min_in:.3dot}}–{{cad.hanger_holes_dia_max_in:.3dot}}: the .250 pin enters, the .254 does not. Each centre DRO X −.5906 ±.004, on D, where Op 500 set X: the drawing's ⌖.010 D less .001 for D's run along Y (Op 490's sweep). If one is out: stop and note it in the logbook."
+gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }, { gauge = "mill-x-dro", band_mm = [0.0, 0.1016] }]
 
 [[setups.operations]]
 instruction = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the six jack screws and the four step clamps moved to the front half as the Holding says, the jack screws run up snug; sweep D along Y again and clamp. Pick up on the front E hole: X and Y on its centre, Z0 a block's top."
@@ -1308,9 +1308,9 @@ diagram = { file = "diagrams/ream.svg", alt = "To scale, the section through the
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.dowel_reams_dia_band_mm}}" }
 fluid = "ream"
-instruction = "Same file, `M6 T11` (the .1240 reamer; set 300): both reams in and out at feed; the reamer sizes them."
-inspection = "An MHA-SM-VN-53 dowel does not enter either ream by hand; if it does: stop and note it in the logbook. ⟂Ø.001 to A: the reams follow the spindle, which faced A in this clamping; Op 490's sweep holds it square to the table."
-gauge_checks = "other"
+instruction = "Same file, `M6 T11` (the .1240 reamer; set 300): both reams in and out at feed; the reamer sizes them. They follow the spindle, which faced A in this clamping and which Op 490's sweep holds square to the table: the drawing's ⟂Ø.001 to A."
+inspection = "No MHA-SM-VN-53 dowel enters a ream by hand. A .123 minus pin goes .50 or more into each; calipers over it and the .250 pin in its E hole .484–.489 (the ream .295–.305 from the hole, less the pins' play). If one is out: stop and note it in the logbook."
+gauge_checks = [{ gauge = "calipers", band_mm = [12.2936, 12.4206] }]
 rpm = 300
 feed = "1.2 in/min"
 milling_cuts = [
@@ -1476,8 +1476,8 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Still `T99`: in the gooseneck .30 down, four touches, its centre's DRO Y. Each rear boss, ball .30 below its top: one touch on its outboard side along X, one along Y (the welds are on its inboard sides); its centre's DRO X, Y is each touch carried on in the touch's own direction by .0549 and half the boss's miked diameter."
-inspection = "Gooseneck DRO Y −.1216 within .005: 4.532 from the front socket row (front row +4.4100). Each boss's centre within .030 of its socket's centre from Op 780 (the drawing's boss ⌖Ø.06, worked as the sockets'). If out: stop and note it in the logbook."
-gauge_checks = [{ gauge = "mill-y-dro", band_mm = [2.9616, 3.2156] }, { gauge = "mill-x-dro", band_mm = [0.0, 0.762] }]
+inspection = "Gooseneck DRO Y −.1216 within .005: 4.532 from the front socket row (front row +4.4100). Each boss's centre within .030 of its socket's centre from Op 780 (the drawing's boss ⌖Ø.06, worked as the sockets'). Each rail's top flange beside the rear bosses {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} thick at its edge (calipers). If out: stop and note it in the logbook."
+gauge_checks = [{ gauge = "mill-y-dro", band_mm = [2.9616, 3.2156] }, { gauge = "mill-x-dro", band_mm = [0.0, 0.762] }, { gauge = "calipers", band_mm = "{{cad.rails_flange_t_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the six jack screws moved under the front half and run up snug, the three step clamps onto the rear half as Setup 16, snug; sweep D. Pick up on the front E hole; Z0 a block's top."
