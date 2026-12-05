@@ -271,12 +271,22 @@ SLOT_KEEP = {
 # the sheet (rule 7; farm r17b review). Drawing-side wording: the notes
 # module is stamped into the part, so an edit there rebuilds the lever.
 INSERT_NOTE_SHEET = "SHEET 2"
+# The slot is cut from the top to its floor, which the bonded shank then
+# covers: the floor prints as a reference under the slot length, the ridge's
+# .06 above C (VIEW F) controlling the seated insert (farm r17d review: the
+# slot's depth was nowhere in the package). Two narrow rows clear the front
+# view's 3.00 line at x 0.1495.
+SLOT_FLOOR_CALLOUT = (
+    f"FLOOR ({-KNIFE_SLOT_FLOOR_Y / 25.4:.2f})".replace("(0.", "(.")
+    + "\nBELOW AXIS A"
+)
 CALLOUTS_BELOW = {
     **DIMENSION_CALLOUTS_BELOW,
     **{
         name: f"{DIMENSION_CALLOUTS_BELOW[name]}, {INSERT_NOTE_SHEET}"
         for name in ("KnifeShankLength", "KnifeSlotWidth")
     },
+    "KnifeSlotLength": SLOT_FLOOR_CALLOUT,
 }
 if not all(
     CALLOUTS_BELOW[name].endswith(f"SEE NOTE {INSERT_NOTE}, {INSERT_NOTE_SHEET}")
