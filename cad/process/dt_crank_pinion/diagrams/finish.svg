@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, section through the axis, to scale at 360 px/in: the finished pinion, toothed face left: tips Ø.742 to .46, boss Ø.56 to .79, the reamed bore through. Callouts: only the edges Setup 6 works on. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 6: the finished pinion in section, the edges this setup works on (to scale, 360 px/in)</text>
+  <line class="centre-line" x1="150" y1="210" x2="560" y2="210"/>
+  <path class="part-kept" d="M200 76.44L365.6 76.44L365.6 109.2L484.4 109.2L484.4 153.57L200 153.57Z"/>
+  <path class="part-kept" d="M200 343.56L365.6 343.56L365.6 310.8L484.4 310.8L484.4 266.43L200 266.43Z"/>
+  <text class="label" x="20" y="60">toothed face: tooth ends,</text>
+  <text class="label" x="20" y="76">burrs off</text>
+  <line class="leader" x1="171.8" y1="56" x2="200" y2="96.44"/>
+  <circle class="leader-dot" cx="200" cy="96.44" r="2"/>
+  <text class="label" x="560" y="60">the groove wall: tooth</text>
+  <text class="label" x="560" y="76">ends, burrs off</text>
+  <line class="leader" x1="556" y1="56" x2="365.6" y2="80.4"/>
+  <circle class="leader-dot" cx="365.6" cy="80.4" r="2"/>
+  <text class="label" x="560" y="120">boss's outer edge:</text>
+  <text class="label" x="560" y="136">break .010 max</text>
+  <line class="leader" x1="556" y1="116" x2="484.4" y2="109.2"/>
+  <circle class="leader-dot" cx="484.4" cy="109.2" r="2"/>
+  <text class="label" x="560" y="260">bore mouths, both ends:</text>
+  <text class="label" x="560" y="276">break .010 max</text>
+  <line class="leader" x1="556" y1="256" x2="484.4" y2="266.43"/>
+  <circle class="leader-dot" cx="484.4" cy="266.43" r="2"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 200 px/in: the 7/8 in piece in the 3-jaw (schematic) 1.30 out of the jaw fronts; the AR tool's insert (schematic size) on the end's rim, feeding toward the axis; Z0 the faced end. Dashed: the shape the later ops turn: tips Ø.742 to Z-.46, boss and neck Ø.56 to Z-1.15. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 2, Op 40: the AR tool faces the end, the piece 1.30 in out of the jaws (to scale, 200 px/in)</text>
+  <line class="centre-line" x1="100" y1="180" x2="740" y2="180"/>
+  <rect class="fixture-vise" x="106" y="36" width="34" height="288"/>
+  <rect class="clamp" x="140" y="52.5" width="110" height="40"/>
+  <rect class="clamp" x="140" y="267.5" width="110" height="40"/>
+  <text class="label-on-clamp" x="144" y="295.5">3-jaw</text>
+  <rect class="part-kept" x="250" y="92.5" width="260" height="175"/>
+  <path class="hidden" d="M510 105.8L418 105.8L418 124L280 124L280 92.5"/>
+  <path class="hidden" d="M510 254.2L418 254.2L418 236L280 236L280 267.5"/>
+  <line class="datum" x1="510" y1="52.5" x2="510" y2="98.5"/>
+  <text class="datum-label" x="360" y="46.5">Z0 the faced end: the toothed face</text>
+  <path class="cutter" d="M510 267.5L536 313.5L484 313.5Z"/>
+  <line class="arrow" x1="550" y1="303.5" x2="550" y2="227.5"/>
+  <text class="label" x="565" y="300">AR tool (schematic)</text>
+  <line class="dims" x1="250" y1="327.5" x2="510" y2="327.5"/>
+  <text class="label" x="260" y="345.5">{{process.s2_out_in:.2dot}} out</text>
+  <text class="label" x="560" y="200">dashed: the shape to come</text>
+  <text class="label" x="560" y="216">(tips, boss and neck)</text>
+</svg>
