@@ -21,6 +21,21 @@ tap_drill_mm = 3.4544
 # 350 SFM is 5348 rpm on 1/4 in, over the spindle's 2800 (183 ft/min on the
 # body); 1/4 in .0017 in/tooth, the chip-load factor left at 1.0.
 # 2800 × 2 × .0017 = 9.5 in/min.
+# The top frame's four bosses, pre-bored on the lathe (E pilot, then 33/64
+# through): the same hand-fed tailstock drilling as dt.toml's
+# lathe-drill-23-64-1018.
+[settings.lathe-drill-e-1018]
+tool = "drill-e"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+[settings.lathe-drill-33-64-1018]
+tool = "drill-33-64"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
 [settings.fr-chamfer-mill-1018-cf]
 tool = "chamfer-mill-330ch-1-4-90"
 material = "rocker-1018-cold-finished"
