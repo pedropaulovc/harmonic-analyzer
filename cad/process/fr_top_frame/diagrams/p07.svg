@@ -4,8 +4,6 @@
   <text class="title" x="20" y="20">Setup 8, file 07: the copes at both ends of W and E (from above, to scale, 1.7 px/mm)</text>
   <rect class="clamp" x="275.1" y="52.6" width="269.7" height="37.4"/>
   <rect class="clamp" x="275.1" y="241.1" width="269.7" height="37.4"/>
-  <rect class="hidden" x="323.6" y="90.0" width="172.7" height="5.4" fill="none"/>
-  <rect class="hidden" x="323.6" y="235.7" width="172.7" height="5.4" fill="none"/>
   <rect class="part-kept" x="240.5" y="90.0" width="339.0" height="86.4"/>
   <rect class="part-kept" x="240.5" y="176.4" width="339.0" height="64.8"/>
   <text class="label" x="245.6" y="137.6">E</text>
@@ -19,4 +17,6 @@
   <circle class="leader-dot" cx="545.5" cy="141.0" r="2.0"/>
   <text class="label" x="420.0" y="332.0">3/8 in end mill, climbing round each R.875 cope</text>
   <text class="label" x="275.1" y="45.8">fixed jaw, Y0; dashed: the 1/2 parallels under the work</text>
+  <rect class="hidden" x="323.6" y="90.0" width="172.7" height="5.4" fill="none"/>
+  <rect class="hidden" x="323.6" y="235.7" width="172.7" height="5.4" fill="none"/>
 </svg>
