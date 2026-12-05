@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- End view (looking +X): the blank gripped on flats 1 and 2 between the jaws on the vise bed, round side down; the 1/4 in end mill on flat 3's first pass, the pass into the page. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="14" y="20">Setup 7, Op 190: flat 3, the blank a quarter turn on (to scale, 5 px/mm; end view)</text>
+  <path class="fixture-vise" d="M80.0 350.0L605.0 350.0L605.0 300.0L80.0 300.0Z"/>
+  <path class="clamp" d="M380.0 300.0L505.0 300.0L505.0 75.5L380.0 75.5Z"/>
+  <path class="clamp" d="M199.63 300.0L324.63 300.0L324.63 75.5L199.63 75.5Z"/>
+  <path class="part-rest" d="M324.63 283.79L326.53 286.78L328.75 289.53L331.27 292.02L334.04 294.21L337.04 296.09L340.24 297.61L343.58 298.77L347.03 299.56L350.54 299.95L354.08 299.95L357.6 299.56L361.05 298.77L364.39 297.61L367.58 296.09L370.59 294.21L373.36 292.02L375.88 289.53L378.1 286.78L380.0 283.79L380.0 252.71L378.1 249.72L375.88 246.97L373.36 244.48L370.59 242.29L367.58 240.41L364.39 238.89L361.05 237.73L357.6 236.94L354.08 236.55L350.54 236.55L347.03 236.94L343.58 237.73L340.24 238.89L337.04 240.41L334.04 242.29L331.27 244.48L328.75 246.97L326.53 249.72L324.63 252.71Z"/>
+  <path class="cutter" d="M333.94 50.56L333.94 236.75L333.94 236.75L337.91 238.21L341.88 239.45L345.85 240.27L349.81 240.56L353.78 240.27L357.75 239.45L361.72 238.21L365.69 236.75L365.69 50.56Z"/>
+  <circle class="arrow" cx="402.31" cy="100.56" r="7" fill="none"/>
+  <line class="arrow" x1="397.31" y1="95.56" x2="407.31" y2="105.56"/>
+  <line class="arrow" x1="397.31" y1="105.56" x2="407.31" y2="95.56"/>
+  <circle class="leader-dot" cx="440.0" cy="150.0" r="2.2"/>
+  <line class="leader" x1="440.0" y1="150.0" x2="561.6" y2="120"/>
+  <text class="label-halo" x="567.6" y="124" text-anchor="start">fixed jaw (flat 1 on it)</text>
+  <text class="label" x="567.6" y="124" text-anchor="start">fixed jaw (flat 1 on it)</text>
+  <circle class="leader-dot" cx="180.0" cy="325.0" r="2.2"/>
+  <line class="leader" x1="180.0" y1="325.0" x2="126" y2="280"/>
+  <text class="label-halo" x="120" y="284" text-anchor="end">vise bed (Z0)</text>
+  <text class="label" x="120" y="284" text-anchor="end">vise bed (Z0)</text>
+  <circle class="leader-dot" cx="365.31" cy="200.56" r="2.2"/>
+  <line class="leader" x1="365.31" y1="200.56" x2="414" y2="66"/>
+  <text class="label-halo" x="420" y="70" text-anchor="start">1/4 in end mill, T2 (into the page)</text>
+  <text class="label" x="420" y="70" text-anchor="start">1/4 in end mill, T2 (into the page)</text>
+</svg>

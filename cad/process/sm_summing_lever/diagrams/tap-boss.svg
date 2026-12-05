@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Section through the boss, side B up: the boss, the web toward the axis to the right, the machinist's jack under the web .60 from the hole, clear of the tap's exit; the #10-24 tap in the T-handle wrench under the tap guide; spindle off. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="14" y="20">Setup 11, Op 380: the #10-24 tap through the boss, B up (to scale across, 5 px/mm; tap and guide lengths schematic)</text>
+  <path class="part-kept" d="M252.38 340.0L347.62 340.0L347.62 244.75L252.38 244.75Z"/>
+  <path class="part-kept" d="M347.62 309.88L497.62 309.88L497.62 274.88L347.62 274.88Z"/>
+  <path class="part-threads" d="M287.94 340.0L312.06 340.0L312.06 244.75L287.94 244.75Z"/>
+  <path class="cutter" d="M287.94 184.75L287.94 355.0L287.94 355.0L290.95 355.96L293.97 356.77L296.98 357.31L300.0 357.5L303.02 357.31L306.03 356.77L309.05 355.96L312.06 355.0L312.06 184.75Z"/>
+  <path class="cutter" d="M175.0 184.75L425.0 184.75L425.0 154.75L175.0 154.75Z"/>
+  <path class="cutter" d="M268.25 84.75L268.25 147.25L268.25 147.25L276.19 150.12L284.12 152.55L292.06 154.18L300.0 154.75L307.94 154.18L315.88 152.55L323.81 150.12L331.75 147.25L331.75 84.75Z"/>
+  <path class="fixture-support" d="M346.2 380.0L406.2 380.0L406.2 309.88L346.2 309.88Z"/>
+  <line class="arrow" x1="240.0" y1="94.75" x2="240.0" y2="144.75"/>
+  <circle class="leader-dot" cx="287.94" cy="350.0" r="2.2"/>
+  <line class="leader" x1="287.94" y1="350.0" x2="244.0" y2="400"/>
+  <text class="label-halo" x="238.0" y="404" text-anchor="end">#10-24 tap, out below the boss</text>
+  <text class="label" x="238.0" y="404" text-anchor="end">#10-24 tap, out below the boss</text>
+  <circle class="leader-dot" cx="406.2" cy="360.0" r="2.2"/>
+  <line class="leader" x1="406.2" y1="360.0" x2="434" y2="400"/>
+  <text class="label-halo" x="440" y="404" text-anchor="start">machinist's jack, .60 from the hole</text>
+  <text class="label" x="440" y="404" text-anchor="start">machinist's jack, .60 from the hole</text>
+  <circle class="leader-dot" cx="447.62" cy="292.38" r="2.2"/>
+  <line class="leader" x1="447.62" y1="292.38" x2="594" y2="230"/>
+  <text class="label-halo" x="600" y="234" text-anchor="start">web</text>
+  <text class="label" x="600" y="234" text-anchor="start">web</text>
+  <circle class="leader-dot" cx="252.38" cy="292.38" r="2.2"/>
+  <line class="leader" x1="252.38" y1="292.38" x2="86" y2="200"/>
+  <text class="label-halo" x="80" y="204" text-anchor="end">boss</text>
+  <text class="label" x="80" y="204" text-anchor="end">boss</text>
+  <circle class="leader-dot" cx="400.0" cy="169.75" r="2.2"/>
+  <line class="leader" x1="400.0" y1="169.75" x2="554" y2="120"/>
+  <text class="label-halo" x="560" y="124" text-anchor="start">T-handle tap wrench</text>
+  <text class="label" x="560" y="124" text-anchor="start">T-handle tap wrench</text>
+  <circle class="leader-dot" cx="331.75" cy="104.75" r="2.2"/>
+  <line class="leader" x1="331.75" y1="104.75" x2="538.8" y2="60"/>
+  <text class="label-halo" x="544.8" y="64" text-anchor="start">tap guide, T8 (spindle off)</text>
+  <text class="label" x="544.8" y="64" text-anchor="start">tap guide, T8 (spindle off)</text>
+</svg>

@@ -105,6 +105,27 @@ rpm = 1300
 chip_load_mm_per_tooth = 0.0508  # .002 in; 1300 × 3 × .002 = 7.8 in/min
 flutes = 3
 feed_unit = "in/min"
+# MHA-SM-03 summing lever's two knife inserts (cad/process/sm_summing_lever/
+# plan.toml), cut from 1/2 in 4140 HT round on the PM-30MV with the 1/4 in
+# tools: the same handbook row, 170 × 3.82 / .25 = 2598, set 2600; .001
+# in/tooth, the 1/2 in row's .002 scaled with the diameter (prechips'
+# feed-factor table's first row).
+[settings.endmill-carbide-3fl-1-4-4140-ht]
+fluid = "mill"
+tool = "endmill-carbide-3fl-1-4"
+material = "4140-ht-28-32-hrc"
+rpm = 2600
+chip_load_mm_per_tooth = 0.0254  # .001 in; 2600 × 3 × .001 = 7.8 in/min
+flutes = 3
+feed_unit = "in/min"
+[settings.ball-endmill-carbide-2fl-1-4-4140-ht]
+fluid = "mill"
+tool = "ball-endmill-carbide-2fl-1-4"
+material = "4140-ht-28-32-hrc"
+rpm = 2600
+chip_load_mm_per_tooth = 0.0254  # .001 in; 2600 × 2 × .001 = 5.2 in/min
+flutes = 2
+feed_unit = "in/min"
 # Drills and reamers (HSS): Machinery's Handbook Table 17, Speeds for Drilling,
 # Reaming and Threading Plain Carbon and Alloy Steels (PDF1384/p1063), the same
 # alloy steels at 275-325 HB: drilling 45 (35) ft/min, reaming 30 (25) ft/min;
@@ -200,3 +221,58 @@ material = "lathe-1018-cold-finished"
 rpm = 300
 feed = "by hand on the cross-slide handwheel, light and steady; stop at the DRO X reading"
 fluid = "form"
+
+# --- MHA-SM-03 summing lever (cad/process/sm_summing_lever/plan.toml) --------
+# The tapping drills, from the owned 115-piece index. Ownership:
+# cad/config/shop-equipment/tools-drills.toml, same keys.
+[tools.drill-35]  # Drills #35
+description = "#35 (.1100 in) drill, 115-piece index"
+diameter_mm = 2.794
+[tools.drill-24]  # Drills #24
+description = "#24 (.1520 in) drill, 115-piece index"
+diameter_mm = 3.8608
+
+# The knife inserts' bar, a second piece of the owned TL-03 washer bar
+# (the 4.000 in piece on hand cannot give the washer and both inserts).
+# Ownership: cad/config/shop-equipment/stock-to-order.toml, same key.
+[stock.4140-round-1-2-inserts]
+description = "4140 cold-drawn alloy steel, heat treated, round bar, 1/2 in, 4 in piece"
+
+# Its gray-iron drills (iron.toml: a plan's iron setting for a drill goes in
+# its family file). Speed: LittleMachineShop "Cutting Speeds"
+# (https://littlemachineshop.com/pages/cutting-speeds, read live 2026-12-01),
+# Drilling & Reaming, row Cast Iron (ASTM Class 20-40): drilling 80-100
+# ft/min, the low end taken, as iron.toml's lathe drills. Feeds: Machinery's
+# Handbook twist-drill feeds (PDF1381/p1060), under 1/8 in .001-.003 in/rev,
+# 1/8-1/4 in .002-.006, the low end of each tool's size range (the centre
+# drill half of it, its 3/16 body in the 1/8-1/4 range), as the 4140 drills
+# above; per lip of a two-lip drill.
+# #2 centre drill, its 3/16 body: 80 x 3.82 / .1875 = 1630, set 1600; .001 in/rev.
+[settings.jig-spot-gray-iron]
+fluid = "drill"
+tool = "jig-spot"
+material = "gray-iron"
+rpm = 1600
+chip_load_mm_per_tooth = 0.0127  # .0005 in/lip; 1600 x 2 x .0005 = 1.6 in/min
+flutes = 2
+feed_unit = "in/min"
+# #35 (.1100, inside the drawing's Ø.107 +.004/0 as printed): 80 x 3.82 /
+# .110 = 2778, set 2750; .001 in/rev.
+[settings.drill-35-gray-iron]
+fluid = "drill"
+tool = "drill-35"
+material = "gray-iron"
+rpm = 2750
+chip_load_mm_per_tooth = 0.0127  # .0005 in/lip; 2750 x 2 x .0005 = 2.75 in/min
+flutes = 2
+feed_unit = "in/min"
+# #24 (.1520, inside the drawing's Ø.150 +.004/0): 80 x 3.82 / .152 = 2010,
+# set 2000; .002 in/rev.
+[settings.drill-24-gray-iron]
+fluid = "drill"
+tool = "drill-24"
+material = "gray-iron"
+rpm = 2000
+chip_load_mm_per_tooth = 0.0254  # .001 in/lip; 2000 x 2 x .001 = 4.0 in/min
+flutes = 2
+feed_unit = "in/min"

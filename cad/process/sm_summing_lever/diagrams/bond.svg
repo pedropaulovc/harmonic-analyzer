@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Section across the end rib through the knife slot (looking along the lever): the shank on the slot's floor, W on the plate-side wall (P to the right), a 1/2 in parallel on edge on the shank's top and the 3 in C-clamp over the parallel and B. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="14" y="20">Setup 13: an insert bonded in its slot (to scale, 6 px/mm; section across the end rib)</text>
+  <path class="part-kept" d="M198.0 291.44L462.0 291.44L462.0 108.56L198.0 108.56Z"/>
+  <path class="holes" d="M296.66 233.34L363.34 233.34L363.34 108.56L296.66 108.56Z"/>
+  <path class="part-rest" d="M296.89 233.34L363.34 233.34L363.34 166.89L296.89 166.89Z"/>
+  <path class="fixture-support" d="M320.4 166.89L339.6 166.89L339.6 90.69L320.4 90.69Z"/>
+  <path class="clamp" d="M78.0 90.69L354.0 90.69L354.0 66.69L78.0 66.69Z"/>
+  <path class="clamp" d="M78.0 327.44L102.0 327.44L102.0 90.69L78.0 90.69Z"/>
+  <path class="clamp" d="M78.0 327.44L354.0 327.44L354.0 303.44L78.0 303.44Z"/>
+  <path class="clamp" d="M312.0 303.44L348.0 303.44L348.0 291.44L312.0 291.44Z"/>
+  <circle class="leader-dot" cx="330.11" cy="200.11" r="2.2"/>
+  <line class="leader" x1="330.11" y1="200.11" x2="455.2" y2="330"/>
+  <text class="label-halo" x="461.2" y="334" text-anchor="start">shank on the slot's floor, LOCTITE 638</text>
+  <text class="label" x="461.2" y="334" text-anchor="start">shank on the slot's floor, LOCTITE 638</text>
+  <circle class="leader-dot" cx="363.34" cy="200.0" r="2.2"/>
+  <line class="leader" x1="363.34" y1="200.0" x2="493.2" y2="200"/>
+  <text class="label-halo" x="499.2" y="204" text-anchor="start">W on the plate-side wall (P side)</text>
+  <text class="label" x="499.2" y="204" text-anchor="start">W on the plate-side wall (P side)</text>
+  <circle class="leader-dot" cx="339.6" cy="114.69" r="2.2"/>
+  <line class="leader" x1="339.6" y1="114.69" x2="554" y2="120"/>
+  <text class="label-halo" x="560" y="124" text-anchor="start">1/2 in parallel on edge</text>
+  <text class="label" x="560" y="124" text-anchor="start">1/2 in parallel on edge</text>
+  <circle class="leader-dot" cx="78.0" cy="78.69" r="2.2"/>
+  <line class="leader" x1="78.0" y1="78.69" x2="114" y2="40"/>
+  <text class="label-halo" x="120" y="44" text-anchor="start">3 in C-clamp, over the parallel and B</text>
+  <text class="label" x="120" y="44" text-anchor="start">3 in C-clamp, over the parallel and B</text>
+  <circle class="leader-dot" cx="198.0" cy="260.0" r="2.2"/>
+  <line class="leader" x1="198.0" y1="260.0" x2="126" y2="370"/>
+  <text class="label-halo" x="120" y="374" text-anchor="end">end rib</text>
+  <text class="label" x="120" y="374" text-anchor="end">end rib</text>
+</svg>
