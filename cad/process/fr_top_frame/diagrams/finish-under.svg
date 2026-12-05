@@ -18,33 +18,42 @@
   <circle class="holes" cx="262.9" cy="336.4" r="12.1" fill="#fff"/>
   <circle class="holes" cx="435.8" cy="144.4" r="3.0" fill="#fff"/>
   <circle class="holes" cx="435.8" cy="315.8" r="3.0" fill="#fff"/>
-  <circle class="fixture-support" cx="435.8" cy="302.4" r="6.6" fill-opacity="0.5"/>
   <circle class="fixture-support" cx="435.8" cy="157.6" r="6.6" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="411.6" y="290.3" width="48.3" height="24.1" fill-opacity="0.5"/>
   <rect class="fixture-support" x="293.2" y="99.5" width="24.1" height="48.3" fill-opacity="0.5"/>
   <rect class="fixture-support" x="293.2" y="312.3" width="24.1" height="48.3" fill-opacity="0.5"/>
   <rect class="fixture-support" x="582.7" y="99.5" width="24.1" height="48.3" fill-opacity="0.5"/>
   <rect class="fixture-support" x="582.7" y="312.3" width="24.1" height="48.3" fill-opacity="0.5"/>
-  <rect class="clamp" x="347.4" y="317.4" width="15.2" height="38.0"/>
-  <rect class="clamp" x="537.4" y="317.4" width="15.2" height="38.0"/>
-  <rect class="clamp" x="255.2" y="234.8" width="15.2" height="38.0"/>
-  <rect class="clamp" x="629.5" y="234.8" width="15.2" height="38.0"/>
+  <circle class="fixture-support" cx="262.9" cy="123.6" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="637.1" cy="123.6" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="262.9" cy="191.4" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="637.1" cy="191.4" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="370.4" cy="123.6" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="529.6" cy="123.6" r="6.6" fill-opacity="0.5"/>
+  <rect class="clamp" x="297.6" y="104.6" width="15.2" height="38.0"/>
+  <rect class="clamp" x="587.2" y="104.6" width="15.2" height="38.0"/>
+  <rect class="clamp" x="243.9" y="183.8" width="38.0" height="15.2"/>
+  <rect class="clamp" x="618.1" y="183.8" width="38.0" height="15.2"/>
   <circle class="cutter" cx="507.0" cy="123.6" r="6.0"/>
   <line class="arrow" x1="507.0" y1="123.6" x2="507.0" y2="158.8"/>
   <line class="leader" x1="600.0" y1="50.0" x2="507.0" y2="123.6"/>
   <circle class="leader-dot" cx="507.0" cy="123.6" r="2.0"/>
   <text class="label" x="600.0" y="46.0">1/2 in end mill, finishing the rear half</text>
-  <line class="leader" x1="40.0" y1="440.0" x2="305.2" y2="123.6"/>
+  <line class="leader" x1="40.0" y1="440.0" x2="305.2" y2="336.4"/>
+  <circle class="leader-dot" cx="305.2" cy="336.4" r="2.0"/>
+  <text class="label" x="40.0" y="452.0">1-2-3 blocks on end under the rails</text>
+  <line class="leader" x1="40.0" y1="50.0" x2="305.2" y2="123.6"/>
   <circle class="leader-dot" cx="305.2" cy="123.6" r="2.0"/>
-  <text class="label" x="40.0" y="452.0">1-2-3 blocks under the rails</text>
-  <line class="leader" x1="40.0" y1="50.0" x2="355.0" y2="336.4"/>
-  <circle class="leader-dot" cx="355.0" cy="336.4" r="2.0"/>
-  <text class="label" x="40.0" y="46.0">step clamps on the half not cut: two on its rail, one on each side rail</text>
+  <text class="label" x="40.0" y="46.0">step clamps on the half being cut</text>
+  <line class="leader" x1="660.0" y1="130.0" x2="637.1" y2="123.6"/>
+  <circle class="leader-dot" cx="637.1" cy="123.6" r="2.0"/>
+  <text class="label" x="660.0" y="142.0">jack screws (six), cut half</text>
   <line class="leader" x1="700.0" y1="230.0" x2="435.8" y2="144.4"/>
   <circle class="leader-dot" cx="435.8" cy="144.4" r="2.0"/>
   <text class="label" x="700.0" y="242.0">E hole (pick-up)</text>
   <line class="leader" x1="700.0" y1="330.0" x2="435.8" y2="302.4"/>
   <circle class="leader-dot" cx="435.8" cy="302.4" r="2.0"/>
-  <text class="label" x="700.0" y="342.0">screw jack under the crossbar</text>
+  <text class="label" x="700.0" y="342.0">jack and block under the crossbar</text>
   <text class="label" x="233.4" y="340.4" text-anchor="end">R1 FRONT</text>
   <text class="label" x="233.4" y="127.6" text-anchor="end">R2 REAR</text>
   <text class="label" x="657.1" y="234.0">W</text>

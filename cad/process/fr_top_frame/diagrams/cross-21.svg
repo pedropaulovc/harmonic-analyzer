@@ -26,7 +26,7 @@
   <rect class="clamp" x="664.9" y="530.0" width="9.0" height="60.0"/>
   <rect class="fixture-support" x="678.4" y="551.1" width="18.0" height="23.9"/>
   <polygon class="cutter" points="400.0,233.9 397.0,232.1 397.0,119.6 403.0,119.6 403.0,232.1"/>
-  <rect class="clamp" x="376.0" y="89.6" width="48.0" height="30.0"/>
+  <rect class="cutter" x="376.0" y="89.6" width="48.0" height="30.0"/>
   <line class="arrow" x1="362.5" y1="188.9" x2="362.5" y2="218.9"/>
   <line class="leader" x1="560.0" y1="45.0" x2="400.0" y2="165.3"/>
   <circle class="leader-dot" cx="400.0" cy="165.3" r="2.0"/>
