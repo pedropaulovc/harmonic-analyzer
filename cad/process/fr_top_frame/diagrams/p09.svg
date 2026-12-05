@@ -7,12 +7,19 @@
   <rect class="fixture-table" x="17.6" y="300.0" width="478.7" height="38.4"/>
   <rect class="fixture-support" x="126.4" y="259.4" width="10.2" height="40.6"/>
   <rect class="fixture-support" x="377.4" y="259.4" width="10.2" height="40.6"/>
-  <rect class="part-kept" x="266.9" y="174.0" width="127.0" height="85.3"/>
+  <rect class="part-kept" x="266.9" y="174.0" width="127.0" height="48.8"/>
   <rect class="part-kept" x="363.0" y="137.4" width="30.9" height="121.9"/>
-  <rect class="part-removed" x="297.8" y="137.4" width="65.2" height="36.6"/>
-  <rect class="part-kept" x="120.0" y="174.0" width="146.9" height="85.3"/>
+  <rect class="part-removed" x="266.9" y="137.4" width="96.1" height="36.6"/>
+  <rect class="part-kept" x="120.0" y="174.0" width="127.0" height="48.8"/>
   <rect class="part-kept" x="120.0" y="137.4" width="30.9" height="121.9"/>
-  <rect class="part-removed" x="150.9" y="137.4" width="99.0" height="36.6"/>
+  <rect class="part-removed" x="150.9" y="137.4" width="96.1" height="36.6"/>
+  <rect class="hidden" x="247.0" y="174.0" width="19.9" height="48.8" fill="none"/>
+  <line class="leader" x1="40.0" y1="250.0" x2="257.0" y2="210.0"/>
+  <circle class="leader-dot" cx="257.0" cy="210.0" r="2.0"/>
+  <text class="label" x="40.0" y="262.0">E's hub, against W (middle only)</text>
+  <line class="leader" x1="470.0" y1="330.0" x2="297.9" y2="229.2"/>
+  <circle class="leader-dot" cx="297.9" cy="229.2" r="2.0"/>
+  <text class="label" x="470.0" y="342.0">inner rebates down: the flanges on the parallels</text>
   <path class="cutter" d="M309.6 46.0L309.6 169.1A20.3 4.9 0 0 0 350.2 169.1L350.2 46.0Z"/>
   <line class="leader" x1="470.0" y1="60.0" x2="329.9" y2="99.4"/>
   <circle class="leader-dot" cx="329.9" cy="99.4" r="2.0"/>

@@ -3,9 +3,9 @@
   <rect class="paper" x="0" y="0" width="880" height="620"/>
   <text class="title" x="20" y="20">Setup 19, file 21: the #5 stub drill into the socket (section on the left bosses' axes, to scale, 1.5 px/mm)</text>
   <rect class="fixture-table" x="175.0" y="575.0" width="525.0" height="15.0"/>
-  <rect class="fixture-support" x="434.2" y="155.9" width="76.2" height="419.1"/>
-  <rect class="fixture-support" x="510.4" y="422.6" width="23.8" height="152.4"/>
-  <rect class="fixture-support" x="510.4" y="551.1" width="152.4" height="23.9"/>
+  <rect class="fixture-plate" x="434.2" y="155.9" width="76.2" height="419.1"/>
+  <rect class="fixture-plate" x="510.4" y="422.6" width="23.8" height="152.4"/>
+  <rect class="fixture-plate" x="510.4" y="551.1" width="152.4" height="23.9"/>
   <rect class="part-kept" x="372.6" y="212.5" width="54.8" height="274.6"/>
   <rect class="part-kept" x="369.9" y="484.1" width="64.4" height="67.4"/>
   <rect class="holes" x="369.9" y="498.7" width="64.4" height="38.2" fill="#fff"/>
@@ -13,10 +13,10 @@
   <rect class="holes" x="369.9" y="162.7" width="64.4" height="38.2" fill="#fff"/>
   <rect class="fixture-support" x="286.1" y="536.9" width="76.2" height="38.1"/>
   <rect class="part-rest" x="315.5" y="498.8" width="114.3" height="38.1"/>
-  <rect class="clamp" x="462.8" y="520.2" width="71.5" height="14.4"/>
-  <rect class="clamp" x="534.3" y="516.7" width="14.2" height="21.3"/>
-  <rect class="clamp" x="462.8" y="444.0" width="71.5" height="14.4"/>
-  <rect class="clamp" x="534.3" y="440.5" width="14.2" height="21.3"/>
+  <rect class="part-rest" x="462.8" y="520.2" width="71.5" height="14.4"/>
+  <rect class="part-rest" x="534.3" y="516.7" width="14.2" height="21.3"/>
+  <rect class="part-rest" x="462.8" y="444.0" width="71.5" height="14.4"/>
+  <rect class="part-rest" x="534.3" y="440.5" width="14.2" height="21.3"/>
   <rect class="clamp" x="357.9" y="174.3" width="12.0" height="15.0"/>
   <rect class="clamp" x="510.4" y="174.3" width="12.0" height="15.0"/>
   <rect class="clamp" x="288.6" y="489.8" width="39.0" height="9.0"/>
