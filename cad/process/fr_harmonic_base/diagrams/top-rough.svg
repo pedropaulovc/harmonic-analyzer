@@ -21,8 +21,7 @@
   <circle class="holes" cx="511.0" cy="228.5" r="3.8"/>
   <rect class="fixture-support" x="270.0" y="330.5" width="60.0" height="40.0"/>
   <circle class="fixture-support" cx="308.6" cy="258.5" r="9.0"/>
-  <text class="label" x="320.0" y="254.5">jack</text>
-  <rect class="clamp" x="292.0" y="166.5" width="16.0" height="62.0"/>
+  <text class="label" x="326.0" y="247.5">jack</text>
   <circle class="cutter" cx="220.0" cy="238.5" r="1.9"/>
   <text class="label" x="217.0" y="406.5">#2 centre drill at a mark</text>
   <line class="leader" x1="214.0" y1="402.5" x2="220.0" y2="240.4"/>

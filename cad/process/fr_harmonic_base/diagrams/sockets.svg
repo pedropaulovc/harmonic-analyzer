@@ -22,9 +22,7 @@
   <circle class="holes" cx="511.0" cy="228.5" r="3.8"/>
   <rect class="fixture-support" x="270.0" y="330.5" width="60.0" height="40.0"/>
   <circle class="fixture-support" cx="308.6" cy="258.5" r="9.0"/>
-  <text class="label" x="320.0" y="254.5">jack</text>
-  <rect class="bond" x="289.0" y="216.5" width="22.0" height="15.0"/>
-  <rect class="clamp" x="292.0" y="166.5" width="16.0" height="62.0"/>
+  <text class="label" x="326.0" y="247.5">jack</text>
   <text class="label" x="488.0" y="262.5">W end</text>
   <text class="label" x="68.0" y="262.5">E end</text>
   <line class="datum" x1="280.0" y1="258.5" x2="320.0" y2="258.5"/>
