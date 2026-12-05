@@ -947,6 +947,9 @@ short = "machinist's jack"
 [tools.screw-jacks-hhip-3901-0076]  # inventory fixtures.screw-jacks-hhip-3901-0076
 description = "Adjustable screw jacks, HHIP 3901-0076, two, 23-30 mm"
 short = "screw jacks"
+[tools.straightedge-24]  # inventory tools.straightedge-24; MHA-FR-02 weld-table flatness under the frame (.010 gap over about 18 × 11)
+description = "Straightedge, 24 in, hardened steel, ground and lapped, accuracy .001 in (iGaging 36-024-KS)"
+short = "straightedge"
 
 # --- Drawing cross-check additions (2026-11-19) -------------------------------
 # Tools the v50 drawings call for that the quote workbook left out, from the
