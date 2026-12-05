@@ -155,6 +155,18 @@ kind = "follow_rest"
 status = "on_hand"
 cite = ["Owner (Pedro) 2026-11-17: \"already have follow and steady rests for the lathe\""]
 
+# The owner's MT3 live centre, for the PM-1127VF-LB tailstock (MT3,
+# machines.pm-1127vf-lb tailstock_taper). Owner (Pedro) 2026-12-05, in the
+# tooling-simplification audit request: he already owns an MT3 live centre.
+# Owner-stated, not measured: make, point diameter and body diameter are
+# unrecorded. Its prechips description is cad/process/shop/common.toml, same
+# key.
+[fixtures.live-centre-mt3]
+name = "MT3 live centre (owner, 2026-12-05)"
+kind = "live_centre"
+status = "on_hand"
+cite = ["Owner (Pedro) 2026-12-05, relayed by Main: he already owns an MT3 live centre"]
+
 # The lathe's 6 in 3-jaw, supplied with it (PM-1127VF-LB Operator's Manual
 # 2015, "Chuck": "comes equiped with a 6" 3-jaw chuck"). Its least grip,
 # owner 2026-11-24, verbatim: "3 jaw min 0.1750" (.1750 in = 4.445 mm), is
