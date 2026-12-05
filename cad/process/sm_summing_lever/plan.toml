@@ -463,7 +463,7 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-gray-iron"
 rpm = 2800
-instruction = "Run sm-summing-lever-07-side-a-slots: `M6 T7`, the 3/8 in end mill; set 2800. Each knife slot in two passes, out through its end face, floor {{process.slot_floor_below_top_mm:in.3f}} below Z0; each end face to the axis's plane; P full depth to Y {{cad.plate_edge_width_in:.2dot}}; E's block end full depth (side B's X reference)."
+instruction = "Run sm-summing-lever-07-side-a-slots: `M6 T7`, the 3/8 in end mill; set 2800. Each knife slot in two passes, out through its end face, floor {{process.slot_floor_below_top_mm:in.3dot}} below Z0; each end face to the axis's plane; P full depth to Y {{cad.plate_edge_width_in:.2dot}}; E's block end full depth (side B's X reference)."
 diagram = { file = "diagrams/side-a-slots.svg", alt = "To scale: plan of E's end, the slit across the end face, the knife slot from it, the 3/8 in end mill at the slot's inner end on its first pass, the X reference face on the end block." }
 milling_cuts = [
   { name = "plate edge", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 7.7470, radial_woc_mm = 2.8575, traverse_mm = [-111.125, 104.775] },
