@@ -827,8 +827,8 @@ cut_diameter_mm = "{{process.stud_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Near depth (about .037 on the compound): the 20 TPI leaf of the screw pitch gauge seats along the thread. Then cross slide off, tailstock back: screw the MHA-PD-13 thumbnut over the stub and along the thread by the fingers only, and off. Centre back, {{fluid.centre}}, snug. Spindle stopped: the gears back to the feed settings."
-inspection = "The nut runs the whole thread to the relief without forcing and without shake; the leaf seats with no light under it. If tight: a .001 compound pass, try again. If the nut shakes, or the leaf rocks (the pitch is wrong): scrap, a new piece from Setup 1."
+instruction = "Near depth (about .037 on the compound), spindle stopped, half-nuts open, the 20 TPI gears left set: the 20 TPI leaf of the screw pitch gauge seats along the thread. Then cross slide off, tailstock back: screw the MHA-PD-13 thumbnut over the stub and along the thread by the fingers only, and off. Centre back, {{fluid.centre}}, snug."
+inspection = "The nut runs the whole thread to the relief without forcing and without shake; the leaf seats with no light under it. If tight: a .001 compound pass on the same gears, try again. Once it runs: the gears back to the feed settings. If the nut shakes, or the leaf rocks (the pitch is wrong): scrap, a new piece from Setup 1."
 gauge_checks = "other"
 
 [[setups]]
@@ -1006,7 +1006,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "The cutter's burrs off the tooth ends at F and R: the smooth file, light strokes, until the burr is gone and no further. The flanks, tips and roots keep their cut edges (the gear data). Other sharp edges: break, {{cad.edge_break_in:.3dot}} at most."
+instruction = "The cutter's burrs off the tooth ends at F and R: the smooth file, light strokes, until the burr is gone and no further. The flanks, tips and roots keep their cut edges (the gear data); the other edges are broken at the end, in Setup 11."
 
 [[setups.operations]]
 instruction = "Pass the shaft through the loose MHA-PD-15 thrust ring into the bush from the front, meshing with the disc (the front stub still on). Turn the shaft by the stud with the fingers: the disc one full turn, then back."
@@ -1128,7 +1128,7 @@ machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over one wrap of .002 brass shim on the journal's rear .35, the rear end toward the chuck: the tip's plane {{process.s10_tip_out_in:.2dot}} in out of the jaw fronts (rule). The MT3 dead centre, a dab of {{fluid.centre}}, in the front stub's centre, snug, locked."
 datum = "Z0 (carriage DRO) F, +Z toward the tailstock: each tool touched on F's rim (outside the stud) and the DRO zeroed for it. The tip's plane is Z+{{process.tip_z_in:.3dot}}."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.journal_dia_mm}}", stock_diameter_mm = "{{process.journal_dia_mm}}", stickout_mm = "{{process.s10_out_mm}}", minimum_diameter_mm = "{{process.stub_dia_mm}}", support = "tailstock" }
-diagram = { file = "diagrams/tip.svg", alt = "To scale, from above: the shaft in the 3-jaw over the brass shim on the journal's rear .35; the P1 blade's chuck-side face on the tip's plane, plunged into the stub to a Ø{{process.core_dia_in:.2dot}} core; the dead centre still in the stub." }
+diagram = { file = "diagrams/knurl.svg", alt = "To scale, from above: the fitted shaft, the dead centre in the front stub; the 40 TPI wheel in the bump holder plunged radially on the band, its chuck-side edge {{process.knurl_edge_z_in:.3dot}} ahead of F, its front edge over the relief." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1140,7 +1140,6 @@ instruction = "The teeth are at their last depth: the knurl now. The wheel in th
 fluid = "knurl"
 settings = "lathe-knurl-1018"
 cut_diameter_mm = "{{process.stud_dia_mm}}"
-diagram = { file = "diagrams/knurl.svg", alt = "To scale, from above: the fitted shaft, the dead centre in the front stub; the 40 TPI wheel in the bump holder plunged radially on the band, its chuck-side edge {{process.knurl_edge_z_in:.3dot}} ahead of F, its front edge over the relief." }
 inspection = "One sharp, single-tracked straight pattern from the neck forward; the crests b + {{process.crest_stock_over_b_in:.4dot}} or more (b from the collar's tag), the aim: stock for the crests' turning. The 31 ridges: one anvil sits on a crest, the other across two, so the crests are the micrometer's reading + {{process.crest_read_low_in:.4dot}}."
 gauge_checks = "other"
 
@@ -1172,6 +1171,7 @@ instruction = "Blade on centre: its chuck-side face on F's rim and set DRO Z0. P
 uses = ["hacksaw"]
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.stub_dia_mm}}"
+diagram = { file = "diagrams/tip.svg", alt = "To scale, from above: the shaft in the 3-jaw over the brass shim on the journal's rear .35; the P1 blade's chuck-side face on the tip's plane, plunged into the stub to a Ø{{process.core_dia_in:.2dot}} core; the dead centre still in the stub." }
 
 [[setups]]
 machine_kind = "other"
@@ -1190,7 +1190,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "In the vise, tip up: file the pip flush with the tip's face, flat, not into the chamfer. Then break the face's edge and the thread's start with the smooth file, light (the title block's R.010 or .010 MAX)."
+instruction = "In the vise, tip up: file the pip flush with the tip's face, flat, not into the chamfer. Then, the smooth file, light (the title block's R{{cad.edge_break_in:.3dot}} or {{cad.edge_break_in:.3dot}} MAX): the face's edge, the thread's start, the knurl band's two ends, the relief's walls and every other sharp edge but the teeth."
 inspection = "F to tip {{cad.front_face_station_min_in:.3dot}}–{{cad.front_face_station_max_in:.3dot}} (calipers' depth rod on F beside the knurl). If long: file the tip again. If short: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.front_face_station_band_mm}}" }]
 
