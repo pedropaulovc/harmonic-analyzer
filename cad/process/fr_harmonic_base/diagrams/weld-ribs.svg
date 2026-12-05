@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 28 px/in. The plate 13.16 x 10.89 underside up; the long rib .38 x 16.52 along X, its rear face 5.25 from the plate's rear edge, its ends 1.68 past the plate's ends; the cross rib .38 x 9.85, its west face 6.82 from the west end, half-lapped over it; W4 on the long rib's rear face and the cross rib's west face, in 2 in lengths numbered in welding order; magnets each side of each rib; the table's clamps on the plate's corners. -->
+  <rect class="paper" x="0" y="0" width="900" height="560"/>
+  <text class="title" x="16" y="18">Setup 7: the plate underside up on the weld table, the ribs on their lines (to scale, 28 px/in)</text>
+  <rect class="fixture-plate" x="114.0" y="84.0" width="672.0" height="392.0"/>
+  <rect class="part-rest" x="265.8" y="127.5" width="368.5" height="304.9"/>
+  <rect class="part-kept" x="218.7" y="274.5" width="462.6" height="10.6"/>
+  <rect class="part-kept" x="456.7" y="142.1" width="10.6" height="275.8"/>
+  <text class="label" x="495.4" y="267.4" text-anchor="middle">1</text>
+  <text class="label" x="428.7" y="267.4" text-anchor="middle">2</text>
+  <text class="label" x="551.4" y="267.4" text-anchor="middle">3</text>
+  <text class="label" x="372.7" y="267.4" text-anchor="middle">4</text>
+  <text class="label" x="606.8" y="267.4" text-anchor="middle">5</text>
+  <text class="label" x="305.2" y="267.4" text-anchor="middle">6</text>
+  <text class="label" x="452.8" y="246.5" text-anchor="end">7</text>
+  <text class="label" x="452.8" y="310.6" text-anchor="end">8</text>
+  <text class="label" x="452.8" y="190.4" text-anchor="end">9</text>
+  <text class="label" x="452.8" y="364.0" text-anchor="end">10</text>
+  <text class="label" x="452.8" y="152.2" text-anchor="end">11</text>
+  <text class="label" x="452.8" y="405.0" text-anchor="end">12</text>
+  <rect class="clamp" x="357.6" y="261.8" width="16.8" height="8.4"/>
+  <rect class="clamp" x="357.6" y="289.8" width="16.8" height="8.4"/>
+  <rect class="clamp" x="525.6" y="261.8" width="16.8" height="8.4"/>
+  <rect class="clamp" x="525.6" y="289.8" width="16.8" height="8.4"/>
+  <rect class="clamp" x="466.8" y="197.4" width="16.8" height="8.4"/>
+  <rect class="clamp" x="441.6" y="197.4" width="16.8" height="8.4"/>
+  <rect class="clamp" x="256.0" y="422.7" width="19.6" height="19.6"/>
+  <rect class="clamp" x="624.4" y="117.7" width="19.6" height="19.6"/>
+  <rect class="clamp" x="256.0" y="117.7" width="19.6" height="19.6"/>
+  <rect class="clamp" x="624.4" y="422.7" width="19.6" height="19.6"/>
+  <text class="label" x="13.2" y="100.8">rear (R)</text>
+  <text class="label" x="13.2" y="464.8">front</text>
+  <text class="label" x="16" y="520">W4: 3/16 fillet on the long rib's rear face (1-6) and the cross rib's west face (7-12), each 2 in, in that order.</text>
+  <text class="label" x="16" y="540">Small dark blocks: welding magnets each side of each rib; corners: the table's clamps.</text>
+</svg>

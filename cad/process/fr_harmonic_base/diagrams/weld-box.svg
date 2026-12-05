@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale. Plan at 24 px/in: the walls (outer faces Z +/-5.695) under the plate's edges (Z +/-5.445), the end bars 2.48 x 11.40 against the plate's ends, the long rib's ends under their roofs (dashed), both diagonals across the end bars' outer corners, the clamps and the magnets. Section A-A at X 0 (40 px/in): the walls 1.55 high on the table, the plate on them, its edge .25 inside each wall's outer face, the ribs hanging from it .12 clear of the table. -->
+  <rect class="paper" x="0" y="0" width="900" height="560"/>
+  <text class="title" x="16" y="18">Setup 8: the box deck up on the weld table, and section A-A (to scale; plan 24, section 40 px/in)</text>
+  <rect class="fixture-plate" x="28.0" y="112.0" width="504.0" height="336.0"/>
+  <rect class="part-rest" x="122.1" y="143.3" width="315.8" height="273.4"/>
+  <rect class="part-kept" x="122.1" y="149.3" width="315.8" height="261.4"/>
+  <rect class="part-rest" x="62.6" y="143.2" width="59.5" height="273.6"/>
+  <rect class="part-rest" x="437.9" y="143.2" width="59.5" height="273.6"/>
+  <line class="hidden" x1="81.8" y1="284.4" x2="478.2" y2="284.4"/>
+  <line class="hidden" x1="81.8" y1="275.3" x2="478.2" y2="275.3"/>
+  <line class="dims" x1="62.6" y1="416.8" x2="497.4" y2="143.2"/>
+  <line class="dims" x1="62.6" y1="143.2" x2="497.4" y2="416.8"/>
+  <rect class="clamp" x="102.4" y="272.8" width="67.2" height="14.4"/>
+  <rect class="clamp" x="272.8" y="335.2" width="14.4" height="72.0"/>
+  <rect class="clamp" x="390.4" y="272.8" width="67.2" height="14.4"/>
+  <rect class="clamp" x="272.8" y="152.8" width="14.4" height="72.0"/>
+  <text class="label" x="32.8" y="128.8">A</text>
+  <rect class="fixture-plate" x="576.0" y="420.0" width="288.0" height="12.0"/>
+  <rect class="part-rest" x="622.0" y="358.0" width="30.0" height="62.0"/>
+  <rect class="part-rest" x="788.0" y="358.0" width="30.0" height="62.0"/>
+  <rect class="part-kept" x="632.0" y="328.0" width="176.0" height="30.0"/>
+  <rect class="part-kept" x="712.4" y="358.0" width="15.2" height="54.8"/>
+  <text class="label" x="576.0" y="300.0">A-A (half scale across): walls on the table,</text>
+  <text class="label" x="576.0" y="312.0">the plate on them, the long rib hanging</text>
+  <text class="label" x="16" y="520">Order: tack W2, W3 and the end bars' top corners, check the diagonals; deck down: W1 both ends in turn; W3 diagonal corners in turn;</text>
+  <text class="label" x="16" y="540">W2 in 2 in lengths, the sides and ends in turn. Each length cooled to touch before the next; no quench.</text>
+</svg>

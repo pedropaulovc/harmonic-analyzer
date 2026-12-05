@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 40 px/in. Plan: the bar 11.50 x 2.50 TOP face down, inner face toward you; Y0 the outer face; hatched, removed: the ends to X +/-5.70, the inner face to Y -2.48, the pocket share Y -2.48 to -0.78 and X +/-4.935, 1.55 deep, round the two bosses (Dia 1.63 at X +/-4.41, Y -1.304, full height) and, to 1.10 deep, the two lugs (X +/-2.955 to the bosses, Y -1.62 to -0.78, shaded lighter); the two 1-2-3 blocks under the far inch at X +/-3.50 and the clamps over them. Section A-A at X 0: the bar on a block, the roof .45 thick over the share. -->
+  <rect class="paper" x="0" y="0" width="900" height="560"/>
+  <text class="title" x="16" y="18">Setup 5, file 05: the end bar, plan and section A-A (to scale, 40 px/in)</text>
+  <rect class="part-rest" x="220.0" y="200.0" width="460.0" height="100.0"/>
+  <rect class="part-removed" x="220.0" y="299.2" width="460.0" height="0.8"/>
+  <rect class="part-removed" x="220.0" y="200.0" width="2.0" height="100.0"/>
+  <rect class="part-removed" x="678.0" y="200.0" width="2.0" height="100.0"/>
+  <rect class="part-removed" x="252.6" y="231.2" width="394.8" height="68.0"/>
+  <rect class="part-waste" x="273.6" y="231.2" width="58.2" height="33.6"/>
+  <circle class="part-rest" cx="273.6" cy="252.2" r="32.6"/>
+  <rect class="fixture-support" x="250.0" y="200.0" width="120.0" height="40.0"/>
+  <rect class="clamp" x="298.0" y="136.0" width="24.0" height="82.0"/>
+  <rect class="part-waste" x="568.2" y="231.2" width="58.2" height="33.6"/>
+  <circle class="part-rest" cx="626.4" cy="252.2" r="32.6"/>
+  <rect class="fixture-support" x="530.0" y="200.0" width="120.0" height="40.0"/>
+  <rect class="clamp" x="578.0" y="136.0" width="24.0" height="82.0"/>
+  <line class="datum" x1="186.0" y1="200.0" x2="250.0" y2="200.0"/>
+  <text class="datum-label" x="14.0" y="204.0">Y0 the outer face</text>
+  <text class="label" x="14.0" y="240.0">boss Dia 1.63, full height</text>
+  <line class="leader" x1="134.0" y1="244.0" x2="242.0" y2="250.0"/>
+  <text class="label" x="694.0" y="240.0">lug, 1.10 deep</text>
+  <line class="leader" x1="694.0" y1="244.0" x2="594.0" y2="248.0"/>
+  <text class="label" x="370.0" y="324.0">inner face (toward you), 2.48 from the outer face</text>
+  <line class="dims" x1="450.0" y1="188.0" x2="450.0" y2="188.0"/>
+  <rect class="fixture-table" x="330.0" y="520.0" width="240.0" height="10.0"/>
+  <rect class="fixture-support" x="469.2" y="440.0" width="40.0" height="80.0"/>
+  <rect class="part-rest" x="410.0" y="360.0" width="99.2" height="80.0"/>
+  <rect class="part-removed" x="410.0" y="360.0" width="68.0" height="62.0"/>
+  <rect class="cutter" x="463.0" y="336.0" width="15.0" height="86.0"/>
+  <text class="label" x="522.0" y="396.0">A-A at X0: roof .45, share 1.55 deep</text>
+  <text class="label" x="522.0" y="412.0">the block under the far inch</text>
+</svg>

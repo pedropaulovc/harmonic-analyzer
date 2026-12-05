@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale. Plan: the table 8.25 wide, T-slots dashed at -2.5, 0, +2.5; the plate 14 x 12, its near edge at Y -4.00 (1.50 in front of the front T-slot), its far 3.9 in past the table's back; four 1-2-3 blocks standing on a 1 x 3 face at X +/-4.50, near faces 1.00 and 6.10 behind the near edge; two step clamps along X from studs in the back T-slot beyond the ends, toes over the middle blocks; hatched, what the run removes: the near edge's .555 and the ends to X +/-6.58 up to 6.30 behind the near edge. Section: the plate .75 on a block 2 in up, the 3/8 end mill .03 below it at the rip. -->
+  <rect class="paper" x="0" y="0" width="900" height="560"/>
+  <text class="title" x="16" y="18">Setup 2, file 01: plan and section at the near edge (to scale; plan 24 px/in, section 60 px/in)</text>
+  <rect class="fixture-table" x="30.0" y="261.0" width="600.0" height="198.0"/>
+  <line class="centre-line" x1="30.0" y1="420.0" x2="630.0" y2="420.0"/>
+  <line class="centre-line" x1="30.0" y1="360.0" x2="630.0" y2="360.0"/>
+  <line class="centre-line" x1="30.0" y1="300.0" x2="630.0" y2="300.0"/>
+  <rect class="part-rest" x="162.0" y="168.0" width="336.0" height="288.0"/>
+  <rect class="fixture-support" x="186.0" y="408.0" width="72.0" height="24.0"/>
+  <rect class="fixture-support" x="186.0" y="285.6" width="72.0" height="24.0"/>
+  <rect class="fixture-support" x="402.0" y="408.0" width="72.0" height="24.0"/>
+  <rect class="fixture-support" x="402.0" y="285.6" width="72.0" height="24.0"/>
+  <rect class="clamp" x="138.0" y="288.0" width="84.0" height="19.2"/>
+  <circle class="holes" cx="176.4" cy="297.6" r="4.6"/>
+  <rect class="clamp" x="438.0" y="288.0" width="84.0" height="19.2"/>
+  <circle class="holes" cx="483.6" cy="297.6" r="4.6"/>
+  <rect class="part-removed" x="162.0" y="442.7" width="336.0" height="13.3"/>
+  <rect class="part-removed" x="162.0" y="304.8" width="10.1" height="151.2"/>
+  <rect class="part-removed" x="487.9" y="304.8" width="10.1" height="151.2"/>
+  <circle class="cutter" cx="492.4" cy="384.0" r="4.5"/>
+  <line class="datum" x1="306.0" y1="456.0" x2="354.0" y2="456.0"/>
+  <line class="datum" x1="330.0" y1="470.4" x2="330.0" y2="432.0"/>
+  <text class="datum-label" x="337.2" y="472.8">X0 midway between the ends; Y0 the near edge</text>
+  <text class="label" x="10.8" y="148.8">the far edge</text>
+  <text class="label" x="512.4" y="189.6">step clamp, toe over a block</text>
+  <text class="label" x="512.4" y="381.6">1-2-3 block, 2 in up</text>
+  <text class="label" x="10.8" y="494.4">hatched: the .555 rip and the near halves of the ends</text>
+  <rect class="fixture-table" x="670.0" y="520.0" width="204.0" height="15.0"/>
+  <rect class="fixture-support" x="760.0" y="400.0" width="60.0" height="120.0"/>
+  <rect class="part-rest" x="700.0" y="355.0" width="174.0" height="45.0"/>
+  <rect class="part-removed" x="700.0" y="355.0" width="33.3" height="45.0"/>
+  <rect class="cutter" x="710.8" y="322.0" width="22.5" height="79.8"/>
+  <text class="label" x="670.0" y="307.0">section at the rip</text>
+  <text class="label" x="670.0" y="325.0">block 2 in, plate .75</text>
+</svg>
