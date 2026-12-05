@@ -4,8 +4,8 @@
   <text class="title" x="14" y="20">Setup 4, the holes: the #35 through a spring hole (to scale across, 8 px/mm; section)</text>
   <path class="part-rest" d="M180.0 421.92L436.0 421.92L436.0 328.0L180.0 328.0Z"/>
   <path class="part-kept" d="M180.0 328.0L415.6 328.0L415.6 272.0L180.0 272.0Z"/>
-  <path class="holes" d="M367.98 368.0L389.62 368.0L389.62 272.0L367.98 272.0Z"/>
-  <path class="cutter" d="M367.62 128.0L367.62 361.28L378.8 368.0L389.98 361.28L389.98 128.0Z"/>
+  <path class="holes" d="M367.98 384.0L389.62 384.0L389.62 272.0L367.98 272.0Z"/>
+  <path class="cutter" d="M367.62 128.0L367.62 377.28L378.8 384.0L389.98 377.28L389.98 128.0Z"/>
   <line class="arrow" x1="426.8" y1="80.0" x2="426.8" y2="192.0"/>
   <circle class="leader-dot" cx="389.6" cy="160.0" r="2.2"/>
   <line class="leader" x1="389.6" y1="160.0" x2="554" y2="60"/>
@@ -16,9 +16,9 @@
   <text class="label-halo" x="120" y="204" text-anchor="end">plate top</text>
   <text class="label" x="120" y="204" text-anchor="end">plate top</text>
   <circle class="leader-dot" cx="260.0" cy="328.0" r="2.2"/>
-  <line class="leader" x1="260.0" y1="328.0" x2="266.8" y2="345"/>
-  <text class="label-halo" x="260.8" y="349" text-anchor="end">plate underside (cut from side B)</text>
-  <text class="label" x="260.8" y="349" text-anchor="end">plate underside (cut from side B)</text>
+  <line class="leader" x1="260.0" y1="328.0" x2="176" y2="330"/>
+  <text class="label-halo" x="170" y="334" text-anchor="end">plate underside</text>
+  <text class="label" x="170" y="334" text-anchor="end">plate underside</text>
   <circle class="leader-dot" cx="415.6" cy="300.0" r="2.2"/>
   <line class="leader" x1="415.6" y1="300.0" x2="634" y2="230"/>
   <text class="label-halo" x="640" y="234" text-anchor="start">P</text>
