@@ -165,6 +165,14 @@ kind = "drill"
 status = "on_hand"
 source = "owner 2026-11-19"
 
+# The #4 (.2090 in) of the same owned 115-piece index (number drills #1-#60;
+# Main's decision 2026-11-23, the frame weldments' near-wall clearance
+# opened by hand when the #5 stub leaves it under .206).
+[tools.jig-drill-4]
+kind = "drill"
+status = "on_hand"
+source = "owner 2026-11-19"
+
 [tools.jig-drill-f]
 kind = "drill"
 status = "on_hand"

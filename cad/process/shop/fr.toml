@@ -64,6 +64,8 @@ diameter_mm = 1.7018
 description = "Steel number stamp set, characters about .14 in high"
 [tools.tap-10-32-bottoming-pulley]  # MHA-FR-01 10-32 UNF ↧ 1.81 from the spot face; MHA-FR-02 10-32 UNF ↧ 1.81 from the spot face
 description = "#10-32 UNF bottoming pulley tap, 6 in overall, 4 flutes (Regal 015326AS)"
+short = "#10-32 pulley tap"
+tap_drill_mm = 4.0386  # #21 (.159), as tap-10-32-plug
 
 # --- MHA-FR-04 nameplate (cad/process/fr_nameplate) ---------------------------
 # The plate is cut from the owned .063 C26000 sheet (stock.c260-sheet-063-6x6,
@@ -173,3 +175,10 @@ short = "MIG welder"
 [tools.angle-grinder-flap-disc]
 description = "4-1/2 in angle grinder with flap discs"
 short = "angle grinder"
+# The frame weldments' near-wall clearance (Ø.206-.210) opened by hand when
+# the #5 stub leaves it under .206 (Main's decision 2026-11-23): the #4 of
+# the owned 115-piece index in the T-handle tap wrench. Ownership:
+# cad/config/shop-equipment/tools-cutting.toml, same key.
+[tools.jig-drill-4]
+description = "#4 (.209 in) drill, 115-piece index"
+diameter_mm = 5.3086
