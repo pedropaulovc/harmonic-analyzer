@@ -339,7 +339,11 @@ name = "C-clamps, 4 in opening, two"
 kind = "clamp"
 status = "to_order"
 pieces = 2
-note = "Not owned: to buy (unsourced: no price read). MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19: the frame clamped to its 1 x 2 upright standing on edge, near the cuts (frame and bar up to 3.9 in)."
+make = "Irwin"
+sku = "225104"
+source = "https://www.stellarindustrial.com/Product/IRWIN-225104"
+note = "Not owned: to buy (unsourced: no price read; the listing asks a login for its price). Irwin Quick-Grip 225104: 4 in opening, 3 in throat, 9/16 in screw. MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19: the frame clamped to its 1 x 2 upright standing on edge, near the cuts (frame and bar up to 3.9 in)."
+cite = ["https://www.stellarindustrial.com/Product/IRWIN-225104 read live 2026-12-05: 'Irwin Quick-Grip 225104 100 Regular Duty Standard Throat C-Clamp, 4 in W Jaw, 3 in D Throat, 4 in Clamping, 0 to 4 in Jaw Opening, 9/16 in Dia Screw'; price behind a login"]
 
 [fixtures.upright-1x2]
 name = "Setup uprights, 1 x 2 1018 flat: two 11 in"
