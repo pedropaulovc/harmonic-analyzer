@@ -680,7 +680,7 @@ settings = "ball-endmill-carbide-2fl-1-4-1018-cf"
 milling_cuts = [
   { name = "rails inner root", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.048, radial_woc_mm = 3.048, traverse_mm = [-187.325, 187.325] },
 ]
-inspection = "Calipers: flange .350–.410 thick at both ends, the drawing's {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} plus the .060 top allowance; slot .010–.030 over the tongue's {{cad.crossbar_width_nominal_in:.3dot}}; each land .92–.98 past the slot's walls (the drawing's .95 ±.03). Slot narrow: file 03 again; any other out: stop, note it in the logbook."
+inspection = "Calipers: flange .350–.410 thick at both ends (the drawing's {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} + .060 top allowance); slot .010–.030 over the {{cad.crossbar_width_nominal_in:.3dot}} tongue; each land .92–.98 past the slot (the drawing's .95 ±.03). Slot narrow: file both walls evenly into band; other out: stop, note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [8.89, 10.414] }, { gauge = "calipers", band_mm = [23.368, 24.892] }]
 
 # ---------------------------------------------------------------- Setup 5
@@ -1061,7 +1061,7 @@ uses = ["radius-gauges"]
 drilling = "none"
 sizing = "other"
 instruction = "The 8 in smooth file, one edge ground safe first: safe edge on one face, its cut across the corner, file the end mill's round out of each inside corner its full depth, to the drawing's R.040 or under: each rail's land ends and slot walls under the flange; EAST's rib ends under both flanges; the hub plates' sides at the barrel; the crossbar's pocket ends under the flange, its gussets' roots at its sides and its tongues' roots."
-inspection = "Each corner, along its depth: the radius gauges' 1/32 convex leaf (R.031, the set's leaf under .040) touches both faces. Light at a face: file again."
+inspection = "Each corner, along its depth: the radius gauges' 1/32 convex leaf touches both faces, so it is R.031 or under, inside the drawing's R.040 (the set's next leaf, 3/64, is over it). Light at a face: file again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1069,7 +1069,7 @@ speed_kind = "other"
 tool = "grinder"
 drilling = "none"
 sizing = "other"
-instruction = "Flap disc: a 3/16 × 45° bevel along both long edges of each crossbar end face (J2, double bevel), to a 1/16 land in the middle. Grind the mill scale off a 1/2 band beside every joint line, round the paint marks."
+instruction = "Flap disc: a .26 × 45° bevel along the top and bottom edges of each crossbar end face (J2, double bevel): the drawing's 3/16 groove plus the top's .060 and the underside's .066 faced off after welding; the middle 1.04 left square. Grind the mill scale off a 1/2 band beside every joint line, round the paint marks."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1120,7 +1120,7 @@ speed_kind = "other"
 tool = "mig"
 drilling = "none"
 sizing = "other"
-instruction = "Tack each joint twice, 1/4 long, crosswise in the order of the picture; check the fit-up's numbers again; then weld J1 all round each boss and J2 both sides of CB's ends, 3/16, each run opposite the last."
+instruction = "Tack each joint twice, 1/4 long, crosswise in the order of the picture; check the fit-up's numbers again. Weld the underside runs (up): J1 round each boss, J2 along CB's ends, 3/16, each run opposite the last. Roll the frame over about X onto its blocks, tops up, R1 FRONT still toward you; check the fit-up's numbers again; weld the top runs the same way."
 inspection = "Beads full length, no undercut or crater; fillet legs 3/16 or more, J2 grooves flush (steel rule); each boss's bottom still {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above its rail's underside (depth rod); boss centres 15.512 × 8.820 ±.040 (steel rule; Ops 570, 590 probe to .025). Out: stop, note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }]
 
@@ -1267,7 +1267,7 @@ milling_cuts = [
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "heat-gloves"
+tool = "step-clamps"
 drilling = "none"
 sizing = "other"
 instruction = "Unclamp the frame and leave it standing free on its blocks overnight (at least 12 hours) before the finish cuts."
