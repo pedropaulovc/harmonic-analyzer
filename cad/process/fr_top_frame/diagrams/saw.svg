@@ -24,14 +24,14 @@
   <text class="label" x="400.0" y="315.6">P1</text>
   <rect class="part-kept" x="484.0" y="296.4" width="91.4" height="30.5"/>
   <text class="label" x="508.0" y="315.6">P2</text>
-  <rect class="clamp" x="333.6" y="59.2" width="148.8" height="10.8"/>
-  <rect class="clamp" x="333.6" y="115.7" width="148.8" height="10.8"/>
-  <line class="leader" x1="700.0" y1="140.0" x2="417.6" y2="122.9"/>
-  <circle class="leader-dot" cx="417.6" cy="122.9" r="2.0"/>
-  <text class="label" x="700.0" y="152.0">saw vise jaws</text>
-  <rect class="part-rest" x="491.5" y="70.0" width="70.1" height="45.7"/>
+  <rect class="part-rest" x="491.5" y="70.0" width="166.1" height="45.7"/>
+  <rect class="clamp" x="501.6" y="59.2" width="148.8" height="10.8"/>
+  <rect class="clamp" x="501.6" y="115.7" width="148.8" height="10.8"/>
+  <line class="leader" x1="640.0" y1="140.0" x2="573.6" y2="122.9"/>
+  <circle class="leader-dot" cx="573.6" cy="122.9" r="2.0"/>
+  <text class="label" x="640.0" y="152.0">saw vise jaws, on the bar's long end</text>
   <rect class="cutter" x="489.6" y="40.0" width="1.9" height="105.7"/>
-  <line class="arrow" x1="513.6" y1="34.0" x2="513.6" y2="64.0"/>
+  <line class="arrow" x1="465.6" y1="34.0" x2="465.6" y2="64.0"/>
   <line class="leader" x1="700.0" y1="50.0" x2="490.5" y2="58.0"/>
   <circle class="leader-dot" cx="490.5" cy="58.0" r="2.0"/>
   <text class="label" x="700.0" y="46.0">14 in blade, down through the bar</text>
