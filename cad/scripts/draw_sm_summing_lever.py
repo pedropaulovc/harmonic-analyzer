@@ -136,7 +136,7 @@ from sm_summing_lever_cut_spec import (
     KNIFE_SHANK_TOP_Y,
     KNIFE_SLOT_END_R_MAX,
     KNIFE_SLOT_ENDS,
-    KNIFE_SLOT_FLOOR_DEPTH_REF,
+    KNIFE_SLOT_FLOOR_DEPTH_RANGE,
     KNIFE_SLOT_FLOOR_Y,
     KNIFE_SLOT_L,
     KNIFE_SLOT_W,
@@ -425,7 +425,7 @@ requirement(
             ((_CUT, "CREST_ABOVE_C"), (_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "FRONT_KEEP")),
         ),
         "crest_above_c_nominal": (CREST_ABOVE_C, ((_CUT, "CREST_ABOVE_C"),)),
-        "crest_above_c_from": ("rib_crest", ((_SELF, "FRONT_KEEP"),)),
+        "crest_above_c_from": ("ribs", ((_SELF, "FRONT_KEEP"),)),
         # The plate's top above the pivot axis that R.60 less .46 allows.
         "above_axis": (list(PLATE_TOP_Y_LIMITS), ((_CUT, "PLATE_TOP_Y_LIMITS"),)),
         "above_axis_nominal": (COEFFICIENT_TOP_Y, ((_SPEC, "COEFFICIENT_TOP_Y"),)),
@@ -714,9 +714,9 @@ requirement(
 )
 # Each knife-insert slot (detail E, the +Z one; both one cut): .44 wide
 # (SLOT_KEEP "KnifeSlotWidth"), 1.22 from the end face (KnifeSlotLength) and
-# its inner corners R.19 MAX; its floor cut so the seated ridge lands in
-# VIEW F's .064 above C, note 2 giving the floor's depth below the axis as a
-# reference aim; the insert's shank 1.00 from the end face (KnifeShankLength),
+# its inner corners R.19 MAX; its floor cut to suit so the seated ridge lands
+# in VIEW F's .064 above C (note 2); the insert's shank 1.00 from the end face
+# (KnifeShankLength),
 # square to the slot less the bonded clearance, cut from the .500 4140 HT
 # bar, the two ridges in line within .004 after the cure (note 2).
 _SLOT_SOURCES = ((_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "SLOT_KEEP"))
@@ -762,11 +762,12 @@ requirement(
         ),
         "shank_length_nominal": (KNIFE_SHANK_L, ((_CUT, "KNIFE_SHANK_L"),)),
         "floor_y": (KNIFE_SLOT_FLOOR_Y, ((_CUT, "KNIFE_SLOT_FLOOR_Y"),)),
-        # Note 2's reference aim for the floor below the pivot axis: what the
-        # seated insert needs to put its ridge in VIEW F's .064 above C.
-        "floor_depth_ref": (
-            list(KNIFE_SLOT_FLOOR_DEPTH_REF),
-            ((_CUT, "KNIFE_SLOT_FLOOR_DEPTH_REF"), (_NOTES, "INSERT_NOTE")),
+        # The floor below the pivot axis is cut to suit each insert (note 2):
+        # the range a conforming insert can need to seat its ridge in VIEW F's
+        # .064 above C.
+        "floor_depth_range": (
+            list(KNIFE_SLOT_FLOOR_DEPTH_RANGE),
+            ((_CUT, "KNIFE_SLOT_FLOOR_DEPTH_RANGE"), (_NOTES, "INSERT_NOTE")),
         ),
         "floor_depth_nominal": (-KNIFE_SLOT_FLOOR_Y, ((_CUT, "KNIFE_SLOT_FLOOR_Y"),)),
         "floor_depth_from": ("pivot_cylinder", ((_NOTES, "INSERT_NOTE"),)),

@@ -461,8 +461,7 @@ The boss, web and coefficient plate all share Y=0: VIEW G prints the R.60
 rib crest **.46** above datum C (**11.74 mm**, `.XX`), tying C to the
 cylinder's axis, and VIEW F each seated knife ridge **2X .064** above datum C
 (**HEX_H/2 − COEFFICIENT_TOP_Y = 1.634 mm**, `.XXX`), the insert's controlling
-height; the slot floors are cut to suit, note 2 giving their depth below the
-axis only as a reference aim.
+height; the slot floors are cut to suit each insert (note 2).
 Both locations remain associative native dimensions, not typed values.
 
 The source-neighbour intent is **X reach 35.814 mm (1.41 in) before the worst

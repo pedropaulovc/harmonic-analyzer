@@ -28,6 +28,7 @@ necessity:
 # The shank's .001-.002 clearance under the measured slot (note 2) is the bonded
 # fit's clearance statement (rules 4 form 2 and 23; owner ruling Q29 P), not a
 # band narrower than its row, so it takes no entry.
-# The slot floor (detail D, 2X .22) and the ridge's .064 above C (VIEW F) print
-# at the title block's bands, so they are not tight bands and take no entry;
+# The ridge's .064 above C (VIEW F, the slot floor cut to suit) and the rib
+# crest's .46 above C (VIEW G) print at the title block's bands, so they are
+# not tight bands and take no entry;
 # what fails past them is in cad/config/checks/sm-summing-lever-cut-spec.yaml.

@@ -20,13 +20,9 @@ from sm_summing_lever_cut_spec import (
     KNIFE_RIDGES_IN_LINE,
     KNIFE_SHANK_CLEARANCE,
     KNIFE_SLOT_END_R_MAX,
-    KNIFE_SLOT_FLOOR_DEPTH_REF,
     MILLED_CORNER_COUNT,
-    RIDGE_ABOVE_C,
-    RIDGE_ABOVE_C_PLACES,
 )
-from sm_summing_lever_spec import COEFFICIENT_T, COEFFICIENT_T_DEVIATIONS, CYL_DIA, HOLE_SPEC
-from sm_summing_lever_spec import DRAWING_PRECISION as _LEVER_PRECISION
+from sm_summing_lever_spec import COEFFICIENT_T, COEFFICIENT_T_DEVIATIONS, HOLE_SPEC
 
 # Marked-dimension contract. build_sm_summing_lever marks these.
 # Sizes every cast contour: coefficient plate, counter-web side radius,
@@ -127,11 +123,11 @@ BRACKET_NUMBER = "MHA-MG-01"  # mg-magnifying-bracket
 # code review C09) and link note 1 once (rule 4). Detail D shows the knife
 # envelope, ridge round, and datum A at 10:1. Each stub is the hex end of an
 # insert (owner ruling 2026-12-02, Q29 P; its material is the title block's):
-# note 2 gives the insert's stock with its hex and square shank centred on
-# the bar, the floor's depth below the cylinder's axis as a reference aim for
-# VIEW F's controlling .064 above C, its bonded fit (drawing-guidelines rule
-# 23: grade, clearance, degrease, apply to the shank, how it is held while it
-# cures and for how long) and the two ridges' in-line check after the cure
+# note 2 gives the insert's stock with its hex centred on the bar and its
+# square shank, the slot floor cut to suit (VIEW F's .064 above C controls the
+# seated ridge's height), its bonded fit (drawing-guidelines rule 23: grade,
+# clearance, degrease, apply to the shank, how it is held while it cures and
+# for how long) and the two ridges' in-line check after the cure
 # (sm_summing_lever_spec.KNIFE_STUB_RIDGE_OFFSET_MAX), in four lines with note
 # 1 (rule 7). The ridge's place on the shank and the slot's sizes are views'.
 KNIFE_SEAT_NOTE = 1
@@ -153,17 +149,13 @@ def _inch(mm: float, places: int) -> str:
 KNIFE_STUB_ROOT_R_MAX = 0.13 * 25.4
 
 _CLEARANCE = "-".join(_inch(value, 3) for value in KNIFE_SHANK_CLEARANCE)
-_FLOOR_REF = "-".join(_inch(value, 2) for value in KNIFE_SLOT_FLOOR_DEPTH_REF)
-# The cylinder's axis as the sheet names it: datum A is the knife ridges'.
-_CYL_AXIS = f"Ø{_inch(CYL_DIA, _LEVER_PRECISION['CylinderReference']['CylinderDia'])} AXIS"
 # Note 2 permits the built-up lever (export_features: construction).
 BUILT_UP_PERMISSION_NOTE = "\n".join(
     (
-        f"{INSERT_NOTE}. 2X KNIFE INSERT, {_inch(KNIFE_INSERT_BAR_DIA, 3)} BAR, HEX AND SQUARE"
-        f" SHANK CENTRED; FLOOR {_FLOOR_REF} REF",
-        f"   BELOW {_CYL_AXIS}, CUT FOR RIDGE {_inch(RIDGE_ABOVE_C, RIDGE_ABOVE_C_PLACES)}"
-        f" ABOVE C; SHANK {_CLEARANCE} UNDER SLOT;",
-        "   DEGREASE, LOCTITE 638 ON SHANK, CLAMP SEATED 24 H; RIDGES IN LINE"
+        f"{INSERT_NOTE}. 2X KNIFE INSERT, Ø{_inch(KNIFE_INSERT_BAR_DIA, 3)} BAR, HEX CENTRED ON BAR,"
+        " SQUARE SHANK; SLOT FLOOR",
+        f"   CUT TO SUIT RIDGE HEIGHT ABOVE C; SHANK {_CLEARANCE} UNDER SLOT; DEGREASE,",
+        "   LOCTITE 638 ON SHANK, CLAMP SEATED 24 H; RIDGES IN LINE"
         f" {_inch(KNIFE_RIDGES_IN_LINE, 3)}.",
     )
 )

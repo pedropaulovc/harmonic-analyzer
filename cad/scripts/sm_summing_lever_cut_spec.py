@@ -14,16 +14,16 @@ lever's top (+Y) face in its first table setup, both on one line, open at the
 body's end face: .4375 wide (the 3/8 in cutter in two passes), 1.22 long, its
 floor modelled one half-width below the pivot axis so a square shank of the
 slot's width sits on it centred on the axis. The insert is cut from the bar
-with its hex and its square shank (four flats, corners left round from the
-bar) both centred on the bar's axis; the shank is 1.00 long and flush with the
-end face, so it stops .22 short of the slot's inner end, where the cutter's
-R.19 corners stand; nothing seats there. The hex stub beyond the end face is
+with its hex centred on the bar's axis and a square shank (four flats,
+corners left round from the bar) whose plate-side flat stands VIEW F's .219
+from the ridge; the shank is 1.00 long and flush with the end face, so it
+stops .22 short of the slot's inner end, where the cutter's R.19 corners
+stand; nothing seats there. The hex stub beyond the end face is
 ``sm_summing_lever_spec``'s, unchanged. VIEW F's 2X .064 (the ridge above
-datum C) controls each seated insert's height: the floor is cut so the bonded
-ridge lands in that band, and note 2 gives the floor's depth below the axis
-only as a reference aim. The finished lever is modelled as one solid: the
-shank fills the slot's lower part, so the model shows the open slot above the
-shank and the .22 gap at its inner end.
+datum C) controls each seated insert's height: the floor is cut to suit, so
+the bonded ridge lands in that band. The finished lever is modelled as one
+solid: the shank fills the slot's lower part, so the model shows the open
+slot above the shank and the .22 gap at its inner end.
 """
 
 from __future__ import annotations
@@ -143,22 +143,24 @@ PLATE_TOP_Y_LIMITS = (
     _lever.RIB_WRAP_R + _lever.RIB_WRAP_R_DEVIATIONS[1] - _CREST_ABOVE_C[0],
 )
 # Each slot's floor below the axis once its insert is seated with the ridge
-# in its band: half the shank and half the vertex height (both centred on the
-# bar), less C above the axis and the ridge above C. Note 2 prints it as the
-# floor's reference aim (.18-.25); the cut follows the insert as made.
-KNIFE_SLOT_FLOOR_DEPTH_REF = (
-    _SHANK[0] / 2.0 + _HEX_H[0] / 2.0 - PLATE_TOP_Y_LIMITS[1] - _RIDGE_ABOVE_C[1],
-    _SHANK[1] / 2.0 + _HEX_H[1] / 2.0 - PLATE_TOP_Y_LIMITS[0] - _RIDGE_ABOVE_C[0],
-)
-if not KNIFE_SLOT_FLOOR_DEPTH_REF[0] < -KNIFE_SLOT_FLOOR_Y < KNIFE_SLOT_FLOOR_DEPTH_REF[1]:
-    raise AssertionError("the modelled floor must lie inside its reference aim")
+# in its band: the shank's bottom flat below the hex's centre (the bar's
+# axis; the flat lies inside the bar and the top flat too, so .178-.250),
+# plus half the vertex height, less C above the axis and the ridge above C.
+# The floor is cut to suit the insert as made (note 2), anywhere in this range.
+_SHANK_BOTTOM_BELOW_HEX = (_SHANK[0] - KNIFE_INSERT_BAR_DIA / 2.0, KNIFE_INSERT_BAR_DIA / 2.0)
+KNIFE_SLOT_FLOOR_DEPTH_RANGE = (
+    _SHANK_BOTTOM_BELOW_HEX[0] + _HEX_H[0] / 2.0 - PLATE_TOP_Y_LIMITS[1] - _RIDGE_ABOVE_C[1],
+    _SHANK_BOTTOM_BELOW_HEX[1] + _HEX_H[1] / 2.0 - PLATE_TOP_Y_LIMITS[0] - _RIDGE_ABOVE_C[0],
+)  # .1485-.2755
+if not KNIFE_SLOT_FLOOR_DEPTH_RANGE[0] < -KNIFE_SLOT_FLOOR_Y < KNIFE_SLOT_FLOOR_DEPTH_RANGE[1]:
+    raise AssertionError("the modelled floor must lie inside the floor's cut-to-suit range")
 
 # Iron left round each slot (drawing-guidelines rules 17/20), the smallest
 # cylinder with the deepest floor and the widest slot.
 SLOT_SIDE_WALL = (
-    _CYL_R[0] ** 2 - KNIFE_SLOT_FLOOR_DEPTH_REF[1] ** 2
-) ** 0.5 - _SLOT_W[1] / 2.0  # 5.14 (.202)
-SLOT_FLOOR_WALL = _CYL_R[0] - KNIFE_SLOT_FLOOR_DEPTH_REF[1]  # 6.22 (.245)
+    _CYL_R[0] ** 2 - KNIFE_SLOT_FLOOR_DEPTH_RANGE[1] ** 2
+) ** 0.5 - _SLOT_W[1] / 2.0  # 4.73 (.186)
+SLOT_FLOOR_WALL = _CYL_R[0] - KNIFE_SLOT_FLOOR_DEPTH_RANGE[1]  # 5.58 (.2195)
 for _name, _wall in (("side", SLOT_SIDE_WALL), ("floor", SLOT_FLOOR_WALL)):
     if _wall < _lever.WALL_TARGET_MM:
         raise AssertionError(
