@@ -137,6 +137,7 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
     },
     "pd_transgear_knob_shaft": {
         "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
+        "until the {{process.leaf_in:.3dot}} leaf just drags under its flat side: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
     },
 }
 # The standing page's shop-values row names the edge finder's radius for the
