@@ -10,11 +10,13 @@ drawing's bands, and the bench's pin gauges and caliper readings too.
 from __future__ import annotations
 
 import math
+import re
 import tomllib
 
 import pytest
 
 import _cam_programs
+import _live_centre
 import _process_plans
 import export_features
 
@@ -191,3 +193,54 @@ def test_the_bench_gauges_read_inside_the_drawings_bands():
     half = p["pin_shank_in"] / 2
     assert p["pin_far_side_min_in"] == pytest.approx(station[0] + half, abs=1e-4)
     assert p["pin_far_side_max_in"] == pytest.approx(station[1] + half, abs=1e-4)
+
+
+NOSE = 1 / 64  # the AR's insert corner (shop insert-tcmt-21-51-hfp, R1/64)
+
+
+def _crown_steps(plan: dict) -> list[tuple[float, float]]:
+    """Setup 7's back-crown step table, (station Z, Ø) from the op's text."""
+    text = next(
+        op["instruction"]
+        for setup in plan["setups"]
+        for op in setup.get("operations", [])
+        if "Step the SR.28 back crown" in op.get("instruction", "")
+    )
+    return [(float(z), float(d)) for z, d in re.findall(r"Z\+(\d*\.\d+) (?:from )?Ø(\d*\.\d+)", text)]
+
+
+# The AR's 3/8 holder under a 60° TCMT (insert-tcmt-21-51-hfp): its body runs
+# 3/8 toward the tailstock past the point, its trailing edge rising 30°.
+AR_WIDTH_IN, AR_RISE_DEG = 3 / 8, 30.0
+
+
+def test_the_back_end_passes_swap_to_the_dead_centre():
+    """Setup 7's passes from the back end (Ops 520-540) against the live
+    centre of record (fixtures.live-centre-mt3), its point in the back end's
+    centre hole: the AR tool's body, rising behind its point at the shaft's
+    least finished Ø, reaches the centre's nose, so Op 510 swaps to the dead
+    centre. A smaller centre that clears it fails here: the swap is then no
+    longer needed."""
+    p = _plan()["parameters"]
+    shaft_min = _features()["features"]["shaft"]["dia"][0] / IN
+    room = _live_centre.load().tool_clearance_in(
+        0.0, shaft_min / 2, AR_WIDTH_IN, AR_RISE_DEG, p["centre_mouth_in"]
+    )
+    assert room < 0.03
+
+
+def test_the_back_crowns_last_step_needs_the_dead_centre():
+    """The crown's steps (Op 690) close in on the centre hole: at the last,
+    Ø.12, the AR tool's point stands beside the centre's point, and the live
+    centre of record would leave it under .03, so the dead centre stays in to
+    the end of Setup 7."""
+    plan = _plan()
+    p = plan["parameters"]
+    steps = _crown_steps(plan)
+    assert len(steps) == 5
+    back_end = p["overall_in"] - p["head_rear_z_in"]  # the crown's apex from Z0
+    z, dia = max(steps)
+    room = _live_centre.load().tool_clearance_in(
+        z - back_end, dia / 2, AR_WIDTH_IN, AR_RISE_DEG, p["centre_mouth_in"]
+    )
+    assert room < 0.03

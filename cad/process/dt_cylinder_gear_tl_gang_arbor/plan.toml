@@ -7,15 +7,15 @@
 # - Setup 1, saw: a 7.25 in piece off the 48 in bar.
 # - Setup 2, lathe, 3-jaw, 6.25 in out, the MT3 dead centre in the free end
 #   from Op 40: face the free end (the thread end, DRO Z0) and centre-drill it
-#   (the drawing's Ø.070 X 60° tail centre, its upper half for the dead
-#   centre's bearing); turn every diameter from Z0 with the AR tool, the seat
+#   (the drawing's Ø.070 X 60° tail centre, its upper half for the centre's
+#   bearing); turn every diameter from Z0 with the AR tool, the seat
 #   to the reamed bores of the set (note 1's window: stepped down until the
 #   tightest gear slides on, then each gear's play read on the indicator); the
 #   sharp-nose tool cuts the shoulder groove and the shoulder face (the gears'
 #   seating face) with their R.004 MAX corners; the parting blade plunges
 #   the thread relief; the 1/4-28 thread is single-pointed toward the chuck
 #   into the relief; the blade parts the arbor off to a Ø.10 neck .02 past the
-#   grip end, sawn through with the hacksaw on the dead centre.
+#   grip end, sawn through with the hacksaw on the live centre.
 # - Setup 3, lathe, 3-jaw on the grip: face the grip end to the overall
 #   length. Every station was cut from the thread end, so the overall is held
 #   to 5.945-5.955 (inside the drawing's 5.94-5.96): the stations then fall
@@ -23,19 +23,32 @@
 # - Setup 4, bench: deburr, check, oil.
 #
 # Rigidity (traveler-guidelines T9): Setup 2's piece stands 6.25 out of the
-# jaws, ten diameters, so the dead centre is in from Op 40 for every turning,
+# jaws, ten diameters, so a centre is in from Op 40 for every turning,
 # grooving, threading and parting cut; Ops 20-30 face and centre-drill it
 # 1.00 out (1.6 diameters). Setup 3 faces the grip end .25 out of the jaws
 # (.4 diameter).
 #
 # Self-check before review (coordinator's list, PR #4034's lesson): no vise
 # hold and no probe (a lathe job). Grips: Setup 2 1.00 in the jaws (6.25 out
-# on the dead centre from Op 40; 1.00 out, L/D 1.6, for Ops 20-30, inside
+# on the centre from Op 40; 1.00 out, L/D 1.6, for Ops 20-30, inside
 # limits.stickout_ld_max 3); Setup 3 on the Ø.61 grip with .25 out (L/D .4),
 # 5.70 back through the chuck. Every entry is radial or on the centre: the
 # centre drill on the faced end; the parting blade plunges the relief and
 # the part-off with its own front edge; the threading tool starts in the air
 # past the thread end; nothing plunges an end mill.
+#
+# The tailstock centre (Setup 2): the AR tool's cuts at the thread end (Ops
+# 50-80) run on the MT3 dead centre, and the live centre
+# (fixtures.live-centre-mt3, Z Tools ZLC L03002-MT3) takes its place after
+# Op 80's trials for the relief, the thread and the part-off. The live
+# centre's reach comes from that record's published sizes
+# (cad/scripts/_live_centre.py), and
+# cad/scripts/test_dt_cylinder_gear_tl_gang_arbor_process.py checks each tool
+# against it from its point to its tailstock-side end: the AR tool's body,
+# rising behind its point at the faced end, reaches the live centre's nose, so
+# its ops keep the dead centre; the blade and the threading bit clear it.
+# Op 70 (the sharp-nose tool) stays on the dead centre between the AR's ops
+# rather than swap it twice.
 title = "Cylinder Gear Gang Arbor"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -161,6 +174,11 @@ name = "MT3 dead centre"
 ref = "dead-centre-mt3"
 
 [[tools]]
+id = "live-centre"
+name = "MT3 live centre"
+ref = "live-centre-mt3"
+
+[[tools]]
 id = "sharp"
 name = "Sharp-nose tool"
 description = "Sharp-nose tool: lathe turning tool, nose radius .004 in or less, tip under .016 wide"
@@ -218,12 +236,12 @@ feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Turn the arbor in one chucking, the dead centre in the thread end"
-uses = ["dead-centre", "hacksaw", "nut", "dti"]
+title = "Turn the arbor in one chucking, the tailstock centre in the thread end"
+uses = ["dead-centre", "live-centre", "hacksaw", "nut", "dti"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the piece: {{process.face_stickout_in:.2dot}} in out of the jaw fronts for Ops 20–30; from Op 40 {{process.stickout_in:.2dot}} in out (rule), the other 1.00 in the jaws, the MT3 dead centre in the free end's centre hole."
+holding = "3-jaw on the piece: {{process.face_stickout_in:.2dot}} in out of the jaw fronts for Ops 20–30; from Op 40 {{process.stickout_in:.2dot}} in out (rule), the other 1.00 in the jaws; the MT3 dead centre in the free end's centre hole for Ops 40–80, the MT3 live centre from the end of Op 80, as those ops say."
 datum = "Z0 (carriage DRO) the free end, faced in Op 20 and touched again in Op 50: the thread end. Every station is −Z from it, the drawing's from the grip end less the 5.95 overall."
 diagram = { file = "diagrams/face.svg", alt = "To scale: the piece in the 3-jaw {{process.face_stickout_in:.2dot}} in out, the AR tool on the free end's rim facing toward the axis; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.relief_min_mm}}", support = "tailstock" }
@@ -245,7 +263,7 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "The No. 1 centre drill in the tailstock drill chuck: touch its pilot's tip on the faced end, zero the quill scale, and feed to {{process.centre_quill_depth_in:.4dot}}: a mouth of about Ø{{process.centre_mouth_in:.4dot}}, the upper half of the drawing's Ø{{cad.tail_centre_dia_min_in:.3dot}}–{{cad.tail_centre_dia_max_in:.3dot}}, so the dead centre bears on a wider cone."
+instruction = "The No. 1 centre drill in the tailstock drill chuck: touch its pilot's tip on the faced end, zero the quill scale, and feed to {{process.centre_quill_depth_in:.4dot}}: a mouth of about Ø{{process.centre_mouth_in:.4dot}}, the upper half of the drawing's Ø{{cad.tail_centre_dia_min_in:.3dot}}–{{cad.tail_centre_dia_max_in:.3dot}}, so the centre bears on a wider cone."
 diagram = { file = "diagrams/centre.svg", alt = "To scale: the No. 1 centre drill from the tailstock in the faced thread end, its 60° cone to Ø{{process.centre_mouth_in:.4dot}}." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
@@ -303,7 +321,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "AR tool back in the post. Spindle stopped: touch it on the faced end's rim, DRO Z0 again. Finish the seat from Z-{{process.seat_end_z_in:.3dot}} to Z-{{process.seat_finish_z_in:.3dot}} (into the groove) to Ø{{process.seat_aim_in:.4dot}}, then .0002 a side a pass; after each, spindle stopped, tailstock back, try every gear on to the shoulder by the fingers, until all twenty slide on. Each gear's play: on the seat by the shoulder, the lever indicator on its rim's top; lift it, let it down. Dead centre back as in Op 40."
+instruction = "AR tool back. Spindle stopped: touch it on the faced end's rim, DRO Z0 again. Finish the seat from Z-{{process.seat_end_z_in:.3dot}} to Z-{{process.seat_finish_z_in:.3dot}} (into the groove) to Ø{{process.seat_aim_in:.4dot}}, then .0002 a side a pass; after each, spindle stopped, tailstock back, try every gear on to the shoulder by the fingers, until all twenty slide on. Each gear's play: on the seat by the shoulder, the lever indicator on its rim's top; lift it, let it down. Then the live centre in, snug and locked."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.seat_rough_mm}}"
@@ -316,7 +334,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre, square. Spindle stopped: bring its chuck-side face onto the faced end's rim (beside the dead centre) and set DRO Z there to the blade's width, miked ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Plunge the relief to Ø{{process.relief_aim_in:.2dot}} with that face at Z-{{process.relief_z_in:.4dot}}, then at Z-{{process.relief_second_z_in:.4dot}}: the relief from the thread's step to the pilot's end."
+instruction = "Blade on centre, square. Spindle stopped: bring its chuck-side face onto the faced end's rim (beside the live centre) and set DRO Z there to the blade's width, miked ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Plunge the relief to Ø{{process.relief_aim_in:.2dot}} with that face at Z-{{process.relief_z_in:.4dot}}, then at Z-{{process.relief_second_z_in:.4dot}}: the relief from the thread's step to the pilot's end."
 diagram = { file = "diagrams/relief.svg", alt = "To scale: the parting blade's tailstock-side face at Z-.5900, plunged to the Ø.18 relief between the thread and the pilot." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.thread_aim_mm}}"
@@ -325,7 +343,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.relief_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: change the gears and set the knobs to the next op's 28 TPI settings. Threading bit on centre, square to the axis, the compound at 29°. Touch the point on the faced end's rim, DRO Z0; touch it on the major over a cigarette paper, cross-slide DRO X0 (each pass's mark). Dry run, half-nuts open, carriage by hand from Z+{{process.thread_start_z_in:.3dot}} (clear of the dead centre) to Z-{{process.thread_retract_clear_in:.3dot}}."
+instruction = "Spindle stopped: change the gears and set the knobs to the next op's 28 TPI settings. Threading bit on centre, square to the axis, the compound at 29°. Touch the point on the faced end's rim, DRO Z0; touch it on the major over a cigarette paper, cross-slide DRO X0 (each pass's mark). Dry run, half-nuts open, carriage by hand from Z+{{process.thread_start_z_in:.3dot}} (clear of the live centre) to Z-{{process.thread_retract_clear_in:.3dot}}."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -334,10 +352,10 @@ tool = "thread"
 drilling = "none"
 sizing = "other"
 instruction = "One pass: half-nuts closed, from Z+{{process.thread_start_z_in:.3dot}} toward the chuck; at DRO Z-{{process.thread_retract_start_in:.3dot}} back the cross slide out briskly, clear by Z-{{process.thread_retract_clear_in:.3dot}}; stop; reverse to Z+{{process.thread_start_z_in:.3dot}}; stop; cross slide to its mark, the compound in .002–.003. Near depth, spindle stopped, cross slide out, tailstock back: the 28 TPI pitch-gauge leaf seats, the nut MHA-DT-03-TL-VN-50 tries the thread, the centre cone is bright, round, unscored."
-diagram = { file = "diagrams/thread.svg", alt = "To scale: the threading bit's point at Z+.05 beside the dead centre, cutting the 1/4-28 thread toward the chuck and backing out in the relief." }
+diagram = { file = "diagrams/thread.svg", alt = "To scale: the threading bit's point at Z+.05 beside the live centre, cutting the 1/4-28 thread toward the chuck and backing out in the relief." }
 settings = "lathe-thread-1018-28tpi"
 cut_diameter_mm = "{{process.thread_aim_mm}}"
-inspection = "1/4-28 UNF: the nut runs the full thread to the relief by hand without binding. Tight: dead centre back as in Op 40, the next pass. A torn thread or the pitch out of step: scrap; saw another piece (Setup 1). A scored cone: touch it up with the centre drill to {{process.centre_quill_depth_in:.4dot}} at most."
+inspection = "1/4-28 UNF: the nut runs the full thread to the relief by hand without binding. Tight: live centre back as in Op 80, the next pass. A torn thread or the pitch out of step: scrap; saw another piece (Setup 1). A scored cone: touch it up with the centre drill to {{process.centre_quill_depth_in:.4dot}} at most."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -346,8 +364,8 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Dead centre back, a dab of {{fluid.centre}} on its point, snug. Spindle stopped: bring the blade's chuck-side face onto the faced end's rim and set DRO Z there to the blade's width, as in Op 90: the DRO then reads its tailstock-side face. Plunge with that face at Z-{{process.part_z_in:.3dot}} (.02 past the grip end) to a Ø{{process.neck_dia_in:.2dot}} neck and stop. Spindle stopped: hacksaw through the neck in the groove, steadying the arbor; tailstock off, lift it away."
-diagram = { file = "diagrams/part.svg", alt = "To scale: the parting blade at Z-5.9700, .02 past the grip end, plunged to a Ø.10 neck; the dead centre still in." }
+instruction = "Live centre back, the quill snug and locked. Spindle stopped: bring the blade's chuck-side face onto the faced end's rim and set DRO Z there to the blade's width, as in Op 90: the DRO then reads its tailstock-side face. Plunge with that face at Z-{{process.part_z_in:.3dot}} (.02 past the grip end) to a Ø{{process.neck_dia_in:.2dot}} neck and stop. Spindle stopped: hacksaw through the neck in the groove, steadying the arbor; tailstock off, lift it away."
+diagram = { file = "diagrams/part.svg", alt = "To scale: the parting blade at Z-5.9700, .02 past the grip end, plunged to a Ø.10 neck; the live centre still in." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.grip_aim_mm}}"
 

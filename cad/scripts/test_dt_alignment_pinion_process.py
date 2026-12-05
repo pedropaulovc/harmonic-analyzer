@@ -21,6 +21,7 @@ import pytest
 
 import _cam_programs
 import _gcode
+import _live_centre
 import _process_plans
 import _shop_equipment
 import cam_nc
@@ -185,3 +186,21 @@ def test_the_reams_are_the_arbors() -> None:
     assert P["front_ream_depth_in"] == ARBOR["drum_front_ream_depth_in"]
     blo, bhi = (v / IN for v in F["bore"]["dia"])
     assert blo <= P["tight_ream_in"] <= P["ream_max_in"] <= bhi + 1e-4
+
+
+def test_the_ar_tools_cuts_at_end_a_keep_the_dead_centre() -> None:
+    """Setup 2's AR tool at end A against the live centre of record
+    (fixtures.live-centre-mt3), its point in end A's Ø.20 seat: the tool's
+    3/8 holder under a 60° TCMT (insert-tcmt-21-51-hfp), its trailing edge
+    rising 30° behind the point on end A's rim, reaches the centre's nose, so
+    Setup 2 keeps the dead centre; a smaller centre that clears it fails here.
+    Setup 4's blade works at the drum's far end, 6 in from end A, out of the
+    centre's reach."""
+    centre = _live_centre.load()
+    cuts = {
+        "Op 30, the drum's rough pass from Z0": P["rough_dia_in"] / 2,
+        "Op 60, the drum's finish pass from Z0": TIPS["dia"][0] / IN / 2,
+    }
+    for op, radius in cuts.items():
+        room = centre.tool_clearance_in(0.0, radius, 3 / 8, 30.0, P["centre_seat_dia_in"])
+        assert room < 0.03, op
