@@ -24,8 +24,8 @@
   <text class="label" x="116.4" y="154" text-anchor="end">W, to the side</text>
   <circle class="leader-dot" cx="232.31" cy="300.0" r="2.2"/>
   <line class="leader" x1="232.31" y1="300.0" x2="294" y2="340"/>
-  <text class="label-halo" x="300" y="344" text-anchor="start">the face that seats on the floor</text>
-  <text class="label" x="300" y="344" text-anchor="start">the face that seats on the floor</text>
+  <text class="label-halo" x="300" y="344" text-anchor="start">S, the face that seats on the floor</text>
+  <text class="label" x="300" y="344" text-anchor="start">S, the face that seats on the floor</text>
   <circle class="leader-dot" cx="560.0" cy="312.0" r="2.2"/>
   <line class="leader" x1="560.0" y1="312.0" x2="594" y2="340"/>
   <text class="label-halo" x="600" y="344" text-anchor="start">surface plate</text>

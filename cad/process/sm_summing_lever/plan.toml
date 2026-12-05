@@ -20,8 +20,9 @@
 #   ridge at fixed distances from the two shank faces that seat on the
 #   floor and on the plate-side wall (Setup 10); it checks the predicted
 #   height before the bond (Op 370) and reads it with owned gauges after
-#   the cure (Op 390, about ±.0015). The hexagon then sits off its shank's
-#   middle by half the slot's departure from .4375 (Op 310).
+#   the cure (Op 390, about ±.0015). W and S are the two flats cut from the
+#   round, each .218 from the bar's axis, so the hexagon stands on the bar's
+#   axis (note 2); E is held mirror-wise in Setup 10 (W on the moving jaw).
 #
 # Route (the author's; no ruling covers it): Setup 1 gates the bought
 # blank and marks it. Setups 2-3 face its two wide faces in the vise, A to
@@ -69,7 +70,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Marks", "A and B the two wide faces (A up first), P the plate's long edge, E the end at datum B. On the inserts: E or F on the end of each (the slot at E, the slot at the far end), W the face of its shank that goes against the slot's plate-side wall."],
+  ["Marks", "A and B the two wide faces (A up first), P the plate's long edge, E the end at datum B. On the inserts: E or F on the end of each (the slot at E, the slot at the far end), W the face of its shank that goes against the slot's plate-side wall, S the face that seats on the slot's floor."],
   ["Programs", "sm-summing-lever-01 to -10 the body, -11 to -31 the hand taps, -32 the end faces, -33 to -38 the inserts."],
   ["Not made here", "The two 2-56 holes in the far end: {{cad.bracket_taps_process}}."],
 ]
@@ -672,7 +673,7 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-4140-ht"
 rpm = 2600
-instruction = "`G54` with the 3D probe: X0 on the jaws' left end, Y0 on the fixed jaw, Z0 on the vise bed beside the blanks. Mark one blank's end E, the other F. `M6 T2`, the 1/4 in end mill 1.75 out of its collet; set 2600. Run sm-summing-lever-33-shank-flat-1 on both. Then blank E alone, flat 1 down, Z0 raised by wE − .4375: run sm-summing-lever-34-shank-flat-2; Z0 back, the same for blank F with wF."
+instruction = "`G54` with the 3D probe: X0 on the jaws' left end, Y0 on the fixed jaw, Z0 on the vise bed beside the blanks. Mark one blank's end E, the other F. `M6 T2`, the 1/4 in end mill 1.75 out of its collet; set 2600. Run sm-summing-lever-33-shank-flat-1 on both; mark W on each flat 1. Then blank E alone, flat 1 down, Z0 raised by wE − .4375: run sm-summing-lever-34-shank-flat-2; Z0 back, the same for blank F with wF."
 milling_cuts = [{ name = "flats", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
 
 [[setups.operations]]
@@ -683,7 +684,7 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-4140-ht"
 rpm = 2600
-instruction = "Each blank alone, a quarter turn, gripped on flats 1 and 2, Z0 back on the vise bed: run sm-summing-lever-35-shank-flat-3. Then flat 3 down, Z0 raised by its own slot's reading less .4375: run sm-summing-lever-36-shank-flat-4. Mark W on the face that was against the fixed jaw."
+instruction = "Each blank alone, a quarter turn, gripped on flats 1 and 2, Z0 back on the vise bed: run sm-summing-lever-35-shank-flat-3; mark S on flat 3 (the face that seats on the slot's floor). Then flat 3 down, Z0 raised by its own slot's reading less .4375: run sm-summing-lever-36-shank-flat-4. W and S, cut from the round, stand the bar's radius less .032 from its axis."
 inspection = "Across each pair of flats: its own slot's reading (wE or wF) less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, the bar's corners left round, micrometers. If over: lower Z0 by the over-size and run that flat's file again on that blank alone. If under: that blank is scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.knife_slots_shank_clearance_band_mm}}" }]
 milling_cuts = [{ name = "flats 3 and 4", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
@@ -696,8 +697,8 @@ uses = ["probe", "loupe", "deburr"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, gripped on its shank, W against the fixed jaw, the shoulder 1/16 in past the jaws' left end, the stub overhanging. For -38 the insert turned end for end, top down, W still on the fixed jaw, the shoulder 1/16 in past the jaws' right end."
-datum = "Programs sm-summing-lever-37 and -38, one insert at a time. `G54`: X0 the stub's end, Y0 W (the fixed jaw); Z0 for -37 .4360 over the face on the parallels (the face that seats on the slot's floor), for -38 the face then up (that same face)."
+holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank, the shoulder 1/16 in past the jaws' left end, the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end."
+datum = "Programs sm-summing-lever-37 and -38, one insert at a time. `G54`: X0 the stub's end; Y0 for F W (on the fixed jaw), for E .4375 from W toward the fixed jaw (the ridge midway, .21875 from either); Z0 for -37 .4360 over S (on the parallels), for -38 S (then up)."
 envelope = "other"
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [23.3172, "{{process.insert_length_mm}}"], section_mm = { y = 11.0744, z = 11.0744 } }
@@ -706,7 +707,7 @@ material_key = "4140-ht-28-32-hrc"
 milling_material = "steel_o1"
 
 [[setups.operations]]
-instruction = "`G54` with the 3D probe, again each time an insert is set: X0 on the stub's end. Y0 on the fixed jaw (W): the ridge's distance from W is the program's. Z for -37: touch the shank's top, `G10 L20 P1 Z<s − .4360>`, s the insert's micrometer reading across flats 3 and 4 (Op 300): the ridge then stands the same height over the face that seats on the floor whatever s is. Z for -38: touch the face then up, `G10 L20 P1 Z0`."
+instruction = "`G54` with the 3D probe, again each time an insert is set: X0 on the stub's end. Y on the fixed jaw: insert F (W on it) `G10 L20 P1 Y-.0549`; insert E `G10 L20 P1 Y<−.0549 + sW − .4375>`, sW its reading across W and the face opposite (Op 300). The ridge's distance from W is the program's. Z for -37: touch the shank's top, `G10 L20 P1 Z<s − .4360>`, s the insert's reading across S and its top (Op 300): the ridge then stands the same height over S whatever s is. Z for -38: touch S, `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -755,12 +756,12 @@ inspection = "Width {{process.stub_width_min_mm:in.3dot}}–{{process.stub_width
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.stub_width_min_mm}}", "{{process.stub_width_max_mm}}"] }, { gauge = "calipers", band_mm = "{{cad.knife_stubs_height_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.knife_stubs_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.knife_slots_shank_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Each insert on the surface plate, the test indicator on the height gauge. On W: the indicator zeroed on a {{process.w_stack_mm:in.4dot}} stack of gauge blocks beside it, then read on the stub's upper side (r); the ridge from W is `<{{process.w_stack_mm:in.4dot}} + r − width/2>`. On the face that seats on the floor: zeroed on a {{process.h_stack_mm:in.4dot}} stack, then swept across the ridge and read on its crown (r); h is `<{{process.h_sharp_mm:in.4dot}} + r>` (the R.004 crown stands 0–.0007 under the sharp ridge). hE and hF on the sheet."
+instruction = "Each insert on the surface plate, the test indicator on the height gauge. On W: the indicator zeroed on a {{process.w_stack_mm:in.4dot}} stack of gauge blocks beside it, then read on the stub's upper side (r); the ridge from W is `<{{process.w_stack_mm:in.4dot}} + r − width/2>`. On S: zeroed on a {{process.h_stack_mm:in.4dot}} stack, then swept across the ridge and read on its crown (r); h is `<{{process.h_sharp_mm:in.4dot}} + r>` (the R.004 crown stands 0–.0007 under the sharp ridge). hE and hF on the sheet."
 inspection = "Ridge from W {{cad.knife_slots_ridge_from_wall_min_in:.3dot}}–{{cad.knife_slots_ridge_from_wall_max_in:.3dot}}; `<h − d>`, d its slot's from Op 150 (the ridge's height over C once seated), {{cad.knife_stubs_ridge_above_c_min_in:.3dot}}–{{cad.knife_stubs_ridge_above_c_max_in:.3dot}}. If `<h − d>` is over: back to Setup 10, -37's Z set `<h − d − {{cad.knife_stubs_ridge_above_c_nominal_in:.3dot}}>` lower than in Op 310, run -37 again on that insert, then Op 340, Op 360 and this Op again. Any other reading out: the insert is scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_ridge_from_wall_band_mm}}" }, { gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_stubs_ridge_above_c_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Degrease shank and slot with acetone. LOCTITE 638 on the shank; insert E into the slot at E, F into the far one: W pushed against the slot's plate-side wall, its shoulder flush with the end face. A 1/2 in parallel on edge in the slot on the shank's top, a 3 in C-clamp over it and B, pressing the shank onto the floor. Cure 24 h before load."
+instruction = "Degrease shank and slot with acetone. LOCTITE 638 on the shank; insert E into the slot at E, F into the far one: S on the floor, W pushed against the slot's plate-side wall, its shoulder flush with the end face. A 1/2 in parallel on edge in the slot on the shank's top, a 3 in C-clamp over it and B, pressing the shank onto the floor. Cure 24 h before load."
 diagram = { file = "diagrams/bond.svg", alt = "To scale, a section across the end rib through the slot: the insert's shank on the floor, W on the plate-side wall, a 1/2 in parallel on edge on it and the C-clamp over the parallel and B." }
 
 [[setups.operations]]
