@@ -55,7 +55,7 @@ title = "Top frame"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "{{cad.material_spec}}"
-stock = "Cold-finished 1018: Ø1-3/4 round, four 2.06 lengths (bosses); 1-1/2 × 2 flat, two 14.75 and one 7.85 (front and rear rails, west rail); 2 × 2 square, one 7.85 (east rail); 2 × 2-1/2 flat, one 8.25 (crossbar); Ø1 round, two 3.00 (the Setup 19 socket plugs)."
+stock = "Cold-finished 1018: Ø1-3/4 round, four 2.00 lengths (bosses); 1-1/2 × 2 flat, two 14.75 and one 7.85 (front and rear rails, west rail); 2 × 2 square, one 7.85 (east rail); 2 × 2-1/2 flat, one 8.25 (crossbar); Ø1 round, two 3.00 (the Setup 19 socket plugs)."
 shop = "../shop"
 stock_refs = ["1018-round-1-3-4", "1018-flat-1-1-2x2", "1018-square-2", "1018-flat-2x2-1-2", "1018-round-1"]
 material_key = "rocker-1018-cold-finished"
@@ -476,7 +476,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw: two 14.75 and one 7.85 from the 1-1/2 × 2 flat; one 7.85 from the 2 in square; one 8.25 from the 2 × 2-1/2 flat; four 2.06 from the Ø1-3/4 round; two 3.00 from the Ø1 round (the plugs for Setup 19). Each bar against the saw's fence, so the ends come off square to it."
+instruction = "Saw: two 14.75 and one 7.85 from the 1-1/2 × 2 flat; one 7.85 from the 2 in square; one 8.25 from the 2 × 2-1/2 flat; four 2.00 from the Ø1-3/4 round; two 3.00 from the Ø1 round (the plugs for Setup 19). Each bar against the saw's fence, so the ends come off square to it."
 feed = "by hand, the saw's lever, steady"
 
 [[setups.operations]]
@@ -485,8 +485,8 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "File the saw burr off every end. Paint-mark each piece on an end (its marked end from now on): R1 FRONT and R2 REAR (the 14.75s), WEST (the 7.85 flat), EAST (the square), CB (the 8.25), P1 and P2 (the plugs); bosses B1–B4 on their outsides (both ends are faced). On EAST, by the marked end: TOP on a side face, IN on the face to your right when EAST lies TOP up, marked end toward you."
-inspection = "By the steel rule: R1 and R2 14.62 or longer, WEST and EAST 7.71 or longer (the copes then take their whole ends), CB 8.13 or longer (its tongues' ends); each boss 2.00–2.12, so both its ends face clean to 1.930. One short: saw another."
-gauge_checks = [{ gauge = "steel-rule-48", band_mm = [50.8, 53.848] }]
+inspection = "By the steel rule: R1 and R2 14.62 or longer, WEST and EAST 7.71 or longer (the copes then take their whole ends), CB 8.13 or longer (its tongues' ends); each boss 1.97–2.03, so both its ends face clean to 1.930 (.02 a side at least). One short: saw another."
+gauge_checks = [{ gauge = "steel-rule-48", band_mm = [50.038, 51.562] }]
 
 # ---------------------------------------------------------------- Setup 2
 [[setups]]
@@ -561,7 +561,7 @@ instruction = "Flip the boss, the faced end toward the chuck, 1.00 out. Caliper 
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = 44.45
-inspection = "Length 1.925–1.935 (calipers). Long: face again. Short: scrap it; saw another 2.06. Its Ø {{cad.boss_tops_dia_min_in:.2dot}}–{{cad.boss_tops_dia_max_in:.2dot}}, the drawing's boss (calipers); out: stop and note it in the logbook."
+inspection = "Length 1.925–1.935 (calipers). Long: face again. Short: scrap it; saw another 2.00. Its Ø {{cad.boss_tops_dia_min_in:.2dot}}–{{cad.boss_tops_dia_max_in:.2dot}}, the drawing's boss (calipers); out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [48.895, 49.149] }, { gauge = "calipers", band_mm = "{{cad.boss_tops_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -1518,7 +1518,7 @@ instruction_detailed = "Unclamp; slide the frame along Y, not turned, front half
 
 [[setups.operations]]
 instruction = "Still `T99`, in this `G54`, before file 20: the rear E hole .10 down, four touches, its centre's DRO X and Y."
-inspection = "DRO X −.5906 and Y −3.5491, each within .001: the two halves' work zeros agree, so the socket rows hold their 8.820 (front E hole +3.5560, rear −3.5491, rows ±4.4100). If out: pick up the front E hole again (Op 800), then this check again."
+inspection = "DRO X −.5906 and Y −3.5491, each within .001: the two halves' work zeros agree, so the socket rows hold their 8.820 (front E hole +3.5560, rear −3.5491, rows ±4.4100). If out: pick up the front E hole again (Op 800) and check again; still out: stop and note it in the logbook, file 20 not run."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [14.9758, 15.0266] },
   { gauge = "mill-y-dro", band_mm = [90.1217, 90.1725] },
