@@ -54,8 +54,10 @@
 #    (files 10, 11); the underside (file 13, two runs turned end for end,
 #    its Z0 the pocket ceiling probed, so the pocket depth is held to the
 #    plate itself); the four cross-screw seats standing on the angle plate
-#    (file 14, once per face: spot face, #5 stub, #21 taper-length, then
-#    10-32 by hand; cut after welding from the finished datums, no
+#    (file 14, once per face: spot face, #4 jobber, #21 taper-length, then
+#    10-32 by hand; the frame C-clamped to two 1 x 2 uprights bolted to
+#    the angle plates (Q66 d1, Main's checks: strong-axis statement, each
+#    upright's foot bolted to its plate); cut after welding from the finished datums, no
 #    drawing change. Q64 resolved: option D, auto-selected after timeout
 #    2026-12-04, owner may reverse. To buy: the R8 ER16 collet chuck TMX
 #    8-500-1608, ER16 collets 4.5 and 5.5 mm, an ER16 wrench, the #21
@@ -584,16 +586,16 @@ id = "angle-plate"
 name = "4 in angle plate"
 ref = "angle-plate-4"
 [[tools]]
-id = "c-clamps-6"
-name = "C-clamps, 6 in, two"
-ref = "c-clamps-6"
-[[tools]]
 id = "c-clamps-4"
 name = "C-clamps, 4 in, two"
 ref = "c-clamps-4"
 [[tools]]
+id = "upright-screws"
+name = "3/8-16 x 1-1/2 socket head cap screws, four"
+ref = "shcs-3-8-16x1-1-2"
+[[tools]]
 id = "uprights"
-name = "Two 1 x 2 steel uprights, 12 in long, sawn square"
+name = "Two 1 x 2 steel uprights, 12 in long, sawn square; in one 1 in face of each, two 3/8-16 holes tapped 1-1/4 deep, 1.25 and 3.25 from one end; two 13/32 holes through each angle plate's upright leg to match, centred"
 ref = "upright-1x2"
 [[tools]]
 id = "weld-table"
@@ -1324,13 +1326,13 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flange_top_thickness_band
 [[setups]]
 machine_kind = "other"
 title = "Cross-screw seats, on the angle plate (file 14, once per face)"
-uses = ["probe", "er16", "er16-45", "er16-55", "er16-wrench", "angle-plate", "c-clamps-6", "c-clamps-4", "uprights", "pins-minus", "depth-mic", "tape"]
+uses = ["probe", "er16", "er16-45", "er16-55", "er16-wrench", "angle-plate", "c-clamps-4", "uprights", "upright-screws", "pins-minus", "depth-mic", "tape"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 4 in angle plates on the table, one behind each end bar (centred X ±{{process.cross_x_mm:in.2f}}), their upright faces in line along X toward you, each bolted down with two T-slot studs through its foot. Against each plate's face a 1 x 2 upright stands on its end on the table, on edge: its 2 in side along Y, the stiff way for the cuts' push along Y. The frame on its rear flange face on the table in front of them (two strips of blue painter's tape under the face), front face up, its underside flat against both uprights, centred along X. At each end bar a 6 in C-clamp near the plate's top over the plate, the upright and the land together, and a 4 in C-clamp over the upright and the land 1 in below the front face, at the seats. The front face stands {{process.cross_work_mm:in.2f}} above the table."
+holding = "Two 4 in angle plates on the table, one behind each end bar (centred X ±{{process.cross_x_mm:in.2f}}), their upright faces in line along X toward you, each foot held down by two step clamps (LMS 1268 kit). Against each plate's face a 1 x 2 upright stands on its end on the table, on edge (2 in along Y, 1 in along X), centred on the plate and bolted to it by two 3/8-16 x 1-1/2 cap screws from behind, 1.25 and 3.25 up: its foot cannot move. The frame on its rear flange face on the table in front of them (two strips of blue painter's tape under the face), front face up, its underside flat against both uprights, centred along X. At each end bar a 4 in C-clamp over the upright and the land, 1.25 below the front face, over the socket boss under the seats. Each upright taken as a cantilever the full 10.1 in from the table to its clamp: the cuts' push toward or off the uprights (along Y) bends it about its strong axis (2 in deep), about 57,000 lb/in, .0004 at 20 lbf; a push along X bends it about its weak axis (1 in deep), about 14,000 lb/in, .0014 at 20 lbf for one alone, .0007 with both (the frame ties them). The front face stands {{process.cross_work_mm:in.2f}} above the table."
 datum = "Program fr-harmonic-base-14-cross. `G54`: X0 midway between the flange's ends, Y0 the underside (the uprights' faces), +Y away from you, toward the uprights; Z0 the pad's front face, up (3D probe)."
-diagram = { file = "diagrams/cross.svg", alt = "To scale, from the front and from the right end: the frame standing on its rear flange face on two strips of tape on the table, its underside clamped to two 1 x 2 uprights standing on edge against two 4 in angle plates, one behind each end bar, a 6 in C-clamp over plate, upright and land at each, and a 4 in one 1 in below the face; the 5/16 end mill 1.25 out of its collet at the bottom of a spot face, .179 deep." }
+diagram = { file = "diagrams/cross.svg", alt = "To scale, from the front and from the right end: the frame standing on its rear flange face on two strips of tape on the table, its underside clamped to two 1 x 2 uprights standing on edge against two 4 in angle plates, one behind each end bar, each plate's foot under step clamps, each upright bolted to its plate by two cap screws from behind, a 4 in C-clamp over upright and land 1.25 below the face; the 5/16 end mill 1.25 out of its collet at the bottom of a spot face, .179 deep." }
 envelope = { x_span_mm = ["{{process.welded_x_mm}}", "{{process.em_dia_mm}}"], y_span_mm = ["{{process.cross_y_span_mm}}"], work_top_mm = ["{{process.cross_work_mm}}"], deepest_cut_mm = ["{{process.cross_deep_mm}}"], longest_tool_mm = ["{{process.er16_projection_mm}}", "{{process.drill_21_out_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.spotface_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm = [-101.6, 101.6], section_mm = { y = 50.8, z = 287.0 } }
