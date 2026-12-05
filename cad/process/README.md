@@ -590,6 +590,30 @@ A traveler that passes is not permission to machine: shop measurements,
 physical setup verification and machining approval are still required. See the
 [feature/traveler contract](../docs/pipeline/features-travelers.md).
 
+### Builder's dry run before the first review
+
+Before the first machinist review of a traveler longer than about ten sheets,
+go through it once as the builder at the machine: every operation in order,
+with the part's drawing and, for a milled part, its `cam.py` open beside it.
+At each operation check:
+
+- **The part going in.** What is already cut, what is clamped and where, which
+  faces are the references, and which marks and logged values exist. A mark or
+  logged value a later operation uses must still be there when it is needed,
+  not cut away, covered by the clamp or measured before the cut that sets it.
+- **Every printed band against the drawing.** A band may be tighter than the
+  drawing only when the traveler prints the reason it is derived from; it is
+  never looser.
+- **Every drawing requirement has its check.** Map each requirement on the
+  drawing to the operation that cuts and checks it; a requirement no operation
+  checks is a finding.
+- **Every value the CAM cuts.** Each dimension the NC program cuts to lies
+  inside the band the traveler prints for it.
+
+Write the findings down, fix them in the plan, the CAM recipe or the part, and
+only then request the review. Review rounds read a few operations at a time
+and do not certify a long traveler as a whole; the dry run does.
+
 ### Homing and work offsets
 
 The mill is homed once a session, not once a setup (owner, Pedro, 2026-11-24:
