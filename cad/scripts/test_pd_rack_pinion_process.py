@@ -168,6 +168,18 @@ def test_the_arbor_clears_the_cutter_and_backs_the_web() -> None:
     assert -P["y_index_in"] >= 0.2
 
 
+def test_the_reamer_ends_inside_the_drills_full_diameter() -> None:
+    # Op 100 zeros the 15/32 drill's quill with its lips on the Ø.25 spot's
+    # rim; Op 110 zeros the .4800 reamer with its lead in the drilled mouth.
+    # The reamer's end (its lead past its full diameter, at most .08 D) must
+    # stay short of the drill's full diameter, or it bottoms on the cone.
+    drill_r, spot_r, reamer = 15 / 32 / 2, 0.25 / 2, spec.BORE_DIA / IN
+    drill_full = P["drill_quill_in"] - (drill_r - spot_r) / math.tan(math.radians(59))
+    reamer_full = P["ream_quill_in"] - (reamer / 2 - drill_r)
+    assert drill_full - (reamer_full + 0.08 * reamer) >= 0.03
+    assert P["drill_depth_mm"] == pytest.approx(P["drill_quill_in"] * IN, abs=1e-3)
+
+
 def test_the_arbors_deflection_is_the_plans() -> None:
     # Pinned at the jaw faces and the tailstock centre (the arbor's end), on
     # the Ø.480 journal; the side load at the blank's middle.

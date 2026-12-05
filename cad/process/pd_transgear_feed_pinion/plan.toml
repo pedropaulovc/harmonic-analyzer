@@ -589,7 +589,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If the Y DRO at a finish pass is outside Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}, or W after space 3 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Mike D again, work Op 170's arithmetic again, and read the Y DRO against the CNCjs Y at Y0. Y0 wrong: Op 170 again, the spaces cut shallow cut again at the right depth, then Op 180 from the next space. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, a new piece from Setup 1. D, the arithmetic and Y0 all right and the finish passes inside the band: the depth is right (W is a reference reading only); Op 180 from the next space."
+instruction = "If the Y DRO at a finish pass is outside Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}, or W after space 3 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Mike D again. Index to the next space, uncut, as Op 180. From `G0 Y{{process.y_index_in:.4dot}}` at `X{{process.x_touch_y_in:.4dot}}`, touch a tooth's tip on the tips on the {{process.leaf_in:.3dot}} leaf and set Y0 with Op 170's `G10` from that D, the MagXact too. Then Op 180 on round to space 12 and past space 1, the shallow spaces cut again at the right depth. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, a new piece from Setup 1."
 
 [[setups.operations]]
 instruction = "Withdraw the tailstock's centre; the piece out of the head's chuck."

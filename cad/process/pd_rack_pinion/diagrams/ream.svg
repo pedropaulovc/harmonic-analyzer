@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, a section through the axis from above, to scale at 90 px/in: the plate, bond and blank (faced and turned) as Op 80's picture. The .4800 reamer (shop reamer-4800) with its lead chamfer, its full diameter drawn .05 into the plate; it runs on to a break line (its length is not on record). The No. 3 centre drill's spot (Op 90) is under the drill and not drawn. -->
+  <!-- Hand picture, a section through the axis from above, to scale at 90 px/in: the plate, bond and blank (faced and turned) as Op 80's picture. The .4800 reamer (shop reamer-4800) with its lead chamfer, its full diameter drawn .05 into the plate, short of the drilled hole's full diameter .15 in and its cone beyond (Op 100); it runs on to a break line (its length is not on record). The No. 3 centre drill's spot (Op 90) is under the drill and not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
   <text class="title" x="20" y="22">Setup 2, Op 110: the .4800 reamer through from the tailstock, into the plate (to scale, 90 px/in)</text>
   <rect class="fixture-vise" x="224" y="50" width="60" height="400"/>
@@ -12,6 +12,7 @@
   <rect class="part-removed" x="346.2" y="392.36" width="10.62" height="9.52"/>
   <rect class="holes" x="346.2" y="228.4" width="10.62" height="43.2"/>
   <rect class="holes" x="340.5" y="228.4" width="5.7" height="43.2"/>
+  <path class="holes" d="M340.5 228.91L331.5 228.91L318.83 250L331.5 271.09L340.5 271.09Z"/>
   <line class="centre-line" x1="150" y1="250" x2="740" y2="250"/>
   <text class="label" x="150" y="470">6 in 4-jaw on the backing plate's four edges (two jaws shown in section)</text>
   <path class="cutter" d="M740 228.4L340.5 228.4L338.5 230.4L338.5 269.6L340.5 271.6L740 271.6L737 264.4L740 257.2L737 250L740 242.8L737 235.6Z"/>

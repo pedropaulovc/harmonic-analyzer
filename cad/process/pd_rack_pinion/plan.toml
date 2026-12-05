@@ -99,13 +99,15 @@ thickness_gate_in = 0.12
 # CA, about .012), short of the plate.
 od_aim_in = 3.1635
 od_cut_z_in = 0.123
-# The 15/32 drill and the .4800 reamer each end .05 into the plate: the blank
-# and the bond .130, plus .05. The drill's quill scale is zeroed with its
-# lips on the Ø.25 spot's rim, where its corner stands (.2344 - .125) /
-# tan 59° = .066 off the face: .130 + .05 + .066 = .246, the quill at .25.
-# The reamer's is zeroed with its .02 lead in the mouth: .20.
-drill_quill_in = 0.25
-drill_depth_mm = 6.35
+# The 15/32 drill ends .15 into the plate, so its full diameter stands
+# about .09 past the reamer's (and its .02-.04 lead) at .20: the reamer's
+# end never meets the drill's cone. The blank and the bond are .130. The
+# drill's quill scale is zeroed with its lips on the Ø.25 spot's rim, where
+# its corner stands (.2344 - .125) / tan 59° = .066 off the face: .130 + .15
+# + .066 = .346, the quill at .35. The reamer's is zeroed with its .02 lead
+# in the mouth: .20, its full diameter .05 into the plate.
+drill_quill_in = 0.35
+drill_depth_mm = 8.89
 ream_quill_in = 0.2
 # Setup 3, the arbor (fixtures.pd-rack-pinion-cutting-arbor): the shoulder
 # .85-.95 from the head's jaw faces; body Ø.75 (A, miked in Op 150); discs
@@ -420,8 +422,8 @@ tool = "drill"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Feed the 15/32 drill in until its lips just touch the spot's rim and zero the quill scale there. Drill through until the scale reads {{process.drill_quill_in:.2dot}}: the drill's full diameter is then .05 into the plate."
-diagram = { file = "diagrams/drill.svg", alt = "Op 100, to scale: the 15/32 drill through the blank from the tailstock, its full diameter .05 into the backing plate." }
+instruction = "Feed the 15/32 drill in until its lips just touch the spot's rim and zero the quill scale there. Drill through until the scale reads {{process.drill_quill_in:.2dot}}: the drill's full diameter is then .15 into the plate, past where the reamer ends."
+diagram = { file = "diagrams/drill.svg", alt = "Op 100, to scale: the 15/32 drill through the blank from the tailstock, its full diameter .15 into the backing plate." }
 settings = "lathe-drill-15-32-c360"
 cut_diameter_mm = 11.906
 hole_depth_mm = "{{process.drill_depth_mm}}"
@@ -552,7 +554,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If the Y DRO at a finish pass is outside Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}, or W after space 18 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Probe R again (Op 200), work Op 230's arithmetic again, and read the Y DRO against the CNCjs Y at Y0. Y0 wrong: Op 230 again, the spaces cut shallow cut again at the right depth, round past the first, then Op 240 from the next space. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, make another from Setup 1. R, the arithmetic and Y0 all right and the finish passes inside the band: the depth is right (W is a reference reading only); Op 240 from the next space."
+instruction = "If the Y DRO at a finish pass is outside Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}, or W after space 18 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Index to the next space, uncut, as Op 240. From `G0 Y{{process.y_index_in:.4dot}}` at `X{{process.x_touch_y_in:.4dot}}`, touch a tooth's tip on the outside on the {{process.leaf_in:.3dot}} leaf as Op 230: the DRO Y should read Op 230's number. Off: set Y0 again with Op 230's `G10` and the MagXact. Same: cutter off, Ops 180–230 again (R probed afresh). Then Op 240 on round to space 150 and past space 1, the shallow spaces cut again. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, make another from Setup 1."
 
 [[setups.operations]]
 speed_kind = "other"
