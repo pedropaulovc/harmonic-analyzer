@@ -2532,6 +2532,66 @@ def _knife_wall_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     blank_reference_sketches(adapter, ("KnifeWallReference",))
 
 
+# The rib crest mark's height (mm) above the crest, on the axis, where VIEW G
+# draws the R.60 wrap's top (the middle rib's, seen through the end slot).
+CREST_MARK_H = 1.0
+
+
+def _plate_top_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
+    """Hidden Front-plane reference for VIEW G's tie of datum C to the
+    cylinder: the R.60 rib crest (concentric with the Ø1.00) above the
+    plate's top, at the title block's .XX (Codjiflo #4123 round 4: datum C
+    had no Y tie to the cylinder once the hexagon became an insert). Its own
+    sketch: the crest mark sits on the axis, the C mark on the plate's top
+    beyond the ribs' reach, where VIEW G draws it as an edge."""
+    reference = SketchDims()
+    near, far = KNIFE_C_MARK_X
+    check("create plate-top reference", adapter.create_sketch("Front"))
+    set_sketch_direct_db(adapter, True)
+    crest = check(
+        "rib crest mark", adapter.add_line(0.0, ARC_R, 0.0, ARC_R + CREST_MARK_H)
+    )
+    datum_c = check(
+        "plate-top datum C mark",
+        adapter.add_line(near, COEFFICIENT_TOP_Y, far, COEFFICIENT_TOP_Y),
+    )
+    set_sketch_direct_db(adapter, False)
+    for line in (crest, datum_c):
+        _as_construction(adapter, line)
+    check("rib crest mark vertical", adapter.add_sketch_constraint(crest, None, "vertical"))
+    check(
+        "plate-top datum C mark horizontal",
+        adapter.add_sketch_constraint(datum_c, None, "horizontal"),
+    )
+    anchor_point_to_origin(adapter, f"{crest}.start", 0.0, ARC_R, "rib crest mark")
+    reference.record("CrestMarkY", '"ArcR"')
+    dimension_between(
+        adapter, f"{crest}.start", f"{crest}.end", "vertical_distance", CREST_MARK_H,
+        "rib crest mark length",
+    )
+    reference.record(None)
+    dimension_between(
+        adapter, f"{crest}.start", f"{datum_c}.start", "vertical_distance",
+        ARC_R - COEFFICIENT_TOP_Y, "rib crest above datum C",
+    )
+    reference.record("CrestAboveC", '"ArcR" - "CoefficientTopY"')
+    dimension_between(
+        adapter, f"{datum_c}.start", "origin", "horizontal_distance", near,
+        "plate-top datum C mark start",
+    )
+    reference.record(None)
+    dimension_between(
+        adapter, f"{datum_c}.start", f"{datum_c}.end", "horizontal_distance", far - near,
+        "plate-top datum C mark length",
+    )
+    reference.record(None)
+    ensure_fully_defined(adapter, "plate-top reference sketch")
+    check("exit plate-top reference", adapter.exit_sketch())
+    name_last_feature(adapter, "PlateTopReference")
+    drive_jobs += reference.apply(adapter, "PlateTopReference")
+    blank_reference_sketches(adapter, ("PlateTopReference",))
+
+
 def _reference_display(adapter, feature_name: str, name: str) -> None:
     """Print ``name@feature_name`` as a reference, "(8.080)": untoleranced,
     in parentheses (its prefix and suffix)."""
@@ -3157,6 +3217,7 @@ def build(adapter) -> dict[str, str]:
     _knife_stub_reference(adapter, drive_jobs)
     _knife_slot_reference(adapter, drive_jobs)
     _knife_wall_reference(adapter, drive_jobs)
+    _plate_top_reference(adapter, drive_jobs)
 
     # Apply deferred drive equations after full rebuild, then verify measured
     # as-built volume stays unchanged.

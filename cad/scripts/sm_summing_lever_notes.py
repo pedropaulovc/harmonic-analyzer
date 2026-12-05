@@ -63,6 +63,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     # face (necessity N-03), and above datum C, the seated insert's
     # controlling height (Codjiflo #4123 round 3); the floor is cut to suit.
     "KnifeWallReference": {"RidgeFromWall", "RidgeAboveC"},
+    # VIEW G: the R.60 rib crest above datum C, the plate's tie to the
+    # cylinder (Codjiflo #4123 round 4).
+    "PlateTopReference": {"CrestAboveC"},
 }
 
 # Model-owned text the part writes onto its own dimensions (prefix compartment).
@@ -177,8 +180,6 @@ DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     "KnifeShankLength": "SHANK",
     "KnifeSlotWidth": f"END CORNERS R{_inch(KNIFE_SLOT_END_R_MAX, 2)} MAX\n{INSERT_NOTE_LINK}",
     "KnifeStubLength": f"ROOT R{_inch(KNIFE_STUB_ROOT_R_MAX, 2)} MAX",
-    # Ties datum C to the cylinder: each plate face .14 from its axis.
-    "PlateThickness": f"CENTRED ON {_CYL_AXIS}",
 }
 # VIEW F's ridge above datum C stands in the sheet's right-hand lane, which
 # holds only a four-character row beside the frame: its count prints above

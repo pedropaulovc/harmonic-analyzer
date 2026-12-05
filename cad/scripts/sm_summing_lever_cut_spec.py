@@ -64,6 +64,11 @@ KNIFE_SLOT_FLOOR_Y = -KNIFE_SLOT_W / 2.0  # -5.55625, the shank centred on the a
 # is cut so the bonded ridge lands in it (note 2).
 RIDGE_ABOVE_C = _lever.HEX_H / 2.0 - _lever.COEFFICIENT_TOP_Y  # 1.634 (.0643)
 RIDGE_ABOVE_C_PLACES = 3
+# VIEW G: the R.60 rib crest (on the cylinder's axis) above datum C, .46 at
+# the title block's .XX, the plate's tie to the cylinder (Codjiflo #4123
+# round 4). The hidden PlateTopReference owns it.
+CREST_ABOVE_C = _lever.RIB_WRAP_R - _lever.COEFFICIENT_TOP_Y  # 11.74 (.4622)
+CREST_ABOVE_C_PLACES = 2
 KNIFE_SHANK_L = 1.00 * MM_PER_IN  # 25.4, flush with the end face
 KNIFE_SHANK_TOP_Y = KNIFE_SLOT_FLOOR_Y + KNIFE_SLOT_W  # +5.55625
 # The 3/8 cutter's radius left in the slot's inner corners: a local limit
@@ -100,6 +105,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "RidgeFromWall": _lever.KNIFE_ENVELOPE_PLACES,
         "RidgeAboveC": RIDGE_ABOVE_C_PLACES,
     },
+    "PlateTopReference": {"CrestAboveC": CREST_ABOVE_C_PLACES},
 }
 
 
@@ -111,11 +117,10 @@ def _printed_limits(model: float, places: int) -> tuple[float, float]:
 
 
 # Every guard below reads the printed limits (cad/config/checks/
-# sm-summing-lever-cut-spec.yaml): the slot .44 and lengths at .XX, the
-# plate's .28 CENTRED ON PIVOT AXIS (each face .14 from the axis at the .XX
-# row), the vertex height .404 at .XXX, the ridge .064 above C at .XXX, the
-# cylinder Ø1.00 at .XX; the shank is the slot as measured less the bond's
-# .001-.002.
+# sm-summing-lever-cut-spec.yaml): the slot .44 and lengths at .XX, the rib
+# crest R.60 and its .46 above C at .XX, the vertex height .404 at .XXX, the
+# ridge .064 above C at .XXX, the cylinder Ø1.00 at .XX; the shank is the
+# slot as measured less the bond's .001-.002.
 _SLOT_W = _printed_limits(KNIFE_SLOT_W, KNIFE_SLOT_PLACES)
 _SLOT_L = _printed_limits(KNIFE_SLOT_L, KNIFE_SLOT_PLACES)
 _SHANK_L = _printed_limits(KNIFE_SHANK_L, KNIFE_SLOT_PLACES)
@@ -129,16 +134,18 @@ _CYL_R = tuple(
 )
 _SHANK = (_SLOT_W[0] - KNIFE_SHANK_CLEARANCE[1], _SLOT_W[1] - KNIFE_SHANK_CLEARANCE[0])
 
-# The plate's top (datum C) from the pivot axis: VIEW F's .28 CENTRED ON
-# PIVOT AXIS puts each face .14 from it at the .XX row.
+# The plate's top (datum C) from the pivot axis: VIEW G's R.60 crest less
+# its .46 above C, both at the .XX row (.12-.16).
 # sm_summing_lever_profile charges this span to the receiver pilot walls.
-PLATE_TOP_Y_LIMITS = _printed_limits(
-    _lever.COEFFICIENT_TOP_Y, _lever.DRAWING_PRECISION["PlateProfile"]["PlateThickness"]
+_CREST_ABOVE_C = _printed_limits(CREST_ABOVE_C, CREST_ABOVE_C_PLACES)
+PLATE_TOP_Y_LIMITS = (
+    _lever.RIB_WRAP_R + _lever.RIB_WRAP_R_DEVIATIONS[0] - _CREST_ABOVE_C[1],
+    _lever.RIB_WRAP_R + _lever.RIB_WRAP_R_DEVIATIONS[1] - _CREST_ABOVE_C[0],
 )
 # Each slot's floor below the axis once its insert is seated with the ridge
 # in its band: half the shank and half the vertex height (both centred on the
 # bar), less C above the axis and the ridge above C. Note 2 prints it as the
-# floor's reference aim (.19-.24); the cut follows the insert as made.
+# floor's reference aim (.18-.25); the cut follows the insert as made.
 KNIFE_SLOT_FLOOR_DEPTH_REF = (
     _SHANK[0] / 2.0 + _HEX_H[0] / 2.0 - PLATE_TOP_Y_LIMITS[1] - _RIDGE_ABOVE_C[1],
     _SHANK[1] / 2.0 + _HEX_H[1] / 2.0 - PLATE_TOP_Y_LIMITS[0] - _RIDGE_ABOVE_C[0],
@@ -150,8 +157,8 @@ if not KNIFE_SLOT_FLOOR_DEPTH_REF[0] < -KNIFE_SLOT_FLOOR_Y < KNIFE_SLOT_FLOOR_DE
 # cylinder with the deepest floor and the widest slot.
 SLOT_SIDE_WALL = (
     _CYL_R[0] ** 2 - KNIFE_SLOT_FLOOR_DEPTH_REF[1] ** 2
-) ** 0.5 - _SLOT_W[1] / 2.0  # 5.29 (.208)
-SLOT_FLOOR_WALL = _CYL_R[0] - KNIFE_SLOT_FLOOR_DEPTH_REF[1]  # 6.48 (.255)
+) ** 0.5 - _SLOT_W[1] / 2.0  # 5.14 (.202)
+SLOT_FLOOR_WALL = _CYL_R[0] - KNIFE_SLOT_FLOOR_DEPTH_REF[1]  # 6.22 (.245)
 for _name, _wall in (("side", SLOT_SIDE_WALL), ("floor", SLOT_FLOOR_WALL)):
     if _wall < _lever.WALL_TARGET_MM:
         raise AssertionError(

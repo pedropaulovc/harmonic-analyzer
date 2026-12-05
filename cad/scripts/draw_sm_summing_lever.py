@@ -127,6 +127,7 @@ from sm_summing_lever_notes import (
     RECEIVER_ISOMETRIC_OCTANT,
 )
 from sm_summing_lever_cut_spec import (
+    CREST_ABOVE_C,
     DRAWING_PRECISION,
     KNIFE_INSERT_BAR_DIA,
     KNIFE_RIDGES_IN_LINE,
@@ -396,8 +397,9 @@ requirement(
     precision={"length": _places("CoefficientsPlate", "PlateLength")},
 )
 # The coefficient plate: its free edge 1.75 from the pivot axis (TOP_KEEP
-# "PlateWidth"), its top face datum C and its .28 thickness CENTRED ON PIVOT
-# AXIS (VIEW F, BACK_KEEP "PlateThickness"), so C stands .14 above the axis.
+# "PlateWidth"), its top face datum C .46 below the R.60 rib crest (VIEW G,
+# FRONT_KEEP "CrestAboveC") and its .28 thickness (VIEW F, BACK_KEEP
+# "PlateThickness").
 requirement(
     "plate_edge",
     kind="face",
@@ -415,18 +417,21 @@ requirement(
     "plate_top",
     kind="face",
     faces=(PlanarFace(_Y, COEFFICIENT_TOP_Y, contains_x_mm=30.0, contains_z_mm=_BAY_Z),),
-    requirements=("plane", "above_axis"),
+    requirements=("plane", "crest_above_c"),
     fields={
         "plane": (_plane("y", COEFFICIENT_TOP_Y), (*_FRAME, (_SPEC, "COEFFICIENT_TOP_Y"))),
         "datum": ("C", ((_SELF, "_plate_top_datum"),)),
-        "above_axis": (
-            list(PLATE_TOP_Y_LIMITS),
-            ((_CUT, "PLATE_TOP_Y_LIMITS"), (_NOTES, "DIMENSION_CALLOUTS_BELOW"), (_SELF, "BACK_KEEP")),
+        "crest_above_c": (
+            _printed(CREST_ABOVE_C, "PlateTopReference", "CrestAboveC"),
+            ((_CUT, "CREST_ABOVE_C"), (_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "FRONT_KEEP")),
         ),
+        "crest_above_c_nominal": (CREST_ABOVE_C, ((_CUT, "CREST_ABOVE_C"),)),
+        "crest_above_c_from": ("rib_crest", ((_SELF, "FRONT_KEEP"),)),
+        # The plate's top above the pivot axis that R.60 less .46 allows.
+        "above_axis": (list(PLATE_TOP_Y_LIMITS), ((_CUT, "PLATE_TOP_Y_LIMITS"),)),
         "above_axis_nominal": (COEFFICIENT_TOP_Y, ((_SPEC, "COEFFICIENT_TOP_Y"),)),
-        "above_axis_from": ("pivot_cylinder", ((_NOTES, "DIMENSION_CALLOUTS_BELOW"),)),
     },
-    precision={"above_axis": _places("PlateProfile", "PlateThickness")},
+    precision={"crest_above_c": _places("PlateTopReference", "CrestAboveC")},
 )
 requirement(
     "plate_underside",
@@ -2225,6 +2230,10 @@ FRONT_KEEP = {
     "EdgeRibFrontArcR": (0.1948, 0.2120),
     "RibReach": (0.2443, 0.254),
     "MiddleRibCounterAngle": (0.216, 0.2378),
+    # The R.60 crest above datum C (the hidden PlateTopReference): its
+    # witnesses run right from the crest and the plate's free end, its .XX
+    # text right of the boss-top .24's, clear of the isometric.
+    "CrestAboveC": (0.305, 0.250),
 }
 # The native boss-top span is ANCHOR_H/2 - COEFFICIENT_TOP_Y (6.025 mm).
 # Its ordinary .XX text is above the profile and right of RibReach's callout.

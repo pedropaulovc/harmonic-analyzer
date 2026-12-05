@@ -168,12 +168,12 @@ def _witness_clearance(
 
 
 def _plate_top_y_limits() -> tuple[float, float]:
-    """Datum C from the pivot axis, from the sheet's own words: VIEW F's .28
-    CENTRED ON Ø1.00 AXIS puts each face half of it, .14, from the axis at
-    the title block's .XX row."""
+    """Datum C from the pivot axis, from the sheet's own numbers: VIEW G's
+    R.60 rib crest less its .46 above C, both at the title block's .XX."""
     xx = printed_band_mm(2, unit="in")
-    half = 0.14 * spec.MM_PER_IN
-    allowance = max(spec.COEFFICIENT_TOP_Y - (half - xx), half + xx - spec.COEFFICIENT_TOP_Y)
+    wrap, crest = 0.60 * spec.MM_PER_IN, 0.46 * spec.MM_PER_IN
+    low, high = wrap - xx - (crest + xx), wrap + xx - (crest - xx)
+    allowance = max(spec.COEFFICIENT_TOP_Y - low, high - spec.COEFFICIENT_TOP_Y)
     return spec.COEFFICIENT_TOP_Y - allowance, spec.COEFFICIENT_TOP_Y + allowance
 
 
