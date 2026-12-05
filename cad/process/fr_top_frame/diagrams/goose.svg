@@ -6,7 +6,8 @@
   <rect class="part-kept" x="236.5" y="208.2" width="127.0" height="91.2"/>
   <rect class="part-kept" x="262.5" y="188.6" width="74.9" height="19.7"/>
   <rect class="holes" x="300.0" y="247.4" width="63.5" height="12.8" fill="#fff"/>
-  <polygon class="cutter" points="300.0,311.8 283.6,301.9 283.6,161.8 316.4,161.8 316.4,301.9"/>
+  <rect class="fixture-support" x="282.5" y="299.5" width="35.0" height="190.5" fill-opacity="0.5"/>
+  <polygon class="cutter" points="300.0,311.8 283.6,301.9 283.6,36.8 316.4,36.8 316.4,301.9"/>
   <line class="arrow" x1="265.0" y1="113.6" x2="265.0" y2="163.6"/>
   <line class="leader" x1="430.0" y1="40.0" x2="300.0" y2="138.6"/>
   <circle class="leader-dot" cx="300.0" cy="138.6" r="2.0"/>
@@ -23,10 +24,9 @@
   <line class="leader" x1="40.0" y1="330.0" x2="236.5" y2="294.5"/>
   <circle class="leader-dot" cx="236.5" cy="294.5" r="2.0"/>
   <text class="label" x="40.0" y="342.0">E's top, down: the drill leaves here</text>
-  <rect class="hidden" x="282.5" y="299.5" width="35.0" height="190.5" fill="none"/>
   <line class="leader" x1="480.0" y1="400.0" x2="317.5" y2="390.0"/>
   <circle class="leader-dot" cx="317.5" cy="390.0" r="2.0"/>
-  <text class="label" x="480.0" y="412.0">E's jack screw, 1.0 along E (behind)</text>
+  <text class="label" x="480.0" y="412.0">E's jack screw, 1.0 along E (behind the section)</text>
   <line class="leader" x1="40.0" y1="470.0" x2="175.0" y2="500.0"/>
   <circle class="leader-dot" cx="175.0" cy="500.0" r="2.0"/>
   <text class="label" x="40.0" y="466.0">table, 3 in below E's top</text>
