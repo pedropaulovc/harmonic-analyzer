@@ -13,13 +13,13 @@ milled from the top at each end of the lever). Each slot is cut from the
 lever's top (+Y) face in its first table setup, both on one line, open at the
 body's end face: .4375 wide (the 3/8 in cutter in two passes), its floor one
 half-width below the pivot axis so a square shank of the slot's width sits on
-it centred on the axis, 1.20 long. The insert's shank is the bar with four
+it centred on the axis, 1.21 long. The insert's shank is the bar with four
 flats (square, corners left round from the bar), 1.00 long and flush with the
-end face, so it stops .20 short of the slot's inner end, where the cutter's
+end face, so it stops .21 short of the slot's inner end, where the cutter's
 R.19 corners stand; nothing seats there. The hex stub beyond the end face is
 ``sm_summing_lever_spec``'s, unchanged. The finished lever is modelled as one
 solid: the shank fills the slot's lower part, so the model shows the open slot
-above the shank and the .20 gap at its inner end.
+above the shank and the .21 gap at its inner end.
 """
 
 from __future__ import annotations
@@ -46,11 +46,17 @@ MILLED_CORNER_COUNT = 12
 
 # Knife-insert slots, one at each body end (see the module docstring).
 KNIFE_SLOT_W = 0.4375 * MM_PER_IN  # 11.1125, two passes of the 3/8 cutter
-# 30.48 from the end face. At 1.19 the .XX bands (1.18 slot, 1.01 shank) let
+# 30.734 from the end face. At 1.19 the .XX bands (1.18 slot, 1.01 shank) let
 # the shank's end corners reach .0011 into each R.19 end corner, past the
-# bond's clearance (Codjiflo #4123 review).
-KNIFE_SLOT_L = 1.20 * MM_PER_IN
+# bond's clearance; at 1.21 the shortest slot less the longest shank leaves
+# the corner's whole radius (Codjiflo #4123 reviews, rounds 1 and 2).
+KNIFE_SLOT_L = 1.21 * MM_PER_IN
 KNIFE_SLOT_FLOOR_Y = -KNIFE_SLOT_W / 2.0  # -5.55625, the shank centred on the axis
+# The floor controls the seated insert's height (Detail D, EACH SLOT FLOOR
+# .219 ±.002 below the axis; necessity N-04): with the insert's own bands it
+# holds the ridge inside VIEW F's .06 above C band (the guard below).
+KNIFE_SLOT_FLOOR_TOL = 0.002 * MM_PER_IN
+KNIFE_SLOT_FLOOR_PLACES = 3
 KNIFE_SHANK_L = 1.00 * MM_PER_IN  # 25.4, flush with the end face
 KNIFE_SHANK_TOP_Y = KNIFE_SLOT_FLOOR_Y + KNIFE_SLOT_W  # +5.55625
 # The 3/8 cutter's radius left in the slot's inner corners: a local limit
@@ -81,7 +87,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "KnifeSlotReference": dict.fromkeys(
         ("KnifeSlotLength", "KnifeShankLength", "KnifeSlotWidth"), KNIFE_SLOT_PLACES
     ),
-    "KnifeSlotFloorReference": {"KnifeSlotFloor": KNIFE_SLOT_PLACES},
+    "KnifeSlotFloorReference": {"KnifeSlotFloor": KNIFE_SLOT_FLOOR_PLACES},
     # VIEW F: each ridge from its slot's plate-side wall, at the ridge band's
     # places (_lever.RIDGE_FROM_SIDE_TOL).
     "KnifeWallReference": {"RidgeFromWall": _lever.KNIFE_ENVELOPE_PLACES},
@@ -98,15 +104,23 @@ for _name, _wall in (("side", SLOT_SIDE_WALL), ("floor", SLOT_FLOOR_WALL)):
             f"knife slot {_name} wall {_wall:.3f} mm is under the "
             f"{_lever.WALL_TARGET_MM} mm target"
         )
-if not _lever.HEX_H / 2.0 < KNIFE_SHANK_TOP_Y or not _lever.HEX_W / 2.0 < KNIFE_SLOT_W / 2.0:
-    raise AssertionError("the hex stub must lie inside the shank's square")
+# The printed .XX band (slot width, slot and shank lengths, the ridge's .06
+# above C).
+_XX_BAND = 0.01 * MM_PER_IN
+# The smallest shank: the narrowest slot, less the bond's largest clearance.
+_SHANK_MIN = KNIFE_SLOT_W - _XX_BAND - KNIFE_SHANK_CLEARANCE[1]
+if (
+    not _lever.HEX_H / 2.0 + _lever.HEX_BAND / 2.0 < _SHANK_MIN / 2.0
+    or not _lever.HEX_W / 2.0 + _lever.HEX_BAND / 2.0 < _SHANK_MIN / 2.0
+):
+    raise AssertionError("the hex stub must lie inside the smallest shank's square")
+# The seated ridge's height: the floor's band, half the shank's (it is fitted
+# to the slot as measured, the slot at .XX) and half the hexagon's height band
+# stay inside the ridge's .06 above C band.
+if KNIFE_SLOT_FLOOR_TOL + _XX_BAND / 2.0 + _lever.HEX_BAND / 2.0 > _XX_BAND:
+    raise AssertionError("the slot floor's band lets the ridge leave its .06 above C band")
 # The shank's end corners stand clear of the slot's end corners at the
-# printed limits: the slot short and the shank long by their .XX bands, the
-# corner at its largest radius, a flat may reach into the corner's arc no
-# more than half the bond's least clearance (one side's share).
-_LENGTH_BAND = 0.01 * MM_PER_IN
-_WORST_END_GAP = KNIFE_SLOT_L - KNIFE_SHANK_L - 2.0 * _LENGTH_BAND
-_CORNER_REACH = max(KNIFE_SLOT_END_R_MAX - _WORST_END_GAP, 0.0)
-_CORNER_INTRUSION = KNIFE_SLOT_END_R_MAX - (KNIFE_SLOT_END_R_MAX**2 - _CORNER_REACH**2) ** 0.5
-if _CORNER_INTRUSION > KNIFE_SHANK_CLEARANCE[0] / 2.0:
+# printed limits: the shortest slot less the longest shank leaves at least
+# the corner's largest radius.
+if KNIFE_SLOT_L - KNIFE_SHANK_L - 2.0 * _XX_BAND < KNIFE_SLOT_END_R_MAX - 1e-9:
     raise AssertionError("the shank must stop clear of the slot's cutter corners")

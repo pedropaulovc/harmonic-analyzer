@@ -55,8 +55,8 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "LowerFlankToSide",
     },
     "KnifeSlotReference": {"KnifeSlotLength", "KnifeShankLength", "KnifeSlotWidth"},
-    # Detail D: each slot's floor below the pivot axis, a reference (the
-    # ridge's .06 above C controls the seated insert; farm r17d/r17e reviews).
+    # Detail D: each slot's floor below the pivot axis, controlling the seated
+    # insert's height (necessity N-04; Codjiflo #4123 round 2).
     "KnifeSlotFloorReference": {"KnifeSlotFloor"},
     # VIEW F: each ridge from its slot's plate-side wall, the shank's bonded
     # face (necessity N-03).
@@ -94,8 +94,7 @@ DIMENSION_PREFIXES: dict[tuple[str, str], str] = {
     ("KnifeSlotReference", "KnifeSlotLength"): "2X ",
     ("KnifeSlotReference", "KnifeSlotWidth"): "2X ",
     ("KnifeSlotReference", "KnifeShankLength"): "2X ",
-    # The opening parenthesis marks a reference (_reference_display closes it).
-    ("KnifeSlotFloorReference", "KnifeSlotFloor"): "EACH SLOT FLOOR (",
+    ("KnifeSlotFloorReference", "KnifeSlotFloor"): "2X ",
     ("KnifeWallReference", "RidgeFromWall"): "EACH STUB ",
 }
 
@@ -169,6 +168,7 @@ DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     "AnchorOuterDia": "WEB ARCS RUN\nFROM QUADRANTS\nTO AXIS A AT ENDS",
     # Note 2's flag stands once in detail E, on the width (rule 4).
     "KnifeShankLength": "SHANK",
+    "KnifeSlotFloor": "SLOT FLOOR",
     "KnifeSlotWidth": f"END CORNERS R{_inch(KNIFE_SLOT_END_R_MAX, 2)} MAX\n{INSERT_NOTE_LINK}",
     "KnifeStubLength": f"ROOT R{_inch(KNIFE_STUB_ROOT_R_MAX, 2)} MAX",
 }

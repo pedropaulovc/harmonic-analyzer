@@ -138,6 +138,8 @@ from sm_summing_lever_cut_spec import (
     KNIFE_SHANK_L,
     KNIFE_SHANK_TOP_Y,
     KNIFE_SLOT_ENDS,
+    KNIFE_SLOT_FLOOR_PLACES,
+    KNIFE_SLOT_FLOOR_TOL,
     KNIFE_SLOT_FLOOR_Y,
     KNIFE_SLOT_L,
     KNIFE_SLOT_W,
@@ -2455,10 +2457,12 @@ KNIFE_SLOT_FLOOR_MARK_X = (1.0, 3.0)
 
 def _knife_slot_floor_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     """Hidden Front-plane mark on the knife slots' floor, for Detail D's
-    reference from the pivot axis (farm r17d/r17e reviews: the slots' depth
-    printed nowhere, and the bonded shank leaves no floor edge to size). A
-    short level line under the hexagon's bottom vertex; its own sketch, so it
-    shares no point with the envelope reference."""
+    controlling floor location from the pivot axis (farm r17d/r17e reviews:
+    the slots' depth printed nowhere, and the bonded shank leaves no floor
+    edge to size; Codjiflo #4123 round 2: as a reference it left the seated
+    ridge's height unchecked). A short level line under the hexagon's bottom
+    vertex; its own sketch, so it shares no point with the envelope
+    reference."""
     reference = SketchDims()
     near, far = KNIFE_SLOT_FLOOR_MARK_X
     check("create knife-slot floor reference", adapter.create_sketch("Front"))
@@ -2588,7 +2592,10 @@ def _drawing_dimension_contract(adapter) -> None:
             places=KNIFE_ENVELOPE_PLACES, display_unit=UNIT,
         )
     _hex_width_reference(adapter)
-    _reference_display(adapter, "KnifeSlotFloorReference", "KnifeSlotFloor")
+    set_dimension_symmetric_tolerance(
+        adapter, "KnifeSlotFloorReference", "KnifeSlotFloor", KNIFE_SLOT_FLOOR_TOL,
+        places=KNIFE_SLOT_FLOOR_PLACES, display_unit=UNIT,
+    )
     set_dimension_symmetric_tolerance(
         adapter, "KnifeWallReference", "RidgeFromWall", RIDGE_FROM_SIDE_TOL,
         places=KNIFE_ENVELOPE_PLACES, display_unit=UNIT,
