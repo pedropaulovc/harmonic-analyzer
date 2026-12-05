@@ -1108,8 +1108,13 @@ def _knife_wall_location_check(adapter: Any, back: Any) -> Callable[[], None]:
 # value is about 202 pt at the template's height: its second row printed over
 # DRAWN PER ASME Y14.100 (machinist review r16). The supplier screws' title-cell
 # fitter lowers that one note's height until the whole value sits on one row of
-# its ruled cell, never below 2 mm, on each sheet; the registry value is unchanged.
-MATERIAL_NOTE_FLOOR_M = 0.002
+# its ruled cell, on each sheet; the registry value is unchanged. The wrap
+# stays put in sheet space while the text shrinks: farm run
+# 20261205T001122258Z-765b643e (drawing.purchased_title_fit.candidate) read the
+# value's first row 57.05 mm wide at 2.0 mm, "HT" alone on the second, the
+# wrap between 56.4 and 58.2 mm, so the whole 59.9 mm value needs 1.88 mm or
+# less. The floor is 1.8 mm, still above the title block's own tolerance text.
+MATERIAL_NOTE_FLOOR_M = 0.0018
 
 
 def _fit_material_notes(adapter: Any) -> Callable[[], None]:
