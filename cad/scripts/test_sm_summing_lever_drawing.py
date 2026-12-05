@@ -22,6 +22,7 @@ import build_sm_summing_lever as lever_build
 import draw_sm_summing_lever as drawing
 from _cone_axis_constants import SUMMING_Z
 import rocker_bank_layout
+import sm_summing_lever_cut_spec as cut
 import sm_summing_lever_notes as notes
 import sm_summing_lever_spec
 from stock_anchor_geom import ANCHOR_9489T111, ANCHOR_9490T1
@@ -221,14 +222,16 @@ def test_pitch_proof_rejects_an_equal_pitch_between_other_holes(identity) -> Non
 
 def test_knife_height_location_budgets_whole_right_hand_text_and_route():
     """Projection of R2 VIEW F geometry/ink, not regenerated native proof."""
-    x, y = drawing.KNIFE_HEIGHT_LOCATION_XY
+    x, y = drawing.BACK_KEEP["RidgeAboveC"]
+    assert notes.DIMENSION_CALLOUTS_ABOVE == {"RidgeAboveC": "2X"}
     # R2 PlateThickness and receiver readbacks establish model origin X314.3625,
     # Y150 mm; *Back reverses X. The boss's actual right end is X400.0875 mm.
     spec = sm_summing_lever_spec
     boss_end = 0.3143625 - spec.TIP_X / 1000.0 + spec.ANCHOR_R / 1000.0
     assert x - boss_end >= 0.003
-    # Same ordinary four-character native row/shoulder as the measured 7.00.
-    text = Box(x, y - 0.0027781, x + 0.0116375, y + 0.0007219)
+    # Same ordinary four-character native row/shoulder as the measured 7.00,
+    # the 2X count one 5.6 mm row above it (r17k's tap callout pitch).
+    text = Box(x, y - 0.0027781, x + 0.0116375, y + 0.0007219 + 0.0056)
     assert 0.4318 - 0.0127 - text.xmax >= 0.00357
     neighbors = (
         Box(0.3289257, 0.1066122, 0.3894868, 0.1213316),  # whole tap callout
@@ -299,12 +302,14 @@ def test_marked_dimensions_are_all_placed_and_their_callouts_land() -> None:
         **drawing.DETAIL_KEEP,
         **drawing.TOP_KEEP,
         **drawing.BACK_KEEP,
+        **drawing.SLOT_KEEP,
     }
     placed = [
         *drawing.FRONT_KEEP,
         *drawing.DETAIL_KEEP,
         *drawing.TOP_KEEP,
         *drawing.BACK_KEEP,
+        *drawing.SLOT_KEEP,
     ]
     assert len(placed) == len(keeps), "a dimension is kept in two views"
     marked = set().union(*notes.DRAWING_DIMENSIONS.values())
@@ -590,7 +595,7 @@ def test_local_witness_placement_rebuilds_and_checks_projected_ink(
         if kind == "width":
             strokes = [((x, 0.090), (x, 0.099)) for x in (0.210, 0.250)]
         else:
-            strokes = [((0.120, 0.210), (0.120, 0.225))]
+            strokes = [((0.120, 0.200 + drawing.RIDGE_WITNESS_GAP), (0.120, 0.225))]
         if damage == "missing":
             return strokes[1:]
         if damage == "duplicate":
@@ -615,7 +620,7 @@ def test_local_witness_placement_rebuilds_and_checks_projected_ink(
             else [("RidgeFromLeft", 0), ("RidgeFromRight", 0)]
         )
         assert [event[3] for event in writes] == pytest.approx(
-            [0.041, 0.041] if kind == "width" else [0.010, 0.010]
+            [0.041, 0.041] if kind == "width" else [0.0135, 0.0135]
         )
     else:
         with pytest.raises(RuntimeError, match="witness"):
@@ -826,12 +831,16 @@ def test_back_projected_knife_detail_uses_model_owned_spans_and_exterior_angle()
     assert blocks["HexWidth"][0] > cx + hw + 0.002
     datum_foot = vertex[1] + drawing.RIDGE_DATUM_RISE
     assert datum_foot + 0.007 < cy + fence
-    # R7's complete R0.1 text must clear the x155.4 width witness, not
+    # Above the insert shank's top edge, inside a fence short of the slot
+    # walls' corners.
+    assert datum_foot > cy + cut.KNIFE_SHANK_TOP_Y * scale + 0.001
+    assert drawing.DETAIL_RADIUS_MM < math.hypot(cut.KNIFE_SLOT_W / 2.0, cut.KNIFE_SHANK_TOP_Y)
+    # R7's complete R0.1 text must clear the x158.4 width witness, not
     # merely sit to the right of the ridge centre.
-    assert blocks["KnifeRidgeRadius"][0] > 0.1554 + 0.002
+    assert blocks["KnifeRidgeRadius"][0] > 0.1584 + 0.002
     # Native single-line shoulder starts 27.8 mm left of the keep; its
     # underline overhang must clear the witness along with the glyph box.
-    assert drawing.DETAIL_KEEP["KnifeRidgeRadius"][0] - 0.0278 > 0.1554 + 0.002
+    assert drawing.DETAIL_KEEP["KnifeRidgeRadius"][0] - 0.0278 > 0.1584 + 0.002
     assert blocks["KnifeRidgeRadius"][2] > datum_foot + 0.007 + 0.004
     assert blocks["KnifeRidgeRadius"][3] < pair_line - 0.004
     # The lower corner: the same +X side's shoulder, its arc in the exterior
@@ -863,9 +872,16 @@ def test_notes_are_short_stated_shortfalls() -> None:
         notes.FRONT_VIEW_NOTE,
         notes.DRAWING_NOTES,
     ):
+        # Rule 7: at most four short lines, the insert note's bond (grade,
+        # clearance, degrease, apply, hold, cure) and ridge check included.
         assert len(text.splitlines()) <= 4
-        for word in ("RULE", "EXCEPTION", "RULING", "NYLON", "LOCTITE", "THREADLOCK"):
+        for word in ("RULE", "EXCEPTION", "RULING", "NYLON", "THREADLOCK"):
             assert word not in text.upper()
+        # The one compound is the insert bond's retaining grade, by number.
+        assert text.upper().count("LOCTITE") == text.upper().count("LOCTITE 638")
+    assert "LOCTITE 638" in notes.DRAWING_NOTES
+    # Every note line fits the band left of the title block (about 78 capitals).
+    assert max(len(line) for line in notes.DRAWING_NOTES.splitlines()) <= 78
     # The uniform plate retains 1.5D of full #6-32 thread at its lower limit.
     assert notes.SPRING_TAP_ENGAGEMENT_MIN >= 1.5 * notes.SPRING_TAP_MAJOR_DIA
     # The 20X callout prints that full thread (round 3 read VIEW G's .20 web
@@ -962,13 +978,14 @@ def test_radius_nominal_readback_has_one_nanometre_budget(
 
 
 def test_title_block_and_mass_material_name_one_gray_iron() -> None:
-    # #1611 delegated ruling 2026-11-17 (review #2144; precedent #2334 B1):
-    # the printed material is one gray-iron grade with no alternative, the
-    # SolidWorks library material behind the mass properties is the same
-    # iron, and the finish states the knife edges' unhardened condition.
+    # Owner ruling 2026-12-02 (Q29 P): one gray-iron body grade with no
+    # alternative and 4140 HT knife inserts; the SolidWorks library material
+    # behind the mass properties is the iron (the inserts are a small share
+    # of the volume); the finish masks the bare inserts.
     row = _config.parts("sm-summing-lever")
-    assert row["material"] == row["material_specification"]
-    assert " OR " not in row["material"]
-    assert "GRAY IRON" in row["material"]
+    for field in ("material", "material_specification"):
+        assert " OR " not in row[field]
+        assert "GRAY IRON" in row[field] and "4140 HT" in row[field]
     assert "Gray" in lever_build.MATERIAL
-    assert "KNIFE EDGES (AS MACHINED, NOT HARDENED)" in row["finish"]
+    assert "MASK THREADS AND KNIFE INSERTS" in row["finish"]
+    assert "NOT HARDENED" not in row["finish"]

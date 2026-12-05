@@ -18,6 +18,8 @@ Sheet 2 shows VIEW F at 1:1, a complete 10:1 knife detail D cut from that
 view, and a shaded underside isometric. VIEW F carries the blind bracket
 receivers, the uniform coefficient plate's visible free-end thickness and
 the receiver row's centreline below the unchanged hex centre.
+Sheet 1's detail E (2:1, from the plan) sizes the +Z knife-insert slot and
+the insert's shank; note 2 gives the 4140 HT insert and its bond.
 The ordinary views and native receiver drill/thread-depth callout retain
 the manufacturing definition without auxiliary sections.  The sheet prints
 decimal inch (the part's ``drawing_unit: in``); the model keeps its
@@ -52,7 +54,6 @@ from _drawing_common import (
     rebuild_drawing,
     stamp_drawing_summary,
 )
-from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import (
     assert_imported_precision,
     offset_dimension_text,
@@ -70,12 +71,17 @@ from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_prec
 from _drawing_leader_notes import add_leader_note
 from _drawing_view_arrow import square_view_arrow
 from _drawing_leaders import dimension_segments, set_near_side_diameter
-from _drawing_notes import add_property_linked_note
+from _drawing_notes import add_property_linked_note, property_link
+from _purchased_title_fit import _fit_title_note, source_property_expression
 from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sheets import create_blank_drawing_sheets
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
 from _hole_spec import blind_cut_dia_mm
+from _printed_limits import drilled_limits, limits
 from _part_properties import part_drawing_unit
 from _printed_tolerance import printed_band_mm
 from _named_views import octant_view_name
@@ -84,6 +90,12 @@ from _paths import CAD_ROOT
 from _session import run_build
 from _surface_finish import surface_finish_by_key
 import _telemetry
+from build_sm_summing_lever import (
+    RIB_INNER_Z_MINUS,
+    RIB_INNER_Z_PLUS,
+    SUMMATION_SIDE_POINTS,
+    _circumcenter,
+)
 from magnifying_bracket_joint_layout import (
     DRILL_DEPTH,
     DRILL_DEPTH_BAND,
@@ -100,28 +112,55 @@ from sm_summing_lever_notes import (
     BRACKET_TAP_PRECISION,
     COUNTER_TAP_PRECISION,
     CYLINDER_REFERENCE_Z,
+    DIMENSION_CALLOUTS_ABOVE,
     DIMENSION_CALLOUTS_BELOW,
+    DRAWING_NOTES,
     DRAWING_DIMENSIONS,
     FRONT_VIEW_LETTER,
+    INSERT_NOTE,
+    KNIFE_STUB_ROOT_R_MAX,
+    SLOT_DETAIL_LETTER,
     SPRING_ROW_LOCATORS,
     SPRING_TAP_CALLOUT_BELOW,
     SPRING_TAP_PRECISION,
     RECEIVER_ISOMETRIC_OCTANT,
 )
+from sm_summing_lever_cut_spec import (
+    CREST_ABOVE_C,
+    DRAWING_PRECISION,
+    KNIFE_INSERT_BAR_DIA,
+    KNIFE_RIDGES_IN_LINE,
+    KNIFE_SHANK_CLEARANCE,
+    KNIFE_SHANK_CLEARANCE_PLACES,
+    KNIFE_SHANK_L,
+    KNIFE_SHANK_TOP_Y,
+    KNIFE_SLOT_END_R_MAX,
+    KNIFE_SLOT_ENDS,
+    KNIFE_SLOT_FLOOR_DEPTH_RANGE,
+    KNIFE_SLOT_FLOOR_Y,
+    KNIFE_SLOT_L,
+    KNIFE_SLOT_W,
+    MILLED_CORNER_COUNT,
+    MILLED_CORNER_R,
+    PLATE_TOP_Y_LIMITS,
+    RIDGE_ABOVE_C,
+)
 from sm_summing_lever_spec import (
     ANCHOR_H,
     ANCHOR_R,
     CHANNEL_PITCH,
+    CYL_DIA,
     COEFFICIENT_BOTTOM_Y,
     COEFFICIENT_T,
     COEFFICIENT_TOP_Y,
     COUNTER_FLANK_ANGLE_DEG,
     COUNTER_HOLE_SPEC,
     COUNTER_WEB_T,
-    DRAWING_PRECISION,
     GEOMETRIC_TOLERANCES_IN,
+    GEOMETRIC_TOLERANCES_MM,
     HEX_DEPTH,
     HEX_H,
+    HEX_W,
     HEX_Z_OUTER_MINUS,
     HEX_Z_OUTER_PLUS,
     HOLE_COUNT,
@@ -130,14 +169,20 @@ from sm_summing_lever_spec import (
     HOLE_X,
     HOLE_Z_FIRST,
     HOLE_Z_LAST,
+    KNIFE_FLANK_TO_SIDE_DEG,
     KNIFE_RIDGE_R,
+    PLATE_L,
     KNIFE_RIDGE_R_TOL_TYPE,
     KNIFE_RIDGE_TANGENT_XY,
     PLATE_W,
     PLATE_Z_MINUS,
     PLATE_Z_PLUS,
     RIB_REACH,
+    RIB_T,
+    RIB_WRAP_R,
     RIDGE_ANGLE_DEG,
+    RIDGE_FROM_SIDE,
+    RIDGE_FROM_SIDE_TOL,
     SURFACE_FINISHES,
     TIP_X,
     UNIT,
@@ -187,18 +232,61 @@ ISO_CENTER = (0.350, 0.225)
 BACK_CENTER = (0.335, 0.150)
 SHEET_NAMES = ("Lever Geometry", "Bracket Receiver")
 
-# One complete 10:1 knife detail in sheet 2's open left field. A 6 mm model
-# fence holds the entire envelope and ridge round without the pivot rib.
+# One complete 10:1 knife detail in sheet 2's open left field. A 6.6 mm
+# model fence holds the entire envelope and ridge round and datum A's box
+# above the insert shank's top edge (5.56 from the axis), short of the slot
+# walls' corners (7.86 from it).
 # It is cut from VIEW F so no extra parent view or cross-sheet move is needed.
 DETAIL_LETTER = "D"
-DETAIL_CENTER = (0.115, 0.150)
+DETAIL_CENTER = (0.118, 0.150)
 DETAIL_SCALE = (10.0, 1.0)
-DETAIL_RADIUS_MM = 6.0
+DETAIL_RADIUS_MM = 6.6
 DETAIL_LABEL_XY = (0.115, 0.071)
 # Target (400, 170) mm, right of ReceiverX0 and below its Y173 mm underline;
 # SetLabelPosition leaves the source circle and datum A unchanged.
 DETAIL_LETTER_OFFSET = (0.085, 0.020)
 KNIFE_SKETCHES = ("KnifeEnvelopeReference",)
+# The +Z knife-insert slot at 2:1 in sheet 1's open upper-left field, cut
+# from the plan: a 20 mm model fence (10 mm on the 1:2 plan) from the slot's
+# inner end to the start of the stub. Its sizes come from the hidden
+# KnifeSlotReference (build_sm_summing_lever._knife_slot_reference). In the
+# lower-left field its lengths pressed against the plan's 3.00 (farm r17e
+# review, rule 15).
+SLOT_DETAIL_CENTRE_Z = PLATE_Z_PLUS - 12.0
+SLOT_DETAIL_CENTER = (0.056, 0.200)
+SLOT_DETAIL_SCALE = (2.0, 1.0)
+SLOT_DETAIL_RADIUS_M = 0.010
+SLOT_DETAIL_LABEL_XY = (0.056, 0.152)
+SLOT_DETAIL_LETTER_OFFSET = (-0.016, 0.004)
+SLOT_SKETCHES = ("KnifeSlotReference",)
+# Sheet positions in detail E (2:1): the end face prints at y 0.176, the
+# shank's inner end at 0.227, the slot's at 0.237, the walls at x 0.044 and
+# 0.067, the circle's right edge at x 0.096. The width's three rows stand
+# right of both walls' witnesses, under the border: centred between them, the
+# witnesses ran up into the last row (farm r17d/r17f reviews, rule 14). Both
+# lengths stand right of the circle and left of the plan's AnchorOuterDia
+# block (x 0.124 and up, y 0.179 and down): the shank's two rows between the
+# circle and the 1.19's line, the 1.19's row above the shank's.
+SLOT_KEEP = {
+    "KnifeSlotWidth": (0.104, 0.252),
+    "KnifeShankLength": (0.108, 0.200),
+    "KnifeSlotLength": (0.124, 0.222),
+}
+# Detail E prints on sheet 1 and note 2 on sheet 2, so detail E's flag names
+# the sheet (rule 7; farm r17b review).
+INSERT_NOTE_SHEET = "SHEET 2"
+CALLOUTS_BELOW = {
+    **DIMENSION_CALLOUTS_BELOW,
+    "KnifeSlotWidth": f"{DIMENSION_CALLOUTS_BELOW['KnifeSlotWidth']}, {INSERT_NOTE_SHEET}",
+}
+if not CALLOUTS_BELOW["KnifeSlotWidth"].endswith(
+    f"SEE NOTE {INSERT_NOTE}, {INSERT_NOTE_SHEET}"
+):
+    raise AssertionError("detail E's width callout must end on note 2's flag")
+
+# The lever's one geometric tolerance (spring-hole pattern position), in mm,
+# for its feature declaration; the 20X FCF reads the mapping by key.
+(_SPRING_POSITION_MM,) = GEOMETRIC_TOLERANCES_MM.values()
 _COSMETIC_THREAD_ANNOTATION = 1  # swAnnotationType_e.swCosmeticThread
 
 # Match the builder's native nominal checks (1e-6 mm), not manufacturing
@@ -222,6 +310,494 @@ def _top_xy(mx: float, mz: float) -> tuple[float, float]:
         TOP_CENTER[0] + (mx - _BBOX_CX) * _S / 1000.0,
         _TOP_ORIGIN_Y + mz * _S / 1000.0,
     )
+
+
+# Feature-export declarations (export_features; cad/docs/pipeline/
+# features-travelers.md): what this sheet prints, in the part frame (the build
+# docstring's layout: the pivot axis on Z through the origin, the coefficient
+# plate along +X, the boss on -X, the plate's thickness in Y; datum B is the
+# +Z body end, datum C the plate's top face). A band is the dimension's own
+# native band, else the title block's row for its printed places. The
+# declarations print nothing.
+_SELF = "draw_sm_summing_lever"
+_SPEC = "sm_summing_lever_spec"
+_CUT = "sm_summing_lever_cut_spec"
+_NOTES = "sm_summing_lever_notes"
+_BUILD = "build_sm_summing_lever"
+_JOINT = "magnifying_bracket_joint_layout"
+_FRAME = ((_SPEC, "__frame__"),)
+_Y = (0.0, 1.0, 0.0)
+_Z = (0.0, 0.0, 1.0)
+
+
+def _plane(axis: str, value: float) -> dict[str, Any]:
+    return {"frame": "model", "axis": axis, "value": value}
+
+
+def _places(feature: str, name: str) -> int:
+    return DRAWING_PRECISION[feature][name]
+
+
+def _printed(model: float, feature: str, name: str) -> list[float]:
+    return limits(model, _places(feature, name), unit=UNIT)
+
+
+_KEEP = ((_SPEC, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "TOP_KEEP"))
+_FRONT = ((_SPEC, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "FRONT_KEEP"))
+# A station between the middle rib and the +Z end rib, clear of both, that
+# names one of each family of coplanar or coaxial faces.
+_BAY_Z = (RIB_T / 2.0 + RIB_INNER_Z_PLUS) / 2.0
+# The ribs' crest is named on the middle rib: each end rib's crest top is
+# cut away above its knife insert's shank (owner ruling 2026-12-02, Q29 P).
+_MIDDLE_RIB_Z = 0.0
+
+part_metadata(
+    fields={
+        "material.thickness": (2.0 * RIB_WRAP_R, ((_SPEC, "RIB_WRAP_R"),)),
+    },
+    model_sources=(
+        (_SPEC, "__frame__"),
+        (_SPEC, "PLATE_Z_PLUS"),
+        (_SPEC, "PLATE_Z_MINUS"),
+        (_SPEC, "PLATE_W"),
+        (_SPEC, "RIB_WRAP_R"),
+    ),
+    precision_sources=(
+        (_SPEC, "DRAWING_PRECISION"),
+        (_CUT, "DRAWING_PRECISION"),
+        (_NOTES, "SPRING_TAP_PRECISION"),
+        (_NOTES, "COUNTER_TAP_PRECISION"),
+        (_NOTES, "BASIC_PLACES"),
+    ),
+)
+# The body's two ends: datum B (+Z) and the 6.25 length from it (TOP_KEEP
+# "PlateLength").
+requirement(
+    "end_b",
+    kind="face",
+    faces=(PlanarFace(_Z, PLATE_Z_PLUS),),
+    requirements=("plane",),
+    fields={
+        "plane": (_plane("z", PLATE_Z_PLUS), (*_FRAME, (_SPEC, "PLATE_Z_PLUS"))),
+        "datum": ("B", ((_SELF, "build"),)),
+    },
+)
+requirement(
+    "end_far",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), -PLATE_Z_MINUS),),
+    requirements=("length",),
+    fields={
+        "plane": (_plane("z", PLATE_Z_MINUS), (*_FRAME, (_SPEC, "PLATE_Z_MINUS"))),
+        "length": (_printed(PLATE_L, "CoefficientsPlate", "PlateLength"), ((_SPEC, "PLATE_L"), *_KEEP)),
+        "length_nominal": (PLATE_L, ((_SPEC, "PLATE_L"),)),
+        "length_from": ("end_b", ((_SELF, "TOP_KEEP"),)),
+    },
+    precision={"length": _places("CoefficientsPlate", "PlateLength")},
+)
+# The coefficient plate: its free edge 1.75 from the pivot axis (TOP_KEEP
+# "PlateWidth"), its top face datum C .46 below the R.60 rib crest (VIEW G,
+# FRONT_KEEP "CrestAboveC") and its .28 thickness (VIEW F, BACK_KEEP
+# "PlateThickness").
+requirement(
+    "plate_edge",
+    kind="face",
+    faces=(PlanarFace((1.0, 0.0, 0.0), PLATE_W),),
+    requirements=("width",),
+    fields={
+        "plane": (_plane("x", PLATE_W), (*_FRAME, (_SPEC, "PLATE_W"))),
+        "width": (_printed(PLATE_W, "PlateProfile", "PlateWidth"), ((_SPEC, "PLATE_W"), *_KEEP)),
+        "width_nominal": (PLATE_W, ((_SPEC, "PLATE_W"),)),
+        "width_from": ("pivot_cylinder", ((_SELF, "TOP_KEEP"),)),
+    },
+    precision={"width": _places("PlateProfile", "PlateWidth")},
+)
+requirement(
+    "plate_top",
+    kind="face",
+    faces=(PlanarFace(_Y, COEFFICIENT_TOP_Y, contains_x_mm=30.0, contains_z_mm=_BAY_Z),),
+    requirements=("plane", "crest_above_c"),
+    fields={
+        "plane": (_plane("y", COEFFICIENT_TOP_Y), (*_FRAME, (_SPEC, "COEFFICIENT_TOP_Y"))),
+        "datum": ("C", ((_SELF, "_plate_top_datum"),)),
+        "crest_above_c": (
+            _printed(CREST_ABOVE_C, "PlateTopReference", "CrestAboveC"),
+            ((_CUT, "CREST_ABOVE_C"), (_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "FRONT_KEEP")),
+        ),
+        "crest_above_c_nominal": (CREST_ABOVE_C, ((_CUT, "CREST_ABOVE_C"),)),
+        "crest_above_c_from": ("ribs", ((_SELF, "FRONT_KEEP"),)),
+        # The plate's top above the pivot axis that R.60 less .46 allows.
+        "above_axis": (list(PLATE_TOP_Y_LIMITS), ((_CUT, "PLATE_TOP_Y_LIMITS"),)),
+        "above_axis_nominal": (COEFFICIENT_TOP_Y, ((_SPEC, "COEFFICIENT_TOP_Y"),)),
+    },
+    precision={"crest_above_c": _places("PlateTopReference", "CrestAboveC")},
+)
+requirement(
+    "plate_underside",
+    kind="face",
+    faces=(
+        PlanarFace((0.0, -1.0, 0.0), -COEFFICIENT_BOTTOM_Y, contains_x_mm=30.0, contains_z_mm=_BAY_Z),
+    ),
+    requirements=("thickness",),
+    fields={
+        "plane": (_plane("y", COEFFICIENT_BOTTOM_Y), (*_FRAME, (_SPEC, "COEFFICIENT_BOTTOM_Y"))),
+        "thickness": (
+            _printed(COEFFICIENT_T, "PlateProfile", "PlateThickness"),
+            ((_SPEC, "COEFFICIENT_T"), (_SPEC, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "BACK_KEEP")),
+        ),
+        "thickness_nominal": (COEFFICIENT_T, ((_SPEC, "COEFFICIENT_T"),)),
+        "thickness_from": ("plate_top", ((_SELF, "BACK_KEEP"),)),
+    },
+    precision={"thickness": _places("PlateProfile", "PlateThickness")},
+)
+# The counter web on -X: the plate's two faces carried across the pivot
+# (FRONT_KEEP "WebThickness"), its two sides one radius (TOP_KEEP
+# "SummationArcRadius") from the boss's Z quadrants to the pivot axis at the
+# body ends (DIMENSION_CALLOUTS_BELOW "AnchorOuterDia").
+_WEB_ARCS = {
+    side: _circumcenter(points[0], points[2], points[1])
+    for side, points in SUMMATION_SIDE_POINTS.items()
+}
+_WEB_ARC_R = math.dist(_WEB_ARCS[1.0], SUMMATION_SIDE_POINTS[1.0][0])
+_WEB_SOURCES = ((_BUILD, "SUMMATION_SIDE_POINTS"), (_BUILD, "_circumcenter"))
+requirement(
+    "web",
+    kind="profile",
+    faces=(
+        PlanarFace(_Y, COUNTER_WEB_T / 2.0, contains_x_mm=-30.0, contains_z_mm=25.0),
+        PlanarFace((0.0, -1.0, 0.0), COUNTER_WEB_T / 2.0, contains_x_mm=-30.0, contains_z_mm=25.0),
+    ),
+    requirements=("thickness", "side_radius"),
+    fields={
+        "thickness": (
+            _printed(COUNTER_WEB_T, "SummationPlate", "WebThickness"),
+            ((_SPEC, "COUNTER_WEB_T"), *_FRONT),
+        ),
+        "thickness_nominal": (COUNTER_WEB_T, ((_SPEC, "COUNTER_WEB_T"),)),
+        "side_radius": (
+            _printed(_WEB_ARC_R, "SummationPlateProfile", "SummationArcRadius"),
+            (*_WEB_SOURCES, *_KEEP),
+        ),
+        "side_radius_nominal": (_WEB_ARC_R, _WEB_SOURCES),
+        "side_plus_centre": ([_WEB_ARCS[1.0][0], 0.0, _WEB_ARCS[1.0][1]], _WEB_SOURCES),
+        "side_minus_centre": ([_WEB_ARCS[-1.0][0], 0.0, _WEB_ARCS[-1.0][1]], _WEB_SOURCES),
+        "side_callout": (
+            DIMENSION_CALLOUTS_BELOW["AnchorOuterDia"], ((_NOTES, "DIMENSION_CALLOUTS_BELOW"),)
+        ),
+    },
+    precision={
+        "thickness": _places("SummationPlate", "WebThickness"),
+        "side_radius": _places("SummationPlateProfile", "SummationArcRadius"),
+    },
+)
+# The pivot cylinder, Ø1.00 across its band in the plan (TOP_KEEP
+# "CylinderDia"), on the knife ridges' axis (datum A).
+requirement(
+    "pivot_cylinder",
+    kind="boss",
+    faces=(CylinderFace(CYL_DIA, contains_y_mm=CYL_DIA / 2.0 - 0.5, contains_z_mm=_BAY_Z),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, 0.0], (*_FRAME,)),
+        "axis": (_Z, (*_FRAME,)),
+        "dia": (_printed(CYL_DIA, "CylinderReference", "CylinderDia"), ((_SPEC, "CYL_DIA"), *_KEEP)),
+        "dia_nominal": (CYL_DIA, ((_SPEC, "CYL_DIA"),)),
+    },
+    precision={"dia": _places("CylinderReference", "CylinderDia")},
+)
+# The three ribs: one .20 thickness (TOP_KEEP "EdgeRibThickness"), one R.60
+# crest about the pivot (FRONT_KEEP "EdgeRibFrontArcR"), flanks tangent to it
+# reaching 1.41 along the plate (FRONT_KEEP "RibReach"); the middle rib's
+# counter flanks run 11.5° each side of the web to the boss's axis (FRONT_KEEP
+# "MiddleRibCounterAngle"). The local corner limit R.13 (TOP_KEEP
+# "MilledCornerRadius") holds where a rib wall meets the cylinder and where
+# a web side arc meets the cylinder or the boss.
+requirement(
+    "ribs",
+    kind="profile",
+    faces=(CylinderFace(2.0 * RIB_WRAP_R, contains_y_mm=RIB_WRAP_R - 0.5, contains_z_mm=_MIDDLE_RIB_Z),),
+    requirements=("thickness", "crest_radius", "reach", "corner_r"),
+    fields={
+        "thickness": (_printed(RIB_T, "EdgeRibFront", "EdgeRibThickness"), ((_SPEC, "RIB_T"), *_KEEP)),
+        "thickness_nominal": (RIB_T, ((_SPEC, "RIB_T"),)),
+        "count": (3, ((_NOTES, "DIMENSION_PREFIXES"),)),
+        # Each rib's two wall stations (Z, mm), low to high: a band each.
+        "minus_end_z": (
+            [PLATE_Z_MINUS, RIB_INNER_Z_MINUS], ((_SPEC, "PLATE_Z_MINUS"), (_BUILD, "RIB_INNER_Z_MINUS")),
+        ),
+        "middle_z": ([-RIB_T / 2.0, RIB_T / 2.0], ((_SPEC, "RIB_T"),)),
+        "plus_end_z": (
+            [RIB_INNER_Z_PLUS, PLATE_Z_PLUS], ((_BUILD, "RIB_INNER_Z_PLUS"), (_SPEC, "PLATE_Z_PLUS")),
+        ),
+        "crest_radius": (
+            _printed(RIB_WRAP_R, "EdgeRibFrontProfile", "EdgeRibFrontArcR"),
+            ((_SPEC, "RIB_WRAP_R"), *_FRONT),
+        ),
+        "crest_radius_nominal": (RIB_WRAP_R, ((_SPEC, "RIB_WRAP_R"),)),
+        "reach": (_printed(RIB_REACH, "EdgeRibFrontProfile", "RibReach"), ((_SPEC, "RIB_REACH"), *_FRONT)),
+        "reach_nominal": (RIB_REACH, ((_SPEC, "RIB_REACH"),)),
+        "reach_from": ("pivot_cylinder", ((_SELF, "FRONT_KEEP"),)),
+        "counter_angle_deg": (
+            round(COUNTER_FLANK_ANGLE_DEG, _places("MiddleRibProfile", "MiddleRibCounterAngle")),
+            ((_SPEC, "COUNTER_FLANK_ANGLE_DEG"), (_SPEC, "DRAWING_PRECISION")),
+        ),
+        "counter_angle_nominal_deg": (COUNTER_FLANK_ANGLE_DEG, ((_SPEC, "COUNTER_FLANK_ANGLE_DEG"),)),
+        "corner_r": (
+            _printed(MILLED_CORNER_R, "WebBossCornerFillets", "MilledCornerRadius"),
+            ((_CUT, "MILLED_CORNER_R"), (_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "TOP_KEEP")),
+        ),
+        "corner_r_nominal": (MILLED_CORNER_R, ((_CUT, "MILLED_CORNER_R"),)),
+        "corner_count": (MILLED_CORNER_COUNT, ((_CUT, "MILLED_CORNER_COUNT"),)),
+        # Covered material: the crests bound the part in Y.
+        "extent_y": ([-RIB_WRAP_R, RIB_WRAP_R], ((_SPEC, "RIB_WRAP_R"),)),
+    },
+    precision={
+        "thickness": _places("EdgeRibFront", "EdgeRibThickness"),
+        "crest_radius": _places("EdgeRibFrontProfile", "EdgeRibFrontArcR"),
+        "reach": _places("EdgeRibFrontProfile", "RibReach"),
+        "corner_r": _places("WebBossCornerFillets", "MilledCornerRadius"),
+    },
+)
+# The counter-spring anchor boss: Ø.75 (TOP_KEEP "AnchorOuterDia"), .75 high
+# about the web's mid-plane (FRONT_KEEP "AnchorHeight"), 3.00 from the pivot
+# axis and from datum B (the plan's two locations), tapped 10-24 through.
+requirement(
+    "boss",
+    kind="boss",
+    faces=(CylinderFace(2.0 * ANCHOR_R),),
+    requirements=("dia", "height"),
+    fields={
+        "at": ([TIP_X, 0.0, 0.0], ((_SPEC, "TIP_X"),)),
+        "axis": (_Y, (*_FRAME,)),
+        "dia": (_printed(2.0 * ANCHOR_R, "SummationAnchorProfile", "AnchorOuterDia"), ((_SPEC, "ANCHOR_R"), *_KEEP)),
+        "dia_nominal": (2.0 * ANCHOR_R, ((_SPEC, "ANCHOR_R"),)),
+        "height": (_printed(ANCHOR_H, "SummationAnchor", "AnchorHeight"), ((_SPEC, "ANCHOR_H"), *_FRONT)),
+        "height_nominal": (ANCHOR_H, ((_SPEC, "ANCHOR_H"),)),
+        "from_axis_ref": (-TIP_X, ((_SPEC, "TIP_X"), (_SELF, "build"))),
+        "from_end_b_ref": (PLATE_Z_PLUS, ((_SPEC, "PLATE_Z_PLUS"), (_SELF, "build"))),
+        "extent_x": ([TIP_X - ANCHOR_R, TIP_X + ANCHOR_R], ((_SPEC, "TIP_X"), (_SPEC, "ANCHOR_R"))),
+    },
+    precision={
+        "dia": _places("SummationAnchorProfile", "AnchorOuterDia"),
+        "height": _places("SummationAnchor", "AnchorHeight"),
+    },
+)
+requirement(
+    "boss_tap",
+    kind="threaded_hole",
+    faces=(CylinderFace(2.0 * COUNTER_R),),
+    requirements=("thread", "dia", "thru"),
+    fields={
+        "at": ([TIP_X, 0.0, 0.0], ((_SPEC, "TIP_X"),)),
+        "axis": (_Y, (*_FRAME,)),
+        "thread": (
+            f"{COUNTER_HOLE_SPEC.size.lstrip('#')} UNC-{COUNTER_HOLE_SPEC.thread_class}",
+            ((_SPEC, "COUNTER_HOLE_SPEC"),),
+        ),
+        "dia": (
+            drilled_limits(2.0 * COUNTER_R, COUNTER_TAP_PRECISION["hw-thrutapdrldia"], unit=UNIT),
+            ((_SPEC, "COUNTER_HOLE_SPEC"), (_SPEC, "UNIT"), (_NOTES, "COUNTER_TAP_PRECISION")),
+        ),
+        "nominal_dia": (2.0 * COUNTER_R, ((_SPEC, "COUNTER_HOLE_SPEC"),)),
+        "thru": (True, ((_SELF, "build"),)),
+    },
+    precision={"dia": COUNTER_TAP_PRECISION["hw-thrutapdrldia"]},
+)
+# The 20 spring-anchor taps: 6-32 through the plate on one BASIC row 1.5689
+# from datum A, the last .2914 from datum B, 19 pitches of .3000 (TOP_KEEP
+# "SpringRowX", "SpringStartZ", "SpringPitch"), position Ø.010 to A, B, C;
+# the plate leaves .22 of full thread (SPRING_TAP_CALLOUT_BELOW).
+_SPRING_Z = tuple(HOLE_Z_FIRST + CHANNEL_PITCH * index for index in range(HOLE_COUNT))
+requirement(
+    "spring_taps",
+    kind="threaded_hole",
+    faces=tuple(
+        CylinderFace(HOLE_DIA, contains_x_mm=HOLE_X, contains_z_mm=z) for z in _SPRING_Z
+    ),
+    requirements=("thread", "dia", "thru", "position_dia"),
+    fields={
+        "at": ([HOLE_X, 0.0, HOLE_Z_LAST], ((_SPEC, "HOLE_X"), (_SPEC, "HOLE_Z_LAST"))),
+        "axis": (_Y, (*_FRAME,)),
+        "count": (HOLE_COUNT, ((_SPEC, "HOLE_COUNT"),)),
+        "thread": (
+            f"{HOLE_SPEC.size.lstrip('#')} UNC-{HOLE_SPEC.thread_class}", ((_SPEC, "HOLE_SPEC"),)
+        ),
+        "dia": (
+            drilled_limits(HOLE_DIA, SPRING_TAP_PRECISION["hw-thrutapdrldia"], unit=UNIT),
+            ((_SPEC, "HOLE_SPEC"), (_SPEC, "UNIT"), (_NOTES, "SPRING_TAP_PRECISION")),
+        ),
+        "nominal_dia": (HOLE_DIA, ((_SPEC, "HOLE_SPEC"),)),
+        "thru": (True, ((_SELF, "build"),)),
+        "row_basic": (HOLE_X, ((_SPEC, "HOLE_X"), (_NOTES, "BASIC_PLACES"))),
+        "row_from": ("pivot_cylinder", ((_SELF, "TOP_KEEP"),)),
+        "start_basic": (HOLE_END_OFFSET_LAST, ((_SPEC, "HOLE_END_OFFSET_LAST"), (_NOTES, "BASIC_PLACES"))),
+        "start_from": ("end_b", ((_SELF, "TOP_KEEP"),)),
+        "pitch_basic": (CHANNEL_PITCH, ((_SPEC, "CHANNEL_PITCH"), (_NOTES, "BASIC_PLACES"))),
+        "position_dia": (
+            _SPRING_POSITION_MM,
+            ((_SPEC, "GEOMETRIC_TOLERANCES_MM"), (_SPEC, "GEOMETRIC_TOLERANCES_IN")),
+        ),
+        "position_datums": (["A", "B", "C"], ((_SELF, "build"),)),
+        "full_thread_note": (SPRING_TAP_CALLOUT_BELOW, ((_NOTES, "SPRING_TAP_CALLOUT_BELOW"),)),
+    },
+    precision={"dia": SPRING_TAP_PRECISION["hw-thrutapdrldia"]},
+)
+# The two blind 2-56 taps in the -Z end for the magnifying bracket, spotted
+# through its holes at assembly (BRACKET_TAP_CALLOUT_PROCESS): the stations
+# print REF.
+requirement(
+    "bracket_taps",
+    kind="threaded_hole",
+    faces=tuple(CylinderFace(TAP_DRILL_DIA, contains_x_mm=x) for x, _y, _z in LEVER_HOLE_POINTS),
+    requirements=("process",),
+    fields={
+        "axis": (_Z, (*_FRAME,)),
+        "at": (list(LEVER_HOLE_POINTS[0]), ((_JOINT, "LEVER_HOLE_POINTS"),)),
+        "count": (len(LEVER_HOLE_POINTS), ((_JOINT, "LEVER_HOLE_POINTS"),)),
+        "process": (
+            BRACKET_TAP_CALLOUT_PROCESS.strip(), ((_NOTES, "BRACKET_TAP_CALLOUT_PROCESS"),)
+        ),
+    },
+)
+# Each knife stub: .86 beyond its body end (TOP_KEEP "KnifeStubLength"), a
+# vertex-up hexagon .318 across its sides (reference) and .404 over its
+# vertices, the ridge .159 +/-.002 from each side, each upper flank 122.4° to
+# its side, the ridge round R.004 MAX (Detail D).
+# VIEW F's ridge above datum C: the hidden KnifeWallReference's RidgeAboveC
+# (build_sm_summing_lever._knife_wall_reference), at the model's .XXX.
+requirement(
+    "knife_stubs",
+    kind="profile",
+    faces=(
+        PlanarFace(_Z, HEX_Z_OUTER_PLUS),
+        PlanarFace((0.0, 0.0, -1.0), -HEX_Z_OUTER_MINUS),
+    ),
+    requirements=("length", "height", "ridge_from_side", "ridge_r_max", "ridge_above_c", "root_r_max"),
+    fields={
+        "count": (2, ((_NOTES, "DIMENSION_PREFIXES"),)),
+        "length": (_printed(HEX_DEPTH, "KnifeStubReference", "KnifeStubLength"), ((_SPEC, "HEX_DEPTH"), *_KEEP)),
+        "length_nominal": (HEX_DEPTH, ((_SPEC, "HEX_DEPTH"),)),
+        "width_ref": (HEX_W, ((_SPEC, "HEX_W"),)),
+        "height": (
+            _printed(HEX_H, "KnifeEnvelopeReference", "HexHeight"),
+            ((_SPEC, "HEX_H"), (_SPEC, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "DETAIL_KEEP")),
+        ),
+        "height_nominal": (HEX_H, ((_SPEC, "HEX_H"),)),
+        "ridge_from_side": (
+            [RIDGE_FROM_SIDE - RIDGE_FROM_SIDE_TOL, RIDGE_FROM_SIDE + RIDGE_FROM_SIDE_TOL],
+            ((_SPEC, "RIDGE_FROM_SIDE"), (_SPEC, "RIDGE_FROM_SIDE_TOL")),
+        ),
+        "ridge_from_side_nominal": (RIDGE_FROM_SIDE, ((_SPEC, "RIDGE_FROM_SIDE"),)),
+        "flank_to_side_deg": (KNIFE_FLANK_TO_SIDE_DEG, ((_SPEC, "KNIFE_FLANK_TO_SIDE_DEG"),)),
+        "ridge_r_max": (KNIFE_RIDGE_R, ((_SPEC, "KNIFE_RIDGE_R"),)),
+        # The stub-to-shoulder root, printed under the stub length (KnifeStubLength).
+        "root_r_max": (
+            KNIFE_STUB_ROOT_R_MAX, ((_NOTES, "KNIFE_STUB_ROOT_R_MAX"), (_NOTES, "DIMENSION_CALLOUTS_BELOW")),
+        ),
+        "ridge_at": ([0.0, HEX_H / 2.0, 0.0], ((_SPEC, "HEX_H"),)),
+        # VIEW F's .064: the theoretical ridge above datum C (the plate's top).
+        "ridge_above_c": (
+            _printed(RIDGE_ABOVE_C, "KnifeWallReference", "RidgeAboveC"),
+            ((_CUT, "RIDGE_ABOVE_C"), (_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "BACK_KEEP")),
+        ),
+        "ridge_above_c_nominal": (RIDGE_ABOVE_C, ((_CUT, "RIDGE_ABOVE_C"),)),
+        "datum": ("A", ((_SELF, "_ridge_datum"),)),
+        "seat_note": (DRAWING_NOTES, ((_NOTES, "DRAWING_NOTES"),)),
+        "extent_z": ([HEX_Z_OUTER_MINUS, HEX_Z_OUTER_PLUS], ((_SPEC, "HEX_Z_OUTER_MINUS"), (_SPEC, "HEX_Z_OUTER_PLUS"))),
+    },
+    precision={
+        "length": _places("KnifeStubReference", "KnifeStubLength"),
+        "height": _places("KnifeEnvelopeReference", "HexHeight"),
+        "ridge_from_side": _places("KnifeEnvelopeReference", "RidgeFromLeft"),
+        "ridge_above_c": _places("KnifeWallReference", "RidgeAboveC"),
+    },
+)
+# Each knife-insert slot (detail E, the +Z one; both one cut): .44 wide
+# (SLOT_KEEP "KnifeSlotWidth"), 1.22 from the end face (KnifeSlotLength) and
+# its inner corners R.19 MAX; its floor made to its insert so the seated
+# ridge lands in VIEW F's .064 above C (note 2); the insert's shank 1.00 from
+# the end face (KnifeShankLength), square to the slot less the bonded clearance, cut from the .500 4140 HT
+# bar, the two ridges in line within .004 after the cure (note 2).
+_SLOT_SOURCES = ((_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "SLOT_KEEP"))
+# VIEW F's ridge-to-plate-side-wall location: the hidden KnifeWallReference's
+# RidgeFromWall (build_sm_summing_lever._knife_wall_reference), the shank's
+# half-width, +/-RIDGE_FROM_SIDE_TOL, its places the model's.
+_RIDGE_FROM_WALL = KNIFE_SLOT_W / 2.0
+WALL_SKETCHES = ("KnifeWallReference",)
+requirement(
+    "knife_slots",
+    kind="slot",
+    faces=(
+        PlanarFace(_Z, KNIFE_SLOT_ENDS[0][1]),
+        PlanarFace((0.0, 0.0, -1.0), -KNIFE_SLOT_ENDS[1][1]),
+        *(
+            PlanarFace(
+                _Y, KNIFE_SHANK_TOP_Y, contains_x_mm=0.0,
+                contains_z_mm=(end_z + shank_z) / 2.0,
+            )
+            for end_z, _inner_z, shank_z in KNIFE_SLOT_ENDS
+        ),
+    ),
+    requirements=(
+        "width", "length", "shank_length", "ridge_from_wall", "shank_clearance",
+    ),
+    fields={
+        "count": (len(KNIFE_SLOT_ENDS), ((_CUT, "KNIFE_SLOT_ENDS"),)),
+        "axis": (_Y, (*_FRAME,)),
+        "width": (
+            _printed(KNIFE_SLOT_W, "KnifeSlotReference", "KnifeSlotWidth"),
+            ((_CUT, "KNIFE_SLOT_W"), *_SLOT_SOURCES),
+        ),
+        "width_nominal": (KNIFE_SLOT_W, ((_CUT, "KNIFE_SLOT_W"),)),
+        "length": (
+            _printed(KNIFE_SLOT_L, "KnifeSlotReference", "KnifeSlotLength"),
+            ((_CUT, "KNIFE_SLOT_L"), *_SLOT_SOURCES),
+        ),
+        "length_nominal": (KNIFE_SLOT_L, ((_CUT, "KNIFE_SLOT_L"),)),
+        "length_from": ("end_b", ((_SELF, "SLOT_KEEP"),)),
+        "shank_length": (
+            _printed(KNIFE_SHANK_L, "KnifeSlotReference", "KnifeShankLength"),
+            ((_CUT, "KNIFE_SHANK_L"), *_SLOT_SOURCES),
+        ),
+        "shank_length_nominal": (KNIFE_SHANK_L, ((_CUT, "KNIFE_SHANK_L"),)),
+        "floor_y": (KNIFE_SLOT_FLOOR_Y, ((_CUT, "KNIFE_SLOT_FLOOR_Y"),)),
+        # The floor below the pivot axis is made to its insert (note 2):
+        # the range a conforming insert can need to seat its ridge in VIEW F's
+        # .064 above C.
+        "floor_depth_range": (
+            list(KNIFE_SLOT_FLOOR_DEPTH_RANGE),
+            ((_CUT, "KNIFE_SLOT_FLOOR_DEPTH_RANGE"), (_NOTES, "INSERT_NOTE")),
+        ),
+        "floor_depth_nominal": (-KNIFE_SLOT_FLOOR_Y, ((_CUT, "KNIFE_SLOT_FLOOR_Y"),)),
+        "floor_depth_from": ("pivot_cylinder", ((_NOTES, "INSERT_NOTE"),)),
+        "shank_top_y": (KNIFE_SHANK_TOP_Y, ((_CUT, "KNIFE_SHANK_TOP_Y"),)),
+        "end_r_max": (KNIFE_SLOT_END_R_MAX, ((_CUT, "KNIFE_SLOT_END_R_MAX"),)),
+        # Each slot's inner end and its shank's inner end (Z, mm); the slot
+        # opens on its body end (end_b, end_far).
+        "plus_inner_z": (KNIFE_SLOT_ENDS[0][1], ((_CUT, "KNIFE_SLOT_ENDS"),)),
+        "plus_shank_inner_z": (KNIFE_SLOT_ENDS[0][2], ((_CUT, "KNIFE_SLOT_ENDS"),)),
+        "minus_inner_z": (KNIFE_SLOT_ENDS[1][1], ((_CUT, "KNIFE_SLOT_ENDS"),)),
+        "minus_shank_inner_z": (KNIFE_SLOT_ENDS[1][2], ((_CUT, "KNIFE_SLOT_ENDS"),)),
+        "insert_bar_dia": (KNIFE_INSERT_BAR_DIA, ((_CUT, "KNIFE_INSERT_BAR_DIA"),)),
+        "shank_clearance": (list(KNIFE_SHANK_CLEARANCE), ((_CUT, "KNIFE_SHANK_CLEARANCE"),)),
+        "ridges_in_line": (KNIFE_RIDGES_IN_LINE, ((_CUT, "KNIFE_RIDGES_IN_LINE"),)),
+        "ridge_from_wall": (
+            [_RIDGE_FROM_WALL - RIDGE_FROM_SIDE_TOL, _RIDGE_FROM_WALL + RIDGE_FROM_SIDE_TOL],
+            ((_CUT, "KNIFE_SLOT_W"), (_SPEC, "RIDGE_FROM_SIDE_TOL"), (_CUT, "DRAWING_PRECISION")),
+        ),
+        "ridge_from_wall_nominal": (_RIDGE_FROM_WALL, ((_CUT, "KNIFE_SLOT_W"),)),
+        "ridge_from_wall_side": ("plate-side slot wall", ((_SELF, "WALL_SKETCHES"),)),
+        "insert_note": (INSERT_NOTE, ((_NOTES, "INSERT_NOTE"),)),
+        "detail": (SLOT_DETAIL_LETTER, ((_NOTES, "SLOT_DETAIL_LETTER"),)),
+    },
+    precision={
+        "width": _places("KnifeSlotReference", "KnifeSlotWidth"),
+        "length": _places("KnifeSlotReference", "KnifeSlotLength"),
+        "shank_length": _places("KnifeSlotReference", "KnifeShankLength"),
+        "ridge_from_wall": _places("KnifeWallReference", "RidgeFromWall"),
+        "shank_clearance": KNIFE_SHANK_CLEARANCE_PLACES,
+    },
+)
 
 
 def _end_face_edge(edges: ViewEdges, *, x_mm: float) -> ViewEdge:
@@ -333,141 +909,53 @@ def _boss_face_location_check(adapter: Any, front: Any) -> Callable[[], None]:
     return check_faces
 
 
-def _theoretical_knife_vertex_in_view(
-    adapter: Any, view: Any,
-) -> tuple[Any, tuple[float, float, float]]:
-    """Map the existing height.end used by Detail D's two ridge dimensions.
-
-    The round removed the solid sharp. Do not substitute its crest, circle
-    centre or a new drawing point for this native model-reference endpoint.
-    """
-    label = "theoretical knife vertex"
-    view = _early_bound(view, "IView")
-    model = view.ReferencedDocument
-    if model is None:
-        raise RuntimeError(f"{label}: VIEW F has no source part")
-    raw = _early_bound(model, "IPartDoc").FeatureByName("KnifeEnvelopeReference")
-    if raw is None:
-        raise RuntimeError(f"{label}: missing native KnifeEnvelopeReference")
-    sketch = _early_bound(_early_bound(raw, "IFeature").GetSpecificFeature2(), "ISketch")
-    expected = (_metres((0.0, -HEX_H / 2.0, 0.0)), _metres((0.0, HEX_H / 2.0, 0.0)))
-    matches = []
-    for raw_segment in sketch.GetSketchSegments() or ():
-        segment = _early_bound(raw_segment, "ISketchSegment")
-        if segment.GetType() != 0 or segment.ConstructionGeometry is not True:
-            continue
-        line = _early_bound(segment, "ISketchLine")
-        points = (line.GetStartPoint2(), line.GetEndPoint2())
-        if any(point is None for point in points):
-            raise RuntimeError(f"{label}: native construction line has a null endpoint")
-        bound = tuple(_early_bound(point, "ISketchPoint") for point in points)
-        coordinates = tuple(tuple(float(getattr(point, axis)) for axis in "XYZ") for point in bound)
-        if all(
-            all(math.isfinite(value) for value in actual)
-            and math.dist(actual, wanted) <= 1e-10
-            for actual, wanted in zip(coordinates, expected)
-        ):
-            matches.append(bound[1])
-    if len(matches) != 1:
-        raise RuntimeError(f"{label}: expected one native height.end, found {len(matches)}")
-    vertex = matches[0]
-    if adapter.swApp.IsSame(vertex.GetSketch(), sketch) != 1:
-        raise RuntimeError(f"{label}: endpoint does not belong to its source sketch")
-    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
-    inverse = _early_bound(transform.Inverse(), "IMathTransform")
-    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
-    local = tuple(float(getattr(vertex, axis)) for axis in "XYZ")
-    point = _early_bound(utility.CreatePoint(double_array(local)), "IMathPoint")
-    model_point = _early_bound(point.MultiplyTransform(inverse), "IMathPoint")
-    xyz = tuple(float(value) for value in model_point.ArrayData)
-    if (
-        len(xyz) != 3 or not all(math.isfinite(value) for value in xyz)
-        or math.dist(xyz, expected[1]) > 1e-10
-    ):
-        raise RuntimeError(f"{label}: source height.end is not the model-space sharp {xyz!r}")
-    mapped = view.GetCorresponding(vertex)
-    if mapped is None:
-        raise RuntimeError(f"{label}: native height.end has no VIEW F correspondence")
-    return _early_bound(mapped, "ISketchPoint"), xyz
+# The Material cell's linked note wraps at about 155 pt, and the two-material
+# value is about 202 pt at the template's height: its second row printed over
+# DRAWN PER ASME Y14.100 (machinist review r16). The supplier screws' title-cell
+# fitter lowers that one note's height until the whole value sits on one row of
+# its ruled cell, on each sheet; the registry value is unchanged. The wrap
+# stays put in sheet space while the text shrinks: farm run
+# 20261205T001122258Z-765b643e (drawing.purchased_title_fit.candidate) read the
+# value's first row 57.05 mm wide at 2.0 mm, "HT" alone on the second, the
+# wrap between 56.4 and 58.2 mm, so the whole 59.9 mm value needs 1.88 mm or
+# less. The floor is 1.8 mm, still above the title block's own tolerance text.
+MATERIAL_NOTE_FLOOR_M = 0.0018
 
 
-@_telemetry.traced("drawing.knife_height_location")
-def _knife_height_location_check(adapter: Any, back: Any) -> Callable[[], None]:
-    """One ordinary native VIEW F location from the theoretical ridge to plate top."""
-    _telemetry.annotate(dimensions=1, references=2)
-    label = "coefficient top below theoretical knife vertex"
+def _fit_material_notes(adapter: Any) -> Callable[[], None]:
+    """Fit each sheet's linked Material note on one row; return the recheck."""
     draw = _early_bound(adapter.currentModel, "IModelDoc2")
     drawing = _early_bound(draw, "IDrawingDoc")
-    view = _early_bound(back, "IView")
-    expected_mm = HEX_H / 2.0 - COEFFICIENT_TOP_Y
-    plate_point = ((RIB_REACH + PLATE_W) / 2.0, COEFFICIENT_TOP_Y, PLATE_Z_MINUS)
-
-    def references() -> tuple[Any, Any]:
-        vertex, xyz = _theoretical_knife_vertex_in_view(adapter, view)
-        plate = scan_view_edges(view, label=label).exact_line_through(
-            plate_point, label="VIEW F coefficient top end edge",
+    material = property_link("Material")
+    checks = []
+    for sheet_name in SHEET_NAMES:
+        if drawing.ActivateSheet(sheet_name) is not True:
+            raise RuntimeError(f"material fit: cannot activate {sheet_name!r}")
+        rebuild_drawing(adapter, label=f"{sheet_name} title-block material fit")
+        sheet = _early_bound(drawing.GetCurrentSheet(), "ISheet")
+        sheet_view = _early_bound(drawing.GetFirstView(), "IView")
+        found = []
+        note = sheet_view.GetFirstNote2()
+        while note is not None:
+            note = _early_bound(note, "INote")
+            if source_property_expression(str(note.PropertyLinkedText)) == material:
+                found.append(note)
+            note = note.GetNext()
+        if len(found) != 1:
+            raise RuntimeError(f"material fit: {sheet_name!r} has {len(found)} Material notes")
+        check = _fit_title_note(
+            adapter, draw, sheet, found[0],
+            label=f"{PART_STEM} {sheet_name} Material", minimum=MATERIAL_NOTE_FLOOR_M,
         )
-        projected = model_points_in_view(
-            adapter, view, (xyz, _metres(plate_point)), label=label,
-        )
-        if tuple(view.ScaleRatio) != (1.0, 1.0) or not math.isclose(
-            projected[0][1] - projected[1][1], expected_mm / 1000.0,
-            rel_tol=0.0, abs_tol=1e-8,
-        ):
-            raise RuntimeError(f"{label}: VIEW F does not project the actual sharp above plate top")
-        return vertex, plate.edge
+        checks.append((sheet_name, check))
 
-    vertex, plate = references()
-    if drawing.ActivateView(view_name(adapter, view)) is not True:
-        raise RuntimeError(f"{label}: cannot activate VIEW F")
-    draw.ClearSelection2(True)
-    manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
-    selection = _early_bound(manager.CreateSelectData(), "ISelectData")
-    selection.View = view
-    try:
-        for index, (entity, interface) in enumerate(((vertex, "ISketchPoint"), (plate, "IEntity"))):
-            if (
-                _early_bound(entity, interface).Select4(index > 0, selection) is not True
-                or manager.GetSelectedObjectCount2(-1) != index + 1
-            ):
-                raise RuntimeError(f"{label}: native {interface} selection failed")
-        raw_dimension = draw.AddVerticalDimension2(*KNIFE_HEIGHT_LOCATION_XY, 0.0)
-    finally:
-        draw.ClearSelection2(True)
-    if raw_dimension is None:
-        raise RuntimeError(f"{label}: native vertical dimension was not created")
-    display = _early_bound(raw_dimension, "IDisplayDimension")
-    annotation = _early_bound(display.GetAnnotation(), "IAnnotation")
+    def settled() -> None:
+        for sheet_name, check in checks:
+            if drawing.ActivateSheet(sheet_name) is not True:
+                raise RuntimeError(f"material fit: cannot activate {sheet_name!r}")
+            check()
 
-    def check_height() -> None:
-        if drawing.ActivateSheet(SHEET_NAMES[1]) is not True:
-            raise RuntimeError(f"{label}: cannot activate its native owner sheet")
-        vertex, plate = references()
-        measured = assert_dimension_measures(
-            adapter, display, expected_mm=expected_mm, label=label,
-            entities=(vertex, plate), entity_types=("SKETCHPOINT", "EDGE"),
-        )
-        count = view.GetAnnotationCount()
-        owned = view.GetAnnotations()
-        if (
-            type(count) is not int or not isinstance(owned, (tuple, list)) or len(owned) != count
-            or sum(adapter.swApp.IsSame(item, annotation) == 1 for item in owned) != 1
-            or annotation.OwnerType != 0 or annotation.Visible != 1
-            or adapter.swApp.IsSame(_early_bound(annotation.Owner, "IView"), view) != 1
-        ):
-            raise RuntimeError(f"{label}: native dimension is not visible and owned by VIEW F")
-        native = _early_bound(display.GetDimension2(0), "IDimension")
-        tolerance = _early_bound(native.Tolerance, "IDimensionTolerance")
-        places = display.GetPrimaryPrecision2()
-        if places == -2:
-            extension = _early_bound(draw.Extension, "IModelDocExtension")
-            places = extension.GetUserPreferenceInteger(24, 206)
-        if places != 2 or tolerance.Type != 0:
-            raise RuntimeError(f"{label}: lost ordinary two-place title-block control")
-        _telemetry.success(f"{label}: native sharp/face-attached {measured:.6f} mm at .XX")
-
-    check_height()
-    return check_height
+    return settled
 
 
 def _knife_detail(adapter: Any, back: Any) -> Any:
@@ -662,12 +1150,32 @@ def _shorten_radii(
         raise RuntimeError(f"{label}: radii to shorten missing: {missing}")
 
 
+def _land_milled_corner_leader(adapter: Any, annotations: list[Any]) -> None:
+    """Carry the 12X R.13's leader onto the corner it measures.
+
+    The web-to-boss corner is a short arc (the side arc leaves the boss 20°
+    off its tangent), and the text stands below and left of it, off the arc:
+    SolidWorks ends a radial leader at the circle point facing its text, in
+    air.  ``ArcExtensionLineOrOppositeSide`` True draws the arc's extension
+    out to that point (draw_ch_channel_lever._land_root_corner_leader)."""
+    found = [a for a in annotations if dimension_name(adapter, a) == "MilledCornerRadius"]
+    if len(found) != 1:
+        raise RuntimeError(f"expected one MilledCornerRadius dimension, found {len(found)}")
+    display = _early_bound(found[0].GetSpecificAnnotation(), "IDisplayDimension")
+    if bool(display.Diametric):
+        raise RuntimeError("the imported milled corner radius is not radial")
+    display.ArcExtensionLineOrOppositeSide = True
+    if not bool(display.ArcExtensionLineOrOppositeSide):
+        raise RuntimeError("MilledCornerRadius refused its arc extension line")
+
+
 def _apply_callouts(adapter: Any, annotations: list[Any], *, label: str) -> None:
-    """Write the notes module's callout text under the value of each
-    dimension this sheet kept."""
+    """Write the callout text (the notes module's, detail E's flags naming
+    sheet 2) under, or above, the value of each dimension this sheet kept."""
     present = {dimension_name(adapter, annotation) for annotation in annotations}
-    wanted = {name: text for name, text in DIMENSION_CALLOUTS_BELOW.items() if name in present}
-    set_dimension_callouts(adapter, annotations, wanted, location="below")
+    for location, callouts in (("below", CALLOUTS_BELOW), ("above", DIMENSION_CALLOUTS_ABOVE)):
+        wanted = {name: text for name, text in callouts.items() if name in present}
+        set_dimension_callouts(adapter, annotations, wanted, location=location)
     _telemetry.info(f"{label}: callouts on {sorted(present)}")
 
 
@@ -787,8 +1295,12 @@ def _assert_spring_row_locators(adapter: Any, annotations: list[Any]) -> None:
             raise RuntimeError(f"{name} prefix {prefix!r} is not {wanted!r}")
 
 
-# Datum A's box sits above the actual ridge round in Detail D.
-RIDGE_DATUM_RISE = 0.001
+# Datum A's box stands on the ridge round's radius in Detail D (SolidWorks
+# keeps a datum tag on its edge's normal: farm r15 moved a box requested
+# beside the ridge back over the vertex), its foot above the insert shank's
+# top edge, 5.56 from the axis behind the stub (.42, 4.2 sheet mm, over the
+# ridge).
+RIDGE_DATUM_RISE = 0.0055
 
 
 def _ridge_datum(adapter: Any, detail: Any) -> Any:
@@ -1717,14 +2229,14 @@ FRONT_KEEP = {
     "EdgeRibFrontArcR": (0.1948, 0.2120),
     "RibReach": (0.2443, 0.254),
     "MiddleRibCounterAngle": (0.216, 0.2378),
+    # The R.60 crest above datum C (the hidden PlateTopReference): its
+    # witnesses run right from the crest and the plate's free end, its .XX
+    # text right of the boss-top .24's, clear of the isometric.
+    "CrestAboveC": (0.305, 0.250),
 }
 # The native boss-top span is ANCHOR_H/2 - COEFFICIENT_TOP_Y (6.025 mm).
 # Its ordinary .XX text is above the profile and right of RibReach's callout.
 BOSS_FACE_LOCATION_XY = (0.284, 0.250)
-# VIEW F's right-hand column is outside the boss's actual X400.0875 mm end.
-# The native knife-vertex span is HEX_H/2 - COEFFICIENT_TOP_Y (1.634 mm).
-# Its ordinary .XX text stays in the right/below lane; native ink needs review.
-KNIFE_HEIGHT_LOCATION_XY = (0.4035, 0.128)
 # Detail D at 10:1: the complete envelope fills a 120 mm crop on sheet 2.
 # The ridge pair shares one line above the crop, with each whole callout
 # outside its own model-side span. Back reverses X: RidgeFromLeft prints
@@ -1733,23 +2245,23 @@ KNIFE_HEIGHT_LOCATION_XY = (0.4035, 0.128)
 # R.004 MAX stands right of the X155.4 mm witness, with a shallow arrow
 # clear of A. Only the two ridge-side witnesses get a local gap above A.
 DETAIL_KEEP = {
-    "HexWidth": (0.203, 0.083),
-    "HexHeight": (0.0342, DETAIL_CENTER[1]),
+    "HexWidth": (0.2060, 0.083),
+    "HexHeight": (0.0328, DETAIL_CENTER[1]),
     # Each two-row block (value, SEE NOTE 1) keeps the pair's shared line at
     # y 0.240, where the three- and four-row blocks hung it.
-    "RidgeFromLeft": (0.201, 0.2456),
-    "RidgeFromRight": (0.044, 0.2456),
-    # 120 deg about the shoulder (74.5999, 175.6701) mm at the same 18.57 mm
+    "RidgeFromLeft": (0.2040, 0.2456),
+    "RidgeFromRight": (0.0470, 0.2456),
+    # 120 deg about the shoulder (77.5999, 175.6701) mm at the same 18.57 mm
     # radius. At 153.6 deg (58, 184) the offset connector landed by the lower
     # arrow (58.3, 166.7) and crossed its own arc up to the shelf above
     # (machinist review 41bbeec): seeded nearer the upper end, it lands on
     # the arc's upper part, below and right of the shelf, outside the arc.
-    "FlankToSide": (0.0653, 0.1918),
+    "FlankToSide": (0.0683, 0.1918),
     # The lower corner's arc and shelf mirror the upper pair's about the
     # side faces' midpoint (Y150 mm): its one-row text below the height's
     # Y98.66 witness.
-    "LowerFlankToSide": (0.0653, 0.1082),
-    "KnifeRidgeRadius": (0.186, 0.219),
+    "LowerFlankToSide": (0.0683, 0.1082),
+    "KnifeRidgeRadius": (0.1890, 0.221),
 }
 # Keep the native arc radius. R3's low shelf routed through the final SEAT T.
 # Above the height's Y201.3401 witness, the two-row block stays left of the
@@ -1757,7 +2269,9 @@ DETAIL_KEEP = {
 # verify the unchanged arc's connector and the complete text in the PDF.
 FLANK_TEXT_XY = (0.04365, 0.211)
 LOWER_FLANK_TEXT_XY = (0.04365, 0.089)
-RIDGE_WITNESS_GAP = 0.010
+# Datum A's box tops out 12.2 mm above the ridge vertex; at 10 mm the shared
+# ridge witness entered the box and touched its letter (farm r17e review).
+RIDGE_WITNESS_GAP = 0.0135
 TOP_KEEP = {
     # The model width is authored at the plan's middle Z. Its native
     # witnesses therefore start at Y130 mm, not at the end face: R7 crossed
@@ -1771,6 +2285,13 @@ TOP_KEEP = {
     # The boss's diameter names the web arcs' ends under its value; its
     # four lines stand left of its leader, above the anchor tap's callout.
     "AnchorOuterDia": (0.145, 0.168),
+    # The local corner limit, on the web-to-boss corner (owner rulings
+    # 2026-12-02, Q28 A and Q28b A): one row below and left of the corner,
+    # its right end left of the boss X location's extension line (x 0.1972),
+    # so the leader rises at about 70 deg through the fillet's centre onto
+    # the arc (farm r13: from (0.175, 0.118) it ran up that extension line
+    # and its shelf touched the 3.00; its reason rows read as rationale).
+    "MilledCornerRadius": (0.184, 0.111),
     # Plan geometry: the cylinder band x 0.2286..0.2417, the -Z plate end at
     # y 0.1713 with its stub to 0.1821, the +Z end at 0.0919, the summation
     # web's arcs from the boss (x 0.2021) to the cylinder ends.
@@ -1788,8 +2309,10 @@ TOP_KEEP = {
     # Left of the -Z stub. Native text spanned x 213.0267..233.9732 mm
     # against the stub's x 232.2987 mm outline; move its anchor 5 mm left
     # to target 3.3 mm box clearance. Both stubs are one prism, so the length
-    # remains the hidden KnifeStubReference's, along its -X side.
-    "KnifeStubLength": (0.2185, _top_xy(0.0, -PLATE_Z_MINUS)[1] + 0.0054),
+    # remains the hidden KnifeStubReference's, along its -X side. The ROOT
+    # R.13 MAX row under it is wider: the stub's outline and centreline
+    # struck its MAX (farm r17b machinist review), so 8 mm further left.
+    "KnifeStubLength": (0.2105, _top_xy(0.0, -PLATE_Z_MINUS)[1] + 0.0054),
     # One model-owned 3X thickness sizes all three ribs, above its span.
     # R2's native text hangs LEFT of this anchor: x 191.1396..209.5 mm
     # crossed the boss-X witness at x 197.2187. Move the complete native
@@ -1833,6 +2356,14 @@ BACK_KEEP = {
     "ReceiverX0": (BACK_CENTER[0] - 0.005, BACK_CENTER[1] + 0.0315),
     "ReceiverX1": (BACK_CENTER[0] - 0.095, BACK_CENTER[1] + 0.0245),
     "ReceiverY0": (BACK_CENTER[0] - 0.082, BACK_CENTER[1] + 0.0085),
+    # Above the rib, right of the slot and below the (1.120) station's line,
+    # 18 mm right of and 14.5 mm above the projected sharp (farm r17 sheet).
+    "RidgeFromWall": (BACK_CENTER[0] - 0.003, BACK_CENTER[1] + 0.020),
+    # The ridge's .064 above C (span 1.634 mm) in the right-hand column,
+    # outside the boss's actual X400.0875 mm end: the four-character value
+    # row right of its line, its 2X count above, below the span (X403.5,
+    # Y128 mm, where the drawing-side .06 stood through farm r17k).
+    "RidgeAboveC": (BACK_CENTER[0] + 0.0685, BACK_CENTER[1] - 0.022),
 }
 # Keep the native blind-tap callout below the receiver; its only added row
 # identifies the bracket these holes fasten.
@@ -1840,9 +2371,9 @@ MOUNTING_CALLOUT_XY = (BACK_CENTER[0] + 0.025, BACK_CENTER[1] - 0.035)
 # Keep the caption below the complete receiver callout; native regeneration
 # must check its clearance after any wording change.
 BACK_VIEW_NOTE_XY = (BACK_CENTER[0] - 0.075, BACK_CENTER[1] - 0.066)
-# Detail D's one numbered note, in the open band under its label, left of
-# the title block (its top-left corner).
-NOTES_XY = (0.016, 0.040)
+# The two numbered notes, in the open band under detail D's label, left of
+# the title block (their top-left corner): seven lines down to about 0.020, under the SCALE line.
+NOTES_XY = (0.016, 0.053)
 # Sheet 1's plan names sheet 2's view: a letter arrow onto the -Z end, the
 # face VIEW F looks at (fr_rocker_arm_support's VIEW B arrow).  Its tip is
 # on the receiver rib's outer edge at model x 21.4 (sheet x 0.246), between
@@ -2024,7 +2555,10 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (top, iso):
         _hidden_lines_removed_without_greyed_pass(view)
 
-    front_annotations = curate_view_dimensions(
+    # The hidden PlateTopReference owns VIEW G's crest above C: the
+    # hidden-owner curate shows it in this view, as the plan's shows the
+    # cylinder reference.
+    front_annotations = curate_hidden_dimensions(
         adapter,
         front,
         keep=FRONT_KEEP,
@@ -2057,6 +2591,7 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, top_annotations, ("SummationArcRadius",), label="top"
     )
     _shorten_radii(adapter, top_annotations, ("SummationArcRadius",), label="top")
+    _land_milled_corner_leader(adapter, top_annotations)
     _apply_callouts(
         adapter, [*front_annotations, *top_annotations], label="lever geometry",
     )
@@ -2103,12 +2638,14 @@ def build(adapter: Any) -> dict[str, str]:
     )
     # Use the compact 2.5 mm finish body inside the lower pocket (between the
     # 76.20 witness, 76.20/39.85 line, and plate), clear of the 5.08 arrow and stub.
+    # Its text ends 1.2 mm outside detail E's boundary circle (farm r17p: at
+    # x 0.216 the circle struck the 63, rule 14).
     add_surface_finish(
         adapter,
         top,
         edge_entity=finish_ridge.edge,
         leader_attach_xy=_top_xy(ridge_x, -stub_mid_plus),
-        symbol_xy=(0.216, 0.084),
+        symbol_xy=(0.2115, 0.084),
         control=surface_finish_by_key(SURFACE_FINISHES, "knife_edge_ridge"),
         label="knife-edge ridge finish",
         char_height=0.0025,
@@ -2267,6 +2804,32 @@ def build(adapter: Any) -> dict[str, str]:
     _add_view_arrow(adapter, top, BACK_VIEW_LETTER, VIEW_F_ARROW)
     _add_view_arrow(adapter, top, FRONT_VIEW_LETTER, VIEW_G_ARROW)
     add_property_linked_note(adapter, "Front View Note", *FRONT_VIEW_NOTE_XY)
+    # Detail E: the +Z knife-insert slot and shank from the plan, sized by
+    # the hidden slot reference shown only while the detail is made.
+    with part_sketches_shown(
+        adapter, source_model, SLOT_SKETCHES, label="knife slot reference", base_view=top,
+    ):
+        slot_detail = _detail_view(
+            adapter,
+            top,
+            centre_mm=(0.0, KNIFE_SHANK_TOP_Y, SLOT_DETAIL_CENTRE_Z),
+            radius_m=SLOT_DETAIL_RADIUS_M,
+            at_xy=SLOT_DETAIL_CENTER,
+            scale=SLOT_DETAIL_SCALE,
+            letter=SLOT_DETAIL_LETTER,
+            label_xy=SLOT_DETAIL_LABEL_XY,
+            letter_offset=SLOT_DETAIL_LETTER_OFFSET,
+            label="knife slot detail",
+        )
+        _hidden_lines_removed_without_greyed_pass(slot_detail)
+        slot_annotations = curate_hidden_dimensions(
+            adapter,
+            slot_detail,
+            keep=SLOT_KEEP,
+            view_label="knife slot detail",
+            dimensions_by_feature=DIMENSIONS_BY_FEATURE,
+        )
+    _apply_callouts(adapter, slot_annotations, label="knife slot detail")
 
     # The isometric's view label, under the iso.
     add_property_linked_note(adapter, "Isometric View Note", 0.330, 0.205)
@@ -2326,19 +2889,26 @@ def build(adapter: Any) -> dict[str, str]:
         mounting_callout, BRACKET_TAP_PRECISION, label="two blind bracket mounting taps"
     )
     _dress_bracket_depth_callout(mounting_callout)
-    back_annotations = curate_hidden_dimensions(
-        adapter,
-        back,
-        keep=BACK_KEEP,
-        view_label="bracket receiver",
-        dimensions_by_feature=DIMENSIONS_BY_FEATURE,
-    )
+    # The wall reference is hidden in the saved part; show it only while
+    # curating VIEW F's dimensions.
+    with part_sketches_shown(
+        adapter, source_model, WALL_SKETCHES, label="knife wall reference", base_view=back,
+    ):
+        back_annotations = curate_hidden_dimensions(
+            adapter,
+            back,
+            keep=BACK_KEEP,
+            view_label="bracket receiver",
+            dimensions_by_feature=DIMENSIONS_BY_FEATURE,
+        )
     check_plate_thickness = _plate_thickness_check(adapter, back, back_annotations)
     _apply_callouts(adapter, back_annotations, label="bracket receiver")
     _receiver_axis_centerline(adapter, back)
-    check_knife_height = _knife_height_location_check(adapter, back)
     # Keep the removed-view identity below the actual end profile.
     add_property_linked_note(adapter, "Back View Note", *BACK_VIEW_NOTE_XY)
+    check_material = _fit_material_notes(adapter)
+    if not drawing.ActivateSheet(SHEET_NAMES[1]):
+        raise RuntimeError("failed to reactivate bracket receiver sheet")
     add_property_linked_note(adapter, "Manufacturing Notes", *NOTES_XY)
     # The existing sheet-2 pictorial now shows the continuous backing from
     # below, through the part's persisted and natively read-back octant view.
@@ -2359,6 +2929,7 @@ def build(adapter: Any) -> dict[str, str]:
             (SHEET_NAMES[0], "VIEW G", front, FRONT_KEEP),
             (SHEET_NAMES[0], "top", top, TOP_KEEP),
             (SHEET_NAMES[0], "geometry isometric", iso, ()),
+            (SHEET_NAMES[0], "knife slot detail E", slot_detail, SLOT_KEEP),
             (SHEET_NAMES[1], "knife detail D", detail, DETAIL_KEEP),
             (SHEET_NAMES[1], "VIEW F", back, BACK_KEEP),
             (SHEET_NAMES[1], "receiver isometric", receiver_iso, ()),
@@ -2378,7 +2949,7 @@ def build(adapter: Any) -> dict[str, str]:
         # Recheck after the final rebuild, before either drawing or PDF is saved.
         settled_checks=(
             check_thread_annotations, check_plate_thickness, check_dimension_ownership,
-            check_boss_faces, check_knife_height,
+            check_boss_faces, check_material,
         ),
     )
 

@@ -15,25 +15,20 @@ from functools import cached_property
 from itertools import product
 import math
 
-from _printed_tolerance import printed_deviations
 import magnifying_bracket_joint_layout as joint
+import sm_summing_lever_cut_spec as cut
 import sm_summing_lever_spec as spec
 
 Point = tuple[float, float]
 
-# PlateProfile.PlateTopY independently drives CoefficientTopY. Nominal centring
-# does not halve the shop's face-location allowance: the printed ridge-to-top
-# dimension and knife vertex height still locate the actual face.
-# The sheet locates the top .06 (.XX) below the knife ridge, which stands half
-# the .404 (.XXX) vertex height above the axis. Charge that chain's excursion.
-_RIDGE = tuple(
-    d / 2.0
-    for d in printed_deviations(spec.HEX_H, spec.KNIFE_ENVELOPE_PLACES, unit=spec.UNIT)
+# PlateProfile.PlateTopY independently drives CoefficientTopY. VIEW G's R.60
+# rib crest less its .46 above datum C locates the plate's top from the pivot
+# axis at the .XX row (sm_summing_lever_cut_spec.PLATE_TOP_Y_LIMITS). Charge
+# its excursion.
+PLATE_TOP_Y_ALLOWANCE = max(
+    cut.PLATE_TOP_Y_LIMITS[1] - spec.COEFFICIENT_TOP_Y,
+    spec.COEFFICIENT_TOP_Y - cut.PLATE_TOP_Y_LIMITS[0],
 )
-_RIDGE_TO_TOP = printed_deviations(
-    spec.HEX_H / 2.0 - spec.COEFFICIENT_TOP_Y, 2, unit=spec.UNIT
-)
-PLATE_TOP_Y_ALLOWANCE = max(_RIDGE_TO_TOP[1] - _RIDGE[0], _RIDGE[1] - _RIDGE_TO_TOP[0])
 
 
 @dataclass(frozen=True)

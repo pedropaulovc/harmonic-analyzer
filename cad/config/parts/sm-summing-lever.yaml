@@ -1,29 +1,28 @@
 sm-summing-lever:
   number: MHA-SM-03
-  # Delegated ruling 2026-11-17 (#1611 option A,
-  # https://github.com/pedropaulovc/harmonic-analyzer/issues/1611#issuecomment-6970973084),
-  # for the owner's after-the-fact review on
-  # https://github.com/pedropaulovc/harmonic-analyzer/issues/2144. Precedent:
-  # owner ruling 2026-11-10, #2334 B1 (a soft lever knife in the harder
-  # 28-32 HRC 4140 HT MHA-SM-02 seat). The knife edges stay integral and are
-  # named as machined, not hardened. Gray iron, the original's cast-iron lever,
-  # replaces the ferrous_noncritical family; its low-carbon-steel alternative is
-  # softer still. Test bar C: the lever is cut from 1-1/2 in continuous-cast bar
-  # (e.g. Dura-Bar G2), and A48 assigns bar C to 1.01-2.00 in sections.
-  material: GRAY IRON, ASTM A48 CLASS 40C
-  material_specification: GRAY IRON, ASTM A48 CLASS 40C
-  # The Finish cell holds two lines (~44 capitals each); the knife condition
-  # rides the masking clause so the statement fits (machinist review of farm
-  # run 20261118T064843854Z-76ae9b13e9cf: three lines overran the cell).
+  # Owner ruling 2026-12-02 (Pedro), Q29 P: "regardless of manufacture
+  # choice the knife stubs need to be hardened or made from prehardened
+  # steel" (retires the integral iron knife of the 2026-11-17 delegated
+  # ruling, #1611 option A). Each knife is an insert machined from the owned
+  # .500 x 4.000 heat-treated 4140 bar (stock-bought.toml), as hard as the
+  # 28-32 HRC 4140 HT MHA-SM-02 seat, bonded with LOCTITE 638 into a slot
+  # milled from the top at each end of the iron body; one part number, two
+  # materials, as MHA-PN-02 (coordinator, per owner preference Q23). Gray
+  # iron, the original's cast-iron lever: the body is cut from 1-1/2 in
+  # continuous-cast bar (Dura-Bar G2, owner ruling Q27 A), and A48 assigns
+  # test bar C to 1.01-2.00 in sections.
+  material: "BODY: GRAY IRON A48 CL 40C; INSERTS: 4140 HT"
+  material_specification: "BODY: GRAY IRON, ASTM A48 CLASS 40C; 2X KNIFE INSERT: 4140 HT"
+  # The Finish cell holds two lines (~44 capitals each); machinist review of
+  # farm run 20261118T064843854Z-76ae9b13e9cf: three lines overran the cell.
   # RAL 6005, the frame sheets' green (#2394, PR #3170): owner ruling
   # 2026-11-21 (Pedro), #3179: "Summing base MHA-SM-03 green enamel: RAL 6005,
-  # same as the frame (#3179)." "MASK THREADS" for "MASK TAPPED HOLES" keeps
-  # the statement on the cell's two lines with the RAL number.
-  finish: RAL 6005 ENAMEL; MASK THREADS, KNIFE EDGES (AS MACHINED, NOT HARDENED); OIL BARE FACES
+  # same as the frame (#3179)." The bare steel inserts are masked and oiled.
+  finish: RAL 6005 ENAMEL; MASK THREADS AND KNIFE INSERTS; OIL BARE FACES
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "machined from solid stock"
+  process: "iron body machined from solid bar; 2x 4140 HT knife inserts machined from bar and bonded into slots (LOCTITE 638)"
   # #2129: uniform coefficient slab X0..1.75, Y-.138..+.138 (.276 thick) and
   # the .276 counter web, both centred on the pivot/knife axis. #1038 (owner
   # ruling 2026-11-11, question 4): Z-3.25..+3.00, the front end .25 longer so
@@ -32,14 +31,15 @@ sm-summing-lever:
   # blends into both coefficient faces at X1.41. The title block owns the
   # R.040 MAX ceiling; bounded native profile-blend and rib inner-cap-root guards
   # against plate, cylinder and counter web remain. Four longitudinal plate/web
-  # cylinder families, the boss/crease and side-arc web families and the knife-stub roots
+  # cylinder families and the boss/crease and side-arc web families
   # join every remaining inside corner without tangent propagation.
-  # No R.040 blend reaches the receiver entry caps; the knife seat clears the stub roots.
+  # No R.040 blend reaches the receiver entry caps. The knife stubs are the
+  # inserts' hex ends, sharp at the end face (no stub-root blend).
   # Spring seats rise .038 (0.96 mm) with the plate top; the spring pattern
   # is Ø.010 (#2326).
   # The .354 receiver extends inward only; entry face and axes stay fixed.
   # Pad/ledge and sharp-junction (former RV-02) exceptions are eliminated.
-  # Native drawing contains six views on two sheets, reduced from nine views.
+  # Native drawing contains seven views on two sheets (detail E: the knife-insert slot).
   # Native underside/swept-clearance and measured installed balance remain open.
   machinist_exceptions:
     - id: "RV-01"

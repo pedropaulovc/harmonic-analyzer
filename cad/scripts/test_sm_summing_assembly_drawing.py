@@ -240,6 +240,7 @@ def test_setting_table_carries_the_settings_no_visible_dimension_does() -> None:
         notes.SEAT_ROW,
         notes.ROCK_ROW,
         notes.LEVEL_ROW,
+        notes.END_GAP_ROW,
     ]
     band = f"±{notes._length(notes.BRACKET_STATION_TOL_MM, 3)}"
     assert band == "±.005"
@@ -279,8 +280,37 @@ def test_setting_table_carries_the_settings_no_visible_dimension_does() -> None:
     level = next(c for c in notes.ASSEMBLY_CHECKS if c.startswith("4. "))
     assert notes.setting_row(notes.LEVEL_ROW) in level
     assert not any(notes.LEVEL_CRITERION in n for n in notes.ASSEMBLED_NOTES)
+    # The end-gap pin (owner ruling 2026-12-04, Q63 a): step 6J sets it and
+    # check 6 accepts it, both citing the row.
+    pin = notes._length(notes.END_GAP_PIN_MM, 3)
+    assert rows[notes.END_GAP_ROW]["SET TO / ACCEPT"] == f"A {pin} PIN ENTERS"
+    assert pin in step("6J. ") and notes.setting_row(notes.END_GAP_ROW) in step("6J. ")
+    end_gap = next(c for c in notes.ASSEMBLY_CHECKS if c.startswith("6. "))
+    assert pin in end_gap and notes.setting_row(notes.END_GAP_ROW) in end_gap
     with pytest.raises(KeyError):
         notes.setting_row("9")
+
+
+def test_end_gap_pin_keeps_each_insert_root_blend_off_its_mount() -> None:
+    """Owner ruling 2026-12-04 (Q63 a): the stub roots print R.13 MAX at the
+    lever's end faces, where the insert shanks end, as in Q29 a; the pin of
+    that radius enters both end gaps at once even with the lever body and
+    both mounts at their long limits, and a gap it enters clears the blend."""
+    import fr_top_frame_spec as top_frame
+    import sm_knife_mount_spec as mount
+    import sm_summing_lever_cut_spec as cut
+    import sm_summing_lever_notes as lever_notes
+
+    assert notes.END_GAP_PIN_MM == pytest.approx(lever_notes.KNIFE_STUB_ROOT_R_MAX)
+    # The shank ends flush with the body's end face, so the root is there.
+    for end_z, _slot_end, shank_end in cut.KNIFE_SLOT_ENDS:
+        assert abs(shank_end - end_z) == pytest.approx(cut.KNIFE_SHANK_L)
+    spacing = top_frame.STUD_Z_REAR - top_frame.STUD_Z_FRONT
+    nominal = spacing - sm_summing_lever_spec.PLATE_L - mount.SUPPORT_Z_THICK
+    assert nominal / 2.0 / 25.4 == pytest.approx(0.1525, abs=5e-4)
+    body_tol = float(_config.title_block("linear_2pl", unit="in")["value_in"]) * 25.4
+    worst = nominal - body_tol - mount.BLOCK_SIZE_TOL
+    assert worst >= 2.0 * notes.END_GAP_PIN_MM
 
 
 def test_setting_table_fits_the_top_border() -> None:
@@ -476,7 +506,7 @@ def test_steps_name_the_front_and_rear_mounts_by_what_the_fitter_sees() -> None:
     assert "NEARER THE GOOSENECK HUB IS THE REAR MOUNT" in step5
     assert top_frame.STUD_Z_REAR - SUMMING_Z < SUMMING_Z - top_frame.STUD_Z_FRONT
     (step6b,) = [line for line in notes.ASSEMBLY_STEPS if line.startswith("6B. ")]
-    assert "DATUM B END OF MHA-SM-03 (THE REAR TRUNNION)" in step6b
+    assert "DATUM B END OF MHA-SM-03 (THE REAR TRUNNION; DATUM B ON MHA-SM-03 SHEET 1)" in step6b
     # Datum B is the lever's +Z body end, the side of the rear hanger hole.
     assert sm_summing_lever_spec.PLATE_Z_PLUS > 0
     assert top_frame.STUD_Z_REAR > SUMMING_Z > top_frame.STUD_Z_FRONT

@@ -43,8 +43,10 @@ its first-root position; no second general note restates that location.
      Period mitigation: the tip gears were a harder yellow metal.
   2. **`sm-summing-lever` knife edge:** the sharp top-vertex ridge of a hex trunnion that protrudes
      **21.717 mm unsupported** past each end of a casting-shaped organic lever. Delicate (nicks/rounds)
-     *and* fixturing-hostile from bar. Per §6 the edge should be a **separate hardened tool-steel
-     insert**, not this parent, which also removes it from this part's machining hazard.
+     *and* fixturing-hostile from bar. As §6 asks, the edge is a **separate insert** (owner ruling
+     2026-12-02): machined from pre-hardened 4140 HT bar, as hard as the MHA-SM-02 seat, and bonded
+     into a slot milled from the top at each end of the iron body, which removes it from the body's
+     machining hazard.
   3. **The bonded cone tip** (owner decision C1 keyed, 2026-11-09, PR #1992): T024 bonded with LOCTITE 638
      on round land 2 one .019 feeler setting off T030 (0.37 to 0.52 mm stack float); T018 and T012 bonded on the
      MHA-DT-37 spigot, whose end is bonded in the reamed Ø.0615 × .20 in socket in MHA-DT-04's end; land 2
@@ -416,8 +418,8 @@ stack/design checks, not a strength or native-geometry certificate.
 against `RECEIVER_PILOT_WALL_MIN`, using the actual tangent profile, printed
 shape/plate limits, correlated actual-top/free-edge positions, and the printed
 pilot radius plus drill wander. The independent native **PlateTopY** dimension
-takes **±0.4243 mm**, the larger printed excursion of the sheet's knife-ridge
-(**.404**, `.XXX`) to coefficient-top (**.06**, `.XX`) chain. **ReceiverY0**
+takes **±0.564 mm**, the larger printed excursion of VIEW G's **R.60** rib
+crest less its **.46** above datum C (both ±.01 in). **ReceiverY0**
 remains **±.002 in (0.0508 mm) from the actual top**, so top/axis motion stays
 correlated; the independent thickness takes its printed **.28 ±.01 in** limits
 (−0.142/+0.366 mm about 7.00). The boundary test constructs
@@ -431,10 +433,10 @@ Wizard pilot and cosmetic threads; it does not establish all finished-hole
 wall thicknesses.
 
 Native backing verification emits one `part.receiver_plate_backing` child span
-with `receivers`/`boundaries` counts; knife-height dimension insertion emits one
-`drawing.knife_height_location` child span with `dimensions`/`references` counts.
-These operation-level spans add no per-witness spans or COM reads; the returned
-settled-height check and all geometry/acceptance checks remain unchanged.
+with `receivers`/`boundaries` counts. This operation-level span adds no
+per-witness spans or COM reads. The knife ridge's height above datum C is a
+model-owned dimension of the lever's hidden `KnifeWallReference` sketch,
+imported into VIEW F like the other knife locations.
 
 Owner issue **#2129** centers both the coefficient plate and the separate
 counter-arm web on **Y=0**, each **7.00 mm** thick with faces at
@@ -455,11 +457,12 @@ attachments are the boss upper rim and the actual +Z coefficient-top edge,
 with projected +Y checked before annotation and attachment/value rechecked
 after settling. The **19.05 mm** boss length remains; the counter web is
 **7.00 mm** thick and shares both coefficient-plate faces at **Y=±3.50 mm**.
-The boss, web and coefficient plate all share Y=0, but the drawing retains
-the real-face location instead of dimensioning from an intangible midplane.
-VIEW F's theoretical knife vertex-to-top location is
-**HEX_H/2 − COEFFICIENT_TOP_Y = 1.634 mm**, printed **.06**;
-both locations remain associative native dimensions, not typed values.
+The boss, web and coefficient plate all share Y=0: VIEW G prints the R.60
+rib crest **.46** above datum C (**11.74 mm**, `.XX`), tying C to the
+cylinder's axis, and VIEW F each seated knife ridge **2X .064** above datum C
+(**HEX_H/2 − COEFFICIENT_TOP_Y = 1.634 mm**, `.XXX`), the insert's controlling
+height; each slot floor is made to its insert (note 2).
+Both locations remain associative native dimensions, not typed values.
 
 The source-neighbour intent is **X reach 35.814 mm (1.41 in) before the worst
 protruding anchor-shank footprint at X37.970 mm** (no jam nut, #2326), not a claim of axial separation. Charging the

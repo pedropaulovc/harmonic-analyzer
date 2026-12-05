@@ -168,14 +168,12 @@ def _witness_clearance(
 
 
 def _plate_top_y_limits() -> tuple[float, float]:
-    """The printed chain: the top .06 (.XX) below the knife ridge, which stands
-    half the .404 (.XXX) vertex height above the axis."""
-    xx, xxx = printed_band_mm(2, unit="in"), printed_band_mm(3, unit="in")
-    ridge = round(spec.HEX_H / spec.MM_PER_IN, 3) * spec.MM_PER_IN / 2.0
-    drop = round((spec.HEX_H / 2.0 - spec.COEFFICIENT_TOP_Y) / spec.MM_PER_IN, 2) * spec.MM_PER_IN
-    low = ridge - xxx / 2.0 - (drop + xx) - spec.COEFFICIENT_TOP_Y
-    high = ridge + xxx / 2.0 - (drop - xx) - spec.COEFFICIENT_TOP_Y
-    allowance = max(-low, high)
+    """Datum C from the pivot axis, from the sheet's own numbers: VIEW G's
+    R.60 rib crest less its .46 above C, both at the title block's .XX."""
+    xx = printed_band_mm(2, unit="in")
+    wrap, crest = 0.60 * spec.MM_PER_IN, 0.46 * spec.MM_PER_IN
+    low, high = wrap - xx - (crest + xx), wrap + xx - (crest - xx)
+    allowance = max(spec.COEFFICIENT_TOP_Y - low, high - spec.COEFFICIENT_TOP_Y)
     return spec.COEFFICIENT_TOP_Y - allowance, spec.COEFFICIENT_TOP_Y + allowance
 
 

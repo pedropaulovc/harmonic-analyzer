@@ -15,13 +15,25 @@ import math
 # side's millimetre .XX row); the lever's own plate band is
 # COEFFICIENT_T_DEVIATIONS.
 from magnifying_bracket_joint_layout import LINEAR_BAND as LINEAR_BAND
+from sm_summing_lever_cut_spec import (
+    KNIFE_INSERT_BAR_DIA,
+    KNIFE_RIDGES_IN_LINE,
+    KNIFE_SHANK_CLEARANCE,
+    KNIFE_SLOT_END_R_MAX,
+    MILLED_CORNER_COUNT,
+    RIDGE_ABOVE_C,
+    RIDGE_ABOVE_C_PLACES,
+)
 from sm_summing_lever_spec import COEFFICIENT_T, COEFFICIENT_T_DEVIATIONS, HOLE_SPEC
 
 # Marked-dimension contract. build_sm_summing_lever marks these.
 # Sizes every cast contour: coefficient plate, counter-web side radius,
 # positive rib profile, boss, and trunnion envelope/length/knife-edge radius.
 # The title block governs inside-corner R.040 MAX; modelled rib blends remain
-# native controls.
+# native controls. The twelve corners a 1/4 in cutter leaves print one local
+# limit on a web-to-boss corner (sm_summing_lever_cut_spec.MILLED_CORNER_R).
+# Detail E sizes the +Z knife-insert slot (both are one cut) from a hidden
+# reference sketch.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "PlateProfile": {"PlateWidth", "PlateThickness"},
     "CoefficientsPlate": {"PlateLength"},
@@ -29,6 +41,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "SummationAnchorProfile": {"AnchorOuterDia"},
     "SummationAnchor": {"AnchorHeight"},
     "SummationPlateProfile": {"SummationArcRadius"},
+    "WebBossCornerFillets": {"MilledCornerRadius"},
     "SummationPlate": {"WebThickness"},
     "EdgeRibFrontProfile": {"EdgeRibFrontArcR", "RibReach"},
     "EdgeRibFront": {"EdgeRibThickness"},
@@ -43,6 +56,14 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "FlankToSide",
         "LowerFlankToSide",
     },
+    "KnifeSlotReference": {"KnifeSlotLength", "KnifeShankLength", "KnifeSlotWidth"},
+    # VIEW F: each ridge from its slot's plate-side wall, the shank's bonded
+    # face (necessity N-03), and above datum C, the seated insert's
+    # controlling height (Codjiflo #4123 round 3); each floor is made to its insert.
+    "KnifeWallReference": {"RidgeFromWall", "RidgeAboveC"},
+    # VIEW G: the R.60 rib crest above datum C, the plate's tie to the
+    # cylinder (Codjiflo #4123 round 4).
+    "PlateTopReference": {"CrestAboveC"},
 }
 
 # Model-owned text the part writes onto its own dimensions (prefix compartment).
@@ -70,6 +91,13 @@ DIMENSION_PREFIXES: dict[tuple[str, str], str] = {
     ("KnifeEnvelopeReference", "LowerFlankToSide"): "2X PER STUB ",
     # A linear dimension across the plan's cylinder band prints no Ø itself.
     ("CylinderReference", "CylinderDia"): "<MOD-DIAM>",
+    # The local corner limit's count, on the one corner that carries it.
+    ("WebBossCornerFillets", "MilledCornerRadius"): f"{MILLED_CORNER_COUNT}X R",
+    # Detail E shows the +Z slot; the -Z one is the same cut.
+    ("KnifeSlotReference", "KnifeSlotLength"): "2X ",
+    ("KnifeSlotReference", "KnifeSlotWidth"): "2X ",
+    ("KnifeSlotReference", "KnifeShankLength"): "2X ",
+    ("KnifeWallReference", "RidgeFromWall"): "EACH STUB ",
 }
 
 # The pivot cylinder's diameter is sized in the plan, across the band its
@@ -95,19 +123,63 @@ BRACKET_NUMBER = "MHA-MG-01"  # mg-magnifying-bracket
 # RidgeFromLeft/RidgeFromRight, FlankToSide, and HexHeight hold the knife edge
 # for worst-case free rock (build_sm_summing_assembly.KNIFE_FREE_ROCK_WORST_DEG,
 # code review C09) and link note 1 once (rule 4). Detail D shows the knife
-# envelope, ridge round, and datum A at 10:1; both stubs share side planes
-# (build_sm_summing_lever._hex_knife), tying the +Z ridge to datum A within
-# sm_summing_lever_spec.KNIFE_STUB_RIDGE_OFFSET_MAX.
+# envelope, ridge round, and datum A at 10:1. Each stub is the hex end of an
+# insert (owner ruling 2026-12-02, Q29 P; its material is the title block's):
+# note 2 gives the insert's stock and square shank, each slot floor made to
+# its insert for VIEW F's 2X .064 above C (rule 4: one part made to its mate),
+# its bonded fit (drawing-guidelines rule 23: grade,
+# clearance, degrease, apply to the shank, how it is held while it cures and
+# for how long) and the two ridges' in-line check after the cure
+# (sm_summing_lever_spec.KNIFE_STUB_RIDGE_OFFSET_MAX), in four lines with note
+# 1 (rule 7). The ridge's place on the shank and the slot's sizes are views'.
 KNIFE_SEAT_NOTE = 1
 KNIFE_SEAT_NOTE_LINK = f"SEE NOTE {KNIFE_SEAT_NOTE}"
-DRAWING_NOTES = f"{KNIFE_SEAT_NOTE}. KNIFE-EDGE SEAT IN {KNIFE_MOUNT_NUMBER}"
+INSERT_NOTE = 2
+INSERT_NOTE_LINK = f"SEE NOTE {INSERT_NOTE}"
+SLOT_DETAIL_LETTER = "E"
+
+
+def _inch(mm: float, places: int) -> str:
+    """A printed inch value, ``.004`` / ``1.19``: no leading zero."""
+    text = f"{mm / 25.4:.{places}f}"
+    return text[1:] if text.startswith("0.") else text
+
+
+# Each insert's stub-to-shoulder root: the 1/4 in end mill's radius left
+# there, a local limit over the title block's R.040 MAX (the stub's sides
+# are .40 deep, past a smaller cutter's reach). Printed under the stub length.
+KNIFE_STUB_ROOT_R_MAX = 0.13 * 25.4
+
+_CLEARANCE = "-".join(_inch(value, 3) for value in KNIFE_SHANK_CLEARANCE)
+# Note 2 permits the built-up lever (export_features: construction).
+BUILT_UP_PERMISSION_NOTE = "\n".join(
+    (
+        f"{INSERT_NOTE}. 2X KNIFE INSERT, Ø{_inch(KNIFE_INSERT_BAR_DIA, 3)} BAR, SQUARE SHANK;"
+        " EACH SLOT FLOOR MADE TO ITS",
+        f"   INSERT FOR VIEW F 2X {_inch(RIDGE_ABOVE_C, RIDGE_ABOVE_C_PLACES)};"
+        f" SHANK {_CLEARANCE} UNDER SLOT; DEGREASE,",
+        "   LOCTITE 638 ON SHANK, CLAMP SEATED 24 H; RIDGES IN LINE"
+        f" {_inch(KNIFE_RIDGES_IN_LINE, 3)}.",
+    )
+)
+DRAWING_NOTES = "\n".join(
+    (f"{KNIFE_SEAT_NOTE}. KNIFE-EDGE SEAT IN {KNIFE_MOUNT_NUMBER}", BUILT_UP_PERMISSION_NOTE)
+)
 DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     "RidgeFromLeft": KNIFE_SEAT_NOTE_LINK,
     "RidgeFromRight": KNIFE_SEAT_NOTE_LINK,
     "FlankToSide": KNIFE_SEAT_NOTE_LINK,
     "HexHeight": KNIFE_SEAT_NOTE_LINK,
     "AnchorOuterDia": "WEB ARCS RUN\nFROM QUADRANTS\nTO AXIS A AT ENDS",
+    # Note 2's flag stands once in detail E, on the width (rule 4).
+    "KnifeShankLength": "SHANK",
+    "KnifeSlotWidth": f"END CORNERS R{_inch(KNIFE_SLOT_END_R_MAX, 2)} MAX\n{INSERT_NOTE_LINK}",
+    "KnifeStubLength": f"ROOT R{_inch(KNIFE_STUB_ROOT_R_MAX, 2)} MAX",
 }
+# VIEW F's ridge above datum C stands in the sheet's right-hand lane, which
+# holds only a four-character row beside the frame: its count prints above
+# the value (both stubs).
+DIMENSION_CALLOUTS_ABOVE: dict[str, str] = {"RidgeAboveC": "2X"}
 
 # Blind taps for the magnifying bracket, spotted through its holes at assembly
 # (owner ruling 2026-11-08, #2144 item 11.1, Pedro; MHA-SM-00): stations print
@@ -118,8 +190,9 @@ BRACKET_TAP_CALLOUT_PROCESS = f"SPOT THRU {BRACKET_NUMBER} AT ASSEMBLY\n"
 # Decimal places (#290).
 # Spring pattern BASIC row X, start Z, and pitch (1.5689 / .2914 / .3000) print
 # at 4 places (< .00005 in) from the hidden SpringRowCoordinates sketch (which
-# owns BASIC type, places, and 19X count). Boss-top (.24), knife-ridge (.06),
-# and 3.00 anchor X/Z use document .XX (inside sm_summing_lever_profile.PLATE_TOP_Y_ALLOWANCE).
+# owns BASIC type, places, and 19X count). Boss-top (.24) and 3.00 anchor X/Z
+# use document .XX; the knife ridge's .064 above C prints at the model's .XXX
+# (both inside sm_summing_lever_profile.PLATE_TOP_Y_ALLOWANCE).
 BASIC_PLACES = 4
 SPRING_ROW_LOCATORS = ("SpringRowX", "SpringStartZ", "SpringPitch")
 # Hole Wizard drill diameters print .XXX (#36 = .107, #25 = .150). THRU ALL

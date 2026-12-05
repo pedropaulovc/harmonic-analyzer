@@ -135,9 +135,10 @@ TITLE_BLOCK = (
 # --- Sheet 1 ------------------------------------------------------------------
 # Front and right at 1:5 across the upper left, 1:1 knife-edge detail on the
 # right, notes below front. Positioned 6 mm lower for the 5-row setting table
-# (#3124) to preserve SETTING_TABLE_VIEW_GAP.
-FRONT_CENTER = (0.068, 0.162)
-RIGHT_CENTER = (0.185, 0.162)
+# (#3124) and 6 mm more for the sixth (the end-gap pin row), each time to
+# preserve SETTING_TABLE_VIEW_GAP under one more 5.5 mm row.
+FRONT_CENTER = (0.068, 0.156)
+RIGHT_CENTER = (0.185, 0.156)
 # Screw-height dimension line offset outboard of the knife contact, away from gooseneck.
 COUNTER_TEXT_OFFSET = 0.030
 # DETAIL A dowel proud (owner decision 2026-11-19, #3124 item 3): dimension line
@@ -161,7 +162,7 @@ NOTES_XY = (0.018, 0.098)
 NOTES_WIDTH = 64  # characters; default-format note text
 
 DETAIL_SCALE = (1, 1)
-DETAIL_CENTRE = (0.305, 0.166)
+DETAIL_CENTRE = (0.305, 0.160)
 # The detail frames the knife contact, the mount, the boss and the eye of the
 # boss hook: model centre between knife and boss axis, just above the knife.
 DETAIL_MODEL_CENTRE_MM = (

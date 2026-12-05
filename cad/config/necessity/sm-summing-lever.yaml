@@ -15,3 +15,20 @@ necessity:
     kind: trace
     reason: "ridge offset skews the knife line; hook arms differ"
     source: "fit audit 2026-11-23 MHA-SM-03.ridge_from_side (keep as is): hook-arm spread 0.0815 mm over the 144.78 mm hole column at ±.002, 0.2038 at ±.005 (sm_summing_lever_spec RIDGE_FROM_SIDE_TOL)"
+  - id: N-02
+    feature: "note 2, both knife-insert ridges in line within .004 after the cure"
+    kind: trace
+    reason: "ridge offset skews the knife line; hook arms differ"
+    source: "the same fit audit as N-01: the two ridges were one prism's within 2 x .002 (sm_summing_lever_spec KNIFE_STUB_RIDGE_OFFSET_MAX), hook-arm spread 0.0815 mm over the 144.78 mm hole column; owner ruling 2026-12-02 (Pedro), Q29 P makes them two bonded inserts, so the bond must hold what the prism held"
+  - id: N-03
+    feature: "VIEW F, EACH STUB knife ridge .219 ±.002 from its slot's plate-side wall (the insert shank's bonded face)"
+    kind: trace
+    reason: "ridge offset skews the knife line; hook arms differ"
+    source: "the same budget as N-02: each insert's ridge within .002 of its slot wall keeps the two ridges in line within 2 x .002 (sm_summing_lever_spec KNIFE_STUB_RIDGE_OFFSET_MAX), both slots cut on one line in one setup; owner ruling 2026-12-02 (Pedro), Q29 P"
+# The shank's .001-.002 clearance under the measured slot (note 2) is the bonded
+# fit's clearance statement (rules 4 form 2 and 23; owner ruling Q29 P), not a
+# band narrower than its row, so it takes no entry.
+# The ridge's .064 above C (VIEW F, each slot floor made to its insert) and the rib
+# crest's .46 above C (VIEW G) print at the title block's bands, so they are
+# not tight bands and take no entry;
+# what fails past them is in cad/config/checks/sm-summing-lever-cut-spec.yaml.
