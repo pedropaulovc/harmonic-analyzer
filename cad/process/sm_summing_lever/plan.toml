@@ -848,7 +848,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Degrease shank and slot with acetone. LOCTITE 638 on the shank; insert E into the slot at E, F into the far one: S on the floor, W pushed against the slot's plate-side wall, its shoulder flush with the end face. A 1/2 in parallel on edge in the slot on the shank's top, a 3 in C-clamp over it and B, pressing the shank onto the floor. Cure 24 h before load."
+instruction = "Lever and inserts at room temperature, the heat gun unplugged and no flame near: degrease shank and slot with acetone and let it dry off. LOCTITE 638 on the shank; insert E into the slot at E, F into the far one: S on the floor, W pushed against the slot's plate-side wall, its shoulder flush with the end face. A 1/2 in parallel on edge in the slot on the shank's top, a 3 in C-clamp over it and B, pressing the shank onto the floor. Cure 24 h before load."
 
 [[setups.operations]]
 instruction = "After the 24 h cure, clamps off. The V-blocks on the surface plate, one under the cylinder in each bay, the plate and the web clear of their tops, C up; an HHIP 3901-0076 screw jack under the boss, on parallels to reach. The test indicator on the height gauge: the jack run until C reads the same within .001 at the plate's free edge and beside the cylinder. At each end: the indicator nulled on C at the slot's middle, the gauge read (H1); then nulled on the ridge's crown, swept across it, read (H2). The ridge above C is `<H2 − H1 + .0004>`."
@@ -868,7 +868,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Degrease every face with acetone. Mask the 21 tapped holes (a twist of the blue tape in each, both ends) and both inserts' stubs (the blue tape wrapped over them to the end faces)."
+instruction = "The lever at room temperature, no flame or heat gun near: degrease every face with acetone and let it dry off. Mask the 21 tapped holes (a twist of the blue tape in each, both ends) and both inserts' stubs (the blue tape wrapped over them to the end faces)."
 
 [[setups.operations]]
 speed_kind = "other"
