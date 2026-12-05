@@ -1409,6 +1409,13 @@ def _welded(nominal: float) -> list[float]:
     return limits(nominal, 2, _WELDED, unit=UNIT)
 
 
+def _pocket_wall(nominal: float, name: str) -> list[float]:
+    """A flange-to-pocket-wall .72: as welded when AS_WELDED_DIMENSIONS names it."""
+    if name in _spec.AS_WELDED_DIMENSIONS.get("PlanReference", ()):
+        return _welded(nominal)
+    return _general(nominal, name)
+
+
 _finish = {
     control.key: control for control in PART_SURFACE_FINISHES
 }
@@ -1704,7 +1711,7 @@ requirement(
         PlanarFace((0.0, 0.0, 1.0), -POCKET_HALF_Z),
         CylinderFace(2.0 * _spec.POCKET_CORNER_FILLET_R),
     ),
-    requirements=("length", "width", "depth", "corner_radius_max"),
+    requirements=("length", "width", "depth", "corner_radius_max", "wall_x", "wall_y"),
     fields={
         "length": (_welded(2.0 * POCKET_HALF_X), ("POCKET_HALF_X", *_WELDED_SOURCES)),
         "length_nominal": (2.0 * POCKET_HALF_X, ("POCKET_HALF_X",)),
@@ -1715,8 +1722,14 @@ requirement(
         "depth_from": ("underside", ((_SELF, "UNDERSIDE_SECTION_TEXT_MM"),)),
         "corner_radius_max": (_spec.POCKET_CORNER_FILLET_R, ("POCKET_CORNER_FILLET_R", "POCKET_FILLET_SUFFIX")),
         "corner_count": (POCKET_FILLET_COUNT, ((_BUILD, "POCKET_FILLET_COUNT"),)),
+        # The flange's end and face to the pocket's end and side walls (.72):
+        # as-welded once AS_WELDED_DIMENSIONS names PocketX/PocketY.
+        "wall_x": (_pocket_wall(_HALF_LENGTH - POCKET_HALF_X, "PocketX"), ("BOTTOM_LENGTH", "POCKET_HALF_X", *_WELDED_SOURCES, *_PRECISION)),
+        "wall_x_nominal": (_HALF_LENGTH - POCKET_HALF_X, ("BOTTOM_LENGTH", "POCKET_HALF_X")),
+        "wall_y": (_pocket_wall(_spec.BOTTOM_WIDTH / 2.0 - POCKET_HALF_Z, "PocketY"), ("BOTTOM_WIDTH", "POCKET_HALF_Z", *_WELDED_SOURCES, *_PRECISION)),
+        "wall_y_nominal": (_spec.BOTTOM_WIDTH / 2.0 - POCKET_HALF_Z, ("BOTTOM_WIDTH", "POCKET_HALF_Z")),
     },
-    precision={"length": 2, "width": 2, "depth": _P["PocketDepth"]},
+    precision={"length": 2, "width": 2, "depth": _P["PocketDepth"], "wall_x": _P["PocketX"], "wall_y": _P["PocketY"]},
 )
 # The two ribs (3/8 bar), .38 thick, half-lapped where they cross: the long
 # rib's rear face 5.46 off the rear face, the cross rib's west face 9.24 off
