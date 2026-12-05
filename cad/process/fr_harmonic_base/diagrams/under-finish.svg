@@ -38,12 +38,15 @@
   <rect class="fixture-support" x="380.0" y="218.5" width="40.0" height="20.0"/>
   <rect class="bond" x="382.0" y="220.5" width="36.0" height="16.0"/>
   <circle class="fixture-support" cx="143.6" cy="352.5" r="7.0"/>
+  <circle class="fixture-support" cx="143.6" cy="290.5" r="7.0"/>
   <circle class="fixture-support" cx="143.6" cy="228.5" r="7.0"/>
   <circle class="fixture-support" cx="456.4" cy="352.5" r="7.0"/>
+  <circle class="fixture-support" cx="456.4" cy="290.5" r="7.0"/>
   <circle class="fixture-support" cx="456.4" cy="228.5" r="7.0"/>
   <text class="label" x="68.0" y="130.5">blocks 3 in up; jack screws (circles) under the end bars</text>
   <rect class="fixture-table" x="573.0" y="470.0" width="234.0" height="7.2"/>
   <rect class="fixture-support" x="600.9" y="413.8" width="9.0" height="56.2"/>
+  <rect class="fixture-support" x="656.7" y="413.8" width="9.0" height="56.2"/>
   <rect class="fixture-support" x="712.5" y="413.8" width="9.0" height="56.2"/>
   <polygon class="part-kept" points="588.2,375.7 588.2,384.7 592.7,384.7 592.7,409.5 787.3,409.5 787.3,384.7 791.8,384.7 791.8,375.7"/>
   <polygon class="paper" points="601.2,374.6 601.2,402.5 778.8,402.5 778.8,374.6"/>
