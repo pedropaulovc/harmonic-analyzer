@@ -978,3 +978,36 @@ material = "gray-iron"
 rpm = 240
 feed = "cross-slide handwheel, steady; back out to clear chips"
 fluid = "form"
+
+# --- MHA-DT-01 alignment pinion drum (cad/process/dt_alignment_pinion) ------
+# The 5/16 bore from each end, 3.10 deep, at lathe.toml's C360 drilling row
+# (160 ft/min, as the N and letter drills there); the plan's peck carries the
+# chip clearing.
+[settings.lathe-drill-5-16-c360]
+tool = "block-drill-5-16"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+# Setup 5: the drum on its tips in the steady rest's jaws. The jaws bear on
+# the turning tips: 600 rpm, the tips at 109 ft/min, for every tool in that
+# setup (facing, spot, drill, seat).
+[settings.lathe-ar-c360-steady]
+fluid = "turn"
+tool = "lathe-ar-tcgt-hal"
+material = "lathe-c360"
+rpm = 600
+feed_mm_rev = 0.1016
+feed_unit = "in/rev"
+[settings.lathe-centre-c360-steady]
+tool = "centre-drills-carbide-60"
+material = "lathe-c360"
+rpm = 600
+feed = "tailstock quill by hand"
+fluid = "drill"
+[settings.lathe-drill-5-16-c360-steady]
+tool = "block-drill-5-16"
+material = "lathe-c360"
+rpm = 600
+feed = "tailstock quill by hand, steady"
+fluid = "drill"

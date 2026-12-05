@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 70 px/in. Top, from the front (looking +Y, X right, Z up): the BS-0's 3-jaw (schematic body and jaws) on the stub, .60 in the jaws; the neck Ø.58 and the drum Ø.692 to end A 7.23 out, the head's tailstock centre (schematic) in its seat; the cutter (Ø1.75, .12 thick schematic) edge on at Z0, its centre at the Y entry (X-6.14). Bottom, from above (X right, +Y up): the same; the cutter on the operator's side at X-6.14 at the finish depth, its edge over the neck, .215 short of the jaws; behind the drum (+Y) the V-block on its side, 2 in long from X-4.04, 1.5 deep, on a 1-2-3 block, a 1/8 parallel and feeler leaves (under it, not seen from above), and a step clamp (schematic) strapping it; the Y entry and the +X feed arrowed. -->
+  <rect class="paper" x="0" y="0" width="760" height="620"/>
+  <text class="title" x="20" y="22">Setup 3, dt-alignment-pinion-01-teeth: the cutter at its Y entry, over the neck (to scale, 70 px/in)</text>
+  <text class="label" x="20" y="44">From the front (X right, Z up)</text>
+  <rect class="fixture-vise" x="29.9" y="60" width="30" height="160"/>
+  <rect class="clamp" x="59.9" y="83.75" width="44" height="30"/>
+  <rect class="clamp" x="59.9" y="166.25" width="44" height="30"/>
+  <path class="part-kept" d="M610 115.78L184.4 115.78L184.4 119.7L108.8 119.7L108.8 113.75L61.9 113.75L61.9 166.25L108.8 166.25L108.8 160.3L184.4 160.3L184.4 164.22L610 164.22Z"/>
+  <line class="centre-line" x1="20" y1="140" x2="750" y2="140"/>
+  <path class="clamp" d="M589.99 140L652 115.5L722 115.5L722 164.5L652 164.5Z"/>
+  <rect class="cutter" x="118.95" y="135.8" width="122.5" height="8.4"/>
+  <line class="datum" x1="610" y1="70" x2="610" y2="212"/>
+  <text class="datum-label" x="614" y="66">X0 end A</text>
+  <text class="datum-label" x="728" y="134">Z0</text>
+  <text class="label" x="20" y="250">3-jaw of the head, level; end A {{process.s2_out_in:.2dot}} from the jaw faces</text>
+  <text class="label" x="250" y="208">cutter, edge on, in front</text>
+  <line class="leader" x1="247" y1="201" x2="215.2" y2="144.2"/>
+  <circle class="leader-dot" cx="215.2" cy="144.2" r="2"/>
+  <text class="label" x="20" y="290">From above (X right, +Y up: away from the operator)</text>
+  <rect class="fixture-vise" x="29.9" y="340" width="30" height="160"/>
+  <rect class="clamp" x="59.9" y="363.75" width="44" height="30"/>
+  <rect class="clamp" x="59.9" y="446.25" width="44" height="30"/>
+  <path class="part-kept" d="M610 395.78L184.4 395.78L184.4 399.7L108.8 399.7L108.8 393.75L61.9 393.75L61.9 446.25L108.8 446.25L108.8 440.3L184.4 440.3L184.4 444.22L610 444.22Z"/>
+  <line class="centre-line" x1="20" y1="420" x2="750" y2="420"/>
+  <path class="clamp" d="M589.99 420L652 395.5L722 395.5L722 444.5L652 444.5Z"/>
+  <rect class="clamp" x="327.2" y="294" width="140" height="105"/>
+  <rect class="clamp" x="386" y="306.6" width="42" height="14"/>
+  <rect class="clamp" x="386" y="289.8" width="14" height="30.8"/>
+  <circle class="cutter" cx="180.2" cy="502.69" r="61.25"/>
+  <line class="arrow" x1="251.45" y1="542.69" x2="331.45" y2="542.69"/>
+  <text class="label" x="337.45" y="546.69">2. feed +X to end A</text>
+  <line class="arrow" x1="102.95" y1="532.69" x2="102.95" y2="482.69"/>
+  <text class="label" x="20" y="597.94">1. in by Y, over the neck</text>
+  <line class="datum" x1="610" y1="388" x2="610" y2="560"/>
+  <text class="datum-label" x="614" y="574">X0</text>
+  <text class="label" x="470" y="300">V-block on its side on a 1-2-3</text>
+  <text class="label" x="470" y="316">block behind the drum's middle,</text>
+  <text class="label" x="470" y="332">its V on the tips; under it a 1/8</text>
+  <text class="label" x="470" y="348">parallel and feeler leaves (not</text>
+  <text class="label" x="470" y="364">seen from above); a step clamp</text>
+  <text class="label" x="470" y="380">from the kit straps it</text>
+  <line class="leader" x1="467" y1="341" x2="449" y2="350"/>
+  <circle class="leader-dot" cx="449" cy="350" r="2"/>
+  <text class="label" x="300" y="590">48DP #4 cutter, Ø1-3/4, M3</text>
+  <line class="leader" x1="297" y1="583" x2="208.2" y2="551.69"/>
+  <circle class="leader-dot" cx="208.2" cy="551.69" r="2"/>
+  <text class="label" x="560" y="600">tailstock centre in end A</text>
+  <line class="leader" x1="673" y1="586" x2="673" y2="444.5"/>
+  <circle class="leader-dot" cx="673" cy="444.5" r="2"/>
+</svg>

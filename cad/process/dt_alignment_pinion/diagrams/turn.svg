@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 70 px/in: the piece's stub in the 3-jaw (schematic) .60 in the jaws, end A 7.23 out with the MT3 dead centre (schematic body) in its seat; the drum Ø.692 over 6.08 from end A, the neck Ø.58 behind it to 7.16; the AR tool at the neck's end; the 5/16 hole from Setup 1 hidden. -->
+  <rect class="paper" x="0" y="0" width="760" height="320"/>
+  <text class="title" x="20" y="22">Setup 2, Op 60: the drum turned, the AR tool at the neck's end (to scale, 70 px/in)</text>
+  <line class="centre-line" x1="20" y1="160" x2="750" y2="160"/>
+  <rect class="fixture-vise" x="25.9" y="70" width="34" height="180"/>
+  <rect class="clamp" x="59.9" y="103.75" width="44" height="30"/>
+  <rect class="clamp" x="59.9" y="186.25" width="44" height="30"/>
+  <text class="label-on-clamp" x="63.9" y="204.25">3-jaw</text>
+  <path class="part-kept" d="M610 135.78L184.4 135.78L184.4 139.7L108.8 139.7L108.8 133.75L61.9 133.75L61.9 186.25L108.8 186.25L108.8 180.3L184.4 180.3L184.4 184.22L610 184.22Z"/>
+  <path class="clamp" d="M589.99 160L652 135.5L722 135.5L722 184.5L652 184.5Z"/>
+  <path class="hidden" d="M610 149.06L393 149.06"/>
+  <path class="hidden" d="M610 170.94L393 170.94"/>
+  <path class="cutter" d="M110.8 180.3L119.8 196.3L101.8 196.3Z"/>
+  <line class="datum" x1="610" y1="56" x2="610" y2="131.78"/>
+  <text class="datum-label" x="530" y="50">Z0 end A</text>
+  <text class="label" x="300" y="96">drum Ø{{process.od_aim_in:.3dot}}, 6.08 from end A</text>
+  <line class="leader" x1="360" y1="102" x2="360" y2="135.78"/>
+  <circle class="leader-dot" cx="360" cy="135.78" r="2"/>
+  <text class="label" x="150" y="290">neck Ø{{process.neck_dia_in:.2dot}} to 7.16 from end A;</text>
+  <text class="label" x="150" y="306">the AR tool at its end</text>
+  <line class="leader" x1="147" y1="283" x2="114.8" y2="194.3"/>
+  <circle class="leader-dot" cx="114.8" cy="194.3" r="2"/>
+  <text class="label" x="560" y="250">MT3 dead centre in end A's seat</text>
+  <line class="leader" x1="673" y1="236" x2="673" y2="184.5"/>
+  <circle class="leader-dot" cx="673" cy="184.5" r="2"/>
+  <text class="label" x="300" y="236">5/16 hole from Setup 1 (hidden)</text>
+  <line class="leader" x1="505" y1="222" x2="505" y2="170.94"/>
+  <circle class="leader-dot" cx="505" cy="170.94" r="2"/>
+  <line class="dims" x1="103.9" y1="270" x2="610" y2="270"/>
+  <text class="label" x="430" y="296">{{process.s2_out_in:.2dot}} out of the jaw fronts</text>
+  <line class="arrow" x1="158.8" y1="206.3" x2="122.8" y2="206.3"/>
+</svg>

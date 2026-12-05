@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, section through the axis, to scale at 200 px/in, the drum drawn short: end B with the 5/16 hole, the steady rest's jaws (schematic) .75 from it; the No. 6 centre drill (7/32 pilot 7/32 long with its 118° point, 60° cone, 1/2 body, drawn short to a break line) from the tailstock, its cone cutting the ring Ø.324 at the mouth. -->
+  <rect class="paper" x="0" y="0" width="760" height="350"/>
+  <text class="title" x="20" y="22">Setup 5, Op 260: the No. 6 centre drill cuts end B's 60° seat (to scale, 200 px/in)</text>
+  <line class="centre-line" x1="20" y1="170" x2="740" y2="170"/>
+  <path class="section" d="M60 100.8L520 100.8L520 137.6L518.01 138.75L60 138.75Z"/>
+  <path class="section" d="M60 239.2L520 239.2L520 202.4L518.01 201.25L60 201.25Z"/>
+  <path class="cutter" d="M458.02 170L471.16 148.13L501.77 148.13L520 137.6L550.48 120L720 120L730 145L720 170L730 195L720 220L550.48 220L520 202.4L501.77 191.87L471.16 191.87Z"/>
+  <line class="arrow" x1="700" y1="104" x2="630" y2="104"/>
+  <text class="label" x="560" y="330">No. 6 centre drill, from the tailstock</text>
+  <line class="leader" x1="640" y1="316" x2="640" y2="220"/>
+  <circle class="leader-dot" cx="640" cy="220" r="2"/>
+  <text class="label" x="250" y="330">ring Ø{{process.seat_dia_in:.3dot}} across the 60° cone</text>
+  <line class="leader" x1="518" y1="316" x2="518" y2="203"/>
+  <circle class="leader-dot" cx="518" cy="203" r="2"/>
+  <text class="label" x="60" y="46">the 5/16 hole (section)</text>
+  <line class="leader" x1="160" y1="52" x2="160" y2="140.75"/>
+  <circle class="leader-dot" cx="160" cy="140.75" r="2"/>
+  <rect class="fixture-support" x="358" y="50.8" width="24" height="50"/>
+  <rect class="fixture-support" x="358" y="239.2" width="24" height="50"/>
+  <text class="label" x="250" y="300">steady rest's jaws</text>
+  <line class="leader" x1="358" y1="286" x2="358" y2="269.2"/>
+  <circle class="leader-dot" cx="358" cy="269.2" r="2"/>
+</svg>

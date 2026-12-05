@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, section through the axis, to scale at 80 px/in: the drum in the 3-jaw (schematic) by end A and in the steady rest's jaws (schematic) by end B; end A's 5/16 hole 3.10 deep; the 5/16 drill from end B at 3.10, its point through into end A's hole. -->
+  <rect class="paper" x="0" y="0" width="760" height="300"/>
+  <text class="title" x="20" y="22">Setup 5, Op 250: the 5/16 drill from end B meets end A's hole (to scale, 80 px/in)</text>
+  <line class="centre-line" x1="20" y1="160" x2="750" y2="160"/>
+  <rect class="fixture-vise" x="26" y="70" width="34" height="180"/>
+  <rect class="clamp" x="60" y="100.32" width="40" height="30"/>
+  <rect class="clamp" x="60" y="189.68" width="40" height="30"/>
+  <text class="label-on-clamp" x="64" y="207.68">3-jaw</text>
+  <rect class="section" x="60" y="132.32" width="484.8" height="15.18"/>
+  <rect class="section" x="60" y="172.5" width="484.8" height="15.18"/>
+  <rect class="fixture-support" x="474.8" y="92.32" width="20" height="40"/>
+  <rect class="fixture-support" x="474.8" y="187.68" width="20" height="40"/>
+  <path class="part-removed" d="M544.8 147.5L296.8 147.5L289.29 160L296.8 172.5L544.8 172.5Z"/>
+  <path class="cutter" d="M289.29 160L296.8 147.5L740 147.5L750 153.75L740 160L750 166.25L740 172.5L296.8 172.5Z"/>
+  <text class="label" x="420" y="286">5/16 drill from end B at 3.10: into end A's hole</text>
+  <line class="leader" x1="417" y1="279" x2="316.8" y2="172.5"/>
+  <circle class="leader-dot" cx="316.8" cy="172.5" r="2"/>
+  <text class="label" x="120" y="286">end A's hole</text>
+  <line class="leader" x1="188" y1="272" x2="188" y2="162"/>
+  <circle class="leader-dot" cx="188" cy="162" r="2"/>
+  <text class="label" x="560" y="76">steady rest's jaws</text>
+  <line class="leader" x1="557" y1="75" x2="484.8" y2="92.32"/>
+  <circle class="leader-dot" cx="484.8" cy="92.32" r="2"/>
+  <line class="arrow" x1="730" y1="133.5" x2="660" y2="133.5"/>
+</svg>

@@ -107,6 +107,9 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
     "ch_connecting_rod": {
         "until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}`": _SAW,
     },
+    "dt_alignment_pinion": {
+        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
+    },
     "dt_cone_gear": {
         "until a {{process.leaf_in:.3dot}} feeler blade just drags between that tooth's lower flat side and the block's top: `G10 L20 P1 Z<w/2 + {{process.leaf_in:.4dot}} − A>`": _GEAR_CUTTER,
     },
