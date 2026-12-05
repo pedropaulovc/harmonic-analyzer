@@ -54,8 +54,9 @@ Work frames (G54; X, Y, Z right-handed, Z up):
   hub), Z up; top up (15, 16, 19, 20): Y model -Z (+Y the front rail), Z0
   the face resting on the blocks; underside up (13, 14, 17, 18): the frame
   turned over about X: Y model +Z, Z model -Y.
-- 21, 22: X model +X, Y model Y, Z0 the socket pair's axis plane, the bosses'
-  crests up (+Z the boss's outward side, model +Z or -Z).
+- 21, 22: Y model Y (the top face on the angle plate, +Y), Z0 the up socket
+  pair's axis, its crests up (+Z the boss's outward side); X model +X for 21
+  (rear up), model -X for 22 (turned end for end about Y, front up).
 
 Toolpath rules (owner rulings 2026-11-16): faces and rough levels zigzag,
 real G0 only above the stock, plunges beside the stock or into waste a level
@@ -1252,11 +1253,12 @@ def context(
     frame_programs("top", under_y, 19)
 
     # --- 21, 22: the frame on edge, a pair's crests up: cross-screw holes.
-    # X model X, Z0 the pair's socket axes, Y along the sockets. ---
-    for number, (where, sign) in zip((21, 22), pair.items()):
+    # Y model Y in both (the frame turns end for end about Y), Z0 the pair's
+    # socket axes. ---
+    for number, where in zip((21, 22), pair):
         name = f"fr-top-frame-{number}-cross-{where}"
         crest = boss_r
-        centres = [(_r(sx * col_x), _r(sign * cross_y)) for sx in (1, -1)]
+        centres = [(_r(sx * col_x), _r(cross_y)) for sx in (1, -1)]
         holes = {"centres": [list(c) for c in centres]}
         stock = ((rows_x[0], rows_x[1]), (-height / 2, height / 2), (-col_z, crest))
         clear = crest + TABLE_CLEAR_MM

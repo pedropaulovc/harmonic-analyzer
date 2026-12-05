@@ -1,21 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. #21 taper-length 4.04, 49.276 from the counterbore floor. -->
-  <rect class="paper" x="0" y="0" width="820" height="420"/>
-  <text class="title" x="20" y="20">Setup 19, file 21: the #21 across the socket into the far wall (to scale, 1.1 px/mm)</text>
-  <rect class="fixture-table" x="165.0" y="380.0" width="385.0" height="11.0"/>
-  <rect class="fixture-support" x="396.0" y="268.2" width="110.0" height="111.8"/>
-  <rect class="part-kept" x="374.0" y="84.1" width="22.0" height="295.9"/>
-  <circle class="part-kept" cx="352.0" cy="108.6" r="24.4"/>
-  <circle class="part-kept" cx="352.0" cy="355.6" r="24.4"/>
-  <polygon class="cutter" points="352.0,145.4 349.8,144.1 349.8,46.4 354.2,46.4 354.2,144.1"/>
-  <line class="arrow" x1="324.5" y1="18.1" x2="324.5" y2="51.1"/>
-  <line class="leader" x1="420.0" y1="40.0" x2="352.0" y2="40.1"/>
-  <circle class="leader-dot" cx="352.0" cy="40.1" r="2.0"/>
-  <text class="label" x="420.0" y="36.0">#21 taper-length drill, pecked .15</text>
-  <line class="leader" x1="330.0" y1="300.0" x2="451.0" y2="314.0"/>
-  <circle class="leader-dot" cx="451.0" cy="314.0" r="2.0"/>
-  <text class="label" x="330.0" y="296.0">4 in angle plate, the frame's top face against it, C-clamps</text>
-  <line class="leader" x1="420.0" y1="400.0" x2="352.0" y2="374.5"/>
-  <circle class="leader-dot" cx="352.0" cy="374.5" r="2.0"/>
-  <text class="label" x="420.0" y="412.0">the down bosses on the table</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 600" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. #21 taper-length 4.04, 76.2 out, its full diameter 49.276 below the counterbore floor (point beyond). -->
+  <rect class="paper" x="0" y="0" width="820" height="600"/>
+  <text class="title" x="20" y="20">Setup 19, file 21: the #21 across the socket into the far wall (section on the left bosses' axes, to scale, 1.5 px/mm)</text>
+  <rect class="fixture-table" x="175.0" y="575.0" width="480.0" height="15.0"/>
+  <rect class="fixture-support" x="427.4" y="422.6" width="23.9" height="152.4"/>
+  <rect class="fixture-support" x="427.4" y="551.1" width="152.4" height="23.9"/>
+  <rect class="part-kept" x="372.6" y="212.5" width="54.8" height="274.6"/>
+  <rect class="part-kept" x="369.9" y="484.1" width="64.4" height="67.4"/>
+  <rect class="holes" x="369.9" y="498.7" width="64.4" height="38.2" fill="#fff"/>
+  <rect class="part-kept" x="369.9" y="148.1" width="64.4" height="67.4"/>
+  <rect class="holes" x="369.9" y="162.7" width="64.4" height="38.2" fill="#fff"/>
+  <rect class="fixture-support" x="286.1" y="536.9" width="76.2" height="38.1"/>
+  <rect class="part-rest" x="315.5" y="498.8" width="114.3" height="38.1"/>
+  <rect class="clamp" x="360.6" y="455.0" width="12.0" height="30.0"/>
+  <rect class="clamp" x="451.2" y="455.0" width="12.0" height="30.0"/>
+  <rect class="clamp" x="360.6" y="446.0" width="102.6" height="9.0"/>
+  <polygon class="cutter" points="400.0,233.9 397.0,232.1 397.0,119.6 403.0,119.6 403.0,232.1"/>
+  <rect class="clamp" x="376.0" y="89.6" width="48.0" height="30.0"/>
+  <line class="arrow" x1="362.5" y1="188.9" x2="362.5" y2="218.9"/>
+  <line class="leader" x1="560.0" y1="45.0" x2="400.0" y2="165.3"/>
+  <circle class="leader-dot" cx="400.0" cy="165.3" r="2.0"/>
+  <text class="label" x="560.0" y="41.0">#21 taper-length drill, pecked .15</text>
+  <line class="leader" x1="520.0" y1="560.0" x2="517.4" y2="485.0"/>
+  <circle class="leader-dot" cx="517.4" cy="485.0" r="2.0"/>
+  <text class="label" x="520.0" y="572.0">4 in angle plate, the frame's top face on it</text>
+  <line class="leader" x1="520.0" y1="380.0" x2="457.4" y2="450.5"/>
+  <circle class="leader-dot" cx="457.4" cy="450.5" r="2.0"/>
+  <text class="label" x="520.0" y="376.0">C-clamp (one of two) through a window</text>
+  <line class="leader" x1="30.0" y1="450.0" x2="327.6" y2="517.9"/>
+  <circle class="leader-dot" cx="327.6" cy="517.9" r="2.0"/>
+  <text class="label" x="30.0" y="446.0">plug (1 in round) in the down socket, 1.50 out</text>
+  <line class="leader" x1="30.0" y1="540.0" x2="324.9" y2="560.0"/>
+  <circle class="leader-dot" cx="324.9" cy="560.0" r="2.0"/>
+  <text class="label" x="30.0" y="536.0">1-2-3 block under the plug</text>
+  <line class="leader" x1="30.0" y1="120.0" x2="369.9" y2="181.8"/>
+  <circle class="leader-dot" cx="369.9" cy="181.8" r="2.0"/>
+  <text class="label" x="30.0" y="116.0">up boss, its socket's axis Z0</text>
 </svg>

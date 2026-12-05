@@ -3,38 +3,40 @@
   <rect class="paper" x="0" y="0" width="900" height="460"/>
   <text class="title" x="20" y="20">Setup 15, file 13: the frame underside up, rear half (from above, to scale, 0.95 px/mm)</text>
   <rect class="fixture-table" x="165.0" y="49.5" width="570.0" height="361.0"/>
-  <rect class="part-kept" x="272.1" y="123.6" width="355.9" height="36.2"/>
-  <rect class="part-kept" x="272.1" y="300.2" width="355.9" height="36.2"/>
-  <rect class="part-kept" x="620.9" y="159.7" width="32.6" height="140.6"/>
-  <rect class="part-kept" x="246.5" y="159.7" width="32.6" height="140.6"/>
-  <rect class="part-kept" x="423.8" y="164.6" width="23.9" height="130.7"/>
+  <rect class="part-kept" x="620.9" y="137.4" width="32.6" height="185.2"/>
+  <rect class="part-kept" x="246.5" y="137.4" width="32.6" height="185.2"/>
+  <rect class="part-kept" x="272.1" y="105.5" width="355.9" height="36.2"/>
+  <rect class="part-kept" x="272.1" y="318.3" width="355.9" height="36.2"/>
+  <polygon class="part-kept" points="423.8,158.8 406.7,141.7 464.8,141.7 447.7,158.8 447.7,301.2 464.8,318.3 406.7,318.3 423.8,301.2"/>
   <circle class="part-kept" cx="637.1" cy="123.6" r="21.1"/>
-  <circle class="holes" cx="637.1" cy="123.6" r="6.2" fill="#fff"/>
+  <circle class="holes" cx="637.1" cy="123.6" r="12.1" fill="#fff"/>
   <circle class="part-kept" cx="637.1" cy="336.4" r="21.1"/>
-  <circle class="holes" cx="637.1" cy="336.4" r="6.2" fill="#fff"/>
+  <circle class="holes" cx="637.1" cy="336.4" r="12.1" fill="#fff"/>
   <circle class="part-kept" cx="262.9" cy="123.6" r="21.1"/>
-  <circle class="holes" cx="262.9" cy="123.6" r="6.2" fill="#fff"/>
+  <circle class="holes" cx="262.9" cy="123.6" r="12.1" fill="#fff"/>
   <circle class="part-kept" cx="262.9" cy="336.4" r="21.1"/>
-  <circle class="holes" cx="262.9" cy="336.4" r="6.2" fill="#fff"/>
+  <circle class="holes" cx="262.9" cy="336.4" r="12.1" fill="#fff"/>
   <circle class="holes" cx="435.8" cy="315.6" r="3.0" fill="#fff"/>
   <circle class="holes" cx="435.8" cy="144.4" r="3.0" fill="#fff"/>
-  <rect class="fixture-support" x="295.4" y="117.5" width="24.1" height="48.3" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="295.4" y="294.2" width="24.1" height="48.3" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="580.4" y="117.5" width="24.1" height="48.3" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="580.4" y="294.2" width="24.1" height="48.3" fill-opacity="0.5"/>
-  <rect class="clamp" x="347.4" y="299.4" width="15.2" height="38.0"/>
-  <rect class="clamp" x="537.4" y="299.4" width="15.2" height="38.0"/>
-  <circle class="cutter" cx="507.0" cy="141.7" r="6.0"/>
-  <line class="arrow" x1="507.0" y1="141.7" x2="507.0" y2="173.0"/>
-  <line class="leader" x1="600.0" y1="50.0" x2="507.0" y2="141.7"/>
-  <circle class="leader-dot" cx="507.0" cy="141.7" r="2.0"/>
+  <rect class="fixture-support" x="293.2" y="99.5" width="24.1" height="48.3" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="293.2" y="312.3" width="24.1" height="48.3" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="582.7" y="99.5" width="24.1" height="48.3" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="582.7" y="312.3" width="24.1" height="48.3" fill-opacity="0.5"/>
+  <rect class="clamp" x="347.4" y="317.4" width="15.2" height="38.0"/>
+  <rect class="clamp" x="537.4" y="317.4" width="15.2" height="38.0"/>
+  <rect class="clamp" x="255.2" y="268.0" width="15.2" height="38.0"/>
+  <rect class="clamp" x="629.5" y="268.0" width="15.2" height="38.0"/>
+  <circle class="cutter" cx="507.0" cy="123.6" r="6.0"/>
+  <line class="arrow" x1="507.0" y1="123.6" x2="507.0" y2="158.8"/>
+  <line class="leader" x1="600.0" y1="50.0" x2="507.0" y2="123.6"/>
+  <circle class="leader-dot" cx="507.0" cy="123.6" r="2.0"/>
   <text class="label" x="600.0" y="46.0">1/2 in end mill, rows over the rear half</text>
-  <line class="leader" x1="40.0" y1="440.0" x2="307.5" y2="318.4"/>
-  <circle class="leader-dot" cx="307.5" cy="318.4" r="2.0"/>
+  <line class="leader" x1="40.0" y1="440.0" x2="305.2" y2="336.4"/>
+  <circle class="leader-dot" cx="305.2" cy="336.4" r="2.0"/>
   <text class="label" x="40.0" y="452.0">1-2-3 blocks under the rails</text>
-  <line class="leader" x1="40.0" y1="60.0" x2="355.0" y2="318.4"/>
-  <circle class="leader-dot" cx="355.0" cy="318.4" r="2.0"/>
-  <text class="label" x="40.0" y="56.0">step clamps on the half not cut</text>
+  <line class="leader" x1="40.0" y1="60.0" x2="355.0" y2="336.4"/>
+  <circle class="leader-dot" cx="355.0" cy="336.4" r="2.0"/>
+  <text class="label" x="40.0" y="56.0">step clamps on the half not cut: two on its rail, one on each side rail</text>
   <line class="leader" x1="700.0" y1="230.0" x2="435.8" y2="144.4"/>
   <circle class="leader-dot" cx="435.8" cy="144.4" r="2.0"/>
   <text class="label" x="700.0" y="242.0">E hole (pick-up)</text>
