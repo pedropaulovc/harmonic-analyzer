@@ -20,9 +20,9 @@
   <text class="datum-label" x="306.0" y="274.5">X0 Y0</text>
   <text class="label" x="12.0" y="424.0">toward you</text>
   <text class="label" x="12.0" y="158.0">back of the table</text>
-  <rect class="fixture-support" x="180.0" y="327.2" width="40.0" height="20.0"/>
-  <rect class="fixture-support" x="280.0" y="327.2" width="40.0" height="20.0"/>
-  <rect class="fixture-support" x="380.0" y="327.2" width="40.0" height="20.0"/>
+  <rect class="fixture-support" x="180.0" y="345.2" width="40.0" height="20.0"/>
+  <rect class="fixture-support" x="280.0" y="345.2" width="40.0" height="20.0"/>
+  <rect class="fixture-support" x="380.0" y="345.2" width="40.0" height="20.0"/>
   <rect class="fixture-support" x="180.0" y="218.5" width="40.0" height="20.0"/>
   <rect class="fixture-support" x="380.0" y="218.5" width="40.0" height="20.0"/>
   <circle class="fixture-support" cx="143.6" cy="352.5" r="7.0"/>

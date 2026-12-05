@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 28 px/in: the flange 18.00 x 11.31 R.88, the pad 17.50 x 10.81 R.63 (dashed), the deck 13.16 x 10.25 R.25 enamelled black (the underside too), the body green; sockets A1-A4, B1, C1-C5; the cross-screw seats on the front and rear faces at X +/-7.76; STAMP 2 on the rear land at the E end; the W end on the right, the front toward you. -->
+  <!-- Hand picture, to scale at 28 px/in: the flange 18.00 x 11.31 R.88, the pad 17.50 x 10.81 R.63 (dashed), the deck 13.16 x 10.25 R.25 enamelled black (the underside too), the body green; sockets A1-A4, B1, C1-C5; the cross-screw seats on the front and rear faces at X +/-7.76; STAMP 2 on the deck top at its E-rear corner; the W end on the right, the front toward you. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 16: the finished base from above; black, the deck (to scale, 28 px/in)</text>
   <rect class="part-kept" x="198.0" y="121.7" width="504.0" height="316.7" rx="24.6"/>
