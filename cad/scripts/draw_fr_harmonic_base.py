@@ -2105,8 +2105,9 @@ if not LONG_RIB_SHAPE[1] < UNDERSIDE_CUT_X < LONG_RIB_SHAPE[2]:
 UNDERSIDE_BOTTOM_KEEP = {
     "PocketLen": (0.163, 0.130),
     "PocketWid": (0.222, 0.200),
-    "PocketX": (0.1010, 0.2267),
-    "PocketY": (0.0800, 0.2120),
+    # ".72 ±.03" (as welded, Q67 a): wider than the bare ".72".
+    "PocketX": (0.1060, 0.2267),
+    "PocketY": (0.0750, 0.2120),
     "SocketBossDia": (0.055, 0.140),
     "PocketFilletRadius": (0.050, 0.165),
     "LongRibThickness": (0.070, 0.198),
