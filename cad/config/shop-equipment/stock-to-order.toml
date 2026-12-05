@@ -488,3 +488,11 @@ dia_in = [0.5]
 length_in = [4.0]
 status = "to_order"
 cite = ["Metal Supermarkets Kent invoice EC234347, line Alloy Steel Round Bar 4140 CD Heat Treated 0.500, qty 1 @ 4.000 in", "cad/process/sm_summing_lever/plan.toml stock_refs"]
+
+[stock.1018-flat-1x2]
+form = "flat_bar"
+material = "1018 cold-finish carbon steel"
+note = "To order (unsourced: no price read): 1 x 2 in 1018 cold-roll flat, one 48 in length. Allocation: the setup uprights (fixtures.upright-1x2), two 12 in for MHA-FR-01 Setup 14 and two 11 in for MHA-FR-02 Setup 19, 1/8 saw kerfs. Not owned."
+section_mm = [50.8, 25.4]
+length_mm = 1219.2
+status = "to_order"
