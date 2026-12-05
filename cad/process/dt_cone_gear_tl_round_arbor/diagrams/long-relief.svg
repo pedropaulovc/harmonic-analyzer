@@ -18,7 +18,7 @@
   <rect class="part-removed" x="592" y="184" width="12.5" height="4.8"/>
   <rect class="part-removed" x="592" y="211.2" width="12.5" height="4.8"/>
   <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
-  <path class="clamp" d="M717.88 200L799.28 153L799.28 98L780 98L780 302L799.28 302L799.28 247Z"/>
+  <path class="clamp" d="M717.88 200L780 164.13L780 235.87Z"/>
   <path class="cutter" d="M592 211.2L604.5 211.2L604.5 390L601.38 387L598.25 390L595.12 387L592 390Z"/>
   <line class="arrow" x1="578" y1="360" x2="578" y2="300"/>
   <line class="datum" x1="670" y1="50" x2="670" y2="92"/>

@@ -304,7 +304,7 @@ def test_the_rims_pass_clears_the_live_centre() -> None:
     """Setup 4's AR pass over the ten rims, which starts nearest the arbor's
     tail end, against the live centre of record (fixtures.live-centre-mt3)
     seated in the gang arbor's tail centre: the tool, its 3/8 holder under a
-    60° TCMT (insert-tcmt-21-51-hfp) rising 30° behind its point, leaves it
+    60° TCGT for brass (insert-tcgt-21-51-hal) rising 30° behind its point, leaves it
     .03 or more."""
     centre = _live_centre.load()
     gang = tomllib.loads(_process_plans.plan_path("dt_cylinder_gear_tl_gang_arbor").read_text(encoding="utf-8"))

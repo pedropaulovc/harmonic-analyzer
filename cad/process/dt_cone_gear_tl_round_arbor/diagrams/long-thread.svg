@@ -22,7 +22,7 @@
   <rect class="part-threads" x="670" y="184" width="20" height="4"/>
   <rect class="part-threads" x="670" y="212" width="20" height="4"/>
   <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
-  <path class="clamp" d="M717.88 200L799.28 153L799.28 98L780 98L780 302L799.28 302L799.28 247Z"/>
+  <path class="clamp" d="M717.88 200L780 164.13L780 235.87Z"/>
   <path class="cutter" d="M640 212L671.25 266.13L671.25 390L655.62 387L640 390L624.38 387L608.75 390L608.75 266.13Z"/>
   <line class="arrow" x1="600" y1="360" x2="530" y2="360"/>
   <line class="datum" x1="670" y1="50" x2="670" y2="92"/>

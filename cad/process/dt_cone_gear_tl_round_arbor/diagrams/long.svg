@@ -13,7 +13,7 @@
   <rect class="part-waste" x="670" y="137.5" width="20" height="125"/>
   <rect class="part-waste" x="690" y="189" width="40" height="22"/>
   <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
-  <path class="clamp" d="M717.88 200L799.28 153L799.28 98L780 98L780 302L799.28 302L799.28 247Z"/>
+  <path class="clamp" d="M717.88 200L780 164.13L780 235.87Z"/>
   <path class="cutter" d="M350 261L380 273L380 371L372 368L364 371L356 371L356 285Z"/>
   <line class="arrow" x1="340" y1="290" x2="260" y2="290"/>
   <line class="datum" x1="670" y1="50" x2="670" y2="92"/>

@@ -195,9 +195,6 @@ def test_the_bench_gauges_read_inside_the_drawings_bands():
     assert p["pin_far_side_max_in"] == pytest.approx(station[1] + half, abs=1e-4)
 
 
-NOSE = 1 / 64  # the AR's insert corner (shop insert-tcmt-21-51-hfp, R1/64)
-
-
 def _crown_steps(plan: dict) -> list[tuple[float, float]]:
     """Setup 7's back-crown step table, (station Z, Ø) from the op's text."""
     text = next(

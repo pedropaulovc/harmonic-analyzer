@@ -191,7 +191,7 @@ def test_the_reams_are_the_arbors() -> None:
 def test_the_ar_tools_cuts_at_end_a_keep_the_dead_centre() -> None:
     """Setup 2's AR tool at end A against the live centre of record
     (fixtures.live-centre-mt3), its point in end A's Ø.20 seat: the tool's
-    3/8 holder under a 60° TCMT (insert-tcmt-21-51-hfp), its trailing edge
+    3/8 holder under a 60° TCGT for brass (insert-tcgt-21-51-hal), its trailing edge
     rising 30° behind the point on end A's rim, reaches the centre's nose, so
     Setup 2 keeps the dead centre; a smaller centre that clears it fails here.
     Setup 4's blade works at the drum's far end, 6 in from end A, out of the

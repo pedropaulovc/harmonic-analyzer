@@ -20,7 +20,7 @@
   <rect class="part-removed" x="508" y="174" width="4" height="4"/>
   <rect class="part-removed" x="508" y="222" width="4" height="4"/>
   <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
-  <path class="clamp" d="M717.88 200L799.28 153L799.28 98L780 98L780 302L799.28 302L799.28 247Z"/>
+  <path class="clamp" d="M717.88 200L780 164.13L780 235.87Z"/>
   <path class="cutter" d="M508 222L510.5 222L558 292L558 390L548 387L538 390L528 387L518 390L508 387Z"/>
   <line class="arrow" x1="494" y1="360" x2="494" y2="300"/>
   <line class="datum" x1="670" y1="50" x2="670" y2="92"/>
