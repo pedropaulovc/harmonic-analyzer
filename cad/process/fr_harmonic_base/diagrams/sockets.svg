@@ -14,13 +14,16 @@
   <rect class="fixture-support" x="435.0" y="198.5" width="40.0" height="60.0"/>
   <rect class="fixture-support" x="126.0" y="326.5" width="60.0" height="40.0"/>
   <rect class="fixture-support" x="414.0" y="326.5" width="60.0" height="40.0"/>
+  <rect class="bond" x="127.0" y="217.5" width="15.0" height="22.0"/>
   <rect class="clamp" x="57.0" y="220.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="89.0" cy="228.5" r="3.8"/>
+  <rect class="bond" x="458.0" y="217.5" width="15.0" height="22.0"/>
   <rect class="clamp" x="473.0" y="220.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="511.0" cy="228.5" r="3.8"/>
   <rect class="fixture-support" x="270.0" y="330.5" width="60.0" height="40.0"/>
   <circle class="fixture-support" cx="308.6" cy="258.5" r="9.0"/>
   <text class="label" x="320.0" y="254.5">jack</text>
+  <rect class="bond" x="289.0" y="216.5" width="22.0" height="15.0"/>
   <rect class="clamp" x="292.0" y="166.5" width="16.0" height="62.0"/>
   <text class="label" x="488.0" y="262.5">W end</text>
   <text class="label" x="68.0" y="262.5">E end</text>
@@ -46,8 +49,12 @@
   <rect class="fixture-support" x="592.8" y="452.0" width="36.0" height="18.0"/>
   <polygon class="part-kept" points="588.2,450.9 588.2,441.9 592.7,441.9 592.7,417.1 787.3,417.1 787.3,441.9 791.8,441.9 791.8,450.9"/>
   <polygon class="paper" points="601.2,452.0 601.2,424.1 778.8,424.1 778.8,452.0"/>
-  <rect class="clamp" x="708.0" y="409.9" width="18.0" height="7.2"/>
+  <rect class="bond" x="705.3" y="415.3" width="23.4" height="1.8"/>
+  <text class="label" x="762.0" y="404.5">folded tape</text>
+  <line class="leader" x1="762.0" y1="407.5" x2="727.8" y2="416.2"/>
+  <circle class="leader-dot" cx="727.8" cy="416.2" r="2"/>
+  <rect class="clamp" x="708.0" y="408.1" width="18.0" height="7.2"/>
   <text class="label" x="573.0" y="388.3">deck up on 1 in blocks</text>
   <text class="label" x="573.0" y="493.4">section at an end bar</text>
-  <text class="label" x="16" y="530">A2 and A4 bored at their transferred centres.</text>
+  <text class="label" x="16" y="530">A2 and A4 bored at their transferred centres. Tape fill: folded tape under each toe.</text>
 </svg>

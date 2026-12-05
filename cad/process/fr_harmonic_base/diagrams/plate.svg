@@ -23,7 +23,9 @@
   <rect class="part-removed" x="171.0" y="442.4" width="318.0" height="13.6"/>
   <rect class="part-removed" x="171.0" y="304.8" width="1.1" height="151.2"/>
   <rect class="part-removed" x="487.9" y="304.8" width="1.1" height="151.2"/>
-  <circle class="cutter" cx="492.4" cy="384.0" r="4.5"/>
+  <circle class="cutter" cx="258.0" cy="446.9" r="4.5"/>
+  <line class="arrow" x1="265.2" y1="446.9" x2="301.2" y2="446.9"/>
+  <polygon class="arrow" points="301.2,442.1 308.4,446.9 301.2,451.7"/>
   <line class="datum" x1="306.0" y1="456.0" x2="354.0" y2="456.0"/>
   <line class="datum" x1="330.0" y1="470.4" x2="330.0" y2="432.0"/>
   <text class="datum-label" x="337.2" y="472.8">X0 midway between the ends; Y0 the near edge</text>
@@ -34,7 +36,9 @@
   <text class="label" x="34.8" y="355.2">1-2-3 block, 2 in up</text>
   <line class="leader" x1="34.8" y1="358.2" x2="198.0" y2="420.0"/>
   <circle class="leader-dot" cx="198.0" cy="420.0" r="2"/>
-  <text class="label" x="474.0" y="393.6">3/8 end mill</text>
+  <text class="label" x="426.0" y="518.4">3/8 end mill at the rip, feeding along X</text>
+  <line class="leader" x1="423.0" y1="514.4" x2="259.2" y2="450.5"/>
+  <circle class="leader-dot" cx="259.2" cy="450.5" r="2"/>
   <text class="label" x="10.8" y="494.4">hatched: the .565 rip and the near halves of the ends</text>
   <rect class="fixture-table" x="670.0" y="520.0" width="204.0" height="15.0"/>
   <rect class="fixture-support" x="760.0" y="400.0" width="60.0" height="120.0"/>

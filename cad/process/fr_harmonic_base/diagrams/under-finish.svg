@@ -10,8 +10,10 @@
   <rect class="hidden" x="125.0" y="150.4" width="350.0" height="216.2" rx="12.6" fill="none"/>
   <rect class="hidden" x="168.4" y="156.0" width="263.2" height="205.0" rx="5.0" fill="none"/>
   <rect class="active-face" x="116.0" y="250.5" width="368.0" height="128.0"/>
+  <rect class="bond" x="127.0" y="217.5" width="15.0" height="22.0"/>
   <rect class="clamp" x="57.0" y="220.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="89.0" cy="228.5" r="3.8"/>
+  <rect class="bond" x="458.0" y="217.5" width="15.0" height="22.0"/>
   <rect class="clamp" x="473.0" y="220.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="511.0" cy="228.5" r="3.8"/>
   <circle class="cutter" cx="180.0" cy="362.5" r="3.8"/>
@@ -26,10 +28,15 @@
   <text class="label" x="12.0" y="424.0">toward you</text>
   <text class="label" x="12.0" y="158.0">back of the table</text>
   <rect class="fixture-support" x="180.0" y="327.2" width="40.0" height="20.0"/>
+  <rect class="bond" x="182.0" y="329.2" width="36.0" height="16.0"/>
   <rect class="fixture-support" x="280.0" y="327.2" width="40.0" height="20.0"/>
+  <rect class="bond" x="282.0" y="329.2" width="36.0" height="16.0"/>
   <rect class="fixture-support" x="380.0" y="327.2" width="40.0" height="20.0"/>
+  <rect class="bond" x="382.0" y="329.2" width="36.0" height="16.0"/>
   <rect class="fixture-support" x="180.0" y="218.5" width="40.0" height="20.0"/>
+  <rect class="bond" x="182.0" y="220.5" width="36.0" height="16.0"/>
   <rect class="fixture-support" x="380.0" y="218.5" width="40.0" height="20.0"/>
+  <rect class="bond" x="382.0" y="220.5" width="36.0" height="16.0"/>
   <circle class="fixture-support" cx="143.6" cy="352.5" r="7.0"/>
   <circle class="fixture-support" cx="143.6" cy="228.5" r="7.0"/>
   <circle class="fixture-support" cx="456.4" cy="352.5" r="7.0"/>
@@ -40,8 +47,12 @@
   <rect class="fixture-support" x="712.5" y="413.8" width="9.0" height="56.2"/>
   <polygon class="part-kept" points="588.2,375.7 588.2,384.7 592.7,384.7 592.7,409.5 787.3,409.5 787.3,384.7 791.8,384.7 791.8,375.7"/>
   <polygon class="paper" points="601.2,374.6 601.2,402.5 778.8,402.5 778.8,374.6"/>
-  <rect class="clamp" x="708.0" y="368.5" width="18.0" height="7.2"/>
+  <rect class="bond" x="705.3" y="373.9" width="23.4" height="1.8"/>
+  <text class="label" x="762.0" y="363.1">folded tape</text>
+  <line class="leader" x1="762.0" y1="366.1" x2="727.8" y2="374.8"/>
+  <circle class="leader-dot" cx="727.8" cy="374.8" r="2"/>
+  <rect class="clamp" x="708.0" y="366.7" width="18.0" height="7.2"/>
   <text class="label" x="573.0" y="346.9">deck down on the table</text>
   <text class="label" x="573.0" y="493.4">section at an end bar</text>
-  <text class="label" x="16" y="530">Shaded: the band file 13 faces to Z0 and chamfers .06 x 45°.</text>
+  <text class="label" x="16" y="530">Shaded: the band file 13 faces to Z0 and chamfers .06 x 45°. Tape fill: tape on the blocks' tops and under each toe.</text>
 </svg>
