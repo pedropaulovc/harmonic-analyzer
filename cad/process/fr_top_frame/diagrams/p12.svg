@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 360" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. X 209.55 x 63.5; blocks 50.8 x 25.4 under the web, two step clamps over the web; at each end the gussets and the tongue cut through by the 3/8 end mill. -->
+  <rect class="paper" x="0" y="0" width="820" height="360"/>
+  <text class="title" x="20" y="20">Setup 12, file 12: X on two 1-2-3 blocks, step clamps on the web (from above, to scale, 1.7 px/mm)</text>
+  <rect class="fixture-table" x="70.0" y="17.0" width="680.0" height="306.0"/>
+  <rect class="part-kept" x="231.9" y="148.6" width="356.2" height="42.7"/>
+  <rect class="part-kept" x="527.0" y="118.0" width="61.2" height="104.0"/>
+  <rect class="part-removed" x="556.2" y="118.0" width="31.9" height="43.4"/>
+  <rect class="part-removed" x="556.2" y="178.6" width="31.9" height="43.4"/>
+  <rect class="part-kept" x="231.9" y="118.0" width="61.2" height="104.0"/>
+  <rect class="part-removed" x="231.9" y="118.0" width="31.9" height="43.4"/>
+  <rect class="part-removed" x="231.9" y="178.6" width="31.9" height="43.4"/>
+  <rect class="fixture-support" x="320.4" y="126.8" width="43.2" height="86.4" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="456.4" y="126.8" width="43.2" height="86.4" fill-opacity="0.5"/>
+  <rect class="clamp" x="374.3" y="102.0" width="20.4" height="71.4"/>
+  <rect class="clamp" x="425.3" y="102.0" width="20.4" height="71.4"/>
+  <circle class="cutter" cx="571.5" cy="143.1" r="8.1"/>
+  <line class="leader" x1="560.0" y1="330.0" x2="571.5" y2="142.8"/>
+  <circle class="leader-dot" cx="571.5" cy="142.8" r="2.0"/>
+  <text class="label" x="560.0" y="342.0">3/8 in end mill, drop-cutter rows, through</text>
+  <line class="leader" x1="40.0" y1="330.0" x2="342.0" y2="204.0"/>
+  <circle class="leader-dot" cx="342.0" cy="204.0" r="2.0"/>
+  <text class="label" x="40.0" y="342.0">1-2-3 blocks under the web</text>
+  <line class="leader" x1="40.0" y1="40.0" x2="384.5" y2="119.0"/>
+  <circle class="leader-dot" cx="384.5" cy="119.0" r="2.0"/>
+  <text class="label" x="40.0" y="36.0">step clamps</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. End view across the jaws: two rails on their sides, undersides meeting at Y-39.6875 (1.5625); rebates to the flange, the land slot when inner. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="20">Setup 4, files 02 and 03: two rails on their sides (end view, to scale, 3.2 px/mm)</text>
+  <rect class="clamp" x="374.1" y="156.2" width="70.4" height="143.8"/>
+  <rect class="clamp" x="49.7" y="156.2" width="70.4" height="143.8"/>
+  <rect class="fixture-table" x="17.7" y="300.0" width="458.8" height="38.4"/>
+  <rect class="fixture-support" x="126.5" y="259.4" width="10.2" height="40.6"/>
+  <rect class="fixture-support" x="357.5" y="259.4" width="10.2" height="40.6"/>
+  <rect class="part-kept" x="247.1" y="174.0" width="127.0" height="85.3"/>
+  <rect class="part-kept" x="247.1" y="174.0" width="127.0" height="85.3"/>
+  <rect class="part-kept" x="120.1" y="174.0" width="127.0" height="85.3"/>
+  <rect class="part-kept" x="120.1" y="174.0" width="127.0" height="85.3"/>
+  <rect class="part-kept" x="343.2" y="137.4" width="30.9" height="121.9"/>
+  <rect class="part-kept" x="120.1" y="137.4" width="30.9" height="121.9"/>
+  <rect class="part-removed" x="151.0" y="137.4" width="192.2" height="36.6"/>
+  <path class="cutter" d="M257.8 46.0L257.8 169.1A20.3 4.9 0 0 0 298.4 169.1L298.4 46.0Z"/>
+  <line class="leader" x1="40.0" y1="60.0" x2="278.1" y2="163.4"/>
+  <circle class="leader-dot" cx="278.1" cy="163.4" r="2.0"/>
+  <text class="label" x="40.0" y="56.0">1/2 in end mill on the rebate's last level</text>
+  <line class="leader" x1="40.0" y1="330.0" x2="134.1" y2="280.8"/>
+  <circle class="leader-dot" cx="134.1" cy="280.8" r="2.0"/>
+  <text class="label" x="40.0" y="342.0">parallels; Z0 their top</text>
+  <text class="label" x="342.1" y="118.6" text-anchor="end">R1 (fixed jaw, Y0)</text>
+  <text class="label" x="121.3" y="118.6">R2</text>
+</svg>

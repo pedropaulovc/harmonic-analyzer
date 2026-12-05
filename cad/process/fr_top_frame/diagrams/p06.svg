@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. W 39.6875 across at the fixed jaw, E 45.9 beside it; inner rebates cut to the flanges. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="20">Setup 7, file 06: W and E on their outer sides (end view, to scale, 3.2 px/mm)</text>
+  <rect class="clamp" x="393.9" y="156.2" width="70.4" height="143.8"/>
+  <rect class="clamp" x="49.6" y="156.2" width="70.4" height="143.8"/>
+  <rect class="fixture-table" x="17.6" y="300.0" width="478.7" height="38.4"/>
+  <rect class="fixture-support" x="126.4" y="259.4" width="10.2" height="40.6"/>
+  <rect class="fixture-support" x="377.4" y="259.4" width="10.2" height="40.6"/>
+  <rect class="part-kept" x="266.9" y="174.0" width="127.0" height="85.3"/>
+  <rect class="part-kept" x="363.0" y="137.4" width="30.9" height="121.9"/>
+  <rect class="part-removed" x="297.8" y="137.4" width="65.2" height="36.6"/>
+  <rect class="part-kept" x="120.0" y="174.0" width="146.9" height="85.3"/>
+  <rect class="part-kept" x="120.0" y="96.8" width="30.9" height="162.6"/>
+  <rect class="part-removed" x="150.9" y="137.4" width="99.0" height="36.6"/>
+  <path class="cutter" d="M309.6 46.0L309.6 169.1A20.3 4.9 0 0 0 350.2 169.1L350.2 46.0Z"/>
+  <line class="leader" x1="40.0" y1="60.0" x2="329.9" y2="163.4"/>
+  <circle class="leader-dot" cx="329.9" cy="163.4" r="2.0"/>
+  <text class="label" x="40.0" y="56.0">1/2 in end mill on the rebate's last level</text>
+  <line class="leader" x1="40.0" y1="330.0" x2="137.9" y2="280.8"/>
+  <circle class="leader-dot" cx="137.9" cy="280.8" r="2.0"/>
+  <text class="label" x="40.0" y="342.0">parallels; Z0 their top</text>
+  <text class="label" x="387.5" y="118.6" text-anchor="end">W (fixed jaw, Y0)</text>
+  <text class="label" x="125.1" y="80.2">E</text>
+</svg>
