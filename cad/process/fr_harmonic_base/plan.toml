@@ -48,17 +48,21 @@
 #    two clampings slid along Y, the second re-picked on two centre-drill
 #    spots the first leaves in the deck plate's middle).
 # 6. Unclamp; rest overnight at room temperature (Q54).
-# 7. Finish: the top (files 09, 10: the deck, the lands, the flange top,
+# 7. Finish: the top (files 09, 12: the deck, the lands, the flange top,
 #    the pad, flange and deck outlines, the chamfers, B1 and C1-C5 drilled;
 #    the second clamping re-picked on C2 and C4); B1, C1, C3, C5 tapped
-#    (files 11, 12); the underside (file 13, two runs turned end for end,
+#    (files 10, 11); the underside (file 13, two runs turned end for end,
 #    its Z0 the pocket ceiling probed, so the pocket depth is held to the
 #    plate itself); the four cross-screw seats standing on the angle plate
 #    (file 14, once per face: spot face, #5 stub, #21 taper-length, then
-#    10-32 by hand, coordinator decision A' 2026-12-04, no drawing
-#    change); the four sockets transferred from the finished MHA-FR-02
-#    (files 15, 16, re-picked on C2 and C4 both times); C2 and C4 tapped
-#    (file 17); bench: edge breaks, STAMP "2", inspect, paint.
+#    10-32 by hand; cut after welding from the finished datums, no
+#    drawing change. Q64 resolved: option D, auto-selected after timeout
+#    2026-12-04, owner may reverse. To buy: the R8 ER16 collet chuck TMX
+#    8-500-1608, ER16 collets 4.5 and 5.5 mm, an ER16 wrench, the #21
+#    taper-length drill: shop fr.toml tools, inventory holders.toml and
+#    tools-drills.toml, the records MHA-FR-02 cites too); the four sockets transferred from the finished MHA-FR-02
+#    (files 15-18, one a socket, re-picked on C2 and C4 both times); C2
+#    and C4 tapped (file 19); bench: edge breaks, STAMP "2", inspect, paint.
 # The pocket walls, ribs, bosses and lugs stay as welded (the drawing's
 # ±.03 bands); the pocket depth is the faced underside to the plate's
 # underside.
@@ -74,7 +78,7 @@
 # block, nameplate and spring seats.
 #
 # NC (cam:fr_harmonic_base, cad/process/fr_harmonic_base/cam.py): files 01
-# to 17. Program names, the [parameters] and the milling_cuts names are a
+# to 19. Program names, the [parameters] and the milling_cuts names are a
 # contract with that recipe. Tool numbers: T1 3/8 in end mill, T2 centre
 # drill, T3 #43 drill, T4 #7 drill, T5 chamfer mill, T6 5/16 end mill, T7
 # #5 stub drill (ER16 5.5 mm collet), T8 #21 taper-length drill (ER16
@@ -93,7 +97,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Finished", "{{cad.flange_east_length_min_in:.2dot}}–{{cad.flange_east_length_max_in:.2dot}} long, {{cad.flange_front_width_min_in:.2dot}}–{{cad.flange_front_width_max_in:.2dot}} wide (flange), deck {{cad.deck_top_y_from_min_in:.2dot}} high; pocket {{cad.pocket_depth_min_in:.2dot}}–{{cad.pocket_depth_max_in:.2dot}} deep from the underside. Weighs about 33 lb."],
+  ["Finished", "{{cad.flange_east_length_min_in:.2dot}}–{{cad.flange_east_length_max_in:.2dot}} long, {{cad.flange_front_width_min_in:.2dot}}–{{cad.flange_front_width_max_in:.2dot}} wide (flange), deck {{cad.deck_top_y_from_min_in:.2dot}} high; pocket {{cad.pocket_depth_min_in:.2dot}}–{{cad.pocket_depth_max_in:.2dot}} deep from the underside. Weighs about 45 lb."],
   ["Welded", "Seven pieces, four joints (sheet 6): W1 3/8 bevel groove, W2 and W3 3/16 bevel groove, W4 3/16 fillet; ER70S-6 or equal wire, no preheat. Weld at the makerspace."],
   ["No stress relief", "Every face is roughed leaving .02, the frame unclamped and rested overnight at room temperature, then finished: never finish a face the same day it was roughed."],
   ["Not made here", "Made at assembly (MHA-FR-00), not here: the pivot seat D1 and the pedestal, block, nameplate and spring seats, each transferred from its part."],
@@ -106,6 +110,15 @@ part = "fr-harmonic-base"
 
 [parameters]
 quantity = 1
+# The 3D probe's radius: half its effective tip diameter (shop
+# cnc.touch-probe effective_tip_dia_mm; test_traveler_zeroing pins it). A
+# face touched from outside sets the axis at the face less it.
+probe_radius_mm = 1.395
+wall_probe_y_mm = 146.048
+flange_rough_probe_y_mm = 145.54
+flange_probe_y_mm = 145.032
+land_height_mm = 47.752
+cross_probe_y_mm = 49.147
 # stock_fit (prechips drilled_block): the as-welded box along the model
 # axes, which the finished part's envelope (18.00 x 2.00 x 11.31) lies in:
 # X the end bars' outer ends (the 13.16 plate and two 2.48 end bars),
@@ -169,7 +182,9 @@ face_stepover_mm = 6.35
 # plate_length_mm long; the ribs rib_height_mm high, the long rib
 # long_rib_length_mm and the cross rib cross_rib_length_mm long (.02 short
 # of the pocket at each end, so they drop in), each notched notch_width_mm
-# wide and notch_depth_mm deep for the half-lap; each end bar
+# wide and notch_depth_mm deep for the half-lap (.095 past half the rib
+# height each: the end mill leaves its R.19 in each notch's floor corners,
+# and the other rib's square edges must clear them); each end bar
 # end_bar_length_mm long and end_bar_width_mm wide (the inner face cleaned
 # up), its pocket share end_bar_pocket_mm deep from its underside, the lugs'
 # faces end_bar_lug_mm deep.
@@ -189,7 +204,7 @@ rib_height_max_mm = 34.874
 long_rib_length_mm = 419.608
 cross_rib_length_mm = 250.19
 notch_width_mm = 10.033
-notch_depth_mm = 17.399
+notch_depth_mm = 19.812
 long_rib_notch_x_mm = 10.922
 cross_rib_notch_x_mm = 0.127
 end_bar_length_mm = 289.56
@@ -220,7 +235,7 @@ welded_bar_top_mm = 49.276
 # (|Z| < common_band_mm), so A's and B's cuts share one frame.
 slide_mm = 81.28
 common_band_mm = 69.85
-band_overlap_mm = 10.16
+band_overlap_mm = 12.7
 
 # --- holding positions (inch in the comments) --------------------------
 # Pre-weld blocks: under the plate 1.00 and 6.10 in behind its near edge,
@@ -233,6 +248,9 @@ plate_block_x_mm = 114.3
 plate_edge_table_mm = 38.1
 strip_block_back_mm = 15.24
 strip_block_x_mm = 101.6
+# The cross rib is 9.85 long: its blocks 3.00 each side of its middle, their
+# outer faces 1.43 inside its ends, clear of the end passes .03 below it.
+cross_rib_block_x_mm = 76.2
 long_rib_block_x_mm = 139.7
 bar_block_back_mm = 38.1
 bar_block_x_mm = 88.9
@@ -277,8 +295,8 @@ wall_finish_depth_mm = 19.812
 rib_finish_depth_mm = 10.287
 notch_width_min_mm = 9.906
 notch_width_max_mm = 10.16
-notch_depth_min_mm = 17.272
-notch_depth_max_mm = 17.526
+notch_depth_min_mm = 19.685
+notch_depth_max_mm = 19.939
 # --- the end bars (file 05): the share end_bar_share_mm back from the
 # inner face and ±end_bar_share_half_mm along it (the pocket's 9.87 width);
 # the author's bands for the pieces welded on.
@@ -292,7 +310,7 @@ end_bar_pocket_min_mm = 39.243
 end_bar_pocket_max_mm = 39.497
 end_bar_lug_min_mm = 27.686
 end_bar_lug_max_mm = 28.194
-end_bar_minutes = 70
+end_bar_minutes = 135
 # --- joint preparation and layout (Setup 6): bevel legs W1 .38, W2 .25,
 # W3 .50; the layout lines from the plate's edges and ends.
 w1_bevel_mm = 9.652
@@ -329,7 +347,7 @@ land_rough_mm = 48.26
 flange_rough_mm = 13.208
 outline_past_mm = 1.27
 pad_wall_mm = 35.052
-top_rough_minutes = 150
+top_rough_minutes = 70
 # Work tops and deepest cuts over the table (envelope): on 1 in blocks, the
 # underside .02 over them: the plate's top 3.26, the outline's bottom .97;
 # deck down, the underside 2.00 up (finish).
@@ -366,6 +384,9 @@ under_rough_max_mm = 0.635
 # chamfer mill 2800 x 2 x .001 = 5.6. Pecks one drill diameter, full
 # retract.
 mark_dia_mm = 4.572
+# B1's spot: over the #2 centre drill's pilot, under the #43 drill, so the
+# 4-40 hole keeps a sharp edge (the sheet breaks edges .010 at most).
+b1_spot_dia_mm = 2.2
 mark_x_mm = 101.6
 mark_y_mm = 25.4
 mark_x_low_mm = 101.5746
@@ -377,15 +398,22 @@ b1_feed_mm = 71.12
 b1_peck_mm = 2.2606
 c_feed_mm = 114.3
 c_peck_mm = 5.1054
-c2_x_mm = 55.448
+c2_x_mm = 55.4502
 c2_y_mm = 60.325
-c3_x_mm = 55.448
+c3_x_mm = 55.4502
 c3_y_mm = -60.325
-c4_x_mm = 90.348
-c5_x_mm = 90.348
+c4_x_mm = 90.3498
+c5_x_mm = 90.3498
 c5_y_mm = -60.325
 c_pick_y_low_mm = 60.2996
 c_pick_y_high_mm = 60.3504
+# The holes' acceptance, ±.005 about their nominal (sheet bands).
+c_pick_y_low5_mm = 60.198
+c_pick_y_high5_mm = 60.452
+c2_x_low_mm = 55.3232
+c2_x_high_mm = 55.5772
+c1_x_mm = 101.5748
+c1_y_mm = 116.9631
 chamfer_projection_mm = 45.72
 chamfer_feed_mm = 142.24
 # Tapping under the spring tap guide: the stack (collet face to the tap's
@@ -403,7 +431,7 @@ tap_wrench_reach_max_mm = 244.094
 # its full diameter 1.93 past the spot face's floor. The stack, 11.31 +
 # the chuck 1.49 + the drill 2.40 + 1.00 to load it, is 16.20, under 17.00.
 cross_work_mm = 287.274
-cross_x_mm = 197.104
+cross_x_mm = 197.0024
 cross_y_span_mm = 25.4
 spotface_projection_mm = 31.75
 spotface_depth_mm = 4.5466
@@ -419,12 +447,16 @@ cross_tip_mm = 54.788
 drill_21_cut_mm = 39.294
 drill_21_peck_mm = 4.0386
 drill_21_feed_mm = 91.44
-# --- sockets (files 15, 16): at X ±socket_x_mm, Y ±socket_y_mm nominal;
-# a helix of socket_helix_mm a turn at Ø socket_rough_dia_mm to the floor,
-# then full-depth circles from socket_first_dia_mm opening socket_step_mm
-# (socket_last_woc_mm a side) until the tube fits; the floor 2.00 over the
+# --- sockets (files 15-18): at X ±socket_x_mm, Y ±socket_y_mm nominal;
+# helixes of socket_helix_mm a turn at Ø socket_helix_dia_mm (its path
+# inside the cutter's radius: no core left) then Ø socket_rough_dia_mm to
+# the floor, then full-depth circles from socket_first_dia_mm opening
+# socket_step_mm (socket_last_woc_mm a side) up to socket_last_dia_mm, the
+# tube tried after each; the floor 2.00 over the
 # table (1 in blocks, Y 1.00).
-socket_x_mm = 197.002
+socket_helix_dia_mm = 17.336
+socket_last_dia_mm = 25.654
+socket_x_mm = 197.0024
 socket_y_mm = 112.014
 socket_rough_dia_mm = 25.146
 socket_first_dia_mm = 25.4
@@ -468,7 +500,7 @@ ref = "chamfer-mill-330ch-1-4-90"
 # corner inside the sheet's R.010 MAX.
 [[tools]]
 id = "spotface-em"
-name = "5/16 end mill (LMS 6784), interpolated; its square corner makes the floor corner R.010 MAX"
+name = "5/16 end mill LMS 6784, interpolated: its square corner keeps the floor corner within R.010 MAX"
 ref = "basebar-counterbore"
 # Main's decision 2026-11-23 (delegated): the near-wall clearance is the #5
 # stub. The hole is Ø.206 +.004/0 (.206-.210); a #5 (.2055) leaves it under
@@ -572,6 +604,10 @@ id = "surface-plate"
 name = "Granite surface plate"
 ref = "surface-plate"
 [[tools]]
+id = "feeler"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+[[tools]]
 id = "telescoping"
 name = "Telescoping gauges"
 ref = "telescoping-gauges-starrett-s579gz"
@@ -660,7 +696,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-179.4, 179.4], supports_mm 
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the plate's ends, Y0 the near edge, Z0 the top (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the top and 1 in in from the near edge: touch the left end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X0, ball 1/4 in below the top, touch the near edge toward +Y: `G10 L20 P1 Y0`. Ball on the top at X0 Y1: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/4 in below the top and 1 in in from the near edge: touch the left end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X0, ball 1/4 in below the top, touch the near edge toward +Y: `G10 L20 P1 Y0`. Ball on the top at X0, 1 in behind the near edge: `G10 L20 P1 Z0`."
 inspection = "The DRO X at the right end, before halving, {{process.plate_probe_min_mm:in.3dot}}–{{process.plate_probe_max_mm:in.3dot}} (the plate's length plus the ball). If outside: a chip is under the ball, or this is not the 14 in plate; clean and probe again."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.plate_probe_min_mm}}", "{{process.plate_probe_max_mm}}"] }]
 
@@ -735,9 +771,9 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "One rib at a time, lying flat along X over the middle T-slot, its cut edge toward you: the long rib with its TOP edge away and its E end to your right, the cross rib with its TOP edge toward you and its R end to your right. Two 1-2-3 blocks standing on a 1 x 3 face (2 in up), 3 in along X, centred {{process.strip_block_x_mm:in.2f}} each side of the rib's middle, their front faces {{process.strip_block_back_mm:in.2f}} back from the rib's near edge. Two step clamps from studs in the back T-slot, toes on the rib over the blocks."
+holding = "One rib at a time, lying flat along X over the middle T-slot, its cut edge toward you: the long rib with its TOP edge away and its E end to your right, the cross rib with its TOP edge toward you and its R end to your right. Two 1-2-3 blocks standing on a 1 x 3 face (2 in up), 3 in along X, centred {{process.strip_block_x_mm:in.2f}} each side of the long rib's middle, {{process.cross_rib_block_x_mm:in.2f}} of the cross rib's (inside its ends), their front faces {{process.strip_block_back_mm:in.2f}} back from the rib's near edge. Two step clamps from studs in the back T-slot, toes on the rib over the blocks."
 datum = "Programs fr-harmonic-base-03-long-rib and -04-cross-rib. `G54`: X0 midway between the sawn ends, Y0 the far edge (+Y away from you), Z0 the rib's top face (3D probe)."
-diagram = { file = "diagrams/ribs.svg", alt = "To scale, plan: the long rib flat on two 1-2-3 blocks, step clamps over the blocks; dashed, its near (bottom) edge cut to 1.37, its ends to 16.52 and the half-lap notch .395 wide, .685 deep, .43 toward E; below, the cross rib the same, 9.85 long, its notch in its TOP edge .005 toward R." }
+diagram = { file = "diagrams/ribs.svg", alt = "To scale, plan: the long rib flat on two 1-2-3 blocks, step clamps over the blocks; dashed, its near (bottom) edge cut to 1.37, its ends to 16.52 and the half-lap notch .395 wide, .780 deep, .43 toward E; below, the cross rib the same, 9.85 long, its notch in its TOP edge .005 toward R." }
 envelope = { x_span_mm = ["{{process.long_rib_saw_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.rib_width_max_mm}}", "{{process.em_dia_mm}}", 5.08], work_top_mm = ["{{process.block_height_mm}}", "{{process.rib_thick_max_mm}}"], deepest_cut_mm = ["{{process.block_cut_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-211.1, 211.1], supports_mm = [-101.6, 101.6], section_mm = { y = 34.8, z = 9.525 } }
@@ -762,7 +798,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Each rib off the blocks: calipers across its height at both ends and the middle and across its notch; the depth rod to the notch's floor; steel rule along it. Fit the two notches together on the bench."
-inspection = "Height {{process.rib_height_min_mm:in.3dot}}–{{process.rib_height_max_mm:in.3dot}}; notch {{process.notch_width_min_mm:in.3dot}}–{{process.notch_width_max_mm:in.3dot}} wide, {{process.notch_depth_min_mm:in.3dot}}–{{process.notch_depth_max_mm:in.3dot}} deep; the ribs slide together by hand, their cut edges then flush. Length {{process.long_rib_length_mm:in.2dot}} and {{process.cross_rib_length_mm:in.2dot}} within 1/64."
+inspection = "Height {{process.rib_height_min_mm:in.3dot}}–{{process.rib_height_max_mm:in.3dot}}; notch {{process.notch_width_min_mm:in.3dot}}–{{process.notch_width_max_mm:in.3dot}} wide, {{process.notch_depth_min_mm:in.3dot}}–{{process.notch_depth_max_mm:in.3dot}} deep; standing on their TOP edges on the bench, the ribs slide together by hand. Length {{process.long_rib_length_mm:in.2dot}} and {{process.cross_rib_length_mm:in.2dot}} within 1/64."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.notch_width_min_mm}}", "{{process.rib_height_max_mm}}"] }]
 
 [[setups]]
@@ -824,7 +860,7 @@ speed_kind = "other"
 tool = "grinder"
 drilling = "none"
 sizing = "other"
-instruction = "FR jacket, gloves, face shield and safety glasses on. Each piece in the bench vise (soft jaws) or clamped to the weld table: grind each bevel at 45° down to its two lines, the plate's ends (W1) and long edges (W2) on the underside's edges, each wall's two outer end edges (W3). Then grind every joint face and 1 in round it to bright metal: no oil, paint or marker in a joint."
+instruction = "FR jacket, gloves, face shield and safety glasses on. Each piece in the bench vise or clamped to the weld table: grind each bevel at 45° down to its two lines, the plate's ends (W1) and long edges (W2) on the underside's edges, each wall's two outer end edges (W3). Then grind every joint face and 1 in round it to bright metal: no oil, paint or marker in a joint."
 inspection = "Each bevel reaches both scribed lines along its whole length, flat to the eye. A bevel past a line by more than 1/32: the weld groove grows; note it in the logbook (it is filled when welded)."
 gauge_checks = "other"
 
@@ -838,7 +874,7 @@ machine_kind = "other"
 title = "Weld the ribs to the plate (W4)"
 machine = "MIG welder on the weld table (makerspace)"
 indexing = "none"
-uses = ["welder", "weld-table", "magnets", "jacket", "gloves", "square"]
+uses = ["welder", "weld-table", "magnets", "jacket", "gloves", "square", "feeler"]
 holding = "The plate TOP face down on the weld table, its underside up with the scribed lines. The long rib on its TOP edge on the long-rib line, notch up, E end to the east, its ends 1-11/16 in past the plate's ends; the cross rib on its TOP edge on the cross-rib line, notch down over the long rib's notch, its R end to the rear. A welding magnet each side of each rib, the table's clamps over the plate's corners."
 datum = "The scribed lines; the square against each rib."
 diagram = { file = "diagrams/weld-ribs.svg", alt = "To scale, plan of the plate underside up on the weld table: the long rib on its line with its ends past the plate's ends, the cross rib half-lapped over it, magnets each side, clamps on the plate's corners; the W4 fillet on one side of each rib, in 2 in lengths numbered in welding order." }
@@ -874,7 +910,7 @@ machine_kind = "other"
 title = "Fit and weld the box (W1, W2, W3)"
 machine = "MIG welder on the weld table (makerspace)"
 indexing = "none"
-uses = ["welder", "weld-table", "magnets", "jacket", "gloves", "square"]
+uses = ["welder", "weld-table", "magnets", "jacket", "gloves", "square", "feeler"]
 holding = "The two walls standing on the weld table on their cut edges, TOP edges up, outer faces out; the plate with its ribs on them deck up (TOP up), the ribs between the walls; each end bar standing on its underside, TOP up, its pocket share open toward the plate, slid in along X over the long rib's end until its inner face meets the plate's end and both walls' ends. The table's clamps: one across each end bar onto the plate, one across each wall's middle onto the plate; a magnet inside each corner, wall to end bar."
 datum = "The weld table's top (the underside); the plate's edges and ends."
 diagram = { file = "diagrams/weld-box.svg", alt = "To scale, plan and end section of the box on the weld table deck up: the walls under the plate's edges, each outer face .25 past the plate's edge; the end bars against the plate's ends, the long rib's ends under their roofs; clamps and magnets; the diagonals measured; the welding order of W1 to W3 numbered." }
@@ -925,7 +961,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-230.124, 230.124], supports
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the end bars' outer ends, Y0 the frame's middle, Z0 the finished underside (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the underside, 1 in behind the near face: touch the left end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the near wall's outer face toward +Y: `G10 L20 P1 Y-{{process.welded_wall_face_mm:in.3dot}}`. Down into the pocket at X-3 Y-2, ball on the ceiling (the plate's underside): `G10 L20 P1 Z-{{cad.pocket_depth_in:.3dot}}`."
+instruction_detailed = "3D probe, ball 1/4 in below the underside, 1 in behind the near face: touch the left end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the near wall's outer face toward +Y: `G10 L20 P1 Y-{{process.wall_probe_y_mm:in.4dot}}` (wall face −{{process.welded_wall_face_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Down into the pocket 3 in left of the middle and 2 in toward you, ball on the ceiling (the plate's underside): `G10 L20 P1 Z-{{cad.pocket_depth_in:.3dot}}` (the pocket's ceiling, the pocket depth below the underside)."
 inspection = "The DRO X at the right end, before halving, {{process.welded_probe_x_min_mm:in.3dot}}–{{process.welded_probe_x_max_mm:in.3dot}}. Touch the near wall's bottom, each end bar's bottom near its outer end: each {{process.under_high_min_mm:in.3dot}}–{{process.under_high_max_mm:in.3dot}} above Z0. Out of band: stop and note it in the logbook (the walls and end bars were welded off the plate, or it bowed)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.welded_probe_x_min_mm}}", "{{process.welded_probe_x_max_mm}}"] }]
 
@@ -959,7 +995,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The frame deck up on four 1-2-3 blocks lying flat (1 in up). Clamping A: two under the near corners, 3 in along X centred {{process.corner_block_x_mm:in.2f}} each side of the middle, their outer faces {{process.corner_block_in_mm:in.2f}} inside the near face (under the wall's and end bar's undersides); two under the end bars' outer walls, 3 in along Y from the middle backward, their outer faces {{process.clamp_block_out_mm:in.2f}} inside the end bars' ends (clear of the flange's outline cut). The frame's near face {{process.top_edge_table_mm:in.2f}} in front of the front T-slot's centre line; its back overhangs the table. Two step clamps from studs in the back T-slot beyond the ends, each toe on an end bar's top {{process.toe_x_mm:in.2f}} from the middle, {{process.toe_z_mm:in.2f}} behind it, over its block. Clamping B: the frame slid {{process.slide_mm:in.2f}} toward you; everything mirrored about the middle: the corner blocks under the far corners, the end-bar blocks in front of the middle, the clamps from the front T-slot."
 datum = "Programs fr-harmonic-base-07-top-rough-a and -08-top-rough-b, one frame. `G54` (A): X0 midway between the end bars' outer ends, Y0 the frame's middle ({{process.welded_wall_face_mm:in.3f}} behind the near wall's face), Z0 the finished underside, {{process.finish_stock_mm:in.3dot}} above the blocks' tops (3D probe). B: re-picked on the two centre-drill marks A spots."
-diagram = { file = "diagrams/top-rough.svg", alt = "To scale, plan and section A-A of clamping A: the frame deck up on four 1-2-3 blocks, two step clamps from the back T-slot on the end bars' tops behind the middle; the near band file 07 cuts (deck, lands, pad and flange outlines to Y .25 past the middle) and the two centre-drill marks at X ±4.00, Z 1.00 behind the middle; the 3/8 end mill at the bottom of the flange outline, .05 below the underside." }
+diagram = { file = "diagrams/top-rough.svg", alt = "To scale, plan and section A-A of clamping A: the frame deck up on four 1-2-3 blocks, two step clamps from the back T-slot on the end bars' tops behind the middle; the near band file 07 cuts (deck, lands, pad and flange outlines to .50 past the middle) and the two centre-drill marks 4.00 each side of the middle, 1.00 behind it; the 3/8 end mill at the bottom of the flange outline, .05 below the underside." }
 envelope = { x_span_mm = ["{{process.welded_x_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.band_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.top_work_mm}}"], deepest_cut_mm = ["{{process.top_deepest_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = "other"
 # The welded box bends as its section across Z: the deck (.51 x 10.89),
@@ -970,7 +1006,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-230.124, 230.124], supports
 
 [[setups.operations]]
 instruction = "Clamping A: `G54` X0 midway between the end bars' outer ends, Y0 the frame's middle, Z0 {{process.finish_stock_mm:in.3dot}} above a block's top (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the plate's top: touch the left end bar's outer end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`. At X0, ball 1/2 in below the plate's top, touch the near wall's outer face toward +Y: `G10 L20 P1 Y-{{process.welded_wall_face_mm:in.3dot}}`. Ball on a near block's top beside the frame: `G10 L20 P1 Z-{{process.finish_stock_mm:in.3dot}}`."
+instruction_detailed = "3D probe, ball 1/4 in below the plate's top: touch the left end bar's outer end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`. At X0, ball 1/2 in below the plate's top, touch the near wall's outer face toward +Y: `G10 L20 P1 Y-{{process.wall_probe_y_mm:in.4dot}}` (wall face −{{process.welded_wall_face_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Ball on a near block's top beside the frame: `G10 L20 P1 Z-{{process.finish_stock_mm:in.3dot}}` (the block's top, the .020 the rough underside keeps below Z0)."
 inspection = "The plate's top at X0 Y0 (ball on it) {{process.plate_top_min_mm:in.3dot}}–{{process.plate_top_max_mm:in.3dot}} above Z0. Out of band: a block or chip under the frame; clean and set it again."
 gauge_checks = "other"
 
@@ -1002,7 +1038,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Unclamp. Slide the frame {{process.slide_mm:in.2f}} toward you on the table (clamping B), blocks and clamps as the holding says. Re-pick: 3D probe in each mark, X and Y from four touches each."
-instruction_detailed = "Ball in the left mark: touch its cone toward −X and +X, `G10 L20 P1 X-{{process.mark_x_mm:in.3dot}}` at the mean; toward −Y and +Y, `G10 L20 P1 Y{{process.mark_y_mm:in.3dot}}` at the mean. Ball in the right mark the same way: read its X and Y."
+instruction_detailed = "Ball in the left mark: touch its cone toward −X and +X, `G10 L20 P1 X-{{process.mark_x_mm:in.3dot}}` (the left mark's centre) at the mean; toward −Y and +Y, `G10 L20 P1 Y{{process.mark_y_mm:in.3dot}}` (the left mark's centre) at the mean. Ball in the right mark the same way: read its X and Y."
 inspection = "The right mark at X {{process.mark_x_mm:in.3dot}} ±.001, Y {{process.mark_y_mm:in.3dot}} ±.001. Out: the frame turned on the table; loosen the clamps, tap the far end, tighten, pick again."
 diagram = { file = "diagrams/top-rough-b.svg", alt = "To scale, plan of clamping B: the frame slid toward the operator, the blocks under its far corners and under the end bars in front of the middle, the clamps from the front T-slot; the probe in the two marks; the far band file 08 cuts." }
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.mark_x_low_mm}}", "{{process.mark_x_high_mm}}"] }]
@@ -1025,7 +1061,7 @@ machine_kind = "other"
 title = "Rest overnight"
 machine = "Bench"
 indexing = "none"
-uses = ["surface-plate"]
+uses = ["surface-plate", "feeler"]
 diagram = { file = "diagrams/rest.svg", alt = "The roughed frame standing free on its underside on the bench, nothing clamped to it, overnight." }
 envelope = "other"
 vise_hold = "other"
@@ -1042,12 +1078,12 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Finish the top: faces, outlines, chamfers, B1 and C1-C5 (files 09-12)"
-uses = ["probe", "tap-guide"]
+uses = ["probe", "tap-guide", "tape"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 10, clamping A then B, on the roughed underside: the blocks' tops and the frame's underside wiped. Each toe that bears on a finished land goes over a piece of blue painter's tape folded twice."
-datum = "Programs fr-harmonic-base-09-top-finish-a and -10-top-finish-b, one frame. `G54` (A): X0 midway between the flange's rough ends, Y0 the frame's middle ({{process.flange_rough_half_mm:in.3f}} behind the near flange face), Z0 the finished underside, {{process.finish_stock_mm:in.3dot}} above the blocks' tops (3D probe). B: re-picked on C2 and C4, drilled in A."
+datum = "Programs fr-harmonic-base-09-top-finish-a and -12-top-finish-b, one frame. `G54` (A): X0 midway between the flange's rough ends, Y0 the frame's middle ({{process.flange_rough_half_mm:in.3f}} behind the near flange face), Z0 the finished underside, {{process.finish_stock_mm:in.3dot}} above the blocks' tops (3D probe). B: re-picked on C2 and C4, drilled in A."
 diagram = { file = "diagrams/top-finish.svg", alt = "To scale, plan of clamping A: the near band file 09 finishes (deck to 2.00, lands to 1.88, the flange top to .50, the deck, pad and flange outlines, their chamfers) and the holes it drills: B1, C1, C3 and C5 in the near band and C2 and C4 behind the middle; section A-A at the near face: the flange, pad and deck steps, the 3/8 end mill at the bottom of the flange's outline." }
 envelope = { x_span_mm = ["{{process.welded_x_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.band_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.finish_work_mm}}"], deepest_cut_mm = ["{{process.top_deepest_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_mm}}"] }
 vise_hold = "other"
@@ -1059,7 +1095,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm 
 
 [[setups.operations]]
 instruction = "Clamping A: `G54` X0 midway between the flange's ends, Y0 the frame's middle, Z0 {{process.finish_stock_mm:in.3dot}} above a block's top (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the flange's top: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the near flange face toward +Y: `G10 L20 P1 Y-{{process.flange_rough_half_mm:in.3dot}}`. Ball on a near block's top beside the frame: `G10 L20 P1 Z-{{process.finish_stock_mm:in.3dot}}`."
+instruction_detailed = "3D probe, ball 1/4 in below the flange's top: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the near flange face toward +Y: `G10 L20 P1 Y-{{process.flange_rough_probe_y_mm:in.4dot}}` (flange face −{{process.flange_rough_half_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Ball on a near block's top beside the frame: `G10 L20 P1 Z-{{process.finish_stock_mm:in.3dot}}` (the block's top, the .020 the rough underside keeps below Z0)."
 inspection = "The DRO X at the right end, before halving, {{process.flange_rough_probe_min_mm:in.3dot}}–{{process.flange_rough_probe_max_mm:in.3dot}} (the rough flange's length plus the ball). Out: a chip on a face; clean and probe again."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.flange_rough_probe_min_mm}}", "{{process.flange_rough_probe_max_mm}}"] }]
 
@@ -1095,7 +1131,7 @@ tool = "spot"
 drilling = "none"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T2` (#2 centre drill in the drill chuck; set 1800): spot B1 and C1–C5 Ø{{process.mark_dia_mm:in.3dot}} in the deck."
+instruction = "Same file, `M6 T2` (#2 centre drill in the drill chuck; set 1800): spot B1 Ø{{process.b1_spot_dia_mm:in.3dot}} and C1–C5 Ø{{process.mark_dia_mm:in.3dot}} in the deck."
 rpm = 1800
 feed = "{{process.spot_feed_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1133,6 +1169,11 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+instruction = "Still in clamping A: 3D probe in C1, C3, C5, C2 and C4, X and Y each from four touches at the mean; then at X0 touch the flange's, the pad's and the deck's near faces toward +Y. Write every reading in the logbook."
+inspection = "Each hole within .005 of its X and Y: C1 X-{{process.c1_x_mm:in.4dot}} Y-{{process.c1_y_mm:in.4dot}}, C2 and C3 X{{process.c2_x_mm:in.4dot}}, C4 and C5 X{{process.c4_x_mm:in.4dot}}, each Y ±{{process.c2_y_mm:in.4dot}} (B1, too small for the ball, holds by the same pick). Out: stop and note it in the logbook."
+gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.c2_x_low_mm}}", "{{process.c2_x_high_mm}}"] }, { gauge = "mill-y-dro", band_mm = ["{{process.c_pick_y_low5_mm}}", "{{process.c_pick_y_high5_mm}}"] }]
+
+[[setups.operations]]
 instruction = "Tapping B1, C1, C3 and C5 (C2 and C4 stay drilled: Setup 15 picks on them). Each tap in the T-handle tap wrench with the centre hole in its top; measure the tap in the wrench from its point to that hole."
 inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in. Over: slide the tap farther into the wrench's chuck and measure again."
 gauge_checks = "other"
@@ -1142,7 +1183,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run fr-harmonic-base-11-b1-tap: `M6 T9`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over B1."
+instruction = "Run fr-harmonic-base-10-b1-tap: `M6 T9`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over B1."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1161,7 +1202,7 @@ speed_kind = "other"
 tool = "tap-1-4-20"
 drilling = "none"
 sizing = "other"
-instruction = "Run fr-harmonic-base-12-c-tap (it ends Idle over C1); tap C1 through the same way with the 1/4-20 tap. Then MDI `G0 X{{process.c3_x_mm:in.4dot}} Y{{process.c3_y_mm:in.4dot}}` over C3 and tap it; `G0 X{{process.c5_x_mm:in.4dot}} Y{{process.c5_y_mm:in.4dot}}` over C5 and tap it."
+instruction = "Run fr-harmonic-base-11-c-tap (it ends Idle over C1); tap C1 through the same way with the 1/4-20 tap. Then MDI `G0 X{{process.c3_x_mm:in.4dot}} Y{{process.c3_y_mm:in.4dot}}` over C3 and tap it; `G0 X{{process.c5_x_mm:in.4dot}} Y{{process.c5_y_mm:in.4dot}}` over C5 and tap it."
 inspection = "A clean 1/4-20 screw runs in by hand through the deck in each."
 gauge_checks = "other"
 feed = "by hand, T-handle tap wrench"
@@ -1169,7 +1210,7 @@ fluid = "tap"
 
 [[setups.operations]]
 instruction = "Unclamp. Slide the frame {{process.slide_mm:in.2f}} toward you (clamping B, as Setup 10, toes over folded tape on the finished lands). Re-pick: 3D probe in C2 and in C4, X and Y from four touches each."
-instruction_detailed = "Ball in C2: touch toward −X and +X, `G10 L20 P1 X{{process.c2_x_mm:in.4dot}}` at the mean; toward −Y and +Y, `G10 L20 P1 Y{{process.c2_y_mm:in.4dot}}` at the mean. Ball in C4 the same way: read its X and Y."
+instruction_detailed = "Ball in C2: touch toward −X and +X, `G10 L20 P1 X{{process.c2_x_mm:in.4dot}}` (C2's centre) at the mean; toward −Y and +Y, `G10 L20 P1 Y{{process.c2_y_mm:in.4dot}}` (C2's centre) at the mean. Ball in C4 the same way: read its X and Y."
 inspection = "C4 at X {{process.c4_x_mm:in.4dot}} ±.001, Y {{process.c2_y_mm:in.4dot}} ±.001. Out: the frame turned; loosen, tap the far end, tighten, pick again."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = ["{{process.c_pick_y_low_mm}}", "{{process.c_pick_y_high_mm}}"] }]
 
@@ -1179,7 +1220,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-harmonic-base-10-top-finish-b (`M6 T1`; set 2800): the same faces and outlines over the far band; then `M6 T5`, the chamfers round the far band. Program end. Unclamp."
+instruction = "Run fr-harmonic-base-12-top-finish-b (`M6 T1`; set 2800): the same faces and outlines over the far band; then `M6 T5`, the chamfers round the far band. Program end. Unclamp."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "finish faces b", kind = "end", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.finish_stock_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [-228.6, 228.6] },
@@ -1187,8 +1228,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Measure: the flange's length (DRO, the probe across both ends at clamping B), the pad's and the deck's (calipers can't span them: DRO touches); the flange's thickness and the lands' and deck's heights over the blocks (height gauge on a block, at the four corners)."
-inspection = "Flange {{cad.flange_east_length_min_in:.2dot}}–{{cad.flange_east_length_max_in:.2dot}} long; pad {{cad.pad_east_length_min_in:.2dot}}–{{cad.pad_east_length_max_in:.2dot}}; deck {{cad.deck_east_length_min_in:.2dot}}–{{cad.deck_east_length_max_in:.2dot}}: each the DRO's difference less the ball. Heights over the blocks less .02: flange top {{cad.flange_top_thickness_min_in:.3dot}}–{{cad.flange_top_thickness_max_in:.3dot}}, lands {{cad.green_land_height_min_in:.3dot}}–{{cad.green_land_height_max_in:.3dot}}, deck rise {{cad.deck_top_rise_min_in:.3dot}}–{{cad.deck_top_rise_max_in:.3dot}} over the lands."
+instruction = "Measure: the flange's length (DRO, the probe across both ends at clamping B), the pad's and the deck's (calipers can't span them: DRO touches); the widths: at X0 touch the flange's, pad's and deck's far faces toward −Y; each width is that Y less the near face's Y from the logbook (clamping A) less the ball; the flange's thickness and the lands' and deck's heights over the blocks (height gauge on a block, at the four corners)."
+inspection = "Flange {{cad.flange_east_length_min_in:.2dot}}–{{cad.flange_east_length_max_in:.2dot}} long; pad {{cad.pad_east_length_min_in:.2dot}}–{{cad.pad_east_length_max_in:.2dot}}; deck {{cad.deck_east_length_min_in:.2dot}}–{{cad.deck_east_length_max_in:.2dot}}: each the DRO's difference less the ball. Widths: flange {{cad.flange_front_width_min_in:.2dot}}–{{cad.flange_front_width_max_in:.2dot}}, pad {{cad.pad_front_width_min_in:.2dot}}–{{cad.pad_front_width_max_in:.2dot}}, deck {{cad.deck_front_width_min_in:.2dot}}–{{cad.deck_front_width_max_in:.2dot}}. Heights over the blocks less .02: flange top {{cad.flange_top_thickness_min_in:.3dot}}–{{cad.flange_top_thickness_max_in:.3dot}}, lands {{cad.green_land_height_min_in:.3dot}}–{{cad.green_land_height_max_in:.3dot}}, deck rise {{cad.deck_top_rise_min_in:.3dot}}–{{cad.deck_top_rise_max_in:.3dot}} over the lands."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.flange_east_length_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.pad_east_length_band_mm}}" },
@@ -1217,7 +1258,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm 
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the flange's ends, Y0 the frame's middle, Z0 the finished underside (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the underside: touch the left flange end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the near flange face toward +Y: `G10 L20 P1 Y-{{process.flange_half_mm:in.4dot}}`. Down into the pocket at X-3 Y-2, ball on the ceiling: `G10 L20 P1 Z-{{cad.pocket_depth_in:.3dot}}`."
+instruction_detailed = "3D probe, ball 1/4 in below the underside: touch the left flange end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the near flange face toward +Y: `G10 L20 P1 Y-{{process.flange_probe_y_mm:in.4dot}}` (flange face −{{process.flange_half_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Down into the pocket 3 in left of the middle and 2 in toward you, ball on the ceiling: `G10 L20 P1 Z-{{cad.pocket_depth_in:.3dot}}` (the pocket's ceiling, the pocket depth below the underside)."
 inspection = "The DRO X at the right end, before halving, {{process.flange_probe_min_mm:in.3dot}}–{{process.flange_probe_max_mm:in.3dot}}. The near wall's underside (ball on it) {{process.under_rough_min_mm:in.3dot}}–{{process.under_rough_max_mm:in.3dot}} above Z0."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.flange_probe_min_mm}}", "{{process.flange_probe_max_mm}}"] }]
 
@@ -1257,7 +1298,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flange_top_thickness_band
 [[setups]]
 machine_kind = "other"
 title = "Cross-screw seats, on the angle plate (file 14, once per face)"
-uses = ["probe", "er16", "er16-45", "er16-55", "er16-wrench", "angle-plate", "c-clamps", "pins-minus", "drill-4", "depth-mic"]
+uses = ["probe", "er16", "er16-45", "er16-55", "er16-wrench", "angle-plate", "c-clamps", "pins-minus", "drill-4", "depth-mic", "tape"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1270,7 +1311,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm 
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the flange's ends, Y0 the underside, Z0 the pad's front face (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the pad's face: touch the left flange end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`. At X-7.76, touch an end bar's land toward +Y: `G10 L20 P1 Y-{{cad.green_land_height_in:.3dot}}`. Ball on the pad's face at X-7.76 Y-1.00: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/4 in below the pad's face: touch the left flange end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`. At X-7.7560, touch an end bar's land toward +Y: `G10 L20 P1 Y-{{process.cross_probe_y_mm:in.4dot}}` (land −{{process.land_height_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the pad's face at X-7.7560 Y-1.0000: `G10 L20 P1 Z0`."
 inspection = "The DRO X at the right end, before halving, {{process.flange_probe_min_mm:in.3dot}}–{{process.flange_probe_max_mm:in.3dot}}."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.flange_probe_min_mm}}", "{{process.flange_probe_max_mm}}"] }]
 
@@ -1279,7 +1320,7 @@ speed_kind = "spindle"
 tool = "spotface-em"
 drilling = "none"
 sizing = "other"
-fluid = "mill"
+fluid = "mill_hss"
 instruction = "Run fr-harmonic-base-14-cross (`M6 T6`, the 5/16 end mill in its 3/8 collet, {{process.spotface_projection_mm:in.2f}} out; set 900): both spot faces Ø{{cad.cross_seat_west_front_spotface_dia_in:.3dot}}, {{process.spotface_depth_mm:in.3dot}} deep, at X ±{{process.cross_x_mm:in.3dot}}, Y −{{cad.cross_seat_west_front_height_in:.3dot}}: the mill drops in at the hole and circles out, levels of {{process.spotface_level_mm:in.3dot}}."
 rpm = 900
 feed = "{{process.spotface_feed_mm:in.1f}} in/min"
@@ -1318,8 +1359,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Gauge each clearance hole with the minus pins: GO the .207 pin, NO-GO the .210."
-inspection = "GO enters, NO-GO does not ({{cad.cross_seat_west_front_clearance_dia_min_in:.3dot}}–{{cad.cross_seat_west_front_clearance_dia_max_in:.3dot}}). GO refused: open the hole by hand with the #4 jobber in the T-handle tap wrench, following the drilled hole, and gauge again. NO-GO enters: stop and note it in the logbook."
+instruction = "Gauge each clearance hole with the minus pins: GO the .207 pin, NO-GO the .210. Then the GO pin in each hole and the 3D probe touching the pin each side in X, then each side in Y: the means are the seat's X and Y; write them in the logbook."
+inspection = "GO enters, NO-GO does not ({{cad.cross_seat_west_front_clearance_dia_min_in:.3dot}}–{{cad.cross_seat_west_front_clearance_dia_max_in:.3dot}}). Each seat X ±{{process.cross_x_mm:in.3dot}} within .010 (its station {{cad.cross_seat_west_front_station_min_in:.2dot}}–{{cad.cross_seat_west_front_station_max_in:.2dot}} from the flange's end), Y −{{cad.cross_seat_west_front_height_in:.2dot}} within .010 (its height {{cad.cross_seat_west_front_height_min_in:.2dot}}–{{cad.cross_seat_west_front_height_max_in:.2dot}}). GO refused: open the hole by hand with the #4 jobber in the T-handle tap wrench, following the drilled hole, and gauge again. NO-GO enters: stop and note it in the logbook."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.cross_seat_west_front_clearance_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -1339,13 +1380,13 @@ diagram = { file = "diagrams/cross-2.svg", alt = "To scale, from the front: the 
 
 [[setups]]
 machine_kind = "other"
-title = "Sockets, transferred from MHA-FR-02 (files 15-17)"
+title = "Sockets, transferred from MHA-FR-02 (files 15-19)"
 uses = ["probe", "telescoping", "tap-guide"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 10, clamping A then B, on the finished underside; toes over folded tape on the lands."
-datum = "Programs fr-harmonic-base-15-sockets-a and -16-sockets-b, one frame, re-picked on C2 and C4 in both clampings: `G54` X/Y from them, Z0 the finished underside on the blocks' tops. Each socket's own `G55`–`G58` from MHA-FR-02's record."
+datum = "Programs fr-harmonic-base-15-socket-a2 to fr-harmonic-base-18-socket-a3, one frame, re-picked on C2 and C4 in both clampings: `G54` X/Y from them, Z0 the finished underside on the blocks' tops. Each socket's own `G55`–`G58` from MHA-FR-02's record."
 diagram = { file = "diagrams/sockets.svg", alt = "To scale, plan: the frame deck up, clamping A; the probe in C2 and C4; the two near sockets A2 and A4 (G56, G58) bored at their transferred centres; section through A4: the 3/8 end mill at the socket's floor .880 below the land, the cross-screw holes drilled through its place." }
 envelope = { x_span_mm = ["{{process.welded_x_mm}}", "{{process.em_dia_mm}}"], y_span_mm = ["{{process.band_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.finish_work_mm}}"], deepest_cut_mm = ["{{process.socket_floor_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = "other"
@@ -1361,8 +1402,8 @@ inspection = "Each MHA-FR-02 socket within .005 of its nominal in X and in Y (it
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Clamping A: `G54` from C2 and C4, then for A2 and A4 their own offsets: `G10 L2 P3` and `P5` (G56 and G58) = G54's X and Y plus each socket's nominal ({{process.socket_x_mm:in.3dot}}, {{process.socket_y_mm:in.3dot}}) plus its transferred offset; Z as G54."
-instruction_detailed = "Ball in C2: touch toward −X and +X, `G10 L20 P1 X{{process.c2_x_mm:in.4dot}}` at the mean; toward −Y and +Y, `G10 L20 P1 Y{{process.c2_y_mm:in.4dot}}`. Ball in C4: it reads X {{process.c4_x_mm:in.4dot}} ±.001, Y {{process.c2_y_mm:in.4dot}} ±.001. Ball on a block's top beside the frame: `G10 L20 P1 Z0`. Write G55–G58 in the logbook before setting them."
+instruction = "Clamping A: `G54` from C2 and C4 (below). Then each near socket's own offset at its transferred centre: in `G54`, `G0 X-{{process.socket_x_mm:in.4dot}} Y-{{process.socket_y_mm:in.4dot}}`, each plus A2's transferred X and Y, and `G10 L20 P3 X0 Y0` (`G56`); `G0 X{{process.socket_x_mm:in.4dot}} Y-{{process.socket_y_mm:in.4dot}}` plus A4's, `G10 L20 P5 X0 Y0` (`G58`). Their Z with `G54`'s: ball on the block's top, `G10 L20 P3 Z0` and `G10 L20 P5 Z0`."
+instruction_detailed = "Ball in C2: touch toward −X and +X, `G10 L20 P1 X{{process.c2_x_mm:in.4dot}}` (C2's centre) at the mean; toward −Y and +Y, `G10 L20 P1 Y{{process.c2_y_mm:in.4dot}}` (C2's centre). Ball in C4: it reads X {{process.c4_x_mm:in.4dot}} (C4's centre) ±.001, Y {{process.c2_y_mm:in.4dot}} (C4's centre) ±.001. Ball on a block's top beside the frame: `G10 L20 P1 Z0`. Write `G55`–`G58` in the logbook before setting them."
 inspection = "C4 at X {{process.c4_x_mm:in.4dot}} ±.001, Y {{process.c2_y_mm:in.4dot}} ±.001."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = ["{{process.c_pick_y_low_mm}}", "{{process.c_pick_y_high_mm}}"] }]
 
@@ -1372,7 +1413,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-harmonic-base-15-sockets-a (`M6 T1`; set 2800): A2 (`G56`) then A4 (`G58`): a helix down to the floor {{cad.socket_a1_depth_in:.3dot}} below the land at Ø{{process.socket_rough_dia_mm:in.3dot}}, then full-depth circles opening it {{process.socket_step_mm:in.4dot}} at a time from Ø{{process.socket_first_dia_mm:in.3dot}}; after each circle the file stops, spindle off: try MHA-FR-03's tube in it. It slides in by hand without rock: stop the file there and go to the next socket (the file's next section)."
+instruction = "Run fr-harmonic-base-15-socket-a2 (`M6 T1`; set 2800; it runs in `G56`): two helixes to the floor {{cad.socket_a1_depth_in:.3dot}} below the land, Ø{{process.socket_helix_dia_mm:in.3dot}} then Ø{{process.socket_rough_dia_mm:in.3dot}}, then a full-depth circle to Ø{{process.socket_first_dia_mm:in.3dot}}; it stops, spindle off: try MHA-FR-03's tube. Tight: cycle start, the next circle opens it {{process.socket_step_mm:in.4dot}}, up to Ø{{process.socket_last_dia_mm:in.3dot}} (the file's end). It slides in by hand without rock: reset the controller there. Then fr-harmonic-base-16-socket-a4 (`G58`) the same."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "socket helix", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.socket_helix_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", traverse_mm = [-210.0, 210.0] },
@@ -1380,7 +1421,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Unclamp; slide {{process.slide_mm:in.2f}} toward you (clamping B); `G54` from C2 and C4 again, `G55` and `G57` for A1 and A3 the same way; run fr-harmonic-base-16-sockets-b the same."
+instruction = "Unclamp; slide {{process.slide_mm:in.2f}} toward you (clamping B); `G54` from C2 and C4 again, then the far sockets' offsets the same way: `G0 X-{{process.socket_x_mm:in.4dot}} Y{{process.socket_y_mm:in.4dot}}` plus A1's offset, `G10 L20 P2 X0 Y0` (`G55`); `G0 X{{process.socket_x_mm:in.4dot}} Y{{process.socket_y_mm:in.4dot}}` plus A3's, `G10 L20 P4 X0 Y0` (`G57`); Z with `G10 L20 P2 Z0` and `P4 Z0` on a block. Run fr-harmonic-base-17-socket-a1, then fr-harmonic-base-18-socket-a3, the same."
 diagram = { file = "diagrams/sockets-b.svg", alt = "To scale, plan of clamping B: the frame slid toward the operator, the probe again in C2 and C4, the far sockets A1 and A3 (G55, G57) to bore." }
 
 [[setups.operations]]
@@ -1393,7 +1434,7 @@ speed_kind = "other"
 tool = "tap-1-4-20"
 drilling = "none"
 sizing = "other"
-instruction = "Run fr-harmonic-base-17-c2-tap (`M6 T9`, the tap guide; it ends Idle over C2): tap C2 through by hand as in Setup 12; MDI `G0 X{{process.c4_x_mm:in.4dot}} Y{{process.c2_y_mm:in.4dot}}` and tap C4. Unclamp."
+instruction = "Run fr-harmonic-base-19-c2-tap (`M6 T9`, the tap guide; it ends Idle over C2): tap C2 through by hand as in Setup 12; MDI `G0 X{{process.c4_x_mm:in.4dot}} Y{{process.c2_y_mm:in.4dot}}` and tap C4. Unclamp."
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 

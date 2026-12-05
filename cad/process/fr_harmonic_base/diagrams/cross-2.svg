@@ -14,7 +14,7 @@
   <rect class="fixture-vise" x="690.0" y="466.8" width="88.0" height="13.2"/>
   <rect class="part-kept" x="646.0" y="231.2" width="44.0" height="248.8"/>
   <rect class="clamp" x="639.4" y="405.2" width="70.4" height="8.8"/>
-  <rect class="cutter" x="655.2" y="225.8" width="3.5" height="52.8"/>
+  <polygon class="cutter" points="655.2,225.8 655.2,277.5 657.0,278.6 658.8,277.5 658.8,225.8"/>
   <rect class="fixture-support" x="641.6" y="193.1" width="30.8" height="32.8"/>
   <line class="dims" x1="769.2" y1="480.0" x2="769.2" y2="106.0"/>
   <line class="dims" x1="762.6" y1="106.0" x2="775.8" y2="106.0"/>
