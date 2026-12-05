@@ -124,9 +124,6 @@ KNIFE_SEAT_NOTE = 1
 KNIFE_SEAT_NOTE_LINK = f"SEE NOTE {KNIFE_SEAT_NOTE}"
 INSERT_NOTE = 2
 INSERT_NOTE_LINK = f"SEE NOTE {INSERT_NOTE}"
-# Detail E prints on sheet 1, the notes on sheet 2 (rule 7: a flag names a
-# note on its own sheet, or says which sheet; farm r17b machinist review).
-INSERT_NOTE_SHEET = "SHEET 2"
 SLOT_DETAIL_LETTER = "E"
 
 
@@ -158,11 +155,8 @@ DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     "FlankToSide": KNIFE_SEAT_NOTE_LINK,
     "HexHeight": KNIFE_SEAT_NOTE_LINK,
     "AnchorOuterDia": "WEB ARCS RUN\nFROM QUADRANTS\nTO AXIS A AT ENDS",
-    "KnifeShankLength": f"SHANK\n{INSERT_NOTE_LINK}\n{INSERT_NOTE_SHEET}",
-    "KnifeSlotWidth": (
-        f"END CORNERS R{_inch(KNIFE_SLOT_END_R_MAX, 2)} MAX\n"
-        f"{INSERT_NOTE_LINK}, {INSERT_NOTE_SHEET}"
-    ),
+    "KnifeShankLength": f"SHANK\n{INSERT_NOTE_LINK}",
+    "KnifeSlotWidth": f"END CORNERS R{_inch(KNIFE_SLOT_END_R_MAX, 2)} MAX\n{INSERT_NOTE_LINK}",
     "KnifeStubLength": f"ROOT R{_inch(KNIFE_STUB_ROOT_R_MAX, 2)} MAX",
 }
 

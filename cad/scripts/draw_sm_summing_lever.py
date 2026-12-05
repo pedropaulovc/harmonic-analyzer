@@ -259,12 +259,30 @@ SLOT_SKETCHES = ("KnifeSlotReference",)
 # of the plan's 3.00 at x 0.149.
 SLOT_KEEP = {
     "KnifeSlotWidth": (0.062, 0.145),
-    # Three narrow rows (SHANK, SEE NOTE 2, SHEET 2) centred between the
-    # fence's right edge (x ~0.1015 at this height) and the 1.19 line (x
-    # 0.131): one wide row struck both (machinist review r16).
-    "KnifeShankLength": (0.1163, 0.091),
+    # Under the 1.19's end-face extension (y 0.0667), right of the detail's
+    # circle (x 0.089 at this height): the callout's SEE NOTE 2, SHEET 2 row
+    # is too wide for the 29 mm between the circle and the 1.19 line, where
+    # SHANK / SEE NOTE 2 / SHEET 2 made three lines of words (farm r17c
+    # review, rule 7); one wide row there struck both (review r16).
+    "KnifeShankLength": (0.1163, 0.052),
     "KnifeSlotLength": (0.131, 0.106),
 }
+# Detail E prints on sheet 1 and note 2 on sheet 2, so detail E's flags name
+# the sheet (rule 7; farm r17b review). Drawing-side wording: the notes
+# module is stamped into the part, so an edit there rebuilds the lever.
+INSERT_NOTE_SHEET = "SHEET 2"
+CALLOUTS_BELOW = {
+    **DIMENSION_CALLOUTS_BELOW,
+    **{
+        name: f"{DIMENSION_CALLOUTS_BELOW[name]}, {INSERT_NOTE_SHEET}"
+        for name in ("KnifeShankLength", "KnifeSlotWidth")
+    },
+}
+if not all(
+    CALLOUTS_BELOW[name].endswith(f"SEE NOTE {INSERT_NOTE}, {INSERT_NOTE_SHEET}")
+    for name in ("KnifeShankLength", "KnifeSlotWidth")
+):
+    raise AssertionError("detail E's callouts must end on note 2's flag")
 
 # The lever's one geometric tolerance (spring-hole pattern position), in mm,
 # for its feature declaration; the 20X FCF reads the mapping by key.
@@ -1365,10 +1383,10 @@ def _land_milled_corner_leader(adapter: Any, annotations: list[Any]) -> None:
 
 
 def _apply_callouts(adapter: Any, annotations: list[Any], *, label: str) -> None:
-    """Write the notes module's callout text under the value of each
-    dimension this sheet kept."""
+    """Write the callout text (the notes module's, detail E's flags naming
+    sheet 2) under the value of each dimension this sheet kept."""
     present = {dimension_name(adapter, annotation) for annotation in annotations}
-    wanted = {name: text for name, text in DIMENSION_CALLOUTS_BELOW.items() if name in present}
+    wanted = {name: text for name, text in CALLOUTS_BELOW.items() if name in present}
     set_dimension_callouts(adapter, annotations, wanted, location="below")
     _telemetry.info(f"{label}: callouts on {sorted(present)}")
 
