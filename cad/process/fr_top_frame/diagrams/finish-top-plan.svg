@@ -18,15 +18,15 @@
   <circle class="holes" cx="262.9" cy="336.4" r="12.1" fill="#fff"/>
   <circle class="holes" cx="435.8" cy="315.6" r="3.0" fill="#fff"/>
   <circle class="holes" cx="435.8" cy="144.2" r="3.0" fill="#fff"/>
-  <circle class="fixture-support" cx="435.8" cy="278.3" r="6.6" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="411.6" y="169.7" width="48.3" height="24.1" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="435.8" cy="292.7" r="6.6" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="411.6" y="155.2" width="48.3" height="24.1" fill-opacity="0.5"/>
   <rect class="fixture-support" x="293.2" y="99.5" width="24.1" height="48.3" fill-opacity="0.5"/>
   <rect class="fixture-support" x="293.2" y="312.3" width="24.1" height="48.3" fill-opacity="0.5"/>
   <rect class="fixture-support" x="582.7" y="99.5" width="24.1" height="48.3" fill-opacity="0.5"/>
   <rect class="fixture-support" x="582.7" y="312.3" width="24.1" height="48.3" fill-opacity="0.5"/>
   <rect class="clamp" x="297.6" y="87.5" width="15.2" height="55.1"/>
   <rect class="clamp" x="587.2" y="87.5" width="15.2" height="55.1"/>
-  <rect class="clamp" x="416.8" y="174.1" width="38.0" height="15.2"/>
+  <rect class="clamp" x="416.8" y="159.7" width="38.0" height="15.2"/>
   <circle class="fixture-support" cx="262.9" cy="336.4" r="6.6" fill-opacity="0.5"/>
   <circle class="fixture-support" cx="637.1" cy="336.4" r="6.6" fill-opacity="0.5"/>
   <circle class="fixture-support" cx="262.9" cy="268.6" r="6.6" fill-opacity="0.5"/>
@@ -50,8 +50,8 @@
   <line class="leader" x1="700.0" y1="280.0" x2="435.8" y2="315.6"/>
   <circle class="leader-dot" cx="435.8" cy="315.6" r="2.0"/>
   <text class="label" x="700.0" y="276.0">E hole (pick-up)</text>
-  <line class="leader" x1="700.0" y1="130.0" x2="435.8" y2="181.7"/>
-  <circle class="leader-dot" cx="435.8" cy="181.7" r="2.0"/>
+  <line class="leader" x1="700.0" y1="130.0" x2="435.8" y2="167.3"/>
+  <circle class="leader-dot" cx="435.8" cy="167.3" r="2.0"/>
   <text class="label" x="700.0" y="126.0">jack and block under the crossbar</text>
   <text class="label" x="203.0" y="127.6" text-anchor="end">R1 FRONT</text>
   <text class="label" x="203.0" y="340.4" text-anchor="end">R2 REAR</text>
