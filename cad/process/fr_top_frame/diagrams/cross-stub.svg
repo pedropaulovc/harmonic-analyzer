@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. #5 stub 5.22 through the near wall. -->
+  <rect class="paper" x="0" y="0" width="820" height="420"/>
+  <text class="title" x="20" y="20">Setup 19, file 21: the #5 stub drill into the socket (to scale, 1.1 px/mm)</text>
+  <rect class="fixture-table" x="165.0" y="380.0" width="385.0" height="11.0"/>
+  <rect class="fixture-support" x="396.0" y="268.2" width="110.0" height="111.8"/>
+  <rect class="part-kept" x="374.0" y="84.1" width="22.0" height="295.9"/>
+  <circle class="part-kept" cx="352.0" cy="108.6" r="24.4"/>
+  <circle class="part-kept" cx="352.0" cy="355.6" r="24.4"/>
+  <polygon class="cutter" points="352.0,97.3 349.1,95.6 349.1,-1.7 354.9,-1.7 354.9,95.6"/>
+  <line class="arrow" x1="324.5" y1="18.1" x2="324.5" y2="51.1"/>
+  <line class="leader" x1="500.0" y1="40.0" x2="352.0" y2="40.1"/>
+  <circle class="leader-dot" cx="352.0" cy="40.1" r="2.0"/>
+  <text class="label" x="500.0" y="36.0">#5 stub drill, through the near wall</text>
+  <line class="leader" x1="500.0" y1="300.0" x2="451.0" y2="314.0"/>
+  <circle class="leader-dot" cx="451.0" cy="314.0" r="2.0"/>
+  <text class="label" x="500.0" y="296.0">4 in angle plate, the frame's top face against it, C-clamps</text>
+  <line class="leader" x1="500.0" y1="380.0" x2="352.0" y2="374.5"/>
+  <circle class="leader-dot" cx="352.0" cy="374.5" r="2.0"/>
+  <text class="label" x="500.0" y="392.0">the down bosses on the table</text>
+</svg>

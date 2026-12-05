@@ -99,8 +99,8 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
         (("under_rear",), ("ream_spot",), ("ream_drill",), ("ream",), ("knockout",)),
     ),
     ("fr-top-frame-18-under-front", (("under_front",),)),
-    ("fr-top-frame-19-top-rear", (("top_rear",), ("chamfer_rear",))),
-    ("fr-top-frame-20-top-front", (("top_front",), ("chamfer_front",))),
+    ("fr-top-frame-19-top-rear", (("top_rear",), ("chamfer_rear",), ("ko_spot_rear",), ("ko_top_rear",))),
+    ("fr-top-frame-20-top-front", (("top_front",), ("chamfer_front",), ("ko_spot_front",), ("ko_top_front",))),
     ("fr-top-frame-21-cross-rear", (("cbore_rear",), ("clear_rear",), ("tapdrill_rear",))),
     ("fr-top-frame-22-cross-front", (("cbore_front",), ("clear_front",), ("tapdrill_front",))),
 )
@@ -136,6 +136,9 @@ CENTRE_DRILL = {
     "point_deg": 60.0,
 }
 DRILL_POINT_DEG = 118.0
+# The knockout's spot from the top: the centre drill's pilot point only, a
+# dimple about .040 across under the #51's .067.
+KO_SPOT_MM = 0.3
 # Passes start and finish this far clear of the stock's or the part's edge.
 APPROACH_MM = 2.54
 # Plunges and drill R planes start this far above the stock top.
@@ -1109,6 +1112,10 @@ def context(
     under_half_end_y = mid_y + p["half_overlap_mm"]
     e_holes = [(hanger["x_ref"], hole_z), (hanger["x_ref"], -hole_z)]
     ream_holes = [(ream_x, hole_z), (ream_x, -hole_z)]
+    # The knockouts meet halfway along the metal between the ream's bottom
+    # and the top face: this far below the top face.
+    ko_meet = (height - p["ream_depth_mm"] - p["ream_lead_mm"]) / 2
+    ko_overlap = p["half_overlap_mm"]
     frame_stock = ((rows_x[0], rows_x[1]), (-far_y, far_y))
     cm = dia("chamfer") / 2
     chamfer_e = p["chamfer_clear_mm"]
@@ -1196,8 +1203,12 @@ def context(
                 section(name, "reamer", "dowel reams", a_face, [["ream", "ream .1240",
                         _reamed(centres, a_face, ream_bottom, top + TABLE_CLEAR_MM)]], stock,
                         {**holes, "z_bottom": _r(ream_bottom)})
-                ko_tip = -(_point(dia("drill-51")) + through)
-                section(name, "drill-51", "knockouts", a_face, [["knockout", "drill #51 knockouts through from the ream point",
+                # A #51 through the metal under the ream is past twist
+                # drilling (L/D over 10): the knockout is drilled from both
+                # faces, from the ream point here and from the top in files
+                # 19 and 20, each half past the meeting plane.
+                ko_tip = z_of(top_y) + ko_meet - ko_overlap - _point(dia("drill-51"))
+                section(name, "drill-51", "knockouts", a_face, [["knockout", "drill #51 knockouts from the ream point",
                         _pecked(centres, a_face, ko_tip, p["knockout_peck_mm"], top + TABLE_CLEAR_MM, start=ream_bottom)]], stock,
                         {**holes, "z_bottom": _r(ko_tip)})
             if kind == "top":
@@ -1211,6 +1222,17 @@ def context(
                 if mouth + chamfer_e > _shop_tool(plan, shop, "chamfer")["flute_length_mm"] or goose_r - chamfer_e <= cm:
                     raise ValueError("the chamfer mill cannot reach a mouth")
                 section(name, "chamfer", f"mouth chamfers {where}", top, [[f"chamfer_{where}", "chamfer the mouths .02", ch]], stock)
+                # This pair's knockout from the top face, to meet file 17's.
+                face = z_of(top_y)
+                ko = [xy(ream_x, sign * hole_z)]
+                ko_holes = {"centres": [list(c) for c in ko]}
+                section(name, "spot", f"knockout spot {where}", top, [[f"ko_spot_{where}", "spot the knockout",
+                        _spot(ko, face, face - KO_SPOT_MM, top + TABLE_CLEAR_MM)]], stock,
+                        {**ko_holes, "z_bottom": _r(face - KO_SPOT_MM)})
+                ko_top_tip = face - ko_meet - ko_overlap - _point(dia("drill-51"))
+                section(name, "drill-51", f"knockout top {where}", top, [[f"ko_top_{where}", "drill the #51 knockout from the top",
+                        _pecked(ko, face, ko_top_tip, p["knockout_peck_mm"], top + TABLE_CLEAR_MM)]], stock,
+                        {**ko_holes, "z_bottom": _r(ko_top_tip)})
 
     frame_programs("rough_under", top_pw_y, 13)
     frame_programs("rough_top", under_y - fa, 15)
@@ -1250,8 +1272,12 @@ def context(
         if program not in programs:
             if not (len(ops) == 1 and isinstance(ops[0], str) and ops[0] in manual):
                 raise ValueError(f"{program}: no sections")
+            # The stop parks over the part with no cut: the hole's stock top
+            # (file 09's, the same clamping) bounds its air.
+            outer_top = max(s["top"] for s in programs["fr-top-frame-09-side-rails-outer"])
             expect += [
                 [program, "tap_stop", {"tool": numbers["tap-guide"], "at": manual[ops[0]]["at"], "machine_top": MACHINE_Z_TOP_MM}],
+                [program, "air_feed", {"z_top": _r(outer_top)}],
             ]
             continue
         sections = programs[program]

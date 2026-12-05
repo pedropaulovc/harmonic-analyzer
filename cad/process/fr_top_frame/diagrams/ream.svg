@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. Reamer 3.15 to 13.716. -->
+  <rect class="paper" x="0" y="0" width="760" height="320"/>
+  <text class="title" x="20" y="20">Setup 17, file 17: the .1240 reamer (section through the crossbar, to scale, 3 px/mm)</text>
+  <rect class="fixture-support" x="120.0" y="203.8" width="120.0" height="76.2"/>
+  <rect class="fixture-support" x="360.0" y="203.8" width="120.0" height="76.2"/>
+  <rect class="part-kept" x="120.0" y="94.3" width="360.0" height="109.5"/>
+  <path class="cutter" d="M295.3 -74.6L295.3 134.3A4.7 1.1 0 0 0 304.7 134.3L304.7 -74.6Z"/>
+  <line class="arrow" x1="336.0" y1="-40.7" x2="336.0" y2="49.3"/>
+  <line class="leader" x1="430.0" y1="40.0" x2="300.0" y2="34.3"/>
+  <circle class="leader-dot" cx="300.0" cy="34.3" r="2.0"/>
+  <text class="label" x="430.0" y="52.0">.1240 reamer, in and out at feed</text>
+  <line class="leader" x1="430.0" y1="300.0" x2="180.0" y2="250.0"/>
+  <circle class="leader-dot" cx="180.0" cy="250.0" r="2.0"/>
+  <text class="label" x="430.0" y="312.0">1-2-3 block</text>
+</svg>
