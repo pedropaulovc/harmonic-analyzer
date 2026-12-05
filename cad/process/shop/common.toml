@@ -309,6 +309,11 @@ short = "saw"
 # ruling 2026-11-21: tools.tap-guide-fisher).
 [tools.dead-centre-mt3]
 description = "MT3 dead centre in the lathe tailstock"
+# Owner's MT3 live centre (owner, Pedro, 2026-12-05), for the PM-1127VF-LB
+# tailstock (MT3); ownership is cad/config/shop-equipment/fixtures, same key.
+[tools.live-centre-mt3]
+description = "MT3 live centre in the lathe tailstock"
+short = "live centre"
 # The mill's tap guide (owner, Pedro, answered in person 2026-11-21: "remove
 # mention of dead centre ; use
 # https://littlemachineshop.com/products/tap-guide-fisher?variant=45472915226805

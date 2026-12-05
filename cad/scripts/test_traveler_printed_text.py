@@ -120,6 +120,7 @@ NAMED_TOOLS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = tuple(
         (r"\bfollow rest\b", re.I, {"follow-rest-pm-1127"}),
         (r"\bsteady rest\b", re.I, {"steady-rest-pm-1127"}),
         (r"\bdead centre\b", re.I, {"dead-centre-mt3"}),
+        (r"\blive centre\b", re.I, {"live-centre-mt3"}),
         # The tool, not the knurled head it leaves.
         (r"\bknurl(?:ing)? (?:wheel|tool|holder)\b|\bknurl (?:the|it)\b|\bknurl and\b", re.I, {"knurl-straight-25tpi"}),
         (r"\bball turner\b", re.I, {"ball-radius-turner-lms-2569"}),
