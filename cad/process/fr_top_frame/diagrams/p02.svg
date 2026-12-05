@@ -22,7 +22,7 @@
   <text class="label" x="40.0" y="372.0">parallels; Z0 their top</text>
   <line class="leader" x1="300.0" y1="385.0" x2="246.1" y2="290.4"/>
   <circle class="leader-dot" cx="246.1" cy="290.4" r="2.0"/>
-  <text class="label" x="300.0" y="397.0">jack screws under both ends (behind)</text>
+  <text class="label" x="300.0" y="397.0">jack screws on 1-2-3 blocks under both ends (behind)</text>
   <line class="leader" x1="40.0" y1="120.0" x2="150.1" y2="211.4"/>
   <circle class="leader-dot" cx="150.1" cy="211.4" r="2.0"/>
   <text class="label" x="40.0" y="116.0">R2</text>
