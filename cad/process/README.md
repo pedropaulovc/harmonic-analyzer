@@ -601,18 +601,26 @@ At each operation check:
   faces are the references, and which marks and logged values exist. A mark or
   logged value a later operation uses must still be there when it is needed,
   not cut away, covered by the clamp or measured before the cut that sets it.
-- **Every printed band against the drawing.** A band may be tighter than the
-  drawing only when the traveler prints the reason it is derived from; it is
-  never looser.
-- **Every drawing requirement has its check.** Map each requirement on the
-  drawing to the operation that cuts and checks it; a requirement no operation
-  checks is a finding.
+- **Every printed band against the drawing.** A final acceptance band matches
+  the drawing's limits: never looser, never tighter
+  ([traveler guidelines](../docs/traveler-guidelines.md) rules T2, T14 and
+  T15). Only an in-process target may be tighter, and only with its printed,
+  derived reason (stock left for a later operation or a stress release).
+- **Every drawing requirement is accounted for.** Map each requirement on the
+  drawing to the operation that makes and accepts it: a check where scrap risk
+  or fit needs one, a **First article only** check or a process-held statement
+  for routine CNC geometry (rules T2 and T10), or a stated deferral when the
+  feature is made at assembly or after joining its parent part. A requirement
+  with no home is a finding; a check the rules do not ask for is one too
+  (rule T15).
 - **Every value the CAM cuts.** Each dimension the NC program cuts to lies
   inside the band the traveler prints for it.
 
 Write the findings down, fix them in the plan, the CAM recipe or the part, and
-only then request the review. Review rounds read a few operations at a time
-and do not certify a long traveler as a whole; the dry run does.
+only then request the review. A blind review does not see `cam.py`, and on a
+long traveler its rounds surface a few local defects at a time, so cross-sheet
+state and CAM values are caught here or round after round. The dry run is a
+pre-review check, not machining approval.
 
 ### Homing and work offsets
 
