@@ -1,0 +1,1335 @@
+"""FreeCAD CAM recipe for MHA-FR-02, the top frame: a welded 1018 frame of
+nine bar pieces (#3891, owner ruling Q18 A).
+
+``cam_nc.py`` loads this module on the host, calls :func:`context` with the
+part's exported ``features.toml`` and the plan/shop TOML, then runs
+:func:`build` inside headless FreeCAD (``freecadcmd``) with that context and
+checks the posted G-code against :func:`expectations`. Every size comes from
+the feature export (the rails' sections, the copes' bosses, the hub, the
+crossbar, the sockets and recesses, the holes); the blanks, allowances,
+levels, stepovers and holding heights from ``plan.toml`` ``[parameters]``;
+cutter diameters, speeds and feeds from the shop (``shop/``) and the plan's
+authored drill settings. Every path is written here (``rt.custom``). Typed
+here, because no record carries them: the #2 centre drill's catalogue
+geometry, the twist drills' 118° point, the approach, safe and clearance
+heights and the sampling steps of the paths.
+
+Route (plan text in ``plan.toml``). Before welding, in the PM 6 in vise
+(files 01-11) and on the table (12):
+- 01: the two 1-1/2 x 2 rails and the 2 x 2-1/2 crossbar upright side by
+  side, their tops faced to the pre-weld height (the finished 1.437, the top
+  allowance and the underside allowance).
+- 02, 03: the two rails on their sides, mirrored so their undersides meet
+  on the vise's middle line: the rebates under each flange, outer sides then
+  inner sides (the inner ones stopping at the crossbar land, with the slot
+  the crossbar's tongue tucks into), each root rounded by the 1/4 ball end
+  mill.
+- 04: one rail upright, one end out of the jaws: the cope to its corner
+  boss's barrel (run four times, each end of each rail).
+- 05-10: the west rail and the 2 x 2 east rail side by side: tops faced,
+  the gooseneck bore drilled through the east rail (05); inner sides, the
+  east rail's faced to width (06); both rails upright again, the copes (07);
+  the east rail alone underside up, its hub layer milled down to the rail
+  underside round the hub barrel and the plate with its ramps (08); outer
+  sides, the west rail's faced to width, the east rail's to its set-screw
+  boss and rail face, the spot face and the #7 tap drill into the bore (09);
+  the 1/4-20 tapped by hand under the tap guide (10, a tap stop).
+- 11: the crossbar on its side: the side waste between the gussets and the
+  web pocket, the pocket's root by the ball (run twice, end for end).
+- 12: the crossbar on the table on a block and jacks under two step clamps:
+  both ends' waste round the gussets and the tongues.
+After welding, on the table (files 13-22): every face and seat roughed
+leaving .02 (13-16), the frame unclamped to rest overnight (owner ruling
+Q54), then finished (17-20), each side in two clampings along Y (the 8.82
+socket pitch is past the 8.75 Y travel): 13 drills the crossbar's two E
+holes, the mark every later clamping re-picks (G54) by 3D probe. The
+sockets are bored in two halves, down from the boss tops and up from the
+boss bottoms, meeting at mid-height. 21, 22: the frame on edge against the
+angle plate: the cross-screw counterbores, clearance and tap-drill holes.
+
+Work frames (G54; X, Y, Z right-handed, Z up):
+- 01-12: X along the bar(s) (+X the jaws' right), Y across the jaws (+Y
+  toward the fixed jaw), Z0 the bars' bottom on the parallels (or blocks).
+- 13-20: X0 Y0 the socket pattern's centre, X model +X (west, away from the
+  hub), Z up; top up (15, 16, 19, 20): Y model -Z (+Y the front rail), Z0
+  the face resting on the blocks; underside up (13, 14, 17, 18): the frame
+  turned over about X: Y model +Z, Z model -Y.
+- 21, 22: X model +X, Y model Y, Z0 the socket pair's axis plane, the bosses'
+  crests up (+Z the boss's outward side, model +Z or -Z).
+
+Toolpath rules (owner rulings 2026-11-16): faces and rough levels zigzag,
+real G0 only above the stock, plunges beside the stock or into waste a level
+deep; bores and copes climb.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from typing import Any
+
+STEM = "fr_top_frame"
+COMMENT = "MHA-FR-02 top frame"
+# A literal: _cam_programs.program_names reads it statically (task loading).
+PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
+    ("fr-top-frame-01-bars-top", (("bars_face",),)),
+    ("fr-top-frame-02-rails-outer", (("rails_outer",), ("rails_outer_root",))),
+    ("fr-top-frame-03-rails-inner", (("rails_inner",), ("rails_inner_root",))),
+    ("fr-top-frame-04-rail-cope", (("rail_cope",),)),
+    (
+        "fr-top-frame-05-side-rails-top",
+        (("side_face",), ("gooseneck_spot",), ("gooseneck_drill",)),
+    ),
+    ("fr-top-frame-06-side-rails-inner", (("side_inner",), ("side_inner_root",))),
+    ("fr-top-frame-07-side-rails-copes", (("side_copes",),)),
+    ("fr-top-frame-08-east-hub", (("hub",),)),
+    (
+        "fr-top-frame-09-side-rails-outer",
+        (("side_outer",), ("side_outer_root",), ("set_spot_face",), ("set_spot",), ("set_drill",)),
+    ),
+    ("fr-top-frame-10-east-set-tap", ("set_tap",)),
+    ("fr-top-frame-11-crossbar-side", (("crossbar_side",), ("crossbar_root",))),
+    ("fr-top-frame-12-crossbar-ends", (("crossbar_ends",),)),
+    ("fr-top-frame-13-rough-under-rear", (("rough_under_rear",), ("e_spot",), ("e_drill",))),
+    ("fr-top-frame-14-rough-under-front", (("rough_under_front",),)),
+    ("fr-top-frame-15-rough-top-rear", (("rough_top_rear",),)),
+    ("fr-top-frame-16-rough-top-front", (("rough_top_front",),)),
+    (
+        "fr-top-frame-17-under-rear",
+        (("under_rear",), ("ream_spot",), ("ream_drill",), ("ream",), ("knockout",)),
+    ),
+    ("fr-top-frame-18-under-front", (("under_front",),)),
+    ("fr-top-frame-19-top-rear", (("top_rear",), ("chamfer_rear",))),
+    ("fr-top-frame-20-top-front", (("top_front",), ("chamfer_front",))),
+    ("fr-top-frame-21-cross-rear", (("cbore_rear",), ("clear_rear",), ("tapdrill_rear",))),
+    ("fr-top-frame-22-cross-front", (("cbore_front",), ("clear_front",), ("tapdrill_front",))),
+)
+# Every file runs after a new clamping or a re-run: each loads its tool.
+LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# The plan's tools the mill runs, numbered by their places in the plan's
+# tool list among these.
+CAM_TOOLS = (
+    "em-half",
+    "ball",
+    "em-3-8",
+    "spot",
+    "drill-33-64",
+    "em-quarter",
+    "drill-7",
+    "tap-guide",
+    "drill-e",
+    "drill-31",
+    "reamer",
+    "drill-51",
+    "chamfer",
+    "em-5-16",
+    "stub-5",
+    "drill-21",
+)
+IN = 25.4
+# ANSI #2 combined drill and countersink, 60° included: the shop record names
+# the tool, not its geometry.
+CENTRE_DRILL = {
+    "body_mm": 3 / 16 * IN,
+    "pilot_mm": 5 / 64 * IN,
+    "pilot_length_mm": 5 / 64 * IN,
+    "point_deg": 60.0,
+}
+DRILL_POINT_DEG = 118.0
+# Passes start and finish this far clear of the stock's or the part's edge.
+APPROACH_MM = 2.54
+# Plunges and drill R planes start this far above the stock top.
+SAFE_MM = 1.0
+# Rapids between cuts run this far above the stock top in the vise, and over
+# the step clamps on the table (their bodies stand under an inch above what
+# they clamp).
+CLEAR_MM = 12.7
+TABLE_CLEAR_MM = 31.75
+# Rapid re-entry into a pecked hole stops this far above the last peck.
+PECK_REENTRY_MM = 0.5
+# Path sampling along a row (mm), and the bisection tolerance of a row's
+# edges where the cutter meets a raised shape.
+SAMPLE_MM = 0.5
+EDGE_TOL_MM = 0.002
+# The tap stop retracts to the machine top (machine Z0 after homing).
+MACHINE_Z_TOP_MM = 0.0
+# A plan number the recipe recomputes must agree to this.
+PLAN_TOL_MM = 0.01
+
+
+# --- plan and shop -----------------------------------------------------------
+
+
+def _plan_operations(plan: dict[str, Any]):
+    for setup in plan["setups"]:
+        yield from setup.get("operations", ())
+
+
+def _op_with_cut(plan: dict[str, Any], name: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    for op in _plan_operations(plan):
+        for cut in op.get("milling_cuts", ()):
+            if cut["name"] == name:
+                return op, cut
+    raise KeyError(f"plan has no milling cut {name!r}")
+
+
+def _resolve(plan: dict[str, Any], value: Any, what: str) -> float:
+    """A number, or a ``{{process.<parameter>}}`` binding read from [parameters]."""
+    if isinstance(value, str):
+        match = re.fullmatch(r"\{\{process\.(\w+)\}\}", value.strip())
+        if not match:
+            raise ValueError(f"{what} = {value!r}: only numbers and {{{{process.…}}}} bindings are read")
+        value = plan["parameters"][match.group(1)]
+    return float(value)
+
+
+def _cut(plan: dict[str, Any], name: str, key: str) -> float:
+    return _resolve(plan, _op_with_cut(plan, name)[1][key], f"'{name}' {key}")
+
+
+def _setting(plan: dict[str, Any], shop: dict[str, Any], cut: str) -> tuple[float, float]:
+    """(rpm, mm/min) of the operation holding ``cut``: the shop setting it
+    names, or, with no setting, the rpm and feed the cut itself authors."""
+    op, record_cut = _op_with_cut(plan, cut)
+    if "settings" not in op:
+        rpm = _cut(plan, cut, "rpm")
+        if float(op["rpm"]) != rpm:
+            raise ValueError(f"'{cut}' rpm {rpm:g} is not its operation's {op['rpm']}")
+        return rpm, _cut(plan, cut, "feed_mm_min")
+    record = shop["settings"][op["settings"]]
+    rpm = float(record["rpm"])
+    feed = record["chip_load_mm_per_tooth"] * record["flutes"] * rpm
+    for key, expected in (("rpm", rpm), ("feed_mm_min", feed)):
+        if key in record_cut and not math.isclose(_cut(plan, cut, key), expected, abs_tol=1e-3):
+            raise ValueError(f"'{cut}' {key} {_cut(plan, cut, key):g} is not its setting's {expected:g}")
+    return rpm, feed
+
+
+def _shop_tool(plan: dict[str, Any], shop: dict[str, Any], tool: str) -> dict[str, Any]:
+    ref = next(t["ref"] for t in plan["tools"] if t["id"] == tool)
+    return shop["tools"][ref]
+
+
+def _agree(plan: dict[str, Any], key: str, value: float) -> None:
+    """A plan parameter the recipe recomputes from the export and the shop."""
+    stated = plan["parameters"][key]
+    if not math.isclose(stated, value, abs_tol=PLAN_TOL_MM):
+        raise ValueError(f"process.{key} {stated:g}, the recipe computes {value:.4f}")
+
+
+# --- numbers and drills --------------------------------------------------------
+
+
+def _r(value: float) -> float:
+    """A coordinate as the post prints it (3 places)."""
+    return round(value + 0.0, 3)
+
+
+def _f(value: float) -> str:
+    return f"{_r(value):.3f}"
+
+
+def _levels(top: float, bottom: float, max_step: float) -> list[float]:
+    """Equal step-down levels no deeper than ``max_step`` from ``top`` to
+    ``bottom``, ``bottom`` last."""
+    n = max(1, math.ceil((top - bottom) / max_step - 1e-9))
+    return [top - (top - bottom) * (k + 1) / n for k in range(n - 1)] + [bottom]
+
+
+def _stations(lo: float, hi: float, max_step: float) -> list[float]:
+    """Equal stations from ``lo`` to ``hi``, both included, no further apart
+    than ``max_step``."""
+    if hi < lo + 1e-9:
+        return [lo]
+    n = max(1, math.ceil((hi - lo) / max_step - 1e-9))
+    return [lo + (hi - lo) * k / n for k in range(n + 1)]
+
+
+def _spot_depth(dia: float) -> float:
+    """Depth at which the #2 centre drill's 60° countersink reaches ``dia``."""
+    pilot, body = CENTRE_DRILL["pilot_mm"], CENTRE_DRILL["body_mm"]
+    if not pilot < dia <= body:
+        raise ValueError(f"spot Ø{dia:.3f} is not between the pilot Ø{pilot:.3f} and the body Ø{body:.3f}")
+    half = math.radians(CENTRE_DRILL["point_deg"] / 2)
+    return CENTRE_DRILL["pilot_length_mm"] + (dia - pilot) / 2 / math.tan(half)
+
+
+def _point(dia: float) -> float:
+    """A twist drill's point length."""
+    return dia / 2 / math.tan(math.radians(DRILL_POINT_DEG / 2))
+
+
+def _spot(points: list[tuple[float, float]], top: float, z: float, clear: float) -> list[str]:
+    lines = [f"G0 Z{_f(clear)}"]
+    for x, y in points:
+        lines += [
+            f"G0 X{_f(x)} Y{_f(y)}",
+            f"G0 Z{_f(top + SAFE_MM)}",
+            f"G1 Z{_f(z)} F{{feed}}",
+            f"G0 Z{_f(top + SAFE_MM)}",
+        ]
+    return lines + [f"G0 Z{_f(clear)}"]
+
+
+def _pecked(
+    points: list[tuple[float, float]],
+    top: float,
+    tip: float,
+    peck: float | None,
+    clear: float,
+    start: float | None = None,
+) -> list[str]:
+    """Drill each point to ``tip`` in pecks of ``peck`` (``None``: one
+    plunge), each with a full retract to the R plane above ``top``. With
+    ``start``, the drill first feeds straight down to it (the hole above it is
+    open already) and pecks from there."""
+    r_plane = top + SAFE_MM
+    depth = top if start is None else start
+    depths: list[float] = [] if start is None else [start]
+    while peck is not None and depth - peck > tip + 1e-6:
+        depth -= peck
+        depths.append(depth)
+    depths.append(tip)
+    lines = [f"G0 Z{_f(clear)}"]
+    for x, y in points:
+        lines += [f"G0 X{_f(x)} Y{_f(y)}", f"G0 Z{_f(r_plane)}"]
+        previous = None
+        for z in depths:
+            if previous is not None:
+                lines += [f"G0 Z{_f(r_plane)}", f"G0 Z{_f(previous + PECK_REENTRY_MM)}"]
+            lines.append(f"G1 Z{_f(z)} F{{feed}}")
+            previous = z
+        lines.append(f"G0 Z{_f(r_plane)}")
+    return lines + [f"G0 Z{_f(clear)}"]
+
+
+def _reamed(points: list[tuple[float, float]], top: float, bottom: float, clear: float) -> list[str]:
+    """The reamer fed down to ``bottom`` and back out at the plunge feed: a
+    rapid retract scores the reamed wall."""
+    r_plane = top + SAFE_MM
+    lines = [f"G0 Z{_f(clear)}"]
+    for x, y in points:
+        lines += [
+            f"G0 X{_f(x)} Y{_f(y)}",
+            f"G0 Z{_f(r_plane)}",
+            f"G1 Z{_f(bottom)} F{{plunge}}",
+            f"G1 Z{_f(r_plane)} F{{plunge}}",
+        ]
+    return lines + [f"G0 Z{_f(clear)}"]
+
+
+# --- milling paths ---------------------------------------------------------------
+
+
+def _line_x(
+    x0: float, x1: float, y: float, z: float, top: float, clear: float, plunge: bool = False
+) -> list[str]:
+    """One pass along X at ``y``, ``z``: entered beside the stock at ``x0``,
+    or (``plunge``) plunged there into the waste at the plunge feed."""
+    return [
+        f"G0 Z{_f(clear)}",
+        f"G0 X{_f(x0)} Y{_f(y)}",
+        f"G0 Z{_f(top + SAFE_MM)}",
+        *([f"G1 Z{_f(z)} F{{plunge}}"] if plunge else [f"G1 Z{_f(z)} F{{feed}}"]),
+        f"G1 X{_f(x1)} F{{feed}}",
+        f"G0 Z{_f(clear)}",
+    ]
+
+
+def _cope(
+    centre: tuple[float, float], radii: list[float], levels: list[float], top: float, clear: float
+) -> list[str]:
+    """Concave cope arcs round ``centre`` (the boss's axis, past the bar's
+    end in +X or -X): each a half circle through the bar's end, smallest
+    radius first at each level, climbing on the wall outside the circle. Each
+    starts and ends beside the bar, beyond its end."""
+    cx, cy = centre
+    # Past +X the arc runs from +Y round through -X (counterclockwise); past
+    # -X, from -Y round through +X (counterclockwise too).
+    side = 1.0 if cx > 0 else -1.0
+    lines = [f"G0 Z{_f(clear)}"]
+    for z in levels:
+        for rho in radii:
+            lines += [
+                f"G0 X{_f(cx)} Y{_f(cy + side * rho)}",
+                f"G0 Z{_f(top + SAFE_MM)}",
+                f"G1 Z{_f(z)} F{{feed}}",
+                f"G3 X{_f(cx)} Y{_f(cy - side * rho)} I0.000 J{_f(-side * rho)}",
+                f"G0 Z{_f(top + SAFE_MM)}",
+            ]
+    return lines + [f"G0 Z{_f(clear)}"]
+
+
+def _bores(
+    centres: list[tuple[float, float]],
+    radii: list[float],
+    levels: list[float],
+    top: float,
+    clear: float,
+    plunge: bool = False,
+) -> list[str]:
+    """Interpolated bores: at each centre, each level, each path radius in
+    turn, a counterclockwise full circle (climb inside the bore), out from
+    and back to the centre. ``plunge``: the centre is solid (or a pre-bore
+    the welding may have moved off it), each level is plunged a level deep
+    at the plunge feed; otherwise the cutter feeds down in a hole."""
+    lines = [f"G0 Z{_f(clear)}"]
+    for cx, cy in centres:
+        lines += [f"G0 X{_f(cx)} Y{_f(cy)}", f"G0 Z{_f(top + SAFE_MM)}"]
+        previous = top
+        for z in levels:
+            if plunge:
+                lines += [f"G1 Z{_f(previous)} F{{feed}}", f"G1 Z{_f(z)} F{{plunge}}"]
+            else:
+                lines.append(f"G1 Z{_f(z)} F{{feed}}")
+            for rho in radii:
+                lines += [
+                    f"G1 X{_f(cx + rho)} Y{_f(cy)} F{{feed}}",
+                    f"G3 X{_f(cx + rho)} Y{_f(cy)} I{_f(-rho)} J0.000",
+                    f"G1 X{_f(cx)} Y{_f(cy)}",
+                ]
+            previous = z
+        lines.append(f"G0 Z{_f(top + SAFE_MM)}")
+    return lines + [f"G0 Z{_f(clear)}"]
+
+
+def _circles(
+    centres: list[tuple[float, float]], radius: float, z: float, top: float, clear: float
+) -> list[str]:
+    """A chamfer mill round each centre at one depth: down in the hole, out
+    to the radius, one counterclockwise circle, back to the centre."""
+    lines = [f"G0 Z{_f(clear)}"]
+    for cx, cy in centres:
+        lines += [
+            f"G0 X{_f(cx)} Y{_f(cy)}",
+            f"G0 Z{_f(top + SAFE_MM)}",
+            f"G1 Z{_f(z)} F{{feed}}",
+            f"G1 X{_f(cx + radius)} Y{_f(cy)}",
+            f"G3 X{_f(cx + radius)} Y{_f(cy)} I{_f(-radius)} J0.000",
+            f"G1 X{_f(cx)} Y{_f(cy)}",
+            f"G0 Z{_f(top + SAFE_MM)}",
+        ]
+    return lines + [f"G0 Z{_f(clear)}"]
+
+
+# --- raised shapes and drop-cutter rows ----------------------------------------
+#
+# A shape is work standing above a raster's level: ("circle", cx, cy, radius,
+# height); ("box", x0, x1, y0, y1, height); ("poly", points, height), a
+# convex polygon, counterclockwise; ("ramp", x0, x1, y0, y1, axis, a, b, ha,
+# hb), a box whose height runs linearly along X (axis 0) or Y (axis 1) from
+# ha at a to hb at b, level beyond them. A cutter of radius r at (x, y)
+# stands on the highest shape its footprint covers; a shape at the section's
+# stock top is uncut stock, hopped over in the air.
+
+
+def _poly(points: list[tuple[float, float]], height: float) -> tuple:
+    area = sum(
+        points[k][0] * points[(k + 1) % len(points)][1] - points[(k + 1) % len(points)][0] * points[k][1]
+        for k in range(len(points))
+    )
+    return ("poly", tuple(points if area > 0 else points[::-1]), height)
+
+
+def _clip(points: list[tuple[float, float]], axis: int, value: float, keep_below: bool) -> list[tuple[float, float]]:
+    """``points`` (a convex polygon) cut by the line coordinate ``axis`` =
+    ``value``, the side below it (or above) kept."""
+
+    def inside(p):
+        return p[axis] <= value if keep_below else p[axis] >= value
+
+    out: list[tuple[float, float]] = []
+    for k, p in enumerate(points):
+        q = points[(k + 1) % len(points)]
+        if inside(p):
+            out.append(p)
+        if inside(p) != inside(q):
+            t = (value - p[axis]) / (q[axis] - p[axis])
+            out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+    return out
+
+
+def _poly_distance(points: tuple, x: float, y: float) -> float:
+    inside = True
+    best = math.inf
+    for k, (ax, ay) in enumerate(points):
+        bx, by = points[(k + 1) % len(points)]
+        ex, ey = bx - ax, by - ay
+        if ex * (y - ay) - ey * (x - ax) < 0:
+            inside = False
+        t = max(0.0, min(1.0, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey)))
+        best = min(best, math.hypot(x - ax - t * ex, y - ay - t * ey))
+    return 0.0 if inside else best
+
+
+def _covers(shape: tuple, x: float, y: float, r: float) -> float | None:
+    """The highest point of ``shape`` under a cutter of radius ``r`` at
+    (``x``, ``y``), or None where the footprint misses it."""
+    kind = shape[0]
+    if kind == "circle":
+        _k, cx, cy, radius, height = shape
+        return height if math.hypot(x - cx, y - cy) < radius + r - 1e-9 else None
+    if kind == "box":
+        _k, bx0, bx1, by0, by1, height = shape
+        return height if math.hypot(max(bx0 - x, 0.0, x - bx1), max(by0 - y, 0.0, y - by1)) < r - 1e-9 else None
+    if kind == "poly":
+        _k, points, height = shape
+        return height if _poly_distance(points, x, y) < r - 1e-9 else None
+    _k, bx0, bx1, by0, by1, axis, a, b, ha, hb = shape
+    if axis == 0:
+        across, along, lo_b, hi_b = max(by0 - y, 0.0, y - by1), x, bx0, bx1
+    else:
+        across, along, lo_b, hi_b = max(bx0 - x, 0.0, x - bx1), y, by0, by1
+    if across >= r - 1e-9:
+        return None
+    half = math.sqrt(r * r - across * across)
+    lo, hi = max(lo_b, along - half), min(hi_b, along + half)
+    if lo > hi:
+        return None
+
+    def h(at: float) -> float:
+        return ha + (hb - ha) * min(1.0, max(0.0, (at - a) / (b - a)))
+
+    return max(h(lo), h(hi))
+
+
+def _ride(shapes: list[tuple], x: float, y: float, r: float, level: float) -> float:
+    z = level
+    for shape in shapes:
+        top = _covers(shape, x, y, r)
+        if top is not None:
+            z = max(z, top)
+    return z
+
+
+def _walls(shapes: list[tuple], r: float, axis: int) -> list[float]:
+    """Row stations along coordinate ``axis`` that run a cutter tangent to a
+    shape's straight edge parallel to the rows."""
+    out: list[float] = []
+    for shape in shapes:
+        if shape[0] in ("box", "ramp"):
+            lo, hi = (shape[1], shape[2]) if axis == 0 else (shape[3], shape[4])
+            out += [lo - r, hi + r]
+        elif shape[0] == "poly":
+            for point in shape[1]:
+                out += [point[axis] - r, point[axis] + r]
+    return out
+
+
+def _rows(lo: float, hi: float, step: float, must: list[float] = ()) -> list[float]:
+    """Row stations from ``lo`` to ``hi`` no further apart than ``step``,
+    through every ``must`` station inside the span."""
+    if hi < lo - 1e-9:
+        raise ValueError(f"rows from {lo:.3f} to {hi:.3f}: the region is narrower than the cutter")
+    fixed = sorted({round(v, 4) for v in (lo, hi, *must) if lo - 1e-9 <= v <= hi + 1e-9})
+    out = [fixed[0]]
+    for a, b in zip(fixed, fixed[1:]):
+        out += _stations(a, b, step)[1:]
+    return out
+
+
+# A ride change over this between two samples is a wall (bisected); under
+# it, a slope (followed).
+STEP_MM = 0.25
+
+
+def _drop_row(
+    shapes: list[tuple], a: float, b: float, s: float, r: float, level: float, along: int
+) -> list[tuple[float, float]]:
+    """(u, z) nodes of a row along coordinate ``along`` from ``a`` to ``b``
+    at the other coordinate ``s``: the cutter at ``level`` except where a
+    shape holds it up; each wall located to EDGE_TOL_MM by bisection."""
+
+    def ride(u: float) -> float:
+        return _ride(shapes, *((u, s) if along == 0 else (s, u)), r, level)
+
+    n = max(1, math.ceil(abs(b - a) / SAMPLE_MM))
+    us = [a + (b - a) * k / n for k in range(n + 1)]
+    zs = [ride(u) for u in us]
+    nodes = [(us[0], zs[0])]
+    for k in range(1, len(us)):
+        za, zb = zs[k - 1], zs[k]
+        if abs(za - zb) > STEP_MM:
+            lo, hi = us[k - 1], us[k]
+            while abs(hi - lo) > EDGE_TOL_MM:
+                mid = (lo + hi) / 2
+                if abs(ride(mid) - za) < 1e-6:
+                    lo = mid
+                else:
+                    hi = mid
+            if zb > za:  # rising: along at the low height to the wall, then up
+                nodes += [(lo, za), (lo, zb)]
+            else:  # falling: along at the high height past the wall, then down
+                nodes += [(hi, za), (hi, zb)]
+        nodes.append((us[k], zb))
+    merged = [nodes[0]]
+    for node in nodes[1:]:
+        if len(merged) >= 2:
+            (pu, pz), (qu, qz) = merged[-2], merged[-1]
+            if abs((qu - pu) * (node[1] - pz) - (qz - pz) * (node[0] - pu)) < 1e-6:
+                merged[-1] = node
+                continue
+        merged.append(node)
+    return merged
+
+
+def _drop_raster(
+    shapes: list[tuple],
+    a0: float,
+    a1: float,
+    stations: Any,
+    levels: list[float],
+    r: float,
+    top: float,
+    clear: float,
+    along: str = "X",
+) -> list[str]:
+    """Zigzag rows along ``along`` from ``a0`` (beside the stock) to ``a1``
+    and back, one row per station (a list, or a function of the level), at
+    each level, the cutter riding over the raised shapes. Uncut stock (a
+    shape at ``top``) is hopped over: G0 up, across and G1 down a level deep
+    at the plunge feed."""
+    axis = 0 if along == "X" else 1
+    u, v = ("X", "Y") if axis == 0 else ("Y", "X")
+    hop = top - 0.01
+    lines = [f"G0 Z{_f(clear)}"]
+    for level in levels:
+        rows = stations(level) if callable(stations) else stations
+        forward = True
+        z_now = 0.0
+        for k, s in enumerate(rows):
+            a, b = (a0, a1) if forward else (a1, a0)
+            nodes = _drop_row(shapes, a, b, s, r, level, axis)
+            z0 = nodes[0][1]
+            if k == 0:
+                lines += [f"G0 {u}{_f(a)} {v}{_f(s)}", f"G0 Z{_f(top + SAFE_MM)}", f"G1 Z{_f(z0)} F{{feed}}"]
+            else:
+                if z0 > z_now:
+                    lines.append(f"G1 Z{_f(z0)}")
+                lines.append(f"G1 {v}{_f(s)}")
+                if z0 < z_now:
+                    lines.append(f"G1 Z{_f(z0)}")
+            hopping = False
+            refeed = ""
+            for pu, pz in nodes[1:]:
+                if pz >= hop:
+                    if not hopping:
+                        lines.append(f"G0 Z{_f(top + SAFE_MM)}")
+                        hopping = True
+                    continue
+                if hopping:
+                    lines += [f"G0 {u}{_f(pu)}", f"G1 Z{_f(pz)} F{{plunge}}"]
+                    hopping = False
+                    refeed = " F{feed}"
+                    continue
+                lines.append(f"G1 {u}{_f(pu)} Z{_f(pz)}{refeed}")
+                refeed = ""
+            if hopping:
+                raise ValueError(f"a row at {v}{s:.3f} ends on uncut stock")
+            if refeed:
+                lines.append("G1 F{feed}")
+            z_now = nodes[-1][1]
+            forward = not forward
+        lines.append(f"G0 Z{_f(top + SAFE_MM)}")
+    return lines + [f"G0 Z{_f(clear)}"]
+
+
+# --- frames --------------------------------------------------------------------
+#
+# Every program runs in its own setup's frame (the module docstring); the
+# recipe maps model points into them itself. The Job's model is the welded
+# frame as the model places it: the as-machined report does not cover a
+# weldment (AS_MACHINED_NOT_COVERED), and no operation selects geometry.
+
+
+def context(
+    features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any], step_path: str
+) -> dict[str, Any]:
+    p = plan["parameters"]
+    fe = features["features"]
+
+    # --- the part (model mm: X long, Y up, Z front-to-back, +Z rear) ---
+    top_y = fe["top"]["plane"]["value"]
+    height = fe["underside"]["grip_nominal"]
+    under_y = top_y - height
+    rails, west, crossbar, hub = fe["rails"], fe["west_rail"], fe["crossbar"], fe["hub"]
+    pocket = rails["pocket_nominal"]
+    web = rails["web_nominal"]
+    rail_w = rails["flange_width_nominal"]
+    side_w = west["flange_width_nominal"]
+    if not math.isclose(west["web_nominal"], web, abs_tol=1e-6):
+        raise ValueError("the side rails' web is not the front and rear rails'")
+    sockets = fe["sockets"]
+    col_x, col_z = sockets["at"][0], sockets["at"][2]
+    boss_r = fe["boss_pieces"]["bar_dia"] / 2
+    boss_top_y = fe["boss_tops"]["plane"]["value"]
+    boss_bottom_y = boss_top_y - fe["boss_tops"]["overall_ref"]
+    socket_r = sockets["dia_ref"] / 2
+    mouth = sockets["mouth_chamfer_nominal"]
+    recess = fe["cap_recesses"]
+    recess_r = recess["dia_nominal"] / 2
+    recess_floor_y = boss_top_y - recess["depth_nominal"]
+    relief_z = col_z - fe["keeper_reliefs"]["from_socket_nominal"]
+    land = rails["land_x_ref"]
+    bar_x = fe["hanger_holes"]["x_ref"]
+    bar_half = crossbar["width_nominal"] / 2
+    crossbar_web_half = crossbar["web_nominal"] / 2
+    pocket_end_z = crossbar["pocket_length_nominal"] / 2
+    rail_inner_z = col_z - rail_w / 2
+    gusset = crossbar["gusset_nominal"]
+    gusset_z0 = rail_inner_z - gusset
+    tongue_end_z = rail_inner_z + crossbar["tongue_ref"]
+    if not math.isclose(crossbar["plan_width_ref"] / 2, bar_half + gusset, abs_tol=0.01):
+        raise ValueError("the gussets' tips are not the crossbar's plan width")
+    east = fe["east_rail"]
+    east_inner_x, east_boss_x = east["extent_x"][1], east["extent_x"][0]
+    east_w = east_inner_x - east_boss_x
+    hub_bottom_y = east["extent_y"][0]
+    goose = fe["gooseneck"]
+    goose_x, goose_z = goose["at"][0], goose["at"][2]
+    goose_r = goose["nominal_dia"] / 2
+    if not math.isclose(goose_x, -col_x, abs_tol=1e-6):
+        raise ValueError("the gooseneck is off the east column")
+    from_inner = east_inner_x - goose_x  # the bore's axis in from the inner face
+    rib_half = hub["rib_width_nominal"] / 2
+    boss_band_half = fe["set_boss"]["width_nominal"] / 2
+    hub_r = hub["dia_nominal"] / 2
+    plate_half = hub["gusset_t_nominal"] / 2
+    plate_full = hub["gusset_full_half_ref"]
+    plate_end = hub["gusset_span_nominal"] / 2
+    spot_face = fe["set_spot"]
+    spot_face_r = spot_face["dia_nominal"] / 2
+    spot_face_depth = east_inner_x - spot_face["at"][0]  # its floor from the inner face
+    set_y = fe["set_tap"]["at"][1]
+    hanger, reams, knockouts = fe["hanger_holes"], fe["dowel_reams"], fe["knockouts"]
+    hole_z = hanger["at"][2]
+    ream_x = reams["at"][0]
+    cbore, clear_hole, cross = fe["cross_counterbores"], fe["cross_clearances"], fe["cross_taps"]
+    cbore_r = cbore["dia_nominal"] / 2
+    cbore_floor = cbore["floor_from_axis_nominal"]
+    cross_y = cbore["at"][1]
+    tap21_tip_from_floor = cross["drill_depth_nominal"]
+
+    # --- blanks, allowances ---
+    bar_h = p["bar_height_mm"]
+    at, au, fa = p["top_allowance_mm"], p["underside_allowance_mm"], p["finish_allowance_mm"]
+    hpw = height + at + au  # rails, west rail and crossbar before welding
+    _agree(plan, "preweld_height_mm", hpw)
+    top_pw_y = top_y + at  # the pre-weld top, model y
+    under_pw_y = under_y - au
+    east_pw = top_pw_y - hub_bottom_y  # the east rail before welding, hub to top
+    _agree(plan, "east_preweld_height_mm", east_pw)
+    flange_under = au + pocket  # the flange's underside above the pre-weld underside
+    flange_pw = hpw - flange_under  # the flange's height before welding
+    rail_len, side_len, cb_len = p["rail_blank_length_mm"], p["side_blank_length_mm"], p["crossbar_blank_length_mm"]
+    cb_blank_w, east_blank_w = p["crossbar_blank_width_mm"], p["east_blank_width_mm"]
+    west_blank_w = p["west_blank_width_mm"]
+    east_trim = (east_blank_w - east_w) / 2
+    _agree(plan, "east_trim_mm", east_trim)
+    rebate_side = (side_w - web) / 2
+    rebate_rail = (rail_w - web) / 2
+    lift, margin = p["keep_lift_mm"], p["boss_margin_mm"]
+    ovh = p["face_overhang_mm"]
+    through = p["through_mm"]
+    face_step, face_level = p["face_stepover_mm"], p["face_level_max_mm"]
+    rebate_level, bore_level = p["rebate_level_max_mm"], p["bore_level_max_mm"]
+
+    # --- tools ---
+    names = {tool["id"]: tool["name"] for tool in plan["tools"]}
+    numbers = {t["id"]: n for n, t in enumerate((x for x in plan["tools"] if x["id"] in CAM_TOOLS), 1)}
+    if missing := sorted(set(CAM_TOOLS) - set(numbers)):
+        raise ValueError(f"plan tools lack {missing}")
+
+    def dia(key: str) -> float:
+        return _shop_tool(plan, shop, key)["diameter_mm"]
+
+    r12, r38, r14, rb = dia("em-half") / 2, dia("em-3-8") / 2, dia("em-quarter") / 2, dia("ball") / 2
+    root_band = rails["root_r"]
+    if not root_band[0] <= rb <= root_band[1]:
+        raise ValueError(f"the ball's radius {rb:.3f} is outside the root's band {root_band}")
+    if not fe["sockets"]["mouth_chamfer"][0] <= mouth <= fe["sockets"]["mouth_chamfer"][1]:
+        raise ValueError("the mouth chamfer is outside its band")
+    _agree(plan, "slot_depth_mm", crossbar["tongue_ref"] + p["slot_clear_mm"])
+    shapes_of = {
+        "em-half": ("endmill", 3),
+        "ball": ("ballend", 2),
+        "em-3-8": ("endmill", 3),
+        "em-quarter": ("endmill", 3),
+        "em-5-16": ("endmill", 4),
+        "chamfer": ("chamfer", 2),
+        "reamer": ("reamer", None),
+    }
+    fraction = p["plunge_feed_fraction"]
+
+    def tool(key: str, cut: str) -> dict[str, Any]:
+        rpm, feed = _setting(plan, shop, cut)
+        if key == "spot":
+            d, shape, extra = CENTRE_DRILL["body_mm"], "drill", {"tip_angle": CENTRE_DRILL["point_deg"]}
+        elif key in shapes_of:
+            d, (shape, flutes) = dia(key), shapes_of[key]
+            extra = {} if flutes is None else {"flutes": flutes}
+            stated = _cut(plan, cut, "cutter_dia_mm")
+            if not math.isclose(stated, d, abs_tol=1e-6):
+                raise ValueError(f"'{cut}' cutter Ø{stated}, the {key} is Ø{d}")
+        else:
+            d, shape, extra = dia(key), "drill", {"tip_angle": DRILL_POINT_DEG}
+        plunge = feed * fraction if shape in ("endmill", "ballend", "chamfer") else feed
+        return {"tool": key, "rpm": rpm, "feed": feed, "plunge": plunge, "dia": d, "shape": shape, **extra}
+
+    spot_dia = p["spot_dia_mm"]
+    spot_depth = _spot_depth(spot_dia)
+
+    programs: dict[str, list[dict[str, Any]]] = {}
+
+    def section(program: str, key: str, cut: str, top: float, ops: list, stock, holes=None) -> None:
+        programs.setdefault(program, []).append(
+            {**tool(key, cut), "label": cut, "top": top, "ops": ops, "stock": stock, "holes": holes}
+        )
+
+    def face_rows(lo: float, hi: float, r: float, must=()) -> list[float]:
+        """Facing rows over [lo, hi], the cutter overhanging both edges."""
+        return _rows(lo + r - ovh, hi - r + ovh, face_step, must)
+
+    BIG = 1000.0
+
+    # --- 01: rails and crossbar tops (upright in the vise, Y0 the fixed jaw) ---
+    name = "fr-top-frame-01-bars-top"
+    run_x = rail_len / 2 + r12 + APPROACH_MM
+    width_01 = 2 * rail_w + cb_blank_w
+    top = bar_h
+    section(name, "em-half", "bars top", top, [[
+        "bars_face", "face the rails and crossbar to the pre-weld height",
+        _drop_raster([], -run_x, run_x, face_rows(-width_01, 0.0, r12), _levels(bar_h, hpw, face_level), r12, top, top + CLEAR_MM),
+    ]], ((-rail_len / 2, rail_len / 2), (-width_01, 0.0), (0.0, bar_h)))
+
+    # --- 02, 03: the rails on their sides, undersides meeting at Y = -hpw ---
+    wall_b = -flange_pw  # rail B's flange underside (its top on the fixed jaw)
+    wall_a = -hpw - flange_under  # rail A's
+    floor_r = rail_w - rebate_rail
+    rail_rows_must = [wall_a + rb + r12, wall_b - rb - r12]
+    stock_rails = ((-rail_len / 2, rail_len / 2), (-2 * hpw, 0.0), (0.0, rail_w))
+    root_a = ("box", -BIG, BIG, wall_a, wall_a + rb, floor_r + rb)
+    root_b = ("box", -BIG, BIG, wall_b - rb, wall_b, floor_r + rb)
+    rows_r = _rows(wall_a + r12, wall_b - r12, face_step, rail_rows_must)
+    levels_r = _levels(rail_w, floor_r, rebate_level)
+    run_b = rail_len / 2 + rb + APPROACH_MM
+    name = "fr-top-frame-02-rails-outer"
+    section(name, "em-half", "rails outer", rail_w, [[
+        "rails_outer", "rebate both rails' outer sides",
+        _drop_raster([root_a, root_b], -run_x, run_x, rows_r, levels_r, r12, rail_w, rail_w + CLEAR_MM),
+    ]], stock_rails)
+    section(name, "ball", "rails outer root", rail_w, [[
+        "rails_outer_root", "round the rebates' roots",
+        _line_x(-run_b, run_b, wall_a + rb, floor_r, rail_w, rail_w + CLEAR_MM)
+        + _line_x(run_b, -run_b, wall_b - rb, floor_r, rail_w, rail_w + CLEAR_MM),
+    ]], stock_rails)
+
+    # Inner sides: X is model -X for both rails; the crossbar's land stays
+    # whole but for the slot its tongue tucks into.
+    land_x = (-land[1], -land[0])
+    slot_x = (-(bar_x + bar_half) - p["slot_clear_mm"], -(bar_x - bar_half) + p["slot_clear_mm"])
+    slot_floor = rail_w - p["slot_depth_mm"]
+    inner_shapes = [
+        ("box", land_x[0], slot_x[0], wall_a, wall_b, rail_w),
+        ("box", slot_x[1], land_x[1], wall_a, wall_b, rail_w),
+        ("box", slot_x[0], slot_x[1], wall_a, wall_b, slot_floor),
+        *[("box", lo, hi, *band, floor_r + rb)
+          for lo, hi in ((-BIG, land_x[0]), (land_x[1], BIG))
+          for band in ((wall_a, wall_a + rb), (wall_b - rb, wall_b))],
+    ]
+    name = "fr-top-frame-03-rails-inner"
+    section(name, "em-half", "rails inner", rail_w, [[
+        "rails_inner", "rebate both rails' inner sides, the land whole but for the tongue's slot",
+        _drop_raster(inner_shapes, -run_x, run_x, rows_r, levels_r, r12, rail_w, rail_w + CLEAR_MM),
+    ]], stock_rails)
+    root_lines: list[str] = []
+    for y in (wall_a + rb, wall_b - rb):
+        root_lines += _line_x(-run_b, land_x[0] - rb, y, floor_r, rail_w, rail_w + CLEAR_MM)
+        root_lines += _line_x(run_b, land_x[1] + rb, y, floor_r, rail_w, rail_w + CLEAR_MM)
+    section(name, "ball", "rails inner root", rail_w, [["rails_inner_root", "round the inner rebates' roots", root_lines]], stock_rails)
+
+    # --- 04: one rail upright, one end out: the cope to its corner boss ---
+    cope_final = boss_r - r38
+    cope_radii = [cope_final - p["cope_step_mm"], cope_final]
+
+    def cope_reach(end_gap: float) -> None:
+        if cope_radii[0] - r38 > end_gap or cope_radii[0] <= r38:
+            raise ValueError("the cope's first arc leaves waste at the bar's end or crosses its centre")
+
+    cope_reach(col_x - rail_len / 2)
+    name = "fr-top-frame-04-rail-cope"
+    section(name, "em-3-8", "rail cope", hpw, [[
+        "rail_cope", "cope the rail's end to the boss",
+        _cope((col_x, -rail_w / 2), cope_radii, _levels(hpw, -through, p["cope_level_max_mm"]), hpw, hpw + CLEAR_MM),
+    ]], ((-rail_len / 2, rail_len / 2), (-rail_w, 0.0), (0.0, hpw)))
+
+    # --- 05: the side rails upright, the east rail's inner face on the fixed jaw ---
+    name = "fr-top-frame-05-side-rails-top"
+    run_s = side_len / 2 + r12 + APPROACH_MM
+    width_05 = east_blank_w + west_blank_w
+    east_box = ("box", -BIG, BIG, -east_blank_w, 0.0, east_pw)
+    stock_05 = ((-side_len / 2, side_len / 2), (-width_05, 0.0), (0.0, bar_h))
+    section(name, "em-half", "side rails top", bar_h, [[
+        "side_face", "face both side rails to their pre-weld heights",
+        _drop_raster([east_box], -run_s, run_s, face_rows(-width_05, 0.0, r12, _walls([east_box], r12, 1)),
+                     _levels(bar_h, hpw, face_level), r12, bar_h, bar_h + CLEAR_MM),
+    ]], stock_05)
+    goose_05 = [(_r(goose_z), _r(-(from_inner + east_trim)))]
+    holes_05 = {"centres": [list(c) for c in goose_05]}
+    section(name, "spot", "gooseneck spot", east_pw, [[
+        "gooseneck_spot", "spot the gooseneck bore",
+        _spot(goose_05, east_pw, east_pw - spot_depth, east_pw + CLEAR_MM),
+    ]], stock_05, {**holes_05, "z_bottom": _r(east_pw - spot_depth)})
+    goose_tip = -(_point(goose["nominal_dia"]) + through)
+    section(name, "drill-33-64", "gooseneck bore", east_pw, [[
+        "gooseneck_drill", "drill the gooseneck bore 33/64 through",
+        _pecked(goose_05, east_pw, goose_tip, p["gooseneck_peck_mm"], east_pw + CLEAR_MM),
+    ]], stock_05, {**holes_05, "z_bottom": _r(goose_tip)})
+
+    # --- 06: both on their sides, inner faces up. West top on the fixed jaw,
+    # the east's hub layer against the west's underside. X model Z. ---
+    east_top_y = -hpw - east_pw  # the east's top, on the moving jaw
+    east_under_y = -hpw - (east_pw - hpw)  # the east's rail underside
+    east_wall = east_top_y + flange_pw
+    west_wall = -flange_pw
+    east_face = east_blank_w - east_trim
+    floor_we = west_blank_w - rebate_side  # the west's web face above its outer side
+    floor_ee = east_face - rebate_side
+    rib = (goose_z - rib_half, goose_z + rib_half)
+    west_rows = _rows(-hpw + r12 + p["west_rebate_margin_mm"], west_wall - r12, face_step, [west_wall - rb - r12])
+    east_rows = _rows(east_wall + r12, east_under_y - r12, face_step, [east_wall + rb + r12])
+    stock_06 = ((-side_len / 2, side_len / 2), (east_top_y, 0.0), (0.0, bar_h))
+    name = "fr-top-frame-06-side-rails-inner"
+    inner_lines = _drop_raster([], -run_s, run_s, face_rows(east_top_y, -hpw, r12), _levels(east_blank_w, east_face, face_level),
+                               r12, east_blank_w, east_blank_w + CLEAR_MM)
+    inner_lines += _drop_raster(
+        [("box", rib[0], rib[1], -BIG, BIG, east_face), ("box", -BIG, BIG, east_wall, east_wall + rb, floor_ee + rb)],
+        -run_s, run_s, east_rows, _levels(east_face, floor_ee, rebate_level), r12, east_blank_w, east_blank_w + CLEAR_MM)
+    inner_lines += _drop_raster(
+        [("box", -BIG, BIG, west_wall - rb, west_wall, floor_we + rb)],
+        -run_s, run_s, west_rows, _levels(west_blank_w, floor_we, rebate_level), r12, east_blank_w, east_blank_w + CLEAR_MM)
+    section(name, "em-half", "side rails inner", east_blank_w, [
+        ["side_inner", "face the east rail's inner side, rebate both inner sides", inner_lines]], stock_06)
+    run_bs = side_len / 2 + rb + APPROACH_MM
+    side_root = _line_x(-run_bs, run_bs, west_wall - rb, floor_we, east_face, east_face + CLEAR_MM)
+    side_root += _line_x(-run_bs, rib[0] - rb, east_wall + rb, floor_ee, east_face, east_face + CLEAR_MM)
+    side_root += _line_x(run_bs, rib[1] + rb, east_wall + rb, floor_ee, east_face, east_face + CLEAR_MM)
+    section(name, "ball", "side rails inner root", east_face, [["side_inner_root", "round the inner rebates' roots", side_root]], stock_06)
+
+    # --- 07: both upright again, the east's faced inner side on the fixed
+    # jaw, the west's inner side against the east: both rails' copes ---
+    cope_reach(col_z - side_len / 2)
+    west_axis_y = -east_face - from_inner
+    east_axis_y = -from_inner
+    cope_lines: list[str] = []
+    cope_levels = _levels(east_pw, -through, p["cope_level_max_mm"])
+    for cy in (east_axis_y, west_axis_y):
+        for cx in (col_z, -col_z):
+            cope_lines += _cope((cx, cy), cope_radii, cope_levels, east_pw, east_pw + CLEAR_MM)
+    name = "fr-top-frame-07-side-rails-copes"
+    section(name, "em-3-8", "side rails copes", east_pw, [["side_copes", "cope both side rails' ends", cope_lines]],
+            ((-side_len / 2, side_len / 2), (-east_face - west_blank_w, 0.0), (0.0, east_pw)))
+
+    # --- 08: the east rail alone, underside up, its inner face on the fixed
+    # jaw: the hub layer down to the rail's underside, round the barrel and
+    # the plate. X model -Z, Y model X less the inner face's. ---
+    hub_z = east_pw
+    under_z = top_pw_y - under_y  # the finished underside, above the top face
+    gx, gy = -goose_z, -from_inner
+    hub_shapes = [
+        ("circle", gx, gy, hub_r, hub_z),
+        ("box", gx - plate_full, gx + plate_full, gy - plate_half, gy + plate_half, hub_z),
+        ("ramp", gx + plate_full, gx + plate_end, gy - plate_half, gy + plate_half, 0, gx + plate_full, gx + plate_end, hub_z, under_z),
+        ("ramp", gx - plate_end, gx - plate_full, gy - plate_half, gy + plate_half, 0, gx - plate_full, gx - plate_end, hub_z, under_z),
+    ]
+    name = "fr-top-frame-08-east-hub"
+    section(name, "em-half", "east hub", hub_z, [[
+        "hub", "mill the hub layer round the barrel and the plate",
+        _drop_raster(hub_shapes, -run_s, run_s, face_rows(-east_face, 0.0, r12, _walls(hub_shapes, r12, 1)),
+                     _levels(hub_z, hpw, p["hub_level_max_mm"]), r12, hub_z, hub_z + CLEAR_MM),
+    ]], ((-side_len / 2, side_len / 2), (-east_face, 0.0), (0.0, hub_z)))
+
+    # --- 09: both on their sides, outer faces up (as 06, turned over about
+    # the bars' length: X model -Z) ---
+    boss_face = east_w  # the set-screw boss's face above the east's inner side
+    rail_face = side_w
+    floor_out = side_w - rebate_side
+    band = (-goose_z - boss_band_half, -goose_z + boss_band_half)
+    rib9 = (-goose_z - rib_half, -goose_z + rib_half)
+    stock_09 = ((-side_len / 2, side_len / 2), (east_top_y, 0.0), (0.0, east_face))
+    east_all = face_rows(east_top_y, -hpw, r12)
+    boss_box = ("box", band[0], band[1], east_top_y, east_under_y, boss_face)
+    outer_lines = _drop_raster([], -run_s, run_s, east_all, _levels(east_face, boss_face, face_level), r12, east_face, east_face + CLEAR_MM)
+    outer_lines += _drop_raster([boss_box], -run_s, run_s, face_rows(east_top_y, -hpw, r12, _walls([boss_box], r12, 1)),
+                                _levels(boss_face, rail_face, face_level), r12, east_face, east_face + CLEAR_MM)
+    outer_lines += _drop_raster([], -run_s, run_s, face_rows(-hpw, 0.0, r12), _levels(west_blank_w, rail_face, face_level),
+                                r12, east_face, east_face + CLEAR_MM)
+    outer_lines += _drop_raster(
+        [("box", rib9[0], rib9[1], -BIG, BIG, rail_face), ("box", -BIG, BIG, east_wall, east_wall + rb, floor_out + rb)],
+        -run_s, run_s, east_rows, _levels(rail_face, floor_out, rebate_level), r12, east_face, east_face + CLEAR_MM)
+    outer_lines += _drop_raster(
+        [("box", -BIG, BIG, west_wall - rb, west_wall, floor_out + rb)],
+        -run_s, run_s, west_rows, _levels(rail_face, floor_out, rebate_level), r12, east_face, east_face + CLEAR_MM)
+    name = "fr-top-frame-09-side-rails-outer"
+    section(name, "em-half", "side rails outer", east_face, [[
+        "side_outer", "face both outer sides, the set-screw boss proud; rebate both", outer_lines]], stock_09)
+    out_root = _line_x(-run_bs, run_bs, west_wall - rb, floor_out, east_face, east_face + CLEAR_MM)
+    out_root += _line_x(-run_bs, rib9[0] - rb, east_wall + rb, floor_out, east_face, east_face + CLEAR_MM)
+    out_root += _line_x(run_bs, rib9[1] + rb, east_wall + rb, floor_out, east_face, east_face + CLEAR_MM)
+    section(name, "ball", "side rails outer root", east_face, [["side_outer_root", "round the outer rebates' roots", out_root]], stock_09)
+    set_at = [(_r(-goose_z), _r(east_top_y + (top_pw_y - set_y)))]
+    _agree(plan, "set_axis_from_pre_weld_top_mm", top_pw_y - set_y)
+    section(name, "em-quarter", "set spot face", boss_face, [[
+        "set_spot_face", "the spot face for the set screw",
+        _bores(set_at, [spot_face_r - r14], _levels(boss_face, spot_face_depth, p["spot_face_level_mm"]),
+               boss_face, east_face + CLEAR_MM, plunge=True),
+    ]], stock_09)
+    set_holes = {"centres": [list(c) for c in set_at]}
+    section(name, "spot", "set spot", spot_face_depth, [[
+        "set_spot", "spot the set-screw tap drill",
+        _spot(set_at, spot_face_depth, spot_face_depth - spot_depth, east_face + CLEAR_MM),
+    ]], stock_09, {**set_holes, "z_bottom": _r(spot_face_depth - spot_depth)})
+    d7 = dia("drill-7")
+    if not math.isclose(d7, _shop_tool(plan, shop, "tap-1-4-20")["tap_drill_mm"], abs_tol=1e-6):
+        raise ValueError("the #7 is not the 1/4-20 tap's drill")
+    set_tip = from_inner + goose_r - _point(d7) - through
+    section(name, "drill-7", "set tap drill", spot_face_depth, [[
+        "set_drill", "drill #7 into the gooseneck bore",
+        _pecked(set_at, spot_face_depth, set_tip, p["set_peck_mm"], east_face + CLEAR_MM),
+    ]], stock_09, {**set_holes, "z_bottom": _r(set_tip)})
+
+    manual = {
+        "set_tap": {
+            "tool": numbers["tap-guide"],
+            "label": names["tap-guide"],
+            "setting": "SPINDLE STAYS OFF. NEXT: 1/4-20 TAP INTO THE GOOSENECK BORE",
+            "gcode": [
+                f"G53 G0 Z{MACHINE_Z_TOP_MM:.3f}",
+                f"G0 X{set_at[0][0]:.3f} Y{set_at[0][1]:.3f}",
+                "(1/4-20 TAP IN THE #7 HOLE. JOG Z DOWN TO PUSH THE GUIDE POINT HOME IN THE WRENCH."
+                " TAP BY HAND THROUGH INTO THE BORE. JOG Z UP CLEAR)",
+                "M30",
+            ],
+            "at": list(set_at[0]),
+        }
+    }
+
+    # --- 11: the crossbar on its side (run twice, end for end): side waste
+    # between the gussets, the web pocket. X model Z, Y model Y less the
+    # pre-weld top, Z0 the side on the parallels. ---
+    side_z = cb_blank_w / 2 + bar_half
+    web_z = cb_blank_w / 2 + crossbar_web_half
+    cb_wall = -flange_pw
+
+    def side_stations(level: float) -> list[float]:
+        reach = gusset_z0 + (level - side_z) - p["gusset_leave_mm"] - r12
+        return _stations(-reach, reach, face_step)
+
+    cb_lines = _drop_raster([], r12 + APPROACH_MM, -hpw - r12 - APPROACH_MM, side_stations,
+                            _levels(cb_blank_w, side_z, p["side_level_max_mm"]), r12, cb_blank_w, cb_blank_w + CLEAR_MM, along="Y")
+    cb_lines += _drop_raster(
+        [("box", -BIG, BIG, cb_wall - rb, cb_wall, web_z + rb)],
+        -hpw - r12 - APPROACH_MM, cb_wall - r12, _stations(-(pocket_end_z - r12), pocket_end_z - r12, face_step),
+        _levels(side_z, web_z, rebate_level), r12, cb_blank_w, cb_blank_w + CLEAR_MM, along="Y")
+    stock_11 = ((-cb_len / 2, cb_len / 2), (-hpw, 0.0), (0.0, cb_blank_w))
+    name = "fr-top-frame-11-crossbar-side"
+    section(name, "em-half", "crossbar side", cb_blank_w, [["crossbar_side", "the side waste and the web pocket", cb_lines]], stock_11)
+    section(name, "ball", "crossbar root", cb_blank_w, [[
+        "crossbar_root", "round the pocket's root",
+        _line_x(-(pocket_end_z - rb), pocket_end_z - rb, cb_wall - rb, web_z, cb_blank_w, cb_blank_w + CLEAR_MM, plunge=True),
+    ]], stock_11)
+
+    # --- 12: the crossbar upright on the table: both ends round the
+    # gussets and the tongues. X model Z, Y model X less the bar's middle. ---
+    end_shapes: list[tuple] = [("box", -rail_inner_z, rail_inner_z, -bar_half, bar_half, hpw)]
+    for s in (1.0, -1.0):
+        end_shapes.append(("box", *sorted((s * rail_inner_z, s * tongue_end_z)), -bar_half, bar_half, flange_under))
+        for t in (1.0, -1.0):
+            end_shapes.append(_poly([(s * gusset_z0, t * bar_half), (s * rail_inner_z, t * bar_half),
+                                     (s * rail_inner_z, t * (bar_half + gusset))], hpw))
+    end_run = cb_blank_w / 2 + r38 + APPROACH_MM
+    end_lines: list[str] = []
+    for s in (1.0, -1.0):
+        lo, hi = gusset_z0 - r38, cb_len / 2 + r38 - ovh
+        rows = _rows(lo, hi, p["end_stepover_mm"], _walls(end_shapes, r38, 0))
+        end_lines += _drop_raster(end_shapes, -end_run, end_run, [s * x for x in rows],
+                                  _levels(hpw, -through, p["end_level_max_mm"]), r38, hpw, hpw + TABLE_CLEAR_MM, along="Y")
+    name = "fr-top-frame-12-crossbar-ends"
+    section(name, "em-3-8", "crossbar ends", hpw, [["crossbar_ends", "both ends round the gussets and the tongues", end_lines]],
+            ((-cb_len / 2, cb_len / 2), (-cb_blank_w / 2, cb_blank_w / 2), (0.0, hpw)))
+
+    # --- 13-20: the welded frame on the table, in two clampings along Y ---
+    rows_x = (east_boss_x - r12 - APPROACH_MM, col_x + boss_r + r12 + APPROACH_MM)
+    far_y = col_z + boss_r  # the bosses' outer edges
+    pair = {"rear": 1.0, "front": -1.0}  # model Z's sign of each pair
+
+    def under_shapes(z_of) -> list[tuple]:
+        """Keep-outs on the underside (Y model Z): the boss bottoms and the
+        hub, ridden over ``lift`` above, ``margin`` wider for where the
+        welding put them."""
+        hz, az = z_of(hub_bottom_y) + lift, z_of(under_y) + lift
+        bz = z_of(boss_bottom_y) + lift
+        out = [("circle", sx * col_x, sz * col_z, boss_r + margin, bz) for sx in (1, -1) for sz in (1, -1)]
+        hx = goose_x
+        out += [
+            ("circle", hx, goose_z, hub_r + margin, hz),
+            ("box", hx - plate_half - margin, hx + plate_half + margin, goose_z - plate_full - margin, goose_z + plate_full + margin, hz),
+            ("ramp", hx - plate_half - margin, hx + plate_half + margin, goose_z + plate_full, goose_z + plate_end + margin,
+             1, goose_z + plate_full + margin, goose_z + plate_end + margin, hz, az),
+            ("ramp", hx - plate_half - margin, hx + plate_half + margin, goose_z - plate_end - margin, goose_z - plate_full,
+             1, goose_z - plate_full - margin, goose_z - plate_end - margin, hz, az),
+        ]
+        return out
+
+    def top_shapes(boss_z: float, sign: float) -> list[tuple]:
+        """The bosses' tops (Y model -Z), the west bosses cut back to the
+        keeper reliefs' steps."""
+        out = []
+        for sx in (1, -1):
+            cx, cy = sx * col_x, -sign * col_z
+            ring = [(cx + (boss_r + margin) * math.cos(2 * math.pi * k / 72), cy + (boss_r + margin) * math.sin(2 * math.pi * k / 72))
+                    for k in range(72)]
+            if sx > 0:
+                ring = _clip(ring, 1, -sign * relief_z, keep_below=sign > 0)
+            out.append(_poly(ring, boss_z))
+        return out
+
+    def half_rows(y_side: float, must: list[float]) -> list[float]:
+        """One clamping's rows: from its pair's outer edge to just past the
+        middle (``y_side`` the pair's side in this frame)."""
+        lo, hi = (-far_y + r12 - ovh, r12) if y_side < 0 else (-r12, far_y - r12 + ovh)
+        return _rows(lo, hi, face_step, must)
+
+    socket_path_rough = socket_r - fa - r12
+    socket_path = socket_r - r12
+    recess_path_rough = recess_r - fa - r12
+    recess_path = recess_r - r12
+    mid_y = (boss_top_y + boss_bottom_y) / 2
+    top_half_end_y = mid_y - p["half_overlap_mm"]
+    under_half_end_y = mid_y + p["half_overlap_mm"]
+    e_holes = [(hanger["x_ref"], hole_z), (hanger["x_ref"], -hole_z)]
+    ream_holes = [(ream_x, hole_z), (ream_x, -hole_z)]
+    frame_stock = ((rows_x[0], rows_x[1]), (-far_y, far_y))
+    cm = dia("chamfer") / 2
+    chamfer_e = p["chamfer_clear_mm"]
+
+    def frame_programs(kind: str, y_rest: float, number: int) -> None:
+        """Two clampings (rear pair, front pair) of one side of the frame.
+        ``kind``: rough_under, rough_top, under, top. ``y_rest``: model Y of
+        the face on the blocks."""
+        under = kind.endswith("under")
+        rough = kind.startswith("rough")
+
+        def z_of(y: float) -> float:
+            return y_rest - y if under else y - y_rest
+
+        def xy(x: float, z: float) -> tuple[float, float]:
+            return (_r(x), _r(z if under else -z))
+
+        for k, (where, sign) in enumerate(pair.items()):
+            name = f"fr-top-frame-{number + k:02d}-{kind.replace('_', '-')}-{where}"
+            key = f"{kind}_{where}"
+            y_side = sign if under else -sign
+            socket_centres = [xy(sx * col_x, sign * col_z) for sx in (1, -1)]
+            if under:
+                level = z_of(under_y - (fa if rough else 0.0))
+                current = z_of(under_y - (au if rough else fa))
+                shapes = under_shapes(z_of)
+                top = max(z_of(hub_bottom_y), z_of(boss_bottom_y))
+                lines = _drop_raster(shapes, rows_x[0], rows_x[1], half_rows(y_side, _walls(shapes, r12, 1)),
+                                     _levels(current, level, face_level), r12, top, top + TABLE_CLEAR_MM)
+                lines += _bores(socket_centres, [socket_path_rough if rough else socket_path],
+                                _levels(z_of(boss_bottom_y), z_of(under_half_end_y), bore_level if rough else p["bore_finish_level_mm"]),
+                                top, top + TABLE_CLEAR_MM, plunge=rough)
+            else:
+                level = z_of(top_y + (fa if rough else 0.0))
+                current = z_of(top_y + (at if rough else fa))
+                boss_z = z_of(boss_top_y + (fa if rough else 0.0))
+                shapes = top_shapes(boss_z, sign)
+                top = z_of(boss_top_y + (at if rough else fa))
+                lines: list[str] = []
+                # The keeper relief on this pair's west boss: its proud metal
+                # inboard of the step comes down in levels before the face
+                # pass (only the rough has more than one level there).
+                step_y = -sign * relief_z
+                inner_edge = -sign * (col_z - boss_r - margin)
+                relief_current = top if rough else current
+                rel_rows = _rows(min(step_y, inner_edge) - r12, max(step_y, inner_edge) + r12, face_step,
+                                 [step_y + sign * r12])
+                lines += _drop_raster(shapes, col_x - boss_r - r12 - APPROACH_MM, col_x + boss_r + r12 + APPROACH_MM,
+                                      rel_rows, _levels(relief_current, level, face_level)[:-1], r12, top, top + TABLE_CLEAR_MM)
+                lines += _drop_raster(shapes, rows_x[0], rows_x[1], half_rows(y_side, [step_y + sign * r12]),
+                                      [level], r12, top, top + TABLE_CLEAR_MM)
+                recess_floor = z_of(recess_floor_y + (fa if rough else 0.0))
+                lines += _bores(socket_centres, [recess_path_rough if rough else recess_path],
+                                _levels(boss_z, recess_floor, bore_level if rough else p["bore_finish_level_mm"]),
+                                top, top + TABLE_CLEAR_MM, plunge=rough)
+                lines += _bores(socket_centres, [socket_path_rough if rough else socket_path],
+                                _levels(recess_floor, z_of(top_half_end_y), bore_level if rough else p["bore_finish_level_mm"]),
+                                top, top + TABLE_CLEAR_MM, plunge=rough)
+            stock = (*frame_stock, (0.0, top))
+            label = {"rough_under": "rough underside", "rough_top": "rough top", "under": "underside", "top": "top"}[kind]
+            section(name, "em-half", f"{label} {where}", top, [[key, f"{label}, {where} pair", lines]], stock)
+            a_face = level if under else None
+            if kind == "rough_under" and where == "rear":
+                centres = [xy(x, z) for x, z in e_holes]
+                holes = {"centres": [list(c) for c in centres]}
+                section(name, "spot", "E spots", level, [["e_spot", "spot the two E holes",
+                        _spot(centres, level, level - spot_depth, top + TABLE_CLEAR_MM)]], stock,
+                        {**holes, "z_bottom": _r(level - spot_depth)})
+                e_tip = -(_point(dia("drill-e")) + through)
+                section(name, "drill-e", "E holes", level, [["e_drill", "drill the two E holes through",
+                        _pecked(centres, level, e_tip, p["e_peck_mm"], top + TABLE_CLEAR_MM)]], stock,
+                        {**holes, "z_bottom": _r(e_tip)})
+            if kind == "under" and where == "rear":
+                centres = [xy(x, z) for x, z in ream_holes]
+                holes = {"centres": [list(c) for c in centres]}
+                ream_full = p["ream_depth_mm"]
+                pilot_tip = a_face - ream_full - p["ream_lead_mm"] - _point(dia("drill-31"))
+                section(name, "spot", "ream spots", a_face, [["ream_spot", "spot the two dowel reams",
+                        _spot(centres, a_face, a_face - spot_depth, top + TABLE_CLEAR_MM)]], stock,
+                        {**holes, "z_bottom": _r(a_face - spot_depth)})
+                section(name, "drill-31", "ream pilots", a_face, [["ream_drill", "drill #31 for the reamer",
+                        _pecked(centres, a_face, pilot_tip, p["ream_peck_mm"], top + TABLE_CLEAR_MM)]], stock,
+                        {**holes, "z_bottom": _r(pilot_tip)})
+                ream_bottom = a_face - ream_full - p["ream_lead_mm"]
+                section(name, "reamer", "dowel reams", a_face, [["ream", "ream .1240",
+                        _reamed(centres, a_face, ream_bottom, top + TABLE_CLEAR_MM)]], stock,
+                        {**holes, "z_bottom": _r(ream_bottom)})
+                ko_tip = -(_point(dia("drill-51")) + through)
+                section(name, "drill-51", "knockouts", a_face, [["knockout", "drill #51 knockouts through from the ream point",
+                        _pecked(centres, a_face, ko_tip, p["knockout_peck_mm"], top + TABLE_CLEAR_MM, start=ream_bottom)]], stock,
+                        {**holes, "z_bottom": _r(ko_tip)})
+            if kind == "top":
+                boss_z = z_of(boss_top_y)
+                recess_floor = z_of(recess_floor_y)
+                ch = _circles(socket_centres, recess_r - chamfer_e, boss_z - mouth - chamfer_e, top, top + TABLE_CLEAR_MM)
+                ch += _circles(socket_centres, socket_r - chamfer_e, recess_floor - mouth - chamfer_e, top, top + TABLE_CLEAR_MM)
+                if where == "rear":
+                    ch += _circles([xy(goose_x, goose_z)], goose_r - chamfer_e, z_of(top_y) - mouth - chamfer_e,
+                                   top, top + TABLE_CLEAR_MM)
+                if mouth + chamfer_e > _shop_tool(plan, shop, "chamfer")["flute_length_mm"] or goose_r - chamfer_e <= cm:
+                    raise ValueError("the chamfer mill cannot reach a mouth")
+                section(name, "chamfer", f"mouth chamfers {where}", top, [[f"chamfer_{where}", "chamfer the mouths .02", ch]], stock)
+
+    frame_programs("rough_under", top_pw_y, 13)
+    frame_programs("rough_top", under_y - fa, 15)
+    frame_programs("under", top_y + fa, 17)
+    frame_programs("top", under_y, 19)
+
+    # --- 21, 22: the frame on edge, a pair's crests up: cross-screw holes.
+    # X model X, Z0 the pair's socket axes, Y along the sockets. ---
+    for number, (where, sign) in zip((21, 22), pair.items()):
+        name = f"fr-top-frame-{number}-cross-{where}"
+        crest = boss_r
+        centres = [(_r(sx * col_x), _r(sign * cross_y)) for sx in (1, -1)]
+        holes = {"centres": [list(c) for c in centres]}
+        stock = ((rows_x[0], rows_x[1]), (-height / 2, height / 2), (-col_z, crest))
+        clear = crest + TABLE_CLEAR_MM
+        section(name, "em-5-16", f"counterbores {where}", crest, [[
+            f"cbore_{where}", "counterbore the two crests",
+            _bores(centres, [cbore_r - dia("em-5-16") / 2], _levels(crest, cbore_floor, p["cbore_level_mm"]), crest, clear, plunge=True),
+        ]], stock)
+        d5 = dia("stub-5")
+        stub_tip = socket_r - _point(d5) - through
+        section(name, "stub-5", f"clearances {where}", cbore_floor, [[
+            f"clear_{where}", "drill #5 through the near wall",
+            _pecked(centres, cbore_floor, stub_tip, None, clear),
+        ]], stock, {**holes, "z_bottom": _r(stub_tip)})
+        d21 = dia("drill-21")
+        tip21 = cbore_floor - tap21_tip_from_floor - _point(d21)
+        section(name, "drill-21", f"tap drills {where}", cbore_floor, [[
+            f"tapdrill_{where}", "drill #21 into the far wall",
+            _pecked(centres, cbore_floor, tip21, p["tap21_peck_mm"], clear, start=-socket_r + PECK_REENTRY_MM),
+        ]], stock, {**holes, "z_bottom": _r(tip21)})
+
+    # --- jobs and expectations ---
+    jobs: list[dict[str, Any]] = []
+    expect: list[list[Any]] = []
+    for program, ops in PROGRAMS:
+        if program not in programs:
+            if not (len(ops) == 1 and isinstance(ops[0], str) and ops[0] in manual):
+                raise ValueError(f"{program}: no sections")
+            expect += [
+                [program, "tap_stop", {"tool": numbers["tap-guide"], "at": manual[ops[0]]["at"], "machine_top": MACHINE_Z_TOP_MM}],
+            ]
+            continue
+        sections = programs[program]
+        keys = [tuple(op[0] for op in s["ops"]) for s in sections]
+        if tuple(keys) != tuple(tuple(o) for o in ops):
+            raise ValueError(f"{program}: sections {keys} are not PROGRAMS' {ops}")
+        top = max(s["top"] for s in sections)
+        z_min = min(
+            min((float(m.group(1)) for line in op[2] for m in re.finditer(r"Z(-?\d+\.\d+)", line)), default=math.inf)
+            for s in sections for op in s["ops"]
+        )
+        expect += [
+            [program, "tool_changes", {"z_top": _r(top), "tools": [numbers[s["tool"]] for s in sections], "loads_first": True}],
+            [program, "spindle", {"rpm": [[s["rpm"]] for s in sections]}],
+            [program, "pauses", {"z_top": _r(top), "count": 0}],
+            [program, "depth", {"z_min": _r(z_min)}],
+        ]
+        for k, s in enumerate(sections):
+            checks: list[list[Any]] = [["air_feed", {"z_top": _r(s["top"])}]]
+            if s["holes"]:
+                checks += [
+                    ["holes", {"centres": s["holes"]["centres"], "z_bottom": s["holes"]["z_bottom"]}],
+                    ["rapids_clear", {"z_top": _r(s["top"]), "open_holes": s["holes"]["centres"]}],
+                ]
+            else:
+                checks.append(["rapids_clear", {"z_top": _r(s["top"])}])
+            expect += [[f"{program}@{k}", check, kwargs] for check, kwargs in checks]
+            jobs.append({**{key: s[key] for key in ("tool", "rpm", "feed", "plunge", "dia", "shape", "label", "stock", "ops")},
+                         **{key: s[key] for key in ("flutes", "tip_angle") if key in s}})
+    return {
+        "stem": STEM,
+        "step": step_path,
+        "comment": COMMENT,
+        "frames": {"model": {"origin": [0.0, 0.0, 0.0], "axes": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]}},
+        "names": names,
+        "numbers": numbers,
+        "jobs": jobs,
+        "manual": manual,
+        "expect": expect,
+    }
+
+
+def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
+    """(program, ``_gcode.check_<name>``, kwargs) for every posted file."""
+    return [(program, check, kwargs) for program, check, kwargs in ctx["expect"]]
+
+
+def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
+    """Runs inside freecadcmd with ``rt`` = ``_freecad_cam_runtime``. One Job per
+    section; returns {"ops": {operation key: operation or manual section}}."""
+    doc = rt.document()
+    frame = ctx["frames"]["model"]
+    model = rt.import_step(doc, "Top frame", ctx["step"], frame["origin"], frame["axes"])
+    ops: dict[str, Any] = {}
+    for section in ctx["jobs"]:
+        target = rt.job(doc, section["label"], [model], section["stock"])
+        tc = rt.tool_controller(
+            doc,
+            ctx["names"][section["tool"]],
+            ctx["numbers"][section["tool"]],
+            section["shape"],
+            section["dia"],
+            section["rpm"],
+            section["feed"],
+            section["plunge"],
+            flutes=section.get("flutes"),
+            tip_angle=section.get("tip_angle"),
+        )
+        for key, label, lines in section["ops"]:
+            ops[key] = rt.custom(target, tc, label, lines)
+    ops.update(ctx["manual"])
+    rt.generate(doc)
+    return {"ops": ops}
+
+
+# A weldment of nine bar pieces, machined before and after welding in two
+# dozen frames; the as-machined report models one blank in one machine frame.
+AS_MACHINED_NOT_COVERED = (
+    "a weldment of nine bar pieces machined before and after welding;"
+    " the as-machined report has no welded blank to start from"
+)
