@@ -31,15 +31,35 @@ class LiveCentre:
     nose_dia_in: float
     body_dia_in: float
 
+    @property
+    def _tan_half(self) -> float:
+        return math.tan(math.radians(self.point_angle_deg / 2))
+
+    def _seat_in(self, mouth_dia_in: float) -> float:
+        """The tip's depth below the end face in a centre hole ``mouth_dia_in``
+        across. A mouth as wide as the point's base would seat the nose, not
+        the point, and is refused."""
+        if not 0 < mouth_dia_in < self.point_dia_in:
+            raise ValueError(
+                f"centre hole mouth {mouth_dia_in} in is not inside the point's "
+                f"base Ø{self.point_dia_in} in"
+            )
+        return mouth_dia_in / 2 / self._tan_half
+
+    def _radius_from_tip(self, from_tip_in: float) -> float:
+        """The envelope's radius ``from_tip_in`` from the tip toward the
+        tailstock. The steps compare axial positions, not radii, so a step
+        position computed elsewhere from the same fields lands on the step."""
+        if from_tip_in >= self.point_projection_in:
+            return self.body_dia_in / 2
+        if from_tip_in >= self.point_dia_in / 2 / self._tan_half:
+            return self.nose_dia_in / 2
+        return max(from_tip_in, 0.0) * self._tan_half
+
     def radius_at(self, z_in: float, mouth_dia_in: float) -> float:
         """The centre's outer radius ``z_in`` beyond the work's end face, its
         point seated in a centre hole ``mouth_dia_in`` across at that face."""
-        tan_half = math.tan(math.radians(self.point_angle_deg / 2))
-        from_tip = z_in + mouth_dia_in / 2 / tan_half
-        if from_tip >= self.point_projection_in:
-            return self.body_dia_in / 2
-        cone = max(from_tip, 0.0) * tan_half
-        return cone if cone < self.point_dia_in / 2 else self.nose_dia_in / 2
+        return self._radius_from_tip(z_in + self._seat_in(mouth_dia_in))
 
     def clearance_in(
         self, far_in: float, tool_radius_in: float, mouth_dia_in: float
@@ -68,23 +88,23 @@ class LiveCentre:
         span past the end face can meet the centre; a tool wholly over the
         work has unbounded room. The envelope steps out at the point's base
         and at the body's face, so the tool is checked at its two ends and at
-        every step between them."""
-        tan_half = math.tan(math.radians(self.point_angle_deg / 2))
-        seat = mouth_dia_in / 2 / tan_half
-        far = point_in + width_in
+        every step between them, all measured from the centre's tip."""
+        if width_in < 0:
+            raise ValueError(f"tool width {width_in} in is negative")
+        seat = self._seat_in(mouth_dia_in)
+        near = point_in + seat
+        far = near + width_in
         steps = (
-            0.0,
-            self.point_dia_in / 2 / tan_half - seat,
-            self.point_projection_in - seat,
+            seat,
+            self.point_dia_in / 2 / self._tan_half,
+            self.point_projection_in,
         )
-        zs = [z for z in (point_in, far, *steps) if point_in <= z <= far and z >= 0]
         tan_rise = math.tan(math.radians(rise_deg))
         return min(
             (
-                point_radius_in
-                + (z - point_in) * tan_rise
-                - self.radius_at(z, mouth_dia_in)
-                for z in zs
+                point_radius_in + (t - near) * tan_rise - self._radius_from_tip(t)
+                for t in (near, far, *steps)
+                if near <= t <= far and t >= seat
             ),
             default=math.inf,
         )

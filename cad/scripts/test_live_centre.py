@@ -73,3 +73,26 @@ def test_a_step_inside_the_tool_span_decides_not_its_ends() -> None:
 
 def test_a_tool_wholly_over_the_work_cannot_meet_the_centre() -> None:
     assert CENTRE.tool_clearance_in(-0.5, 0.05, 0.3, 30.0, MOUTH) == float("inf")
+
+
+@pytest.mark.parametrize("mouth", [0.47, 0.6, 0.0])
+def test_a_centre_hole_that_cannot_seat_the_point_is_refused(mouth) -> None:
+    with pytest.raises(ValueError):
+        CENTRE.radius_at(0.0, mouth)
+
+
+def test_a_negative_tool_width_is_refused_not_reported_clear() -> None:
+    with pytest.raises(ValueError):
+        CENTRE.tool_clearance_in(0.0, 0.1, -0.375, 30.0, MOUTH)
+
+
+@pytest.mark.parametrize("mouth", [0.1, 0.125, 0.15625, 0.1875, 0.25, 0.3125])
+def test_a_flat_tool_spanning_a_step_meets_the_wider_side(mouth) -> None:
+    # Whatever the seat depth's rounding, the step is read on its far side.
+    seat = mouth / 2 / 0.5773502691896257
+    for step, wider in (
+        (CENTRE.point_dia_in / 2 / 0.5773502691896257, CENTRE.nose_dia_in / 2),
+        (CENTRE.point_projection_in, CENTRE.body_dia_in / 2),
+    ):
+        room = CENTRE.tool_clearance_in(step - seat - 0.1, 1.2, 0.2, 0.0, mouth)
+        assert room == pytest.approx(1.2 - wider)
