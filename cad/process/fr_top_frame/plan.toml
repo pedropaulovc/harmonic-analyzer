@@ -318,6 +318,14 @@ id = "telescoping"
 name = "Telescoping gauges"
 ref = "telescoping-gauges-starrett-s579gz"
 [[tools]]
+id = "calipers"
+name = "Calipers, 6 in"
+ref = "calipers"
+[[tools]]
+id = "micrometers"
+name = "Outside micrometers, 0–3 in"
+ref = "micrometers"
+[[tools]]
 id = "angle-plate"
 name = "4 in angle plates, two; one leg of each drilled 13/32 twice, centred, 1.25 and 3.25 from the other leg's outer face"
 ref = "angle-plate-4"
@@ -540,7 +548,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Flip the boss, the faced end toward the chuck, 1.00 out. Face the second end to 1.930 long: touch it, DRO Z0, face to Z-<the miked length − 1.930>."
+instruction = "Flip the boss, the faced end toward the chuck, 1.00 out. Caliper its length and its Ø; paint the Ø on it by its B number (Ops 500 and 790 use it). Face the second end to 1.930 long: touch it, DRO Z0, face to Z-<the measured length − 1.930>."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = 44.45
@@ -573,9 +581,9 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 139.7, along_jaws_mm = "{{pro
 beam = { axis = "x", hold = "between", extent_mm = [-187.325, 187.325], supports_mm = [-161.925, 161.925], section_mm = { y = 38.1, z = 39.6875 } }
 
 [[setups.operations]]
-instruction = "Mike R1, R2 and CB first (the Check below), before any is loaded. Then, jaws open: 3D probe on the fixed jaw's face, above the parallels: `G10 L20 P1 Y-.0549`. Load the pieces as Holding says, the jaw tight. On R1's top, 1/4 in in from each end: X0 midway; Z on its top."
-instruction_detailed = "Mike R1, R2 and CB first (the Check below), before any is loaded. 3D probe, the jaws open: ball .10 below the fixed jaw's top on its face, toward +Y: `G10 L20 P1 Y-.0549`. Pieces in, tight. Ball .25 below R1's top: its left end toward +X, `G10 L20 P1 X0`; raise, cross over, its right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on R1's middle: `G10 L20 P1 Z<R1's miked height>`."
-inspection = "R1, R2 and CB each 1.990–2.010 high (calipers), miked before loading. If one is outside: leave it out of this run and face it alone afterwards, Z on its own miked height (`G10 L20 P1 Z<its miked height>`)."
+instruction = "Caliper R1, R2 and CB first (the Check below), before any is loaded. Then, jaws open: 3D probe on the fixed jaw's face, above the parallels: `G10 L20 P1 Y-.0549`. Load the pieces as Holding says, the jaw tight. On R1's top, 1/4 in in from each end: X0 midway; Z on its top."
+instruction_detailed = "Caliper R1, R2 and CB first (the Check below), before any is loaded. 3D probe, the jaws open: ball .10 below the fixed jaw's top on its face, toward +Y: `G10 L20 P1 Y-.0549`. Pieces in, tight. Ball .25 below R1's top: its left end toward +X, `G10 L20 P1 X0`; raise, cross over, its right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on R1's middle: `G10 L20 P1 Z<R1's measured height>`."
+inspection = "R1, R2 and CB each 1.990–2.010 high (calipers), measured before loading. If one is outside: leave it out of this run and face it alone afterwards, Z on its own measured height (`G10 L20 P1 Z<its measured height>`)."
 gauge_checks = [{ gauge = "calipers", band_mm = [50.546, 51.054] }]
 
 [[setups.operations]]
@@ -608,8 +616,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 79.375, along_jaws_mm = "{{pr
 beam = { axis = "x", hold = "between", extent_mm = [-187.325, 187.325], supports_mm = [-161.925, 161.925], section_mm = { y = 39.6875, z = 26.67 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below R1's upper side, on its ends: X0 midway; Z on R1's upper side, its miked width."
-instruction_detailed = "3D probe, ball .25 below R1's upper side: its left end toward +X, `G10 L20 P1 X0`; raise, cross over, its right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on R1's upper side at its middle: `G10 L20 P1 Z<R1's miked width>`."
+instruction = "3D probe .25 below R1's upper side, on its ends: X0 midway; Z on R1's upper side, its measured width."
+instruction_detailed = "3D probe, ball .25 below R1's upper side: its left end toward +X, `G10 L20 P1 X0`; raise, cross over, its right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on R1's upper side at its middle: `G10 L20 P1 Z<R1's measured width>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -680,8 +688,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 38.1, along_jaws_mm = "{{proc
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.rail_blank_length_mm}}"], clamp_mm = [193.7, 352.425], section_mm = { y = 38.1, z = "{{process.preweld_height_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "3D probe .25 below the rail's upper face (its underside): first end, X0 midway between the rail's ends; Z on the upper face, the rail's miked height. Second end (turned end for end): X off the first cope's innermost point."
-instruction_detailed = "3D probe, ball .25 below the rail's upper face: its left end toward +X, `G10 L20 P1 X0`; raise, cross over, its right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on the upper face at its middle: `G10 L20 P1 Z<the rail's miked height>`. Second end, the rail turned end for end: ball .25 below the upper face on the rail's centre line in the first cope (now on the left), toward +X onto its innermost point: `G10 L20 P1 X-6.9359` (cope centre −7.7560 + cope radius .8750 − probe radius .0549)."
+instruction = "3D probe .25 below the rail's upper face (its underside): first end, X0 midway between the rail's ends; Z on the upper face, the rail's measured height. Second end (turned end for end): X off the first cope's innermost point."
+instruction_detailed = "3D probe, ball .25 below the rail's upper face: its left end toward +X, `G10 L20 P1 X0`; raise, cross over, its right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on the upper face at its middle: `G10 L20 P1 Z<the rail's measured height>`. Second end, the rail turned end for end: ball .25 below the upper face on the rail's centre line in the first cope (now on the left), toward +X onto its innermost point: `G10 L20 P1 X-6.9359` (cope centre −7.7560 + cope radius .8750 − probe radius .0549)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -711,8 +719,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 88.9, along_jaws_mm = "{{proc
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 38.1, z = 39.6875 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below EAST's top on its ends: X0 midway; Z on its top, the miked height."
-instruction_detailed = "3D probe, ball .25 below EAST's top: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on EAST's middle: `G10 L20 P1 Z<EAST's miked height>`."
+instruction = "3D probe .25 below EAST's top on its ends: X0 midway; Z on its top, the measured height."
+instruction_detailed = "3D probe, ball .25 below EAST's top: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on EAST's middle: `G10 L20 P1 Z<EAST's measured height>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -744,8 +752,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 85.585, along_jaws_mm = "{{pr
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 39.6875, z = 26.67 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below WEST's upper side on its ends: X0 midway; Z on WEST's upper side, its miked width."
-instruction_detailed = "3D probe, ball .25 below WEST's upper side: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on WEST's upper side at its middle: `G10 L20 P1 Z<WEST's miked width>`."
+instruction = "3D probe .25 below WEST's upper side on its ends: X0 midway; Z on WEST's upper side, its measured width."
+instruction_detailed = "3D probe, ball .25 below WEST's upper side: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on WEST's upper side at its middle: `G10 L20 P1 Z<WEST's measured width>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -787,8 +795,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 88.9, along_jaws_mm = "{{proc
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 38.1, z = 39.6875 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below EAST's top on its ends: X0 midway; Z on EAST's top, its miked height."
-instruction_detailed = "3D probe, ball .25 below EAST's top: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on EAST's top at its middle: `G10 L20 P1 Z<EAST's miked height>`."
+instruction = "3D probe .25 below EAST's top on its ends: X0 midway; Z on EAST's top, its measured height."
+instruction_detailed = "3D probe, ball .25 below EAST's top: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on EAST's top at its middle: `G10 L20 P1 Z<EAST's measured height>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -818,8 +826,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 50.8, along_jaws_mm = "{{proc
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 50.8, z = 26.67 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below EAST's upper face on the copes' innermost points: X0 midway; Z on EAST's upper face, its miked height."
-instruction_detailed = "3D probe, ball .25 below EAST's upper face: in the left cope, toward +X onto its innermost point, `G10 L20 P1 X0`; raise, cross over, in the right cope toward −X onto its innermost point, `G10 L20 P1 X<half the DRO X>`. Ball on EAST's upper face at its middle: `G10 L20 P1 Z<EAST's miked height>`."
+instruction = "3D probe .25 below EAST's upper face on the copes' innermost points: X0 midway; Z on EAST's upper face, its measured height."
+instruction_detailed = "3D probe, ball .25 below EAST's upper face: in the left cope, toward +X onto its innermost point, `G10 L20 P1 X0`; raise, cross over, in the right cope toward −X onto its innermost point, `G10 L20 P1 X<half the DRO X>`. Ball on EAST's upper face at its middle: `G10 L20 P1 Z<EAST's measured height>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -851,8 +859,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 85.585, along_jaws_mm = "{{pr
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 39.6875, z = 26.67 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below WEST's upper side on its ends: X0 midway; Z on WEST's upper side, its miked width."
-instruction_detailed = "3D probe, ball .25 below WEST's upper side: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on WEST's upper side at its middle: `G10 L20 P1 Z<WEST's miked width>`."
+instruction = "3D probe .25 below WEST's upper side on its ends: X0 midway; Z on WEST's upper side, its measured width."
+instruction_detailed = "3D probe, ball .25 below WEST's upper side: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on WEST's upper side at its middle: `G10 L20 P1 Z<WEST's measured width>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -954,8 +962,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 39.6875, along_jaws_mm = "{{p
 beam = { axis = "x", hold = "between", extent_mm = [-104.775, 104.775], supports_mm = [-79.335, 79.335], section_mm = { y = 39.6875, z = 38.227 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below CB's upper side on its ends: X0 midway; Z on its side, the miked width."
-instruction_detailed = "3D probe, ball .25 below CB's upper side: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on CB's middle: `G10 L20 P1 Z<CB's miked width>`."
+instruction = "3D probe .25 below CB's upper side on its ends: X0 midway; Z on its side, the measured width."
+instruction_detailed = "3D probe, ball .25 below CB's upper side: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on CB's middle: `G10 L20 P1 Z<CB's measured width>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1092,7 +1100,7 @@ tool = "mig"
 drilling = "none"
 sizing = "other"
 instruction = "Tack each joint twice, 1/4 long, crosswise in the order of the picture; check the fit-up's numbers again; then weld J1 all round each boss and J2 both sides of CB's ends, 3/16, each run opposite the last."
-inspection = "Every bead full length, no undercut or open crater; each boss's bottom still {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above the rail's underside (caliper depth rod); the sockets' centres 15.512 × 8.820 ±.040 by the steel rule."
+inspection = "Every bead full length, no undercut or open crater; each boss's bottom still {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above the rail's underside (caliper depth rod); the bosses' centres 15.512 × 8.820 ±.040 by the steel rule (a coarse look at weld pull; Op 500 probes each to .025). If one is out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }]
 
 [[setups.operations]]
@@ -1124,7 +1132,7 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0762] }, { gauge = "dti", ban
 
 [[setups.operations]]
 instruction = "3D probe on the crossbar's sides and its pockets' end walls: X0 midway between the sides, then `G10 L20 P1 X-.5906` (the crossbar's centre); Y0 midway between the pocket ends. Z0 a block's top. Then each boss's centre, two touches on its outboard side, before file 13 cuts."
-instruction_detailed = "3D probe, ball .25 below the crossbar's underside: its left side toward +X, `G10 L20 P1 X0`; raise, cross over, its right side toward −X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; `G10 L20 P1 X-.5906` (the crossbar's centre −.5906 from the pattern's centre). In the pocket, its end walls: `G10 L20 P1 Y0` toward −Y at the near end, `G10 L20 P1 Y<half the DRO Y>` toward +Y at the far end. Ball on a block's top: `G10 L20 P1 Z0`. Each boss, ball .10 below its bottom: a touch on its outboard side along X, one along Y; its centre is each touch carried on in its own direction by .0549 + half its miked Ø."
+instruction_detailed = "3D probe, ball .25 below the crossbar's underside: its left side toward +X, `G10 L20 P1 X0`; raise, cross over, its right side toward −X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; `G10 L20 P1 X-.5906` (the crossbar's centre −.5906 from the pattern's centre). In the pocket, its end walls: `G10 L20 P1 Y0` toward −Y at the near end, `G10 L20 P1 Y<half the DRO Y>` toward +Y at the far end. Ball on a block's top: `G10 L20 P1 Z0`. Each boss, ball .10 below its bottom: a touch on its outboard side along X, one along Y; its centre is each touch carried on in its own direction by .0549 + half its Ø painted on it (Op 70)."
 inspection = "Each boss's centre within .025 of its socket's planned centre, DRO X ±7.7560 (WEST +), Y ±4.4100 (R2 REAR +): the square root of the two differences squared and added. The sockets go there within .005, so each boss stays inside its ⌖Ø.06 of its socket (.025 + .005 of the .030 radius). If one is out: stop and note it in the logbook; file 13 is not run."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }]
 
@@ -1168,8 +1176,8 @@ milling_cuts = [
 ]
 hole_depth_mm = 40.0
 peck = { step_mm = 6.35, retract = "full" }
-inspection = "Each Ø{{cad.hanger_holes_dia_min_in:.3dot}}–{{cad.hanger_holes_dia_max_in:.3dot}}: the .250 pin enters, the .254 does not. Each centre DRO X −.5906 ±.004, on D, where Op 500 set X: the drawing's ⌖.010 D less .001 for D's run along Y (Op 490's sweep). If one is out: stop and note it in the logbook."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }, { gauge = "mill-x-dro", band_mm = [0.0, 0.1016] }]
+inspection = "Each Ø{{cad.hanger_holes_dia_min_in:.3dot}}–{{cad.hanger_holes_dia_max_in:.3dot}}: the .250 pin enters, the .254 does not. Each centre DRO X −.5906 ±.005, on D, where Op 500 set X: the drawing's ⌖.010 D (Op 490's sweep holds D along Y within .001). If one is out: stop and note it in the logbook."
+gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }, { gauge = "mill-x-dro", band_mm = [0.0, 0.127] }]
 
 [[setups.operations]]
 instruction = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the six jack screws and the four step clamps moved to the front half as the Holding says, the jack screws run up snug; sweep D along Y again and clamp. Pick up on the front E hole: X and Y on its centre, Z0 a block's top."
@@ -1309,8 +1317,8 @@ drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.dowel_reams_dia_band_mm}}" }
 fluid = "ream"
 instruction = "Same file, `M6 T11` (the .1240 reamer; set 300): both reams in and out at feed; the reamer sizes them. They follow the spindle, which faced A in this clamping and which Op 490's sweep holds square to the table: the drawing's ⟂Ø.001 to A."
-inspection = "No MHA-SM-VN-53 dowel enters a ream by hand. A .123 minus pin goes .50 or more into each; calipers over it and the .250 pin in its E hole .484–.489 (the ream .295–.305 from the hole, less the pins' play). If one is out: stop and note it in the logbook."
-gauge_checks = [{ gauge = "calipers", band_mm = [12.2936, 12.4206] }]
+inspection = "No MHA-SM-VN-53 dowel enters a ream by hand. The largest minus pin that enters each ream (.50 deep or more) and its E hole, both pushed toward −X: calipers over the two, less half their sizes, .295–.305. If out: stop and note it in the logbook."
+gauge_checks = [{ gauge = "calipers", band_mm = [7.493, 7.747] }]
 rpm = 300
 feed = "1.2 in/min"
 milling_cuts = [
@@ -1361,7 +1369,7 @@ milling_cuts = [
 ]
 hole_depth_mm = 44.4
 peck = { step_mm = 6.35, retract = "full" }
-inspection = "Ø{{cad.gooseneck_dia_min_in:.4dot}}–{{cad.gooseneck_dia_max_in:.4dot}}: the telescoping gauge set in the bore, then miked."
+inspection = "Ø{{cad.gooseneck_dia_min_in:.4dot}}–{{cad.gooseneck_dia_max_in:.4dot}}: the telescoping gauge set in the bore, then read with the 0–1 in micrometer."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.gooseneck_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -1475,7 +1483,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Still `T99`: in the gooseneck .30 down, four touches, its centre's DRO Y. Each rear boss, ball .30 below its top: one touch on its outboard side along X, one along Y (the welds are on its inboard sides); its centre's DRO X, Y is each touch carried on in the touch's own direction by .0549 and half the boss's miked diameter."
+instruction = "Still `T99`: in the gooseneck .30 down, four touches, its centre's DRO Y. Each rear boss, ball .30 below its top: one touch on its outboard side along X, one along Y (the welds are on its inboard sides); its centre's DRO X, Y is each touch carried on in the touch's own direction by .0549 and half the Ø painted on it (Op 70)."
 inspection = "Gooseneck DRO Y −.1216 within .005: 4.532 from the front socket row (front row +4.4100). Each boss's centre within .030 of its socket's centre from Op 780 (the drawing's boss ⌖Ø.06, worked as the sockets'). Each rail's top flange beside the rear bosses {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} thick at its edge (calipers). If out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [2.9616, 3.2156] }, { gauge = "mill-x-dro", band_mm = [0.0, 0.762] }, { gauge = "calipers", band_mm = "{{cad.rails_flange_t_band_mm}}" }]
 
@@ -1527,7 +1535,7 @@ drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
 instruction = "Same file, `M6 T12` (the #51; set 2800): the front knockout from the top, as the rear's."
-diagram = { file = "diagrams/knockout-top.svg", alt = "To scale, the section through the crossbar at a ream, top up: the #51 from the top face down to meet file 17's half." }
+diagram = { file = "diagrams/knockout-top-front.svg", alt = "To scale, the section through the crossbar at the front ream, top up: the #51 from the top face down to meet file 17's half." }
 rpm = 2800
 feed = "2.8 in/min"
 milling_cuts = [
