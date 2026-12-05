@@ -39,12 +39,14 @@
   <text class="label" x="223.0" y="192.0" text-anchor="middle">B</text>
   <text class="label" x="677.0" y="356.0" text-anchor="middle">B</text>
   <text class="label" x="223.0" y="356.0" text-anchor="middle">B</text>
-  <line class="leader" x1="40.0" y1="420.0" x2="262.7" y2="374.0"/>
-  <circle class="leader-dot" cx="262.7" cy="374.0" r="2.0"/>
-  <text class="label" x="40.0" y="432.0">marked end (paint)</text>
-  <line class="leader" x1="40.0" y1="130.0" x2="262.7" y2="166.0"/>
-  <circle class="leader-dot" cx="262.7" cy="166.0" r="2.0"/>
-  <text class="label" x="40.0" y="126.0">marked end (paint)</text>
+  <line class="arrow" x1="470.0" y1="394.0" x2="420.0" y2="394.0"/>
+  <line class="leader" x1="330.0" y1="480.0" x2="420.0" y2="394.0"/>
+  <circle class="leader-dot" cx="420.0" cy="394.0" r="2.0"/>
+  <text class="label" x="330.0" y="492.0">paint mark, its arrow pointing left</text>
+  <line class="arrow" x1="470.0" y1="146.0" x2="420.0" y2="146.0"/>
+  <line class="leader" x1="40.0" y1="60.0" x2="420.0" y2="146.0"/>
+  <circle class="leader-dot" cx="420.0" cy="146.0" r="2.0"/>
+  <text class="label" x="40.0" y="56.0">paint mark, its arrow pointing left</text>
   <line class="leader" x1="40.0" y1="270.0" x2="239.0" y2="266.9"/>
   <circle class="leader-dot" cx="239.0" cy="266.9" r="2.0"/>
   <text class="label" x="40.0" y="282.0">EAST's hub, .12 toward R2 REAR</text>
