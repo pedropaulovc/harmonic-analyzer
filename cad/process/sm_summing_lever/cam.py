@@ -227,7 +227,7 @@ STUB_JAW_GAP_MM = 1 / 16 * IN
 STUB_UNDER_MM = 0.02 * IN
 # The ridge's R.004 crown stands 0-.0007 in under the sharp ridge the
 # drawing dimensions (R(1/sin 57.6° - 1), the flanks 122.4° to the sides):
-# Op 260 and Op 420 take half, .0004 in.
+# Op 260 and Op 430 take half, .0004 in.
 CROWN_IN = 0.0004
 # The ball's stepover down each flank.
 FLANK_STEP_MM = 0.25
@@ -1470,7 +1470,7 @@ def context(
     slot_floor = -(top - g["slot_floor"])
     _agree(plan, "slot_floor_below_top_mm", -slot_floor)
     _agree(plan, "slot_rough_floor_below_top_mm", -slot_floor - FLOOR_LEFT_MM)
-    # Op 280's probe touches: datum C (the plate's top) beside each slot, on
+    # Op 290's and Op 300's probe touches: datum C (the plate's top) beside each slot, on
     # the plate between the cylinder's ring fillet and the spring holes, and
     # each slot's floor at its middle.
     _agree(plan, "slot_e_middle_x_mm", (g["slot_inner"][1] + g["z_plus"]) / 2)

@@ -12,7 +12,7 @@
   <text class="label" x="139.2" y="104" text-anchor="end">gauge-block stack</text>
   <path class="fixture-support" d="M505.0 300.0L535.0 300.0L535.0 113.1L505.0 113.1Z"/>
   <path class="fixture-support" d="M315.0 173.1L505.0 173.1L505.0 163.1L315.0 163.1Z"/>
-  <path class="clamp" d="M275.0 183.1L315.0 183.1L315.0 153.1L275.0 153.1Z"/>
+  <path class="cutter" d="M275.0 183.1L315.0 183.1L315.0 153.1L275.0 153.1Z"/>
   <line class="cutter" x1="260.0" y1="193.1" x2="275.0" y2="178.1"/>
   <circle class="leader-dot" cx="260.0" cy="193.1" r="2.2"/>
   <line class="leader" x1="260.0" y1="193.1" x2="324" y2="40"/>

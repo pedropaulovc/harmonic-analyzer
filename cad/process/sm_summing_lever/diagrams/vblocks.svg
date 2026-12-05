@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- End view from E: a V-block on the surface plate under the cylinder (its V proportions assumed: the record gives 1.5 x 2 in only), the plate (P to the right) and the web clear of its top, C up and level; the screw jack on parallels under the boss; the insert's hexagon at the end; the test indicator on the height gauge nulled on the ridge's crown. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="14" y="20">Op 420: each ridge above C, the lever in the V-blocks (to scale, 2.6 px/mm; end view from E)</text>
+  <text class="title" x="14" y="20">Op 430: each ridge above C, the lever in the V-blocks (to scale, 2.6 px/mm; end view from E)</text>
   <path class="fixture-plate" d="M44.0 335.6L538.0 335.6L538.0 320.0L44.0 320.0Z"/>
   <path class="fixture-support" d="M280.47 320.0L379.53 320.0L379.53 220.94L363.02 220.94L330.0 253.96L296.98 220.94L280.47 220.94Z"/>
   <path class="part-kept" d="M330.0 216.36L445.57 216.36L445.57 198.16L330.0 198.16Z"/>
@@ -10,10 +10,10 @@
   <circle class="part-kept" cx="330.0" cy="207.26" r="33.02"/>
   <path class="part-rest" d="M330.0 193.91L340.5 200.58L340.5 213.95L330.0 220.61L319.5 213.95L319.5 200.58Z"/>
   <path class="fixture-support" d="M108.48 320.0L155.28 320.0L155.28 303.49L108.48 303.49Z"/>
-  <path class="clamp" d="M116.28 303.49L147.48 303.49L147.48 232.03L116.28 232.03Z"/>
+  <path class="fixture-support" d="M116.28 303.49L147.48 303.49L147.48 232.03L116.28 232.03Z"/>
   <path class="fixture-support" d="M482.1 320.0L489.9 320.0L489.9 173.11L482.1 173.11Z"/>
   <path class="fixture-support" d="M344.3 188.71L482.1 188.71L482.1 186.11L344.3 186.11Z"/>
-  <path class="clamp" d="M333.9 191.31L344.3 191.31L344.3 183.51L333.9 183.51Z"/>
+  <path class="cutter" d="M333.9 191.31L344.3 191.31L344.3 183.51L333.9 183.51Z"/>
   <line class="cutter" x1="330.0" y1="193.91" x2="333.9" y2="190.01"/>
   <circle class="leader-dot" cx="330.0" cy="193.91" r="2.2"/>
   <line class="leader" x1="330.0" y1="193.91" x2="394" y2="40"/>
