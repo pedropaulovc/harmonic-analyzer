@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 wide (T-slots dashed), the frame, its middle +1.575 from the table's middle, its band for this run shaded; the step clamps' toes on the end bars +1.50 from the frame's middle; five 1-2-3 blocks lying flat: two under the near corners, two under the end bars' outer walls behind the middle, one under the near wall's middle; the jack under the ribs' crossing; the two centre-drill marks. Section at an end bar, 18 px/in. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 wide (T-slots dashed), the frame, its middle +1.575 from the table's middle, its band for this run shaded; the step clamps' toes on the end bars +1.50 from the frame's middle; five 1-2-3 blocks lying flat: two under the near corners, two under the end bars' outer walls behind the middle, one under the near wall's middle; two 1 in parallels on edge under the near wall at X +/-3.45; the jack under the ribs' crossing; the two centre-drill marks. Section at an end bar, 18 px/in. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
-  <text class="title" x="16" y="18">Setup 10, file 07: clamping A, deck up on five blocks and a jack (to scale)</text>
+  <text class="title" x="16" y="18">Setup 10, file 07: clamping A, deck up on five blocks, two parallels and a jack (to scale)</text>
   <rect class="fixture-table" x="10.0" y="207.5" width="580.0" height="165.0"/>
   <line class="centre-line" x1="10.0" y1="340.0" x2="590.0" y2="340.0"/>
   <line class="centre-line" x1="10.0" y1="290.0" x2="590.0" y2="290.0"/>
@@ -20,6 +20,8 @@
   <rect class="clamp" x="473.0" y="220.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="511.0" cy="228.5" r="3.8"/>
   <rect class="fixture-support" x="270.0" y="330.5" width="60.0" height="40.0"/>
+  <rect class="fixture-support" x="229.8" y="290.5" width="2.5" height="80.0"/>
+  <rect class="fixture-support" x="367.8" y="290.5" width="2.5" height="80.0"/>
   <circle class="fixture-support" cx="308.6" cy="258.5" r="9.0"/>
   <text class="label" x="326.0" y="247.5">jack</text>
   <circle class="cutter" cx="220.0" cy="238.5" r="1.9"/>
