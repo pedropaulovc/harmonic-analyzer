@@ -1,12 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. #10-32 tap 4.826 through the counterbore and the clearance, across the socket, into the far wall. -->
-  <rect class="paper" x="0" y="0" width="760" height="320"/>
-  <text class="title" x="20" y="20">Setup 20: tapping a cross hole by hand (section through a boss, to scale, 3 px/mm)</text>
-  <circle class="part-kept" cx="300.0" cy="225.0" r="66.7"/>
-  <circle class="holes" cx="300.0" cy="225.0" r="38.2" fill="#fff"/>
-  <path class="cutter" d="M292.8 71.2L292.8 279.5A7.2 1.7 0 0 0 307.2 279.5L307.2 71.2Z"/>
-  <rect class="cutter" x="210.0" y="117.0" width="180.0" height="18.0"/>
-  <line class="leader" x1="430.0" y1="40.0" x2="300.0" y2="105.0"/>
-  <circle class="leader-dot" cx="300.0" cy="105.0" r="2.0"/>
-  <text class="label" x="430.0" y="36.0">T-handle tap wrench (schematic) and #10-32 tap</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. Boss 44.45 across, socket 25.502; the side rail behind its far wall. Counterbore 8.89 to its floor 15.748 above the socket's axis, the #5 clearance through the near wall, the #21 across the socket into the far wall; the #10-32 tap (4.826) in the T-handle wrench to 45.97 below the counterbore floor (30.2 below the axis). -->
+  <rect class="paper" x="0" y="0" width="760" height="460"/>
+  <text class="title" x="20" y="20">Setup 20: tapping a cross hole by hand (section across a boss on the cross hole, to scale, 3 px/mm)</text>
+  <rect class="part-kept" x="248.6" y="230.0" width="102.9" height="195.0"/>
+  <circle class="part-kept" cx="300.0" cy="230.0" r="66.7"/>
+  <circle class="holes" cx="300.0" cy="230.0" r="38.2" fill="#fff"/>
+  <rect class="holes" x="286.7" y="163.1" width="26.7" height="19.7" fill="#fff"/>
+  <rect class="holes" x="292.1" y="182.8" width="15.7" height="11.2" fill="#fff"/>
+  <rect class="holes" x="293.9" y="266.0" width="12.1" height="72.0" fill="#fff"/>
+  <path class="cutter" d="M292.8 80.7L292.8 318.9A7.2 1.7 0 0 0 307.2 318.9L307.2 80.7Z"/>
+  <rect class="cutter" x="210.0" y="62.7" width="180.0" height="18.0"/>
+  <line class="leader" x1="480.0" y1="70.0" x2="375.0" y2="71.7"/>
+  <circle class="leader-dot" cx="375.0" cy="71.7" r="2.0"/>
+  <text class="label" x="480.0" y="66.0">T-handle tap wrench (schematic)</text>
+  <line class="leader" x1="470.0" y1="120.0" x2="307.2" y2="170.0"/>
+  <circle class="leader-dot" cx="307.2" cy="170.0" r="2.0"/>
+  <text class="label" x="470.0" y="116.0">#10-32 tap through the counterbore and clearance</text>
+  <line class="leader" x1="470.0" y1="330.0" x2="307.2" y2="308.7"/>
+  <circle class="leader-dot" cx="307.2" cy="308.7" r="2.0"/>
+  <text class="label" x="470.0" y="342.0">its thread ends 1.81 below the counterbore floor</text>
+  <line class="leader" x1="40.0" y1="120.0" x2="286.7" y2="173.0"/>
+  <circle class="leader-dot" cx="286.7" cy="173.0" r="2.0"/>
+  <text class="label" x="40.0" y="116.0">counterbore, its floor .62 above the axis</text>
+  <line class="leader" x1="40.0" y1="400.0" x2="248.6" y2="365.0"/>
+  <circle class="leader-dot" cx="248.6" cy="365.0" r="2.0"/>
+  <text class="label" x="40.0" y="412.0">side rail beyond the far wall</text>
 </svg>

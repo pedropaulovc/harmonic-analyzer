@@ -33,7 +33,7 @@ Route (plan text in ``plan.toml``). Before welding, in the PM 6 in vise
   underside round the hub barrel and the plate with its ramps (08); outer
   sides, the west rail's faced to width, the east rail's to its set-screw
   boss and rail face, the spot face and the #7 tap drill to the gooseneck's
-  axis (09; the gooseneck itself is drilled after welding, in 19);
+  axis (09; the gooseneck itself is drilled after welding, in 17);
   the 1/4-20 tapped by hand under the tap guide (10, a tap stop).
 - 11: the crossbar on its side: the side waste between the gussets and the
   web pocket, the pocket's root by the ball (run twice, end for end).
@@ -45,9 +45,9 @@ Q54), then finished (17-20), each side in two clampings along Y (the 8.82
 socket pitch is past the 8.75 Y travel): 13 drills the crossbar's two E
 holes, the mark every later clamping re-picks (G54) by 3D probe. The
 sockets are bored in two halves, down from the boss tops and up from the
-boss bottoms, meeting at mid-height; 19 also drills the gooseneck from the
-sockets' G54. 21, 22: the frame on edge against the
-angle plate: the cross-screw counterbores, clearance and tap-drill holes.
+boss bottoms, meeting at mid-height; 17 also drills the gooseneck from the
+sockets' G54, in from the hub's face. 21, 22: the frame on edge against the
+angle plates' uprights: the cross-screw counterbores, clearance and tap-drill holes.
 
 Work frames (G54; X, Y, Z right-handed, Z up):
 - 01-12: X along the bar(s) (+X the jaws' right), Y across the jaws (+Y
@@ -96,12 +96,12 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("fr-top-frame-16-rough-top-front", (("rough_top_front",),)),
     (
         "fr-top-frame-17-under-rear",
-        (("under_rear",), ("ream_spot",), ("ream_drill",), ("ream",), ("knockout",)),
+        (("under_rear",), ("ream_spot",), ("ream_drill",), ("ream",), ("knockout",), ("gooseneck_spot",), ("gooseneck_drill",)),
     ),
     ("fr-top-frame-18-under-front", (("under_front",),)),
     (
         "fr-top-frame-19-top-rear",
-        (("top_rear",), ("gooseneck_spot",), ("gooseneck_drill",), ("chamfer_rear",), ("ko_spot_rear",), ("ko_top_rear",)),
+        (("top_rear",), ("chamfer_rear",), ("ko_spot_rear",), ("ko_top_rear",)),
     ),
     ("fr-top-frame-20-top-front", (("top_front",), ("chamfer_front",), ("ko_spot_front",), ("ko_top_front",))),
     ("fr-top-frame-21-cross-rear", (("cbore_rear",), ("clear_rear",), ("tapdrill_rear",))),
@@ -1221,16 +1221,16 @@ def context(
                 section(name, "drill-51", "knockouts", a_face, [["knockout", "drill #51 knockouts from the ream point",
                         _pecked(centres, a_face, ko_tip, p["knockout_peck_mm"], top + TABLE_CLEAR_MM, start=ream_bottom)]], stock,
                         {**holes, "z_bottom": _r(ko_tip)})
-            if kind == "top" and where == "rear":
                 # The gooseneck, drilled through E's hub after welding in
-                # the sockets' G54 (its 4.532 from the socket row).
+                # the sockets' G54 (its 4.532 from the socket row): in from
+                # the hub's face, out through E's top beside its jack screw.
                 goose_at = [xy(goose_x, goose_z)]
                 goose_holes = {"centres": [list(c) for c in goose_at]}
-                face = z_of(top_y)
+                face = z_of(hub_bottom_y)
                 section(name, "spot", "gooseneck spot", face, [["gooseneck_spot", "spot the gooseneck",
                         _spot(goose_at, face, face - spot_depth, top + TABLE_CLEAR_MM)]], stock,
                         {**goose_holes, "z_bottom": _r(face - spot_depth)})
-                goose_tip = z_of(hub_bottom_y) - _point(goose["nominal_dia"]) - through
+                goose_tip = z_of(top_y) - _point(goose["nominal_dia"]) - through
                 section(name, "drill-33-64", "gooseneck bore", face, [["gooseneck_drill", "drill the gooseneck 33/64 through the hub",
                         _pecked(goose_at, face, goose_tip, p["gooseneck_peck_mm"], top + TABLE_CLEAR_MM)]], stock,
                         {**goose_holes, "z_bottom": _r(goose_tip)})

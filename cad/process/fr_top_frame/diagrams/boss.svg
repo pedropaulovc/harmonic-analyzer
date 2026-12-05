@@ -5,7 +5,7 @@
   <rect class="part-kept" x="177.6" y="93.3" width="152.4" height="133.4"/>
   <rect class="clamp" x="162.6" y="51.3" width="91.2" height="42.0"/>
   <rect class="clamp" x="162.6" y="226.7" width="91.2" height="42.0"/>
-  <rect class="fixture-table" x="45.0" y="25.0" width="117.6" height="270.0"/>
+  <rect class="fixture-vise" x="45.0" y="25.0" width="117.6" height="270.0"/>
   <text class="label" x="45.0" y="280.0">3-jaw chuck</text>
   <polygon class="cutter" points="330.6,118.0 354.0,130.0 405.0,130.0 405.0,94.0 348.0,94.0"/>
   <line class="arrow" x1="366.0" y1="70.0" x2="366.0" y2="112.0"/>

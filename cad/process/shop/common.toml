@@ -890,6 +890,20 @@ description = "1-2-3 block"
 short = "1-2-3 block"
 [tools.v-blocks]  # F-v-blocks; owner 2026-11-24 (matched or not: not stated)
 description = "V-blocks, two, 1.5 x 2 in, with two clamps"
+# Table hold-downs, named so a plan's Tools table shows the make and reach
+# (MHA-FR-02 traveler review, 2026-12-05); ownership in the inventory.
+[tools.clamping-kit-lms-1268]  # inventory fixtures.clamping-kit-lms-1268
+description = "Step clamps, LittleMachineShop 1268 clamping kit: 3/8-16 studs, step blocks, T-slot nuts, 1/2 in T-slot"
+short = "step clamps"
+[tools.jack-screw-set-hhip-3900-0266]  # inventory fixtures.jack-screw-set-hhip-3900-0266
+description = "Jack screws, HHIP 3900-0266 Little Giant style set of six, 2-1/4 to 3-3/8 in"
+short = "jack screws"
+[tools.machinists-jack-hhip-3900-0070]  # inventory fixtures.machinists-jack-hhip-3900-0070
+description = "Machinist's jack, HHIP 3900-0070, 3 to 4 in"
+short = "machinist's jack"
+[tools.screw-jacks-hhip-3901-0076]  # inventory fixtures.screw-jacks-hhip-3901-0076
+description = "Adjustable screw jacks, HHIP 3901-0076, two, 23-30 mm"
+short = "screw jacks"
 
 # --- Drawing cross-check additions (2026-11-19) -------------------------------
 # Tools the v50 drawings call for that the quote workbook left out, from the
