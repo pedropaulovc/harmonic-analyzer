@@ -337,12 +337,13 @@ name = "Machinist's jack, HHIP 3900-0070, 3 to 4 in"
 ref = "machinists-jack-hhip-3900-0070"
 [[tools]]
 id = "screw-jacks"
-name = "Small screw jacks, HHIP 3901-0076, two, 23–30 mm"
+name = "Small screw jacks, HHIP 3901-0076, two, .91 to 1.18 in"
 ref = "screw-jacks-hhip-3901-0076"
 [[tools]]
 id = "blocks-123"
 name = "1-2-3 blocks, five"
 ref = "blocks-123"
+description = "1-2-3 blocks, five"
 [[tools]]
 id = "dti"
 name = "Lever test indicator on its magnetic base"
@@ -982,7 +983,7 @@ uses = ["probe", "blocks-123", "step-clamps", "screw-jacks"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "X top up on two 1-2-3 blocks lying flat (1 in up, 2 × 3 on the table, the 3 in across X), under the web between the gussets; two step clamps (LMS 1268 kit: 3/8-16 studs in the T-slot, step blocks under their heels), their toes on X's top over the blocks, one each side of the middle T-slot, more than 2 in inboard of the end cuts. Under each end, one of the two small screw jacks (HHIP 3901-0076, 23–30 mm: X's underside is 1.00 up), its middle on X's centre line 1.10 in from the end (under the bar's full body, clear of the through cut round the tongue), run up snug to X before clamping."
+holding = "X top up on two 1-2-3 blocks lying flat (1 in up, 2 × 3 on the table, the 3 in across X), under the web between the gussets; two step clamps (LMS 1268 kit: 3/8-16 studs in the T-slot, step blocks under their heels), their toes on X's top over the blocks, one each side of the middle T-slot, more than 2 in inboard of the end cuts. Under each end, one of the two small screw jacks (HHIP 3901-0076, .91 to 1.18 in: X's underside is 1.00 up), its middle on X's centre line 1.10 in from the end (under the bar's full body, clear of the through cut round the tongue), run up snug to X before clamping."
 datum = "fr-top-frame-12. `G54` X0 midway between X's ends; Y0 midway between its sides; Z0 the blocks' top."
 diagram = { file = "diagrams/p12.svg", alt = "File 12, to scale: from above, X on its blocks, the two step clamps on the web, a screw jack under each end; at each end, the 3/8 in end mill's drop-cutter rows shaping the gussets and the tongue, through to below the blocks' top." }
 envelope = { x_span_mm = ["{{process.crossbar_blank_length_mm}}", 9.525, 5.08], y_span_mm = ["{{process.crossbar_blank_width_mm}}", 9.525], work_top_mm = ["{{process.block_height_mm}}", "{{process.preweld_height_mm}}", "{{process.clamp_top_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
