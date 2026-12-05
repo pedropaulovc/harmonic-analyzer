@@ -17,7 +17,7 @@
   <rect class="part-kept" x="318.34" y="145.95" width="5.9" height="38.1"/>
   <rect class="part-kept" x="302.59" y="130" width="15.75" height="70"/>
   <rect class="part-kept" x="146.44" y="145.95" width="156.15" height="38.1"/>
-  <polygon class="fixture-support" points="683.0,165.0 724.3,141.1 724.3,113.2 760.0,113.2 760.0,216.8 724.3,216.8 724.3,188.9"/>
+  <polygon class="clamp" points="683.0,165.0 724.3,141.1 724.3,113.2 760.0,113.2 760.0,216.8 724.3,216.8 724.3,188.9"/>
   <path class="cutter" d="M591.6 184.05L593.2 184.05L613.6 224.05L613.6 294.05L606.1 291.05L598.6 294.05L591.1 291.05L583.6 294.05L583.6 224.05Z"/>
   <line class="arrow" x1="631.6" y1="253" x2="631.6" y2="223"/>
   <text class="label" x="330" y="290">sharp-nose tool, plunging .010 per side to Ø{{process.neck_aim_in:.3dot}},</text>

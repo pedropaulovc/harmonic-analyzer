@@ -12,7 +12,7 @@
   <rect class="part-kept" x="357.44" y="127.78" width="162.56" height="44.45"/>
   <rect class="part-kept" x="341.69" y="115" width="15.75" height="70"/>
   <rect class="part-kept" x="240.6" y="130.95" width="101.09" height="38.1"/>
-  <polygon class="fixture-support" points="513.0,150.0 554.3,126.1 554.3,98.2 688.7,98.2 688.7,45.9 760.0,45.9 760.0,254.1 688.7,254.1 688.7,201.8 554.3,201.8 554.3,173.9"/>
+  <polygon class="clamp" points="513.0,150.0 554.3,126.1 554.3,98.2 688.7,98.2 688.7,45.9 760.0,45.9 760.0,254.1 688.7,254.1 688.7,201.8 554.3,201.8 554.3,173.9"/>
   <path class="cutter" d="M247.25 290.8L247.25 155.08L253.6 155.08L253.6 290.8L250.43 287.8Z"/>
   <line class="arrow" x1="269.6" y1="258" x2="269.6" y2="228"/>
   <text class="label" x="330" y="270">P1 blade, tailstock-side face at Z-{{process.slug_part_z_in:.3dot}};</text>
