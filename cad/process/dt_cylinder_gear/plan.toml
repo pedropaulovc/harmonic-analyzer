@@ -20,7 +20,7 @@
 #   note); gears numbered 0-19 in envelopes, a tally card.
 # - Setup 4, lathe: ten blanks on the gang arbor (back faces toward the
 #   shoulder, the C175 collar and the nut at 33 in-lb), the arbor between the
-#   3-jaw on its grip and the dead centre; the ten rims turned to the tips'
+#   3-jaw on its grip and the live centre; the ten rims turned to the tips'
 #   Ø2.532-2.536 in one setting.
 # - Setup 5, PM-30MV, BS-0 at the table's left end, its tailstock's centre in
 #   the arbor's tail centre: dt-cylinder-gear-01-teeth cuts one space through
@@ -51,7 +51,11 @@
 #   jaw fronts; the back face stands .14 out (.07 of the rim's diameter).
 # - Setup 4: the arbor's Ø.61 grip in the 3-jaw at least .65 deep, its
 #   shoulder 1.48-1.50 from the jaw fronts; the tail end 5.29 out (8.7
-#   diameters of the grip), so the dead centre is in for every cut.
+#   diameters of the grip), so the live centre is in for every cut. Its
+#   reach past the arbor's tail end comes from the ZLC L03002-MT3's published
+#   sizes (fixtures.live-centre-mt3, cad/scripts/_live_centre.py), and
+#   cad/scripts/test_dt_cylinder_gear_process.py checks that the rims' pass,
+#   which starts nearest the tail end, clears it.
 # - Setup 5: the same arbor in the BS-0's 3-jaw, the BS-0 tailstock's centre
 #   in its tail centre: between supports 5.30 apart. The arbor's propped
 #   cantilever under the cutter's 21.5 lbf load bound (the arbor spec,
@@ -397,9 +401,9 @@ name = "Gang arbor MHA-DT-12-TL-04, with the C175 collar MHA-DT-03-TL-04 and the
 ref = "dt-cylinder-gear-gang-arbor"
 
 [[tools]]
-id = "dead-centre"
-name = "MT3 dead centre"
-ref = "dead-centre-mt3"
+id = "live-centre"
+name = "MT3 live centre"
+ref = "live-centre-mt3"
 
 [[tools]]
 id = "torque-driver"
@@ -650,13 +654,13 @@ instruction = "Spindle stopped: break the bore's edge at the back face with the 
 [[setups]]
 machine_kind = "lathe"
 title = "Load ten blanks on the gang arbor; turn the tips"
-uses = ["arbor", "dead-centre", "torque-driver", "socket", "dti"]
+uses = ["arbor", "live-centre", "torque-driver", "socket", "dti"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The gang arbor by its Ø.61 grip in the 3-jaw, {{process.grip_min_in:.2dot}} in or more in the jaws, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw fronts (calipers' depth rod); ten blanks on its seat, back faces toward the shoulder, the C175 collar and the nut on; the MT3 dead centre in its tail centre."
+holding = "The gang arbor by its Ø.61 grip in the 3-jaw, {{process.grip_min_in:.2dot}} in or more in the jaws, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw fronts (calipers' depth rod); ten blanks on its seat, back faces toward the shoulder, the C175 collar and the nut on; the MT3 live centre in its tail centre, the quill snug and locked."
 datum = "Z0 (carriage DRO) blank 1's back face, on the shoulder: blank k's rim from (k − 1) × .300 to .118 further."
-diagram = { file = "diagrams/gang.svg", alt = "To scale: the gang arbor in the 3-jaw by its grip, ten blanks on the seat against the shoulder, the collar and nut, the dead centre in the tail; the AR tool turning the ten rims." }
+diagram = { file = "diagrams/gang.svg", alt = "To scale: the gang arbor in the 3-jaw by its grip, ten blanks on the seat against the shoulder, the collar and nut, the live centre in the tail; the AR tool turning the ten rims." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.grip_dia_mm}}", stock_diameter_mm = "{{process.slice_dia_mm}}", stickout_mm = "{{process.gang_out_mm}}", minimum_diameter_mm = "{{process.relief_min_mm}}", support = "tailstock" }
 
 [[setups.operations]]
@@ -679,7 +683,7 @@ speed_kind = "other"
 tool = "torque-driver"
 drilling = "none"
 sizing = "other"
-instruction = "Hold the chuck still by its key in a jaw's socket. The nut: {{process.nut_torque_in_lb:g}} in-lb, dry (torque driver, 7/16 socket). Wipe the tail centre; a dab of {{fluid.centre}} on the MT3 dead centre's point; bring it in snug and lock the quill."
+instruction = "Hold the chuck still by its key in a jaw's socket. The nut: {{process.nut_torque_in_lb:g}} in-lb, dry (torque driver, 7/16 socket). Wipe the tail centre and the MT3 live centre's point; bring it in, the quill snug and locked."
 inspection = "No blank turns by hand against its neighbour. One does: nut and collar off, wipe the faces and the seat, load again."
 gauge_checks = "other"
 

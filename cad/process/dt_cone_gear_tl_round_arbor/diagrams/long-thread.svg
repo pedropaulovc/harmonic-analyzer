@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 200 px/in along and across the axis, from above (the cross-slide at the bottom): Z0 the thread's end plane at x=670; the Ø.625 piece (cad.stock_dia_mm), the jaw fronts at Z-2.805 (cad.jaw_z_mm), the stub (dotted) from Z0 to its faced end at Z+.300 (centre_stub_in), its tip Ø.110 from Z+.100 (pilot_dia_in, pilot_end_z_in); grip Ø.61 to Z-1.290, neck Ø.40 to the shoulder at Z-.810, seat, pilot Ø.220 to Z-.390, relief Ø.112 to Z-.3275 (the blade's .0625), thread Ø.164 to Z0 (cad.*_far_out_*). The 3-jaw's body and jaws and the MT3 dead centre are schematic (their sizes are not on record); the piece's rest runs on into the chuck. The 5/16 threading bit to scale (threading-bits-lms-6685), 60° point, at Z-.150 on a pass from Z+.200 (turn_start_z_in) toward the relief; the thread (hatched) Ø.164 to the relief. -->
+  <!-- To scale, 200 px/in along and across the axis, from above (the cross-slide at the bottom): Z0 the thread's end plane at x=670; the Ø.625 piece (cad.stock_dia_mm), the jaw fronts at Z-2.805 (cad.jaw_z_mm), the stub (dotted) from Z0 to its faced end at Z+.300 (centre_stub_in), its tip Ø.110 from Z+.100 (pilot_dia_in, pilot_end_z_in); grip Ø.61 to Z-1.290, neck Ø.40 to the shoulder at Z-.810, seat, pilot Ø.220 to Z-.390, relief Ø.112 to Z-.3275 (the blade's .0625), thread Ø.164 to Z0 (cad.*_far_out_*). The 3-jaw's body and jaws are schematic (their sizes are not on record); the MT3 live centre is to scale from fixtures.live-centre-mt3's published sizes; the piece's rest runs on into the chuck. The 5/16 threading bit to scale (threading-bits-lms-6685), 60° point, at Z-.150 on a pass from Z+.200 (turn_start_z_in) toward the relief; the thread (hatched) Ø.164 to the relief. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 2, Op 150: the threading bit single-points the #8-32 toward the chuck, backed out in the relief (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="12" y="67.5" width="57" height="265"/>
@@ -22,7 +22,7 @@
   <rect class="part-threads" x="670" y="184" width="20" height="4"/>
   <rect class="part-threads" x="670" y="212" width="20" height="4"/>
   <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
-  <path class="clamp" d="M717.88 200L760 175.68L760 175.68L760 224.32L760 224.32Z"/>
+  <path class="clamp" d="M717.88 200L780 164.13L780 235.87Z"/>
   <path class="cutter" d="M640 212L671.25 266.13L671.25 390L655.62 387L640 390L624.38 387L608.75 390L608.75 266.13Z"/>
   <line class="arrow" x1="600" y1="360" x2="530" y2="360"/>
   <line class="datum" x1="670" y1="50" x2="670" y2="92"/>
@@ -31,7 +31,7 @@
   <text class="label" x="420" y="316" text-anchor="end">the stub tip, backed out at Z-.3250 in the relief</text>
   <line class="leader" x1="423" y1="296" x2="606.75" y2="286.13"/>
   <circle class="leader-dot" cx="606.75" cy="286.13" r="2"/>
-  <text class="label" x="750" y="110" text-anchor="end">dead centre in the</text>
+  <text class="label" x="750" y="110" text-anchor="end">live centre in the</text>
   <text class="label" x="750" y="126" text-anchor="end">stub tip's centre hole</text>
   <line class="leader" x1="742" y1="132" x2="742" y2="192"/>
   <circle class="leader-dot" cx="742" cy="192" r="2"/>

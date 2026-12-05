@@ -30,8 +30,16 @@
 #   cuts the 32 spaces, one a run of dt-alignment-pinion-01-teeth, in by Y
 #   over the neck and fed +X out to end A. The first run is .004 shallow;
 #   the drawing's span over 3 teeth, read after space 4, sets the depth.
-# - Setup 4, lathe: the stub in the jaws, the dead centre in end A: part the
+# - Setup 4, lathe: the stub in the jaws, the live centre in end A: part the
 #   drum off through the neck at its end, then the hacksaw.
+#   The live centre's reach past end A comes from the ZLC L03002-MT3's
+#   published sizes (fixtures.live-centre-mt3, cad/scripts/_live_centre.py),
+#   and cad/scripts/test_dt_alignment_pinion_process.py checks each Setup 2
+#   tool at end A against them from its point to its tailstock-side end: the
+#   AR tool's body, rising behind its point on end A's rim (Ops 30 and 60),
+#   reaches the centre's nose, so Setup 2 keeps the dead centre throughout
+#   (Ops 40-50 between them rather than swap it twice). Setup 4's blade works
+#   at the drum's far end, out of its reach: the live centre.
 # - Setup 5, lathe: the drum on its teeth (paper) by end B, the steady rest
 #   on the tips by end A: drill 5/16 3.10 deep from end A (the drill starts
 #   in the seat and takes it out); its 60° mouth Ø.324.
@@ -260,6 +268,11 @@ ref = "block-drill-5-16"
 id = "dead-centre"
 name = "MT3 dead centre"
 ref = "dead-centre-mt3"
+
+[[tools]]
+id = "live-centre"
+name = "MT3 live centre"
+ref = "live-centre-mt3"
 
 [[tools]]
 id = "part"
@@ -541,14 +554,14 @@ gauge_checks = "other"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Lathe, on the dead centre: part the drum off at its end"
-uses = ["dead-centre", "hacksaw", "feelers"]
+title = "Lathe, on the live centre: part the drum off at its end"
+uses = ["live-centre", "hacksaw", "feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the stub, {{process.grip_in:.2dot}} in the jaws, as Setup 2; the MT3 dead centre in end A's seat, snug and locked."
+holding = "3-jaw on the stub, {{process.grip_in:.2dot}} in the jaws, as Setup 2; the MT3 live centre in end A's seat, the quill snug and locked."
 datum = "No DRO zero: the blade is set by a leaf on the drum's end (Op 190)."
-diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the piece between the 3-jaw and the dead centre; the P1 blade in the neck, its tailstock-side face at the drum's end, plunged to a Ø.10 core." }
+diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the piece between the 3-jaw and the live centre; the P1 blade in the neck, its tailstock-side face at the drum's end, plunged to a Ø.10 core." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.neck_dia_mm}}", support = "tailstock" }
 
 [[setups.operations]]
@@ -567,8 +580,8 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: saw through the core in the groove, a hand under the drum to take it as it comes away; the dead centre still in end A until it is free."
-diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the piece between the 3-jaw and the dead centre, the spindle stopped; the hacksaw's blade in the parting groove at the Ø.10 core, the cut arrowed." }
+instruction = "Spindle stopped: saw through the core in the groove, a hand under the drum to take it as it comes away; the live centre still in end A until it is free."
+diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the piece between the 3-jaw and the live centre, the spindle stopped; the hacksaw's blade in the parting groove at the Ø.10 core, the cut arrowed." }
 
 [[setups]]
 machine_kind = "lathe"

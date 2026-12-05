@@ -23,6 +23,7 @@ import pytest
 
 import _cam_programs
 import _gcode
+import _live_centre
 import _process_plans
 import cam_nc
 import draw_dt_cylinder_gear_tl_cam_turning_assembly as cam_sheet
@@ -297,3 +298,16 @@ def test_the_cam_fixture_steps_are_the_sheets() -> None:
 def test_the_keyed_kit_lends_collar_and_nut() -> None:
     assert arbor.COLLAR_DIA == kit.COLLAR_DIAS[-1]
     assert arbor.NUT_TORQUE_IN_LB == P["nut_torque_in_lb"]
+
+
+def test_the_rims_pass_clears_the_live_centre() -> None:
+    """Setup 4's AR pass over the ten rims, which starts nearest the arbor's
+    tail end, against the live centre of record (fixtures.live-centre-mt3)
+    seated in the gang arbor's tail centre: the tool, its 3/8 holder under a
+    60° TCGT for brass (insert-tcgt-21-51-hal) rising 30° behind its point, leaves it
+    .03 or more."""
+    centre = _live_centre.load()
+    gang = tomllib.loads(_process_plans.plan_path("dt_cylinder_gear_tl_gang_arbor").read_text(encoding="utf-8"))
+    mouth = gang["parameters"]["centre_mouth_in"]
+    point = P["x_end_in"] - P["arbor_end_in"]
+    assert centre.tool_clearance_in(point, TIPS["dia"][0] / IN / 2, 3 / 8, 30.0, mouth) >= 0.03

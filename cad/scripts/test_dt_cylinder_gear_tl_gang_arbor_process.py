@@ -16,6 +16,7 @@ import tomllib
 
 import pytest
 
+import _live_centre
 import _process_plans
 import dt_cylinder_gear_tl_gang_arbor_spec as spec
 import export_features
@@ -80,3 +81,50 @@ def test_the_threading_tool_backs_out_inside_the_relief() -> None:
     assert P["thread_retract_clear_in"] + 0.012 + 0.0127 < P["pilot_end_z_in"]
     # The blade's two plunges span the relief, the second leaving the pilot.
     assert P["relief_second_z_in"] + P["blade_width_in"] <= P["pilot_end_z_in"] + 1e-6
+
+
+# Each tool's body toward the tailstock past its point, and its trailing
+# edge's rise, from the shop's records: the AR's 3/8 holder under a 60° TCMT
+# (insert-tcmt-21-51-hfp), the 5/16 threading bit's 60° point on its middle
+# (threading-bits-lms-6685), the P1 blade square.
+AR_WIDTH_IN, AR_RISE_DEG = 3 / 8, 30.0
+BIT_WIDTH_IN, BIT_RISE_DEG = 5 / 32, 60.0
+
+
+def test_the_ar_tools_cuts_at_the_thread_end_keep_the_dead_centre() -> None:
+    """The AR tool's point on the faced end (Z0) in Ops 50, 60 and 80: its
+    body, rising behind the point, reaches the live centre of record
+    (fixtures.live-centre-mt3), so Ops 40-80 run on the dead centre; a
+    smaller centre that clears it fails here."""
+    centre = _live_centre.load()
+    cuts = {
+        "Op 50, the grip's pass from Z0": P["grip_aim_in"] / 2,
+        "Ops 60 and 80, the passes from Z0 at the thread's major": P["thread_major_min_in"] / 2,
+    }
+    for op, radius in cuts.items():
+        room = centre.tool_clearance_in(
+            0.0, radius, AR_WIDTH_IN, AR_RISE_DEG, P["centre_mouth_in"]
+        )
+        assert room < 0.03, op
+
+
+def test_the_relief_thread_and_part_off_clear_the_live_centre() -> None:
+    """Ops 90-110 on the live centre of record, its point seated in the
+    centre drill's mouth: each tool, from its point to its tailstock-side
+    end, leaves it .03 or more; a larger centre that fouls one fails here."""
+    centre = _live_centre.load()
+    rim = P["thread_major_min_in"] / 2  # the thread end's rim at its least
+    # 1/4-28 single-pointed at 29° on the compound: at full depth the point
+    # runs depth × tan 29° nearer the chuck than the DRO.
+    depth = 0.61343 / 28
+    full = P["thread_start_z_in"] - depth * math.tan(math.radians(29))
+    cuts = {
+        "Op 90, the blade's chuck-side face on the rim": (0.0, rim, P["blade_width_in"], 0.0),
+        "Op 100, the threading bit's dry run at the major": (
+            P["thread_start_z_in"], rim, BIT_WIDTH_IN, BIT_RISE_DEG
+        ),
+        "Op 110, the threading bit at full depth": (full, rim - depth, BIT_WIDTH_IN, BIT_RISE_DEG),
+    }
+    for op, (point, radius, width, rise) in cuts.items():
+        room = centre.tool_clearance_in(point, radius, width, rise, P["centre_mouth_in"])
+        assert room >= 0.03, op

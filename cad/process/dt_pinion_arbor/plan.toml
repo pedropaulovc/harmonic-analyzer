@@ -20,11 +20,18 @@
 #   head end, face the head's rear shoulder, step the SR.43 crown from a DRO
 #   table and file it smooth.
 # - Setup 7, lathe, between the 3-jaw (on the head, over a brass shim wrap)
-#   and the tailstock dead centre, the follow rest behind the tool: rough the
+#   and the tailstock live centre, the follow rest behind the tool: rough the
 #   shaft from the bar, finish it whole length to the aim set by the
 #   measured strap and drum bores (inside the spans' and lands' .3087-.3121), turn the Ø.28
 #   relief, step the SR.28 back crown from a DRO table, every station by the
-#   carriage DRO from the head's rear face.
+#   carriage DRO from the head's rear face. From Op 510, the AR tool's passes
+#   from the back end and the back crown's steps, the live centre gives way to
+#   the MT3 dead centre: the centre's reach past the back end comes from the
+#   ZLC L03002-MT3's published sizes (fixtures.live-centre-mt3,
+#   cad/scripts/_live_centre.py), and cad/scripts/test_dt_pinion_arbor_process.py
+#   checks each tool against it from its point to its tailstock-side end: the
+#   AR tool's body, rising behind its point at the back end, reaches its nose.
+#   The relief (Ops 600-680) stays on the dead centre rather than swap twice.
 # - Setup 8, bench: deburr, check, oil, bag.
 #
 # Made to fit (note 1; owner ruling 2026-11-24, fit audit question 12): the
@@ -129,6 +136,9 @@ overall_max_in = 9.9969
 overall_min_mm = 253.746
 overall_max_mm = 253.9213
 back_crown_height_in = 0.0477
+# Setup 3's centre drill: its countersink's mouth across the back end, inside
+# the crown's Ø.12 step.
+centre_mouth_in = 0.08
 # Setup 4 (mill, shop workholding.vise-pm-6, fixtures.parallels-lms-6745,
 # 1/8 in thick): one 1 in parallel on edge, centred between the jaws, its
 # left end flush with the jaws' left face; the blank (still 5/8 bar its whole
@@ -199,8 +209,9 @@ drill_c_feed_per_min_mm = 76.2
 ream_feed_per_min_mm = 40.64
 drill_feed_per_min_mm = 71.12
 # Setup 7: the 3-jaw on the head over the shim wrap, the back end on the
-# greased dead centre; the shaft roughed in passes of .040 per side from
-# Ø.625 to Ø.330, then finished whole length to the aim A, the larger of the
+# live centre (the dead centre from Op 510); the shaft roughed in
+# passes of .040 per side from Ø.625 to Ø.330, then finished whole length to
+# the aim A, the larger of the
 # two journals' aims (each its strap's measured bore less
 # journal_clearance_aim_in, never over journal_aim_in, .3117, .0004 under the
 # spans' .3121 top), the other journal skimmed to its own.
@@ -316,6 +327,11 @@ id = "centre-1"
 name = "No. 1 carbide centre drill"
 short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
+
+[[tools]]
+id = "live-centre"
+name = "MT3 live centre"
+ref = "live-centre-mt3"
 
 [[tools]]
 id = "dead-centre"
@@ -462,7 +478,7 @@ speed_kind = "spindle"
 tool = "centre-1"
 drilling = "none"
 sizing = "other"
-instruction = "Chucked again as in this setup's first op: centre-drill the back end with the No. 1 centre drill from the tailstock chuck, to about Ø.08 across the countersink (inside the crown's Ø.12 step)."
+instruction = "Chucked again as in this setup's first op: centre-drill the back end with the No. 1 centre drill from the tailstock chuck, to about Ø{{process.centre_mouth_in:.2dot}} across the countersink (inside the crown's Ø.12 step)."
 diagram = { file = "diagrams/back-end-centre.svg", alt = "To scale: the No. 1 centre drill from the tailstock chuck in the back end, to about Ø.08 across the countersink." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
@@ -763,13 +779,13 @@ rpm = 200
 [[setups]]
 machine_kind = "lathe"
 title = "The shaft, between the chuck and the tailstock centre"
-uses = ["follow-rest", "dead-centre"]
+uses = ["follow-rest", "live-centre", "dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw, follow rest"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a brass shim wrap on the Ø.59 head, its rear face .25 out of the jaw fronts and the shim (rule), the neck and the bar out of the jaws; the back end's centre hole on the MT3 dead centre, a dab of {{fluid.centre}} on its point, the quill snug and locked. The follow rest bolts to the saddle's headstock side, its jaws a lead L ahead of the tool's left edge: it goes on only after the head-end stretch (the shoulder to Z+{{process.rest_joint_in:.2f}}) is finished, and every touch-off on the head's rear face is made with it lifted off (two bolts) and bolted back after, its jaws reset. Recheck the centre snug before each pass: the shaft lengthens as it warms."
+holding = "3-jaw over a brass shim wrap on the Ø.59 head, its rear face .25 out of the jaw fronts and the shim (rule), the neck and the bar out of the jaws; the back end's centre hole on the MT3 live centre, the quill snug and locked. From Op 510 (the AR tool's passes from the back end, beside the centre's point) the MT3 dead centre takes its place, as that op says. The follow rest bolts to the saddle's headstock side, its jaws a lead L ahead of the tool's left edge: it goes on only after the head-end stretch (the shoulder to Z+{{process.rest_joint_in:.2f}}) is finished, and every touch-off on the head's rear face is made with it lifted off (two bolts) and bolted back after, its jaws reset."
 datum = "Z0 (carriage DRO) the head's rear face (faced with the sharp-nose tool in Setup 6), touched with each tool's left edge, the follow rest off; every station is +Z from it."
-diagram = { file = "diagrams/shaft.svg", alt = "To scale: the blank between the 3-jaw on the head (over a brass shim) and the MT3 dead centre in the back end, Z0 the head's rear face; the AR tool roughs the head-end stretch from Z+{{process.rest_joint_in:.2f}} toward the shoulder, the follow rest OFF for this stretch." }
+diagram = { file = "diagrams/shaft.svg", alt = "To scale: the blank between the 3-jaw on the head (over a brass shim) and the MT3 live centre in the back end, Z0 the head's rear face; the AR tool roughs the head-end stretch from Z+{{process.rest_joint_in:.2f}} toward the shoulder, the follow rest OFF for this stretch." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.head_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = 241.8, minimum_diameter_mm = "{{cad.bond_relief_dia_mm}}", support = "tailstock" }
 
 [[setups.operations]]
@@ -849,7 +865,7 @@ feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Bolt the follow rest on the saddle's headstock side. With the rule, measure its jaws' lead L ahead of the AR tool's left edge, and write it: it must lie under 2.75 (the jaws then stop clear of the neck); if not, slide the rest along the saddle until it does and measure again. The jaws are set before each pass on the diameter that pass has not yet cut, and stop at Z+{{process.rest_joint_in:.2f}} − L, clear of the neck."
+instruction = "Spindle stopped, the tailstock back: the dead centre in place of the live centre, a dab of {{fluid.centre}} on its point, just snug, the quill locked; recheck it snug before each pass to the end of this setup. Bolt the follow rest on the saddle's headstock side. With the rule, measure its jaws' lead L ahead of the AR tool's left edge, and write it: under 2.75 (the jaws then stop clear of the neck); if not, slide the rest along the saddle and measure again. The jaws are set before each pass on the diameter that pass has not yet cut, and stop at Z+{{process.rest_joint_in:.2f}} − L, clear of the neck."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -995,7 +1011,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Step the SR.28 back crown from the rim at Z+{{cad.back_crown_rim_station_in:.2dot}}: at each line, carriage at the Z, face from the Ø out to the shaft's O.D.: Z+9.3602 from Ø.280; Z+9.3707 Ø.240; Z+9.3792 Ø.200; Z+9.3860 Ø.160; Z+9.3912 Ø.120. The dead centre's hole stays inside Ø.12."
+instruction = "Step the SR.28 back crown from the rim at Z+{{cad.back_crown_rim_station_in:.2dot}}: at each line, carriage at the Z, face from the Ø out to the shaft's O.D.: Z+9.3602 from Ø.280; Z+9.3707 Ø.240; Z+9.3792 Ø.200; Z+9.3860 Ø.160; Z+9.3912 Ø.120. The centre hole stays inside Ø.12."
 settings = "lathe-ar-1018"
 feed = "cross-slide handwheel"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
