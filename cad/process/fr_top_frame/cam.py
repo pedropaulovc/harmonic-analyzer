@@ -1237,10 +1237,10 @@ def context(
                         _pecked(goose_at, face, goose_tip, p["gooseneck_peck_mm"], top + TABLE_CLEAR_MM)]], stock,
                         {**goose_holes, "z_bottom": _r(goose_tip)})
             if kind == "top":
+                # The drawing chamfers the recess mouths only; the socket's
+                # edge at the recess floor takes the bench's .010 break.
                 boss_z = z_of(boss_top_y)
-                recess_floor = z_of(recess_floor_y)
                 ch = _circles(socket_centres, recess_r - chamfer_e, boss_z - mouth - chamfer_e, top, top + TABLE_CLEAR_MM)
-                ch += _circles(socket_centres, socket_r - chamfer_e, recess_floor - mouth - chamfer_e, top, top + TABLE_CLEAR_MM)
                 if where == "rear":
                     ch += _circles([xy(goose_x, goose_z)], goose_r - chamfer_e, z_of(top_y) - mouth - chamfer_e,
                                    top, top + TABLE_CLEAR_MM)

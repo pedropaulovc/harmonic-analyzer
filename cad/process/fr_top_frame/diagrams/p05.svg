@@ -4,6 +4,8 @@
   <text class="title" x="20" y="20">Setup 6, file 05: E and W tops up (from above, to scale, 1.7 px/mm)</text>
   <rect class="clamp" x="275.1" y="52.6" width="269.7" height="37.4"/>
   <rect class="clamp" x="275.1" y="241.1" width="269.7" height="37.4"/>
+  <rect class="hidden" x="323.6" y="90.0" width="172.7" height="5.4" fill="none"/>
+  <rect class="hidden" x="323.6" y="235.7" width="172.7" height="5.4" fill="none"/>
   <rect class="part-kept" x="240.5" y="90.0" width="339.0" height="86.4"/>
   <rect class="part-kept" x="240.5" y="176.4" width="339.0" height="64.8"/>
   <text class="label" x="245.6" y="137.6">E</text>
@@ -13,5 +15,5 @@
   <line class="leader" x1="560.0" y1="320.0" x2="467.8" y2="198.8"/>
   <circle class="leader-dot" cx="467.8" cy="198.8" r="2.0"/>
   <text class="label" x="560.0" y="332.0">1/2 in end mill, rows along Y</text>
-  <text class="label" x="275.1" y="45.8">fixed jaw, Y0</text>
+  <text class="label" x="275.1" y="45.8">fixed jaw, Y0; dashed: the 1/2 parallels under the work</text>
 </svg>

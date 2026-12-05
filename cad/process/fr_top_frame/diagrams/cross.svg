@@ -28,10 +28,10 @@
   <text class="label" x="560.0" y="41.0">5/16 in end mill, interpolating the counterbore</text>
   <line class="leader" x1="520.0" y1="560.0" x2="517.4" y2="485.0"/>
   <circle class="leader-dot" cx="517.4" cy="485.0" r="2.0"/>
-  <text class="label" x="520.0" y="572.0">4 in angle plate, the frame's top face on it</text>
+  <text class="label" x="520.0" y="572.0">4 in angle plate (one of two), the top face on it</text>
   <line class="leader" x1="520.0" y1="380.0" x2="457.4" y2="450.5"/>
   <circle class="leader-dot" cx="457.4" cy="450.5" r="2.0"/>
-  <text class="label" x="520.0" y="376.0">C-clamp (one of two) through a window</text>
+  <text class="label" x="520.0" y="376.0">C-clamp over the plate and the side rail</text>
   <line class="leader" x1="30.0" y1="450.0" x2="342.6" y2="517.9"/>
   <circle class="leader-dot" cx="342.6" cy="517.9" r="2.0"/>
   <text class="label" x="30.0" y="446.0">plug (1 in round) in the down socket, 1.50 out</text>

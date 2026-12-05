@@ -4,6 +4,8 @@
   <text class="title" x="20" y="20">Setup 3, file 01: plan (left) and end view (right), to scale, 0.9 px/mm and 2.4 px/mm</text>
   <rect class="clamp" x="127.2" y="70.2" width="142.8" height="19.8"/>
   <rect class="clamp" x="127.2" y="215.7" width="142.8" height="19.8"/>
+  <rect class="hidden" x="152.9" y="90.0" width="91.4" height="2.9" fill="none"/>
+  <rect class="hidden" x="152.9" y="212.9" width="91.4" height="2.9" fill="none"/>
   <rect class="part-kept" x="104.3" y="90.0" width="188.6" height="57.2"/>
   <rect class="part-kept" x="30.0" y="147.2" width="337.2" height="34.3"/>
   <rect class="part-kept" x="30.0" y="181.4" width="337.2" height="34.3"/>
