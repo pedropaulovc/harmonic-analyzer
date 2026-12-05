@@ -104,6 +104,11 @@ where = "Op 340"
 reason = "The reading is written down and sets Setup 6's G10 Z0 for the final face to the ±.005 thickness band, whose budget already spends .002 on the tape stack."
 
 [[micrometer]]
+plan = "pd_rack_pinion"
+where = "Op 120"
+reason = "The thickest of the four readings is written down and sets Op 130's re-face Z, Z−<the thickest − .118>, an offset fed from the reading."
+
+[[micrometer]]
 plan = "pd_transgear_front_nut"
 where = "Op 280"
 reason = "The length is filed to the .218-.222 aim, a .004 band that keeps the set screw's .095-.105 station from the rear face centred, inside the .21-.23 acceptance band."

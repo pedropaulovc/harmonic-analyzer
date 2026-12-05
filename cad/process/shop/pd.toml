@@ -131,9 +131,6 @@ short = "bow former"
 [tools.pd-rack-pinion-cutting-arbor]  # inventory fixtures.pd-rack-pinion-cutting-arbor
 description = "Shop-made disc cutting arbor: Ø.75 body, Ø.480 journal .60 long, 7/16-20 thread and centre; two Ø3.00 x .25 6061 backing discs, 7/16-20 nut and washer"
 short = "cutting arbor"
-[tools.blocks-123]  # inventory fixtures.blocks-123; MHA-PD-14's temper-trial reference
-description = "1-2-3 block, 1 x 2 x 3 in"
-short = "1-2-3 block"
 
 # --- MHA-PD-24 transgear rear bushing (cad/process/pd_transgear_rear_bushing) -
 # The Ø.1260-.1265 running bore on the MHA-PD-23 pin, drilled #31 and reamed
@@ -611,31 +608,3 @@ rpm = 2800
 chip_load_mm_per_tooth = 0.04318  # .0017 in; 2800 × 3 × .0017 = 14.3 in/min
 flutes = 3
 feed_unit = "in/min"
-
-# --- TEMPORARY: gear-cutting rows for shop/gears.toml (PR #4030) -------------
-# gears.toml is not on main yet (#4030 under review). These two rows render
-# the MHA-PD-06 and MHA-PD-10 travelers until it lands; at the rebase onto it
-# this block is deleted: gear-cutter-48dp-c360 is gears.toml's own row (4.0
-# in/min there too since #4030's second commit), and gear-cutter-32dp-1018
-# moves into gears.toml with a Speeds line in its header ("32DP, Ø2-1/4,
-# 1018: 108 rpm = 64 ft/min (MHA-PD-10)").
-# Basis (gears.toml header): HSS form-relieved involute cutters, Machinery's
-# Handbook milling speeds, low-carbon steel 60-100 ft/min, free-cutting brass
-# 150-300 ft/min; the PM-30MV's spindle rests every 107.7 rpm. 48DP Ø1-3/4 in
-# C360: 323 rpm = 148 ft/min, 4.0 in/min, .00103 in a tooth on the cutter's
-# 12 teeth (gears.toml's 3.0 in/min is .00077, under the feed-factor table's
-# first row, .001, which prechips milling_deflection refuses). 32DP Ø2-1/4
-# in 1018: 108 rpm = 64 ft/min, 1.5 in/min, about .0012 in a tooth on the
-# cutter's 12 teeth.
-[settings.gear-cutter-48dp-c360]
-tool = "gear-cutters-48dp-20pa"
-material = "lathe-c360"
-rpm = 323
-feed = "4.0 in/min"
-fluid = "mill_hss"
-[settings.gear-cutter-32dp-1018]
-tool = "gear-cutters-32dp-20pa"
-material = "lathe-1018-cold-finished"
-rpm = 108
-feed = "1.5 in/min"
-fluid = "mill_hss"
