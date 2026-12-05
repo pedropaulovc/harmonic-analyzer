@@ -264,8 +264,10 @@ check_behind_in = 1.0
 check_dx_in = 0.3
 probe_radius_mm = 1.395
 # X0 on F's edge: the ball's centre .19 off the axis, F's edge at r .17665:
-# sqrt(.0549² - (.19 - .17665)²) = .0532 along X.
+# sqrt(.0549² - (.19 - .17665)²) = .0532 along X, the probe radius less a
+# .0017 shortfall.
 x_probe_set_in = 0.0532
+x_probe_short_in = 0.0017
 probe_x_start_in = 0.15
 probe_y_off_in = -0.19
 # The probe's Y0 on the .375's axis: .1875 + .0549 from the ball's centre.
@@ -641,7 +643,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face on F's rim, DRO Z set to −<{{process.f_z_in:.3dot}} − its miked width> ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Plunge with that face at Z-{{process.r_z_in:.3dot}} to Ø{{process.runout_dia_in:.3dot}}: the wall is R."
+instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face on F's rim and set DRO Z to −<{{process.f_z_in:.3dot}} − its miked width> ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Plunge with that face at Z-{{process.r_z_in:.3dot}} to Ø{{process.runout_dia_in:.3dot}}: the wall is R."
 diagram = { file = "diagrams/groove.svg", alt = "To scale, from above: the P1 blade's tailstock-side face at R, Z-{{process.r_z_in:.3dot}}, plunged to Ø{{process.runout_dia_in:.3dot}}; the tips between F and R." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
@@ -690,7 +692,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`); turn the head so no jaw stands at the top. The ball beside the .375's operator side, about {{process.check_behind_in:.2dot}} behind F (between the jaws and the run-out), level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}`. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`. Touch toward +Y again; read DRO Y. Raise clear."
+instruction = "3D probe in (console `M6 T99`); turn the head so no jaw stands at the top. The ball beside the .375's operator side, about {{process.check_behind_in:.2dot}} behind F (between the jaws and the run-out), level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (O.D. to axis −.1875 − probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`. Touch toward +Y again; read DRO Y. Raise clear."
 inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of {{process.probe_y_set_in:.4dot}}: the head's axis runs along X. If not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
 gauge_checks = "other"
 
@@ -699,7 +701,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. The ball at X+{{process.probe_x_start_in:.3dot}}, Y{{process.probe_y_off_in:.3dot}}, level with the axis by eye: beside the stud, clear of it. Touch F's edge toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (the ball meets F's corner {{process.probe_y_off_in:.3dot}} off the axis, not a face: so this, not the standing page's .0549). Raise; probe out."
+instruction = "X0. The ball at X+{{process.probe_x_start_in:.3dot}}, Y{{process.probe_y_off_in:.3dot}}, level with the axis by eye: beside the stud, clear of it. Touch F's edge toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (probe radius {{process.probe_radius_mm:in.4dot}} − corner shortfall {{process.x_probe_short_in:.4dot}}: the ball meets F's corner off the axis, not a face). Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -784,7 +786,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face on F's rim, DRO Z0. Plunge with that face at Z+{{process.relief_from_z_in:.3dot}} to Ø{{process.relief_aim_in:.3dot}}: the knurl's front. Then with its tailstock-side face at Z+{{process.relief_to_z_in:.3dot}} (DRO Z+<{{process.relief_to_z_in:.3dot}} − its width>) to the same: the thread's end."
+instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face on F's rim and set DRO Z0. Plunge with that face at Z+{{process.relief_from_z_in:.3dot}} to Ø{{process.relief_aim_in:.3dot}}: the knurl's front. Then with that face at DRO Z+<{{process.relief_to_z_in:.3dot}} − its width> to the same, its tailstock-side face then at Z+{{process.relief_to_z_in:.3dot}}: the thread's end."
 diagram = { file = "diagrams/relief.svg", alt = "To scale, from above: the P1 blade's second plunge, its tailstock-side face at Z+{{process.relief_to_z_in:.3dot}}, to Ø{{process.relief_aim_in:.3dot}}; the knurl behind it, the stud ahead." }
 settings = "lathe-part-1018"
 cut_diameter_mm = 6.4
@@ -904,7 +906,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre: its chuck-side face on R's face, DRO Z0. Plunge with that face at Z+{{process.rear_part_z_in:.3dot}} into the stub to a Ø{{process.core_dia_in:.2dot}} core, the dead centre in. Spindle stopped: saw the core through in the groove with the junior hacksaw, the centre still in; tailstock back, the part out."
+instruction = "Blade on centre: its chuck-side face on R's face and set DRO Z0. Plunge with that face at Z+{{process.rear_part_z_in:.3dot}} into the stub to a Ø{{process.core_dia_in:.2dot}} core, the dead centre in. Spindle stopped: saw the core through in the groove with the junior hacksaw, the centre still in; tailstock back, the part out."
 diagram = { file = "diagrams/rear-part.svg", alt = "To scale, from above: the P1 blade's chuck-side face at Z+{{process.rear_part_z_in:.3dot}} past the journal's end, plunged to a Ø{{process.core_dia_in:.2dot}} core; the dead centre in the rear stub." }
 uses = ["hacksaw"]
 settings = "lathe-part-1018"
@@ -1031,7 +1033,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). The ball beside the journal's operator side, about {{process.s9_check_behind_in:.2dot}} behind F (just clear of the jaws), level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_journal_in:.4dot}}`. `G91 G0 Y-.1000`, `G0 X{{process.s9_check_dx_in:.4dot}}`, `G90`. Touch toward +Y again; read DRO Y. Raise clear."
+instruction = "3D probe in (console `M6 T99`). The ball beside the journal's operator side, about {{process.s9_check_behind_in:.2dot}} behind F (just clear of the jaws), level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_journal_in:.4dot}}` (O.D. to axis −.1243 − probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 Y-.1000`, `G0 X{{process.s9_check_dx_in:.4dot}}`, `G90`. Touch toward +Y again; read DRO Y. Raise clear."
 inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of {{process.probe_y_journal_in:.4dot}}: the head's axis runs along X. If not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
 gauge_checks = "other"
 
@@ -1040,7 +1042,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. Turn the head so a tooth's tip stands level with the axis on the operator's side (−Y); lock. The ball at X+{{process.probe_x_start_in:.3dot}}, Y{{process.probe_y_off_in:.3dot}}, level with the axis by eye: beside the stud, clear of the knurl. Touch F's edge (that tooth's tip) toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`, as Setup 4. Raise; probe out."
+instruction = "X0. Turn the head so a tooth's tip stands level with the axis on the operator's side (−Y); lock. The ball at X+{{process.probe_x_start_in:.3dot}}, Y{{process.probe_y_off_in:.3dot}}, level with the axis by eye: beside the stud, clear of the knurl. Touch F's edge (that tooth's tip) toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (probe radius {{process.probe_radius_mm:in.4dot}} − corner shortfall {{process.x_probe_short_in:.4dot}}, as Setup 4). Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1116,7 +1118,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre: its chuck-side face on F's rim, DRO Z0. Plunge with that face at Z+{{process.tip_z_in:.3dot}} (the tip's plane) into the stub to a Ø{{process.core_dia_in:.2dot}} core, the dead centre in. Spindle stopped: saw the core through in the groove with the junior hacksaw, the centre still in; tailstock back, the stub off."
+instruction = "Blade on centre: its chuck-side face on F's rim and set DRO Z0. Plunge with that face at Z+{{process.tip_z_in:.3dot}} (the tip's plane) into the stub to a Ø{{process.core_dia_in:.2dot}} core, the dead centre in. Spindle stopped: saw the core through in the groove with the junior hacksaw, the centre still in; tailstock back, the stub off."
 uses = ["hacksaw"]
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.stub_dia_mm}}"
