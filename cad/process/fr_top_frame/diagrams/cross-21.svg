@@ -13,21 +13,18 @@
   <rect class="holes" x="369.9" y="162.7" width="64.4" height="38.2" fill="#fff"/>
   <rect class="fixture-support" x="286.1" y="536.9" width="76.2" height="38.1"/>
   <rect class="part-rest" x="315.5" y="498.8" width="114.3" height="38.1"/>
-  <rect class="clamp" x="422.2" y="434.0" width="12.0" height="15.0"/>
-  <rect class="clamp" x="534.3" y="434.0" width="12.0" height="15.0"/>
-  <rect class="clamp" x="422.2" y="452.0" width="124.0" height="9.0"/>
-  <rect class="clamp" x="357.9" y="510.4" width="12.0" height="15.0"/>
-  <rect class="clamp" x="534.3" y="510.4" width="12.0" height="15.0"/>
-  <rect class="clamp" x="357.9" y="476.0" width="9.0" height="34.4"/>
-  <rect class="clamp" x="537.3" y="476.0" width="9.0" height="34.4"/>
-  <rect class="clamp" x="357.9" y="467.0" width="188.4" height="9.0"/>
+  <rect class="clamp" x="462.8" y="520.2" width="71.5" height="14.4"/>
+  <rect class="clamp" x="534.3" y="516.7" width="14.2" height="21.3"/>
+  <rect class="clamp" x="462.8" y="444.0" width="71.5" height="14.4"/>
+  <rect class="clamp" x="534.3" y="440.5" width="14.2" height="21.3"/>
   <rect class="clamp" x="357.9" y="174.3" width="12.0" height="15.0"/>
   <rect class="clamp" x="510.4" y="174.3" width="12.0" height="15.0"/>
   <rect class="clamp" x="288.6" y="489.8" width="39.0" height="9.0"/>
   <rect class="clamp" x="273.9" y="481.9" width="9.0" height="93.1"/>
   <rect class="clamp" x="249.9" y="498.8" width="18.0" height="76.2"/>
-  <rect class="clamp" x="609.4" y="536.0" width="9.0" height="54.0"/>
-  <rect class="clamp" x="603.4" y="543.5" width="21.0" height="7.6"/>
+  <rect class="clamp" x="600.4" y="540.6" width="93.0" height="10.5"/>
+  <rect class="clamp" x="664.9" y="530.0" width="9.0" height="60.0"/>
+  <rect class="fixture-support" x="678.4" y="551.1" width="18.0" height="23.9"/>
   <polygon class="cutter" points="400.0,233.9 397.0,232.1 397.0,119.6 403.0,119.6 403.0,232.1"/>
   <rect class="clamp" x="376.0" y="89.6" width="48.0" height="30.0"/>
   <line class="arrow" x1="362.5" y1="188.9" x2="362.5" y2="218.9"/>
@@ -43,12 +40,12 @@
   <line class="leader" x1="600.0" y1="230.0" x2="516.4" y2="177.3"/>
   <circle class="leader-dot" cx="516.4" cy="177.3" r="2.0"/>
   <text class="label" x="600.0" y="242.0">4 in C-clamp: upright's top and up boss</text>
-  <line class="leader" x1="620.0" y1="400.0" x2="540.4" y2="441.5"/>
-  <circle class="leader-dot" cx="540.4" cy="441.5" r="2.0"/>
-  <text class="label" x="620.0" y="396.0">6 in C-clamp: plate and upright</text>
-  <line class="leader" x1="620.0" y1="470.0" x2="540.4" y2="471.5"/>
-  <circle class="leader-dot" cx="540.4" cy="471.5" r="2.0"/>
-  <text class="label" x="620.0" y="466.0">6 in C-clamp: plate, upright, down boss</text>
+  <line class="leader" x1="620.0" y1="400.0" x2="540.4" y2="451.2"/>
+  <circle class="leader-dot" cx="540.4" cy="451.2" r="2.0"/>
+  <text class="label" x="620.0" y="396.0">3/8-16 SHCS (two) into the upright</text>
+  <line class="leader" x1="620.0" y1="470.0" x2="630.4" y2="542.0"/>
+  <circle class="leader-dot" cx="630.4" cy="542.0" r="2.0"/>
+  <text class="label" x="620.0" y="466.0">step clamp over the plate's foot (two)</text>
   <line class="leader" x1="30.0" y1="450.0" x2="342.6" y2="517.9"/>
   <circle class="leader-dot" cx="342.6" cy="517.9" r="2.0"/>
   <text class="label" x="30.0" y="446.0">plug (1 in round) in the down socket, 1.50 out</text>
@@ -58,9 +55,9 @@
   <line class="leader" x1="30.0" y1="505.0" x2="305.1" y2="493.9"/>
   <circle class="leader-dot" cx="305.1" cy="493.9" r="2.0"/>
   <text class="label" x="30.0" y="517.0">step clamp over the plug</text>
-  <line class="leader" x1="620.0" y1="520.0" x2="613.9" y2="539.0"/>
-  <circle class="leader-dot" cx="613.9" cy="539.0" r="2.0"/>
-  <text class="label" x="620.0" y="516.0">T-slot stud, plate's foot</text>
+  <line class="leader" x1="620.0" y1="520.0" x2="669.4" y2="533.0"/>
+  <circle class="leader-dot" cx="669.4" cy="533.0" r="2.0"/>
+  <text class="label" x="620.0" y="516.0">T-slot stud</text>
   <line class="leader" x1="30.0" y1="120.0" x2="369.9" y2="181.8"/>
   <circle class="leader-dot" cx="369.9" cy="181.8" r="2.0"/>
   <text class="label" x="30.0" y="116.0">up boss, its socket's axis Z0</text>
