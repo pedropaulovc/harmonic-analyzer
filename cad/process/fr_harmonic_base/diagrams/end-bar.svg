@@ -29,7 +29,7 @@
   <rect class="fixture-support" x="429.2" y="480.0" width="80.0" height="40.0"/>
   <rect class="part-rest" x="410.0" y="400.0" width="99.2" height="80.0"/>
   <rect class="part-removed" x="410.0" y="400.0" width="68.0" height="62.0"/>
-  <polygon class="cutter" points="463.0,376.0 463.0,460.8 464.2,462.0 476.8,462.0 478.0,460.8 478.0,376.0"/>
+  <polygon class="cutter" points="463.0,376.0 463.0,460.6 467.0,461.6 470.5,462.0 474.0,461.6 478.0,460.6 478.0,376.0"/>
   <text class="label" x="522.0" y="436.0">A-A at X0: roof .45, share 1.55 deep</text>
   <text class="label" x="522.0" y="452.0">the block 1 in up, flush with the outer face</text>
 </svg>

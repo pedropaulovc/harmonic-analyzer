@@ -21,11 +21,23 @@
   <text class="datum-label" x="306.0" y="274.5">X0 Y0</text>
   <text class="label" x="12.0" y="424.0">toward you</text>
   <text class="label" x="12.0" y="158.0">back of the table</text>
+  <rect class="fixture-support" x="180.0" y="327.2" width="40.0" height="20.0"/>
+  <rect class="fixture-support" x="280.0" y="327.2" width="40.0" height="20.0"/>
+  <rect class="fixture-support" x="380.0" y="327.2" width="40.0" height="20.0"/>
+  <rect class="fixture-support" x="180.0" y="218.5" width="40.0" height="20.0"/>
+  <rect class="fixture-support" x="380.0" y="218.5" width="40.0" height="20.0"/>
+  <circle class="fixture-support" cx="143.6" cy="352.5" r="7.0"/>
+  <circle class="fixture-support" cx="143.6" cy="228.5" r="7.0"/>
+  <circle class="fixture-support" cx="456.4" cy="352.5" r="7.0"/>
+  <circle class="fixture-support" cx="456.4" cy="228.5" r="7.0"/>
+  <text class="label" x="68.0" y="130.5">blocks 3 in up; jack screws (circles) under the end bars</text>
   <rect class="fixture-table" x="573.0" y="470.0" width="234.0" height="7.2"/>
-  <polygon class="part-kept" points="588.2,429.7 588.2,438.7 592.7,438.7 592.7,463.5 787.3,463.5 787.3,438.7 791.8,438.7 791.8,429.7"/>
-  <polygon class="paper" points="601.2,428.6 601.2,456.5 778.8,456.5 778.8,428.6"/>
-  <rect class="clamp" x="708.0" y="422.5" width="18.0" height="7.2"/>
-  <text class="label" x="573.0" y="400.9">deck down on the table</text>
+  <rect class="fixture-support" x="600.9" y="413.8" width="9.0" height="56.2"/>
+  <rect class="fixture-support" x="712.5" y="413.8" width="9.0" height="56.2"/>
+  <polygon class="part-kept" points="588.2,375.7 588.2,384.7 592.7,384.7 592.7,409.5 787.3,409.5 787.3,384.7 791.8,384.7 791.8,375.7"/>
+  <polygon class="paper" points="601.2,374.6 601.2,402.5 778.8,402.5 778.8,374.6"/>
+  <rect class="clamp" x="708.0" y="368.5" width="18.0" height="7.2"/>
+  <text class="label" x="573.0" y="346.9">deck down on the table</text>
   <text class="label" x="573.0" y="493.4">section at an end bar</text>
   <text class="label" x="16" y="530">Shaded: the band file 13 faces to Z0 and chamfers .06 x 45°.</text>
 </svg>

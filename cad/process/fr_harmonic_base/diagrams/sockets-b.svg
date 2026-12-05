@@ -19,11 +19,9 @@
   <rect class="clamp" x="473.0" y="344.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="511.0" cy="352.5" r="3.8"/>
   <rect class="fixture-support" x="270.0" y="210.5" width="60.0" height="40.0"/>
-  <circle class="fixture-support" cx="300.0" cy="428.5" r="9.0"/>
   <circle class="fixture-support" cx="308.6" cy="322.5" r="9.0"/>
-  <text class="label" x="314.0" y="414.5">jack</text>
   <text class="label" x="320.0" y="318.5">jack</text>
-  <rect class="clamp" x="292.0" y="422.5" width="16.0" height="60.0"/>
+  <rect class="clamp" x="292.0" y="352.5" width="16.0" height="62.0"/>
   <text class="label" x="488.0" y="326.5">W end</text>
   <text class="label" x="68.0" y="326.5">E end</text>
   <line class="datum" x1="280.0" y1="322.5" x2="320.0" y2="322.5"/>

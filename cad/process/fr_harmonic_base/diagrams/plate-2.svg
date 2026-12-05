@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan: the table 8.25 wide, T-slots dashed at -2.5, 0, +2.5; the plate 14 x 12, its near edge at Y -4.00 (1.50 in front of the front T-slot), its far 3.9 in past the table's back; four 1-2-3 blocks standing on a 1 x 3 face at X +/-4.50, near faces 1.00 and 6.10 behind the near edge; two step clamps along X from studs in the back T-slot beyond the ends, toes over the middle blocks; hatched, what the run removes: the near edge's .565 and the ends to X +/-6.58 up to 6.30 behind the near edge. Section: the plate .75 on a block 2 in up, the 3/8 end mill .03 below it at the rip. -->
+  <!-- Hand picture, to scale. Plan: the table 8.25 wide, T-slots dashed at -2.5, 0, +2.5; the plate 14 x 12, its near edge at Y -4.00 (1.50 in front of the front T-slot), its far 3.9 in past the table's back; five 1-2-3 blocks standing on a 1 x 3 face, near faces 1.00 behind the near edge at X 0 and +/-4.50 and 5.00 behind it at X +/-4.50; four step clamps along X from studs beyond the ends, toes over the end blocks; hatched, what the run removes: the near edge's .565 and the ends to X +/-6.58 up to 6.30 behind the near edge. Section: the plate .75 on a block 2 in up, the 3/8 end mill .03 below it at the rip. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 2, second run: the plate turned end for end (plan, to scale, 24 px/in)</text>
   <rect class="fixture-table" x="30.0" y="261.0" width="600.0" height="198.0"/>
@@ -8,13 +8,18 @@
   <line class="centre-line" x1="30.0" y1="300.0" x2="630.0" y2="300.0"/>
   <rect class="part-rest" x="162.0" y="168.0" width="336.0" height="288.0"/>
   <rect class="fixture-support" x="186.0" y="408.0" width="72.0" height="24.0"/>
-  <rect class="fixture-support" x="186.0" y="285.6" width="72.0" height="24.0"/>
+  <rect class="fixture-support" x="294.0" y="408.0" width="72.0" height="24.0"/>
   <rect class="fixture-support" x="402.0" y="408.0" width="72.0" height="24.0"/>
-  <rect class="fixture-support" x="402.0" y="285.6" width="72.0" height="24.0"/>
-  <rect class="clamp" x="138.0" y="288.0" width="84.0" height="19.2"/>
-  <circle class="holes" cx="176.4" cy="297.6" r="4.6"/>
-  <rect class="clamp" x="438.0" y="288.0" width="84.0" height="19.2"/>
-  <circle class="holes" cx="483.6" cy="297.6" r="4.6"/>
+  <rect class="fixture-support" x="186.0" y="312.0" width="72.0" height="24.0"/>
+  <rect class="fixture-support" x="402.0" y="312.0" width="72.0" height="24.0"/>
+  <rect class="clamp" x="138.0" y="314.4" width="84.0" height="19.2"/>
+  <circle class="holes" cx="176.4" cy="324.0" r="4.6"/>
+  <rect class="clamp" x="138.0" y="410.4" width="84.0" height="19.2"/>
+  <circle class="holes" cx="176.4" cy="420.0" r="4.6"/>
+  <rect class="clamp" x="438.0" y="314.4" width="84.0" height="19.2"/>
+  <circle class="holes" cx="483.6" cy="324.0" r="4.6"/>
+  <rect class="clamp" x="438.0" y="410.4" width="84.0" height="19.2"/>
+  <circle class="holes" cx="483.6" cy="420.0" r="4.6"/>
   <rect class="part-removed" x="162.0" y="168.0" width="336.0" height="13.6"/>
   <rect class="part-removed" x="162.0" y="168.0" width="10.1" height="151.2"/>
   <rect class="part-removed" x="487.9" y="168.0" width="10.1" height="151.2"/>
@@ -26,7 +31,12 @@
   <line class="datum" x1="330.0" y1="470.4" x2="330.0" y2="432.0"/>
   <text class="datum-label" x="337.2" y="472.8">X0 midway between the ends; Y0 the near edge</text>
   <text class="label" x="10.8" y="148.8">the far edge (milled in run 1)</text>
-  <text class="label" x="512.4" y="189.6">step clamp, toe over a block</text>
-  <text class="label" x="512.4" y="381.6">1-2-3 block, 2 in up</text>
+  <text class="label" x="546.0" y="259.2">step clamp, toe over a block</text>
+  <line class="leader" x1="546.0" y1="262.2" x2="498.0" y2="324.0"/>
+  <circle class="leader-dot" cx="498.0" cy="324.0" r="2"/>
+  <text class="label" x="34.8" y="355.2">1-2-3 block, 2 in up</text>
+  <line class="leader" x1="34.8" y1="358.2" x2="198.0" y2="420.0"/>
+  <circle class="leader-dot" cx="198.0" cy="420.0" r="2"/>
+  <text class="label" x="474.0" y="393.6">3/8 end mill</text>
   <text class="label" x="10.8" y="494.4">hatched: the .565 rip and the near halves of the ends</text>
 </svg>
