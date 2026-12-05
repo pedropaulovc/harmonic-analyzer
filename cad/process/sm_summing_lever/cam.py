@@ -107,6 +107,8 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("sm-summing-lever-36-shank-flat-4", (("flat_4",),)),
     ("sm-summing-lever-37-stub-top", (("stub_sides",), ("stub_top",))),
     ("sm-summing-lever-38-stub-bottom", (("stub_bottom",),)),
+    ("sm-summing-lever-39-floor-e", (("floor_e",),)),
+    ("sm-summing-lever-40-floor-f", (("floor_f",),)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and each tap file on the guide.
@@ -194,6 +196,11 @@ CLAMP_TOP_MM = 1.5 * IN
 # The slits: down this far under the knife slot's floor (side A), and side
 # B's stops this short of side A's, the skin left at each end.
 SLIT_UNDER_FLOOR_MM = 0.254
+# Side A's slots program leaves each knife slot's floor this far high;
+# Setup 10 makes each floor to its insert (note 2), the finished floor kept
+# this far over the slit's bottom.
+FLOOR_LEFT_MM = 0.254
+FLOOR_OVER_SLIT_MM = 0.05
 END_SKIN_MM = 0.762
 # Side A's X reference on E's end block: a face this far inside the
 # shortest blank's end, from Y +.20 to +1.20 in (side A), clear of the
@@ -220,7 +227,7 @@ STUB_JAW_GAP_MM = 1 / 16 * IN
 STUB_UNDER_MM = 0.02 * IN
 # The ridge's R.004 crown stands 0-.0007 in under the sharp ridge the
 # drawing dimensions (R(1/sin 57.6° - 1), the flanks 122.4° to the sides):
-# Op 370 and Op 390 take half, .0004 in.
+# Op 260 and Op 420 take half, .0004 in.
 CROWN_IN = 0.0004
 # The ball's stepover down each flank.
 FLANK_STEP_MM = 0.25
@@ -391,6 +398,8 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "boss_tap_dia": f["boss_tap"]["nominal_dia"],
         "slot_width": slots["width_nominal"],
         "slot_floor": slots["floor_y"],
+        "floor_depth_range": tuple(slots["floor_depth_range"]),
+        "ridge_above_c": stubs["ridge_above_c_nominal"],
         "slot_inner": (slots["minus_inner_z"], slots["plus_inner_z"]),
         "slot_end_r_max": slots["end_r_max"],
         "shank": shank,
@@ -1460,9 +1469,10 @@ def context(
     _agree(plan, "faced_thickness_mm", 2 * top)
     slot_floor = -(top - g["slot_floor"])
     _agree(plan, "slot_floor_below_top_mm", -slot_floor)
-    # Op 150's probe touches: each slot's floor at its middle, and datum C
-    # (the plate's top) beside it, on the plate between the cylinder's ring
-    # fillet and the spring holes.
+    _agree(plan, "slot_rough_floor_below_top_mm", -slot_floor - FLOOR_LEFT_MM)
+    # Op 280's probe touches: datum C (the plate's top) beside each slot, on
+    # the plate between the cylinder's ring fillet and the spring holes, and
+    # each slot's floor at its middle.
     _agree(plan, "slot_e_middle_x_mm", (g["slot_inner"][1] + g["z_plus"]) / 2)
     _agree(plan, "slot_f_middle_x_mm", (g["slot_inner"][0] + g["z_minus"]) / 2)
     c_y = p["c_touch_y_mm"]
@@ -1472,9 +1482,9 @@ def context(
         < g["spring_holes"][0][0] - g["spring_dia"] / 2 - SAFE_MM
     ):
         raise ValueError("c_touch_y_mm is not on the plate's top clear of the holes")
-    # Op 370's gauge-block stacks, to .0001 in: the stub's upper side over
-    # W; the sharp ridge over the shank face that seats on the floor (-37's
-    # Z0 the nominal shank over it), and the crown's stack .0004 under it.
+    # Op 260's gauge-block stacks, to .0001 in: the stub's upper side over
+    # W; the sharp ridge over S (-37's Z0 the nominal shank over it), and the
+    # crown's stack .0004 under it.
     _agree(
         plan, "w_stack_mm", round((g["ridge_from_wall"] + g["stub_half"]) / IN, 4) * IN
     )
@@ -1483,8 +1493,26 @@ def context(
     )
     _agree(plan, "h_sharp_mm", h_sharp * IN)
     _agree(plan, "h_stack_mm", (h_sharp - CROWN_IN) * IN)
+    # Setup 10 makes each floor to its insert: touching C, `G10 L20 P1 Z<h −
+    # set>` (set: the floor under Z0 plus the ridge's height over C) puts the
+    # floor h less that height under C. h's band keeps that floor under the
+    # slots program's, over the slit's bottom and in the drawing's range.
+    _agree(
+        plan,
+        "floor_set_mm",
+        round((-slot_floor + g["ridge_above_c"]) / IN, 4) * IN,
+    )
+    for key in ("h_min_mm", "h_max_mm"):
+        deeper = p[key] - h_sharp * IN
+        if not (
+            -FLOOR_LEFT_MM <= deeper <= SLIT_UNDER_FLOOR_MM - FLOOR_OVER_SLIT_MM
+            and g["floor_depth_range"][0]
+            <= -g["slot_floor"] + deeper
+            <= g["floor_depth_range"][1]
+        ):
+            raise ValueError(f"{key}: the floor made to it leaves its bounds")
     insert_length = g["shank_length"] + g["stub_length"]
-    # The tap stack's ceiling under the guide (Setup 5): the spindle-to-table
+    # The tap stack's ceiling under the guide (Setup 11): the spindle-to-table
     # maximum less the tool-change clearance, the blocks, the faced bar and
     # the collet's gauge, rounded down to .01 in.
     stack = (
@@ -1684,7 +1712,9 @@ def context(
     slit_x = (g["z_minus"] - slot_r, g["z_plus"] + slot_r)
     slit_in = g["plate_w"] + slot_r + SAFE_MM
     slit_far = -g["crest_r"] - slot_r - SAFE_MM
-    slot_levels = _levels(0.0, slot_floor, _cut(plan, "slots", "axial_doc_mm"))
+    slot_levels = _levels(
+        0.0, slot_floor + FLOOR_LEFT_MM, _cut(plan, "slots", "axial_doc_mm")
+    )
     slot_off = (g["slot_width"] - slot_dia) / 2
     if not 0.0 < slot_off < slot_r:
         raise ValueError("the knife slot is not two passes of the 3/8 in end mill")
@@ -1701,6 +1731,15 @@ def context(
             slit_x[0], g["slot_inner"][0] - slot_r, slot_ys, slot_levels, clear
         )[1:],
     ]
+    # Setup 10: each floor to its insert, one pass at the floor's depth.
+    floor_lines = {
+        "floor_e": _knife_slot(
+            slit_x[1], g["slot_inner"][1] + slot_r, slot_ys, [slot_floor], clear
+        ),
+        "floor_f": _knife_slot(
+            slit_x[0], g["slot_inner"][0] - slot_r, slot_ys, [slot_floor], clear
+        ),
+    }
     # Side B's end slits: down to the skin over side A's.
     b_slit_bottom = -2 * top - slit_bottom + END_SKIN_MM
     b_slit_levels = _levels(0.0, b_slit_bottom, slit_step)
@@ -2021,6 +2060,17 @@ def context(
             "ends",
             [["b_ends", "end-face slits", b_ends_lines]],
         ),
+        section(
+            "em-3-8",
+            speeds["slots"],
+            "endmill",
+            "a",
+            "floors",
+            [
+                ["floor_e", "slot floor at E", floor_lines["floor_e"]],
+                ["floor_f", "slot floor at the far end", floor_lines["floor_f"]],
+            ],
+        ),
     ]
     jobs += [
         section(
@@ -2186,6 +2236,9 @@ def context(
     checks(name, 1, ball_r, stub_boxes, 0.0)
     name = program(37, ["ball-quarter"], [speeds["stub flanks"][0]], 0.0)
     checks(name, 0, ball_r, stub_boxes_b, 0.0)
+    for index in (38, 39):
+        name = program(index, ["em-3-8"], [speeds["slots"][0]], 0.0)
+        checks(name, 0, slot_r, boxes_a, 0.0)
 
     return {
         "stem": STEM,

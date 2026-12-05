@@ -161,6 +161,9 @@ def test_the_tools_are_numbered_as_the_plan_prints_them(ctx) -> None:
         ("faced_thickness_mm", 30.0),
         ("axis_below_top_mm", 15.0),
         ("slot_floor_below_top_mm", 20.0),
+        ("slot_rough_floor_below_top_mm", 20.79625),
+        ("floor_set_mm", 22.0),
+        ("h_max_mm", 11.2),
         ("slot_e_middle_x_mm", 61.1),
         ("slot_f_middle_x_mm", -67.4),
         ("insert_length_mm", 47.5),
@@ -213,9 +216,15 @@ def test_the_knife_slots_are_the_drawings(ctx) -> None:
     ys = sorted({round(y, 3) for _x, y, z in points if abs(y) < 2.0})
     assert ys[-1] - ys[0] + 2 * r == pytest.approx(slots["width_nominal"], abs=0.002)
     assert sum(ys) == pytest.approx(0.0, abs=0.002)
+    # -07 leaves the floor high; -39 and -40 cut it at the drawing's depth
+    # (each Z0 then set to its insert, Setup 10).
     assert min(z for _x, y, z in points if abs(y) < 2.0) == pytest.approx(
-        slots["floor_y"] - top, abs=0.001
+        slots["floor_y"] - top + RECIPE.FLOOR_LEFT_MM, abs=0.001
     )
+    for key, sign in (("floor_e", 1.0), ("floor_f", -1.0)):
+        floor = _feed_points(_lines(ctx, key))
+        assert min(floor[:, 2]) == pytest.approx(slots["floor_y"] - top, abs=0.001)
+        assert all(sign * x > 0 for x in floor[:, 0])
     inner = [x for x, y, _z in points if abs(y) < 2.0]
     assert max(x for x in inner if x < 0) == pytest.approx(
         slots["minus_inner_z"] - r, abs=0.001
@@ -272,11 +281,11 @@ def test_the_stub_programs_cut_the_drawings_stub(ctx) -> None:
             z + r - ridge_z
         ) * math.cos(theta)
         assert distance == pytest.approx(r, abs=0.002)
-    # -37's Z0 stands the nominal shank over the face that seats on the
-    # floor (Op 310), so the ridge, seated on side A's floor, stands the
-    # drawing's height above datum C (the plate's top) whatever the shank.
+    # -37's Z0 stands the nominal shank over S (Op 200), and the floor
+    # programs cut the drawing's floor for the nominal h: the ridge, seated
+    # on it, stands the drawing's height above datum C (the plate's top).
     top = ctx["geometry"]["top"]
-    floor = min(z for _x, y, z in _feed_points(_lines(ctx, "a_slots")) if abs(y) < 2.0)
+    floor = min(z for _x, _y, z in _feed_points(_lines(ctx, "floor_e")))
     c = F["plate_top"]["above_axis_nominal"] - top
     seated_ridge = floor + ctx["geometry"]["shank"] + ridge_z
     assert seated_ridge - c == pytest.approx(stubs["ridge_above_c_nominal"], abs=0.0254)
