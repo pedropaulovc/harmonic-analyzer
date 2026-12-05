@@ -195,3 +195,25 @@ def test_the_knockout_halves_overlap_and_each_stays_a_twist_drill_hole(ctx) -> N
     assert (height - top_full_from_a) - under_full_from_top_face >= 2 * p["half_overlap_mm"] - 1e-3
     assert (height - ream_bottom_from_a - under_full_from_top_face) / dia <= 10
     assert (height - top_full_from_a) / dia <= 10
+
+
+def test_op_410_checks_the_j2_chamfers_the_corner_checks_charge() -> None:
+    """The drawing's slot-wall R.25 MAX and tongue-root R.19 MAX meet the
+    tongue's and the slot mouth's chamfers (fr_top_frame_corners C-01,
+    C-02); the traveler breaks them and accepts each leg from the least the
+    checks charge."""
+    import fr_top_frame_corners as corners
+
+    prep = next(
+        setup for setup in PLAN["setups"] if setup.get("diagram", {}).get("file") == "diagrams/prep.svg"
+    )
+    chamfers = prep["operations"][0]
+    least = sorted(check["band_mm"][0] for check in chamfers["gauge_checks"])
+    assert least == pytest.approx(
+        sorted((corners.SLOT_MOUTH_CHAMFER_MIN, corners.TONGUE_TOP_CHAMFER_MIN))
+    )
+    assert "tongues' top edges .20 × 45°" in chamfers["instruction"]
+    assert "mouths .15 × 45°" in chamfers["instruction"]
+    # The filing of every cutter corner to R.040 is gone with the drawing's
+    # per-kind limits (Q68 (a)).
+    assert not any("smooth file" in op.get("instruction", "") for op in prep["operations"])
