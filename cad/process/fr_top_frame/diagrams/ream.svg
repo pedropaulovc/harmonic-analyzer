@@ -6,7 +6,7 @@
   <rect class="part-kept" x="180.0" y="184.6" width="240.0" height="73.0"/>
   <rect class="holes" x="297.0" y="184.6" width="6.1" height="29.2" fill="#fff"/>
   <path class="cutter" d="M296.9 72.0L296.9 211.3A3.1 0.8 0 0 0 303.1 211.3L303.1 72.0Z"/>
-  <rect class="fixture-support" x="195.6" y="257.6" width="50.8" height="152.4" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="226.2" y="257.6" width="50.8" height="152.4" fill-opacity="0.5"/>
   <line class="arrow" x1="324.0" y1="134.6" x2="324.0" y2="168.6"/>
   <line class="leader" x1="430.0" y1="50.0" x2="300.0" y2="154.6"/>
   <circle class="leader-dot" cx="300.0" cy="154.6" r="2.0"/>

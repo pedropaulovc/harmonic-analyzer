@@ -7,7 +7,7 @@
   <rect class="holes" x="296.9" y="230.2" width="6.3" height="27.4" fill="#fff"/>
   <rect class="holes" x="298.3" y="204.8" width="3.4" height="25.4" fill="#fff"/>
   <polygon class="cutter" points="300.0,209.0 298.3,208.0 298.3,69.0 301.7,69.0 301.7,208.0"/>
-  <rect class="fixture-support" x="195.6" y="257.6" width="50.8" height="152.4" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="226.2" y="257.6" width="50.8" height="152.4" fill-opacity="0.5"/>
   <line class="arrow" x1="324.0" y1="134.6" x2="324.0" y2="168.6"/>
   <line class="leader" x1="430.0" y1="50.0" x2="300.0" y2="154.6"/>
   <circle class="leader-dot" cx="300.0" cy="154.6" r="2.0"/>
