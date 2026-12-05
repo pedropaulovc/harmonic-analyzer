@@ -6,10 +6,11 @@
   <rect class="part-kept" x="62.0" y="231.2" width="396.0" height="248.8"/>
   <rect class="bond" x="73.0" y="478.2" width="143.0" height="1.8"/>
   <rect class="bond" x="304.0" y="478.2" width="143.0" height="1.8"/>
-  <rect class="part-removed" x="85.4" y="231.2" width="7.7" height="3.9"/>
-  <line class="hidden" x1="89.3" y1="231.2" x2="89.3" y2="278.6"/>
-  <rect class="part-removed" x="426.9" y="231.2" width="7.7" height="3.9"/>
-  <line class="hidden" x1="430.7" y1="231.2" x2="430.7" y2="278.6"/>
+  <rect class="part-kept" x="67.5" y="231.2" width="385.0" height="5.5"/>
+  <rect class="part-removed" x="85.4" y="236.7" width="7.7" height="3.9"/>
+  <line class="hidden" x1="89.3" y1="236.7" x2="89.3" y2="284.1"/>
+  <rect class="part-removed" x="426.9" y="236.7" width="7.7" height="3.9"/>
+  <line class="hidden" x1="430.7" y1="236.7" x2="430.7" y2="284.1"/>
   <text class="label" x="62.0" y="218.2">front face up; the seats at X ±7.76</text>
   <rect class="clamp" x="84.9" y="254.1" width="8.8" height="8.8"/>
   <rect class="clamp" x="426.3" y="254.1" width="8.8" height="8.8"/>
@@ -18,7 +19,7 @@
   <rect class="fixture-support" x="690.0" y="216.0" width="44.0" height="264.0"/>
   <rect class="fixture-vise" x="734.0" y="392.0" width="13.2" height="88.0"/>
   <rect class="fixture-vise" x="734.0" y="466.8" width="88.0" height="13.2"/>
-  <rect class="part-kept" x="646.0" y="231.2" width="44.0" height="248.8"/>
+  <polygon class="part-kept" points="690.0,480.0 690.0,231.2 679.0,231.2 679.0,236.7 648.6,236.7 648.6,242.8 646.0,242.8 646.0,480.0"/>
   <rect class="clamp" x="647.1" y="254.1" width="93.5" height="8.8"/>
   <rect class="clamp" x="747.2" y="446.3" width="8.2" height="12.3"/>
   <line class="hidden" x1="714.2" y1="456.6" x2="747.2" y2="456.6"/>
@@ -29,8 +30,8 @@
   <rect class="fixture-support" x="839.6" y="466.8" width="17.6" height="13.2"/>
   <rect class="clamp" x="778.0" y="455.8" width="79.2" height="11.0"/>
   <line class="hidden" x1="828.6" y1="480.0" x2="828.6" y2="444.8"/>
-  <polygon class="cutter" points="655.2,225.8 655.2,277.5 657.0,278.6 658.8,277.5 658.8,225.8"/>
-  <polygon class="cutter" points="641.6,193.1 641.6,220.3 647.1,225.8 666.9,225.8 672.4,220.3 672.4,193.1"/>
+  <polygon class="cutter" points="655.2,231.3 655.2,283.0 657.0,284.1 658.8,283.0 658.8,231.3"/>
+  <polygon class="cutter" points="641.6,198.6 641.6,225.8 647.1,231.3 666.9,231.3 672.4,225.8 672.4,198.6"/>
   <line class="dims" x1="619.6" y1="480.0" x2="619.6" y2="106.0"/>
   <line class="dims" x1="613.0" y1="106.0" x2="626.2" y2="106.0"/>
   <text class="label" x="619.6" y="99.4" text-anchor="middle">17.00</text>

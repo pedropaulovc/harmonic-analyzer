@@ -48,7 +48,7 @@ from typing import Any
 STEM = "fr_harmonic_base"
 COMMENT = "MHA-FR-01 harmonic base"
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("fr-harmonic-base-01-plate", ("plate",)),
+    ("fr-harmonic-base-01-plate", (("plate",), ("plate_stop",), ("plate_near",))),
     ("fr-harmonic-base-02-wall", ("wall",)),
     ("fr-harmonic-base-03-long-rib", ("long_rib",)),
     ("fr-harmonic-base-04-cross-rib", ("cross_rib",)),
@@ -335,23 +335,41 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     pp.plunge(-raw_half - r - LEAD_MM, rip - r, deep)
     pp.line(raw_half + r + LEAD_MM, rip - r)
     pp.up()
-    for z in levels:
-        for edge in _steps(raw_half, half + fw, p["rough_stepover_mm"]):
-            pp.plunge(edge + r, rip - r - LEAD_MM, z)  # right end: +Y, the part on the left
-            pp.line(edge + r, band)
-            pp.up()
-            pp.plunge(-edge - r, band, z, feed="plunge")  # left end: -Y, in at the band's end
-            pp.line(-edge - r, rip - r - LEAD_MM)
-            pp.up()
-    pp.plunge(half + r, rip - r - LEAD_MM, deep)
-    pp.line(half + r, band)
-    pp.up()
-    pp.plunge(-half - r, band, deep, feed="plunge")
-    pp.line(-half - r, rip - r - LEAD_MM)
-    pp.up()
+    # The ends in two spans along Y, split at plate_end_split_mm: the far
+    # span first, while the near clamps (toes over the near blocks) cross the
+    # ends in front of it; then a stop while the operator moves those clamps
+    # back over the far blocks, behind the span already cut; then the near
+    # span. No clamp ever crosses an end where the cutter runs.
+    split = p["plate_end_split_mm"]
+
+    def ends(path: Path, y0: float, y1: float, first_in: str) -> None:
+        rough = [(z, edge) for z in levels for edge in _steps(raw_half, half + fw, p["rough_stepover_mm"])]
+        for z, edge in [*rough, (deep, half)]:
+            path.plunge(edge + r, y0, z, feed=first_in)  # right end: +Y, the part on the left
+            path.line(edge + r, y1)
+            path.up()
+            path.plunge(-edge - r, y1, z, feed="plunge")  # left end: -Y, in at the span's far end
+            path.line(-edge - r, y0)
+            path.up()
+
+    ends(pp, split, band, "plunge")
     plate_stock = ((-raw_half, raw_half), (0.0, 12 * IN), (-plate_t, 0.0))
-    jobs.append(em_job("plate", "plate edge and ends", pp.lines, plate_stock))
-    standard("fr-harmonic-base-01-plate", 0.0, ["em-3-8"], [[em_rpm]], deep)
+    jobs.append(em_job("plate", "plate edge and ends' far spans", pp.lines, plate_stock))
+    manual["plate_stop"] = {
+        "tool": numbers["em-3-8"],
+        "label": names["em-3-8"],
+        "setting": "SPINDLE STAYS OFF",
+        "gcode": [
+            f"G0 Z{_f(CLAMP_RISE_MM)}",
+            "M5",
+            "%msg PAUSE: SPINDLE STOPPED. MOVE THE TWO NEAR CLAMPS BACK, TOES OVER THE FAR BLOCKS: CYCLE START",
+            "M0",
+        ],
+    }
+    pn = Path(CLAMP_RISE_MM, 0.0)
+    ends(pn, rip - r - LEAD_MM, split, "feed")
+    jobs.append(em_job("plate_near", "plate ends' near spans", pn.lines, plate_stock))
+    standard("fr-harmonic-base-01-plate", 0.0, ["em-3-8"], [[em_rpm]], deep, pauses=1, spindle_off=True)
 
     # ---------------------------------------------------------- 02-04 strips
     def strip(key: str, name: str, length: float, saw: float, width: float, height: float, thick: float,
