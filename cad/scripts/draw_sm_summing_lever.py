@@ -259,9 +259,9 @@ SLOT_SKETCHES = ("KnifeSlotReference",)
 # of the plan's 3.00 at x 0.149.
 SLOT_KEEP = {
     "KnifeSlotWidth": (0.062, 0.145),
-    # Two narrow rows (SHANK, SEE NOTE 2) centred between the fence's right
-    # edge (x ~0.1015 at this height) and the 1.19 line (x 0.131): one wide
-    # row struck both (machinist review r16).
+    # Three narrow rows (SHANK, SEE NOTE 2, SHEET 2) centred between the
+    # fence's right edge (x ~0.1015 at this height) and the 1.19 line (x
+    # 0.131): one wide row struck both (machinist review r16).
     "KnifeShankLength": (0.1163, 0.091),
     "KnifeSlotLength": (0.131, 0.106),
 }
@@ -2501,8 +2501,10 @@ TOP_KEEP = {
     # Left of the -Z stub. Native text spanned x 213.0267..233.9732 mm
     # against the stub's x 232.2987 mm outline; move its anchor 5 mm left
     # to target 3.3 mm box clearance. Both stubs are one prism, so the length
-    # remains the hidden KnifeStubReference's, along its -X side.
-    "KnifeStubLength": (0.2185, _top_xy(0.0, -PLATE_Z_MINUS)[1] + 0.0054),
+    # remains the hidden KnifeStubReference's, along its -X side. The ROOT
+    # R.13 MAX row under it is wider: the stub's outline and centreline
+    # struck its MAX (farm r17b machinist review), so 8 mm further left.
+    "KnifeStubLength": (0.2105, _top_xy(0.0, -PLATE_Z_MINUS)[1] + 0.0054),
     # One model-owned 3X thickness sizes all three ribs, above its span.
     # R2's native text hangs LEFT of this anchor: x 191.1396..209.5 mm
     # crossed the boss-X witness at x 197.2187. Move the complete native
