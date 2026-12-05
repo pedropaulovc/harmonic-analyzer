@@ -72,7 +72,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Marks", "A and B the two wide faces (A up first), P the plate's long edge, E the end at datum B. C is the drawing's datum C, the plate's top face. On the inserts: E or F on the end of each (the slot at E, the slot at the far end), W the face of its shank that goes against the slot's plate-side wall, S the face that seats on the slot's floor."],
+  ["Marks, body", "A and B the two wide faces (A up first), P the plate's long edge, E the end at datum B. C is the drawing's datum C, the plate's top face."],
+  ["Marks, inserts", "E or F on the end of each (for the slot at E, the slot at the far end); W the shank face that goes against the slot's plate-side wall, S the face that seats on the slot's floor."],
   ["Programs", "sm-summing-lever-01 to -10 the body, -11 to -31 the hand taps, -32 the end faces, -33 to -38 the inserts, -39 and -40 the slot floors."],
   ["Not made here", "The two 2-56 holes in the far end: {{cad.bracket_taps_process}}."],
 ]
@@ -482,8 +483,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Blow the chips out. Each slot's width at its middle, telescoping gauge and micrometers: wE (the slot at E) and wF (the far end's) on the sheet; Setup 7 sizes each insert's shank to its own slot. Then unload the bar: the inserts are made before Setup 10 brings it back A up."
-inspection = "Width {{cad.knife_slots_width_min_in:.3dot}}–{{cad.knife_slots_width_max_in:.3dot}}. If under: run sm-summing-lever-07-side-a-slots again (a spring pass) and read again; still under: the lever is scrap. If over: the lever is scrap."
+instruction = "Blow the chips out. Each slot's width at its middle, telescoping gauge and micrometers: wE (the slot at E) and wF (the far end's) on the sheet; Setup 7 sizes each insert's shank to its own slot."
+inspection = "Width {{cad.knife_slots_width_min_in:.3dot}}–{{cad.knife_slots_width_max_in:.3dot}}. If under: run sm-summing-lever-07-side-a-slots again (a spring pass) and read again; still under: the lever is scrap. If over: the lever is scrap. Both in: unload the bar; Setup 10 brings it back A up once the inserts are made."
 gauge_checks = [
   { gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.knife_slots_width_band_mm}}" },
   { gauge = "micrometers", band_mm = "{{cad.knife_slots_width_band_mm}}" },
@@ -597,7 +598,7 @@ material_key = "4140-ht-28-32-hrc"
 milling_material = "steel_o1"
 
 [[setups.operations]]
-instruction = "`G54` with the 3D probe, again each time an insert is set: X0 on the stub's end. Y on the fixed jaw: insert F (W on it) `G10 L20 P1 Y-.0549`; insert E `G10 L20 P1 Y<−.0549 + sW − .4375>`, sW its reading across W and the face opposite (Op 190). The ridge's distance from W is the program's. Z for -37: touch the shank's top, `G10 L20 P1 Z<s − .4360>`, s the insert's reading across S and its top (Op 190): the ridge then stands the same height over S whatever s is. Z for -38: touch S, `G10 L20 P1 Z0`."
+instruction = "`G54` with the 3D probe, again each time an insert is set: X0 on the stub's end. Y on the fixed jaw: insert F (W on it) `G10 L20 P1 Y-.0549`; insert E `G10 L20 P1 Y<−.0549 + sW − .4375>` (sW across W and the face opposite, Op 190, less .4375 nominal, less probe radius .0549). The ridge's distance from W is the program's. Z for -37: touch the shank's top, `G10 L20 P1 Z<s − .4360>`, s the insert's reading across S and its top (Op 190): the ridge then stands the same height over S whatever s is. Z for -38: touch S, `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -607,7 +608,7 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-4140-ht"
 rpm = 2600
-instruction = "Run sm-summing-lever-37-stub-top: `M6 T2`, the 1/4 in end mill; set 2600. The stub's two sides, {{cad.knife_stubs_ridge_from_side_in:.3dot}} either side of the ridge and the ridge {{cad.knife_slots_ridge_from_wall_in:.3dot}} from W, down past the stub's bottom; each side stops at the shoulder, the cutter's R.125 left as the root (R{{cad.knife_stubs_root_r_max_in:.2dot}} max)."
+instruction = "Ops 210 and 220 run on one insert, then on the other. Run sm-summing-lever-37-stub-top: `M6 T2`, the 1/4 in end mill; set 2600. The stub's two sides, {{cad.knife_stubs_ridge_from_side_in:.3dot}} either side of the ridge and the ridge {{cad.knife_slots_ridge_from_wall_in:.3dot}} from W, down past the stub's bottom; each side stops at the shoulder, the cutter's R.125 left as the root (R{{cad.knife_stubs_root_r_max_in:.2dot}} max)."
 milling_cuts = [{ name = "stub sides", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 1.5, stations_mm = [0.0, 18.542] }]
 
 [[setups.operations]]
@@ -618,7 +619,7 @@ sizing = "other"
 fluid = "mill"
 settings = "ball-endmill-carbide-2fl-1-4-4140-ht"
 rpm = 2600
-instruction = "Same file, `M6 T3`, the 1/4 in ball end mill; set 2600: the two upper flanks, from the ridge out. Then the other insert, held as in Holding and set as in Op 200: -37 again (Op 210 and this). Then each insert turned end for end, `G54` picked up again: run sm-summing-lever-38-stub-bottom (T3, set 2600), the two lower flanks."
+instruction = "Same file, `M6 T3`, the 1/4 in ball end mill; set 2600: the two upper flanks, from the ridge out. When both inserts have had Ops 210 and 220: each turned end for end as in Holding, `G54` picked up again: run sm-summing-lever-38-stub-bottom (T3, set 2600), the two lower flanks."
 milling_cuts = [{ name = "stub flanks", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.0, radial_woc_mm = 0.25, stations_mm = [0.0, 18.542] }]
 
 [[setups.operations]]
@@ -781,7 +782,7 @@ tool = "tap-10-24"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "At sm-summing-lever-31-tap-21: tap the boss #10-24 through the same way."
+instruction = "At sm-summing-lever-31-tap-21: the boss's jack backed off a turn, tap the boss #10-24 through the same way; the jack run up and locked again after."
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
