@@ -97,6 +97,7 @@ from _weld_notes import WELD_NOTES
 from _drawing_weld import BEVEL_GROOVE, FILLET, WeldSymbol, add_weld_symbol
 from _layout_audit import display_box, estimated_text_runs
 from fr_frame_cross_screw import NEAR_WALL_CLEARANCE_DIAMETER
+import fr_top_frame_corners as corners
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
 from _session import run_build
@@ -114,6 +115,7 @@ from build_fr_top_frame import (
     BAR_POCKET_Z,
     BAR_X0,
     BAR_X1,
+    BAR_WEB_X1,
     BORE_CHAMFER,
     BORE_DIA,
     BOSS_BOTTOM_Y,
@@ -761,6 +763,13 @@ VIEW_G_ARROW = (
 )
 HUB_LEFT_TITLE = f"VIEW {VIEW_LETTER}\nSCALE {HUB_LEFT_SCALE[0]}:{HUB_LEFT_SCALE[1]}"
 HUB_LEFT_TITLE_XY = (0.128, 0.0455)
+# The east rail's pad ends under both flanges (Q68 (a), fr_top_frame_
+# corners.PAD_END_CALLOUT): VIEW G sees the outer flange's two end-on; the
+# callout stands in the left margin under the view's top, its leader rising
+# right to the pad's front end under the outer flange, under the set spot
+# face's leader and over the .31's lines.
+PAD_END_CORNER_NOTE_XY = (0.020, 0.090)
+PAD_END_CORNER_MODEL = (-OUTER_X, FLANGE_BOT_Y, GOOSENECK_Z - HUB_RIB_W / 2.0)
 
 # Sheet 6: the underside locator at the title block's own scale and the
 # hub/gusset detail J at 2:1.
@@ -855,6 +864,16 @@ LAND_END_CALLOUT = "4X"
 # beside the hub boss and gussets it excludes.  Native inspection must
 # establish the renamed caption's clearance.
 UNDERSIDE_FACING_NOTE_XY = (0.330, 0.098)
+# The hub gussets' sides at the barrel (Q68 (a), fr_top_frame_corners.
+# HUB_GUSSET_CALLOUT): DETAIL J sees them end-on; the callout stands right of
+# the fence over note C, its leader rising left to the front gusset's west
+# side at the barrel, under the pad width's lower witness.
+HUB_GUSSET_CORNER_NOTE_XY = (0.372, 0.130)
+HUB_GUSSET_CORNER_MODEL = (
+    GOOSENECK_X + HUB_GUSSET_T / 2.0,
+    -HALF_H - HUB_BOSS_DROP,
+    GOOSENECK_Z - math.sqrt((HUB_BOSS_DIA / 2.0) ** 2 - (HUB_GUSSET_T / 2.0) ** 2),
+)
 # Each ream's station is F-F's plain .XXX .300 from its screw axis
 # (machinist review r1: no basic or tolerance in note text); Owner ruling
 # 2026-11-08 (Pedro), #2144 item 11.3 deleted the -X reams and their BASIC
@@ -1575,6 +1594,47 @@ WELD_J1_SYMBOL_XY = (0.215, 0.250)
 # The item table and the weld note under it, right of the views.
 WELDMENT_TABLE_TOP_LEFT = (0.255, 0.262)
 WELD_NOTE_XY = (0.255, 0.208)
+# DETAIL N (Main ruling 2026-12-05, Q68 (a)): the rear crossbar junction
+# from below at 1:1, right of the underside under the weld note, its fence
+# 40 mm round a point 5 mm inside the land face on the crossbar's middle,
+# its letter on the fence's lower-right in the window.  It carries the five
+# junction kinds of cutter corner (fr_top_frame_corners), each callout's
+# leader on its kind's west-side corner, and the rear seam of joint J2
+# sketched again, since the merged model draws no tongue.  The callouts
+# stand in one column right of the fence, top to bottom in the order of
+# their tips' heights so no leader crosses another; each hangs its rows
+# from its upper-left corner (2.7 mm a glyph, 5.56 mm a row).
+JUNCTION_DETAIL_LETTER = "N"
+JUNCTION_DETAIL_CENTER = (0.300, 0.140)
+JUNCTION_DETAIL_SCALE = (1, 1)
+JUNCTION_DETAIL_MODEL = ((BAR_X0 + BAR_X1) / 2.0, -HALF_H, INNER_Z - 4.964)
+JUNCTION_DETAIL_FENCE = 40.0
+JUNCTION_DETAIL_LETTER_DEG = -45.0
+JUNCTION_CORNER_NOTES: tuple[tuple[str, str, tuple[float, float, float], tuple[float, float]], ...] = (
+    ("slot wall", corners.SLOT_WALL_CALLOUT, (BAR_X1, -HALF_H, INNER_Z + 7.0), (0.346, 0.180)),
+    ("land end", corners.LAND_END_CALLOUT, (LAND_X1, -HALF_H, INNER_Z + 3.0), (0.346, 0.170)),
+    ("tongue root", corners.TONGUE_ROOT_CALLOUT, (BAR_X1, -HALF_H, INNER_Z), (0.346, 0.140)),
+    ("gusset root", corners.GUSSET_ROOT_CALLOUT, (BAR_X1, -HALF_H, INNER_Z - GUSSET), (0.346, 0.128)),
+    (
+        "pocket end",
+        corners.POCKET_END_CALLOUT,
+        ((BAR_WEB_X1 + BAR_X1) / 2.0, -HALF_H, BAR_POCKET_Z),
+        (0.346, 0.104),
+    ),
+)
+
+
+def _j2_seam(sz: float) -> tuple[tuple[float, float], ...]:
+    """Model (x, z) mm corners of one crossbar end's J2 seam in its rail
+    land, ``sz`` +1 the rear: the gusset feet along the land face and the
+    tongue's three sides."""
+    seam_x = (BAR_X0 - GUSSET, BAR_X0, BAR_X1, BAR_X1 + GUSSET)
+    land = sz * INNER_Z
+    tongue = sz * (INNER_Z + CROSSBAR_TONGUE)
+    return (
+        (seam_x[0], land), (seam_x[1], land), (seam_x[1], tongue),
+        (seam_x[2], tongue), (seam_x[2], land), (seam_x[3], land),
+    )
 
 
 def _datum_elevation_xy(x: float, y: float) -> tuple[float, float]:
@@ -2989,20 +3049,52 @@ def _hanger_section(adapter: Any, parent_view: Any) -> tuple[Any, list[Any]]:
 
 
 def _hub_underside_detail(adapter: Any, parent_view: Any) -> Any:
-    """Enlarge the native underside; the circular fence is presentation only."""
+    """Enlarge the native underside; the circular fence is presentation only.
+
+    The fence's letter stands on its right quadrant, where main's print had
+    it: the native default on the inch sheet put it on the top quadrant, on
+    the pocket length's rear extension line (farm inspect-3 audit)."""
+    return _underside_detail(
+        adapter,
+        parent_view,
+        letter="J",
+        model_centre=(GOOSENECK_X, -HALF_H - HUB_BOSS_DROP, GOOSENECK_Z),
+        fence_mm=HUB_GUSSET_HALF_OUT + HUB_BOSS_DROP,
+        parent_scale=HUB_BOTTOM_SCALE,
+        centre=HUB_DETAIL_CENTER,
+        scale=HUB_DETAIL_SCALE,
+        letter_deg=0.0,
+    )
+
+
+def _underside_detail(
+    adapter: Any,
+    parent_view: Any,
+    *,
+    letter: str,
+    model_centre: tuple[float, float, float],
+    fence_mm: float,
+    parent_scale: tuple[float, float],
+    centre: tuple[float, float],
+    scale: tuple[float, float],
+    letter_deg: float,
+) -> Any:
+    """A circular detail of an underside view: its fence of ``fence_mm``
+    (model) round ``model_centre``, the view centred on ``centre`` at
+    ``scale``, the fence's letter at ``letter_deg`` round the fence."""
     draw = adapter.currentModel
     drawing = _early_bound(draw, "IDrawingDoc")
     parent = _early_bound(parent_view, "IView")
     if not drawing.ActivateView(view_name(adapter, parent_view)):
-        raise RuntimeError("failed to activate underside detail parent")
+        raise RuntimeError(f"failed to activate detail {letter}'s parent")
     draw.ClearSelection2(True)
     _pin_sheet_scale(adapter)
     center = model_point_in_view(
         adapter, parent_view,
-        (GOOSENECK_X/1000.0, (-HALF_H-HUB_BOSS_DROP)/1000.0, GOOSENECK_Z/1000.0),
-        label="underside detail centre",
+        tuple(value / 1000.0 for value in model_centre),
+        label=f"detail {letter} centre",
     )
-    radius = (HUB_GUSSET_HALF_OUT+HUB_BOSS_DROP)*HUB_BOTTOM_SCALE[0]/HUB_BOTTOM_SCALE[1]/1000.0
+    radius = fence_mm*parent_scale[0]/parent_scale[1]/1000.0
     sketch = _early_bound(parent.GetSketch(), "ISketch")
     transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
     utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
@@ -3012,51 +3104,49 @@ def _hub_underside_detail(adapter: Any, parent_view: Any) -> Any:
         points.append(tuple(_early_bound(point.MultiplyTransform(transform), "IMathPoint").ArrayData))
     manager = _early_bound(draw.SketchManager, "ISketchManager")
     if manager.CreateCircle(*points[0], *points[1]) is None:
-        raise RuntimeError("failed to create native underside detail fence")
+        raise RuntimeError(f"failed to create native detail {letter} fence")
     detail = drawing.CreateDetailViewAt4(
-        *HUB_DETAIL_CENTER, 0.0, 0, *HUB_DETAIL_SCALE, "J", 1, True, False, False, 5,
+        *centre, 0.0, 0, *scale, letter, 1, True, False, False, 5,
     )
     if detail is None:
-        raise RuntimeError("failed to create native underside detail")
+        raise RuntimeError(f"failed to create native detail {letter}")
     detail = _early_bound(detail, "IView")
-    detail.ScaleRatio = double_array([float(value) for value in HUB_DETAIL_SCALE])
+    detail.ScaleRatio = double_array([float(value) for value in scale])
     draw.ClearSelection2(True)
-    rebuild_drawing(adapter, label="_hub_underside_detail")
-    # The fence's letter stands on its right quadrant, where main's print had
-    # it: the native default on the inch sheet put it on the top quadrant,
-    # on the pocket length's rear extension line (farm inspect-3 audit).
+    rebuild_drawing(adapter, label=f"detail {letter}")
     circles = tuple(parent.GetDetailCircles() or ())
     if len(circles) != 1:
         raise RuntimeError(
-            f"expected one detail fence on the underside, found {len(circles)}"
+            f"expected one detail fence on detail {letter}'s parent, found {len(circles)}"
         )
     circle = _early_bound(circles[0], "IDetailCircle")
-    letter_xy = (center[0] + radius, center[1])
+    angle = math.radians(letter_deg)
+    letter_xy = (center[0] + radius * math.cos(angle), center[1] + radius * math.sin(angle))
     circle.SetLabelPosition(*letter_xy)  # VT_VOID; read back
-    rebuild_drawing(adapter, label="detail J letter")
-    letter = tuple(float(value) for value in circle.GetLabelPosition())
-    if len(letter) != 2 or math.dist(letter, letter_xy) > 1e-8:
-        raise RuntimeError(f"detail J's letter did not persist: {letter}")
+    rebuild_drawing(adapter, label=f"detail {letter} letter")
+    placed = tuple(float(value) for value in circle.GetLabelPosition())
+    if len(placed) != 2 or math.dist(placed, letter_xy) > 1e-8:
+        raise RuntimeError(f"detail {letter}'s letter did not persist: {placed}")
     outline = tuple(float(value) for value in detail.GetOutline())
     position = tuple(float(value) for value in detail.Position)
     if len(outline) != 4 or len(position) != 2:
-        raise RuntimeError("native underside detail has invalid initial bounds")
+        raise RuntimeError(f"native detail {letter} has invalid initial bounds")
     target = [
-        position[axis]+HUB_DETAIL_CENTER[axis]-(outline[axis]+outline[axis+2])/2
+        position[axis]+centre[axis]-(outline[axis]+outline[axis+2])/2
         for axis in range(2)
     ]
     if not detail.SetViewPosition(double_array(target), False):
-        raise RuntimeError("failed to position native underside detail")
-    rebuild_drawing(adapter, label="_hub_underside_detail")
+        raise RuntimeError(f"failed to position native detail {letter}")
+    rebuild_drawing(adapter, label=f"detail {letter} position")
     outline = tuple(float(value) for value in detail.GetOutline())
     ratio = tuple(float(value) for value in detail.ScaleRatio)
     if len(outline) != 4 or len(ratio) != 2:
-        raise RuntimeError("native underside detail has invalid final bounds")
-    center = tuple((outline[axis]+outline[axis+2])/2 for axis in range(2))
-    if not math.isclose(ratio[0]/ratio[1], HUB_DETAIL_SCALE[0]/HUB_DETAIL_SCALE[1]):
-        raise RuntimeError("native underside detail scale did not persist")
-    if math.dist(center, HUB_DETAIL_CENTER) > 0.0001:
-        raise RuntimeError(f"native underside detail centre did not persist: {center}")
+        raise RuntimeError(f"native detail {letter} has invalid final bounds")
+    placed_centre = tuple((outline[axis]+outline[axis+2])/2 for axis in range(2))
+    if not math.isclose(ratio[0]/ratio[1], scale[0]/scale[1]):
+        raise RuntimeError(f"native detail {letter} scale did not persist")
+    if math.dist(placed_centre, centre) > 0.0001:
+        raise RuntimeError(f"native detail {letter} centre did not persist: {placed_centre}")
     return detail
 
 
@@ -4143,8 +4233,9 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
     The underside carries datum D on the crossbar's width and D's station
     from the west socket axes, the item balloons and the crossbar joints'
     seam and symbol; the rear elevation over it carries the rail-end joints'
-    symbol; the item table and the weld note stand right of the views.
-    Returns the imported dimensions.
+    symbol; the item table and the weld note stand right of the views, and
+    DETAIL N under them carries the rear junction's cutter-corner limits
+    (Q68 (a)).  Returns the imported dimensions.
     """
     if not ddoc.ActivateSheet("WELDMENT"):
         raise RuntimeError("failed to activate top-frame weldment sheet")
@@ -4219,15 +4310,9 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
             sheet(bottom, COLUMN_X, -HALF_H, FRONT_COLUMN_Z, "front-west socket axis"),
         ),
     }
-    seam_x = (BAR_X0 - GUSSET, BAR_X0, BAR_X1, BAR_X1 + GUSSET)
     for sz, end in ((1.0, "rear"), (-1.0, "front")):
-        land = sz * INNER_Z
-        tongue = sz * (INNER_Z + CROSSBAR_TONGUE)
-        corners = (
-            (seam_x[0], land), (seam_x[1], land), (seam_x[1], tongue),
-            (seam_x[2], tongue), (seam_x[2], land), (seam_x[3], land),
-        )
-        for index, (a, b) in enumerate(zip(corners, corners[1:])):
+        seam = _j2_seam(sz)
+        for index, (a, b) in enumerate(zip(seam, seam[1:])):
             lines[f"{end} seam {index}"] = (
                 sheet(bottom, a[0], -HALF_H, a[1], f"{end} seam"),
                 sheet(bottom, b[0], -HALF_H, b[1], f"{end} seam"),
@@ -4275,6 +4360,43 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         view=bottom,
         label="crossbar joint J2",
     )
+
+    # DETAIL N: the rear junction's cutter corners (Q68 (a)), the rear seam
+    # sketched again in it.
+    junction = _underside_detail(
+        adapter,
+        bottom,
+        letter=JUNCTION_DETAIL_LETTER,
+        model_centre=JUNCTION_DETAIL_MODEL,
+        fence_mm=JUNCTION_DETAIL_FENCE,
+        parent_scale=SHEET_SCALE,
+        centre=JUNCTION_DETAIL_CENTER,
+        scale=JUNCTION_DETAIL_SCALE,
+        letter_deg=JUNCTION_DETAIL_LETTER_DEG,
+    )
+    seam = _j2_seam(1.0)
+    junction_lines = {
+        f"rear seam {index}": (
+            sheet(junction, a[0], -HALF_H, a[1], "detail N seam"),
+            sheet(junction, b[0], -HALF_H, b[1], "detail N seam"),
+        )
+        for index, (a, b) in enumerate(zip(seam, seam[1:]))
+    }
+    junction_seams = sketch_lines(
+        adapter, junction, junction_lines, label="detail N seam", **font,
+    )
+    rebuild_drawing(adapter, label="detail N seam")
+    require_placed(adapter, junction_seams, label="detail N seam", stage="drawn", **font)
+    for kind, text, point, text_xy in JUNCTION_CORNER_NOTES:
+        add_leader_note(
+            adapter,
+            text,
+            text_xy=text_xy,
+            attach_xy=sheet(junction, *point, f"{kind} corner"),
+            label=f"{kind} corner limit",
+            view=junction,
+        )
+    rebuild_drawing(adapter, label="detail N corner limits")
     front_edges = scan_view_edges(front, label="weldment elevation")
     web_cut = math.sqrt((BOSS_DIA / 2.0) ** 2 - (WEB_T / 2.0) ** 2)
     joint = (COLUMN_X - web_cut, (FLANGE_BOT_Y - HALF_H) / 2.0, WEB_OUT_Z)
@@ -5448,6 +5570,18 @@ def build(adapter: Any) -> dict[str, str]:
         HUB_LEFT_CALLOUTS,
     )
     set_dimension_callouts(adapter, hub_top_dimensions, HUB_TOP_CALLOUTS)
+    add_leader_note(
+        adapter,
+        corners.PAD_END_CALLOUT,
+        text_xy=PAD_END_CORNER_NOTE_XY,
+        attach_xy=model_point_in_view(
+            adapter, detail_left,
+            tuple(value / 1000.0 for value in PAD_END_CORNER_MODEL),
+            label="pad end corner",
+        ),
+        view=detail_left,
+        label="pad end corner limit",
+    )
     imported_annotations += [*hub_top_dimensions, *hub_left_dimensions]
     offset_dimension_text(
         adapter,
@@ -5617,6 +5751,18 @@ def build(adapter: Any) -> dict[str, str]:
     # precision (machinist review r1: its dashed cross-tap and pad edges
     # communicated nothing, its circles printed faceted).
     set_hidden_lines_removed(adapter, geometry_bottom)
+    add_leader_note(
+        adapter,
+        corners.HUB_GUSSET_CALLOUT,
+        text_xy=HUB_GUSSET_CORNER_NOTE_XY,
+        attach_xy=model_point_in_view(
+            adapter, geometry_bottom,
+            tuple(value / 1000.0 for value in HUB_GUSSET_CORNER_MODEL),
+            label="hub gusset corner",
+        ),
+        view=geometry_bottom,
+        label="hub gusset corner limit",
+    )
     hub_bottom_edges = scan_view_edges(hub_bottom_parent, label="underside locator")
     bottom_dimensions = curate_view_dimensions(
         adapter,
