@@ -218,7 +218,22 @@ name = "C-clamps, 3 in opening, six"
 kind = "clamp"
 status = "to_order"
 pieces = 6
-note = "Not owned: to buy. MHA-MG-01 Setup 3: the blank clamped upright to the angle plate. MHA-FR-01 Setup 14: one over each angle plate. MHA-FR-02 Setup 19: three per side, a 1 x 2 upright behind each side rail clamped at its foot to the angle plate and at its top to the rail."
+note = "Not owned: to buy. MHA-MG-01 Setup 3: the blank clamped upright to the angle plate. MHA-FR-01 Setup 14: one over each angle plate. MHA-FR-02 Setup 19: each 1 x 2 upright's foot to its angle plate."
+
+[fixtures.c-clamps-4]
+name = "C-clamps, 4 in opening, four"
+kind = "clamp"
+status = "to_order"
+pieces = 4
+note = "Not owned: to buy (unsourced: no price read). MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19: the frame clamped to its 1 x 2 upright standing on edge (frame and bar up to 3.9 in)."
+
+[fixtures.upright-1x2]
+name = "Setup uprights, 1 x 2 1018 flat: two 12 in, two 11 in"
+kind = "fixture"
+status = "to_make"
+supply = "shop_made"
+pieces = 4
+note = "Not made: sawn square from stock.1018-flat-1x2 (to order), burrs filed off. MHA-FR-01 Setup 14 (the 12 in pair) and MHA-FR-02 Setup 19 (the 11 in pair): one on edge against each angle plate, its foot step-clamped to the table, the frame C-clamped to it near the cuts."
 
 # The MHA-SM-01 bend form (owner ruling 2026-11-14 (Pedro), #2401: "bend on a simple
 # form"; the radius is a reference, so the form carries no toleranced size). To make:
