@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
+  <!-- Front view, 2.6 px/mm. The post in the bench vise over rag, its body in the jaws near the foot; the hacksaw (schematic) about .02 outside the foot face on the spigot, strokes across; the top spigot the same afterwards from the other end. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="20" y="22">Setup 15: the spigots sawn off and filed flush (2.6 px/mm)</text>
+  <rect class="part-kept" x="200.94" y="97.17" width="176.99" height="105.66"/>
+  <rect class="part-kept" x="377.93" y="94.53" width="69.34" height="110.94"/>
+  <rect class="part-kept" x="277.55" y="95.38" width="44.9" height="1.79"/>
+  <rect class="part-kept" x="277.55" y="202.83" width="44.9" height="1.79"/>
+  <rect class="part-kept" x="383.87" y="95.61" width="56.93" height="183.2"/>
+  <rect class="part-waste" x="447.27" y="133.49" width="13.21" height="33.02"/>
+  <rect class="part-waste" x="167.92" y="133.49" width="33.02" height="33.02"/>
+  <line class="centre-line" x1="135.94" y1="150.0" x2="512.27" y2="150.0"/>
+  <rect class="clamp" x="211.34" y="65.97" width="52.0" height="31.2"/>
+  <rect class="clamp" x="211.34" y="202.83" width="52.0" height="31.2"/>
+  <rect class="cutter" x="197.56" y="91.89" width="4.16" height="105.82"/>
+  <rect class="cutter" x="191.84" y="81.49" width="15.6" height="10.4"/>
+  <line class="arrow" x1="184.04" y1="86.69" x2="184.04" y2="176.91"/>
+  <text class="label" x="20" y="52">hacksaw .02 outside the foot face;</text>
+  <text class="label" x="20" y="68">then file the stub flush</text>
+  <line class="leader" x1="199.64" y1="75" x2="199.64" y2="102.29"/>
+  <circle class="leader-dot" cx="199.64" cy="102.29" r="2"/>
+  <text class="label" x="470" y="320">bench vise jaws over rag on the body</text>
+  <line class="leader" x1="467" y1="308" x2="237.34" y2="234.03"/>
+  <circle class="leader-dot" cx="237.34" cy="234.03" r="2"/>
+  <text class="label" x="460" y="52">top spigot: the same from this end</text>
+  <line class="leader" x1="457" y1="56" x2="453.87" y2="133.49"/>
+  <circle class="leader-dot" cx="453.87" cy="133.49" r="2"/>
+</svg>

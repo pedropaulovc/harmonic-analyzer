@@ -210,6 +210,20 @@ def test_a_pattern_feature_is_one_cylinder_per_axis_line():
     assert [(h.name, h.origin[0]) for h in holes] == [("screw_holes[1]", 0.0), ("screw_holes[2]", 10.0)]
 
 
+def test_a_feature_in_a_named_frame_has_its_axis_carried_to_the_model_frame():
+    # dt_cone_pivot_post's body: axis +z in body_axis, whose z is the model's +y.
+    wall = (
+        drill_entry.SURFACE_CYLINDER, (0, 0, 0, 0, 1, 0, 0.02), None,
+        (-0.02, 0, -0.02, 0.02, 0.09, 0.02),
+    )
+    frames = {"body_axis": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 0, -1], "z": [0, 1, 0]}}
+    features = {"body": {"kind": "outside_cylinder", "frame": "body_axis", "axis": [0, 0, 1], "faces": ["#1/F/HAF_F0001"]}}
+    (body,), _planes, _owner = drill_entry.geometry(features, {"HAF_F0001": wall}, frames)
+    assert body.axis == pytest.approx((0, 1, 0)) and body.end - body.start == pytest.approx(90.0)
+    with pytest.raises(ValueError, match="not in the bundle's"):
+        drill_entry.geometry(features, {"HAF_F0001": wall})
+
+
 def test_geometry_reads_the_face_inventory_in_metres():
     features = {
         "bore": {

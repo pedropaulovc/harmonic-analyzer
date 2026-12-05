@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Plan from above, 3 px/mm (+Z right, toward the tailstock; Z0 the free end). The 1-3/4 bar in the 3-jaw on .55 of its end, 100.33 mm out. Kept: the top spigot Ø.50 x .20 and the head Ø1.68 to Z-1.25; hatched to come off. The No. 1 centre drill (schematic sizes) in the tailstock's drill chuck, in the faced end on the axis. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Op 30: the No. 1 centre drill in the faced free end, from the tailstock (3 px/mm)</text>
+  <rect class="fixture-vise" x="171.3" y="62.56" width="45.0" height="214.88"/>
+  <rect class="clamp" x="216.3" y="71.56" width="45.0" height="27.0"/>
+  <rect class="clamp" x="216.3" y="241.44" width="45.0" height="27.0"/>
+  <text class="label" x="40" y="52">3-jaw (schematic)</text>
+  <line class="leader" x1="158.6" y1="56" x2="195.3" y2="62.56"/>
+  <circle class="leader-dot" cx="195.3" cy="62.56" r="2"/>
+  <rect class="part-rest" x="219.39" y="98.56" width="245.36" height="142.88"/>
+  <rect class="part-removed" x="464.75" y="98.56" width="95.25" height="142.88"/>
+  <rect class="part-kept" x="464.75" y="105.99" width="80.01" height="128.02"/>
+  <rect class="part-kept" x="544.76" y="150.95" width="15.24" height="38.1"/>
+  <line class="centre-line" x1="189.39" y1="170.0" x2="680.0" y2="170.0"/>
+  <path class="cutter" d="M554.0 168.2L559.1 168.2L564.2 165.23L626.0 165.23L626.0 174.77L564.2 174.77L559.1 171.8L554.0 171.8Z"/>
+  <rect class="cutter" x="626.0" y="143.0" width="54.0" height="54.0"/>
+  <line class="arrow" x1="650.0" y1="128.0" x2="608.0" y2="128.0"/>
+  <text class="label" x="300" y="300">No. 1 centre drill from the tailstock chuck, about Ø.10 across</text>
+  <line class="leader" x1="590.0" y1="285" x2="590.0" y2="174.77"/>
+  <circle class="leader-dot" cx="590.0" cy="174.77" r="2"/>
+  <text class="label" x="20" y="290">grip {{process.grip_1_in:.2dot}};</text>
+  <text class="label" x="20" y="306">{{process.stickout_1_mm:in.2f}} out</text>
+  <line class="leader" x1="97.8" y1="278" x2="276.3" y2="241.44"/>
+  <circle class="leader-dot" cx="276.3" cy="241.44" r="2"/>
+  <text class="label" x="300" y="52">head shoulder at Z-1.2500 (the top face</text>
+  <text class="label" x="300" y="68">at Z-{{process.top_spigot_in:.2dot}})</text>
+  <line class="leader" x1="464.75" y1="75" x2="464.75" y2="105.99"/>
+  <circle class="leader-dot" cx="464.75" cy="105.99" r="2"/>
+  <text class="datum-label" x="740" y="120" text-anchor="end">Z0 the faced free end</text>
+  <line class="leader" x1="594.2" y1="124" x2="560.0" y2="150.95"/>
+  <circle class="leader-dot" cx="560.0" cy="150.95" r="2"/>
+</svg>

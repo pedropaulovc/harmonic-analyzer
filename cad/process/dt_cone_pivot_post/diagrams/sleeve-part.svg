@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
+  <!-- Plan from above, 2.4 px/mm, as Setup 9's picture (Z0 the faced end): the sleeve turned; the P1 blade (to scale) with its tailstock-side face at Z-2.90, fed in to a Ø.12 neck, the dead centre still in the end. The neck is then sawn through, spindle stopped. -->
+  <rect class="paper" x="0" y="0" width="760" height="300"/>
+  <text class="title" x="20" y="22">Op 480: the blade in at Z-2.9000 to a Ø.12 neck, the centre still in (2.4 px/mm)</text>
+  <rect class="fixture-vise" x="292.93" y="89.29" width="36.0" height="141.42"/>
+  <rect class="clamp" x="328.93" y="96.49" width="36.0" height="21.6"/>
+  <rect class="clamp" x="328.93" y="201.91" width="36.0" height="21.6"/>
+  <text class="label" x="40" y="52">3-jaw (schematic)</text>
+  <line class="leader" x1="158.6" y1="56" x2="312.13" y2="89.29"/>
+  <circle class="leader-dot" cx="312.13" cy="89.29" r="2"/>
+  <rect class="part-rest" x="319.21" y="118.09" width="45.72" height="83.82"/>
+  <rect class="part-rest" x="364.93" y="118.09" width="9.14" height="83.82"/>
+  <rect class="part-rest" x="374.07" y="133.73" width="5.34" height="52.54"/>
+  <rect class="part-kept" x="383.22" y="133.73" width="176.78" height="52.54"/>
+  <rect class="part-kept" x="379.41" y="156.34" width="3.81" height="7.32"/>
+  <line class="centre-line" x1="304.93" y1="160.0" x2="656.0" y2="160.0"/>
+  <path class="clamp" d="M560.0 160.0L579.2 149.2L612.8 149.2L612.8 170.8L579.2 170.8Z"/>
+  <path class="cutter" d="M379.41 163.66L383.22 163.66L383.22 240.46L379.41 240.46Z"/>
+  <line class="arrow" x1="392.82" y1="226.06" x2="392.82" y2="192.46"/>
+  <text class="label" x="420" y="270">P1 blade in to a Ø{{process.part_neck_in:.2dot}} neck at Z-{{cad.crank_boss_sleeve_length_in:.2dot}};</text>
+  <text class="label" x="420" y="286">then, spindle stopped, the neck sawn through</text>
+  <line class="leader" x1="417" y1="258" x2="381.3" y2="192.46"/>
+  <circle class="leader-dot" cx="381.3" cy="192.46" r="2"/>
+  <text class="datum-label" x="740" y="80" text-anchor="end">Z0 the faced end; dead centre</text>
+  <line class="leader" x1="560.0" y1="87" x2="560.0" y2="133.73"/>
+  <circle class="leader-dot" cx="560.0" cy="133.73" r="2"/>
+</svg>

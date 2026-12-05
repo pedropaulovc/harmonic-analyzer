@@ -924,3 +924,57 @@ material = "lathe-1018-cold-finished"
 sfm = 60
 feed = "tailstock quill by hand, pecking every 1/4 in"
 fluid = "drill"
+
+# --- MHA-DT-05 cone pivot post (cad/process/dt_cone_pivot_post/plan.toml) ----
+# The machinist's jack under the body in the dividing-head holds (inventory
+# fixtures.machinists-jack-hhip-3900-0070, on hand: 3-4 in), and the bond's
+# compound (inventory consumables.loctite-638, on hand).
+[tools.machinists-jack-hhip-3900-0070]
+description = "HHIP 3900-0070 machinist's jack, 3-4 in"
+short = "jack"
+[tools.loctite-638]
+description = "LOCTITE 638 retaining compound"
+short = "LOCTITE 638"
+# Gray-iron drilling and reaming on the PM-30MV (material "gray-iron",
+# iron.toml): LittleMachineShop "Cutting Speeds" (read live 2026-12-01),
+# Drilling & Reaming, row Cast Iron: drilling 80-100 ft/min, reaming 50-65
+# ft/min; the low end taken, as iron.toml's lathe rows do. Feeds per rev as
+# this file's 1018 mill drill and reamer rows (dt-cam-fixture-*): .001 in/rev
+# for the 1/8 spot drill, .003 in/rev for the drills and the reamer.
+# - 1/8 spot drill: 80 ft/min is 2445 rpm, set 2400 x .001 = 2.4 in/min.
+# - 27/64 drill: 80 ft/min is 724 rpm, set 720 x .003 = 2.2 in/min.
+# - .4385 reamer: 50 ft/min is 436 rpm, set 430 x .003 = 1.3 in/min.
+# - M drill (.295): 80 ft/min is 1036 rpm, set 1030 x .003 = 3.1 in/min.
+[settings.dt-post-spot-gray-iron]
+fluid = "drill"
+tool = "spot-drill-carbide-1-8"
+material = "gray-iron"
+rpm = 2400
+feed = "2.4 in/min"
+[settings.dt-post-drill-27-64-gray-iron]
+fluid = "drill"
+tool = "drill-27-64"
+material = "gray-iron"
+rpm = 720
+feed = "2.2 in/min"
+[settings.dt-post-ream-4385-gray-iron]
+fluid = "ream"
+tool = "reamer-4385"
+material = "gray-iron"
+rpm = 430
+feed = "1.3 in/min"
+[settings.dt-post-drill-m-gray-iron]
+fluid = "drill"
+tool = "drill-m-taper-length"
+material = "gray-iron"
+rpm = 1030
+feed = "3.1 in/min"
+# The P1 HSS blade parting gray iron on the lathe: 60 % of the HSS turning
+# speed's low end (iron.toml: 145 ft/min), 87 ft/min, is 242 rpm at the
+# small bar's cast Ø1.375; set 240.
+[settings.lathe-part-gray-iron]
+tool = "cutoff-blade-p1"
+material = "gray-iron"
+rpm = 240
+feed = "cross-slide handwheel, steady; back out to clear chips"
+fluid = "form"

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
+  <!-- Front view, 2.4 px/mm, as Setup 14's picture: the .4385 reamer (to scale; its end chamfer schematic) through both pads, its tip .12 past the lower pad's face. -->
+  <rect class="paper" x="0" y="0" width="760" height="460"/>
+  <text class="title" x="20" y="22">Op 810 (dt-cone-pivot-post-06-journal, T5): the .4385 reamer through both pads (2.4 px/mm)</text>
+  <line class="centre-line" x1="130.56" y1="270.0" x2="573.94" y2="270.0"/>
+  <rect class="fixture-vise" x="112.08" y="162.0" width="76.8" height="216.0"/>
+  <path class="clamp" d="M188.88 260.4L208.08 270.0L188.88 279.6Z"/>
+  <rect class="clamp" x="212.88" y="230.76" width="16.08" height="24.0"/>
+  <rect class="clamp" x="212.88" y="285.24" width="16.08" height="24.0"/>
+  <rect class="fixture-vise" x="188.88" y="175.56" width="48.0" height="12.0"/>
+  <rect class="fixture-vise" x="205.68" y="187.56" width="7.2" height="28.8"/>
+  <rect class="fixture-vise" x="229.68" y="187.56" width="7.2" height="28.8"/>
+  <rect class="clamp" x="215.28" y="189.96" width="9.6" height="40.8"/>
+  <rect class="clamp" x="226.08" y="189.96" width="3.6" height="26.4"/>
+  <rect class="part-kept" x="208.08" y="254.76" width="30.48" height="30.48"/>
+  <rect class="part-kept" x="238.56" y="221.23" width="163.37" height="97.54"/>
+  <rect class="part-kept" x="401.93" y="218.79" width="64.01" height="102.42"/>
+  <rect class="part-kept" x="465.94" y="254.76" width="12.19" height="30.48"/>
+  <path class="clamp" d="M473.33 270.0L497.33 258.0L550.13 258.0L550.13 282.0L497.33 282.0Z"/>
+  <rect class="fixture-vise" x="550.13" y="174.0" width="60.0" height="192.0"/>
+  <rect class="fixture-support" x="260.09" y="318.77" width="24.0" height="60.0"/>
+  <rect class="part-kept" x="407.42" y="219.79" width="52.55" height="169.11"/>
+  <rect class="part-kept" x="309.27" y="219.59" width="41.46" height="24.81"/>
+  <rect class="part-kept" x="309.27" y="295.6" width="41.46" height="24.81"/>
+  <rect class="part-removed" x="316.63" y="219.59" width="26.74" height="100.82"/>
+  <path class="cutter" d="M318.79 327.73L341.21 327.73L343.37 325.57L343.37 176.39L334.46 171.59L325.54 181.19L316.63 176.39L316.63 325.57Z"/>
+  <line class="arrow" x1="357.77" y1="185.99" x2="357.77" y2="214.79"/>
+  <text class="label" x="420" y="52">.4385 reamer fed through and back out, running,</text>
+  <text class="label" x="420" y="68">its tip {{process.ream_past_mm:in.2dot}} past the lower face, its full diameter past it</text>
+  <line class="leader" x1="417" y1="72" x2="334.01" y2="195.59"/>
+  <circle class="leader-dot" cx="334.01" cy="195.59" r="2"/>
+  <text class="label" x="20" y="396">BS-0 head (schematic), carrier</text>
+  <text class="label" x="20" y="412">on the foot spigot, its tail</text>
+  <text class="label" x="20" y="428">shimmed in the driver slot</text>
+  <line class="leader" x1="190.56" y1="381" x2="190.56" y2="309.24"/>
+  <circle class="leader-dot" cx="190.56" cy="309.24" r="2"/>
+  <text class="label" x="560" y="412">BS-0 tailstock centre in</text>
+  <text class="label" x="560" y="428">the top spigot</text>
+  <line class="leader" x1="557" y1="400" x2="514.13" y2="282.0"/>
+  <circle class="leader-dot" cx="514.13" cy="282.0" r="2"/>
+  <text class="label" x="250" y="444">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
+  <line class="leader" x1="272.09" y1="429" x2="272.09" y2="347.57"/>
+  <circle class="leader-dot" cx="272.09" cy="347.57" r="2"/>
+</svg>

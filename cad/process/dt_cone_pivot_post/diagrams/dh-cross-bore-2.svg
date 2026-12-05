@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" font-family="sans-serif" font-size="13">
+  <!-- Front view, 2.6 px/mm, as Setup 4's picture, indexed 168° on from Setup 5 (180° from Setup 4): the first half below (hidden), the sockets hidden; the 1/2 end mill helixing down to Z-.05 to meet it (hatched). -->
+  <rect class="paper" x="0" y="0" width="760" height="390"/>
+  <text class="title" x="20" y="22">Setup 6 (dt-cone-pivot-post-01-cross-bore): 168° on, the cross-bore's second half (2.6 px/mm)</text>
+  <line class="centre-line" x1="113.94" y1="190.0" x2="594.27" y2="190.0"/>
+  <rect class="fixture-vise" x="93.92" y="73.0" width="83.2" height="234.0"/>
+  <path class="clamp" d="M177.12 179.6L197.92 190.0L177.12 200.4Z"/>
+  <rect class="clamp" x="203.12" y="147.49" width="17.42" height="26.0"/>
+  <rect class="clamp" x="203.12" y="206.51" width="17.42" height="26.0"/>
+  <rect class="fixture-vise" x="177.12" y="87.69" width="52.0" height="13.0"/>
+  <rect class="fixture-vise" x="195.32" y="100.69" width="7.8" height="31.2"/>
+  <rect class="fixture-vise" x="221.32" y="100.69" width="7.8" height="31.2"/>
+  <rect class="clamp" x="205.72" y="103.29" width="10.4" height="44.2"/>
+  <rect class="clamp" x="217.42" y="103.29" width="3.9" height="28.6"/>
+  <rect class="part-kept" x="197.92" y="173.49" width="33.02" height="33.02"/>
+  <rect class="part-kept" x="230.94" y="137.17" width="176.99" height="105.66"/>
+  <rect class="part-kept" x="407.93" y="134.53" width="69.34" height="110.94"/>
+  <rect class="part-kept" x="477.27" y="173.49" width="13.21" height="33.02"/>
+  <path class="clamp" d="M485.28 190.0L511.28 177.0L568.48 177.0L568.48 203.0L511.28 203.0Z"/>
+  <rect class="fixture-vise" x="568.48" y="86.0" width="65.0" height="208.0"/>
+  <rect class="fixture-support" x="254.26" y="242.83" width="26.0" height="65.0"/>
+  <rect class="part-removed" x="413.87" y="134.53" width="56.93" height="58.77"/>
+  <line class="hidden" x1="413.87" y1="245.47" x2="413.87" y2="193.3"/>
+  <line class="hidden" x1="470.8" y1="245.47" x2="470.8" y2="193.3"/>
+  <line class="hidden" x1="413.87" y1="245.47" x2="470.8" y2="245.47"/>
+  <path class="cutter" d="M470.8 189.34L466.67 191.07L462.54 192.31L458.41 193.05L454.29 193.3L450.16 193.05L446.03 192.31L441.9 191.07L437.78 189.34L437.78 115.3L448.78 120.5L459.79 110.1L470.8 115.3Z"/>
+  <line class="arrow" x1="486.4" y1="98.13" x2="486.4" y2="129.33"/>
+  <text class="label" x="420" y="52">1/2 end mill, helix {{process.helix_pitch_in:.3dot}} a turn down to Z{{process.cross_bore_bottom_in:.2dot}};</text>
+  <text class="label" x="420" y="68">the Ø{{cad.crank_boss_cross_bore_dia_in:.3dot}} hole at X+{{process.separation_aim_in:.3dot}}</text>
+  <line class="leader" x1="454.29" y1="75" x2="454.29" y2="124.13"/>
+  <circle class="leader-dot" cx="454.29" cy="124.13" r="2"/>
+  <text class="datum-label" x="20" y="52">G54 X0 the cone axis; X+(L − {{process.journal_height_in:.3dot}})</text>
+  <text class="datum-label" x="20" y="68">the top face; Z0 the post's axis</text>
+  <line class="datum" x1="330.0" y1="258.43" x2="330.0" y2="79.97"/>
+  <line class="leader" x1="261.0" y1="72" x2="330.0" y2="79.97"/>
+  <circle class="leader-dot" cx="330.0" cy="79.97" r="2"/>
+  <text class="label" x="20" y="326">BS-0 head (schematic), carrier</text>
+  <text class="label" x="20" y="342">on the foot spigot, its tail</text>
+  <text class="label" x="20" y="358">shimmed in the driver slot</text>
+  <line class="leader" x1="178.94" y1="311" x2="178.94" y2="232.51"/>
+  <circle class="leader-dot" cx="178.94" cy="232.51" r="2"/>
+  <text class="label" x="560" y="342">BS-0 tailstock centre in</text>
+  <text class="label" x="560" y="358">the top spigot</text>
+  <line class="leader" x1="557" y1="330" x2="529.48" y2="203.0"/>
+  <circle class="leader-dot" cx="529.48" cy="203.0" r="2"/>
+  <text class="label" x="250" y="374">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
+  <line class="leader" x1="267.26" y1="359" x2="267.26" y2="274.03"/>
+  <circle class="leader-dot" cx="267.26" cy="274.03" r="2"/>
+</svg>

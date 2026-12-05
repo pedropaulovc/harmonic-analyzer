@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
+  <!-- Plan from above, 2.4 px/mm (+Z right; Z0 the faced end). The bar drawn out 3.30 and faced back past the plugs' Ø.72 rough: 81.28 mm out of the jaws. Kept: the sleeve Ø (C less .00175) x 2.90; turned to Z-3.05; parted to a Ø.12 neck at Z-2.90. The AR tool facing the end back toward the axis; the Ø.72 stub (hatched) comes off. -->
+  <rect class="paper" x="0" y="0" width="760" height="300"/>
+  <text class="title" x="20" y="22">Setup 9: the small bar's end faced back past the plugs' rough (AR tool) (2.4 px/mm)</text>
+  <rect class="fixture-vise" x="292.93" y="89.29" width="36.0" height="141.42"/>
+  <rect class="clamp" x="328.93" y="96.49" width="36.0" height="21.6"/>
+  <rect class="clamp" x="328.93" y="201.91" width="36.0" height="21.6"/>
+  <text class="label" x="40" y="52">3-jaw (schematic)</text>
+  <line class="leader" x1="158.6" y1="56" x2="312.13" y2="89.29"/>
+  <circle class="leader-dot" cx="312.13" cy="89.29" r="2"/>
+  <rect class="part-rest" x="319.21" y="118.09" width="45.72" height="83.82"/>
+  <rect class="part-removed" x="374.07" y="118.09" width="185.93" height="83.82"/>
+  <rect class="part-rest" x="364.93" y="118.09" width="9.14" height="83.82"/>
+  <rect class="part-kept" x="383.22" y="133.73" width="176.78" height="52.54"/>
+  <line class="hidden" x1="383.22" y1="200.67" x2="383.22" y2="119.33"/>
+  <line class="centre-line" x1="304.93" y1="160.0" x2="656.0" y2="160.0"/>
+  <rect class="part-removed" x="560.0" y="138.05" width="6.1" height="43.9"/>
+  <path class="cutter" d="M560.0 183.05L579.2 192.65L579.2 245.45L564.8 245.45L564.8 197.45Z"/>
+  <line class="arrow" x1="591.2" y1="211.85" x2="591.2" y2="178.25"/>
+  <text class="label" x="260" y="285">AR tool facing back about .10, to the bar's full Ø across the face</text>
+  <line class="leader" x1="569.6" y1="270" x2="569.6" y2="216.65"/>
+  <circle class="leader-dot" cx="569.6" cy="216.65" r="2"/>
+  <text class="label" x="20" y="250">part to a Ø{{process.part_neck_in:.2dot}} neck at</text>
+  <text class="label" x="20" y="266">Z-{{cad.crank_boss_sleeve_length_in:.2dot}}; saw it through</text>
+  <line class="leader" x1="186.2" y1="238" x2="383.22" y2="200.67"/>
+  <circle class="leader-dot" cx="383.22" cy="200.67" r="2"/>
+  <text class="datum-label" x="740" y="80" text-anchor="end">Z0 the faced end</text>
+  <line class="leader" x1="628.2" y1="84" x2="560.0" y2="133.73"/>
+  <circle class="leader-dot" cx="560.0" cy="133.73" r="2"/>
+</svg>
