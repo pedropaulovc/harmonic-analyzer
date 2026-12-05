@@ -15,7 +15,13 @@
   <rect class="clamp" x="272.8" y="335.2" width="14.4" height="72.0"/>
   <rect class="clamp" x="390.4" y="272.8" width="67.2" height="14.4"/>
   <rect class="clamp" x="272.8" y="152.8" width="14.4" height="72.0"/>
-  <text class="label" x="32.8" y="128.8">A</text>
+  <rect class="clamp" x="122.1" y="384.0" width="14.4" height="14.4"/>
+  <rect class="clamp" x="122.1" y="161.6" width="14.4" height="14.4"/>
+  <rect class="clamp" x="423.5" y="384.0" width="14.4" height="14.4"/>
+  <rect class="clamp" x="423.5" y="161.6" width="14.4" height="14.4"/>
+  <line class="dims" x1="280.0" y1="438.4" x2="280.0" y2="121.6"/>
+  <text class="label" x="286.0" y="128.8">A</text>
+  <text class="label" x="286.0" y="445.6">A</text>
   <rect class="fixture-plate" x="576.0" y="420.0" width="288.0" height="12.0"/>
   <rect class="part-rest" x="622.0" y="358.0" width="30.0" height="62.0"/>
   <rect class="part-rest" x="788.0" y="358.0" width="30.0" height="62.0"/>
@@ -24,5 +30,5 @@
   <text class="label" x="576.0" y="300.0">A-A (half scale across): walls on the table,</text>
   <text class="label" x="576.0" y="312.0">the plate on them, the long rib hanging</text>
   <text class="label" x="16" y="520">Order: tack W2, W3 and the end bars' top corners, check the diagonals; deck down: W1 both ends in turn; W3 diagonal corners in turn;</text>
-  <text class="label" x="16" y="540">W2 in 2 in lengths, the sides and ends in turn.</text>
+  <text class="label" x="16" y="540">W2 in 2 in lengths, the sides and ends in turn. Dark squares in the inside corners: the welding magnets.</text>
 </svg>
