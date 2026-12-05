@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table over two strips of tape, 11.31 high, the seats at X +/-7.76. From the right: a 4 in angle plate (one behind each end bar), the frame's underside against its upright, a C-clamp; the ER16 chuck 1.49 out of the nose, the #4 drill .90 out at the bottom of its hole, .61 below the pad's face. -->
+  <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table over two strips of tape, 11.31 high, the seats at X +/-7.76. From the right: a 4 in angle plate (one behind each end bar), a 1 x 2 upright on edge against its face, 12 in tall; the frame's underside against the upright; a 6 in C-clamp over the plate, the upright and the land near the plate's top, a 4 in C-clamp over the upright and the land 1 in below the face; the ER16 chuck 1.49 out of the nose, the #4 drill .90 out at the bottom of its hole, .61 below the pad's face. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 14, file 14, T7: the #4 drill in the ER16 chuck at the bottom of its hole (to scale, 22 px/in)</text>
   <rect class="fixture-table" x="29.0" y="480.0" width="462.0" height="8.8"/>
@@ -11,19 +11,31 @@
   <rect class="part-removed" x="426.9" y="231.2" width="7.7" height="3.9"/>
   <line class="hidden" x1="430.7" y1="231.2" x2="430.7" y2="278.6"/>
   <text class="label" x="62.0" y="218.2">front face up; the seats at X ±7.76</text>
-  <rect class="clamp" x="84.9" y="405.2" width="8.8" height="8.8"/>
-  <rect class="clamp" x="426.3" y="405.2" width="8.8" height="8.8"/>
-  <text class="label" x="62.0" y="506.4">tape under the flange face; behind each end bar a 4 in angle plate and its C-clamp</text>
+  <rect class="clamp" x="84.9" y="400.8" width="8.8" height="8.8"/>
+  <rect class="clamp" x="84.9" y="249.0" width="8.8" height="8.8"/>
+  <rect class="clamp" x="426.3" y="400.8" width="8.8" height="8.8"/>
+  <rect class="clamp" x="426.3" y="249.0" width="8.8" height="8.8"/>
+  <text class="label" x="62.0" y="506.4">tape under the flange face; behind each end bar an upright on its angle plate</text>
   <rect class="fixture-table" x="580.0" y="480.0" width="220.0" height="8.8"/>
-  <rect class="fixture-vise" x="690.0" y="392.0" width="13.2" height="88.0"/>
-  <rect class="fixture-vise" x="690.0" y="466.8" width="88.0" height="13.2"/>
+  <rect class="fixture-support" x="690.0" y="216.0" width="44.0" height="264.0"/>
+  <rect class="fixture-vise" x="734.0" y="392.0" width="13.2" height="88.0"/>
+  <rect class="fixture-vise" x="734.0" y="466.8" width="88.0" height="13.2"/>
   <rect class="part-kept" x="646.0" y="231.2" width="44.0" height="248.8"/>
-  <rect class="clamp" x="639.4" y="405.2" width="70.4" height="8.8"/>
+  <rect class="clamp" x="647.1" y="400.8" width="106.7" height="8.8"/>
+  <rect class="clamp" x="647.1" y="249.0" width="93.5" height="8.8"/>
   <polygon class="cutter" points="654.7,224.8 654.7,243.3 657.0,244.6 659.3,243.3 659.3,224.8"/>
   <polygon class="cutter" points="641.6,192.0 641.6,219.3 647.1,224.8 666.9,224.8 672.4,219.3 672.4,192.0"/>
   <text class="label" x="696.6" y="218.2">#4 drill, .90 out</text>
-  <text class="label" x="725.2" y="348.0">angle plate</text>
-  <line class="leader" x1="725.2" y1="351.0" x2="696.6" y2="447.0"/>
-  <circle class="leader-dot" cx="696.6" cy="447.0" r="2"/>
-  <text class="label" x="725.2" y="400.8">C-clamp</text>
+  <text class="label" x="756.0" y="348.0">angle plate</text>
+  <line class="leader" x1="756.0" y1="351.0" x2="740.6" y2="396.4"/>
+  <circle class="leader-dot" cx="740.6" cy="396.4" r="2"/>
+  <text class="label" x="756.0" y="304.0">1 x 2 upright, on edge</text>
+  <line class="leader" x1="756.0" y1="307.0" x2="725.2" y2="326.0"/>
+  <circle class="leader-dot" cx="725.2" cy="326.0" r="2"/>
+  <text class="label" x="756.0" y="238.0">4 in C-clamp</text>
+  <line class="leader" x1="756.0" y1="241.0" x2="738.4" y2="253.4"/>
+  <circle class="leader-dot" cx="738.4" cy="253.4" r="2"/>
+  <text class="label" x="756.0" y="431.6">6 in C-clamp</text>
+  <line class="leader" x1="753.0" y1="427.6" x2="751.6" y2="407.4"/>
+  <circle class="leader-dot" cx="751.6" cy="407.4" r="2"/>
 </svg>
