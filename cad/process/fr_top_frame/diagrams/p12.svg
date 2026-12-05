@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 380" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. X 209.55 x 63.5; blocks lying flat, 50.8 along X by 76.2 along Y, under the web, two step clamps over the web; a screw jack under each end 76.835 from the middle (27.94 in from the end, under the body, clear of the through cut); at each end the gussets and the tongue cut through by the 3/8 end mill. -->
+  <!-- Generated hand picture, to scale. CB 209.55 x 63.5; blocks lying flat, 50.8 along X by 76.2 along Y, under the web, two step clamps over the web; a screw jack under each end 76.835 from the middle (27.94 in from the end, under the body, clear of the through cut); at each end the gussets and the tongue cut through by the 3/8 end mill. -->
   <rect class="paper" x="0" y="0" width="820" height="380"/>
-  <text class="title" x="20" y="20">Setup 12, file 12: X on two 1-2-3 blocks, jacks under its ends (from above, to scale, 1.7 px/mm)</text>
+  <text class="title" x="20" y="20">Setup 12, file 12: CB on two 1-2-3 blocks, jacks under its ends (from above, to scale, 1.7 px/mm)</text>
   <rect class="fixture-table" x="70.0" y="62.5" width="680.0" height="255.0"/>
   <rect class="part-kept" x="231.9" y="168.6" width="356.2" height="42.7"/>
   <rect class="part-kept" x="527.0" y="138.0" width="61.2" height="104.0"/>

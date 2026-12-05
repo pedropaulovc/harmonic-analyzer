@@ -56,6 +56,6 @@
   <text class="label" x="700.0" y="342.0">jack and block under the crossbar</text>
   <text class="label" x="203.0" y="340.4" text-anchor="end">R1 FRONT</text>
   <text class="label" x="203.0" y="127.6" text-anchor="end">R2 REAR</text>
-  <text class="label" x="693.2" y="234.0">W</text>
-  <text class="label" x="206.8" y="234.0" text-anchor="end">E</text>
+  <text class="label" x="693.2" y="234.0">WEST</text>
+  <text class="label" x="206.8" y="234.0" text-anchor="end">EAST</text>
 </svg>

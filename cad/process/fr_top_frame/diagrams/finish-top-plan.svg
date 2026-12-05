@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Top up: Y model -z, rear rail at -Y; blocks on end under the rails, the jack and fifth block under the crossbar; six jack screws under the rear half, the W and E ones 40.6 from the middle, E's clear of the hub's gusset plate; three step clamps on the front half. -->
+  <!-- Generated hand picture, to scale. Top up: Y model -z, rear rail at -Y; blocks on end under the rails, the jack and fifth block under the crossbar; six jack screws under the rear half, the WEST and EAST ones 40.6 from the middle, EAST's clear of the hub's gusset plate; three step clamps on the front half. -->
   <rect class="paper" x="0" y="0" width="900" height="460"/>
   <text class="title" x="20" y="20">Setup 18, file 19: the frame top up on A, rear half (from above, to scale, 0.95 px/mm)</text>
   <rect class="fixture-table" x="165.0" y="68.5" width="570.0" height="323.0"/>
@@ -55,6 +55,6 @@
   <text class="label" x="700.0" y="126.0">jack and block under the crossbar</text>
   <text class="label" x="203.0" y="127.6" text-anchor="end">R1 FRONT</text>
   <text class="label" x="203.0" y="340.4" text-anchor="end">R2 REAR</text>
-  <text class="label" x="693.2" y="234.0">W</text>
-  <text class="label" x="206.8" y="234.0" text-anchor="end">E</text>
+  <text class="label" x="693.2" y="234.0">WEST</text>
+  <text class="label" x="206.8" y="234.0" text-anchor="end">EAST</text>
 </svg>
