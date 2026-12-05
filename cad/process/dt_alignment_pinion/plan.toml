@@ -416,7 +416,7 @@ tool = "part"
 drilling = "none"
 sizing = "other"
 instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face on the rim of end A, outside the dead centre, and set the DRO Z to its miked width ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Plunge to Ø{{process.neck_dia_in:.2dot}} with that face at Z-{{process.groove_plunge_1_z_in:.4dot}}, Z-{{process.groove_plunge_2_z_in:.4dot}}, Z-{{process.groove_plunge_3_z_in:.4dot}} and Z-{{process.groove_plunge_4_z_in:.4dot}}: the drum's end square, the ramp gone."
-diagram = { file = "diagrams/groove.svg", alt = "To scale, from above: the P1 blade at its last plunge, Z-6.20, the ramp between the drum's end and the neck removed; the drum's end square at 6.08 from end A." }
+diagram = { file = "diagrams/groove.svg", alt = "To scale, from above: the P1 blade at its last plunge, Z-6.2000, the ramp between the drum's end and the neck removed; the drum's end square at 6.08 from end A." }
 settings = "lathe-part-c360"
 cut_diameter_mm = 17.8308
 

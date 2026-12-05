@@ -19,8 +19,8 @@
   <text class="label" x="200" y="82">the ramp removed</text>
   <line class="leader" x1="197" y1="76" x2="184.4" y2="135.43"/>
   <circle class="leader-dot" cx="184.4" cy="135.43" r="2"/>
-  <text class="label" x="204" y="282">P1 blade, its tailstock-side face at Z-6.20 (the last of four</text>
-  <text class="label" x="204" y="298">plunges from Z-6.08), down to the neck's Ø{{process.neck_dia_in:.2dot}}</text>
+  <text class="label" x="204" y="282">P1 blade, its tailstock-side face at Z-{{process.groove_plunge_4_z_in:.4dot}} (the last of four</text>
+  <text class="label" x="204" y="298">plunges from Z-{{process.groove_plunge_1_z_in:.4dot}}), down to the neck's Ø{{process.neck_dia_in:.2dot}}</text>
   <text class="label" x="560" y="250">MT3 dead centre in end A's seat</text>
   <line class="leader" x1="673" y1="236" x2="673" y2="184.5"/>
   <circle class="leader-dot" cx="673" cy="184.5" r="2"/>
