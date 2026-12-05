@@ -241,58 +241,44 @@ DETAIL_LABEL_XY = (0.115, 0.071)
 # Target (400, 170) mm, right of ReceiverX0 and below its Y173 mm underline;
 # SetLabelPosition leaves the source circle and datum A unchanged.
 DETAIL_LETTER_OFFSET = (0.085, 0.020)
-KNIFE_SKETCHES = ("KnifeEnvelopeReference",)
-# The +Z knife-insert slot at 2:1 in sheet 1's open lower-left field, cut
+# Detail D also prints the slots' floor from the hidden KnifeSlotFloorReference
+# (build_sm_summing_lever._knife_slot_floor_reference).
+KNIFE_SKETCHES = ("KnifeEnvelopeReference", "KnifeSlotFloorReference")
+# The +Z knife-insert slot at 2:1 in sheet 1's open upper-left field, cut
 # from the plan: a 20 mm model fence (10 mm on the 1:2 plan) from the slot's
 # inner end to the start of the stub. Its sizes come from the hidden
-# KnifeSlotReference (build_sm_summing_lever._knife_slot_reference).
+# KnifeSlotReference (build_sm_summing_lever._knife_slot_reference). In the
+# lower-left field its lengths pressed against the plan's 3.00 (farm r17e
+# review, rule 15).
 SLOT_DETAIL_CENTRE_Z = PLATE_Z_PLUS - 12.0
-SLOT_DETAIL_CENTER = (0.062, 0.090)
+SLOT_DETAIL_CENTER = (0.056, 0.200)
 SLOT_DETAIL_SCALE = (2.0, 1.0)
 SLOT_DETAIL_RADIUS_M = 0.010
-SLOT_DETAIL_LABEL_XY = (0.062, 0.042)
+SLOT_DETAIL_LABEL_XY = (0.056, 0.152)
 SLOT_DETAIL_LETTER_OFFSET = (-0.016, 0.004)
 SLOT_SKETCHES = ("KnifeSlotReference",)
-# Sheet positions in detail E (2:1): the end face prints at y 0.066, the
-# shank's inner end at 0.117, the slot's at 0.127, the walls at x 0.051 and
-# 0.073. The width stands above the fence, both lengths to its right, clear
-# of the plan's 3.00 at x 0.149.
+# Sheet positions in detail E (2:1): the end face prints at y 0.176, the
+# shank's inner end at 0.227, the slot's at 0.237, the circle's right edge at
+# x 0.096. The width stands above the fence, under the border; both lengths
+# stand right of the circle and left of the plan's AnchorOuterDia block
+# (x 0.124 and up, y 0.179 and down): the shank's two rows between the circle
+# and the 1.19's line, the 1.19's row above the shank's.
 SLOT_KEEP = {
-    "KnifeSlotWidth": (0.062, 0.145),
-    # Under the 1.19's end-face extension (y 0.0667), right of the detail's
-    # circle (x 0.089 at this height): the callout's SEE NOTE 2, SHEET 2 row
-    # is too wide for the 29 mm between the circle and the 1.19 line, where
-    # SHANK / SEE NOTE 2 / SHEET 2 made three lines of words (farm r17c
-    # review, rule 7); one wide row there struck both (review r16).
-    "KnifeShankLength": (0.1163, 0.052),
-    "KnifeSlotLength": (0.131, 0.106),
+    "KnifeSlotWidth": (0.056, 0.255),
+    "KnifeShankLength": (0.108, 0.200),
+    "KnifeSlotLength": (0.124, 0.222),
 }
-# Detail E prints on sheet 1 and note 2 on sheet 2, so detail E's flags name
-# the sheet (rule 7; farm r17b review). Drawing-side wording: the notes
-# module is stamped into the part, so an edit there rebuilds the lever.
+# Detail E prints on sheet 1 and note 2 on sheet 2, so detail E's flag names
+# the sheet (rule 7; farm r17b review).
 INSERT_NOTE_SHEET = "SHEET 2"
-# The slot is cut from the top to its floor, which the bonded shank then
-# covers: the floor prints as a reference under the slot length, the ridge's
-# .06 above C (VIEW F) controlling the seated insert (farm r17d review: the
-# slot's depth was nowhere in the package). Two narrow rows clear the front
-# view's 3.00 line at x 0.1495.
-SLOT_FLOOR_CALLOUT = (
-    f"FLOOR ({-KNIFE_SLOT_FLOOR_Y / 25.4:.2f})".replace("(0.", "(.")
-    + "\nBELOW AXIS A"
-)
 CALLOUTS_BELOW = {
     **DIMENSION_CALLOUTS_BELOW,
-    **{
-        name: f"{DIMENSION_CALLOUTS_BELOW[name]}, {INSERT_NOTE_SHEET}"
-        for name in ("KnifeShankLength", "KnifeSlotWidth")
-    },
-    "KnifeSlotLength": SLOT_FLOOR_CALLOUT,
+    "KnifeSlotWidth": f"{DIMENSION_CALLOUTS_BELOW['KnifeSlotWidth']}, {INSERT_NOTE_SHEET}",
 }
-if not all(
-    CALLOUTS_BELOW[name].endswith(f"SEE NOTE {INSERT_NOTE}, {INSERT_NOTE_SHEET}")
-    for name in ("KnifeShankLength", "KnifeSlotWidth")
+if not CALLOUTS_BELOW["KnifeSlotWidth"].endswith(
+    f"SEE NOTE {INSERT_NOTE}, {INSERT_NOTE_SHEET}"
 ):
-    raise AssertionError("detail E's callouts must end on note 2's flag")
+    raise AssertionError("detail E's width callout must end on note 2's flag")
 
 # The lever's one geometric tolerance (spring-hole pattern position), in mm,
 # for its feature declaration; the 20X FCF reads the mapping by key.
@@ -2484,6 +2470,10 @@ DETAIL_KEEP = {
     # Y98.66 witness.
     "LowerFlankToSide": (0.0683, 0.1082),
     "KnifeRidgeRadius": (0.1890, 0.221),
+    # The slots' floor below the axis, right of the fence: the axis witness
+    # runs out along the hexagon's centreline, the floor's under the bottom
+    # vertex, both above the width's (.318) row.
+    "KnifeSlotFloor": (0.214, 0.135),
 }
 # Keep the native arc radius. R3's low shelf routed through the final SEAT T.
 # Above the height's Y201.3401 witness, the two-row block stays left of the
@@ -2491,7 +2481,9 @@ DETAIL_KEEP = {
 # verify the unchanged arc's connector and the complete text in the PDF.
 FLANK_TEXT_XY = (0.04365, 0.211)
 LOWER_FLANK_TEXT_XY = (0.04365, 0.089)
-RIDGE_WITNESS_GAP = 0.010
+# Datum A's box tops out 12.2 mm above the ridge vertex; at 10 mm the shared
+# ridge witness entered the box and touched its letter (farm r17e review).
+RIDGE_WITNESS_GAP = 0.0135
 TOP_KEEP = {
     # The model width is authored at the plan's middle Z. Its native
     # witnesses therefore start at Y130 mm, not at the end face: R7 crossed

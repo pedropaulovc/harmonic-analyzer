@@ -593,7 +593,7 @@ def test_local_witness_placement_rebuilds_and_checks_projected_ink(
         if kind == "width":
             strokes = [((x, 0.090), (x, 0.099)) for x in (0.210, 0.250)]
         else:
-            strokes = [((0.120, 0.210), (0.120, 0.225))]
+            strokes = [((0.120, 0.200 + drawing.RIDGE_WITNESS_GAP), (0.120, 0.225))]
         if damage == "missing":
             return strokes[1:]
         if damage == "duplicate":
@@ -618,7 +618,7 @@ def test_local_witness_placement_rebuilds_and_checks_projected_ink(
             else [("RidgeFromLeft", 0), ("RidgeFromRight", 0)]
         )
         assert [event[3] for event in writes] == pytest.approx(
-            [0.041, 0.041] if kind == "width" else [0.010, 0.010]
+            [0.041, 0.041] if kind == "width" else [0.0135, 0.0135]
         )
     else:
         with pytest.raises(RuntimeError, match="witness"):

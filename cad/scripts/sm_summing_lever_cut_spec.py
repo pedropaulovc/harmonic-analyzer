@@ -78,6 +78,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "KnifeSlotReference": dict.fromkeys(
         ("KnifeSlotLength", "KnifeShankLength", "KnifeSlotWidth"), KNIFE_SLOT_PLACES
     ),
+    "KnifeSlotFloorReference": {"KnifeSlotFloor": KNIFE_SLOT_PLACES},
 }
 
 # Iron left around each slot at nominal (drawing-guidelines rules 17/20).

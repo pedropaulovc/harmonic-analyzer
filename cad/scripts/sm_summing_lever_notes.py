@@ -55,6 +55,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "LowerFlankToSide",
     },
     "KnifeSlotReference": {"KnifeSlotLength", "KnifeShankLength", "KnifeSlotWidth"},
+    # Detail D: each slot's floor below the pivot axis, a reference (the
+    # ridge's .06 above C controls the seated insert; farm r17d/r17e reviews).
+    "KnifeSlotFloorReference": {"KnifeSlotFloor"},
 }
 
 # Model-owned text the part writes onto its own dimensions (prefix compartment).
@@ -88,6 +91,8 @@ DIMENSION_PREFIXES: dict[tuple[str, str], str] = {
     ("KnifeSlotReference", "KnifeSlotLength"): "2X ",
     ("KnifeSlotReference", "KnifeSlotWidth"): "2X ",
     ("KnifeSlotReference", "KnifeShankLength"): "2X ",
+    # The opening parenthesis marks a reference (_reference_display closes it).
+    ("KnifeSlotFloorReference", "KnifeSlotFloor"): "EACH SLOT FLOOR (",
 }
 
 # The pivot cylinder's diameter is sized in the plan, across the band its
@@ -155,7 +160,8 @@ DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     "FlankToSide": KNIFE_SEAT_NOTE_LINK,
     "HexHeight": KNIFE_SEAT_NOTE_LINK,
     "AnchorOuterDia": "WEB ARCS RUN\nFROM QUADRANTS\nTO AXIS A AT ENDS",
-    "KnifeShankLength": f"SHANK\n{INSERT_NOTE_LINK}",
+    # Note 2's flag stands once in detail E, on the width (rule 4).
+    "KnifeShankLength": "SHANK",
     "KnifeSlotWidth": f"END CORNERS R{_inch(KNIFE_SLOT_END_R_MAX, 2)} MAX\n{INSERT_NOTE_LINK}",
     "KnifeStubLength": f"ROOT R{_inch(KNIFE_STUB_ROOT_R_MAX, 2)} MAX",
 }
