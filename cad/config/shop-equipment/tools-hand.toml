@@ -77,6 +77,17 @@ name = "Straightedge"
 kind = "straightedge"
 status = "to_order"
 
+[tools.straightedge-24]
+name = "Straightedge, 24 in, hardened steel, ground and lapped, accuracy .001 in"
+kind = "straightedge"
+make = "iGaging"
+sku = "36-024-KS"
+source = "https://www.grizzly.com/products/igaging-24-bevel-edge-straight-edges-with-scale/t21579"
+status = "to_order"
+purchase = "Grizzly T21579 (iGaging 36-024-KS), $45.95 (listing read live 2026-12-05)."
+note = "Not owned: to buy. MHA-FR-02 Setup 14: the makerspace weld table checked flat within .010 under the frame's 17.35 × 10.59 footprint before fit-up, along, across and on both diagonals; 24 in spans the 20.3 in diagonal."
+cite = ["https://www.grizzly.com/products/igaging-24-bevel-edge-straight-edges-with-scale/t21579 read live 2026-12-05: iGaging T21579, Model 36-024-KS, 24\" Bevel Edge Straight Edges with Scale, $45.95; 'made from hardened steel'; 'ground and lapped for straightness and parallelism'; 'Accuracy: 0.001\"'"]
+
 [tools.transfer-punches]
 name = "Transfer punch set, fractional 3/32-1/2 in by 64ths"
 make = "LittleMachineShop"
