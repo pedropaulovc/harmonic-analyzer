@@ -22,7 +22,7 @@
   <line class="leader" x1="376.6" y1="293" x2="528.0" y2="194.54"/>
   <circle class="leader-dot" cx="528.0" cy="194.54" r="2"/>
   <text class="label" x="420" y="52">part off at Z-{{cad.cone_boss_plug_length_in:.2dot}}</text>
-  <text class="label" x="420" y="68">(the blade's end-side face)</text>
+  <text class="label" x="420" y="68">(the blade's tailstock-side face)</text>
   <line class="leader" x1="475.3" y1="75" x2="475.3" y2="101.46"/>
   <circle class="leader-dot" cx="475.3" cy="101.46" r="2"/>
   <text class="datum-label" x="740" y="80" text-anchor="end">Z0 the faced end</text>
