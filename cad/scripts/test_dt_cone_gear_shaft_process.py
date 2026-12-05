@@ -267,10 +267,12 @@ def _gear_shaft_ops() -> dict[str, tuple[centre_tools.Tool, float, float]]:
     stub_end = p["journal_end_z_in"] - p["seat_z_in"] - f["collar"]["length"][1] / IN
     return {
         "Op 80: land 1 from the step": (centre_tools.AR, -p["rough_step_z_in"], land_1),
+        # End T's rim is the stub Op 70 finished with land 2: its least
+        # diameter, the mate's bore less the widest clearance.
         "Op 100: the sharp-nose tool touched on end T's rim": (
             centre_tools.SHARP_NOSE,
             0.0,
-            p["blank_x_in"] / 2,
+            (f["land_2"]["dia_ref"] - f["land_2"]["diametral_clearance"][1]) / IN / 2,
         ),
         "Op 100: land 1 and the collar's face": (centre_tools.SHARP_NOSE, -p["seat_z_in"], land_1),
         "Op 110: land 2 and the step": (centre_tools.SHARP_NOSE, -p["step_z_in"], land_2),
