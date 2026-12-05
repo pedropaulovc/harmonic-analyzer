@@ -6,10 +6,11 @@
   <rect class="part-kept" x="62.0" y="231.2" width="396.0" height="248.8"/>
   <rect class="bond" x="73.0" y="478.2" width="143.0" height="1.8"/>
   <rect class="bond" x="304.0" y="478.2" width="143.0" height="1.8"/>
-  <rect class="part-removed" x="85.4" y="231.2" width="7.7" height="3.9"/>
-  <line class="hidden" x1="89.3" y1="231.2" x2="89.3" y2="278.6"/>
-  <rect class="part-removed" x="426.9" y="231.2" width="7.7" height="3.9"/>
-  <line class="hidden" x1="430.7" y1="231.2" x2="430.7" y2="278.6"/>
+  <rect class="part-kept" x="67.5" y="231.2" width="385.0" height="5.5"/>
+  <rect class="part-removed" x="85.4" y="236.7" width="7.7" height="3.9"/>
+  <line class="hidden" x1="89.3" y1="236.7" x2="89.3" y2="284.1"/>
+  <rect class="part-removed" x="426.9" y="236.7" width="7.7" height="3.9"/>
+  <line class="hidden" x1="430.7" y1="236.7" x2="430.7" y2="284.1"/>
   <text class="label" x="62.0" y="218.2">front face up; the seats at X ±7.76</text>
   <rect class="clamp" x="84.9" y="254.1" width="8.8" height="8.8"/>
   <rect class="clamp" x="426.3" y="254.1" width="8.8" height="8.8"/>
@@ -18,7 +19,7 @@
   <rect class="fixture-support" x="690.0" y="216.0" width="44.0" height="264.0"/>
   <rect class="fixture-vise" x="734.0" y="392.0" width="13.2" height="88.0"/>
   <rect class="fixture-vise" x="734.0" y="466.8" width="88.0" height="13.2"/>
-  <rect class="part-kept" x="646.0" y="231.2" width="44.0" height="248.8"/>
+  <polygon class="part-kept" points="690.0,480.0 690.0,231.2 679.0,231.2 679.0,236.7 648.6,236.7 648.6,242.8 646.0,242.8 646.0,480.0"/>
   <rect class="clamp" x="647.1" y="254.1" width="93.5" height="8.8"/>
   <rect class="clamp" x="747.2" y="446.3" width="8.2" height="12.3"/>
   <line class="hidden" x1="714.2" y1="456.6" x2="747.2" y2="456.6"/>
@@ -29,10 +30,10 @@
   <rect class="fixture-support" x="839.6" y="466.8" width="17.6" height="13.2"/>
   <rect class="clamp" x="778.0" y="455.8" width="79.2" height="11.0"/>
   <line class="hidden" x1="828.6" y1="480.0" x2="828.6" y2="444.8"/>
-  <polygon class="cutter" points="655.0,143.2 655.0,272.5 657.0,274.7 659.0,272.5 659.0,143.2"/>
-  <rect class="cutter" x="613.0" y="145.4" width="88.0" height="6.6"/>
-  <text class="label" x="712.0" y="165.2">T-handle tap wrench, by hand</text>
-  <text class="label" x="712.0" y="209.2">6 in pulley tap</text>
+  <polygon class="cutter" points="655.0,148.7 655.0,278.0 657.0,280.2 659.0,278.0 659.0,148.7"/>
+  <rect class="cutter" x="613.0" y="150.9" width="88.0" height="6.6"/>
+  <text class="label" x="712.0" y="170.7">T-handle tap wrench, by hand</text>
+  <text class="label" x="712.0" y="214.7">6 in pulley tap</text>
   <text class="label" x="756.0" y="348.0">angle plate</text>
   <line class="leader" x1="756.0" y1="351.0" x2="740.6" y2="396.4"/>
   <circle class="leader-dot" cx="740.6" cy="396.4" r="2"/>
