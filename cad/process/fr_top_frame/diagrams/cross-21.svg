@@ -9,13 +9,13 @@
   <circle class="part-kept" cx="352.0" cy="355.6" r="24.4"/>
   <polygon class="cutter" points="352.0,145.4 349.8,144.1 349.8,46.4 354.2,46.4 354.2,144.1"/>
   <line class="arrow" x1="324.5" y1="18.1" x2="324.5" y2="51.1"/>
-  <line class="leader" x1="500.0" y1="40.0" x2="352.0" y2="40.1"/>
+  <line class="leader" x1="420.0" y1="40.0" x2="352.0" y2="40.1"/>
   <circle class="leader-dot" cx="352.0" cy="40.1" r="2.0"/>
-  <text class="label" x="500.0" y="36.0">#21 taper-length drill, pecked .15</text>
-  <line class="leader" x1="500.0" y1="300.0" x2="451.0" y2="314.0"/>
+  <text class="label" x="420.0" y="36.0">#21 taper-length drill, pecked .15</text>
+  <line class="leader" x1="330.0" y1="300.0" x2="451.0" y2="314.0"/>
   <circle class="leader-dot" cx="451.0" cy="314.0" r="2.0"/>
-  <text class="label" x="500.0" y="296.0">4 in angle plate, the frame's top face against it, C-clamps</text>
-  <line class="leader" x1="500.0" y1="380.0" x2="352.0" y2="374.5"/>
+  <text class="label" x="330.0" y="296.0">4 in angle plate, the frame's top face against it, C-clamps</text>
+  <line class="leader" x1="420.0" y1="400.0" x2="352.0" y2="374.5"/>
   <circle class="leader-dot" cx="352.0" cy="374.5" r="2.0"/>
-  <text class="label" x="500.0" y="392.0">the down bosses on the table</text>
+  <text class="label" x="420.0" y="412.0">the down bosses on the table</text>
 </svg>

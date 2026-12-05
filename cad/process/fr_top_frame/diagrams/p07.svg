@@ -13,8 +13,8 @@
   <circle class="hidden" cx="576.4" cy="133.2" r="37.8" fill="none"/>
   <circle class="hidden" cx="576.4" cy="208.7" r="37.8" fill="none"/>
   <circle class="cutter" cx="546.7" cy="133.2" r="8.1"/>
-  <line class="leader" x1="560.0" y1="320.0" x2="545.5" y2="141.0"/>
+  <line class="leader" x1="420.0" y1="320.0" x2="545.5" y2="141.0"/>
   <circle class="leader-dot" cx="545.5" cy="141.0" r="2.0"/>
-  <text class="label" x="560.0" y="332.0">3/8 in end mill, climbing round each R.875 cope</text>
+  <text class="label" x="420.0" y="332.0">3/8 in end mill, climbing round each R.875 cope</text>
   <text class="label" x="275.1" y="45.8">fixed jaw, Y0</text>
 </svg>
