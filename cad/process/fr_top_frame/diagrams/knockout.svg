@@ -6,11 +6,15 @@
   <rect class="part-kept" x="120.0" y="164.3" width="360.0" height="109.5"/>
   <rect class="holes" x="295.3" y="164.3" width="9.4" height="41.1" fill="#fff"/>
   <polygon class="cutter" points="300.0,243.6 297.4,242.0 297.4,50.0 302.6,50.0 302.6,242.0"/>
+  <rect class="fixture-support" x="237.0" y="273.8" width="42.0" height="76.2" fill-opacity="0.5"/>
   <line class="arrow" x1="336.0" y1="89.3" x2="336.0" y2="140.3"/>
   <line class="leader" x1="430.0" y1="50.0" x2="300.0" y2="119.3"/>
   <circle class="leader-dot" cx="300.0" cy="119.3" r="2.0"/>
   <text class="label" x="430.0" y="46.0">#51 taper-length drill, pecked .06, to past halfway</text>
   <line class="leader" x1="400.0" y1="345.0" x2="150.0" y2="362.0"/>
   <circle class="leader-dot" cx="150.0" cy="362.0" r="2.0"/>
-  <text class="label" x="400.0" y="341.0">table, 1 in below; the blocks stand under the rails</text>
+  <text class="label" x="400.0" y="341.0">table, 1 in below</text>
+  <line class="leader" x1="40.0" y1="300.0" x2="252.0" y2="320.0"/>
+  <circle class="leader-dot" cx="252.0" cy="320.0" r="2.0"/>
+  <text class="label" x="40.0" y="296.0">screw jack under the crossbar</text>
 </svg>

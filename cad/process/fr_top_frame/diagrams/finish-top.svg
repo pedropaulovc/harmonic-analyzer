@@ -7,7 +7,7 @@
   <rect class="part-kept" x="233.3" y="130.6" width="28.4" height="128.8"/>
   <rect class="part-removed" x="258.7" y="130.6" width="82.5" height="48.9"/>
   <rect class="part-kept" x="120.0" y="144.3" width="113.3" height="109.5"/>
-  <path class="cutter" d="M300.1 16.5L300.1 191.9A19.0 4.6 0 0 0 338.2 191.9L338.2 16.5Z"/>
+  <path class="cutter" d="M300.1 70.5L300.1 191.9A19.0 4.6 0 0 0 338.2 191.9L338.2 70.5Z"/>
   <line class="arrow" x1="258.0" y1="40.6" x2="258.0" y2="100.6"/>
   <line class="leader" x1="450.0" y1="40.0" x2="319.2" y2="70.6"/>
   <circle class="leader-dot" cx="319.2" cy="70.6" r="2.0"/>

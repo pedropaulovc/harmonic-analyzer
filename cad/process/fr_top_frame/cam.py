@@ -26,13 +26,14 @@ Route (plan text in ``plan.toml``). Before welding, in the PM 6 in vise
   mill.
 - 04: one rail upright, one end out of the jaws: the cope to its corner
   boss's barrel (run four times, each end of each rail).
-- 05-10: the west rail and the 2 x 2 east rail side by side: tops faced,
-  the gooseneck bore drilled through the east rail (05); inner sides, the
+- 05-10: the west rail and the 2 x 2 east rail side by side: tops faced
+  (05); inner sides, the
   east rail's faced to width (06); both rails upright again, the copes (07);
   the east rail alone underside up, its hub layer milled down to the rail
   underside round the hub barrel and the plate with its ramps (08); outer
   sides, the west rail's faced to width, the east rail's to its set-screw
-  boss and rail face, the spot face and the #7 tap drill into the bore (09);
+  boss and rail face, the spot face and the #7 tap drill to the gooseneck's
+  axis (09; the gooseneck itself is drilled after welding, in 19);
   the 1/4-20 tapped by hand under the tap guide (10, a tap stop).
 - 11: the crossbar on its side: the side waste between the gussets and the
   web pocket, the pocket's root by the ball (run twice, end for end).
@@ -44,7 +45,8 @@ Q54), then finished (17-20), each side in two clampings along Y (the 8.82
 socket pitch is past the 8.75 Y travel): 13 drills the crossbar's two E
 holes, the mark every later clamping re-picks (G54) by 3D probe. The
 sockets are bored in two halves, down from the boss tops and up from the
-boss bottoms, meeting at mid-height. 21, 22: the frame on edge against the
+boss bottoms, meeting at mid-height; 19 also drills the gooseneck from the
+sockets' G54. 21, 22: the frame on edge against the
 angle plate: the cross-screw counterbores, clearance and tap-drill holes.
 
 Work frames (G54; X, Y, Z right-handed, Z up):
@@ -77,10 +79,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("fr-top-frame-02-rails-outer", (("rails_outer",), ("rails_outer_root",))),
     ("fr-top-frame-03-rails-inner", (("rails_inner",), ("rails_inner_root",))),
     ("fr-top-frame-04-rail-cope", (("rail_cope",),)),
-    (
-        "fr-top-frame-05-side-rails-top",
-        (("side_face",), ("gooseneck_spot",), ("gooseneck_drill",)),
-    ),
+    ("fr-top-frame-05-side-rails-top", (("side_face",),)),
     ("fr-top-frame-06-side-rails-inner", (("side_inner",), ("side_inner_root",))),
     ("fr-top-frame-07-side-rails-copes", (("side_copes",),)),
     ("fr-top-frame-08-east-hub", (("hub",),)),
@@ -100,7 +99,10 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
         (("under_rear",), ("ream_spot",), ("ream_drill",), ("ream",), ("knockout",)),
     ),
     ("fr-top-frame-18-under-front", (("under_front",),)),
-    ("fr-top-frame-19-top-rear", (("top_rear",), ("chamfer_rear",), ("ko_spot_rear",), ("ko_top_rear",))),
+    (
+        "fr-top-frame-19-top-rear",
+        (("top_rear",), ("gooseneck_spot",), ("gooseneck_drill",), ("chamfer_rear",), ("ko_spot_rear",), ("ko_top_rear",)),
+    ),
     ("fr-top-frame-20-top-front", (("top_front",), ("chamfer_front",), ("ko_spot_front",), ("ko_top_front",))),
     ("fr-top-frame-21-cross-rear", (("cbore_rear",), ("clear_rear",), ("tapdrill_rear",))),
     ("fr-top-frame-22-cross-front", (("cbore_front",), ("clear_front",), ("tapdrill_front",))),
@@ -706,7 +708,12 @@ def context(
     spot_face_depth = east_inner_x - spot_face["at"][0]  # its floor from the inner face
     set_y = fe["set_tap"]["at"][1]
     hanger, reams, knockouts = fe["hanger_holes"], fe["dowel_reams"], fe["knockouts"]
-    hole_z = hanger["at"][2]
+    # Each pair's E hole (and its ream) at its own station from the front
+    # socket row: the knife stations are not symmetric (rear +3.5491,
+    # front -3.5560 about the pattern's centre).
+    hole_zs = {"rear": -col_z + hanger["rear_station_ref"], "front": -col_z + hanger["front_station_ref"]}
+    if not math.isclose(hole_zs["rear"], hanger["at"][2], abs_tol=1e-3):
+        raise ValueError("the rear E hole's station is not the model's")
     ream_x = reams["at"][0]
     cbore, clear_hole, cross = fe["cross_counterbores"], fe["cross_clearances"], fe["cross_taps"]
     cbore_r = cbore["dia_nominal"] / 2
@@ -878,17 +885,6 @@ def context(
         _drop_raster([east_box], -run_s, run_s, face_rows(-width_05, 0.0, r12, _walls([east_box], r12, 1)),
                      _levels(bar_h, hpw, face_level), r12, bar_h, bar_h + CLEAR_MM),
     ]], stock_05)
-    goose_05 = [(_r(goose_z), _r(-(from_inner + east_trim)))]
-    holes_05 = {"centres": [list(c) for c in goose_05]}
-    section(name, "spot", "gooseneck spot", east_pw, [[
-        "gooseneck_spot", "spot the gooseneck bore",
-        _spot(goose_05, east_pw, east_pw - spot_depth, east_pw + CLEAR_MM),
-    ]], stock_05, {**holes_05, "z_bottom": _r(east_pw - spot_depth)})
-    goose_tip = -(_point(goose["nominal_dia"]) + through)
-    section(name, "drill-33-64", "gooseneck bore", east_pw, [[
-        "gooseneck_drill", "drill the gooseneck bore 33/64 through",
-        _pecked(goose_05, east_pw, goose_tip, p["gooseneck_peck_mm"], east_pw + CLEAR_MM),
-    ]], stock_05, {**holes_05, "z_bottom": _r(goose_tip)})
 
     # --- 06: both on their sides, inner faces up. West top on the fixed jaw,
     # the east's hub layer against the west's underside. X model Z. ---
@@ -996,9 +992,12 @@ def context(
     d7 = dia("drill-7")
     if not math.isclose(d7, _shop_tool(plan, shop, "tap-1-4-20")["tap_drill_mm"], abs_tol=1e-6):
         raise ValueError("the #7 is not the 1/4-20 tap's drill")
-    set_tip = from_inner + goose_r - _point(d7) - through
+    # No bore yet (the gooseneck is drilled after welding, from the
+    # sockets): the #7 goes full diameter to the bore's axis, all inside the
+    # 33/64 that later crosses it.
+    set_tip = from_inner - _point(d7)
     section(name, "drill-7", "set tap drill", spot_face_depth, [[
-        "set_drill", "drill #7 into the gooseneck bore",
+        "set_drill", "drill #7 to the gooseneck's axis",
         _pecked(set_at, spot_face_depth, set_tip, p["set_peck_mm"], east_face + CLEAR_MM),
     ]], stock_09, {**set_holes, "z_bottom": _r(set_tip)})
 
@@ -1018,12 +1017,12 @@ def context(
         "set_tap": {
             "tool": numbers["tap-guide"],
             "label": names["tap-guide"],
-            "setting": "SPINDLE STAYS OFF. NEXT: 1/4-20 TAP INTO THE GOOSENECK BORE",
+            "setting": "SPINDLE STAYS OFF. NEXT: 1/4-20 TAP THROUGH THE HUB'S WALL",
             "gcode": [
                 f"G53 G0 Z{MACHINE_Z_TOP_MM:.3f}",
                 f"G0 X{set_at[0][0]:.3f} Y{set_at[0][1]:.3f}",
                 "(1/4-20 TAP IN THE #7 HOLE. JOG Z DOWN TO PUSH THE GUIDE POINT HOME IN THE WRENCH."
-                " TAP BY HAND THROUGH INTO THE BORE. JOG Z UP CLEAR)",
+                " TAP BY HAND THROUGH THE WALL INTO THE #7 BEYOND. JOG Z UP CLEAR)",
                 "M30",
             ],
             "at": list(set_at[0]),
@@ -1123,8 +1122,8 @@ def context(
     mid_y = (boss_top_y + boss_bottom_y) / 2
     top_half_end_y = mid_y - p["half_overlap_mm"]
     under_half_end_y = mid_y + p["half_overlap_mm"]
-    e_holes = [(hanger["x_ref"], hole_z), (hanger["x_ref"], -hole_z)]
-    ream_holes = [(ream_x, hole_z), (ream_x, -hole_z)]
+    e_holes = [(hanger["x_ref"], hole_zs["rear"]), (hanger["x_ref"], hole_zs["front"])]
+    ream_holes = [(ream_x, hole_zs["rear"]), (ream_x, hole_zs["front"])]
     # The knockouts meet halfway along the metal between the ream's bottom
     # and the top face: this far below the top face.
     ko_meet = (height - p["ream_depth_mm"] - p["ream_lead_mm"]) / 2
@@ -1224,6 +1223,19 @@ def context(
                 section(name, "drill-51", "knockouts", a_face, [["knockout", "drill #51 knockouts from the ream point",
                         _pecked(centres, a_face, ko_tip, p["knockout_peck_mm"], top + TABLE_CLEAR_MM, start=ream_bottom)]], stock,
                         {**holes, "z_bottom": _r(ko_tip)})
+            if kind == "top" and where == "rear":
+                # The gooseneck, drilled through E's hub after welding in
+                # the sockets' G54 (its 4.532 from the socket row).
+                goose_at = [xy(goose_x, goose_z)]
+                goose_holes = {"centres": [list(c) for c in goose_at]}
+                face = z_of(top_y)
+                section(name, "spot", "gooseneck spot", face, [["gooseneck_spot", "spot the gooseneck",
+                        _spot(goose_at, face, face - spot_depth, top + TABLE_CLEAR_MM)]], stock,
+                        {**goose_holes, "z_bottom": _r(face - spot_depth)})
+                goose_tip = z_of(hub_bottom_y) - _point(goose["nominal_dia"]) - through
+                section(name, "drill-33-64", "gooseneck bore", face, [["gooseneck_drill", "drill the gooseneck 33/64 through the hub",
+                        _pecked(goose_at, face, goose_tip, p["gooseneck_peck_mm"], top + TABLE_CLEAR_MM)]], stock,
+                        {**goose_holes, "z_bottom": _r(goose_tip)})
             if kind == "top":
                 boss_z = z_of(boss_top_y)
                 recess_floor = z_of(recess_floor_y)
@@ -1237,7 +1249,7 @@ def context(
                 section(name, "chamfer", f"mouth chamfers {where}", top, [[f"chamfer_{where}", "chamfer the mouths .02", ch]], stock)
                 # This pair's knockout from the top face, to meet file 17's.
                 face = z_of(top_y)
-                ko = [xy(ream_x, sign * hole_z)]
+                ko = [xy(ream_x, hole_zs[where])]
                 ko_holes = {"centres": [list(c) for c in ko]}
                 section(name, "spot", f"knockout spot {where}", face, [[f"ko_spot_{where}", "spot the knockout",
                         _spot(ko, face, face - KO_SPOT_MM, top + TABLE_CLEAR_MM)]], stock,
