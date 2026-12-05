@@ -184,8 +184,10 @@ cite = ["Owner (Pedro) 2026-11-17: \"already have follow and steady rests for th
 # confirms whether the PM came with one; if it did, its own sizes replace the
 # ones below and nothing else changes.
 # Sizes from the maker's published drawing and table (ZLC L03002, row MT3):
-# D, the point's tip to the bearing body's front face; C, the extended nose's
-# diameter behind the 60 degree point; B, the body's diameter. Every traveler's
+# G, the 60 degree point's base diameter; C, the extended nose's largest
+# diameter, behind the point; D, the point's tip to the bearing body's front
+# face; B, the body's diameter. The nose's taper from G to C is not published,
+# so the envelope takes the nose at C from the point's base on. Every traveler's
 # tail-end clearance is computed from these fields (cad/scripts/_live_centre.py),
 # never typed into a plan. Its prechips description is
 # cad/process/shop/common.toml, same key.
@@ -199,13 +201,14 @@ purchase = "Z Tools L03002MT3, $49.95, \"Availability: In Stock\" (read live 202
 status = "to_order"
 taper = "MT3"
 point_angle_deg = 60.0
+point_dia_in = 0.47
 point_projection_in = 1.73
 nose_dia_in = 1.02
 body_dia_in = 2.05
 max_rpm = 3000
-note = "To order pending the owner's check whether the PM-1127VF-LB came with a live centre (owner 2026-12-05). point_projection_in, nose_dia_in and body_dia_in are the maker's published D, C and B for MT3, not measured; max_rpm 3,000 (MT3 row) is above the lathe's 2,200."
+note = "To order pending the owner's check whether the PM-1127VF-LB came with a live centre (owner 2026-12-05). point_dia_in, nose_dia_in, point_projection_in and body_dia_in are the maker's published G, C, D and B for MT3, not measured; max_rpm 3,000 (MT3 row) is above the lathe's 2,200."
 cite = [
-  "Z Tools ZLC L03002-MT3 page, read live 2026-12-05 (https://zlivecenter.com/L03002MT3): \"Morse Taper #3\"; table row \"MT3 | 0.94 | 2.05 | 1.02 | 1.73 | 4.09 | 7.28 | 0.47 | 550 | 3,000 | 0.000197\" under \"Model | A | B | C | D | E | F | G | Max Load | Max Speed | Accuracy\"; drawing L03002d_2.jpg: D from the point's tip to the body's front face, C the nose's diameter, B the body's diameter; \"$49.95\", \"Availability: In Stock\"",
+  "Z Tools ZLC L03002-MT3 page, read live 2026-12-05 (https://zlivecenter.com/L03002MT3): \"Morse Taper #3\"; table row \"MT3 | 0.94 | 2.05 | 1.02 | 1.73 | 4.09 | 7.28 | 0.47 | 550 | 3,000 | 0.000197\" under \"Model | A | B | C | D | E | F | G | Max Load | Max Speed | Accuracy\"; drawing L03002d_2.jpg (http://zlivecenter.com/oc2017/image/img/cms/L03002d_2.jpg): G the point's base diameter, C the nose's diameter, D from the point's tip to the body's front face, B the body's diameter; \"$49.95\", \"Availability: In Stock\"",
   "Precision Matthews PM-1127VF-LB product page (Wayback 2019-12-31, read 2026-12-05, http://web.archive.org/web/20191231175250/http://www.precisionmatthews.com/shop/pm-1127vf-lb/): \"Tailstock Taper MT#3\"; included: \"Headstock Dead Center\", \"Tailstock Dead Center\"",
   "Owner (Pedro) 2026-12-05, relayed by Main: \"i bought the 2mt for the old jet lathe; need to check if new pm lathe also has its own live centre; if pm docs say its 3mt then mark live centre as to order until i confirm\"",
 ]

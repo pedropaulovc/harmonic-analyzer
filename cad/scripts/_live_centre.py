@@ -7,9 +7,10 @@ in a plan, so another centre changes one record and every check follows.
 
 The envelope, measured along the axis from the work's tail-end face toward
 the tailstock: the 60 degree point, seated in the centre hole, grows from the
-hole's mouth until it reaches the nose diameter; the nose runs at that
-diameter to the bearing body's front face, ``point_projection_in`` from the
-tip; the body runs at its diameter beyond.
+hole's mouth to its base diameter; from there the nose is taken at its largest
+diameter (the maker does not publish the taper between), up to the bearing
+body's front face, ``point_projection_in`` from the tip; the body runs at its
+diameter beyond.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ KEY = "live-centre-mt3"
 @dataclass(frozen=True)
 class LiveCentre:
     point_angle_deg: float
+    point_dia_in: float
     point_projection_in: float
     nose_dia_in: float
     body_dia_in: float
@@ -36,7 +38,8 @@ class LiveCentre:
         from_tip = z_in + mouth_dia_in / 2 / tan_half
         if from_tip >= self.point_projection_in:
             return self.body_dia_in / 2
-        return min(max(from_tip, 0.0) * tan_half, self.nose_dia_in / 2)
+        cone = max(from_tip, 0.0) * tan_half
+        return cone if cone < self.point_dia_in / 2 else self.nose_dia_in / 2
 
     def clearance_in(
         self, far_in: float, tool_radius_in: float, mouth_dia_in: float
@@ -51,9 +54,11 @@ class LiveCentre:
 
 def load(equipment: dict | None = None) -> LiveCentre:
     """The live centre of record, from the shop inventory."""
-    record = (equipment or _shop_equipment.load())["fixtures"][KEY]
+    source = _shop_equipment.load() if equipment is None else equipment
+    record = source["fixtures"][KEY]
     return LiveCentre(
         point_angle_deg=float(record["point_angle_deg"]),
+        point_dia_in=float(record["point_dia_in"]),
         point_projection_in=float(record["point_projection_in"]),
         nose_dia_in=float(record["nose_dia_in"]),
         body_dia_in=float(record["body_dia_in"]),
