@@ -1100,7 +1100,7 @@ tool = "mig"
 drilling = "none"
 sizing = "other"
 instruction = "Tack each joint twice, 1/4 long, crosswise in the order of the picture; check the fit-up's numbers again; then weld J1 all round each boss and J2 both sides of CB's ends, 3/16, each run opposite the last."
-inspection = "Every bead full length, no undercut or open crater; each boss's bottom still {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above the rail's underside (caliper depth rod); the bosses' centres 15.512 × 8.820 ±.040 by the steel rule (a coarse look at weld pull; Op 500 probes each to .025). If one is out: stop and note it in the logbook."
+inspection = "Every bead full length, no undercut or open crater; each boss's bottom still {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above the rail's underside (caliper depth rod); boss centres 15.512 × 8.820 ±.040 (steel rule; coarse, as Op 500 probes each to .025). If out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }]
 
 [[setups.operations]]
@@ -1253,7 +1253,7 @@ instruction = "Unclamp the frame and leave it standing free on its blocks overni
 [[setups]]
 machine_kind = "other"
 title = "Table: finish the underside; the dowel reams; the webs' position (files 17, 18)"
-uses = ["probe", "blocks-123", "machinists-jack", "jack-screws", "step-clamps"]
+uses = ["probe", "blocks-123", "machinists-jack", "jack-screws", "step-clamps", "micrometers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
