@@ -24,6 +24,13 @@
   <text class="label" x="223.0" y="412.0" text-anchor="middle">2</text>
   <text class="label" x="677.0" y="412.0" text-anchor="middle">3</text>
   <text class="label" x="223.0" y="128.0" text-anchor="middle">4</text>
+  <rect class="clamp" x="615.9" y="177.0" width="14.0" height="14.0"/>
+  <rect class="clamp" x="615.9" y="349.0" width="14.0" height="14.0"/>
+  <rect class="clamp" x="270.1" y="177.0" width="14.0" height="14.0"/>
+  <rect class="clamp" x="270.1" y="349.0" width="14.0" height="14.0"/>
+  <line class="leader" x1="40.0" y1="40.0" x2="277.1" y2="184.0"/>
+  <circle class="leader-dot" cx="277.1" cy="184.0" r="2.0"/>
+  <text class="label" x="40.0" y="36.0">welding magnet in each corner</text>
   <line class="leader" x1="40.0" y1="500.0" x2="297.6" y2="382.0"/>
   <circle class="leader-dot" cx="297.6" cy="382.0" r="2.0"/>
   <text class="label" x="40.0" y="512.0">1-2-3 blocks under the rails</text>
