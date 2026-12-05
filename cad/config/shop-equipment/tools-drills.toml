@@ -316,6 +316,11 @@ kind = "drill"
 status = "on_hand"
 note = "#35 is a member of the owned 115-piece index (owner 2026-11-19: index pre-drills on hand). drawing cross-check 2026-11-19: MHA-PD-27 4X ⌴ Ø.110 ↧ .469 counterbore."
 
+[tools.drill-24]
+kind = "drill"
+status = "on_hand"
+note = "#24 is a member of the owned 115-piece index (owner 2026-11-19: index pre-drills on hand). MHA-SM-03 sm-summing-lever's #10-24 tap drill (Ø.150 +.004/0 as printed)."
+
 [tools.drill-51-taper-length]
 make = "Cleveland"
 sku = "63725519"

@@ -92,8 +92,6 @@ short = "ferric chloride"
 [tools.press-n-peel-blue]
 description = "Techniks Press-n-Peel Blue toner transfer film, 8.5 x 11 in sheets (PNPB20)"
 short = "transfer film"
-[tools.acetone]
-description = "Acetone, hardware-store grade"
 [tools.packing-tape-clear]
 description = "Clear polypropylene packing tape, 2 in wide"
 short = "packing tape"
@@ -117,9 +115,7 @@ description = "1020 DOM mild steel tube, round tube, 1 in OD x .120 in wall"
 [stock.gray-iron-a48-25b-casting]
 description = "gray iron, ASTM A48 class 25B (a class 30B heat also conforms), casting"
 
-# MHA-FR-05's paint (its sheet's FINISH); ownership:
-# cad/config/shop-equipment/consumables.toml, same keys (both to buy).
-[tools.ral-6005-alkyd]
-description = "RAL 6005 moss-green alkyd enamel"
+# MHA-FR-05's primer (its sheet's FINISH); ownership:
+# cad/config/shop-equipment/consumables.toml, same key (to buy).
 [tools.alkyd-primer]
 description = "Alkyd metal primer"

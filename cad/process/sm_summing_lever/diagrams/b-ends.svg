@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Side view of E's end (looking +Y), B up: side A's slit from below, the 3/8 in end mill at the bottom of the slit from B, the .030 skin left between the two. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="14" y="20">Setup 11, Op 390: E's end-face slit from B (to scale, 5 px/mm; side view)</text>
+  <path class="part-kept" d="M20.0 266.2L201.0 266.2L201.0 113.8L20.0 113.8Z"/>
+  <path class="part-rest" d="M248.62 266.2L343.87 266.2L343.87 113.8L248.62 113.8Z"/>
+  <path class="holes" d="M201.0 266.2L248.62 266.2L248.62 160.95L201.0 160.95Z"/>
+  <path class="part-rest" d="M201.0 160.95L248.62 160.95L248.62 157.14L201.0 157.14Z"/>
+  <path class="holes" d="M201.0 157.14L248.62 157.14L248.62 113.8L201.0 113.8Z"/>
+  <path class="cutter" d="M201.0 43.8L201.0 151.42L201.0 151.42L206.95 153.61L212.91 155.46L218.86 156.7L224.81 157.14L230.77 156.7L236.72 155.46L242.67 153.61L248.62 151.42L248.62 43.8Z"/>
+  <circle class="leader-dot" cx="248.62" cy="158.95" r="2.2"/>
+  <line class="leader" x1="248.62" y1="158.95" x2="634" y2="230"/>
+  <text class="label-halo" x="640" y="234" text-anchor="start">.030 skin</text>
+  <text class="label" x="640" y="234" text-anchor="start">.030 skin</text>
+  <circle class="leader-dot" cx="224.81" cy="73.8" r="2.2"/>
+  <line class="leader" x1="224.81" y1="73.8" x2="414" y2="40"/>
+  <text class="label-halo" x="420" y="44" text-anchor="start">3/8 in end mill, T7, at the slit's bottom</text>
+  <text class="label" x="420" y="44" text-anchor="start">3/8 in end mill, T7, at the slit's bottom</text>
+  <circle class="leader-dot" cx="211.0" cy="251.2" r="2.2"/>
+  <line class="leader" x1="211.0" y1="251.2" x2="576.8" y2="330"/>
+  <text class="label-halo" x="582.8" y="334" text-anchor="start">side A's slit (Op 140)</text>
+  <text class="label" x="582.8" y="334" text-anchor="start">side A's slit (Op 140)</text>
+  <circle class="leader-dot" cx="201.0" cy="190.0" r="2.2"/>
+  <line class="leader" x1="201.0" y1="190.0" x2="294" y2="200"/>
+  <text class="label-halo" x="300" y="204" text-anchor="start">E (end face)</text>
+  <text class="label" x="300" y="204" text-anchor="start">E (end face)</text>
+</svg>

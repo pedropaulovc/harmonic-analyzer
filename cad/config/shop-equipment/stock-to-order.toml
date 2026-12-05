@@ -408,3 +408,12 @@ section_mm = [26.9875, 26.9875]
 length_mm = 304.8
 status = "to_order"
 cite = ["cad/config/parts/dt-crank-handle.yaml material_specification, process", "https://northcastlehw.com/products/white-oak-lumber-squares (variant 5/4 (1-1/16 in) / 12 in, SKU WOAK-054-L12-SQR, $3.93, read 2026-12-02)", "https://northcastlehw.com/collections/turning-blanks (5/4 wood squares are finished to 1-1/16 in; kiln-dried; lengths 12-36 in; read 2026-12-02)"]
+
+[stock.4140-round-1-2-inserts]
+form = "round_bar"
+material = "4140 cold-drawn alloy steel, heat treated"
+note = "To order: alloy steel round bar 4140 CD heat treated 0.500 in, 1 piece x 4.000 in, Metal Supermarkets, as invoice EC234347's line ($20.27). Allocation: MHA-SM-03 sm-summing-lever's two knife inserts (1.855 long each: one parted off, the other the remainder faced both ends). The owned piece (stock-bought.toml stock.4140-round-1-2) stays with MHA-DT-12-TL-03's clamp washer."
+dia_in = [0.5]
+length_in = [4.0]
+status = "to_order"
+cite = ["Metal Supermarkets Kent invoice EC234347, line Alloy Steel Round Bar 4140 CD Heat Treated 0.500, qty 1 @ 4.000 in", "cad/process/sm_summing_lever/plan.toml stock_refs"]

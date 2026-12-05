@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Front view: the bar in the bench vise, its middle .50 out of the jaws' end, scribed at 2.000 from its end; the hacksaw blade on the line. -->
+  <rect class="paper" x="0" y="0" width="760" height="300"/>
+  <text class="title" x="14" y="20">Setup 5: the 4140 bar sawn at its middle (to scale, 3 px/mm)</text>
+  <path class="clamp" d="M90.0 260.0L261.9 260.0L261.9 219.05L90.0 219.05Z"/>
+  <path class="clamp" d="M90.0 180.95L261.9 180.95L261.9 140.0L90.0 140.0Z"/>
+  <path class="part-rest" d="M147.6 219.05L452.4 219.05L452.4 180.95L147.6 180.95Z"/>
+  <path class="cutter" d="M298.2 320.0L301.8 320.0L301.8 80.0L298.2 80.0Z"/>
+  <line class="arrow" x1="324.0" y1="80.0" x2="324.0" y2="158.0"/>
+  <circle class="leader-dot" cx="210.0" cy="200.0" r="2.2"/>
+  <line class="leader" x1="210.0" y1="200.0" x2="274.4" y2="285"/>
+  <text class="label-halo" x="268.4" y="289" text-anchor="end">4140 bar, 4.000, in the bench vise</text>
+  <text class="label" x="268.4" y="289" text-anchor="end">4140 bar, 4.000, in the bench vise</text>
+  <circle class="leader-dot" cx="301.8" cy="110.0" r="2.2"/>
+  <line class="leader" x1="301.8" y1="110.0" x2="508.4" y2="80"/>
+  <text class="label-halo" x="514.4" y="84" text-anchor="start">hacksaw blade on the 2.000 line</text>
+  <text class="label" x="514.4" y="84" text-anchor="start">hacksaw blade on the 2.000 line</text>
+</svg>

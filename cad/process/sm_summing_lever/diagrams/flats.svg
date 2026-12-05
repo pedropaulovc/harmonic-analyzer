@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- End view (looking +X): the vise jaws, the Ø.500 blank on the vise bed between them, against the fixed jaw, the 1/4 in end mill on its first pass .50 mm short of the round's top centre, the pass into the page. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="14" y="20">Setup 7: flat 1 on both blanks (to scale, 5 px/mm; end view)</text>
+  <path class="fixture-vise" d="M80.0 350.0L605.0 350.0L605.0 300.0L80.0 300.0Z"/>
+  <path class="clamp" d="M380.0 300.0L505.0 300.0L505.0 75.5L380.0 75.5Z"/>
+  <path class="clamp" d="M191.5 300.0L316.5 300.0L316.5 75.5L191.5 75.5Z"/>
+  <circle class="part-rest" cx="348.25" cy="268.25" r="31.75"/>
+  <path class="cutter" d="M329.88 50.56L329.88 236.75L329.88 236.75L333.84 238.21L337.81 239.45L341.78 240.27L345.75 240.56L349.72 240.27L353.69 239.45L357.66 238.21L361.62 236.75L361.62 50.56Z"/>
+  <path class="leader" d="M324.88 50.56 l8 -4 l8 8 l8 -8 l8 8 l8 -4" fill="none"/>
+  <circle class="arrow" cx="398.25" cy="100.56" r="7" fill="none"/>
+  <line class="arrow" x1="393.25" y1="95.56" x2="403.25" y2="105.56"/>
+  <line class="arrow" x1="393.25" y1="105.56" x2="403.25" y2="95.56"/>
+  <circle class="leader-dot" cx="440.0" cy="150.0" r="2.2"/>
+  <line class="leader" x1="440.0" y1="150.0" x2="594" y2="120"/>
+  <text class="label-halo" x="600" y="124" text-anchor="start">fixed jaw</text>
+  <text class="label" x="600" y="124" text-anchor="start">fixed jaw</text>
+  <circle class="leader-dot" cx="180.0" cy="325.0" r="2.2"/>
+  <line class="leader" x1="180.0" y1="325.0" x2="126" y2="280"/>
+  <text class="label-halo" x="120" y="284" text-anchor="end">vise bed (Z0)</text>
+  <text class="label" x="120" y="284" text-anchor="end">vise bed (Z0)</text>
+  <circle class="leader-dot" cx="355.75" cy="200.56" r="2.2"/>
+  <line class="leader" x1="355.75" y1="200.56" x2="414" y2="66"/>
+  <text class="label-halo" x="420" y="70" text-anchor="start">1/4 in end mill, T2 (into the page)</text>
+  <text class="label" x="420" y="70" text-anchor="start">1/4 in end mill, T2 (into the page)</text>
+</svg>
