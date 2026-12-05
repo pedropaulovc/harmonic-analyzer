@@ -1518,6 +1518,24 @@ instruction = "On the deck top at its E-rear corner, {{process.stamp_x_mm:in.2f}
 feed = "by hand, hammer"
 
 [[setups.operations]]
-instruction = "Wipe the frame clean with acetone on a rag (no {{fluid.drill}} or marker left). Mask the sockets, B1, C1–C5 and the cross-screw seats (tape, and plugs of rolled tape in the holes). Prime every face. Enamel: RAL 6005 green on the body; flat black on the deck's top and the underside. Unmask; wipe the sockets and the threads with {{fluid.finish}}."
-inspection = "Paint covers every face but the masked ones; no paint in a socket or a thread."
+instruction = "Wipe the frame clean with acetone on a rag (no {{fluid.drill}} or marker left). Mask the sockets, B1, C1–C5 and the cross-screw seats (tape, and plugs of rolled tape in the holes). Prime every face: light coats a few minutes apart, at 50–90 °F."
+inspection = "Primer covers every face but the masked ones."
+gauge_checks = "other"
+feed = "by hand, aerosol"
+
+[[setups.operations]]
+instruction = "Mask the deck's top and the underside (tape along their edges, paper over them). RAL 6005 green on the body, two or more light coats a few minutes apart (the primer takes it at once). Leave it 24 h (fully dry)."
+inspection = "Green covers the body; the deck's top and the underside still masked, no green under the tape."
+gauge_checks = "other"
+feed = "by hand, aerosol"
+
+[[setups.operations]]
+instruction = "Unmask the deck's top and the underside; tape the green along each of their edges. Flat black on the deck's top and the underside, two or more light coats a few minutes apart. Leave it 24 h."
+inspection = "Black covers the deck's top and the underside; each edge clean against the green, no black past the tape."
+gauge_checks = "other"
+feed = "by hand, aerosol"
+
+[[setups.operations]]
+instruction = "Unmask everything; wipe the sockets and the threads with {{fluid.finish}}."
+inspection = "No paint in a socket or a thread."
 gauge_checks = "other"
