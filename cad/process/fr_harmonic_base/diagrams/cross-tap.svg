@@ -30,7 +30,7 @@
   <rect class="fixture-support" x="839.6" y="466.8" width="17.6" height="13.2"/>
   <rect class="clamp" x="778.0" y="455.8" width="79.2" height="11.0"/>
   <line class="hidden" x1="828.6" y1="480.0" x2="828.6" y2="444.8"/>
-  <polygon class="cutter" points="655.0,148.7 655.0,278.0 657.0,280.2 659.0,278.0 659.0,148.7"/>
+  <polygon class="cutter" points="655.0,148.7 655.0,279.8 657.0,280.2 659.0,279.8 659.0,148.7"/>
   <rect class="cutter" x="613.0" y="150.9" width="88.0" height="6.6"/>
   <text class="label" x="712.0" y="170.7">T-handle tap wrench, by hand</text>
   <text class="label" x="712.0" y="214.7">6 in pulley tap</text>
