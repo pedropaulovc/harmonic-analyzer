@@ -209,11 +209,14 @@ description = "AISI O1 drill rod, precision ground, round bar, 3/16 in"
 # common.toml); owner ruling 2026-11-30 (Q1 = A). Not owned: to buy
 # (cad/config/shop-equipment/ fixtures.c-clamps-3).
 [tools.c-clamps-3]
-description = "C-clamps, 3 in opening, six"
+description = "C-clamps, 3 in opening, two"
 # MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19 (owner ruling Q66 d1): the frame
-# clamped to its on-edge 1 x 2 upright (fixtures.c-clamps-4, fixtures.upright-1x2).
+# clamped to its on-edge 1 x 2 upright, the upright to the angle plate
+# (fixtures.c-clamps-4, fixtures.c-clamps-6, fixtures.upright-1x2).
 [tools.c-clamps-4]
-description = "C-clamps, 4 in opening, four"
+description = "C-clamps, 4 in opening, two"
+[tools.c-clamps-6]
+description = "C-clamps, 6 in opening, four"
 [tools.upright-1x2]
 description = "Setup uprights, 1 x 2 1018 flat: two 12 in, two 11 in (shop-made)"
 
