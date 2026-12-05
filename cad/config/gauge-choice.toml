@@ -121,7 +121,7 @@ reason = "The last crest reading is written down as D0 and sets the Setup 2 X da
 [[micrometer]]
 plan = "sm_summing_lever"
 where = "Op 150"
-reason = "Each knife slot's reading is written down and sizes its insert's shank to .001-.002 under it (Setup 9), a value fed into an offset."
+reason = "Each knife slot's reading is written down and sizes its insert's shank to .001-.002 under it (Setup 7), a value fed into an offset."
 
 [[micrometer]]
 plan = "sh_column_clamp"

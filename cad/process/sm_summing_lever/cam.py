@@ -574,8 +574,8 @@ class _Path:
     def gcode(self, sign: float) -> list[str]:
         """G-code in the side's work frame: X = z, Y = ``sign`` × x, Z = h
         under the top."""
-        lines, fed = [], False
-        last: tuple[float, float, float] | None = None
+        lines, fed = [f"G0 Z{_r(self.clear - self.top):.3f}"], False
+        last: tuple[Any, Any, Any] = (None, None, _r(self.clear - self.top))
         for kind, x, z, h in self.moves:
             here = (_r(z), _r(sign * x), _r(h - self.top))
             if here == last:
@@ -1704,7 +1704,7 @@ def context(
     under_blank = -2 * top - UNDER_BLANK_MM
     p_y = g["plate_w"] + slot_r
     p_x = (far_end[1] - slot_r - SAFE_MM, e_end[1] + slot_r + SAFE_MM)
-    p_levels = _levels(-top, under_blank, _cut(plan, "plate edge", "axial_doc_mm"))
+    p_levels = _levels(0.0, under_blank, _cut(plan, "plate edge", "axial_doc_mm"))
     xref_face = e_end[0] - XREF_INSIDE_MM
     xref_cut = xref_face + slot_r
     xref_out = e_end[1] + slot_r + SAFE_MM
@@ -1791,10 +1791,14 @@ def context(
     ):
         ys = [_r(centre - FLAT_OFFSET_MM), _r(centre + FLAT_OFFSET_MM)]
         stock_top = bar if k % 2 else bar - flat_depth
-        lines = _face(
-            [_r(height)], stock_top, stock_top + 2 * CLEAR_OVER_MM, flat_x, ys
-        )
         insert_jaw_top = p["vise_jaw_height_mm"]
+        lines = _face(
+            [_r(height)],
+            stock_top,
+            max(insert_jaw_top, stock_top) + CLEAR_OVER_MM,
+            flat_x,
+            ys,
+        )
         boxes = [
             _box(
                 "fixed jaw",
@@ -1832,19 +1836,23 @@ def context(
     stub_x = (-flat_r - SAFE_MM, g["stub_length"] - flat_r)
     stub_bottom = -g["shank"] - STUB_UNDER_MM
     stub_levels = _levels(0.0, stub_bottom, _cut(plan, "stub sides", "axial_doc_mm"))
-    stub_clear = CLEAR_OVER_MM
+    jaw_from = g["stub_length"] + STUB_JAW_GAP_MM
+    stub_jaw_top = p["vise_jaw_height_mm"] - STUB_PARALLEL_MM - g["shank"]
+    stub_clear = max(stub_jaw_top, 0.0) + CLEAR_OVER_MM
     side_lines = _passes(
         [_r(side_y[0]), _r(side_y[1])], stub_x, stub_levels, 0.0, stub_clear
     )
     ball_r = ball_dia / 2
     ball_x = (-ball_r - SAFE_MM, g["stub_length"] - ball_r)
     top_lines = _flanks(g, ridge_y, ridge_z, ball_r, ball_x, stub_clear)
+    # -38: turned end for end (X mirrored), S up and Z0 on S, so the lower
+    # ridge stands the nominal shank plus the stub's middle less half its
+    # height under Z0.
+    ridge_z_bottom = -(g["shank"] + mid - g["stub_height"] / 2)
     bottom_lines = [
         re.sub(r"X(-?\d+\.\d+)", lambda m: f"X{_f(-float(m.group(1)))}", line)
-        for line in top_lines
+        for line in _flanks(g, ridge_y, ridge_z_bottom, ball_r, ball_x, stub_clear)
     ]
-    jaw_from = g["stub_length"] + STUB_JAW_GAP_MM
-    stub_jaw_top = p["vise_jaw_height_mm"] - STUB_PARALLEL_MM - g["shank"]
     stub_boxes = [
         _box(
             "fixed jaw",
@@ -2230,17 +2238,22 @@ def context(
     name = program(31, ["em-3-8"], [speeds["slots"][0]], 0.0)
     checks(name, 0, slot_r, boxes_b, 0.0)
     for k, f in enumerate(flats):
-        name = program(32 + k, ["em-quarter"], [speeds["flats"][0]], f["top"])
+        name = program(
+            32 + k,
+            ["em-quarter"],
+            [speeds["flats"][0]],
+            f["boxes"][0]["z_top"],
+        )
         checks(name, 0, flat_r, f["boxes"], f["top"])
     name = program(
         36,
         ["em-quarter", "ball-quarter"],
         [speeds["stub sides"][0], speeds["stub flanks"][0]],
-        0.0,
+        stub_jaw_top,
     )
     checks(name, 0, flat_r, stub_boxes, 0.0)
     checks(name, 1, ball_r, stub_boxes, 0.0)
-    name = program(37, ["ball-quarter"], [speeds["stub flanks"][0]], 0.0)
+    name = program(37, ["ball-quarter"], [speeds["stub flanks"][0]], stub_jaw_top)
     checks(name, 0, ball_r, stub_boxes_b, 0.0)
     for index in (38, 39):
         name = program(index, ["em-3-8"], [speeds["slots"][0]], 0.0)

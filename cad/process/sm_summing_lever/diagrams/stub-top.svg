@@ -1,32 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <!-- End view of the stub as held for -37, the stub past the jaws' end: the shank behind it on the 1/2 in parallels (S down) on the vise bed between the jaws, W on the fixed jaw to the right; the 1/4 in ball end mill, vertical, its ball on an upper flank near the ridge, its pass along the stub. -->
-  <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="14" y="20">Setup 8, Op 220: the upper flanks (to scale, 7 px/mm; end view of the stub, insert F)</text>
-  <path class="fixture-vise" d="M131.37 380.9L628.89 380.9L628.89 331.9L131.37 331.9Z"/>
-  <path class="clamp" d="M418.89 331.9L558.89 331.9L558.89 151.48L418.89 151.48Z"/>
-  <path class="clamp" d="M201.37 331.9L341.37 331.9L341.37 151.48L201.37 151.48Z"/>
-  <path class="fixture-support" d="M344.87 331.9L367.27 331.9L367.27 243.0L344.87 243.0Z"/>
-  <path class="fixture-support" d="M392.99 331.9L415.39 331.9L415.39 243.0L392.99 243.0Z"/>
-  <path class="part-rest" d="M341.37 243.0L418.89 243.0L418.89 165.48L341.37 165.48Z"/>
-  <path class="part-kept" d="M380.0 168.17L408.28 186.12L408.28 222.1L380.0 240.04L351.72 222.1L351.72 186.12Z"/>
-  <path class="cutter" d="M372.51 61.42L372.51 151.2L372.51 151.2L373.27 156.95L375.49 162.31L379.02 166.91L383.62 170.45L388.98 172.67L394.74 173.42L400.49 172.67L405.85 170.45L410.45 166.91L413.98 162.31L416.2 156.95L416.96 151.2L416.96 61.42Z"/>
-  <circle class="arrow" cx="345.74" cy="81.2" r="7" fill="none"/>
-  <line class="arrow" x1="340.74" y1="76.2" x2="350.74" y2="86.2"/>
-  <line class="arrow" x1="340.74" y1="86.2" x2="350.74" y2="76.2"/>
-  <circle class="leader-dot" cx="416.96" cy="67.2" r="2.2"/>
-  <line class="leader" x1="416.96" y1="67.2" x2="417.2" y2="40"/>
-  <text class="label-halo" x="423.2" y="44" text-anchor="start">1/4 in ball end mill, T3, on an upper flank</text>
-  <text class="label" x="423.2" y="44" text-anchor="start">1/4 in ball end mill, T3, on an upper flank</text>
-  <circle class="leader-dot" cx="488.89" cy="204.24" r="2.2"/>
-  <line class="leader" x1="488.89" y1="204.24" x2="594" y2="200"/>
-  <text class="label-halo" x="600" y="204" text-anchor="start">fixed jaw, W on it</text>
-  <text class="label" x="600" y="204" text-anchor="start">fixed jaw, W on it</text>
-  <circle class="leader-dot" cx="355.37" cy="287.45" r="2.2"/>
-  <line class="leader" x1="355.37" y1="287.45" x2="221.2" y2="330"/>
-  <text class="label-halo" x="215.2" y="334" text-anchor="end">1/2 in parallels, S on them</text>
-  <text class="label" x="215.2" y="334" text-anchor="end">1/2 in parallels, S on them</text>
-  <circle class="leader-dot" cx="166.37" cy="356.4" r="2.2"/>
-  <line class="leader" x1="166.37" y1="356.4" x2="126" y2="400"/>
-  <text class="label-halo" x="120" y="404" text-anchor="end">vise bed</text>
-  <text class="label" x="120" y="404" text-anchor="end">vise bed</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- End view of the stub as held for -37, the stub past the jaws' end: the shank behind it on the 1/2 in parallels (S down) on the vise bed between the jaws, W on the fixed jaw to the right, the jaws 1.77 tall; the 1/4 in ball end mill 1.25 out of its collet, vertical, its ball on an upper flank near the ridge, the collet over the jaws' top; its pass along the stub. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="14" y="20">Setup 8, Op 220: the upper flanks (to scale, 5 px/mm; end view of the stub, insert F)</text>
+  <path class="fixture-vise" d="M152.41 398.5L607.78 398.5L607.78 363.5L152.41 363.5Z"/>
+  <path class="clamp" d="M407.78 363.5L532.78 363.5L532.78 138.77L407.78 138.77Z"/>
+  <path class="clamp" d="M227.41 363.5L352.41 363.5L352.41 138.77L227.41 138.77Z"/>
+  <path class="fixture-support" d="M354.91 363.5L370.91 363.5L370.91 300.0L354.91 300.0Z"/>
+  <path class="fixture-support" d="M389.28 363.5L405.28 363.5L405.28 300.0L389.28 300.0Z"/>
+  <path class="part-rest" d="M352.41 300.0L407.78 300.0L407.78 244.63L352.41 244.63Z"/>
+  <path class="part-kept" d="M380.0 246.55L400.2 259.37L400.2 285.07L380.0 297.89L359.8 285.07L359.8 259.37Z"/>
+  <path class="cutter" d="M374.65 91.55L374.65 234.43L374.65 234.43L375.19 238.54L376.78 242.36L379.3 245.65L382.59 248.18L386.42 249.76L390.53 250.3L394.64 249.76L398.46 248.18L401.75 245.65L404.27 242.36L405.86 238.54L406.4 234.43L406.4 91.55Z"/>
+  <path class="cutter" d="M335.53 91.55L445.53 91.55L445.53 41.55L335.53 41.55Z"/>
+  <circle class="arrow" cx="340.53" cy="174.43" r="7" fill="none"/>
+  <line class="arrow" x1="335.53" y1="169.43" x2="345.53" y2="179.43"/>
+  <line class="arrow" x1="335.53" y1="179.43" x2="345.53" y2="169.43"/>
+  <circle class="leader-dot" cx="374.65" cy="134.43" r="2.2"/>
+  <line class="leader" x1="374.65" y1="134.43" x2="274.4" y2="110"/>
+  <text class="label-halo" x="268.4" y="114" text-anchor="end">1/4 in ball end mill, T3, 1.25 out</text>
+  <text class="label" x="268.4" y="114" text-anchor="end">1/4 in ball end mill, T3, 1.25 out</text>
+  <circle class="leader-dot" cx="445.53" cy="66.55" r="2.2"/>
+  <line class="leader" x1="445.53" y1="66.55" x2="474" y2="60"/>
+  <text class="label-halo" x="480" y="64" text-anchor="start">R8 collet, over the jaws' top</text>
+  <text class="label" x="480" y="64" text-anchor="start">R8 collet, over the jaws' top</text>
+  <circle class="leader-dot" cx="507.78" cy="200.0" r="2.2"/>
+  <line class="leader" x1="507.78" y1="200.0" x2="607.2" y2="230"/>
+  <text class="label-halo" x="613.2" y="234" text-anchor="start">fixed jaw, W on it</text>
+  <text class="label" x="613.2" y="234" text-anchor="start">fixed jaw, W on it</text>
+  <circle class="leader-dot" cx="397.78" cy="331.75" r="2.2"/>
+  <line class="leader" x1="397.78" y1="331.75" x2="538.8" y2="360"/>
+  <text class="label-halo" x="544.8" y="364" text-anchor="start">1/2 in parallels, S on them</text>
+  <text class="label" x="544.8" y="364" text-anchor="start">1/2 in parallels, S on them</text>
+  <circle class="leader-dot" cx="177.41" cy="381.0" r="2.2"/>
+  <line class="leader" x1="177.41" y1="381.0" x2="156" y2="420"/>
+  <text class="label-halo" x="150" y="424" text-anchor="end">vise bed</text>
+  <text class="label" x="150" y="424" text-anchor="end">vise bed</text>
 </svg>

@@ -289,6 +289,14 @@ def test_the_stub_programs_cut_the_drawings_stub(ctx) -> None:
     c = F["plate_top"]["above_axis_nominal"] - top
     seated_ridge = floor + ctx["geometry"]["shank"] + ridge_z
     assert seated_ridge - c == pytest.approx(stubs["ridge_above_c_nominal"], abs=0.0254)
+    # -38 runs with S up and Z0 on S (Op 200): its ridge, read the same way,
+    # leaves the drawing's height between the two ridges.
+    under = _feed_points(_lines(ctx, "stub_bottom"))
+    tips_b = under[np.isclose(under[:, 0], under[:, 0].min())]
+    ridge_b = max(tips_b[:, 2]) + r - r * math.cos(theta)
+    assert ctx["geometry"]["shank"] + ridge_z + ridge_b == pytest.approx(
+        stubs["height_nominal"], abs=0.002
+    )
 
 
 def test_a_clamp_moved_into_the_rough_is_caught(ctx, tmp_path) -> None:
