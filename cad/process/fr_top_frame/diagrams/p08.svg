@@ -4,8 +4,6 @@
   <text class="title" x="20" y="20">Setup 9, file 08: E underside up, the hub left standing (from above, to scale, 1.7 px/mm)</text>
   <rect class="clamp" x="275.1" y="52.6" width="269.7" height="37.4"/>
   <rect class="clamp" x="275.1" y="176.4" width="269.7" height="37.4"/>
-  <rect class="hidden" x="323.6" y="90.0" width="172.7" height="5.4" fill="none"/>
-  <rect class="hidden" x="323.6" y="171.0" width="172.7" height="5.4" fill="none"/>
   <rect class="part-removed" x="240.5" y="90.0" width="339.0" height="86.4"/>
   <rect class="part-kept" x="359.0" y="109.4" width="101.9" height="47.5"/>
   <circle class="part-kept" cx="410.0" cy="133.2" r="25.5"/>
@@ -18,4 +16,6 @@
   <circle class="leader-dot" cx="410.0" cy="158.0" r="2.0"/>
   <text class="label" x="40.0" y="312.0">hub: barrel, plate, ramps left standing</text>
   <text class="label" x="275.1" y="45.8">fixed jaw, Y0 (E's inner face); dashed: the 1/2 parallels</text>
+  <rect class="hidden" x="323.6" y="90.0" width="172.7" height="5.4" fill="none"/>
+  <rect class="hidden" x="323.6" y="171.0" width="172.7" height="5.4" fill="none"/>
 </svg>
