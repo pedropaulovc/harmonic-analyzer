@@ -31,33 +31,6 @@
   <line class="leader" x1="560.0" y1="45.0" x2="400.0" y2="165.3"/>
   <circle class="leader-dot" cx="400.0" cy="165.3" r="2.0"/>
   <text class="label" x="560.0" y="41.0">#21 taper-length drill, pecked .15</text>
-  <line class="leader" x1="640.0" y1="600.0" x2="570.4" y2="563.0"/>
-  <circle class="leader-dot" cx="570.4" cy="563.0" r="2.0"/>
-  <text class="label" x="640.0" y="612.0">4 in angle plate (one of two)</text>
-  <line class="leader" x1="600.0" y1="300.0" x2="471.7" y2="305.0"/>
-  <circle class="leader-dot" cx="471.7" cy="305.0" r="2.0"/>
-  <text class="label" x="600.0" y="296.0">1 × 2 upright on edge, the boss tops on it</text>
-  <line class="leader" x1="600.0" y1="230.0" x2="516.4" y2="177.3"/>
-  <circle class="leader-dot" cx="516.4" cy="177.3" r="2.0"/>
-  <text class="label" x="600.0" y="242.0">4 in C-clamp: upright's top and up boss</text>
-  <line class="leader" x1="620.0" y1="400.0" x2="540.4" y2="451.2"/>
-  <circle class="leader-dot" cx="540.4" cy="451.2" r="2.0"/>
-  <text class="label" x="620.0" y="396.0">3/8-16 SHCS (two) into the upright</text>
-  <line class="leader" x1="620.0" y1="470.0" x2="630.4" y2="542.0"/>
-  <circle class="leader-dot" cx="630.4" cy="542.0" r="2.0"/>
-  <text class="label" x="620.0" y="466.0">step clamp over the plate's foot (two)</text>
-  <line class="leader" x1="30.0" y1="450.0" x2="342.6" y2="517.9"/>
-  <circle class="leader-dot" cx="342.6" cy="517.9" r="2.0"/>
-  <text class="label" x="30.0" y="446.0">plug (1 in round) in the down socket, 1.50 out</text>
-  <line class="leader" x1="30.0" y1="540.0" x2="324.9" y2="560.0"/>
-  <circle class="leader-dot" cx="324.9" cy="560.0" r="2.0"/>
-  <text class="label" x="30.0" y="536.0">1-2-3 block under the plug</text>
-  <line class="leader" x1="30.0" y1="505.0" x2="305.1" y2="493.9"/>
-  <circle class="leader-dot" cx="305.1" cy="493.9" r="2.0"/>
-  <text class="label" x="30.0" y="517.0">step clamp over the plug</text>
-  <line class="leader" x1="760.0" y1="500.0" x2="669.4" y2="533.0"/>
-  <circle class="leader-dot" cx="669.4" cy="533.0" r="2.0"/>
-  <text class="label" x="760.0" y="496.0">T-slot stud</text>
   <line class="leader" x1="30.0" y1="120.0" x2="369.9" y2="181.8"/>
   <circle class="leader-dot" cx="369.9" cy="181.8" r="2.0"/>
   <text class="label" x="30.0" y="116.0">up boss, its socket's axis Z0</text>
