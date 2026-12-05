@@ -18,17 +18,27 @@
   <circle class="holes" cx="89.0" cy="352.5" r="3.8"/>
   <rect class="clamp" x="473.0" y="344.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="511.0" cy="352.5" r="3.8"/>
+  <rect class="fixture-support" x="270.0" y="210.5" width="60.0" height="40.0"/>
+  <circle class="fixture-support" cx="300.0" cy="428.5" r="9.0"/>
+  <circle class="fixture-support" cx="308.6" cy="322.5" r="9.0"/>
+  <text class="label" x="314.0" y="414.5">jack</text>
+  <text class="label" x="320.0" y="318.5">jack</text>
+  <rect class="clamp" x="292.0" y="422.5" width="16.0" height="60.0"/>
+  <text class="label" x="488.0" y="326.5">W end</text>
+  <text class="label" x="68.0" y="326.5">E end</text>
   <line class="datum" x1="280.0" y1="322.5" x2="320.0" y2="322.5"/>
   <line class="datum" x1="300.0" y1="342.5" x2="300.0" y2="302.5"/>
   <text class="datum-label" x="306.0" y="338.5">X0 Y0</text>
-  <circle class="holes" cx="343.7" cy="275.0" r="2.4"/>
-  <text class="label" x="348.7" y="270.0">C2</text>
-  <circle class="holes" cx="371.1" cy="275.0" r="2.4"/>
-  <text class="label" x="376.1" y="270.0">C4</text>
-  <circle class="cutter" cx="144.9" cy="234.3" r="10.0"/>
-  <text class="label" x="158.9" y="238.3">A1</text>
-  <circle class="cutter" cx="455.1" cy="234.3" r="10.0"/>
-  <text class="label" x="415.1" y="238.3">A3</text>
+  <circle class="holes" cx="256.3" cy="275.0" r="2.4"/>
+  <text class="label" x="261.3" y="270.0">C2</text>
+  <circle class="holes" cx="228.9" cy="275.0" r="2.4"/>
+  <text class="label" x="233.9" y="270.0">C4</text>
+  <circle class="holes" cx="455.1" cy="234.3" r="10.0"/>
+  <circle class="cutter" cx="461.2" cy="234.3" r="3.8"/>
+  <text class="label" x="415.1" y="238.3">A1</text>
+  <circle class="holes" cx="144.9" cy="234.3" r="10.0"/>
+  <circle class="cutter" cx="151.0" cy="234.3" r="3.8"/>
+  <text class="label" x="158.9" y="238.3">A3</text>
   <text class="label" x="12.0" y="424.0">toward you</text>
   <text class="label" x="12.0" y="158.0">back of the table</text>
   <rect class="fixture-table" x="573.0" y="470.0" width="234.0" height="7.2"/>

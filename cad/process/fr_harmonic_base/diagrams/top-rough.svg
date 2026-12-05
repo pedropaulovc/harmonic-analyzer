@@ -8,8 +8,8 @@
   <line class="centre-line" x1="10.0" y1="240.0" x2="590.0" y2="240.0"/>
   <rect class="part-rest" x="118.8" y="144.5" width="362.4" height="228.0"/>
   <rect class="hidden" x="134.4" y="159.8" width="331.2" height="197.4" fill="none"/>
-  <line class="hidden" x1="168.4" y1="367.4" x2="168.4" y2="149.6"/>
-  <line class="hidden" x1="431.6" y1="367.4" x2="431.6" y2="149.6"/>
+  <line class="hidden" x1="168.4" y1="367.2" x2="168.4" y2="149.8"/>
+  <line class="hidden" x1="431.6" y1="367.2" x2="431.6" y2="149.8"/>
   <rect class="active-face" x="116.0" y="250.5" width="368.0" height="128.0"/>
   <rect class="fixture-support" x="125.0" y="198.5" width="40.0" height="60.0"/>
   <rect class="fixture-support" x="435.0" y="198.5" width="40.0" height="60.0"/>
@@ -19,6 +19,16 @@
   <circle class="holes" cx="89.0" cy="228.5" r="3.8"/>
   <rect class="clamp" x="473.0" y="220.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="511.0" cy="228.5" r="3.8"/>
+  <rect class="fixture-support" x="270.0" y="330.5" width="60.0" height="40.0"/>
+  <circle class="fixture-support" cx="300.0" cy="152.5" r="9.0"/>
+  <circle class="fixture-support" cx="308.6" cy="258.5" r="9.0"/>
+  <text class="label" x="314.0" y="166.5">jack</text>
+  <text class="label" x="320.0" y="254.5">jack</text>
+  <rect class="clamp" x="292.0" y="98.5" width="16.0" height="60.0"/>
+  <circle class="cutter" cx="220.0" cy="308.5" r="3.8"/>
+  <text class="label" x="228.0" y="319.5">3/8 end mill, feeding along X</text>
+  <text class="label" x="488.0" y="262.5">W end</text>
+  <text class="label" x="68.0" y="262.5">E end</text>
   <line class="datum" x1="280.0" y1="258.5" x2="320.0" y2="258.5"/>
   <line class="datum" x1="300.0" y1="278.5" x2="300.0" y2="238.5"/>
   <text class="datum-label" x="306.0" y="274.5">X0 Y0</text>
