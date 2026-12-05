@@ -2,11 +2,19 @@
   <!-- Generated hand picture, to scale. Masked: boss tops, sockets, recesses, the E holes, reams; the underside A masked on the other face. -->
   <rect class="paper" x="0" y="0" width="820" height="360"/>
   <text class="title" x="20" y="20">Setup 21: masking before paint (from above, to scale, 0.85 px/mm)</text>
-  <rect class="part-kept" x="250.8" y="84.8" width="318.4" height="32.4"/>
-  <rect class="part-kept" x="250.8" y="242.8" width="318.4" height="32.4"/>
-  <rect class="part-kept" x="562.9" y="117.1" width="29.2" height="125.8"/>
-  <rect class="part-kept" x="227.9" y="117.1" width="29.2" height="125.8"/>
-  <rect class="part-kept" x="386.5" y="121.5" width="21.4" height="117.0"/>
+  <rect class="part-kept" x="562.9" y="97.1" width="29.2" height="165.8"/>
+  <rect class="part-kept" x="227.9" y="97.1" width="29.2" height="165.8"/>
+  <rect class="part-kept" x="250.8" y="68.6" width="318.4" height="32.4"/>
+  <rect class="part-kept" x="250.8" y="259.0" width="318.4" height="32.4"/>
+  <polygon class="part-kept" points="386.6,116.3 371.2,101.0 423.3,101.0 407.9,116.3 407.9,243.7 423.3,259.0 371.2,259.0 386.6,243.7"/>
+  <circle class="part-kept" cx="577.5" cy="84.8" r="18.9"/>
+  <circle class="holes" cx="577.5" cy="84.8" r="10.8" fill="#fff"/>
+  <circle class="part-kept" cx="577.5" cy="275.2" r="18.9"/>
+  <circle class="holes" cx="577.5" cy="275.2" r="10.8" fill="#fff"/>
+  <circle class="part-kept" cx="242.6" cy="84.8" r="18.9"/>
+  <circle class="holes" cx="242.6" cy="84.8" r="10.8" fill="#fff"/>
+  <circle class="part-kept" cx="242.6" cy="275.2" r="18.9"/>
+  <circle class="holes" cx="242.6" cy="275.2" r="10.8" fill="#fff"/>
   <circle class="fixture-support" cx="577.5" cy="84.8" r="18.9"/>
   <circle class="fixture-support" cx="577.5" cy="275.2" r="18.9"/>
   <circle class="fixture-support" cx="242.6" cy="84.8" r="18.9"/>

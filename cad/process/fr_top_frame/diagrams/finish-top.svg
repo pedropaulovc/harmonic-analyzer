@@ -3,11 +3,11 @@
   <rect class="paper" x="0" y="0" width="820" height="380"/>
   <text class="title" x="20" y="20">Setup 18, file 19: section through a boss on the socket's axis (to scale, 3 px/mm)</text>
   <rect class="fixture-support" x="60.0" y="253.8" width="120.0" height="76.2"/>
-  <rect class="part-kept" x="338.2" y="130.6" width="28.4" height="142.4"/>
-  <rect class="part-kept" x="233.3" y="130.6" width="28.4" height="142.4"/>
+  <rect class="part-kept" x="338.2" y="130.6" width="28.4" height="128.8"/>
+  <rect class="part-kept" x="233.3" y="130.6" width="28.4" height="128.8"/>
   <rect class="part-removed" x="258.7" y="130.6" width="82.5" height="48.9"/>
   <rect class="part-kept" x="120.0" y="144.3" width="113.3" height="109.5"/>
-  <path class="cutter" d="M300.1 23.3L300.1 198.7A19.0 4.6 0 0 0 338.2 198.7L338.2 23.3Z"/>
+  <path class="cutter" d="M300.1 16.5L300.1 191.9A19.0 4.6 0 0 0 338.2 191.9L338.2 16.5Z"/>
   <line class="arrow" x1="258.0" y1="40.6" x2="258.0" y2="100.6"/>
   <line class="leader" x1="450.0" y1="40.0" x2="319.2" y2="70.6"/>
   <circle class="leader-dot" cx="319.2" cy="70.6" r="2.0"/>

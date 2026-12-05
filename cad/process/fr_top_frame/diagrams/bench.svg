@@ -2,11 +2,11 @@
   <!-- Generated hand picture, to scale. #10-32 tap 4.826 through the counterbore and the clearance, across the socket, into the far wall. -->
   <rect class="paper" x="0" y="0" width="760" height="320"/>
   <text class="title" x="20" y="20">Setup 20: tapping a cross hole by hand (section through a boss, to scale, 3 px/mm)</text>
-  <circle class="part-kept" cx="300.0" cy="290.0" r="66.7"/>
-  <circle class="holes" cx="300.0" cy="290.0" r="38.2" fill="#fff"/>
-  <path class="cutter" d="M292.8 136.2L292.8 344.5A7.2 1.7 0 0 0 307.2 344.5L307.2 136.2Z"/>
-  <rect class="cutter" x="210.0" y="182.0" width="180.0" height="18.0"/>
-  <line class="leader" x1="430.0" y1="40.0" x2="300.0" y2="170.0"/>
-  <circle class="leader-dot" cx="300.0" cy="170.0" r="2.0"/>
+  <circle class="part-kept" cx="300.0" cy="225.0" r="66.7"/>
+  <circle class="holes" cx="300.0" cy="225.0" r="38.2" fill="#fff"/>
+  <path class="cutter" d="M292.8 71.2L292.8 279.5A7.2 1.7 0 0 0 307.2 279.5L307.2 71.2Z"/>
+  <rect class="cutter" x="210.0" y="117.0" width="180.0" height="18.0"/>
+  <line class="leader" x1="430.0" y1="40.0" x2="300.0" y2="105.0"/>
+  <circle class="leader-dot" cx="300.0" cy="105.0" r="2.0"/>
   <text class="label" x="430.0" y="36.0">T-handle tap wrench (schematic) and #10-32 tap</text>
 </svg>
