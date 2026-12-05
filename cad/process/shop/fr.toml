@@ -12,15 +12,6 @@
 description = "8-32 UNC bottoming tap (1–2 chamfered threads); T-handle wrench"
 tap_drill_mm = 3.4544
 
-# MHA-FR-05's chamfers on 1018 cold-finished (cad/process/fr_rocker_arm_support):
-# the 1/4 in 90° chamfer mill (common.toml tools.chamfer-mill-330ch-1-4-90;
-# Tool Alliance 330CH, solid carbide, 2 flutes, 2-1/2 in overall: 1.80 out of
-# the collet it keeps .70 in it). Speed and chip load from the same 6G
-# table as the 1018 end-mill settings (common.toml, "Carbide End Mill Speeds
-# and Feeds, General Purpose, Uncoated", read 2026-11-17), row Mild - 1018:
-# 350 SFM is 5348 rpm on 1/4 in, over the spindle's 2800 (183 ft/min on the
-# body); 1/4 in .0017 in/tooth, the chip-load factor left at 1.0.
-# 2800 × 2 × .0017 = 9.5 in/min.
 # The top frame's four bosses, pre-bored on the lathe (E pilot, then 33/64
 # through): the same hand-fed tailstock drilling as dt.toml's
 # lathe-drill-23-64-1018.
@@ -36,6 +27,16 @@ material = "lathe-1018-cold-finished"
 sfm = 60
 feed = "tailstock quill by hand, steady"
 fluid = "drill"
+
+# MHA-FR-05's chamfers on 1018 cold-finished (cad/process/fr_rocker_arm_support):
+# the 1/4 in 90° chamfer mill (common.toml tools.chamfer-mill-330ch-1-4-90;
+# Tool Alliance 330CH, solid carbide, 2 flutes, 2-1/2 in overall: 1.80 out of
+# the collet it keeps .70 in it). Speed and chip load from the same 6G
+# table as the 1018 end-mill settings (common.toml, "Carbide End Mill Speeds
+# and Feeds, General Purpose, Uncoated", read 2026-11-17), row Mild - 1018:
+# 350 SFM is 5348 rpm on 1/4 in, over the spindle's 2800 (183 ft/min on the
+# body); 1/4 in .0017 in/tooth, the chip-load factor left at 1.0.
+# 2800 × 2 × .0017 = 9.5 in/min.
 [settings.fr-chamfer-mill-1018-cf]
 tool = "chamfer-mill-330ch-1-4-90"
 material = "rocker-1018-cold-finished"
