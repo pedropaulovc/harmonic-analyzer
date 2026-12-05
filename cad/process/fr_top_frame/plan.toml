@@ -604,7 +604,7 @@ settings = "ball-endmill-carbide-2fl-1-4-1018-cf"
 milling_cuts = [
   { name = "rails inner root", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.048, radial_woc_mm = 3.048, traverse_mm = [-187.325, 187.325] },
 ]
-inspection = "Flange {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} thick at both ends (caliper); slot {{cad.crossbar_width_max_in:.3dot}}–{{cad.crossbar_width_max_in:.3dot}} +.020 wide: the crossbar's end must drop in."
+inspection = "Flange {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} thick at both ends (caliper); slot .010–.030 wider than the crossbar's end, calipers on both: the end must drop in."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rails_flange_t_band_mm}}" }]
 
 # ---------------------------------------------------------------- Setup 5
@@ -751,16 +751,16 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As Setup 6 (tops up, W at the fixed jaw, E beside it, centred)."
-datum = "fr-top-frame-07. `G54` X0 midway between W's ends; Y0 the fixed jaw; Z0 the parallels' top."
+holding = "As Setup 6 (tops up, E at the fixed jaw, W beside it, ends level, centred)."
+datum = "fr-top-frame-07. `G54` X0 midway between E's ends; Y0 the fixed jaw; Z0 the parallels' top."
 diagram = { file = "diagrams/p07.svg", alt = "File 07, to scale: from above, W and E tops up; the four R.875 copes at their ends and the 3/8 in end mill's climb arcs inside each." }
 envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 9.525, 5.08], y_span_mm = [88.9, 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_preweld_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 88.9, along_jaws_mm = "{{process.side_blank_length_mm}}", part_height_mm = "{{process.east_preweld_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [20.36, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 38.1, z = 39.6875 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below W's top on its ends: X0 midway; Z0 on a parallel's top beyond W's end."
-instruction_detailed = "3D probe, ball .25 below W's top: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on the fixed-jaw parallel beyond W's left end: `G10 L20 P1 Z0`."
+instruction = "3D probe .25 below E's top on its ends: X0 midway; Z0 on a parallel's top beyond E's end."
+instruction_detailed = "3D probe, ball .25 below E's top: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on the fixed-jaw parallel beyond E's left end: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -799,7 +799,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-08-east-hub (`M6 T1`; set 2650): round the hub's barrel, plate and ramps, levels of .100, down to the flange's underside; the hub stands {{cad.hub_drop_nominal_in:.3dot}} + .066 proud."
+instruction = "Run fr-top-frame-08-east-hub (`M6 T1`; set 2650): round the hub's barrel, plate and ramps, levels of .100, down to the flange's underside; the hub stands {{cad.hub_drop_nominal_in:.3dot}} proud plus the .066 its face keeps for the post-weld facing."
 settings = "endmill-carbide-3fl-1-2-1018-cf"
 milling_cuts = [
   { name = "east hub", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 6.35, traverse_mm = [-99.695, 99.695] },
