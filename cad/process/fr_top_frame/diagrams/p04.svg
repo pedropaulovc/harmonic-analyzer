@@ -1,21 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Cope centre X0, 7.375 in from the rail's end (187.325 from its middle); arc R22.225 through the end; the 3/8 end mill on the climb arc; the far end on a jack (off the picture). -->
+  <!-- Generated hand picture, to scale. Cope centre 197.0 from the rail's middle (X0), 9.68 beyond its right end at 187.325; arc R22.225 takes the whole end; the jaws' right end 22.2 in from the rail's end; the 3/8 end mill on the climb arc; the far end on a jack (off the picture). -->
   <rect class="paper" x="0" y="0" width="820" height="330"/>
   <text class="title" x="20" y="20">Setup 5, file 04: from above, the rail's right end past the jaws (to scale, 2.4 px/mm)</text>
-  <rect class="clamp" x="110.0" y="97.2" width="380.8" height="52.8"/>
-  <rect class="clamp" x="110.0" y="241.4" width="380.8" height="52.8"/>
-  <rect class="part-kept" x="110.0" y="150.0" width="306.7" height="91.4"/>
-  <polygon class="part-removed" points="416.7,150.0 544.4,150.0 544.4,241.4 416.7,241.4"/>
-  <polygon class="part-kept" points="110.0,150.0 442.4,150.0 439.4,152.0 435.7,154.9 432.3,158.0 429.1,161.4 426.3,165.1 423.8,169.1 421.7,173.2 419.9,177.5 418.5,181.9 417.5,186.5 416.9,191.1 416.7,195.7 416.9,200.4 417.5,205.0 418.5,209.5 419.9,214.0 421.7,218.3 423.8,222.4 426.3,226.3 429.1,230.0 432.3,233.4 435.7,236.6 439.4,239.4 442.4,241.4 110.0,241.4"/>
-  <circle class="hidden" cx="470.0" cy="195.7" r="53.3" fill="none"/>
-  <circle class="cutter" cx="428.1" cy="195.7" r="11.4"/>
-  <line class="arrow" x1="426.8" y1="162.0" x2="436.4" y2="135.6"/>
-  <text class="label" x="470.0" y="195.7" text-anchor="middle">X0</text>
-  <line class="leader" x1="560.0" y1="300.0" x2="428.0" y2="207.6"/>
-  <circle class="leader-dot" cx="428.0" cy="207.6" r="2.0"/>
-  <text class="label" x="560.0" y="312.0">3/8 in end mill, climbing round the R.875</text>
-  <line class="leader" x1="40.0" y1="300.0" x2="182.0" y2="265.4"/>
-  <circle class="leader-dot" cx="182.0" cy="265.4" r="2.0"/>
+  <rect class="clamp" x="62.6" y="97.2" width="380.8" height="52.8"/>
+  <rect class="clamp" x="62.6" y="241.4" width="380.8" height="52.8"/>
+  <polygon class="part-removed" points="492.5,150.0 496.8,150.0 496.8,241.4 492.5,241.4 492.5,241.4 488.6,238.9 485.0,236.0 481.6,232.8 478.5,229.3 475.8,225.5 473.3,221.6 471.3,217.4 469.6,213.1 468.2,208.6 467.3,204.1 466.8,199.4 466.7,194.8 467.0,190.1 467.6,185.5 468.7,181.0 470.2,176.6 472.1,172.3 474.3,168.2 476.8,164.4 479.7,160.7 482.9,157.4 486.4,154.3 490.2,151.5"/>
+  <polygon class="part-kept" points="64.0,150.0 492.5,150.0 490.2,151.5 486.4,154.3 482.9,157.4 479.7,160.7 476.8,164.4 474.3,168.2 472.1,172.3 470.2,176.6 468.7,181.0 467.6,185.5 467.0,190.1 466.7,194.8 466.8,199.4 467.3,204.1 468.2,208.6 469.6,213.1 471.3,217.4 473.3,221.6 475.8,225.5 478.5,229.3 481.6,232.8 485.0,236.0 488.6,238.9 492.5,241.4 492.5,241.4 64.0,241.4"/>
+  <circle class="hidden" cx="520.0" cy="195.7" r="53.3" fill="none"/>
+  <circle class="cutter" cx="478.1" cy="195.7" r="11.4"/>
+  <line class="arrow" x1="476.8" y1="162.0" x2="486.4" y2="135.6"/>
+  <line class="leader" x1="600.0" y1="70.0" x2="520.0" y2="195.7"/>
+  <circle class="leader-dot" cx="520.0" cy="195.7" r="2.0"/>
+  <text class="label" x="600.0" y="66.0">the cope's centre, X7.7560</text>
+  <line class="leader" x1="600.0" y1="300.0" x2="478.0" y2="207.6"/>
+  <circle class="leader-dot" cx="478.0" cy="207.6" r="2.0"/>
+  <text class="label" x="600.0" y="312.0">3/8 in end mill, climbing round the R.875</text>
+  <line class="leader" x1="40.0" y1="300.0" x2="299.4" y2="265.4"/>
+  <circle class="leader-dot" cx="299.4" cy="265.4" r="2.0"/>
   <text class="label" x="40.0" y="312.0">vise jaws</text>
-  <text class="label" x="40.0" y="50.0">the far end rests on a jack screw (off the picture, to the left)</text>
+  <text class="label" x="40.0" y="50.0">X0 the rail's middle; the far end on a jack screw (off the picture, to the left)</text>
 </svg>

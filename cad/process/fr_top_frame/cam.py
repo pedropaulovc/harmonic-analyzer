@@ -1001,6 +1001,18 @@ def context(
         _pecked(set_at, spot_face_depth, set_tip, p["set_peck_mm"], east_face + CLEAR_MM),
     ]], stock_09, {**set_holes, "z_bottom": _r(set_tip)})
 
+    # The tap guide and the tap in its wrench stand under the collet face
+    # over E on its side (its 2.00 width up) in the vise: the plan's stack.
+    stack = (
+        shop["machines"]["pm-30mv"]["spindle_to_table_mm"][1]
+        - shop["limits"]["tool_change_clearance_mm"]
+        - p["vise_bed_height_mm"]
+        - p["parallel_height_mm"]
+        - east_blank_w
+        - p["r8_collet_gauge_mm"]
+    )
+    _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
+
     manual = {
         "set_tap": {
             "tool": numbers["tap-guide"],
@@ -1226,11 +1238,11 @@ def context(
                 face = z_of(top_y)
                 ko = [xy(ream_x, sign * hole_z)]
                 ko_holes = {"centres": [list(c) for c in ko]}
-                section(name, "spot", f"knockout spot {where}", top, [[f"ko_spot_{where}", "spot the knockout",
+                section(name, "spot", f"knockout spot {where}", face, [[f"ko_spot_{where}", "spot the knockout",
                         _spot(ko, face, face - KO_SPOT_MM, top + TABLE_CLEAR_MM)]], stock,
                         {**ko_holes, "z_bottom": _r(face - KO_SPOT_MM)})
                 ko_top_tip = face - ko_meet - ko_overlap - _point(dia("drill-51"))
-                section(name, "drill-51", f"knockout top {where}", top, [[f"ko_top_{where}", "drill the #51 knockout from the top",
+                section(name, "drill-51", f"knockout top {where}", face, [[f"ko_top_{where}", "drill the #51 knockout from the top",
                         _pecked(ko, face, ko_top_tip, p["knockout_peck_mm"], top + TABLE_CLEAR_MM)]], stock,
                         {**ko_holes, "z_bottom": _r(ko_top_tip)})
 
