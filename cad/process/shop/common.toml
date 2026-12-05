@@ -315,6 +315,19 @@ description = "MT3 dead centre in the lathe tailstock"
 [tools.live-centre-mt3]
 description = "MT3 live centre in the lathe tailstock"
 short = "live centre"
+# The lathe's ER-40 collet chuck on the D1-4 spindle nose, its metric collets
+# and the ER-40 collet blocks (audit Q-T2/Q-T3, owner 2026-12-05); make, price
+# and status are cad/config/shop-equipment/fixtures (chuck, blocks) and
+# holders (collets), same keys.
+[tools.collet-chuck-er40-d1-4]
+description = "ER-40 adjustable collet chuck on the lathe's D1-4 spindle nose; runout set with its adjusting screws"
+short = "ER-40 collet chuck"
+[tools.er40-collets-accusize-3350-0586]
+description = "ER-40 metric collet, 4-26 mm by 1 mm; each grips from 1 mm under its size to its size"
+short = "ER-40 collet"
+[tools.collet-blocks-er40-lms-6845]
+description = "ER-40 collet block, hex or square, ground on all four sides"
+short = "ER-40 collet block"
 # The mill's tap guide (owner, Pedro, answered in person 2026-11-21: "remove
 # mention of dead centre ; use
 # https://littlemachineshop.com/products/tap-guide-fisher?variant=45472915226805
