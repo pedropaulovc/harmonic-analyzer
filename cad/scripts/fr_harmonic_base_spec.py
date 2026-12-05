@@ -416,6 +416,9 @@ LINEAR_BAND_MM = printed_band_mm(2, unit=UNIT)
 AS_WELDED_BAND_MM = 0.762  # ±.03
 AS_WELDED_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "PocketProfile": ("PocketLen", "PocketWid"),
+    # The flange's edge to the pocket's wall: the wall is a welded piece's
+    # face (owner ruling Q67 a, 2026-12-05).
+    "PlanReference": ("PocketX", "PocketY"),
     "SocketBossProfile": UNDERSIDE_LOCATION_DIMENSIONS["SocketBossProfile"],
     "LongRibProfile": ("LongRibY",),
     "CrossRibProfile": ("CrossRibX",),
