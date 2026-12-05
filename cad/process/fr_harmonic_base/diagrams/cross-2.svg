@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table, 11.31 high, the seats at X +/-7.76, their #21 holes 2.16 deep (dashed). From the right: the 4 in angle plate, the frame's underside against its upright, a C-clamp; the ER16 chuck 1.49 out of the nose, the #21 drill 2.40 out at the bottom of its hole: the nose 15.20 over the table; the 17.00 limit. -->
+  <rect class="paper" x="0" y="0" width="900" height="560"/>
+  <text class="title" x="16" y="18">Setup 14, second face: the frame on its front flange face, rear face up (to scale, 22 px/in)</text>
+  <rect class="fixture-table" x="29.0" y="480.0" width="462.0" height="8.8"/>
+  <rect class="part-kept" x="62.0" y="231.2" width="396.0" height="248.8"/>
+  <rect class="part-removed" x="85.4" y="231.2" width="7.7" height="3.9"/>
+  <line class="hidden" x1="89.3" y1="231.2" x2="89.3" y2="278.6"/>
+  <rect class="part-removed" x="426.9" y="231.2" width="7.7" height="3.9"/>
+  <line class="hidden" x1="430.7" y1="231.2" x2="430.7" y2="278.6"/>
+  <text class="label" x="62.0" y="218.2">rear face up; the seats at X ±7.76</text>
+  <rect class="fixture-table" x="580.0" y="480.0" width="220.0" height="8.8"/>
+  <rect class="fixture-vise" x="690.0" y="392.0" width="13.2" height="88.0"/>
+  <rect class="fixture-vise" x="690.0" y="466.8" width="88.0" height="13.2"/>
+  <rect class="part-kept" x="646.0" y="231.2" width="44.0" height="248.8"/>
+  <rect class="clamp" x="639.4" y="405.2" width="70.4" height="8.8"/>
+  <rect class="cutter" x="655.2" y="225.8" width="3.5" height="52.8"/>
+  <rect class="fixture-support" x="641.6" y="193.1" width="30.8" height="32.8"/>
+  <line class="dims" x1="769.2" y1="480.0" x2="769.2" y2="106.0"/>
+  <line class="dims" x1="762.6" y1="106.0" x2="775.8" y2="106.0"/>
+  <text class="label" x="773.6" y="114.8">17.00</text>
+  <text class="label" x="712.0" y="176.4">nose 15.20</text>
+  <text class="label" x="712.0" y="348.0">angle plate</text>
+  <text class="label" x="712.0" y="400.8">C-clamp</text>
+  <text class="label" x="16" y="540">The #21 in the ER16 chuck, 2.40 out; with 1.00 to load it the stack is 16.20, under the mill's 17.00.</text>
+</svg>

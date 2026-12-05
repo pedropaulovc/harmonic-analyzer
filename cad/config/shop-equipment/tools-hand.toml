@@ -662,3 +662,18 @@ status = "on_hand"
 location = "makerspace"
 note = "Available to use at the makerspace (the owner's own or the makerspace's, Q56). Make, model and disc grits not recorded."
 cite = ["Owner ruling 2026-12-02 (Pedro), #3891 Q56, relayed by the coordinator: drop the helmet, grinder, flap discs and F-clamps from the to-buy list"]
+
+# The makerspace's MIG welder: the frame weldments (MHA-FR-01, MHA-FR-02) are
+# welded at the makerspace (owner ruling 2026-12-02 (Pedro), #3891 Q21: "no
+# welder is bought; welding is done at a makerspace or on a borrowed
+# machine"; Q55: MIG, with the makerspace's own wire and gas, the owner
+# confirms them on site). Make, model, output range and the wire loaded are
+# not on record: the travelers ask for ER70S-6 (or equal) solid wire and its
+# shielding gas, as the drawings' weld note does.
+[tools.mig-welder-makerspace]
+name = "MIG welder with its solid wire and shielding gas (makerspace)"
+kind = "welder"
+status = "on_hand"
+location = "makerspace"
+note = "The makerspace's, available to use. Make, model, output range, wire size and gas not recorded: the owner confirms ER70S-6 (or equal) wire and its gas on site before welding."
+cite = ["Owner ruling 2026-12-02 (Pedro), #3891 Q21 and Q55, relayed by the coordinator: welding at a makerspace; MIG with the makerspace's own wire and gas, nothing to buy"]
