@@ -23,6 +23,13 @@
   <line class="leader" x1="300.0" y1="385.0" x2="246.1" y2="290.4"/>
   <circle class="leader-dot" cx="246.1" cy="290.4" r="2.0"/>
   <text class="label" x="300.0" y="397.0">jack screws under both ends (behind)</text>
-  <text class="label" x="450.9" y="364.0">R1, top on the fixed jaw (Y0)</text>
-  <text class="label" x="121.3" y="118.6">R2</text>
+  <line class="leader" x1="40.0" y1="120.0" x2="150.1" y2="211.4"/>
+  <circle class="leader-dot" cx="150.1" cy="211.4" r="2.0"/>
+  <text class="label" x="40.0" y="116.0">R2</text>
+  <line class="leader" x1="560.0" y1="120.0" x2="326.1" y2="211.4"/>
+  <circle class="leader-dot" cx="326.1" cy="211.4" r="2.0"/>
+  <text class="label" x="560.0" y="116.0">R1, top on the fixed jaw</text>
+  <line class="leader" x1="560.0" y1="200.0" x2="409.3" y2="204.0"/>
+  <circle class="leader-dot" cx="409.3" cy="204.0" r="2.0"/>
+  <text class="label" x="560.0" y="196.0">fixed jaw, Y0</text>
 </svg>
