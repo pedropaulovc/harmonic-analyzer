@@ -1241,8 +1241,9 @@ def test_pad_deck_and_pocket_are_placed_from_x0_y0_as_baselines() -> None:
     # Sheet 3: X0 Y0 is the bottom view's top-left corner.
     x0, y0 = sheet._bottom_xy(-spec.BOTTOM_LENGTH / 2.0, spec.BOTTOM_REAR_Z)
     keep = sheet.UNDERSIDE_BOTTOM_KEEP
-    pocket_x = box(keep["PocketX"], "18.35")
-    pocket_y = box(keep["PocketY"], "18.35")
+    # PocketX/PocketY print the as-welded band (".72 ±.03").
+    pocket_x = box(keep["PocketX"], ".72 ±.03")
+    pocket_y = box(keep["PocketY"], ".72 ±.03")
     wall_x = sheet._bottom_xy(-spec.POCKET_HALF_X, 0.0)[0]
     wall_y = sheet._bottom_xy(0.0, spec.POCKET_HALF_Z)[1]
     # Above the rear edge, right of its span; the dimension line ~2.8 mm under
