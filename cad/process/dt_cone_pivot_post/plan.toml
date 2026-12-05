@@ -773,16 +773,24 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The second plug: face the parted end clean, DRO Z0 on it, finish Z0 to Z-.5500 to S2 less {{process.bond_aim_in:.5dot}} as above, chamfer the end's corner, mike it (S2 less .0005 to .003) and part it off {{cad.cone_boss_plug_length_in:.2dot}} long as in Op 400, the blade set again on this faced end; scribe two lines across its unchamfered end: plug 2."
+instruction = "The second plug: face the parted end clean, DRO Z0 on it, finish Z0 to Z-.5500 to S2 less {{process.bond_aim_in:.5dot}} as above, miking between the last light passes, and chamfer the end's corner {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side."
+inspection = "Between S2 less .003 and S2 less .0005 at both readings. Over: another light pass. Under: part the length off at Z-.5500, draw the bar out .55, face it, rough to Z-.5500 to Ø{{process.plug_rough_in:.2dot}} and Op 410 again; the sleeve then from a new length of the 1 1/4 bar, as in Op 470."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cone_boss_bond_clearance_band_mm}}" }]
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Calipers on each plug's length; file off the parting pip on the unchamfered end."
-inspection = "Each plug {{cad.cone_boss_plug_length_min_in:.2dot}}–{{cad.cone_boss_plug_length_max_in:.2dot}} long; each diameter as miked above."
+speed_kind = "spindle"
+tool = "cutoff"
+drilling = "none"
+sizing = "other"
+instruction = "Spindle stopped: bring the blade's chuck-side face onto this faced end and set DRO Z there to the blade's width, as in Op 400: the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.cone_boss_plug_length_in:.2dot}}: plug 2; scribe two lines across its unchamfered end. File the parting pip off each plug's unchamfered end; calipers on each plug's length."
+inspection = "Each plug {{cad.cone_boss_plug_length_min_in:.2dot}}–{{cad.cone_boss_plug_length_max_in:.2dot}} long."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cone_boss_plug_length_band_mm}}" }]
+settings = "lathe-part-gray-iron"
+cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -838,7 +846,7 @@ cut_diameter_mm = "{{cad.crank_boss_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over C less .0005: another light pass and mike again. Under C less .003: make the sleeve again from a new length of the 1 1/4 bar, 4.0 or longer: .75 of it in the 3-jaw, drawn out 3.30, and on from Op 440."
+instruction = "Over C less .0005: another light pass and mike again. Under C less .003: make the sleeve again from a new length of the 1 1/4 bar, 4.1 or longer: .75 of it in the 3-jaw, drawn out 3.30, and on from Op 440."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -859,7 +867,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crank_boss_sleeve_length_
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Short: make the sleeve again from a new length of the 1 1/4 bar, 4.0 or longer: .75 of it in the 3-jaw, drawn out 3.30, and on from Op 440. Long: face its parted end back, the sleeve in the 3-jaw over a shim wrap, then calipers again."
+instruction = "Short: make the sleeve again from a new length of the 1 1/4 bar, 4.1 or longer: .75 of it in the 3-jaw, drawn out 3.30, and on from Op 440. Long: face its parted end back, the sleeve in the 3-jaw over a shim wrap, then calipers again."
 
 [[setups]]
 machine_kind = "other"

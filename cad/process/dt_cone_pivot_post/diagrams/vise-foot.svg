@@ -15,7 +15,7 @@
   <line class="hidden" x1="366.74" y1="406.59" x2="366.74" y2="211.57"/>
   <rect class="hidden" x="345.84" y="406.59" width="25.32" height="13.41"/>
   <rect class="part-removed" x="350.26" y="211.57" width="16.48" height="100.02"/>
-  <path class="cutter" d="M358.5 311.59L366.74 306.64L366.74 145.57L361.25 141.17L355.75 149.97L350.26 145.57L350.26 306.64Z"/>
+  <path class="cutter" d="M358.5 316.55L366.74 311.59L366.74 145.57L361.25 141.17L355.75 149.97L350.26 145.57L350.26 311.59Z"/>
   <line class="arrow" x1="384.34" y1="158.77" x2="384.34" y2="193.97"/>
   <line class="centre-line" x1="330.0" y1="428.8" x2="330.0" y2="189.57"/>
   <text class="label" x="430" y="52">M drill at X±{{cad.mount_east_station_in:.2dot}} from the foot face,</text>
