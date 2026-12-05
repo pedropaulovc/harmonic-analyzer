@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" width="760" height="450" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from the side, to scale at 200 px/in: the journal along the V of one 1.5 in V-block on the surface plate, the rear end at the block's end, the teeth past its other end; held down by hand; the .040 pin along the top space, the lever indicator's stylus on the pin's top, its post and magnetic base on the plate. -->
+  <rect class="paper" x="0" y="0" width="760" height="450"/>
+  <text class="title" x="20" y="22">Setup 11, Op 570: tooth-space runout to A on one V-block (to scale, 200 px/in)</text>
+  <rect class="fixture-table" x="20" y="400" width="720" height="30"/>
+  <rect class="cutter" x="143.2" y="370" width="80" height="30"/>
+  <rect class="cutter" x="179.2" y="64.7" width="8" height="305.3"/>
+  <rect class="cutter" x="179.2" y="64.7" width="136" height="8"/>
+  <rect class="clamp" x="286.4" y="224.9" width="300" height="175.1"/>
+  <rect class="part-kept" x="76" y="175.3" width="112" height="49.4"/>
+  <rect class="part-kept" x="188" y="183" width="24" height="34"/>
+  <rect class="part-kept" x="212" y="174.8" width="12" height="50.5"/>
+  <rect class="part-kept" x="224" y="180" width="6" height="40"/>
+  <rect class="part-kept" x="230" y="164.7" width="46.4" height="70.5"/>
+  <rect class="part-kept" x="276.4" y="175.1" width="310" height="49.8"/>
+  <rect class="stop-rod" x="206" y="164.7" width="104" height="8"/>
+  <polygon class="cutter" points="253.2,164.7 259.2,152.7 323.2,84.7 309.2,74.7 249.2,150.7"/>
+  <text class="label" x="333.2" y="84.7">lever indicator on the pin's top</text>
+  <text class="label-on-clamp" x="294.4" y="372">one V-block on the surface plate:</text>
+  <text class="label-on-clamp" x="294.4" y="390">the journal in its V, held down by hand</text>
+  <text class="label" x="24" y="360">indicator's base</text>
+  <line class="datum" x1="430" y1="170" x2="430" y2="136"/>
+  <text class="datum-label" x="438" y="130">A: the journal</text>
+  <text class="label" x="333.2" y="110">Ø{{process.pin_in:.3dot}} pin in the top space</text>
+  <line class="leader" x1="331" y1="114" x2="302" y2="166.7"/>
+  <circle class="leader-dot" cx="302" cy="168.7" r="3"/>
+</svg>

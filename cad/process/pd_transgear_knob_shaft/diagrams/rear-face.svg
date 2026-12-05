@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" width="760" height="410" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 400 px/in: the journal in the 3-jaw (schematic) over the brass shim, its parted rear end .12 out, the teeth off the sheet; the AR tool's point at the axis at the end of a facing skim, from the operator's side; the stock and the pip hatched. -->
+  <rect class="paper" x="0" y="0" width="760" height="410"/>
+  <text class="title" x="20" y="22">Setup 7, Op 330: the AR tool faces the rear end to the length (to scale, 400 px/in)</text>
+  <line class="centre-line" x1="40" y1="200" x2="664" y2="200"/>
+  <rect class="part-kept" x="40" y="150.2" width="340" height="99.6"/>
+  <rect class="part-removed" x="380" y="150.2" width="4" height="99.6"/>
+  <rect class="part-removed" x="384" y="192" width="12" height="16"/>
+  <rect class="part-rest" x="196" y="149" width="140" height="1.2"/>
+  <rect class="part-rest" x="196" y="249.8" width="140" height="1.2"/>
+  <rect class="fixture-vise" x="136" y="36" width="60" height="368"/>
+  <rect class="clamp" x="196" y="61" width="140" height="88"/>
+  <rect class="clamp" x="196" y="251" width="140" height="88"/>
+  <text class="label-on-clamp" x="200" y="333">3-jaw</text>
+  <polygon class="cutter" points="380,200 396,320 396,400 508,400 508,248"/>
+  <line class="arrow" x1="540" y1="360" x2="540" y2="248"/>
+  <text class="label" x="548" y="320">AR tool, to the axis</text>
+  <line class="datum" x1="380" y1="128" x2="380" y2="80"/>
+  <text class="datum-label" x="388" y="74">Z−&lt;L − {{process.length_aim_in:.3dot}}&gt;</text>
+  <text class="label" x="344" y="40">{{process.s7_out_in:.2dot}} out of the jaws (rule)</text>
+  <text class="label" x="200" y="357">3-jaw over the brass shim</text>
+  <text class="label" x="200" y="373">on the journal; the teeth</text>
+  <text class="label" x="200" y="389">off the sheet</text>
+</svg>

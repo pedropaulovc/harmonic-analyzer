@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 200 px/in: the piece 1.80 out of the 3-jaw (schematic), 1.20 in the jaws, the MT3 dead centre in its front centre; the AR tool from the operator's side at the end of the tips pass at Z-1.602; the stock it removes hatched; the turned shape to come dashed: stub, stud, neck, tips, run-out. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="20" y="22">Setup 3, Op 50: the AR tool turns the tips toward the chuck (to scale, 200 px/in)</text>
+  <line class="centre-line" x1="40" y1="175" x2="710" y2="175"/>
+  <rect class="fixture-vise" x="40" y="36" width="30" height="298"/>
+  <rect class="clamp" x="70" y="93.5" width="100" height="44"/>
+  <rect class="clamp" x="70" y="212.5" width="100" height="44"/>
+  <text class="label-on-clamp" x="74" y="250.5">3-jaw</text>
+  <rect class="part-kept" x="70" y="137.5" width="139.6" height="75"/>
+  <rect class="part-kept" x="209.6" y="139.7" width="320.4" height="70.5"/>
+  <rect class="part-removed" x="209.6" y="137.5" width="320.4" height="2.2"/>
+  <rect class="part-removed" x="209.6" y="210.3" width="320.4" height="2.2"/>
+  <polyline class="hidden" points="530,158 490,158 490,150.3 342,150.3 342,155 336,155 336,139.7 289.6,139.7 289.6,149.5 209.6,149.5"/>
+  <polyline class="hidden" points="530,192 490,192 490,199.7 342,199.7 342,195 336,195 336,210.3 289.6,210.3 289.6,200.5 209.6,200.5"/>
+  <polygon class="clamp" points="514.4,175 570,142.9 680,142.9 680,207.1 570,207.1"/>
+  <polygon class="cutter" points="209.6,210.3 219.6,234.3 219.6,294.3 269.6,294.3 269.6,230.3"/>
+  <line class="arrow" x1="359.6" y1="285" x2="289.6" y2="285"/>
+  <line class="datum" x1="530" y1="131" x2="530" y2="91"/>
+  <text class="datum-label" x="450" y="85">Z0 the faced front end</text>
+  <line class="datum" x1="209.6" y1="131" x2="209.6" y2="111"/>
+  <text class="datum-label" x="179.6" y="105">Z-{{process.runout_z_in:.3dot}}</text>
+  <text class="label" x="373.6" y="290">toward the chuck: tips Ø{{process.tips_aim_in:.4dot}}; mike, write D</text>
+  <text class="label" x="176" y="75">{{process.s3_out_in:.2dot}} out (rule)</text>
+  <text class="label" x="256" y="115">dashed: the shape still to cut</text>
+</svg>

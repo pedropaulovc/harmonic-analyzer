@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, section, to scale at 400 px/in: the journal's rear end in the 3-jaw (schematic); the #2-56 bottoming tap in the T-handle wrench (drawn short), its mark .39 from the point at the end face, the wrench's centre hole on the MT3 dead centre. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Setup 7, Op 370: the #2-56 bottoming tap to its mark (to scale, 400 px/in)</text>
+  <line class="centre-line" x1="40" y1="175" x2="760" y2="175"/>
+  <polygon class="section" points="40,125.2 374,125.2 380,131.2 380,157.8 238,157.8 238,161 212,161 203.6,175 40,175"/>
+  <polygon class="section" points="40,224.8 374,224.8 380,218.8 380,192.2 238,192.2 238,189 212,189 203.6,175 40,175"/>
+  <rect class="clamp" x="192" y="36" width="140" height="88"/>
+  <rect class="clamp" x="192" y="226" width="140" height="88"/>
+  <text class="label-on-clamp" x="196" y="308">3-jaw</text>
+  <polygon class="cutter" points="228.4,157.8 226.1,163 224.5,169 224,175 224.5,181 226.1,187 228.4,192.2 560,192.2 560,157.8"/>
+  <polygon class="cutter" points="560,127 660,127 660,223 560,223"/>
+  <polygon class="clamp" points="644,175 724,135 772,135 772,215 724,215"/>
+  <line class="datum" x1="380" y1="111" x2="380" y2="55"/>
+  <text class="datum-label" x="388" y="49">the tap's mark at the face</text>
+  <text class="label" x="500" y="255">T-handle wrench on the dead centre</text>
+</svg>
