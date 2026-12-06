@@ -3,7 +3,8 @@
 The drawing prints the far crown SR.19 at .XX (R.18-.20) and stations the
 set-screw flats from its root. ``cad/process/dt_pinion_lift_rod/cam.py``
 recomputes the radii the traveler's feeler check under the 3/16 leaf passes
-and refuses any outside the drawing's band, and refuses a program whose
+and refuses any outside the drawing's band, refuses a crown height band whose
+per-bar window the height gauge could tell apart, and refuses a program whose
 flats, cut from the apex, would leave their root bands for some crown in it.
 Its ``context`` runs here on the drawing's requirement manifest with no
 FreeCAD and no SolidWorks.
@@ -40,8 +41,6 @@ def test_context_accepts_the_plan() -> None:
     [
         ("crown_feeler_r_min_in", 0.1800, "crown_feeler_r_min_in"),
         ("crown_feeler_r_max_in", 0.2000, "crown_feeler_r_max_in"),
-        ("crown_height_min_in", 0.0436, "crown_height_min_in"),
-        ("crown_height_max_mm", 1.30, "crown_height_max_mm"),
     ],
 )
 def test_a_feeler_radius_off_the_recipes_is_refused(key, value, detail) -> None:
@@ -60,6 +59,14 @@ def test_a_feeler_that_passes_a_radius_outside_the_band_is_refused() -> None:
     p["crown_feeler_r_max_in"] = 0.2006
     with pytest.raises(ValueError, match="outside the drawing"):
         _context(plan)
+
+
+def test_a_height_gauge_fine_enough_to_read_one_bars_window_is_refused() -> None:
+    # A .0005 graduation reads the .0004 window shift: the band must then be the bar's own.
+    shop = copy.deepcopy(SHOP)
+    shop["gauges"]["height-gauge"]["resolution_mm"] = 0.0005 * 25.4
+    with pytest.raises(ValueError, match="half the height gauge's resolution"):
+        RECIPE.context(FEATURES, PLAN, shop, "rod.step")
 
 
 def test_a_feeler_too_thick_for_any_crown_is_refused() -> None:

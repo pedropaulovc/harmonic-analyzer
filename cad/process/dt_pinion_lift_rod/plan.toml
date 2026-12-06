@@ -117,15 +117,16 @@ crown_feeler_r_min_in = 0.1801
 crown_feeler_r_max_in = 0.1971
 # That check sets the ball turner on the trial offcut (a setting, not the
 # rod's acceptance). The rod's crown is judged in Op 220 by its height, the
-# apex reading less the root reading, over the heights every bar O.D. gives
-# inside R.18–.20: R.20 on Ø.2500, .20 − √(.20² − .125²) = .0439, to R.18 on
-# Ø.2492, .18 − √(.18² − .1246²) = .0500, rounded inward (cam.py recomputes
-# them); the adapter's cad.dome_far_form_height_min/max (.0436–.0505) is the
-# range of crowns the band can leave, wider than any one bar's.
-crown_height_min_in = 0.0439
-crown_height_max_in = 0.0500
-crown_height_min_mm = 1.1151
-crown_height_max_mm = 1.27
+# apex reading less the root reading, over the drawing's R.18–.20 spanning the
+# bar's Ø.2492–.2500 as supplied: R.20 on Ø.2492, .20 − √(.20² − .1246²) =
+# .0436 the shallowest, to R.18 on Ø.2500, .18 − √(.18² − .125²) = .0505 the
+# tallest: the adapter's cad.dome_far_form_height_min/max, which Op 140 and the
+# pictures print too (#4170: the band used to be the heights every O.D. shares,
+# .0439–.0500, and scrapped good crowns at both ends). On one bar the window is
+# narrower by at most .0004 (R.18 moves .00039 between Ø.2492 and .2500, R.20
+# .00032), under half the height gauge's .001 graduation, so the reading
+# cannot tell the bar's own window from the band; cam.py computes that shift
+# and checks it against the shop's gauges.height-gauge resolution.
 # The flats are stationed from the crown's root: the program cuts them from
 # the apex (X0) at the R.1875 crown's stations, which hold the root bands
 # for every crown in R.18–.20 (cam.py checks it); Op 300 reads them from
@@ -248,6 +249,11 @@ ref = "er32-collets-maritool"
 id = "spanner"
 name = "ER-32 nut spanner"
 ref = "er32-spanner-lms-6824"
+
+[[tools]]
+id = "loupe"
+name = "10x measuring loupe with reticle"
+ref = "loupe-10x-reticle"
 
 [[setups]]
 machine_kind = "other"
@@ -441,12 +447,12 @@ instruction = "A flat at the apex: the pivot is short of the axis: one more swee
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Take the rod out and stand it on the front face against the 1-2-3 block as Op 150. With the height gauge read the crown's apex, then the crown's root: the crease where the crown meets the O.D., the scriber's tip run up the O.D. under the loupe until it leaves it. Write both readings down: Op 300 uses them."
-inspection = "Root (the body) {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} over the front face; apex over the root {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} (crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}} on any bar Ø.2492–.2500)."
-gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.body_length_band_mm}}" }, { gauge = "height-gauge", band_mm = ["{{process.crown_height_min_mm}}", "{{process.crown_height_max_mm}}"] }]
+inspection = "Root (the body) {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} over the front face; apex over the root {{cad.dome_far_form_height_min_in:.4dot}}–{{cad.dome_far_form_height_max_in:.4dot}} (crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}} on the bar as supplied)."
+gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.body_length_band_mm}}" }, { gauge = "height-gauge", band_mm = ["{{cad.dome_far_form_height_min_mm}}", "{{cad.dome_far_form_height_max_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Root outside {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}}, or the crown's height outside {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}}: scrap the rod and make another from Setup 1."
+instruction = "Root outside {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}}, or the crown's height outside {{cad.dome_far_form_height_min_in:.4dot}}–{{cad.dome_far_form_height_max_in:.4dot}}: scrap the rod and make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -505,7 +511,10 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer the front face's edge 45°, {{cad.chamfer_front_leg_min_in:.3dot}}–{{cad.chamfer_front_leg_max_in:.3dot}} along the face, with the smooth file, turning the rod as you stroke (no less: the face bottoms in MHA-DT-16's bore, whose floor corner is R.008 max). Break the crown's rim and the flats' edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. and the crown's face untouched."
+uses = ["loupe"]
+instruction = "Chamfer the front face's edge 45° with the smooth file, turning the rod as you stroke; between strokes, the loupe on the front face, straight down, reads the chamfer's ring: stop at 5 reticle divisions (.004 each), .020, all round. Break the crown's rim and the flats' edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. and the crown's face untouched."
+inspection = "Front chamfer by the loupe, at two places 90° apart: {{cad.chamfer_front_leg_min_in:.3dot}}–{{cad.chamfer_front_leg_max_in:.3dot}} along the face, even all round (no less: the face bottoms in MHA-DT-16's bore, whose floor corner is R.008 max)."
+gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "With the calipers, each flat's length; back flat: from the crown's apex to its nearer end, less the crown's height (Op 220's apex reading minus its root reading); front flat: Op 220's root reading less the front face to its end toward the crown."
@@ -518,7 +527,7 @@ inspection = "No collet or jaw mark or raised burr on the O.D."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If a flat is out of station or length: scrap the rod and make another from Setup 1. If a collet or jaw mark is raised: stone it flush, the stone flat along the O.D., then Op 310 again; a mark still felt after that: scrap the rod and make another from Setup 1."
+instruction = "If the front chamfer is under {{cad.chamfer_front_leg_min_in:.3dot}} somewhere: file on there and read it again as Op 290; over {{cad.chamfer_front_leg_max_in:.3dot}}: scrap the rod and make another from Setup 1. If a flat is out of station or length: scrap the rod and make another from Setup 1. If a collet or jaw mark is raised: stone it flush, the stone flat along the O.D., then Op 310 again; a mark still felt after that: scrap the rod and make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Wipe the rod with {{fluid.finish}} (FINISH: bright machined, oil film). It leaves without its Ø{{cad.cross_hole_dia_min_in:.3dot}} pin hole: MHA-DT-00 match-drills it through the MHA-DT-16 hub at assembly."
