@@ -664,7 +664,9 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Turn both rails over end for end about Y, undersides still together, R2 still at the fixed jaw, their marked ends now to your right (+X); clamp; X0 again on R1's ends as before (Z0 unchanged)."
+instruction = "Turn both rails over end for end about Y, undersides still together, R2 still at the fixed jaw, their marked ends now to your right (+X); clamp; X0 again on R1's ends as before (Z0 unchanged). Then touch R2's two ends the same way, ball .25 below its upper side."
+inspection = "R2's two DRO X readings added and halved within .010 of 0: its middle on X0, so file 03's slot sits on R2's own middle as its copes will (Op 170). Out: tap R2 along X, clamp and touch again."
+gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.254] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1359,7 +1361,7 @@ diagram = { file = "diagrams/knockout.svg", alt = "To scale, the section through
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T12` (the #51 taper-length drill; set 2800): each knockout from the ream's bottom to .020 past the middle of the metal under it, pecked .06; files 19 and 20 drill the rest from the top."
+instruction = "Every pin out of the reams and E holes; then same file, `M6 T12` (the #51 taper-length drill; set 2800): each knockout from the ream's bottom to .020 past the middle of the metal under it, pecked .06; files 19 and 20 drill the rest from the top."
 rpm = 2800
 feed = "2.8 in/min"
 milling_cuts = [
