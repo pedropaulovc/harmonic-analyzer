@@ -215,13 +215,16 @@ cite = [
 
 # The lathe's 6 in 3-jaw, supplied with it (PM-1127VF-LB Operator's Manual
 # 2015, "Chuck": "comes equiped with a 6" 3-jaw chuck"). Its least grip,
-# owner 2026-11-24, verbatim: "3 jaw min 0.1750" (.1750 in = 4.445 mm), is
+# owner 2026-11-24, verbatim: "3 jaw min 0.1750" (.1750 in = 4.445 mm),
+# "measured with inside dia caliper and jaws closed" (owner 2026-12-06), is
 # its prechips record's grip_range_mm (cad/process/shop/common.toml
 # workholding.chuck-3jaw-6); this record holds ownership and the citations.
 # Its maximum opening and body sizes are not measured. A jaw, measured by the
-# owner 2026-12-06: 1.8725 in from its back face to its front, and its inner
-# (smallest-radius) step .1690 in long along the axis, the face a grip on
-# that step can bear on.
+# owner 2026-12-06: 1.8725 in from its back face to its front, and the
+# gripping face of its inner (smallest-radius) step .1690 in long along the
+# spindle axis: the most axial contact a grip on that step gets. That is the
+# owner's measured contact length (caliper on the jaw's tip); lengths scaled
+# off the photos of the whole jaw are not this face.
 [fixtures.chuck-3jaw-6]
 name = "6 in 3-jaw chuck for the PM-1127VF-LB lathe (supplied with it)"
 kind = "chuck"
@@ -232,6 +235,7 @@ cite = [
   "PM-1127VF-LB Operator's Manual (2015), \"Chuck\", read 2026-11-21 (https://archive.org/download/pm-1440-gs-v-3-2020-10/Precision%20Matthews/PM-1127VF-LB-Manual-2015.pdf): \"PM-1127VF-LB comes equiped with a 6\" 3-jaw chuck, a 6\" 4-jaw chuck and a 9\" faceplate\"",
   "Owner (Pedro) 2026-11-24, relayed by Main, verbatim: \"3 jaw min 0.1750\"",
   "Owner (Pedro) 2026-12-06, relayed by Main, measured with the iGaging caliper (photos C:/tmp/owner-photos/20261206/20261206_202719758_iOS.jpg, 20261206_202952020_iOS.jpg): 3-jaw jaw, total height (back face to front) 1.8725 in; inner (smallest-radius) step's axial length .1690 in",
+  "Owner (Pedro) 2026-12-06, relayed by Main: the .1690 is \"the gripping face of the inner step, along the spindle axis\" (photo C:/tmp/owner-photos/20261206/20261206_205322370_iOS.jpg, the caliper on the jaw's tip); the .1750 least grip was \"measured with inside dia caliper and jaws closed\"",
 ]
 
 # The lathe's 6 in 4-jaw independent chuck. Owner (Pedro), answered in person
@@ -256,7 +260,7 @@ make = "Yuanpai"
 through_bore_mm = 44.45
 jaw_axial_length_in = 1.8910
 jaw_inner_step_axial_length_in = 0.1840
-note = "Body Ø160 mm and maximum jaw opening 140 mm, measured by the owner 2026-11-22; least grip Ø.2865 in and through-bore 1-3/4 in, owner 2026-11-24 (bar through the headstock is limited by the 1-1/2 in spindle bore, not this). A jaw, owner 2026-12-06: 1.8910 in back face to front, its inner (smallest-radius) step .1840 in long along the axis. Not recorded: the body length and the jaw's width."
+note = "Body Ø160 mm and maximum jaw opening 140 mm, measured by the owner 2026-11-22; least grip Ø.2865 in and through-bore 1-3/4 in, owner 2026-11-24 (bar through the headstock is limited by the 1-1/2 in spindle bore, not this). A jaw, owner 2026-12-06: 1.8910 in back face to front; the gripping face of its inner (smallest-radius) step .1840 in long along the spindle axis, the owner's measured contact length. Not recorded: the body length and the jaw's width."
 cite = [
   "Owner (Pedro) 2026-11-21, answered in person: \"Lathe 6 in 4-jaw independent chuck: on hand.\"",
   "Owner (Pedro) 2026-11-22, relayed by Main: \"i measured the 4 jaw chuck; 160mm diameter ; max jaw opening 140mm\"",
