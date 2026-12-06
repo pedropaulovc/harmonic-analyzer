@@ -434,7 +434,11 @@ def _add_lobe_axis_centerline(adapter: Any, front: Any) -> None:
     centre marks stay square to the sheet, 1.5° off the lobe, so without this
     line the leg read as starting in air at the teeth (machinist review of the
     R2027x warm-up, 2 of 3).  The ends are model points projected through the
-    view, so the line is the axis itself.
+    view, so the line is the axis itself.  The line is authored in the front
+    view's own sketch (sheet points through its ModelToSketchTransform, as
+    _cone_gear_sheet.sketch_view_circle does): a sheet-sketch line would land
+    in whichever view is active and, on this 3:2 sheet, at the sheet scale.
+    Both ends are read back, so a snap or a wrong sketch cannot pass.
     """
     direction = (CAM_X, CAM_Y)
     length = math.hypot(*direction)
@@ -459,18 +463,37 @@ def _add_lobe_axis_centerline(adapter: Any, front: Any) -> None:
         off = abs((x1 - x0) * (y0 - cy) - (x0 - cx) * (y1 - y0)) / span
         if off > 1e-6:
             raise RuntimeError(f"cam-lobe axis misses the {label} by {off * 1000:.4f} mm")
-    drawing = _early_bound(adapter.currentModel, "IDrawingDoc")
-    # EditSheet makes the line sheet-owned; the ends are already sheet points.
-    drawing.EditSheet()
+    ddoc = _early_bound(adapter.currentModel, "IDrawingDoc")
+    if not ddoc.ActivateView(view_name(adapter, front)):
+        raise RuntimeError("failed to activate the front view for the cam-lobe axis")
+    adapter.currentModel.ClearSelection2(True)
+    sketch = _early_bound(_early_bound(front, "IView").GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    points = []
+    for x, y in ends:
+        point = _early_bound(utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint")
+        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
+        points.append(tuple(float(value) for value in projected.ArrayData))
     sketch_manager = _early_bound(adapter.currentModel.SketchManager, "ISketchManager")
+    previous_add_to_db = bool(sketch_manager.AddToDB)
     sketch_manager.AddToDB = True
     try:
-        centerline = sketch_manager.CreateCenterLine(x0, y0, 0.0, x1, y1, 0.0)
+        centerline = sketch_manager.CreateCenterLine(*points[0], *points[1])
     finally:
-        sketch_manager.AddToDB = False
+        sketch_manager.AddToDB = previous_add_to_db
     if centerline is None:
         raise RuntimeError("failed to draw the cam-lobe axis centreline")
-    # A sheet sketch line otherwise prints in the under-defined sketch blue.
+    line = _early_bound(centerline, "ISketchLine")
+    for expected, accessor in ((points[0], "GetStartPoint2"), (points[1], "GetEndPoint2")):
+        drawn = _early_bound(getattr(line, accessor)(), "ISketchPoint")
+        actual = (float(drawn.X), float(drawn.Y), float(drawn.Z))
+        drift = max(abs(a - b) for a, b in zip(actual, expected, strict=True))
+        if drift > 1e-9:
+            raise RuntimeError(
+                f"cam-lobe axis {accessor} drew at {actual!r}, not {expected!r}"
+            )
+    # A sketch line otherwise prints in the under-defined sketch blue.
     segment = _early_bound(centerline, "ISketchSegment")
     segment.Color = 0  # COLORREF black
     segment.Style = _SW_LINE_CENTER
