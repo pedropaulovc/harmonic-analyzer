@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Boss 44.45 across, socket 25.502; the side rail behind its far wall. Counterbore 8.89 to its floor 15.748 above the socket's axis, the #5 clearance through the near wall, the #21 across the socket into the far wall; the #10-32 tap (4.826) in the T-handle wrench to 45.97 below the counterbore floor (30.2 below the axis). -->
+  <!-- Generated hand picture, to scale. Boss 44.45 across, socket 25.502; the side rail behind its far wall. Counterbore 8.89 to its floor 15.748 above the socket's axis, the #4 clearance through the near wall, the #21 across the socket into the far wall; the #10-32 tap (4.826) in the T-handle wrench to 45.97 below the counterbore floor (30.2 below the axis). -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
   <text class="title" x="20" y="20">Setup 20: tapping a cross hole by hand (section across a boss on the cross hole, to scale, 3 px/mm)</text>
   <rect class="part-kept" x="248.6" y="230.0" width="102.9" height="195.0"/>

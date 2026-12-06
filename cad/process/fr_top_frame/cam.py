@@ -126,7 +126,7 @@ CAM_TOOLS = (
     "drill-51",
     "chamfer",
     "em-5-16",
-    "stub-5",
+    "stub-4",
     "drill-21",
 )
 IN = 25.4
@@ -1276,10 +1276,10 @@ def context(
             f"cbore_{where}", "counterbore the two crests",
             _bores(centres, [cbore_r - dia("em-5-16") / 2], _levels(crest, cbore_floor, p["cbore_level_mm"]), crest, clear, plunge=True),
         ]], stock)
-        d5 = dia("stub-5")
-        stub_tip = socket_r - _point(d5) - through
-        section(name, "stub-5", f"clearances {where}", cbore_floor, [[
-            f"clear_{where}", "drill #5 through the near wall",
+        d4 = dia("stub-4")
+        stub_tip = socket_r - _point(d4) - through
+        section(name, "stub-4", f"clearances {where}", cbore_floor, [[
+            f"clear_{where}", "drill #4 through the near wall",
             _pecked(centres, cbore_floor, stub_tip, None, clear),
         ]], stock, {**holes, "z_bottom": _r(stub_tip)})
         d21 = dia("drill-21")
