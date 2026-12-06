@@ -622,6 +622,28 @@ long traveler its rounds surface a few local defects at a time, so cross-sheet
 state and CAM values are caught here or round after round. The dry run is a
 pre-review check, not machining approval.
 
+### State walk for step order
+
+When a traveler or a fixture sheet holds, turns, locks, zeroes or indicates
+the same setup over several operations, with branches (a check that loops
+back, a remedy, a repeat from an earlier step), walk its state as well as
+reading it. Write down the state each step depends on: what is locked or
+free, what is seated, clamped or loose, where an indicator or probe stands,
+and which zero is current. Then act every printed step against it, along every
+path through its branches (the pass, each fail and its repeat, each remedy),
+and check each step's preconditions: a turn only with the lock off and every
+indicator clear, a reading or a cut only with the work locked, a torque only
+when what it reacts against is held, every unlock after a lock, every loop
+back to a step whose state it actually restores.
+
+Keep the walk in the sheet's own test, so it holds the order on every later
+edit: `_walk_steps` in
+`cad/scripts/test_dt_cone_gear_tl_arbor_assembly_drawing.py` is the pattern
+(a state dict, one assertion per precondition, one scenario per path). Put
+each defect a review found back into the sheet once, and confirm the walk
+fails on it. Blind reviews find step-order defects a round at a time; the walk
+finds them together, before the review is requested.
+
 ### Homing and work offsets
 
 The mill is homed once a session, not once a setup (owner, Pedro, 2026-11-24:
