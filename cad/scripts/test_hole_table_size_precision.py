@@ -89,6 +89,45 @@ def test_cell_without_a_drill_diameter_is_an_error() -> None:
         )
 
 
+def test_a_value_on_the_upper_half_step_rounds_away_and_does_not_match() -> None:
+    # 1/8 in (.125) prints .13 half-up, never .12, so .12 is the #31 drill alone.
+    holes = _holes(3.048, 3.175)
+
+    assert (
+        full_precision_size("<MOD-DIAM> .12 THRU ALL", holes, unit="in", places=3)
+        == "<MOD-DIAM> .120 THRU ALL"
+    )
+
+
+def test_inch_value_printing_one_drops_its_leading_zero_at_full_precision() -> None:
+    # .998 in prints 1.00 at 2 places; at 3 it is .998 with no leading zero.
+    assert (
+        full_precision_size("<MOD-DIAM>1.00 THRU ALL", _holes(25.3492), unit="in", places=3)
+        == "<MOD-DIAM>.998 THRU ALL"
+    )
+
+
+def test_integer_millimetre_value_is_restored_too() -> None:
+    assert (
+        full_precision_size("<MOD-DIAM>3 THRU ALL", _holes(3.0), unit="mm", places=2)
+        == "<MOD-DIAM>3.00 THRU ALL"
+    )
+
+
+def test_symbol_without_a_value_is_an_error() -> None:
+    with pytest.raises(ValueError, match="has no value"):
+        full_precision_size("<MOD-DIAM> THRU ALL", _holes(2.2606), unit="in", places=3)
+
+
+@pytest.mark.parametrize("places", [-2, -1, 9])
+def test_precision_outside_zero_to_eight_places_is_an_error(places: int) -> None:
+    # swDimensionPrecisionSettings_e sentinels (-2 follows document, -1) included.
+    with pytest.raises(ValueError, match="not 0..8 places"):
+        full_precision_size(
+            "<MOD-DIAM> .09 THRU ALL", _holes(TAP_DRILL_4_40_MM), unit="in", places=places
+        )
+
+
 def test_consecutive_rows_printing_alike_merge_like_the_native_table() -> None:
     texts = {1: "a", 2: "a", 3: "a", 4: "b", 5: "a", 6: "c", 7: "c"}
 
