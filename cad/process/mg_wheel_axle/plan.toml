@@ -36,8 +36,9 @@
 # turner's reach test. Not reachable by that test: step-and-file, as the pattern's
 # fallback (precedent dt_pinion_arbor's crowns), from the turned_shaft
 # stepped-turning table (process.dome_steps), filed with the smooth file and
-# read at both drawn limits with two Starrett 167 decimal radius gages, the
-# .060 and the .080 (to order, gauges.radius-gages-starrett-167-060-080): the
+# read at both drawn limits with two Starrett 167 decimal radius gauges, the
+# .060 and the .080 (to order, gauges.radius-gages-starrett-167-060-080; Q75
+# (a), auto-selected after timeout 2026-12-06, owner may reverse): the
 # owned Haas 1/64 set has no leaf between 3/64 (.0469) and 1/16 (.0625), so
 # its 1/16 and 5/64 leaves held the dome to R.0625-.0781 and scrapped good
 # domes down to the drawn R.060 (#4171). It replaces the R.070 form tool
@@ -45,7 +46,7 @@
 #
 # Stock: the 3/16 O1 drill rod is on hand (stock.o1-drill-rod-3-16, McMaster
 # 8893K178, PO 1103PCAMPOS). Flagged: the .020 grooving tool (grooving-tool-020) and
-# the .060/.080 radius gages (radius-gages-starrett-167-060-080) are to order (cad/config/
+# the .060/.080 radius gauges (radius-gages-starrett-167-060-080) are to order (cad/config/
 # shop-equipment/); the lathe's MT3 dead centre is on record
 # (dead-centre-mt3). The #4-40 die, the 13/16 die stock and the size 1 centre
 # drill are on hand. No thread gauge is on record: the thread is accepted on
@@ -133,12 +134,12 @@ turn_feed_mm_rev = 0.1016
 # high dome leave a Ø.06 face at the apex and corners under .004 deep, a
 # file's work (dt_pinion_arbor's precedent steps at .05 Ø).
 dome_steps = 3
-# The radius gages that read the filed dome at the drawing's two limits
+# The radius gauges that read the filed dome at the drawing's two limits
 # (R.06-.08, the title block's .XX ±.01 on R.07): a concave leaf larger than
 # the dome touches it at the apex, a smaller one rests on its rim. The .060
 # resting on the rim (or touching all over) holds the dome at R.060 or over;
 # the .080 touching at the apex (or all over) holds it at R.080 or under.
-# Each gage's 180° notch opens .120 / .160 wide, over the Ø.1112 rim.
+# Each gauge's 180° notch opens .120 / .160 wide, over the Ø.1112 rim.
 leaf_radius_min_in = 0.06
 leaf_radius_max_in = 0.08
 
@@ -160,8 +161,8 @@ ref = "centre-drills-carbide-60"
 
 [[tools]]
 id = "radius"
-name = "Starrett 167 radius gages, .060 and .080"
-short = ".060 and .080 radius gages"
+name = "Starrett 167 radius gauges, .060 and .080"
+short = ".060 and .080 radius gauges"
 ref = "radius-gages-starrett-167-060-080"
 
 [[tools]]
@@ -332,14 +333,14 @@ tool = "file"
 uses = ["radius"]
 drilling = "none"
 sizing = "other"
-instruction = "Low range, the tailstock away: file the steps off the dome with the smooth file in its handle, held left-handed clear of the collet nut, light strokes from the apex out to the rim, blending in the Ø{{cad.dome_far_step_3_dia_in:.2dot}} apex face, until the step corners are just gone. Spindle stopped: hold each gage's half-round notch across the dome through the axis, against the light: the {{process.leaf_radius_min_in:.3dot}} rests on the rim, the {{process.leaf_radius_max_in:.3dot}} touches at the apex."
+instruction = "Low range, the tailstock away: file the steps off the dome with the smooth file in its handle, held left-handed clear of the collet nut, light strokes from the apex out to the rim, blending in the Ø{{cad.dome_far_step_3_dia_in:.2dot}} apex face, until the step corners are just gone. Spindle stopped: hold each of the {{process.leaf_radius_min_in:.3dot}} and {{process.leaf_radius_max_in:.3dot}} radius gauges' half-round notch across the dome through the axis, against the light: the {{process.leaf_radius_min_in:.3dot}} rests on the rim, the {{process.leaf_radius_max_in:.3dot}} touches at the apex."
 rpm = 200
-inspection = "Dome R{{cad.dome_far_radius_min_in:.3dot}}–{{cad.dome_far_radius_max_in:.3dot}}: the {{process.leaf_radius_min_in:.3dot}} gage rests on the rim (light at the apex or none), the {{process.leaf_radius_max_in:.3dot}} touches at the apex (light at the rim or none); no flat, no step."
+inspection = "Dome R{{cad.dome_far_radius_min_in:.3dot}}–{{cad.dome_far_radius_max_in:.3dot}}: the {{process.leaf_radius_min_in:.3dot}} radius gauge rests on the rim (light at the apex or none), the {{process.leaf_radius_max_in:.3dot}} touches at the apex (light at the rim or none); no flat, no step."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the {{process.leaf_radius_max_in:.3dot}} gage shows light at the apex, a flat or a step (over R{{cad.dome_far_radius_max_in:.3dot}}): file again from the rim inward, then read both gages again as Op 100. If the {{process.leaf_radius_min_in:.3dot}} gage touches at the apex with light at the rim (under R{{cad.dome_far_radius_min_in:.3dot}}): scrap the blank and make another from Setup 1."
+instruction = "If the {{process.leaf_radius_max_in:.3dot}} gauge shows light at the apex, a flat or a step (over R{{cad.dome_far_radius_max_in:.3dot}}): file again from the rim inward, then read both gauges again as Op 100. If the {{process.leaf_radius_min_in:.3dot}} gauge touches at the apex with light at the rim (under R{{cad.dome_far_radius_min_in:.3dot}}): scrap the blank and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -369,7 +370,7 @@ speed_kind = "spindle"
 tool = "groove"
 drilling = "none"
 sizing = "other"
-instruction = "Move out toward the tip by .035 less the tool's width (.015 for .020) on the carriage DRO and plunge again to the same dial; a tool under .018 wide leaves a land between the two plunges: plunge once more midway. Read the root with the caliper jaw tips; run a MHA-MG-VN-52 #4-40 nut (McMaster 92671A005) on by hand to the relief."
+instruction = "Move out toward the tip by .035 less the tool's width (.015 for .020) on the carriage DRO and plunge again to the same dial; a tool under .018 wide leaves a land between the two plunges: plunge once more midway. Spindle stopped: read the root with the caliper jaw tips; run a MHA-MG-VN-52 #4-40 nut (McMaster 92671A005) on by hand to the relief."
 settings = "lathe-groove-o1"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Relief Ø{{cad.groove_dia_min_in:.3dot}}–{{cad.groove_dia_max_in:.3dot}}, .035 wide on the DRO moves (inside {{cad.groove_width_min_in:.3dot}}–{{cad.groove_width_max_in:.3dot}}), the tool's R.008 max corners in the roots; the nut runs on by hand to the relief."
@@ -397,7 +398,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the back end square in light skims, to the centre with no pip. Between skims, take the axle out and read the shank with the calipers, one jaw on the back end, the other over the thread against the shoulder face; chuck it again as before and touch the facing tool on the back end before the next skim."
+instruction = "Face the back end square in light skims, to the centre with no pip. Between skims, stop the spindle, take the axle out and read the shank with the calipers, one jaw on the back end, the other over the thread against the shoulder face; chuck it again as before and touch the facing tool on the back end before the next skim."
 settings = "lathe-ar-o1"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
