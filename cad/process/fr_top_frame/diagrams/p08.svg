@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. EAST 199.39 x 50.8; hub barrel dia 29.972 at EAST's middle with its plate 59.944 across and ramps; the 1/2 in end mill on a level round them. -->
+  <!-- Generated hand picture, to scale. EAST 199.39 x 50.8; hub barrel dia 29.972 3.09 (.1216) toward -X from EAST's middle (the gooseneck's axis), with its plate 59.944 across and ramps; the 1/2 in end mill on a level round them. -->
   <rect class="paper" x="0" y="0" width="820" height="330"/>
   <text class="title" x="20" y="20">Setup 9, file 08: EAST underside up, the hub left standing (from above, to scale, 1.7 px/mm)</text>
   <rect class="clamp" x="275.1" y="52.6" width="269.7" height="37.4"/>
   <rect class="clamp" x="275.1" y="176.4" width="269.7" height="37.4"/>
   <rect class="part-removed" x="240.5" y="90.0" width="339.0" height="86.4"/>
-  <rect class="part-kept" x="359.0" y="109.4" width="101.9" height="47.5"/>
-  <circle class="part-kept" cx="410.0" cy="133.2" r="25.5"/>
-  <circle class="cutter" cx="348.3" cy="133.2" r="10.8"/>
-  <line class="arrow" x1="348.3" y1="133.2" x2="348.3" y2="98.5"/>
-  <line class="leader" x1="560.0" y1="300.0" x2="348.8" y2="141.0"/>
-  <circle class="leader-dot" cx="348.8" cy="141.0" r="2.0"/>
+  <rect class="part-kept" x="353.8" y="109.4" width="101.9" height="47.5"/>
+  <circle class="part-kept" cx="404.7" cy="133.2" r="25.5"/>
+  <circle class="cutter" cx="343.0" cy="133.2" r="10.8"/>
+  <line class="arrow" x1="343.0" y1="133.2" x2="343.0" y2="98.5"/>
+  <line class="leader" x1="560.0" y1="300.0" x2="343.5" y2="141.0"/>
+  <circle class="leader-dot" cx="343.5" cy="141.0" r="2.0"/>
   <text class="label" x="560.0" y="312.0">1/2 in end mill, round the hub</text>
   <line class="leader" x1="40.0" y1="300.0" x2="410.0" y2="158.0"/>
   <circle class="leader-dot" cx="410.0" cy="158.0" r="2.0"/>

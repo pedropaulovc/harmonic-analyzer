@@ -5,7 +5,7 @@
   <rect class="fixture-support" x="120.0" y="306.9" width="360.0" height="38.1"/>
   <rect class="part-kept" x="223.8" y="154.5" width="152.4" height="152.4"/>
   <circle class="hidden" cx="300.0" cy="217.5" r="19.6" fill="none"/>
-  <polygon class="cutter" points="300.0,222.0 292.3,217.4 292.3,87.0 307.7,87.0 307.7,217.4"/>
+  <polygon class="cutter" points="300.0,217.7 292.3,213.1 292.3,82.7 307.7,82.7 307.7,213.1"/>
   <line class="arrow" x1="330.0" y1="34.5" x2="330.0" y2="109.5"/>
   <line class="leader" x1="430.0" y1="70.0" x2="300.0" y2="139.5"/>
   <circle class="leader-dot" cx="300.0" cy="139.5" r="2.0"/>

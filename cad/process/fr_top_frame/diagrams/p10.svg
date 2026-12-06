@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Tap 6.35, T-handle wrench schematic, the guide's spring point in the wrench's centre hole; the tap .80 deep in the #7, short of its bottom. -->
+  <!-- Generated hand picture, to scale. Tap 6.35, T-handle wrench schematic, the guide's spring point in the wrench's centre hole; the #7 (5.105) full diameter to 19.55 below the spot face (the drawn top), its point to 21.08 on the gooseneck's axis; the tap's end 19.05 (.75) deep, inside the full diameter. -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
   <text class="title" x="20" y="20">Setup 10, file 10: the 1/4-20 tap under the tap guide, by hand (section, to scale, 3 px/mm)</text>
   <rect class="fixture-support" x="120.0" y="411.9" width="360.0" height="38.1"/>
   <rect class="part-kept" x="223.8" y="259.5" width="152.4" height="152.4"/>
   <circle class="hidden" cx="300.0" cy="322.5" r="19.6" fill="none"/>
-  <rect class="holes" x="292.4" y="259.5" width="15.3" height="67.5" fill="#fff"/>
-  <path class="cutter" d="M290.5 154.5L290.5 308.2A9.5 2.3 0 0 0 309.5 308.2L309.5 154.5Z"/>
-  <rect class="cutter" x="195.0" y="148.5" width="210.0" height="18.0"/>
-  <path class="cutter" d="M280.9 58.5L280.9 143.9A19.0 4.6 0 0 0 319.1 143.9L319.1 58.5Z"/>
-  <line class="leader" x1="430.0" y1="80.0" x2="300.0" y2="109.5"/>
-  <circle class="leader-dot" cx="300.0" cy="109.5" r="2.0"/>
+  <polygon class="holes" points="292.3,259.5 292.3,318.1 300.0,322.7 307.7,318.1 307.7,259.5" fill="#fff"/>
+  <path class="cutter" d="M290.5 160.6L290.5 314.4A9.5 2.3 0 0 0 309.5 314.4L309.5 160.6Z"/>
+  <rect class="cutter" x="195.0" y="154.5" width="210.0" height="18.0"/>
+  <path class="cutter" d="M280.9 64.5L280.9 149.9A19.0 4.6 0 0 0 319.1 149.9L319.1 64.5Z"/>
+  <line class="leader" x1="430.0" y1="80.0" x2="300.0" y2="115.5"/>
+  <circle class="leader-dot" cx="300.0" cy="115.5" r="2.0"/>
   <text class="label" x="430.0" y="76.0">tap guide in the 1/2 in collet (spindle off)</text>
-  <line class="leader" x1="430.0" y1="140.0" x2="390.0" y2="157.5"/>
-  <circle class="leader-dot" cx="390.0" cy="157.5" r="2.0"/>
+  <line class="leader" x1="430.0" y1="140.0" x2="390.0" y2="163.5"/>
+  <circle class="leader-dot" cx="390.0" cy="163.5" r="2.0"/>
   <text class="label" x="430.0" y="136.0">T-handle tap wrench (schematic)</text>
   <line class="leader" x1="430.0" y1="350.0" x2="309.0" y2="289.5"/>
   <circle class="leader-dot" cx="309.0" cy="289.5" r="2.0"/>
-  <text class="label" x="430.0" y="362.0">1/4-20 tap, .80 deep in the #7</text>
+  <text class="label" x="430.0" y="362.0">1/4-20 tap, .75 deep in the #7</text>
   <line class="leader" x1="520.0" y1="400.0" x2="319.5" y2="328.5"/>
   <circle class="leader-dot" cx="319.5" cy="328.5" r="2.0"/>
   <text class="label" x="520.0" y="412.0">gooseneck, drilled after welding</text>

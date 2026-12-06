@@ -32,10 +32,12 @@
 # 810's touches) span 8.64-8.71 of it, so those clampings carry a printed
 # jog check; the four bosses (10.4 apart in Y) cannot be probed in one
 # clamping, so each half's bosses are probed in Setup 16 (Ops 560, 580)
-# before files 15/16 open their sockets. The socket band .003 (Ops 780,
-# 860) is the ⌖Ø.010's .005 radius less .002 the probe cannot see; D's
-# sweep .0005 (Op 490) and Op 810's .001 sit inside that .002. Op 810 ties
-# the front half's zero to the rear E hole before file 20 cuts.
+# before files 15/16 open their sockets. The sockets are accepted at the
+# drawing's ⌖Ø.010, .005 radius (Ops 780, 860; final acceptance is never
+# tighter than the drawing); D's sweep .0005 (Op 490) and Op 810's .001 are
+# in-process controls. Op 810 ties the front half's zero to the rear E hole
+# before file 20 cuts. The webs (Ops 690, 720) are judged against the socket
+# just probed in the same clamping, at the drawing's ⌖.06 (.030 a side).
 #
 # Stress-relief watch item (Q22/Q54): the faces are finished after a night
 # unclamped; the drift the welds can still leave is estimated at .0005-.0015
@@ -715,7 +717,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-04-rail-cope (`M6 T3`, the 3/8 in end mill {{process.em_projection_mm:in.2f}} out; set 2800): the R.875 cope through the rail's end, climbing, in levels of .125 to below the rail. Lay a boss in it: it seats on the arc, no rock. Then the second end: turn the rail end for end and set X as Op 170's second end."
+instruction = "Run fr-top-frame-04-rail-cope (`M6 T3`, the 3/8 in end mill {{process.em_projection_mm:in.2f}} out; set 2800): the R.875 cope through the rail's end, climbing, in levels of .125 to below the rail. Lay a boss in it: it seats on the arc, no rock; if it rocks: stop, note it in the logbook. Then the second end: turn the rail end for end and set X as Op 170's second end."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "rail cope", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 6.35, traverse_mm = [180.0, 215.0] },
@@ -822,7 +824,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-07-side-rails-copes (`M6 T3`, the 3/8 in end mill {{process.em_projection_mm:in.2f}} out; set 2800): the R.875 copes at both ends of WEST and EAST, climbing, levels of .125, through. Lay a boss in each: it seats on the arc, no rock."
+instruction = "Run fr-top-frame-07-side-rails-copes (`M6 T3`, the 3/8 in end mill {{process.em_projection_mm:in.2f}} out; set 2800): the R.875 copes at both ends of WEST and EAST, climbing, levels of .125, through. Lay a boss in each: it seats on the arc, no rock; if one rocks: stop, note it in the logbook."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "side rails copes", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 6.35, traverse_mm = [-99.695, 99.695] },
@@ -961,7 +963,7 @@ tool = "tap-1-4-20"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap 1/4-20 by hand under the tap guide, {{fluid.tap}} on the tap: jog Z down until the guide's point is home in the wrench; a half turn back each turn; to .80 below the spot face, just short of the #7's bottom (the gooseneck's wall will be .57 in). Jog Z up clear. A 1/4-20 screw marked .55 from its point runs in by hand past the mark; Op 980 chases the thread on through the wall once the bore is drilled."
+instruction = "Tap 1/4-20 by hand under the tap guide, {{fluid.tap}} on the tap: jog Z down until the guide's point is home in the wrench; a half turn back each turn; to .75 below the spot face, inside the #7's full diameter (it ends .77 down, its point at .83; the gooseneck's wall will be .57 in). Jog Z up clear. A 1/4-20 screw marked .55 from its point runs in by hand past the mark; Op 980 chases the thread on through the wall once the bore is drilled."
 feed = "by hand, T-handle tap wrench"
 
 # ---------------------------------------------------------------- Setup 11
@@ -1039,7 +1041,7 @@ settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "crossbar ends", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 3.81, traverse_mm = [-104.775, 104.775] },
 ]
-inspection = "Gussets {{cad.crossbar_gusset_min_in:.3dot}}–{{cad.crossbar_gusset_max_in:.3dot}} (caliper); each tongue drops into a rail's land slot."
+inspection = "Gussets {{cad.crossbar_gusset_min_in:.3dot}}–{{cad.crossbar_gusset_max_in:.3dot}} (caliper); each tongue drops into a rail's land slot. If one binds: stop, note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crossbar_gusset_band_mm}}" }]
 
 # ---------------------------------------------------------------- Setup 13
@@ -1121,7 +1123,7 @@ speed_kind = "other"
 tool = "mig"
 drilling = "none"
 sizing = "other"
-instruction = "Tack each joint twice, 1/4 long, crosswise in the order of the picture; check the fit-up's numbers again. Weld the underside runs (up): J1 round each boss, J2 along CB's ends, 3/16, each run opposite the last. Roll the frame over about X onto its blocks, tops up, R1 FRONT still toward you; check the fit-up's numbers again; weld the top runs the same way."
+instruction = "Tack each joint twice, 1/4 long, crosswise in the order of the picture; check the fit-up's numbers again. Weld the underside runs (up): J1 round each boss, J2 along CB's ends, 3/16, each run opposite the last. Roll the frame over about X onto its blocks, tops up: R2 REAR now toward you, WEST still on your right; check the fit-up's numbers again; weld the top runs the same way."
 inspection = "Beads full length, no undercut or crater; fillet legs 3/16 or more, J2 grooves flush (steel rule); each boss's bottom still {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above its rail's underside (depth rod); boss centres 15.512 × 8.820 ±.040 (steel rule; Ops 560, 580 probe to .025). Out: stop, note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }]
 
@@ -1233,7 +1235,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-222.5, 222.5], supports_mm 
 [[setups.operations]]
 instruction = "Sweep D along Y as Setup 15; clamp. Pick up on the rear E hole: X and Y on its centre; Z0 a block's top. Then each rear boss's centre, two touches on its outboard side, before file 15 opens its socket."
 instruction_detailed = "Sweep D along Y as Op 490; clamp. 3D probe .10 down the rear E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre) and `G10 L20 P1 Y-3.5491` (rear E hole, top up, −3.5491 from the socket pattern's centre). Ball on a block's top: `G10 L20 P1 Z0`. Each rear boss, ball .30 below its top: a touch on its outboard side along X, one along Y (the welds are on its inboard sides); its centre is each touch carried on in its own direction by .0549 + half its Ø in the logbook (Op 70, by the corner logged at Op 460)."
-inspection = "Each rear boss's centre within .025 of its socket's planned centre, DRO X ±7.7560 (WEST +), Y −4.4100: the square root of the two differences squared and added. File 15 opens the socket there and Op 780 holds it within .003, so the boss stays inside its ⌖Ø.06 to the sockets (.025 + .003 of the .030 radius). If one is out: stop and note it in the logbook; file 15 is not run."
+inspection = "Each rear boss's centre within .025 of its socket's planned centre, DRO X ±7.7560 (WEST +), Y −4.4100: the square root of the two differences squared and added. File 15 opens the socket there and Op 780 accepts it within .005, so the boss stays inside its ⌖Ø.06 to the sockets (.025 + .005 of the .030 radius). If one is out: stop and note it in the logbook; file 15 is not run."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }]
 
 [[setups.operations]]
@@ -1398,8 +1400,8 @@ gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad
 
 [[setups.operations]]
 instruction = "Console `M6 T99`, the 3D probe (its body 2.000 above the ball: with the ball .90 below A it is still 1.10 above A, over the boss bottoms' .25 and the hub's .31). Each rear socket, ball .40 below its boss's bottom, four touches: its centre's DRO X, Y. Each web, a touch on each face at ball .30 and .90 below A: the rear rail's at DRO X−5.0000 and X5.0000, WEST's and EAST's at Y3.0000; clear of the clamps. Probe out: with the caliper depth rod, this half's pockets (the rail's, WEST's, EAST's and the crossbar's), A to the flange's underside beside the web; and the hub's face above A."
-inspection = "Each web's mid-plane at each depth (its two readings added and halved) within .025 of its nearer socket's DRO (Y for the rail, X for WEST and EAST): ⌖{{cad.rails_web_position_zone_in:.2dot}} A B about the sockets' line, less .002 for its tilt there and .003 for the socket's own place (Op 780). Its width, the readings apart less .1098, {{cad.rails_web_min_in:.2dot}}–{{cad.rails_web_max_in:.2dot}}. Each pocket {{cad.rails_pocket_min_in:.3dot}}–{{cad.rails_pocket_max_in:.3dot}}; the hub {{cad.hub_drop_min_in:.2dot}}–{{cad.hub_drop_max_in:.2dot}} above A. If one is out: stop and note it in the logbook."
-gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, 0.635] }, { gauge = "mill-y-dro", band_mm = "{{cad.rails_web_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.rails_pocket_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.hub_drop_band_mm}}" }]
+inspection = "Each web's mid-plane at each depth (its two readings added and halved) within .030 of its nearer socket's centre just probed (DRO Y for the rail, X for WEST and EAST): the drawing's ⌖{{cad.rails_web_position_zone_in:.2dot}} A B about the sockets' line. Its width, the readings apart less .1098, {{cad.rails_web_min_in:.2dot}}–{{cad.rails_web_max_in:.2dot}}. Each pocket {{cad.rails_pocket_min_in:.3dot}}–{{cad.rails_pocket_max_in:.3dot}}; the hub {{cad.hub_drop_min_in:.2dot}}–{{cad.hub_drop_max_in:.2dot}} above A. If one is out: stop and note it in the logbook."
+gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, 0.762] }, { gauge = "mill-y-dro", band_mm = "{{cad.rails_web_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.rails_pocket_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.hub_drop_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the six jack screws and the four step clamps moved to the front half as Setup 15 (EAST's back at 1.6 in), the jack screws run up snug, the clamps snug; sweep D. Pick up on the front E hole; Z0 a block's top."
@@ -1511,10 +1513,10 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 # edge is broken only at Op 970.
 [[setups.operations]]
 instruction = "Console `M6 T99`, the 3D probe: in each rear socket, ball .90 below the boss top (below the recess), four touches, its centre's DRO X and Y, written in the logbook as rear WEST and rear EAST (MHA-FR-01 bores its sockets to them); the recess's diameter the same way, ball .30 below the boss top; on the west (+X) boss, ball .10 below its top, touch the keeper step toward −Y. Each recess's depth: ball down on the boss top, DRO Z; then at the socket's centre X+.4650, down onto the socket's edge, DRO Z."
-inspection = "Each socket's centre within .003 of DRO X ±{{process.socket_x_in:.4dot}}, Y −{{process.socket_y_in:.4dot}} (root of the squared differences added): the ⌖Ø.010 less .002 for D's tilt and the halves' zeros. Recess Ø{{cad.cap_recesses_dia_min_in:.3dot}}–{{cad.cap_recesses_dia_max_in:.3dot}} (DRO difference + .1098), {{cad.cap_recesses_depth_min_in:.3dot}}–{{cad.cap_recesses_depth_max_in:.3dot}} deep (the two Z apart less .0121). Out: stop, note it in the logbook."
+inspection = "Each socket's centre within .005 of DRO X ±{{process.socket_x_in:.4dot}}, Y −{{process.socket_y_in:.4dot}} (root of the squared differences added): the drawing's ⌖Ø.010. Recess Ø{{cad.cap_recesses_dia_min_in:.3dot}}–{{cad.cap_recesses_dia_max_in:.3dot}} (DRO difference + .1098), {{cad.cap_recesses_depth_min_in:.3dot}}–{{cad.cap_recesses_depth_max_in:.3dot}} deep (the two Z apart less .0121). Out: stop, note it in the logbook."
 gauge_checks = [
-  { gauge = "mill-x-dro", band_mm = [196.9262, 197.0786] },
-  { gauge = "mill-y-dro", band_mm = [111.9378, 112.0902] },
+  { gauge = "mill-x-dro", band_mm = [196.8754, 197.1294] },
+  { gauge = "mill-y-dro", band_mm = [111.887, 112.141] },
   { gauge = "mill-x-dro", band_mm = "{{cad.cap_recesses_dia_band_mm}}" },
 ]
 
