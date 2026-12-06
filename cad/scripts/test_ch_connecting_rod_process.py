@@ -442,7 +442,7 @@ def test_the_plate_edge_is_milled_between_blocks_on_parallels() -> None:
     assert p["edge_parallel_high_mm"] == pytest.approx(9 / 16 * 25.4)
     assert p["edge_block_height_mm"] == pytest.approx(3 * 25.4)
     assert (
-        "the set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the"
+        "the 4 in set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the"
         " moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in"
         " across the jaws, 2 in along X)"
     ) in text
