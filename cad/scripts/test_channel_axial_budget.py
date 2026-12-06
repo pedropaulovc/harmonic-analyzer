@@ -26,6 +26,7 @@ import cylinder_bank_layout as bank
 import dt_cylinder_gear_spec as gear
 import rocker_bank_layout as rocker
 import sh_vn_pivot_pin_rod_spec as pin
+import ch_channel_assembly_sheet as sheet
 
 
 def _slot_centre_band(j: int) -> tuple[float, float]:
@@ -241,6 +242,33 @@ def test_the_end_bars_never_reach_the_ears() -> None:
     assert rocker.BAR_TO_EAR == pytest.approx(
         rocker.NORTH_EAR_STANDOFF - bar.BAR_WIDTH / 2.0
     )
+
+
+def test_a_lapped_end_hub_keeps_its_bar_off_the_ear() -> None:
+    """MHA-CH-00 laps an end hub that fails its leaf twice, at most down to
+    END_HUB_LAPPED_MIN. The stack error that lapping absorbs (the stock taken
+    plus the leaf's spare under the least worst-case air) moves the arm, and
+    with it the end bar, toward the ear; the lapping moves only the hub's
+    face. The bar keeps the running floor at all of it."""
+    foot_float = (
+        bar.BOTTOM_NOTCH_WIDTH
+        + bar.BOTTOM_NOTCH_WIDTH_BAND[0]
+        - (arm.ARM_THICKNESS + arm.ARM_THICKNESS_BAND[1])
+    ) / 2.0
+    lapped = arm.HUB_LENGTH_MAX - sheet.END_HUB_LAPPED_MIN_MM
+    for side, (j, standoff, locate) in enumerate(
+        (
+            (0, rocker.SOUTH_EAR_STANDOFF, rocker.EAR_LOCATE_BAND[0]),
+            (bank.COUNT - 1, rocker.NORTH_EAR_STANDOFF, rocker.EAR_LOCATE_BAND[1]),
+        )
+    ):
+        south, north = _follow_band(j)
+        strap = (-south if j == 0 else north) - arm.STRAP_HUB_SYMMETRY / 2.0
+        bar_face = (
+            strap + foot_float + bar.NOTCH_OFFSET_TOLERANCE_MM + bar.BAR_WIDTH / 2.0
+        )
+        spare = rocker.END_CLEARANCE_MIN[side] - sheet.END_HUB_LEAF_MM
+        assert standoff - locate - bar_face - lapped - spare >= rocker.RUNNING_FLOOR
 
 
 def test_adjacent_channel_springs_clear_at_the_catalogue_maximum_od() -> None:

@@ -935,16 +935,16 @@ class StepColumn:
 
 _RIGHT_FOOT = _TEMPLATE.title_block_top_m + STEPS_FOOT_CLEARANCE
 _BORDER_FOOT = BORDER + STEPS_FOOT_CLEARANCE
-# Sheet 3: right of view D. Sheet 4: the full-height left column, then under
-# detail A's caption. Sheet 5: right of views E and F. Sheet 6: the
-# full-height left column, then the setting table under view G's label on
-# the right (round 1 review: balanced sheets, no lone step in an empty half).
-# Each right column runs down to the title block. With every remedy one
-# action a step (rule 22) and the strap check back in its own bank, the
-# rocker bank needs the short column under detail A as well; a check and its
-# remedy block print in one column (ROCKER_BLOCKS), so the end-hub check and
-# both hub blocks print together in sheet 4's full-height column, beside
-# detail A.
+# Sheet 3: right of view D. Sheet 4: the full-height left column, then above
+# detail A, then under detail A's caption. Sheet 5: right of views E and F.
+# Sheet 6: the full-height left column, then the setting table under view
+# G's label on the right (round 1 review: balanced sheets, no lone step in an
+# empty half). Each right column runs down to the title block. With every
+# remedy one action a step (rule 22), the strap check back in its own bank
+# and the end-hub block's lapping exit (R2027x warm-up), the rocker bank
+# needs both short columns beside detail A as well; a check and its remedy
+# block print in one column (ROCKER_BLOCKS), so the end-hub check and its
+# block print together in sheet 4's full-height column, beside detail A.
 _HOOKUP_LABEL_FOOT = (
     HOOKUP_BOTTOM_Y - 0.004 - len(HOOKUP.label_text.splitlines()) * NOTE_LINE_PITCH
 )
@@ -953,9 +953,20 @@ _HOOKUP_LABEL_FOOT = (
 _DETAIL_LABEL_FOOT = (
     SOUTH_END.crop_label_xy[1] - len(SOUTH_END.label_text.splitlines()) * NOTE_LINE_PITCH
 )
+# Detail A's top: its boundary circle or its hub pointer's text, whichever
+# stands higher; the column above it stops the foot clearance short of that.
+_DETAIL_TOP = max(
+    SOUTH_END.centre[1] + (SOUTH_END.crop_radius_mm or 0.0) * SOUTH_END.mm,
+    *(text_xy[1] for _text, text_xy, _tip in DETAIL_POINTERS),
+)
 ROCKER_COLUMNS = (
     StepColumn(SHEET_NAMES[2], (STEPS_RIGHT_X, STEPS_TOP_Y), _RIGHT_FOOT),
     StepColumn(SHEET_NAMES[3], (STEPS_LEFT_X, STEPS_TOP_Y), _BORDER_FOOT),
+    StepColumn(
+        SHEET_NAMES[3],
+        (STEPS_RIGHT_X, STEPS_TOP_Y),
+        _DETAIL_TOP + STEPS_FOOT_CLEARANCE,
+    ),
     StepColumn(
         SHEET_NAMES[3],
         (STEPS_RIGHT_X, _DETAIL_LABEL_FOOT - NOTE_LINE_PITCH),
@@ -1203,23 +1214,44 @@ def _fitup_text() -> dict[str, str]:
             f"IF THE LEAF DID NOT PASS AT AN END HUB: DRAW {shaft} BACK AS AT "
             f"STEP {n('shaft-drawn-back')}."
         ),
-        # The loop's exit (owner question timed out 2026-12-06; default (e)
-        # applied; precedent Q51 C2 (reducer made to fit); #2144): every part
-        # within its limits and the bracket set within its band pass the leaf
-        # (rocker_bank_layout.END_CLEARANCE_MIN), so a hub that fails a second
-        # time is faced to fit, .001 a pass, marked as fitted to its bank, and
-        # accepted when the leaf passes at step 17.
-        "hub-repeat-faced": (
-            f"IF STEP {n('end-hubs-clear')} HAD ALREADY FAILED AT THAT HUB: FACE "
-            f".001 OFF THAT END {arm} HUB ON ITS EAR SIDE."
+        # The loop's exit (delegated ruling 2026-12-06 (Main): owner question
+        # timed out; default (e) applied; precedent Q51 C2 (reducer made to
+        # fit); #2144): every part within its limits and the bracket set
+        # within its band pass the leaf (rocker_bank_layout.END_CLEARANCE_MIN),
+        # so a hub that fails a second time is lapped to fit in place, the arm
+        # hanging on its pinned rod once the shaft is drawn back, .001 a pass
+        # until the leaf passes at step 17, and marked as fitted to its bank.
+        # Lapping moves the hub, not the bar on the arm: a hub lapped under
+        # notes.END_HUB_LAPPED_MIN_TEXT takes a new arm, the bank opened by
+        # MHA-DT-00's own sub-steps undone in reverse. The brackets stay set
+        # and clamped and ITEM 1 is already drawn back, so a lapped hub
+        # returns to the arms swung up.
+        "hub-repeat-lapped": (
+            f"IF STEP {n('end-hubs-clear')} HAD ALREADY FAILED AT THAT HUB: LAP "
+            f".001 OFF THAT END {arm} HUB'S EAR-SIDE FACE IN PLACE, ON 400-GRIT ON "
+            "A FLAT BLOCK."
+        ),
+        "hub-repeat-miked": (
+            f"REPEAT FAILURE: MIC THAT HUB END TO END: "
+            f"{notes.END_HUB_LAPPED_MIN_TEXT} MIN."
+        ),
+        "hub-short-bank-opened": (
+            f"UNDER {notes.END_HUB_LAPPED_MIN_TEXT}: UNDO "
+            f"{steps.BANK_OPENED_REF}, IN THAT ORDER."
+        ),
+        "hub-short-pin-pushed-out": (
+            f"UNDER {notes.END_HUB_LAPPED_MIN_TEXT}: PUSH THAT {arm}'S {pin} OUT, "
+            "FAR TINE BACKED."
+        ),
+        "hub-short-return": (
+            f"UNDER {notes.END_HUB_LAPPED_MIN_TEXT}: RETURN TO STEP "
+            f"{n(steps.RODS_PINNED_KEY)} WITH A NEW {arm}."
         ),
         "hub-repeat-marked": (
             f"REPEAT FAILURE: MARK THAT {arm} AS FITTED TO THIS BANK."
         ),
         "hub-repeat-return": (
-            f"REPEAT FAILURE: RETURN TO STEP {n('bare-shaft-through-ears')}. THE "
-            f"FACED HUB IS ACCEPTED WHEN THE LEAF PASSES AT STEP "
-            f"{n('end-hubs-clear')}."
+            f"REPEAT FAILURE: RETURN TO STEP {n('arms-swung-up')}."
         ),
         "hub-clamp-eased": f"FIRST FAILURE: EASE THE CLAMP ON THE RIGHT {bracket}.",
         "left-hub-hold-down-loosened": f"LEFT HUB: LOOSEN THE LEFT {hold_down}.",

@@ -19,6 +19,7 @@ import ch_vn_fulcrum_set_screw_spec as fulcrum_set_screw
 from _inch_fraction import inch_fraction
 from _title_block_units import LENGTH_UNITS, render_number
 import ch_channel_assembly_steps as steps
+from ch_rocker_arm_spec import HUB_LENGTH_MIN
 from ch_channel_assembly_spec import (
     BAR_BOW_MAX_MM,
     BAR_GAP,
@@ -176,6 +177,16 @@ if END_HUB_LEAF_MM < RUNNING_FLOOR:
     raise AssertionError(
         "an end rocker hub may close on its ear below the running floor"
     )
+# An end hub that fails that leaf a second time is lapped to fit on its ear
+# side, down to .010 under its drawing's least (delegated ruling 2026-12-06
+# (Main): owner question timed out; default (e) applied; precedent Q51 C2,
+# reducer made to fit; #2144). Lapping moves the hub's face, not the bar on
+# the arm, so test_channel_axial_budget keeps the end bar off its ear with
+# all that stock gone; a hub under it takes a new arm.
+END_HUB_LAPPED_MIN_MM = HUB_LENGTH_MIN - 0.254
+END_HUB_LAPPED_MIN_TEXT = render_number(
+    END_HUB_LAPPED_MIN_MM / LENGTH_UNITS[UNIT], UNIT, 3
+)
 # #2341: each bar's bow is accepted at the surface plate before it is pinned
 # (no leaf of the allowed bow enters under either side face); the bank is
 # then accepted on the bars' least running gap, at the worst case of every
