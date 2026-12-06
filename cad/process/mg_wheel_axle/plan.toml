@@ -37,8 +37,10 @@
 # fallback (precedent dt_pinion_arbor's crowns), from the turned_shaft
 # stepped-turning table (process.dome_steps), filed with the smooth file and
 # read at both drawn limits with two Starrett 167 decimal radius gauges, the
-# .060 and the .080 (to order, gauges.radius-gages-starrett-167-060-080; Q75
-# (a), auto-selected after timeout 2026-12-06, owner may reverse): the
+# .060 and the .080 (to order, gauges.radius-gages-starrett-167-060-080;
+# delegated ruling 2026-12-06 (Main), Q75 (a), auto-selected after timeout
+# 2026-12-06, owner may reverse; precedent: owner ruling 2026-11-28, a radius
+# gauge bought for MHA-PD-12's R.07 corners; owner review #2144): the
 # owned Haas 1/64 set has no leaf between 3/64 (.0469) and 1/16 (.0625), so
 # its 1/16 and 5/64 leaves held the dome to R.0625-.0781 and scrapped good
 # domes down to the drawn R.060 (#4171). It replaces the R.070 form tool

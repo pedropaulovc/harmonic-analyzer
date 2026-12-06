@@ -216,7 +216,7 @@ purchase = "Starrett web store, read live 2026-12-06: 167-060 (.060 in, EDP 6344
 status = "to_order"
 pieces = 2
 note = "Not owned: to buy. The R.07 features at .XX band R.060-.080: MHA-MG-07 mg_wheel_axle's dome (#4171), MHA-PD-23 pd_transgear_pin's tip dome, MHA-PD-12 pd_guide_lock's 4X corners. The .060 gauge rests on the rim (the ends) of an arc R.060 or over, the .080 touches at the apex (the middle) of one R.080 or under; their 180° notches open .120 and .160 wide, over the domes' Ø.1112 max rim."
-cite = ["Q75 option (a), auto-selected by Main after the owner's timeout, 2026-12-06 (owner may reverse): buy Starrett 167-060 and 167-080 ($19.50 each) for the R.07 domes and corners of mg_wheel_axle, pd_transgear_pin and pd_guide_lock"]
+cite = ["Delegated ruling 2026-12-06 (Main), Q75 option (a), auto-selected after the owner's timeout (owner may reverse): buy Starrett 167-060 and 167-080 ($19.50 each) for the R.07 .XX domes and corners of mg_wheel_axle, pd_transgear_pin and pd_guide_lock. Precedent: owner ruling 2026-11-28 (Haas 09-0241 radius gauge set bought for MHA-PD-12's same R.07 corners). Owner review #2144."]
 
 # --- measuring equipment on the mill -------------------------------------
 
