@@ -102,6 +102,15 @@ file = "../../out/features/dt_cone_gear_shaft/features.toml"
 adapter = "drilled_block"
 part = "dt-cone-gear-shaft"
 
+# Not in the rod collet session (standing page; owner ruling 2026-12-06,
+# audit Q-T2: the ER-32 holder in the 4-jaw, collets 4-12 mm, a grip of at
+# least 2/3 of the collet's 40 mm, 27 mm):
+# Setup 4 stays on the 3-jaw over the shim wrap: the
+# Ø.625 collar and the journal stand behind land 1 and cannot pass the
+# 10 mm collet. Setup 5 stays in the 4-jaw: land 1 (Ø.375) would run 2.4 in
+# (60 mm) past the collet into the holder's bore, which is not measured; it
+# joins the session once that bore is measured at Ø9.6 mm or more, 60 mm
+# deep.
 [parameters]
 quantity = 1
 # The piece (stock_fit: envelope X, Y, Z; Z the axis): the 7.064 shaft, .02

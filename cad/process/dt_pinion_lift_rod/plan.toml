@@ -4,8 +4,11 @@
 # Route chosen for speed: the O.D. is 1/4 ground stock as supplied (1/4
 # GROUND ROD, AS SUPPLIED, printed REF; owner ruling 2026-11-20, #2346: a ground-stock shaft is
 # cut to length, faced and has its features added, never turned on its
-# fitted diameter). Saw a blank a little long; in the 3-jaw over a shim wrap,
-# a short stick-out, the rest of the bar back in the spindle bore: face the
+# fitted diameter). Saw a blank a little long; in the rod collet
+# session's 7 mm ER-32 collet (owner ruling 2026-12-06, audit Q-T2: the rod
+# regrips go in the ER-32 holder in the 4-jaw, not the 3-jaw over a shim
+# wrap), a short stick-out, the rest of the bar back into the holder's bore:
+# face the
 # front end; turn it round, face the far end to the faced length (the 8.15
 # body plus the crown's height: the crown keeps its apex on the faced plane;
 # the window holds the body for any crown the R.18-.20 check passes, see
@@ -26,7 +29,7 @@
 # is the fallback for any dome it cannot reach. Confirm each dome is convex
 # and reachable before buying." Reach test: convex SR.19 crown (R.18-.20),
 # ball Ø.375 under the tool's .75; the far end is free (no centre); the .50
-# stickout holds the crown's centre .50 - .1875 = .31 out of the jaws (the
+# stickout holds the crown's centre .50 - .1875 = .31 out of the collet's nose (the
 # frame's arms need .25: R.20 + .25 = .45 at the band's top) and stays under
 # 3 x Ø.25 = .75; nothing over Ø.75 on the rod. Reachable. The radius is set
 # to 3/16 (R.1875, inside the band; the R.180 form tool this replaces sat on
@@ -55,7 +58,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["O.D.", "The O.D. is left as supplied: grip it over a brass shim wrap (lathe) and never cut it."],
+  ["O.D.", "The O.D. is left as supplied: grip it in the ER-32 collet (lathe) and never cut it."],
 ]
 
 [cad]
@@ -90,8 +93,9 @@ dome_form_radius_max_in = 0.20
 # (LittleMachineShop 2569 instructions): .1875 + .1875.
 ball_turner_rule_in = 0.375
 # A trial offcut of the same bar, sawn with the blank, for setting the
-# radius: the .50 stickout plus about .5 in the jaws.
-trial_offcut_in = 1.0
+# radius: the .50 stickout plus 1.25 (31.75 mm) in the collet, over the
+# REGO-FIX ER manual's 2/3 of the ER-32 collet's 40 mm (27 mm).
+trial_offcut_in = 1.75
 # The roughing chamfer's leg, ahead of the sweep: .9 × the .0439 cap height
 # that limits it on the flattest crown the drawing's R.18-.20 band admits
 # (R.20, whose sphere a 45° line first meets at the root), rounded down to
@@ -126,9 +130,22 @@ crown_height_max_mm = 1.27
 # the apex (X0) at the R.1875 crown's stations, which hold the root bands
 # for every crown in R.18–.20 (cam.py checks it); Op 300 reads them from
 # the root through Op 220's apex and root readings.
-# An arm touching the jaws at the .50 stickout: the end chucked this far
+# An arm touching the collet or its nut at the .50 stickout: the end set this far
 # out instead, .12 more clearance, still under 3 × Ø.25 = .75.
 end_stickout_clear_in = 0.62
+# The rod collet session (standing page, the lathe's "Rod collet session"
+# row: the ER-32 holder in the 4-jaw, dialled in once for the session; owner
+# ruling 2026-12-06, audit Q-T2): the 7 mm collet
+# (holders.er32-collets-maritool, each from 1 mm under its size to its
+# size) holds the ground O.D.'s .2492-.2500 (6.33-6.35 mm, in 6-7 mm). In
+# the collet (cad/scripts/test_rod_collet_session.py; at least the REGO-FIX
+# ER manual's 2/3 of its 40 mm, 27 mm): the rod fills the collet's 40 mm in Setups 2 and 4,
+# the trial offcut 1.25 in (31.75 mm) in Setup 3; the rest of the rod runs on
+# into the holder's bore, which the session's .250 rod proves.
+collet_mm = 7
+s2_collet_grip_mm = 40.0
+s3_collet_grip_mm = 31.75
+s4_collet_grip_mm = 40.0
 # Mill (shop workholding.vise-pm-6 and fixtures.parallels-lms-6745, 1/8 in
 # thick): one 1 in parallel of the set standing on edge, centred between the
 # jaws, 1/16 in clear of each (two parallels would fill the 1/4 in gap and
@@ -217,6 +234,21 @@ id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
 
+[[tools]]
+id = "collet-holder"
+name = "ER-32 collet holder (Shars 202-1430), in the 4-jaw"
+ref = "er32-shank-holder-shars-202-1430"
+
+[[tools]]
+id = "collets"
+name = "ER-32 collet, 7 mm"
+ref = "er32-collets-maritool"
+
+[[tools]]
+id = "spanner"
+name = "ER-32 nut spanner"
+ref = "er32-spanner-lms-6824"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
@@ -242,13 +274,14 @@ feed = "saw arm lowered by hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Front end: face"
+uses = ["collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a brass shim wrap on the ground O.D., {{process.end_stickout_in:.2dot}} in out of the jaw fronts; the rest of the blank back in the spindle bore."
+holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the ground O.D., {{process.end_stickout_in:.2dot}} in out of the collet's nose; the rest of the blank back through the collet into the holder's bore. The O.D. and the collet wiped dry; the nut tightened with the ER-32 spanner."
 datum = "Z0 (carriage DRO) the front end, faced in Op 30."
-diagram = { file = "diagrams/front.svg", alt = "The blank in the 3-jaw, the front end out a half inch: faced square." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+diagram = { file = "diagrams/front.svg", alt = "The blank in the ER-32 collet, the front end out a half inch: faced square." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -264,14 +297,14 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
-uses = ["dead-centre", "radius", "feeler"]
+uses = ["dead-centre", "radius", "feeler", "collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over the brass shim wrap on the trial offcut, {{process.end_stickout_in:.2dot}} in out of the jaw fronts."
+holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the trial offcut, {{process.end_stickout_in:.2dot}} in out of the collet's nose; the nut tightened with the ER-32 spanner."
 datum = "Z0 (carriage DRO) the offcut's end, faced in Op 40, touched with the ball turner's tip in Op 80."
-diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the 3-jaw over the shim wrap: its end faced square." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the ER-32 collet: its end faced square." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -309,11 +342,11 @@ instruction = "Inner frame parallel to the axis: bring the carriage up until the
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: run the cross slide out until the bit clears the end through the whole sweep. Swing the frame through the sweep and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms (they reach .19 either side of the pivot)."
+instruction = "Spindle stopped: run the cross slide out until the bit clears the end through the whole sweep. Swing the frame through the sweep and turn the chuck one full turn by hand: the collet's nose and the nut must miss the outer frame's arms (they reach .19 either side of the pivot)."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "An arm touches the jaws: unlock the carriage, chuck the offcut {{process.end_stickout_clear_in:.2dot}} in out (not .50: the arms gain .12 of clearance; under 3 × Ø.25) over the shim wrap and repeat Ops 80–90."
+instruction = "An arm touches the collet or the nut: unlock the carriage, set the offcut {{process.end_stickout_clear_in:.2dot}} in out of the collet (not .50: the arms gain .12 of clearance; under 3 × Ø.25) and repeat Ops 80–90."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -339,13 +372,14 @@ instruction = "The {{process.crown_feeler_end_in:.4dot}} feeler enters at an end
 [[setups]]
 machine_kind = "lathe"
 title = "Far end: face to length, form the crown"
+uses = ["collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Flipped end for end: 3-jaw over the shim wrap, {{process.end_stickout_in:.2dot}} in out, the front end back in the spindle bore."
+holding = "Rod collet session (standing page), flipped end for end: the {{process.collet_mm:d}} mm collet on the O.D., {{process.end_stickout_in:.2dot}} in out of the collet's nose, the front end back through the collet into the holder's bore; the nut tightened with the ER-32 spanner."
 datum = "DRO Z touched on the far end with the facing tool before each skim (Op 140), and with the ball turner's tip in Op 170."
-diagram = { file = "diagrams/far.svg", alt = "The rod turned round in the 3-jaw over the shim wrap, the far end out: faced to length." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+diagram = { file = "diagrams/far.svg", alt = "The rod turned round in the ER-32 collet, the far end out: faced to length." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -381,11 +415,11 @@ instruction = "Ball turner in its holder, bit as set in Op 70 (set screw untouch
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: cross slide out until the bit clears the far end through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms."
+instruction = "Spindle stopped: cross slide out until the bit clears the far end through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the collet's nose and the nut must miss the outer frame's arms."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "An arm touches the jaws: unlock the carriage, chuck the rod {{process.end_stickout_clear_in:.2dot}} in out (not .50: the arms gain .12 of clearance; under 3 × Ø.25) over the shim wrap and repeat Ops 170–180."
+instruction = "An arm touches the collet or the nut: unlock the carriage, set the rod {{process.end_stickout_clear_in:.2dot}} in out of the collet (not .50: the arms gain .12 of clearance; under 3 × Ø.25) and repeat Ops 170–180."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -479,8 +513,8 @@ inspection = "From the crown's root: back flat {{cad.flat_back_station_min_in:.2
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_back_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_back_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_front_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Look along the O.D. under the loupe where the chuck and vise jaws gripped it, and draw a fingernail along it."
-inspection = "No jaw mark or raised burr on the O.D."
+instruction = "Look along the O.D. under the loupe where the collet and the vise jaws gripped it, and draw a fingernail along it."
+inspection = "No collet or jaw mark or raised burr on the O.D."
 gauge_checks = "other"
 
 [[setups.operations]]

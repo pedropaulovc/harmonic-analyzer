@@ -11,11 +11,17 @@
 #   while the AR tool turns from it, then on the live centre: every
 #   diameter and face from F (Z0), then part off past the dome.
 # - Setup 4, lathe, 3-jaw on the stub (brass shim): face to length, step the
-#   SR.26 dome from a DRO table and file it (no centre hole in the dome).
+#   SR.26 dome from a DRO table and file it (no centre hole in the dome). It
+#   stays on the 3-jaw (audit Q-T2 would put it in the rod collet session):
+#   the Ø.685 spigot behind the stub cannot pass the 10 mm collet, and the
+#   stub (33.8 mm with the dome) is shorter than the collet's 40 mm plus the
+#   stick-out to load it from behind.
 # - Setup 5, lathe, 3-jaw: the proof slug, the crankshaft's stub, seat face,
 #   spigot and one journal in one chucking.
-# - Setup 6, lathe, 3-jaw on the slug's journal (brass shim): face the slug's
-#   parted stub end, the end every cutter touches off on in Setup 7.
+# - Setup 6, lathe, the rod collet session's 12 mm ER-32 collet on the slug's
+#   journal (owner ruling 2026-12-06, audit Q-T2: in place of the 3-jaw over
+#   a brass shim): face the slug's parted stub end, the end every cutter
+#   touches off on in Setup 7.
 # - Setup 7, lathe: the jig on the tool post bored in place, then the drive-
 #   pin holes: first in the slug (measured; the DRO targets corrected), then
 #   in the shaft. The jig stays on the tool post throughout.
@@ -190,9 +196,19 @@ slug_rear_z_in = 1.6
 slug_seat_z_in = 1.755
 slug_stub_end_z_in = 2.75
 slug_part_z_in = 2.622
-# Setup 6: the slug's journal in the 3-jaw over brass shim, the stub (.867)
-# and the spigot (.155) out, the journal's last .08 too: 1.10 in out.
+# Setup 6: the slug's journal in the collet, the stub (.867) and the spigot
+# (.155) out, the journal's last .08 too: 1.10 in out of the collet's nose.
 slug_face_stickout_mm = 27.94
+# Setup 6 in the rod collet session (standing page, the lathe's "Rod collet
+# session" row: the ER-32 holder in the 4-jaw, dialled in once for the
+# session): the 12 mm collet (holders.er32-collets-maritool, each from 1 mm
+# under its size to its size) holds the journal's Ø.4375 (11.11 mm, in
+# 11-12 mm). The journal runs 1.60 from the centre-drilled end, so 1.52 of it
+# (38.6 mm) is in the collet and nothing runs on past it, over the REGO-FIX
+# ER manual's 2/3 of the collet's 40 mm (27 mm;
+# cad/scripts/test_rod_collet_session.py).
+collet_mm = 12
+s6_collet_grip_mm = 38.6
 # Setup 7 (owner ruling 2026-11-22, option C2): the jig bored in place, the
 # .4385 reamer (owner ruling 2026-11-23, tool audit Q11: the journals' own
 # reamer) 2.95 deep (past the inboard neck at 2.89 from the jig face with
@@ -423,6 +439,21 @@ ref = "touch-probe-3d"
 id = "dti"
 name = "Lever indicator, 0.001 mm (its limits on this sheet are read in mm)"
 ref = "dti"
+
+[[tools]]
+id = "collet-holder"
+name = "ER-32 collet holder (Shars 202-1430), in the 4-jaw"
+ref = "er32-shank-holder-shars-202-1430"
+
+[[tools]]
+id = "collets"
+name = "ER-32 collet, 12 mm"
+ref = "er32-collets-maritool"
+
+[[tools]]
+id = "spanner"
+name = "ER-32 nut spanner"
+ref = "er32-spanner-lms-6824"
 
 [[setups]]
 machine_kind = "other"
@@ -888,13 +919,14 @@ instruction = "Spindle stopped: back the tailstock off, support the slug by hand
 [[setups]]
 machine_kind = "lathe"
 title = "The slug's stub end: face it"
-machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
+uses = ["collet-holder", "collets", "spanner"]
+machine = "PM-1127VF-LB lathe / ER-32 collet holder in the 4-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a brass shim wrap on the slug's journal (the shim keeps the jaws off it: it registers in the jig bore), the parted stub end {{process.slug_face_stickout_mm:in.2f}} in out of the jaw fronts; the centre-drilled end back in the chuck. Journal, shim and jaws wiped dry; the chuck closed firmly with its key."
+holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the slug's journal (it registers in the jig bore: the collet leaves it unmarked), the parted stub end {{process.slug_face_stickout_mm:in.2f}} in out of the collet's nose; the centre-drilled end back in the collet. Journal and collet wiped dry; the nut tightened with the ER-32 spanner."
 datum = "The faced stub end: in Setup 7 every cutter touches off on its centre."
-diagram = { file = "diagrams/slug-face.svg", alt = "Plan from above, 4 px/mm: the slug's journal in the 3-jaw over a brass shim, the spigot and the stub {{process.slug_face_stickout_mm:in.2f}} out; the AR tool facing the parted stub end flat to the centre." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outboard_journal_dia_ref}}", stock_diameter_mm = "{{cad.outboard_journal_dia_ref}}", stickout_mm = "{{process.slug_face_stickout_mm}}", minimum_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}", support = "none" }
+diagram = { file = "diagrams/slug-face.svg", alt = "Plan from above, 4 px/mm: the slug's journal in the ER-32 collet, the spigot and the stub {{process.slug_face_stickout_mm:in.2f}} out; the AR tool facing the parted stub end flat to the centre." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.outboard_journal_dia_ref}}", stock_diameter_mm = "{{cad.outboard_journal_dia_ref}}", stickout_mm = "{{process.slug_face_stickout_mm}}", minimum_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"

@@ -94,6 +94,11 @@ file = "../../out/features/dt_pinion_arbor/features.toml"
 adapter = "drilled_block"
 part = "dt-pinion-arbor"
 
+# Not in the rod collet session (standing page; owner ruling 2026-12-06,
+# audit Q-T2: the ER-32 holder in the 4-jaw, collets 4-12 mm, a grip of at
+# least 2/3 of the collet's 40 mm, 27 mm):
+# Setup 7 stays on the 3-jaw over the shim wrap:
+# the Ø.59 head (15.0 mm) is over the 12 mm collet.
 [parameters]
 quantity = 1
 bar_dia_in = 0.625

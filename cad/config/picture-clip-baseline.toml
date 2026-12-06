@@ -30,7 +30,7 @@ findings = [
   "LEADER | From the front, 3 px/mm: the shaft on its journals on a 1 in parallel on edge, F to the right, the jaws behind; the stub and the dome out past the jaws' left face; the #9 through the stub 4.53 from F, its full diameter .039 past the underside; the slug as the spacer on a second parallel against the moving jaw, its journal's end 1.20 right of F. | 1 in parallel on edge under the journals, its left end",
   "LEADER | From the front, 3 px/mm: the shaft on its journals on a 1 in parallel on edge, F to the right, the jaws behind; the stub and the dome out past the jaws' left face; the #9 through the stub 4.53 from F, its full diameter .039 past the underside; the slug as the spacer on a second parallel against the moving jaw, its journal's end 1.20 right of F. | jaws' left face 3.55 from F, on the outboard journal;",
   "LEADER | From the front, 3 px/mm: the shaft on its journals on a 1 in parallel on edge, F to the right, the jaws behind; the stub and the dome out past the jaws' left face; the #9 through the stub 4.53 from F, its full diameter .039 past the underside; the slug as the spacer on a second parallel against the moving jaw, its journal's end 1.20 right of F. | slug spacer: journal end 1.20 right of F, spigot",
-  "LEADER | Plan from above, 4 px/mm: the slug's journal in the 3-jaw over a brass shim, the spigot and the stub 1.10 out; the AR tool facing the parted stub end flat to the centre. | brass shim, the centre-drilled end in",
+  "LEADER | Plan from above, 4 px/mm: the slug's journal in the ER-32 collet, the spigot and the stub 1.10 out; the AR tool facing the parted stub end flat to the centre. | the centre-drilled end back in it",
 ]
 
 [plans.dt_pinion_lift_rod]

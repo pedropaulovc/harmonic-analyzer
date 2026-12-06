@@ -3,11 +3,14 @@
 # travelers too). Route chosen for speed: the fewest honest steps. Nothing is
 # turned: the 1/4 in cold-finished bar is used as received (drawing note and
 # the REF 1/4 diameter). Each end is faced on the manual PM-1127VF-LB with
-# under 3 diameters out of the 3-jaw (the shop's unsupported stickout limit;
+# under 3 diameters out of the 7 mm ER-32 collet in the rod collet session
+# (owner ruling 2026-12-06, audit Q-T2: the rod regrips go in the ER-32
+# collet holder in the 4-jaw, not the 3-jaw over a shim wrap; the shop's
+# unsupported stickout limit;
 # the 2.56 rod parted off the bar would stand 2.8 out), so the rod is sawn,
 # not parted. Setup 1 at the saw: a 2.60 piece off the 72 in bar on hand.
-# Setup 2: one sawn end faced (Z0), the rest of the piece inside the chuck
-# and spindle bore. Setup 3: reversed end for end, the other end faced to the
+# Setup 2: one sawn end faced (Z0), the rest of the piece inside the collet
+# and the holder's bore. Setup 3: reversed end for end, the other end faced to the
 # 2.55-2.57 length, calipered between skims; the last reading is the
 # length's acceptance (nothing after it changes the length). Bench: break
 # the edges, oil (FINISH: mill bright, machine-oil film). A lathe face, not
@@ -41,9 +44,19 @@ face_allowance_in = 0.02
 regrip_allowance_in = 0.02
 # The saw's kerf (authored; the blade is not measured on record).
 part_kerf_in = 0.09
-# How much of the piece is inside the chuck in Setups 2 and 3: all but a
-# short end, the rest running into the spindle bore past the jaws.
+# How much of the piece is inside the collet and the holder in Setups 2 and
+# 3: all but a short end.
 regrip_grip_in = 2.3
+# The rod collet session (standing page, the lathe's "Rod collet session"
+# row: the holder dialled in once for the session): the 7 mm collet
+# (holders.er32-collets-maritool, each from 1 mm under its size to its
+# size) holds the bar's as-received Ø.250 (6.35 mm, in 6-7 mm). The bar
+# fills the collet's 40 mm in both setups, over the REGO-FIX ER manual's
+# 2/3 of it (27 mm; cad/scripts/test_rod_collet_session.py); the rest
+# (.7 in) runs into the holder's bore, which the session's .250 rod proves.
+collet_mm = 7
+s2_collet_grip_mm = 40.0
+s3_collet_grip_mm = 40.0
 
 [[tools]]
 id = "saw"
@@ -61,6 +74,21 @@ name = "Smooth file"
 short = "smooth file"
 ref = "jig-files"
 
+[[tools]]
+id = "collet-holder"
+name = "ER-32 collet holder (Shars 202-1430), in the 4-jaw"
+ref = "er32-shank-holder-shars-202-1430"
+
+[[tools]]
+id = "collets"
+name = "ER-32 collet, 7 mm"
+ref = "er32-collets-maritool"
+
+[[tools]]
+id = "spanner"
+name = "ER-32 nut spanner"
+ref = "er32-spanner-lms-6824"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw: a 2.60 piece off the bar"
@@ -77,19 +105,20 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe the bar {{process.saw_length_in:.2dot}} in from its end and saw on the far side of the line, the bar clamped in the saw's vise. File the burr off one end: it goes into the chuck first (Op 20 faces the other)."
+instruction = "Scribe the bar {{process.saw_length_in:.2dot}} in from its end and saw on the far side of the line, the bar clamped in the saw's vise. File the burr off one end: it goes into the collet first (Op 20 faces the other)."
 feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe: face the first end"
+uses = ["collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a brass shim wrap on the Ø{{process.stock_dia_in:.3dot}} piece (the jaws close on the rod's as-received O.D.), {{cad.outer_stickout_datum_mm:in.2dot}} in out of the jaw fronts; the rest of the piece runs back through the jaws into the spindle bore."
+holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the Ø{{process.stock_dia_in:.3dot}} piece (the rod's as-received O.D.), {{cad.outer_stickout_datum_mm:in.2dot}} in out of the collet's nose; the rest of the piece runs back through the collet into the holder's bore. The piece and the collet wiped dry; the nut tightened with the ER-32 spanner."
 datum = "Z0 (carriage DRO) the end faced in Op 20."
-diagram = { file = "diagrams/bar.svg", alt = "The 1/4 in piece in the 3-jaw over a shim wrap with little out: one sawn end faced square." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_datum_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
+diagram = { file = "diagrams/bar.svg", alt = "The 1/4 in piece in the ER-32 collet with little out: one sawn end faced square." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_datum_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -105,13 +134,14 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe: reversed end for end, face to length"
+uses = ["collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a brass shim wrap on the piece reversed end for end, the Op 20 face into the jaws and on into the spindle bore; the sawn end {{cad.outer_stickout_far_mm:in.2dot}} in out of the jaw fronts."
-datum = "The Op 20 face, inside the chuck: the length is measured across both faces."
-diagram = { file = "diagrams/second-end.svg", alt = "The piece reversed end for end, the Op 20 face in the jaws over a shim wrap: the sawn end faced to the rod's length." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
+holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the piece reversed end for end, the Op 20 face into the collet and on into the holder's bore; the sawn end {{cad.outer_stickout_far_mm:in.2dot}} in out of the collet's nose; the nut tightened with the ER-32 spanner."
+datum = "The Op 20 face, inside the collet: the length is measured across both faces."
+diagram = { file = "diagrams/second-end.svg", alt = "The piece reversed end for end, the Op 20 face in the ER-32 collet: the sawn end faced to the rod's length." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -119,7 +149,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the sawn end square, tip on centre as Op 20, in light cuts toward the {{cad.length_nominal_in:.2dot}} length: between cuts, stop the spindle, take the rod out and caliper it across both faces, then chuck it again over the shim. Stop once it reads inside the band."
+instruction = "Face the sawn end square, tip on centre as Op 20, in light cuts toward the {{cad.length_nominal_in:.2dot}} length: between cuts, stop the spindle, take the rod out and caliper it across both faces, then set it in the collet again as Holding. Stop once it reads inside the band."
 inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} across both faces."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 settings = "lathe-ar-1018"

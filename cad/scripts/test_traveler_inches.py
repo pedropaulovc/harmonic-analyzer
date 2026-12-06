@@ -84,6 +84,15 @@ _M8_HEX = {
 }
 # The slitting saw's arbor: its M8 screw's key, and the saw's runout on the DTI.
 _SLITTING_SAW = {"× {{process.saw_axial_reading_per_in_mm:.1f}} mm": _DTI, "(5 mm hex key)": _HEX}
+# A rod collet session member's ER-32 collet, bought and marked by its metric
+# size: the plan's key, its Tools row and its pictures' label.
+_ER32 = "an ER-32 collet's own size marking (holders.er32-collets-maritool)"
+
+
+def _er32(size: int) -> dict[str, str]:
+    return {"{{process.collet_mm:d}} mm": _ER32, f"ER-32 collet, {size} mm": _ER32, f"{size} mm collet": _ER32}
+
+
 METRIC_MARKINGS: dict[str, dict[str, str]] = {
     "ch_amplitude_bar": _M8_HEX
     | _SLITTING_SAW
@@ -115,10 +124,14 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
         "Lever indicator, 0.001 mm": _DTI,
         "{{process.dti_x0_mm:.3f}} mm": _DTI,
         "{{process.pin_level_dti_mm:.2f}} mm": _DTI,
-    },
+    }
+    | _er32(12),
     "fr_tube_frame": {"its reticle in .1 mm divisions": "the bought 10x loupe's own reticle marking"},
     "dt_pinion_bracket": _CHAMFER,
     "dt_pinion_pivot_block": _CHAMFER,
+    "dt_pinion_handle": _er32(7),
+    "dt_pinion_lift_rod": _er32(7),
+    "dt_pinion_pivot_shaft": _er32(7),
     "mg_magnifying_bracket": _CHAMFER,
     "mg_wheel_bar": _CHAMFER,
     "ms_stick": _CHAMFER

@@ -58,6 +58,12 @@ file = "../../out/features/dt_cone_tip_end_screw/features.toml"
 adapter = "drilled_block"
 part = "dt-cone-tip-end-screw"
 
+# Not in the rod collet session (standing page; owner ruling 2026-12-06,
+# audit Q-T2: the ER-32 holder in the 4-jaw, collets 4-12 mm, a grip of at
+# least 2/3 of the collet's 40 mm, 27 mm):
+# Setup 3 stays in the 4-jaw: the split bush
+# (Ø.50, 12.7 mm) is over the 12 mm collet and only .30 long, the head
+# behind it.
 [parameters]
 quantity = 1
 # The bought screw is the blank (stock_fit: envelope X, Y, Z): its head
