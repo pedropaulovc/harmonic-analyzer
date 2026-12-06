@@ -65,7 +65,7 @@ findings = [
 
 [plans.pd_support_bar]
 findings = [
-  "LEADER | Section at the pivot hole, the bar and the tap to scale: the 8-32 plug tap in the T-handle wrench in the hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point .60 below the back face when its mark reaches it, through F, between the stacks. The wrench and the tap's length schematic. | T",
+  "LEADER | Section at the pivot hole, the bar and the tap to scale: the 8-32 plug tap in the T-handle wrench in the hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point .60 below the back face when its mark reaches it, through F, between the parallels. The wrench and the tap's length schematic. | T",
 ]
 
 [plans.pd_transgear_arm]

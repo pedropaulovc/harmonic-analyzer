@@ -15,9 +15,10 @@ record carries them: the three tooth counts (the drawing's SPROCKET DATA;
 gap-pin centres to ``pd_transgear_removable_spec``), the #1 centre drill's
 catalogue geometry, the twist drill's 118° point and the approach heights.
 
-Route (plan text in ``plan.toml``): each wheel lies hub up on two stacks of
-parallels in the vise (two 1-1/2 in stacks side by side at each jaw, 1/4 in
-wide), gripped by two gap pins standing in the tooth gaps facing the jaws.
+Route (plan text in ``plan.toml``): each wheel lies hub up on parallels in
+the vise (two 1-1/2 in risers side by side at each jaw, 1/4 in wide: a
+1-1/2 in parallel and a 9/16 on 15/16 in stack), gripped by two gap pins
+standing in the tooth gaps facing the jaws.
 ``-NN-tNN-hub`` mills the hub off in levels down to the plate's upper face
 with the 1/4 in end mill, in circles that stay inside the gap pins and
 inside the teeth's root circle; after the work zero is taken again from the
@@ -332,7 +333,7 @@ def pattern_turn(teeth: int) -> float:
 def hole_angle(teeth: int, offset: float, hole_r: float, stack_in: float, floor: float) -> float:
     """The pin holes' angle in the work frame: the drawn pattern's line
     (pattern_turn), or, where a hole there would come nearer than ``floor``
-    to the stacks' inner edge at |Y| = ``stack_in``, that line turned on by
+    to the parallels' inner edge at |Y| = ``stack_in``, that line turned on by
     the whole teeth that keep the holes farthest from them."""
     pitch = 2 * math.pi / teeth
     drawn = math.pi / 2 + pattern_turn(teeth)
@@ -344,7 +345,7 @@ def hole_angle(teeth: int, offset: float, hole_r: float, stack_in: float, floor:
     if clear(drawn) < floor:
         angle = max((drawn - k * pitch for k in range(teeth // 2)), key=lambda a: (clear(a), -abs(a - drawn)))
     if clear(angle) < floor:
-        raise ValueError(f"T{teeth}: no tooth leaves the pin holes {floor:g} mm from the stacks")
+        raise ValueError(f"T{teeth}: no tooth leaves the pin holes {floor:g} mm from the parallels")
     return angle
 
 
@@ -427,11 +428,11 @@ def context(
         raise ValueError("the spot is not under the drill")
     spot = _spot_depth(p["spot_dia_mm"])
 
-    # Holding: the wheel on the stacks' tops, the jaws closed on the two gap
-    # pins standing on the stacks; Z0 the plate's upper face. The jaws grip
-    # the pins over the jaw height above the stacks: at least the shop's
-    # vise_grip_min_mm and its fraction of the pins' length. Each stack is
-    # parallel_stack_width_mm wide from its jaw, so the pins stand wholly on
+    # Holding: the wheel on the parallels' tops, the jaws closed on the two
+    # gap pins standing on them; Z0 the plate's upper face. The jaws grip
+    # the pins over the jaw height above the parallels: at least the shop's
+    # vise_grip_min_mm and its fraction of the pins' length. Each jaw's pair
+    # is parallel_stack_width_mm wide from its jaw, so the pins stand wholly on
     # it and the plate's flat face bears on it inside the teeth.
     pin_d = _shop_tool(plan, shop, "gap-pins")["diameter_mm"]
     if not math.isclose(pin_d, p["gap_pin_dia_mm"], abs_tol=1e-6):
@@ -442,7 +443,7 @@ def context(
     limits = shop["limits"]
     if grip < max(limits["vise_grip_min_mm"], limits["vise_grip_fraction_min"] * pin_length):
         raise ValueError(
-            f"the jaws grip the gap pins {grip:.3f} mm over the stacks, under the shop's "
+            f"the jaws grip the gap pins {grip:.3f} mm over the parallels, under the shop's "
             f"vise_grip_min_mm {limits['vise_grip_min_mm']:g} or "
             f"{limits['vise_grip_fraction_min']:g} of the pins' {pin_length:.1f} mm"
         )
@@ -569,15 +570,15 @@ def context(
         }
 
     def keep_outs(pin_c: float) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-        """The jaws over the plate, the stacks under it (the through cuts'
+        """The jaws over the plate, the parallels under it (the through cuts'
         ends pass between them) and the gap pins, for a wheel whose pins
         stand pin_c from its axis."""
         jaw = pin_c + pin_d / 2
         boxes = [
             _box("moving jaw", (-half_w, half_w), (-jaw - JAW_DEPTH_MM, -jaw), jaw_over_plate),
             _box("fixed jaw", (-half_w, half_w), (jaw, jaw + JAW_DEPTH_MM), jaw_over_plate),
-            _box("stacks at the moving jaw", (-half_w, half_w), (-jaw, -jaw + stack_w), -plate),
-            _box("stacks at the fixed jaw", (-half_w, half_w), (jaw - stack_w, jaw), -plate),
+            _box("parallels at the moving jaw", (-half_w, half_w), (-jaw, -jaw + stack_w), -plate),
+            _box("parallels at the fixed jaw", (-half_w, half_w), (jaw - stack_w, jaw), -plate),
         ]
         pins = [
             {"name": f"gap pin {letter}", "centre": [0.0, sign * pin_c], "radius": pin_d / 2, "z_top": pin_top}
@@ -610,9 +611,9 @@ def context(
         widest_helix = max(widest_helix, finish + cutter_r - near_wall)
         boxes, pins = keep_outs(pin_c)
         jaw = pin_c + pin_d / 2
-        # The through cuts' ends pass between the stacks under the plate,
-        # which are loose parallels: each cut keeps the shop's jaw-clearance
-        # floor to the stacks' inner edge, not merely misses it.
+        # The through cuts' ends pass between the parallels under the plate,
+        # which are loose: each cut keeps the shop's jaw-clearance
+        # floor to the parallels' inner edge, not merely misses it.
         stack_in = jaw - stack_w
         for what, reach in (
             ("bore helix", finish + cutter_r),
@@ -620,7 +621,7 @@ def context(
             ("bore-open circle", opened + cutter_r),
         ):
             if stack_in - reach < stack_floor:
-                raise ValueError(f"{wheel}: the {what} comes within {stack_floor:g} mm of the stacks")
+                raise ValueError(f"{wheel}: the {what} comes within {stack_floor:g} mm of the parallels")
         # Hub: levels from above its catalogue height down to Z0; circles
         # from inside the gap pins in to the supplied bore.
         top = hub_h + p["hub_top_allow_in"] * IN
@@ -670,8 +671,8 @@ def context(
         # Holes: the bore about X0 Y0, then the two pin holes on the drawn
         # pattern's line, clocked on by whole teeth (the same holes to the
         # same teeth: the wheel repeats every tooth) where that line leaves
-        # the #40 under the floor from the stacks: on T12 the drawn line is
-        # 15 deg off Y and its #40 would pass 0.39 mm from a loose stack.
+        # the #40 under the floor from the parallels: on T12 the drawn line is
+        # 15 deg off Y and its #40 would pass 0.39 mm from a loose parallel.
         angle = hole_angle(teeth, g["offset"], d40 / 2, stack_in, stack_floor)
         holes_xy = [
             [_r(sign * g["offset"] * math.cos(angle)), _r(sign * g["offset"] * math.sin(angle))]

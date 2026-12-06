@@ -8,7 +8,7 @@
   <rect class="clamp" x="287.5" y="223" width="60" height="177"/>
   <text class="label-on-clamp" x="146" y="390">fixed</text>
   <text class="label-on-clamp" x="291" y="390">moving</text>
-  <!-- Both 1 + 1/2 in stacks (1.5 in) side by side against the moving jaw;
+  <!-- Both 1-1/2 in parallels side by side against the moving jaw;
        the 1/8 in vise rod on them at edge B; the bar .840 across (T at the fixed
        jaw), .375 thick, F down. -->
   <rect class="fixture-support" x="262.5" y="250" width="12.5" height="150"/>
@@ -37,7 +37,7 @@
   <line class="leader" x1="281" y1="238" x2="330" y2="200"/>
   <text class="label" x="334" y="200">1/8 vise rod at B</text>
   <line class="leader" x1="270" y1="370" x2="360" y2="370"/>
-  <text class="label" x="364" y="366">both 1 + 1/2 in stacks at the moving jaw,</text>
+  <text class="label" x="364" y="366">both 1-1/2 in parallels at the moving jaw,</text>
   <text class="label" x="364" y="382">under B, inside the jaws' sides</text>
   <!-- Plan, fixed jaw at the top, 1 in = 25 px: X0 the milled left end at x 461.5, T at y 140; the hanger taps and the axle bore on the row .197 from T. -->
   <text class="title" x="430" y="60">Plan (fixed jaw at the top, 1 in = 25 px)</text>

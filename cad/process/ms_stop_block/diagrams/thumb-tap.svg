@@ -40,10 +40,10 @@
   <text class="label" x="320.0" y="240.0">roof: not drilled, not tapped</text>
   <line class="leader" x1="316.0" y1="236.0" x2="184.1" y2="173.0"/>
   <circle class="leader-dot" cx="184.1" cy="173.0" r="2.5"/>
-  <text class="label" x="320.0" y="270.0">TOP face down on the stacks</text>
+  <text class="label" x="320.0" y="270.0">TOP face down on the parallels</text>
   <line class="leader" x1="316.0" y1="266.0" x2="163.6" y2="177.6"/>
   <circle class="leader-dot" cx="163.6" cy="177.6" r="2.5"/>
-  <text class="label" x="320.0" y="300.0">1 in + 1/2 in parallels stacked (1.5 in)</text>
+  <text class="label" x="320.0" y="300.0">the 1-1/2 in parallels</text>
   <line class="leader" x1="316.0" y1="296.0" x2="198.0" y2="253.8"/>
   <circle class="leader-dot" cx="198.0" cy="253.8" r="2.5"/>
   <text class="label" x="16.0" y="406.0">Section across the jaws through the thumb hole; the locating end faces you (X0 at the right end).</text>

@@ -190,7 +190,7 @@ def test_the_holes_stand_to_the_teeth_as_drawn_and_clear_the_stacks(ctx) -> None
     # on the work's +Y (pin B), the holes lie on the model Y axis's image,
     # or that line turned on by whole teeth (the same holes to the same
     # teeth), wherever the drill keeps the shop's jaw-clearance floor to the
-    # loose stacks under the plate.
+    # loose parallels under the plate.
     p = PLAN["parameters"]
     floor = cam_nc.jaw_clearance_min_mm()
     d40 = SHOP["tools"]["drill-40"]["diameter_mm"]
@@ -209,7 +209,7 @@ def test_the_holes_stand_to_the_teeth_as_drawn_and_clear_the_stacks(ctx) -> None
         stack_in = p[f"{name}_pin_centre_mm"] + p["gap_pin_dia_mm"] / 2 - p["parallel_stack_width_mm"]
         assert stack_in - (abs(ay) + d40 / 2) >= floor
     # T18's holes lie on the gap pins' line, T24's on two teeth next to it,
-    # both as drawn; T12's are clocked on two teeth, off the stacks.
+    # both as drawn; T12's are clocked on two teeth, off the parallels.
     assert ctx["wheels"]["t18"]["holes"][0] == pytest.approx([0.0, 7.0])
     (ax, ay), _b = ctx["wheels"]["t12"]["holes"]
     assert abs(math.degrees(math.atan(ay / ax))) == pytest.approx(15.0, abs=1e-2)
@@ -247,19 +247,20 @@ def test_the_hold_meets_the_shops_grip_and_seats_the_plate_flat() -> None:
     assert grip == pytest.approx(p["pin_grip_mm"], abs=1e-3)
     assert grip >= limits["vise_grip_min_mm"]
     assert grip >= limits["vise_grip_fraction_min"] * pin_length
-    # The stacks are what the set makes: 1/2 + 1 in and 9/16 + 15/16 in,
-    # each 1-1/2 in, one parallel of each pair at each jaw, side by side.
-    assert p["parallel_stack_mm"] == pytest.approx((0.5 + 1.0) * IN)
+    # The risers are what the sets make: the 6 in set's 1-1/2 in parallel
+    # and the 4 in set's 9/16 + 15/16 in, one parallel of each pair at each
+    # jaw, side by side.
+    assert p["parallel_stack_mm"] == pytest.approx(1.5 * IN)
     assert p["parallel_stack_mm"] == pytest.approx((9 / 16 + 15 / 16) * IN)
     assert p["parallel_stack_width_mm"] == pytest.approx(2 * p["parallel_thickness_mm"])
     pin = p["gap_pin_dia_mm"]
     for name, teeth in RECIPE.WHEELS:
         jaw = p[f"{name}_pin_centre_mm"] + pin / 2
         inner = jaw - p["parallel_stack_width_mm"]
-        # The pin stands wholly on its stack.
+        # The pin stands wholly on its jaw's pair.
         assert jaw - pin >= inner
         # The plate's flat face (inside the teeth's side chamfers) overlaps
-        # each stack by over 3 mm on every wheel, T12 the least.
+        # each jaw's pair by over 3 mm on every wheel, T12 the least.
         flat = SPEC.outside_dia(teeth) / 2 - SPEC.CHAMFER_RADIAL
         assert flat - inner > 3.0
     # prechips grades the hold on what the jaws grip: the pins.

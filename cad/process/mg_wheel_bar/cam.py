@@ -6,7 +6,7 @@ part's exported ``features.toml`` and the plan/shop TOML, then runs
 checks the posted G-code against :func:`expectations`. The bar's sizes come
 from the feature export (its length, height and depth bands, the four
 holes' sizes, stations and row); the blank, the top face's cut, face levels,
-end passes, spots and drill depths, the two holds and the stacks
+end passes, spots and drill depths, the two holds and the parallels
 from ``plan.toml`` ``[parameters]`` and ``milling_cuts``; cutter diameters
 and end-mill speeds from the shop (``shop/``), the drills'
 speeds from the plan's operations. Every path is written here
@@ -41,7 +41,7 @@ the jaws for the 3D probe.
 Work frames (G54); X0 the finished left end in every one, +X along the bar:
 - mg-wheel-bar-02-top: Y0 the fixed jaw (F), Z0 the stacks' top (edge B), set from the
   miked width.
-- mg-wheel-bar-03-left/mg-wheel-bar-04-right: Y0 the fixed jaw (T), Z0 the stacks' top (F), set from the
+- mg-wheel-bar-03-left/mg-wheel-bar-04-right: Y0 the fixed jaw (T), Z0 the parallels' top (F), set from the
   miked thickness.
 - mg-wheel-bar-05-height: Y0 the fixed jaw (the back face), Z0 the stacks' top (T), set from
   the miked width.
@@ -109,9 +109,10 @@ SAFE_MM = 1.0
 # Moves between cuts run this far above the stock top.
 CLEAR_MM = 5.0
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# lying parallels' length (6 in, the 1-1/2 in pair of shop-equipment
+# fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # The re-clamp's limits (author's): a hole's centre at most this far out
 # past a jaw's side in its hold (the #15 .20 from the end, held 1.58 in out,
 # bends the bar .002 under its thrust, prechips' estimate; at .50 out the
@@ -516,7 +517,7 @@ def context(
     height_levels = _levels(top_w, height, level_max)
 
     # Ends: the cutter's side, one level from the thickest bar's back face to
-    # end_past_mm under F (into the air past the stacks' ends), in equal
+    # end_past_mm under F (into the air past the parallels' ends), in equal
     # radial steps no deeper than end_step_max_mm.
     end_step = p["end_step_max_mm"]
     end_z = -p["end_past_mm"]
@@ -529,7 +530,7 @@ def context(
         ):
             raise ValueError(f"'{name}' axial_doc_mm is not process.end_axial_doc_mm")
     # The end mill's collet: its nose half_mill_projection_mm above the tip
-    # stays clear of the stock's top (over the jaws, the stacks and the pin)
+    # stays clear of the stock's top (over the jaws, the parallels and the pin)
     # at the deepest end-mill cut: a face's levels or an end's one level.
     em_depth = max(width_max - top_w, top_w - height, depth_hi - end_z)
     if p["half_mill_projection_mm"] < em_depth + CLEAR_MM:
@@ -596,7 +597,7 @@ def context(
         for cut in ("axle drill", "hanger drill", "clamp drill")
     }
 
-    # Vise: the jaws, the stacks and each hold's reach.
+    # Vise: the jaws, the parallels and each hold's reach.
     jaw_h, jaw_w = p["vise_jaw_height_mm"], p["vise_jaw_width_mm"]
     t = p["parallel_thickness_mm"]
     grips = {
@@ -674,7 +675,7 @@ def context(
         raise ValueError("mg-wheel-bar-04-right's Z touch-off is not over the jaws for every blank")
     # Setup 3's hand taps under the spring tap guide: the stack's ceiling is
     # the spindle-to-table maximum less the tool-change clearance, the vise
-    # bed, the stacks, the thickest bar and the collet's gauge, rounded down
+    # bed, the parallels, the thickest bar and the collet's gauge, rounded down
     # to .01 in; the tap's reach in its wrench is that less the guide's
     # overall length, rounded down to .01 in.
     machine = shop["machines"]["pm-30mv"]
@@ -708,7 +709,7 @@ def context(
     frames = {
         # On edge, B on the stacks, F against the fixed jaw: T at top_w.
         "top": _frame([left_x, top_y - top_w, front_z], [0, 0, -1], [0, 1, 0]),
-        # Lying, F on the stacks, T against the fixed jaw.
+        # Lying, F on the parallels, T against the fixed jaw.
         "lying": _frame([left_x, top_y, front_z], [0, 1, 0], [0, 0, 1]),
         # On edge, T on the stacks, the back face against the fixed jaw.
         "height": _frame([left_x, top_y, g["back_z"]], [0, 0, 1], [0, -1, 0]),
@@ -721,13 +722,13 @@ def context(
     for name, hole in holes.items():
         x, y, _z = _to(frames["lying"], [hole["x"], hole["y"], front_z])
         xy[name] = [_r(x), _r(y)]
-    # Both stacks against the moving jaw, under edge B: every hole and the
+    # Both parallels against the moving jaw, under edge B: every hole and the
     # largest tool through it exit clear of them.
     largest = max(d316, d43, d9, CENTRE_DRILL["body_mm"])
     for name, (_x, y) in xy.items():
         if not (-top_w + 2 * t < y - largest / 2 and y + largest / 2 < 0.0):
             raise ValueError(
-                f"{name} at Y {y} reaches the stacks at the moving jaw ({2 * t} wide)"
+                f"{name} at Y {y} reaches the parallels at the moving jaw ({2 * t} wide)"
             )
 
     run_x = (-left_skim, blank_max - left_skim)
@@ -924,8 +925,8 @@ def context(
         },
     ]
 
-    # Keep-outs: the jaws beside the gripped span, from the stacks' top to
-    # the jaw tops; the stacks and the .125 pin under and beside edge B in
+    # Keep-outs: the jaws beside the gripped span, from the parallels' top to
+    # the jaw tops; the parallels and the .125 pin under and beside edge B in
     # mg-wheel-bar-03-left/mg-wheel-bar-04-right (mg-wheel-bar-04-right's jaws the union over every blank length).
     def jaws(
         x: tuple[float, float], across: float, z_top: float
@@ -937,9 +938,9 @@ def context(
 
     def lying_keep(x: tuple[float, float]) -> list[dict[str, Any]]:
         mid = _mid(list(x))
-        stacks = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
+        along = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
         return jaws(x, top_w, grips["lying_grip_mm"]) + [
-            _box("stacks at the moving jaw", stacks, (-top_w, -top_w + 2 * t), 0.0),
+            _box("parallels at the moving jaw", along, (-top_w, -top_w + 2 * t), 0.0),
             _box(".125 pin at edge B", x, (-top_w - 0.125 * IN, -top_w), 0.125 * IN),
         ]
 

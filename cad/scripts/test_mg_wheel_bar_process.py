@@ -134,7 +134,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("left_clamp_end_mm", 170.0, "left_clamp_end_mm"),
         ("pickup_reach_min_mm", 70.0, "pickup_reach_min_mm"),
         ("z_touch_right_x_mm", 150.0, "z_touch_right_x_mm"),
-        ("parallel_thickness_mm", 8.0, "reaches the stacks"),
+        ("parallel_thickness_mm", 8.0, "reaches the parallels"),
         ("half_mill_projection_mm", 12.0, "collet would reach"),
         ("tap_stack_max_mm", 280.0, "tap_stack_max_mm"),
         ("tap_wrench_reach_max_mm", 200.0, "tap_wrench_reach_max_mm"),
@@ -175,7 +175,7 @@ def _seed(ctx: dict, key: str, changes: dict[str, str]) -> dict:
         ),
         # The axle bore drilled short of its exit.
         ("axle_drill", {"G1 Z-2.431 F{feed}": "G1 Z0.500 F{feed}"}, "holes"),
-        # A clamp hole drilled over the stacks at the moving jaw.
+        # A clamp hole drilled over the parallels at the moving jaw.
         ("clamp_drill", {"G0 X187.499 Y-5.000": "G0 X187.499 Y-18.000"}, "keep_out"),
     ],
 )

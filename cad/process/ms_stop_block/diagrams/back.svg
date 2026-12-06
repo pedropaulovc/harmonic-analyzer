@@ -20,10 +20,10 @@
   <text class="label" x="440.0" y="110.0">BACK face, skimmed</text>
   <line class="leader" x1="436.0" y1="106.0" x2="215.2" y2="116.6"/>
   <circle class="leader-dot" cx="215.2" cy="116.6" r="2.5"/>
-  <text class="label" x="440.0" y="230.0">sawn face down on the stacks</text>
+  <text class="label" x="440.0" y="230.0">sawn face down on the parallels</text>
   <line class="leader" x1="436.0" y1="226.0" x2="200.0" y2="177.6"/>
   <circle class="leader-dot" cx="200.0" cy="177.6" r="2.5"/>
-  <text class="label" x="440.0" y="270.0">1 in + 1/2 in parallels stacked (1.5 in)</text>
+  <text class="label" x="440.0" y="270.0">the 1-1/2 in parallels</text>
   <line class="leader" x1="436.0" y1="266.0" x2="232.1" y2="253.8"/>
   <circle class="leader-dot" cx="232.1" cy="253.8" r="2.5"/>
   <text class="label" x="440.0" y="310.0">vise jaws</text>

@@ -18,7 +18,7 @@ depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): a slice of the 3/4 × 1-1/4 C360 bar,
 the bar's 1-1/4 width along the block's length X, its 3/4 thickness the
-height Y, the sawn slice the depth Z. Lying on the stacked parallels: ms-stop-block-01-back
+height Y, the sawn slice the depth Z. Lying on the 1-1/2 in parallels: ms-stop-block-01-back
 skims the sawn back face, ms-stop-block-02-mating faces the mating face to the depth; ms-stop-block-03-edge skims
 the locating edge, ms-stop-block-04-height faces the top to the height. Mating face up, gripped
 across the bar's as-bought 1-1/4 ends (the waste beyond both final ends):
@@ -37,16 +37,16 @@ Work frames (G54), each set in its setup; model frame x along the length
 from the locating end, y up from the locating edge, z into the block from
 the mating face:
 - ms-stop-block-01-back: X0 the bar's left end, Y0 the fixed jaw's face, Z0 the faced back
-  face. ms-stop-block-02-mating: the same X0 Y0, Z0 the stacks' top (the back face).
-- ms-stop-block-03-edge: X0 Y0 as ms-stop-block-01-back, Z0 the faced locating edge. ms-stop-block-04-height: Z0 the stacks' top.
+  face. ms-stop-block-02-mating: the same X0 Y0, Z0 the parallels' top (the back face).
+- ms-stop-block-03-edge: X0 Y0 as ms-stop-block-01-back, Z0 the faced locating edge. ms-stop-block-04-height: Z0 the parallels' top.
 - ms-stop-block-05-rebate: X0 the top face (left), Y0 the fixed jaw's face (the bar's
   locating-end side), Z0 the mating face; +Y toward the fixed jaw.
 - ms-stop-block-06-locating-end/ms-stop-block-07-far-end: X0 the top face (left), Y0 the fixed jaw's face, Z0 the
   parallels' top.
 - ms-stop-block-08-far-chamfer: X0 the far end (right, the part to -X), Y0 the fixed jaw's face
-  (the mating face), Z0 the stacks' top (the locating edge).
+  (the mating face), Z0 the parallels' top (the locating edge).
 - ms-stop-block-09-thumb/ms-stop-block-10-thumb-tap: X0 the locating end (right, the part to -X), Y0 the fixed jaw's
-  face (the mating face), Z0 the stacks' top (the top face).
+  face (the mating face), Z0 the parallels' top (the top face).
 - ms-stop-block-11-plate-tap-1/ms-stop-block-12-plate-tap-2: X0 the locating edge (right, the part to -X), Y0 the fixed
   jaw's face (the locating end).
 
@@ -422,7 +422,7 @@ def context(
         plan, "thickness_aim_mm", (p["thickness_min_mm"] + p["thickness_max_mm"]) / 2
     )
     aim = p["thickness_aim_mm"]
-    # The 1/8 in end mill's tip above the stacks at the rebate's back, on the
+    # The 1/8 in end mill's tip above the parallels at the rebate's back, on the
     # thinnest accepted block.
     _agree(
         plan,
@@ -455,7 +455,7 @@ def context(
     far_top = bar_x - trim
     _agree(plan, "far_top_mm", far_top)
 
-    # Holding: the 1 in and 1/2 in parallels stacked under each jaw lying;
+    # Holding: the 1-1/2 in parallels under each jaw lying;
     # one 1 in parallel upright. Grips: jaw height less them.
     jaw_h, jaw_w = p["vise_jaw_height_mm"], p["vise_jaw_width_mm"]
     lying_grip = jaw_h - p["riser_height_mm"]
@@ -698,7 +698,7 @@ def context(
 
     # The tap guide's stack (mg_magnifying_clamp's rule): the spindle-to-
     # table maximum (machines.pm-30mv) less 25.0 to bring the point down,
-    # the vise bed, the stacks, the tallest tapping setup (the thumb hole's,
+    # the vise bed, the parallels, the tallest tapping setup (the thumb hole's,
     # the height) and the collet gauge, rounded down to .01 in.
     stack = (
         p["spindle_to_table_mm"]

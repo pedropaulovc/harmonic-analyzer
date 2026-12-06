@@ -8,7 +8,7 @@ from the feature export (its length, height and depth bands, the two clamp
 holes, the two clamp slots and the pivot tap with their sizes, stations and
 heights); the blank, the top face's skim, END A's passes, the spot, drill,
 counterbore and countersink depths, the slots' programmed widths and ramps,
-the three holds and the stacks from ``plan.toml`` ``[parameters]`` and
+the three holds and the risers from ``plan.toml`` ``[parameters]`` and
 ``milling_cuts``; cutter diameters, flute lengths and end-mill speeds from
 the shop (``shop/``), the drills', the counterbore's and the countersinks'
 speeds from the plan's operations. Every path is written here
@@ -18,7 +18,7 @@ centre drill's catalogue geometry (it sets the spot depth), the twist
 drills' 118° point, the chamfer mill's 90° point, the 1/8 in end mill's
 diameter tolerance and the tap's major diameter and chamfer, the approach,
 safe and clearance heights, the face overhang, the vise jaws' depth and the
-parallels' length (keep-out shapes only), the farthest a hole may stand out
+parallels' lengths (keep-out shapes only), the farthest a hole may stand out
 past a jaw's side, the least room a pickup needs and the margins the
 length, the height and the countersink keep inside their bands.
 
@@ -160,9 +160,12 @@ SAFE_MM = 1.0
 # Moves between cuts run this far above the stock top.
 CLEAR_MM = 5.0
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' lengths: the 4 in set's two 3/4 in stacked outside the moving
+# jaw's, the 6 in set's 1-1/2 in pair under the bar (shop-equipment
+# fixtures.parallels-lms-6745 and fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 4 * IN
+LYING_PARALLEL_LENGTH_MM = 6 * IN
 # The least the 3D probe's ball starts clear of the end it is brought up to
 # (the standing page's .05-.10 off); its effective radius is the plan's
 # process.probe_radius_mm (test_traveler_zeroing pins it to cnc.touch-probe).
@@ -689,7 +692,7 @@ def context(
     top_levels = _levels(width_max, height, level_max)
 
     # END A: the cutter's side, one level from F to end_past_mm under the
-    # thickest bar's back face (into the air past the stacks' ends), in
+    # thickest bar's back face (into the air past the parallels' ends), in
     # equal radial steps no deeper than end_step_max_mm.
     end_step = p["end_step_max_mm"]
     end_z = -(depth_hi + p["end_past_mm"])
@@ -699,7 +702,7 @@ def context(
     if em_record["flute_length_mm"] < -end_z:
         raise ValueError("the 1/2 in end mill's flutes are shorter than END A's cut")
     # The end mill's collet: its nose half_mill_projection_mm above the tip
-    # stays clear of the bar's top (over the jaws, the stacks and the pin)
+    # stays clear of the bar's top (over the jaws, the risers and the pin)
     # at the deepest end-mill cut, END A's one level.
     em_depth = max(width_max - height, -end_z)
     if p["half_mill_projection_mm"] < em_depth + CLEAR_MM:
@@ -855,7 +858,7 @@ def context(
     _agree(plan, "slot_far_station_mm", far_slot + half_run + e_slot)
     _agree(plan, "slot_cbore_far_station_mm", far_slot + half_run + e_cbore)
 
-    # Vise: the jaws, the stacks and each hold's reach.
+    # Vise: the jaws, the risers and each hold's reach.
     jaw_h, jaw_w = p["vise_jaw_height_mm"], p["vise_jaw_width_mm"]
     vise = shop["workholding"]["vise-pm-6"]
     for key, record in (
@@ -1002,8 +1005,8 @@ def context(
         xy[name] = [_r(x), _r(y)]
     x, y, _z = _to(frames["back"], [pivot["x"], pivot["y"], g["back_z"]])
     pivot_back = [_r(x), _r(y)]
-    # The stacks: one against the fixed jaw under T's strip, one under the
-    # bottom edge's strip (the outer one and the pin beyond the bar). Every
+    # The parallels: one against the fixed jaw under T's strip, one under the
+    # bottom edge's strip (the outer stack and the pin beyond the bar). Every
     # hole and slot, and the widest thing through it, exits between them.
     through = {
         **dict.fromkeys(holes, d9 / 2),
@@ -1014,7 +1017,7 @@ def context(
         y = xy[name][1]
         if not (-height + t < y - reach and y + reach < -t):
             raise ValueError(
-                f"{name} at Y {y} reaches a stack ({t} wide at T and at the bottom edge)"
+                f"{name} at Y {y} reaches a parallel ({t} wide at T and at the bottom edge)"
             )
 
     # Stocks: (X, Y, Z) ranges of each hold's bar.
@@ -1225,7 +1228,7 @@ def context(
     }
 
     # Keep-outs: the jaws beside the gripped span, up to the jaw tops; lying,
-    # the three stacks and the .125 pin, the thinnest bar setting them
+    # the three risers and the .125 pin, the thinnest bar setting them
     # highest under Z0 (the face that is up).
     def jaws(
         x: tuple[float, float], across: float, z_top: float
@@ -1237,11 +1240,13 @@ def context(
 
     def lying_keep(x: tuple[float, float]) -> list[dict[str, Any]]:
         mid = _mid(list(x))
-        along = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
+        along = (mid - LYING_PARALLEL_LENGTH_MM / 2, mid + LYING_PARALLEL_LENGTH_MM / 2)
+        outer = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
         seat = -depth_lo
         return jaws(x, height, seat + lying_grip) + [
-            _box("stack at the fixed jaw", along, (-t, 0.0), seat),
-            _box("stacks at the moving jaw", along, (-height - t, -height + t), seat),
+            _box("parallel at the fixed jaw", along, (-t, 0.0), seat),
+            _box("parallel at the moving jaw", along, (-height, -height + t), seat),
+            _box("3/4 in stack at the moving jaw", outer, (-height - t, -height), seat),
             _box(
                 ".125 pin at the bottom edge", x, (-height - pin, -height), seat + pin
             ),

@@ -132,7 +132,7 @@ def test_the_height_is_faced_last_on_the_stacks_its_holes_would_not_clear(ctx) -
         for program, check, kwargs in ctx["expect"]
         if program == "pd-platen-guide-05-ends-drill@2" and check == "keep_out"
         for box in kwargs["boxes"]
-        if box["name"] == "stack under the rough top"
+        if box["name"] == "parallel under the rough top"
     )
     rough = PLAN["parameters"]["rough_height_mm"]
     assert stack["y"] == [-rough, -rough + PLAN["parameters"]["parallel_thickness_mm"]]
@@ -153,8 +153,8 @@ def test_the_height_is_faced_last_on_the_stacks_its_holes_would_not_clear(ctx) -
         ("vise_overhang_mm", 55.48, "vise_overhang_mm"),
         ("tap_stack_max_mm", 279.4, "tap_stack_max_mm"),
         ("tap_wrench_reach_max_mm", 199.517, "tap_wrench_reach_max_mm"),
-        ("parallel_thickness_mm", 5.5, "reaches the stack"),
-        ("rough_height_mm", 8.0, "reaches the stack"),
+        ("parallel_thickness_mm", 5.5, "reaches the parallel"),
+        ("rough_height_mm", 8.0, "reaches the parallel"),
         ("rough_height_mm", 8.9, "top_skim_min_mm"),
         ("rough_height_min_mm", 8.25, "least rough height"),
         ("stack_exit_clear_mm", 0.56, "stack_exit_clear_mm"),
@@ -172,7 +172,7 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
 @pytest.mark.parametrize(
     ("stack_in", "detail"),
     [
-        # Setups 2-6's 1.5 in stacks: the last level .0205 over the jaw tops.
+        # Setups 2-6's 1-1/2 in parallels: the last level .0205 over the jaw tops.
         (1.5, "jaw-clearance floor"),
         # The set's 1/64 step above 1 17/32 in: the jaws grip under 6 mm.
         (1 + 35 / 64, "vise_grip_min_mm"),
@@ -243,7 +243,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: "G0 Z6.000",
             "rapid",
         ),
-        # The middle hole (A5, over the stack's length) moved onto the stack.
+        # The middle hole (A5, over the parallel's length) moved onto the parallel.
         (
             "tap_drill",
             lambda line: line.startswith("G0 X134.823 "),
