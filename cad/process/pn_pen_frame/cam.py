@@ -22,7 +22,7 @@ Route (plan text in ``plan.toml``): one 3/8 x 1-1/4 in C36000 blank about
 1.70 long. Upright on a 1 in parallel pair, gripped on the bar's wide faces:
 pn-pen-frame-01-top-end faces the top end, pn-pen-frame-02-height (turned over) the bottom end to the height. On
 edge on the same pair: pn-pen-frame-03-left-face skims the left face, pn-pen-frame-04-width (turned over) faces
-the right face to the width. Lying on the 1 in + 1/2 in parallel stacks
+the right face to the width. Lying on the 1-1/2 in parallels
 under the end rails, gripped on the ends: pn-pen-frame-05-back-face skims the back face, pn-pen-frame-06-window
 (turned over) faces the front face to the depth, roughs the window with a
 1/8 in slot round its edge and finishes its walls and corners with the same
@@ -36,8 +36,8 @@ Work frames (G54), each set in its setup:
   parallels' top (pn-pen-frame-02-height); +Y toward the fixed jaw (the back face).
 - pn-pen-frame-03-left-face: X0 the bottom end, Y0 the fixed jaw (back face), Z0 the parallels.
 - pn-pen-frame-04-width: X0 the top end, Y0 the fixed jaw (back face), Z0 the parallels.
-- pn-pen-frame-05-back-face: X0 the left face, Y0 the fixed jaw (bottom end), Z0 the stacks.
-- pn-pen-frame-06-window: X0 the left face, Y0 the fixed jaw (top end), Z0 the stacks (the
+- pn-pen-frame-05-back-face: X0 the left face, Y0 the fixed jaw (bottom end), Z0 the parallels.
+- pn-pen-frame-06-window: X0 the left face, Y0 the fixed jaw (top end), Z0 the parallels (the
   back face).
 - pn-pen-frame-07-tap-drill/pn-pen-frame-08-tap: X0 the left face (the part to -X), Y0 the fixed jaw (back
   face), Z0 the bottom end.
@@ -138,9 +138,10 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# lying parallels' length (the 6 in set's 1-1/2 in pair, shop-equipment
+# fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 # The window outline checks' allowance on the cutter centre's offset.
@@ -625,7 +626,7 @@ def context(
     # The window: the 1/8 in end mill slots round it finish_stock inside the
     # walls, then finishes the walls and corners a cutter radius inside them,
     # both from the front face to run_past below the back face, between the
-    # parallel stacks, at the same levels and setting (owner ruling
+    # parallels, at the same levels and setting (owner ruling
     # 2026-11-23, tool audit Q9: no 5/64 cutter).
     for name in ("window rough", "window plunge", "window finish"):
         if not math.isclose(p["window_cutter_dia_mm"], e8, abs_tol=1e-6) or not (
@@ -721,7 +722,7 @@ def context(
             "process.tap_reach_mm is not between its min and max, or the max reaches the window's far wall"
         )
 
-    # Vise: upright and on edge on the 1 in pair, lying on the stacks.
+    # Vise: upright and on edge on the 1 in pair, lying on the 1-1/2 in pair.
     upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
@@ -731,10 +732,10 @@ def context(
             "lying, the jaws reach the front face: the faces would cut the jaws"
         )
     t = p["parallel_thickness_mm"]
-    # The window and its run past lie between the stacks under the ends: no
+    # The window and its run past lie between the parallels under the ends: no
     # window cutter leaves the window.
     if not (t < y0 and y1 < H - t):
-        raise ValueError(f"the window reaches a parallel stack ({t} thick)")
+        raise ValueError(f"the window reaches a parallel ({t} thick)")
     # The tap guide and the tap together: the spindle-to-table maximum less
     # the tool-change clearance, the vise, the parallels, the frame upright
     # and the collet, rounded down to .01 in.
@@ -984,8 +985,8 @@ def context(
     }
 
     # Keep-outs. The jaws beside the gripped span, from their top (grip
-    # above the parallels or stacks, less where Z0 is) up, across the jaw
-    # width; lying, the stacks under the ends.
+    # above the parallels, less where Z0 is) up, across the jaw
+    # width; lying, the parallels under the ends.
     jaw_w = p["vise_jaw_width_mm"]
 
     def jaws(
@@ -1000,9 +1001,9 @@ def context(
 
     mid = W / 2
     par_x = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
-    stacks = [
-        _box("moving-jaw stack", par_x, (-H, -H + t), 0.0),
-        _box("fixed-jaw stack", par_x, (-t, 0.0), 0.0),
+    lying_parallels = [
+        _box("moving-jaw parallel", par_x, (-H, -H + t), 0.0),
+        _box("fixed-jaw parallel", par_x, (-t, 0.0), 0.0),
     ]
     keep = {
         "top_end": jaws(upright_grip - (blank_min - end_skim), upright_x, upright_y),
@@ -1012,7 +1013,7 @@ def context(
         "back_face": jaws(lying_grip, lying_x, lying_y),
         "front_face": jaws(lying_grip, lying_x, lying_y),
     }
-    window_keep = keep["front_face"] + stacks
+    window_keep = keep["front_face"] + lying_parallels
     tap_keep = jaws(upright_grip - H, (-W, 0.0), (-D, 0.0))
 
     tn = numbers
