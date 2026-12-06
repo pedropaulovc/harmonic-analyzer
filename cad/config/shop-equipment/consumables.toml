@@ -590,8 +590,8 @@ kind = "abrasive_sheet"
 status = "to_order"
 cite = ["cad/config/parts/dt-crank-handle.yaml finish"]
 
-# MHA-DT-34's finish (bright turned, clear lacquer), put on at the end of its
-# own traveler.
+# MHA-DT-34's finish (clear lacquer on the OD only; faces and bore bare), put
+# on at the end of its own traveler.
 [consumables.clear-lacquer-spray-rustoleum-1906830]
 name = "Rust-Oleum Specialty Lacquer spray, clear gloss, 11 oz (1906830)"
 kind = "lacquer"

@@ -12,11 +12,11 @@
 #
 # - Setup 1, bench: a 3.50 piece sawn off the square.
 # - Setup 2, lathe, 4-jaw on the square, 2.68 out, .82 in the jaws, the butt
-#   end out. Op 10 faces the butt end, Z0. While the piece is a stiff square:
+#   end out. Op 20 faces the butt end, Z0. While the piece is a stiff square:
 #   the 3/16 hole drilled from a centre spot through the length the handle
 #   takes (rule T21: in solid, before the counterbore crosses it), then the
 #   counterbore (1/4 end mill plunged from the tailstock, then the 3/16 end
-#   mill in the AXA No. 2 boring holder) to the drawing's Ø.45 x .17. Op 70
+#   mill in the AXA No. 2 boring holder) to the drawing's Ø.45 x .17. Op 80
 #   moves the carriage DRO's zero to the counterbore's floor: the drawing's
 #   nose-to-floor length, which sets the end play, then reads straight off
 #   the DRO. The MT3 dead centre's cone seats in the hole's mouth on the
@@ -27,12 +27,20 @@
 #   and the 220 roll, the nose's place turned to Ø.50, and the handle parted
 #   at the nose to a neck, .010 long for the bench, and sawn off.
 # - Setup 3, bench: the nose's stump sanded flat to the nose-to-floor
-#   length, the edges broken, the sizes read.
+#   length, the edges broken, the sizes read. Op 150's loupe look also takes
+#   in the hole's mouth on the counterbore's floor: the dead centre rode in it
+#   from Op 90 to Op 130, and the title block's .010 MAX edge break holds
+#   there too (dt_crank_handle_head_seat_spec charges that edge at .010 in
+#   MHA-DT-32's head bearing annulus).
 # - Setup 4, bench: the drawing's finish (P220, India ink, three coats of
-#   satin wiping varnish with P320 between; the hole masked). The nose face
-#   and the counterbore take the ink but no varnish: they are the two faces
-#   whose distance sets the end play, and a varnish film on either would
-#   take from it.
+#   satin wiping varnish with P320 between). Tape discs mask the nose face
+#   and the counterbore for the ink and the varnish alike, and the hole hangs
+#   on the wire: the nose face and the counterbore's floor are the two faces
+#   whose distance sets the end play, and a film on either would take from it.
+#
+# Moisture (the drawing's 6-8% MC): owner ruling 2026-12-06 (Q69 a): the
+# supplier's "kiln-dried" is accepted as the MC evidence, stated on the stock
+# line; no moisture meter is bought or read.
 #
 # Hold: the 1-1/16 square stands 2.68 out of the 4-jaw (2.5 x its side) for
 # the end work, all of it axial or light; every turning cut after is on the
@@ -65,7 +73,7 @@ title = "Crank Handle"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "White oak, 1-1/16 in lumber square, grain along its length (drawing: {{cad.material_name}})"
-stock = "Qty {{process.quantity:g}}. One {{process.blank_length_in:.2dot}} in piece of the 1-1/16 in square, kiln-dried, clear and straight-grained."
+stock = "Qty {{process.quantity:g}}. One {{process.blank_length_in:.2dot}} in piece of the 1-1/16 in square, bought kiln-dried, clear and straight-grained. Moisture: the drawing's 6–8% MC is accepted on the supplier's kiln-dried listing, not metered."
 shop = "../shop"
 stock_refs = ["white-oak-square-1-1-16"]
 material_key = "white-oak"
@@ -433,7 +441,10 @@ speed_kind = "other"
 tool = "roll-220"
 drilling = "none"
 sizing = "other"
-instruction = "Break the nose's outer edge, the hole's mouth at the nose and the counterbore's mouth lightly with the 220 roll (R{{cad.edge_break_in:.3dot}} max). The counterbore's floor corner stays as cut."
+uses = ["loupe"]
+instruction = "Break the nose's outer edge, the hole's mouth at the nose and the counterbore's mouth lightly with the 220 roll. The counterbore's floor corner stays as cut. Then the loupe, straight down, on those three edges and on the hole's mouth on the counterbore's floor, where the dead centre rode (Ops 90–130)."
+inspection = "Each of the four, by the loupe: the break, or the crushed ring round the floor's mouth, no wider than 2½ of the reticle's .0039 in divisions (R{{cad.edge_break_in:.3dot}} MAX), no scorch. Wider: the handle is scrap; make another from Setup 1."
+gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"

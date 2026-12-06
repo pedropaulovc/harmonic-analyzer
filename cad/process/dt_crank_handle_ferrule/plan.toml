@@ -9,9 +9,10 @@
 # face. Bench: file the parted face to the drawing's .275-.285 length, which
 # is one of the three printed lengths that set the handle's end play, break
 # the edges and lacquer it. The rod is not miked: its outside is REF, as
-# supplied, and no cut here depends on its size. The lacquer goes on the
-# outside only: the faces bear on MHA-DT-08's nose and the arm and the hole on
-# the MHA-DT-32 shoulder, and a film on the faces would take from the end play.
+# supplied, and no cut here depends on its size. The drawing's FINISH (owner
+# ruling 2026-12-06, Q70 a) puts the lacquer on the outside only: the faces
+# bear on MHA-DT-08's nose and the arm and the hole on the MHA-DT-32
+# shoulder, and a film on the faces would take from the end play.
 #
 # Stock: the owned 1/2 in C36000 round (cad/config/shop-equipment/
 # stock-bought.toml c360-round-1-2).
@@ -171,4 +172,4 @@ tool = "lacquer"
 drilling = "none"
 sizing = "other"
 uses = ["tape"]
-instruction = "Wipe the ring clean, a disc of tape on each face, and hang it on a wire through the hole. A thin coat of the clear lacquer spray on the outside (the drawing's finish); the faces and the hole stay bare: bearing faces. Let it dry on the wire; peel the tape."
+instruction = "Wipe the ring clean, a disc of tape on each face, and hang it on a wire through the hole. A thin coat of the clear lacquer spray on the outside; the faces and the hole stay bare (FINISH: {{cad.finish}}). Let it dry on the wire; peel the tape."

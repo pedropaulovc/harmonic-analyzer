@@ -6,7 +6,8 @@
   <rect class="part-kept" x="143.00" y="148.00" width="20.00" height="84.00"/>
   <path class="part-kept" d="M163.00 148.00L183.00 148.00L187.00 152.00L187.00 228.00L183.00 232.00L163.00 232.00Z"/>
   <rect class="part-kept" x="187.00" y="172.80" width="427.00" height="34.40"/>
-  <rect class="part-threads" x="614.00" y="179.15" width="76.00" height="21.70"/>
+  <path class="part-kept" d="M614.00 180.60L616.40 183.00L632.00 183.00L632.00 197.00L616.40 197.00L614.00 199.40Z"/>
+  <rect class="part-threads" x="632.00" y="179.15" width="58.00" height="21.70"/>
   <rect class="fixture-vise" x="7.00" y="98.00" width="56" height="184.00"/>
   <rect class="clamp" x="63.00" y="110.00" width="40" height="30"/>
   <rect class="clamp" x="63.00" y="240.00" width="40" height="30"/>
