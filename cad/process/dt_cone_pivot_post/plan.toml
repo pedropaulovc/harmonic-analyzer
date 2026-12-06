@@ -782,7 +782,7 @@ cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over `<S1min − .0005>`: another light pass and mike again. Under `<S1max − .003>`, or a chamfer leg over 6 divisions: part the length off at Z-.5500 with the blade (as the next op) and throw it away; draw the bar out about .55 more and make the plug again from Op 360's facing on; the sleeve then from a second bar, as in Op 470."
+instruction = "Over `<S1min − .0005>` (plug 2: `<S2min − .0005>`): another light pass and mike again. Under `<S1max − .003>` (plug 2: `<S2max − .003>`), or a chamfer leg over 6 divisions: part the length off at Z-.5500 with the blade (as Op 400) and throw it away; draw the bar out about .55 more. Plug 1: make it again from Op 360's facing on. Plug 2: face the end, DRO Z0 on it, rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}} (no further: about .70 is out of the jaws) and Op 410 again. Either way, the sleeve then from a second bar, as in Op 470."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -802,7 +802,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "The second plug: face the parted end clean, DRO Z0 on it, finish Z0 to Z-.5500 toward `<(S2min + S2max)/2 − {{process.bond_aim_in:.5dot}}>` as above, miking between the last light passes, and chamfer the end's corner {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side; the loupe on it as in Op 380."
-inspection = "Both readings between `<S2max − .003>` and `<S2min − .0005>`; chamfer leg 4–6 divisions. Out: Op 390's remedies, with S2min and S2max for S1min and S1max and this op for Op 380 (the sleeve then from a second bar)."
+inspection = "Both readings between `<S2max − .003>` and `<S2min − .0005>`; chamfer leg 4–6 divisions (under 4: a touch more with the tool's side). Out: Op 390's plug 2 remedies."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cone_boss_bond_clearance_band_mm}}" }]
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
@@ -921,7 +921,7 @@ instruction = "If a piece binds: break the socket's or bore's edge and the piece
 [[setups.operations]]
 instruction = "Degrease the sleeve, both plugs, the cross-bore and both sockets with the cleaner-degreaser on a clean rag; let them dry; touch the bonded faces no more. Plug 1, socket 1 up: a thin ring of LOCTITE 638 round its side near the chamfered end; push it in chamfered end first with a quarter turn, slowly (the air gets out), onto the floor; hold it there a minute. At once read its end with the calipers' depth rod resting on the body's crown beside the plug, along the body. Wipe off what squeezed out."
 inspection = "The plug's end `<H1 + P1 − Db/2>` past the body's crown, within .005 either way (its floor's Z and its length, less the body's radius): it is on its floor."
-gauge_checks = [{ gauge = "calipers", band_mm = [0.889, 2.159] }]
+gauge_checks = [{ gauge = "calipers", band_mm = [1.397, 1.651] }]
 
 [[setups.operations]]
 instruction = "A plug standing high: press it down by hand at once and read again; still high: push it out before the compound sets, clean both faces with the degreaser and bond it again."
@@ -934,7 +934,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [0.3048, 1.1684] }]
 [[setups.operations]]
 instruction = "After 1 h (the compound holds the pieces by then): open the jaws, turn the post half a turn in them (socket 2 up, the sleeve's S end now up) and close them again on the foot end as before. Plug 2 the same in socket 2: compound, push it onto its floor, a minute by hand, the depth-rod reading along the body at once, and the same remedy if it stands high."
 inspection = "Plug 2's end `<H2 + P2 − Db/2>` past the body's crown, within .005 either way: it is on its floor."
-gauge_checks = [{ gauge = "calipers", band_mm = [0.889, 2.159] }]
+gauge_checks = [{ gauge = "calipers", band_mm = [1.397, 1.651] }]
 
 [[setups.operations]]
 instruction = "Leave the post undisturbed in the vise as it is, socket 2 up, at room temperature for {{cad.crank_boss_bond_cure_h:d}} h before any cut."
