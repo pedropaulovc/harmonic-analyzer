@@ -244,18 +244,16 @@ def test_the_end_bars_never_reach_the_ears() -> None:
     )
 
 
-def test_a_lapped_end_hub_keeps_its_bar_off_the_ear() -> None:
-    """MHA-CH-00 laps an end hub that fails its leaf twice, at most down to
-    END_HUB_LAPPED_MIN. The stack error that lapping absorbs (the stock taken
-    plus the leaf's spare under the least worst-case air) moves the arm, and
-    with it the end bar, toward the ear; the lapping moves only the hub's
-    face. The bar keeps the running floor at all of it."""
-    foot_float = (
-        bar.BOTTOM_NOTCH_WIDTH
-        + bar.BOTTOM_NOTCH_WIDTH_BAND[0]
-        - (arm.ARM_THICKNESS + arm.ARM_THICKNESS_BAND[1])
-    ) / 2.0
-    lapped = arm.HUB_LENGTH_MAX - sheet.END_HUB_LAPPED_MIN_MM
+def test_with_every_charged_part_in_limits_each_end_hub_passes_its_leaf() -> None:
+    """MHA-CH-00 kits every part whose band this air charges before step 1,
+    so a failed step 17 can only be a mis-set bracket, which its reset
+    cures: with every charged part at its worst printed limit and each ear
+    at the far edge of its set band, each end hub still passes the leaf.
+    North, the tight end: .0109 from the bands themselves, .0098 at the
+    layout's declared follow maximum, against the .009 leaf."""
+    leaf = sheet.END_HUB_LEAF_MM
+    assert leaf == pytest.approx(0.009 * 25.4)
+    assert rocker.END_CLEARANCE_MIN[1] == pytest.approx(0.249, abs=1e-6)  # .0098
     for side, (j, standoff, locate) in enumerate(
         (
             (0, rocker.SOUTH_EAR_STANDOFF, rocker.EAR_LOCATE_BAND[0]),
@@ -263,12 +261,11 @@ def test_a_lapped_end_hub_keeps_its_bar_off_the_ear() -> None:
         )
     ):
         south, north = _follow_band(j)
-        strap = (-south if j == 0 else north) - arm.STRAP_HUB_SYMMETRY / 2.0
-        bar_face = (
-            strap + foot_float + bar.NOTCH_OFFSET_TOLERANCE_MM + bar.BAR_WIDTH / 2.0
-        )
-        spare = rocker.END_CLEARANCE_MIN[side] - sheet.END_HUB_LEAF_MM
-        assert standoff - locate - bar_face - lapped - spare >= rocker.RUNNING_FLOOR
+        toward_ear = -south if j == 0 else north
+        air = standoff - locate - toward_ear - arm.HUB_LENGTH_MAX / 2.0
+        assert air >= rocker.END_CLEARANCE_MIN[side] >= leaf
+    # North from the bands: the number the kit's premise rests on.
+    assert air == pytest.approx(0.2773, abs=1e-4)
 
 
 def test_adjacent_channel_springs_clear_at_the_catalogue_maximum_od() -> None:

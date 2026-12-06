@@ -11,7 +11,6 @@ from _assembly_contract import assembly_contract
 import _config
 import ch_channel_assembly_steps as steps
 import draw_ch_channel_assembly as drawing
-import draw_dt_drive_train_assembly as dt_drawing
 import dt_drive_train_steps
 from ch_rocker_arm_spec import HUB_LENGTH
 import pytest
@@ -225,11 +224,6 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     returns = {
         "rod-pin-return": steps.RODS_PINNED_KEY,
         "hub-return": "bare-shaft-through-ears",
-        # A repeat failure leaves the brackets set and clamped and ITEM 1
-        # drawn back, so it rejoins at the arms swung up.
-        "hub-repeat-return": "arms-swung-up",
-        # A hub lapped under its least takes a new arm, pinned at step 1.
-        "hub-short-return": steps.RODS_PINNED_KEY,
         "bar-pin-return": "bars-straight",
         "bar-straightened-return": "bars-straight",
         "strap-set-return": "straps-shake-in-forks",
@@ -240,8 +234,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         assert re.search(rf"RETURN TO STEP {steps.step_number(target)}\b", body), key
         # The return is the whole step: nothing but its block prefix before it.
         assert re.fullmatch(
-            r"(FIRST FAILURE: |REPEAT FAILURE: |UNDER \.\d{3}: |PIN PUSHED OUT: )?"
-            r"RETURN TO STEP .*",
+            r"(EITHER HUB: |PIN PUSHED OUT: )?RETURN TO STEP .*",
             body,
         ), key
     for key in steps.SEQUENCE:
@@ -257,63 +250,47 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         first = steps.SEQUENCE.index(check) + 1
         assert steps.SEQUENCE[first : first + len(block)] == block, check
     # The hub block runs in the order it is used; every step after its
-    # condition carries the prefix of the hub or case it serves, so none
-    # reads as part of the main flow. A hub that fails step 17 a second time
-    # leaves the loop made to fit (R2027x warm-up machinist review, 2 of 3:
-    # the loops had no exit; delegated ruling 2026-12-06 (Main): owner
-    # question timed out; default (e) applied; precedent Q51 C2; #2144): every
-    # part within its limits and the bracket set within its band pass the
-    # leaf (test_the_end_hub_leaf_is_the_least_worst_case_air_floored), so its
-    # end hub is lapped in place .001 a pass until the leaf passes, miked
-    # against its lapped least, and marked as fitted; under that least it
-    # takes a new arm, the bank opened by MHA-DT-00's own sub-steps reversed.
+    # condition carries the prefix of the hub it serves, so none reads as
+    # part of the main flow. Its exit is the kit (R2027x warm-up machinist
+    # review, 2 of 3: the loops had no exit; delegated ruling 2026-12-06
+    # (Main)): with every charged part checked within its limits before step
+    # 1, a failure is a mis-set bracket and resetting it passes the leaf
+    # (test_channel_axial_budget.test_with_every_charged_part_in_limits_each_end_hub_passes_its_leaf).
     block = steps.END_HUB_REMEDY
-    hub_check = steps.step_number("end-hubs-clear")
     assert _step_body(block[0]).startswith("IF THE LEAF DID NOT PASS AT AN END HUB: ")
-    assert block[1:8] == (
-        "hub-repeat-lapped",
-        "hub-repeat-miked",
-        "hub-short-bank-opened",
-        "hub-short-pin-pushed-out",
-        "hub-short-return",
-        "hub-repeat-marked",
-        "hub-repeat-return",
-    )
-    assert _step_body(block[1]).startswith(
-        f"IF STEP {hub_check} HAD ALREADY FAILED AT THAT HUB: LAP .001 OFF "
-    )
-    lapped_min = drawing.notes.END_HUB_LAPPED_MIN_TEXT
-    assert lapped_min == ".266"
-    assert _setting_table_row("hub-repeat-miked")[2:] == (
-        f"{drawing.item('ch-rocker-arm')} LAPPED HUB",
-        "-",
-        f"{lapped_min} MIN",
-        "MICROMETER",
-    )
-    assert lapped_min not in _step_body("hub-repeat-miked")
-    assert "FITTED TO THIS BANK" in _step_body("hub-repeat-marked")
-    # The bank is opened by sub-steps MHA-DT-00 really prints, last first.
-    assert _step_body("hub-short-bank-opened") == (
-        f"UNDER {lapped_min}: UNDO MHA-DT-00 STEPS 9N, 9K, 9F, 9D AND 9, IN THAT ORDER."
-    )
-    bank_labels = re.findall(r"^(\d+[A-Z]?)\. ", dt_drawing.BANK_STEPS, re.MULTILINE)
-    for label in ("9", "9D", "9F", "9K", "9N"):
-        assert label in bank_labels, label
-    assert bank_labels.index("9D") < bank_labels.index("9F") < bank_labels.index("9K")
-    assert bank_labels.index("9K") < bank_labels.index("9N")
-    # Rule 20: the sheet states facts, never governance words.
-    assert not re.search(r"\bACCEPTED\b", " ".join(drawing.FITUP_TEXT.values()))
     prefixes = {
-        "hub-repeat-": "REPEAT FAILURE: ",
-        "hub-short-": f"UNDER {lapped_min}: ",
-        "hub-": "FIRST FAILURE: ",
+        "hub-": "EITHER HUB: ",
         "left-hub-": "LEFT HUB: ",
         "right-hub-": "RIGHT HUB: ",
     }
-    for key in block[2:]:
+    for key in block[1:]:
         stem = max((p for p in prefixes if key.startswith(p)), key=len)
         assert _step_body(key).startswith(prefixes[stem]), key
     assert block[-1] == "hub-return"
+    # The left bracket is reset by MHA-DT-00's own set, screw and recheck
+    # sub-steps, never its drill-and-tap: the same bracket on its own tap.
+    for key, sub in (
+        ("left-hub-bracket-reset", "B"),
+        ("left-hub-hold-down-tightened", "E"),
+        ("left-hub-bracket-rechecked", "F"),
+    ):
+        assert _step_body(key).endswith(f"{steps.NORTH_BRACKET_SET_REF}{sub}."), key
+    assert "REPLACE" not in " ".join(_step_body(key) for key in block)
+    # The kit opens the package, at the bench, before anything is pinned: the
+    # parts whose bands the end air charges, each against its drawing, and
+    # the one remedy while the part is still loose.
+    assert steps.SEQUENCE[: len(steps.KIT_CHECK)] == steps.KIT_CHECK
+    kit = _step_body("parts-kitted")
+    assert kit.startswith("AT THE BENCH, FIRST: CHECK ")
+    for name in (
+        f"{drawing.item('ch-rocker-arm')} HUB LENGTH AND ARM THICKNESS",
+        f"{drawing.item(drawing.explode.BRACKET)} EAR THICKNESS",
+        f"{drawing.item(drawing.explode.ROD)} RING AND FORK",
+    ):
+        assert name in kit, name
+    assert _step_body("kit-part-exchanged").startswith("IF A PART IS OUTSIDE ")
+    # Rule 20: the sheet states facts, never governance words.
+    assert not re.search(r"\bACCEPTED\b", " ".join(drawing.FITUP_TEXT.values()))
     # Each pin block opens with its condition; every later step carries "PIN
     # PUSHED OUT:" (#3601 independent read: an unprefixed step read as main
     # flow). Owner ruling 2026-11-28: a pin that slid in by hand rejects its
@@ -337,7 +314,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         "THE EAR SPAN TO ITS UPPER LIMIT, 6.099."
     )
     assert _step_body("hub-return") == (
-        f"FIRST FAILURE: RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
+        f"EITHER HUB: RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
     )
     assert ";" not in drawing.FITUP_STEPS
 
@@ -1234,6 +1211,7 @@ def test_each_rod_fork_is_pinned_to_its_arm_at_the_bench_first() -> None:
     from sh_vn_pivot_pin_rod_spec import PIN_END_PROUD_MAX
 
     order = [
+        *steps.KIT_CHECK,
         steps.RODS_PINNED_KEY,
         "rod-pins-dressed",
         "rod-pins-held",
@@ -1248,14 +1226,12 @@ def test_each_rod_fork_is_pinned_to_its_arm_at_the_bench_first() -> None:
     for word in ("PEEN", "COUNTERSINK", "DRIVE OUT"):
         assert word not in drawing.FITUP_STEPS
     # Positive control: only the pin steps name the rod pin (the replace and
-    # return steps name the rod), with the lapped-short arm's pin push-out;
-    # only the two pinning steps press.
+    # return steps name the rod); only the two pinning steps press.
     pin_steps = {
         steps.RODS_PINNED_KEY,
         "rod-pins-dressed",
         "rod-pins-held",
         *steps.ROD_PIN_REMEDY,
-        "hub-short-pin-pushed-out",
     } - {"rod-replaced", "rod-pin-return"}
     pressing = {steps.RODS_PINNED_KEY, steps.BARS_PINNED_KEY}
     pin = drawing.item(drawing.explode.ROD_PIN)
@@ -1500,17 +1476,15 @@ def test_the_feeler_acceptances_are_setting_table_rows_their_steps_cite() -> Non
         "SET TO / ACCEPT",
         "CHECK WITH",
     )
-    # C10's rear-keeper row and then the lapped hub's come last so earlier
-    # rows keep their numbers.
+    # C10's rear-keeper row comes last so rows 1-4 keep their numbers.
     keys = (
         "end-hubs-clear",
         "bars-straight",
         "bars-gapped",
         "lever-bank-slides",
         "rear-keeper-to-stack",
-        "hub-repeat-miked",
     )
-    assert [row[0] for row in drawing.SETTING_TABLE_ROWS] == ["1", "2", "3", "4", "5", "6"]
+    assert [row[0] for row in drawing.SETTING_TABLE_ROWS] == ["1", "2", "3", "4", "5"]
     assert [row[1] for row in drawing.SETTING_TABLE_ROWS] == [
         str(steps.step_number(key)) for key in keys
     ]

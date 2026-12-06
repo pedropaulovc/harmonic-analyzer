@@ -935,16 +935,15 @@ class StepColumn:
 
 _RIGHT_FOOT = _TEMPLATE.title_block_top_m + STEPS_FOOT_CLEARANCE
 _BORDER_FOOT = BORDER + STEPS_FOOT_CLEARANCE
-# Sheet 3: right of view D. Sheet 4: the full-height left column, then above
-# detail A, then under detail A's caption. Sheet 5: right of views E and F.
-# Sheet 6: the full-height left column, then the setting table under view
-# G's label on the right (round 1 review: balanced sheets, no lone step in an
-# empty half). Each right column runs down to the title block. With every
-# remedy one action a step (rule 22), the strap check back in its own bank
-# and the end-hub block's lapping exit (R2027x warm-up), the rocker bank
-# needs both short columns beside detail A as well; a check and its remedy
-# block print in one column (ROCKER_BLOCKS), so the end-hub check and its
-# block print together in sheet 4's full-height column, beside detail A.
+# Sheet 3: right of view D. Sheet 4: the full-height left column, then under
+# detail A's caption. Sheet 5: right of views E and F. Sheet 6: the
+# full-height left column, then the setting table under view G's label on
+# the right (round 1 review: balanced sheets, no lone step in an empty half).
+# Each right column runs down to the title block. With every remedy one
+# action a step (rule 22) and the strap check back in its own bank, the
+# rocker bank needs the short column under detail A as well; a check and its
+# remedy block print in one column (ROCKER_BLOCKS), so the end-hub check and
+# its block print together in sheet 4's full-height column, beside detail A.
 _HOOKUP_LABEL_FOOT = (
     HOOKUP_BOTTOM_Y - 0.004 - len(HOOKUP.label_text.splitlines()) * NOTE_LINE_PITCH
 )
@@ -953,20 +952,9 @@ _HOOKUP_LABEL_FOOT = (
 _DETAIL_LABEL_FOOT = (
     SOUTH_END.crop_label_xy[1] - len(SOUTH_END.label_text.splitlines()) * NOTE_LINE_PITCH
 )
-# Detail A's top: its boundary circle or its hub pointer's text, whichever
-# stands higher; the column above it stops the foot clearance short of that.
-_DETAIL_TOP = max(
-    SOUTH_END.centre[1] + (SOUTH_END.crop_radius_mm or 0.0) * SOUTH_END.mm,
-    *(text_xy[1] for _text, text_xy, _tip in DETAIL_POINTERS),
-)
 ROCKER_COLUMNS = (
     StepColumn(SHEET_NAMES[2], (STEPS_RIGHT_X, STEPS_TOP_Y), _RIGHT_FOOT),
     StepColumn(SHEET_NAMES[3], (STEPS_LEFT_X, STEPS_TOP_Y), _BORDER_FOOT),
-    StepColumn(
-        SHEET_NAMES[3],
-        (STEPS_RIGHT_X, STEPS_TOP_Y),
-        _DETAIL_TOP + STEPS_FOOT_CLEARANCE,
-    ),
     StepColumn(
         SHEET_NAMES[3],
         (STEPS_RIGHT_X, _DETAIL_LABEL_FOOT - NOTE_LINE_PITCH),
@@ -1124,6 +1112,16 @@ def _fitup_text() -> dict[str, str]:
     if abs(rear_face - front_face - KEEPER_INNER_FACE_SPAN_MM) > 1e-9:
         raise AssertionError("the view E lug span is not the fit-up span")
     return {
+        # The kit (steps.KIT_CHECK): every part whose band the end hubs' air
+        # charges is checked loose, so step 17 can only fail on a bracket.
+        "parts-kitted": (
+            f"AT THE BENCH, FIRST: CHECK EACH {arm} HUB LENGTH AND ARM THICKNESS, EACH "
+            f"{bracket} EAR THICKNESS AND EACH {rod} RING AND FORK AGAINST ITS "
+            "DRAWING."
+        ),
+        "kit-part-exchanged": (
+            "IF A PART IS OUTSIDE ITS DRAWING'S LIMITS THERE, EXCHANGE IT."
+        ),
         # Each rod + arm pair is pinned at the bench, before the drive-train
         # cylinder stack captures the rod rings in their cams; the arms float
         # on the shaft, each located by its rod (#3114), so they go on in any
@@ -1204,56 +1202,19 @@ def _fitup_text() -> dict[str, str]:
         ),
         # One remedy block (rule 22: one action a step) back to the bare
         # shaft; it opens with its condition and every later step carries the
-        # prefix of the hub or case it serves, so none reads as main flow.
-        # Drawn out of the hubs, the shaft lets the arms drop and hang on
-        # their rods by themselves. The left bracket was set and screwed at
-        # MHA-DT-00 (its Ø.180 foot hole gives the #8 screw room to shift), so
-        # it is reset by that sheet's set, screw and recheck sub-steps; the
-        # right bracket, re-spanned off it, follows.
+        # prefix of the hub it serves, so none reads as main flow. Drawn out
+        # of the hubs, the shaft lets the arms drop and hang on their rods by
+        # themselves. With the kit's parts within their limits a failure is a
+        # mis-set bracket (steps.END_HUB_REMEDY): the left bracket was set and
+        # screwed at MHA-DT-00 (its Ø.180 foot hole gives the #8 screw room to
+        # shift), so it is reset, the same bracket on its own tap, by that
+        # sheet's set, screw and recheck sub-steps; the right bracket,
+        # re-spanned off it, follows.
         "hub-shaft-drawn-back": (
             f"IF THE LEAF DID NOT PASS AT AN END HUB: DRAW {shaft} BACK AS AT "
             f"STEP {n('shaft-drawn-back')}."
         ),
-        # The loop's exit (delegated ruling 2026-12-06 (Main): owner question
-        # timed out; default (e) applied; precedent Q51 C2 (reducer made to
-        # fit); #2144): every part within its limits and the bracket set
-        # within its band pass the leaf (rocker_bank_layout.END_CLEARANCE_MIN),
-        # so a hub that fails a second time is lapped to fit in place, the arm
-        # hanging on its pinned rod once the shaft is drawn back, .001 a pass
-        # until the leaf passes at step 17, and marked as fitted to its bank.
-        # Lapping moves the hub, not the bar on the arm: a hub lapped under
-        # notes.END_HUB_LAPPED_MIN_TEXT takes a new arm, the bank opened by
-        # MHA-DT-00's own sub-steps undone in reverse. The brackets stay set
-        # and clamped and ITEM 1 is already drawn back, so a lapped hub
-        # returns to the arms swung up.
-        "hub-repeat-lapped": (
-            f"IF STEP {n('end-hubs-clear')} HAD ALREADY FAILED AT THAT HUB: LAP "
-            f".001 OFF THAT END {arm} HUB'S EAR-SIDE FACE IN PLACE, ON 400-GRIT ON "
-            "A FLAT BLOCK."
-        ),
-        "hub-repeat-miked": (
-            f"REPEAT FAILURE: MIC THAT HUB END TO END AGAINST "
-            f"{notes.setting_row('hub-repeat-miked')}."
-        ),
-        "hub-short-bank-opened": (
-            f"UNDER {notes.END_HUB_LAPPED_MIN_TEXT}: UNDO "
-            f"{steps.BANK_OPENED_REF}, IN THAT ORDER."
-        ),
-        "hub-short-pin-pushed-out": (
-            f"UNDER {notes.END_HUB_LAPPED_MIN_TEXT}: PUSH THAT {arm}'S {pin} OUT, "
-            "FAR TINE BACKED."
-        ),
-        "hub-short-return": (
-            f"UNDER {notes.END_HUB_LAPPED_MIN_TEXT}: RETURN TO STEP "
-            f"{n(steps.RODS_PINNED_KEY)} WITH A NEW {arm}."
-        ),
-        "hub-repeat-marked": (
-            f"REPEAT FAILURE: MARK THAT {arm} AS FITTED TO THIS BANK."
-        ),
-        "hub-repeat-return": (
-            f"REPEAT FAILURE: RETURN TO STEP {n('arms-swung-up')}."
-        ),
-        "hub-clamp-eased": f"FIRST FAILURE: EASE THE CLAMP ON THE RIGHT {bracket}.",
+        "hub-clamp-eased": f"EITHER HUB: EASE THE CLAMP ON THE RIGHT {bracket}.",
         "left-hub-hold-down-loosened": f"LEFT HUB: LOOSEN THE LEFT {hold_down}.",
         "left-hub-bracket-reset": (
             f"LEFT HUB: RESET THE LEFT {bracket} PER {steps.NORTH_BRACKET_SET_REF}B."
@@ -1272,7 +1233,7 @@ def _fitup_text() -> dict[str, str]:
             f"RIGHT HUB: AT STEP {n('south-bracket-span-set')}, SET THE EAR SPAN TO "
             f"ITS UPPER LIMIT, {notes.EAR_SPAN_UPPER_TEXT}."
         ),
-        "hub-return": f"FIRST FAILURE: RETURN TO STEP {n('bare-shaft-through-ears')}.",
+        "hub-return": f"EITHER HUB: RETURN TO STEP {n('bare-shaft-through-ears')}.",
         "south-foot-transferred": (
             f"STILL CLAMPED, TRANSFER-DRILL THE RIGHT {bracket} FOOT HOLE INTO "
             f"THE {support} RAIL."

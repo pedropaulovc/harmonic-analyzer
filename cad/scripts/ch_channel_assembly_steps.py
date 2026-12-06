@@ -65,38 +65,21 @@ HA_ANCHORS_SET_REF = "MHA-HA-00 STEP 5"
 # hubs are checked clear of the ears (machinist review, PR #1605: a failed
 # check re-sets a bracket that can still move). The remedy is one block, one
 # action a step (rule 22), in the order it is used, each step carrying the
-# prefix of the hub or case it serves. The shaft is drawn back for either
-# failure. A hub that fails step 17 a second time is made to fit (R2027x
-# warm-up machinist review, 2 of 3: the loops had no exit; delegated ruling
-# 2026-12-06 (Main): owner question timed out; default (e) applied;
-# precedent Q51 C2 (reducer made to fit); #2144; the owner may reverse it):
-# every part within its limits and the bracket set within its band pass the
-# leaf (END_CLEARANCE_MIN, north .0098 against .009, every stack term charged
-# in test_channel_axial_budget), so a second failure is a part outside its
-# limits somewhere in the stack, and facing the end hub's ear side restores
-# the air whatever that part is (a shorter end hub only opens its neighbour
-# gap). It is lapped in place .001 a pass, the arm hanging on its rod with
-# the shaft drawn back, until the leaf passes at step 17, marked as fitted to
-# its bank, and rejoins at the arms swung up, the brackets still set and
-# clamped. A hub lapped under END_HUB_LAPPED_MIN (ch_channel_assembly_sheet)
-# takes a new arm: the bank comes apart by MHA-DT-00's bank sub-steps undone
-# in reverse (BANK_OPENED_SUB_STEPS), the arm's pin is pushed out and the new
-# arm pinned at step 1.
-# A first failure eases the clamp; the left bracket, set and screwed at
-# MHA-DT-00, is reset per its own sub-steps; the right ear moves out to the
-# span's upper limit; and either hub returns to the bare shaft. The foot
-# hole is transferred and the bracket screwed down only once that check has
-# passed. The arms are checked to slide freely with their rods once the
+# prefix of the hub it serves. The loop's exit is the kit (R2027x warm-up
+# machinist review, 2 of 3: the loops had no exit; delegated ruling
+# 2026-12-06 (Main)): every part whose band the end air charges is checked
+# against its drawing at the bench before step 1 (KIT_CHECK), and with every
+# such part within its limits and the brackets set within their bands each
+# end hub passes its leaf (END_CLEARANCE_MIN, north .0098 against .009;
+# test_channel_axial_budget), so a failure, first or repeated, is a mis-set
+# bracket: the left one, set and screwed at MHA-DT-00, is reset per its own
+# sub-steps (its own foot hole still on its own tap), the right ear moves out
+# to the span's upper limit, and either hub returns to the bare shaft. The
+# foot hole is transferred and the bracket screwed down only once that check
+# has passed. The arms are checked to slide freely with their rods once the
 # shaft is held.
 END_HUB_REMEDY: tuple[str, ...] = (
     "hub-shaft-drawn-back",
-    "hub-repeat-lapped",
-    "hub-repeat-miked",
-    "hub-short-bank-opened",
-    "hub-short-pin-pushed-out",
-    "hub-short-return",
-    "hub-repeat-marked",
-    "hub-repeat-return",
     "hub-clamp-eased",
     "left-hub-hold-down-loosened",
     "left-hub-bracket-reset",
@@ -105,20 +88,16 @@ END_HUB_REMEDY: tuple[str, ...] = (
     "right-hub-span-to-upper-limit",
     "hub-return",
 )
-# MHA-DT-00 locates the bank at this step; its sub-steps that put the gears,
-# the back MHA-DT-02, the MHA-DT-13 shaft and its set screws in place,
-# undone last first, take the bank apart (set screws out, the mandrel pushed
-# back through from the front, the back MHA-DT-02 unclamped and slid off, the
-# gears with their rod and arm pairs unloaded from the back).
-CYLINDER_BANK_KEY = "cylinder-bank-located"
-BANK_OPENED_SUB_STEPS = ("N", "K", "F", "D", "")
-_BANK_LABELS = tuple(
-    f"{dt_drive_train_steps.step_number(CYLINDER_BANK_KEY)}{letter}"
-    for letter in BANK_OPENED_SUB_STEPS
-)
-BANK_OPENED_REF = (
-    f"{dt_drive_train_steps.DRAWING_NUMBER} STEPS {', '.join(_BANK_LABELS[:-1])} "
-    f"AND {_BANK_LABELS[-1]}"
+# The kit: at the bench, before anything is pinned or the bank is closed,
+# each ITEM 9 arm, ITEM 3 bracket and ITEM 10 rod is checked on the features
+# whose bands the rocker bank's axial budget charges (test_channel_axial_budget:
+# the hub's length, the strap's thickness and position, the rod's ring and
+# fork; the ear's thickness, which the apex tap's walls are proven at), and
+# one outside its drawing is exchanged then, while it is still loose. The
+# MHA-DT-12 gears are miked at MHA-DT-00 step 8.
+KIT_CHECK: tuple[str, ...] = (
+    "parts-kitted",
+    "kit-part-exchanged",
 )
 # A pin that slid in by hand rejects its rod or bar (owner ruling 2026-11-28:
 # drawing note 1's press fit holds; the 2026-11-24 SLIP-and-bond route is
@@ -147,6 +126,7 @@ STRAP_SHAKE_REMEDY: tuple[str, ...] = (
     "strap-set-return",
 )
 ROCKER_SEQUENCE: tuple[str, ...] = (
+    *KIT_CHECK,
     RODS_PINNED_KEY,
     "rod-pins-dressed",
     "rod-pins-held",
