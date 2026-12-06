@@ -80,15 +80,15 @@ regrip_grip_in = 0.12
 # outside's band, .510-.530 (12.95-13.46 mm), lies in the 14 mm collet's
 # 13-14 mm above .5118 and in the 13 mm's at .5118 or under. The chuck's
 # runout is set on the .500 minus pin (gauges.pin-gauges-minus) in the 13 mm
-# collet, to .0005 total on the lever indicator (12 of its .001 mm
+# collet, to .001 total on the lever indicator (25 of its .001 mm
 # divisions); a collet changed after it adds its own .0003 (the maker's).
 collet_mm = 14
 collet_small_mm = 13
 collet_small_max_in = 0.5118
 runout_collet_mm = 13
 runout_pin_in = 0.5
-runout_tir_in = 0.0005
-runout_tir_mm = 0.0127
+runout_tir_in = 0.001
+runout_tir_mm = 0.0254
 # Left a side over the band's low end for the finish passes: roughed to the
 # band's top, finished to its middle.
 finish_allowance_in = 0.01
@@ -260,8 +260,8 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The collet chuck's runout, before the ring goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out. Mike the ring's outside: over {{process.collet_small_max_in:.4dot}}, change to the {{process.collet_mm:d}} mm collet."
-inspection = "The pin within {{process.runout_tir_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
+instruction = "The collet chuck's runout, set as its maker gives no figure for it, before the ring goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out. Mike the ring's outside: over {{process.collet_small_max_in:.4dot}}, change to the {{process.collet_mm:d}} mm collet."
+inspection = "The pin within {{process.runout_tir_in:.3dot}} total (25 divisions) over a turn. If not: the adjusting screws again, and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
 [[setups.operations]]

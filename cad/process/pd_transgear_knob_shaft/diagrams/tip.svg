@@ -3,7 +3,8 @@
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 10, Op 580: the P1 blade cuts the front stub's core at the tip (to scale, 180 px/in)</text>
   <line class="centre-line" x1="40" y1="190" x2="742.4" y2="190"/>
-  <rect class="fixture-vise" x="76" y="127.6" width="50" height="124.8"/>
+  <rect class="fixture-vise" x="76" y="127.6" width="50" height="40"/>
+  <rect class="fixture-vise" x="76" y="212.4" width="50" height="40"/>
   <polygon class="clamp" points="148,167.6 148,159.6 138,151.6 78,163.6 78,167.6"/>
   <polygon class="clamp" points="148,212.4 148,220.4 138,228.4 78,216.4 78,212.4"/>
   <polygon class="fixture-vise" points="146,158.6 137,150.6 126,150.6 126,137.6 146,137.6"/>

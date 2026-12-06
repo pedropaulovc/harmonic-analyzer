@@ -3,7 +3,8 @@
   <rect class="paper" x="0" y="0" width="760" height="410"/>
   <text class="title" x="20" y="22">Setup 6, Op 310: the sharp-nose tool at R, the end of a finishing pass (to scale, 400 px/in)</text>
   <line class="centre-line" x1="40" y1="200" x2="700" y2="200"/>
-  <rect class="fixture-vise" x="88.8" y="67.5" width="60" height="265"/>
+  <rect class="fixture-vise" x="88.8" y="67.5" width="60" height="62"/>
+  <rect class="fixture-vise" x="88.8" y="270.5" width="60" height="62"/>
   <polygon class="clamp" points="192.8,129.5 192.8,115.5 182.8,101.5 82.8,113.5 82.8,129.5"/>
   <polygon class="clamp" points="192.8,270.5 192.8,284.5 182.8,298.5 82.8,286.5 82.8,270.5"/>
   <polygon class="fixture-vise" points="190.8,114.5 181.8,100.5 148.8,100.5 148.8,79.5 190.8,79.5"/>

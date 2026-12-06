@@ -2,7 +2,8 @@
   <!-- To scale, 400 px/in, from above (the cross-slide at the bottom): the cup Ø.44 (cad.outside_dia_mm), its front face .36 (cad.rear_face_length_in) behind Z0, the ER-40 collet on .18 of it (regrip_grip_in), its nose at x 448, nothing behind the cup; the parted end .02 over length (regrip_allowance_in). Inside, the pilot Ø.250 .152 deep, the web, the #33 hole from the front face to .30 (its point short of the rear face). The collet chuck's body, nut and collet (drawn short) are schematic. The AR tool schematic (not on record), its point on Z0 part way in. Hatched: the face it takes off. The head pocket comes later in the setup (its own picture, regrip-pocket.svg) and is not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 2, Op 110: turned round in the collet; the AR tool faces the parted end to Z0 (to scale, 400 px/in)</text>
-  <rect class="fixture-vise" x="324" y="55" width="80" height="300"/>
+  <rect class="fixture-vise" x="324" y="55" width="80" height="62"/>
+  <rect class="fixture-vise" x="324" y="293" width="80" height="62"/>
   <rect class="part-kept" x="376" y="117" width="144" height="176"/>
   <rect class="holes" x="376" y="155" width="60.8" height="100"/>
   <rect class="holes" x="376" y="182.4" width="120" height="45.2"/>

@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 515.0" width="720" height="515.0" font-family="Arial, Helvetica, sans-serif" font-size="14">
   <!-- Hand picture, to scale, from the prechips turned-bush template's render (prechips.bush_diagrams), the 3-jaw's jaws and shim wrap redrawn as the ER-40 collet chuck: body, nut and collet schematic, the collet drawn short, its nose where the jaw fronts were. The AR on the swung compound cutting the dish's cone from the floor's corner up to the rim face. Styles: prechips.palette. -->
   <rect class="paper" width="720" height="515.0"/>
-  <rect class="fixture-vise" x="89" y="145" width="60" height="250"/>
+  <rect class="fixture-vise" x="89" y="145" width="60" height="50"/>
+  <rect class="fixture-vise" x="89" y="345" width="60" height="50"/>
   <path class="part-kept" d="M90.00 219.07L92.55 221.74L95.09 223.97L97.64 225.87L100.19 227.48L102.73 228.84L105.28 229.98L107.82 230.91L110.37 231.66L112.92 232.24L115.46 232.64L118.01 232.88L120.56 232.96L123.10 232.88L125.65 232.64L128.19 232.24L130.74 231.66L133.29 230.91L135.83 229.98L138.38 228.84L140.93 227.48L143.47 225.87L146.02 223.97L148.56 221.74L151.11 219.07L151.11 195.00L191.85 195.00L191.85 345.00L151.11 345.00L151.11 320.93L148.56 318.26L146.02 316.03L143.47 314.13L140.93 312.52L138.38 311.16L135.83 310.02L133.29 309.09L130.74 308.34L128.19 307.76L125.65 307.36L123.10 307.12L120.56 307.04L118.01 307.12L115.46 307.36L112.92 307.76L110.37 308.34L107.82 309.09L105.28 310.02L102.73 311.16L100.19 312.52L97.64 314.13L95.09 316.03L92.55 318.26L90.00 320.93Z"/>
   <rect class="part-threads" x="90" y="251.39" width="94.44" height="37.22"/>
   <path class="hidden" d="M191.85 215.37L184.44 237.59L184.44 302.41L191.85 324.63"/>

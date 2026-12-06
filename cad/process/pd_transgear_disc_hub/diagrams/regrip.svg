@@ -2,7 +2,8 @@
   <!-- Setup 2, Op 90, section through the axis, 200 px to the inch: the hub turned round, its step (Ø.54, 108 px) in the ER-40 collet, the flange's front face on the collet's nose at x 250, the hub front face at x 220 inside the collet; the parted end Ø.84 (168 px) at x 294.8 ({{process.part_off_in:.3dot}} from the hub front face), the AR facing about .02 off it (hatched) to Z0, the spigot's end, at x 290.8 ({{process.length_target_in:.3dot}} overall), feeding in toward the centre. The collet chuck's body, nut and collet (drawn short) and the AR's holder are schematic. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 2, Op 90: turned round, the step in the collet; the AR faces the parted end</text>
-  <rect class="fixture-vise" x="126" y="60" width="80" height="280"/>
+  <rect class="fixture-vise" x="126" y="60" width="80" height="86"/>
+  <rect class="fixture-vise" x="126" y="254" width="80" height="86"/>
   <polygon class="clamp" points="250,146 250,108 240,96 140,108 140,146"/>
   <polygon class="clamp" points="250,254 250,292 240,304 140,292 140,254"/>
   <polygon class="fixture-vise" points="248,107 239,95 206,95 206,72 248,72"/>

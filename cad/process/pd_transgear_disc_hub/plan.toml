@@ -187,14 +187,14 @@ regrip_out_mm = 5.6896
 # 1 mm under its size to its size; cad/scripts/test_collet_pd.py): the step's
 # .530-.550 band (13.46-13.97 mm) lies in the 14 mm collet's 13-14 mm. The
 # chuck's runout is set on the .500 minus pin (gauges.pin-gauges-minus) in
-# the 13 mm collet (no minus pin lies in 13-14 mm), to .0005 total on the
-# lever indicator (12 of its .001 mm divisions); the 14 mm collet changed in
+# the 13 mm collet (no minus pin lies in 13-14 mm), to .001 total on the
+# lever indicator (25 of its .001 mm divisions); the 14 mm collet changed in
 # after it adds its own .0003 (the maker's).
 collet_mm = 14
 runout_collet_mm = 13
 runout_pin_in = 0.5
-runout_tir_in = 0.0005
-runout_tir_mm = 0.0127
+runout_tir_in = 0.001
+runout_tir_mm = 0.0254
 # The feeler leaf the AR's tip reads the collet's nose through in Op 90 (the
 # flange's front face, seated on the nose, is out of a micrometer's reach
 # there; the shop's feeler gauges, cad/config/shop-equipment/gauges.toml
@@ -589,8 +589,8 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The collet chuck's runout, before the hub goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin and collet out; the {{process.collet_mm:d}} mm collet in."
-inspection = "The pin within {{process.runout_tir_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
+instruction = "The collet chuck's runout, set as its maker gives no figure for it, before the hub goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin and collet out; the {{process.collet_mm:d}} mm collet in."
+inspection = "The pin within {{process.runout_tir_in:.3dot}} total (25 divisions) over a turn. If not: the adjusting screws again, and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
 [[setups.operations]]

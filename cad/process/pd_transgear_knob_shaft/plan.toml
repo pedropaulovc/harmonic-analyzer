@@ -81,8 +81,9 @@
 #   then Setup 8 again.
 # - Setup 10, lathe, the ER-40 collet chuck's 7 mm collet on the journal's
 #   rear .35, the live centre in the front stub; the chuck's runout set on the
-#   .250 minus pin in that collet, then the Ø.255 run-out true to .001 by the
-#   adjusting screws (the crests run true to the journal, A): the knurl (the
+#   .250 minus pin in that collet, then the journal beside R (Setup 6 turned
+#   it to R) true to .001 by the adjusting screws (the crests run true to
+#   the journal, A): the knurl (the
 #   wheel's rear edge .005 ahead of F, in the neck; its front edge over the
 #   relief), the crests to the collar's written bore with the sharp-nose tool
 #   (its R.004 MAX nose turns them full into the neck), then part the front
@@ -904,9 +905,9 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The collet chuck's runout, before the piece goes in: the {{process.s6_pin_in:.3dot}} minus pin in the {{process.s6_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out; the piece in as Holding."
-inspection = "The pin within {{process.indicate_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
-gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.indicate_mm}}"] }]
+instruction = "The collet chuck's runout, set as its maker gives no figure for it, before the piece goes in: the {{process.s6_pin_in:.3dot}} minus pin in the {{process.s6_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out; the piece in as Holding."
+inspection = "The pin within {{process.tir_in:.3dot}} total (25 divisions) over a turn. If not: the adjusting screws again, and read again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1195,9 +1196,9 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The collet chuck's runout, before the shaft goes in: the {{process.s10_pin_in:.3dot}} minus pin in the {{process.s10_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out; the shaft in as Holding, the tailstock back."
-inspection = "The pin within {{process.indicate_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
-gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.indicate_mm}}"] }]
+instruction = "The collet chuck's runout, set as its maker gives no figure for it, before the shaft goes in: the {{process.s10_pin_in:.3dot}} minus pin in the {{process.s10_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out; the shaft in as Holding, the tailstock back."
+inspection = "The pin within {{process.tir_in:.3dot}} total (25 divisions) over a turn. If not: the adjusting screws again, and read again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1205,7 +1206,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The crests are turned true to the journal (A): stylus on the Ø{{process.runout_dia_in:.3dot}} run-out beside R, turn the chuck by hand; bring the high reading down with the chuck's adjusting screws, as Op 530. Then the live centre in, and read the run-out again."
+instruction = "The crests are turned true to the journal (A): stylus on the journal beside R, turn the chuck by hand; bring the high reading down with the chuck's adjusting screws, as Op 530. Then the live centre in, and read the journal again."
 inspection = "Within {{process.tir_in:.3dot}} total (25 divisions), the centre in. If not: the centre back, the adjusting screws again, and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 

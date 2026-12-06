@@ -2,7 +2,8 @@
   <!-- Setup 2, Op 160, section through the axis, 200 px to the inch, the hold as Op 90's picture: the spigot turned, the flange's rear face faced, Z0 the spigot's end at x 290.8; the bore drilled N. The adjustable reamer (reamers-adjustable-lms-5948) set to .3135 (ream_second_set_in), to scale across (62.7 px), through the bore from the tailstock, its end square with the 12 % round cue just past the hub front face, in the collet's bore; spindle stopped, turned by hand. Its blades' length and the tap wrench on its square are not on record: the length is schematic, drawn short to a break line, the wrench and the tailstock centre not drawn. The collet chuck is schematic. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 2, Op 160: the adjustable reamer through the bore by hand, spindle stopped</text>
-  <rect class="fixture-vise" x="126" y="60" width="80" height="280"/>
+  <rect class="fixture-vise" x="126" y="60" width="80" height="86"/>
+  <rect class="fixture-vise" x="126" y="254" width="80" height="86"/>
   <polygon class="clamp" points="250,146 250,108 240,96 140,108 140,146"/>
   <polygon class="clamp" points="250,254 250,292 240,304 140,292 140,254"/>
   <polygon class="fixture-vise" points="248,107 239,95 206,95 206,72 248,72"/>

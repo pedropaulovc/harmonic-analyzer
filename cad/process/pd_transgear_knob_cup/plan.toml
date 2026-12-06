@@ -116,7 +116,7 @@ regrip_grip_in = 0.18
 # outside's .430-.450 band (10.92-11.43 mm) lies in the 12 mm collet's
 # 11-12 mm above .4330 and in the 11 mm's at .4330 or under. The chuck's
 # runout is set on the .440 minus pin (gauges.pin-gauges-minus) in the 12 mm
-# collet, to .0005 total on the lever indicator (12 of its .001 mm
+# collet, to .001 total on the lever indicator (25 of its .001 mm
 # divisions); the 11 mm collet changed in after it adds its own .0003 (the
 # maker's).
 collet_mm = 12
@@ -124,8 +124,8 @@ collet_small_mm = 11
 collet_small_max_in = 0.433
 runout_collet_mm = 12
 runout_pin_in = 0.44
-runout_tir_in = 0.0005
-runout_tir_mm = 0.0127
+runout_tir_in = 0.001
+runout_tir_mm = 0.0254
 # The feeler leaf the AR's tip is touched through in Setup 2 (the shop's
 # feeler gauges, cad/config/shop-equipment/gauges.toml feeler-gauges).
 touch_leaf_in = 0.002
@@ -323,8 +323,8 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The collet chuck's runout, before the cup goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out. Mike the cup's outside: {{process.collet_small_max_in:.4dot}} or under, change to the {{process.collet_small_mm:d}} mm collet."
-inspection = "The pin within {{process.runout_tir_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
+instruction = "The collet chuck's runout, set as its maker gives no figure for it, before the cup goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out. Mike the cup's outside: {{process.collet_small_max_in:.4dot}} or under, change to the {{process.collet_small_mm:d}} mm collet."
+inspection = "The pin within {{process.runout_tir_in:.3dot}} total (25 divisions) over a turn. If not: the adjusting screws again, and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
 [[setups.operations]]

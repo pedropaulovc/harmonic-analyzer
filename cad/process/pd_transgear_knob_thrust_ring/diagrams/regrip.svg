@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 499.0" width="720" height="499.0" font-family="Arial, Helvetica, sans-serif" font-size="14">
   <!-- Hand picture, to scale, from the prechips turned-bush template's regrip render (prechips.bush_diagrams), the 3-jaw's jaws and shim redrawn as the ER-40 collet chuck: body, nut and collet schematic, the collet drawn short, its nose where the jaw fronts were. The ring turned round, .12 of its outside in the collet from the Setup 1 faced end, nothing behind it; the parted end faced to Z0. Styles: prechips.palette. -->
   <rect class="paper" width="720" height="499.0"/>
-  <rect class="fixture-vise" x="46.6" y="145" width="50" height="250"/>
+  <rect class="fixture-vise" x="46.6" y="145" width="50" height="50"/>
+  <rect class="fixture-vise" x="46.6" y="345" width="50" height="50"/>
   <rect class="part-arriving" x="150.58" y="195" width="5.77" height="150"/>
   <path class="part-kept" d="M90.00 195.00L150.58 195.00L150.58 345.00L90.00 345.00Z"/>
   <rect class="part-removed" x="150.58" y="195" width="5.77" height="150"/>
