@@ -334,12 +334,12 @@ tool = "radius"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped. Screen the dome with the radius gauges' concave leaves held across it through the axis: the {{process.leaf_radius_min_in:fraction}} leaf rests on the rim with light at the apex, and the {{process.leaf_radius_max_in:fraction}} leaf touches at the apex with light at the rim; no flat at the apex, no step left."
-inspection = "Dome R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}: between the {{process.leaf_radius_min_in:fraction}} (R{{process.leaf_radius_min_in:.4dot}}) and {{process.leaf_radius_max_in:fraction}} (R{{process.leaf_radius_max_in:.4dot}}) leaves; no flat, no step."
+inspection = "Dome between the {{process.leaf_radius_min_in:fraction}} (R{{process.leaf_radius_min_in:.4dot}}) and {{process.leaf_radius_max_in:fraction}} (R{{process.leaf_radius_max_in:.4dot}}) leaves, inside the drawing's R{{cad.dome_far_radius_min_in:.3dot}}–{{cad.dome_far_radius_max_in:.3dot}}; no flat, no step. Tighter than the drawing because the gauge set steps by 1/64: no leaf reads between R{{cad.dome_far_radius_min_in:.3dot}} and R{{process.leaf_radius_min_in:.4dot}}, so a dome the {{process.leaf_radius_min_in:fraction}} leaf touches at the apex cannot be shown to be in band."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the {{process.leaf_radius_max_in:fraction}} leaf shows light at the apex, a flat or a step (the rim still full): file again from the rim inward, then screen again as Op 110. If the {{process.leaf_radius_min_in:fraction}} leaf touches at the apex (filed too far at the rim): scrap the blank and make another from Setup 1."
+instruction = "If the {{process.leaf_radius_max_in:fraction}} leaf shows light at the apex, a flat or a step (the rim still full): file again from the rim inward, then screen again as Op 110. If the {{process.leaf_radius_min_in:fraction}} leaf touches at the apex (filed too far at the rim; under R{{process.leaf_radius_min_in:.4dot}}, which no leaf can show is over R{{cad.dome_far_radius_min_in:.3dot}}): scrap the blank and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"

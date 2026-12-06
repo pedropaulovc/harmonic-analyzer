@@ -15,8 +15,9 @@
   <polygon class="clamp" points="130.0,237.5 130.0,251.5 120.0,265.5 20.0,253.5 20.0,237.5"/>
   <polygon class="fixture-vise" points="128.0,147.5 119.0,133.5 86.0,133.5 86.0,112.5 128.0,112.5"/>
   <polygon class="fixture-vise" points="128.0,252.5 119.0,266.5 86.0,266.5 86.0,287.5 128.0,287.5"/>
-  <!-- End A sits .60 in (180 px) inside the collet's nose, past the picture's left edge, the trial offcut behind it as a filler slug. -->
-  <path class="part-kept" d="M0.0 162.5L190.0 162.5L193.0 166.7L190.0 170.8L193.0 175.0L190.0 179.2L193.0 183.3L190.0 187.5L193.0 191.7L190.0 195.8L193.0 200.0L190.0 204.2L193.0 208.3L190.0 212.5L193.0 216.7L190.0 220.8L193.0 225.0L190.0 229.2L193.0 233.3L190.0 237.5L0.0 237.5Z"/>
+  <!-- The collet is drawn short (.37 in), and end A's .60 in it is shortened with it: end A drawn .27 in inside the nose, the filler slug (the Setup 1 trial offcut, rest-of-bar fill) against it, running on into the holder. -->
+  <rect class="part-rest" x="0" y="162.5" width="48" height="75"/>
+  <path class="part-kept" d="M50.0 162.5L190.0 162.5L193.0 166.7L190.0 170.8L193.0 175.0L190.0 179.2L193.0 183.3L190.0 187.5L193.0 191.7L190.0 195.8L193.0 200.0L190.0 204.2L193.0 208.3L190.0 212.5L193.0 216.7L190.0 220.8L193.0 225.0L190.0 229.2L193.0 233.3L190.0 237.5L50.0 237.5Z"/>
   <path class="part-kept" d="M560.0 162.5L205.0 162.5L208.0 166.7L205.0 170.8L208.0 175.0L205.0 179.2L208.0 183.3L205.0 187.5L208.0 191.7L205.0 195.8L208.0 200.0L205.0 204.2L208.0 208.3L205.0 212.5L208.0 216.7L205.0 220.8L208.0 225.0L205.0 229.2L208.0 233.3L205.0 237.5L560.0 237.5Z"/>
   <rect class="part-kept" x="560.0" y="173.0" width="60.0" height="54.0"/>
   <rect class="part-threads" x="254.0" y="162.5" width="216.0" height="75.0"/>
@@ -36,6 +37,8 @@
   <text class="datum-label" x="400" y="90">Z0 end B's plane</text>
   <line class="leader" x1="107.0" y1="287.5" x2="120" y2="352"/>
   <text class="label" x="20" y="366">the {{process.collet_mm:d}} mm ER-32 collet on end A, .60 in the collet</text>
+  <text class="label" x="20" y="56">filler slug: the trial offcut, behind end A</text>
+  <line class="leader" x1="40" y1="60" x2="24" y2="180"/>
   <text class="label" x="150" y="140">the {{process.blank_length_in:.2f}} in rod (break)</text>
   <line class="leader" x1="510.0" y1="166.5" x2="520.0" y2="156"/>
   <text class="label" x="410.0" y="152">groove about .16 wide, Ø{{process.neck_dia_in:.2dot}} neck</text>
