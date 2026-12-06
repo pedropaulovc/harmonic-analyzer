@@ -108,11 +108,23 @@ def test_one_pecked_hole_reaches_past_the_parting_in_wood_only() -> None:
 
 
 def test_the_dead_centre_seats_in_the_hole_clear_of_the_counterbore_wall() -> None:
-    # The 60° cone in the hole's mouth on the floor: at the counterbore's
-    # mouth plane (its deepest) it is still inside the smallest counterbore.
-    hole = FEATURES["pivot_bore"]["dia"][1]
-    cone_at_mouth = hole + 2.0 * DEPTH[1] * math.tan(math.radians(30.0))
+    # The 60° cone in Op 90's seat on the floor: at the counterbore's mouth
+    # plane (its deepest) it is still inside the smallest counterbore.
+    seat = FEATURES["pivot_bore"]["dia"][1] + 2.0 * P["seat_feed_in"] * IN * math.tan(math.radians(30.0))
+    cone_at_mouth = seat + 2.0 * DEPTH[1] * math.tan(math.radians(30.0))
     assert cone_at_mouth < FEATURES["counterbore"]["dia"][0]
+
+
+def test_the_centre_seat_is_inside_the_edge_break() -> None:
+    # Op 90's No. 3 centre drill: its pilot enters the hole, its body is wider
+    # than the hole's mouth, and the quill's feed past the touch leaves a leg
+    # across the floor (the printed seat_leg_in) inside the title block's
+    # .010 MAX edge break, the hole at either end of its band.
+    hole = FEATURES["pivot_bore"]["dia"]
+    assert 7 / 64 * IN < hole[0] and hole[1] < 0.25 * IN
+    leg = P["seat_feed_in"] * math.tan(math.radians(30.0))
+    assert leg == pytest.approx(P["seat_leg_in"], abs=0.0005)
+    assert leg < 0.010 - 0.002
 
 
 def test_the_live_centre_would_meet_the_turning_so_the_dead_centre_stays() -> None:

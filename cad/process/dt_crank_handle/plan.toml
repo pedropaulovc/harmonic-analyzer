@@ -19,19 +19,20 @@
 #   mill in the AXA No. 2 boring holder) to the drawing's Ø.45 x .17. Op 80
 #   moves the carriage DRO's zero to the counterbore's floor: the drawing's
 #   nose-to-floor length, which sets the end play, then reads straight off
-#   the DRO. The MT3 dead centre's cone seats in the hole's mouth on the
-#   floor (it stands clear of the counterbore's wall: at the mouth's plane
-#   the 60° cone is Ø.38, the counterbore Ø.45) and carries every turning
+#   the DRO. Op 90 cuts a 60° seat in the hole's mouth on the floor with the
+#   No. 3 centre drill and the MT3 dead centre's cone seats in it (it stands
+#   clear of the counterbore's wall: at the butt end's plane the 60° cone is
+#   about Ø.40, the counterbore Ø.45) and carries every turning
 #   cut: the square roughed round, the profile stepped to a table of
 #   diameters .10 apart (.02 over the profile), blended with the smooth file
 #   and the 220 roll, the nose's place turned to Ø.50, and the handle parted
 #   at the nose to a neck, .010 long for the bench, and sawn off.
 # - Setup 3, bench: the nose's stump sanded flat to the nose-to-floor
-#   length, the edges broken, the sizes read. Op 150's loupe look also takes
-#   in the hole's mouth on the counterbore's floor: the dead centre rode in it
-#   from Op 90 to Op 130, and the title block's .010 MAX edge break holds
-#   there too (dt_crank_handle_head_seat_spec charges that edge at .010 in
-#   MHA-DT-32's head bearing annulus).
+#   length, the edges broken, the sizes read. The hole's mouth on the
+#   counterbore's floor is the seat Op 90 cuts, process-held inside the title
+#   block's .010 MAX edge break (dt_crank_handle_head_seat_spec charges that
+#   edge at .010 in MHA-DT-32's head bearing annulus); Op 150 looks at it by
+#   eye for scorch, since the loupe's reticle cannot sit on the recessed floor.
 # - Setup 4, bench: the drawing's finish (P220, India ink, three coats of
 #   satin wiping varnish with P320 between). Tape discs mask the nose face
 #   and the counterbore for the ink and the varnish alike, and the hole hangs
@@ -139,6 +140,14 @@ blade_width_in = 0.0625
 # turned round from the floor.
 waist_z_in = 1.64
 peak_z_in = 0.46
+# The dead centre's seat (Op 90): the No. 3 centre drill's 60° cone (its
+# pilot 7/64, under the 3/16 hole; its body 1/4, over it) fed .012 on the
+# quill past its touch on the hole's mouth on the floor cuts a 60° seat whose
+# leg across the floor is .012 x tan 30° = .007, inside the title block's
+# .010 MAX edge break with .003 to spare for the scale. The dead centre's cone
+# then bears on that whole seat, not on a sharp edge it would crush.
+seat_feed_in = 0.012
+seat_leg_in = 0.007
 
 [[tools]]
 id = "hacksaw"
@@ -159,6 +168,11 @@ ref = "lathe-tool-sharp-nose"
 [[tools]]
 id = "centre"
 name = "No. 1 carbide centre drill"
+ref = "centre-drills-carbide-60"
+
+[[tools]]
+id = "centre-3"
+name = "No. 3 carbide centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
@@ -265,11 +279,11 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe: drill, counterbore, turn the handle, part it off"
-uses = ["dead-centre", "loupe", "hacksaw"]
+uses = ["dead-centre", "hacksaw"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "4-jaw on the square, each jaw on the middle of a face, one sawn end {{process.stickout_in:.2dot}} out of the jaw fronts (rule), about {{process.grip_in:.2dot}} in the jaws. Centre it by the chuck's face rings, then turn the chuck by hand past the tool's point: the four corners pass it within 1/32 of each other. Snug all four jaws: firm, not crushing the oak. From Op 90: the MT3 dead centre's cone in the hole's mouth on the counterbore's floor, a smear of {{fluid.centre}} on it, the quill just snug and locked."
+holding = "4-jaw on the square, each jaw on the middle of a face, one sawn end {{process.stickout_in:.2dot}} out of the jaw fronts (rule), about {{process.grip_in:.2dot}} in the jaws. Centre it by the chuck's face rings, then turn the chuck by hand past the tool's point: the four corners pass it within 1/32 of each other. Snug all four jaws: firm, not crushing the oak. From Op 90: the MT3 dead centre's cone in its seat in the hole's mouth on the counterbore's floor, a smear of {{fluid.centre}} on it, the quill just snug and locked."
 datum = "Ops 20-70: Z0 (carriage DRO) the faced butt end, set in Op 20. From Op 80: Z0 the counterbore's floor; stations −Z from it toward the chuck. Cross-slide DRO in inch diameter mode."
 diagram = { file = "diagrams/face.svg", alt = "To scale: the oak square in the 4-jaw {{process.stickout_in:.2dot}} out, the sharp-nose tool facing the butt end to Z0." }
 lathe_hold = "other"
@@ -348,7 +362,7 @@ diagram = { file = "diagrams/counterbore.svg", alt = "To scale: the 3/16 end mil
 rpm = 1500
 feed = "carriage handwheel, light, to the floor"
 cut_diameter_mm = 11.43
-inspection = "Counterbore Ø{{cad.counterbore_dia_min_in:.2dot}}–{{cad.counterbore_dia_max_in:.2dot}}; the floor's corner, under the loupe, shows no round over 3 of the reticle's .0039 in divisions (R{{cad.counterbore_corner_radius_max_mm:in.3dot}} MAX). Small: another pass. Large, or a round in the corner: saw another piece (Setup 1)."
+inspection = "Counterbore Ø{{cad.counterbore_dia_min_in:.2dot}}–{{cad.counterbore_dia_max_in:.2dot}}. Small: another pass. Large: saw another piece (Setup 1). Not gauged: the floor's corner is the square end mill's sharp corner, under R{{cad.counterbore_corner_radius_max_mm:in.3dot}} MAX."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.counterbore_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -361,12 +375,18 @@ instruction = "The sharp-nose tool back on the post. Spindle stopped: touch its 
 
 [[setups.operations]]
 cut_kind = "other"
-speed_kind = "other"
-tool = "dead-centre"
-fluid = "centre"
+speed_kind = "spindle"
+tool = "centre-3"
+fluid = "drill"
 drilling = "none"
 sizing = "other"
-instruction = "Blow the dust out of the hole and the counterbore. A smear of {{fluid.centre}} on the MT3 dead centre's cone; bring it into the hole's mouth on the counterbore's floor, the quill just snug, and lock it. Feel it again before each pass."
+instruction = "The No. 3 centre drill in the tailstock drill chuck. Spindle running: touch its cone on the hole's mouth on the counterbore's floor, zero the quill scale, feed on to {{process.seat_feed_in:.3dot}}: the dead centre's 60° seat. Stopped: blow the dust out; the MT3 dead centre in the quill, a smear of {{fluid.centre}} on its cone, into the seat, the quill just snug, and locked. Feel it again before each pass."
+diagram = { file = "diagrams/seat.svg", alt = "To scale: the No. 3 centre drill from the tailstock, its pilot in the 3/16 hole and its cone fed {{process.seat_feed_in:.3dot}} past its touch on the hole's mouth on the counterbore's floor." }
+rpm = 1500
+feed = "tailstock quill by hand, light"
+cut_diameter_mm = 5.1
+inspection = "Not gauged: the 60° cone fed {{process.seat_feed_in:.3dot}} past its touch leaves a leg of {{process.seat_leg_in:.3dot}} across the floor, inside R{{cad.edge_break_in:.3dot}} MAX."
+gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -447,8 +467,8 @@ tool = "roll-220"
 drilling = "none"
 sizing = "other"
 uses = ["loupe"]
-instruction = "Break the nose's outer edge, the hole's mouth at the nose and the counterbore's mouth lightly with the 220 roll. The counterbore's floor corner stays as cut. Then the loupe, straight down, on those three edges and on the hole's mouth on the counterbore's floor, where the centre's cone rode (Ops 90–130)."
-inspection = "Each of the four, by the loupe: the break, or the crushed ring round the floor's mouth, no wider than 2½ of the reticle's .0039 in divisions (R{{cad.edge_break_in:.3dot}} MAX), no scorch. Wider: the handle is scrap; make another from Setup 1."
+instruction = "Break the nose's outer edge, the hole's mouth at the nose and the counterbore's mouth lightly with the 220 roll. The counterbore's floor corner stays as cut. Then the loupe, straight down on each face, on those three edges; by eye, the centre's seat on the floor (Ops 90–130)."
+inspection = "Each of the three, by the loupe: the break no wider than 2½ of the reticle's .0039 in divisions (R{{cad.edge_break_in:.3dot}} MAX). The seat on the floor: even all round, no scorch or torn fibres. Either not so: the handle is scrap; make another from Setup 1."
 gauge_checks = "other"
 
 [[setups]]

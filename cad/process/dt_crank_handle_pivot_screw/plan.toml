@@ -408,7 +408,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_dia_band_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the shoulder is under Ø{{cad.shoulder_dia_min_in:.3dot}} at any reading: scrap the blank and make another from Setup 1. Over Ø{{cad.shoulder_dia_max_in:.3dot}} at both ends: another light pass. One end over, the other in band: another pass over the large end only, the cross-slide fed in (large reading − small reading)/2 on the radius from the last pass's setting. Either way, then Op 160's check again."
+instruction = "If the shoulder is under Ø{{cad.shoulder_dia_min_in:.3dot}} at any reading: scrap the blank and make another from Setup 1. Over Ø{{cad.shoulder_dia_max_in:.3dot}} at both ends: another light pass. One end over, the other in band: light passes as in Op 160 over the large end only, calipers between passes, until that end reads in band. Either way, then Op 160's check again."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -463,7 +463,7 @@ feed = "compound handwheel at 45°, steady, carriage locked; back out to clear c
 instruction = "Relief lead, 45° from the floor up into the seat face: the compound set at 45° (its feed in and toward the tip), the holder square. Spindle stopped: unlock the carriage, the blade's chuck-side face back on the seat face, its tip at Ø{{process.lead_outer_dia_in:.3dot}} (the first plunge's floor); lock the carriage, zero the compound. Spindle on: feed {{process.lead_compound_in:.3dot}} along the compound to cut the lead to the floor, then wind the compound back to its zero."
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.thread_aim_dia_mm}}"
-inspection = "Not gauged: the lead is the travel, {{process.lead_axial_in:.3dot}} along the axis and (Ø{{process.lead_outer_dia_in:.3dot}} − the floor)/2 on the radius, both inside Detail A's {{cad.relief_lead_min_in:.3dot}}–{{cad.relief_lead_max_in:.3dot}} X 45° for any floor in Op 240's band."
+inspection = "Not gauged: the lead is the travel, {{process.lead_compound_in:.3dot}} along the compound at 45° from the first plunge's Ø{{process.lead_outer_dia_in:.3dot}}: {{process.lead_axial_in:.3dot}} on each leg, down to Ø{{process.relief_aim_dia_in:.3dot}}, the second plunge's floor on the same cross-slide zero; inside Detail A's {{cad.relief_lead_min_in:.3dot}}–{{cad.relief_lead_max_in:.3dot}} X 45°."
 gauge_checks = "other"
 
 [[setups.operations]]
