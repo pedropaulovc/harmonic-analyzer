@@ -14,7 +14,7 @@
   <line class="cutter" x1="252.00" y1="203.00" x2="342.00" y2="230.00"/>
   <line class="arrow" x1="222.00" y1="230.00" x2="222.00" y2="290.00"/>
   <text class="label" x="214.0" y="264.0" text-anchor="end">.250 down by Z</text>
-  <path class="arrow" d="M498.67 285.91 A105 105 0 0 0 498.67 214.09"/>
+  <line class="arrow" x1="485.00" y1="245.00" x2="485.00" y2="185.00"/>
   <text class="label" x="590.0" y="200.0">item 1 turned a little</text>
   <text class="label" x="590.0" y="216.0">in the slackened jaws;</text>
   <text class="label" x="590.0" y="232.0">the jaws tightened again</text>
