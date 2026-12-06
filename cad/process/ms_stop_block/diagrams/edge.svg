@@ -26,10 +26,10 @@
   <text class="label" x="440.0" y="190.0">BACK face (fixed jaw)</text>
   <line class="leader" x1="436.0" y1="186.0" x2="222.4" y2="147.9"/>
   <circle class="leader-dot" cx="222.4" cy="147.9" r="2.5"/>
-  <text class="label" x="440.0" y="230.0">as-bought face down on the stacks</text>
+  <text class="label" x="440.0" y="230.0">as-bought face down on the parallels</text>
   <line class="leader" x1="436.0" y1="226.0" x2="200.0" y2="177.6"/>
   <circle class="leader-dot" cx="200.0" cy="177.6" r="2.5"/>
-  <text class="label" x="440.0" y="270.0">1 in + 1/2 in parallels stacked (1.5 in)</text>
+  <text class="label" x="440.0" y="270.0">the 1-1/2 in parallels</text>
   <line class="leader" x1="436.0" y1="266.0" x2="218.4" y2="253.8"/>
   <circle class="leader-dot" cx="218.4" cy="253.8" r="2.5"/>
   <text class="label" x="440.0" y="310.0">vise jaws</text>

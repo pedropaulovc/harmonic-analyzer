@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- To scale at 4 px/mm (the .485 depth = 48.8 px). The #43 drill Ø2.2606 (milling_cuts "thumb drill") = 9.0 px at Y −4.318, its 118° point at the end of its feed, Z 4.51 above the stacks (thumb_tip_height_mm), inside the rebate and short of the roof. The centre drill's spot before it is not drawn (the drill stands for it). The drill's length out of the chuck is not on record: broken off. -->
+  <!-- To scale at 4 px/mm (the .485 depth = 48.8 px). The #43 drill Ø2.2606 (milling_cuts "thumb drill") = 9.0 px at Y −4.318, its 118° point at the end of its feed, Z 4.51 above the parallels (thumb_tip_height_mm), inside the rebate and short of the roof. The centre drill's spot before it is not drawn (the drill stands for it). The drill's length out of the chuck is not on record: broken off. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="16" y="22">Setup 10 (ms-stop-block-09-thumb): drill the thumb hole into the rebate</text>
   <rect class="fixture-vise" x="101.6" y="330.0" width="156.8" height="22.0"/>
@@ -31,10 +31,10 @@
   <text class="label" x="320.0" y="240.0">roof: not drilled, not tapped</text>
   <line class="leader" x1="316.0" y1="236.0" x2="184.1" y2="173.0"/>
   <circle class="leader-dot" cx="184.1" cy="173.0" r="2.5"/>
-  <text class="label" x="320.0" y="270.0">TOP face down on the stacks</text>
+  <text class="label" x="320.0" y="270.0">TOP face down on the parallels</text>
   <line class="leader" x1="316.0" y1="266.0" x2="163.6" y2="177.6"/>
   <circle class="leader-dot" cx="163.6" cy="177.6" r="2.5"/>
-  <text class="label" x="320.0" y="300.0">1 in + 1/2 in parallels stacked (1.5 in)</text>
+  <text class="label" x="320.0" y="300.0">the 1-1/2 in parallels</text>
   <line class="leader" x1="316.0" y1="296.0" x2="198.0" y2="253.8"/>
   <circle class="leader-dot" cx="198.0" cy="253.8" r="2.5"/>
   <text class="label" x="16.0" y="406.0">Section across the jaws through the thumb hole; the locating end faces you (X0 at the right end).</text>

@@ -138,7 +138,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("vise_overhang_mm", 55.48, "vise_overhang_mm"),
         ("tap_stack_max_mm", 279.4, "tap_stack_max_mm"),
         ("tap_wrench_reach_max_mm", 199.517, "tap_wrench_reach_max_mm"),
-        ("parallel_thickness_mm", 5.5, "reaches the stacks"),
+        ("parallel_thickness_mm", 5.5, "reaches the parallels"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:

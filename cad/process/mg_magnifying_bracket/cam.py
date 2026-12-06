@@ -23,8 +23,8 @@ height (the neck), its width across the foot. mg-magnifying-bracket-01-width, on
 parallels: face the bar's upper edge to the foot's length (the free end F;
 the lower, as-bought edge stays as the outer face O). mg-magnifying-bracket-02-seat, upright on the
 vise bed: face the seat, spot and drill the two #37 mounting holes down from
-it, through the foot into the notch's waste. mg-magnifying-bracket-03-notch, lying on the 1 in + 1/2 in
-stacks (one under the seat end, one under the sawn end), gripped across its
+it, through the foot into the notch's waste. mg-magnifying-bracket-03-notch, lying on the 1-1/2 in
+parallels (one under the seat end, one under the sawn end), gripped across its
 length (the seat on the fixed jaw, a rod on the sawn end): face the high side
 H, then mill the notch between the foot and the neck, open at F, half the
 width deep, the neck's wall left 0.5 mm full. mg-magnifying-bracket-04-low, H down: face the low side
@@ -43,9 +43,9 @@ Work frames (G54), each set in its setup:
 - mg-magnifying-bracket-02-seat: X0 the free end F (right, the part to -X), Y0 the fixed jaw (L), Z0
   the faced seat.
 - mg-magnifying-bracket-03-notch: X0 the outer face O (left), Y0 the fixed jaw (the seat), Z0 the
-  stacks (L).
+  parallels (L).
 - mg-magnifying-bracket-04-low: X0 O (right, the part to -X), Y0 the fixed jaw (the seat), Z0 the
-  stacks (H).
+  parallels (H).
 - mg-magnifying-bracket-05-neck to mg-magnifying-bracket-07-lever-tap: X0 the seat (left), Y0 the fixed jaw (L), Z0 the stacks or the
   parallels (O).
 
@@ -116,9 +116,12 @@ SAFE_MM = 1.0
 # Moves between cuts run this far above the stock top.
 CLEAR_MM = 5.0
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' lengths: on edge the 4 in set's, lying the 6 in set's 1-1/2 in
+# pair (shop-equipment fixtures.parallels-lms-6745 and
+# fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 4 * IN
+LYING_PARALLEL_LENGTH_MM = 6 * IN
 # The nose outline's allowed stray of the cutter centre from its offset.
 OUTLINE_TOL_MM = 0.01
 # A plan number the recipe recomputes must agree to this (its rounding).
@@ -547,7 +550,7 @@ def context(
 
     # The notch, between the foot's underside and the neck's wall (left
     # neck_stock_mm full), open at F, closed by the waste at the sawn end:
-    # half its depth from H (mg-magnifying-bracket-03-notch, down to notch_split_mm above the stacks,
+    # half its depth from H (mg-magnifying-bracket-03-notch, down to notch_split_mm above the parallels,
     # L down), the rest from L once L is faced (mg-magnifying-bracket-04-low, H down, through
     # notch_past_mm past mg-magnifying-bracket-03-notch's floor), so no thin skin is ever cut.
     split = (high_level + low_skim - p["notch_past_mm"]) / 2
@@ -564,7 +567,7 @@ def context(
     ):
         raise ValueError("mg-magnifying-bracket-04-low's notch levels are not mg-magnifying-bracket-03-notch's")
     if through <= 0:
-        raise ValueError("mg-magnifying-bracket-04-low's notch reaches the stacks")
+        raise ValueError("mg-magnifying-bracket-04-low's notch reaches the parallels")
     # Y passes (along the part) at X stations from beside F in to the neck's
     # wall station, each taking the same width.
     raw_x = width + r
@@ -708,7 +711,7 @@ def context(
             raise ValueError(f"{op['tool']}: hole_depth_mm or peck is not the recipe's")
 
     # Vise: on edge on the bed (mg-magnifying-bracket-01-width), on the 1 in
-    # pair, or lying on the stacks.
+    # pair, or lying on the 1-1/2 in parallels.
     jaw_h = p["vise_jaw_height_mm"]
     upright_grip = jaw_h - p["parallel_height_mm"]
     lying_grip = jaw_h - p["riser_height_mm"]
@@ -717,7 +720,7 @@ def context(
     if neck <= lying_grip + 1.0:
         raise ValueError("the neck's face does not clear the jaw tops")
     if high_level - lying_grip < 1.0:
-        raise ValueError("the faces lying on the stacks do not stand above the jaws")
+        raise ValueError("the faces lying on the parallels do not stand above the jaws")
     t = p["parallel_thickness_mm"]
     jaw_w = p["vise_jaw_width_mm"]
     for key, along in (
@@ -1135,10 +1138,10 @@ def context(
         ]
 
     # Gripped across the length (mg-magnifying-bracket-03-notch to mg-magnifying-bracket-04-low): the fixed jaw on the seat; one
-    # stack against it under the seat end, the other under the sawn end, its
-    # outer face flush with it, and a third under the middle (a 1-2-3 block
-    # lying flat, the 1/2 in pair on edge on it: the span between the end
-    # stacks is over 4 in); the rod between the sawn end and the moving
+    # 1-1/2 in parallel against it under the seat end, the other under the
+    # sawn end, its outer face flush with it, and a third support under the
+    # middle (a 1-2-3 block lying flat, the 1/2 in pair on edge on it: the
+    # span between the end parallels is over 4 in); the rod between the sawn end and the moving
     # jaw at the part's mid-height, wherever the blank's length puts them.
     near_end = -(blank_min - seat_skim)
     rod_d = p["rod_dia_mm"]
@@ -1152,10 +1155,15 @@ def context(
             _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_top),
             _box("moving jaw", span, (far_end, near_end - rod_d), z_top),
             _box("rod", span, (-long_max - rod_d, near_end), part_h / 2 + rod_d / 2),
-            _box("fixed-jaw stack", centred(x, PARALLEL_LENGTH_MM), (-t, 0.0), 0.0),
             _box(
-                "sawn-end stack",
-                centred(x, PARALLEL_LENGTH_MM),
+                "fixed-jaw parallel",
+                centred(x, LYING_PARALLEL_LENGTH_MM),
+                (-t, 0.0),
+                0.0,
+            ),
+            _box(
+                "sawn-end parallel",
+                centred(x, LYING_PARALLEL_LENGTH_MM),
                 (-long_max, near_end + t),
                 0.0,
             ),

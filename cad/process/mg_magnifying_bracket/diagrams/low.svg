@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 5: turned over, H down on the stacks, across the jaws as Setup 4, O to the right; mg-magnifying-bracket-04-low faces L and mills the notch's lower half through to mg-magnifying-bracket-03-notch's. Left: from above, 1.8 px/mm; right: a section through the notch at the pass drawn, 4 px/mm. -->
+  <!-- Setup 5: turned over, H down on the parallels, across the jaws as Setup 4, O to the right; mg-magnifying-bracket-04-low faces L and mills the notch's lower half through to mg-magnifying-bracket-03-notch's. Left: from above, 1.8 px/mm; right: a section through the notch at the pass drawn, 4 px/mm. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">Setup 5 (mg-magnifying-bracket-04-low): L to the width, then the notch through</text>
   <!-- From above, the fixed jaw at the top, 1.8 px/mm: the jaws to scale
        (vise_jaw_width_mm 158.67), the blank 54.26 x 121.92 (the longest),
-       the 15/16 + 9/16 in stacks 4 in long and 1/8 thick lying along the jaws
+       the 1-1/2 in parallels 6 in long and 1/8 thick lying along the jaws
        (one against the fixed jaw, one under the sawn end, flush with it),
        showing past the blank's sides; the 1/8 in vise rod (rod_dia_mm 3.175, 5.7 px; 6 in long, 274.3 px) lying along the moving jaw, between the
        sawn end and the moving jaw, under nothing. -->
   <rect class="clamp" x="66.0" y="50" width="285.6" height="20"/>
   <text class="label-on-clamp" x="208.8" y="64" text-anchor="middle">fixed jaw</text>
-  <rect class="fixture-support" x="117.4" y="70" width="182.9" height="5.7"/>
-  <rect class="fixture-support" x="117.4" y="283.7" width="182.9" height="5.7"/>
-  <!-- Under the middle (the end stacks are over 4 in apart): a 1-2-3 block
+  <rect class="fixture-support" x="71.7" y="70" width="274.3" height="5.7"/>
+  <rect class="fixture-support" x="71.7" y="283.7" width="274.3" height="5.7"/>
+  <!-- Under the middle (the end parallels are over 4 in apart): a 1-2-3 block
        lying flat, 3 in along the jaws and 2 in across (137.2 x 91.4 px),
        the 1/2 in pair on edge on it, 4 in long; the same 1-1/2 in top. -->
   <rect class="fixture-support" x="140.2" y="134.0" width="137.2" height="91.4"/>
@@ -33,14 +33,14 @@
   <circle class="datum" cx="257.7" cy="70" r="3.5"/>
   <text class="datum-label" x="380" y="84">X0 O, Y0 the seat</text>
   <line class="leader" x1="125.4" y1="73.0" x2="92" y2="114"/>
-  <text class="label" x="20" y="130">15/16 + 9/16 in</text>
-  <text class="label" x="20" y="146">end stacks</text>
+  <text class="label" x="20" y="130">1-1/2 in parallels</text>
+  <text class="label" x="20" y="146">at the ends</text>
   <line class="leader" x1="122" y1="174" x2="114" y2="180"/>
   <circle class="leader-dot" cx="122" cy="174" r="2"/>
   <text class="label" x="20" y="184">middle: 1-2-3</text>
   <text class="label" x="20" y="200">block + 1/2 in pair</text>
-  <line class="leader" x1="125.4" y1="286.5" x2="86" y2="264"/>
-  <text class="label" x="20" y="262">end stack</text>
+  <line class="leader" x1="125.4" y1="286.5" x2="108" y2="264"/>
+  <text class="label" x="20" y="262">end parallel</text>
   <line class="leader" x1="150" y1="292.3" x2="258" y2="381"/>
   <text class="label" x="262" y="386">1/8 in vise rod, 6 in</text>
   <line class="leader" x1="190" y1="230" x2="376" y2="150"/>
@@ -63,5 +63,5 @@
   <text class="label" x="612" y="252">L: Z {{cad.high_side_width_mm:in.4dot}}, {{process.low_skim_mm:in.3dot}} off</text>
   <text class="label" x="480" y="326">the notch's first half, open</text>
   <text class="label" x="470" y="372">notch down to Z {{process.notch_through_mm:in.3dot}}, {{process.notch_past_mm:in.3dot}} past the first half</text>
-  <text class="datum-label" x="470" y="392">Z0 the stacks' top (H)</text>
+  <text class="datum-label" x="470" y="392">Z0 the parallels' top (H)</text>
 </svg>

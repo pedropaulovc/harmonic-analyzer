@@ -6,7 +6,7 @@ part's exported ``features.toml`` and the plan/shop TOML, then runs
 checks the posted G-code against :func:`expectations`. The rail's sizes come
 from the feature export (its length, height and depth bands and the four
 lock taps); the blank, the skims, face levels, end passes, spots, pecks and
-the stacks from ``plan.toml`` ``[parameters]`` and ``milling_cuts``; cutter
+the parallels from ``plan.toml`` ``[parameters]`` and ``milling_cuts``; cutter
 diameters, speeds and feeds from the shop (``shop/``) and the plan's
 authored drill settings. Every path is written here (``rt.custom``):
 straight lines a recipe can state exactly. Typed here, because neither
@@ -16,11 +16,11 @@ files' retract, the approach, safe and clearance heights, the face
 overhang and the vise jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): one 3/4 in square 1018 blank about
-10.8 long, lying along the jaws on the 1 in + 1/2 in parallel stacks,
+10.8 long, lying along the jaws on the 1-1/2 in parallels,
 centred, both ends out past the jaws. Gripped on two cold-finished faces:
 pd-platen-bottom-guide-01-underside skims the underside, pd-platen-bottom-guide-02-height (underside down) faces the top to the
 height. Gripped on the underside and the top: pd-platen-bottom-guide-03-front takes the front face
-down, pd-platen-bottom-guide-04-depth (front down) faces the rear to the depth. Both stacks then go to
+down, pd-platen-bottom-guide-04-depth (front down) faces the rear to the depth. Both parallels then go to
 the fixed jaw's side, clear of the hole exits: pd-platen-bottom-guide-05-ends-drill mills both ends to the
 length with the cutter's side, spots and drills the four #43 lock-tap
 holes through from one zero; pd-platen-bottom-guide-06-tap-1 to pd-platen-bottom-guide-09-tap-4 bring the tap guide over each for
@@ -30,10 +30,10 @@ MHA-PD-00 (``made_at = "assembly"``), not here.
 Work frames (G54), each set in its setup; X0 is always the finished left
 end (the sawn end plus the left-end skim), +X along the rail:
 - pd-platen-bottom-guide-01-underside: Y0 the fixed jaw (a cold-finished face), Z0 the skimmed underside.
-- pd-platen-bottom-guide-02-height: Y0 the fixed jaw, Z0 the stacks' top (the underside), set from the
+- pd-platen-bottom-guide-02-height: Y0 the fixed jaw, Z0 the parallels' top (the underside), set from the
   miked height.
 - pd-platen-bottom-guide-03-front: Y0 the fixed jaw (the top face), Z0 the faced front face.
-- pd-platen-bottom-guide-04-depth/pd-platen-bottom-guide-05-ends-drill: Y0 the fixed jaw (the underside), Z0 the stacks' top (the
+- pd-platen-bottom-guide-04-depth/pd-platen-bottom-guide-05-ends-drill: Y0 the fixed jaw (the underside), Z0 the parallels' top (the
   front face), set from the miked thickness.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -115,9 +115,10 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' length (6 in, the 1-1/2 in pair of shop-equipment
+# fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 # The #43 drill against the tap drill's printed band: the shop records the
@@ -531,7 +532,7 @@ def context(
     depth_levels = _levels(depth_top, depth, p["depth_step_max_mm"])
 
     # Ends: the cutter's side, one level from the rear face to end_past_mm
-    # under the front face (into the air past the stacks' ends), in equal
+    # under the front face (into the air past the parallels' ends), in equal
     # radial steps no deeper than end_step_max_mm.
     end_step = p["end_step_max_mm"]
     end_z = -p["end_past_mm"]
@@ -549,7 +550,7 @@ def context(
 
     # Holes: spot under the drill (no chamfer at the mouth; the tap's start
     # is the drill's), then the #43 pecked with full retracts until its full
-    # diameter is past the front face, into the air beside the stacks.
+    # diameter is past the front face, into the air beside the parallels.
     spot_rpm, spot_feed = _setting(plan, shop, "lock spot")
     drill_rpm, drill_feed = _setting(plan, shop, "lock drill")
     if not math.isclose(
@@ -572,7 +573,7 @@ def context(
     tip = -(p["drill_past_mm"] + _point(d43))
     _agree(plan, "drill_tip_height_mm", tip)
 
-    # Vise: lying on the stacked risers, centred on the jaws.
+    # Vise: lying on the 1-1/2 in parallels, centred on the jaws.
     grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "lying_grip_mm", grip)
     jaw_w = p["vise_jaw_width_mm"]
@@ -580,7 +581,7 @@ def context(
     t = p["parallel_thickness_mm"]
     # The tap stack's ceiling (the tap guide's reach out of its collet plus
     # the tap's in its wrench): spindle-to-table maximum less the tool-change
-    # clearance, the vise bed, the stacks, the deepest rail the band allows
+    # clearance, the vise bed, the parallels, the deepest rail the band allows
     # and the collet's gauge, rounded down to .01 in.
     machine = shop["machines"]["pm-30mv"]
     stack = (
@@ -645,7 +646,7 @@ def context(
         holes.append([_r(x), _r(y)])
     if not all(0 < x < length and -height < y < 0 for x, y in holes):
         raise ValueError(f"lock holes {holes} are not on the rail in the pd-platen-bottom-guide-05-ends-drill frame")
-    # Both stacks against the fixed jaw (the underside): every hole and the
+    # Both parallels against the fixed jaw (the underside): every hole and the
     # tap through it (its basic major diameter, #N: .060 + .013 N in) exit
     # clear of them and of the moving jaw.
     major = max(
@@ -655,7 +656,7 @@ def context(
     for x, y in holes:
         if not (-height < y - major / 2 and y + major / 2 < -2 * t):
             raise ValueError(
-                f"the lock hole at Y {y} reaches the stacks against the fixed jaw ({2 * t} wide)"
+                f"the lock hole at Y {y} reaches the parallels against the fixed jaw ({2 * t} wide)"
             )
 
     em_tool = {
@@ -832,10 +833,10 @@ def context(
             "at": xy,
         }
 
-    # Keep-outs: the jaws beside the gripped span, from the stacks' top to
-    # the jaw tops, centred on the finished rail; in pd-platen-bottom-guide-05-ends-drill both stacks under
+    # Keep-outs: the jaws beside the gripped span, from the parallels' top to
+    # the jaw tops, centred on the finished rail; in pd-platen-bottom-guide-05-ends-drill both parallels under
     # the underside's edge against the fixed jaw. Where Z0 is a skimmed face
-    # (pd-platen-bottom-guide-01-underside, pd-platen-bottom-guide-03-front) the stacks' top is the thinnest bar's seat below it.
+    # (pd-platen-bottom-guide-01-underside, pd-platen-bottom-guide-03-front) the parallels' top is the thinnest bar's seat below it.
     mid = length / 2
     span = (mid - jaw_w / 2, mid + jaw_w / 2)
 
@@ -851,15 +852,15 @@ def context(
         "front_face": jaws(grip - (section_min - front_skim), height),
         "rear_face": jaws(grip, height),
     }
-    stacks = [
+    parallels = [
         _box(
-            "stacks at the fixed jaw",
+            "parallels at the fixed jaw",
             (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2),
             (-2 * t, 0.0),
             0.0,
         )
     ]
-    pb05_keep = jaws(grip, height) + stacks
+    pb05_keep = jaws(grip, height) + parallels
 
     tn = numbers
     expect: list[list[Any]] = []

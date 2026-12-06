@@ -46,7 +46,7 @@
   <line class="centre-line" x1="580.0" y1="120.0" x2="580.0" y2="303.6"/>
   <text class="label" x="716.4" y="319.6" text-anchor="middle">fixed jaw</text>
   <text class="label" x="443.6" y="319.6" text-anchor="middle">moving jaw</text>
-  <text class="label" x="580.0" y="341.6" text-anchor="middle">two 1-1/2 in stacks side by side at each jaw</text>
+  <text class="label" x="580.0" y="341.6" text-anchor="middle">1-1/2 in parallel + 9/16 on 15/16 at each jaw</text>
   <line class="leader" x1="514.0" y1="327.6" x2="467.6" y2="291.6"/>
   <circle class="leader-dot" cx="467.6" cy="291.6" r="2"/>
   <line class="datum" x1="404.8" y1="240.0" x2="430.4" y2="240.0"/>

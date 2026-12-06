@@ -28,14 +28,14 @@
 # bore axis (.2756 +/-.0015) is read with a named tool.
 # Route:
 # - Setup 1, PM-30MV, vise, each wheel in turn: the wheel lies hub up on a
-#   1-1/2 in stack of parallels against each jaw, two stacks side by side
-#   (1/2 on 1 in and 9/16 on 15/16 in, one parallel of each pair at each
-#   jaw): 1/4 in wide, so a gap pin (5/32 in O1 drill rod, 1/2 in long,
-#   shop-made: fixtures.pd-transgear-removable-gap-pins) stands wholly on
-#   each stack in the tooth gap facing that jaw, and the plate's flat face
-#   bears on each stack inside the teeth' side chamfers (3.45 mm on T12,
-#   the least). The jaws close on the two pins: 6.85 mm (.270) of jaw over
-#   the stacks grips each pin, over the shop's 6 mm floor and 54% of its
+#   1-1/2 in riser against each jaw, two side by side (a 1-1/2 in parallel
+#   of the 6 in set and the 4 in set's 9/16 on 15/16 in, one parallel of
+#   each pair at each jaw): 1/4 in wide, so a gap pin (5/32 in O1 drill rod,
+#   1/2 in long, shop-made: fixtures.pd-transgear-removable-gap-pins) stands
+#   wholly on each jaw's pair in the tooth gap facing that jaw, and the
+#   plate's flat face bears on each pair inside the teeth' side chamfers
+#   (3.45 mm on T12, the least). The jaws close on the two pins: 6.85 mm
+#   (.270) of jaw over the parallels grips each pin, over the shop's 6 mm floor and 54% of its
 #   length. A 5/32 pin bears on both working flanks of its gap and stands
 #   .03 proud of the tooth tips, so the jaws meet the pins alone and the
 #   pins cannot turn in the wheel. Nothing holds the wheel down but the
@@ -46,7 +46,7 @@
 #   at least the clamping force, so at a friction of 0.15 the two pins hold
 #   90 N under a clamp of 300 N, a small fraction of a firm pull on the
 #   handle; a lift on one side presses the other side's plate onto its
-#   stack. The drills push down.
+#   parallels. The drills push down.
 #   Zeros: X0 Y0 first on the hub's outside (3D probe, good to the hub's own
 #   runout: it only keeps the 1/4 in end mill .03 clear of the pins), Z0 the
 #   plate's upper face on a tooth (the hub leaves the ball no room beside it
@@ -64,7 +64,7 @@
 #   two teeth on T12 and T24, with two gaps on T18 (the recipe turns the
 #   drawn pattern to the gap the pins sit in; on T12 it clocks the holes on
 #   by two teeth, still on two teeth, so the #40 passes 5.3 mm, not 0.39 mm,
-#   from the loose stacks under the plate). pd-transgear-removable-07-
+#   from the loose parallels under the plate). pd-transgear-removable-07-
 #   bore-open mills a bore the .406 pin refuses (a drill cutting small) to
 #   Ø.4085.
 # - Setup 2, bench: deburr, read each pin hole's offset over two gauge pins
@@ -134,13 +134,14 @@ blank_z_in = 0.625
 # The PM 6 in vise (shop workholding.vise-pm-6).
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
-# Against each jaw two 1-1/2 in stacks side by side (fixtures.parallels-lms-
-# 6745, 1/8 thick): the 1/2 in parallel on the 1 in, the 9/16 in on the
-# 15/16 in, one parallel of each of those four pairs at each jaw. The jaw
-# tops stand 6.85 mm (.270) over the stacks, the grip on each gap pin (shop
+# Against each jaw two 1-1/2 in risers side by side (fixtures.parallels-lms-
+# 1232 and fixtures.parallels-lms-6745, both 1/8 thick): a 1-1/2 in parallel
+# of the 6 in set, and the 4 in set's 9/16 in on its 15/16 in, one parallel
+# of each pair at each jaw. The jaw
+# tops stand 6.85 mm (.270) over the parallels, the grip on each gap pin (shop
 # limits vise_grip_min_mm 6.0, vise_grip_fraction_min of the pin's 12.7),
-# and 4.05 mm (.159) over the plate's upper face; the stacks are 1/4 wide,
-# so a pin stands wholly on its stack. cam.py checks the grip against the
+# and 4.05 mm (.159) over the plate's upper face; each jaw's pair is 1/4
+# wide, so a pin stands wholly on it. cam.py checks the grip against the
 # shop's limits and recomputes jaw_over_plate_mm.
 parallel_stack_mm = 38.1
 parallel_thickness_mm = 3.175
@@ -230,7 +231,7 @@ bore_runout_allow_mm = 0.254
 bore_helix_pitch_mm = 0.49007
 bore_open_dia_mm = 10.3759
 # Through cuts end this far below the plate's lower face (air between the
-# stacks).
+# parallels).
 through_mm = 0.508
 bore_floor_mm = -3.308
 # The open file's plunge down the drilled bore's air: 2 in/min, authored.
@@ -329,9 +330,9 @@ uses = ["gap-pins", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise. Against each jaw two stacks of parallels side by side, 1/4 wide together, each {{process.parallel_stack_mm:in.3f}} tall: the 1/2 in parallel on the 1 in, and the 9/16 in on the 15/16 in (one of each pair at each jaw). The wheel lies on both stacks, hub up, a tooth gap facing each jaw; a gap pin stands on each stack in that gap, between the wheel and the jaw. Press the wheel down and close the vise on the two pins with a firm pull: the wheel turns until each pin sits in its gap. No stack slides under a finger. The jaw tops stand {{process.pin_grip_mm:in.3dot}} over the stacks, the grip on each pin, and {{process.jaw_over_plate_mm:in.3dot}} over the plate; the pins stand {{process.gap_pin_over_plate_in:.2dot}} over it."
+holding = "The PM 6 in vise. Against each jaw two risers side by side, 1/4 wide together, each {{process.parallel_stack_mm:in.3f}} tall: one of the 1-1/2 in parallels of the 6 in set, and the 4 in set's 9/16 in on its 15/16 in (one of each pair at each jaw). The wheel lies on them, hub up, a tooth gap facing each jaw; a gap pin stands on each jaw's pair in that gap, between the wheel and the jaw. Press the wheel down and close the vise on the two pins with a firm pull: the wheel turns until each pin sits in its gap. No parallel slides under a finger. The jaw tops stand {{process.pin_grip_mm:in.3dot}} over the parallels, the grip on each pin, and {{process.jaw_over_plate_mm:in.3dot}} over the plate; the pins stand {{process.gap_pin_over_plate_in:.2dot}} over it."
 datum = "`G54`. X0 Y0: first the hub's axis (Op 20, for the hub file), then the point midway between the two gap pins, the teeth's axis (Op 60, for the holes file). Z0: the plate's upper face, on a tooth (Op 30). +Y toward the fixed jaw: pin A at the moving jaw, pin B at the fixed jaw. A zero off or the wheel disturbed: seat it again. Hub still on: Ops 20 to 60 again. Hub already milled off: Op 60, then Op 30, then Op 50's Z shift again if it was made."
-diagram = { file = "diagrams/mill.svg", alt = "Op 40, to scale, the 24-tooth wheel drawn. From above: the wheel between the jaws, a gap pin in the tooth gap facing each jaw, the 1/4 in end mill on its first circle round the hub, .03 inside the pins, turning anticlockwise. Seen from +X, cut through the axis: the stacks, the pins standing on them, the plate, the hub cut down in levels to Z0." }
+diagram = { file = "diagrams/mill.svg", alt = "Op 40, to scale, the 24-tooth wheel drawn. From above: the wheel between the jaws, a gap pin in the tooth gap facing each jaw, the 1/4 in end mill on its first circle round the hub, .03 inside the pins, turning anticlockwise. Seen from +X, cut through the axis: the parallels, the pins standing on them, the plate, the hub cut down in levels to Z0." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.t24_over_pins_mm}}", along_jaws_mm = "{{process.gap_pin_dia_mm}}", part_height_mm = 12.7, parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-77.3525, -77.3525], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
 beam = { axis = "y", hold = "between", extent_mm = [-26.0215, 26.0215], supports_mm = [-20.4961, 20.4961], section_mm = { x = 34.9, z = 2.8 } }
@@ -379,7 +380,7 @@ tool = "endmill"
 drilling = "none"
 sizing = "other"
 instruction = "Run the wheel's holes file (`M6 T1`, the 1/4 in end mill; set 2800): the bore milled round about X0 Y0 to Ø{{process.bore_mill_mm:in.4dot}}, 1/64 under the drill: from just over the plate down a helix, {{process.bore_helix_pitch_mm:in.3dot}} a turn, the cutter's centre over the supplied bore, through the plate, then the circle twice at the bottom. The supplied bore runs out to the teeth; the milled one does not, and the 13/32 drill follows it."
-diagram = { file = "diagrams/bore.svg", alt = "Op 70, to scale, the 24-tooth wheel drawn, the hub gone. From above: the 1/4 in end mill on its finish circle inside the bore, turning clockwise about X0 Y0, the supplied bore dashed. Seen from +X, cut through the axis: the cutter through the plate, its end .020 below the plate's lower face, in the air between the stacks." }
+diagram = { file = "diagrams/bore.svg", alt = "Op 70, to scale, the 24-tooth wheel drawn, the hub gone. From above: the 1/4 in end mill on its finish circle inside the bore, turning clockwise about X0 Y0, the supplied bore dashed. Seen from +X, cut through the axis: the cutter through the plate, its end .020 below the plate's lower face, in the air between the parallels." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 milling_cuts = [
   { name = "bore helix", kind = "side", phase = "rough", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = "{{process.bore_helix_pitch_mm}}", radial_woc_mm = 2.03994, stations_mm = [0] },
@@ -391,7 +392,7 @@ tool = "drill-13-32"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Same file, `M6 T2` (13/32 drill, at least {{process.bore_drill_out_min_in:.2dot}} out of the chuck; set 646): the bore drilled through to size at X0 Y0, no peck."
-diagram = { file = "diagrams/bore-drill.svg", alt = "Op 80, to scale, the 24-tooth wheel drawn. From above: the 13/32 drill in the milled bore at X0 Y0. Seen from +X, cut through the axis: the drill through the plate, its lips taking 1/128 a side off the milled bore, its point in the air between the stacks." }
+diagram = { file = "diagrams/bore-drill.svg", alt = "Op 80, to scale, the 24-tooth wheel drawn. From above: the 13/32 drill in the milled bore at X0 Y0. Seen from +X, cut through the axis: the drill through the plate, its lips taking 1/128 a side off the milled bore, its point in the air between the parallels." }
 settings = "pd-removable-drill-13-32-steel"
 hole_depth_mm = 3.308
 peck = "none"
@@ -419,7 +420,7 @@ tool = "drill-40"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.pin_hole_a_dia_band_mm}}" }
 instruction = "Same file, `M6 T4` (#40, {{process.drill_out_min_in:.2dot}}–{{process.drill_out_max_in:.2dot}} out of the chuck: short, so it starts in its spot without bending; set 2369): both pin holes through, no peck. The file ends with the drill raised and the spindle stopped: still clamped, try the bore."
-diagram = { file = "diagrams/drill.svg", alt = "Op 100, to scale, the 24-tooth wheel drawn. From above: the #40 drill in pin hole 1, the two holes in line with two teeth, 7.5° off the line of the gap pins; the drilled bore. Seen from +X, cut through pin hole 1 and the axis: the drill through the plate, its point in the air between the stacks." }
+diagram = { file = "diagrams/drill.svg", alt = "Op 100, to scale, the 24-tooth wheel drawn. From above: the #40 drill in pin hole 1, the two holes in line with two teeth, 7.5° off the line of the gap pins; the drilled bore. Seen from +X, cut through pin hole 1 and the axis: the drill through the plate, its point in the air between the parallels." }
 settings = "pd-removable-drill-40-steel"
 hole_depth_mm = 3.308
 peck = "none"

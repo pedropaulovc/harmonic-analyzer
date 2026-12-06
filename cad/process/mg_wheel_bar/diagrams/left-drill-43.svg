@@ -3,7 +3,8 @@
   <text class="title" x="20" y="20">Setup 3, #43 drill (pecked): section at hanger tap 1, from the RIGHT end (1 in = 100 px)</text>
   <line class="fixture-table" x1="60" y1="400" x2="380" y2="400"/>
   <!-- Section at hanger tap 1 (X .185), from the RIGHT end; tap 2 sits .400
-       further in (X .585), still well clear of the stacks (X 39.7-141.3 mm). -->
+       further in (X .585), over the parallels' length (X 14.3-166.7 mm) but
+       clear of them across the jaws: they stand under edge B. -->
   <path class="hidden" d="M131 223 H191 V400 H131 Z"/>
   <path class="hidden" d="M287.5 223 H347.5 V400 H287.5 Z"/>
   <text class="label" x="137" y="390">moving</text>
@@ -27,7 +28,7 @@
   <text class="label" x="20" y="140">the jaws (outline): tap 1</text>
   <text class="label" x="20" y="156">is out past the left jaw;</text>
   <text class="label" x="20" y="172">tap 2 sits inside the jaws,</text>
-  <text class="label" x="20" y="188">still clear of the stacks</text>
+  <text class="label" x="20" y="188">clear of the parallels at B</text>
   <text class="label" x="356" y="74">#43 drill pecked through both #4-40 tap holes:</text>
   <text class="label" x="356" y="90">full diameter {{process.drill_past_mm:in.3dot}} past F, into the air;</text>
   <text class="label" x="356" y="106">tap 1 at X {{cad.hanger_tap_1_station_in:.3f}}, tap 2 at X {{cad.hanger_tap_2_station_in:.3f}}</text>

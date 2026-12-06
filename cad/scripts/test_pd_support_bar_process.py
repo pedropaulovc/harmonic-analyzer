@@ -226,7 +226,7 @@ def test_no_slot_lap_ramps_deeper_than_the_plan_declares(ctx) -> None:
         ("end_overhang_mm", 40.0, "a_clamp_start_mm"),
         ("pickup_out_mm", 150.0, "top_out_mm"),
         ("z_touch_b_x_mm", -200.0, "z_touch_b_x_mm"),
-        ("parallel_thickness_mm", 12.0, "reaches a stack"),
+        ("parallel_thickness_mm", 12.0, "reaches a parallel"),
         ("half_mill_projection_mm", 12.0, "1/2 in end mill's collet would reach"),
         ("eighth_mill_projection_min_mm", 9.0, "collet would reach"),
         ("eighth_mill_projection_max_mm", 10.0, "projection band is empty"),
@@ -317,7 +317,7 @@ def _seed(ctx: dict, key: str, changes: dict[str, str]) -> dict:
             },
             "bounds",
         ),
-        # The pivot hole drilled over the stack at the fixed jaw.
+        # The pivot hole drilled over the parallel at the fixed jaw.
         ("pivot_drill", {"G0 X-168.060 Y-14.500": "G0 X-100.000 Y-1.500"}, "keep_out"),
         # A slot's half circle turned the other way: climb on the wall.
         (

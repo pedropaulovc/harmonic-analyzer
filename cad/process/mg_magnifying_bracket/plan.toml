@@ -12,7 +12,8 @@
 # the foot's length (F) (mg-magnifying-bracket-01-width); Setup 3 upright on the table, clamped to the angle plate, face the
 # seat and drill the two #37 mounting holes down from it, through the foot
 # into the notch's waste (mg-magnifying-bracket-02-seat); Setup 4 lying on three 1-1/2 in supports
-# (an end stack under each end, a 1-2-3 block and the 1/2 in pair mid-span),
+# (a 1-1/2 in parallel under each end, a 1-2-3 block and the 1/2 in pair
+# mid-span),
 # gripped across its length (the seat on the fixed jaw, a rod on the sawn
 # end): face H, then mill half the notch's depth between the foot and the
 # neck, open at F, the neck's wall left .020 full (mg-magnifying-bracket-03-notch); Setup 5 H down:
@@ -108,7 +109,7 @@ blank_x_in = 2.25
 blank_y_in = 0.5
 blank_z_in = 4.75
 # Skims (author's choice): the seat .020 off the sawn end; L .035 off the bar
-# face, H to high_level_mm above the stacks (L's skim plus the width), so H
+# face, H to high_level_mm above the parallels (L's skim plus the width), so H
 # takes .027-.037. O is not cut.
 seat_skim_mm = 0.508
 low_skim_mm = 0.889
@@ -140,7 +141,7 @@ face_cutter_dia_mm = 12.7
 face_stepover_max_mm = 5.08
 skim_stepover_max_mm = 6.4
 # The notch: half its depth from H (mg-magnifying-bracket-03-notch, L down: down to notch_split_mm
-# above the stacks), the other half from L once L is faced (mg-magnifying-bracket-04-low, H down:
+# above the parallels), the other half from L once L is faced (mg-magnifying-bracket-04-low, H down:
 # down to notch_through_mm, notch_past_mm through mg-magnifying-bracket-03-notch's floor), so no thin
 # skin is ever cut; each in equal levels no deeper than notch_level_max_mm
 # (.10 in). Each level: one ramp along the first station (beside F) from the
@@ -232,11 +233,11 @@ tap_reach_max_mm = 25.2
 spot_feed_per_min_mm = 45.72
 mount_drill_feed_per_min_mm = 55.88
 tap_drill_feed_per_min_mm = 87.63
-# Holding (shop workholding.vise-pm-6 and fixtures.parallels-lms-6745, 1/8
-# in thick): on edge for F, the vise bed; on edge for the nose, a 1 in
-# parallel against each jaw; lying, the 15/16 in on the 9/16 in pair against
-# each jaw (1.5 in) and a 1-2-3 block with the 1/2 in pair on edge under the
-# middle; on edge for the neck, the 1 in + 1/2 in stacks; upright, the table and the angle plate.
+# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-6745 and
+# fixtures.parallels-lms-1232, both 1/8 in thick): on edge for F, the vise
+# bed; on edge for the nose, a 1 in parallel against each jaw; lying, the 6 in
+# set's 1-1/2 in parallels, one against the fixed jaw and one under the sawn
+# end, and a 1-2-3 block with the 1/2 in pair on edge under the middle; on edge for the neck, the 1 in + 1/2 in stacks; upright, the table and the angle plate.
 parallel_height_mm = 25.4
 riser_height_mm = 38.1
 parallel_thickness_mm = 3.175
@@ -252,7 +253,8 @@ vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 angle_plate_height_mm = 101.6
 upper_clamp_below_plate_top_in = 0.25
 seat_above_plate_in = 0.8
-# Grips: jaw height less the parallels (on edge) or the stacks (lying).
+# Grips: jaw height less the 1 in parallels (on edge) or the 1.5 in risers
+# (lying, and on edge for the neck).
 upright_grip_mm = 19.5453
 lying_grip_mm = 6.8453
 # Centred on the jaws: the ends (jaw width − the length along the jaws)/2 in
@@ -548,8 +550,8 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Three supports lying along the jaws, each 1-1/2 in tall: a 15/16 in parallel on a 9/16 in against the FIXED jaw; the same stack under the blank's sawn end, its outer face flush with that end; under the middle, a 1-2-3 block lying flat with the 1/2 in pair on edge on it. The blank on them ACROSS the jaws, L down, the seat against the FIXED jaw, O to the LEFT, centred; the shop's {{process.rod_dia_mm:in.3dot}} vise rod (6 in of 1/8 O1 drill rod) lying along the moving jaw, between it and the sawn end. The jaws grip the lower {{process.lying_grip_mm:in.3dot}} of the ends."
-datum = "Program mg-magnifying-bracket-03-notch. `G54`: X0 O (the blank's LEFT side), +X toward F; Y0 the fixed jaw's face (the seat), +Y toward it; Z0 the stacks' top (L). The foot's underside at Y −{{cad.foot_underside_thickness_mm:in.4dot}}; the notch from {{process.neck_stock_mm:in.3dot}} past the neck to F, down to Z {{process.notch_split_mm:in.4dot}}."
+holding = "Three supports lying along the jaws, each 1-1/2 in tall: the 1-1/2 in parallels of the 6 in set, one against the FIXED jaw, the other under the blank's sawn end, its outer face flush with that end; under the middle, a 1-2-3 block lying flat with the 4 in set's 1/2 in pair on edge on it. The blank on them ACROSS the jaws, L down, the seat against the FIXED jaw, O to the LEFT, centred; the shop's {{process.rod_dia_mm:in.3dot}} vise rod (6 in of 1/8 O1 drill rod) lying along the moving jaw, between it and the sawn end. The jaws grip the lower {{process.lying_grip_mm:in.3dot}} of the ends."
+datum = "Program mg-magnifying-bracket-03-notch. `G54`: X0 O (the blank's LEFT side), +X toward F; Y0 the fixed jaw's face (the seat), +Y toward it; Z0 the parallels' top (L). The foot's underside at Y −{{cad.foot_underside_thickness_mm:in.4dot}}; the notch from {{process.neck_stock_mm:in.3dot}} past the neck to F, down to Z {{process.notch_split_mm:in.4dot}}."
 diagram = { file = "diagrams/notch.svg", alt = "From above: the blank lying across the jaws on three 1-1/2 in supports, L down, the seat against the fixed jaw and the 1/8 in vise rod along the moving jaw at the sawn end; the 1/2 in end mill, to scale, on a pass facing H; the notch it then mills between the foot and the neck, open at F. A section through the notch at that pass: the end mill on H, the notch half the part's width deep." }
 envelope = { x_span_mm = ["{{cad.outer_face_length_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.notch_split_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_length_max_mm}}", along_jaws_mm = "{{cad.outer_face_length_mm}}", part_height_mm = "{{process.bar_thickness_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_width_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "sawn", moving_jaw_contact = "rod" }
@@ -563,8 +565,8 @@ instruction = "`G54` X0 O, Y0 the fixed jaw's face (the seat): 3D probe."
 instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, its ball .10 below the jaw top, `G10 L20 P1 Y-.0549`; on O (the blank's LEFT side) toward +X, its ball .10 below the blank's top, `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
-instruction = "`G54` Z0: the stacks' top, touched with the 3D probe on the fixed-jaw stack left of the blank."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X-.5000 Y-.0900`, the ball left of the blank over the fixed-jaw stack: `G10 L20 P1 Z0`."
+instruction = "`G54` Z0: the parallels' top, touched with the 3D probe on the fixed-jaw parallel left of the blank."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X-.5000 Y-.0900`, the ball left of the blank over the fixed-jaw parallel: `G10 L20 P1 Z0`."
 
 # Not chatter-tested (#3428): H's face .200 wide and the notch's .180
 # steps at .074 deep are wider than tested at those depths, and the notch's
@@ -597,14 +599,14 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, the blank turned over: H DOWN on the three supports (the middle one under the neck); the seat against the FIXED jaw, the vise rod along the moving jaw at the sawn end, at mid-height; O to the RIGHT, centred. L, up, still the bar's face."
-datum = "Program mg-magnifying-bracket-04-low. `G54`: X0 O (the blank's RIGHT side), the part to −X; Y0 the fixed jaw's face (the seat); Z0 the stacks' top (H)."
+datum = "Program mg-magnifying-bracket-04-low. `G54`: X0 O (the blank's RIGHT side), the part to −X; Y0 the fixed jaw's face (the seat); Z0 the parallels' top (H)."
 diagram = { file = "diagrams/low.svg", alt = "From above: the blank across the jaws on the same three supports, H down, O to the right, the seat at the fixed jaw, the 1/8 in vise rod along the moving jaw at the sawn end; the 1/2 in end mill, to scale, on a pass facing L. A section through the notch at that pass: the end mill on L, mg-magnifying-bracket-03-notch's half-notch underneath, the notch's other half milled through to it." }
 envelope = { x_span_mm = ["{{cad.outer_face_length_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.high_level_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.notch_through_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_length_max_mm}}", along_jaws_mm = "{{cad.outer_face_length_mm}}", part_height_mm = "{{process.high_level_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_width_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "sawn", moving_jaw_contact = "rod" }
 beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_length_max_mm}}"], supports_mm = [0, "{{process.blank_length_min_mm}}"], section_mm = { x = 13.0, z = "{{cad.high_side_width_mm}}" } }
 
 [[setups.operations]]
-instruction = "3D probe: on the fixed jaw's face beside the blank toward +Y, its ball .10 below the jaw top, `G10 L20 P1 Y-.0549`; on O (now the RIGHT side) toward −X, its ball .10 below the blank's top, `G10 L20 P1 X.0549`. Raise Z clear of the work; MDI `G0 X.5000 Y-.0900`, the ball right of O over the fixed-jaw stack: `G10 L20 P1 Z0`."
+instruction = "3D probe: on the fixed jaw's face beside the blank toward +Y, its ball .10 below the jaw top, `G10 L20 P1 Y-.0549`; on O (now the RIGHT side) toward −X, its ball .10 below the blank's top, `G10 L20 P1 X.0549`. Raise Z clear of the work; MDI `G0 X.5000 Y-.0900`, the ball right of O over the fixed-jaw parallel: `G10 L20 P1 Z0`."
 
 # Not chatter-tested (#3428): as mg-magnifying-bracket-03-notch's. Owner, Pedro, 2026-11-22: "same log
 # new dechatter issues to try full radial depth but shallow axial".
