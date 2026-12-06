@@ -154,15 +154,15 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
         "CHECK: EACH READS .0005 TOTAL OR LESS",
         f"IF STEP {spec.RUNOUT_CHECK_STEP} FAILS, ADD A LAYER OF ALUMINIUM FOIL UNDER THE "
         "JAW AT THE HIGH READING",
-        f"FOR AN {spec.SHOWN_BLANK.number} BLANK, GO TO STEP {spec.LOCK_STEP}",
         f"UNTIL ITEM {a}'S FLAT FACES THE CUTTER.",
+        "LOCK THE DIVIDING HEAD'S SPINDLE",
+        f"FOR AN {spec.SHOWN_BLANK.number} BLANK, GO TO STEP {spec.MOUNT_STEP}",
         "ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON THE FLAT .125 ABOVE ITS "
         "MIDDLE",
         "MOVE THE INDICATOR .250 DOWN THE FLAT BY Z ONLY",
         f"CHECK: THE INDICATOR READS ZERO WITHIN "
         f"{arbor.inch_text(spec.FLAT_SWEEP_READING, 4)}",
         f"IF STEP {spec.CHECK_STEP} FAILS",
-        "LOCK THE DIVIDING HEAD'S SPINDLE",
         "SLIDE THE BLANK ONTO",
         "COLLAR (SETUP TABLE)",
         f"TIGHTEN ITEM {n} AGAINST THE COLLAR TO {spec.NUT_TORQUE_IN_LB} IN-LB, DRY",
@@ -172,8 +172,8 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
         f"BLANK, CHECK: THE READING IS ZERO WITHIN "
         f"{arbor.inch_text(spec.FLAT_SWEEP_READING, 4)}",
         f"IF STEP {spec.RECHECK_STEP} FAILS, UNDO STEPS {spec.RECHECK_STEP - 3} TO "
-        f"{spec.LOCK_STEP} AND REPEAT FROM STEP {spec.ZERO_STEP}.",
-        "UNLOCK THE DIVIDING HEAD'S SPINDLE",
+        f"{spec.MOUNT_STEP} AND REPEAT FROM STEP {spec.ZERO_STEP}.",
+        f"{spec.RECHECK_STEP + 2}. UNLOCK THE DIVIDING HEAD'S SPINDLE",
         "FIRST INDEX (SETUP TABLE)",
     ]
     positions = [
@@ -190,17 +190,20 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
     assert "ZERO A TEST INDICATOR" in flat[spec.ZERO_STEP - 1]
     assert flat[spec.CHECK_STEP - 1].startswith(f"{spec.CHECK_STEP}. CHECK:")
     assert flat[spec.CHECK_STEP].endswith(
-        f"REPEAT FROM STEP {spec.RUNOUT_CHECK_STEP - 1}."
+        f"UNLOCK THE DIVIDING HEAD'S SPINDLE AND REPEAT FROM STEP {spec.GRIP_STEP}."
     )
+    assert flat[spec.GRIP_STEP - 1].startswith(f"{spec.GRIP_STEP}. GRIP ITEM")
     # #4148: the level is set in the chuck's jaws, never by the dividing head,
-    # whose index pin stays in a hole for the first index to start from.
+    # whose index pin stays in a hole for the first index to start from; the
+    # spindle is locked from the whole-hole turn until the blank is on.
     assert "IN ITS JAWS" in flat[spec.CHECK_STEP]
-    assert "BY WHOLE HOLES" in flat[spec.CHECK_STEP - 4]
+    assert "BY WHOLE HOLES" in flat[spec.LOCK_STEP - 2]
     assert f"{spec.RECHECK_STEP}. FOR AN {spec.CONE_NUMBER} BLANK, CHECK:" in (
         flat[spec.RECHECK_STEP - 1]
     )
     assert flat[spec.RECHECK_STEP].endswith(f"REPEAT FROM STEP {spec.ZERO_STEP}.")
-    # The 64T (not clocked) skips the key's level to the spindle lock; the
+    assert "SLIDE THE BLANK ONTO" in flat[spec.MOUNT_STEP - 1]
+    # The 64T (not clocked) goes from the spindle lock to the blank; the
     # runout's remedy repeats its own reading.
     assert (
         flat[spec.LOCK_STEP - 1]
@@ -266,6 +269,7 @@ def _run_clock_steps(start_error_deg: float, nut_slip_deg: float = 0.0) -> tuple
         if step.startswith("TURN THE DIVIDING HEAD BY WHOLE HOLES") and step.endswith(
             f"UNTIL ITEM {a}'S FLAT FACES THE CUTTER."
         ):
+            assert not locked
             # Whole holes bring the flat round once; back here after a jaw
             # turn and the runout re-read it already faces the cutter.
             if math.isnan(flat_deg):
@@ -282,9 +286,12 @@ def _run_clock_steps(start_error_deg: float, nut_slip_deg: float = 0.0) -> tuple
         elif step.startswith("CHECK: THE INDICATOR READS ZERO"):
             passed = abs(reading) <= spec.FLAT_SWEEP_READING
         elif step.startswith(f"IF STEP {spec.CHECK_STEP} FAILS") and not passed:
-            assert not locked
+            # The jaws are slackened with the spindle locked; the remedy
+            # unlocks it and goes back to the grip.
+            assert locked
             flat_deg = _turn_until(zero + reading / 2.0, flat_deg, height)
-            index = spec.RUNOUT_CHECK_STEP - 2
+            locked = False
+            index = spec.GRIP_STEP - 1
         elif step.startswith(f"TIGHTEN ITEM {spec.BOM_ITEMS[spec.NUT]}"):
             if not slipped:
                 flat_deg += nut_slip_deg
@@ -300,10 +307,10 @@ def _run_clock_steps(start_error_deg: float, nut_slip_deg: float = 0.0) -> tuple
         elif step.startswith(f"FOR AN {spec.CONE_NUMBER} BLANK, CHECK: THE READING IS ZERO"):
             passed = abs(reading) <= spec.FLAT_SWEEP_READING
         elif step.startswith(f"IF STEP {spec.RECHECK_STEP} FAILS") and not passed:
-            # Undo back through the spindle lock: the blank, collar and nut
-            # come off and the head turns free again.
-            assert f"UNDO STEPS {spec.RECHECK_STEP - 3} TO {spec.LOCK_STEP}" in step
-            locked = False
+            # Undo the blank, collar and nut; the spindle stays locked while
+            # the flat is levelled again.
+            assert f"UNDO STEPS {spec.RECHECK_STEP - 3} TO {spec.MOUNT_STEP}" in step
+            assert locked
             index = spec.ZERO_STEP - 1
         elif step == "LOCK THE DIVIDING HEAD'S SPINDLE.":
             locked = True
