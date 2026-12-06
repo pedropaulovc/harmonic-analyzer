@@ -965,7 +965,7 @@ ROCKER_COLUMNS = (
 # Each check with the remedy block that follows it prints in one column.
 ROCKER_BLOCKS = (
     ("rod-arms-swing", *steps.ROD_PIN_REMEDY),
-    ("end-hubs-clear", *steps.LEFT_HUB_REMEDY, *steps.RIGHT_HUB_REMEDY),
+    ("end-hubs-clear", *steps.END_HUB_REMEDY),
     ("straps-shake-in-forks", *steps.STRAP_SHAKE_REMEDY),
 )
 
@@ -1191,19 +1191,35 @@ def _fitup_text() -> dict[str, str]:
             f"PASSES BETWEEN EACH END {arm} HUB, HELD AS AT STEP "
             f"{n('end-arms-pushed-to-ears')}, AND ITS {bracket} EAR ({detail})."
         ),
-        # Each end its own remedy block (rule 22: one action a step), both
-        # back to the bare shaft; the block opens with its condition and every
-        # later step carries the block's prefix, so none reads as main flow.
+        # One remedy block (rule 22: one action a step) back to the bare
+        # shaft; it opens with its condition and every later step carries the
+        # prefix of the hub or case it serves, so none reads as main flow.
         # Drawn out of the hubs, the shaft lets the arms drop and hang on
         # their rods by themselves. The left bracket was set and screwed at
         # MHA-DT-00 (its Ø.180 foot hole gives the #8 screw room to shift), so
         # it is reset by that sheet's set, screw and recheck sub-steps; the
         # right bracket, re-spanned off it, follows.
-        "left-hub-shaft-drawn-back": (
-            f"LEFT HUB, IF THE LEAF DID NOT PASS THERE: DRAW {shaft} BACK AS AT "
+        "hub-shaft-drawn-back": (
+            f"IF THE LEAF DID NOT PASS AT AN END HUB: DRAW {shaft} BACK AS AT "
             f"STEP {n('shaft-drawn-back')}."
         ),
-        "left-hub-clamp-eased": f"LEFT HUB: EASE THE CLAMP ON THE RIGHT {bracket}.",
+        "hub-clamp-eased": f"HUB FAILED: EASE THE CLAMP ON THE RIGHT {bracket}.",
+        # The loop's exit (owner option (a), auto-selected 2026-12-06 after
+        # the owner's timeout, open to reversal): with the bracket set within
+        # its band the stack clears the leaf unless the end arm's hub or its
+        # rod is out of band (rocker_bank_layout.END_CLEARANCE_MIN), so a hub
+        # that fails again after this remedy checks both, replaces the one out
+        # of band and pins the new part to its mate as the bench pins every
+        # pair.
+        "hub-repeat-parts-checked": (
+            f"REPEAT FAILURE: CHECK THAT END {arm} HUB LENGTH AND ITS {rod} "
+            "AGAINST THEIR DRAWINGS."
+        ),
+        "hub-repeat-part-replaced": "REPEAT FAILURE: REPLACE THE ONE OUT OF BAND.",
+        "hub-repeat-part-pinned": (
+            "REPEAT FAILURE: PIN THE NEW PART TO ITS MATE AS AT STEPS "
+            f"{n(steps.RODS_PINNED_KEY)} TO {n('rod-arms-swing')}."
+        ),
         "left-hub-hold-down-loosened": f"LEFT HUB: LOOSEN THE LEFT {hold_down}.",
         "left-hub-bracket-reset": (
             f"LEFT HUB: RESET THE LEFT {bracket} PER {steps.NORTH_BRACKET_SET_REF}B."
@@ -1215,14 +1231,6 @@ def _fitup_text() -> dict[str, str]:
         "left-hub-bracket-rechecked": (
             f"LEFT HUB: RECHECK PER {steps.NORTH_BRACKET_SET_REF}F."
         ),
-        "left-hub-return": (
-            f"LEFT HUB: RETURN TO STEP {n('bare-shaft-through-ears')}."
-        ),
-        "right-hub-shaft-drawn-back": (
-            f"RIGHT HUB, IF THE LEAF DID NOT PASS THERE: DRAW {shaft} BACK AS AT "
-            f"STEP {n('shaft-drawn-back')}."
-        ),
-        "right-hub-clamp-eased": f"RIGHT HUB: EASE THE CLAMP ON THE RIGHT {bracket}.",
         # A right hub that fails sits too near its ear: the re-set moves the
         # right ear outward, to the span's upper limit as view D prints it.
         # One action a step (rule 22): the span's new setting, then the return.
@@ -1230,9 +1238,7 @@ def _fitup_text() -> dict[str, str]:
             f"RIGHT HUB: AT STEP {n('south-bracket-span-set')}, SET THE EAR SPAN TO "
             f"ITS UPPER LIMIT, {notes.EAR_SPAN_UPPER_TEXT}."
         ),
-        "right-hub-return": (
-            f"RIGHT HUB: RETURN TO STEP {n('bare-shaft-through-ears')}."
-        ),
+        "hub-return": f"HUB FAILED: RETURN TO STEP {n('bare-shaft-through-ears')}.",
         "south-foot-transferred": (
             f"STILL CLAMPED, TRANSFER-DRILL THE RIGHT {bracket} FOOT HOLE INTO "
             f"THE {support} RAIL."

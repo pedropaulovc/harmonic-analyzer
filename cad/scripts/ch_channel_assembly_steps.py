@@ -63,26 +63,32 @@ HA_ANCHORS_SET_REF = "MHA-HA-00 STEP 5"
 # arms are threaded on, each end arm is pushed toward its ear as far as its
 # rod lets it (a floating arm would slide away from the leaf) and the end
 # hubs are checked clear of the ears (machinist review, PR #1605: a failed
-# check re-sets a bracket that can still move). Each end has its own remedy
-# block, one action a step (rule 22): the left bracket, set and screwed at
-# MHA-DT-00, is reset per its own sub-steps; both blocks return to the bare
-# shaft. The foot hole is transferred and the bracket screwed down only once
-# that check has passed. The arms are checked to slide freely with their
-# rods once the shaft is held.
-LEFT_HUB_REMEDY: tuple[str, ...] = (
-    "left-hub-shaft-drawn-back",
-    "left-hub-clamp-eased",
+# check re-sets a bracket that can still move). The remedy is one block, one
+# action a step (rule 22), opened by its condition, every later step carrying
+# the prefix of the hub or case it serves: the shaft drawn back and the clamp
+# eased for either hub; the left bracket, set and screwed at MHA-DT-00, reset
+# per its own sub-steps; the right ear moved out to the span's upper limit;
+# and back to the bare shaft. A hub that fails again after its remedy is the
+# loop's exit (R2027x warm-up machinist review, 2 of 3: the loops had no
+# exit; owner option (a), auto-selected 2026-12-06 after the owner's timeout
+# and open to reversal): with the bracket set within its band the stack
+# (rocker_bank_layout.END_CLEARANCE_MIN) clears the leaf unless the end arm's
+# hub or its rod is out of band, so those two are checked, the one out of band
+# replaced and the new part pinned to its mate. The foot hole is transferred
+# and the bracket screwed down only once that check has passed. The arms are
+# checked to slide freely with their rods once the shaft is held.
+END_HUB_REMEDY: tuple[str, ...] = (
+    "hub-shaft-drawn-back",
+    "hub-clamp-eased",
+    "hub-repeat-parts-checked",
+    "hub-repeat-part-replaced",
+    "hub-repeat-part-pinned",
     "left-hub-hold-down-loosened",
     "left-hub-bracket-reset",
     "left-hub-hold-down-tightened",
     "left-hub-bracket-rechecked",
-    "left-hub-return",
-)
-RIGHT_HUB_REMEDY: tuple[str, ...] = (
-    "right-hub-shaft-drawn-back",
-    "right-hub-clamp-eased",
     "right-hub-span-to-upper-limit",
-    "right-hub-return",
+    "hub-return",
 )
 # A pin that slid in by hand rejects its rod or bar (owner ruling 2026-11-28:
 # drawing note 1's press fit holds; the 2026-11-24 SLIP-and-bond route is
@@ -126,8 +132,7 @@ ROCKER_SEQUENCE: tuple[str, ...] = (
     "rocker-hubs-threaded",
     "end-arms-pushed-to-ears",
     "end-hubs-clear",
-    *LEFT_HUB_REMEDY,
-    *RIGHT_HUB_REMEDY,
+    *END_HUB_REMEDY,
     "south-foot-transferred",
     "south-foot-tapped",
     "south-bracket-screwed",

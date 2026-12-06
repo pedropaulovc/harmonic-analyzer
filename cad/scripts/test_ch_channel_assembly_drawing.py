@@ -223,8 +223,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         assert len(drawing._wrapped_step(key, drawing.FITUP_TEXT[key])) <= 6
     returns = {
         "rod-pin-return": steps.RODS_PINNED_KEY,
-        "left-hub-return": "bare-shaft-through-ears",
-        "right-hub-return": "bare-shaft-through-ears",
+        "hub-return": "bare-shaft-through-ears",
         "bar-pin-return": "bars-straight",
         "bar-straightened-return": "bars-straight",
         "strap-set-return": "straps-shake-in-forks",
@@ -235,31 +234,52 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         assert re.search(rf"RETURN TO STEP {steps.step_number(target)}\b", body), key
         # The return is the whole step: nothing but its block prefix before it.
         assert re.fullmatch(
-            r"((LEFT|RIGHT) HUB: |PIN PUSHED OUT: )?RETURN TO STEP .*", body
+            r"(HUB FAILED: |PIN PUSHED OUT: )?RETURN TO STEP .*",
+            body,
         ), key
     for key in steps.SEQUENCE:
         assert ("RETURN TO STEP" in _step_body(key)) == (key in returns), key
     # Each remedy block is consecutive, in order, right after its check.
     for check, block in (
         ("rod-arms-swing", steps.ROD_PIN_REMEDY),
-        ("end-hubs-clear", steps.LEFT_HUB_REMEDY + steps.RIGHT_HUB_REMEDY),
+        ("end-hubs-clear", steps.END_HUB_REMEDY),
         ("bars-straight", ("bar-straightened", "bar-straightened-return")),
         ("bars-swing", steps.BAR_PIN_REMEDY),
         ("straps-shake-in-forks", steps.STRAP_SHAKE_REMEDY),
     ):
         first = steps.SEQUENCE.index(check) + 1
         assert steps.SEQUENCE[first : first + len(block)] == block, check
-    # Each hub block opens with its condition; every later step of the block
-    # carries the block's prefix, so none reads as part of the main flow.
-    for side, block in (
-        ("LEFT", steps.LEFT_HUB_REMEDY),
-        ("RIGHT", steps.RIGHT_HUB_REMEDY),
-    ):
-        assert _step_body(block[0]).startswith(
-            f"{side} HUB, IF THE LEAF DID NOT PASS THERE: "
-        )
-        for key in block[1:]:
-            assert _step_body(key).startswith(f"{side} HUB: "), key
+    # The hub block opens with its condition; every later step carries the
+    # prefix of the hub or case it serves, so none reads as part of the main
+    # flow. A hub that fails again after its remedy is the loop's exit
+    # (R2027x warm-up machinist review, 2 of 3: the loops had no exit; owner
+    # option (a), auto-selected 2026-12-06): it checks the end arm's hub and
+    # its rod, the stack's only parts that can close the end air once the
+    # bracket is set within its band.
+    block = steps.END_HUB_REMEDY
+    assert _step_body(block[0]).startswith("IF THE LEAF DID NOT PASS AT AN END HUB: ")
+    prefixes = {
+        "hub-": "HUB FAILED: ",
+        "hub-repeat-": "REPEAT FAILURE: ",
+        "left-hub-": "LEFT HUB: ",
+        "right-hub-": "RIGHT HUB: ",
+    }
+    for key in block[1:]:
+        stem = max((p for p in prefixes if key.startswith(p)), key=len)
+        assert _step_body(key).startswith(prefixes[stem]), key
+    repeat = [key for key in block if key.startswith("hub-repeat-")]
+    assert block[block.index(repeat[0]) : block.index(repeat[-1]) + 1] == tuple(repeat)
+    assert block.index("hub-clamp-eased") < block.index(repeat[0])
+    assert block.index(repeat[-1]) < block.index("left-hub-hold-down-loosened")
+    arm, rod = drawing.item("ch-rocker-arm"), drawing.item(drawing.explode.ROD)
+    assert _step_body("hub-repeat-parts-checked") == (
+        f"REPEAT FAILURE: CHECK THAT END {arm} HUB LENGTH AND ITS {rod} AGAINST "
+        "THEIR DRAWINGS."
+    )
+    assert _step_body("hub-repeat-part-pinned").endswith(
+        f"AS AT STEPS {steps.step_number(steps.RODS_PINNED_KEY)} TO "
+        f"{steps.step_number('rod-arms-swing')}."
+    )
     # Each pin block opens with its condition; every later step carries "PIN
     # PUSHED OUT:" (#3601 independent read: an unprefixed step read as main
     # flow). Owner ruling 2026-11-28: a pin that slid in by hand rejects its
@@ -282,8 +302,8 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         f"RIGHT HUB: AT STEP {steps.step_number('south-bracket-span-set')}, SET "
         "THE EAR SPAN TO ITS UPPER LIMIT, 6.099."
     )
-    assert _step_body("right-hub-return") == (
-        f"RIGHT HUB: RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
+    assert _step_body("hub-return") == (
+        f"HUB FAILED: RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
     )
     assert ";" not in drawing.FITUP_STEPS
 
@@ -420,11 +440,10 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     assert "SCREW THE MHA-CH-08 DOWN" in dt_steps[f"{number}E"]
     assert "RECHECK" in dt_steps[f"{number}F"]
     drawn = f"DRAW {shaft} BACK AS AT STEP {steps.step_number('shaft-drawn-back')}."
-    for side in ("left", "right"):
-        assert _step_body(f"{side}-hub-shaft-drawn-back").endswith(drawn)
-        assert _step_body(f"{side}-hub-clamp-eased").endswith(
-            f"EASE THE CLAMP ON THE RIGHT {bracket}."
-        )
+    assert _step_body("hub-shaft-drawn-back").endswith(drawn)
+    assert _step_body("hub-clamp-eased").endswith(
+        f"EASE THE CLAMP ON THE RIGHT {bracket}."
+    )
     assert not re.search(r"SWING [A-Z0-9 ]*DOWN", drawing.FITUP_STEPS)
     follow = _step_body("arms-follow-rods")
     assert arm in follow and drawing.item(drawing.explode.ROD) in follow
@@ -440,8 +459,7 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
         "rocker-hubs-threaded",
         "end-arms-pushed-to-ears",
         "end-hubs-clear",
-        *steps.LEFT_HUB_REMEDY,
-        *steps.RIGHT_HUB_REMEDY,
+        *steps.END_HUB_REMEDY,
         "south-foot-transferred",
         "south-bracket-screwed",
         "south-bracket-held",
