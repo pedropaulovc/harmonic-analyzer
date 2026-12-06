@@ -579,8 +579,8 @@ cite = ["McMaster-Carr packing list, PO 1103PCAMPOS (8227120-01, 11/03/2026), li
 [stock.c260-sheet-063-6x6]
 form = "sheet"
 material = "260 brass, ultra-formable, H02 (half hard)"
-note = "Bought (McMaster-Carr PO 1103PCAMPOS, packing list line 80): 8956K455 ultra-formable 260 brass sheet, 6 x 6 in, .0630 in thick, 1 each. The packing list names MHA-PD-12 pd-guide-lock and MHA-FR-04 (stem cut off on the list); no allocation beyond that is recorded."
+note = "Bought (McMaster-Carr PO 1103PCAMPOS, packing list line 80): 8956K455 ultra-formable 260 brass sheet, 6 x 6 in, .0630 in thick, 1 each. The packing list names MHA-PD-12 pd-guide-lock and MHA-FR-04 (stem cut off on the list). A 1/2 x 1 in offcut is free for the MHA-PN-04 packing strips (owner 2026-12-06)."
 section_mm = [152.4, 1.6002]
 length_mm = 152.4
 status = "on_hand"
-cite = ["McMaster-Carr packing list, PO 1103PCAMPOS (8227120-01, 11/03/2026), line 80: \"Ultra-Formable 260 Brass Sheet, 6\" x 6\", 0.0630\" Thick\", 1 each shipped; Your Part Number MHA-PD-12 pd-guide-lock, MHA-FR-04", "Owner (Pedro) 2026-11-23: \"add 1103PCAMPOS to inventory as all on hand\"", "McMaster-Carr 8956K455 https://www.mcmaster.com/8956K455/ read live 2026-12-02: \"Temper Designation H02\", \"Temper Rating 1/2 Hard\", \"Specifications Met ASTM B36\", \"Thickness Tolerance -0.006\" to 0.006\"\""]
+cite = ["McMaster-Carr packing list, PO 1103PCAMPOS (8227120-01, 11/03/2026), line 80: \"Ultra-Formable 260 Brass Sheet, 6\" x 6\", 0.0630\" Thick\", 1 each shipped; Your Part Number MHA-PD-12 pd-guide-lock, MHA-FR-04", "Owner (Pedro) 2026-11-23: \"add 1103PCAMPOS to inventory as all on hand\"", "Owner (Pedro) 2026-12-06, relayed by Main: a 1/2 x 1 in offcut of this sheet is free for the MHA-PN-04 packing strips (issue #3754 item 7)", "McMaster-Carr 8956K455 https://www.mcmaster.com/8956K455/ read live 2026-12-02: \"Temper Designation H02\", \"Temper Rating 1/2 Hard\", \"Specifications Met ASTM B36\", \"Thickness Tolerance -0.006\" to 0.006\"\""]
