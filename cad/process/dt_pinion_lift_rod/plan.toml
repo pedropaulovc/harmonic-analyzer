@@ -448,7 +448,7 @@ instruction = "A flat at the apex: the pivot is short of the axis: one more swee
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Take the rod out and stand it on the front face against the 1-2-3 block as Op 150. With the height gauge read the crown's apex, then the crown's root: the crease where the crown meets the O.D., the scriber's tip run up the O.D. under the loupe until it leaves it. Write both readings down: Op 300 uses them."
-inspection = "Root (the body) {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} over the front face; apex over the root {{cad.dome_far_form_height_min_in:.4dot}}–{{cad.dome_far_form_height_max_in:.4dot}}: crown R{{cad.dome_far_radius_max_in:.2dot}} on the least bar Ø.2492 to R{{cad.dome_far_radius_min_in:.2dot}} on the greatest Ø.2500. One bar's own window is at most {{process.crown_height_shift_in:.4dot}} narrower, under half the height gauge's .001 graduation."
+inspection = "Root (the body) {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} over the front face; apex over the root {{cad.dome_far_form_height_min_in:.4dot}}–{{cad.dome_far_form_height_max_in:.4dot}} (crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}} on the bar as supplied)."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.body_length_band_mm}}" }, { gauge = "height-gauge", band_mm = ["{{cad.dome_far_form_height_min_mm}}", "{{cad.dome_far_form_height_max_mm}}"] }]
 
 [[setups.operations]]
