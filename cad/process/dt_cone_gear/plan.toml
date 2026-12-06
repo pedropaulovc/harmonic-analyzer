@@ -168,9 +168,10 @@ title = "Cone Gear"
 # feature manifest, MHA-DT-03; this line says which sheet each gear is.
 part = "{{cad.drawing_number}}, one drawing for all 19 gears, a sheet each: each sheet's DWG. NO. is its gear's dash number, {{cad.drawing_number}}-T012 … -T120, which the blank's tag carries"
 revision = "{{cad.revision}}"
-# C67500's condition, H01 (quarter hard): the temper the MHA-DT-37 tip gear's
-# stem analysis takes (tensile yield 45 ksi, Atlas Bronze's C67500 rod table,
-# read 2026-12-06), the same 5/8 in bar (stock.c675-round-5-8).
+# C67500's condition, H01 (quarter hard), is taken from the MHA-DT-37 tip
+# gear's stem analysis (tensile yield 45 ksi: Atlas Bronze's C67500 rod table
+# lists H01 45, O60 30, H02 60 ksi, read 2026-12-06), on the same 5/8 in bar
+# (stock.c675-round-5-8). The vendor listing (Atlas 6750S-5) states no temper.
 material = "C36000 free-cutting brass (T030–T120) and C67500 manganese bronze, H01 (T012, T018, T024), round bar (drawing: {{cad.material_name}})"
 stock = "Qty 1 of each of the 19 gears. The pieces in the table 'Pieces'."
 shop = "../shop"
