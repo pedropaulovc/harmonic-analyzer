@@ -321,16 +321,17 @@ def test_the_gear_hanging_in_the_v_blocks_clears_the_plate() -> None:
     assert P["mandrel_top_min_mm"] == pytest.approx(P["mandrel_top_min_in"] * IN, abs=1e-6)
 
 
-def _walk_chucking_1(slip_in: float) -> list[tuple[str, dict]]:
+def _walk_chucking_1(slip_per_tool_in: float) -> list[tuple[str, dict]]:
     """State walk of Setup 2 (README "State walk for step order"): the slice
     on its sawn rim with nothing behind it, so every tool fed from the
-    tailstock may push it ``slip_in`` back into the jaws. Act each printed op
-    in order on the state and check its preconditions: the bore opened only
-    after the cam face is faced (Z0); the boss and web face cut from a Z0
-    touched again after the last push, and only once the bore is reamed (so
-    the web face is cut square to the bore whatever the push did); a slip past
-    the printed limit scraps the slice before the web face's cut can reach
-    the jaws. Return (op tool, state) per op acted."""
+    tailstock may push it ``slip_per_tool_in`` further back into the jaws.
+    Act each printed op's Work cell in order on the state and check its
+    preconditions: the bore opened only after the cam face is faced (Z0);
+    the boss and web face cut from a Z0 touched again after the last push,
+    and only once the bore is reamed (so the web face is cut square to the
+    bore whatever the push did); the slip read at that touch stops the op,
+    ahead of Z0 and the cut, when it is past the printed limit. Return (op
+    tool, state) per op acted."""
     ops = PLAN["setups"][1]["operations"]
     state = {"faced": False, "slice_back": 0.0, "z0_true": False, "bore": False, "web_face": False, "scrap": False}
     trace = []
@@ -338,17 +339,17 @@ def _walk_chucking_1(slip_in: float) -> list[tuple[str, dict]]:
         tool, text = op.get("tool"), op.get("instruction", "")
         if tool in {"centre", "pilot", "drill", "reamer"}:
             assert state["faced"] and not state["web_face"], tool
-            if state["z0_true"]:
-                state["slice_back"] += slip_in
+            state["slice_back"] += slip_per_tool_in
             state["z0_true"] = False
             state["bore"] = state["bore"] or tool == "reamer"
         elif tool == "ar" and text.startswith("Face the out face"):
             state["faced"] = state["z0_true"] = True
         elif tool == "ar" and "the web face" in text:
             assert state["bore"]
-            assert "touch the AR lightly on the cam face" in text and "set Z0 there" in text
-            if state["slice_back"] > P["slip_max_in"]:
-                assert "−{{process.slip_max_in:.3dot}}" in op["inspection"]
+            touch = text.index("touch the AR lightly on the cam face")
+            gate = text.index("−{{process.slip_max_in:.3dot}}: stop")
+            assert touch < gate < text.index("set Z0 there") < text.index("Turn the boss")
+            if state["slice_back"] > P["slip_max_in"] + 1e-9:
                 state["scrap"] = True
                 trace.append((tool, dict(state)))
                 break
@@ -363,12 +364,13 @@ def test_chucking_1_cuts_the_web_face_after_the_push() -> None:
     the bore before the web face and touches the cam face again, so a push
     that slid the slice back is taken up before the web face is cut. Within
     the limit the walk ends with the web face cut from a true Z0; past it the
-    slice is scrapped, and the limit leaves the jaw fronts clear of the web
-    face's cut."""
-    for slip in (0.0, 0.005, P["slip_max_in"]):
+    op stops before the cut and the slice is scrapped, and the limit leaves
+    the jaw fronts clear of the web face's cut."""
+    pushes = sum(op.get("tool") in {"centre", "pilot", "drill", "reamer"} for op in PLAN["setups"][1]["operations"])
+    for slip in (0.0, 0.001, P["slip_max_in"] / pushes):
         _, end = _walk_chucking_1(slip)[-1]
         assert end["web_face"] and end["z0_true"] and not end["scrap"], slip
-    _, end = _walk_chucking_1(P["slip_max_in"] + 0.005)[-1]
+    _, end = _walk_chucking_1(P["slip_max_in"] / pushes + 0.002)[-1]
     assert end["scrap"] and not end["web_face"]
     jaw_room = P["s1_out_in"] - P["face_allowance_in"] - P["boss_length_in"] - P["slice_taper_max_in"]
     assert jaw_room - P["slip_max_in"] >= 0.015

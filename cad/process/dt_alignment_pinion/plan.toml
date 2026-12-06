@@ -600,7 +600,7 @@ diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the piece be
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe, the drum on its teeth by end B and the steady rest: drill end A"
-uses = ["steady", "file"]
+uses = ["steady", "file", "ar"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw, steady rest"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -632,7 +632,7 @@ feed = "tailstock quill by hand, light pecks"
 cut_diameter_mm = 7.9375
 hole_depth_mm = "{{process.drill_depth_mm}}"
 peck = { step_mm = 6.35, retract = "full" }
-inspection = "The second touch: DRO Z .000 to −.002. Further back: the drum slid back in the jaws by the reading; drill on to {{process.drill_depth_in:.2dot}} plus it, lighter, so the two holes still meet; touch again."
+inspection = "The second touch: DRO Z .000 to −.002. Further back: the drum slid back in the jaws by the reading; drill on to {{process.drill_depth_in:.2dot}} plus it, lighter, so the two holes still meet; touch again: within .002 of the last reading, else drill on by the new difference."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -704,7 +704,7 @@ feed = "tailstock quill by hand, light pecks"
 cut_diameter_mm = 7.9375
 hole_depth_mm = "{{process.drill_depth_mm}}"
 peck = { step_mm = 6.35, retract = "full" }
-inspection = "The touch: DRO Z−<L − {{process.length_aim_in:.2dot}}> to .002 further back. Further back: the drum slid back in the jaws by the difference; drill on to {{process.drill_depth_in:.2dot}} plus it, lighter, so it meets end A's hole; touch again."
+inspection = "The touch: DRO Z−<L − {{process.length_aim_in:.2dot}}> to .002 further back. Further back: the drum slid back in the jaws by the difference; drill on to {{process.drill_depth_in:.2dot}} plus it, lighter, so it meets end A's hole; touch again: within .002 of the last reading, else drill on by the new difference."
 gauge_checks = "other"
 
 [[setups.operations]]

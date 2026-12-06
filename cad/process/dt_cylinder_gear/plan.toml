@@ -664,12 +664,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle running, touch the AR lightly on the cam face and read the DRO Z (the drills' push may have moved the slice back); set Z0 there. Turn the boss from Z0 to Z-{{process.boss_length_in:.3dot}} to Ø{{process.boss_dia_in:.2dot}} ±.01, in passes of .030 a side; face its shoulder at Z-{{process.boss_length_in:.3dot}} from the boss out to the rim: the web face. The tool's point stays inside the slice's rim, clear of the jaws."
+instruction = "Spindle running, touch the AR lightly on the cam face and read the DRO Z (the drills' push may have moved the slice back). Further back than −{{process.slip_max_in:.3dot}}: stop, the jaws would meet the tool at the web face; scrap the slice. Otherwise set Z0 there. Turn the boss from Z0 to Z-{{process.boss_length_in:.3dot}}, Ø{{process.boss_dia_in:.2dot}} ±.01, .030 a side a pass; face its shoulder at Z-{{process.boss_length_in:.3dot}} out to the rim (the web face), the tool's point inside the rim, clear of the jaws."
 diagram = { file = "diagrams/boss.svg", alt = "To scale: the bore reamed; the AR tool facing the web face at Z-.1820 from the Ø1.92 boss out to the rim; the jaws .02 behind it, outside the rim." }
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
-inspection = "Cam face touch .000 to −{{process.slip_max_in:.3dot}}, else scrap (the jaws would meet the tool). Cam face to web face, calipers' depth rod at three places: {{process.boss_length_min_in:.3dot}}–{{process.boss_length_max_in:.3dot}}, an in-process target (the drawing's (.182) is REF). Short: face the web face again; long: Setup 3's rim check decides."
+inspection = "Cam face to web face, calipers' depth rod at three places: {{process.boss_length_min_in:.3dot}}–{{process.boss_length_max_in:.3dot}}, an in-process target (the drawing's (.182) is REF). Short: face the web face again; long: Setup 3's rim check decides."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.boss_length_min_mm}}", "{{process.boss_length_max_mm}}"] }]
 
 [[setups]]

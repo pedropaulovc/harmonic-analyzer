@@ -206,30 +206,40 @@ def test_the_ar_tools_cuts_at_end_a_keep_the_dead_centre() -> None:
         assert room < 0.03, op
 
 
-def _drilled_depth(setup: dict, slip_in: float) -> float:
+def _drilled_depth(setup: dict, slips_in: tuple[float, ...]) -> float:
     """State walk of a drum-drilling setup (README "State walk for step
-    order"): the drum snug on its tips with nothing behind it slides
-    ``slip_in`` back under the 5/16's push while the quill runs to its
-    printed depth; the AR's touch after it reads the slip, and the printed
-    remedy runs the drill on by it. Return how deep the hole goes into the
-    drum from the drilled end."""
+    order"): the drum snug on its tips with nothing behind it slides back
+    under the 5/16's push, ``slips_in[i]`` on the i-th run of the drill (the
+    first to the printed depth, each later one on by the printed remedy).
+    After each run the AR's touch reads the drum's total slide; the remedy
+    drills on by what the reading moved since the last touch, and the check
+    passes once a touch reads within .002 of the last. Return how deep the
+    hole goes into the drum from the drilled end."""
     drill = next(op for op in setup["operations"] if op.get("tool") == "drill")
     assert "light pecks" in drill["instruction"] and "AR tool's point on end" in drill["instruction"]
-    depth = P["drill_depth_in"] - slip_in
-    if slip_in > 0.002:
-        assert "plus it" in drill["inspection"]
-        depth += slip_in
-    return depth
+    check = drill["inspection"]
+    quill, back, last = P["drill_depth_in"], 0.0, 0.0
+    for slip in slips_in:
+        back += slip
+        if back - last <= 0.002:
+            break
+        assert "plus it" in check and "within .002 of the last reading, else drill on by the new difference" in check
+        quill += back - last
+        last = back
+    else:
+        raise AssertionError(f"the drum still sliding after {len(slips_in)} runs")
+    return quill - back
 
 
 def test_the_two_holes_meet_whatever_the_push() -> None:
     """Tailstock thrust (standing page; owner ruling 2026-12-06): Setups 5 and
     6 hold the drum snug on paper with nothing behind it. A slide back under
     the drill would shorten each hole; the touch after each drill and the
-    drill run on by the slip keep the two holes meeting in the longest drum
-    (a slip of .07 at each end with no remedy would leave them apart)."""
+    drill run on by the slip, touched again until it stops moving, keep the
+    two holes meeting in the longest drum (a slip of .07 at each end with no
+    remedy would leave them apart)."""
     s5, s6 = (s for s in PLAN["setups"] if "drum on its teeth" in s["title"])
     longest = F["front_end"]["length"][1] / IN
-    for slip in (0.0, 0.03, 0.07, 0.15):
-        assert _drilled_depth(s5, slip) + _drilled_depth(s6, slip) > longest, slip
+    for slips in ((0.0,), (0.03, 0.0), (0.07, 0.01, 0.001), (0.15, 0.03, 0.005, 0.0)):
+        assert _drilled_depth(s5, slips) + _drilled_depth(s6, slips) > longest, slips
     assert 2 * (P["drill_depth_in"] - 0.07) < longest
