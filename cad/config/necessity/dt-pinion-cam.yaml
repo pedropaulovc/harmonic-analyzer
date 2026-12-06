@@ -4,14 +4,17 @@
 # review only.
 # The eccentric bore is reamed with the owned .2510 reamer and prints no
 # band; the MHA-DT-17 rod sliding in by hand is its acceptance
-# (drawing-guidelines rule 4, form 3; fit audit F19). An F drill (.257-.261) on the .2492-.2500
-# rod leaves up to .0118 (0.30 mm) of diametral clearance, past the 0.10 mm
-# slip limit dt_pinion_cam_spec checks (SLIP_CLEARANCE_MAX, check register
-# C-01); it would also take the thin side .0048 further under the .080
-# target (.0705 against .07525).
+# (drawing-guidelines rule 4, form 3; fit audit F19). An F drill (.257-.261)
+# on the .2492-.2500 rod leaves up to .0118 (0.30 mm) of diametral
+# clearance. The #2-56 set screw, in the thick side, pushes the rod across
+# that clearance toward the thin side, so the rod axis stands up to .0059
+# off the bore's and the throw grows by as much: full lift (2 x ECC, 4.0 mm)
+# by up to +0.30 mm, against the reamed bore's +0.058 mm, eating the engage
+# reach. The drill would also take the thin side .0048 further under the
+# .080 target (.0705 against .07525).
 necessity:
   - id: N-01
     feature: "Ø.2510 REAM THRU eccentric bore (MHA-DT-17 ROD SLIDES IN BY HAND)"
     kind: gap
-    reason: "F drill's 0.30 play fails the 0.10 slip limit"
-    source: "fit audit F19; dt_pinion_cam_spec.SLIP_CLEARANCE_MAX"
+    reason: "drilled, rod shifts .006; lift +0.30 mm eats engage reach"
+    source: "delegated ruling (Main) 2026-12-06, no precedent, auto-selected after the owner's timeout (owner option B; the owner may reverse it), #2144; R2027x warm-up machinist review (2 of 3): the slip-limit reason was not of kind gap. fit audit F19 (#290, owned .2510 reamer); dt_pinion_cam_spec.SLIP_CLEARANCE_MIN/MAX on the rod's SHAFT_H band, the bore .2510-.2515 reamed or .257-.261 drilled: rod shift under the screw half the clearance, .0011 reamed, .0059 drilled"
