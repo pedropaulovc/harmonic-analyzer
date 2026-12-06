@@ -84,9 +84,10 @@
 # 220 in MIG, set by its manual's synergic method (left knob wire Ø, right
 # knob material thickness, the screen's own WFS and volts; 20-30 SCFH;
 # DCEP); its door Settings Chart is not published, so no numbers are
-# printed. Pending owner (Q72): ER70S-6 .030 solid wire, C25 gas and the
-# 240 V input are this traveler's defaults until he confirms what the
-# makerspace has loaded.
+# printed. 240 V confirmed by the owner (Q72, 2026-12-06). Pending owner
+# (Q72, "tbd", he checks at the makerspace): ER70S-6 .030 solid wire and C25
+# gas are this traveler's defaults; the trial-bead op reads the spool and
+# cylinder and resets the knobs for what is loaded.
 #
 # Weld distortion and the rest (Q54): the estimate given the owner for a
 # box this size with no stress relief is .0005-.0015 in of drift over the
@@ -946,7 +947,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Set the OmniPro 220 on its 240 V cord: Home, MIG; gun power cable in +, ground clamp in −; C25 at 20–30 SCFH; left knob .030, right knob 3/16 (the screen's own WFS and volts). Check the weld table's top under the plate with the combination square's blade on edge: no light under it at the plate's corners. A trial bead on an offcut of the 3/8 rib bar flat on an offcut of the 3/4 wall bar: it wets both, no undercut."
-inspection = "Wire ER70S-6 .030, read off its spool; gas C25, read off the cylinder. The trial bead's legs each 3/16 or more (steel rule)."
+inspection = "Wire ER70S-6 .030 (its spool) and gas C25 (its cylinder). If either differs: left knob and the screen's gas to what is loaded, then the trial bead again. The trial bead's legs each 3/16 or more (steel rule)."
 gauge_checks = "other"
 
 [[setups.operations]]
