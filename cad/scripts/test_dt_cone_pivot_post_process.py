@@ -278,3 +278,24 @@ def test_the_spigots_are_turned_on_the_dead_centre() -> None:
     # live centre's nose is; the spigot's largest leaves the most room.
     radius = (P["spigot_dia_in"] + 0.01) / 2
     assert centre_tools.room_in(centre_tools.AR, 0.0, radius, P["centre_mouth_in"]) < centre_tools.ROOM_IN
+
+
+@pytest.mark.parametrize("feature", ["cone_boss", "crank_boss"])
+def test_the_bond_window_holds_note_4_at_every_reading(feature: str) -> None:
+    # Ops 250/290/330 accept a hole whose readings spread no more than
+    # bond_spread_max_in; Ops 380/410/460 turn the piece between the hole's
+    # largest less .003 and its smallest less .0005, aiming at the readings'
+    # mean less bond_aim_in. Every piece reading against every hole reading
+    # then stays in note 4's band.
+    lo, hi = (v / IN for v in F[feature]["bond_clearance"])
+    spread = P["bond_spread_max_in"]
+    assert (hi - lo) - spread >= P["bond_window_min_in"] - 1e-9
+    for small in (0.0, spread / 2, spread):
+        hole_min, hole_max = 0.860, 0.860 + small
+        window = (hole_max - hi, hole_min - lo)
+        assert window[0] <= window[1] + 1e-9
+        aim = (hole_min + hole_max) / 2 - P["bond_aim_in"]
+        assert window[0] - 1e-9 <= aim <= window[1] + 1e-9
+        for piece in window:
+            for hole in (hole_min, hole_max):
+                assert lo - 1e-9 <= hole - piece <= hi + 1e-9
