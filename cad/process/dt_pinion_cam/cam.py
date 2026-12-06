@@ -87,7 +87,8 @@ CLEAR_MM = 5.0
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped O.D.; the
 # length of dt-pinion-cam-01-bore's 1-3/8 in parallels (6 in, shop-equipment
-# fixtures.parallels-lms-1232).
+# fixtures.parallels-lms-1232; dt-pinion-cam-02-set-screw's 1 in pair of the
+# same set runs the jaws' width, its boxes the jaws' span).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
