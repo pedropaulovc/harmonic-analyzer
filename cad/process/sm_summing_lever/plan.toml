@@ -561,7 +561,7 @@ settings = "lathe-ar-4140-ht"
 power_feed = "cross"
 cut_diameter_mm = 12.7
 instruction = "Each piece .75 in the jaws: face the sawn end clean. Turned end for end, .75 in the jaws: read its length Li with the calipers, touch the AR tool on the end and zero DRO Z there, face to Z−[Li − {{process.insert_length_mm:in.3f}}] in passes of .010 at most."
-inspection = "Length {{process.insert_length_min_mm:in.3f}}–{{process.insert_length_max_mm:in.3f}}, calipers. If over: face it again. If under: it goes on while over 1.845 (stub .85 and shank .99 still made); under that, the job stops for a new bar."
+inspection = "Length {{process.insert_length_min_mm:in.3f}}–{{process.insert_length_max_mm:in.3f}}, calipers. If over: face it again. If under: it goes on while 1.845 or over (the program's {{cad.knife_stubs_length_nominal_in:.3dot}} stub leaves the shank .99 at least); under that, the job stops for a new bar."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.insert_length_min_mm}}", "{{process.insert_length_max_mm}}"] }]
 
 [[setups]]
@@ -614,7 +614,7 @@ uses = ["probe", "loupe", "deburr"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank (the marked end in the jaws), its other end .92 past the jaws' left end (the {{cad.knife_stubs_length_in:.2dot}} stub and 1/16 in, steel rule), the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end."
+holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank (the marked end in the jaws), its other end .92 past the jaws' left end (the program's {{cad.knife_stubs_length_nominal_in:.3dot}} stub and 1/16 in, steel rule), the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end."
 datum = "Programs sm-summing-lever-37 and -38, one insert at a time. `G54`: X0 the stub's end; Y0 for F W (on the fixed jaw), for E .4375 from W toward the fixed jaw (the ridge midway, .21875 from either); Z0 for -37 .4360 over S (on the parallels), for -38 S (then up)."
 envelope = "other"
 vise_hold = "other"
