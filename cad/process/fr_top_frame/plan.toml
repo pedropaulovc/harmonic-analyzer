@@ -8,7 +8,13 @@
 # weld symbols are AWS A2.4; Q47 A the east set screw is tapped and spot
 # faced before welding (its .72 and .83 at ±.04); Q49 the makerspace weld
 # table's grid, its flatness and clamp fit checked first, a trial joint on
-# offcuts; Q52 A webs .60; Q55 the makerspace's wire and gas; Q56 no
+# offcuts; Q52 A webs .60; Q55 settled by the owner 2026-12-06: the
+# makerspace's Vulcan OmniPro 220 in MIG, set by its manual's synergic
+# method (left knob wire Ø, right knob material thickness 3/16 for J1 and
+# J2, the screen's own WFS and volts; 20-30 SCFH; DCEP), no numbers printed
+# (its door Settings Chart is not published); pending owner (Q72): ER70S-6
+# .030 solid wire, C25 gas and the 240 V input are this traveler's defaults
+# until he confirms what the makerspace has loaded; Q56 no
 # records for helmet, grinder discs or F-clamps; Q64 the cross holes are
 # cut after welding with the frame on edge against the angle plate, with no
 # drawing change. Q64 resolved: option D, auto-selected after timeout
@@ -428,8 +434,8 @@ name = "Welding magnets"
 ref = "welding-magnets-4"
 [[tools]]
 id = "mig"
-name = "Makerspace MIG welder"
-ref = "mig-welder-makerspace"
+name = "Vulcan OmniPro 220 (makerspace)"
+ref = "welder-vulcan-omnipro-220"
 [[tools]]
 id = "jacket"
 name = "FR cotton welding jacket"
@@ -1075,7 +1081,7 @@ instruction = "Wipe every piece clean of oil and chips with acetone, the joints 
 machine_kind = "other"
 title = "Weld the frame (makerspace)"
 uses = ["weld-table", "magnets", "jacket", "rule", "feelers", "grinder"]
-machine = "Makerspace weld table and MIG welder, ER70S-6, the makerspace's gas"
+machine = "Makerspace weld table and Vulcan OmniPro 220 (MIG), ER70S-6 .030, C25"
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -1096,7 +1102,8 @@ speed_kind = "other"
 tool = "mig"
 drilling = "none"
 sizing = "other"
-instruction = "Trial joint on two offcuts of the 1018: a 3/16 fillet 2 in long at the makerspace's chart setting for 3/16 steel. Break it in the bench vise: it tears through the plate, not the fillet's root."
+instruction = "Set the OmniPro 220 on its 240 V cord: Home, MIG; gun power cable in +, ground clamp in −; C25 at 20–30 SCFH; left knob .030, right knob 3/16 (the screen's own WFS and volts). Trial joint on two offcuts of the 1018: a 3/16 fillet 2 in long. Break it in the bench vise: it tears through the plate, not the fillet's root."
+inspection = "Wire ER70S-6 .030, read off its spool; gas C25, read off the cylinder."
 
 [[setups.operations]]
 speed_kind = "other"
