@@ -40,7 +40,9 @@
 # approached one way with the gib locked and re-read (procedure), the DRO's
 # scale accuracy and the drills' walk (proven on the slug; the scale's
 # accuracy is not recorded: gauges.lathe-x-dro), the shaft not moving while
-# cut (the stub swept again before unclamping); heat is assumed negligible.
+# cut (the stub swept again before unclamping), the unsupported jig head's
+# bend under the cutters' thrust (at most jig_bend_max_in, the same on slug
+# and shaft, so proven on the slug); heat is assumed negligible.
 # The slug's and the shaft's offsets are read with the .0930 plus pin (a
 # measuring rod here, not a gauge of the hole) in the hole and the
 # micrometer over pin and stub; that reading is good to about ±.0003 (±8 um:
@@ -223,6 +225,37 @@ jig_ream_depth_in = 2.95
 # ±1.6 um vertical term), read with the telescoping gauge and micrometer;
 # the reamed .4385-.4390 bore on the .4367-.4375 journals gives .0010-.0023.
 jig_clearance_max_in = 0.0025
+# The slug's journal (Setup 5; it goes in the jig bore in Setup 7 and is the
+# jaw spacer beside the shaft in Setup 8): turned to the shaft's smaller
+# journal (the smallest of its Op 220 readings) and never over it, so it
+# enters the jig bore wherever the shaft does and Setup 8's jaws close on the
+# shaft's journals; under it by at most one light pass (.0002 a side, .0004
+# on the diameter) plus the micrometer's .0001 graduation, so a pass taken from
+# just over lands inside. Read back to back with the shaft's journal on the
+# same micrometer, so the micrometer's zero cancels. This window is in-process
+# only: the slug's acceptance is its clearance in the jig bore (Op 590, at
+# most jig_clearance_max_in), the shaft journals' own rule.
+slug_journal_under_max_in = 0.0005
+slug_journal_under_max_mm = 0.0127
+# Setup 7's jig head (fixtures.dt-crankshaft-drive-pin-jig: the 4.75 bar less
+# the 2.00 shank in the AXA No. 4 holder) stands 2.75 out with nothing under
+# it: Ø1.0 bored .4385, I = π/64 (1 − .4385⁴) = .0473 in⁴, E 30e6 psi (1018).
+# The 27/64 drill and the .4385 reamer cut its own bore and push along its
+# axis. The drive-pin cutters push .2756 off it; the #43 hardest, by the
+# Machinery's Handbook drill thrust T = 2 Kd Ff FT B W + Kd D² J W with
+# prechips' drilling tables (Kd 24000 for 1018, Ff .010 at .003/rev, FT .1445
+# at Ø.089, B 1.355, J .030, W 1.30): 130 lbf. .003/rev is the feed chart's
+# 3/16 drill row, more than a #43 is fed by hand; the 1/8 spot drill (cutting
+# to Ø.070) and the .0930 reamer (.002 a side) push less. Its moment
+# 130 × .2756 = 35.8 in·lbf bends the head .000095 at its face and tips it, so
+# .00011 at the spigot .28 past the face (the 1/8 gap and the .155 spigot):
+# .0002 rounded up. That is under the offset reading's ±.0003
+# (pin_uncertainty_in) and acts the same way on the slug and the shaft, so the
+# slug's proof takes it in; no tailstock or steady is added
+# (test_dt_crankshaft_process.py recomputes it).
+jig_head_out_in = 2.75
+jig_thrust_lbf = 130
+jig_bend_max_in = 0.0002
 # The cross-slide DRO targets for the two holes, ±7.000 mm from the stub's
 # axis (the drawing's .2756), each move ending in −X with the gib locked.
 pin_x_mm = 7.0
@@ -559,7 +592,7 @@ cut_kind = "other"
 # A mate whose bores one diameter cannot fit goes back to its own traveler
 # (owner ruling 2026-11-29, failure actions: a tight bore is opened there
 # before the part is scrapped); this traveler only reads the mates' bores.
-instruction = "If MHA-DT-05's two bores are more than .0013 apart: one journal diameter cannot fit both; the post goes back to its own traveler, and its bores are read here again when it returns, before the journals are finished. The other diameters are finished meanwhile: on to the next op."
+instruction = "If MHA-DT-05's two bores are more than .0013 apart: one journal diameter cannot fit both; the post goes back to its own traveler. Meanwhile run Ops 100 and 120 (the spigot, the stub, the pinion seat) and leave the shaft in the chuck on the dead centre; when the post returns, read its bores again (Ops 70–80), run Op 110 and go on at Op 130."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -854,7 +887,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough to Ø{{process.rough_dia_in:.3dot}} from Z0 to Z-{{process.slug_stub_end_z_in:.2f}}. Finish the journal Z0 to Z-{{process.slug_rear_z_in:.3dot}} to .0001 under the shaft's journal reading (written in Setup 3), the spigot to Z-{{process.slug_seat_z_in:.3dot}} to Ø{{cad.spigot_dia_in:.3dot}}; the stub to the shaft's stub reading on to Z-{{process.slug_stub_end_z_in:.2f}}, each pass started .32 past Z-{{process.slug_seat_z_in:.3dot}}, clear of the spigot face."
+instruction = "Rough to Ø{{process.rough_dia_in:.3dot}} from Z0 to Z-{{process.slug_stub_end_z_in:.2f}}. Finish the journal Z0 to Z-{{process.slug_rear_z_in:.3dot}} to the shaft's smaller journal (the journal with the smallest of its Op 220 readings), aiming .0002 under it; the spigot to Z-{{process.slug_seat_z_in:.3dot}} to Ø{{cad.spigot_dia_in:.3dot}}; the stub to the shaft's stub reading on to Z-{{process.slug_stub_end_z_in:.2f}}, each pass started .32 past Z-{{process.slug_seat_z_in:.3dot}}, clear of the spigot face."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
@@ -884,13 +917,13 @@ feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: mike the stub beside the spigot face and .50 out, and the journal; write each reading here (Setup 7 reads against them)."
-inspection = "Stub within .001 of the shaft's own Setup 3 reading (each piece's offsets are read on its own miked stub); journal .0000 to .0002 under the shaft's journal reading (it goes in the same jig bore and stands beside the shaft in Setup 8's vise)."
-gauge_checks = "other"
+instruction = "Spindle stopped: mike the stub beside the spigot face and .50 out; mike the slug's journal and the shaft's smaller journal back to back on the same micrometer; write each reading here (Setup 7 reads against them)."
+inspection = "Stub within .001 of the shaft's own Op 220 reading (each piece's offsets are read on its own miked stub). Journal .0000–{{process.slug_journal_under_max_in:.4dot}} under the shaft's smaller journal (one .0002-a-side pass plus the micrometer's .0001), never over: it then enters the jig bore wherever the shaft does, and Setup 8's jaws close on the shaft. Its acceptance is its fit in the jig bore, Op 590."
+gauge_checks = [{ gauge = "micrometers", band_mm = [0.0, 0.0254] }, { gauge = "micrometers", band_mm = [0.0, "{{process.slug_journal_under_max_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the stub is over the shaft's reading by more than .001, or the journal over the shaft's journal: a light pass and mike again (the journal's from the faced end with the AR tool, so on the dead centre, swapped in as Holding says, and the live centre back after). If the stub is under by more than .001, or the journal more than .0002 under: saw another slug blank and turn it from this setup's first op."
+instruction = "If the stub is over the shaft's reading by more than .001, or the journal over the shaft's smaller journal: a light pass, .0002 a side, and mike again (the journal's from the faced end with the AR tool, so on the dead centre, swapped in as Holding says, and the live centre back after). If the stub is under by more than .001, or the journal more than {{process.slug_journal_under_max_in:.4dot}} under: saw another slug blank and turn it from this setup's first op."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -950,7 +983,7 @@ uses = ["jig", "drill-chuck", "pin-plugs", "dti"]
 machine = "PM-1127VF-LB lathe / the jig on the AXA No. 4 holder; cutters in the 3-jaw, then in the drill chuck"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The drive-pin jig (This job: To make), its shank in the AXA No. 4 holder on the tool post, its head toward the headstock, the holder's height collar set with the jig's axis at the spindle's centre height (by the centre in the 3-jaw on the jig face). The holder is not moved again until the shaft's holes are done, except for a new slug or a restart, whose turning needs the post: then the holder comes off, goes back on its height collar, X0 is swept again and the targets are proved again on the new slug before the shaft."
+holding = "The drive-pin jig (This job: To make), its shank in the AXA No. 4 holder on the tool post, its head toward the headstock, the holder's height collar set with the jig's axis at the spindle's centre height (by the centre in the 3-jaw on the jig face). The head stands {{process.jig_head_out_in:.2f}} out of the holder with nothing under it: the 27/64 drill and the .4385 reamer push along its axis; the drive-pin cutters push {{cad.drive_pin_1_offset_in:.4dot}} off it (the #43 hardest, {{process.jig_thrust_lbf:d}} lbf at .003/rev) and bend it at most {{process.jig_bend_max_in:.4dot}} at the spigot, under the offset reading's ±{{process.pin_uncertainty_in:.4dot}} and the same on the slug as on the shaft, so the slug's proof takes it in. The holder is not moved again until the shaft's holes are done, except for a new slug or a restart, whose turning needs the post: then the holder comes off, goes back on its height collar, X0 is swept again and the targets are proved again on the new slug before the shaft."
 # The jig's bore lies on the spindle axis because it is cut in place.
 datum = "X0 (cross-slide DRO, set to read radius for this setup) the stub's axis: the DTI in the drill chuck swept round the stub, front and back readings equal. Z (carriage DRO, inches) the spigot's stub-side face (the spigot face): its height H below the stub's end (the slug's stub end faced in Setup 6, the shaft's dome apex) read with the calipers' depth rod and written; each cutter at X0, spindle stopped, its tip touched on the stub's end, DRO Z set to +H, then the carriage backed off .10 before any cross-slide move; the spindle started only at the hole's target. No cutter is touched on the face itself: the holes' stations would swallow its tip."
 diagram = { file = "diagrams/jig.svg", alt = "Plan from above, 3 px/mm: the jig on the tool post in the AXA No. 4 holder, its head toward the headstock; the 27/64 drill in the 3-jaw, the jig fed onto it with the carriage to {{process.jig_ream_depth_in:.2f}} plus .10 deep." }
@@ -1004,7 +1037,7 @@ gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [11.13
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the jig bore is over a journal by more than {{process.jig_clearance_max_in:.4dot}}, or a journal will not enter: the jig is scrap; make another and bore it here again."
+instruction = "If the jig bore is over a shaft journal by more than {{process.jig_clearance_max_in:.4dot}}, or a shaft journal will not enter: the jig is scrap; make another and bore it here again. If only the slug fails, the bore over its journal by more than {{process.jig_clearance_max_in:.4dot}}: turn a new slug (Setups 5 and 6; the holder off and back on as Holding says), its journal no smaller than the jig bore's reading less {{process.jig_clearance_max_in:.4dot}} and not over the shaft's smaller journal."
 
 [[setups.operations]]
 cut_kind = "other"
