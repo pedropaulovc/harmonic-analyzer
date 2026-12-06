@@ -63,7 +63,7 @@ export const BINDINGS: readonly Binding[] = [
   // The carriage: platen, rack, paper, clips, guides and their screws.
   group('platen', paper, '(?:pd-platen|pd-platen-rack|pd-platen-paper)-1|(?:pd-platen-clip|pd-platen-guide)-[12]|pd-guide-lock-[1-4]|sh-vn-brass-fillister-screw-(?:[1-9]|10)|pd-vn-guide-lock-screw-[1-8]|pd-vn-platen-clip-screw-[1-4]', 'platen', 33),
   group('alignmentPinionSwing', drive, 'dt-pinion-bracket-[12]|dt-alignment-pinion-1|dt-pinion-arbor-1|dt-vn-pinion-strap-pin-[123]|dt-pinion-handle-1|dt-pinion-arbor-collar-1', 'pinion-swing', 9),
-  group('alignmentPinionCam', drive, 'dt-pinion-cam-[12]|dt-pinion-lift-rod-1|dt-pinion-cam-pin-[12]', 'pinion-cam', 5),
+  group('alignmentPinionCam', drive, 'dt-pinion-cam-[12]|dt-vn-pinion-cam-set-screw-[12]|dt-pinion-lift-rod-1|dt-pinion-cam-pin-[12]', 'pinion-cam', 7),
   group('alignmentPinionLever', drive, 'dt-pinion-lever-1|dt-pinion-lever-pin-1', 'pinion-lever', 2),
   // Knob shaft hardware turns about the knob axis; feed hardware about the disc stud.
   // The arm plate and its pressed MHA-PD-28 knob bush stay static (no binding).
