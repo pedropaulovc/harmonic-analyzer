@@ -324,18 +324,16 @@ instruction = "The head pocket: the 1/4 end mill in the tailstock drill chuck, s
 diagram = { file = "diagrams/regrip-pocket.svg", alt = "To scale: the 1/4 end mill from the tailstock plunged {{cad.pocket_depth_in:.3dot}} into the rear face over the #33 hole: the head pocket." }
 settings = "lathe-plunge-1-4-c360"
 cut_diameter_mm = "{{process.pilot_cutter_dia_mm}}"
-inspection = "Pocket Ø{{cad.pocket_dia_min_in:.2dot}}–{{cad.pocket_dia_max_in:.2dot}}, calipers; depth {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} from the rear face, calipers' depth rod beside the #33 hole. The length, the pilot depth and the pocket depth inside their bands hold the drawing's {{cad.pocket_callout}}."
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Spindle stopped, the tailstock back: bring the AR's tip to Zr through the {{process.touch_leaf_in:.3dot}} leaf again, at three places round the rim, turning the chuck by hand between them. Then the pocket with the calipers."
+inspection = "The leaf drags as in Op 120 at all three places: the cup held under the plunge. Pocket Ø{{cad.pocket_dia_min_in:.2dot}}–{{cad.pocket_dia_max_in:.2dot}}; depth {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} from the rear face, depth rod beside the #33 hole. With the length and the pilot depth in band, they hold the drawing's {{cad.pocket_callout}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pocket_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.pocket_depth_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped, the tailstock still back: bring the AR's tip to Zr through the {{process.touch_leaf_in:.3dot}} leaf again, at three places round the rim, turning the chuck by hand between them."
-inspection = "The leaf drags as in Op 120 at all three places: the cup did not move under the plunge."
-gauge_checks = "other"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If the leaf in Op 140 dragged looser or tighter anywhere (the cup was pushed in or tipped): read the pocket's depth at three places round the #33 hole. If over {{cad.pocket_depth_max_in:.3dot}} anywhere: scrapped, not reworked; make another from Setup 1. If short of {{cad.pocket_depth_min_in:.3dot}} anywhere, and over nowhere: the end mill's end on the floor, the quill zeroed there, plunge on as Op 130 by the shallowest reading's shortfall from {{cad.pocket_depth_in:.3dot}}; then repeat Op 140 and the depth reading."
+instruction = "If the leaf in Op 140 dragged looser or tighter anywhere (the cup was pushed in or tipped): read the pocket's depth at three places round the #33 hole. If over {{cad.pocket_depth_max_in:.3dot}} anywhere: scrapped, not reworked; make another from Setup 1. If short of {{cad.pocket_depth_min_in:.3dot}} anywhere, and over nowhere: the end mill's end on the floor, the quill zeroed there, plunge on as Op 130 by the shallowest reading's shortfall from {{cad.pocket_depth_in:.3dot}}; then Op 140 again."
 
 [[setups]]
 machine_kind = "other"
