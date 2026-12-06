@@ -323,7 +323,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1 in parallels on the vise bed, one against each jaw. The blank on them A up, gripped on its long edges, P against the fixed jaw, its left end {{process.face_left_overhang_mm:in.2f}} past the jaws' left ends; the right end overhangs about 2.13 with the machinist's jack (HHIP 3900-0070) under it .75 from that end, screwed up snug."
+holding = "Two 1 in parallels on the vise bed, one against each jaw. The blank on them A up, gripped on its long edges, P against the fixed jaw, its left end {{process.face_left_overhang_mm:in.2dot}} past the jaws' left ends; the right end overhangs about 2.13 with the machinist's jack (HHIP 3900-0070) under it .75 from that end, screwed up snug."
 datum = "Program sm-summing-lever-01-face-a. `G54`: X0 the blank's left end, Y0 the fixed jaw (P), Z0 the parallels' top (set from the fixed jaw's top, .7695 over them)."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.gate_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.gate_width_max_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.gate_thickness_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.face_left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -419,7 +419,7 @@ fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
 rpm = 2800
 instruction = "Run sm-summing-lever-04-side-a-finish: `M6 T2`, the 1/4 in end mill; set 2800. The plate and web faces, the rib walls, the boss and the outline's walls to the axis's plane. Then the 3D probe: touch C at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}, the DRO's Z read."
-inspection = "C at Z −{{cad.plate_top_crest_above_c_max_in:.3dot}} to −{{cad.plate_top_crest_above_c_min_in:.3dot}}: {{cad.plate_top_crest_above_c_min_in:.3dot}}–{{cad.plate_top_crest_above_c_max_in:.3dot}} under A, the crests' top. If above: touch A on E's end block, `G10 L20 P1 Z<reading + {{cad.plate_top_crest_above_c_nominal_in:.4dot}}>`, -04 again; touch there again, `G10 L20 P1 Z0`, read C again. If below: the lever is scrap."
+inspection = "C at Z −{{cad.plate_top_crest_above_c_max_in:.3dot}} to −{{cad.plate_top_crest_above_c_min_in:.3dot}}: {{cad.plate_top_crest_above_c_min_in:.3dot}}–{{cad.plate_top_crest_above_c_max_in:.3dot}} under A, the crests' top. If above: touch A on E's end block, `G10 L20 P1 Z<reading + {{cad.plate_top_crest_above_c_nominal_in:.4dot}}>` ({{cad.plate_top_crest_above_c_nominal_in:.4dot}}, C's programmed depth), -04 again; touch there again, `G10 L20 P1 Z0`, read C again. If below: the lever is scrap."
 gauge_checks = "other"
 diagram = { file = "diagrams/a-finish.svg", alt = "To scale, a section across the bar in a bay, A up: the side A half left by the rough, the 1/4 in end mill on a finish pass over the plate's face." }
 milling_cuts = [{ name = "side a finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] }]
@@ -757,7 +757,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports
 
 [[setups.operations]]
 instruction = "`G54` with the 3D probe: Z0 on B beside the middle. Y0 from P: probe toward +Y on P at X −3.0000 and +3.0000, Z −.3000; `G10 L20 P1 Y-1.8049` (P −1.7500 − probe radius .0549). X0 from the X reference on E's block end: probe toward −X at Y −.7000, Z −.3000; `G10 L20 P1 X4.1299` (X reference 4.0750 + probe radius .0549)."
-inspection = "P's two readings within .001. If over: loosen the clamps, tap the bar round, set again from Op 340."
+inspection = "P's two readings within .001. If over: loosen the clamps, tap the bar square, set again from Op 340."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -780,7 +780,7 @@ fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
 rpm = 2800
 instruction = "Run sm-summing-lever-09-side-b-finish (T2, set 2800). Then, still clamped, the calipers across the plate at P, 1.00 in from each end rib, and across the web at its edge beside the boss."
-inspection = "Plate and web {{cad.plate_underside_thickness_min_in:.3dot}}–{{cad.plate_underside_thickness_max_in:.3dot}} at every reading. If over: touch B on E's end block, `G10 L20 P1 Z<largest reading − {{cad.plate_underside_thickness_nominal_in:.4dot}}>`, -09 again, read again; touch there again, `G10 L20 P1 Z0`. If under: the lever is scrap."
+inspection = "Plate and web {{cad.plate_underside_thickness_min_in:.3dot}}–{{cad.plate_underside_thickness_max_in:.3dot}} at every reading. If over: touch B on E's end block, `G10 L20 P1 Z<largest reading − {{cad.plate_underside_thickness_nominal_in:.4dot}}>` ({{cad.plate_underside_thickness_nominal_in:.4dot}}, the plate's programmed thickness), -09 again, read again; touch there again, `G10 L20 P1 Z0`. If under: the lever is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.plate_underside_thickness_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.web_thickness_band_mm}}" }]
 diagram = { file = "diagrams/b-finish.svg", alt = "To scale, a section across the bar in a bay, B up: side A's half finished below, the 1/4 in end mill on a finish pass over the plate's B face." }
 milling_cuts = [{ name = "side b finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] }]
