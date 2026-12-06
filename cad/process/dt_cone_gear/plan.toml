@@ -384,6 +384,11 @@ bar_beam_eq_mm = 5.665
 finish_woc_mm = 0.508
 
 [[tools]]
+id = "loupe"
+name = "10x measuring loupe with reticle"
+ref = "loupe-10x-reticle"
+
+[[tools]]
 id = "saw"
 name = "Metal-cutting saw"
 ref = "saw-evolution-14"
@@ -930,7 +935,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: the set's countersink in the bore's mouth by hand, a turn at a time, until a bright ring shows all round."
 diagram = { file = "diagrams/csk.svg", alt = "To scale, in section at the bore's mouth: the countersink held in the mouth by hand, the narrow ring it cuts shaded." }
-inspection = "The ring by eye along the axis, beside the .006 feeler blade on edge on the face: T012 {{process.edge_break_min_in:.3dot}}–{{process.edge_break_max_in:.3dot}}, T018 .010 at most. T012 under: another turn. Over: face back .010 (Op 210, a new Z0), the outside on to the new Z-{{process.bar_turn_in:.4dot}} (Op 220), break again."
+inspection = "The ring's width by the loupe straight down on the face, against its reticle (.1 mm divisions): T012 {{process.edge_break_min_in:.3dot}}–{{process.edge_break_max_in:.3dot}} (1¼–2 divisions), T018 .010 at most (2½). T012 under: another turn. Over: face back .010 (Op 210, a new Z0), the outside on to the new Z-{{process.bar_turn_in:.4dot}} (Op 220), break again."
+uses = ["loupe"]
 gauge_checks = "other"
 load_diameter_mm = "{{process.piece_min_dia_mm}}"
 
@@ -1021,7 +1027,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-01-bar-end: space 1, a rough pass and the finish pass; it ends spindle stopped, the cutter at Y-.2000. Unlock, index to the opposite space (T012: 12 holes; T018: 20 crank turns), lock; run it again. Z up 1.00 for the micrometer (`G91 G0 Z1.`, `G90`; the file's start returns to Z0). A Ø.040 pin in each space, the micrometer over them, rocked for the most: W (first run {{process.first_run_shallow_in:.3dot}} shallow: W near the band's top, within .002)."
+instruction = "Run dt-cone-gear-01-bar-end: space 1, a rough pass and the finish pass; it ends spindle stopped, the cutter at Y-.2000. Unlock, index on to the opposite space (T012: 12 holes; T018: 20 crank turns, one way), lock; run it again. Z up 1.00 (`G91 G0 Z1.`, `G90`; the file's start returns to Z0). A Ø.040 pin in each space, the micrometer over them, rocked for the most: W (first run {{process.first_run_shallow_in:.3dot}} shallow: W near the band's top, within .002)."
 diagram = { file = "diagrams/pins.svg", alt = "To scale: a gear end-on with two opposite spaces cut, a Ø.040 pin in each, the micrometer's faces over the pins reading W." }
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [
@@ -1030,7 +1036,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over the gear's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`, which deepens every space by that much; run the file here; index to the first space, run it; back to the opposite space; Z up as Op 350, read W again. Still over the band: the same shift again. In the band: on to Op 370. Under: the teeth are thin; scrap, a new piece from Setup 1."
+instruction = "If W is over the gear's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`, which deepens every space by that much; run the file here; index on, the same way, to the first space, run it; on again to the opposite space; Z up as Op 350, read W again. Still over the band: the same shift again. In the band: on to Op 370. Under: the teeth are thin; scrap, a new piece from Setup 1."
 inspection = "W in the gear's band (table 'Gears')."
 gauge_checks = [{ gauge = "micrometers", band_mm = [7.91464, 8.08228] }]
 
@@ -1188,7 +1194,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Still in the bush, spindle stopped: the set's countersink in the faced end's bore mouth by hand, a turn at a time, until a bright ring shows all round. The rims are the tooth ends: their burrs come off in Op 760."
 diagram = { file = "diagrams/csk-bush.svg", alt = "To scale, in section at the faced end's bore mouth: the countersink held in the mouth by hand, the narrow ring it cuts shaded." }
-inspection = "The ring by eye along the axis, beside the .006 feeler blade stood on its edge on the face: T012 {{process.edge_break_min_in:.3dot}}–{{process.edge_break_max_in:.3dot}} wide, T018 .010 wide at most. T012 under: another turn. Over: scrap; a new piece from Setup 1."
+inspection = "The ring's width by the loupe straight down on the face, against its reticle (.1 mm divisions): T012 {{process.edge_break_min_in:.3dot}}–{{process.edge_break_max_in:.3dot}} (1¼–2 divisions), T018 .010 at most (2½). T012 under: another turn. Over: scrap; a new piece from Setup 1."
+uses = ["loupe"]
 gauge_checks = "other"
 
 [[setups]]
