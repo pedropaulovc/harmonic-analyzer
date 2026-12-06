@@ -1,3 +1,38 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Op 110: the trial offcut's faced end swept with the ball turner to set the radius. Shell: prechips.shaft_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="turned-shaft" data-hold="blank" data-out="far" data-work="dome" data-wrap="shim" data-piece="offcut" data-dome-tool="ball-turner"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 488.45" width="720" height="488.45" font-family="sans-serif" font-size="14">
+  <!-- Drawn from the turned-shaft template's picture (prechips 0.11.82), the 3-jaw over a shim wrap redrawn as the ER-32 collet holder: the 7 mm collet's nose where the jaw fronts stood; the collet, nut and holder body are schematic and drawn short (the nut is Ø50 mm). Alt: Op 110: the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you. -->
+  <rect class="paper" width="720" height="488.45"/>
+  <rect class="fixture-vise" x="70" y="192.55" width="40" height="154.9"/>
+  <rect class="part-arriving" x="70" y="225.55" width="357.8" height="88.9"/>
+  <path class="part-kept" d="M110 225.55L410.02 225.55L410.02 225.55L410.02 225.55L411.5 227.16L412.98 228.89L414.47 230.74L415.95 232.75L417.43 234.94L418.91 237.34L420.39 240L421.87 243L423.36 246.48L424.84 250.68L426.32 256.26L427.8 270L427.8 270L426.32 283.74L424.84 289.32L423.36 293.52L421.87 297L420.39 300L418.91 302.66L417.43 305.06L415.95 307.25L414.47 309.26L412.98 311.11L411.5 312.84L410.02 314.45L410.02 314.45L410.02 314.45L110 314.45L105 303.34L115 281.11L105 258.89L115 236.66L110 225.55Z"/>
+  <path class="part-removed" d="M427.8 270L426.32 256.26L424.84 250.68L423.36 246.48L421.87 243L420.39 240L418.91 237.34L417.43 234.94L415.95 232.75L414.47 230.74L412.98 228.89L411.5 227.16L410.02 225.55L410.02 225.55L427.8 225.55Z"/>
+  <path class="part-removed" d="M427.8 270L426.32 283.74L424.84 289.32L423.36 293.52L421.87 297L420.39 300L418.91 302.66L417.43 305.06L415.95 307.25L414.47 309.26L412.98 311.11L411.5 312.84L410.02 314.45L410.02 314.45L427.8 314.45Z"/>
+  <path class="hidden" d="M427.8 270L427.67 274.09L427.28 278.17L426.62 282.21L425.72 286.2L424.55 290.13L423.14 293.97L421.49 297.71L419.6 301.35L417.48 304.85L415.14 308.21L412.6 311.41L409.85 314.45"/>
+  <polygon class="clamp" points="250,225.55 250,211.55 240,197.55 110,209.55 110,225.55"/>
+  <polygon class="clamp" points="250,314.45 250,328.45 240,342.45 110,330.45 110,314.45"/>
+  <polygon class="fixture-vise" points="248,210.55 239,196.55 206,196.55 206,175.55 248,175.55"/>
+  <polygon class="fixture-vise" points="248,329.45 239,343.45 206,343.45 206,364.45 248,364.45"/>
+  <path class="cutter" d="M366.57 267.12L316.20 218.51L310.65 224.27L361.01 272.88Z"/>
+  <circle class="cutter" cx="363.79" cy="270" r="16"/>
+  <path class="cutter" d="M362.4 271.44L408.46 315.89L411.24 313.01L365.18 268.56Z"/>
+  <circle class="cutter" cx="363.79" cy="270" r="3.5"/>
+  <line class="centre-line" x1="60" y1="270" x2="547.8" y2="270"/>
+  <line class="datum" x1="427.8" y1="215.55" x2="427.8" y2="324.45"/>
+  <path class="arrow" fill="none" d="M433.46 288.23L432.15 292.64L430.56 296.96L428.7 301.18L426.57 305.26L424.19 309.2L421.56 312.99L418.7 316.59L415.61 320.01"/>
+  <line class="dims" x1="250" y1="316.45" x2="250" y2="362.45"/>
+  <line class="dims" x1="427.8" y1="316.45" x2="427.8" y2="362.45"/>
+  <line class="dims" x1="250" y1="358.45" x2="427.8" y2="358.45"/>
+  <polyline class="leader" points="158.1 175.55 114 191.55 114 209.18"/>
+  <circle class="leader-dot" cx="114" cy="209.18" r="1.8"/>
+  <polyline class="leader" points="409.85 394.45 409.85 378.45 409.85 314.45"/>
+  <circle class="leader-dot" cx="409.85" cy="314.45" r="1.8"/>
+  <text class="datum-label" x="423.8" y="338.45" text-anchor="end">Z0</text>
+  <text class="label" x="338.9" y="353.45" text-anchor="middle">.500 out</text>
+  <text class="label" x="158.1" y="154.55" text-anchor="middle">ER-32 collet holder,</text>
+  <text class="label" x="158.1" y="170.55" text-anchor="middle">the 7 mm collet on the offcut</text>
+  <text class="label" x="409.85" y="410.45" text-anchor="middle">ball turner (schematic):</text>
+  <text class="label" x="409.85" y="426.45" text-anchor="middle">R.180 about a pivot on the axis,</text>
+  <text class="label" x="409.85" y="442.45" text-anchor="middle">.0505 high</text>
+  <text class="label" x="409.85" y="458.45" text-anchor="middle">at the root</text>
+  <text class="label" x="409.85" y="474.45" text-anchor="middle">swept 0–44° from the apex</text>
+  <text class="title" x="20" y="24">Trial offcut in the collet, seen from above</text>
+</svg>

@@ -69,6 +69,11 @@ file = "../../out/features/dt_crank_hub/features.toml"
 adapter = "drilled_block"
 part = "dt-crank-hub"
 
+# Not in the rod collet session (standing page; owner ruling 2026-12-06,
+# audit Q-T2: the ER-32 holder in the 4-jaw, collets 4-12 mm, a grip of at
+# least 2/3 of the collet's 40 mm, 27 mm):
+# Setup 2 stays on the 3-jaw over the shim wrap: the
+# Ø.88 barrel (22.4 mm) is over the 12 mm collet.
 [parameters]
 quantity = 1
 bar_dia_in = 1.0

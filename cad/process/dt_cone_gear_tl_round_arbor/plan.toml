@@ -79,6 +79,11 @@ file = "../../out/features/dt_cone_gear_tl_round_arbor/features.toml"
 adapter = "turned_shaft"
 part = "dt-cone-gear-tl-round-arbor"
 
+# Not in the rod collet session (standing page; owner ruling 2026-12-06,
+# audit Q-T2: the ER-32 holder in the 4-jaw, collets 4-12 mm, a grip of at
+# least 2/3 of the collet's 40 mm, 27 mm):
+# Setup 3 stays on the 3-jaw over the shim
+# wrap: its Ø.61 grip (15.5 mm) is over the 12 mm collet.
 [parameters]
 quantity = 1
 stock_dia_in = 0.625

@@ -46,6 +46,12 @@ file = "../../out/features/dt_cone_tip_bushing/features.toml"
 adapter = "turned_bush"
 part = "dt-cone-tip-bushing"
 
+# Not in the rod collet session (standing page; owner ruling 2026-12-06,
+# audit Q-T2: the ER-32 holder in the 4-jaw, collets 4-12 mm, a grip of at
+# least 2/3 of the collet's 40 mm, 27 mm):
+# Setup 2 stays on the 3-jaw over the shim wrap:
+# it grips .10 of the outside (2.5 mm), and a filler slug to reach 27 mm
+# costs more than it saves on a lot of one.
 [parameters]
 quantity = 1
 stock_dia_in = 0.25
