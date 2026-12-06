@@ -54,7 +54,7 @@
 #    (files 10, 11); the underside (file 13, two runs turned end for end,
 #    its Z0 the pocket ceiling probed, so the pocket depth is held to the
 #    plate itself); the four cross-screw seats standing on the angle plate
-#    (file 14, once per face: spot face, #5 stub, #21 taper-length, then
+#    (file 14, once per face: spot face, #4 stub, #21 taper-length, then
 #    10-32 by hand; the frame C-clamped to two 1 x 2 uprights bolted to
 #    the angle plates (Q66 d1, Main's checks: strong-axis statement, each
 #    upright's foot bolted to its plate); each upright, a cantilever the
@@ -108,7 +108,7 @@
 # to 19. Program names, the [parameters] and the milling_cuts names are a
 # contract with that recipe. Tool numbers: T1 3/8 in end mill, T2 centre
 # drill, T3 #43 drill, T4 #7 drill, T5 chamfer mill, T6 5/16 end mill, T7
-# #5 stub drill (ER16 5.5 mm collet), T8 #21 taper-length drill (ER16
+# #4 stub drill (ER16 5.5 mm collet), T8 #21 taper-length drill (ER16
 # 4.5 mm collet), T9 tap guide.
 title = "Harmonic base (welded)"
 part = "{{cad.drawing_number}}"
@@ -485,12 +485,14 @@ tap_stack_max_mm = 323.596
 tap_wrench_reach_max_mm = 244.094
 # --- cross-screw seats (file 14): the frame on its edge on the table, the
 # face up 11.31 over it (on blocks the #21's tool change would not clear); the spot face (5/16 HSS end mill, 1.25 out
-# of its collet) .179 deep in levels of .030; the #5 stub .90 out of the
-# ER16 chuck to .61 below the pad's face (its full diameter .03 into the
-# socket's place); the #21 taper-length drill 2.40 out (choked up; the
-# chuck's nose then 15.20 over the table) to cross_tip_mm,
-# its full diameter 1.93 past the spot face's floor. The stack, 11.31 +
-# the chuck 1.49 + the drill 2.40 + 1.00 to load it, is 16.20, under 17.00.
+# of its collet) .179 deep in levels of .030; the #4 stub .90 out of the
+# ER16 chuck (its .93 drilling depth covers all of it) to .61 below the
+# pad's face (its full diameter .03 into the socket's place); the #21
+# taper-length drill 2.40 out (choked up; the chuck's nose then 15.20 over
+# the table) to cross_tip_mm, its full diameter 1.93 past the spot face's
+# floor. The stacks under the 17.00: the #4's 11.31 + the chuck 1.49 + the
+# drill .90 + 1.00 to load it, 14.70; the #21's 11.31 + 1.49 + 2.40 + 1.00,
+# 16.20.
 cross_work_mm = 287.274
 cross_x_mm = 197.0024
 cross_y_span_mm = 25.4
@@ -504,7 +506,7 @@ stub_depth_mm = 15.494
 stub_feed_mm = 71.12
 drill_21_out_mm = 60.96
 cross_tip_mm = 54.788
-# The #21 cuts from the #5 hole's floor (stub_depth_mm) to its tip: L/D 9.7.
+# The #21 cuts from the #4 hole's floor (stub_depth_mm) to its tip: L/D 9.7.
 drill_21_cut_mm = 39.294
 drill_21_peck_mm = 4.0386
 drill_21_feed_mm = 91.44
@@ -563,21 +565,16 @@ ref = "chamfer-mill-330ch-1-4-90"
 id = "spotface-em"
 name = "5/16 end mill LMS 6784, interpolated: its square corner keeps the floor corner within R.010 MAX"
 ref = "basebar-counterbore"
-# The near-wall clearance hole is Ø.206 +.004/0 (.206-.210): the #5 (.2055)
-# screw-machine-length stub, choked up in the ER16 chuck's 5.5 mm collet
-# (the jobber stands too proud with the base on edge; tools-cutting.toml
-# frame-clearance-stub-drill), the same as MHA-FR-02's, under the same
-# ruling (Main 2026-11-23): a #5 can cut under .206, so it is gauged GO .206,
-# NO-GO .210 (minus pins, the drawing's limits); a refused GO is opened by
-# hand with the #4 jobber in the T-handle tap wrench, NO-GO entering stops.
+# The near-wall clearance hole is Ø.206 +.004/0 (.206-.210): the #4 (.209)
+# short-length (screw-machine) drill drills it inside the band, choked up
+# in the ER16 chuck's 5.5 mm collet (the jobber stands too proud with the
+# base on edge; tools-cutting.toml frame-clearance-stub-drill, McMaster
+# 2896A514, 2-3/8 OAL), the same as MHA-FR-02's (Main 2026-12-06, Q73 (a):
+# buy the #4 stub, no GO/NO-GO pins, no hand rework).
 [[tools]]
-id = "stub-5"
-name = "#5 stub drill"
+id = "stub-4"
+name = "#4 stub drill"
 ref = "frame-clearance-stub-drill"
-[[tools]]
-id = "drill-4"
-name = "#4 drill, 115-piece index"
-ref = "jig-drill-4"
 [[tools]]
 id = "drill-21"
 name = "#21 taper-length drill"
@@ -1375,7 +1372,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flange_top_thickness_band
 [[setups]]
 machine_kind = "other"
 title = "Cross-screw seats, on the angle plate (file 14, once per face)"
-uses = ["probe", "er16", "er16-45", "er16-55", "er16-wrench", "angle-plate", "c-clamps-4", "uprights", "upright-screws", "pins-minus", "depth-mic", "tape", "drill-4"]
+uses = ["probe", "er16", "er16-45", "er16-55", "er16-wrench", "angle-plate", "c-clamps-4", "uprights", "upright-screws", "pins-minus", "depth-mic", "tape"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1407,18 +1404,18 @@ milling_cuts = [
 
 [[setups.operations]]
 speed_kind = "spindle"
-tool = "stub-5"
+tool = "stub-4"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T7` (#5 stub drill, its shank in the ER16 chuck's 5.5 mm collet, {{process.stub_out_mm:in.2f}} out; set 1400): each clearance hole (the drawing's Ø{{cad.cross_seat_west_front_clearance_dia_min_in:.3dot}}–{{cad.cross_seat_west_front_clearance_dia_max_in:.3dot}}; the #5, .2055, cuts a little over its size) from the spot face's floor into the socket's place, {{process.stub_depth_mm:in.3dot}} below Z0, one plunge each."
-diagram = { file = "diagrams/cross-d4.svg", alt = "To scale, from the right end: the ER16 chuck 1.49 out of the nose, the #5 stub drill .90 out at the bottom of its hole, .61 below the pad's face." }
+instruction = "Same file, `M6 T7` (#4 stub drill, its shank in the ER16 chuck's 5.5 mm collet, {{process.stub_out_mm:in.2f}} out; set 1400): each clearance hole Ø{{cad.cross_seat_west_front_clearance_dia_min_in:.3dot}}–{{cad.cross_seat_west_front_clearance_dia_max_in:.3dot}} from the spot face's floor into the socket's place, {{process.stub_depth_mm:in.3dot}} below Z0, one plunge each."
+diagram = { file = "diagrams/cross-d4.svg", alt = "To scale, from the right end: the ER16 chuck 1.49 out of the nose, the #4 stub drill .90 out at the bottom of its hole, .61 below the pad's face." }
 rpm = 1400
 feed = "{{process.stub_feed_mm:in.1f}} in/min"
 hole_depth_mm = "{{process.stub_depth_mm}}"
 peck = "none"
 milling_cuts = [
-  { name = "clearance", kind = "drill", phase = "finish", cutter_dia_mm = 5.2197, flutes = 2, rpm = 1400, feed_mm_min = "{{process.stub_feed_mm}}", stations_mm = [-197.1, 197.1] },
+  { name = "clearance", kind = "drill", phase = "finish", cutter_dia_mm = 5.3086, flutes = 2, rpm = 1400, feed_mm_min = "{{process.stub_feed_mm}}", stations_mm = [-197.1, 197.1] },
 ]
 
 [[setups.operations]]
@@ -1438,10 +1435,9 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Gauge each clearance hole with the minus pins: GO the .206 pin, NO-GO the .210; GO refused: open the hole by hand with the #4 jobber in the T-handle tap wrench, gauge again. Each spot face: the .340 pin enters, the .360 does not. Then the GO pin in each hole and the 3D probe touching the pin each side in X, then each side in Y: the means are the seat's X and Y; write them in the logbook."
-inspection = "GO enters, NO-GO does not ({{cad.cross_seat_west_front_clearance_dia_min_in:.3dot}}–{{cad.cross_seat_west_front_clearance_dia_max_in:.3dot}}); NO-GO enters: stop and note it. Spot face Ø{{cad.cross_seat_west_front_spotface_dia_min_in:.3dot}}–{{cad.cross_seat_west_front_spotface_dia_max_in:.3dot}}. From the W end (L = Op 550's DRO X − .1098): the W seat L/2 − |X|, {{cad.cross_seat_west_front_station_min_in:.2dot}}–{{cad.cross_seat_west_front_station_max_in:.2dot}}; the E seat L/2 + |X|, {{cad.cross_seat_east_front_station_min_in:.2dot}}–{{cad.cross_seat_east_front_station_max_in:.2dot}}. Y −{{cad.cross_seat_west_front_height_in:.2dot}} within .010 (height {{cad.cross_seat_west_front_height_min_in:.2dot}}–{{cad.cross_seat_west_front_height_max_in:.2dot}})."
+instruction = "Each spot face: the .340 minus pin enters, the .360 does not. Then the .206 minus pin in each clearance hole and the 3D probe touching the pin each side in X, then each side in Y: the means are the seat's X and Y; write them in the logbook."
+inspection = "Spot face Ø{{cad.cross_seat_west_front_spotface_dia_min_in:.3dot}}–{{cad.cross_seat_west_front_spotface_dia_max_in:.3dot}}. From the W end (L = Op 550's DRO X − .1098): the W seat L/2 − |X|, {{cad.cross_seat_west_front_station_min_in:.2dot}}–{{cad.cross_seat_west_front_station_max_in:.2dot}}; the E seat L/2 + |X|, {{cad.cross_seat_east_front_station_min_in:.2dot}}–{{cad.cross_seat_east_front_station_max_in:.2dot}}. Y −{{cad.cross_seat_west_front_height_in:.2dot}} within .010 (height {{cad.cross_seat_west_front_height_min_in:.2dot}}–{{cad.cross_seat_west_front_height_max_in:.2dot}})."
 gauge_checks = [
-  { gauge = "pin-gauges-minus", band_mm = "{{cad.cross_seat_west_front_clearance_dia_band_mm}}" },
   { gauge = "pin-gauges-minus", band_mm = "{{cad.cross_seat_west_front_spotface_dia_band_mm}}" },
 ]
 

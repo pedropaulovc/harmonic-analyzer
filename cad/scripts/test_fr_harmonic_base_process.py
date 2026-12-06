@@ -97,7 +97,7 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         "drill-7": 4,
         "chamfer": 5,
         "spotface-em": 6,
-        "stub-5": 7,
+        "stub-4": 7,
         "drill-21": 8,
         "tap-guide": 9,
     }

@@ -145,7 +145,7 @@ make = "MariTool"
 source = "https://www.maritool.com/Collets-And-Sleeves-ER-Collets-ER16-Collets/c21_56_61/"
 purchase = "about $20.30, the 4.5 mm collet's price (read live 2026-12-04)"
 status = "to_order"
-note = "Not owned: to buy. Holds the #5 (.2055) stub drill in the ER16 collet chuck. Same series as holders.er16-collet-4-5mm, the next size up (ER16 collets close .039 in)."
+note = "Not owned: to buy. Holds the #4 (.209) stub drill in the ER16 collet chuck. Same series as holders.er16-collet-4-5mm, the next size up (ER16 collets close .039 in)."
 cite = ["MariTool ER16 collets (read 2026-12-04): each size grips a .039 in range; the 4.5 mm reads .1382-.1772, so 5.5 mm reads .1772-.2165"]
 
 [holders.er16-collet-wrench]
