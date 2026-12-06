@@ -25,6 +25,6 @@ drawing_unit: in
 machinist_exceptions:
   - id: "RV-01"
     kind: "accept"
-    where: "sheet 2, fitting steps 18 and 27: CHECK: THE INDICATOR READS (THE READING IS) ZERO WITHIN .0003 (item 1's witness flat swept .250 by Z)"
+    where: "sheet 2, fitting steps 19 and 31: CHECK: THE INDICATOR READS (THE READING IS) ZERO WITHIN .0003 (item 1's witness flat swept .250 by Z)"
     finding: "a reading finer than the lever test indicator's .0005 the shop holds (drawing-guidelines, What the shop holds)"
     reason: "Owner ruling 2026-11-30 (Pedro, relayed by Main): \"Take the reading route: flat swept to .0003 over .25 with the owned 0.001 mm lever indicator. It's a reading the instrument resolves (7-8 graduations)\". At .0005 the keyway clock stack reaches 1.159 deg against the gear sheets' 1.15 (necessity N-01)."

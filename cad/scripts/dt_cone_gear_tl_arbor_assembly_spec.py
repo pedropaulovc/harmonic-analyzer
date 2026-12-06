@@ -357,18 +357,21 @@ _FITTING += (
     f"CHECK: EACH READS {arbor.inch_text(SEAT_RUNOUT_READING, 4)} TOTAL OR LESS.",
     f"IF STEP {RUNOUT_CHECK_STEP} FAILS, ADD A LAYER OF ALUMINIUM FOIL UNDER THE JAW "
     f"AT THE HIGH READING AND REPEAT FROM STEP {RUNOUT_CHECK_STEP - 1}.",
+)
+# The 64T crank gear leaves at the gate before its flat is turned or the
+# spindle locked: its own traveler turns the flat down, off its probe's Y
+# touch (Codjiflo P1, #4173 round 2). The spindle is locked before the flat is
+# read and stays locked while the chuck is slackened to turn item 1 in its
+# jaws, so the chuck key cannot turn the head across the worm's backlash
+# (Codjiflo P1, #4173). The remedy unlocks it and repeats from the grip, which
+# re-reads the standoff and the runout.
+CRANK_GATE_STEP = len(_FITTING) + 1
+LOCK_STEP = CRANK_GATE_STEP + 2
+_FITTING += (
+    "",  # the gate's text cites the blank's step, numbered below
     "TURN THE DIVIDING HEAD BY WHOLE HOLES OF THE BLANK'S INDEX CIRCLE, ITS INDEX "
     f"PIN IN A HOLE, UNTIL ITEM {_A}'S FLAT FACES THE CUTTER.",
-)
-# The spindle is locked before the flat is read and stays locked while the
-# chuck is slackened to turn item 1 in its jaws, so the chuck key cannot turn
-# the head across the worm's backlash (Codjiflo P1, #4173). The remedy unlocks
-# it and repeats from the grip, which re-reads the standoff and the runout.
-LOCK_STEP = len(_FITTING) + 1
-CRANK_GATE_STEP = LOCK_STEP + 1
-_FITTING += (
     "LOCK THE DIVIDING HEAD'S SPINDLE.",
-    "",  # the gate's text cites the blank's step, numbered below
     f"ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON THE FLAT {_FLAT_ABOVE} "
     "ABOVE ITS MIDDLE.",
 )
