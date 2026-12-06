@@ -26,28 +26,28 @@ runout_tir_in = 0.00059
 drawbar = "7/16-20"
 note = "Owned (owner 2026-11-16). Its 5/16 in collet holds the 3D touch probe's 5/16 in shank (gauges.touch-probe-3d; owner 2026-11-29). Gauge length unmeasured: the ch_rocker_strap, ch_rocker_strap_tl_sub_plate and mg_magnifying_clamp plans' r8_collet_gauge_mm still cites the archived LMS 4860 set."
 
-# ER-40 collets for the lathe's collet chuck (fixtures.collet-chuck-er40-d1-4)
-# and the ER-40 collet blocks (fixtures.collet-blocks-er40-lms-6845); audit
-# Q-T2, owner 2026-12-05: "an ER40 metric collet set". Metric 1 mm steps with
-# each collet's 1 mm range grip every diameter from 3 to 26 mm without a gap:
-# every lathe regrip in the enrolled plans from Ø.1875 to Ø.88 (the
-# pd_transgear_thumbnut's Ø.81 in its 21 mm collet, the dt_crank_hub's Ø.88
-# in its 23 mm). An inch set in 1/16 and 1/32 steps misses some (Ø.44 between
-# 7/16 and 1/2, Ø.88 between 7/8 and 15/16).
-[holders.er40-collets-accusize-3350-0586]
-name = "Accusize 3350-0586 ER-40 metric collet set, 4-26 mm by 1 mm, 23 pieces"
+# ER-32 collets for the lathe's ER-32 holder (fixtures.er32-shank-holder-shars-202-1430);
+# owner 2026-12-06: standard accuracy, not AA/ultra-precision. Four sizes
+# cover every rod regrip that grips at least the collet's 2/3-length floor
+# (REGO-FIX ER manual; an ER-32 collet is 40 mm long, so 27 mm): 5 mm for
+# the Ø3/16 rod, 7 mm for the Ø.25 rods, 10 mm for Ø.375, 12 mm for Ø.4375.
+[holders.er32-collets-maritool]
+name = "Maritool ER-32 collets, standard accuracy: 5, 7, 10 and 12 mm"
 kind = "collet_set"
-make = "Accusize"
-sku = "3350-0586"
-source = "https://www.amazon.com/dp/B00SJEK6M6"
-purchase = "Amazon B00SJEK6M6, $241.20, \"In Stock\" (read live 2026-12-05)."
+make = "Maritool"
+sku = "ER32-COLLET-5mm, -7mm, -10mm, -12mm"
+source = "https://www.maritool.com/Collets-And-Sleeves-ER-Collets-ER32-Collets/c21_56_59/index.html"
+purchase = "Maritool ER32 collets 5, 7, 10 and 12 mm, $21.80 each, $87.20 the four, in stock (read live 2026-12-05)."
 status = "to_order"
-sizes_mm = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+sizes_mm = [5, 7, 10, 12]
+length_mm = 40.0
 runout_tir_in = 0.0003
-note = "To order (owner ruling 2026-12-05). Each collet grips from 1 mm under its size to its size (the 4 mm collet, 3-4 mm). DIN 6499B; runout .0003 for 3 mm and up (maker)."
+note = "To order (owner ruling 2026-12-06). Each collet grips from 1 mm under its size to its size. Runout under .0003 (maker). Length 40 mm (REGO-FIX, DIN 6499 / ISO 15488 ER-32); a grip shorter than 2/3 of it (27 mm) cocks or bellmouths the collet (REGO-FIX ER system manual)."
 cite = [
-  "Accusize ER40 Metric Collet Set 4-26mm x 1mm, 23 Pc, 3350-0586, Amazon B00SJEK6M6, read live 2026-12-05: \"DIN 6499B Alloy Spring Steel, HRC 44-48, 0.0003 in Runout for 3mm and Up, Fitted Aluminum Case\"; \"Runout controlled within 0.0003\\\" (0.008 mm) for 3 mm and above\"; \"$241.20\"; \"In Stock\"",
-  "Owner (Pedro) 2026-12-05, relayed by Main: Q-T2, an ER40 metric collet set covering the regrip sizes, including Ø.81 and Ø.88, to order",
+  "Maritool ER32 collets, read live 2026-12-05 (https://www.maritool.com/Collets-And-Sleeves-ER-Collets-ER32-Collets/c21_56_59/index.html): 5, 7, 10 and 12 mm $21.80 each, runout under 0.0003 in, in stock, ships same day",
+  "REGO-FIX, ER collets dimensions (https://us.rego-fix.com/system/files/docs/2017-09/RFAG_TD_ER_Spannzangen-Masse_EN_0.pdf): ER32 L 40 mm, OD 33 mm",
+  "REGO-FIX ER system operating manual (https://ch.rego-fix.com/sites/default/files/products/WEBLINK/PDF/ER%20System%20operating%20manual.pdf): clamp at least 2/3 of the collet's length",
+  "Owner (Pedro) 2026-12-06, relayed by Main: AA/ultra-precision may be too much",
 ]
 
 # --- Owner inventory 2026-11-17: Zoro order, shop photos, reamers ----------

@@ -140,6 +140,9 @@ NAMED_TOOLS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = tuple(
         (r"\bmetal polish\b|\bSimichrome\b", re.I, {"metal-polish-simichrome"}),
         (r"\bfender washers?\b", re.I, {"mandrel-bolt-set-3-8-16"}),
         (r"\bpen rod MHA-PN-04\b", 0, {"pn-pen-rod-try-rod"}),
+        (r"\bcollet holder\b", re.I, {"er32-shank-holder-shars-202-1430"}),
+        (r"\bmm collet\b|\bER-32 collets?\b(?! holder)", 0, {"er32-collets-maritool"}),
+        (r"\bER-32 (?:nut )?spanner\b", 0, {"er32-spanner-lms-6824"}),
     )
 )
 
