@@ -249,44 +249,33 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     ):
         first = steps.SEQUENCE.index(check) + 1
         assert steps.SEQUENCE[first : first + len(block)] == block, check
-    # The hub block opens with its condition and runs in the order it is
-    # used; every later step carries the prefix of the hub or case it serves,
-    # so none reads as part of the main flow. A hub that fails step 17 a
-    # second time is the loop's exit (R2027x warm-up machinist review, 2 of 3:
-    # the loops had no exit; owner option (a), auto-selected 2026-12-06): it
-    # checks the end arm's hub and its rod, the stack's only parts that can
-    # close the end air once the bracket is set within its band. Those steps
-    # follow both hub branches (re-review, 2 of 3: ahead of them, the branch
-    # order could not be followed).
+    # The hub block runs in the order it is used; every step after its
+    # condition carries the prefix of the hub or case it serves, so none
+    # reads as part of the main flow. A hub that fails step 17 a second time
+    # leaves the loop first, referred (R2027x warm-up machinist review, 2 of
+    # 3: the loops had no exit; delegated ruling (Main) 2026-12-06, #2144):
+    # every part within its limits and the bracket set within its band pass
+    # the leaf (test_the_end_hub_leaf_is_the_least_worst_case_air_floored), so
+    # a repeat failure is nothing the fitter can reset.
     block = steps.END_HUB_REMEDY
-    assert _step_body(block[0]).startswith("IF THE LEAF DID NOT PASS AT AN END HUB: ")
-    repeat = [key for key in block if key.startswith("hub-repeat-")]
     hub_check = steps.step_number("end-hubs-clear")
-    assert _step_body(repeat[0]).startswith(
-        f"IF STEP {hub_check} HAD ALREADY FAILED AT THAT HUB: "
+    assert block[0] == "hub-repeat-referred"
+    assert _step_body(block[0]) == (
+        f"IF STEP {hub_check} HAD ALREADY FAILED AT THAT HUB, GO NO FURTHER: "
+        "REFER THE ROCKER BANK TO ENGINEERING."
+    )
+    assert _step_body(block[1]).startswith(
+        "OTHERWISE, IF THE LEAF DID NOT PASS AT AN END HUB: "
     )
     prefixes = {
         "hub-": "EITHER HUB: ",
-        "hub-repeat-": "SECOND FAILURE: ",
         "left-hub-": "LEFT HUB: ",
         "right-hub-": "RIGHT HUB: ",
     }
-    for key in block[1:]:
-        if key == repeat[0]:
-            continue
+    for key in block[2:]:
         stem = max((p for p in prefixes if key.startswith(p)), key=len)
         assert _step_body(key).startswith(prefixes[stem]), key
-    assert block[block.index(repeat[0]) : block.index(repeat[-1]) + 1] == tuple(repeat)
-    assert block.index("right-hub-span-to-upper-limit") < block.index(repeat[0])
     assert block[-1] == "hub-return"
-    arm, rod = drawing.item("ch-rocker-arm"), drawing.item(drawing.explode.ROD)
-    assert _step_body("hub-repeat-parts-checked").endswith(
-        f"CHECK THAT END {arm} HUB LENGTH AND ITS {rod} AGAINST THEIR DRAWINGS."
-    )
-    assert _step_body("hub-repeat-part-pinned").endswith(
-        f"AS AT STEPS {steps.step_number(steps.RODS_PINNED_KEY)} TO "
-        f"{steps.step_number('rod-arms-swing')}."
-    )
     # Each pin block opens with its condition; every later step carries "PIN
     # PUSHED OUT:" (#3601 independent read: an unprefixed step read as main
     # flow). Owner ruling 2026-11-28: a pin that slid in by hand rejects its

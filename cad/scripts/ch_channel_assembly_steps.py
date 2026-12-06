@@ -65,20 +65,23 @@ HA_ANCHORS_SET_REF = "MHA-HA-00 STEP 5"
 # hubs are checked clear of the ears (machinist review, PR #1605: a failed
 # check re-sets a bracket that can still move). The remedy is one block, one
 # action a step (rule 22), in the order it is used, each step carrying the
-# prefix of the hub or case it serves: the shaft drawn back and the clamp
-# eased for either hub; the left bracket, set and screwed at MHA-DT-00, reset
-# per its own sub-steps; the right ear moved out to the span's upper limit;
-# then the repeat-failure steps; and back to the bare shaft for either hub.
-# A hub that fails step 17 a second time is the loop's exit (R2027x warm-up
-# machinist review, 2 of 3: the loops had no exit; owner option (a),
-# auto-selected 2026-12-06 after the owner's timeout and open to reversal):
-# with the bracket set within its band the stack
-# (rocker_bank_layout.END_CLEARANCE_MIN) clears the leaf unless the end arm's
-# hub or its rod is out of band, so those two are checked, the one out of band
-# replaced and the new part pinned to its mate. The foot hole is transferred
-# and the bracket screwed down only once that check has passed. The arms are
-# checked to slide freely with their rods once the shaft is held.
+# prefix of the hub or case it serves. A hub that fails step 17 a second
+# time leaves the loop first: the fitter goes no further and refers the bank
+# (R2027x warm-up machinist review, 2 of 3: the loops had no exit; delegated
+# ruling (Main) 2026-12-06, no precedent, #2144; supersedes the timed-out
+# auto-selection of (a), which checked only two of the stack's parts). Every
+# part within its limits and the bracket set within its band always pass the
+# leaf (END_CLEARANCE_MIN, north .0098 against .009, every stack term charged
+# in test_channel_axial_budget), so a second failure is a part or a setting
+# the package cannot name, not a remedy the fitter can repeat. A first
+# failure draws the shaft back and eases the clamp for either hub; the left
+# bracket, set and screwed at MHA-DT-00, is reset per its own sub-steps; the
+# right ear moves out to the span's upper limit; and either hub returns to
+# the bare shaft. The foot hole is transferred and the bracket screwed down
+# only once that check has passed. The arms are checked to slide freely with
+# their rods once the shaft is held.
 END_HUB_REMEDY: tuple[str, ...] = (
+    "hub-repeat-referred",
     "hub-shaft-drawn-back",
     "hub-clamp-eased",
     "left-hub-hold-down-loosened",
@@ -86,9 +89,6 @@ END_HUB_REMEDY: tuple[str, ...] = (
     "left-hub-hold-down-tightened",
     "left-hub-bracket-rechecked",
     "right-hub-span-to-upper-limit",
-    "hub-repeat-parts-checked",
-    "hub-repeat-part-replaced",
-    "hub-repeat-part-pinned",
     "hub-return",
 )
 # A pin that slid in by hand rejects its rod or bar (owner ruling 2026-11-28:
