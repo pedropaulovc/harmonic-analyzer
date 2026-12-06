@@ -127,6 +127,8 @@ def test_every_cross_sheet_step_pointer_lands_on_the_step_it_names() -> None:
         (channel_number, f"{north_ref}B"): "SET THE EAR INNER FACE TO ITS Y",
         (channel_number, f"{north_ref}E"): f"SCREW THE {bracket} DOWN",
         (channel_number, f"{north_ref}F"): "RECHECK Y",
+        # ... and the bank's datum by its front pedestal's own set.
+        (channel_number, f"{stack_ref}T"): "SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y",
         # ... and that drive-train step names the pinning step it relies on.
         (fitup_number, steps.RODS_PINNED_REF): "ROD FORK",
         # The support is screwed down before the north bracket is set on it.
@@ -222,7 +224,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     for key in steps.SEQUENCE:
         assert len(drawing._wrapped_step(key, drawing.FITUP_TEXT[key])) <= 6
     returns = {
-        "rod-pin-return": steps.RODS_PINNED_KEY,
+        "rod-pin-return": "parts-kitted",
         "hub-return": "bare-shaft-through-ears",
         "bar-pin-return": "bars-straight",
         "bar-straightened-return": "bars-straight",
@@ -234,7 +236,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         assert re.search(rf"RETURN TO STEP {steps.step_number(target)}\b", body), key
         # The return is the whole step: nothing but its block prefix before it.
         assert re.fullmatch(
-            r"(EITHER HUB: |PIN PUSHED OUT: )?RETURN TO STEP .*",
+            r"(NO PASS: |PIN PUSHED OUT: )?RETURN TO STEP .*",
             body,
         ), key
     for key in steps.SEQUENCE:
@@ -250,45 +252,51 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         first = steps.SEQUENCE.index(check) + 1
         assert steps.SEQUENCE[first : first + len(block)] == block, check
     # The hub block runs in the order it is used; every step after its
-    # condition carries the prefix of the hub it serves, so none reads as
-    # part of the main flow. Its exit is the kit (R2027x warm-up machinist
-    # review, 2 of 3: the loops had no exit; delegated ruling 2026-12-06
-    # (Main)): with every charged part checked within its limits before step
-    # 1, a failure is a mis-set bracket and resetting it passes the leaf
-    # (test_channel_axial_budget.test_with_every_charged_part_in_limits_each_end_hub_passes_its_leaf).
+    # condition carries its prefix, so none reads as part of the main flow.
+    # Its exit is the kit (R2027x warm-up machinist review, 2 of 3: the loops
+    # had no exit; delegated ruling 2026-12-06 (Main), no precedent, #2144):
+    # with every charged part checked within its limits before it is fitted,
+    # a failure is a setting made outside its band, and the block makes each
+    # setting again (test_channel_axial_budget.
+    # test_every_end_air_term_is_kitted_set_or_nominal_and_the_leaf_passes).
     block = steps.END_HUB_REMEDY
-    assert _step_body(block[0]).startswith("IF THE LEAF DID NOT PASS AT AN END HUB: ")
-    prefixes = {
-        "hub-": "EITHER HUB: ",
-        "left-hub-": "LEFT HUB: ",
-        "right-hub-": "RIGHT HUB: ",
-    }
+    assert _step_body(block[0]).startswith("IF THE LEAF DID NOT PASS: ")
     for key in block[1:]:
-        stem = max((p for p in prefixes if key.startswith(p)), key=len)
-        assert _step_body(key).startswith(prefixes[stem]), key
+        assert _step_body(key).startswith("NO PASS: "), key
     assert block[-1] == "hub-return"
     # The left bracket is reset by MHA-DT-00's own set, screw and recheck
     # sub-steps, never its drill-and-tap: the same bracket on its own tap.
     for key, sub in (
-        ("left-hub-bracket-reset", "B"),
-        ("left-hub-hold-down-tightened", "E"),
-        ("left-hub-bracket-rechecked", "F"),
+        ("hub-bracket-reset", "B"),
+        ("hub-hold-down-tightened", "E"),
+        ("hub-bracket-rechecked", "F"),
     ):
         assert _step_body(key).endswith(f"{steps.NORTH_BRACKET_SET_REF}{sub}."), key
+    # The bank's datum is reset by the front pedestal's own set, then both
+    # pedestals clamped again by their own steps.
+    assert _step_body("hub-bank-datum-reset").endswith(
+        f"{steps.CYLINDER_STACK_REF}{steps.FRONT_PEDESTAL_Y_LETTER}."
+    )
+    assert _step_body("hub-pedestals-clamped").endswith(
+        f"PER {steps.PEDESTALS_CLAMPED_REFS}."
+    )
     assert "REPLACE" not in " ".join(_step_body(key) for key in block)
     # The kit opens the package, at the bench, before anything is pinned: the
-    # parts whose bands the end air charges, each against its drawing, and
-    # the one remedy while the part is still loose.
+    # features whose bands the end air charges, each against its drawing, and
+    # an exchanged part checked the same way while it is still loose.
     assert steps.SEQUENCE[: len(steps.KIT_CHECK)] == steps.KIT_CHECK
     kit = _step_body("parts-kitted")
-    assert kit.startswith("AT THE BENCH, FIRST: CHECK ")
+    assert kit.startswith("AT THE BENCH, CHECK ")
     for name in (
-        f"{drawing.item('ch-rocker-arm')} HUB LENGTH AND ARM THICKNESS",
-        f"{drawing.item(drawing.explode.BRACKET)} EAR THICKNESS",
-        f"{drawing.item(drawing.explode.ROD)} RING AND FORK",
+        f"{drawing.item('ch-rocker-arm')} HUB LENGTH, ARM THICKNESS AND POSITION ON THE HUB",
+        f"{drawing.item(drawing.explode.ROD)} RING THICKNESS AND POSITION, TINE WALL AND SLOT WIDTH",
     ):
         assert name in kit, name
-    assert _step_body("kit-part-exchanged").startswith("IF A PART IS OUTSIDE ")
+    assert "EAR" not in kit  # the ears are set on their inner faces
+    assert _step_body("kit-part-exchanged") == (
+        "IF ONE IS OUTSIDE ITS LIMITS, EXCHANGE IT FOR ONE THAT PASSES "
+        f"STEP {steps.step_number('parts-kitted')}."
+    )
     # Rule 20: the sheet states facts, never governance words.
     assert not re.search(r"\bACCEPTED\b", " ".join(drawing.FITUP_TEXT.values()))
     # Each pin block opens with its condition; every later step carries "PIN
@@ -303,18 +311,18 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
             assert _step_body(key).startswith("PIN PUSHED OUT: "), key
     for prefix in ("rod", "bar"):
         assert _step_body(f"{prefix}-replaced").startswith("PIN PUSHED OUT: REPLACE THAT ITEM ")
-    # #3563: the right-hub remedy says which way the right ear moves: out,
-    # to the span's upper limit as view D prints it (nominal plus band), one
-    # action a step: the new setting, then the return on its own.
+    # #3563: the remedy says which way the right ear moves: out, to the
+    # span's upper limit as view D prints it (nominal plus band), one action
+    # a step: the new setting, then the return on its own.
     span_band = drawing.asm.DIMENSION_TOLERANCES[drawing.asm.EAR_SPAN_DIMENSION]
     upper = (bank.EAR_INNER_SPAN + span_band[1]) / 25.4
     assert drawing.notes.EAR_SPAN_UPPER_TEXT == f"{upper:.3f}" == "6.099"
-    assert _step_body("right-hub-span-to-upper-limit") == (
-        f"RIGHT HUB: AT STEP {steps.step_number('south-bracket-span-set')}, SET "
-        "THE EAR SPAN TO ITS UPPER LIMIT, 6.099."
+    assert _step_body("hub-span-to-upper-limit") == (
+        f"NO PASS: AT STEP {steps.step_number('south-bracket-span-set')}, SET "
+        "THE EAR SPAN TO 6.099, ITS MAXIMUM."
     )
     assert _step_body("hub-return") == (
-        f"EITHER HUB: RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
+        f"NO PASS: RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
     )
     assert ";" not in drawing.FITUP_STEPS
 
@@ -406,7 +414,7 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     # remedy prints only the band's upper limit (#3563), a different number.
     for text in (f"{nominal / 25.4:.3f}", f"{nominal / 25.4:.2f}"):
         assert not re.search(rf"(?<![\d.]){re.escape(text)}(?![\d])", drawing.FITUP_STEPS)
-    assert drawing.notes.EAR_SPAN_UPPER_TEXT in _step_body("right-hub-span-to-upper-limit")
+    assert drawing.notes.EAR_SPAN_UPPER_TEXT in _step_body("hub-span-to-upper-limit")
     assert asm.DIMENSION_TOLERANCES[asm.EAR_SPAN_DIMENSION] == (
         -bank.EAR_SPAN_BAND,
         bank.EAR_SPAN_BAND,
@@ -434,12 +442,12 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     # their wording). Drawn out of the hubs, the shaft lets the arms hang on
     # their rods: no step swings them down.
     hold_down = drawing.item(drawing.explode.BRACKET_HOLD_DOWN)
-    assert f"LOOSEN THE LEFT {hold_down}." in _step_body("left-hub-hold-down-loosened")
+    assert f"LOOSEN THE LEFT {hold_down}." in _step_body("hub-hold-down-loosened")
     number = dt_drive_train_steps.step_number(steps.NORTH_BRACKET_SET_KEY)
     for key, letter, action in (
-        ("left-hub-bracket-reset", "B", f"RESET THE LEFT {bracket}"),
-        ("left-hub-hold-down-tightened", "E", f"TIGHTEN THE LEFT {hold_down}"),
-        ("left-hub-bracket-rechecked", "F", "RECHECK"),
+        ("hub-bracket-reset", "B", f"RESET THE LEFT {bracket}"),
+        ("hub-hold-down-tightened", "E", f"TIGHTEN THE LEFT {hold_down}"),
+        ("hub-bracket-rechecked", "F", "RECHECK"),
     ):
         assert _step_body(key).endswith(
             f"{action} PER {steps.NORTH_BRACKET_SET_REF}{letter}."
@@ -450,6 +458,15 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     assert "SET THE EAR INNER FACE" in dt_steps[f"{number}B"]
     assert "SCREW THE MHA-CH-08 DOWN" in dt_steps[f"{number}E"]
     assert "RECHECK" in dt_steps[f"{number}F"]
+    stack = dt_drive_train_steps.step_number(steps.CYLINDER_STACK_KEY)
+    located = dt_drive_train_steps.step_number(steps.BANK_LOCATED_KEY)
+    assert "SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y" in (
+        dt_steps[f"{stack}{steps.FRONT_PEDESTAL_Y_LETTER}"]
+    )
+    assert dt_steps[f"{stack}{steps.FRONT_PEDESTAL_CLAMP_LETTER}"].startswith(
+        "CLAMP THE FRONT MHA-DT-02"
+    )
+    assert "CLAMP" in dt_steps[f"{located}{steps.BACK_PEDESTAL_CLAMP_LETTER}"]
     drawn = f"DRAW {shaft} BACK AS AT STEP {steps.step_number('shaft-drawn-back')}."
     assert _step_body("hub-shaft-drawn-back").endswith(drawn)
     assert _step_body("hub-clamp-eased").endswith(
@@ -1242,13 +1259,14 @@ def test_each_rod_fork_is_pinned_to_its_arm_at_the_bench_first() -> None:
     # Owner ruling 2026-11-28 (#3805): a pin that slid in by hand rejects its
     # rod or bar (note 1's press fit holds; the 2026-11-24 SLIP-and-bond
     # route is withdrawn). The pin comes out and the part is replaced, the
-    # new part going back to the step that starts it.
+    # new part going back to the step that starts it: a new rod to the kit,
+    # checked there before it is pinned.
     for prefix, host_pin, host, start, seat in (
         (
             "rod",
             drawing.explode.ROD_PIN,
             drawing.item(drawing.explode.ROD),
-            steps.RODS_PINNED_KEY,
+            "parts-kitted",
             "FORK",
         ),
         (

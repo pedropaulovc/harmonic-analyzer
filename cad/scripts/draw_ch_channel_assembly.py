@@ -1082,6 +1082,7 @@ def _fitup_text() -> dict[str, str]:
     # Literal stems, so the config-dependency analysis reads exactly these rows.
     support = _config.parts("fr-rocker-arm-support")["number"]
     top_frame = _config.parts("fr-top-frame")["number"]
+    pedestal = _config.parts("dt-arbor-pedestal")["number"]
     shaft, fulcrum_shaft = item("ch-pivot-shaft"), item("ch-fulcrum-shaft")
     bracket, pivot_set_screw = item(explode.BRACKET), item(explode.BRACKET_SET_SCREW)
     hold_down, keeper = item(explode.BRACKET_HOLD_DOWN), item(explode.KEEPER)
@@ -1112,15 +1113,18 @@ def _fitup_text() -> dict[str, str]:
     if abs(rear_face - front_face - KEEPER_INNER_FACE_SPAN_MM) > 1e-9:
         raise AssertionError("the view E lug span is not the fit-up span")
     return {
-        # The kit (steps.KIT_CHECK): every part whose band the end hubs' air
-        # charges is checked loose, so step 17 can only fail on a bracket.
+        # The kit (steps.KIT_CHECK): exactly the features whose bands the end
+        # hubs' air charges (test_channel_axial_budget.END_AIR_CLASS), checked
+        # loose, the gears' at MHA-DT-00 8A; an exchanged part passes the same
+        # check before it goes on.
         "parts-kitted": (
-            f"AT THE BENCH, FIRST: CHECK EACH {arm} HUB LENGTH AND ARM THICKNESS, EACH "
-            f"{bracket} EAR THICKNESS AND EACH {rod} RING AND FORK AGAINST ITS "
-            "DRAWING."
+            f"AT THE BENCH, CHECK EACH {arm} HUB LENGTH, ARM THICKNESS AND "
+            f"POSITION ON THE HUB AND EACH {rod} RING THICKNESS AND POSITION, "
+            "TINE WALL AND SLOT WIDTH TO ITS DRAWING."
         ),
         "kit-part-exchanged": (
-            "IF A PART IS OUTSIDE ITS DRAWING'S LIMITS THERE, EXCHANGE IT."
+            "IF ONE IS OUTSIDE ITS LIMITS, EXCHANGE IT FOR ONE THAT PASSES STEP "
+            f"{n('parts-kitted')}."
         ),
         # Each rod + arm pair is pinned at the bench, before the drive-train
         # cylinder stack captures the rod rings in their cams; the arms float
@@ -1140,14 +1144,14 @@ def _fitup_text() -> dict[str, str]:
         # note 1's press fit on MHA-CH-03 holds; the SLIP-and-bond route is
         # withdrawn). The pin is bought (sh_vn_pivot_pin_rod_spec), so the
         # press is kept by a new rod. One action a step (rule 22); every step
-        # after the push-out opens "PIN PUSHED OUT:", as the hub blocks open
-        # "LEFT HUB:", so none reads as main flow.
+        # after the push-out opens "PIN PUSHED OUT:", as the hub block's open
+        # "NO PASS:", so none reads as main flow.
         "rod-pin-pushed-out": (
             f"IF AN {pin} SLID IN OR SLIDES IN ITS FORK BY HAND, PUSH THAT PIN OUT."
         ),
         "rod-replaced": f"PIN PUSHED OUT: REPLACE THAT {rod}.",
         "rod-pin-return": (
-            f"PIN PUSHED OUT: RETURN TO STEP {n(steps.RODS_PINNED_KEY)} WITH THE NEW {rod}."
+            f"PIN PUSHED OUT: RETURN TO STEP {n('parts-kitted')} WITH THE NEW {rod}."
         ),
         # The fitter leaves this list after the rod pins for the drive train's
         # cylinder stack through its north-bracket set, then comes back here
@@ -1201,39 +1205,47 @@ def _fitup_text() -> dict[str, str]:
             f"{n('end-arms-pushed-to-ears')}, AND ITS {bracket} EAR ({detail})."
         ),
         # One remedy block (rule 22: one action a step) back to the bare
-        # shaft; it opens with its condition and every later step carries the
-        # prefix of the hub it serves, so none reads as main flow. Drawn out
-        # of the hubs, the shaft lets the arms drop and hang on their rods by
-        # themselves. With the kit's parts within their limits a failure is a
-        # mis-set bracket (steps.END_HUB_REMEDY): the left bracket was set and
-        # screwed at MHA-DT-00 (its Ø.180 foot hole gives the #8 screw room to
-        # shift), so it is reset, the same bracket on its own tap, by that
-        # sheet's set, screw and recheck sub-steps; the right bracket,
-        # re-spanned off it, follows.
+        # shaft; it opens with its condition and every later step carries its
+        # prefix, so none reads as main flow. Drawn out of the hubs, the shaft
+        # lets the arms drop and hang on their rods by themselves. With every
+        # kitted part within its limits a failure is a setting made outside its
+        # band (steps.END_HUB_REMEDY; test_channel_axial_budget), so the block
+        # makes each setting again in turn: the left bracket, set and screwed
+        # at MHA-DT-00 (its Ø.180 foot hole gives the #8 screw room to shift),
+        # the same bracket on its own tap by that sheet's set, screw and
+        # recheck sub-steps; the cylinder bank back to its datum by its front
+        # pedestal's set (the arbor, set-screwed in both pedestals at 9N, takes
+        # the back one with it; both are only clamped until MHA-DT-00 check 4);
+        # the right ear out to the span's upper limit as view D prints it.
         "hub-shaft-drawn-back": (
-            f"IF THE LEAF DID NOT PASS AT AN END HUB: DRAW {shaft} BACK AS AT "
+            f"IF THE LEAF DID NOT PASS: DRAW {shaft} BACK AS AT "
             f"STEP {n('shaft-drawn-back')}."
         ),
-        "hub-clamp-eased": f"EITHER HUB: EASE THE CLAMP ON THE RIGHT {bracket}.",
-        "left-hub-hold-down-loosened": f"LEFT HUB: LOOSEN THE LEFT {hold_down}.",
-        "left-hub-bracket-reset": (
-            f"LEFT HUB: RESET THE LEFT {bracket} PER {steps.NORTH_BRACKET_SET_REF}B."
+        "hub-clamp-eased": f"NO PASS: EASE THE CLAMP ON THE RIGHT {bracket}.",
+        "hub-hold-down-loosened": f"NO PASS: LOOSEN THE LEFT {hold_down}.",
+        "hub-bracket-reset": (
+            f"NO PASS: RESET THE LEFT {bracket} PER {steps.NORTH_BRACKET_SET_REF}B."
         ),
-        "left-hub-hold-down-tightened": (
-            f"LEFT HUB: TIGHTEN THE LEFT {hold_down} PER "
+        "hub-hold-down-tightened": (
+            f"NO PASS: TIGHTEN THE LEFT {hold_down} PER "
             f"{steps.NORTH_BRACKET_SET_REF}E."
         ),
-        "left-hub-bracket-rechecked": (
-            f"LEFT HUB: RECHECK PER {steps.NORTH_BRACKET_SET_REF}F."
+        "hub-bracket-rechecked": (
+            f"NO PASS: RECHECK PER {steps.NORTH_BRACKET_SET_REF}F."
         ),
-        # A right hub that fails sits too near its ear: the re-set moves the
-        # right ear outward, to the span's upper limit as view D prints it.
-        # One action a step (rule 22): the span's new setting, then the return.
-        "right-hub-span-to-upper-limit": (
-            f"RIGHT HUB: AT STEP {n('south-bracket-span-set')}, SET THE EAR SPAN TO "
-            f"ITS UPPER LIMIT, {notes.EAR_SPAN_UPPER_TEXT}."
+        "hub-pedestals-eased": f"NO PASS: EASE THE CLAMPS ON BOTH {pedestal}.",
+        "hub-bank-datum-reset": (
+            f"NO PASS: RESET THE FRONT {pedestal} PER "
+            f"{steps.CYLINDER_STACK_REF}{steps.FRONT_PEDESTAL_Y_LETTER}."
         ),
-        "hub-return": f"EITHER HUB: RETURN TO STEP {n('bare-shaft-through-ears')}.",
+        "hub-pedestals-clamped": (
+            f"NO PASS: CLAMP BOTH {pedestal} PER {steps.PEDESTALS_CLAMPED_REFS}."
+        ),
+        "hub-span-to-upper-limit": (
+            f"NO PASS: AT STEP {n('south-bracket-span-set')}, SET THE EAR SPAN TO "
+            f"{notes.EAR_SPAN_UPPER_TEXT}, ITS MAXIMUM."
+        ),
+        "hub-return": f"NO PASS: RETURN TO STEP {n('bare-shaft-through-ears')}.",
         "south-foot-transferred": (
             f"STILL CLAMPED, TRANSFER-DRILL THE RIGHT {bracket} FOOT HOLE INTO "
             f"THE {support} RAIL."
@@ -1259,7 +1271,7 @@ def _fitup_text() -> dict[str, str]:
         ),
         "pivot-shaft-held": f"CHECK {shaft} DOES NOT TURN OR SLIDE BY HAND.",
         "arms-follow-rods": (
-            f"CHECK EACH {arm} SLIDES FREELY ON {shaft}, FOLLOWING ITS {rod}."
+            f"CHECK EACH {arm} SLIDES FREELY ON {shaft} WITH ITS {rod}."
         ),
         # Owner ruling 2026-11-20 (#2343, option 2): the strap's position
         # frame stays on the arm's sheet, and the fork clearance is its

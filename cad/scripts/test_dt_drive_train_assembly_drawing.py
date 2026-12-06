@@ -761,7 +761,7 @@ def test_the_pedestals_are_set_by_feel_then_spotted_with_one_tripwire() -> None:
     )
     assert drawing.BANK_X_LIMITS == "6.618-6.626"
     # The bank steps clamp; no seat is cut and nothing is recorded there.
-    assert "8T. CLAMP THE FRONT MHA-DT-02 TO MHA-FR-01 THERE." in drawing.BANK_STEPS
+    assert "8V. CLAMP THE FRONT MHA-DT-02 TO MHA-FR-01 THERE." in drawing.BANK_STEPS
     assert "9F. CLAMP IT TO MHA-FR-01." in drawing.BANK_STEPS
     for gone in ("TRANSFER PUNCH", "MHA-DT-VN-62", "RECHECK TABLE", "DRILL AND TAP THE SEAT"):
         assert gone not in drawing.BANK_STEPS, gone
@@ -783,7 +783,7 @@ def test_the_back_ear_row_prints_the_title_block_s_full_window() -> None:
 def test_the_front_pedestal_row_names_its_route_and_an_owned_instrument() -> None:
     """DT-00 machinist round 1, delegated ruling 2026-11-25 (Main), no
     precedent; owner review #2144 (D36; accept DT-15): row 2 keeps its .007
-    window and names how 8R sets it: the mill's Y DRO from its 8P zero on
+    window and names how 8T sets it: the mill's Y DRO from its 8R zero on
     the MHA-FR-01 Y datum, the face found by the edge finder.  The DRO is
     owned and reads finer than .0005."""
     import tomllib
@@ -793,7 +793,7 @@ def test_the_front_pedestal_row_names_its_route_and_an_owned_instrument() -> Non
     assert row[-1] == f"DRO Y FROM {drawing.DRO_ZERO_STEP} ZERO, EDGE FINDER"
     steps = " ".join(drawing.BANK_STEPS.split())
     assert (
-        "8R. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (SETTING TABLE ROW 2) BY EDGE"
+        "8T. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (SETTING TABLE ROW 2) BY EDGE"
         f" FINDER ON THE DRO Y ZEROED AT {drawing.DRO_ZERO_STEP}."
     ) in steps
     assert f"{drawing.DRO_ZERO_STEP}. ZERO DRO X AND Y THERE." in steps
