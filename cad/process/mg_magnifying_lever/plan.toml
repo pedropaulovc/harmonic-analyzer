@@ -540,7 +540,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Light at the leaf's ends (too round): loosen the bit's set screw and set the tip .005 further out on the depth rod; light at its middle, or a ridge at the O.D. (too flat): .005 further in; tighten. Draw the offcut out to {{process.end_stickout_in:.2dot}} in again, face the dome off (Op 250), chamfer (Op 260), then repeat Ops 290–330. Under {{process.trial_grip_min_in:.2dot}} in left in the collet: saw a new trial offcut. Once it passes, leave the set screw alone until the lever's tip is cut."
+instruction = "Light at the leaf's ends (too round): loosen the bit's set screw and set the tip .005 further out on the depth rod; light at its middle, or a ridge at the O.D. (too flat): .005 further in; tighten. Face the dome off where the offcut stands (Op 250), then draw the offcut out to {{process.end_stickout_in:.2dot}} in again, chamfer (Op 260), then repeat Ops 290–330. Under {{process.trial_grip_min_in:.2dot}} in left in the collet: saw a new trial offcut. Once it passes, leave the set screw alone until the lever's tip is cut."
 
 [[setups]]
 machine_kind = "lathe"
