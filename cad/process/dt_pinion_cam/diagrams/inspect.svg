@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 12 px/mm: the cam end-on, lying on its O.D. on the surface plate, thick side down (the bore 2.000 mm above the O.D.'s centre at the highest reading, cad.bore_eccentricity_mm), the Ø1/4 drill shank (6.35 mm) in the bore Ø.2510 (cad.bore_dia_mm). H is the height gauge's highest reading over the shank as the cam is rolled. The height gauge and the plate are schematic (their sizes are not on record). -->
+  <!-- Hand picture, to scale at 12 px/mm: the cam end-on, lying on its O.D. on the surface plate, thick side down (the bore 2.000 mm above the O.D.'s centre at the highest reading, cad.bore_eccentricity_mm), the bore Ø.257 (cad.bore_dia_mm, the F drill) with Setup 3's pin in it, drawn as a .256 pin (6.502 mm) resting on the bore's bottom. H is the height gauge's highest reading over the pin as the cam is rolled. The height gauge and the plate are schematic (their sizes are not on record). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 4: the eccentricity read over the 1/4 shank on the surface plate (to scale, 12 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 4: the eccentricity read over the pin on the surface plate (to scale, 12 px/mm)</text>
   <rect class="fixture-table" x="40" y="360" width="680" height="20"/>
   <text class="label" x="50" y="375">surface plate</text>
   <circle class="part-kept" cx="300" cy="272.4" r="87.6"/>
-  <circle class="holes" cx="300" cy="248.4" r="38.25"/>
-  <circle class="part-rest" cx="300" cy="248.4" r="38.1"/>
+  <circle class="holes" cx="300" cy="248.4" r="39.17"/>
+  <circle class="part-rest" cx="300" cy="248.56" r="39.01"/>
   <rect class="part-rest" x="560" y="60" width="30" height="300"/>
-  <rect class="part-rest" x="300" y="202.3" width="260" height="8"/>
-  <line class="dims" x1="620" y1="360" x2="620" y2="210.3"/>
-  <line class="dims" x1="612" y1="210.3" x2="628" y2="210.3"/>
+  <rect class="part-rest" x="300" y="201.55" width="260" height="8"/>
+  <line class="dims" x1="620" y1="360" x2="620" y2="209.55"/>
+  <line class="dims" x1="612" y1="209.55" x2="628" y2="209.55"/>
   <line class="dims" x1="612" y1="360" x2="628" y2="360"/>
-  <text class="label" x="636" y="285.15">H</text>
+  <text class="label" x="636" y="284.78">H</text>
   <text class="label" x="40" y="60">eccentricity = H − O.D./2 − R/2</text>
-  <text class="label" x="40" y="76">(R: the shank, calipers), {{cad.bore_eccentricity_min_in:.3dot}}–{{cad.bore_eccentricity_max_in:.3dot}}</text>
-  <text class="label" x="40" y="120">1/4 drill's shank in the bore</text>
-  <line class="leader" x1="200" y1="124" x2="261.9" y2="248.4"/>
-  <circle class="leader-dot" cx="261.9" cy="248.4" r="2"/>
+  <text class="label" x="40" y="76">(R: the pin, calipers), {{cad.bore_eccentricity_min_in:.3dot}}–{{cad.bore_eccentricity_max_in:.3dot}}</text>
+  <text class="label" x="40" y="120">the largest pin that enters, in the bore</text>
+  <line class="leader" x1="200" y1="124" x2="260.99" y2="248.56"/>
+  <circle class="leader-dot" cx="260.99" cy="248.56" r="2"/>
   <text class="label" x="20" y="280">thick side down; roll it slowly,</text>
   <text class="label" x="20" y="296">read the highest point</text>
   <line class="leader" x1="150" y1="302" x2="238.68" y2="333.72"/>

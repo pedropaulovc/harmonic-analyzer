@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 7 px/mm. Left: a section at the hole (X 4.100, cad.set_screw_tap_station_mm), seen from the jaws' right ends looking −X, so +Y (the fixed jaw) is to the right and +X comes out of the page toward you. The cam on the inner top edges of the two 1 in parallels of the 6 in set, 1/8 thick, one against each jaw (process.parallel_height_mm, process.parallel_thickness_mm), its O.D. axis 6.023 mm over their tops (process.cross_axis_height_mm); the jaw tops 6.223 mm over Z0 (process.cross_jaw_top_mm); the bore Ø.2510 (cad.bore_dia_mm) 2.000 below the O.D.'s centre (thick wall up). The 1/4 orienting shank is out of the bore (op 200). The jaws' thickness and the bed are schematic. Right (the #50 picture): from the front (looking +Y, +X right), face F (X0) LEFT, the rear face 6.35 mm in from the jaws' right ends (process.cross_jaw_end_mm); the fixed jaw and its parallel behind the cam, running on left to a break line, the parallel's right end .125 in (22.2 px) inside the jaw's (6 in centred on the 6.247 in jaws); the balance cam at the jaws' left ends is off the picture and called out. The #50 drill (shop drill-50, Ø1.778 mm) on Y0 at X 4.100, its point at Z-9.834, dt-pinion-cam-02-set-screw's posted depth: its full diameter at the bore's axis, 9.30 mm below the top line (cad.set_screw_tap_into_axis_mm); it runs up to a break line. The T1 centre drill's spot is under it and not drawn. -->
+  <!-- Hand picture, to scale at 7 px/mm. Left: a section at the hole (X 4.100, cad.set_screw_tap_station_mm), seen from the jaws' right ends looking −X, so +Y (the fixed jaw) is to the right and +X comes out of the page toward you. The cam on the inner top edges of the two 1 in parallels of the 6 in set, 1/8 thick, one against each jaw (process.parallel_height_mm, process.parallel_thickness_mm), its O.D. axis 6.023 mm over their tops (process.cross_axis_height_mm); the jaw tops 6.223 mm over Z0 (process.cross_jaw_top_mm); the bore Ø.257 (cad.bore_dia_mm, the F drill) 2.000 below the O.D.'s centre (thick wall up). The orienting pin is out of the bore (op 170). The jaws' thickness and the bed are schematic. Right (the #50 picture): from the front (looking +Y, +X right), face F (X0) LEFT, the rear face 6.35 mm in from the jaws' right ends (process.cross_jaw_end_mm); the fixed jaw and its parallel behind the cam, running on left to a break line, the parallel's right end .125 in (22.2 px) inside the jaw's (6 in centred on the 6.247 in jaws); the balance cam at the jaws' left ends is off the picture and called out. The #50 drill (shop drill-50, Ø1.778 mm) on Y0 at X 4.100, its point at Z-9.834, dt-pinion-cam-02-set-screw's posted depth: its full diameter at the bore's axis, 9.30 mm below the top line (cad.set_screw_tap_into_axis_mm); it runs up to a break line. The T1 centre drill's spot is under it and not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Setup 3, dt-pinion-cam-02-set-screw T4: the #50 down into the bore, its full diameter at the bore's axis (to scale, 7 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 3, dt-pinion-cam-02-set-screw T3: the #50 down into the bore, its full diameter at the bore's axis (to scale, 7 px/mm)</text>
   <rect class="clamp" x="118.9" y="86.44" width="60" height="314.62"/>
   <text class="label-on-clamp" x="148.9" y="391.06" text-anchor="middle">moving</text>
   <rect class="fixture-support" x="178.9" y="223.26" width="22.22" height="177.8"/>
@@ -10,7 +10,7 @@
   <rect class="fixture-support" x="258.88" y="223.26" width="22.22" height="177.8"/>
   <rect class="fixture-vise" x="118.9" y="401.06" width="222.2" height="12"/>
   <circle class="part-kept" cx="230" cy="181.1" r="51.1"/>
-  <circle class="holes" cx="230" cy="195.1" r="22.31"/>
+  <circle class="holes" cx="230" cy="195.1" r="22.85"/>
   <line class="datum" x1="158.9" y1="130" x2="301.1" y2="130"/>
   <text class="datum-label" x="112.9" y="134" text-anchor="end">Z0 the top line</text>
   <text class="label" x="345.1" y="185.1">+Y →</text>
@@ -26,7 +26,7 @@
   <text class="label-on-clamp" x="426" y="118.44">(behind)</text>
   <text class="label-halo" x="430" y="391.06">its parallel</text>
   <rect class="part-kept" x="500" y="130" width="63" height="102.2"/>
-  <rect class="hidden" x="500" y="172.79" width="63" height="44.63"/>
+  <rect class="hidden" x="500" y="172.25" width="63" height="45.69"/>
   <text class="label" x="615.45" y="173.1">X0: face F,</text>
   <text class="label" x="615.45" y="189.1">on the left</text>
   <line class="leader" x1="613.45" y1="169.1" x2="500" y2="181.1"/>
@@ -51,6 +51,6 @@
   <text class="label" x="564.92" y="62">from face F</text>
   <line class="leader" x1="562.92" y1="50" x2="534.92" y2="70"/>
   <circle class="leader-dot" cx="534.92" cy="70" r="2"/>
-  <text class="label" x="10" y="431.06">the 1/4 orienting shank (ops 170–190)</text>
+  <text class="label" x="10" y="431.06">the orienting pin (ops 150–170)</text>
   <text class="label" x="10" y="447.06">is out of the bore before the drill</text>
 </svg>

@@ -26,8 +26,10 @@ ROD_LEN = LIFT_ROD_LEN
 CAP_R = 4.826  # .19
 CAP_SAG = CAP_R - math.sqrt(CAP_R**2 - ROD_DIA**2 / 4.0)
 # Analysis-only band of as-supplied 1/4 ground rod (stock-to-order.toml
-# 1018-ground-round-1-4, within +.0000/-.0008; printed REF). Used by cam slip
-# clearance (F19), lever hub bore clearance, and flat-depth checks.
+# 1018-ground-round-1-4, within +.0000/-.0008; printed REF). Used by the cam
+# bore's rod clearance (an F drill: owner question timed out 2026-12-06;
+# default A (rule-clean); supersedes F19/U27 for this bore; owner may reverse;
+# #2144), lever hub bore clearance, and flat-depth checks.
 ROD_DIA_BAND = SHAFT_H
 
 LEVER_NUMBER = "MHA-DT-16"
@@ -318,9 +320,11 @@ if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
     raise AssertionError("every marked dimension must state its decimal places")
 
 # Unturned 1/4 ground stock prints as "(Ø.2500)" reference (rule 4 form 4;
-# Codjiflo #3550 r1); ROD_DIA_BAND stays as the analysis band for cam slip.
-# Callout names the 2X MHA-DT-23 cams (F19); MHA-DT-18 (F26) and MHA-DT-16
-# (F23) are F-drilled clearance bores.
+# Codjiflo #3550 r1); ROD_DIA_BAND stays as the analysis band for the cams'
+# rod clearance. Callout names the 2X MHA-DT-23 cams; they, MHA-DT-18 (F26)
+# and MHA-DT-16 (F23) are F-drilled clearance bores (the cams: owner question
+# timed out 2026-12-06; default A (rule-clean); supersedes F19/U27 for this
+# bore; owner may reverse; #2144).
 STOCK_DIMENSIONS = frozenset({"RodDia"})
 ROD_DIA_CALLOUT = "\n".join(
     (

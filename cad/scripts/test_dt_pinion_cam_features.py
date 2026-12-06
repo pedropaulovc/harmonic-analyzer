@@ -111,21 +111,22 @@ def test_cam_feature_bands_are_the_printed_ones() -> None:
     assert od["finish_ra"] == 1.6 and od["mates"] == "MHA-DT-25"
     assert "callout" not in od and "CollarOd" not in drawing.DIMENSION_CALLOUTS
     bore = features["bore"]
-    # Ø.2510 REAM THRU, the MHA-DT-17 rod slides in by hand (fit audit F19);
-    # dia and clearance are the reamer's ANALYSIS band.
-    assert bore["dia"] == pytest.approx([_in(0.2510), _in(0.2515)])
-    assert bore["process"] == "ream" and bore["thru"] is True
+    # Ø.257 F DRILL THRU at the DRILLED HOLES +.004/0; the set screw locks
+    # the MHA-DT-17 rod in it, .0070-.0118 diametral on the rod's h band.
+    assert bore["dia"] == pytest.approx([_in(0.257), _in(0.261)])
+    assert bore["process"] == "drill" and bore["drill"] == "F"
+    assert bore["thru"] is True
     assert bore["callout"] == drawing.DIMENSION_CALLOUTS["BoreDia"]
     assert bore["mates"] == "MHA-DT-17"
     assert bore["diametral_clearance"] == pytest.approx(
-        [_in(0.0010), _in(0.0023)], abs=_in(0.00005)
+        [_in(0.0070), _in(0.0118)], abs=_in(0.00005)
     )
     # .079 at the title block's ±.005 from the OD's axis (fit audit S3); the
-    # thin side .0752 MIN.
+    # thin side .0705 MIN.
     _native_band(bore["eccentricity"], 0.074, 0.084, 3)
     assert bore["eccentricity_from"] == "cam_od" and bore["eccentricity_axis"] == "y"
     assert "eccentricity_callout" not in bore
-    assert bore["thin_wall_min"] == pytest.approx(_in(0.0752))
+    assert bore["thin_wall_min"] == pytest.approx(_in(0.0705))
     assert bore["thin_wall_callout"] == drawing.DIMENSION_CALLOUTS["ThinWallMin"]
     tap = features["set_screw_tap"]
     # Ø.070 TAP DRILL THRU TO BORE #2-56 UNC at the DRILLED HOLES +.004/0, .16

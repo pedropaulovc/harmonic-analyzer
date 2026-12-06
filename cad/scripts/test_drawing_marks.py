@@ -14,7 +14,6 @@ import _drawing_prefix
 import _drawing_tolerances
 from _fit_ream_slide import REAM_SLIDE
 from dt_pinion_cam_pin_spec import PIN_DIA_BAND
-from dt_pinion_cam_spec import BORE_BAND as CAM_BORE_BAND
 from dt_pinion_lever_spec import BORE_BAND as LEVER_BORE_BAND
 
 
@@ -150,16 +149,15 @@ def test_sub_hundredth_model_bands_get_exact_tolerance_precision(
     assert _drawing_tolerances._tolerance_places(*band, display_unit="mm") == expected
 
 
-@pytest.mark.parametrize(
-    ("band", "unit", "places"), [(PIN_DIA_BAND, "in", 4), (CAM_BORE_BAND, "in", 4)]
-)
+@pytest.mark.parametrize(("band", "unit", "places"), [(PIN_DIA_BAND, "in", 4)])
 def test_u27_slip_fit_bands_print_at_their_places(
     band: tuple[float, float], unit: str, places: int
 ) -> None:
-    # U27 (Main, 2026-09-23): the cam bore and cam pin moved from micron press
-    # and slide bands to slip-fit bands a novice can hold.  #290: the cam bore
-    # is the owned .2510 reamer's +.0005/.0000 and the cam pin the 5/32 drill
-    # rod's +/-.0005, both four places on their inch sheets.
+    # U27 (Main, 2026-09-23): the cam pin moved from a micron press band to a
+    # slip-fit band a novice can hold.  #290: the 5/32 drill rod's +/-.0005,
+    # four places on its inch sheet.  (The cam bore left U27 for an F drill:
+    # owner question timed out 2026-12-06; default A (rule-clean); supersedes
+    # F19/U27 for this bore; owner may reverse; #2144.)
     assert _drawing_tolerances._tolerance_places(*band, display_unit=unit) == places
 
 

@@ -27,7 +27,11 @@ import _config
 from _package_units import drawing_unit
 from _fit_deviations import deviations
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _printed_tolerance import printed_deviations
+from _printed_tolerance import (
+    drilled_oversize_mm,
+    drilled_undersize_mm,
+    printed_deviations,
+)
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from _gtol_cylinder import CylinderFace
 from dt_pinion_lift_rod_spec import ROD_DIA as LIFT_ROD_DIA
@@ -46,25 +50,25 @@ from dt_pinion_cam_geometry import (
 # places and roughness below are authored for it.
 UNIT = drawing_unit("parts/dt-pinion-cam", _config.parts("dt-pinion-cam"))
 
-# U27 (Main, 2026-09-23): slip fit on MHA-DT-17 lift rod (0.02-0.10 mm
-# clearance against rod h band). Reamed .2510 with owned reamer (#290); per fit
-# audit F19, prints .2510 with no band and accepts by hand slip on MHA-DT-17.
-# BORE_BAND is an unprinted analysis band (.2510-.2515) used by slip clearance
-# and thin-wall checks.
+# The bore is an F drill through (.257), printed with no band of its own: the
+# title block's DRILLED HOLES row (+.004/-.000) makes it .257-.261 (owner
+# question timed out 2026-12-06; default A (rule-clean); supersedes F19/U27
+# for this bore; owner may reverse; #2144).  The #2-56 set screw locks the
+# MHA-DT-17 rod in it, so the bore holds no fit: the rod only has to enter it.
+# BORE_BAND is that row, for the rod clearance and the thin-wall checks.
 LIFT_ROD_NUMBER = "MHA-DT-17"
-BORE_PLACES = 4
-BORE_BAND = (0.0127, 0.0)  # analysis (upper, lower) deviations
+BORE_DRILL = "F"
+BORE_PLACES = 3
+BORE_BAND = (drilled_oversize_mm(unit=UNIT), -drilled_undersize_mm(unit=UNIT))
 _BORE_LOWER, _BORE_UPPER = deviations(BORE_BAND)
-SLIP_CLEARANCE_MIN = round(
+ROD_CLEARANCE_MIN = round(
     BORE + _BORE_LOWER - (LIFT_ROD_DIA + LIFT_ROD_DIA_BAND[0]), 6
 )
-SLIP_CLEARANCE_MAX = round(
+ROD_CLEARANCE_MAX = round(
     BORE + _BORE_UPPER - (LIFT_ROD_DIA + LIFT_ROD_DIA_BAND[1]), 6
 )
-if SLIP_CLEARANCE_MIN < 0.02 or SLIP_CLEARANCE_MAX > 0.10:
-    raise AssertionError(
-        f"cam slip clearance {SLIP_CLEARANCE_MIN}-{SLIP_CLEARANCE_MAX} is outside 0.02-0.10"
-    )
+if ROD_CLEARANCE_MIN <= 0.0:
+    raise AssertionError("the largest MHA-DT-17 rod does not enter the least F drill")
 # Cam OD and eccentricity use title-block .XXX (+/-.005; fit audit S3, owner
 # ruling 2026-11-24). Rig-located assembly absorbs parked offset on MHA-DT-25
 # pins, and engage reach stays well over 0.25 mm (batch-dt/rig/derive_f19_s3.py).
@@ -100,8 +104,8 @@ THICK_SIDE_WALL_MIN_MM = (
     (CAM_OD + _OD_LOWER) / 2.0 - (BORE + _BORE_UPPER) / 2.0 + (ECC + _ECC_LOWER)
 )
 # Rule 17 on an inch sheet: .080 in target, .060 in floor.  At the printed
-# limits (OD .570, bore .2515, eccentricity .084) the thin side keeps .07525
-# in, between the floor and the target: owner minor RV-01
+# limits (OD .570, the F drill at .261, eccentricity .084) the thin side keeps
+# .0705 in, between the floor and the target: owner minor RV-01
 # (cad/config/parts/dt-pinion-cam.yaml), restated for fit audit S3, accepts
 # a wall between the two, so anything under the floor must be ruled again.
 if THIN_SIDE_WALL_MIN_MM < WALL_FLOOR_MM - 1e-9:
@@ -110,10 +114,10 @@ if THIN_SIDE_WALL_MIN_MM < WALL_FLOOR_MM - 1e-9:
 # Rule 20: the sheet states RV-01's wall on a native dimension, never in note
 # text.  build_dt_pinion_cam draws a hidden construction line up the thin side
 # from the bore's top, as long as the printed minimum, and prints it as the
-# single limit ".0752 MIN" (swTolMIN prints the nominal plus MIN): .07525
-# floored to four places, so the sheet never states more wall than the worst
-# case leaves.  Its band runs up to the printed best case (OD .580, bore
-# .2510, eccentricity .074).
+# single limit ".0705 MIN" (swTolMIN prints the nominal plus MIN): the worst
+# case floored to four places, so the sheet never states more wall than the
+# worst case leaves.  Its band runs up to the printed best case (OD .580, the
+# F drill at .257, eccentricity .074).
 THIN_WALL_MIN_PLACES = 4
 THIN_WALL_MIN_MM = round(
     math.floor(THIN_SIDE_WALL_MIN_MM / 25.4 * 10**THIN_WALL_MIN_PLACES + 1e-9)
@@ -180,9 +184,11 @@ SET_SCREW_SUBFLUSH_MIN_MM = (
 if SET_SCREW_SUBFLUSH_MIN_MM <= 0.0:
     raise AssertionError("the longest supplied screw can stand proud of the cam OD")
 
-# Fit audit F19 (rule 4 form 3, necessity N-01 for thin wall): reamed .2510
-# with no printed band; MHA-DT-17 rod is the gauge (two lines, rule 7).
-BORE_CALLOUT = f"REAM THRU; {LIFT_ROD_NUMBER} ROD\nSLIDES IN BY HAND"
+# The bore's callout names its drill only (rule 7): the set screw locks the
+# rod, so the bore states no fit and no gauge (owner question timed out
+# 2026-12-06; default A (rule-clean); supersedes F19/U27 for this bore; owner
+# may reverse; #2144).
+BORE_CALLOUT = f"{BORE_DRILL} DRILL THRU"
 # Tap mouth clears the follower track by >= 45 deg
 # (test_cam_set_screw_hole_stays_clear_of_the_follower; omitted from sheet per
 # fan-out screen 20261107T081227004Z). OD/eccentricity notes dropped under S3
@@ -215,7 +221,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 }
 
 # Model-owned decimal places (build_dt_pinion_cam stamps them; drawing reads
-# them back): 4 places on BoreDia (.2510 reamer) and ThinWallMin (RV-01), 3 on
+# them back): 4 places on ThinWallMin (RV-01), 3 on BoreDia (F drill .257),
 # CollarOd/CollarCy (+/-.005) and #2-56 tap drill, 2 on Depth and TapCz.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "CollarProfile": {"CollarOd": COLLAR_OD_PLACES, "CollarCy": ECC_PLACES},
