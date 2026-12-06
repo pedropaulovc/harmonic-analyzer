@@ -494,14 +494,11 @@ status = "to_order"
 note = "Not owned: to buy (owner 2026-11-29). The steel jaws of fixtures.bench-vise-irwin-6 (6 in, corrected from 4.5 in on 2026-12-02) hold the magnets; the 5 in pair leaves 1 in uncovered unless swapped for a 6 in pair before ordering. The pair's thickness is not published: the vise's opening with them on is not read."
 
 [tools.aviation-snips-straight]
-make = "Irwin"
-sku = "2073113"
-source = "https://www.travers.com/product/irwin-2073113-snips-61-163-025"
-purchase = "Travers 61-163-025, Irwin 2073113 aviation snips, 18 ga CRS capacity, 10 in overall, 1-3/8 in cut, $23.48 (read live 2026-11-23). Straight cut: the Travers listing does not state the direction, and Irwin's page for 2073113 (https://www.irwintools.com/product/2073113/utility-snips, read 2026-11-23) lists it as \"IRWIN Aviation Snips Straight\"."
 name = "Aviation snips, straight cut"
 kind = "snips"
-status = "to_order"
-note = "Not owned: to buy (the shop records no snips or sheet shear). Cuts the MHA-DT-03-TL-02 comb's blank off the .020 brass sheet; any straight-cut aviation snips rated for 18 ga mild steel serve on .020 brass."
+status = "on_hand"
+note = "On hand (owner, Pedro, 2026-12-06: already owns aviation snips; make/model not recorded). Replaces the unbought Travers 61-163-025 / Irwin 2073113 purchase candidate. Cuts the MHA-DT-03-TL-02 comb's blank off the .020 brass sheet and MHA-FR-04 nameplate stock."
+cite = ["Owner (Pedro) 2026-12-06: already owns aviation snips"]
 
 [tools.tramming-indicator-holder]
 name = "Zero Set universal test indicator holder, stepped 1/4-3/8-1/2 in post"

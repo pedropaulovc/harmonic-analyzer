@@ -88,13 +88,11 @@ status = "to_order"
 note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-DT-37-TL-01 file the tooth-space form (.0114-.0323)."
 
 [tools.number-stamps]
-make = "C.H. Hanson"
-sku = "20541"
-source = "https://www.travers.com/product/ch-hanson-20541-letters-figures-99-006-013"
-purchase = "Travers 99-006-013, C.H. Hanson 20541 steel number stamp set, 1/8 in characters, 0-8 (6 serves as 9), $23.75 (read live 2026-11-22): the sheet's 1/8 FIGURE STAMP."
+name = "Steel number stamp set"
 kind = "stamp_set"
-status = "to_order"
-note = "Not owned: to buy. MHA-FR-01 STAMP \"2\", 1/8 FIGURE STAMP (owner decision 2026-11-19, #3124 item 1)."
+status = "on_hand"
+note = "On hand (owner, Pedro, 2026-12-06: already owns number stamp set; make/model not recorded). Replaces the unbought Travers 99-006-013 / C.H. Hanson 20541 purchase candidate. Covers MHA-FR-01 STAMP \"2\", 1/8 FIGURE STAMP (owner decision 2026-11-19, #3124 item 1)."
+cite = ["Owner (Pedro) 2026-12-06: already owns number stamp set"]
 
 # Owner ruling 2026-11-23 (tool audit Q5): the dome ends are turned with a
 # bought ball and radius turning tool; step-and-file is the fallback for any
