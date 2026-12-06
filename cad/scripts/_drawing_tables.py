@@ -417,44 +417,43 @@ def _wizard_lengths_mm(data: Any, members: Sequence[str]) -> list[float]:
     return lengths
 
 
-def _display_dimensions(owner: Any) -> Iterator[tuple[int, float]]:
-    """Each display dimension of ``owner`` as (``swDimensionType_e``, value mm)."""
-    display = owner.GetFirstDisplayDimension()
+def _display_dimensions(feature: Any) -> Iterator[tuple[int, str, float]]:
+    """Each display dimension ``feature`` reaches, including its sub-features'
+    (``IFeature.GetFirstDisplayDimension`` walks both), as
+    (``swDimensionType_e``, owning feature name, value mm)."""
+    display = feature.GetFirstDisplayDimension()
     while display is not None:
         display = _early_bound(display, "IDisplayDimension")
         dimension = _early_bound(display.GetDimension2(0), "IDimension")
-        yield int(display.Type2), float(dimension.SystemValue) * 1000.0
-        display = owner.GetNextDisplayDimension(display)
+        # FullName is "<dimension>@<owning feature>@<document>".
+        parts = str(dimension.FullName).split("@")
+        owner = parts[1] if len(parts) > 2 else ""
+        yield int(display.Type2), owner, float(dimension.SystemValue) * 1000.0
+        display = feature.GetNextDisplayDimension(display)
 
 
 def _feature_dimension_lengths_mm(feature: Any) -> tuple[list[float], list[float]]:
-    """A hole feature's diameters and depths from its dimensions, in mm.
+    """A non-wizard hole feature's diameters and depths from its dimensions, mm.
 
     Diameters come from the diameter and radial dimensions of the feature and
-    its sketches; depths only from the feature's own linear dimensions, since
-    its placement sketch's linear dimensions are hole-centre coordinates.
+    its sketches; depths only from linear dimensions the feature itself owns,
+    never its sketches' (hole-centre coordinates, plane offsets).
     """
     diameter_type = _sw_type_info.constant("swDiameterDimension")
     radial_type = _sw_type_info.constant("swRadialDimension")
     linear_type = _sw_type_info.constant("swLinearDimension")
+    name = str(feature.Name)
     diameters: list[float] = []
     depths: list[float] = []
-    owners = [feature]
-    sub = feature.GetFirstSubFeature()
-    while sub is not None:
-        sub = _early_bound(sub, "IFeature")
-        owners.append(sub)
-        sub = sub.GetNextSubFeature()
-    for owner in owners:
-        for kind, value in _display_dimensions(owner):
-            if not value > 0.0:
-                continue
-            if kind == diameter_type:
-                diameters.append(value)
-            elif kind == radial_type:
-                diameters.append(2.0 * value)
-            elif kind == linear_type and owner is feature:
-                depths.append(value)
+    for kind, owner, value in _display_dimensions(feature):
+        if not value > 0.0:
+            continue
+        if kind == diameter_type:
+            diameters.append(value)
+        elif kind == radial_type:
+            diameters.append(2.0 * value)
+        elif kind == linear_type and owner == name:
+            depths.append(value)
     return diameters, depths
 
 
@@ -462,8 +461,8 @@ def _selected_hole_values(draw: Any, *, label: str) -> HoleValues:
     """Diameters and depths of the holes selected (mark 2) for ``InsertHoleTable3``.
 
     Each hole's feature is the one owning a cylindrical face on its selected
-    edge: a Hole Wizard feature contributes its wizard data, and every hole
-    feature its own and its sketches' diameter and linear dimensions.
+    edge: a Hole Wizard feature contributes its wizard data only, and any
+    other hole feature its dimensions (``_feature_dimension_lengths_mm``).
     """
     selection_manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
     features: dict[str, Any] = {}
@@ -490,14 +489,15 @@ def _selected_hole_values(draw: Any, *, label: str) -> HoleValues:
     sources = []
     for name, feature in features.items():
         kind = str(feature.GetTypeName2())
-        feature_diameters, feature_depths = _feature_dimension_lengths_mm(feature)
         if kind == "HoleWzd":
             definition = feature.GetDefinition()
             if definition is None:
                 raise RuntimeError(f"{label} Hole Wizard feature {name} has no definition")
             data = _early_bound(definition, "IWizardHoleFeatureData2")
-            feature_diameters += _wizard_lengths_mm(data, _WIZARD_DIAMETERS)
-            feature_depths += _wizard_lengths_mm(data, _WIZARD_DEPTHS)
+            feature_diameters = _wizard_lengths_mm(data, _WIZARD_DIAMETERS)
+            feature_depths = _wizard_lengths_mm(data, _WIZARD_DEPTHS)
+        else:
+            feature_diameters, feature_depths = _feature_dimension_lengths_mm(feature)
         if not feature_diameters:
             raise RuntimeError(
                 f"{label} hole feature {name} ({kind}) reads no diameter from its "
