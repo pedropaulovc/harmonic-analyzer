@@ -1017,7 +1017,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. Turn the dividing head until one jaw stands toward the operator, level; lock. 3D probe in (console `M6 T99`). The ball beside that jaw's front face, level with the axis by eye, .50 to the operator's side of the bar, .10 in front of the face. Touch toward −X: `G10 L20 P1 X<−S + {{process.probe_radius_mm:in.4dot}}>` (jaw face −S + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.0000`, `G90`."
+instruction = "X0. Turn the dividing head until one jaw stands toward the operator, level; lock. 3D probe in (console `M6 T99`). The ball beside that jaw's front face, level with the axis, .50 to the operator's side of the bar, .10 in front of the face. Touch toward −X: `G10 L20 P1 X<−S + {{process.probe_radius_mm:in.4dot}}>` (jaw face −S + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.0000`, `G90`."
 diagram = { file = "diagrams/probe.svg", alt = "To scale, from above: the probe's ball on the front face of the jaw toward the operator, .50 from the bar; X0 the free face, S in front of it." }
 
 [[setups.operations]]
