@@ -1355,7 +1355,7 @@ inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} ({{process.cutte
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Kit sheet step 15, the crank's plunger in a hole of the blank's circle from here to the last tooth: the crank clockwise by whole holes until item 1's flat stands upright, facing the cutter (the key pointing at it). A light hand turns the chuck back, against the clockwise crank's drive, until it stops (the worm's backlash taken up); lock the spindle there (step 20's lock, made now)."
+instruction = "Kit sheet step 15, the crank's plunger in a hole of the blank's circle from here to the last tooth: the crank clockwise by whole holes until the arbor TL-03's flat stands upright, facing the cutter (the key pointing at it). A light hand turns the chuck back, against the clockwise crank's drive, until it stops (the worm's backlash taken up); lock the spindle there (step 20's lock, made now)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1371,8 +1371,8 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "If step 18 fails: step 19 in the jaws, never by the crank. Slacken the chuck a little with its key; turn item 1 by hand until the indicator reads half its step-18 reading; tighten. Op 610's runout again with the same indicator (unlock; 40 crank turns clockwise back to the plunger's hole; backlash and lock as Op 650); S again (changed: X0 as Op 620); then Op 660 again."
-diagram = { file = "diagrams/level-keyed.svg", alt = "Looking −X from the tailstock: the keyed arbor in the BS-0's 3-jaw, its witness flat upright facing the cutter, the lever indicator on the mill head against the flat; item 1 turned a little in the slackened jaws, the plunger left in its hole." }
+instruction = "If step 18 fails: step 19 in the jaws, never by the crank. Slacken the chuck a little with its key; turn the arbor TL-03 by hand until the indicator reads half its step-18 reading; tighten. Op 610's runout again with the same indicator (unlock; 40 crank turns clockwise back to the plunger's hole; backlash and lock as Op 650); S again (changed: X0 as Op 620); then Op 660 again."
+diagram = { file = "diagrams/level-keyed.svg", alt = "Looking −X from the tailstock: the keyed arbor in the BS-0's 3-jaw, its witness flat upright facing the cutter, the lever indicator on the mill head against the flat; the arbor turned a little in the slackened jaws, the plunger left in its hole." }
 inspection = "Neck and pilot {{process.arbor_tir_in:.4dot}} ({{process.arbor_tir_mm:.3f}} mm) total or less; the flat zero within .0003 (0.008 mm)."
 gauge_checks = [{ gauge = "dti", band_mm = [0, 0.00762] }]
 
