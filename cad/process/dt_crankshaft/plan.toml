@@ -24,7 +24,10 @@
 #   touches off on in Setup 7.
 # - Setup 7, lathe: the jig on the tool post bored in place, then the drive-
 #   pin holes: first in the slug (measured; the DRO targets corrected), then
-#   in the shaft. The jig stays on the tool post throughout.
+#   in the shaft. The jig stays on the tool post throughout, a jack under its
+#   head from the cross slide: owner question Q76 timed out 2026-12-06; (A)
+#   applied, geometry unconfirmed (Op 550 checks it on first use; if the
+#   cross slide does not reach, the jig is remade short, option (B)).
 # - Setup 8, mill, vise: the #9 cross hole through the stub, the pin line
 #   clocked level from the drive-pin holes (dt-crankshaft-01-cross-hole).
 # - Setup 9, bench: deburr, punch mark, check, oil.
@@ -231,7 +234,7 @@ jig_clearance_max_in = 0.0025
 # on the diameter) plus the micrometer's .0001 graduation, so a pass taken from
 # just over lands inside. Read back to back with the shaft's journal on the
 # same micrometer, so the micrometer's zero cancels. This window is in-process
-# only: the slug's acceptance is its clearance in the jig bore (Op 590, at
+# only: the slug's acceptance is its clearance in the jig bore (Op 610, at
 # most jig_clearance_max_in), the shaft journals' own rule.
 slug_journal_under_max_in = 0.0005
 slug_journal_under_max_mm = 0.0127
@@ -243,11 +246,11 @@ slug_journal_under_max_mm = 0.0127
 # the shaft's holes are done; it rides with the cross slide. Standing on the
 # cross slide, the head's underside is the swing over the cross slide's half
 # (6.66 / 2, shop machines.pm-1127vf-lb) less the head's .50 above it: 2.83, in
-# the HHIP Little Giant set's 2-1/4 to 3-3/8. Where the compound reaches under
-# the head instead, the jack stands on it, set the same way to that gap: the
-# HHIP 23-30 mm screw jack (.91-1.18). Option (A) of owner question Q76
-# (2026-12-06), not yet answered: the coordinator's default, carried while
-# the owner rules; (B) a shorter jig, (C) an exception on the computed bend.
+# the HHIP Little Giant set's 2-1/4 to 3-3/8. Owner question Q76 timed out
+# 2026-12-06; (A) applied, geometry unconfirmed: the cross slide's reach under
+# the head is not on record, so Op 550 checks it before the jig is bored and
+# stops the setup if the jack cannot stand there in its range ((B), the jig
+# remade with its head at most about 1 in out of the holder).
 jig_head_out_in = 2.75
 jig_jack_from_face_in = 0.3
 jig_jack_gap_in = 2.83
@@ -472,11 +475,6 @@ ref = "dti"
 id = "jack-set"
 name = "Jack screw set, 2-1/4 to 3-3/8 in (HHIP Little Giant style)"
 ref = "jack-screw-set-hhip-3900-0266"
-
-[[tools]]
-id = "jack-small"
-name = "Screw jack, .91 to 1.18 in (HHIP 3901-0076)"
-ref = "screw-jacks-hhip-3901-0076"
 
 [[tools]]
 id = "collet-holder"
@@ -923,7 +921,7 @@ feed = "carriage and cross-slide handwheels, light"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: mike the stub beside the spigot face and .50 out; mike the slug's journal and the shaft's smaller journal back to back on the same micrometer; write each reading here (Setup 7 reads against them)."
-inspection = "Stub within .001 of the shaft's own Op 220 reading (each piece's offsets are read on its own miked stub). Journal .0000–{{process.slug_journal_under_max_in:.4dot}} under the shaft's smaller journal (one .0002-a-side pass plus the micrometer's .0001), never over: it then enters the jig bore wherever the shaft does, and Setup 8's jaws close on the shaft. Its acceptance is its fit in the jig bore, Op 590."
+inspection = "Stub within .001 of the shaft's own Op 220 reading (each piece's offsets are read on its own miked stub). Journal .0000–{{process.slug_journal_under_max_in:.4dot}} under the shaft's smaller journal (one .0002-a-side pass plus the micrometer's .0001), never over: it then enters the jig bore wherever the shaft does, and Setup 8's jaws close on the shaft. Its acceptance is its fit in the jig bore, Op 610."
 gauge_checks = [{ gauge = "micrometers", band_mm = [0.0, 0.0254] }, { gauge = "micrometers", band_mm = [0.0, "{{process.slug_journal_under_max_mm}}"] }]
 
 [[setups.operations]]
@@ -986,11 +984,11 @@ instruction = "If a pip or a hollow shows: another light skim; a burr at the rim
 [[setups]]
 machine_kind = "lathe"
 title = "Drive-pin holes in the jig: the slug, then the shaft"
-uses = ["jig", "drill-chuck", "pin-plugs", "dti", "jack-set", "jack-small"]
+uses = ["jig", "drill-chuck", "pin-plugs", "dti", "jack-set"]
 machine = "PM-1127VF-LB lathe / the jig on the AXA No. 4 holder; cutters in the 3-jaw, then in the drill chuck"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The drive-pin jig (This job: To make), its shank in the AXA No. 4 holder on the tool post, its head toward the headstock, the holder's height collar set with the jig's axis at the spindle's centre height (by the centre in the 3-jaw on the jig face). The head stands {{process.jig_head_out_in:.2f}} out of the holder: before the jig is bored, a jack goes under the head {{process.jig_jack_from_face_in:.2dot}} behind its face, standing on the cross slide (a gap of about {{process.jig_jack_gap_in:.2f}}: the 2-1/4–3-3/8 set's jack) or, if the compound lies under the head there, on the compound (the .91–1.18 jack); read the gap with the calipers' depth rod and open the jack to just under it. The lever indicator on its magnetic base reads the head's top beside the jack: screw the jack up until the needle just moves, back it to the needle's zero and lock it. The jack rides with the cross slide and stays in until the shaft's holes are done. The holder is not moved again until then, except for a new slug or a restart, whose turning needs the post: then the jack comes out and the holder off; the holder goes back on its height collar, the jack is set again as above, X0 is swept again and the targets are proved again on the new slug before the shaft."
+holding = "The drive-pin jig (This job: To make), its shank in the AXA No. 4 holder on the tool post, its head toward the headstock, the holder's height collar set with the jig's axis at the spindle's centre height (by the centre in the 3-jaw on the jig face). The head stands {{process.jig_head_out_in:.2f}} out of the holder, so a jack of the 2-1/4–3-3/8 set stands on the cross slide under it, {{process.jig_jack_from_face_in:.2dot}} behind its face, from before the jig is bored (Op 550) until the shaft's holes are done; it rides with the cross slide. The holder is not moved again until then, except for a new slug or a restart, whose turning needs the post: then the jack comes out and the holder off; the holder goes back on its height collar, the jack is set again as Op 550 says, X0 is swept again and the targets are proved again on the new slug before the shaft."
 # The jig's bore lies on the spindle axis because it is cut in place.
 datum = "X0 (cross-slide DRO, set to read radius for this setup) the stub's axis: the DTI in the drill chuck swept round the stub, front and back readings equal. Z (carriage DRO, inches) the spigot's stub-side face (the spigot face): its height H below the stub's end (the slug's stub end faced in Setup 6, the shaft's dome apex) read with the calipers' depth rod and written; each cutter at X0, spindle stopped, its tip touched on the stub's end, DRO Z set to +H, then the carriage backed off .10 before any cross-slide move; the spindle started only at the hole's target. No cutter is touched on the face itself: the holes' stations would swallow its tip."
 diagram = { file = "diagrams/jig.svg", alt = "Plan from above, 3 px/mm: the jig on the tool post in the AXA No. 4 holder, its head toward the headstock, the jack under the head {{process.jig_jack_from_face_in:.2dot}} behind its face; the 27/64 drill in the 3-jaw, the jig fed onto it with the carriage to {{process.jig_ream_depth_in:.2f}} plus .10 deep." }
@@ -998,7 +996,13 @@ lathe_hold = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Jig bore depths: before each of the next three cutters cuts, spindle stopped, feed the jig onto its tip with the carriage and set carriage DRO Z0 there, on the jig face."
+instruction = "Before the jig is bored: a jack of the 2-1/4–3-3/8 set on the cross slide under the head, {{process.jig_jack_from_face_in:.2dot}} behind its face. Read the gap from the cross slide to the head's underside there with the calipers' depth rod (about {{process.jig_jack_gap_in:.2f}}) and open the jack to just under it. The lever indicator on its magnetic base on the head's top beside the jack: screw the jack up until the needle just moves, back it to the needle's zero and lock it."
+inspection = "The jack stands on the cross slide under the head's front end, and the gap is within the jack's 2-1/4–3-3/8."
+gauge_checks = [{ gauge = "calipers", band_mm = [57.15, 85.725] }]
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "If the cross slide does not reach under the head's front end, or the gap is outside 2-1/4–3-3/8: stop; this setup is not run as written. The jig is remade with its head no more than 1 in out of the holder, and the setup is planned again for it."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1006,7 +1010,7 @@ speed_kind = "spindle"
 tool = "centre-1"
 drilling = "none"
 sizing = "other"
-instruction = "Jig bore, the No. 1 centre drill in the 3-jaw: feed the jig onto it with the carriage handwheel to about Ø.10 across the countersink (the No. 1's body is Ø.125)."
+instruction = "Jig bore, the No. 1 centre drill in the 3-jaw. Before it cuts, and before each of the next two cutters, spindle stopped: feed the jig onto the cutter's tip with the carriage and set carriage DRO Z0 there, on the jig face. Then feed the jig onto the centre drill with the carriage handwheel to about Ø.10 across the countersink (the No. 1's body is Ø.125)."
 rpm = 2000
 feed = "carriage handwheel, light"
 fluid = "drill"
@@ -1092,7 +1096,7 @@ tool = "reamer-0930"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}" }
 instruction = "The .0930 reamer {{process.ream_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above: through the spigot into the gap behind it, its tip to Z-{{process.ream_tip_in:.3dot}}, fed in and back out with the spindle running."
-diagram = { file = "diagrams/jig-ream-0930.svg", alt = "As Op 650's picture: the .0930 reamer, {{process.ream_stickout_in:.2f}} in out, through the spigot into the spacer gap, its tip at Z-{{process.ream_tip_in:.3dot}} from the spigot face." }
+diagram = { file = "diagrams/jig-ream-0930.svg", alt = "As Op 660's picture: the .0930 reamer, {{process.ream_stickout_in:.2f}} in out, through the spigot into the spacer gap, its tip at Z-{{process.ream_tip_in:.3dot}} from the spigot face." }
 rpm = 600
 feed = "carriage handwheel, steady"
 fluid = "ream"

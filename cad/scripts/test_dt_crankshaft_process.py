@@ -88,7 +88,7 @@ def test_the_slug_journal_window_is_one_light_pass_plus_the_micrometer():
     window = p["slug_journal_under_max_in"]
     assert window == pytest.approx(2 * light_pass_a_side + graduation, abs=1e-6)
     assert p["slug_journal_under_max_mm"] == pytest.approx(window * IN, abs=1e-4)
-    # The window alone never uses up the jig bore's clearance (Op 590).
+    # The window alone never uses up the jig bore's clearance (Op 600).
     assert window < p["jig_clearance_max_in"]
 
 

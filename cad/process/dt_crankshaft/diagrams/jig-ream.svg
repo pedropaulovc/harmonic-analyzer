@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
   <!-- As Setup 7's picture. The .4385 reamer (11.138 = 33.4 px; square end with the 12 % cue, its lead not on record) in the 3-jaw, the jig fed onto it to jig_ream_depth_in 2.95, backed off with the spindle running. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
-  <text class="title" x="20" y="22">Op 580: ream the jig bore .4385, {{process.jig_ream_depth_in:.2f}} deep (3 px/mm)</text>
+  <text class="title" x="20" y="22">Op 590: ream the jig bore .4385, {{process.jig_ream_depth_in:.2f}} deep (3 px/mm)</text>
   <line class="centre-line" x1="20" y1="150" x2="740" y2="150"/>
   <rect class="cutter" x="30" y="60" width="50" height="180"/>
   <rect class="cutter" x="80" y="104" width="30" height="30"/>
