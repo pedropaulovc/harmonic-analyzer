@@ -1048,7 +1048,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over the gear's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`, which deepens every space by that much; run the file here; index on, the same way, to the first space, run it; on again to the opposite space; Z up as Op 350, read W again. Still over the band: the same shift again. In the band: on to Op 370. Under: the teeth are thin; scrap, a new piece from Setup 1."
+instruction = "If W is over the gear's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`, which deepens every space by that much; run the file here; index on, the same way, to the first space, run it; on again to the opposite space; Z up as Op 350, read W again. Still over the band: the same shift again. In the band: on to Op 370. Under: the teeth are thin; scrap; the gear again (table 'Pieces', 'A blank scrapped')."
 inspection = "W in the gear's band (table 'Gears')."
 gauge_checks = [{ gauge = "micrometers", band_mm = [7.91464, 8.08228] }]
 
@@ -1299,7 +1299,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over .5668 (the band's middle): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − .5668)>`; run the file here; 12 holes to the first space, run; 12 holes back; Z up as Op 350, read W again. Still over .5704: the same shift again. W .5632–.5704: on to Op 590. Under .5632: scrap; a new blank from Setup 3."
+instruction = "If W is over .5668 (the band's middle): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − .5668)>`; run the file here; 12 holes to the first space, run; 12 holes back; Z up as Op 350, read W again. Still over .5704: the same shift again. W .5632–.5704: on to Op 590. Under .5632: scrap; the gear again (table 'Pieces', 'A blank scrapped')."
 inspection = "W .5632–.5704."
 gauge_checks = [{ gauge = "micrometers", band_mm = [14.30528, 14.48816] }]
 
@@ -1314,7 +1314,7 @@ milling_cuts = [
   { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_round_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_c675_mm_min}}", stations_mm = "{{process.round_station_mm}}" },
   { name = "space finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.finish_woc_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_c675_mm_min}}", stations_mm = "{{process.round_station_mm}}" },
 ]
-inspection = "24 spaces, every tooth alike where the circle closed. A thin tooth there: scrap; a new blank from Setup 3."
+inspection = "24 spaces, every tooth alike where the circle closed. A thin tooth there: scrap; the gear again (table 'Pieces', 'A blank scrapped')."
 gauge_checks = "other"
 
 [[setups]]
@@ -1429,7 +1429,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over the blank's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`; run the file here; 20 turns on, clockwise, to the first space, run; 20 turns on again to the opposite space; Z up as Op 350, read W again. Still over the band: the same shift again. In the band: on to Op 740. Under: the teeth are thin; scrap, a new blank from Setup 2."
+instruction = "If W is over the blank's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`; run the file here; 20 turns on, clockwise, to the first space, run; 20 turns on again to the opposite space; Z up as Op 350, read W again. Still over the band: the same shift again. In the band: on to Op 740. Under: the teeth are thin; scrap; the gear again (table 'Pieces', 'A blank scrapped')."
 inspection = "W in the blank's band (table 'Gears')."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_over_pins_band_mm}}" }]
 
