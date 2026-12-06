@@ -315,21 +315,18 @@ description = "MT3 dead centre in the lathe tailstock"
 [tools.live-centre-mt3]
 description = "MT3 live centre in the lathe tailstock"
 short = "live centre"
-# The lathe's ER-40 collet chuck on the D1-4 spindle nose, its metric collets
-# and the ER-40 collet blocks (audit Q-T2/Q-T3, owner 2026-12-05); make, price
-# and status are cad/config/shop-equipment/fixtures (chuck, blocks) and
-# holders (collets), same keys. This tools record puts the chuck on a plan's
-# Tools list, so the sheet's availability rows name it; the grip range a
-# lathe_hold checks is workholding.collet-chuck-er40-d1-4, same key.
-[tools.collet-chuck-er40-d1-4]
-description = "ER-40 adjustable collet chuck on the lathe's D1-4 spindle nose; runout set with its adjusting screws"
-short = "ER-40 collet chuck"
-[tools.er40-collets-accusize-3350-0586]
-description = "ER-40 metric collet, 4-26 mm by 1 mm; each grips from 1 mm under its size to its size"
-short = "ER-40 collet"
-[tools.collet-blocks-er40-lms-6845]
-description = "ER-40 collet block, hex or square, ground on all four sides"
-short = "ER-40 collet block"
+# The lathe's ER-32 collet holder, held in the 4-jaw, and its collets (audit
+# Q-T2, owner 2026-12-06); make, price and status are
+# cad/config/shop-equipment/fixtures (the holder) and holders (the collets),
+# same keys. These tools records put them on a plan's Tools list, so the
+# sheet's availability rows name them; the grip range a lathe_hold checks is
+# workholding.er32-shank-4jaw.
+[tools.er32-shank-holder-shars-202-1430]
+description = "ER-32 collet holder, 1 in hardened ground straight shank, held in the 4-jaw"
+short = "ER-32 collet holder"
+[tools.er32-collets-maritool]
+description = "ER-32 collet, 5, 7, 10 or 12 mm; each grips from 1 mm under its size to its size"
+short = "ER-32 collet"
 # The mill's tap guide (owner, Pedro, answered in person 2026-11-21: "remove
 # mention of dead centre ; use
 # https://littlemachineshop.com/products/tap-guide-fisher?variant=45472915226805
@@ -459,24 +456,20 @@ plate_holes = { A = [15, 16, 17, 18, 19, 20], B = [21, 23, 27, 29, 31, 33], C = 
 [workholding.chuck-3jaw-5-bs0]
 kind = "chuck"
 
-# HA: fixtures.collet-chuck-er40-d1-4, the PM ER40-ADJ-D1-4 adjustable ER-40
-# collet chuck on the D1-4 spindle nose (owner ruling 2026-12-05, audit
-# Q-T2; to order). This record is what lathe_hold.chuck names, for the grip
-# range and the stick-out check; the plan's Tools list names the chuck through
-# tools.collet-chuck-er40-d1-4, same key, so its status prints. Grip range:
-# the collets' (holders.er40-collets-accusize-3350-0586, 4-26 mm by 1 mm,
-# each from 1 mm under its size), 3 to 26 mm; a plan names the collet whose
-# size S holds its grip Ø in (S-1, S]. PM publishes no body size (product
-# page and its manual, "PM ER40 Collet chucks V.1 5-2021", read 2026-12-05);
-# the declared body is the bound its unit box gives, 11 x 10 x 5 in
-# ("Unit Dimensions", product page read 2026-12-05): Ø at most 254 mm (10 in),
-# length at most 127 mm (5 in) — an over-estimate, so the swing and
-# between-centres checks err safe. Not measured.
-[workholding.collet-chuck-er40-d1-4]
+# HA: the ER-32 collet holder (fixtures.er32-shank-holder-shars-202-1430)
+# gripped bare on its shank in the 6 in 4-jaw (fixtures.chuck-4jaw-6) and
+# dialled in once per rod collet session (standing.toml, the lathe's "Rod
+# collet session" row; owner ruling 2026-12-06). This record is what
+# lathe_hold.chuck names. Grip range: the collets'
+# (holders.er32-collets-maritool, 5, 7, 10 and 12 mm, each from 1 mm under
+# its size), 4 to 12 mm; a plan names the collet whose size S holds its grip
+# Ø in (S-1, S], and grips at least 2/3 of the collet's 40 mm (27 mm). The
+# body is the 4-jaw's, Ø160 (its record); its length and the holder's stand
+# out of the jaws are not recorded, so none is declared.
+[workholding.er32-shank-4jaw]
 kind = "chuck"
-grip_range_mm = [3.0, 26.0]
-body_diameter_mm = 254.0
-body_length_mm = 127.0
+grip_range_mm = [4.0, 12.0]
+body_diameter_mm = 160.0
 
 # HA: fixtures.chuck-3jaw-6, the PM-1127's standard 6 in 3-jaw (45952b66bc
 # inventory: body Ø158 x 72, #1413 placeholders). Grip range: least grip

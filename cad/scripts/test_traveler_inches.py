@@ -84,14 +84,6 @@ _M8_HEX = {
 }
 # The slitting saw's arbor: its M8 screw's key, and the saw's runout on the DTI.
 _SLITTING_SAW = {"× {{process.saw_axial_reading_per_in_mm:.1f}} mm": _DTI, "(5 mm hex key)": _HEX}
-# An ER-40 collet is bought and marked by its metric size; a plan names the
-# collet that grips its diameter, and the collet chuck's runout pin's.
-_COLLET = "an ER-40 collet's own size marking (holders.er40-collets-accusize-3350-0586)"
-_REGRIP_COLLET = {
-    "{{process.collet_mm:d}} mm": _COLLET,
-    "{{process.runout_collet_mm:d}} mm": _COLLET,
-}
-_REGRIP_COLLETS = _REGRIP_COLLET | {"{{process.collet_small_mm:d}} mm": _COLLET}
 METRIC_MARKINGS: dict[str, dict[str, str]] = {
     "ch_amplitude_bar": _M8_HEX
     | _SLITTING_SAW

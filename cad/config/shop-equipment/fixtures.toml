@@ -256,44 +256,31 @@ cite = [
   "PM-1127VF-LB Operator's Manual (2015), \"Chuck\", read 2026-11-21 (https://archive.org/download/pm-1440-gs-v-3-2020-10/Precision%20Matthews/PM-1127VF-LB-Manual-2015.pdf): \"PM-1127VF-LB comes equiped with a 6\" 3-jaw chuck, a 6\" 4-jaw chuck and a 9\" faceplate\"; \"the 4-jaw chuck features four independent jaws. The 4-jaw chuck is used to clamp square or unevenly-shaped work-pieces.\"",
 ]
 
-# The lathe's collet chuck, tooling-simplification audit Q-T2 (owner, Pedro,
-# 2026-12-05, relayed by Main): "the PM ER40-ADJ-D1-4". It mounts directly on
-# the PM-1127VF-LB's D1-4 camlock spindle nose (owner-confirmed 2026-12-05;
-# Precision Matthews' PM-1127VF-LB page: "Spindle Mount D1-4 Camlock") with no
-# drawbar, so the 1-1/2 in spindle bore stays open. Its collets are
-# holders.er40-collets-accusize-3350-0586. PM publishes no runout figure: the
-# runout is set with the chuck's adjusting screws, dialled in on a ground pin,
-# and a setup that relies on concentricity checks it with the DTI.
-[fixtures.collet-chuck-er40-d1-4]
-name = "Precision Matthews ER-40 adjustable collet chuck, D1-4 mount"
-kind = "chuck"
-make = "Precision Matthews"
-sku = "ER40-ADJ-D1-4"
-source = "https://www.precisionmatthews.com/products/er40-adj-d1-4"
-purchase = "Precision Matthews ER40-ADJ-D1-4, $169.99, \"In stock\" (read live 2026-12-05)."
+# The lathe's ER-32 collet holder, tooling-simplification audit Q-T2 (owner,
+# Pedro, 2026-12-06, relayed by Main): "the ER32 straight-shank holder in the
+# owned 4-jaw", "look for high quality shank and collets", standard-accuracy
+# collets ("AA/ultra-precision may be too much"); it replaces the ER-40
+# D1-4 chuck and the ER-40 collet blocks (ruled 2026-12-05, never ordered).
+# It is held on its bare shank in fixtures.chuck-4jaw-6 and dialled in once
+# per rod collet session (cad/process/shop/standing.toml, the lathe's "Rod
+# collet session" row); its collets are holders.er32-collets-maritool. The
+# shank is hardened (54-56 HRC, maker) and ground, so the jaws grip it bare:
+# no shim wrap.
+[fixtures.er32-shank-holder-shars-202-1430]
+name = "Shars 202-1430 ER-32 collet holder, 1 in straight shank"
+kind = "collet_holder"
+make = "Shars"
+sku = "202-1430"
+source = "https://www.shars.com/er32-1-er-collet-chuck-tool-holder-with-straight-shank-1-1-1"
+purchase = "Shars 202-1430, $108.85, in stock (read live 2026-12-05)."
 status = "to_order"
-note = "To order (owner ruling 2026-12-05). ER-40 collets grip 3 to 26 mm; the collet passes bar up to its own size. PM publishes no runout or through-bore figure: runout is adjustable (dial it in on a ground pin with the adjusting screws), and the bore behind the collet is not recorded until measured."
+shank_dia_in = 1.0
+overall_length_in = 7.54
+runout_tir_in = 0.0001
+note = "To order (owner ruling 2026-12-06). Shank 1 in, hardened 54-56 HRC and precision ground; TIR .0001, concentricity under .0002 (maker); 7.54 in overall; standard ER-32 nut. Shars states no through-bore: it is coolant-through with an internal set screw. The rod regrips pass Ø.25 rod up to 6.5 in behind the collet, so confirm a through-bore of at least 7 mm (the back-up set screw out) before ordering. No ER-32 nut spanner is included or priced yet."
 cite = [
-  "Precision Matthews ER-40 Adjustable Collet Chuck, D1-4 Mount, read live 2026-12-05 (https://www.precisionmatthews.com/products/er40-adj-d1-4): \"Adjustable runout provides the highest precision possible\"; \"D1-4 Camlock Mounting fits any lathe spindle with this mount\"; \"Complete with spanner wrench\"; \"ER-40 collets are required with this, collets are sold separately\"; \"$169.99\"; \"In stock\"; SKU ER40-ADJ-D1-4",
-  "Precision Matthews PM-1127VF-LB product page (Wayback 2019-12-31, read 2026-12-05, http://web.archive.org/web/20191231175250/http://www.precisionmatthews.com/shop/pm-1127vf-lb/): \"Spindle Mount D1-4 Camlock\"",
-  "Owner (Pedro) 2026-12-05, relayed by Main: the spindle nose is D1-4 camlock; Q-T2 ruling: the PM ER40-ADJ-D1-4, $169.99, to order with an ER40 metric collet set and the LMS 6845 ER40 blocks",
-]
-
-# Collet blocks for cross holes and flats on round work held in an ER-40
-# collet on the mill (audit Q-T3, owner 2026-12-05: blocks matching the
-# lathe chuck's ER size). They take holders.er40-collets-accusize-3350-0586.
-[fixtures.collet-blocks-er40-lms-6845]
-name = "LittleMachineShop 6845 collet block set, hex and square, ER-40"
-kind = "collet_block"
-make = "LittleMachineShop"
-sku = "6845"
-source = "https://littlemachineshop.com/products/collet-blocks-hex-square-er-40"
-purchase = "LittleMachineShop 6845, $99.95, \"In stock\" (read live 2026-12-05)."
-status = "to_order"
-note = "To order (owner ruling 2026-12-05). One hex and one square block, ground to .0005 on all four sides, back face ground for standing upright, through hole for long parts; ER-40 collet nut and slotted-nut wrench included."
-cite = [
-  "LittleMachineShop 6845, Collet Block Set (Hex/Square), ER-40, read live 2026-12-05 (https://littlemachineshop.com/products/collet-blocks-hex-square-er-40): \"Uses standard ER-40 collets\"; \"Through hole permits long parts to be machined\"; \"Hardened Tool Steel, Ground to .0005\\\" on all 4 Sides\"; \"Accurately ground back face so the blocks may be used standing upright\"; \"Includes ER-40 collet nut\"; \"$99.95\"; \"In stock\"",
-  "Owner (Pedro) 2026-12-05, relayed by Main: the LMS 6845 ER40 blocks ($99.95), to order",
+  "Shars 202-1430, ER32 1\" ER Collet Chuck Tool Holder with Straight Shank, read live 2026-12-05 (https://www.shars.com/er32-1-er-collet-chuck-tool-holder-with-straight-shank-1-1-1): TIR 0.0001 in, concentricity under 0.0002 in, hardness 54-56 HRC, precision ground surfaces, 7.54 in overall, $108.85, in stock",
+  "Owner (Pedro) 2026-12-06, relayed by Main: the ER32 straight-shank holder in the owned 4-jaw; travelers batch all the rod regrips into one lathe session; look for high quality shank and collets; AA/ultra-precision may be too much",
 ]
 
 # Holds MHA-FR-01 and MHA-FR-02 on a long edge for the cross-screw paths
