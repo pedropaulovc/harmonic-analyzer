@@ -228,8 +228,12 @@ def test_part_stamps_make_critical_drawing_properties() -> None:
     assert len(str(spec["material"])) <= 36
     assert "6-8% MC" in spec["material_specification"]
     # The poly film stays out of the running hole and off the Ø.50 end face
-    # that bears on the ring; the face is named by what the views print.
-    assert "mask hole, Ø.50 end face, counterbore" in spec["finish"]
+    # that bears on the ring; the face is named by what the views print. The
+    # text keeps to the FINISH cell's two lines: "Ø.50 end face" ran it onto
+    # a third line struck by the cell rule (machinist review, farm run
+    # 20261206T090137344Z); "nose face", as long, fitted.
+    assert "mask hole, Ø.50 face, counterbore" in spec["finish"]
+    assert len(str(spec["finish"])) <= 104
     assert int(spec["quantity"]) == 1
     # Q40 B: the tenon's and counterbore's accepted exceptions retire.
     assert "machinist_exceptions" not in spec
