@@ -7,6 +7,8 @@ drawings without tables stay independent.
 from __future__ import annotations
 
 import json
+import re
+from decimal import ROUND_HALF_UP, Decimal
 from math import isfinite
 from pathlib import Path
 from typing import Any, Literal, Sequence
@@ -176,8 +178,9 @@ def insert_hole_table(
     topologically). Broken-corner parts can pass ``datum_axes=(x_edge, y_edge)``
     plus ``datum_point`` to reattach ``IDatumOrigin`` to a view-owned
     theoretical corner. Anchors top-left at ``anchor_xy``, validates headers and
-    locations (in ``unit`` with optional ``location_places``), and supports
-    distinct ``starting_hole_tag`` families per table.
+    locations (in ``unit`` with optional ``location_places``), supports
+    distinct ``starting_hole_tag`` families per table, and prints each SIZE
+    cell's drill diameter at the drawing's hole-dimension precision (#4163).
     """
     draw = adapter.currentModel
     ddoc = _early_bound(
@@ -235,6 +238,7 @@ def insert_hole_table(
             raise RuntimeError(
                 f"failed to select {label} hole-table edge at sheet ({x:g}, {y:g})"
             )
+    hole_diameters_mm = _selected_hole_diameters_mm(draw, label=label)
     table = view.InsertHoleTable3(
         False,
         anchor_xy[0],
@@ -327,8 +331,104 @@ def insert_hole_table(
         _check_hole_table_locations(
             contents, expected_locations_mm, label=label, unit=unit
         )
+    _write_full_precision_sizes(
+        draw, table, hole_diameters_mm, unit=unit, label=label
+    )
     _telemetry.success(f"native hole table inserted: {rows - 1} holes, header={header}")
     return table
+
+
+# SOLIDWORKS 2027 (sldworks 35.0) formats a hole table's SIZE cell at a
+# precision it resolves lazily per Hole Wizard feature: reads of the same cell
+# flip between the document's hole-dimension precision (.089) and 2 places
+# (.09) from one rebuild to the next, and the exported PDF prints 2 places
+# whatever the reads say. 2026 printed the document precision. Under the title
+# block's DRILLED HOLES +.004/-0 a printed .09 excludes the .089 tap drill, so
+# the drill diameter is written from the selected hole edge instead (#4163).
+_SIZE_DIAMETER = re.compile(r"(<MOD-DIAM>\s*)(\d*\.(\d+))")
+_SIZE_COLUMN = 3  # TAG, X LOC, Y LOC, SIZE
+
+
+def _selected_hole_diameters_mm(draw: Any, *, label: str) -> tuple[float, ...]:
+    """Diameters of the hole edges selected (mark 2) for ``InsertHoleTable3``."""
+    selection_manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
+    diameters = []
+    for index in range(1, int(selection_manager.GetSelectedObjectCount2(2)) + 1):
+        edge = _early_bound(selection_manager.GetSelectedObject6(index, 2), "IEdge")
+        curve = _early_bound(edge.GetCurve(), "ICurve")
+        if not curve.IsCircle():
+            raise RuntimeError(f"{label} hole-table edge {index} is not a circle")
+        # CircleParams = (centre xyz, axis xyz, radius) in metres.
+        diameters.append(2000.0 * float(tuple(curve.CircleParams)[6]))
+    if not diameters:
+        raise RuntimeError(f"{label} hole table has no selected hole edges")
+    return tuple(diameters)
+
+
+def full_precision_size(
+    cell: str, diameters_mm: Sequence[float], *, unit: str, places: int
+) -> str:
+    """``cell`` with its drill diameter printed at ``places`` decimals.
+
+    The diameter is the one of ``diameters_mm`` the printed value rounds from;
+    none or several distinct ones at ``places`` is an error, never a guess.
+    """
+    match = _SIZE_DIAMETER.search(cell)
+    if match is None:
+        raise ValueError(f"hole-table SIZE cell has no drill diameter: {cell!r}")
+    printed = float(match.group(2))
+    half_step = 0.5 * 10.0 ** -len(match.group(3))
+    scale = LENGTH_UNITS[unit]
+    step = Decimal(1).scaleb(-places)
+    # Half-up, as SOLIDWORKS prints (5/16 in = .3125 prints .313); the 1e-9
+    # rounding first absorbs float noise in the edge radius and the inch scale.
+    candidates = {
+        str(Decimal(str(round(diameter / scale, 9))).quantize(step, ROUND_HALF_UP))
+        for diameter in diameters_mm
+        if abs(diameter / scale - printed) <= half_step + 1e-9
+    }
+    if len(candidates) != 1:
+        raise ValueError(
+            f"hole-table SIZE {match.group(2)!r} matches hole diameters "
+            f"{sorted(candidates)!r} at {places} places ({unit})"
+        )
+    (text,) = candidates
+    if match.group(2).startswith("."):
+        text = text.removeprefix("0")
+    return cell[: match.start(2)] + text + cell[match.end(2) :]
+
+
+def _write_full_precision_sizes(
+    draw: Any,
+    table: Any,
+    diameters_mm: Sequence[float],
+    *,
+    unit: str,
+    label: str,
+) -> None:
+    """Pin every SIZE cell's drill diameter to the hole-dimension precision."""
+    extension = _early_bound(draw.Extension, "IModelDocExtension")
+    places = int(
+        extension.GetUserPreferenceInteger(
+            _sw_type_info.constant("swDetailingLinearDimPrecision"),
+            _sw_type_info.constant("swDetailingHoleDimension"),
+        )
+    )
+    written = []
+    for row in range(1, int(table.RowCount)):
+        cell = str(table.Text2(row, _SIZE_COLUMN, False) or "")
+        text = full_precision_size(cell, diameters_mm, unit=unit, places=places)
+        table.SetText2(row, _SIZE_COLUMN, False, text)
+        shown = str(table.DisplayedText2(row, _SIZE_COLUMN, False) or "")
+        if shown != text:
+            raise RuntimeError(
+                f"{label} hole-table SIZE row {row} did not persist: "
+                f"wrote {text!r}, reads {shown!r}"
+            )
+        written.append(text.split("\n")[0].strip())
+    _telemetry.info(
+        f"{label} hole-table SIZE pinned to {places} places: {written!r}"
+    )
 
 
 def _check_hole_table_locations(
