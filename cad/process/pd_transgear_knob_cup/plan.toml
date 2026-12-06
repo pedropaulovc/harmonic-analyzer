@@ -323,7 +323,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The collet chuck's runout, set as its maker gives no figure for it, before the cup goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out. Mike the cup's outside: {{process.collet_small_max_in:.4dot}} or under, change to the {{process.collet_small_mm:d}} mm collet."
+instruction = "The collet chuck's runout, before the cup goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out. Mike the cup's outside: {{process.collet_small_max_in:.4dot}} or under, change to the {{process.collet_small_mm:d}} mm collet."
 inspection = "The pin within {{process.runout_tir_in:.3dot}} total (25 divisions) over a turn. If not: the adjusting screws again, and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
