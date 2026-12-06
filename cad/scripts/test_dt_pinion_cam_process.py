@@ -104,13 +104,14 @@ def _findings(ctx: dict, out: Path) -> list:
 def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
     assert ctx["numbers"] == {
         "spot": 1,
-        "drill-f": 2,
-        "drill-50": 3,
-        "tap-guide": 4,
+        "drill-c": 2,
+        "reamer": 3,
+        "drill-50": 4,
+        "tap-guide": 5,
     }
     assert RECIPE.LOAD_FIRST_TOOL == tuple(name for name, _ops in RECIPE.PROGRAMS)
     stop = ctx["manual"]["tap_stop"]
-    assert stop["tool"] == 4 and stop["at"] == [4.1, 0.0]
+    assert stop["tool"] == 5 and stop["at"] == [4.1, 0.0]
     assert stop["gcode"][0] == "G53 G0 Z0.000" and stop["gcode"][-1] == "M30"
 
 
@@ -118,15 +119,10 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     assert PLAN["revision"] != "placeholder"
     assert STEM in _process_plans.enrolled_stems()
     tools = {t["id"]: t for t in PLAN["tools"]}
-    statuses = _statuses()
-    # The bore is an F drill from the owned index; no reamer, no Class ZZ
-    # pins for it (owner question timed out 2026-12-06; default A
-    # (rule-clean); supersedes F19/U27 for this bore; owner may reverse;
-    # #2144). The owned minus pin set orients and reads the eccentricity.
-    assert statuses[tools["drill-f"]["ref"]] == "on_hand"
-    assert statuses[tools["pin-gauges"]["ref"]] == "on_hand"
-    assert "reamer" not in tools
-    assert not {t["ref"] for t in PLAN["tools"]} & {"reamer-2510", "zz-pins-2510-2515"}
+    assert _statuses()[tools["reamer"]["ref"]] == "on_hand"  # the Shars 404-7303 set
+    # Fit audit F19: the MHA-DT-17 rod gauges the bore; no Class ZZ pins.
+    assert "pins" not in tools
+    assert not {t["ref"] for t in PLAN["tools"]} & {"zz-pins-2510-2515"}
 
 
 def test_the_recipes_programs_pass_every_check_it_declares(ctx, tmp_path) -> None:
@@ -145,8 +141,9 @@ def test_the_recipes_programs_pass_every_check_it_declares(ctx, tmp_path) -> Non
         ("riser_height_mm", 38.1, "full-length grip"),
         ("bore_jaw_top_mm", 0.5, "bore_jaw_top_mm"),
         ("bore_parallel_gap_mm", 9.0, "bore_parallel_gap_mm"),
-        ("bore_spot_dia_mm", 6.6, "under the F drill"),
+        ("bore_spot_dia_mm", 6.2, "under the C drill"),
         ("bore_drill_tip_mm", -11.0, "bore_drill_tip_mm"),
+        ("bore_ream_tip_mm", -9.5, "bore_ream_tip_mm"),
         ("cross_axis_height_mm", 7.0, "cross_axis_height_mm"),
         ("cross_jaw_top_mm", 5.0, "cross_jaw_top_mm"),
         ("tap_spot_dia_mm", 1.9, "under the #50"),
@@ -168,7 +165,7 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
 
 
 @pytest.mark.parametrize(
-    ("cut", "dia"), [("bore drill", 6.0), ("tap drill", 1.7)]
+    ("cut", "dia"), [("bore drill", 6.0), ("bore ream", 6.35), ("tap drill", 1.7)]
 )
 def test_a_cut_diameter_off_its_shop_tool_is_refused(cut, dia) -> None:
     plan = copy.deepcopy(PLAN)
@@ -201,10 +198,12 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
     [
         # The bore drilled on the O.D. axis, not at the offset.
         ("bore_drill", "G0 X2.000 Y0.000", "G0 X0.000 Y0.000", "holes"),
-        # The F drill stopped short of the front face.
-        ("bore_drill", "G1 Z-11.961 F{feed}", "G1 Z-8.000 F{feed}", "holes"),
+        # The reamer stopped short of the front face.
+        ("bore_ream", "G1 Z-10.500 F{feed}", "G1 Z-8.000 F{feed}", "holes"),
         # The #50 short of the bore.
         ("tap_drill", "G1 Z-9.834 F{feed}", "G1 Z-5.000 F{feed}", "holes"),
+        # The reamer rapided out of the finished bore instead of fed out.
+        ("bore_ream", "G1 Z1.000 F{feed}", "G0 Z1.000", "feed_out"),
         # A tap stop that holds (M0) instead of ending Idle.
         ("tap_stop", "M30", "M0", "tap_stop"),
     ],

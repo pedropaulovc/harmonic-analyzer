@@ -1123,15 +1123,13 @@ def _cam_engage_path(drive) -> None:
     assert abs(drive.FPIN_SEAT - dt_pinion_cam_pin_geometry.SEAT_LEN) <= 1e-9, (
         "pin SEAT_LEN disagrees with the bracket PIN_SEAT"
     )
-    # The set-screwed cam needs no fit on the Ø6.35 lift rod: its F-drilled
-    # bore only has to clear it (owner question timed out 2026-12-06; default
-    # A (rule-clean); supersedes F19/U27 for this bore; owner may reverse;
-    # #2144; dt_pinion_cam_spec proves entry at the printed limits).
-    assert dt_pinion_cam_geometry.BORE > 6.35, (
-        "the cam's F-drilled bore nominal does not clear the Ø6.35 lift rod"
+    # U27 slip fit: the set-screwed cam needs only 0.02-0.10 diametral clearance on
+    # the Ø6.35 lift rod (dt_pinion_cam_spec proves it at the printed limits).
+    assert 0.02 <= dt_pinion_cam_geometry.BORE - 6.35 <= 0.10, (
+        "cam bore nominal is outside its 0.02-0.10 slip clearance"
     )
     assert dt_pinion_cam_geometry.THIN_SIDE_WALL >= 1.5, (
-        "cam thin-side wall is below 1.5 mm at its nominal"
+        "cam thin-side wall is below the 1.5 mm U27 floor"
     )
     assert (
         math.hypot(drive._FPIN_S0, dt_pinion_bracket_geometry.PIN_DROP)

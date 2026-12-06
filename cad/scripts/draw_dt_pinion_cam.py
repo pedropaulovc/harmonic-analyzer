@@ -1,6 +1,6 @@
 r"""Create the curated machinist drawing for the pinion lift cam.
 
-An eccentric steel collar: the Ø.257 F-drilled bore is offset .079 from the Ø.575 OD
+An eccentric steel collar: the Ø.2510 bore is offset .079 from the Ø.575 OD
 axis (so the collar and bore are NOT concentric -- the drawing dimensions that
 offset explicitly, per the cam-note precedent).  Decimal-inch sheet (#290); the
 model keeps its millimetre nominals.  The collar/bore sketches live
@@ -57,9 +57,8 @@ import _telemetry
 from dt_pinion_cam_geometry import SET_SCREW_HOLE_SPEC
 from dt_pinion_cam_spec import (
     BORE,
-    BORE_BAND as BORE_BAND,
+    BORE_BAND,
     BORE_CALLOUT,
-    BORE_DRILL,
     CAM_LEN,
     CAM_OD,
     DRAWING_DIMENSIONS,
@@ -68,10 +67,10 @@ from dt_pinion_cam_spec import (
     ECC,
     FOLLOWER_PIN_NUMBER,
     LIFT_ROD_NUMBER,
-    ROD_CLEARANCE_MAX,
-    ROD_CLEARANCE_MIN,
     SCREW_NOTE_NUMBER,
     SET_SCREW_Z,
+    SLIP_CLEARANCE_MAX,
+    SLIP_CLEARANCE_MIN,
     SURFACE_FINISHES,
     TAP_DRILL_CALLOUT,
     TAP_DRILL_DIA,
@@ -122,13 +121,13 @@ _SQRT_HALF = 0.5**0.5
 # Each diameter goes on a view showing it as a solid edge: OD on the profile
 # view (sharing the front view with the bore crosses their diagonals), tapped
 # hole on its end view, and bore on the front view. RV-01 thin-side wall
-# (".0705 MIN") sits above the OD between the bore and eccentricity callouts.
+# (".0797 MIN") sits above the OD between the bore and eccentricity callouts.
 FRONT_KEEP = {
-    # Centred right of 0.055 so the bore callout's widest line stays 3 mm
-    # inside the left border.
+    # Centred right of 0.055 so the bore callout's widest line, the fit
+    # name, stays 3 mm inside the left border.
     "BoreDia": (0.058, 0.180),
     "CollarCy": (0.150, 0.200),
-    # High enough for both rows to clear the bore callout.
+    # High enough for both rows to clear the bore callout's stacked "+.0005".
     "ThinWallMin": (FRONT_CENTER[0], 0.204),
 }
 SIDE_KEEP = {
@@ -231,13 +230,11 @@ requirement(
     },
     precision={"dia": _P["CollarOd"], "length": _P["Depth"], "finish_ra": 1},
 )
-# Eccentric bore on the origin, F drilled through from the front face (BoreDia
-# .257 under the title block's DRILLED HOLES row; the set screw locks the
-# MHA-DT-17 rod in it: owner question timed out 2026-12-06; default A
-# (rule-clean); supersedes F19/U27 for this bore; owner may reverse; #2144).
-# Eccentricity .079 (CollarCy, +/-.005, fit audit S3) locates it along Y;
-# thin-side wall prints as a minimum limit .0705 MIN (ThinWallMin, owner minor
-# RV-01).
+# Eccentric bore on the origin, reamed through from the front face (BoreDia:
+# .2510 reamer, MHA-DT-17 rod hand-slide acceptance, fit audit F19; ``dia`` and
+# slip clearance carry the reamer analysis band). Eccentricity .079 (CollarCy,
+# +/-.005, fit audit S3) locates it along Y; thin-side wall prints as a minimum
+# limit .0752 MIN (ThinWallMin, owner minor RV-01).
 requirement(
     "bore",
     kind="hole",
@@ -247,18 +244,17 @@ requirement(
         "at": ([0.0, 0.0, 0.0], (_FRAME,)),
         "axis": ((0.0, 0.0, 1.0), (_FRAME,)),
         "dia": (
-            drilled_limits(BORE, _P["BoreDia"], unit=UNIT),
+            limits(BORE, _P["BoreDia"], BORE_BAND, unit=UNIT),
             ((_GEOM, "BORE"), "BORE_BAND", "UNIT", (_SELF, "FRONT_KEEP")),
         ),
         "nominal_dia": (BORE, ((_GEOM, "BORE"),)),
         "thru": (True, ("BORE_CALLOUT",)),
-        "process": ("drill", ("BORE_CALLOUT",)),
-        "drill": (BORE_DRILL, ("BORE_DRILL", "BORE_CALLOUT")),
+        "process": ("ream", ("BORE_CALLOUT",)),
         "callout": (BORE_CALLOUT, ("BORE_CALLOUT", (_SELF, "DIMENSION_CALLOUTS"))),
         "mates": (LIFT_ROD_NUMBER, ("LIFT_ROD_NUMBER",)),
         "diametral_clearance": (
-            [ROD_CLEARANCE_MIN, ROD_CLEARANCE_MAX],
-            ("ROD_CLEARANCE_MIN", "ROD_CLEARANCE_MAX"),
+            [SLIP_CLEARANCE_MIN, SLIP_CLEARANCE_MAX],
+            ("SLIP_CLEARANCE_MIN", "SLIP_CLEARANCE_MAX"),
         ),
         "eccentricity": (
             limits(ECC, _P["CollarCy"], unit=UNIT),

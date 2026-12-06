@@ -1,19 +1,19 @@
-# MHA-DT-23's checks (tolerance-policy.md, "Checks in spec modules and
-# tests"; cad/scripts/check_register.py). C-01 (SLIP_CLEARANCE_MAX, U27's
-# 0.02-0.10 slip clearance on the reamed bore) was retired with the ream: the
-# bore is an F drill and the set screw locks the rod (owner question timed out
-# 2026-12-06; default A (rule-clean); supersedes F19/U27 for this bore; owner
-# may reverse; #2144).
 checks:
+  - id: C-01
+    check: "SLIP_CLEARANCE_MAX"
+    kind: gap
+    reason: "set-screw shift outgrows the feeler-set rig location"
+    source: "U27 (Main, 2026-09-23): 0.02-0.10 diametral clearance on the MHA-DT-17 rod's h band; the .2510 reamer's analysis band gives .0010-.0023 (fit audit F19)"
+    basis: worst_case
   - id: C-02
     check: "cam thin-side wall falls below the .060 in floor (RV-01)"
     kind: wall
     reason: "the thin side under the eccentric bore tears out"
-    source: "owner minor RV-01 restated for fit audit S3 (owner ruling 2026-11-24, \"S1, S2, S3, S4, S5, S6 all approved (ticked)\"): between rule 17's .060 floor and .080 target; with the F drill at .261 the worst case is .0705 (owner question timed out 2026-12-06; default A (rule-clean); supersedes F19/U27 for this bore; owner may reverse; #2144)"
+    source: "owner minor RV-01 restated for fit audit S3 (owner ruling 2026-11-24, \"S1, S2, S3, S4, S5, S6 all approved (ticked)\"): between rule 17's .060 floor and .080 target"
     basis: worst_case
   - id: C-03
-    check: "the largest MHA-DT-17 rod does not enter the least F drill"
-    kind: gap
-    reason: "the cam will not go on the lift rod"
-    source: "dt_pinion_cam_spec.ROD_CLEARANCE_MIN: the F drill's least (.257, the title block's DRILLED HOLES +.004/-.000) over MHA-DT-17's largest (.2500, its SHAFT_H band) leaves .0070; the set screw locks the rod, so only entry is checked, not an upper limit (owner question timed out 2026-12-06; default A (rule-clean); supersedes F19/U27 for this bore; owner may reverse; #2144)"
+    check: "SET_SCREW_INSTALLED_FULL_THREAD_MIN_MM"
+    kind: thread
+    reason: "the screw's full thread stands in the bore, under 1.5D"
+    source: "the module computes it: the 3/16 screw's least length (.18) less the 1.5-pitch socket-end allowance less the larger of the point's 45 deg taper (.0235, 0.597 mm) and its stand-out past the tap-side bore wall (bore .2515 less the MHA-DT-17 across-flat's least .233 = .0185), against rule 18's 1.5D (3.277 mm): 3.295 mm, 1.51D; an F drill's .261 would stand it .028 out and leave 1.46D (necessity N-01)"
     basis: worst_case

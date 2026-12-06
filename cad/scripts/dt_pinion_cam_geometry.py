@@ -17,15 +17,13 @@ from __future__ import annotations
 from _hole_spec import HoleSpec, THREAD_MAJOR_MM, blind_cut_dia_mm
 from _inch_wall_limits import WALL_FLOOR_MM
 
-CAM_OD = 14.6  # K = OD/2 - ECC = 5.3 above the bore axis -> 2.04 thin-side wall
+CAM_OD = 14.6  # K = OD/2 - ECC = 5.3 above the bore axis -> 2.11 thin-side wall
 CAM_LEN = 9.0  # collar length along the rod
 ECC = 2.0  # bore offset -> 4.0 full lift; holds the photographed -71.8 deg lever
-# The cam is set-screwed to the lift rod, so its bore needs no fit: an F drill
-# (.257) through, the rod free in it until the screw locks it (owner question
-# timed out 2026-12-06; default A (rule-clean); supersedes F19/U27 for this
-# bore; owner may reverse; #2144).  The other nominals stay at their
-# drive-train values and print in inches.
-BORE = 6.5278  # F drill, .257; the shop's jig-drill-f
+# U27 (Main, 2026-09-23): the cam is set-screwed to the lift rod, so its bore
+# needs only a slip fit.  #290 (owner ruling): the owned .2510 reamer cuts it;
+# the other nominals stay at their drive-train values and print in inches.
+BORE = 6.3754  # .2510 in reamer; slip fit on the 1/4-in lift rod
 # 4.1 balances the end-face walls at the printed .XX grade: the rear face
 # stacks both the collar-length and station bands, while the front stacks one.
 SET_SCREW_Z = 4.1  # #2-56 set-screw axis station from the front face

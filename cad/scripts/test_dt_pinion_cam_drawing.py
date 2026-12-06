@@ -68,14 +68,14 @@ def test_eccentricity_is_dimensioned_as_a_location() -> None:
 
 def test_thin_side_wall_is_owner_minor_rv_01_at_the_printed_limits() -> None:
     # Rule 17 on the inch sheet: .080 target, .060 floor.  At the printed
-    # limits (OD .575 -.005, the F drill .257 +.004, eccentricity .079 +.005)
-    # the thin side keeps .0705, between the floor and the target: owner minor
-    # RV-01 as restated for fit audit S3, printed as .0705 MIN.
+    # limits (OD .575 -.005, bore .2510 +.0005, eccentricity .079 +.005) the
+    # thin side keeps .07525, between the floor and the target: owner minor
+    # RV-01 as restated for fit audit S3, printed as .0752 MIN.
     import _config
 
     spec = dt_pinion_cam_spec
-    worst_in = (0.575 - 0.005) / 2.0 - (0.257 + 0.004) / 2.0 - (0.079 + 0.005)
-    assert worst_in == pytest.approx(0.0705)
+    worst_in = (0.575 - 0.005) / 2.0 - (0.2510 + 0.0005) / 2.0 - (0.079 + 0.005)
+    assert worst_in == pytest.approx(0.07525)
     assert spec.THIN_SIDE_WALL_MIN_MM == pytest.approx(worst_in * 25.4)
     assert 0.060 < worst_in < 0.080
     assert dt_pinion_cam_geometry.THIN_SIDE_WALL >= 0.080 * 25.4
@@ -85,12 +85,11 @@ def test_thin_side_wall_is_owner_minor_rv_01_at_the_printed_limits() -> None:
         if entry["id"] == "RV-01"
     ]
     assert rv_01["kind"] == "minor"
-    assert ".0705 MIN" in rv_01["where"] and "fit audit S3" in rv_01["reason"]
+    assert ".0752 MIN" in rv_01["where"] and "fit audit S3" in rv_01["reason"]
     # The sheet states the wall on its own native single-limit dimension,
-    # floored so it never claims more than the worst case leaves (to the
-    # spec's 1e-9 floor tolerance: .0705 is exact, its float is not).
-    assert spec.THIN_WALL_MIN_MM == pytest.approx(0.0705 * 25.4)
-    assert spec.THIN_WALL_MIN_MM <= spec.THIN_SIDE_WALL_MIN_MM + 1e-9
+    # floored so it never claims more than the worst case leaves.
+    assert spec.THIN_WALL_MIN_MM == pytest.approx(0.0752 * 25.4)
+    assert spec.THIN_WALL_MIN_MM <= spec.THIN_SIDE_WALL_MIN_MM
     assert spec.THIN_WALL_MIN_TOL_TYPE == 5  # swTolType_e.swTolMIN
     assert "ThinWallMin" in drawing.FRONT_KEEP
     assert drawing.DIMENSION_CALLOUTS["ThinWallMin"] == "THIN-SIDE WALL"
@@ -105,26 +104,30 @@ def test_sheet_runs_at_3_to_1_with_a_set_screw_showing_2_to_1_pictorial() -> Non
 def test_linked_notes_are_functional_and_carry_no_general_tolerance() -> None:
     notes = dt_pinion_cam_spec.DRAWING_NOTES
     assert "SLIDING FIT" not in notes
-    # Nothing carries a band of its own: the F-drilled bore takes the title
-    # block's DRILLED HOLES row; the cam OD / eccentricity and routine
+    # Nothing carries a band of its own: the reamed bore prints the .2510
+    # reamer's size (fit audit F19); the cam OD / eccentricity and routine
     # controlling dimensions take the title-block grade (fit audit S3).
     assert model_toleranced_dimensions(cam) == {}
-    # Owner question timed out 2026-12-06; default A (rule-clean); supersedes
-    # F19/U27 for this bore; owner may reverse; #2144: the set screw locks the
-    # MHA-DT-17 rod in an F drill, so the bore holds no fit and the rod only
-    # has to enter it, .0070-.0118 diametral on the rod's h band.
-    assert dt_pinion_cam_spec.BORE / 25.4 == pytest.approx(0.257)
-    assert dt_pinion_cam_spec.BORE_BAND == pytest.approx((0.004 * 25.4, 0.0))
+    # U27 (Main, 2026-09-23): a set-screwed cam only slips over the rod, with
+    # 0.02-0.10 diametral clearance on the MHA-DT-17 rod's h band.  #290: the
+    # owned .2510 reamer; BORE_BAND is its ANALYSIS band (.2510-.2515).
+    assert dt_pinion_cam_spec.BORE / 25.4 == pytest.approx(0.2510)
+    assert dt_pinion_cam_spec.BORE_BAND == (0.0127, 0.0)
     rod_max = dt_pinion_lift_rod_spec.ROD_DIA + dt_pinion_lift_rod_spec.ROD_DIA_BAND[0]
     rod_min = dt_pinion_lift_rod_spec.ROD_DIA + dt_pinion_lift_rod_spec.ROD_DIA_BAND[1]
     bore_min = dt_pinion_cam_spec.BORE + dt_pinion_cam_spec.BORE_BAND[1]
     bore_max = dt_pinion_cam_spec.BORE + dt_pinion_cam_spec.BORE_BAND[0]
-    assert round(bore_min - rod_max, 6) == dt_pinion_cam_spec.ROD_CLEARANCE_MIN == 0.1778
-    assert round(bore_max - rod_min, 6) == dt_pinion_cam_spec.ROD_CLEARANCE_MAX == 0.29972
+    assert round(bore_min - rod_max, 6) == 0.0254
+    assert round(bore_max - rod_min, 6) == 0.05842
+    assert dt_pinion_cam_spec.LIFT_ROD_NUMBER in drawing.DIMENSION_CALLOUTS["BoreDia"]
     bore = drawing.DIMENSION_CALLOUTS["BoreDia"]
-    # The drill alone (rule 7): no mate, no gauge, no clearance row.
-    assert bore.splitlines() == ["F DRILL THRU"]
-    assert "REAM" not in bore
+    # Fit audit F19's recommended form (rule 4 v2): the reamer, the mate as
+    # the gauge, no clearance row.
+    assert bore.splitlines() == [
+        "REAM THRU; MHA-DT-17 ROD",
+        "SLIDES IN BY HAND",
+    ]
+    assert "LOCK AFTER POSITIONING" not in bore
     assert "LINEAR +/-" not in notes
     assert "BRASS" not in notes
     assert "X.XX" not in notes
@@ -260,7 +263,7 @@ def test_set_screw_sits_below_the_od_in_the_heavy_side() -> None:
     clearances = []
     for od, bore, eccentricity in itertools.product(
         (0.570 * 25.4, 0.580 * 25.4),
-        (0.257 * 25.4, 0.261 * 25.4),
+        (0.2510 * 25.4, 0.2515 * 25.4),
         (0.074 * 25.4, 0.084 * 25.4),
     ):
         rim_radius = spec.SET_SCREW_MAJOR_MAX_MM / 2.0
@@ -268,10 +271,10 @@ def test_set_screw_sits_below_the_od_in_the_heavy_side() -> None:
         clearances.append(outer_y - bore / 2.0 - spec.SET_SCREW_LENGTH_MAX_MM)
     worst = min(clearances)
     assert spec.THICK_SIDE_WALL_MIN_MM == pytest.approx(
-        (0.570 / 2.0 - 0.261 / 2.0 + 0.074) * 25.4
+        (0.570 / 2.0 - 0.2515 / 2.0 + 0.074) * 25.4
     )
     assert spec.SET_SCREW_SUBFLUSH_MIN_MM == pytest.approx(worst)
-    assert worst > 0.64  # about 0.641 mm, including the curved OD at the rim
+    assert worst > 0.76  # about 0.762 mm, including the curved OD at the rim
     # The next longer stock length would fail even before the OD sag.
     assert (0.25 + 0.01) * 25.4 > spec.THICK_SIDE_WALL_MIN_MM
     assert not hasattr(geometry, "BOSS_DIA")
@@ -288,7 +291,7 @@ def test_the_print_carries_no_gdt_and_dimensions_on_solid_edges() -> None:
     assert "CollarOd" in drawing.SIDE_KEEP
     assert "BoreDia" in drawing.FRONT_KEEP
     assert "CollarOd" not in drawing.FRONT_KEEP
-    assert drawing.DIMENSION_CALLOUTS["BoreDia"] == "F DRILL THRU"
+    assert drawing.DIMENSION_CALLOUTS["BoreDia"].startswith("REAM THRU")
     assert "CollarCy" not in drawing.DIMENSION_CALLOUTS
     assert "TapCz" not in drawing.DIMENSION_CALLOUTS
 
@@ -296,17 +299,17 @@ def test_the_print_carries_no_gdt_and_dimensions_on_solid_edges() -> None:
 def test_the_part_owns_every_printed_decimal_place() -> None:
     """drawing-simplicity-policy.md `How the repository implements the guidelines`: the .SLDPRT owns places for every imported nominal.
 
-    Inch places (#290): four on the .0705 MIN wall, three on the F-drilled
-    bore (.257), the cam OD and eccentricity (the title block's +/-.005, fit
-    audit S3) and on the #2-56 tap drill, two (.XX) on the length and tap
-    station.
+    Inch places (#290): four on the reamed bore (the reamer's .2510) and the
+    .0752 MIN wall, three on the cam OD and eccentricity (the title block's
+    +/-.005, fit audit S3) and on the #2-56 tap drill, two (.XX) on the length
+    and tap station.
     """
 
     spec = dt_pinion_cam_spec
     by_name = spec.DRAWING_PRECISION_BY_NAME
     assert set(by_name) == set().union(*spec.DRAWING_DIMENSIONS.values())
     assert by_name == {
-        "BoreDia": 3,
+        "BoreDia": 4,
         "ThinWallMin": 4,
         "CollarOd": 3,
         "CollarCy": 3,
@@ -323,15 +326,15 @@ def test_the_part_owns_every_printed_decimal_place() -> None:
         "TapCz": spec.SET_SCREW_Z,
     }
     assert {name: round(mm / 25.4, by_name[name]) for name, mm in printed.items()} == {
-        "BoreDia": 0.257,
+        "BoreDia": 0.2510,
         "CollarOd": 0.575,
         "CollarCy": 0.079,
         "TapDrillDia": 0.070,
         "Depth": 0.35,
         "TapCz": 0.16,
     }
-    # No band of its own prints: the bore is the F drill under DRILLED HOLES,
-    # the OD and eccentricity ride the title block's +/-.005 (S3).
+    # No band of its own prints: the bore is the reamer's size (F19), the OD
+    # and eccentricity ride the title block's +/-.005 (S3).
     assert model_toleranced_dimensions(cam) == {}
     assert Path(drawing.__file__).name in PRECISION_MIGRATED_DRAWINGS
 

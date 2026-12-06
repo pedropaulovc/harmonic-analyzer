@@ -6,12 +6,11 @@ ON its OD from above, so turning the lever (rod + both cams spin as
 one) raises the surface under the pin and swings the drum into mesh.
 
 U28 (user, 2026-09-23): Ø14.6 OD, eccentricity 2.0 (4.0 full lift), so the
-thin side keeps 2.04 of wall over the Ø.257 F-drilled bore (owner question
-timed out 2026-12-06; default A (rule-clean); supersedes F19/U27 for this
-bore; owner may reverse; #2144; .0705 in at the printed worst case, owner
-minor RV-01 under the .080 target).  The former raised set-pin dome is gone
--- a pad proud of a turned OD cannot be turned -- and a #2-56 set screw sits
-sub-flush in the 6.0-thick heavy side, which never meets the follower.
+thin side keeps 2.11 of wall over the Ø.2510 bore (#290; .07975 in at the
+printed worst case, owner minor RV-01 under the .080 target).  The former
+raised set-pin dome is gone -- a pad proud of a turned OD cannot be turned --
+and a #2-56 set screw sits sub-flush in the 6.1-thick heavy side, which never
+meets the follower.
 
 Layout: bore axis Z through the ORIGIN (rides the rod), authored in the
 PARK pose -- collar centre at (0, -ECC), heavy side and the set-screw
@@ -218,7 +217,7 @@ def build(adapter) -> dict[str, str]:
     volume = volume_check(adapter, "collar", v_solid, 0.005 * v_solid)
 
     # Rod bore on the origin axis (fully inside the collar: ECC + BORE_R =
-    # 5.264 < CAM_R).
+    # 5.188 < CAM_R).
     bore = SketchDims()
     check("create_sketch bore", adapter.create_sketch("Front"))
     define_circle(
@@ -330,10 +329,10 @@ def build(adapter) -> dict[str, str]:
     # model dimensions (drawing-simplicity-policy.md `How the repository implements the guidelines` -- the places are the tolerance, so the
     # sheet reads them back instead of rewriting them); mark exactly the
     # print's dimensions and stamp the make-critical title-block properties.
-    # The bands are millimetres; UNIT prints them in inches.  The F-drilled
-    # bore prints .257 under the title block's DRILLED HOLES row; the OD and
-    # eccentricity ride the title block's +/-.005 (fit audit S3), so only the
-    # RV-01 wall's single limit is set here.
+    # The bands are millimetres; UNIT prints them in inches.  The reamed
+    # bore prints the .2510 reamer's size and no band (fit audit F19); the
+    # OD and eccentricity ride the title block's +/-.005 (fit audit S3), so
+    # only the RV-01 wall's single limit is set here.
     set_single_limit(
         adapter,
         "ThinWallReference",

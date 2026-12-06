@@ -7,7 +7,7 @@ checks the posted G-code against :func:`expectations`. The disc's sizes come
 from the feature export (the cam O.D. and its offset from the bore, the
 length, the bore and the set-screw hole's station and reach); the parallels,
 spots, pecks, the runs past the bottom face and the feeds from ``plan.toml``
-``[parameters]`` and ``milling_cuts``; the drill diameters from the
+``[parameters]`` and ``milling_cuts``; drill and reamer diameters from the
 shop (``shop/``). Every path is written here (``rt.custom``): straight lines
 a recipe can state exactly. Typed here, because neither record carries them:
 the #2 centre drill's catalogue geometry (it sets the spot depths), the twist
@@ -17,8 +17,8 @@ shapes only).
 
 Route (plan text in ``plan.toml``): the O.D. and both faces are turned on
 the lathe (no NC). The disc then stands on its front face on the parallels
-in the vise, gripped on its O.D.: dt-pinion-cam-01-bore spots and drills the
-bore F through to size, offset from the O.D. axis along the jaws. It then lies in the vise,
+in the vise, gripped on its O.D.: dt-pinion-cam-01-bore spots, drills C and reams the bore
+through, offset from the O.D. axis along the jaws. It then lies in the vise,
 its axis along the jaws, the thick side up: dt-pinion-cam-02-set-screw spots and drills #50 down
 into the bore; dt-pinion-cam-03-set-screw-tap brings the tap guide over it for tapping by hand.
 
@@ -52,7 +52,7 @@ COMMENT = "MHA-DT-23 pinion eccentric cam"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("dt-pinion-cam-01-bore", (("bore_spot",), ("bore_drill",))),
+    ("dt-pinion-cam-01-bore", (("bore_spot",), ("bore_drill",), ("bore_ream",))),
     ("dt-pinion-cam-02-set-screw", (("tap_spot",), ("tap_drill",))),
     ("dt-pinion-cam-03-set-screw-tap", ("tap_stop",)),
 )
@@ -60,7 +60,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the lathe tools, the tap and the files are not).
-CAM_TOOLS = ("spot", "drill-f", "drill-50", "tap-guide")
+CAM_TOOLS = ("spot", "drill-c", "reamer", "drill-50", "tap-guide")
 IN = 25.4
 # ANSI #2 combined drill and countersink, 60° included, its pilot ground
 # with a 118° point: the shop record names the tool, not its geometry.
@@ -217,6 +217,20 @@ def _pecked(
     return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
 
 
+def _reamed(xy: tuple[float, float], top: float, tip: float, clear: float) -> list[str]:
+    """Ream from the R plane to ``tip`` in one feed and back out at the same
+    feed, spindle running, so the reamer never rapids out of the bore."""
+    clear, r_plane = _r(clear), _r(top + SAFE_MM)
+    return [
+        f"G0 Z{clear:.3f}",
+        f"G0 X{xy[0]:.3f} Y{xy[1]:.3f}",
+        f"G0 Z{r_plane:.3f}",
+        f"G1 Z{_r(tip):.3f} F{{feed}}",
+        f"G1 Z{r_plane:.3f} F{{feed}}",
+        f"G0 Z{clear:.3f}",
+    ]
+
+
 def _geometry(features: dict[str, Any]) -> dict[str, float]:
     """The disc as the routes assume it: the O.D. and the bore along model Z
     from the front face, the bore offset from the O.D. axis along +Y (the
@@ -281,15 +295,18 @@ def context(
     )
 
     spot_dia = CENTRE_DRILL["body_mm"]
-    df = _shop_tool(plan, shop, "drill-f")["diameter_mm"]
+    dc = _shop_tool(plan, shop, "drill-c")["diameter_mm"]
+    dr = _shop_tool(plan, shop, "reamer")["diameter_mm"]
     d50 = _shop_tool(plan, shop, "drill-50")["diameter_mm"]
-    if not g["bore_dia"][0] <= df <= g["bore_dia"][1]:
-        raise ValueError(f"F drill Ø{df} outside the bore band {g['bore_dia']}")
+    if not g["bore_dia"][0] <= dr <= g["bore_dia"][1]:
+        raise ValueError(f"reamer Ø{dr} outside the bore band {g['bore_dia']}")
+    if not dc < dr:
+        raise ValueError(f"C drill Ø{dc} leaves nothing for the reamer Ø{dr}")
     if not g["tap_dia"][0] <= d50 <= g["tap_dia"][1]:
         raise ValueError(f"#50 Ø{d50} outside the tap drill band {g['tap_dia']}")
-    # The plan's cuts declare the shop's drill diameters; the spots declare
-    # their spot diameters, checked below.
-    for name, dia in (("bore drill", df), ("tap drill", d50)):
+    # The plan's cuts declare the shop's diameters (the reamer's and the
+    # drills'); the spots declare their spot diameters, checked below.
+    for name, dia in (("bore drill", dc), ("bore ream", dr), ("tap drill", d50)):
         if not math.isclose(_cut(plan, name, "cutter_dia_mm"), dia, abs_tol=1e-6):
             raise ValueError(f"'{name}' cutter_dia_mm is not its tool's Ø{dia}")
 
@@ -316,17 +333,29 @@ def context(
     ):
         if not math.isclose(_cut(plan, name, "cutter_dia_mm"), p[key], abs_tol=1e-6):
             raise ValueError(f"'{name}' cutter_dia_mm is not process.{key}")
-    if p["bore_spot_dia_mm"] >= df:
-        raise ValueError("the bore spot is not under the F drill")
+    if p["bore_spot_dia_mm"] >= dc:
+        raise ValueError("the bore spot is not under the C drill")
     bore_spot = _spot_depth(p["bore_spot_dia_mm"])
-    bore_tip = -(length + p["drill_past_mm"] + _point(df))
+    bore_tip = -(length + p["drill_past_mm"] + _point(dc))
+    ream_tip = -(length + p["ream_past_mm"])
+    import cam_nc
+
+    if p["ream_past_mm"] <= cam_nc.ream_full_diameter_past_min_mm(plan, "reamer"):
+        raise ValueError(
+            "the reamer's full diameter does not reach face F (cnc.ream-full-diameter)"
+        )
+    # The reamer's flat end runs out into the gap between the parallels.
+    cam_nc.ream_end_face_clear(
+        "reamer", ream_tip, -(length + p["drill_past_mm"]), -length, -math.inf
+    )
     _agree(plan, "bore_drill_tip_mm", bore_tip)
+    _agree(plan, "bore_ream_tip_mm", ream_tip)
     bore_xy = [_r(ecc), 0.0]
     # The bore runs out between the parallels: its radius along Y under the
     # gap's half-width.
-    if df / 2 >= gap / 2:
-        raise ValueError("the F drill reaches the parallels under the disc")
-    if radius - ecc - df / 2 < features["features"]["bore"]["thin_wall_min"] - 1e-6:
+    if max(dc, dr) / 2 >= gap / 2:
+        raise ValueError("the drill or reamer reaches the parallels under the disc")
+    if radius - ecc - dr / 2 < features["features"]["bore"]["thin_wall_min"] - 1e-6:
         raise ValueError("the nominal bore leaves less than the thin-side wall")
 
     # dt-pinion-cam-02-set-screw: lying in the vise, axis along X, its O.D. on the 1 in
@@ -369,7 +398,7 @@ def context(
         )
     # The drill's full diameter runs to the bore's axis, so it breaks into
     # the bore; its point must stay off the far wall.
-    if -tap_tip >= reach + df / 2:
+    if -tap_tip >= reach + dr / 2:
         raise ValueError("the #50's point reaches the bore's far wall")
     tap_xy = [_r(station), 0.0]
     cross_clear = max(0.0, cross_jaw_top) + CLEAR_MM
@@ -392,11 +421,12 @@ def context(
         raise ValueError("'tap drill' peck is not process.peck_50_mm with full retract")
     speeds = {
         name: _speed(plan, name)
-        for name in ("bore spot", "bore drill", "tap spot", "tap drill")
+        for name in ("bore spot", "bore drill", "bore ream", "tap spot", "tap drill")
     }
     for name, key in (
         ("bore spot", "bore_spot_feed_per_min_mm"),
-        ("bore drill", "drill_f_feed_per_min_mm"),
+        ("bore drill", "drill_c_feed_per_min_mm"),
+        ("bore ream", "ream_feed_per_min_mm"),
         ("tap spot", "tap_spot_feed_per_min_mm"),
         ("tap drill", "drill_50_feed_per_min_mm"),
     ):
@@ -412,19 +442,23 @@ def context(
     if missing:
         raise ValueError(f"plan tools lack {missing}")
 
-    def drill(tool: str, dia: float, name: str) -> dict[str, Any]:
+    def drill(tool: str, dia: float, name: str, shape: str = "drill") -> dict[str, Any]:
         rpm, feed = speeds[name]
-        return {
+        spec = {
             "tool": tool,
             "dia": dia,
-            "shape": "drill",
+            "shape": shape,
             "rpm": rpm,
             "feed": feed,
             "plunge": feed,
-            "tip_angle": (
-                CENTRE_DRILL["point_deg"] if tool == "spot" else DRILL_POINT_DEG
-            ),
         }
+        if shape == "drill":
+            spec["tip_angle"] = (
+                CENTRE_DRILL["point_deg"] if tool == "spot" else DRILL_POINT_DEG
+            )
+        else:
+            spec["flutes"] = 6
+        return spec
 
     # Frames (model point p -> axes · (p - origin)).
     frames = {
@@ -454,15 +488,28 @@ def context(
             ],
         },
         {
-            **drill("drill-f", df, "bore drill"),
+            **drill("drill-c", dc, "bore drill"),
             "frame": "bore",
             "label": "bore drill",
             "stock": stock_bore,
             "ops": [
                 [
                     "bore_drill",
-                    "drill F through",
+                    "drill C through",
                     _pecked(bore_xy, 0.0, bore_tip, None, CLEAR_MM),
+                ]
+            ],
+        },
+        {
+            **drill("reamer", dr, "bore ream", "endmill"),
+            "frame": "bore",
+            "label": "bore ream",
+            "stock": stock_bore,
+            "ops": [
+                [
+                    "bore_ream",
+                    "ream the bore through",
+                    _reamed(bore_xy, 0.0, ream_tip, CLEAR_MM),
                 ]
             ],
         },
@@ -556,12 +603,18 @@ def context(
         # The rear face sits below the jaw tops: tool changes stay above them.
         "dt-pinion-cam-01-bore": (
             bore_jaw_top,
-            [t["spot"], t["drill-f"]],
-            [[speeds["bore spot"][0]], [speeds["bore drill"][0]]],
+            [t["spot"], t["drill-c"], t["reamer"]],
+            [
+                [speeds["bore spot"][0]],
+                [speeds["bore drill"][0]],
+                [speeds["bore ream"][0]],
+            ],
             bore_tip,
             [
                 hole_checks([bore_xy], -bore_spot, spot_dia / 2, bore_boxes),
-                hole_checks([bore_xy], bore_tip, df / 2, bore_boxes),
+                hole_checks([bore_xy], bore_tip, dc / 2, bore_boxes),
+                hole_checks([bore_xy], ream_tip, dr / 2, bore_boxes)
+                + [["feed_out", {"z_top": 0.0}]],
             ],
         ),
         # Lying, the jaw tops stand above the disc: every tool change and
