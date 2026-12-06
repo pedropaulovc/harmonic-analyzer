@@ -886,6 +886,10 @@ def supervise(run_dir: Path) -> int:
                 f"{round(time.monotonic() - prepared, 3)} s\n".encode("utf-8")
             )
             log.flush()
+            # The build runs the snapshot's own code in its own .venv: nothing on
+            # the caller's PYTHONPATH belongs in it. An agent harness's import
+            # hook there loads ctypes into every interpreter, and the gates that
+            # measure a module's imports (check:recipe) then fail (#4143).
             env = {
                 k: v
                 for k, v in os.environ.items()
@@ -894,6 +898,7 @@ def supervise(run_dir: Path) -> int:
                     "HARMONIC_CACHE_REFRESH",
                     "VIRTUAL_ENV",
                     "UV_PROJECT_ENVIRONMENT",
+                    "PYTHONPATH",
                 )
             }
             env.update(

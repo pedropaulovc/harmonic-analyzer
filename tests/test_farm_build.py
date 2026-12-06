@@ -187,13 +187,16 @@ def test_invalid_launch_is_refused_before_any_record(
 
 _STUB = textwrap.dedent('''\
     """Stub ``farm_build.py _build``: behaviour from the committed mode.txt."""
-    import json, subprocess, sys, time
+    import json, os, subprocess, sys, time
     from pathlib import Path
 
     run_dir = Path(sys.argv[2])
     mode = Path("mode.txt").read_text(encoding="utf-8").strip()
     Path("cad/out").mkdir(parents=True, exist_ok=True)
     Path("cad/out/marker.txt").write_text("built", encoding="utf-8")
+    Path("cad/out/pythonpath.txt").write_text(
+        os.environ.get("PYTHONPATH", "<unset>"), encoding="utf-8"
+    )
     if mode == "fail":
         sys.exit(3)
     if mode == "hang":
@@ -370,7 +373,9 @@ def _slow_to_exit(run_dir, seconds):
 
 
 @windows_only
-def test_a_run_returns_at_registration_and_keeps_its_outputs(launch):
+def test_a_run_returns_at_registration_and_keeps_its_outputs(launch, monkeypatch, tmp_path):
+    # A caller's PYTHONPATH (an agent harness's import hook) never reaches the build.
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path / "caller-hook"))
     root, start = launch
     code, run_dir = start("ok")
     assert code == 0
@@ -379,6 +384,7 @@ def test_a_run_returns_at_registration_and_keeps_its_outputs(launch):
     assert status["state"] == "succeeded"
     assert status["snapshot_removed"] is True
     assert (run_dir / "out" / "marker.txt").read_text(encoding="utf-8") == "built"
+    assert (run_dir / "out" / "pythonpath.txt").read_text(encoding="utf-8") == "<unset>"
     record = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     assert not Path(record["snapshot"]).exists()
 
