@@ -17,15 +17,15 @@
   <rect class="clamp" x="84.9" y="254.1" width="8.8" height="8.8"/>
   <rect class="clamp" x="426.3" y="254.1" width="8.8" height="8.8"/>
   <rect class="fixture-table" x="580.0" y="480.0" width="220.0" height="8.8"/>
-  <rect class="fixture-support" x="690.0" y="216.0" width="44.0" height="264.0"/>
+  <rect class="fixture-plate" x="690.0" y="216.0" width="44.0" height="264.0"/>
   <rect class="fixture-vise" x="734.0" y="392.0" width="13.2" height="88.0"/>
   <rect class="fixture-vise" x="734.0" y="466.8" width="88.0" height="13.2"/>
   <polygon class="part-kept" points="690.0,480.0 690.0,231.2 679.0,231.2 679.0,236.7 648.6,236.7 648.6,242.8 646.0,242.8 646.0,480.0"/>
   <rect class="clamp" x="647.1" y="254.1" width="93.5" height="8.8"/>
-  <rect class="clamp" x="747.2" y="446.3" width="8.2" height="12.3"/>
+  <rect class="part-rest" x="747.2" y="446.3" width="8.2" height="12.3"/>
   <line class="hidden" x1="714.2" y1="456.6" x2="747.2" y2="456.6"/>
   <line class="hidden" x1="714.2" y1="448.4" x2="747.2" y2="448.4"/>
-  <rect class="clamp" x="747.2" y="402.3" width="8.2" height="12.3"/>
+  <rect class="part-rest" x="747.2" y="402.3" width="8.2" height="12.3"/>
   <line class="hidden" x1="714.2" y1="412.6" x2="747.2" y2="412.6"/>
   <line class="hidden" x1="714.2" y1="404.4" x2="747.2" y2="404.4"/>
   <rect class="fixture-support" x="839.6" y="466.8" width="17.6" height="13.2"/>
