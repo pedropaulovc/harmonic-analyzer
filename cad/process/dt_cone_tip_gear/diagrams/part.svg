@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 300 px/in, from above: the bar end in the 3-jaw at left (jaw fronts 1.75 from the tail end, the bar's face .15 out), the spigot, the leaves, the pivot and the Ø.110 tail stub, the dead centre in the tail end at right; the P1 blade (.0625 wide) from the front with its tailstock-side face at Z0, the bar's face, plunged into the bar until a Ø.04 core is left. -->
+  <!-- Hand picture, to scale at 300 px/in, from above: the bar end in the 3-jaw at left (jaw fronts 1.75 from the tail end, the bar's face .15 out), the spigot, the leaves, the pivot and the Ø.110 tail stub, the live centre in the tail end at right (from fixtures.live-centre-mt3: its 60° point seated in the Ø.07 mouth, process.centre_mouth_in; the point's base, the nose and the bearing body lie past the picture's edge); the P1 blade (.0625 wide) from the front with its tailstock-side face at Z0, the bar's face, plunged into the bar until a Ø.04 core is left. -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
   <text class="title" x="20" y="22">Setup 4, Op 180: the blade at Z0, the bar's face, down to a Ø{{process.core_in:.3dot}} core (to scale, 300 px/in)</text>
   <rect class="part-kept" x="10.00" y="146.25" width="180.23" height="187.50"/>
@@ -12,7 +12,7 @@
   <rect class="clamp" x="60.00" y="333.75" width="105.00" height="90.00"/>
   <rect class="fixture-vise" x="10.00" y="60.00" width="50.00" height="360.00"/>
   <line class="centre-line" x1="10.00" y1="240.00" x2="840.00" y2="240.00"/>
-  <path class="part-rest" d="M679.50 240.00L708.00 222.00L756.00 222.00L756.00 258.00L708.00 258.00Z"/>
+  <polygon class="clamp" points="671.8,240.0 760.0,189.1 760.0,290.9"/>
   <rect class="part-removed" x="190.23" y="146.25" width="18.75" height="87.75"/>
   <rect class="cutter" x="190.23" y="246.00" width="18.75" height="150.00"/>
   <line class="arrow" x1="199.61" y1="444.00" x2="199.61" y2="408.00"/>
@@ -24,9 +24,9 @@
   <text class="label" x="330.0" y="90.0">Ø{{process.core_in:.3dot}} core</text>
   <line class="leader" x1="332.00" y1="95.00" x2="199.61" y2="240.00"/>
   <circle class="leader-dot" cx="199.61" cy="240.00" r="2.00"/>
-  <text class="label" x="560.0" y="380.0">dead centre, snug</text>
-  <line class="leader" x1="562.00" y1="366.00" x2="780.00" y2="258.00"/>
-  <circle class="leader-dot" cx="780.00" cy="258.00" r="2.00"/>
+  <text class="label" x="520.0" y="380.0">live centre, snug (its nose off the picture)</text>
+  <line class="leader" x1="600.00" y1="366.00" x2="735.00" y2="270.00"/>
+  <circle class="leader-dot" cx="735.00" cy="270.00" r="2.00"/>
   <text class="label" x="560.0" y="90.0">leaves</text>
   <line class="leader" x1="562.00" y1="95.00" x2="480.99" y2="214.62"/>
   <circle class="leader-dot" cx="480.99" cy="214.62" r="2.00"/>

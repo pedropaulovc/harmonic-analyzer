@@ -21,6 +21,7 @@ import pytest
 
 import _cam_programs
 import _gcode
+import _live_centre_tools as centre_tools
 import _process_plans
 import cam_nc
 import export_features
@@ -251,3 +252,55 @@ def test_a_seeded_fault_in_the_program_is_caught(context, tmp_path, pick, change
     seeded = _seed(context, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+# The live centre of record (fixtures.live-centre-mt3), against each tool's
+# whole profile (_live_centre_tools). Each tool's point: its reach past the
+# centred end (negative: over the work) and its radius.
+def _gear_shaft_ops() -> dict[str, tuple[centre_tools.Tool, float, float]]:
+    p = PLAN["parameters"]
+    f = FEATURES["features"]
+    land_1 = f["land_1"]["dia_ref"] / IN / 2
+    land_2 = f["land_2"]["dia_ref"] / IN / 2
+    # Setup 5: the stub's end stands past the journal Setup 3 roughed, which
+    # ends journal_end_z_in from end T, past the collar.
+    stub_end = p["journal_end_z_in"] - p["seat_z_in"] - f["collar"]["length"][1] / IN
+    return {
+        "Op 80: land 1 from the step": (centre_tools.AR, -p["rough_step_z_in"], land_1),
+        # End T's rim is the stub Op 70 finished with land 2: its least
+        # diameter, the mate's bore less the widest clearance.
+        "Op 100: the sharp-nose tool touched on end T's rim": (
+            centre_tools.SHARP_NOSE,
+            0.0,
+            (f["land_2"]["dia_ref"] - f["land_2"]["diametral_clearance"][1]) / IN / 2,
+        ),
+        "Op 100: land 1 and the collar's face": (centre_tools.SHARP_NOSE, -p["seat_z_in"], land_1),
+        "Op 110: land 2 and the step": (centre_tools.SHARP_NOSE, -p["step_z_in"], land_2),
+        "Op 200: the journal's passes": (
+            centre_tools.AR,
+            p["journal_pass_start_in"] - stub_end,
+            f["journal"]["dia_ref"] / IN / 2,
+        ),
+        "Op 220: the front end's neck": (
+            centre_tools.BLADE,
+            p["front_z_in"] - stub_end,
+            p["neck_dia_in"] / 2,
+        ),
+    }
+
+
+@pytest.mark.parametrize("op", sorted(_gear_shaft_ops()))
+def test_land_1_the_sharp_nose_tool_and_setup_5_keep_the_live_centre(op: str) -> None:
+    tool, point, radius = _gear_shaft_ops()[op]
+    mouth = PLAN["parameters"]["centre_mouth_in"]
+    assert centre_tools.room_in(tool, point, radius, mouth) >= centre_tools.ROOM_IN
+
+
+@pytest.mark.parametrize("radius_key", ["blank_x_in", "land_1_rough_in", "land_2_rough_in"])
+def test_the_ar_tools_work_from_end_t_keeps_the_dead_centre(radius_key: str) -> None:
+    # Op 50 touches the AR tool on end T's rim and roughs both lands from Z0;
+    # Op 70 finishes land 2 from Z0, under its rough. At Z0 the tool's
+    # tailstock side reaches the live centre's nose at each radius.
+    p = PLAN["parameters"]
+    room = centre_tools.room_in(centre_tools.AR, 0.0, p[radius_key] / 2, p["centre_mouth_in"])
+    assert room < centre_tools.ROOM_IN

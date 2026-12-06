@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
-  <!-- Hand picture: from above, to scale at 165 px/in: land 1 in the 4-jaw over brass shim strips (drawn 5 px thick), the collar's seat .25 from the jaw fronts (process.journal_gap_in), the collar, the journal and the .73 stub beyond toward the tailstock. The chuck, the steady rest's fingers (two of its three drawn) and the dead centre are schematic; the AR tool's insert is its 60° triangle, schematic size. The steady rest off; the AR tool on a finishing pass along the journal, toward the chuck, short of the thrust face. -->
+  <!-- Hand picture: from above, to scale at 165 px/in: land 1 in the 4-jaw over brass shim strips (drawn 5 px thick), the collar's seat .25 from the jaw fronts (process.journal_gap_in), the collar, the journal and the .73 stub beyond toward the tailstock. The chuck and the steady rest's fingers (two of its three drawn) are schematic; the AR tool's insert is its 60° triangle, schematic size. The live centre from fixtures.live-centre-mt3: its 60° point seated in the Ø.091 mouth (process.centre_mouth_in), the cone to the point's base, then the nose, running off the picture's edge (the bearing body lies beyond). The steady rest off; the AR tool on a finishing pass along the journal, toward the chuck, short of the thrust face. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">Setup 5, Op 200: the AR tool finishes the journal toward the collar, the dead centre in (to scale)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 200: the AR tool finishes the journal toward the collar, the live centre in (to scale)</text>
   <rect class="clamp" x="51" y="83.06" width="99" height="46"/>
   <rect class="clamp" x="51" y="200.94" width="99" height="46"/>
   <rect class="fixture-vise" x="25" y="63.06" width="26" height="203.88"/>
@@ -14,8 +14,8 @@
   <text class="label" x="18" y="281.94">brass shim strip under each jaw</text>
   <line class="leader" x1="48" y1="269.94" x2="138" y2="198.94"/>
   <circle class="leader-dot" cx="138" cy="198.94" r="2"/>
-  <path class="clamp" d="M660.02 165L682.02 152L730.02 147L730.02 183L682.02 178Z"/>
-  <text class="label" x="664.02" y="215">dead centre</text>
+  <polygon class="clamp" points="647.0,165.0 714.2,126.2 714.2,80.8 760.0,80.8 760.0,249.2 714.2,249.2 714.2,203.8"/>
+  <text class="label" x="640" y="70">live centre</text>
   <path class="part-removed" d="M216.82 113.44L222.77 113.44L244.88 126.22L216.82 126.22Z"/>
   <path class="part-removed" d="M216.82 216.56L222.77 216.56L244.88 203.78L216.82 203.78Z"/>
   <text class="label" x="232" y="100">Setup 3's step and ramp: roughed off first</text>

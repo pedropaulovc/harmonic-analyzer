@@ -7,8 +7,9 @@
 # - Setup 1, saw: a 6.50 in blank and a 4.00 in proof-slug blank.
 # - Setup 2, lathe, 3-jaw: face the far end (F) and centre-drill it (the
 #   drawing: LATHE CENTRE OK AT THIS END).
-# - Setup 3, lathe, 3-jaw on 1.00 in of extra stock, the dead centre in F:
-#   every diameter and face from F (Z0), then part off past the dome.
+# - Setup 3, lathe, 3-jaw on 1.00 in of extra stock, F on the dead centre
+#   while the AR tool turns from it, then on the live centre: every
+#   diameter and face from F (Z0), then part off past the dome.
 # - Setup 4, lathe, 3-jaw on the stub (brass shim): face to length, step the
 #   SR.26 dome from a DRO table and file it (no centre hole in the dome).
 # - Setup 5, lathe, 3-jaw: the proof slug, the crankshaft's stub, seat face,
@@ -77,6 +78,18 @@
 # (tools.reamer-0930, tools.reamer-4385), the .0930 plus pin
 # (zz-pins-0930-0935); to make: the jig (fixtures.dt-crankshaft-drive-pin-jig).
 #
+# Tail-end clearance on the live centre comes from the Z Tools ZLC
+# L03002-MT3's published sizes in fixtures.live-centre-mt3
+# (cad/scripts/_live_centre.py), checked against each tool's width and edge
+# by cad/scripts/test_dt_crankshaft_process.py. The AR tool's passes from F
+# (Setup 3, Ops 50-140) and from the slug's faced end (Setup 5, Op 440)
+# down to the journals and the pinion seat would reach the live centre's
+# nose, so those ops run on the dead centre, the spigot's and the stub's
+# finishing among them (Op 100) with it. The sharp-nose tool's cuts and
+# touches and the part-offs run on the live centre (Ops 150-310 and
+# 450-520); a fit diameter passed again from F with the AR tool goes back
+# on the dead centre for that pass.
+#
 # NC (cam:dt_crankshaft, cad/process/dt_crankshaft/cam.py): dt-crankshaft-01-cross-hole.
 # The program name, the [parameters] and the milling_cuts names are a
 # contract with that recipe. Tool numbers are the places in the tools list
@@ -123,6 +136,9 @@ blank_z_in = 1.0
 # out of the jaws, .20 clear.
 slug_blank_in = 4.0
 face_allowance_in = 0.02
+# The No. 1 centre holes' mouth, about Ø.08 (Ops 30 and 430): the centres'
+# seat in F and in the slug's end.
+centre_mouth_in = 0.08
 # Setup 2: F 1.00 in out of the jaw fronts.
 end_stickout_mm = 25.4
 # Setup 3: the blank gripped on 1.00 in, F out at 6.50 − .02 − 1.00 = 5.48.
@@ -164,7 +180,8 @@ overall_min_mm = 130.1496
 overall_max_mm = 130.556
 dome_height_in = 0.08
 # Setup 5: the slug 2.90 in out of the jaw fronts, its faced end centre-
-# drilled and on the dead centre; from that end the journal to Z-1.60 (under
+# drilled and on the centres (the dead one for the AR tool's passes from
+# it, the live one after); from that end the journal to Z-1.60 (under
 # the jig's set screw), the spigot to Z-1.755 (.155 thick, as the shaft's),
 # the stub on to the part-off at Z-2.622 (.867 long), turned to Z-2.75 so the
 # blade parts through Ø.375, .15 clear of the jaws.
@@ -313,6 +330,11 @@ name = "MT3 dead centre"
 ref = "dead-centre-mt3"
 
 [[tools]]
+id = "live-centre"
+name = "MT3 live centre"
+ref = "live-centre-mt3"
+
+[[tools]]
 id = "cutoff"
 name = "P1 HSS cutoff blade"
 ref = "cutoff-blade-p1"
@@ -449,19 +471,19 @@ speed_kind = "spindle"
 tool = "centre-1"
 drilling = "none"
 sizing = "other"
-instruction = "Centre-drill F with the No. 1 centre drill from the tailstock chuck, to about Ø.08 across the countersink (inside the pinion seat's Ø.3125 REF)."
-diagram = { file = "diagrams/far-end-centre.svg", alt = "As Setup 2's picture: the No. 1 centre drill from the tailstock chuck in F's centre, the countersink about Ø.08 across." }
+instruction = "Centre-drill F with the No. 1 centre drill from the tailstock chuck, to about Ø{{process.centre_mouth_in:.2dot}} across the countersink (inside the pinion seat's Ø.3125 REF)."
+diagram = { file = "diagrams/far-end-centre.svg", alt = "As Setup 2's picture: the No. 1 centre drill from the tailstock chuck in F's centre, the countersink about Ø{{process.centre_mouth_in:.2dot}} across." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
 
 [[setups]]
 machine_kind = "lathe"
 title = "Turn every diameter from F; part off"
-uses = ["feelers", "dead-centre", "pin-plugs"]
+uses = ["feelers", "dead-centre", "live-centre", "pin-plugs"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Turned round: 3-jaw on 1.00 in of the blank's other end, F {{process.turn_stickout_mm:in.2f}} in out of the jaw fronts; F's centre hole on the MT3 dead centre, a dab of {{fluid.centre}} on its point, the quill snug and locked. Recheck the centre snug before each finishing pass: the shaft lengthens as it warms."
+holding = "Turned round: 3-jaw on 1.00 in of the blank's other end, F {{process.turn_stickout_mm:in.2f}} in out of the jaw fronts. Ops 50–140, the AR tool's passes from F: F's centre hole on the MT3 dead centre, a dab of {{fluid.centre}} on its point, the quill snug and locked; recheck the centre snug before each finishing pass: the shaft lengthens as it warms. From Op 150 (it swaps them): the MT3 live centre in F, the quill snug and locked."
 datum = "Z0 (carriage DRO) the faced end F, set by each tool on F before it cuts a station (this setup's first op for the AR tool); every station is −Z from F. Cross-slide DRO in inch diameter mode."
 diagram = { file = "diagrams/turn.svg", alt = "Plan from above, 4 px/mm: the blank in the 3-jaw and on the dead centre in F, the finished shaft drawn inside the stock; the AR tool on its first {{process.rough_doc_in:.3dot}} roughing pass, from F toward the chuck; the part-off line past the stub's end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.turn_stickout_mm}}", minimum_diameter_mm = "{{cad.pinion_seat_dia_least_mm}}", support = "tailstock" }
@@ -558,7 +580,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Sharp-nose tool. First, spindle stopped: touch its left side on F, DRO Z0 (the AR tool's zero does not carry over), and read its tip's width with the calipers. Plunge the inboard neck first, .010 per side, to Ø{{cad.neck_inboard_dia_min_in:.3dot}}–{{cad.neck_inboard_dia_max_in:.3dot}}, aiming {{process.neck_aim_in:.3dot}}, from Z-{{cad.seat_step_station_in:.2dot}} to Z-{{cad.inboard_journal_station_in:.2dot}}, never past the journal's station."
+instruction = "Spindle stopped: swap the dead centre for the MT3 live centre, snug and locked. Sharp-nose tool: touch its left side on F's rim, DRO Z0 (the AR tool's zero does not carry over), and read its tip's width with the calipers. Plunge the inboard neck first, .010 per side, to Ø{{cad.neck_inboard_dia_min_in:.3dot}}–{{cad.neck_inboard_dia_max_in:.3dot}}, aiming {{process.neck_aim_in:.3dot}}, from Z-{{cad.seat_step_station_in:.2dot}} to Z-{{cad.inboard_journal_station_in:.2dot}}, never past the journal's station."
 diagram = { file = "diagrams/turn-sharp.svg", alt = "As Setup 3's picture, the diameters turned: the sharp-nose tool plunged in the inboard neck between the seat step and the journal, to Ø{{process.neck_aim_in:.3dot}}." }
 rpm = 400
 feed = "carriage and cross-slide handwheels, light"
@@ -642,7 +664,7 @@ gauge_checks = [{ gauge = "lathe-x-dro", band_mm = "{{cad.neck_inboard_dia_band_
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A fit diameter over its bore less .0010, or the relief or the spigot over its band: one more light pass over that feature only, the cross slide in by half the excess read per side, and read it again. A fit diameter under its bore less .0023, or the relief or the spigot under its band: the shaft is scrap; start again from Setup 1."
+instruction = "A fit diameter over its bore less .0010, or the relief or the spigot over its band: one more light pass over that feature only, the cross slide in by half the excess read per side, and read it again. A journal or the pinion seat is passed from F with the AR tool, so on the dead centre: spindle stopped, tailstock back, the dead centre in F as Holding says for that pass, then the live centre back. A fit diameter under its bore less .0023, or the relief or the spigot under its band: the shaft is scrap; start again from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -660,7 +682,7 @@ instruction = "Spindle stopped: back the tailstock off clear of F (the shaft sta
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width as read ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Then the dead centre back in F, the quill locked."
+instruction = "Spindle stopped: bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width as read ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Then the live centre back in F, the quill snug and locked."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -670,7 +692,7 @@ drilling = "none"
 sizing = "other"
 fluid = "form"
 instruction = "Part off with that face at Z-{{process.part_z_in:.3dot}}, steady hand feed, down to about Ø.10; then stop the spindle."
-diagram = { file = "diagrams/turn-part.svg", alt = "As Setup 3's picture, every diameter finished: the P1 blade with its tailstock-side face at Z-{{process.part_z_in:.3f}}, fed in to about Ø.10, the dead centre in F." }
+diagram = { file = "diagrams/turn-part.svg", alt = "As Setup 3's picture, every diameter finished: the P1 blade with its tailstock-side face at Z-{{process.part_z_in:.3f}}, fed in to about Ø.10, the live centre in F." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.hub_shaft_dia_ref_mm}}"
 
@@ -764,11 +786,11 @@ rpm = 200
 [[setups]]
 machine_kind = "lathe"
 title = "The proof slug"
-uses = ["feelers", "dead-centre"]
+uses = ["feelers", "dead-centre", "live-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the 4.00 slug blank, {{process.slug_stickout_mm:in.2f}} in out of the jaw fronts (rule); after the centre-drilling op, the faced end's centre hole on the MT3 dead centre, a dab of {{fluid.centre}} on its point, the quill snug and locked."
+holding = "3-jaw on the 4.00 slug blank, {{process.slug_stickout_mm:in.2f}} in out of the jaw fronts (rule). After the centre-drilling op, for the AR tool's passes from the faced end (Op 440): its centre hole on the MT3 dead centre, a dab of {{fluid.centre}} on its point, the quill snug and locked. From Op 450 (it swaps them): the MT3 live centre in it, the quill snug and locked."
 datum = "Z0 (carriage DRO) the slug's faced end, set by each tool on it; stations −Z."
 diagram = { file = "diagrams/slug.svg", alt = "Plan from above, 4 px/mm: the {{process.slug_blank_in:.2f}} in slug blank in the 3-jaw, {{process.slug_stickout_mm:in.2f}} in out; the AR tool facing its end square, feeding in toward the centre." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.slug_stickout_mm}}", minimum_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}", support = "tailstock" }
@@ -790,8 +812,8 @@ speed_kind = "spindle"
 tool = "centre-1"
 drilling = "none"
 sizing = "other"
-instruction = "Centre-drill the faced end with the No. 1 centre drill from the tailstock chuck, to about Ø.08 across the countersink; then the dead centre into it, quill locked."
-diagram = { file = "diagrams/slug-centre.svg", alt = "As Setup 5's picture: the No. 1 centre drill from the tailstock chuck in the faced end, about Ø.08 across the countersink." }
+instruction = "Centre-drill the faced end with the No. 1 centre drill from the tailstock chuck, to about Ø{{process.centre_mouth_in:.2dot}} across the countersink; then the dead centre into it, a dab of {{fluid.centre}} on its point, quill locked."
+diagram = { file = "diagrams/slug-centre.svg", alt = "As Setup 5's picture: the No. 1 centre drill from the tailstock chuck in the faced end, about Ø{{process.centre_mouth_in:.2dot}} across the countersink." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
 
@@ -813,8 +835,8 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Sharp-nose tool. Spindle stopped: touch its left side on the faced end, DRO Z0, and read its tip's width with the calipers; mike the stub, touch the nose on it and set the cross-slide DRO to that diameter. Turn off the .32 step beside the spigot face, .010 per side per pass, fed toward it and stopped at −({{process.slug_seat_z_in:.3dot}} + the tip's width); the last pass at the stub's reading."
-diagram = { file = "diagrams/slug-sharp.svg", alt = "As Setup 5's picture, the journal, the Ø{{cad.spigot_dia_in:.3dot}} spigot and the stub turned, the dead centre in: the sharp-nose tool on the stub, fed toward the spigot face." }
+instruction = "Spindle stopped: swap the dead centre for the MT3 live centre, snug and locked. Sharp-nose tool: touch its left side on the faced end's rim, DRO Z0; read its tip's width with the calipers; mike the stub, touch the nose on it and set the cross-slide DRO to that diameter. Turn off the .32 step beside the spigot face, .010 per side per pass, fed toward it and stopped at −({{process.slug_seat_z_in:.3dot}} + the tip's width); the last pass at the stub's reading."
+diagram = { file = "diagrams/slug-sharp.svg", alt = "As Setup 5's picture, the journal, the Ø{{cad.spigot_dia_in:.3dot}} spigot and the stub turned, the live centre in: the sharp-nose tool on the stub, fed toward the spigot face." }
 rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
@@ -837,7 +859,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the stub is over the shaft's reading by more than .001, or the journal over the shaft's journal: a light pass and mike again. If the stub is under by more than .001, or the journal more than .0002 under: saw another slug blank and turn it from this setup's first op."
+instruction = "If the stub is over the shaft's reading by more than .001, or the journal over the shaft's journal: a light pass and mike again (the journal's from the faced end with the AR tool, so on the dead centre, swapped in as Holding says, and the live centre back after). If the stub is under by more than .001, or the journal more than .0002 under: saw another slug blank and turn it from this setup's first op."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -845,7 +867,7 @@ instruction = "Spindle stopped: back the tailstock off clear of the faced end (t
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width as read ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Then the dead centre back in, the quill locked."
+instruction = "Spindle stopped: bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width as read ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Then the live centre back in, the quill snug and locked."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -855,7 +877,7 @@ drilling = "none"
 sizing = "other"
 fluid = "form"
 instruction = "Part off with that face at Z-{{process.slug_part_z_in:.3dot}}, steady hand feed, down to about Ø.10; then stop the spindle."
-diagram = { file = "diagrams/slug-part.svg", alt = "As Setup 5's picture: the P1 blade with its tailstock-side face at Z-{{process.slug_part_z_in:.3f}}, fed in to about Ø.10, the dead centre in." }
+diagram = { file = "diagrams/slug-part.svg", alt = "As Setup 5's picture: the P1 blade with its tailstock-side face at Z-{{process.slug_part_z_in:.3f}}, fed in to about Ø.10, the live centre in." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.hub_shaft_dia_ref_mm}}"
 

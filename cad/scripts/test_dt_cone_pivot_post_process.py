@@ -19,6 +19,7 @@ import pytest
 
 import _cam_programs
 import _gcode
+import _live_centre_tools as centre_tools
 import _process_plans
 import cam_nc
 import export_features
@@ -229,3 +230,51 @@ def test_a_seeded_fault_in_the_program_is_caught(ctx, tmp_path, key, start, inde
     seeded = _seed(ctx, key, old, old.replace(*new) if isinstance(new, tuple) else new)
     _post(seeded, tmp_path)
     assert {finding.check for finding in _findings(seeded, tmp_path)} >= {check}
+
+
+# The live centre of record (fixtures.live-centre-mt3) in the faced end,
+# against each tool's whole profile (_live_centre_tools). Each tool's point:
+# its reach past the faced end (negative: over the work) and its radius.
+F = FEATURES["features"]
+P = PLAN["parameters"]
+IN = 25.4
+
+
+def _live_ops() -> dict[str, tuple[centre_tools.Tool, float, float]]:
+    width = P["blade_width_in"]
+    sleeve_r = (F["crank_boss"]["cross_bore_dia"][0] / IN - 0.003) / 2
+    return {
+        "Op 40: the head roughed from the free end": (centre_tools.AR, 0.0, P["head_rough_in"] / 2),
+        "Op 50: the head finished from the top face": (
+            centre_tools.AR,
+            -P["top_spigot_in"],
+            F["head"]["dia"][0] / IN / 2,
+        ),
+        "Op 120: the body roughed from the end": (centre_tools.AR, 0.0, P["body_rough_in"] / 2),
+        "Op 130: the body finished from the end": (
+            centre_tools.AR,
+            0.0,
+            F["body"]["dia"][0] / IN / 2,
+        ),
+        "Op 460: the sleeve turned from the end": (centre_tools.AR, 0.0, sleeve_r),
+        "Op 480: the blade touched on the sleeve's rim": (centre_tools.BLADE, 0.0, sleeve_r),
+        "Op 480: the sleeve parted": (
+            centre_tools.BLADE,
+            -F["crank_boss"]["sleeve_length"][1] / IN - width,
+            P["part_neck_in"] / 2,
+        ),
+    }
+
+
+@pytest.mark.parametrize("op", sorted(_live_ops()))
+def test_the_head_the_body_and_the_sleeve_keep_the_live_centre(op: str) -> None:
+    tool, point, radius = _live_ops()[op]
+    assert centre_tools.room_in(tool, point, radius, P["centre_mouth_in"]) >= centre_tools.ROOM_IN
+
+
+def test_the_spigots_are_turned_on_the_dead_centre() -> None:
+    # Ops 60 and 140: the AR tool's passes start at the end, down to the
+    # spigot's Ø.50 (±.01), its tailstock side then past the end where the
+    # live centre's nose is; the spigot's largest leaves the most room.
+    radius = (P["spigot_dia_in"] + 0.01) / 2
+    assert centre_tools.room_in(centre_tools.AR, 0.0, radius, P["centre_mouth_in"]) < centre_tools.ROOM_IN

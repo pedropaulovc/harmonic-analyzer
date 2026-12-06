@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø1/2 rod (process.stock_dia_in) 2.935 out of the jaw fronts (process.stickout_in), Z0 the tip; the head Ø.420 (process.head_aim_dia_mm), the shoulder Ø.172 (process.shoulder_aim_dia_mm) to the under-head face at Z-2.515 (process.under_head_z_in), the #4-40 blank Ø.1085 (process.thread_aim_dia_mm) to the seat at Z-.380 (process.seat_z_in), the part-off at Z-2.635 (process.part_off_z_in), the head's diameter turned on .10 past it. The 3-jaw's body and jaws are schematic; the dead centre schematic in the tip; the P1 blade (1/16 wide, cutoff-blade-p1) to scale across. The head's .020 x 45° under-head chamfer cut (Op 260); the relief cut at the seat. -->
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø1/2 rod (process.stock_dia_in) 2.935 out of the jaw fronts (process.stickout_in), Z0 the tip; the head Ø.420 (process.head_aim_dia_mm), the shoulder Ø.172 (process.shoulder_aim_dia_mm) to the under-head face at Z-2.515 (process.under_head_z_in), the #4-40 blank Ø.1085 (process.thread_aim_dia_mm) to the seat at Z-.380 (process.seat_z_in), the part-off at Z-2.635 (process.part_off_z_in), the head's diameter turned on .10 past it. The 3-jaw's body and jaws are schematic; the live centre in the tip, from fixtures.live-centre-mt3: its 60° point seated in the Ø.07 mouth (process.centre_mouth_in), its nose just past the picture's edge; the P1 blade (1/16 wide, cutoff-blade-p1) to scale across. The head's .020 x 45° under-head chamfer cut (Op 260); the relief cut at the seat. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 2, Op 270: the P1 blade parts in to a Ø.060 core on the dead centre, its tailstock-side face at Z−{{process.part_off_z_in:.3dot}} (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 270: the P1 blade parts in to a Ø.060 core on the live centre, its tailstock-side face at Z−{{process.part_off_z_in:.3dot}} (to scale, 200 px/in)</text>
   <path class="part-rest" d="M40 140.00L143.00 140.00L143.00 240.00L40 240.00L37 223.33L40 206.67L37 190.00L40 173.33L37 156.67Z"/>
   <rect class="part-kept" x="143.00" y="148.00" width="20.00" height="84.00"/>
   <path class="part-kept" d="M163.00 148.00L183.00 148.00L187.00 152.00L187.00 228.00L183.00 232.00L163.00 232.00Z"/>
@@ -14,7 +14,7 @@
   <rect class="part-removed" x="150.50" y="148.00" width="12.50" height="36.00"/>
   <rect class="part-removed" x="150.50" y="196.00" width="12.50" height="36.00"/>
   <path class="cutter" d="M150.50 375L150.50 196.00L163.00 196.00L163.00 375L156.75 372Z"/>
-  <path class="clamp" d="M684 190L725.57 166L750 166L750 214L725.57 214Z"/>
+  <polygon class="clamp" points="677.9,190.0 759.3,143.0 759.3,88.0 760.0,88.0 760.0,292.0 759.3,292.0 759.3,237.0"/>
   <line class="arrow" x1="187.00" y1="365" x2="187.00" y2="325"/>
   <line class="datum" x1="690.0" y1="60" x2="690.0" y2="96"/>
   <text class="datum-label" x="684.0" y="72" text-anchor="end">Z0 the tip</text>
@@ -23,7 +23,7 @@
   <text class="label" x="380.00" y="110.00">#4-40 at the tip, the relief at the seat</text>
   <line class="leader" x1="376.00" y1="116.00" x2="650.00" y2="179.15"/>
   <circle class="leader-dot" cx="650.00" cy="179.15" r="2"/>
-  <text class="label" x="590.00" y="150.00">dead centre in the tip</text>
+  <text class="label" x="590.00" y="150.00">live centre in the tip</text>
   <line class="leader" x1="586.00" y1="156.00" x2="730.00" y2="182.00"/>
   <circle class="leader-dot" cx="730.00" cy="182.00" r="2"/>
 </svg>

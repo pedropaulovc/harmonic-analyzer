@@ -11,7 +11,7 @@
 # - Saw a blank. Lathe, 3-jaw, the tip about .75 out: face and centre-drill
 #   it; on the tailstock dead centre ("CENTRE OK" at the tip) turn the #4-40
 #   blank to the seat; withdraw the centre and run the die to the seat. Then
-#   draw the rod out to S and turn on the centre: the head's diameter over
+#   draw the rod out to S and turn on the live centre: the head's diameter over
 #   the whole length out of the jaws; the shoulder to the under-head station,
 #   roughed, then finished to the drawn .167-.177 (both pass over the
 #   thread in air); the 1/16 P1 blade squares the under-head corner sharp
@@ -31,6 +31,18 @@
 # and the part-off runs on the centre to a core, broken by hand once the
 # spindle stops; the tip chamfer is filed at the bench with the shoulder
 # gripped next to the seat, the tip .38 past the soft jaws.
+#
+# The thread blank is turned on the MT3 dead centre, the rest on the MT3
+# live centre. Tail-end clearance comes from the Z Tools ZLC L03002-MT3's
+# published sizes in fixtures.live-centre-mt3 (cad/scripts/_live_centre.py),
+# checked against each tool's width and edge by
+# cad/scripts/test_live_centre_dt_crank.py. The blank's passes (Ops 50-60)
+# start at the tip, where the AR tool's tailstock side would reach the live
+# centre's nose: they stay on the dead centre, which comes out for the die
+# anyway. Once the rod is drawn out the live centre goes in (Op 120): the
+# head's and the shoulder's passes start just short of the seat, over the
+# thread, and the blade works over the rod; its touches on the tip are made
+# with the quill drawn back.
 #
 # Flagged: the pin gauges (gauges.pin-gauges, the slot's two pins) and the
 # bench vise's aluminium soft jaws (tools-hand.toml soft-jaws-aluminium-5) are
@@ -77,12 +89,19 @@ blank_z_in = 3.54
 stickout_in = 2.935
 stickout_mm = 74.549
 jaw_front_z_mm = -74.549
-# Turning on the dead centre: the passes start at the tip face (the centre's
-# point is inside the countersink there, under the thread blank's Ø). The
-# rough passes run on the lathe's finest longitudinal power feed, .0025
-# in/rev (shop/dt.toml dt-lathe-ar-1018-centre; owner ruling 2026-11-30:
-# rescreen at .0025, hand feed only where the screen fails).
+# Turning on the centres: the thread blank's passes start at the tip face
+# (the centre's point is inside the countersink there, under the blank's
+# Ø), on the dead centre; the head's and the shoulder's start at
+# seat_start_z_in, .02 short of the seat over the thread (they cut air
+# there), clear of the live centre's nose. The rough passes run on the
+# lathe's finest longitudinal power feed, .0025 in/rev (shop/dt.toml
+# dt-lathe-ar-1018-centre; owner ruling 2026-11-30: rescreen at .0025, hand
+# feed only where the screen fails).
 turn_start_z_mm = 0.0
+seat_start_z_in = 0.36
+seat_start_z_mm = -9.144
+# The No. 1 centre hole's mouth (Op 30), both centres' seat.
+centre_mouth_in = 0.07
 # Rough passes .004 in deep on the radius: the slender 1018 between the
 # centres bends under more (prechips turning_deflection).
 rough_radial_doc_mm = 0.1
@@ -160,7 +179,13 @@ ref = "centre-drills-carbide-60"
 id = "dead-centre"
 name = "MT3 dead centre"
 ref = "dead-centre-mt3"
-description = "MT3 dead centre in the lathe tailstock: carries the tip's centre hole while the screw is turned (Setup 2)"
+description = "MT3 dead centre in the lathe tailstock: carries the tip's centre hole while the thread blank is turned (Ops 40–70)"
+
+[[tools]]
+id = "live-centre"
+name = "MT3 live centre"
+ref = "live-centre-mt3"
+description = "MT3 live centre in the lathe tailstock: carries the tip's centre hole while the head and the shoulder are turned and the screw is parted (Ops 120–270)"
 
 [[tools]]
 id = "part"
@@ -225,11 +250,11 @@ feed = "saw arm lowered by hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe: thread the tip short, then turn the screw on the centre, relief, part off"
-uses = ["feelers", "dead-centre", "die-stock"]
+uses = ["feelers", "dead-centre", "live-centre", "die-stock"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the rod: first about .75 out of the jaw fronts, the rest into the chuck, to face, centre-drill, turn and thread the tip (Ops 20–110), every cut within .75 of the jaws; then drawn out to {{process.stickout_in:.3dot}}, jaw fronts to the faced tip, set with the calipers' depth rod (Op 120), for the head, the shoulder and the relief. The tailstock dead centre, a dab of {{fluid.centre}} on its point, in the tip's centre hole for every cut but the die: in for Ops 40–70 and 120–270, the quill backed off for each touch-off on the tip and for the readings (Ops 120, 180, 190, 240, 260, 270) and brought back snug; out for the die (Ops 80–110, the quill squaring it)."
+holding = "3-jaw on the rod: first about .75 out of the jaw fronts, the rest into the chuck, to face, centre-drill, turn and thread the tip (Ops 20–110), every cut within .75 of the jaws; then drawn out to {{process.stickout_in:.3dot}}, jaw fronts to the faced tip, set with the calipers' depth rod (Op 120), for the head, the shoulder and the relief. A centre in the tip's centre hole for every cut but the die: the MT3 dead centre, a dab of {{fluid.centre}} on its point, for Ops 40–70; out for the die (Ops 80–110, the quill squaring it); the MT3 live centre, the quill snug and locked, for Ops 120–270. The quill is backed off for each touch-off on the tip and for the readings (Ops 120, 180, 190, 240, 260, 270) and brought back snug."
 datum = "Z0 (carriage DRO) the tip's faced plane, set in Op 40 and again once the rod is drawn out (Op 120); each tool touched on the tip again when it takes over (Ops 180, 260, 270). The seat at Z−{{process.seat_z_in:.3dot}}; the under-head face at Z−{{process.under_head_z_in:.3dot}} and the part-off at Z−{{process.part_off_z_in:.3dot}}."
 diagram = { file = "diagrams/turn.svg", alt = "Op 20, to scale: the rod about .75 out of the 3-jaw, the rest in the chuck, the AR tool facing the tip square, about .03 off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.stock_dia_mm}}", stock_diameter_mm = "{{process.stock_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.thread_dia_min_mm}}", support = "tailstock" }
@@ -252,8 +277,8 @@ speed_kind = "spindle"
 tool = "centre-drill"
 drilling = "none"
 sizing = "other"
-instruction = "Centre-drill the tip with the No. 1 centre drill from the tailstock chuck, to about Ø.07 at the countersink (inside the #4-40 blank; the drawing allows the centre at the tip)."
-diagram = { file = "diagrams/turn-centre.svg", alt = "Op 30, to scale: the No. 1 centre drill from the tailstock chuck, to about Ø.07 in the tip: the dead centre's hole." }
+instruction = "Centre-drill the tip with the No. 1 centre drill from the tailstock chuck, to about Ø{{process.centre_mouth_in:.2dot}} at the countersink (inside the #4-40 blank; the drawing allows the centre at the tip)."
+diagram = { file = "diagrams/turn-centre.svg", alt = "Op 30, to scale: the No. 1 centre drill from the tailstock chuck, to about Ø{{process.centre_mouth_in:.2dot}} in the tip: the centres' hole." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
 
@@ -297,7 +322,7 @@ instruction = "If the blank is under {{cad.thread_dia_min_in:.4dot}}: scrap the 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: back the tailstock away and take the dead centre out of the quill (it goes back in once the rod is drawn out, Op 120)."
+instruction = "Spindle stopped: back the tailstock away and take the dead centre out of the quill (the live centre goes in once the rod is drawn out, Op 120)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -328,19 +353,19 @@ feed = "by hand, die stock"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped, the carriage unlocked, the tailstock backed away. Loosen the chuck, draw the rod out to {{process.stickout_in:.3dot}}, jaw fronts to the faced tip (calipers' depth rod), and tighten. The AR tool's point on the tip, the .002 feeler leaf between: set the DRO Z to +.002 (Z0 the tip). The dead centre back in the centre hole, snug; lock the tailstock and quill."
+instruction = "Spindle stopped, the carriage unlocked, the tailstock backed away. Loosen the chuck, draw the rod out to {{process.stickout_in:.3dot}}, jaw fronts to the faced tip (calipers' depth rod), and tighten. The AR tool's point on the tip, the .002 feeler leaf between: set the DRO Z to +.002 (Z0 the tip). The MT3 live centre in the quill and into the centre hole, snug; lock the tailstock and quill."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
 turning_cuts = [
-  { name = "Head diameter", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{process.head_turn_end_z_mm}}", kept_start_z_mm = "{{process.under_head_z_mm}}", kept_end_z_mm = "{{process.part_off_z_mm}}", start_diameter_mm = "{{process.stock_dia_mm}}", end_diameter_mm = "{{process.head_aim_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{process.head_dia_min_mm}}" },
+  { name = "Head diameter", phase = "rough", start_z_mm = "{{process.seat_start_z_mm}}", end_z_mm = "{{process.head_turn_end_z_mm}}", kept_start_z_mm = "{{process.under_head_z_mm}}", kept_end_z_mm = "{{process.part_off_z_mm}}", start_diameter_mm = "{{process.stock_dia_mm}}", end_diameter_mm = "{{process.head_aim_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{process.head_dia_min_mm}}" },
 ]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
 fluid = "turn"
-instruction = "Spindle stopped: run the carriage by hand to Z−{{process.head_turn_end_z_in:.3dot}}; the tool and its holder clear the jaw fronts by .15 or more (or stop: the stickout is short). Turn the whole stickout from the tip to Z−{{process.head_turn_end_z_in:.3dot}} to Ø{{cad.head_dia_min_in:.2dot}}–{{cad.head_dia_max_in:.2dot}}, aiming at Ø{{process.head_aim_dia_mm:in.3dot}} (over the thread it cuts air)."
+instruction = "Spindle stopped: run the carriage by hand to Z−{{process.head_turn_end_z_in:.3dot}}; the tool and its holder clear the jaw fronts by .15 or more (or stop: the stickout is short). Turn the whole stickout from Z−{{process.seat_start_z_in:.3dot}} (just short of the seat, over the thread: each pass starts in air, clear of the live centre) to Z−{{process.head_turn_end_z_in:.3dot}} to Ø{{cad.head_dia_min_in:.2dot}}–{{cad.head_dia_max_in:.2dot}}, aiming at Ø{{process.head_aim_dia_mm:in.3dot}}."
 settings = "dt-lathe-ar-1018-centre"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.stock_dia_mm}}"
@@ -354,13 +379,13 @@ instruction = "If the head is under {{cad.head_dia_min_in:.2dot}}: scrap the bla
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
 turning_cuts = [
-  { name = "Shoulder rough", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{process.shoulder_rough_end_z_mm}}", kept_start_z_mm = "{{process.seat_z_mm}}", kept_end_z_mm = "{{process.shoulder_rough_end_z_mm}}", start_diameter_mm = "{{process.head_aim_dia_mm}}", end_diameter_mm = "{{process.shoulder_rough_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{process.shoulder_rough_dia_mm}}" },
+  { name = "Shoulder rough", phase = "rough", start_z_mm = "{{process.seat_start_z_mm}}", end_z_mm = "{{process.shoulder_rough_end_z_mm}}", kept_start_z_mm = "{{process.seat_z_mm}}", kept_end_z_mm = "{{process.shoulder_rough_end_z_mm}}", start_diameter_mm = "{{process.head_aim_dia_mm}}", end_diameter_mm = "{{process.shoulder_rough_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{process.shoulder_rough_dia_mm}}" },
 ]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough the shoulder from the tip to Z−{{process.shoulder_rough_end_z_in:.3dot}} to Ø{{process.shoulder_rough_dia_mm:in.3dot}}, the tool clear of the centre at the start of each pass (over the thread it cuts air)."
+instruction = "Rough the shoulder from Z−{{process.seat_start_z_in:.3dot}} to Z−{{process.shoulder_rough_end_z_in:.3dot}} to Ø{{process.shoulder_rough_dia_mm:in.3dot}}, each pass started there over the thread, clear of the live centre."
 settings = "dt-lathe-ar-1018-centre"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
@@ -368,7 +393,7 @@ cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
 turning_cuts = [
-  { name = "Shoulder finish", phase = "finish", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{process.shoulder_rough_end_z_mm}}", kept_start_z_mm = "{{process.seat_z_mm}}", kept_end_z_mm = "{{process.shoulder_rough_end_z_mm}}", start_diameter_mm = "{{process.shoulder_rough_dia_mm}}", end_diameter_mm = "{{process.shoulder_aim_dia_mm}}", max_radial_doc_mm = "{{process.finish_radial_doc_mm}}", feed_mm_rev = "{{process.finish_feed_mm_rev}}", minimum_diameter_mm = "{{process.shoulder_dia_min_mm}}" },
+  { name = "Shoulder finish", phase = "finish", start_z_mm = "{{process.seat_start_z_mm}}", end_z_mm = "{{process.shoulder_rough_end_z_mm}}", kept_start_z_mm = "{{process.seat_z_mm}}", kept_end_z_mm = "{{process.shoulder_rough_end_z_mm}}", start_diameter_mm = "{{process.shoulder_rough_dia_mm}}", end_diameter_mm = "{{process.shoulder_aim_dia_mm}}", max_radial_doc_mm = "{{process.finish_radial_doc_mm}}", feed_mm_rev = "{{process.finish_feed_mm_rev}}", minimum_diameter_mm = "{{process.shoulder_dia_min_mm}}" },
 ]
 speed_kind = "spindle"
 tool = "ar"
@@ -391,14 +416,14 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Under-head corner, R{{cad.shoulder_corner_radius_max_mm:in.3dot}} MAX: the blade on centre height, square to the axis. Spindle stopped: back the quill until the centre clears the tip. With the .002 feeler leaf on the faced tip, touch the blade's chuck-side face on it and set DRO Z to +.002; bring the centre back snug. Bring the blade's chuck-side face on Z−{{process.under_head_z_in:.3dot}}, lock the carriage. Spindle on: plunge to the shoulder's O.D., stopping as it marks."
-diagram = { file = "diagrams/turn-corner.svg", alt = "Op 180, to scale: the head and the shoulder finished, the thread at the tip, the dead centre in the tip; the P1 blade's chuck-side face on Z−{{process.under_head_z_in:.3dot}}, plunged to the shoulder's O.D. to square the under-head corner." }
+instruction = "Under-head corner, R{{cad.shoulder_corner_radius_max_mm:in.3dot}} MAX: the blade on centre height, square to the axis. Spindle stopped: back the quill about 1/2 in, the centre clear of the tip. With the .002 feeler leaf on the faced tip, touch the blade's chuck-side face on it and set DRO Z to +.002; bring the centre back snug. Bring the blade's chuck-side face on Z−{{process.under_head_z_in:.3dot}}, lock the carriage. Spindle on: plunge to the shoulder's O.D., stopping as it marks."
+diagram = { file = "diagrams/turn-corner.svg", alt = "Op 180, to scale: the head and the shoulder finished, the thread at the tip, the live centre in the tip; the P1 blade's chuck-side face on Z−{{process.under_head_z_in:.3dot}}, plunged to the shoulder's O.D. to square the under-head corner." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: back the quill until the dead centre clears the tip. With the calipers' depth rod, the beam's end on the tip each time, read down beside the thread onto the seat face, then down beside the shoulder onto the under-head face; the shoulder is the second less the first. Bring the centre back in, snug as in Op 40."
+instruction = "Spindle stopped: back the quill until the live centre clears the tip. With the calipers' depth rod, the beam's end on the tip each time, read down beside the thread onto the seat face, then down beside the shoulder onto the under-head face; the shoulder is the second less the first. Bring the centre back in, snug as in Op 120."
 inspection = "Tip to seat {{cad.seat_face_station_min_in:.2dot}}–{{cad.seat_face_station_max_in:.2dot}}; the shoulder {{cad.under_head_face_station_min_in:.3dot}}–{{cad.under_head_face_station_max_in:.3dot}} (sets the end play of MHA-DT-08)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.seat_face_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.under_head_face_station_band_mm}}" }]
 
@@ -424,7 +449,7 @@ drilling = "none"
 sizing = "other"
 fluid = "form"
 instruction = "Relief, second plunge: unlock the carriage and move it {{process.relief_step_in:.4dot}} toward the tip (DRO Z−{{process.seat_z_in:.3dot}} + {{process.relief_step_in:.4dot}}); lock it and feed in (Op 60's blank − {{process.relief_aim_dia_in:.3dot}})/2 on the radius from the crest zero, to the Ø{{process.relief_aim_dia_in:.3dot}} floor; back out for chips."
-diagram = { file = "diagrams/turn-relief.svg", alt = "Op 220, to scale: the thread cut and the first plunge made at the seat face; the P1 blade moved {{process.relief_step_in:.4dot}} toward the tip, fed in to the Ø{{process.relief_aim_dia_in:.3dot}} relief floor, the dead centre in." }
+diagram = { file = "diagrams/turn-relief.svg", alt = "Op 220, to scale: the thread cut and the first plunge made at the seat face; the P1 blade moved {{process.relief_step_in:.4dot}} toward the tip, fed in to the Ø{{process.relief_aim_dia_in:.3dot}} relief floor, the live centre in." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.thread_aim_dia_mm}}"
 
@@ -468,7 +493,7 @@ drilling = "none"
 sizing = "other"
 fluid = "form"
 instruction = "Part off on the centre: carriage unlocked, compound square, holder re-squared; touch off on the tip as Op 180, DRO Z +(.002 + the blade's width) (its tailstock-side face). That face on Z−{{process.part_off_z_in:.3dot}}, the carriage locked, the cross-slide zeroed on the head. Spindle on: feed in, backing out for chips, (Op 130's head − .060)/2 on the radius: a Ø.060 core. Spindle stopped, tailstock away: rock the screw by its head until the core breaks."
-diagram = { file = "diagrams/turn-part.svg", alt = "Op 270, to scale: the dead centre in the tip; the P1 blade, its tailstock-side face on Z−{{process.part_off_z_in:.3dot}}, in to a Ø.060 core." }
+diagram = { file = "diagrams/turn-part.svg", alt = "Op 270, to scale: the live centre in the tip; the P1 blade, its tailstock-side face on Z−{{process.part_off_z_in:.3dot}}, in to a Ø.060 core." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 

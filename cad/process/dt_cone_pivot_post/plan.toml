@@ -50,6 +50,18 @@
 # may reverse; delegated ruling 2026-12-01, no precedent, owner review
 # #2144): BREAK .003-.010 BOTH BORE RIMS (Setup 18, the deburring set).
 #
+# Tail-end clearance on the live centre comes from the Z Tools ZLC
+# L03002-MT3's published sizes in fixtures.live-centre-mt3
+# (cad/scripts/_live_centre.py), checked against the AR tool's and the
+# blade's width and edge by cad/scripts/test_dt_cone_pivot_post_process.py.
+# The head (Setup 2), the body (Setup 3) and the sleeve (Setup 9) are
+# turned from the end on the live centre: their diameters stand well out
+# past its nose. The two spigots are not: the AR tool's passes down to
+# Ø.50 from the end would reach the nose, so each chucking swaps to the
+# dead centre for its spigot (Ops 60 and 140), and chucking 2's light pass
+# over the foot face after it stays on the dead centre (a centre change
+# for one pass gains nothing).
+#
 # NC (cam:dt_cone_pivot_post, cad/process/dt_cone_pivot_post/cam.py):
 # dt-cone-pivot-post-01-cross-bore, -02-socket, -03-crank, -04-north-face,
 # -05-pad-face, -06-journal, -07-mount-holes, -08-mount-holes-foot. Program
@@ -117,6 +129,9 @@ spigot_dia_in = 0.5
 spigot_dia_mm = 12.7
 top_spigot_in = 0.2
 foot_spigot_in = 0.5
+# The No. 1 centre holes' mouth, the live centre's seat (Ops 30, 110 and
+# 450): inside the spigots and the sleeve's crank bore.
+centre_mouth_in = 0.1
 # Setup 2 (chucking 1): .55 of the bar's foot end in the jaws, the rest
 # (4.50 − .55 = 3.95) out; the end faced .03, then the spigot and the head
 # Ø1.68 to its shoulder 1.05 from the top face.
@@ -254,6 +269,11 @@ name = "MT3 dead centre"
 ref = "dead-centre-mt3"
 
 [[tools]]
+id = "live-centre"
+name = "MT3 live centre"
+ref = "live-centre-mt3"
+
+[[tools]]
 id = "cutoff"
 name = "P1 HSS cutoff blade"
 ref = "cutoff-blade-p1"
@@ -374,11 +394,11 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.body_bar_min_mm}}", 
 machine_kind = "lathe"
 title = "Body, chucking 1: the top spigot and the head"
 diagram = { file = "diagrams/chucking-1-face.svg", alt = "Plan from above, 3 px/mm: the body bar in the 3-jaw on {{process.grip_1_in:.2dot}}; the head and the top spigot drawn inside the stock; the AR tool facing the free end toward the axis." }
-uses = ["dead-centre"]
+uses = ["live-centre", "dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on {{process.grip_1_in:.2dot}} of the {{process.body_bar_listed_in:fraction}} bar's one end, the rest (Lb less {{process.grip_1_in:.2dot}}, {{process.stickout_1_mm:in.2f}} on a {{process.body_bar_length_in:.2f}} bar) out of the jaw fronts; the jaws closed firmly with the key. The free end becomes the post's top."
+holding = "3-jaw on {{process.grip_1_in:.2dot}} of the {{process.body_bar_listed_in:fraction}} bar's one end, the rest (Lb less {{process.grip_1_in:.2dot}}, {{process.stickout_1_mm:in.2f}} on a {{process.body_bar_length_in:.2f}} bar) out of the jaw fronts; the jaws closed firmly with the key. The free end becomes the post's top. Ops 40–50 on the MT3 live centre, the quill snug and locked; from Op 60 on the MT3 dead centre (Op 60 swaps them)."
 datum = "Z0 (carriage DRO) the faced free end, the top spigot's end, set by each tool on it; stations are −Z from it. Cross-slide DRO in inch diameter mode."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.body_bar_dia_mm}}", stock_diameter_mm = "{{process.body_bar_dia_mm}}", stickout_mm = "{{process.stickout_1_mm}}", minimum_diameter_mm = "{{process.spigot_dia_mm}}", support = "tailstock" }
 
@@ -399,7 +419,7 @@ speed_kind = "spindle"
 tool = "centre-1"
 drilling = "none"
 sizing = "other"
-instruction = "Centre-drill the end with the No. 1 centre drill from the tailstock chuck, to about Ø.10 across the countersink (inside the Ø{{process.spigot_dia_in:.2dot}} spigot). Then the dead centre in it, a dab of {{fluid.centre}} on its point, the quill snug and locked."
+instruction = "Centre-drill the end with the No. 1 centre drill from the tailstock chuck, to about Ø{{process.centre_mouth_in:.2dot}} across the countersink (inside the Ø{{process.spigot_dia_in:.2dot}} spigot). Then the MT3 live centre in it, the quill snug and locked."
 diagram = { file = "diagrams/chucking-1-centre.svg", alt = "Plan from above, 3 px/mm, as this setup's picture: the No. 1 centre drill in the tailstock's drill chuck, in the faced free end on the axis." }
 settings = "lathe-centre-gray-iron"
 cut_diameter_mm = 1.191
@@ -411,7 +431,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Rough the head from Z0 to Z-{{cad.head_height_in:.2dot}} plus {{process.top_spigot_in:.2dot}} (Z-1.2500) in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.head_rough_in:.2dot}}, stopping each pass .010 short of Z-1.2500."
-diagram = { file = "diagrams/chucking-1.svg", alt = "Plan from above, 3 px/mm, as this setup's picture: the dead centre in the free end; the AR tool roughing toward the chuck." }
+diagram = { file = "diagrams/chucking-1.svg", alt = "Plan from above, 3 px/mm, as this setup's picture: the live centre in the free end; the AR tool roughing toward the chuck." }
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.body_bar_dia_mm}}"
@@ -433,7 +453,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The top spigot: from Z0 to Z-{{process.top_spigot_in:.2dot}} down to Ø{{process.spigot_dia_in:.2dot}} (±.01) in .040 cuts per side, each stopped .005 short of Z-{{process.top_spigot_in:.2dot}}; then face Z-{{process.top_spigot_in:.2dot}} from the head's O.D. in to the spigot. That face is the post's top face."
+instruction = "Spindle stopped: swap the live centre for the MT3 dead centre, a dab of {{fluid.centre}} on its point, snug and locked (the spigot's passes would reach the live centre's nose). The top spigot: from Z0 to Z-{{process.top_spigot_in:.2dot}} down to Ø{{process.spigot_dia_in:.2dot}} (±.01) in .040 cuts per side, each stopped .005 short of Z-{{process.top_spigot_in:.2dot}}; then face Z-{{process.top_spigot_in:.2dot}} from the head's O.D. in to the spigot. That face is the post's top face."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.head_dia_mm}}"
@@ -452,11 +472,11 @@ instruction = "Over {{cad.head_height_max_in:.2dot}}: face the top face again, .
 machine_kind = "lathe"
 title = "Body, chucking 2: body, foot face and foot spigot"
 diagram = { file = "diagrams/chucking-2-face.svg", alt = "Plan from above, 3 px/mm: the head in the 3-jaw over a brass shim, the shoulder {{process.shoulder_out_in:.2dot}} out; the body, the foot face and the foot spigot drawn inside the stock; the AR tool facing the bar's end toward the axis." }
-uses = ["dead-centre"]
+uses = ["live-centre", "dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Turned round: 3-jaw over a brass shim wrap on {{process.grip_2_in:.2dot}} of the head from the top face (the top spigot back in the chuck), the shoulder {{process.shoulder_out_in:.2dot}} out of the jaw fronts and {{process.stickout_2_mm:in.2f}} in of bar out; the jaws closed firmly with the key."
+holding = "Turned round: 3-jaw over a brass shim wrap on {{process.grip_2_in:.2dot}} of the head from the top face (the top spigot back in the chuck), the shoulder {{process.shoulder_out_in:.2dot}} out of the jaw fronts and {{process.stickout_2_mm:in.2f}} in of bar out; the jaws closed firmly with the key. Ops 120–130 on the MT3 live centre, the quill snug and locked; from Op 140 on the MT3 dead centre (Op 140 swaps them)."
 datum = "Z0 (carriage DRO) the head's shoulder plane, set from the bar's faced end (Op 100's calipers reading); stations toward the tailstock are +Z from it, the foot face at Z+{{process.foot_face_z_in:.2dot}}. Cross-slide DRO in inch diameter mode."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.head_dia_mm}}", stock_diameter_mm = "{{process.body_bar_dia_mm}}", stickout_mm = "{{process.stickout_2_mm}}", minimum_diameter_mm = "{{process.spigot_dia_mm}}", support = "tailstock" }
 
@@ -483,7 +503,7 @@ speed_kind = "spindle"
 tool = "centre-1"
 drilling = "none"
 sizing = "other"
-instruction = "Centre-drill the end as in Setup 2, about Ø.10 across. The dead centre in it, a dab of {{fluid.centre}} on its point, the quill snug and locked."
+instruction = "Centre-drill the end as in Setup 2, about Ø{{process.centre_mouth_in:.2dot}} across. The live centre in it, the quill snug and locked."
 diagram = { file = "diagrams/chucking-2-centre.svg", alt = "Plan from above, 3 px/mm, as this setup's picture: the No. 1 centre drill in the tailstock's drill chuck, in the faced end on the axis." }
 settings = "lathe-centre-gray-iron"
 cut_diameter_mm = 1.191
@@ -495,7 +515,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Rough the body from the end to Z+.0100 in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.body_rough_in:.2dot}}; never past Z+.0100 (the head's underside at Z0 is left for the finish pass)."
-diagram = { file = "diagrams/chucking-2.svg", alt = "Plan from above, 3 px/mm, as this setup's picture: the dead centre in the faced end; the AR tool roughing toward the shoulder." }
+diagram = { file = "diagrams/chucking-2.svg", alt = "Plan from above, 3 px/mm, as this setup's picture: the live centre in the faced end; the AR tool roughing toward the shoulder." }
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.body_bar_dia_mm}}"
@@ -517,7 +537,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The foot spigot: from the end to Z+{{process.foot_face_z_in:.2dot}} down to Ø{{process.foot_spigot_rough_in:.2dot}} in .040 cuts per side, each stopped .005 short of Z+{{process.foot_face_z_in:.2dot}}; then to Ø{{process.spigot_dia_in:.2dot}} (±.01)."
+instruction = "Spindle stopped: swap the live centre for the MT3 dead centre, a dab of {{fluid.centre}} on its point, snug and locked (the spigot's passes would reach the live centre's nose). The foot spigot: from the end to Z+{{process.foot_face_z_in:.2dot}} down to Ø{{process.foot_spigot_rough_in:.2dot}} in .040 cuts per side, each stopped .005 short of Z+{{process.foot_face_z_in:.2dot}}; then to Ø{{process.spigot_dia_in:.2dot}} (±.01)."
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.body_dia_mm}}"
@@ -800,11 +820,11 @@ instruction = "A plug short: draw the bar out about .55 more, face it, rough ano
 machine_kind = "lathe"
 title = "Small bar: the crank sleeve (item 2)"
 diagram = { file = "diagrams/sleeve-face.svg", alt = "Plan from above, 2.4 px/mm: the small bar drawn out of the 3-jaw; the AR tool facing the end back past the plugs' rough toward the axis; the sleeve drawn inside the stock." }
-uses = ["dead-centre", "hacksaw"]
+uses = ["live-centre", "hacksaw"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The bar left in the 3-jaw from Setup 8, drawn out to {{process.sleeve_stickout_mm:in.2f}} in out of the jaw fronts; the jaws closed firmly with the key; the faced end centre-drilled and on the dead centre."
+holding = "The bar left in the 3-jaw from Setup 8, drawn out to {{process.sleeve_stickout_mm:in.2f}} in out of the jaw fronts; the jaws closed firmly with the key; the faced end centre-drilled and on the MT3 live centre, the quill snug and locked."
 datum = "Z0 (carriage DRO) the faced end, set by each tool on it. Cross-slide DRO in inch diameter mode."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.small_bar_dia_mm}}", stock_diameter_mm = "{{process.small_bar_dia_mm}}", stickout_mm = "{{process.sleeve_stickout_mm}}", minimum_diameter_mm = "{{cad.crank_boss_dia_least_mm}}", support = "tailstock" }
 
@@ -825,7 +845,7 @@ speed_kind = "spindle"
 tool = "centre-1"
 drilling = "none"
 sizing = "other"
-instruction = "Centre-drill the end, about Ø.10 across (inside the crank bore that is drilled through it later). The dead centre in it, a dab of {{fluid.centre}} on its point, the quill snug and locked."
+instruction = "Centre-drill the end, about Ø{{process.centre_mouth_in:.2dot}} across (inside the crank bore that is drilled through it later). The live centre in it, the quill snug and locked."
 diagram = { file = "diagrams/sleeve-centre.svg", alt = "Plan from above, 2.4 px/mm, as this setup's picture: the No. 1 centre drill in the tailstock's drill chuck, in the faced end on the axis." }
 settings = "lathe-centre-gray-iron"
 cut_diameter_mm = 1.191
@@ -837,7 +857,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Rough Z0 to Z-3.0500 to Ø{{process.sleeve_rough_in:.2dot}} in {{process.rough_doc_in:.3dot}} cuts per side; finish to C less {{process.bond_aim_in:.5dot}} (note 4: C less .0005 to .003), miking at both ends between the last light passes (the same reading at both: no taper); the last readings at each end and the middle, two 90° apart at each."
-diagram = { file = "diagrams/sleeve.svg", alt = "Plan from above, 2.4 px/mm, as this setup's picture: the dead centre in the faced end; the sleeve turned to C less {{process.bond_aim_in:.5dot}}; the parting line {{cad.crank_boss_sleeve_length_in:.2dot}} from the end." }
+diagram = { file = "diagrams/sleeve.svg", alt = "Plan from above, 2.4 px/mm, as this setup's picture: the live centre in the faced end; the sleeve turned to C less {{process.bond_aim_in:.5dot}}; the parting line {{cad.crank_boss_sleeve_length_in:.2dot}} from the end." }
 inspection = "Between C less .003 and C less .0005 at every reading."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.crank_boss_bond_clearance_band_mm}}" }]
 settings = "lathe-ar-gray-iron"
@@ -855,7 +875,7 @@ tool = "cutoff"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: bring the blade's chuck-side face onto the faced end's rim beside the centre and set DRO Z there to the blade's width, as in Op 400: the DRO then reads the blade's tailstock-side face. Part in with that face at Z-{{cad.crank_boss_sleeve_length_in:.2dot}}, the centre still in, down to a Ø{{process.part_neck_in:.2dot}} neck. Spindle stopped: back the blade out, saw through the neck in the kerf with the hacksaw, holding the sleeve; back the centre off."
-diagram = { file = "diagrams/sleeve-part.svg", alt = "Plan from above, 2.4 px/mm: the sleeve turned, the dead centre still in its end; the parting blade's tailstock-side face {{cad.crank_boss_sleeve_length_in:.2dot}} from the faced end, in to a Ø{{process.part_neck_in:.2dot}} neck." }
+diagram = { file = "diagrams/sleeve-part.svg", alt = "Plan from above, 2.4 px/mm: the sleeve turned, the live centre still in its end; the parting blade's tailstock-side face {{cad.crank_boss_sleeve_length_in:.2dot}} from the faced end, in to a Ø{{process.part_neck_in:.2dot}} neck." }
 settings = "lathe-part-gray-iron"
 cut_diameter_mm = "{{cad.crank_boss_dia_mm}}"
 

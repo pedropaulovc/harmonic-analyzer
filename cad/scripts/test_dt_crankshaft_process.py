@@ -13,6 +13,7 @@ import tomllib
 import pytest
 
 import _cam_programs
+import _live_centre_tools as centre_tools
 import _process_plans
 import export_features
 
@@ -76,3 +77,89 @@ def test_the_plug_pair_is_the_drive_pin_band():
     low, high = shop["gauges"]["plug-gauges-0930-0935"]["range_mm"]
     assert low == pytest.approx(f["drive_pin_1"]["dia"][0], abs=1e-4)
     assert high == pytest.approx(f["drive_pin_1"]["dia"][1], abs=1e-4)
+
+
+# The live centre of record (fixtures.live-centre-mt3) in F and in the slug's
+# faced end, against each tool's whole profile (_live_centre_tools). Each
+# tool's point: its reach past that end (negative: over the work) and its
+# radius; the blade's point is its chuck-side face, its width toward F.
+def _stations() -> dict:
+    f = _features()["features"]
+    return {
+        "seat_step": f["seat_step"]["station"][0] / IN,
+        "inboard_journal": f["inboard_journal"]["station"][0] / IN,
+        "pinion_r": f["pinion_seat"]["dia_ref"] / IN / 2,
+        "journal_r": f["outboard_journal"]["dia_ref"] / IN / 2,
+        "hub_r": f["hub_shaft"]["dia_ref"] / IN / 2,
+        "neck_r": f["neck_inboard"]["dia"][0] / IN / 2,
+    }
+
+
+def _live_ops() -> dict[str, tuple[centre_tools.Tool, float, float]]:
+    p = _plan()["parameters"]
+    s = _stations()
+    width = p["blade_width_in"]
+    # A fit diameter is turned to its mate's bore less up to .0023.
+    fit = 0.0023 / 2
+    return {
+        "Op 150: the sharp-nose tool touched on F's rim": (
+            centre_tools.SHARP_NOSE,
+            0.0,
+            s["pinion_r"] - fit,
+        ),
+        "Ops 150-160: the necks": (centre_tools.SHARP_NOSE, -s["seat_step"], s["neck_r"]),
+        "Op 180: the faces that point at F": (
+            centre_tools.SHARP_NOSE,
+            -s["seat_step"],
+            s["pinion_r"] - fit,
+        ),
+        "Ops 190-210: the steps and the faces that point at the chuck": (
+            centre_tools.SHARP_NOSE,
+            -s["inboard_journal"],
+            s["neck_r"],
+        ),
+        "Op 300: the part-off": (centre_tools.BLADE, -p["part_z_in"] - width, 0.0),
+        "Op 450: the sharp-nose tool touched on the slug's end": (
+            centre_tools.SHARP_NOSE,
+            0.0,
+            s["journal_r"] - fit,
+        ),
+        "Ops 450-460: the slug's step and spigot face": (
+            centre_tools.SHARP_NOSE,
+            -p["slug_seat_z_in"],
+            s["hub_r"] - fit,
+        ),
+        "Op 510: the slug's part-off": (centre_tools.BLADE, -p["slug_part_z_in"] - width, 0.0),
+    }
+
+
+@pytest.mark.parametrize("op", sorted(_live_ops()))
+def test_the_sharp_nose_tools_ops_and_the_part_offs_keep_the_live_centre(op: str) -> None:
+    tool, point, radius = _live_ops()[op]
+    room = centre_tools.room_in(tool, point, radius, _plan()["parameters"]["centre_mouth_in"])
+    assert room >= centre_tools.ROOM_IN
+
+
+@pytest.mark.parametrize(
+    "op",
+    [
+        "Op 50: the journals roughed from F",
+        "Op 110: the journals finished from F",
+        "Op 120: the pinion seat from F",
+        "Op 440: the slug's journal from its end",
+    ],
+)
+def test_the_ar_tools_passes_from_the_end_keep_the_dead_centre(op: str) -> None:
+    # Each pass starts at the end, the AR tool's tailstock side then past it
+    # where the live centre's nose is; each diameter's largest leaves the
+    # most room.
+    p = _plan()["parameters"]
+    s = _stations()
+    radius = {
+        "Op 50: the journals roughed from F": p["journal_rough_in"] / 2,
+        "Op 110: the journals finished from F": s["journal_r"],
+        "Op 120: the pinion seat from F": s["pinion_r"],
+        "Op 440: the slug's journal from its end": s["journal_r"],
+    }[op]
+    room = centre_tools.room_in(centre_tools.AR, 0.0, radius, p["centre_mouth_in"])
+    assert room < centre_tools.ROOM_IN
