@@ -764,12 +764,23 @@ VIEW_G_ARROW = (
 HUB_LEFT_TITLE = f"VIEW {VIEW_LETTER}\nSCALE {HUB_LEFT_SCALE[0]}:{HUB_LEFT_SCALE[1]}"
 HUB_LEFT_TITLE_XY = (0.128, 0.0455)
 # The east rail's pad ends under both flanges (Q68 (a), fr_top_frame_
-# corners.PAD_END_CALLOUT): VIEW G sees the outer flange's two end-on; the
-# callout stands in the left margin under the view's top, its leader rising
-# right to the pad's front end under the outer flange, under the set spot
-# face's leader and over the .31's lines.
-PAD_END_CORNER_NOTE_XY = (0.020, 0.090)
-PAD_END_CORNER_MODEL = (-OUTER_X, FLANGE_BOT_Y, GOOSENECK_Z - HUB_RIB_W / 2.0)
+# corners.PAD_END_CALLOUT): VIEW G sees the outer flange's two end-on.  The
+# callout lands on the far one (+Z, right of the boss): the near one sat
+# 0.4 mm off the spot face's leader, which crossed it at the arrowhead
+# (drawing review, farm run 20261206T072441969Z, rule 14).  The far corner
+# (153.6, 100.9) mm sits 1.7 mm over the tap's leader and right of the boss
+# width's right extension line (x 151.1), so the leader drops to it from
+# above, steeper than the tap's 0.55: the text stands in the open band
+# over the view, right of the boss width's rows (to x 165) and its leader
+# (to (164.4, 126.6)), left of the tap callout (from x 201), and the .72's
+# rail-top extension starts right of the corner (VIEW_G_RAIL_TOP_Z).
+PAD_END_CORNER_NOTE_XY = (0.180, 0.1465)
+PAD_END_CORNER_MODEL = (-OUTER_X, FLANGE_BOT_Y, GOOSENECK_Z + HUB_RIB_W / 2.0)
+# Where the .72 (set screw axis from rail top) takes the rail top: the
+# flange's top outline 67 mm right of the tap (sheet x ~.180), so its
+# extension line runs from there to the dimension line, clear of the pad's
+# far corner and of the tap's leader (it crossed the line from the boss top).
+VIEW_G_RAIL_TOP_Z = GOOSENECK_Z + 67.0
 
 # Sheet 6: the underside locator at the title block's own scale and the
 # hub/gusset detail J at 2:1.
@@ -1567,6 +1578,16 @@ DATUM_BOTTOM_TEXT_OFFSETS = {
 # station dimension stands from.
 SOCKET_LINE_STYLE = 2
 SOCKET_LINE_WEIGHT = 0
+# The crossbar ends' J2 seams, thin continuous (swLineCONTINUOUS, swLW_THIN):
+# every segment (the gusset feet along the land face, the tongue's sides and
+# end) lies on the faced underside, where the full-depth crossbar end meets
+# the full-height land, so the seam is a visible line from below.  Drawn
+# phantom it read as hidden, and DETAIL N's slot-wall and tongue-root
+# leaders as dimensioning to hidden lines (drawing review, farm run
+# 20261206T072441969Z, rule 9), as the base's seams did before
+# (draw_fr_harmonic_base.WELD_SEAM_LINE_STYLE).
+WELD_SEAM_LINE_STYLE = 0
+WELD_SEAM_LINE_WEIGHT = 0
 # The item balloons (the ITEMS table's numbers): each tip on its piece's
 # underside (model mm), each balloon in a margin beside the view, its leader
 # clear of the bosses (1:3 view centred at x 150, y 140; the rear-west boss
@@ -4304,16 +4325,18 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         _early_bound(width.GetSpecificAnnotation(), "IDisplayDimension"),
     )
 
-    # The west socket axes' line D's station stands from, and each crossbar
-    # end's seam in its rail land (J2): the gusset feet along the land face
-    # and the tongue's three sides.
+    # The west socket axes' line D's station stands from (phantom), and each
+    # crossbar end's seam in its rail land (J2, continuous): the gusset feet
+    # along the land face and the tongue's three sides.
     font = {"style": SOCKET_LINE_STYLE, "width": SOCKET_LINE_WEIGHT}
-    lines = {
+    seam_font = {"style": WELD_SEAM_LINE_STYLE, "width": WELD_SEAM_LINE_WEIGHT}
+    axes_lines = {
         "west socket axes": (
             sheet(bottom, COLUMN_X, -HALF_H, REAR_COLUMN_Z, "rear-west socket axis"),
             sheet(bottom, COLUMN_X, -HALF_H, FRONT_COLUMN_Z, "front-west socket axis"),
         ),
     }
+    lines = {}
     for sz, end in ((1.0, "rear"), (-1.0, "front")):
         seam = _j2_seam(sz)
         for index, (a, b) in enumerate(zip(seam, seam[1:])):
@@ -4321,9 +4344,11 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
                 sheet(bottom, a[0], -HALF_H, a[1], f"{end} seam"),
                 sheet(bottom, b[0], -HALF_H, b[1], f"{end} seam"),
             )
-    seams = sketch_lines(adapter, bottom, lines, label="weldment line", **font)
+    axes = sketch_lines(adapter, bottom, axes_lines, label="weldment line", **font)
+    seams = sketch_lines(adapter, bottom, lines, label="weldment seam", **seam_font)
     rebuild_drawing(adapter, label="weldment lines")
-    require_placed(adapter, seams, label="weldment line", stage="drawn", **font)
+    require_placed(adapter, axes, label="weldment line", stage="drawn", **font)
+    require_placed(adapter, seams, label="weldment seam", stage="drawn", **seam_font)
 
     # The item balloons, each on its piece's underside, from the margins.
     for item, (x, y, z), text_xy in WELDMENT_BALLOONS:
@@ -4388,10 +4413,10 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         for index, (a, b) in enumerate(zip(seam, seam[1:]))
     }
     junction_seams = sketch_lines(
-        adapter, junction, junction_lines, label="detail N seam", **font,
+        adapter, junction, junction_lines, label="detail N seam", **seam_font,
     )
     rebuild_drawing(adapter, label="detail N seam")
-    require_placed(adapter, junction_seams, label="detail N seam", stage="drawn", **font)
+    require_placed(adapter, junction_seams, label="detail N seam", stage="drawn", **seam_font)
     for kind, text, point, text_xy in JUNCTION_CORNER_NOTES:
         add_leader_note(
             adapter,
@@ -5652,27 +5677,27 @@ def build(adapter: Any) -> dict[str, str]:
     detail_left_edges = scan_view_edges(detail_left, label="hub side")
     tap_x = SET_SPOT_FACE_X
     tap_radius = TAP_DRILL_MM[SET_TAP_SPEC.size] / 2.0
-    # The set-screw boss runs up to the faced top (owner ruling B4, #2333):
-    # its face's top edge is the faced top's outline at the tap.
+    # The rail top the .72 stands from: the faced top's outline over the
+    # outer flange at VIEW_G_RAIL_TOP_Z, right of the boss (the boss face's
+    # top edge, flush with it, put the extension line's start over the pad's
+    # far corner).  Of the top outlines there, the nearest the viewer (-X).
     rail_top_edge = None
+    rail_top_x = math.inf
     for item in detail_left_edges.lines:
         start, end = item.line
         if (
-            max(
-                abs(start[0]-SET_BOSS_FACE_X),
-                abs(end[0]-SET_BOSS_FACE_X),
-                abs(start[1]-HALF_H),
-                abs(end[1]-HALF_H),
-            ) < 1e-4
-            and min(start[2], end[2]) < GOOSENECK_Z < max(start[2], end[2])
+            max(abs(start[1]-HALF_H), abs(end[1]-HALF_H)) < 1e-4
+            and abs(start[0]-end[0]) < 1e-4
+            and min(start[2], end[2]) < VIEW_G_RAIL_TOP_Z < max(start[2], end[2])
+            and start[0] < rail_top_x
         ):
-            rail_top_edge = item.edge
+            rail_top_edge, rail_top_x = item.edge, start[0]
     set_tap_edge = detail_left_edges.circle_at(
         (tap_x, SCREW_AXIS_Y, GOOSENECK_Z), tap_radius, axis=(1.0, 0.0, 0.0),
         label="left view set-tap circle",
     ).edge
     if rail_top_edge is None:
-        raise RuntimeError("left view has no exact upper rail edge at the gooseneck station")
+        raise RuntimeError("left view has no exact rail top outline right of the set-screw boss")
     set_tap_callout = add_native_hole_callout(
         adapter,
         detail_left,
@@ -5717,7 +5742,7 @@ def build(adapter: Any) -> dict[str, str]:
     _piece_tolerance(
         _checked_dimension(
             adapter, detail_left,
-            p0=(SET_BOSS_FACE_X, HALF_H, GOOSENECK_Z),
+            p0=(rail_top_x, HALF_H, VIEW_G_RAIL_TOP_Z),
             p1=(tap_x, SCREW_AXIS_Y, GOOSENECK_Z+tap_radius),
             text_xy=(0.230, 0.1125), label="set screw axis from rail top",
             expected_mm=SCREW_AXIS_BELOW_RAIL_TOP, orientation="vertical", center=True,

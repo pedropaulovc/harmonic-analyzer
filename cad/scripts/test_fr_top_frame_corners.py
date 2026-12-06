@@ -208,15 +208,36 @@ def test_hub_gusset_callout_reads_outside_detail_j_over_note_c() -> None:
     assert max(leader.y0, leader.y1) < pad_low
 
 
-def test_pad_end_callout_reads_in_the_left_margin_beside_view_g() -> None:
+def test_pad_end_callout_drops_from_over_view_g_to_the_far_corner() -> None:
+    # Sheet m measured on farm run 20261206T072441969Z's sheet 5: the boss
+    # width's rows end at x .165 (top .138), their leader runs (.1467, .1153)
+    # to (.1644, .1266); the tap callout's rows start at x .201, top .1366,
+    # its leader runs (.1994, .1250) down at 0.553 to the tap's centre
+    # (.1465, .0959); the boss width's right extension line stands at x
+    # .1511; the flange's underside, the pad corners' height, at y .1009.
     ink = drawing.INK_CLEARANCE
-    frame = drawing.SHEET_FRAME
     s = drawing.HUB_LEFT_SCALE[0] / drawing.HUB_LEFT_SCALE[1] / 1000.0
+    cx = drawing.HUB_LEFT_CENTER[0]
+    tip = (cx + drawing.PAD_END_CORNER_MODEL[2] * s, 0.1009)
+    assert drawing.PAD_END_CORNER_MODEL[2] > part.GOOSENECK_Z  # the far corner
     box = _box(drawing.PAD_END_CORNER_NOTE_XY, corners.PAD_END_CALLOUT)
-    view_left = drawing.HUB_LEFT_CENTER[0] - (
-        abs(part.FRONT_COLUMN_Z) + part.BOSS_DIA / 2.0
-    ) * s
-    assert box.xmin >= frame[0] + ink
-    assert view_left - box.xmax >= ink
-    title_x, title_y = drawing.HUB_LEFT_TITLE_XY
-    assert box.ymin - title_y >= ink
+    assert box.xmin - 0.165 >= ink
+    assert box.ymin - 0.138 >= ink
+    start = (box.xmin, box.ymax - ROW / 2.0)
+
+    def x_at(y: float) -> float:
+        return tip[0] + (y - tip[1]) * (start[0] - tip[0]) / (start[1] - tip[1])
+
+    def tap_y(x: float) -> float:
+        return 0.0959 + (x - 0.1465) * 0.553
+
+    # Right of the boss width's extension line, its rows' underline and its
+    # leader's end; over the tap's leader all the way down.
+    assert tip[0] - 0.1511 >= ink
+    assert x_at(0.1266) - 0.1644 >= ink
+    assert tip[1] > tap_y(tip[0])
+    assert (start[1] - tip[1]) / (start[0] - tip[0]) > 0.553
+    # The .72's rail-top extension line starts right of where the leader
+    # crosses the rail top.
+    rail_top_x = cx + drawing.VIEW_G_RAIL_TOP_Z * s
+    assert rail_top_x - x_at(0.1050) >= ink
