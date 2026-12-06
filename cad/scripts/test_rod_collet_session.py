@@ -41,6 +41,8 @@ COLLETS = _shop_equipment.load()["holders"]["er32-collets-maritool"]
 SIZES = COLLETS["sizes_mm"]
 LENGTH_MM = COLLETS["length_mm"]
 FLOOR_MM = 2 / 3 * LENGTH_MM
+# The session's tools, by shop record: each member setup uses all three.
+SESSION_TOOLS = {"er32-shank-holder-shars-202-1430", "er32-collets-maritool", "er32-spanner-lms-6824"}
 COLLET = re.compile(r"\bthe \{\{process\.([a-z0-9_]+):d\}\} mm collet\b")
 BINDING = re.compile(r"\{\{(cad|process)\.([a-z0-9_]+)\}\}")
 # A cad key's feature: the key less its diameter suffix. An adapter key that
@@ -88,6 +90,10 @@ def findings(stem: str, plan: dict, number: int) -> list[str]:
     holding = setup.get("holding", "")
     if not holding.startswith(PREFIX):
         out.append(f"{where}: Holding does not start {PREFIX!r}")
+    refs = {tool["id"]: tool.get("ref") for tool in plan.get("tools", [])}
+    missing = SESSION_TOOLS - {refs.get(tool) for tool in setup.get("uses", [])}
+    if missing:
+        out.append(f"{where}: uses lacks {sorted(missing)}")
     named = COLLET.findall(holding)
     if len(named) != 1:
         return out + [f"{where}: Holding names {len(named)} collets, not one"]
@@ -101,12 +107,16 @@ def findings(stem: str, plan: dict, number: int) -> list[str]:
     grip = p.get(f"s{number}_collet_grip_mm")
     if grip is None:
         return out + [f"{where}: no s{number}_collet_grip_mm"]
-    if grip > LENGTH_MM:
+    if not 0 < grip <= LENGTH_MM:
         out.append(f"{where}: {grip:g} mm in a {LENGTH_MM:g} mm collet")
     slug = p.get(f"s{number}_slug_mm", 0)
+    if slug < 0 or grip + slug > LENGTH_MM:
+        out.append(f"{where}: slug {slug:g} mm with {grip:g} mm of rod in a {LENGTH_MM:g} mm collet")
     if grip + slug < FLOOR_MM:
         out.append(f"{where}: grips {grip:g} mm (slug {slug:g}), under 2/3 of the collet, {FLOOR_MM:g} mm")
     if slug:
+        # Plan-wide: the slug may be sawn in an earlier setup (with the blank)
+        # and only loaded here.
         texts = [s.get("holding", "") for s in plan["setups"]]
         texts += [op.get("instruction", "") for s in plan["setups"] for op in s.get("operations", [])]
         if not any("filler slug" in text for text in texts):
@@ -154,3 +164,9 @@ def test_a_short_grip_is_caught_and_a_named_slug_makes_it_up() -> None:
     assert any("names the filler slug" in f for f in findings(stem, plan, number))
     plan["setups"][number - 1]["holding"] += " A filler slug behind the rod."
     assert findings(stem, plan, number) == []
+
+
+def test_a_member_without_the_session_tools_is_caught() -> None:
+    stem, number, plan = _member()
+    plan["setups"][number - 1]["uses"] = []
+    assert any("uses lacks" in f for f in findings(stem, plan, number))

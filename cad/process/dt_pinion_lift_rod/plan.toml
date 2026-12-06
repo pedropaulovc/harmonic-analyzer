@@ -394,7 +394,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Between skims, take the rod out, stand it on the front face on the surface plate, held upright by hand against the side of a 1-2-3 block, and read the far end with the height gauge (the 0–6 in calipers do not reach). Chuck it again {{process.end_stickout_in:.2dot}} out and touch the facing tool on the far end before the next skim."
+instruction = "Between skims, take the rod out, stand it on the front face on the surface plate, held upright by hand against the side of a 1-2-3 block, and read the far end with the height gauge (the 0–6 in calipers do not reach). Set it in the collet again {{process.end_stickout_in:.2dot}} out and touch the facing tool on the far end before the next skim."
 inspection = "Faced length {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}} (it holds the body for any crown). Over: skim again. Under: go on; Op 220 judges the body at the crown's root."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}}" }]
 
@@ -464,7 +464,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], 
 
 [[setups.operations]]
 instruction = "`G54` Y0 the rod's axis and X0 the crown's apex: 3D probe."
-instruction_detailed = "3D probe, its ball level with the rod's axis. Y: the O.D. toward +Y from the moving-jaw side, left of the jaws, `G10 L20 P1 Y-<the Op 10 O.D./2 + .0549>` (− Op 10 O.D./2 − probe radius .0549); for .2500, `G10 L20 P1 Y-.1799` (− .1250 half O.D. − probe radius .0549). X: the crown's apex toward +X, Y0, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe, its ball level with the rod's axis. Y: the O.D. toward +Y from the moving-jaw side, left of the jaws, `G10 L20 P1 Y-<the Op 10 O.D./2 + .0549>` (− Op 10 O.D./2 − probe radius .0549); for .2500, `G10 L20 P1 Y-.1799` (−.1250 half O.D. − probe radius .0549). X: the crown's apex toward +X, Y0, `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the O.D., the 3D probe over the axis."
@@ -518,7 +518,7 @@ inspection = "No collet or jaw mark or raised burr on the O.D."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If a flat is out of station or length: scrap the rod and make another from Setup 1. If a jaw mark is raised: stone it flush, the stone flat along the O.D., then Op 310 again; a mark still felt after that: scrap the rod and make another from Setup 1."
+instruction = "If a flat is out of station or length: scrap the rod and make another from Setup 1. If a collet or jaw mark is raised: stone it flush, the stone flat along the O.D., then Op 310 again; a mark still felt after that: scrap the rod and make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Wipe the rod with {{fluid.finish}} (FINISH: bright machined, oil film). It leaves without its Ø{{cad.cross_hole_dia_min_in:.3dot}} pin hole: MHA-DT-00 match-drills it through the MHA-DT-16 hub at assembly."
