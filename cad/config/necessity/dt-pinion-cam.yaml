@@ -12,9 +12,12 @@
 # by up to +0.30 mm, against the reamed bore's +0.058 mm, eating the engage
 # reach. The drill would also take the thin side .0048 further under the
 # .080 target (.0705 against .07525).
+# The R2027x warm-up's machinist review (2 of 3) found N-01's earlier
+# reason, the F drill's play failing the 0.10 mm slip limit, not of kind
+# gap; this entry replaces it.
 necessity:
   - id: N-01
     feature: "Ø.2510 REAM THRU eccentric bore (MHA-DT-17 ROD SLIDES IN BY HAND)"
     kind: gap
     reason: "drilled, rod shifts .006; lift +0.30 mm eats engage reach"
-    source: "delegated ruling (Main) 2026-12-06, no precedent, auto-selected after the owner's timeout (owner option B; the owner may reverse it), #2144; R2027x warm-up machinist review (2 of 3): the slip-limit reason was not of kind gap. fit audit F19 (#290, owned .2510 reamer); dt_pinion_cam_spec.SLIP_CLEARANCE_MIN/MAX on the rod's SHAFT_H band, the bore .2510-.2515 reamed or .257-.261 drilled: rod shift under the screw half the clearance, .0011 reamed, .0059 drilled"
+    source: "delegated ruling (Main) 2026-12-06, no precedent, auto-selected after the owner's timeout (owner option B; the owner may reverse it), #2144. fit audit F19 (#290, owned .2510 reamer); dt_pinion_cam_spec.SLIP_CLEARANCE_MIN/MAX on the rod's SHAFT_H band, the bore .2510-.2515 reamed or .257-.261 drilled: rod shift under the screw half the clearance, .0011 reamed, .0059 drilled"
