@@ -26,6 +26,7 @@
   <circle class="leader-dot" cx="435.5" cy="110" r="2"/>
   <text class="label" x="500" y="300">the tailstock quill's face, its centre out,</text>
   <text class="label" x="500" y="316">following the die square</text>
+  <text class="label" x="500" y="332">(the quill drawn schematic)</text>
   <line class="leader" x1="560" y1="286" x2="600" y2="260"/>
   <circle class="leader-dot" cx="600" cy="260" r="2"/>
   <text class="label" x="20" y="384">run on until it stops at the shoulder</text>
