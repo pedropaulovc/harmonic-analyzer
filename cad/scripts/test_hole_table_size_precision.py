@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from _drawing_tables import HoleGeometry, full_precision_size, size_merge_runs
+from _drawing_tables import HoleValues, full_precision_size, size_merge_runs
 
 TAP_DRILL_4_40_MM = 2.2606  # .0890 in
 CLEARANCE_5_16_MM = 7.9375  # .3125 in
@@ -12,8 +12,8 @@ SOCKET_MM = 25.5016  # 1.004 in
 SOCKET_DEPTH_MM = 22.352  # .880 in
 
 
-def _holes(*diameters: float, depths: tuple[float, ...] = ()) -> HoleGeometry:
-    return HoleGeometry(diameters, depths)
+def _holes(*diameters: float, depths: tuple[float, ...] = ()) -> HoleValues:
+    return HoleValues(diameters, depths)
 
 
 def test_two_place_tap_drill_prints_at_three_places() -> None:
@@ -46,7 +46,7 @@ def test_blind_socket_prints_diameter_and_depth_at_three_places() -> None:
 
 
 def test_depth_is_never_taken_from_a_diameter() -> None:
-    # 22.352 mm is a hole diameter here, not a cylinder length.
+    # 22.352 mm is a Hole Wizard diameter here, not a depth.
     with pytest.raises(ValueError, match=r"<HOLE-DEPTH>\.88"):
         full_precision_size(
             "<MOD-DIAM>1.00<HOLE-DEPTH>.88",

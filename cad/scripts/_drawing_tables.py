@@ -239,7 +239,7 @@ def insert_hole_table(
             raise RuntimeError(
                 f"failed to select {label} hole-table edge at sheet ({x:g}, {y:g})"
             )
-    hole_geometry = _selected_hole_geometry(draw, label=label)
+    hole_values = _selected_hole_values(draw, label=label)
     table = view.InsertHoleTable3(
         False,
         anchor_xy[0],
@@ -332,7 +332,7 @@ def insert_hole_table(
         _check_hole_table_locations(
             contents, expected_locations_mm, label=label, unit=unit
         )
-    _replace_size_column(draw, table, hole_geometry, unit=unit, label=label)
+    _replace_size_column(draw, table, hole_values, unit=unit, label=label)
     _telemetry.success(f"native hole table inserted: {rows - 1} holes, header={header}")
     return table
 
@@ -345,8 +345,10 @@ def insert_hole_table(
 # document precision. No document, dual or location precision changes it, and
 # the native cells refuse SetText2. Under the title block's DRILLED HOLES
 # +.004/-0 a printed .09 excludes the .089 tap drill, so the native SIZE column
-# is replaced by a written one whose diameters and depths come from the
-# selected hole edges' geometry (#4163).
+# is replaced by a written one: the native cell's text (thread designation,
+# THRU ALL, symbols) with each diameter and depth restored to full precision
+# from the hole's own Hole Wizard data (#4163). Remove once a SOLIDWORKS 2027
+# service pack prints the native column at the document precision again.
 _SIZE_VALUE = re.compile(r"(<MOD-DIAM>|<HOLE-DEPTH>)(\s*)(\d*\.(\d+))")
 _SIZE_COLUMN = 3  # TAG, X LOC, Y LOC, SIZE
 _SIZE_HEADING = "SIZE"
@@ -356,63 +358,93 @@ _TABLE_SIZE_CAN_CHANGE = 0  # swTableRowColChange_TableSizeCanChange
 
 
 @dataclass(frozen=True)
-class HoleGeometry:
-    """Selected hole edges' diameters and their cylinders' lengths, in mm."""
+class HoleValues:
+    """Diameters and depths the selected holes' Hole Wizard features carry, in mm."""
 
     diameters_mm: tuple[float, ...]
     depths_mm: tuple[float, ...]
 
 
-def _cylinder_length_mm(face: Any, radius_m: float) -> float | None:
-    """Axial length of ``face`` when it is a cylinder of ``radius_m``."""
-    surface = _early_bound(face.GetSurface(), "ISurface")
-    if not surface.IsCylinder():
-        return None
-    # CylinderParams = (origin xyz, axis xyz, radius) in metres.
-    params = tuple(float(value) for value in surface.CylinderParams)
-    if abs(params[6] - radius_m) > 1e-9:
-        return None
-    axis = params[3:6]
-    stations = []
-    for bounding in face.GetEdges() or ():
-        curve = _early_bound(_early_bound(bounding, "IEdge").GetCurve(), "ICurve")
-        if curve.IsCircle():
-            centre = tuple(curve.CircleParams)[:3]
-            stations.append(sum(float(c) * a for c, a in zip(centre, axis, strict=True)))
-    if len(stations) < 2:
-        return None
-    return 1000.0 * (max(stations) - min(stations))
+# IWizardHoleFeatureData2 members per kind. A member that does not apply to a
+# hole type reads zero or raises; the SIZE match below fails loud if no member
+# of the row's kind carries the printed value.
+_WIZARD_DIAMETERS = (
+    "HoleDiameter",
+    "ThruHoleDiameter",
+    "TapDrillDiameter",
+    "ThruTapDrillDiameter",
+    "CounterBoreDiameter",
+    "CounterSinkDiameter",
+)
+_WIZARD_DEPTHS = (
+    "HoleDepth",
+    "TapDrillDepth",
+    "ThruTapDrillDepth",
+    "CounterBoreDepth",
+    "ThreadDepth",
+)
 
 
-def _selected_hole_geometry(draw: Any, *, label: str) -> HoleGeometry:
-    """Geometry of the hole edges selected (mark 2) for ``InsertHoleTable3``."""
+def _wizard_lengths_mm(data: Any, members: Sequence[str]) -> list[float]:
+    lengths = []
+    for member in members:
+        try:
+            value = float(getattr(data, member)) * 1000.0
+        except Exception:  # noqa: BLE001 - not a member of this hole type
+            continue
+        if value > 0.0:
+            lengths.append(value)
+    return lengths
+
+
+def _selected_hole_values(draw: Any, *, label: str) -> HoleValues:
+    """Hole Wizard data of the hole edges selected (mark 2) for ``InsertHoleTable3``."""
     selection_manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
-    diameters = []
-    depths = []
-    for index in range(1, int(selection_manager.GetSelectedObjectCount2(2)) + 1):
+    features: dict[str, Any] = {}
+    count = int(selection_manager.GetSelectedObjectCount2(2))
+    for index in range(1, count + 1):
         edge = _early_bound(selection_manager.GetSelectedObject6(index, 2), "IEdge")
-        curve = _early_bound(edge.GetCurve(), "ICurve")
-        if not curve.IsCircle():
-            raise RuntimeError(f"{label} hole-table edge {index} is not a circle")
-        # CircleParams = (centre xyz, axis xyz, radius) in metres.
-        radius = float(tuple(curve.CircleParams)[6])
-        diameters.append(2000.0 * radius)
-        for face in edge.GetTwoAdjacentFaces2() or ():
-            if face is not None:
-                length = _cylinder_length_mm(_early_bound(face, "IFace2"), radius)
-                if length is not None:
-                    depths.append(length)
-    if not diameters:
+        wizards = [
+            feature
+            for face in edge.GetTwoAdjacentFaces2() or ()
+            if face is not None
+            for feature in (_early_bound(_early_bound(face, "IFace2").GetFeature(), "IFeature"),)
+            if str(feature.GetTypeName2()) == "HoleWzd"
+        ]
+        if not wizards:
+            raise RuntimeError(
+                f"{label} hole-table edge {index} is not on a Hole Wizard feature"
+            )
+        for feature in wizards:
+            features[str(feature.Name)] = feature
+    if not features:
         raise RuntimeError(f"{label} hole table has no selected hole edges")
-    return HoleGeometry(tuple(diameters), tuple(depths))
+    diameters: list[float] = []
+    depths: list[float] = []
+    for name, feature in features.items():
+        definition = feature.GetDefinition()
+        if definition is None:
+            raise RuntimeError(f"{label} Hole Wizard feature {name} has no definition")
+        data = _early_bound(definition, "IWizardHoleFeatureData2")
+        feature_diameters = _wizard_lengths_mm(data, _WIZARD_DIAMETERS)
+        if not feature_diameters:
+            raise RuntimeError(f"{label} Hole Wizard feature {name} reads no diameter")
+        diameters += feature_diameters
+        depths += _wizard_lengths_mm(data, _WIZARD_DEPTHS)
+    _telemetry.info(
+        f"{label} hole-table Hole Wizard features {sorted(features)!r}: "
+        f"diameters {sorted({round(d, 4) for d in diameters})!r} mm, "
+        f"depths {sorted({round(d, 4) for d in depths})!r} mm"
+    )
+    return HoleValues(tuple(diameters), tuple(depths))
 
 
 def full_precision_size(
-    cell: str, geometry: HoleGeometry, *, unit: str, places: int
+    cell: str, holes: HoleValues, *, unit: str, places: int
 ) -> str:
     """``cell`` with its diameters and depths printed at ``places`` decimals.
 
-    Each value is the one of ``geometry``'s diameters (after ``<MOD-DIAM>``)
+    Each value is the one of ``holes``' diameters (after ``<MOD-DIAM>``)
     or depths (after ``<HOLE-DEPTH>``) the printed value rounds from; none or
     several distinct ones at ``places`` is an error, never a guess.
     """
@@ -421,10 +453,10 @@ def full_precision_size(
 
     def exact(match: re.Match[str]) -> str:
         symbol, gap, printed, decimals = match.groups()
-        values = geometry.diameters_mm if symbol == "<MOD-DIAM>" else geometry.depths_mm
+        values = holes.diameters_mm if symbol == "<MOD-DIAM>" else holes.depths_mm
         half_step = 0.5 * 10.0 ** -len(decimals)
         # Half-up, as SOLIDWORKS prints (5/16 in = .3125 prints .313); the
-        # 1e-9 rounding first absorbs float noise in the geometry and scale.
+        # 1e-9 rounding first absorbs float noise in the values and the scale.
         candidates = {
             str(Decimal(str(round(value / scale, 9))).quantize(step, ROUND_HALF_UP))
             for value in values
@@ -448,7 +480,7 @@ def full_precision_size(
 def _replace_size_column(
     draw: Any,
     table: Any,
-    geometry: HoleGeometry,
+    holes: HoleValues,
     *,
     unit: str,
     label: str,
@@ -469,7 +501,7 @@ def _replace_size_column(
     texts = {
         row: full_precision_size(
             str(table.Text2(row, _SIZE_COLUMN, False) or ""),
-            geometry,
+            holes,
             unit=unit,
             places=places,
         )
