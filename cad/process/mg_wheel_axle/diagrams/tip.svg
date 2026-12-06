@@ -23,6 +23,6 @@
   <line class="dims" x1="420" y1="62" x2="420" y2="78"/>
   <text class="label" x="310" y="58">.30 out of the collet's nose for the facing</text>
   <text class="label" x="20" y="384">the {{process.collet_mm:d}} mm ER-32 collet on the rod</text>
-  <line class="leader" x1="150" y1="372" x2="277" y2="287.5"/>
-  <circle class="leader-dot" cx="277" cy="287.5" r="2"/>
+  <line class="leader" x1="150" y1="372" x2="245" y2="250"/>
+  <circle class="leader-dot" cx="245" cy="250" r="2"/>
 </svg>

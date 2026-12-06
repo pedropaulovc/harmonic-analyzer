@@ -203,6 +203,19 @@ status = "on_hand"
 note = "On hand since 2026-12-03 (ordered 2026-11-28), in place of the recommended Starrett S167AZ. For MHA-PD-12 pd-guide-lock's 4X R.07 filed corners (.XX band R.06-.08): the 1/16 (R.0625) and 5/64 (R.0781) leaves bracket the band, and the set's 1/32-1/4 in by 1/64 range holds both, convex and concave."
 cite = ["Owner (Pedro) 2026-11-28, Haas Tooling Order No. 1000560732 (Winner's Circle 10% -$23.57, coupon TAKE10 -$26.19, 2-day free shipping, tax $22.38, total $234.53): 1x 09-0241 30-Piece Radius Gauge, 1/32\"-1/4\", $13.97", "https://www.haastooling.com/p/09-0241 read live 2026-11-28: Number of Leaves 15 Convex, 15 Concave; Range 1/32\" - 1/4\"; Incremental Step 1/64\"", "Owner (Pedro) 2026-12-03: confirmed arrival of Haas Order No. 1000560732"]
 
+# The two decimal radius gages that read an R.07 .XX (R.06-.08) dome at its
+# limits; the Haas 1/64 set above has no leaf between 3/64 and 1/16.
+[gauges.radius-gages-starrett-167-060-080]
+name = "Starrett 167 individual decimal radius gages, .060 and .080 in, one each"
+kind = "radius_gauge"
+make = "Starrett"
+sku = "167-060, 167-080"
+source = "https://checkout.starrett.com/167-060-individual-radius-gage/"
+purchase = "Starrett web store, read live 2026-12-06: 167-060 (.060 in, EDP 63441) $19.50, 10 in stock; 167-080 (.080 in, EDP 63443) $19.50, 61 in stock (https://checkout.starrett.com/167-080-individual-radius-gage/). Satin stainless, five gaging surfaces each; the dimensional drawing (Starrett-167-060-Dimensional-Drawing.pdf) shows a 180° concave notch on the gage's long edge."
+status = "to_order"
+pieces = 2
+note = "Not owned: to buy. MHA-MG-07 mg_wheel_axle's R.07 dome, .XX band R.060-.080 (#4171): the .060 gage rests on the rim of a dome R.060 or over, the .080 touches at the apex of one R.080 or under; their 180° notches open .120 and .160 wide, over the dome's Ø.1112 max rim."
+
 # --- measuring equipment on the mill -------------------------------------
 
 # The mill's 3D touch probe: unbranded, no name or identifying marks (owner

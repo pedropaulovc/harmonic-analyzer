@@ -189,6 +189,9 @@ diameter_mm = 4.7625
 [tools.form-tool-r024]  # MHA-MG-05 R.024 rim wire groove
 description = "HSS lathe grooving bit ground to a full R.024 (.048 wide) nose"
 short = "R.024 groover"
+[tools.radius-gages-starrett-167-060-080]  # inventory gauges.radius-gages-starrett-167-060-080 (to order); MHA-MG-07 R.07 dome (R.060-.080)
+description = "Starrett 167 decimal radius gages, .060 and .080 in, one each"
+short = ".060 and .080 radius gages"
 
 # --- Stock the process plans name (stock_refs) ---------------------------------
 # One record per cad/config/shop-equipment/stock-*.toml key a plan names, so
