@@ -996,7 +996,7 @@ speed_kind = "other"
 tool = "welder"
 drilling = "none"
 sizing = "other"
-instruction = "Weld in this order, cooling as in Op 190: W1 at right knob 3/8, the 3/8 groove from the pocket along each plate end, the two ends in turn, two or more passes; over 130 A on the screen, at most 2-1/2 min of arc in 10 (6 at 130 A or less). At 3/16: W3, each wall's end on its end bar from outside, diagonally opposite corners in turn; W2, each plate edge on its wall from outside, 2 in lengths, the two sides and the two ends in turn. Overnight on the table."
+instruction = "Weld in this order, cooling as in Op 190: W1 at right knob 3/8, the 3/8 groove from the pocket along each plate end, the two ends in turn, two or more passes; over 130 A, 2-1/2 min of arc in 10 at most (6 if less). At 3/16: W3, each wall's end on its end bar from outside, diagonally opposite corners in turn; W2, each plate edge on its wall from outside, 2 in lengths, sides and ends in turn. Overnight on the table."
 inspection = "Each W1, W2 and W3 groove filled flush or proud to its bevel; no crack, no hole, undercut 1/32 at most. Next day, deck down on the table: no corner rocks; a gap at a corner over .030 (feeler): note it in the logbook (the underside's rough cut may not clean up; Setup 9 checks it)."
 gauge_checks = "other"
 
