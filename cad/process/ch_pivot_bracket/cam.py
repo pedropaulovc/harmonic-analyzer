@@ -6,7 +6,7 @@ part's exported ``features.toml`` and the plan/shop TOML, then runs
 checks the posted G-code against :func:`expectations`. The bracket's sizes
 come from the feature export (its sides, inboard and outboard faces, foot
 end, seat and foot top, the arch, the bore, the hold-down hole and the apex
-tap); the blank, the skims, levels, spots, tips and the stacks from
+tap); the blank, the skims, levels, spots, tips and the parallels from
 ``plan.toml`` ``[parameters]`` and ``milling_cuts``; cutter diameters, speeds
 and feeds from the shop (``shop/``) and the plan's authored drill settings.
 Every path is written here (``rt.custom``): straight lines and arcs a recipe
@@ -18,8 +18,8 @@ file's retract.
 
 Route (the agent's for speed, owner rulings 2026-11-21; plan text in
 ``plan.toml``): one 3/4 in square 1018 blank 1.45-1.50 long per run, the
-bar's length along the bracket's height. Lying on the 1 in + 1/2 in parallel
-stacks: ch-pivot-bracket-01-west skims the west side W, ch-pivot-bracket-02-width (W down) faces the east side to the
+bar's length along the bracket's height. Lying on the 1-1/2 in parallels
+(fixtures.parallels-lms-1232): ch-pivot-bracket-01-west skims the west side W, ch-pivot-bracket-02-width (W down) faces the east side to the
 width. Upright on the 1 in parallels: ch-pivot-bracket-03-seat faces the seat, spots and drills
 the #15 hold-down hole from it into the waste above the foot. Lying, the
 inboard face I up: ch-pivot-bracket-04-arch-bore profiles the arch through the ear and spots, drills
@@ -30,10 +30,10 @@ Upright on the seat: ch-pivot-bracket-06-apex spots and drills #43 through the a
 bore; ch-pivot-bracket-07-apex-tap is the hand-tap stop.
 
 Work frames (G54), each set in its setup:
-- ch-pivot-bracket-01-west to ch-pivot-bracket-02-width: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the stacks.
+- ch-pivot-bracket-01-west to ch-pivot-bracket-02-width: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the parallels.
 - ch-pivot-bracket-03-seat: X0 I, Y0 the fixed jaw (W), Z0 the faced seat.
-- ch-pivot-bracket-04-arch-bore: X0 the seat (the right end, the part to -X), Y0 W, Z0 the stacks.
-- ch-pivot-bracket-05-step: X0 the seat (the left end), Y0 W, Z0 the stacks (I).
+- ch-pivot-bracket-04-arch-bore: X0 the seat (the right end, the part to -X), Y0 W, Z0 the parallels.
+- ch-pivot-bracket-05-step: X0 the seat (the left end), Y0 W, Z0 the parallels (I).
 - ch-pivot-bracket-06-apex to ch-pivot-bracket-07-apex-tap: X0 I (the right side, the part to -X), Y0 W, Z0 the
   parallels (the seat).
 
@@ -631,7 +631,7 @@ def context(
         if op["hole_depth_mm"] != key or op["peck"] != peck:
             raise ValueError(f"{op['tool']}: hole_depth_mm or peck is not the recipe's")
 
-    # Vise: upright on the 1 in pair, lying on the stacked risers.
+    # Vise: upright on the 1 in pair, lying on the 1-1/2 in risers.
     upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
@@ -1005,7 +1005,7 @@ def context(
 
     # Keep-outs. Upright: the jaws grip W and E from the parallels' top to
     # the jaw top, across the jaw width. Lying: the jaws beside the gripped
-    # span from the stacks' top to the jaw top; the stacks under its edges.
+    # span from the parallels' top to the jaw top; the parallels under its edges.
     def jaws(
         z_top: float, x: tuple[float, float], y: tuple[float, float]
     ) -> list[dict[str, Any]]:
