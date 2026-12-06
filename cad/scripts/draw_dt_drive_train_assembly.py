@@ -1882,8 +1882,9 @@ BANK_STEPS = _note_text(
         "8Q. EDGE-FIND BOTH MHA-FR-01 HOLE-TABLE DATUM FACES (SEE ITS PRINT).",
         f"{DRO_ZERO_STEP}. ZERO DRO X AND Y THERE.",
         f"8S. MIC MHA-DT-26: ITS THICKNESS IS W (SETTING TABLE ROW 2, SHEET {SETTING_SHEET}).",
-        "8T. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (SETTING TABLE ROW 2)",
-        f"   BY EDGE FINDER ON THE DRO Y ZEROED AT {DRO_ZERO_STEP}.",
+        # One line, as 8U: row 2 names the DRO zero and the edge finder
+        # (D36), and 8W re-finds the face the same way.
+        "8T. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (ROW 2), EDGE-FOUND.",
         "8U. SET THE MANDREL CENTRE TO ITS X (ROW 3), EDGE-FOUND BOTH SIDES.",
         # Owner ruling 2026-11-24, fit audit part 2 C6 ("Yes: set by feel,
         # spot the holes after, tripwire .015."): the pedestal is clamped at
@@ -1892,6 +1893,21 @@ BANK_STEPS = _note_text(
         # per the MHA-FR-01 transfer callout), so the foot's travel never has
         # to cover the cone pivot seat's error.
         "8V. CLAMP THE FRONT MHA-DT-02 TO MHA-FR-01 THERE.",
+        # The end-air check (owner ruling 2026-12-06, Pedro, #4192, option b:
+        # "(b) Catch it earlier: add an end-air check at MHA-DT-00 right after
+        # the bank datum is set (8T), while the bank is still open and nothing
+        # is drilled against it; if it fails there, re-set 8S-8T (or re-kit)
+        # before going on; CH-00 then only has bracket and span re-sets
+        # left."). MHA-CH-00's end-hub air charges the bank's datum at the
+        # micrometer's residual on W and the edge finder's band on the front
+        # MHA-DT-02 (cylinder_bank_layout.DATUM_CHAIN_STACK;
+        # test_channel_axial_budget); both are read again here, clamped and
+        # before anything goes on the mandrel, and a failure re-sets the
+        # datum from 8S with the pedestal free (the "IF ONE IS OUT" form of
+        # 20E-20F). The gears' own terms are kitted at 8A and 8G (re-kit
+        # through 8H-8K).
+        f"8W. RE-MIC W TO {inch_text(bank.MIC_RESIDUAL, 4)}; RE-FIND THE 8T FACE (ROW 2) BY EDGE FINDER.",
+        "8X. IF ONE IS OUT, UNCLAMP THE FRONT MHA-DT-02 AND REDO 8S-8X.",
         "9. FROM THE BACK, LOAD THE MICED MHA-DT-26, THEN GEARS 0 TO 19 CAM SIDE",
         "   FRONT WITH THEIR PAIRS HANGING, THEN MHA-DT-VN-68.",
         # One action with its stop condition, not a check and its remedy.
@@ -1918,8 +1934,7 @@ BANK_STEPS = _note_text(
         # out the front and every gear passes onto it in place (machinist
         # review r7/r8 of PR #2640: no step removed the mandrel).
         "9K. PUSH MHA-DT-13 IN FROM THE BACK UNTIL EACH DOME STANDS PROUD "
-        f"({acceptance_ref('arbor-dome')}): IT DRIVES THE MANDREL OUT THE FRONT AND THE GEARS "
-        "PASS ONTO IT.",
+        f"({acceptance_ref('arbor-dome')}), DRIVING THE MANDREL OUT THE FRONT.",
         "9L. SPOT MHA-DT-13 THROUGH EACH MHA-DT-02 SET-SCREW TAP WITH A #43 DRILL, .02 DEEP.",
         "9M. BLOW OUT THE CHIPS.",
         "9N. RUN THE FRONT MHA-SH-VN-54 IN TIGHT, THEN THE BACK ONE.",

@@ -29,28 +29,6 @@ NORTH_BRACKET_SET_REF = dt_drive_train_steps.step_ref(NORTH_BRACKET_SET_KEY)
 # shaft, each located along it by its rod (#3114).
 CYLINDER_STACK_KEY = "cylinder-stack-accepted"
 CYLINDER_STACK_REF = dt_drive_train_steps.step_ref(CYLINDER_STACK_KEY)
-# The cylinder bank's last sub-step (9Q, the bench check of MHA-DT-13 and
-# both MHA-DT-02) and its arbor set screws (9N), the rig's screws (20D) and
-# refit (20C-20K) and the cone set's pivot run-in through its lock screw
-# (23K-23S), which this sheet's bank rebuild cites; draw_dt_drive_train_
-# assembly prints those sub-steps with these letters
-# (test_ch_channel_assembly_drawing proves each label's text).
-BANK_LOCATED_KEY = "cylinder-bank-located"
-BANK_LAST_LETTER = "Q"
-ARBOR_SCREWS_LETTER = "N"
-RIG_SEATS_KEY = "rig-seats-transferred"
-RIG_REFIT_LETTERS = ("C", "K")
-RIG_SCREWS_LETTER = "D"
-CONE_SET_KEY = "other-base-mounting"
-CONE_SET_REFIT_LETTERS = ("K", "S")
-# The MHA-DT-00 sheets those sub-steps print on, so the rebuild cites sheet
-# and step (draw_dt_drive_train_assembly.package_note_fields; test_ch_channel_
-# assembly_drawing proves each): steps 8 to 9Q run over sheets 9 and 10 (9N
-# on 10), and the rig and the cone set go on the base on sheet 11 (20C-20K,
-# 20D, 23K-23S).
-DT_BANK_SHEETS = (9, 10)
-DT_ARBOR_SCREWS_SHEET = 10
-DT_BASE_SHEET = 11
 RODS_PINNED_KEY = "rod-forks-pinned"
 # The pivot shaft's set screws are run onto its flats and left unstaked: the
 # shaft comes out to change one channel part (owner ruling 2026-11-20, #2397).
@@ -90,22 +68,23 @@ HA_ANCHORS_SET_REF = "MHA-HA-00 STEP 5"
 # names every term the end air charges as a kitted part (checked loose at
 # parts-kitted, or each MHA-DT-12 at MHA-DT-00 step 8A), a fitter's setting
 # the block makes again (the left bracket at MHA-DT-00 10B-10F, the right
-# ear's span), a setting only a rebuild of the bank makes again (the bank's
-# datum: MHA-DT-26 miced as W at MHA-DT-00 8S, the front MHA-DT-02 set to it
-# at 8T) or nominal geometry, and proves that with every kitted part within
-# its limits and every setting made within its band each end hub passes its
-# leaf. So a first failure re-makes the left bracket per its own sub-steps
-# (its own foot hole still on its own tap) and takes the right ear out to the
-# span's upper limit, then goes back to the bare shaft. The bank's datum is
-# not re-set in place: by MHA-CH-00 the MHA-DT-26 disc and gear 0 cover the
-# front MHA-DT-02's inner face, freeing the pedestals loses their X, and the
-# rig and cone set are already set off the bank (Codjiflo r5 on #4166). A
-# failure after that pass is the bank's datum, so the block's first step
-# sends it to the bank rebuild. The foot hole is transferred and the bracket
-# screwed down only once the check has passed. The arms are checked to slide
-# freely with their rods once the shaft is held.
+# ear's span), the bank's datum, checked at MHA-DT-00 while the bank is still
+# open (8W-8Z: MHA-DT-26 miced again, the front MHA-DT-02 found again in its
+# setting table row 2, both re-set from 8S if either fails), or nominal
+# geometry, and proves that with every kitted part within its limits, the
+# datum checked and every setting made within its band each end hub passes
+# its leaf. Owner ruling 2026-12-06 (Pedro, #4192, option b): "(b) Catch it
+# earlier: add an end-air check at MHA-DT-00 right after the bank datum is
+# set (8T), while the bank is still open and nothing is drilled against it;
+# if it fails there, re-set 8S-8T (or re-kit) before going on; CH-00 then
+# only has bracket and span re-sets left." So a failure here is a bracket
+# setting made outside its band: the block re-makes the left bracket per its
+# own sub-steps (its own foot hole still on its own tap) and takes the right
+# ear out to the span's upper limit, then goes back to the bare shaft. The
+# foot hole is transferred and the bracket screwed down only once the check
+# has passed. The arms are checked to slide freely with their rods once the
+# shaft is held.
 END_HUB_REMEDY: tuple[str, ...] = (
-    "hub-failed-again",
     "hub-shaft-drawn-back",
     "hub-clamp-eased",
     "hub-hold-down-loosened",
@@ -114,42 +93,6 @@ END_HUB_REMEDY: tuple[str, ...] = (
     "hub-bracket-rechecked",
     "hub-span-to-upper-limit",
     "hub-return",
-)
-# The bank rebuild, the end-hub block's terminal exit (delegated ruling
-# 2026-12-06, no precedent: the owner question timed out and its default,
-# "strip the bank back to MHA-DT-00 step 8 and rebuild (reversing HA-00 steps
-# 18-23 first)", applies; the owner reviews it first on #2144 and may
-# reverse it). HA-00 has 15 steps; the steps reversed are the MHA-DT-00 steps
-# 18-23 (sheets 10-11) that MHA-HA-00 step 2 runs on the base after the bank,
-# as far as they hold the bank: the cone set comes off its
-# pivot screw, lock screw and swing stop (23K-23S, all screws in tapped
-# MHA-FR-01 seats), the rig and MHA-DT-24 off their 20D screws (the same lift
-# 20A makes). The cam collars' set screws (21, staked) and the lever pin (22,
-# peened) stay as made: both are inside the rig, which comes off whole. The
-# bank comes apart as 9K put it together (the mandrel back in from the front
-# drives MHA-DT-13 out the back), lifts off as check 4K lifts it, and is
-# stripped at the bench, each gear with its pair. MHA-DT-00 steps 8-9Q then
-# rebuild it: each gear checked again (8A), the stack measured (8G), W miced
-# again (8S) and the front MHA-DT-02 set to it (8T, 8U), the domed arbor back
-# in. The rig goes back on its transferred seats and is rechecked (20C-20K),
-# the cone set back on its pivot (23K-23S), and the fitter returns to the
-# north bracket's check with every drilled seat reused, nothing re-drilled.
-BANK_REBUILD: tuple[str, ...] = (
-    "rebuild-shaft-out",
-    "rebuild-clamp-eased",
-    "rebuild-cone-set-unscrewed",
-    "rebuild-cone-set-off",
-    "rebuild-rig-unscrewed",
-    "rebuild-rig-off",
-    "rebuild-arbor-unscrewed",
-    "rebuild-arbor-out",
-    "rebuild-pedestals-freed",
-    "rebuild-bank-lifted",
-    "rebuild-bank-stripped",
-    "rebuild-bank-rebuilt",
-    "rebuild-rig-refitted",
-    "rebuild-cone-set-refitted",
-    "rebuild-return",
 )
 # The kit: at the bench, first, before anything is pinned or the bank is
 # closed, each ITEM 9 arm and ITEM 10 rod is checked on exactly the features
@@ -208,7 +151,6 @@ ROCKER_SEQUENCE: tuple[str, ...] = (
     "end-arms-pushed-to-ears",
     "end-hubs-clear",
     *END_HUB_REMEDY,
-    *BANK_REBUILD,
     "south-foot-transferred",
     "south-foot-tapped",
     "south-bracket-screwed",

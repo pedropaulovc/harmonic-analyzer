@@ -20,8 +20,7 @@ from _drawing_registry import DRAWINGS_BY_NAME
 STEP_HEAD = re.compile(r"^(\d+)\. ", re.MULTILINE)
 # A drive-train or frame sequence head, sub-steps included ("9F. ").
 ANY_STEP_HEAD = re.compile(r"^(\d+[A-Z]?)\. ", re.MULTILINE)
-# A pointer may name the cited sheet's sheet first (MHA-DT-00 SHEET 11, STEP 20D).
-STEP_POINTER = re.compile(r"(MHA-[A-Z]{2}-00)\b(?: SHEET \d+,)? STEP (\d+[A-Z]?)")
+STEP_POINTER = re.compile(r"(MHA-[A-Z]{2}-00)\b STEP (\d+[A-Z]?)")
 # Default-format note text, measured on r743-rocker-fix3's render (leaf
 # 20260926T112244Z-1-a884759d); the drawing sizes its step columns from these.
 NOTE_CHAR_WIDTH = drawing.NOTE_CHAR_WIDTH
@@ -100,8 +99,6 @@ def test_every_cross_sheet_step_pointer_lands_on_the_step_it_names() -> None:
         f"{fitup_number} STEP "
         f"{dt_drive_train_steps.step_number(steps.CYLINDER_STACK_KEY)}"
     )
-    rig_seats = dt_drive_train_steps.step_number(steps.RIG_SEATS_KEY)
-    located = dt_drive_train_steps.step_number(steps.BANK_LOCATED_KEY)
     sheets = {
         channel_number: _sequence_steps(drawing.FITUP_STEPS),
         fitup_number: _sequence_steps(
@@ -130,16 +127,6 @@ def test_every_cross_sheet_step_pointer_lands_on_the_step_it_names() -> None:
         (channel_number, f"{north_ref}B"): "SET THE EAR INNER FACE TO ITS Y",
         (channel_number, f"{north_ref}E"): f"SCREW THE {bracket} DOWN",
         (channel_number, f"{north_ref}F"): "RECHECK Y",
-        # The bank rebuild takes the rig off its step-20D screws and the
-        # arbor out of its step-9N set screws, each cited with its sheet.
-        (
-            channel_number,
-            f"{fitup_number} SHEET {steps.DT_BASE_SHEET}, STEP {rig_seats}D",
-        ): "FIT 4X MHA-DT-VN-57",
-        (
-            channel_number,
-            f"{fitup_number} SHEET {steps.DT_ARBOR_SCREWS_SHEET}, STEP {located}N",
-        ): "RUN THE FRONT MHA-SH-VN-54 IN TIGHT",
         # ... and that drive-train step names the pinning step it relies on.
         (fitup_number, steps.RODS_PINNED_REF): "ROD FORK",
         # The support is screwed down before the north bracket is set on it.
@@ -237,7 +224,6 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     returns = {
         "rod-pin-return": "parts-kitted",
         "hub-return": "bare-shaft-through-ears",
-        "rebuild-return": "north-bracket-held",
         "bar-pin-return": "bars-straight",
         "bar-straightened-return": "bars-straight",
         "strap-set-return": "straps-shake-in-forks",
@@ -248,7 +234,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         assert re.search(rf"RETURN TO STEP {steps.step_number(target)}\b", body), key
         # The return is the whole step: nothing but its block prefix before it.
         assert re.fullmatch(
-            r"(NO PASS: |PIN PUSHED OUT: |SECOND NO PASS: )?RETURN TO STEP .*",
+            r"(NO PASS: |PIN PUSHED OUT: )?RETURN TO STEP .*",
             body,
         ), key
     for key in steps.SEQUENCE:
@@ -256,7 +242,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     # Each remedy block is consecutive, in order, right after its check.
     for check, block in (
         ("rod-arms-swing", steps.ROD_PIN_REMEDY),
-        ("end-hubs-clear", steps.END_HUB_REMEDY + steps.BANK_REBUILD),
+        ("end-hubs-clear", steps.END_HUB_REMEDY),
         ("bars-straight", ("bar-straightened", "bar-straightened-return")),
         ("bars-swing", steps.BAR_PIN_REMEDY),
         ("straps-shake-in-forks", steps.STRAP_SHAKE_REMEDY),
@@ -264,25 +250,18 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         first = steps.SEQUENCE.index(check) + 1
         assert steps.SEQUENCE[first : first + len(block)] == block, check
     # The hub block runs in the order it is used; every step after its
-    # conditions carries its prefix, so none reads as part of the main flow.
-    # A first failure re-makes the bracket settings, which every term but the
-    # bank's datum answers to (test_channel_axial_budget.
-    # test_every_end_air_term_is_kitted_set_or_nominal_and_the_leaf_passes);
-    # a failure after that pass goes to the bank rebuild, its terminal exit
-    # (delegated ruling 2026-12-06, no precedent; owner may reverse; #2144).
+    # condition carries its prefix, so none reads as part of the main flow.
+    # With every charged part checked within its limits before it is fitted
+    # and the bank's datum checked at MHA-DT-00 while the bank was open
+    # (owner ruling 2026-12-06, #4192, option b), a failure is a bracket
+    # setting made outside its band, and the block makes each again
+    # (test_channel_axial_budget.
+    # test_every_end_air_term_is_kitted_set_checked_or_nominal_and_the_leaf_passes).
     block = steps.END_HUB_REMEDY
-    n = steps.step_number
-    assert _step_body(block[0]) == (
-        f"IF THE LEAF DID NOT PASS AFTER STEPS {n(block[1])}-{n(block[-1])} HAVE "
-        f"RUN, GO TO STEP {n(steps.BANK_REBUILD[0])}."
-    )
-    assert _step_body(block[1]).startswith("IF THE LEAF DID NOT PASS: ")
-    for key in block[2:]:
+    assert _step_body(block[0]).startswith("IF THE LEAF DID NOT PASS: ")
+    for key in block[1:]:
         assert _step_body(key).startswith("NO PASS: "), key
     assert block[-1] == "hub-return"
-    for key in steps.BANK_REBUILD:
-        assert _step_body(key).startswith("SECOND NO PASS: "), key
-    assert steps.BANK_REBUILD[-1] == "rebuild-return"
     # The left bracket is reset by MHA-DT-00's own set, screw and recheck
     # sub-steps, never its drill-and-tap: the same bracket on its own tap.
     for key, sub in (
@@ -372,7 +351,7 @@ def test_no_compass_or_private_words_print() -> None:
             drawing.FITUP_STEPS,
             drawing.ASSEMBLED_CAPTION,
             drawing.EXPLODED_CAPTION,
-            *(view.label_text for view in (*drawing.LETTERED_VIEWS, drawing.ROCKER_ISO)),
+            *(view.label_text for view in drawing.LETTERED_VIEWS),
             *(text for text, _, _ in drawing.DETAIL_POINTERS),
             *(text for text, _, _ in drawing.PLAN_POINTERS),
             *drawing.DIMENSION_CALLOUTS.values(),
@@ -394,6 +373,179 @@ def test_each_lettered_view_has_a_viewing_arrow_letter() -> None:
         assert ("SCALE" in view.label_text) == (view.scale != sheet_scale)
     assert "SCALE" not in drawing.ROCKER_BANK.label_text
     assert drawing.KEEPER_PLAN.label_text.endswith("SCALE 1 : 2")
+
+
+# The rocker bank's fit-up from the left bracket's check to the shaft's tip
+# set, acted out step by step (the #4173 state walk): each printed step is
+# checked against what the bank is in when the fitter reaches it, and the
+# end-hub block's branches are followed as printed.
+_WALK_FIRST, _WALK_LAST = "north-bracket-held", "shaft-set"
+_NO_PASS = ("IF THE LEAF DID NOT PASS: ", "NO PASS: ")
+
+
+def _walk_entries() -> list[tuple[int, str]]:
+    first = steps.SEQUENCE.index(_WALK_FIRST)
+    last = steps.SEQUENCE.index(_WALK_LAST)
+    return [
+        (steps.step_number(key), drawing.FITUP_TEXT[key])
+        for key in steps.SEQUENCE[first : last + 1]
+    ]
+
+
+def _walk_rocker_bank(
+    leaf_passes: tuple[bool, ...], entries: list[tuple[int, str]] | None = None
+) -> list[tuple[int, dict]]:
+    """Act out ``entries`` (default: the printed steps), the end-hub leaf
+    passing or not at each check in turn; return each step taken with the
+    state after it. A step whose precondition the bank does not meet, or a
+    walk that never reaches the shaft's tip set, fails."""
+    entries = _walk_entries() if entries is None else entries
+    bracket, hold_down = drawing.item(drawing.explode.BRACKET), drawing.item(
+        drawing.explode.BRACKET_HOLD_DOWN
+    )
+    shaft, arm = drawing.item("ch-pivot-shaft"), drawing.item("ch-rocker-arm")
+    state = {
+        "shaft": "out",  # out, left ear, both ears, hubs
+        "arms": "hanging",  # hanging, up, pushed
+        "right": "off",  # off, loose, clamped, screwed
+        "left hold-down": "tight",
+        "span": None,  # what step 13 sets: the view's span or its maximum
+        "span target": "VIEW D EAR SPAN",
+        "leaf": None,
+    }
+    outcomes = iter(leaf_passes)
+    trace: list[tuple[int, dict]] = []
+    index = 0
+    for _ in range(200):
+        number, text = entries[index]
+        index += 1
+        body = text
+        for prefix in _NO_PASS:
+            if body.startswith(prefix):
+                if state["leaf"]:
+                    body = ""
+                else:
+                    body = body[len(prefix) :]
+        if not body:
+            continue
+        if body.startswith("AFTER MHA-DT-00"):
+            assert state["left hold-down"] == "tight"
+        elif body.startswith("WITH THE BASE ON THE MILL") and body.endswith(
+            f"STAND THE RIGHT {bracket} ON MHA-FR-05."
+        ):
+            assert state["right"] == "off"
+            state["right"] = "loose"
+        elif body.startswith(f"PUSH {shaft}, FLATS UP, THROUGH THE LEFT"):
+            assert state["shaft"] in ("out", "left ear") and state["arms"] == "hanging"
+            state["shaft"] = "both ears"
+        elif body.startswith("WITH AN EDGE FINDER, BY DRO, SET THE RIGHT"):
+            # Edge-found bare: the right bracket free, the shaft through both
+            # ears and none of the hubs, the left ear as set.
+            assert state["right"] == "loose" and state["shaft"] == "both ears"
+            assert state["left hold-down"] == "tight"
+            state["span"] = state["span target"]
+        elif body == f"CLAMP THE RIGHT {bracket} TO MHA-FR-05.":
+            assert state["right"] == "loose" and state["span"] is not None
+            state["right"] = "clamped"
+        elif body.startswith(f"DRAW {shaft} BACK"):
+            assert state["shaft"] in ("both ears", "hubs")
+            # Out of the hubs, the arms drop and hang on their rods.
+            state["shaft"], state["arms"] = "left ear", "hanging"
+        elif body == f"SWING EACH {arm} UP ON ITS {drawing.item(drawing.explode.ROD)}.":
+            assert state["shaft"] == "left ear"
+            state["arms"] = "up"
+        elif body.startswith(f"PUSH {shaft} ON THROUGH THE {arm} HUBS"):
+            assert state["shaft"] == "left ear" and state["arms"] == "up"
+            state["shaft"] = "hubs"
+        elif body.startswith(f"PUSH EACH END {arm} TOWARD ITS EAR"):
+            assert state["shaft"] == "hubs"
+            state["arms"] = "pushed"
+        elif body.startswith("CHECK THE FEELER LEAF"):
+            assert state["arms"] == "pushed" and state["right"] == "clamped"
+            assert state["left hold-down"] == "tight"
+            state["leaf"] = next(outcomes)
+        elif body == f"EASE THE CLAMP ON THE RIGHT {bracket}.":
+            assert state["right"] == "clamped" and state["shaft"] != "hubs"
+            state["right"] = "loose"
+        elif body == f"LOOSEN THE LEFT {hold_down}.":
+            assert state["left hold-down"] == "tight"
+            state["left hold-down"] = "loose"
+        elif body.startswith(f"RESET THE LEFT {bracket}"):
+            # The ear's inner face is edge-found: no shaft through the hubs.
+            assert state["left hold-down"] == "loose" and state["shaft"] != "hubs"
+        elif body.startswith(f"TIGHTEN THE LEFT {hold_down}"):
+            assert state["left hold-down"] == "loose"
+            state["left hold-down"] = "tight"
+        elif body.startswith("RECHECK PER"):
+            assert state["left hold-down"] == "tight"
+        elif body.startswith("AT STEP ") and "SET THE EAR SPAN TO" in body:
+            state["span target"] = "MAXIMUM"
+        elif match := re.fullmatch(r"RETURN TO STEP (\d+)\.", body):
+            target = int(match.group(1))
+            index = next(i for i, (n, _) in enumerate(entries) if n >= target)
+            state["leaf"] = None
+        elif body.startswith("STILL CLAMPED, TRANSFER-DRILL"):
+            assert state["leaf"] and state["right"] == "clamped"
+        elif body.startswith("TAP THAT HOLE"):
+            assert state["right"] == "clamped"
+        elif body == f"SCREW THE RIGHT {bracket} DOWN WITH ONE {hold_down}.":
+            assert state["right"] == "clamped"
+            state["right"] = "screwed, clamped"
+        elif body == "REMOVE THE CLAMP.":
+            assert state["right"] == "screwed, clamped"
+            state["right"] = "screwed"
+        elif body.startswith(f"CHECK THE RIGHT {bracket} DOES NOT TURN"):
+            assert state["right"] == "screwed"
+        elif body.startswith(f"SLIDE {shaft} UNTIL ITS LEFT TIP"):
+            assert state["right"] == "screwed" and state["shaft"] == "hubs"
+            trace.append((number, dict(state)))
+            return trace
+        else:
+            raise AssertionError(f"step {number} is not in the walk: {body!r}")
+        trace.append((number, dict(state)))
+    raise AssertionError("the rocker steps never reach the shaft's tip set")
+
+
+@pytest.mark.parametrize(
+    "leaf_passes", ((True,), (False, True), (False, False, True)), ids=str
+)
+def test_the_end_hub_block_walks_back_to_a_passing_leaf(leaf_passes: tuple[bool, ...]) -> None:
+    """Owner ruling 2026-12-06 (#4192, option b): with the bank's datum checked
+    at MHA-DT-00, a failed leaf re-makes only the brackets: the left one on
+    its own tap, the right ear out to the span's maximum, then the whole
+    check again from the bare shaft. Every path through the block is
+    executable as printed and ends at the shaft's tip set."""
+    trace = _walk_rocker_bank(leaf_passes)
+    check = steps.step_number("end-hubs-clear")
+    assert [n for n, _ in trace].count(check) == len(leaf_passes)
+    spans = [state["span"] for n, state in trace if n == steps.step_number("south-bracket-span-set")]
+    assert spans == ["VIEW D EAR SPAN"] + ["MAXIMUM"] * (len(leaf_passes) - 1)
+    assert trace[-1][1]["right"] == "screwed"
+
+
+@pytest.mark.parametrize(
+    "defect",
+    (
+        "hub-clamp-eased",  # r2: the right bracket still clamped at its re-set
+        "hub-hold-down-loosened",  # the left bracket reset against its screw
+        "hub-shaft-drawn-back",  # the ear faces edge-found through the hubs
+        "return to the drawn-back shaft",  # back to step 15, past the span re-set
+    ),
+)
+def test_the_walk_refuses_each_past_order_defect(defect: str) -> None:
+    """Negative controls: each order defect review found in an end-hub block
+    makes a printed step impossible in the walk."""
+    entries = _walk_entries()
+    if defect == "return to the drawn-back shaft":
+        back = steps.step_number("shaft-drawn-back")
+        entries = [
+            (n, f"NO PASS: RETURN TO STEP {back}." if n == steps.step_number("hub-return") else t)
+            for n, t in entries
+        ]
+    else:
+        entries = [(n, t) for n, t in entries if n != steps.step_number(defect)]
+    with pytest.raises(AssertionError):
+        _walk_rocker_bank((False, True), entries)
 
 
 def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> None:
@@ -470,100 +622,11 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
             f"{action} PER {steps.NORTH_BRACKET_SET_REF}{letter}."
         ), key
     dt_steps = _sequence_steps(
-        "\n".join(
-            (
-                drive_train.CONE_CRANK_STEPS,
-                drive_train.BANK_STEPS,
-                drive_train.rig_steps(pivot_blocks=2, cams=2, slotted=4),
-            )
-        )
+        "\n".join((drive_train.CONE_CRANK_STEPS, drive_train.BANK_STEPS))
     )
     assert "SET THE EAR INNER FACE" in dt_steps[f"{number}B"]
     assert "SCREW THE MHA-CH-08 DOWN" in dt_steps[f"{number}E"]
     assert "RECHECK" in dt_steps[f"{number}F"]
-    # The bank rebuild (terminal exit) walked on MHA-DT-00's own labels: the
-    # cone set comes off what 23K-23S ran in, the rig off its 20D screws,
-    # MHA-DT-00 8-9Q rebuild the bank (W miced again at 8S, the front
-    # MHA-DT-02 set to it at 8T), the rig goes back by 20C-20K and the cone
-    # set by 23K-23S; each range ends on its step's last sub-step.
-    dt_labels = list(dt_steps)
-    stack = dt_drive_train_steps.step_number(steps.CYLINDER_STACK_KEY)
-    located = dt_drive_train_steps.step_number(steps.BANK_LOCATED_KEY)
-    cone = dt_drive_train_steps.step_number(steps.CONE_SET_KEY)
-    rig = dt_drive_train_steps.step_number(steps.RIG_SEATS_KEY)
-    fitup = dt_drive_train_steps.DRAWING_NUMBER
-
-    def last_of(label: int) -> str:
-        return [head for head in dt_labels if re.fullmatch(rf"{label}[A-Z]?", head)][-1]
-
-    assert dt_steps[f"{stack}S"].startswith("MIC MHA-DT-26: ITS THICKNESS IS W")
-    assert dt_steps[f"{stack}T"].startswith("SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y")
-    assert last_of(located) == f"{located}{steps.BANK_LAST_LETTER}"
-    assert dt_steps[f"{rig}{steps.RIG_SCREWS_LETTER}"].startswith(
-        "FIT 4X MHA-DT-VN-57 AND 1X MHA-SH-VN-52"
-    )
-    first, last = steps.RIG_REFIT_LETTERS
-    assert dt_steps[f"{rig}{first}"].startswith("REFIT THE RIG AND MHA-DT-24")
-    assert last_of(rig) == f"{rig}{last}"
-    first, last = steps.CONE_SET_REFIT_LETTERS
-    assert dt_steps[f"{cone}{first}"].startswith("RUN OILED MHA-DT-VN-52 THRU MHA-DT-20")
-    assert last_of(cone) == f"{cone}{last}"
-    cone_screws = " ".join(
-        dt_steps[head]
-        for head in dt_labels[dt_labels.index(f"{cone}{first}") :]
-        if re.fullmatch(rf"{cone}[A-Z]", head)
-    )
-    unscrewed = _step_body("rebuild-cone-set-unscrewed")
-    for screw in ("MHA-DT-VN-51", "MHA-SH-VN-52 SWING STOP", "MHA-DT-VN-52"):
-        assert screw in cone_screws and screw in unscrewed, screw
-    dt_base = f"{fitup} SHEET {steps.DT_BASE_SHEET}"
-    assert _step_body("rebuild-rig-unscrewed").endswith(
-        f"SCREWS FITTED AT {dt_base}, STEP {rig}{steps.RIG_SCREWS_LETTER}."
-    )
-    assert _step_body("rebuild-arbor-unscrewed").endswith(
-        f"AT {fitup} SHEET {steps.DT_ARBOR_SCREWS_SHEET}, STEP "
-        f"{located}{steps.ARBOR_SCREWS_LETTER}."
-    )
-    bank_sheets = "-".join(map(str, steps.DT_BANK_SHEETS))
-    assert _step_body("rebuild-bank-rebuilt") == (
-        f"SECOND NO PASS: RUN {fitup} SHEETS {bank_sheets}, STEPS {stack} TO "
-        f"{located}{steps.BANK_LAST_LETTER} AGAIN."
-    )
-    assert _step_body("rebuild-rig-refitted").endswith(
-        f"PER {dt_base}, STEPS {rig}{steps.RIG_REFIT_LETTERS[0]}-{rig}{steps.RIG_REFIT_LETTERS[1]}."
-    )
-    assert _step_body("rebuild-cone-set-refitted") == (
-        f"SECOND NO PASS: REFIT THE CONE SET PER {dt_base}, STEPS {cone}{first}-{cone}{last}."
-    )
-    # Each cited sheet is the one MHA-DT-00 prints those sub-steps on (its
-    # assembly sequence sheets; the checks sheet numbers checks, not steps).
-    from test_dt_drive_train_assembly_drawing import _drawing_facts
-
-    printed_on: dict[str, set[int]] = {}
-    for field in drive_train.package_note_fields(_drawing_facts()):
-        if not drive_train.SEQUENCE_SHEET <= field.sheet <= drive_train.CONTINUATION_SHEET:
-            continue
-        for _label, text in field.blocks:
-            for line in text.splitlines():
-                if head := re.match(r"(\d+[A-Z]?)\. ", line):
-                    printed_on.setdefault(head.group(1), set()).add(field.sheet)
-
-    def sheets_of(start: str, end: str) -> set[int]:
-        labels = dt_labels[dt_labels.index(start) : dt_labels.index(end) + 1]
-        return set().union(*(printed_on[label] for label in labels))
-
-    assert sheets_of(str(stack), f"{located}{steps.BANK_LAST_LETTER}") == set(
-        steps.DT_BANK_SHEETS
-    )
-    arbor_screws = f"{located}{steps.ARBOR_SCREWS_LETTER}"
-    assert sheets_of(arbor_screws, arbor_screws) == {steps.DT_ARBOR_SCREWS_SHEET}
-    rig_screws = f"{rig}{steps.RIG_SCREWS_LETTER}"
-    for start, end in (
-        (f"{rig}{steps.RIG_REFIT_LETTERS[0]}", f"{rig}{steps.RIG_REFIT_LETTERS[1]}"),
-        (rig_screws, rig_screws),
-        (f"{cone}{first}", f"{cone}{last}"),
-    ):
-        assert sheets_of(start, end) == {steps.DT_BASE_SHEET}, (start, end)
     drawn = f"DRAW {shaft} BACK AS AT STEP {steps.step_number('shaft-drawn-back')}."
     assert _step_body("hub-shaft-drawn-back").endswith(drawn)
     assert _step_body("hub-clamp-eased").endswith(
@@ -656,7 +719,7 @@ def test_each_step_column_fits_its_field() -> None:
     assert all(h == "ROCKER BANK FIT-UP (CONT.)" for h in headings[1:lever])
     assert all(h == "LEVER BANK FIT-UP (CONT.)" for h in headings[lever + 1 :])
     # Round 1 review: no near-empty step column beside an empty half sheet
-    # (every column is full height or beside a view; sheet 7's right half
+    # (every column is full height or beside a view; sheet 6's right half
     # holds view G and the setting table, not steps).
     for column, block in drawing.FITUP_NOTES:
         assert len(block.splitlines()) > column.capacity // 2, column
@@ -707,7 +770,6 @@ def test_the_package_sheets_and_settings_contract() -> None:
         "EXPLODED VIEW + BOM",
         "ROCKER BANK FIT-UP",
         "ROCKER BANK FIT-UP (CONT.)",
-        "ROCKER BANK FIT-UP (CONT. 2)",
         "LEVER BANK FIT-UP",
         "LEVER BANK FIT-UP (CONT.)",
     )
@@ -1580,7 +1642,7 @@ def _setting_table_row(key: str) -> tuple[str, ...]:
 
 def test_the_feeler_acceptances_are_setting_table_rows_their_steps_cite() -> None:
     """R5 machinist review (rule 22): the feeler acceptances printed only in
-    their steps. Each is a setting table row on sheet 7, cited by its step,
+    their steps. Each is a setting table row on sheet 6, cited by its step,
     which carries no number; the end-play leaf is the rear keeper's leaf
     less the push's settle, floored to .01 in (C10)."""
 
@@ -1606,7 +1668,7 @@ def test_the_feeler_acceptances_are_setting_table_rows_their_steps_cite() -> Non
     ]
     for key in keys:
         assert drawing.notes.setting_row(key) in _step_body(key)
-        assert "SHEET 7" in drawing.notes.setting_row(key)
+        assert "SHEET 6" in drawing.notes.setting_row(key)
     assert _setting_table_row("rear-keeper-to-stack")[2:] == (
         "LEFT LUG TO LAST HUB",
         "-",
@@ -1624,7 +1686,7 @@ def test_the_feeler_acceptances_are_setting_table_rows_their_steps_cite() -> Non
     )
     body = _step_body("lever-bank-slides")
     assert f"{leaf_in:.3f}".removeprefix("0") not in body
-    assert drawing.SETTING_TABLE_SHEET == drawing.SHEET_NAMES[6]
+    assert drawing.SETTING_TABLE_SHEET == drawing.SHEET_NAMES[5]
 
 
 # The LUG CENTRE block on farm run 20261125T172832344Z's sheet 5 (two rows,

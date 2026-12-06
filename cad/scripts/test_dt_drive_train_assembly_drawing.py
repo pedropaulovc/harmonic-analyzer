@@ -769,6 +769,38 @@ def test_the_pedestals_are_set_by_feel_then_spotted_with_one_tripwire() -> None:
     assert "FILL IN" not in check
 
 
+def test_the_bank_datum_is_checked_and_closed_while_the_bank_is_open() -> None:
+    """Owner ruling 2026-12-06 (#4192, option b): MHA-CH-00's end-hub air
+    charges the bank's datum at the micrometer's residual on W and row 2's
+    edge-finder band (test_channel_axial_budget), so right after the front
+    MHA-DT-02 is set and clamped, and before anything goes on the mandrel,
+    both are read again against exactly those bands, and a failure goes back
+    to 8S, the datum's first step, with the pedestal free to move."""
+    steps = " ".join(drawing.BANK_STEPS.split())
+    mic = drawing.inch_text(bank_layout.MIC_RESIDUAL, 4)
+    assert mic == ".0005"
+    check = (
+        f"8W. RE-MIC W TO {mic}; RE-FIND THE 8T FACE (ROW 2) BY EDGE FINDER.",
+        "8X. IF ONE IS OUT, UNCLAMP THE FRONT MHA-DT-02 AND REDO 8S-8X.",
+    )
+    order = [steps.index(text) for text in (
+        "8S. MIC MHA-DT-26",
+        "8T. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (ROW 2), EDGE-FOUND.",
+        "8V. CLAMP THE FRONT MHA-DT-02",
+        *check,
+        "9. FROM THE BACK, LOAD THE MICED MHA-DT-26",
+    )]
+    assert order == sorted(order)
+    # Row 2's window is the edge finder's band about the W-compensated Y.
+    (row,) = (r for r in drawing.SETTING_TABLE_ROWS if r[0] == "2")
+    low, high = (float(text.removeprefix("W + ")) for text in row[4].split(" TO "))
+    assert (high - low) * 25.4 <= 2.0 * bank_layout.FRONT_STRAP_LOCATE_BAND
+    assert set(bank_layout.DATUM_CHAIN_STACK.values()) == {
+        bank_layout.FRONT_STRAP_LOCATE_BAND,
+        bank_layout.MIC_RESIDUAL,
+    }
+
+
 def test_the_back_ear_row_prints_the_title_block_s_full_window() -> None:
     """Row 5's nominal is off the .001 grid, so its band is .0052 and the
     inward-rounded limits still span the title block's full .010 (Codjiflo
@@ -792,10 +824,7 @@ def test_the_front_pedestal_row_names_its_route_and_an_owned_instrument() -> Non
     assert row[4] == "W + 8.612 TO W + 8.619"
     assert row[-1] == f"DRO Y FROM {drawing.DRO_ZERO_STEP} ZERO, EDGE FINDER"
     steps = " ".join(drawing.BANK_STEPS.split())
-    assert (
-        "8T. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (SETTING TABLE ROW 2) BY EDGE"
-        f" FINDER ON THE DRO Y ZEROED AT {drawing.DRO_ZERO_STEP}."
-    ) in steps
+    assert "8T. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (ROW 2), EDGE-FOUND." in steps
     assert f"{drawing.DRO_ZERO_STEP}. ZERO DRO X AND Y THERE." in steps
     cad = Path(drawing.__file__).resolve().parents[1]
     equipment = cad / "config" / "shop-equipment"

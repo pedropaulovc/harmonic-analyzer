@@ -27,6 +27,7 @@ import dt_cylinder_gear_spec as gear
 import rocker_bank_layout as rocker
 import sh_vn_pivot_pin_rod_spec as pin
 import ch_channel_assembly_sheet as sheet
+import ch_channel_assembly_steps as steps
 
 
 def _slot_centre_band(j: int) -> tuple[float, float]:
@@ -249,14 +250,18 @@ def test_the_end_bars_never_reach_the_ears() -> None:
 # fitted (MHA-CH-00 parts-kitted; each MHA-DT-12 at MHA-DT-00 8A, the 20-gear
 # stack at 8G), a setting the fitter makes and the end-hub block makes again
 # (the left bracket at MHA-DT-00 10B-10F, the right ear's span at MHA-CH-00
-# south-bracket-span-set), a setting only the bank rebuild makes again (the
-# bank's datum at MHA-DT-00 8S-8T: under MHA-CH-00 the front MHA-DT-02's
-# inner face is covered, so it is reached only through the block's terminal
-# exit, ch_channel_assembly_steps.BANK_REBUILD), or nominal geometry.
+# south-bracket-span-set), the bank's datum, checked at MHA-DT-00 8W-8Z while
+# the bank is still open and re-set from 8S there if it fails (owner ruling
+# 2026-12-06, #4192, option b), or nominal geometry.
 KITTED = "kitted part"
 FITTER_SET = "fitter's setting"
-REBUILD_SET = "rebuild setting"
+DATUM_CHECKED = "bank datum, checked at MHA-DT-00"
 NOMINAL = "nominal geometry"
+# The end-hub block's step that makes each fitter's setting again.
+REMADE_BY = {
+    "left bracket ear set": "hub-bracket-reset",
+    "right ear span": "hub-span-to-upper-limit",
+}
 END_AIR_CLASS = {
     "ear standoff": NOMINAL,
     "half hub, nominal": NOMINAL,
@@ -277,8 +282,8 @@ END_AIR_CLASS = {
     "MHA-DT-12 face width, slot play": KITTED,
     "MHA-DT-12 stack to the end slot": KITTED,
     "left bracket ear set": FITTER_SET,
-    "bank datum, front pedestal set": REBUILD_SET,
-    "bank datum, MHA-DT-26 as miced": REBUILD_SET,
+    "bank datum, front pedestal set": DATUM_CHECKED,
+    "bank datum, MHA-DT-26 as miced": DATUM_CHECKED,
     "right ear span": FITTER_SET,
 }
 
@@ -321,14 +326,17 @@ def _end_air_terms(j: int) -> dict[str, float]:
 
 
 @pytest.mark.parametrize("j", (0, bank.COUNT - 1))
-def test_every_end_air_term_is_kitted_set_or_nominal_and_the_leaf_passes(j: int) -> None:
+def test_every_end_air_term_is_kitted_set_checked_or_nominal_and_the_leaf_passes(
+    j: int,
+) -> None:
     """MHA-CH-00's end-hub block exits on this: every term of the end air is
     named and classified (an unclassified term fails), the named terms sum to
     the air this module's own stack gives (a term added to the stack and not
-    named here fails), and with every kitted part at its worst limit and
+    named here fails), and with every kitted part at its worst limit, the
+    bank's datum at the far edge of what MHA-DT-00's datum check accepts and
     every setting made at the far edge of its band the hub passes the leaf of
-    setting table row 1. So a failure after the kit is a setting made outside
-    its band, which the block makes again."""
+    setting table row 1. So a failure after the kit and the datum check is a
+    bracket setting made outside its band, which the block makes again."""
     terms = _end_air_terms(j)
     unclassified = set(terms) - set(END_AIR_CLASS)
     assert not unclassified, f"unclassified end-air terms: {sorted(unclassified)}"
@@ -342,6 +350,14 @@ def test_every_end_air_term_is_kitted_set_or_nominal_and_the_leaf_passes(j: int)
     for name, value in terms.items():
         if END_AIR_CLASS[name] != NOMINAL:
             assert value <= 0.0, name
+    # The datum terms are exactly what MHA-DT-00 8W-8X read again (W within
+    # the micrometer's residual, the front MHA-DT-02 inside row 2's edge-finder
+    # band), and every fitter's setting is one the end-hub block makes again.
+    datum = [-value for name, value in terms.items() if END_AIR_CLASS[name] == DATUM_CHECKED]
+    assert sorted(datum) == sorted(bank.DATUM_CHAIN_STACK.values())
+    for name in terms:
+        if END_AIR_CLASS[name] == FITTER_SET:
+            assert REMADE_BY[name] in steps.END_HUB_REMEDY, name
     leaf = sheet.END_HUB_LEAF_MM
     assert leaf == pytest.approx(0.009 * 25.4)
     assert air >= rocker.END_CLEARANCE_MIN[side] >= leaf
