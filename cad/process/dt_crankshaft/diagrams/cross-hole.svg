@@ -18,9 +18,9 @@
   <rect class="part-rest" x="561.44" y="167.62" width="121.92" height="33.34"/>
   <rect class="part-rest" x="683.36" y="158.04" width="11.81" height="52.5"/>
   <path class="part-rest" d="M695.17 170L748 170L745 177.14L748 184.29L745 191.43L748 198.57L695.17 198.57Z"/>
-  <path class="cutter" d="M132.28 40L132.28 201.57L124.81 206.06L117.35 201.57L117.35 40L124.81 37Z"/>
+  <path class="cutter" d="M132.28 40L132.28 201.57L124.81 206.06L117.35 201.57L117.35 40L121.08 37L124.81 40L128.55 37Z"/>
   <line class="arrow" x1="102.81" y1="50" x2="102.81" y2="80"/>
-  <line class="datum" x1="470" y1="134" x2="470" y2="278"/>
+  <line class="datum" x1="470" y1="142" x2="470" y2="278"/>
   <text class="datum-label" x="474" y="292">X0 F</text>
   <line class="datum" x1="134" y1="170" x2="158" y2="170"/>
   <text class="datum-label" x="150" y="130">Z0 the stub's top</text>
@@ -37,11 +37,11 @@
   <text class="label" x="30" y="330">jaws' left face {{process.jaw_left_from_f_mm:in.2f}} from F, on the outboard journal;</text>
   <text class="label" x="30" y="346">1 in parallel on edge under the journals, its left end</text>
   <text class="label" x="30" y="362">at the jaws' left face</text>
-  <line class="leader" x1="230" y1="352" x2="230" y2="230.96"/>
+  <line class="leader" x1="230" y1="318" x2="230" y2="230.96"/>
   <circle class="leader-dot" cx="230" cy="230.96" r="2"/>
   <text class="label" x="470" y="330">slug spacer: journal end {{process.slug_gap_in:.2f}} right of F, spigot</text>
   <text class="label" x="470" y="346">past the second 1 in parallel (against the moving</text>
   <text class="label" x="470" y="362">jaw, behind, its right end {{process.spacer_parallel_end_in:.2f}} right of F)</text>
-  <line class="leader" x1="520" y1="326" x2="621.44" y2="200.96"/>
+  <line class="leader" x1="520" y1="318" x2="621.44" y2="200.96"/>
   <circle class="leader-dot" cx="621.44" cy="200.96" r="2"/>
 </svg>

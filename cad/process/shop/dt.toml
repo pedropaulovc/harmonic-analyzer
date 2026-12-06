@@ -935,6 +935,12 @@ short = "jack"
 [tools.loctite-638]
 description = "LOCTITE 638 retaining compound"
 short = "LOCTITE 638"
+# --- MHA-DT-11 crankshaft (cad/process/dt_crankshaft/plan.toml) ---------------
+# The jack under the drive-pin jig's head in Setup 7 (inventory
+# fixtures.jack-screw-set-hhip-3900-0266, on hand).
+[tools.jack-screw-set-hhip-3900-0266]
+description = "HHIP 3900-0266 Little Giant style jack screw set, 2-1/4 to 3-3/8 in"
+short = "jack set"
 # Gray-iron drilling and reaming on the PM-30MV (material "gray-iron",
 # iron.toml): LittleMachineShop "Cutting Speeds" (read live 2026-12-01),
 # Drilling & Reaming, row Cast Iron: drilling 80-100 ft/min, reaming 50-65

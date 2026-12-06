@@ -15,6 +15,7 @@ import pytest
 import _cam_programs
 import _live_centre_tools as centre_tools
 import _process_plans
+import _shop_equipment
 import export_features
 
 STEM = "dt_crankshaft"
@@ -77,6 +78,25 @@ def test_the_plug_pair_is_the_drive_pin_band():
     low, high = shop["gauges"]["plug-gauges-0930-0935"]["range_mm"]
     assert low == pytest.approx(f["drive_pin_1"]["dia"][0], abs=1e-4)
     assert high == pytest.approx(f["drive_pin_1"]["dia"][1], abs=1e-4)
+
+
+def test_the_jack_under_the_jig_head_spans_its_gap_and_stands_by_the_holes():
+    p = _plan()["parameters"]
+    shop = _process_plans.load_shop()
+    fixtures = _shop_equipment.load()["fixtures"]
+    centre_over_slide = shop["machines"]["pm-1127vf-lb"]["swing_over_cross_slide_mm"] / 2 / IN
+    gap = centre_over_slide - p["bar_dia_in"] / 2
+    assert p["jig_jack_gap_in"] == pytest.approx(gap, abs=0.005)
+    low, high = fixtures["jack-screw-set-hhip-3900-0266"]["range_in"]
+    assert low <= gap <= high
+    # The hole stations past the jack: it, the 1/8 gap and the spigot.
+    reach = (
+        p["jig_jack_from_face_in"]
+        + p["parallel_thickness_mm"] / IN
+        + p["slug_seat_z_in"]
+        - p["slug_rear_z_in"]
+    )
+    assert reach < 1.0
 
 
 # The live centre of record (fixtures.live-centre-mt3) in F and in the slug's

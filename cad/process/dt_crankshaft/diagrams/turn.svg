@@ -20,7 +20,7 @@
   <rect class="part-kept" x="302.59" y="130" width="15.75" height="70"/>
   <rect class="part-kept" x="146.44" y="145.95" width="156.15" height="38.1"/>
   <path class="clamp" d="M690 165L714.25 151L750 151L747 158L750 165L747 172L750 179L714.25 179Z"/>
-  <path class="cutter" d="M650 211.74L680 223.74L680 321.74L672 318.74L664 321.74L656 321.74L656 235.74Z"/>
+  <path class="cutter" d="M650 211.74L680 223.74L680 278L672 275L664 278L656 278L656 235.74Z"/>
   <line class="arrow" x1="640" y1="265.8" x2="580" y2="265.8"/>
   <text class="label" x="330" y="300">AR tool, first pass Ø.920 ({{process.rough_doc_in:.3dot}} per side), from F toward the chuck;</text>
   <text class="label" x="330" y="316">rough to Ø{{process.rough_dia_in:.3dot}} to Z-{{process.stub_end_z_in:.2f}}, then the journals and the stub</text>
