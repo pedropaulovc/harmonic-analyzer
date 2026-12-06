@@ -197,7 +197,7 @@ machinist_exceptions:
     reason: "MHA-DT-00 rows 13 and 17, delegated ruling 2026-11-25 (Main), no precedent; owner review #2144 (D28). NOT necessary under rule 4. Row 13, MHA-DT-19: pinion_rig_layout TORQUE_SHAFT_BEARING_STACK keeps +0.0076 mm over its floor at ±.005. Row 17, MHA-DT-17: it feeds only dt_pinion_lift_rod_spec SCREW_STATION_TERMS, which has 0.580 mm spare. Kept under D28's margin rule and because opening them re-keys the frame (build_fr_harmonic_base reads pinion_rig_layout); the opening is follow-up #3605. Accepts these two settings only."
   - id: "DT-15"
     kind: "accept"
-    where: "sheet 15 setting table row 2 (steps 8S-8T): FRONT MHA-DT-02 INNER FACE, DRO Y, W + 8.612 TO W + 8.619"
+    where: "sheet 15 setting table row 2 (steps 8S-8T, re-read at 8W-8X): FRONT MHA-DT-02 INNER FACE, DRO Y, W + 8.612 TO W + 8.619"
     finding: "the .007 window is narrower than 'What the shop holds' for a face set on the DRO more than 6 in from its datum, ±.004 (.008)"
     reason: "MHA-DT-00 row 2, delegated ruling 2026-11-25 (Main), no precedent; owner review #2144 (D36; D3/D28, necessity N-01): at .008 (±.0045, 0.1143 mm) the channel axial budget margin falls 0.028 -> 0.014 mm and the cone tip bushing air 0.036 -> 0.022 mm (screw floats at the thread class minimum and MHA-DT-21's FootTapX at .XXX, owner ruling 2026-11-29 (Pedro)), both under D28's 0.03 mm line. Accepts this window only."
   - id: "U-MHA-DT-VN-61-no-lock"

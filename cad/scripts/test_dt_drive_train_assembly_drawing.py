@@ -777,10 +777,8 @@ def test_the_bank_datum_is_checked_and_closed_while_the_bank_is_open() -> None:
     both are read again against exactly those bands, and a failure goes back
     to 8S, the datum's first step, with the pedestal free to move."""
     steps = " ".join(drawing.BANK_STEPS.split())
-    mic = drawing.inch_text(bank_layout.MIC_RESIDUAL, 4)
-    assert mic == ".0005"
     check = (
-        f"8W. RE-MIC MHA-DT-26: IT READS W TO {mic}.",
+        "8W. RE-MIC MHA-DT-26: IT STILL READS W.",
         "8X. RE-FIND THE 8T FACE BY EDGE FINDER: ITS Y IS IN ROW 2.",
         "8Y. IF ONE IS OUT, UNCLAMP THE FRONT MHA-DT-02 AND REDO 8S-8Y.",
     )

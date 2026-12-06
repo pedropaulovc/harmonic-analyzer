@@ -1904,8 +1904,10 @@ BANK_STEPS = _note_text(
         # before anything goes on the mandrel, and a failure re-sets the
         # datum from 8S with the pedestal free (the "IF ONE IS OUT" form of
         # 20E-20F). The gears' own terms are kitted at 8A and 8G (re-kit
-        # through 8H-8K). One instrument a step (machinist review on #4166).
-        f"8W. RE-MIC MHA-DT-26: IT READS W TO {inch_text(bank.MIC_RESIDUAL, 4)}.",
+        # through 8H-8K). One instrument a step, and W re-read on the same
+        # micrometer with no printed limit finer than .XXX (machinist review
+        # on #4166; row 2's window is N-01's, re-read at 8X).
+        "8W. RE-MIC MHA-DT-26: IT STILL READS W.",
         "8X. RE-FIND THE 8T FACE BY EDGE FINDER: ITS Y IS IN ROW 2.",
         "8Y. IF ONE IS OUT, UNCLAMP THE FRONT MHA-DT-02 AND REDO 8S-8Y.",
         "9. FROM THE BACK, LOAD THE MICED MHA-DT-26, THEN GEARS 0 TO 19 CAM SIDE",
