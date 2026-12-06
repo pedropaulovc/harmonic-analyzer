@@ -1117,7 +1117,7 @@ speed_kind = "other"
 tool = "square"
 drilling = "none"
 sizing = "other"
-instruction = "Lay out tops down on four 1-2-3 blocks as the picture: R1 FRONT toward you, both rails' arrows (Setup 5) left; EAST left, its set boss outward, its hub toward R2; WEST right; CB's tongues in the slots; magnets at the corners. Each boss home in both its copes, its bottom {{process.fitup_boss_bottom_mm:in.4dot}} above the nearest rail's underside (caliper depth rod), its top {{process.fitup_boss_above_mm:in.3dot}} past the rail tops; log its B number's corner. CB slid along X to the reading below."
+instruction = "Lay out tops down on four 1-2-3 blocks as the picture: R1 FRONT toward you, both rails' arrows (Setup 5) left; EAST left, its set boss outward, its hub toward R2; WEST right; CB's tongues in the slots; magnets at the corners. Each boss seated in both its copes, its bottom {{process.fitup_boss_bottom_mm:in.4dot}} above the nearest rail's underside (caliper depth rod), its top {{process.fitup_boss_above_mm:in.3dot}} past the rail tops; log its B number's corner. CB slid along X to the reading below."
 inspection = "A .003 feeler enters no cope; bottoms ±.010. Calipers, D's EAST side to each EAST boss: 7.165 − half CB's width − the boss's radius, ±.005; CB's end gaps alike within .006 (feelers); hub's near edge 3.94 ±.03 from the front EAST bore (steel rule). Out: re-seat."
 gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }, { gauge = "calipers", band_mm = [147.066, 147.32] }, { gauge = "feeler-gauges", band_mm = [0.0381, 0.0762] }]
 
