@@ -12,6 +12,8 @@
   <rect class="part-removed" x="426.9" y="236.7" width="7.7" height="3.9"/>
   <line class="hidden" x1="430.7" y1="236.7" x2="430.7" y2="284.1"/>
   <text class="label" x="62.0" y="218.2">front face up; the seats at X ±7.76</text>
+  <text class="label" x="70.8" y="359.0">W end</text>
+  <text class="label" x="449.2" y="359.0" text-anchor="end">E end</text>
   <rect class="clamp" x="84.9" y="254.1" width="8.8" height="8.8"/>
   <rect class="clamp" x="426.3" y="254.1" width="8.8" height="8.8"/>
   <text class="label" x="62.0" y="506.4">tape under the flange face; behind each end bar an upright on its angle plate</text>
