@@ -141,14 +141,15 @@ centre_stickout_mm = 167.0
 # s<N>_collet_grip_mm is how much of Setup N's rod is in the 40 mm collet (all
 # 40 where the rod runs on through it), at least its 2/3, 27 mm
 # (cad/scripts/test_rod_collet_session.py). Setup 3 holds only end A's .60
-# (15.24 mm): the trial offcut goes in behind it as its filler slug,
-# s3_slug_mm long, so the collet closes on 27 mm or more of the rod's Ø.
+# (15.24 mm): the trial offcut goes in behind it as its filler slug and fills
+# the rest of the collet, s3_slug_mm (its 1.80 runs on into the holder), so the
+# collet closes on its whole length of the rod's Ø.
 collet_mm = 7
 s2_collet_grip_mm = 40.0
 s3_collet_grip_mm = 15.24
 s6_collet_grip_mm = 35.05
 s7_collet_grip_mm = 40.0
-s3_slug_mm = 45.72
+s3_slug_mm = 24.76
 # Op 190: the 1/16 P1 cutoff blade plunges at Z+.100 and Z+.050 first, then
 # at Z0 (end B's face) last, each down to a Ø.06 neck (each under one blade
 # width apart, no web): each plunge cuts on the chuck side of any neck already

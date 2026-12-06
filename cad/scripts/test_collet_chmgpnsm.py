@@ -59,8 +59,10 @@ def test_a_new_offcut_is_sawn_before_the_grip_falls_under_the_floor(stem: str) -
 def test_the_lever_threads_on_end_a_and_the_offcut_behind_it() -> None:
     p = parameters("mg_magnifying_lever")
     assert p["s3_collet_grip_mm"] == pytest.approx(0.60 * IN)
-    assert p["s3_slug_mm"] == pytest.approx(p["trial_offcut_in"] * IN)
-    assert p["s3_collet_grip_mm"] + p["s3_slug_mm"] >= FLOOR_MM
+    # The trial offcut fills the rest of the collet behind end A and is long
+    # enough to: s3_slug_mm is its part inside the collet.
+    assert p["s3_collet_grip_mm"] + p["s3_slug_mm"] == pytest.approx(COLLETS["length_mm"])
+    assert p["trial_offcut_in"] * IN >= p["s3_slug_mm"]
 
 
 
