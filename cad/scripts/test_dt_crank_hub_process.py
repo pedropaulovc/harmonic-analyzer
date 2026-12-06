@@ -166,3 +166,44 @@ def test_a_seeded_fault_in_the_program_is_caught(
     seeded = _seed(ctx, key, old, new)
     _post(seeded, tmp_path)
     assert {finding.check for finding in _findings(seeded, tmp_path)} >= {check}
+
+
+def _walk_regrip(slip_in: float) -> list[tuple[str, dict]]:
+    """State walk of Setup 2 (README "State walk for step order"): the hub
+    over a shim wrap with nothing behind it, so each tool fed from the
+    tailstock may push it ``slip_in`` back. Each printed op is acted in
+    order: the bore opened only after the length is faced; the seat and its
+    shoulder cut only once the bore is through and Z0 is touched again on
+    the front face after the last push, so they run true to the bore and
+    from the face as it stands. Return (op tool, state) per op."""
+    state = {"faced": False, "z0_true": False, "bore": False, "seat": False, "hub_back": 0.0}
+    trace = []
+    for op in PLAN["setups"][1]["operations"]:
+        tool = op.get("tool")
+        text, check = op.get("instruction", ""), op.get("inspection", "")
+        if tool == "ar" and "Face in light skims to Z0" in text:
+            state["faced"] = state["z0_true"] = True
+        elif tool in {"centre", "drill-30", "drill-l", "drill-5-16", "drill-3-8"}:
+            assert state["faced"] and not state["seat"], tool
+            state["hub_back"] += slip_in
+            state["z0_true"] = False
+            state["bore"] = state["bore"] or tool == "drill-3-8"
+            if "touched lightly on the front face" in check and "set DRO Z0 there" in check:
+                state["z0_true"] = True
+        elif tool == "ar" and text.startswith("Turn the seat"):
+            assert state["bore"] and state["z0_true"]
+            state["seat"] = True
+        elif tool == "sharp":
+            assert state["seat"] and "point on the front face, DRO Z0" in text
+        trace.append((tool, dict(state)))
+    return trace
+
+
+def test_the_seat_is_cut_after_the_push_from_the_face_as_it_stands() -> None:
+    """Tailstock thrust (standing page; owner ruling 2026-12-06): nothing
+    seats the hub, so Setup 2 drills the bore before the seat and touches
+    the front face again after it: whatever the drills' push did, the seat
+    is turned true to the bore and S back from the front face."""
+    for slip in (0.0, 0.003, 0.02):
+        _, end = _walk_regrip(slip)[-1]
+        assert end["seat"] and end["bore"], slip

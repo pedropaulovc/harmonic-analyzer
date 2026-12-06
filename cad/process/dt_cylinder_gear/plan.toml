@@ -12,9 +12,10 @@
 # Route:
 # - Setup 1, saw: twenty .34 slices.
 # - Setup 2, lathe chucking 1 (the slice's sawn rim in the 3-jaw): face the
-#   cam face (DRO Z0), turn the Ø1.92 boss .182 long to its shoulder (the web
-#   face), drill 23/64 and ream .3760 through, all in one chucking, so the
-#   web face is square to the bore.
+#   cam face (DRO Z0), open the bore in light hand-fed steps (centre, #30
+#   pilot, 23/64, ream .3760 through), touch the cam face again, then turn the
+#   Ø1.92 boss .182 long to its shoulder (the web face), all in one chucking,
+#   so the web face is square to the bore.
 # - Setup 3, lathe chucking 2 (on the boss, the web face on the jaw fronts):
 #   face the back face to each gear's running-sum aim (the part's process
 #   note); gears numbered 0-19 in envelopes, a tally card.
@@ -43,10 +44,24 @@
 #
 # Holds (traveler-guidelines T9, owner ruling 2026-11-28: rigidity gates):
 # - Setup 2: the Ø2.625 slice .09 in the jaws (.12 on a .37 slice), .25 out
-#   (.10 of its diameter); drill and reamer thrust push it back into the
-#   jaws. The web face is cut at Z-.182 out to the rim: with the cam face's
-#   clean-up (.02, plus the slice's taper, .010 at most by Op 10) the jaw
-#   fronts stand .038 or more behind it.
+#   (.10 of its diameter). The web face is cut at Z-.182 out to the rim: with
+#   the cam face's clean-up (.02, plus the slice's taper, .010 at most by Op
+#   10) the jaw fronts stand .038 or more behind it.
+# - Setup 2, tailstock thrust (the standing page's row, owner ruling
+#   2026-12-06): nothing seats the slice (its sawn back face stands in the
+#   jaws over the front step, whose length and ledge are not measured, #3754
+#   item 9; a plain disc has no shoulder to set on the jaw fronts), so route
+#   (c): the bore is opened in light hand-fed steps, a #30 pilot through
+#   before the 23/64 (so its chisel edge cuts air), then the reamer. The
+#   drills and the reamer run before the boss and the web face are cut, and
+#   the AR is touched on the cam face again after them: a push that moved
+#   the slice back, or cocked it, moves it before the web face is cut, which
+#   is then square to the bore whatever the push did; a slip over .020 would
+#   bring the jaws into the web face's cut (the .038 above), and scraps the
+#   slice. Moving the bore to Setup 3 (seated on the web face) was not taken:
+#   the bore would then run to the boss only within the 3-jaw's runout,
+#   which is not measured (#3754 item 2), against the boss's .015 clean-up
+#   for the cam.
 # - Setup 3: the Ø1.92 boss in the jaws its full .182, the web face on the
 #   jaw fronts; the back face stands .14 out (.07 of the rim's diameter).
 # - Setup 4: the arbor's Ø.61 grip in the 3-jaw at least .65 deep, its
@@ -117,7 +132,7 @@
 #   The block only stands as a height under a feeler leaf; nothing is held
 #   on it. It stays where it stands (a clean rag over it, beyond the cutter's
 #   reach in X) until the saw's Z is set, and both tools find it by its
-#   machine position (CNCjs MPos, taken with the probe in Op 210), which no
+#   machine position (CNCjs MPos, taken with the probe in Op 220), which no
 #   G54 change moves. It is lifted away before the saw runs.
 # - The notch goes through the last space cut (any space serves: the notch is
 #   the gear's only clock, and the cam is turned to it).
@@ -176,6 +191,12 @@ s1_grip_in = 0.09
 s1_out_in = 0.25
 s1_out_mm = 6.35
 face_allowance_in = 0.02
+# The slice's taper at Op 10 (.010 at most) and the most the drills' push may
+# move it back before the boss: the jaw fronts stand s1_out - face_allowance
+# - boss_length - .010 = .038 behind the web face's cut, so a slip of
+# .020 still leaves .018 (test_dt_cylinder_gear_process.py walks it).
+slice_taper_max_in = 0.01
+slip_max_in = 0.02
 # The boss holds the finished cam with .015 to clean up: the cam reaches
 # .3422 + .6025 = .9447 from the bore's axis at most; Ø1.92 is .96.
 boss_dia_in = 1.92
@@ -243,7 +264,7 @@ axis_agree_in = 0.0005
 # stands beyond the gang toward the tailstock, X4.06 to 5.44: the cutter's
 # disc reaches X3.78 at most (X2.90 + .875), so the block stays clear of it
 # at the index position, where the disc does reach over the block's Y; the
-# tailstock's body (2.00 across at its point, Op 160) is 1.8 from it in Y.
+# tailstock's body (2.00 across at its point, Op 170) is 1.8 from it in Y.
 block_in = 4.0
 block_mid_y_in = -3.0
 block_x_in = 4.75
@@ -271,7 +292,7 @@ cutter_rpm = 323
 cutter_feed_in_min = 3.23
 plunge_feed_in_min = 1.0
 cutter_dia_in = 1.75
-# The cutter's O.D. as read at Op 220: the record's 1-3/4 OD within .02, so
+# The cutter's O.D. as read at Op 230: the record's 1-3/4 OD within .02, so
 # its rim lands within .01 of where the console moves (the .21 approach off
 # the tips, the in-air entry, the teeth over the block) place it.
 cutter_dia_min_in = 1.73
@@ -386,6 +407,11 @@ ref = "lathe-ar-tcgt-hal"
 id = "centre"
 name = "No. 3 centre drill"
 ref = "centre-drills-carbide-60"
+
+[[tools]]
+id = "pilot"
+name = "#30 drill"
+ref = "riser-drill-30"
 
 [[tools]]
 id = "drill"
@@ -553,14 +579,14 @@ gauge_checks = "other"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Chucking 1: cam face, boss and web face, bore"
+title = "Chucking 1: cam face, bore, boss and web face"
 uses = ["mandrel"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the slice's sawn rim, {{process.s1_grip_in:.2dot}} in the jaws and {{process.s1_out_in:.2dot}} out of the jaw fronts (rule), square by eye; jaws tight."
-datum = "Z0 (carriage DRO) the out face, faced in the first op: the cam face. The boss, its shoulder (the web face) and the bore are cut from it in this one chucking, so the web face is square to the bore."
-diagram = { file = "diagrams/chuck1.svg", alt = "To scale: the slice in the 3-jaw {{process.s1_out_in:.2dot}} in out; faced, the Ø1.92 boss turned .182 long to the web face, the bore drilled and reamed through." }
+holding = "3-jaw on the slice's sawn rim, {{process.s1_grip_in:.2dot}} in the jaws and {{process.s1_out_in:.2dot}} out of the jaw fronts (rule), square by eye; jaws tight. Nothing seats it: the bore is opened in light hand-fed steps before the boss and web face are cut, and the cam face is touched again after it (Op 80)."
+datum = "Z0 (carriage DRO) the out face, faced in the first op: the cam face. The bore is cut first, then the boss and its shoulder (the web face) from Z0, in this one chucking, so the web face is square to the bore."
+diagram = { file = "diagrams/chuck1.svg", alt = "To scale: the slice in the 3-jaw {{process.s1_out_in:.2dot}} in out; faced, the bore drilled and reamed through, then the Ø1.92 boss turned .182 long to the web face." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.slice_dia_mm}}", stock_diameter_mm = "{{process.slice_dia_mm}}", stickout_mm = "{{process.s1_out_mm}}", minimum_diameter_mm = "{{cad.bore_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -577,20 +603,6 @@ cut_diameter_mm = "{{process.slice_dia_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
-tool = "ar"
-drilling = "none"
-sizing = "other"
-instruction = "Turn the boss from Z0 to Z-{{process.boss_length_in:.3dot}} to Ø{{process.boss_dia_in:.2dot}} ±.01, in passes of .030 a side; face its shoulder at Z-{{process.boss_length_in:.3dot}} from the boss out to the rim: the web face. The tool's point stays inside the slice's rim, clear of the jaws."
-diagram = { file = "diagrams/boss.svg", alt = "To scale: the AR tool facing the web face at Z-.1820 from the Ø1.92 boss out to the rim; the jaws .02 behind it, outside the rim." }
-settings = "lathe-ar-c360"
-power_feed = "longitudinal"
-cut_diameter_mm = "{{process.slice_dia_mm}}"
-inspection = "In-process target (the drawing's (.182) is REF): calipers' depth rod, cam face to web face, at three places: {{process.boss_length_min_in:.3dot}}–{{process.boss_length_max_in:.3dot}}. Short: face the web face again. Long: carry on; Setup 3's rim check decides."
-gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.boss_length_min_mm}}", "{{process.boss_length_max_mm}}"] }]
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
@@ -601,12 +613,26 @@ cut_diameter_mm = 2.778
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
+tool = "pilot"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Feed the #30 drill in until it starts to cut in the spot and zero the tailstock quill scale there. Drill until the scale reads {{process.drill_depth_in:.2dot}} in light pecks, backing fully out every .13: its full diameter runs out of the back face. The 23/64's pilot."
+diagram = { file = "diagrams/pilot.svg", alt = "To scale, the upper half: the faced slice in the 3-jaw by its rim; the #30 pilot from the tailstock through it, its full diameter past the back face." }
+settings = "dt-lathe-drill-30-c360"
+cut_diameter_mm = 3.2639
+hole_depth_mm = "{{process.drill_depth_mm}}"
+peck = { step_mm = 3.2639, retract = "full" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
 tool = "drill"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Feed the 23/64 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{process.drill_depth_in:.2dot}}: its full diameter runs out of the back face into the chuck's bore."
-diagram = { file = "diagrams/drill.svg", alt = "To scale, the upper half: the slice in the 3-jaw by its rim; the 23/64 drill from the tailstock through it, its full diameter past the back face." }
+instruction = "Feed the 23/64 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{process.drill_depth_in:.2dot}}, light pressure: its full diameter runs out of the back face into the chuck's bore."
+diagram = { file = "diagrams/drill.svg", alt = "To scale, the upper half: the faced slice in the 3-jaw by its rim; the 23/64 drill from the tailstock through it, its full diameter past the back face." }
 settings = "lathe-drill-23-64-c360"
+feed = "tailstock quill by hand, light; back out to clear chips every 1/4 in"
 cut_diameter_mm = 9.128
 hole_depth_mm = "{{process.drill_depth_mm}}"
 peck = "none"
@@ -618,7 +644,7 @@ tool = "reamer"
 drilling = "none"
 sizing = "other"
 instruction = "Ream .3760 from the tailstock: feed the reamer slowly through until the quill scale, zeroed with its lead chamfer in the mouth, reads {{process.drill_depth_in:.2dot}}; withdraw it turning. The bore's size is the reamer's."
-diagram = { file = "diagrams/ream.svg", alt = "To scale: the .3760 reamer through the slice from the cam face, out of its back into the chuck's bore." }
+diagram = { file = "diagrams/ream.svg", alt = "To scale: the .3760 reamer through the faced slice from the cam face, out of its back into the chuck's bore." }
 settings = "lathe-ream-0376-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 inspection = "Spindle stopped: the 3/8 setting mandrel enters from the cam face by hand and turns with no shake (the drawing's MHA-DT-13 ENTERS, NO SHAKE); the bore bright, no chatter or drill marks. Not: scrap; saw another slice."
@@ -631,6 +657,20 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: break the bore's edge at the cam face with the deburring set's countersink, a turn by hand (the title block's edge break, .010 MAX)."
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Spindle running, touch the AR lightly on the cam face and read the DRO Z (the drills' push may have moved the slice back); set Z0 there. Turn the boss from Z0 to Z-{{process.boss_length_in:.3dot}} to Ø{{process.boss_dia_in:.2dot}} ±.01, in passes of .030 a side; face its shoulder at Z-{{process.boss_length_in:.3dot}} from the boss out to the rim: the web face. The tool's point stays inside the slice's rim, clear of the jaws."
+diagram = { file = "diagrams/boss.svg", alt = "To scale: the bore reamed; the AR tool facing the web face at Z-.1820 from the Ø1.92 boss out to the rim; the jaws .02 behind it, outside the rim." }
+settings = "lathe-ar-c360"
+power_feed = "longitudinal"
+cut_diameter_mm = "{{process.slice_dia_mm}}"
+inspection = "Cam face touch .000 to −{{process.slip_max_in:.3dot}}, else scrap (the jaws would meet the tool). Cam face to web face, calipers' depth rod at three places: {{process.boss_length_min_in:.3dot}}–{{process.boss_length_max_in:.3dot}}, an in-process target (the drawing's (.182) is REF). Short: face the web face again; long: Setup 3's rim check decides."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.boss_length_min_mm}}", "{{process.boss_length_max_mm}}"] }]
 
 [[setups]]
 machine_kind = "lathe"
@@ -961,7 +1001,7 @@ diagram = { file = "diagrams/camfinish.svg", alt = "To scale, the operator's hal
 settings = "dt-lathe-sharp-nose-c360-slow"
 feed = "carriage handwheel along, cross-slide handwheel out of the corner, light"
 cut_diameter_mm = "{{cad.cam_dia_mm}}"
-inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps and skim. Under: scrap the gear; its replacement as in Op 360. Gears 0 and 10 (the first of each load): through Setup 8 now; the next gear only when they pass."
+inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps and skim. Under: scrap the gear; its replacement as in Op 370. Gears 0 and 10 (the first of each load): through Setup 8 now; the next gear only when they pass."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_dia_band_mm}}" }]
 
 [[setups]]
@@ -981,7 +1021,7 @@ speed_kind = "other"
 tool = "dial"
 drilling = "none"
 sizing = "other"
-instruction = "Before the first gear: the mandrel's top {{process.mandrel_top_min_in:.2dot}} or over the plate on the height gauge, as in Op 370. Throw: gears 0 and 10 as Op 390 finishes each, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
+instruction = "Before the first gear: the mandrel's top {{process.mandrel_top_min_in:.2dot}} or over the plate on the height gauge, as in Op 380. Throw: gears 0 and 10 as Op 400 finishes each, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
 inspection = "Swing {{process.throw_swing_min_in:.4dot}}–{{process.throw_swing_max_in:.4dot}}: twice the throw's {{cad.cam_throw_min_in:.4dot}}–{{cad.cam_throw_max_in:.4dot}}. Out: the gear is scrap; set the fixture again by the sheet's steps 16–22 before the next."
 gauge_checks = "other"
 
@@ -990,7 +1030,7 @@ speed_kind = "other"
 tool = "phase-pin"
 drilling = "none"
 sizing = "other"
-instruction = "Phase: gears 0 and 10 as Op 390 finishes each. Height gauge on the surface plate, the scriber from above: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top: the drop is `<mandrel top − {{process.axis_below_mandrel_in:.4dot}} − cam top + Dc/2>` (the axis less the cam's centre)."
+instruction = "Phase: gears 0 and 10 as Op 400 finishes each. Height gauge on the surface plate, the scriber from above: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top: the drop is `<mandrel top − {{process.axis_below_mandrel_in:.4dot}} − cam top + Dc/2>` (the axis less the cam's centre)."
 inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (the sheet's steps 9–12) before the next."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.phase_drop_min_mm}}", "{{process.phase_drop_max_mm}}"] }]
 
@@ -1010,7 +1050,7 @@ instruction = "Polish the cosmetic faces (the back face, the web face and the ca
 
 [[setups.operations]]
 instruction = "Final check, each gear: mike it over the cam (cam face to back face) and across the rim; write the final thickness on the tally card."
-inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}; rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}}. Out: scrap the gear; its replacement as in Op 360."
+inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}; rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}}. Out: scrap the gear; its replacement as in Op 370."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_face_thickness_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.web_face_width_band_mm}}" }]
 
 [[setups.operations]]

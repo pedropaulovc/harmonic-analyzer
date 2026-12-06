@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above (the cross-slide at the bottom), a section through the axis, to scale at 200 px/in: the hub turned round, its barrel Ø.88 .40 in the jaws from the rear face (process.regrip_grip_in), the relief end inward, the parted end out; Z0 the front face, faced to 1.097 from the rear face (process.length_target_in). The 3-jaw's body and jaws are schematic (their sizes are not on record). The brass shim wrap's thickness is not on record: drawn 2 px; nothing seats the hub axially. The seat turned to the arm (drawn Ø.76, cad.seat_dia_ref_in, S = .3075). The 5/16 drill (shop block-drill-5-16, Ø7.9375 mm, 62.5 px): the quill zeroed with its lips on the L hole's edge (Op 140, Ø.290) and run 1.26, so its full diameter stands 1.253 from Z0, 0.156 past the rear face, its point 1.347: it breaks out inside the jaws. It runs on to a break line (its length is not on record). The chuck is drawn open behind the hub (its through-bore, schematic: about 1.66 on a 6 in 3-jaw, drawn .80), so the drill's point breaks out into air. -->
+  <!-- Hand picture, from above (the cross-slide at the bottom), a section through the axis, to scale at 200 px/in: the hub turned round, its barrel Ø.88 .40 in the jaws from the rear face (process.regrip_grip_in), the relief end inward, the parted end out; Z0 the front face, faced to 1.097 from the rear face (process.length_target_in). The 3-jaw's body and jaws are schematic (their sizes are not on record). The brass shim wrap's thickness is not on record: drawn 2 px; nothing seats the hub axially. The seat is turned after the bore (Op 140): the barrel still runs to the front face. The 5/16 drill (shop block-drill-5-16, Ø7.9375 mm, 62.5 px): the quill zeroed with its lips on the L hole's edge (Op 110, Ø.290) and run 1.26, so its full diameter stands 1.253 from Z0, 0.156 past the rear face, its point 1.347: it breaks out inside the jaws. It runs on to a break line (its length is not on record). The chuck is drawn open behind the hub (its through-bore, schematic: about 1.66 on a 6 in 3-jaw, drawn .80), so the drill's point breaks out into air. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 150: the 5/16 drill opens the L hole, 1.26 on the quill (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 120: the 5/16 drill opens the L hole, 1.26 on the quill (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="240.6" y="64" width="56" height="56"/>
   <rect class="fixture-vise" x="240.6" y="280" width="56" height="56"/>
   <rect class="part-kept" x="300.6" y="135" width="32" height="130"/>
-  <rect class="part-kept" x="332.6" y="112" width="125.9" height="176"/>
-  <rect class="part-kept" x="458.5" y="124" width="61.5" height="152"/>
+  <rect class="part-kept" x="332.6" y="112" width="187.4" height="176"/>
   <rect class="clamp" x="296.6" y="76" width="84" height="34"/>
   <rect class="clamp" x="296.6" y="290" width="84" height="34"/>
   <rect class="fixture-support" x="330.6" y="110" width="50" height="180"/>
@@ -23,7 +22,4 @@
   <text class="label" x="420" y="392">the rear face inside the jaws</text>
   <line class="leader" x1="418" y1="346" x2="460" y2="231.25"/>
   <circle class="leader-dot" cx="460" cy="231.25" r="2"/>
-  <text class="label" x="30" y="44">seat turned until the arm slides on, back to the shoulder at Z−S</text>
-  <line class="leader" x1="200" y1="48" x2="490" y2="124"/>
-  <circle class="leader-dot" cx="490" cy="124" r="2"/>
 </svg>

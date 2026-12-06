@@ -319,3 +319,59 @@ def test_the_gear_hanging_in_the_v_blocks_clears_the_plate() -> None:
     tips_r = max(TIPS["dia"]) / IN / 2
     assert P["mandrel_top_min_in"] - P["axis_below_mandrel_in"] - tips_r >= 0.03
     assert P["mandrel_top_min_mm"] == pytest.approx(P["mandrel_top_min_in"] * IN, abs=1e-6)
+
+
+def _walk_chucking_1(slip_in: float) -> list[tuple[str, dict]]:
+    """State walk of Setup 2 (README "State walk for step order"): the slice
+    on its sawn rim with nothing behind it, so every tool fed from the
+    tailstock may push it ``slip_in`` back into the jaws. Act each printed op
+    in order on the state and check its preconditions: the bore opened only
+    after the cam face is faced (Z0); the boss and web face cut from a Z0
+    touched again after the last push, and only once the bore is reamed (so
+    the web face is cut square to the bore whatever the push did); a slip past
+    the printed limit scraps the slice before the web face's cut can reach
+    the jaws. Return (op tool, state) per op acted."""
+    ops = PLAN["setups"][1]["operations"]
+    state = {"faced": False, "slice_back": 0.0, "z0_true": False, "bore": False, "web_face": False, "scrap": False}
+    trace = []
+    for op in ops:
+        tool, text = op.get("tool"), op.get("instruction", "")
+        if tool in {"centre", "pilot", "drill", "reamer"}:
+            assert state["faced"] and not state["web_face"], tool
+            if state["z0_true"]:
+                state["slice_back"] += slip_in
+            state["z0_true"] = False
+            state["bore"] = state["bore"] or tool == "reamer"
+        elif tool == "ar" and text.startswith("Face the out face"):
+            state["faced"] = state["z0_true"] = True
+        elif tool == "ar" and "the web face" in text:
+            assert state["bore"]
+            assert "touch the AR lightly on the cam face" in text and "set Z0 there" in text
+            if state["slice_back"] > P["slip_max_in"]:
+                assert "−{{process.slip_max_in:.3dot}}" in op["inspection"]
+                state["scrap"] = True
+                trace.append((tool, dict(state)))
+                break
+            state["z0_true"] = True
+            state["web_face"] = True
+        trace.append((tool, dict(state)))
+    return trace
+
+
+def test_chucking_1_cuts_the_web_face_after_the_push() -> None:
+    """Tailstock thrust (standing page; owner ruling 2026-12-06): Setup 2 opens
+    the bore before the web face and touches the cam face again, so a push
+    that slid the slice back is taken up before the web face is cut. Within
+    the limit the walk ends with the web face cut from a true Z0; past it the
+    slice is scrapped, and the limit leaves the jaw fronts clear of the web
+    face's cut."""
+    for slip in (0.0, 0.005, P["slip_max_in"]):
+        _, end = _walk_chucking_1(slip)[-1]
+        assert end["web_face"] and end["z0_true"] and not end["scrap"], slip
+    _, end = _walk_chucking_1(P["slip_max_in"] + 0.005)[-1]
+    assert end["scrap"] and not end["web_face"]
+    jaw_room = P["s1_out_in"] - P["face_allowance_in"] - P["boss_length_in"] - P["slice_taper_max_in"]
+    assert jaw_room - P["slip_max_in"] >= 0.015
+    # The pilot is light: the 23/64 opens a hole its chisel edge spans.
+    pilot = next(op for op in PLAN["setups"][1]["operations"] if op.get("tool") == "pilot")
+    assert pilot["cut_diameter_mm"] / IN > 0.18 * (23 / 64)
