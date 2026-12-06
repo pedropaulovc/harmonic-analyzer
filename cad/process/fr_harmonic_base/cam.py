@@ -74,7 +74,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the hand tools, the collets and taps are not).
-CAM_TOOLS = ("em-3-8", "spot", "drill-43", "drill-7", "chamfer", "spotface-em", "stub-5", "drill-21", "tap-guide")
+CAM_TOOLS = ("em-3-8", "spot", "drill-43", "drill-7", "chamfer", "spotface-em", "stub-4", "drill-21", "tap-guide")
 IN = 25.4
 # ANSI #2 combined drill and countersink, 60° included (catalogue sizes).
 CENTRE_DRILL = {"body_mm": 3 / 16 * IN, "pilot_mm": 5 / 64 * IN, "pilot_length_mm": 5 / 64 * IN, "point_deg": 60.0}
@@ -766,7 +766,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     for cx, cy in centres:
         stub.drill(cx, cy, 0.0, -p["stub_depth_mm"], None)
     xstock = ((-flange[0], flange[0]), (-deck_top, 0.0), (-(2 * pad_face), 0.0))
-    jobs.append({**drill_job("stub", "stub-5", "#5 clearance", stub.lines, p["stub_feed_mm"]), "stock": xstock})
+    jobs.append({**drill_job("stub", "stub-4", "#4 clearance", stub.lines, p["stub_feed_mm"]), "stock": xstock})
     t21 = Path(CLAMP_RISE_MM / 3, 0.0)
     cross_tip = -p["cross_tip_mm"]
     for cx, cy in centres:
@@ -782,7 +782,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     t21.up()
     jobs.append({**drill_job("tap_drill", "drill-21", "#21 tap drills", t21.lines, p["drill_21_feed_mm"]), "stock": xstock})
     name = "fr-harmonic-base-14-cross"
-    standard(name, 0.0, ["spotface-em", "stub-5", "drill-21"], [[sf_rpm], [rpm_of["stub-5"]], [rpm_of["drill-21"]]], cross_tip)
+    standard(name, 0.0, ["spotface-em", "stub-4", "drill-21"], [[sf_rpm], [rpm_of["stub-4"]], [rpm_of["drill-21"]]], cross_tip)
     expect += [
         [f"{name}@0", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-sf_depth)}],
         [f"{name}@1", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-p["stub_depth_mm"])}],

@@ -86,18 +86,19 @@ thickness_in = 0.014
 bore_in = 1.0
 teeth = 72
 
-# The near-wall Ø.206 #10 close clearance on the same paths: a jobber #5 from
-# the owned 115-piece index stands too proud in the chuck with the base on
-# edge; the screw-machine length does not.
+# The near-wall Ø.206 #10 close clearance (.206-.210) on the same paths: a #4
+# (.209) drills inside the band (Main 2026-12-06, Q73 (a)); a jobber stands
+# too proud in the chuck with the base on edge, the short length does not.
 [tools.frame-clearance-stub-drill]
-name = "TTC 01-071-005, #5 (.2055 in) HSS screw-machine length drill, 118 deg, 2-3/8 in OAL"
+name = "Chicago-Latrobe #4 (.209 in) HSS black-oxide short-length (screw-machine) drill, 135 deg split point, 2-3/8 in OAL, .93 in max drilling depth (McMaster 2896A514)"
 kind = "drill"
-make = "TTC"
-sku = "01-071-005"
-source = "https://www.travers.com/product/ttc-production-01-071-005-screw-machine-length-stub-drill-01-071-005"
-purchase = "Travers 01-071-005, $2.40 each, 61 in stock (listing read live 2026-11-12)"
+make = "Chicago-Latrobe"
+sku = "2896A514"
+source = "https://www.mcmaster.com/2896A514/"
+purchase = "McMaster 2896A514, $3.92 each (1-11), $3.33 each (12 or more) (product page read live 2026-12-06)"
 status = "to_order"
-note = "Not owned: to buy. MHA-FR-01 and MHA-FR-02 4X Ø.206 DRILL TO SOCKET, part on edge."
+note = "Not owned: to buy. MHA-FR-01 and MHA-FR-02 4X Ø.206 DRILL TO SOCKET (.206-.210), drilled to size with the part on edge."
+cite = ["McMaster 2896A514 product page, read live 2026-12-06 (https://www.mcmaster.com/2896A514/): \"Length Class Short\", \"Drill Bit Size 4 Ga.\", \"Decimal Size Equivalent 0.209\\\"\", \"Overall Length 2 3/8\\\"\", \"Maximum Drilling Depth 0.93\\\"\", \"Shank Size 0.209\\\" Type Round\", \"Drill Bit Point Type Split\", \"Point Angle 135°\", \"Manufacturer Chicago-Latrobe\", \"Specifications Met ASME B94.11M\"", "Size series in the same McMaster short-length black-oxide table (read 2026-12-06): 2896A515 5 Ga. 0.2055\", 2896A514 4 Ga. 0.209\", 2896A513 3 Ga. 0.213\", each 2 3/8\" overall"]
 
 # The 1/2 in end mill that reaches through TL-32's .96 lug notch (its plan
 # under cad/process/). Owner, 2026-11-13: owned, with at least 1.00 in of flute.

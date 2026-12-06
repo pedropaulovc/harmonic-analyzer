@@ -56,9 +56,9 @@ feed_unit = "in/min"
 [tools.drill-8]  # Drills #8
 description = "#8 (.1990 in) drill, 115-piece index"
 diameter_mm = 5.0546
-[tools.frame-clearance-stub-drill]  # G-drill-5-stub; Drills #5
-description = "#5 (.2055) screw-machine-length drill"
-diameter_mm = 5.2197
+[tools.frame-clearance-stub-drill]  # G-drill-4-stub; Drills #4
+description = "#4 (.209) short-length (screw-machine) drill"
+diameter_mm = 5.3086
 [tools.drill-33-64]  # G-drill-33-64; Drills 33/64
 description = "33/64 drill, 1/2 in reduced shank"
 diameter_mm = 13.096875
