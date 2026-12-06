@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from math import isfinite
 from pathlib import Path
@@ -179,8 +180,8 @@ def insert_hole_table(
     plus ``datum_point`` to reattach ``IDatumOrigin`` to a view-owned
     theoretical corner. Anchors top-left at ``anchor_xy``, validates headers and
     locations (in ``unit`` with optional ``location_places``), supports
-    distinct ``starting_hole_tag`` families per table, and prints each SIZE
-    cell's drill diameter at the drawing's hole-dimension precision (#4163).
+    distinct ``starting_hole_tag`` families per table, and writes the SIZE
+    column's diameters and depths at the drawing's hole precision (#4163).
     """
     draw = adapter.currentModel
     ddoc = _early_bound(
@@ -238,7 +239,7 @@ def insert_hole_table(
             raise RuntimeError(
                 f"failed to select {label} hole-table edge at sheet ({x:g}, {y:g})"
             )
-    hole_diameters_mm = _selected_hole_diameters_mm(draw, label=label)
+    hole_geometry = _selected_hole_geometry(draw, label=label)
     table = view.InsertHoleTable3(
         False,
         anchor_xy[0],
@@ -331,82 +332,132 @@ def insert_hole_table(
         _check_hole_table_locations(
             contents, expected_locations_mm, label=label, unit=unit
         )
-    _write_full_precision_sizes(
-        draw, table, hole_diameters_mm, unit=unit, label=label
-    )
+    _replace_size_column(draw, table, hole_geometry, unit=unit, label=label)
     _telemetry.success(f"native hole table inserted: {rows - 1} holes, header={header}")
     return table
 
 
-# SOLIDWORKS 2027 (sldworks 35.0) formats a hole table's SIZE cell at a
+# SOLIDWORKS 2027 (sldworks 35.0) formats a hole table's SIZE cells at a
 # precision it resolves lazily per Hole Wizard feature: reads of the same cell
-# flip between the document's hole-dimension precision (.089) and 2 places
-# (.09) from one rebuild to the next, and the exported PDF prints 2 places
-# whatever the reads say. 2026 printed the document precision. Under the title
-# block's DRILLED HOLES +.004/-0 a printed .09 excludes the .089 tap drill, so
-# the drill diameter is written from the selected hole edge instead (#4163).
-_SIZE_DIAMETER = re.compile(r"(<MOD-DIAM>\s*)(\d*\.(\d+))")
+# flip between the document's hole-dimension precision (.089, Ø1.004 ↧ .880)
+# and 2 places (.09, Ø1.00 ↧ .88) from one rebuild to the next, and the
+# exported PDF prints 2 places whatever the reads say. 2026 printed the
+# document precision. No document, dual or location precision changes it, and
+# the native cells refuse SetText2. Under the title block's DRILLED HOLES
+# +.004/-0 a printed .09 excludes the .089 tap drill, so the native SIZE column
+# is replaced by a written one whose diameters and depths come from the
+# selected hole edges' geometry (#4163).
+_SIZE_VALUE = re.compile(r"(<MOD-DIAM>|<HOLE-DEPTH>)(\s*)(\d*\.(\d+))")
 _SIZE_COLUMN = 3  # TAG, X LOC, Y LOC, SIZE
+_SIZE_HEADING = "SIZE"
+_INSERT_COLUMN_AFTER = 3  # swTableItemInsertPosition_After
+_INSERT_COLUMN_DEFAULT_WIDTH = 0  # swInsertColumn_DefaultWidth
+_TABLE_SIZE_CAN_CHANGE = 0  # swTableRowColChange_TableSizeCanChange
 
 
-def _selected_hole_diameters_mm(draw: Any, *, label: str) -> tuple[float, ...]:
-    """Diameters of the hole edges selected (mark 2) for ``InsertHoleTable3``."""
+@dataclass(frozen=True)
+class HoleGeometry:
+    """Selected hole edges' diameters and their cylinders' lengths, in mm."""
+
+    diameters_mm: tuple[float, ...]
+    depths_mm: tuple[float, ...]
+
+
+def _cylinder_length_mm(face: Any, radius_m: float) -> float | None:
+    """Axial length of ``face`` when it is a cylinder of ``radius_m``."""
+    surface = _early_bound(face.GetSurface(), "ISurface")
+    if not surface.IsCylinder():
+        return None
+    # CylinderParams = (origin xyz, axis xyz, radius) in metres.
+    params = tuple(float(value) for value in surface.CylinderParams)
+    if abs(params[6] - radius_m) > 1e-9:
+        return None
+    axis = params[3:6]
+    stations = []
+    for bounding in face.GetEdges() or ():
+        curve = _early_bound(_early_bound(bounding, "IEdge").GetCurve(), "ICurve")
+        if curve.IsCircle():
+            centre = tuple(curve.CircleParams)[:3]
+            stations.append(sum(float(c) * a for c, a in zip(centre, axis, strict=True)))
+    if len(stations) < 2:
+        return None
+    return 1000.0 * (max(stations) - min(stations))
+
+
+def _selected_hole_geometry(draw: Any, *, label: str) -> HoleGeometry:
+    """Geometry of the hole edges selected (mark 2) for ``InsertHoleTable3``."""
     selection_manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
     diameters = []
+    depths = []
     for index in range(1, int(selection_manager.GetSelectedObjectCount2(2)) + 1):
         edge = _early_bound(selection_manager.GetSelectedObject6(index, 2), "IEdge")
         curve = _early_bound(edge.GetCurve(), "ICurve")
         if not curve.IsCircle():
             raise RuntimeError(f"{label} hole-table edge {index} is not a circle")
         # CircleParams = (centre xyz, axis xyz, radius) in metres.
-        diameters.append(2000.0 * float(tuple(curve.CircleParams)[6]))
+        radius = float(tuple(curve.CircleParams)[6])
+        diameters.append(2000.0 * radius)
+        for face in edge.GetTwoAdjacentFaces2() or ():
+            if face is not None:
+                length = _cylinder_length_mm(_early_bound(face, "IFace2"), radius)
+                if length is not None:
+                    depths.append(length)
     if not diameters:
         raise RuntimeError(f"{label} hole table has no selected hole edges")
-    return tuple(diameters)
+    return HoleGeometry(tuple(diameters), tuple(depths))
 
 
 def full_precision_size(
-    cell: str, diameters_mm: Sequence[float], *, unit: str, places: int
+    cell: str, geometry: HoleGeometry, *, unit: str, places: int
 ) -> str:
-    """``cell`` with its drill diameter printed at ``places`` decimals.
+    """``cell`` with its diameters and depths printed at ``places`` decimals.
 
-    The diameter is the one of ``diameters_mm`` the printed value rounds from;
-    none or several distinct ones at ``places`` is an error, never a guess.
+    Each value is the one of ``geometry``'s diameters (after ``<MOD-DIAM>``)
+    or depths (after ``<HOLE-DEPTH>``) the printed value rounds from; none or
+    several distinct ones at ``places`` is an error, never a guess.
     """
-    match = _SIZE_DIAMETER.search(cell)
-    if match is None:
-        raise ValueError(f"hole-table SIZE cell has no drill diameter: {cell!r}")
-    printed = float(match.group(2))
-    half_step = 0.5 * 10.0 ** -len(match.group(3))
     scale = LENGTH_UNITS[unit]
     step = Decimal(1).scaleb(-places)
-    # Half-up, as SOLIDWORKS prints (5/16 in = .3125 prints .313); the 1e-9
-    # rounding first absorbs float noise in the edge radius and the inch scale.
-    candidates = {
-        str(Decimal(str(round(diameter / scale, 9))).quantize(step, ROUND_HALF_UP))
-        for diameter in diameters_mm
-        if abs(diameter / scale - printed) <= half_step + 1e-9
-    }
-    if len(candidates) != 1:
-        raise ValueError(
-            f"hole-table SIZE {match.group(2)!r} matches hole diameters "
-            f"{sorted(candidates)!r} at {places} places ({unit})"
-        )
-    (text,) = candidates
-    if match.group(2).startswith("."):
-        text = text.removeprefix("0")
-    return cell[: match.start(2)] + text + cell[match.end(2) :]
+
+    def exact(match: re.Match[str]) -> str:
+        symbol, gap, printed, decimals = match.groups()
+        values = geometry.diameters_mm if symbol == "<MOD-DIAM>" else geometry.depths_mm
+        half_step = 0.5 * 10.0 ** -len(decimals)
+        # Half-up, as SOLIDWORKS prints (5/16 in = .3125 prints .313); the
+        # 1e-9 rounding first absorbs float noise in the geometry and scale.
+        candidates = {
+            str(Decimal(str(round(value / scale, 9))).quantize(step, ROUND_HALF_UP))
+            for value in values
+            if abs(value / scale - float(printed)) <= half_step + 1e-9
+        }
+        if len(candidates) != 1:
+            raise ValueError(
+                f"hole-table SIZE {symbol}{printed} in {cell!r} matches "
+                f"{sorted(candidates)!r} at {places} places ({unit})"
+            )
+        (text,) = candidates
+        if printed.startswith("."):
+            text = text.removeprefix("0")
+        return f"{symbol}{gap}{text}"
+
+    if "<MOD-DIAM>" not in cell:
+        raise ValueError(f"hole-table SIZE cell has no drill diameter: {cell!r}")
+    return _SIZE_VALUE.sub(exact, cell)
 
 
-def _write_full_precision_sizes(
+def _replace_size_column(
     draw: Any,
     table: Any,
-    diameters_mm: Sequence[float],
+    geometry: HoleGeometry,
     *,
     unit: str,
     label: str,
 ) -> None:
-    """Pin every SIZE cell's drill diameter to the hole-dimension precision."""
+    """Swap the native SIZE column for one written at the hole precision.
+
+    Same title, width and cell merges as the native column; only the printed
+    diameters and depths change.
+    """
     extension = _early_bound(draw.Extension, "IModelDocExtension")
     places = int(
         extension.GetUserPreferenceInteger(
@@ -414,21 +465,77 @@ def _write_full_precision_sizes(
             _sw_type_info.constant("swDetailingHoleDimension"),
         )
     )
-    written = []
-    for row in range(1, int(table.RowCount)):
-        cell = str(table.Text2(row, _SIZE_COLUMN, False) or "")
-        text = full_precision_size(cell, diameters_mm, unit=unit, places=places)
+    rows = range(1, int(table.RowCount))
+    texts = {
+        row: full_precision_size(
+            str(table.Text2(row, _SIZE_COLUMN, False) or ""),
+            geometry,
+            unit=unit,
+            places=places,
+        )
+        for row in rows
+    }
+    merged = {row for row in rows if _cell_merged(table, row, _SIZE_COLUMN)}
+    width = float(table.GetColumnWidth(_SIZE_COLUMN))
+    if table.DeleteColumn2(_SIZE_COLUMN, False) is not True:
+        raise RuntimeError(f"{label} native hole-table SIZE column did not delete")
+    if (
+        table.InsertColumn2(
+            _INSERT_COLUMN_AFTER,
+            _SIZE_COLUMN - 1,
+            _SIZE_HEADING,
+            _INSERT_COLUMN_DEFAULT_WIDTH,
+        )
+        is not True
+    ):
+        raise RuntimeError(f"{label} hole table refused the written SIZE column")
+    if int(table.ColumnCount) != 4:
+        raise RuntimeError(
+            f"{label} hole table has {int(table.ColumnCount)} columns after "
+            "the SIZE swap"
+        )
+    if table.SetColumnTitle2(_SIZE_COLUMN, _SIZE_HEADING, False) is not True:
+        raise RuntimeError(f"{label} written SIZE column title did not set")
+    for row, text in texts.items():
         table.SetText2(row, _SIZE_COLUMN, False, text)
-        shown = str(table.DisplayedText2(row, _SIZE_COLUMN, False) or "")
+        shown = str(table.Text2(row, _SIZE_COLUMN, False) or "")
         if shown != text:
             raise RuntimeError(
                 f"{label} hole-table SIZE row {row} did not persist: "
                 f"wrote {text!r}, reads {shown!r}"
             )
-        written.append(text.split("\n")[0].strip())
+    for first, last in size_merge_runs(texts, merged):
+        if not table.MergeCells(first, _SIZE_COLUMN, last, _SIZE_COLUMN):
+            raise RuntimeError(f"{label} SIZE rows {first}-{last} did not merge")
+    actual = float(table.SetColumnWidth(_SIZE_COLUMN, width, _TABLE_SIZE_CAN_CHANGE))
+    if abs(actual - width) > 1e-6:
+        raise RuntimeError(f"{label} SIZE column width did not persist: {actual!r}")
     _telemetry.info(
-        f"{label} hole-table SIZE pinned to {places} places: {written!r}"
+        f"{label} hole-table SIZE written at {places} places: "
+        f"{[text.splitlines()[0] for text in texts.values()]!r}, "
+        f"merged rows {sorted(merged)!r}"
     )
+
+
+def size_merge_runs(texts: dict[int, str], merged: set[int]) -> list[tuple[int, int]]:
+    """Row spans to re-merge: runs of consecutive merged native rows printing alike."""
+    runs: list[tuple[int, int]] = []
+    run: list[int] = []
+    for row in sorted(texts):
+        if run and row in merged and row == run[-1] + 1 and texts[row] == texts[run[0]]:
+            run.append(row)
+            continue
+        if len(run) > 1:
+            runs.append((run[0], run[-1]))
+        run = [row] if row in merged else []
+    if len(run) > 1:
+        runs.append((run[0], run[-1]))
+    return runs
+
+
+def _cell_merged(table: Any, row: int, column: int) -> bool:
+    state = table.IsCellMerged(row, column)
+    return bool(state[0] if isinstance(state, tuple) else state)
 
 
 def _check_hole_table_locations(
