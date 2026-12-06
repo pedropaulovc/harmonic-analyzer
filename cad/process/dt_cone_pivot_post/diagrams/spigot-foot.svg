@@ -18,11 +18,11 @@
   <rect class="clamp" x="152.95" y="102.39" width="51.0" height="3.6"/>
   <rect class="clamp" x="152.95" y="234.01" width="51.0" height="3.6"/>
   <path class="cutter" d="M453.3 189.55L477.3 201.55L477.3 234.55L459.3 234.55L459.3 207.55Z"/>
-  <line class="arrow" x1="490.0" y1="250.0" x2="440.0" y2="250.0"/>
+  <line class="arrow" x1="505.0" y1="250.0" x2="465.0" y2="250.0"/>
   <text class="label" x="300" y="300">AR tool toward the foot face, .040 per side, each pass stopped .005</text>
   <text class="label" x="300" y="316">short of Z+{{process.foot_face_z_in:.2dot}}: the foot spigot Ø{{process.spigot_dia_in:.2dot}}</text>
-  <line class="leader" x1="453.3" y1="285" x2="453.3" y2="236"/>
-  <circle class="leader-dot" cx="453.3" cy="236" r="2"/>
+  <line class="leader" x1="420.0" y1="290" x2="464.3" y2="234.55"/>
+  <circle class="leader-dot" cx="464.3" cy="234.55" r="2"/>
   <text class="label" x="20" y="290">head in the jaws over a brass</text>
   <text class="label" x="20" y="306">shim, shoulder {{process.shoulder_out_in:.2dot}} out</text>
   <line class="leader" x1="182.95" y1="275" x2="182.95" y2="235.81"/>
