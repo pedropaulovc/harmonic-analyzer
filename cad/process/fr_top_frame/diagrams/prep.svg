@@ -1,12 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Crossbar end, 39.69 high before facing: J2 double bevel 6.6 x 45 deg top and bottom (3/16 after the top's 1.52 and the underside's 1.66 are faced off), 26.5 square in the middle. -->
+  <!-- Generated hand picture, to scale. Crossbar end, 39.69 high before facing: J2 double bevel 6.6 x 45 deg top and bottom (3/16 after the top's 1.52 and the underside's 1.66 are faced off), 26.5 square in the middle; the 4-1/2 in flap disc edge-on on the top bevel, 6 thick, part shown. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="20" y="20">Setup 13: weld prep (to scale, 4 px/mm)</text>
-  <polygon class="part-kept" points="40.0,220.0 173.6,220.0 200.0,193.6 200.0,87.7 173.6,61.2 40.0,61.2"/>
-  <polygon class="part-removed" points="200.0,220.0 200.0,193.6 173.6,220.0"/>
-  <polygon class="part-removed" points="200.0,61.2 200.0,87.7 173.6,61.2"/>
-  <line class="leader" x1="420.0" y1="60.0" x2="192.0" y2="69.2"/>
-  <circle class="leader-dot" cx="192.0" cy="69.2" r="2.0"/>
-  <text class="label" x="420.0" y="56.0">J2 bevel .26 × 45°, top and bottom; 1.04 left square</text>
-  <text class="label" x="40.0" y="280.0">Flap disc on the angle grinder; the R.040 corners and chamfers filed.</text>
+  <text class="title" x="20" y="20">Setup 13, Op 420: the J2 bevel ground (to scale, 4 px/mm)</text>
+  <polygon class="part-kept" points="40.0,260.0 173.6,260.0 200.0,233.6 200.0,127.7 173.6,101.2 40.0,101.2"/>
+  <polygon class="part-removed" points="200.0,260.0 200.0,233.6 173.6,260.0"/>
+  <polygon class="part-removed" points="200.0,101.2 200.0,127.7 173.6,101.2"/>
+  <polygon class="cutter" points="152.9,80.5 220.7,148.4 237.7,131.4 169.8,63.5"/>
+  <line class="leader" x1="420.0" y1="230.0" x2="194.0" y2="254.0"/>
+  <circle class="leader-dot" cx="194.0" cy="254.0" r="2.0"/>
+  <text class="label" x="420.0" y="226.0">J2 bevel .26 × 45°, top and bottom; 1.04 left square</text>
+  <line class="leader" x1="420.0" y1="90.0" x2="214.0" y2="126.0"/>
+  <circle class="leader-dot" cx="214.0" cy="126.0" r="2.0"/>
+  <text class="label" x="420.0" y="86.0">flap disc, edge on (part of it shown)</text>
 </svg>
