@@ -171,7 +171,8 @@ rows = [
   ["Round arbor", "MHA-DT-03-TL-07 and its collar TL-08; TL-07's seat is turned to T024's reamed bore. Setup 10 waits for it."],
   ["Keyed arbor", "MHA-DT-03-TL-03: its Op 90 fits the seat to the broached blanks of this traveler and of the crank drive gear MHA-DT-07. Then the kit MHA-DT-03-TL-05 through step 9 of its sheet (the key MHA-DT-03-TL-06 bonded; step 8 slides a blank on). Setup 11 waits for the kit."],
   ["At assembly", "Two of the drawing's notes are finished off this traveler. Note 1's fit on T024 and the keyed gears: the lands of the cone gear shaft MHA-DT-04 are turned to these bores by its own traveler. Note 2's last check, the teeth turning with no bind, is made when the drive train is put together."],
-  ["Faces", "First face: the one faced on the piece's end (Setups 2, 3, 6); on the keyed blanks and T024 a dab of marking fluid near its rim from the tag on (Ops 80, 140). Parted face: the other (on T012 and T018 the sawn end), faced to the width in Setup 4 or 9. On an arbor the first face seats on the shoulder."],
+  ["Faces", "First face: the one faced on the piece's end (Setups 2, 3, 6). Parted face: the other (on T012 and T018 the sawn end), faced to the width in Setup 4 or 9. On an arbor the first face seats on the shoulder."],
+  ["Face mark", "On the keyed blanks and T024 a dab of marking fluid near the first face's rim, from the tag on (Ops 80, 140)."],
   ["Tags", "A tag on each blank from Setup 2 on, its gear's number (T030 …): the tables below are read by it."],
 ]
 
@@ -185,7 +186,9 @@ rows = [
   ["1-1/8 C360", "The 3 in bar, cut in this order: T048, T042, T036."],
   ["3/4 C360", "One 1.5 in, one 2.0 in, cut in this order: T030; the two split bushes (Setup 9)."],
   ["5/8 C675", "One 1.5 in, two 2.5 in, cut in this order: T024; T012 and T018, one piece each."],
-  ["A blank scrapped", "The gear is made again from the start of its route. In Setups 2 and 3 the piece's next blank is that gear again, its later gears after it. Later, or where a piece runs short (under 1.40 in for a blank: .60 out, .80 in the jaws): a new 1.5 in piece for the gear, T012 and T018 a new 2.5 in piece, sawn as Setup 1 from its bar's rest, or from a new bar of that size where the rest is short."],
+  ["A blank scrapped", "The gear is made again from the start of its route. In Setups 2 and 3 the piece's next blank is that gear again, its later gears after it."],
+  ["A piece short", "Under 1.40 in left for a blank (.60 out, .80 in the jaws), or a keyed gear or T024 scrapped after Setup 3: a new 1.5 in piece for it, sawn as Setup 1 from its bar's rest, or from a new bar of that size where the rest is short."],
+  ["T012, T018 scrapped", "A new 2.5 in piece of the 5/8 C675 bar, sawn the same way."],
 ]
 
 [[notes]]
