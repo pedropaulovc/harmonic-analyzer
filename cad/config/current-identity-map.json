@@ -2567,6 +2567,18 @@
           "number": "MHA-PD-30"
         }
       ]
+    },
+    {
+      "old_stem": "dt-vn-pinion-cam-set-screw",
+      "old_number": null,
+      "introduced": "2026-12-06",
+      "new_identities": [
+        {
+          "parent": "dt-drive-train",
+          "stem": "dt-vn-pinion-cam-set-screw",
+          "number": "MHA-DT-VN-72"
+        }
+      ]
     }
   ],
   "retired_identities": [

@@ -30,7 +30,7 @@ Components of a built-up part are the detail parts a finished part may be made f
 |---|---|---:|---:|
 | `ha` / `HA` | Harmonic analyzer | 0 | 0 |
 | `ch` / `CH` | Channel | 10 | 5 |
-| `dt` / `DT` | Drive train | 36 | 13 |
+| `dt` / `DT` | Drive train | 36 | 14 |
 | `fr` / `FR` | Frame | 5 | 4 |
 | `mg` / `MG` | Magnifier | 10 | 4 |
 | `pd` / `PD` | Paper drive | 26 | 11 |
@@ -49,6 +49,7 @@ The same ruling (folding in #3899) presses the MHA-PD-08 knob shaft into the MHA
 The same ruling (#3902, ruling 5) drives the MHA-PD-17 disc hub through the radial MHA-PD-VN-73 set screw on the feed sleeve's flat and retires the MHA-PD-VN-69 hub key pin: PD vendor families stay at 13.
 The 2026-11-30 owner ruling on #3902 (design F) closes the disc cluster with the brass MHA-PD-29 front pin-spanner nut on a #4-40 tail of the MHA-PD-23 pin, over a new made-steel MHA-PD-30 thrust washer, locked by a second MHA-PD-VN-73 set screw; it retires the MHA-PD-25 front bushing, the MHA-PD-VN-61 E-ring and the MHA-PD-VN-68 cluster shims: PD parts went from 25 to 26, and PD vendor families from 13 to 11.
 The 2026-12-02 owner ruling on the crank handle (Q40 B, the simplified custom handle) turns the oak MHA-DT-08 in one chucking with no tenon, makes MHA-DT-34 a loose brass ring and puts the MHA-DT-32 head in the butt counterbore as the bright disc, and retires the MHA-DT-35 butt cup: DT fabricated parts went from 37 to 36. Surviving comments that cite its builder as an example (the knob bush's and knob cup's) read as `0e6a8fcfbe:cad/scripts/build_dt_crank_handle_butt_cup.py`, not as a live module.
+The pinion cam set screw, until then only an ASME designation on MHA-DT-23's note 1, became the McMaster 94355A085 `dt-vn-pinion-cam-set-screw` (MHA-DT-VN-72) on 2026-12-06: the machinist review of #4168 found the note named a purchased part with no drawing number (drawing-guidelines.md, "Every mate is named by its drawing number"). DT vendor families went from 13 to 14.
 
 SH contains fabricated parts used directly by several assemblies, currently the front and back column clamps, `sh-column-clamp-front` (MHA-SH-01) and `sh-column-clamp-back` (MHA-SH-02), and the shared vendor parts listed under [Shared vendor families](#shared-vendor-families). Each keeps one shared identity. The wheel axle nut, `mg-vn-wheel-axle-nut`, is a vendor part by commercial-process evidence. HA holds the top assembly only: its two former parts, the measuring stick and its stop, moved into the MS category on 2026-10-09 when the stop was re-derived as a block, a plate and stock screws inside their own `ms-measuring-stick` sub-assembly.
 
@@ -340,6 +341,7 @@ The measuring-stick cutover is recorded here and in the current registries, not 
 | part | — | — | — | — | `dt-vn-keeper-chain-screw` | MHA-DT-VN-70 |
 | part | — | — | — | — | `dt-vn-locating-pin` | MHA-DT-VN-69 |
 | part | — | — | — | — | `dt-vn-cone-shaft-key` | MHA-DT-VN-71 |
+| new part (2026-12-06) | — | — | — | — | `dt-vn-pinion-cam-set-screw` | MHA-DT-VN-72 |
 | retired vendor part | — | — | — | — | — (replaced by the set screw `pd-vn-transgear-hub-set-screw`, MHA-PD-VN-73) | MHA-PD-VN-69 (retired 2026-11-29; never reissued) |
 | retired vendor part | — | — | — | — | — (retired: the MHA-PD-08 knurled band pressed in MHA-PD-22 drives) | MHA-PD-VN-70 (retired 2026-11-29; never reissued) |
 | new part (2026-11-13) | — | — | — | — | `pd-feed-rack` | MHA-PD-26 |
@@ -769,3 +771,4 @@ A retired Number is never reused. A family added after a cutover takes the next 
 | added | `pd-transgear-thrust-washer` | MHA-PD-30 | Owner ruling 2026-11-30 (Pedro), [#3902](https://github.com/pedropaulovc/harmonic-analyzer/issues/3902) design F, ruling 4: made 12L14/1215 steel thrust washer, OD .45 x .060, #30 drilled bore, loose on the pin between the MHA-PD-10 nose and the MHA-PD-29 nut (steel nose, steel washer, brass nut); McMaster-Carr stocks no steel washer thicker than .047 near Ø7/16, so it is made, superseding for this part the 2026-10-15 "every washer purchased" ruling, x1 |
 | changed | `pd-vn-transgear-hub-set-screw` | MHA-PD-VN-73 | Owner ruling 2026-11-30 (Pedro), [#3902](https://github.com/pedropaulovc/harmonic-analyzer/issues/3902) design F, ruling 5: quantity 1 to 2; the second McMaster-Carr 91375A053 #0-80 cup-point set screw locks the MHA-PD-29 nut in a spot on the MHA-PD-23 pin's tail |
 | added | `dt-cylinder-gear-tl-gang-arbor` | MHA-DT-12-TL-04 | Owner ruling 2026-12-02 (Q24 b), [#3891](https://github.com/pedropaulovc/harmonic-analyzer/issues/3891): the twenty MHA-DT-12 cylinder gears' teeth and alignment notch are cut as two gangs of ten on a shop-made gang arbor; Ø.376 seat matched to the set's reamed bores (.000-.001 clearance), integral shoulder, the keyed arbor kit's C175 collar (MHA-DT-03-TL-04) and 1/4-28 nut (MHA-DT-03-TL-VN-50), tail centre in the thread end; a standalone shop tool (no kit assembly); never in a machine assembly or BOM |
+| added | `dt-vn-pinion-cam-set-screw` | MHA-DT-VN-72 | Registry defect fixed 2026-12-06 (#4168): McMaster-Carr 94355A085 18-8 stainless flat-point socket set screw, #2-56 x 3/16, x2; one in each MHA-DT-23 cam's #2-56 tap, its flat point on the MHA-DT-17 lift rod's flat (rule-23 retention, owner ruling 2026-11-07, PR #2248). It was supplied with MHA-DT-23 under its ASME designation alone; a tier-1 HARDWARE.md row, no drawing |

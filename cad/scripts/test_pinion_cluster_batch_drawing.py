@@ -493,6 +493,17 @@ def test_drive_train_interference_contracts_use_fixed_runtime_oracles() -> None:
                 2.3622,
                 2.3625,
             ),
+            # #4168: 2x MHA-DT-VN-72 #2-56 (major 2.184) in each MHA-DT-23
+            # cam's #50 tap drill 1.778, over the screw's 3/16 length.
+            **_expected_numbered_pairs(
+                "dt-vn-pinion-cam-set-screw",
+                range(1, 3),
+                "dt-pinion-cam",
+                2.184,
+                1.778,
+                4.7625,
+                second_number=None,
+            ),
         },
         "fr-frame": {
             **_expected_numbered_pairs(

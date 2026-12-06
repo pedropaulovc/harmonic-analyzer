@@ -228,6 +228,11 @@ pd-vn-transgear-hub-set-screw:
   why: "ASME B18.3 socket set screw, used as supplied"
   designation: "#0-80 UNF-3A x 5/32 hex socket set screw, cup point, alloy steel"
   standard: "ASME B18.3"
+dt-vn-pinion-cam-set-screw:
+  tier: 1
+  why: "ASME B18.3 socket set screw, used as supplied"
+  designation: "#2-56 UNC-3A x 3/16 hex socket set screw, flat point, 18-8 stainless"
+  standard: "ASME B18.3"
 pd-vn-feed-rack-screw:
   tier: 1
   why: "ASME B18.6.3 slotted machine screw, used as supplied"

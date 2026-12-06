@@ -139,7 +139,7 @@ def test_cam_attachment_is_fully_released_for_manufacture() -> None:
     lines = notes.splitlines()
     # Fit audit S3 deleted the lift note: the set-screw note is note 1.
     assert lines == [
-        "1. SUPPLY ASME B18.3 #2-56 UNC X 3/16 FLAT-POINT SOCKET SET SCREW LOOSE."
+        "1. SUPPLY MHA-DT-VN-72 #2-56 X 3/16 FLAT-POINT SET SCREW LOOSE."
     ]
     tap = drawing.DIMENSION_CALLOUTS["TapDrillDia"]
     assert "#2-56 UNC" in tap

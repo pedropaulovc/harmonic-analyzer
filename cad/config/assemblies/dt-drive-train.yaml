@@ -111,6 +111,8 @@ allowed_free_stems:
   - dt-pinion-pivot-shaft
   # MHA-DT-VN-63: locked in each strap's cross hole, it swings with the strap.
   - dt-vn-pinion-strap-pin
+  # MHA-DT-VN-72: locked to its MHA-DT-23 cam, it turns with the freed rod spin.
+  - dt-vn-pinion-cam-set-screw
 # One family per freed DOF that must ITSELF read under-constrained.
 required_free_stems:
   - dt-crankshaft

@@ -99,6 +99,7 @@ CLUSTERS: dict[Cluster, tuple[str, ...]] = {
         "dt-pinion-spring",
         "dt-pinion-cam-pin",
         "dt-pinion-cam",
+        "dt-vn-pinion-cam-set-screw",
         "dt-pinion-lever",
         "dt-pinion-lever-pin",
         "dt-pinion-handle",
@@ -327,12 +328,17 @@ EXPLODE_STEPS: tuple[ExplodeStep, ...] = (
         (
             "dt-pinion-lift-rod",
             "dt-pinion-cam",
+            "dt-vn-pinion-cam-set-screw",
             "dt-pinion-lever",
             "dt-pinion-lever-pin",
         ),
         "y",
         -22.0,
     ),
+    # Each MHA-DT-VN-72 then backs out of its cam's tap, down its own axis
+    # (the taps point straight down in the parked pose), so it stands clear
+    # under the cam's heavy side instead of hiding inside the tap.
+    ExplodeStep("cam set screws back out", ("dt-vn-pinion-cam-set-screw",), "y", -12.0),
     ExplodeStep("block screws lift", ("dt-vn-slotted-screw",), "y", 30.0),
     # In the iso, MHA-DT-VN-58 stood 0.4 behind the back block's east MHA-DT-VN-57
     # shank (DtPinionLeverPin r2, 20261019T012255621Z, balloon 32): MHA-DT-24
