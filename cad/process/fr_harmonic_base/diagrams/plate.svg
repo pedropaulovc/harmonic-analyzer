@@ -14,12 +14,12 @@
   <rect class="fixture-support" x="462.0" y="295.2" width="24.0" height="72.0"/>
   <rect class="clamp" x="102.0" y="290.4" width="84.0" height="19.2"/>
   <circle class="holes" cx="140.4" cy="300.0" r="4.6"/>
-  <rect class="clamp" x="138.0" y="410.4" width="84.0" height="19.2"/>
-  <circle class="holes" cx="176.4" cy="420.0" r="4.6"/>
+  <rect class="clamp" x="121.6" y="410.4" width="84.0" height="19.2"/>
+  <circle class="holes" cx="160.0" cy="420.0" r="4.6"/>
   <rect class="clamp" x="474.0" y="290.4" width="84.0" height="19.2"/>
   <circle class="holes" cx="519.6" cy="300.0" r="4.6"/>
-  <rect class="clamp" x="438.0" y="410.4" width="84.0" height="19.2"/>
-  <circle class="holes" cx="483.6" cy="420.0" r="4.6"/>
+  <rect class="clamp" x="454.4" y="410.4" width="84.0" height="19.2"/>
+  <circle class="holes" cx="500.0" cy="420.0" r="4.6"/>
   <rect class="part-removed" x="171.0" y="456.8" width="318.0" height="13.6"/>
   <rect class="part-removed" x="171.0" y="320.4" width="1.1" height="150.0"/>
   <rect class="part-removed" x="487.9" y="320.4" width="1.1" height="150.0"/>
@@ -33,8 +33,8 @@
   <line class="leader" x1="546.0" y1="262.2" x2="495.6" y2="300.0"/>
   <circle class="leader-dot" cx="495.6" cy="300.0" r="2"/>
   <text class="label" x="34.8" y="355.2">1-2-3 block, 2 in up</text>
-  <line class="leader" x1="34.8" y1="358.2" x2="198.0" y2="428.4"/>
-  <circle class="leader-dot" cx="198.0" cy="428.4" r="2"/>
+  <line class="leader" x1="34.8" y1="358.2" x2="232.0" y2="436.0"/>
+  <circle class="leader-dot" cx="232.0" cy="436.0" r="2"/>
   <text class="label" x="282.0" y="516.0">3/8 end mill at the rip, feeding along X</text>
   <line class="leader" x1="279.0" y1="512.0" x2="259.2" y2="464.9"/>
   <circle class="leader-dot" cx="259.2" cy="464.9" r="2"/>

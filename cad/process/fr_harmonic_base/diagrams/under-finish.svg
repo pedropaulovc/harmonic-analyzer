@@ -39,10 +39,10 @@
   <rect class="bond" x="382.0" y="220.5" width="36.0" height="16.0"/>
   <circle class="fixture-support" cx="143.6" cy="352.5" r="7.0"/>
   <circle class="fixture-support" cx="143.6" cy="290.5" r="7.0"/>
-  <circle class="fixture-support" cx="143.6" cy="228.5" r="7.0"/>
+  <circle class="fixture-support" cx="127.0" cy="228.5" r="7.0"/>
   <circle class="fixture-support" cx="456.4" cy="352.5" r="7.0"/>
   <circle class="fixture-support" cx="456.4" cy="290.5" r="7.0"/>
-  <circle class="fixture-support" cx="456.4" cy="228.5" r="7.0"/>
+  <circle class="fixture-support" cx="473.0" cy="228.5" r="7.0"/>
   <text class="label" x="68.0" y="130.5">blocks 3 in up; jack screws (circles) under the end bars</text>
   <rect class="fixture-table" x="573.0" y="470.0" width="234.0" height="7.2"/>
   <rect class="fixture-support" x="600.9" y="413.8" width="9.0" height="56.2"/>
