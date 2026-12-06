@@ -6,8 +6,8 @@
        .19 (57 px) either side of the pivot along Z (plan header). The bit's
        section and the frame's other sizes are not on record: schematic. The
        bit drawn at 45 deg of its sweep from the apex toward you. -->
-  <!-- The ER-40 collet chuck, schematic (body, nut and collet; PM publishes
-       no body size, and the collet is drawn short): the collet's nose where
+  <!-- The ER-32 collet holder, schematic (the holder's body, nut and collet; the 4-jaw
+       gripping its shank lies off the picture): the collet's nose where
        the 3-jaw's jaw fronts were, to scale from the part. -->
   <rect class="fixture-vise" x="336.0" y="100.5" width="60" height="199.0"/>
   <polygon class="clamp" points="440.0,162.5 440.0,148.5 430.0,134.5 330.0,146.5 330.0,162.5"/>
@@ -26,8 +26,8 @@
   <line class="datum" x1="560" y1="110" x2="560" y2="150"/>
   <text class="datum-label" x="490" y="104">end A's faced plane</text>
   <line class="leader" x1="417.0" y1="287.5" x2="400" y2="352"/>
-  <text class="label" x="210.0" y="366">the {{process.collet_mm:d}} mm ER-40 collet on plain rod</text>
-  <text class="label" x="40" y="84">end B's thread back through the chuck</text>
+  <text class="label" x="210.0" y="366">the {{process.collet_mm:d}} mm ER-32 collet on plain rod</text>
+  <text class="label" x="40" y="84">end B's thread back through the holder</text>
   <text class="label" x="40" y="100">into the spindle bore (off the page)</text>
   <line class="leader" x1="562.5" y1="326" x2="562.5" y2="338"/>
   <text class="label" x="470" y="350">the outer frame under the work: its arms</text>

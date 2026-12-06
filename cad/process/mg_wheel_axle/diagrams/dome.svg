@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2, Op 90. Detail at the tip, to scale at 1200 px/in (the blank broken off at the left): the thread blank Ø.108 (r 64.8 px), Z0 the tip's plane, the .15 stub beyond it on the dead centre (its 60 deg point in the Ø.08 centre hole; body schematic, broken short). The dome's three steps from the turned_shaft table (cad.dome_far_step_k): Z-.0210 to Ø.100, Z-.0140 to Ø.084, Z-.0070 to Ø.061, each plunged with the .020 grooving tool (24 px), its chuck-side edge on the step's Z, the wider tool also cutting into the stub past Z0; the last plunge drawn, fed in from the operator's side. Removed hatched. -->
+  <!-- Setup 2, Op 80. Detail at the tip, to scale at 1200 px/in (the blank broken off at the left): the thread blank Ø.108 (r 64.8 px), Z0 the tip's plane, the .15 stub beyond it on the dead centre (its 60 deg point in the Ø.08 centre hole; body schematic, broken short). The dome's three steps from the turned_shaft table (cad.dome_far_step_k): Z-.0210 to Ø.100, Z-.0140 to Ø.084, Z-.0070 to Ø.061, each plunged with the .020 grooving tool (24 px), its chuck-side edge on the step's Z, the wider tool also cutting into the stub past Z0; the last plunge drawn, fed in from the operator's side. Removed hatched. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 90: the grooving tool plunges the dome's steps, the centre still in (detail, 1200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 80: the grooving tool plunges the dome's steps, the centre still in (detail, 1200 px/in)</text>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <rect class="part-waste" x="395.6" y="135.2" width="164.4" height="129.6"/>
   <rect class="part-waste" x="380" y="163.4" width="15.6" height="73.2"/>

@@ -5,7 +5,8 @@
 # rod as supplied (its Ø3/16 REF; the press and running fits come off the
 # rod's own limits; the Stock line carries the rod's spec, so no op mikes it).
 # Saw a blank a little long, with a .15 in centre stub beyond the tip; in the
-# ER-40 collet chuck's 5 mm collet, the tip end .30 out: face it and centre-drill the
+# rod collet session's 5 mm ER-32 collet (owner ruling 2026-12-06, audit
+# Q-T2), the tip end .30 out: face it and centre-drill the
 # stub (rigid at 1.6 x Ø), then pull it out to .65 and turn the #4-40 blank on
 # the tailstock dead centre (the .35 in of Ø.11 is over 3 × Ø out of the
 # collet, so it is not turned from the chuck alone). With the centre still in,
@@ -51,9 +52,9 @@
 # Tools ZLC L03002-MT3's published sizes in fixtures.live-centre-mt3
 # (cad/scripts/_live_centre.py), checked against the AR tool's width and
 # edge by cad/scripts/test_live_centre_mg_pd.py: each pass of the blank's
-# turning (Ops 60-70) starts just inside the stub's end, where the AR
+# turning (Ops 50-60) starts just inside the stub's end, where the AR
 # holder's tailstock side would reach the live centre's nose. The grooving
-# tool's plunges after them (Ops 90-100) stay on the dead centre too: the
+# tool's plunges after them (Ops 80-90) stay on the dead centre too: the
 # tool is ground from a 1/4 bit to no recorded tip length, so its body's
 # room by the live centre cannot be checked, and a centre change on the
 # finished thread blank gains nothing.
@@ -92,24 +93,24 @@ blank_length_in = 2.41
 end_stickout_in = 0.5
 # Out of the collet's nose for the first facing and the centre drill only.
 face_stickout_in = 0.3
-# Setups 2-3, the ER-40 collet chuck (owner ruling 2026-12-05, audit Q-T2: a
-# round regrip goes in the collet chuck, not the 3-jaw over a shim wrap;
-# fixtures.collet-chuck-er40-d1-4): the 5 mm collet grips 4-5 mm
-# (holders.er40-collets-accusize-3350-0586), the 3/16 drill rod (4.76 mm) in
-# it; cad/scripts/test_collet_chmgpnsm.py checks it. PM publishes no runout
-# for the chuck, so Op 20 sets it with the adjusting screws on the .187 minus
-# pin (gauges.pin-gauges-minus) in that collet, to .001 total on the lever
-# indicator (25 of its .001 mm divisions); it stays on through Setup 3.
+# Setups 2-3 in the rod collet session (owner ruling 2026-12-06, audit Q-T2;
+# the standing page's lathe "Rod collet session" row,
+# workholding.er32-shank-4jaw): the 5 mm collet grips 4-5 mm
+# (holders.er32-collets-maritool), the 3/16 drill rod (4.76 mm) in it.
+# s<N>_collet_grip_mm is how much of Setup N's rod is in the 40 mm collet (all
+# 40 where the rod runs on through it), at least its 2/3, 27 mm
+# (cad/scripts/test_rod_collet_session.py). Setup 3 grips the shank's 1.85
+# less the back end's .50 out, 1.35 (34.29 mm); the threaded end passes back
+# through the collet.
 collet_mm = 5
-runout_pin_in = 0.187
-runout_tir_in = 0.001
-runout_tir_mm = 0.0254
+s2_collet_grip_mm = 40.0
+s3_collet_grip_mm = 34.29
 # Beyond the tip while the blank is turned: a stub for the tailstock centre,
 # parted off at Z0 on the centre once the dome's steps are cut (authored;
 # .15 keeps the centre hole's bottom, about .08 deep, clear of the plunges).
 tip_stub_in = 0.15
 tip_stub_mm = 3.81
-# The No. 1 centre hole's mouth (Op 40).
+# The No. 1 centre hole's mouth (Op 30).
 centre_mouth_in = 0.08
 # Pulled out of the collet's nose: end_stickout_in + tip_stub_in.
 tip_pull_in = 0.65
@@ -183,24 +184,19 @@ name = "MT3 dead centre"
 ref = "dead-centre-mt3"
 
 [[tools]]
-id = "collet-chuck"
-name = "ER-40 collet chuck (PM ER40-ADJ-D1-4), with its spanner"
-ref = "collet-chuck-er40-d1-4"
+id = "collet-holder"
+name = "ER-32 collet holder (Shars 202-1430), in the 4-jaw"
+ref = "er32-shank-holder-shars-202-1430"
+
+[[tools]]
+id = "spanner"
+name = "ER-32 nut spanner (LMS 6824)"
+ref = "er32-spanner-lms-6824"
 
 [[tools]]
 id = "collets"
-name = "ER-40 collet, 5 mm"
-ref = "er40-collets-accusize-3350-0586"
-
-[[tools]]
-id = "dti"
-name = "Lever test indicator on its magnetic base"
-ref = "dti"
-
-[[tools]]
-id = "pins"
-name = "Class ZZ minus pin gauges, .061–.250 set (Haas 09-0101)"
-ref = "pin-gauges-minus"
+name = "ER-32 collet, 5 mm"
+ref = "er32-collets-maritool"
 
 [[setups]]
 machine_kind = "other"
@@ -224,25 +220,16 @@ feed = "saw arm lowered by hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Tip end: thread blank on the centre, dome, thread, relief"
-uses = ["dead-centre", "die-stock", "collet-chuck", "collets", "pins"]
+uses = ["dead-centre", "die-stock", "collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The ER-40 collet chuck in place of the 3-jaw, its runout set in Op 20; the {{process.collet_mm:d}} mm collet on the rod, the nut tightened with the chuck's spanner: the tip end {{process.face_stickout_in:.2dot}} in out of the collet's nose for Ops 30–40, then pulled out to {{process.tip_pull_in:.2dot}} in (the tip {{process.end_stickout_in:.2dot}} in out plus the {{process.tip_stub_in:.2dot}} in centre stub); the rest of the blank back in the collet. The tailstock dead centre in the stub's centre hole for Ops 50–100; the tailstock backed away for Ops 110–130 and brought up again, its centre out, to square the die in Op 140."
-datum = "Z0 (carriage DRO) the tip's finished plane: set {{process.tip_stub_in:.3dot}} in back from the stub's faced end in Op 50; the dome's steps (Op 90) are read from it and the stub is parted off to it (Op 100)."
-diagram = { file = "diagrams/tip.svg", alt = "The rod in the ER-40 collet, {{process.face_stickout_in:.2dot}} out of the collet's nose: the AR tool faces the end, fed in to the centre." }
-lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.tip_pull_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
+holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the rod, the nut tightened with the ER-32 spanner: the tip end {{process.face_stickout_in:.2dot}} in out of the collet's nose for Ops 20–30, then pulled out to {{process.tip_pull_in:.2dot}} in (the tip {{process.end_stickout_in:.2dot}} in out plus the {{process.tip_stub_in:.2dot}} in centre stub); the rest of the blank back in the collet. The tailstock dead centre in the stub's centre hole for Ops 40–90; the tailstock backed away for Ops 100–120 and brought up again, its centre out, to square the die in Op 130."
+datum = "Z0 (carriage DRO) the tip's finished plane: set {{process.tip_stub_in:.3dot}} in back from the stub's faced end in Op 40; the dome's steps (Op 80) are read from it and the stub is parted off to it (Op 90)."
+diagram = { file = "diagrams/tip.svg", alt = "The rod in the ER-32 collet, {{process.face_stickout_in:.2dot}} out of the collet's nose: the AR tool faces the end, fed in to the centre." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.tip_pull_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.end_jaw_z_mm}}", centre_z_mm = "{{process.tip_stub_mm}}" }
 
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "other"
-tool = "dti"
-drilling = "none"
-sizing = "other"
-instruction = "The collet chuck on the spindle nose. Its runout, before the rod goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out. The collet stays in, and the screws untouched, through Setup 3. Then dry, spindle stopped and the nut loose: slide the rod in through the collet's nose and on through the chuck into the spindle bore as far as Setups 2–3 put it; it goes by hand, touching nothing. If it stops short: stop the job and ask."
-inspection = "The pin within {{process.runout_tir_in:.3dot}} total (25 divisions) over a turn. If not: the adjusting screws again, and read again."
-gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -352,7 +339,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the {{process.leaf_radius_max_in:fraction}} leaf shows light at the apex, a flat or a step (the rim still full): file again from the rim inward, then screen again as Op 120. If the {{process.leaf_radius_min_in:fraction}} leaf touches at the apex (filed too far at the rim): scrap the blank and make another from Setup 1."
+instruction = "If the {{process.leaf_radius_max_in:fraction}} leaf shows light at the apex, a flat or a step (the rim still full): file again from the rim inward, then screen again as Op 110. If the {{process.leaf_radius_min_in:fraction}} leaf touches at the apex (filed too far at the rim): scrap the blank and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -395,19 +382,19 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.groove_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the relief root is over {{cad.groove_dia_max_in:.3dot}}: plunge again, then read it again. If under {{cad.groove_dia_min_in:.3dot}}: scrap the blank and make another from Setup 1. If the nut binds: back the die's split screw off a little and tighten the die stock's side screws to close the die, run it over once more as Op 140, then try the nut again; still binding: scrap the blank."
+instruction = "If the relief root is over {{cad.groove_dia_max_in:.3dot}}: plunge again, then read it again. If under {{cad.groove_dia_min_in:.3dot}}: scrap the blank and make another from Setup 1. If the nut binds: back the die's split screw off a little and tighten the die stock's side screws to close the die, run it over once more as Op 130, then try the nut again; still binding: scrap the blank."
 
 [[setups]]
 machine_kind = "lathe"
 title = "Back end: face to the shank length"
-uses = ["collet-chuck", "collets"]
+uses = ["collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Turned round: the {{process.collet_mm:d}} mm collet on the shank, the threaded end back through the collet, the back end {{process.end_stickout_in:.2dot}} in out of the collet's nose, the nut tightened with the chuck's spanner (runout as set in Op 20)."
+holding = "Rod collet session (standing page), turned round: the {{process.collet_mm:d}} mm collet on the shank, the threaded end back through the collet, the back end {{process.end_stickout_in:.2dot}} in out of the collet's nose, the nut tightened with the ER-32 spanner."
 datum = "DRO Z0 the back end (the drawing's datum end), touched again with the facing tool each time the axle is chucked; the shank length is read to the shoulder face from Setup 2, the axle out of the chuck."
-diagram = { file = "diagrams/back.svg", alt = "The axle turned round in the ER-40 collet, the shank {{process.end_stickout_in:.2dot}} out of the collet's nose: the AR tool faces the back end, fed in to the centre." }
-lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+diagram = { file = "diagrams/back.svg", alt = "The axle turned round in the ER-32 collet, the shank {{process.end_stickout_in:.2dot}} out of the collet's nose: the AR tool faces the back end, fed in to the centre." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -415,7 +402,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the back end square in light skims, to the centre with no pip, reading the shank length (Op 200) between them, to {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}."
+instruction = "Face the back end square in light skims, to the centre with no pip, reading the shank length (Op 190) between them, to {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}."
 settings = "lathe-ar-o1"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"

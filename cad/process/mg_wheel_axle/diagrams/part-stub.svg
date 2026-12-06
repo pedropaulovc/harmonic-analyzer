@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2, Op 100. Detail at the tip as in Op 90, to scale at 1200 px/in: the dome's steps cut; the .020 grooving tool (24 px), its chuck-side edge at Z0, fed in to the centre, parting the stub (waste) off; the stub stays on the dead centre's point. Removed hatched. -->
+  <!-- Setup 2, Op 90. Detail at the tip as in Op 80, to scale at 1200 px/in: the dome's steps cut; the .020 grooving tool (24 px), its chuck-side edge at Z0, fed in to the centre, parting the stub (waste) off; the stub stays on the dead centre's point. Removed hatched. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 100: the grooving tool parts the stub off at Z0 (detail, 1200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 90: the grooving tool parts the stub off at Z0 (detail, 1200 px/in)</text>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <rect class="part-waste" x="404" y="135.2" width="156" height="129.6"/>
   <rect class="part-removed" x="380" y="163.4" width="24" height="36.6"/>

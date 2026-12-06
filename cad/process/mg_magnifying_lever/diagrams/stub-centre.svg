@@ -7,8 +7,8 @@
        the pilot's length is not on record: drawn .06 long; the body ends in
        a break line; the drill chuck not
        drawn. -->
-  <!-- The ER-40 collet chuck, schematic (body, nut and collet; PM publishes
-       no body size, and the collet is drawn short): the collet's nose where
+  <!-- The ER-32 collet holder, schematic (the holder's body, nut and collet; the 4-jaw
+       gripping its shank lies off the picture): the collet's nose where
        the 3-jaw's jaw fronts were, to scale from the part. -->
   <rect class="fixture-vise" x="376.0" y="100.5" width="60" height="199.0"/>
   <polygon class="clamp" points="480.0,162.5 480.0,148.5 470.0,134.5 370.0,146.5 370.0,162.5"/>
@@ -25,7 +25,7 @@
   <line class="datum" x1="600" y1="110" x2="600" y2="150"/>
   <text class="datum-label" x="540" y="104">Z0 the stub's faced end</text>
   <line class="leader" x1="457.0" y1="287.5" x2="420" y2="352"/>
-  <text class="label" x="280.0" y="366">ER-40 collet chuck, the {{process.collet_mm:d}} mm collet</text>
+  <text class="label" x="280.0" y="366">ER-32 collet holder, the {{process.collet_mm:d}} mm collet</text>
   <line class="leader" x1="640" y1="213.5" x2="640" y2="290"/>
   <text class="label" x="480" y="306">No. 1 centre drill in the tailstock drill chuck,</text>
   <text class="label" x="480" y="322">until the countersink is about Ø.09, half the pilot</text>

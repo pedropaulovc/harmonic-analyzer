@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Setup 3, Op 190. Side elevation from the operator's side, to scale at 400 px/in: the axle turned round, the Ø.1875 shank (75 px) in the ER-40 collet chuck's 5 mm collet (schematic), the back end .50 out of the collet's nose (process.end_stickout_in, 200 px), the threaded end back through the collet (not drawn). The skims to length hatched (schematic, about .03). The AR tool schematic at the rim, fed in to the centre. -->
+  <!-- Setup 3, Op 180. Side elevation from the operator's side, to scale at 400 px/in: the axle turned round, the Ø.1875 shank (75 px) in the ER-32 collet holder's 5 mm collet (schematic), the back end .50 out of the collet's nose (process.end_stickout_in, 200 px), the threaded end back through the collet (not drawn). The skims to length hatched (schematic, about .03). The AR tool schematic at the rim, fed in to the centre. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 3, Op 190: the back end faced to the shank length (to scale, 400 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 180: the back end faced to the shank length (to scale, 400 px/in)</text>
   <rect class="fixture-vise" x="196.0" y="100.5" width="60" height="199.0"/>
   <polygon class="clamp" points="300.0,162.5 300.0,148.5 290.0,134.5 190.0,146.5 190.0,162.5"/>
   <polygon class="clamp" points="300.0,237.5 300.0,251.5 290.0,265.5 190.0,253.5 190.0,237.5"/>
@@ -24,7 +24,7 @@
   <line class="dims" x1="300" y1="62" x2="300" y2="78"/>
   <line class="dims" x1="500" y1="62" x2="500" y2="78"/>
   <text class="label" x="310" y="58">{{process.end_stickout_in:.2dot}} out of the collet's nose</text>
-  <text class="label" x="20" y="384">the {{process.collet_mm:d}} mm ER-40 collet on the shank; the threaded end back through the collet</text>
+  <text class="label" x="20" y="384">the {{process.collet_mm:d}} mm ER-32 collet on the shank; the threaded end back through the collet</text>
   <line class="leader" x1="150" y1="372" x2="277" y2="287.5"/>
   <circle class="leader-dot" cx="277" cy="287.5" r="2"/>
 </svg>

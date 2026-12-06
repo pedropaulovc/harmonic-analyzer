@@ -6,13 +6,13 @@
        is 5/16 square (tools.threading-bits-lms-6685): 93.75 px, its 60 deg
        point at the thread's minor (Ø.19) over the pilot at Z+.40, its right
        side .025 past the stub's end. Its length out of the holder is not on
-       record (break line). The rod's 7.2 in shown with a break; the collet chuck
-       schematic. The live centre from fixtures.live-centre-mt3: its 60 deg
+       record (break line). The rod's 7.2 in shown with a break; the ER-32 collet
+       holder schematic. The live centre from fixtures.live-centre-mt3: its 60 deg
        point seated in the Ø.09 countersink, the cone to the point's base,
        then the nose, running off the picture's edge (the bearing body lies
        beyond). -->
-  <!-- The ER-40 collet chuck, schematic (body, nut and collet; PM publishes
-       no body size, and the collet is drawn short): the collet's nose where
+  <!-- The ER-32 collet holder, schematic (the holder's body, nut and collet; the 4-jaw
+       gripping its shank lies off the picture): the collet's nose where
        the 3-jaw's jaw fronts were, to scale from the part. -->
   <rect class="fixture-vise" x="26.0" y="100.5" width="60" height="199.0"/>
   <polygon class="clamp" points="130.0,162.5 130.0,148.5 120.0,134.5 20.0,146.5 20.0,162.5"/>
@@ -37,7 +37,7 @@
   <line class="datum" x1="470" y1="96" x2="470" y2="140"/>
   <text class="datum-label" x="400" y="90">Z0 end B's plane</text>
   <line class="leader" x1="107.0" y1="287.5" x2="120" y2="352"/>
-  <text class="label" x="20" y="366">the {{process.collet_mm:d}} mm ER-40 collet on end A, .60 in the collet</text>
+  <text class="label" x="20" y="366">the {{process.collet_mm:d}} mm ER-32 collet on end A, .60 in the collet</text>
   <text class="label" x="150" y="140">the {{process.blank_length_in:.2f}} in rod (break)</text>
   <line class="dims" x1="254.0" y1="262" x2="470" y2="262"/>
   <line class="dims" x1="254.0" y1="239.5" x2="254.0" y2="268"/>

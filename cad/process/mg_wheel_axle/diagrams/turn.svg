@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2, Ops 60-70. Side elevation from the operator's side, to scale at 400 px/in: the rod pulled out to .65 (process.tip_pull_in, 260 px) in the 5 mm collet; Z0 the tip's finished plane .15 (process.tip_stub_in, 60 px) back from the stub's end; the thread blank Ø.108 (43.2 px) from the stub's end back to the shoulder at Z-.352 (140.8 px), the removed skin hatched. The MT3 dead centre's 60 deg point in the stub's Ø.08 centre hole, its body schematic, drawn short to a break line. The AR tool schematic mid-pass on the blank, fed toward the chuck. -->
+  <!-- Setup 2, Ops 50-60. Side elevation from the operator's side, to scale at 400 px/in: the rod pulled out to .65 (process.tip_pull_in, 260 px) in the 5 mm collet; Z0 the tip's finished plane .15 (process.tip_stub_in, 60 px) back from the stub's end; the thread blank Ø.108 (43.2 px) from the stub's end back to the shoulder at Z-.352 (140.8 px), the removed skin hatched. The MT3 dead centre's 60 deg point in the stub's Ø.08 centre hole, its body schematic, drawn short to a break line. The AR tool schematic mid-pass on the blank, fed toward the chuck. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Ops 60–70: the thread blank turned on the dead centre (to scale, 400 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Ops 50–60: the thread blank turned on the dead centre (to scale, 400 px/in)</text>
   <rect class="fixture-vise" x="196.0" y="100.5" width="60" height="199.0"/>
   <polygon class="clamp" points="300.0,162.5 300.0,148.5 290.0,134.5 190.0,146.5 190.0,162.5"/>
   <polygon class="clamp" points="300.0,237.5 300.0,251.5 290.0,265.5 190.0,253.5 190.0,237.5"/>
@@ -21,7 +21,7 @@
   <path class="cutter" d="M470 222.1L502 234.1L502 385L476 385L476 244.1Z"/>
   <line class="arrow" x1="455" y1="287.5" x2="405" y2="287.5"/>
   <text class="label" x="560" y="290">dead centre in the stub's</text>
-  <text class="label" x="560" y="306">centre hole (Ops 50–100)</text>
+  <text class="label" x="560" y="306">centre hole (Ops 40–90)</text>
   <line class="leader" x1="600" y1="276" x2="650" y2="240"/>
   <circle class="leader-dot" cx="650" cy="240" r="2"/>
   <text class="label" x="515" y="335">AR toward the shoulder:</text>

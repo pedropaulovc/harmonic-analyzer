@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 488.45" width="720" height="488.45" font-family="Arial, Helvetica, sans-serif" font-size="14">
-<!-- Hand picture, to scale, from the prechips turned-shaft template's render (prechips.turned_shaft_diagrams), the 3-jaw's jaws and shim wrap redrawn as the ER-40 collet chuck: body, nut and collet schematic, the collet drawn short, its nose where the jaw fronts were. The far end domed with the ball turner: its pivot on the axis one radius behind the faced end, the bit swept from the apex toward you. Styles: prechips.palette. -->
+<!-- Hand picture, to scale, from the prechips turned-shaft template's render (prechips.turned_shaft_diagrams), the 3-jaw's jaws and shim wrap redrawn as the ER-32 collet holder (rod collet session; the 4-jaw gripping its shank lies off the picture): body, nut and collet schematic, the collet drawn short, its nose where the jaw fronts were. The far end domed with the ball turner: its pivot on the axis one radius behind the faced end, the bit swept from the apex toward you. Styles: prechips.palette. -->
 <defs>
   <marker id="prechips-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M0 0L10 5L0 10z" fill="#111" />
@@ -86,7 +86,7 @@
 <g class="label" fill="#111">
 <text x="423.8" y="338.45" text-anchor="end" class="datum-label" fill="#b22" font-weight="bold">Z0</text>
 <text x="338.9" y="353.45" text-anchor="middle">.500 out</text>
-<text x="154.04" y="129.55" text-anchor="middle">ER-40 collet chuck,</text>
+<text x="154.04" y="129.55" text-anchor="middle">ER-32 collet holder,</text>
 <text x="154.04" y="145.55" text-anchor="middle">the {{process.collet_mm:d}} mm collet on the blank</text>
 <text x="406.42" y="410.45" text-anchor="middle">ball turner (schematic):</text>
 <text x="406.42" y="426.45" text-anchor="middle">R.160 about a pivot on the axis,</text>

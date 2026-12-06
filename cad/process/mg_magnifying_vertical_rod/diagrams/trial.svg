@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 488.45" width="720" height="488.45" font-family="Arial, Helvetica, sans-serif" font-size="14">
-<!-- Hand picture, to scale, from the prechips turned-shaft template's render (prechips.turned_shaft_diagrams), the 3-jaw's jaws and shim wrap redrawn as the ER-40 collet chuck: body, nut and collet schematic, the collet drawn short, its nose where the jaw fronts were. The trial offcut in the ER-40 collet; the AR tool faces its end to Z0; the ball turner has its own picture. Styles: prechips.palette. -->
+<!-- Hand picture, to scale, from the prechips turned-shaft template's render (prechips.turned_shaft_diagrams), the 3-jaw's jaws and shim wrap redrawn as the ER-32 collet holder (rod collet session; the 4-jaw gripping its shank lies off the picture): body, nut and collet schematic, the collet drawn short, its nose where the jaw fronts were. The trial offcut in the ER-32 collet; the AR tool faces its end to Z0; the ball turner has its own picture. Styles: prechips.palette. -->
 <defs>
   <marker id="prechips-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M0 0L10 5L0 10z" fill="#111" />
@@ -79,7 +79,7 @@
 <g class="label" fill="#111">
 <text x="406.02" y="338.45" text-anchor="end" class="datum-label" fill="#b22" font-weight="bold">Z0</text>
 <text x="330.01" y="353.45" text-anchor="middle">.450 out</text>
-<text x="158.1" y="129.55" text-anchor="middle">ER-40 collet chuck,</text>
+<text x="158.1" y="129.55" text-anchor="middle">ER-32 collet holder,</text>
 <text x="158.1" y="145.55" text-anchor="middle">the {{process.collet_mm:d}} mm collet on the offcut</text>
 <text x="423.02" y="410.45" text-anchor="middle">turning tool</text>
 <text x="423.02" y="426.45" text-anchor="middle">(schematic):</text>
@@ -88,6 +88,6 @@
 <text x="423.02" y="474.45" text-anchor="middle">cross-slide in</text>
 </g>
 <g class="title" fill="#555" font-style="italic">
-<text x="20" y="24">Trial offcut in the chuck, seen from above</text>
+<text x="20" y="24">Trial offcut in the collet, seen from above</text>
 </g>
 </svg>
