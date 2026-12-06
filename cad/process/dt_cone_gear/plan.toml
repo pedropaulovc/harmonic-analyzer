@@ -30,6 +30,11 @@
 # - Every material other than the plan's C36000 is declared where it is cut
 #   (material_key, turning_material, milling_material on the C67500 setups
 #   and ops) and printed on that setup.
+# - Order with the arbors (#4148): the arbors are fitted to blanks made here
+#   (TL-07's seat to T024's reamed bore; TL-03's Op 90 to the broached
+#   blanks; the kit's step 8 slides a blank on), so Setups 1-5 come first,
+#   then those arbors and the kit by their own travelers, then Setups 10-11.
+#   Setups 6-9 need neither arbor. Only the index plate TL-01 is made first.
 # - Setup 10, mill, T024 on the round arbor MHA-DT-03-TL-07 (collar TL-08,
 #   #8-32 nut at 10 in-lb dry, no tail centre: owner ruling 2026-11-20,
 #   #2356, quoted in machinist_exceptions.yaml TV-001).
@@ -38,6 +43,22 @@
 # - Setup 11, mill, T030-T120 on the keyed arbor kit MHA-DT-03-TL-05 by its
 #   sheet's steps 10-13 once, then 15-30 for each blank (its setup table:
 #   collar, first index), the tail centre in.
+# - Setup 11's clock (#4148): the kit's steps 15-19 level item 1's flat by
+#   turning the head with the plunger out, which leaves the plunger between
+#   holes of the blank's circle. Snapping it to the nearest hole by the head
+#   would cost up to half a hole at the gear (.30° on the 15 circle), past
+#   the clock stack's margin (1.093-1.113° of note 1's 1.15°). So Op 650
+#   re-seats the plunger without turning the spindle: the spindle locked,
+#   the crank swung on its worm shaft with the centre nut slack (the maker's
+#   indirect-indexing step: "after loosening of central nut shift hand
+#   crank"), the nut tightened, then the worm's backlash taken up the
+#   indexing way and the flat read again to step 18's .0003. Every crank
+#   move from the levelling on (step 19, the first index, every tooth) is
+#   the one indexing way, clockwise facing the plate. The stack keeps its
+#   terms: the flat's reading (.0003 over .250, read after the re-seat) and
+#   the first index's pin and hole error, counted from a seated hole.
+#   Default pending the owner's check (2026-12-06) that the BS-0's crank
+#   swings on its shaft with the centre nut slack.
 # - Setup 12, bench: burrs off the tooth ends.
 # Cutter order (#3941): #8 T012, #6 T018, #5 T024, #4 T030, #3 T036-T054,
 # #2 T060-T120: one change a range; Z0 is set again at each change.
@@ -82,10 +103,10 @@
 # - Every cutter move to or from the block, or onto the work, starts with Z
 #   up until the stub arbor's nut stands over the work (and the tailstock) and
 #   comes down beside the blank with the rim clear of it.
-# - The kit's flat (sheet TL-05 steps 16-17, 26-28) is read by the lever
-#   indicator on its base on the mill's head, where the sheet says in the
-#   spindle: it moves by Z the same way, and the stub arbor stays in its
-#   collet, so Z0 holds for the range's later blanks.
+# - The kit's flat (sheet TL-05 steps 16-17, 26-28, and Op 650's re-read)
+#   is read by the lever indicator on its base on the mill's head, where the
+#   sheet says in the spindle: it moves by Z the same way, and the stub
+#   arbor stays in its collet, so Z0 holds for the range's later blanks.
 # - The reamers go to .45 on the quill: their full diameter past the part-
 #   off's far side (.386), their ends short of the drills' full diameter
 #   (the 23/64 to .517, the C to .537).
@@ -135,7 +156,9 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Make first", "The keyed arbor kit MHA-DT-03-TL-05 through step 9 of its sheet (the key MHA-DT-03-TL-06 bonded), the round arbor MHA-DT-03-TL-07 and its collar TL-08, and the index plate MHA-DT-03-TL-01: each by its own traveler."],
+  ["Make first", "The index plate MHA-DT-03-TL-01, by its own traveler."],
+  ["After Setup 5", "Now the arbors, each by its own traveler: they are fitted to the blanks made in Setups 2–5. The round arbor MHA-DT-03-TL-07 (its seat is turned to T024's reamed bore) and its collar TL-08. The keyed arbor MHA-DT-03-TL-03 (its Op 90 fits the seat to the broached blanks, MHA-DT-07's with them), then the kit MHA-DT-03-TL-05 through step 9 of its sheet (the key MHA-DT-03-TL-06 bonded; step 8 slides a blank on). Setups 6–9 need neither arbor and may run meanwhile; Setup 10 waits for TL-07, Setup 11 for the kit."],
+  ["At assembly", "Two of the drawing's notes are finished off this traveler. Note 1's fit on T024 and the keyed gears: the lands of the cone gear shaft MHA-DT-04 are turned to these bores by its own traveler. Note 2's last check, the teeth turning with no bind, is made when the drive train is put together."],
   ["Faces", "First face: the one faced on the piece's end (Setups 2, 3, 6). Parted face: the other (on T012 and T018 the sawn end), faced to the width in Setup 4 or 9. On an arbor the first face seats on the shoulder."],
   ["Tags", "A tag on each blank from Setup 2 on, its gear's number (T030 …): the tables below are read by it."],
 ]
@@ -890,7 +913,7 @@ speed_kind = "spindle"
 tool = "reamer-0615"
 drilling = "none"
 sizing = "other"
-instruction = "Ream .0615 to {{process.bore_ream_in:.2dot}} on the quill scale, zeroed with the lead in the mouth."
+instruction = "Ream .0615 to {{process.bore_ream_in:.2dot}} on the quill scale, zeroed with the lead in the mouth. The bore's size is the reamer's: its .0615–.0620 cut, against the cone tip gear MHA-DT-37's spigot (.0602–.0612, by its own traveler), makes note 1's bonded clearance .0003–.0018."
 diagram = { file = "diagrams/ream53.svg", alt = "To scale, in section: the .0615 reamer from the tailstock through the #53 hole to .42 on the quill, past Z-.4000." }
 settings = "lathe-ream-0615-c675"
 cut_diameter_mm = 1.5621
@@ -1030,7 +1053,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Cutter well clear. A Ø.040 pin laid in space 1; lever indicator on its base on the table, the stylus on the pin's top: zero. Unlock, index one tooth, the pin in the next space, read; every space round."
+instruction = "Cutter well clear. Space 1 turned to the top: a quarter turn of the head's spindle, the way that brings it up (T012 6 holes, T018 10 crank turns); lock. A Ø.040 pin laid in space 1; lever indicator on its base on the table, the stylus on the pin's top: zero. Unlock, index one tooth, the pin in the space now on top, read; every space round."
 inspection = "All readings within {{process.pins_spread_in:.4dot}}: then the piece out. Over: a tooth is out; scrap, a new piece from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.pins_spread_mm}}"] }]
 
@@ -1289,7 +1312,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.keyed_span_mm}}"], supports_mm = [0, "{{process.keyed_span_mm}}"], section_mm = { diameter = "{{process.keyed_seat_mm}}" } }
 
 [[setups.operations]]
-instruction = "The BS-0 as Op 280, its tailstock in the same T-slot to the right. Each blank's plate and circle by the table 'Gears' (A 15–20, B 21–33, C 37–49 holes; TL-01 24, 51, 57): plate on, the index pin in the circle, the sector arms set to one tooth."
+instruction = "The BS-0 as Op 280, its tailstock in the same T-slot to the right. Each blank's plate and circle by the table 'Gears' (A 15–20, B 21–33, C 37–49 holes; TL-01 24, 51, 57): plate on, the index pin in the circle, the sector arms set to one tooth. From the flat's levelling (Op 650) to the blank's last tooth the crank turns one way only, clockwise facing the plate: the worm's backlash is then always taken up the same way."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1328,7 +1351,10 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Kit sheet steps 15–20: the key's flat level, then the head's spindle locked. First Z up until the stub arbor's nut stands .50 over the tailstock. The lever indicator reads the flat on its base on the mill's head, not held in the spindle: the head moves by Z just the same, and the stub arbor stays in its collet, so the cutter's Z0 holds."
+instruction = "Kit sheet steps 15–20: item 1's flat turned upright, facing the cutter (the key pointing at it), levelled, then the head's spindle locked. First Z up until the stub arbor's nut stands .50 over the tailstock. The lever indicator reads the flat on its base on the mill's head, not held in the spindle: the head moves by Z just the same, and the stub arbor stays in its collet, so the cutter's Z0 holds. Steps 15 and 19 turn the crank clockwise only, the plunger out; past the level, back it off a quarter turn and come up again clockwise. Then the plunger, between holes, goes back into the blank's circle with the spindle still locked: slacken the crank's centre nut, swing the crank on its shaft to the nearest hole, plunger in, tighten the nut. Unlock the spindle; a light hand turns the chuck back, against the way the clockwise crank drives it, until it stops (the backlash taken up); hold it there and read the flat as steps 16–17; lock."
+diagram = { file = "diagrams/reseat-keyed.svg", alt = "Plate A's 15-hole circle seen facing the plate: the crank's plunger between two holes after the flat's levelling, the crank swung on its slackened centre nut into the nearest hole, the spindle locked." }
+inspection = "The plunger in its hole and the flat zero within .0003 (step 18's reading). Not: the plunger out, the crank clockwise as step 19 back to level, lock, and re-seat it again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, 0.00762] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1336,7 +1362,7 @@ tool = "torque-driver"
 drilling = "none"
 sizing = "other"
 instruction = "Kit sheet steps 21–28 for the blank (its tag, the table 'Gears'): the blank on over the key to the shoulder; its collar; the nut {{process.nut_torque_in_lb:g}} in-lb dry (torque driver, 7/16 socket); the tail centre into the arbor's end, light contact; the checks of steps 25–28, the flat read again by the indicator on the mill's head."
-inspection = "The blank does not turn or slide by hand, and the flat reads zero within .0003 again (step 27). Not: steps 24 back to 21 undone; wipe the faces, the seat and the key; mount again."
+inspection = "The blank does not turn or slide by hand, and the flat reads zero within .0003 again (step 27). The blank loose: steps 24 back to 21 undone; wipe the faces, the seat and the key; mount again. The flat off zero: step 28, then Op 650 again from step 16, the plunger's re-seat with it."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1348,7 +1374,7 @@ instruction = "Z0 on the block. Z up until the stub arbor's nut stands over the 
 diagram = { file = "diagrams/zero-keyed.svg", alt = "To scale, from the right at the block: the 1-2-3 block under the axis's line past the tailstock, the range's cutter with a tooth on the .002 feeler blade on its top, the spacers and nut beside it; A from the block's top to the axis; the central plane w/2 + .002 over the block's top." }
 
 [[setups.operations]]
-instruction = "Kit sheet steps 29–30: unlock the head's spindle; turn the crank the blank's first index (table 'Gears', half a tooth, either way), on the blank's own circle; lock."
+instruction = "Kit sheet steps 29–30: the sector arms' first arm against the plunger; unlock the head's spindle; turn the crank clockwise by the blank's first index (table 'Gears', half a tooth: the setup table's either way taken clockwise), counted in holes of the blank's circle from the hole the plunger sits in since Op 650; lock."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1371,7 +1397,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over the blank's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`; run the file here; 20 turns to the first space, run; 20 turns back; read W again. Still over the band: the same shift again. In the band: on to Op 720. Under: the teeth are thin; scrap, a new blank from Setup 2."
+instruction = "If W is over the blank's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`; run the file here; 20 turns on, clockwise, to the first space, run; 20 turns on again to the opposite space; read W again. Still over the band: the same shift again. In the band: on to Op 720. Under: the teeth are thin; scrap, a new blank from Setup 2."
 inspection = "W in the blank's band (table 'Gears')."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_over_pins_band_mm}}" }]
 
