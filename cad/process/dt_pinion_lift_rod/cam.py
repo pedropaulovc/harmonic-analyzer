@@ -226,16 +226,11 @@ def _crown_checks(
     shift = max(
         _cap(r, d_hi / 2) - _cap(r, d_lo / 2) for r in (r_lo, r_hi)
     )
-    if not math.isclose(p["crown_height_shift_in"], round(shift / IN, 4), abs_tol=1e-9):
-        raise ValueError(
-            f"process.crown_height_shift_in {p['crown_height_shift_in']:g}, "
-            f"the window shifts {shift / IN:.4f}"
-        )
     resolution = shop["gauges"]["height-gauge"]["resolution_mm"]
-    if not p["crown_height_shift_in"] * IN < resolution / 2:
+    if not shift < resolution / 2:
         raise ValueError(
-            "crown_height_shift_in: one bar's crown height window differs from "
-            "the band by half the height gauge's resolution or more"
+            f"one bar's crown height window differs from the band by "
+            f"{shift / IN:.5f}, half the height gauge's resolution or more"
         )
     tall = _cap(r_lo, d_hi / 2)
     short = _cap(r_hi, d_lo / 2)

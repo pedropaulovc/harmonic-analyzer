@@ -123,11 +123,10 @@ crown_feeler_r_max_in = 0.1971
 # tallest: the adapter's cad.dome_far_form_height_min/max, which Op 140 and the
 # pictures print too (#4170: the band used to be the heights every O.D. shares,
 # .0439–.0500, and scrapped good crowns at both ends). On one bar the window is
-# narrower by at most crown_height_shift_in (R.18 moves .0004 between Ø.2492
-# and .2500, R.20 .0003), under half the height gauge's .001 graduation, so the
-# reading cannot tell the bar's own window from the band; cam.py recomputes it
-# against the shop's gauges.height-gauge resolution.
-crown_height_shift_in = 0.0004
+# narrower by at most .0004 (R.18 moves .00039 between Ø.2492 and .2500, R.20
+# .00032), under half the height gauge's .001 graduation, so the reading
+# cannot tell the bar's own window from the band; cam.py computes that shift
+# and checks it against the shop's gauges.height-gauge resolution.
 # The flats are stationed from the crown's root: the program cuts them from
 # the apex (X0) at the R.1875 crown's stations, which hold the root bands
 # for every crown in R.18–.20 (cam.py checks it); Op 300 reads them from
