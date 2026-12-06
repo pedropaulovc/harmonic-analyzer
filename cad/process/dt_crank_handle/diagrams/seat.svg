@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 150 px/in: the 1-1/16 in square oak in the 4-jaw, .82 in the jaws and 2.68 out (process.stickout_in), the butt end to the right; the counterbore Ø.45 x .17 deep and the 3/16 hole dashed. The No. 3 centre drill (centre-drills-carbide-60, trade size 3: pilot 7/64, body 1/4, 60° cone) from the tailstock, its pilot in the hole and its cone fed .008 (process.seat_feed_in) past its touch on the hole's mouth on the floor: the seat about Ø.197 at the floor's plane. The chuck is schematic; the drill's body ends in a break line. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 2, Op 90: the No. 3 centre drill cuts the dead centre's seat in the hole's mouth on the floor (to scale)</text>
+  <rect class="clamp" x="20" y="44.31" width="120" height="46"/>
+  <rect class="clamp" x="20" y="249.69" width="120" height="46"/>
+  <rect class="fixture-vise" x="-6" y="24.31" width="26" height="291.38"/>
+  <text class="label-on-clamp" x="24" y="60.31">4-jaw</text>
+  <path class="part-kept" d="M17.00 90.31L537.50 90.31L537.50 249.69L17.00 249.69Z"/>
+  <path class="hidden" d="M510.80 155.94L219.50 155.94M510.80 184.06L219.50 184.06"/>
+  <path class="hidden" d="M537.50 136.25L512.00 136.25L512.00 203.75L537.50 203.75"/>
+  <path class="part-removed" d="M512.00 155.25L510.80 155.94L512.00 155.94Z"/>
+  <path class="part-removed" d="M512.00 184.75L510.80 184.06L512.00 184.06Z"/>
+  <line class="centre-line" x1="7" y1="170.0" x2="745" y2="170.0"/>
+  <line class="datum" x1="512.00" y1="46" x2="512.00" y2="84"/>
+  <text class="datum-label" x="506.00" y="58" text-anchor="end">Z0 the floor</text>
+  <path class="cutter" d="M484.16 161.80L500.66 161.80L518.93 151.25L700.00 151.25L694.00 170.00L700.00 188.75L518.93 188.75L500.66 178.20L484.16 178.20Z"/>
+  <line class="arrow" x1="660.00" y1="230.00" x2="600.00" y2="230.00"/>
+  <text class="label" x="560.00" y="140.00">No. 3 centre drill</text>
+  <text class="label" x="200" y="300.00">its cone fed .008 past the touch on the hole's mouth: the 60° seat, about Ø.20</text>
+</svg>
