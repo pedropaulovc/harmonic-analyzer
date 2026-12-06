@@ -677,7 +677,7 @@ gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_
 
 [[setups.operations]]
 instruction = "Each insert's shank dry in its own slot (the bar on the bench): S on the floor, W against the plate-side wall, the shoulder to the end face; then the feeler gauge's .002 leaf tried beside the face opposite W."
-inspection = "The shank slides in to the floor by hand with no force and no rock; the .002 leaf does not enter. If tight: Setup 7 again on that insert alone, W down, gripped on flats 3 and 4, Z0 on the bed raised by `<w − .4380>` (its slot's w, Op 150): run sm-summing-lever-36-shank-flat-4 (flat 2 .0005 lower); deburr as Op 250; this Op again. If the leaf enters: scrap; the job stops for a new bar."
+inspection = "The shank slides in to the floor by hand with no force and no rock; the .002 leaf does not enter. If tight: Setup 7 again on that insert alone, W down, gripped on flats 3 and 4, Z0 on the bed raised by `<wE − .4380>` or `<wF − .4380>` (its own slot's reading, Op 150): run sm-summing-lever-36-shank-flat-4 (flat 2 .0005 lower); deburr as Op 250; this Op again. If the leaf enters: scrap; the job stops for a new bar."
 gauge_checks = "other"
 
 [[setups]]
