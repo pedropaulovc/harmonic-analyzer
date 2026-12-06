@@ -187,7 +187,8 @@ rows = [
 #   the record carries no diameter field).
 # - The vise: workholding.vise-pm-6 jaw_height_mm (bed slideway to jaw top),
 #   jaw_width_mm, opening_mm and bed_height_mm (table to bed).
-# - Parallels: fixtures.parallels-lms-6745's note (the vendor's sizes).
+# - Parallels: fixtures.parallels-lms-6745's and fixtures.parallels-lms-1232's
+#   notes (the vendor's sizes).
 # Not printed: the tool-setter puck, because the M6 measures every tool on it
 # and no traveler number depends on its height or diameter.
 [notes.standing-shop-values]
@@ -198,5 +199,5 @@ rows = [
   ["Probe body", "Ø1.915, 1.560 tall; its face 2.000 above the ball's centre (gauges.touch-probe-3d)."],
   ["Edge finder radius", ".1000: half its .200 tip (tools.edge-finder)."],
   ["PM 6 in vise", "Jaws 1.7695 above the bed, 6.247 wide, opening to 5.750; bed 2.886 above the table (workholding.vise-pm-6)."],
-  ["Parallels", "LittleMachineShop 6745: 1/8 thick, 4 long; pairs 1/2 to 1 high by 1/16; shims 9/64 and 5/32 (fixtures.parallels-lms-6745)."],
+  ["Parallels", "LittleMachineShop 6745: 1/8 thick, 4 long; pairs 1/2 to 1 high by 1/16; shims 9/64 and 5/32 (fixtures.parallels-lms-6745). LittleMachineShop 1232: 1/8 thick, 6 long; pairs 1/2 to 1-5/8 high by 1/8 (fixtures.parallels-lms-1232)."],
 ]

@@ -242,7 +242,7 @@ TOOLS: tuple[Tool, ...] = (
     Tool(
         "Parallels",
         r"\bPARALLELS\b",
-        ("shop-equipment:fixtures.parallels-lms-6745",),
+        ("shop-equipment:fixtures.parallels-lms-6745", "shop-equipment:fixtures.parallels-lms-1232"),
     ),
     Tool(
         "V-blocks",

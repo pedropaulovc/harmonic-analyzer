@@ -134,8 +134,8 @@ saddle_width_mm = 25.4
 saddle_height_mm = 12.7
 saddle_floor_min_mm = 9.5504
 # In the PM 6 in vise (workholding.vise-pm-6, its bed 73.3044 above the
-# table, its jaws 44.9453 high): the 1 in and 1/2 in parallel pairs stacked,
-# 38.1, so the jaws grip 6.85 (.27 in) and the cutter at the deepest floor
+# table, its jaws 44.9453 high): the 1-1/2 in parallel pair of the 6 in set
+# (fixtures.parallels-lms-1232), 38.1, so the jaws grip 6.85 (.27 in) and the cutter at the deepest floor
 # passes 2.7 (.10 in) over the jaw tops; centred on the 158.67 jaws.
 vise_bed_height_mm = 73.3044
 saddle_parallel_height_mm = 38.1
@@ -328,9 +328,9 @@ uses = ["files", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "PM 6 in vise. The 1 in parallel pair stacked on the 1/2 in pair (1-1/2 in) against the jaws; the blank on them, a 1 in face down, its 3-1/4 in along X, centred on the jaws, gripped on its two 1/2 in faces: .27 in the jaws, its top .23 above them."
+holding = "PM 6 in vise. The 1-1/2 in parallel pair of the 6 in set against the jaws; the blank on them, a 1 in face down, its 3-1/4 in along X, centred on the jaws, gripped on its two 1/2 in faces: .27 in the jaws, its top .23 above them."
 datum = "No program: the slot by MDI (Ops 50–60). `G54` per blank: X0 the blank's middle (3D probe on both ends); Y0 its front face; Z0 its top (3D probe)."
-diagram = { file = "diagrams/saddle.svg", alt = "Plan: the blank in the vise, its slot hatched across the middle, the 1/2 in end mill on the first pass at X −.5000 fed +Y over both jaws. Section across the jaws: the stacked parallels, the blank gripped .27, the end mill, to scale, on the rough level, .10 over the jaw tops at the deepest floor." }
+diagram = { file = "diagrams/saddle.svg", alt = "Plan: the blank in the vise, its slot hatched across the middle, the 1/2 in end mill on the first pass at X −.5000 fed +Y over both jaws. Section across the jaws: the parallels, the blank gripped .27, the end mill, to scale, on the rough level, .10 over the jaw tops at the deepest floor." }
 envelope = { x_span_mm = ["{{process.saddle_length_mm}}", 5.08], y_span_mm = [45.4, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.saddle_parallel_height_mm}}", "{{process.saddle_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.saddle_parallel_height_mm}}", "{{process.saddle_floor_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.hss_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.hss_half_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.saddle_width_mm}}", along_jaws_mm = "{{process.saddle_length_mm}}", part_height_mm = "{{process.saddle_height_mm}}", parallel_height_mm = "{{process.saddle_parallel_height_mm}}", overhang_mm = ["{{process.saddle_jaw_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 # Signed spans are written out (a template cannot negate): extent and clamp
