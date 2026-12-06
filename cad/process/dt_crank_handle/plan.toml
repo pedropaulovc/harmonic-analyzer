@@ -141,13 +141,14 @@ blade_width_in = 0.0625
 waist_z_in = 1.64
 peak_z_in = 0.46
 # The dead centre's seat (Op 90): the No. 3 centre drill's 60° cone (its
-# pilot 7/64, under the 3/16 hole; its body 1/4, over it) fed .012 on the
-# quill past its touch on the hole's mouth on the floor cuts a 60° seat whose
-# leg across the floor is .012 x tan 30° = .007, inside the title block's
-# .010 MAX edge break with .003 to spare for the scale. The dead centre's cone
-# then bears on that whole seat, not on a sharp edge it would crush.
-seat_feed_in = 0.012
-seat_leg_in = 0.007
+# pilot 7/64, under the 3/16 hole; its body 1/4, over it) fed .008 on the
+# quill past its touch on the hole's mouth on the floor cuts a 60° seat with
+# legs of .008 along the hole and .008 x tan 30° = .005 across the floor,
+# both inside the title block's .010 MAX chamfer with .002 to spare for the
+# touch and the scale. The dead centre's cone then bears on that whole seat,
+# not on a sharp edge it would crush.
+seat_feed_in = 0.008
+seat_leg_in = 0.005
 
 [[tools]]
 id = "hacksaw"
@@ -385,7 +386,7 @@ diagram = { file = "diagrams/seat.svg", alt = "To scale: the No. 3 centre drill 
 rpm = 1500
 feed = "tailstock quill by hand, light"
 cut_diameter_mm = 5.1
-inspection = "Not gauged: the 60° cone fed {{process.seat_feed_in:.3dot}} past its touch leaves a leg of {{process.seat_leg_in:.3dot}} across the floor, inside R{{cad.edge_break_in:.3dot}} MAX."
+inspection = "Not gauged: the 60° cone fed {{process.seat_feed_in:.3dot}} past its touch leaves legs of {{process.seat_feed_in:.3dot}} along the hole and {{process.seat_leg_in:.3dot}} across the floor, inside the {{cad.chamfer_max_in:.3dot}} MAX chamfer."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -467,7 +468,7 @@ tool = "roll-220"
 drilling = "none"
 sizing = "other"
 uses = ["loupe"]
-instruction = "Break the nose's outer edge, the hole's mouth at the nose and the counterbore's mouth lightly with the 220 roll. The counterbore's floor corner stays as cut. Then the loupe, straight down on each face, on those three edges; by eye, the centre's seat on the floor (Ops 90–130)."
+instruction = "Break the nose's outer edge, the hole's mouth at the nose and the counterbore's mouth lightly with the 220 roll. The counterbore's floor corner stays as cut. Then the loupe, straight down on each face, on those three edges; and a look at the centre's seat on the floor (Ops 90–130)."
 inspection = "Each of the three, by the loupe: the break no wider than 2½ of the reticle's .0039 in divisions (R{{cad.edge_break_in:.3dot}} MAX). The seat on the floor: even all round, no scorch or torn fibres. Either not so: the handle is scrap; make another from Setup 1."
 gauge_checks = "other"
 

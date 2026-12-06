@@ -117,14 +117,15 @@ def test_the_dead_centre_seats_in_the_hole_clear_of_the_counterbore_wall() -> No
 
 def test_the_centre_seat_is_inside_the_edge_break() -> None:
     # Op 90's No. 3 centre drill: its pilot enters the hole, its body is wider
-    # than the hole's mouth, and the quill's feed past the touch leaves a leg
-    # across the floor (the printed seat_leg_in) inside the title block's
-    # .010 MAX edge break, the hole at either end of its band.
+    # than the hole's mouth, and the quill's feed past the touch leaves a 60°
+    # seat whose two legs (the feed along the hole, the printed seat_leg_in
+    # across the floor) stay inside the title block's .010 MAX chamfer with
+    # .002 to spare for the touch and the scale.
     hole = FEATURES["pivot_bore"]["dia"]
     assert 7 / 64 * IN < hole[0] and hole[1] < 0.25 * IN
-    leg = P["seat_feed_in"] * math.tan(math.radians(30.0))
-    assert leg == pytest.approx(P["seat_leg_in"], abs=0.0005)
-    assert leg < 0.010 - 0.002
+    across = P["seat_feed_in"] * math.tan(math.radians(30.0))
+    assert across == pytest.approx(P["seat_leg_in"], abs=0.0005)
+    assert max(P["seat_feed_in"], across) <= 0.010 - 0.002
 
 
 def test_the_live_centre_would_meet_the_turning_so_the_dead_centre_stays() -> None:
