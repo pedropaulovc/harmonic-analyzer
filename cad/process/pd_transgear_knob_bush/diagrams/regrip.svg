@@ -1,36 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 499.0" width="720" height="499.0" font-family="Arial, Helvetica, sans-serif" font-size="14">
-  <!-- Hand picture, to scale, from the prechips turned-bush template's render (prechips.bush_diagrams), the 3-jaw's jaws and shim wrap redrawn as the ER-40 collet chuck: body, nut and collet schematic, the collet drawn short, its nose where the jaw fronts were. The bush turned round, its Ø.64 section in the collet with nothing behind it: the parted end (the hub face) faced to the shoulder station, then the Ø.52 boss turned back to its step. Styles: prechips.palette. -->
-  <rect class="paper" width="720" height="499.0"/>
-  <rect class="fixture-vise" x="84" y="145" width="150" height="50"/>
-  <rect class="fixture-vise" x="84" y="345" width="150" height="50"/>
-  <rect class="part-arriving" x="371.25" y="209.06" width="4.69" height="121.88"/>
-  <path class="part-kept" d="M90.00 218.61L168.28 218.61L168.28 195.00L289.22 195.00L289.22 209.06L371.25 209.06L371.25 330.94L289.22 330.94L289.22 345.00L168.28 345.00L168.28 321.39L90.00 321.39Z"/>
-  <rect class="part-removed" x="289.22" y="195" width="82.03" height="14.06"/>
-  <rect class="part-removed" x="289.22" y="330.94" width="82.03" height="14.06"/>
-  <rect class="part-removed" x="371.25" y="209.06" width="4.69" height="121.88"/>
-  <rect class="hidden" x="90" y="240.82" width="281.25" height="58.36"/>
-  <polygon class="clamp" points="260,195 260,185 250,173 80,185 80,195"/>
-  <polygon class="clamp" points="260,345 260,355 250,367 80,355 80,345"/>
-  <polygon class="fixture-vise" points="258,184 249,172 234,172 234,155 258,155"/>
-  <polygon class="fixture-vise" points="258,356 249,368 234,368 234,385 258,385"/>
-  <path class="cutter" d="M371.25 351.00l18 5v44h-18z"/>
-  <line class="centre-line" x1="20" y1="270" x2="485.94" y2="270"/>
-  <line class="datum" x1="371.25" y1="185" x2="371.25" y2="355"/>
-  <line class="arrow" x1="399.25" y1="391" x2="399.25" y2="359"/>
-  <polyline class="leader" points="256.03 133.31 250 164 245 186"/>
-  <circle class="leader-dot" cx="245" cy="186" r="1.8"/>
-  <polyline class="leader" points="422.31 133.31 330.23 164 330.23 209.06"/>
-  <circle class="leader-dot" cx="330.23" cy="209.06" r="1.8"/>
-  <polyline class="leader" points="380.25 421 380.25 405 380.25 387"/>
-  <circle class="leader-dot" cx="380.25" cy="387" r="1.8"/>
-  <text class="datum-label" x="367.25" y="369" text-anchor="end">Z0</text>
-  <text class="label" x="256.03" y="96.31" text-anchor="middle">ER-40 collet chuck,</text>
-  <text class="label" x="256.03" y="112.31" text-anchor="middle">the collet on the Ø.64;</text>
-  <text class="label" x="256.03" y="128.31" text-anchor="middle">nothing behind the part</text>
-  <text class="label" x="422.31" y="128.31" text-anchor="middle">turn Ø.510–.530</text>
-  <text class="label" x="380.25" y="437" text-anchor="middle">turning tool</text>
-  <text class="label" x="380.25" y="453" text-anchor="middle">(schematic):</text>
-  <text class="label" x="380.25" y="469" text-anchor="middle">face to Z0</text>
-  <text class="label" x="380.25" y="485" text-anchor="middle">cross-slide in</text>
-  <text class="title" x="20" y="24">Part turned round in the chuck, seen from above</text>
-</svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The bush turned round on its Ø.64 section over a shim wrap: the parted end (the hub face) faced to the shoulder station, then the Ø.52 boss turned back to its step. Shell: prechips.bush_diagrams; styles: prechips.palette. -->
+<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="turned-bush" data-hold="regrip" data-out="datum" data-grip="outer" data-holes="bore" data-work="face turn" data-turn="step_boss" data-seat="none" data-z0="out"/>

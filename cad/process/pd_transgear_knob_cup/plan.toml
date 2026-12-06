@@ -10,13 +10,9 @@
 # #2425: the 1/4 end mill's square corner is the floor's R.005 MAX; the
 # pilot is a bonded seat made to fit the MHA-PD-08 journal, its size REF
 # and its clearance on the journal the requirement, sheet note 2, rule 4,
-# form 2), part off .02 long. Setup 2, the cup turned round, its outside in
-# the ER-40 collet chuck (owner ruling 2026-12-05, audit Q-T2: a round regrip
-# goes in the collet chuck, not the 3-jaw over a shim wrap), the 12 mm
-# collet, or the 11 mm when the outside mikes .4330 or under (its .43-.45
-# band straddles 11 mm), the chuck's runout set first on the .440 minus pin
-# in the 12 mm collet: face the rear to length from the length read on the
-# calipers, plunge the 1/4 end mill for the head pocket. Bench: deburr,
+# form 2), part off .02 long. Setup 2, the cup turned
+# round on its outside over a shim wrap: face the rear to length from the
+# length read on the calipers, plunge the 1/4 end mill for the head pocket. Bench: deburr,
 # check, oil.
 # Left for MHA-PD-00 step 24 (sheet note 1: LENGTH AND PILOT DEPTH ARE SUPPLY
 # SIZES): the front face is faced at fit-up until the pilot depth is the
@@ -109,23 +105,8 @@ pilot_cutter_dia_mm = 6.35
 # sheet's clearance maximum less the set's .001 step (the header above).
 pilot_go_pin_in = 0.25
 pilot_pin_over_journal_max_in = 0.004
-# Setup 2: how much of the outside the collet takes, from the front face.
+# Setup 2: how much of the outside the jaws take, from the front face.
 regrip_grip_in = 0.18
-# Setup 2's ER-40 collets (holders.er40-collets-accusize-3350-0586, each
-# from 1 mm under its size to its size; cad/scripts/test_collet_pd.py): the
-# outside's .430-.450 band (10.92-11.43 mm) lies in the 12 mm collet's
-# 11-12 mm above .4330 and in the 11 mm's at .4330 or under. The chuck's
-# runout is set on the .440 minus pin (gauges.pin-gauges-minus) in the 12 mm
-# collet, to .001 total on the lever indicator (25 of its .001 mm
-# divisions); the 11 mm collet changed in after it adds its own .0003 (the
-# maker's).
-collet_mm = 12
-collet_small_mm = 11
-collet_small_max_in = 0.433
-runout_collet_mm = 12
-runout_pin_in = 0.44
-runout_tir_in = 0.001
-runout_tir_mm = 0.0254
 # The feeler leaf the AR's tip is touched through in Setup 2 (the shop's
 # feeler gauges, cad/config/shop-equipment/gauges.toml feeler-gauges).
 touch_leaf_in = 0.002
@@ -181,26 +162,6 @@ id = "deburr"
 name = "Deburring scraper"
 short = "deburring scraper"
 ref = "deburring-set"
-
-[[tools]]
-id = "collet-chuck"
-name = "ER-40 collet chuck (PM ER40-ADJ-D1-4), with its spanner"
-ref = "collet-chuck-er40-d1-4"
-
-[[tools]]
-id = "collets"
-name = "ER-40 collets, 11 and 12 mm"
-ref = "er40-collets-accusize-3350-0586"
-
-[[tools]]
-id = "pins-minus"
-name = "Class ZZ minus pin gauges, .251–.500 set (the .440)"
-ref = "pin-gauges-minus"
-
-[[tools]]
-id = "dti"
-name = "Lever test indicator on its magnetic base"
-ref = "dti"
 
 [[setups]]
 machine_kind = "lathe"
@@ -308,24 +269,14 @@ cut_diameter_mm = "{{cad.outside_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round: face the rear to length, plunge the head pocket"
-uses = ["feelers", "collet-chuck", "collets", "pins-minus"]
+uses = ["feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The ER-40 collet chuck in place of the 3-jaw, its runout set first; the {{process.collet_mm:d}} mm collet, or the {{process.collet_small_mm:d}} mm if the outside mikes {{process.collet_small_max_in:.4dot}} or under: {{process.regrip_grip_in:.2dot}} in of the outside in the collet from the front face (a pencil line that far from it at the collet's nose), the nut snug with the chuck's spanner, not hard (the pilot's wall under it is about .095); the parted end about .20 in out. Nothing seats the cup axially."
-datum = "Z0 (carriage DRO): the rear face, {{cad.rear_face_length_in:.2dot}} from the front face, preset from the length read in Op 110 through a {{process.touch_leaf_in:.3dot}} feeler leaf. The pocket's depth runs from it by the tailstock quill scale."
-diagram = { file = "diagrams/regrip.svg", alt = "To scale: the cup turned round, the front end's {{process.regrip_grip_in:.2dot}} in the ER-40 collet, nothing behind it; the AR tool facing the parted end to Z0, the rear face; the head pocket has its own picture." }
-lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.outside_dia_mm}}", stock_diameter_mm = "{{cad.outside_dia_mm}}", stickout_mm = 5.08, minimum_diameter_mm = "{{cad.outside_dia_mm}}", support = "none" }
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "other"
-tool = "dti"
-drilling = "none"
-sizing = "other"
-instruction = "The collet chuck's runout, before the cup goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out. Mike the cup's outside: {{process.collet_small_max_in:.4dot}} or under, change to the {{process.collet_small_mm:d}} mm collet."
-inspection = "The pin within {{process.runout_tir_in:.3dot}} total (25 divisions) over a turn. If not: the adjusting screws again, and read again."
-gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
+holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the front face (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly (the pilot's wall is about .095); the parted end about .20 in out. Nothing seats the cup axially."
+datum = "Z0 (carriage DRO): the rear face, {{cad.rear_face_length_in:.2dot}} from the front face, preset from the length read in Op 100 through a {{process.touch_leaf_in:.3dot}} feeler leaf. The pocket's depth runs from it by the tailstock quill scale."
+diagram = { file = "diagrams/regrip.svg", alt = "To scale: the cup turned round, the front end's {{process.regrip_grip_in:.2dot}} in the jaws over a shim wrap, nothing behind it; the AR tool facing the parted end to Z0, the rear face; the head pocket has its own picture." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outside_dia_mm}}", stock_diameter_mm = "{{cad.outside_dia_mm}}", stickout_mm = 5.08, minimum_diameter_mm = "{{cad.outside_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -342,7 +293,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rear_face_length_band_mm}
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If over {{cad.rear_face_length_max_in:.2dot}} in Op 110: chuck it again as Op 110 and repeat it from that reading. If under {{cad.rear_face_length_min_in:.2dot}}: scrapped, not reworked; make another from Setup 1."
+instruction = "If over {{cad.rear_face_length_max_in:.2dot}} in Op 100: chuck it again as Op 100 and repeat it from that reading. If under {{cad.rear_face_length_min_in:.2dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -350,7 +301,7 @@ speed_kind = "spindle"
 tool = "endmill-1-4"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.pocket_dia_band_mm}}" }
-instruction = "Chuck it again as Op 110. The head pocket: the 1/4 end mill in the tailstock drill chuck, short. Feed it until its end just touches the rear face and zero the quill scale there. Plunge slowly to {{cad.pocket_depth_in:.3dot}}, backing out to clear chips every .03, centred on the #33 hole: its square corner leaves the floor's R{{cad.pocket_corner_radius_max_mm:in.3dot}} MAX."
+instruction = "Chuck it again as Op 100. The head pocket: the 1/4 end mill in the tailstock drill chuck, short. Feed it until its end just touches the rear face and zero the quill scale there. Plunge slowly to {{cad.pocket_depth_in:.3dot}}, backing out to clear chips every .03, centred on the #33 hole: its square corner leaves the floor's R{{cad.pocket_corner_radius_max_mm:in.3dot}} MAX."
 diagram = { file = "diagrams/regrip-pocket.svg", alt = "To scale: the 1/4 end mill from the tailstock plunged {{cad.pocket_depth_in:.3dot}} into the rear face over the #33 hole: the head pocket." }
 settings = "lathe-plunge-1-4-c360"
 cut_diameter_mm = "{{process.pilot_cutter_dia_mm}}"
@@ -359,7 +310,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pocket_dia_band_mm}}" }, 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the pocket is short of {{cad.pocket_depth_min_in:.3dot}} in Op 130: plunge on and read it again. If over {{cad.pocket_depth_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
+instruction = "If the pocket is short of {{cad.pocket_depth_min_in:.3dot}} in Op 120: plunge on and read it again. If over {{cad.pocket_depth_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"

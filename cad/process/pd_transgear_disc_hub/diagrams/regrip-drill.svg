@@ -1,13 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2, Op 150, section through the axis, 200 px to the inch, the hold as Op 90's picture: the spigot (Ø.477 REF, 95.4 px) turned and the flange's rear face faced at x 262, Z0 the spigot's end at x 290.8. The N drill (Ø.302 = 60.4 px) to scale across, 118° point, fed from the tailstock at the end of its feed: the quill .75 past the lips' touch on the spot's rim, its point about .81 from Z0 (x 128.8), broken out of the hub front face (x 220) inside the collet's bore; hatched, the hole it cuts; its length runs on past the break line (the tailstock and its chuck are not drawn). The collet chuck is schematic. Styles: prechips.palette. -->
+  <!-- Setup 2, Op 140, section through the axis, 200 px to the inch, the hold as Op 80's picture: the spigot (Ø.477 REF, 95.4 px) turned and the flange's rear face faced at x 262, Z0 the spigot's end at x 290.8. The N drill (Ø.302 = 60.4 px) to scale across, 118° point, fed from the tailstock at the end of its feed: the quill .75 past the lips' touch on the spot's rim, its point about .81 from Z0 (x 128.8), broken out of the hub front face (x 220) inside the chuck's bore; hatched, the hole it cuts; its length runs on past the break line (the tailstock and its chuck are not drawn). Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 150: the N drill through from the tailstock (to scale, 200 px/in)</text>
-  <rect class="fixture-vise" x="126" y="60" width="80" height="86"/>
-  <rect class="fixture-vise" x="126" y="254" width="80" height="86"/>
-  <polygon class="clamp" points="250,146 250,108 240,96 140,108 140,146"/>
-  <polygon class="clamp" points="250,254 250,292 240,304 140,292 140,254"/>
-  <polygon class="fixture-vise" points="248,107 239,95 206,95 206,72 248,72"/>
-  <polygon class="fixture-vise" points="248,293 239,305 206,305 206,328 248,328"/>
+  <text class="title" x="20" y="22">Setup 2, Op 140: the N drill through from the tailstock (to scale, 200 px/in)</text>
+  <rect class="fixture-vise" x="100" y="60" width="80" height="280"/>
+  <rect class="clamp" x="180" y="111" width="70" height="30"/>
+  <rect class="clamp" x="180" y="259" width="70" height="30"/>
+  <rect class="fixture-support" x="180" y="141" width="70" height="5"/>
+  <rect class="fixture-support" x="180" y="254" width="70" height="5"/>
   <polygon class="part-kept" points="220,146 250,146 250,116 262,116 262,152.3 290.8,152.3 290.8,247.7 262,247.7 262,284 250,284 250,254 220,254"/>
   <rect class="part-removed" x="220" y="169.8" width="70.8" height="60.4"/>
   <line class="centre-line" x1="150" y1="200" x2="600" y2="200"/>
@@ -18,5 +17,5 @@
   <text class="label" x="444" y="310">its point out of the hub front face</text>
   <line class="leader" x1="290.8" y1="250" x2="330" y2="350"/>
   <text class="datum-label" x="334" y="354">Z0: the spigot's end</text>
-  <text class="label" x="104" y="356">ER-40 collet chuck</text>
+  <text class="label" x="104" y="356">3-jaw</text>
 </svg>

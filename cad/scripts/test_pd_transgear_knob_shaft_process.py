@@ -305,7 +305,7 @@ def test_the_z_touch_keeps_the_arbor_nut_beside_the_piece() -> None:
     # The Y touch starts with the cutter's centre there: its rim clear
     # beside the piece.
     assert P["y_touch_clear_in"] + radius < -(P["od_nominal_in"] / 2 + 0.1)
-    # Setup 9's second Z touch runs in Op 460's Y (zero: a tooth's tip on
+    # Setup 9's second Z touch runs in Op 450's Y (zero: a tooth's tip on
     # the tips' nominal Ø): the same rim position past the axis.
     assert P["y_touch_z_seated_in"] == pytest.approx(rim + P["od_nominal_in"] / 2, abs=1e-4)
 
@@ -322,8 +322,9 @@ def test_the_holds_are_the_headers() -> None:
     assert P["jaw_face_mm"] == pytest.approx(grip * IN, abs=1e-3)
     teeth_mid = P["faced_length_in"] - P["f_z_in"] - TIPS["length_nominal"] / IN / 2
     assert P["teeth_station_mm"] == pytest.approx(teeth_mid * IN, abs=1e-3)
-    # Setup 6: the collet's nose .10 behind R (the collet's size:
-    # test_collet_pd).
+    # Setup 6: the jaws on the tips, inside the 4-jaw's grip range.
+    lo, _hi = SHOP["workholding"]["chuck-4jaw-6"]["grip_range_mm"]
+    assert TIPS["dia"][0] > lo
     stickout = P["s6_jaw_back_in"] + P["stub_end_z_in"]
     assert P["s6_stickout_mm"] == pytest.approx(stickout * IN, abs=1e-3)
     # Setup 7: .12 out on the journal, inside three diameters.
@@ -423,37 +424,37 @@ def _centre_ops() -> dict[str, tuple[tools.Tool, float, float, bool]]:
             stub_r,
             True,
         ),
-        "Op 280: the journal roughed from the rear stub's end": (
+        "Op 270: the journal roughed from the rear stub's end": (
             tools.AR,
             0.0,
             P["journal_rough_dia_in"] / 2,
             False,
         ),
-        "Op 310: the journal finished from the rear stub's end": (
+        "Op 300: the journal finished from the rear stub's end": (
             tools.SHARP_NOSE,
             0.0,
             F["journal"]["nominal_dia"] / IN / 2,
             True,
         ),
-        "Op 330: the rear stub parted to its core": (
+        "Op 320: the rear stub parted to its core": (
             tools.BLADE,
             P["rear_part_z_in"] - P["stub_end_z_in"],
             core_r,
             True,
         ),
-        "Op 550: the knurl wheel on the band": (
+        "Op 520: the knurl wheel on the band": (
             KNURL,
             P["knurl_edge_z_in"] - front,
             knurl_r,
             True,
         ),
-        "Op 570: the crests turned from the relief": (
+        "Op 540: the crests turned from the relief": (
             tools.SHARP_NOSE,
             P["crest_from_z_in"] - front,
             knurl_r,
             True,
         ),
-        "Op 580: the front stub parted to its core": (tools.BLADE, P["tip_z_in"] - front, core_r, True),
+        "Op 550: the front stub parted to its core": (tools.BLADE, P["tip_z_in"] - front, core_r, True),
     }
 
 

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 250 px/in: the fitted shaft between the ER-40 collet (off the sheet, on the journal's rear .35) and the live centre in the front stub (to scale from fixtures.live-centre-mt3: the 60° point to its base, then the nose, off the sheet's edge); the straight 40 TPI wheel (1/2 x 3/16) in the bump holder from the operator's side, plunged radially, its chuck-side edge .005 ahead of F, its front edge over the relief; the knurled band drawn with its straight ridges. -->
+  <!-- Hand picture, from above, to scale at 250 px/in: the fitted shaft between the 3-jaw (off the sheet, over the shim on the journal's rear .35) and the live centre in the front stub (to scale from fixtures.live-centre-mt3: the 60° point to its base, then the nose, off the sheet's edge); the straight 40 TPI wheel (1/2 x 3/16) in the bump holder from the operator's side, plunged radially, its chuck-side edge .005 ahead of F, its front edge over the relief; the knurled band drawn with its straight ridges. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 10, Op 550: the 40 TPI wheel plunged on the knurl's band (to scale, 250 px/in)</text>
+  <text class="title" x="20" y="22">Setup 10, Op 520: the 40 TPI wheel plunged on the knurl's band (to scale, 250 px/in)</text>
   <line class="centre-line" x1="40" y1="200" x2="740" y2="200"/>
   <rect class="part-kept" x="595" y="178.8" width="50" height="42.5"/>
   <rect class="part-kept" x="455" y="169.1" width="140" height="61.8"/>
@@ -33,5 +33,5 @@
   <text class="label" x="515" y="145">1/4-20 thread</text>
   <line class="leader" x1="424.5" y1="168" x2="500" y2="122"/>
   <text class="label" x="504" y="118">knurled: straight ridges</text>
-  <text class="label" x="24" y="110">the journal; the {{process.s10_collet_mm:d}} mm collet, off the sheet</text>
+  <text class="label" x="24" y="110">the journal; the 3-jaw over the shim, off the sheet</text>
 </svg>

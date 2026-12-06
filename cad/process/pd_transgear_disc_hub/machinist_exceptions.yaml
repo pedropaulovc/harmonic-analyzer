@@ -1,6 +1,6 @@
 machinist_exceptions:
   - id: TV-001
-    where: "Setup 2, Op 160 and its remedy Op 170: the bore's check, the Class ZZ .3135 plus GO passes through and the set's .314 minus NO-GO does not enter, 'If the NO-GO enters the bore: scrapped'; Sheet 1's To buy row for the ZZ .3135 plus pin"
+    where: "Setup 2, Op 150 and its remedy Op 160: the bore's check, the Class ZZ .3135 plus GO passes through and the set's .314 minus NO-GO does not enter, 'If the NO-GO enters the bore: scrapped'; Sheet 1's To buy row for the ZZ .3135 plus pin"
     finding: "The drawing prints the bore as 'Ø.3135 REAM THRU ... SEE NOTE 2' (MHA-PD-10 is turned to this bore) with no band, yet the traveler gauges it with a bought GO pin and a NO-GO pin and scraps the hub when the NO-GO enters: limits the drawing does not print"
     reason: "Owner ruling 2026-11-26, Pedro, on Codjiflo round 1 of #3592 (commit 2654189370; gauges.toml zz-pins-3135-3140): '1: ZZ .3135 plus pin as GO (already on the buy list), set's .314 minus pin as NO-GO (recommended)'. The bore's size bounds the printed WALL .060 MIN over it (under .3140, pd_transgear_disc_hub_spec BORE_WALLS_FINISHED) and, at .3135 or over, keeps the MHA-PD-10 boss turned to it at .3130 or over, where MHA-PD-10 RV-04 figures its .0730 wall. The traveler review campaign (coordinator, 2026-12-01) keeps the ruling until the owner changes it. Scoped to the bore's two pins; the reamer's brass trial piece and the miking of the pins, which the ruling does not ask for, are gone."
     kind: accept

@@ -1,13 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2, Op 90, section through the axis, 200 px to the inch: the hub turned round, its step (Ø.54, 108 px) in the ER-40 collet, the flange's front face on the collet's nose at x 250, the hub front face at x 220 inside the collet; the parted end Ø.84 (168 px) at x 294.8 ({{process.part_off_in:.3dot}} from the hub front face), the AR facing about .02 off it (hatched) to Z0, the spigot's end, at x 290.8 ({{process.length_target_in:.3dot}} overall), feeding in toward the centre. The collet chuck's body, nut and collet (drawn short) and the AR's holder are schematic. Styles: prechips.palette. -->
+  <!-- Setup 2, Op 80, section through the axis, 200 px to the inch: the hub turned round, its step (Ø.54, 108 px) in the 3-jaw over a shim wrap of brass shim (drawn .025 thick, schematic: its thickness is not on record), the flange's front face on the jaw fronts at x 250, the hub front face at x 220 inside the jaws; the parted end Ø.84 (168 px) at x 294.8 ({{process.part_off_in:.3dot}} from the hub front face), the AR facing about .02 off it (hatched) to Z0, the spigot's end, at x 290.8 ({{process.length_target_in:.3dot}} overall), feeding in toward the centre. The 3-jaw and the AR's holder are schematic. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 90: turned round, the step in the collet; the AR faces the parted end</text>
-  <rect class="fixture-vise" x="126" y="60" width="80" height="86"/>
-  <rect class="fixture-vise" x="126" y="254" width="80" height="86"/>
-  <polygon class="clamp" points="250,146 250,108 240,96 140,108 140,146"/>
-  <polygon class="clamp" points="250,254 250,292 240,304 140,292 140,254"/>
-  <polygon class="fixture-vise" points="248,107 239,95 206,95 206,72 248,72"/>
-  <polygon class="fixture-vise" points="248,293 239,305 206,305 206,328 248,328"/>
+  <text class="title" x="20" y="22">Setup 2, Op 80: turned round, the step in the jaws over the shim wrap; the AR faces the parted end</text>
+  <rect class="fixture-vise" x="100" y="60" width="80" height="280"/>
+  <rect class="clamp" x="180" y="111" width="70" height="30"/>
+  <rect class="clamp" x="180" y="259" width="70" height="30"/>
+  <rect class="fixture-support" x="180" y="141" width="70" height="5"/>
+  <rect class="fixture-support" x="180" y="254" width="70" height="5"/>
   <polygon class="part-kept" points="220,146 250,146 250,116 290.8,116 290.8,284 250,284 250,254 220,254"/>
   <rect class="part-removed" x="290.8" y="116" width="4" height="168"/>
   <line class="centre-line" x1="150" y1="200" x2="600" y2="200"/>
@@ -17,7 +16,7 @@
   <text class="datum-label" x="424" y="116">Z0: the spigot's end, faced to {{process.length_target_in:.3dot}} overall</text>
   <line class="leader" x1="318" y1="320" x2="420" y2="300"/>
   <text class="label" x="424" y="304">AR, facing in toward the centre</text>
-  <line class="leader" x1="225" y1="130" x2="160" y2="46"/>
-  <text class="label" x="20" y="42">the {{process.collet_mm:d}} mm collet on the step; the flange's front face on its nose</text>
-  <text class="label" x="104" y="356">ER-40 collet chuck</text>
+  <line class="leader" x1="215" y1="143.5" x2="160" y2="46"/>
+  <text class="label" x="20" y="42">shim wrap on the step; the flange's front face on the jaw fronts</text>
+  <text class="label" x="104" y="356">3-jaw</text>
 </svg>

@@ -37,7 +37,7 @@
 #   the front stub. Tips Ø.3527 to Z-1.602 (D, miked: Setup 4 sets the cutter
 #   from it), the stud Ø.247 (knurl and thread blank, one diameter), the stub
 #   Ø.170; the neck and F with the sharp-nose tool, R with the P1 blade, the
-#   Ø.255 run-out behind R (the cutter's run-out and the collet's room).
+#   Ø.255 run-out behind R (the cutter's run-out and the 4-jaw's room).
 # - Setup 4, CNC mill: the rear .375 in the BS-0's 3-jaw, the head's fixed
 #   tailstock centre in the front stub; the #7 48DP cutter cuts the 15 spaces,
 #   one a run, in by Y just behind R and fed +X out through F: the first
@@ -48,23 +48,16 @@
 #   blank: the drawing's process cuts the teeth before the band is knurled,
 #   so Setup 9's deepening runs out over the blank, never over crests (the
 #   spec's C-02). The front stub stays: Setup 9 runs on it.
-# - Setup 6, lathe, the ER-40 collet chuck's 9 mm collet on the 15 teeth
-#   (owner ruling 2026-12-05, audit Q-T2: a round regrip goes in the collet
-#   chuck; it was the 4-jaw over a brass shim wrap, Q36a), a centre in the
-#   rear stub: the chuck's runout set on the .350 minus pin in that collet,
-#   then the Ø.255 run-out (turned with the tips) true to .001 by the chuck's
-#   adjusting screws, the journal roughed (the .375 shoulder gone, so the 2 in pin
+# - Setup 6, lathe, 6 in 4-jaw on the 15 teeth over a brass shim wrap (owner
+#   ruling 2026-12-02, Q36a), a centre in the rear stub: the Ø.255
+#   run-out (turned with the tips) true to .001, the journal roughed (the .375 shoulder gone, so the 2 in pin
 #   lies along its space over the roughed journal), then the Ø.040 pin in a
-#   space indicated true to .0005 the same way; the journal turned to the knob
-#   bush's reamed bore by trial, its R.004 MAX root with the sharp-nose tool;
-#   part the rear stub's core and saw it.
+#   space indicated true to .0005; the journal turned to the knob bush's
+#   reamed bore by trial, its R.004 MAX root with the sharp-nose tool; part
+#   the rear stub's core and saw it.
 # - Setup 7, lathe, 3-jaw over a brass shim wrap on the journal's rear, the
 #   rear end .12 out: face to the length from R, chamfer, #50 drill, #2-56
-#   bottoming tap by hand on the dead centre. Not in the collet chuck: with
-#   the rear end out, the teeth (Ø.353) would have to pass the 7 mm collet's
-#   bore, and the journal's 1.55 is shorter than the collet (ER-40, DIN 6499:
-#   46 mm, 1.81 in), so the teeth cannot stand behind it either; the 3-jaw
-#   takes the teeth and stud into its open bore.
+#   bottoming tap by hand on the dead centre.
 # - Setup 8, bench and MHA-PD-00's set-up: the cutter's burrs off; the
 #   fitting trial with the made MHA-PD-06 on the arm as MHA-PD-00 step 12
 #   sets it up, the plate at DETAIL K's aim and not moved during fitting
@@ -79,15 +72,11 @@
 #   seated at the last depth; every space deepened .0001 then .0002 a pass
 #   inside the fitting window .0462-.0467 (.0005 of room), never past .0467;
 #   then Setup 8 again.
-# - Setup 10, lathe, the ER-40 collet chuck's 7 mm collet on the journal's
-#   rear .35, the live centre in the front stub; the chuck's runout set on the
-#   .250 minus pin in that collet, then the journal beside R (Setup 6 turned
-#   it to R) true to .001 by the adjusting screws (the crests run true to
-#   the journal, A): the knurl (the
-#   wheel's rear edge .005 ahead of F, in the neck; its front edge over the
-#   relief), the crests to the collar's written bore with the sharp-nose tool
-#   (its R.004 MAX nose turns them full into the neck), then part the front
-#   stub's core and saw it.
+# - Setup 10, lathe, 3-jaw over the shim on the journal's rear, the live
+#   centre in the front stub: the knurl (the wheel's rear edge .005 ahead of
+#   F, in the neck; its front edge over the relief), the crests to the
+#   collar's written bore with the sharp-nose tool (its R.004 MAX nose turns
+#   them full into the neck), then part the front stub's core and saw it.
 # - Setup 11, bench: the tip's pip filed, F to tip, tooth-space runout to A
 #   on V-blocks, oil.
 #
@@ -100,17 +89,15 @@
 # pinion has .0005 of room. Q45c, the span prints as a REF and the caliper
 # span is a sanity check (the earlier Q35a exception is gone). Q36a, the
 # journal is turned in the 4-jaw on the teeth over a brass shim, indicated
-# on a pin in a space (owner ruling 2026-12-05, audit Q-T2: now the ER-40
-# collet chuck's 9 mm collet on the teeth, trued on the same pin by the
-# chuck's adjusting screws). Q37a, the Ø.255 run-out behind R (the 3-jaw's turned
+# on a pin in a space. Q37a, the Ø.255 run-out behind R (the 3-jaw's turned
 # relief) is kept: the journal's turning passes start in it.
 #
 # Decided here, for the owner's eye:
 # - One diameter (.247) for the knurl blank and the thread blank: inside the
 #   2A major (.2408-.2489) and the drawing's .247 REF blank.
 # - The extra rear-end setup (7): facing, drilling and tapping the rear end
-#   1.55 out of Setup 6's collet unsupported breaks T9; the 3-jaw over a shim
-#   on the journal's last .35, .12 out, does not.
+#   1.55 out of the 4-jaw unsupported breaks T9; the 3-jaw over a shim on the
+#   journal's last .35, .12 out, does not.
 # - The crests are read against the collar's measured bore b (the largest
 #   pin of the .001 set passing, MHA-PD-22's bench, on its tag) and accepted
 #   at b + .0010 to b + .0025, the drawing's interference over the measured
@@ -145,11 +132,11 @@
 #   rear end) and the centre (76.20), section Ø.247 (the stud; the .030 neck
 #   and the .200 stub are short), the cut at the teeth's middle 48.62.
 # - Setup 5: as Setup 3.
-# - Setup 6: the 9 mm ER-40 collet on the tips (Ø.3518-.3533, inside its
-#   8-9 mm), the collet's nose .10 behind R: .132 of the teeth gripped, .10
-#   left out for the pin; the stud and the front stub inside the collet's
-#   bore; a centre in the rear stub 1.898 out; the journal Ø.249 is the least
-#   section, turned in .002 passes with the sharp-nose tool.
+# - Setup 6: the 4-jaw on the tips (Ø.3533 over a .002 shim, inside the
+#   4-jaw's Ø.2865 least grip and up), the jaw fronts .10 behind R: .132 of
+#   the teeth gripped, .10 left out for the pin; a centre in the rear
+#   stub 1.898 out; the journal Ø.249 is the least section, turned in .002
+#   passes with the sharp-nose tool.
 # - Setup 7: the journal (Ø.249) in the 3-jaw over a .002 brass shim, .35
 #   gripped, .12 out: .12 against 3 x .249 = .747 unsupported. The 3-jaw's
 #   least grip is Ø.175.
@@ -159,9 +146,9 @@
 #   jaw faces (11.43 mm from the rear end) and the centre (69.90), section
 #   Ø.247 (the thread), the cut at the teeth's middle 42.32; each pass takes
 #   .0001-.0002 off a flank-and-root already cut.
-# - Setup 10: the journal's rear .35 in the 7 mm ER-40 collet, the front
+# - Setup 10: the journal's rear .35 in the 3-jaw over the shim, the front
 #   out: the tip's plane 2.20 out, the live centre in the front stub 2.40
-#   out; the knurl band 1.49 from the collet's nose and .91 from the stub's
+#   out; the knurl band 1.49 from the jaw fronts and .91 from the stub's
 #   end; the blade plunges at the tip's plane to a Ø.04 core, sawn by hand.
 #
 # Rigidity:
@@ -172,9 +159,9 @@
 #   cut loads a pinned span of 57.66 mm on Ø.247; prechips milling_deflection
 #   screens it. Setup 9's passes are .0001-.0002 deep.
 # - The knurl: one firm plunge, slow (300 rpm), the wheel wider than the
-#   band; in Setup 10 the band 1.49 from the collet's nose, .91 from the stub's
+#   band; in Setup 10 the band 1.49 from the jaw fronts, .91 from the stub's
 #   end, the span 2.40 between them, the journal Ø.249 its least section.
-# - The journal: Ø.249 over 1.80 between the collet and the live centre; .002
+# - The journal: Ø.249 over 1.80 between the 4-jaw and the live centre; .002
 #   a side passes with the sharp-nose at .001 in/rev.
 #
 # Clearances (Setup 4, inches from X0 = F, the piece toward -X):
@@ -287,7 +274,7 @@ x_end_in = 0.05
 x_touch_in = -0.116             # the cutter's centre for the touches: the teeth's middle
 y_touch_z_in = -0.85            # the cutter's centre for the Z touch: its rim .025 past the axis
 y_touch_clear_in = -1.2         # the cutter's centre for the Y touch's start: its rim .148 clear of the tips
-y_touch_z_seated_in = 0.2017   # the same rim .025 past the axis in Setup 9's Y from the tips (Op 460): .025 + half of .3533
+y_touch_z_seated_in = 0.2017   # the same rim .025 past the axis in Setup 9's Y from the tips (Op 450): .025 + half of .3533
 plunge_in = 0.0461
 rough_plunge_in = 0.0264
 y_clear_in = -0.05
@@ -413,12 +400,12 @@ crest_stock_over_b_in = 0.003
 # r (1 - cos(pi/31)) = .0006 under the crests' diameter (r .1255).
 crest_read_low_in = 0.0006
 core_dia_in = 0.04
-# Setup 10: the journal's rear .35 in the 7 mm collet, the front out: the tip's
-# plane 1.20 + .232 + .770 = 2.20 out of the collet's nose, the stub's end
+# Setup 10: the journal's rear .35 in the 3-jaw, the front out: the tip's
+# plane 1.20 + .232 + .770 = 2.20 out of the jaw fronts, the stub's end
 # 2.40 (61.01 mm), the live centre in it.
 s10_tip_out_in = 2.2
 s10_out_mm = 61.011
-# Setup 6: the collet's nose .10 behind R; a centre in the rear
+# Setup 6: the 4-jaw's fronts .10 behind R; a centre in the rear
 # stub. DRO Z0 R; the rear end 1.550 out, the rear stub's end 1.798.
 s6_jaw_back_in = 0.1
 s6_stickout_mm = 48.209
@@ -427,17 +414,6 @@ journal_dia_mm = 6.3119
 pin_in = 0.04
 indicate_in = 0.0005
 indicate_mm = 0.0127
-# The ER-40 collets (holders.er40-collets-accusize-3350-0586, each from 1 mm
-# under its size to its size; cad/scripts/test_collet_pd.py): Setup 6's on
-# the tips (.3518-.3533, 8.94-8.97 mm) the 9 mm (8-9 mm), Setup 10's on the
-# journal (Ø.249 REF, 6.32 mm) the 7 mm (6-7 mm). Each setup sets the
-# chuck's runout with its adjusting screws on a minus pin
-# (gauges.pin-gauges-minus) in its own collet, to indicate_in: the .350 in
-# the 9 mm, the .250 in the 7 mm.
-s6_collet_mm = 9
-s6_pin_in = 0.35
-s10_collet_mm = 7
-s10_pin_in = 0.25
 journal_rough_z_in = 0.39
 journal_rough_dia_in = 0.258
 stub_end_z_in = 1.798
@@ -568,21 +544,6 @@ ref = "v-blocks"
 id = "surface-plate"
 name = "Surface plate"
 ref = "surface-plate"
-
-[[tools]]
-id = "collet-chuck"
-name = "ER-40 collet chuck (PM ER40-ADJ-D1-4), with its spanner"
-ref = "collet-chuck-er40-d1-4"
-
-[[tools]]
-id = "collets"
-name = "ER-40 collets, 7 and 9 mm"
-ref = "er40-collets-accusize-3350-0586"
-
-[[tools]]
-id = "pins-minus"
-name = "Class ZZ minus pin gauges, .061–.250 and .251–.500 sets (the .250 and .350)"
-ref = "pin-gauges-minus"
 
 [[setups]]
 machine_kind = "lathe"
@@ -810,7 +771,7 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "Run pd-transgear-knob-shaft-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass to Y{{process.first_pass_in:.4dot}}; write that depth down for Setup 9. Between runs: unlock the head's spindle, index one space (the Index line, the crank always the same way), lock, tally. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 2 teeth between the three spaces, rocked for the least reading: W. In band: on to space 15."
-inspection = "Sanity check, not the acceptance: W {{process.span_check_min_in:.4dot}}–{{process.span_check_max_in:.4dot}} (about .0969). Setup 9 runs only if Op 400 finds a tight spot."
+inspection = "Sanity check, not the acceptance: W {{process.span_check_min_in:.4dot}}–{{process.span_check_max_in:.4dot}} (about .0969). Setup 9 runs only if Op 390 finds a tight spot."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 15-hole circle with the sector arms taking in 11 holes: two full turns of the crank, then the pin moves from the first arm's hole to the second's, 10 spaces; then the arms are swung on." }
 fluid = "mill_hss"
@@ -822,7 +783,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over its band: check the D Setup 3 wrote, the cutter is the #7, and the Z0 and Y0 arithmetic; set Y0 again as Op 170 (never shift Y0 by W); index on, the same way, round to space 1, run spaces 1 to 3 again, read W again: in band, or over with D, the cutter and Y0 right, on with space 4 (the Op 400 trial decides). If W is under: check D and the Y0 arithmetic. If Y0 was set wrong: set it again as Op 170; spaces past {{cad.tips_plunge_max_mm:in.4dot}} deep: scrap, a new piece from Setup 1; not past: on with space 4. If Y0 was right: on with space 4."
+instruction = "If W is over its band: check the D Setup 3 wrote, the cutter is the #7, and the Z0 and Y0 arithmetic; set Y0 again as Op 170 (never shift Y0 by W); index on, the same way, round to space 1, run spaces 1 to 3 again, read W again: in band, or over with D, the cutter and Y0 right, on with space 4 (the Op 390 trial decides). If W is under: check D and the Y0 arithmetic. If Y0 was set wrong: set it again as Op 170; spaces past {{cad.tips_plunge_max_mm:in.4dot}} deep: scrap, a new piece from Setup 1; not past: on with space 4. If Y0 was right: on with space 4."
 
 [[setups.operations]]
 instruction = "After the last space, spindle stopped, the cutter clear: tailstock back, the piece out of the head's chuck."
@@ -889,15 +850,17 @@ gauge_checks = "other"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Lathe, collet on the teeth: the journal to the knob bush, rear stub off"
-uses = ["live-centre", "dead-centre", "dti", "pins", "collet-chuck", "collets", "pins-minus"]
+title = "Lathe, 4-jaw on the teeth: the journal to the knob bush, rear stub off"
+uses = ["live-centre", "dead-centre", "dti", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The ER-40 collet chuck in place of the 3-jaw; the {{process.s6_collet_mm:d}} mm collet on the tips, the stud in the collet's bore, the collet's nose {{process.s6_jaw_back_in:.2dot}} behind R (rule): .13 of the teeth gripped; the nut tightened with the chuck's spanner. The MT3 dead centre, a dab of {{fluid.centre}}, in the rear stub's centre, snug, locked, for Op 280's roughing from the stub's end (the AR's holder would reach the live centre's nose); from Op 280's end the MT3 live centre in its place, the quill snug and locked."
+holding = "6 in 4-jaw on the tips over one wrap of .002 brass shim (ends butted), the stud in the chuck, the jaw fronts {{process.s6_jaw_back_in:.2dot}} behind R (rule): .13 of the teeth gripped. The MT3 dead centre, a dab of {{fluid.centre}}, in the rear stub's centre, snug, locked, for Op 270's roughing from the stub's end (the AR's holder would reach the live centre's nose); from Op 270's end the MT3 live centre in its place, the quill snug and locked."
 datum = "Z0 (carriage DRO) R, touched with each tool. The rear end is Z+{{cad.rear_end_length_in:.3dot}}, the rear stub's end Z+{{process.stub_end_z_in:.3dot}}."
-diagram = { file = "diagrams/journal.svg", alt = "To scale, from above: the piece in the 9 mm ER-40 collet on its tips, R {{process.s6_jaw_back_in:.2dot}} out of the collet, the dead centre in the rear stub; the AR tool roughing the journal toward R." }
-lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{process.tips_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s6_stickout_mm}}", minimum_diameter_mm = "{{process.journal_dia_mm}}", support = "tailstock" }
+diagram = { file = "diagrams/journal.svg", alt = "To scale, from above: the piece in the 4-jaw on its tips over the shim, R {{process.s6_jaw_back_in:.2dot}} out of the jaws, the dead centre in the rear stub; the AR tool roughing the journal toward R." }
+# Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6, whose
+# body length is not recorded): the hold's numbers are the header's.
+lathe_hold = "other"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -905,18 +868,8 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The collet chuck's runout, before the piece goes in: the {{process.s6_pin_in:.3dot}} minus pin in the {{process.s6_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out; the piece in as Holding."
-inspection = "The pin within {{process.tir_in:.3dot}} total (25 divisions) over a turn. If not: the adjusting screws again, and read again."
-gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "other"
-tool = "dti"
-drilling = "none"
-sizing = "other"
-instruction = "The run-out true (turned with the tips in Setup 3): stylus on the Ø{{process.runout_dia_in:.3dot}} run-out beside R, turn the chuck by hand; bring the high reading down with the chuck's adjusting screws, as Op 260."
-inspection = "Within {{process.tir_in:.3dot}} total (25 divisions). If not: the adjusting screws again, and read again."
+instruction = "The run-out true first (turned with the tips in Setup 3). Lever indicator on its base, stylus on the Ø{{process.runout_dia_in:.3dot}} run-out beside R: turn the chuck by hand; adjust the jaws in opposite pairs, tighten evenly."
+inspection = "Within {{process.tir_in:.3dot}} total (25 divisions). If not: adjust the jaws and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
@@ -936,8 +889,8 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: the Ø{{process.pin_in:.3dot}} pin laid along a space at the top, in the teeth's free .10 by R, its near end at the collet's nose, its far end over the roughed journal; a dab of {{fluid.centre}} under it. Lever indicator, stylus on the pin's top beside R: rock the chuck for the high reading. The pin to four spaces about a quarter turn apart in turn, each brought to the top; bring the high reading down with the chuck's adjusting screws."
-inspection = "Four readings within {{process.indicate_in:.4dot}} (12 divisions). If not: the adjusting screws again, and read again."
+instruction = "Spindle stopped: the Ø{{process.pin_in:.3dot}} pin laid along a space at the top, in the teeth's free .10 by R, its near end at the jaws, its far end over the roughed journal; a dab of {{fluid.centre}} under it. Lever indicator, stylus on the pin's top beside R: rock the chuck for the high reading. The pin to the space nearest each jaw in turn, each brought to the top; adjust the jaws in opposite pairs, tighten evenly."
+inspection = "Four readings within {{process.indicate_in:.4dot}} (12 divisions). If not: adjust the jaws and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.indicate_mm}}"] }]
 
 [[setups.operations]]
@@ -955,7 +908,7 @@ tool = "sharp"
 drilling = "none"
 sizing = "other"
 instruction = "Sharp-nose tool on centre: its point on R outside the run-out, DRO Z0. From the stub's end to Z0 (R) in passes of .002 a side, to Ø p + {{process.journal_first_over_p_in:.4dot}} by micrometer at three places; the last pass's point runs into R and out along R's face: the root R{{process.corner_r_max_in:.3dot}} MAX."
-diagram = { file = "diagrams/journal-finish.svg", alt = "To scale, from above: the sharp-nose tool's point at R at the end of a finishing pass along the journal; the tips in the 9 mm ER-40 collet." }
+diagram = { file = "diagrams/journal-finish.svg", alt = "To scale, from above: the sharp-nose tool's point at R at the end of a finishing pass along the journal; the shim-wrapped tips in the 4-jaw." }
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, about .001 in/rev; the cross slide by hand at the faces"
 cut_diameter_mm = "{{process.journal_dia_mm}}"
@@ -985,7 +938,7 @@ uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The 3-jaw back on the spindle. 3-jaw over one wrap of .002 brass shim on the journal's rear .35, the rear end {{process.s7_out_in:.2dot}} in out of the jaw fronts (rule); the teeth and stud in the chuck's bore. Snug: the jaws bear on the shim."
+holding = "3-jaw over one wrap of .002 brass shim on the journal's rear .35, the rear end {{process.s7_out_in:.2dot}} in out of the jaw fronts (rule); the teeth and stud in the chuck's bore. Snug: the jaws bear on the shim."
 datum = "Z0 (carriage DRO) the parted rear end, touched with the AR tool. The length is read out of the chuck."
 diagram = { file = "diagrams/rear-face.svg", alt = "To scale, from above: the journal in the 3-jaw over the shim, its rear end {{process.s7_out_in:.2dot}} in out; the AR tool facing it toward the axis." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.journal_dia_mm}}", stock_diameter_mm = "{{process.journal_dia_mm}}", stickout_mm = "{{process.s7_out_mm}}", minimum_diameter_mm = "{{process.journal_dia_mm}}", support = "none" }
@@ -1085,7 +1038,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 15 }
 holding = "The journal in the head's 3-jaw over one wrap of .002 brass shim: {{process.s9_grip_in:.2dot}} in the jaws, F {{process.s9_out_in:.2dot}} from the jaw faces (rule). The tailstock's centre, a dab of {{fluid.centre}}, in the front stub's centre, snug, locked. The jaws snug only until the space is re-picked; the head's spindle locked for every cut."
-datum = "Program pd-transgear-knob-shaft-01-teeth again. `G54`: X0 F, +X toward the tailstock; Z0 the cutter's central plane at the axis, touched again once the jaws are tight; Y0 the cutter's tooth tip first from the tips (for the moves), then exact from the tooth seated in the re-picked space at the last depth written, then shifted so the file's Y{{process.first_pass_in:.4dot}} lands at the new depth (Op 510); +Y into the piece."
+datum = "Program pd-transgear-knob-shaft-01-teeth again. `G54`: X0 F, +X toward the tailstock; Z0 the cutter's central plane at the axis, touched again once the jaws are tight; Y0 the cutter's tooth tip first from the tips (for the moves), then exact from the tooth seated in the re-picked space at the last depth written, then shifted so the file's Y{{process.first_pass_in:.4dot}} lands at the new depth (Op 500); +Y into the piece."
 diagram = { file = "diagrams/deepen.svg", alt = "To scale, from above: the journal in the head's 3-jaw over the shim, the tailstock's centre in the front stub; the cutter on the operator's side at its Y entry behind R; the feed +X out through F over the neck and the knurl's plain band." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -1131,7 +1084,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 for the moves. Jog Z up .05; unlock the head's spindle, crank on, the same way, to 40 holes past Op 430's hole (one tooth on): a tip again at −Y; lock. `G0 Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a cutter tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`, D as Setup 3 wrote it. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0 for the moves. Jog Z up .05; unlock the head's spindle, crank on, the same way, to 40 holes past Op 420's hole (one tooth on): a tip again at −Y; lock. `G0 Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a cutter tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`, D as Setup 3 wrote it. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 instruction = "Re-pick a space. Spindle stopped (`M5`), the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, turning the piece by hand in the snug jaws so the tooth enters a space; rock the cutter and turn the piece until the tooth touches neither flank. Tighten the jaws evenly. `G0 Y{{process.y_index_in:.4dot}}`."
@@ -1145,7 +1098,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Unlock the head's spindle; crank one full turn of the piece, back to the same hole; lock. Lever indicator on its base on the table, on the front stub by the tailstock's centre, then on the journal by the jaws."
-inspection = "Each reads {{process.tir_in:.3dot}} total or less (25 divisions). If over: jaws snug, a layer of aluminium foil under the jaw at the high reading, tighten; re-pick the space (Op 470) and indicate again."
+inspection = "Each reads {{process.tir_in:.3dot}} total or less (25 divisions). If over: jaws snug, a layer of aluminium foil under the jaw at the high reading, tighten; re-pick the space (Op 460) and indicate again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
@@ -1153,11 +1106,11 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0 again, on the tightened piece. Unlock the head's spindle; crank to a crest at the top as Op 450 (10 holes, or 30, the same way); lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_seated_in:.4dot}}` (in Op 460's Y). A cutter tooth over the crest; jog Z down, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags under its flat side: `G10 L20 P1 Z<half of D + .0020 + half of w>`. Z up; unlock; crank on to 40 holes past the re-picked hole: a space at −Y; lock."
+instruction = "Z0 again, on the tightened piece. Unlock the head's spindle; crank to a crest at the top as Op 440 (10 holes, or 30, the same way); lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_seated_in:.4dot}}` (in Op 450's Y). A cutter tooth over the crest; jog Z down, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags under its flat side: `G10 L20 P1 Z<half of D + .0020 + half of w>`. Z up; unlock; crank on to 40 holes past the re-picked hole: a space at −Y; lock."
 
 [[setups.operations]]
 instruction = "Y from the seated tooth. Spindle stopped (`M5`), the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, `G0 Z0`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, then in .0001 steps, rocking, until the tooth drags on both flanks at once: it sits at the last depth cut. `G10 L20 P1 Y<the depth written last>`; `G0 Y{{process.y_index_in:.4dot}}`."
-inspection = "At the last depth it drags both flanks together. If it drags one flank first: back to Op 470, the space re-picked."
+inspection = "At the last depth it drags both flanks together. If it drags one flank first: back to Op 460, the space re-picked."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1165,7 +1118,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Here only after a tight spot in Op 400. The fitted pinion has .0005 of room: {{cad.tips_plunge_fit_min_mm:in.4dot}} (the first deepening) to {{cad.tips_plunge_max_mm:in.4dot}} MAX. The new depth: the last + s, s {{process.deepen_first_in:.4dot}} the first time, {{process.deepen_in:.4dot}} after. The cutter at Y{{process.y_index_in:.4dot}}: `G10 L20 P1 Y<{{process.y_index_in:.4dot}} − (new − {{process.first_pass_in:.4dot}})>`: the file's Y{{process.first_pass_in:.4dot}} lands at the new depth. Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as Setup 4. Write the new depth down."
+instruction = "Here only after a tight spot in Op 390. The fitted pinion has .0005 of room: {{cad.tips_plunge_fit_min_mm:in.4dot}} (the first deepening) to {{cad.tips_plunge_max_mm:in.4dot}} MAX. The new depth: the last + s, s {{process.deepen_first_in:.4dot}} the first time, {{process.deepen_in:.4dot}} after. The cutter at Y{{process.y_index_in:.4dot}}: `G10 L20 P1 Y<{{process.y_index_in:.4dot}} − (new − {{process.first_pass_in:.4dot}})>`: the file's Y{{process.first_pass_in:.4dot}} lands at the new depth. Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as Setup 4. Write the new depth down."
 inspection = "Depth {{cad.tips_plunge_max_mm:in.4dot}} MAX below the nominal tips: the depth written never past it; the last s only reaches it."
 gauge_checks = "other"
 fluid = "mill_hss"
@@ -1180,35 +1133,15 @@ instruction = "After the last space, spindle stopped, the cutter clear: tailstoc
 
 [[setups]]
 machine_kind = "lathe"
-title = "Lathe, collet on the journal: knurl, crests, the front stub off"
-uses = ["live-centre", "knurl-holder", "collet-chuck", "collets", "pins-minus"]
+title = "Lathe, 3-jaw on the journal: knurl, crests, the front stub off"
+uses = ["live-centre", "knurl-holder"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The ER-40 collet chuck in place of the 3-jaw; the journal's rear .35 in the {{process.s10_collet_mm:d}} mm collet, the rear end toward the chuck: the tip's plane {{process.s10_tip_out_in:.2dot}} in out of the collet's nose (rule); the nut tightened with the chuck's spanner. The MT3 live centre in the front stub's centre, the quill snug and locked."
+holding = "3-jaw over one wrap of .002 brass shim on the journal's rear .35, the rear end toward the chuck: the tip's plane {{process.s10_tip_out_in:.2dot}} in out of the jaw fronts (rule). The MT3 live centre in the front stub's centre, the quill snug and locked."
 datum = "Z0 (carriage DRO) F, +Z toward the tailstock: each tool touched on F's rim (outside the stud) and the DRO zeroed for it. The tip's plane is Z+{{process.tip_z_in:.3dot}}."
-lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{process.journal_dia_mm}}", stock_diameter_mm = "{{process.journal_dia_mm}}", stickout_mm = "{{process.s10_out_mm}}", minimum_diameter_mm = "{{process.stub_dia_mm}}", support = "tailstock" }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.journal_dia_mm}}", stock_diameter_mm = "{{process.journal_dia_mm}}", stickout_mm = "{{process.s10_out_mm}}", minimum_diameter_mm = "{{process.stub_dia_mm}}", support = "tailstock" }
 diagram = { file = "diagrams/knurl.svg", alt = "To scale, from above: the fitted shaft, the live centre in the front stub; the 40 TPI wheel in the bump holder plunged radially on the band, its chuck-side edge {{process.knurl_edge_z_in:.3dot}} ahead of F, its front edge over the relief." }
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "other"
-tool = "dti"
-drilling = "none"
-sizing = "other"
-instruction = "The collet chuck's runout, before the shaft goes in: the {{process.s10_pin_in:.3dot}} minus pin in the {{process.s10_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out; the shaft in as Holding, the tailstock back."
-inspection = "The pin within {{process.tir_in:.3dot}} total (25 divisions) over a turn. If not: the adjusting screws again, and read again."
-gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "other"
-tool = "dti"
-drilling = "none"
-sizing = "other"
-instruction = "The crests are turned true to the journal (A): stylus on the journal beside R, turn the chuck by hand; bring the high reading down with the chuck's adjusting screws, as Op 530. Then the live centre in, and read the journal again."
-inspection = "Within {{process.tir_in:.3dot}} total (25 divisions), the centre in. If not: the centre back, the adjusting screws again, and read again."
-gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1251,7 +1184,7 @@ instruction = "Blade on centre: its chuck-side face on F's rim and set DRO Z0. P
 uses = ["hacksaw"]
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.stub_dia_mm}}"
-diagram = { file = "diagrams/tip.svg", alt = "To scale, from above: the shaft in the 7 mm ER-40 collet on the journal's rear .35; the P1 blade's chuck-side face on the tip's plane, plunged into the stub to a Ø{{process.core_dia_in:.2dot}} core; the live centre still in the stub." }
+diagram = { file = "diagrams/tip.svg", alt = "To scale, from above: the shaft in the 3-jaw over the brass shim on the journal's rear .35; the P1 blade's chuck-side face on the tip's plane, plunged into the stub to a Ø{{process.core_dia_in:.2dot}} core; the live centre still in the stub." }
 
 [[setups]]
 machine_kind = "other"

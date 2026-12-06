@@ -1,6 +1,0 @@
-machinist_exceptions:
-  - id: TV-001
-    where: "Setup 2, Op 100: the ER-40 collet chuck's runout set to .001 total on a minus pin with its adjusting screws before the cup goes in"
-    finding: "Setting the collet chuck's runout to .001 TIR when no drawing requirement on the cup depends on it"
-    reason: "Owner ruling Pedro 2026-12-05, tooling audit Q-T2 (relayed by Main): the lathe's ER-40 collet chuck is the Precision Matthews ER40-ADJ-D1-4, for which PM publishes no runout figure, so 'its traveler must state the chuck's runout setting (the adjustable screws, dialled in on a ground pin)'. Scoped to this one op."
-    kind: accept
