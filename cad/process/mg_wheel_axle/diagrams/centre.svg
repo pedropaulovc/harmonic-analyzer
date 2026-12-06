@@ -2,11 +2,14 @@
   <!-- Setup 2, Op 30. Side elevation from the operator's side, to scale at 400 px/in, the rod held as in Op 20 (.30 out). The size 1 centre drill to scale: body Ø1/8 (50 px), pilot Ø3/64 (18.75 px) .047 long, 60 deg countersink fed to Ø.08 at the faced end; drawn short to a break line (its length is not on record). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 2, Op 30: the #1 centre drill spots the stub's end (to scale, 400 px/in)</text>
-  <rect class="fixture-vise" x="40" y="92.5" width="50" height="215"/>
-  <rect class="part-rest" x="90" y="159.5" width="210" height="3"/>
-  <rect class="part-rest" x="90" y="237.5" width="210" height="3"/>
-  <rect class="clamp" x="90" y="129.5" width="210" height="30"/>
-  <rect class="clamp" x="90" y="240.5" width="210" height="30"/>
+  <rect class="fixture-vise" x="196.0" y="100.5" width="60" height="199.0"/>
+  <polygon class="clamp" points="300.0,162.5 300.0,148.5 290.0,134.5 190.0,146.5 190.0,162.5"/>
+  <polygon class="clamp" points="300.0,237.5 300.0,251.5 290.0,265.5 190.0,253.5 190.0,237.5"/>
+  <polygon class="fixture-vise" points="298.0,147.5 289.0,133.5 256.0,133.5 256.0,112.5 298.0,112.5"/>
+  <polygon class="fixture-vise" points="298.0,252.5 289.0,266.5 256.0,266.5 256.0,287.5 298.0,287.5"/>
+  
+  
+  
   <rect class="part-rest" x="90" y="162.5" width="330" height="75"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <rect class="part-removed" x="384.1" y="190.6" width="35.9" height="18.8"/>

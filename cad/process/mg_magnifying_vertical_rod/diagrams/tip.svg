@@ -1,18 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">Setup 2: the tip end {{process.tip_pull_in:.2dot}} out; Op 40 faces the sawn end .03 off (to scale, 300 px/in)</text>
-  <!-- To scale, 300 px/in: the Ø.250 bar, the jaw fronts .45 behind Z0, the
+  <!-- To scale, 300 px/in: the Ø.250 bar, the collet's nose .45 behind Z0, the
        stub's faced end Z+.10, about .03 faced off the sawn end. The rest of
        this setup's removal shown hatched: the Ø.112 #4-40 blank to the
        shoulder at Z{{cad.step_datum_out_far_z_mm:in.2dot}}, the stub faced off to Z0, the tip's 45 deg chamfer
        to the Ø.085 minor and the .0625 relief to Ø.068. The AR tool
        schematic (not on record). The dead centre drawn backed off: it comes
        up for Ops 60-80, after the centre drill. -->
-  <!-- The 3-jaw, schematic (its jaws' and body's sizes are not on record):
-       its jaw fronts to scale from the part. -->
-  <rect class="fixture-vise" x="235.0" y="70" width="60" height="260"/>
-  <rect class="clamp" x="295.0" y="126.5" width="40" height="36"/>
-  <rect class="clamp" x="295.0" y="237.5" width="40" height="36"/>
+  <!-- The ER-32 collet holder, schematic (the holder's body, nut and collet; the 4-jaw
+       gripping its shank lies off the picture): the collet's nose where
+       the 3-jaw's jaw fronts were, to scale from the part. -->
+  <rect class="fixture-vise" x="231.0" y="100.5" width="60" height="199.0"/>
+  <polygon class="clamp" points="335.0,162.5 335.0,148.5 325.0,134.5 225.0,146.5 225.0,162.5"/>
+  <polygon class="clamp" points="335.0,237.5 335.0,251.5 325.0,265.5 225.0,253.5 225.0,237.5"/>
+  <polygon class="fixture-vise" points="333.0,147.5 324.0,133.5 291.0,133.5 291.0,112.5 333.0,112.5"/>
+  <polygon class="fixture-vise" points="333.0,252.5 324.0,266.5 291.0,266.5 291.0,287.5 333.0,287.5"/>
+  
   <rect class="part-removed" x="380.0" y="162.5" width="129.0" height="75.0"/>
   <path class="part-kept" d="M380.0 162.5L40.0 162.5L43.0 166.7L40.0 170.8L43.0 175.0L40.0 179.2L43.0 183.3L40.0 187.5L43.0 191.7L40.0 195.8L43.0 200.0L40.0 204.2L43.0 208.3L40.0 212.5L43.0 216.7L40.0 220.8L43.0 225.0L40.0 229.2L43.0 233.3L40.0 237.5L380.0 237.5Z"/>
   <path class="part-kept" d="M380.0 183.2L465.9 183.2L470.0 187.2L470.0 212.8L465.9 216.8L380.0 216.8Z"/>
@@ -31,10 +35,10 @@
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <line class="datum" x1="470" y1="100" x2="470" y2="150"/>
   <text class="datum-label" x="410" y="94">Z0 the tip's finished plane</text>
-  <line class="leader" x1="315.0" y1="273.5" x2="295.0" y2="352"/>
-  <text class="label" x="105.0" y="366">3-jaw over a brass shim wrap on the 1/4 bar</text>
+  <line class="leader" x1="312.0" y1="287.5" x2="295" y2="352"/>
+  <text class="label" x="105.0" y="366">the {{process.collet_mm:d}} mm ER-32 collet on the 1/4 bar</text>
   <line class="leader" x1="100" y1="166.5" x2="100" y2="70"/>
-  <text class="label" x="40" y="62">the rest of the blank back in the jaws and the spindle bore</text>
+  <text class="label" x="40" y="62">the rest of the blank back through the holder into the spindle bore</text>
   <line class="dims" x1="335.0" y1="330" x2="470" y2="330"/>
   <line class="dims" x1="335.0" y1="277.5" x2="335.0" y2="336"/>
   <line class="dims" x1="470" y1="239.5" x2="470" y2="336"/>

@@ -1,3 +1,109 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- The domed shaft along the vise jaws: both flats milled on top. Shell: prechips.shaft_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="turned-shaft" data-hold="vise" data-work="flat" data-done="face-datum face-far dome-datum dome-far"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 467.74" width="720" height="467.74" font-family="Arial, Helvetica, sans-serif" font-size="14">
+<!-- Hand picture from the prechips turned-shaft template's render (prechips.shaft_diagrams): the domed shaft along the vise jaws, both flats milled on top, with only the across-flats size Op 310 checks; the flats' stations and lengths are Op 340's final checks, not this setup's. Styles: prechips.palette. -->
+<defs>
+  <marker id="prechips-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#111" />
+  </marker>
+  <pattern id="prechips-cut" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="6" height="6" fill="#fbe1dd" />
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#b33" stroke-width="1.6" />
+  </pattern>
+  <pattern id="prechips-sec" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <rect width="6" height="6" fill="#d7e1ec" />
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#333" stroke-width="0.9" />
+  </pattern>
+  <pattern id="prechips-thread" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="4" fill="#fff" />
+    <path d="M0 0L4 4M4 0L0 4" stroke="#333" stroke-width="0.8" />
+  </pattern>
+  <pattern id="prechips-vise" width="6" height="6" patternUnits="userSpaceOnUse">
+    <rect width="6" height="6" fill="#dcdee1" />
+    <line x1="0" y1="3" x2="6" y2="3" stroke="#9a9fa6" stroke-width="1" />
+  </pattern>
+  <pattern id="prechips-plate" width="8" height="8" patternUnits="userSpaceOnUse">
+    <rect width="8" height="8" fill="#e6e8ea" />
+    <line x1="4" y1="0" x2="4" y2="8" stroke="#9a9fa6" stroke-width="1" />
+  </pattern>
+  <pattern id="prechips-bond" width="10" height="6" patternUnits="userSpaceOnUse">
+    <rect width="10" height="6" fill="#f4f1e4" />
+    <path d="M1 1.5H5M6 4.5H10" stroke="#555" stroke-width="1" />
+  </pattern>
+  <pattern id="prechips-support" width="4" height="4" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.1" fill="#2f6b3a" />
+  </pattern>
+</defs>
+<rect class="paper" width="720" height="467.74" fill="#fff" />
+<g class="fixture-table" fill="#f1f2f3" stroke="#7a7f86" stroke-width="1" />
+<g class="fixture-vise" fill="url(#prechips-vise)" stroke="#555" stroke-width="1.2" />
+<g class="fixture-plate" fill="url(#prechips-plate)" stroke="#555" stroke-width="1.2" />
+<g class="bond" fill="url(#prechips-bond)" stroke="none" />
+<g class="part-rest" fill="#c9cbce" stroke="#888" stroke-width="1.2" />
+<g class="part-waste" fill="#eeeff0" stroke="#666" stroke-width="1.2" stroke-dasharray="2 2" />
+<g class="part-arriving" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="8 4" />
+<g class="part-kept" fill="#d7e1ec" stroke="#111" stroke-width="1.6">
+<path d="M100 270L100.7 260.41L101.4 256.73L102.1 254.13L102.79 252.11L103.49 250.51L104.19 249.22L104.89 248.18L105.59 247.37L106.29 246.76L106.98 246.34L107.68 246.08L108.38 246L108.38 246L108.38 246L108.38 246L561.62 246L561.62 246L562.32 246.08L563.02 246.34L563.71 246.76L564.41 247.37L565.11 248.18L565.81 249.22L566.51 250.51L567.21 252.11L567.9 254.13L568.6 256.73L569.3 260.41L570 270L570 270L569.3 279.59L568.6 283.27L567.9 285.87L567.21 287.89L566.51 289.49L565.81 290.78L565.11 291.82L564.41 292.63L563.71 293.24L563.02 293.66L562.32 293.92L561.62 294L561.62 294L108.38 294L108.38 294L108.38 294L108.38 294L107.68 293.92L106.98 293.66L106.29 293.24L105.59 292.63L104.89 291.82L104.19 290.78L103.49 289.49L102.79 287.89L102.1 285.87L101.4 283.27L100.7 279.59L100 270Z" />
+<path d="M629.74 362.05A24.0 24.0 0 1 0 650.26 362.05Z" />
+</g>
+<g class="section" fill="url(#prechips-sec)" stroke="#111" stroke-width="1.5" />
+<g class="part-removed" fill="url(#prechips-cut)" stroke="none">
+<rect x="116.09" y="259.74" width="11.4" height="20.52" />
+<rect x="542.51" y="259.74" width="11.4" height="20.52" />
+<path d="M629.74 362.05A24.0 24.0 0 0 1 650.26 362.05Z" />
+</g>
+<g class="part-threads" fill="url(#prechips-thread)" stroke="#555" stroke-width="0.6" />
+<g class="holes" fill="#fff" stroke="#111" stroke-width="1.2" />
+<g class="coating" fill="#111" stroke="none" />
+<g class="hidden" fill="none" stroke="#555" stroke-width="1.1" stroke-dasharray="4 3" />
+<g class="fixture-support" fill="url(#prechips-support)" stroke="#2f6b3a" stroke-width="1.3" stroke-dasharray="1.5 2">
+<path d="M628 407.74H652.00V429.74L649 426.74L643 432.74L637 426.74L631 432.74L628 429.74Z" />
+</g>
+<g class="clamp" fill="#6b7178" stroke="#111" stroke-width="1.2">
+<rect x="125.58" y="232" width="418.84" height="14" />
+<rect x="125.58" y="294" width="418.84" height="14" />
+<rect x="600" y="260" width="16" height="173.74" />
+<rect x="664" y="260" width="16" height="173.74" />
+</g>
+<g class="stop-rod" fill="#f3efe2" stroke="#111" stroke-width="1.4" />
+<g class="cutter" fill="#e0a800" stroke="#111" stroke-width="1.6">
+<path d="M652.0 359.2L652.0 236.0L648.0 233.0L644.0 236.0L640.0 233.0L636.0 236.0L632.0 233.0L628.0 236.0L628.0 359.2A12.0 2.9 0 0 0 652.0 359.2Z" />
+<ellipse cx="120.28" cy="270" rx="4.19" ry="12.00" />
+</g>
+<g class="centre-line" fill="none" stroke="#555" stroke-width="0.9" stroke-dasharray="16 3 3 3">
+<line x1="90" y1="270" x2="580" y2="270" />
+</g>
+<g class="active-face" fill="none" stroke="#e07000" stroke-width="3" stroke-linecap="round">
+<rect x="116.09" y="259.74" width="11.4" height="20.52" />
+<rect x="542.51" y="259.74" width="11.4" height="20.52" />
+</g>
+<g class="datum" fill="#b22" stroke="#b22" stroke-width="2.4">
+<line x1="100" y1="222" x2="100" y2="318" />
+</g>
+<g class="arrow" stroke="#111" stroke-width="1.5" marker-end="url(#prechips-arr)">
+<line x1="120.28" y1="270" x2="127.49" y2="270" />
+</g>
+<g class="axis" fill="none" stroke="#111" stroke-width="1" marker-end="url(#prechips-arr)" />
+<g class="dims" fill="none" stroke="#111" stroke-width="1">
+</g>
+<g class="leader" fill="none" stroke="#333" stroke-width="0.9">
+<polyline points="121.79 183.84 121.79 206 121.79 259.74" />
+<circle cx="121.79" cy="259.74" r="1.8" class="leader-dot" fill="#333" stroke="none" />
+<polyline points="476.82 183.84 514.42 206 514.42 232" />
+<circle cx="514.42" cy="232" r="1.8" class="leader-dot" fill="#333" stroke="none" />
+<polyline points="614.68 183.84 548.21 206 548.21 259.74" />
+<circle cx="548.21" cy="259.74" r="1.8" class="leader-dot" fill="#333" stroke="none" />
+</g>
+<g class="leader-dot" fill="#333" stroke="none" />
+<g class="label" fill="#111">
+<text x="96" y="218" text-anchor="end" class="datum-label" fill="#b22" font-weight="bold">X0 datum end</text>
+<text x="640" y="447.74" text-anchor="middle">end view</text>
+<text x="121.79" y="178.84" text-anchor="middle">flat .233–.243 across</text>
+<text x="476.82" y="178.84" text-anchor="middle">fixed jaw</text>
+<text x="614.68" y="178.84" text-anchor="middle">flat .233–.243 across</text>
+</g>
+<g class="label-on-clamp" fill="#fff" />
+<g class="label-halo" fill="#111" stroke="#fff" stroke-width="4" paint-order="stroke" />
+<g class="datum-label" fill="#b22" font-weight="bold" />
+<g class="title" fill="#555" font-style="italic">
+<text x="20" y="24">In the vise, flats up, seen from above (diameters ×2.9)</text>
+</g>
+</svg>

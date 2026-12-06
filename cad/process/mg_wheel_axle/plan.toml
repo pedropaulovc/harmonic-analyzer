@@ -5,17 +5,18 @@
 # rod as supplied (its Ø3/16 REF; the press and running fits come off the
 # rod's own limits; the Stock line carries the rod's spec, so no op mikes it).
 # Saw a blank a little long, with a .15 in centre stub beyond the tip; in the
-# 3-jaw over a shim wrap, the tip end .30 out: face it and centre-drill the
+# rod collet session's 5 mm ER-32 collet (owner ruling 2026-12-06, audit
+# Q-T2), the tip end .30 out: face it and centre-drill the
 # stub (rigid at 1.6 x Ø), then pull it out to .65 and turn the #4-40 blank on
 # the tailstock dead centre (the .35 in of Ø.11 is over 3 × Ø out of the
-# jaws, so it is not turned from the chuck alone). With the centre still in,
+# collet, so it is not turned from the chuck alone). With the centre still in,
 # the .020 grooving tool plunges the R.07 dome's three steps from the Z/Ø
 # table and parts the stub off at Z0 to the centre (traveler review
 # 2026-11-30, rule T9: no turning or parting cut runs on the Ø.11 end without
 # the tailstock; the stub stays on the centre's point). Then, the centre
 # withdrawn, the dome is filed (hand pressure only), the die run on to the
 # shoulder by hand, squared by the quill, and the relief grooved at the
-# shoulder, .15 from the jaw fronts. Turn it round, the shank in the jaws:
+# shoulder, .15 from the collet's nose. Turn it round, the shank in the collet:
 # face the back end to the 1.85 shank length. Bonded in MHA-MG-08 at
 # assembly (MHA-MG-00).
 #
@@ -29,7 +30,7 @@
 # on the dome, so the dome is cut before the thread and the relief, on the
 # slender end (the ball turner would sweep it with no centre): the
 # Ø.11 blank stands .352 out of the Ø.1875 shoulder (.324 thread + .028
-# dome) even with the shoulder at the jaw fronts, over the shop's 3 × Ø
+# dome) even with the shoulder at the collet's nose, over the shop's 3 × Ø
 # unsupported rule (lathe_holding) on its least Ø, 3 × .1061 = .318, which
 # the dome pattern (tool-travelers, 2026-11-23) makes part of the ball
 # turner's reach test. Not reachable by that test: step-and-file, as the pattern's
@@ -86,12 +87,24 @@ stock_dia_in = 0.1875
 # Sawn over the 2.20 REF: about .03 in to face off each end plus the
 # .15 in centre stub beyond the tip.
 blank_length_in = 2.41
-# The tip's finished plane out of the jaw fronts while the tip end is worked:
-# the .35 in threaded end plus about .15 in clear of the jaws for the
+# The tip's finished plane out of the collet's nose while the tip end is worked:
+# the .35 in threaded end plus about .15 in clear of the collet for the
 # grooving tool.
 end_stickout_in = 0.5
-# Out of the jaw fronts for the first facing and the centre drill only.
+# Out of the collet's nose for the first facing and the centre drill only.
 face_stickout_in = 0.3
+# Setups 2-3 in the rod collet session (owner ruling 2026-12-06, audit Q-T2;
+# the standing page's lathe "Rod collet session" row,
+# workholding.er32-shank-4jaw): the 5 mm collet grips 4-5 mm
+# (holders.er32-collets-maritool), the 3/16 drill rod (4.76 mm) in it.
+# s<N>_collet_grip_mm is how much of Setup N's rod is in the 40 mm collet (all
+# 40 where the rod runs on through it), at least its 2/3, 27 mm
+# (cad/scripts/test_rod_collet_session.py). Setup 3 grips the shank's 1.85
+# less the back end's .50 out, 1.35 (34.29 mm); the threaded end passes back
+# through the collet.
+collet_mm = 5
+s2_collet_grip_mm = 40.0
+s3_collet_grip_mm = 34.29
 # Beyond the tip while the blank is turned: a stub for the tailstock centre,
 # parted off at Z0 on the centre once the dome's steps are cut (authored;
 # .15 keeps the centre hole's bottom, about .08 deep, clear of the plunges).
@@ -99,7 +112,7 @@ tip_stub_in = 0.15
 tip_stub_mm = 3.81
 # The No. 1 centre hole's mouth (Op 30).
 centre_mouth_in = 0.08
-# Pulled out of the jaw fronts: end_stickout_in + tip_stub_in.
+# Pulled out of the collet's nose: end_stickout_in + tip_stub_in.
 tip_pull_in = 0.65
 tip_pull_mm = 16.51
 # Left on the thread blank's diameter by the rough pass, per side.
@@ -170,6 +183,21 @@ id = "dead-centre"
 name = "MT3 dead centre"
 ref = "dead-centre-mt3"
 
+[[tools]]
+id = "collet-holder"
+name = "ER-32 collet holder (Shars 202-1430), in the 4-jaw"
+ref = "er32-shank-holder-shars-202-1430"
+
+[[tools]]
+id = "spanner"
+name = "ER-32 nut spanner (LMS 6824)"
+ref = "er32-spanner-lms-6824"
+
+[[tools]]
+id = "collets"
+name = "ER-32 collet, 5 mm"
+ref = "er32-collets-maritool"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
@@ -192,15 +220,16 @@ feed = "saw arm lowered by hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Tip end: thread blank on the centre, dome, thread, relief"
-uses = ["dead-centre", "die-stock"]
+uses = ["dead-centre", "die-stock", "collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a brass shim wrap on the rod: the tip end {{process.face_stickout_in:.2dot}} in out of the jaw fronts for Ops 20–30, then pulled out to {{process.tip_pull_in:.2dot}} in (the tip {{process.end_stickout_in:.2dot}} in out plus the {{process.tip_stub_in:.2dot}} in centre stub); the rest of the blank back in the jaws. The tailstock dead centre in the stub's centre hole for Ops 40–90; the tailstock backed away for Ops 100–120 and brought up again, its centre out, to square the die in Op 130."
+holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the rod, the nut tightened with the ER-32 spanner: the tip end {{process.face_stickout_in:.2dot}} in out of the collet's nose for Ops 20–30, then pulled out to {{process.tip_pull_in:.2dot}} in (the tip {{process.end_stickout_in:.2dot}} in out plus the {{process.tip_stub_in:.2dot}} in centre stub); the rest of the blank back in the collet. The tailstock dead centre in the stub's centre hole for Ops 40–90; the tailstock backed away for Ops 100–120 and brought up again, its centre out, to square the die in Op 130."
 datum = "Z0 (carriage DRO) the tip's finished plane: set {{process.tip_stub_in:.3dot}} in back from the stub's faced end in Op 40; the dome's steps (Op 80) are read from it and the stub is parted off to it (Op 90)."
-diagram = { file = "diagrams/tip.svg", alt = "The rod in the 3-jaw over the shim wrap, {{process.face_stickout_in:.2dot}} out of the jaw fronts: the AR tool faces the end, fed in to the centre." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.tip_pull_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
+diagram = { file = "diagrams/tip.svg", alt = "The rod in the ER-32 collet, {{process.face_stickout_in:.2dot}} out of the collet's nose: the AR tool faces the end, fed in to the centre." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.tip_pull_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.end_jaw_z_mm}}", centre_z_mm = "{{process.tip_stub_mm}}" }
+
 
 [[setups.operations]]
 cut_kind = "other"
@@ -230,7 +259,7 @@ speed_kind = "other"
 tool = "dead-centre"
 drilling = "none"
 sizing = "other"
-instruction = "Loosen the jaws and pull the rod out to {{process.tip_pull_in:.2dot}} in (a pencil line that far from its end at the jaw fronts); tighten. Touch the AR on the faced end and set DRO Z to +{{process.tip_stub_in:.3dot}}: Z0 is the tip's finished plane. Swap the drill chuck for the dead centre, a dab of {{fluid.centre}} on its point, snug in the centre hole; lock the tailstock and quill. Recheck it snug before each pass: the rod lengthens as it warms."
+instruction = "Loosen the collet's nut and pull the rod out to {{process.tip_pull_in:.2dot}} in (a pencil line that far from its end at the collet's nose); tighten. Touch the AR on the faced end and set DRO Z to +{{process.tip_stub_in:.3dot}}: Z0 is the tip's finished plane. Swap the drill chuck for the dead centre, a dab of {{fluid.centre}} on its point, snug in the centre hole; lock the tailstock and quill. Recheck it snug before each pass: the rod lengthens as it warms."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -295,7 +324,7 @@ speed_kind = "spindle"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle at the low range, the tailstock away: file the steps off the dome with the smooth file, stroking from the apex out to the rim, blending the Ø{{cad.dome_far_step_3_dia_in:.2dot}} face left at the apex into the dome, until the step corners are just gone. Light strokes: the end has no centre. The file in its handle, held left-handed, knuckles and sleeve clear of the turning jaws."
+instruction = "Spindle at the low range, the tailstock away: file the steps off the dome with the smooth file, stroking from the apex out to the rim, blending the Ø{{cad.dome_far_step_3_dia_in:.2dot}} face left at the apex into the dome, until the step corners are just gone. Light strokes: the end has no centre. The file in its handle, held left-handed, knuckles and sleeve clear of the turning collet nut."
 rpm = 200
 
 [[setups.operations]]
@@ -358,13 +387,14 @@ instruction = "If the relief root is over {{cad.groove_dia_max_in:.3dot}}: plung
 [[setups]]
 machine_kind = "lathe"
 title = "Back end: face to the shank length"
+uses = ["collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Turned round: 3-jaw over the shim wrap on the shank, the threaded end back in the jaws clear of them, the back end {{process.end_stickout_in:.2dot}} in out."
+holding = "Rod collet session (standing page), turned round: the {{process.collet_mm:d}} mm collet on the shank, the threaded end back through the collet, the back end {{process.end_stickout_in:.2dot}} in out of the collet's nose, the nut tightened with the ER-32 spanner."
 datum = "DRO Z0 the back end (the drawing's datum end), touched again with the facing tool each time the axle is chucked; the shank length is read to the shoulder face from Setup 2, the axle out of the chuck."
-diagram = { file = "diagrams/back.svg", alt = "The axle turned round, the shank {{process.end_stickout_in:.2dot}} out of the jaw fronts over the shim wrap: the AR tool faces the back end, fed in to the centre." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+diagram = { file = "diagrams/back.svg", alt = "The axle turned round in the ER-32 collet, the shank {{process.end_stickout_in:.2dot}} out of the collet's nose: the AR tool faces the back end, fed in to the centre." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -406,7 +436,7 @@ instruction = "Break the back end's edge and the shoulder's outer edge R{{cad.ed
 
 [[setups.operations]]
 feed = "calipers' depth rod"
-instruction = "Read the thread from the shoulder face to the dome's apex with the calipers' depth rod: the beam's end on the apex, the rod down beside the thread onto the shoulder face. Look over the shank where the jaws held it."
+instruction = "Read the thread from the shoulder face to the dome's apex with the calipers' depth rod: the beam's end on the apex, the rod down beside the thread onto the shoulder face. Look over the shank where the collet held it."
 inspection = "Shoulder to apex {{cad.thread_apex_length_min_in:.3dot}}–{{cad.thread_apex_length_max_in:.3dot}}; shank: no mark you can feel."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_apex_length_band_mm}}" }]
 

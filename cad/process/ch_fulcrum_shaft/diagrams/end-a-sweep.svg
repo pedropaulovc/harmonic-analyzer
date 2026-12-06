@@ -1,3 +1,99 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- End A: domed with the ball turner swept about its pivot (Op 230). Shell: prechips.shaft_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="turned-shaft" data-hold="blank" data-out="datum" data-work="dome" data-done="face-datum face-far dome-far" data-wrap="shim" data-dome-tool="ball-turner"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 472.45" width="720" height="472.45" font-family="Arial, Helvetica, sans-serif" font-size="14">
+<!-- Hand picture, to scale, from the prechips turned-shaft template's render (prechips.turned_shaft_diagrams), the 3-jaw's jaws and shim wrap redrawn as the ER-32 collet holder (rod collet session; the 4-jaw gripping its shank lies off the picture): body, nut and collet schematic, the collet drawn short, its nose where the jaw fronts were. The datum end: the ball turner seen from above, its pivot on the axis one radius behind the faced end, its bit swept from the apex toward you. Styles: prechips.palette. -->
+<defs>
+  <marker id="prechips-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#111" />
+  </marker>
+  <pattern id="prechips-cut" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="6" height="6" fill="#fbe1dd" />
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#b33" stroke-width="1.6" />
+  </pattern>
+  <pattern id="prechips-sec" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <rect width="6" height="6" fill="#d7e1ec" />
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#333" stroke-width="0.9" />
+  </pattern>
+  <pattern id="prechips-thread" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="4" fill="#fff" />
+    <path d="M0 0L4 4M4 0L0 4" stroke="#333" stroke-width="0.8" />
+  </pattern>
+  <pattern id="prechips-vise" width="6" height="6" patternUnits="userSpaceOnUse">
+    <rect width="6" height="6" fill="#dcdee1" />
+    <line x1="0" y1="3" x2="6" y2="3" stroke="#9a9fa6" stroke-width="1" />
+  </pattern>
+  <pattern id="prechips-plate" width="8" height="8" patternUnits="userSpaceOnUse">
+    <rect width="8" height="8" fill="#e6e8ea" />
+    <line x1="4" y1="0" x2="4" y2="8" stroke="#9a9fa6" stroke-width="1" />
+  </pattern>
+  <pattern id="prechips-bond" width="10" height="6" patternUnits="userSpaceOnUse">
+    <rect width="10" height="6" fill="#f4f1e4" />
+    <path d="M1 1.5H5M6 4.5H10" stroke="#555" stroke-width="1" />
+  </pattern>
+  <pattern id="prechips-support" width="4" height="4" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.1" fill="#2f6b3a" />
+  </pattern>
+</defs>
+<rect class="paper" width="720" height="472.45" fill="#fff" />
+<g class="fixture-vise" fill="url(#prechips-vise)" stroke="#555" stroke-width="1.2">
+<rect x="146" y="163.55" width="60" height="212.9" />
+</g>
+<g class="part-arriving" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="8 4">
+<rect x="70" y="225.55" width="357.8" height="88.9" />
+</g>
+<g class="part-kept" fill="#d7e1ec" stroke="#111" stroke-width="1.6">
+<path d="M110 225.55L383.35 225.55L383.35 225.55L383.35 225.55L387.05 225.7L390.76 226.17L394.46 226.96L398.17 228.09L401.87 229.59L405.57 231.51L409.28 233.9L412.98 236.87L416.69 240.6L420.39 245.43L424.1 252.24L427.8 270L427.8 270L424.1 287.76L420.39 294.57L416.69 299.4L412.98 303.13L409.28 306.1L405.57 308.49L401.87 310.41L398.17 311.91L394.46 313.04L390.76 313.83L387.05 314.3L383.35 314.45L383.35 314.45L383.35 314.45L110 314.45L105 303.34L115 281.11L105 258.89L115 236.66L110 225.55Z" />
+</g>
+<g class="part-removed" fill="url(#prechips-cut)" stroke="none">
+<path d="M427.8 270L424.1 252.24L420.39 245.43L416.69 240.6L412.98 236.87L409.28 233.9L405.57 231.51L401.87 229.59L398.17 228.09L394.46 226.96L390.76 226.17L387.05 225.7L383.35 225.55L383.35 225.55L427.8 225.55Z" />
+<path d="M427.8 270L424.1 287.76L420.39 294.57L416.69 299.4L412.98 303.13L409.28 306.1L405.57 308.49L401.87 310.41L398.17 311.91L394.46 313.04L390.76 313.83L387.05 314.3L383.35 314.45L383.35 314.45L427.8 314.45Z" />
+</g>
+<g class="hidden" fill="none" stroke="#555" stroke-width="1.1" stroke-dasharray="4 3">
+<path d="M427.8 270L427.42 275.8L426.29 281.5L424.42 287.01L421.84 292.23L418.61 297.06L414.78 301.43L410.41 305.26L405.57 308.49L400.36 311.07L394.85 312.94L389.15 314.07L383.35 314.45" />
+</g>
+<g class="clamp" fill="#6b7178" stroke="#111" stroke-width="1.2">
+<polygon points="250,225.55 250,211.55 240,197.55 140,209.55 140,225.55" />
+<polygon points="250,314.45 250,328.45 240,342.45 140,330.45 140,314.45" />
+</g>
+<g class="fixture-vise" fill="url(#prechips-vise)" stroke="#555" stroke-width="1.2">
+<polygon points="248,210.55 239,196.55 206,196.55 206,175.55 248,175.55" />
+<polygon points="248,329.45 239,343.45 206,343.45 206,364.45 248,364.45" />
+</g>
+<g class="cutter" fill="#e0a800" stroke="#111" stroke-width="1.6">
+<path d="M387.35 270.00L387.35 215.55L379.35 215.55L379.35 270.00Z" />
+<circle cx="383.35" cy="270" r="16" />
+<path d="M381.35 270L381.35 314.45L385.35 314.45L385.35 270Z" />
+<circle cx="383.35" cy="270" r="3.5" />
+</g>
+<g class="centre-line" fill="none" stroke="#555" stroke-width="0.9" stroke-dasharray="16 3 3 3">
+<line x1="60" y1="270" x2="547.8" y2="270" />
+</g>
+<g class="datum" fill="#b22" stroke="#b22" stroke-width="2.4">
+<line x1="427.8" y1="215.55" x2="427.8" y2="324.45" />
+</g>
+<g class="arrow" stroke="#111" stroke-width="1.5" marker-end="url(#prechips-arr)">
+<path d="M428.77 296.23L424.96 301.93L420.44 307.09L415.28 311.61L409.57 315.42L403.42 318.46L396.93 320.66L390.2 322L383.35 322.45" fill="none" />
+</g>
+<g class="dims" fill="none" stroke="#111" stroke-width="1">
+<line x1="250" y1="316.45" x2="250" y2="362.45" />
+<line x1="427.8" y1="316.45" x2="427.8" y2="362.45" />
+<line x1="250" y1="358.45" x2="427.8" y2="358.45" marker-start="url(#prechips-arr)" marker-end="url(#prechips-arr)" />
+</g>
+<g class="leader" fill="none" stroke="#333" stroke-width="0.9">
+<polyline points="154.04 150.55 227 175.55" />
+<circle cx="227" cy="175.55" r="1.8" class="leader-dot" fill="#333" stroke="none" />
+<polyline points="383.35 394.45 383.35 378.45 383.35 314.45" />
+<circle cx="383.35" cy="314.45" r="1.8" class="leader-dot" fill="#333" stroke="none" />
+</g>
+<g class="label" fill="#111">
+<text x="423.8" y="338.45" text-anchor="end" class="datum-label" fill="#b22" font-weight="bold">Z0</text>
+<text x="338.9" y="353.45" text-anchor="middle">.500 out</text>
+<text x="154.04" y="129.55" text-anchor="middle">ER-32 collet holder,</text>
+<text x="154.04" y="145.55" text-anchor="middle">the {{process.collet_mm:d}} mm collet on the blank</text>
+<text x="383.35" y="410.45" text-anchor="middle">ball turner (schematic):</text>
+<text x="383.35" y="426.45" text-anchor="middle">R.125 about a pivot on the axis,</text>
+<text x="383.35" y="442.45" text-anchor="middle">a hemisphere tangent to the O.D.,</text>
+<text x="383.35" y="458.45" text-anchor="middle">swept 0–90° from the apex</text>
+</g>
+<g class="title" fill="#555" font-style="italic">
+<text x="20" y="24">Turned round, the datum end out, seen from above</text>
+</g>
+</svg>

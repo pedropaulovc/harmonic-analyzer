@@ -4,15 +4,16 @@
 # lever's (MHA-MG-03): the body is the 1/4 in C360 bar as bought (drawing:
 # ROD STOCK, 1/4 REF; owner ruling 2026-11-20 on #2404), so nothing is turned
 # on it. Saw a blank a little long, with a .10 in centre stub beyond the tip;
-# in the 3-jaw over a shim wrap, the tip end out: face it, centre-drill the
+# in the rod collet session's 7 mm ER-32 collet (owner ruling 2026-12-06,
+# audit Q-T2), the tip end out: face it, centre-drill the
 # stub and turn the #4-40 blank to the shoulder on the tailstock dead centre
-# (the .40 in of Ø.11 with its stub is over 3 × Ø out of the jaws, so it is
+# (the .40 in of Ø.11 with its stub is over 3 × Ø out of the collet, so it is
 # not turned from the chuck alone); withdraw the centre, face the stub off to
 # the tip, chamfer the tip 45° to the thread's minor, run the die on to the
 # shoulder, and plunge the relief at the shoulder with the 1/16 P1 cutoff
 # blade (its .0625 width is inside the relief's .05–.07, so one plunge cuts
 # it, and the .020 grooving tool the placeholder named is not needed). Turned
-# round, the body in the jaws over the shim: face the other end to the 4.92
+# round, the body in the collet: face the other end to the 4.92
 # body length, then sweep the R.13 dome with the LittleMachineShop 2569 ball
 # turner, its apex on the faced plane (the nut is tried on the thread at the
 # lathe, Op 170). Bench: deburr, bag (FINISH: machined).
@@ -26,9 +27,9 @@
 # Ø.245-.255 bar (mg_magnifying_vertical_rod_geom DOME_R = ROD_DIA/2), ball
 # Ø.25 under the tool's .75; the dome end is free (no centre in Setup 4);
 # the frame's arms reach .19 either side of the pivot along Z, so the dome's
-# centre must stand .25 out of the jaws: R + .25 = .3775 at most against the
+# centre must stand .25 out of the collet: R + .25 = .3775 at most against the
 # .45 stick-out, inside 3 × Ø.245 = .735 (lathe_holding, no centre); nothing
-# over Ø.75 within .25 of the centre (the jaws are .325 from it). Reachable.
+# over Ø.75 within .25 of the centre (the collet's nose is .325 from it). Reachable.
 # Swept to the bar's own radius, the dome is tangent on any bar the stock
 # allows, R.1225-.1275, inside R.12-.14 (the R.125 form tool it replaces,
 # form-tool-r125, left a lip on a bar over .250).
@@ -74,16 +75,27 @@ stock_dia_in = 0.25
 # Sawn over the 5.22 REF: about .03 in to face off the tip end, the .10 in
 # centre stub beyond the tip, and about .10 in to face off the dome end.
 blank_length_in = 5.45
-# The tip's finished plane out of the jaw fronts while the tip end is worked:
-# the .30 in thread plus about .15 in clear of the jaws for the cutoff blade.
+# The tip's finished plane out of the collet's nose while the tip end is worked:
+# the .30 in thread plus about .15 in clear of the collet for the cutoff blade.
 end_stickout_in = 0.45
+# Setups 2-4 in the rod collet session (owner ruling 2026-12-06, audit Q-T2;
+# the standing page's lathe "Rod collet session" row,
+# workholding.er32-shank-4jaw): the 7 mm collet grips 6-7 mm
+# (holders.er32-collets-maritool), the bar's Ø.245-.255 (6.22-6.48 mm) in it.
+# s<N>_collet_grip_mm is how much of Setup N's rod is in the 40 mm collet (all
+# 40 where the rod runs on through it), at least its 2/3, 27 mm
+# (cad/scripts/test_rod_collet_session.py).
+collet_mm = 7
+s2_collet_grip_mm = 40.0
+s3_collet_grip_mm = 35.05
+s4_collet_grip_mm = 40.0
 # Beyond the tip while the blank is turned: a stub for the tailstock centre,
 # faced off before the tip is chamfered (authored).
 tip_stub_in = 0.1
 tip_stub_mm = 2.54
 # The No. 1 centre hole's mouth (Op 50).
 centre_mouth_in = 0.08
-# Pulled out of the jaw fronts: end_stickout_in + tip_stub_in + the .03 the
+# Pulled out of the collet's nose: end_stickout_in + tip_stub_in + the .03 the
 # first facing takes off (Op 40), so the faced tip stands .45 out.
 tip_pull_in = 0.58
 tip_pull_mm = 14.732
@@ -91,7 +103,7 @@ tip_pull_mm = 14.732
 finish_allowance_in = 0.002
 # The turning passes start just short of the centre's point, in the stub.
 turn_start_z_mm = 2.3
-# Light passes on the Ø.11 blank between the jaws and the centre, on the
+# Light passes on the Ø.11 blank between the collet and the centre, on the
 # lathe's finest longitudinal power feed, .0025 in/rev (shop/mg.toml
 # mg-lathe-ar-c360-centre; owner ruling 2026-11-30: rescreened at .0025,
 # both passes inside turning_deflection's limits).
@@ -117,9 +129,13 @@ dome_form_radius_in = 0.125
 # edges: the radius plus the maker's 3/16 from the frame's end to the pivot
 # (LittleMachineShop 2569 instructions): .125 + .1875 on the nominal bar.
 ball_turner_rule_in = 0.3125
-# A trial offcut of the same bar, sawn with the blank, for setting the
-# radius: the .45 stick-out plus about .55 in the jaws.
-trial_offcut_in = 1.0
+# A trial offcut of the same bar, sawn with the blank, for setting the radius:
+# the .45 stick-out, the .02 facing and 1.38 in the collet: its 1.07 least
+# grip (27 mm, trial_grip_min_in) plus two retries' face-offs of about .15
+# each.
+trial_offcut_in = 1.85
+# Under this left in the collet, a new trial offcut is sawn.
+trial_grip_min_in = 1.07
 # The trial offcut's facing (Op "about .02 off"), drawn in its setup picture.
 trial_face_in = 0.02
 # The roughing chamfer's leg, ahead of the sweep: .55 × the dome's radius
@@ -177,6 +193,21 @@ name = "Smooth file"
 short = "smooth file"
 ref = "jig-files"
 
+[[tools]]
+id = "collet-holder"
+name = "ER-32 collet holder (Shars 202-1430), in the 4-jaw"
+ref = "er32-shank-holder-shars-202-1430"
+
+[[tools]]
+id = "spanner"
+name = "ER-32 nut spanner (LMS 6824)"
+ref = "er32-spanner-lms-6824"
+
+[[tools]]
+id = "collets"
+name = "ER-32 collet, 7 mm"
+ref = "er32-collets-maritool"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
@@ -207,15 +238,16 @@ feed = "saw arm lowered by hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Tip end: thread blank on the centre, tip chamfer, thread, relief"
-uses = ["dead-centre", "die-stock"]
+uses = ["dead-centre", "die-stock", "collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a brass shim wrap on the bar, the tip end out {{process.tip_pull_in:.2dot}} in from the jaw fronts (the finished tip {{process.end_stickout_in:.2dot}} in out, the {{process.tip_stub_in:.2dot}} in centre stub and the .03 faced off in Op 40); the rest of the blank back in the jaws and the spindle bore. The tailstock dead centre, a dab of {{fluid.centre}} on its point, in the stub's centre hole for Ops 60–80; the tailstock backed off for Ops 100–120 and brought up again, its centre out, to square the die in Op 130."
+holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the bar, the tip end out {{process.tip_pull_in:.2dot}} in from the collet's nose (the finished tip {{process.end_stickout_in:.2dot}} in out, the {{process.tip_stub_in:.2dot}} in centre stub and the .03 faced off in Op 40), the nut tightened with the ER-32 spanner; the rest of the blank back through the holder into the spindle bore. The tailstock dead centre, a dab of {{fluid.centre}} on its point, in the stub's centre hole for Ops 60–80; the tailstock backed off for Ops 100–120 and brought up again, its centre out, to square the die in Op 130."
 datum = "Z0 (carriage DRO) the tip's finished plane: set {{process.tip_stub_in:.3dot}} in back from the stub's faced end in Op 40, faced to in Op 100."
-diagram = { file = "diagrams/tip.svg", alt = "To scale: the blank in the 3-jaw over a shim wrap, the tip end out, the AR tool facing the sawn end .03 off to the stub's end; the setup's removal hatched (the #4-40 blank to the shoulder, the stub, the chamfer, the relief); the dead centre backed off until Ops 60–80." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.tip_pull_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
+diagram = { file = "diagrams/tip.svg", alt = "To scale: the blank in the ER-32 collet, the tip end out, the AR tool facing the sawn end .03 off to the stub's end; the setup's removal hatched (the #4-40 blank to the shoulder, the stub, the chamfer, the relief); the dead centre backed off until Ops 60–80." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.tip_pull_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.end_jaw_z_mm}}", centre_z_mm = "{{process.tip_stub_mm}}" }
+
 
 [[setups.operations]]
 cut_kind = "other"
@@ -354,14 +386,14 @@ instruction = "Relief floor over {{cad.groove_dia_max_in:.3dot}}: plunge again a
 [[setups]]
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
-uses = ["dead-centre"]
+uses = ["dead-centre", "collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over the brass shim wrap on the trial offcut, {{process.end_stickout_in:.2dot}} in out of the jaw fronts."
+holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the trial offcut, {{process.end_stickout_in:.2dot}} in out of the collet's nose, the nut tightened with the ER-32 spanner."
 datum = "Z0 (carriage DRO) the offcut's end, faced in Op 190, touched with the ball turner's tip in Op 230."
-diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the 3-jaw over the shim wrap; the AR tool faces its end to Z0; the ball turner has its own picture." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the ER-32 collet; the AR tool faces its end to Z0; the ball turner has its own picture." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -399,7 +431,7 @@ instruction = "Inner frame parallel to the axis, the cross slide set so the bit'
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: run the cross slide out until the bit clears the end through the whole sweep. Swing the frame through the sweep and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms (they reach .19 either side of the pivot). Any touch: the offcut stands short; chuck it again {{process.end_stickout_in:.2dot}} in out of the jaw fronts on the rule and repeat from Op 190."
+instruction = "Spindle stopped: run the cross slide out until the bit clears the end through the whole sweep. Swing the frame through the sweep and turn the chuck one full turn by hand: the collet nut must miss the outer frame's arms (they reach .19 either side of the pivot). Any touch: the offcut stands short; unlock the carriage, chuck it again {{process.end_stickout_in:.2dot}} in out of the collet's nose on the rule and repeat from Op 190."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -410,24 +442,25 @@ sizing = "other"
 instruction = "Spindle on. Cross slide in until the bit just touches the corner somewhere in the sweep. Sweep the frame from parallel to the axis round toward you to {{cad.dome_far_form_sweep_deg:.0f}}°, never toward the chuck; cross slide in .003 at most, sweep again. The last sweeps take .001: between them, spindle stopped, stop feeding once the apex's flat just vanishes under a loupe (the pivot is then on the axis); never past it."
 inspection = "Spindle stopped, loupe and fingernail: R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}} tangent hemisphere, no step or ridge where it meets the bar (the bar's own radius); no pip, flat or ring at the apex."
 gauge_checks = "other"
-diagram = { file = "diagrams/trial-ball.svg", alt = "The faced trial offcut in the 3-jaw over the shim wrap; the ball turner, from above, its pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
+diagram = { file = "diagrams/trial-ball.svg", alt = "The faced trial offcut in the ER-32 collet; the ball turner, from above, its pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
 settings = "lathe-ball-turner-c360"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A step where it meets the bar (too round): loosen the bit's set screw and set the tip .005 further out on the depth rod; a ridge there (too flat): .005 further in; tighten. Draw the offcut out to {{process.end_stickout_in:.2dot}} in again, face the dome off (Op 190), chamfer (Op 200), then repeat Ops 230–250. Under .30 in left in the jaws: saw a new trial offcut. Once it passes, leave the set screw alone until the rod's dome is cut."
+instruction = "A step where it meets the bar (too round): loosen the bit's set screw and set the tip .005 further out on the depth rod; a ridge there (too flat): .005 further in; tighten. Draw the offcut out to {{process.end_stickout_in:.2dot}} in again, face the dome off (Op 190), chamfer (Op 200), then repeat Ops 230–250. Under {{process.trial_grip_min_in:.2dot}} in left in the collet: saw a new trial offcut. Once it passes, leave the set screw alone until the rod's dome is cut."
 
 [[setups]]
 machine_kind = "lathe"
 title = "Dome end: face to the body length, form its dome"
+uses = ["collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Turned round: 3-jaw over the shim wrap on the body, the dome end's faced plane {{process.end_stickout_in:.2dot}} in out of the jaws (the sawn end about .10 beyond it); the threaded end back through the jaws into the spindle bore."
+holding = "Rod collet session (standing page), turned round: the {{process.collet_mm:d}} mm collet on the body, the dome end's faced plane {{process.end_stickout_in:.2dot}} in out of the collet's nose (the sawn end about .10 beyond it), the nut tightened with the ER-32 spanner; the threaded end back through the collet and the holder into the spindle bore."
 datum = "The body length is read from the shoulder face with the calipers (Op 270). For the dome the DRO Z is zeroed with the ball turner's tip on the faced end in Op 300."
-diagram = { file = "diagrams/dome.svg", alt = "The rod turned round, the dome end out over a shim wrap; the AR tool faces it to the 4.92 body length; the ball turner has its own picture." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+diagram = { file = "diagrams/dome.svg", alt = "The rod turned round in the ER-32 collet, the dome end out; the AR tool faces it to the 4.92 body length; the ball turner has its own picture." }
+lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -435,7 +468,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the end square in light skims toward {{cad.shoulder_in:.2dot}} from the shoulder face, reading the length between them; stop inside {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}}. Between skims, stop the spindle and take the rod out: read from the shoulder face to the faced end with the calipers, one jaw on the faced end, the other over the thread against the shoulder face; chuck it again over the shim and touch the facing tool on the end before the next skim."
+instruction = "Face the end square in light skims toward {{cad.shoulder_in:.2dot}} from the shoulder face, reading the length between them; stop inside {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}}. Between skims, stop the spindle and take the rod out: read from the shoulder face to the faced end with the calipers, one jaw on the faced end, the other over the thread against the shoulder face; chuck it again in the collet as Holding and touch the facing tool on the end before the next skim."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
 inspection = "Shoulder to faced end {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}}."
 settings = "lathe-ar-c360"
@@ -463,7 +496,7 @@ instruction = "Ball turner in its holder, bit as set in Op 220 (set screw untouc
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: cross slide out until the bit clears the end through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms. Any touch: unlock the carriage, chuck the rod again with the faced plane {{process.end_stickout_in:.2dot}} in out of the jaw fronts on the rule and repeat from Op 300."
+instruction = "Spindle stopped: cross slide out until the bit clears the end through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the collet nut must miss the outer frame's arms. Any touch: unlock the carriage, chuck the rod again with the faced plane {{process.end_stickout_in:.2dot}} in out of the collet's nose on the rule and repeat from Op 300."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -474,7 +507,7 @@ sizing = "other"
 instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep. Sweep from parallel to the axis round toward you to {{cad.dome_far_form_sweep_deg:.0f}}°, never toward the chuck; cross slide in .003 at most, sweep again. The last sweeps take .001: between them, spindle stopped, stop feeding once the apex's flat just vanishes under a loupe; never past it."
 inspection = "Spindle stopped, loupe and fingernail: no pip, flat or ring at the apex; no step or ridge at the body. Then shoulder to apex as Op 270, the faced-end jaw on the apex: {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
-diagram = { file = "diagrams/dome-ball.svg", alt = "The rod turned round over the shim wrap, its end faced and chamfered; the ball turner, from above, its pivot on the axis one radius behind the faced end, sweeping the R.13 dome." }
+diagram = { file = "diagrams/dome-ball.svg", alt = "The rod turned round in the ER-32 collet, its end faced and chamfered; the ball turner, from above, its pivot on the axis one radius behind the faced end, sweeping the R.13 dome." }
 settings = "lathe-ball-turner-c360"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
