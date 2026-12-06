@@ -15,7 +15,7 @@ dt-cylinder-gear:
   # MHA-DT-00 step 8G window (5.997-6.003 at the #1038 .300 in pitch) because
   # each gear absorbs the earlier gears' deviations while the band, the window
   # and the guards stay
-  # as they are; steps 8J-8K (re-face the thickest, remake the thinnest)
+  # as they are; steps 8H-8J (re-face the thickest, remake the thinnest)
   # remain the fallback.
   # OutsideDia uses the shared standard 0/-.004 in tip grade at .XXX.
   # Boston Y48120 is a pitch/count rim candidate, not this cutter-native composite:

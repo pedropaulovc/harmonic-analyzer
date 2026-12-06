@@ -1,4 +1,4 @@
-r"""Create the MHA-CH-00 channel assembly fitter package (six sheets).
+r"""Create the MHA-CH-00 channel assembly fitter package (seven sheets).
 
 1. ASSEMBLED VIEWS: Front and Right at 1:5 and the full-detail isometric at
    1:7. The Front carries the viewing arrows of views D, E and F, the Right
@@ -14,12 +14,14 @@ r"""Create the MHA-CH-00 channel assembly fitter package (six sheets).
    its own rod (#3114), and the shaft is held by a set screw in each ear
    (PR #1292; user, 2026-10-10).
 4. ROCKER BANK FIT-UP (CONT.): detail A, the cropped 4:1 right end (the end
-   hub clear of its ear), and the rest of the rocker-bank steps.
-5. LEVER BANK FIT-UP: view E, the keepers, fulcrum shaft and levers isolated
+   hub clear of its ear), and more rocker-bank steps.
+5. ROCKER BANK FIT-UP (CONT. 2): the rest of the rocker-bank steps and, in
+   the right half, an isometric of the shaft, the brackets and their screws.
+6. LEVER BANK FIT-UP: view E, the keepers, fulcrum shaft and levers isolated
    at 1:1 with the keeper lug span, view F, the 1:2 keeper plan with the
    keepers' three settings off the top frame's datums, and the first
    lever-bank steps.
-6. LEVER BANK FIT-UP (CONT.): view G, the spring hook-up at 1:2, the rest
+7. LEVER BANK FIT-UP (CONT.): view G, the spring hook-up at 1:2, the rest
    of the lever-bank steps and the setting table of the lever bank's feeler
    acceptances.
 
@@ -555,6 +557,33 @@ SOUTH_END = BankView(
 # and to the south, clear of the ear (its outer face 9.0 mm south of centre)
 # and above the shaft end.
 DETAIL_LETTER_OFFSET = 0.002
+# Sheet 5's right half, beside its step column: the pivot shaft, both
+# brackets and their set and hold-down screws in isometric at the sheet's
+# 1:1, centred in the half (outline estimated from the spec, about 160 x 125,
+# guarded at placement). The arms (292 long) would not fit; view D draws
+# them. It shows the parts the sheet's steps set as they sit (the foot over
+# its rail hole, the shaft through both ears, a set screw down each ear's top
+# tap) and is the model view the sheet's title block links its properties to:
+# a sheet of steps alone has none (farm run 20261206T192749785Z failed
+# finalize_drawing on it). Pictorial, so unlettered, with no viewing arrow
+# (drawing-guidelines.md rule 9).
+_ROCKER_ISO_STEMS = (
+    "ch-pivot-shaft",
+    explode.BRACKET,
+    explode.BRACKET_SET_SCREW,
+    explode.BRACKET_HOLD_DOWN,
+)
+ROCKER_ISO = BankView(
+    "ISOMETRIC",
+    (1, 1),
+    ROCKER_BANK.centre_xyz,
+    (0.308, 0.172),
+    frozenset(_ROCKER_ISO_STEMS),
+    parts=f"{items_text(_ROCKER_ISO_STEMS)} ONLY",
+    orientation="*Isometric",
+)
+# The view's outline stays this far right of the left step column's text.
+ROCKER_ISO_COLUMN_GAP = 0.005
 
 
 def detail_boundary(
@@ -938,14 +967,14 @@ class StepColumn:
 _RIGHT_FOOT = _TEMPLATE.title_block_top_m + STEPS_FOOT_CLEARANCE
 _BORDER_FOOT = BORDER + STEPS_FOOT_CLEARANCE
 # Sheet 3: right of view D. Sheet 4: the full-height left column, then under
-# detail A's caption. Sheet 5: steps only, two columns (the end-hub block's
-# bank rebuild, owner question timed out 2026-12-06, outgrew sheets 3-4).
-# Sheet 6: right of views E and F. Sheet 7: the full-height left column,
-# then the setting table under view G's label on the right (round 1 review:
-# balanced sheets, no lone step in an empty half). Each right column runs
-# down to the title block. With every remedy one action a step (rule 22) and
-# the strap check back in its own bank, a check and its remedy block print
-# in one column (ROCKER_BLOCKS).
+# detail A's caption. Sheet 5: the full-height left column beside ROCKER_ISO
+# (the end-hub block's bank rebuild, delegated ruling 2026-12-06, outgrew
+# sheets 3-4). Sheet 6: right of views E and F. Sheet 7: the full-height left
+# column, then the setting table under view G's label on the right (round 1
+# review: balanced sheets, no lone step in an empty half). Each right column
+# runs down to the title block. With every remedy one action a step (rule
+# 22) and the strap check back in its own bank, a check and its remedy block
+# print in one column (ROCKER_BLOCKS).
 _HOOKUP_LABEL_FOOT = (
     HOOKUP_BOTTOM_Y - 0.004 - len(HOOKUP.label_text.splitlines()) * NOTE_LINE_PITCH
 )
@@ -963,7 +992,6 @@ ROCKER_COLUMNS = (
         _RIGHT_FOOT,
     ),
     StepColumn(SHEET_NAMES[4], (STEPS_LEFT_X, STEPS_TOP_Y), _BORDER_FOOT),
-    StepColumn(SHEET_NAMES[4], (STEPS_RIGHT_X, STEPS_TOP_Y), _RIGHT_FOOT),
 )
 # Each check with the remedy block that follows it prints in one column.
 ROCKER_BLOCKS = (
@@ -1099,8 +1127,10 @@ def _fitup_text() -> dict[str, str]:
     dt_number = dt_drive_train_steps.DRAWING_NUMBER
     rig_n = dt_drive_train_steps.step_number(steps.RIG_SEATS_KEY)
     cone_n = dt_drive_train_steps.step_number(steps.CONE_SET_KEY)
+    # Each MHA-DT-00 citation names the sheet it prints on, then the steps.
+    dt_base = f"{dt_number} SHEET {steps.DT_BASE_SHEET}"
     cone_set_range = (
-        f"{dt_number} STEPS {cone_n}{steps.CONE_SET_REFIT_LETTERS[0]}-"
+        f"{dt_base}, STEPS {cone_n}{steps.CONE_SET_REFIT_LETTERS[0]}-"
         f"{cone_n}{steps.CONE_SET_REFIT_LETTERS[1]}"
     )
     bracket, pivot_set_screw = item(explode.BRACKET), item(explode.BRACKET_SET_SCREW)
@@ -1283,16 +1313,17 @@ def _fitup_text() -> dict[str, str]:
             f"SECOND NO PASS: SLIDE THE CONE SET OUT OF MESH AND OFF {base}."
         ),
         "rebuild-rig-unscrewed": (
-            f"SECOND NO PASS: TAKE OUT THE {dt_number} STEP "
-            f"{rig_n}{steps.RIG_SCREWS_LETTER} SCREWS."
+            f"SECOND NO PASS: TAKE OUT THE SCREWS FITTED AT {dt_base}, STEP "
+            f"{rig_n}{steps.RIG_SCREWS_LETTER}."
         ),
         "rebuild-rig-off": (
             f"SECOND NO PASS: LIFT THE PINION RIG AND {spring} OFF {base}."
         ),
         "rebuild-arbor-unscrewed": (
-            f"SECOND NO PASS: BACK OUT BOTH {dt_number} STEP "
+            f"SECOND NO PASS: BACK OUT BOTH SET SCREWS RUN IN AT {dt_number} SHEET "
+            f"{steps.DT_ARBOR_SCREWS_SHEET}, STEP "
             f"{dt_drive_train_steps.step_number(steps.BANK_LOCATED_KEY)}"
-            f"{steps.ARBOR_SCREWS_LETTER} SET SCREWS."
+            f"{steps.ARBOR_SCREWS_LETTER}."
         ),
         "rebuild-arbor-out": (
             "SECOND NO PASS: PUSH A 3/8 SETTING MANDREL IN FROM THE FRONT UNTIL "
@@ -1310,13 +1341,14 @@ def _fitup_text() -> dict[str, str]:
             f"GEAR WITH ITS {rod} AND {arm}."
         ),
         "rebuild-bank-rebuilt": (
-            f"SECOND NO PASS: RUN {dt_number} STEPS "
+            f"SECOND NO PASS: RUN {dt_number} SHEETS {steps.DT_BANK_SHEETS[0]}-"
+            f"{steps.DT_BANK_SHEETS[1]}, STEPS "
             f"{dt_drive_train_steps.step_number(steps.CYLINDER_STACK_KEY)} TO "
             f"{dt_drive_train_steps.step_number(steps.BANK_LOCATED_KEY)}"
             f"{steps.BANK_LAST_LETTER} AGAIN."
         ),
         "rebuild-rig-refitted": (
-            f"SECOND NO PASS: REFIT THE PINION RIG AND {spring} PER {dt_number} STEPS "
+            f"SECOND NO PASS: REFIT THE PINION RIG AND {spring} PER {dt_base}, STEPS "
             f"{rig_n}{steps.RIG_REFIT_LETTERS[0]}-{rig_n}{steps.RIG_REFIT_LETTERS[1]}."
         ),
         "rebuild-cone-set-refitted": (
@@ -2449,6 +2481,30 @@ def _place_steps(adapter: Any, sheet: str) -> None:
             )
 
 
+def _place_rocker_iso(adapter: Any) -> None:
+    """Sheet 5: ``ROCKER_ISO``'s outline centred on its spot in the right
+    half, clear of the step column, its label under it."""
+    view = _placed_bank_view(adapter, ROCKER_ISO)
+    _center_view_outline(adapter, view, ROCKER_ISO.centre, label=ROCKER_ISO.title)
+    _assert_view_on_sheet(view, label=ROCKER_ISO.title)
+    x0, y0, x1, _ = _view_outline(view, label=ROCKER_ISO.title)
+    label_xy = ((x0 + x1) / 2.0 - 0.016, y0 - 0.004)
+    label_foot = label_xy[1] - len(ROCKER_ISO.label_text.splitlines()) * NOTE_LINE_PITCH
+    left_column_right = STEPS_LEFT_X + STEPS_LINE_WIDTH * NOTE_CHAR_WIDTH
+    if (
+        x0 < left_column_right + ROCKER_ISO_COLUMN_GAP
+        or label_foot < _TEMPLATE.title_block_top_m + 0.003
+    ):
+        raise RuntimeError(
+            f"{ROCKER_ISO.title} outline {_view_outline(view, label=ROCKER_ISO.title)!r} "
+            f"runs into its step column (text to {left_column_right:.4f}) or its "
+            f"label (foot {label_foot:.4f}) into the title block"
+        )
+    _activate_view(adapter, view, label=ROCKER_ISO.title)
+    if add_note(adapter, ROCKER_ISO.label_text, *label_xy) is None:
+        raise RuntimeError(f"failed to label sheet 5's {ROCKER_ISO.title}")
+
+
 def _place_fitup_sheets(adapter: Any) -> Callable[[], None]:
     """Sheets 3 to 6: the isolated banks with their settings, detail A, the
     steps."""
@@ -2463,6 +2519,7 @@ def _place_fitup_sheets(adapter: Any) -> Callable[[], None]:
     _place_steps(adapter, DETAIL_SHEET)
 
     _activate_sheet(adapter, SHEET_NAMES[4])
+    _place_rocker_iso(adapter)
     _place_steps(adapter, SHEET_NAMES[4])
 
     _activate_sheet(adapter, SHEET_NAMES[5])

@@ -20,7 +20,8 @@ from _drawing_registry import DRAWINGS_BY_NAME
 STEP_HEAD = re.compile(r"^(\d+)\. ", re.MULTILINE)
 # A drive-train or frame sequence head, sub-steps included ("9F. ").
 ANY_STEP_HEAD = re.compile(r"^(\d+[A-Z]?)\. ", re.MULTILINE)
-STEP_POINTER = re.compile(r"(MHA-[A-Z]{2}-00)\b STEP (\d+[A-Z]?)")
+# A pointer may name the cited sheet's sheet first (MHA-DT-00 SHEET 11, STEP 20D).
+STEP_POINTER = re.compile(r"(MHA-[A-Z]{2}-00)\b(?: SHEET \d+,)? STEP (\d+[A-Z]?)")
 # Default-format note text, measured on r743-rocker-fix3's render (leaf
 # 20260926T112244Z-1-a884759d); the drawing sizes its step columns from these.
 NOTE_CHAR_WIDTH = drawing.NOTE_CHAR_WIDTH
@@ -100,7 +101,7 @@ def test_every_cross_sheet_step_pointer_lands_on_the_step_it_names() -> None:
         f"{dt_drive_train_steps.step_number(steps.CYLINDER_STACK_KEY)}"
     )
     rig_seats = dt_drive_train_steps.step_number(steps.RIG_SEATS_KEY)
-    located_ref = dt_drive_train_steps.step_ref(steps.BANK_LOCATED_KEY)
+    located = dt_drive_train_steps.step_number(steps.BANK_LOCATED_KEY)
     sheets = {
         channel_number: _sequence_steps(drawing.FITUP_STEPS),
         fitup_number: _sequence_steps(
@@ -130,9 +131,15 @@ def test_every_cross_sheet_step_pointer_lands_on_the_step_it_names() -> None:
         (channel_number, f"{north_ref}E"): f"SCREW THE {bracket} DOWN",
         (channel_number, f"{north_ref}F"): "RECHECK Y",
         # The bank rebuild takes the rig off its step-20D screws and the
-        # arbor out of its step-9N set screws.
-        (channel_number, f"{fitup_number} STEP {rig_seats}D"): "FIT 4X MHA-DT-VN-57",
-        (channel_number, f"{located_ref}N"): "RUN THE FRONT MHA-SH-VN-54 IN TIGHT",
+        # arbor out of its step-9N set screws, each cited with its sheet.
+        (
+            channel_number,
+            f"{fitup_number} SHEET {steps.DT_BASE_SHEET}, STEP {rig_seats}D",
+        ): "FIT 4X MHA-DT-VN-57",
+        (
+            channel_number,
+            f"{fitup_number} SHEET {steps.DT_ARBOR_SCREWS_SHEET}, STEP {located}N",
+        ): "RUN THE FRONT MHA-SH-VN-54 IN TIGHT",
         # ... and that drive-train step names the pinning step it relies on.
         (fitup_number, steps.RODS_PINNED_REF): "ROD FORK",
         # The support is screwed down before the north bracket is set on it.
@@ -262,7 +269,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     # bank's datum answers to (test_channel_axial_budget.
     # test_every_end_air_term_is_kitted_set_or_nominal_and_the_leaf_passes);
     # a failure after that pass goes to the bank rebuild, its terminal exit
-    # (owner question timed out 2026-12-06; owner may reverse; #2144).
+    # (delegated ruling 2026-12-06, no precedent; owner may reverse; #2144).
     block = steps.END_HUB_REMEDY
     n = steps.step_number
     assert _step_body(block[0]) == (
@@ -365,7 +372,7 @@ def test_no_compass_or_private_words_print() -> None:
             drawing.FITUP_STEPS,
             drawing.ASSEMBLED_CAPTION,
             drawing.EXPLODED_CAPTION,
-            *(view.label_text for view in drawing.LETTERED_VIEWS),
+            *(view.label_text for view in (*drawing.LETTERED_VIEWS, drawing.ROCKER_ISO)),
             *(text for text, _, _ in drawing.DETAIL_POINTERS),
             *(text for text, _, _ in drawing.PLAN_POINTERS),
             *drawing.DIMENSION_CALLOUTS.values(),
@@ -509,15 +516,54 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     unscrewed = _step_body("rebuild-cone-set-unscrewed")
     for screw in ("MHA-DT-VN-51", "MHA-SH-VN-52 SWING STOP", "MHA-DT-VN-52"):
         assert screw in cone_screws and screw in unscrewed, screw
+    dt_base = f"{fitup} SHEET {steps.DT_BASE_SHEET}"
+    assert _step_body("rebuild-rig-unscrewed").endswith(
+        f"SCREWS FITTED AT {dt_base}, STEP {rig}{steps.RIG_SCREWS_LETTER}."
+    )
+    assert _step_body("rebuild-arbor-unscrewed").endswith(
+        f"AT {fitup} SHEET {steps.DT_ARBOR_SCREWS_SHEET}, STEP "
+        f"{located}{steps.ARBOR_SCREWS_LETTER}."
+    )
+    bank_sheets = "-".join(map(str, steps.DT_BANK_SHEETS))
     assert _step_body("rebuild-bank-rebuilt") == (
-        f"SECOND NO PASS: RUN {fitup} STEPS {stack} TO {located}{steps.BANK_LAST_LETTER} AGAIN."
+        f"SECOND NO PASS: RUN {fitup} SHEETS {bank_sheets}, STEPS {stack} TO "
+        f"{located}{steps.BANK_LAST_LETTER} AGAIN."
     )
     assert _step_body("rebuild-rig-refitted").endswith(
-        f"PER {fitup} STEPS {rig}{steps.RIG_REFIT_LETTERS[0]}-{rig}{steps.RIG_REFIT_LETTERS[1]}."
+        f"PER {dt_base}, STEPS {rig}{steps.RIG_REFIT_LETTERS[0]}-{rig}{steps.RIG_REFIT_LETTERS[1]}."
     )
     assert _step_body("rebuild-cone-set-refitted") == (
-        f"SECOND NO PASS: REFIT THE CONE SET PER {fitup} STEPS {cone}{first}-{cone}{last}."
+        f"SECOND NO PASS: REFIT THE CONE SET PER {dt_base}, STEPS {cone}{first}-{cone}{last}."
     )
+    # Each cited sheet is the one MHA-DT-00 prints those sub-steps on (its
+    # assembly sequence sheets; the checks sheet numbers checks, not steps).
+    from test_dt_drive_train_assembly_drawing import _drawing_facts
+
+    printed_on: dict[str, set[int]] = {}
+    for field in drive_train.package_note_fields(_drawing_facts()):
+        if not drive_train.SEQUENCE_SHEET <= field.sheet <= drive_train.CONTINUATION_SHEET:
+            continue
+        for _label, text in field.blocks:
+            for line in text.splitlines():
+                if head := re.match(r"(\d+[A-Z]?)\. ", line):
+                    printed_on.setdefault(head.group(1), set()).add(field.sheet)
+
+    def sheets_of(start: str, end: str) -> set[int]:
+        labels = dt_labels[dt_labels.index(start) : dt_labels.index(end) + 1]
+        return set().union(*(printed_on[label] for label in labels))
+
+    assert sheets_of(str(stack), f"{located}{steps.BANK_LAST_LETTER}") == set(
+        steps.DT_BANK_SHEETS
+    )
+    arbor_screws = f"{located}{steps.ARBOR_SCREWS_LETTER}"
+    assert sheets_of(arbor_screws, arbor_screws) == {steps.DT_ARBOR_SCREWS_SHEET}
+    rig_screws = f"{rig}{steps.RIG_SCREWS_LETTER}"
+    for start, end in (
+        (f"{rig}{steps.RIG_REFIT_LETTERS[0]}", f"{rig}{steps.RIG_REFIT_LETTERS[1]}"),
+        (rig_screws, rig_screws),
+        (f"{cone}{first}", f"{cone}{last}"),
+    ):
+        assert sheets_of(start, end) == {steps.DT_BASE_SHEET}, (start, end)
     drawn = f"DRAW {shaft} BACK AS AT STEP {steps.step_number('shaft-drawn-back')}."
     assert _step_body("hub-shaft-drawn-back").endswith(drawn)
     assert _step_body("hub-clamp-eased").endswith(
@@ -1534,7 +1580,7 @@ def _setting_table_row(key: str) -> tuple[str, ...]:
 
 def test_the_feeler_acceptances_are_setting_table_rows_their_steps_cite() -> None:
     """R5 machinist review (rule 22): the feeler acceptances printed only in
-    their steps. Each is a setting table row on sheet 6, cited by its step,
+    their steps. Each is a setting table row on sheet 7, cited by its step,
     which carries no number; the end-play leaf is the rear keeper's leaf
     less the push's settle, floored to .01 in (C10)."""
 

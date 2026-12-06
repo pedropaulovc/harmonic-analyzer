@@ -43,6 +43,14 @@ RIG_REFIT_LETTERS = ("C", "K")
 RIG_SCREWS_LETTER = "D"
 CONE_SET_KEY = "other-base-mounting"
 CONE_SET_REFIT_LETTERS = ("K", "S")
+# The MHA-DT-00 sheets those sub-steps print on, so the rebuild cites sheet
+# and step (draw_dt_drive_train_assembly.package_note_fields; test_ch_channel_
+# assembly_drawing proves each): steps 8 to 9Q run over sheets 9 and 10 (9N
+# on 10), and the rig and the cone set go on the base on sheet 11 (20C-20K,
+# 20D, 23K-23S).
+DT_BANK_SHEETS = (9, 10)
+DT_ARBOR_SCREWS_SHEET = 10
+DT_BASE_SHEET = 11
 RODS_PINNED_KEY = "rod-forks-pinned"
 # The pivot shaft's set screws are run onto its flats and left unstaked: the
 # shaft comes out to change one channel part (owner ruling 2026-11-20, #2397).
@@ -107,11 +115,13 @@ END_HUB_REMEDY: tuple[str, ...] = (
     "hub-span-to-upper-limit",
     "hub-return",
 )
-# The bank rebuild, the end-hub block's terminal exit (owner question timed
-# out 2026-12-06; terminal exit = strip the bank back to MHA-DT-00 step 8 and
-# rebuild (reversing HA-00 steps 18-23 first); owner may reverse; #2144). The
-# steps reversed are the MHA-DT-00 steps 18-23 MHA-HA-00 runs on the base
-# after the bank, as far as they hold the bank: the cone set comes off its
+# The bank rebuild, the end-hub block's terminal exit (delegated ruling
+# 2026-12-06, no precedent: the owner question timed out and its default,
+# "strip the bank back to MHA-DT-00 step 8 and rebuild (reversing HA-00 steps
+# 18-23 first)", applies; the owner reviews it first on #2144 and may
+# reverse it). HA-00 has 15 steps; the steps reversed are the MHA-DT-00 steps
+# 18-23 (sheets 10-11) that MHA-HA-00 step 2 runs on the base after the bank,
+# as far as they hold the bank: the cone set comes off its
 # pivot screw, lock screw and swing stop (23K-23S, all screws in tapped
 # MHA-FR-01 seats), the rig and MHA-DT-24 off their 20D screws (the same lift
 # 20A makes). The cam collars' set screws (21, staked) and the lever pin (22,
