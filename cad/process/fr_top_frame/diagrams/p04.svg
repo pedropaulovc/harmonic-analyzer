@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Cope centre 197.0 from the rail's middle (X0), 9.68 beyond its right end at 187.325; arc R22.225 takes the whole end; the jaws' right end 22.2 in from the rail's end; the 3/8 end mill on the climb arc; the far end on a jack (off the picture). -->
-  <rect class="paper" x="0" y="0" width="820" height="330"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 580" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. Cope centre 197.0 from the rail's middle (X0), 9.68 beyond its right end at 187.325; arc R22.225 takes the whole end; the jaws' right end 22.2 in from the rail's end; the 3/8 end mill on the climb arc. Inset, same scale: the rail's far end 374.65 to the left, on a 1-2-3 block lying flat (50.8 along X by 76.2 across, dashed) with a jack screw on it under the rail 25.4 from its end; break lines where each view cuts the rail. -->
+  <rect class="paper" x="0" y="0" width="820" height="580"/>
   <text class="title" x="20" y="20">Setup 5, file 04: from above, the rail's right end past the jaws (to scale, 2.4 px/mm)</text>
   <rect class="clamp" x="62.6" y="97.2" width="380.8" height="52.8"/>
   <rect class="clamp" x="62.6" y="241.4" width="380.8" height="52.8"/>
   <polygon class="part-removed" points="492.5,150.0 496.8,150.0 496.8,241.4 492.5,241.4 492.5,241.4 488.6,238.9 485.0,236.0 481.6,232.8 478.5,229.3 475.8,225.5 473.3,221.6 471.3,217.4 469.6,213.1 468.2,208.6 467.3,204.1 466.8,199.4 466.7,194.8 467.0,190.1 467.6,185.5 468.7,181.0 470.2,176.6 472.1,172.3 474.3,168.2 476.8,164.4 479.7,160.7 482.9,157.4 486.4,154.3 490.2,151.5"/>
-  <polygon class="part-kept" points="64.0,150.0 492.5,150.0 490.2,151.5 486.4,154.3 482.9,157.4 479.7,160.7 476.8,164.4 474.3,168.2 472.1,172.3 470.2,176.6 468.7,181.0 467.6,185.5 467.0,190.1 466.7,194.8 466.8,199.4 467.3,204.1 468.2,208.6 469.6,213.1 471.3,217.4 473.3,221.6 475.8,225.5 478.5,229.3 481.6,232.8 485.0,236.0 488.6,238.9 492.5,241.4 492.5,241.4 64.0,241.4"/>
+  <polygon class="part-kept" points="34.0,150.0 492.5,150.0 490.2,151.5 486.4,154.3 482.9,157.4 479.7,160.7 476.8,164.4 474.3,168.2 472.1,172.3 470.2,176.6 468.7,181.0 467.6,185.5 467.0,190.1 466.7,194.8 466.8,199.4 467.3,204.1 468.2,208.6 469.6,213.1 471.3,217.4 473.3,221.6 475.8,225.5 478.5,229.3 481.6,232.8 485.0,236.0 488.6,238.9 492.5,241.4 492.5,241.4 34.0,241.4 40.0,212.4 30.4,186.0 40.0,162.0"/>
   <circle class="hidden" cx="520.0" cy="195.7" r="53.3" fill="none"/>
   <circle class="cutter" cx="478.1" cy="195.7" r="11.4"/>
   <line class="arrow" x1="476.8" y1="162.0" x2="486.4" y2="135.6"/>
@@ -18,8 +18,24 @@
   <line class="leader" x1="40.0" y1="300.0" x2="299.4" y2="265.4"/>
   <circle class="leader-dot" cx="299.4" cy="265.4" r="2.0"/>
   <text class="label" x="40.0" y="312.0">vise jaws</text>
+  <line class="leader" x1="40.0" y1="92.0" x2="36.4" y2="162.0"/>
+  <circle class="leader-dot" cx="36.4" cy="162.0" r="2.0"/>
+  <text class="label" x="40.0" y="88.0">break: the rail runs on to the left (inset)</text>
   <rect class="hidden" x="131.4" y="150.0" width="243.8" height="7.6" fill="none"/>
   <rect class="hidden" x="131.4" y="233.8" width="243.8" height="7.6" fill="none"/>
-  <text class="label" x="40.0" y="50.0">X0 the rail's middle; the far end on a jack screw on a 1-2-3 block (off the picture, to the left)</text>
+  <text class="label" x="40.0" y="50.0">X0 the rail's middle; the far end on a jack screw on a 1-2-3 block (inset below)</text>
   <text class="label" x="40.0" y="70.0">The rail top down, its flange on 1/2 parallels (dashed) along both jaws</text>
+  <text class="label" x="40.0" y="345.0">Inset, same scale: the rail's far end, 14.75 to the left of its right end</text>
+  <polygon class="part-kept" points="80.0,410.0 350.0,410.0 344.0,422.0 353.6,446.0 344.0,472.4 350.0,501.4 80.0,501.4"/>
+  <rect class="hidden" x="80.0" y="364.3" width="121.9" height="182.9" fill="none"/>
+  <circle class="fixture-support" cx="141.0" cy="455.7" r="19.2"/>
+  <line class="leader" x1="420.0" y1="380.0" x2="347.6" y2="434.0"/>
+  <circle class="leader-dot" cx="347.6" cy="434.0" r="2.0"/>
+  <text class="label" x="420.0" y="376.0">break: the rail runs on to the vise</text>
+  <line class="leader" x1="420.0" y1="450.0" x2="159.2" y2="455.7"/>
+  <circle class="leader-dot" cx="159.2" cy="455.7" r="2.0"/>
+  <text class="label" x="420.0" y="446.0">jack screw under the rail, 1.0 from its end</text>
+  <line class="leader" x1="420.0" y1="530.0" x2="188.0" y2="530.0"/>
+  <circle class="leader-dot" cx="188.0" cy="530.0" r="2.0"/>
+  <text class="label" x="420.0" y="526.0">1-2-3 block lying flat under it (dashed), as Setup 3</text>
 </svg>
