@@ -159,6 +159,13 @@ def test_the_tools_are_numbered_as_the_plan_prints_them(ctx) -> None:
     ("key", "value"),
     [
         ("faced_thickness_mm", 30.0),
+        # The crests' R.60 ±.01 alone: a blank faced to it leaves the plate under .270.
+        ("faced_thickness_min_mm", 30.226),
+        ("faced_thickness_max_mm", 30.861),
+        # VIEW G's .450 alone: the slot floor -07 cuts then sits too low for a nominal insert.
+        ("c_min_mm", 11.43),
+        # The drawing's .290 alone: the boss, .4744 over the plate, then runs past .76.
+        ("plate_max_mm", 7.366),
         ("axis_below_top_mm", 15.0),
         ("slot_floor_below_top_mm", 20.0),
         ("slot_rough_floor_below_top_mm", 20.79625),

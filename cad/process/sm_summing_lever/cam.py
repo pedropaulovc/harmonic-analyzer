@@ -204,6 +204,9 @@ SLIT_UNDER_FLOOR_MM = 0.254
 # this far over the slit's bottom.
 FLOOR_LEFT_MM = 0.254
 FLOOR_OVER_SLIT_MM = 0.05
+# Op 90's least C depth leaves an insert made this far under the sharp
+# ridge's h inside the floor window (Op 270).
+H_MARGIN_MM = 0.1016
 END_SKIN_MM = 0.762
 # Side A's X reference on E's end block: a face this far inside the
 # shortest blank's end, from Y +.20 to +1.20 in (side A), clear of the
@@ -228,10 +231,6 @@ FLAT_OFFSET_MM = 0.5
 # left round, R.125 in plan view); the sides cut .02 in under the stub.
 STUB_JAW_GAP_MM = 1 / 16 * IN
 STUB_UNDER_MM = 0.02 * IN
-# The ridge's R.004 crown stands 0-.0007 in under the sharp ridge the
-# drawing dimensions (R(1/sin 57.6° - 1), the flanks 122.4° to the sides):
-# Op 270 and Op 430 take half, .0004 in.
-CROWN_IN = 0.0004
 # The ball's stepover down each flank.
 FLANK_STEP_MM = 0.25
 
@@ -1470,10 +1469,27 @@ def context(
     top = g["crest_r"]
     _agree(plan, "axis_below_top_mm", top)
     _agree(plan, "faced_thickness_mm", 2 * top)
+    # Op 50's band on the faced thickness t. Each side's plate and web face
+    # is cut C's depth under its own face, so they come out t less twice
+    # that; each half of the cylinder and the boss is cut about an axis
+    # ``top`` under its own face, so they come out t less twice their
+    # distance under it. The least t holding the plate and the web, rounded
+    # up to .001 in, and the most holding the cylinder and the boss, rounded
+    # down.
+    f = features["features"]
+    c_depth = top - g["half_t"]
+    low = max(f[name]["thickness"][0] for name in ("plate_underside", "web")) + 2 * c_depth
+    high = min(
+        f["pivot_cylinder"]["dia"][1] + 2 * (top - g["cyl_r"]),
+        f["boss"]["height"][1] + 2 * (top - g["boss_h"]),
+        min(f[name]["thickness"][1] for name in ("plate_underside", "web")) + 2 * c_depth,
+    )
+    _agree(plan, "faced_thickness_min_mm", math.ceil(low / 0.0254 - 1e-6) * 0.0254)
+    _agree(plan, "faced_thickness_max_mm", math.floor(high / 0.0254 + 1e-6) * 0.0254)
     slot_floor = -(top - g["slot_floor"])
     _agree(plan, "slot_floor_below_top_mm", -slot_floor)
     _agree(plan, "slot_rough_floor_below_top_mm", -slot_floor - FLOOR_LEFT_MM)
-    # Op 300's and Op 310's probe touches: datum C (the plate's top) beside each slot, on
+    # Op 90's, Op 300's and Op 310's probe touches: datum C (the plate's top) beside each slot, on
     # the plate between the cylinder's ring fillet and the spring holes, and
     # each slot's floor at its middle.
     _agree(plan, "slot_e_middle_x_mm", (g["slot_inner"][1] + g["z_plus"]) / 2)
@@ -1485,9 +1501,9 @@ def context(
         < g["spring_holes"][0][0] - g["spring_dia"] / 2 - SAFE_MM
     ):
         raise ValueError("c_touch_y_mm is not on the plate's top clear of the holes")
-    # Op 270's gauge-block stacks, to .0001 in: the stub's upper side over
-    # W; the sharp ridge over S (-37's Z0 the nominal shank over it), and the
-    # crown's stack .0004 under it.
+    # Op 270's gauge-block stack, to .0001 in: the stub's upper side over W;
+    # and the sharp ridge over S (-37's Z0 the nominal shank over it), the
+    # term of Op 270's remedy for h.
     _agree(
         plan, "w_stack_mm", round((g["ridge_from_wall"] + g["stub_half"]) / IN, 4) * IN
     )
@@ -1495,7 +1511,6 @@ def context(
         (g["shank"] - g["stub_mid_below_shank_top"] + g["stub_height"] / 2) / IN, 4
     )
     _agree(plan, "h_sharp_mm", h_sharp * IN)
-    _agree(plan, "h_stack_mm", (h_sharp - CROWN_IN) * IN)
     # Setup 10 makes each floor to its insert: touching C, `G10 L20 P1 Z<h −
     # set>` (set: the floor under Z0 plus the ridge's height over C) puts the
     # floor h less that height under C. h's band keeps that floor under the
@@ -1505,15 +1520,63 @@ def context(
         "floor_set_mm",
         round((-slot_floor + g["ridge_above_c"]) / IN, 4) * IN,
     )
-    for key in ("h_min_mm", "h_max_mm"):
-        deeper = p[key] - h_sharp * IN
+    # The floor made to an insert lies c + h less the ridge's height under A
+    # (c, C's depth under A read in Op 90): between the slots program's floor
+    # and the slit's bottom less its margin, and in the drawing's range. Op
+    # 270 prints h's window from the measured c; Op 90 holds c at least
+    # c_min, so an insert made H_MARGIN_MM under the sharp ridge's h still
+    # fits; h_min and h_max are the window's ends over c_min to the
+    # drawing's deepest C (the gauge's band).
+    window = (
+        -slot_floor + g["ridge_above_c"] - FLOOR_LEFT_MM,
+        -slot_floor + g["ridge_above_c"] + SLIT_UNDER_FLOOR_MM - FLOOR_OVER_SLIT_MM,
+    )
+    _agree(plan, "h_plus_c_min_mm", window[0])
+    _agree(plan, "h_plus_c_max_mm", window[1])
+    c_min = math.ceil((window[0] - h_sharp * IN + H_MARGIN_MM) / 0.0254 - 1e-6) * 0.0254
+    c_max = f["plate_top"]["crest_above_c"][1]
+    _agree(plan, "c_min_mm", c_min)
+    _agree(plan, "h_min_mm", window[0] - c_max)
+    _agree(plan, "h_max_mm", window[1] - c_min)
+    # Op 90's window on c from Op 50's t, `<t − c_min_from_t>` to `<t −
+    # c_max_from_t>`: side B's plate face is cut C's depth under B, so the
+    # plate and the web come out t − c − that depth, and the boss (its side A
+    # top cut with C, its side B top from B) t − c + boss_over.
+    bands = [f[name]["thickness"] for name in ("plate_underside", "web")]
+    boss_over = 2 * g["boss_h"] - g["half_t"] - top
+    _agree(
+        plan,
+        "c_max_from_t_mm",
+        max(max(b[0] for b in bands) + c_depth, f["boss"]["height"][0] - boss_over),
+    )
+    _agree(
+        plan,
+        "c_min_from_t_mm",
+        min(min(b[1] for b in bands) + c_depth, f["boss"]["height"][1] - boss_over),
+    )
+    # Op 360's band on the plate and the web: the drawing's, its ceiling held
+    # so the boss (its tops cut 2 × (boss_h − half_t) over the plate's faces)
+    # stays in its band.
+    boss_over_plate = 2 * (g["boss_h"] - g["half_t"])
+    _agree(
+        plan,
+        "plate_min_mm",
+        max(max(b[0] for b in bands), f["boss"]["height"][0] - boss_over_plate),
+    )
+    _agree(
+        plan,
+        "plate_max_mm",
+        min(min(b[1] for b in bands), f["boss"]["height"][1] - boss_over_plate),
+    )
+    for end in window:
         if not (
-            -FLOOR_LEFT_MM <= deeper <= SLIT_UNDER_FLOOR_MM - FLOOR_OVER_SLIT_MM
-            and g["floor_depth_range"][0]
-            <= -g["slot_floor"] + deeper
+            g["floor_depth_range"][0]
+            <= end - g["ridge_above_c"] - top
             <= g["floor_depth_range"][1]
         ):
-            raise ValueError(f"{key}: the floor made to it leaves its bounds")
+            raise ValueError("the floor window leaves the drawing's range")
+    if h_sharp * IN > window[1] - c_max:
+        raise ValueError("the sharp ridge's h overflows the floor window at C's deepest")
     insert_length = g["shank_length"] + g["stub_length"]
     # The tap stack's ceiling under the guide (Setups 10, 11): the spindle-to-table
     # maximum less the tool-change clearance, the blocks, the faced bar and
