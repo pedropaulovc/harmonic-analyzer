@@ -186,7 +186,7 @@ short = "welding magnets"
 description = "Flame-resistant cotton welding jacket"
 short = "FR jacket"
 [tools.welder-vulcan-omnipro-220]
-description = "Vulcan OmniPro 220 welder in MIG, ER70S-6 .030 solid wire, C25 gas (makerspace)"
+description = "Vulcan OmniPro 220 welder in MIG, ER70S-6 .035 solid wire, C25 gas (makerspace)"
 short = "OmniPro 220"
 [tools.angle-grinder-flap-disc]
 description = "4-1/2 in angle grinder with flap discs"

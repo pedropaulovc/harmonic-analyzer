@@ -84,10 +84,12 @@
 # 220 in MIG, set by its manual's synergic method (left knob wire Ø, right
 # knob material thickness, the screen's own WFS and volts; 20-30 SCFH;
 # DCEP); its door Settings Chart is not published, so no numbers are
-# printed. 240 V confirmed by the owner (Q72, 2026-12-06). Pending owner
-# (Q72, "tbd", he checks at the makerspace): ER70S-6 .030 solid wire and C25
-# gas are this traveler's defaults; the trial-bead op reads the spool and
-# cylinder and resets the knobs for what is loaded.
+# printed. 240 V confirmed by the owner (Q72, 2026-12-06). Owner photos
+# 2026-12-06 (Q72 answered): ArcCaptain ER70S-6 solid wire .035 (0.9 mm),
+# 10 lb spool, loaded; gas C25 (75 Ar / 25 CO2); the rating plate (MIG,
+# 240 V, 30 A/15.5 V-220 A/25 V; 200 A at 25%, 130 A at 60%, 115 A at
+# 100%) sets the W1 passes' duty-cycle pauses. The trial-bead op still
+# reads the spool and cylinder before welding.
 #
 # Weld distortion and the rest (Q54): the estimate given the owner for a
 # box this size with no stress relief is .0005-.0015 in of drift over the
@@ -125,7 +127,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.flange_east_length_min_in:.2dot}}–{{cad.flange_east_length_max_in:.2dot}} long, {{cad.flange_front_width_min_in:.2dot}}–{{cad.flange_front_width_max_in:.2dot}} wide (flange), deck {{cad.deck_top_y_from_min_in:.2dot}} high; pocket {{cad.pocket_depth_min_in:.2dot}}–{{cad.pocket_depth_max_in:.2dot}} deep from the underside. Weighs about 45 lb."],
-  ["Welded", "Seven pieces, four joints (drawing MHA-FR-01 sheet 6): W1 3/8 bevel groove, W2 and W3 3/16 bevel groove, W4 3/16 fillet; ER70S-6 .030 wire, C25 gas, no preheat. Weld at the makerspace on its Vulcan OmniPro 220 in MIG, on 240 V."],
+  ["Welded", "Seven pieces, four joints (drawing MHA-FR-01 sheet 6): W1 3/8 bevel groove, W2 and W3 3/16 bevel groove, W4 3/16 fillet; ER70S-6 .035 wire, C25 gas, no preheat. Weld at the makerspace on its Vulcan OmniPro 220 in MIG, on 240 V."],
   ["Not made here", "Made at assembly, not here, each transferred from its part: D1 from MHA-DT-20, 2X Ø.136 from MHA-DT-02 and 4X Ø.089 from MHA-FR-04; 4X Ø.136 from MHA-DT-18 and Ø.089 from MHA-DT-24 after MHA-DT-00 step 19."],
 ]
 
@@ -762,7 +764,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-179.4, 179.4], supports_mm 
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the plate's ends, Y0 the near edge, Z0 the top (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the top and 1 in in from the near edge: touch the left end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X0, ball 1/4 in below the top, touch the near edge toward +Y: `G10 L20 P1 Y-{{process.probe_radius_mm:in.4dot}}` (near edge .0000 − probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top at X0, 1 in behind the near edge: `G10 L20 P1 Z0`. Jog to `G54` Y-.2000 and Y7.0000 (the file and Op 60's touches): past the travel, slide the plate by the shortfall and pick up again."
+instruction_detailed = "3D probe, ball 1/4 in below the top and 1 in in from the near edge: touch the left end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X0, ball 1/4 in below the top, touch the near edge toward +Y: `G10 L20 P1 Y-{{process.probe_radius_mm:in.4dot}}` (near edge .0000 − probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top at X0, 1 in behind the near edge: `G10 L20 P1 Z0`. Jog to `G54` Y-.2000 and Y7.0000 (the file and Op 60's touches): past the travel, slide the plate by the shortfall and pick up again."
 inspection = "The DRO X at the right end, before halving, {{process.plate_probe_min_mm:in.3dot}}–{{process.plate_probe_max_mm:in.3dot}} (the plate's length plus {{process.probe_ball_mm:in.4dot}} (2 × probe radius)). If outside: a chip is under the ball, or this is not the 13-1/4 in plate; clean and probe again."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.plate_probe_min_mm}}", "{{process.plate_probe_max_mm}}"] }]
 
@@ -804,7 +806,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-168.3, 168.3], supports_mm 
 
 [[setups.operations]]
 instruction = "Each wall: clamp it; `G54` X0 midway between the sawn ends, Y0 the TOP edge, Z0 its top face (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the top face and 1/2 in in from the TOP edge: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X2.4000 (between blocks, clear of the clamps) touch the TOP edge toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (TOP edge .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top face at X0: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/4 in below the top face and 1/2 in in from the TOP edge: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X2.4000 (between blocks, clear of the clamps) touch the TOP edge toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (TOP edge .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top face at X0: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -840,7 +842,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-211.1, 211.1], supports_mm 
 
 [[setups.operations]]
 instruction = "Each rib: clamp it; `G54` X0 midway between the sawn ends, Y0 the far edge, Z0 its top face (3D probe)."
-instruction_detailed = "3D probe, ball 1/8 in below the top face and 1/2 in in from the far edge: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the far edge toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (far edge .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top face at X0: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/8 in below the top face and 1/2 in in from the far edge: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X0 touch the far edge toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (far edge .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top face at X0: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -877,7 +879,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-146.05, 146.05], supports_m
 
 [[setups.operations]]
 instruction = "For each bar: clamp it; `G54` X0 midway between the sawn ends, Y0 the far face, Z0 its top (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the top and 1/4 in in from the far face: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X2.0000 (between blocks, clear of the clamps) touch the far face toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (far face .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top over the far half at X0: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/4 in below the top and 1/4 in in from the far face: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X2.0000 (between blocks, clear of the clamps) touch the far face toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (far face .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top over the far half at X0: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -940,8 +942,8 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Set the OmniPro 220 on its 240 V cord: main control knob to MIG; gun power cable in +, ground clamp in −; C25 at 20–30 SCFH; left knob .030, right knob 3/16 (the screen's own WFS and volts). Check the weld table's top under the plate with the combination square's blade on edge: no light under it at the plate's corners. A trial bead on an offcut of the 3/8 rib bar flat on an offcut of the 3/4 wall bar: it wets both, no undercut."
-inspection = "Wire ER70S-6 .030 (its spool) and gas C25 (its cylinder). Wire not ER70S-6 or an equal 70 ksi solid wire: stop, load ER70S-6. Only its Ø or the gas differs: left knob and the screen's gas to what is loaded, then the trial bead again. The trial bead's legs each 3/16 or more (steel rule)."
+instruction = "Set the OmniPro 220 on its 240 V cord: main control knob to MIG; gun power cable in +, ground clamp in −; a .035 contact tip in the gun; C25 at 20–30 SCFH; left knob .035, right knob 3/16 (the screen's own WFS and volts). Check the weld table's top under the plate with the combination square's blade on edge: no light under it at the plate's corners. A trial bead on an offcut of the 3/8 rib bar flat on an offcut of the 3/4 wall bar: it wets both, no undercut."
+inspection = "Wire ER70S-6 .035 (its spool) and gas C25 (its cylinder). Wire not ER70S-6 or an equal 70 ksi solid wire: stop, load ER70S-6. Only its Ø or the gas differs: left knob, contact tip and the screen's gas to what is loaded, then the trial bead again. The trial bead's legs each 3/16 or more (steel rule)."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -994,7 +996,7 @@ speed_kind = "other"
 tool = "welder"
 drilling = "none"
 sizing = "other"
-instruction = "Weld in this order, cooling as in Op 190: W1 at right knob 3/8 (or its largest), the 3/8 groove from the pocket along each plate end (2 places), the two ends in turn, in two or more passes; at 3/16: W3, each wall's end on its end bar from outside (4 places), diagonally opposite corners in turn; W2, each plate edge on its wall from outside (2 places), 2 in lengths, the two sides and the two ends in turn. Overnight on the table."
+instruction = "Weld in this order, cooling as in Op 190: W1 at right knob 3/8, the 3/8 groove from the pocket along each plate end (2 places), the two ends in turn, in two or more passes, inside the rating plate's duty cycle (in each 10 min): over 130 A on the screen, 2-1/2 min of arc at most; 116–130 A, 6 min; 115 A or less, no pause. At 3/16: W3, each wall's end on its end bar from outside (4 places), diagonally opposite corners in turn; W2, each plate edge on its wall from outside (2 places), 2 in lengths, the two sides and the two ends in turn. Overnight on the table."
 inspection = "Each W1, W2 and W3 groove filled flush or proud to its bevel; no crack, no hole, undercut 1/32 at most. Next day, deck down on the table: no corner rocks; a gap at a corner over .030 (feeler): note it in the logbook (the underside's rough cut may not clean up; Setup 9 checks it)."
 gauge_checks = "other"
 
@@ -1018,7 +1020,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-230.124, 230.124], supports
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the end bars' outer ends, Y0 the frame's middle, Z0 the finished underside (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the underside, 1 in behind the near face: touch the left end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the near wall's outer face toward +Y: `G10 L20 P1 Y-{{process.wall_probe_y_mm:in.4dot}}` (wall face −{{process.welded_wall_face_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Down into the pocket 3 in left of the middle and 2 in toward you, ball on the ceiling (the plate's underside): `G10 L20 P1 Z-{{cad.pocket_depth_mm:in.4dot}}` (the pocket's ceiling, the pocket depth below the underside)."
+instruction_detailed = "3D probe, ball 1/4 in below the underside, 1 in behind the near face: touch the left end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X0 touch the near wall's outer face toward +Y: `G10 L20 P1 Y-{{process.wall_probe_y_mm:in.4dot}}` (wall face −{{process.welded_wall_face_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Down into the pocket 3 in left of the middle and 2 in toward you, ball on the ceiling (the plate's underside): `G10 L20 P1 Z-{{cad.pocket_depth_mm:in.4dot}}` (the pocket's ceiling, the pocket depth below the underside)."
 inspection = "The DRO X at the right end, before halving, {{process.welded_probe_x_min_mm:in.3dot}}–{{process.welded_probe_x_max_mm:in.3dot}}. Ball on the near wall's bottom and each end bar's bottom near its outer end: each {{process.under_high_min_mm:in.3dot}}–{{process.under_high_max_mm:in.3dot}} above Z0. Out: re-seat the frame (a chip under the deck), reset the jacks, probe again; still out, the file runs as printed and Op 250 checks the clean-up."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.welded_probe_x_min_mm}}", "{{process.welded_probe_x_max_mm}}"] }]
 
@@ -1060,7 +1062,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-230.124, 230.124], supports
 
 [[setups.operations]]
 instruction = "Clamping A: `G54` X0 midway between the end bars' outer ends, Y0 the frame's middle, Z0 {{process.finish_stock_mm:in.3dot}} above the blocks' tops (3D probe, off the table)."
-instruction_detailed = "3D probe. Ball on the table beside the frame: `G10 L20 P1 Z-{{process.table_z_mm:in.4dot}}` (the table, a block's 1.0000 and the .0200 the rough underside keeps below Z0). Then at `G54` Z1.0000 (walls and end bars, below the plate): touch the left end bar's outer end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the near wall's outer face toward +Y: `G10 L20 P1 Y-{{process.wall_probe_y_mm:in.4dot}}` (wall face −{{process.welded_wall_face_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Jog to `G54` Y-5.8700 and Y1.1000 (file 07's reach): past the travel, slide the frame by the shortfall and pick up again."
+instruction_detailed = "3D probe. Ball on the table beside the frame: `G10 L20 P1 Z-{{process.table_z_mm:in.4dot}}` (the table, a block's 1.0000 and the .0200 the rough underside keeps below Z0). Then at `G54` Z1.0000 (walls and end bars, below the plate): touch the left end bar's outer end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X0 touch the near wall's outer face toward +Y: `G10 L20 P1 Y-{{process.wall_probe_y_mm:in.4dot}}` (wall face −{{process.welded_wall_face_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Jog to `G54` Y-5.8700 and Y1.1000 (file 07's reach): past the travel, slide the frame by the shortfall and pick up again."
 inspection = "The plate's top at X0 Y0 (ball on it) {{process.plate_top_min_mm:in.3dot}}–{{process.plate_top_max_mm:in.3dot}} above Z0. Out of band: a block or chip under the frame; clean and set it again."
 gauge_checks = "other"
 
@@ -1144,7 +1146,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm 
 
 [[setups.operations]]
 instruction = "Clamping A: `G54` X0 midway between the flange's ends, Y0 the frame's middle, Z0 {{process.finish_stock_mm:in.3dot}} above the blocks' tops (3D probe, off the table)."
-instruction_detailed = "3D probe, ball 1/4 in below the flange's top: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the near flange face toward +Y: `G10 L20 P1 Y-{{process.flange_rough_probe_y_mm:in.4dot}}` (flange face −{{process.flange_rough_half_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the table beside the frame: `G10 L20 P1 Z-{{process.table_z_mm:in.4dot}}` (the table, a block's 1.0000 and the .0200 the rough underside keeps below Z0). Jog to `G54` Y-5.8500 and Y2.4800 (files 09 to 11): past the travel, slide the frame by the shortfall and pick up again."
+instruction_detailed = "3D probe, ball 1/4 in below the flange's top: touch the left end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X0 touch the near flange face toward +Y: `G10 L20 P1 Y-{{process.flange_rough_probe_y_mm:in.4dot}}` (flange face −{{process.flange_rough_half_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the table beside the frame: `G10 L20 P1 Z-{{process.table_z_mm:in.4dot}}` (the table, a block's 1.0000 and the .0200 the rough underside keeps below Z0). Jog to `G54` Y-5.8500 and Y2.4800 (files 09 to 11): past the travel, slide the frame by the shortfall and pick up again."
 inspection = "The DRO X at the right end, before halving, {{process.flange_rough_probe_min_mm:in.3dot}}–{{process.flange_rough_probe_max_mm:in.3dot}} (the rough flange's length plus {{process.probe_ball_mm:in.4dot}} (2 × probe radius)). Out: a chip on a face; clean and probe again."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.flange_rough_probe_min_mm}}", "{{process.flange_rough_probe_max_mm}}"] }]
 
@@ -1327,7 +1329,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm 
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the flange's ends, Y0 the frame's middle, Z0 the finished underside (3D probe); log the right end's DRO X before halving."
-instruction_detailed = "3D probe, ball 1/4 in below the underside: touch the left flange end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the near flange face toward +Y: `G10 L20 P1 Y-{{process.flange_probe_y_mm:in.4dot}}` (flange face −{{process.flange_half_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Down into the pocket 3 in left of the middle and 2 in toward you, ball on the ceiling: `G10 L20 P1 Z-{{cad.pocket_depth_mm:in.4dot}}` (the pocket's ceiling, the pocket depth below the underside)."
+instruction_detailed = "3D probe, ball 1/4 in below the underside: touch the left flange end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X0 touch the near flange face toward +Y: `G10 L20 P1 Y-{{process.flange_probe_y_mm:in.4dot}}` (flange face −{{process.flange_half_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). Down into the pocket 3 in left of the middle and 2 in toward you, ball on the ceiling: `G10 L20 P1 Z-{{cad.pocket_depth_mm:in.4dot}}` (the pocket's ceiling, the pocket depth below the underside)."
 inspection = "The DRO X at the right end, before halving, {{process.flange_probe_min_mm:in.3dot}}–{{process.flange_probe_max_mm:in.3dot}}. The near wall's underside (ball on it) {{process.under_rough_min_mm:in.3dot}}–{{process.under_rough_max_mm:in.3dot}} above Z0. Out: re-seat the frame (a chip, the tape on a block), reset the jacks, set `G54` again; still out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.flange_probe_min_mm}}", "{{process.flange_probe_max_mm}}"] }]
 
@@ -1399,7 +1401,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm 
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the flange's ends, Y0 the underside, Z0 the pad's front face (3D probe); log the right end's DRO X before halving."
-instruction_detailed = "3D probe, ball 1/4 in below the pad's face and 1/4 in out from the uprights (on the flange's .50 end; further out it meets the pad's shorter end): touch the left flange end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`. At X-7.7560, touch the left end bar's land toward +Y: `G10 L20 P1 Y-<that land's height at its corner on the face up (Op 550) + .0549>` (−land height − probe radius {{process.probe_radius_mm:in.4dot}}), nominal Y-{{process.cross_probe_y_mm:in.4dot}}: the W land's front corner with the front face up, the E land's rear corner with the rear face up. Ball on the pad's face at X-7.7560 Y-1.0000: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/4 in below the pad's face and 1/4 in out from the uprights (on the flange's .50 end; further out it meets the pad's shorter end): touch the left flange end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X-7.7560, touch the left end bar's land toward +Y: `G10 L20 P1 Y-<that land's height at its corner on the face up (Op 550) + .0549>` (−land height − probe radius {{process.probe_radius_mm:in.4dot}}), nominal Y-{{process.cross_probe_y_mm:in.4dot}}: the W land's front corner with the front face up, the E land's rear corner with the rear face up. Ball on the pad's face at X-7.7560 Y-1.0000: `G10 L20 P1 Z0`."
 inspection = "The DRO X at the right end, before halving, {{process.flange_probe_min_mm:in.3dot}}–{{process.flange_probe_max_mm:in.3dot}}. Out: clean the flange ends and the ball, touch them again; still out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.flange_probe_min_mm}}", "{{process.flange_probe_max_mm}}"] }]
 
