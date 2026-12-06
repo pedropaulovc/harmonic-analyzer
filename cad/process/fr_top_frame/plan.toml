@@ -397,6 +397,14 @@ id = "rule"
 name = "48 in steel rule"
 ref = "steel-rule-48"
 [[tools]]
+id = "parallels-6"
+name = "Thin parallels, 6 in long, 1/2 in pair used (LittleMachineShop 1232)"
+ref = "parallels-lms-1232"
+[[tools]]
+id = "parallels-4"
+name = "Parallels, 4 in long, 1/2 in pair used (LittleMachineShop 6745)"
+ref = "parallels-lms-6745"
+[[tools]]
 id = "straightedge"
 name = "Straightedge, 24 in, hardened steel, ground, .001 in (iGaging 36-024-KS)"
 ref = "straightedge-24"
@@ -582,7 +590,7 @@ instruction = "Off the lathe: file the burrs off both ends' outer edges, no cham
 [[setups]]
 machine_kind = "other"
 title = "Vise: the rails' and crossbar's tops, to the pre-weld height (file 01)"
-uses = ["probe", "jack-screws", "blocks-123"]
+uses = ["probe", "jack-screws", "blocks-123", "parallels-6", "parallels-4"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -969,7 +977,7 @@ feed = "by hand, T-handle tap wrench"
 [[setups]]
 machine_kind = "other"
 title = "Vise: the crossbar's sides (file 11, twice)"
-uses = ["probe"]
+uses = ["probe", "parallels-6"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
