@@ -179,8 +179,7 @@ def _walk_regrip(slip_in: float) -> list[tuple[str, dict]]:
     state = {"faced": False, "z0_true": False, "bore": False, "seat": False, "hub_back": 0.0}
     trace = []
     for op in PLAN["setups"][1]["operations"]:
-        tool = op.get("tool")
-        text, check = op.get("instruction", ""), op.get("inspection", "")
+        tool, text = op.get("tool"), op.get("instruction", "")
         if tool == "ar" and "Face in light skims to Z0" in text:
             state["faced"] = state["z0_true"] = True
         elif tool in {"centre", "drill-30", "drill-l", "drill-5-16", "drill-3-8"}:
@@ -188,7 +187,7 @@ def _walk_regrip(slip_in: float) -> list[tuple[str, dict]]:
             state["hub_back"] += slip_in
             state["z0_true"] = False
             state["bore"] = state["bore"] or tool == "drill-3-8"
-            if "touched lightly on the front face" in check and "set DRO Z0 there" in check:
+            if "touched lightly on the front face" in text and "set DRO Z0 there" in text:
                 state["z0_true"] = True
         elif tool == "ar" and text.startswith("Turn the seat"):
             assert state["bore"] and state["z0_true"]

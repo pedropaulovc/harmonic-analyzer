@@ -426,14 +426,14 @@ speed_kind = "spindle"
 tool = "drill-3-8"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
-instruction = "Open it with the 3/8 drill (drawing: Ø.375 3/8 DRILL THRU): lips on the 5/16 hole's edge, zero the quill scale, drill through until it reads 1.26 in light pecks, backing fully out every .38; ease off as it breaks out of the rear face inside the jaws."
+instruction = "Open it with the 3/8 drill (drawing: Ø.375 3/8 DRILL THRU): lips on the 5/16 hole's edge, zero the quill scale, drill through until it reads 1.26 in light pecks, backing fully out every .38; ease off as it breaks out of the rear face inside the jaws. Once the Check passes, wipe the marker line off; the AR touched lightly on the front face, spindle running: set DRO Z0 there (Op 140 turns the seat from it)."
 diagram = { file = "diagrams/regrip-drill-38.svg", alt = "Op 130, to scale: the 3/8 drill from the tailstock, run 1.26 on the quill from the 5/16 hole's edge, opening the bore through." }
 settings = "lathe-drill-3-8-1018"
 feed = "tailstock quill by hand, light pecks"
 cut_diameter_mm = 9.525
 hole_depth_mm = 32.004
 peck = { step_mm = 9.525, retract = "full" }
-inspection = "The marker line still .10 from the jaws' fronts; closer: a full firm pull on the key and the 3/8 on to 1.26 plus that slip, so the bore is through full size. Wipe the line off. Then the AR touched lightly on the front face, spindle running: set DRO Z0 there (Op 140 turns the seat from it)."
+inspection = "The marker line still .10 from the jaws' fronts; closer: a full firm pull on the key and the 3/8 on to 1.26 plus that slip, so the bore is through full size."
 gauge_checks = "other"
 
 [[setups.operations]]
