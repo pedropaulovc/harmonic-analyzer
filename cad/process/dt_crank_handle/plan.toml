@@ -179,11 +179,6 @@ description = "3/16 in 3-flute uncoated carbide square end mill, 2 in OAL (McMas
 ref = "endmill-carbide-3fl-3-16"
 
 [[tools]]
-id = "telescoping"
-name = "Telescoping gauges"
-ref = "telescoping-gauges-starrett-s579gz"
-
-[[tools]]
 id = "loupe"
 name = "10x loupe, its reticle in .0039 in divisions"
 ref = "loupe-10x-reticle"
@@ -269,7 +264,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe: drill, counterbore, turn the handle, part it off"
-uses = ["dead-centre", "telescoping", "loupe", "hacksaw"]
+uses = ["dead-centre", "loupe", "hacksaw"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -343,13 +338,13 @@ tool = "bore-em"
 fluid = "mill"
 drilling = "none"
 sizing = "other"
-instruction = "Bore the wall out to Ø{{cad.counterbore_dia_mm:in.2dot}} on the DRO in passes of {{process.bore_pass_in:.3dot}} a side or less, each fed in to Z-D: the floor stays flat to the wall, no ledge. Spindle stopped: the telescoping gauge across the counterbore, miked."
+instruction = "Bore the wall out to Ø{{cad.counterbore_dia_mm:in.2dot}} on the DRO in passes of {{process.bore_pass_in:.3dot}} a side or less, each fed in to Z-D: the floor stays flat to the wall, no ledge. Spindle stopped: the calipers' inside jaws across the counterbore."
 diagram = { file = "diagrams/counterbore.svg", alt = "To scale: the 3/16 end mill in the AXA No. 2 holder, its end on the counterbore's floor, its near flute on the wall." }
 rpm = 1500
 feed = "carriage handwheel, light, to the floor"
 cut_diameter_mm = 11.43
 inspection = "Counterbore Ø{{cad.counterbore_dia_min_in:.2dot}}–{{cad.counterbore_dia_max_in:.2dot}}; the floor's corner, under the loupe, shows no round over 3 of the reticle's .0039 in divisions (R{{cad.counterbore_corner_radius_max_mm:in.3dot}} MAX). Small: another pass. Large, or a round in the corner: saw another piece (Setup 1)."
-gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.counterbore_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.counterbore_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -442,7 +437,7 @@ tool = "roll-220"
 drilling = "none"
 sizing = "other"
 uses = ["loupe"]
-instruction = "Break the nose's outer edge, the hole's mouth at the nose and the counterbore's mouth lightly with the 220 roll. The counterbore's floor corner stays as cut. Then the loupe, straight down, on those three edges and on the hole's mouth on the counterbore's floor, where the dead centre rode (Ops 90–130)."
+instruction = "Break the nose's outer edge, the hole's mouth at the nose and the counterbore's mouth lightly with the 220 roll. The counterbore's floor corner stays as cut. Then the loupe, straight down, on those three edges and on the hole's mouth on the counterbore's floor, where the centre's cone rode (Ops 90–130)."
 inspection = "Each of the four, by the loupe: the break, or the crushed ring round the floor's mouth, no wider than 2½ of the reticle's .0039 in divisions (R{{cad.edge_break_in:.3dot}} MAX), no scorch. Wider: the handle is scrap; make another from Setup 1."
 gauge_checks = "other"
 

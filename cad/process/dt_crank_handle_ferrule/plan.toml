@@ -172,4 +172,4 @@ tool = "lacquer"
 drilling = "none"
 sizing = "other"
 uses = ["tape"]
-instruction = "Wipe the ring clean, a disc of tape on each face, and hang it on a wire through the hole. A thin coat of the clear lacquer spray on the outside; the faces and the hole stay bare (FINISH: {{cad.finish}}). Let it dry on the wire; peel the tape."
+instruction = "Wipe the ring clean, a disc of tape on each face, and hang it on a wire pushed through the tape and the hole. A thin coat of the clear lacquer spray on the outside; the faces and the hole stay bare (FINISH: {{cad.finish}}). Let it dry on the wire; peel the tape."

@@ -408,7 +408,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_dia_band_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the shoulder is under Ø{{cad.shoulder_dia_min_in:.3dot}} at any reading: scrap the blank and make another from Setup 1. Over Ø{{cad.shoulder_dia_max_in:.3dot}} at both ends: another light pass. One end over, the other in band: another light pass over the large end only, the cross-slide DRO set for the small end's reading. Either way, then Op 160's check again."
+instruction = "If the shoulder is under Ø{{cad.shoulder_dia_min_in:.3dot}} at any reading: scrap the blank and make another from Setup 1. Over Ø{{cad.shoulder_dia_max_in:.3dot}} at both ends: another light pass. One end over, the other in band: another pass over the large end only, the cross-slide fed in (large reading − small reading)/2 on the radius from the last pass's setting. Either way, then Op 160's check again."
 
 [[setups.operations]]
 cut_kind = "other"
