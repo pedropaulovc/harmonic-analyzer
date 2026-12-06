@@ -669,9 +669,10 @@ cite = ["Owner ruling 2026-12-02 (Pedro), #3891 Q56, relayed by the coordinator:
 # makerspace (owner ruling 2026-12-02, #3891 Q21: "no welder is bought") on
 # the Vulcan OmniPro 220 in MIG. Its door Settings Chart is not published:
 # the travelers print the manual's synergic setting (process, wire Ø,
-# material thickness; the screen sets WFS and volts). The wire, gas and input
-# are pending the owner (#3891 Q72); the travelers assume ER70S-6 .030 solid,
-# C25 and 240 V meanwhile.
+# material thickness; the screen sets WFS and volts). The owner confirms it
+# runs on 240 V (#3891 Q72, 2026-12-06); the wire and gas loaded are "tbd"
+# (he checks there): the travelers assume ER70S-6 .030 solid and C25, and
+# their trial-bead op resets the knobs for whatever is loaded.
 [tools.welder-vulcan-omnipro-220]
 name = "Vulcan OmniPro 220 multiprocess welder (makerspace)"
 kind = "welder"
@@ -679,11 +680,12 @@ make = "Vulcan"
 sku = "57812"
 status = "on_hand"
 location = "makerspace"
-note = "The makerspace's, available to use; the frame weldments' MIG welder. MIG (manual's specifications): 120 VAC 30-140 A, 240 VAC 30-220 A (25% at 200 A, 100% at 115 A); solid wire .025/.030/.035, flux-cored .030/.035/.045; 50-500 IPM; up to 12 lb spools. Harbor Freight rates it for steel 24 GA to 1/8 in at 120 V and 24 GA to 3/8 in at 240 V. Solid wire runs DCEP (gun power cable in +, ground clamp in -). Synergic MIG: Home, MIG; left knob wire diameter, right knob material thickness; the screen then shows its own wire feed speed and voltage (\"Auto Weld Settings\"); gas 20-30 SCFH. The door chart's numbers and the wire, gas and input in use there are not recorded."
+note = "The makerspace's, available to use; the frame weldments' MIG welder, run there on 240 V. MIG (manual's specifications): 120 VAC 30-140 A, 240 VAC 30-220 A (25% at 200 A, 100% at 115 A); solid wire .025/.030/.035, flux-cored .030/.035/.045; 50-500 IPM; up to 12 lb spools. Harbor Freight rates it for steel 24 GA to 1/8 in at 120 V and 24 GA to 3/8 in at 240 V. Solid wire runs DCEP (gun power cable in +, ground clamp in -). Synergic MIG: Home, MIG; left knob wire diameter, right knob material thickness; the screen then shows its own wire feed speed and voltage (\"Auto Weld Settings\"); gas 20-30 SCFH. The door chart's numbers and the wire and gas loaded there are not recorded."
 cite = [
   "Owner (Pedro) 2026-12-06, relayed by the coordinator: the makerspace's main welder is a Vulcan OmniPro 220; photo C:/tmp/owner-photos/welders/20261204_053344883_iOS.jpg",
   "Vulcan OmniPro 220 Owner's Manual & Safety Instructions, Harbor Freight item 57812 (https://manuals.harborfreight.com/manuals/57000-57999/57812-193175609373.pdf, PDF dated 2026-05-07, read 2026-12-06): Specifications p. 6 (MIG); DCEP solid-core setup; Settings: \"b. Set Wire Diameter and Material Thickness: Turn Left Knob to set wire diameter. Turn Right Knob to set material thickness.\", \"c. Auto Weld Settings\", \"Set SCFH between 20-30\"; \"Refer to the Settings Chart on the inside of the Welder door\"",
   "https://www.harborfreight.com/omnipro-220-industrial-multiprocess-welder-with-120240v-input-57812.html (via search 2026-12-06): steel 24 GA-1/8 in at 120 V, 24 GA-3/8 in at 240 V; .030 contact tips included",
+  "Owner (Pedro) 2026-12-06, #3891 Q72, relayed by the coordinator: 240 V confirmed; wire and gas \"tbd\" (he checks at the makerspace); no door-chart photo",
 ]
 
 # Also at the makerspace (owner 2026-12-06, photos; not used by any traveler).
