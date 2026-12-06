@@ -1109,7 +1109,7 @@ tool = "mig"
 drilling = "none"
 sizing = "other"
 instruction = "Set the OmniPro 220 on its 240 V cord: main control knob to MIG; gun power cable in +, ground clamp in −; C25 at 20–30 SCFH; left knob .030, right knob 3/16 (the screen's own WFS and volts). Trial joint on two offcuts of the 1018, one stood on the other's face: a 3/16 fillet 2 in long down one side."
-inspection = "Wire ER70S-6 .030 (its spool) and gas C25 (its cylinder). If either differs: left knob and the screen's gas to what is loaded, then the trial joint again. The fillet wets both faces, no undercut; its legs each 3/16 or more (steel rule)."
+inspection = "Wire ER70S-6 .030 (its spool) and gas C25 (its cylinder). Wire not ER70S-6 or an equal 70 ksi solid wire: stop, load ER70S-6. Only its Ø or the gas differs: left knob and the screen's gas to what is loaded, then the trial joint again. The fillet wets both faces, no undercut; its legs each 3/16 or more (steel rule)."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1117,9 +1117,9 @@ speed_kind = "other"
 tool = "square"
 drilling = "none"
 sizing = "other"
-instruction = "Lay out tops down on four 1-2-3 blocks as the picture: R1 FRONT toward you, both rails' arrows (Setup 5) left; EAST left, its set boss outward, its hub toward R2; WEST right; CB's tongues in the slots; magnets at the corners. Each boss in its cope, its bottom {{process.fitup_boss_bottom_mm:in.4dot}} above the nearest rail's underside (caliper depth rod), its top {{process.fitup_boss_above_mm:in.3dot}} past the rail tops; log its B number's corner. Square the corners."
-inspection = "Boss bottoms {{process.fitup_boss_bottom_mm:in.4dot}} ±.010; bore centres 15.512 × 8.820 ±.030, diagonals within .030; CB's WEST gap (its side to the WEST bores' centres) 1.18 ±.03 over its EAST gap; hub's near edge 3.94 ±.03 from the front EAST bore (steel rule). If one is out: re-seat before tacking."
-gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }]
+instruction = "Lay out tops down on four 1-2-3 blocks as the picture: R1 FRONT toward you, both rails' arrows (Setup 5) left; EAST left, its set boss outward, its hub toward R2; WEST right; CB's tongues in the slots; magnets at the corners. Each boss home in both its copes, its bottom {{process.fitup_boss_bottom_mm:in.4dot}} above the nearest rail's underside (caliper depth rod), its top {{process.fitup_boss_above_mm:in.3dot}} past the rail tops; log its B number's corner. Slide CB along X to the calipers' reading below."
+inspection = "Each boss: a .003 feeler enters neither cope; bottom ±.010. Calipers on CB's flange (D), its EAST side to each EAST boss: 7.165 less half CB's width and half that boss's Ø (both by calipers), ±.005; CB's two end gaps to R1 and R2 within .006 of each other (feelers). Hub's near edge 3.94 ±.03 from the front EAST bore (steel rule). If one is out: re-seat before tacking."
+gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }, { gauge = "calipers", band_mm = [147.066, 147.32] }, { gauge = "feeler-gauges", band_mm = [0.0, 0.0762] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1127,8 +1127,8 @@ tool = "mig"
 drilling = "none"
 sizing = "other"
 instruction = "Tack each joint twice, 1/4 long, crosswise in the order of the picture; check the fit-up's numbers again. Weld the underside runs (up): J1 round each boss, J2 along CB's ends, 3/16, each run opposite the last. Roll the frame over about X onto its blocks, tops up: R2 REAR now toward you, WEST still on your right; check the fit-up's numbers again; weld the top runs the same way."
-inspection = "Beads full length, no undercut or crater; fillet legs 3/16 or more, J2 grooves flush (steel rule); each boss's bottom still {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above its rail's underside (depth rod); boss centres 15.512 × 8.820 ±.040 (steel rule; Ops 560, 580 probe to .025). Out: stop, note it in the logbook."
-gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }]
+inspection = "Beads full length, no undercut or crater; fillet legs 3/16 or more, J2 grooves flush (steel rule); each boss's bottom still {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above its rail's underside (depth rod); the two EAST caliper readings within .010 of Op 460's (Ops 560, 580 then probe each centre to .025). Out: stop, note it in the logbook."
+gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }, { gauge = "calipers", band_mm = [146.939, 147.447] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1153,13 +1153,13 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-222.5, 222.5], supports_mm = [-150.0, 150.0], section_mm = { y = 38.1, z = 36.4998 } }
 
 [[setups.operations]]
-instruction = "Before the frame goes on, the spindle's square to the table: the lever test indicator in its holder in the 3/8 collet, spindle in neutral, its ball on a 1-2-3 block's top 3 in from the spindle's axis; turn the spindle by hand, the block moved under each reading: front, back, left, right. Then the frame on as the Holding says: sweep the crossbar's side (D) along Y with the lever test indicator on its magnetic base; tap the frame round to within .0005 over its length. Clamp."
+instruction = "Before the frame goes on, the spindle's square to the table: the lever test indicator in its holder in the 3/8 collet, spindle in neutral, its ball on a 1-2-3 block's top 3 in from the spindle's axis; turn the spindle by hand, the block moved under each reading: front, back, left, right. Then the frame on as the Holding says: sweep D, the crossbar flange's side (its tip 1.25 below the underside), along Y with the lever test indicator on its magnetic base; tap the frame round to within .0005 over its length. Clamp."
 inspection = "Front and back within .003 of each other, and left and right (the 6 in circle; the reams' ⟂Ø.001 to A over their .54 depth needs no closer); over: tram the head and sweep again before the frame goes on. D: the reading changes no more than .0005 along it (a socket then moves .0007 at most); more: tap the frame round and sweep again."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0762] }, { gauge = "dti", band_mm = [0.0, 0.0127] }]
 
 [[setups.operations]]
-instruction = "3D probe on the crossbar's sides and its pockets' end walls: X0 midway between the sides, then `G10 L20 P1 X-.5906` (the crossbar's centre); Y0 midway between the pocket ends. Z0 a block's top. Then jog to `G54` Y−3.5560 and Y5.0850: file 13 and the E holes need both (8.64 of the 8.75 Y travel)."
-instruction_detailed = "3D probe, ball .25 below the crossbar's underside: its left side toward +X, `G10 L20 P1 X0`; raise, cross over, its right side toward −X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; `G10 L20 P1 X-.5906` (the crossbar's centre −.5906 from the pattern's centre). In the pocket, its end walls: `G10 L20 P1 Y0` toward −Y at the near end, `G10 L20 P1 Y<half the DRO Y>` toward +Y at the far end. Ball on a block's top: `G10 L20 P1 Z0`. Probe out, jog to `G54` Y−3.5560 and Y5.0850: file 13 and the E holes need both, 8.64 of the 8.75 Y travel. Past it: slide the frame by the shortfall, sweep D, clamp, pick up again."
+instruction = "3D probe on the crossbar flange's sides (D) and its pockets' end walls: X0 midway between D's sides, then `G10 L20 P1 X-.5906` (the crossbar's centre); Y0 midway between the pocket ends. Z0 a block's top. Then jog to `G54` Y−3.5560 and Y5.0850: file 13 and the E holes need both (8.64 of the 8.75 Y travel)."
+instruction_detailed = "3D probe, ball 1.25 below the crossbar's underside, on its flange (D; the web above it is narrower): its left side toward +X, `G10 L20 P1 X0`; raise, cross over, its right side toward −X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; `G10 L20 P1 X-.5906` (the crossbar's centre −.5906 from the pattern's centre). In the pocket, ball .25 below the underside, its end walls: `G10 L20 P1 Y0` toward −Y at the near end, `G10 L20 P1 Y<half the DRO Y>` toward +Y at the far end. Ball on a block's top: `G10 L20 P1 Z0`. Probe out, jog to `G54` Y−3.5560 and Y5.0850: file 13 and the E holes need both, 8.64 of the 8.75 Y travel. Past it: slide the frame by the shortfall, sweep D, clamp, pick up again."
 
 [[setups.operations]]
 speed_kind = "spindle"
