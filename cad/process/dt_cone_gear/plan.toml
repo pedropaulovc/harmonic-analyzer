@@ -1093,7 +1093,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Cutter well clear. Unlock; space 1 turned to the top: a quarter turn of the dividing head's spindle, the way that brings it up (T012 6 holes, T018 10 crank turns); lock. A Ø.040 pin laid in space 1; lever indicator on its base on the table, the stylus on the pin's top: zero. Unlock, index one tooth, lock, the pin in the space now on top, read; every space round."
+instruction = "Cutter well clear. Unlock; space 1 turned to the top: a quarter turn of the dividing head's spindle, the way that brings it up (T012 6 holes, T018 10 crank turns); lock. A Ø.040 pin laid in space 1; lever indicator on its base on the table, the stylus on the pin's top: zero. Unlock, index one tooth, lock, the pin in the space now on top, read; every space round. Then unlock."
 inspection = "The readings' spread (highest less lowest) plus Op 290's reading: {{process.space_runout_in:.4dot}} ({{process.space_runout_mm:.3f}} mm) or less, the drawing's tooth space runout to the bore; then the piece out. More: a tooth is out; scrap; the gear again (table 'Pieces', 'A blank scrapped')."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.space_runout_mm}}"] }]
 
@@ -1329,7 +1329,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Unlock; back to space 1 (12 holes, the same way); lock. Then space after space: unlock, index one tooth (one hole, always the same way), lock, run the file, tallying each, until the circle closes on space 1: 24 spaces. Then nut and collar off; the gear off the arbor."
+instruction = "Unlock; back to space 1 (12 holes, the same way); lock. Then space after space: unlock, index one tooth (one hole, always the same way), lock, run the file, tallying each, until the circle closes on space 1: 24 spaces. Then nut and collar off; the gear off the arbor; unlock."
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [
   { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_round_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_c675_mm_min}}", stations_mm = "{{process.round_station_mm}}" },
