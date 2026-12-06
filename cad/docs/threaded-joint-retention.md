@@ -72,7 +72,7 @@ Why each row is classified so, and how it is held axially:
 | `tip-pinch-screw` | MHA-DT-VN-56 `dt-vn-cone-tip-pinch-screw` → MHA-DT-21 `dt-cone-tip-block` | #4-40 | 1 | static clamp | none | end-play-set |
 | `handle-pivot-screw` | MHA-DT-32 `dt-crank-handle-pivot-screw` → MHA-DT-06 `dt-crank-arm` | #4-40 | 1 | rotating drag | staked (`dt-crank-arm:staked tap mouth`) | crank-handle-fitted |
 | `arbor-apex-set-screw` | MHA-SH-VN-54 `sh-vn-arbor-set-screw` → MHA-DT-02 `dt-arbor-pedestal` | #4-40 UNC | 2 | rotating drag | none; ruling `U-MHA-SH-VN-54-DT-no-lock` | cylinder-bank-located |
-| `pinion-cam-set-screw` | MHA-DT-23 `dt-pinion-cam` → MHA-DT-17 `dt-pinion-lift-rod` | #2-56 UNC (ASME B18.3 #2-56 X 3/16 flat-point socket set screw supplied with MHA-DT-23, 2B tap in the cam) | 2 | oscillating | staked (`dt-pinion-cam:staked tap mouth`) | cams-and-lever-fitted / cam-collars-set |
+| `pinion-cam-set-screw` | MHA-DT-VN-72 `dt-vn-pinion-cam-set-screw` → MHA-DT-23 `dt-pinion-cam`, onto MHA-DT-17 `dt-pinion-lift-rod` | #2-56 UNC (McMaster 94355A085 #2-56 X 3/16 flat-point socket set screw, supplied loose with MHA-DT-23; 2B tap in the cam) | 2 | oscillating | staked (`dt-pinion-cam:staked tap mouth`) | cams-and-lever-fitted / cam-collars-set |
 | `keeper-chain-anchor-screw` | MHA-DT-VN-70 `dt-vn-keeper-chain-screw` → MHA-DT-06 `dt-crank-arm` | #2-56 UNC | 1 | oscillating | none; ruling `U-MHA-DT-VN-70-no-lock` | crank-hub-fitted |
 
 Why each row is classified so, and how it is held axially:

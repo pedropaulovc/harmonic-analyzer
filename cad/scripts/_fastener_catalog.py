@@ -59,6 +59,14 @@ FASTENERS: dict[str, PurchasedFastenerSpec] = {
         "91375A053",
         material="Alloy Steel",
     ),
+    # MHA-DT-VN-72 (#4168): the 18-8 #2-56 x 3/16 flat point in each
+    # MHA-DT-23 cam's tap, on the MHA-DT-17 lift rod's flat.
+    "dt-vn-pinion-cam-set-screw": _stock(
+        "dt-vn-pinion-cam-set-screw",
+        "18-8 Stainless Steel Flat-Tip Set Screw",
+        "94355A085",
+        material="AISI 304",
+    ),
     "sh-vn-clamp-screw": _stock(
         "sh-vn-clamp-screw",
         "Steel Narrow Fillister Head Slotted Screw",

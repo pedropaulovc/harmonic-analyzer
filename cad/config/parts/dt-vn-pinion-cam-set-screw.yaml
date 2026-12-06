@@ -1,0 +1,14 @@
+dt-vn-pinion-cam-set-screw:
+  title: Pinion Cam Set Screw
+  number: MHA-DT-VN-72
+  stock_name: 18-8 Stainless Steel Flat-Tip Set Screw
+  supplier: McMaster-Carr
+  supplier_skus: [94355A085]
+  material: AISI 304
+  material_specification: "18-8 stainless steel, Rockwell B80; #2-56 UNC-3A x 3/16 hex socket flat point, ASME B18.3; McMaster-Carr 94355A085"
+  finish: as supplied
+  quantity: 2
+  tolerance_class: machined_block
+  fit_class: fastener_clearance
+  process: purchased
+  drawing_unit: in

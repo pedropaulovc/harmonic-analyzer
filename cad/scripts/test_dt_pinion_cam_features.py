@@ -144,7 +144,7 @@ def test_cam_manifest_notes_are_the_sheets() -> None:
     notes = manifest["notes"]["manufacturing"]
     assert notes == spec.DRAWING_NOTES.split("\n")
     assert notes == [
-        "1. SUPPLY ASME B18.3 #2-56 UNC X 3/16 FLAT-POINT SOCKET SET SCREW LOOSE.",
+        "1. SUPPLY MHA-DT-VN-72 #2-56 X 3/16 FLAT-POINT SET SCREW LOOSE.",
     ]
     features = manifest["features"]
     # Fit audit S3: the OD's lift note (old note 1) is gone.

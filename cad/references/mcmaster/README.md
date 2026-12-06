@@ -71,6 +71,7 @@ recipes:
 | 91375A106 | `sh-vn-arbor-set-screw` (MHA-SH-VN-54; shared by ch, dt and pn) | Alloy Steel Cup-Tip Set Screw |
 | 91375A053 | `pd-vn-transgear-hub-set-screw` (MHA-PD-VN-73; catalogue-only; no vendor model; plain shank, #2886) | Alloy Steel Cup-Tip Set Screw |
 | 91375A942 | `ch-vn-fulcrum-set-screw` (catalogue-only; no vendor model) | Alloy Steel Cup-Tip Set Screw |
+| 94355A085 | `dt-vn-pinion-cam-set-screw` (MHA-DT-VN-72; catalogue-only; no vendor model; plain shank, #2886) | 18-8 Stainless Steel Flat-Tip Set Screw |
 | 91410A538 | — (`fr-vn-gooseneck-set-screw` until 2026-10-12; diagnostic recipe removed 2026-11-16, #2886) | Steel Square-Head Cup-Point Set Screw |
 | 91410A540 | `fr-vn-gooseneck-set-screw` (catalogue-only; no vendor model) | Steel Square-Head Cup-Point Set Screw |
 | 91595A452 | — (retired TL-VN-53 source, 2026-10-31; now 98381A542, issue #290; diagnostic recipe removed) | Dowel Pin |
@@ -1343,6 +1344,22 @@ Catalog specifications checked on September 10, 2026:
   socket, drill point and cup on a plain shank at the #0-80 major (#2886,
   `diag_mcmaster_set_screw_plain`); catalogue-only, no vendor model, no
   replica gate.
+- [94355A085](https://www.mcmaster.com/94355A085/) (`dt-vn-pinion-cam-set-screw`,
+  MHA-DT-VN-72, quantity two; #4168) was read live on December 6, 2026:
+  "18-8 Stainless Steel Flat-Tip Set Screw, 2-56 Thread Size, 3/16" Long",
+  hex drive, flat tip, 18-8 stainless steel, drive size **0.035 in**,
+  Rockwell B80, screw size decimal equivalent **0.086 in**, UNC coarse
+  thread, Unified Standard Class 3A, right hand, ASME B18.3, $15.29 per
+  pack of 50. One sits in each MHA-DT-23 cam's #2-56 tap, its flat point on
+  the MHA-DT-17 lift rod's flat. McMaster lists no alloy-steel flat point
+  in #2-56 (its #2-56 flat tips are 18-8 94355A, 316 92158A and plastic);
+  the 316 92158A312 ($9.61/10) is the only other 3/16 metal one. The flat
+  point bears on a flat and needs no cup to bite. The flat point's diameter
+  (.039-.047 in) and the +/-0.01 in length band are ASME B18.3's (Table 14,
+  as `dt_pinion_cam_spec` cites). `diagnostics.diag_build_94355A085` models
+  the socket, drill point and flat point on a plain shank at the #2-56
+  major (#2886, `diag_mcmaster_flat_set_screw_plain`); catalogue-only, no
+  vendor model, no replica gate.
 - [90145A414](https://www.mcmaster.com/90145A414/) (the former
   `pd-vn-transgear-collar-flat-pin`, MHA-PD-VN-70, quantity one; Main ruling
   2026-11-11, #2409) was read live on November 11, 2026: 18-8 stainless

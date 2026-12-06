@@ -357,16 +357,23 @@ def test_grouped_parts_stamp_the_description_the_bom_prints() -> None:
     assert {"dt-cone-gear", "dt-pinion-lever-pin"} <= set(printed)
 
 
-def test_pinion_cam_thread_matches_its_supplied_hardware() -> None:
+def test_pinion_cam_thread_matches_its_set_screw() -> None:
+    """The cam's tap takes the registered MHA-DT-VN-72, which the BOM lists
+    on its own row and the fit-up names by number (#4168: a purchased part
+    with no number is a registry defect)."""
     import dt_pinion_cam_geometry as cam
+    import dt_vn_pinion_cam_set_screw_spec as screw
 
-    designation = f"{cam.SET_SCREW_HOLE_SPEC.size} SET SCREW"
-    description = drawing.BOM_DESCRIPTIONS["dt-pinion-cam"]
+    assert screw.THREAD == cam.SET_SCREW_HOLE_SPEC.size
+    number = drawing.BOM_PART_NUMBERS["dt-vn-pinion-cam-set-screw"]
+    assert number == _config.parts("dt-vn-pinion-cam-set-screw")["number"]
+    description = drawing.BOM_DESCRIPTIONS["dt-vn-pinion-cam-set-screw"]
+    assert description.startswith(f"{screw.THREAD} FLAT SET SCREW")
+    assert screw.SKU in description
+    assert "SET SCREW" not in drawing.BOM_DESCRIPTIONS["dt-pinion-cam"]
     fit_up = _rig_step_body("cams-and-lever-fitted")
-    assert designation in description
-    assert designation in fit_up
+    assert f"EACH CAM'S {number} SET SCREW LOOSE" in fit_up
     assert "M2.5" not in description + fit_up
-    assert "(SUPPLIED WITH MHA-DT-23) LOOSE" in fit_up
 
 
 def test_bom_descriptions_keep_one_line() -> None:

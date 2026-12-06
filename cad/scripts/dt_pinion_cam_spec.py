@@ -271,7 +271,12 @@ DRAWING_PRECISION_BY_NAME: dict[str, int] = {
 if len(DRAWING_PRECISION_BY_NAME) != len(_PRECISION_NAMES):
     raise AssertionError("DRAWING_PRECISION repeats a dimension name across features")
 
-# Loose hardware note (the screw has no separate registry number; governed by
-# the ASME B18.3 source above). Seated screw depth is omitted here (rule 7).
-DRAWING_NOTES = f"{SCREW_NOTE_NUMBER}. SUPPLY ASME B18.3 #2-56 UNC X 3/16 FLAT-POINT SOCKET SET SCREW LOOSE."
+# Loose hardware note: the screw is the registered MHA-DT-VN-72 (McMaster
+# 94355A085, the ASME B18.3 size above), named by its number (drawing
+# guidelines, "Every mate is named by its drawing number"). Seated screw depth
+# is omitted here (rule 7).
+SET_SCREW_NUMBER = str(_config.parts("dt-vn-pinion-cam-set-screw")["number"])
+DRAWING_NOTES = (
+    f"{SCREW_NOTE_NUMBER}. SUPPLY {SET_SCREW_NUMBER} #2-56 X 3/16 FLAT-POINT SET SCREW LOOSE."
+)
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 2:1"
