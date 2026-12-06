@@ -1875,15 +1875,14 @@ BANK_STEPS = _note_text(
         "8K. IF 8H OR 8J RAN, RETURN TO STEP 8 WITH THAT GEAR.",
         "8L. SLIDE THE STACK OFF, GEAR 0 FIRST, EACH GEAR WITH ITS PAIR.",
         # Rubric sample round 9 (rule 22): the base set-up is two actions.
-        "8M. PUT BASE MHA-FR-01 ON THE MILL TABLE OUT OF THE FRAME, WITHOUT ITS",
-        "   CONE SET (MHA-DT-20).",
+        "8M. PUT BASE MHA-FR-01, NO CONE SET, ON THE MILL OUT OF THE FRAME.",
         "8N. TRAM THE BASE PAD ON THE TABLE WITH ITS OVERHANG SUPPORTED.",
         "8P. STAND THE FRONT MHA-DT-02 ALONE ON THE MANDREL, ON THE BASE.",
         "8Q. EDGE-FIND BOTH MHA-FR-01 HOLE-TABLE DATUM FACES (SEE ITS PRINT).",
-        f"{DRO_ZERO_STEP}. ZERO DRO X AND Y THERE.",
+        f"{DRO_ZERO_STEP}. ZERO DRO X AND Y ON THE 8Q DATUM FACES.",
         f"8S. MIC MHA-DT-26: ITS THICKNESS IS W (SETTING TABLE ROW 2, SHEET {SETTING_SHEET}).",
         # One line, as 8U: row 2 names the DRO zero and the edge finder
-        # (D36), and 8W re-finds the face the same way.
+        # (D36), and 8X re-finds the face the same way.
         "8T. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (ROW 2), EDGE-FOUND.",
         "8U. SET THE MANDREL CENTRE TO ITS X (ROW 3), EDGE-FOUND BOTH SIDES.",
         # Owner ruling 2026-11-24, fit audit part 2 C6 ("Yes: set by feel,
@@ -1905,9 +1904,10 @@ BANK_STEPS = _note_text(
         # before anything goes on the mandrel, and a failure re-sets the
         # datum from 8S with the pedestal free (the "IF ONE IS OUT" form of
         # 20E-20F). The gears' own terms are kitted at 8A and 8G (re-kit
-        # through 8H-8K).
-        f"8W. RE-MIC W TO {inch_text(bank.MIC_RESIDUAL, 4)}; RE-FIND THE 8T FACE (ROW 2) BY EDGE FINDER.",
-        "8X. IF ONE IS OUT, UNCLAMP THE FRONT MHA-DT-02 AND REDO 8S-8X.",
+        # through 8H-8K). One instrument a step (machinist review on #4166).
+        f"8W. RE-MIC MHA-DT-26: IT READS W TO {inch_text(bank.MIC_RESIDUAL, 4)}.",
+        "8X. RE-FIND THE 8T FACE BY EDGE FINDER: ITS Y IS IN ROW 2.",
+        "8Y. IF ONE IS OUT, UNCLAMP THE FRONT MHA-DT-02 AND REDO 8S-8Y.",
         "9. FROM THE BACK, LOAD THE MICED MHA-DT-26, THEN GEARS 0 TO 19 CAM SIDE",
         "   FRONT WITH THEIR PAIRS HANGING, THEN MHA-DT-VN-68.",
         # One action with its stop condition, not a check and its remedy.
@@ -2643,7 +2643,7 @@ _CRANK_CONTINUED_HEADING = f"ASSEMBLY SEQUENCE CONT. - CRANK {CODE_KEY_POINTER}"
     (CRANK_CONTINUED_FROM, _CRANK_CONTINUED_HEADING),
 )
 _BANK_CONTINUED_HEADING = "ASSEMBLY SEQUENCE CONT. - CYLINDER BANK"
-BANK_CONTINUED_FROM = f"{steps.step_number('cylinder-stack-accepted')}Q"
+BANK_CONTINUED_FROM = f"{steps.step_number('cylinder-stack-accepted')}R"
 BANK_LAST_FROM = f"{steps.step_number('cylinder-bank-located')}L"
 BANK_PRIMARY, BANK_CONTINUED, BANK_LAST = _split_sequence_chain(
     BANK_STEPS,

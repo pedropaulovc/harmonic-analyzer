@@ -69,7 +69,7 @@ HA_ANCHORS_SET_REF = "MHA-HA-00 STEP 5"
 # parts-kitted, or each MHA-DT-12 at MHA-DT-00 step 8A), a fitter's setting
 # the block makes again (the left bracket at MHA-DT-00 10B-10F, the right
 # ear's span), the bank's datum, checked at MHA-DT-00 while the bank is still
-# open (8W-8Z: MHA-DT-26 miced again, the front MHA-DT-02 found again in its
+# open (8W-8Y: MHA-DT-26 miced again, the front MHA-DT-02 found again in its
 # setting table row 2, both re-set from 8S if either fails), or nominal
 # geometry, and proves that with every kitted part within its limits, the
 # datum checked and every setting made within its band each end hub passes

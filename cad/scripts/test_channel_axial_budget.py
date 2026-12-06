@@ -250,7 +250,7 @@ def test_the_end_bars_never_reach_the_ears() -> None:
 # fitted (MHA-CH-00 parts-kitted; each MHA-DT-12 at MHA-DT-00 8A, the 20-gear
 # stack at 8G), a setting the fitter makes and the end-hub block makes again
 # (the left bracket at MHA-DT-00 10B-10F, the right ear's span at MHA-CH-00
-# south-bracket-span-set), the bank's datum, checked at MHA-DT-00 8W-8Z while
+# south-bracket-span-set), the bank's datum, checked at MHA-DT-00 8W-8Y while
 # the bank is still open and re-set from 8S there if it fails (owner ruling
 # 2026-12-06, #4192, option b), or nominal geometry.
 KITTED = "kitted part"

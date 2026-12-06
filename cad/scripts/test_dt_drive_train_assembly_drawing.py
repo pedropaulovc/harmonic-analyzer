@@ -780,8 +780,9 @@ def test_the_bank_datum_is_checked_and_closed_while_the_bank_is_open() -> None:
     mic = drawing.inch_text(bank_layout.MIC_RESIDUAL, 4)
     assert mic == ".0005"
     check = (
-        f"8W. RE-MIC W TO {mic}; RE-FIND THE 8T FACE (ROW 2) BY EDGE FINDER.",
-        "8X. IF ONE IS OUT, UNCLAMP THE FRONT MHA-DT-02 AND REDO 8S-8X.",
+        f"8W. RE-MIC MHA-DT-26: IT READS W TO {mic}.",
+        "8X. RE-FIND THE 8T FACE BY EDGE FINDER: ITS Y IS IN ROW 2.",
+        "8Y. IF ONE IS OUT, UNCLAMP THE FRONT MHA-DT-02 AND REDO 8S-8Y.",
     )
     order = [steps.index(text) for text in (
         "8S. MIC MHA-DT-26",
@@ -825,7 +826,7 @@ def test_the_front_pedestal_row_names_its_route_and_an_owned_instrument() -> Non
     assert row[-1] == f"DRO Y FROM {drawing.DRO_ZERO_STEP} ZERO, EDGE FINDER"
     steps = " ".join(drawing.BANK_STEPS.split())
     assert "8T. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (ROW 2), EDGE-FOUND." in steps
-    assert f"{drawing.DRO_ZERO_STEP}. ZERO DRO X AND Y THERE." in steps
+    assert f"{drawing.DRO_ZERO_STEP}. ZERO DRO X AND Y ON THE 8Q DATUM FACES." in steps
     cad = Path(drawing.__file__).resolve().parents[1]
     equipment = cad / "config" / "shop-equipment"
     dro = tomllib.loads((equipment / "dro.toml").read_text(encoding="utf-8"))["dro"]

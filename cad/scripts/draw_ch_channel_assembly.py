@@ -1208,7 +1208,7 @@ def _fitup_text() -> dict[str, str]:
         # prefix, so none reads as main flow. Drawn out of the hubs, the shaft
         # lets the arms drop and hang on their rods by themselves. With every
         # kitted part within its limits and the bank's datum checked at
-        # MHA-DT-00 8W-8Z while the bank was open, a failure is a bracket
+        # MHA-DT-00 8W-8Y while the bank was open, a failure is a bracket
         # setting made outside its band (owner ruling 2026-12-06, #4192;
         # steps.END_HUB_REMEDY; test_channel_axial_budget), so the block makes
         # each again: the left bracket, set and screwed at MHA-DT-00 (its
