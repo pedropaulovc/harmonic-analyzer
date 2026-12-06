@@ -13,9 +13,10 @@
 # method (left knob wire Ø, right knob material thickness 3/16 for J1 and
 # J2, the screen's own WFS and volts; 20-30 SCFH; DCEP), no numbers printed
 # (its door Settings Chart is not published); 240 V confirmed by the owner
-# (Q72, 2026-12-06); pending owner (Q72, "tbd", he checks at the
-# makerspace): ER70S-6 .030 solid wire and C25 gas are this traveler's
-# defaults, the trial-joint op reads the spool and cylinder; Q56 no
+# (Q72, 2026-12-06); owner photos 2026-12-06 (Q72 answered): ArcCaptain
+# ER70S-6 .035 solid wire and C25 (75 Ar / 25 CO2) loaded, so left knob
+# and contact tip .035; the trial-joint op still reads the spool and
+# cylinder; Q56 no
 # records for helmet, grinder discs or F-clamps; Q64 the cross holes are
 # cut after welding with the frame on edge against the angle plate, with no
 # drawing change. Q64 resolved: option D, auto-selected after timeout
@@ -1087,7 +1088,7 @@ instruction = "Wipe every piece clean of oil and chips with acetone, the joints 
 machine_kind = "other"
 title = "Weld the frame (makerspace)"
 uses = ["weld-table", "magnets", "jacket", "rule", "feelers", "grinder"]
-machine = "Makerspace weld table and Vulcan OmniPro 220 (MIG), ER70S-6 .030, C25"
+machine = "Makerspace weld table and Vulcan OmniPro 220 (MIG), ER70S-6 .035, C25"
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -1108,18 +1109,23 @@ speed_kind = "other"
 tool = "mig"
 drilling = "none"
 sizing = "other"
-instruction = "Set the OmniPro 220 on its 240 V cord: main control knob to MIG; gun power cable in +, ground clamp in −; C25 at 20–30 SCFH; left knob .030, right knob 3/16 (the screen's own WFS and volts). Trial joint on two offcuts of the 1018, one stood on the other's face: a 3/16 fillet 2 in long down one side."
-inspection = "Wire ER70S-6 .030 (spool), gas C25 (cylinder). Wire not ER70S-6 or an equal 70 ksi solid: stop, load ER70S-6; only Ø or gas differs: left knob and the screen's gas to what is loaded, trial joint again. Fillet wets both faces, no undercut; legs 3/16 or more (steel rule)."
+instruction = "Set the OmniPro 220 on its 240 V cord: main control knob to MIG; gun power cable in +, ground clamp in −; a .035 contact tip in the gun; C25 at 20–30 SCFH; left knob .035, right knob 3/16 (the screen's own WFS and volts). Trial joint on two offcuts of the 1018, one stood on the other's face: a 3/16 fillet 2 in long down one side."
+inspection = "Wire ER70S-6 .035 (spool), gas C25 (cylinder). Wire not ER70S-6 or an equal 70 ksi solid: stop, load ER70S-6; only Ø or gas differs: left knob, tip and the screen's gas to what is loaded, trial joint again. Fillet wets both faces, no undercut; legs 3/16 or more (steel rule)."
 gauge_checks = "other"
 
+# Fit-up (r18/r20): each boss seated in its two copes (cut from the rails'
+# picked ends) and CB centred in R1's and R2's slots (file 03, on R1's
+# middle exactly and R2's within .010, Op 140): CB's X against the bosses
+# within .010 + .002 (tongue centring) and each boss .003 (seat), so within
+# .015 of the place Ops 560/580 probe to .025, .010 left for welding.
 [[setups.operations]]
 speed_kind = "other"
 tool = "square"
 drilling = "none"
 sizing = "other"
-instruction = "Lay out tops down on four 1-2-3 blocks as the picture: R1 FRONT toward you, both rails' arrows (Setup 5) left; EAST left, its set boss outward, its hub toward R2; WEST right; CB's tongues in the slots; magnets at the corners. Each boss seated in both its copes, its bottom {{process.fitup_boss_bottom_mm:in.4dot}} above the nearest rail's underside (caliper depth rod), its top {{process.fitup_boss_above_mm:in.3dot}} past the rail tops; log its B number's corner. CB slid along X to the reading below."
-inspection = "A .003 feeler enters no cope; bottoms ±.010. Calipers, D's EAST side to each EAST boss: 7.165 − half CB's width − the boss's radius, ±.005; CB's end gaps alike within .006 (feelers); hub's near edge 3.68 ±.03 from the front EAST bore's nearer edge (steel rule). Out: re-seat."
-gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }, { gauge = "calipers", band_mm = [147.066, 147.32] }, { gauge = "feeler-gauges", band_mm = [0.0381, 0.0762] }]
+instruction = "Lay out tops down on four 1-2-3 blocks as the picture: R1 FRONT toward you, both rails' arrows (Setup 5) left; EAST left, its set boss outward, its hub toward R2; WEST right; CB's tongues in the slots; magnets at the corners. Each boss seated in both its copes, its bottom {{process.fitup_boss_bottom_mm:in.4dot}} above the nearest rail's underside (caliper depth rod), its top {{process.fitup_boss_above_mm:in.3dot}} past the rail tops; log its B number's corner. CB centred in its slots (feelers)."
+inspection = "A .003 feeler enters no cope; bottoms ±.010; each tongue's side gaps alike within .004 and CB's end gaps within .006 (feelers): each boss then within .015 of Op 560's place. Hub's near edge 3.68 ±.03 from the front EAST bore's nearer edge (steel rule). Out: re-seat."
+gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }, { gauge = "feeler-gauges", band_mm = [0.0381, 0.1016] }, { gauge = "feeler-gauges", band_mm = [0.0381, 0.0762] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1127,8 +1133,8 @@ tool = "mig"
 drilling = "none"
 sizing = "other"
 instruction = "Tack each joint twice, 1/4 long, crosswise in the order of the picture; check the fit-up's numbers again. Weld the underside runs (up): J1 round each boss, J2 along CB's ends, 3/16, each run opposite the last. Roll the frame over about X onto its blocks, tops up: R2 REAR now toward you, WEST still on your right; check the fit-up's numbers again; weld the top runs the same way."
-inspection = "Beads full length, no undercut or crater; fillet legs 3/16 or more, J2 grooves flush (steel rule); each boss's bottom still {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above its rail's underside (depth rod); EAST caliper readings within .010 of Op 460's (Ops 560, 580 probe to .025). Out: stop, note it in the logbook."
-gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }, { gauge = "calipers", band_mm = [146.939, 147.447] }]
+inspection = "Beads full length, no undercut or crater; fillet legs 3/16 or more, J2 grooves flush (steel rule); each boss's bottom still {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above its rail's underside (depth rod); Ops 560, 580 probe each boss's centre to .025. Out: stop, note it in the logbook."
+gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1159,7 +1165,7 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0762] }, { gauge = "dti", ban
 
 [[setups.operations]]
 instruction = "3D probe on the crossbar flange's sides (D) and its pockets' end walls: X0 midway between D's sides, then `G10 L20 P1 X-.5906` (the crossbar's centre); Y0 midway between the pocket ends. Z0 a block's top. Then jog to `G54` Y−3.5560 and Y5.0850: file 13 and the E holes need both (8.64 of the 8.75 Y travel)."
-instruction_detailed = "3D probe, ball 1.25 below the crossbar's underside, on D: its left side toward +X, `G10 L20 P1 X0`; raise, cross over, its right side toward −X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; `G10 L20 P1 X-.5906` (the crossbar's centre −.5906 from the pattern's centre). Ball .25 down in the pocket, its end walls: `G10 L20 P1 Y0` toward −Y at the near end, `G10 L20 P1 Y<half the DRO Y>` toward +Y at the far end. Ball on a block's top: `G10 L20 P1 Z0`. Probe out, jog to `G54` Y−3.5560 and Y5.0850: file 13 and the E holes need both, 8.64 of the 8.75 Y travel. Past it: slide the frame by the shortfall, sweep D, clamp, pick up again."
+instruction_detailed = "3D probe, ball 1.25 below the crossbar's underside, on D: its left side toward +X, `G10 L20 P1 X0`; raise, cross over, its right side toward −X, `G10 L20 P1 X<half the DRO X>`; raise clear, `G0 X0`; `G10 L20 P1 X-.5906` (the crossbar's centre −.5906 from the pattern's centre). Ball .25 down in the pocket, its end walls: `G10 L20 P1 Y0` toward −Y at the near end, `G10 L20 P1 Y<half the DRO Y>` toward +Y at the far end. Ball on a block's top: `G10 L20 P1 Z0`. Probe out, jog to `G54` Y−3.5560 and Y5.0850: file 13 and the E holes need both, 8.64 of the 8.75 Y travel. Past it: slide the frame by the shortfall, sweep D, clamp, pick up again."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1633,7 +1639,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [15.621, 284.607], clamp_m
 
 [[setups.operations]]
 instruction = "`G54` on a .250 pin in the up E hole: X0 Z0 on the up sockets; Y0 off the left up boss's top (3D probe)."
-instruction_detailed = "The .250 pin gauge into the up E hole from A, .60 left out of A. 3D probe, the ball jogged over the pin's crest (within about .03), then .125 lower and .30 off A: touch the pin's left side toward +X, `G10 L20 P1 X0`; raise over it, cross, touch its right side toward −X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre). Ball on the pin's crest: `G10 L20 P1 Z-.7359` (rear E hole −.8609 below the sockets' axis + pin radius .1250). Pull the pin. Ball at X-7.7560 Z.7000, .10 off the left up boss's top: touch it toward −Y, `G10 L20 P1 Y.9534` (boss top .8985 + probe radius .0549)."
+instruction_detailed = "The .250 pin gauge into the up E hole from A, .60 left out of A. 3D probe, the ball jogged over the pin's crest (within about .03), then .125 lower and .30 off A: touch the pin's left side toward +X, `G10 L20 P1 X0`; raise over it, cross, touch its right side toward −X, `G10 L20 P1 X<half the DRO X>`; raise clear, `G0 X0`; `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre). Ball on the pin's crest: `G10 L20 P1 Z-.7359` (rear E hole −.8609 below the sockets' axis + pin radius .1250). Pull the pin. Ball at X-7.7560 Z.7000, .10 off the left up boss's top: touch it toward −Y, `G10 L20 P1 Y.9534` (boss top .8985 + probe radius .0549)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1689,7 +1695,7 @@ peck = { step_mm = 4.0, retract = "full" }
 
 [[setups.operations]]
 instruction = "Unclamp; turn the frame end for end, its top face kept on the uprights: front bosses up, the plugs in the rear (now down) sockets on their blocks; clamp as before. `G54` as Op 870 on the front E hole, its centre now X.5906."
-instruction_detailed = "Unclamp; turn the frame end for end, top face kept on the uprights, front bosses up, the plugs in the rear (now down) sockets on their blocks; clamp as before. The .250 pin into the up E hole from A, .60 left out of A; 3D probe its sides as before: `G10 L20 P1 X0`, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; `G10 L20 P1 X.5906` (E hole +.5906 from the pattern's centre). Pin crest: `G10 L20 P1 Z-.7290` (front E hole −.8540 below the axis + pin radius .1250). Pull the pin. Ball at X-7.7560 Z.7000 off the left up boss's top, toward −Y: `G10 L20 P1 Y.9534` (boss top .8985 + probe radius .0549)."
+instruction_detailed = "Unclamp; turn the frame end for end, top face kept on the uprights, front bosses up, the plugs in the rear (now down) sockets on their blocks; clamp as before. The .250 pin into the up E hole from A, .60 left out of A; 3D probe its sides as before: `G10 L20 P1 X0`, `G10 L20 P1 X<half the DRO X>`; raise clear, `G0 X0`; `G10 L20 P1 X.5906` (E hole +.5906 from the pattern's centre). Pin crest: `G10 L20 P1 Z-.7290` (front E hole −.8540 below the axis + pin radius .1250). Pull the pin. Ball at X-7.7560 Z.7000 off the left up boss's top, toward −Y: `G10 L20 P1 Y.9534` (boss top .8985 + probe radius .0549)."
 
 [[setups.operations]]
 speed_kind = "spindle"
