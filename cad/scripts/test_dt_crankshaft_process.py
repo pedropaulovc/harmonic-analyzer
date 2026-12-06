@@ -8,8 +8,8 @@ plug pair gauges the drive-pin holes' band.
 
 from __future__ import annotations
 
-import math
 import tomllib
+from pathlib import Path
 
 import pytest
 
@@ -92,35 +92,27 @@ def test_the_slug_journal_window_is_one_light_pass_plus_the_micrometer():
     assert window < p["jig_clearance_max_in"]
 
 
-# Machinery's Handbook drill thrust with prechips' drilling tables (steel 1018:
-# Kd 24000; Table 10 Ff at .003 in/rev; Table 11 FT rows .0625 and .094 in;
-# B 1.355, J .030, the rough wear factor 1.30).
-_KD, _FF_003, _B, _J, _W = 24000.0, 0.010, 1.355, 0.030, 1.30
-_FT_ROWS = ((0.0625, 0.110), (0.094, 0.151))
-_E_PSI = 30.0e6
-
-
-def _thrust_lbf(dia_in: float) -> float:
-    (d0, f0), (d1, f1) = _FT_ROWS
-    assert d0 <= dia_in <= d1
-    ft = f0 + (f1 - f0) * (dia_in - d0) / (d1 - d0)
-    return 2 * _KD * _FF_003 * ft * _B * _W + _KD * dia_in**2 * _J * _W
-
-
-def test_the_jig_head_bends_under_the_drive_pin_thrust_less_than_the_offset_reading():
+def test_the_jack_under_the_jig_head_spans_its_gap_and_stands_by_the_holes():
     p = _plan()["parameters"]
-    tools = _process_plans.load_shop()["tools"]
-    thrust = _thrust_lbf(tools["jig-drill-43"]["diameter_mm"] / IN)
-    # The spot drill cuts only to its spot's diameter: it pushes less.
-    assert _thrust_lbf(0.070) < thrust <= p["jig_thrust_lbf"]
-    bore = tools["reamer-4385"]["diameter_mm"] / IN
-    ei = _E_PSI * math.pi / 64 * (1.0**4 - bore**4)
-    moment = p["jig_thrust_lbf"] * p["pin_x_mm"] / IN
-    length = p["jig_head_out_in"]
-    # Past the jig face to the spigot: the 1/8 spacer gap and the spigot.
-    reach = p["parallel_thickness_mm"] / IN + p["slug_seat_z_in"] - p["slug_rear_z_in"]
-    bend = moment * length**2 / (2 * ei) + moment * length / ei * reach
-    assert bend <= p["jig_bend_max_in"] < p["pin_uncertainty_in"]
+    shop = _process_plans.load_shop()
+    fixtures = tomllib.loads(
+        (Path(__file__).resolve().parents[1] / "config/shop-equipment/fixtures.toml").read_text(
+            encoding="utf-8"
+        )
+    )["fixtures"]
+    centre_over_slide = shop["machines"]["pm-1127vf-lb"]["swing_over_cross_slide_mm"] / 2 / IN
+    gap = centre_over_slide - p["bar_dia_in"] / 2
+    assert p["jig_jack_gap_in"] == pytest.approx(gap, abs=0.005)
+    low, high = fixtures["jack-screw-set-hhip-3900-0266"]["range_in"]
+    assert low <= gap <= high
+    # The hole stations past the jack: it, the 1/8 gap and the spigot.
+    reach = (
+        p["jig_jack_from_face_in"]
+        + p["parallel_thickness_mm"] / IN
+        + p["slug_seat_z_in"]
+        - p["slug_rear_z_in"]
+    )
+    assert reach < 1.0
 
 
 # The live centre of record (fixtures.live-centre-mt3) in F and in the slug's
