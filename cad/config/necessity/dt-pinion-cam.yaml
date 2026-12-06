@@ -4,14 +4,18 @@
 # review only.
 # The eccentric bore is reamed with the owned .2510 reamer and prints no
 # band; the MHA-DT-17 rod sliding in by hand is its acceptance
-# (drawing-guidelines rule 4, form 3; fit audit F19). An F drill (.257-.261) on the .2492-.2500
-# rod leaves up to .0118 (0.30 mm) of diametral clearance, past the 0.10 mm
-# slip limit dt_pinion_cam_spec checks (SLIP_CLEARANCE_MAX, check register
-# C-01); it would also take the thin side .0048 further under the .080
-# target (.0705 against .07525).
+# (drawing-guidelines rule 4, form 3; fit audit F19). The #2-56 x 3/16 set
+# screw drives the rod against the thin side, so its point stands past the
+# tap-side bore wall by the bore less the rod's across-flat (.238 +/-.005).
+# Reamed (.2515 max) that is .0185, inside the point's .0235 (0.597 mm)
+# taper, and the screw keeps 1.51D of full thread in the tapped wall. An
+# F drill (.261 max) stands it .028 out: full thread stands in bore air and
+# the wall keeps 1.46D, under rule 18's 1.5D.
+# Owner question timed out 2026-12-06; default A withdrawn after Codjiflo r2
+# P1 (rule 18); REAM kept on necessity N-01; owner may reverse; #2144.
 necessity:
   - id: N-01
     feature: "Ø.2510 REAM THRU eccentric bore (MHA-DT-17 ROD SLIDES IN BY HAND)"
     kind: gap
-    reason: "F drill's 0.30 play fails the 0.10 slip limit"
-    source: "fit audit F19; dt_pinion_cam_spec.SLIP_CLEARANCE_MAX"
+    reason: "drilled, screw's full thread enters bore: 1.46D under 1.5D"
+    source: "fit audit F19 (#290, owned .2510 reamer); dt_pinion_cam_spec.SET_SCREW_INSTALLED_FULL_THREAD_MIN_MM (check register C-03): stand-out .0185 reamed, .028 drilled, against the 0.597 mm point taper"

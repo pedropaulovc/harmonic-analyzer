@@ -11,3 +11,9 @@ checks:
     reason: "the thin side under the eccentric bore tears out"
     source: "owner minor RV-01 restated for fit audit S3 (owner ruling 2026-11-24, \"S1, S2, S3, S4, S5, S6 all approved (ticked)\"): between rule 17's .060 floor and .080 target"
     basis: worst_case
+  - id: C-03
+    check: "SET_SCREW_INSTALLED_FULL_THREAD_MIN_MM"
+    kind: thread
+    reason: "the screw's full thread stands in the bore, under 1.5D"
+    source: "the module computes it: the 3/16 screw's least length (.18) less the 1.5-pitch socket-end allowance less the larger of the point's 45 deg taper (.0235, 0.597 mm) and its stand-out past the tap-side bore wall (bore .2515 less the MHA-DT-17 across-flat's least .233 = .0185), against rule 18's 1.5D (3.277 mm): 3.295 mm, 1.51D; an F drill's .261 would stand it .028 out and leave 1.46D (necessity N-01)"
+    basis: worst_case

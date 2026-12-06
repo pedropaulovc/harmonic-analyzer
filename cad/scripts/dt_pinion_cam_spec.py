@@ -27,11 +27,14 @@ import _config
 from _package_units import drawing_unit
 from _fit_deviations import deviations
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _printed_tolerance import printed_deviations
+from _printed_tolerance import printed_band_mm, printed_deviations
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from _gtol_cylinder import CylinderFace
+from dt_pinion_lift_rod_spec import ACROSS_FLAT as LIFT_ROD_ACROSS_FLAT
+from dt_pinion_lift_rod_spec import ACROSS_FLAT_PLACES as LIFT_ROD_ACROSS_FLAT_PLACES
 from dt_pinion_lift_rod_spec import ROD_DIA as LIFT_ROD_DIA
 from dt_pinion_lift_rod_spec import ROD_DIA_BAND as LIFT_ROD_DIA_BAND
+from dt_pinion_lift_rod_spec import UNIT as LIFT_ROD_UNIT
 from dt_pinion_cam_geometry import (
     BORE as BORE,
     CAM_LEN as CAM_LEN,
@@ -167,6 +170,29 @@ SET_SCREW_FULL_THREAD_MARGIN_MM = (
 )
 if SET_SCREW_FULL_THREAD_MARGIN_MM < 0.0:
     raise AssertionError("cam screw's assumed full-thread budget is below 1.5D")
+
+# Rule 18 as installed: the screw drives MHA-DT-17 against the thin side, so
+# its point stands past the tap-side bore wall by the bore less the rod's
+# across-flat (.238 at the title block's .XXX).  Full thread past the point's
+# taper would stand in the bore, not in the tapped wall.  The reamed bore
+# (.2515) stands it out .0185, inside the .0235 taper, so the whole budget
+# above stays in the wall; an F drill (.261) would stand it out .0280 and
+# leave 1.46D (necessity N-01, check register C-03).
+SET_SCREW_BORE_STANDOUT_MAX_MM = (
+    BORE
+    + _BORE_UPPER
+    - (
+        LIFT_ROD_ACROSS_FLAT
+        - printed_band_mm(LIFT_ROD_ACROSS_FLAT_PLACES, unit=LIFT_ROD_UNIT)
+    )
+)
+SET_SCREW_INSTALLED_FULL_THREAD_MIN_MM = (
+    SET_SCREW_LENGTH_MIN_MM
+    - SET_SCREW_SOCKET_END_ALLOWANCE_MM
+    - max(SET_SCREW_POINT_TAPER_MAX_MM, SET_SCREW_BORE_STANDOUT_MAX_MM)
+)
+if SET_SCREW_INSTALLED_FULL_THREAD_MIN_MM < SET_SCREW_FULL_THREAD_REQUIRED_MM:
+    raise AssertionError("cam screw's full thread stands into the bore below 1.5D")
 
 # Shallowest seated case: screw against the near bore tangent; outer rim must
 # clear the curved OD (sagitta deducted below).
