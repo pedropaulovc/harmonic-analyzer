@@ -126,6 +126,20 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
   `dt-cone-tip-block` RV-01; `dt-pinion-pivot-block` RV-01;
   `dt-pinion-spring` RV-02; `pn-pen-adjust-screw` RV-01; `pn-pen-frame` RV-02; `pn-pen-hanger` RV-01;
   `pn-pen-rod` RV-02; `pn-pen-v-block` RV-02; `sm-summing-lever` RV-04.
+  A second render-time exception is the native hole table's SIZE column
+  under SOLIDWORKS 2027 SP0 (delegated ruling 2026-12-06 by Main, following
+  the Hole Wizard callout precision rulings above; owner review on #2144;
+  defect and repro on #4163). That release prints the generated SIZE cells
+  at 2 places in the PDF, whatever the drawing's hole-dimension precision.
+  `_drawing_tables.insert_hole_table` therefore replaces the native column
+  with a written one. Each cell is the native cell's own text, with each
+  `<MOD-DIAM>` diameter and `<HOLE-DEPTH>` depth restored to the
+  hole-dimension precision from the hole feature's Hole Wizard data and
+  dimensions. A value it cannot match to exactly one of those fails the
+  drawing. The exception covers those values' decimal places only: the
+  table's tags, locations, thread designations, merges and layout stay as
+  generated. It ends when a service pack prints the native column at the
+  document precision, which the #4163 repro checks.
   The cylinder-bank assembly settings also author their native dimension
   callout text in the builder; the drawing reads it back instead of calling
   `SetText` on imported dimensions. That call can write through to the source
@@ -356,8 +370,12 @@ package's generated native hole-table **SIZE cells only**. The package-local
 declaration in [`fr-harmonic-base.yaml`](../config/parts/fr-harmonic-base.yaml)
 is the reviewer-consumed register. Physical model threads remain class 2B,
 and the five separate native tap callouts still omit the duplicate class.
-The generated cells are not rewritten. This is not a general native-table
-exemption and accepts no other specification, geometry or numeric shortfall.
+The generated cell text is not edited: under SOLIDWORKS 2027 SP0 the SIZE
+column is a written copy of it, with only the decimal places of its diameters
+and depths restored (the 2026-12-06 render-time exception above), so the 2B
+token prints exactly as SOLIDWORKS generates it. This is not a general
+native-table exemption and accepts no other specification, geometry or
+numeric shortfall.
 
 ### Oblique carrier: one native hole table (#2151)
 

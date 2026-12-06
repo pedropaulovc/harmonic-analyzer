@@ -70,7 +70,7 @@ from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sections import create_section_view
 from _drawing_sheets import create_blank_drawing_sheets
-from _drawing_tables import create_view_theoretical_datum, insert_hole_table
+from _drawing_tables import create_view_theoretical_datum, insert_hole_table, merged_rows
 from _drawing_view_display import set_hidden_lines_removed
 from _gtol_face_resolve import resolve_faces
 from _hole_callout_thread_class import omit_title_block_thread_class
@@ -2201,15 +2201,11 @@ def build(adapter: Any) -> dict[str, str]:
         label="harmonic-base mounting",
         unit=UNIT,
         location_places=3,
+        combine_same_size=True,
     )
-    hole_feature = _early_bound(
-        _early_bound(hole_table, "IHoleTableAnnotation").HoleTable, "IHoleTable"
-    )
-    hole_feature.CombineSameSize = True
-    if not hole_feature.CombineSameSize or hole_feature.CombineTags:
-        raise RuntimeError("base hole table did not retain individual coordinate tags")
     if int(hole_table.RowCount) != len(TABLE_HOLES) + 1:
         raise RuntimeError("combining base hole sizes changed individual table rows")
+    size_merges = merged_rows(hole_table, 3)
     table_flag = _annotate_hole_table_rows(hole_table)
     for row in range(int(hole_table.RowCount)):
         hole_table.SetRowHeight(row, 0.007, 0)
@@ -2223,6 +2219,13 @@ def build(adapter: Any) -> dict[str, str]:
     drawing_model.EditRebuild3()
     _spread_hole_tags(hole_top, hole_table)
     _check_hole_table_notes(hole_table, *table_flag)
+    # The NOTE column goes in after SIZE; the A1-A4 and C1-C5 SIZE merges
+    # must survive it and the rebuild (rule 10: one size per tag group).
+    if merged_rows(hole_table, 3) != size_merges:
+        raise RuntimeError(
+            f"base hole-table SIZE merges changed under the NOTE column: "
+            f"{sorted(size_merges)!r} -> {sorted(merged_rows(hole_table, 3))!r}"
+        )
     station_rows = _hole_table_station_rows(hole_table)
     pivot_tag = station_rows[PIVOT_SCREW_XZ].tag
     add_note(adapter, pivot_seat_step(pivot_tag), *PIVOT_SEAT_NOTE_XY)

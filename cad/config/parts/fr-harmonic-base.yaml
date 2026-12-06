@@ -22,7 +22,7 @@ fr-harmonic-base:
       kind: "accept"
       where: "MHA-FR-01 fr-harmonic-base, sheet 2 HOLES-SOCKETS, generated native hole-table SIZE cells only"
       finding: "the native hole-table SIZE rows repeat default thread class 2B from the title block (rule 2)"
-      reason: "Owner explicitly accepted this presentation-only departure on 2026-10-20 to preserve the model-linked generated hole table without rewriting its noneditable SIZE cells. All physical Hole Wizard threads remain class 2B. The five separate native tap callouts must still omit the duplicate class token. This accepts no other repeated specification, callout, package, geometry, tolerance, engagement or clearance departure."
+      reason: "Owner explicitly accepted this presentation-only departure on 2026-10-20 to preserve the generated hole-table SIZE text without editing it; under SOLIDWORKS 2027 SP0 the SIZE column is a written copy of that text with only its decimal places restored (delegated ruling 2026-12-06, #4163, owner review on #2144), so the 2B token prints as generated. All physical Hole Wizard threads remain class 2B. The five separate native tap callouts must still omit the duplicate class token. This accepts no other repeated specification, callout, package, geometry, tolerance, engagement or clearance departure."
     - id: "RV-03"
       kind: "accept"
       where: "MHA-FR-01 fr-harmonic-base, sheet 2 HOLES-SOCKETS, generated native hole-table SIZE cells of A1-A4 only: the socket depth .880"

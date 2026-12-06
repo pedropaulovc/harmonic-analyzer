@@ -218,6 +218,7 @@ def build(adapter: Any) -> dict[str, str]:
             ),
             anchor_xy=TABLE_XY_M,
             label="minimal #4-clearance / #30 comparison repro",
+            native_size=True,
         )
         contents = _table_contents(adapter, table)
         _telemetry.info(f"native hole-table contents: {contents!r}")

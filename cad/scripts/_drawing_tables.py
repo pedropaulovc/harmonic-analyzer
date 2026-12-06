@@ -7,9 +7,12 @@ drawings without tables stay independent.
 from __future__ import annotations
 
 import json
+import re
+from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
 from math import isfinite
 from pathlib import Path
-from typing import Any, Literal, Sequence
+from typing import Any, Iterator, Literal, Sequence
 
 from solidworks_mcp.adapters import sw_type_info as _sw_type_info
 from solidworks_mcp.adapters.com_variant import bool_array, bstr_array, dispatch_array
@@ -168,6 +171,8 @@ def insert_hole_table(
     starting_hole_tag: str = "A",
     unit: str = "mm",
     location_places: int | None = None,
+    combine_same_size: bool = False,
+    native_size: bool = False,
 ) -> Any:
     """Insert the model-associated TAG/X LOC/Y LOC/SIZE hole table on ``view``.
 
@@ -176,8 +181,13 @@ def insert_hole_table(
     topologically). Broken-corner parts can pass ``datum_axes=(x_edge, y_edge)``
     plus ``datum_point`` to reattach ``IDatumOrigin`` to a view-owned
     theoretical corner. Anchors top-left at ``anchor_xy``, validates headers and
-    locations (in ``unit`` with optional ``location_places``), and supports
-    distinct ``starting_hole_tag`` families per table.
+    locations (in ``unit`` with optional ``location_places``), supports
+    distinct ``starting_hole_tag`` families per table, and writes the SIZE
+    column's diameters and depths at the drawing's hole precision (#4163).
+    ``combine_same_size`` merges consecutive alike SIZE rows, as native
+    ``CombineSameSize`` does, keeping one tag per hole. ``native_size`` keeps
+    SOLIDWORKS' own SIZE column, for diagnostics of the native table only: on
+    SOLIDWORKS 2027 SP0 it prints 2 places.
     """
     draw = adapter.currentModel
     ddoc = _early_bound(
@@ -235,6 +245,7 @@ def insert_hole_table(
             raise RuntimeError(
                 f"failed to select {label} hole-table edge at sheet ({x:g}, {y:g})"
             )
+    hole_values = None if native_size else _selected_hole_values(draw, label=label)
     table = view.InsertHoleTable3(
         False,
         anchor_xy[0],
@@ -327,8 +338,368 @@ def insert_hole_table(
         _check_hole_table_locations(
             contents, expected_locations_mm, label=label, unit=unit
         )
+    if hole_values is not None:
+        _replace_size_column(
+            draw,
+            table,
+            hole_values,
+            combine_same_size=combine_same_size,
+            unit=unit,
+            label=label,
+        )
+    elif combine_same_size:
+        raise ValueError(f"{label}: combine_same_size needs the written SIZE column")
+    if bool(feature.CombineTags):
+        raise RuntimeError(f"{label} hole table combined its tags")
     _telemetry.success(f"native hole table inserted: {rows - 1} holes, header={header}")
     return table
+
+
+# SOLIDWORKS 2027 (sldworks 35.0) formats a hole table's SIZE cells at a
+# precision it resolves lazily per Hole Wizard feature: reads of the same cell
+# flip between the document's hole-dimension precision (.089, Ø1.004 ↧ .880)
+# and 2 places (.09, Ø1.00 ↧ .88) from one rebuild to the next, and the
+# exported PDF prints 2 places whatever the reads say. 2026 printed the
+# document precision. No document, dual or location precision changes it, and
+# the native cells refuse SetText2. Under the title block's DRILLED HOLES
+# +.004/-0 a printed .09 excludes the .089 tap drill, so the native SIZE column
+# is replaced by a written one: the native cell's text (thread designation,
+# THRU ALL, symbols) with each diameter and depth restored to full precision
+# from the hole feature's Hole Wizard data and dimensions (#4163; delegated
+# ruling 2026-12-06 in drawing-simplicity-policy.md). Remove once a SOLIDWORKS
+# 2027 service pack prints the native column at the document precision again.
+_SIZE_VALUE = re.compile(r"(<MOD-DIAM>|<HOLE-DEPTH>)(\s*)(\d*\.\d+|\d+)?")
+_SIZE_COLUMN = 3  # TAG, X LOC, Y LOC, SIZE
+_SIZE_HEADING = "SIZE"
+_INSERT_COLUMN_AFTER = 3  # swTableItemInsertPosition_After
+_INSERT_COLUMN_DEFAULT_WIDTH = 0  # swInsertColumn_DefaultWidth
+_TABLE_SIZE_CAN_CHANGE = 0  # swTableRowColChange_TableSizeCanChange
+
+
+@dataclass(frozen=True)
+class HoleValues:
+    """Diameters and depths the selected holes' features carry, in mm."""
+
+    diameters_mm: tuple[float, ...]
+    depths_mm: tuple[float, ...]
+
+
+# IWizardHoleFeatureData2 members per kind. A member that does not apply to a
+# hole type reads zero or raises; the SIZE match below fails loud if no member
+# of the row's kind carries the printed value.
+_WIZARD_DIAMETERS = (
+    "HoleDiameter",
+    "ThruHoleDiameter",
+    "TapDrillDiameter",
+    "ThruTapDrillDiameter",
+    "CounterBoreDiameter",
+    "CounterSinkDiameter",
+)
+_WIZARD_DEPTHS = (
+    "HoleDepth",
+    "ThruHoleDepth",
+    "TapDrillDepth",
+    "ThruTapDrillDepth",
+    "CounterBoreDepth",
+    "ThreadDepth",
+)
+
+
+def _wizard_lengths_mm(data: Any, members: Sequence[str]) -> list[float]:
+    lengths = []
+    for member in members:
+        try:
+            value = float(getattr(data, member)) * 1000.0
+        except Exception:  # noqa: BLE001 - not a member of this hole type
+            continue
+        if value > 0.0:
+            lengths.append(value)
+    return lengths
+
+
+def _display_dimensions(feature: Any) -> Iterator[tuple[int, str, float]]:
+    """Each display dimension ``feature`` reaches, including its sub-features'
+    (``IFeature.GetFirstDisplayDimension`` walks both), as
+    (``swDimensionType_e``, owning feature name, value mm)."""
+    display = feature.GetFirstDisplayDimension()
+    while display is not None:
+        display = _early_bound(display, "IDisplayDimension")
+        dimension = _early_bound(display.GetDimension2(0), "IDimension")
+        # FullName is "<dimension>@<owning feature>@<document>".
+        parts = str(dimension.FullName).split("@")
+        owner = parts[1] if len(parts) > 2 else ""
+        yield int(display.Type2), owner, float(dimension.SystemValue) * 1000.0
+        display = feature.GetNextDisplayDimension(display)
+
+
+def _feature_dimension_lengths_mm(feature: Any) -> tuple[list[float], list[float]]:
+    """A non-wizard hole feature's diameters and depths from its dimensions, mm.
+
+    Diameters come from the diameter and radial dimensions of the feature and
+    its sketches; depths only from linear dimensions the feature itself owns,
+    never its sketches' (hole-centre coordinates, plane offsets).
+    """
+    diameter_type = _sw_type_info.constant("swDiameterDimension")
+    radial_type = _sw_type_info.constant("swRadialDimension")
+    linear_type = _sw_type_info.constant("swLinearDimension")
+    name = str(feature.Name)
+    diameters: list[float] = []
+    depths: list[float] = []
+    for kind, owner, value in _display_dimensions(feature):
+        if not value > 0.0:
+            continue
+        if kind == diameter_type:
+            diameters.append(value)
+        elif kind == radial_type:
+            diameters.append(2.0 * value)
+        elif kind == linear_type and owner == name:
+            depths.append(value)
+    return diameters, depths
+
+
+def _selected_hole_values(draw: Any, *, label: str) -> HoleValues:
+    """Diameters and depths of the holes selected (mark 2) for ``InsertHoleTable3``.
+
+    Each hole's feature is the one owning a cylindrical face on its selected
+    edge: a Hole Wizard feature contributes its wizard data only, and any
+    other hole feature its dimensions (``_feature_dimension_lengths_mm``).
+    """
+    selection_manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
+    features: dict[str, Any] = {}
+    count = int(selection_manager.GetSelectedObjectCount2(2))
+    for index in range(1, count + 1):
+        edge = _early_bound(selection_manager.GetSelectedObject6(index, 2), "IEdge")
+        owners = []
+        for face in edge.GetTwoAdjacentFaces2() or ():
+            if face is None:
+                continue
+            face = _early_bound(face, "IFace2")
+            if _early_bound(face.GetSurface(), "ISurface").IsCylinder():
+                owners.append(_early_bound(face.GetFeature(), "IFeature"))
+        if not owners:
+            raise RuntimeError(
+                f"{label} hole-table edge {index} bounds no cylindrical hole face"
+            )
+        for feature in owners:
+            features[str(feature.Name)] = feature
+    if not features:
+        raise RuntimeError(f"{label} hole table has no selected hole edges")
+    diameters: list[float] = []
+    depths: list[float] = []
+    sources = []
+    for name, feature in features.items():
+        kind = str(feature.GetTypeName2())
+        if kind == "HoleWzd":
+            definition = feature.GetDefinition()
+            if definition is None:
+                raise RuntimeError(f"{label} Hole Wizard feature {name} has no definition")
+            data = _early_bound(definition, "IWizardHoleFeatureData2")
+            feature_diameters = _wizard_lengths_mm(data, _WIZARD_DIAMETERS)
+            feature_depths = _wizard_lengths_mm(data, _WIZARD_DEPTHS)
+        else:
+            feature_diameters, feature_depths = _feature_dimension_lengths_mm(feature)
+        if not feature_diameters:
+            raise RuntimeError(
+                f"{label} hole feature {name} ({kind}) reads no diameter from its "
+                "Hole Wizard data or dimensions"
+            )
+        diameters += feature_diameters
+        depths += feature_depths
+        sources.append(f"{name}({kind})")
+    _telemetry.info(
+        f"{label} hole-table SIZE sources {sorted(sources)!r}: "
+        f"diameters {sorted({round(d, 4) for d in diameters})!r} mm, "
+        f"depths {sorted({round(d, 4) for d in depths})!r} mm"
+    )
+    return HoleValues(tuple(diameters), tuple(depths))
+
+
+def full_precision_size(
+    cell: str, holes: HoleValues, *, unit: str, places: int
+) -> str:
+    """``cell`` with its diameters and depths printed at ``places`` decimals.
+
+    Each value is the one of ``holes``' diameters (after ``<MOD-DIAM>``) or
+    depths (after ``<HOLE-DEPTH>``) that rounds half-up to the printed value;
+    none or several distinct ones at ``places`` is an error, never a guess.
+    """
+    if not 0 <= places <= 8:
+        raise ValueError(f"hole-table SIZE precision {places} is not 0..8 places")
+    scale = LENGTH_UNITS[unit]
+    step = Decimal(1).scaleb(-places)
+
+    def rounded(value_mm: float, quantum: Decimal) -> Decimal:
+        # Half-up, as SOLIDWORKS prints (5/16 in = .3125 prints .313); the
+        # 1e-9 rounding first absorbs float noise in the values and the scale.
+        return Decimal(str(round(value_mm / scale, 9))).quantize(quantum, ROUND_HALF_UP)
+
+    def exact(match: re.Match[str]) -> str:
+        symbol, gap, printed = match.groups()
+        if printed is None:
+            raise ValueError(f"hole-table SIZE {symbol} in {cell!r} has no value")
+        printed_value = Decimal(printed)
+        quantum = Decimal(1).scaleb(printed_value.as_tuple().exponent)
+        values = holes.diameters_mm if symbol == "<MOD-DIAM>" else holes.depths_mm
+        candidates = {
+            str(rounded(value, step))
+            for value in values
+            if rounded(value, quantum) == printed_value
+        }
+        if len(candidates) != 1:
+            raise ValueError(
+                f"hole-table SIZE {symbol}{printed} in {cell!r} matches "
+                f"{sorted(candidates)!r} at {places} places ({unit})"
+            )
+        (text,) = candidates
+        if unit == "in" and text.startswith("0."):
+            text = text[1:]  # inch sheets suppress the leading zero
+        return f"{symbol}{gap}{text}"
+
+    if "<MOD-DIAM>" not in cell:
+        raise ValueError(f"hole-table SIZE cell has no drill diameter: {cell!r}")
+    return _SIZE_VALUE.sub(exact, cell)
+
+
+def _replace_size_column(
+    draw: Any,
+    table: Any,
+    holes: HoleValues,
+    *,
+    combine_same_size: bool,
+    unit: str,
+    label: str,
+) -> None:
+    """Swap the native SIZE column for one written at the hole precision.
+
+    Same title, width, cell text format and row heights as the native column;
+    with ``combine_same_size`` consecutive rows printing alike merge, as the
+    native ``IHoleTable.CombineSameSize`` merges them. Only the printed
+    diameters and depths change.
+    """
+    extension = _early_bound(draw.Extension, "IModelDocExtension")
+    places = int(
+        extension.GetUserPreferenceInteger(
+            _sw_type_info.constant("swDetailingLinearDimPrecision"),
+            _sw_type_info.constant("swDetailingHoleDimension"),
+        )
+    )
+    rows = range(1, int(table.RowCount))
+    texts = {
+        row: full_precision_size(
+            str(table.Text2(row, _SIZE_COLUMN, False) or ""),
+            holes,
+            unit=unit,
+            places=places,
+        )
+        for row in rows
+    }
+    width = float(table.GetColumnWidth(_SIZE_COLUMN))
+    heights = {row: float(table.GetRowHeight(row)) for row in range(int(table.RowCount))}
+    formats = {
+        row: (
+            bool(table.GetCellUseDocTextFormat(row, _SIZE_COLUMN)),
+            table.GetCellTextFormat(row, _SIZE_COLUMN),
+        )
+        for row in range(int(table.RowCount))
+    }
+    if table.DeleteColumn2(_SIZE_COLUMN, False) is not True:
+        raise RuntimeError(f"{label} native hole-table SIZE column did not delete")
+    if (
+        table.InsertColumn2(
+            _INSERT_COLUMN_AFTER,
+            _SIZE_COLUMN - 1,
+            _SIZE_HEADING,
+            _INSERT_COLUMN_DEFAULT_WIDTH,
+        )
+        is not True
+    ):
+        raise RuntimeError(f"{label} hole table refused the written SIZE column")
+    if int(table.ColumnCount) != 4:
+        raise RuntimeError(
+            f"{label} hole table has {int(table.ColumnCount)} columns after "
+            "the SIZE swap"
+        )
+    if table.SetColumnTitle2(_SIZE_COLUMN, _SIZE_HEADING, False) is not True:
+        raise RuntimeError(f"{label} written SIZE column title did not set")
+    for row, (use_doc, text_format) in formats.items():
+        if not table.SetCellTextFormat(row, _SIZE_COLUMN, use_doc, text_format):
+            raise RuntimeError(f"{label} SIZE row {row} refused the native text format")
+    runs = size_merge_runs(texts) if combine_same_size else []
+    followers = {row for first, last in runs for row in range(first + 1, last + 1)}
+    for row, text in texts.items():
+        if row in followers:
+            continue  # a merged run prints its first row's cell only
+        table.SetText2(row, _SIZE_COLUMN, False, text)
+        shown = str(table.Text2(row, _SIZE_COLUMN, False) or "")
+        if shown != text:
+            raise RuntimeError(
+                f"{label} hole-table SIZE row {row} did not persist: "
+                f"wrote {text!r}, reads {shown!r}"
+            )
+    for first, last in runs:
+        if not table.MergeCells(first, _SIZE_COLUMN, last, _SIZE_COLUMN):
+            raise RuntimeError(f"{label} SIZE rows {first}-{last} did not merge")
+    merged = merged_rows(table, _SIZE_COLUMN)
+    expected = {row for first, last in runs for row in range(first, last + 1)}
+    # IsCellMerged may or may not report a run's first (anchor) row.
+    if not followers <= merged <= expected:
+        raise RuntimeError(
+            f"{label} SIZE merged rows {sorted(merged)!r}, expected {sorted(expected)!r}"
+        )
+    for first, _last in runs:
+        shown = str(table.Text2(first, _SIZE_COLUMN, False) or "")
+        if shown != texts[first]:
+            raise RuntimeError(
+                f"{label} merged SIZE rows from {first} read {shown!r}, "
+                f"wrote {texts[first]!r}"
+            )
+    actual = float(table.SetColumnWidth(_SIZE_COLUMN, width, _TABLE_SIZE_CAN_CHANGE))
+    if abs(actual - width) > 1e-6:
+        raise RuntimeError(f"{label} SIZE column width did not persist: {actual!r}")
+    grown = {}
+    for row, height in heights.items():
+        before = float(table.GetRowHeight(row))
+        if abs(before - height) > 1e-6:
+            grown[row] = round(before * 1000.0, 3)
+            table.SetRowHeight(row, height, _TABLE_SIZE_CAN_CHANGE)
+        actual = float(table.GetRowHeight(row))
+        if abs(actual - height) > 1e-6:
+            raise RuntimeError(
+                f"{label} hole-table row {row} is {actual * 1000.0:.3f} mm high, "
+                f"native {height * 1000.0:.3f} mm"
+            )
+    _telemetry.info(
+        f"{label} hole-table SIZE written at {places} places: "
+        f"{[text.splitlines()[0] for text in texts.values()]!r}, merged {runs!r}, "
+        f"rows restored to native height {grown!r} (mm before restore)"
+    )
+
+
+def size_merge_runs(texts: dict[int, str]) -> list[tuple[int, int]]:
+    """Row spans CombineSameSize merges: consecutive rows printing alike."""
+    runs: list[tuple[int, int]] = []
+    run: list[int] = []
+    for row in sorted(texts):
+        if run and row == run[-1] + 1 and texts[row] == texts[run[0]]:
+            run.append(row)
+            continue
+        if len(run) > 1:
+            runs.append((run[0], run[-1]))
+        run = [row]
+    if len(run) > 1:
+        runs.append((run[0], run[-1]))
+    return runs
+
+
+def merged_rows(table: Any, column: int) -> set[int]:
+    """Body rows whose ``column`` cell is merged with another cell."""
+    rows = set()
+    for row in range(1, int(table.RowCount)):
+        # WithRow/WithColumn are [in, out] ints: seed them, read the tuple back.
+        state = table.IsCellMerged(row, column, 0, 0)
+        if bool(state[0] if isinstance(state, tuple) else state):
+            rows.add(row)
+    return rows
 
 
 def _check_hole_table_locations(
