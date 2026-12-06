@@ -1492,7 +1492,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm = [-219.71, 219.71], section_mm = { y = 276.606, z = 35.2 } }
 
 [[setups.operations]]
-instruction = "MHA-FR-02's logbook: its four socket centres, X and Y from its pattern centre (its top face up, +X toward its W end, +Y toward its front). Each socket here takes the record of MHA-FR-02's socket with the same hole-table tag, the one above it: A1 its A1 (logged as rear EAST), A2 its A2 (front EAST), A3 its A3 (rear WEST), A4 its A4 (front WEST). Here +X is toward this W end and +Y toward the rear, both opposite to the record's: each transferred X is minus the record's X, each transferred Y minus its Y."
+instruction = "MHA-FR-02's logbook: its four socket centres by hole-table tag, X and Y from its pattern centre in its own `G54` (its top face up, +Y toward its front rail). Each socket here takes the record of MHA-FR-02's socket with the same tag, the one above it: A1 its A1, A2 its A2, A3 its A3, A4 its A4. Here both axes run opposite to the record's: each transferred X is minus the record's X, each transferred Y minus its Y."
 
 [[setups.operations]]
 instruction = "Clamping A: `G54` X and Y from C2 and C4, Z0 the blocks' tops (3D probe, off the table)."
