@@ -231,10 +231,6 @@ FLAT_OFFSET_MM = 0.5
 # left round, R.125 in plan view); the sides cut .02 in under the stub.
 STUB_JAW_GAP_MM = 1 / 16 * IN
 STUB_UNDER_MM = 0.02 * IN
-# The ridge's R.004 crown stands 0-.0007 in under the sharp ridge the
-# drawing dimensions (R(1/sin 57.6° - 1), the flanks 122.4° to the sides):
-# Op 270 and Op 430 take half, .0004 in.
-CROWN_IN = 0.0004
 # The ball's stepover down each flank.
 FLANK_STEP_MM = 0.25
 
@@ -1505,9 +1501,9 @@ def context(
         < g["spring_holes"][0][0] - g["spring_dia"] / 2 - SAFE_MM
     ):
         raise ValueError("c_touch_y_mm is not on the plate's top clear of the holes")
-    # Op 270's gauge-block stacks, to .0001 in: the stub's upper side over
-    # W; the sharp ridge over S (-37's Z0 the nominal shank over it), and the
-    # crown's stack .0004 under it.
+    # Op 270's gauge-block stack, to .0001 in: the stub's upper side over W;
+    # and the sharp ridge over S (-37's Z0 the nominal shank over it), the
+    # term of Op 270's remedy for h.
     _agree(
         plan, "w_stack_mm", round((g["ridge_from_wall"] + g["stub_half"]) / IN, 4) * IN
     )
@@ -1515,7 +1511,6 @@ def context(
         (g["shank"] - g["stub_mid_below_shank_top"] + g["stub_height"] / 2) / IN, 4
     )
     _agree(plan, "h_sharp_mm", h_sharp * IN)
-    _agree(plan, "h_stack_mm", (h_sharp - CROWN_IN) * IN)
     # Setup 10 makes each floor to its insert: touching C, `G10 L20 P1 Z<h −
     # set>` (set: the floor under Z0 plus the ridge's height over C) puts the
     # floor h less that height under C. h's band keeps that floor under the

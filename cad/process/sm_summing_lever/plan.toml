@@ -180,13 +180,14 @@ c_min_from_t_mm = 18.994
 # .76 max).
 plate_min_mm = 6.858
 plate_max_mm = 7.254
-# Op 270's gauge-block stacks (.0001 in steps): the stub's upper side over
-# W (the ridge from W plus half the stub's width), and the sharp ridge over
-# the shank face that seats on the floor (the nominal shank less -37's
-# ridge under Z0), the stack for h .0004 under it for the R.004 crown.
+# Op 270's gauge-block stack (.0001 in steps) for the stub's upper side over
+# W (the ridge from W plus half the stub's width): the height gauge reads
+# .001 against that .004 band. h, on its .018 window, is read on the height
+# gauge directly. h_sharp_mm, the sharp ridge over the shank face that seats
+# on the floor (the nominal shank less -37's ridge under Z0), is Op 270's
+# remedy term.
 w_stack_mm = 9.59612
 h_sharp_mm = 10.69086
-h_stack_mm = 10.6807
 # Tapping under the spring tap guide (tools.tap-guide-fisher), Setups 10-11: the
 # guide and the tap in its wrench together reach at most tap_stack_max_mm
 # below the collet face, the spindle-to-table maximum (shop machines.pm-30mv,
@@ -393,7 +394,7 @@ instruction = "`G54` again with the 3D probe as Op 20: X0 on the new left end (E
 
 [[setups.operations]]
 instruction = "Still clamped: the thickness at the two ends standing out of the jaws, calipers; in the middle, the 3D probe touched on B reads it as Z. Write t, the average of the three, on the sheet."
-inspection = "Thickness {{process.faced_thickness_min_mm:in.3dot}}–{{process.faced_thickness_max_mm:in.3dot}} at all three. If over: probe the jaw's top again, `G10 L20 P1 Z<.7695 + over-size>`, run the file again. If under: the plate and the web, cut later {{cad.plate_top_crest_above_c_nominal_in:.4dot}} under each face, would come out `<t − .9244>`, under {{cad.plate_underside_thickness_min_in:.3dot}}; the blank is scrap."
+inspection = "Thickness {{process.faced_thickness_min_mm:in.3dot}}–{{process.faced_thickness_max_mm:in.3dot}} at all three. If over: probe the jaw's top again, `G10 L20 P1 Z<.7695 + t − {{process.faced_thickness_mm:in.4dot}}>` ({{process.faced_thickness_mm:in.4dot}}, the programmed thickness), run the file again. If under: the plate and the web, cut later {{cad.plate_top_crest_above_c_nominal_in:.4dot}} under each face, would come out `<t − .9244>`, under {{cad.plate_underside_thickness_min_in:.3dot}}; the blank is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.faced_thickness_min_mm}}", "{{process.faced_thickness_max_mm}}"] }]
 
 [[setups]]
@@ -608,7 +609,7 @@ settings = "endmill-carbide-3fl-1-4-4140-ht"
 rpm = 2600
 instruction = "Each blank alone, a quarter turn, gripped on flats 1 and 2, Z0 back on the vise bed: run sm-summing-lever-35-shank-flat-3; mark S on flat 3 by E or F (it seats on the slot's floor). Then flat 3 down, Z0 raised by its own slot's reading less .4375: run sm-summing-lever-36-shank-flat-4. On the sheet for each: sW across W and the face opposite, s across S and its top."
 diagram = { file = "diagrams/flat3.svg", alt = "To scale, end view: a blank a quarter turn on, gripped on flats 1 and 2 on the vise bed, the 1/4 in end mill on flat 3's first pass, the pass into the page." }
-inspection = "Across each pair of flats: its own slot's reading (wE or wF) less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, the bar's corners left round, micrometers. If over: lower Z0 by the over-size and run that flat's file again on that blank alone. If under: that blank is scrap; the job stops for a new bar."
+inspection = "Across each pair of flats: its own slot's reading (wE or wF) less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, the bar's corners left round, micrometers. Over: Z0 lower by `<reading − (wE or wF) + .0015>`, that flat's file again on that blank. Under: that blank is scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.knife_slots_shank_clearance_band_mm}}" }]
 milling_cuts = [{ name = "flats 3 and 4", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
 
@@ -678,7 +679,7 @@ instruction = "Deburr each insert's shank edges and both ends R{{cad.edge_break_
 [[setups]]
 machine_kind = "other"
 title = "Inserts: measure"
-diagram = { file = "diagrams/ridge-h.svg", alt = "To scale, end view: an insert on the surface plate on S, W to the side, the gauge-block stack beside it, the test indicator on the height gauge nulled on the ridge's crown." }
+diagram = { file = "diagrams/ridge-h.svg", alt = "To scale, end view: an insert on the surface plate on S, W to the side, the test indicator on the height gauge nulled on the ridge's crown." }
 uses = ["surface-plate", "gauge-blocks", "feelers"]
 machine = "Bench, surface plate"
 indexing = "none"
@@ -692,13 +693,13 @@ inspection = "Width {{process.stub_width_min_mm:in.3dot}}–{{process.stub_width
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.stub_width_min_mm}}", "{{process.stub_width_max_mm}}"] }, { gauge = "calipers", band_mm = "{{cad.knife_stubs_height_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.knife_stubs_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.knife_slots_shank_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Each insert on the surface plate, the test indicator on the height gauge read only as a null. On W: a gauge-block stack beside it, from {{process.w_stack_mm:in.4dot}}, changed in .0001 steps until the indicator reads the same on the stack and on the stub's upper side; that stack is Sw, and the stub's middle from W is `<Sw − width/2>`: the program cuts the ridge on that middle (Op 260), so this is the ridge from W. On S: the same from {{process.h_stack_mm:in.4dot}}, the indicator swept across the crown; that stack is Sh, and h is `<Sh + .0004>` (half the R.004 crown's 0–.0007 under the sharp ridge). hE and hF on the sheet."
+instruction = "Each insert on the surface plate, the test indicator on the height gauge. On W, a gauge-block stack beside it (the height gauge reads .001 against this .004 band), from {{process.w_stack_mm:in.4dot}}, changed in .0001 steps until the indicator reads the same on the stack and on the stub's upper side: that stack is Sw, and the stub's middle from W is `<Sw − width/2>`, where the program cuts the ridge (Op 260). On S: the gauge zeroed on the plate, the indicator nulled on the crown as it is swept across, the gauge reads h. hE and hF on the sheet."
 inspection = "Ridge from W {{cad.knife_slots_ridge_from_wall_min_in:.3dot}}–{{cad.knife_slots_ridge_from_wall_max_in:.3dot}}; h `<{{process.h_plus_c_min_mm:in.4dot}} − c>`–`<{{process.h_plus_c_max_mm:in.4dot}} − c>` (c, Op 90: the slot floor made to h, Setup 10, stays between -07's floor and the slit's bottom). If h is over: Setup 8 again, -37's Z `G10 L20 P1 Z<s − .4360 + h − {{process.h_sharp_mm:in.4dot}}>` (Z0 lower by h's excess over the sharp ridge's), then Op 240 onward. Else out: scrap; the job stops for a new bar."
-gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_ridge_from_wall_band_mm}}" }, { gauge = "gauge-blocks-mitutoyo", band_mm = ["{{process.h_min_mm}}", "{{process.h_max_mm}}"] }, { gauge = "dti", band_mm = [0.0, 0.1016] }]
+gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_ridge_from_wall_band_mm}}" }, { gauge = "height-gauge", band_mm = ["{{process.h_min_mm}}", "{{process.h_max_mm}}"] }, { gauge = "dti", band_mm = [0.0, 0.1016] }]
 
 [[setups.operations]]
 instruction = "Each insert's shank dry in its own slot (the bar on the bench): S on the floor, W against the plate-side wall, the shoulder to the end face; then the feeler gauge's .002 leaf tried beside the face opposite W."
-inspection = "The shank slides in to the floor by hand with no force and no rock; the .002 leaf does not enter. If tight: Setup 7 again on that insert, W down, gripped on flats 3 and 4, Z0 on the bed raised by `<wE − .4380>` or `<wF − .4380>` (its slot's reading, Op 150): -36 (flat 2 to that reading less .002); deburr as Op 250; this Op again. Still tight, or the leaf enters: scrap; the job stops for a new bar."
+inspection = "The shank slides in to the floor by hand with no force and no rock; the .002 leaf does not enter. If tight: Setup 7 again on that insert, W down, gripped on flats 3 and 4, Z0 on the bed raised by `<wE − .4380>` or `<wF − .4380>` (Op 150): -36 then cuts flat 2 to that reading less .002; deburr as Op 250; this Op again. Still tight, or the leaf enters: scrap; the job stops for a new bar."
 gauge_checks = "other"
 
 [[setups]]
