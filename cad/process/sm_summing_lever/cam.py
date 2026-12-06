@@ -1543,6 +1543,22 @@ def context(
     _agree(plan, "c_min_mm", c_min)
     _agree(plan, "h_min_mm", window[0] - c_max)
     _agree(plan, "h_max_mm", window[1] - c_min)
+    # Op 90's window on c from Op 50's t, `<t − c_min_from_t>` to `<t −
+    # c_max_from_t>`: side B's plate face is cut C's depth under B, so the
+    # plate and the web come out t − c − that depth, and the boss (its side A
+    # top cut with C, its side B top from B) t − c + boss_over.
+    bands = [f[name]["thickness"] for name in ("plate_underside", "web")]
+    boss_over = 2 * g["boss_h"] - g["half_t"] - top
+    _agree(
+        plan,
+        "c_max_from_t_mm",
+        max(max(b[0] for b in bands) + c_depth, f["boss"]["height"][0] - boss_over),
+    )
+    _agree(
+        plan,
+        "c_min_from_t_mm",
+        min(min(b[1] for b in bands) + c_depth, f["boss"]["height"][1] - boss_over),
+    )
     for end in window:
         if not (
             g["floor_depth_range"][0]

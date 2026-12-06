@@ -167,6 +167,13 @@ h_plus_c_max_mm = 22.63425
 c_min_mm = 11.6078
 h_min_mm = 10.23825
 h_max_mm = 11.02645
+# Op 90's window on c from Op 50's t, `<t − c_min_from_t>` to `<t −
+# c_max_from_t>` (cam.py derives both): side B's plate and web faces are cut
+# .4622 under B, so they come out t − c − .4622 (.270 at least, .290 at
+# most), and the boss, its side A top cut with C .2372 over it and its side
+# B top .2250 under B, t − c + .0122 (.74 to .76).
+c_max_from_t_mm = 18.598
+c_min_from_t_mm = 18.994
 # Op 270's gauge-block stacks (.0001 in steps): the stub's upper side over
 # W (the ridge from W plus half the stub's width), and the sharp ridge over
 # the shank face that seats on the floor (the nominal shank less -37's
@@ -403,7 +410,7 @@ inspection = "Every clamp's top, nut included, at most 1.50 above A (steel rule)
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "`G54` with the 3D probe: Z0 on A beside the middle. X0 first: probe toward −X on E at Y .7000, Z −.3000, `G10 L20 P1 X<x>` (E 3.0000 + (L − 6.2500)/2 + probe radius .0549), L the length from Op 10. Then Y0: probe toward −Y on P at X −3.0000 and +3.0000, Z −.3000, `G10 L20 P1 Y<y>` after the second touch (P 1.7500 + (w − 5.1250)/2 + probe radius .0549), w the width from Op 10."
+instruction = "`G54` with the 3D probe: Z0 on A beside the middle. X0 first: probe toward −X on E about 1 in from P (jogged by eye), Z −.3000, `G10 L20 P1 X<x>` (E 3.0000 + (L − 6.2500)/2 + probe radius .0549), L the length from Op 10. Then Y0: probe toward −Y on P at X −3.0000 and +3.0000, Z −.3000, `G10 L20 P1 Y<y>` after the second touch (P 1.7500 + (w − 5.1250)/2 + probe radius .0549), w the width from Op 10."
 inspection = "P's two readings within .020 of each other. If over: loosen the clamps, tap the blank square, set again from Op 70."
 gauge_checks = "other"
 
@@ -426,8 +433,8 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
 rpm = 2800
-instruction = "Run sm-summing-lever-04-side-a-finish: `M6 T2`, the 1/4 in end mill; set 2800. The plate and web faces, the rib walls, the boss and the outline's walls to the axis's plane. Then the 3D probe: touch C at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}; the DRO's Z less its sign is c, C's depth under A: on the sheet."
-inspection = "c {{process.c_min_mm:in.3dot}}–{{cad.plate_top_crest_above_c_max_in:.3dot}} (VIEW G {{cad.plate_top_crest_above_c_min_in:.3dot}}–{{cad.plate_top_crest_above_c_max_in:.3dot}}; under {{process.c_min_mm:in.3dot}}, -07's slot floors come too deep for the inserts). If under: on A at E's end block, `G10 L20 P1 Z<{{cad.plate_top_crest_above_c_nominal_in:.4dot}} − c>` ({{cad.plate_top_crest_above_c_nominal_in:.4dot}}, C's programmed depth), -04 again; `G10 L20 P1 Z0` there again; read c again. If over: scrap."
+instruction = "Run sm-summing-lever-04-side-a-finish: `M6 T2`, the 1/4 in end mill; set 2800. The plate and web faces, the rib walls, the boss and the outline's walls to the axis's plane. Then the 3D probe: touch C at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}; the DRO's Z less its sign is c, C's depth under A: on the sheet. c sets the slot floors' room for the inserts, VIEW G, and with t (Op 50) the plate `<t − c − {{cad.plate_top_crest_above_c_nominal_in:.4dot}}>` and the boss `<t − c + .0122>`."
+inspection = "c {{process.c_min_mm:in.3dot}}–{{cad.plate_top_crest_above_c_max_in:.3dot}} and `<t − {{process.c_min_from_t_mm:in.4dot}}>`–`<t − {{process.c_max_from_t_mm:in.4dot}}>`. If under: on A at E's end block, `G10 L20 P1 Z<{{cad.plate_top_crest_above_c_nominal_in:.4dot}} − c>` ({{cad.plate_top_crest_above_c_nominal_in:.4dot}}, C's programmed depth), -04 again; `G10 L20 P1 Z0` there again; read c again. If over: scrap."
 gauge_checks = "other"
 diagram = { file = "diagrams/a-finish.svg", alt = "To scale, a section across the bar in a bay, A up: the side A half left by the rough, the 1/4 in end mill on a finish pass over the plate's face." }
 milling_cuts = [{ name = "side a finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] }]
@@ -839,7 +846,7 @@ envelope = "other"
 vise_hold = "other"
 beam = "other"
 inspection = [
-  "Not gauged, held by the programs, each side cut in its one `G54` (Setups 4 and 11; C's depth, the plate's thickness and the 6.25 read in band): P {{cad.plate_edge_width_min_in:.2dot}}–{{cad.plate_edge_width_max_in:.2dot}} from the axis (-07 cuts it in the `G54` that turns the cylinder); Ø{{cad.pivot_cylinder_dia_min_in:.2dot}}–{{cad.pivot_cylinder_dia_max_in:.2dot}} and the boss {{cad.boss_height_min_in:.2dot}}–{{cad.boss_height_max_in:.2dot}} high, `<t − .200>` and `<t − .450>` from Op 50's t (each half turned about an axis .60 under its own face); the boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}} and its top over C (-04 cuts both with C); 3X crests R{{cad.ribs_crest_radius_min_in:.2dot}}–{{cad.ribs_crest_radius_max_in:.2dot}}, 3X reach {{cad.ribs_reach_min_in:.2f}}–{{cad.ribs_reach_max_in:.2f}}, 2X {{cad.ribs_counter_angle_deg_mm:.1f}}°, 3X ribs {{cad.ribs_thickness_min_in:.2dot}}–{{cad.ribs_thickness_max_in:.2dot}} and 2X web arcs R{{cad.web_side_radius_min_in:.2f}}–{{cad.web_side_radius_max_in:.2f}} (the end mills' and the ball's paths); 12X R{{cad.ribs_corner_r_min_in:.2dot}}–{{cad.ribs_corner_r_max_in:.2dot}} (the 1/4 in ball's R.125); each slot {{cad.knife_slots_length_min_in:.2f}}–{{cad.knife_slots_length_max_in:.2f}} long, its end corners R{{cad.knife_slots_end_r_max_in:.2dot}} MAX (the 3/8 in end mill's R.1875); the spring holes' and the boss's drilled sizes, inside their drilled-hole bands (the #35's .1100, the #24's .1520); the threads' class 2B (the plug taps).",
+  "Not gauged, held by the programs, each side cut in its one `G54` (Setups 4 and 11; C's depth, the plate's thickness and the 6.25 read in band): P {{cad.plate_edge_width_min_in:.2dot}}–{{cad.plate_edge_width_max_in:.2dot}} from the axis (-07 cuts it in the `G54` that turns the cylinder); Ø{{cad.pivot_cylinder_dia_min_in:.2dot}}–{{cad.pivot_cylinder_dia_max_in:.2dot}}, `<t − .200>` from Op 50's t (each half turned about an axis .60 under its own face), and the boss {{cad.boss_height_min_in:.2dot}}–{{cad.boss_height_max_in:.2dot}} high, `<t − c + .0122>` (Op 90); the boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}} and its top over C (-04 cuts both with C); 3X crests R{{cad.ribs_crest_radius_min_in:.2dot}}–{{cad.ribs_crest_radius_max_in:.2dot}}, 3X reach {{cad.ribs_reach_min_in:.2f}}–{{cad.ribs_reach_max_in:.2f}}, 2X {{cad.ribs_counter_angle_deg_mm:.1f}}°, 3X ribs {{cad.ribs_thickness_min_in:.2dot}}–{{cad.ribs_thickness_max_in:.2dot}} and 2X web arcs R{{cad.web_side_radius_min_in:.2f}}–{{cad.web_side_radius_max_in:.2f}} (the end mills' and the ball's paths); 12X R{{cad.ribs_corner_r_min_in:.2dot}}–{{cad.ribs_corner_r_max_in:.2dot}} (the 1/4 in ball's R.125); each slot {{cad.knife_slots_length_min_in:.2f}}–{{cad.knife_slots_length_max_in:.2f}} long, its end corners R{{cad.knife_slots_end_r_max_in:.2dot}} MAX (the 3/8 in end mill's R.1875); the spring holes' and the boss's drilled sizes, inside their drilled-hole bands (the #35's .1100, the #24's .1520); the threads' class 2B (the plug taps).",
 ]
 gauge_checks = "other"
 
