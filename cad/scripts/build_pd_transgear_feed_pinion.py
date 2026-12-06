@@ -108,8 +108,6 @@ from pd_transgear_feed_pinion_spec import (
     FLAT_END_MIN,
     FLAT_END_PLACES,
     FLAT_END_TOL_TYPE,
-    FLAT_TO_AXIS_PLACES,
-    FLAT_TO_AXIS_TOL,
     FULL_DEPTH,
     FULL_DEPTH_DEVIATIONS,
     FULL_DEPTH_PLACES,
@@ -167,7 +165,7 @@ V_OIL_HOLE = (
 ) / 2.0
 _R_BOSS = BOSS_DIA / 2.0
 # The D-flat: the boss's circular segment beyond the flat plane, nose to its
-# end wall (the bore, .063 off the axis, stays under the .138 flat).
+# end wall (the bore, .063 off the axis, stays under the .141 flat).
 V_FLAT = (
     _R_BOSS**2 * math.acos(FLAT_TO_AXIS / _R_BOSS)
     - FLAT_TO_AXIS * math.sqrt(_R_BOSS**2 - FLAT_TO_AXIS**2)
@@ -904,15 +902,10 @@ def build(adapter) -> dict[str, str]:
     # the reamer's size and MHA-PD-23 is turned to it; the boss is turned to
     # the MHA-PD-17 hub's bore. The boss's callout carries its acceptance;
     # the bore's carries none, its pair's one acceptance is MHA-PD-23's
-    # note 1 (rule 4, form 2; Codjiflo r2 on #3492).
-    set_dimension_symmetric_tolerance(
-        adapter,
-        "FlatReference",
-        "FlatToAxis",
-        FLAT_TO_AXIS_TOL,
-        places=FLAT_TO_AXIS_PLACES,
-        display_unit=UNIT,
-    )
+    # note 1 (rule 4, form 2; Codjiflo r2 on #3492). The flat's FlatToAxis
+    # prints .141 bare under the title block's .XXX row, its .136 least that
+    # of the former .138 ±.002 (rules 4 and 17; Main, 2026-12-06; precedent
+    # D8 (2026-11-24); see #2144).
     set_dimension_bilateral_tolerance(
         adapter,
         "SleeveProfile",

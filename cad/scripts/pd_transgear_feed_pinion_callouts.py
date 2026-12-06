@@ -81,11 +81,12 @@ BOSS_CALLOUT = f"TURN TO {HUB_NAME} {HUB_NUMBER}: SLIDES ON, NO ROCK"
 # The flat takes the cup of the hub's MHA-PD-VN-73 radial set screw, which
 # drives hub and disc on the sleeve (owner ruling 2026-11-29, #3902); the
 # hub's plain bore fits the boss only.  The screw bears on the flat, so the
-# screw is the mate it names.  The flat keeps the shop's milled ±.002 row:
-# the cup lands wholly on it at every limit
+# screw is the mate it names.  The flat prints .141 at the title block's
+# .XXX row: the cup still lands wholly on it at every limit
 # (pd_transgear_disc_hub_spec.SET_SCREW_FLAT_CHORD_MIN and
-# SET_SCREW_FLAT_END_CLEARANCE_WORST); the reason is in the part's necessity
-# file, not on the sheet (owner ruling 2026-11-24).  The flat's wall to the
+# SET_SCREW_FLAT_END_CLEARANCE_WORST), so it needs no tighter band and no
+# necessity entry (rules 4 and 17; Main, 2026-12-06; precedent D8
+# (2026-11-24); see #2144).  The flat's wall to the
 # bore is the numbered note its last row links (rule 7).  Rows no wider than
 # the screw's number: VIEW E prints the text right of its dimension line on
 # a shelf as long as its widest row, and the boss's dimension line stands

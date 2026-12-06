@@ -26,11 +26,6 @@ necessity:
     kind: gap
     reason: "term of the hub recess stack behind the nose"
     source: "transgear_cluster_fit.RECESS_CHAIN (OL): RECESS_RANGE .0000-.0060 at ±.001 (owner ruling 2026-11-30, #3902, design F: the nose shortened 1.077 to .892, the recess kept)"
-  - id: N-04
-    feature: "sheet 1, VIEW E, flat .138 ±.002 from the axis (SET SCREW MHA-PD-VN-73)"
-    kind: gap
-    reason: "MHA-PD-VN-73 set screw's cup lands wholly on the flat"
-    source: "owner ruling 2026-11-29 (#3902, hub drive by set screw on the flat); pd_transgear_disc_hub_spec.SET_SCREW_FLAT_CHORD_MIN (.1399 least chord over the .033 cup) and SET_SCREW_FLAT_END_CLEARANCE_WORST (.100 ahead of the end wall)"
   - id: N-05
     feature: "sheet 1, GEAR DATA, DEPTH OF CUT .0680 TO .0700 BELOW THE Ø.4528 TIP"
     kind: mesh
