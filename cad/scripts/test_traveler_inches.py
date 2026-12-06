@@ -112,7 +112,7 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
     "dt_cone_gear": {
         "{{process.bar_tir_mm:.3f}} mm": _DTI,
         "{{process.cutter_side_tir_mm:.3f}} mm": _DTI,
-        "{{process.pins_spread_mm:.3f}} mm": _DTI,
+        "{{process.space_runout_mm:.3f}} mm": _DTI,
         "{{process.arbor_tir_mm:.3f}} mm": _DTI,
         "(0.008 mm)": _DTI,
         "its reticle in .1 mm divisions": "the bought 10x loupe's own reticle marking",
