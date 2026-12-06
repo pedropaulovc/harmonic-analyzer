@@ -4,7 +4,7 @@
   <text class="title" x="20" y="20">Setup 9, file 08: EAST underside up, the hub left standing (from above, to scale, 1.7 px/mm)</text>
   <rect class="clamp" x="275.1" y="52.6" width="269.7" height="37.4"/>
   <rect class="clamp" x="275.1" y="176.4" width="269.7" height="37.4"/>
-  <rect class="part-removed" x="240.5" y="90.0" width="339.0" height="86.4"/>
+  <polygon class="part-removed" points="240.5,90.0 579.5,90.0 579.5,101.7 573.2,107.0 569.0,112.2 566.1,117.5 564.1,122.7 563.0,127.9 562.6,133.2 563.0,138.4 564.1,143.7 566.1,148.9 569.0,154.1 573.2,159.4 579.5,164.6 579.5,176.4 240.5,176.4 240.5,164.6 246.8,159.4 251.0,154.1 253.9,148.9 255.9,143.7 257.0,138.4 257.4,133.2 257.0,127.9 255.9,122.7 253.9,117.5 251.0,112.2 246.8,107.0 240.5,101.7"/>
   <rect class="part-kept" x="353.8" y="109.4" width="101.9" height="47.5"/>
   <circle class="part-kept" cx="404.7" cy="133.2" r="25.5"/>
   <circle class="cutter" cx="343.0" cy="133.2" r="10.8"/>
@@ -15,6 +15,9 @@
   <line class="leader" x1="40.0" y1="300.0" x2="410.0" y2="158.0"/>
   <circle class="leader-dot" cx="410.0" cy="158.0" r="2.0"/>
   <text class="label" x="40.0" y="312.0">hub: barrel, plate, ramps left standing</text>
+  <line class="leader" x1="40.0" y1="40.0" x2="257.4" y2="133.2"/>
+  <circle class="leader-dot" cx="257.4" cy="133.2" r="2.0"/>
+  <text class="label" x="40.0" y="36.0">the copes (Setup 8): X0 on their innermost points</text>
   <text class="label" x="275.1" y="45.8">fixed jaw, Y0 (EAST's inner face); dashed: the 1/2 parallels</text>
   <rect class="hidden" x="323.6" y="90.0" width="172.7" height="5.4" fill="none"/>
   <rect class="hidden" x="323.6" y="171.0" width="172.7" height="5.4" fill="none"/>
