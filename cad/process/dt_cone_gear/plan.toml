@@ -106,9 +106,19 @@
 #   is read by the lever indicator on its base on the mill's head, where the
 #   sheet says in the spindle: it moves by Z the same way, and the stub
 #   arbor stays in its collet, so Z0 holds for the range's later blanks.
-# - The reamers go to .45 on the quill: their full diameter past the part-
-#   off's far side (.386), their ends short of the drills' full diameter
-#   (the 23/64 to .517, the C to .537).
+# - Drill and ream depths (#4148 item 3: the old .55/.45 ran full diameter
+#   into the next blank on the piece). Quill zero: the 23/64 drill's lips on
+#   the Ø.25 spot's rim puts its corner .033 out, its point (118°, .108 long)
+#   .075 in, so .37-.39 on the quill puts the full diameter at Z-.337/-.357,
+#   inside the .0625 part-off groove (Z-.3234 to -.3859), and the point at
+#   -.412/-.432. The next blank's end is the groove's far side, Z-.3859;
+#   Op 20 faces .02 off it (to -.4059), leaving the point's dimple at most
+#   .049 deep and Ø.197, under Op 40's Ø.25 spot (60°, steeper than 118°),
+#   which removes it whole before that blank's drill starts. The reamers go
+#   to .34-.36: the end there, the full diameter .015 behind it (lead
+#   chamfer), so past the part-off face, the end short of the next blank and
+#   of the drills' points (the C drill: Ø.20 spot, corner .013 out, full
+#   diameter to -.357/-.377; T024 is one blank a piece, no next blank).
 # - X0 once a chucking from a jaw's front face, touched by the 3D probe:
 #   the jaw face is S (calipers' depth rod) + the width behind X0.
 # - Depth from W over two Ø.040 pins in opposite spaces, the first run .004
@@ -223,9 +233,9 @@ face_allowance_in = 0.02
 turn_to_z_in = 0.43
 part_z_in = 0.3234
 blade_width_in = 0.0625
-drill_depth_in = 0.55
-drill_depth_mm = 13.97
-ream_depth_in = 0.45
+drill_depth_in = 0.38
+drill_depth_mm = 9.652
+ream_depth_in = 0.35
 neck_dia_in = 1.3
 width_over_in = 0.03
 # The smallest piece held .60 out: the 5/8 C675 (T024).
@@ -634,7 +644,7 @@ speed_kind = "spindle"
 tool = "drill-2364"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Feed the 23/64 drill in until its lips just touch the spot's rim; zero the tailstock quill scale there. Drill until it reads {{process.drill_depth_in:.2dot}}: its full diameter then runs past the part-off."
+instruction = "Feed the 23/64 drill in until its lips just touch the spot's rim; zero the tailstock quill scale there. Drill until it reads {{process.drill_depth_in:.2dot}} (.37–.39): its full diameter then ends at Z-.337 to -.357, inside the part-off's groove (Z-.3234 to -.3859), and only its point enters the next blank: after that blank's .02 face (Op 20) a dimple under Ø.20 is left, which its Ø.25 spot (Op 40) cuts away."
 diagram = { file = "diagrams/drill.svg", alt = "To scale: the 23/64 drill at the end of its cut, its full diameter past the part-off's place at Z-{{process.part_z_in:.4dot}}." }
 settings = "lathe-drill-23-64-c360"
 cut_diameter_mm = 9.128
@@ -647,8 +657,8 @@ speed_kind = "spindle"
 tool = "reamer-0376"
 drilling = "none"
 sizing = "other"
-instruction = "Ream .3760 from the tailstock: the quill scale zeroed with the reamer's lead chamfer in the mouth, feed it slowly until the scale reads {{process.ream_depth_in:.2dot}}; withdraw it. The bore's size is the reamer's."
-diagram = { file = "diagrams/ream.svg", alt = "To scale: the .3760 reamer at {{process.ream_depth_in:.2dot}} on the quill, its full diameter past the part-off's place at Z-{{process.part_z_in:.4dot}}, its end short of the 23/64 hole's full diameter and point." }
+instruction = "Ream .3760 from the tailstock: the quill scale zeroed with the reamer's lead chamfer in the mouth, feed it slowly until the scale reads {{process.ream_depth_in:.2dot}} (.34–.36); withdraw it. Its full diameter then passes the part-off face (Z-.3234), its end inside the groove, short of the drill's point and of the next blank. The bore's size is the reamer's."
+diagram = { file = "diagrams/ream.svg", alt = "To scale: the .3760 reamer at {{process.ream_depth_in:.2dot}} on the quill, its full diameter past the part-off's place at Z-{{process.part_z_in:.4dot}}, its end short of the 23/64 drill's point." }
 settings = "lathe-ream-0376-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 inspection = "The bore bright and round from end to end, no chatter rings, no drill marks left. Marks left: the drill ran out; scrap, a new piece from Setup 1."
