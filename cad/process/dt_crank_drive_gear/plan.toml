@@ -16,7 +16,7 @@
 #   sheet: MHA-DT-07 NOT CLOCKED).
 # - Setup 4, PM-30MV, BS-0 tilted 12° nose up at the table's left end, the
 #   blank on the keyed arbor kit MHA-DT-03-TL-05 exactly as its sheet's steps
-#   10-16 and 21-25 say (grip, 1.26-1.30 standoff, .0005 on the neck and
+#   10-16 and 25-29 say (grip, 1.26-1.30 standoff, .0005 on the neck and
 #   pilot, the Ø1.75 collar, the nut at 30 in-lb dry, no tail centre, no
 #   clocking). The #2 24DP cutter on the 1 in R8 stub arbor, on the
 #   operator's side: that side and that tilt cut the right hand
@@ -218,7 +218,7 @@ collar_dia_in = 1.75
 rim_past_collar_in = 0.52
 # Rigidity (traveler-guidelines T9): the cut is 1.30-1.56 out of the jaws on
 # the arbor, with no tail centre (the head tilted 12 deg leaves its fixed
-# tailstock no reach: the kit sheet's step 24 takes the centre for cone
+# tailstock no reach: the kit sheet's step 28 takes the centre for cone
 # blanks only). The cut's load: Machinery's Handbook unit power for low-
 # carbon steel, about 1 hp per in^3/min, on the space's .0059 in^2 at
 # 1.5 in/min, is .009 hp; at the cutter's 64 ft/min that is about 5 lb at
