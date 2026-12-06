@@ -152,23 +152,10 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
         "{{cad.tips_runout_max_mm:.3f}} mm on the indicator": _DTI,
     },
     "pd_transgear_arm_plate": _CHAMFER,
-    "pd_transgear_disc_hub": _REGRIP_COLLET | {"ER-40 collets, 13 and 14 mm": _COLLET},
-    "pd_transgear_knob_bush": _REGRIP_COLLET
-    | {
-        "ER-40 collets, 13 and 17 mm": _COLLET,
+    "pd_transgear_knob_bush": {
         "{{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator": _DTI,
         "{{process.pin_tilt_reading_max_mm:.3f}} mm in Op 120": _DTI,
     },
-    "pd_transgear_knob_cup": _REGRIP_COLLETS | {"ER-40 collets, 11 and 12 mm": _COLLET},
-    "pd_transgear_knob_shaft": {
-        "ER-40 collets, 7 and 9 mm": _COLLET,
-        "{{process.s6_collet_mm:d}} mm": _COLLET,
-        "{{process.s10_collet_mm:d}} mm": _COLLET,
-        "9 mm ER-40 collet": _COLLET,
-        "7 mm ER-40 collet": _COLLET,
-    },
-    "pd_transgear_knob_thrust_ring": _REGRIP_COLLETS | {"ER-40 collets, 13 and 14 mm": _COLLET},
-    "pd_transgear_thumbnut": _REGRIP_COLLET | {"ER-40 collets, 13 and 21 mm": _COLLET},
     "pn_pen_frame": _CHAMFER,
     "pn_pen_hanger": _CHAMFER,
     "pn_pen_rod": {
