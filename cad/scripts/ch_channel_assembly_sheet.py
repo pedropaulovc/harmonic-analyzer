@@ -218,6 +218,14 @@ SETTINGS = (
         _inch(REAR_KEEPER_LEAF_MM),
         "FEELER LEAF",
     ),
+    # Last, so rows 1-5 keep their numbers: a hub lapped to fit (step 20).
+    (
+        "hub-repeat-miked",
+        ARM,
+        "LAPPED HUB",
+        f"{END_HUB_LAPPED_MIN_TEXT} MIN",
+        "MICROMETER",
+    ),
 )
 _SETTING_ROW = {key: row for row, (key, *_rest) in enumerate(SETTINGS, start=1)}
 if set(_SETTING_ROW) - set(steps.SEQUENCE):

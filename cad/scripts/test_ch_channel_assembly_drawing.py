@@ -284,7 +284,13 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     )
     lapped_min = drawing.notes.END_HUB_LAPPED_MIN_TEXT
     assert lapped_min == ".266"
-    assert _step_body(block[2]).endswith(f": {lapped_min} MIN.")
+    assert _setting_table_row("hub-repeat-miked")[2:] == (
+        f"{drawing.item('ch-rocker-arm')} LAPPED HUB",
+        "-",
+        f"{lapped_min} MIN",
+        "MICROMETER",
+    )
+    assert lapped_min not in _step_body("hub-repeat-miked")
     assert "FITTED TO THIS BANK" in _step_body("hub-repeat-marked")
     # The bank is opened by sub-steps MHA-DT-00 really prints, last first.
     assert _step_body("hub-short-bank-opened") == (
@@ -1494,15 +1500,17 @@ def test_the_feeler_acceptances_are_setting_table_rows_their_steps_cite() -> Non
         "SET TO / ACCEPT",
         "CHECK WITH",
     )
-    # C10's rear-keeper row comes last so rows 1-4 keep their numbers.
+    # C10's rear-keeper row and then the lapped hub's come last so earlier
+    # rows keep their numbers.
     keys = (
         "end-hubs-clear",
         "bars-straight",
         "bars-gapped",
         "lever-bank-slides",
         "rear-keeper-to-stack",
+        "hub-repeat-miked",
     )
-    assert [row[0] for row in drawing.SETTING_TABLE_ROWS] == ["1", "2", "3", "4", "5"]
+    assert [row[0] for row in drawing.SETTING_TABLE_ROWS] == ["1", "2", "3", "4", "5", "6"]
     assert [row[1] for row in drawing.SETTING_TABLE_ROWS] == [
         str(steps.step_number(key)) for key in keys
     ]

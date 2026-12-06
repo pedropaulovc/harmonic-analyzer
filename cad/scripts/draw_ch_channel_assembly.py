@@ -1232,8 +1232,8 @@ def _fitup_text() -> dict[str, str]:
             "A FLAT BLOCK."
         ),
         "hub-repeat-miked": (
-            f"REPEAT FAILURE: MIC THAT HUB END TO END: "
-            f"{notes.END_HUB_LAPPED_MIN_TEXT} MIN."
+            f"REPEAT FAILURE: MIC THAT HUB END TO END AGAINST "
+            f"{notes.setting_row('hub-repeat-miked')}."
         ),
         "hub-short-bank-opened": (
             f"UNDER {notes.END_HUB_LAPPED_MIN_TEXT}: UNDO "
