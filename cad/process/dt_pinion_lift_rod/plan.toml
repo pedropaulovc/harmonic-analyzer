@@ -367,7 +367,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The {{process.crown_feeler_end_in:.4dot}} feeler enters at an end (crown too round): reset the bit (Op 70) to a depth-rod reading .005 longer; the {{process.crown_feeler_middle_in:.3dot}} at the middle (too flat): .005 shorter. Face the crown off (Op 40), draw the offcut back out to {{process.end_stickout_in:.2dot}} in, and repeat Op 50, Ops 80–90 and Ops 110–120. Under 1.05 in left in the collet (2/3 of its 40 mm): saw a new trial offcut. A flat at the apex: one more sweep, the cross slide in .001, then Op 120 again; a ring or point: face it off and start again as above. Once it passes, leave the bit's set screw alone until the rod's crown is cut."
+instruction = "The {{process.crown_feeler_end_in:.4dot}} feeler enters at an end (crown too round): reset the bit (Op 70) to a depth-rod reading .005 longer; the {{process.crown_feeler_middle_in:.3dot}} at the middle (too flat): .005 shorter. Face the crown off (Op 40), draw the offcut back out to {{process.end_stickout_in:.2dot}} in, and repeat Op 50, Ops 80–90 and Ops 110–120. Under 1.05 in left in the collet (2/3 of its length): saw a new trial offcut. A flat at the apex: one more sweep, the cross slide in .001, then Op 120 again; a ring or point: face it off and start again as above. Once it passes, leave the bit's set screw alone until the rod's crown is cut."
 
 [[setups]]
 machine_kind = "lathe"
