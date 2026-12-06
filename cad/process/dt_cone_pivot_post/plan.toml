@@ -383,19 +383,9 @@ name = "Deburring scraper and countersink set"
 ref = "deburring-set"  # owner audit 2026-11-29 (inside-corner seats): BREAK .003-.010 BOTH BORE RIMS (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144), .001 over MHA-DT-04's collar ROOTS R.002 MAX
 
 [[tools]]
-id = "pliers"
-name = "Chain-nose pliers, smooth jaws, 5 in"
-ref = "pliers-chain-nose-smooth"
-
-[[tools]]
-id = "heat-gun"
-name = "Heat gun"
-ref = "heat-gun"
-
-[[tools]]
-id = "heat-gloves"
-name = "Heat-resistant leather gloves"
-ref = "heat-gloves-leather"
+id = "magnet"
+name = "Small permanent magnet"
+ref = "magnet-pocket"
 
 [[setups]]
 machine_kind = "other"
@@ -797,7 +787,7 @@ cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over `<S1min − .0005>` (plug 2: `<S2min − .0005>`): another light pass and mike again. Under `<S1max − .003>` (plug 2: `<S2max − .003>`), or a chamfer leg over 6 divisions: part the length off at Z-.5500 with the blade (as Op 400) and throw it away; draw the bar out about .55 more. Plug 1: make it again from Op 360's facing on. Plug 2: face the end, DRO Z0 on it, rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}} (no further: about .70 is out of the jaws); then Op 410 from its finish (the end is faced and Z0 set), the power feed stopped at Z-.5000 and the last .05 to the bar's shoulder by the handwheel. Either way, the sleeve then from a second bar, as in Op 470."
+instruction = "Over `<S1min − .0005>` (plug 2: `<S2min − .0005>`): another light pass and mike again. Under `<S1max − .003>` (plug 2: `<S2max − .003>`), or a chamfer leg over 6 divisions: part the plug off as Op 400 and throw it away; draw the bar out about .55 more. Plug 1: make it again from Op 360's facing on. Plug 2: face the end back past the parted stub, DRO Z0 on it, rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}} (no further: about .75 is out of the jaws); then Op 410 from its finish (the end is faced and Z0 set), the power feed stopped at Z-.5000 and the last .05 to the bar's shoulder by the handwheel. Either way, the sleeve then from a second bar, as in Op 470."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -916,7 +906,7 @@ instruction = "Short: make the sleeve again from a second bar, as in Op 470. Lon
 machine_kind = "other"
 title = "Bench: bond the sleeve and the plugs, 24 h cure"
 diagram = { file = "diagrams/bond.svg", alt = "Front view, 2.6 px/mm: the bench vise's jaws on the body's foot end only, socket 1 up, plug 1 on its floor; the sleeve down through the cross-bore, its N end just past the head's rim at the top; LOCTITE 638 on the sides only." }
-uses = ["degreaser", "loctite", "pliers", "heat-gun", "heat-gloves", "deburring-set"]
+uses = ["degreaser", "loctite", "magnet"]
 machine = "Bench"
 holding = "The bench vise over rag, its jaws on the body's sides from the foot face to 1.00 up it only (the sockets start 1.16 from the foot face), the post's axis level and the rest of the post out past the jaws' side edge, clear of the vise. Socket 1 up for plug 1 and the sleeve; then the post turned half a turn in the jaws, socket 2 up, for plug 2 and the cure."
 indexing = "none"
@@ -931,7 +921,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If a piece binds: break the socket's or bore's edge and the piece's end corner with the file, clean both, and Op 510 again. Still binding: mike the piece and read its hole again; a piece over the top of its window (`<S1min − .0005>`, `<S2min − .0005>` or `<Cmin − .0005>`, the hole's smallest reading less .0005) is made again from a second bar (a parted piece has nothing left to grip while its Ø is turned): a plug by Setup 8 from Op 360, the sleeve as in Op 470."
+instruction = "If a piece binds: break the socket's or bore's edge and the piece's end corner with the file, clean both, and Op 510 again. Still binding: mike the piece and read its hole again. A piece over the top of its window (the hole's smallest reading less .0005) is made again from a second bar, a parted piece having nothing left to grip: the sleeve as in Op 470; a plug by Ops 360–370, then Op 380 to its own socket's readings, parted as Op 400, its pip filed and its length miked and written as its P (Op 420); then Op 510 again."
 
 [[setups.operations]]
 instruction = "Degrease the sleeve, both plugs, the cross-bore and both sockets with the cleaner-degreaser on a clean rag; let them dry; touch the bonded faces no more. Plug 1, socket 1 up: a thin ring of LOCTITE 638 round its side near the chamfered end; push it in chamfered end first with a quarter turn, slowly (the air gets out), onto the floor; hold it there a minute. At once read its end with the calipers' depth rod resting on the body's crown beside the plug, along the body. Wipe off what squeezed out."
@@ -939,7 +929,7 @@ inspection = "The plug's end `<H1 + P1 − Db/2>` past the body's crown, within 
 gauge_checks = [{ gauge = "calipers", band_mm = [1.397, 1.651] }]
 
 [[setups.operations]]
-instruction = "A plug standing high: press it down by hand at once and read again; still high: pull it out by its proud end with the chain-nose pliers before the compound sets (the socket is blind), clean both faces with the degreaser and bond it again."
+instruction = "A plug standing high: press it down by hand at once and read again. Still high, before the compound sets: the post out of the vise, the socket down over a clean rag, the magnet on the plug's proud end to draw it out of its blind socket; clean both faces with the degreaser and bond it again. It will not come out: let it cure; the post is scrap (Op 590)."
 
 [[setups.operations]]
 instruction = "The sleeve, socket 1 still up: mark one end N; the other end is S. A thin coat of LOCTITE 638 round its side over the 1.7 from the N end (the length that sits in the cross-bore), none on the ends. Slide it down into the cross-bore from above, S end first, with a quarter turn, until the N end stands {{process.sleeve_proud_aim_in:.2dot}} past the head's rim line, read with the calipers' depth rod from the sleeve's end to the head's O.D. beside it (between the sleeve and the top face). Wipe off what squeezed out, and leave it 15 min."
@@ -960,7 +950,7 @@ inspection = "No piece turns or slides (note 4); the N end still {{process.sleev
 gauge_checks = [{ gauge = "calipers", band_mm = [0.3048, 1.1684] }]
 
 [[setups.operations]]
-instruction = "A piece that turns or slides: gloves on, the heat gun on that piece's exposed end and the body round it until the compound lets go (about 250 °C, the 638 then breaks): the sleeve pushed out through the cross-bore by its end, a plug pulled out of its blind socket by its proud end with the chain-nose pliers. Gun off and unplugged, all cooled to room temperature; scrape the old compound off the piece and the hole with the deburring tool, degrease both, and bond it again as above."
+instruction = "A piece that turns or slides, or the N end out of its window: the post is scrap; start again from Setup 2, the new pieces from a second small bar. Heating it free would soften the other two bonds through the iron, so no piece is taken out and bonded again."
 
 [[setups]]
 machine_kind = "other"
