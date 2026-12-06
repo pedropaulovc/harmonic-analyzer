@@ -205,7 +205,7 @@ def test_op_410_checks_the_j2_chamfers_the_corner_checks_charge() -> None:
     import fr_top_frame_corners as corners
 
     prep = next(
-        setup for setup in PLAN["setups"] if setup.get("diagram", {}).get("file") == "diagrams/prep.svg"
+        setup for setup in PLAN["setups"] if setup.get("diagram", {}).get("file") == "diagrams/prep-file.svg"
     )
     chamfers = prep["operations"][0]
     least = sorted(check["band_mm"][0] for check in chamfers["gauge_checks"])
