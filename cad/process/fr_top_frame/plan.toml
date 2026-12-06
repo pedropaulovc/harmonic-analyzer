@@ -397,10 +397,6 @@ id = "rule"
 name = "48 in steel rule"
 ref = "steel-rule-48"
 [[tools]]
-id = "square"
-name = "12 in combination square"
-ref = "combination-square-starrett-c11h-12"
-[[tools]]
 id = "straightedge"
 name = "Straightedge, 24 in, hardened steel, ground, .001 in (iGaging 36-024-KS)"
 ref = "straightedge-24"
