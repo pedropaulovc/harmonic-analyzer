@@ -1120,7 +1120,7 @@ gauge_checks = "other"
 # .015 of the place Ops 560/580 probe to .025, .010 left for welding.
 [[setups.operations]]
 speed_kind = "other"
-tool = "square"
+tool = "calipers"
 drilling = "none"
 sizing = "other"
 instruction = "Lay out tops down on four 1-2-3 blocks as the picture: R1 FRONT toward you, both rails' arrows (Setup 5) left; EAST left, its set boss outward, its hub toward R2; WEST right; CB's tongues in the slots; magnets at the corners. Each boss seated in both its copes, its bottom {{process.fitup_boss_bottom_mm:in.4dot}} above the nearest rail's underside (caliper depth rod), its top {{process.fitup_boss_above_mm:in.3dot}} past the rail tops; log its B number's corner. CB centred in its slots (feelers)."
@@ -1138,7 +1138,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }]
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "heat-gloves"
+tool = "grinder"
 drilling = "none"
 sizing = "other"
 instruction = "Let the frame cool in still air on the table to hand warm; no water. Chip and wire-brush the spatter; grind the beads on the rail tops and undersides to within 1/32 of the faces."
@@ -1521,7 +1521,7 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 # Outboard of the edge the ball stays above a full R.040 floor fillet. The
 # edge is broken only at Op 970.
 [[setups.operations]]
-instruction = "Console `M6 T99`, the 3D probe: in each rear socket, ball .90 below the boss top (below the recess), four touches, its centre's DRO X and Y, written in the logbook as rear WEST and rear EAST (MHA-FR-01 bores its sockets to them); the recess's diameter the same way, ball .30 below the boss top; on the west (+X) boss, ball .10 below its top, touch the keeper step toward −Y. Each recess's depth: ball down on the boss top, DRO Z; then at the socket's centre X+.4650, down onto the socket's edge, DRO Z."
+instruction = "Console `M6 T99`, the 3D probe: in each rear socket, ball .90 below the boss top (below the recess), four touches, its centre's DRO X and Y, written in the logbook by hole-table tag, A3 (WEST) and A1 (EAST): MHA-FR-01 bores its sockets to them; the recess's diameter the same way, ball .30 below the boss top; on the west (+X) boss, ball .10 below its top, touch the keeper step toward −Y. Each recess's depth: ball down on the boss top, DRO Z; then at the socket's centre X+.4650, down onto the socket's edge, DRO Z."
 inspection = "Each socket's centre within .005 of DRO X ±{{process.socket_x_in:.4dot}}, Y −{{process.socket_y_in:.4dot}} (root of the squared differences added): the drawing's ⌖Ø.010. Recess Ø{{cad.cap_recesses_dia_min_in:.3dot}}–{{cad.cap_recesses_dia_max_in:.3dot}} (DRO difference + .1098), {{cad.cap_recesses_depth_min_in:.3dot}}–{{cad.cap_recesses_depth_max_in:.3dot}} deep (the two Z apart less .0121). Out: stop, note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [196.8754, 197.1294] },
@@ -1602,7 +1602,7 @@ inspection = "The .060 pin gauge passes through from the ream into the top face.
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 
 [[setups.operations]]
-instruction = "Console `M6 T99`, the 3D probe: the front sockets, recesses and west keeper step as the rear's, the step touched toward +Y; the front sockets' centres written in the logbook as front WEST and front EAST. Probe out: the grip, boss tops and tubes as the Check says."
+instruction = "Console `M6 T99`, the 3D probe: the front sockets, recesses and west keeper step as the rear's, the step touched toward +Y; the front sockets' centres written in the logbook as A4 (WEST) and A2 (EAST). Probe out: the grip, boss tops and tubes as the Check says."
 inspection = "As Ops 780 and 790's, front DRO Y {{process.socket_y_in:.4dot}}. Grip {{cad.underside_grip_min_in:.3dot}}–{{cad.underside_grip_max_in:.3dot}} top to A beside each ream (calipers, from the crossbar's side); each boss top {{cad.boss_tops_above_top_min_in:.3dot}}–{{cad.boss_tops_above_top_max_in:.3dot}} above the top (caliper depth rod), logged by its B number; a tube (MHA-FR-03) slides into each socket, no rock. Out: stop, note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [196.9262, 197.0786] },
