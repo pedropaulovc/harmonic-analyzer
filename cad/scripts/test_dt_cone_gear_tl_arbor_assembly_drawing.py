@@ -162,7 +162,11 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
         "MOVE THE INDICATOR .250 DOWN THE FLAT BY Z ONLY",
         f"CHECK: THE INDICATOR READS ZERO WITHIN "
         f"{arbor.inch_text(spec.FLAT_SWEEP_READING, 4)}",
-        f"IF STEP {spec.CHECK_STEP} FAILS",
+        f"IF STEP {spec.CHECK_STEP} PASSES, GO TO STEP {spec.MOUNT_STEP}.",
+        "SLACKEN THE DIVIDING HEAD'S 3-JAW CHUCK.",
+        f"TURN ITEM {a} IN ITS JAWS TO HALF THE STEP {spec.CHECK_STEP} READING.",
+        "TIGHTEN THE DIVIDING HEAD'S 3-JAW CHUCK.",
+        f"UNLOCK THE DIVIDING HEAD'S SPINDLE AND REPEAT FROM STEP {spec.GRIP_STEP}.",
         "SLIDE THE BLANK ONTO",
         "COLLAR (SETUP TABLE)",
         f"TIGHTEN ITEM {n} AGAINST THE COLLAR TO {spec.NUT_TORQUE_IN_LB} IN-LB, DRY",
@@ -189,14 +193,18 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
     # The step numbers the steps cite are the zeroing and the two checks.
     assert "ZERO A TEST INDICATOR" in flat[spec.ZERO_STEP - 1]
     assert flat[spec.CHECK_STEP - 1].startswith(f"{spec.CHECK_STEP}. CHECK:")
-    assert flat[spec.CHECK_STEP].endswith(
+    assert flat[spec.CHECK_STEP] == (
+        f"{spec.CHECK_STEP + 1}. IF STEP {spec.CHECK_STEP} PASSES, GO TO STEP "
+        f"{spec.MOUNT_STEP}."
+    )
+    assert flat[spec.MOUNT_STEP - 2].endswith(
         f"UNLOCK THE DIVIDING HEAD'S SPINDLE AND REPEAT FROM STEP {spec.GRIP_STEP}."
     )
     assert flat[spec.GRIP_STEP - 1].startswith(f"{spec.GRIP_STEP}. GRIP ITEM")
     # #4148: the level is set in the chuck's jaws, never by the dividing head,
     # whose index pin stays in a hole for the first index to start from; the
     # spindle is locked from the whole-hole turn until the blank is on.
-    assert "IN ITS JAWS" in flat[spec.CHECK_STEP]
+    assert "IN ITS JAWS" in flat[spec.CHECK_STEP + 2]
     assert "BY WHOLE HOLES" in flat[spec.LOCK_STEP - 2]
     assert f"{spec.RECHECK_STEP}. FOR AN {spec.CONE_NUMBER} BLANK, CHECK:" in (
         flat[spec.RECHECK_STEP - 1]
@@ -285,11 +293,16 @@ def _run_clock_steps(start_error_deg: float, nut_slip_deg: float = 0.0) -> tuple
             sweeps += 1
         elif step.startswith("CHECK: THE INDICATOR READS ZERO"):
             passed = abs(reading) <= spec.FLAT_SWEEP_READING
-        elif step.startswith(f"IF STEP {spec.CHECK_STEP} FAILS") and not passed:
-            # The jaws are slackened with the spindle locked; the remedy
-            # unlocks it and goes back to the grip.
+        elif step == f"IF STEP {spec.CHECK_STEP} PASSES, GO TO STEP {spec.MOUNT_STEP}.":
+            if passed:
+                index = spec.MOUNT_STEP - 1
+        elif step == "SLACKEN THE DIVIDING HEAD'S 3-JAW CHUCK.":
+            # The jaws are slackened with the spindle locked.
+            assert locked
+        elif step.startswith(f"TURN ITEM {a} IN ITS JAWS"):
             assert locked
             flat_deg = _turn_until(zero + reading / 2.0, flat_deg, height)
+        elif step.startswith("UNLOCK THE DIVIDING HEAD'S SPINDLE AND REPEAT FROM STEP"):
             locked = False
             index = spec.GRIP_STEP - 1
         elif step.startswith(f"TIGHTEN ITEM {spec.BOM_ITEMS[spec.NUT]}"):

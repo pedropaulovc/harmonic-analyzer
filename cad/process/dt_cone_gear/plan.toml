@@ -41,7 +41,7 @@
 # - Setups 7 and 11 index each gear by the table 'Gears' (no single Index
 #   line serves several gears); Setup 10, one gear, prints its own.
 # - Setup 11, mill, T030-T120 on the keyed arbor kit MHA-DT-03-TL-05 by its
-#   sheet's steps 10-13 once, then 14-30 for each blank (its setup table:
+#   sheet's steps 10-13 once, then 14-34 for each blank (its setup table:
 #   collar, first index), the tail centre in.
 # - Setup 11's clock (#4148): levelling item 1's flat by turning the head
 #   with the plunger out leaves the plunger between holes of the blank's
@@ -52,13 +52,13 @@
 #   hole: Op 650 turns the head by whole holes until the flat faces the
 #   cutter, takes the worm's backlash up the indexing way and locks the
 #   spindle, then levels the flat by turning item 1 in the slackened jaws
-#   with the spindle still locked (kit step 20's turn), then unlocks for the
+#   with the spindle still locked (kit steps 21-24's turn), then unlocks for the
 #   runout, S and the flat read again after. The
 #   first index and every tooth are then counted from that hole, the crank
 #   always clockwise facing the plate. The stack keeps its terms: the flat's
 #   .0003 over .250 (kit step 19) and the first index's pin and hole error.
 #   Option A of the owner question 2026-12-06 (recommended; the kit sheet
-#   TL-05's steps 14, 15 and 20 are reworded to match: the lock before the
+#   TL-05's steps 14-15 and 20-24 are reworded to match: the lock before the
 #   flat is read, the jaw turn's repeat from the grip, step 10).
 # - Setup 12, bench: burrs off the tooth ends.
 # Cutter order (#3941): #8 T012, #6 T018, #5 T024, #4 T030, #3 T036-T054,
@@ -104,7 +104,7 @@
 # - Every cutter move to or from the block, or onto the work, starts with Z
 #   up until the stub arbor's nut stands over the work (and the tailstock) and
 #   comes down beside the blank with the rim clear of it.
-# - The kit's flat (sheet TL-05 steps 17-18, 26-28)
+# - The kit's flat (sheet TL-05 steps 17-18, 30-32)
 #   is read by the lever indicator on its base on the mill's head, where the
 #   sheet says in the spindle: it moves by Z the same way, and the stub
 #   arbor stays in its collet, so Z0 holds for the range's later blanks.
@@ -1340,7 +1340,7 @@ uses = ["kit", "dti", "probe", "blocks-123", "feelers", "torque-driver", "socket
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table's left end, its tailstock; the 48DP cutter on the 7/8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the dividing head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces, by the kit sheet MHA-DT-03-TL-05's steps 10–13. Each blank by its steps 14–30: on the key to the shoulder, its collar (table 'Gears'), the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb dry, the tail centre in the arbor's end. Indexing: each blank's own plate and circle, by the table 'Gears'. The dividing head's spindle locked for every cut."
+holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the dividing head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces, by the kit sheet MHA-DT-03-TL-05's steps 10–13. Each blank by its steps 14–34: on the key to the shoulder, its collar (table 'Gears'), the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb dry, the tail centre in the arbor's end. Indexing: each blank's own plate and circle, by the table 'Gears'. The dividing head's spindle locked for every cut."
 datum = "Program dt-cone-gear-03-keyed (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 630). `G54`: X0 the blank's parted face, +X away from the dividing head (Op 620); Z0 the cutter's central plane on the arbor's axis, touched on the 1-2-3 block at each cutter range (Op 690); Y0 the tooth tip {{process.first_run_shallow_in:.3dot}} short of each blank's outside (Op 710)."
 diagram = { file = "diagrams/teeth-keyed.svg", alt = "dt-cone-gear-03-keyed, to scale, from above: the keyed arbor between the dividing head's 3-jaw and the tail centre, T120 on it with the Ø1.75 collar and nut; the #2 cutter on the operator's side, its centre .05 behind the blank's first face, the Y entry into the blank's corner and the +X feed arrowed." }
 envelope = { x_span_mm = 80.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", 33.0], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.stub_arbor_out_mm}}", shortest_tool_mm = "{{process.stub_arbor_out_mm}}" }
@@ -1399,7 +1399,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "If step 19 fails: step 20 in the jaws, the spindle locked. Slacken the chuck a little with its key; turn the arbor TL-03 by hand until the indicator reads half its step-19 reading; tighten. Unlock; Op 610's runout and S again (40 crank turns clockwise back to the plunger's hole). S outside {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}}: set as Op 610; S changed: `G10 L20 P1 X<the DRO X − (the new S − the old S)>`. Then Op 650's backlash and lock; Op 660."
+instruction = "If step 19 fails: steps 21–24 in the jaws, the spindle locked. Slacken the chuck a little with its key; turn the arbor TL-03 by hand until the indicator reads half its step-19 reading; tighten. Unlock; Op 610's runout and S again (40 crank turns clockwise back to the plunger's hole). S outside {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}}: set as Op 610; S changed: `G10 L20 P1 X<the DRO X − (the new S − the old S)>`. Then Op 650's backlash and lock; Op 660."
 diagram = { file = "diagrams/level-keyed.svg", alt = "Looking −X from the tailstock: the keyed arbor in the BS-0's 3-jaw, its witness flat upright facing the cutter, the lever indicator on the mill head against the flat; the arbor turned a little in the slackened jaws, the plunger left in its hole." }
 inspection = "Neck and pilot {{process.arbor_tir_in:.4dot}} ({{process.arbor_tir_mm:.3f}} mm) total or less; the flat zero within .0003 (0.008 mm)."
 gauge_checks = [{ gauge = "dti", band_mm = [0, 0.00762] }]
@@ -1409,8 +1409,8 @@ speed_kind = "other"
 tool = "torque-driver"
 drilling = "none"
 sizing = "other"
-instruction = "Kit sheet steps 21–28 for the blank (its tag, the table 'Gears'), the stylus first jogged .10 clear by −Y: the blank on over the key, first face (the dab) to the shoulder; its collar; the nut {{process.nut_torque_in_lb:g}} in-lb dry (torque driver, 7/16 socket); the tail centre in, light contact; steps 25–28's checks, the flat swept as Op 660. Then the arm swung up clear, the base on its mark: the cuts bring the mill head down past the flat."
-inspection = "The blank firm by hand; the flat zero within .0003 (0.008 mm) again (step 27). Blank loose: steps 24 back to 21 undone, faces, seat and key wiped, mounted again. Flat off: step 28 (the blank off, the spindle still locked), then Ops 660–670 again."
+instruction = "Kit sheet steps 25–32 for the blank (its tag, the table 'Gears'), the stylus first jogged .10 clear by −Y: the blank on over the key, first face (the dab) to the shoulder; its collar; the nut {{process.nut_torque_in_lb:g}} in-lb dry (torque driver, 7/16 socket); the tail centre in, light contact; steps 29–32's checks, the flat swept as Op 660. Then the arm swung up clear, the base on its mark: the cuts bring the mill head down past the flat."
+inspection = "The blank firm by hand; the flat zero within .0003 (0.008 mm) again (step 31). Blank loose: steps 28 back to 25 undone, faces, seat and key wiped, mounted again. Flat off: step 32 (the blank off, the spindle still locked), then Ops 660–670 again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1422,7 +1422,7 @@ instruction = "Z0 on the block. Z up until the stub arbor's nut stands over the 
 diagram = { file = "diagrams/zero-keyed.svg", alt = "To scale, from the right at the block: the 1-2-3 block under the axis's line past the tailstock, the range's cutter with a tooth on the .002 feeler blade on its top, the spacers and nut beside it; A from the block's top to the axis; the central plane w/2 + .002 over the block's top." }
 
 [[setups.operations]]
-instruction = "Kit sheet steps 29–30: the sector arms' first arm against the plunger; unlock the dividing head's spindle; turn the crank clockwise by the blank's first index (table 'Gears': half a tooth), counted in holes of the blank's circle from the hole the plunger sits in since Op 650; lock."
+instruction = "Kit sheet steps 33–34: the sector arms' first arm against the plunger; unlock the dividing head's spindle; turn the crank clockwise by the blank's first index (table 'Gears': half a tooth), counted in holes of the blank's circle from the hole the plunger sits in since Op 650; lock."
 
 [[setups.operations]]
 speed_kind = "other"
