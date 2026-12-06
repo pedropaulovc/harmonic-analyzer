@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 5 px/mm. The strip lying N down on the 1 in + 1/2 in stacks (38.1), its 2-1/4 length across the jaws (285.8 px), SEAT on the fixed jaw; the jaws' tops lying_grip_mm 6.845 above the stacks. Z0 the stacks' top. The 1/2 in end mill (63.5 px; 28.45 out = 142 px) on dt-cone-tip-block-01-depth's first level, Z12.226, on the pass wholly over the strip at Y-28.961 (L39), running X29.972 to X-8.890: -X, into the page (away from you). The first level cuts air on a bar under 12.226. -->
+  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 5 px/mm. The strip lying N down on the 1-1/2 in parallels (38.1), its 2-1/4 length across the jaws (285.8 px), SEAT on the fixed jaw; the jaws' tops lying_grip_mm 6.845 above the parallels. Z0 the parallels' top. The 1/2 in end mill (63.5 px; 28.45 out = 142 px) on dt-cone-tip-block-01-depth's first level, Z12.226, on the pass wholly over the strip at Y-28.961 (L39), running X29.972 to X-8.890: -X, into the page (away from you). The first level cuts air on a bar under 12.226. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 2 (dt-cone-tip-block-01-depth, T1): face the face up to the depth, N down on 1 + 1/2 in stacks (5 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 2 (dt-cone-tip-block-01-depth, T1): face the face up to the depth, N down on the 1-1/2 in parallels (5 px/mm)</text>
   <rect class="fixture-vise" x="164.25" y="406" width="425.75" height="14"/>
   <rect class="clamp" x="184.25" y="181.27" width="50" height="224.73"/>
   <rect class="clamp" x="520" y="181.27" width="50" height="224.73"/>
-  <rect class="fixture-support" x="234.25" y="279" width="15.88" height="127"/>
-  <rect class="fixture-support" x="504.12" y="279" width="15.88" height="127"/>
-  <rect class="fixture-support" x="234.25" y="215.5" width="15.88" height="63.5"/>
-  <rect class="fixture-support" x="504.12" y="215.5" width="15.88" height="63.5"/>
+  <rect class="fixture-support" x="234.25" y="215.5" width="15.88" height="190.5"/>
+  <rect class="fixture-support" x="504.12" y="215.5" width="15.88" height="190.5"/>
   <text class="label-on-clamp" x="209.25" y="396" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="545" y="396" text-anchor="middle">fixed</text>
   <rect class="part-kept" x="234.25" y="159.62" width="285.75" height="55.88"/>
@@ -18,14 +16,14 @@
   <line class="leader" x1="318.19" y1="119.37" x2="328.19" y2="129.37"/>
   <line class="leader" x1="318.19" y1="129.37" x2="328.19" y2="119.37"/>
   <line class="datum" x1="572" y1="215.5" x2="592" y2="215.5"/>
-  <text class="datum-label" x="596" y="219.5">Z0 the stacks' top (N)</text>
+  <text class="datum-label" x="596" y="219.5">Z0 the parallels' top (N)</text>
   <text class="label" x="20" y="60">1/2 in end mill, first level Z.4813, the pass at</text>
   <text class="label" x="20" y="76">Y-1.1402 running −X (into the page);</text>
   <text class="label" x="20" y="92">levels to Z{{process.depth_target_mm:in.4dot}}: this face becomes S</text>
   <line class="leader" x1="250" y1="92" x2="345.19" y2="124.37"/>
   <circle class="leader-dot" cx="345.19" cy="124.37" r="2"/>
-  <text class="label" x="20" y="380">1 in + 1/2 in parallels</text>
-  <text class="label" x="20" y="396">stacked (1.5 in)</text>
+  <text class="label" x="20" y="380">1-1/2 in parallels</text>
+  <text class="label" x="20" y="396">of the 6 in set</text>
   <line class="leader" x1="130" y1="376" x2="242.25" y2="310.5"/>
   <circle class="leader-dot" cx="242.25" cy="310.5" r="2"/>
   <text class="label" x="600" y="130">SEAT edge</text>

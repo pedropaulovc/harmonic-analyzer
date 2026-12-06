@@ -149,6 +149,9 @@ RUNOUT_TOL_MM = 0.0005
 # ruling 2026-11-28): no cut station more than about 1 in past the work's
 # jaws, parallels, blocks or clamp points with nothing under or on it.
 RIGID_REACH_MAX_MM = IN
+# The 6 in set's pair heights, 1/2 to 1-5/8 in by 1/8 (shop-equipment
+# fixtures.parallels-lms-1232): Setup 2 faces the plate on one of them.
+LMS_1232_HEIGHTS_MM = tuple(n * IN / 8 for n in range(4, 14))
 # Machinery's Handbook milling power for the saw's passes, the figures
 # prechips' milling screen takes for milling_material steel_1018: unit power
 # (hp per in³/min, plain carbon steel 160-180 HB), the feed factor at .001
@@ -661,20 +664,23 @@ def context(
         raise ValueError(
             "the support plate's ends stand more than 1 in past the edge blocks"
         )
-    # Setup 2 faces the plate alone on the 1 in pair stacked on the 1/2 in
-    # pair (#3732, D58): the jaws grip it at least the shop's minimum and its
+    # Setup 2 faces the plate alone on the 6 in set's 1-1/2 in pair (#3732,
+    # D58; owner ruling Q-T4): the jaws grip it at least the shop's minimum and its
     # faced top stands the jaw-clearance floor over them, so the cutter runs
     # off both long edges and leaves no proud strip along the jaws.
-    stack = p["facing_stack_mm"]
-    _agree(plan, "facing_stack_mm", p["parallel_height_mm"] + 0.5 * IN)
-    if p["vise_jaw_height_mm"] - stack < shop["limits"]["vise_grip_min_mm"]:
+    riser = p["facing_riser_height_mm"]
+    if not any(
+        math.isclose(riser, h, abs_tol=PLAN_TOL_MM) for h in LMS_1232_HEIGHTS_MM
+    ):
+        raise ValueError("process.facing_riser_height_mm is no pair of the 6 in set")
+    if p["vise_jaw_height_mm"] - riser < shop["limits"]["vise_grip_min_mm"]:
         raise ValueError(
-            "the jaws grip the support plate on its stack less than the shop's minimum"
+            "the jaws grip the support plate on its parallels less than the shop's minimum"
         )
-    faced_top = stack + p["support_plate_thickness_mm"] - p["support_plate_face_mm"]
+    faced_top = riser + p["support_plate_thickness_mm"] - p["support_plate_face_mm"]
     if faced_top - p["vise_jaw_height_mm"] < cam_nc.jaw_clearance_min_mm():
         raise ValueError(
-            "the support plate's faced top does not stand clear over the jaws on its stack"
+            "the support plate's faced top does not stand clear over the jaws on its parallels"
         )
     jaw_w = p["vise_jaw_width_mm"]
     jaw_x0 = p["jaw_start_mm"]

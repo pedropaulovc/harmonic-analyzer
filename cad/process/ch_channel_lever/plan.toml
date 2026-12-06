@@ -475,6 +475,7 @@ inspection = "3.940–3.960 (the calipers across the plate, at both ends and the
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.spoil_plate_width_min_mm}}", "{{process.spoil_plate_width_max_mm}}"] }]
 
 [[setups.operations]]
+# 4 in stacks, not the 1232 pair: T and the faced thickness are read with the calipers under the plate's ends, 1 in past the 4 in parallels.
 instruction = "Every lot: take the blocks and the 1/2 and 9/16 in pairs out. Stack the set's 1 in pair on its 1/2 in pair, one stack against each jaw, centred along the jaws. Lay the plate flat on them, centred (its ends about 1 in past the stacks), milled edge toward the moving jaw, LEFT end to the left. Tap it down while closing the vise on the plate alone: its top stands about .36 above the jaws."
 
 [[setups.operations]]

@@ -542,7 +542,7 @@ def test_every_jaw_keep_out_keeps_the_shops_jaw_floor(context) -> None:
 
 def test_the_fixtures_stand_where_the_narrowest_thinnest_bar_puts_them(context) -> None:
     # Nearest the cutters: the moving jaw closes in to the narrowest bar, and
-    # under face B's zero the stacks' top rises to the thinnest.
+    # under face B's zero the parallels' top rises to the thinnest.
     p = PLAN["parameters"]
     grip = p["lying_grip_mm"]
     moving = RECIPE._r(p["half_width_mm"] - p["bar_width_min_mm"])
@@ -551,10 +551,10 @@ def test_the_fixtures_stand_where_the_narrowest_thinnest_bar_puts_them(context) 
             continue
         boxes = {box["name"]: box for box in kwargs["boxes"]}
         assert boxes["moving jaw"]["y"][1] == moving
-        assert boxes["moving-jaw stack"]["y"][0] == moving
-        stacks = -p["bar_thickness_min_mm"] if "-top-" in program else 0.0
-        assert boxes["moving-jaw stack"]["z_top"] == RECIPE._r(stacks)
-        assert boxes["fixed jaw"]["z_top"] == RECIPE._r(stacks + grip)
+        assert boxes["moving-jaw parallel"]["y"][0] == moving
+        tops = -p["bar_thickness_min_mm"] if "-top-" in program else 0.0
+        assert boxes["moving-jaw parallel"]["z_top"] == RECIPE._r(tops)
+        assert boxes["fixed jaw"]["z_top"] == RECIPE._r(tops + grip)
 
 
 @pytest.mark.parametrize("side", ["top", "crown"])
@@ -696,7 +696,7 @@ def test_the_tip_face_beside_the_tab_is_cut_but_for_the_small_corner(
         ("cutter_dia_mm", 6.0, "cutter_dia_mm"),
         ("apex_below_axis_mm", 7.0, "apex_below_axis_mm"),
         ("bar_thickness_min_mm", 12.3, "apex"),
-        # Clear of the moving jaw's stack on the widest bar, not the narrowest.
+        # Clear of the moving jaw's parallel on the widest bar, not the narrowest.
         ("ref_hole_x_mm", 21.8, "ref_hole_x_mm"),
         ("rough_woc_mm", 5.1435, "rough_woc_mm"),
         ("tip_tab_step_mm", 0.433, "tip_tab_step_mm"),

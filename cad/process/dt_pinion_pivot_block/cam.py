@@ -104,9 +104,12 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' lengths: on edge and upright the 4 in set's pairs, lying the 6 in
+# set's 1-1/2 in pair (shop-equipment fixtures.parallels-lms-6745 and
+# fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 4 * IN
+LYING_PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 FACE_CUTS = ("bottom face", "height", "east end", "width", "front face")
@@ -535,7 +538,7 @@ def context(
     _agree(plan, "ream_r_plane_mm", depth + SAFE_MM)
     _agree(plan, "ream_clear_mm", depth + CLEAR_MM)
 
-    # Vise: on edge and lying on the 1 in parallels and the 1-1/2 in stacks,
+    # Vise: on edge and lying on the 1 in and the 1-1/2 in parallels,
     # upright on the 1/2 in parallels.
     edge_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
     upright_grip = p["vise_jaw_height_mm"] - p["short_parallel_height_mm"]
@@ -818,10 +821,12 @@ def context(
         ]
 
     def parallels(
-        x: tuple[float, float], moving: tuple[float, float]
+        x: tuple[float, float],
+        moving: tuple[float, float],
+        length: float = PARALLEL_LENGTH_MM,
     ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
-        span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
+        span = (mid - length / 2, mid + length / 2)
         return [
             _box("moving-jaw parallel", span, (moving[0], moving[1] + t), 0.0),
             _box("fixed-jaw parallel", span, (-t, 0.0), 0.0),
@@ -839,7 +844,9 @@ def context(
         "front_face": jaws(lying_grip, (0.0, height), (-width, -width)),
     }
     hold_keep = keep["top_face"] + parallels((0.0, t_max), (-w_max, -w_min))
-    bore_keep = keep["front_face"] + parallels((0.0, height), (-width, -width))
+    bore_keep = keep["front_face"] + parallels(
+        (0.0, height), (-width, -width), LYING_PARALLEL_LENGTH_MM
+    )
 
     tn = numbers
     expect: list[list[Any]] = []

@@ -86,9 +86,10 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped O.D.; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# length of dt-pinion-cam-01-bore's 1-3/8 in parallels (6 in, shop-equipment
+# fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 
@@ -308,14 +309,14 @@ def context(
         if not math.isclose(_cut(plan, name, "cutter_dia_mm"), dia, abs_tol=1e-6):
             raise ValueError(f"'{name}' cutter_dia_mm is not its tool's Ø{dia}")
 
-    # dt-pinion-cam-01-bore: the disc on its front face on the stacked parallels; Z0 the rear
+    # dt-pinion-cam-01-bore: the disc on its front face on the 1-3/8 in parallels; Z0 the rear
     # face. The jaws grip the O.D. from the parallels' tops up to the jaw tops
-    # or the rear face, whichever is lower: the stacks are short enough that
+    # or the rear face, whichever is lower: the parallels are short enough that
     # the whole length is in the jaws.
     span = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     if span < length:
         raise ValueError(
-            f"the jaws grip {span:g} mm of the {length:g} mm cam: the stacks are "
+            f"the jaws grip {span:g} mm of the {length:g} mm cam: the parallels are "
             "too tall for a full-length grip"
         )
     _agree(plan, "bore_grip_mm", length)
@@ -342,7 +343,7 @@ def context(
         raise ValueError(
             "the reamer's full diameter does not reach face F (cnc.ream-full-diameter)"
         )
-    # The reamer's flat end runs out into the gap between the stacks.
+    # The reamer's flat end runs out into the gap between the parallels.
     cam_nc.ream_end_face_clear(
         "reamer", ream_tip, -(length + p["drill_past_mm"]), -length, -math.inf
     )
@@ -560,7 +561,7 @@ def context(
     }
 
     # Keep-outs. dt-pinion-cam-01-bore: the jaws on the O.D. at ±radius along Y, their tops
-    # bore_jaw_top above Z0, across the jaws' width; the stacked parallels
+    # bore_jaw_top above Z0, across the jaws' width; the 1-3/8 in parallels
     # under the disc against each jaw, their tops at the front face.
     jaw_x = (-p["vise_jaw_width_mm"] / 2, p["vise_jaw_width_mm"] / 2)
     par_x = (-PARALLEL_LENGTH_MM / 2, PARALLEL_LENGTH_MM / 2)

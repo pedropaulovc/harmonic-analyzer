@@ -24,17 +24,17 @@
 #   2 x mu x F x R, 46 in-lbf at a light 500 lbf snug, safety factor 1.75
 #   drilling and 1.17 at a 1.5x break-through peak; at 1,450 lbf 133 in-lbf,
 #   5.1 and 3.4. Slip down: jaw friction alone 0.49-1.42 of the thrust, so
-#   the stacks carry it and the cam must sit on both. Tilt: unseated, the
+#   the parallels carry it and the cam must sit on both. Tilt: unseated, the
 #   thrust's .079 offset (25.7 in-lbf) beats the .27 in grip's rocking
 #   friction (mu x F x L / 2, 10.8 in-lbf at 500 lbf); seated, the thrust
-#   point lies inside the stacks' footprint and holds 52 in-lbf against an
+#   point lies inside the parallels' footprint and holds 52 in-lbf against an
 #   11.6 in-lbf side push (10 % of thrust at the cam's top). A V-block does
 #   not beat it: with its own thumb-screw clamp (about 200 lbf) spin falls to
 #   22 in-lbf (0.85); pushed into a 90-degree V by the moving jaw the normal
 #   forces rise only 21 % (2.41F against 2F), and the block's size is not on
-#   record (fixtures.v-blocks). So: stacks low enough that the whole .354 is
+#   record (fixtures.v-blocks). So: parallels low enough that the whole .354 is
 #   in the jaws (rocking friction +31 %, contact stress -13 %), the O.D. and
-#   jaws wiped dry, the vise closed firmly by hand, and both stacks pinned
+#   jaws wiped dry, the vise closed firmly by hand, and both parallels pinned
 #   under the cam before Cycle Start.
 # - Setup 3, PM-30MV, vise: the cam lying, thick side up, oriented by a 1/4
 #   drill shank in the bore and the 3D probe; dt-pinion-cam-02-set-screw spots and drills #50
@@ -116,11 +116,13 @@ blank_z_in = 0.36
 # theoretical Ra = f²/(32 r) = 8 µin, under the O.D.'s 63.
 turn_rpm = 1200
 part_rpm = 400
-# dt-pinion-cam-01-bore: the cam upright on its front face on the 7/8 in and 1/2 in
-# parallels stacked against each jaw (1 3/8 in), so the jaws grip its whole
+# dt-pinion-cam-01-bore: the cam upright on its front face on the 1-3/8 in
+# parallels of the 6 in set, one against each jaw (shop
+# fixtures.parallels-lms-1232, 1/8 in thick), so the jaws grip its whole
 # length and its rear face sits 1.02 mm (.040) below the jaw tops; cam.py
-# refuses stacks that leave any of it above them. Setup 3 lies on the 1 in
-# parallels (parallel_height_mm).
+# refuses parallels that leave any of it above them. Setup 3 lies on the 1 in
+# parallels of the 4 in set (fixtures.parallels-lms-6745,
+# parallel_height_mm).
 parallel_height_mm = 25.4
 riser_height_mm = 34.925
 parallel_thickness_mm = 3.175
@@ -129,10 +131,10 @@ vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
 bore_grip_mm = 9.0
-# The jaw tops above the rear face (Z0): the jaws' 44.945 less the stack and
+# The jaw tops above the rear face (Z0): the jaws' 44.945 less the parallels and
 # the cam. cam.py checks it.
 bore_jaw_top_mm = 1.0203
-# Gap between the two stacks under the cam (O.D. less two parallels): the
+# Gap between the two parallels under the cam (O.D. less two parallels): the
 # drill and reamer run out into it.
 bore_parallel_gap_mm = 8.25
 # Bore: spot Ø.160 with the #2 centre drill (under the C drill, no chamfer
@@ -344,12 +346,12 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat; check with the calipers before loading). Against each jaw a 1/2 in parallel on a 7/8 in, both 1/8 in thick (1 3/8 in stacks). Wipe the O.D. and both jaw faces dry of oil. The cam upright on both stacks, face F DOWN, centred on the jaws, its whole length in them: its rear face sits {{process.bore_jaw_top_mm:in.3dot}} below the jaw tops. Close the vise firmly by hand (a full pull on the handle, no hammer), tapping the cam down onto both stacks as it closes. Under the bore the {{process.bore_parallel_gap_mm:in.3dot}} gap between the stacks: the bore is offset ALONG the jaws, so the drill and reamer run out into that gap. Before Cycle Start: both stacks pinned under the cam (neither slides when pushed with a finger) and the gap clear."
+holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat; check with the calipers before loading). The 1-3/8 in parallels of the 6 in set, one against each jaw. Wipe the O.D. and both jaw faces dry of oil. The cam upright on both parallels, face F DOWN, centred on the jaws, its whole length in them: its rear face sits {{process.bore_jaw_top_mm:in.3dot}} below the jaw tops. Close the vise firmly by hand (a full pull on the handle, no hammer), tapping the cam down onto both parallels as it closes. Under the bore the {{process.bore_parallel_gap_mm:in.3dot}} gap between the parallels: the bore is offset ALONG the jaws, so the drill and reamer run out into that gap. Before Cycle Start: both parallels pinned under the cam (neither slides when pushed with a finger) and the gap clear."
 datum = "Program dt-pinion-cam-01-bore (`cam:dt_pinion_cam`). `G54`: X0 Y0 the O.D. axis, Z0 the rear face; +Y toward the fixed jaw; the bore at X+{{cad.bore_eccentricity_mm:in.4dot}}."
-diagram = { file = "diagrams/bore.svg", alt = "dt-pinion-cam-01-bore T2, to scale: a section from the front, the cam upright on the two 1 3/8 in stacks, face F down, its whole length in the jaws, its rear face up at Z0 {{process.bore_jaw_top_mm:in.3dot}} below the jaw tops; the C drill at X+{{cad.bore_eccentricity_mm:in.4dot}} through it, its point at Z{{process.bore_drill_tip_mm:in.4dot}} in the gap between the stacks. Beside it, from above: the drill at the bore, {{cad.bore_eccentricity_in:.3dot}} along the jaws from the O.D.'s axis." }
+diagram = { file = "diagrams/bore.svg", alt = "dt-pinion-cam-01-bore T2, to scale: a section from the front, the cam upright on the two 1-3/8 in parallels, face F down, its whole length in the jaws, its rear face up at Z0 {{process.bore_jaw_top_mm:in.3dot}} below the jaw tops; the C drill at X+{{cad.bore_eccentricity_mm:in.4dot}} through it, its point at Z{{process.bore_drill_tip_mm:in.4dot}} in the gap between the parallels. Beside it, from above: the drill at the bore, {{cad.bore_eccentricity_in:.3dot}} along the jaws from the O.D.'s axis." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.cam_od_dia_mm}}", along_jaws_mm = "{{cad.cam_od_dia_mm}}", part_height_mm = "{{cad.envelope_z_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = [-72.0369, "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
-beam = { axis = "z", hold = "solid", extent_mm = [0, "{{cad.envelope_z_mm}}"], seat = "gripped full length across the O.D. in the vise jaws, face F on the stacked parallels", seat_mm = [0, "{{cad.envelope_z_mm}}"] }
+beam = { axis = "z", hold = "solid", extent_mm = [0, "{{cad.envelope_z_mm}}"], seat = "gripped full length across the O.D. in the vise jaws, face F on the 1-3/8 in parallels", seat_mm = [0, "{{cad.envelope_z_mm}}"] }
 
 [[setups.operations]]
 instruction = "Start only with the .2510 reamer and an MHA-DT-17 rod (or a length of its 1/4 ground stock) in hand. Mike each cam's O.D. and write it on a tag with the cam."

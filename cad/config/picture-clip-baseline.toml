@@ -21,7 +21,6 @@ findings = [
 
 [plans.dt_cone_tip_block]
 findings = [
-  "LEADER | Across the jaws from the right end, 5 px/mm: the strip lying N down on the 1 in + 1/2 in stacks, gripped on the bar's edges, SEAT at the fixed jaw; the 1/2 in end mill on its first level, on the pass over the strip's middle, running into the page: the face up becomes S. | 1 in + 1/2 in parallels",
   "LEADER | From the front, 2.6 px/mm: the block on edge on the stacks, E down, TOP .75 in past the jaws' right side, the spacer strip on end at the jaws' left end; the slitting saw, horizontal on the stepped arbor, on its first pass .085 into TOP, fed into the page across the block's depth; the arbor's body above the saw and its cap and screw below it, past TOP. | on the vise bed",
 ]
 

@@ -18,7 +18,7 @@ depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): the whole lever is milled out of a
 4.75 in piece sawn off the 1/2 x 2-1/4 in 1018 flat, lying in the vise on
-1-1/2 in parallel stacks and gripped on the bar's cold-finished edges, the
+the 1-1/2 in parallels and gripped on the bar's cold-finished edges, the
 same edge at the fixed jaw in both setups. The rod lies along the bar, its
 axis .20 below the bar's top (the mouth face, kept as bought); the hub's
 axis runs through the bar's thickness. A window round the part is cleared
@@ -1211,8 +1211,8 @@ def context(
     # bar_width_min_mm - half_width_mm from the hub's axis.
     ref_x, ref_y = p["ref_hole_x_mm"], p["ref_hole_y_mm"]
     t_par = p["parallel_thickness_mm"]
-    stack_x = bar_w_min - half_w - t_par
-    if not win_half + d_f / 2 + clear <= ref_x <= stack_x - d_f / 2 - clear:
+    par_x = bar_w_min - half_w - t_par
+    if not win_half + d_f / 2 + clear <= ref_x <= par_x - d_f / 2 - clear:
         raise ValueError(
             "process.ref_hole_x_mm: the reference hole meets the window or a parallel"
         )
@@ -1469,7 +1469,7 @@ def context(
     _agree(plan, "ref_tip_height_mm", bar_t_max + ref_tip)
     _agree(plan, "ref_station_mm", from_end + ref_y)
     # The lowest the ball reaches in the crown setup (its side passes), above
-    # the stacks.
+    # the parallels.
     _agree(plan, "ball_low_z_mm", mouth_z - rb)
 
     probe_r = p["probe_radius_mm"]
@@ -1624,10 +1624,10 @@ def context(
                 )
             )
 
-    # Keep-outs. The jaws along the bar's edges above the stacks, the stacks
+    # Keep-outs. The jaws along the bar's edges above the parallels, the parallels
     # under the edges, each where the narrowest and thinnest bar the
     # programs accept puts it (nearest the cutters: the moving jaw closes
-    # in to it; in Setup 2 the stacks' top rises to it, face B the zero); the
+    # in to it; in Setup 2 the parallels' top rises to it, face B the zero); the
     # tabs between their faces; the hub's wall, the crown in bands and the
     # rod in bands, each shape inside the part over its band (the narrowest
     # section of the band): a flat cutter's point in one is a gouge. The
@@ -1636,13 +1636,13 @@ def context(
     jaw_w = p["vise_jaw_width_mm"]
     grip = p["lying_grip_mm"]
     inset = p["vise_inset_mm"]
-    stack_tops = {"top": -bar_t_min, "crown": 0.0}
+    par_tops = {"top": -bar_t_min, "crown": 0.0}
 
     def fixtures(side: str) -> list[dict[str, Any]]:
         x0 = stocks[side][0][0] + inset
         xs = [_r(x0), _r(x0 + jaw_w)]
         y_fixed, y_moving = half_w, half_w - bar_w_min
-        bottom = stack_tops[side]
+        bottom = par_tops[side]
         return [
             {
                 "name": "fixed jaw",
@@ -1657,13 +1657,13 @@ def context(
                 "z_top": _r(bottom + grip),
             },
             {
-                "name": "fixed-jaw stack",
+                "name": "fixed-jaw parallel",
                 "x": xs,
                 "y": [_r(y_fixed - t_par), _r(y_fixed)],
                 "z_top": _r(bottom),
             },
             {
-                "name": "moving-jaw stack",
+                "name": "moving-jaw parallel",
                 "x": xs,
                 "y": [_r(y_moving), _r(y_moving + t_par)],
                 "z_top": _r(bottom),

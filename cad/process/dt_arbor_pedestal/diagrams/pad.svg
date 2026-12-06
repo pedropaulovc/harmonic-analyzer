@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- 4 px/mm. Across the jaws seen from the RIGHT end: +Y (the fixed jaw) right, +X out of the page; X0, the blank's left side, away from you. The 1 + 1/2 in stacks (pad_riser_height_mm 38.1) 1/8 in thick against each jaw; the jaw tops pad_grip_mm 6.845 above them. The 1/2 x 3/4 in 6061 blank, drawn 1.80 in long (pad_blank_length 1.75-1.85), lying across the jaws on its 3/4 face, 12.7 mm thick, gripped on its sawn ends; its middle faced PAD_RIM_MM 2.0 short of each jaw, drawn at T 4.559 (strap_gap_mm less .001; T is measured on the job). The 1/2 in end mill (50.8 px, 12 % end arc) on dt-arbor-pedestal-07-pad's first level Z 7.511, on its first pass Y -8.350 (the slot by the fixed jaw), running +X toward you; drawn short to a break. -->
+  <!-- 4 px/mm. Across the jaws seen from the RIGHT end: +Y (the fixed jaw) right, +X out of the page; X0, the blank's left side, away from you. The 1-1/2 in parallels of the 6 in set (pad_riser_height_mm 38.1) 1/8 in thick, one against each jaw; the jaw tops pad_grip_mm 6.845 above them. The 1/2 x 3/4 in 6061 blank, drawn 1.80 in long (pad_blank_length 1.75-1.85), lying across the jaws on its 3/4 face, 12.7 mm thick, gripped on its sawn ends; its middle faced PAD_RIM_MM 2.0 short of each jaw, drawn at T 4.559 (strap_gap_mm less .001; T is measured on the job). The 1/2 in end mill (50.8 px, 12 % end arc) on dt-arbor-pedestal-07-pad's first level Z 7.511, on its first pass Y -8.350 (the slot by the fixed jaw), running +X toward you; drawn short to a break. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 7 (dt-arbor-pedestal-07-pad), 4 px/mm: face the pad blank's middle down to T, the measured gap less .001</text>
   <rect class="fixture-vise" x="83.57" y="360" width="332.86" height="14"/>
   <rect class="clamp" x="103.57" y="180.22" width="55" height="179.78"/>
   <rect class="clamp" x="341.43" y="180.22" width="55" height="179.78"/>
-  <rect class="fixture-support" x="158.57" y="258.4" width="12.7" height="101.6"/>
-  <rect class="fixture-support" x="328.73" y="258.4" width="12.7" height="101.6"/>
-  <rect class="fixture-support" x="158.57" y="207.6" width="12.7" height="50.8"/>
-  <rect class="fixture-support" x="328.73" y="207.6" width="12.7" height="50.8"/>
+  <rect class="fixture-support" x="158.57" y="207.6" width="12.7" height="152.4"/>
+  <rect class="fixture-support" x="328.73" y="207.6" width="12.7" height="152.4"/>
   <text class="label-on-clamp" x="131.07" y="330" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="368.93" y="330" text-anchor="middle">fixed</text>
   <rect class="part-arriving" x="158.57" y="156.8" width="182.86" height="50.8"/>
@@ -22,7 +20,7 @@
   <text class="label" x="430" y="198">jaw tops: the ends' lower {{process.pad_grip_mm:in.3dot}} in the jaws</text>
   <line class="leader" x1="426" y1="160" x2="300" y2="189.36"/>
   <circle class="leader-dot" cx="300" cy="189.36" r="2"/>
-  <text class="label" x="430" y="156">the pad's top: Z0, T above the stacks;</text>
+  <text class="label" x="430" y="156">the pad's top: Z0, T above the parallels;</text>
   <text class="label" x="430" y="172">.08 short of each jaw, the ends left</text>
   <text class="label" x="20" y="70">1/2 in end mill, level 1 (Z .2957),</text>
   <text class="label" x="20" y="86">first pass Y -.3287, by the fixed jaw,</text>
@@ -33,10 +31,10 @@
   <line class="leader" x1="120" y1="148" x2="200" y2="196"/>
   <circle class="leader-dot" cx="200" cy="196" r="2"/>
   <circle class="datum" cx="341.43" cy="189.36" r="3.5"/>
-  <text class="datum-label" x="430" y="240">Y0 the fixed jaw; Z0 T above the stacks' top</text>
+  <text class="datum-label" x="430" y="240">Y0 the fixed jaw; Z0 T above the parallels' top</text>
   <line class="leader" x1="426" y1="290" x2="337" y2="300"/>
   <circle class="leader-dot" cx="337" cy="300" r="2"/>
-  <text class="label" x="430" y="294">1 + 1/2 in stacks, 1/8 in thick, at each jaw</text>
+  <text class="label" x="430" y="294">1-1/2 in parallels, 1/8 in thick, at each jaw</text>
   <text class="label" x="430" y="330">Looking along the jaws from the right end:</text>
   <text class="label" x="430" y="346">X0, the blank's left side, away from you.</text>
 </svg>
