@@ -42,6 +42,8 @@ from sh_vn_arbor_set_screw_spec import THREAD as _ARBOR_SET_SCREW_THREAD
 from _sprocket_seat_geometry import DRIVE_PIN_DIA as _SEAT_PIN_DIA
 from _sprocket_seat_geometry import DRIVE_PIN_HOLE_DIA as _SEAT_PIN_HOLE_DIA
 from sh_vn_sprocket_drive_pin_spec import PRESS_DEPTH as _CRANK_SEAT_PIN_DEPTH
+from dt_vn_pinion_cam_set_screw_spec import LENGTH as _CAM_SET_SCREW_LENGTH
+from dt_vn_pinion_cam_set_screw_spec import THREAD as _CAM_SET_SCREW_THREAD
 
 
 # Crank taper pin in its PILOT holes (ch11 p.14): released drawings drill the
@@ -149,5 +151,19 @@ ALLOWED_PAIRS: Mapping[frozenset[str], float] = {
         smooth_annulus_limit_mm3(
             _SEAT_PIN_DIA, _SEAT_PIN_HOLE_DIA, _CRANK_SEAT_PIN_DEPTH
         ),
+    ),
+    # MHA-DT-VN-72's plain #2-56 major in each MHA-DT-23 cam's tap drill (front
+    # cam first, matching suffixes): bounded over its whole length, more than
+    # the tap holds; its point only touches the MHA-DT-17 flat.
+    **numbered_pairs(
+        "dt-vn-pinion-cam-set-screw",
+        range(1, 3),
+        "dt-pinion-cam",
+        smooth_annulus_limit_mm3(
+            THREAD_MAJOR_MM[_CAM_SET_SCREW_THREAD],
+            TAP_DRILL_MM[_CAM_SET_SCREW_THREAD],
+            _CAM_SET_SCREW_LENGTH,
+        ),
+        second_number=None,
     ),
 }

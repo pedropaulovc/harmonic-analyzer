@@ -810,6 +810,7 @@ BOM_PART_NUMBERS = {
     "dt-pinion-spring": "MHA-DT-24",
     "dt-pinion-cam-pin": "MHA-DT-25",
     "dt-pinion-cam": "MHA-DT-23",
+    "dt-vn-pinion-cam-set-screw": "MHA-DT-VN-72",
     "dt-pinion-lever": "MHA-DT-16",
     "dt-pinion-lever-pin": "MHA-DT-30",
     "dt-pinion-handle": "MHA-DT-15",
@@ -869,7 +870,8 @@ BOM_DESCRIPTIONS = {
     "dt-pinion-lift-rod": "PINION LIFT ROD",
     "dt-pinion-spring": "PINION SPRING",
     "dt-pinion-cam-pin": "PINION CAM FOLLOWER PIN",
-    "dt-pinion-cam": "PINION ECCENTRIC CAM, #2-56 SET SCREW",
+    "dt-pinion-cam": "PINION ECCENTRIC CAM",
+    "dt-vn-pinion-cam-set-screw": "#2-56 FLAT SET SCREW, MCMASTER 94355A085",
     "dt-pinion-lever": "PINION LEVER",
     # Grouped: its configurations' BOM description wins over a written cell,
     # so the row prints the registry description the builder stamps.
@@ -2142,7 +2144,7 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
             "cams-and-lever-fitted",
             f"FIT {cams}X MHA-DT-23 AND MHA-DT-16 ON MHA-DT-17 IN BOTH MHA-DT-18.\n"
             "TURN EACH CAM ECCENTRIC DOWN.\n"
-            "LEAVE EACH CAM'S #2-56 SET SCREW (SUPPLIED WITH MHA-DT-23) LOOSE.\n"
+            "LEAVE EACH CAM'S MHA-DT-VN-72 SET SCREW LOOSE.\n"
             "SEAT MHA-DT-16 ON MHA-DT-17 TO THE BORE FLOOR.",
         ),
         # U28 corollary (Main 2026-09-23): the rig's left-right locate is its

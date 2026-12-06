@@ -44,6 +44,7 @@ _STOCK_REQUIREMENTS = {
     "pd-vn-transgear-arm-plate-locating-pin": (("98381A216",), "MHA-PD-VN-64", 2),
     "sh-vn-sprocket-drive-pin": (("98381A433",), "MHA-SH-VN-60", 4),
     "pd-vn-transgear-hub-set-screw": (("91375A053",), "MHA-PD-VN-73", 2),
+    "dt-vn-pinion-cam-set-screw": (("94355A085",), "MHA-DT-VN-72", 2),
     "pd-vn-feed-rack-screw": (("91794A060",), "MHA-PD-VN-72", 4),
     "pd-vn-transgear-knob-cup-screw": (("91794A079",), "MHA-PD-VN-71", 1),
     "sh-vn-fillister-screw-91794a055": (("91794A055",), "MHA-SH-VN-59", 3),

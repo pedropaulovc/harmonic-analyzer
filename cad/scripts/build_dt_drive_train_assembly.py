@@ -736,6 +736,7 @@ import pinion_rig_layout as RIG  # noqa: E402
 from dt_pinion_cam_geometry import (  # noqa: E402
     CAM_OD,
     ECC as CAM_ECC,
+    SET_SCREW_Z as CAM_SET_SCREW_Z,
 )
 from dt_pinion_cam_pin_geometry import (  # noqa: E402
     PIN_DIA as FPIN_DIA,
@@ -3344,6 +3345,21 @@ def build(adapter) -> dict[str, str]:
             ground=False,
             label=f"pinion-cam {tag} (parked ecc down)",
         )
+    # MHA-DT-VN-72 in each cam's tap, point on the MHA-DT-17 flat: the taps
+    # point straight down in the parked pose (PINION_CAM_ROWS, the cam's -Y),
+    # and the flat lies FLAT_HEIGHT under the rod axis along them, so the
+    # screw's +Y (point to socket) runs world -Y from that point.
+    cam_set_screws: dict[str, str] = {}
+    for tag, z0 in (("front", CAM_Z0[0]), ("back", CAM_Z0[1])):
+        cam_set_screws[tag] = place_component(
+            adapter,
+            "dt-vn-pinion-cam-set-screw",
+            [LIFT_X, LIFT_Y - _LIFT_ROD.FLAT_HEIGHT, z0 + CAM_SET_SCREW_Z],
+            HOLDDOWN_HEAD_DOWN_EULER,
+            ROT_X_180,
+            ground=False,
+            label=f"pinion cam set screw {tag} (MHA-DT-VN-72 on the rod flat)",
+        )
     lever = place_component(
         adapter,
         "dt-pinion-lever",
@@ -4870,6 +4886,12 @@ def build(adapter) -> dict[str, str]:
             label=(f"pinion cam {tag} set-pin anti-spin (a={CAM_ROD_PHASE_DEG:.2f})"),
             verify=(cam, cam_o),
             witness_local=[0.0, 5.0, 0.0],
+        )
+        lock_mate(
+            adapter,
+            named_ref(f"Front Plane@{cam_set_screws[tag]}", "PLANE"),
+            named_ref(f"Front Plane@{cam}", "PLANE"),
+            label=f"cam set screw {tag} locked in its cam's tap",
         )
     # Lever clamped parallel to lift rod so match-drilled MHA-DT-30 holes align.
     lev_o = _org(adapter, lever)
