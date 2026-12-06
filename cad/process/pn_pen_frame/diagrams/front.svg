@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 480" width="820" height="480" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, both views to scale at 5 px/mm from the blank's width (1.000, 25.4 mm nominal, drawn at pn-pen-frame-04-width's 1.000). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). The cutter on pn-pen-frame-05-back-face's middle pass, Y-19.045, over the blank (its first pass, Y1.271, hangs over the fixed jaw), the same place in both views; the passes along X step across the jaws. Stacks: the 1 in and 1/2 in parallels of the 1/8 in set (riser_height_mm 38.1, parallel_thickness_mm). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <!-- Hand picture, both views to scale at 5 px/mm from the blank's width (1.000, 25.4 mm nominal, drawn at pn-pen-frame-04-width's 1.000). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). The cutter on pn-pen-frame-05-back-face's middle pass, Y-19.045, over the blank (its first pass, Y1.271, hangs over the fixed jaw), the same place in both views; the passes along X step across the jaws. Parallels: the 6 in set's 1-1/2 in pair, 1/8 in thick (riser_height_mm 38.1, parallel_thickness_mm). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
   <rect class="paper" x="0" y="0" width="820" height="480"/>
   <text class="title" x="20" y="24">pn-pen-frame-05-back-face: the back face BK skimmed, to scale (5 px/mm)</text>
   <path class="clamp" d="M50 114L297 114L300 118L297 122L300 126L297 130L50 130Z"/>
@@ -27,11 +27,11 @@
   <text class="datum-label" x="724.66" y="209.42">Z{{process.face_level_mm:in.3dot}}, the pass</text>
   <line class="datum" x1="690.66" y1="249.5" x2="720.66" y2="249.5"/>
   <text class="datum-label" x="724.66" y="254.5">Z0 the</text>
-  <text class="datum-label" x="724.66" y="270.5">stacks' top</text>
+  <text class="datum-label" x="724.66" y="270.5">parallels' top</text>
   <line class="arrow" x1="80" y1="265.23" x2="250" y2="265.23"/>
   <text class="label" x="40" y="368">Arrowed: the passes run along X, stepping across the jaws.</text>
   <text class="title" x="440" y="52">Across the jaws (fixed jaw at the right)</text>
   <text class="label" x="40" y="392">Gripped on the ends, B to the fixed jaw, L to the LEFT.</text>
-  <text class="label" x="40" y="408">Skim the face up to {{process.face_level_mm:in.3dot}} above the stacks: BK.</text>
-  <text class="label" x="450" y="472">1 in + 1/2 in parallels stacked, against each jaw</text>
+  <text class="label" x="40" y="408">Skim the face up to {{process.face_level_mm:in.3dot}} above the parallels: BK.</text>
+  <text class="label" x="450" y="472">1-1/2 in parallels, against each jaw</text>
 </svg>

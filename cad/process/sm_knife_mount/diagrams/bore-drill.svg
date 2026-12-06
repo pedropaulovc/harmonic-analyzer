@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
-  <!-- Setup 8 op picture, 4 px/mm, the setup picture's frame (bore.svg). The 31/64 drill to scale (12.303), 118 deg point (3.696), at the end of its feed: its full diameter 1.0 mm (drill_past_mm) past K, tip Z -4.696 (bore_drill_tip_height_mm), clear between the stacks. Drawn short to a break line; the chuck is not drawn. -->
+  <!-- Setup 8 op picture, 4 px/mm, the setup picture's frame (bore.svg). The 31/64 drill to scale (12.303), 118 deg point (3.696), at the end of its feed: its full diameter 1.0 mm (drill_past_mm) past K, tip Z -4.696 (bore_drill_tip_height_mm), clear between the parallels. Drawn short to a break line; the chuck is not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">Setup 8, sm-knife-mount-08-bore T5, the 31/64 drill: through over the pilot</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from U</text>

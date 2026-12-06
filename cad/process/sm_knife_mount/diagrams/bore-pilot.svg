@@ -21,7 +21,7 @@
   <line class="datum" x1="355.6" y1="247.6" x2="375.6" y2="247.6"/>
   <text class="datum-label" x="379.6" y="251.6">Z0 = K</text>
   <text class="label-halo" x="40.0" y="80.0">#25 pilot, pecks with full retract, fed −Z: its full</text>
-  <text class="label-halo" x="40.0" y="98.0">diameter .039 past K, into the gap between the stacks</text>
+  <text class="label-halo" x="40.0" y="98.0">diameter .039 past K, into the gap between the parallels</text>
   <rect class="clamp" x="450.0" y="135.0" width="178.9" height="25.0"/>
   <rect class="clamp" x="450.0" y="261.6" width="178.9" height="25.0"/>
   <rect class="part-kept" x="480.0" y="160.0" width="118.9" height="101.6"/>

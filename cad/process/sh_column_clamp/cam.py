@@ -43,7 +43,7 @@ them.
 Route (owner ruling 2026-11-20; plan text in ``plan.toml``): one 3/4 in
 square 1018 blank about 2.0 long per run. Upright on a 1 in parallel pair:
 sh-column-clamp-01-first-end faces the first end, sh-column-clamp-02-length (turned over) the other end to the width.
-Lying on the 1 in + 1/2 in parallel stacks: sh-column-clamp-03-bottom faces the bottom face,
+Lying on the 1-1/2 in parallels: sh-column-clamp-03-bottom faces the bottom face,
 sh-column-clamp-04-height (bottom down) the top to the height. Jaws on the top and bottom faces:
 sh-column-clamp-front-05-mating or sh-column-clamp-back-07-mating skims the mating face. Mating face down: sh-column-clamp-front-06-bar-drill faces the
 front's bar face to the depth, then spots and drills both #9 ear holes from
@@ -59,11 +59,11 @@ gauge reads it small. Unbolted, the back alone: sh-column-clamp-back-13-face-off
 Work frames (G54), each set in its setup:
 - sh-column-clamp-01-first-end: X0 Y0 the bar's axis, Z0 the faced first end.
 - sh-column-clamp-02-length: X0 Y0 the bar's axis, Z0 the parallels' top (the first end).
-- sh-column-clamp-03-bottom to sh-column-clamp-04-height: X0 the left end, Y0 the fixed jaw, Z0 the stacks' top.
+- sh-column-clamp-03-bottom to sh-column-clamp-04-height: X0 the left end, Y0 the fixed jaw, Z0 the parallels' top.
 - sh-column-clamp-front-05-mating: X0 the left end (the near side N), Y0 the fixed jaw (B), Z0 the
-  stacks' top. sh-column-clamp-back-07-mating: the same from the RIGHT end (N).
+  parallels' top. sh-column-clamp-back-07-mating: the same from the RIGHT end (N).
 - sh-column-clamp-front-06-bar-drill: X0 the RIGHT end (N), Y0 the fixed jaw (the bottom face B against
-  it), Z0 the stacks' top (the mating face). sh-column-clamp-back-08-back-drill to sh-column-clamp-back-10-tap-2: the same from the
+  it), Z0 the parallels' top (the mating face). sh-column-clamp-back-08-back-drill to sh-column-clamp-back-10-tap-2: the same from the
   LEFT end (N). The holes' stations from N and height from B are the
   drawings'.
 - sh-column-clamp-11-pair-bore to sh-column-clamp-12-bore-open: X0 the two N ends (flush), Y0 the split line (+Y toward the
@@ -166,9 +166,12 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' lengths: upright and the bolted pair on the 4 in set, lying on
+# the 6 in set's 1-1/2 in pair (shop-equipment fixtures.parallels-lms-6745
+# and fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 4 * IN
+LYING_PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 # The pair bore's shop setting: the chart record for the 1/2 in carbide end
@@ -582,7 +585,7 @@ def _front_context(
     tip = -(p["drill_past_mm"] + _point(d9))
     _agree(plan, "drill_tip_height_mm", tip)
 
-    # Vise: upright on the single 5/8 in pair, lying on the stacked risers.
+    # Vise: upright on the single 5/8 in pair, lying on the 1-1/2 in risers.
     upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
@@ -636,7 +639,7 @@ def _front_context(
         holes.append([_r(x), _r(y)])
     if not all(-width < x < 0 and -height < y < 0 for x, y in holes):
         raise ValueError(f"ear holes {holes} are not on the part in the sh-column-clamp-front-06-bar-drill frame")
-    # The holes clear the parallels: each between the stacks, inside them.
+    # The holes clear the parallels: each falls between them.
     for x, y in holes:
         if not (-height + t < y - d9 / 2 and y + d9 / 2 < -t):
             raise ValueError(f"the ear hole at Y {y} reaches a parallel ({t} thick)")
@@ -789,7 +792,7 @@ def _front_context(
     # Keep-outs. Upright: the jaws grip two faces of the square from the
     # parallels' top to the jaw top, across the jaw width. Lying: the jaws
     # beside the gripped span from the riser's top to the jaw top; the
-    # parallel stacks under its edges.
+    # parallels under its edges.
     jaw_w = p["vise_jaw_width_mm"]
 
     def jaws(
@@ -806,7 +809,10 @@ def _front_context(
         x: tuple[float, float], y: tuple[float, float]
     ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
-        span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
+        span = (
+            mid - LYING_PARALLEL_LENGTH_MM / 2,
+            mid + LYING_PARALLEL_LENGTH_MM / 2,
+        )
         return [
             _box("moving-jaw parallels", span, (y[0], y[0] + t), 0.0),
             _box("fixed-jaw parallels", span, (y[1] - t, y[1]), 0.0),
@@ -1088,7 +1094,7 @@ def _back_context(
 
     # Holes: spot under the drill, then the #29 pecked with full retracts
     # until its full diameter is past the mating face, into the gap between
-    # the stacks.
+    # the parallels.
     spot_rpm, spot_feed = _setting(plan, shop, "ear spot")
     drill_rpm, drill_feed = _setting(plan, shop, "ear drill")
     if not math.isclose(
@@ -1109,7 +1115,7 @@ def _back_context(
     tip = -(p["drill_past_mm"] + _point(d29))
     _agree(plan, "drill_tip_height_mm", tip)
 
-    # Vise: upright on the single 5/8 in pair, lying on the stacked risers.
+    # Vise: upright on the single 5/8 in pair, lying on the 1-1/2 in risers.
     upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
@@ -1119,7 +1125,7 @@ def _back_context(
     t = p["parallel_thickness_mm"]
     # The tap stack's ceiling (the tap guide's reach out of its collet plus
     # the tap's in its wrench): spindle-to-table maximum less the tool-change
-    # clearance, the vise bed, the stacks, the setup's tallest stock (the
+    # clearance, the vise bed, the parallels, the setup's tallest stock (the
     # section, as the capacity check takes it) and the collet's gauge,
     # rounded down to .01 in.
     machine = shop["machines"]["pm-30mv"]
@@ -1549,7 +1555,10 @@ def _back_context(
         x: tuple[float, float], y: tuple[float, float]
     ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
-        span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
+        span = (
+            mid - LYING_PARALLEL_LENGTH_MM / 2,
+            mid + LYING_PARALLEL_LENGTH_MM / 2,
+        )
         return [
             _box("moving-jaw parallels", span, (y[0], y[0] + t), 0.0),
             _box("fixed-jaw parallels", span, (y[1] - t, y[1]), 0.0),
@@ -1567,7 +1576,7 @@ def _back_context(
     # The work stop's rod: on the blank's left face upright, on its N end
     # lying (the left end for the bottom, the top and the outside face, the
     # right end for the mating face and its face-off). In the face-off the
-    # stacks' top is the pre-face depth below Z0: the shallowest back brings
+    # parallels' top is the pre-face depth below Z0: the shallowest back brings
     # the rod nearest the cut.
     if xr["bottom"] != (0.0, width) or xr["top"] != (0.0, width):
         raise ValueError("sh-column-clamp-03-bottom and sh-column-clamp-04-height: N is not the left end")

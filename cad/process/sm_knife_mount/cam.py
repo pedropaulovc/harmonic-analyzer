@@ -32,13 +32,13 @@ down, gripped on the ends, S at the fixed jaw, A at the left) spots, pilots
 Work frames (G54), each set in its setup:
 - sm-knife-mount-01-back: X0 the S end (the left), Y0 the fixed jaw (the A bar edge), Z0 the
   faced back face K.
-- sm-knife-mount-02-front: X0 the N end, Y0 the fixed jaw (A edge), Z0 the stacks' top (K).
+- sm-knife-mount-02-front: X0 the N end, Y0 the fixed jaw (A edge), Z0 the parallels' top (K).
 - sm-knife-mount-03-bottom: X0 the N end, Y0 the fixed jaw (F), Z0 the faced underside U.
 - sm-knife-mount-04-s-end: X0 the underside U, Y0 the fixed jaw (F), Z0 the faced S end.
 - sm-knife-mount-05-width: X0 the underside U (the right), Y0 the fixed jaw (F), Z0 the
   parallels' top (S).
 - sm-knife-mount-06-top-holes, sm-knife-mount-07-stud-tap: X0 the S end, Y0 the fixed jaw (F), Z0 the parallels' top (U).
-- sm-knife-mount-08-bore: X0 the top seat A, Y0 the fixed jaw (S), Z0 the stacks' top (K).
+- sm-knife-mount-08-bore: X0 the top seat A, Y0 the fixed jaw (S), Z0 the parallels' top (K).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock; the
@@ -123,9 +123,12 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' lengths: on edge the 4 in set's 1 in pair, lying the 6 in set's
+# 1-1/2 in pair (shop-equipment fixtures.parallels-lms-6745 and
+# fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 4 * IN
+LYING_PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 # The least metal the recipe leaves between a drilled hole and the knife bore.
@@ -568,7 +571,7 @@ def context(
         raise ValueError(
             f".4990 reamer tip Z {bore_ream_tip:.3f}: its full diameter does not reach K (cnc.ream-full-diameter)"
         )
-    # The reamer's flat end runs out into the gap between the stacks.
+    # The reamer's flat end runs out into the gap between the parallels.
     cam_nc.ream_end_face_clear("reamer-4990", bore_ream_tip, -past, 0.0, -math.inf)
     _agree(plan, "bore_ream_r_plane_mm", depth + SAFE_MM)
     _agree(plan, "bore_ream_clear_mm", depth + CLEAR_MM)
@@ -586,7 +589,7 @@ def context(
     _agree(plan, "bore_parallelism_mm", bore["parallelism"])
 
     # Vise grips: jaw height less the parallels (on edge, upright) and the
-    # stacks (lying).
+    # 1-1/2 in parallels (lying).
     jaw = p["vise_jaw_height_mm"]
     edge_grip = jaw - p["parallel_height_mm"]
     lying_grip = jaw - p["riser_height_mm"]
@@ -1001,10 +1004,12 @@ def context(
         ]
 
     def parallels(
-        x: tuple[float, float], moving: tuple[float, float]
+        x: tuple[float, float],
+        moving: tuple[float, float],
+        length: float = PARALLEL_LENGTH_MM,
     ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
-        span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
+        span = (mid - length / 2, mid + length / 2)
         return [
             _box("moving-jaw parallel", span, (moving[0], moving[1] + t), 0.0),
             _box("fixed-jaw parallel", span, (-t, 0.0), 0.0),
@@ -1025,7 +1030,9 @@ def context(
         "bore": jaws(lying_grip, (0.0, height), (-width, -width)),
     }
     top_keep = keep["top_face"] + parallels((0.0, width), (-depth, -depth))
-    bore_keep = keep["bore"] + parallels((0.0, height), (-width, -width))
+    bore_keep = keep["bore"] + parallels(
+        (0.0, height), (-width, -width), LYING_PARALLEL_LENGTH_MM
+    )
 
     tn = numbers
     expect: list[list[Any]] = []

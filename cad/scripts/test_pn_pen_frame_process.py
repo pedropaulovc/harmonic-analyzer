@@ -134,7 +134,7 @@ def test_the_recipes_programs_pass_every_check_it_declares(ctx, tmp_path) -> Non
         ("window_right_mm", 22.5, "window_right_mm"),
         # The .22 top rail's window wall of the withdrawn PN-01 B1.
         ("window_near_mm", 5.588, "window_near_mm"),
-        ("parallel_thickness_mm", 6.35, "parallel stack"),
+        ("parallel_thickness_mm", 6.35, "window reaches a parallel"),
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
         ("bar_width_min_mm", 31.5, "bar_width_min_mm"),
         ("bar_thick_max_mm", 10.0, "bar_thick_max_mm"),

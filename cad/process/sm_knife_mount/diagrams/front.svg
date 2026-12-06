@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
   <!-- Setup 3. Hand picture at 4 px/mm, across the jaws (left) and in plan (right); the blank drawn at its largest (front_top_max_mm 16.51 over K, blank_width_max_mm 35.052, blank_length_max_mm 29.21). The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (at least 1 in out of the collet, half_mill_projection_min_mm; the collet is not drawn). sm-knife-mount-02-front's first level, Z 15.875 (face_step_max_mm 0.762 under front_top_max_mm 16.51, less its rounding), on the pass at Y -8.887 (cutter centre), the first wholly over the blank, fed +X; in plan at X 14.6, mid-length. The other passes (5.079 apart) and the levels to Z 15.240, 14.605 and 13.970 (the depth, .550) are not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 3 (sm-knife-mount-02-front), 4 px/mm: K down on 1.5 in stacks; face the front face F to the depth</text>
+  <text class="title" x="20" y="22">Setup 3 (sm-knife-mount-02-front), 4 px/mm: K down on the 1-1/2 in parallels; face the front face F to the depth</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from S</text>
   <text class="title" x="520.0" y="50.0">Plan</text>
-  <!-- Rule T22: the vise rod, 6 in of 1/8 in O1 drill rod (3.175 mm, 12.7 px), on a third 1.5 in stack (the two 3/4 in parallels, 12.7 px) against the moving jaw, along U's bottom edge; the moving jaw stands out by the rod, the moving-side stack under the piece against that third stack. In the plan the jaws and the rod are cut short, as printed. -->
+  <!-- Rule T22: the vise rod, 6 in of 1/8 in O1 drill rod (3.175 mm, 12.7 px), on a third 1.5 in stack (the two 3/4 in parallels, 12.7 px) against the moving jaw, along U's bottom edge; the moving jaw stands out by the rod, the moving-side 1-1/2 in parallel under the piece against that third stack. In the plan the jaws and the rod are cut short, as printed. -->
   <rect class="fixture-vise" x="77.3" y="400.0" width="292.9" height="16.0"/>
   <rect class="clamp" x="97.3" y="220.2" width="50.0" height="179.8"/>
   <rect class="clamp" x="300.2" y="220.2" width="50.0" height="179.8"/>
