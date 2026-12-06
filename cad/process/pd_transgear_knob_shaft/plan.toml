@@ -424,11 +424,15 @@ journal_first_over_p_in = 0.0005
 # Tailstock thrust (standing page; owner, Pedro, 2026-12-06): the shaft is
 # held snug on the .002 wrap (kept: the owner is buying a thin shim
 # assortment) with nothing behind it, so it takes the light hand-fed route.
-# The spot is the pilot and the #50 steps it up by hand, lightly. The faced
-# end is then read again with the AR at Op 340's DRO Z0: a push moves the
-# hole's floor with the piece, so the quill's .420 is short of the end by
-# the push. Op 360 drills on by that much before the tap, whose mark is
-# read at the end face and so stands whatever the piece did. No seat
+# The spot is the pilot and the #50 steps it up by hand, lightly. Ze, the
+# faced end's DRO Z, is read with the AR after the spot (Op 350), so a push
+# by the spot is already in the quill's zero and not counted twice. The
+# compound is not moved again until the re-read, because the two-axis DRO
+# does not see it (Op 340 feeds it for the chamfer). After the drill the AR
+# reads the end again: a push moves the hole's floor with the piece, so the
+# quill's .420 is short of the end by the push, and Op 360 drills on by that
+# much before the tap. The tap's mark is read at the end face, so it stands
+# whatever the piece did. No seat
 # exists: R faces the tailstock, the teeth and stud lie in the chuck's
 # bore, and no face looks toward the headstock where a jaw front or ledge
 # could meet it. The plan has no backstop piece. The hole is in the rear
@@ -987,7 +991,7 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "Spot the end's centre from the tailstock with the No. 1 centre drill, about Ø{{process.spot_dia_in:.2dot}} across: under the #50 drill, so the drill removes it."
+instruction = "Spot the end's centre from the tailstock with the No. 1 centre drill, about Ø{{process.spot_dia_in:.2dot}} across: under the #50 drill, so the drill removes it. Spindle stopped, the quill wound back: the AR tool's point on the faced end beside the spot; write DRO Z down as Ze. Leave the compound as it stands until Op 360 is done."
 settings = "lathe-centre-1018"
 cut_diameter_mm = 2.286
 
@@ -997,13 +1001,13 @@ speed_kind = "spindle"
 tool = "drill"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "The #50 drill from the tailstock: its lips on the spot's rim, zero the quill scale; drill to {{process.drill_depth_in:.3dot}} by hand, with light pressure and never forced, clearing the chips every .07 (once its diameter). Spindle stopped, the quill wound back and the tailstock left clamped where it is (its zero stands): the AR tool's point on the faced end beside the hole; read DRO Z."
+instruction = "The #50 drill from the tailstock: its lips on the spot's rim, zero the quill scale; drill to {{process.drill_depth_in:.3dot}} by hand, with light pressure and never forced, clearing the chips every .07 (once its diameter). Spindle stopped, the quill wound back and the tailstock left clamped where it is (its zero stands): the AR tool's point on the faced end beside the hole again; read DRO Z."
 diagram = { file = "diagrams/drill.svg", alt = "To scale, section: the #50 drill at the end of its cut, {{process.drill_depth_in:.3dot}} deep in the journal's rear end." }
 settings = "lathe-drill-50-1018"
 cut_diameter_mm = "{{cad.rear_tap_dia_mm}}"
 hole_depth_mm = "{{process.drill_depth_mm}}"
 peck = { step_mm = 1.778, retract = "full" }
-inspection = "The end at Op 340's DRO Z0: the piece held, and the depth is {{cad.rear_tap_drill_depth_min_in:.3dot}}–{{cad.rear_tap_drill_depth_max_in:.3dot}} on the quill scale. At Z−s (pushed in by s): drill on, lightly, to {{process.drill_depth_in:.3dot}} + s on the same zero; read the end again, any new push drilled on the same way."
+inspection = "The end at Ze: the piece held, and the depth is {{cad.rear_tap_drill_depth_min_in:.3dot}}–{{cad.rear_tap_drill_depth_max_in:.3dot}} on the quill scale. At Ze − s (pushed in by s): drill on, lightly, to {{process.drill_depth_in:.3dot}} + s on the same zero and read the end again, s always counted from Ze."
 gauge_checks = "other"
 
 [[setups.operations]]

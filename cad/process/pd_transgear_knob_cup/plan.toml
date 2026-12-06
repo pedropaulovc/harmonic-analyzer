@@ -333,7 +333,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pocket_dia_band_mm}}" }, 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the leaf in Op 140 dragged looser or tighter anywhere (the cup was pushed in or tipped): read the pocket's depth at three places round the #33 hole. If over {{cad.pocket_depth_max_in:.3dot}} anywhere: scrapped, not reworked; make another from Setup 1. If short of {{cad.pocket_depth_min_in:.3dot}} anywhere, and over nowhere: the end mill's end on the floor, the quill zeroed there, plunge on as Op 130 by the shallowest reading's shortfall from {{cad.pocket_depth_in:.3dot}}; then Op 140 again."
+instruction = "If the leaf in Op 140 dragged looser or tighter anywhere (the cup was pushed in or tipped), or the depth is out of band: read the depth at three places round the #33 hole. All in band: on to Setup 3. Over {{cad.pocket_depth_max_in:.3dot}} anywhere: scrapped, not reworked; make another from Setup 1. Short of {{cad.pocket_depth_min_in:.3dot}} anywhere, over nowhere: if the leaf had changed, chuck it again as Op 100 and take a new Zr as Op 120. Then touch the end mill's end on the floor, zero the quill there, plunge on by the shallowest reading's shortfall from {{cad.pocket_depth_in:.3dot}}, and do Op 140 again."
 
 [[setups]]
 machine_kind = "other"
