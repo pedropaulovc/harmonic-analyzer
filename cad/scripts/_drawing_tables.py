@@ -19,7 +19,7 @@ from solidworks_mcp.adapters.com_variant import bool_array, bstr_array, dispatch
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import view_name
 
-from _com import _early_bound
+from _com import _bind, _early_bound
 from _component_order import by_name
 from _dimensions import _dim_value_mm, _feature_display_dimensions
 from _drawing_common import rebuild_drawing
@@ -413,7 +413,7 @@ def _feature_dimension_lengths_mm(feature: Any) -> tuple[list[float], list[float
         sub = sub.GetNextSubFeature()
     for owner in owners:
         for raw in _feature_display_dimensions(owner):
-            display = _early_bound(raw, "IDisplayDimension")
+            display = _bind(raw, "IDisplayDimension")
             kind = int(display.Type2)
             value = _dim_value_mm(_early_bound(display.GetDimension2(0), "IDimension"))
             if not value > 0.0:
