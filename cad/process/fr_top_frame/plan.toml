@@ -485,7 +485,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw: two 14.75 and one 7.85 from the 1-1/2 × 2 flat; one 7.85 from the 2 in square; one 8.25 from the 2 × 2-1/2 flat; four 2.00 from the Ø1-3/4 round; two 3.00 from the Ø1 round (the plugs for Setup 19). Each bar against the saw's fence, so the ends come off square to it."
+instruction = "Saw: two 14.75 and one 7.85 from the 1-1/2 × 2 flat; one 7.85 from the 2 in square; one 8.25 from the 2 × 2-1/2 flat; four 2.00 from the Ø1-3/4 round; two 3.00 from the Ø1 round (the plugs for Setup 19). Each bar against the saw vise's fixed jaw, so the ends come off square to it."
 feed = "by hand, the saw's lever, steady"
 
 [[setups.operations]]
@@ -1053,7 +1053,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/prep.svg", alt = "To scale: the crossbar's end, its tongue's .20 × 45° chamfers and the J2 double bevel along its end; a rail's land slot with its .15 × 45° mouth chamfers; the R.040 filed corner where a rebate meets the flange." }
+diagram = { file = "diagrams/prep-file.svg", alt = "To scale: CB's tongue end-on with its top edges' .20 × 45° chamfers and the flat file on one of them; a rail's land slot from above with its .15 × 45° mouth chamfers, the rail broken off both sides; an inset of the R.040 corner filed where a rebate meets the flange." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1070,6 +1070,7 @@ speed_kind = "other"
 tool = "grinder"
 drilling = "none"
 sizing = "other"
+diagram = { file = "diagrams/prep.svg", alt = "To scale: the crossbar's end with the J2 double bevel .26 × 45° top and bottom, 1.04 left square; the flap disc edge-on on the top bevel." }
 instruction = "Flap disc: a .26 × 45° bevel along the top and bottom edges of each crossbar end face (J2, double bevel): the drawing's 3/16 groove plus the top's .060 and the underside's .066 faced off after welding; the middle 1.04 left square. Grind the mill scale off a 1/2 band beside every joint line, round the paint marks."
 
 [[setups.operations]]
@@ -1151,7 +1152,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-222.5, 222.5], supports_mm 
 
 [[setups.operations]]
 instruction = "Before the frame goes on, the spindle's square to the table: the lever test indicator in its holder in the 3/8 collet, spindle in neutral, its ball on a 1-2-3 block's top 3 in from the spindle's axis; turn the spindle by hand, the block moved under each reading: front, back, left, right. Then the frame on as the Holding says: sweep the crossbar's side (D) along Y with the lever test indicator on its magnetic base; tap the frame round to within .0005 over its length. Clamp."
-inspection = "Front and back within .003 of each other, and left and right (the 6 in circle; the reams' ⟂Ø.001 to A over their .54 depth needs no closer). If over: stop and note it in the logbook; the frame goes on only once the head is trammed and this sweep reads within .003. D: the indicator's reading changes no more than .0005 along its length (the frame's tilt then moves a socket .0007 at most)."
+inspection = "Front and back within .003 of each other, and left and right (the 6 in circle; the reams' ⟂Ø.001 to A over their .54 depth needs no closer); over: tram the head and sweep again before the frame goes on. D: the reading changes no more than .0005 along it (a socket then moves .0007 at most); more: tap the frame round and sweep again."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0762] }, { gauge = "dti", band_mm = [0.0, 0.0127] }]
 
 [[setups.operations]]
