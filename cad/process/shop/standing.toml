@@ -187,7 +187,7 @@ rows = [
   # the 4-jaw's on .184 (fixtures.chuck-3jaw-6 / chuck-4jaw-6), so a short
   # grip adds no axial hold. Not a prechips check: the plan data does not
   # say what stands behind a held part.
-  ["Tailstock thrust", "A part held with nothing behind it and no tailstock support takes a tool fed from the tailstock (drill, reamer, plunged end mill, centre drill, countersink, tap) only if its back face sits on the jaw fronts, a step ledge or a backstop, or if the hole is opened in light hand-fed steps and the length is checked afterwards. The Holding says which."],
+  ["Tailstock thrust", "A part held with nothing behind it and no tailstock support takes a tool fed from the tailstock (drill, reamer, plunged end mill, centre drill, countersink, tap) only if its back face sits on the jaw fronts, a step ledge or a backstop, or if the hole is opened in light hand-fed steps and the length is checked afterwards."],
 ]
 
 # The shop values a traveler's numbers depend on (#3993, owner: "any shop
