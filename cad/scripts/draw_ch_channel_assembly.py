@@ -1203,23 +1203,7 @@ def _fitup_text() -> dict[str, str]:
             f"IF THE LEAF DID NOT PASS AT AN END HUB: DRAW {shaft} BACK AS AT "
             f"STEP {n('shaft-drawn-back')}."
         ),
-        "hub-clamp-eased": f"HUB FAILED: EASE THE CLAMP ON THE RIGHT {bracket}.",
-        # The loop's exit (owner option (a), auto-selected 2026-12-06 after
-        # the owner's timeout, open to reversal): with the bracket set within
-        # its band the stack clears the leaf unless the end arm's hub or its
-        # rod is out of band (rocker_bank_layout.END_CLEARANCE_MIN), so a hub
-        # that fails again after this remedy checks both, replaces the one out
-        # of band and pins the new part to its mate as the bench pins every
-        # pair.
-        "hub-repeat-parts-checked": (
-            f"REPEAT FAILURE: CHECK THAT END {arm} HUB LENGTH AND ITS {rod} "
-            "AGAINST THEIR DRAWINGS."
-        ),
-        "hub-repeat-part-replaced": "REPEAT FAILURE: REPLACE THE ONE OUT OF BAND.",
-        "hub-repeat-part-pinned": (
-            "REPEAT FAILURE: PIN THE NEW PART TO ITS MATE AS AT STEPS "
-            f"{n(steps.RODS_PINNED_KEY)} TO {n('rod-arms-swing')}."
-        ),
+        "hub-clamp-eased": f"EITHER HUB: EASE THE CLAMP ON THE RIGHT {bracket}.",
         "left-hub-hold-down-loosened": f"LEFT HUB: LOOSEN THE LEFT {hold_down}.",
         "left-hub-bracket-reset": (
             f"LEFT HUB: RESET THE LEFT {bracket} PER {steps.NORTH_BRACKET_SET_REF}B."
@@ -1238,7 +1222,23 @@ def _fitup_text() -> dict[str, str]:
             f"RIGHT HUB: AT STEP {n('south-bracket-span-set')}, SET THE EAR SPAN TO "
             f"ITS UPPER LIMIT, {notes.EAR_SPAN_UPPER_TEXT}."
         ),
-        "hub-return": f"HUB FAILED: RETURN TO STEP {n('bare-shaft-through-ears')}.",
+        # The loop's exit (owner option (a), auto-selected 2026-12-06 after
+        # the owner's timeout, open to reversal): with the bracket set within
+        # its band the stack clears the leaf unless the end arm's hub or its
+        # rod is out of band (rocker_bank_layout.END_CLEARANCE_MIN), so a hub
+        # that fails the check a second time, after its reset, checks both,
+        # replaces the one out of band and pins the new part to its mate as
+        # the bench pins every pair.
+        "hub-repeat-parts-checked": (
+            f"IF STEP {n('end-hubs-clear')} HAD ALREADY FAILED AT THAT HUB: CHECK "
+            f"THAT END {arm} HUB LENGTH AND ITS {rod} AGAINST THEIR DRAWINGS."
+        ),
+        "hub-repeat-part-replaced": "SECOND FAILURE: REPLACE THE ONE OUT OF BAND.",
+        "hub-repeat-part-pinned": (
+            "SECOND FAILURE: PIN THE NEW PART TO ITS MATE AS AT STEPS "
+            f"{n(steps.RODS_PINNED_KEY)} TO {n('rod-arms-swing')}."
+        ),
+        "hub-return": f"EITHER HUB: RETURN TO STEP {n('bare-shaft-through-ears')}.",
         "south-foot-transferred": (
             f"STILL CLAMPED, TRANSFER-DRILL THE RIGHT {bracket} FOOT HOLE INTO "
             f"THE {support} RAIL."

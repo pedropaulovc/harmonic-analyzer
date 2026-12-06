@@ -64,14 +64,15 @@ HA_ANCHORS_SET_REF = "MHA-HA-00 STEP 5"
 # rod lets it (a floating arm would slide away from the leaf) and the end
 # hubs are checked clear of the ears (machinist review, PR #1605: a failed
 # check re-sets a bracket that can still move). The remedy is one block, one
-# action a step (rule 22), opened by its condition, every later step carrying
-# the prefix of the hub or case it serves: the shaft drawn back and the clamp
+# action a step (rule 22), in the order it is used, each step carrying the
+# prefix of the hub or case it serves: the shaft drawn back and the clamp
 # eased for either hub; the left bracket, set and screwed at MHA-DT-00, reset
 # per its own sub-steps; the right ear moved out to the span's upper limit;
-# and back to the bare shaft. A hub that fails again after its remedy is the
-# loop's exit (R2027x warm-up machinist review, 2 of 3: the loops had no
-# exit; owner option (a), auto-selected 2026-12-06 after the owner's timeout
-# and open to reversal): with the bracket set within its band the stack
+# then the repeat-failure steps; and back to the bare shaft for either hub.
+# A hub that fails step 17 a second time is the loop's exit (R2027x warm-up
+# machinist review, 2 of 3: the loops had no exit; owner option (a),
+# auto-selected 2026-12-06 after the owner's timeout and open to reversal):
+# with the bracket set within its band the stack
 # (rocker_bank_layout.END_CLEARANCE_MIN) clears the leaf unless the end arm's
 # hub or its rod is out of band, so those two are checked, the one out of band
 # replaced and the new part pinned to its mate. The foot hole is transferred
@@ -80,14 +81,14 @@ HA_ANCHORS_SET_REF = "MHA-HA-00 STEP 5"
 END_HUB_REMEDY: tuple[str, ...] = (
     "hub-shaft-drawn-back",
     "hub-clamp-eased",
-    "hub-repeat-parts-checked",
-    "hub-repeat-part-replaced",
-    "hub-repeat-part-pinned",
     "left-hub-hold-down-loosened",
     "left-hub-bracket-reset",
     "left-hub-hold-down-tightened",
     "left-hub-bracket-rechecked",
     "right-hub-span-to-upper-limit",
+    "hub-repeat-parts-checked",
+    "hub-repeat-part-replaced",
+    "hub-repeat-part-pinned",
     "hub-return",
 )
 # A pin that slid in by hand rejects its rod or bar (owner ruling 2026-11-28:
