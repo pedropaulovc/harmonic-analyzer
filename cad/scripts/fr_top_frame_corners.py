@@ -9,11 +9,14 @@ place of the title block's INSIDE CORNERS R.040 MAX: R.25 MAX where the
 hub gussets' sides at the barrel (file 08) and the crossbar's pocket ends
 under its flange (file 11); R.19 MAX where the 3/8 in end mill cuts the
 crossbar's gusset roots at its sides and its tongue roots at the gusset end
-face (file 12).  Five kinds seat nothing and print the owner's words
-"NOTHING SEATS IN THESE CORNERS" (``_milled_corner_limit.CORNER_REASON``);
-two meet the other piece of joint J2 and are checked below.  The model
-stays sharp (a sharp corner meets a MAX, as the lever's "END CORNERS R.19
-MAX"), so no part geometry changes.
+face (file 12).  The owner's words "NOTHING SEATS IN THESE CORNERS" print
+once, as weld-sheet note 3 (``CORNER_NOTE``), not on each callout: the
+drawing review of farm run 20261206T072441969Z read the reason repeated on
+five callouts over three sheets as narration (rule 7), and the coordinator
+moved it into one note.  Nothing seats in any of the seven kinds: two meet
+the other piece of joint J2 and are checked below.  The model stays sharp
+(a sharp corner meets a MAX, as the lever's "END CORNERS R.19 MAX"), so no
+part geometry changes.
 
 Imported only by ``draw_fr_top_frame``: a change here re-keys the sheet
 alone.  Check register: cad/config/checks/fr-top-frame-corners.yaml.
@@ -23,7 +26,7 @@ from __future__ import annotations
 
 import math
 
-from _milled_corner_limit import CORNER_REASON, corner_prefix
+from _milled_corner_limit import corner_prefix
 
 IN = 25.4
 # The cutters' corner radii, printed at two places: the title block's .XX
@@ -40,18 +43,20 @@ def _limit(radius: float, where: str = "") -> str:
     return " ".join(filter(None, (f"{corner_prefix(COUNT)}{value} MAX", where)))
 
 
-# Each kind: its callout's rows.  A corner along X or Z under a flange is
-# seen edge-on from below, so its rows name the flange it stands under; the
+# Each kind: its callout's row.  A corner along X or Z under a flange is
+# seen edge-on from below, so its row names the flange it stands under; the
 # corners along Y (from below) and the pad's ends (from the east side, VIEW
 # G, two of the four hidden behind the web) are seen end-on and need no
 # words.
-LAND_END_CALLOUT = f"{_limit(END_MILL_HALF_R, 'UNDER FLANGE')}\n{CORNER_REASON}"
+LAND_END_CALLOUT = _limit(END_MILL_HALF_R, "UNDER FLANGE")
 SLOT_WALL_CALLOUT = _limit(END_MILL_HALF_R, "UNDER FLANGE")
-POCKET_END_CALLOUT = f"{_limit(END_MILL_HALF_R, 'UNDER FLANGE')}\n{CORNER_REASON}"
-GUSSET_ROOT_CALLOUT = f"{_limit(END_MILL_3_8_R)}\n{CORNER_REASON}"
+POCKET_END_CALLOUT = _limit(END_MILL_HALF_R, "UNDER FLANGE")
+GUSSET_ROOT_CALLOUT = _limit(END_MILL_3_8_R)
 TONGUE_ROOT_CALLOUT = _limit(END_MILL_3_8_R)
-PAD_END_CALLOUT = f"{_limit(END_MILL_HALF_R)}\n{CORNER_REASON}"
-HUB_GUSSET_CALLOUT = f"{_limit(END_MILL_HALF_R)}\n{CORNER_REASON}"
+PAD_END_CALLOUT = _limit(END_MILL_HALF_R)
+HUB_GUSSET_CALLOUT = _limit(END_MILL_HALF_R)
+# The reason, once, numbered after the shared weld notes 1 and 2.
+CORNER_NOTE = "3. NOTHING SEATS IN THE R.25 MAX AND R.19 MAX CORNERS."
 
 # Joint J2's two meeting corners (owner wording: nothing bears on either).
 # Op 410 of the traveler breaks the tongue's top edges .20 x 45 and the land
