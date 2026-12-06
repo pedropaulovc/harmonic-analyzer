@@ -21,6 +21,10 @@
   <text class="label" x="250" y="60">backed off running; plenty of {{fluid.ream}}</text>
   <line class="leader" x1="246" y1="52" x2="180" y2="133.29"/>
   <circle class="leader-dot" cx="180" cy="133.29" r="2"/>
+  <circle class="hidden" cx="272.86" cy="150" r="9"/>
+  <text class="label" x="130" y="276">jack under the head (schematic), {{process.jig_jack_from_face_in:.2dot}} behind its face</text>
+  <line class="leader" x1="272.86" y1="264" x2="272.86" y2="159"/>
+  <circle class="leader-dot" cx="272.86" cy="159" r="2"/>
   <text class="label" x="20" y="300">jig: 1 in 1018, 4.75 long, Ø.750 shank 2.00 long in the AXA No. 4 holder, head toward the</text>
   <text class="label" x="20" y="316">headstock; 3/8 clearance 1.90 deep from the shank end; 10-32 set screw 1.25 from the front face</text>
 </svg>
