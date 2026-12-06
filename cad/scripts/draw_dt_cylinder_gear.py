@@ -28,6 +28,7 @@ from _drawing_common import (
     finalize_drawing,
     new_project_drawing,
     read_required_properties,
+    rebuild_drawing,
     stamp_drawing_summary,
 )
 from _drawing_dimension_import import curate_view_dimensions
@@ -418,6 +419,92 @@ def _project_mm(
         tuple(value / 1000.0 for value in xyz_mm),
         label=label,
     )
+
+
+_SW_LINE_CENTER = 4  # swLineStyles_e.swLineCENTER
+
+
+def _add_lobe_axis_centerline(adapter: Any, front: Any) -> None:
+    """Draw the cam-lobe axis as a centreline, from the bore's far edge
+    through the bore and cam centres out to the tooth tips.
+
+    NotchPhase (3° ±.7°) is measured from this axis: the model's lobe-axis
+    construction line runs from the gear axis through the cam centre to the
+    tip radius, and the angle's extension leg starts at its tip.  The view's
+    centre marks stay square to the sheet, 1.5° off the lobe, so without this
+    line the leg read as starting in air at the teeth (machinist review of the
+    R2027x warm-up, 2 of 3).  The ends are model points projected through the
+    view, so the line is the axis itself.  The line is authored in the front
+    view's own sketch (sheet points through its ModelToSketchTransform, as
+    _cone_gear_sheet.sketch_view_circle does): a sheet-sketch line would land
+    in whichever view is active and, on this 3:2 sheet, at the sheet scale.
+    Both ends are read back, so a snap or a wrong sketch cannot pass.
+    """
+    direction = (CAM_X, CAM_Y)
+    length = math.hypot(*direction)
+    unit = (direction[0] / length, direction[1] / length)
+    ends_mm = (-BORE_DIA / 2.0, TIP_RADIUS)
+    ends = [
+        _project_mm(
+            adapter,
+            front,
+            (unit[0] * reach, unit[1] * reach, OVERALL_THICKNESS),
+            label=f"cam-lobe axis end {index}",
+        )
+        for index, reach in enumerate(ends_mm)
+    ]
+    centres = [
+        _project_mm(adapter, front, (x, y, OVERALL_THICKNESS), label=label)
+        for x, y, label in ((0.0, 0.0, "bore centre"), (CAM_X, CAM_Y, "cam centre"))
+    ]
+    (x0, y0), (x1, y1) = ends
+    span = math.dist(ends[0], ends[1])
+    for (cx, cy), label in zip(centres, ("bore centre", "cam centre"), strict=True):
+        off = abs((x1 - x0) * (y0 - cy) - (x0 - cx) * (y1 - y0)) / span
+        if off > 1e-6:
+            raise RuntimeError(f"cam-lobe axis misses the {label} by {off * 1000:.4f} mm")
+    ddoc = _early_bound(adapter.currentModel, "IDrawingDoc")
+    if not ddoc.ActivateView(view_name(adapter, front)):
+        raise RuntimeError("failed to activate the front view for the cam-lobe axis")
+    adapter.currentModel.ClearSelection2(True)
+    sketch = _early_bound(_early_bound(front, "IView").GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    points = []
+    for x, y in ends:
+        point = _early_bound(utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint")
+        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
+        points.append(tuple(float(value) for value in projected.ArrayData))
+    sketch_manager = _early_bound(adapter.currentModel.SketchManager, "ISketchManager")
+    previous_add_to_db = bool(sketch_manager.AddToDB)
+    sketch_manager.AddToDB = True
+    try:
+        centerline = sketch_manager.CreateCenterLine(*points[0], *points[1])
+    finally:
+        sketch_manager.AddToDB = previous_add_to_db
+    if centerline is None:
+        raise RuntimeError("failed to draw the cam-lobe axis centreline")
+    line = _early_bound(centerline, "ISketchLine")
+    for expected, accessor in ((points[0], "GetStartPoint2"), (points[1], "GetEndPoint2")):
+        drawn = _early_bound(getattr(line, accessor)(), "ISketchPoint")
+        actual = (float(drawn.X), float(drawn.Y), float(drawn.Z))
+        drift = max(abs(a - b) for a, b in zip(actual, expected, strict=True))
+        if drift > 1e-9:
+            raise RuntimeError(
+                f"cam-lobe axis {accessor} drew at {actual!r}, not {expected!r}"
+            )
+    # A sketch line otherwise prints in the under-defined sketch blue.
+    segment = _early_bound(centerline, "ISketchSegment")
+    segment.Color = 0  # COLORREF black
+    segment.Style = _SW_LINE_CENTER
+    adapter.currentModel.ClearSelection2(True)
+    rebuild_drawing(adapter, label="cam-lobe axis centreline")
+    if int(segment.Color) != 0 or int(segment.Style) != _SW_LINE_CENTER:
+        raise RuntimeError(
+            "cam-lobe axis did not keep black centreline font: "
+            f"color={int(segment.Color)}, style={int(segment.Style)}"
+        )
+    _telemetry.info(f"cam-lobe axis centreline {ends[0]!r} -> {ends[1]!r}")
 
 
 def _notch_detail(adapter: Any, front: Any) -> Any:
@@ -925,6 +1012,7 @@ def build(adapter: Any) -> dict[str, str]:
     _leader_outside_arrow(adapter, front_annotations, "CamDia")
     if not auto_center_marks(adapter, front, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center marks to cam-side front view")
+    _add_lobe_axis_centerline(adapter, front)
 
     # Face width and the overall (stacking) thickness are controlled; the cam
     # thickness between them is their difference, a checked REFERENCE between
