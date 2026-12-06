@@ -435,12 +435,6 @@ status = "on_hand"
 pieces = 1
 cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 25: \"Hand-Held Oil Dispenser, 16 FL oz Capacity with Flexible Nozzle\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\""]
 
-[tools.figure-stamp-set-1-8]
-name = "Steel figure stamp set, 1/8 in characters, 0-9"
-kind = "figure_stamp_set"
-status = "to_order"
-note = "Stamps the MHA-FR-01 serial (STAMP \"2\" / 1/8 FIGURE STAMP). Owner decision 2026-11-19 (#3124, item 1): the serial's glyph is a 1/8 figure stamp's (3.175 mm) and the shop buys a 1/8 set; it owned no figure stamps."
-
 [tools.chain-breaker-25]
 name = "Roller chain breaker for ANSI #25 chain"
 kind = "chain_breaker"
@@ -494,14 +488,11 @@ status = "to_order"
 note = "Not owned: to buy (owner 2026-11-29). The steel jaws of fixtures.bench-vise-irwin-6 (6 in, corrected from 4.5 in on 2026-12-02) hold the magnets; the 5 in pair leaves 1 in uncovered unless swapped for a 6 in pair before ordering. The pair's thickness is not published: the vise's opening with them on is not read."
 
 [tools.aviation-snips-straight]
-make = "Irwin"
-sku = "2073113"
-source = "https://www.travers.com/product/irwin-2073113-snips-61-163-025"
-purchase = "Travers 61-163-025, Irwin 2073113 aviation snips, 18 ga CRS capacity, 10 in overall, 1-3/8 in cut, $23.48 (read live 2026-11-23). Straight cut: the Travers listing does not state the direction, and Irwin's page for 2073113 (https://www.irwintools.com/product/2073113/utility-snips, read 2026-11-23) lists it as \"IRWIN Aviation Snips Straight\"."
 name = "Aviation snips, straight cut"
 kind = "snips"
-status = "to_order"
-note = "Not owned: to buy (the shop records no snips or sheet shear). Cuts the MHA-DT-03-TL-02 comb's blank off the .020 brass sheet; any straight-cut aviation snips rated for 18 ga mild steel serve on .020 brass."
+status = "on_hand"
+note = "On hand (owner, Pedro, 2026-12-06: already owns aviation snips; make/model, straight-cut direction, and gauge capacity not recorded — confirm straight-cut blade and capacity on .020 in brass before use). Replaces the unbought Travers 61-163-025 / Irwin 2073113 purchase candidate. Cuts the MHA-DT-03-TL-02 comb's blank off the .020 brass sheet and trims MHA-FR-04 Setup 3's waste offcut rails for Setup 4's etch trial piece."
+cite = ["Owner (Pedro) 2026-12-06: already owns aviation snips"]
 
 [tools.tramming-indicator-holder]
 name = "Zero Set universal test indicator holder, stepped 1/4-3/8-1/2 in post"
