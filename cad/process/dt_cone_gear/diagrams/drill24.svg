@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 300 px/in, from above in section: T024's piece, its outside turned to Ø.5402 to Z-.43; the C drill from the tailstock at .55 on the quill, past the part-off's place at Z-.3234; its feed arrowed. -->
+  <!-- Hand picture, to scale at 300 px/in, from above in section: T024's piece, its outside turned to Ø.5402 to Z-.43; the C drill from the tailstock at .38 on the quill, its full diameter past the part-off's place at Z-.3234; its feed arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 120: the C drill at .55 on the quill (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Op 120: the C drill at .38 on the quill (to scale, 300 px/in)</text>
   <rect class="part-kept" x="20.00" y="121.25" width="411.00" height="187.50"/>
   <rect class="part-kept" x="431.00" y="133.97" width="129.00" height="162.06"/>
   <rect class="clamp" x="330.00" y="76.25" width="50.00" height="45.00"/>
   <rect class="clamp" x="330.00" y="308.75" width="50.00" height="45.00"/>
   <rect class="fixture-vise" x="300.00" y="61.25" width="30.00" height="307.50"/>
   <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
-  <path class="part-removed" d="M560.00 178.70L398.81 178.70L377.00 215.00L398.81 251.30L560.00 251.30Z"/>
-  <path class="cutter" d="M377.00 215.00L398.81 178.70L740.00 178.70L744.00 183.89L740.00 189.07L744.00 194.26L740.00 199.44L744.00 204.63L740.00 209.81L744.00 215.00L740.00 220.19L744.00 225.37L740.00 230.56L744.00 235.74L740.00 240.93L744.00 246.11L740.00 251.30L398.81 251.30Z"/>
+  <path class="part-removed" d="M560.00 178.70L449.81 178.70L428.00 215.00L449.81 251.30L560.00 251.30Z"/>
+  <path class="cutter" d="M428.00 215.00L449.81 178.70L740.00 178.70L744.00 183.89L740.00 189.07L744.00 194.26L740.00 199.44L744.00 204.63L740.00 209.81L744.00 215.00L740.00 220.19L744.00 225.37L740.00 230.56L744.00 235.74L740.00 240.93L744.00 246.11L740.00 251.30L449.81 251.30Z"/>
   <line class="arrow" x1="720.00" y1="290.00" x2="670.00" y2="290.00"/>
   <text class="label" x="660.0" y="294.0" text-anchor="end">feed</text>
   <line class="dims" x1="462.98" y1="94.00" x2="462.98" y2="130.00"/>
