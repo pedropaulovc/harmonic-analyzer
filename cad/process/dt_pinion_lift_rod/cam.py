@@ -180,7 +180,9 @@ def _solve(f: Any, low: float, high: float) -> float:
     return (low + high) / 2
 
 
-def _crown_checks(plan: dict[str, Any], f: dict[str, Any], flats: list) -> None:
+def _crown_checks(
+    plan: dict[str, Any], f: dict[str, Any], flats: list, shop: dict[str, Any]
+) -> None:
     """The crown check and the flats' stations over the drawing's radius band.
 
     The 3/16 leaf across a crown rounder than it touches at the apex and
@@ -189,10 +191,14 @@ def _crown_checks(plan: dict[str, Any], f: dict[str, Any], flats: list) -> None:
     the rim and stands off the apex by h(L) − h(R). A feeler enters once the
     gap reaches its thickness; the gaps are narrowest on the least O.D., so
     the radii the check passes are taken there and must lie in the drawing's
-    band. The program cuts each flat from the apex, so its nearer end's
-    station from the root is that apex station less the crown's height: it
-    holds the root band for every crown in the drawing's band on any O.D. of
-    the bar."""
+    band. The rod's crown is accepted on its height over the band's radii
+    spanning every O.D. of the bar (the adapter's form heights); one bar's own
+    window is narrower by the heights' shift across the O.D. band, which must
+    stay under half the height gauge's resolution, so the gauge cannot tell
+    the two apart. The program cuts each flat from the apex, so its nearer
+    end's station from the root is that apex station less the crown's height:
+    it holds the root band for every crown in the drawing's band on any O.D.
+    of the bar."""
     p = plan["parameters"]
     far, outer = f["far_end"], f["outer"]
     leaf = p["dome_form_radius_in"] * IN
@@ -215,20 +221,22 @@ def _crown_checks(plan: dict[str, Any], f: dict[str, Any], flats: list) -> None:
             )
     if not (r_lo <= r_min and r_max <= r_hi):
         raise ValueError("the crown feelers pass a radius outside the drawing's band")
-    # Op 220's crown height band: the heights every bar O.D. gives inside the
-    # drawing's radius band (the shallowest R on the largest O.D. to the
-    # tallest on the least), rounded inward to .0001, so no O.D. passes a
-    # radius outside it.
-    for key, value, step in (
-        ("crown_height_min", _cap(r_hi, d_hi / 2), math.ceil),
-        ("crown_height_max", _cap(r_lo, d_lo / 2), math.floor),
-    ):
-        printed = step(value / IN * 1e4 - (1e-6 if step is math.ceil else -1e-6)) / 1e4
-        if not math.isclose(p[f"{key}_in"], printed, abs_tol=1e-9):
-            raise ValueError(
-                f"process.{key}_in {p[f'{key}_in']:g}, the band is {printed:.4f}"
-            )
-        _agree(plan, f"{key}_mm", p[f"{key}_in"] * IN)
+    # Op 220's crown height band is the adapter's (R.20 on the least O.D. to
+    # R.18 on the greatest); one bar's window moves with its O.D. by this much.
+    shift = max(
+        _cap(r, d_hi / 2) - _cap(r, d_lo / 2) for r in (r_lo, r_hi)
+    )
+    if not math.isclose(p["crown_height_shift_in"], round(shift / IN, 4), abs_tol=1e-9):
+        raise ValueError(
+            f"process.crown_height_shift_in {p['crown_height_shift_in']:g}, "
+            f"the window shifts {shift / IN:.4f}"
+        )
+    resolution = shop["gauges"]["height-gauge"]["resolution_mm"]
+    if not p["crown_height_shift_in"] * IN < resolution / 2:
+        raise ValueError(
+            "crown_height_shift_in: one bar's crown height window differs from "
+            "the band by half the height gauge's resolution or more"
+        )
     tall = _cap(r_lo, d_hi / 2)
     short = _cap(r_hi, d_lo / 2)
     for fl in flats:
@@ -310,7 +318,7 @@ def context(
     if len({round(fl["depth"], 6) for fl in flats}) != 1:
         raise ValueError("the flats are cut to different depths")
     depth = flats[0]["depth"]
-    _crown_checks(plan, f, flats)
+    _crown_checks(plan, f, flats, shop)
 
     # The rod on one parallel standing on edge, centred between the jaws, its
     # O.D. in the jaws: the jaw tops stand above Z0 (the O.D. top) by the jaw
