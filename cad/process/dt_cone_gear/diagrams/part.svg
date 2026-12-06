@@ -8,8 +8,8 @@
   <rect class="clamp" x="378.00" y="338.75" width="50.00" height="45.00"/>
   <rect class="fixture-vise" x="348.00" y="31.25" width="30.00" height="367.50"/>
   <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
-  <path class="holes" d="M461.00 175.51L446.23 175.51L422.50 215.00L446.23 254.49L461.00 254.49Z"/>
-  <rect class="holes" x="461.00" y="173.64" width="99.00" height="82.72"/>
+  <path class="holes" d="M488.13 175.51L481.43 175.51L457.70 215.00L481.43 254.49L488.13 254.49Z"/>
+  <rect class="holes" x="488.13" y="173.64" width="71.87" height="82.72"/>
   <line class="dims" x1="488.85" y1="88.81" x2="488.85" y2="124.81"/>
   <text class="label" x="488.9" y="82.8" text-anchor="middle">Z-.3234</text>
   <rect class="part-removed" x="475.10" y="256.36" width="13.75" height="44.82"/>

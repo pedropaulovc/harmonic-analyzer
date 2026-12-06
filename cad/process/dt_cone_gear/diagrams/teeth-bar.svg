@@ -26,7 +26,7 @@
   <text class="label" x="450.0" y="90.0">finished back face, X-.2934</text>
   <line class="leader" x1="452.00" y1="95.00" x2="515.99" y2="120.84"/>
   <circle class="leader-dot" cx="515.99" cy="120.84" r="2.00"/>
-  <text class="label" x="40.0" y="505.0">head 3-jaw on the bar, 1.25 from X0</text>
+  <text class="label" x="40.0" y="505.0">dividing head 3-jaw on the bar, 1.25 from X0</text>
   <line class="leader" x1="42.00" y1="491.00" x2="347.50" y2="216.88"/>
   <circle class="leader-dot" cx="347.50" cy="216.88" r="2.00"/>
   <text class="label" x="40.0" y="330.0">#6 cutter, Ø1.75</text>

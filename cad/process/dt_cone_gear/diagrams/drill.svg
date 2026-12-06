@@ -1,20 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 220 px/in, from above, in section through the axis: T036's piece, its outside turned to Z-.43; the 23/64 drill from the tailstock at the end of its cut, .55 deep on the quill scale, its full diameter past the part-off's place at Z-.3234; its feed arrowed. -->
+  <!-- Hand picture, to scale at 220 px/in, from above, in section through the axis: T036's piece, its outside turned to Z-.43; the 23/64 drill from the tailstock at the end of its cut, .39 on the quill scale: its full diameter ends at Z-.357, inside the parting groove (Z-.3234 to Z-.3859), its point (Z-.465) .059 past the next blank's faced end; its feed arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
-  <text class="title" x="20" y="22">Op 50: the 23/64 drill at .55 on the quill (the 1-1/8 piece shown; to scale, 220 px/in)</text>
+  <text class="title" x="20" y="22">Op 50: the 23/64 drill at .39 on the quill (the 1-1/8 piece shown; to scale, 220 px/in)</text>
   <rect class="part-kept" x="20.00" y="91.25" width="445.40" height="247.50"/>
   <rect class="part-kept" x="465.40" y="128.81" width="94.60" height="172.37"/>
   <rect class="clamp" x="378.00" y="46.25" width="50.00" height="45.00"/>
   <rect class="clamp" x="378.00" y="338.75" width="50.00" height="45.00"/>
   <rect class="fixture-vise" x="348.00" y="31.25" width="30.00" height="367.50"/>
   <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
-  <path class="part-removed" d="M560.00 175.51L446.23 175.51L422.50 215.00L446.23 254.49L560.00 254.49Z"/>
+  <path class="part-removed" d="M560.00 175.51L481.43 175.51L457.70 215.00L481.43 254.49L560.00 254.49Z"/>
   <line class="dims" x1="488.85" y1="88.81" x2="488.85" y2="124.81"/>
   <text class="label" x="488.9" y="82.8" text-anchor="middle">Z-.3234</text>
-  <path class="cutter" d="M422.50 215.00L446.23 175.51L740.00 175.51L744.00 180.78L740.00 186.04L744.00 191.31L740.00 196.57L744.00 201.84L740.00 207.10L744.00 212.37L740.00 217.63L744.00 222.90L740.00 228.16L744.00 233.43L740.00 238.69L744.00 243.96L740.00 249.22L744.00 254.49L446.23 254.49Z"/>
+  <line class="dims" x1="475.10" y1="305.00" x2="475.10" y2="400.00"/>
+  <text class="label" x="475.1" y="415.0" text-anchor="middle">Z-.3859, the next blank's end</text>
+  <path class="cutter" d="M457.70 215.00L481.43 175.51L740.00 175.51L744.00 180.78L740.00 186.04L744.00 191.31L740.00 196.57L744.00 201.84L740.00 207.10L744.00 212.37L740.00 217.63L744.00 222.90L740.00 228.16L744.00 233.43L740.00 238.69L744.00 243.96L740.00 249.22L744.00 254.49L481.43 254.49Z"/>
   <line class="arrow" x1="700.00" y1="285.40" x2="650.00" y2="285.40"/>
   <text class="label" x="640.0" y="289.4" text-anchor="end">feed</text>
-  <text class="label" x="745.0" y="70.0" text-anchor="end">23/64 drill, quill at .55</text>
+  <text class="label" x="745.0" y="70.0" text-anchor="end">23/64 drill, quill at .39</text>
   <line class="leader" x1="743.00" y1="75.00" x2="690.00" y2="177.60"/>
   <circle class="leader-dot" cx="690.00" cy="177.60" r="2.00"/>
   <line class="datum" x1="560.00" y1="314.00" x2="560.00" y2="380.00"/>

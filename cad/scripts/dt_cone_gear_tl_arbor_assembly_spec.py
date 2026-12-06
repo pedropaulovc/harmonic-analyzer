@@ -195,13 +195,21 @@ CONE_NUMBER = str(_config.parts("dt-cone-gear")["number"])
 # centring in that cut. The flat stands upright facing the cutter (so the key
 # points at it); a spindle test indicator zeroed FLAT_SWEEP_SPAN / 2 above the
 # flat's middle (the head's axis height) and run FLAT_SWEEP_SPAN down by Z
-# reads span * tan(e) for a lean e. Turning the head moves the lower point by
-# half that (the sweep is centred on the axis), so halving the reading levels
-# the flat. The reading is the owned 0.001 mm lever indicator's (7-8
+# reads span * tan(e) for a lean e. Turning item 1 in the slackened jaws
+# moves the lower point by half that (the sweep is centred on the axis), so
+# halving the reading levels the flat. The dividing head is turned only by
+# whole holes of the blank's index circle, its index pin always in a hole:
+# levelling by the crank would leave the pin between holes, and seating it
+# then would cost up to half a hole at the gear, past the clock stack's
+# margin (#4148). The reading is the owned 0.001 mm lever indicator's (7-8
 # graduations; owner, 2026-11-30). Lock the head spindle while mounting blank,
 # collar, and nut, then unlock to index.
 FLAT_SWEEP_READING = 0.0003 * INCH
 FLAT_SWEEP_SPAN = arbor.WITNESS_FLAT_SWEEP
+# The indicator is taken this far off the flat, square to it, before the head
+# turns: the flat lies .050 inside the Ø.61 grip, so the turning grip passes
+# .050 short of the stylus.
+INDICATOR_CLEAR = 0.10 * INCH
 KEY_CLOCK_FROM_FLAT_DEG = math.degrees(math.atan(FLAT_SWEEP_READING / FLAT_SWEEP_SPAN))
 KEY_CLOCK_FROM_CENTRING_DEG = math.degrees(
     arbor.KEY_CLEARANCE_MM[1] / 2.0 / (arbor.BORE_MIN_MM / 2.0)
@@ -327,8 +335,8 @@ _FITTING: tuple[str, ...] = (
     f"COAT ITEM {_K} WITH {arbor.KEY_BOND}.",
     f"PUSH ITEM {_K} INTO ITEM {_A}'S KEYSEAT, ITS CHAMFERED EDGES DOWN, AGAINST "
     f"THE KEYSEAT'S END NEAREST ITEM {_A}'S SHOULDER.",
-    f"WIPE ALL {arbor.KEY_BOND} OFF ITEM {_A}'S {_SEAT_TEXT} SEAT AND OUT OF THE "
-    f"KEYSEAT BEYOND ITEM {_K}.",
+    f"WIPE {arbor.KEY_BOND} OFF ITEM {_A}'S {_SEAT_TEXT} SEAT AND THE KEYSEAT PAST "
+    f"ITEM {_K}.",
     f"PRESS ITEM {_K} ONTO THE KEYSEAT'S FLOOR, ITEM {_A} LYING KEYSEAT UP.",
     "LET THE BOND CURE 24 H.",
     f"CHECK: ITEM {_K} DOES NOT MOVE BY HAND.",
@@ -348,17 +356,31 @@ _FITTING += (
     "AS THE DIVIDING HEAD TURNS.",
 )
 RUNOUT_CHECK_STEP = len(_FITTING) + 1
+GRIP_STEP = RUNOUT_CHECK_STEP - 2
 _FITTING += (
     f"CHECK: EACH READS {arbor.inch_text(SEAT_RUNOUT_READING, 4)} TOTAL OR LESS.",
+    # The foil goes in with the jaws open, so the shoulder is set again too.
     f"IF STEP {RUNOUT_CHECK_STEP} FAILS, ADD A LAYER OF ALUMINIUM FOIL UNDER THE JAW "
-    f"AT THE HIGH READING AND REPEAT FROM STEP {RUNOUT_CHECK_STEP - 1}.",
+    f"AT THE HIGH READING AND REPEAT FROM STEP {GRIP_STEP}.",
 )
-CRANK_GATE_STEP = len(_FITTING) + 1
+# The 64T crank gear's flat is not turned toward the cutter (its own traveler
+# turns it down, off its probe's Y touch: Codjiflo P1, #4173 round 2), but its
+# spindle is locked before the blank's nut is torqued, like a cone blank's
+# (Codjiflo P1, #4173 round 3); the gate after the lock sends it to the
+# blank. The spindle is locked before the flat is read and stays locked while
+# the chuck is slackened to turn item 1 in its jaws, so the chuck key cannot
+# turn the head across the worm's backlash (Codjiflo P1, #4173). The remedy
+# takes the indicator off the flat, unlocks and repeats from the grip, which
+# re-reads the standoff and the runout as the head turns (kit-state walk,
+# #4173: the stylus must be off the flat before the head turns).
+LOCK_STEP = len(_FITTING) + 2
+CRANK_GATE_STEP = LOCK_STEP + 1
 _FITTING += (
-    "",  # the gate's text cites the lock step, numbered below
-    f"TURN THE DIVIDING HEAD UNTIL ITEM {_A}'S FLAT FACES THE CUTTER.",
-    f"ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON THE FLAT {_FLAT_ABOVE} "
-    "ABOVE ITS MIDDLE.",
+    f"FOR AN {CONE_NUMBER} BLANK, TURN THE DIVIDING HEAD BY WHOLE HOLES OF ITS "
+    f"INDEX CIRCLE UNTIL ITEM {_A}'S FLAT FACES THE CUTTER.",
+    "LOCK THE DIVIDING HEAD'S SPINDLE.",
+    "",  # the gate's text cites the blank's step, numbered below
+    f"ZERO AN INDICATOR IN THE MILL SPINDLE {_FLAT_ABOVE} ABOVE THE FLAT'S MIDDLE.",
 )
 ZERO_STEP = len(_FITTING)
 _SETTING: tuple[str, ...] = (
@@ -366,13 +388,19 @@ _SETTING: tuple[str, ...] = (
     f"CHECK: THE INDICATOR READS ZERO WITHIN {_READING}.",
 )
 CHECK_STEP = ZERO_STEP + len(_SETTING)
+# The jaw turn, one action a step (kit machinist review, farm cgfix-kit-a2):
+# a passing check skips it to the blank.
+_INDICATOR_OFF = f"MOVE THE INDICATOR {arbor.inch_text(INDICATOR_CLEAR, 2)} OFF THE FLAT BY Y."
 _SETTING += (
-    f"IF STEP {CHECK_STEP} FAILS, TURN THE DIVIDING HEAD UNTIL THE INDICATOR READS "
-    f"HALF ITS STEP {CHECK_STEP} READING AND REPEAT FROM STEP {ZERO_STEP}.",
+    f"IF STEP {CHECK_STEP} PASSES, GO TO STEP {CHECK_STEP + 7}.",
+    "SLACKEN THE DIVIDING HEAD'S 3-JAW CHUCK.",
+    f"TURN ITEM {_A} IN ITS JAWS TO HALF THE STEP {CHECK_STEP} READING.",
+    "TIGHTEN THE DIVIDING HEAD'S 3-JAW CHUCK.",
+    _INDICATOR_OFF,
+    f"UNLOCK THE DIVIDING HEAD'S SPINDLE AND REPEAT FROM STEP {GRIP_STEP}.",
 )
-LOCK_STEP = ZERO_STEP + len(_SETTING) + 1
+MOUNT_STEP = ZERO_STEP + len(_SETTING) + 1
 _SETTING += (
-    "LOCK THE DIVIDING HEAD'S SPINDLE.",
     f"SLIDE THE BLANK ONTO ITEM {_A} OVER ITEM {_K} TO ITEM {_A}'S SHOULDER.",
     "SLIDE THE BLANK'S COLLAR (SETUP TABLE) ON AGAINST THE BLANK.",
     f"TIGHTEN ITEM {_N} AGAINST THE COLLAR TO {_TORQUE_TEXT}, DRY.",
@@ -384,15 +412,17 @@ _SETTING += (f"FOR AN {CONE_NUMBER} BLANK, REPEAT STEPS {ZERO_STEP} AND {ZERO_ST
 RECHECK_STEP = ZERO_STEP + len(_SETTING) + 1
 _SETTING += (
     f"FOR AN {CONE_NUMBER} BLANK, CHECK: THE READING IS ZERO WITHIN {_READING}.",
-    f"IF STEP {RECHECK_STEP} FAILS, UNDO STEPS {RECHECK_STEP - 3} TO {LOCK_STEP} AND "
+    f"IF STEP {RECHECK_STEP} FAILS, UNDO STEPS {RECHECK_STEP - 3} TO {MOUNT_STEP} AND "
     f"REPEAT FROM STEP {ZERO_STEP}.",
+    f"FOR AN {CONE_NUMBER} BLANK, {_INDICATOR_OFF}",
     "UNLOCK THE DIVIDING HEAD'S SPINDLE.",
     "TURN THE DIVIDING HEAD BY THE BLANK'S FIRST INDEX (SETUP TABLE).",
 )
-# The 64T is not clocked (setup table): it skips the flat's level.
+# The 64T is not clocked (setup table): from the spindle lock it skips the
+# flat's level to the blank.
 _FITTING_GATED = (
     *_FITTING[: CRANK_GATE_STEP - 1],
-    f"FOR AN {SHOWN_BLANK.number} BLANK, GO TO STEP {LOCK_STEP}.",
+    f"FOR AN {SHOWN_BLANK.number} BLANK, GO TO STEP {MOUNT_STEP}.",
     *_FITTING[CRANK_GATE_STEP:],
 )
 _STEPS: tuple[str, ...] = (*_FITTING_GATED, *_SETTING)
