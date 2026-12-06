@@ -782,7 +782,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Finish Z0 to Z-.5500 (the first plug's length and its kerf) toward `<(S1min + S1max)/2 − {{process.bond_aim_in:.5dot}}>`, the middle of its window, miking between the last light passes, the last reading at two places 90° apart; the rest stays at the rough Ø for the second plug. Then the end's corner chamfered {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side (the plug's seated end); the loupe on the end face: the chamfer's band from the rim inward is its leg."
 diagram = { file = "diagrams/plugs.svg", alt = "Plan from above, 4 px/mm, as this setup's picture: the plug turned to the middle of its window with its end chamfer; the parting line {{cad.cone_boss_plug_length_in:.2dot}} from the end." }
-inspection = "Both readings between `<S1max − .003>` and `<S1min − .0005>` (note 4's .0005–.003 at every reading of the socket). Chamfer leg 4–6 reticle divisions (.004 each: .016–.024, inside the drawing's {{cad.cone_boss_plug_seat_chamfer_min_in:.3dot}}–{{cad.cone_boss_plug_seat_chamfer_max_in:.3dot}}); under 4: a touch more with the tool's side."
+inspection = "Both readings between `<S1max − .003>` and `<S1min − .0005>` (note 4's .0005–.003 at every reading of the socket). Chamfer leg 3¾–6¼ reticle divisions (.004 each: the drawing's {{cad.cone_boss_plug_seat_chamfer_min_in:.3dot}}–{{cad.cone_boss_plug_seat_chamfer_max_in:.3dot}}); under 3¾: a touch more with the tool's side."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cone_boss_bond_clearance_band_mm}}" }]
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
@@ -790,7 +790,7 @@ cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over `<S1min − .0005>` (plug 2: `<S2min − .0005>`): another light pass and mike again. Under `<S1max − .003>` (plug 2: `<S2max − .003>`), or a chamfer leg over 6 divisions: part the plug off as Op 400 and throw it away; draw the bar out about .55 more, face the end back past the parted stub (about .05) and DRO Z0 on it. Plug 1: on from Op 370's roughing. Plug 2: rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}} (no further: about .75 is out of the jaws); then Op 410 from its finish, the power feed stopped at Z-.5000 and the last .05 to the bar's shoulder by the handwheel. Either way, the sleeve then from a second bar, as in Op 470."
+instruction = "Over `<S1min − .0005>` (plug 2: `<S2min − .0005>`): another light pass and mike again. Under `<S1max − .003>` (plug 2: `<S2max − .003>`), or a chamfer leg over 6¼ divisions: part the plug off as Op 400 and throw it away; draw the bar out about .55 more, face the end back past the parted stub (about .05) and DRO Z0 on it. Plug 1: on from Op 370's roughing. Plug 2: rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}} (no further: about .75 is out of the jaws); then Op 410 from its finish, the power feed stopped at Z-.5000 and the last .05 to the bar's shoulder by the handwheel. Either way, the sleeve then from a second bar, as in Op 470."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -810,7 +810,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "The second plug: face the parted end clean, DRO Z0 on it, finish Z0 to Z-.5500 toward `<(S2min + S2max)/2 − {{process.bond_aim_in:.5dot}}>` as above, miking between the last light passes, and chamfer the end's corner {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side; the loupe on it as in Op 380."
-inspection = "Both readings between `<S2max − .003>` and `<S2min − .0005>`; chamfer leg 4–6 divisions (under 4: a touch more with the tool's side). Out: Op 390's plug 2 remedies."
+inspection = "Both readings between `<S2max − .003>` and `<S2min − .0005>`; chamfer leg 3¾–6¼ divisions (under 3¾: a touch more with the tool's side). Out: Op 390's plug 2 remedies."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cone_boss_bond_clearance_band_mm}}" }]
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
