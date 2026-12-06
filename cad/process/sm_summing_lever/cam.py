@@ -204,6 +204,9 @@ SLIT_UNDER_FLOOR_MM = 0.254
 # this far over the slit's bottom.
 FLOOR_LEFT_MM = 0.254
 FLOOR_OVER_SLIT_MM = 0.05
+# Op 90's least C depth leaves an insert made this far under the sharp
+# ridge's h inside the floor window (Op 270).
+H_MARGIN_MM = 0.1016
 END_SKIN_MM = 0.762
 # Side A's X reference on E's end block: a face this far inside the
 # shortest blank's end, from Y +.20 to +1.20 in (side A), clear of the
@@ -1522,15 +1525,33 @@ def context(
         "floor_set_mm",
         round((-slot_floor + g["ridge_above_c"]) / IN, 4) * IN,
     )
-    for key in ("h_min_mm", "h_max_mm"):
-        deeper = p[key] - h_sharp * IN
+    # The floor made to an insert lies c + h less the ridge's height under A
+    # (c, C's depth under A read in Op 90): between the slots program's floor
+    # and the slit's bottom less its margin, and in the drawing's range. Op
+    # 270 prints h's window from the measured c; Op 90 holds c at least
+    # c_min, so an insert made H_MARGIN_MM under the sharp ridge's h still
+    # fits; h_min and h_max are the window's ends over c_min to the
+    # drawing's deepest C (the gauge's band).
+    window = (
+        -slot_floor + g["ridge_above_c"] - FLOOR_LEFT_MM,
+        -slot_floor + g["ridge_above_c"] + SLIT_UNDER_FLOOR_MM - FLOOR_OVER_SLIT_MM,
+    )
+    _agree(plan, "h_plus_c_min_mm", window[0])
+    _agree(plan, "h_plus_c_max_mm", window[1])
+    c_min = math.ceil((window[0] - h_sharp * IN + H_MARGIN_MM) / 0.0254 - 1e-6) * 0.0254
+    c_max = f["plate_top"]["crest_above_c"][1]
+    _agree(plan, "c_min_mm", c_min)
+    _agree(plan, "h_min_mm", window[0] - c_max)
+    _agree(plan, "h_max_mm", window[1] - c_min)
+    for end in window:
         if not (
-            -FLOOR_LEFT_MM <= deeper <= SLIT_UNDER_FLOOR_MM - FLOOR_OVER_SLIT_MM
-            and g["floor_depth_range"][0]
-            <= -g["slot_floor"] + deeper
+            g["floor_depth_range"][0]
+            <= end - g["ridge_above_c"] - top
             <= g["floor_depth_range"][1]
         ):
-            raise ValueError(f"{key}: the floor made to it leaves its bounds")
+            raise ValueError("the floor window leaves the drawing's range")
+    if h_sharp * IN > window[1] - c_max:
+        raise ValueError("the sharp ridge's h overflows the floor window at C's deepest")
     insert_length = g["shank_length"] + g["stub_length"]
     # The tap stack's ceiling under the guide (Setups 10, 11): the spindle-to-table
     # maximum less the tool-change clearance, the blocks, the faced bar and
