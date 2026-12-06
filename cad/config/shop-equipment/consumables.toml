@@ -515,8 +515,23 @@ name = "Brass shim stock, 26, 24 and 22 gauge"
 kind = "shim"
 status = "on_hand"
 gauges = [26, 24, 22]
-note = "Owned in three gauges, B&S nominal .0159, .0201 and .0253 in (not measured). No thinner brass shim is on record: a traveler that calls for a thinner wrap, such as .002, is not served by this stock."
+note = "Owned in three gauges, B&S nominal .0159, .0201 and .0253 in (not measured). Thinner wraps, such as the knob shaft's .002, come from consumables.brass-shim-packet-precision-sr (to order)."
 cite = ["Owner (Pedro) 2026-12-06, relayed by Main: brass shim stock owned, 26, 24 and 22 ga (issue #3754 item 5)"]
+
+# Thin brass shim (owner, Pedro, 2026-12-06, relayed by Main: "BUY" a brass
+# shim assortment covering .001-.003, about $10-20, recorded to_order): the
+# .002 wraps pd_transgear_knob_shaft's Setups 6, 7 and 10 call for, thinner
+# than the owned 22-26 ga stock (consumables.brass-shim-stock-22-24-26ga).
+[consumables.brass-shim-packet-precision-sr]
+name = "Precision Brand brass shim packet SR: two sheets each .001, .002 and .003 in, 3-3/8 x 6 in"
+kind = "shim"
+make = "Precision Brand"
+sku = "Shim Packet SR"
+source = "https://hvhindustrial.com/product/44875"
+status = "to_order"
+purchase = "HVH Industrial, Precision Brand Brass Shim Packet SR, $22.65, in stock (6), ships in 1 day (read live 2026-12-06)."
+note = "Not owned: to buy. The .001-.003 brass for the lathe's thin jaw wraps (the knob shaft's .002 wraps); 120 sq in in all."
+cite = ["Owner (Pedro) 2026-12-06, relayed by Main: thin shim BUY, a brass shim assortment covering .001-.003, live in-stock SKU, about $10-20, recorded to_order", "HVH Industrial, Precision Brand Brass Shim Packet, MPN Shim Packet SR (https://hvhindustrial.com/product/44875), read live 2026-12-06: \"two sheets each of 0.001\\\", 0.002\\\", and 0.003\\\" thicknesses\"; \"Each sheet measures 3-3/8\\\" x 6\\\"\"; \"$22.65\"; \"Availability: In stock\"; \"Quantity: 6\""]
 
 # Jaw shims for the dividing head's 3-jaw (MHA-DT-03-TL-05, the seat's runout
 # check): the thinnest feeler leaf (.0015) moves a reading by about .002, more
