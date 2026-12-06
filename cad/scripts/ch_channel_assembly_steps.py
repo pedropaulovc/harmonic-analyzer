@@ -63,26 +63,49 @@ HA_ANCHORS_SET_REF = "MHA-HA-00 STEP 5"
 # arms are threaded on, each end arm is pushed toward its ear as far as its
 # rod lets it (a floating arm would slide away from the leaf) and the end
 # hubs are checked clear of the ears (machinist review, PR #1605: a failed
-# check re-sets a bracket that can still move). Each end has its own remedy
-# block, one action a step (rule 22): the left bracket, set and screwed at
-# MHA-DT-00, is reset per its own sub-steps; both blocks return to the bare
-# shaft. The foot hole is transferred and the bracket screwed down only once
-# that check has passed. The arms are checked to slide freely with their
-# rods once the shaft is held.
-LEFT_HUB_REMEDY: tuple[str, ...] = (
-    "left-hub-shaft-drawn-back",
-    "left-hub-clamp-eased",
-    "left-hub-hold-down-loosened",
-    "left-hub-bracket-reset",
-    "left-hub-hold-down-tightened",
-    "left-hub-bracket-rechecked",
-    "left-hub-return",
+# check re-sets a bracket that can still move). The remedy is one block, one
+# action a step (rule 22), in the order it is used. test_channel_axial_budget
+# names every term the end air charges as a kitted part (checked loose at
+# parts-kitted, or each MHA-DT-12 at MHA-DT-00 step 8A), a fitter's setting
+# the block makes again (the left bracket at MHA-DT-00 10B-10F, the right
+# ear's span), the bank's datum, checked at MHA-DT-00 while the bank is still
+# open (8W-8Y: MHA-DT-26 miced again, the front MHA-DT-02 found again in its
+# setting table row 2, both re-set from 8S if either fails), or nominal
+# geometry, and proves that with every kitted part within its limits, the
+# datum checked and every setting made within its band each end hub passes
+# its leaf. Owner ruling 2026-12-06 (Pedro, #4192, option b): "(b) Catch it
+# earlier: add an end-air check at MHA-DT-00 right after the bank datum is
+# set (8T), while the bank is still open and nothing is drilled against it;
+# if it fails there, re-set 8S-8T (or re-kit) before going on; CH-00 then
+# only has bracket and span re-sets left." So a failure here is a bracket
+# setting made outside its band: the block re-makes the left bracket per its
+# own sub-steps (its own foot hole still on its own tap) and takes the right
+# ear out to the span's upper limit, then goes back to the bare shaft. The
+# foot hole is transferred and the bracket screwed down only once the check
+# has passed. The arms are checked to slide freely with their rods once the
+# shaft is held.
+END_HUB_REMEDY: tuple[str, ...] = (
+    "hub-shaft-drawn-back",
+    "hub-clamp-eased",
+    "hub-hold-down-loosened",
+    "hub-bracket-reset",
+    "hub-hold-down-tightened",
+    "hub-bracket-rechecked",
+    "hub-span-to-upper-limit",
+    "hub-return",
 )
-RIGHT_HUB_REMEDY: tuple[str, ...] = (
-    "right-hub-shaft-drawn-back",
-    "right-hub-clamp-eased",
-    "right-hub-span-to-upper-limit",
-    "right-hub-return",
+# The kit: at the bench, first, before anything is pinned or the bank is
+# closed, each ITEM 9 arm and ITEM 10 rod is checked on exactly the features
+# whose bands the end air charges (test_channel_axial_budget.END_AIR_CLASS:
+# the arm's hub length, arm thickness and strap position to the hub; the
+# rod's ring thickness and ring face position, its tine wall and its fork
+# slot width), and one outside its drawing is exchanged then, while it is
+# still loose, for one that passes the same check. The brackets are set on
+# their ears' inner faces, so no bracket band is charged. The MHA-DT-12
+# gears are checked at MHA-DT-00 step 8A.
+KIT_CHECK: tuple[str, ...] = (
+    "parts-kitted",
+    "kit-part-exchanged",
 )
 # A pin that slid in by hand rejects its rod or bar (owner ruling 2026-11-28:
 # drawing note 1's press fit holds; the 2026-11-24 SLIP-and-bond route is
@@ -111,6 +134,7 @@ STRAP_SHAKE_REMEDY: tuple[str, ...] = (
     "strap-set-return",
 )
 ROCKER_SEQUENCE: tuple[str, ...] = (
+    *KIT_CHECK,
     RODS_PINNED_KEY,
     "rod-pins-dressed",
     "rod-pins-held",
@@ -126,8 +150,7 @@ ROCKER_SEQUENCE: tuple[str, ...] = (
     "rocker-hubs-threaded",
     "end-arms-pushed-to-ears",
     "end-hubs-clear",
-    *LEFT_HUB_REMEDY,
-    *RIGHT_HUB_REMEDY,
+    *END_HUB_REMEDY,
     "south-foot-transferred",
     "south-foot-tapped",
     "south-bracket-screwed",

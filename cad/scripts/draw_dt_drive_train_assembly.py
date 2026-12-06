@@ -1057,13 +1057,13 @@ def _step_ref(key: str, letter: str = "") -> str:
 
 SETTING_TABLE_TITLE = (
     "SETTING TABLE - DRO ZEROED ON THE MHA-FR-01 HOLE-TABLE DATUM FACES AT STEP "
-    f"{_step_ref('cylinder-stack-accepted', 'P')}; W IS THE PART AS MICED"
+    f"{_step_ref('cylinder-stack-accepted', 'R')}; W IS THE PART AS MICED"
 )
 SETTING_TABLE_HEADER = ("ROW", "STEP", "SETTING", "MEASURE FIRST", "SET TO / ACCEPT", "CHECK WITH")
 SETTING_TABLE_ROWS = (
     (
         "1",
-        _step_ref("cylinder-stack-accepted", "E"),
+        _step_ref("cylinder-stack-accepted", "G"),
         "GEAR 0 CAM FACE TO GEAR 19 BACK FACE",
         "-",
         STACK_WINDOW,
@@ -1071,21 +1071,21 @@ SETTING_TABLE_ROWS = (
     ),
     # DT-00 machinist round 1: delegated ruling 2026-11-25 (Main), no
     # precedent; owner review #2144 (D36; accept DT-15, necessity N-01): the
-    # .007 window stays and the row names the route 8R sets it by: the
+    # .007 window stays and the row names the route 8T sets it by: the
     # mill's Y DRO (MagXact MX-100M, cad/config/shop-equipment/dro.toml) from
-    # its zero on the MHA-FR-01 Y datum face at 8P, the face found with the
+    # its zero on the MHA-FR-01 Y datum face at 8R, the face found with the
     # edge finder (tools.edge-finder).
     (
         "2",
-        f"{_step_ref('cylinder-stack-accepted', 'Q')}-{_step_ref('cylinder-stack-accepted', 'R')}",
+        f"{_step_ref('cylinder-stack-accepted', 'S')}-{_step_ref('cylinder-stack-accepted', 'T')}",
         "FRONT MHA-DT-02 INNER FACE, DRO Y",
         "W = MHA-DT-26 THICKNESS",
         FRONT_STRAP_Y_WINDOW,
-        f"DRO Y FROM {_step_ref('cylinder-stack-accepted', 'P')} ZERO, EDGE FINDER",
+        f"DRO Y FROM {_step_ref('cylinder-stack-accepted', 'R')} ZERO, EDGE FINDER",
     ),
     (
         "3",
-        f"{_step_ref('cylinder-stack-accepted', 'S')}, {_step_ref('cylinder-bank-located', 'E')}",
+        f"{_step_ref('cylinder-stack-accepted', 'U')}, {_step_ref('cylinder-bank-located', 'E')}",
         "MANDREL CENTRE AT EACH MHA-DT-02, DRO X",
         "-",
         BANK_X_LIMITS,
@@ -1300,13 +1300,13 @@ def lever_pin_peen_note_xy(tip: tuple[float, float]) -> tuple[float, float]:
 
 # Step 10 screws the back MHA-CH-08 down with the channel's own hold-down.
 NORTH_BRACKET_SCREW = str(_config.parts("ch-vn-bracket-hold-down-screw")["number"])
-# Steps 8A-8C hang each MHA-CH-00 connecting rod and rocker arm pair on its cam by
+# Steps 8C-8E hang each MHA-CH-00 connecting rod and rocker arm pair on its cam by
 # their own numbers (rubric sample review of v47: "ROD + ARM PAIR" named no part).
 CONNECTING_ROD = str(_config.parts("ch-connecting-rod")["number"])
 ROCKER_ARM = str(_config.parts("ch-rocker-arm")["number"])
 # The step that sets the channel's rods and rocker arms on the cams (the
 # interface notes cite it).
-CHANNEL_RODS_SET_AT = _step_ref("cylinder-stack-accepted", "B")
+CHANNEL_RODS_SET_AT = _step_ref("cylinder-stack-accepted", "D")
 # Step 5's chain wheel is the paper drive's removable sprocket (its T12
 # configuration, pd_transgear_removable_spec); the machinist review of
 # 8e6a0dbd8 asked for its own number.  The sheet prints no "T12": the code
@@ -1329,7 +1329,7 @@ ASSEMBLED_HEADING = (
 # --- sheet 16: the setting table's fits and acceptances ----------------------
 # R5 machinist review (rule 22): every measurable fit and acceptance a step or
 # check makes prints as a row of sheet 16, numbered on from sheet 15's rows,
-# and its step cites the row in place of the number (as 8Q-8S and 10B-10C
+# and its step cites the row in place of the number (as 8S-8U and 10B-10C
 # cite rows 2, 3 and 5).  The rows and their spec values live in
 # dt_drive_train_acceptance_assembly_sheet; this script numbers and places them.
 # Codjiflo on #3023 (rules 22, 26): the rows use the cone-gear codes, so the
@@ -1839,51 +1839,79 @@ CONE_CRANK_STEPS = _note_text(
 # spring directly on gear 19.  A thick front disc moves its strap to the
 # front, hence W in the front strap's Y; the back pedestal is then set from
 # the actual accepted stack on the spring-gap feeler.  The front pedestal's
-# location and clamp run as 8K-8T, so step 9D is the spring-gap set (setting
+# location and clamp run as 8M-8V, so step 9D is the spring-gap set (setting
 # table row 4, sheet 14 DETAIL A).  Every DRO target is
 # a SETTING_TABLE row on sheet 15.
 # The DRO zero every later bank and back-ear setting reads from.
-DRO_ZERO_STEP = "8P"
+DRO_ZERO_STEP = f"{steps.step_number('cylinder-stack-accepted')}R"
 BANK_STEPS = _note_text(
     (
         "ASSEMBLY SEQUENCE - CYLINDER BANK",
         # Owner ruling 2026-11-08 (Pedro): GEAR 0-19 are defined in the sheet 7
         # code key (code_key_text), not by a prose line here.
         "8. WRITE DOWN EACH MHA-DT-12'S MICED THICKNESS, CAM FACE TO BACK FACE.",
+        # MHA-CH-00's end-hub leaf charges each gear's own thickness and face
+        # width (test_channel_axial_budget), not only the 20-gear stack at 8G:
+        # each gear is checked loose, before it goes on the mandrel (delegated
+        # ruling 2026-12-06 (Main), no precedent, #2144), and a re-faced or
+        # remade gear comes back through 8-8A before the stack is measured
+        # again (8K; Codjiflo r5 on #4166).
+        "8A. CHECK EACH MHA-DT-12'S MICED THICKNESS AND ITS FACE WIDTH AGAINST ITS DRAWING.",
+        "8B. IF ONE IS OUTSIDE ITS LIMITS, RETURN TO STEP 8 WITH A REMADE GEAR.",
         # Each connecting rod comes pinned to its rocker arm (MHA-CH-00's
         # bench pinning step, cited by key): its ring is captured in the closed
         # cam slot as the next gear goes on, so the pair travels with its gear.
         # Rubric sample round 5: one gear and one pair per line, then repeat.
-        "8A. SLIDE GEAR 0, CAM SIDE FRONT, ONTO A 3/8 GROUND SETTING MANDREL LONG",
+        "8C. SLIDE GEAR 0, CAM SIDE FRONT, ONTO A 3/8 GROUND SETTING MANDREL LONG",
         "   ENOUGH TO PASS BOTH MHA-DT-02.",
-        f"8B. AS EACH GEAR GOES ON, SET ITS {CONNECTING_ROD} CONNECTING ROD AND {ROCKER_ARM}",
+        f"8D. AS EACH GEAR GOES ON, SET ITS {CONNECTING_ROD} CONNECTING ROD AND {ROCKER_ARM}",
         f"   ROCKER ARM PAIR ({RODS_PINNED_REF}) ON ITS CAM.",
-        "8C. REPEAT 8A-8B FOR GEARS 1 TO 19 IN ORDER, ALL ALIKE.",
-        "8D. CLAMP THE STACK LIGHTLY END TO END, GEAR 0 CAM FACE ON A STOP.",
-        f"8E. MEASURE GEAR 19'S BACK FACE ON AN INDICATOR ZEROED ON {STACK_GAUGE_BLOCKS} GAUGE",
+        "8E. REPEAT 8C-8D FOR GEARS 1 TO 19 IN ORDER, ALL ALIKE.",
+        "8F. CLAMP THE STACK LIGHTLY END TO END, GEAR 0 CAM FACE ON A STOP.",
+        f"8G. MEASURE GEAR 19'S BACK FACE ON AN INDICATOR ZEROED ON {STACK_GAUGE_BLOCKS} GAUGE",
         f"   BLOCKS ON THAT STOP: ACCEPT {STACK_GAUGE_BLOCKS} PLUS THE READING IN {STACK_WINDOW}.",
-        "8F. IF LONG, RE-FACE THE THICKEST GEAR'S CAM FACE.",
-        "8G. IF SHORT, REMAKE THE THINNEST GEAR.",
-        f"8H. REPEAT 8D-8E UNTIL {STACK_GAUGE_BLOCKS} PLUS THE READING IS IN ITS WINDOW.",
-        "8J. SLIDE THE STACK OFF, GEAR 0 FIRST, EACH GEAR WITH ITS PAIR.",
+        # A re-faced or remade gear goes back through 8-8A, then the stack
+        # is built and measured again (Codjiflo r5 on #4166).
+        "8H. IF LONG, RE-FACE THE THICKEST GEAR'S CAM FACE.",
+        "8J. IF SHORT, REMAKE THE THINNEST GEAR.",
+        "8K. IF 8H OR 8J RAN, RETURN TO STEP 8 WITH THAT GEAR.",
+        "8L. SLIDE THE STACK OFF, GEAR 0 FIRST, EACH GEAR WITH ITS PAIR.",
         # Rubric sample round 9 (rule 22): the base set-up is two actions.
-        "8K. PUT BASE MHA-FR-01 ON THE MILL TABLE OUT OF THE FRAME, WITHOUT ITS",
-        "   CONE SET (MHA-DT-20).",
-        "8L. TRAM THE BASE PAD ON THE TABLE WITH ITS OVERHANG SUPPORTED.",
-        "8M. STAND THE FRONT MHA-DT-02 ALONE ON THE MANDREL, ON THE BASE.",
-        "8N. EDGE-FIND BOTH MHA-FR-01 HOLE-TABLE DATUM FACES (SEE ITS PRINT).",
-        f"{DRO_ZERO_STEP}. ZERO DRO X AND Y THERE.",
-        f"8Q. MIC MHA-DT-26: ITS THICKNESS IS W (SETTING TABLE ROW 2, SHEET {SETTING_SHEET}).",
-        "8R. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (SETTING TABLE ROW 2)",
-        f"   BY EDGE FINDER ON THE DRO Y ZEROED AT {DRO_ZERO_STEP}.",
-        "8S. SET THE MANDREL CENTRE TO ITS X (ROW 3), EDGE-FOUND BOTH SIDES.",
+        "8M. PUT BASE MHA-FR-01, NO CONE SET, ON THE MILL OUT OF THE FRAME.",
+        "8N. TRAM THE BASE PAD ON THE TABLE WITH ITS OVERHANG SUPPORTED.",
+        "8P. STAND THE FRONT MHA-DT-02 ALONE ON THE MANDREL, ON THE BASE.",
+        "8Q. EDGE-FIND BOTH MHA-FR-01 HOLE-TABLE DATUM FACES (SEE ITS PRINT).",
+        f"{DRO_ZERO_STEP}. ZERO DRO X AND Y ON THE 8Q DATUM FACES.",
+        f"8S. MIC MHA-DT-26: ITS THICKNESS IS W (SETTING TABLE ROW 2, SHEET {SETTING_SHEET}).",
+        # One line, as 8U: row 2 names the DRO zero and the edge finder
+        # (D36), and 8X re-finds the face the same way.
+        "8T. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (ROW 2), EDGE-FOUND.",
+        "8U. SET THE MANDREL CENTRE TO ITS X (ROW 3), EDGE-FOUND BOTH SIDES.",
         # Owner ruling 2026-11-24, fit audit part 2 C6 ("Yes: set by feel,
         # spot the holes after, tripwire .015."): the pedestal is clamped at
         # its DRO X and Y here, and its MHA-FR-01 seat is spotted through the
         # foot hole only after check 4E has tapped it to its binds (check 4J,
         # per the MHA-FR-01 transfer callout), so the foot's travel never has
         # to cover the cone pivot seat's error.
-        "8T. CLAMP THE FRONT MHA-DT-02 TO MHA-FR-01 THERE.",
+        "8V. CLAMP THE FRONT MHA-DT-02 TO MHA-FR-01 THERE.",
+        # The end-air check (owner ruling 2026-12-06, Pedro, #4192, option b:
+        # "(b) Catch it earlier: add an end-air check at MHA-DT-00 right after
+        # the bank datum is set (8T), while the bank is still open and nothing
+        # is drilled against it; if it fails there, re-set 8S-8T (or re-kit)
+        # before going on; CH-00 then only has bracket and span re-sets
+        # left."). MHA-CH-00's end-hub air charges the bank's datum at the
+        # micrometer's residual on W and the edge finder's band on the front
+        # MHA-DT-02 (cylinder_bank_layout.DATUM_CHAIN_STACK;
+        # test_channel_axial_budget); both are read again here, clamped and
+        # before anything goes on the mandrel, and a failure re-sets the
+        # datum from 8S with the pedestal free (the "IF ONE IS OUT" form of
+        # 20E-20F). The gears' own terms are kitted at 8A and 8G (re-kit
+        # through 8H-8K). One instrument a step, and W re-read on the same
+        # micrometer with no printed limit finer than .XXX (machinist review
+        # on #4166; row 2's window is N-01's, re-read at 8X).
+        "8W. RE-MIC MHA-DT-26: IT STILL READS W.",
+        "8X. RE-FIND THE 8T FACE BY EDGE FINDER: ITS Y IS IN ROW 2.",
+        "8Y. IF ONE IS OUT, UNCLAMP THE FRONT MHA-DT-02 AND REDO 8S-8Y.",
         "9. FROM THE BACK, LOAD THE MICED MHA-DT-26, THEN GEARS 0 TO 19 CAM SIDE",
         "   FRONT WITH THEIR PAIRS HANGING, THEN MHA-DT-VN-68.",
         # One action with its stop condition, not a check and its remedy.
@@ -1896,7 +1924,7 @@ BANK_STEPS = _note_text(
         "   BESIDE MHA-DT-VN-68, BETWEEN ITS INNER FACE AND GEAR 19'S BACK FACE (SHEET",
         f"   {BANK_SETTINGS_SHEET}, DETAIL A), IS LIGHTLY PINCHED.",
         "9E. SET ITS X (SETTING TABLE ROW 3).",
-        # C6: clamped, not screwed, until checks 4N-4P (8T).
+        # C6: clamped, not screwed, until checks 4N-4P (8V).
         "9F. CLAMP IT TO MHA-FR-01.",
         "9G. REMOVE THE FEELER.",
         # The MHA-FR-01 pivot seat is not cut here on the DRO: step 23
@@ -1910,8 +1938,7 @@ BANK_STEPS = _note_text(
         # out the front and every gear passes onto it in place (machinist
         # review r7/r8 of PR #2640: no step removed the mandrel).
         "9K. PUSH MHA-DT-13 IN FROM THE BACK UNTIL EACH DOME STANDS PROUD "
-        f"({acceptance_ref('arbor-dome')}): IT DRIVES THE MANDREL OUT THE FRONT AND THE GEARS "
-        "PASS ONTO IT.",
+        f"({acceptance_ref('arbor-dome')}): IT DRIVES THE MANDREL OUT THE FRONT.",
         "9L. SPOT MHA-DT-13 THROUGH EACH MHA-DT-02 SET-SCREW TAP WITH A #43 DRILL, .02 DEEP.",
         "9M. BLOW OUT THE CHIPS.",
         "9N. RUN THE FRONT MHA-SH-VN-54 IN TIGHT, THEN THE BACK ONE.",
@@ -2372,7 +2399,7 @@ CHECKS = _note_text(
         "4B. ZERO INDICATORS ON MHA-FR-01: EACH MHA-DT-02 IN X, THE FRONT IN Y.",
         # Owner ruling 2026-11-24, fit audit part 2 C6 ("Yes: set by feel,
         # spot the holes after, tripwire .015."): no DRO recheck.  Each
-        # pedestal stands clamped (8T, 9F) until its seat is spotted through
+        # pedestal stands clamped (8V, 9F) until its seat is spotted through
         # its foot hole after 4E (4J) and drilled and tapped with the bank
         # lifted off (4L, the MHA-FR-01 "TRANSFER FROM MHA-DT-02 AT ASSEMBLY"
         # callout).  The hold-down 4C eases and 4F snugs is the clamps the
@@ -2620,7 +2647,7 @@ _CRANK_CONTINUED_HEADING = f"ASSEMBLY SEQUENCE CONT. - CRANK {CODE_KEY_POINTER}"
     (CRANK_CONTINUED_FROM, _CRANK_CONTINUED_HEADING),
 )
 _BANK_CONTINUED_HEADING = "ASSEMBLY SEQUENCE CONT. - CYLINDER BANK"
-BANK_CONTINUED_FROM = f"{steps.step_number('cylinder-stack-accepted')}N"
+BANK_CONTINUED_FROM = f"{steps.step_number('cylinder-stack-accepted')}R"
 BANK_LAST_FROM = f"{steps.step_number('cylinder-bank-located')}L"
 BANK_PRIMARY, BANK_CONTINUED, BANK_LAST = _split_sequence_chain(
     BANK_STEPS,

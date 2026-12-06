@@ -222,9 +222,8 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     for key in steps.SEQUENCE:
         assert len(drawing._wrapped_step(key, drawing.FITUP_TEXT[key])) <= 6
     returns = {
-        "rod-pin-return": steps.RODS_PINNED_KEY,
-        "left-hub-return": "bare-shaft-through-ears",
-        "right-hub-return": "bare-shaft-through-ears",
+        "rod-pin-return": "parts-kitted",
+        "hub-return": "bare-shaft-through-ears",
         "bar-pin-return": "bars-straight",
         "bar-straightened-return": "bars-straight",
         "strap-set-return": "straps-shake-in-forks",
@@ -235,31 +234,67 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         assert re.search(rf"RETURN TO STEP {steps.step_number(target)}\b", body), key
         # The return is the whole step: nothing but its block prefix before it.
         assert re.fullmatch(
-            r"((LEFT|RIGHT) HUB: |PIN PUSHED OUT: )?RETURN TO STEP .*", body
+            r"(NO PASS: |PIN PUSHED OUT: )?RETURN TO STEP .*",
+            body,
         ), key
     for key in steps.SEQUENCE:
         assert ("RETURN TO STEP" in _step_body(key)) == (key in returns), key
     # Each remedy block is consecutive, in order, right after its check.
     for check, block in (
         ("rod-arms-swing", steps.ROD_PIN_REMEDY),
-        ("end-hubs-clear", steps.LEFT_HUB_REMEDY + steps.RIGHT_HUB_REMEDY),
+        ("end-hubs-clear", steps.END_HUB_REMEDY),
         ("bars-straight", ("bar-straightened", "bar-straightened-return")),
         ("bars-swing", steps.BAR_PIN_REMEDY),
         ("straps-shake-in-forks", steps.STRAP_SHAKE_REMEDY),
     ):
         first = steps.SEQUENCE.index(check) + 1
         assert steps.SEQUENCE[first : first + len(block)] == block, check
-    # Each hub block opens with its condition; every later step of the block
-    # carries the block's prefix, so none reads as part of the main flow.
-    for side, block in (
-        ("LEFT", steps.LEFT_HUB_REMEDY),
-        ("RIGHT", steps.RIGHT_HUB_REMEDY),
+    # The hub block runs in the order it is used; every step after its
+    # condition carries its prefix, so none reads as part of the main flow.
+    # With every charged part checked within its limits before it is fitted
+    # and the bank's datum checked at MHA-DT-00 while the bank was open
+    # (owner ruling 2026-12-06, #4192, option b), a failure is a bracket
+    # setting made outside its band, and the block makes each again
+    # (test_channel_axial_budget.
+    # test_every_end_air_term_is_kitted_set_checked_or_nominal_and_the_leaf_passes).
+    block = steps.END_HUB_REMEDY
+    assert _step_body(block[0]).startswith("IF THE LEAF DID NOT PASS: ")
+    for key in block[1:]:
+        assert _step_body(key).startswith("NO PASS: "), key
+    assert block[-1] == "hub-return"
+    # The left bracket is reset by MHA-DT-00's own set, screw and recheck
+    # sub-steps, never its drill-and-tap: the same bracket on its own tap.
+    for key, sub in (
+        ("hub-bracket-reset", "B"),
+        ("hub-hold-down-tightened", "E"),
+        ("hub-bracket-rechecked", "F"),
     ):
-        assert _step_body(block[0]).startswith(
-            f"{side} HUB, IF THE LEAF DID NOT PASS THERE: "
-        )
-        for key in block[1:]:
-            assert _step_body(key).startswith(f"{side} HUB: "), key
+        assert _step_body(key).endswith(f"{steps.NORTH_BRACKET_SET_REF}{sub}."), key
+    # Codjiflo r5 on #4166: the block never touches the bank, whose front
+    # MHA-DT-02 inner face MHA-DT-26 and gear 0 cover by now.
+    pedestal = _config.parts("dt-arbor-pedestal")["number"]
+    hub_block = " ".join(_step_body(key) for key in block)
+    assert pedestal not in hub_block
+    assert steps.CYLINDER_STACK_REF not in hub_block
+    assert "REPLACE" not in hub_block
+    # The kit opens the package, at the bench, before anything is pinned: the
+    # features whose bands the end air charges, each against its drawing, and
+    # an exchanged part checked the same way while it is still loose.
+    assert steps.SEQUENCE[: len(steps.KIT_CHECK)] == steps.KIT_CHECK
+    kit = _step_body("parts-kitted")
+    assert kit.startswith("AT THE BENCH, CHECK ")
+    for name in (
+        f"{drawing.item('ch-rocker-arm')} HUB LENGTH, ARM THICKNESS AND POSITION ON THE HUB",
+        f"{drawing.item(drawing.explode.ROD)} RING THICKNESS AND POSITION, TINE WALL AND SLOT WIDTH",
+    ):
+        assert name in kit, name
+    assert "EAR" not in kit  # the ears are set on their inner faces
+    assert _step_body("kit-part-exchanged") == (
+        "IF ONE IS OUTSIDE ITS LIMITS, EXCHANGE IT FOR ONE THAT PASSES "
+        f"STEP {steps.step_number('parts-kitted')}."
+    )
+    # Rule 20: the sheet states facts, never governance words.
+    assert not re.search(r"\bACCEPTED\b", " ".join(drawing.FITUP_TEXT.values()))
     # Each pin block opens with its condition; every later step carries "PIN
     # PUSHED OUT:" (#3601 independent read: an unprefixed step read as main
     # flow). Owner ruling 2026-11-28: a pin that slid in by hand rejects its
@@ -272,18 +307,18 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
             assert _step_body(key).startswith("PIN PUSHED OUT: "), key
     for prefix in ("rod", "bar"):
         assert _step_body(f"{prefix}-replaced").startswith("PIN PUSHED OUT: REPLACE THAT ITEM ")
-    # #3563: the right-hub remedy says which way the right ear moves: out,
-    # to the span's upper limit as view D prints it (nominal plus band), one
-    # action a step: the new setting, then the return on its own.
+    # #3563: the remedy says which way the right ear moves: out, to the
+    # span's upper limit as view D prints it (nominal plus band), one action
+    # a step: the new setting, then the return on its own.
     span_band = drawing.asm.DIMENSION_TOLERANCES[drawing.asm.EAR_SPAN_DIMENSION]
     upper = (bank.EAR_INNER_SPAN + span_band[1]) / 25.4
     assert drawing.notes.EAR_SPAN_UPPER_TEXT == f"{upper:.3f}" == "6.099"
-    assert _step_body("right-hub-span-to-upper-limit") == (
-        f"RIGHT HUB: AT STEP {steps.step_number('south-bracket-span-set')}, SET "
-        "THE EAR SPAN TO ITS UPPER LIMIT, 6.099."
+    assert _step_body("hub-span-to-upper-limit") == (
+        f"NO PASS: AT STEP {steps.step_number('south-bracket-span-set')}, SET "
+        "THE EAR SPAN TO 6.099, ITS MAXIMUM."
     )
-    assert _step_body("right-hub-return") == (
-        f"RIGHT HUB: RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
+    assert _step_body("hub-return") == (
+        f"NO PASS: RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
     )
     assert ";" not in drawing.FITUP_STEPS
 
@@ -340,6 +375,179 @@ def test_each_lettered_view_has_a_viewing_arrow_letter() -> None:
     assert drawing.KEEPER_PLAN.label_text.endswith("SCALE 1 : 2")
 
 
+# The rocker bank's fit-up from the left bracket's check to the shaft's tip
+# set, acted out step by step (the #4173 state walk): each printed step is
+# checked against what the bank is in when the fitter reaches it, and the
+# end-hub block's branches are followed as printed.
+_WALK_FIRST, _WALK_LAST = "north-bracket-held", "shaft-set"
+_NO_PASS = ("IF THE LEAF DID NOT PASS: ", "NO PASS: ")
+
+
+def _walk_entries() -> list[tuple[int, str]]:
+    first = steps.SEQUENCE.index(_WALK_FIRST)
+    last = steps.SEQUENCE.index(_WALK_LAST)
+    return [
+        (steps.step_number(key), drawing.FITUP_TEXT[key])
+        for key in steps.SEQUENCE[first : last + 1]
+    ]
+
+
+def _walk_rocker_bank(
+    leaf_passes: tuple[bool, ...], entries: list[tuple[int, str]] | None = None
+) -> list[tuple[int, dict]]:
+    """Act out ``entries`` (default: the printed steps), the end-hub leaf
+    passing or not at each check in turn; return each step taken with the
+    state after it. A step whose precondition the bank does not meet, or a
+    walk that never reaches the shaft's tip set, fails."""
+    entries = _walk_entries() if entries is None else entries
+    bracket, hold_down = drawing.item(drawing.explode.BRACKET), drawing.item(
+        drawing.explode.BRACKET_HOLD_DOWN
+    )
+    shaft, arm = drawing.item("ch-pivot-shaft"), drawing.item("ch-rocker-arm")
+    state = {
+        "shaft": "out",  # out, left ear, both ears, hubs
+        "arms": "hanging",  # hanging, up, pushed
+        "right": "off",  # off, loose, clamped, screwed
+        "left hold-down": "tight",
+        "span": None,  # what step 13 sets: the view's span or its maximum
+        "span target": "VIEW D EAR SPAN",
+        "leaf": None,
+    }
+    outcomes = iter(leaf_passes)
+    trace: list[tuple[int, dict]] = []
+    index = 0
+    for _ in range(200):
+        number, text = entries[index]
+        index += 1
+        body = text
+        for prefix in _NO_PASS:
+            if body.startswith(prefix):
+                if state["leaf"]:
+                    body = ""
+                else:
+                    body = body[len(prefix) :]
+        if not body:
+            continue
+        if body.startswith("AFTER MHA-DT-00"):
+            assert state["left hold-down"] == "tight"
+        elif body.startswith("WITH THE BASE ON THE MILL") and body.endswith(
+            f"STAND THE RIGHT {bracket} ON MHA-FR-05."
+        ):
+            assert state["right"] == "off"
+            state["right"] = "loose"
+        elif body.startswith(f"PUSH {shaft}, FLATS UP, THROUGH THE LEFT"):
+            assert state["shaft"] in ("out", "left ear") and state["arms"] == "hanging"
+            state["shaft"] = "both ears"
+        elif body.startswith("WITH AN EDGE FINDER, BY DRO, SET THE RIGHT"):
+            # Edge-found bare: the right bracket free, the shaft through both
+            # ears and none of the hubs, the left ear as set.
+            assert state["right"] == "loose" and state["shaft"] == "both ears"
+            assert state["left hold-down"] == "tight"
+            state["span"] = state["span target"]
+        elif body == f"CLAMP THE RIGHT {bracket} TO MHA-FR-05.":
+            assert state["right"] == "loose" and state["span"] is not None
+            state["right"] = "clamped"
+        elif body.startswith(f"DRAW {shaft} BACK"):
+            assert state["shaft"] in ("both ears", "hubs")
+            # Out of the hubs, the arms drop and hang on their rods.
+            state["shaft"], state["arms"] = "left ear", "hanging"
+        elif body == f"SWING EACH {arm} UP ON ITS {drawing.item(drawing.explode.ROD)}.":
+            assert state["shaft"] == "left ear"
+            state["arms"] = "up"
+        elif body.startswith(f"PUSH {shaft} ON THROUGH THE {arm} HUBS"):
+            assert state["shaft"] == "left ear" and state["arms"] == "up"
+            state["shaft"] = "hubs"
+        elif body.startswith(f"PUSH EACH END {arm} TOWARD ITS EAR"):
+            assert state["shaft"] == "hubs"
+            state["arms"] = "pushed"
+        elif body.startswith("CHECK THE FEELER LEAF"):
+            assert state["arms"] == "pushed" and state["right"] == "clamped"
+            assert state["left hold-down"] == "tight"
+            state["leaf"] = next(outcomes)
+        elif body == f"EASE THE CLAMP ON THE RIGHT {bracket}.":
+            assert state["right"] == "clamped" and state["shaft"] != "hubs"
+            state["right"] = "loose"
+        elif body == f"LOOSEN THE LEFT {hold_down}.":
+            assert state["left hold-down"] == "tight"
+            state["left hold-down"] = "loose"
+        elif body.startswith(f"RESET THE LEFT {bracket}"):
+            # The ear's inner face is edge-found: no shaft through the hubs.
+            assert state["left hold-down"] == "loose" and state["shaft"] != "hubs"
+        elif body.startswith(f"TIGHTEN THE LEFT {hold_down}"):
+            assert state["left hold-down"] == "loose"
+            state["left hold-down"] = "tight"
+        elif body.startswith("RECHECK PER"):
+            assert state["left hold-down"] == "tight"
+        elif body.startswith("AT STEP ") and "SET THE EAR SPAN TO" in body:
+            state["span target"] = "MAXIMUM"
+        elif match := re.fullmatch(r"RETURN TO STEP (\d+)\.", body):
+            target = int(match.group(1))
+            index = next(i for i, (n, _) in enumerate(entries) if n >= target)
+            state["leaf"] = None
+        elif body.startswith("STILL CLAMPED, TRANSFER-DRILL"):
+            assert state["leaf"] and state["right"] == "clamped"
+        elif body.startswith("TAP THAT HOLE"):
+            assert state["right"] == "clamped"
+        elif body == f"SCREW THE RIGHT {bracket} DOWN WITH ONE {hold_down}.":
+            assert state["right"] == "clamped"
+            state["right"] = "screwed, clamped"
+        elif body == "REMOVE THE CLAMP.":
+            assert state["right"] == "screwed, clamped"
+            state["right"] = "screwed"
+        elif body.startswith(f"CHECK THE RIGHT {bracket} DOES NOT TURN"):
+            assert state["right"] == "screwed"
+        elif body.startswith(f"SLIDE {shaft} UNTIL ITS LEFT TIP"):
+            assert state["right"] == "screwed" and state["shaft"] == "hubs"
+            trace.append((number, dict(state)))
+            return trace
+        else:
+            raise AssertionError(f"step {number} is not in the walk: {body!r}")
+        trace.append((number, dict(state)))
+    raise AssertionError("the rocker steps never reach the shaft's tip set")
+
+
+@pytest.mark.parametrize(
+    "leaf_passes", ((True,), (False, True), (False, False, True)), ids=str
+)
+def test_the_end_hub_block_walks_back_to_a_passing_leaf(leaf_passes: tuple[bool, ...]) -> None:
+    """Owner ruling 2026-12-06 (#4192, option b): with the bank's datum checked
+    at MHA-DT-00, a failed leaf re-makes only the brackets: the left one on
+    its own tap, the right ear out to the span's maximum, then the whole
+    check again from the bare shaft. Every path through the block is
+    executable as printed and ends at the shaft's tip set."""
+    trace = _walk_rocker_bank(leaf_passes)
+    check = steps.step_number("end-hubs-clear")
+    assert [n for n, _ in trace].count(check) == len(leaf_passes)
+    spans = [state["span"] for n, state in trace if n == steps.step_number("south-bracket-span-set")]
+    assert spans == ["VIEW D EAR SPAN"] + ["MAXIMUM"] * (len(leaf_passes) - 1)
+    assert trace[-1][1]["right"] == "screwed"
+
+
+@pytest.mark.parametrize(
+    "defect",
+    (
+        "hub-clamp-eased",  # r2: the right bracket still clamped at its re-set
+        "hub-hold-down-loosened",  # the left bracket reset against its screw
+        "hub-shaft-drawn-back",  # the ear faces edge-found through the hubs
+        "return to the drawn-back shaft",  # back to step 15, past the span re-set
+    ),
+)
+def test_the_walk_refuses_each_past_order_defect(defect: str) -> None:
+    """Negative controls: each order defect review found in an end-hub block
+    makes a printed step impossible in the walk."""
+    entries = _walk_entries()
+    if defect == "return to the drawn-back shaft":
+        back = steps.step_number("shaft-drawn-back")
+        entries = [
+            (n, f"NO PASS: RETURN TO STEP {back}." if n == steps.step_number("hub-return") else t)
+            for n, t in entries
+        ]
+    else:
+        entries = [(n, t) for n, t in entries if n != steps.step_number(defect)]
+    with pytest.raises(AssertionError):
+        _walk_rocker_bank((False, True), entries)
+
+
 def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> None:
     """#3114: the arms float on the shaft, each located by its rod, so there is
     no washer, spring or hub stack to set. The right bracket is set by edge
@@ -375,7 +583,7 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     # remedy prints only the band's upper limit (#3563), a different number.
     for text in (f"{nominal / 25.4:.3f}", f"{nominal / 25.4:.2f}"):
         assert not re.search(rf"(?<![\d.]){re.escape(text)}(?![\d])", drawing.FITUP_STEPS)
-    assert drawing.notes.EAR_SPAN_UPPER_TEXT in _step_body("right-hub-span-to-upper-limit")
+    assert drawing.notes.EAR_SPAN_UPPER_TEXT in _step_body("hub-span-to-upper-limit")
     assert asm.DIMENSION_TOLERANCES[asm.EAR_SPAN_DIMENSION] == (
         -bank.EAR_SPAN_BAND,
         bank.EAR_SPAN_BAND,
@@ -403,12 +611,12 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     # their wording). Drawn out of the hubs, the shaft lets the arms hang on
     # their rods: no step swings them down.
     hold_down = drawing.item(drawing.explode.BRACKET_HOLD_DOWN)
-    assert f"LOOSEN THE LEFT {hold_down}." in _step_body("left-hub-hold-down-loosened")
+    assert f"LOOSEN THE LEFT {hold_down}." in _step_body("hub-hold-down-loosened")
     number = dt_drive_train_steps.step_number(steps.NORTH_BRACKET_SET_KEY)
     for key, letter, action in (
-        ("left-hub-bracket-reset", "B", f"RESET THE LEFT {bracket}"),
-        ("left-hub-hold-down-tightened", "E", f"TIGHTEN THE LEFT {hold_down}"),
-        ("left-hub-bracket-rechecked", "F", "RECHECK"),
+        ("hub-bracket-reset", "B", f"RESET THE LEFT {bracket}"),
+        ("hub-hold-down-tightened", "E", f"TIGHTEN THE LEFT {hold_down}"),
+        ("hub-bracket-rechecked", "F", "RECHECK"),
     ):
         assert _step_body(key).endswith(
             f"{action} PER {steps.NORTH_BRACKET_SET_REF}{letter}."
@@ -420,11 +628,10 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     assert "SCREW THE MHA-CH-08 DOWN" in dt_steps[f"{number}E"]
     assert "RECHECK" in dt_steps[f"{number}F"]
     drawn = f"DRAW {shaft} BACK AS AT STEP {steps.step_number('shaft-drawn-back')}."
-    for side in ("left", "right"):
-        assert _step_body(f"{side}-hub-shaft-drawn-back").endswith(drawn)
-        assert _step_body(f"{side}-hub-clamp-eased").endswith(
-            f"EASE THE CLAMP ON THE RIGHT {bracket}."
-        )
+    assert _step_body("hub-shaft-drawn-back").endswith(drawn)
+    assert _step_body("hub-clamp-eased").endswith(
+        f"EASE THE CLAMP ON THE RIGHT {bracket}."
+    )
     assert not re.search(r"SWING [A-Z0-9 ]*DOWN", drawing.FITUP_STEPS)
     follow = _step_body("arms-follow-rods")
     assert arm in follow and drawing.item(drawing.explode.ROD) in follow
@@ -440,8 +647,7 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
         "rocker-hubs-threaded",
         "end-arms-pushed-to-ears",
         "end-hubs-clear",
-        *steps.LEFT_HUB_REMEDY,
-        *steps.RIGHT_HUB_REMEDY,
+        *steps.END_HUB_REMEDY,
         "south-foot-transferred",
         "south-bracket-screwed",
         "south-bracket-held",
@@ -1182,6 +1388,7 @@ def test_each_rod_fork_is_pinned_to_its_arm_at_the_bench_first() -> None:
     from sh_vn_pivot_pin_rod_spec import PIN_END_PROUD_MAX
 
     order = [
+        *steps.KIT_CHECK,
         steps.RODS_PINNED_KEY,
         "rod-pins-dressed",
         "rod-pins-held",
@@ -1212,13 +1419,14 @@ def test_each_rod_fork_is_pinned_to_its_arm_at_the_bench_first() -> None:
     # Owner ruling 2026-11-28 (#3805): a pin that slid in by hand rejects its
     # rod or bar (note 1's press fit holds; the 2026-11-24 SLIP-and-bond
     # route is withdrawn). The pin comes out and the part is replaced, the
-    # new part going back to the step that starts it.
+    # new part going back to the step that starts it: a new rod to the kit,
+    # checked there before it is pinned.
     for prefix, host_pin, host, start, seat in (
         (
             "rod",
             drawing.explode.ROD_PIN,
             drawing.item(drawing.explode.ROD),
-            steps.RODS_PINNED_KEY,
+            "parts-kitted",
             "FORK",
         ),
         (
