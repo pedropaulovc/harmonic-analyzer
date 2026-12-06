@@ -21,7 +21,7 @@
   <circle class="leader-dot" cx="519.6" cy="134" r="2"/>
   <text class="label" x="30" y="70">journal (Ø.4375) in the 12 mm collet,</text>
   <text class="label" x="30" y="86">the centre-drilled end back in it</text>
-  <line class="leader" x1="140" y1="86" x2="280" y2="128"/>
+  <line class="leader" x1="140" y1="92" x2="280" y2="128"/>
   <circle class="leader-dot" cx="280" cy="128" r="2"/>
   <text class="label" x="150" y="270">spigot Ø{{cad.spigot_dia_in:.3dot}}; stub (Ø{{cad.hub_shaft_dia_ref_in:.4dot}}), {{process.slug_face_stickout_mm:in.2f}} out</text>
   <line class="leader" x1="240" y1="258" x2="416.1" y2="184.8"/>

@@ -24,15 +24,6 @@ findings = [
   "LEADER | From the front, 2.6 px/mm: the block on edge on the stacks, E down, TOP .75 in past the jaws' right side, the spacer strip on end at the jaws' left end; the slitting saw, horizontal on the stepped arbor, on its first pass .085 into TOP, fed into the page across the block's depth; the arbor's body above the saw and its cap and screw below it, past TOP. | on the vise bed",
 ]
 
-[plans.dt_crankshaft]
-findings = [
-  "LEADER | As Setup 2's picture: the No. 1 centre drill from the tailstock chuck in F's centre, the countersink about Ø.08 across. | inside the pinion seat's (Ø.3125)",
-  "LEADER | From the front, 3 px/mm: the shaft on its journals on a 1 in parallel on edge, F to the right, the jaws behind; the stub and the dome out past the jaws' left face; the #9 through the stub 4.53 from F, its full diameter .039 past the underside; the slug as the spacer on a second parallel against the moving jaw, its journal's end 1.20 right of F. | 1 in parallel on edge under the journals, its left end",
-  "LEADER | From the front, 3 px/mm: the shaft on its journals on a 1 in parallel on edge, F to the right, the jaws behind; the stub and the dome out past the jaws' left face; the #9 through the stub 4.53 from F, its full diameter .039 past the underside; the slug as the spacer on a second parallel against the moving jaw, its journal's end 1.20 right of F. | jaws' left face 3.55 from F, on the outboard journal;",
-  "LEADER | From the front, 3 px/mm: the shaft on its journals on a 1 in parallel on edge, F to the right, the jaws behind; the stub and the dome out past the jaws' left face; the #9 through the stub 4.53 from F, its full diameter .039 past the underside; the slug as the spacer on a second parallel against the moving jaw, its journal's end 1.20 right of F. | slug spacer: journal end 1.20 right of F, spigot",
-  "LEADER | Plan from above, 4 px/mm: the slug's journal in the ER-32 collet, the spigot and the stub 1.10 out; the AR tool facing the parted stub end flat to the centre. | the centre-drilled end back in it",
-]
-
 [plans.dt_pinion_lift_rod]
 findings = [
   "LEADER | Op 110: the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you. | Z0",

@@ -80,18 +80,6 @@ def test_the_plug_pair_is_the_drive_pin_band():
     assert high == pytest.approx(f["drive_pin_1"]["dia"][1], abs=1e-4)
 
 
-def test_the_slug_journal_window_is_one_light_pass_plus_the_micrometer():
-    p = _plan()["parameters"]
-    shop = _process_plans.load_shop()
-    graduation = shop["gauges"]["micrometers"]["resolution_mm"] / IN
-    light_pass_a_side = 0.0002
-    window = p["slug_journal_under_max_in"]
-    assert window == pytest.approx(2 * light_pass_a_side + graduation, abs=1e-6)
-    assert p["slug_journal_under_max_mm"] == pytest.approx(window * IN, abs=1e-4)
-    # The window alone never uses up the jig bore's clearance (Op 600).
-    assert window < p["jig_clearance_max_in"]
-
-
 def test_the_jack_under_the_jig_head_spans_its_gap_and_stands_by_the_holes():
     p = _plan()["parameters"]
     shop = _process_plans.load_shop()

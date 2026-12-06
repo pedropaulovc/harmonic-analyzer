@@ -11,10 +11,10 @@
   <rect class="part-kept" x="418.4" y="109.2" width="101.6" height="101.6"/>
   <path class="cutter" d="M700 153.65L523.96 153.65L517.09 157.62L511.09 157.62L509.65 160L511.09 162.38L517.09 162.38L523.96 166.35L700 166.35L697 160Z"/>
   <line class="arrow" x1="690" y1="190" x2="640" y2="190"/>
-  <text class="label" x="500" y="90">No. 1 centre drill from the tailstock</text>
-  <text class="label" x="500" y="106">chuck: countersink about Ø.08 across,</text>
-  <text class="label" x="500" y="122">inside the pinion seat's (Ø{{cad.pinion_seat_dia_ref_in:.4dot}})</text>
-  <line class="leader" x1="600" y1="120" x2="590" y2="155"/>
+  <text class="label" x="500" y="50">No. 1 centre drill from the tailstock</text>
+  <text class="label" x="500" y="66">chuck: countersink about Ø.08 across,</text>
+  <text class="label" x="500" y="82">inside the pinion seat's (Ø{{cad.pinion_seat_dia_ref_in:.4dot}})</text>
+  <line class="leader" x1="600" y1="86" x2="590" y2="155"/>
   <circle class="leader-dot" cx="590" cy="155" r="2"/>
   <text class="label" x="50" y="101.2">rest of the blank</text>
 </svg>
