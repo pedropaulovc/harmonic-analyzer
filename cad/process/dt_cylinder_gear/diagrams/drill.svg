@@ -8,7 +8,7 @@
   <rect class="fixture-vise" x="442.0" y="30" width="30" height="120"/>
   <line class="datum" x1="560" y1="40" x2="560" y2="70"/>
   <text class="datum-label" x="566" y="52">Z0</text>
-  <path class="cutter" d="M466.0 300L487.6 264.1L740.0 264.1L740.0 300Z"/>
+  <path class="cutter" d="M466.0 300L487.6 264.1L740.0 264.1L734.0 273.1L740.0 282.1L734.0 291.0L740.0 300Z"/>
   <line class="arrow" x1="700" y1="318" x2="620" y2="318"/>
   <text class="label" x="600" y="200">23/64 drill, quill at {{process.drill_depth_in:.2dot}}</text>
   <text class="label" x="600" y="216">from the lips' touch: its</text>

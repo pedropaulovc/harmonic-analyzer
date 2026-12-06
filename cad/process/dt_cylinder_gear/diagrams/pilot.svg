@@ -8,7 +8,7 @@
   <rect class="fixture-vise" x="442.0" y="30" width="30" height="120"/>
   <line class="datum" x1="560" y1="40" x2="560" y2="70"/>
   <text class="datum-label" x="566" y="52">Z0</text>
-  <path class="cutter" d="M441.1 300L448.8 287.15L740.0 287.15L740.0 300Z"/>
+  <path class="cutter" d="M441.1 300L448.8 287.15L740.0 287.15L735.0 291.4L740.0 295.7L735.0 300Z"/>
   <line class="arrow" x1="700" y1="318" x2="620" y2="318"/>
   <text class="label" x="600" y="200">#30 pilot, quill at {{process.drill_depth_in:.2dot}}</text>
   <text class="label" x="600" y="216">from its start in the spot:</text>
