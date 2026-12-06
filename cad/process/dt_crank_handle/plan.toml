@@ -330,6 +330,10 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.counterbore_depth_band_mm
 
 [[setups.operations]]
 cut_kind = "other"
+speed_kind = "other"
+tool = "bore-em"
+drilling = "none"
+sizing = "other"
 instruction = "Clamp the 3/16 end mill by its shank in the AXA No. 2 boring holder, on centre height, parallel to the spindle's axis, about .50 out, one flute's edge at centre height facing the near wall. Spindle stopped: bring its end onto the floor over a cigarette paper and set DRO Z-D (D less .001 for the paper); bring that flute against the plunged hole's near wall and set the cross-slide DRO .250."
 
 [[setups.operations]]
@@ -357,6 +361,11 @@ instruction = "The sharp-nose tool back on the post. Spindle stopped: touch its 
 
 [[setups.operations]]
 cut_kind = "other"
+speed_kind = "other"
+tool = "dead-centre"
+fluid = "centre"
+drilling = "none"
+sizing = "other"
 instruction = "Blow the dust out of the hole and the counterbore. A smear of {{fluid.centre}} on the MT3 dead centre's cone; bring it into the hole's mouth on the counterbore's floor, the quill just snug, and lock it. Feel it again before each pass."
 
 [[setups.operations]]
