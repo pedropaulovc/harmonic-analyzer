@@ -367,7 +367,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The {{process.crown_feeler_end_in:.4dot}} feeler enters at an end (crown too round): reset the bit (Op 70) to a depth-rod reading .005 longer; the {{process.crown_feeler_middle_in:.3dot}} at the middle (too flat): .005 shorter. Face the crown off (Op 40), draw the offcut back out to {{process.end_stickout_in:.2dot}} in, and repeat Op 50, Ops 80–90 and Ops 110–120. Under 1.07 in left in the collet (2/3 of its 40 mm): saw a new trial offcut. A flat at the apex: one more sweep, the cross slide in .001, then Op 120 again; a ring or point: face it off and start again as above. Once it passes, leave the bit's set screw alone until the rod's crown is cut."
+instruction = "The {{process.crown_feeler_end_in:.4dot}} feeler enters at an end (crown too round): reset the bit (Op 70) to a depth-rod reading .005 longer; the {{process.crown_feeler_middle_in:.3dot}} at the middle (too flat): .005 shorter. Face the crown off (Op 40), draw the offcut back out to {{process.end_stickout_in:.2dot}} in, and repeat Op 50, Ops 80–90 and Ops 110–120. Under 1.05 in left in the collet (2/3 of its 40 mm): saw a new trial offcut. A flat at the apex: one more sweep, the cross slide in .001, then Op 120 again; a ring or point: face it off and start again as above. Once it passes, leave the bit's set screw alone until the rod's crown is cut."
 
 [[setups]]
 machine_kind = "lathe"
@@ -455,7 +455,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2dot}} high). One 1 in parallel of the 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each. The rod lying on its top edge along the jaws, the crown to the LEFT, gripped on its O.D., centred on the jaws: the crown {{process.vise_jaw_from_x0_mm:in.2dot}} in past the left jaw side, the front face as far past the right. Tap it down onto the parallel while closing the vise. Its top stands {{process.jaw_top_over_od_mm:in.3dot}} under the jaw tops. The back flat lies on the overhang left of the jaws; the front flat at the jaws' right end, running just past their side; the cutter works down between the jaw faces, clear of them."
+holding = "The PM 6 in vise. One 1 in parallel of the 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each. The rod lying on its top edge along the jaws, the crown to the LEFT, gripped on its O.D., centred on the jaws: the crown {{process.vise_jaw_from_x0_mm:in.2dot}} in past the left jaw side, the front face as far past the right. Tap it down onto the parallel while closing the vise. Its top stands {{process.jaw_top_over_od_mm:in.3dot}} under the jaw tops. The back flat lies on the overhang left of the jaws; the front flat at the jaws' right end, running just past their side; the cutter works down between the jaw faces, clear of them."
 datum = "Program dt-pinion-lift-rod-01-flats (`cam:dt_pinion_lift_rod`). `G54`: X0 the crown's apex, +X along the rod toward the front face; Y0 the rod's axis; Z0 the top of the O.D. The file opens with `M6 T1`: the end mill goes in there."
 diagram = { file = "diagrams/flats.svg", alt = "The crowned rod lying along the vise jaws on a parallel; the 1/8 in end mill cuts both flats on top, the back flat on the left overhang." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.em_eighth_dia_mm}}"], y_span_mm = ["{{cad.stock_dia_mm}}", "{{process.em_eighth_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.stock_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.flat_back_across_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"] }
@@ -464,7 +464,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], 
 
 [[setups.operations]]
 instruction = "`G54` Y0 the rod's axis and X0 the crown's apex: 3D probe."
-instruction_detailed = "3D probe, its ball level with the rod's axis. Y: the O.D. toward +Y from the moving-jaw side, left of the jaws, `G10 L20 P1 Y-<the Op 10 O.D./2 + .0549>`; for .2500, Y-.1799. X: the crown's apex toward +X, Y0, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe, its ball level with the rod's axis. Y: the O.D. toward +Y from the moving-jaw side, left of the jaws, `G10 L20 P1 Y-<the Op 10 O.D./2 + .0549>` (− Op 10 O.D./2 − probe radius .0549); for .2500, `G10 L20 P1 Y-.1799` (− .1250 half O.D. − probe radius .0549). X: the crown's apex toward +X, Y0, `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the O.D., the 3D probe over the axis."
@@ -508,7 +508,7 @@ sizing = "other"
 instruction = "Chamfer the front face's edge 45°, {{cad.chamfer_front_leg_min_in:.3dot}}–{{cad.chamfer_front_leg_max_in:.3dot}} along the face, with the smooth file, turning the rod as you stroke (no less: the face bottoms in MHA-DT-16's bore, whose floor corner is R.008 max). Break the crown's rim and the flats' edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. and the crown's face untouched."
 
 [[setups.operations]]
-instruction = "With the calipers, each flat's length; back flat: from the crown's apex to its nearer end, less Op 220's apex reading less its root reading (the crown's height); front flat: Op 220's root reading less the front face to its end toward the crown."
+instruction = "With the calipers, each flat's length; back flat: from the crown's apex to its nearer end, less the crown's height (Op 220's apex reading minus its root reading); front flat: Op 220's root reading less the front face to its end toward the crown."
 inspection = "From the crown's root: back flat {{cad.flat_back_station_min_in:.2dot}}–{{cad.flat_back_station_max_in:.2dot}}, front flat {{cad.flat_front_station_min_in:.2dot}}–{{cad.flat_front_station_max_in:.2dot}}; each flat {{cad.flat_back_length_min_in:.2dot}}–{{cad.flat_back_length_max_in:.2dot}} long."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_back_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_back_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_front_length_band_mm}}" }]
 

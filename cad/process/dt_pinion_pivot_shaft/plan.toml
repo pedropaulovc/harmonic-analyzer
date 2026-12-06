@@ -275,7 +275,7 @@ gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Crown under {{cad.dome_far_height_min_in:.3dot}}: reset the bit (Op 70) to a depth-rod reading .010 shorter; over {{cad.dome_far_height_max_in:.3dot}}: .010 longer (each .010 moves the crown about .004). Set the offcut in the collet again as Op 40, {{process.end_stickout_in:.2dot}} in out, face the crown off and repeat Op 50, Ops 80–90 and Ops 110–120. Under 1.07 in left in the collet (2/3 of its 40 mm): saw a new trial offcut. A flat at the apex: one more sweep, the cross slide in .001, then Op 120 again; a ring or point: face it off and start again as above. Once it passes, leave the bit's set screw alone until both crowns are cut."
+instruction = "Crown under {{cad.dome_far_height_min_in:.3dot}}: reset the bit (Op 70) to a depth-rod reading .010 shorter; over {{cad.dome_far_height_max_in:.3dot}}: .010 longer (each .010 moves the crown about .004). Set the offcut in the collet again as Op 40, {{process.end_stickout_in:.2dot}} in out, face the crown off and repeat Op 50, Ops 80–90 and Ops 110–120. Under 1.05 in left in the collet (2/3 of its 40 mm): saw a new trial offcut. A flat at the apex: one more sweep, the cross slide in .001, then Op 120 again; a ring or point: face it off and start again as above. Once it passes, leave the bit's set screw alone until both crowns are cut."
 
 [[setups]]
 machine_kind = "lathe"
