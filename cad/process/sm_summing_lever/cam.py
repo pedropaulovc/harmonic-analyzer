@@ -1470,10 +1470,27 @@ def context(
     top = g["crest_r"]
     _agree(plan, "axis_below_top_mm", top)
     _agree(plan, "faced_thickness_mm", 2 * top)
+    # Op 50's band on the faced thickness t. Each side's plate and web face
+    # is cut C's depth under its own face, so they come out t less twice
+    # that; each half of the cylinder and the boss is cut about an axis
+    # ``top`` under its own face, so they come out t less twice their
+    # distance under it. The least t holding the plate and the web, rounded
+    # up to .001 in, and the most holding the cylinder and the boss, rounded
+    # down.
+    f = features["features"]
+    c_depth = top - g["half_t"]
+    low = max(f[name]["thickness"][0] for name in ("plate_underside", "web")) + 2 * c_depth
+    high = min(
+        f["pivot_cylinder"]["dia"][1] + 2 * (top - g["cyl_r"]),
+        f["boss"]["height"][1] + 2 * (top - g["boss_h"]),
+        min(f[name]["thickness"][1] for name in ("plate_underside", "web")) + 2 * c_depth,
+    )
+    _agree(plan, "faced_thickness_min_mm", math.ceil(low / 0.0254 - 1e-6) * 0.0254)
+    _agree(plan, "faced_thickness_max_mm", math.floor(high / 0.0254 + 1e-6) * 0.0254)
     slot_floor = -(top - g["slot_floor"])
     _agree(plan, "slot_floor_below_top_mm", -slot_floor)
     _agree(plan, "slot_rough_floor_below_top_mm", -slot_floor - FLOOR_LEFT_MM)
-    # Op 300's and Op 310's probe touches: datum C (the plate's top) beside each slot, on
+    # Op 90's, Op 300's and Op 310's probe touches: datum C (the plate's top) beside each slot, on
     # the plate between the cylinder's ring fillet and the spring holes, and
     # each slot's floor at its middle.
     _agree(plan, "slot_e_middle_x_mm", (g["slot_inner"][1] + g["z_plus"]) / 2)

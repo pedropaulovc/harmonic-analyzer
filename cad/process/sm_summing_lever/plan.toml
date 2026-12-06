@@ -75,7 +75,7 @@ standing = true
 title = "This job"
 rows = [
   ["Marks, body", "A and B the two wide faces (A up first), P the plate's long edge, E the end at datum B. C is the drawing's datum C, the plate's top face."],
-  ["Marks, inserts", "E or F on the end of each (for the slot at E, the slot at the far end); W the shank face that goes against the slot's plate-side wall, S the face that seats on the slot's floor."],
+  ["Marks, inserts", "E or F on the shank's end of each (for the slot at E, the slot at the far end); W the shank face that goes against the slot's plate-side wall, S the face that seats on the slot's floor, each marked within .50 of that end (the stub is cut at the other)."],
   ["Programs", "sm-summing-lever-01 to -10 the body, -11 to -31 the hand taps, -32 the end faces, -33 to -38 the inserts, -39 and -40 the slot floors."],
   ["Not made here", "The two 2-56 holes in the far end: {{cad.bracket_taps_process}}."],
 ]
@@ -111,9 +111,13 @@ gate_width_max_mm = 135.89
 # two halves meet within the band's spread.
 face_a_thickness_mm = 34.29
 faced_thickness_mm = 30.48
-# Accepted as the crests' R.60 ±.01 allows: B's crests are cut from an
-# axis .60 under B, so the thickness is twice the crest radius.
-faced_thickness_min_mm = 30.226
+# Accepted where both halves hold their drawing sizes (cam.py derives both
+# limits): each side's plate and web face is cut .4622 (C's depth) under its
+# own face, so they come out t − .9244, .270 at least from t 1.1944, rounded
+# up to 1.195; each half of the cylinder and the boss is cut about an axis
+# .60 under its own face, so they come out t − .200 and t − .450, at most
+# 1.01 and .76 up to t 1.210.
+faced_thickness_min_mm = 30.353
 faced_thickness_max_mm = 30.734
 # Vise (shop workholding.vise-pm-6, repeated: prechips cannot read shop
 # records): jaws 1.7695 above the bed, 6.247 long; bed 2.886 above the table.
@@ -143,7 +147,7 @@ axis_below_top_mm = 15.24
 # high, and Setup 10 makes each floor to its own insert.
 slot_floor_below_top_mm = 20.79625
 slot_rough_floor_below_top_mm = 20.54225
-# The 3D-probe touches (Op 300, Op 310): G54 X of each slot's middle (E's,
+# The 3D-probe touches (Op 90, Op 300, Op 310): G54 X of each slot's middle (E's,
 # the far end's) and Y of datum C's touch beside it, on the plate clear of
 # the cylinder's ring fillet and of the spring holes.
 slot_e_middle_x_mm = 60.706
@@ -367,8 +371,8 @@ milling_cuts = [{ name = "face b", kind = "face", phase = "finish", cutter_dia_m
 instruction = "`G54` again with the 3D probe as Op 20: X0 on the new left end (E), Y0 on the fixed jaw, Z on the fixed jaw's top `G10 L20 P1 Z.7695` (the jaw's top .7695 over the parallels). `M6 T1`, the 1/2 in end mill 1.12 out of its collet; set 2250. Run sm-summing-lever-02-face-b: zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
 
 [[setups.operations]]
-instruction = "Still clamped: the thickness at the two ends standing out of the jaws, calipers; in the middle, the 3D probe touched on B reads it as Z."
-inspection = "Thickness {{process.faced_thickness_min_mm:in.3dot}}–{{process.faced_thickness_max_mm:in.3dot}} at all three. If over: probe the jaw's top again, `G10 L20 P1 Z<.7695 + over-size>`, run the file again. If under: the crests cannot hold R.60; the blank is scrap."
+instruction = "Still clamped: the thickness t at the two ends standing out of the jaws, calipers; in the middle, the 3D probe touched on B reads it as Z."
+inspection = "Thickness {{process.faced_thickness_min_mm:in.3dot}}–{{process.faced_thickness_max_mm:in.3dot}} at all three. If over: probe the jaw's top again, `G10 L20 P1 Z<.7695 + over-size>`, run the file again. If under: the plate and the web, cut {{cad.plate_top_crest_above_c_nominal_in:.4dot}} under each face, come out `<t − .9244>`, under {{cad.plate_underside_thickness_min_in:.3dot}}; the blank is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.faced_thickness_min_mm}}", "{{process.faced_thickness_max_mm}}"] }]
 
 [[setups]]
@@ -414,7 +418,9 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
 rpm = 2800
-instruction = "Run sm-summing-lever-04-side-a-finish: `M6 T2`, the 1/4 in end mill; set 2800. The plate and web faces, the rib walls, the boss and the outline's walls to the axis's plane."
+instruction = "Run sm-summing-lever-04-side-a-finish: `M6 T2`, the 1/4 in end mill; set 2800. The plate and web faces, the rib walls, the boss and the outline's walls to the axis's plane. Then the 3D probe: touch C at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}, the DRO's Z read."
+inspection = "C at Z −{{cad.plate_top_crest_above_c_max_in:.3dot}} to −{{cad.plate_top_crest_above_c_min_in:.3dot}}: {{cad.plate_top_crest_above_c_min_in:.3dot}}–{{cad.plate_top_crest_above_c_max_in:.3dot}} under A, the crests' top. If above: touch A on E's end block, `G10 L20 P1 Z<reading + {{cad.plate_top_crest_above_c_nominal_in:.4dot}}>`, -04 again; touch there again, `G10 L20 P1 Z0`, read C again. If below: the lever is scrap."
+gauge_checks = "other"
 diagram = { file = "diagrams/a-finish.svg", alt = "To scale, a section across the bar in a bay, A up: the side A half left by the rough, the 1/4 in end mill on a finish pass over the plate's face." }
 milling_cuts = [{ name = "side a finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] }]
 
@@ -552,7 +558,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "On the vise bed, no parallels, along the fixed jaw: the first place .25 from the jaws' left end, the second .50 after it. Flat 1: both blanks, gripped on the round. Flats 2, 3 and 4: one blank at a time at the first place, the other place empty."
-datum = "Programs sm-summing-lever-33 to -36, one per flat. `G54`: X0 the jaws' left end, Y0 the fixed jaw, Z0 the vise bed. Each file cuts to the nominal .4360 shank; before flats 2 and 4 on a blank, Z0 is raised by its slot's reading (wE or wF) less .4375 (lowered for a narrower slot)."
+datum = "Programs sm-summing-lever-33 to -36, one per flat. `G54`: X0 the jaws' left end, Y0 the fixed jaw, Z0 the vise bed. -33 and -35 cut the first flat of each pair to .4680 over the bed (half the .064 off the round), -34 and -36 the second to the nominal .4360 shank; before flats 2 and 4 on a blank, Z0 is raised by its slot's reading (wE or wF) less .4375 (lowered for a narrower slot)."
 envelope = "other"
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [0, "{{process.insert_length_mm}}"], section_mm = { diameter = 12.7 } }
@@ -568,7 +574,7 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-4140-ht"
 rpm = 2600
-instruction = "`G54` with the 3D probe: X0 on the jaws' left end, Y0 on the fixed jaw, Z0 on the vise bed beside the blanks. Mark one blank's end E, the other F. `M6 T2`, the 1/4 in end mill 1.75 out of its collet; set 2600. Run sm-summing-lever-33-shank-flat-1 on both; mark W on each flat 1. Then blank E alone, flat 1 down, Z0 raised by wE − .4375: run sm-summing-lever-34-shank-flat-2; Z0 back, the same for blank F with wF."
+instruction = "`G54` with the 3D probe: X0 on the jaws' left end, Y0 on the fixed jaw, Z0 on the vise bed beside the blanks. Mark one blank's end E, the other F. `M6 T2`, the 1/4 in end mill 1.75 out of its collet; set 2600. Run sm-summing-lever-33-shank-flat-1 on both; mark W on each flat 1 by E or F. Then blank E alone, flat 1 down, Z0 raised by wE − .4375: run sm-summing-lever-34-shank-flat-2; Z0 back, the same for blank F with wF."
 milling_cuts = [{ name = "flats", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
 
 [[setups.operations]]
@@ -579,7 +585,7 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-4140-ht"
 rpm = 2600
-instruction = "Each blank alone, a quarter turn, gripped on flats 1 and 2, Z0 back on the vise bed: run sm-summing-lever-35-shank-flat-3; mark S on flat 3 (it seats on the slot's floor). Then flat 3 down, Z0 raised by its own slot's reading less .4375: run sm-summing-lever-36-shank-flat-4. On the sheet for each: sW across W and the face opposite, s across S and its top."
+instruction = "Each blank alone, a quarter turn, gripped on flats 1 and 2, Z0 back on the vise bed: run sm-summing-lever-35-shank-flat-3; mark S on flat 3 by E or F (it seats on the slot's floor). Then flat 3 down, Z0 raised by its own slot's reading less .4375: run sm-summing-lever-36-shank-flat-4. On the sheet for each: sW across W and the face opposite, s across S and its top."
 diagram = { file = "diagrams/flat3.svg", alt = "To scale, end view: a blank a quarter turn on, gripped on flats 1 and 2 on the vise bed, the 1/4 in end mill on flat 3's first pass, the pass into the page." }
 inspection = "Across each pair of flats: its own slot's reading (wE or wF) less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, the bar's corners left round, micrometers. If over: lower Z0 by the over-size and run that flat's file again on that blank alone. If under: that blank is scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.knife_slots_shank_clearance_band_mm}}" }]
@@ -593,7 +599,7 @@ uses = ["probe", "loupe", "deburr"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank, the shoulder 1/16 in past the jaws' left end, the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end."
+holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank (the marked end in the jaws), the shoulder 1/16 in past the jaws' left end, the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end."
 datum = "Programs sm-summing-lever-37 and -38, one insert at a time. `G54`: X0 the stub's end; Y0 for F W (on the fixed jaw), for E .4375 from W toward the fixed jaw (the ridge midway, .21875 from either); Z0 for -37 .4360 over S (on the parallels), for -38 S (then up)."
 envelope = "other"
 vise_hold = "other"
@@ -665,7 +671,7 @@ inspection = "Width {{process.stub_width_min_mm:in.3dot}}–{{process.stub_width
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.stub_width_min_mm}}", "{{process.stub_width_max_mm}}"] }, { gauge = "calipers", band_mm = "{{cad.knife_stubs_height_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.knife_stubs_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.knife_slots_shank_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Each insert on the surface plate, the test indicator on the height gauge read only as a null. On W: a gauge-block stack beside it, from {{process.w_stack_mm:in.4dot}}, changed in .0001 steps until the indicator reads the same on the stack and on the stub's upper side; that stack is Sw, and the ridge from W is `<Sw − width/2>`. On S: the same from {{process.h_stack_mm:in.4dot}}, the indicator swept across the crown; that stack is Sh, and h is `<Sh + .0004>` (half the R.004 crown's 0–.0007 under the sharp ridge). hE and hF on the sheet."
+instruction = "Each insert on the surface plate, the test indicator on the height gauge read only as a null. On W: a gauge-block stack beside it, from {{process.w_stack_mm:in.4dot}}, changed in .0001 steps until the indicator reads the same on the stack and on the stub's upper side; that stack is Sw, and the stub's middle from W is `<Sw − width/2>`: the program cuts the ridge on that middle (Op 260), so this is the ridge from W. On S: the same from {{process.h_stack_mm:in.4dot}}, the indicator swept across the crown; that stack is Sh, and h is `<Sh + .0004>` (half the R.004 crown's 0–.0007 under the sharp ridge). hE and hF on the sheet."
 inspection = "Ridge from W {{cad.knife_slots_ridge_from_wall_min_in:.3dot}}–{{cad.knife_slots_ridge_from_wall_max_in:.3dot}}; h {{process.h_min_mm:in.3dot}}–{{process.h_max_mm:in.3dot}}. If h is over: Setup 8 again, -37's Z `G10 L20 P1 Z<s − .4360 + h − {{process.h_sharp_mm:in.4dot}}>` (Z0 lower by the excess), then Op 240 onward. Else out: scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_ridge_from_wall_band_mm}}" }, { gauge = "gauge-blocks-mitutoyo", band_mm = ["{{process.h_min_mm}}", "{{process.h_max_mm}}"] }, { gauge = "dti", band_mm = [0.0, 0.1016] }]
 
@@ -773,7 +779,9 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
 rpm = 2800
-instruction = "Run sm-summing-lever-09-side-b-finish (T2, set 2800)."
+instruction = "Run sm-summing-lever-09-side-b-finish (T2, set 2800). Then, still clamped, the calipers across the plate at P, 1.00 in from each end rib, and across the web at its edge beside the boss."
+inspection = "Plate and web {{cad.plate_underside_thickness_min_in:.3dot}}–{{cad.plate_underside_thickness_max_in:.3dot}} at every reading. If over: touch B on E's end block, `G10 L20 P1 Z<largest reading − {{cad.plate_underside_thickness_nominal_in:.4dot}}>` (Z0 lower by the excess over the program's), run sm-summing-lever-09-side-b-finish again, read again. If under: the lever is scrap."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.plate_underside_thickness_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.web_thickness_band_mm}}" }]
 diagram = { file = "diagrams/b-finish.svg", alt = "To scale, a section across the bar in a bay, B up: side A's half finished below, the 1/4 in end mill on a finish pass over the plate's B face." }
 milling_cuts = [{ name = "side b finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] }]
 
@@ -822,6 +830,10 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
+inspection = [
+  "Not gauged, held by the programs in the `G54`s of Setups 4 and 11 (set from P, E's X reference and the faced face; C's depth, the plate's thickness and the 6.25 read in band): P {{cad.plate_edge_width_min_in:.2dot}}–{{cad.plate_edge_width_max_in:.2dot}} from the axis (-07 cuts it in the `G54` that turns the cylinder); Ø{{cad.pivot_cylinder_dia_min_in:.2dot}}–{{cad.pivot_cylinder_dia_max_in:.2dot}} and the boss {{cad.boss_height_min_in:.2dot}}–{{cad.boss_height_max_in:.2dot}} high, `<t − .200>` and `<t − .450>` from Op 50's t (each half turned about an axis .60 under its own face); the boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}} and its top over C (-04 cuts both with C); 3X crests R{{cad.ribs_crest_radius_min_in:.2dot}}–{{cad.ribs_crest_radius_max_in:.2dot}}, 3X reach {{cad.ribs_reach_min_in:.2f}}–{{cad.ribs_reach_max_in:.2f}}, 2X {{cad.ribs_counter_angle_deg_mm:.1f}}° ±1°, 3X ribs {{cad.ribs_thickness_min_in:.2dot}}–{{cad.ribs_thickness_max_in:.2dot}} and 2X web arcs R{{cad.web_side_radius_min_in:.2f}}–{{cad.web_side_radius_max_in:.2f}} (the end mills' and the ball's paths); 12X R{{cad.ribs_corner_r_min_in:.2dot}}–{{cad.ribs_corner_r_max_in:.2dot}} (the 1/4 in ball's R.125); each slot {{cad.knife_slots_length_min_in:.2f}}–{{cad.knife_slots_length_max_in:.2f}} long, its end corners R{{cad.knife_slots_end_r_max_in:.2dot}} MAX (the 3/8 in end mill's R.1875); 20X Ø{{cad.spring_taps_dia_min_in:.3dot}}–{{cad.spring_taps_dia_max_in:.3dot}} (the #35, .1100) and Ø{{cad.boss_tap_dia_min_in:.3dot}}–{{cad.boss_tap_dia_max_in:.3dot}} (the #24, .1520) before tapping; the threads' class 2B (the plug taps).",
+]
+gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
