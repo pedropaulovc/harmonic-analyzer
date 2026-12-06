@@ -123,13 +123,20 @@
 # each dome stepped from the turned_shaft table (process.dome_steps), the
 # head's faced by the AR tool at the head-out regrip, the tip's plunged by
 # the P1 blade on the bar with the centre in; filed with the smooth file and
-# screened with the radius gauges' leaves that bracket its band (the head
-# 11/64 and 3/16, the tip 1/16 and 5/64). They replace the R.180 and R.070
-# form tools (form-tool-r180, form-tool-r070).
+# read with radius gauges at its band: the head screened with the Haas set's
+# 11/64 and 3/16 leaves, the tip read at both drawn limits with two Starrett
+# 167 decimal radius gauges, the .060 and the .080 (to order,
+# gauges.radius-gages-starrett-167-060-080, as mg_wheel_axle's dome;
+# delegated ruling 2026-12-06 (Main), Q75 (a), auto-selected after timeout
+# 2026-12-06, owner may reverse; precedent: owner ruling 2026-11-28, a radius
+# gauge bought for MHA-PD-12's R.07 corners; owner review #2144): the Haas
+# set has no leaf between 3/64 and 1/16, so its 1/16 and 5/64 leaves held the
+# tip to R.0625-.0781 and scrapped good domes down to the drawn R.060. They
+# replace the R.180 and R.070 form tools (form-tool-r180, form-tool-r070).
 #
 # Flagged (to order): the sharp-nose turning tool
-# (cad/config/shop-equipment/tools-special-cutters.toml), the radius gauge
-# set (radius-gauges, Haas Tooling 09-0241, ordered 2026-11-28, not received), the pin-gauge set (pin-gauges) and the
+# (cad/config/shop-equipment/tools-special-cutters.toml), the .060/.080
+# radius gauges (radius-gages-starrett-167-060-080), the pin-gauge set (pin-gauges) and the
 # .1260 reamer (the arm's and the bushing's own). The junior hacksaw that
 # slits the bush, the #4-40 die and the 13/16 die stock are on hand. No
 # thread gauge is on record: the thread is accepted on the MHA-PD-29 nut.
@@ -140,7 +147,7 @@ title = "Transgear Pin"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "AISI 1018 cold-finished round, 1/4 in (drawing: Plain Carbon Steel)"
-stock = "Ø{{process.stock_dia_in:.4dot}} × {{process.bar_length_in:g}} in blank sawn off the 72 in 1018 bar; the pin takes {{cad.pitch_in:.2dot}} in of it. For the split bush that holds it: a {{process.bush_length_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar."
+stock = "Qty {{process.quantity:g}}. Ø{{process.stock_dia_in:.4dot}} × {{process.bar_length_in:g}} in blank sawn off the 72 in 1018 bar; the pin takes {{cad.pitch_in:.2dot}} in of it. For the split bush that holds it: a {{process.bush_length_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar."
 shop = "../shop"
 stock_refs = ["1018-round-1-4", "c360-round-1-2"]  # owner 2026-11-19: the owned 1018 bar (registry alloy text: #3124); the brass is the split bush's (#3500)
 material_key = "lathe-1018-cold-finished"
@@ -233,14 +240,19 @@ bush_stickout_mm = 6.35
 # filed: three steps leave a face about Ø.10 (head) and Ø.07 (tip) at the
 # apex and step corners a file takes off.
 dome_steps = 3
-# The radius gauges' leaves that screen each filed dome (Haas Tooling 09-0241):
-# the lesser rests on the rim, the greater touches at the apex, so the dome
-# lies between them, inside the drawn band. Head R.17-.19: 11/64 (R.1719)
-# and 3/16 (R.1875); tip R.06-.08: 1/16 (R.0625) and 5/64 (R.0781).
+# The radius gauges that read each filed dome: a concave leaf larger than the
+# dome touches it at the apex, a smaller one rests on its rim. Head R.17-.19,
+# the Haas set's 11/64 (R.1719) and 3/16 (R.1875) leaves: the lesser resting
+# on the rim, the greater touching at the apex, the dome lies between them,
+# inside the drawn band. Tip R.06-.08 (the title block's .XX ±.01 on R.07),
+# read at the drawing's two limits with the Starrett .060 and .080: the .060
+# resting on the rim (or touching all over) holds it at R.060 or over, the
+# .080 touching at the apex (or all over) at R.080 or under. Each gauge's
+# 180° notch opens .120 / .160 wide, over the Ø.112 tail.
 dome_datum_leaf_radius_min_in = 0.171875
 dome_datum_leaf_radius_max_in = 0.1875
-dome_far_leaf_radius_min_in = 0.0625
-dome_far_leaf_radius_max_in = 0.078125
+dome_far_leaf_radius_min_in = 0.06
+dome_far_leaf_radius_max_in = 0.08
 # The head's thickness, seat face to faced end, before its dome is stepped:
 # the .08-.10 head land plus the dome's height. That height is
 # R - √(R² - (Ø/2)²) for whatever radius the leaves pass (11/64 to 3/16) on
@@ -343,6 +355,12 @@ ref = "jig-files"
 id = "radius"
 name = "Haas Tooling 09-0241 radius gauges"
 ref = "radius-gauges"
+
+[[tools]]
+id = "radius-tip"
+name = "Starrett 167 radius gauges, .060 and .080"
+short = ".060 and .080 radius gauges"
+ref = "radius-gages-starrett-167-060-080"
 
 [[tools]]
 id = "drill-31"
@@ -518,7 +536,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Finish the tail over the same length to Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (the #4-40 UNC-2A major), miking at both ends between light passes (spindle stopped). Spindle stopped, touch the tool's point lightly on the seat face, then on the shoulder: the difference of the two DRO Z readings is the shoulder's distance from the seat."
+instruction = "Finish the tail over the same length to Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (the #4-40 UNC-2A major), miking at both ends between light passes (spindle stopped). Spindle stopped, touch the tool's point lightly on the seat face, then on the shoulder: the difference of the two DRO Z readings is the shoulder's distance from the seat; write it in the logbook for Op 340."
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
@@ -698,15 +716,15 @@ instruction = "The pin in the split bush, tail up, as Holding. File the steps of
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "radius"
+tool = "radius-tip"
 drilling = "none"
 sizing = "other"
-instruction = "Screen the dome with the radius gauges' concave leaves held across it through the axis, two ways at 90°: the {{process.dome_far_leaf_radius_min_in:fraction}} leaf rests on the rim with light at the apex, and the {{process.dome_far_leaf_radius_max_in:fraction}} leaf touches at the apex with light at the rim; no flat at the apex, no step left."
-inspection = "Dome R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}: between the {{process.dome_far_leaf_radius_min_in:fraction}} (R{{process.dome_far_leaf_radius_min_in:.4dot}}) and {{process.dome_far_leaf_radius_max_in:fraction}} (R{{process.dome_far_leaf_radius_max_in:.4dot}}) leaves; no flat, no step."
+instruction = "Hold each of the {{process.dome_far_leaf_radius_min_in:.3dot}} and {{process.dome_far_leaf_radius_max_in:.3dot}} radius gauges' half-round notch across the dome through the axis, against the light, two ways at 90°: the {{process.dome_far_leaf_radius_min_in:.3dot}} rests on the rim, the {{process.dome_far_leaf_radius_max_in:.3dot}} touches at the apex."
+inspection = "Dome R{{cad.dome_far_radius_min_in:.3dot}}–{{cad.dome_far_radius_max_in:.3dot}}: the {{process.dome_far_leaf_radius_min_in:.3dot}} radius gauge rests on the rim (light at the apex or none), the {{process.dome_far_leaf_radius_max_in:.3dot}} touches at the apex (light at the rim or none); no flat, no step."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If the {{process.dome_far_leaf_radius_max_in:fraction}} leaf shows light at the apex, a flat or a step (the rim still full): file again from the rim inward, then Op 300 again. The {{process.dome_far_leaf_radius_min_in:fraction}} leaf touching at the apex (the dome stands too high): a few light strokes across the apex only; take the pin out of the bush and read seat to apex again as in Op 270. Under {{cad.far_end_station_min_in:.3dot}}: scrap the pin and make another from Op 40, the blank rechucked as in Setup 1's Holding; else the pin back in the bush and Op 300 again."
+instruction = "If the {{process.dome_far_leaf_radius_max_in:.3dot}} gauge shows light at the apex, a flat or a step (over R{{cad.dome_far_radius_max_in:.3dot}}): file again from the rim inward, then read both gauges again as Op 300. If the {{process.dome_far_leaf_radius_min_in:.3dot}} gauge touches at the apex with light at the rim (under R{{cad.dome_far_radius_min_in:.3dot}}, the dome standing too high): a few light strokes across the apex only; take the pin out of the bush and read seat to apex again as in Op 270. Under {{cad.far_end_station_min_in:.3dot}}: scrap the pin and make another from Op 40, the blank rechucked as in Setup 1's Holding; else the pin back in the bush and Op 300 again."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -729,7 +747,7 @@ fluid = "thread"
 
 [[setups.operations]]
 instruction = "Wipe the thread; run the MHA-PD-29 front nut on by hand from the tip until it stops. Take the pin out of the bush. Read it with the calipers' inside jaws, beside the journal, from the seat face to the nut's rear face. Run the nut off."
-inspection = "The nut runs on without forcing and without shake you can feel, no torn thread, and stops within {{cad.thread_incomplete_max_in:.2dot}} of the shoulder: the reading no more than Op 160's shoulder reading plus {{cad.thread_incomplete_max_in:.2dot}} (the die's runout)."
+inspection = "The nut runs on without forcing and without shake you can feel, no torn thread, and stops within {{cad.thread_incomplete_max_in:.2dot}} of the shoulder: the reading no more than Op 160's shoulder reading (the logbook) plus {{cad.thread_incomplete_max_in:.2dot}} (the die's runout)."
 gauge_checks = "other"
 
 [[setups.operations]]

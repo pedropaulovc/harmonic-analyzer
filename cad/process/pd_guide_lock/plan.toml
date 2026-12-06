@@ -14,8 +14,16 @@
 # order: cad/config/shop-equipment/stock-to-order.toml 1018-strip-1-16x5-8):
 # the shop has no shear for the 16 x 16 in sheet. The thickness is used as
 # supplied and nothing cut here depends on it, so it is not miked (the drawing
-# gives it as REF). No corner radius gauge is in the shop: the
-# Haas Tooling 09-0241 set is ordered, not received (gauges.radius-gauges).
+# gives it as REF). The four R.07 corners (.XX, R.060-.080) are read at the
+# drawing's two limits with two Starrett 167 decimal radius gauges, the .060
+# and the .080 (to order, gauges.radius-gages-starrett-167-060-080, as
+# mg_wheel_axle's dome; delegated ruling 2026-12-06 (Main), Q75 (a),
+# auto-selected after timeout 2026-12-06, owner may reverse; precedent: owner
+# ruling 2026-11-28, a radius gauge bought for these R.07 corners; owner
+# review #2144), each by its 90° concave corner, whose straight sides
+# lie along the plate's edges: the owned Haas 1/64 set has no leaf between
+# 3/64 and 1/16, so its 1/16 and 5/64 leaves held the corners to
+# R.0625-.0781 and scrapped good corners down to the drawn R.060.
 title = "Guide Lock"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -71,8 +79,9 @@ ref = "combination-square-starrett-c11h-12"
 
 [[tools]]
 id = "radius"
-name = "Radius gauges"
-ref = "radius-gauges"
+name = "Starrett 167 radius gauges, .060 and .080"
+short = ".060 and .080 radius gauges"
+ref = "radius-gages-starrett-167-060-080"
 
 [[tools]]
 id = "deburr"
@@ -163,8 +172,8 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Corners: file each of the four corners round to R{{cad.corners_radius_nominal_in:.2dot}}: first a 45° flat across the corner, then roll the smooth file over it, rocking from one edge round to the other, blending into both edges without a step."
-inspection = "Each corner R{{cad.corners_radius_min_in:.2dot}}–{{cad.corners_radius_max_in:.2dot}}. Screen with the radius gauges' concave leaves held square across it: the 1/16 leaf (R.0625) rests on its two ends with light at its middle and the 5/64 leaf (R.0781) touches at its middle with light at its two ends; the corner is then inside the drawing's band."
+instruction = "Corners: file each of the four corners round to R{{cad.corners_radius_nominal_in:.2dot}}: first a 45° flat across the corner, then roll the smooth file over it, rocking from one edge round to the other, blending into both edges without a step. Read each with the .060 and .080 radius gauges' 90° concave corners held square across it, against the light."
+inspection = "Each corner R{{cad.corners_radius_min_in:.3dot}}–{{cad.corners_radius_max_in:.3dot}}: the .060 rests on its two ends (light at its middle or none), the .080 touches at its middle (light at its two ends or none)."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -172,7 +181,7 @@ speed_kind = "other"
 tool = "radius"
 drilling = "none"
 sizing = "other"
-instruction = "If Op 40's screen failed: the 1/16 leaf touching at its middle with light at its ends (corner sharper than R.0625): roll the file over it again and screen again as Op 40 does. The 5/64 leaf showing light at its middle (rounder than R.0781, too near R{{cad.corners_radius_max_in:.2dot}} for the leaves to prove, and a filed-away corner cannot be put back): scrap the plate; the spare takes its place, and another spare is sawn and filed as this traveler does. Then Op 60."
+instruction = "If the .060 gauge touches at its middle with light at its ends (corner under R{{cad.corners_radius_min_in:.3dot}}): roll the file over it again and read both gauges again as Op 40. If the .080 gauge shows light at its middle (corner over R{{cad.corners_radius_max_in:.3dot}}; a filed-away corner cannot be put back): scrap the plate; the spare takes its place, and another spare is sawn and filed as this traveler does. Then Op 60."
 
 [[setups.operations]]
 speed_kind = "other"
