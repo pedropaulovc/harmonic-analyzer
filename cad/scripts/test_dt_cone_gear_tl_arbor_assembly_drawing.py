@@ -189,7 +189,13 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
     # The step numbers the steps cite are the zeroing and the two checks.
     assert "ZERO A TEST INDICATOR" in flat[spec.ZERO_STEP - 1]
     assert flat[spec.CHECK_STEP - 1].startswith(f"{spec.CHECK_STEP}. CHECK:")
-    assert flat[spec.CHECK_STEP].endswith(f"REPEAT FROM STEP {spec.ZERO_STEP}.")
+    assert flat[spec.CHECK_STEP].endswith(
+        f"REPEAT FROM STEP {spec.RUNOUT_CHECK_STEP - 1}."
+    )
+    # #4148: the level is set in the chuck's jaws, never by the dividing head,
+    # whose index pin stays in a hole for the first index to start from.
+    assert "IN ITS JAWS" in flat[spec.CHECK_STEP]
+    assert "BY WHOLE HOLES" in flat[spec.CHECK_STEP - 4]
     assert f"{spec.RECHECK_STEP}. FOR AN {spec.CONE_NUMBER} BLANK, CHECK:" in (
         flat[spec.RECHECK_STEP - 1]
     )
@@ -257,8 +263,13 @@ def _run_clock_steps(start_error_deg: float, nut_slip_deg: float = 0.0) -> tuple
     for _ in range(200):
         step = steps[index]
         index += 1
-        if step == f"TURN THE DIVIDING HEAD UNTIL ITEM {a}'S FLAT FACES THE CUTTER.":
-            flat_deg = start_error_deg
+        if step.startswith("TURN THE DIVIDING HEAD BY WHOLE HOLES") and step.endswith(
+            f"UNTIL ITEM {a}'S FLAT FACES THE CUTTER."
+        ):
+            # Whole holes bring the flat round once; back here after a jaw
+            # turn and the runout re-read it already faces the cutter.
+            if math.isnan(flat_deg):
+                flat_deg = start_error_deg
         elif step.startswith("ZERO A TEST INDICATOR"):
             assert f"ON THE FLAT {arbor.inch_text(above, 3)} ABOVE ITS MIDDLE" in step
             height = above
@@ -273,7 +284,7 @@ def _run_clock_steps(start_error_deg: float, nut_slip_deg: float = 0.0) -> tuple
         elif step.startswith(f"IF STEP {spec.CHECK_STEP} FAILS") and not passed:
             assert not locked
             flat_deg = _turn_until(zero + reading / 2.0, flat_deg, height)
-            index = spec.ZERO_STEP - 1
+            index = spec.RUNOUT_CHECK_STEP - 2
         elif step.startswith(f"TIGHTEN ITEM {spec.BOM_ITEMS[spec.NUT]}"):
             if not slipped:
                 flat_deg += nut_slip_deg

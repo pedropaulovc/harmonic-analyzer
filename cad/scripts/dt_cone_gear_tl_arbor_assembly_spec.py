@@ -195,9 +195,13 @@ CONE_NUMBER = str(_config.parts("dt-cone-gear")["number"])
 # centring in that cut. The flat stands upright facing the cutter (so the key
 # points at it); a spindle test indicator zeroed FLAT_SWEEP_SPAN / 2 above the
 # flat's middle (the head's axis height) and run FLAT_SWEEP_SPAN down by Z
-# reads span * tan(e) for a lean e. Turning the head moves the lower point by
-# half that (the sweep is centred on the axis), so halving the reading levels
-# the flat. The reading is the owned 0.001 mm lever indicator's (7-8
+# reads span * tan(e) for a lean e. Turning item 1 in the slackened jaws
+# moves the lower point by half that (the sweep is centred on the axis), so
+# halving the reading levels the flat. The dividing head is turned only by
+# whole holes of the blank's index circle, its index pin always in a hole:
+# levelling by the crank would leave the pin between holes, and seating it
+# then would cost up to half a hole at the gear, past the clock stack's
+# margin (#4148). The reading is the owned 0.001 mm lever indicator's (7-8
 # graduations; owner, 2026-11-30). Lock the head spindle while mounting blank,
 # collar, and nut, then unlock to index.
 FLAT_SWEEP_READING = 0.0003 * INCH
@@ -356,7 +360,8 @@ _FITTING += (
 CRANK_GATE_STEP = len(_FITTING) + 1
 _FITTING += (
     "",  # the gate's text cites the lock step, numbered below
-    f"TURN THE DIVIDING HEAD UNTIL ITEM {_A}'S FLAT FACES THE CUTTER.",
+    "TURN THE DIVIDING HEAD BY WHOLE HOLES OF THE BLANK'S INDEX CIRCLE, ITS INDEX "
+    f"PIN IN A HOLE, UNTIL ITEM {_A}'S FLAT FACES THE CUTTER.",
     f"ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON THE FLAT {_FLAT_ABOVE} "
     "ABOVE ITS MIDDLE.",
 )
@@ -367,8 +372,9 @@ _SETTING: tuple[str, ...] = (
 )
 CHECK_STEP = ZERO_STEP + len(_SETTING)
 _SETTING += (
-    f"IF STEP {CHECK_STEP} FAILS, TURN THE DIVIDING HEAD UNTIL THE INDICATOR READS "
-    f"HALF ITS STEP {CHECK_STEP} READING AND REPEAT FROM STEP {ZERO_STEP}.",
+    f"IF STEP {CHECK_STEP} FAILS, SLACKEN THE DIVIDING HEAD'S 3-JAW CHUCK, TURN ITEM "
+    f"{_A} IN ITS JAWS UNTIL THE INDICATOR READS HALF ITS STEP {CHECK_STEP} READING, "
+    f"TIGHTEN THE CHUCK AND REPEAT FROM STEP {RUNOUT_CHECK_STEP - 1}.",
 )
 LOCK_STEP = ZERO_STEP + len(_SETTING) + 1
 _SETTING += (
