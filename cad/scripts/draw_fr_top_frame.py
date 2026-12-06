@@ -765,12 +765,23 @@ VIEW_G_ARROW = (
 HUB_LEFT_TITLE = f"VIEW {VIEW_LETTER}\nSCALE {HUB_LEFT_SCALE[0]}:{HUB_LEFT_SCALE[1]}"
 HUB_LEFT_TITLE_XY = (0.128, 0.0455)
 # The east rail's pad ends under both flanges (Q68 (a), fr_top_frame_
-# corners.PAD_END_CALLOUT): VIEW G sees the outer flange's two end-on; the
-# callout stands in the left margin under the view's top, its leader rising
-# right to the pad's front end under the outer flange, under the set spot
-# face's leader and over the .31's lines.
-PAD_END_CORNER_NOTE_XY = (0.020, 0.090)
-PAD_END_CORNER_MODEL = (-OUTER_X, FLANGE_BOT_Y, GOOSENECK_Z - HUB_RIB_W / 2.0)
+# corners.PAD_END_CALLOUT): VIEW G sees the outer flange's two end-on.  The
+# callout lands on the far one (+Z, right of the boss): the near one sat
+# 0.4 mm off the spot face's leader, which crossed it at the arrowhead
+# (drawing review, farm run 20261206T072441969Z, rule 14).  The far corner
+# (153.6, 100.9) mm sits 1.7 mm over the tap's leader and right of the boss
+# width's right extension line (x 151.1), so the leader drops to it from
+# above, steeper than the tap's 0.55: the text stands in the open band
+# over the view, right of the boss width's rows (to x 165) and its leader
+# (to (164.4, 126.6)), left of the tap callout (from x 201), and the .72's
+# rail-top extension starts right of the corner (VIEW_G_RAIL_TOP_Z).
+PAD_END_CORNER_NOTE_XY = (0.180, 0.1465)
+PAD_END_CORNER_MODEL = (-OUTER_X, FLANGE_BOT_Y, GOOSENECK_Z + HUB_RIB_W / 2.0)
+# Where the .72 (set screw axis from rail top) takes the rail top: the
+# flange's top outline 67 mm right of the tap (sheet x ~.180), so its
+# extension line runs from there to the dimension line, clear of the pad's
+# far corner and of the tap's leader (it crossed the line from the boss top).
+VIEW_G_RAIL_TOP_Z = GOOSENECK_Z + 67.0
 
 # Sheet 6: the underside locator at the title block's own scale and the
 # hub/gusset detail J at 2:1.
@@ -1568,9 +1579,14 @@ DATUM_BOTTOM_TEXT_OFFSETS = {
 # station dimension stands from.
 SOCKET_LINE_STYLE = 2
 SOCKET_LINE_WEIGHT = 0
-# The crossbar's J2 seams in their rail lands, thin continuous
-# (swLineCONTINUOUS, swLW_THIN): a joint line the weld arrows land on, as
-# MHA-FR-01's seams (drawn phantom, a seam reads as a hidden line).
+# The crossbar ends' J2 seams, thin continuous (swLineCONTINUOUS, swLW_THIN):
+# every segment (the gusset feet along the land face, the tongue's sides and
+# end) lies on the faced underside, where the full-depth crossbar end meets
+# the full-height land, so the seam is a visible line from below.  Drawn
+# phantom it read as hidden, and DETAIL N's slot-wall and tongue-root
+# leaders as dimensioning to hidden lines (drawing review, farm run
+# 20261206T072441969Z, rule 9), as the base's seams did before
+# (draw_fr_harmonic_base.WELD_SEAM_LINE_STYLE).
 WELD_SEAM_LINE_STYLE = 0
 WELD_SEAM_LINE_WEIGHT = 0
 # The item balloons (the ITEMS table's numbers): each tip on its piece's
@@ -4374,10 +4390,10 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         for index, (a, b) in enumerate(zip(seam, seam[1:]))
     }
     junction_seams = sketch_lines(
-        adapter, junction, junction_lines, label="detail N seam", **font,
+        adapter, junction, junction_lines, label="detail N seam", **seam_font,
     )
     rebuild_drawing(adapter, label="detail N seam")
-    require_placed(adapter, junction_seams, label="detail N seam", stage="drawn", **font)
+    require_placed(adapter, junction_seams, label="detail N seam", stage="drawn", **seam_font)
     for kind, text, point, text_xy in JUNCTION_CORNER_NOTES:
         add_leader_note(
             adapter,
