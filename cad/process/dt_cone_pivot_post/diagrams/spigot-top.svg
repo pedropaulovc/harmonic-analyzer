@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Plan from above, 3 px/mm (+Z right, toward the tailstock; Z0 the free end), as Op 40's picture. The head finished Ø1.68 from Z-.20 to Z-1.25; the top spigot Ø.50 x .20 kept, hatched round it to come off. The MT3 dead centre (schematic: the record gives no sizes) in the free end's Ø.10 mouth, its 60° point, a short neck and the Morse taper running off the picture's edge. The AR tool on a spigot pass toward the chuck, stopped .005 short of Z-.20. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Op 60: on the dead centre, the AR tool turning the top spigot (3 px/mm)</text>
+  <rect class="fixture-vise" x="171.3" y="62.56" width="45.0" height="214.88"/>
+  <rect class="clamp" x="216.3" y="71.56" width="45.0" height="27.0"/>
+  <rect class="clamp" x="216.3" y="241.44" width="45.0" height="27.0"/>
+  <text class="label" x="40" y="52">3-jaw (schematic)</text>
+  <line class="leader" x1="158.6" y1="56" x2="195.3" y2="62.56"/>
+  <circle class="leader-dot" cx="195.3" cy="62.56" r="2"/>
+  <rect class="part-rest" x="219.39" y="98.56" width="245.36" height="142.88"/>
+  <rect class="part-kept" x="464.75" y="105.99" width="80.01" height="128.02"/>
+  <rect class="part-removed" x="544.76" y="105.99" width="15.24" height="128.02"/>
+  <rect class="part-kept" x="544.76" y="150.95" width="15.24" height="38.1"/>
+  <line class="centre-line" x1="189.39" y1="170.0" x2="680.0" y2="170.0"/>
+  <polygon class="clamp" points="553.4,170.0 584.4,152.1 640.0,152.1 760.0,134.3 760.0,205.7 640.0,187.9 584.4,187.9"/>
+  <path class="cutter" d="M551.0 189.55L575.0 201.55L575.0 234.55L557.0 234.55L557.0 207.55Z"/>
+  <line class="arrow" x1="590.0" y1="250.0" x2="550.0" y2="250.0"/>
+  <text class="label" x="250" y="300">AR tool toward the chuck, .040 per side, each pass stopped .005 short</text>
+  <text class="label" x="250" y="316">of Z-{{process.top_spigot_in:.2dot}}: the top spigot Ø{{process.spigot_dia_in:.2dot}}</text>
+  <line class="leader" x1="551.0" y1="285" x2="551.0" y2="236"/>
+  <circle class="leader-dot" cx="551.0" cy="236" r="2"/>
+  <text class="label" x="20" y="290">grip {{process.grip_1_in:.2dot}};</text>
+  <text class="label" x="20" y="306">{{process.stickout_1_mm:in.2f}} out</text>
+  <line class="leader" x1="97.8" y1="278" x2="276.3" y2="241.44"/>
+  <circle class="leader-dot" cx="276.3" cy="241.44" r="2"/>
+  <text class="label" x="470" y="52">MT3 dead centre (schematic)</text>
+  <text class="label" x="470" y="68">in the free end, a dab of {{fluid.centre}}</text>
+  <line class="leader" x1="620" y1="74" x2="620" y2="152.1"/>
+  <circle class="leader-dot" cx="620" cy="152.1" r="2"/>
+</svg>

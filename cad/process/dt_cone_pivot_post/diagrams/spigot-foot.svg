@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Plan from above, 3 px/mm (+Z right; Z0 the head's shoulder), as Op 120's picture. The head gripped over a brass shim; the body finished Ø1.60 to the foot face at Z+2.68; the foot spigot Ø.50 x .50 kept to the end at Z+3.18, hatched round it to come off. The MT3 dead centre (schematic: the record gives no sizes) in the end's Ø.10 mouth, its 60° point, a short neck and the Morse taper running off the picture's edge. The AR tool on a spigot pass toward the foot face, stopped .005 short of it. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Op 140: on the dead centre, the AR tool turning the foot spigot (3 px/mm)</text>
+  <rect class="fixture-vise" x="110.95" y="66.39" width="45.0" height="207.22"/>
+  <rect class="clamp" x="155.95" y="75.39" width="45.0" height="27.0"/>
+  <rect class="clamp" x="155.95" y="237.61" width="45.0" height="27.0"/>
+  <text class="label" x="40" y="52">3-jaw (schematic)</text>
+  <line class="leader" x1="134.95" y1="59" x2="134.95" y2="66.39"/>
+  <circle class="leader-dot" cx="134.95" cy="66.39" r="2"/>
+  <rect class="part-kept" x="139.99" y="105.99" width="80.01" height="128.02"/>
+  <rect class="part-kept" x="124.75" y="150.95" width="15.24" height="38.1"/>
+  <rect class="part-kept" x="220.0" y="109.04" width="204.22" height="121.92"/>
+  <rect class="part-removed" x="424.22" y="109.04" width="38.1" height="121.92"/>
+  <rect class="part-kept" x="424.22" y="150.95" width="38.1" height="38.1"/>
+  <line class="centre-line" x1="100.0" y1="170.0" x2="582.32" y2="170.0"/>
+  <polygon class="clamp" points="455.7,170.0 486.7,152.1 542.3,152.1 760.0,134.3 760.0,205.7 542.3,187.9 486.7,187.9"/>
+  <rect class="clamp" x="152.95" y="102.39" width="51.0" height="3.6"/>
+  <rect class="clamp" x="152.95" y="234.01" width="51.0" height="3.6"/>
+  <path class="cutter" d="M453.3 189.55L477.3 201.55L477.3 234.55L459.3 234.55L459.3 207.55Z"/>
+  <line class="arrow" x1="490.0" y1="250.0" x2="440.0" y2="250.0"/>
+  <text class="label" x="300" y="300">AR tool toward the foot face, .040 per side, each pass stopped .005</text>
+  <text class="label" x="300" y="316">short of Z+{{process.foot_face_z_in:.2dot}}: the foot spigot Ø{{process.spigot_dia_in:.2dot}}</text>
+  <line class="leader" x1="453.3" y1="285" x2="453.3" y2="236"/>
+  <circle class="leader-dot" cx="453.3" cy="236" r="2"/>
+  <text class="label" x="20" y="290">head in the jaws over a brass</text>
+  <text class="label" x="20" y="306">shim, shoulder {{process.shoulder_out_in:.2dot}} out</text>
+  <line class="leader" x1="182.95" y1="275" x2="182.95" y2="235.81"/>
+  <circle class="leader-dot" cx="182.95" cy="235.81" r="2"/>
+  <text class="label" x="470" y="52">MT3 dead centre (schematic)</text>
+  <text class="label" x="470" y="68">in the end, a dab of {{fluid.centre}}</text>
+  <line class="leader" x1="530" y1="74" x2="530" y2="152.1"/>
+  <circle class="leader-dot" cx="530" cy="152.1" r="2"/>
+</svg>
