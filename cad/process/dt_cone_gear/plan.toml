@@ -964,9 +964,9 @@ uses = ["dti", "probe", "blocks-123", "feelers", "stub-arbor", "pins"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table's left end; the 48DP cutter on the 7/8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "The piece's bar in the head's 3-jaw, the jaw faces {{process.bs0_out_in:.2dot}} from the gear's free face (rule): .30 of bar out beyond the neck's step, 1.25 in the jaws. The outside indicated {{process.bar_tir_in:.4dot}} TIR. No tail centre. Indexing: each gear's own, by the table 'Gears' (T012 the direct plate, T018 plate A). The head's spindle locked for every cut."
-datum = "Program dt-cone-gear-01-bar-end (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 310). `G54`: X0 the free face, +X away from the head (Op 300); Z0 the cutter's central plane on the gear's axis (Op 330); Y0 the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the outside, +Y into the work (Op 340). Each pass enters by Y at .5 in/min."
-diagram = { file = "diagrams/teeth-bar.svg", alt = "dt-cone-gear-01-bar-end, to scale, from above: the piece in the head's 3-jaw, the neck and the gear at its end; the cutter on the operator's side with its centre .010 behind the gear's finished back face, the Y entry and the +X feed to .05 past the free face arrowed; its rim clear of the bar's step and the jaws." }
+holding = "The piece's bar in the dividing head's 3-jaw, the jaw faces {{process.bs0_out_in:.2dot}} from the gear's free face (rule): .30 of bar out beyond the neck's step, 1.25 in the jaws. The outside indicated {{process.bar_tir_in:.4dot}} TIR. No tail centre. Indexing: each gear's own, by the table 'Gears' (T012 the direct plate, T018 plate A). The dividing head's spindle locked for every cut."
+datum = "Program dt-cone-gear-01-bar-end (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 310). `G54`: X0 the free face, +X away from the dividing head (Op 300); Z0 the cutter's central plane on the gear's axis (Op 330); Y0 the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the outside, +Y into the work (Op 340). Each pass enters by Y at .5 in/min."
+diagram = { file = "diagrams/teeth-bar.svg", alt = "dt-cone-gear-01-bar-end, to scale, from above: the piece in the dividing head's 3-jaw, the neck and the gear at its end; the cutter on the operator's side with its centre .010 behind the gear's finished back face, the Y entry and the +X feed to .05 past the free face arrowed; its rim clear of the bar's step and the jaws." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", 8.0], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.stub_arbor_out_mm}}", shortest_tool_mm = "{{process.stub_arbor_out_mm}}" }
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_out_mm}}"], clamp_mm = [0, "{{process.bar_grip_mm}}"], section_mm = { diameter = "{{process.bar_beam_eq_mm}}" } }
@@ -979,7 +979,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The piece's bar in the head's 3-jaw, the jaw faces {{process.bs0_out_in:.2dot}} from the free face (calipers' depth rod: write S). Lever indicator on its base on the table, on the gear's outside, as the head's spindle turns one full turn: T012 (direct indexing) the plunger out, the spindle turned by hand, the plunger back in after; T018 by the crank."
+instruction = "The piece's bar in the dividing head's 3-jaw, the jaw faces {{process.bs0_out_in:.2dot}} from the free face (calipers' depth rod: write S). Lever indicator on its base on the table, on the gear's outside, as the dividing head's spindle turns one full turn: T012 (direct indexing) the plunger out, the spindle turned by hand, the plunger back in after; T018 by the crank."
 inspection = "{{process.bar_tir_in:.4dot}} ({{process.bar_tir_mm:.3f}} mm) total or less: with the pins' {{process.pins_spread_in:.4dot}} in Op 380 this holds the drawing's tooth runout to the bore. Over: a layer of aluminium foil under the jaw at the high reading; indicate again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.bar_tir_mm}}"] }]
 
@@ -988,7 +988,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. Turn the head until one jaw stands toward the operator, level; lock. 3D probe in (console `M6 T99`). The ball beside that jaw's front face, level with the axis by eye, .50 to the operator's side of the bar, .10 in front of the face. Touch toward −X: `G10 L20 P1 X<−S + {{process.probe_radius_mm:in.4dot}}>` (jaw face −S + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.0000`, `G90`."
+instruction = "X0. Turn the dividing head until one jaw stands toward the operator, level; lock. 3D probe in (console `M6 T99`). The ball beside that jaw's front face, level with the axis by eye, .50 to the operator's side of the bar, .10 in front of the face. Touch toward −X: `G10 L20 P1 X<−S + {{process.probe_radius_mm:in.4dot}}>` (jaw face −S + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.0000`, `G90`."
 diagram = { file = "diagrams/probe.svg", alt = "To scale, from above: the probe's ball on the front face of the jaw toward the operator, .50 from the bar; X0 the free face, S in front of it." }
 
 [[setups.operations]]
@@ -1003,7 +1003,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`): the stub arbor in the 3/4 R8 collet, the cutter (#8 for T012, #6 for T018) on it on the arbor's key, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand."
+instruction = "Spindle stopped (`M5`): the stub arbor in the 3/4 R8 collet, the cutter (#8 for T012, #6 for T018) on it on the arbor's key, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the mill head, stylus on a tooth's flat side: one turn by hand."
 inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} ({{process.cutter_side_tir_mm:.3f}} mm) total or less. Over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
@@ -1060,12 +1060,12 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Cutter well clear. Space 1 turned to the top: a quarter turn of the head's spindle, the way that brings it up (T012 6 holes, T018 10 crank turns); lock. A Ø.040 pin laid in space 1; lever indicator on its base on the table, the stylus on the pin's top: zero. Unlock, index one tooth, the pin in the space now on top, read; every space round."
+instruction = "Cutter well clear. Space 1 turned to the top: a quarter turn of the dividing head's spindle, the way that brings it up (T012 6 holes, T018 10 crank turns); lock. A Ø.040 pin laid in space 1; lever indicator on its base on the table, the stylus on the pin's top: zero. Unlock, index one tooth, the pin in the space now on top, read; every space round."
 inspection = "All readings within {{process.pins_spread_in:.4dot}} ({{process.pins_spread_mm:.3f}} mm): then the piece out. Over: a tooth is out; scrap, a new piece from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.pins_spread_mm}}"] }]
 
 [[setups.operations]]
-instruction = "T018's piece: the head set as Op 280's T018 line (worm in mesh, plate A, the 18 circle), then Ops 290–380 with the #6 cutter."
+instruction = "T018's piece: the dividing head set as Op 280's T018 line (worm in mesh, plate A, the 18 circle), then Ops 290–380 with the #6 cutter."
 
 [[setups]]
 machine_kind = "other"
@@ -1208,9 +1208,9 @@ uses = ["round-kit", "dti", "probe", "blocks-123", "feelers", "torque-driver", "
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table's left end; the #5 48DP cutter on the 7/8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 24 }
-holding = "The round arbor MHA-DT-03-TL-07 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.round_standoff_in:.2dot}} or more from the jaw faces. T024 on its seat, first face on the shoulder, the collar TL-08 against the parted face, the #8-32 nut at {{process.round_nut_torque_in_lb:g}} in-lb, dry. No tail centre. The head's spindle locked for every cut."
-datum = "Program dt-cone-gear-02-round-arbor (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 520). `G54`: X0 the blank's parted face, +X away from the head (Op 510); Z0 the cutter's central plane on the arbor's axis, touched on the 1-2-3 block (Op 550); Y0 the tooth tip {{process.first_run_shallow_in:.3dot}} short of the outside (Op 560)."
-diagram = { file = "diagrams/teeth-round.svg", alt = "dt-cone-gear-02-round-arbor, to scale, from above: the round arbor in the head's 3-jaw, T024 against its shoulder, the collar and nut; the #5 cutter on the operator's side, its centre .05 behind the blank's first face, the Y entry and the +X feed arrowed." }
+holding = "The round arbor MHA-DT-03-TL-07 by its Ø.61 grip in the dividing head's 3-jaw, its shoulder {{process.round_standoff_in:.2dot}} or more from the jaw faces. T024 on its seat, first face on the shoulder, the collar TL-08 against the parted face, the #8-32 nut at {{process.round_nut_torque_in_lb:g}} in-lb, dry. No tail centre. The dividing head's spindle locked for every cut."
+datum = "Program dt-cone-gear-02-round-arbor (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 520). `G54`: X0 the blank's parted face, +X away from the dividing head (Op 510); Z0 the cutter's central plane on the arbor's axis, touched on the 1-2-3 block (Op 550); Y0 the tooth tip {{process.first_run_shallow_in:.3dot}} short of the outside (Op 560)."
+diagram = { file = "diagrams/teeth-round.svg", alt = "dt-cone-gear-02-round-arbor, to scale, from above: the round arbor in the dividing head's 3-jaw, T024 against its shoulder, the collar and nut; the #5 cutter on the operator's side, its centre .05 behind the blank's first face, the Y entry and the +X feed arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", 7.0], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.stub_arbor_out_mm}}", shortest_tool_mm = "{{process.stub_arbor_out_mm}}" }
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.round_out_mm}}"], clamp_mm = [0, "{{process.round_grip_mm}}"], section_mm = { diameter = "{{process.round_seat_mm}}" } }
@@ -1223,7 +1223,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The arbor's grip in the head's 3-jaw, nothing on it, the shoulder {{process.round_standoff_in:.2dot}} or more from the jaw faces (calipers' depth rod: write S). Lever indicator on its base on the table: on the Ø.40 neck, then the Ø.220 pilot, as the head's spindle turns one full turn: the plunger out, the spindle turned by hand (direct indexing), the plunger back in after."
+instruction = "The arbor's grip in the dividing head's 3-jaw, nothing on it, the shoulder {{process.round_standoff_in:.2dot}} or more from the jaw faces (calipers' depth rod: write S). Lever indicator on its base on the table: on the Ø.40 neck, then the Ø.220 pilot, as the dividing head's spindle turns one full turn: the plunger out, the spindle turned by hand (direct indexing), the plunger back in after."
 inspection = "Each reads {{process.arbor_tir_in:.4dot}} ({{process.arbor_tir_mm:.3f}} mm) total or less: this holds the teeth's runout to the bore. Over: a layer of aluminium foil under the jaw at the high reading; indicate both again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.arbor_tir_mm}}"] }]
 
@@ -1232,7 +1232,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0, the arbor bare. Mike the grip by the jaws: G. Turn the head until one jaw stands toward the operator, level; lock. 3D probe in (console `M6 T99`). The ball beside that jaw's front face, level with the axis, .50 to the operator's side of the grip, .10 in front. Touch toward −X: `G10 L20 P1 X<−(S + .2934) + {{process.probe_radius_mm:in.4dot}}>` (jaw face −S − width .2934 + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.0000`, `G90`. Turn the head back."
+instruction = "X0, the arbor bare. Mike the grip by the jaws: G. Turn the dividing head until one jaw stands toward the operator, level; lock. 3D probe in (console `M6 T99`). The ball beside that jaw's front face, level with the axis, .50 to the operator's side of the grip, .10 in front. Touch toward −X: `G10 L20 P1 X<−(S + .2934) + {{process.probe_radius_mm:in.4dot}}>` (jaw face −S − width .2934 + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.0000`, `G90`. Turn the dividing head back."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1279,7 +1279,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-02-round-arbor: space 1. The file ends with the spindle stopped and the cutter back at Y-.2000, clear. Unlock, the plunger out, turn the head's spindle by hand 12 holes (the opposite space), plunger in, lock; run it again. Spindle stopped, Z up 1.00 as Op 350: the Ø.040 pins in the two, W over them (the first run is {{process.first_run_shallow_in:.3dot}} shallow: W lands near .5704, within about .002 of it)."
+instruction = "Run dt-cone-gear-02-round-arbor: space 1. The file ends with the spindle stopped and the cutter back at Y-.2000, clear. Unlock, the plunger out, turn the dividing head's spindle by hand 12 holes (the opposite space), plunger in, lock; run it again. Spindle stopped, Z up 1.00 as Op 350: the Ø.040 pins in the two, W over them (the first run is {{process.first_run_shallow_in:.3dot}} shallow: W lands near .5704, within about .002 of it)."
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [
   { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_round_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_c675_mm_min}}", stations_mm = "{{process.round_station_mm}}" },
@@ -1312,9 +1312,9 @@ uses = ["kit", "dti", "probe", "blocks-123", "feelers", "torque-driver", "socket
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table's left end, its tailstock; the 48DP cutter on the 7/8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces, by the kit sheet MHA-DT-03-TL-05's steps 10–13. Each blank by its steps 15–30: on the key to the shoulder, its collar (table 'Gears'), the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb dry, the tail centre in the arbor's end. Indexing: each blank's own plate and circle, by the table 'Gears'. The head's spindle locked for every cut."
-datum = "Program dt-cone-gear-03-keyed (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 630). `G54`: X0 the blank's parted face, +X away from the head (Op 620); Z0 the cutter's central plane on the arbor's axis, touched on the 1-2-3 block at each cutter range (Op 690); Y0 the tooth tip {{process.first_run_shallow_in:.3dot}} short of each blank's outside (Op 710)."
-diagram = { file = "diagrams/teeth-keyed.svg", alt = "dt-cone-gear-03-keyed, to scale, from above: the keyed arbor between the head's 3-jaw and the tail centre, T120 on it with the Ø1.75 collar and nut; the #2 cutter on the operator's side, its centre .05 behind the blank's first face, the Y entry into the blank's corner and the +X feed arrowed." }
+holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the dividing head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces, by the kit sheet MHA-DT-03-TL-05's steps 10–13. Each blank by its steps 15–30: on the key to the shoulder, its collar (table 'Gears'), the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb dry, the tail centre in the arbor's end. Indexing: each blank's own plate and circle, by the table 'Gears'. The dividing head's spindle locked for every cut."
+datum = "Program dt-cone-gear-03-keyed (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 630). `G54`: X0 the blank's parted face, +X away from the dividing head (Op 620); Z0 the cutter's central plane on the arbor's axis, touched on the 1-2-3 block at each cutter range (Op 690); Y0 the tooth tip {{process.first_run_shallow_in:.3dot}} short of each blank's outside (Op 710)."
+diagram = { file = "diagrams/teeth-keyed.svg", alt = "dt-cone-gear-03-keyed, to scale, from above: the keyed arbor between the dividing head's 3-jaw and the tail centre, T120 on it with the Ø1.75 collar and nut; the #2 cutter on the operator's side, its centre .05 behind the blank's first face, the Y entry into the blank's corner and the +X feed arrowed." }
 envelope = { x_span_mm = 80.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", 33.0], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.stub_arbor_out_mm}}", shortest_tool_mm = "{{process.stub_arbor_out_mm}}" }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.keyed_span_mm}}"], supports_mm = [0, "{{process.keyed_span_mm}}"], section_mm = { diameter = "{{process.keyed_seat_mm}}" } }
@@ -1327,7 +1327,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Kit sheet steps 10–13: the arbor's grip in the head's 3-jaw, only the key on it, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces (calipers' depth rod: write S). The lever indicator's magnetic base on the mill's head, on a felt-marker spot, for all of Setup 11; its arm swung up clear after each reading. Mill axes still, its stylus on the Ø.50 neck, then the Ø.275 pilot, as the head turns one full turn by its crank (40 turns)."
+instruction = "Kit sheet steps 10–13: the arbor's grip in the dividing head's 3-jaw, only the key on it, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces (calipers' depth rod: write S). The lever indicator's magnetic base on the mill head, on a felt-marker spot, for all of Setup 11; its arm swung up clear after each reading. Mill axes still, its stylus on the Ø.50 neck, then the Ø.275 pilot, as the dividing head turns one full turn by its crank (40 turns)."
 inspection = "Each reads {{process.arbor_tir_in:.4dot}} ({{process.arbor_tir_mm:.3f}} mm) total or less: this holds the teeth's runout to the bore ({{cad.tips_runout_max_mm:in.3dot}} TIR). Over: foil under the jaw at the high reading (step 13); indicate both again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.arbor_tir_mm}}"] }]
 
@@ -1336,7 +1336,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. Mike the grip by the jaws: G. Turn the head until one jaw stands toward the operator, level; lock. 3D probe in (console `M6 T99`). The ball beside that jaw's front face, level with the axis, .50 to the operator's side of the grip, .10 in front. Touch toward −X: `G10 L20 P1 X<−(S + .2934) + {{process.probe_radius_mm:in.4dot}}>` (jaw face −S − width .2934 + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.5000`, `G90`. Turn the head back."
+instruction = "X0. Mike the grip by the jaws: G. Turn the dividing head until one jaw stands toward the operator, level; lock. 3D probe in (console `M6 T99`). The ball beside that jaw's front face, level with the axis, .50 to the operator's side of the grip, .10 in front. Touch toward −X: `G10 L20 P1 X<−(S + .2934) + {{process.probe_radius_mm:in.4dot}}>` (jaw face −S − width .2934 + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.5000`, `G90`. Turn the dividing head back."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1362,7 +1362,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Kit sheet steps 16–18, the indicator on its base on the mill's head (the stub arbor stays in its collet: Z0 holds). Z up until the stub arbor's nut stands .50 over the tailstock; the arm down, the lever within about 15° of the flat. First blank: jog the stylus onto step 16's zero point; write CNCjs MPos X, Y, Z. Later blanks: `G53 G0` to that X and Y − .1000, then to that Z; jog +Y until it bears. Zero; sweep .250 down by Z."
+instruction = "Kit sheet steps 16–18, the indicator on its base on the mill head (the stub arbor stays in its collet: Z0 holds). Z up until the stub arbor's nut stands .50 over the tailstock; the arm down, the lever within about 15° of the flat. First blank: jog the stylus onto step 16's zero point; write CNCjs MPos X, Y, Z. Later blanks: `G53 G0` to that X and Y − .1000, then to that Z; jog +Y until it bears. Zero; sweep .250 down by Z."
 inspection = "Zero within .0003 (0.008 mm) (step 18), the flat's share of note 1's ±1.15° after the key's play and the index: on to Op 680. Every reading here is relative, so the base's place matters only for reach; bumped during a reading: zero and sweep again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, 0.00762] }]
 
@@ -1372,7 +1372,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "If step 18 fails: step 19 in the jaws, never by the crank. Slacken the chuck a little with its key; turn item 1 by hand until the indicator reads half its step-18 reading; tighten. Op 610's runout again with the same indicator (unlock; 40 crank turns clockwise back to the plunger's hole; backlash and lock as Op 650); S again (changed: X0 as Op 620); then Op 660 again."
-diagram = { file = "diagrams/level-keyed.svg", alt = "Looking −X from the tailstock: the keyed arbor in the BS-0's 3-jaw, its witness flat upright facing the cutter, the lever indicator on the mill's head against the flat; item 1 turned a little in the slackened jaws, the plunger left in its hole." }
+diagram = { file = "diagrams/level-keyed.svg", alt = "Looking −X from the tailstock: the keyed arbor in the BS-0's 3-jaw, its witness flat upright facing the cutter, the lever indicator on the mill head against the flat; item 1 turned a little in the slackened jaws, the plunger left in its hole." }
 inspection = "Neck and pilot {{process.arbor_tir_in:.4dot}} ({{process.arbor_tir_mm:.3f}} mm) total or less; the flat zero within .0003 (0.008 mm)."
 gauge_checks = [{ gauge = "dti", band_mm = [0, 0.00762] }]
 
@@ -1381,7 +1381,7 @@ speed_kind = "other"
 tool = "torque-driver"
 drilling = "none"
 sizing = "other"
-instruction = "Kit sheet steps 21–28 for the blank (its tag, the table 'Gears'): the blank on over the key to the shoulder; its collar; the nut {{process.nut_torque_in_lb:g}} in-lb dry (torque driver, 7/16 socket); the tail centre into the arbor's end, light contact; the checks of steps 25–28, the flat swept again by the indicator where Op 660 left it. Then its arm swung up clear, the base on its mark: the cuts bring the head down past the flat."
+instruction = "Kit sheet steps 21–28 for the blank (its tag, the table 'Gears'): the blank on over the key to the shoulder; its collar; the nut {{process.nut_torque_in_lb:g}} in-lb dry (torque driver, 7/16 socket); the tail centre into the arbor's end, light contact; the checks of steps 25–28, the flat swept again by the indicator where Op 660 left it. Then its arm swung up clear, the base on its mark: the cuts bring the mill head down past the flat."
 inspection = "The blank firm by hand; the flat zero within .0003 (0.008 mm) again (step 27). Blank loose: steps 24 back to 21 undone, faces, seat and key wiped, mounted again. Flat off: step 28, then Ops 650–670 again."
 gauge_checks = "other"
 
@@ -1394,7 +1394,7 @@ instruction = "Z0 on the block. Z up until the stub arbor's nut stands over the 
 diagram = { file = "diagrams/zero-keyed.svg", alt = "To scale, from the right at the block: the 1-2-3 block under the axis's line past the tailstock, the range's cutter with a tooth on the .002 feeler blade on its top, the spacers and nut beside it; A from the block's top to the axis; the central plane w/2 + .002 over the block's top." }
 
 [[setups.operations]]
-instruction = "Kit sheet steps 29–30: the sector arms' first arm against the plunger; unlock the head's spindle; turn the crank clockwise by the blank's first index (table 'Gears': half a tooth), counted in holes of the blank's circle from the hole the plunger sits in since Op 650; lock."
+instruction = "Kit sheet steps 29–30: the sector arms' first arm against the plunger; unlock the dividing head's spindle; turn the crank clockwise by the blank's first index (table 'Gears': half a tooth), counted in holes of the blank's circle from the hole the plunger sits in since Op 650; lock."
 
 [[setups.operations]]
 speed_kind = "other"
