@@ -69,18 +69,27 @@ status = "on_hand"
 note = "quotes-2026-11-17-rev3.xlsx Tap coverage #2-56 UNC: owned plug OSG 1011008 x2 (tools.taps-zoro-wb7365521946)."
 
 [tools.tap-4-40-bottoming]
+name = "TTC 12-111-086 #4-40 UNC H2 bottoming 3-flute bright HSS hand tap"
+make = "TTC"
+sku = "12-111-086"
+pieces = 1
+purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 12-111-086 (TTC #4-40 H2 bottoming-chamfer 3-flute bright HSS straight-flute hand tap), $8.29."
 kind = "tap"
-status = "to_order"
-note = "quotes-2026-11-17-rev3.xlsx F-tap-bottoming-4-40: bottoming tap not owned; recommended Travers 12-111-086."
+status = "not_received"
+note = "Ordered 2026-12-06 (Travers Order #24536029), not yet received. Covers #4-40 blind/bottoming taps (MHA-DT-21, MHA-MG-06, MHA-PN-05)."
+cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 12-111-086 TTC #4-40 H2 bottoming 3-flute bright HSS hand tap, $8.29"]
 
 [tools.tap-4-40-spiral-point]
+name = "TTC Production 12-604-240 #4-40 UNC H2 plug-chamfer 2-flute bright HSS spiral-pointed tap"
 make = "TTC"
 sku = "12-604-240"
+pieces = 1
 source = "https://www.travers.com/product/ttc-production-12-604-240-spiral-pointed-tap-12-604-240"
-purchase = "Travers 12-604-240, TTC Production #4-40 UNC H2 plug-chamfer 2-flute bright HSS spiral-pointed tap, square drive, $6.89, in stock (read live 2026-11-22). Name-brand alternative: YG-1 T6216162 (Travers 12-682-834), $15.77."
+purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 12-604-240 (TTC Production #4-40 H2 plug-chamfer 2-flute bright HSS spiral-pointed tap), $6.89."
 kind = "tap"
-status = "to_order"
-note = "Owner ruling 2026-11-20 (Pedro), #2427: the platen rails' #4-40 UNC-2B THRU taps in 1018 (MHA-PD-11 and MHA-PD-27, split from it by #2410, the same .40 section and tap specs) stay through, and the shop buys a spiral-point #4-40 tap for them; not owned."
+status = "not_received"
+note = "Ordered 2026-12-06 (Travers Order #24536029), not yet received. Owner ruling 2026-11-20 (Pedro), #2427: the platen rails' #4-40 UNC-2B THRU taps in 1018 (MHA-PD-11 and MHA-PD-27, split from it by #2410, the same .40 section and tap specs) stay through, using this spiral-point #4-40 tap."
+cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 12-604-240 TTC Production #4-40 H2 2-flute bright HSS spiral-pointed tap, $6.89"]
 
 [tools.tap-6-32-plug]
 kind = "tap"

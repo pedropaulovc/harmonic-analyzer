@@ -79,13 +79,16 @@ supply = "shop_made"
 note = "Not owned: to make, as the owner ruled for the R.024 groover (2026-11-24: \"Grind it by hand from an HSS blank.\"). MHA-PD-13's concave neck (owner ruling 2026-11-29, #3902): an R7/32 (.219) convex arc running the whole width of a .325-.330 in nose, ground from an owned 3/8 x 3/8 in HSS blank (tools.hss-tool-bit-blanks) on the owned bench grinder (tools.bench-grinder-duracraft-60650), both sides relieved square to the nose. Check of the ground form: mike the nose's width (gauges.micrometers) and see no light under the 7/32 concave leaf of the radius gauge set (gauges.radius-gauges). A bought 7/32 convex radius bit (Accupro ACC-RXL7, $74.53, Voomi Supply, read live 2026-11-29: https://voomisupply.com/products/accupro-acc-rxl7-convex-radius-cutting-tool-bit-7-32-in) is a full-radius form, wider than the .33 neck, and would cut into the head's rear face, so none is bought."
 
 [tools.needle-files-swiss]
+name = "TTC 51-502-961 12-piece 5-1/2 in Swiss-pattern needle file set, cut 2, with handle"
 make = "TTC"
 sku = "51-502-961"
+pieces = 1
 source = "https://www.travers.com/product/ttc-51-502-961-needle-file-51-502-961"
-purchase = "Travers 51-502-961, TTC 12-piece 5-1/2 in Swiss-pattern needle file set, cut 2, with handles, $19.75, in stock (read live 2026-11-22). Swiss-made alternative: Grobet 31.675 (Travers 51-602-963), $119.41."
+purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 51-502-961 (TTC 12-piece 5-1/2 in Swiss-pattern needle file set, cut 2, with handle), $19.75."
 kind = "file_set"
-status = "to_order"
-note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-DT-37-TL-01 file the tooth-space form (.0114-.0323)."
+status = "not_received"
+note = "Ordered 2026-12-06 (Travers Order #24536029), not yet received. Drawing cross-check 2026-11-19: MHA-DT-37-TL-01 file the tooth-space form (.0114-.0323); also referenced by dt_cone_tip_block and dt_cone_tip_gear."
+cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 51-502-961 TTC 12-piece 5-1/2 in Swiss-pattern needle file set, cut 2, with handle, $19.75"]
 
 [tools.number-stamps]
 name = "Steel number stamp set"
