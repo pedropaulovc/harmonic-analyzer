@@ -922,7 +922,7 @@ inspection = "Each bevel reaches both scribed lines along its whole length, flat
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Layout on the plate's underside (the side without TOP), with the square and scriber: the long rib's rear face line {{process.long_rib_line_mm:in.3f}} in from the plate's rear long edge (either edge: mark it R; the rear is the drawing's Y0 edge, A1 and A3's side); the cross rib's W-side face line {{process.cross_rib_line_mm:in.3f}} in from one end (mark that end W); each wall's inner face line {{process.wall_line_mm:in.3f}} in from each long edge. Paint marker, inside the walls' lines (they stay in the pocket): a large R 2 in in from the rear edge, 2 in W of its middle; a large W 2 in in from the W end, 2 in toward the front of its middle: each clear of the rib lines and of the 1 in ground round every joint."
+instruction = "Layout on the plate's underside (the side without TOP), with the square and scriber: the long rib's rear face line {{process.long_rib_line_mm:in.3f}} in from the plate's rear long edge (either edge: mark it R; the rear, under MHA-FR-02's rear rail, is the drawing's Y0 edge, A1 and A3's side); the cross rib's W-side face line {{process.cross_rib_line_mm:in.3f}} in from one end (mark that end W); each wall's inner face line {{process.wall_line_mm:in.3f}} in from each long edge. Paint marker, inside the walls' lines (they stay in the pocket): a large R 2 in in from the rear edge, 2 in W of its middle; a large W 2 in in from the W end, 2 in toward the front of its middle: each clear of the rib lines and of the 1 in ground round every joint."
 inspection = "Each line within 1/64 of its distance at both ends (the square's rule)."
 gauge_checks = "other"
 
@@ -1221,7 +1221,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Still in clamping A: 3D probe in C1, C3, C5, C2 and C4, X and Y each from four touches at the mean; then at X0 touch the flange's, the pad's and the deck's near faces toward +Y. Write every reading in the logbook."
+instruction = "Still in clamping A: 3D probe in C1, C3, C5, C2 and C4, X and Y each from four touches at the mean; then at X0 touch the flange's (ball at Z.2500), the pad's (Z1.2000) and the deck's (Z1.9050) near faces toward +Y. Write every reading in the logbook."
 inspection = "Each hole within .005 of its X and Y: C1 X{{process.c1_x_mm:in.4dot}} Y-{{process.c1_y_mm:in.4dot}}, C2 and C3 X-{{process.c2_x_mm:in.4dot}}, C4 and C5 X-{{process.c4_x_mm:in.4dot}}, each Y ±{{process.c2_y_mm:in.4dot}} (B1, too small for the ball, holds by the same pick)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.c2_x_low_mm}}", "{{process.c2_x_high_mm}}"] }, { gauge = "mill-y-dro", band_mm = ["{{process.c_pick_y_low5_mm}}", "{{process.c_pick_y_high5_mm}}"] }]
 
@@ -1286,7 +1286,7 @@ tool = "chamfer"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Same file, `M6 T5` (1/4 in 90° chamfer mill, {{process.chamfer_projection_mm:in.2f}} out of its collet; set 2800): the chamfers round the far band. Program end. Unclamp."
+instruction = "Same file, `M6 T5` (1/4 in 90° chamfer mill, {{process.chamfer_projection_mm:in.2f}} out of its collet; set 2800): the chamfers round the far band. Program end."
 rpm = 2800
 feed = "{{process.chamfer_feed_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1303,7 +1303,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "The widths: at X0 touch the flange's (ball at Z.2500), pad's (Z1.2000) and deck's (Z1.9400) far faces toward −Y; each width is that Y less the near face's Y from the logbook (clamping A) less {{process.probe_ball_mm:in.4dot}} (2 × probe radius); log the flange's. The deck's rise: 3D probe on the lands and the deck's top at the four corners, the DRO Z."
+instruction = "The widths: at X0 touch the flange's (ball at Z.2500), pad's (Z1.2000) and deck's (Z1.9050, below its chamfer) far faces toward −Y; each width is that Y less the near face's Y from the logbook (clamping A) less {{process.probe_ball_mm:in.4dot}} (2 × probe radius); log the flange's. The deck's rise: 3D probe on the lands and the deck's top at the four corners, the DRO Z. Unclamp."
 inspection = "Widths: flange {{cad.flange_front_width_min_in:.2dot}}–{{cad.flange_front_width_max_in:.2dot}}, pad {{cad.pad_front_width_min_in:.2dot}}–{{cad.pad_front_width_max_in:.2dot}}, deck {{cad.deck_front_width_min_in:.2dot}}–{{cad.deck_front_width_max_in:.2dot}}. Deck rise {{cad.deck_top_rise_min_in:.3dot}}–{{cad.deck_top_rise_max_in:.3dot}} over the lands (the flange and the lands are read from the finished underside, Op 550)."
 gauge_checks = "other"
 
@@ -1490,7 +1490,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm = [-219.71, 219.71], section_mm = { y = 276.606, z = 35.2 } }
 
 [[setups.operations]]
-instruction = "MHA-FR-02's logbook: its four socket centres, X and Y from its pattern centre (its top face up, +X toward its W end, +Y toward its front). Its W end stands over this base's E end, its front over this front; each base socket takes the record of the socket above it: A1 (W end, rear) its rear E; A2 (W, front) its front E; A3 (E, rear) its rear W; A4 (E, front) its front W. Here +X is toward this W end and +Y toward the rear, both opposite to the record's: each transferred X is minus the record's X, each transferred Y minus its Y."
+instruction = "MHA-FR-02's logbook: its four socket centres, X and Y from its pattern centre (its top face up, +X toward its W end, +Y toward its front). Each socket here takes the record of MHA-FR-02's socket with the same hole-table tag, the one above it: A1 its A1 (logged as rear EAST), A2 its A2 (front EAST), A3 its A3 (rear WEST), A4 its A4 (front WEST). Here +X is toward this W end and +Y toward the rear, both opposite to the record's: each transferred X is minus the record's X, each transferred Y minus its Y."
 
 [[setups.operations]]
 instruction = "Clamping A: `G54` X and Y from C2 and C4, Z0 the blocks' tops (3D probe, off the table)."
@@ -1508,7 +1508,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 instruction = "Run fr-harmonic-base-15-socket-a2 (`M6 T1`; set 2800; it runs in `G56`): two helixes to the floor {{cad.socket_a1_depth_in:.3dot}} below the land, Ø{{process.socket_helix_dia_mm:in.3dot}} then Ø{{process.socket_rough_dia_mm:in.3dot}}, a full-depth circle to Ø{{process.socket_first_dia_mm:in.3dot}}; then it lifts 1.50, stops the spindle and pauses: try MHA-FR-03's tube. Tight: cycle start, a circle {{process.socket_step_mm:in.4dot}} bigger, up to Ø{{process.socket_last_dia_mm:in.3dot}}. Slides in without rock, or still tight at Ø{{process.socket_last_dia_mm:in.3dot}}: CNCjs Reset. Then fr-harmonic-base-16-socket-a4 (`G58`) the same."
-inspection = "At the stop MHA-FR-03's tube slides in by hand without rock. Still tight at Ø{{process.socket_last_dia_mm:in.3dot}}: stop and note the tube's Ø and this socket's in the logbook."
+inspection = "At the stop MHA-FR-03's tube slides in by hand without rock. Rocks at the first circle: stop and note the tube's Ø and this socket's in the logbook. Still tight at Ø{{process.socket_last_dia_mm:in.3dot}}: the same."
 gauge_checks = "other"
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
