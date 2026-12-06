@@ -672,17 +672,45 @@ location = "makerspace"
 note = "Available to use at the makerspace (the owner's own or the makerspace's, Q56). Make, model and disc grits not recorded."
 cite = ["Owner ruling 2026-12-02 (Pedro), #3891 Q56, relayed by the coordinator: drop the helmet, grinder, flap discs and F-clamps from the to-buy list"]
 
-# The makerspace's MIG welder: the frame weldments (MHA-FR-01, MHA-FR-02) are
-# welded at the makerspace (owner ruling 2026-12-02 (Pedro), #3891 Q21: "no
-# welder is bought; welding is done at a makerspace or on a borrowed
-# machine"; Q55: MIG, with the makerspace's own wire and gas, the owner
-# confirms them on site). Make, model, output range and the wire loaded are
-# not on record: the travelers ask for ER70S-6 (or equal) solid wire and its
-# shielding gas, as the drawings' weld note does.
-[tools.mig-welder-makerspace]
-name = "MIG welder with its solid wire and shielding gas (makerspace)"
+# The makerspace's welders (owner 2026-12-06 (Pedro), photos 20261204 of all
+# three, relayed by the coordinator; settles Q55's "MIG, TBD at the
+# makerspace"). The frame weldments (MHA-FR-01, MHA-FR-02) are welded at the
+# makerspace (owner ruling 2026-12-02, #3891 Q21: "no welder is bought") on
+# the Vulcan OmniPro 220 in MIG. Its door Settings Chart is not published:
+# the travelers print the manual's synergic setting (process, wire Ø,
+# material thickness; the screen sets WFS and volts). The wire, gas and input
+# are pending the owner (#3891 Q72); the travelers assume ER70S-6 .030 solid,
+# C25 and 240 V meanwhile.
+[tools.welder-vulcan-omnipro-220]
+name = "Vulcan OmniPro 220 multiprocess welder (makerspace)"
 kind = "welder"
+make = "Vulcan"
+sku = "57812"
 status = "on_hand"
 location = "makerspace"
-note = "The makerspace's, available to use. Make, model, output range, wire size and gas not recorded: the owner confirms ER70S-6 (or equal) wire and its gas on site before welding."
-cite = ["Owner ruling 2026-12-02 (Pedro), #3891 Q21 and Q55, relayed by the coordinator: welding at a makerspace; MIG with the makerspace's own wire and gas, nothing to buy"]
+note = "The makerspace's, available to use; the frame weldments' MIG welder. MIG (manual's specifications): 120 VAC 30-140 A, 240 VAC 30-220 A (25% at 200 A, 100% at 115 A); solid wire .025/.030/.035, flux-cored .030/.035/.045; 50-500 IPM; up to 12 lb spools. Harbor Freight rates it for steel 24 GA to 1/8 in at 120 V and 24 GA to 3/8 in at 240 V. Solid wire runs DCEP (gun power cable in +, ground clamp in -). Synergic MIG: Home, MIG; left knob wire diameter, right knob material thickness; the screen then shows its own wire feed speed and voltage (\"Auto Weld Settings\"); gas 20-30 SCFH. The door chart's numbers and the wire, gas and input in use there are not recorded."
+cite = [
+  "Owner (Pedro) 2026-12-06, relayed by the coordinator: the makerspace's main welder is a Vulcan OmniPro 220; photo C:/tmp/owner-photos/welders/20261204_053344883_iOS.jpg",
+  "Vulcan OmniPro 220 Owner's Manual & Safety Instructions, Harbor Freight item 57812 (https://manuals.harborfreight.com/manuals/57000-57999/57812-193175609373.pdf, PDF dated 2026-05-07, read 2026-12-06): Specifications p. 6 (MIG); DCEP solid-core setup; Settings: \"b. Set Wire Diameter and Material Thickness: Turn Left Knob to set wire diameter. Turn Right Knob to set material thickness.\", \"c. Auto Weld Settings\", \"Set SCFH between 20-30\"; \"Refer to the Settings Chart on the inside of the Welder door\"",
+  "https://www.harborfreight.com/omnipro-220-industrial-multiprocess-welder-with-120240v-input-57812.html (via search 2026-12-06): steel 24 GA-1/8 in at 120 V, 24 GA-3/8 in at 240 V; .030 contact tips included",
+]
+
+# Also at the makerspace (owner 2026-12-06, photos; not used by any traveler).
+[tools.welder-chicago-electric-90-flux]
+name = "Chicago Electric 90 A flux-core wire welder (makerspace)"
+kind = "welder"
+make = "Chicago Electric"
+sku = "62719"
+status = "on_hand"
+location = "makerspace"
+note = "The makerspace's. Flux-core only (no gas): 120 V, 20 A circuit; .030-.035 flux-cored wire; steel 18 GA to 3/16 in."
+cite = ["Owner (Pedro) 2026-12-06, relayed by the coordinator: Chicago Electric 90 Amp Flux Wire Welder, item 62719 (120 V 20 A; .030-.035 flux-core; 18 ga-3/16 steel); photo C:/tmp/owner-photos/welders/20261204_053332979_iOS.jpg"]
+
+[tools.welder-thermal-arc-multimaster-260]
+name = "Thermal Arc (Victor) MultiMaster 260 multiprocess welder (makerspace)"
+kind = "welder"
+make = "Thermal Arc"
+status = "on_hand"
+location = "makerspace"
+note = "The makerspace's. MIG, TIG and stick. Its settings, wire and gas are not recorded."
+cite = ["Owner (Pedro) 2026-12-06, relayed by the coordinator: Thermal Arc / Victor MultiMaster 260 (MIG/TIG/stick); photo C:/tmp/owner-photos/welders/20261204_053325673_iOS.jpg"]
