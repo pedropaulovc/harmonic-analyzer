@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
-  <!-- Plan from above, 2.4 px/mm (+Z right; Z0 the faced end). The bar drawn out 3.30 and faced back past the plugs' Ø.72 rough: 81.28 mm out of the jaws. Kept: the sleeve Ø (C less .00175) x 2.90; turned to Z-3.05; parted to a Ø.12 neck at Z-2.90. The live centre in the faced end, from fixtures.live-centre-mt3: its 60° point seated in the Ø.10 mouth (process.centre_mouth_in), the cone to the point's base, the nose, then the bearing body, running off the picture's edge. The AR tool toward the chuck. -->
+  <!-- Plan from above, 2.4 px/mm (+Z right; Z0 the faced end). The bar drawn out 3.30 and faced back past the plugs' Ø.72 rough: 81.28 mm out of the jaws. Kept: the sleeve Ø (the middle of its window from Cmin and Cmax) x 2.90; turned to Z-3.05; parted to a Ø.12 neck at Z-2.90. The live centre in the faced end, from fixtures.live-centre-mt3: its 60° point seated in the Ø.10 mouth (process.centre_mouth_in), the cone to the point's base, the nose, then the bearing body, running off the picture's edge. The AR tool toward the chuck. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
   <text class="title" x="20" y="22">Op 460: on the live centre, the AR tool turning the sleeve (2.4 px/mm)</text>
   <rect class="fixture-vise" x="292.93" y="89.29" width="36.0" height="141.42"/>
@@ -17,7 +17,7 @@
   <polygon class="clamp" points="554.7,160.0 579.5,145.7 579.5,128.9 660.2,128.9 660.2,97.5 760.0,97.5 760.0,222.5 660.2,222.5 660.2,191.1 579.5,191.1 579.5,174.3"/>
   <path class="cutter" d="M536.0 186.27L555.2 195.87L555.2 229.47L540.8 229.47L540.8 200.67Z"/>
   <line class="arrow" x1="528.8" y1="205.47" x2="500.0" y2="205.47"/>
-  <text class="label" x="260" y="285">AR tool toward the chuck: Ø C less {{process.bond_aim_in:.5dot}}</text>
+  <text class="label" x="260" y="285">AR tool toward the chuck: Ø to its window's middle</text>
   <line class="leader" x1="535.0" y1="273" x2="536.0" y2="186.27"/>
   <circle class="leader-dot" cx="536.0" cy="186.27" r="2"/>
   <text class="label" x="20" y="250">part to a Ø{{process.part_neck_in:.2dot}} neck at</text>

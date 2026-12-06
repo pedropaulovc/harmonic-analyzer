@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
-  <!-- Plan from above, 4 px/mm (+Z right; Z0 the faced end). The 1-1/4 bar in the 3-jaw on .75, 33.02 mm out. Roughed to Ø.72 to Z-1.10; kept: the first plug Ø (S1 less .00175) to Z-.55, the .020 x 45 chamfer on the end; the parting line at Z-.44; the rest at the rough Ø for the second plug. -->
+  <!-- Plan from above, 4 px/mm (+Z right; Z0 the faced end). The 1-1/4 bar in the 3-jaw on .75, 33.02 mm out. Roughed to Ø.72 to Z-1.10; kept: the first plug Ø (the middle of its window from S1min and S1max) to Z-.55, the .020 x 45 chamfer on the end; the parting line at Z-.44; the rest at the rough Ø for the second plug. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
   <text class="title" x="20" y="22">Op 380: the first plug finished and its end chamfered (AR tool) (4 px/mm)</text>
   <rect class="fixture-vise" x="267.92" y="42.15" width="60.0" height="235.7"/>
@@ -17,7 +17,7 @@
   <line class="centre-line" x1="287.92" y1="160.0" x2="640.0" y2="160.0"/>
   <path class="cutter" d="M528.0 194.54L560.0 210.54L560.0 242.54L536.0 242.54L536.0 218.54Z"/>
   <line class="arrow" x1="516.0" y1="226.54" x2="468.0" y2="226.54"/>
-  <text class="label" x="20" y="305">AR tool toward the chuck: the plug to S1 less {{process.bond_aim_in:.5dot}},</text>
+  <text class="label" x="20" y="305">AR tool toward the chuck: the plug to its window's middle,</text>
   <text class="label" x="20" y="321">the end's corner {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45°</text>
   <line class="leader" x1="376.6" y1="293" x2="528.0" y2="194.54"/>
   <circle class="leader-dot" cx="528.0" cy="194.54" r="2"/>

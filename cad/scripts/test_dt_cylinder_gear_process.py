@@ -311,3 +311,11 @@ def test_the_rims_pass_clears_the_live_centre() -> None:
     mouth = gang["parameters"]["centre_mouth_in"]
     point = P["x_end_in"] - P["arbor_end_in"]
     assert centre.tool_clearance_in(point, TIPS["dia"][0] / IN / 2, 3 / 8, 30.0, mouth) >= 0.03
+
+
+def test_the_gear_hanging_in_the_v_blocks_clears_the_plate() -> None:
+    # Setups 6 and 8 read the mandrel's top at mandrel_top_min_in or over
+    # before the first gear: the largest tips hang clear of the plate.
+    tips_r = max(TIPS["dia"]) / IN / 2
+    assert P["mandrel_top_min_in"] - P["axis_below_mandrel_in"] - tips_r >= 0.03
+    assert P["mandrel_top_min_mm"] == pytest.approx(P["mandrel_top_min_in"] * IN, abs=1e-6)
