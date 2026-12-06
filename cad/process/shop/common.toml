@@ -317,7 +317,8 @@ description = "MT3 live centre in the lathe tailstock"
 short = "live centre"
 # The lathe's ER-32 collet holder, held in the 4-jaw, and its collets (audit
 # Q-T2, owner 2026-12-06); make, price and status are
-# cad/config/shop-equipment/fixtures (the holder) and holders (the collets),
+# cad/config/shop-equipment/fixtures (the holder, its nut spanner) and holders
+# (the collets),
 # same keys. These tools records put them on a plan's Tools list, so the
 # sheet's availability rows name them; the grip range a lathe_hold checks is
 # workholding.er32-shank-4jaw.
@@ -327,6 +328,9 @@ short = "ER-32 collet holder"
 [tools.er32-collets-maritool]
 description = "ER-32 collet, 5, 7, 10 or 12 mm; each grips from 1 mm under its size to its size"
 short = "ER-32 collet"
+[tools.er32-spanner-lms-6824]
+description = "Spanner for the ER-32 holder's slotted collet nut"
+short = "ER-32 nut spanner"
 # The mill's tap guide (owner, Pedro, answered in person 2026-11-21: "remove
 # mention of dead centre ; use
 # https://littlemachineshop.com/products/tap-guide-fisher?variant=45472915226805

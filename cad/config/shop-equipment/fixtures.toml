@@ -283,6 +283,21 @@ cite = [
   "Owner (Pedro) 2026-12-06, relayed by Main: the ER32 straight-shank holder in the owned 4-jaw; travelers batch all the rod regrips into one lathe session; look for high quality shank and collets; AA/ultra-precision may be too much",
 ]
 
+# The spanner for the ER-32 holder's slotted nut: the rod collet session
+# cannot run without one, and Shars does not include it with 202-1430.
+[fixtures.er32-spanner-lms-6824]
+name = "LittleMachineShop 6824 spanner wrench, ER-32, for slotted 45-52 mm nuts"
+kind = "wrench"
+make = "LittleMachineShop"
+sku = "6824"
+source = "https://littlemachineshop.com/products/wrench-spanner-er-32"
+purchase = "LittleMachineShop 6824, $6.95, in stock (read live 2026-12-06)."
+status = "to_order"
+note = "To order (owner ruling 2026-12-06, the rod collet session). Type C spanner for slotted ER-32 nuts 45-52 mm across, 220 mm long. Shars 202-1430's nut is its standard ER-32 nut: check the spanner's hook on it on arrival."
+cite = [
+  "LittleMachineShop 6824, Wrench, Spanner, ER-32, read live 2026-12-06 (https://littlemachineshop.com/products/wrench-spanner-er-32): \"Type 'C' spanner wrench for slotted Type B and Type T2 ER-32 collet nuts (45-52 mm). The overall length is 220 mm.\"; $6.95; In stock",
+]
+
 # Holds MHA-FR-01 and MHA-FR-02 on a long edge for the cross-screw paths
 # (#2387): the faced underside is clamped to its face, square to the table,
 # and the drill thrust bears down through the part into the table.
