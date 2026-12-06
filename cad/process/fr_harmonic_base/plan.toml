@@ -1408,7 +1408,7 @@ tool = "stub-4"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T7` (#4 stub drill, its shank in the ER16 chuck's 5.5 mm collet, {{process.stub_out_mm:in.2f}} out; set 1400): each clearance hole Ø{{cad.cross_seat_west_front_clearance_dia_min_in:.3dot}}–{{cad.cross_seat_west_front_clearance_dia_max_in:.3dot}} from the spot face's floor into the socket's place, {{process.stub_depth_mm:in.3dot}} below Z0, one plunge each."
+instruction = "Same file, `M6 T7` (#4 stub drill, its shank in the ER16 chuck's collet 5.5 mm, {{process.stub_out_mm:in.2f}} out; set 1400): each clearance hole Ø{{cad.cross_seat_west_front_clearance_dia_min_in:.3dot}}–{{cad.cross_seat_west_front_clearance_dia_max_in:.3dot}} from the spot face's floor into the socket's place, {{process.stub_depth_mm:in.3dot}} below Z0, one plunge each."
 diagram = { file = "diagrams/cross-d4.svg", alt = "To scale, from the right end: the ER16 chuck 1.49 out of the nose, the #4 stub drill .90 out at the bottom of its hole, .61 below the pad's face." }
 rpm = 1400
 feed = "{{process.stub_feed_mm:in.1f}} in/min"
@@ -1424,7 +1424,7 @@ tool = "drill-21"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-10-32" }
 fluid = "drill"
-instruction = "Same file, `M6 T8` (#21 taper-length drill in the 4.5 mm collet, {{process.drill_21_out_mm:in.2f}} out, shank choked up; set 1800): each tap drill down the clearance hole to {{process.cross_tip_mm:in.3dot}} below Z0 (its full diameter {{cad.cross_seat_west_front_drill_depth_min_mm:in.2dot}} past the spot face's floor), pecks of {{process.drill_21_peck_mm:in.3dot}}, full retract. Program end."
+instruction = "Same file, `M6 T8` (#21 taper-length drill in the ER16 collet 4.5 mm, {{process.drill_21_out_mm:in.2f}} out, shank choked up; set 1800): each tap drill down the clearance hole to {{process.cross_tip_mm:in.3dot}} below Z0 (its full diameter {{cad.cross_seat_west_front_drill_depth_min_mm:in.2dot}} past the spot face's floor), pecks of {{process.drill_21_peck_mm:in.3dot}}, full retract. Program end."
 diagram = { file = "diagrams/cross-d21.svg", alt = "To scale, from the right end: the ER16 chuck in the spindle, the #21 taper-length drill 2.40 out at the bottom of the cross-screw hole, through the socket's place and .61 into the far wall; the chuck's nose 15.20 above the table, 16.20 with the drill's loading room, under the 17.00 limit." }
 rpm = 1800
 feed = "{{process.drill_21_feed_mm:in.1f}} in/min"
