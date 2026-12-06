@@ -106,9 +106,9 @@
 #   up until the stub arbor's nut stands over the work (and the tailstock) and
 #   comes down beside the blank with the rim clear of it.
 # - The kit's flat (sheet TL-05 steps 17-18, 31-32)
-#   is read by the lever indicator on its base on the mill's head, where the
-#   sheet says in the spindle: it moves by Z the same way, and the stub
-#   arbor stays in its collet, so Z0 holds for the range's later blanks.
+#   is read by the 0.001 mm lever indicator on its base on the mill's head,
+#   moved by the mill's Z as the sheet says; the stub arbor stays in its
+#   collet, so Z0 holds for the range's later blanks.
 #   The arm swung clear does not come back to the same place, so every
 #   blank's stylus is jogged onto step 17's point by eye, with no
 #   machine-coordinate return.
