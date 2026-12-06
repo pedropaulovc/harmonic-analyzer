@@ -531,8 +531,9 @@ def _replace_size_column(
 ) -> None:
     """Swap the native SIZE column for one written at the hole precision.
 
-    Same title, width and cell merges as the native column; only the printed
-    diameters and depths change.
+    Same title, width, cell text format and row heights as the native column,
+    and the native table's merge of consecutive rows that print alike; only
+    the printed diameters and depths change.
     """
     extension = _early_bound(draw.Extension, "IModelDocExtension")
     places = int(
@@ -551,8 +552,15 @@ def _replace_size_column(
         )
         for row in rows
     }
-    merged = {row for row in rows if _cell_merged(table, row, _SIZE_COLUMN)}
     width = float(table.GetColumnWidth(_SIZE_COLUMN))
+    heights = {row: float(table.GetRowHeight(row)) for row in range(int(table.RowCount))}
+    formats = {
+        row: (
+            bool(table.GetCellUseDocTextFormat(row, _SIZE_COLUMN)),
+            table.GetCellTextFormat(row, _SIZE_COLUMN),
+        )
+        for row in range(int(table.RowCount))
+    }
     if table.DeleteColumn2(_SIZE_COLUMN, False) is not True:
         raise RuntimeError(f"{label} native hole-table SIZE column did not delete")
     if (
@@ -572,6 +580,9 @@ def _replace_size_column(
         )
     if table.SetColumnTitle2(_SIZE_COLUMN, _SIZE_HEADING, False) is not True:
         raise RuntimeError(f"{label} written SIZE column title did not set")
+    for row, (use_doc, text_format) in formats.items():
+        if not table.SetCellTextFormat(row, _SIZE_COLUMN, use_doc, text_format):
+            raise RuntimeError(f"{label} SIZE row {row} refused the native text format")
     for row, text in texts.items():
         table.SetText2(row, _SIZE_COLUMN, False, text)
         shown = str(table.Text2(row, _SIZE_COLUMN, False) or "")
@@ -580,39 +591,46 @@ def _replace_size_column(
                 f"{label} hole-table SIZE row {row} did not persist: "
                 f"wrote {text!r}, reads {shown!r}"
             )
-    for first, last in size_merge_runs(texts, merged):
+    runs = size_merge_runs(texts)
+    for first, last in runs:
         if not table.MergeCells(first, _SIZE_COLUMN, last, _SIZE_COLUMN):
             raise RuntimeError(f"{label} SIZE rows {first}-{last} did not merge")
     actual = float(table.SetColumnWidth(_SIZE_COLUMN, width, _TABLE_SIZE_CAN_CHANGE))
     if abs(actual - width) > 1e-6:
         raise RuntimeError(f"{label} SIZE column width did not persist: {actual!r}")
+    grown = {}
+    for row, height in heights.items():
+        before = float(table.GetRowHeight(row))
+        if abs(before - height) > 1e-6:
+            grown[row] = round(before * 1000.0, 3)
+            table.SetRowHeight(row, height, _TABLE_SIZE_CAN_CHANGE)
+        actual = float(table.GetRowHeight(row))
+        if abs(actual - height) > 1e-6:
+            raise RuntimeError(
+                f"{label} hole-table row {row} is {actual * 1000.0:.3f} mm high, "
+                f"native {height * 1000.0:.3f} mm"
+            )
     _telemetry.info(
         f"{label} hole-table SIZE written at {places} places: "
-        f"{[text.splitlines()[0] for text in texts.values()]!r}, "
-        f"merged rows {sorted(merged)!r}"
+        f"{[text.splitlines()[0] for text in texts.values()]!r}, merged {runs!r}, "
+        f"rows restored to native height {grown!r} (mm before restore)"
     )
 
 
-def size_merge_runs(texts: dict[int, str], merged: set[int]) -> list[tuple[int, int]]:
-    """Row spans to re-merge: runs of consecutive merged native rows printing alike."""
+def size_merge_runs(texts: dict[int, str]) -> list[tuple[int, int]]:
+    """Row spans the native hole table merges: consecutive rows printing alike."""
     runs: list[tuple[int, int]] = []
     run: list[int] = []
     for row in sorted(texts):
-        if run and row in merged and row == run[-1] + 1 and texts[row] == texts[run[0]]:
+        if run and row == run[-1] + 1 and texts[row] == texts[run[0]]:
             run.append(row)
             continue
         if len(run) > 1:
             runs.append((run[0], run[-1]))
-        run = [row] if row in merged else []
+        run = [row]
     if len(run) > 1:
         runs.append((run[0], run[-1]))
     return runs
-
-
-def _cell_merged(table: Any, row: int, column: int) -> bool:
-    # WithRow/WithColumn are [in, out] ints: pass seeds, read the tuple back.
-    state = table.IsCellMerged(row, column, 0, 0)
-    return bool(state[0] if isinstance(state, tuple) else state)
 
 
 def _check_hole_table_locations(

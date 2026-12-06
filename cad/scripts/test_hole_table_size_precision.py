@@ -89,9 +89,8 @@ def test_cell_without_a_drill_diameter_is_an_error() -> None:
         )
 
 
-def test_merged_native_rows_re_merge_only_where_they_print_alike() -> None:
-    texts = {1: "a", 2: "a", 3: "a", 4: "b", 5: "b", 6: "c", 7: "c"}
+def test_consecutive_rows_printing_alike_merge_like_the_native_table() -> None:
+    texts = {1: "a", 2: "a", 3: "a", 4: "b", 5: "a", 6: "c", 7: "c"}
 
-    # Rows 6-7 print alike but were not merged natively; row 4 starts a new run.
-    assert size_merge_runs(texts, merged={1, 2, 3, 4, 5}) == [(1, 3), (4, 5)]
-    assert size_merge_runs(texts, merged={1, 3}) == []
+    # Row 5 prints like rows 1-3 but is not next to them; row 4 stands alone.
+    assert size_merge_runs(texts) == [(1, 3), (6, 7)]
