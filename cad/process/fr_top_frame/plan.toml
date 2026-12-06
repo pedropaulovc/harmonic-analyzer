@@ -764,16 +764,16 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "First caliper WEST's width across its sides (its 1-1/2) and write it down: Op 210's Z. On 1/2 parallels, both on their outer sides, inner sides up: WEST's top against the fixed jaw, then EAST, its top (the face file 05 milled) toward the moving jaw and its marked end to your right (+X): file 06 leaves the hub's rib standing .12 right of the middle, toward the marked end. Ends level, centred."
-datum = "fr-top-frame-06. `G54` X0 midway between WEST's ends; Y0 the fixed jaw; Z0 the parallels' top."
+holding = "First caliper WEST's width across its sides (its 1-1/2) and write it down: Op 210's Z. On 1/2 parallels, both on their outer sides, inner sides up: WEST's top against the fixed jaw, then EAST, its top (the face file 05 milled) toward the moving jaw and its marked end to your right (+X): file 06 leaves the hub's rib standing .12 right of EAST's middle, toward the marked end. Centred along the jaws, WEST's ends about level with EAST's (the file runs .35 past each end)."
+datum = "fr-top-frame-06. `G54` X0 midway between EAST's ends (file 07 copes from the same ends); Y0 the fixed jaw; Z0 the parallels' top."
 diagram = { file = "diagrams/p06.svg", alt = "File 06, to scale: the end view, WEST and EAST on their outer sides, tops facing each other's way as held; the 1/2 in end mill cutting the inner rebates to the flanges, the ball the roots." }
 envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = [85.585, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_blank_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 85.585, along_jaws_mm = "{{process.side_blank_length_mm}}", part_height_mm = "{{process.east_blank_width_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [20.36, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 39.6875, z = 26.67 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below WEST's upper side on its ends: X0 midway; Z on WEST's upper side, its measured width."
-instruction_detailed = "3D probe, ball .25 below WEST's upper side: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on WEST's upper side at its middle: `G10 L20 P1 Z<WEST's measured width>`."
+instruction = "3D probe .25 below EAST's upper side on its ends: X0 midway; Z on WEST's upper side, its measured width."
+instruction_detailed = "3D probe, ball .25 below EAST's upper side: EAST's left end toward +X, `G10 L20 P1 X0`; raise, cross over, its right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on WEST's upper side at its middle: `G10 L20 P1 Z<WEST's measured width>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -871,16 +871,16 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "First caliper WEST's width, outer side to the inner face of its flange, and write it down: Op 280's Z. On 1/2 parallels, outer sides up: WEST's top against the fixed jaw, EAST's hub layer against WEST's underside, EAST's top toward the moving jaw and its hub to your left (−X), so the set boss, spot face and #7 at X−.1216 fall on the hub file 08 left there. Ends level, centred."
-datum = "fr-top-frame-09 and -10. `G54` X0 midway between WEST's ends; Y0 the fixed jaw; Z0 the parallels' top."
+holding = "First caliper WEST's width, outer side to the inner face of its flange, and write it down: Op 280's Z. On 1/2 parallels, outer sides up: WEST's top against the fixed jaw, EAST's hub layer against WEST's underside, EAST's top toward the moving jaw and its hub to your left (−X), so the set boss, spot face and #7 at X−.1216 fall on the hub file 08 left there. Centred along the jaws, WEST's copes about level with EAST's (the file runs .35 past each end)."
+datum = "fr-top-frame-09 and -10. `G54` X0 midway between EAST's copes (its middle, as Setup 9); Y0 the fixed jaw; Z0 the parallels' top."
 diagram = { file = "diagrams/p09.svg", alt = "File 09, to scale: the end view, WEST and EAST on their inner sides; the 1/2 in end mill cutting the outer rebates, the 1/4 in end mill the set boss's spot face, the #7 drill down into the gooseneck bore at X-.1216 Y-2.5895." }
 envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = [85.585, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_blank_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 85.585, along_jaws_mm = "{{process.side_blank_length_mm}}", part_height_mm = "{{process.east_blank_width_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [20.36, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 39.6875, z = 26.67 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below WEST's upper side on its ends: X0 midway; Z on WEST's upper side, its measured width."
-instruction_detailed = "3D probe, ball .25 below WEST's upper side: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on WEST's upper side at its middle: `G10 L20 P1 Z<WEST's measured width>`."
+instruction = "3D probe .25 below EAST's upper side on its copes' innermost points: X0 midway; Z on WEST's upper side, its measured width."
+instruction_detailed = "3D probe, ball .25 below EAST's upper side: in EAST's left cope, toward +X onto its innermost point, `G10 L20 P1 X0`; raise, cross over, in its right cope toward −X onto its innermost point, `G10 L20 P1 X<half the DRO X>`. Ball on WEST's upper side at its middle: `G10 L20 P1 Z<WEST's measured width>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -938,7 +938,7 @@ diagram = { file = "diagrams/p09-drill.svg", alt = "To scale, the section across
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T7` (the #7 drill; set 1100): pecked .15 at a time, .83 deep from the spot face, to the gooseneck's axis (the gooseneck is drilled through it after welding, Setup 17, Op 680)."
+instruction = "Same file, `M6 T7` (the #7 drill; set 1100): pecked .15 at a time, full diameter .83 deep from the spot face, to the gooseneck's axis, its point .06 past (the gooseneck is drilled through it after welding, Setup 17, Op 680)."
 rpm = 1100
 feed = "3.3 in/min"
 milling_cuts = [
@@ -963,7 +963,7 @@ tool = "tap-1-4-20"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap 1/4-20 by hand under the tap guide, {{fluid.tap}} on the tap: jog Z down until the guide's point is home in the wrench; a half turn back each turn; to .75 below the spot face, inside the #7's full diameter (it ends .77 down, its point at .83; the gooseneck's wall will be .57 in). Jog Z up clear. A 1/4-20 screw marked .55 from its point runs in by hand past the mark; Op 980 chases the thread on through the wall once the bore is drilled."
+instruction = "Tap 1/4-20 by hand under the tap guide, {{fluid.tap}} on the tap: jog Z down until the guide's point is home in the wrench; a half turn back each turn; to .80 below the spot face, inside the #7's full diameter (.83; the gooseneck's wall will be .57 in). Jog Z up clear. A 1/4-20 screw marked .55 from its point runs in by hand past the mark; Op 980 chases the thread on through the wall once the bore is drilled."
 feed = "by hand, T-handle tap wrench"
 
 # ---------------------------------------------------------------- Setup 11
@@ -1106,8 +1106,8 @@ speed_kind = "other"
 tool = "mig"
 drilling = "none"
 sizing = "other"
-instruction = "Set the OmniPro 220 on its 240 V cord: main control knob to MIG; gun power cable in +, ground clamp in −; C25 at 20–30 SCFH; left knob .030, right knob 3/16 (the screen's own WFS and volts). Trial joint on two offcuts of the 1018: a 3/16 fillet 2 in long. Break it in the bench vise: it tears through the plate, not the fillet's root."
-inspection = "Wire ER70S-6 .030 (its spool) and gas C25 (its cylinder). If either differs: left knob and the screen's gas to what is loaded, then the trial joint again."
+instruction = "Set the OmniPro 220 on its 240 V cord: main control knob to MIG; gun power cable in +, ground clamp in −; C25 at 20–30 SCFH; left knob .030, right knob 3/16 (the screen's own WFS and volts). Trial joint on two offcuts of the 1018, one stood on the other's face: a 3/16 fillet 2 in long down one side."
+inspection = "Wire ER70S-6 .030 (its spool) and gas C25 (its cylinder). If either differs: left knob and the screen's gas to what is loaded, then the trial joint again. The fillet wets both faces, no undercut; its legs each 3/16 or more (steel rule)."
 gauge_checks = "other"
 
 [[setups.operations]]

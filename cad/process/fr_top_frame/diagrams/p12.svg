@@ -17,6 +17,7 @@
   <rect class="clamp" x="374.3" y="122.0" width="20.4" height="71.4"/>
   <rect class="clamp" x="425.3" y="122.0" width="20.4" height="71.4"/>
   <circle class="cutter" cx="571.5" cy="163.1" r="8.1"/>
+  <line class="arrow" x1="571.5" y1="163.1" x2="571.5" y2="139.0"/>
   <line class="leader" x1="560.0" y1="345.0" x2="571.5" y2="159.4"/>
   <circle class="leader-dot" cx="571.5" cy="159.4" r="2.0"/>
   <text class="label" x="560.0" y="357.0">3/8 in end mill, drop-cutter rows, through</text>
