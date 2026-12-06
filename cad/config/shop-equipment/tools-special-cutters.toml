@@ -91,7 +91,7 @@ note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-DT-37-TL-01 file 
 name = "Steel number stamp set"
 kind = "stamp_set"
 status = "on_hand"
-note = "On hand (owner, Pedro, 2026-12-06: already owns number stamp set; make/model not recorded). Replaces the unbought Travers 99-006-013 / C.H. Hanson 20541 purchase candidate. Covers MHA-FR-01 STAMP \"2\", 1/8 FIGURE STAMP (owner decision 2026-11-19, #3124 item 1)."
+note = "On hand (owner, Pedro, 2026-12-06: already owns number stamp set; make/model and character height not recorded — verify character height against MHA-FR-01's 1/8 FIGURE STAMP before stamping). Replaces the unbought Travers 99-006-013 / C.H. Hanson 20541 purchase candidate and the removed orphaned duplicate tools.figure-stamp-set-1-8."
 cite = ["Owner (Pedro) 2026-12-06: already owns number stamp set"]
 
 # Owner ruling 2026-11-23 (tool audit Q5): the dome ends are turned with a
