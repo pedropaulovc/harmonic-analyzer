@@ -30,6 +30,8 @@
   <rect class="fixture-table" x="540.1" y="330.0" width="325.9" height="19.2"/>
   <rect class="fixture-support" x="594.5" y="309.7" width="5.1" height="20.3"/>
   <rect class="fixture-support" x="806.5" y="309.7" width="5.1" height="20.3"/>
+  <rect class="fixture-support" x="649.7" y="309.7" width="5.1" height="20.3"/>
+  <rect class="fixture-support" x="710.7" y="309.7" width="5.1" height="20.3"/>
   <rect class="part-kept" x="713.2" y="246.2" width="101.6" height="63.5"/>
   <rect class="part-removed" x="713.2" y="228.4" width="101.6" height="17.8"/>
   <rect class="part-kept" x="652.2" y="246.2" width="61.0" height="63.5"/>

@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. EAST on its inner side, the set boss up; no bore yet: the #7 (5.105) from the spot face down to where the gooseneck's axis will be (dashed, drilled after welding). -->
-  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">Setup 10, file 09: the #7 drill to the gooseneck's axis (section across EAST at X-.1216, to scale, 3 px/mm)</text>
-  <rect class="fixture-support" x="120.0" y="306.9" width="360.0" height="38.1"/>
+  <rect class="fixture-table" x="120.0" y="345.0" width="360.0" height="20.0"/>
+  <rect class="clamp" x="188.8" y="210.2" width="35.0" height="134.8"/>
+  <rect class="fixture-support" x="223.8" y="306.9" width="9.5" height="38.1"/>
   <rect class="part-kept" x="223.8" y="154.5" width="152.4" height="152.4"/>
   <rect class="hidden" x="223.8" y="197.9" width="152.4" height="39.3" fill="none"/>
   <polygon class="cutter" points="300.0,222.1 292.3,217.5 292.3,87.1 307.7,87.1 307.7,217.5"/>
@@ -13,4 +15,7 @@
   <line class="leader" x1="430.0" y1="350.0" x2="354.0" y2="237.1"/>
   <circle class="leader-dot" cx="354.0" cy="237.1" r="2.0"/>
   <text class="label" x="430.0" y="362.0">gooseneck, drilled in Setup 17 (dashed)</text>
+  <line class="leader" x1="245.0" y1="380.0" x2="229.0" y2="340.0"/>
+  <circle class="leader-dot" cx="229.0" cy="340.0" r="2.0"/>
+  <text class="label" x="240.0" y="392.0">1/8 parallel under EAST's top edge, at the moving jaw</text>
 </svg>
