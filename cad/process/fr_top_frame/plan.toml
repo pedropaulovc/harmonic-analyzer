@@ -570,8 +570,8 @@ instruction = "Flip the boss, the faced end toward the chuck, 1.00 out. Caliper 
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = 44.45
-inspection = "Length 1.925–1.935 (calipers). Long: face again. Short: scrap it; saw another 2.00. Its Ø {{cad.boss_tops_dia_min_in:.2dot}}–{{cad.boss_tops_dia_max_in:.2dot}}, the drawing's boss (calipers); out: stop and note it in the logbook."
-gauge_checks = [{ gauge = "calipers", band_mm = [48.895, 49.149] }, { gauge = "calipers", band_mm = "{{cad.boss_tops_dia_band_mm}}" }]
+inspection = "Length 1.925–1.935 (calipers). Long: face again. Short: scrap it; saw another 2.00. Its Ø 1.740–1.751 (calipers): inside the drawing's {{cad.boss_tops_dia_min_in:.2dot}}–{{cad.boss_tops_dia_max_in:.2dot}} and no bigger than its R.875 copes, so it seats in them; out: stop and note it in the logbook."
+gauge_checks = [{ gauge = "calipers", band_mm = [48.895, 49.149] }, { gauge = "calipers", band_mm = [44.196, 44.4754] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1118,7 +1118,7 @@ tool = "square"
 drilling = "none"
 sizing = "other"
 instruction = "Lay out tops down on four 1-2-3 blocks as the picture: R1 FRONT toward you, both rails' arrows (Setup 5) left; EAST left, its set boss outward, its hub toward R2; WEST right; CB's tongues in the slots; magnets at the corners. Each boss seated in both its copes, its bottom {{process.fitup_boss_bottom_mm:in.4dot}} above the nearest rail's underside (caliper depth rod), its top {{process.fitup_boss_above_mm:in.3dot}} past the rail tops; log its B number's corner. CB slid along X to the reading below."
-inspection = "A .003 feeler enters no cope; bottoms ±.010. Calipers, D's EAST side to each EAST boss: 7.165 − half CB's width − the boss's radius, ±.005; CB's end gaps alike within .006 (feelers); hub's near edge 3.94 ±.03 from the front EAST bore (steel rule). Out: re-seat."
+inspection = "A .003 feeler enters no cope; bottoms ±.010. Calipers, D's EAST side to each EAST boss: 7.165 − half CB's width − the boss's radius, ±.005; CB's end gaps alike within .006 (feelers); hub's near edge 3.68 ±.03 from the front EAST bore's nearer edge (steel rule). Out: re-seat."
 gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }, { gauge = "calipers", band_mm = [147.066, 147.32] }, { gauge = "feeler-gauges", band_mm = [0.0381, 0.0762] }]
 
 [[setups.operations]]
@@ -1499,7 +1499,7 @@ milling_cuts = [
 ]
 hole_depth_mm = 12.2
 peck = { step_mm = 1.524, retract = "full" }
-inspection = "The .060 pin gauge passes through from the ream into the top face."
+inspection = "The .060 pin gauge passes through from the ream into the top face. If not: the #51 by hand .020 deeper from the top, pecking, and the pin again; still not: stop and note it in the logbook."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 
 # Recess depth (Ops 780, 860). The ball is Ø3.18 (gauges.toml; .0549 is its
@@ -1592,7 +1592,7 @@ milling_cuts = [
 ]
 hole_depth_mm = 12.2
 peck = { step_mm = 1.524, retract = "full" }
-inspection = "The .060 pin gauge passes through from the ream into the top face."
+inspection = "The .060 pin gauge passes through from the ream into the top face. If not: the #51 by hand .020 deeper from the top, pecking, and the pin again; still not: stop and note it in the logbook."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 
 [[setups.operations]]
