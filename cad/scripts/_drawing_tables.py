@@ -21,6 +21,7 @@ from solidworks_mcp.adapters.solidworks.drawing import view_name
 
 from _com import _early_bound
 from _component_order import by_name
+from _dimensions import _dim_value_mm, _feature_display_dimensions
 from _drawing_common import rebuild_drawing
 from _drawing_selection import _activate_and_select_view, _select_edge
 from _title_block_units import LENGTH_UNITS
@@ -347,7 +348,7 @@ def insert_hole_table(
 # +.004/-0 a printed .09 excludes the .089 tap drill, so the native SIZE column
 # is replaced by a written one: the native cell's text (thread designation,
 # THRU ALL, symbols) with each diameter and depth restored to full precision
-# from the hole's own Hole Wizard data (#4163). Remove once a SOLIDWORKS 2027
+# from the hole feature's Hole Wizard data and dimensions (#4163). Remove once a SOLIDWORKS 2027
 # service pack prints the native column at the document precision again.
 _SIZE_VALUE = re.compile(r"(<MOD-DIAM>|<HOLE-DEPTH>)(\s*)(\d*\.(\d+))")
 _SIZE_COLUMN = 3  # TAG, X LOC, Y LOC, SIZE
@@ -359,7 +360,7 @@ _TABLE_SIZE_CAN_CHANGE = 0  # swTableRowColChange_TableSizeCanChange
 
 @dataclass(frozen=True)
 class HoleValues:
-    """Diameters and depths the selected holes' Hole Wizard features carry, in mm."""
+    """Diameters and depths the selected holes' features carry, in mm."""
 
     diameters_mm: tuple[float, ...]
     depths_mm: tuple[float, ...]
@@ -397,42 +398,85 @@ def _wizard_lengths_mm(data: Any, members: Sequence[str]) -> list[float]:
     return lengths
 
 
+def _feature_dimension_lengths_mm(feature: Any) -> tuple[list[float], list[float]]:
+    """Diameter and linear dimension values of ``feature`` and its sketches, mm."""
+    diameter_type = _sw_type_info.constant("swDiameterDimension")
+    radial_type = _sw_type_info.constant("swRadialDimension")
+    linear_type = _sw_type_info.constant("swLinearDimension")
+    diameters: list[float] = []
+    lengths: list[float] = []
+    owners = [feature]
+    sub = feature.GetFirstSubFeature()
+    while sub is not None:
+        sub = _early_bound(sub, "IFeature")
+        owners.append(sub)
+        sub = sub.GetNextSubFeature()
+    for owner in owners:
+        for raw in _feature_display_dimensions(owner):
+            display = _early_bound(raw, "IDisplayDimension")
+            kind = int(display.Type2)
+            value = _dim_value_mm(_early_bound(display.GetDimension2(0), "IDimension"))
+            if not value > 0.0:
+                continue
+            if kind == diameter_type:
+                diameters.append(value)
+            elif kind == radial_type:
+                diameters.append(2.0 * value)
+            elif kind == linear_type:
+                lengths.append(value)
+    return diameters, lengths
+
+
 def _selected_hole_values(draw: Any, *, label: str) -> HoleValues:
-    """Hole Wizard data of the hole edges selected (mark 2) for ``InsertHoleTable3``."""
+    """Diameters and depths of the holes selected (mark 2) for ``InsertHoleTable3``.
+
+    Each hole's feature is the one owning a cylindrical face on its selected
+    edge: a Hole Wizard feature contributes its wizard data, and every hole
+    feature its own and its sketches' diameter and linear dimensions.
+    """
     selection_manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
     features: dict[str, Any] = {}
     count = int(selection_manager.GetSelectedObjectCount2(2))
     for index in range(1, count + 1):
         edge = _early_bound(selection_manager.GetSelectedObject6(index, 2), "IEdge")
-        wizards = [
-            feature
-            for face in edge.GetTwoAdjacentFaces2() or ()
-            if face is not None
-            for feature in (_early_bound(_early_bound(face, "IFace2").GetFeature(), "IFeature"),)
-            if str(feature.GetTypeName2()) == "HoleWzd"
-        ]
-        if not wizards:
+        owners = []
+        for face in edge.GetTwoAdjacentFaces2() or ():
+            if face is None:
+                continue
+            face = _early_bound(face, "IFace2")
+            if _early_bound(face.GetSurface(), "ISurface").IsCylinder():
+                owners.append(_early_bound(face.GetFeature(), "IFeature"))
+        if not owners:
             raise RuntimeError(
-                f"{label} hole-table edge {index} is not on a Hole Wizard feature"
+                f"{label} hole-table edge {index} bounds no cylindrical hole face"
             )
-        for feature in wizards:
+        for feature in owners:
             features[str(feature.Name)] = feature
     if not features:
         raise RuntimeError(f"{label} hole table has no selected hole edges")
     diameters: list[float] = []
     depths: list[float] = []
+    sources = []
     for name, feature in features.items():
-        definition = feature.GetDefinition()
-        if definition is None:
-            raise RuntimeError(f"{label} Hole Wizard feature {name} has no definition")
-        data = _early_bound(definition, "IWizardHoleFeatureData2")
-        feature_diameters = _wizard_lengths_mm(data, _WIZARD_DIAMETERS)
+        kind = str(feature.GetTypeName2())
+        feature_diameters, feature_depths = _feature_dimension_lengths_mm(feature)
+        if kind == "HoleWzd":
+            definition = feature.GetDefinition()
+            if definition is None:
+                raise RuntimeError(f"{label} Hole Wizard feature {name} has no definition")
+            data = _early_bound(definition, "IWizardHoleFeatureData2")
+            feature_diameters += _wizard_lengths_mm(data, _WIZARD_DIAMETERS)
+            feature_depths += _wizard_lengths_mm(data, _WIZARD_DEPTHS)
         if not feature_diameters:
-            raise RuntimeError(f"{label} Hole Wizard feature {name} reads no diameter")
+            raise RuntimeError(
+                f"{label} hole feature {name} ({kind}) reads no diameter from its "
+                "Hole Wizard data or dimensions"
+            )
         diameters += feature_diameters
-        depths += _wizard_lengths_mm(data, _WIZARD_DEPTHS)
+        depths += feature_depths
+        sources.append(f"{name}({kind})")
     _telemetry.info(
-        f"{label} hole-table Hole Wizard features {sorted(features)!r}: "
+        f"{label} hole-table SIZE sources {sorted(sources)!r}: "
         f"diameters {sorted({round(d, 4) for d in diameters})!r} mm, "
         f"depths {sorted({round(d, 4) for d in depths})!r} mm"
     )
@@ -566,7 +610,8 @@ def size_merge_runs(texts: dict[int, str], merged: set[int]) -> list[tuple[int, 
 
 
 def _cell_merged(table: Any, row: int, column: int) -> bool:
-    state = table.IsCellMerged(row, column)
+    # WithRow/WithColumn are [in, out] ints: pass seeds, read the tuple back.
+    state = table.IsCellMerged(row, column, 0, 0)
     return bool(state[0] if isinstance(state, tuple) else state)
 
 
