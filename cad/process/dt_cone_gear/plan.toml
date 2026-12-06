@@ -644,7 +644,7 @@ speed_kind = "spindle"
 tool = "drill-2364"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Feed the 23/64 drill in until its lips just touch the spot's rim; zero the tailstock quill scale there. Drill until it reads {{process.drill_depth_in:.2dot}} (.37–.39): its full diameter then ends at Z-.337 to -.357, inside the part-off's groove (Z-.3234 to -.3859), and only its point enters the next blank: after that blank's .02 face (Op 20) a dimple under Ø.20 is left, which its Ø.25 spot (Op 40) cuts away."
+instruction = "Feed the 23/64 drill in until its lips just touch the spot's rim; zero the tailstock quill scale there. Drill until it reads {{process.drill_depth_in:.2dot}} (.37–.39): its full diameter then ends at Z-.3370 to Z-.3570, inside the part-off's groove (Z-.3234 to Z-.3859), and only its point enters the next blank: after that blank's .02 face (Op 20) a dimple under Ø.20 is left, which its Ø.25 spot (Op 40) cuts away."
 diagram = { file = "diagrams/drill.svg", alt = "To scale: the 23/64 drill at the end of its cut, its full diameter past the part-off's place at Z-{{process.part_z_in:.4dot}}." }
 settings = "lathe-drill-23-64-c360"
 cut_diameter_mm = 9.128
