@@ -245,7 +245,9 @@ slug_journal_under_max_mm = 0.0127
 # (6.66 / 2, shop machines.pm-1127vf-lb) less the head's .50 above it: 2.83, in
 # the HHIP Little Giant set's 2-1/4 to 3-3/8. Where the compound reaches under
 # the head instead, the jack stands on it, set the same way to that gap: the
-# HHIP 23-30 mm screw jack (.91-1.18). Owner default (A), Q76 2026-12-06.
+# HHIP 23-30 mm screw jack (.91-1.18). Option (A) of owner question Q76
+# (2026-12-06), not yet answered: the coordinator's default, carried while
+# the owner rules; (B) a shorter jig, (C) an exception on the computed bend.
 jig_head_out_in = 2.75
 jig_jack_from_face_in = 0.3
 jig_jack_gap_in = 2.83

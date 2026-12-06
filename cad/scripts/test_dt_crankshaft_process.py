@@ -9,13 +9,13 @@ plug pair gauges the drive-pin holes' band.
 from __future__ import annotations
 
 import tomllib
-from pathlib import Path
 
 import pytest
 
 import _cam_programs
 import _live_centre_tools as centre_tools
 import _process_plans
+import _shop_equipment
 import export_features
 
 STEM = "dt_crankshaft"
@@ -95,11 +95,7 @@ def test_the_slug_journal_window_is_one_light_pass_plus_the_micrometer():
 def test_the_jack_under_the_jig_head_spans_its_gap_and_stands_by_the_holes():
     p = _plan()["parameters"]
     shop = _process_plans.load_shop()
-    fixtures = tomllib.loads(
-        (Path(__file__).resolve().parents[1] / "config/shop-equipment/fixtures.toml").read_text(
-            encoding="utf-8"
-        )
-    )["fixtures"]
+    fixtures = _shop_equipment.load()["fixtures"]
     centre_over_slide = shop["machines"]["pm-1127vf-lb"]["swing_over_cross_slide_mm"] / 2 / IN
     gap = centre_over_slide - p["bar_dia_in"] / 2
     assert p["jig_jack_gap_in"] == pytest.approx(gap, abs=0.005)
