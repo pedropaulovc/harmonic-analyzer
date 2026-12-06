@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 620" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. #5 stub 5.22, 38.1 out of the ER16 chuck, its point 1.0 through the near wall. -->
+  <!-- Generated hand picture, to scale. #4 stub 5.31, 38.1 out of the ER16 chuck, its point 1.0 through the near wall. -->
   <rect class="paper" x="0" y="0" width="880" height="620"/>
-  <text class="title" x="20" y="20">Setup 19, file 21: the #5 stub drill into the socket (section on the left bosses' axes, to scale, 1.5 px/mm)</text>
+  <text class="title" x="20" y="20">Setup 19, file 21: the #4 stub drill into the socket (section on the left bosses' axes, to scale, 1.5 px/mm)</text>
   <rect class="fixture-table" x="175.0" y="575.0" width="525.0" height="15.0"/>
   <rect class="fixture-plate" x="434.2" y="155.9" width="76.2" height="419.1"/>
   <rect class="fixture-plate" x="510.4" y="422.6" width="23.8" height="152.4"/>
@@ -30,7 +30,7 @@
   <line class="arrow" x1="362.5" y1="121.5" x2="362.5" y2="151.5"/>
   <line class="leader" x1="560.0" y1="45.0" x2="400.0" y2="132.2"/>
   <circle class="leader-dot" cx="400.0" cy="132.2" r="2.0"/>
-  <text class="label" x="560.0" y="41.0">#5 stub drill, through the near wall</text>
+  <text class="label" x="560.0" y="41.0">#4 stub drill, through the near wall</text>
   <line class="leader" x1="30.0" y1="120.0" x2="369.9" y2="181.8"/>
   <circle class="leader-dot" cx="369.9" cy="181.8" r="2.0"/>
   <text class="label" x="30.0" y="116.0">up boss, its socket's axis Z0</text>

@@ -49,9 +49,9 @@
 # the flanges and the probe's body (face 2.000 above the ball) stays over
 # the boss bottoms and the hub.
 #
-# Placeholder facts carried over: the #5 stub clearance is Ø.206 +.004/0
-# and a #5 cuts under .206: GO .206 / NO-GO .210 minus pins (the drawing's limits); GO refused,
-# open it with the #4 jobber in the T-handle tap wrench (Main 2026-11-23).
+# The near-wall clearance is Ø.206 +.004/0 (.206-.210): drilled to size with
+# the #4 (.209) short-length drill, McMaster 2896A514, to order (Main
+# 2026-12-06, Q73 (a): no GO/NO-GO pins, no hand rework).
 # The Ø.35 counterbores are interpolated with the LMS 6784 5/16 end mill,
 # path radius .019; its square corner keeps the floor corner inside R.010
 # MAX (owner audit 2026-11-29). The cap recesses' floor corner from the
@@ -274,8 +274,8 @@ id = "em-5-16"
 name = "5/16 in end mill, LMS 6784"
 ref = "basebar-counterbore"
 [[tools]]
-id = "stub-5"
-name = "#5 stub drill"
+id = "stub-4"
+name = "#4 stub drill"
 ref = "frame-clearance-stub-drill"
 [[tools]]
 id = "drill-21"
@@ -1649,21 +1649,19 @@ milling_cuts = [
 
 [[setups.operations]]
 speed_kind = "spindle"
-tool = "stub-5"
-diagram = { file = "diagrams/cross-stub.svg", alt = "To scale, the frame on edge: the #5 stub drill through the up boss's near wall into the socket." }
+tool = "stub-4"
+diagram = { file = "diagrams/cross-stub.svg", alt = "To scale, the frame on edge: the #4 stub drill through the up boss's near wall into the socket." }
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T15` (the #5 stub in the ER16 chuck, in the ER16 collet 5.5 mm; set 1100), fitted once Op 880's probing is done: the clearance through the near wall into the socket."
+instruction = "Same file, `M6 T15` (the #4 stub in the ER16 chuck, in the ER16 collet 5.5 mm; set 1100), fitted once Op 880's probing is done: the clearance Ø{{cad.cross_clearances_dia_min_in:.3dot}}–{{cad.cross_clearances_dia_max_in:.3dot}} through the near wall into the socket."
 rpm = 1100
 feed = "3.3 in/min"
 milling_cuts = [
-  { name = "clearances rear", kind = "drill", phase = "finish", cutter_dia_mm = 5.2197, flutes = 2, rpm = 1100, feed_mm_min = 83.82, stations_mm = [262.128] },
+  { name = "clearances rear", kind = "drill", phase = "finish", cutter_dia_mm = 5.3086, flutes = 2, rpm = 1100, feed_mm_min = 83.82, stations_mm = [262.128] },
 ]
 hole_depth_mm = 12.0
 peck = "none"
-inspection = "At the file's `M6 T16` stop, spindle stopped: GO the .206 minus pin enters; NO-GO the .210 does not. If GO is refused: open it by hand with the #4 jobber in the T-handle wrench and gauge again. If NO-GO enters: stop and note it in the logbook."
-gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.cross_clearances_dia_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1678,7 +1676,7 @@ feed = "2.8 in/min"
 milling_cuts = [
   { name = "tap drills rear", kind = "drill", phase = "finish", cutter_dia_mm = 4.0386, flutes = 2, rpm = 1400, feed_mm_min = 71.12, stations_mm = [262.128] },
 ]
-# The #21 cuts only in the far wall: it passes the #5 clearance and the
+# The #21 cuts only in the far wall: it passes the #4 clearance and the
 # socket's air first; the far wall's hole is its drilled depth.
 hole_depth_mm = 20.8
 peck = { step_mm = 4.0, retract = "full" }
@@ -1693,7 +1691,7 @@ tool = "em-5-16"
 drilling = "none"
 sizing = "other"
 fluid = "mill_hss"
-instruction = "Run fr-top-frame-22-cross-front (`M6 T14`; set 950): the front counterbores as file 21's; at its `M6 T15` stop, probe them as Op 880, then the #5 as Op 890."
+instruction = "Run fr-top-frame-22-cross-front (`M6 T14`; set 950): the front counterbores as file 21's; at its `M6 T15` stop, probe them as Op 880, then the #4 as Op 890."
 inspection = "As file 21's counterbores."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.cross_counterbores_dia_band_mm}}" },
@@ -1707,15 +1705,15 @@ milling_cuts = [
 
 [[setups.operations]]
 speed_kind = "spindle"
-tool = "stub-5"
+tool = "stub-4"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T15` (the #5 stub, the ER16 collet 5.5 mm back in; set 1100): the front clearances. Gauge as file 21's."
+instruction = "Same file, `M6 T15` (the #4 stub, the ER16 collet 5.5 mm back in; set 1100): the front clearances, as file 21's."
 rpm = 1100
 feed = "3.3 in/min"
 milling_cuts = [
-  { name = "clearances front", kind = "drill", phase = "finish", cutter_dia_mm = 5.2197, flutes = 2, rpm = 1100, feed_mm_min = 83.82, stations_mm = [262.128] },
+  { name = "clearances front", kind = "drill", phase = "finish", cutter_dia_mm = 5.3086, flutes = 2, rpm = 1100, feed_mm_min = 83.82, stations_mm = [262.128] },
 ]
 hole_depth_mm = 12.0
 peck = "none"
