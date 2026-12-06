@@ -179,6 +179,15 @@ rows = [
   # runout a member needs: no rod drawing prints a runout, and
   # dt_cone_gear_shaft S5 dials its own land to .001 TIR on the part.
   ["Rod collet session", "Every setup whose Holding starts \"Rod collet session\" runs in one session: the rod travelers' collet setups in turn. Before the holder's first use: collet and nut off, the back-up set screw out of its bore; a .250 ground rod slides right through (it clears rods to .250; a member with a larger rod past the collet tries its own); if it stops, measure how deep it goes from the collet seat, and a member whose rod reaches deeper stays on the 3-jaw. Set it up once: the 3-jaw off, the 4-jaw on; the holder in it on its bare shank (hardened, no shim), the body's shoulder against the jaws. The 7 mm collet on a .250 ground rod offcut 1 in out, the nut tightened with the ER-32 spanner: adjust the jaws until the rod reads .001 TIR at most beside the nut and at its end. After the last setup: the holder out, the 3-jaw back on."],
+  # Tailstock thrust (owner, Pedro, 2026-12-06, relayed by Main: adopted as
+  # proposed by the tooling audit). Thrust from a tool fed from the tailstock
+  # pushes a part held only by friction back into the jaws: it can cock the
+  # part (the bore then runs out of square to the faces) or move the length
+  # reference already set. The 3-jaw's inner step bears on .169 at most and
+  # the 4-jaw's on .184 (fixtures.chuck-3jaw-6 / chuck-4jaw-6), so a short
+  # grip adds no axial hold. Not a prechips check: the plan data does not
+  # say what stands behind a held part.
+  ["Tailstock thrust", "A part held with nothing behind it and no tailstock support takes a tool fed from the tailstock (drill, reamer, plunged end mill, centre drill, countersink, tap) only if its back face sits on the jaw fronts, a step ledge or a backstop, or if the hole is opened in light hand-fed steps and the length is checked afterwards."],
 ]
 
 # The shop values a traveler's numbers depend on (#3993, owner: "any shop
