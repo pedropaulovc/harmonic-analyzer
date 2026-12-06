@@ -192,9 +192,9 @@ def test_the_flats_wall_and_checks_are_the_drawings() -> None:
     assert P["wall_from_nose_max_in"] == pytest.approx(LENGTH - 0.001 - lo, abs=1e-3)
     to_axis = [v / IN for v in F["flat"]["to_axis"]]
     boss_half = (spec.BOSS_DIA + spec.BOSS_DIA_BAND[0] / 2) / IN / 2
-    assert P["flat_mic_min_in"] == pytest.approx(to_axis[0] + boss_half, abs=1e-4)
-    assert P["flat_mic_max_in"] == pytest.approx(to_axis[1] + boss_half, abs=1e-4)
-    for key in ("flat_mic_min", "flat_mic_max", "wall_from_nose_min", "wall_from_nose_max", "span_check_min", "span_check_max"):
+    assert P["flat_check_min_in"] == pytest.approx(to_axis[0] + boss_half, abs=1e-4)
+    assert P["flat_check_max_in"] == pytest.approx(to_axis[1] + boss_half, abs=1e-4)
+    for key in ("flat_check_min", "flat_check_max", "wall_from_nose_min", "wall_from_nose_max", "span_check_min", "span_check_max"):
         assert P[f"{key}_mm"] == pytest.approx(P[f"{key}_in"] * IN, abs=1e-3)
     # The drawing's wall from the flat to the bore at the limits.
     assert to_axis[0] - F["bore"]["dia"][1] / IN / 2 >= 0.072 - 1e-4

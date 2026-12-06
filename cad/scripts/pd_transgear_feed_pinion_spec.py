@@ -42,7 +42,7 @@ from _gear_quality import toothspace_runout_tir_mm
 from _gtol_cylinder import CylinderFace
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
 from _package_units import drawing_unit
-from _printed_tolerance import edge_break_chamfer_mm
+from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from pd_rack_pinion_spec import inch_ceil_mm, inch_floor_mm, inch_text
 from pd_transgear_disc_hub_geometry import SPIGOT_LENGTH, SPIGOT_LENGTH_BAND
@@ -296,17 +296,22 @@ STEP_FACE_PERPENDICULARITY_ZONE_DIA = OUTSIDE_DIA
 # --- D-flat (local -Y): drive only ------------------------------------------------
 # The hub drives through it: the cup of the hub's MHA-PD-VN-73 radial set
 # screw, tapped through the hub's base step on -Y, bears on it (owner ruling
-# 2026-11-29, #3902).  The flat plane prints from the boss axis at .138
-# ±.002, the shop's row for a milled step located from the bore axis
-# (machinist reviews r4 and r5 on #2409 opened the .0001-place 0/-.001 band
-# of owner ruling 2026-11-08 (Pedro), #2144 item 3.4); at every limit the
-# flat's least chord holds the whole cup
-# (pd_transgear_disc_hub_spec.SET_SCREW_FLAT_CHORD_MIN).
-FLAT_TO_AXIS = 3.5052  # .138
-FLAT_TO_AXIS_TOL = 0.0508  # ±.002, printed symmetric
-FLAT_TO_AXIS_BAND = (FLAT_TO_AXIS_TOL, -FLAT_TO_AXIS_TOL)  # (upper, lower) deviations
+# 2026-11-29, #3902).  The flat plane prints from the boss axis at .141
+# under the title block's .XXX row (±.005), .136-.146: nothing fails at
+# that band, so rule 4 leaves it no tighter band.  The nominal moved out
+# from .138 ±.002 so the least, .136, is unchanged: the D-flat wall, the
+# set screw's lever and its torque margin keep their values, and the wall
+# is fixed by geometry, never by a band (rules 4 and 17; Main, 2026-12-06;
+# precedent D8 (2026-11-24); see #2144; machinist review of the R2027x
+# warm-up: the cup landing wholly on the flat was no reason of its kind).
+# At every limit the flat's least chord still holds the whole cup
+# (pd_transgear_disc_hub_spec.SET_SCREW_FLAT_CHORD_MIN) and the screw keeps
+# its engagement.
+FLAT_TO_AXIS = 3.5814  # .141
 FLAT_TO_AXIS_PLACES = 3
-FLAT_DEPTH = BOSS_DIA / 2.0 - FLAT_TO_AXIS  # .0185
+_FLAT_TO_AXIS_ROW = printed_band_mm(FLAT_TO_AXIS_PLACES, unit=UNIT)
+FLAT_TO_AXIS_BAND = (_FLAT_TO_AXIS_ROW, -_FLAT_TO_AXIS_ROW)  # (upper, lower) deviations
+FLAT_DEPTH = BOSS_DIA / 2.0 - FLAT_TO_AXIS  # .0155
 # The flat runs from the nose rearward to an end wall at FLAT_END_STATION,
 # cut by an end mill on an axis parallel to the sleeve's, plunged from the
 # nose.  The wall stops nothing: the set screw lands ahead of it
@@ -345,8 +350,8 @@ for _limit in (FLAT_END_MIN, FLAT_END_STATION):
 # MHA-PD-22 collar (pd_cluster_air.COLLAR_AIR, gated in
 # build_pd_paper_drive_assembly). BORE_DIA_BAND is the analysis band (0 to
 # +.0010), giving .0010-.0025 clearance on the pin (both owned by
-# pd_transgear_pin_spec for all three bores). At .1270 bore, D-flat wall worst
-# case is .0725 (inside printed .072 MIN, RV-03 unchanged); nose boss wall
+# pd_transgear_pin_spec for all three bores). The D-flat wall's worst case
+# is FLAT_WALL_WORST below (RV-03); nose boss wall
 # RV-04 is restated to .0730 (owner ruling 2026-11-24). True finite root keeps
 # the .080 wall at every radial-setting corner.
 BORE_DIA = pd_transgear_pin_spec.RUNNING_BORE_DIA  # .1260, reamer size
@@ -550,8 +555,8 @@ WALLS = (
 for _name, _nominal, _worst in WALLS:
     if _worst < WALL_TARGET:
         raise AssertionError(f"sleeve wall {_name} {_worst:.3f} under {WALL_TARGET}")
-# The D-flat wall (.138 ±.002 flat over the .126 bore) sits under the .080
-# target and keeps the .060 floor: minor RV-03.
+# The D-flat wall (.141 flat at the title block's ±.005 over the .126 bore)
+# sits under the .080 target and keeps the .060 floor: minor RV-03.
 FLAT_WALL = FLAT_TO_AXIS - BORE_DIA / 2.0
 FLAT_WALL_WORST = round(FLAT_TO_AXIS + FLAT_TO_AXIS_BAND[1] - _BORE_MAX / 2.0, 6)
 FLAT_WALL_PRINTED = inch_floor_mm(FLAT_WALL_WORST, 3)  # .072
@@ -638,7 +643,8 @@ RADIAL_SETTING_DEVIATIONS = deviations(RADIAL_SETTING_BAND)
 TOOTH_EDGE_NOTE = "DO NOT BREAK OR CHAMFER EDGES ON TOOTH FLANKS, TIPS OR ROOTS."
 # Emits approved declaration pd-transgear-feed-pinion RV-03 (owner ruling
 # 2026-10-27, #1378; re-ruled at .072 MIN by delegated ruling 2026-11-11 Main,
-# no precedent; owner review #2144). Shop note states the requirement only
+# no precedent; owner review #2144; the flat's .136 least kept at .141 ±.005,
+# Main, 2026-12-06). Shop note states the requirement only
 # (Main ruling 2026-10-10); run-out length is dimensioned on the view.
 # Numbered, and linked from VIEW E's flat callout by "SEE NOTE 1" (rule 7:
 # a stated wall is flagged where it applies).

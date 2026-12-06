@@ -182,22 +182,22 @@ def test_bands_come_from_named_spec_constants() -> None:
     assert model_toleranced_dimensions(part) == {
         ("SleeveProfile", "OverallLength"): "OVERALL_LENGTH_BAND",
         ("GearBlank", "FaceWidth"): "FACE_WIDTH_BAND",
-        ("FlatReference", "FlatToAxis"): "FLAT_TO_AXIS_TOL",
         ("SleeveProfile", "OutsideDia"): "*OUTSIDE_DIA_DEVIATIONS",
     }
     # A band tighter than its printed row needs a functional reason (drawing-guidelines.md rule 4):
     # the disc cluster stack's +/-.001 lengths at three places and the tip
     # class at four, where the inch title block has no row, so each carries
-    # its own explicit band.  The flat prints the shop's milled ±.002 row
-    # (the hub set screw's cup lands on it, the screw named at the
-    # callout).  The boss is made to fit the hub's bore: REF at three
-    # places, no band.
+    # its own explicit band.  The flat prints .141 bare under the title
+    # block's .XXX row, its .136 least that of the former .138 ±.002: nothing
+    # fails at ±.005 (rules 4 and 17; Main, 2026-12-06; precedent D8
+    # (2026-11-24); see #2144).  The boss is made to fit the hub's bore: REF
+    # at three places, no band.
     assert spec.OVERALL_LENGTH_BAND == spec.FACE_WIDTH_BAND == FIT_LENGTH_BAND_IN
     by_name = spec.DRAWING_PRECISION_BY_NAME
     assert spec.STATION_PLACES == spec.FACE_WIDTH_PLACES == 3
     assert by_name["FlatToAxis"] == 3
-    assert spec.FLAT_TO_AXIS_BAND == pytest.approx((0.002 * 25.4, -0.002 * 25.4))
-    assert spec.FLAT_TO_AXIS_BAND == (spec.FLAT_TO_AXIS_TOL, -spec.FLAT_TO_AXIS_TOL)
+    assert spec.FLAT_TO_AXIS_BAND == pytest.approx((0.005 * 25.4, -0.005 * 25.4))
+    assert spec.FLAT_TO_AXIS + spec.FLAT_TO_AXIS_BAND[1] == pytest.approx(0.136 * 25.4)
     assert by_name["OutsideDia"] == 4
     assert by_name["BossDia"] == 3
     assert not hasattr(spec, "BOSS_DIA_DEVIATIONS")
@@ -241,8 +241,8 @@ def test_disc_front_stands_a_spigot_length_ahead_of_the_step() -> None:
 def test_boss_takes_the_hub_bore_and_flat_the_hub_set_screw() -> None:
     """One round size for the hub's plain bore; the flat takes the cup of
     the hub's MHA-PD-VN-73 radial set screw (owner ruling 2026-11-29,
-    #3902): at every limit of the flat's .138 ±.002 the flat's least chord,
-    on the boss's least round, holds the whole cup."""
+    #3902): at every limit of the flat's .141 at the title block's ±.005 the
+    flat's least chord, on the boss's least round, holds the whole cup."""
     import pd_transgear_disc_hub_spec as hub
     import pd_vn_transgear_hub_set_screw_spec as set_screw
 
@@ -254,10 +254,10 @@ def test_boss_takes_the_hub_bore_and_flat_the_hub_set_screw() -> None:
     assert hub.BOSS_CLEARANCE_LIMITS[0] >= 0.0
     assert hub.SET_SCREW_NUMBER == _config.parts("pd-vn-transgear-hub-set-screw")["number"]
     boss_r_min = (spec.BOSS_DIA + min(spec.BOSS_DIA_BAND)) / 2.0
-    flat_max = spec.FLAT_TO_AXIS + spec.FLAT_TO_AXIS_TOL
+    flat_max = spec.FLAT_TO_AXIS + spec.FLAT_TO_AXIS_BAND[0]
     chord = 2.0 * math.sqrt(boss_r_min**2 - flat_max**2)
     assert hub.SET_SCREW_FLAT_CHORD_MIN == pytest.approx(chord)
-    assert chord == pytest.approx(0.1399 * inch, abs=0.0001 * inch)
+    assert chord == pytest.approx(0.1127 * inch, abs=0.0001 * inch)
     assert chord > set_screw.CUP_DIA
 
 
@@ -505,8 +505,8 @@ def test_walls_meet_the_target_worst_case() -> None:
     # and the sheet prints its worst case floored on the .001 in grid.
     assert spec.WALL_FLOOR <= spec.FLAT_WALL_WORST < spec.WALL_TARGET
     assert spec.FLAT_WALL_WORST <= spec.FLAT_WALL
-    # .138 -.002 flat over the modelled Ø.1270 bore's radius: .0725, still
-    # over the printed .072 MIN, which does not move (RV-03 as ruled).
+    # .141 -.005 flat over the modelled Ø.1270 bore's radius: .0725, over the
+    # printed .072 MIN (RV-03 as ruled; the least kept by the nominal).
     assert spec.FLAT_WALL_WORST == pytest.approx((0.136 - 0.1270 / 2.0) * 25.4)
     # RV-04 (owner ruling 2026-11-24: "Yes: restate RV-04 to .0730 and build
     # the full form."): the boss wall at the nose between the two .010 breaks.
@@ -651,12 +651,11 @@ _DEVIATION_PLACES = {
     "OutsideDia": spec.OUTSIDE_DIA_PLACES,
 }
 # The symmetric bands and the places their ± prints in: the disc-cluster
-# stack terms at four, the flat's milled row at its own three; the other
-# lengths print bare under the title block's rows.
+# stack terms at four; the other lengths and the flat print bare under the
+# title block's rows.
 _STATIONS = {
     "OverallLength": (spec.OVERALL_LENGTH_BAND, 4),
     "FaceWidth": (spec.FACE_WIDTH_BAND, 4),
-    "FlatToAxis": (spec.FLAT_TO_AXIS_TOL, spec.FLAT_TO_AXIS_PLACES),
 }
 
 

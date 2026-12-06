@@ -438,10 +438,11 @@ def test_the_set_screw_lands_on_the_flat_clear_of_its_end_and_the_nose() -> None
     chord = 2.0 * math.sqrt(boss_min_r**2 - flat_max**2)
     assert spec.SET_SCREW_FLAT_CHORD_MIN == pytest.approx(chord)
     assert chord > spec.SET_SCREW.CUP_DIA
-    # Its socket may stand .041 proud of the least step, in free air .094
-    # from the nearest disc-screw head.
-    assert spec.SET_SCREW_PROUD_MAX == pytest.approx(0.041 * IN, abs=0.0005 * IN)
-    assert spec.SET_SCREW_TO_HEAD_AIR_WORST == pytest.approx(0.094 * IN, abs=0.0005 * IN)
+    # Its socket may stand .047 proud of the least step (the flat at .146,
+    # its upper limit at the title block's ±.005), in free air .0935 from the
+    # nearest disc-screw head.
+    assert spec.SET_SCREW_PROUD_MAX == pytest.approx(0.047 * IN, abs=0.0005 * IN)
+    assert spec.SET_SCREW_TO_HEAD_AIR_WORST == pytest.approx(0.0935 * IN, abs=0.0005 * IN)
     assert spec.SET_SCREW_TO_HEAD_AIR_WORST > 0.0
 
 

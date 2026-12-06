@@ -18,7 +18,7 @@ checks:
     check: "SET_SCREW_TORQUE_MARGIN_MIN"
     kind: joint
     reason: "the hub slips on the flat; the feed stalls"
-    source: "owner ruling 2026-11-29 (#3902, via Main, torque basis (a)): demand is the platen's drag at the 12T, pd_feed_drag.FEED_TORQUE_AT_SLEEVE_NMM 61.7 N mm (C36000 platen at 8.50 g/cm3 x 1.5, dry mild-steel static friction 0.74 from Engineering ToolBox); capacity is the Unbrako socket set screw sheet's #0 cup-point axial holding power, 50 lbf at its 1.0 lbf.in seating torque, at the flat's least lever .136: 768 N mm, margin 12.5. The 8.0 is the upper end of the same sheet's 4.0-8.0 dynamic-load safety factor, since the feed reverses when paper is wound back. Past it the hub slips on the flat before any part breaks; the feed rack sets paper position, so a slip costs no part"
+    source: "owner ruling 2026-11-29 (#3902, via Main, torque basis (a)): demand is the platen's drag at the 12T, pd_feed_drag.FEED_TORQUE_AT_SLEEVE_NMM 61.7 N mm (C36000 platen at 8.50 g/cm3 x 1.5, dry mild-steel static friction 0.74 from Engineering ToolBox); capacity is the Unbrako socket set screw sheet's #0 cup-point axial holding power, 50 lbf at its 1.0 lbf.in seating torque, at the flat's least lever .136 (MHA-PD-10's .141 at the title block's ±.005): 768 N mm, margin 12.5. The 8.0 is the upper end of the same sheet's 4.0-8.0 dynamic-load safety factor, since the feed reverses when paper is wound back. Past it the hub slips on the flat before any part breaks; the feed rack sets paper position, so a slip costs no part"
     basis: worst_case
   - id: C-04
     check: "MHA-PD-VN-73 reaches the sleeve flat's end wall: "
@@ -36,7 +36,7 @@ checks:
     check: "MHA-PD-VN-73's cup overhangs the sleeve's flat"
     kind: gap
     reason: "the cup rides the round; the screw loosens"
-    source: "the flat's least chord (boss at its least, flat at its deepest), SET_SCREW_FLAT_CHORD_MIN .1399, against ASME B18.3's #0 cup diameter maximum .033 (MSC Inch Series Socket Set Screws table)"
+    source: "the flat's least chord (boss at its least, flat at its shallowest, MHA-PD-10's .141 at its upper limit .146 at the title block's ±.005), SET_SCREW_FLAT_CHORD_MIN .1127, against ASME B18.3's #0 cup diameter maximum .033 (MSC Inch Series Socket Set Screws table)"
     basis: worst_case
   - id: C-07
     check: "MHA-PD-17's set screw station leaves the base step"

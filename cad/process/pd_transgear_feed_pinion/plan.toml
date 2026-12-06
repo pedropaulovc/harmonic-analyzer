@@ -196,14 +196,14 @@ span_check_max_in = 0.155
 span_check_min_mm = 3.81
 span_check_max_mm = 3.937
 # The D-flat (pd-transgear-feed-pinion-01-flat): the 1/4 end mill's end at
-# Z.1380 (the drawing's .138 from the axis), swept across Y in two passes:
+# Z.1410 (the drawing's .141 from the axis), swept across Y in two passes:
 # its centre at X-.177 (the wall at X-.302: .590 from the rear face, inside
 # .55-.63, and .055 in front of the step at X-.357), then at X-.115 (its
 # edge .01 past the nose, where the centre's cone stands under .08 from the
-# axis, the end mill's end .138 above it). Each pass from air: Y.38 clears
+# axis, the end mill's end .141 above it). Each pass from air: Y.38 clears
 # the boss (.1565) by .1 beyond the end mill's radius. Rapids at Z.25 clear
-# the tips' top (.2264); the plunge to Z.138 is fed beside the boss.
-flat_z_in = 0.138
+# the tips' top (.2264); the plunge to Z.141 is fed beside the boss.
+flat_z_in = 0.141
 flat_x1_in = -0.177
 flat_x2_in = -0.115
 flat_y_in = 0.38
@@ -212,14 +212,15 @@ em_dia_in = 0.25
 em_rpm = 2800
 em_feed_in_min = 14.3
 em_plunge_in_min = 5.0
-# The flat's checks: the micrometer from the flat to the boss's far side
-# reads .138 + half of B: .136-.140 plus half of the boss's Ø.31325 mid
-# (B, miked in Op 40); the nose to the wall .263-.341 (the drawing's .55-.63
-# from the rear face on the .892 ±.001 length).
-flat_mic_min_in = 0.2926
-flat_mic_max_in = 0.2966
-flat_mic_min_mm = 7.432
-flat_mic_max_mm = 7.5336
+# The flat's checks: the calipers from the flat to the boss's far side
+# read .141 + half of B: .136-.146 plus half of the boss's Ø.31325 mid
+# (B, miked in Op 40), a .010 band the calipers read (traveler rule T10);
+# the nose to the wall .263-.341 (the drawing's .55-.63 from the rear face
+# on the .892 ±.001 length).
+flat_check_min_in = 0.2926
+flat_check_max_in = 0.3026
+flat_check_min_mm = 7.432
+flat_check_max_mm = 7.686
 wall_from_nose_min_in = 0.263
 wall_from_nose_max_in = 0.341
 wall_from_nose_min_mm = 6.6802
@@ -255,7 +256,7 @@ rough_plunge_mm = 1.245
 plunge_mm = 1.753
 cutter_feed_mm_min = 38.1
 em_dia_mm = 6.35
-flat_depth_mm = 0.47
+flat_depth_mm = 0.39
 # Setup 3: the blade's tailstock-side face .912 from the nose: .02 over the
 # .892 length for Setup 4. The blade plunges to a Ø.20 neck (the bore .126:
 # .037 wall) and the junior hacksaw (.025 blade) cuts the neck in the
@@ -552,14 +553,14 @@ speed_kind = "spindle"
 tool = "endmill"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-feed-pinion-01-flat: it loads the 1/4 end mill (`M6 T2`). It sweeps across the boss's top at Z{{process.flat_z_in:.4dot}} in two passes, then retracts. Spindle stopped; withdraw the tailstock's centre: mike from the flat to the boss's far side; calipers' depth rod from the nose to the flat's wall. Then the centre back in as Op 130, and its indicator check again."
+instruction = "Run pd-transgear-feed-pinion-01-flat: it loads the 1/4 end mill (`M6 T2`). It sweeps across the boss's top at Z{{process.flat_z_in:.4dot}} in two passes, then retracts. Spindle stopped; withdraw the tailstock's centre: calipers from the flat to the boss's far side; calipers' depth rod from the nose to the flat's wall. Then the centre back in as Op 130, and its indicator check again."
 settings = "endmill-carbide-3fl-1-4-lathe-1018"
 milling_cuts = [
   { name = "flat", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", stations_mm = "{{process.flat_station_mm}}" },
 ]
-inspection = "Flat to the boss's far side .1360–.1400 plus half of B (about {{process.flat_mic_min_in:.4dot}}–{{process.flat_mic_max_in:.4dot}}): the drawing's {{cad.flat_to_axis_min_in:.3dot}}–{{cad.flat_to_axis_max_in:.3dot}} from the axis. Nose to the wall {{process.wall_from_nose_min_in:.3dot}}–{{process.wall_from_nose_max_in:.3dot}}. Thick by e: `G10 L20 P1 Z<the DRO Z + e>`, run it again. Thin: scrap."
+inspection = "Flat to the boss's far side .1360–.1460 plus half of B (about {{process.flat_check_min_in:.4dot}}–{{process.flat_check_max_in:.4dot}}): the drawing's {{cad.flat_to_axis_min_in:.3dot}}–{{cad.flat_to_axis_max_in:.3dot}} from the axis. Nose to the wall {{process.wall_from_nose_min_in:.3dot}}–{{process.wall_from_nose_max_in:.3dot}}. Thick by e: `G10 L20 P1 Z<the DRO Z + e>`, run it again. Thin: scrap."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = ["{{process.flat_mic_min_mm}}", "{{process.flat_mic_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.flat_check_min_mm}}", "{{process.flat_check_max_mm}}"] },
   { gauge = "calipers", band_mm = ["{{process.wall_from_nose_min_mm}}", "{{process.wall_from_nose_max_mm}}"] },
 ]
 
