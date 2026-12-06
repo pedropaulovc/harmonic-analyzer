@@ -6,8 +6,9 @@ audit Q-T2): an ER-32 collet grips true only on 2/3 of its length or more
 grip as ``s<N>_collet_grip_mm``; for a trial offcut that is the sawn length
 less its facing and its stick-out, and the magnifying lever's Setup 3, which
 holds only end A's .60, fills the collet with the trial offcut behind it.
-The generic session test checks each stated grip against the floor; this one
-checks that the stated grips are what the plans saw, face and stick out.
+The generic session test (test_rod_collet_session.py, #4164, which merges
+first) checks each stated grip against the floor; this one checks that the
+stated grips are what the plans saw, face and stick out.
 """
 
 from __future__ import annotations
@@ -50,7 +51,7 @@ def test_a_new_offcut_is_sawn_before_the_grip_falls_under_the_floor(stem: str) -
     p = parameters(stem)
     assert p["trial_grip_min_in"] * IN >= FLOOR_MM
     # At least one retry's face-off (a dome's height plus .02) fits before it.
-    number, faces = TRIALS[stem]
+    number, _ = TRIALS[stem]
     assert p[f"s{number}_collet_grip_mm"] / IN - p["trial_grip_min_in"] >= p["dome_form_radius_in"] + FACE_IN
 
 
@@ -59,3 +60,16 @@ def test_the_lever_threads_on_end_a_and_the_offcut_behind_it() -> None:
     assert p["s3_collet_grip_mm"] == pytest.approx(0.60 * IN)
     assert p["s3_slug_mm"] == pytest.approx(p["trial_offcut_in"] * IN)
     assert p["s3_collet_grip_mm"] + p["s3_slug_mm"] >= FLOOR_MM
+
+
+# The wheel axle's shank (MHA-MG drawing): Setup 3 grips it, the back end
+# end_stickout_in out of the collet's nose.
+AXLE_SHANK_IN = 1.85
+
+
+def test_the_axle_grips_are_its_blank_and_its_shank_less_stickout() -> None:
+    p = parameters("mg_wheel_axle")
+    # Setup 2: the blank pulled tip_pull_in out of the nose still fills the collet.
+    assert (p["blank_length_in"] - p["tip_pull_in"]) * IN >= COLLETS["length_mm"]
+    assert p["s2_collet_grip_mm"] == COLLETS["length_mm"]
+    assert p["s3_collet_grip_mm"] == pytest.approx((AXLE_SHANK_IN - p["end_stickout_in"]) * IN, abs=0.01)

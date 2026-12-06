@@ -37,27 +37,27 @@ def _lever_ops() -> dict[str, tuple[tools.Tool, float, float]]:
     pilot_r = LEVER["pilot_dia_in"] / 2
     shoulder = -LEVER["pilot_length_in"]
     return {
-        "Op 70: the AR tool touched on the pilot's shoulder": (
+        "Op 60: the AR tool touched on the pilot's shoulder": (
             tools.AR,
             shoulder,
             pilot_r,
         ),
-        "Op 70: the thread's length turned from the shoulder": (
+        "Op 60: the thread's length turned from the shoulder": (
             tools.AR,
             shoulder,
             LEVER["thread_major_min_in"] / 2,
         ),
-        "Op 90: the bit touched on the stub's end at the pilot's rim": (
+        "Op 80: the bit touched on the stub's end at the pilot's rim": (
             tools.THREADING_BIT,
             0.0,
             pilot_r,
         ),
-        "Op 120: the bit's passes from over the pilot": (
+        "Op 110: the bit's passes from over the pilot": (
             tools.THREADING_BIT,
             LEVER["thread_start_z_in"] - stub,
             pilot_r,
         ),
-        "Op 200: the blade's plunges over the stub": (
+        "Op 190: the blade's plunges over the stub": (
             tools.BLADE,
             0.1 - LEVER["stub_in"],
             LEVER["neck_dia_in"] / 2,
@@ -81,7 +81,7 @@ def test_the_levers_ar_tool_is_never_touched_on_the_stubs_end() -> None:
 
 
 def test_the_axles_turning_keeps_the_dead_centre() -> None:
-    # Ops 60-70: the #4-40 blank turned from the stub with the AR tool, its
+    # Ops 50-60: the #4-40 blank turned from the stub with the AR tool, its
     # holder then reaching the live centre's nose.
     far = AXLE["turn_start_z_mm"] / IN - AXLE["tip_stub_in"]
     radius = AXLE_STEP["dia"][1] / IN / 2

@@ -431,7 +431,7 @@ instruction = "Inner frame parallel to the axis, the cross slide set so the bit'
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: run the cross slide out until the bit clears the end through the whole sweep. Swing the frame through the sweep and turn the chuck one full turn by hand: the collet nut must miss the outer frame's arms (they reach .19 either side of the pivot). Any touch: the offcut stands short; chuck it again {{process.end_stickout_in:.2dot}} in out of the collet's nose on the rule and repeat from Op 190."
+instruction = "Spindle stopped: run the cross slide out until the bit clears the end through the whole sweep. Swing the frame through the sweep and turn the chuck one full turn by hand: the collet nut must miss the outer frame's arms (they reach .19 either side of the pivot). Any touch: the offcut stands short; unlock the carriage, chuck it again {{process.end_stickout_in:.2dot}} in out of the collet's nose on the rule and repeat from Op 190."
 
 [[setups.operations]]
 cut_kind = "other"
