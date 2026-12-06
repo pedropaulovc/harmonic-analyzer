@@ -26,6 +26,7 @@ import cylinder_bank_layout as bank
 import dt_cylinder_gear_spec as gear
 import rocker_bank_layout as rocker
 import sh_vn_pivot_pin_rod_spec as pin
+import ch_channel_assembly_sheet as sheet
 
 
 def _slot_centre_band(j: int) -> tuple[float, float]:
@@ -241,6 +242,108 @@ def test_the_end_bars_never_reach_the_ears() -> None:
     assert rocker.BAR_TO_EAR == pytest.approx(
         rocker.NORTH_EAR_STANDOFF - bar.BAR_WIDTH / 2.0
     )
+
+
+# Who answers for each term of an end hub's air (MHA-CH-00, the leaf of
+# setting table row 1): a part checked loose against its drawing before it is
+# fitted (MHA-CH-00 parts-kitted; each MHA-DT-12 at MHA-DT-00 8A, the 20-gear
+# stack at 8G), a setting the fitter makes and the end-hub block makes again
+# (the left bracket at MHA-DT-00 10B-10F, the bank's datum at 8S-8T, the right
+# ear's span at MHA-CH-00 south-bracket-span-set), or nominal geometry.
+KITTED = "kitted part"
+FITTER_SET = "fitter's setting"
+NOMINAL = "nominal geometry"
+END_AIR_CLASS = {
+    "ear standoff": NOMINAL,
+    "half hub, nominal": NOMINAL,
+    "ring play in its slot, nominal": NOMINAL,
+    "fork play on its strap, nominal": NOMINAL,
+    "ITEM 9 hub length": KITTED,
+    "ITEM 9 strap position to the hub": KITTED,
+    "ITEM 9 arm thickness": KITTED,
+    "ITEM 10 ring face position": KITTED,
+    "ITEM 10 ring thickness, carry": KITTED,
+    "ITEM 10 ring thickness, play": KITTED,
+    "ITEM 10 tine wall": KITTED,
+    "ITEM 10 fork slot width, carry": KITTED,
+    "ITEM 10 fork slot width, play": KITTED,
+    "MHA-DT-12 thickness, slot centre": KITTED,
+    "MHA-DT-12 thickness, slot play": KITTED,
+    "MHA-DT-12 face width, slot centre": KITTED,
+    "MHA-DT-12 face width, slot play": KITTED,
+    "MHA-DT-12 stack to the end slot": KITTED,
+    "left bracket ear set": FITTER_SET,
+    "bank datum, front pedestal set": FITTER_SET,
+    "bank datum, MHA-DT-26 as miced": FITTER_SET,
+    "right ear span": FITTER_SET,
+}
+
+
+def _end_air_terms(j: int) -> dict[str, float]:
+    """Every term of end hub j's worst-case air to its ear, each band at the
+    limit that closes it, as a signed contribution (mm)."""
+    north = j == bank.COUNT - 1
+    upper, lower = bank.partial_stack_band(j)
+    terms = {
+        "ear standoff": rocker.NORTH_EAR_STANDOFF if north else rocker.SOUTH_EAR_STANDOFF,
+        "left bracket ear set": -rocker.NORTH_EAR_LOCATE_BAND,
+        "bank datum, front pedestal set": -bank.FRONT_STRAP_LOCATE_BAND,
+        "bank datum, MHA-DT-26 as miced": -bank.MIC_RESIDUAL,
+        "MHA-DT-12 stack to the end slot": -(upper if north else -lower),
+        "MHA-DT-12 face width, slot centre": -gear.FACE_WIDTH_TOLERANCE_MM / 2.0,
+        "MHA-DT-12 thickness, slot centre": -gear.OVERALL_THICKNESS_BAND[0] / 2.0,
+        "ITEM 10 ring face position": -rod.RING_FACE_BAND[0],
+        "ITEM 10 ring thickness, carry": -rod.RING_THICKNESS_BAND[0] / 2.0,
+        "ITEM 10 tine wall": -rod.TINE_BAND[0],
+        "ITEM 10 fork slot width, carry": -rod.FORK_SLOT_BAND[0] / 2.0,
+        "ITEM 9 strap position to the hub": -arm.STRAP_HUB_SYMMETRY / 2.0,
+        "ring play in its slot, nominal": -(
+            gear.OVERALL_THICKNESS - gear.FACE_WIDTH - rod.RING_THICKNESS
+        )
+        / 2.0,
+        "MHA-DT-12 thickness, slot play": -gear.OVERALL_THICKNESS_BAND[0] / 2.0,
+        "MHA-DT-12 face width, slot play": -gear.FACE_WIDTH_TOLERANCE_MM / 2.0,
+        "ITEM 10 ring thickness, play": rod.RING_THICKNESS_BAND[1] / 2.0,
+        "fork play on its strap, nominal": -(rod.FORK_SLOT_WIDTH - arm.ARM_THICKNESS) / 2.0,
+        "ITEM 10 fork slot width, play": -rod.FORK_SLOT_BAND[0] / 2.0,
+        "ITEM 9 arm thickness": arm.ARM_THICKNESS_BAND[1] / 2.0,
+        "half hub, nominal": -arm.HUB_LENGTH / 2.0,
+        "ITEM 9 hub length": -arm.HUB_LENGTH_BAND[0] / 2.0,
+    }
+    if not north:
+        # The right ear is set off the left one to the span, at its band.
+        terms["right ear span"] = -rocker.EAR_SPAN_BAND
+    return terms
+
+
+@pytest.mark.parametrize("j", (0, bank.COUNT - 1))
+def test_every_end_air_term_is_kitted_set_or_nominal_and_the_leaf_passes(j: int) -> None:
+    """MHA-CH-00's end-hub block exits on this: every term of the end air is
+    named and classified (an unclassified term fails), the named terms sum to
+    the air this module's own stack gives (a term added to the stack and not
+    named here fails), and with every kitted part at its worst limit and
+    every setting made at the far edge of its band the hub passes the leaf of
+    setting table row 1. So a failure after the kit is a setting made outside
+    its band, which the block makes again."""
+    terms = _end_air_terms(j)
+    unclassified = set(terms) - set(END_AIR_CLASS)
+    assert not unclassified, f"unclassified end-air terms: {sorted(unclassified)}"
+    side = 0 if j == 0 else 1
+    standoff = (rocker.SOUTH_EAR_STANDOFF, rocker.NORTH_EAR_STANDOFF)[side]
+    south, north = _follow_band(j)
+    toward_ear = -south if j == 0 else north
+    air = standoff - rocker.EAR_LOCATE_BAND[side] - toward_ear - arm.HUB_LENGTH_MAX / 2.0
+    assert sum(terms.values()) == pytest.approx(air, abs=1e-9)
+    # Every band of a kitted part or a setting closes the air, none opens it.
+    for name, value in terms.items():
+        if END_AIR_CLASS[name] != NOMINAL:
+            assert value <= 0.0, name
+    leaf = sheet.END_HUB_LEAF_MM
+    assert leaf == pytest.approx(0.009 * 25.4)
+    assert air >= rocker.END_CLEARANCE_MIN[side] >= leaf
+    # North, the tight end: .0109 from the bands, against the .009 leaf.
+    if side:
+        assert air == pytest.approx(0.2773, abs=1e-4)
 
 
 def test_adjacent_channel_springs_clear_at_the_catalogue_maximum_od() -> None:
