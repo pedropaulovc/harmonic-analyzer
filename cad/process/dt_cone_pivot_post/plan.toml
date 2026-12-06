@@ -385,7 +385,7 @@ ref = "deburring-set"  # owner audit 2026-11-29 (inside-corner seats): BREAK .00
 [[tools]]
 id = "magnet"
 name = "Small permanent magnet"
-ref = "magnet-pocket"
+ref = "magnet-small"
 
 [[setups]]
 machine_kind = "other"
@@ -787,7 +787,7 @@ cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over `<S1min − .0005>` (plug 2: `<S2min − .0005>`): another light pass and mike again. Under `<S1max − .003>` (plug 2: `<S2max − .003>`), or a chamfer leg over 6 divisions: part the plug off as Op 400 and throw it away; draw the bar out about .55 more. Plug 1: make it again from Op 360's facing on. Plug 2: face the end back past the parted stub, DRO Z0 on it, rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}} (no further: about .75 is out of the jaws); then Op 410 from its finish (the end is faced and Z0 set), the power feed stopped at Z-.5000 and the last .05 to the bar's shoulder by the handwheel. Either way, the sleeve then from a second bar, as in Op 470."
+instruction = "Over `<S1min − .0005>` (plug 2: `<S2min − .0005>`): another light pass and mike again. Under `<S1max − .003>` (plug 2: `<S2max − .003>`), or a chamfer leg over 6 divisions: part the plug off as Op 400 and throw it away; draw the bar out about .55 more, face the end back past the parted stub (about .05) and DRO Z0 on it. Plug 1: on from Op 370's roughing. Plug 2: rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}} (no further: about .75 is out of the jaws); then Op 410 from its finish, the power feed stopped at Z-.5000 and the last .05 to the bar's shoulder by the handwheel. Either way, the sleeve then from a second bar, as in Op 470."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -921,7 +921,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If a piece binds: break the socket's or bore's edge and the piece's end corner with the file, clean both, and Op 510 again. Still binding: mike the piece and read its hole again. A piece over the top of its window (the hole's smallest reading less .0005) is made again from a second bar, a parted piece having nothing left to grip: the sleeve as in Op 470; a plug by Ops 360–370, then Op 380 to its own socket's readings, parted as Op 400, its pip filed and its length miked and written as its P (Op 420); then Op 510 again."
+instruction = "If a piece binds: break the socket's or bore's edge and the piece's end corner with the file, clean both, and Op 510 again. Still binding: mike the piece and read its hole again. A piece over the top of its window (the hole's smallest reading less .0005) is made again from a second bar, a parted piece having nothing left to grip: the sleeve as in Op 470; a plug by Ops 360–370, then Op 380 to its own socket's readings, parted as Op 400, its pip filed and its length read with the calipers and written as its P (Op 420); then Op 510 again."
 
 [[setups.operations]]
 instruction = "Degrease the sleeve, both plugs, the cross-bore and both sockets with the cleaner-degreaser on a clean rag; let them dry; touch the bonded faces no more. Plug 1, socket 1 up: a thin ring of LOCTITE 638 round its side near the chamfered end; push it in chamfered end first with a quarter turn, slowly (the air gets out), onto the floor; hold it there a minute. At once read its end with the calipers' depth rod resting on the body's crown beside the plug, along the body. Wipe off what squeezed out."
