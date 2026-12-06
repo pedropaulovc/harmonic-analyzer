@@ -289,7 +289,7 @@ def test_the_bond_window_holds_note_4_at_every_reading(feature: str) -> None:
     # then stays in note 4's band.
     lo, hi = (v / IN for v in F[feature]["bond_clearance"])
     spread = P["bond_spread_max_in"]
-    assert spread == pytest.approx(hi - lo, abs=1e-6)
+    assert (hi - lo) - spread >= P["bond_window_min_in"] - 1e-9
     for small in (0.0, spread / 2, spread):
         hole_min, hole_max = 0.860, 0.860 + small
         window = (hole_max - hi, hole_min - lo)

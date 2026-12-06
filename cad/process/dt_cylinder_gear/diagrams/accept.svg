@@ -3,13 +3,13 @@
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">Setup 6, Op 370: tooth runout to the bore, a pin in the top space under the indicator</text>
   <rect class="fixture-table" x="10" y="410" width="740" height="20"/>
-  <rect class="fixture-plate" x="250" y="330" width="160" height="80"/>
-  <path class="fixture-support" d="M250 330L250 210L290 210L330 250L370 210L410 210L410 330Z"/>
+  <rect class="fixture-support" x="250" y="330" width="160" height="80"/>
+  <path class="fixture-vise" d="M250 330L250 210L290 210L330 250L370 210L410 210L410 330Z"/>
   <circle class="part-kept" cx="330" cy="228.85" r="101.44"/>
   <circle class="part-rest" cx="330" cy="228.85" r="76.8"/>
   <circle class="clamp" cx="330" cy="228.8" r="15.0"/>
-  <circle class="cutter" cx="330" cy="128.6" r="3.2"/>
-  <path class="cutter" d="M326 124.6L390 88.6L394 94.6Z"/>
+  <circle class="cutter" cx="330" cy="129.05" r="1.6"/>
+  <path class="cutter" d="M330 127.45L390 88.6L394 94.6Z"/>
   <line class="arrow" x1="190" y1="410" x2="190" y2="213.8"/>
   <line class="leader" x1="182" y1="213.8" x2="330" y2="213.8"/>
   <text class="label" x="20" y="300">the mandrel's top</text>

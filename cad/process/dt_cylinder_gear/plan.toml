@@ -956,7 +956,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Sharp-nose tool. Spindle stopped: touch it on the web face beyond the boss, DRO Z0. Finish the cam toward Ø{{process.cam_aim_in:.3dot}} along to Z0, then face out of the corner at Z0 across the crescent the boss left, the point just marking the web face beyond: the root R.004 MAX, the nose's. Spindle stopped: mike the cam. Then step 31 of the sheet (the gear off)."
+instruction = "Sharp-nose tool. Spindle stopped: touch it on the web face beyond the boss, DRO Z0. Finish the cam toward Ø{{process.cam_aim_in:.3dot}} along to Z0, then face out of the corner at Z0 across the crescent the boss left, the point just marking the web face beyond: the root R.004 MAX, the nose's. Spindle stopped: mike the cam; write it on the tally card as Dc. Then step 31 of the sheet (the gear off)."
 diagram = { file = "diagrams/camfinish.svg", alt = "To scale, the operator's half sectioned through the spindle's axis and the bore's: the cam fixture's body and stub, the gear's rim on the fixture, the cam standing out of the web face; the sharp-nose tool at the root corner, feeding along to the web face, then out." }
 settings = "dt-lathe-sharp-nose-c360-slow"
 feed = "carriage handwheel along, cross-slide handwheel out of the corner, light"
@@ -974,7 +974,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/phase.svg", alt = "The gear hanging on the setting mandrel in the V-blocks, the cam face toward you, a .013 pin in the notch level at the right; the height gauge reading the cam's top and bottom." }
+diagram = { file = "diagrams/phase.svg", alt = "The gear hanging on the setting mandrel in the V-blocks, the cam face toward you, a .013 pin in the notch level at the right; the height gauge reading the cam's top." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -990,7 +990,7 @@ speed_kind = "other"
 tool = "phase-pin"
 drilling = "none"
 sizing = "other"
-instruction = "Phase: gears 0 and 10 as Op 390 finishes each. Height gauge on the surface plate: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top and bottom: the axis (mandrel top less {{process.axis_below_mandrel_in:.4dot}}) less half their sum is the drop."
+instruction = "Phase: gears 0 and 10 as Op 390 finishes each. Height gauge on the surface plate, the scriber from above: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top: the drop is `<mandrel top − {{process.axis_below_mandrel_in:.4dot}} − cam top + Dc/2>` (the axis less the cam's centre)."
 inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (the sheet's steps 9–12) before the next."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.phase_drop_min_mm}}", "{{process.phase_drop_max_mm}}"] }]
 
