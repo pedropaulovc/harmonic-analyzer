@@ -19,8 +19,8 @@
   <rect class="clamp" x="598.0" y="136.0" width="24.0" height="82.0"/>
   <line class="datum" x1="186.0" y1="200.0" x2="250.0" y2="200.0"/>
   <text class="datum-label" x="14.0" y="204.0">Y0 the outer face</text>
-  <text class="label" x="14.0" y="240.0">boss Dia 1.63, full height</text>
-  <line class="leader" x1="134.0" y1="244.0" x2="242.0" y2="250.0"/>
+  <text class="label" x="14.0" y="240.0">boss Ø1.63, full height</text>
+  <line class="leader" x1="120.0" y1="244.0" x2="242.0" y2="250.0"/>
   <text class="label" x="694.0" y="240.0">lug, 1.10 deep</text>
   <line class="leader" x1="694.0" y1="244.0" x2="594.0" y2="248.0"/>
   <text class="label" x="370.0" y="324.0">inner face (toward you), 2.48 from the outer face</text>
