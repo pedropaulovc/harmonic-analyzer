@@ -277,7 +277,7 @@ status = "to_order"
 shank_dia_in = 1.0
 overall_length_in = 7.54
 runout_tir_in = 0.0001
-note = "To order (owner ruling 2026-12-06). Shank 1 in, hardened 54-56 HRC and precision ground; TIR .0001, concentricity under .0002 (maker); 7.54 in overall; standard ER-32 nut. Shars states no through-bore: it is coolant-through with an internal set screw. The rod regrips pass Ø.25 rod up to 6.5 in behind the collet, so confirm a through-bore of at least 7 mm (the back-up set screw out) before ordering. No ER-32 nut spanner is included or priced yet."
+note = "To order (owner ruling 2026-12-06). Shank 1 in, hardened 54-56 HRC and precision ground; TIR .0001, concentricity under .0002 (maker); 7.54 in overall; standard ER-32 nut. Shars states no through-bore: it is coolant-through with an internal set screw. The rod regrips pass Ø.25 rod up to 6.5 in behind the collet, so confirm a through-bore of at least 7 mm (the back-up set screw out) before ordering. Its nut spanner is not included: fixtures.er32-spanner-lms-6824."
 cite = [
   "Shars 202-1430, ER32 1\" ER Collet Chuck Tool Holder with Straight Shank, read live 2026-12-05 (https://www.shars.com/er32-1-er-collet-chuck-tool-holder-with-straight-shank-1-1-1): TIR 0.0001 in, concentricity under 0.0002 in, hardness 54-56 HRC, precision ground surfaces, 7.54 in overall, $108.85, in stock",
   "Owner (Pedro) 2026-12-06, relayed by Main: the ER32 straight-shank holder in the owned 4-jaw; travelers batch all the rod regrips into one lathe session; look for high quality shank and collets; AA/ultra-precision may be too much",
