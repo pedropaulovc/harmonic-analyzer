@@ -385,11 +385,11 @@ def test_the_top_views_label_the_pair_by_its_numbers(picture, at_fixed_jaw) -> N
     assert nearer == at_fixed_jaw
 
 
-def test_the_plate_is_faced_on_the_stacked_pairs_above_the_jaws() -> None:
-    """#3732, D58: Setup 2 faces the support plate alone on the 1 in pair
-    stacked on the 1/2 in pair, its top over the jaws, so the cutter runs off
-    both long edges; on the 1 in pair alone the jaws stood over its top and
-    left a proud strip along each. The stack's numbers against the shop's
+def test_the_plate_is_faced_on_the_1_1_2_pair_above_the_jaws() -> None:
+    """#3732, D58: Setup 2 faces the support plate alone on the 6 in set's
+    1-1/2 in pair (owner ruling Q-T4), its top over the jaws, so the cutter
+    runs off both long edges; on the 1 in pair alone the jaws stood over its
+    top and left a proud strip along each. The pair's numbers against the shop's
     vise and the floor are cam.py's (the refusals below)."""
     p = PLAN["parameters"]
     (facing,) = [
@@ -400,7 +400,7 @@ def test_the_plate_is_faced_on_the_stacked_pairs_above_the_jaws() -> None:
     # Each batch saws a new plate (Setup 1) and mills its width: it is faced
     # every batch too, or its strips come back.
     assert facing.startswith("Once per batch")
-    assert "the 1 in pair stacked on the 1/2 in pair, its top above the jaws" in facing
+    assert "the 1-1/2 in pair of the 6 in set, its top above the jaws" in facing
     assert "running off both long edges" in facing
     assert "{{process.support_plate_face_mm:in.3dot}}" in facing
     # The width op before leaves the vise empty (T19: nothing set up there
@@ -410,10 +410,10 @@ def test_the_plate_is_faced_on_the_stacked_pairs_above_the_jaws() -> None:
     width_op = ops[ops.index(facing) - 1]
     assert "the plate's width" in width_op and "parallels" not in width_op
     assert "set 2650 and start the spindle" in facing
-    assert "stop the spindle" in facing and "both pairs out" in facing
+    assert "stop the spindle" in facing and "the 1-1/2 in pair out" in facing
     jaw = SHOP["workholding"]["vise-pm-6"]["jaw_height_mm"]
-    assert jaw - p["facing_stack_mm"] >= SHOP["limits"]["vise_grip_min_mm"]
-    faced_top = p["facing_stack_mm"] + p["support_plate_thickness_mm"]
+    assert jaw - p["facing_riser_height_mm"] >= SHOP["limits"]["vise_grip_min_mm"]
+    faced_top = p["facing_riser_height_mm"] + p["support_plate_thickness_mm"]
     assert faced_top - p["support_plate_face_mm"] - jaw >= cam_nc.jaw_clearance_min_mm()
 
 
@@ -442,7 +442,7 @@ def test_the_plate_edge_is_milled_between_blocks_on_parallels() -> None:
     assert p["edge_parallel_high_mm"] == pytest.approx(9 / 16 * 25.4)
     assert p["edge_block_height_mm"] == pytest.approx(3 * 25.4)
     assert (
-        "the set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the"
+        "the 4 in set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the"
         " moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in"
         " across the jaws, 2 in along X)"
     ) in text
@@ -534,19 +534,13 @@ def test_the_thickness_gate_is_the_flats_tolerance_row() -> None:
         ),
         ({"edge_block_height_mm": 50.8}, "more than 1 in over the edge blocks"),
         ({"edge_block_along_mm": 38.1}, "more than 1 in past the edge blocks"),
-        # The plate faced alone on the 1 in pair stacked on the 1/2 in pair
-        # (#3732, D58): the stack is those two pairs, the jaws grip the plate
-        # the shop's 6 mm, and its faced top stands the 1.0 mm floor over them.
-        ({"facing_stack_mm": 25.4}, "process.facing_stack_mm"),
+        # The plate faced alone on the 6 in set's 1-1/2 in pair (#3732, D58,
+        # Q-T4): the riser is that pair, the jaws grip the plate the shop's
+        # 6 mm, and its faced top stands the 1.0 mm floor over them.
+        ({"facing_riser_height_mm": 39.6875}, "process.facing_riser_height_mm"),
         (
-            {
-                "parallel_height_mm": 27.0,
-                "facing_stack_mm": 39.7,
-                "support_plate_thickness_mm": 11.4,
-                "support_height_mm": 38.4,
-                "jaw_top_mm": 6.5453,
-            },
-            "grip the support plate on its stack less than the shop's minimum",
+            {"facing_riser_height_mm": 41.275},
+            "grip the support plate on its parallels less than the shop's minimum",
         ),
         ({"support_plate_face_mm": 5.0}, "faced top does not stand clear"),
         # The blanks' width gate: 1.992 leaves the outer frame 1.38 mm.

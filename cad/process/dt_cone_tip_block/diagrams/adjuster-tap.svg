@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 5 px/mm, as Setup 8's picture. The 1/4-28 plug tap (major .250 = 31.8 px; length and lead schematic) in the adjuster from N, its point adjuster_tap_reach_mm 16.51 below N, through S between the stacks; the T-handle wrench and the Fisher tap guide in the cutter colour; spindle off. -->
+  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 5 px/mm, as Setup 8's picture. The 1/4-28 plug tap (major .250 = 31.8 px; length and lead schematic) in the adjuster from N, its point adjuster_tap_reach_mm 16.51 below N, through S between the parallels; the T-handle wrench and the Fisher tap guide in the cutter colour; spindle off. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">Ops 570-590 (dt-cone-tip-block-09-adjuster-tap): tap the adjuster 1/4-28 by hand under the tap guide (5 px/mm)</text>
   <rect class="fixture-vise" x="284.91" y="406" width="225.09" height="14"/>
   <rect class="clamp" x="304.91" y="181.27" width="50" height="224.73"/>
   <rect class="clamp" x="440" y="181.27" width="50" height="224.73"/>
-  <rect class="fixture-support" x="354.91" y="279" width="15.88" height="127"/>
-  <rect class="fixture-support" x="424.12" y="279" width="15.88" height="127"/>
-  <rect class="fixture-support" x="354.91" y="215.5" width="15.88" height="63.5"/>
-  <rect class="fixture-support" x="424.12" y="215.5" width="15.88" height="63.5"/>
+  <rect class="fixture-support" x="354.91" y="215.5" width="15.88" height="190.5"/>
+  <rect class="fixture-support" x="424.12" y="215.5" width="15.88" height="190.5"/>
   <text class="label-on-clamp" x="329.91" y="396" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="465" y="396" text-anchor="middle">fixed</text>
   <rect class="part-kept" x="354.91" y="159.62" width="85.09" height="55.88"/>
@@ -28,7 +26,7 @@
   <circle class="leader-dot" cx="456.82" cy="83.62" r="2"/>
   <text class="label" x="530" y="190">1/4-28 plug tap, its point</text>
   <text class="label" x="530" y="206">{{process.adjuster_tap_reach_mm:in.3dot}} below N: the full thread</text>
-  <text class="label" x="530" y="222">through S, between the stacks</text>
+  <text class="label" x="530" y="222">through S, between the parallels</text>
   <line class="leader" x1="526" y1="222" x2="414.82" y2="225.5"/>
   <circle class="leader-dot" cx="414.82" cy="225.5" r="2"/>
   <text class="label" x="560" y="300">E (fixed jaw)</text>

@@ -24,7 +24,7 @@ east side to the width. Lying on the far face's bar face, jaws on W and E:
 dt-arbor-pedestal-02-depth faces the near end to the depth plus the stock left on the far face.
 Upright, a sawn end up: dt-arbor-pedestal-03-seat faces the foot seat, spots and drills the #15
 hold-down hole into the waste above the foot. Lying again, the near end up,
-the far face's stock on the stacks: dt-arbor-pedestal-04-step-bore mills the step down to the strap
+the far face's stock on the parallels: dt-arbor-pedestal-04-step-bore mills the step down to the strap
 (which opens the hold-down hole), then spots and drills (V) the arbor
 bore through the strap. Upright on the seat: dt-arbor-pedestal-05-top-apex faces the top end to the
 height, spots and drills #43 from the apex into the bore; dt-arbor-pedestal-06-apex-tap brings the
@@ -45,13 +45,13 @@ Work frames (G54), each set in its setup:
   (the far face's bar face).
 - dt-arbor-pedestal-03-seat: X0 the near end (the LEFT side), Y0 the fixed jaw (W), Z0 the faced
   seat.
-- dt-arbor-pedestal-04-step-bore: X0 the seat (the RIGHT end), Y0 the fixed jaw (W), Z0 the stacks'
+- dt-arbor-pedestal-04-step-bore: X0 the seat (the RIGHT end), Y0 the fixed jaw (W), Z0 the parallels'
   top (the far face's bar face).
 - dt-arbor-pedestal-05-top-apex/dt-arbor-pedestal-06-apex-tap: X0 the near end (the RIGHT side), Y0 the fixed jaw (W), Z0 the
   parallels' top (the seat).
 - dt-arbor-pedestal-07-pad: X0 the pad blank's LEFT side, Y0 the fixed jaw
   (the blank's end), Z0 the pad's faced top, the measured thickness above
-  the stacks' top.
+  the parallels' top.
 - dt-arbor-pedestal-08-outline: X0 the part's centre between W and E, Y0 the fixed jaw (the seat),
   Z0 the parallel's top (the near end).
 
@@ -141,12 +141,13 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745). In
+# parallels' length: Setups 5 and 8 stand on the 6 in set's 1-3/8 and 1-1/4
+# in pairs (shop-equipment fixtures.parallels-lms-1232). In
 # dt-arbor-pedestal-08-outline the strap stands over the moving jaw's body: its keep-out runs 4 in
 # out from the foot top, past the strap's end.
 JAW_DEPTH_MM = IN
 JAW_BODY_MM = 4 * IN
-PARALLEL_LENGTH_MM = 4 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # The outline's cutter centre may stray this far from its offset (the post's
 # 3 places and the arc's end-point rounding).
 OUTLINE_TOL_MM = 0.01
@@ -725,7 +726,7 @@ def context(
     hold_tip = -(foot_top + p["hold_drill_past_mm"] + _point(d15))
     _agree(plan, "hold_tip_depth_mm", -hold_tip)
     # Bore (dt-arbor-pedestal-04-step-bore): from the step's floor through the strap and the far face's
-    # stock, the V drill's full diameter past the stacks' top (into the gap
+    # stock, the V drill's full diameter past the parallels' top (into the gap
     # between them; fit audit F01: no reamer).
     bore_tip = -(p["bore_drill_past_mm"] + _point(dv))
     _agree(plan, "bore_tip_height_mm", bore_tip)
@@ -749,7 +750,7 @@ def context(
     _agree(plan, "tap_reach_max_mm", top - (g["crown_y"] - bore_r) - 1.0)
 
     # Vise grips: jaw height less the parallels (upright), the stacks
-    # (lying), the step's stacks and the foot's stack.
+    # (lying), the step's parallels and the foot's parallel.
     jaw = p["vise_jaw_height_mm"]
     upright_grip = jaw - p["parallel_height_mm"]
     lying_grip = jaw - p["riser_height_mm"]
@@ -863,7 +864,7 @@ def context(
     if reach > REACH_MAX_MM:
         raise ValueError(f"the crown's apex stands {reach:.3f} past the pad, over {REACH_MAX_MM:g}")
     # dt-arbor-pedestal-07-pad: a length of the bar lying across the jaws on
-    # its broad face on the stacks, gripped on its sawn ends, its middle
+    # its broad face on the parallels, gripped on its sawn ends, its middle
     # faced from the thickest bar down to Z0 (the pad's top), PAD_RIM_MM
     # short of each jaw; the shortest blank's face holds the longest pad and
     # a saw cut at each end.
@@ -943,9 +944,9 @@ def context(
     hold_xy = xy("seat", hold["at"])
     bore_xy = xy("step", [0.0, g["crown_y"], g["far"]])
     apex_xy = xy("top", apex["at"])
-    # The bore clears the step's stacks.
+    # The bore clears the step's parallels.
     if not (-width + t < bore_xy[1] - dv / 2 and bore_xy[1] + dv / 2 < -t):
-        raise ValueError(f"the bore at Y {bore_xy[1]} reaches a stack ({t} thick)")
+        raise ValueError(f"the bore at Y {bore_xy[1]} reaches a parallel ({t} thick)")
 
     em_tool = {
         "tool": "em-half",
@@ -1282,7 +1283,7 @@ def context(
         }
     }
 
-    # Keep-outs. Lying: the jaws beside the gripped span from the stacks' top
+    # Keep-outs. Lying: the jaws beside the gripped span from the riser's top
     # to the jaw top, across the jaw width. Upright: the jaws grip the sides
     # from the parallels' top to the jaw top. dt-arbor-pedestal-07-pad: the jaws on the
     # pad blank's ends, their tops over the thinnest pad's face (Z0).
@@ -1303,7 +1304,9 @@ def context(
             _box("fixed jaw", span, (y[1], y[1] + JAW_DEPTH_MM), z_top),
         ]
 
-    def stacks(x: tuple[float, float], y: tuple[float, float]) -> list[dict[str, Any]]:
+    def parallels(
+        x: tuple[float, float], y: tuple[float, float]
+    ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
         span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
         return [
@@ -1324,7 +1327,7 @@ def context(
         "outline": jaws(foot_grip, (-half, half), (-foot_top, 0.0), JAW_BODY_MM)
         + [
             _box(
-                "foot parallels",
+                "foot parallel",
                 (-PARALLEL_LENGTH_MM / 2, PARALLEL_LENGTH_MM / 2),
                 (-t, 0.0),
                 0.0,
@@ -1332,7 +1335,7 @@ def context(
         ],
         "pad": jaws(pad_grip - pad_min, (0.0, pad_w), (-pad_blank_min, 0.0)),
     }
-    bore_keep = keep["step"] + stacks((-upright_top, 0.0), (-width, 0.0))
+    bore_keep = keep["step"] + parallels((-upright_top, 0.0), (-width, 0.0))
     # In dt-arbor-pedestal-08-outline the foot stands to the far face: the outline's cutter
     # misses it. The pad, the widest bar centred to PAD_PLACE_MM and the
     # longest pad on the foot top, up to the strap's underside: the outline's

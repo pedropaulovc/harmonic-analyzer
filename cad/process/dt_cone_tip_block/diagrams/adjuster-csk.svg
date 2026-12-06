@@ -5,10 +5,8 @@
   <rect class="fixture-vise" x="284.91" y="406" width="225.09" height="14"/>
   <rect class="clamp" x="304.91" y="181.27" width="50" height="224.73"/>
   <rect class="clamp" x="440" y="181.27" width="50" height="224.73"/>
-  <rect class="fixture-support" x="354.91" y="279" width="15.88" height="127"/>
-  <rect class="fixture-support" x="424.12" y="279" width="15.88" height="127"/>
-  <rect class="fixture-support" x="354.91" y="215.5" width="15.88" height="63.5"/>
-  <rect class="fixture-support" x="424.12" y="215.5" width="15.88" height="63.5"/>
+  <rect class="fixture-support" x="354.91" y="215.5" width="15.88" height="190.5"/>
+  <rect class="fixture-support" x="424.12" y="215.5" width="15.88" height="190.5"/>
   <text class="label-on-clamp" x="329.91" y="396" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="465" y="396" text-anchor="middle">fixed</text>
   <rect class="part-kept" x="354.91" y="159.62" width="85.09" height="55.88"/>

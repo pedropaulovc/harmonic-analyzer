@@ -16,7 +16,7 @@
 # (dt-pinion-pivot-block-02-top-holds); Setups 4-5 upright on the 1/2 in parallels, gripped on B and the
 # top: skim E .100 to the east end (dt-pinion-pivot-block-03-east-end), turn over, face the west end to
 # the width (dt-pinion-pivot-block-04-width), which puts the hold-downs at their stations from the
-# finished ends; Setup 6 lying on the 1-1/2 in parallel stacks, gripped on
+# finished ends; Setup 6 lying on the 1-1/2 in parallels, gripped on
 # the two ends, the west end against the fixed jaw: face the front face to
 # the depth, spot both bores, drill the pivot bore C and ream it .2510, drill
 # the lift bore F, all through from one zero
@@ -40,7 +40,7 @@
 # exactly .100 off it.
 #
 # Zeroing: every X, Y and Z zero is the 3D probe (spindle off); its 1/8 in
-# ball sets Z0 on a 1/8 in parallel's or stack's top and on a sawn face's
+# ball sets Z0 on a 1/8 in parallel's top and on a sawn face's
 # high point. Setup 5's Z0 too, on the fixed-jaw 1/2 in parallel with the
 # jaws open: the jaw tops stand 1.27 above it, and the probe's 2.00 stylus
 # (owner 2026-12-01, #3906, gauges.touch-probe-3d) keeps its body .79 above
@@ -175,10 +175,11 @@ hold_feed_per_min_mm = 91.44
 bore_feed_per_min_mm = 76.2
 lift_feed_per_min_mm = 76.2
 ream_feed_per_min_mm = 82.55
-# Holding (shop workholding.vise-pm-6 and fixtures.parallels-lms-6745, 1/8
-# in thick): on edge a 1 in parallel against each jaw; upright a 1/2 in
-# parallel against each jaw; lying the 1 in and 1/2 in parallels stacked
-# against each jaw (1.5 in), so every faced face stands above the jaw tops.
+# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-6745 and
+# fixtures.parallels-lms-1232, both 1/8 in thick): on edge a 1 in parallel
+# against each jaw; upright a 1/2 in parallel against each jaw; lying the
+# 1232 set's 1-1/2 in pair, one against each jaw, so every faced face stands
+# above the jaw tops.
 parallel_height_mm = 25.4
 short_parallel_height_mm = 12.7
 riser_height_mm = 38.1
@@ -531,9 +532,9 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The 1 in and the 1/2 in parallels of the set stacked against each jaw (1.5 in; 1/8 in thick: the bores fall between them). The block lying on them, K down, gripped across its two finished ends: the west end W against the FIXED jaw, B at the LEFT. Centred on the jaws; tap it down onto both stacks while closing the vise. The lower {{process.lying_grip_mm:in.3dot}} of it is in the jaws."
-datum = "Program dt-pinion-pivot-block-05-front-bores. `G54`: X0 the bottom face B (the left), Y0 the fixed jaw's face (W), Z0 the stacks' top (K); +Y toward the fixed jaw. Bores at X {{cad.pivot_bore_y_from_min_mm:in.3f}} (pivot) and {{cad.lift_bore_y_from_min_mm:in.3f}} in (lift) from B, Y −{{cad.pivot_bore_x_from_min_mm:in.3f}} and −{{cad.lift_bore_x_from_min_mm:in.3f}} in from W."
-diagram = { file = "diagrams/front.svg", alt = "Plan, 6 px/mm, and across the jaws from the top face, 4 px/mm: the block lying on the 1 in + 1/2 in stacks, K down, gripped on its two ends, W at the fixed jaw, B at the left; the 1/2 in end mill, to scale, on its first level on a pass wholly over the block, entering at B and running +X, faces the front face to the depth. Each drill and the reamer is its own picture." }
+holding = "The 1-1/2 in parallels of the 6 in set, one against each jaw (1/8 in thick: the bores fall between them). The block lying on them, K down, gripped across its two finished ends: the west end W against the FIXED jaw, B at the LEFT. Centred on the jaws; tap it down onto both parallels while closing the vise. The lower {{process.lying_grip_mm:in.3dot}} of it is in the jaws."
+datum = "Program dt-pinion-pivot-block-05-front-bores. `G54`: X0 the bottom face B (the left), Y0 the fixed jaw's face (W), Z0 the parallels' top (K); +Y toward the fixed jaw. Bores at X {{cad.pivot_bore_y_from_min_mm:in.3f}} (pivot) and {{cad.lift_bore_y_from_min_mm:in.3f}} in (lift) from B, Y −{{cad.pivot_bore_x_from_min_mm:in.3f}} and −{{cad.lift_bore_x_from_min_mm:in.3f}} in from W."
+diagram = { file = "diagrams/front.svg", alt = "Plan, 6 px/mm, and across the jaws from the top face, 4 px/mm: the block lying on the 1-1/2 in parallels, K down, gripped on its two ends, W at the fixed jaw, B at the left; the 1/2 in end mill, to scale, on its first level on a pass wholly over the block, entering at B and running +X, faces the front face to the depth. Each drill and the reamer is its own picture." }
 envelope = { x_span_mm = ["{{cad.top_face_height_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_end_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.front_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.lift_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_end_width_mm}}", along_jaws_mm = "{{cad.top_face_height_mm}}", part_height_mm = "{{process.front_top_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height_mm}}"], clamp_mm = [0, "{{cad.top_face_height_mm}}"], section_mm = { y = "{{cad.east_end_width_mm}}", z = "{{process.front_top_max_mm}}" }, vise_left = "start" }
@@ -546,8 +547,8 @@ instruction = "`G54` X0 the bottom face B (left), Y0 the fixed jaw's face (W): 3
 instruction_detailed = "3D probe: the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the block's top, B toward +X, `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
-instruction = "`G54` Z0: the stacks' top (K), touched with the 3D probe on the fixed-jaw stack left of the block."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.3150 Y-.0900`: the ball left of the block, over the fixed jaw's stack, clear of the jaw; ball over the stack: `G10 L20 P1 Z0`. Probe out."
+instruction = "`G54` Z0: the parallels' top (K), touched with the 3D probe on the fixed-jaw parallel left of the block."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.3150 Y-.0900`: the ball left of the block, over the fixed jaw's parallel, clear of the jaw; ball over the parallel: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -556,7 +557,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-pinion-pivot-block-05-front-bores (`M6 T1`; 2450, display near 2485): face the front face down to Z {{cad.front_face_depth_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.front_top_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped: check the depth."
 settings = "em-half-carbide-1018-3439-face"
-inspection = "Depth {{cad.front_face_depth_min_in:.3dot}}–{{cad.front_face_depth_max_in:.3dot}} at the `M6 T2` stop: the calipers' depth rod from the front face to the fixed-jaw stack's top beside the block, at both ends."
+inspection = "Depth {{cad.front_face_depth_min_in:.3dot}}–{{cad.front_face_depth_max_in:.3dot}} at the `M6 T2` stop: the calipers' depth rod from the front face to the fixed-jaw parallel's top beside the block, at both ends."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.front_face_depth_band_mm}}" }]
 milling_cuts = [
   { name = "front face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.top_face_height_mm}}"] },
@@ -583,9 +584,9 @@ speed_kind = "spindle"
 tool = "drill-c"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T4`: C drill through the pivot bore in one feed, its full diameter {{process.drill_past_mm:in.3dot}} past K into the gap between the stacks; set 1000. It leaves .009 on the diameter for the reamer."
+instruction = "Same file, `M6 T4`: C drill through the pivot bore in one feed, its full diameter {{process.drill_past_mm:in.3dot}} past K into the gap between the parallels; set 1000. It leaves .009 on the diameter for the reamer."
 fluid = "drill"
-diagram = { file = "diagrams/front-drill-c.svg", alt = "Plan and section across the jaws: the C drill, to scale, through the pivot bore, its full diameter {{process.drill_past_mm:in.3dot}} past K into the gap between the stacks." }
+diagram = { file = "diagrams/front-drill-c.svg", alt = "Plan and section across the jaws: the C drill, to scale, through the pivot bore, its full diameter {{process.drill_past_mm:in.3dot}} past K into the gap between the parallels." }
 rpm = 1000
 feed = "{{process.bore_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.front_face_depth_mm}}"
@@ -601,7 +602,7 @@ drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.lift_bore_dia_band_mm}}" }
 instruction = "Same file, `M6 T5`: F drill through the lift bore in one feed, the same way, to size; set 1000."
 fluid = "drill"
-diagram = { file = "diagrams/front-drill-f.svg", alt = "Plan and section across the jaws: the F drill, to scale, through the lift bore to size, its full diameter {{process.drill_past_mm:in.3dot}} past K between the stacks; the pivot bore already drilled." }
+diagram = { file = "diagrams/front-drill-f.svg", alt = "Plan and section across the jaws: the F drill, to scale, through the lift bore to size, its full diameter {{process.drill_past_mm:in.3dot}} past K between the parallels; the pivot bore already drilled." }
 rpm = 1000
 feed = "{{process.lift_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.front_face_depth_mm}}"

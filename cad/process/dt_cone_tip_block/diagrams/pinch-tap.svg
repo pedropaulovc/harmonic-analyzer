@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you; the right end is SEAT): +Y right, +Z up, 5 px/mm. The block turned end over end on the same 1 in + 1/2 in stacks: W down, E up, N on the fixed jaw. The 4-40 plug tap (11.4 px; length and lead schematic) in the pinch hole from E, its point pinch_tap_reach_mm 11.43 below E, inside W's #30 (8.38 deep from W); the T-handle wrench and the Fisher tap guide in the cutter colour; spindle off. -->
+  <!-- Across the jaws from the right end (+X toward you; the right end is SEAT): +Y right, +Z up, 5 px/mm. The block turned end over end on the same 1-1/2 in parallels: W down, E up, N on the fixed jaw. The 4-40 plug tap (11.4 px; length and lead schematic) in the pinch hole from E, its point pinch_tap_reach_mm 11.43 below E, inside W's #30 (8.38 deep from W); the T-handle wrench and the Fisher tap guide in the cutter colour; spindle off. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">Setup 7 (dt-cone-tip-block-07-pinch-tap): tap the pinch hole 4-40 from E, W down (5 px/mm)</text>
   <rect class="fixture-vise" x="294.12" y="406" width="195.88" height="14"/>
   <rect class="clamp" x="314.12" y="181.27" width="50" height="224.73"/>
   <rect class="clamp" x="420" y="181.27" width="50" height="224.73"/>
-  <rect class="fixture-support" x="364.12" y="279" width="15.88" height="127"/>
-  <rect class="fixture-support" x="404.12" y="279" width="15.88" height="127"/>
-  <rect class="fixture-support" x="364.12" y="215.5" width="15.88" height="63.5"/>
-  <rect class="fixture-support" x="404.12" y="215.5" width="15.88" height="63.5"/>
+  <rect class="fixture-support" x="364.12" y="215.5" width="15.88" height="190.5"/>
+  <rect class="fixture-support" x="404.12" y="215.5" width="15.88" height="190.5"/>
   <text class="label-on-clamp" x="339.12" y="396" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="445" y="396" text-anchor="middle">fixed</text>
   <rect class="part-kept" x="364.12" y="130.41" width="55.88" height="85.09"/>

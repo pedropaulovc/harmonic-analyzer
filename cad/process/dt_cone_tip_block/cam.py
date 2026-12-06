@@ -7,7 +7,7 @@ checks the posted G-code against :func:`expectations`. The block's sizes come
 from the feature export (its height, width and depth bands; the 1/4-28
 adjuster with its countersinks; the #4-40 pinch tap and its #30 clearance; the
 #4-40 foot tap; the slit); the blank, the skims, levels, passes, spots, pecks,
-the stacks and the saw's arbor (the owned R8 stepped arbor's recorded sizes
+the parallels and the saw's arbor (the owned R8 stepped arbor's recorded sizes
 and the two bounds measured at its mounting) from ``plan.toml`` ``[parameters]``
 and ``milling_cuts``; the end mill's diameter, speed and feed from the shop
 (``shop/``), the hole and saw settings from the plan's authored operations.
@@ -39,13 +39,13 @@ marker lines, then the rest.
 
 Work frames (G54), each set in its setup:
 - dt-cone-tip-block-01-depth: X0 the strip's E-marked sawn face (left), Y0 the fixed jaw (the
-  bar edge toward the seat), Z0 the stacks' top (N).
+  bar edge toward the seat), Z0 the parallels' top (N).
 - dt-cone-tip-block-02-east: X0 the unmarked bar edge, the top to be (left; the seat edge to
   the right), Y0 the fixed jaw (N), Z0 E skimmed.
 - dt-cone-tip-block-03-top: X0 W (left), Y0 the fixed jaw (N), Z0 the top skimmed.
 - dt-cone-tip-block-04-seat/dt-cone-tip-block-05-foot-tap: X0 E (left), Y0 the fixed jaw (N), Z0 the parallels' top (the
   top).
-- dt-cone-tip-block-06-west: X0 the seat (left), Y0 the fixed jaw (N), Z0 the stacks' top (E).
+- dt-cone-tip-block-06-west: X0 the seat (left), Y0 the fixed jaw (N), Z0 the parallels' top (E).
 - dt-cone-tip-block-07-pinch-tap: X0 the seat (right, the block to -X), Y0 the fixed jaw (N); no Z0.
 - dt-cone-tip-block-08-adjuster/dt-cone-tip-block-09-adjuster-tap: X0 the seat (left) shifted by H - 1.500, Y0 the fixed jaw (E),
   Z0 the nominal depth below N (touched off on N, so the countersink is cut
@@ -159,9 +159,12 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' lengths: dt-cone-tip-block-11-slit's stacks the 4 in set's,
+# the lying and on-edge setups the 6 in set's 1-1/2 in pair (shop-equipment
+# fixtures.parallels-lms-6745 and fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 4 * IN
+LYING_PARALLEL_LENGTH_MM = 6 * IN
 # The saw's arbor (the owned R8 stepped arbor: its body above the saw, its
 # cap below) clears the block's top end by at least this at the slit's full
 # depth: the reach past the arbor is (the saw - the arbor) / 2 less this.
@@ -686,7 +689,7 @@ def context(
     foot_tip = length - foot_depth - _point(d43)
     _agree(plan, "foot_tip_height_mm", foot_tip)
     # The pinch hole: #43 through both halves from W, its full diameter
-    # drill_past_mm past E (into the air between the stacks); the #30 to the
+    # drill_past_mm past E (into the air between the parallels); the #30 to the
     # clearance's depth band's middle from W (full diameter).
     pinch_tip = -(p["drill_past_mm"] + _point(d43))
     _agree(plan, "pinch_tip_height_mm", pinch_tip)
@@ -706,8 +709,8 @@ def context(
     _agree(plan, "adjuster_tip_height_mm", adj_tip)
     # dt-cone-tip-block-08-adjuster is touched off on N at the nominal depth (so the countersink is
     # cut from N): the #3's full diameter still runs past S on the deepest
-    # block, and its point no further below the stacks' top on the thinnest
-    # than the stack check below allows (it is in the air between them).
+    # block, and its point no further below the parallels' top on the thinnest
+    # than the parallel check below allows (it is in the air between them).
     if -p["drill_past_mm"] > depth - f["south_face"]["depth"][1] - 0.5:
         raise ValueError(
             "process.drill_past_mm: the #3 stops short of S on the deepest block"
@@ -780,7 +783,7 @@ def context(
     if pinch_reach >= TAP_THREAD_LENGTH_MM["#4"]:
         raise ValueError("process.pinch_tap_reach_mm: past a #4 tap's thread length")
     # The adjuster tap through from N, its full thread past S at the deepest
-    # block, its point into the air between the stacks.
+    # block, its point into the air between the parallels.
     a_size, a_major, a_pitch = _thread(adj["thread"])
     adj_reach = p["adjuster_tap_reach_mm"]
     if adj_reach - PLUG_CHAMFER_THREADS[1] * a_pitch < f["south_face"]["depth"][1]:
@@ -792,8 +795,8 @@ def context(
             "process.adjuster_tap_reach_mm: past a 1/4 tap's thread length"
         )
 
-    # Holding: lying on the 1 in + 1/2 in stacks; the strip on edge for E's
-    # skim on the 5/8 in + 1/2 in stacks (about four fifths of its width in
+    # Holding: lying on the 1-1/2 in parallels; the strip on edge for E's
+    # skim on the 1-1/8 in parallels (about four fifths of its width in
     # the jaws, E 3-5 mm above them); upright on the 1/2 in pair.
     jaw_h, jaw_w = p["vise_jaw_height_mm"], p["vise_jaw_width_mm"]
     lying_grip = jaw_h - p["riser_height_mm"]
@@ -824,7 +827,7 @@ def context(
         "tap_wrench_reach_max_mm",
         math.floor((stack_max - TAP_GUIDE_OAL_MM) / 0.254 + 1e-9) * 0.254,
     )
-    # dt-cone-tip-block-09-adjuster-tap taps the 1/4-28 with the block lying on the 1.5 in stacks: its
+    # dt-cone-tip-block-09-adjuster-tap taps the 1/4-28 with the block lying on the 1-1/2 in parallels: its
     # own ceiling, the deepest block in place of the upright one.
     adj_stack = (
         machine["spindle_to_table_mm"][1]
@@ -1005,7 +1008,7 @@ def context(
     # The arbor goes in and comes out with the saw clamped on it, and only at
     # the machine top (the traveler sends Z there first, both times, X and Y
     # as they stand): its shank drops R8_SHANK_MM to come free. The room
-    # under the spindle nose there, over the block lying on its stacks,
+    # under the spindle nose there, over the block lying on its parallels,
     # covers the arbor's length, that drop and the tool-change clearance.
     top_room = (
         machine["spindle_to_table_mm"][1]
@@ -1451,8 +1454,8 @@ def context(
     }
 
     # Keep-outs (each program's frame): the jaws beside the gripped span, from
-    # the stacks' or parallels' top to the jaw tops, centred on the part along
-    # the jaws; the stacks under the part where a hole exits.
+    # the parallels' top to the jaw tops, centred on the part along the jaws;
+    # the parallels under the part where a hole exits.
     def jaws(
         across: float,
         along: tuple[float, float],
@@ -1467,12 +1470,15 @@ def context(
             _box("moving jaw", x, (-across - JAW_DEPTH_MM, -near), z_top),
         ]
 
-    def stacks(across: float, along: tuple[float, float]) -> list[dict]:
+    def parallels(across: float, along: tuple[float, float]) -> list[dict]:
         centre = (along[0] + along[1]) / 2
-        x = (centre - PARALLEL_LENGTH_MM / 2, centre + PARALLEL_LENGTH_MM / 2)
+        x = (
+            centre - LYING_PARALLEL_LENGTH_MM / 2,
+            centre + LYING_PARALLEL_LENGTH_MM / 2,
+        )
         return [
-            _box("fixed-jaw stack", x, (-t_par, 0.0), 0.0),
-            _box("moving-jaw stack", x, (-across, -across + t_par), 0.0),
+            _box("fixed-jaw parallel", x, (-t_par, 0.0), 0.0),
+            _box("moving-jaw parallel", x, (-across, -across + t_par), 0.0),
         ]
 
     keep = {
@@ -1491,18 +1497,20 @@ def context(
             raise ValueError(
                 f"{key}: the last level is under process.jaw_clear_min_mm over the jaw tops"
             )
-    west_keep = keep["west_face"] + stacks(depth, (0.0, length))
-    adj_keep = jaws(width, (0.0, length), lying_grip) + stacks(width, (0.0, length))
-    south_keep = jaws(width, (-length, 0.0), lying_grip) + stacks(width, (-length, 0.0))
+    west_keep = keep["west_face"] + parallels(depth, (0.0, length))
+    adj_keep = jaws(width, (0.0, length), lying_grip) + parallels(width, (0.0, length))
+    south_keep = jaws(width, (-length, 0.0), lying_grip) + parallels(
+        width, (-length, 0.0)
+    )
     # Every hole's exit, and each tap through it (its basic major), clears
-    # the stacks under the part.
+    # the parallels under the part.
     for what, xy, half, across in (
         ("the pinch hole's exit at E", pinch_xy, t_major / 2, depth),
         ("the adjuster's exit at S", adj_xy, a_major / 2, width),
     ):
         if not (-across + t_par + half < xy[1] < -t_par - half):
-            raise ValueError(f"{what} reaches a stack")
-    # The least gap each leaves a stack, the hole anywhere in its drawing
+            raise ValueError(f"{what} reaches a parallel")
+    # The least gap each leaves a parallel, the hole anywhere in its drawing
     # band and the block at its least size across the jaws: the Holding texts
     # of those two setups print it.
     for key, band, half, least in (
@@ -1511,7 +1519,7 @@ def context(
     ):
         gap = min(band[0], least - band[1]) - half - t_par
         if gap <= 0:
-            raise ValueError(f"process.{key}: the hole can reach a stack")
+            raise ValueError(f"process.{key}: the hole can reach a parallel")
         _agree(plan, key, gap)
     # dt-cone-tip-block-11-slit: the jaws inward of the overhang, the stacks inside them, the
     # spacer strip standing on the vise bed at the jaws' left end, and the

@@ -263,14 +263,16 @@ edge_block_along_mm = 50.8
 support_plate_sawn_max_mm = 103.124
 support_plate_thickness_mm = 12.7
 # Setup 2 faces the plate's top (support_plate_face_mm, .010) alone on the
-# set's 1 in pair stacked on its 1/2 in pair (facing_stack_mm), its top above
+# 1-1/2 in pair of the 6 in set (fixtures.parallels-lms-1232, 1/8 in thick;
+# facing_riser_height_mm), one against each jaw, its top above
 # the jaws, so the cutter runs off both long edges and leaves no proud strip
 # where the jaws grip it (#3732). cam.py checks the jaws grip it the shop's
 # minimum and its faced top stands the jaw-clearance floor over them.
 # Option C of the 2026-11-27 analysis: delegated ruling 2026-11-27 (Main),
-# no precedent (D44's fix on ch_channel_lever, which faces its plate on the
-# same stack, #3647); owner review #2144 (D58).
-facing_stack_mm = 38.1
+# no precedent (D44's fix on ch_channel_lever, which faces its plate at the
+# same 1.5 in, #3647); owner review #2144 (D58). Owner ruling Q-T4
+# (2026-12-05): the 6 in set's pair in place of the 1 in + 1/2 in stacks.
+facing_riser_height_mm = 38.1
 support_plate_face_mm = 0.254
 support_plate_width_mm = 100.33
 support_plate_width_min_mm = 100.076
@@ -696,7 +698,7 @@ uses = ["feelers", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Once per batch, the support plate first, alone: on one long edge on the vise bed between 1-2-3 blocks on the 1/2 and 9/16 in pairs (Ops 40–70), then flat on the 1 in pair stacked on the 1/2 in pair, gripped by the jaws (Op 80). Then two 1 in parallels on the vise bed, one against each jaw; the support plate on them, its LEFT edge to the left and its milled edge toward the moving jaw. A pair of blanks side by side across the jaws on the plate, each on its D face (F up), numbers to the left, the lower number against the fixed jaw. Hold a 1-2-3 block's 2 in face across the two left ends and the plate's left edge and push them flush; then set the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends (the calipers' depth rod) and close the vise on the blanks (the plate, narrower than the load, is not gripped), tapping them down onto the plate."
+holding = "Once per batch, the support plate first, alone: on one long edge on the vise bed between 1-2-3 blocks on the 1/2 and 9/16 in pairs (Ops 40–70), then flat on the 1-1/2 in pair of the 6 in set, gripped by the jaws (Op 80). Then two 1 in parallels on the vise bed, one against each jaw; the support plate on them, its LEFT edge to the left and its milled edge toward the moving jaw. A pair of blanks side by side across the jaws on the plate, each on its D face (F up), numbers to the left, the lower number against the fixed jaw. Hold a 1-2-3 block's 2 in face across the two left ends and the plate's left edge and push them flush; then set the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends (the calipers' depth rod) and close the vise on the blanks (the plate, narrower than the load, is not gripped), tapping them down onto the plate."
 datum = "The plate's edge and top: by hand jog, Z from the T1 tip touched on the plate over a .002 feeler leaf (Ops 50 and 80), no `G54`. Then program ch-connecting-rod-01-rough-2 (T1, T2). `G54`: X0 the blanks' left ends, Y0 the fixed jaw's face, Z0 the support plate's top (face D). +X toward the blanks' right ends, +Y toward the fixed jaw."
 diagram = { file = "diagrams/face_f.svg", alt = "From above: the two blanks F up across the jaws, the support plate hidden under them; the 1/2 in end mill, to scale, on its first pass, skimming fork 1 along −X; the ring zones and shank bands it then roughs, hatched. Section across the jaws at the fork: the blanks on the plate, the plate on a 1 in parallel at each jaw, the end mill on the fork's face. The 1-2-3 block that flushed the ends is taken away." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.floor_rough_2_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
@@ -713,7 +715,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm
 # parallels, the edge .39-.56 over the blocks (the edge_* parameters above).
 [[setups.operations]]
 instruction = "Once per batch, before the first load. Mill one long edge of the new support plate (this op and the next two): first stand it on edge on the vise bed between two 1-2-3 blocks a side on parallels."
-instruction_detailed = "The 1 in pair out of the vise. Calipers across the new support plate's width at its LEFT end: P. On the vise bed, the set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair. Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks; tap it and the blocks down while closing the vise on the blocks: they clamp the plate from about .5 to 3.5 in up, and once milled its top .39–.45 over the blocks' tops."
+instruction_detailed = "The 1 in pair out of the vise. Calipers across the new support plate's width at its LEFT end: P. On the vise bed, the 4 in set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair. Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks; tap it and the blocks down while closing the vise on the blocks: they clamp the plate from about .5 to 3.5 in up, and once milled its top .39–.45 over the blocks' tops."
 diagram = { file = "diagrams/plate-edge.svg", alt = "Section across the jaws from the LEFT end: the support plate on one long edge on the vise bed between two 1-2-3 blocks standing on end, the fixed jaw's blocks on the 1/2 in pair of parallels, the moving jaw's on the 9/16 in pair, one parallel under each long edge of a block; the jaws closed on the blocks and parallels, the blocks clamping the plate from about .5 to 3.5 in up; the milled edge 3.95 up, .39–.45 over the blocks' tops; T1, to scale, on the first pass, its centre over the plate's back face. From the front, the moving jaw drawn as an outline: the two front blocks end to end (4 in) on their parallel, centred on the 6 in plate, its ends 1 in past them; T1 crossing the plate from its RIGHT end to its LEFT." }
 
 [[setups.operations]]
@@ -728,8 +730,8 @@ inspection = "3.940–3.960, the calipers at both ends and the middle: under the
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.support_plate_width_min_mm}}", "{{process.support_plate_width_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Once per batch, before the Y pick-up: face the support plate's top on the 1 in pair stacked on the 1/2 in pair, its top above the jaws: the plate clamped alone, LEFT edge to the left, milled edge to the moving jaw. Spindle stopped, T1's tip on its top over a .002 feeler leaf: note Z; lift, pull the leaf, jog clear past the RIGHT end, set 2650 and start the spindle; at the noted Z less (.002 + {{process.support_plate_face_mm:in.3dot}}) face the top by hand jog in overlapping passes from that end, the cutter running off both long edges. Lift Z clear and stop the spindle; take the plate and both pairs out, then set the 1 in pair and the plate, faced side up, as in the Holding."
-diagram = { file = "diagrams/plate-face.svg", alt = "Section across the jaws from the LEFT end: the support plate flat on the 1 in pair stacked on the 1/2 in pair, one stack against each jaw, the jaws gripping the plate, its top about .23 above them; T1, to scale, on a facing pass along X." }
+instruction = "Once per batch, before the Y pick-up: face the support plate's top on the 1-1/2 in pair of the 6 in set, its top above the jaws: the plate clamped alone, LEFT edge to the left, milled edge to the moving jaw. Spindle stopped, T1's tip on its top over a .002 feeler leaf: note Z; lift, pull the leaf, jog clear past the RIGHT end, set 2650 and start the spindle; at the noted Z less (.002 + {{process.support_plate_face_mm:in.3dot}}) face the top by hand jog in overlapping passes from that end, the cutter running off both long edges. Lift Z clear and stop the spindle; take the plate and the 1-1/2 in pair out, then set the 1 in pair and the plate, faced side up, as in the Holding."
+diagram = { file = "diagrams/plate-face.svg", alt = "Section across the jaws from the LEFT end: the support plate flat on the 1-1/2 in pair of the 6 in set, one against each jaw, the jaws gripping the plate, its top about .23 above them; T1, to scale, on a facing pass along X." }
 
 [[setups.operations]]
 instruction = "First load only, before the blanks go in (the plate on the parallels, the vise open): `G54` Y0 the fixed jaw's face, 3D probe (Setups 3 and 4 touch the jaw again the same way)."
