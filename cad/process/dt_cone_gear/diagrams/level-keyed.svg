@@ -3,14 +3,14 @@
   <rect class="paper" x="0" y="0" width="800" height="470"/>
   <text class="title" x="20" y="22">Op 670: item 1's flat levelled by turning it in the jaws, the plunger seated (not to scale)</text>
   <text class="label" x="20.0" y="44.0">Looking −X from the tailstock: +Y right, Z up; the operator and the cutter to the left</text>
-  <circle class="fixture-plate" cx="400" cy="250" r="170.00"/>
+  <circle class="fixture-vise" cx="400" cy="250" r="170.00"/>
   <path class="clamp" d="M434.00 180.00L434.00 100.00L366.00 100.00L366.00 180.00Z"/>
   <path class="clamp" d="M322.38 255.56L253.10 295.56L287.10 354.44L356.38 314.44Z"/>
   <path class="clamp" d="M443.62 314.44L512.90 354.44L546.90 295.56L477.62 255.56Z"/>
   <path class="part-kept" d="M342.00 210.81 A70 70 0 1 1 342.00 289.19 Z"/>
   <line class="centre-line" x1="210" y1="250" x2="590" y2="250"/>
   <line class="centre-line" x1="400" y1="60" x2="400" y2="440"/>
-  <rect class="fixture-support" x="192.00" y="190.00" width="60" height="26"/>
+  <rect class="cutter" x="192.00" y="190.00" width="60" height="26"/>
   <line class="cutter" x1="252.00" y1="203.00" x2="342.00" y2="230.00"/>
   <line class="arrow" x1="222.00" y1="230.00" x2="222.00" y2="290.00"/>
   <text class="label" x="214.0" y="264.0" text-anchor="end">.250 down by Z</text>
