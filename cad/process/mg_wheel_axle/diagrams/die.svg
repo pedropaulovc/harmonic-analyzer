@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2, Op 130. Side elevation from the operator's side, to scale at 250 px/in: the axle's tip end .50 out of the collet's nose (125 px) in the 5 mm collet, the thread blank Ø.108 back to the shoulder .352 from the tip, the dome filed. The #4-40 round die 13/16 across (203 px) and 1/4 thick (62.5 px) mid-run, threaded from the tip to its chuck-side face; the die stock schematic around it, its handles broken short; all in the tool colour. The tailstock quill's face (schematic, broken short) behind the die stock. Spindle stopped. -->
+  <!-- Setup 2, Op 120. Side elevation from the operator's side, to scale at 250 px/in: the axle's tip end .50 out of the collet's nose (125 px) in the 5 mm collet, the thread blank Ø.108 back to the shoulder .352 from the tip, the dome filed. The #4-40 round die 13/16 across (203 px) and 1/4 thick (62.5 px) mid-run, threaded from the tip to its chuck-side face; the die stock schematic around it, its handles broken short; all in the tool colour. The tailstock quill's face (schematic, broken short) behind the die stock. Spindle stopped. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 130: the #4-40 die run on by hand, squared by the quill (to scale, 250 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 120: the #4-40 die run on by hand, squared by the quill (to scale, 250 px/in)</text>
   <rect class="fixture-vise" x="196.0" y="114.6" width="60" height="170.8"/>
   <polygon class="clamp" points="300.0,176.6 300.0,162.6 290.0,148.6 190.0,160.6 190.0,176.6"/>
   <polygon class="clamp" points="300.0,223.4 300.0,237.4 290.0,251.4 190.0,239.4 190.0,223.4"/>

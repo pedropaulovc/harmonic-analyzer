@@ -27,7 +27,8 @@
   <line class="leader" x1="170" y1="64" x2="200" y2="135.2"/>
   <circle class="leader-dot" cx="200" cy="135.2" r="2"/>
   <path class="datum" d="M373.5 163.9L380.5 163.9L380.5 170.4Z"/>
-  <text class="datum-label" x="350" y="151.4">Z0</text>
+  <text class="datum-label" x="340" y="100">Z0</text>
+  <line class="leader" x1="356" y1="104" x2="376" y2="162"/>
   <text class="label" x="430" y="120">stub: waste</text>
   <line class="leader" x1="440" y1="124" x2="500" y2="145.2"/>
   <circle class="leader-dot" cx="500" cy="145.2" r="2"/>

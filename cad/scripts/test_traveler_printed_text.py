@@ -127,7 +127,7 @@ NAMED_TOOLS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = tuple(
         (r"\bdie stock\b", re.I, {"die-stock-13-16"}),
         (r"\b48 in (?:steel )?rule\b", re.I, {"steel-rule-48"}),
         (r"\bgauge blocks?\b", re.I, {"gauge-blocks-mitutoyo"}),
-        (r"\bradius gauges?\b", re.I, {"radius-gauges"}),
+        (r"\bradius gauges?\b", re.I, {"radius-gauges", "radius-gages-starrett-167-060-080"}),
         (r"\btelescoping gauge", re.I, {"telescoping-gauges-starrett-s579gz"}),
         (r"\b(?:lever|test) indicator\b", re.I, {"dti"}),
         (r"\bsteel wool\b", re.I, {"steel-wool-0"}),
