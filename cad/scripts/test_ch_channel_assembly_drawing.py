@@ -99,6 +99,8 @@ def test_every_cross_sheet_step_pointer_lands_on_the_step_it_names() -> None:
         f"{fitup_number} STEP "
         f"{dt_drive_train_steps.step_number(steps.CYLINDER_STACK_KEY)}"
     )
+    rig_seats = dt_drive_train_steps.step_number(steps.RIG_SEATS_KEY)
+    located_ref = dt_drive_train_steps.step_ref(steps.BANK_LOCATED_KEY)
     sheets = {
         channel_number: _sequence_steps(drawing.FITUP_STEPS),
         fitup_number: _sequence_steps(
@@ -127,8 +129,10 @@ def test_every_cross_sheet_step_pointer_lands_on_the_step_it_names() -> None:
         (channel_number, f"{north_ref}B"): "SET THE EAR INNER FACE TO ITS Y",
         (channel_number, f"{north_ref}E"): f"SCREW THE {bracket} DOWN",
         (channel_number, f"{north_ref}F"): "RECHECK Y",
-        # ... and the bank's datum by its front pedestal's own set.
-        (channel_number, f"{stack_ref}T"): "SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y",
+        # The bank rebuild takes the rig off its step-20D screws and the
+        # arbor out of its step-9N set screws.
+        (channel_number, f"{fitup_number} STEP {rig_seats}D"): "FIT 4X MHA-DT-VN-57",
+        (channel_number, f"{located_ref}N"): "RUN THE FRONT MHA-SH-VN-54 IN TIGHT",
         # ... and that drive-train step names the pinning step it relies on.
         (fitup_number, steps.RODS_PINNED_REF): "ROD FORK",
         # The support is screwed down before the north bracket is set on it.
@@ -226,6 +230,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     returns = {
         "rod-pin-return": "parts-kitted",
         "hub-return": "bare-shaft-through-ears",
+        "rebuild-return": "north-bracket-held",
         "bar-pin-return": "bars-straight",
         "bar-straightened-return": "bars-straight",
         "strap-set-return": "straps-shake-in-forks",
@@ -236,7 +241,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         assert re.search(rf"RETURN TO STEP {steps.step_number(target)}\b", body), key
         # The return is the whole step: nothing but its block prefix before it.
         assert re.fullmatch(
-            r"(NO PASS: |PIN PUSHED OUT: )?RETURN TO STEP .*",
+            r"(NO PASS: |PIN PUSHED OUT: |SECOND NO PASS: )?RETURN TO STEP .*",
             body,
         ), key
     for key in steps.SEQUENCE:
@@ -244,7 +249,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     # Each remedy block is consecutive, in order, right after its check.
     for check, block in (
         ("rod-arms-swing", steps.ROD_PIN_REMEDY),
-        ("end-hubs-clear", steps.END_HUB_REMEDY),
+        ("end-hubs-clear", steps.END_HUB_REMEDY + steps.BANK_REBUILD),
         ("bars-straight", ("bar-straightened", "bar-straightened-return")),
         ("bars-swing", steps.BAR_PIN_REMEDY),
         ("straps-shake-in-forks", steps.STRAP_SHAKE_REMEDY),
@@ -252,18 +257,25 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         first = steps.SEQUENCE.index(check) + 1
         assert steps.SEQUENCE[first : first + len(block)] == block, check
     # The hub block runs in the order it is used; every step after its
-    # condition carries its prefix, so none reads as part of the main flow.
-    # Its exit is the kit (R2027x warm-up machinist review, 2 of 3: the loops
-    # had no exit; delegated ruling 2026-12-06 (Main), no precedent, #2144):
-    # with every charged part checked within its limits before it is fitted,
-    # a failure is a setting made outside its band, and the block makes each
-    # setting again (test_channel_axial_budget.
-    # test_every_end_air_term_is_kitted_set_or_nominal_and_the_leaf_passes).
+    # conditions carries its prefix, so none reads as part of the main flow.
+    # A first failure re-makes the bracket settings, which every term but the
+    # bank's datum answers to (test_channel_axial_budget.
+    # test_every_end_air_term_is_kitted_set_or_nominal_and_the_leaf_passes);
+    # a failure after that pass goes to the bank rebuild, its terminal exit
+    # (owner question timed out 2026-12-06; owner may reverse; #2144).
     block = steps.END_HUB_REMEDY
-    assert _step_body(block[0]).startswith("IF THE LEAF DID NOT PASS: ")
-    for key in block[1:]:
+    n = steps.step_number
+    assert _step_body(block[0]) == (
+        f"IF THE LEAF DID NOT PASS AFTER STEPS {n(block[1])}-{n(block[-1])} HAVE "
+        f"RUN, GO TO STEP {n(steps.BANK_REBUILD[0])}."
+    )
+    assert _step_body(block[1]).startswith("IF THE LEAF DID NOT PASS: ")
+    for key in block[2:]:
         assert _step_body(key).startswith("NO PASS: "), key
     assert block[-1] == "hub-return"
+    for key in steps.BANK_REBUILD:
+        assert _step_body(key).startswith("SECOND NO PASS: "), key
+    assert steps.BANK_REBUILD[-1] == "rebuild-return"
     # The left bracket is reset by MHA-DT-00's own set, screw and recheck
     # sub-steps, never its drill-and-tap: the same bracket on its own tap.
     for key, sub in (
@@ -272,15 +284,13 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         ("hub-bracket-rechecked", "F"),
     ):
         assert _step_body(key).endswith(f"{steps.NORTH_BRACKET_SET_REF}{sub}."), key
-    # The bank's datum is reset by the front pedestal's own set, then both
-    # pedestals clamped again by their own steps.
-    assert _step_body("hub-bank-datum-reset").endswith(
-        f"{steps.CYLINDER_STACK_REF}{steps.FRONT_PEDESTAL_Y_LETTER}."
-    )
-    assert _step_body("hub-pedestals-clamped").endswith(
-        f"PER {steps.PEDESTALS_CLAMPED_REFS}."
-    )
-    assert "REPLACE" not in " ".join(_step_body(key) for key in block)
+    # Codjiflo r5 on #4166: the block never touches the bank, whose front
+    # MHA-DT-02 inner face MHA-DT-26 and gear 0 cover by now.
+    pedestal = _config.parts("dt-arbor-pedestal")["number"]
+    hub_block = " ".join(_step_body(key) for key in block)
+    assert pedestal not in hub_block
+    assert steps.CYLINDER_STACK_REF not in hub_block
+    assert "REPLACE" not in hub_block
     # The kit opens the package, at the bench, before anything is pinned: the
     # features whose bands the end air charges, each against its drawing, and
     # an exchanged part checked the same way while it is still loose.
@@ -453,20 +463,61 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
             f"{action} PER {steps.NORTH_BRACKET_SET_REF}{letter}."
         ), key
     dt_steps = _sequence_steps(
-        "\n".join((drive_train.CONE_CRANK_STEPS, drive_train.BANK_STEPS))
+        "\n".join(
+            (
+                drive_train.CONE_CRANK_STEPS,
+                drive_train.BANK_STEPS,
+                drive_train.rig_steps(pivot_blocks=2, cams=2, slotted=4),
+            )
+        )
     )
     assert "SET THE EAR INNER FACE" in dt_steps[f"{number}B"]
     assert "SCREW THE MHA-CH-08 DOWN" in dt_steps[f"{number}E"]
     assert "RECHECK" in dt_steps[f"{number}F"]
+    # The bank rebuild (terminal exit) walked on MHA-DT-00's own labels: the
+    # cone set comes off what 23K-23S ran in, the rig off its 20D screws,
+    # MHA-DT-00 8-9Q rebuild the bank (W miced again at 8S, the front
+    # MHA-DT-02 set to it at 8T), the rig goes back by 20C-20K and the cone
+    # set by 23K-23S; each range ends on its step's last sub-step.
+    dt_labels = list(dt_steps)
     stack = dt_drive_train_steps.step_number(steps.CYLINDER_STACK_KEY)
     located = dt_drive_train_steps.step_number(steps.BANK_LOCATED_KEY)
-    assert "SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y" in (
-        dt_steps[f"{stack}{steps.FRONT_PEDESTAL_Y_LETTER}"]
+    cone = dt_drive_train_steps.step_number(steps.CONE_SET_KEY)
+    rig = dt_drive_train_steps.step_number(steps.RIG_SEATS_KEY)
+    fitup = dt_drive_train_steps.DRAWING_NUMBER
+
+    def last_of(label: int) -> str:
+        return [head for head in dt_labels if re.fullmatch(rf"{label}[A-Z]?", head)][-1]
+
+    assert dt_steps[f"{stack}S"].startswith("MIC MHA-DT-26: ITS THICKNESS IS W")
+    assert dt_steps[f"{stack}T"].startswith("SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y")
+    assert last_of(located) == f"{located}{steps.BANK_LAST_LETTER}"
+    assert dt_steps[f"{rig}{steps.RIG_SCREWS_LETTER}"].startswith(
+        "FIT 4X MHA-DT-VN-57 AND 1X MHA-SH-VN-52"
     )
-    assert dt_steps[f"{stack}{steps.FRONT_PEDESTAL_CLAMP_LETTER}"].startswith(
-        "CLAMP THE FRONT MHA-DT-02"
+    first, last = steps.RIG_REFIT_LETTERS
+    assert dt_steps[f"{rig}{first}"].startswith("REFIT THE RIG AND MHA-DT-24")
+    assert last_of(rig) == f"{rig}{last}"
+    first, last = steps.CONE_SET_REFIT_LETTERS
+    assert dt_steps[f"{cone}{first}"].startswith("RUN OILED MHA-DT-VN-52 THRU MHA-DT-20")
+    assert last_of(cone) == f"{cone}{last}"
+    cone_screws = " ".join(
+        dt_steps[head]
+        for head in dt_labels[dt_labels.index(f"{cone}{first}") :]
+        if re.fullmatch(rf"{cone}[A-Z]", head)
     )
-    assert "CLAMP" in dt_steps[f"{located}{steps.BACK_PEDESTAL_CLAMP_LETTER}"]
+    unscrewed = _step_body("rebuild-cone-set-unscrewed")
+    for screw in ("MHA-DT-VN-51", "MHA-SH-VN-52 SWING STOP", "MHA-DT-VN-52"):
+        assert screw in cone_screws and screw in unscrewed, screw
+    assert _step_body("rebuild-bank-rebuilt") == (
+        f"SECOND NO PASS: RUN {fitup} STEPS {stack} TO {located}{steps.BANK_LAST_LETTER} AGAIN."
+    )
+    assert _step_body("rebuild-rig-refitted").endswith(
+        f"PER {fitup} STEPS {rig}{steps.RIG_REFIT_LETTERS[0]}-{rig}{steps.RIG_REFIT_LETTERS[1]}."
+    )
+    assert _step_body("rebuild-cone-set-refitted") == (
+        f"SECOND NO PASS: REFIT THE CONE SET PER {fitup} STEPS {cone}{first}-{cone}{last}."
+    )
     drawn = f"DRAW {shaft} BACK AS AT STEP {steps.step_number('shaft-drawn-back')}."
     assert _step_body("hub-shaft-drawn-back").endswith(drawn)
     assert _step_body("hub-clamp-eased").endswith(
@@ -559,7 +610,7 @@ def test_each_step_column_fits_its_field() -> None:
     assert all(h == "ROCKER BANK FIT-UP (CONT.)" for h in headings[1:lever])
     assert all(h == "LEVER BANK FIT-UP (CONT.)" for h in headings[lever + 1 :])
     # Round 1 review: no near-empty step column beside an empty half sheet
-    # (every column is full height or beside a view; sheet 6's right half
+    # (every column is full height or beside a view; sheet 7's right half
     # holds view G and the setting table, not steps).
     for column, block in drawing.FITUP_NOTES:
         assert len(block.splitlines()) > column.capacity // 2, column
@@ -610,6 +661,7 @@ def test_the_package_sheets_and_settings_contract() -> None:
         "EXPLODED VIEW + BOM",
         "ROCKER BANK FIT-UP",
         "ROCKER BANK FIT-UP (CONT.)",
+        "ROCKER BANK FIT-UP (CONT. 2)",
         "LEVER BANK FIT-UP",
         "LEVER BANK FIT-UP (CONT.)",
     )
@@ -1508,7 +1560,7 @@ def test_the_feeler_acceptances_are_setting_table_rows_their_steps_cite() -> Non
     ]
     for key in keys:
         assert drawing.notes.setting_row(key) in _step_body(key)
-        assert "SHEET 6" in drawing.notes.setting_row(key)
+        assert "SHEET 7" in drawing.notes.setting_row(key)
     assert _setting_table_row("rear-keeper-to-stack")[2:] == (
         "LEFT LUG TO LAST HUB",
         "-",
@@ -1526,7 +1578,7 @@ def test_the_feeler_acceptances_are_setting_table_rows_their_steps_cite() -> Non
     )
     body = _step_body("lever-bank-slides")
     assert f"{leaf_in:.3f}".removeprefix("0") not in body
-    assert drawing.SETTING_TABLE_SHEET == drawing.SHEET_NAMES[5]
+    assert drawing.SETTING_TABLE_SHEET == drawing.SHEET_NAMES[6]
 
 
 # The LUG CENTRE block on farm run 20261125T172832344Z's sheet 5 (two rows,

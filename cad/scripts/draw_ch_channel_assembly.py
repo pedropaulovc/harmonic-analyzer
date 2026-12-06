@@ -108,6 +108,7 @@ import ch_channel_assembly_spec as asm
 from fr_top_frame_spec import BORE_DIA as SOCKET_BORE_DIA
 import ch_channel_explode_spec as explode
 import ch_channel_assembly_steps as steps
+import dt_drive_train_steps
 from ch_channel_lever_spec import LEVER_SPRING_X
 from ch_fulcrum_keeper_spec import (
     CROWN_TOP_Y as KEEPER_CROWN_TOP_Y,
@@ -163,6 +164,7 @@ SHEET_NAMES = (
     "EXPLODED VIEW + BOM",
     "ROCKER BANK FIT-UP",
     "ROCKER BANK FIT-UP (CONT.)",
+    "ROCKER BANK FIT-UP (CONT. 2)",
     "LEVER BANK FIT-UP",
     "LEVER BANK FIT-UP (CONT.)",
 )
@@ -646,7 +648,7 @@ KEEPER_PLAN = BankView(
     label_xy=(0.020, 0.090),
 )
 
-# --- sheet 6: view G and the rest of the lever-bank steps --------------------
+# --- sheet 7: view G and the rest of the lever-bank steps --------------------
 # The front view of the spring hook-up: the fulcrum shaft, a lever, its
 # spring and anchor, the 20 channels in line behind the nearest. The
 # summing plate the anchor threads into belongs to MHA-HA-00, not this
@@ -936,14 +938,14 @@ class StepColumn:
 _RIGHT_FOOT = _TEMPLATE.title_block_top_m + STEPS_FOOT_CLEARANCE
 _BORDER_FOOT = BORDER + STEPS_FOOT_CLEARANCE
 # Sheet 3: right of view D. Sheet 4: the full-height left column, then under
-# detail A's caption. Sheet 5: right of views E and F. Sheet 6: the
-# full-height left column, then the setting table under view G's label on
-# the right (round 1 review: balanced sheets, no lone step in an empty half).
-# Each right column runs down to the title block. With every remedy one
-# action a step (rule 22) and the strap check back in its own bank, the
-# rocker bank needs the short column under detail A as well; a check and its
-# remedy block print in one column (ROCKER_BLOCKS), so the end-hub check and
-# its block print together in sheet 4's full-height column, beside detail A.
+# detail A's caption. Sheet 5: steps only, two columns (the end-hub block's
+# bank rebuild, owner question timed out 2026-12-06, outgrew sheets 3-4).
+# Sheet 6: right of views E and F. Sheet 7: the full-height left column,
+# then the setting table under view G's label on the right (round 1 review:
+# balanced sheets, no lone step in an empty half). Each right column runs
+# down to the title block. With every remedy one action a step (rule 22) and
+# the strap check back in its own bank, a check and its remedy block print
+# in one column (ROCKER_BLOCKS).
 _HOOKUP_LABEL_FOOT = (
     HOOKUP_BOTTOM_Y - 0.004 - len(HOOKUP.label_text.splitlines()) * NOTE_LINE_PITCH
 )
@@ -960,6 +962,8 @@ ROCKER_COLUMNS = (
         (STEPS_RIGHT_X, _DETAIL_LABEL_FOOT - NOTE_LINE_PITCH),
         _RIGHT_FOOT,
     ),
+    StepColumn(SHEET_NAMES[4], (STEPS_LEFT_X, STEPS_TOP_Y), _BORDER_FOOT),
+    StepColumn(SHEET_NAMES[4], (STEPS_RIGHT_X, STEPS_TOP_Y), _RIGHT_FOOT),
 )
 # Each check with the remedy block that follows it prints in one column.
 ROCKER_BLOCKS = (
@@ -1031,7 +1035,7 @@ def flow_steps(
     return tuple(blocks)
 
 
-# --- sheet 6: the setting table ------------------------------------------------
+# --- sheet 7: the setting table ------------------------------------------------
 # ch_channel_assembly_sheet owns the rows' values; the drawing numbers each
 # row's part from its BOM and places the table under view G's label, right of
 # the full-height step column.
@@ -1071,9 +1075,9 @@ if _planned[1] < _TEMPLATE.title_block_top_m + 0.003:
 # levers at the keepers' fit-up: the lever steps run on under the setting
 # table, down to the title block.
 LEVER_COLUMNS = (
-    StepColumn(SHEET_NAMES[4], (STEPS_RIGHT_X, STEPS_TOP_Y), _RIGHT_FOOT),
-    StepColumn(SHEET_NAMES[5], (STEPS_LEFT_X, STEPS_TOP_Y), _BORDER_FOOT),
-    StepColumn(SHEET_NAMES[5], (STEPS_RIGHT_X, _planned[1] - 0.006), _RIGHT_FOOT),
+    StepColumn(SHEET_NAMES[5], (STEPS_RIGHT_X, STEPS_TOP_Y), _RIGHT_FOOT),
+    StepColumn(SHEET_NAMES[6], (STEPS_LEFT_X, STEPS_TOP_Y), _BORDER_FOOT),
+    StepColumn(SHEET_NAMES[6], (STEPS_RIGHT_X, _planned[1] - 0.006), _RIGHT_FOOT),
 )
 
 
@@ -1083,7 +1087,22 @@ def _fitup_text() -> dict[str, str]:
     support = _config.parts("fr-rocker-arm-support")["number"]
     top_frame = _config.parts("fr-top-frame")["number"]
     pedestal = _config.parts("dt-arbor-pedestal")["number"]
+    pedestal_screw = _config.parts("dt-vn-pedestal-hold-down-screw")["number"]
     shaft, fulcrum_shaft = item("ch-pivot-shaft"), item("ch-fulcrum-shaft")
+    # The bank rebuild's drive-train parts and MHA-DT-00 sub-steps.
+    base = _config.parts("fr-harmonic-base")["number"]
+    arbor = _config.parts("dt-cylinder-gear-shaft")["number"]
+    spring = _config.parts("dt-pinion-spring")["number"]
+    cone_lock = _config.parts("dt-vn-cone-lock-knob")["number"]
+    cone_pivot = _config.parts("dt-vn-cone-pivot-screw")["number"]
+    swing_stop = _config.parts("sh-vn-fillister-screw-90280a108")["number"]
+    dt_number = dt_drive_train_steps.DRAWING_NUMBER
+    rig_n = dt_drive_train_steps.step_number(steps.RIG_SEATS_KEY)
+    cone_n = dt_drive_train_steps.step_number(steps.CONE_SET_KEY)
+    cone_set_range = (
+        f"{dt_number} STEPS {cone_n}{steps.CONE_SET_REFIT_LETTERS[0]}-"
+        f"{cone_n}{steps.CONE_SET_REFIT_LETTERS[1]}"
+    )
     bracket, pivot_set_screw = item(explode.BRACKET), item(explode.BRACKET_SET_SCREW)
     hold_down, keeper = item(explode.BRACKET_HOLD_DOWN), item(explode.KEEPER)
     foot_screw = item(explode.KEEPER_FOOT_SCREW)
@@ -1205,18 +1224,22 @@ def _fitup_text() -> dict[str, str]:
             f"{n('end-arms-pushed-to-ears')}, AND ITS {bracket} EAR ({detail})."
         ),
         # One remedy block (rule 22: one action a step) back to the bare
-        # shaft; it opens with its condition and every later step carries its
+        # shaft; it opens with its conditions and every later step carries its
         # prefix, so none reads as main flow. Drawn out of the hubs, the shaft
         # lets the arms drop and hang on their rods by themselves. With every
-        # kitted part within its limits a failure is a setting made outside its
-        # band (steps.END_HUB_REMEDY; test_channel_axial_budget), so the block
-        # makes each setting again in turn: the left bracket, set and screwed
+        # kitted part within its limits a first failure is a bracket setting
+        # made outside its band (steps.END_HUB_REMEDY; test_channel_axial_budget),
+        # so the block makes each one again: the left bracket, set and screwed
         # at MHA-DT-00 (its Ø.180 foot hole gives the #8 screw room to shift),
-        # the same bracket on its own tap by that sheet's set, screw and
-        # recheck sub-steps; the cylinder bank back to its datum by its front
-        # pedestal's set (the arbor, set-screwed in both pedestals at 9N, takes
-        # the back one with it; both are only clamped until MHA-DT-00 check 4);
-        # the right ear out to the span's upper limit as view D prints it.
+        # on its own tap by that sheet's set, screw and recheck sub-steps; the
+        # right ear out to the span's upper limit as view D prints it. A
+        # failure after that pass is the bank's datum, which only the bank
+        # rebuild makes again (steps.BANK_REBUILD), so the block's first step
+        # sends it there.
+        "hub-failed-again": (
+            f"IF THE LEAF DID NOT PASS AFTER STEPS {n('hub-shaft-drawn-back')}-"
+            f"{n('hub-return')} HAVE RUN, GO TO STEP {n(steps.BANK_REBUILD[0])}."
+        ),
         "hub-shaft-drawn-back": (
             f"IF THE LEAF DID NOT PASS: DRAW {shaft} BACK AS AT "
             f"STEP {n('shaft-drawn-back')}."
@@ -1233,19 +1256,73 @@ def _fitup_text() -> dict[str, str]:
         "hub-bracket-rechecked": (
             f"NO PASS: RECHECK PER {steps.NORTH_BRACKET_SET_REF}F."
         ),
-        "hub-pedestals-eased": f"NO PASS: EASE THE CLAMPS ON BOTH {pedestal}.",
-        "hub-bank-datum-reset": (
-            f"NO PASS: RESET THE FRONT {pedestal} PER "
-            f"{steps.CYLINDER_STACK_REF}{steps.FRONT_PEDESTAL_Y_LETTER}."
-        ),
-        "hub-pedestals-clamped": (
-            f"NO PASS: CLAMP BOTH {pedestal} PER {steps.PEDESTALS_CLAMPED_REFS}."
-        ),
         "hub-span-to-upper-limit": (
             f"NO PASS: AT STEP {n('south-bracket-span-set')}, SET THE EAR SPAN TO "
             f"{notes.EAR_SPAN_UPPER_TEXT}, ITS MAXIMUM."
         ),
         "hub-return": f"NO PASS: RETURN TO STEP {n('bare-shaft-through-ears')}.",
+        # The terminal exit (steps.BANK_REBUILD): the cone set and the rig
+        # come off their tapped MHA-FR-01 seats, the bank comes apart as
+        # MHA-DT-00 9K put it together, MHA-DT-00 rebuilds it from step 8 (W
+        # miced again, the front pedestal set to it) and refits the rig and
+        # the cone set on the same seats, then the fitter comes back to the
+        # north bracket's check. Every step carries the block's prefix, which
+        # names its condition as NO PASS does. The pedestals are clamped until
+        # MHA-DT-00 check 4 screws them down, so freeing them names both.
+        "rebuild-shaft-out": (
+            f"SECOND NO PASS: DRAW {shaft} OUT OF BOTH {bracket} EARS TO THE LEFT."
+        ),
+        "rebuild-clamp-eased": (
+            f"SECOND NO PASS: EASE THE CLAMP ON THE RIGHT {bracket}."
+        ),
+        "rebuild-cone-set-unscrewed": (
+            f"SECOND NO PASS: TAKE OUT {cone_lock}, THE {swing_stop} SWING STOP AND "
+            f"{cone_pivot} ({cone_set_range} IN REVERSE)."
+        ),
+        "rebuild-cone-set-off": (
+            f"SECOND NO PASS: SLIDE THE CONE SET OUT OF MESH AND OFF {base}."
+        ),
+        "rebuild-rig-unscrewed": (
+            f"SECOND NO PASS: TAKE OUT THE {dt_number} STEP "
+            f"{rig_n}{steps.RIG_SCREWS_LETTER} SCREWS."
+        ),
+        "rebuild-rig-off": (
+            f"SECOND NO PASS: LIFT THE PINION RIG AND {spring} OFF {base}."
+        ),
+        "rebuild-arbor-unscrewed": (
+            f"SECOND NO PASS: BACK OUT BOTH {dt_number} STEP "
+            f"{dt_drive_train_steps.step_number(steps.BANK_LOCATED_KEY)}"
+            f"{steps.ARBOR_SCREWS_LETTER} SET SCREWS."
+        ),
+        "rebuild-arbor-out": (
+            "SECOND NO PASS: PUSH A 3/8 SETTING MANDREL IN FROM THE FRONT UNTIL "
+            f"{arbor} IS OUT THE BACK."
+        ),
+        "rebuild-pedestals-freed": (
+            f"SECOND NO PASS: TAKE THE CLAMPS, OR THE {pedestal_screw} SCREWS, OFF "
+            f"BOTH {pedestal}."
+        ),
+        "rebuild-bank-lifted": (
+            f"SECOND NO PASS: LIFT THE BANK OFF {base} ON THE MANDREL."
+        ),
+        "rebuild-bank-stripped": (
+            "SECOND NO PASS: AT THE BENCH, SLIDE EVERY PART OFF THE MANDREL, EACH "
+            f"GEAR WITH ITS {rod} AND {arm}."
+        ),
+        "rebuild-bank-rebuilt": (
+            f"SECOND NO PASS: RUN {dt_number} STEPS "
+            f"{dt_drive_train_steps.step_number(steps.CYLINDER_STACK_KEY)} TO "
+            f"{dt_drive_train_steps.step_number(steps.BANK_LOCATED_KEY)}"
+            f"{steps.BANK_LAST_LETTER} AGAIN."
+        ),
+        "rebuild-rig-refitted": (
+            f"SECOND NO PASS: REFIT THE PINION RIG AND {spring} PER {dt_number} STEPS "
+            f"{rig_n}{steps.RIG_REFIT_LETTERS[0]}-{rig_n}{steps.RIG_REFIT_LETTERS[1]}."
+        ),
+        "rebuild-cone-set-refitted": (
+            f"SECOND NO PASS: REFIT THE CONE SET PER {cone_set_range}."
+        ),
+        "rebuild-return": f"SECOND NO PASS: RETURN TO STEP {n('north-bracket-held')}.",
         "south-foot-transferred": (
             f"STILL CLAMPED, TRANSFER-DRILL THE RIGHT {bracket} FOOT HOLE INTO "
             f"THE {support} RAIL."
@@ -2373,7 +2450,7 @@ def _place_steps(adapter: Any, sheet: str) -> None:
 
 
 def _place_fitup_sheets(adapter: Any) -> Callable[[], None]:
-    """Sheets 3 to 5: the isolated banks with their settings, detail A, the
+    """Sheets 3 to 6: the isolated banks with their settings, detail A, the
     steps."""
     _activate_sheet(adapter, SHEET_NAMES[2])
     annotations = _dimensioned_bank(adapter, ROCKER_BANK, ROCKER_KEEP, detail=SOUTH_END)
@@ -2386,11 +2463,14 @@ def _place_fitup_sheets(adapter: Any) -> Callable[[], None]:
     _place_steps(adapter, DETAIL_SHEET)
 
     _activate_sheet(adapter, SHEET_NAMES[4])
+    _place_steps(adapter, SHEET_NAMES[4])
+
+    _activate_sheet(adapter, SHEET_NAMES[5])
     annotations += _dimensioned_bank(adapter, LEVER_BANK, LUG_KEEP)
     annotations += _dimensioned_bank(
         adapter, KEEPER_PLAN, PLAN_KEEP, pointers=PLAN_POINTERS
     )
-    _place_steps(adapter, SHEET_NAMES[4])
+    _place_steps(adapter, SHEET_NAMES[5])
 
     for name, text in DIMENSION_CALLOUTS.items():
         set_dimension_callouts(adapter, annotations, {name: text}, location="above")
@@ -2419,9 +2499,9 @@ def _place_fitup_sheets(adapter: Any) -> Callable[[], None]:
 
 
 def _place_hookup_sheet(adapter: Any) -> None:
-    """Sheet 6: view G, the spring hook-up, the rest of the lever-bank steps
+    """Sheet 7: view G, the spring hook-up, the rest of the lever-bank steps
     and the setting table under view G's label."""
-    _activate_sheet(adapter, SHEET_NAMES[5])
+    _activate_sheet(adapter, SHEET_NAMES[6])
     view = _placed_bank_view(adapter, HOOKUP)
     _assert_view_on_sheet(view, label=HOOKUP.title)
     _activate_view(adapter, view, label=HOOKUP.title)
@@ -2438,7 +2518,7 @@ def _place_hookup_sheet(adapter: Any) -> None:
     label_xy = (HOOKUP.centre[0] - 0.016, outline[1] - 0.004)
     if add_note(adapter, HOOKUP.label_text, *label_xy) is None:
         raise RuntimeError(f"failed to label {HOOKUP.title}")
-    _place_steps(adapter, SHEET_NAMES[5])
+    _place_steps(adapter, SHEET_NAMES[6])
     label_foot = label_xy[1] - len(HOOKUP.label_text.splitlines()) * NOTE_LINE_PITCH
     if SETTING_TABLE_XY[1] > label_foot - 0.002:
         raise RuntimeError(
@@ -2459,7 +2539,7 @@ def _place_hookup_sheet(adapter: Any) -> None:
         or box[2] > _TEMPLATE.width_m - BORDER - 0.003
         or box[1] < _TEMPLATE.title_block_top_m + 0.003
     ):
-        raise RuntimeError(f"the setting table {box!r} leaves its field on sheet 6")
+        raise RuntimeError(f"the setting table {box!r} leaves its field on sheet 7")
 
 
 def _break_line_at_text(display: Any, *, label: str) -> None:

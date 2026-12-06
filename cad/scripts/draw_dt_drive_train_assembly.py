@@ -97,13 +97,7 @@ import _seat_forensics
 from _session import run_build
 from _simplified_names import simplified_name
 import _telemetry
-from ch_channel_assembly_steps import (
-    BACK_PEDESTAL_CLAMP_LETTER,
-    FRONT_PEDESTAL_CLAMP_LETTER,
-    FRONT_PEDESTAL_Y_LETTER,
-    NORTH_BRACKET_SET_KEY,
-    RODS_PINNED_REF,
-)
+from ch_channel_assembly_steps import NORTH_BRACKET_SET_KEY, RODS_PINNED_REF
 import cone_line
 from cone_stack_end_play import STACK_FEELER_RANGE
 import cylinder_bank_layout as bank
@@ -1081,7 +1075,7 @@ SETTING_TABLE_ROWS = (
     # edge finder (tools.edge-finder).
     (
         "2",
-        f"{_step_ref('cylinder-stack-accepted', 'S')}-{_step_ref('cylinder-stack-accepted', FRONT_PEDESTAL_Y_LETTER)}",
+        f"{_step_ref('cylinder-stack-accepted', 'S')}-{_step_ref('cylinder-stack-accepted', 'T')}",
         "FRONT MHA-DT-02 INNER FACE, DRO Y",
         "W = MHA-DT-26 THICKNESS",
         FRONT_STRAP_Y_WINDOW,
@@ -1857,7 +1851,9 @@ BANK_STEPS = _note_text(
         # MHA-CH-00's end-hub leaf charges each gear's own thickness and face
         # width (test_channel_axial_budget), not only the 20-gear stack at 8G:
         # each gear is checked loose, before it goes on the mandrel (delegated
-        # ruling 2026-12-06 (Main), no precedent, #2144).
+        # ruling 2026-12-06 (Main), no precedent, #2144), and a re-faced or
+        # remade gear comes back through 8-8A before the stack is measured
+        # again (8K; Codjiflo r5 on #4166).
         "8A. CHECK EACH MHA-DT-12'S MICED THICKNESS AND ITS FACE WIDTH AGAINST ITS DRAWING.",
         "8B. IF ONE IS OUTSIDE ITS LIMITS, RETURN TO STEP 8 WITH A REMADE GEAR.",
         # Each connecting rod comes pinned to its rocker arm (MHA-CH-00's
@@ -1872,9 +1868,11 @@ BANK_STEPS = _note_text(
         "8F. CLAMP THE STACK LIGHTLY END TO END, GEAR 0 CAM FACE ON A STOP.",
         f"8G. MEASURE GEAR 19'S BACK FACE ON AN INDICATOR ZEROED ON {STACK_GAUGE_BLOCKS} GAUGE",
         f"   BLOCKS ON THAT STOP: ACCEPT {STACK_GAUGE_BLOCKS} PLUS THE READING IN {STACK_WINDOW}.",
+        # A re-faced or remade gear goes back through 8-8A, then the stack
+        # is built and measured again (Codjiflo r5 on #4166).
         "8H. IF LONG, RE-FACE THE THICKEST GEAR'S CAM FACE.",
         "8J. IF SHORT, REMAKE THE THINNEST GEAR.",
-        f"8K. REPEAT 8F-8G UNTIL {STACK_GAUGE_BLOCKS} PLUS THE READING IS IN ITS WINDOW.",
+        "8K. IF 8H OR 8J RAN, RETURN TO STEP 8 WITH THAT GEAR.",
         "8L. SLIDE THE STACK OFF, GEAR 0 FIRST, EACH GEAR WITH ITS PAIR.",
         # Rubric sample round 9 (rule 22): the base set-up is two actions.
         "8M. PUT BASE MHA-FR-01 ON THE MILL TABLE OUT OF THE FRAME, WITHOUT ITS",
@@ -1884,7 +1882,7 @@ BANK_STEPS = _note_text(
         "8Q. EDGE-FIND BOTH MHA-FR-01 HOLE-TABLE DATUM FACES (SEE ITS PRINT).",
         f"{DRO_ZERO_STEP}. ZERO DRO X AND Y THERE.",
         f"8S. MIC MHA-DT-26: ITS THICKNESS IS W (SETTING TABLE ROW 2, SHEET {SETTING_SHEET}).",
-        f"8{FRONT_PEDESTAL_Y_LETTER}. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (SETTING TABLE ROW 2)",
+        "8T. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (SETTING TABLE ROW 2)",
         f"   BY EDGE FINDER ON THE DRO Y ZEROED AT {DRO_ZERO_STEP}.",
         "8U. SET THE MANDREL CENTRE TO ITS X (ROW 3), EDGE-FOUND BOTH SIDES.",
         # Owner ruling 2026-11-24, fit audit part 2 C6 ("Yes: set by feel,
@@ -1893,7 +1891,7 @@ BANK_STEPS = _note_text(
         # foot hole only after check 4E has tapped it to its binds (check 4J,
         # per the MHA-FR-01 transfer callout), so the foot's travel never has
         # to cover the cone pivot seat's error.
-        f"8{FRONT_PEDESTAL_CLAMP_LETTER}. CLAMP THE FRONT MHA-DT-02 TO MHA-FR-01 THERE.",
+        "8V. CLAMP THE FRONT MHA-DT-02 TO MHA-FR-01 THERE.",
         "9. FROM THE BACK, LOAD THE MICED MHA-DT-26, THEN GEARS 0 TO 19 CAM SIDE",
         "   FRONT WITH THEIR PAIRS HANGING, THEN MHA-DT-VN-68.",
         # One action with its stop condition, not a check and its remedy.
@@ -1907,7 +1905,7 @@ BANK_STEPS = _note_text(
         f"   {BANK_SETTINGS_SHEET}, DETAIL A), IS LIGHTLY PINCHED.",
         "9E. SET ITS X (SETTING TABLE ROW 3).",
         # C6: clamped, not screwed, until checks 4N-4P (8V).
-        f"9{BACK_PEDESTAL_CLAMP_LETTER}. CLAMP IT TO MHA-FR-01.",
+        "9F. CLAMP IT TO MHA-FR-01.",
         "9G. REMOVE THE FEELER.",
         # The MHA-FR-01 pivot seat is not cut here on the DRO: step 23
         # transfers it from the MHA-DT-20 pivot bore.

@@ -1,7 +1,7 @@
 """Drawing-only data of the channel fitter package (MHA-CH-00).
 
 Which marked dimension the sheet shows as a reference, the BOM descriptions,
-the settings-dimension callouts and the sheet 6 setting table the sheets
+the settings-dimension callouts and the sheet 7 setting table the sheets
 print. Only draw_ch_channel_assembly (and its tests) import this module; no
 assembly builder may (``test_assembly_sheet_isolation`` pins it), so a
 wording edit here does not rebuild the channel assembly. No SolidWorks.
@@ -121,7 +121,7 @@ if not set(DIMENSION_BELOW_CALLOUTS) <= set(DIMENSION_FEATURE):
 # CH-00-keeper-single-screw (ch-channel.yaml).
 KEEPER_SCREW_TORQUE_IN_LB = 2.5
 
-# --- sheet 6: the setting table ------------------------------------------------
+# --- sheet 7: the setting table ------------------------------------------------
 # R5 machinist review (rule 22): the feeler acceptances printed only in their
 # steps. None is one model dimension (a leaf that must pass between each end
 # rocker hub and its ear, a leaf that must not enter under a bar on the
@@ -130,7 +130,7 @@ KEEPER_SCREW_TORQUE_IN_LB = 2.5
 # general table (draw_dt_drive_train_assembly's SETTING TABLE columns) the
 # steps cite by row; every value is built from the spec. The drawing places
 # the table under view G's label and numbers each row's part from its BOM.
-SETTING_TABLE_SHEET_NUMBER = 6
+SETTING_TABLE_SHEET_NUMBER = 7
 SETTING_TABLE_TITLE = "SETTING TABLE"
 SETTING_TABLE_HEADER = (
     "ROW",

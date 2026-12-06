@@ -248,10 +248,14 @@ def test_the_end_bars_never_reach_the_ears() -> None:
 # setting table row 1): a part checked loose against its drawing before it is
 # fitted (MHA-CH-00 parts-kitted; each MHA-DT-12 at MHA-DT-00 8A, the 20-gear
 # stack at 8G), a setting the fitter makes and the end-hub block makes again
-# (the left bracket at MHA-DT-00 10B-10F, the bank's datum at 8S-8T, the right
-# ear's span at MHA-CH-00 south-bracket-span-set), or nominal geometry.
+# (the left bracket at MHA-DT-00 10B-10F, the right ear's span at MHA-CH-00
+# south-bracket-span-set), a setting only the bank rebuild makes again (the
+# bank's datum at MHA-DT-00 8S-8T: under MHA-CH-00 the front MHA-DT-02's
+# inner face is covered, so it is reached only through the block's terminal
+# exit, ch_channel_assembly_steps.BANK_REBUILD), or nominal geometry.
 KITTED = "kitted part"
 FITTER_SET = "fitter's setting"
+REBUILD_SET = "rebuild setting"
 NOMINAL = "nominal geometry"
 END_AIR_CLASS = {
     "ear standoff": NOMINAL,
@@ -273,8 +277,8 @@ END_AIR_CLASS = {
     "MHA-DT-12 face width, slot play": KITTED,
     "MHA-DT-12 stack to the end slot": KITTED,
     "left bracket ear set": FITTER_SET,
-    "bank datum, front pedestal set": FITTER_SET,
-    "bank datum, MHA-DT-26 as miced": FITTER_SET,
+    "bank datum, front pedestal set": REBUILD_SET,
+    "bank datum, MHA-DT-26 as miced": REBUILD_SET,
     "right ear span": FITTER_SET,
 }
 

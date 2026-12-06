@@ -42,7 +42,7 @@ EXTERNAL_NUMBERS = frozenset(
         drawing.NORTH_BRACKET_SCREW,
         # Step 5's paper-drive T12, named on sheet 12's interface line.
         drawing.CRANK_CHAIN_WHEEL,
-        # Step 8A's MHA-CH-00 connecting rod and rocker arm pairs.
+        # Step 8D's MHA-CH-00 connecting rod and rocker arm pairs.
         drawing.CONNECTING_ROD,
         drawing.ROCKER_ARM,
         # Check 5's feed sense, named on sheet 15's interface lines.
