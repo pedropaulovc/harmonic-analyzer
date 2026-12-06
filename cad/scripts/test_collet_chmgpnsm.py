@@ -19,6 +19,7 @@ import pytest
 
 import _process_plans
 import _shop_equipment
+import mg_wheel_axle_spec
 
 IN = 25.4
 COLLETS = _shop_equipment.load()["holders"]["er32-collets-maritool"]
@@ -62,9 +63,6 @@ def test_the_lever_threads_on_end_a_and_the_offcut_behind_it() -> None:
     assert p["s3_collet_grip_mm"] + p["s3_slug_mm"] >= FLOOR_MM
 
 
-# The wheel axle's shank (MHA-MG drawing): Setup 3 grips it, the back end
-# end_stickout_in out of the collet's nose.
-AXLE_SHANK_IN = 1.85
 
 
 def test_the_axle_grips_are_its_blank_and_its_shank_less_stickout() -> None:
@@ -72,4 +70,6 @@ def test_the_axle_grips_are_its_blank_and_its_shank_less_stickout() -> None:
     # Setup 2: the blank pulled tip_pull_in out of the nose still fills the collet.
     assert (p["blank_length_in"] - p["tip_pull_in"]) * IN >= COLLETS["length_mm"]
     assert p["s2_collet_grip_mm"] == COLLETS["length_mm"]
-    assert p["s3_collet_grip_mm"] == pytest.approx((AXLE_SHANK_IN - p["end_stickout_in"]) * IN, abs=0.01)
+    # Setup 3: the shank (MHA-MG-07), the back end end_stickout_in out of the nose.
+    shank_mm = mg_wheel_axle_spec.SHANK_LEN
+    assert p["s3_collet_grip_mm"] == pytest.approx(shank_mm - p["end_stickout_in"] * IN, abs=0.01)
