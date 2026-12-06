@@ -468,12 +468,18 @@ kind = "chuck"
 # (holders.er32-collets-maritool, 5, 7, 10 and 12 mm, each from 1 mm under
 # its size), 4 to 12 mm; a plan names the collet whose size S holds its grip
 # Ø in (S-1, S], and grips at least 2/3 of the collet's 40 mm (27 mm). The
-# body is the 4-jaw's, Ø160 (its record); its length and the holder's stand
-# out of the jaws are not recorded, so none is declared.
+# body is the 4-jaw's, Ø160 (its record). Its length is a bound, not a
+# measurement: the 4-jaw's body at most its 8 in shipping box (203.2 mm, PM's
+# accessory page; workholding.chuck-4jaw-6's comment) plus the whole holder,
+# 7.54 in (191.5 mm, fixtures.er32-shank-holder-shars-202-1430), as if none of
+# its shank sat in the jaws: 394.7 mm. An over-estimate, so the
+# between-centres check errs safe; measure the 4-jaw and the holder's stand
+# out to tighten it.
 [workholding.er32-shank-4jaw]
 kind = "chuck"
 grip_range_mm = [4.0, 12.0]
 body_diameter_mm = 160.0
+body_length_mm = 394.7
 
 # HA: fixtures.chuck-3jaw-6, the PM-1127's standard 6 in 3-jaw (45952b66bc
 # inventory: body Ø158 x 72, #1413 placeholders). Grip range: least grip
