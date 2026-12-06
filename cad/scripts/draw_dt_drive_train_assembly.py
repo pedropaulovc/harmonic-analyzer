@@ -1936,7 +1936,7 @@ BANK_STEPS = _note_text(
         # out the front and every gear passes onto it in place (machinist
         # review r7/r8 of PR #2640: no step removed the mandrel).
         "9K. PUSH MHA-DT-13 IN FROM THE BACK UNTIL EACH DOME STANDS PROUD "
-        f"({acceptance_ref('arbor-dome')}), DRIVING THE MANDREL OUT THE FRONT.",
+        f"({acceptance_ref('arbor-dome')}): IT DRIVES THE MANDREL OUT THE FRONT.",
         "9L. SPOT MHA-DT-13 THROUGH EACH MHA-DT-02 SET-SCREW TAP WITH A #43 DRILL, .02 DEEP.",
         "9M. BLOW OUT THE CHIPS.",
         "9N. RUN THE FRONT MHA-SH-VN-54 IN TIGHT, THEN THE BACK ONE.",
