@@ -6,8 +6,14 @@
 # back past the parting line, spot, drill V (.377) then 1/2 through and past
 # the parting line in the same chucking (the bore runs true to the outside it
 # was turned with), part off .02 long.
-# Setup 2: the drum turned round, .20 of its outside in the 3-jaw over a shim
-# wrap, the parted end out; nothing seats it axially, so the length is set
+# Setup 2: the drum turned round, .20 of its outside in the ER-40 collet
+# chuck's 20 mm collet (owner ruling 2026-12-05, audit Q-T2: a round regrip
+# goes in the collet chuck, not the 3-jaw over a shim wrap; the .76-.78 band,
+# 19.30-19.81 mm, lies in the 20 mm collet's 19-20 mm,
+# holders.er40-collets-accusize-3350-0586), the parted end out. PM publishes
+# no runout for the chuck, so Op 80 sets it with the adjusting screws on the
+# .500 minus pin in the 13 mm collet (no minus pin reaches 20 mm), then the
+# 20 mm collet goes in; nothing seats the drum axially, so the length is set
 # from the calipers, not a stop (the MHA-MG-11 spacer's regrip): calipers the
 # length, touch the AR on the parted end, preset the DRO to that length
 # less the .344 nominal, face to Z0. Bench: chamfer both bore mouths by hand
@@ -17,7 +23,7 @@
 # chamfered .005-.010 × 45° so the drum, bonded hard against MHA-MG-05's
 # boss, clears that spigot's R.004 MAX root and seats flat; the .010 is the
 # title block's CHAMFER .010 MAX, printed on the callout (ruling Q10,
-# auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144; see Op 100). The
+# auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144; see Op 110). The
 # countersink (Noga SP1007's RD16.5, 1-16.5 mm, 90°: MHA-PD-19's K-mouth
 # precedent) spans the .500-.504 bore; it needs no chucking, so both mouths
 # are cut on the bench.
@@ -67,8 +73,21 @@ blade_width_in = 0.0625
 parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts.
 jaw_clearance_in = 0.1
-# Setup 2: how much of the outside the jaws take, from the Setup 1 faced end.
+# Setup 2: how much of the outside the collet takes, from the Setup 1 faced
+# end.
 regrip_grip_in = 0.2
+# Setup 2's ER-40 collet (holders.er40-collets-accusize-3350-0586, each from
+# 1 mm under its size to its size; cad/scripts/test_collet_chmgpnsm.py): the
+# outside's .76-.78 band (19.30-19.81 mm) in the 20 mm collet. The chuck's
+# runout is set on the .500 minus pin (gauges.pin-gauges-minus) in the 13 mm
+# collet, to .0005 total on the lever indicator (12 of its .001 mm
+# divisions); the 20 mm collet changed in after it adds its own .0003 (the
+# maker's).
+collet_mm = 20
+runout_collet_mm = 13
+runout_pin_in = 0.5
+runout_tir_in = 0.0005
+runout_tir_mm = 0.0127
 # Left a side over the band's low end for the finish passes: roughed to the
 # band's top, finished to its middle.
 finish_allowance_in = 0.01
@@ -118,6 +137,26 @@ ref = "deburring-set"
 id = "loupe"
 name = "10x measuring loupe, its reticle in .0039 in divisions"
 ref = "loupe-10x-reticle"
+
+[[tools]]
+id = "collet-chuck"
+name = "ER-40 collet chuck (PM ER40-ADJ-D1-4), with its spanner"
+ref = "collet-chuck-er40-d1-4"
+
+[[tools]]
+id = "collets"
+name = "ER-40 collets, 13 and 20 mm"
+ref = "er40-collets-accusize-3350-0586"
+
+[[tools]]
+id = "dti"
+name = "Lever test indicator on its magnetic base"
+ref = "dti"
+
+[[tools]]
+id = "pins-minus"
+name = "Class ZZ minus pin gauges, .251–.500 set (Haas 09-0116)"
+ref = "pin-gauges-minus"
 
 [[setups]]
 machine_kind = "lathe"
@@ -215,17 +254,28 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round: face the parted end to length"
+uses = ["collet-chuck", "collets", "pins-minus"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the Setup 1 faced end (a pencil line that far from it at the jaw fronts), closed lightly (the wall is about .13); the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the drum axially: the jaw tips may stand proud of the chuck face."
+holding = "The ER-40 collet chuck in place of the 3-jaw, its runout set in Op 80; the {{process.collet_mm:d}} mm collet: {{process.regrip_grip_in:.2dot}} in of the outside in the collet from the Setup 1 faced end (a pencil line that far from it at the collet's nose), the nut tightened with the chuck's spanner; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the drum axially."
 # The datum's setting error, about .001 either way, plus a touch mark of at
 # most .001, which only shortens it, stays well inside the length band
 # (traveler review r3 of ruling Q10's PR: the budget is a plan comment, not
 # a printed row).
-datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length read in Op 80."
-diagram = { file = "diagrams/regrip.svg", alt = "The drum turned round, {{process.regrip_grip_in:.2dot}} of its outside in the jaws over the brass shim wrap with nothing behind it; the AR tool faces the parted end to length, fed in to the bore." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
+datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length read in Op 90."
+diagram = { file = "diagrams/regrip.svg", alt = "The drum turned round, {{process.regrip_grip_in:.2dot}} of its outside in the ER-40 collet with nothing behind it; the AR tool faces the parted end to length, fed in to the bore." }
+lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "dti"
+drilling = "none"
+sizing = "other"
+instruction = "The collet chuck on the spindle nose. Its runout, before the drum goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out; change to the {{process.collet_mm:d}} mm collet."
+inspection = "The pin within {{process.runout_tir_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -242,7 +292,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If over {{cad.length_max_in:.3dot}} in Op 80: chuck it again and face it as in Op 80 from that reading (re-touch, preset, face to Z0), then calipers it again."
+instruction = "If over {{cad.length_max_in:.3dot}} in Op 90: chuck it again and face it as in Op 90 from that reading (re-touch, preset, face to Z0), then calipers it again."
 
 [[setups]]
 machine_kind = "other"

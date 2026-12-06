@@ -1,31 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2, Op 80. Side elevation from the operator's side, to scale at 300 px/in: the drum (Ø.770 = 231 px, .364 long as parted = 109.2 px) turned round, .20 of its outside in the jaws (process.regrip_grip_in, 60 px) over the brass shim wrap (drawn 4 px, schematic), nothing behind it; the parted end .16 out of the jaw fronts (cad.outer_stickout_far_mm). The Ø.500 bore (150 px) hidden. The .02 to face off (6 px) hatched; Z0 on the faced end, .344 (cad.length_nominal_in) from the faced end in the jaws. Jaws and the chuck's body schematic. The AR tool schematic at the rim at the start of the skim, fed in to the bore. -->
-  <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 80: the parted end faced to length (to scale, 300 px/in)</text>
-  <rect class="fixture-vise" x="40" y="30" width="50" height="340"/>
-  <rect class="part-kept" x="150" y="84.5" width="103.2" height="231"/>
-  <rect class="part-removed" x="253.2" y="84.5" width="6" height="231"/>
-  <rect class="part-arriving" x="150" y="84.5" width="109.2" height="231"/>
-  <line class="hidden" x1="150" y1="125" x2="259.2" y2="125"/>
-  <line class="hidden" x1="150" y1="275" x2="259.2" y2="275"/>
-  <rect class="part-rest" x="150" y="80.5" width="60" height="4"/>
-  <rect class="part-rest" x="150" y="315.5" width="60" height="4"/>
-  <rect class="clamp" x="90" y="50" width="120" height="30.5"/>
-  <rect class="clamp" x="90" y="319.5" width="120" height="30.5"/>
-  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
-  <path class="datum" d="M246.7 85L253.2 85L253.2 91.5Z"/>
-  <text class="datum-label" x="262" y="80">Z0</text>
-  <path class="cutter" d="M253.8 312L285 324L285 385L259 385L259 334Z"/>
-  <line class="arrow" x1="300" y1="345" x2="300" y2="285"/>
-  <text class="label" x="314" y="300">AR, light skims, fed in to the bore</text>
-  <text class="label" x="330" y="56">brass shim wrap under the jaws, closed lightly</text>
-  <line class="leader" x1="328" y1="52" x2="190" y2="82"/>
-  <circle class="leader-dot" cx="190" cy="82" r="2"/>
-  <text class="label" x="20" y="384">{{process.regrip_grip_in:.2dot}} in the jaws; nothing behind the drum</text>
-  <line class="leader" x1="60" y1="372" x2="120" y2="250"/>
-  <circle class="leader-dot" cx="120" cy="250" r="2"/>
-  <text class="label" x="330" y="150">{{process.regrip_allowance_in:.2dot}} faced off to length</text>
-  <text class="label" x="330" y="166">{{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}</text>
-  <line class="leader" x1="328" y1="156" x2="257" y2="170"/>
-  <circle class="leader-dot" cx="257" cy="170" r="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13">
+<!-- Hand picture, to scale, from the prechips turned-bush template's render (prechips.bush_diagrams), the 3-jaw's jaws and shim wrap redrawn as the ER-40 collet chuck: body, nut and collet schematic, its nose where the jaw fronts were. The drum turned round, {{process.regrip_grip_in:.2dot}} of its outside in the ER-40 collet with nothing behind it; the AR tool faces the parted end to length, fed in to the bore. Styles: prechips.palette. -->
+  
+  <defs>
+  <marker id="prechips-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#111" />
+  </marker>
+  <pattern id="prechips-cut" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="6" height="6" fill="#fbe1dd" />
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#b33" stroke-width="1.6" />
+  </pattern>
+  <pattern id="prechips-sec" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <rect width="6" height="6" fill="#d7e1ec" />
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#333" stroke-width="0.9" />
+  </pattern>
+  <pattern id="prechips-thread" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="4" fill="#fff" />
+    <path d="M0 0L4 4M4 0L0 4" stroke="#333" stroke-width="0.8" />
+  </pattern>
+  <pattern id="prechips-vise" width="6" height="6" patternUnits="userSpaceOnUse">
+    <rect width="6" height="6" fill="#dcdee1" />
+    <line x1="0" y1="3" x2="6" y2="3" stroke="#9a9fa6" stroke-width="1" />
+  </pattern>
+  <pattern id="prechips-plate" width="8" height="8" patternUnits="userSpaceOnUse">
+    <rect width="8" height="8" fill="#e6e8ea" />
+    <line x1="4" y1="0" x2="4" y2="8" stroke="#9a9fa6" stroke-width="1" />
+  </pattern>
+  <pattern id="prechips-bond" width="10" height="6" patternUnits="userSpaceOnUse">
+    <rect width="10" height="6" fill="#f4f1e4" />
+    <path d="M1 1.5H5M6 4.5H10" stroke="#555" stroke-width="1" />
+  </pattern>
+  <pattern id="prechips-support" width="4" height="4" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.1" fill="#2f6b3a" />
+  </pattern>
+</defs>
+<rect class="paper" x="0" y="0" width="760" height="400" fill="#fff" />
+  <text class="title" x="20" y="22" fill="#555" font-style="italic">Setup 2, Op 90: the parted end faced to length (to scale, 300 px/in)</text>
+  <rect class="fixture-vise" x="106.0" y="43.3" width="60.0" height="27.6"/>
+  <rect class="fixture-vise" x="106.0" y="329.1" width="60.0" height="27.6"/>
+  <rect class="part-kept" x="150" y="84.5" width="103.2" height="231" fill="#d7e1ec" stroke="#111" stroke-width="1.6" />
+  <rect class="part-removed" x="253.2" y="84.5" width="6" height="231" fill="url(#prechips-cut)" stroke="none" />
+  <rect class="part-arriving" x="150" y="84.5" width="109.2" height="231" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="8 4" />
+  <line class="hidden" x1="150" y1="125" x2="259.2" y2="125" fill="none" stroke="#555" stroke-width="1.1" stroke-dasharray="4 3" />
+  <line class="hidden" x1="150" y1="275" x2="259.2" y2="275" fill="none" stroke="#555" stroke-width="1.1" stroke-dasharray="4 3" />
+  <rect class="part-rest" x="150" y="80.5" width="60" height="4" fill="#c9cbce" stroke="#888" stroke-width="1.2" />
+  <rect class="part-rest" x="150" y="315.5" width="60" height="4" fill="#c9cbce" stroke="#888" stroke-width="1.2" />
+  <polygon class="clamp" points="210.0,80.5 210.0,72.1 200.0,63.7 100.0,70.9 100.0,80.5"/>
+  <polygon class="clamp" points="210.0,319.5 210.0,327.9 200.0,336.3 100.0,329.1 100.0,319.5"/>
+  <polygon class="fixture-vise" points="208.0,71.5 199.0,63.1 166.0,63.1 166.0,50.5 208.0,50.5"/>
+  <polygon class="fixture-vise" points="208.0,328.5 199.0,336.9 166.0,336.9 166.0,349.5 208.0,349.5"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200" fill="none" stroke="#555" stroke-width="0.9" stroke-dasharray="16 3 3 3" />
+  <path class="datum" d="M246.7 85L253.2 85L253.2 91.5Z" fill="#b22" stroke="#b22" stroke-width="2.4" />
+  <text class="datum-label" x="262" y="80" fill="#b22" font-weight="bold">Z0</text>
+  <path class="cutter" d="M253.8 312L285 324L285 385L259 385L259 334Z" fill="#e0a800" stroke="#111" stroke-width="1.6" />
+  <line class="arrow" x1="300" y1="345" x2="300" y2="285" stroke="#111" stroke-width="1.5" marker-end="url(#prechips-arr)" />
+  <text class="label" x="314" y="300" fill="#111">AR, light skims, fed in to the bore</text>
+  <text class="label" x="20" y="384" fill="#111">.20 in the collet; nothing behind it</text>
+  <line class="leader" x1="60" y1="372" x2="120" y2="250" fill="none" stroke="#333" stroke-width="0.9" />
+  <circle class="leader-dot" cx="120" cy="250" r="2" fill="#333" stroke="none" />
+  <text class="label" x="330" y="150" fill="#111">.02 faced off to length</text>
+  <text class="label" x="330" y="166" fill="#111">.339–.349</text>
+  <line class="leader" x1="328" y1="156" x2="257" y2="170" fill="none" stroke="#333" stroke-width="0.9" />
+  <circle class="leader-dot" cx="257" cy="170" r="2" fill="#333" stroke="none" />
 </svg>

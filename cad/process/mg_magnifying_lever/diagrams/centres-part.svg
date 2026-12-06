@@ -1,17 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 3, Op 190: the 1/16 cutoff blade's last plunge at Z0, to the Ø{{process.neck_dia_in:.2dot}} neck (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="20">Setup 3, Op 200: the 1/16 cutoff blade's last plunge at Z0, to the Ø{{process.neck_dia_in:.2dot}} neck (to scale, 300 px/in)</text>
   <!-- To scale, 300 px/in: the P1 blade .0625 wide (tools.cutoff-blade-p1
        width_in: 18.75 px), its chuck-side face on end B's plane, down to the
        Ø.06 neck after the plunges at Z+.100 and Z+.050. Its 1/2 in height runs
        on past the break line. The live centre from fixtures.live-centre-mt3:
        its 60 deg point seated in the Ø.09 countersink, the cone to the point's
        base, then the nose, running off the picture's edge. -->
-  <!-- The 3-jaw, schematic (its jaws' and body's sizes are not on record):
-       its jaw fronts to scale from the part. -->
-  <rect class="fixture-vise" x="30.0" y="70" width="60" height="260"/>
-  <rect class="clamp" x="90.0" y="126.5" width="40" height="36"/>
-  <rect class="clamp" x="90.0" y="237.5" width="40" height="36"/>
+  <!-- The ER-40 collet chuck, schematic (body, nut and collet; PM publishes
+       no body size, and the collet is drawn short): the collet's nose where
+       the 3-jaw's jaw fronts were, to scale from the part. -->
+  <rect class="fixture-vise" x="26.0" y="100.5" width="60" height="199.0"/>
+  <polygon class="clamp" points="130.0,162.5 130.0,148.5 120.0,134.5 20.0,146.5 20.0,162.5"/>
+  <polygon class="clamp" points="130.0,237.5 130.0,251.5 120.0,265.5 20.0,253.5 20.0,237.5"/>
+  <polygon class="fixture-vise" points="128.0,147.5 119.0,133.5 86.0,133.5 86.0,112.5 128.0,112.5"/>
+  <polygon class="fixture-vise" points="128.0,252.5 119.0,266.5 86.0,266.5 86.0,287.5 128.0,287.5"/>
+  
   <path class="part-kept" d="M40.0 162.5L190.0 162.5L193.0 166.7L190.0 170.8L193.0 175.0L190.0 179.2L193.0 183.3L190.0 187.5L193.0 191.7L190.0 195.8L193.0 200.0L190.0 204.2L193.0 208.3L190.0 212.5L193.0 216.7L190.0 220.8L193.0 225.0L190.0 229.2L193.0 233.3L190.0 237.5L40.0 237.5Z"/>
   <path class="part-kept" d="M560.0 162.5L205.0 162.5L208.0 166.7L205.0 170.8L208.0 175.0L205.0 179.2L208.0 183.3L205.0 187.5L208.0 191.7L205.0 195.8L208.0 200.0L205.0 204.2L208.0 208.3L205.0 212.5L208.0 216.7L205.0 220.8L208.0 225.0L205.0 229.2L208.0 233.3L205.0 237.5L560.0 237.5Z"/>
   <rect class="part-kept" x="560.0" y="173.0" width="60.0" height="54.0"/>
@@ -30,8 +34,8 @@
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <line class="datum" x1="470" y1="96" x2="470" y2="140"/>
   <text class="datum-label" x="400" y="90">Z0 end B's plane</text>
-  <line class="leader" x1="110" y1="273.5" x2="120" y2="352"/>
-  <text class="label" x="20" y="366">3-jaw over a shim wrap on end A, .60 in the jaws</text>
+  <line class="leader" x1="107.0" y1="287.5" x2="120" y2="352"/>
+  <text class="label" x="20" y="366">the {{process.collet_mm:d}} mm ER-40 collet on end A, .60 in the collet</text>
   <text class="label" x="150" y="140">the {{process.blank_length_in:.2f}} in rod (break)</text>
   <line class="leader" x1="510.0" y1="166.5" x2="520.0" y2="156"/>
   <text class="label" x="410.0" y="152">groove about .16 wide, Ø{{process.neck_dia_in:.2dot}} neck</text>

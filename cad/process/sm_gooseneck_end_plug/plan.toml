@@ -8,7 +8,10 @@
 # end (Z0), turn the head Ø back through the
 # parting line, spot, drill #25, tap #10-24 with the plug then the bottoming
 # tap from the tailstock, part off .02 long. Setup 3, the plug turned round
-# on its head over a shim wrap: measure the MHA-SM-01 bore (note 1 turns the
+# on its head in the ER-40 collet chuck's 13 mm collet (owner ruling
+# 2026-12-05, audit Q-T2: a round regrip goes in the collet chuck, not the
+# 3-jaw over a shim wrap; PM publishes no runout for the chuck, so Op 90
+# sets it on the .500 minus pin in that collet): measure the MHA-SM-01 bore (note 1 turns the
 # spigot to it), read the parted plug's length with the calipers, then touch the AR on the
 # parted end and preset the DRO from that length, so Z is measured from the
 # head-end face, the end the drawing dimensions the length and the shoulder
@@ -66,8 +69,18 @@ blade_width_in = 0.0625
 parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts.
 jaw_clearance_in = 0.1
-# Setup 3: how much of the head the jaws take, from the head end.
+# Setup 3: how much of the head the collet takes, from the head end.
 regrip_grip_in = 0.3
+# Setup 3's ER-40 collet (holders.er40-collets-accusize-3350-0586, each from
+# 1 mm under its size to its size; cad/scripts/test_collet_chmgpnsm.py): the
+# head's turned band (12.45-12.95 mm) in the 13 mm collet. The chuck's
+# runout is set on the .500 minus pin (gauges.pin-gauges-minus) in that
+# collet, to .0005 total on the lever indicator (12 of its .001 mm
+# divisions).
+collet_mm = 13
+runout_pin_in = 0.5
+runout_tir_in = 0.0005
+runout_tir_mm = 0.0127
 # The bottoming tap's lead: about 1.5 threads at 24 per inch.
 tap_lead_in = 0.0625
 # Left a side on the spigot for its finish passes.
@@ -128,6 +141,26 @@ id = "file"
 name = "Smooth file"
 short = "smooth file"
 ref = "jig-files"
+
+[[tools]]
+id = "collet-chuck"
+name = "ER-40 collet chuck (PM ER40-ADJ-D1-4), with its spanner"
+ref = "collet-chuck-er40-d1-4"
+
+[[tools]]
+id = "collets"
+name = "ER-40 collet, 13 mm"
+ref = "er40-collets-accusize-3350-0586"
+
+[[tools]]
+id = "dti"
+name = "Lever test indicator on its magnetic base"
+ref = "dti"
+
+[[tools]]
+id = "pins-minus"
+name = "Class ZZ minus pin gauges, .251–.500 set (Haas 09-0116)"
+ref = "pin-gauges-minus"
 
 [[setups]]
 machine_kind = "other"
@@ -250,14 +283,25 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round on the head: face to length, turn the spigot"
+uses = ["collet-chuck", "collets", "pins-minus"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap on the head, {{process.regrip_grip_in:.2dot}} in of it in the jaws from the head end; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the plug axially: Op 100 locates the head-end face by the length read instead."
-datum = "The head-end face (in the jaws), located through the length read: Op 100 presets the DRO so the head-end face is Z-{{cad.length_in:.3dot}} and the faced spigot end Z0. The length and the shoulder are both cut from that face, as the drawing dimensions them; the setting error, about .003 (the calipers reading and the tool's touch on the face), stays inside their {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} and {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} bands."
-diagram = { file = "diagrams/regrip.svg", alt = "The plug turned round, its head in the jaws over a shim wrap: the AR tool facing the parted end to length from the head-end face, located through the length read, the setup's first cut." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "none" }
+holding = "The ER-40 collet chuck in place of the 3-jaw, its runout set in Op 90; the {{process.collet_mm:d}} mm collet on the head, {{process.regrip_grip_in:.2dot}} in of it in the collet from the head end, the nut tightened with the chuck's spanner; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the plug axially: Op 110 locates the head-end face by the length read instead."
+datum = "The head-end face (in the collet), located through the length read: Op 110 presets the DRO so the head-end face is Z-{{cad.length_in:.3dot}} and the faced spigot end Z0. The length and the shoulder are both cut from that face, as the drawing dimensions them; the setting error, about .003 (the calipers reading and the tool's touch on the face), stays inside their {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} and {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} bands."
+diagram = { file = "diagrams/regrip.svg", alt = "The plug turned round, its head in the ER-40 collet: the AR tool facing the parted end to length from the head-end face, located through the length read, the setup's first cut." }
+lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.outer_regrip_jaw_z_far_mm}}" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "dti"
+drilling = "none"
+sizing = "other"
+instruction = "The collet chuck on the spindle nose. Its runout, before the plug goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out."
+inspection = "The pin within {{process.runout_tir_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -302,9 +346,9 @@ tool = "sharp"
 drilling = "none"
 sizing = "other"
 settings = "sm-end-plug-sharp-nose-1018"
-diagram = { file = "diagrams/regrip-root.svg", alt = "The plug turned round on its head in the 3-jaw over a shim wrap, the spigot finished: the sharp-nose tool, its chuck-side flank on the shoulder face, plunged up into the root to the spigot's Ø, cutting the AR's fillet out." }
+diagram = { file = "diagrams/regrip-root.svg", alt = "The plug turned round on its head in the ER-40 collet, the spigot finished: the sharp-nose tool, its chuck-side flank on the shoulder face, plunged up into the root to the spigot's Ø, cutting the AR's fillet out." }
 cut_diameter_mm = "{{cad.step_dia_mm}}"
-instruction = "Sharp-nose tool on centre, spindle running, {{fluid.form}} on its nose. Touch the nose on the finished spigot about .10 from the shoulder until it just marks and set DRO X there to the spigot's last miked Ø (Op 110). Back out to DRO X that Ø plus .080 (.040 a side: clear of the AR's fillet, under the head's rim). Bring the tool's chuck-side flank onto the shoulder face until it just marks and lock the carriage."
+instruction = "Sharp-nose tool on centre, spindle running, {{fluid.form}} on its nose. Touch the nose on the finished spigot about .10 from the shoulder until it just marks and set DRO X there to the spigot's last miked Ø (Op 120). Back out to DRO X that Ø plus .080 (.040 a side: clear of the AR's fillet, under the head's rim). Bring the tool's chuck-side flank onto the shoulder face until it just marks and lock the carriage."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -315,12 +359,12 @@ sizing = "other"
 instruction = "Feed the plunge by hand on the cross-slide handwheel (power feed off), light and steady, slowing over the last .010 on the radius, and stop at DRO X the miked Ø, no further: the nose cuts the AR's fillet out of the root and leaves its own corner, the sheet's R{{cad.shoulder_root_r_max_in:.3dot}} MAX. Back out in X and unlock the carriage."
 settings = "sm-end-plug-sharp-nose-1018"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
-inspection = "Root: square to the eye, no fillet, step or groove at the spigot's end (MHA-SM-01's arm end seats on this face); the spigot by micrometer next to the root as Op 110."
+inspection = "Root: square to the eye, no fillet, step or groove at the spigot's end (MHA-SM-01's arm end seats on this face); the spigot by micrometer next to the root as Op 120."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If Op 130's root check fails: a fillet still showing: the tool did not reach the spigot or its nose has worn round; stone the nose sharp, touch on again and repeat Ops 120–130. A step at the root (the plunge stopped short): unlock the carriage, bring the flank onto the shoulder face again until it just marks and relock the carriage, plunge by hand again to the DRO X reading, then Op 130's check again. A groove into the spigot or the shoulder face (plunged past), or the spigot next to the root under the recorded bore less {{cad.step_clearance_max_in:.3dot}}: scrap; make another from a new sawn piece (Setups 1 and 2)."
+instruction = "If Op 140's root check fails: a fillet still showing: the tool did not reach the spigot or its nose has worn round; stone the nose sharp, touch on again and repeat Ops 130–140. A step at the root (the plunge stopped short): unlock the carriage, bring the flank onto the shoulder face again until it just marks and relock the carriage, plunge by hand again to the DRO X reading, then Op 140's check again. A groove into the spigot or the shoulder face (plunged past), or the spigot next to the root under the recorded bore less {{cad.step_clearance_max_in:.3dot}}: scrap; make another from a new sawn piece (Setups 1 and 2)."
 
 [[setups]]
 machine_kind = "other"
@@ -345,7 +389,7 @@ inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}; 
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Long overall (Op 160): read a new L0 as in Op 90 (the bore record stands), then Op 100 with it (the shoulder untouched), Op 150 (the spigot end's edge broken again) and Op 160. Short overall or head length out (Op 160), or spigot under the recorded bore less {{cad.step_clearance_max_in:.3dot}} (Op 110): scrap; make another from a new sawn piece (Setups 1 and 2)."
+instruction = "Long overall (Op 170): read a new L0 as in Op 100 (the bore record stands), then Op 110 with it (the shoulder untouched), Op 160 (the spigot end's edge broken again) and Op 170. Short overall or head length out (Op 170), or spigot under the recorded bore less {{cad.step_clearance_max_in:.3dot}} (Op 120): scrap; make another from a new sawn piece (Setups 1 and 2)."
 
 [[setups.operations]]
 instruction = "Wipe the plug clean, then a light film of {{fluid.finish}} over the head and into the tapped hole (finish: bare, oiled); leave the spigot and the shoulder dry and clean for the Loctite 638 bond."

@@ -5,8 +5,14 @@
 # is turned. Setup 1 on the bar: calipers the bar, face the end (Z0), spot, drill
 # #10 (.1935, inside the .193-.197 DRILL THRU) through and past the parting
 # line, part off .02 long. Setup 2: the spacer turned round, the faced end
-# .40 in the 3-jaw over a shim wrap, the parted end out. Nothing seats it
-# axially (the jaw tips may stand proud of the chuck face), so the length is
+# .40 in the ER-40 collet chuck (owner ruling 2026-12-05, audit Q-T2: a round
+# regrip goes in the collet chuck, not the 3-jaw over a shim wrap), the parted
+# end out. The outside's .43-.45 band straddles 11 mm, so the spacer takes the
+# 12 mm collet, or the 11 mm when it reads .433 or under (each collet grips
+# from 1 mm under its size: holders.er40-collets-accusize-3350-0586). PM
+# publishes no runout for the chuck, so Op 60 sets it with the adjusting
+# screws on the .450 minus pin in the 12 mm collet. Nothing seats the spacer
+# axially, so the length is
 # set from the calipers, not from a stop: calipers the length at the outer rim,
 # touch the AR lightly at that rim and preset the DRO to that length less
 # the .732 nominal, face to Z0 in one setting. The length prints .732 at the
@@ -57,8 +63,22 @@ blade_width_in = 0.0625
 parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts.
 jaw_clearance_in = 0.1
-# Setup 2: how much of the spacer the jaws take, from its faced end.
+# Setup 2: how much of the spacer the collet takes, from its faced end.
 regrip_grip_in = 0.4
+# Setup 2's ER-40 collets (holders.er40-collets-accusize-3350-0586, each
+# from 1 mm under its size to its size; cad/scripts/test_collet_chmgpnsm.py):
+# the outside's band, .430-.450 (10.92-11.43 mm), lies in the 12 mm collet's
+# 11-12 mm above .433 and in the 11 mm's at .433 or under. The chuck's
+# runout is set on the .450 minus pin (gauges.pin-gauges-minus) in the 12 mm
+# collet, to .0005 total on the lever indicator (12 of its .001 mm
+# divisions); a collet changed after it adds its own .0003 (the maker's).
+collet_mm = 12
+collet_small_mm = 11
+collet_small_max_in = 0.433
+runout_collet_mm = 12
+runout_pin_in = 0.45
+runout_tir_in = 0.0005
+runout_tir_mm = 0.0127
 
 [[tools]]
 id = "ar"
@@ -89,6 +109,26 @@ ref = "jig-files"
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
+
+[[tools]]
+id = "pins-minus"
+name = "Class ZZ minus pin gauges, .251–.500 set (Haas 09-0116)"
+ref = "pin-gauges-minus"
+
+[[tools]]
+id = "collet-chuck"
+name = "ER-40 collet chuck (PM ER40-ADJ-D1-4), with its spanner"
+ref = "collet-chuck-er40-d1-4"
+
+[[tools]]
+id = "collets"
+name = "ER-40 collets, 11 and 12 mm"
+ref = "er40-collets-accusize-3350-0586"
+
+[[tools]]
+id = "dti"
+name = "Lever test indicator on its magnetic base"
+ref = "dti"
 
 [[setups]]
 machine_kind = "lathe"
@@ -155,13 +195,24 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round: face the parted end to length"
+uses = ["collet-chuck", "collets", "pins-minus"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in in the jaws from the Setup 1 faced end (a pencil line that far from it at the jaw fronts); the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the spacer axially: the jaw tips may stand proud of the chuck face."
-datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length read in Op 60; the setting error, about .001 either way, plus a touch mark of at most .001, which only shortens it, stays well inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band."
-diagram = { file = "diagrams/regrip.svg", alt = "The spacer turned round, its faced end {{process.regrip_grip_in:.2dot}} in the jaws over the brass shim wrap with nothing behind it; the AR tool faces the parted end to length, fed in to the centre." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+holding = "The ER-40 collet chuck in place of the 3-jaw, its runout set in Op 60; the {{process.collet_mm:d}} mm collet, or the {{process.collet_small_mm:d}} mm if the bar read {{process.collet_small_max_in:.3dot}} or under in Op 10: {{process.regrip_grip_in:.2dot}} in of the spacer in the collet from the Setup 1 faced end (a pencil line that far from it at the collet's nose), the nut tightened with the chuck's spanner; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the spacer axially."
+datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length read in Op 70; the setting error, about .001 either way, plus a touch mark of at most .001, which only shortens it, stays well inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band."
+diagram = { file = "diagrams/regrip.svg", alt = "The spacer turned round, its faced end {{process.regrip_grip_in:.2dot}} in the ER-40 collet with nothing behind it; the AR tool faces the parted end to length, fed in to the centre." }
+lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "dti"
+drilling = "none"
+sizing = "other"
+instruction = "The collet chuck on the spindle nose. Its runout, before the spacer goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.runout_collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out. If the bar read {{process.collet_small_max_in:.3dot}} or under in Op 10, change to the {{process.collet_small_mm:d}} mm collet."
+inspection = "The pin within {{process.runout_tir_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -178,7 +229,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If over {{cad.length_max_in:.3dot}} in Op 60: chuck it again and face it as in Op 60 from that reading (re-touch, preset, face to Z0), then calipers it again."
+instruction = "If over {{cad.length_max_in:.3dot}} in Op 70: chuck it again and face it as in Op 70 from that reading (re-touch, preset, face to Z0), then calipers it again."
 
 [[setups]]
 machine_kind = "other"

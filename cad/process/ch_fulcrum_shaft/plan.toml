@@ -4,8 +4,14 @@
 # Route chosen for speed: the O.D. is 1/4 ground stock as supplied (1/4 REF,
 # GROUND ROD, AS SUPPLIED on the sheet; owner ruling 2026-11-20, #2346: a ground-stock shaft is
 # cut to length, faced and has its features added, never turned on its
-# fitted diameter). Saw a blank a little long; in the 3-jaw over a shim wrap,
-# a short stick-out, the rest of the bar back in the spindle bore: face end A;
+# fitted diameter). Saw a blank a little long; in the ER-40 collet chuck's
+# 7 mm collet (owner ruling 2026-12-05, audit Q-T2: a round regrip goes in the
+# collet chuck, not the 3-jaw over a shim wrap; the ground Ø.25, 6.35 mm, lies
+# in the 7 mm collet's 6-7 mm, holders.er40-collets-accusize-3350-0586), a
+# short stick-out, the rest of the bar back through the chuck into the
+# spindle bore: face end A. PM publishes no runout for the chuck, so Op 20
+# sets it with the adjusting screws on the .250 minus pin in the same collet,
+# and it stays set through Setup 5;
 # turn it round, face end B to the 7.01 tip-to-tip length (a full hemisphere
 # keeps its apex on the faced plane) and sweep dome B with the
 # LittleMachineShop 2569 ball turner set to R.125 on a trial offcut; turn it
@@ -24,7 +30,7 @@
 # is the fallback for any dome it cannot reach. Confirm each dome is convex
 # and reachable before buying." Reach test, both ends alike: convex SR.125
 # hemisphere, ball Ø.25 under the tool's .75; each end free (no centre); the
-# .50 stickout holds the dome's centre .50 - .125 = .375 out of the jaws (the
+# .50 stickout holds the dome's centre .50 - .125 = .375 out of the collet (the
 # frame's arms need .25) and stays under 3 x Ø.25 = .75; nothing over Ø.75 on
 # the shaft. Reachable. The radius is set once on a trial offcut and checked
 # with the radius gauges' 1/8 leaf (the hemisphere's REF radius is the bar's;
@@ -65,10 +71,20 @@ part = "ch-fulcrum-shaft"
 
 [parameters]
 quantity = 1
+# Setups 2-5, the ER-40 collet chuck (fixtures.collet-chuck-er40-d1-4): the
+# 7 mm collet grips 6-7 mm (holders.er40-collets-accusize-3350-0586), the
+# ground Ø.25 (6.35 mm) in it; cad/scripts/test_collet_chmgpnsm.py checks it.
+# The chuck's runout is set on the .250 minus pin (gauges.pin-gauges-minus)
+# in that collet, to .0005 total on the lever indicator (12 of its .001 mm
+# divisions).
+collet_mm = 7
+runout_pin_in = 0.25
+runout_tir_in = 0.0005
+runout_tir_mm = 0.0127
 stock_dia_in = 0.25
 # Sawn a little over the faced length: about .03 in to face off each end.
 blank_length_in = 7.07
-# Out of the jaw fronts while an end is faced and domed: under 4 × Ø.
+# Out of the collet's nose while an end is faced and domed: under 4 × Ø.
 end_stickout_in = 0.5
 # The radius the ball turner is set to (process key named for the form tool
 # it replaces; the adapter binds the domes' height, the faced length and the
@@ -81,7 +97,7 @@ dome_form_radius_in = 0.125
 # (LittleMachineShop 2569 instructions): .125 + .1875.
 ball_turner_rule_in = 0.3125
 # A trial offcut of the same bar, sawn with the blank, for setting the
-# radius: the .50 stickout plus about .5 in the jaws.
+# radius: the .50 stickout plus about .5 in the collet.
 trial_offcut_in = 1.0
 # The roughing chamfer's leg, ahead of the sweep: .55 × the hemisphere's
 # R.125 (dome pattern, 2026-11-23), under the .0728 (r + R − √2·R on the
@@ -177,6 +193,26 @@ id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
 
+[[tools]]
+id = "collet-chuck"
+name = "ER-40 collet chuck (PM ER40-ADJ-D1-4), with its spanner"
+ref = "collet-chuck-er40-d1-4"
+
+[[tools]]
+id = "collets"
+name = "ER-40 collet, 7 mm"
+ref = "er40-collets-accusize-3350-0586"
+
+[[tools]]
+id = "dti"
+name = "Lever test indicator on its magnetic base"
+ref = "dti"
+
+[[tools]]
+id = "pins"
+name = "Class ZZ minus pin gauges, .061–.250 set (Haas 09-0101)"
+ref = "pin-gauges-minus"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
@@ -198,13 +234,24 @@ feed = "saw arm lowered by hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Datum end: face"
+uses = ["collet-chuck", "collets", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a brass shim wrap on the ground O.D., {{process.end_stickout_in:.2dot}} in out of the jaw fronts; the rest of the blank back in the spindle bore."
-datum = "Z0 (carriage DRO) the datum end, faced in Op 20."
-diagram = { file = "diagrams/end-a.svg", alt = "The blank in the 3-jaw over the shim wrap, the datum end out a half inch: faced square." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+holding = "The ER-40 collet chuck in place of the 3-jaw, its runout set in Op 20; the {{process.collet_mm:d}} mm collet on the ground O.D., {{process.end_stickout_in:.2dot}} in out of the collet's nose, the nut tightened with the chuck's spanner; the rest of the blank back through the chuck into the spindle bore."
+datum = "Z0 (carriage DRO) the datum end, faced in Op 30."
+diagram = { file = "diagrams/end-a.svg", alt = "The blank in the ER-40 collet, the datum end out a half inch: faced square." }
+lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "dti"
+drilling = "none"
+sizing = "other"
+instruction = "The collet chuck on the spindle nose. Its runout, before the blank goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out. The collet stays in, and the screws untouched, through Setup 5. Then dry, spindle stopped and the nut loose: slide the blank in through the collet's nose and on through the chuck into the spindle bore as far as Setups 2–5 put it; it goes by hand, touching nothing. If it stops short: stop the job and ask."
+inspection = "The pin within {{process.runout_tir_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -220,14 +267,14 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
-uses = ["dead-centre", "radius"]
+uses = ["dead-centre", "radius", "collet-chuck", "collets"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over the brass shim wrap on the trial offcut, {{process.end_stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the offcut's end, faced in Op 30, touched with the ball turner's tip in Op 70."
-diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the 3-jaw over the shim wrap, its end faced square with the turning tool." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+holding = "The {{process.collet_mm:d}} mm collet on the trial offcut, {{process.end_stickout_in:.2dot}} in out of the collet's nose, the nut tightened with the chuck's spanner (runout as set in Op 20)."
+datum = "Z0 (carriage DRO) the offcut's end, faced in Op 40, touched with the ball turner's tip in Op 80."
+diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the ER-40 collet, its end faced square with the turning tool." }
+lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -265,7 +312,7 @@ instruction = "Inner frame parallel to the axis: bring the carriage up until the
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: run the cross slide out until the bit clears the end through the whole sweep. Swing the frame through the sweep and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms (they reach .19 either side of the pivot). If they touch: chuck the offcut {{process.end_stickout_in:.2dot}} in out again and repeat Ops 70–80."
+instruction = "Spindle stopped: run the cross slide out until the bit clears the end through the whole sweep. Swing the frame through the sweep and turn the chuck one full turn by hand: the collet nut must miss the outer frame's arms (they reach .19 either side of the pivot). If they touch: chuck the offcut {{process.end_stickout_in:.2dot}} in out again and repeat Ops 80–90."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -288,7 +335,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Light at the leaf's ends (too round): set the bit (Op 60) .001 longer on the depth rod; light at its middle or a ridge at the O.D. (too flat): .001 shorter. Face the dome off (Op 30), draw the offcut back out to {{process.end_stickout_in:.2dot}} in, repeat Op 40 and Ops 70–100; under .30 in the jaws, saw a new offcut. Once it passes, leave the set screw alone."
+instruction = "Light at the leaf's ends (too round): set the bit (Op 70) .001 longer on the depth rod; light at its middle or a ridge at the O.D. (too flat): .001 shorter. Face the dome off (Op 40), draw the offcut back out to {{process.end_stickout_in:.2dot}} in, repeat Op 50 and Ops 80–110; under .30 in the collet, saw a new offcut. Once it passes, leave the set screw alone."
 
 [[setups]]
 machine_kind = "lathe"
@@ -296,10 +343,11 @@ title = "Far end: face to length, form its dome"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Reversed end for end: 3-jaw over the shim wrap, {{process.end_stickout_in:.2dot}} in out, the datum end back in the spindle bore."
-datum = "DRO Z touched on the far end with the facing tool before each skim (Op 130), and with the ball turner's tip in Op 150."
-diagram = { file = "diagrams/end-b.svg", alt = "The shaft reversed end for end over the shim wrap, the far end out: faced to the 7.01 length." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+uses = ["collet-chuck", "collets"]
+holding = "Reversed end for end: the {{process.collet_mm:d}} mm collet on the ground O.D., {{process.end_stickout_in:.2dot}} in out of the collet's nose, the nut tightened with the chuck's spanner (runout as set in Op 20), the datum end back through the chuck into the spindle bore."
+datum = "DRO Z touched on the far end with the facing tool before each skim (Op 140), and with the ball turner's tip in Op 160."
+diagram = { file = "diagrams/end-b.svg", alt = "The shaft reversed end for end in the ER-40 collet, the far end out: faced to the 7.01 length." }
+lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -307,7 +355,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the far end square in light skims, reading the length between them (Op 130), to {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}, aiming {{cad.faced_length_in:.3dot}}: the tip-to-tip length (each dome is a full hemisphere, its tip on the faced plane)."
+instruction = "Face the far end square in light skims, reading the length between them (Op 140), to {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}, aiming {{cad.faced_length_in:.3dot}}: the tip-to-tip length (each dome is a full hemisphere, its tip on the faced plane)."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -324,18 +372,18 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°: rough the far end's corner off as Op 40, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
+instruction = "Compound at 45°: rough the far end's corner off as Op 50, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Ball turner in its holder, bit as set in Op 60 (set screw untouched), inner frame parallel to the axis: bring the carriage up until the tip just touches the far end's faced end; lock the carriage and zero the DRO Z. It stays locked until the dome is done."
+instruction = "Ball turner in its holder, bit as set in Op 70 (set screw untouched), inner frame parallel to the axis: bring the carriage up until the tip just touches the far end's faced end; lock the carriage and zero the DRO Z. It stays locked until the dome is done."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: cross slide out until the bit clears the far end through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms. If they touch: unlock the carriage, chuck the shaft {{process.end_stickout_in:.2dot}} in out again, then Ops 150–160 again."
+instruction = "Spindle stopped: cross slide out until the bit clears the far end through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the collet nut must miss the outer frame's arms. If they touch: unlock the carriage, chuck the shaft {{process.end_stickout_in:.2dot}} in out again, then Ops 160–170 again."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -343,8 +391,8 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep; then sweep and feed in as Op 90, to {{cad.dome_far_form_sweep_deg:.0f}}°."
-inspection = "As Op 90: stop when the flat at the apex just vanishes."
+instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep; then sweep and feed in as Op 100, to {{cad.dome_far_form_sweep_deg:.0f}}°."
+inspection = "As Op 100: stop when the flat at the apex just vanishes."
 gauge_checks = "other"
 settings = "lathe-ball-turner-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -352,13 +400,13 @@ diagram = { file = "diagrams/end-b-dome.svg", alt = "The far end, faced to lengt
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: look at the far dome under the loupe, all round. Its SR is a REF size, set by the trial (Op 100): no leaf check here."
+instruction = "Spindle stopped: look at the far dome under the loupe, all round. Its SR is a REF size, set by the trial (Op 110): no leaf check here."
 inspection = "No pip, flat or ring at the tip; no step or ridge where the dome meets the O.D."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A flat at the tip: the pivot is short of the axis: one more sweep with the cross slide in .001 (Op 170), then Op 180 again. A ring or point at the tip, or a step or ridge at the O.D.: scrap the shaft and make another from Setup 1."
+instruction = "A flat at the tip: the pivot is short of the axis: one more sweep with the cross slide in .001 (Op 180), then Op 190 again. A ring or point at the tip, or a step or ridge at the O.D.: scrap the shaft and make another from Setup 1."
 
 [[setups]]
 machine_kind = "lathe"
@@ -366,10 +414,11 @@ title = "Datum end: form its dome"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Reversed end for end again: 3-jaw over the shim wrap, {{process.end_stickout_in:.2dot}} in out, the far dome back in the spindle bore."
-datum = "DRO Z zeroed with the ball turner's tip on the datum end (faced in Op 20) in Op 210."
-diagram = { file = "diagrams/end-a-dome.svg", alt = "The shaft reversed end for end again over the shim wrap, the datum end out: its corner roughed off at 45° with the turning tool." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
+uses = ["collet-chuck", "collets"]
+holding = "Reversed end for end again: the {{process.collet_mm:d}} mm collet on the ground O.D., {{process.end_stickout_in:.2dot}} in out of the collet's nose, the nut tightened with the chuck's spanner (runout as set in Op 20), the far dome back through the chuck into the spindle bore."
+datum = "DRO Z zeroed with the ball turner's tip on the datum end (faced in Op 30) in Op 220."
+diagram = { file = "diagrams/end-a-dome.svg", alt = "The shaft reversed end for end again in the ER-40 collet, the datum end out: its corner roughed off at 45° with the turning tool." }
+lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -377,18 +426,18 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°: rough the datum end's corner off as Op 40, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
+instruction = "Compound at 45°: rough the datum end's corner off as Op 50, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Ball turner in its holder, bit as set in Op 60 (set screw untouched), inner frame parallel to the axis: bring the carriage up until the tip just touches the datum end's faced end; lock the carriage and zero the DRO Z. It stays locked until the dome is done."
+instruction = "Ball turner in its holder, bit as set in Op 70 (set screw untouched), inner frame parallel to the axis: bring the carriage up until the tip just touches the datum end's faced end; lock the carriage and zero the DRO Z. It stays locked until the dome is done."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: cross slide out until the bit clears the datum end through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms. If they touch: unlock the carriage, chuck the shaft {{process.end_stickout_in:.2dot}} in out again, then Ops 210–220 again."
+instruction = "Spindle stopped: cross slide out until the bit clears the datum end through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the collet nut must miss the outer frame's arms. If they touch: unlock the carriage, chuck the shaft {{process.end_stickout_in:.2dot}} in out again, then Ops 220–230 again."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -396,8 +445,8 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep; then sweep and feed in as Op 90, to {{cad.dome_datum_form_sweep_deg:.0f}}°."
-inspection = "As Op 90: stop when the flat at the apex just vanishes."
+instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep; then sweep and feed in as Op 100, to {{cad.dome_datum_form_sweep_deg:.0f}}°."
+inspection = "As Op 100: stop when the flat at the apex just vanishes."
 gauge_checks = "other"
 settings = "lathe-ball-turner-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -411,11 +460,11 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A flat at the tip: one more sweep with the cross slide in .001 (Op 230), then Op 240 again. A ring or point at the tip, or a step or ridge at the O.D.: scrap the shaft and make another from Setup 1."
+instruction = "A flat at the tip: one more sweep with the cross slide in .001 (Op 240), then Op 250 again. A ring or point at the tip, or a step or ridge at the O.D.: scrap the shaft and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Take the shaft out, stand it on the datum tip on the surface plate against the 1-2-3 block as Op 130, and read the far tip with the height gauge: each tip stayed on its faced plane."
+instruction = "Take the shaft out, stand it on the datum tip on the surface plate against the 1-2-3 block as Op 140, and read the far tip with the height gauge: each tip stayed on its faced plane."
 inspection = "Length tip to tip {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}}" }]
 
@@ -483,7 +532,7 @@ sizing = "other"
 instruction = "Break the flats' edges with the smooth file, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. and the domes untouched."
 
 [[setups.operations]]
-instruction = "Datum flat: read with the calipers from the datum tip to the flat's nearer end, and the flat's length. Far flat: read from the far tip to the far flat's end nearer the far tip, and its length; its station from the datum tip is the Op 260 length less those two readings."
+instruction = "Datum flat: read with the calipers from the datum tip to the flat's nearer end, and the flat's length. Far flat: read from the far tip to the far flat's end nearer the far tip, and its length; its station from the datum tip is the Op 270 length less those two readings."
 inspection = "Datum flat from the datum tip {{cad.flat_datum_station_min_in:.2dot}}–{{cad.flat_datum_station_max_in:.2dot}}, far flat from the datum tip {{cad.flat_far_station_min_in:.2dot}}–{{cad.flat_far_station_max_in:.2dot}}; each {{cad.flat_datum_length_min_in:.2dot}}–{{cad.flat_datum_length_max_in:.2dot}} long."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_datum_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_datum_length_band_mm}}" }]
 

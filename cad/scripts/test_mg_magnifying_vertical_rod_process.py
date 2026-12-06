@@ -45,8 +45,8 @@ STEP = export_features.requirement_manifest("mg_magnifying_vertical_rod")["featu
 @pytest.mark.parametrize(
     "allowance",
     [
-        pytest.param(PARAMETERS["finish_allowance_in"], id="Op 70 rough"),
-        pytest.param(0.0, id="Op 80 finish"),
+        pytest.param(PARAMETERS["finish_allowance_in"], id="Op 80 rough"),
+        pytest.param(0.0, id="Op 90 finish"),
     ],
 )
 def test_the_blanks_turning_keeps_the_dead_centre(allowance: float) -> None:

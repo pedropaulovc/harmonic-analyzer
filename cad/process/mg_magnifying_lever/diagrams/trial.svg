@@ -1,3 +1,93 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- The trial offcut, its end faced (the ball turner has its own picture). Shell: prechips.shaft_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="turned-shaft" data-hold="blank" data-out="datum" data-work="face" data-wrap="shim" data-piece="offcut"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 488.45" width="720" height="488.45" font-family="Arial, Helvetica, sans-serif" font-size="14">
+<!-- Hand picture, to scale, from the prechips turned-shaft template's render (prechips.turned_shaft_diagrams), the 3-jaw's jaws and shim wrap redrawn as the ER-40 collet chuck: body, nut and collet schematic, the collet drawn short, its nose where the jaw fronts were. The trial offcut in the ER-40 collet; the AR tool faces its end to Z0; the ball turner has its own picture. Styles: prechips.palette. -->
+<defs>
+  <marker id="prechips-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#111" />
+  </marker>
+  <pattern id="prechips-cut" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="6" height="6" fill="#fbe1dd" />
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#b33" stroke-width="1.6" />
+  </pattern>
+  <pattern id="prechips-sec" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <rect width="6" height="6" fill="#d7e1ec" />
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#333" stroke-width="0.9" />
+  </pattern>
+  <pattern id="prechips-thread" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="4" fill="#fff" />
+    <path d="M0 0L4 4M4 0L0 4" stroke="#333" stroke-width="0.8" />
+  </pattern>
+  <pattern id="prechips-vise" width="6" height="6" patternUnits="userSpaceOnUse">
+    <rect width="6" height="6" fill="#dcdee1" />
+    <line x1="0" y1="3" x2="6" y2="3" stroke="#9a9fa6" stroke-width="1" />
+  </pattern>
+  <pattern id="prechips-plate" width="8" height="8" patternUnits="userSpaceOnUse">
+    <rect width="8" height="8" fill="#e6e8ea" />
+    <line x1="4" y1="0" x2="4" y2="8" stroke="#9a9fa6" stroke-width="1" />
+  </pattern>
+  <pattern id="prechips-bond" width="10" height="6" patternUnits="userSpaceOnUse">
+    <rect width="10" height="6" fill="#f4f1e4" />
+    <path d="M1 1.5H5M6 4.5H10" stroke="#555" stroke-width="1" />
+  </pattern>
+  <pattern id="prechips-support" width="4" height="4" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.1" fill="#2f6b3a" />
+  </pattern>
+</defs>
+<rect class="paper" width="720" height="488.45" fill="#fff" />
+<g class="fixture-vise" fill="url(#prechips-vise)" stroke="#555" stroke-width="1.2">
+<rect x="146" y="163.55" width="60" height="212.9" />
+</g>
+<g class="part-arriving" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="8 4">
+<rect x="70" y="225.55" width="329.35" height="88.9" />
+</g>
+<g class="part-kept" fill="#d7e1ec" stroke="#111" stroke-width="1.6">
+<path d="M110 225.55L347.79 225.55L392.24 225.55L392.24 270L392.24 270L392.24 314.45L347.79 314.45L110 314.45L105 303.34L115 281.11L105 258.89L115 236.66L110 225.55Z" />
+</g>
+<g class="part-removed" fill="url(#prechips-cut)" stroke="none">
+<rect x="392.24" y="225.55" width="7.11" height="88.9" />
+</g>
+<g class="clamp" fill="#6b7178" stroke="#111" stroke-width="1.2">
+<polygon points="250,225.55 250,211.55 240,197.55 140,209.55 140,225.55" />
+<polygon points="250,314.45 250,328.45 240,342.45 140,330.45 140,314.45" />
+</g>
+<g class="fixture-vise" fill="url(#prechips-vise)" stroke="#555" stroke-width="1.2">
+<polygon points="248,210.55 239,196.55 206,196.55 206,175.55 248,175.55" />
+<polygon points="248,329.45 239,343.45 206,343.45 206,364.45 248,364.45" />
+</g>
+<g class="cutter" fill="#e0a800" stroke="#111" stroke-width="1.6">
+<path d="M396.24 320.45l18 5v28h-18z" />
+</g>
+<g class="centre-line" fill="none" stroke="#555" stroke-width="0.9" stroke-dasharray="16 3 3 3">
+<line x1="60" y1="270" x2="519.35" y2="270" />
+</g>
+<g class="datum" fill="#b22" stroke="#b22" stroke-width="2.4">
+<line x1="392.24" y1="215.55" x2="392.24" y2="324.45" />
+</g>
+<g class="arrow" stroke="#111" stroke-width="1.5" marker-end="url(#prechips-arr)">
+<line x1="424.24" y1="352.45" x2="424.24" y2="324.45" />
+</g>
+<g class="dims" fill="none" stroke="#111" stroke-width="1">
+<line x1="250" y1="316.45" x2="250" y2="362.45" />
+<line x1="392.24" y1="316.45" x2="392.24" y2="362.45" />
+<line x1="250" y1="358.45" x2="392.24" y2="358.45" marker-start="url(#prechips-arr)" marker-end="url(#prechips-arr)" />
+</g>
+<g class="leader" fill="none" stroke="#333" stroke-width="0.9">
+<polyline points="158.1 150.55 227 175.55" />
+<circle cx="227" cy="175.55" r="1.8" class="leader-dot" fill="#333" stroke="none" />
+<polyline points="405.24 394.45 405.24 378.45 405.24 344.45" />
+<circle cx="405.24" cy="344.45" r="1.8" class="leader-dot" fill="#333" stroke="none" />
+</g>
+<g class="label" fill="#111">
+<text x="388.24" y="338.45" text-anchor="end" class="datum-label" fill="#b22" font-weight="bold">Z0</text>
+<text x="321.12" y="353.45" text-anchor="middle">.400 out</text>
+<text x="158.1" y="129.55" text-anchor="middle">ER-40 collet chuck,</text>
+<text x="158.1" y="145.55" text-anchor="middle">the {{process.collet_mm:d}} mm collet on the offcut</text>
+<text x="405.24" y="410.45" text-anchor="middle">turning tool</text>
+<text x="405.24" y="426.45" text-anchor="middle">(schematic):</text>
+<text x="405.24" y="442.45" text-anchor="middle">face the end</text>
+<text x="405.24" y="458.45" text-anchor="middle">to Z0</text>
+<text x="405.24" y="474.45" text-anchor="middle">cross-slide in</text>
+</g>
+<g class="title" fill="#555" font-style="italic">
+<text x="20" y="24">Trial offcut in the chuck, seen from above</text>
+</g>
+</svg>
