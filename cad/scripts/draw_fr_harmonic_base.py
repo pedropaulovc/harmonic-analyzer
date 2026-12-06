@@ -2201,13 +2201,8 @@ def build(adapter: Any) -> dict[str, str]:
         label="harmonic-base mounting",
         unit=UNIT,
         location_places=3,
+        combine_same_size=True,
     )
-    hole_feature = _early_bound(
-        _early_bound(hole_table, "IHoleTableAnnotation").HoleTable, "IHoleTable"
-    )
-    hole_feature.CombineSameSize = True
-    if not hole_feature.CombineSameSize or hole_feature.CombineTags:
-        raise RuntimeError("base hole table did not retain individual coordinate tags")
     if int(hole_table.RowCount) != len(TABLE_HOLES) + 1:
         raise RuntimeError("combining base hole sizes changed individual table rows")
     table_flag = _annotate_hole_table_rows(hole_table)

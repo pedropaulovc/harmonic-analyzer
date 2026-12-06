@@ -496,7 +496,8 @@ def _size_cells_merged(table: Any, column: int = 3) -> bool | None:
     last = int(table.RowCount) - 1
     try:
         for row in range(2, last + 1):
-            state = table.IsCellMerged(row, column)
+            # WithRow/WithColumn are [in, out] ints: seed them, read the tuple.
+            state = table.IsCellMerged(row, column, 0, 0)
             merged = state[0] if isinstance(state, tuple) else state
             if not merged:
                 return False
@@ -793,15 +794,10 @@ def build(adapter: Any) -> dict[str, str]:
         unit="in",
         location_places=3,
         basic_locations=False,
+        # All nine taps share one size: one merged SIZE cell, one tag and
+        # X/Y LOC row per hole (matching draw_fr_harmonic_base).
+        combine_same_size=True,
     )
-    # All nine taps share one size, so merge group A SIZE cells natively while
-    # keeping one tag and X/Y LOC row per hole (matching draw_fr_harmonic_base).
-    hole_feature = _early_bound(
-        _early_bound(hole_table, "IHoleTableAnnotation").HoleTable, "IHoleTable"
-    )
-    hole_feature.CombineSameSize = True
-    if not hole_feature.CombineSameSize or hole_feature.CombineTags:
-        raise RuntimeError("platen-guide hole table did not keep one tag per hole")
     drawing_model.EditRebuild3()
     if int(hole_table.RowCount) != len(HOLE_STATIONS_MM) + 1:
         raise RuntimeError("combining the platen-guide tap sizes changed the table rows")

@@ -172,6 +172,7 @@ def insert_hole_table(
     starting_hole_tag: str = "A",
     unit: str = "mm",
     location_places: int | None = None,
+    combine_same_size: bool = False,
 ) -> Any:
     """Insert the model-associated TAG/X LOC/Y LOC/SIZE hole table on ``view``.
 
@@ -333,7 +334,16 @@ def insert_hole_table(
         _check_hole_table_locations(
             contents, expected_locations_mm, label=label, unit=unit
         )
-    _replace_size_column(draw, table, hole_values, unit=unit, label=label)
+    _replace_size_column(
+        draw,
+        table,
+        hole_values,
+        combine_same_size=combine_same_size,
+        unit=unit,
+        label=label,
+    )
+    if bool(feature.CombineTags):
+        raise RuntimeError(f"{label} hole table combined its tags")
     _telemetry.success(f"native hole table inserted: {rows - 1} holes, header={header}")
     return table
 
@@ -526,14 +536,16 @@ def _replace_size_column(
     table: Any,
     holes: HoleValues,
     *,
+    combine_same_size: bool,
     unit: str,
     label: str,
 ) -> None:
     """Swap the native SIZE column for one written at the hole precision.
 
-    Same title, width, cell text format and row heights as the native column,
-    and the native table's merge of consecutive rows that print alike; only
-    the printed diameters and depths change.
+    Same title, width, cell text format and row heights as the native column;
+    with ``combine_same_size`` consecutive rows printing alike merge, as the
+    native ``IHoleTable.CombineSameSize`` merges them. Only the printed
+    diameters and depths change.
     """
     extension = _early_bound(draw.Extension, "IModelDocExtension")
     places = int(
@@ -591,7 +603,7 @@ def _replace_size_column(
                 f"{label} hole-table SIZE row {row} did not persist: "
                 f"wrote {text!r}, reads {shown!r}"
             )
-    runs = size_merge_runs(texts)
+    runs = size_merge_runs(texts) if combine_same_size else []
     for first, last in runs:
         if not table.MergeCells(first, _SIZE_COLUMN, last, _SIZE_COLUMN):
             raise RuntimeError(f"{label} SIZE rows {first}-{last} did not merge")
@@ -618,7 +630,7 @@ def _replace_size_column(
 
 
 def size_merge_runs(texts: dict[int, str]) -> list[tuple[int, int]]:
-    """Row spans the native hole table merges: consecutive rows printing alike."""
+    """Row spans CombineSameSize merges: consecutive rows printing alike."""
     runs: list[tuple[int, int]] = []
     run: list[int] = []
     for row in sorted(texts):
