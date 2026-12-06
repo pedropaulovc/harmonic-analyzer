@@ -9,7 +9,7 @@
   <rect class="part-removed" x="436.40" y="215.00" width="7.20" height="88.02"/>
   <rect class="clamp" x="323.60" y="197.00" width="94.05" height="106.02"/>
   <rect class="clamp" x="287.60" y="185.00" width="130.05" height="12.00"/>
-  <rect class="cutter" x="417.65" y="95.00" width="25.95" height="283.02"/>
+  <path class="cutter" d="M417.65 99.00L421.98 95.00L426.30 99.00L430.63 95.00L434.95 99.00L439.28 95.00L443.60 99.00L443.60 374.02L439.28 378.02L434.95 374.02L430.63 378.02L426.30 374.02L421.98 378.02L417.65 374.02Z"/>
   <line class="arrow" x1="466.40" y1="65.00" x2="466.40" y2="155.00"/>
   <text class="label" x="474.4" y="95.0">ram down, one pass</text>
   <line class="dims" x1="323.60" y1="408.02" x2="443.60" y2="408.02"/>
@@ -19,8 +19,8 @@
   <text class="label" x="80.0" y="120.0">3/8 A bushing</text>
   <line class="leader" x1="82.00" y1="125.00" x2="333.60" y2="203.00"/>
   <circle class="leader-dot" cx="333.60" cy="203.00" r="2.00"/>
-  <text class="label" x="560.0" y="420.0">1/16 broach</text>
-  <line class="leader" x1="562.00" y1="406.00" x2="441.40" y2="245.00"/>
+  <text class="label" x="745.0" y="420.0" text-anchor="end">1/16 broach, drawn short to break lines</text>
+  <line class="leader" x1="502.00" y1="406.00" x2="441.40" y2="245.00"/>
   <circle class="leader-dot" cx="441.40" cy="245.00" r="2.00"/>
   <text class="label" x="80.0" y="420.0">blank</text>
   <line class="leader" x1="82.00" y1="406.00" x2="272.48" y2="245.00"/>

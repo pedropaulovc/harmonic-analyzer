@@ -298,7 +298,7 @@ EXPLODED_CAPTION = "\n".join(
     )
 )
 CAPTION_XY = (0.020, 0.090)
-STEPS_XY = (0.219, 0.262)
+STEPS_XY = (0.219, 0.265)
 
 Box = tuple[float, float, float, float]
 

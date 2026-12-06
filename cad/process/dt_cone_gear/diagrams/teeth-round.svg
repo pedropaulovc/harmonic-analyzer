@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 150 px/in, from above (X right, +Y up): the round arbor in the head's 3-jaw (jaw faces 1.27 behind X0), its Ø.40 neck to the shoulder, T024 (Ø.5412) from X-.2934 to X0, the collar TL-08 and the nut past it; the #5 cutter's Ø1.75 swing on the operator's side at the finish depth, its centre at X-.3434 (.05 behind the first face); the Y entry and the +X feed to X.0500 arrowed. -->
+  <!-- Hand picture, to scale at 150 px/in, from above (X right, +Y up): the round arbor in the dividing head's 3-jaw (jaw faces 1.27 behind X0), its Ø.40 neck to the shoulder, T024 (Ø.5412) from X-.2934 to X0, the collar TL-08 and the nut past it; the #5 cutter's Ø1.75 swing on the operator's side at the finish depth, its centre at X-.3434 (.05 behind the first face); the Y entry and the +X feed to X.0500 arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
   <text class="title" x="20" y="22">Setup 10, dt-cone-gear-02-round-arbor: the cutter at its entry (T024; to scale, 150 px/in)</text>
   <rect class="clamp" x="220.00" y="74.25" width="183.99" height="91.50"/>
@@ -25,7 +25,7 @@
   <text class="label" x="745.0" y="75.0" text-anchor="end">collar TL-08, nut</text>
   <line class="leader" x1="743.00" y1="80.00" x2="572.50" y2="94.50"/>
   <circle class="leader-dot" cx="572.50" cy="94.50" r="2.00"/>
-  <text class="label" x="40.0" y="450.0">head 3-jaw on the grip</text>
+  <text class="label" x="40.0" y="450.0">dividing head 3-jaw on the grip</text>
   <line class="leader" x1="42.00" y1="436.00" x2="295.00" y2="210.00"/>
   <circle class="leader-dot" cx="295.00" cy="210.00" r="2.00"/>
   <text class="label" x="40.0" y="330.0">#5 cutter, Ø1.75</text>

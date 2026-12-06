@@ -32,7 +32,7 @@
 # lever indicator.
 necessity:
   - id: N-01
-    feature: "sheet 2, fitting steps 18 and 27: CHECK: THE INDICATOR READS (THE READING IS) ZERO WITHIN .0003 (item 1's witness flat, swept .250 by Z)"
+    feature: "sheet 2, fitting steps 19 and 32: CHECK: THE INDICATOR READS (THE READING IS) ZERO WITHIN .0003 (item 1's witness flat, swept .250 by Z)"
     kind: trace
     reason: "flat's clock becomes the cone gears' tooth clock"
     source: "cone_flat_clock (error_budget.yaml, the gear sheets' 1.15 deg keyway-to-tooth clock, owner ruling 2026-11-30 option B): dt_cone_gear_tl_arbor_clock_stack.CONE_CLOCK_STACK_DEG, 1.093-1.113 deg over T030-T120 with the sweep at .0003 (KEY_CLOCK_FROM_FLAT_DEG 0.069), the key's centring in its cut-to-key keyseat (0.076) and the keyseat's .0005 centring on the seat (0.152); at .0005 the stack passes 1.15 deg (1.159 at T120); owner rulings 2026-11-30 (A2, the reading route)"

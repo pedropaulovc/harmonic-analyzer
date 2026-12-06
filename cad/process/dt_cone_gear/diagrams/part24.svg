@@ -13,8 +13,8 @@
   <text class="label" x="30.0" y="410.0">3-jaw, .60 out</text>
   <line class="leader" x1="32.00" y1="396.00" x2="355.00" y2="331.25"/>
   <circle class="leader-dot" cx="355.00" cy="331.25" r="2.00"/>
-  <path class="holes" d="M425.00 178.70L398.81 178.70L377.00 215.00L398.81 251.30L425.00 251.30Z"/>
-  <rect class="holes" x="425.00" y="177.35" width="135.00" height="75.30"/>
+  <path class="holes" d="M460.85 178.70L446.78 178.70L424.97 215.00L446.78 251.30L460.85 251.30Z"/>
+  <rect class="holes" x="460.85" y="177.35" width="99.15" height="75.30"/>
   <rect class="part-removed" x="444.23" y="252.65" width="18.75" height="43.38"/>
   <rect class="cutter" x="444.23" y="252.65" width="18.75" height="165.00"/>
   <line class="arrow" x1="483.61" y1="401.00" x2="483.61" y2="341.00"/>
