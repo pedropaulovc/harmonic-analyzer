@@ -599,7 +599,7 @@ uses = ["probe", "loupe", "deburr"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank (the marked end in the jaws), the shoulder 1/16 in past the jaws' left end, the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end."
+holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank (the marked end in the jaws), its other end .92 past the jaws' left end (the {{cad.knife_stubs_length_in:.2dot}} stub and 1/16 in, steel rule), the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end."
 datum = "Programs sm-summing-lever-37 and -38, one insert at a time. `G54`: X0 the stub's end; Y0 for F W (on the fixed jaw), for E .4375 from W toward the fixed jaw (the ridge midway, .21875 from either); Z0 for -37 .4360 over S (on the parallels), for -38 S (then up)."
 envelope = "other"
 vise_hold = "other"
@@ -780,7 +780,7 @@ fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
 rpm = 2800
 instruction = "Run sm-summing-lever-09-side-b-finish (T2, set 2800). Then, still clamped, the calipers across the plate at P, 1.00 in from each end rib, and across the web at its edge beside the boss."
-inspection = "Plate and web {{cad.plate_underside_thickness_min_in:.3dot}}–{{cad.plate_underside_thickness_max_in:.3dot}} at every reading. If over: touch B on E's end block, `G10 L20 P1 Z<largest reading − {{cad.plate_underside_thickness_nominal_in:.4dot}}>` (Z0 lower by the excess over the program's), run sm-summing-lever-09-side-b-finish again, read again. If under: the lever is scrap."
+inspection = "Plate and web {{cad.plate_underside_thickness_min_in:.3dot}}–{{cad.plate_underside_thickness_max_in:.3dot}} at every reading. If over: touch B on E's end block, `G10 L20 P1 Z<largest reading − {{cad.plate_underside_thickness_nominal_in:.4dot}}>`, -09 again, read again; touch there again, `G10 L20 P1 Z0`. If under: the lever is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.plate_underside_thickness_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.web_thickness_band_mm}}" }]
 diagram = { file = "diagrams/b-finish.svg", alt = "To scale, a section across the bar in a bay, B up: side A's half finished below, the 1/4 in end mill on a finish pass over the plate's B face." }
 milling_cuts = [{ name = "side b finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] }]
