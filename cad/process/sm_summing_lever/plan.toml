@@ -174,6 +174,12 @@ h_max_mm = 11.02645
 # B top .2250 under B, t − c + .0122 (.74 to .76).
 c_max_from_t_mm = 18.598
 c_min_from_t_mm = 18.994
+# Op 360's band on the plate and the web after side B (cam.py derives it):
+# the drawing's .270–.290, its ceiling held to .2856 by the boss, whose
+# tops -04 and -09 cut .2372 over each plate face (boss = plate + .4744,
+# .76 max).
+plate_min_mm = 6.858
+plate_max_mm = 7.254
 # Op 270's gauge-block stacks (.0001 in steps): the stub's upper side over
 # W (the ridge from W plus half the stub's width), and the sharp ridge over
 # the shank face that seats on the floor (the nominal shank less -37's
@@ -386,7 +392,7 @@ milling_cuts = [{ name = "face b", kind = "face", phase = "finish", cutter_dia_m
 instruction = "`G54` again with the 3D probe as Op 20: X0 on the new left end (E), Y0 on the fixed jaw, Z on the fixed jaw's top `G10 L20 P1 Z.7695` (the jaw's top .7695 over the parallels). `M6 T1`, the 1/2 in end mill 1.12 out of its collet; set 2250. Run sm-summing-lever-02-face-b: zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
 
 [[setups.operations]]
-instruction = "Still clamped: the thickness t at the two ends standing out of the jaws, calipers; in the middle, the 3D probe touched on B reads it as Z."
+instruction = "Still clamped: the thickness at the two ends standing out of the jaws, calipers; in the middle, the 3D probe touched on B reads it as Z. Write t, the average of the three, on the sheet."
 inspection = "Thickness {{process.faced_thickness_min_mm:in.3dot}}–{{process.faced_thickness_max_mm:in.3dot}} at all three. If over: probe the jaw's top again, `G10 L20 P1 Z<.7695 + over-size>`, run the file again. If under: the plate and the web, cut later {{cad.plate_top_crest_above_c_nominal_in:.4dot}} under each face, would come out `<t − .9244>`, under {{cad.plate_underside_thickness_min_in:.3dot}}; the blank is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.faced_thickness_min_mm}}", "{{process.faced_thickness_max_mm}}"] }]
 
@@ -794,9 +800,9 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
 rpm = 2800
-instruction = "Run sm-summing-lever-09-side-b-finish (T2, set 2800). Then, still clamped, the calipers across the plate at P, 1.00 in from each end rib, and across the web at its edge beside the boss."
-inspection = "Plate and web {{cad.plate_underside_thickness_min_in:.3dot}}–{{cad.plate_underside_thickness_max_in:.3dot}} at every reading. If over: touch B on E's end block, `G10 L20 P1 Z<largest reading − {{cad.plate_underside_thickness_nominal_in:.4dot}}>` ({{cad.plate_underside_thickness_nominal_in:.4dot}}, the plate's programmed thickness), -09 again, read again; touch there again, `G10 L20 P1 Z0`. If under: the lever is scrap."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.plate_underside_thickness_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.web_thickness_band_mm}}" }]
+instruction = "Run sm-summing-lever-09-side-b-finish (T2, set 2800). Then, still clamped, the calipers across the plate at P, 1.00 in from each end rib, and across the web at its edge beside the boss. The boss, its tops cut .2372 over each face, comes out the plate + .4744 ({{cad.boss_height_max_in:.2dot}} max)."
+inspection = "Plate and web {{process.plate_min_mm:in.3dot}}–{{process.plate_max_mm:in.4dot}} at every reading. If over: touch B on E's end block, `G10 L20 P1 Z<largest reading − {{cad.plate_underside_thickness_nominal_in:.4dot}}>` ({{cad.plate_underside_thickness_nominal_in:.4dot}}, the plate's programmed thickness), -09 again, read again; touch there again, `G10 L20 P1 Z0`. If under: the lever is scrap."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.plate_min_mm}}", "{{process.plate_max_mm}}"] }]
 diagram = { file = "diagrams/b-finish.svg", alt = "To scale, a section across the bar in a bay, B up: side A's half finished below, the 1/4 in end mill on a finish pass over the plate's B face." }
 milling_cuts = [{ name = "side b finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] }]
 

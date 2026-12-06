@@ -1559,6 +1559,20 @@ def context(
         "c_min_from_t_mm",
         min(min(b[1] for b in bands) + c_depth, f["boss"]["height"][1] - boss_over),
     )
+    # Op 360's band on the plate and the web: the drawing's, its ceiling held
+    # so the boss (its tops cut 2 × (boss_h − half_t) over the plate's faces)
+    # stays in its band.
+    boss_over_plate = 2 * (g["boss_h"] - g["half_t"])
+    _agree(
+        plan,
+        "plate_min_mm",
+        max(max(b[0] for b in bands), f["boss"]["height"][0] - boss_over_plate),
+    )
+    _agree(
+        plan,
+        "plate_max_mm",
+        min(min(b[1] for b in bands), f["boss"]["height"][1] - boss_over_plate),
+    )
     for end in window:
         if not (
             g["floor_depth_range"][0]
