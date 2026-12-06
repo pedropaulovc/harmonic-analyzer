@@ -34,10 +34,10 @@
   <path class="fixture-vise" d="M480 376.1L580 376.1L580 500L570 503L560 500L550 503L540 500L530 503L520 500L510 503L500 500L490 503L480 500Z"/>
   <text class="label" x="108" y="400">moving jaw</text>
   <text class="label" x="590" y="440">fixed jaw</text>
-  <!-- Parallels, 1 in on 1/2 in (broken). -->
+  <!-- Parallels, the 1-1/2 in pair (broken). -->
   <path class="fixture-support" d="M280 430L305 430L305 500L300 503L295 500L290 503L285 500L280 503Z"/>
   <path class="fixture-support" d="M455 430L480 430L480 503L475 500L470 503L465 500L460 503L455 500Z"/>
-  <text class="label" x="300" y="522">1 in on 1/2 in parallels, 1-1/2 in (broken)</text>
+  <text class="label" x="300" y="522">1-1/2 in parallels (broken)</text>
   <!-- The blank at the slot: the floor left, the slot's stock hatched. -->
   <rect class="part-removed" x="280" y="330" width="200" height="24.8"/>
   <rect class="part-kept" x="280" y="354.8" width="200" height="75.2"/>
