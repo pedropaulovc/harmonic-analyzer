@@ -29,6 +29,6 @@
   <text class="label" x="590.0" y="380.0">the BS-0's 3-jaw</text>
   <line class="leader" x1="588.00" y1="376.00" x2="490.00" y2="330.00"/>
   <circle class="leader-dot" cx="490.00" cy="330.00" r="2.00"/>
-  <text class="label" x="20.0" y="440.0">The crank's plunger stays in its hole of the blank's circle and the spindle stays locked.</text>
-  <text class="label" x="20.0" y="458.0">Then runout (.0005) and S again, and the flat again: level within .0003.</text>
+  <text class="label" x="20.0" y="440.0">The crank's plunger stays in its hole of the blank's circle; the spindle stays locked while the jaws are turned.</text>
+  <text class="label" x="20.0" y="458.0">Then, unlocked, runout (.0005) and S again; locked again, the flat again: level within .0003.</text>
 </svg>
