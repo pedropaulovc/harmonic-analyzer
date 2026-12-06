@@ -277,6 +277,10 @@ def _expected_rows() -> Iterator[tuple[str, str, list[str]]]:
     sizes = ["1/8", "1/2", "1/16", "9/64", "5/32"]
     assert all(size in parallels["note"] for size in sizes)
     yield "Parallels", "fixtures.parallels-lms-6745", sizes
+    long_set = inventory["fixtures"]["parallels-lms-1232"]
+    long_sizes = ["1/8", "6 in long", "1/2", "1-5/8"]
+    assert all(size in long_set["note"] for size in long_sizes)
+    yield "Parallels", "fixtures.parallels-lms-1232", ["6 long", "1/2 to 1-5/8 high by 1/8"]
 
 
 def test_the_standing_page_prints_the_shop_values() -> None:

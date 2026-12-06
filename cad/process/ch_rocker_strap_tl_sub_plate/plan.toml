@@ -212,8 +212,8 @@ vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 # The plate's top (Z0) must stand above the jaws so the 1/2 in end mill runs
-# out over both of them: the owned set's 1 in and 1/2 in parallels stacked
-# (1.5 in: Z0 3.7 mm above the jaw tops, 6.8 mm of the plate in the jaws).
+# out over both of them: the 1-1/2 in parallels of the 6 in set
+# (fixtures.parallels-lms-1232; 1.5 in: Z0 3.7 mm above the jaw tops, 6.8 mm of the plate in the jaws).
 parallel_height_mm = 38.1
 plate_overhang_mm = 85.7631      # (plate length − jaw width)/2, centred.
 jaw_right_x_mm = 244.4369        # plate_overhang_mm + vise_jaw_width_mm.
@@ -411,9 +411,9 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise indicated <.001 along X. The 1 in and 1/2 in parallels stacked under each jaw (1.5 in), against the jaws, clear of the holes (the nearest is .85 in in from an edge). The plate on them, underside down, FRONT edge at the moving jaw, gripped on its two milled long edges (.27 in the jaws), centred on the jaws (LEFT end at the left); its top (Z0) stands .146 above the jaw tops and 3.38 in past each jaw, a jack under each end. Nothing to the right of or in front of the plate stands above the jaws: the end mill runs out past the right end and the front edge."
+holding = "Vise indicated <.001 along X. The 1-1/2 in parallels of the 6 in set, one under each jaw, against the jaws, clear of the holes (the nearest is .85 in in from an edge). The plate on them, underside down, FRONT edge at the moving jaw, gripped on its two milled long edges (.27 in the jaws), centred on the jaws (LEFT end at the left); its top (Z0) stands .146 above the jaw tops and 3.38 in past each jaw, a jack under each end. Nothing to the right of or in front of the plate stands above the jaws: the end mill runs out past the right end and the front edge."
 datum = "Program ch-rocker-strap-tl-sub-plate-02-top, the plate's frame (the `G54` of the MHA-CH-13 programs): X0 the end-stop face it cuts, {{cad.stop_width_mm:in.3dot}} in in from the LEFT end; Y0 the fence face it cuts, {{cad.fence_width_in:.3dot}} in in front of the back edge (fixed jaw), +Y toward it; Z0 the plate top it cuts, {{cad.plate_top_height_mm:in.3dot}} above the underside. The plate moved or lifted: unclamp, run the first operation again and the file from its start."
-diagram = { file = "diagrams/top.svg", alt = "Plan of the plate in the vise, the fence along the back edge at the fixed jaw, the end stop at the left end, a jack under each end, the fence and end-stop tops this first cut faces hatched; the 1/2 in end mill, to scale, on the fence top's pass that stays off the fixed jaw, fed +X. Section across the jaws: the stacked parallels, the plate above the jaws, the end mill's tip at the fence height." }
+diagram = { file = "diagrams/top.svg", alt = "Plan of the plate in the vise, the fence along the back edge at the fixed jaw, the end stop at the left end, a jack under each end, the fence and end-stop tops this first cut faces hatched; the 1/2 in end mill, to scale, on the fence top's pass that stays off the fixed jaw, fed +X. Section across the jaws: the parallels, the plate above the jaws, the end mill's tip at the fence height." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.width_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.drill_tip_below_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.width_mm}}", along_jaws_mm = "{{cad.length_mm}}", part_height_mm = "{{process.bar_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 # The cantilever from the jaws leaves the jacks out (they only push up, and

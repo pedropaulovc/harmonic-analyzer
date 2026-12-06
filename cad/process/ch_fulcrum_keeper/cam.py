@@ -6,7 +6,7 @@ part's exported ``features.toml`` and the plan/shop TOML, then runs
 checks the posted G-code against :func:`expectations`. The keeper's sizes
 come from the feature export (its sides, inner face, lug outer face, foot
 tip, seat and stepped foot top, the crown, the bore, the plain foot hole and
-the crown tap); the blank, the skims, levels, spots, tips and the stacks from
+the crown tap); the blank, the skims, levels, spots, tips and the parallels from
 ``plan.toml`` ``[parameters]`` and ``milling_cuts``; cutter diameters, speeds
 and feeds from the shop (``shop/``) and the plan's authored settings. Every
 path is written here (``rt.custom``): straight lines and arcs a recipe can
@@ -22,7 +22,7 @@ to the keeper's model axes for the STEP import (:func:`_model_frame`).
 
 Route (the agent's for speed; plan text in ``plan.toml``): one 3/4 in square
 1018 blank about 1.35 long per run, the bar's length along the keeper's
-height. Lying on the 1 in + 1/2 in parallel stacks: ch-fulcrum-keeper-01-far skims the far side
+height. Lying on the 1-1/2 in parallels: ch-fulcrum-keeper-01-far skims the far side
 F, ch-fulcrum-keeper-02-width (F down) faces the near side N to the width. Upright on the 1 in
 parallels: ch-fulcrum-keeper-03-seat faces the seat, spots and drills the #41 foot hole from it
 into the waste above the .227 stepped foot. Lying, the inner face I up: ch-fulcrum-keeper-04-crown-bore
@@ -34,10 +34,10 @@ the foot hole with the 1/2 in end mill. Upright on the seat: ch-fulcrum-keeper-0
 drills 1/16 through the crown into the bore; ch-fulcrum-keeper-07-crown-tap is the hand-tap stop.
 
 Work frames (G54), each set in its setup:
-- ch-fulcrum-keeper-01-far to ch-fulcrum-keeper-02-width: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the stacks.
+- ch-fulcrum-keeper-01-far to ch-fulcrum-keeper-02-width: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the parallels.
 - ch-fulcrum-keeper-03-seat: X0 I, Y0 the fixed jaw (F), Z0 the faced seat.
-- ch-fulcrum-keeper-04-crown-bore: X0 the seat (the right end, the part to -X), Y0 F, Z0 the stacks.
-- ch-fulcrum-keeper-05-step: X0 the seat (the left end), Y0 F, Z0 the stacks (I).
+- ch-fulcrum-keeper-04-crown-bore: X0 the seat (the right end, the part to -X), Y0 F, Z0 the parallels.
+- ch-fulcrum-keeper-05-step: X0 the seat (the left end), Y0 F, Z0 the parallels (I).
 - ch-fulcrum-keeper-06-crown to ch-fulcrum-keeper-07-crown-tap: X0 I (the right side, the part to -X), Y0 F, Z0 the
   parallels (the seat).
 
@@ -98,7 +98,11 @@ SAFE_MM = 1.0
 CLEAR_MM = 5.0
 PECK_REENTRY_MM = 0.5
 JAW_DEPTH_MM = IN
+# Upright on the 6745 set's 1 in pair (4 in long), lying on the 1232 set's
+# 1-1/2 in pair (6 in long; shop-equipment fixtures.parallels-lms-6745 and
+# fixtures.parallels-lms-1232).
 PARALLEL_LENGTH_MM = 4 * IN
+LYING_PARALLEL_LENGTH_MM = 6 * IN
 OUTLINE_TOL_MM = 0.01
 PLAN_TOL_MM = 0.01
 
@@ -959,10 +963,13 @@ def context(
         ]
 
     def parallels(
-        z_top: float, x: tuple[float, float], y: tuple[float, float]
+        z_top: float,
+        x: tuple[float, float],
+        y: tuple[float, float],
+        length: float = PARALLEL_LENGTH_MM,
     ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
-        span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
+        span = (mid - length / 2, mid + length / 2)
         return [
             _box("moving-jaw parallels", span, (y[0], y[0] + t), z_top),
             _box("fixed-jaw parallels", span, (y[1] - t, y[1]), z_top),
@@ -977,9 +984,9 @@ def context(
         )
         + parallels(-(blank_min - seat_skim), (0.0, section), (-width, 0.0)),
         "arch": jaws(lying_grip, (-blank_max, 0.0), (-width, 0.0))
-        + parallels(0.0, (-blank_max, 0.0), (-width, 0.0)),
+        + parallels(0.0, (-blank_max, 0.0), (-width, 0.0), LYING_PARALLEL_LENGTH_MM),
         "step": jaws(lying_grip, lying, (-width, 0.0))
-        + parallels(0.0, lying, (-width, 0.0)),
+        + parallels(0.0, lying, (-width, 0.0), LYING_PARALLEL_LENGTH_MM),
         "apex": jaws(upright_grip, (-length, 0.0), (-width, 0.0))
         + parallels(0.0, (-length, 0.0), (-width, 0.0)),
     }

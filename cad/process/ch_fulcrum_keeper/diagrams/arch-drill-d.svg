@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 5. Hand picture at 5.5 px/mm (1 in = 139.7 px), the same frame as arch.svg. The part lying I up on the 1 in + 1/2 in stacks (riser_height_mm 38.1), gripped on F (fixed jaw) and N, the seat at X0 on the right, the jaw tops 6.845 mm over the stacks (lying_grip_mm): the jaws grip only waste. The crown already profiled (the setup's first cut, arch.svg). The D drill (.246) to scale (cutter_dia_mm 6.2484; plan tool drill-d), 118 deg point, at the bore X -25.200, Y -6.985 (ch-fulcrum-keeper-04-crown-bore's plunge, hole_depth_mm 10.128): its full diameter bore_drill_past_mm past the lug's outer face's plane, into the waste Setup 6 removes. Shank drawn short with a break line. Jaws' depth and the vise body are not on record: drawn schematic. -->
+  <!-- Setup 5. Hand picture at 5.5 px/mm (1 in = 139.7 px), the same frame as arch.svg. The part lying I up on the 1-1/2 in parallels (riser_height_mm 38.1), gripped on F (fixed jaw) and N, the seat at X0 on the right, the jaw tops 6.845 mm over the parallels (lying_grip_mm): the jaws grip only waste. The crown already profiled (the setup's first cut, arch.svg). The D drill (.246) to scale (cutter_dia_mm 6.2484; plan tool drill-d), 118 deg point, at the bore X -25.200, Y -6.985 (ch-fulcrum-keeper-04-crown-bore's plunge, hole_depth_mm 10.128): its full diameter bore_drill_past_mm past the lug's outer face's plane, into the waste Setup 6 removes. Shank drawn short with a break line. Jaws' depth and the vise body are not on record: drawn schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">Setup 5, ch-fulcrum-keeper-04-crown-bore T4, the D drill (.246): the bore through the lug</text>
   <text class="label" x="20" y="45">From above (the fixed jaw at the top, the seat at the right):</text>
@@ -31,6 +31,6 @@
   <text class="label" x="490" y="291.23">{{process.bore_drill_past_mm:in.3dot}} past the lug's outer face's plane</text>
   <text class="label" x="490" y="320.93">the lug's outer face's plane (Setup 6's step)</text>
   <text class="label" x="490" y="350.35">jaw tops: the jaws grip waste only</text>
-  <text class="datum-label" x="490" y="380">Z0 the stacks' top</text>
+  <text class="datum-label" x="490" y="380">Z0 the parallels' top</text>
   <circle class="datum" cx="420" cy="376" r="3.5"/>
 </svg>
