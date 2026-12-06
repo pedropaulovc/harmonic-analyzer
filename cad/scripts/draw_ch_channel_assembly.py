@@ -1199,20 +1199,29 @@ def _fitup_text() -> dict[str, str]:
         # MHA-DT-00 (its Ø.180 foot hole gives the #8 screw room to shift), so
         # it is reset by that sheet's set, screw and recheck sub-steps; the
         # right bracket, re-spanned off it, follows.
-        # The loop's exit, read first (delegated ruling (Main) 2026-12-06, no
-        # precedent, #2144; supersedes the timed-out auto-selection of (a)):
-        # every part within its limits and the bracket set within its band
-        # always pass the leaf (rocker_bank_layout.END_CLEARANCE_MIN), so a
-        # hub that fails a second time is referred, not reset again.
-        "hub-repeat-referred": (
-            f"IF STEP {n('end-hubs-clear')} HAD ALREADY FAILED AT THAT HUB, GO NO "
-            "FURTHER: REFER THE ROCKER BANK TO ENGINEERING."
-        ),
         "hub-shaft-drawn-back": (
-            f"OTHERWISE, IF THE LEAF DID NOT PASS AT AN END HUB: DRAW {shaft} BACK "
-            f"AS AT STEP {n('shaft-drawn-back')}."
+            f"IF THE LEAF DID NOT PASS AT AN END HUB: DRAW {shaft} BACK AS AT "
+            f"STEP {n('shaft-drawn-back')}."
         ),
-        "hub-clamp-eased": f"EITHER HUB: EASE THE CLAMP ON THE RIGHT {bracket}.",
+        # The loop's exit (owner question timed out 2026-12-06; default (e)
+        # applied; precedent Q51 C2 (reducer made to fit); #2144): every part
+        # within its limits and the bracket set within its band pass the leaf
+        # (rocker_bank_layout.END_CLEARANCE_MIN), so a hub that fails a second
+        # time is faced to fit, .001 a pass, marked as fitted to its bank, and
+        # accepted when the leaf passes at step 17.
+        "hub-repeat-faced": (
+            f"IF STEP {n('end-hubs-clear')} HAD ALREADY FAILED AT THAT HUB: FACE "
+            f".001 OFF THAT END {arm} HUB ON ITS EAR SIDE."
+        ),
+        "hub-repeat-marked": (
+            f"REPEAT FAILURE: MARK THAT {arm} AS FITTED TO THIS BANK."
+        ),
+        "hub-repeat-return": (
+            f"REPEAT FAILURE: RETURN TO STEP {n('bare-shaft-through-ears')}. THE "
+            f"FACED HUB IS ACCEPTED WHEN THE LEAF PASSES AT STEP "
+            f"{n('end-hubs-clear')}."
+        ),
+        "hub-clamp-eased": f"FIRST FAILURE: EASE THE CLAMP ON THE RIGHT {bracket}.",
         "left-hub-hold-down-loosened": f"LEFT HUB: LOOSEN THE LEFT {hold_down}.",
         "left-hub-bracket-reset": (
             f"LEFT HUB: RESET THE LEFT {bracket} PER {steps.NORTH_BRACKET_SET_REF}B."
@@ -1231,7 +1240,7 @@ def _fitup_text() -> dict[str, str]:
             f"RIGHT HUB: AT STEP {n('south-bracket-span-set')}, SET THE EAR SPAN TO "
             f"ITS UPPER LIMIT, {notes.EAR_SPAN_UPPER_TEXT}."
         ),
-        "hub-return": f"EITHER HUB: RETURN TO STEP {n('bare-shaft-through-ears')}.",
+        "hub-return": f"FIRST FAILURE: RETURN TO STEP {n('bare-shaft-through-ears')}.",
         "south-foot-transferred": (
             f"STILL CLAMPED, TRANSFER-DRILL THE RIGHT {bracket} FOOT HOLE INTO "
             f"THE {support} RAIL."

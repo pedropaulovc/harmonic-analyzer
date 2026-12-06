@@ -224,6 +224,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     returns = {
         "rod-pin-return": steps.RODS_PINNED_KEY,
         "hub-return": "bare-shaft-through-ears",
+        "hub-repeat-return": "bare-shaft-through-ears",
         "bar-pin-return": "bars-straight",
         "bar-straightened-return": "bars-straight",
         "strap-set-return": "straps-shake-in-forks",
@@ -234,7 +235,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         assert re.search(rf"RETURN TO STEP {steps.step_number(target)}\b", body), key
         # The return is the whole step: nothing but its block prefix before it.
         assert re.fullmatch(
-            r"(EITHER HUB: |PIN PUSHED OUT: )?RETURN TO STEP .*",
+            r"(FIRST FAILURE: |REPEAT FAILURE: |PIN PUSHED OUT: )?RETURN TO STEP .*",
             body,
         ), key
     for key in steps.SEQUENCE:
@@ -252,23 +253,26 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     # The hub block runs in the order it is used; every step after its
     # condition carries the prefix of the hub or case it serves, so none
     # reads as part of the main flow. A hub that fails step 17 a second time
-    # leaves the loop first, referred (R2027x warm-up machinist review, 2 of
-    # 3: the loops had no exit; delegated ruling (Main) 2026-12-06, #2144):
-    # every part within its limits and the bracket set within its band pass
-    # the leaf (test_the_end_hub_leaf_is_the_least_worst_case_air_floored), so
-    # a repeat failure is nothing the fitter can reset.
+    # leaves the loop made to fit (R2027x warm-up machinist review, 2 of 3:
+    # the loops had no exit; owner question timed out 2026-12-06; default (e)
+    # applied; precedent Q51 C2; #2144): every part within its limits and the
+    # bracket set within its band pass the leaf
+    # (test_the_end_hub_leaf_is_the_least_worst_case_air_floored), so its end
+    # hub is faced .001 a pass, marked as fitted, and accepted by the leaf.
     block = steps.END_HUB_REMEDY
     hub_check = steps.step_number("end-hubs-clear")
-    assert block[0] == "hub-repeat-referred"
-    assert _step_body(block[0]) == (
-        f"IF STEP {hub_check} HAD ALREADY FAILED AT THAT HUB, GO NO FURTHER: "
-        "REFER THE ROCKER BANK TO ENGINEERING."
-    )
+    assert _step_body(block[0]).startswith("IF THE LEAF DID NOT PASS AT AN END HUB: ")
+    assert block[1:4] == ("hub-repeat-faced", "hub-repeat-marked", "hub-repeat-return")
     assert _step_body(block[1]).startswith(
-        "OTHERWISE, IF THE LEAF DID NOT PASS AT AN END HUB: "
+        f"IF STEP {hub_check} HAD ALREADY FAILED AT THAT HUB: FACE .001 OFF "
+    )
+    assert "FITTED TO THIS BANK" in _step_body(block[2])
+    assert _step_body(block[3]).endswith(
+        f"ACCEPTED WHEN THE LEAF PASSES AT STEP {hub_check}."
     )
     prefixes = {
-        "hub-": "EITHER HUB: ",
+        "hub-repeat-": "REPEAT FAILURE: ",
+        "hub-": "FIRST FAILURE: ",
         "left-hub-": "LEFT HUB: ",
         "right-hub-": "RIGHT HUB: ",
     }
@@ -299,7 +303,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         "THE EAR SPAN TO ITS UPPER LIMIT, 6.099."
     )
     assert _step_body("hub-return") == (
-        f"EITHER HUB: RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
+        f"FIRST FAILURE: RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
     )
     assert ";" not in drawing.FITUP_STEPS
 
