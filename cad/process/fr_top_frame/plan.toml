@@ -1105,6 +1105,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Set the OmniPro 220 on its 240 V cord: main control knob to MIG; gun power cable in +, ground clamp in −; C25 at 20–30 SCFH; left knob .030, right knob 3/16 (the screen's own WFS and volts). Trial joint on two offcuts of the 1018: a 3/16 fillet 2 in long. Break it in the bench vise: it tears through the plate, not the fillet's root."
 inspection = "Wire ER70S-6 .030 (its spool) and gas C25 (its cylinder). If either differs: left knob and the screen's gas to what is loaded, then the trial joint again."
+gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
