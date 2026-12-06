@@ -41,13 +41,13 @@ status = "to_order"
 # #3083 row 22 (owner ruling 2026-11-20): of the sizes the transfer steps tap,
 # only #4-40 and #0-80 had no owned bottoming tap; the owner states the #0-80
 # bottoming tap is on hand (2026-11-17). Per-size ownership is the
-# tools-taps.toml records the plans name: tools.tap-4-40-bottoming (to buy)
-# and tools.tap-0-80-bottoming (on hand).
+# tools-taps.toml records the plans name: tools.tap-4-40-bottoming (ordered
+# 2026-12-06, Travers Order #24536029) and tools.tap-0-80-bottoming (on hand).
 [tools.bottoming-taps]
 name = "Bottoming taps in the sizes the transfer steps tap"
 kind = "tap_set"
-status = "to_order"
-note = "To buy: the #4-40 bottoming tap, tools.tap-4-40-bottoming. The archived inventory's plug-and-bottoming hand taps were an illustrative example item."
+status = "not_received"
+note = "Ordered 2026-12-06 (Travers Order #24536029, not yet received): the #4-40 bottoming tap, tools.tap-4-40-bottoming. The archived inventory's plug-and-bottoming hand taps were an illustrative example item."
 
 # --- tools ----------------------------------------------------------------
 

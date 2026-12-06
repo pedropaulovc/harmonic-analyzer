@@ -979,14 +979,14 @@ description = "10x measuring loupe with reticle"
 # MAX edge break (cad/config/title_block.yaml in.edge_break) is a 0.2 mm
 # (.008) setting. Its included C inserts are for aluminium (owner 2026-11-28);
 # brass takes them too (owner 2026-11-29), steel the
-# steel inserts (inventory tools.air-chamfer-inserts-steel, A100 / Haas 02-1594, to buy). The
+# steel inserts (inventory tools.air-chamfer-inserts-steel, A100 / Travers 85-100-701, ordered). The
 # listing gives no smallest hole, so the plans keep hole mouths on the
 # deburring set.
 [tools.air-chamfer-tool]  # inventory tools.air-chamfer-tool (AMTOVL AVL055)
 description = "AMTOVL mini air chamfer tool (AVL055): 45° chamfer, C0.1–1.5 mm (.004–.059 in), 30,000 rpm, 1/4 in air inlet at 90 psi; its included C inserts cut aluminium and brass"
 short = "air chamfer tool"
-[tools.air-chamfer-inserts-steel]  # inventory tools.air-chamfer-inserts-steel (Haas 02-1594)
-description = "Carbide triangular C-angle inserts for steel, A100 (Haas 02-1594, pack of 4), for the mini air chamfer tool"
+[tools.air-chamfer-inserts-steel]  # inventory tools.air-chamfer-inserts-steel (Travers 85-100-701)
+description = "Carbide triangular C-angle inserts for steel, TTC A100 (Travers 85-100-701, 4), for the mini air chamfer tool"
 short = "steel inserts"
 [tools.die-stock-13-16]  # inventory holders.die-stock-13-16
 description = "Die stock for 13/16 in round dies (Drillco 3000DS1)"
