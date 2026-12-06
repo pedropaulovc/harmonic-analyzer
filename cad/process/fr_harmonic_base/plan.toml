@@ -80,6 +80,14 @@
 # ±.03 bands); the pocket depth is the faced underside to the plate's
 # underside.
 #
+# Welder (owner 2026-12-06, settles Q55): the makerspace's Vulcan OmniPro
+# 220 in MIG, set by its manual's synergic method (left knob wire Ø, right
+# knob material thickness, the screen's own WFS and volts; 20-30 SCFH;
+# DCEP); its door Settings Chart is not published, so no numbers are
+# printed. Pending owner (Q72): ER70S-6 .030 solid wire, C25 gas and the
+# 240 V input are this traveler's defaults until he confirms what the
+# makerspace has loaded.
+#
 # Weld distortion and the rest (Q54): the estimate given the owner for a
 # box this size with no stress relief is .0005-.0015 in of drift over the
 # 17 in length after the finish cuts (an estimate, uncertain by a factor of
@@ -116,7 +124,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.flange_east_length_min_in:.2dot}}–{{cad.flange_east_length_max_in:.2dot}} long, {{cad.flange_front_width_min_in:.2dot}}–{{cad.flange_front_width_max_in:.2dot}} wide (flange), deck {{cad.deck_top_y_from_min_in:.2dot}} high; pocket {{cad.pocket_depth_min_in:.2dot}}–{{cad.pocket_depth_max_in:.2dot}} deep from the underside. Weighs about 45 lb."],
-  ["Welded", "Seven pieces, four joints (drawing MHA-FR-01 sheet 6): W1 3/8 bevel groove, W2 and W3 3/16 bevel groove, W4 3/16 fillet; ER70S-6 or equal wire, no preheat. Weld at the makerspace."],
+  ["Welded", "Seven pieces, four joints (drawing MHA-FR-01 sheet 6): W1 3/8 bevel groove, W2 and W3 3/16 bevel groove, W4 3/16 fillet; ER70S-6 .030 wire, C25 gas, no preheat. Weld at the makerspace on its Vulcan OmniPro 220 in MIG, on 240 V."],
   ["Not made here", "Made at assembly, not here, each transferred from its part: D1 from MHA-DT-20, 2X Ø.136 from MHA-DT-02 and 4X Ø.089 from MHA-FR-04; 4X Ø.136 from MHA-DT-18 and Ø.089 from MHA-DT-24 after MHA-DT-00 step 19."],
 ]
 
@@ -649,8 +657,8 @@ name = "Welding magnets"
 ref = "welding-magnets-4"
 [[tools]]
 id = "welder"
-name = "MIG welder (makerspace)"
-ref = "mig-welder-makerspace"
+name = "Vulcan OmniPro 220 (makerspace)"
+ref = "welder-vulcan-omnipro-220"
 [[tools]]
 id = "grinder"
 name = "Angle grinder, flap discs"
@@ -926,7 +934,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Weld the ribs to the plate (W4)"
-machine = "MIG welder on the weld table (makerspace)"
+machine = "Vulcan OmniPro 220 (MIG) on the weld table (makerspace)"
 indexing = "none"
 uses = ["welder", "weld-table", "magnets", "jacket", "gloves", "square", "feeler"]
 holding = "The plate TOP face down on the weld table, its underside up with the scribed lines. The long rib on its TOP edge on the long-rib line, notch up, its E end toward the plate's end away from the W mark, its ends 1-11/16 in past the plate's ends; the cross rib on its TOP edge on the cross-rib line, notch down over the long rib's notch, its R end to the rear. A welding magnet each side of each rib, the table's clamps over the plate's corners."
@@ -937,8 +945,8 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Check the weld table's top under the plate with the combination square's blade on edge: no light under it at the plate's corners. Check the wire is ER70S-6 (or equal, 70 ksi weld metal) and its gas on: the makerspace's own. A trial bead on an offcut of the 3/8 rib bar flat on an offcut of the 3/4 wall bar: it wets both, no undercut."
-inspection = "Wire ER70S-6 or equal, read off its spool. The trial bead's legs each 3/16 or more (steel rule)."
+instruction = "Set the OmniPro 220 on its 240 V cord: Home, MIG; gun power cable in +, ground clamp in −; C25 at 20–30 SCFH; left knob .030, right knob 3/16 (the screen's own WFS and volts). Check the weld table's top under the plate with the combination square's blade on edge: no light under it at the plate's corners. A trial bead on an offcut of the 3/8 rib bar flat on an offcut of the 3/4 wall bar: it wets both, no undercut."
+inspection = "Wire ER70S-6 .030, read off its spool; gas C25, read off the cylinder. The trial bead's legs each 3/16 or more (steel rule)."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -962,7 +970,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Fit and weld the box (W1, W2, W3)"
-machine = "MIG welder on the weld table (makerspace)"
+machine = "Vulcan OmniPro 220 (MIG) on the weld table (makerspace)"
 indexing = "none"
 uses = ["welder", "weld-table", "magnets", "jacket", "gloves", "square", "feeler"]
 holding = "The two walls standing on the weld table on their cut edges, TOP edges up, outer faces out; the plate with its ribs on them deck up (TOP up), the ribs between the walls; each end bar standing on its underside, TOP up, its pocket share open toward the plate, slid in along X over the long rib's end until its inner face meets the plate's end and both walls' ends. The table's clamps: one across each end bar onto the plate, one across each wall's middle onto the plate; a magnet inside each corner, wall to end bar."
@@ -991,7 +999,7 @@ speed_kind = "other"
 tool = "welder"
 drilling = "none"
 sizing = "other"
-instruction = "Weld in this order, cooling as in Op 190: W1, the 3/8 groove from the pocket along each plate end (2 places), the two ends in turn, in two or more passes; W3, each wall's end on its end bar from outside (4 places), diagonally opposite corners in turn; W2, each plate edge on its wall from outside (2 places), 2 in lengths, the two sides and the two ends in turn. Overnight on the table."
+instruction = "Weld in this order, cooling as in Op 190: W1 at right knob 3/8 (or the screen's largest, then three or more passes), the 3/8 groove from the pocket along each plate end (2 places), the two ends in turn, in two or more passes; right knob back to 3/16: W3, each wall's end on its end bar from outside (4 places), diagonally opposite corners in turn; W2, each plate edge on its wall from outside (2 places), 2 in lengths, the two sides and the two ends in turn. Overnight on the table."
 inspection = "Each W1, W2 and W3 groove filled flush or proud to its bevel; no crack, no hole, undercut 1/32 at most. Next day, deck down on the table: no corner rocks; a gap at a corner over .030 (feeler): note it in the logbook (the underside's rough cut may not clean up; Setup 9 checks it)."
 gauge_checks = "other"
 
