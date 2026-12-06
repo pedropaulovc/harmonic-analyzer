@@ -12,8 +12,9 @@
 # and its clearance on the journal the requirement, sheet note 2, rule 4,
 # form 2), part off .02 long. Setup 2, the cup turned
 # round on its outside over a shim wrap: face the rear to length from the
-# length read on the calipers, plunge the 1/4 end mill for the head pocket. Bench: deburr,
-# check, oil.
+# length read on the calipers, plunge the 1/4 end mill for the head pocket by
+# hand in light steps over the #33 hole and read the rear face again after
+# it. Bench: deburr, check, oil.
 # Left for MHA-PD-00 step 24 (sheet note 1: LENGTH AND PILOT DEPTH ARE SUPPLY
 # SIZES): the front face is faced at fit-up until the pilot depth is the
 # journal's stand-out less the end float, and the pilot is bonded on the
@@ -266,6 +267,20 @@ diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, 
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outside_dia_mm}}"
 
+# Setup 2 and Tailstock thrust (standing page; owner, Pedro, 2026-12-06):
+# the cup is held by friction alone, nothing behind it, and the end mill is
+# fed from the tailstock. It takes the light hand-fed route: the #33 hole is
+# the pilot, the end mill steps it up by hand in light steps, and the rear
+# face is read again at three places through the leaf after the plunge. A
+# push moves the face away from the AR, so the quill's depth is short of
+# the face; a tip cocks the pocket's floor against the faces (the web,
+# .080 MIN). Either way the leaf drags differently, and the depth is then
+# read at three places. No seat exists: the cup is a plain Ø.44 cylinder,
+# so no shoulder can sit on the jaw fronts. The 3-jaw's inner step, which
+# takes the Ø.44, has only its .169 face on record (#4191) and no ledge.
+# The plan has no piece to stand behind the cup in the chuck's bore. The
+# pocket cannot move to Setup 1 either: it is on the rear face, which is
+# the part-off end there.
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round: face the rear to length, plunge the head pocket"
@@ -273,7 +288,7 @@ uses = ["feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the front face (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly (the pilot's wall is about .095); the parted end about .20 in out. Nothing seats the cup axially."
+holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the front face (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly (the pilot's wall is about .095); the parted end about .20 in out. Nothing seats the cup axially, so Tailstock thrust (standing page) is met by light hand feeds: the pocket is plunged by hand in light steps over the #33 hole, and the rear face is read again after it (Op 140)."
 datum = "Z0 (carriage DRO): the rear face, {{cad.rear_face_length_in:.2dot}} from the front face, preset from the length read in Op 100 through a {{process.touch_leaf_in:.3dot}} feeler leaf. The pocket's depth runs from it by the tailstock quill scale."
 diagram = { file = "diagrams/regrip.svg", alt = "To scale: the cup turned round, the front end's {{process.regrip_grip_in:.2dot}} in the jaws over a shim wrap, nothing behind it; the AR tool facing the parted end to Z0, the rear face; the head pocket has its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outside_dia_mm}}", stock_diameter_mm = "{{cad.outside_dia_mm}}", stickout_mm = 5.08, minimum_diameter_mm = "{{cad.outside_dia_mm}}", support = "none" }
@@ -297,11 +312,15 @@ instruction = "If over {{cad.rear_face_length_max_in:.2dot}} in Op 100: chuck it
 
 [[setups.operations]]
 cut_kind = "other"
+instruction = "Chuck it again as Op 100. Spindle stopped: bring the AR's tip onto the rear face's outer rim with the {{process.touch_leaf_in:.3dot}} leaf between, until it just drags; write down the DRO Z reading as Zr. Back the AR clear."
+
+[[setups.operations]]
+cut_kind = "other"
 speed_kind = "spindle"
 tool = "endmill-1-4"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.pocket_dia_band_mm}}" }
-instruction = "Chuck it again as Op 100. The head pocket: the 1/4 end mill in the tailstock drill chuck, short. Feed it until its end just touches the rear face and zero the quill scale there. Plunge slowly to {{cad.pocket_depth_in:.3dot}}, backing out to clear chips every .03, centred on the #33 hole: its square corner leaves the floor's R{{cad.pocket_corner_radius_max_mm:in.3dot}} MAX."
+instruction = "The head pocket: the 1/4 end mill in the tailstock drill chuck, short. Feed it until its end just touches the rear face and zero the quill scale there. Plunge by hand at the quill to {{cad.pocket_depth_in:.3dot}}, in light steps and never forced, centred on the #33 hole (the pocket's pilot); back out every .03 to clear chips. Its square corner leaves the floor's R{{cad.pocket_corner_radius_max_mm:in.3dot}} MAX."
 diagram = { file = "diagrams/regrip-pocket.svg", alt = "To scale: the 1/4 end mill from the tailstock plunged {{cad.pocket_depth_in:.3dot}} into the rear face over the #33 hole: the head pocket." }
 settings = "lathe-plunge-1-4-c360"
 cut_diameter_mm = "{{process.pilot_cutter_dia_mm}}"
@@ -310,7 +329,13 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pocket_dia_band_mm}}" }, 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the pocket is short of {{cad.pocket_depth_min_in:.3dot}} in Op 120: plunge on and read it again. If over {{cad.pocket_depth_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
+instruction = "Spindle stopped, the tailstock still back: bring the AR's tip to Zr through the {{process.touch_leaf_in:.3dot}} leaf again, at three places round the rim, turning the chuck by hand between them."
+inspection = "The leaf drags as in Op 120 at all three places: the cup did not move under the plunge."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "If the leaf in Op 140 dragged looser or tighter anywhere (the cup was pushed in or tipped): read the pocket's depth at three places round the #33 hole. If over {{cad.pocket_depth_max_in:.3dot}} anywhere: scrapped, not reworked; make another from Setup 1. If short of {{cad.pocket_depth_min_in:.3dot}} anywhere, and over nowhere: the end mill's end on the floor, the quill zeroed there, plunge on as Op 130 by the shallowest reading's shortfall from {{cad.pocket_depth_in:.3dot}}; then repeat Op 140 and the depth reading."
 
 [[setups]]
 machine_kind = "other"
