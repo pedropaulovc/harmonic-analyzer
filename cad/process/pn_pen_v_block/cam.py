@@ -18,8 +18,8 @@ chamfer (a plug tap's three to five threads).
 
 Route (plan text in ``plan.toml``): one blank of the 3/4 x 1-1/4 in C360
 bar, about 1.1 long. Upright on 1 in parallels: pn-pen-v-block-01-paper-end faces the paper end P,
-pn-pen-v-block-02-length (turned over) faces the far end to the length. Lying on the 1/2 in +
-5/8 in parallel stacks: pn-pen-v-block-03-back skims the back face and cuts the back neck
+pn-pen-v-block-02-length (turned over) faces the far end to the length. Lying on the 1-1/8 in
+parallels: pn-pen-v-block-03-back skims the back face and cuts the back neck
 step, pn-pen-v-block-04-front (back down) faces the front to the depth and cuts the front neck
 step, pn-pen-v-block-05-bottom (bottom up) skims the bottom face B, mills the relief slot, the V
 groove and their corners, pn-pen-v-block-06-top-bore (B down) faces the top to the height, then
@@ -33,13 +33,13 @@ Work frames (G54), each set in its setup; X0 is always the paper end P, the
 part to +X:
 - pn-pen-v-block-01-paper-end: X0 Y0 the blank's axis, Z0 the faced paper end.
 - pn-pen-v-block-02-length: X0 Y0 the blank's axis, Z0 the parallels' top (P).
-- pn-pen-v-block-03-back: Y0 the fixed jaw (the bar's top face against it), Z0 the stacks'
+- pn-pen-v-block-03-back: Y0 the fixed jaw (the bar's top face against it), Z0 the parallels'
   top (the bar's raw front edge).
-- pn-pen-v-block-04-front: Y0 the fixed jaw (the bar's bottom face), Z0 the stacks' top (the
+- pn-pen-v-block-04-front: Y0 the fixed jaw (the bar's bottom face), Z0 the parallels' top (the
   back face).
-- pn-pen-v-block-05-bottom: Y0 the fixed jaw (the back face), Z0 the stacks' top (the top face).
-- pn-pen-v-block-06-top-bore: Y0 the fixed jaw (the front face), Z0 the stacks' top (B).
-- pn-pen-v-block-07-set-screw/pn-pen-v-block-08-set-screw-tap: Y0 the fixed jaw (B), Z0 the stacks' top (the back face).
+- pn-pen-v-block-05-bottom: Y0 the fixed jaw (the back face), Z0 the parallels' top (the top face).
+- pn-pen-v-block-06-top-bore: Y0 the fixed jaw (the front face), Z0 the parallels' top (B).
+- pn-pen-v-block-07-set-screw/pn-pen-v-block-08-set-screw-tap: Y0 the fixed jaw (B), Z0 the parallels' top (the back face).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock or in cleared air at the cutting feed, real G0
@@ -140,9 +140,10 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, LMS 6745, shop-equipment fixtures.parallels-lms-6745).
+# lying parallels' length (the 6 in set's 1-1/8 in pair, shop-equipment
+# fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 # Model agreement between two exported values (they share CAD constants).
@@ -643,9 +644,9 @@ def context(
     raw_back = z1 + back_skim
     raw_front = raw_back - wide
     front_top = wide - back_skim  # pn-pen-v-block-04-front: the raw front above the back face
-    bottom_level = thick - bottom_skim  # pn-pen-v-block-05-bottom: the bottom face above the stacks
+    bottom_level = thick - bottom_skim  # pn-pen-v-block-05-bottom: the bottom face above the parallels
     # pn-pen-v-block-03-back and pn-pen-v-block-05-bottom skim the back face and B at a fixed height above the
-    # stacks: the bar, miked before Setup 2, must give each skim at least
+    # parallels: the bar, miked before Setup 2, must give each skim at least
     # bar_skim_min_mm and at most bar_skim_max_mm, itself within one face level.
     skim_min, skim_max = p["bar_skim_min_mm"], p["bar_skim_max_mm"]
     if not 0 < skim_min < skim_max <= p["face_step_max_mm"]:
@@ -885,7 +886,7 @@ def context(
     bore_tip = roof - p["drill_past_mm"] - _point(d30)
     _agree(plan, "bore_tip_height_mm", bore_tip)
     if bore_tip <= 0:
-        raise ValueError("the #30's point reaches the stacks' level")
+        raise ValueError("the #30's point reaches the parallels' level")
     chamfer_mid = (g["chamfer"][0] + g["chamfer"][1]) / 2
     bore_mid = (g["bore_dia"][0] + g["bore_dia"][1]) / 2
     chamfer_depth = bore_mid / 2 + chamfer_mid  # the pointed 45° cone's plunge
@@ -912,7 +913,7 @@ def context(
     break_ys = [z0 - g["neck0"], z0 - g["neck1"]]
     bx, bz = g["bore_at"]
     tx, ty = g["tap_at"]
-    axis = z1 - bz  # pn-pen-v-block-07-set-screw frame: the bore axis above the stacks (back face)
+    axis = z1 - bz  # pn-pen-v-block-07-set-screw frame: the bore axis above the parallels (back face)
     tap_tip = axis - _point(d43)
     _agree(plan, "tap_tip_height_mm", tap_tip)
     bore_r_min = g["bore_dia"][0] / 2
@@ -955,14 +956,14 @@ def context(
 
     # Vise.
     upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
-    lying_grip = p["vise_jaw_height_mm"] - p["stack_height_mm"]
+    lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
     _agree(plan, "lying_grip_mm", lying_grip)
-    stack_top = p["stack_height_mm"] + p["vise_bed_height_mm"]
+    riser_top = p["riser_height_mm"] + p["vise_bed_height_mm"]
     tap_stack = (
         shop["machines"]["pm-30mv"]["spindle_to_table_mm"][1]
         - shop["limits"]["tool_change_clearance_mm"]
-        - stack_top
+        - riser_top
         - depth
         - p["r8_collet_gauge_mm"]
     )
@@ -1210,7 +1211,7 @@ def context(
 
     # Keep-outs. Upright: the jaws grip the bar's wide faces from the
     # parallels' top to the jaw top. Lying: the jaws beside the gripped span
-    # from the stacks' top to the jaw top; the stacks under its edges.
+    # from the parallels' top to the jaw top; the parallels under its edges.
     jaw_w = p["vise_jaw_width_mm"]
 
     def jaws(
@@ -1223,12 +1224,14 @@ def context(
             _box("fixed jaw", span, (y[1], y[1] + JAW_DEPTH_MM), z_top),
         ]
 
-    def stacks(x: tuple[float, float], y: tuple[float, float]) -> list[dict[str, Any]]:
+    def parallels(
+        x: tuple[float, float], y: tuple[float, float]
+    ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
         span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
         return [
-            _box("moving-jaw stack", span, (y[0], y[0] + t), 0.0),
-            _box("fixed-jaw stack", span, (y[1] - t, y[1]), 0.0),
+            _box("moving-jaw parallel", span, (y[0], y[0] + t), 0.0),
+            _box("fixed-jaw parallel", span, (y[1] - t, y[1]), 0.0),
         ]
 
     lying = (0.0, length)
@@ -1261,9 +1264,9 @@ def context(
                 bottom_level,
             ),
         ],
-        "top": jaws(lying_grip, lying, (-depth, 0.0)) + stacks(lying, (-depth, 0.0)),
+        "top": jaws(lying_grip, lying, (-depth, 0.0)) + parallels(lying, (-depth, 0.0)),
         "set_screw": jaws(lying_grip, lying, (-height, 0.0))
-        + stacks(lying, (-height, 0.0)),
+        + parallels(lying, (-height, 0.0)),
     }
     # The 1/2 in end mill in the slot also keeps one radius off the step
     # between the neck lands (the V's flat column is the chamfer mill's).

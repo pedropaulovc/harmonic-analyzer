@@ -258,7 +258,7 @@ def test_every_v_level_plunges_beside_p(stepover) -> None:
         # One inch parallels lying: the front step's floor sits at the jaw tops.
         (
             {
-                "stack_height_mm": 25.4,
+                "riser_height_mm": 25.4,
                 "lying_grip_mm": 19.5453,
                 "tap_stack_max_mm": 279.908,
             },

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 5 px/mm from the blank's length (1.030, 26.162 mm). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out (half_mill_projection_min_mm, a least stick-out) to a break line; the collet not drawn. Shown on its skim of the back face at Z31.242 (the bar's 1.250 less the .020 back_skim_mm), over the block, on the pass at Y-8.312 (the first, Y1.463, hangs over the fixed jaw); hatched: the skim and the back neck step it cuts next, .080 (back_step_depth_mm) deep from P to .350 (the drawing). Stacks: the 1/2 + 5/8 in parallels (stack_height_mm 28.575). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <!-- Hand picture, to scale at 5 px/mm from the blank's length (1.030, 26.162 mm). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out (half_mill_projection_min_mm, a least stick-out) to a break line; the collet not drawn. Shown on its skim of the back face at Z31.242 (the bar's 1.250 less the .020 back_skim_mm), over the block, on the pass at Y-8.312 (the first, Y1.463, hangs over the fixed jaw); hatched: the skim and the back neck step it cuts next, .080 (back_step_depth_mm) deep from P to .350 (the drawing). Parallels: the 6 in set's 1-1/8 in pair (riser_height_mm 28.575). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
   <text class="title" x="20" y="24">pn-pen-v-block-03-back, along the jaws, to scale (5 px/mm): BACK up, the back face skimmed, P to the left</text>
   <rect class="fixture-vise" x="150" y="440" width="290.81" height="14"/>
@@ -17,14 +17,14 @@
   <text class="datum-label" x="106" y="145.91" text-anchor="end">Z1.2300, the pass</text>
   <line class="arrow" x1="313.7" y1="80.91" x2="383.7" y2="80.91"/>
   <line class="datum" x1="20" y1="297.12" x2="156" y2="297.12"/>
-  <text class="datum-label" x="20" y="289.12">Z0 the stacks' top</text>
+  <text class="datum-label" x="20" y="289.12">Z0 the parallels' top</text>
   <line class="datum" x1="200" y1="108.38" x2="200" y2="134.38"/>
   <text class="datum-label" x="194" y="124.38" text-anchor="end">X0 = P</text>
   <text class="label" x="520" y="70">back face: {{process.back_skim_mm:in.3dot}} skim; then the back</text>
   <text class="label" x="520" y="86">neck step {{process.back_step_depth_mm:in.3dot}} deep, P to {{cad.neck_steps_station_in:.3dot}},</text>
   <text class="label" x="520" y="102">one pass across the jaws (hatched)</text>
-  <text class="label" x="520" y="390">1/2 + 5/8 in parallels,</text>
-  <text class="label" x="520" y="406">stacked against each jaw</text>
+  <text class="label" x="520" y="390">the 1-1/8 in parallels,</text>
+  <text class="label" x="520" y="406">one against each jaw</text>
   <line class="leader" x1="518" y1="386" x2="340.81" y2="400"/>
   <circle class="leader-dot" cx="340.81" cy="400" r="2"/>
 </svg>

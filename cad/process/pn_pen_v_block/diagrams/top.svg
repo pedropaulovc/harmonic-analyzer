@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 6 px/mm from the block's length (1.030, 26.162 mm), a section along the block at Y-10.922 (the bore's, the slot's and the V's centre), B down on the stacks, the fixed jaw (FRONT) behind. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out (half_mill_projection_min_mm, a least stick-out) to a break line; the collet not drawn. Shown at the height .709 (18.0 mm), on the pass at Y-10.408 at X13 (the first pass, Y0.764, hangs over the fixed jaw); hatched: the .021 off the top from 18.542. Relief slot .260 (6.604 mm) high, the V's flat .196 (4.984) up (dashed: the V is open below the neck at this section). Stacks 1/2 + 5/8 in (stack_height_mm). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <!-- Hand picture, to scale at 6 px/mm from the block's length (1.030, 26.162 mm), a section along the block at Y-10.922 (the bore's, the slot's and the V's centre), B down on the parallels, the fixed jaw (FRONT) behind. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out (half_mill_projection_min_mm, a least stick-out) to a break line; the collet not drawn. Shown at the height .709 (18.0 mm), on the pass at Y-10.408 at X13 (the first pass, Y0.764, hangs over the fixed jaw); hatched: the .021 off the top from 18.542. Relief slot .260 (6.604 mm) high, the V's flat .196 (4.984) up (dashed: the V is open below the neck at this section). Parallels: the 6 in set's 1-1/8 in pair (riser_height_mm). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
   <text class="title" x="20" y="24">pn-pen-v-block-06-top-bore: B down, the top faced to the height, section through the bore, to scale (6 px/mm)</text>
   <rect class="fixture-vise" x="60" y="450" width="408.97" height="14"/>
@@ -17,7 +17,7 @@
   <text class="datum-label" x="56" y="175.55" text-anchor="end">Z{{cad.top_face_height_mm:in.3dot}}</text>
   <line class="arrow" x1="306.1" y1="120.55" x2="376.1" y2="120.55"/>
   <line class="datum" x1="412" y1="278.55" x2="488" y2="278.55"/>
-  <text class="datum-label" x="490" y="283.55">Z0 the stacks' top (B),</text>
+  <text class="datum-label" x="490" y="283.55">Z0 the parallels' top (B),</text>
   <text class="datum-label" x="490" y="299.55">probed at X-.5000</text>
   <line class="datum" x1="180" y1="137.3" x2="180" y2="163.3"/>
   <text class="datum-label" x="174" y="153.3" text-anchor="end">X0 = P</text>

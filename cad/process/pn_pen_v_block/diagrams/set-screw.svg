@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the block to scale at 6 px/mm from its length (1.030, 26.162 mm), a section along it through the hole (X.490), FRONT up, BACK down on the stacks (the back step leaves the P end .080 clear), B at the fixed jaw behind; the pivot bore Ø.1260 seen end-on, its axis .430 below the front face. #43 drill Ø2.2606 mm (the plan's milling_cuts cutter_dia_mm, shop jig-drill-43), 118° point, its full diameter to the bore's axis, 10.922 mm below the front (tap_drill_depth_mm), its point 10.243 above the stacks (tap_tip_height_mm); drawn short to a break line, the chuck not drawn. The #2 centre drill's spot before it is not drawn. Stacks 1/2 + 5/8 in (stack_height_mm). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <!-- Hand picture, the block to scale at 6 px/mm from its length (1.030, 26.162 mm), a section along it through the hole (X.490), FRONT up, BACK down on the parallels (the back step leaves the P end .080 clear), B at the fixed jaw behind; the pivot bore Ø.1260 seen end-on, its axis .430 below the front face. #43 drill Ø2.2606 mm (the plan's milling_cuts cutter_dia_mm, shop jig-drill-43), 118° point, its full diameter to the bore's axis, 10.922 mm below the front (tap_drill_depth_mm), its point 10.243 above the parallels (tap_tip_height_mm); drawn short to a break line, the chuck not drawn. The #2 centre drill's spot before it is not drawn. Parallels: the 6 in set's 1-1/8 in pair (riser_height_mm). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
   <rect class="paper" x="0" y="0" width="760" height="500"/>
   <text class="title" x="20" y="24">pn-pen-v-block-07-set-screw, a section through the set-screw hole, to scale (6 px/mm): the #43 drill to the bore's axis</text>
   <rect class="fixture-vise" x="60" y="480" width="408.97" height="14"/>
@@ -16,7 +16,7 @@
   <path class="cutter" d="M261.46 87.49L261.46 243.02L254.68 247.09L247.89 243.02L247.89 87.49L251.29 84.49L254.68 87.49L258.07 84.49Z"/>
   <line class="centre-line" x1="254.68" y1="77.49" x2="254.68" y2="318.55"/>
   <line class="datum" x1="412" y1="308.55" x2="488" y2="308.55"/>
-  <text class="datum-label" x="490" y="313.55">Z0 the stacks' top (BACK),</text>
+  <text class="datum-label" x="490" y="313.55">Z0 the parallels' top (BACK),</text>
   <text class="datum-label" x="490" y="329.55">probed at X-.5000</text>
   <text class="label" x="184" y="169.49">front step</text>
   <text class="label" x="490" y="56">#43 drill (Ø.089) down to the bore's</text>
