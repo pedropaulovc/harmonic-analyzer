@@ -1365,7 +1365,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. Mike the grip by the jaws: G. Turn the dividing head until one jaw stands toward the operator, level; lock. 3D probe in (console `M6 T99`). The ball beside that jaw's front face, level with the axis, .50 to the operator's side of the grip, .10 in front. Touch toward −X: `G10 L20 P1 X<−(S + .2934) + {{process.probe_radius_mm:in.4dot}}>` (jaw face −S − width .2934 + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.5000`, `G90`. Turn the dividing head back."
+instruction = "X0. Mike the grip by the jaws: G. Plunger out, turn the dividing head until one jaw stands toward the operator, level; lock. 3D probe in (`M6 T99`), its ball .10 in front of that jaw's face, level with the axis, .50 to the operator's side of the grip. Touch toward −X: `G10 L20 P1 X<−(S + .2934) + {{process.probe_radius_mm:in.4dot}}>` (the jaw face, less the width, plus the ball's radius). `G91 G0 X.3000`, `G0 Z1.5000`, `G90`. Unlock; turn back to the plunger's hole."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1411,7 +1411,7 @@ tool = "torque-driver"
 drilling = "none"
 sizing = "other"
 instruction = "Kit sheet steps 26–34 for the blank (its tag, the table 'Gears'), the stylus first jogged .10 clear by −Y: the blank on over the key, first face (the dab) to the shoulder; its collar; the nut {{process.nut_torque_in_lb:g}} in-lb dry (torque driver, 7/16 socket); the tail centre in, light contact; steps 30–33's checks, the flat swept as Op 660. Then the arm swung up clear, the base on its mark: the cuts bring the mill head down past the flat."
-inspection = "The blank firm by hand; the flat zero within .0003 (0.008 mm) again (step 32). Blank loose: steps 29 back to 26 undone, faces, seat and key wiped, mounted again. Flat off: step 33 (the blank off, the spindle still locked), then Ops 660–670 again."
+inspection = "The blank firm by hand; the flat zero within .0003 (0.008 mm) again (step 32). Blank loose: steps 29 back to 26 undone, faces, seat and key wiped, mounted again. Flat off: step 34 (the blank off, the spindle still locked), then Ops 660–670 again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1446,7 +1446,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over the blank's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`; run the file here; 20 turns on, clockwise, to the first space, run; 20 turns on again to the opposite space; Z up as Op 350, read W again. Still over the band: the same shift again. In the band: on to Op 740. Under: the teeth are thin; scrap; the gear again (table 'Pieces', 'A blank scrapped')."
+instruction = "If W is over the blank's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`; run the file here; unlock, 20 turns on clockwise to the first space, lock, run; the same 20 turns on to the opposite space; Z up as Op 350, read W again. Still over the band: the same shift again. In the band: on to Op 740. Under: the teeth are thin; scrap; the gear again (table 'Pieces', 'A blank scrapped')."
 inspection = "W in the blank's band (table 'Gears')."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_over_pins_band_mm}}" }]
 
@@ -1455,7 +1455,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Back to space 1 (20 turns, the same way). Then index one tooth (table 'Gears', the crank always the same way) and run the file, space after space, tallying each, until the circle closes on space 1: as many spaces as the gear has teeth."
+instruction = "Unlock; back to space 1 (20 turns, the same way); lock. Then space after space: unlock, index one tooth (table 'Gears', the crank always the same way), lock, run the file, tallying each, until the circle closes on space 1: as many spaces as the gear has teeth."
 diagram = { file = "diagrams/index-keyed.svg", alt = "Plate A's 15-hole circle with the sector arms taking in 6 holes: a 30-tooth gear's tooth is 1 turn and 5 holes; the arms are swung on after each move." }
 settings = "gear-cutter-48dp-c360"
 milling_cuts = [
@@ -1466,7 +1466,7 @@ inspection = "Every tooth alike where the circle closed. A thin tooth there: scr
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Spindle stopped: Z up until the stub arbor's nut stands over the blank's top, the cutter clear on the operator's side; tail centre back; the 1/4-28 nut and the collar off; the gear off the arbor, tagged. The next blank: its plate and circle set as Op 600 (table 'Gears'), Ops 650–680, then Op 700 on; at a new cutter range, Op 640 (the cutter) after Op 600 and Op 690 (Z0 on the block) after Op 680."
+instruction = "Spindle stopped: Z up until the stub arbor's nut stands over the blank's top, the cutter clear on the operator's side; tail centre back; the 1/4-28 nut and the collar off; the gear off the arbor, tagged; unlock the dividing head's spindle. The next blank: its plate and circle set as Op 600 (table 'Gears'), Ops 650–680, then Op 700 on; at a new cutter range, Op 640 (the cutter) after Op 600 and Op 690 (Z0 on the block) after Op 680."
 
 [[setups]]
 machine_kind = "other"
