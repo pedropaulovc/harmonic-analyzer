@@ -746,7 +746,7 @@ inspection = "End bars {{process.end_bar_length_mm:in.2dot}}–{{process.end_bar
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Marker: write on each piece its item and name (1 PLATE, 2 BAR E, 2 BAR W, 3 WALL F, 3 WALL R, 4 LONG RIB, 5 CROSS RIB). Mark TOP: on a 2-1/2 in face of each end bar, on a 3/4 in edge of each wall, on one 3/8 in edge of each rib (rolled faces and edges); on the plate, on the face with fewer marks. On the long rib, E on a side face near one end; on the cross rib, R on a side face near one end (the ends are milled off)."
+instruction = "Marker: write on each piece its item and name (1 PLATE, 2 BAR E, 2 BAR W, 3 WALL F, 3 WALL R, 4 LONG RIB, 5 CROSS RIB). Mark TOP: on a 2-1/2 in face of each end bar, on a 3/4 in edge of each wall, on one 3/8 in edge of each rib (rolled faces and edges); on the plate, on the face with fewer marks. On the long rib, E on a side face near one end, by the edge without TOP; on the cross rib, R the same way (the ends are milled off; Op 150 grinds the TOP edge's side)."
 
 [[setups]]
 machine_kind = "other"
@@ -919,12 +919,12 @@ speed_kind = "other"
 tool = "grinder"
 drilling = "none"
 sizing = "other"
-instruction = "Each piece in the bench vise or clamped to the weld table: grind each bevel at 45° down to its two lines, the plate's ends (W1) and long edges (W2) on the underside's edges, each wall's two outer end edges (W3). Then grind every joint face and 1 in round it to bright metal: no oil, paint or marker in a joint."
+instruction = "Each piece in the bench vise or clamped to the weld table: grind each bevel at 45° down to its two lines, the plate's ends (W1) and long edges (W2) on the underside's edges, each wall's two outer end edges (W3). Then grind the W1, W2 and W3 joint faces and 1 in round each, and each rib's TOP edge and 1/2 in up its sides (below its E or R), to bright metal: no oil, paint or marker in a joint."
 inspection = "Each bevel reaches both scribed lines along its whole length, flat to the eye. A bevel past a line by more than 1/32: the weld groove grows; note it in the logbook (it is filled when welded)."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Layout on the plate's underside (the side without TOP), with the square and scriber: the long rib's rear face line {{process.long_rib_line_mm:in.3f}} in from the plate's rear long edge (either edge: mark it R; the rear, under MHA-FR-02's rear rail, is the drawing's Y0 edge, A1 and A3's side); the cross rib's W-side face line {{process.cross_rib_line_mm:in.3f}} in from one end (mark that end W); each wall's inner face line {{process.wall_line_mm:in.3f}} in from each long edge. Paint marker, inside the walls' lines (they stay in the pocket): a large R 2 in in from the rear edge, 2 in W of its middle; a large W 2 in in from the W end, 2 in toward the front of its middle: each clear of the rib lines and of the 1 in ground round every joint."
+instruction = "Layout on the plate's underside (the side without TOP), with the square and scriber: the long rib's rear face line {{process.long_rib_line_mm:in.3f}} in from the plate's rear long edge (either edge: mark it R; the rear, under MHA-FR-02's rear rail, is the drawing's Y0 edge, A1 and A3's side); the cross rib's W-side face line {{process.cross_rib_line_mm:in.3f}} in from one end (mark that end W); each wall's inner face line {{process.wall_line_mm:in.3f}} in from each long edge. Grind 1 in each side of each rib line bright (W4), then scribe the rib lines again. Paint marker, inside the walls' lines: a large R 2 in in from the rear edge, 2 in W of its middle; a large W 2 in in from the W end, 2 in toward the front of its middle: each clear of the rib lines and the ground bands."
 inspection = "Each line within 1/64 of its distance at both ends (the square's rule)."
 gauge_checks = "other"
 
@@ -1129,7 +1129,7 @@ instruction = "Leave the frame standing free on its underside on the bench, uncl
 [[setups]]
 machine_kind = "other"
 title = "Finish the top: faces, outlines, chamfers, B1 and C1-C5 (files 09-12)"
-uses = ["probe", "tap-guide", "tape"]
+uses = ["probe", "tap-guide", "tape", "deburr"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1296,8 +1296,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Measure the lengths at clamping B: the flange's (the probe across both ends, DRO), the pad's and the deck's (DRO touches; calipers can't span them)."
-inspection = "Flange {{cad.flange_east_length_min_in:.2dot}}–{{cad.flange_east_length_max_in:.2dot}} long; pad {{cad.pad_east_length_min_in:.2dot}}–{{cad.pad_east_length_max_in:.2dot}}; deck {{cad.deck_east_length_min_in:.2dot}}–{{cad.deck_east_length_max_in:.2dot}}: each the DRO's difference less {{process.probe_ball_mm:in.4dot}} (2 × probe radius). The deck's top Ra 125 or finer: an even, unbroken cutter pattern, no tear or chatter (by eye, in good light)."
+instruction = "Deburr the mouths of B1, C2 and C4 (deburring set: Op 440 faced over them); run the #4-40 screw through B1 again. Measure the lengths at clamping B, at Y0: the flange's (the probe across both ends, DRO), the pad's (ball at Z1.2000) and the deck's (Z1.9050, below its chamfer) by DRO touches; calipers can't span them."
+inspection = "A clean #4-40 screw runs in by hand through B1. Flange {{cad.flange_east_length_min_in:.2dot}}–{{cad.flange_east_length_max_in:.2dot}} long; pad {{cad.pad_east_length_min_in:.2dot}}–{{cad.pad_east_length_max_in:.2dot}}; deck {{cad.deck_east_length_min_in:.2dot}}–{{cad.deck_east_length_max_in:.2dot}}: each the DRO's difference less {{process.probe_ball_mm:in.4dot}} (2 × probe radius). The deck's top Ra 125 or finer: an even, unbroken cutter pattern, no tear or chatter (by eye, in good light)."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.flange_east_length_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.pad_east_length_band_mm}}" },
@@ -1381,7 +1381,7 @@ gauge_checks = [{ gauge = "mill-y-dro", band_mm = "{{cad.lugs_near_y_band_mm}}" 
 instruction = "Unclamp; turn the frame end for end, deck down; clamp, `G54` and the checks as above; run fr-harmonic-base-13-under-finish again, then Ops 510–530 on this half. Unclamp."
 
 [[setups.operations]]
-instruction = "Depth micrometer from the underside to the pocket ceiling at 8 places round the pocket (each end bar's share and each quarter of the plate), and to each lug's face. Calipers: the flange's thickness at the four corners and the four sides' middles; each land's height at its two corners, logged (Setup 14 sets Y from them)."
+instruction = "Depth micrometer from the underside to the pocket ceiling at 8 places round the pocket (each end bar's share and each quarter of the plate), and to each lug's face. Calipers: the flange's thickness at the four corners and the four sides' middles; each land's height at its two corners, logged."
 inspection = "Pocket {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} deep (the shares included), {{cad.pocket_width_min_in:.2dot}}–{{cad.pocket_width_max_in:.2dot}} wide (Op 470's flange width less Op 510's two wall readings); lugs' faces {{cad.lugs_bottom_min_in:.2dot}}–{{cad.lugs_bottom_max_in:.2dot}} deep; flange {{cad.flange_top_thickness_min_in:.3dot}}–{{cad.flange_top_thickness_max_in:.3dot}} thick; lands {{cad.green_land_height_min_in:.3dot}}–{{cad.green_land_height_max_in:.3dot}}. No as-welded skin left (Setup 9's patches included), else stop and note it. The underside Ra 125 or finer: an even cutter pattern, no tear or chatter (by eye)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flange_top_thickness_band_mm}}" }]
 
@@ -1552,8 +1552,10 @@ speed_kind = "other"
 tool = "stamps"
 drilling = "none"
 sizing = "other"
-instruction = "On the deck top at its E-rear corner, {{process.stamp_x_mm:in.2f}} from the flange's W end and {{process.stamp_z_mm:in.2f}} from its rear face: STAMP \"2\", the frame deck up on the bench over its end bar."
+instruction = "On the deck top at its E-rear corner, {{process.stamp_x_mm:in.2f}} from the flange's W end and {{process.stamp_z_mm:in.2f}} from its rear face: STAMP \"2\", the frame deck up on the bench over its end bar. Then draw-file the deck top flat round the figure."
+inspection = "The figure reads; no raised rim round it the fingernail feels."
 feed = "by hand, hammer"
+gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Wipe the frame clean with acetone on a rag (no {{fluid.drill}} or marker left). Mask the sockets, B1, C1–C5 and the cross-screw seats (tape, and plugs of rolled tape in the holes). Prime every face: light coats a few minutes apart, at 50–90 °F."
