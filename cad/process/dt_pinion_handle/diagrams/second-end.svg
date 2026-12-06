@@ -14,11 +14,11 @@
   <line class="datum" x1="128" y1="139" x2="128" y2="221"/>
   <path class="cutter" d="M640 188L670 200L670 298L662 295L654 298L646 298L646 212Z"/>
   <line class="arrow" x1="688" y1="258" x2="688" y2="208"/>
-  <text class="datum-label" x="134" y="133">the Op 20 face, inside the chuck</text>
+  <text class="datum-label" x="134" y="133">the Op 20 face, inside the collet</text>
   <line class="dims" x1="128" y1="300" x2="640" y2="300"/>
   <line class="dims" x1="128" y1="292" x2="128" y2="308"/>
   <line class="dims" x1="640" y1="292" x2="640" y2="308"/>
-  <text class="label" x="148" y="324">length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} across both faces, calipered off the chuck</text>
+  <text class="label" x="148" y="324">length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} across both faces, calipered with the rod out of the collet</text>
   <text class="label" x="470" y="270" text-anchor="end">AR tool: face to length</text>
   <line class="leader" x1="472" y1="266" x2="658" y2="258"/>
   <circle class="leader-dot" cx="658" cy="258" r="2"/>

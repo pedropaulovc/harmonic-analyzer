@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 504.45" width="720" height="504.45" font-family="sans-serif" font-size="14">
-  <!-- Drawn from the turned-shaft template's picture (prechips 0.11.82), the 3-jaw over a shim wrap redrawn as the ER-32 collet holder: the 7 mm collet's nose where the jaw fronts stood; the collet, nut and chuck body are schematic and drawn short (the nut is Ø50 mm). Alt: Op 110: the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you. -->
+  <!-- Drawn from the turned-shaft template's picture (prechips 0.11.82), the 3-jaw over a shim wrap redrawn as the ER-32 collet holder: the 7 mm collet's nose where the jaw fronts stood; the collet, nut and holder body are schematic and drawn short (the nut is Ø50 mm). Alt: Op 110: the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you. -->
   <rect class="paper" width="720" height="504.45"/>
   <rect class="fixture-vise" x="70" y="192.55" width="40" height="154.9"/>
   <rect class="part-arriving" x="70" y="225.55" width="357.8" height="88.9"/>
@@ -35,5 +35,5 @@
   <text class="label" x="409.1" y="458.45" text-anchor="middle">at the root,</text>
   <text class="label" x="409.1" y="474.45" text-anchor="middle">over R.180–.200</text>
   <text class="label" x="409.1" y="490.45" text-anchor="middle">swept 0–44° from the apex</text>
-  <text class="title" x="20" y="24">Trial offcut in the chuck, seen from above</text>
+  <text class="title" x="20" y="24">Trial offcut in the collet, seen from above</text>
 </svg>
