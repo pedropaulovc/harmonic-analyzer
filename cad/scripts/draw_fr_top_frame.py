@@ -1616,6 +1616,10 @@ JUNCTION_DETAIL_SCALE = (1, 1)
 JUNCTION_DETAIL_MODEL = ((BAR_X0 + BAR_X1) / 2.0, -HALF_H, INNER_Z - 4.964)
 JUNCTION_DETAIL_FENCE = 40.0
 JUNCTION_DETAIL_LETTER_DEG = -45.0
+# The native caption landed in the title block (layout audit keep-out, farm
+# run 20261206T072441969Z): it stands under the fence instead, as detail J's
+# does (HUB_DETAIL_CAPTION_XY), clear of the title block's top (~65 mm).
+JUNCTION_DETAIL_CAPTION_XY = (JUNCTION_DETAIL_CENTER[0], 0.093)
 JUNCTION_CORNER_NOTES: tuple[tuple[str, str, tuple[float, float, float], tuple[float, float]], ...] = (
     ("slot wall", corners.SLOT_WALL_CALLOUT, (BAR_X1, -HALF_H, INNER_Z + 7.0), (0.346, 0.180)),
     ("land end", corners.LAND_END_CALLOUT, (LAND_X1, -HALF_H, INNER_Z + 3.0), (0.346, 0.170)),
@@ -4360,6 +4364,7 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         scale=JUNCTION_DETAIL_SCALE,
         letter_deg=JUNCTION_DETAIL_LETTER_DEG,
     )
+    _position_view_caption(adapter, junction, JUNCTION_DETAIL_CAPTION_XY)
     seam = _j2_seam(1.0)
     junction_lines = {
         f"rear seam {index}": (
@@ -4412,7 +4417,8 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         top_left=WELDMENT_TABLE_TOP_LEFT,
         label="weldment items",
     )
-    weld_note = add_note_block(adapter, WELD_NOTES, WELD_NOTE_XY, label="weld note")
+    weld_text = f"{WELD_NOTES}\n{corners.CORNER_NOTE}"
+    weld_note = add_note_block(adapter, weld_text, WELD_NOTE_XY, label="weld note")
     anchor_note(adapter, weld_note, WELD_NOTE_XY, label="weld note")
     return list(dimensions)
 

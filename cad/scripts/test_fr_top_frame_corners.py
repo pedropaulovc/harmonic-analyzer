@@ -18,19 +18,22 @@ IN = 25.4
 GLYPH = 0.0027  # sheet m a printed glyph (farm runs, KEEPER_RELIEF_NOTE_XY)
 ROW = 0.00556  # sheet m a row
 TITLE_BLOCK = (0.216, 0.0, 0.4318, 0.066)
-REASON = "NOTHING SEATS IN\nTHESE CORNERS"
 
 
-def test_each_kind_prints_the_cutters_radius_and_the_owners_words() -> None:
-    assert corners.LAND_END_CALLOUT == f"4X R.25 MAX UNDER FLANGE\n{REASON}"
-    assert corners.POCKET_END_CALLOUT == f"4X R.25 MAX UNDER FLANGE\n{REASON}"
-    assert corners.PAD_END_CALLOUT == f"4X R.25 MAX\n{REASON}"
-    assert corners.HUB_GUSSET_CALLOUT == f"4X R.25 MAX\n{REASON}"
-    assert corners.GUSSET_ROOT_CALLOUT == f"4X R.19 MAX\n{REASON}"
-    # The two corners another piece meets seat nothing either, but are
-    # checked against that piece (C-01, C-02), so print no reason.
+def test_each_kind_prints_the_cutters_radius_and_the_reason_prints_once() -> None:
+    assert corners.LAND_END_CALLOUT == "4X R.25 MAX UNDER FLANGE"
+    assert corners.POCKET_END_CALLOUT == "4X R.25 MAX UNDER FLANGE"
     assert corners.SLOT_WALL_CALLOUT == "4X R.25 MAX UNDER FLANGE"
+    assert corners.PAD_END_CALLOUT == "4X R.25 MAX"
+    assert corners.HUB_GUSSET_CALLOUT == "4X R.25 MAX"
+    assert corners.GUSSET_ROOT_CALLOUT == "4X R.19 MAX"
     assert corners.TONGUE_ROOT_CALLOUT == "4X R.19 MAX"
+    # The owner's words stand once, as the note after the weld notes, and
+    # on no callout (rule 7: a reason repeated on several callouts).
+    assert corners.CORNER_NOTE.startswith(f"{len(WELD_NOTES.splitlines()) + 1}. NOTHING SEATS IN")
+    callouts = [value for name, value in vars(corners).items() if name.endswith("_CALLOUT")]
+    assert len(callouts) == 7
+    assert not any("SEATS" in text for text in callouts)
     # The cutters: the 1/2 in end mill's R.25 and the 3/8 in end mill's
     # R.1875, printed at two places, never under the cutter's own radius.
     assert corners.END_MILL_HALF_R / IN == pytest.approx(0.25)
@@ -138,7 +141,8 @@ def test_detail_n_callouts_read_in_one_column_clear_of_each_other_and_the_sheet(
     # and the title block, with the caption's two rows (about 24 mm) under it.
     for _, _, (bx, by) in drawing.WELDMENT_BALLOONS:
         assert math.dist((bx, by), (cx, cy)) - 0.005 - fence >= ink
-    note_bottom = drawing.WELD_NOTE_XY[1] - len(WELD_NOTES.splitlines()) * ROW
+    printed = f"{WELD_NOTES}\n{corners.CORNER_NOTE}"
+    note_bottom = drawing.WELD_NOTE_XY[1] - len(printed.splitlines()) * ROW
     assert note_bottom - (cy + fence) >= 0.010
     assert (cy - fence) - 0.024 >= TITLE_BLOCK[3] + ink
     kinds = [kind for kind, *_ in drawing.JUNCTION_CORNER_NOTES]
