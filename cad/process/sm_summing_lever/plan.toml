@@ -880,7 +880,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The lever at room temperature, no flame or heat gun near: degrease every face with acetone and let it dry off. Mask the 21 tapped holes (a twist of the blue tape in each, both ends) and both inserts' stubs (the blue tape wrapped over them to the end faces)."
+instruction = "The lever at room temperature: degrease every face with acetone and let it dry off. Mask the 21 tapped holes (a twist of the blue tape in each, both ends) and both inserts' stubs (the blue tape wrapped over them to the end faces)."
 
 [[setups.operations]]
 speed_kind = "other"

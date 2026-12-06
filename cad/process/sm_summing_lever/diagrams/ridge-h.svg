@@ -2,16 +2,16 @@
   <!-- End view of an insert lying on the surface plate on the shank face that seats on the slot's floor, W to the side; the stub's hexagon in front of the shank; the test indicator on the height gauge nulled on the ridge's crown. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
   <text class="title" x="14" y="20">Setup 9, Op 270: an insert's ridge height h (to scale, 10 px/mm; end view)</text>
-  <path class="fixture-plate" d="M20.0 325.0L600.0 325.0L600.0 300.0L20.0 300.0Z"/>
+  <path class="fixture-table" d="M20.0 325.0L600.0 325.0L600.0 300.0L20.0 300.0Z"/>
   <path class="part-rest" d="M204.63 300.0L315.37 300.0L315.37 189.26L204.63 189.26Z"/>
   <path class="part-kept" d="M260.0 193.1L300.4 218.74L300.4 270.14L260.0 295.78L219.6 270.14L219.6 218.74Z"/>
-  <path class="fixture-support" d="M40.0 300.0L120.0 300.0L120.0 193.2L40.0 193.2Z"/>
+  <path class="cutter" d="M40.0 300.0L120.0 300.0L120.0 193.2L40.0 193.2Z"/>
   <circle class="leader-dot" cx="80.0" cy="280.0" r="2.2"/>
   <line class="leader" x1="80.0" y1="280.0" x2="145.2" y2="350"/>
   <text class="label-halo" x="139.2" y="354" text-anchor="end">gauge-block stack</text>
   <text class="label" x="139.2" y="354" text-anchor="end">gauge-block stack</text>
-  <path class="fixture-support" d="M505.0 300.0L535.0 300.0L535.0 113.1L505.0 113.1Z"/>
-  <path class="fixture-support" d="M315.0 173.1L505.0 173.1L505.0 163.1L315.0 163.1Z"/>
+  <path class="cutter" d="M505.0 300.0L535.0 300.0L535.0 113.1L505.0 113.1Z"/>
+  <path class="cutter" d="M315.0 173.1L505.0 173.1L505.0 163.1L315.0 163.1Z"/>
   <path class="cutter" d="M275.0 183.1L315.0 183.1L315.0 153.1L275.0 153.1Z"/>
   <line class="cutter" x1="260.0" y1="193.1" x2="275.0" y2="178.1"/>
   <circle class="leader-dot" cx="260.0" cy="193.1" r="2.2"/>
