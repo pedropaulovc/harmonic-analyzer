@@ -12,9 +12,10 @@
 # makerspace's Vulcan OmniPro 220 in MIG, set by its manual's synergic
 # method (left knob wire Ø, right knob material thickness 3/16 for J1 and
 # J2, the screen's own WFS and volts; 20-30 SCFH; DCEP), no numbers printed
-# (its door Settings Chart is not published); pending owner (Q72): ER70S-6
-# .030 solid wire, C25 gas and the 240 V input are this traveler's defaults
-# until he confirms what the makerspace has loaded; Q56 no
+# (its door Settings Chart is not published); 240 V confirmed by the owner
+# (Q72, 2026-12-06); pending owner (Q72, "tbd", he checks at the
+# makerspace): ER70S-6 .030 solid wire and C25 gas are this traveler's
+# defaults, the trial-joint op reads the spool and cylinder; Q56 no
 # records for helmet, grinder discs or F-clamps; Q64 the cross holes are
 # cut after welding with the frame on edge against the angle plate, with no
 # drawing change. Q64 resolved: option D, auto-selected after timeout
@@ -1103,7 +1104,7 @@ tool = "mig"
 drilling = "none"
 sizing = "other"
 instruction = "Set the OmniPro 220 on its 240 V cord: Home, MIG; gun power cable in +, ground clamp in −; C25 at 20–30 SCFH; left knob .030, right knob 3/16 (the screen's own WFS and volts). Trial joint on two offcuts of the 1018: a 3/16 fillet 2 in long. Break it in the bench vise: it tears through the plate, not the fillet's root."
-inspection = "Wire ER70S-6 .030, read off its spool; gas C25, read off the cylinder."
+inspection = "Wire ER70S-6 .030 (its spool) and gas C25 (its cylinder). If either differs: left knob and the screen's gas to what is loaded, then the trial joint again."
 
 [[setups.operations]]
 speed_kind = "other"
