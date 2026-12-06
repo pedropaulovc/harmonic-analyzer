@@ -385,7 +385,7 @@ ref = "deburring-set"  # owner audit 2026-11-29 (inside-corner seats): BREAK .00
 [[tools]]
 id = "magnet"
 name = "Small permanent magnet"
-ref = "magnet-small"
+ref = "magnet-pocket"
 
 [[setups]]
 machine_kind = "other"

@@ -25,10 +25,6 @@ diameter_mm = 9.5504
 [tools.pliers-chain-nose-smooth]
 description = "Chain-nose pliers, smooth (unserrated) jaws, fine tips, about 5 in long"
 short = "chain-nose pliers"
-# MHA-DT-05 (dt_cone_pivot_post) Op 540 draws a still-wet pad plug out of its
-# blind socket with it (inventory tools.magnet-pocket, the same magnet).
-[tools.magnet-small]  # inventory tools.magnet-pocket
-description = "Small permanent magnet"
 
 # --- Placeholder process plans' tools (quotes-2026-11-17-rev3.xlsx) ----------
 # The tools the placeholder plans name (cad/process/<stem>/plan.toml with
