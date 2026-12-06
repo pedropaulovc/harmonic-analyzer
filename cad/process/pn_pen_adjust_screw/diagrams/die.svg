@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Setup 6, Op 220, the bench vise from the front, the screw to scale at 150 px/in: head Ø.245 (36.75 px) and .32 long (48 px), .20 of it above the soft jaws; the spigot Ø.058 (8.7 px) .70 long (105 px) up from the shoulder. The die stock (with the #0-80 die in it, 13/16 x 1/4 in: 122 x 37.5 px) and its handles are schematic: handles cut short on break lines. The spigot inside the die is dashed. -->
+  <!-- Setup 6, Op 210, the bench vise from the front, the screw to scale at 150 px/in: head Ø.245 (36.75 px) and .32 long (48 px), .20 of it above the soft jaws; the spigot Ø.058 (8.7 px) .70 long (105 px) up from the shoulder. The die stock (with the #0-80 die in it, 13/16 x 1/4 in: 122 x 37.5 px) and its handles are schematic: handles cut short on break lines. The spigot inside the die is dashed. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 6, Op 220: the #0-80 die in its die stock cutting down the spigot, the head in the soft jaws</text>
+  <text class="title" x="20" y="22">Setup 6, Op 210: the #0-80 die in its die stock cutting down the spigot, the head in the soft jaws</text>
   <path class="clamp" d="M240 300 L361.6 300 L361.6 390 L331 384 L301 396 L271 384 L240 390 Z"/>
   <path class="clamp" d="M398.4 300 L520 300 L520 390 L490 384 L460 396 L430 384 L398.4 390 Z"/>
   <text class="label-on-clamp" x="250" y="322">soft jaw</text>

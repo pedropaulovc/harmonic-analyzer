@@ -1,8 +1,8 @@
 """The pen adjust screw's traveler and eye program agree with its model.
 
-The spigot is step-turned toward the chuck with the head in the ER-40
-collet: the stick-out is held to the shop's 3 x D rule on the least head the
-hold allows, and the shoulder stays clear of the chuck's front over the drawing's length and
+The spigot is step-turned toward the chuck with the head in the jaws: the
+stick-out is held to the shop's 3 x D rule on the least head the hold allows,
+and the shoulder stays clear of the jaw fronts over the drawing's length and
 head-length bands. The eye recipe drills the export's station in the head
 end's overhang, clear of the jaws.
 """
@@ -39,7 +39,7 @@ def test_the_step_turned_hold_is_inside_the_shops_stickout_rule():
     assert p["spigot_stickout_mm"] <= limit * p["head_load_dia_mm"] + 1e-9
 
 
-def test_the_shoulder_stays_clear_of_the_chucks_front():
+def test_the_shoulder_stays_clear_of_the_jaw_fronts():
     p = _plan()["parameters"]
     f = export_features.requirement_manifest(STEM)["features"]
     shoulder = f["shoulder"]["station"]

@@ -75,12 +75,12 @@ quantity = 1
 # 7 mm collet grips 6-7 mm (holders.er40-collets-accusize-3350-0586), the
 # ground Ø.25 (6.35 mm) in it; cad/scripts/test_collet_chmgpnsm.py checks it.
 # The chuck's runout is set on the .250 minus pin (gauges.pin-gauges-minus)
-# in that collet, to .0005 total on the lever indicator (12 of its .001 mm
+# in that collet, to .001 total on the lever indicator (25 of its .001 mm
 # divisions).
 collet_mm = 7
 runout_pin_in = 0.25
-runout_tir_in = 0.0005
-runout_tir_mm = 0.0127
+runout_tir_in = 0.001
+runout_tir_mm = 0.0254
 stock_dia_in = 0.25
 # Sawn a little over the faced length: about .03 in to face off each end.
 blank_length_in = 7.07
@@ -97,8 +97,10 @@ dome_form_radius_in = 0.125
 # (LittleMachineShop 2569 instructions): .125 + .1875.
 ball_turner_rule_in = 0.3125
 # A trial offcut of the same bar, sawn with the blank, for setting the
-# radius: the .50 stickout plus about .5 in the collet.
-trial_offcut_in = 1.0
+# radius: the .50 stickout plus at least 1.22 (31 mm) in the collet, the
+# ER-40 collet's least grip (2/3 of its length, REGO-FIX ER manual;
+# cad/scripts/test_collet_chmgpnsm.py).
+trial_offcut_in = 1.75
 # The roughing chamfer's leg, ahead of the sweep: .55 × the hemisphere's
 # R.125 (dome pattern, 2026-11-23), under the .0728 (r + R − √2·R on the
 # least Ø.2492 bar) that would touch the sphere (cad.dome_*_form_chamfer_max;
@@ -250,7 +252,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The collet chuck on the spindle nose. Its runout, before the blank goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out. The collet stays in, and the screws untouched, through Setup 5. Then dry, spindle stopped and the nut loose: slide the blank in through the collet's nose and on through the chuck into the spindle bore as far as Setups 2–5 put it; it goes by hand, touching nothing. If it stops short: stop the job and ask."
-inspection = "The pin within {{process.runout_tir_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
+inspection = "The pin within {{process.runout_tir_in:.3dot}} total (25 divisions) over a turn. If not: the adjusting screws again, and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
 [[setups.operations]]

@@ -101,8 +101,10 @@ dome_form_radius_in = 0.125
 # (LittleMachineShop 2569 instructions): .125 + .1875.
 ball_turner_rule_in = 0.3125
 # A trial offcut of the same bar, sawn with the blank, for setting the
-# radius: the .40 stick-out plus about .6 in the collet.
-trial_offcut_in = 1.0
+# radius: the .40 stick-out plus at least 1.22 (31 mm) in the collet, the
+# ER-40 collet's least grip (2/3 of its length, REGO-FIX ER manual;
+# cad/scripts/test_collet_chmgpnsm.py).
+trial_offcut_in = 1.75
 # The trial offcut's facing (its op: about .02 off), drawn in its setup picture.
 trial_face_in = 0.02
 # The roughing chamfer's leg, ahead of the sweep: .55 × the tip's radius on
@@ -137,12 +139,12 @@ centre_stickout_mm = 167.0
 # (6.30-6.35 mm) in it; cad/scripts/test_collet_chmgpnsm.py checks it. PM
 # publishes no runout for the chuck, so Op 20 sets it with the adjusting
 # screws on the .250 minus pin (gauges.pin-gauges-minus) in that collet, to
-# .0005 total on the lever indicator (12 of its .001 mm divisions); the
+# .001 total on the lever indicator (25 of its .001 mm divisions); the
 # chuck and collet stay on through Setup 7.
 collet_mm = 7
 runout_pin_in = 0.25
-runout_tir_in = 0.0005
-runout_tir_mm = 0.0127
+runout_tir_in = 0.001
+runout_tir_mm = 0.0254
 # Op 200: the 1/16 P1 cutoff blade plunges at Z+.100 and Z+.050 first, then
 # at Z0 (end B's face) last, each down to a Ø.06 neck (each under one blade
 # width apart, no web): each plunge cuts on the chuck side of any neck already
@@ -295,7 +297,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The collet chuck on the spindle nose. Its runout, before the rod goes in: the {{process.runout_pin_in:.3dot}} minus pin in the {{process.collet_mm:d}} mm collet, about 1 in of it out, the nut tight. Lever indicator on its base, stylus on the pin beside the nut: turn the chuck by hand and bring the high reading down with the chuck's adjusting screw under it, a little at a time, then the screws snug. Pin out. The collet stays in, and the screws untouched, through Setup 7. Then dry, spindle stopped and the nut loose: slide the rod in through the collet's nose and on through the chuck into the spindle bore as far as Setup 2 puts it; it goes by hand, touching nothing. If it stops short: stop the job and ask."
-inspection = "The pin within {{process.runout_tir_in:.4dot}} total (12 divisions) over a turn. If not: the adjusting screws again, and read again."
+inspection = "The pin within {{process.runout_tir_in:.3dot}} total (25 divisions) over a turn. If not: the adjusting screws again, and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.runout_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -338,7 +340,7 @@ uses = ["live-centre", "collet-chuck", "collets"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Not turned round: loosen the collet's nut and draw the rod out of the spindle bore toward the tailstock until only the other end's .60 in (end A) is in the {{process.collet_mm:d}} mm collet; the nut tightened with the chuck's spanner; the MT3 live centre in the tailstock, in the stub's centre hole, the quill snug and locked (the centre seated and locked in the quill's MT3 taper)."
+holding = "Not turned round: loosen the collet's nut and draw the rod out of the spindle bore toward the tailstock until only the other end's .60 in (end A) is in the {{process.collet_mm:d}} mm collet. Behind end A, the trial offcut from Setup 1 pushed into the collet as a filler slug, against end A (the collet grips true only on 1.22 in or more of its length): mike it and the rod by end A first, within .0005 of each other, else saw another from the bar beside the blank. The nut tightened with the chuck's spanner; the MT3 live centre in the tailstock, in the stub's centre hole, the quill snug and locked (the centre seated and locked in the quill's MT3 taper)."
 datum = "Z0 (carriage DRO) end B's plane, {{process.stub_in:.3dot}} in from the stub's faced end: the AR tool (Op 70) is touched on the pilot's shoulder and set to Z+.300, the threading bit (Op 90) on the stub's end at the pilot's rim and set to Z+{{process.stub_in:.3dot}}; the cutoff blade as Op 190 sets it on the pilot's shoulder."
 diagram = { file = "diagrams/centres.svg", alt = "To scale: the rod between the ER-40 collet on end A and the live centre in the stub; the 5/16 threading bit's point at Z+.40 over the Ø.18 pilot, cutting end B's thread .70–.72 toward the chuck." }
 lathe_hold = { chuck = "collet-chuck-er40-d1-4", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.centre_stickout_mm}}", minimum_diameter_mm = "{{process.pilot_dia_mm}}", support = "tailstock" }

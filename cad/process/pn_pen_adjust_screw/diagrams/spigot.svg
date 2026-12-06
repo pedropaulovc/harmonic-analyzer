@@ -1,15 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340">
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">To scale (500 px/in): the head in the ER-40 collet, the spigot step-turned toward the chuck</text>
-  <!-- The ER-40 collet chuck, schematic (body, nut and collet; PM publishes
-       no body size): the collet's nose where the 3-jaw's jaw fronts were,
-       the head in the collet to scale from the part. -->
-  <rect class="fixture-vise" x="143.5" y="45.5" width="112.5" height="46.0"/>
-  <rect class="fixture-vise" x="143.5" y="248.5" width="112.5" height="46.0"/>
-  <polygon class="clamp" points="300.0,107.5 300.0,93.5 290.0,79.5 137.5,91.5 137.5,107.5"/>
-  <polygon class="clamp" points="300.0,232.5 300.0,246.5 290.0,260.5 137.5,248.5 137.5,232.5"/>
-  <polygon class="fixture-vise" points="298.0,92.5 289.0,78.5 256.0,78.5 256.0,57.5 298.0,57.5"/>
-  <polygon class="fixture-vise" points="298.0,247.5 289.0,261.5 256.0,261.5 256.0,282.5 298.0,282.5"/>
+  <text class="title" x="20" y="22">To scale (500 px/in, the shim excepted): the head in the 3-jaw, the spigot step-turned toward the chuck</text>
+  <rect class="fixture-vise" x="60" y="50" width="115" height="250"/>
+  <rect class="clamp" x="175" y="60" width="125" height="44.5"/>
+  <rect class="clamp" x="175" y="235.5" width="125" height="44.5"/>
+  <rect class="clamp" x="175" y="104.5" width="125" height="3"/>
+  <rect class="clamp" x="175" y="232.5" width="125" height="3"/>
   <rect class="part-kept" x="157.5" y="107.5" width="160" height="125"/>
   <rect class="part-removed" x="317.5" y="107.5" width="350" height="48"/>
   <rect class="part-removed" x="317.5" y="184.5" width="350" height="48"/>
@@ -30,13 +26,12 @@
   <line class="dims" x1="317.5" y1="88" x2="317.5" y2="104"/>
   <line class="dims" x1="300" y1="96" x2="317.5" y2="96"/>
   <line class="dims" x1="317.5" y1="96" x2="335" y2="78"/>
-  <text class="label" x="338" y="76">chuck's front to shoulder .025–.045</text>
+  <text class="label" x="338" y="76">jaw fronts to shoulder .025–.045</text>
   <line class="dims" x1="300" y1="288" x2="300" y2="312"/>
   <line class="dims" x1="667.5" y1="250" x2="667.5" y2="312"/>
   <line class="dims" x1="300" y1="304" x2="667.5" y2="304"/>
   <text class="label" x="440" y="326">.735 out (3 × Ø.245)</text>
-  <text class="label" x="320" y="50">the {{process.collet_mm:d}} mm ER-40 collet on the head</text>
-  <line class="leader" x1="318" y1="46" x2="290" y2="62"/>
+  <text class="label" x="70" y="44">3-jaw over a shim wrap on the head</text>
   <text class="label" x="560" y="100">steps .080 max</text>
   <line class="dims" x1="587.5" y1="125" x2="627.5" y2="125"/>
   <line class="dims" x1="600" y1="104" x2="607" y2="125"/>
