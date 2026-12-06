@@ -156,7 +156,9 @@ standing = true
 title = "This job"
 rows = [
   ["Make first", "The index plate MHA-DT-03-TL-01, by its own traveler."],
-  ["After Setup 5", "Now the arbors, each by its own traveler: they are fitted to the blanks made in Setups 2–5. The round arbor MHA-DT-03-TL-07 (its seat is turned to T024's reamed bore) and its collar TL-08. The keyed arbor MHA-DT-03-TL-03 (its Op 90 fits the seat to the broached blanks, MHA-DT-07's with them), then the kit MHA-DT-03-TL-05 through step 9 of its sheet (the key MHA-DT-03-TL-06 bonded; step 8 slides a blank on). Setups 6–9 need neither arbor and may run meanwhile; Setup 10 waits for TL-07, Setup 11 for the kit."],
+  ["After Setup 5", "Make the arbors now, each by its own traveler: each is fitted to blanks made in Setups 2–5. Setups 6–9 need neither arbor and may run meanwhile."],
+  ["Round arbor", "MHA-DT-03-TL-07 and its collar TL-08; TL-07's seat is turned to T024's reamed bore. Setup 10 waits for it."],
+  ["Keyed arbor", "MHA-DT-03-TL-03: its Op 90 fits the seat to the broached blanks of this traveler and of the crank drive gear MHA-DT-07. Then the kit MHA-DT-03-TL-05 through step 9 of its sheet (the key MHA-DT-03-TL-06 bonded; step 8 slides a blank on). Setup 11 waits for the kit."],
   ["At assembly", "Two of the drawing's notes are finished off this traveler. Note 1's fit on T024 and the keyed gears: the lands of the cone gear shaft MHA-DT-04 are turned to these bores by its own traveler. Note 2's last check, the teeth turning with no bind, is made when the drive train is put together."],
   ["Faces", "First face: the one faced on the piece's end (Setups 2, 3, 6). Parted face: the other (on T012 and T018 the sawn end), faced to the width in Setup 4 or 9. On an arbor the first face seats on the shoulder."],
   ["Tags", "A tag on each blank from Setup 2 on, its gear's number (T030 …): the tables below are read by it."],
@@ -972,7 +974,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The piece's bar in the head's 3-jaw, the jaw faces {{process.bs0_out_in:.2dot}} from the free face (calipers' depth rod: write S). Lever indicator on its base on the table, on the gear's outside, as the head's spindle turns one full turn: T012 (direct indexing) the plunger out, the spindle turned by hand, the plunger back in after; T018 by the crank."
-inspection = "{{process.bar_tir_in:.4dot}} total or less: with the pins' {{process.pins_spread_in:.4dot}} in Op 380 this holds the drawing's tooth runout to the bore. Over: a layer of aluminium foil under the jaw at the high reading; indicate again."
+inspection = "{{process.bar_tir_in:.4dot}} ({{process.bar_tir_mm:.3f}} mm) total or less: with the pins' {{process.pins_spread_in:.4dot}} in Op 380 this holds the drawing's tooth runout to the bore. Over: a layer of aluminium foil under the jaw at the high reading; indicate again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.bar_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -996,7 +998,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped (`M5`): the stub arbor in the 3/4 R8 collet, the cutter (#8 for T012, #6 for T018) on it on the arbor's key, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand."
-inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less. Over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
+inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} ({{process.cutter_side_tir_mm:.3f}} mm) total or less. Over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -1019,7 +1021,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-01-bar-end: space 1, a rough pass and the finish pass. The file ends with the spindle stopped and the cutter back at Y-.2000, clear. Unlock, index to the opposite space (T012: 12 holes; T018: 20 crank turns), lock; run it again. Spindle stopped: a Ø.040 pin in each, the micrometer over them, rocked for the most: W (the first run is {{process.first_run_shallow_in:.3dot}} shallow: W lands near the band's top, within about .002 of it)."
+instruction = "Run dt-cone-gear-01-bar-end: space 1, a rough pass and the finish pass; it ends spindle stopped, the cutter at Y-.2000. Unlock, index to the opposite space (T012: 12 holes; T018: 20 crank turns), lock; run it again. Z up 1.00 for the micrometer (`G91 G0 Z1.`, `G90`; the file's start returns to Z0). A Ø.040 pin in each space, the micrometer over them, rocked for the most: W (first run {{process.first_run_shallow_in:.3dot}} shallow: W near the band's top, within .002)."
 diagram = { file = "diagrams/pins.svg", alt = "To scale: a gear end-on with two opposite spaces cut, a Ø.040 pin in each, the micrometer's faces over the pins reading W." }
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [
@@ -1028,7 +1030,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over the gear's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`, which deepens every space by that much; run the file here; index to the first space, run it; back to the opposite space; read W again. Still over the band: the same shift again. In the band: on to Op 370. Under: the teeth are thin; scrap, a new piece from Setup 1."
+instruction = "If W is over the gear's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`, which deepens every space by that much; run the file here; index to the first space, run it; back to the opposite space; Z up as Op 350, read W again. Still over the band: the same shift again. In the band: on to Op 370. Under: the teeth are thin; scrap, a new piece from Setup 1."
 inspection = "W in the gear's band (table 'Gears')."
 gauge_checks = [{ gauge = "micrometers", band_mm = [7.91464, 8.08228] }]
 
@@ -1053,7 +1055,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Cutter well clear. Space 1 turned to the top: a quarter turn of the head's spindle, the way that brings it up (T012 6 holes, T018 10 crank turns); lock. A Ø.040 pin laid in space 1; lever indicator on its base on the table, the stylus on the pin's top: zero. Unlock, index one tooth, the pin in the space now on top, read; every space round."
-inspection = "All readings within {{process.pins_spread_in:.4dot}}: then the piece out. Over: a tooth is out; scrap, a new piece from Setup 1."
+inspection = "All readings within {{process.pins_spread_in:.4dot}} ({{process.pins_spread_mm:.3f}} mm): then the piece out. Over: a tooth is out; scrap, a new piece from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.pins_spread_mm}}"] }]
 
 [[setups.operations]]
@@ -1215,7 +1217,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The arbor's grip in the head's 3-jaw, nothing on it, the shoulder {{process.round_standoff_in:.2dot}} or more from the jaw faces (calipers' depth rod: write S). Lever indicator on its base on the table: on the Ø.40 neck, then the Ø.220 pilot, as the head's spindle turns one full turn: the plunger out, the spindle turned by hand (direct indexing), the plunger back in after."
-inspection = "Each reads {{process.arbor_tir_in:.4dot}} total or less: this holds the teeth's runout to the bore. Over: a layer of aluminium foil under the jaw at the high reading; indicate both again."
+inspection = "Each reads {{process.arbor_tir_in:.4dot}} ({{process.arbor_tir_mm:.3f}} mm) total or less: this holds the teeth's runout to the bore. Over: a layer of aluminium foil under the jaw at the high reading; indicate both again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.arbor_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -1238,7 +1240,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped (`M5`): the stub arbor in the 3/4 R8 collet, the #5 cutter on it as Op 320. Mike w across its teeth's flat sides. Lever indicator on a tooth's flat side, one turn by hand."
-inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less. Over: remount as Op 320."
+inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} ({{process.cutter_side_tir_mm:.3f}} mm) total or less. Over: remount as Op 320."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -1270,7 +1272,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-02-round-arbor: space 1. The file ends with the spindle stopped and the cutter back at Y-.2000, clear. Unlock, the plunger out, turn the head's spindle by hand 12 holes (the opposite space), plunger in, lock; run it again. Spindle stopped: the Ø.040 pins in the two, W over them (the first run is {{process.first_run_shallow_in:.3dot}} shallow: W lands near .5704, within about .002 of it)."
+instruction = "Run dt-cone-gear-02-round-arbor: space 1. The file ends with the spindle stopped and the cutter back at Y-.2000, clear. Unlock, the plunger out, turn the head's spindle by hand 12 holes (the opposite space), plunger in, lock; run it again. Spindle stopped, Z up 1.00 as Op 350: the Ø.040 pins in the two, W over them (the first run is {{process.first_run_shallow_in:.3dot}} shallow: W lands near .5704, within about .002 of it)."
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [
   { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_round_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_c675_mm_min}}", stations_mm = "{{process.round_station_mm}}" },
@@ -1278,7 +1280,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over .5668 (the band's middle): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − .5668)>`; run the file here; 12 holes to the first space, run; 12 holes back; read W again. Still over .5704: the same shift again. W .5632–.5704: on to Op 590. Under .5632: scrap; a new blank from Setup 3."
+instruction = "If W is over .5668 (the band's middle): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − .5668)>`; run the file here; 12 holes to the first space, run; 12 holes back; Z up as Op 350, read W again. Still over .5704: the same shift again. W .5632–.5704: on to Op 590. Under .5632: scrap; a new blank from Setup 3."
 inspection = "W .5632–.5704."
 gauge_checks = [{ gauge = "micrometers", band_mm = [14.30528, 14.48816] }]
 
@@ -1318,8 +1320,8 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Kit sheet steps 10–13: the arbor's grip in the head's 3-jaw, only the key on it, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces (calipers' depth rod: write S). The lever indicator's magnetic base on the mill's head, on a felt-marker spot, for all of Setup 11. Mill axes still, its stylus on the Ø.50 neck, then the Ø.275 pilot, as the head turns one full turn by its crank (40 turns)."
-inspection = "Each reads {{process.arbor_tir_in:.4dot}} total or less: this holds the teeth's runout to the bore ({{cad.tips_runout_max_mm:in.3dot}} TIR). Over: foil under the jaw at the high reading (step 13); indicate both again."
+instruction = "Kit sheet steps 10–13: the arbor's grip in the head's 3-jaw, only the key on it, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces (calipers' depth rod: write S). The lever indicator's magnetic base on the mill's head, on a felt-marker spot, for all of Setup 11; its arm swung up clear after each reading. Mill axes still, its stylus on the Ø.50 neck, then the Ø.275 pilot, as the head turns one full turn by its crank (40 turns)."
+inspection = "Each reads {{process.arbor_tir_in:.4dot}} ({{process.arbor_tir_mm:.3f}} mm) total or less: this holds the teeth's runout to the bore ({{cad.tips_runout_max_mm:in.3dot}} TIR). Over: foil under the jaw at the high reading (step 13); indicate both again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.arbor_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -1342,7 +1344,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped (`M5`): the stub arbor in the 3/4 R8 collet, the cutter for the next range on it (table 'Gears': #4 T030, #3 T036–T054, #2 T060–T120) as Op 320. Mike w across its teeth's flat sides. Lever indicator on a tooth's flat side, one turn by hand."
-inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less. Over: remount as Op 320."
+inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} ({{process.cutter_side_tir_mm:.3f}} mm) total or less. Over: remount as Op 320."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -1354,7 +1356,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Kit sheet steps 16–18, the indicator on its base on the mill's head (the stub arbor stays in its collet: Z0 holds). Z up until the stub arbor's nut stands .50 over the tailstock; the arm down, the lever within about 15° of the flat. First blank: jog the stylus onto step 16's zero point; write CNCjs MPos X, Y, Z. Later blanks: `G53 G0` to that X and Y − .1000, then to that Z; jog +Y until it bears. Zero; sweep .250 down by Z."
-inspection = "Zero within .0003 (step 18): on to Op 680. Every reading here is relative, so the base's place matters only for reach; bumped during a reading: zero and sweep again."
+inspection = "Zero within .0003 (0.008 mm) (step 18), the flat's share of note 1's ±1.15° after the key's play and the index: on to Op 680. Every reading here is relative, so the base's place matters only for reach; bumped during a reading: zero and sweep again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, 0.00762] }]
 
 [[setups.operations]]
@@ -1364,7 +1366,7 @@ drilling = "none"
 sizing = "other"
 instruction = "If step 18 fails: step 19 in the jaws, never by the crank. Slacken the chuck a little with its key; turn item 1 by hand until the indicator reads half its step-18 reading; tighten. Op 610's runout again with the same indicator (unlock; 40 crank turns clockwise back to the plunger's hole; backlash and lock as Op 650); S again (changed: X0 as Op 620); then Op 660 again."
 diagram = { file = "diagrams/level-keyed.svg", alt = "Looking −X from the tailstock: the keyed arbor in the BS-0's 3-jaw, its witness flat upright facing the cutter, the lever indicator on the mill's head against the flat; item 1 turned a little in the slackened jaws, the plunger left in its hole." }
-inspection = "Neck and pilot {{process.arbor_tir_in:.4dot}} total or less; the flat zero within .0003."
+inspection = "Neck and pilot {{process.arbor_tir_in:.4dot}} ({{process.arbor_tir_mm:.3f}} mm) total or less; the flat zero within .0003 (0.008 mm)."
 gauge_checks = [{ gauge = "dti", band_mm = [0, 0.00762] }]
 
 [[setups.operations]]
@@ -1373,7 +1375,7 @@ tool = "torque-driver"
 drilling = "none"
 sizing = "other"
 instruction = "Kit sheet steps 21–28 for the blank (its tag, the table 'Gears'): the blank on over the key to the shoulder; its collar; the nut {{process.nut_torque_in_lb:g}} in-lb dry (torque driver, 7/16 socket); the tail centre into the arbor's end, light contact; the checks of steps 25–28, the flat swept again by the indicator where Op 660 left it. Then its arm swung up clear, the base on its mark: the cuts bring the head down past the flat."
-inspection = "The blank firm by hand; the flat zero within .0003 again (step 27). Blank loose: steps 24 back to 21 undone, faces, seat and key wiped, mounted again. Flat off: step 28, then Ops 650–670 again."
+inspection = "The blank firm by hand; the flat zero within .0003 (0.008 mm) again (step 27). Blank loose: steps 24 back to 21 undone, faces, seat and key wiped, mounted again. Flat off: step 28, then Ops 650–670 again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1385,7 +1387,7 @@ instruction = "Z0 on the block. Z up until the stub arbor's nut stands over the 
 diagram = { file = "diagrams/zero-keyed.svg", alt = "To scale, from the right at the block: the 1-2-3 block under the axis's line past the tailstock, the range's cutter with a tooth on the .002 feeler blade on its top, the spacers and nut beside it; A from the block's top to the axis; the central plane w/2 + .002 over the block's top." }
 
 [[setups.operations]]
-instruction = "Kit sheet steps 29–30: the sector arms' first arm against the plunger; unlock the head's spindle; turn the crank clockwise by the blank's first index (table 'Gears', half a tooth: the setup table's either way taken clockwise), counted in holes of the blank's circle from the hole the plunger sits in since Op 650; lock."
+instruction = "Kit sheet steps 29–30: the sector arms' first arm against the plunger; unlock the head's spindle; turn the crank clockwise by the blank's first index (table 'Gears': half a tooth), counted in holes of the blank's circle from the hole the plunger sits in since Op 650; lock."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1399,7 +1401,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-03-keyed: space 1. The file ends with the spindle stopped and the cutter back at Y-.2000, clear. Unlock, 20 full crank turns (the opposite space), lock; run it again. Spindle stopped: the Ø.040 pins in the two, W over them (the first run is {{process.first_run_shallow_in:.3dot}} shallow: W lands near the blank's band top, within about .002 of it)."
+instruction = "Run dt-cone-gear-03-keyed: space 1. The file ends with the spindle stopped and the cutter back at Y-.2000, clear. Unlock, 20 full crank turns clockwise (the opposite space), lock; run it again. Spindle stopped, Z up 1.00 as Op 350: the Ø.040 pins in the two, W over them (the first run is {{process.first_run_shallow_in:.3dot}} shallow: W lands near the blank's band top, within about .002 of it)."
 diagram = { file = "diagrams/pins-keyed.svg", alt = "To scale: T030 end-on on the arbor, two opposite spaces cut, a Ø.040 pin in each, the micrometer's faces over the pins reading W." }
 settings = "gear-cutter-48dp-c360"
 milling_cuts = [
@@ -1408,7 +1410,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over the blank's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`; run the file here; 20 turns on, clockwise, to the first space, run; 20 turns on again to the opposite space; read W again. Still over the band: the same shift again. In the band: on to Op 740. Under: the teeth are thin; scrap, a new blank from Setup 2."
+instruction = "If W is over the blank's band's middle (table 'Gears'): `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − the band's middle)>`; run the file here; 20 turns on, clockwise, to the first space, run; 20 turns on again to the opposite space; Z up as Op 350, read W again. Still over the band: the same shift again. In the band: on to Op 740. Under: the teeth are thin; scrap, a new blank from Setup 2."
 inspection = "W in the blank's band (table 'Gears')."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_over_pins_band_mm}}" }]
 
