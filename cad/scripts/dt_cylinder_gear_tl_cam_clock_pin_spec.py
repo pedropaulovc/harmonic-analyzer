@@ -152,8 +152,9 @@ DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
         "ShankDia": (f"SLIDES INTO {FIXTURE_SHORT_FORM} CAM\nFIXTURE BODY, NO SHAKE"),
         # Not a fit (machinist review r4): the tip's size sets where each gear
         # seats on its flank, the cam phase a trial in the space cannot read
-        # (necessity register N-01), so it keeps its band.
-        "TipDia": f"SETS {GEAR_NUMBER} CAM PHASE\nIN THE NOTCHED TOOTH SPACE",
+        # (necessity register N-01), so it keeps its band. Its reason is one
+        # line of at most six words beyond the gear's number (rule 7).
+        "TipDia": f"SETS {GEAR_NUMBER} CAM PHASE",
     },
 }
 if any(text.count("\n") > 1 for text in DIMENSION_CALLOUTS[PROFILE].values()):

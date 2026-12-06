@@ -53,10 +53,15 @@ if not all(
     for a, b in zip(cone_land_key.KEY_BOTTOM_CHAMFER_BAND, (_XXX, -_XXX), strict=True)
 ):
     raise AssertionError("the key's bottom chamfer band is not the title block's .XXX row")
-# The leader note on the end view's bottom corner: the two edges, their leg,
-# and which face they bound (the chamfered face goes down into the keyseat).
+# The leader note on the end view's bottom corner: the two edges and their
+# leg, with the part they clear (rule 3: a clearance whose .XX band could
+# leave no chamfer takes .XXX and names that part). The leader and 2X pick
+# the edges the view draws; a direction word would name the face by the
+# key's seated pose, which the end view does not show (machinist review).
+SHAFT_NUMBER = str(_config.parts("dt-cone-gear-shaft")["number"])
 BOTTOM_CHAMFER_NOTE = (
-    f"2X .{round(BOTTOM_CHAMFER / 25.4 * 1000.0):03d} X 45\u00b0\nBOTTOM EDGES"
+    f"2X .{round(BOTTOM_CHAMFER / 25.4 * 1000.0):03d} X 45\u00b0\n"
+    f"CLEARS {SHAFT_NUMBER} KEYSEAT FLOOR CORNERS"
 )
 
 # Seat in the shaft frame (cone_land_key's clock: centred on +X).

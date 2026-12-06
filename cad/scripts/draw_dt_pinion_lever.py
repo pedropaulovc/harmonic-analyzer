@@ -140,7 +140,10 @@ def _front_y(model_y_mm: float) -> float:
     return FRONT_CENTER[1] + (model_y_mm - FRONT_BBOX_CY) * _S
 
 
-ROD_DIA_TEXT_Y = 20.0  # model height of the rod-diameter text, clear of the hub
+# The rod's Ø.24 rides up the rod, above the root's callout and below the
+# 3.39's text: at the callout's height its dimension line's right tail met
+# the R.065 leader, which crossed it on the way down to the root (rule 14).
+ROD_DIA_TEXT_Y = 40.0  # model height of the rod-diameter text
 # The root's 2X R.065 stands up-right of the hub: its text and two callout
 # lines ride above the hub's Ø.51 and its leader runs down-left onto the +X
 # root (the reference arc), so the rod's Ø.24 reads on the rod's left.
