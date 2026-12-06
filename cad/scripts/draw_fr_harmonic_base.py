@@ -91,6 +91,7 @@ from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _printed_limits import drilled_limits, limits
+from _printed_tolerance import printed_deviations
 import build_fr_harmonic_base as _build
 import fr_frame_attachment_spec as _attach
 import fr_harmonic_base_spec as _spec
@@ -1389,7 +1390,7 @@ _HALF_LENGTH = BOTTOM_LENGTH / 2.0
 _PAD_HALF_X = _spec.TOP_LENGTH / 2.0
 _PAD_HALF_Z = _spec.TOP_WIDTH / 2.0
 _DECK_HALF_Z = _spec.DECK_HALF_Z
-_WELDED = (_spec.AS_WELDED_BAND_MM, -_spec.AS_WELDED_BAND_MM)
+_WELDED = (-_spec.AS_WELDED_BAND_MM, _spec.AS_WELDED_BAND_MM)
 _WELDED_SOURCES = ("AS_WELDED_BAND_MM", "AS_WELDED_DIMENSIONS", "UNIT")
 _PRECISION = ("DRAWING_PRECISION", "UNIT")
 _TABLE = ((_SELF, "TABLE_HOLES"), "HOLE_TABLE_PRECISION", "UNIT")
@@ -1405,8 +1406,11 @@ def _general(nominal: float, name: str) -> list[float]:
 
 
 def _welded(nominal: float) -> list[float]:
-    """The sheet's as-welded ±.03 on a dimension AS_WELDED_DIMENSIONS names."""
-    return limits(nominal, 2, _WELDED, unit=UNIT)
+    """The sheet's as-welded ±.03 on a dimension AS_WELDED_DIMENSIONS names,
+    about the nominal as the sheet prints it at two places: 1.245 prints
+    "1.25 ±.03", so a part is good from 1.22 to 1.28."""
+    low, high = printed_deviations(nominal, 2, _WELDED, unit=UNIT)
+    return [round(nominal + low, 12), round(nominal + high, 12)]
 
 
 def _pocket_wall(nominal: float, name: str) -> list[float]:

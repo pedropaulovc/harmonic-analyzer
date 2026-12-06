@@ -12,9 +12,10 @@
   <rect class="part-removed" x="426.9" y="236.7" width="7.7" height="3.9"/>
   <line class="hidden" x1="430.7" y1="236.7" x2="430.7" y2="284.1"/>
   <text class="label" x="62.0" y="218.2">front face up; the seats at X ±7.76</text>
+  <text class="label" x="70.8" y="359.0">W end</text>
+  <text class="label" x="449.2" y="359.0" text-anchor="end">E end</text>
   <rect class="clamp" x="84.9" y="254.1" width="8.8" height="8.8"/>
   <rect class="clamp" x="426.3" y="254.1" width="8.8" height="8.8"/>
-  <text class="label" x="62.0" y="506.4">tape under the flange face; behind each end bar an upright on its angle plate</text>
   <rect class="fixture-table" x="580.0" y="480.0" width="220.0" height="8.8"/>
   <rect class="fixture-support" x="690.0" y="216.0" width="44.0" height="264.0"/>
   <rect class="fixture-vise" x="734.0" y="392.0" width="13.2" height="88.0"/>
@@ -36,20 +37,5 @@
   <line class="dims" x1="613.0" y1="106.0" x2="626.2" y2="106.0"/>
   <text class="label" x="619.6" y="99.4" text-anchor="middle">17.00</text>
   <text class="label" x="712.0" y="176.4">nose 15.20</text>
-  <text class="label" x="756.0" y="348.0">angle plate</text>
-  <line class="leader" x1="756.0" y1="351.0" x2="740.6" y2="396.4"/>
-  <circle class="leader-dot" cx="740.6" cy="396.4" r="2"/>
-  <text class="label" x="756.0" y="304.0">1 x 2 upright, on edge</text>
-  <line class="leader" x1="756.0" y1="307.0" x2="725.2" y2="326.0"/>
-  <circle class="leader-dot" cx="725.2" cy="326.0" r="2"/>
-  <text class="label" x="756.0" y="238.0">4 in C-clamp</text>
-  <line class="leader" x1="756.0" y1="241.0" x2="738.4" y2="257.8"/>
-  <circle class="leader-dot" cx="738.4" cy="257.8" r="2"/>
-  <text class="label" x="769.2" y="422.8">two 3/8-16 cap screws</text>
-  <line class="leader" x1="766.2" y1="418.8" x2="753.8" y2="408.5"/>
-  <circle class="leader-dot" cx="753.8" cy="408.5" r="2"/>
-  <text class="label" x="791.2" y="440.4">step clamp (two)</text>
-  <line class="leader" x1="791.2" y1="443.4" x2="800.0" y2="455.8"/>
-  <circle class="leader-dot" cx="800.0" cy="455.8" r="2"/>
   <text class="label" x="16" y="540">The #21 in the ER16 chuck, 2.40 out; with 1.00 to load it the stack is 16.20, under the mill's 17.00.</text>
 </svg>

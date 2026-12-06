@@ -1776,6 +1776,18 @@ def test_weldment_sheet_states_items_joints_and_note_inside_the_frame() -> None:
     assert joints == set(notes.WELD_JOINT_COUNTS)
 
 
+def test_as_welded_bands_qualify_the_nominal_the_sheet_prints() -> None:
+    # The rear bosses sit 1.245 off the rear face; the sheet prints
+    # "2X 1.25 ±.03", so a part reading 1.275-1.28 is good and the feature
+    # bundle (the traveler's acceptance) must not reject it.
+    import draw_fr_harmonic_base as sheet
+
+    low, high = sheet._welded(1.245 * 25.4)
+    assert (low / 25.4, high / 25.4) == pytest.approx((1.22, 1.28))
+    low, high = sheet._welded(1.244 * 25.4)
+    assert (low / 25.4, high / 25.4) == pytest.approx((1.21, 1.27))
+
+
 def test_as_welded_dimensions_carry_the_band_and_the_pocket_depth_does_not() -> None:
     import inspect
 
