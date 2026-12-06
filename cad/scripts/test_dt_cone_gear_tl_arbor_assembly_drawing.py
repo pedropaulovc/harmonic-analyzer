@@ -154,9 +154,9 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
         "CHECK: EACH READS .0005 TOTAL OR LESS",
         f"IF STEP {spec.RUNOUT_CHECK_STEP} FAILS, ADD A LAYER OF ALUMINIUM FOIL UNDER THE "
         "JAW AT THE HIGH READING",
+        f"FOR AN {spec.SHOWN_BLANK.number} BLANK, GO TO STEP {spec.MOUNT_STEP}",
         f"UNTIL ITEM {a}'S FLAT FACES THE CUTTER.",
         "LOCK THE DIVIDING HEAD'S SPINDLE",
-        f"FOR AN {spec.SHOWN_BLANK.number} BLANK, GO TO STEP {spec.MOUNT_STEP}",
         "ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON THE FLAT .125 ABOVE ITS "
         "MIDDLE",
         "MOVE THE INDICATOR .250 DOWN THE FLAT BY Z ONLY",
@@ -211,8 +211,15 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
     )
     assert flat[spec.RECHECK_STEP].endswith(f"REPEAT FROM STEP {spec.ZERO_STEP}.")
     assert "SLIDE THE BLANK ONTO" in flat[spec.MOUNT_STEP - 1]
-    # The 64T (not clocked) goes from the spindle lock to the blank; the
-    # runout's remedy repeats its own reading.
+    # The 64T (not clocked) goes from the runout straight to the blank: its
+    # flat is not turned toward the cutter (its own traveler turns it down,
+    # off its probe's Y touch) and its spindle is not locked here.
+    assert flat[spec.CRANK_GATE_STEP - 1] == (
+        f"{spec.CRANK_GATE_STEP}. FOR AN {spec.SHOWN_BLANK.number} BLANK, GO TO "
+        f"STEP {spec.MOUNT_STEP}."
+    )
+    assert spec.CRANK_GATE_STEP == spec.RUNOUT_CHECK_STEP + 2
+    assert spec.CRANK_GATE_STEP < spec.LOCK_STEP - 1
     assert (
         flat[spec.LOCK_STEP - 1]
         == f"{spec.LOCK_STEP}. LOCK THE DIVIDING HEAD'S SPINDLE."

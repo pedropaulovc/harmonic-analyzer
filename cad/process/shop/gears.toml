@@ -63,7 +63,7 @@ rpm = 323
 feed = "4.0 in/min"
 fluid = "mill_hss"
 
-# The kit nuts' torque (MHA-DT-03-TL-05 step 23: 30 in-lb, dry; the round
+# The kit nuts' torque (MHA-DT-03-TL-05 step 27: 30 in-lb, dry; the round
 # arbor's #8-32 nut 10 in-lb at most): the owned Real Avid driver, 10-70
 # in-lb, on its 1/4 in square-drive adapter, and a socket for each nut.
 # Ownership: cad/config/shop-equipment/tools-hand.toml, same keys.

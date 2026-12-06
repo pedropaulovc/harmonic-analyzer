@@ -58,8 +58,9 @@
 #   always clockwise facing the plate. The stack keeps its terms: the flat's
 #   .0003 over .250 (kit step 19) and the first index's pin and hole error.
 #   Option A of the owner question 2026-12-06 (recommended; the kit sheet
-#   TL-05's steps 14-15 and 20-24 are reworded to match: the lock before the
-#   flat is read, the jaw turn's repeat from the grip, step 10).
+#   TL-05's steps 14-16 and 20-24 are reworded to match: the 64T's gate first,
+#   then the lock before the flat is read, the jaw turn's repeat from the
+#   grip, step 10).
 # - Setup 12, bench: burrs off the tooth ends.
 # Cutter order (#3941): #8 T012, #6 T018, #5 T024, #4 T030, #3 T036-T054,
 # #2 T060-T120: one change a range; Z0 is set again at each change.
@@ -1383,7 +1384,7 @@ inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} ({{process.cutte
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Kit sheet steps 14–15, the crank's plunger in a hole of the blank's circle from here to the last tooth: the crank clockwise by whole holes until the arbor TL-03's flat stands upright, facing the cutter (the key pointing at it). A light hand turns the chuck back, against the clockwise crank's drive, until it stops (the worm's backlash taken up); lock the spindle there (step 15)."
+instruction = "Kit sheet steps 15–16, the crank's plunger in a hole of the blank's circle from here to the last tooth: the crank clockwise by whole holes until the arbor TL-03's flat stands upright, facing the cutter (the key pointing at it). A light hand turns the chuck back, against the clockwise crank's drive, until it stops (the worm's backlash taken up); lock the spindle there (step 16)."
 
 [[setups.operations]]
 speed_kind = "other"
