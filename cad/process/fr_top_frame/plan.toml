@@ -1083,7 +1083,7 @@ instruction = "Wipe every piece clean of oil and chips with acetone, the joints 
 [[setups]]
 machine_kind = "other"
 title = "Weld the frame (makerspace)"
-uses = ["weld-table", "magnets", "jacket", "rule", "feelers", "grinder"]
+uses = ["weld-table", "magnets", "jacket", "heat-gloves", "rule", "feelers", "grinder"]
 machine = "Makerspace weld table and Vulcan OmniPro 220 (MIG), ER70S-6 .035, C25"
 indexing = "none"
 envelope = "other"
