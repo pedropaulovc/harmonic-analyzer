@@ -8,6 +8,7 @@ plug pair gauges the drive-pin holes' band.
 
 from __future__ import annotations
 
+import math
 import tomllib
 
 import pytest
@@ -77,6 +78,49 @@ def test_the_plug_pair_is_the_drive_pin_band():
     low, high = shop["gauges"]["plug-gauges-0930-0935"]["range_mm"]
     assert low == pytest.approx(f["drive_pin_1"]["dia"][0], abs=1e-4)
     assert high == pytest.approx(f["drive_pin_1"]["dia"][1], abs=1e-4)
+
+
+def test_the_slug_journal_window_is_one_light_pass_plus_the_micrometer():
+    p = _plan()["parameters"]
+    shop = _process_plans.load_shop()
+    graduation = shop["gauges"]["micrometers"]["resolution_mm"] / IN
+    light_pass_a_side = 0.0002
+    window = p["slug_journal_under_max_in"]
+    assert window == pytest.approx(2 * light_pass_a_side + graduation, abs=1e-6)
+    assert p["slug_journal_under_max_mm"] == pytest.approx(window * IN, abs=1e-4)
+    # The window alone never uses up the jig bore's clearance (Op 590).
+    assert window < p["jig_clearance_max_in"]
+
+
+# Machinery's Handbook drill thrust with prechips' drilling tables (steel 1018:
+# Kd 24000; Table 10 Ff at .003 in/rev; Table 11 FT rows .0625 and .094 in;
+# B 1.355, J .030, the rough wear factor 1.30).
+_KD, _FF_003, _B, _J, _W = 24000.0, 0.010, 1.355, 0.030, 1.30
+_FT_ROWS = ((0.0625, 0.110), (0.094, 0.151))
+_E_PSI = 30.0e6
+
+
+def _thrust_lbf(dia_in: float) -> float:
+    (d0, f0), (d1, f1) = _FT_ROWS
+    assert d0 <= dia_in <= d1
+    ft = f0 + (f1 - f0) * (dia_in - d0) / (d1 - d0)
+    return 2 * _KD * _FF_003 * ft * _B * _W + _KD * dia_in**2 * _J * _W
+
+
+def test_the_jig_head_bends_under_the_drive_pin_thrust_less_than_the_offset_reading():
+    p = _plan()["parameters"]
+    tools = _process_plans.load_shop()["tools"]
+    thrust = _thrust_lbf(tools["jig-drill-43"]["diameter_mm"] / IN)
+    # The spot drill cuts only to its spot's diameter: it pushes less.
+    assert _thrust_lbf(0.070) < thrust <= p["jig_thrust_lbf"]
+    bore = tools["reamer-4385"]["diameter_mm"] / IN
+    ei = _E_PSI * math.pi / 64 * (1.0**4 - bore**4)
+    moment = p["jig_thrust_lbf"] * p["pin_x_mm"] / IN
+    length = p["jig_head_out_in"]
+    # Past the jig face to the spigot: the 1/8 spacer gap and the spigot.
+    reach = p["parallel_thickness_mm"] / IN + p["slug_seat_z_in"] - p["slug_rear_z_in"]
+    bend = moment * length**2 / (2 * ei) + moment * length / ei * reach
+    assert bend <= p["jig_bend_max_in"] < p["pin_uncertainty_in"]
 
 
 # The live centre of record (fixtures.live-centre-mt3) in F and in the slug's

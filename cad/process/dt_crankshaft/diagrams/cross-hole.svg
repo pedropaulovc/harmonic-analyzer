@@ -18,7 +18,7 @@
   <rect class="part-rest" x="561.44" y="167.62" width="121.92" height="33.34"/>
   <rect class="part-rest" x="683.36" y="158.04" width="11.81" height="52.5"/>
   <path class="part-rest" d="M695.17 170L748 170L745 177.14L748 184.29L745 191.43L748 198.57L695.17 198.57Z"/>
-  <path class="cutter" d="M132.28 40L132.28 201.57L124.81 206.06L117.35 201.57L117.35 40L124.81 37Z"/>
+  <path class="cutter" d="M132.28 40L132.28 201.57L124.81 206.06L117.35 201.57L117.35 40L121.08 37L124.81 40L128.55 37Z"/>
   <line class="arrow" x1="102.81" y1="50" x2="102.81" y2="80"/>
   <line class="datum" x1="470" y1="134" x2="470" y2="278"/>
   <text class="datum-label" x="474" y="292">X0 F</text>
