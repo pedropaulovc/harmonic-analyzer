@@ -2092,6 +2092,12 @@ uv run --frozen python build.py --local-seat `
 ```
 
 `farm_build.py run` takes the same two flags and records them in `run.json`.
+A forced refresh of a part or assembly re-mints its execution token, which re-keys
+every dependent (`package:features`, its drawing, the parent assembly, `export`,
+`package:release`). So refresh only when the cached result itself is wrong, and
+rebuild those dependents in the same run. Never use it as a worker or farm smoke
+test; prove a worker from a throwaway-salt proof branch (a never-merged
+`_DEFAULT_SALT` change, see "Busting the cache") instead.
 `--force-cache-refresh` is repeatable and accepts comma-separated labels; each
 must be an exact remote-cache-keyed leaf in the selected task closure. A plain
 stamped check, aggregator, traveler or gallery task is refused. The declaration
