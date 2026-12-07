@@ -6178,7 +6178,7 @@ requirement(
             ((_ATTACH, "TOP_SCREW_SEAT_Z"), "REAR_COLUMN_Z", _UNIT_SRC),
         ),
         "floor_from_axis_nominal": (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z, ((_ATTACH, "TOP_SCREW_SEAT_Z"), "REAR_COLUMN_Z")),
-        "floor_from": ("boss_axis", ((_ATTACH, "TOP_SCREW_SEAT_Z"),)),
+        "floor_from": ("boss_pieces", ((_ATTACH, "TOP_SCREW_SEAT_Z"),)),
         "axis_below_boss_top": (
             _welded(HALF_H + BOSS_ABOVE - SCREW_AXIS_Y, "CB1FromTop"),
             (*_WELDED_SRC, "SCREW_AXIS_Y", "BOSS_ABOVE", "RING_HEIGHT"),
@@ -6222,14 +6222,15 @@ requirement(
         "nominal_dia": (SIDE_TAP_DRILL_DIA, ((_BUILD, "SIDE_TAP_DRILL_DIA"),)),
         # Owner ruling 2026-12-07 (Q64 A): the #21 runs through the boss and
         # .50 deep into the side rail's cope on the same axis; the model's
-        # drill is that two-piece hole at nominal.
-        "drill_thru": ("boss", ((_SELF, "CROSS_TAP_DRILL_EXTENT_TEXT"),)),
+        # drill is that two-piece hole at nominal.  Two taps stand in each
+        # side rail.
+        "drill_thru": ("boss_pieces", ((_SELF, "CROSS_TAP_DRILL_EXTENT_TEXT"),)),
         "rail_hole_depth": (
             limits(SIDE_RAIL_COPE_HOLE_DEPTH, SIDE_RAIL_COPE_HOLE_PLACES, unit=UNIT),
             ("SIDE_RAIL_COPE_HOLE_DEPTH", "SIDE_RAIL_COPE_HOLE_PLACES", _UNIT_SRC),
         ),
         "rail_hole_depth_nominal": (SIDE_RAIL_COPE_HOLE_DEPTH, ("SIDE_RAIL_COPE_HOLE_DEPTH",)),
-        "rail_hole_from": ("side_rail_cope", ("SIDE_RAIL_COPE_HOLE_DEPTH",)),
+        "rail_hole_in": (["west_rail", "east_rail"], ("SIDE_RAIL_COPE_HOLE_DEPTH",)),
         "drill_length_nominal": (CROSS_TAP_DRILL_DEPTH, ("CROSS_TAP_DRILL_DEPTH",)),
         "thread_depth": (limits(CASTING_FULL_THREAD_DEPTH, 2, unit=UNIT), ((_ATTACH, "CASTING_FULL_THREAD_DEPTH"), _UNIT_SRC)),
         "thread_depth_nominal": (CASTING_FULL_THREAD_DEPTH, ((_ATTACH, "CASTING_FULL_THREAD_DEPTH"),)),

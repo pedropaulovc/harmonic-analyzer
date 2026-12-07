@@ -17,6 +17,7 @@ import ch_vn_frame_side_screw_spec as keeper_screw
 from _mcmaster_91794a080 import FILLISTER_SIZE
 import build_fr_top_frame as part
 import draw_fr_top_frame as drawing
+import export_features
 from fr_frame_attachment_spec import (
     CAP_MOUTH_Y,
     CAP_RECESS_DEPTH,
@@ -4014,6 +4015,22 @@ def test_near_wall_clearance_opens_the_near_wall_from_the_counterbore_floor() ->
     # Print-worst it stays inside the floor and under the cap recess.
     assert part.SIDE_CLEARANCE_FLOOR_LAND > 0.0
     assert part.SIDE_CLEARANCE_CAP_LIGAMENT >= 2.032
+
+
+def test_every_from_key_names_a_declared_feature() -> None:
+    """prechips' flat-bar binder refuses a ``*_from`` value that names no
+    declared feature (the boss-axis floor and the cope hole once did)."""
+    features = export_features.requirement_manifest("fr_top_frame")["features"]
+    origins = {
+        f"{name}.{key}": value
+        for name, feature in features.items()
+        for key, value in feature.items()
+        if key.endswith("_from")
+    }
+    assert origins["cross_counterbores.floor_from"] == "boss_pieces"
+    assert {key: value for key, value in origins.items() if value not in features} == {}
+    assert features["cross_taps"]["rail_hole_in"] == ["west_rail", "east_rail"]
+    assert features["cross_taps"]["drill_thru"] == "boss_pieces"
 
 
 def test_cross_tap_callout_states_far_wall_only() -> None:
