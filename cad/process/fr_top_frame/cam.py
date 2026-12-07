@@ -348,6 +348,21 @@ def _line_x(
     ]
 
 
+def _corner(
+    stop: float, side: float, y: float, levels: list[float], top: float, clear: float, r_mill: float, r_ball: float
+) -> list[str]:
+    """The corner the end mill (radius ``r_mill``) leaves where a rebate
+    meets a wall across it at X ``stop``, which a ball's root pass at ``y``
+    runs into from ``side`` (-1: from -X): taken down in ``levels`` first,
+    each a short pass plunged where the end mill's arc begins (cleared above
+    the root) and run to the ball's stop. The root pass then meets the
+    corner only from the last of them down."""
+    lines: list[str] = []
+    for z in levels:
+        lines += _line_x(stop + side * (r_mill + APPROACH_MM), stop + side * r_ball, y, z, top, clear, plunge=True)
+    return lines
+
+
 def _cope(
     centre: tuple[float, float], radii: list[float], levels: list[float], top: float, clear: float
 ) -> list[str]:
@@ -878,8 +893,13 @@ def context(
         "rails_inner", "rebate both rails' inner sides, the land whole but for the tongue's slot",
         _drop_raster(inner_shapes, -run_x, run_x, rows_r, levels_r, r12, rail_w, rail_w + CLEAR_MM),
     ]], stock_rails, keep=keep_03)
+    # The end mill leaves its R.25 at the land's faces, full depth: the
+    # ball takes it down in levels no deeper than its cut before each root.
+    corner_levels_r = _levels(rail_w, floor_r + rb, _cut(plan, "rails inner root", "axial_doc_mm"))
     root_lines: list[str] = []
     for y in (wall_a + rb, wall_b - rb):
+        for stop, side in ((land_x[0], -1.0), (land_x[1], 1.0)):
+            root_lines += _corner(stop, side, y, corner_levels_r, rail_w, rail_w + CLEAR_MM, r12, rb)
         root_lines += _line_x(-run_b, land_x[0] - rb, y, floor_r, rail_w, rail_w + CLEAR_MM)
         root_lines += _line_x(run_b, land_x[1] + rb, y, floor_r, rail_w, rail_w + CLEAR_MM)
     section(name, "ball", "rails inner root", rail_w, [["rails_inner_root", "round the inner rebates' roots", root_lines]], stock_rails,
@@ -919,6 +939,7 @@ def context(
     east_wall = east_top_y + flange_pw
     west_wall = -flange_pw
     east_face = east_blank_w - east_trim
+    _agree(plan, "east_faced_width_mm", east_face)
     floor_we = west_blank_w - rebate_side  # the west's web face above its outer side
     floor_ee = east_face - rebate_side
     rib = (goose_z - rib_half, goose_z + rib_half)
@@ -940,6 +961,10 @@ def context(
         ["side_inner", "face the east rail's inner side, rebate both inner sides", inner_lines]], stock_06, keep=keep_06)
     run_bs = side_len / 2 + rb + APPROACH_MM
     side_root = _line_x(-run_bs, run_bs, west_wall - rb, floor_we, east_face, east_face + CLEAR_MM)
+    # The rib's faces keep the end mill's R.25, full depth (as file 03's land).
+    for stop, side in ((rib[0], -1.0), (rib[1], 1.0)):
+        side_root += _corner(stop, side, east_wall + rb, _levels(east_face, floor_ee + rb, _cut(plan, "side rails inner root", "axial_doc_mm")),
+                             east_face, east_face + CLEAR_MM, r12, rb)
     side_root += _line_x(-run_bs, rib[0] - rb, east_wall + rb, floor_ee, east_face, east_face + CLEAR_MM)
     side_root += _line_x(run_bs, rib[1] + rb, east_wall + rb, floor_ee, east_face, east_face + CLEAR_MM)
     section(name, "ball", "side rails inner root", east_face, [["side_inner_root", "round the inner rebates' roots", side_root]], stock_06,
@@ -1014,6 +1039,9 @@ def context(
     section(name, "em-half", "side rails outer", east_face, [[
         "side_outer", "face both outer sides, the set-screw boss proud; rebate both", outer_lines]], stock_09, keep=keep_09)
     out_root = _line_x(-run_bs, run_bs, west_wall - rb, floor_out, east_face, east_face + CLEAR_MM)
+    for stop, side in ((rib9[0], -1.0), (rib9[1], 1.0)):
+        out_root += _corner(stop, side, east_wall + rb, _levels(rail_face, floor_out + rb, _cut(plan, "side rails outer root", "axial_doc_mm")),
+                            east_face, east_face + CLEAR_MM, r12, rb)
     out_root += _line_x(-run_bs, rib9[0] - rb, east_wall + rb, floor_out, east_face, east_face + CLEAR_MM)
     out_root += _line_x(run_bs, rib9[1] + rb, east_wall + rb, floor_out, east_face, east_face + CLEAR_MM)
     section(name, "ball", "side rails outer root", east_face, [["side_outer_root", "round the outer rebates' roots", out_root]], stock_09,
@@ -1043,13 +1071,14 @@ def context(
     ]], stock_09, {**set_holes, "z_bottom": _r(set_tip)})
 
     # The tap guide and the tap in its wrench stand under the collet face
-    # over E on its side (its 2.00 width up) in the vise: the plan's stack.
+    # over the set boss's face, E on its side on Setup 10's parallels: the
+    # plan's stack.
     stack = (
         shop["machines"]["pm-30mv"]["spindle_to_table_mm"][1]
         - shop["limits"]["tool_change_clearance_mm"]
         - p["vise_bed_height_mm"]
-        - p["parallel_height_mm"]
-        - east_blank_w
+        - p["outer_parallel_height_mm"]
+        - boss_face
         - p["r8_collet_gauge_mm"]
     )
     _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
@@ -1087,12 +1116,25 @@ def context(
         [("box", -BIG, BIG, cb_wall - rb, cb_wall, web_z + rb)],
         -hpw - r12 - APPROACH_MM, cb_wall - r12, _stations(-(pocket_end_z - r12), pocket_end_z - r12, face_step),
         _levels(side_z, web_z, rebate_level), r12, cb_blank_w, cb_blank_w + CLEAR_MM, along="Y")
+    # The rows run into the flange's underside across it, leaving cusps up
+    # to .02 between them: one pass along it at each level (riding the root
+    # as the rows do), so the ball meets only the root.
+    cb_lines += _drop_raster(
+        [("box", -BIG, BIG, cb_wall - rb, cb_wall, web_z + rb)], -(pocket_end_z - r12), pocket_end_z - r12, [cb_wall - r12],
+        _levels(side_z, web_z, rebate_level), r12, cb_blank_w, cb_blank_w + CLEAR_MM)
     stock_11 = ((-cb_len / 2, cb_len / 2), (-hpw, 0.0), (0.0, cb_blank_w))
     name = "fr-top-frame-11-crossbar-side"
     section(name, "em-half", "crossbar side", cb_blank_w, [["crossbar_side", "the side waste and the web pocket", cb_lines]], stock_11)
+    # The pocket's ends keep the end mill's R.25: taken down to the root's
+    # top first, the root pass then plunges a root deep at the near end.
+    cb_corners: list[str] = []
+    for stop, side in ((-pocket_end_z, 1.0), (pocket_end_z, -1.0)):
+        cb_corners += _corner(stop, side, cb_wall - rb, _levels(side_z, web_z + rb, _cut(plan, "crossbar root", "axial_doc_mm")),
+                              cb_blank_w, cb_blank_w + CLEAR_MM, r12, rb)
     section(name, "ball", "crossbar root", cb_blank_w, [[
         "crossbar_root", "round the pocket's root",
-        _line_x(-(pocket_end_z - rb), pocket_end_z - rb, cb_wall - rb, web_z, cb_blank_w, cb_blank_w + CLEAR_MM, plunge=True),
+        cb_corners
+        + _line_x(-(pocket_end_z - rb), pocket_end_z - rb, cb_wall - rb, web_z, cb_blank_w, cb_blank_w + CLEAR_MM, plunge=True),
     ]], stock_11)
 
     # --- 12: the crossbar upright on the table: both ends round the

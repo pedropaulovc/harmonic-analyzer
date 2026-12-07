@@ -16,13 +16,16 @@ import copy
 import math
 import re
 import tomllib
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 import _cam_programs
 import _gcode
 import _process_plans
+import _shop_equipment
 import cam_nc
 import export_features
 
@@ -217,3 +220,383 @@ def test_op_410_checks_the_j2_chamfers_the_corner_checks_charge() -> None:
     # The filing of every cutter corner to R.040 is gone with the drawing's
     # per-kind limits (Q68 (a)).
     assert not any("smooth file" in op.get("instruction", "") for op in prep["operations"])
+
+
+# --- the holds and the rest material, by number (#4198 round 4) ---------------
+#
+# Each setup's pieces as held, from the feature export and the plan: the
+# jacks' gaps, the faces the vise bears on, the widths the holds and the
+# pictures state, and what each ball pass meets where the 1/2 in end mill
+# left its corners.
+
+
+def _param(value):
+    """A plan field, its ``{{process.<key>}}`` binding resolved."""
+    if isinstance(value, str):
+        return PLAN["parameters"][re.fullmatch(r"\{\{process\.(\w+)\}\}", value)[1]]
+    return value
+
+
+def _setup(files: str) -> dict:
+    return next(setup for setup in PLAN["setups"] if f"({files})" in setup["title"])
+
+
+def _pieces() -> dict[str, float]:
+    """The pieces' sections (mm)."""
+    fe, p = FEATURES["features"], PLAN["parameters"]
+    rails, west, east = fe["rails"], fe["west_rail"], fe["east_rail"]
+    hpw = p["preweld_height_mm"]
+    top_y = fe["top"]["plane"]["value"]
+    boss_top_y = fe["boss_tops"]["plane"]["value"]
+    return {
+        "hpw": hpw,
+        "east_pw": p["east_preweld_height_mm"],
+        "flange_pw": hpw - p["underside_allowance_mm"] - rails["pocket_nominal"],
+        "rail_w": rails["flange_width_nominal"],
+        "rebate_rail": (rails["flange_width_nominal"] - rails["web_nominal"]) / 2,
+        "rebate_side": (west["flange_width_nominal"] - west["web_nominal"]) / 2,
+        "web": west["web_nominal"],
+        "side_w": west["flange_width_nominal"],
+        "west_w": p["west_blank_width_mm"],
+        "east_w": p["east_blank_width_mm"],
+        "east_face": p["east_blank_width_mm"] - p["east_trim_mm"],
+        "east_boss": east["extent_x"][1] - east["extent_x"][0],
+        "from_inner": east["extent_x"][1] - fe["gooseneck"]["at"][0],
+        "hub_r": fe["hub"]["dia_nominal"] / 2,
+        "boss_r": fe["boss_pieces"]["bar_dia"] / 2,
+        "cb_w": p["crossbar_blank_width_mm"],
+        "cb_web": fe["crossbar"]["web_nominal"],
+        "bar_h": p["bar_height_mm"],
+        "boss_top_proud": boss_top_y - top_y,
+        "boss_bottom_proud": (top_y - fe["underside"]["grip_nominal"]) - (boss_top_y - fe["boss_tops"]["overall_ref"]),
+    }
+
+
+def _range_mm(record: dict) -> tuple[float, float]:
+    if "range_mm" in record:
+        return tuple(record["range_mm"])
+    return tuple(v * 25.4 for v in record["range_in"])
+
+
+def test_every_jack_reaches_what_it_holds_up() -> None:
+    """Each jack's gap, from what it stands on to the face it holds up, lies
+    in its range. Round 4: Setup 10's small screw jacks stood on the vise bed
+    under webs .875 up (the 1/2 parallels and the side rails' .375 rebate),
+    and they close to .906."""
+    fixtures = _shop_equipment.load()["fixtures"]
+    small = _range_mm(fixtures["screw-jacks-hhip-3901-0076"])
+    screw = _range_mm(fixtures["jack-screw-set-hhip-3900-0266"])
+    machinists = _range_mm(fixtures["machinists-jack-hhip-3900-0070"])
+    s, p = _pieces(), PLAN["parameters"]
+    flat, on_end = p["block_height_mm"], p["frame_block_height_mm"]
+    outer = _setup("files 09, 10")
+    web_gap = _param(outer["vise_hold"]["parallel_height_mm"]) + s["rebate_side"]
+    gaps = {
+        "Setups 3-5: a jack screw on a block lying flat, under a rail": (
+            p["vise_bed_height_mm"] + p["parallel_height_mm"] - flat, screw),
+        "Setup 10: a small screw jack on the vise bed, under a web": (web_gap, small),
+        "Setup 12: a small screw jack under the crossbar's end": (flat, small),
+        "Setups 15, 17: a jack screw under a boss's top rim": (on_end - s["boss_top_proud"], screw),
+        "Setups 15-18: a jack screw under a rail": (on_end, screw),
+        "Setup 16: a jack screw under a boss's bottom rim": (
+            on_end - s["boss_bottom_proud"] + p["finish_allowance_mm"], screw),
+        "Setup 18: a jack screw under a boss's bottom rim": (on_end - s["boss_bottom_proud"], screw),
+        "Setups 15-18: the machinist's jack under the crossbar": (on_end, machinists),
+    }
+    assert {k: round(g, 3) for k, (g, (lo, hi)) in gaps.items() if not lo - 1e-6 <= g <= hi + 1e-6} == {}
+    printed = re.search(r"each web's underside is (\d*\.\d+) above the bed", outer["holding"])
+    assert printed and float(printed[1]) == round(web_gap / 25.4, 2)
+
+
+def _bearing(a: list, b: list, grip: float) -> float:
+    """The height over which two faces meet inside the jaws' grip, each face
+    its solid bands (low, high) above the parallels."""
+    edges = sorted({0.0, grip, *(v for band in (*a, *b) for v in band if 0.0 < v < grip)})
+
+    def solid(bands: list, z: float) -> bool:
+        return any(lo <= z <= hi for lo, hi in bands)
+
+    return sum(hi - lo for lo, hi in zip(edges, edges[1:]) if solid(a, (lo + hi) / 2) and solid(b, (lo + hi) / 2))
+
+
+def test_each_vise_hold_bears_on_solid_faces() -> None:
+    """Every face the vise squeezes meets its neighbour (a jaw or the next
+    piece) over at least the shop's least grip, counting only the metal left
+    when the setup's files end: a rebate bears nothing, nor does the side
+    rails' .010 lip; the hub's rib and barrel count though they are short.
+    Round 4: Setup 8 squeezed WEST tops up, 2.21 of its flange in the jaws
+    over its inner rebate."""
+    s = _pieces()
+    jaw_height = SHOP["workholding"]["vise-pm-6"]["jaw_height_mm"]
+    least = SHOP["limits"]["vise_grip_min_mm"]
+    down = re.search(r"\btops? down\b", _setup("file 07")["holding"], re.IGNORECASE) is not None
+
+    def full(height: float) -> list:
+        return [(0.0, height)]
+
+    flange = [(0.0, s["flange_pw"])]
+    rib = full(s["east_pw"])
+    e_inner = flange if down else [(0.0, s["east_pw"] - s["hpw"]), (s["east_pw"] - s["flange_pw"], s["east_pw"])]
+    w_inner = flange if down else [(s["hpw"] - s["flange_pw"], s["hpw"])]
+    holds = {
+        "file 01": [("CB", full(s["hpw"])), ("CB | R1", full(s["hpw"])), ("R1 | R2", full(s["hpw"])), ("R2", full(s["hpw"]))],
+        "files 02 and 03": [
+            ("R2's top", full(s["rail_w"])),
+            ("the undersides", [(s["rebate_rail"], s["rail_w"] - s["rebate_rail"])]),
+            ("R1's top", full(s["rail_w"])),
+        ],
+        "file 04": [("a side", flange), ("the other side", flange)],
+        "file 05": [("EAST", full(s["east_pw"])), ("EAST | WEST", full(s["hpw"])), ("WEST", full(s["hpw"]))],
+        "file 06": [
+            ("WEST's top", full(s["west_w"])),
+            ("the undersides", full(s["west_w"] - s["rebate_side"])),
+            ("EAST's top", full(s["east_face"])),
+        ],
+        "file 07": [("EAST's inner side", e_inner + rib), ("EAST | WEST's inner side", w_inner), ("WEST's outer side", full(s["hpw"]))],
+        "file 08": [("EAST's inner side", flange + rib), ("EAST's outer side", full(s["hpw"]))],
+        "files 09, 10": [
+            ("WEST's top", full(s["side_w"])),
+            ("WEST's web end | EAST's hub", [(s["rebate_side"], s["rebate_side"] + s["web"])]),
+            ("EAST's top", full(s["side_w"])),
+        ],
+        "file 11, twice": [("CB's top", full(s["cb_w"])), ("CB's web", [((s["cb_w"] - s["cb_web"]) / 2, (s["cb_w"] + s["cb_web"]) / 2)])],
+    }
+    # Between pieces each band list is the narrower face (the other is whole);
+    # the second interface of files 09 and 10 meets EAST's hub barrel.
+    hub = [(s["from_inner"] - s["hub_r"], s["from_inner"] + s["hub_r"])]
+    short = {}
+    for files, faces in holds.items():
+        grip = jaw_height - _param(_setup(files)["vise_hold"]["parallel_height_mm"])
+        for name, bands in faces:
+            other = hub if files == "files 09, 10" and "hub" in name else full(grip)
+            if (bearing := _bearing(bands, other, grip)) < least:
+                short[f"{files}: {name}"] = round(bearing, 3)
+    assert short == {}
+
+
+def test_each_vise_hold_states_the_pieces_as_held(ctx) -> None:
+    """The width across the jaws and the height above the parallels each
+    hold states (vise_hold, envelope) are the pieces' as that setup holds
+    them, and its deepest cut is no higher than its files' deepest point
+    (or the parallels' top, for a cut through). Round 4: Setup 8 still said
+    the blanks' 88.9 after file 06 faced EAST's inner side."""
+    s = _pieces()
+    held = {
+        "file 01": (s["cb_w"] + 2 * s["rail_w"], s["bar_h"]),
+        "files 02 and 03": (2 * s["hpw"], s["rail_w"]),
+        "file 04": (s["rail_w"], s["hpw"]),
+        "file 05": (s["east_w"] + s["west_w"], s["bar_h"]),
+        "file 06": (s["hpw"] + s["east_pw"], s["east_w"]),
+        "file 07": (s["east_face"] + s["west_w"], s["east_pw"]),
+        "file 08": (s["east_face"], s["east_pw"]),
+        "files 09, 10": (s["hpw"] + s["east_pw"], s["east_face"]),
+        "file 11, twice": (s["hpw"], s["cb_w"]),
+    }
+    deepest = {}
+    for program, check, kwargs in RECIPE.expectations(ctx):
+        if check == "depth":
+            deepest[re.match(r"fr-top-frame-(\d+)-", program)[1]] = kwargs["z_min"]
+    stated = {}
+    for files, (across, height) in held.items():
+        setup = _setup(files)
+        hold, envelope = setup["vise_hold"], setup["envelope"]
+        got = [_param(hold["across_jaws_mm"]), _param(envelope["y_span_mm"][0]),
+               _param(hold["part_height_mm"]), _param(envelope["work_top_mm"][-1])]
+        if not all(math.isclose(g, w, abs_tol=0.01) for g, w in zip(got, (across, across, height, height))):
+            stated[files] = got
+        lowest = max(0.0, min(deepest[n] for n in re.findall(r"\d\d", files) if n in deepest))
+        floor = (sum(_param(v) for v in envelope["deepest_cut_mm"])
+                 - _param(hold["parallel_height_mm"]) - PLAN["parameters"]["vise_bed_height_mm"])
+        if floor > lowest + 0.01:
+            stated[f"{files}: deepest cut"] = (round(floor, 3), round(lowest, 3))
+    assert stated == {}
+
+
+_SVG = "{http://www.w3.org/2000/svg}"
+
+
+def _drawn(name: str) -> tuple[ET.Element, list[float]]:
+    root = ET.parse(_process_plans.plan_path(STEM).parent / "diagrams" / name).getroot()
+    title = next(t.text for t in root.iter(f"{_SVG}text") if t.get("class") == "title")
+    return root, [float(v) for v in re.findall(r"(\d+(?:\.\d+)?) px/mm", title)]
+
+
+def _rects(root: ET.Element, kind: str) -> list[tuple[float, float, float, float]]:
+    return [tuple(float(r.get(k)) for k in ("x", "y", "width", "height"))
+            for r in root.iter(f"{_SVG}rect") if r.get("class") == kind]
+
+
+def _openings(root: ET.Element) -> list[tuple[str, float, float]]:
+    """Each pair of jaws drawn: ("above" or "end", the opening in px, the
+    fixed jaw's inner edge in px). The fixed jaw is the upper one seen from
+    above, the right one end on."""
+    clamps = _rects(root, "clamp")
+    out = []
+    for k, a in enumerate(clamps):
+        for b in clamps[k + 1:]:
+            if math.isclose(a[0], b[0]) and math.isclose(a[2], b[2]):
+                upper, lower = sorted((a, b), key=lambda r: r[1])
+                out.append(("above", lower[1] - upper[1] - upper[3], upper[1] + upper[3]))
+            elif math.isclose(a[1], b[1]) and math.isclose(a[3], b[3]):
+                left, right = sorted((a, b), key=lambda r: r[0])
+                out.append(("end", right[0] - left[0] - left[2], right[0]))
+    return out
+
+
+def _column(root: ET.Element, x: float) -> list[tuple[float, float]]:
+    """The kept metal an end view draws at ``x`` px: its bands (top, bottom
+    in px), merged."""
+    bands = sorted((r[1], r[1] + r[3]) for r in _rects(root, "part-kept") if r[0] - 1e-6 <= x <= r[0] + r[2] + 1e-6)
+    merged: list[list[float]] = []
+    for top, bottom in bands:
+        if merged and top <= merged[-1][1] + 0.2:
+            merged[-1][1] = max(merged[-1][1], bottom)
+        else:
+            merged.append([top, bottom])
+    return [tuple(band) for band in merged]
+
+
+def test_each_setup_picture_draws_the_pieces_as_held() -> None:
+    """The setup pictures, to their stated scales: the jaws open to the width
+    held; end on, the kept metal at each piece's flange and web, the
+    parallels and the jacks at their heights; from above, the copes and the
+    hub where the files cut them; Setup 10's section across EAST at its own
+    size. Round 4: Setup 8's picture drew EAST at the blank's 50.8 with the
+    copes on the blanks' middles."""
+    s, wrong = _pieces(), {}
+
+    def check(what: str, got: float, want: float, scale: float) -> None:
+        if not math.isclose(got / scale, want, abs_tol=0.6 / scale):
+            wrong[what] = (round(got / scale, 3), round(want, 3))
+
+    across = {
+        "p01.svg": s["cb_w"] + 2 * s["rail_w"], "p02.svg": 2 * s["hpw"], "p05.svg": s["east_w"] + s["west_w"],
+        "p06.svg": s["hpw"] + s["east_pw"], "p07.svg": s["east_face"] + s["west_w"], "p08.svg": s["east_face"],
+        "p09.svg": s["hpw"] + s["east_pw"], "p11.svg": s["hpw"],
+    }
+    for name, width in across.items():
+        root, scales = _drawn(name)
+        for view, opening, _ in _openings(root):
+            check(f"{name} {view}: across the jaws", opening, width, scales[0] if view == "above" else scales[-1])
+    # End on, at the end of the picture's first file (p02 draws file 02, the
+    # outer sides up): (each piece's span across from its jaw, the kept bands
+    # at its flange and at its web's middle, mm above Z0).
+    end_on = {
+        "p02.svg": (_setup("files 02 and 03"), [
+            (s["hpw"], [(0.0, s["rail_w"])], [(0.0, s["rail_w"] - s["rebate_rail"])])] * 2, None),
+        "p06.svg": (_setup("file 06"), [
+            (s["hpw"], [(0.0, s["west_w"])], [(0.0, s["west_w"] - s["rebate_side"])]),
+            (s["east_pw"], [(0.0, s["east_face"])], [(0.0, s["east_face"] - s["rebate_side"])])], None),
+        "p09.svg": (_setup("files 09, 10"), [
+            (s["hpw"], [(0.0, s["side_w"])], [(s["rebate_side"], s["side_w"] - s["rebate_side"])]),
+            (s["east_pw"], [(0.0, s["side_w"])], [(s["rebate_side"], s["side_w"] - s["rebate_side"])])],
+            s["rebate_side"]),
+    }
+    for name, (setup, pieces, jack) in end_on.items():
+        root, (scale,) = _drawn(name)
+        (_, opening, fixed), = _openings(root)
+        parallel = _param(setup["vise_hold"]["parallel_height_mm"])
+        supports = _rects(root, "fixture-support")
+        z0 = min(r[1] for r in supports)
+        for x, y, w, h in supports:
+            if w / scale < 4.0:
+                check(f"{name}: a parallel", h, parallel, scale)
+                z0 = y
+            elif jack is not None:
+                check(f"{name}: a jack under a web", h, parallel + jack, scale)
+        moving = fixed - opening
+        for k, (span, at_flange, at_web) in enumerate(pieces):
+            for where, u, bands in (("flange", s["flange_pw"] / 2, at_flange), ("web", (s["flange_pw"] + span) / 2, at_web)):
+                x = fixed - u * scale if k == 0 else moving + u * scale
+                drawn = _column(root, x)
+                if len(drawn) != len(bands):
+                    wrong[f"{name} piece {k + 1} {where}: bands"] = (drawn, bands)
+                    continue
+                for (top, bottom), (lo, hi) in zip(drawn, bands):
+                    check(f"{name} piece {k + 1} {where}: top", z0 - top, hi, scale)
+                    check(f"{name} piece {k + 1} {where}: bottom", z0 - bottom, lo, scale)
+    root, (scale,) = _drawn("p07.svg")
+    (_, _, fixed), = _openings(root)
+    copes = sorted({round(float(c.get("cy")), 1) for c in root.iter(f"{_SVG}circle")
+                    if c.get("class") == "hidden" and math.isclose(float(c.get("r")) / scale, s["boss_r"], abs_tol=0.1)})
+    if len(copes) != 2:
+        wrong["p07.svg: cope rows"] = copes
+    else:
+        check("p07.svg: EAST's copes", copes[0] - fixed, s["from_inner"], scale)
+        check("p07.svg: WEST's copes", copes[1] - fixed, s["east_face"] + s["from_inner"], scale)
+    root, (scale,) = _drawn("p08.svg")
+    (_, _, fixed), = _openings(root)
+    barrel = next(c for c in root.iter(f"{_SVG}circle") if c.get("class") == "part-kept")
+    check("p08.svg: the hub barrel", float(barrel.get("cy")) - fixed, s["from_inner"], scale)
+    check("p08.svg: the hub barrel's radius", float(barrel.get("r")), s["hub_r"], scale)
+    root, (scale,) = _drawn("p10.svg")
+    kept = [[float(v) for v in pair.split(",")] for e in root.iter(f"{_SVG}polygon") if e.get("class") == "part-kept"
+            for pair in e.get("points").split()]
+    kept += [pt for x, y, w, h in _rects(root, "part-kept") for pt in ([x, y], [x + w, y + h])]
+    xs, ys = [pt[0] for pt in kept], [pt[1] for pt in kept]
+    check("p10.svg: EAST across the jaws", max(xs) - min(xs), s["east_pw"], scale)
+    check("p10.svg: EAST's height at the set boss", max(ys) - min(ys), s["east_boss"], scale)
+    (_, _, _, parallel), = [r for r in _rects(root, "fixture-support")]
+    check("p10.svg: the parallel", parallel, _param(_setup("files 09, 10")["vise_hold"]["parallel_height_mm"]), scale)
+    assert wrong == {}
+
+
+def _engagements(ctx: dict) -> dict[str, float]:
+    """Each program in which the ball follows the 1/2 in end mill, run in
+    order over a height map of its stock (.5 mm cells): for each ball
+    section, the thickest layer any one of its feed moves takes off a spot,
+    its axial depth of cut."""
+    cell, found = 0.5, {}
+    job_of = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
+    for _name, sections in RECIPE.PROGRAMS:
+        if isinstance(sections[0], str):
+            continue
+        jobs = [job_of[group[0]] for group in sections]
+        if not any(job["shape"] == "ballend" for job in jobs):
+            continue
+        (x0, x1), (y0, y1), (z0, z1) = jobs[0]["stock"]
+        pad = 25.0
+        ox, oy = x0 - pad, y0 - pad
+        height = np.full((int((x1 - x0 + 2 * pad) / cell) + 1, int((y1 - y0 + 2 * pad) / cell) + 1), z0 - 100.0)
+        height[round(pad / cell):round((x1 - ox) / cell) + 1, round(pad / cell):round((y1 - oy) / cell) + 1] = z1
+        for job in jobs:
+            if job["shape"] not in ("endmill", "ballend"):
+                continue
+            r, ball = job["dia"] / 2, job["shape"] == "ballend"
+            reach = int(r / cell) + 2
+            offsets = np.arange(-reach, reach + 1) * cell
+            deepest, at = 0.0, {}
+            for line in (line for op in job["ops"] for line in op[2]):
+                to = {**at, **{k: float(v) for k, v in re.findall(r"([XYZ])(-?\d+\.\d+)", line)}}
+                if line.startswith("G1") and len(at) == 3:
+                    a = np.array([at["X"], at["Y"], at["Z"]])
+                    b = np.array([to["X"], to["Y"], to["Z"]])
+                    lo_i, hi_i = (round((min(a[0], b[0]) - ox) / cell) - reach, round((max(a[0], b[0]) - ox) / cell) + reach + 1)
+                    lo_j, hi_j = (round((min(a[1], b[1]) - oy) / cell) - reach, round((max(a[1], b[1]) - oy) / cell) + reach + 1)
+                    before = height[lo_i:hi_i, lo_j:hi_j].copy()
+                    for t in np.linspace(0.0, 1.0, max(1, math.ceil(math.hypot(*(b - a)[:2]) / cell)) + 1)[1:]:
+                        x, y, z = a + (b - a) * t
+                        ci, cj = round((x - ox) / cell), round((y - oy) / cell)
+                        d2 = (offsets + ox + ci * cell - x)[:, None] ** 2 + (offsets + oy + cj * cell - y)[None, :] ** 2
+                        inside = d2 < r * r
+                        surface = z + r - np.sqrt(np.where(inside, r * r - d2, 0.0)) if ball else np.full(d2.shape, z)
+                        window = height[ci - reach:ci + reach + 1, cj - reach:cj + reach + 1]
+                        window[inside] = np.minimum(window[inside], surface[inside])
+                    deepest = max(deepest, float((before - height[lo_i:hi_i, lo_j:hi_j]).max()))
+                at = to
+            if ball:
+                found[job["label"]] = deepest
+    return found
+
+
+def test_each_ball_pass_cuts_no_deeper_than_its_declared_depth(ctx) -> None:
+    """Rest material: wherever the 1/4 in ball follows the 1/2 in end mill,
+    no move of it meets more metal above it than its cut's declared
+    axial_doc_mm. Round 4: the root passes ran full depth into the R.25
+    corners the end mill left at the crossbar's land, the hub's rib and the
+    crossbar's pocket ends (11.43 deep in file 03, at the .120 declared)."""
+    found = _engagements(ctx)
+    assert set(found) == {"rails outer root", "rails inner root", "side rails inner root", "side rails outer root", "crossbar root"}
+    deep = {label: round(depth, 3) for label, depth in found.items()
+            if depth > RECIPE._cut(PLAN, label, "axial_doc_mm") + 0.05}
+    assert deep == {}

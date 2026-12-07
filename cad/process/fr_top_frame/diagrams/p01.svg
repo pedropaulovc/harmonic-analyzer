@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. Plan: rails 374.65 and crossbar 209.55 centred along the 158.67 jaws, Y0 the fixed jaw, CB 63.5 then two rails 38.1; at each end a 1-2-3 block lying flat, 50.8 along X by 76.2 across both rails, a jack screw on it under each rail 25.4 from its end. End view: parallels 12.7, pieces 50.8 tall, the 1/2 in end mill on the last level at 39.6875. -->
   <rect class="paper" x="0" y="0" width="900" height="420"/>
-  <text class="title" x="20" y="20">Setup 3, file 01: plan (left) and end view (right), to scale, 0.9 px/mm and 2.4 px/mm</text>
+  <text class="title" x="20" y="20">Setup 3, file 01: plan (left) and end view (right), to scale, 0.9 px/mm and 1.6 px/mm</text>
   <rect class="clamp" x="127.2" y="70.2" width="142.8" height="19.8"/>
   <rect class="clamp" x="127.2" y="215.7" width="142.8" height="19.8"/>
   <rect class="part-kept" x="104.3" y="90.0" width="188.6" height="57.2"/>
