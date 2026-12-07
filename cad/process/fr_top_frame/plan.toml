@@ -19,8 +19,8 @@
 # cylinder; Q56 no
 # records for helmet, grinder discs or F-clamps; Q64 the cross holes are
 # cut after welding with the frame on edge against the angle plate, with no
-# drawing change. Q64 resolved: option D, auto-selected after timeout
-# 2026-12-04, owner may reverse.
+# drawing change: Q64, owner question timed out 2026-12-04; default D
+# applied; owner may reverse; #2144.
 #
 # Every milled surface is NC (coordinator, option 1): cam.py writes the 24
 # files fr-top-frame-01 to -24. Pre-weld files hold the pieces in the vise,
@@ -54,8 +54,8 @@
 # the boss bottoms and the hub.
 #
 # The near-wall clearance is Ø.206 +.004/0 (.206-.210): drilled to size with
-# the #4 (.209) short-length drill, McMaster 2896A514, to order (Main
-# 2026-12-06, Q73 (a): no GO/NO-GO pins, no hand rework).
+# the #4 (.209) short-length drill, McMaster 2896A514, to order (delegated
+# ruling (Main) 2026-12-06, Q73 a: no GO/NO-GO pins, no hand rework).
 # The Ø.35 counterbores are interpolated with the LMS 6784 5/16 end mill,
 # path radius .019; its square corner keeps the floor corner inside R.010
 # MAX (owner audit 2026-11-29). The cap recesses' floor corner from the
@@ -1632,8 +1632,8 @@ envelope = { x_span_mm = ["{{process.frame_x_mm}}", 7.9375], y_span_mm = [50.8, 
 vise_hold = "other"
 # The side rail stands up from the down boss, held on the plugs 1.50 up
 # (the boss's bottom .615 up); the uprights, bolted to the clamped-down
-# plates, carry the up boss on its axis, 10.3 in up (Q66 d1, Main
-# 2026-12-05). Each upright as a cantilever the full 10.3 in from the
+# plates, carry the up boss on its axis, 10.3 in up (delegated ruling
+# (Main) 2026-12-05, Q66 d1, no precedent, #2144). Each upright as a cantilever the full 10.3 in from the
 # table to its top clamp (E 29e6): about its strong axis (2 in deep, along
 # Y) I = .667 in^4, k = 3EI/L^3 = 53,000 lb/in, .0004 at 20 lbf; about its
 # weak axis (along X) I = .167, 13,000 lb/in, .0015 at 20 lbf for one
