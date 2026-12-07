@@ -195,7 +195,9 @@ cross_rib_saw_mm = 252.73
 # em_projection_mm out of its 3/8 collet (2.5 diameters and more of shank
 # held); straight plunges a level deep at em_plunge_feed_mm. Rough levels at
 # most rough_level_max_mm deep, side steps at most rough_stepover_mm (40 %
-# of the cutter); finishing walls in one full-depth pass taking
+# of the cutter), except the welded box's outline (07/08): up to
+# outline_woc_mm, the cutter's width, as the end bars' share levels (05)
+# slot a level deep; finishing walls in one full-depth pass taking
 # finish_wall_mm. Before welding the files cut to size; after welding every
 # face is roughed leaving finish_stock_mm (Q54).
 em_dia_mm = 9.525
@@ -396,7 +398,8 @@ plate_top_max_mm = 57.658
 # from beside the near face to band_overlap_mm past the middle); the
 # underside's rough levels from under_start_mm down; the top's facing
 # levels top_level_mm; the rough heights (finish + .02): deck, lands, the
-# flange top; outlines outline_past_mm below Z0; the full-depth outline
+# flange top; outlines outline_past_mm below Z0, each level's rings and
+# corner arcs at most outline_woc_mm wide; the full-depth outline
 # pass pad_wall_mm (the pad, 1.38).
 band_mm = 160.02
 under_level_mm = 0.889
@@ -406,8 +409,9 @@ deck_rough_mm = 51.308
 land_rough_mm = 48.26
 flange_rough_mm = 13.208
 outline_past_mm = 1.27
+outline_woc_mm = 9.525
 pad_wall_mm = 35.052
-top_rough_minutes = 145
+top_rough_minutes = 83
 # Work tops and deepest cuts over the table (envelope): on 1 in blocks, the
 # underside .02 over them: the plate's top 3.26, the outline's bottom .97;
 # deck down, the underside 2.00 up (finish).
@@ -1085,11 +1089,11 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Same file, `M6 T1` (3/8 end mill; set 2800; about {{process.top_rough_minutes:d}} min): over the near band (Y to {{process.band_overlap_mm:in.3dot}} past the middle), leaving {{process.finish_stock_mm:in.3dot}} on each: the deck top to {{process.deck_rough_mm:in.3dot}}, the lands to {{process.land_rough_mm:in.3dot}} over the end bars' full length, the deck's outline; the pad's sides from the end bars' top down to the flange top, {{process.flange_rough_mm:in.3dot}}, in levels of {{process.rough_level_max_mm:in.3dot}}, each level in passes {{process.rough_stepover_mm:in.3dot}} wide or less from the welded corners in; the flange's sides the same down to {{process.outline_past_mm:in.3dot}} below Z0. Program end."
+instruction = "Same file, `M6 T1` (3/8 end mill; set 2800; about {{process.top_rough_minutes:d}} min): over the near band (Y to {{process.band_overlap_mm:in.3dot}} past the middle), leaving {{process.finish_stock_mm:in.3dot}} on each: the deck top to {{process.deck_rough_mm:in.3dot}}, the lands to {{process.land_rough_mm:in.3dot}} over the end bars' full length, the deck's outline; the pad's sides to the flange top, {{process.flange_rough_mm:in.3dot}}, the flange's to {{process.outline_past_mm:in.3dot}} below Z0, in levels of {{process.rough_level_max_mm:in.3dot}}: the band's two corners first, then each level once round. Program end."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "top faces", kind = "end", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.top_level_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [-228.6, 228.6] },
-  { name = "outline levels", kind = "side", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.rough_stepover_mm}}", traverse_mm = [-228.6, 228.6] },
+  { name = "outline levels", kind = "side", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.outline_woc_mm}}", traverse_mm = [-228.6, 228.6] },
 ]
 diagram = { file = "diagrams/top-rough-em.svg", alt = "To scale, plan of clamping A: the 3/8 end mill on the near band file 07 roughs, its feed along X arrowed; the marks, blocks, jack and clamps as in the setup's picture." }
 
@@ -1110,7 +1114,7 @@ instruction = "Run fr-harmonic-base-08-top-rough-b (`M6 T1`; set 2800): the same
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "top faces b", kind = "end", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.top_level_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [-228.6, 228.6] },
-  { name = "outline levels b", kind = "side", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.rough_stepover_mm}}", traverse_mm = [-228.6, 228.6] },
+  { name = "outline levels b", kind = "side", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.outline_woc_mm}}", traverse_mm = [-228.6, 228.6] },
 ]
 
 [[setups]]

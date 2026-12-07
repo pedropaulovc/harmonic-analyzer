@@ -603,16 +603,51 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # edge, under the deck's .02, stands there past the plate's rim.
     pad_top = max(bar_top, land + ff)
 
-    def rings(outline: tuple[float, float, float]) -> list[float]:
-        """Cutter-centre offsets round ``outline``, outermost first: equal
-        bands, none wider than the rough stepover, from the welded metal
-        farthest out (the end bars' outer corners off the outline's corner
-        arc) in to the ring leaving finish_stock_mm on the outline."""
+    woc = p["outline_woc_mm"]
+
+    def offsets(outline: tuple[float, float, float]) -> tuple[list[float], list[float]]:
+        """Cutter-centre offsets round ``outline``, outermost first: the
+        rings, equal bands from the welded sides in to the ring leaving
+        finish_stock_mm, and the corner arcs, equal bands from the welded
+        metal farthest out (the end bars' outer corners off the outline's
+        corner arc) in to where the outermost ring takes at most ``woc``.
+        Each band is ``woc`` wide or less."""
         hx, hy, rad = outline
-        reach = max(math.hypot(welded_end - (hx - rad), bar_half - (hy - rad)) - rad, welded_end - hx, welded_y - hy)
-        n = max(1, math.ceil((reach - ff) / p["rough_stepover_mm"] - 1e-9))
-        width = (reach - ff) / n
-        return [ff + r + width * k for k in range(n - 1, -1, -1)]
+        side = max(welded_end - hx, bar_half - hy)
+        n = max(1, math.ceil((side - ff) / woc - 1e-9))
+        ring = [ff + r + (side - ff) / n * k for k in range(n - 1, -1, -1)]
+        reach = math.hypot(welded_end - (hx - rad), bar_half - (hy - rad)) - rad
+        inner = ring[0] - r + woc
+        m = max(0, math.ceil((reach - inner) / woc - 1e-9))
+        arcs = [reach - (reach - inner) / m * (k + 1) + r for k in range(m)]
+        if arcs and arcs[-1] - r < side:
+            raise ValueError(f"the corner arcs round {outline} would enter the welded sides")
+        return ring, arcs
+
+    def corner_arcs(tp: Path, band: str) -> None:
+        """Each corner of the band, every level of the pad then the flange,
+        in its arcs: each arc entered and left in the air past the end bar
+        and the wall, back to the next one's start round the corner's
+        outside, and down to its level there."""
+        sy = 1.0 if band == "B" else -1.0
+        for sx in (-sy, sy):
+            here: list[tuple[float, float]] = []
+            for (hx, hy, rad), top, bottom in ((pad, pad_top, flange_top + ff), (flange, flange_top + ff, past)):
+                cx, cy = hx - rad, hy - rad
+                for z in _levels(top, bottom, p["rough_level_max_mm"] + 1e-6):
+                    for off in offsets((hx, hy, rad))[1]:
+                        x_side, y_side = (sx * (hx + off), sy * cy), (sx * cx, sy * (hy + off))
+                        start, finish = (x_side, y_side) if sx == sy else (y_side, x_side)
+                        out = (sx * (hx + off), sy * (hy + off))
+                        if not here:
+                            tp.plunge(*start, z)
+                        else:
+                            for x, y in (here[1], out, start):
+                                tp.line(x, y)
+                            tp.lines.append(f"G1 Z{_f(z)} F{{plunge}}")
+                        tp.arc_ccw(start, finish, (sx * cx, sy * cy))
+                        here = [finish, out]
+            tp.up()
 
     def rough_top(band: str) -> list[str]:
         mirror = band == "B"
@@ -627,35 +662,13 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         _face_band(tp, lead, deck[0] + ff + r, -bar_half, ymax, p["face_stepover_mm"], land + ff, mirror)
         for z in _levels(deck_top + ff, land + ff, p["top_level_mm"] + 1e-6):
             _rrect_band(tp, *deck, ff + r, ymax, band, z, lead)
-        # The pad's and the flange's sides, each level in rings from the
-        # welded corners in. A ring whose inside edge clears the welded
-        # sides cuts only this band's two corner arcs, each entered and left
-        # in the air off the end bars; the rest run whole, entered beside the
-        # stock. Each whole ring ends on the band's edge at the far end bar:
-        # a slot along that edge first, in to the last ring, clears the strip
-        # past it each ring's end would otherwise meet.
-        end = -1.0 if mirror else 1.0
+        # The pad's and the flange's sides: the band's two corners first,
+        # every level, then each level's rings round the band.
+        corner_arcs(tp, band)
         for outline, top, bottom in ((pad, pad_top, flange_top + ff), (flange, flange_top + ff, past)):
-            hx, hy, rad = outline
-            offsets = rings(outline)
-            sides = max(welded_end - hx, max(welded_y, bar_half) - hy)
             for z in _levels(top, bottom, p["rough_level_max_mm"] + 1e-6):
-                tp.plunge(end * lead, end * ymax, z)
-                tp.line(end * (hx + offsets[-1]), end * ymax)
-                tp.up()
-                for off in offsets:
-                    if off - r < sides + LEAD_MM:
-                        _rrect_band(tp, *outline, off, ymax, band, z, max(lead, hx + off + LEAD_MM))
-                        continue
-                    cx, cy = hx - rad, hy - rad
-                    arcs = (
-                        [((hx + off, cy), (cx, hy + off), (cx, cy)), ((-cx, hy + off), (-(hx + off), cy), (-cx, cy))] if mirror
-                        else [((-(hx + off), -cy), (-cx, -(hy + off)), (-cx, -cy)), ((cx, -(hy + off)), (hx + off, -cy), (cx, -cy))]
-                    )
-                    for start, finish, centre in arcs:
-                        tp.plunge(*start, z)
-                        tp.arc_ccw(start, finish, centre)
-                        tp.up()
+                for off in offsets(outline)[0]:
+                    _rrect_band(tp, *outline, off, ymax, band, z, lead)
         return tp.lines
 
     stock_top = ((-welded_end, welded_end), (-welded_y, welded_y), (-ff, plate_top))
@@ -682,8 +695,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # the end bars beside them, each piece at its own top, air round them.
     # Every feed move meets at most a level's depth of it (stock an earlier
     # level left standing, a corner the end bars' facing missed, is met
-    # deeper), the pad's and flange's rings at most the rough stepover across
-    # (their sides and corner arcs, not the short lead-ins along the band's
+    # deeper), the pad's and flange's rings and corner arcs at most
+    # outline_woc_mm across (not the short lead-ins along the band's
     # edge), and no cutter enters the deck, pad or flange the finish cuts
     # (each outline .02 out) below its rough height.
     bar_x0 = welded_end - p["end_bar_width_mm"]
@@ -713,7 +726,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         expect += [
             [program, "engagement", {"stock": weld_stock, "radius": r, "max_radial": None,
                                      "max_axial": p["rough_level_max_mm"], "tops": weld_tops, "cell": 0.5}],
-            [program, "engagement", {"stock": weld_stock, "radius": r, "max_radial": p["rough_stepover_mm"], "rate": 2.0,
+            [program, "engagement", {"stock": weld_stock, "radius": r, "max_radial": woc, "rate": 2.0,
                                      "z": ring_levels, "min_length": 20.0, "tops": weld_tops, "cell": 0.25}],
             [program, "keep_out", {"radius": r, "boxes": finished, "circles": corners}],
         ]
