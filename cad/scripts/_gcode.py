@@ -615,19 +615,26 @@ def _xy_first(body: list[str]) -> list[str]:
     move when X and Y are not both positioned by then: each axis where an
     earlier move left it, else where the first later absolute move in part
     coordinates (not a probe) names it. Machine moves (G28, G30, G53) and
-    G10 move nothing here."""
+    G10 move nothing here, and an axis a probe moved is not positioned (it
+    stops where it trips). A Z move that names no motion of its own gets the
+    section's motion back after the inserted ``G0``; with none to give back,
+    or in an incremental section, nothing is inserted and
+    :func:`check_tool_change_resume` refuses the section."""
     known: dict[str, str] = {}
     relative = False
+    active: float | None = None
     for index, line in enumerate(body):
         words = _words(line)
         codes = _g_codes(words)
         relative = (relative or 91 in codes) and 90 not in codes
+        moving = codes & {0, 1, 2, 3, 38.2, 38.3, 38.4, 38.5}
         axes = {letter: value for letter, value in words if letter in "XYZ"}
         if not axes or codes & {10, 28, 30, 53}:
+            active = max(moving) if moving else active
             continue
         if "Z" in axes and not {"X", "Y"} <= known.keys():
-            if relative:
-                return body  # an incremental section: check_tool_change_resume refuses it
+            if relative or not (moving or active is not None):
+                return body
             target = dict(known)
             later_relative = relative
             for later in body[index:]:
@@ -640,9 +647,14 @@ def _xy_first(body: list[str]) -> list[str]:
                     if letter in "XY":
                         target.setdefault(letter, value)
                 if {"X", "Y"} <= target.keys():
-                    return [*body[:index], f"G0 X{target['X']} Y{target['Y']}", *body[index:]]
+                    restored = line if moving else f"G{active:g} {line}"
+                    return [*body[:index], f"G0 X{target['X']} Y{target['Y']}", restored, *body[index + 1:]]
             return body
-        if not relative:
+        active = max(moving) if moving else active
+        if codes & {38.2, 38.3, 38.4, 38.5}:
+            for letter in axes:
+                known.pop(letter, None)
+        elif not relative:
             known.update({letter: value for letter, value in axes.items() if letter != "Z"})
         if {"X", "Y"} <= known.keys():
             return body

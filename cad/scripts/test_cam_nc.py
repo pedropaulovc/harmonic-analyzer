@@ -214,24 +214,31 @@ def test_the_resume_check_follows_the_section_past_its_first_line(tmp_path, old,
 
 
 @pytest.mark.parametrize(
-    ("body", "inserted"),
+    ("body", "resumed"),
     [
         # Z first: the first later X and Y.
-        (["M3 S1200", "G0 Z0.3000", "G0 X1.5000 Y0.2500", "G1 Z-0.2000 F1.5000"], "G0 X1.5000 Y0.2500"),
+        (["M3 S1200", "G0 Z0.3000", "G0 X1.5000 Y0.2500", "G1 Z-0.2000 F1.5000"],
+         ["M3 S1200", "G0 X1.5000 Y0.2500", "G0 Z0.3000", "G0 X1.5000 Y0.2500", "G1 Z-0.2000 F1.5000"]),
         # X and Y on separate later lines.
-        (["G0 Z0.3000", "G0 X1.5000", "G0 Y0.2500"], "G0 X1.5000 Y0.2500"),
+        (["G0 Z0.3000", "G0 X1.5000", "G0 Y0.2500"], ["G0 X1.5000 Y0.2500", "G0 Z0.3000", "G0 X1.5000", "G0 Y0.2500"]),
         # One axis already positioned keeps its place; the other from a later line.
-        (["G0 Y0.2500", "G0 X1.5000 Z0.3000"], "G0 X1.5000 Y0.2500"),
+        (["G0 Y0.2500", "G0 X1.5000 Z0.3000"], ["G0 Y0.2500", "G0 X1.5000 Y0.2500", "G0 X1.5000 Z0.3000"]),
         # A G53 retract, a G10 and a probe move are no targets and no Z move.
         (["G53 G0 Z0.0000", "G10 L20 P1 X0.0000 Y0.0000", "G0 Z0.3000", "G38.2 X0.5000 Y0.5000 F3.0", "G0 X1.0000 Y2.0000"],
-         "G0 X1.0000 Y2.0000"),
+         ["G53 G0 Z0.0000", "G10 L20 P1 X0.0000 Y0.0000", "G0 X1.0000 Y2.0000", "G0 Z0.3000",
+          "G38.2 X0.5000 Y0.5000 F3.0", "G0 X1.0000 Y2.0000"]),
+        # A probed axis stops where it trips: X comes from the later move.
+        (["G0 Y0.2500", "G38.2 X1.0000 F3.0", "G0 Z0.3000", "G0 X1.5000"],
+         ["G0 Y0.2500", "G38.2 X1.0000 F3.0", "G0 X1.5000 Y0.2500", "G0 Z0.3000", "G0 X1.5000"]),
+        # A bare Z move keeps the section's G1 after the inserted G0.
+        (["G1 Y0.2500 F5.0000", "Z-0.2000", "X1.5000"],
+         ["G1 Y0.2500 F5.0000", "G0 X1.5000 Y0.2500", "G1 Z-0.2000", "X1.5000"]),
+        # A bare Z move with no motion of the section's own: left to the check.
+        (["F5.0000", "Z-0.2000", "X1.5000 Y0.2500"], ["F5.0000", "Z-0.2000", "X1.5000 Y0.2500"]),
     ],
 )
-def test_a_resumed_section_moves_x_and_y_before_z(body, inserted):
-    out = _gcode.resume_after_tool_changes(["M5", "M6 T3", *body])
-    assert out[:3] == ["M5", "M6 T3", _gcode.RESUME_LINE]
-    first_z = next(i for i, line in enumerate(out) if line.startswith("G0 Z") or " Z" in line and not line.startswith("G53"))
-    assert out[first_z - 1] == inserted
+def test_a_resumed_section_moves_x_and_y_before_z(body, resumed):
+    assert _gcode.resume_after_tool_changes(["M5", "M6 T3", *body]) == ["M5", "M6 T3", _gcode.RESUME_LINE, *resumed]
 
 
 def test_a_resumed_section_already_over_the_work_is_left_as_posted():
