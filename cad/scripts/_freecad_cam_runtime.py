@@ -74,6 +74,7 @@ import Path.Op.Drilling as PathDrilling
 import Path.Op.MillFace as PathMillFace
 import Path.Op.Profile as PathProfile
 import Path.Tool.Controller as PathToolController
+from Machine.models.machine import MachineFactory
 from Path.Post.Processor import PostProcessorFactory
 from PathScripts import PathUtils
 from Path.Tool.toolbit import ToolBit
@@ -84,13 +85,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _gcode  # noqa: E402 -- after its directory joins the path
 
 SPEC_ENV = "HARMONIC_CAM_SPEC"  # _cam_programs.SPEC_ENV
-POST = "grbl"
-# No header: its output timestamp would make every post of the same toolpath
-# differ. --inches writes G20 and every length and feed in inches, to 4
-# places (it overrides --precision). --translate_drill expands G81/G82/G83
-# into G0/G1 (the controller runs no canned cycles); FreeCAD 26.3's grbl post
-# leaves them as cycles without it.
-POST_ARGS = "--no-header --no-show-editor --inches --translate_drill"
+# The shop's machine definition (``cad/config/shop-equipment/pm-30mv.fcm``,
+# the spec's ``machine``), loaded by :func:`main` before the recipe builds:
+# every Job names it, and FreeCAD's machine-based post (``export2``) takes
+# from it the post (``generic``), inch output to 4 places, no header, drill
+# cycles expanded to G0/G1 (the controller runs no canned cycles), no G43 H,
+# no tool change of its own (this file writes every M6), the words the
+# controller accepts and the spindle range.
+MACHINE = None
 _TOL = 1e-3
 # Commands that move the tool at feed: a toolpath without one cut nothing.
 _MOTION = {"G1", "G01", "G2", "G02", "G3", "G03", "G81", "G82", "G83"}
@@ -160,8 +162,7 @@ def job(doc, label, models, stock):
     for tc in list(result.Tools.Group):
         result.Tools.removeObject(tc)
         doc.removeObject(tc.Name)
-    result.PostProcessor = POST
-    result.PostProcessorArgs = POST_ARGS
+    result.Machine = MACHINE.name
     return result
 
 
@@ -435,15 +436,28 @@ def _index(lines, marker, name, start=False):
 
 
 def _post_file(processor):
-    """The file of the post the factory loaded. A script post (FreeCAD 1.1's
-    grbl) is wrapped with its ``script_path``; a class post (26.x's ``Grbl``)
-    is a class its module defines, which the factory executes outside
-    ``sys.modules`` (``inspect.getfile`` then calls the class built-in), so
-    its file is that of the code of a method the class itself defines."""
-    script = getattr(processor, "script_path", None)
-    if script:
-        return script
+    """The file of the post the factory loaded: its class's module, which the
+    factory executes outside ``sys.modules`` (``inspect.getfile`` then calls
+    the class built-in), so the file of the code of a method the class
+    itself defines."""
     return next(member.__code__.co_filename for member in vars(type(processor)).values() if inspect.isfunction(member))
+
+
+def _load_machine(path):
+    """The machine definition at ``path``, the only one FreeCAD looks up: its
+    library is pointed at the file's directory, and the machine it finds by
+    name must be this file (not a same-named addon machine)."""
+    MachineFactory.set_config_directory(os.path.dirname(path))
+    machine = MachineFactory.load_configuration(path)
+    if MachineFactory.get_machine(machine.name).to_dict() != machine.to_dict():
+        raise RuntimeError(f"FreeCAD's machine {machine.name!r} is not {path}")
+    return machine
+
+
+def _spindle_findings(processor, job):
+    """The post's spindle-range squawks for ``job`` (any speed outside the
+    machine's range), which FreeCAD only reports: here they fail the post."""
+    return [s["Note"] for s in processor._sanity_spindle_speed(job)]
 
 
 def post(sections, path, name, comment, load_first=False):
@@ -488,9 +502,11 @@ def post(sections, path, name, comment, load_first=False):
         if len(controllers) != 1:
             raise RuntimeError(f"{name}: section {index + 1} ({job.Label}) has {len(controllers)} tool controllers; a section is one tool")
         tc = controllers[0]
-        processor = PostProcessorFactory.get_post_processor(job, POST)
+        processor = PostProcessorFactory.get_post_processor(job, MACHINE.postprocessor_file_name)
         sources.add(_post_file(processor))
-        exported = processor.export()
+        exported = processor.export2()
+        if findings := _spindle_findings(processor, job):
+            raise RuntimeError(f"{name}: {'; '.join(findings)}")
         if len(exported) != 1:
             raise RuntimeError(f"{name}: post returned {len(exported)} sections")
         lines = exported[0][1].splitlines()
@@ -558,9 +574,11 @@ def _load_recipe(path):
 
 
 def main():
+    global MACHINE
     with open(os.environ[SPEC_ENV], encoding="utf-8") as handle:
         spec = json.load(handle)
     try:
+        MACHINE = _load_machine(spec["machine"])
         rt = types.ModuleType("_freecad_cam_runtime")
         rt.__dict__.update({k: v for k, v in globals().items() if not k.startswith("__")})
         recipe = _load_recipe(spec["recipe"])
@@ -589,7 +607,8 @@ def main():
         sources = sorted({source for _path, source in posted if source is not None})
         if len(sources) != 1:
             raise RuntimeError(f"programs posted by several post files: {sources}")
-        result = {"freecad_version": ".".join(FreeCAD.Version()[:3]), "post": sources[0], "files": [p for p, _s in posted]}
+        result = {"freecad_version": ".".join(FreeCAD.Version()[:3]), "post": sources[0],
+                  "processor": inspect.getfile(PostProcessorFactory), "files": [p for p, _s in posted]}
     except Exception:  # noqa: BLE001 -- the traceback is the host's error report
         result = {"error": traceback.format_exc()}
     with open(spec["result"], "w", encoding="utf-8") as handle:

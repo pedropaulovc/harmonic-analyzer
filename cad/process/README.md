@@ -775,7 +775,7 @@ A recipe has five parts (and the as-machined declaration, below):
   the NC drift from the CAD.
 - `build(ctx, rt)`: runs inside `freecadcmd` with the
   `_freecad_cam_runtime.py` helpers (Jobs, tool controllers, Profile, MillFace
-  and Drilling operations, the `grbl` post).
+  and Drilling operations, posted through `pm-30mv.fcm`).
 - `expectations(ctx)`: the `_gcode` checks every posted file must pass, such
   as depths, hole centres, slot cutter-centre envelopes and plunge corners,
   pass positions and directions, zigzag face passes, spindle speeds, no rapid
@@ -862,7 +862,8 @@ plunges into metal take the plan's slow feed. The rapid rate is assumed at
 100 in/min (`_gcode.RAPID_MM_MIN`, until the controller's `$110`/`$111` are
 read). Probing moves and tool changes are not timed.
 
-FreeCAD's `grbl` post expands G81/G82/G83 into G0/G1 but not G73, so the
+The machine definition (`pm-30mv.fcm`) has FreeCAD expand drill cycles into
+G0/G1 (the controller runs none), so the
 drilled holes peck with full retracts (G83), one drill diameter each, as the
 traveler says; FreeCAD measures each peck from the R plane, which is why the
 R plane sits just above the stock.
