@@ -435,6 +435,10 @@ HUB_GUSSET_HALF_OUT = 29.972  # feathers to the underside at |z - 3.088| = 29.97
 # face, as model X on the east side.
 SET_BOSS_FACE_X = GOOSENECK_X - HUB_SET_BOSS_FROM_AXIS  # -221.1324
 SET_SPOT_FACE_X = GOOSENECK_X - HUB_SET_SPOT_FROM_AXIS  # -218.0844
+# Where the set-screw axis's .72 takes the faced top: 67 mm along the rail
+# (+Z) from the tap, on the outer flange's top clear of the boss, so VIEW G's
+# extension line starts right of the boss and of the tap's leader.
+SET_AXIS_TOP_RUN = 67.0
 # The tap opens into the gooseneck bore; it has no blind thread-depth limit.
 SET_TAP_SPEC = HoleSpec("tapped", SET_SCREW_THREAD, end="through_next")
 
@@ -3733,8 +3737,10 @@ def build(adapter) -> dict[str, str]:
     # before welding, so the model owns both with their ±.04 from the bore
     # and the top made after it, HUB_SET_FROM_AXIS_DIMENSIONS).  Sketched on
     # a Right-plane offset through the bore axis (negative offset: sketch
-    # x = -(model Z)): the circle's centre hangs from the faced top's height
-    # on a construction carrier (SetSpotFromTop, the .72 VIEW G prints).  The
+    # x = -(model Z)): the circle's centre hangs from the faced top on a
+    # construction carrier (SetSpotFromTop, the .72 VIEW G prints), which
+    # starts on the top SET_AXIS_TOP_RUN along the rail, over the outer
+    # flange clear of the boss, where VIEW G's extension line takes it.  The
     # cut starts .83 out from that plane (SetSpotFaceStart, the .83 K-K
     # prints) and runs out to the boss face; the other sides of the plane
     # are air inside the rail (INNER_X), so the volume picks the form.
@@ -3750,13 +3756,17 @@ def build(adapter) -> dict[str, str]:
     ref_planes.append(str(axis_plane_name))
     spot = SketchDims()
     check("create_sketch set spot face", adapter.create_sketch(axis_plane_name))
-    spot_drop = _carrier(adapter, (-GOOSENECK_Z, HALF_H), (-GOOSENECK_Z, SCREW_AXIS_Y))
-    _relate(adapter, "set spot carrier plumb", spot_drop, None, "vertical")
+    top_z = GOOSENECK_Z + SET_AXIS_TOP_RUN
+    spot_drop = _carrier(adapter, (-top_z, HALF_H), (-GOOSENECK_Z, SCREW_AXIS_Y))
     anchor_point_to_origin(
-        adapter, f"{spot_drop}.start", -GOOSENECK_Z, HALF_H, "set spot carrier at the faced top"
+        adapter, f"{spot_drop}.start", -top_z, HALF_H, "set spot carrier on the faced top"
     )
-    spot.record("SetSpotZ", None)
+    spot.record("SetSpotTopZ", None)
     spot.record("SetSpotTopY", None)
+    across(
+        spot, "set screw axis along the rail from its top station", f"{spot_drop}.start",
+        f"{spot_drop}.end", "horizontal_distance", SET_AXIS_TOP_RUN, "SetSpotTopRun",
+    )
     across(
         spot, "set screw axis below the faced top", f"{spot_drop}.start", f"{spot_drop}.end",
         "vertical_distance", SCREW_AXIS_BELOW_RAIL_TOP, "SetSpotFromTop",
