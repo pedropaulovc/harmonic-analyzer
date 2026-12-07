@@ -530,8 +530,8 @@ def test_the_rear_hole_ends_in_band_whatever_the_thrust_did(spot_push, drill_pus
 
 
 def _seeded_rear_ops(**replace: tuple[str, str, str]) -> list[dict]:
-    """Setup 7's ops with ``field`` of the op using ``tool`` (the key) cut
-    from ``old`` onwards to the end of the sentence group given as ``new``."""
+    """Setup 7's ops, ``old`` replaced by ``new`` in ``field`` of the op
+    using ``tool`` (the keyword)."""
     ops = copy.deepcopy(REAR_HOLE_SETUP["operations"])
     for tool, (field, old, new) in replace.items():
         op = next(o for o in ops if o.get("tool") == tool)
