@@ -87,7 +87,7 @@ bore_in = 1.0
 teeth = 72
 
 # The near-wall Ø.206 #10 close clearance (.206-.210) on the same paths: a #4
-# (.209) drills inside the band (delegated ruling (Main) 2026-12-06, Q73 a); a jobber stands
+# (.209) drills inside the band (delegated ruling (Main) 2026-12-06, Q73 a; no precedent; #2144); a jobber stands
 # too proud in the chuck with the base on edge, the short length does not.
 [tools.frame-clearance-stub-drill]
 name = "Chicago-Latrobe #4 (.209 in) HSS black-oxide short-length (screw-machine) drill, 135 deg split point, 2-3/8 in OAL, .93 in max drilling depth (McMaster 2896A514)"
@@ -100,7 +100,7 @@ status = "to_order"
 note = "Not owned: to buy. MHA-FR-01 and MHA-FR-02 4X Ø.206 DRILL TO SOCKET (.206-.210), drilled to size with the part on edge."
 cite = ["McMaster 2896A514 product page, read live 2026-12-06 (https://www.mcmaster.com/2896A514/): \"Length Class Short\", \"Drill Bit Size 4 Ga.\", \"Decimal Size Equivalent 0.209\\\"\", \"Overall Length 2 3/8\\\"\", \"Maximum Drilling Depth 0.93\\\"\", \"Shank Size 0.209\\\" Type Round\", \"Drill Bit Point Type Split\", \"Point Angle 135°\", \"Manufacturer Chicago-Latrobe\", \"Specifications Met ASME B94.11M\"", "Size series in the same McMaster short-length black-oxide table (read 2026-12-06): 2896A515 5 Ga. 0.2055\", 2896A514 4 Ga. 0.209\", 2896A513 3 Ga. 0.213\", each 2 3/8\" overall"]
 
-# The #5 screw-machine stub the owner ordered before Q73 (a) (Travers Order
+# The #5 screw-machine stub the owner ordered before Q73 a (delegated ruling (Main) 2026-12-06) (Travers Order
 # #24536029): .2055 drills under the frames' .206-.210 band, so no frame
 # traveler uses it; recorded so the order is accounted for.
 [tools.drill-5-stub-ttc]
@@ -112,7 +112,7 @@ pieces = 1
 source = "https://www.travers.com/product/ttc-production-01-071-005-screw-machine-length-stub-drill-01-071-005"
 purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 01-071-005 (TTC Production #5 118° HSS screw-machine length stub drill), $2.40."
 status = "not_received"
-note = "Ordered 2026-12-06 (Travers Order #24536029), not yet received. Not used by the frame travelers: #5 (.2055) is under their 4X Ø.206 band (.206-.210); they drill a #4 (frame-clearance-stub-drill, Q73 (a))."
+note = "Ordered 2026-12-06 (Travers Order #24536029), not yet received. Not used by the frame travelers: #5 (.2055) is under their 4X Ø.206 band (.206-.210); they drill a #4 (frame-clearance-stub-drill; delegated ruling (Main) 2026-12-06, Q73 a; no precedent; #2144)."
 cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 01-071-005 TTC Production #5 118° HSS screw-machine length stub drill, $2.40"]
 
 # The 1/2 in end mill that reaches through TL-32's .96 lug notch (its plan
@@ -309,7 +309,7 @@ status = "on_hand"
 pieces = 1
 flutes = 3
 oal_in = 4.0
-cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 12: \"Uncoated Carbide Square 3-Flute End Mill, 3/8\" Mill Diameter, 4\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\""]
+cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 12: \"Uncoated Carbide Square 3-Flute End Mill, 3/8\" Mill Diameter, 4\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster-Carr 88815A56 product page (read 2026-12-07, https://www.mcmaster.com/88815A56/): \"Diameter Tolerance -0.0020\\\" to 0.0000\\\"\", \"Shank Diameter 3/8\\\"\", \"Length of Cut 1 3/4\\\"\", \"Overall Length 4\\\"\", \"Manufacturer Melin Tool\""]
 
 [tools.endmill-carbide-3fl-1-2]
 name = "Uncoated carbide square 3-flute end mill, 1/2 in, 3 in OAL"

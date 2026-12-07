@@ -26,7 +26,7 @@ ref = "jig-drill-7"  # Drills #7
 
 # The near-wall clearance is Ø.206 +.004/0 (.206-.210): drilled to size with
 # the #4 (.209) short-length drill, McMaster 2896A514, to order (delegated
-# ruling (Main) 2026-12-06, Q73 a: no GO/NO-GO pins, no hand rework).
+# ruling (Main) 2026-12-06, Q73 a; no precedent; #2144: no GO/NO-GO pins, no hand rework).
 [[tools]]
 id = "frame-clearance-stub-drill"
 name = "#4 stub drill"

@@ -1289,7 +1289,7 @@ description = "RAL 6005 moss-green alkyd enamel"
 # (cad/config/shop-equipment/ fixtures.c-clamps-3).
 [tools.c-clamps-3]
 description = "C-clamps, 3 in opening, two"
-# MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19 (delegated ruling (Main) 2026-12-05, Q66 d1): the frame
+# MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19 (delegated ruling (Main) 2026-12-05, Q66 d1; no precedent; #2144): the frame
 # clamped to its on-edge 1 x 2 upright, the upright bolted to the angle plate
 # (fixtures.c-clamps-4, fixtures.upright-1x2, fixtures.shcs-3-8-16x1-1-2).
 [tools.c-clamps-4]

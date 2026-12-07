@@ -226,6 +226,25 @@ def ream_full_diameter_past_min_mm(plan: dict[str, Any], reamer: str) -> float:
     return float(rule["chamfer_length_mm"][ref]) + float(rule["past_margin_mm"])
 
 
+def shank_clearance(plan: dict[str, Any], tool: str) -> dict[str, float]:
+    """The :func:`_gcode.check_shank` diameters of the plan tool ``tool``, from
+    ``cnc.toml`` cnc.shank-clearance (the one inventory file ``cam_inputs``
+    declares, keyed by the cad/process/shop/ tool record): the cutter at its
+    smallest (``radius``), the shank at its largest (``shank_radius``) and the
+    shop's least air between the shank and a wall the flutes finished
+    (``min_clear``). A tool with no recorded diameters is refused, so they are
+    recorded before a recipe checks its shank."""
+    ref = next(t["ref"] for t in plan["tools"] if t["id"] == tool)
+    rule = _shop_equipment.merge([_cam_programs.CNC_EQUIPMENT_PATH])["cnc"]["shank-clearance"]
+    if ref not in rule["diameter_min_mm"] or ref not in rule["shank_diameter_max_mm"]:
+        raise ValueError(f"{ref}: no cutter or shank diameter recorded in cnc.shank-clearance")
+    return {
+        "radius": float(rule["diameter_min_mm"][ref]) / 2,
+        "shank_radius": float(rule["shank_diameter_max_mm"][ref]) / 2,
+        "min_clear": float(rule["min_clear_mm"]),
+    }
+
+
 def ream_end_face_clear(
     reamer: str,
     tip_mm: float,

@@ -417,7 +417,8 @@ AS_WELDED_BAND_MM = 0.762  # ±.03
 AS_WELDED_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "PocketProfile": ("PocketLen", "PocketWid"),
     # The flange's edge to the pocket's wall: the wall is a welded piece's
-    # face (owner ruling Q67 a, 2026-12-05).
+    # face (delegated ruling (Main) 2026-12-05, Q67 a; precedent owner ruling
+    # B2, 2026-11-10, the as-welded ±.03; #2144).
     "PlanReference": ("PocketX", "PocketY"),
     "SocketBossProfile": UNDERSIDE_LOCATION_DIMENSIONS["SocketBossProfile"],
     "LongRibProfile": ("LongRibY",),

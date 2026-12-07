@@ -1669,6 +1669,9 @@ _PIECE_MM = 0.25
 # A move's radial engagement is the stock it removes per unit of travel,
 # averaged over each stretch of this length.
 _RATE_MM = 0.5
+# How far beyond its own radius a shank looks for stock standing over the
+# flutes: a nearer stock edge is measured, a farther one reads as clear.
+SHANK_REACH_MM = 1.0
 
 
 @dataclass(frozen=True)
@@ -1683,13 +1686,18 @@ class Engagement:
     which side of its travel that stock lay with a right-hand (M3) cutter,
     by its centroid: ``"climb"`` (the right), ``"conventional"`` (the
     left), ``"both"`` (on the centre line: a slot, a plunge) or ``""`` (it
-    met none)."""
+    met none). With a ``shank`` (:func:`engagements`), ``shank_gap`` is the
+    least XY distance from the shank's surface to stock standing above the
+    flutes' reach anywhere along the move (negative: the shank is in it;
+    ``math.inf``: none within ``SHANK_REACH_MM``), read on the cell centres.
+    """
 
     index: int
     move: Move
     radial: float
     axial: float
     side: str
+    shank_gap: float = math.inf
 
 
 def engagements(
@@ -1699,6 +1707,7 @@ def engagements(
     cell: float = ENGAGEMENT_CELL_MM,
     tops: Sequence[dict] = (),
     rate: float = _RATE_MM,
+    shank: tuple[float, float] | None = None,
 ) -> list[Engagement]:
     """Cut the box ``stock`` ((x0, x1), (y0, y1), (z0, z1), its top z1) with a
     flat end mill of ``radius``, every move in order (rapids too, so the
@@ -1710,10 +1719,14 @@ def engagements(
     move where its leading edge reached it (a line's offset from its path,
     an arc's from its circle, G17 only); the radial engagement is the most
     over any ``rate`` of travel (a coarse ``cell`` wants a longer one: its
-    count per stretch is noisier)."""
+    count per stretch is noisier). With ``shank`` (its radius, the flute
+    length under it) each move also measures its ``shank_gap`` before it
+    cuts: the stock standing more than the flute length over the cutter's
+    end, which only the shank can meet."""
     import numpy as np
 
     (x0, x1), (y0, y1), (_z0, top) = stock
+    reach = radius if shank is None else max(radius, shank[0] + SHANK_REACH_MM)
     nx, ny = max(1, round((x1 - x0) / cell)), max(1, round((y1 - y0) / cell))
     xs = x0 + (np.arange(nx) + 0.5) * (x1 - x0) / nx
     ys = y0 + (np.arange(ny) + 0.5) * (y1 - y0) / ny
@@ -1733,20 +1746,26 @@ def engagements(
         removed_x: list = []
         removed_y: list = []
         axial = 0.0
+        nearest = math.inf
         for a, b in zip(points, points[1:]):
             z = min(a[2], b[2])
             if z >= top - _TOL_MM:
                 continue
-            i = np.nonzero((xs >= min(a[0], b[0]) - radius) & (xs <= max(a[0], b[0]) + radius))[0]
-            j = np.nonzero((ys >= min(a[1], b[1]) - radius) & (ys <= max(a[1], b[1]) + radius))[0]
+            i = np.nonzero((xs >= min(a[0], b[0]) - reach) & (xs <= max(a[0], b[0]) + reach))[0]
+            j = np.nonzero((ys >= min(a[1], b[1]) - reach) & (ys <= max(a[1], b[1]) + reach))[0]
             if not len(i) or not len(j):
                 continue
             gx, gy = np.meshgrid(xs[i], ys[j], indexing="ij")
             dx, dy = b[0] - a[0], b[1] - a[1]
             span = dx * dx + dy * dy
             t = np.clip(((gx - a[0]) * dx + (gy - a[1]) * dy) / span, 0.0, 1.0) if span > 0 else 0.0
-            inside = (gx - a[0] - t * dx) ** 2 + (gy - a[1] - t * dy) ** 2 < radius * radius
+            d2 = (gx - a[0] - t * dx) ** 2 + (gy - a[1] - t * dy) ** 2
+            inside = d2 < radius * radius
             window = height[i[0]:i[-1] + 1, j[0]:j[-1] + 1]
+            if shank is not None:
+                over = window > z + shank[1] + _TOL_MM
+                if over.any():
+                    nearest = min(nearest, float(np.sqrt(d2[over].min())))
             cut = inside & (window > z + _TOL_MM)
             if cut.any():
                 axial = max(axial, float((window[cut] - z).max()))
@@ -1755,8 +1774,9 @@ def engagements(
                 window[cut] = z
         if m.motion is Motion.RAPID:
             continue
+        gap = nearest - shank[0] if shank is not None and nearest <= reach else math.inf
         if not removed_x:
-            result.append(Engagement(index, m, 0.0, 0.0, ""))
+            result.append(Engagement(index, m, 0.0, 0.0, "", gap))
             continue
         rx, ry = np.concatenate(removed_x), np.concatenate(removed_y)
         if arc:
@@ -1784,7 +1804,7 @@ def engagements(
             length = math.hypot(dx, dy)
             if length < _TOL_MM:  # a plunge: what it removed, its span along X
                 span = float(rx.max() - rx.min()) + cell
-                result.append(Engagement(index, m, span, axial, "both"))
+                result.append(Engagement(index, m, span, axial, "both", gap))
                 continue
             along = ((rx - m.start[0]) * dx + (ry - m.start[1]) * dy) / length
             offset = ((rx - m.start[0]) * -dy + (ry - m.start[1]) * dx) / length
@@ -1795,7 +1815,7 @@ def engagements(
         radial = float(counts.max() * area / per_bin)
         centroid = float(offset.mean())
         side = "climb" if centroid < -cell else ("conventional" if centroid > cell else "both")
-        result.append(Engagement(index, m, radial, axial, side))
+        result.append(Engagement(index, m, radial, axial, side, gap))
     return result
 
 
@@ -1831,8 +1851,9 @@ def check_engagement(
     meets at most ``max_radial`` across its travel (unless None) and at most
     ``max_axial`` of stock depth (when given: a level's depth, which a pass
     through stock some earlier level left standing exceeds), each to within
-    one ``cell``; with ``plunge_feed``, every selected plunge (a descending
-    feed move along Z alone) that meets stock runs at most that feed: a
+    one ``cell``; with ``plunge_feed``, every selected plunge (a straight
+    descending feed move along Z alone: a helix, a G2/G3 ending over its
+    start, is a ramp) that meets stock runs at most that feed: a
     plunge that enters stock some earlier cut was to clear first is met
     at the side-cutting feed otherwise;
     with ``cut`` (``"conventional"``/``"climb"``, declared as on
@@ -1864,7 +1885,9 @@ def check_engagement(
             findings.append(Finding(program.name, "engagement", f"{where} meets {e.radial:.3f} radial > {max_radial:.3f}"))
         if max_axial is not None and e.axial > max_axial + cell:
             findings.append(Finding(program.name, "engagement", f"{where} meets {e.axial:.3f} deep > {max_axial:.3f}"))
-        plunging = math.dist(m.start[:2], m.end[:2]) < _TOL_MM and m.end[2] < m.start[2] - _TOL_MM
+        plunging = (
+            m.motion is Motion.LINEAR and math.dist(m.start[:2], m.end[:2]) < _TOL_MM and m.end[2] < m.start[2] - _TOL_MM
+        )
         if plunge_feed is not None and plunging and e.axial > 0.0 and (m.feed or 0.0) > plunge_feed + _TOL_MM:
             findings.append(Finding(
                 program.name, "engagement",
@@ -1884,4 +1907,40 @@ def check_engagement(
                     program.name, "engagement",
                     f"{where} cuts {ran} under M{3 if m.spindle > 0 else 4}, declared {cut}",
                 ))
+    return findings
+
+
+def check_shank(
+    program: Program,
+    stock: Sequence[Sequence[float]],
+    radius: float,
+    shank_radius: float,
+    flute_length: float,
+    min_clear: float,
+    cell: float = ENGAGEMENT_CELL_MM,
+    tops: Sequence[dict] = (),
+) -> list[Finding]:
+    """No feed move's shank passes nearer than ``min_clear`` to stock standing
+    above its flutes: the program cuts the box ``stock`` (:func:`engagements`,
+    with its ``tops``) with the cutter at ``radius`` and the shank at
+    ``shank_radius`` over ``flute_length`` of flute. Give the cutter its
+    smallest radius and the shank its largest (the tool's record): a wall the
+    flutes finished then stands where the smallest cutter leaves it, and the
+    shank is as wide as it comes. The gap is read on the cell centres, which
+    stand up to a cell's diagonal beyond the stock's true edge, so each gap
+    is taken that much nearer. A box no feed move cuts is a finding: it
+    missed the program."""
+    found = engagements(program, stock, radius, cell, tops, shank=(shank_radius, flute_length))
+    if not any(e.axial > 0.0 for e in found):
+        return [Finding(program.name, "shank", f"no feed move cuts the stock {stock}")]
+    slack = cell * math.sqrt(2.0)
+    findings = []
+    for e in found:
+        if e.shank_gap - slack < min_clear:
+            m = e.move
+            findings.append(Finding(
+                program.name, "shank",
+                f"X{m.start[0]:.3f} Y{m.start[1]:.3f} -> X{m.end[0]:.3f} Y{m.end[1]:.3f} Z{m.end[2]:.3f}: "
+                f"the shank passes {e.shank_gap - slack:.4f} from stock above the flutes, under {min_clear:.4f}",
+            ))
     return findings

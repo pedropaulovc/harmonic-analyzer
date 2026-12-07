@@ -153,3 +153,22 @@ cite = [
   "45° chamfer: MSC reamer buying guide (https://www.mscdirect.com/resources/buying-guides/reamers), \"45° chamfer angle for smooth entry into existing holes\"; ICS catalogue p.188 (https://www.icscuttingtools.com/catalog/page_188.pdf), \"The cutting edge is ground with a 45° chamfer angle for easy hole entry.\"",
   "Adjustable hand set: Dormer handbook p.54 (http://www.bts-company.com/data/upload/DORMER_Handbook.pdf), \"A hand reamer, for reasons of alignment, has a long taper lead, whereas a machine reamer has only a 45 degree bevel lead.\"",
 ]
+
+# A cut whose shank runs beside a wall the flutes finished (a level deeper
+# than the flutes, under one that finished the wall above it) must clear
+# that wall: a plain-shank end mill's shank is ground to about its cutting
+# diameter, and the cutting diameter runs under nominal. The shank check
+# (cam_nc.shank_clearance, _gcode.check_shank) cuts with the cutter at its
+# smallest and sweeps the shank at its largest, keyed by the
+# cad/process/shop/ tool record, and holds min_clear_mm of air between the
+# shank and any stock standing over the flutes. The .001 in floor is this
+# check's own process decision (#4197, 2026-12-07), no ruling: it is a
+# measured floor over the worst-case diameters, not a named exception.
+[cnc.shank-clearance]
+min_clear_mm = 0.0254
+diameter_min_mm = { "endmill-carbide-3fl-3-8" = 9.4742 }
+shank_diameter_max_mm = { "endmill-carbide-3fl-3-8" = 9.525 }
+cite = [
+  "McMaster-Carr 88815A56 product page (the endmill-carbide-3fl-3-8 record), read 2026-12-07 (https://www.mcmaster.com/88815A56/): \"Mill Diameter 3/8\\\"\", \"Diameter Tolerance -0.0020\\\" to 0.0000\\\"\", \"Shank Diameter 3/8\\\"\", \"Length of Cut 1 3/4\\\"\": the cutter's smallest .373 in (9.4742 mm).",
+  "The page states no shank tolerance: the shank is taken at its 3/8 in nominal (9.525 mm), the top of the h6 band (0 to -.0004 in at 3/8) carbide end mill shanks are ground to (DIN 6535), so it can stand .001 in a side proud of the flutes.",
+]

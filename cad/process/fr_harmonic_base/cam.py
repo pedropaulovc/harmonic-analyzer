@@ -91,10 +91,15 @@ CLAMP_RISE_MM = 1.5 * IN
 SHARE_RISE_MM = 3.0
 # Lead-ins start this far beyond the cutter's edge clear of the stock.
 LEAD_MM = 1.0
-# A rough level the end mill's flutes do not reach the top from stands this
-# much further off the finished wall: its shank (ground to the cutting
-# diameter) clears the wall the flutes cut above.
+# A cut whose shank runs beside a wall the flutes cut above it stands this
+# much further off that wall: the shank is ground to the cutting diameter
+# (cnc.toml cnc.shank-clearance: up to .001 a side proud of the flutes), so
+# it clears the wall.
 SHANK_STANDOFF_MM = 0.1016
+# cam_nc's shank check reads the shank's air on cells this fine, over each
+# end of the end bar and this much of the bar inside it.
+SHANK_CELL_MM = 0.02
+SHANK_BOX_MM = 20.0
 # The chamfer mill's point runs this far outside the edge's wall (the 90°
 # cone then meets the top at the leg plus this): its point never rubs the
 # wall below the chamfer.
@@ -464,9 +469,11 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     bp = Path(CLAMP_RISE_MM, 0.0)
     # The bar is deeper than the end mill's flutes. A rough level below them
     # stands SHANK_STANDOFF_MM further off the walls, so the shank passes
-    # clear of the walls the flutes cut above it; the finish runs in levels
-    # no deeper than the flutes, each one's shank over the wall the one
-    # before it finished.
+    # clear of the walls the flutes cut above it. The finish runs in levels
+    # no deeper than the flutes; the shank is as wide as the cutter, so each
+    # level stands SHANK_STANDOFF_MM further off than the one above (whose
+    # wall its shank passes): the lower band of each face is left that much
+    # proud, inside the piece's band (cam_nc's shank check measures the air).
     loc = shop_tool["em-3-8"]["flute_length_mm"]
     blv = _levels(0.0, bar_bottom, p["rough_level_max_mm"] + 1e-6)
     x_far = raw + r + LEAD_MM
@@ -485,15 +492,19 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             bp.up()
     bar_fin = _levels(0.0, bar_bottom, loc)
     _agree(plan, "bar_finish_level_mm", -bar_bottom / len(bar_fin))
-    for z in bar_fin:
-        bp.plunge(-x_far, inner - r, z)
-        bp.line(x_far, inner - r)
+    proud = SHANK_STANDOFF_MM * (len(bar_fin) - 1)
+    if p["end_bar_length_mm"] + 2 * proud > p["end_bar_length_max_mm"] or p["end_bar_width_mm"] + proud > p["end_bar_width_max_mm"]:
+        raise ValueError(f"the end bar's lowest finish band, {proud:.4f} proud, leaves its length or width band")
+    for k, z in enumerate(bar_fin):
+        stand = SHANK_STANDOFF_MM * k
+        bp.plunge(-x_far, inner - stand - r, z)
+        bp.line(x_far, inner - stand - r)
         bp.up()
-        bp.plunge(bar_half + r, y_out_in, z)
-        bp.line(bar_half + r, r + LEAD_MM)
+        bp.plunge(bar_half + stand + r, y_out_in, z)
+        bp.line(bar_half + stand + r, r + LEAD_MM)
         bp.up()
-        bp.plunge(-bar_half - r, r + LEAD_MM, z)
-        bp.line(-bar_half - r, y_out_in)
+        bp.plunge(-bar_half - stand - r, r + LEAD_MM, z)
+        bp.line(-bar_half - stand - r, y_out_in)
         bp.up()
 
     bp.up()
@@ -570,6 +581,18 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     expect.append([name, "engagement", {"stock": bar_stock, "radius": r, "max_radial": None,
                                         "max_axial": shop_tool["em-3-8"]["flute_length_mm"], "cell": 0.1,
                                         "plunge_feed": em_plunge}])
+    # The shank (its largest) passes clear of every wall the flutes (the
+    # cutter's smallest) finished above it, at both ends and along the inner
+    # face: a box over each end, the whole width (cnc.shank-clearance).
+    import cam_nc
+
+    shank = cam_nc.shank_clearance(plan, "em-3-8")
+    for sign in (1.0, -1.0):
+        ends = sorted((sign * (bar_half - SHANK_BOX_MM), sign * raw))
+        expect.append([name, "shank", {
+            "stock": (tuple(ends), (-bar_w, 0.0), (-bar_t, 0.0)), **shank,
+            "flute_length": shop_tool["em-3-8"]["flute_length_mm"], "cell": SHANK_CELL_MM,
+        }])
 
     # ---------------------------------------------------------- 06 / 13 underside
     def underside(key: str, half_x: float, half_y: float, inner_y: float, inner_x: float, tops: list[float], z_top: float) -> list[str]:
@@ -915,7 +938,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         [f"{name}@1", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-p["stub_depth_mm"])}],
         [f"{name}@2", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(cross_tip)}],
         # The #21 extension drill 3.00 out at L/D 13.6 (delegated ruling
-        # (Main) 2026-12-07, Q77): pecks of one diameter or less from the
+        # (Main) 2026-12-07, Q77; precedent Q73 a; #2144): pecks of one diameter or less from the
         # #4 hole's floor, at the reduced deep-hole feed.
         [f"{name}@2", "pecks", {"z_top": _r(-p["stub_depth_mm"]), "peck": p["drill_21_peck_mm"], "feed": p["drill_21_feed_mm"]}],
     ]
