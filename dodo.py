@@ -2880,6 +2880,41 @@ def task_drawing():
     """
     for stem in _drawing_order():
         yield _drawing_task(stem)
+    yield _ansi_template_probe_task()
+
+
+def _ansi_template_probe_task() -> dict[str, Any]:
+    """THROWAWAY (branch ansi-template-probe, never merged): #4206 ANSI
+    template conversion, property dumps, empty sheets, native weld symbols."""
+    script = SCRIPTS_DIR / "draw_ansi_template_probe.py"
+    out = REPORTS / "ansi-template-probe"
+    outputs = [out / "ansi-template-probe.zip", out / "readback.json"]
+    deps = [
+        str(script.resolve()),
+        str((SCRIPTS_DIR / "_ansi_probe_dp_pairs.json").resolve()),
+        str((SCRIPTS_DIR / "maintain_drawing_templates.py").resolve()),
+        *sorted(str(t.path.resolve()) for t in DRAWING_TEMPLATES.values()),
+    ]
+    _FASTENER_ROWS["drawing:ansi_template_probe"] = frozenset()  # reads no catalog row
+    return {
+        "name": "ansi_template_probe",
+        "file_dep": deps,
+        "targets": [str(path) for path in outputs],
+        "uptodate": [False],
+        "actions": [
+            (
+                _cached_com_action,
+                [
+                    "drawing:ansi_template_probe",
+                    [sys.executable, str(script.resolve())],
+                    deps,
+                    outputs,
+                    "drawing-ansi-template-probe",
+                ],
+            )
+        ],
+        "verbosity": 2,
+    }
 
 
 def _soundness_log_stem(stem: str) -> str:
@@ -4976,6 +5011,7 @@ def task_build():
             + [f"part:{s}" for s in _seat_part_order()]
             + [f"assembly:{s}" for s in ASSEMBLY_ORDER]
             + [f"drawing:{s}" for s in _drawing_order()]
+            + ["drawing:ansi_template_probe"]  # THROWAWAY probe: farm exports build's closure
             + [f"check:machinist_review:{s}" for s, _mode in _reviewed_drawings()]
             + [f"verify:{s}" for s in _VERIFY_NAMES]
             + [f"prechips:{s}" for s in _canonical_subtask_names("prechips")]
@@ -5011,7 +5047,7 @@ def _canonical_subtask_names(family: str) -> list[str]:
     if family in ("assembly", "verify_soundness"):
         return list(ASSEMBLY_ORDER)
     if family == "drawing":
-        return _drawing_order()
+        return [*_drawing_order(), "ansi_template_probe"]  # THROWAWAY probe
     if family == "verify":
         return list(_VERIFY_NAMES)
     if family == "check":
@@ -5128,6 +5164,8 @@ def _canonical_subtask_definition(family: str, subname: str) -> dict[str, Any]:
     if family == "assembly":
         return _assembly_task(subname)
     if family == "drawing":
+        if subname == "ansi_template_probe":  # THROWAWAY probe
+            return _ansi_template_probe_task()
         return _drawing_task(subname)
     if family == "verify_soundness":
         return _verify_soundness_task(subname)
@@ -5303,6 +5341,7 @@ def canonical_target_owners(paths: Iterable[str] | None = None) -> dict[str, str
         include(f"verify_soundness:{stem}")
     for stem in DRAWINGS_BY_NAME:
         include(f"drawing:{stem}")
+    include("drawing:ansi_template_probe", _ansi_template_probe_task()["targets"])  # THROWAWAY
     for name in _VERIFY_NAMES:
         include(f"verify:{name}")
     for name in _check_task_names():
