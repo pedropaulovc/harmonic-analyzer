@@ -137,7 +137,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.flange_east_length_min_in:.2dot}}–{{cad.flange_east_length_max_in:.2dot}} long, {{cad.flange_front_width_min_in:.2dot}}–{{cad.flange_front_width_max_in:.2dot}} wide (flange), deck {{cad.deck_top_y_from_min_in:.2dot}} high; pocket {{cad.pocket_depth_min_in:.2dot}}–{{cad.pocket_depth_max_in:.2dot}} deep from the underside. Weighs about 45 lb."],
-  ["Welded", "Seven pieces, four joints (drawing MHA-FR-01 sheet 6): W1 3/8 bevel groove, W2 and W3 3/16 bevel groove, W4 3/16 fillet; ER70S-6 .035 wire, C25 gas, no preheat. Weld at the makerspace on its Vulcan OmniPro 220 in MIG, on 240 V."],
+  ["Welded", "Seven pieces, four joints (drawing MHA-FR-01 sheet 6): W1 3/8 bevel groove, W2 and W3 3/16 bevel groove, W4 3/16 fillet; no preheat."],
   ["Not made here", "Made at assembly, not here, each transferred from its part: D1 from MHA-DT-20, 2X Ø.136 from MHA-DT-02 and 4X Ø.089 from MHA-FR-04; 4X Ø.136 from MHA-DT-18 and Ø.089 from MHA-DT-24 after MHA-DT-00 step 19."],
 ]
 
@@ -1500,7 +1500,7 @@ tool = "drill-21"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-10-32" }
 fluid = "drill"
-instruction = "Same file, `M6 T8` (#21 6 in extension drill, a new, sharp one to start, ER16 collet 4.5 mm, {{process.drill_21_out_mm:in.2f}} out on its shank; set 1100): each tap drill down the clearance hole (its spot) to {{process.cross_tip_mm:in.3dot}} below Z0 (full diameter {{cad.cross_seat_west_front_drill_depth_min_mm:in.2dot}} past the spot face's floor), pecks of {{process.drill_21_peck_mm:in.3dot}}, full retract, the first {{process.drill_21_start_mm:in.2dot}} at half feed ({{process.drill_21_start_feed_mm:in.2f}} in/min; the file slows it) (a deep hole: slow speed, light feed). Program end."
+instruction = "Same file, `M6 T8` (#21 6 in extension drill, a new, sharp one to start, ER16 collet 4.5 mm, {{process.drill_21_out_mm:in.2f}} out on its shank; set 1100): each tap drill down the clearance hole (its spot) to {{process.cross_tip_mm:in.3dot}} below Z0 (full diameter {{cad.cross_seat_west_front_drill_depth_min_mm:in.2dot}} past the spot face's floor), pecks of {{process.drill_21_peck_mm:in.3dot}}, full retract, the first {{process.drill_21_start_mm:in.2dot}} at half feed ({{process.drill_21_start_feed_mm:in.2dot}} in/min; the file slows it) (a deep hole: slow speed, light feed). Program end."
 diagram = { file = "diagrams/cross-d21.svg", alt = "To scale, from the right end: the ER16 chuck in the spindle, the #21 extension drill 2.50 out, gripped on its shank, its flutes clear of the collet, at the bottom of the cross-screw hole, through the socket's place and .61 into the far wall; the chuck's nose .34 over the face; at the top of Z the stack 11.31 + 1.49 + 2.50 + 1.00 to load it = 16.30, under the 17.00 limit; the 11 in uprights under the face." }
 # 1100 rpm x .0016 = 1.76 in/min: the shop's #21 1800 x .002 less the
 # Irwin deep-hole table's 40% speed and 20% feed at 13.6 diameters deep
