@@ -22,8 +22,8 @@
 # drawing change. Q64 resolved: option D, auto-selected after timeout
 # 2026-12-04, owner may reverse.
 #
-# Every milled surface is NC (coordinator, option 1): cam.py writes the 22
-# files fr-top-frame-01 to -22. Pre-weld files hold the pieces in the vise,
+# Every milled surface is NC (coordinator, option 1): cam.py writes the 24
+# files fr-top-frame-01 to -24. Pre-weld files hold the pieces in the vise,
 # Y0 the fixed jaw; post-weld files hold the frame on 1-2-3 blocks with
 # step clamps, and every clamping after Op 13 picks G54 up again on the E
 # hole of the half it cuts (the E holes are drilled in file 13, from the
@@ -32,13 +32,14 @@
 # The mill's Y travel is 8.75 (common.toml): files 13, 17 and 20 (with Op
 # 810's touches) span 8.64-8.71 of it, so those clampings carry a printed
 # jog check; the four bosses (10.4 apart in Y) cannot be probed in one
-# clamping, so each half's bosses are probed in Setup 16 (Ops 560, 580)
-# before files 15/16 open their sockets. The sockets are accepted at the
-# drawing's ⌖Ø.010, .005 radius (Ops 780, 860; final acceptance is never
-# tighter than the drawing); D's sweep .0005 (Op 490) and Op 810's .001 are
-# in-process controls. Op 810 ties the front half's zero to the rear E hole
-# before file 20 cuts. The webs (Ops 690, 720) are judged against the socket
-# just probed in the same clamping, at the drawing's ⌖.06 (.030 a side).
+# clamping, so each half's bosses are probed in Setup 15 (Ops 500, 540)
+# before files 13/14 open the sockets' under halves. The sockets are
+# accepted at the drawing's ⌖Ø.010, .005 radius (Ops 780, 860; final
+# acceptance is never tighter than the drawing); D's sweep .0005 (Op 490)
+# and Op 810's .001 are in-process controls. Op 810 ties the front half's
+# zero to the rear E hole before file 20 cuts. The webs (Ops 690, 720) are
+# judged against the socket just probed in the same clamping, at the
+# drawing's ⌖.06 (.030 a side).
 #
 # Stress-relief watch item (Q22/Q54): the faces are finished after a night
 # unclamped; the drift the welds can still leave is estimated at .0005-.0015
@@ -77,7 +78,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "Top to A (the underside) {{cad.underside_grip_min_in:.3dot}}–{{cad.underside_grip_max_in:.3dot}}; the four boss tops {{cad.boss_tops_above_top_min_in:.3dot}}–{{cad.boss_tops_above_top_max_in:.3dot}} above the top; sockets on {{cad.sockets_pitch_x_in:.3dot}} × {{cad.sockets_pitch_z_in:.3dot}}."],
-  ["Programs", "fr-top-frame-01 to -22, in the order of the setups; Setup 10's file -10 only parks the tap guide."],
+  ["Programs", "fr-top-frame-01 to -24, in the order of the setups; Setup 10's file -10 only parks the tap guide."],
   ["Not made here", "One #2-56 keeper hole beside each west socket, made at assembly (MHA-FR-00)."],
 ]
 
@@ -571,7 +572,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Flip the boss, the faced end toward the chuck, 1.00 out. Caliper its length and its Ø; write the Ø in the logbook by its B number (Ops 560 and 580 use it). Face the second end to 1.930 long: touch it, DRO Z0, face to Z-<the measured length − 1.930>."
+instruction = "Flip the boss, the faced end toward the chuck, 1.00 out. Caliper its length and its Ø; write the Ø in the logbook by its B number (Ops 500 and 540 use it). Face the second end to 1.930 long: touch it, DRO Z0, face to Z-<the measured length − 1.930>."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = 44.45
@@ -1121,7 +1122,7 @@ gauge_checks = "other"
 # picked ends) and CB centred in R1's and R2's slots (file 03, on R1's
 # middle exactly and R2's within .010, Op 140): CB's X against the bosses
 # within .010 + .002 (tongue centring) and each boss .003 (seat), so within
-# .015 of the place Ops 560/580 probe to .025, .010 left for welding.
+# .015 of the place Ops 500/540 probe to .025, .010 left for welding.
 [[setups.operations]]
 speed_kind = "other"
 tool = "calipers"
@@ -1137,7 +1138,7 @@ tool = "mig"
 drilling = "none"
 sizing = "other"
 instruction = "Tack each joint twice, 1/4 long, crosswise in the order of the picture; check the fit-up's numbers again. Weld the underside runs (up): J1 round each boss, J2 along CB's ends, 3/16, each run opposite the last. Roll the frame over about X onto its blocks, tops up: R2 REAR now toward you, WEST still on your right; check the fit-up's numbers again; weld the top runs the same way."
-inspection = "Beads full length, no undercut or crater; fillet legs 3/16 or more, J2 grooves flush (steel rule); each boss's bottom still {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above its rail's underside (depth rod); Ops 560, 580 probe each boss's centre to .025. Out: stop, note it in the logbook."
+inspection = "Beads full length, no undercut or crater; fillet legs 3/16 or more, J2 grooves flush (steel rule); each boss's bottom still {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above its rail's underside (depth rod); Ops 500, 540 probe each boss's centre to .025. Out: stop, note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }]
 
 [[setups.operations]]

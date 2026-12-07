@@ -39,15 +39,16 @@ Route (plan text in ``plan.toml``). Before welding, in the PM 6 in vise
   web pocket, the pocket's root by the ball (run twice, end for end).
 - 12: the crossbar on the table on a block and jacks under two step clamps:
   both ends' waste round the gussets and the tongues.
-After welding, on the table (files 13-22): every face and seat roughed
+After welding, on the table (files 13-24): every face and seat roughed
 leaving .02 (13-16), the frame unclamped to rest overnight (owner ruling
 Q54), then finished (17-20), each side in two clampings along Y (the 8.82
 socket pitch is past the 8.75 Y travel): 13 drills the crossbar's two E
 holes, the mark every later clamping re-picks (G54) by 3D probe. The
 sockets are bored in two halves, down from the boss tops and up from the
 boss bottoms, meeting at mid-height; 17 also drills the gooseneck from the
-sockets' G54, in from the hub's face. 21, 22: the frame on edge against the
-angle plates' uprights: the cross-screw counterbores, clearance and tap-drill holes.
+sockets' G54, in from the hub's face. 21-24: the frame on edge against the
+angle plates' uprights: the cross-screw counterbores (21 rear, 23 front),
+then the clearance and tap-drill holes (22 rear, 24 front).
 
 Work frames (G54; X, Y, Z right-handed, Z up):
 - 01-12: X along the bar(s) (+X the jaws' right), Y across the jaws (+Y
@@ -56,9 +57,10 @@ Work frames (G54; X, Y, Z right-handed, Z up):
   hub), Z up; top up (15, 16, 19, 20): Y model -Z (+Y the front rail), Z0
   the face resting on the blocks; underside up (13, 14, 17, 18): the frame
   turned over about X: Y model +Z, Z model -Y.
-- 21, 22: Y model Y (the top face on the angle plate, +Y), Z0 the up socket
+- 21-24: Y model Y (the top face on the angle plate, +Y), Z0 the up socket
   pair's axis, its crests up (+Z the boss's outward side); X model +X for 21
-  (rear up), model -X for 22 (turned end for end about Y, front up).
+  and 22 (rear up), model -X for 23 and 24 (turned end for end about Y,
+  front up).
 
 Toolpath rules (owner rulings 2026-11-16): faces and rough levels zigzag,
 real G0 only above the stock, plunges beside the stock or into waste a level
