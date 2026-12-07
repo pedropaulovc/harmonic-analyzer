@@ -1060,7 +1060,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/prep-file.svg", alt = "To scale: CB's tongue end-on with its top edges' .20 × 45° chamfers and the flat file on one of them; a rail's land slot from above with its .15 × 45° mouth chamfers, the rail broken off both sides; an inset of the R.040 corner filed where a rebate meets the flange." }
+diagram = { file = "diagrams/prep-file.svg", alt = "To scale: CB's tongue end-on with its top edges' .20 × 45° chamfers and the flat file on one of them; a rail's land slot from above with its .17 × 45° mouth chamfers, the rail broken off both sides; an inset of the R.040 corner filed where a rebate meets the flange." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1068,9 +1068,9 @@ tool = "files"
 uses = ["radius-gauges", "deburr"]
 drilling = "none"
 sizing = "other"
-instruction = "File each rebate's corner at the cope R.040 (radius gauge); the tongues' top edges .20 × 45°; the land slots' mouths .15 × 45°. Deburr every milled edge."
-inspection = "Steel rule across each chamfer, both legs: the tongues' .20–.26, the mouths' .15–.21, so the tongue clears the slot's R.25 corners and the slot's mouth the tongue's R.19 roots. Short: file on; over: stop, note it in the logbook."
-gauge_checks = [{ gauge = "steel-rule-48", band_mm = [5.08, 6.604] }, { gauge = "steel-rule-48", band_mm = [3.81, 5.334] }]
+instruction = "File each rebate's corner at the cope R.040 (radius gauge); the tongues' top edges .20 × 45°; the land slots' mouths .17 × 45°. Deburr every milled edge."
+inspection = "Steel rule across each chamfer, both legs: the tongues' .20–.26, the mouths' .17–.23, so a tongue on a slot wall stands at most .050 proud (inside the top's .060 facing) and the gusset feet at most .020 off the land. Short: file on; over: stop, note it in the logbook."
+gauge_checks = [{ gauge = "steel-rule-48", band_mm = [5.08, 6.604] }, { gauge = "steel-rule-48", band_mm = [4.318, 5.842] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1128,7 +1128,7 @@ tool = "calipers"
 drilling = "none"
 sizing = "other"
 instruction = "Lay out tops down on four 1-2-3 blocks as the picture: R1 FRONT toward you, both rails' arrows (Setup 5) left; EAST left, its set boss outward, its hub toward R2; WEST right; CB's tongues in the slots; magnets at the corners. Each boss seated in both its copes, its bottom {{process.fitup_boss_bottom_mm:in.4dot}} above the nearest rail's underside (caliper depth rod), its top {{process.fitup_boss_above_mm:in.3dot}} past the rail tops; log its B number's corner. CB centred in its slots (feelers)."
-inspection = "A .003 feeler enters no cope; bottoms ±.010; each tongue's side gaps alike within .004 and CB's end gaps within .006 (feelers): each boss then within .015 of Op 560's place. Hub's near edge 3.68 ±.03 from the front EAST bore's nearer edge (steel rule). Out: re-seat."
+inspection = "A .003 feeler enters no cope; bottoms ±.010; each tongue's side gaps alike within .004 and CB's end gaps within .006 (feelers): each boss then within .015 of Op 500's place. Hub's near edge 3.68 ±.03 from the front EAST bore's nearer edge (steel rule). Out: re-seat."
 gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }, { gauge = "feeler-gauges", band_mm = [0.0381, 0.1016] }, { gauge = "feeler-gauges", band_mm = [0.0381, 0.0762] }]
 
 [[setups.operations]]
@@ -1156,7 +1156,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The frame underside up on four 1-2-3 blocks standing on end (3 in up, 1 × 2 on the table, the 2 in along Y), one under each rail 6 in either side of the middle, the crossbar along Y: WEST toward +X (your right), EAST toward −X, R1 FRONT toward you (−Y), R2 REAR away. Under the crossbar, 2.6 in either side of its middle (.95 inboard of each E hole's station, so each hole, ream and knockout is drilled within 1 in of its support): the machinist's jack (HHIP 3900-0070, 3–4 in) toward the rear, run up snug, and the fifth 1-2-3 block on end toward the front, its 2 in across the crossbar. Six jack screws (HHIP 3900-0266 set, 2-1/4–3-3/8 in) under the half being cut, each run up snug before clamping: one under each boss's top rim, outside its recess; one under each side rail 1.6 in from the middle; one under the cut rail 3.3 in either side of the middle. Four step clamps (LMS 1268 kit, 3/8-16 studs, step blocks under their heels) on the half being cut, each toe on a flange's ledge beside the rail's web: that ledge stands 1.12 below A, where the file never reaches, and the stud and step block stand outside the frame. Two on the cut rail's outer ledge over its blocks, one on each side rail's outer ledge over its jack screw. Rear half under the spindle first; then the frame slid along Y on its blocks, jack and block, not turned, and the six jack screws and four clamps moved to the front half the same way, the jack screws run up snug before clamping."
-datum = "fr-top-frame-13: `G54` X0 .5906 toward +X from the crossbar's middle (the socket pattern's centre), Y0 midway between its pocket ends, Z0 the blocks' top. Files 14 to 20: picked up on the E hole of the half they cut; 21 and 22 on a pin in it."
+datum = "fr-top-frame-13: `G54` X0 .5906 toward +X from the crossbar's middle (the socket pattern's centre), Y0 midway between its pocket ends, Z0 the blocks' top. Files 14 to 20: picked up on the E hole of the half they cut; 21 to 24 on a pin in it."
 diagram = { file = "diagrams/under.svg", alt = "Files 13 and 14, to scale: from above, the frame underside up on its blocks, jacks and clamps, the rear half cut first: the 1/2 in end mill's rows over the rails' undersides between the boss bottoms; the two E holes in the crossbar at Y-3.5560 (front) and Y3.5491 (rear)." }
 envelope = { x_span_mm = ["{{process.frame_x_mm}}", 12.7], y_span_mm = [140.0, 12.7], work_top_mm = ["{{process.frame_block_height_mm}}", "{{process.frame_rough_top_mm}}", "{{process.clamp_top_mm}}"], deepest_cut_mm = ["{{process.frame_block_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
 vise_hold = "other"
@@ -1168,8 +1168,10 @@ inspection = "Front and back within .003 of each other, and left and right (the 
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0762] }, { gauge = "dti", band_mm = [0.0, 0.0127] }]
 
 [[setups.operations]]
-instruction = "3D probe on the crossbar flange's sides (D) and its pockets' end walls: X0 midway between D's sides, then `G10 L20 P1 X-.5906` (the crossbar's centre); Y0 midway between the pocket ends. Z0 a block's top. Then jog to `G54` Y−3.5560 and Y5.0850: file 13 and the E holes need both (8.64 of the 8.75 Y travel)."
-instruction_detailed = "3D probe, ball 1.25 below the crossbar's underside, on D: its left side toward +X, `G10 L20 P1 X0`; raise, cross over, its right side toward −X, `G10 L20 P1 X<half the DRO X>`; raise clear, `G0 X0`; `G10 L20 P1 X-.5906` (the crossbar's centre −.5906 from the pattern's centre). Ball .25 down in the pocket, its end walls: `G10 L20 P1 Y0` toward −Y at the near end, `G10 L20 P1 Y<half the DRO Y>` toward +Y at the far end. Ball on a block's top: `G10 L20 P1 Z0`. Probe out, jog to `G54` Y−3.5560 and Y5.0850: file 13 and the E holes need both, 8.64 of the 8.75 Y travel. Past it: slide the frame by the shortfall, sweep D, clamp, pick up again."
+instruction = "3D probe on the crossbar flange's sides (D) and its pockets' end walls: X0 midway between D's sides, then `G10 L20 P1 X-.5906` (the crossbar's centre); Y0 midway between the pocket ends. Z0 a block's top. Then jog to `G54` Y−3.5560 and Y5.0850: file 13 and the E holes need both (8.64 of the 8.75 Y travel). Then each rear boss's centre, two touches on its outboard side, before file 13 opens its socket."
+instruction_detailed = "3D probe on D, ball 1.25 below the crossbar's underside: its +X side `G10 L20 P1 X0`, its −X side `G10 L20 P1 X<half the DRO X>`, `G0 X0`, `G10 L20 P1 X-.5906`. Ball .25 down in the pocket: near end wall `G10 L20 P1 Y0`, far one `G10 L20 P1 Y<half the DRO Y>`. Ball on a block's top: `G10 L20 P1 Z0`. Jog to `G54` Y−3.5560 and Y5.0850 (8.64 of the 8.75 travel; past it, slide the frame by the shortfall, sweep D, pick up again). Each rear boss, ball .30 below its bottom (up here): a touch on its outboard side along X, one along Y; its centre is each touch carried on by .0549 + half its Ø logged at Op 70 (its corner from Op 460)."
+inspection = "Each rear boss's centre within .025 of its socket's planned centre, DRO X ±7.7560 (WEST +), Y +4.4100: the square root of the two differences squared and added. Files 13 and 15 open the socket there, a half from each face, and Op 780 accepts it within .005, so the boss stays inside its ⌖Ø.06 to the sockets (.025 + .005 of the .030 radius). If one is out: stop and note it in the logbook; file 13 is not run."
+gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1177,7 +1179,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-13-rough-under-rear (`M6 T1`; set 2650): rows over the rear half's undersides, levels of .125, round the boss bottoms and the hub, to .020 above A; then the E holes."
+instruction = "Run fr-top-frame-13-rough-under-rear (`M6 T1`; set 2650): rows over the rear half's undersides, levels of .125, round the boss bottoms and the hub, to .020 above A; the sockets' under halves opened to Ø.964; then the E holes."
 settings = "endmill-carbide-3fl-1-2-1018-cf"
 milling_cuts = [
   { name = "rough underside rear", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
@@ -1215,8 +1217,10 @@ inspection = "Each Ø{{cad.hanger_holes_dia_min_in:.3dot}}–{{cad.hanger_holes_
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }, { gauge = "mill-x-dro", band_mm = [0.0, 0.127] }]
 
 [[setups.operations]]
-instruction = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the six jack screws and the four step clamps moved to the front half as the Holding says, the jack screws run up snug; sweep D along Y again and clamp. Pick up on the front E hole: X and Y on its centre, Z0 a block's top."
-instruction_detailed = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the six jack screws and the four step clamps moved to the front half as the Holding says, the jack screws run up snug; sweep D along Y again and clamp. 3D probe .10 down the front E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre) and `G10 L20 P1 Y-3.5560` (front E hole −3.5560 from the socket pattern's centre). Ball on a block's top: `G10 L20 P1 Z0`."
+instruction = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the six jack screws and the four step clamps moved to the front half as the Holding says, the jack screws run up snug; sweep D along Y again and clamp. Pick up on the front E hole: X and Y on its centre, Z0 a block's top. Then each front boss's centre as Op 500's, before file 14."
+instruction_detailed = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the six jack screws and the four step clamps moved to the front half as the Holding says, the jack screws run up snug; sweep D along Y again and clamp. 3D probe .10 down the front E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre) and `G10 L20 P1 Y-3.5560` (front E hole −3.5560 from the socket pattern's centre). Ball on a block's top: `G10 L20 P1 Z0`. Each front boss as Op 500's."
+inspection = "As Op 500's, each front boss against DRO Y −4.4100; one out: file 14 is not run."
+gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1246,10 +1250,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-222.5, 222.5], supports_mm = [-150.0, 150.0], section_mm = { y = 38.1, z = 36.4998 } }
 
 [[setups.operations]]
-instruction = "Sweep D along Y as Setup 15; clamp. Pick up on the rear E hole: X and Y on its centre; Z0 a block's top. Then each rear boss's centre, two touches on its outboard side, before file 15 opens its socket."
-instruction_detailed = "Sweep D along Y as Op 490; clamp. 3D probe .10 down the rear E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre) and `G10 L20 P1 Y-3.5491` (rear E hole, top up, −3.5491 from the socket pattern's centre). Ball on a block's top: `G10 L20 P1 Z0`. Each rear boss, ball .30 below its top: a touch on its outboard side along X, one along Y (the welds are on its inboard sides); its centre is each touch carried on in its own direction by .0549 + half its Ø in the logbook (Op 70, by the corner logged at Op 460)."
-inspection = "Each rear boss's centre within .025 of its socket's planned centre, DRO X ±7.7560 (WEST +), Y −4.4100: the square root of the two differences squared and added. File 15 opens the socket there and Op 780 accepts it within .005, so the boss stays inside its ⌖Ø.06 to the sockets (.025 + .005 of the .030 radius). If one is out: stop and note it in the logbook; file 15 is not run."
-gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }]
+instruction = "Sweep D along Y as Setup 15; clamp. Pick up on the rear E hole: X and Y on its centre; Z0 a block's top."
+instruction_detailed = "Sweep D along Y as Op 490; clamp. 3D probe .10 down the rear E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre) and `G10 L20 P1 Y-3.5491` (rear E hole, top up, −3.5491 from the socket pattern's centre). Ball on a block's top: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1264,10 +1266,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the six jack screws moved under the front half and run up snug, the three step clamps onto the rear half as the Holding says; sweep D; clamp. Pick up on the front E hole; Z0 a block's top. Then each front boss's centre as Op 560's, before file 16."
-instruction_detailed = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the six jack screws moved under the front half and run up snug, the three step clamps onto the rear half as the Holding says; sweep D; clamp. 3D probe .10 down the front E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre) and `G10 L20 P1 Y3.5560` (front E hole, top up, +3.5560 from the socket pattern's centre). Ball on a block's top: `G10 L20 P1 Z0`. Each front boss as Op 560's."
-inspection = "As Op 560's, each front boss against DRO Y +4.4100; one out: file 16 is not run."
-gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }]
+instruction = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the six jack screws moved under the front half and run up snug, the three step clamps onto the rear half as the Holding says; sweep D; clamp. Pick up on the front E hole; Z0 a block's top."
+instruction_detailed = "Unclamp; slide the frame along Y, not turned, its front half under the spindle; the six jack screws moved under the front half and run up snug, the three step clamps onto the rear half as the Holding says; sweep D; clamp. 3D probe .10 down the front E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre) and `G10 L20 P1 Y3.5560` (front E hole, top up, +3.5560 from the socket pattern's centre). Ball on a block's top: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1619,14 +1619,14 @@ gauge_checks = [
 # ---------------------------------------------------------------- Setup 19
 [[setups]]
 machine_kind = "other"
-title = "Angle plate: the cross holes, frame on edge (files 21, 22)"
+title = "Angle plate: the cross holes, frame on edge (files 21 to 24)"
 uses = ["probe", "er16", "er16-4-5", "er16-5-5", "er16-wrench", "angle-plate", "uprights", "shcs", "c-clamps-4", "step-clamps", "blocks-123", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 4 in angle plates on the table, one behind each side rail, each centred on its upright's station X ±7.10 (so the drilled leg's centred holes meet the upright's tapped holes), each standing on its plain leg, its drilled leg upright with its face toward you, the faces in line along X; each foot held down by two step clamps (LMS 1268 kit), toes on the foot between its webs, studs in the T-slot behind. Against each drilled leg's face, an 11 in upright (1 × 2 1018) standing on end on the table, on edge: its 2 in along Y (its stiff way for the cuts' push toward or off the plates), 1 in along X, centred on its plate at X ±7.10 (.66 inboard of the bosses' axes), bolted to the plate by two 3/8-16 × 1-1/2 socket head cap screws from behind, 1.25 and 3.25 up. The frame on edge, rear bosses up, its four boss tops (.18 proud of the top face) against the uprights' front edges, its lower end pressed to them by hand while the plugs are clamped. A plug (Setup 1) in each down socket from A, 1.50 out, each plug resting on a 1-2-3 block lying flat (1 in up) clear of the boss: the down sockets' axis stands 1.50 above the table and the bosses hang clear of it. A step clamp over each plug, pressing it onto its block, from a T-slot stud beside the block. A 4 in C-clamp over each upright's top and its up boss on the boss's axis, screw along Y, .81 inboard of the axis (X ±6.95), lying flat, its frame round the boss's outboard side: each cut is .9 above it. Then turned end for end, the boss tops kept on the uprights, for file 22."
-datum = "fr-top-frame-21 and -22. `G54` X0 midway between the up sockets, Z0 their axis (both from a .250 pin in the up E hole); Y0 .8985 below the boss tops (the frame's mid-plane)."
-diagram = { file = "diagrams/cross.svg", alt = "Files 21 and 22, to scale: section through the left bosses, looking along X: the left angle plate on +Y, its foot under a step clamp, the 1 × 2 upright on edge bolted to it, the bosses' tops on the upright, the 4 in C-clamp over the upright's top and the up boss; the down socket's plug on its 1-2-3 block under a step clamp; the up boss at the top with the 5/16 in end mill at the counterbore's floor." }
+holding = "Two 4 in angle plates on the table, one behind each side rail, each centred on its upright's station X ±7.10 (so the drilled leg's centred holes meet the upright's tapped holes), each standing on its plain leg, its drilled leg upright with its face toward you, the faces in line along X; each foot held down by two step clamps (LMS 1268 kit), toes on the foot between its webs, studs in the T-slot behind. Against each drilled leg's face, an 11 in upright (1 × 2 1018) standing on end on the table, on edge: its 2 in along Y (its stiff way for the cuts' push toward or off the plates), 1 in along X, centred on its plate at X ±7.10 (.66 inboard of the bosses' axes), bolted to the plate by two 3/8-16 × 1-1/2 socket head cap screws from behind, 1.25 and 3.25 up. The frame on edge, rear bosses up, its four boss tops (.18 proud of the top face) against the uprights' front edges, its lower end pressed to them by hand while the plugs are clamped. A plug (Setup 1) in each down socket from A, 1.50 out, each plug resting on a 1-2-3 block lying flat (1 in up) clear of the boss: the down sockets' axis stands 1.50 above the table and the bosses hang clear of it. A step clamp over each plug, pressing it onto its block, from a T-slot stud beside the block. A 4 in C-clamp over each upright's top and its up boss on the boss's axis, screw along Y, .81 inboard of the axis (X ±6.95), lying flat, its frame round the boss's outboard side: each cut is .9 above it. Then turned end for end, the boss tops kept on the uprights, for files 23 and 24."
+datum = "fr-top-frame-21 to -24. `G54` X0 midway between the up sockets, Z0 their axis (both from a .250 pin in the up E hole); Y0 .8985 below the boss tops (the frame's mid-plane)."
+diagram = { file = "diagrams/cross.svg", alt = "Files 21 to 24, to scale: section through the left bosses, looking along X: the left angle plate on +Y, its foot under a step clamp, the 1 × 2 upright on edge bolted to it, the bosses' tops on the upright, the 4 in C-clamp over the upright's top and the up boss; the down socket's plug on its 1-2-3 block under a step clamp; the up boss at the top with the 5/16 in end mill at the counterbore's floor." }
 envelope = { x_span_mm = ["{{process.frame_x_mm}}", 7.9375], y_span_mm = [50.8, 7.9375], work_top_mm = ["{{process.frame_on_edge_mm}}"], deepest_cut_mm = ["{{process.cross_deepest_mm}}"], longest_tool_mm = ["{{process.er16_projection_mm}}", "{{process.tap21_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.cbore_projection_mm}}"] }
 vise_hold = "other"
 # The side rail stands up from the down boss, held on the plugs 1.50 up
@@ -1651,7 +1651,7 @@ tool = "em-5-16"
 drilling = "none"
 sizing = "other"
 fluid = "mill_hss"
-instruction = "Run fr-top-frame-21-cross-rear (`M6 T14`, the 5/16 in end mill in the 3/8 collet, {{process.cbore_projection_mm:in.2f}} out; set 950): both Ø.350 counterbores, interpolated in levels to the floor {{cad.cross_counterbores_floor_from_axis_nominal_in:.3dot}} above the axis. At the file's `M6 T15` stop, the 5/16 out: console `M6 T99`, the 3D probe, in each counterbore: four touches .05 down, and the ball on its floor; probe out, then Op 890's tool in and the stop finished as the standing page's tool change says."
+instruction = "Run fr-top-frame-21-cbores-rear (`M6 T14`, the 5/16 in end mill in the 3/8 collet, {{process.cbore_projection_mm:in.2f}} out; set 950): both Ø.350 counterbores, interpolated in levels to the floor {{cad.cross_counterbores_floor_from_axis_nominal_in:.3dot}} above the axis. When the file ends: console `M6 T99`, the 3D probe, in each counterbore: four touches .05 down, and the ball on its floor; probe out."
 inspection = "Each counterbore Ø{{cad.cross_counterbores_dia_min_in:.3dot}}–{{cad.cross_counterbores_dia_max_in:.3dot}} (the DRO X difference plus the ball's .1098); its centre's DRO Y −.0115 to .0085 (its axis {{cad.cross_counterbores_axis_below_boss_top_min_in:.3dot}}–{{cad.cross_counterbores_axis_below_boss_top_max_in:.3dot}} below the boss top, Y.8985); its floor's DRO Z {{cad.cross_counterbores_floor_from_axis_min_in:.3dot}}–{{cad.cross_counterbores_floor_from_axis_max_in:.3dot}}. If one is out: stop and note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.cross_counterbores_dia_band_mm}}" },
@@ -1670,7 +1670,7 @@ diagram = { file = "diagrams/cross-stub.svg", alt = "To scale, the frame on edge
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T15` (the #4 stub in the ER16 chuck, in the ER16 collet 5.5 mm; set 1100), fitted once Op 880's probing is done: the clearance Ø{{cad.cross_clearances_dia_min_in:.3dot}}–{{cad.cross_clearances_dia_max_in:.3dot}} through the near wall into the socket."
+instruction = "Run fr-top-frame-22-cross-rear (`M6 T15`, the #4 stub in the ER16 chuck, in the ER16 collet 5.5 mm; set 1100): the clearance Ø{{cad.cross_clearances_dia_min_in:.3dot}}–{{cad.cross_clearances_dia_max_in:.3dot}} through the near wall into the socket."
 rpm = 1100
 feed = "3.3 in/min"
 milling_cuts = [
@@ -1707,7 +1707,7 @@ tool = "em-5-16"
 drilling = "none"
 sizing = "other"
 fluid = "mill_hss"
-instruction = "Run fr-top-frame-22-cross-front (`M6 T14`; set 950): the front counterbores as file 21's; at its `M6 T15` stop, probe them as Op 880, then the #4 as Op 890."
+instruction = "Run fr-top-frame-23-cbores-front (`M6 T14`; set 950): the front counterbores as file 21's; when the file ends, probe them as Op 880."
 inspection = "As file 21's counterbores."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.cross_counterbores_dia_band_mm}}" },
@@ -1725,7 +1725,7 @@ tool = "stub-4"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T15` (the #4 stub, the ER16 collet 5.5 mm back in; set 1100): the front clearances, as file 21's."
+instruction = "Run fr-top-frame-24-cross-front (`M6 T15`, the #4 stub, the ER16 collet 5.5 mm back in; set 1100): the front clearances, as file 22's."
 rpm = 1100
 feed = "3.3 in/min"
 milling_cuts = [

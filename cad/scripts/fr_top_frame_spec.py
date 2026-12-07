@@ -990,7 +990,7 @@ if HANGER_KNOCKOUT_PUNCH_LAND_MIN <= 0.0:
 # (the cap recesses' floors, build_fr_top_frame.CAP_RECESS_FLOOR_CORNER_R_MAX;
 # the cross-screw counterbores' floors, COUNTERBORE_FLOOR_CORNER_*; the bar
 # pieces' cutter corners, R.25 MAX and R.19 MAX by kind, fr_top_frame_corners,
-# Main ruling 2026-12-05 Q68 (a)).
+# delegated ruling 2026-12-05 by Main, #3891 Q68 (a), no precedent, #2144).
 # #290: the 1/16 in break is non-functional
 # stock relief, so it prints .06 at .XX with the model on it (Main's
 # fleet-wide ruling; it supersedes B6's .063): every clearance that charges

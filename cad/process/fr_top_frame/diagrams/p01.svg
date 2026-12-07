@@ -14,13 +14,13 @@
   <circle class="fixture-support" cx="344.3" cy="164.3" r="7.2"/>
   <circle class="fixture-support" cx="344.3" cy="198.6" r="7.2"/>
   <circle class="cutter" cx="144.6" cy="164.3" r="5.7"/>
-  <line class="arrow" x1="144.6" y1="164.3" x2="144.6" y2="126.0"/>
+  <line class="arrow" x1="144.6" y1="164.3" x2="182.9" y2="164.3"/>
   <line class="leader" x1="40.0" y1="345.0" x2="52.9" y2="198.6"/>
   <circle class="leader-dot" cx="52.9" cy="198.6" r="2.0"/>
   <text class="label" x="40.0" y="357.0">at each end a 1-2-3 block (dashed), a jack screw on it under each rail</text>
   <line class="leader" x1="260.0" y1="300.0" x2="144.6" y2="169.2"/>
   <circle class="leader-dot" cx="144.6" cy="169.2" r="2.0"/>
-  <text class="label" x="260.0" y="312.0">1/2 in end mill, rows along Y</text>
+  <text class="label" x="260.0" y="312.0">1/2 in end mill, rows along X</text>
   <text class="label" x="30.0" y="73.8">fixed jaw, Y0</text>
   <text class="label" x="31.8" y="135.0">CB</text>
   <text class="label" x="31.8" y="169.2">R1</text>

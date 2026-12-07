@@ -1,4 +1,5 @@
-"""MHA-FR-02's cutter-corner limits (Main ruling 2026-12-05, Q68 (a)): each
+"""MHA-FR-02's cutter-corner limits (delegated ruling 2026-12-05 by Main,
+#3891 Q68 (a), no precedent, #2144): each
 callout's words, the joint J2 corners' stand-offs, that each leader lands
 on a corner of its own kind, and that the callouts read clear of the sheet."""
 
@@ -40,15 +41,30 @@ def test_each_kind_prints_the_cutters_radius_and_the_reason_prints_once() -> Non
     assert corners.END_MILL_3_8_R / IN >= 0.1875
 
 
+def _mate_bites(radius: float, chamfer: float, side_air: float, standoff: float) -> bool:
+    """Whether the chamfered mate, ``standoff`` off the approached face,
+    overlaps the fillet anywhere: its side face, chamfer and end face sampled
+    against the arc (corner at the origin, the slid-along face x = 0)."""
+    def inside(x: float, y: float) -> bool:
+        return x < radius and y < radius and math.hypot(x - radius, y - radius) > radius + 1e-9
+
+    steps = 4000
+    side = ((side_air, standoff + chamfer + radius * k / steps) for k in range(steps + 1))
+    edge = ((side_air + chamfer * k / steps, standoff + chamfer * (1 - k / steps)) for k in range(steps + 1))
+    end = ((side_air + chamfer + radius * k / steps, standoff) for k in range(steps + 1))
+    return any(inside(x, y) for x, y in (*side, *edge, *end))
+
+
 @pytest.mark.parametrize(
     ("radius", "chamfer", "side_air", "standoff_in"),
     (
-        # The printed limits with the tongue against one wall (the checks).
-        (0.25, 0.20, 0.0, 0.0051),
-        (0.19, 0.15, 0.0, 0.0042),
-        # The slot's nominal .010 a side (Main's figures).
+        # The printed limits with the tongue against one wall (the checks):
+        # the chamfer's end on the wall meets the arc.
+        (0.25, 0.20, 0.0, 0.0500),
+        (0.19, 0.17, 0.0, 0.0200),
+        # The slot's nominal .010 a side: the end on the mate's end face.
         (0.25, 0.20, 0.010, 0.0032),
-        (0.19, 0.15, 0.010, 0.0024),
+        (0.19, 0.17, 0.010, 0.0003),
         # A chamfer that reaches the tangent point clears outright.
         (0.25, 0.25, 0.0, 0.0),
         (0.19, 0.18, 0.010, 0.0),
@@ -59,17 +75,16 @@ def test_a_fillet_holds_a_chamfered_mate_off_by_the_arc_it_meets(
 ) -> None:
     standoff = corners.corner_standoff(radius * IN, chamfer * IN, side_air * IN) / IN
     assert standoff == pytest.approx(standoff_in, abs=0.00006)
+    # At its stand-off the mate clears the fillet; any closer it bites.
+    assert not _mate_bites(radius, chamfer, side_air, standoff + 1e-6)
     if standoff:
-        # The chamfer's end on the mate's face, ``side_air + chamfer`` along
-        # from the fillet's other face and ``standoff`` short, lies on the arc.
-        r, end, d = radius, side_air + chamfer, standoff
-        assert math.hypot(end - r, r - d) == pytest.approx(r, abs=1e-4)
+        assert _mate_bites(radius, chamfer, side_air, standoff - 2e-4)
 
 
 def test_joint_j2_corners_stand_off_inside_what_takes_them() -> None:
-    assert corners.TONGUE_TOP_STANDOFF / IN == pytest.approx(0.0051, abs=0.0001)
+    assert corners.TONGUE_TOP_STANDOFF / IN == pytest.approx(0.0500, abs=0.0001)
     assert corners.TONGUE_TOP_STANDOFF < corners.TOP_FACING_ALLOWANCE
-    assert corners.GUSSET_FOOT_STANDOFF / IN == pytest.approx(0.0042, abs=0.0001)
+    assert corners.GUSSET_FOOT_STANDOFF / IN == pytest.approx(0.0200, abs=0.0001)
     assert corners.GUSSET_FOOT_STANDOFF < corners.FITUP_BAND
     assert corners.FITUP_BAND == pytest.approx(part.AS_WELDED_BAND)
 

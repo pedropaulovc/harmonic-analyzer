@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 400" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Left: CB's tongue end-on, 25.146 (.990) wide, 39.69 high before facing, its top edges chamfered 5.08 (.20) x 45 deg, the flat file on one chamfer. Middle: a rail's land slot from above, 25.654 wide (the tongue + .020), .40 into the land, its mouth corners chamfered 3.81 (.15) x 45 deg; the rail runs on past both break lines. Right: the R1.016 (.040) corner filed where a rebate meets the flange at the cope (schematic legs). -->
+  <!-- Generated hand picture, to scale. Left: CB's tongue end-on, 25.146 (.990) wide, 39.69 high before facing, its top edges chamfered 5.08 (.20) x 45 deg, the flat file on one chamfer. Middle: a rail's land slot from above, 25.654 wide (the tongue + .020), .40 into the land, its mouth corners chamfered 4.318 (.17) x 45 deg; the rail runs on past both break lines. Right: the R1.016 (.040) corner filed where a rebate meets the flange at the cope (schematic legs). -->
   <rect class="paper" x="0" y="0" width="820" height="400"/>
   <text class="title" x="20" y="20">Setup 13, Op 410: the chamfers and corners filed (to scale, 4 px/mm; corner inset 10 px/mm)</text>
   <polygon class="part-kept" points="69.7,330.0 170.3,330.0 170.3,191.6 150.0,171.2 90.0,171.2 69.7,191.6"/>
@@ -13,13 +13,13 @@
   <line class="leader" x1="230.0" y1="110.0" x2="168.6" y2="172.9"/>
   <circle class="leader-dot" cx="168.6" cy="172.9" r="2.0"/>
   <text class="label" x="230.0" y="106.0">flat file on the chamfer</text>
-  <polygon class="part-kept" points="290.0,322.4 298.0,282.0 286.0,242.0 298.0,202.0 290.0,170.0 383.5,170.0 398.7,185.2 398.7,210.6 501.3,210.6 501.3,185.2 516.5,170.0 610.0,170.0 618.0,210.0 606.0,250.0 618.0,290.0 610.0,322.4"/>
-  <polygon class="part-removed" points="383.5,170.0 398.7,170.0 398.7,185.2"/>
-  <polygon class="part-removed" points="516.5,170.0 501.3,170.0 501.3,185.2"/>
+  <polygon class="part-kept" points="290.0,322.4 298.0,282.0 286.0,242.0 298.0,202.0 290.0,170.0 381.4,170.0 398.7,187.3 398.7,210.6 501.3,210.6 501.3,187.3 518.6,170.0 610.0,170.0 618.0,210.0 606.0,250.0 618.0,290.0 610.0,322.4"/>
+  <polygon class="part-removed" points="381.4,170.0 398.7,170.0 398.7,187.3"/>
+  <polygon class="part-removed" points="518.6,170.0 501.3,170.0 501.3,187.3"/>
   <text class="label" x="330.0" y="380.0">a rail's land slot, from above</text>
   <line class="leader" x1="460.0" y1="60.0" x2="391.1" y2="173.8"/>
   <circle class="leader-dot" cx="391.1" cy="173.8" r="2.0"/>
-  <text class="label" x="460.0" y="56.0">slot mouths .15 × 45°, both sides</text>
+  <text class="label" x="460.0" y="56.0">slot mouths .17 × 45°, both sides</text>
   <line class="leader" x1="330.0" y1="345.0" x2="450.0" y2="210.6"/>
   <circle class="leader-dot" cx="450.0" cy="210.6" r="2.0"/>
   <text class="label" x="330.0" y="357.0">land slot, .010–.030 over the tongue</text>

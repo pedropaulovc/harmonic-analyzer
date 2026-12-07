@@ -9,10 +9,10 @@
   <text class="label" x="245.6" y="137.6">EAST</text>
   <text class="label" x="245.6" y="212.4">WEST</text>
   <circle class="cutter" cx="461.0" cy="192.0" r="10.8"/>
-  <line class="arrow" x1="461.0" y1="192.0" x2="461.0" y2="124.0"/>
+  <line class="arrow" x1="461.0" y1="192.0" x2="529.0" y2="192.0"/>
   <line class="leader" x1="560.0" y1="320.0" x2="467.8" y2="198.8"/>
   <circle class="leader-dot" cx="467.8" cy="198.8" r="2.0"/>
-  <text class="label" x="560.0" y="332.0">1/2 in end mill, rows along Y</text>
+  <text class="label" x="560.0" y="332.0">1/2 in end mill, rows along X</text>
   <text class="label" x="275.1" y="45.8">fixed jaw, Y0; dashed: the 1/2 parallels under the work</text>
   <rect class="hidden" x="323.6" y="90.0" width="172.7" height="5.4" fill="none"/>
   <rect class="hidden" x="323.6" y="235.7" width="172.7" height="5.4" fill="none"/>

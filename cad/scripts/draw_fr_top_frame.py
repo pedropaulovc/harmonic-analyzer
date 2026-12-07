@@ -1619,7 +1619,8 @@ WELD_J1_SYMBOL_XY = (0.215, 0.250)
 # The item table and the weld note under it, right of the views.
 WELDMENT_TABLE_TOP_LEFT = (0.255, 0.262)
 WELD_NOTE_XY = (0.255, 0.208)
-# DETAIL N (Main ruling 2026-12-05, Q68 (a)): the rear crossbar junction
+# DETAIL N (delegated ruling 2026-12-05 by Main, #3891 Q68 (a), no
+# precedent, #2144): the rear crossbar junction
 # from below at 1:1, right of the underside under the weld note, its fence
 # 40 mm round a point 5 mm inside the land face on the crossbar's middle,
 # its letter on the fence's lower-right in the window.  It carries the five

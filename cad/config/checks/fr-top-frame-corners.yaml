@@ -7,11 +7,11 @@ checks:
     check: "slot wall corner holds the crossbar top past its facing allowance"
     kind: gap
     reason: "crossbar top stands proud of the faced top plane"
-    source: "Main ruling 2026-12-05, Q68 (a): slot walls R.25 MAX against the tongue's .20 x 45 top-edge chamfer, tongue on one wall: .0051 (.003 at the nominal .010 a side), under the top's .060 facing allowance; nothing bears on the tongue top; computed in fr_top_frame_corners"
+    source: "delegated ruling 2026-12-05 (Main, #3891 Q68 (a)), no precedent, owner review #2144: slot walls R.25 MAX against the tongue's .20 x 45 top-edge chamfer, tongue on one wall: .0500, its chamfer's end on the wall meeting the arc (.003 at the nominal .010 a side), under the top's .060 facing allowance; nothing bears on the tongue top; computed in fr_top_frame_corners"
     basis: worst_case
   - id: C-02
     check: "tongue root corner holds the gusset feet past the fit-up band"
     kind: gap
     reason: "gusset feet stand off the land face"
-    source: "Main ruling 2026-12-05, Q68 (a): tongue roots R.19 MAX against the slot mouth's .15 x 45 chamfer, tongue on one wall: .0042 (.002 at the nominal .010 a side), inside the fit-up's as-welded ±.03 the J2 groove fills; nothing bears on the gusset feet; computed in fr_top_frame_corners"
+    source: "delegated ruling 2026-12-05 (Main, #3891 Q68 (a)), no precedent, owner review #2144: tongue roots R.19 MAX against the slot mouth's .17 x 45 chamfer (Op 410), tongue on one wall: .0200, the chamfer's end on the wall meeting the arc (.0003 at the nominal .010 a side), inside the fit-up's as-welded ±.03 the J2 groove fills; nothing bears on the gusset feet; computed in fr_top_frame_corners"
     basis: worst_case

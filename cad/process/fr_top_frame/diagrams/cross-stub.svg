@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 620" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. #4 stub 5.31, 38.1 out of the ER16 chuck, its point 1.0 through the near wall. -->
   <rect class="paper" x="0" y="0" width="880" height="620"/>
-  <text class="title" x="20" y="20">Setup 19, file 21: the #4 stub drill into the socket (section on the left bosses' axes, to scale, 1.5 px/mm)</text>
+  <text class="title" x="20" y="20">Setup 19, file 22: the #4 stub drill into the socket (section on the left bosses' axes, to scale, 1.5 px/mm)</text>
   <rect class="fixture-table" x="175.0" y="575.0" width="525.0" height="15.0"/>
   <rect class="fixture-plate" x="434.2" y="155.9" width="76.2" height="419.1"/>
   <rect class="fixture-plate" x="510.4" y="422.6" width="23.8" height="152.4"/>

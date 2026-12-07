@@ -104,8 +104,12 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
         (("top_rear",), ("chamfer_rear",), ("ko_spot_rear",), ("ko_top_rear",)),
     ),
     ("fr-top-frame-20-top-front", (("top_front",), ("chamfer_front",), ("ko_spot_front",), ("ko_top_front",))),
-    ("fr-top-frame-21-cross-rear", (("cbore_rear",), ("clear_rear",), ("tapdrill_rear",))),
-    ("fr-top-frame-22-cross-front", (("cbore_front",), ("clear_front",), ("tapdrill_front",))),
+    # The counterbores are probed (console `M6 T99`) before the #4 goes in:
+    # their own file, so the controller is idle, not held at a tool stop.
+    ("fr-top-frame-21-cbores-rear", (("cbore_rear",),)),
+    ("fr-top-frame-22-cross-rear", (("clear_rear",), ("tapdrill_rear",))),
+    ("fr-top-frame-23-cbores-front", (("cbore_front",),)),
+    ("fr-top-frame-24-cross-front", (("clear_front",), ("tapdrill_front",))),
 )
 # Every file runs after a new clamping or a re-run: each loads its tool.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -1327,11 +1331,12 @@ def context(
     frame_programs("under", top_y + fa, 17)
     frame_programs("top", under_y, 19)
 
-    # --- 21, 22: the frame on edge, a pair's crests up: cross-screw holes.
+    # --- 21 to 24: the frame on edge, a pair's crests up: its counterbores,
+    # then (after probing them) its clearances and tap drills.
     # Y model Y in both (the frame turns end for end about Y), Z0 the pair's
     # socket axes. ---
-    for number, where in zip((21, 22), pair):
-        name = f"fr-top-frame-{number}-cross-{where}"
+    for number, where in zip((21, 23), pair):
+        name = f"fr-top-frame-{number}-cbores-{where}"
         crest = boss_r
         centres = [(_r(sx * col_x), _r(cross_y)) for sx in (1, -1)]
         holes = {"centres": [list(c) for c in centres]}
@@ -1341,6 +1346,7 @@ def context(
             f"cbore_{where}", "counterbore the two crests",
             _bores(centres, [cbore_r - dia("em-5-16") / 2], _levels(crest, cbore_floor, p["cbore_level_mm"]), crest, clear, plunge=True),
         ]], stock)
+        name = f"fr-top-frame-{number + 1}-cross-{where}"
         d4 = dia("stub-4")
         stub_tip = socket_r - _point(d4) - through
         section(name, "stub-4", f"clearances {where}", cbore_floor, [[

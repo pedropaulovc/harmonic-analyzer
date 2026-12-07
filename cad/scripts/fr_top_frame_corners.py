@@ -1,7 +1,8 @@
 r"""MHA-FR-02's local inside-corner limits: the radii the cutters leave on the
 bar pieces' tool-axis corners, and the two corners another piece meets.
 
-Main ruling 2026-12-05, Q68 (a): each kind of inside corner a cutter forms
+Delegated ruling 2026-12-05 by Main (#3891 Q68 (a); no precedent, owner
+review #2144): each kind of inside corner a cutter forms
 along its own axis prints its own limit, the cutter's actual radius, in
 place of the title block's INSIDE CORNERS R.040 MAX: R.25 MAX where the
 1/2 in end mill cuts the rail land ends and land slot walls under the flange
@@ -60,11 +61,11 @@ CORNER_NOTE = "3. NOTHING SEATS IN THE R.25 MAX AND R.19 MAX CORNERS."
 
 # Joint J2's two meeting corners (owner wording: nothing bears on either).
 # Op 410 of the traveler breaks the tongue's top edges .20 x 45 and the land
-# slots' mouths .15 x 45 and checks each leg at least that; the slot is cut
+# slots' mouths .17 x 45 and checks each leg at least that; the slot is cut
 # .010 to .030 over the tongue (Op 160), so at worst the tongue lies against
 # one wall with no side air.
 TONGUE_TOP_CHAMFER_MIN = 0.20 * IN
-SLOT_MOUTH_CHAMFER_MIN = 0.15 * IN
+SLOT_MOUTH_CHAMFER_MIN = 0.17 * IN
 SLOT_SIDE_AIR_MIN = 0.0
 # What takes each stand-off: the crossbar's top is faced with the whole top
 # plane after welding from .060 over (the traveler's top allowance), and the
@@ -75,34 +76,40 @@ FITUP_BAND = 0.03 * IN
 
 
 def corner_standoff(radius: float, chamfer: float, side_air: float) -> float:
-    """How far a fillet of ``radius`` in an inside corner holds off a mating
-    corner broken by a 45 degree ``chamfer`` that stands ``side_air`` off
-    the fillet's other face.  The fillet's arc runs from its tangent point
-    on the face the mate slides along (``radius`` from the corner) round to
-    the other face; the chamfer clears it outright while ``side_air +
-    chamfer`` reaches the tangent point, else the mate stops where the
-    chamfer's line touches the arc, ``d`` short, with ``sqrt(2 R d - d^2)
-    = R - side_air - chamfer``."""
-    short = radius - side_air - chamfer
-    if short <= 0.0:
-        return 0.0
-    return radius - math.sqrt(radius**2 - short**2)
+    """How far a fillet of ``radius`` in an inside corner holds a mating
+    corner, broken by a 45 degree ``chamfer``, off the face it approaches.
+    The mate slides along the corner's other face with ``side_air`` between
+    them; the fillet's arc rises from the approached face, ``radius`` out,
+    to its tangent point on the slid-along face.  Both ends of the chamfer
+    must clear the arc: the one on the mate's side face, ``side_air`` out
+    and ``chamfer`` up, and the one on its end face, ``side_air + chamfer``
+    out.  The chamfer between them stays clear (the arc's disc is convex,
+    and its line cannot pass below the arc's 45 degree tangent with both
+    ends outside the corner's ``radius`` square)."""
+
+    def arc_height(x: float) -> float:
+        if x >= radius:
+            return 0.0
+        return radius - math.sqrt(radius**2 - (radius - x) ** 2)
+
+    return max(0.0, arc_height(side_air) - chamfer, arc_height(side_air + chamfer))
 
 
 # Slot walls R.25 MAX against the tongue's top corners: the tongue's top
 # stands this far proud of the rails' top at fit-up (tops down on the
-# blocks), inside the top's facing allowance.  At the slot's nominal .010 a
-# side it is .003.
+# blocks), inside the top's facing allowance.  Its side face on the wall,
+# the chamfer's end there meets the arc .05 short of the tangent point.  At
+# the slot's nominal .010 a side it is .003.
 TONGUE_TOP_STANDOFF = corner_standoff(
     END_MILL_HALF_R, TONGUE_TOP_CHAMFER_MIN, SLOT_SIDE_AIR_MIN
-)  # 0.130 (.0051)
+)  # 1.270 (.0500)
 if not TONGUE_TOP_STANDOFF < TOP_FACING_ALLOWANCE:
     raise AssertionError("slot wall corner holds the crossbar top past its facing allowance")
 # Tongue roots R.19 MAX against the slot mouths: each gusset foot stands
 # this far off its land face, inside the fit-up band the J2 groove fills.
-# At the slot's nominal .010 a side it is .002.
+# At the slot's nominal .010 a side it is .0003.
 GUSSET_FOOT_STANDOFF = corner_standoff(
     END_MILL_3_8_R, SLOT_MOUTH_CHAMFER_MIN, SLOT_SIDE_AIR_MIN
-)  # 0.107 (.0042)
+)  # 0.508 (.0200)
 if not GUSSET_FOOT_STANDOFF < FITUP_BAND:
     raise AssertionError("tongue root corner holds the gusset feet past the fit-up band")

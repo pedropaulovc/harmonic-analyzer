@@ -150,7 +150,7 @@ def _deepest_feed(ctx: dict, key: str) -> float:
         # The knockout from the top stopped short: the halves would not meet.
         ("fr-top-frame-19-top-rear", "ko_top_rear"),
         # The cross tap drill short of the far wall's thread depth.
-        ("fr-top-frame-21-cross-rear", "tapdrill_rear"),
+        ("fr-top-frame-22-cross-rear", "tapdrill_rear"),
     ],
 )
 def test_a_short_hole_is_caught(ctx, tmp_path, program, key) -> None:
@@ -213,7 +213,7 @@ def test_op_410_checks_the_j2_chamfers_the_corner_checks_charge() -> None:
         sorted((corners.SLOT_MOUTH_CHAMFER_MIN, corners.TONGUE_TOP_CHAMFER_MIN))
     )
     assert "tongues' top edges .20 × 45°" in chamfers["instruction"]
-    assert "mouths .15 × 45°" in chamfers["instruction"]
+    assert "mouths .17 × 45°" in chamfers["instruction"]
     # The filing of every cutter corner to R.040 is gone with the drawing's
     # per-kind limits (Q68 (a)).
     assert not any("smooth file" in op.get("instruction", "") for op in prep["operations"])
