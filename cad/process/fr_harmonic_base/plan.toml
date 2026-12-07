@@ -54,8 +54,8 @@
 #    (files 10, 11); the underside (file 13, two runs turned end for end,
 #    its Z0 the pocket ceiling probed, so the pocket depth is held to the
 #    plate itself); the four cross-screw seats standing on the angle plate
-#    (file 14, once per face: spot face, #4 stub, #21 taper-length, then
-#    10-32 by hand; the frame C-clamped to two 1 x 2 uprights bolted to
+#    (file 14, once per face: spot face, #4 stub, #21 taper-length; the
+#    frame C-clamped to two 1 x 2 uprights bolted to
 #    the angle plates (Q66 d1, Main's checks: strong-axis statement, each
 #    upright's foot bolted to its plate); each upright, a cantilever the
 #    full 10.1 in from the table to its C-clamp (E 29e6 psi): the push
@@ -75,7 +75,11 @@
 #    taper-length drill: shop fr.toml tools, inventory holders.toml and
 #    tools-drills.toml, the records MHA-FR-02 cites too); the four sockets transferred from the finished MHA-FR-02
 #    (files 15-18, one a socket, re-picked on C2 and C4 both times); C2
-#    and C4 tapped (file 19); bench: edge breaks, STAMP "2", inspect, paint.
+#    and C4 tapped (file 19); bench: the cross-screw seats tapped 10-32 by
+#    hand (after the sockets, so the tap crosses each socket and threads
+#    only its far wall, not 1.38 of solid: Main's process decision
+#    2026-12-07 on Codjiflo's #4197 review), edge breaks, STAMP "2",
+#    inspect, paint.
 # The pocket walls, ribs, bosses and lugs stay as welded (the drawing's
 # ±.03 bands); the pocket depth is the faced underside to the plate's
 # underside.
@@ -446,7 +450,7 @@ under_rough_max_mm = 0.635
 # Speeds and feeds (LittleMachineShop "Cutting Speeds", plain carbon steels
 # 1006-1026, 60-100 ft/min; AutoDrill "Suggested drilling feed rates", Stl,
 # Carbon, read 2026-11-20): centre drill 1800 rpm x .001 = 1.8 in/min; #43
-# 2800 x .001 = 2.8; #7 1500 x .003 = 4.5; #5 1400 x .002 = 2.8; #21 1800
+# 2800 x .001 = 2.8; #7 1500 x .003 = 4.5; #4 stub 1400 x .002 = 2.8; #21 1800
 # x .002 = 3.6; 5/16 HSS end mill 900 rpm (74 ft/min) x 2 x .001 = 1.8;
 # chamfer mill 2800 x 2 x .001 = 5.6. Pecks one drill diameter, full
 # retract.
@@ -1392,7 +1396,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flange_top_thickness_band
 [[setups]]
 machine_kind = "other"
 title = "Cross-screw seats, on the angle plate (file 14, once per face)"
-uses = ["probe", "er16", "er16-45", "er16-55", "er16-wrench", "angle-plate", "c-clamps-4", "uprights", "upright-screws", "pins-minus", "depth-mic", "tape"]
+uses = ["probe", "er16", "er16-45", "er16-55", "er16-wrench", "angle-plate", "c-clamps-4", "uprights", "upright-screws", "pins-minus", "tape"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1462,19 +1466,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-speed_kind = "other"
-tool = "tap-10-32"
-drilling = "none"
-sizing = "other"
-instruction = "Each hole by hand: the 6 in #10-32 pulley tap in the T-handle tap wrench, down the clearance hole (it guides the shank square), into the tap-drilled far wall until its full thread is {{cad.cross_seat_west_front_thread_depth_in:.2dot}} past the spot face's floor: a tape flag on the tap that far from its first full thread (calipers' depth rod) meets the floor. A half turn back each turn, {{fluid.tap}} on the tap."
-diagram = { file = "diagrams/cross-tap.svg", alt = "To scale, from the right end: the 6 in pulley tap down the clearance hole into the tap-drilled far wall, the T-handle tap wrench on its shank above the face." }
-inspection = "Spot face's floor (depth micrometer) {{cad.cross_seat_west_front_spotface_depth_min_in:.3dot}}–{{cad.cross_seat_west_front_spotface_depth_max_in:.3dot}} below the pad's face. Full thread {{cad.cross_seat_west_front_thread_depth_min_in:.2dot}}–{{cad.cross_seat_west_front_thread_depth_max_in:.2dot}}: a full-thread #10-32 screw, tape flags {{cad.cross_seat_west_front_thread_depth_min_in:.3dot}} and {{cad.cross_seat_west_front_thread_depth_max_in:.3dot}} from its first full thread (depth rod), run in by hand to its stop: the first flag at or below the floor, the second above it."
-feed = "by hand, T-handle tap wrench"
-fluid = "tap"
-gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "Unclamp (the frame held, as the holding says); stand it on its front flange face (rear face up, its W end now on your right), underside against the uprights again; clamp the same way, `G54` as above and run fr-harmonic-base-14-cross again; gauge and tap the two rear seats the same way."
+instruction = "Unclamp (the frame held, as the holding says); stand it on its front flange face (rear face up, its W end now on your right), underside against the uprights again; clamp the same way, `G54` as above and run fr-harmonic-base-14-cross again; gauge the two rear seats the same way. The four are tapped at the bench after the sockets (Setup 16): the tap then crosses each socket and threads only its far wall."
 diagram = { file = "diagrams/cross-2.svg", alt = "To scale, from the front: the frame turned over on its front flange face, its rear face up, the W end on the right; the 5/16 end mill at a rear seat's spot face, the first cut of the rerun." }
 
 [[setups]]
@@ -1539,14 +1531,26 @@ fluid = "tap"
 
 [[setups]]
 machine_kind = "other"
-title = "Edge breaks, stamp, inspect, paint"
+title = "Cross-screw threads, edge breaks, stamp, inspect, paint"
 machine = "Bench"
 indexing = "none"
-uses = ["deburr", "files", "stamps", "tape", "acetone", "primer", "enamel", "black"]
+uses = ["deburr", "files", "stamps", "tape", "depth-mic", "acetone", "primer", "enamel", "black"]
 diagram = { file = "diagrams/inspect.svg", alt = "The finished base from above and in section: the deck, lands, pad and flange, the four sockets A1-A4, B1 and C1-C5, the four cross-screw seats, the STAMP 2 on the deck top at its E-rear corner; shaded, the deck and underside black, the body green, the bores and threads masked." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "tap-10-32"
+drilling = "none"
+sizing = "other"
+instruction = "The four cross-screw seats, by hand: the frame deck up on the bench on its underside, its front face at the bench's edge (its 45 lb holds it). Each front seat: the 6 in #10-32 pulley tap in the T-handle tap wrench, in through the clearance hole (it guides the shank square), across the socket and into the tap-drilled far wall until its full thread is {{cad.cross_seat_west_front_thread_depth_in:.2dot}} past the spot face's floor: a tape flag on the tap that far from its first full thread (calipers' depth rod) meets the floor. A half turn back each turn, {{fluid.tap}} on the tap. Turn the frame end for end, its rear face at the edge: the two rear seats the same way."
+diagram = { file = "diagrams/cross-tap.svg", alt = "To scale, from one end: the frame deck up on the bench, its front face at the bench's edge; the 6 in pulley tap in through the clearance hole, across the bored socket and into the tap-drilled far wall, the T-handle tap wrench on its shank past the edge." }
+inspection = "Spot face's floor (depth micrometer) {{cad.cross_seat_west_front_spotface_depth_min_in:.3dot}}–{{cad.cross_seat_west_front_spotface_depth_max_in:.3dot}} below the pad's face. Full thread {{cad.cross_seat_west_front_thread_depth_min_in:.2dot}}–{{cad.cross_seat_west_front_thread_depth_max_in:.2dot}}: a full-thread #10-32 screw, tape flags {{cad.cross_seat_west_front_thread_depth_min_in:.3dot}} and {{cad.cross_seat_west_front_thread_depth_max_in:.3dot}} from its first full thread (depth rod), run in by hand to its stop: the first flag at or below the floor, the second above it."
+feed = "by hand, T-handle tap wrench"
+fluid = "tap"
+gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Break every sharp edge not chamfered R{{cad.edge_break_in:.3dot}} or .010 × 45° at most (file, deburring set); deburr each hole's mouth, inside the pocket too, and the socket bores where the cross holes cross them (scraper, lightly: the bore is a fit). Grind the weld spatter in the pocket flush to the eye."

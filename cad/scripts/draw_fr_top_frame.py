@@ -186,7 +186,6 @@ from fr_top_frame_spec import (
     KEEPER_RELIEF_CALLOUT,
     KEEPER_TAP_CALLOUT_PRECISION,
     PIN_HOLE_X,
-    SCREW_AXIS_BELOW_RAIL_TOP,
     SCREW_AXIS_Y,
     STUD_Z_FRONT,
     STUD_Z_REAR,
@@ -1507,6 +1506,11 @@ DATUM_BOTTOM_TEXT_OFFSETS = {
 # station dimension stands from.
 SOCKET_LINE_STYLE = 2
 SOCKET_LINE_WEIGHT = 0
+# The crossbar's J2 seams in their rail lands, thin continuous
+# (swLineCONTINUOUS, swLW_THIN): a joint line the weld arrows land on, as
+# MHA-FR-01's seams (drawn phantom, a seam reads as a hidden line).
+WELD_SEAM_LINE_STYLE = 0
+WELD_SEAM_LINE_WEIGHT = 0
 # The item balloons (the ITEMS table's numbers): each tip on its piece's
 # underside (model mm), each balloon in a margin beside the view, its leader
 # clear of the bosses (1:3 view centred at x 150, y 140; the rear-west boss
@@ -1645,9 +1649,15 @@ def hole_tag_position(x: float, z: float) -> tuple[float, float]:
 # left of the rail, its line ran through the Ø17.00 leader (run
 # 20261027T190435153Z, rule 14).
 HUB_TOP_KEEP = {"GnDia": (0.040, 0.185)}
+# The tap axis's .72 below the faced top, the model's SetSpotFromTop (#3891
+# Q47 A, ±.04): its line where the sheet-measured .72 stood, beside the
+# boss face, the text out right.
+SET_SPOT_FROM_TOP_LINE_XY = (0.230, 0.1125)
+SET_SPOT_FROM_TOP_TEXT_XY = (0.252, 0.1125)
 HUB_LEFT_KEEP = {
     "SetBossWidth": SET_BOSS_WIDTH_LINE_XY,
     "SetSpotDia": SET_SPOT_DIA_TEXT_XY,
+    "SetSpotFromTop": SET_SPOT_FROM_TOP_LINE_XY,
     "GussetSpan": HUB_GUSSET_SPAN_TEXT_XY,
     "HubBossDrop": HUB_BOSS_DROP_TEXT_XY,
 }
@@ -1657,6 +1667,7 @@ HUB_LEFT_KEEP = {
 HUB_LEFT_CALLOUTS = {
     "SetBossWidth": "SET-SCREW BOSS",
     "SetSpotDia": "",
+    "SetSpotFromTop": "",
     "GussetSpan": "GUSSET SPAN",
     "HubBossDrop": "",
 }
@@ -2737,7 +2748,7 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
     _pin_section_profile(
         adapter, view, (-COLUMN_X, 0.0, GOOSENECK_Z), HUB_SECTION_PROFILE_X, label="K-K",
     )
-    axes = _add_view_centerlines(
+    _add_view_centerlines(
         adapter, view,
         (
             ((GOOSENECK_X, -HALF_H-HUB_BOSS_DROP-2.0, GOOSENECK_Z),
@@ -2750,7 +2761,9 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
     # wall each appear in it as two lines the tap interrupts -- picked as
     # faces, the upper by ``near``, since their Y extents depend on the spot.
     # The thread length and the .83 stand over the rail top, so they take the
-    # upper lines.  The boss face's .95 is DETAIL J's (HUB_BOTTOM_KEEP).
+    # upper lines.  The .83 is the model's SetSpotFaceStart, the spot cut's
+    # start .83 out from its sketch plane through the bore axis, with its
+    # ±.04 (#3891 Q47 A); the boss face's .95 is DETAIL J's (HUB_BOTTOM_KEEP).
     section_edges = scan_view_edges(view, label="K-K set-screw boss section")
     upper = (1, HALF_H/2.0, HALF_H/2.0)
     spot_edge, spot_point = _cut_face_edge(
@@ -2762,7 +2775,7 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
         near=upper, label="gooseneck bore wall at the set tap",
     )
     # The thread runs from the spot face to the bore wall: a reference, the
-    # 21.0 less the bore's radius.
+    # .83 less the bore's radius.
     _checked_dimension(
         adapter, view,
         p0=spot_point, p1=bore_point,
@@ -2772,14 +2785,15 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
         entities=(spot_edge, bore_edge),
         suffix="THREAD LENGTH", offset_text=HUB_SET_THREAD_OFFSET_XY,
     )
-    _checked_dimension(
+    spot_from_axis = curate_view_dimensions(
         adapter, view,
-        p0=(GOOSENECK_X, HALF_H+2.0, GOOSENECK_Z), p1=spot_point,
-        text_xy=HUB_SET_SPOT_LINE_XY, label="set-screw spot face from bore axis",
-        expected_mm=HUB_SET_SPOT_FROM_AXIS, orientation="horizontal",
-        entity_types=("SKETCHSEGMENT", "EDGE"), entities=(axes[0], spot_edge),
-        offset_text=HUB_SET_SPOT_OFFSET_XY,
+        keep={"SetSpotFaceStart": HUB_SET_SPOT_LINE_XY},
+        view_label="K-K set-screw boss section",
+        dimensions_by_feature=DRAWING_DIMENSIONS,
     )
+    if [dimension_name(adapter, item) for item in spot_from_axis] != ["SetSpotFaceStart"]:
+        raise RuntimeError("K-K did not import the model's spot face from the bore axis")
+    offset_dimension_text(adapter, spot_from_axis, {"SetSpotFaceStart": HUB_SET_SPOT_OFFSET_XY})
     _hide_cosmetic_threads(adapter, view, label="K-K set-screw boss section")
     _assert_section_display(
         adapter, view, label="K-K set-screw boss section", cut_surface_only=True,
@@ -4149,16 +4163,21 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         _early_bound(width.GetSpecificAnnotation(), "IDisplayDimension"),
     )
 
-    # The west socket axes' line D's station stands from, and each crossbar
-    # end's seam in its rail land (J2): the gusset feet along the land face
-    # and the tongue's three sides.
-    font = {"style": SOCKET_LINE_STYLE, "width": SOCKET_LINE_WEIGHT}
-    lines = {
-        "west socket axes": (
-            sheet(bottom, COLUMN_X, -HALF_H, REAR_COLUMN_Z, "rear-west socket axis"),
-            sheet(bottom, COLUMN_X, -HALF_H, FRONT_COLUMN_Z, "front-west socket axis"),
-        ),
-    }
+    # The west socket axes' line D's station stands from (thin phantom), and
+    # each crossbar end's seam in its rail land (J2, thin continuous): the
+    # gusset feet along the land face and the tongue's three sides.
+    axis_font = {"style": SOCKET_LINE_STYLE, "width": SOCKET_LINE_WEIGHT}
+    axes = sketch_lines(
+        adapter, bottom,
+        {
+            "west socket axes": (
+                sheet(bottom, COLUMN_X, -HALF_H, REAR_COLUMN_Z, "rear-west socket axis"),
+                sheet(bottom, COLUMN_X, -HALF_H, FRONT_COLUMN_Z, "front-west socket axis"),
+            ),
+        },
+        label="socket axes line", **axis_font,
+    )
+    lines = {}
     seam_x = (BAR_X0 - GUSSET, BAR_X0, BAR_X1, BAR_X1 + GUSSET)
     for sz, end in ((1.0, "rear"), (-1.0, "front")):
         land = sz * INNER_Z
@@ -4172,9 +4191,11 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
                 sheet(bottom, a[0], -HALF_H, a[1], f"{end} seam"),
                 sheet(bottom, b[0], -HALF_H, b[1], f"{end} seam"),
             )
-    seams = sketch_lines(adapter, bottom, lines, label="weldment line", **font)
+    seam_font = {"style": WELD_SEAM_LINE_STYLE, "width": WELD_SEAM_LINE_WEIGHT}
+    seams = sketch_lines(adapter, bottom, lines, label="weldment line", **seam_font)
     rebuild_drawing(adapter, label="weldment lines")
-    require_placed(adapter, seams, label="weldment line", stage="drawn", **font)
+    require_placed(adapter, axes, label="socket axes line", stage="drawn", **axis_font)
+    require_placed(adapter, seams, label="weldment line", stage="drawn", **seam_font)
 
     # The item balloons, each on its piece's underside, from the margins.
     for item, (x, y, z), text_xy in WELDMENT_BALLOONS:
@@ -5394,6 +5415,7 @@ def build(adapter: Any) -> dict[str, str]:
         hub_left_dimensions,
         {
             "SetBossWidth": SET_BOSS_WIDTH_TEXT_XY,
+            "SetSpotFromTop": SET_SPOT_FROM_TOP_TEXT_XY,
             "HubBossDrop": HUB_BOSS_DROP_OFFSET_XY,
         },
     )
@@ -5452,27 +5474,10 @@ def build(adapter: Any) -> dict[str, str]:
     detail_left_edges = scan_view_edges(detail_left, label="hub side")
     tap_x = SET_SPOT_FACE_X
     tap_radius = TAP_DRILL_MM[SET_TAP_SPEC.size] / 2.0
-    # The set-screw boss runs up to the faced top (owner ruling B4, #2333):
-    # its face's top edge is the faced top's outline at the tap.
-    rail_top_edge = None
-    for item in detail_left_edges.lines:
-        start, end = item.line
-        if (
-            max(
-                abs(start[0]-SET_BOSS_FACE_X),
-                abs(end[0]-SET_BOSS_FACE_X),
-                abs(start[1]-HALF_H),
-                abs(end[1]-HALF_H),
-            ) < 1e-4
-            and min(start[2], end[2]) < GOOSENECK_Z < max(start[2], end[2])
-        ):
-            rail_top_edge = item.edge
     set_tap_edge = detail_left_edges.circle_at(
         (tap_x, SCREW_AXIS_Y, GOOSENECK_Z), tap_radius, axis=(1.0, 0.0, 0.0),
         label="left view set-tap circle",
     ).edge
-    if rail_top_edge is None:
-        raise RuntimeError("left view has no exact upper rail edge at the gooseneck station")
     set_tap_callout = add_native_hole_callout(
         adapter,
         detail_left,
@@ -5512,14 +5517,8 @@ def build(adapter: Any) -> dict[str, str]:
         (((tap_x, -HALF_H - SECTION_AXIS_OVERRUN_MM, GOOSENECK_Z),
           (tap_x, FLANGE_BOT_Y + SECTION_AXIS_OVERRUN_MM, GOOSENECK_Z)),),
     )
-    _checked_dimension(
-        adapter, detail_left,
-        p0=(SET_BOSS_FACE_X, HALF_H, GOOSENECK_Z),
-        p1=(tap_x, SCREW_AXIS_Y, GOOSENECK_Z+tap_radius),
-        text_xy=(0.230, 0.1125), label="set screw axis from rail top",
-        expected_mm=SCREW_AXIS_BELOW_RAIL_TOP, orientation="vertical", center=True,
-        entities=(rail_top_edge, set_tap_edge), offset_text=(0.252, 0.1125),
-    )
+    # The tap axis's .72 below the faced top is the model's SetSpotFromTop,
+    # with its ±.04 (#3891 Q47 A; HUB_LEFT_KEEP).
     # The boss's drop below the rail underside and the gussets' span are the
     # model's own dimensions, each with its ±.03 (HUB_LEFT_KEEP; owner ruling
     # B2, #2333): one ramp, three numbers in the band under this view.  The

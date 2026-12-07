@@ -124,7 +124,7 @@ status = "to_order"
 projection_in = 1.49
 nose_dia_in = 1.26
 drawbar = "7/16-20"
-note = "Not owned: to buy. Holds the frame weldments' cross-screw drills (#21 and #5) with each frame on its long edge, inside the PM-30MV's 17.0 in nose height."
+note = "Not owned: to buy. Holds the frame weldments' cross-screw drills (#21 and the #4 stub) with each frame on its long edge, inside the PM-30MV's 17.0 in nose height."
 cite = ["Supply Tools Co., Clearance TMX ER-16 R8 shank collet chuck (read 2026-12-04): R8 shank, ER16, nose Ø1.26, projection from nose 1.49 in, 7/16-20 drawbar, $68.66"]
 
 [holders.er16-collet-4-5mm]

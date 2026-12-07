@@ -426,8 +426,9 @@ HANGER_PIN_HOLE_DEPTH_MAX = HANGER_PIN_HOLE_DEPTH + max(HANGER_PIN_HOLE_DEPTH_BA
 # spends (owner ruling 2026-11-20 (Pedro), #1659 option B).
 # Owner ruling D3 (#2333): the four tube sockets (datum B, the 4X pattern)
 # hold their mutual location within Ø.010 to the faced underside A, BASIC
-# 15.512 by 8.820 among themselves (the hole table counts from the rear-west
-# socket's axis); each rail web's median plane stands within .06 of its
+# 15.512 by 8.820 among themselves (the hole table counts from the virtual
+# sharp of the rear-west boss's west and rear tangents, drawing-guidelines.md
+# rule 10); each rail web's median plane stands within .06 of its
 # socket-axis line (⌖.06|A|B).  Owner rulings B6, D2 and D6 located the
 # pattern on the casting's own targets E|F|G as well; the welded frame has
 # no such surfaces (#3891 Q18 A), so that tier is gone.  Main's delegated
@@ -707,7 +708,8 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "HubBoss": {"HubBossDrop"},
     "RibProfile": {"RibWidth"},
     "SetBossProfile": {"SetBossWidth", "SetBossFace"},
-    "SetSpotProfile": {"SetSpotDia"},
+    "SetSpotProfile": {"SetSpotDia", "SetSpotFromTop"},
+    "SetSpotFace": {"SetSpotFaceStart"},
     "GooseneckTap": {"SetTapZ"},
     "GooseneckProfile": {"GnDia", "GnX", "GnZ"},
     "TRootFillets": {"RootR"},
@@ -747,10 +749,13 @@ AS_WELDED_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "SetBossProfile": ("SetBossWidth",),
     "TRootFillets": ("RootR",),
 }
-# #3891 Q47 default A: the set-screw boss face, cut on the east-rail piece
-# before welding, from the gooseneck bore drilled after it.
+# #3891 Q47 default A: the set-screw boss face, its spot face and its tap
+# axis, all cut on the east-rail piece before welding, from the gooseneck
+# bore and the faced top made after it.
 HUB_SET_FROM_AXIS_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "SetBossProfile": ("SetBossFace",),
+    "SetSpotProfile": ("SetSpotFromTop",),
+    "SetSpotFace": ("SetSpotFaceStart",),
 }
 
 
@@ -805,7 +810,8 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "HubBoss": {"HubBossDrop": 2},
     "RibProfile": {"RibWidth": 2},
     "SetBossProfile": {"SetBossWidth": 2, "SetBossFace": 2},
-    "SetSpotProfile": {"SetSpotDia": 2},
+    "SetSpotProfile": {"SetSpotDia": 2, "SetSpotFromTop": 2},
+    "SetSpotFace": {"SetSpotFaceStart": HUB_SET_SPOT_PLACES},
     "GooseneckProfile": {"GnDia": GOOSENECK_BORE_DIA_PLACES},  # 33/64 drill: .5156
     "CapRecessProfile": {"CapRecessDia": 3},
     "CapRecesses": {"CapRecessDepth": 3},
@@ -883,14 +889,13 @@ DRAWING_REFERENCE_PRECISION: dict[str, int] = {
     # #1038, K5), from its socket axis: the .XX the keeper foot margin is
     # proved at (build_fr_top_frame.KEEPER_FOOT_PRINTED_BOSS_MARGINS).
     "keeper relief step from socket axis": KEEPER_BOSS_RELIEF_PLACES,
-    # Sheet 5, HUB-SET-SCREW: hub station, set-tap axis, gusset ramp and the
-    # removed set-screw boss section K-K (spot face, thread run; the boss
-    # face prints its .95 on sheet 6's DETAIL J).
+    # Sheet 5, HUB-SET-SCREW: hub station, gusset ramp and the removed
+    # set-screw boss section K-K's thread run (the set-tap axis's .72 and the
+    # spot face's .83 are the model's, SetSpotProfile and SetSpotFace; the
+    # boss face prints its .95 on sheet 6's DETAIL J).
     # The hub station is the summing axis's (SUMMING_Z): it flows through.
     "hub from left front socket": 3,
-    "set screw axis from rail top": 2,
     "hub gusset ramp angle": 1,
-    "set-screw spot face from bore axis": HUB_SET_SPOT_PLACES,
     "set-screw thread length": 3,
     # Sheet 6, UNDERSIDE: knife-hanger section F-F.  The native finished-top
     # grip and ream depth are imported; the ream's station from the screw

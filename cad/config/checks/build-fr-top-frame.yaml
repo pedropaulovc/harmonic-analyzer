@@ -25,3 +25,9 @@ checks:
     reason: "counterbore floor corner lifts the cross-screw head"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): fr_top_frame_spec.COUNTERBORE_FLOOR_CORNER_R_MAX .010 against COUNTERBORE_PRINTED_HEAD_CLEARANCE .0135 (Ø.35 -.01 less the .313 head, halved); computed in build_fr_top_frame"
     basis: worst_case
+  - id: C-05
+    check: "the far wall's thread inside the corner boss alone is under one screw"
+    kind: thread
+    reason: "far thread leans on J1's unfused interface for strength"
+    source: "one screw diameter, the usual full-thread engagement of a steel screw in a steel receiver (rule 18's 1.5D is the whole far wall's, checked above it); the barrel up to half its ⌖ Ø.06 off its socket (owner ruling 2026-11-10, #2333 B2); computed in build_fr_top_frame"
+    basis: worst_case

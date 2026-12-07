@@ -118,6 +118,7 @@ from _session import run_build
 from _sketch import (
     SketchDims,
     add_line_chain,
+    anchor_point_to_origin,
     anchor_point_to_point,
     dimension_between,
     ensure_fully_defined,
@@ -671,9 +672,9 @@ _SET_SPOT_R_MAX = (
     HUB_SET_SPOT_DIA
     + PRINTED_LINEAR_BAND_MM[DRAWING_PRECISION["SetSpotProfile"]["SetSpotDia"]]
 ) / 2.0  # 5.08
-_SET_AXIS_BAND = PRINTED_LINEAR_BAND_MM[
-    DRAWING_REFERENCE_PRECISION["set screw axis from rail top"]
-]
+# The set-screw axis is tapped on piece 5 before welding and the top faced
+# after it: the piece's ±.04 (#3891 Q47 A), the model's SetSpotFromTop.
+_SET_AXIS_BAND = HUB_SET_FROM_AXIS_BAND
 SET_SPOT_STOCK_MIN = (HUB_SET_BOSS_FROM_AXIS - HUB_SET_FROM_AXIS_BAND) - (
     HUB_SET_SPOT_FROM_AXIS + HUB_SET_FROM_AXIS_BAND
 )  # 1.016, .040
@@ -1221,13 +1222,23 @@ if TOP_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT < FAR_WALL_ENGAGEMENT_FLOOR_MM:
 # The far thread is tapped after welding, through the boss and on into the
 # side rail's coped end across J1's interface.  The boss alone, from the far
 # wall's deepest thread start to where the widest web meets the smallest
-# barrel, still holds one screw diameter, the usual engagement in a steel
-# receiver: the interface costs the joint no strength it relies on.
+# barrel, the barrel off its socket by up to half its ⌖ Ø.06 (owner ruling
+# 2026-11-10, #2333 B2) in the direction that shortens it most, still holds
+# one screw diameter, the usual engagement in a steel receiver: the
+# interface costs the joint no strength it relies on.  Rule 18's 1.5D is the
+# whole far wall's (TOP_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT above).
 TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT = (
     COUNTERBORE_MAX_FLOOR_OFFSET
     - TOP_CROSS_SCREW_FAR_WALL_START_MAX
-    + math.sqrt(CORNER_CROP_BOSS_R_MIN**2 - CORNER_CROP_WEB_FACE_MAX**2)
-)  # 6.78, 1.40D
+    + min(
+        math.sqrt(
+            CORNER_CROP_BOSS_R_MIN**2
+            - (CORNER_CROP_WEB_FACE_MAX + _SOCKET_BARREL_OFFSET * math.sin(t)) ** 2
+        )
+        - _SOCKET_BARREL_OFFSET * math.cos(t)
+        for t in (math.radians(d) for d in range(91))
+    )
+)  # 6.20, 1.28D
 if TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT < CROSS_SCREW_MAJOR:
     raise AssertionError(
         "the far wall's thread inside the corner boss alone is under one screw"
@@ -1243,9 +1254,9 @@ SIDE_TAP_DRILL_POINT_Z = (
 # Far tap continues inward past the barrel into the side rail's web (the
 # rail's coped end is welded to the barrel all round, J1), so the web's X
 # faces govern (owner rulings B2 and D3, #2333: .60 - .03 minus the .03
-# median offset).  The full thread inside the boss alone, from the far wall's
-# start to where the web meets the barrel, still holds rule 18's 1.5D, so the
-# joint's unfused interface inside J1 costs no engagement (checked below).
+# median offset).  The thread inside the boss alone, from the far wall's
+# start to where the web meets the barrel, still holds one screw diameter
+# (TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT above).
 _SIDE_TAP_WEB_HALF_MIN = _welded_limit(WEB_T, -1.0) / 2.0 - RAIL_WEB_POSITION_ZONE / 2.0
 SIDE_TAP_THREAD_WALL_MARGIN = _SIDE_TAP_WEB_HALF_MIN - SIDE_TAP_THREAD_MAJOR_DIA / 2.0
 SIDE_TAP_DRILL_WALL_MARGIN = _SIDE_TAP_WEB_HALF_MIN - SIDE_TAP_DRILL_DIA / 2.0
@@ -3717,45 +3728,73 @@ def build(adapter) -> dict[str, str]:
         (-1.0, 0.0, 0.0),
         {0: SET_BOSS_FACE_X, 1: HALF_H},
     )
-    # The spot face, from a Right-plane offset at the boss face (negative
-    # offset: sketch x = -(model Z), the reversed cut runs toward +X), in to
-    # its floor.
-    boss_plane = check(
+    # The spot face, its floor .83 from the gooseneck bore axis and its axis
+    # .72 below the faced top (#3891 Q47 A: both cut on the east-rail piece
+    # before welding, so the model owns both with their ±.04 from the bore
+    # and the top made after it, HUB_SET_FROM_AXIS_DIMENSIONS).  Sketched on
+    # a Right-plane offset through the bore axis (negative offset: sketch
+    # x = -(model Z)): the circle's centre hangs from the faced top's height
+    # on a construction carrier (SetSpotFromTop, the .72 VIEW G prints).  The
+    # cut starts .83 out from that plane (SetSpotFaceStart, the .83 K-K
+    # prints) and runs out to the boss face; the other sides of the plane
+    # are air inside the rail (INNER_X), so the volume picks the form.
+    axis_plane = check(
         "create_plane set spot face",
         adapter.create_plane(
             CreatePlaneParameters(
-                mode="offset", base_plane="Right Plane", offset=SET_BOSS_FACE_X
+                mode="offset", base_plane="Right Plane", offset=GOOSENECK_X
             )
         ),
     )
-    boss_plane_name = getattr(boss_plane, "name", boss_plane)
-    ref_planes.append(str(boss_plane_name))
+    axis_plane_name = getattr(axis_plane, "name", axis_plane)
+    ref_planes.append(str(axis_plane_name))
     spot = SketchDims()
-    check("create_sketch set spot face", adapter.create_sketch(boss_plane_name))
-    define_circle(
-        adapter,
-        -GOOSENECK_Z,
-        SCREW_AXIS_Y,
-        HUB_SET_SPOT_DIA / 2.0,
-        "set-screw spot face",
-        dims=spot,
-        names=("SetSpotZ", "SetSpotY", "SetSpotDia"),
+    check("create_sketch set spot face", adapter.create_sketch(axis_plane_name))
+    spot_drop = _carrier(adapter, (-GOOSENECK_Z, HALF_H), (-GOOSENECK_Z, SCREW_AXIS_Y))
+    _relate(adapter, "set spot carrier plumb", spot_drop, None, "vertical")
+    anchor_point_to_origin(
+        adapter, f"{spot_drop}.start", -GOOSENECK_Z, HALF_H, "set spot carrier at the faced top"
     )
+    spot.record("SetSpotZ", None)
+    spot.record("SetSpotTopY", None)
+    across(
+        spot, "set screw axis below the faced top", f"{spot_drop}.start", f"{spot_drop}.end",
+        "vertical_distance", SCREW_AXIS_BELOW_RAIL_TOP, "SetSpotFromTop",
+    )
+    sketch_mgr = adapter.currentSketchManager
+    prev_add_to_db = bool(sketch_mgr.AddToDB)
+    sketch_mgr.AddToDB = True
+    try:
+        spot_circle = check(
+            "set-screw spot face circle",
+            adapter.add_circle(-GOOSENECK_Z, SCREW_AXIS_Y, HUB_SET_SPOT_DIA / 2.0),
+        )
+    finally:
+        sketch_mgr.AddToDB = prev_add_to_db
+    check(
+        "set-screw spot face centre on its carrier",
+        adapter.add_sketch_constraint(f"{spot_circle}.center", f"{spot_drop}.end", "coincident"),
+    )
+    check(
+        "set-screw spot face diameter",
+        adapter.add_sketch_dimension(spot_circle, None, "diameter", HUB_SET_SPOT_DIA),
+    )
+    spot.record("SetSpotDia", None)
     ensure_fully_defined(adapter, "set spot face sketch")
     check("exit_sketch set spot face", adapter.exit_sketch())
     name_last_feature(adapter, "SetSpotProfile")
     spot.apply(adapter, "SetSpotProfile")
-    check(
-        "cut set spot face",
-        adapter.create_cut_extrude(
-            ExtrusionParameters(
-                depth=SET_SPOT_FACE_X - SET_BOSS_FACE_X, reverse_direction=True
-            )
-        ),
-    )
-    name_last_feature(adapter, "SetSpotFace")
-    volume = volume_check(
-        adapter, "set spot face", volume - _set_spot_removal(), 5.0
+    prism(
+        "SetSpotProfile",
+        "SetSpotFace",
+        "set spot face",
+        depth=SET_SPOT_FACE_X - SET_BOSS_FACE_X,
+        depth_name="SetSpotDepth",
+        start=SET_SPOT_FACE_X - GOOSENECK_X,
+        up=False,
+        change=-_set_spot_removal(),
+        tol=5.0,
+        cut=True,
     )
 
     # 9. Side-screw counterbores: Ø8.89 (.35) from the 134.893 cut plane to

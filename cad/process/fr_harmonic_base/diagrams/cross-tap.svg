@@ -1,40 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table over two strips of tape, 11.31 high, the seats at X +/-7.76. From the right: a 4 in angle plate (one behind each end bar), its foot held by step clamps; a 1 x 2 upright on edge against its face, 12 in tall, bolted to it by two 3/8-16 cap screws from behind, 1.25 and 3.25 up; the frame's underside against the upright; a 4 in C-clamp over the upright and the land 1.25 below the face, over the boss; the 6 in pulley tap down the clearance hole into the tap-drilled far wall, the T-handle wrench on its shank above the face, turned by hand. -->
+  <!-- Hand picture, to scale at 44 px/in. From one end, through a front seat: the frame deck up on the bench on its finished underside, 11.31 across, 2.00 high, its flange's front face at the bench's edge; hidden, the spot face .350 across, .179 deep, the clearance hole .209 to .61 below the pad's face, breaking into the socket; the socket 1.004 across, its centre .995 behind the pad's face, bored from the land to its floor .880 below; the far wall's #21 hole to 2.157 below the pad's face; the seat 1.50 above the underside. The 6 in pulley tap in through the clearance hole, across the socket, its full thread 1.80 past the spot face's floor in the far wall; the T-handle wrench on its shank past the bench's edge, turned by hand. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
-  <text class="title" x="16" y="18">Setup 14: the #10-32 pulley tap in the T-handle wrench, down the clearance hole (to scale, 22 px/in)</text>
-  <rect class="fixture-table" x="29.0" y="480.0" width="462.0" height="8.8"/>
-  <rect class="part-kept" x="62.0" y="231.2" width="396.0" height="248.8"/>
-  <rect class="bond" x="73.0" y="478.2" width="143.0" height="1.8"/>
-  <rect class="bond" x="304.0" y="478.2" width="143.0" height="1.8"/>
-  <rect class="part-kept" x="67.5" y="231.2" width="385.0" height="5.5"/>
-  <rect class="part-removed" x="85.4" y="236.7" width="7.7" height="3.9"/>
-  <line class="hidden" x1="89.3" y1="236.7" x2="89.3" y2="284.1"/>
-  <rect class="part-removed" x="426.9" y="236.7" width="7.7" height="3.9"/>
-  <line class="hidden" x1="430.7" y1="236.7" x2="430.7" y2="284.1"/>
-  <text class="label" x="62.0" y="218.2">front face up; the seats at X ±7.76</text>
-  <text class="label" x="70.8" y="359.0">W end</text>
-  <text class="label" x="449.2" y="359.0" text-anchor="end">E end</text>
-  <rect class="clamp" x="84.9" y="254.1" width="8.8" height="8.8"/>
-  <rect class="clamp" x="426.3" y="254.1" width="8.8" height="8.8"/>
-  <rect class="fixture-table" x="580.0" y="480.0" width="220.0" height="8.8"/>
-  <rect class="fixture-plate" x="690.0" y="216.0" width="44.0" height="264.0"/>
-  <rect class="fixture-vise" x="734.0" y="392.0" width="13.2" height="88.0"/>
-  <rect class="fixture-vise" x="734.0" y="466.8" width="88.0" height="13.2"/>
-  <polygon class="part-kept" points="690.0,480.0 690.0,231.2 679.0,231.2 679.0,236.7 648.6,236.7 648.6,242.8 646.0,242.8 646.0,480.0"/>
-  <rect class="clamp" x="647.1" y="254.1" width="93.5" height="8.8"/>
-  <rect class="part-rest" x="747.2" y="446.3" width="8.2" height="12.3"/>
-  <line class="hidden" x1="714.2" y1="456.6" x2="747.2" y2="456.6"/>
-  <line class="hidden" x1="714.2" y1="448.4" x2="747.2" y2="448.4"/>
-  <rect class="part-rest" x="747.2" y="402.3" width="8.2" height="12.3"/>
-  <line class="hidden" x1="714.2" y1="412.6" x2="747.2" y2="412.6"/>
-  <line class="hidden" x1="714.2" y1="404.4" x2="747.2" y2="404.4"/>
-  <rect class="fixture-support" x="839.6" y="466.8" width="17.6" height="13.2"/>
-  <rect class="clamp" x="778.0" y="455.8" width="79.2" height="11.0"/>
-  <line class="hidden" x1="828.6" y1="480.0" x2="828.6" y2="444.8"/>
-  <polygon class="cutter" points="655.0,148.7 655.0,279.8 657.0,280.2 659.0,279.8 659.0,148.7"/>
-  <rect class="cutter" x="613.0" y="150.9" width="88.0" height="6.6"/>
-  <text class="label" x="712.0" y="170.7">T-handle tap wrench, by hand</text>
-  <text class="label" x="703.2" y="198.2">6 in pulley tap</text>
-  <line class="leader" x1="703.2" y1="201.2" x2="659.0" y2="210.3"/>
-  <circle class="leader-dot" cx="659.0" cy="210.3" r="2"/>
+  <text class="title" x="16" y="18">Setup 16: the #10-32 pulley tap in the T-handle wrench, through a front seat and across its socket (to scale, 44 px/in)</text>
+  <rect class="fixture-table" x="60.0" y="420.0" width="580.0" height="13.2"/>
+  <polygon class="part-kept" points="640.0,420.0 640.0,398.0 629.0,398.0 629.0,337.3 616.7,337.3 616.7,332.0 165.7,332.0 165.7,337.3 153.4,337.3 153.4,398.0 142.4,398.0 142.4,420.0"/>
+  <line class="hidden" x1="629.0" y1="346.3" x2="621.1" y2="346.3"/>
+  <line class="hidden" x1="629.0" y1="361.7" x2="621.1" y2="361.7"/>
+  <line class="hidden" x1="621.1" y1="346.3" x2="621.1" y2="361.7"/>
+  <line class="hidden" x1="621.1" y1="349.4" x2="607.3" y2="349.4"/>
+  <line class="hidden" x1="621.1" y1="358.6" x2="607.3" y2="358.6"/>
+  <line class="hidden" x1="607.3" y1="337.3" x2="607.3" y2="376.0"/>
+  <line class="hidden" x1="563.1" y1="337.3" x2="563.1" y2="376.0"/>
+  <line class="hidden" x1="563.1" y1="376.0" x2="607.3" y2="376.0"/>
+  <line class="hidden" x1="563.1" y1="350.5" x2="534.1" y2="350.5"/>
+  <line class="hidden" x1="563.1" y1="357.5" x2="534.1" y2="357.5"/>
+  <polygon class="cutter" points="805.9,349.8 545.0,349.8 541.9,354.0 545.0,358.2 805.9,358.2"/>
+  <rect class="cutter" x="776.0" y="344.0" width="30.0" height="20.0"/>
+  <rect class="cutter" x="786.0" y="244.0" width="10.0" height="220.0"/>
+  <text class="label" x="142.4" y="320.0">the frame deck up on the bench, its front face at the edge</text>
+  <text class="label" x="60.0" y="452.0">bench</text>
+  <text class="label" x="420.0" y="290.0">socket (bored)</text>
+  <line class="leader" x1="510.0" y1="294.0" x2="585.0" y2="345.0"/>
+  <circle class="leader-dot" cx="585.0" cy="345.0" r="2"/>
+  <text class="label" x="300.0" y="470.0">far wall: the only thread the tap cuts</text>
+  <line class="leader" x1="470.0" y1="460.0" x2="548.0" y2="372.0"/>
+  <circle class="leader-dot" cx="548.0" cy="372.0" r="2"/>
+  <text class="label" x="660.0" y="300.0">6 in pulley tap</text>
+  <line class="leader" x1="700.0" y1="304.0" x2="700.0" y2="349.8"/>
+  <circle class="leader-dot" cx="700.0" cy="349.8" r="2"/>
+  <text class="label" x="806.0" y="236.0" text-anchor="end">T-handle tap wrench, by hand</text>
 </svg>

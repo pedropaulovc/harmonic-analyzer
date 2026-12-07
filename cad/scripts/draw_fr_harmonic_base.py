@@ -1860,14 +1860,14 @@ for (_sx, _sz), _tag in _SOCKET_TAGS.items():
 # 4-40 (MHA-DT-20's stop), C1 1/4-20 (MHA-DT-20's lock), C2-C5 1/4-20
 # (MHA-FR-05's hold-downs). X LOC off the west end, Y LOC off the rear face.
 _TAPPED_SEATS = (
-    ("b1", STOP_SCREW_XZ, _build.STOP_SEAT_SPEC, STOP_SCREW_HOLE_DIA, "MHA-DT-20", "STOP_SCREW_XZ", "STOP_SEAT_SPEC"),
-    ("c1", LOCK_KNOB_XZ, _build.LOCK_SEAT_SPEC, LOCK_SCREW_HOLE_DIA, "MHA-DT-20", "LOCK_KNOB_XZ", "LOCK_SEAT_SPEC"),
+    ("b1", STOP_SCREW_XZ, _build.STOP_SEAT_SPEC, STOP_SCREW_HOLE_DIA, "MHA-DT-20", "STOP_SCREW_XZ", (_BUILD, "STOP_SEAT_SPEC")),
+    ("c1", LOCK_KNOB_XZ, _build.LOCK_SEAT_SPEC, LOCK_SCREW_HOLE_DIA, "MHA-DT-20", "LOCK_KNOB_XZ", (_BUILD, "LOCK_SEAT_SPEC")),
     *(
-        (f"c{index}", xz, _build.LOCK_SEAT_SPEC, HOLD_DOWN_TAP_DRILL_DIA, "MHA-FR-05", "HOLE_XZ", "LOCK_SEAT_SPEC")
+        (f"c{index}", xz, _build.HOLD_DOWN_SEAT_SPEC, HOLD_DOWN_TAP_DRILL_DIA, "MHA-FR-05", "HOLE_XZ", (_FASTENERS, "HOLD_DOWN_SEAT_SPEC"))
         for index, xz in zip(range(2, 6), (HOLE_XZ[0], HOLE_XZ[1], HOLE_XZ[2], HOLE_XZ[3]))
     ),
 )
-for _tag, (_x, _z), _seat, _drill, _mate, _station_name, _spec_name in _TAPPED_SEATS:
+for _tag, (_x, _z), _seat, _drill, _mate, _station_name, _spec_source in _TAPPED_SEATS:
     _sources = ((_BUILD, _station_name), *_TABLE)
     requirement(
         f"seat_{_tag}",
@@ -1876,11 +1876,11 @@ for _tag, (_x, _z), _seat, _drill, _mate, _station_name, _spec_name in _TAPPED_S
         requirements=("thread", "dia", "thru", "station", "lateral"),
         fields={
             "at": ([_x, STACK_HEIGHT, _z], ((_BUILD, _station_name), "STACK_HEIGHT")),
-            "axis": ((0.0, -1.0, 0.0), ((_BUILD, _spec_name),)),
-            "thread": (f"{_seat.size} UNC-{_seat.thread_class}", ((_BUILD, _spec_name),)),
-            "dia": (drilled_limits(_drill, HOLE_TABLE_PRECISION, unit=UNIT), ((_BUILD, _spec_name), *_TABLE)),
-            "nominal_dia": (_drill, ((_BUILD, _spec_name),)),
-            "thru": (True, ((_BUILD, _spec_name),)),
+            "axis": ((0.0, -1.0, 0.0), (_spec_source,)),
+            "thread": (f"{_seat.size} UNC-{_seat.thread_class}", (_spec_source,)),
+            "dia": (drilled_limits(_drill, HOLE_TABLE_PRECISION, unit=UNIT), (_spec_source, *_TABLE)),
+            "nominal_dia": (_drill, (_spec_source,)),
+            "thru": (True, (_spec_source,)),
             "tag": (_tag.upper(), _TABLE),
             "mates": (_mate, ((_SELF, "HOLE_TABLE_ROW_NOTES"),)),
             "station": (limits(_HALF_LENGTH + _x, HOLE_TABLE_PRECISION, unit=UNIT), _sources),

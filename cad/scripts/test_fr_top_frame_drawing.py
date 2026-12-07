@@ -253,8 +253,9 @@ def test_cross_tap_ends_stay_in_the_real_boss_and_side_web_union() -> None:
     assert part.SIDE_TAP_THREAD_WALL_MARGIN == pytest.approx(4.064)  # .160
     assert part.SIDE_TAP_DRILL_WALL_MARGIN == pytest.approx(4.4577)  # .1755
     # Tapped after welding, the far thread runs from the boss on into the
-    # side rail's coped end across J1; the boss alone holds one diameter.
-    assert part.TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT == pytest.approx(7.0322, abs=5e-4)
+    # side rail's coped end across J1; the boss alone, its barrel up to half
+    # its ⌖ Ø.06 off the socket the worst way, holds one diameter (1.28D).
+    assert part.TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT == pytest.approx(6.1994, abs=5e-4)
     assert part.TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT >= part.CROSS_SCREW_MAJOR
     assert part.SIDE_TAP_THREAD_WALL_MARGIN >= WALL_TARGET_MM
     assert major_dia / 2.0 < part.HALF_H - abs(spec.SCREW_AXIS_Y)
@@ -2169,9 +2170,12 @@ def test_set_screw_boss_carries_the_spot_face_proud_of_the_rail() -> None:
     assert part.SET_BOSS_FACE_X == part.GOOSENECK_X - spec.HUB_SET_BOSS_FROM_AXIS
     assert part.SET_BOSS_FACE_X < part.SET_SPOT_FACE_X < -part.OUTER_X
     spot_places = spec.HUB_SET_SPOT_PLACES
-    assert spot_places == spec.DRAWING_REFERENCE_PRECISION[
-        "set-screw spot face from bore axis"
-    ]
+    assert spot_places == spec.DRAWING_PRECISION["SetSpotFace"]["SetSpotFaceStart"]
+    # The model owns both piece dimensions with the piece's ±.04: the spot
+    # cut's start from its sketch plane through the bore axis, and the tap
+    # axis's carrier down from the faced top.
+    assert spec.HUB_SET_FROM_AXIS_DIMENSIONS["SetSpotFace"] == ("SetSpotFaceStart",)
+    assert spec.HUB_SET_FROM_AXIS_DIMENSIONS["SetSpotProfile"] == ("SetSpotFromTop",)
     assert spec.printed_limit(spec.HUB_SET_SPOT_DIA, 2, -1.0) > 6.35 * math.sqrt(2.0)
     band = spec.PRINTED_LINEAR_BAND_MM
     welded = spec.AS_WELDED_BAND
@@ -2181,7 +2185,8 @@ def test_set_screw_boss_carries_the_spot_face_proud_of_the_rail() -> None:
         spec.HUB_SET_SPOT_DIA
         + band[spec.DRAWING_PRECISION["SetSpotProfile"]["SetSpotDia"]]
     ) / 2.0
-    axis_band = band[spec.DRAWING_REFERENCE_PRECISION["set screw axis from rail top"]]
+    # Tapped on piece 5 before welding, the top faced after: the piece's ±.04.
+    axis_band = station
     axis_drop = part.SCREW_AXIS_BELOW_RAIL_TOP
     stock = (
         spec.HUB_SET_BOSS_FROM_AXIS
@@ -2203,8 +2208,8 @@ def test_set_screw_boss_carries_the_spot_face_proud_of_the_rail() -> None:
     assert lands == pytest.approx(
         {
             "across the boss": 2.794,
-            "under the faced top": 11.176,
-            "over the faced underside": 11.0998,
+            "under the faced top": 10.414,
+            "over the faced underside": 10.3378,
         },
         abs=5e-5,
     )
@@ -2218,6 +2223,7 @@ def test_set_screw_pocket_is_retired_for_the_boss() -> None:
     assert drawing.HUB_LEFT_CALLOUTS == {
         "SetBossWidth": "SET-SCREW BOSS",
         "SetSpotDia": "",
+        "SetSpotFromTop": "",
         "GussetSpan": "GUSSET SPAN",
         "HubBossDrop": "",
     }
@@ -5216,7 +5222,7 @@ def test_keeper_tap_drill_wall_holds_the_target_and_rv14_retires() -> None:
         entry.id: entry
         for entry in load_exceptions(CAD_ROOT / "config", "fr_top_frame", "part")
     }
-    for retired in ("RV-02", "RV-08", "RV-09", "RV-12", "RV-14"):
+    for retired in ("RV-02", "RV-08", "RV-12", "RV-14"):
         assert retired not in entries, retired
 
 
@@ -5504,8 +5510,8 @@ def test_title_block_break_on_the_unbroken_edges_keeps_the_seats_and_reams() -> 
 def test_set_screw_boss_face_projects_past_the_east_boss_tangent() -> None:
     """Owner ruling B4 (#2333): the full-height set-screw boss's face stands
     .95 from the gooseneck axis, .065 past the east corner bosses' tangent
-    (Ø1.77 / 2 = .885).  The hole table stands from the rear-west socket's
-    axis, so nothing locates on the east tangent."""
+    (Ø1.77 / 2 = .885).  The hole table stands from the sharp of the rear-west
+    boss's west and rear tangents, so nothing locates on the east tangent."""
     assert part.GOOSENECK_X == pytest.approx(-part.COLUMN_X)
     assert part.SET_BOSS_FACE_TANGENT_MARGIN == pytest.approx(
         part.BOSS_DIA / 2.0 - part.HUB_SET_BOSS_FROM_AXIS
