@@ -211,6 +211,40 @@ def test_file_12_crossing_its_clamps_below_their_tops_is_caught(ctx, tmp_path) -
     assert "fixture" in _checks_of(seeded, tmp_path, "fr-top-frame-12-crossbar-ends")
 
 
+def test_file_12s_rows_stepping_in_along_the_gussets_are_caught(ctx, tmp_path) -> None:
+    """Codjiflo round 6 (P1): file 12's rows stepped in from each end along
+    the 45° gussets, each reaching nearer the middle than the one before
+    into waste file 11 left: the 3/8 met about 9 of its 9.5 mm against the
+    plan's 3.81, and after each hop over the crossbar dropped 3.13 into
+    uncut waste. Those rows (83a7115f70's) fail the engagement check."""
+    p, fe = PLAN["parameters"], FEATURES["features"]
+    cb = fe["crossbar"]
+    r = next(job for job in ctx["jobs"] if job["ops"][0][0] == "crossbar_ends")["dia"] / 2
+    hpw, bar_half = p["preweld_height_mm"], cb["width_nominal"] / 2
+    rail_inner = fe["sockets"]["at"][2] - fe["rails"]["flange_width_nominal"] / 2
+    gusset_z0, tongue_end = rail_inner - cb["gusset_nominal"], rail_inner + cb["tongue_ref"]
+    shapes = [("box", -rail_inner, rail_inner, -bar_half, bar_half, hpw)]
+    for s in (1.0, -1.0):
+        shapes.append(("box", *sorted((s * rail_inner, s * tongue_end)), -bar_half, bar_half,
+                       p["underside_allowance_mm"] + fe["rails"]["pocket_nominal"]))
+        shapes += [RECIPE._poly([(s * gusset_z0, t * bar_half), (s * rail_inner, t * bar_half),
+                                 (s * rail_inner, t * (bar_half + cb["gusset_nominal"]))], hpw) for t in (1.0, -1.0)]
+    run = p["crossbar_blank_width_mm"] / 2 + r + RECIPE.APPROACH_MM
+    old: list[str] = []
+    for s in (1.0, -1.0):
+        rows = RECIPE._rows(gusset_z0 - r, p["crossbar_blank_length_mm"] / 2 + r - p["face_overhang_mm"], p["end_stepover_mm"],
+                            RECIPE._walls(shapes, r, 0))
+        old += RECIPE._drop_raster(shapes, -run, run, [s * x for x in reversed(rows)],
+                                   RECIPE._levels(hpw, -p["through_mm"], p["end_level_max_mm"]), r, hpw,
+                                   hpw + p["clamp_top_mm"] + RECIPE.CLEAR_MM, along="Y")
+    seeded = copy.deepcopy(ctx)
+    next(op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == "crossbar_ends")[:] = old
+    _post(seeded, tmp_path)
+    found = [f.detail for f in _findings(seeded, tmp_path, "fr-top-frame-12-crossbar-ends") if f.check == "engagement"]
+    assert any("radial > 3.810" in d for d in found), found[:3]
+    assert any("plunges" in d for d in found), found[:3]
+
+
 def test_setup_15s_studs_inside_the_rows_reach_are_caught(tmp_path) -> None:
     """Codjiflo round 5: the underside rows run .88 past the side rails
     onto the cut half's clamps; studs where the old pictures drew them

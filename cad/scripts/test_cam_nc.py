@@ -1061,6 +1061,18 @@ def test_fixtures_floor_catches_a_cutter_skimming_the_clamp(tmp_path):
         assert _fixture_hits(tmp_path, text) == set(), text
 
 
+def test_fixtures_report_an_overlap_once_and_see_the_quill_collar(tmp_path):
+    # Straight down into the clamp: the cutter and the holder are both in
+    # it; one finding, no clearance finding for the holder inside it.
+    assert _fixture_hits(tmp_path, "G0 Z50\nG0 X25 Y0\nG1 Z5 F100\nG1 Z50\n", clearance=1.0) == {("fixture", "cut: cutter")}
+    # A hole 20 off the clamp: the holder (10) clears it, a collar 25 round
+    # from 30 over the point comes down on it; 30 off, all clear.
+    tool = [{**_TOOL, "collar": [25.0, 30.0]}]
+    for x, found in ((0.0, {"cut: collar"}), (-10.0, set())):
+        program = _program(tmp_path, f"G0 Z50\nG0 X{x} Y0\nG1 Z-5 F100\nG1 Z50\n")
+        assert {f.detail.split(" into ")[0].split(" ", 1)[1] for f in _gcode.check_fixtures(program, tool, [_CLAMP])} == found, x
+
+
 def test_fixtures_vise_places_jaws_and_parallels(tmp_path):
     vise = {"jaw_width": 150.0, "jaw_height": 40.0, "across": 30.0, "parallel_height": 12.7,
             "parallel_length": 152.4, "parallel_thickness": 3.175}
@@ -1358,6 +1370,27 @@ def test_a_plunge_is_a_straight_drop_and_a_helix_is_not_one(tmp_path):
         "X5.000 Y0.000 -> X5.000 Y0.000 Z3.000: plunges 2.000 into stock at F300.0, over the plunge feed 100.0"
     ]
     assert _gcode.check_engagement(_program(tmp_path, drop.format(100)), **kwargs) == []
+
+
+def test_engagement_lets_a_level_open_wider_and_refuses_plunges_into_stock(tmp_path):
+    stock = ((0.0, 40.0), (0.0, 40.0), (0.0, 5.0))
+    # Rows along X at Z2: Y1 opens the level (4 of stock), Y4 steps 3, Y10
+    # steps 6; the steps between them run in the air off the stock's ends.
+    rows = "M3 S2000\nG0 X-5 Y1 Z8\nG1 Z2 F100\nG1 X45 F300\nG1 Y4\nG1 X-5\nG1 Y10\nG1 X45\nG0 Z8\n"
+    kwargs = {"stock": stock, "radius": 3.0, "max_radial": 3.5, "cell": 0.1, "rate": 6.0, "min_length": 20.0}
+
+    def flagged(text, **more):
+        return sorted({f.detail.split(" Y")[1].split(" ")[0] for f in _gcode.check_engagement(_program(tmp_path, text), **kwargs, **more)})
+
+    assert flagged(rows) == ["1.000", "10.000"]
+    assert flagged(rows, opening_radial=6.0) == ["10.000"]
+    # A drop 3 into the stock beside the rows: a plunge; the level's first
+    # descent, off the stock's end, is not.
+    drop = rows + "G0 X20 Y30\nG0 Z8\nG1 Z2 F100\nG0 Z8\n"
+    found = _gcode.check_engagement(_program(tmp_path, drop), **{**kwargs, "min_length": 0.0}, opening_radial=6.0, max_plunge=0.0)
+    assert [f.detail for f in found if "plunges" in f.detail] == [
+        "X20.000 Y30.000 -> X20.000 Y30.000 Z2.000: plunges 3.000 into stock, over 0.000 (ramp, helix or enter from the air)"
+    ]
 
 
 def test_a_shank_beside_a_wall_the_flutes_finished_must_stand_off_it(tmp_path):

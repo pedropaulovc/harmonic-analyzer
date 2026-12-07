@@ -223,6 +223,12 @@ C_CLAMP_THICK_MM = 19.05
 C_CLAMP_REACH_MM = 101.6
 # Least bearing at either half of a support a later run stands on.
 MIN_CONTACT_MM = 6.35
+# The engagement check's height-field cell (within a cell of the true
+# width, fast enough for every file). Each pass's radial width is averaged
+# over one cutter diameter of its travel (_gcode.engagements' rate): a
+# row's steady width; the moment a blind row's end meets the scallop the
+# row before left at the wall is shorter than that.
+ENGAGEMENT_CELL_MM = 0.25
 
 
 def _stack(p: dict[str, Any], s: dict[str, Any]) -> dict[str, Any]:
@@ -234,6 +240,14 @@ def _stack(p: dict[str, Any], s: dict[str, Any]) -> dict[str, Any]:
         reach = s["top"] - lowest + SAFE_MM
     return {"radius": s["dia"] / 2, "reach": _r(reach), "holder_radius": QUILL_RADIUS_MM,
             "shape": "ball" if s["shape"] == "ballend" else "flat"}
+
+
+def _jaw_parallels(setup: dict[str, Any]) -> str:
+    """The parallels a vise setup stands its work on at the jaws: the 6 in
+    pair wherever it uses it (Setup 3's 4 in pair sits under the bars'
+    joints, not at the jaws), else the 4 in."""
+    uses = setup.get("uses", ())
+    return "parallels-4" if "parallels-4" in uses and "parallels-6" not in uses else "parallels-6"
 
 
 # --- plan and shop -----------------------------------------------------------
@@ -737,6 +751,93 @@ def _drop_raster(
     return lines + [f"G0 Z{_f(clear)}"]
 
 
+def _edge_rows(
+    shapes: list[tuple],
+    run: float,
+    stations: list[float],
+    levels: list[float],
+    r: float,
+    top: float,
+    clear: float,
+    along: str = "Y",
+) -> list[str]:
+    """Rows along ``along`` from -``run`` to ``run`` (beside the stock on
+    either side), one per station in the order given, at each level, none
+    entering stock from above: a row the raised shapes leave free is cut
+    whole, zigzag, the step to the next made at its end in the air; a run of
+    rows a shape stands in is cut from one side, each row in from the free
+    edge to where the cutter meets the shape (or to the middle) and fed back
+    out along it, then the same rows from the other side, G0 over the top
+    and down in the air beside the stock between the two. No row hops a
+    shape or plunges into stock; each meets only the strip its station steps
+    into when no row of a side reaches nearer the middle than the row before
+    it on that side (the caller orders the stations so). Every move straight
+    down runs at the plunge feed, every other cut at the feed."""
+    axis = 0 if along == "X" else 1
+    u, v = ("X", "Y") if axis == 0 else ("Y", "X")
+    up = top + SAFE_MM
+    lines = [f"G0 Z{_f(clear)}"]
+    rate = [""]
+    at = [math.nan]
+
+    def cut(words: str, down: bool = False) -> None:
+        want = "plunge" if down else "feed"
+        lines.append(f"G1 {words}" + (f" F{{{want}}}" if rate[0] != want else ""))
+        rate[0] = want
+
+    def step(s: float) -> None:
+        """Along the free edge (in the air) to station ``s``."""
+        if _f(s) != _f(at[0]):
+            cut(f"{v}{_f(s)}")
+        at[0] = s
+
+    def free(s: float, level: float) -> bool:
+        return all(abs(pz - level) < 1e-9 for _pu, pz in _drop_row(shapes, -run, run, s, r, level, axis))
+
+    def reach(s: float, edge: float, level: float) -> float:
+        """Where a row in from ``edge`` at station ``s`` stops: the cutter's
+        last point at ``level`` before a shape lifts it, else the middle."""
+        nodes = _drop_row(shapes, edge, 0.0, s, r, level, axis)
+        if nodes[0][1] > level + 1e-9:
+            raise ValueError(f"a row at {v}{s:.3f} starts on a shape at its free edge")
+        stop = nodes[0][0]
+        for pu, pz in nodes[1:]:
+            if pz > level + 1e-9:
+                break
+            stop = pu
+        return stop
+
+    for level in levels:
+        side = -1.0
+        lines += [f"G0 {v}{_f(stations[0])} {u}{_f(side * run)}", f"G0 Z{_f(up)}"]
+        rate[0], at[0] = "", stations[0]
+        cut(f"Z{_f(level)}", down=True)
+        k = 0
+        while k < len(stations):
+            if free(stations[k], level):
+                step(stations[k])
+                cut(f"{u}{_f(-side * run)}")
+                side = -side
+                k += 1
+                continue
+            block = [stations[k]]
+            while k + len(block) < len(stations) and not free(stations[k + len(block)], level):
+                block.append(stations[k + len(block)])
+            for n, edge in enumerate((side * run, -side * run)):
+                if n:
+                    lines += [f"G0 Z{_f(up)}", f"G0 {v}{_f(block[0])} {u}{_f(edge)}"]
+                    at[0] = block[0]
+                    cut(f"Z{_f(level)}", down=True)
+                for b in block:
+                    step(b)
+                    cut(f"{u}{_f(reach(b, edge, level))}")
+                    cut(f"{u}{_f(edge)}")
+            side = -side
+            k += len(block)
+        lines.append(f"G0 Z{_f(up)}")
+    return lines + [f"G0 Z{_f(clear)}"]
+
+
 # --- frames --------------------------------------------------------------------
 #
 # Every program runs in its own setup's frame (the module docstring); the
@@ -890,13 +991,19 @@ def context(
 
     programs: dict[str, list[dict[str, Any]]] = {}
 
-    def section(program: str, key: str, cut: str, top: float, ops: list, stock, holes=None, keep=None, pecks=None) -> None:
+    def section(program: str, key: str, cut: str, top: float, ops: list, stock, holes=None, keep=None, pecks=None,
+                engage=None) -> None:
         """``keep``: the features the part keeps within this section's reach
         (``_gcode.check_keep_out`` shapes), each named, declared from the
         export apart from the shapes the rasters ride. ``pecks``: a pecked
-        drill's ``_gcode.check_pecks`` arguments."""
+        drill's ``_gcode.check_pecks`` arguments. ``engage``: for an end
+        mill whose ``stock`` (with these ``tops``, what earlier files took
+        off it) is the stock it meets, ``_gcode.check_engagement``'s further
+        arguments: every pass after a level's opening one meets at most the
+        plan's declared radial width for ``cut``."""
         programs.setdefault(program, []).append(
-            {**tool(key, cut), "label": cut, "top": top, "ops": ops, "stock": stock, "holes": holes, "keep": keep, "pecks": pecks}
+            {**tool(key, cut), "label": cut, "top": top, "ops": ops, "stock": stock, "holes": holes, "keep": keep, "pecks": pecks,
+             "engage": engage}
         )
 
     def face_rows(lo: float, hi: float, r: float, must=()) -> list[float]:
@@ -913,7 +1020,7 @@ def context(
     section(name, "em-half", "bars top", top, [[
         "bars_face", "face the rails and crossbar to the pre-weld height",
         _drop_raster([], -run_x, run_x, face_rows(-width_01, 0.0, r12), _levels(bar_h, hpw, face_level), r12, top, top + CLEAR_MM),
-    ]], ((-rail_len / 2, rail_len / 2), (-width_01, 0.0), (0.0, bar_h)))
+    ]], ((-rail_len / 2, rail_len / 2), (-width_01, 0.0), (0.0, bar_h)), engage={})
 
     # --- 02, 03: the rails on their sides, undersides meeting at Y = -hpw ---
     wall_b = -flange_pw  # rail B's flange underside (its top on the fixed jaw)
@@ -930,7 +1037,7 @@ def context(
     section(name, "em-half", "rails outer", rail_w, [[
         "rails_outer", "rebate both rails' outer sides",
         _drop_raster([root_a, root_b], -run_x, run_x, rows_r, levels_r, r12, rail_w, rail_w + CLEAR_MM),
-    ]], stock_rails)
+    ]], stock_rails, engage={})
     section(name, "ball", "rails outer root", rail_w, [[
         "rails_outer_root", "round the rebates' roots",
         _line_x(-run_b, run_b, wall_a + rb, floor_r, rail_w, rail_w + CLEAR_MM)
@@ -959,7 +1066,7 @@ def context(
     section(name, "em-half", "rails inner", rail_w, [[
         "rails_inner", "rebate both rails' inner sides, the land whole but for the tongue's slot",
         _drop_raster(inner_shapes, -run_x, run_x, rows_r, levels_r, r12, rail_w, rail_w + CLEAR_MM),
-    ]], stock_rails, keep=keep_03)
+    ]], stock_rails, keep=keep_03, engage={})
     # The end mill leaves its R.25 at the land's faces, full depth: the
     # ball takes it down in levels no deeper than its cut before each root.
     corner_levels_r = _levels(rail_w, floor_r + rb, _cut(plan, "rails inner root", "axial_doc_mm"))
@@ -982,10 +1089,11 @@ def context(
 
     cope_reach(col_x - rail_len / 2)
     name = "fr-top-frame-04-rail-cope"
+    # The 3/8 stands 6 diameters out: nowhere does it drop into stock.
     section(name, "em-3-8", "rail cope", hpw, [[
         "rail_cope", "cope the rail's end to the boss",
         _cope((col_x, -rail_w / 2), cope_radii, _levels(hpw, -through, p["cope_level_max_mm"]), hpw, hpw + CLEAR_MM),
-    ]], ((-rail_len / 2, rail_len / 2), (-rail_w, 0.0), (0.0, hpw)))
+    ]], ((-rail_len / 2, rail_len / 2), (-rail_w, 0.0), (0.0, hpw)), engage={"max_plunge": 0.0})
 
     # --- 05: the side rails upright, the east rail's inner face on the fixed jaw ---
     name = "fr-top-frame-05-side-rails-top"
@@ -997,7 +1105,7 @@ def context(
         "side_face", "face both side rails to their pre-weld heights",
         _drop_raster([east_box], -run_s, run_s, face_rows(-width_05, 0.0, r12, _walls([east_box], r12, 1)),
                      _levels(bar_h, hpw, face_level), r12, bar_h, bar_h + CLEAR_MM),
-    ]], stock_05)
+    ]], stock_05, engage={})
 
     # --- 06: both on their sides, inner faces up. West top on the fixed jaw,
     # the east's hub layer against the west's underside. X model Z. ---
@@ -1025,7 +1133,7 @@ def context(
         -run_s, run_s, west_rows, _levels(west_blank_w, floor_we, rebate_level), r12, east_blank_w, east_blank_w + CLEAR_MM)
     keep_06 = {"boxes": [{"name": "the hub rib", "x": rib, "y": (east_top_y, -hpw), "z_top": _r(east_face)}]}
     section(name, "em-half", "side rails inner", east_blank_w, [
-        ["side_inner", "face the east rail's inner side, rebate both inner sides", inner_lines]], stock_06, keep=keep_06)
+        ["side_inner", "face the east rail's inner side, rebate both inner sides", inner_lines]], stock_06, keep=keep_06, engage={})
     run_bs = side_len / 2 + rb + APPROACH_MM
     side_root = _line_x(-run_bs, run_bs, west_wall - rb, floor_we, east_face, east_face + CLEAR_MM)
     # The rib's faces keep the end mill's R.25, full depth (as file 03's land).
@@ -1049,7 +1157,7 @@ def context(
             cope_lines += _cope((cx, cy), cope_radii, cope_levels, east_pw, east_pw + CLEAR_MM)
     name = "fr-top-frame-07-side-rails-copes"
     section(name, "em-3-8", "side rails copes", east_pw, [["side_copes", "cope both side rails' ends", cope_lines]],
-            ((-side_len / 2, side_len / 2), (-east_face - west_blank_w, 0.0), (0.0, east_pw)))
+            ((-side_len / 2, side_len / 2), (-east_face - west_blank_w, 0.0), (0.0, east_pw)), engage={"max_plunge": 0.0})
 
     # --- 08: the east rail alone, underside up, its inner face on the fixed
     # jaw: the hub layer down to the rail's underside, round the barrel and
@@ -1104,7 +1212,7 @@ def context(
         {"name": "the set-screw boss", "x": band, "y": (east_top_y, east_under_y), "z_top": _r(boss_face)},
     ]}
     section(name, "em-half", "side rails outer", east_face, [[
-        "side_outer", "face both outer sides, the set-screw boss proud; rebate both", outer_lines]], stock_09, keep=keep_09)
+        "side_outer", "face both outer sides, the set-screw boss proud; rebate both", outer_lines]], stock_09, keep=keep_09, engage={})
     out_root = _line_x(-run_bs, run_bs, west_wall - rb, floor_out, east_face, east_face + CLEAR_MM)
     for stop, side in ((rib9[0], -1.0), (rib9[1], 1.0)):
         out_root += _corner(stop, side, east_wall + rb, _levels(rail_face, floor_out + rb, _cut(plan, "side rails outer root", "axial_doc_mm")),
@@ -1176,8 +1284,6 @@ def context(
     web_z = cb_blank_w / 2 + crossbar_web_half
     cb_wall = -flange_pw
     cb_stations = _stations(-(pocket_end_z - r12), pocket_end_z - r12, face_step)
-    if gusset_z0 - r38 - r38 > pocket_end_z:
-        raise ValueError("file 12's end rows stop short of file 11's side waste: a band of it is left")
 
     cb_lines = _drop_raster([], r12 + APPROACH_MM, -hpw - r12 - APPROACH_MM, cb_stations,
                             _levels(cb_blank_w, side_z, p["side_level_max_mm"]), r12, cb_blank_w, cb_blank_w + CLEAR_MM, along="Y")
@@ -1216,19 +1322,35 @@ def context(
                                      (s * rail_inner_z, t * (bar_half + gusset))], hpw))
     end_run = cb_blank_w / 2 + r38 + APPROACH_MM
     end_lines: list[str] = []
-    # The rows start at the end and work in, each a stepover of new waste
-    # (file 11 leaves the side waste beyond the pocket's ends). The step
+    # File 11 leaves the side waste beyond the pocket's ends. Each end's
+    # rows enter only from the free sides (no row hops the crossbar or
+    # plunges into waste) and each meets one stepover of new waste: from
+    # the end in to the row tangent to the gussets' and the crossbar's end
+    # faces (beyond them nothing reaches nearer the middle than the row
+    # before), then from the pocket's end out along the gussets, where each
+    # row stops farther out than the one before (a gusset widens outward).
+    # The first of those meets one stepover past file 11's cut. The step
     # clamps stand on CB's middle, up to clamp_top_mm over its top: the
     # file's moves from one end to the other cross them above that.
     clamp_clear = hpw + p["clamp_top_mm"] + CLEAR_MM
+    end_step = p["end_stepover_mm"]
+    if not 0.0 < end_step <= _cut(plan, "crossbar ends", "radial_woc_mm") < 2 * r38:
+        raise ValueError("file 12's stepover is not within the declared width, inside the end mill's diameter")
+    split = rail_inner_z + r38
+    walls = _walls(end_shapes, r38, 0)
+    inward = _rows(split, cb_len / 2 + r38 - ovh, end_step, walls)[::-1]
+    outward = [x for x in _rows(pocket_end_z + end_step - r38, split, end_step, walls) if x < split - 1e-6]
     for s in (1.0, -1.0):
-        lo, hi = gusset_z0 - r38, cb_len / 2 + r38 - ovh
-        rows = _rows(lo, hi, p["end_stepover_mm"], _walls(end_shapes, r38, 0))
-        end_lines += _drop_raster(end_shapes, -end_run, end_run, [s * x for x in reversed(rows)],
-                                  _levels(hpw, -through, p["end_level_max_mm"]), r38, hpw, clamp_clear, along="Y")
+        end_lines += _edge_rows(end_shapes, end_run, [s * x for x in inward + outward],
+                                _levels(hpw, -through, p["end_level_max_mm"]), r38, hpw, clamp_clear)
     name = "fr-top-frame-12-crossbar-ends"
+    # What the rows really meet (file 11 took the side waste off between the
+    # pocket's ends, through): one stepover after each level's first row,
+    # and no descent into waste, the 3/8 standing 6 diameters out.
+    gone_11 = [{"x": (_r(-pocket_end_z), _r(pocket_end_z)), "y": tuple(sorted((_r(t * bar_half), _r(t * cb_blank_w / 2)))),
+                "z_top": _r(-through)} for t in (1.0, -1.0)]
     section(name, "em-3-8", "crossbar ends", hpw, [["crossbar_ends", "both ends round the gussets and the tongues", end_lines]],
-            ((-cb_len / 2, cb_len / 2), (-cb_blank_w / 2, cb_blank_w / 2), (0.0, hpw)), keep={
+            ((-cb_len / 2, cb_len / 2), (-cb_blank_w / 2, cb_blank_w / 2), (0.0, hpw)), engage={"tops": gone_11, "max_plunge": 0.0}, keep={
                 "boxes": [{"name": "the crossbar", "x": (-rail_inner_z, rail_inner_z), "y": (-bar_half, bar_half), "z_top": _r(hpw)}]
                 + [{"name": "a tongue", "x": tuple(sorted((s * rail_inner_z, s * tongue_end_z))), "y": (-bar_half, bar_half),
                     "z_top": _r(flange_under)} for s in (1.0, -1.0)],
@@ -1523,7 +1645,7 @@ def context(
             "jaw_height": vise_rec["jaw_height_mm"],
             "across": _resolve(plan, hold["across_jaws_mm"], "vise_hold"),
             "parallel_height": _resolve(plan, hold["parallel_height_mm"], "vise_hold"),
-            "parallel_length": PARALLEL_LENGTH_MM["parallels-4" if "parallels-4" in setup.get("uses", ()) else "parallels-6"],
+            "parallel_length": PARALLEL_LENGTH_MM[_jaw_parallels(setup)],
             "parallel_thickness": PARALLEL_THICKNESS_MM,
             "x_centre": _r(x_centre),
         }, "solids": []}
@@ -1535,10 +1657,13 @@ def context(
         return {"name": name, "x": tuple(sorted(map(_r, xs))), "y": tuple(sorted(map(_r, ys))),
                 "z": tuple(None if v is None else _r(v) for v in z)}
 
-    def clamp_box(xs, ys, seat: float) -> dict[str, Any]:
-        """A step clamp whose stud the plan places nowhere in particular: its
-        whole reach, toe to heel, as tall as its stud and nut."""
-        return box("a step clamp", xs, ys, (seat, seat + p["clamp_top_mm"]))
+    def clamp_box(along: int, at: float, span, seat: float) -> dict[str, Any]:
+        """A step clamp whose stud the plan places nowhere in particular
+        along it: its whole reach ``span`` (toe to heel, along coordinate
+        ``along``: 0 X, 1 Y), at ``at`` across as wide as its flange nut (the
+        widest part of it), as tall as its stud and nut."""
+        width = (at - STUD_NUT_RADIUS_MM, at + STUD_NUT_RADIUS_MM)
+        return box("a step clamp", *((span, width) if along == 0 else (width, span)), (seat, seat + p["clamp_top_mm"]))
 
     def step_clamp(along: int, toe: float, edge: float, out: float, at: float, seat: float) -> list[dict[str, Any]]:
         """A step clamp whose toe bites ``TOE_ON_MM`` inside a part's edge
@@ -1567,8 +1692,7 @@ def context(
           for s in (1.0, -1.0)),
         # Each toe on CB's flange over a block, its stud past the block's
         # side in a T-slot on either side (the plan names no side).
-        *(clamp_box((s * p["cb_clamp_x_mm"] - STRAP_WIDTH_MM / 2, s * p["cb_clamp_x_mm"] + STRAP_WIDTH_MM / 2),
-                    (-1.5 * IN - 2 * STUD_NUT_RADIUS_MM, 1.5 * IN + 2 * STUD_NUT_RADIUS_MM), hpw)
+        *(clamp_box(1, s * p["cb_clamp_x_mm"], (-1.5 * IN - 2 * STUD_NUT_RADIUS_MM, 1.5 * IN + 2 * STUD_NUT_RADIUS_MM), hpw)
           for s in (1.0, -1.0)),
     ]}
 
@@ -1613,20 +1737,19 @@ def context(
                 # one on the crossbar's top over its jack or block.
                 face = z_of(top_y + (at if rough else fa))
                 for x in (FRAME_BLOCK_X_MM, -FRAME_BLOCK_X_MM):
-                    solids.append(clamp_box((x - STRAP_WIDTH_MM / 2, x + STRAP_WIDTH_MM / 2),
-                                            (-s * (col_z - rail_w / 2), -s * (rail_edge + p["frame_clamp_stud_out_mm"] + STEP_HEEL_MM)),
+                    solids.append(clamp_box(1, x, (-s * (col_z - rail_w / 2), -s * (rail_edge + p["frame_clamp_stud_out_mm"] + STEP_HEEL_MM)),
                                             face))
                 cb = -s * CB_SUPPORT_MM
-                solids.append(clamp_box((bar_x - bar_half - STEP_HEEL_MM, bar_x + bar_half + STEP_HEEL_MM),
-                                        (cb - STRAP_WIDTH_MM / 2, cb + STRAP_WIDTH_MM / 2), face))
+                solids.append(clamp_box(0, cb, (bar_x - bar_half - STEP_HEEL_MM, bar_x + bar_half + STEP_HEEL_MM), face))
             fixtures[program] = {"solids": solids}
 
     # 21-24: the frame on edge against the uprights, each up boss under a
     # C-clamp lying flat on its axis (Setup 19; diagrams/cross.svg). Z0 the
-    # up sockets' axis, Y0 the frame's mid-plane, the boss tops at +Y.
+    # up sockets' axis, Y0 the frame's mid-plane (between its top and its
+    # underside, the holding text's Y0), the boss tops at +Y.
     crest_z = boss_r
     table_z = crest_z - p["frame_on_edge_mm"]
-    face_y = boss_top_y - (boss_top_y + boss_bottom_y) / 2  # the boss tops, from the mid-plane
+    face_y = boss_top_y - (top_y + under_y) / 2  # the boss tops, from the frame's mid-plane
     upright_y = (face_y, face_y + 2 * IN)
     for number, where in zip((21, 23), pair):
         solids = [table(table_z)]
@@ -1642,7 +1765,7 @@ def context(
             solids += [
                 box("a C-clamp's screw", (pad_x - IN / 2, pad_x + IN / 2), (boss_low - C_CLAMP_REACH_MM, boss_low), cz),
                 box("a C-clamp's frame", (sx * (col_x + boss_r), sx * (col_x + boss_r + IN)), (boss_low - C_CLAMP_REACH_MM, back), cz),
-                box("a C-clamp's frame", (pad_x - IN / 2, sx * (col_x + boss_r + IN)), (upright_y[1], back), cz),
+                box("a C-clamp's frame", (pad_x - sx * IN / 2, sx * (col_x + boss_r + IN)), (upright_y[1], back), cz),
             ]
         for program in (f"fr-top-frame-{number}-cbores-{where}", f"fr-top-frame-{number + 1}-cross-{where}"):
             fixtures[program] = {"solids": solids}
@@ -1659,7 +1782,7 @@ def context(
     def parallel(later: str, name: str, ys: tuple[float, float], top: float, plane: float) -> dict[str, Any]:
         """The ``later`` program's parallel ``name`` at ``ys`` (this file's
         frame) on the face at ``top``, taken at ``plane``."""
-        length = PARALLEL_LENGTH_MM["parallels-4" if "parallels-4" in setup_of[later].get("uses", ()) else "parallels-6"]
+        length = PARALLEL_LENGTH_MM[_jaw_parallels(setup_of[later])]
         return {"name": name, "x": (_r(-length / 2), _r(length / 2)), "y": tuple(sorted((_r(ys[0]), _r(ys[1])))),
                 "top": _r(top), "plane": _r(plane), "along": 0, "min_contact_mm": MIN_CONTACT_MM}
 
@@ -1753,6 +1876,12 @@ def context(
                 checks.append(["keep_out", {"radius": s["dia"] / 2, **s["keep"]}])
             if s["pecks"]:
                 checks.append(["pecks", s["pecks"]])
+            if s["engage"] is not None:
+                checks.append(["engagement", {
+                    "stock": s["stock"], "radius": s["dia"] / 2, "max_radial": _cut(plan, s["label"], "radial_woc_mm"),
+                    "opening_radial": s["dia"], "plunge_feed": s["plunge"], "cell": ENGAGEMENT_CELL_MM, "rate": s["dia"],
+                    **s["engage"],
+                }])
             expect += [[f"{program}@{k}", check, kwargs] for check, kwargs in checks]
             jobs.append({**{key: s[key] for key in ("tool", "rpm", "feed", "plunge", "dia", "shape", "label", "stock", "ops")},
                          **{key: s[key] for key in ("flutes", "tip_angle") if key in s}})

@@ -1839,6 +1839,8 @@ def check_engagement(
     tops: Sequence[dict] = (),
     rate: float = _RATE_MM,
     plunge_feed: float | None = None,
+    opening_radial: float | None = None,
+    max_plunge: float | None = None,
 ) -> list[Finding]:
     """The passes a plan declares a radial width for meet no more stock than
     that: the program cuts the box ``stock`` (:func:`engagements`, with its
@@ -1853,6 +1855,14 @@ def check_engagement(
     start, is a ramp) that meets stock runs at most that feed: a
     plunge that enters stock some earlier cut was to clear first is met
     at the side-cutting feed otherwise;
+    with ``opening_radial``, a level's opening pass (the first feed move at
+    its Z to meet stock, both ends at that Z: a pocket's first slot, a
+    face's first row, whose overhang the holding bounds) may meet up to that
+    instead of ``max_radial``, every later pass at that Z at most
+    ``max_radial``: a row that meets more than the declared width after the
+    level is open met stock an earlier row left; with ``max_plunge``, no
+    selected plunge meets more than that depth of stock (0: every descent
+    into stock is a ramp or a helix, or enters from the air beside it);
     with ``cut`` (``"conventional"``/``"climb"``, declared as on
     :func:`check_side_passes`) every one that meets stock meets it the
     declared way: on the cutter's left for conventional under M3, on its
@@ -1871,15 +1881,27 @@ def check_engagement(
             and m.length >= min_length
         )
 
-    chosen = [e for e in engagements(program, stock, radius, cell, tops, rate) if selected(e.move)]
+    found = engagements(program, stock, radius, cell, tops, rate)
+    opening: set[int] = set()
+    if opening_radial is not None:
+        open_at: set[int] = set()
+        for e in found:
+            m = e.move
+            if e.axial > 0.0 and m.centre is None and _close(m.start[2], m.end[2]):
+                level = round(m.end[2] / _TOL_MM)
+                if level not in open_at:
+                    open_at.add(level)
+                    opening.add(e.index)
+    chosen = [e for e in found if selected(e.move)]
     if not chosen:
         return [Finding(program.name, "engagement", f"no feed move at Z {z} in {window} at least {min_length} long")]
     findings = []
     for e in chosen:
         m = e.move
         where = f"X{m.start[0]:.3f} Y{m.start[1]:.3f} -> X{m.end[0]:.3f} Y{m.end[1]:.3f} Z{m.end[2]:.3f}"
-        if max_radial is not None and e.radial > max_radial + cell:
-            findings.append(Finding(program.name, "engagement", f"{where} meets {e.radial:.3f} radial > {max_radial:.3f}"))
+        limit = opening_radial if e.index in opening else max_radial
+        if limit is not None and e.radial > limit + cell:
+            findings.append(Finding(program.name, "engagement", f"{where} meets {e.radial:.3f} radial > {limit:.3f}"))
         if max_axial is not None and e.axial > max_axial + cell:
             findings.append(Finding(program.name, "engagement", f"{where} meets {e.axial:.3f} deep > {max_axial:.3f}"))
         plunging = (
@@ -1889,6 +1911,11 @@ def check_engagement(
             findings.append(Finding(
                 program.name, "engagement",
                 f"{where}: plunges {e.axial:.3f} into stock at F{m.feed:.1f}, over the plunge feed {plunge_feed:.1f}",
+            ))
+        if max_plunge is not None and plunging and e.axial > max_plunge + cell:
+            findings.append(Finding(
+                program.name, "engagement",
+                f"{where}: plunges {e.axial:.3f} into stock, over {max_plunge:.3f} (ramp, helix or enter from the air)",
             ))
         if cut is None or not e.side:
             continue
@@ -1952,7 +1979,10 @@ def check_shank(
 # a convex polygon's ``points``. The tool is an upright stack over the
 # programmed point (an end mill's end, a drill's point): the cutter
 # (``radius``) up to ``reach`` above it, then the holder (``holder_radius``:
-# the collet, chuck or quill round it) above that, with no top.
+# the collet, chuck or spindle nose round it) above that, and with a
+# ``collar`` (its radius and its underside's height over the programmed
+# point: the quill's collar round the spindle) that above its underside,
+# each with no top.
 
 # The fixture check samples each move at most this far apart along XY.
 _FIXTURE_STEP_MM = 0.5
@@ -2039,14 +2069,16 @@ def check_fixtures(
 ) -> list[Finding]:
     """No move of the file, rapid or feed, brings its tool into the setup's
     workholding: each tool section ``k`` (:meth:`Program.tool_sections`) runs
-    ``tools[k]`` ({``radius``, ``reach``, ``holder_radius``}: the stack
+    ``tools[k]`` ({``radius``, ``reach``, ``holder_radius``, and optionally
+    ``collar``}: the stack
     above) past every one of ``solids`` (the module's workholding solids;
-    with ``vise``, :func:`vise_solids` of it too). The cutter or the holder
-    overlapping a solid is a ``fixture`` finding (the solid, the part of the
-    tool, rapid or cut, and where): a row run past the part onto a clamp, a
-    rapid under a clamp's top across it, a through cut into a block. One
-    passing a solid with less than ``clearance`` between them, over it or
-    beside it, is a ``fixture_clearance`` finding."""
+    with ``vise``, :func:`vise_solids` of it too). Any part of the tool
+    overlapping a solid is a ``fixture`` finding (the solid, the lowest part
+    of the tool in it, rapid or cut, and where): a row run past the part onto
+    a clamp, a rapid under a clamp's top across it, a through cut into a
+    block. A part passing a solid it does not overlap with less than
+    ``clearance`` between them, over it or beside it, is a
+    ``fixture_clearance`` finding."""
     import numpy as np
 
     sections = program.tool_sections()
@@ -2066,14 +2098,19 @@ def check_fixtures(
             hi = math.inf if hi is None else hi
             d = _footprint_distance(solid, x, y)
             # Each part's air to the solid: across (XY) and along Z.
-            parts = (
+            parts = [
                 ("cutter", d - r, np.maximum(low - hi, lo - high - reach)),
                 ("holder", d - holder, low + reach - hi),
-            )
+            ]
+            if "collar" in tool:
+                collar_radius, collar_over = tool["collar"]
+                parts.append(("collar", d - collar_radius, low + collar_over - hi))
+            # A point in the solid is reported once, by the lowest part in it.
+            reported = np.zeros(np.shape(x), dtype=bool)
             for part, across, along in parts:
-                hit = (across < -_TOL_MM) & (along < -_TOL_MM)
-                if part == "holder":
-                    hit &= ~((d - r < -_TOL_MM) & (np.maximum(low - hi, lo - high - reach) < -_TOL_MM))
+                overlap = (across < -_TOL_MM) & (along < -_TOL_MM)
+                hit = overlap & ~reported
+                reported |= overlap
                 for kind, which in (("rapid", hit & rapid), ("cut", hit & ~rapid)):
                     for k in np.nonzero(which)[0]:
                         hits.setdefault((solid["name"], f"{kind}: {part}"), []).append(
@@ -2082,7 +2119,7 @@ def check_fixtures(
                 if clearance <= 0.0:
                     continue
                 gap = np.hypot(np.maximum(across, 0.0), np.maximum(along, 0.0))
-                short = ~hit & (gap < clearance - _TOL_MM)
+                short = ~overlap & (gap < clearance - _TOL_MM)
                 if short.any():
                     k = int(np.argmin(np.where(short, gap, math.inf)))
                     key = (solid["name"], part)

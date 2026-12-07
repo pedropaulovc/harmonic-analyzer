@@ -1073,7 +1073,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "CB top up on two 1-2-3 blocks lying flat end to end under its middle (1 in up, 2 × 3 on the table, each 2 in along CB from the middle, the 3 in across it), under the web; two step clamps (LMS 1268 kit: 3/8-16 studs in the T-slots beside the blocks, step blocks under their heels), their toes on CB's top over the blocks, {{process.cb_clamp_x_mm:in.2dot}} either side of the middle; each stud the shortest that takes its nut full, standing no more than {{process.clamp_top_mm:in.2f}} above CB's top (the file crosses from one end to the other .50 above that). Under each end, one of the two small screw jacks (HHIP 3901-0076, .91 to 1.18 in: CB's underside is 1.00 up), its middle on CB's centre line {{process.cb_jack_from_end_mm:in.2f}} in from the end (under the bar's full body, clear of the through cut round the tongue), run up snug to CB before clamping."
 datum = "fr-top-frame-12. `G54` X0 midway between CB's ends; Y0 midway between its sides; Z0 the blocks' top."
-diagram = { file = "diagrams/p12.svg", alt = "File 12, to scale: from above, CB on its blocks, the two step clamps on the web, a screw jack under each end; at each end, the 3/8 in end mill's drop-cutter rows shaping the gussets and the tongue, through to below the blocks' top." }
+diagram = { file = "diagrams/p12.svg", alt = "File 12, to scale: from above, CB on its blocks, the two step clamps on the web, a screw jack under each end; at each end, the 3/8 in end mill's rows in from CB's sides shaping the gussets and the tongue, through to below the blocks' top." }
 envelope = { x_span_mm = ["{{process.crossbar_blank_length_mm}}", 9.525, 5.08], y_span_mm = ["{{process.crossbar_blank_width_mm}}", 9.525], work_top_mm = ["{{process.block_height_mm}}", "{{process.preweld_height_mm}}", "{{process.clamp_top_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [-104.775, 104.775], clamp_mm = [-25.4, 25.4], section_mm = { y = 25.146, z = 39.6875 } }
@@ -1088,7 +1088,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-12-crossbar-ends (`M6 T3`, the 3/8 in end mill {{process.em_projection_mm:in.2f}} out; set 2800): at both ends, the side waste file 11 left beyond the pocket's ends, the gussets and the tongue in drop-cutter rows from the end in, levels of .125, through."
+instruction = "Run fr-top-frame-12-crossbar-ends (`M6 T3`, the 3/8 in end mill {{process.em_projection_mm:in.2f}} out; set 2800): at both ends, the side waste file 11 left beyond the pocket's ends, the gussets and the tongue in rows of .150 at most, from the end in to the gussets' ends, then from the pocket's end out along the gussets; every row enters from CB's side, none drops into the waste; levels of .125, through."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "crossbar ends", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 3.81, traverse_mm = [-104.775, 104.775] },
