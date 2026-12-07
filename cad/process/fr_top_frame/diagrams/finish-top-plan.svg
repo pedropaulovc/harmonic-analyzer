@@ -38,11 +38,15 @@
   <line class="leader" x1="600.0" y1="440.0" x2="507.0" y2="336.4"/>
   <circle class="leader-dot" cx="507.0" cy="336.4" r="2.0"/>
   <text class="label" x="600.0" y="452.0">1/2 in end mill, finishing the rear half</text>
-  <line class="leader" x1="40.0" y1="50.0" x2="305.2" y2="135.0"/>
-  <circle class="leader-dot" cx="305.2" cy="135.0" r="2.0"/>
+  <line class="leader" x1="40.0" y1="50.0" x2="295.4" y2="125.0"/>
+  <circle class="leader-dot" cx="295.4" cy="125.0" r="2.0"/>
   <text class="label" x="40.0" y="46.0">1-2-3 blocks on end under the rails</text>
   <line class="leader" x1="300.0" y1="50.0" x2="305.2" y2="97.0"/>
   <circle class="leader-dot" cx="305.2" cy="97.0" r="2.0"/>
+  <line class="leader" x1="420.0" y1="50.0" x2="435.8" y2="161.0"/>
+  <circle class="leader-dot" cx="435.8" cy="161.0" r="2.0"/>
+  <line class="leader" x1="520.0" y1="50.0" x2="594.8" y2="97.0"/>
+  <circle class="leader-dot" cx="594.8" cy="97.0" r="2.0"/>
   <text class="label" x="300.0" y="46.0">step clamps (three) on the half not cut</text>
   <line class="leader" x1="738.0" y1="330.0" x2="637.1" y2="336.4"/>
   <circle class="leader-dot" cx="637.1" cy="336.4" r="2.0"/>
@@ -50,8 +54,8 @@
   <line class="leader" x1="738.0" y1="280.0" x2="435.8" y2="315.6"/>
   <circle class="leader-dot" cx="435.8" cy="315.6" r="2.0"/>
   <text class="label" x="741.0" y="276.0">E hole (pick-up)</text>
-  <line class="leader" x1="738.0" y1="130.0" x2="435.8" y2="167.3"/>
-  <circle class="leader-dot" cx="435.8" cy="167.3" r="2.0"/>
+  <line class="leader" x1="738.0" y1="130.0" x2="457.4" y2="177.2"/>
+  <circle class="leader-dot" cx="457.4" cy="177.2" r="2.0"/>
   <text class="label" x="741.0" y="126.0">jack and block<tspan x="741.0" y="141.0">under the crossbar</tspan></text>
   <text class="label" x="159.0" y="127.6" text-anchor="end">R1 FRONT</text>
   <text class="label" x="159.0" y="340.4" text-anchor="end">R2 REAR</text>

@@ -586,6 +586,43 @@ def test_every_vise_picture_draws_its_own_setups_parallels() -> None:
     assert wrong == {}
 
 
+def _leaders_on_clamps(root: ET.Element) -> list[str]:
+    """The labels whose leader ends on a clamp drawn over whatever is under
+    it, without naming a clamp: the dot lands on the clamp, not the thing."""
+    names = re.compile(r"clamp|jaw|magnet|vise|stud", re.I)
+    shapes = [e for e in root.iter() if e.tag in (f"{_SVG}rect", f"{_SVG}circle")
+              and e.get("class") not in (None, "paper", "leader-dot")]
+
+    def under(e: ET.Element, x: float, y: float) -> bool:
+        if e.tag == f"{_SVG}circle":
+            return math.hypot(x - float(e.get("cx")), y - float(e.get("cy"))) <= float(e.get("r"))
+        rx, ry, w, h = (float(e.get(k)) for k in ("x", "y", "width", "height"))
+        return rx <= x <= rx + w and ry <= y <= ry + h
+
+    off = []
+    kids = list(root)
+    for k, dot in enumerate(kids):
+        if dot.get("class") != "leader-dot":
+            continue
+        x, y = float(dot.get("cx")), float(dot.get("cy"))
+        label = "".join(next(e for e in kids[k + 1:] if e.tag == f"{_SVG}text").itertext())
+        top = [e for e in shapes if under(e, x, y)]
+        if top and top[-1].get("class") == "clamp" and not names.search(label):
+            off.append(label)
+    return off
+
+
+def test_every_leader_lands_on_what_it_names_not_a_clamp() -> None:
+    """Every picture in the plan: a leader whose dot lands on a clamp names
+    the clamp. Traveler round 31: Setups 16 and 18's 'jack and block under
+    the crossbar' and their '1-2-3 blocks' ended on the step clamps drawn
+    over them."""
+    pictures = sorted((_process_plans.plan_path(STEM).parent / "diagrams").glob("*.svg"))
+    assert len(pictures) >= 30, pictures
+    off = {f.name: labels for f in pictures if (labels := _leaders_on_clamps(ET.parse(f).getroot()))}
+    assert off == {}
+
+
 def _engagements(ctx: dict) -> dict[str, float]:
     """Each program in which the ball follows the 1/2 in end mill, run in
     order over a height map of its stock (.5 mm cells): for each ball

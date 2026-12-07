@@ -13,8 +13,8 @@
   <line class="leader" x1="500.0" y1="60.0" x2="519.0" y2="200.4"/>
   <circle class="leader-dot" cx="519.0" cy="200.4" r="2.0"/>
   <text class="label" x="500.0" y="56.0">T-handle tap wrench (schematic)</text>
-  <line class="leader" x1="531.0" y1="300.0" x2="450.0" y2="284.9"/>
-  <circle class="leader-dot" cx="450.0" cy="284.9" r="2.0"/>
+  <line class="leader" x1="531.0" y1="300.0" x2="450.0" y2="275.4"/>
+  <circle class="leader-dot" cx="450.0" cy="275.4" r="2.0"/>
   <text class="label" x="534.0" y="312.0">1/4-20 tap, through the wall</text>
   <line class="leader" x1="40.0" y1="60.0" x2="310.4" y2="240.0"/>
   <circle class="leader-dot" cx="310.4" cy="240.0" r="2.0"/>
