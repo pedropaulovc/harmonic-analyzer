@@ -55,9 +55,22 @@ spindle_nose_od_in = 1.7360
 spindle_wrench_flat_shoulder_below_quill_ring_in = 0.5510
 quill_collar_od_in = 4.2415
 spindle_below_head_housing_in = 1.9995
+# The white quill clamp collar's underside (beam end on it) to the spindle
+# nose's bottom face (the caliper's slider step face on it): 1.0005 in
+# (25.413 mm), the display read upright, the beam scale agreeing (slider at
+# the 1 in mark). Owner photo 2026-11-26 (20261126_055211934), pointed out
+# by the owner 2026-12-07, "this is the height you are looking for".
+quill_collar_underside_over_nose_in = 1.0005
+# Maker figure, not measured: spindle centreline to the column's pleated
+# cover, PM-30MV manual (macclab PM-30MV-v3-2020-10.pdf p. 6, "Spindle
+# centerline to column 7-1/2 in. to pleated cover, 8-5/8 in. with cover
+# absent", read 2026-12-07).
+column_cover_behind_spindle_in = 7.5
 cite = [
   "Owner (Pedro) 2026-11-24, \"check D:\\HarmonicAnalyzer videos for actual speeds; 28.45\"; videos DJI_20261122173617_0018_D (v5) and DJI_20261122181554_0019_D (v6), https://github.com/pedropaulovc/harmonic-analyzer/issues/3439#issuecomment-7120803633 ; cad/process/dechatter/*-results.json",
   "Owner (Pedro) 2026-11-26 caliper photos research/shop-evidence/2026-11-26/pm30mv-spindle-nose-od.jpg (1.7360 in OD), research/shop-evidence/2026-11-26/pm30mv-spindle-below-collar.jpg (0.5510 in step-face reading from recessed bearing-retainer ring to top shoulder of spindle wrench flat; step-face usage confirmed by owner 2026-11-26), research/shop-evidence/2026-11-26/pm30mv-quill-collar-od.jpg (4.2415 in OD), and research/shop-evidence/2026-11-26/pm30mv-spindle-below-head.jpg (1.9995 in step-face reading from head housing underside to spindle nose bottom face)",
+  "Owner (Pedro) caliper photo 2026-11-26 20261126_055211934, research/shop-evidence/2026-11-26/pm30mv-collar-underside-to-nose.jpg, pointed out 2026-12-07 (relayed by Main): \"this is the height you are looking for\"; 1.0005 in, collar underside to spindle nose face (quill_collar_underside_over_nose_in)",
+  "Precision Matthews PM-30MV manual v3 2020-10 p. 6 (macclab copy), read 2026-12-07: spindle centerline to column 7-1/2 in. to pleated cover (column_cover_behind_spindle_in)",
 ]
 note = "Ownership, discrete spindle-speed stops (#3439), and measured spindle-nose / quill-collar clearance envelope (2026-11-26); capacity and travel stay in cad/process/shop/common.toml, same key. Explicit on_hand preserves the pre-split ASSEMBLY.md OWNED, which read a shop.toml record with no present key as owned."
 

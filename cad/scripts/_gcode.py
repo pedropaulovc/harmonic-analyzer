@@ -943,6 +943,25 @@ def check_air_feed(program: Program, z_top: float, max_mm: float = AIR_FEED_MAX_
     ]
 
 
+def check_column(program: Program, solids: list[dict], reach: float, floor: float) -> list[Finding]:
+    """Everything standing on the table (``solids``: the table itself, the
+    fixtures, clamps and part, each a ``y`` span or a ``centre``/``radius``
+    in program coordinates) stays ``floor`` short of the column at every Y
+    the program takes the spindle to. The column face (or what stands proud
+    of it) is ``reach`` behind the spindle's axis; all of them ride the
+    table, so at program Y a solid whose rear-most point is R comes within
+    Y + reach - R of it, and only the rear-most solid at the front-most Y
+    decides. A piece overhanging the table's back edge counts by what it
+    actually puts behind the spindle, not by the table's edge."""
+    front = min(p[1] for m in program.moves for p in (m.start, m.end, *m.extremes()))
+    rear, name = max((s["y"][1], s["name"]) if "y" in s else (s["centre"][1] + s["radius"], s["name"]) for s in solids)
+    gap = front + reach - rear
+    if gap >= floor:
+        return []
+    return [Finding(program.name, "column", f"at Y{front:.3f} {name} (back to Y{rear:.3f}) reaches within {gap:.3f} of the column "
+                    f"({reach:.3f} behind the spindle), under {floor:.3f}")]
+
+
 def check_no_return(program: Program, axis: str, span: float) -> list[Finding]:
     """No rapid travels farther than ``span`` along ``axis``. A one-way side cut
     returns to its start through the air after every pass; cutting two

@@ -502,6 +502,33 @@ def test_feed_through_the_air_above_the_stock_is_caught(tmp_path):
     assert _gcode.check_air_feed(_program(tmp_path, "G0 X0 Y0 Z3\nG1 Z-7 F60\nG1 X444 F400\nG0 Z60\n"), 0.0) == []
 
 
+def test_the_table_reaching_the_column_is_caught_even_by_an_arc(tmp_path):
+    """The table's back edge 140 behind program Y0, the column 190.5 behind
+    the spindle: at Y-40 it stays 10.5 short of it; an arc whose ends stay at
+    Y-40 but whose bottom dips to Y-50 brings it within .5."""
+    table = [{"name": "the table", "y": (-70.0, 140.0)}]
+    straight = _program(tmp_path, "G0 X0 Y-40 Z5\nG1 Z-1 F100\nG1 X20\nG0 Z5\n")
+    assert _gcode.check_column(straight, table, 190.5, 10.0) == []
+    arc = _program(tmp_path, "G0 X0 Y-40 Z5\nG1 Z-1 F100\nG3 X20 Y-40 I10 J0\nG0 Z5\n")
+    findings = _gcode.check_column(arc, table, 190.5, 10.0)
+    assert [f.check for f in findings] == ["column"]
+    assert "Y-50.000" in findings[0].detail
+
+
+def test_only_what_an_overhang_puts_behind_the_spindle_reaches_the_column(tmp_path):
+    """A bar overhanging the table's back edge by 5 is judged at its own end:
+    a program reaching Y-40 keeps the 140 table edge clear but brings the
+    bar's 145 end within 5.5; a nut circle counts to its far side."""
+    program = _program(tmp_path, "G0 X0 Y-40 Z5\nG1 Z-1 F100\nG1 X20\nG0 Z5\n")
+    table = {"name": "the table", "y": (-70.0, 140.0)}
+    bar = {"name": "an outrigger bar", "y": (-100.0, 145.0)}
+    nut = {"name": "a stud and nut", "centre": [0.0, 134.0], "radius": 11.0}
+    assert _gcode.check_column(program, [table], 190.5, 10.0) == []
+    for solid in (bar, nut):
+        (finding,) = _gcode.check_column(program, [table, solid], 190.5, 10.0)
+        assert solid["name"] in finding.detail and "Y145.000" in finding.detail
+
+
 def test_full_length_return_is_caught(tmp_path):
     one_way = _program(tmp_path, "G0 X0 Y-8 Z5\nG1 Z-7 F400\nG1 X444\nG0 Z60\nG0 X0\nG0 Z5\nG1 Z-7\nG1 X444\nG0 Z60\n")
     assert [f.check for f in _gcode.check_no_return(one_way, "X", 220.0)] == ["return"]

@@ -201,3 +201,13 @@ short = "6 in parallels"
 [tools.parallels-lms-6745]
 description = "Parallels, LittleMachineShop 6745: 1/8 in thick, 4 in long, pairs 1/2 to 1 in high by 1/16"
 short = "4 in parallels"
+# MHA-FR-02 Setups 15-18 (owner ruling 2026-12-07, option C2) and Setups 16
+# and 18's side hold on the crossbar. Ownership:
+# cad/config/shop-equipment/fixtures.toml, same key.
+[tools.frame-outrigger-bars]
+description = "Outrigger bars, 1 x 2 1018 flat, two 13.25 in, counterbored, drilled and tapped (shop-made)"
+[tools.frame-crossbar-risers]
+description = "Crossbar risers, 1 x 2 1018 flat, two 2.990 in, each drilled 13/32 and tapped 3/8-16 (shop-made)"
+[tools.edge-clamps-mb6]
+description = "Mitee-Bite MB-6 cam-action fixture clamps 10206, 3/8-16"
+short = "MB-6 cam clamp"

@@ -150,7 +150,7 @@ def _deepest_feed(ctx: dict, key: str) -> float:
     ("program", "key"),
     [
         # The knockout from the ream point stopped short of the meeting plane.
-        ("fr-top-frame-17-under-rear", "knockout"),
+        ("fr-top-frame-17-under-rear", "knockout_rear"),
         # The knockout from the top stopped short: the halves would not meet.
         ("fr-top-frame-19-top-rear", "ko_top_rear"),
         # The cross tap drill short of the far wall's thread depth.
@@ -265,7 +265,7 @@ def test_the_knockout_halves_overlap_and_each_stays_a_twist_drill_hole(ctx) -> N
     d51 = next(t for t in PLAN["tools"] if t["id"] == "drill-51")["ref"]
     dia = SHOP["tools"][d51]["diameter_mm"]
     point = dia / 2 / math.tan(math.radians(59.0))  # a 118° point
-    under_tip = _deepest_feed(ctx, "knockout")  # Z from the top face's rest plane
+    under_tip = _deepest_feed(ctx, "knockout_rear")  # Z from the top face's rest plane
     top_tip = _deepest_feed(ctx, "ko_top_rear")  # Z from A
     fa = p["finish_allowance_mm"]
     under_full_from_top_face = under_tip + point - fa
@@ -351,6 +351,37 @@ def _range_mm(record: dict) -> tuple[float, float]:
     if "range_mm" in record:
         return tuple(record["range_mm"])
     return tuple(v * 25.4 for v in record["range_in"])
+
+
+def test_the_gooseneck_ties_the_halves_zeros_where_both_clampings_read_it(ctx) -> None:
+    """No clamping after the turn reaches both E holes, so the front zero is
+    checked on the gooseneck, read in both Setup 18 clampings: Op 850 prints
+    where it lies in the rear's turned frame, and the front's reading is its
+    negation, so the two readings add to the front zero's offset. Both lie
+    inside the reach the column leaves (files 19 and 20 never go below
+    Y-.25)."""
+    lines = next(op[2] for job in ctx["jobs"] for op in job["ops"] if op[0] == "gooseneck_drill")
+    x, y = (float(v) for v in re.search(r"X(-?[\d.]+) Y(-?[\d.]+)", next(line for line in lines if " X" in line)).groups())
+    rear, front = (-x, y), (x, -y)  # file 17's frame turned end for end and rolled over (19), rolled over (20)
+    setup = _setup("files 19, 20")
+    texts = [op.get("inspection", "") + op.get("instruction", "") for op in setup["operations"]]
+    rear_op = next(t for t in texts if "Gooseneck DRO X" in t)
+    assert rear[0] == pytest.approx(PLAN["parameters"]["socket_x_in"] * 25.4, abs=0.01)
+    assert f"Gooseneck DRO X {{{{process.socket_x_in:.4dot}}}}, Y {rear[1] / 25.4:.4f}".replace("Y 0.", "Y .") in rear_op
+    tie = next(t for t in texts if "e_X = <this DRO X + Op 850's DRO X>" in t)
+    assert "e_Y = <this DRO Y + Op 850's DRO Y>" in tie and "within .005" in tie
+    assert front[1] / 25.4 > -0.25 and rear[1] / 25.4 > -0.25
+
+
+def test_the_quill_collar_and_column_the_checks_use_are_the_mills_record() -> None:
+    """The fixture check's quill collar and the column check's cover stand
+    where machines.toml records them on the PM-30MV (its measured collar,
+    owner 2026-12-07; the maker's 7-1/2 to the column), so a corrected
+    record cannot leave the checks on the old figure."""
+    mill = _shop_equipment.load()["machines"]["pm-30mv"]
+    assert RECIPE.QUILL_COLLAR_RADIUS_MM == pytest.approx(mill["quill_collar_od_in"] * 25.4 / 2)
+    assert RECIPE.QUILL_COLLAR_OVER_NOSE_MM == pytest.approx(mill["quill_collar_underside_over_nose_in"] * 25.4)
+    assert RECIPE.COLUMN_COVER_IN == pytest.approx(mill["column_cover_behind_spindle_in"])
 
 
 def test_every_jack_reaches_what_it_holds_up() -> None:
