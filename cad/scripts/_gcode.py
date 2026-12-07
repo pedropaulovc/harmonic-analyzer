@@ -1669,9 +1669,6 @@ _PIECE_MM = 0.25
 # A move's radial engagement is the stock it removes per unit of travel,
 # averaged over each stretch of this length.
 _RATE_MM = 0.5
-# How far beyond its own radius a shank looks for stock standing over the
-# flutes: a nearer stock edge is measured, a farther one reads as clear.
-SHANK_REACH_MM = 1.0
 
 
 @dataclass(frozen=True)
@@ -1689,7 +1686,7 @@ class Engagement:
     met none). With a ``shank`` (:func:`engagements`), ``shank_gap`` is the
     least XY distance from the shank's surface to stock standing above the
     flutes' reach anywhere along the move (negative: the shank is in it;
-    ``math.inf``: none within ``SHANK_REACH_MM``), read on the cell centres.
+    ``math.inf``: none within the shank's reach), read on the cell centres.
     """
 
     index: int
@@ -1707,7 +1704,7 @@ def engagements(
     cell: float = ENGAGEMENT_CELL_MM,
     tops: Sequence[dict] = (),
     rate: float = _RATE_MM,
-    shank: tuple[float, float] | None = None,
+    shank: tuple[float, float, float] | None = None,
 ) -> list[Engagement]:
     """Cut the box ``stock`` ((x0, x1), (y0, y1), (z0, z1), its top z1) with a
     flat end mill of ``radius``, every move in order (rapids too, so the
@@ -1720,13 +1717,13 @@ def engagements(
     an arc's from its circle, G17 only); the radial engagement is the most
     over any ``rate`` of travel (a coarse ``cell`` wants a longer one: its
     count per stretch is noisier). With ``shank`` (its radius, the flute
-    length under it) each move also measures its ``shank_gap`` before it
-    cuts: the stock standing more than the flute length over the cutter's
-    end, which only the shank can meet."""
+    length under it, and how far past its surface it looks) each move also
+    measures its ``shank_gap`` before it cuts: the stock standing more than
+    the flute length over the cutter's end, which only the shank can meet."""
     import numpy as np
 
     (x0, x1), (y0, y1), (_z0, top) = stock
-    reach = radius if shank is None else max(radius, shank[0] + SHANK_REACH_MM)
+    reach = radius if shank is None else max(radius, shank[0] + shank[2])
     nx, ny = max(1, round((x1 - x0) / cell)), max(1, round((y1 - y0) / cell))
     xs = x0 + (np.arange(nx) + 0.5) * (x1 - x0) / nx
     ys = y0 + (np.arange(ny) + 0.5) * (y1 - y0) / ny
@@ -1930,10 +1927,11 @@ def check_shank(
     stand up to a cell's diagonal beyond the stock's true edge, so each gap
     is taken that much nearer. A box no feed move cuts is a finding: it
     missed the program."""
-    found = engagements(program, stock, radius, cell, tops, shank=(shank_radius, flute_length))
+    slack = cell * math.sqrt(2.0)
+    # The shank looks a cell past the gap that fails, so every failing gap is measured.
+    found = engagements(program, stock, radius, cell, tops, shank=(shank_radius, flute_length, min_clear + slack + cell))
     if not any(e.axial > 0.0 for e in found):
         return [Finding(program.name, "shank", f"no feed move cuts the stock {stock}")]
-    slack = cell * math.sqrt(2.0)
     findings = []
     for e in found:
         if e.shank_gap - slack < min_clear:

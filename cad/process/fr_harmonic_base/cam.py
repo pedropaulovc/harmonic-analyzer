@@ -938,7 +938,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         [f"{name}@1", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-p["stub_depth_mm"])}],
         [f"{name}@2", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(cross_tip)}],
         # The #21 extension drill 3.00 out at L/D 13.6 (delegated ruling
-        # (Main) 2026-12-07, Q77; precedent Q73 a; #2144): pecks of one diameter or less from the
+        # (Main) 2026-12-07, Q77; precedent owner ruling Q31 A; #2144): pecks of one diameter or less from the
         # #4 hole's floor, at the reduced deep-hole feed.
         [f"{name}@2", "pecks", {"z_top": _r(-p["stub_depth_mm"]), "peck": p["drill_21_peck_mm"], "feed": p["drill_21_feed_mm"]}],
     ]

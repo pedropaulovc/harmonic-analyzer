@@ -1300,6 +1300,11 @@ def test_a_shank_beside_a_wall_the_flutes_finished_must_stand_off_it(tmp_path):
     # The same stand-off with a shank .1 wider than the cutter rubs again.
     wider = _gcode.check_shank(_program(tmp_path, levels.format(y=6.9)), **{**kwargs, "shank_radius": 3.1})
     assert [f.check for f in wider] == ["shank"]
+    # The shank looks as far as the floor asks: on a line 4.5 off the wall
+    # its surface is 1.48 off, which a 1.6 floor fails and a 1.4 floor passes.
+    far = _program(tmp_path, levels.format(y=5.5))
+    assert [f.check for f in _gcode.check_shank(far, **{**kwargs, "min_clear": 1.6})] == ["shank"]
+    assert _gcode.check_shank(far, **{**kwargs, "min_clear": 1.4}) == []
     # A box no feed move cuts proves nothing.
     away = ((50.0, 60.0), (0.0, 14.0), (-10.0, 0.0))
     missed = _gcode.check_shank(_program(tmp_path, levels.format(y=6.9)), **{**kwargs, "stock": away})

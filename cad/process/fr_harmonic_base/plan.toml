@@ -468,7 +468,7 @@ under_rough_max_mm = 0.635
 # chamfer mill 2800 x 2 x .001 = 5.6. Pecks one drill diameter, full
 # retract. The cross-screw #21 (file 14) is the 6 in extension drill 3.00
 # out, drilling 13.6 diameters deep (delegated ruling (Main) 2026-12-07,
-# Q77; precedent Q73 a; #2144): it runs under the #21's 1800 x .002 by the Irwin "Metal Drilling"
+# Q77; precedent owner ruling Q31 A; #2144): it runs under the #21's 1800 x .002 by the Irwin "Metal Drilling"
 # catalog's deep-hole table (p. 3: speed less 10, 20, 30, 35-40% and feed
 # less 10, 10, 20, 20% at 3, 4, 5, 6 diameters deep), its deepest row taken
 # in full: speed less 40%, 1100 rpm; feed less 20%, .0016; 1100 x .0016 =
@@ -520,7 +520,7 @@ tap_wrench_reach_max_mm = 244.094
 # full diameter .03 into the socket's place); the #21 6 in extension drill
 # 3.00 out, its 2-1/8 of flute all out of the collet, gripped on its shank
 # (the cam recipe refuses less; delegated ruling (Main) 2026-12-07, Q77;
-# precedent Q73 a; #2144: the shank grip within the 431.8 tool-change stack), to cross_tip_mm, its
+# precedent owner ruling Q31 A; #2144: the shank grip within the 431.8 tool-change stack), to cross_tip_mm, its
 # full diameter 1.93 past the spot face's floor, in the #4 hole's spot; at
 # the hole's bottom the chuck's nose stands .84 over the face and the
 # flutes run out .15 above the spot face's floor, so the chips leave the
@@ -1481,7 +1481,7 @@ diagram = { file = "diagrams/cross-d21.svg", alt = "To scale, from the right end
 # 1100 rpm x .0016 = 1.76 in/min: the shop's #21 1800 x .002 less the
 # Irwin deep-hole table's 40% speed and 20% feed at 13.6 diameters deep
 # (the speeds note in [parameters]; delegated ruling (Main) 2026-12-07,
-# Q77; precedent Q73 a; #2144). Not printed: rule T15 keeps the derivation off the sheet.
+# Q77; precedent owner ruling Q31 A; #2144). Not printed: rule T15 keeps the derivation off the sheet.
 rpm = 1100
 feed = "{{process.drill_21_feed_mm:in.2f}} in/min"
 hole_depth_mm = "{{process.drill_21_cut_mm}}"
