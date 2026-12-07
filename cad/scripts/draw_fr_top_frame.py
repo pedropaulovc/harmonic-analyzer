@@ -175,9 +175,11 @@ from build_fr_top_frame import (
     RAIL_W_FR,
     RAIL_W_SIDE,
     ROOT_FILLET_R,
-    TOP_CASTING_TAP_DRILL_DEPTH,
 )
 from fr_top_frame_spec import (
+    CROSS_TAP_DRILL_DEPTH,
+    SIDE_RAIL_COPE_HOLE_DEPTH,
+    SIDE_RAIL_COPE_HOLE_PLACES,
     CROSSBAR_TONGUE,
     COUNTERBORE_FLOOR_CORNER_CALLOUT,
     DRAWING_DIMENSIONS,
@@ -585,21 +587,47 @@ _BLIND_DEPTH_TOKENS = re.compile(r"<HOLE-DEPTH>\s*<hw-depth>")
 # (rule 10), its size and thread rows first and the mate rows last (rule 26;
 # farm run 20261106T212431241Z read "SAME AT OPPOSITE END, 4X TOTAL" as
 # private).
+# Owner ruling 2026-12-07 (Q64 A): the #21 the tap runs in is two pieces,
+# drilled through the boss before welding and .50 deep into the side rail's
+# cope on the same axis.  Its length from the floor moves with the barrel
+# and the floor, so the native drill depth (the model's nominal two-piece
+# hole, CROSS_TAP_DRILL_DEPTH) is not printed: the drill row says where the
+# #21 runs and how deep the rail's piece is.  The thread depth stays the
+# native variable, from the counterbore floor.
 CROSS_TAP_COUNT = "4X"
-CROSS_TAP_MATE_LINE = "FOR MHA-FR-VN-53, FAR WALL ONLY,\nDEPTHS FROM COUNTERBORE FLOOR"
+CROSS_TAP_DRILL_EXTENT_TEXT = (
+    "THRU BOSS,\n<HOLE-DEPTH>"
+    f"{render_number(SIDE_RAIL_COPE_HOLE_DEPTH / IN, UNIT, SIDE_RAIL_COPE_HOLE_PLACES)}"
+    " INTO SIDE RAIL"
+)
+CROSS_TAP_MATE_LINE = (
+    "FOR MHA-FR-VN-53, FAR WALL ONLY,\nTHREAD DEPTH FROM COUNTERBORE FLOOR"
+)
 _NATIVE_COUNT = "<NUM_INST>X"
+_TAP_DRILL_DEPTH_TOKENS = re.compile(r"<HOLE-DEPTH>\s*<hw-tapdrldepth>")
 
 
 def cross_tap_definitions(definitions: dict[int, str]) -> dict[int, str]:
     """The cross-tap callout's definitions with the native count written as
-    CROSS_TAP_COUNT and CROSS_TAP_MATE_LINE under the native rows."""
+    CROSS_TAP_COUNT, the native drill depth replaced by
+    CROSS_TAP_DRILL_EXTENT_TEXT, and CROSS_TAP_MATE_LINE under the native
+    rows."""
     if set(definitions) != {5, 6, 7, 8}:
         raise RuntimeError(f"unexpected hole-callout parts: {definitions!r}")
     owners = [part for part, text in definitions.items() if _NATIVE_COUNT in text]
     if len(owners) != 1 or definitions[owners[0]].count(_NATIVE_COUNT) != 1:
         raise RuntimeError(f"cross-tap callout lacks one instance count: {definitions!r}")
+    depths = [
+        part for part, text in definitions.items() for _ in _TAP_DRILL_DEPTH_TOKENS.finditer(text)
+    ]
+    if len(depths) != 1:
+        raise RuntimeError(f"cross-tap callout lacks one native drill depth: {definitions!r}")
     (part,) = owners
     updated = {**definitions, part: definitions[part].replace(_NATIVE_COUNT, CROSS_TAP_COUNT, 1)}
+    (depth_part,) = depths
+    updated[depth_part] = _TAP_DRILL_DEPTH_TOKENS.sub(
+        CROSS_TAP_DRILL_EXTENT_TEXT, updated[depth_part]
+    )
     below = updated[8].rstrip()
     updated[8] = f"{below}\n{CROSS_TAP_MATE_LINE}" if below else CROSS_TAP_MATE_LINE
     return updated
@@ -1794,7 +1822,16 @@ HUB_TOP_CALLOUTS = {
 # spot on VIEW G): from (0.045, 0.256) its diametric leader ran the view's
 # length and on across the hole, crossing the cross tap's leader rising from
 # the lower left (machinist review at rubric 848e03f, rule 14, 2 of 3 runs).
-DETAIL_FRONT_KEEP = {"CB1Dia": (0.205, 0.256)}
+# The cross-screw axis below the boss top is the model's CB1FromTop, .90 ±.03
+# as welded (owner ruling 2026-12-07, Q64 A): its line where the
+# sheet-measured .90 stood, right of the boss, the text out right with a
+# leader as before.
+CROSS_AXIS_FROM_TOP_LINE_XY = (0.2605, 0.229)
+CROSS_AXIS_FROM_TOP_TEXT_XY = (0.300, 0.229)
+DETAIL_FRONT_KEEP = {
+    "CB1Dia": (0.205, 0.256),
+    "CB1FromTop": CROSS_AXIS_FROM_TOP_LINE_XY,
+}
 DETAIL_SECTION_KEEP = {
     # The callout's shoulder (y 164.6) stands 3 mm over the boss-top finish
     # symbol's rows (BOSS_TOP_FINISH_SYMBOL_XY), which it ran through at
@@ -1821,11 +1858,15 @@ DETAIL_CALLOUTS = {
     "B0Dia": "4X SOCKET: MHA-FR-03\nTUBE SLIDES IN, NO ROCK",
 }
 # The cross-screw counterbore reads in the Y14.5 form (drawing-guidelines.md
-# rule 26): its floor's .62 from the socket axis is the control (the
-# far-wall engagement proof above charges it), so the depth from the
-# barrel's crest on the tap axis prints as a reference, at the two places
-# an as-welded surface is worth.
+# rule 26): its floor's .66 from its own boss's axis is the control (owner
+# ruling 2026-12-07, Q64 A; the far-wall engagement proof charges it with
+# the boss's ⌖Ø.06 to its socket), so the depth from the barrel's crest on
+# the tap axis prints as a reference, at the two places an as-welded surface
+# is worth.
 COUNTERBORE_DEPTH_TEXT = f"({render_number(round((BOSS_DIA / 2.0 - (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z)) / IN, 2), UNIT, 2)})"
+# The floor is cut before welding from the barrel it sits in, not from the
+# socket bored after, though A-A draws both axes as one line.
+CROSS_FLOOR_QUALIFIER = "4X FROM\nBOSS AXIS"
 # The floor corner's limit rides under the counterbore it lets the
 # MHA-FR-VN-53 head seat flat in (owner audit 2026-11-29, inside-corner seats).
 FRONT_CALLOUTS = {"CB1Dia": COUNTERBORE_FLOOR_CORNER_CALLOUT}
@@ -4037,7 +4078,8 @@ def _place_hole_tags(adapter: Any, view: Any, tags: dict[str, int]) -> None:
 
 def _count_cross_taps(display: Any) -> None:
     """Write cross_tap_definitions into the cross-tap callout; prove the
-    printed rows carry the 4X count once, no native 2X, and the mate line."""
+    printed rows carry the 4X count once, no native 2X, the two-piece drill
+    extent instead of a drill depth, and the mate line."""
     native = _early_bound(display, "IDisplayDimension")
 
     def read(parts: tuple[int, ...]) -> dict[int, str]:
@@ -4055,10 +4097,13 @@ def _count_cross_taps(display: Any) -> None:
         or re.search(r"\b2X", printed)
         or len(re.findall(rf"\b{CROSS_TAP_COUNT}", printed)) != 1
         or printed.count(CROSS_TAP_MATE_LINE) != 1
+        or printed.count("THRU BOSS,") != 1
+        or printed.count(" INTO SIDE RAIL") != 1
+        or "<hw-tapdrldepth>" in "".join(persisted.values())
     ):
         raise RuntimeError(
-            f"cross-tap callout did not take its count and mate: definitions={definitions!r}, "
-            f"persisted={persisted!r}, printed={printed!r}"
+            f"cross-tap callout did not take its count, drill extent and mate: "
+            f"definitions={definitions!r}, persisted={persisted!r}, printed={printed!r}"
         )
     _telemetry.info(f"cross-tap callout: {printed!r}")
 
@@ -5249,6 +5294,35 @@ def build(adapter: Any) -> dict[str, str]:
         counterbore_annotations[0], count="4X ", depth=COUNTERBORE_DEPTH_TEXT,
         label="cross-screw counterbore",
     )
+    # The cross-screw axis below the boss top: the model's CB1FromTop,
+    # carried as welded (AS_WELDED_DIMENSIONS).
+    axis_annotations = [
+        annotation for annotation in detail_front_dimensions
+        if dimension_name(adapter, annotation) == "CB1FromTop"
+    ]
+    if len(axis_annotations) != 1:
+        raise RuntimeError(f"expected one native CB1FromTop, found {len(axis_annotations)}")
+    axis_dimension = _early_bound(
+        _early_bound(
+            axis_annotations[0].GetSpecificAnnotation(), "IDisplayDimension"
+        ).GetDimension2(0),
+        "IDimension",
+    )
+    axis_tolerance = _early_bound(axis_dimension.Tolerance, "IDimensionTolerance")
+    axis_value = abs(float(axis_dimension.SystemValue)) * 1000.0
+    if (
+        not str(axis_dimension.FullName).startswith("CB1FromTop@CounterboreRearProfile@")
+        or abs(axis_value - (HALF_H + BOSS_ABOVE - SCREW_AXIS_Y)) > 1e-5
+        or int(axis_tolerance.Type) != 4  # swTolType_e.swTolSYMMETRIC
+        or abs(float(axis_tolerance.GetMaxValue()) * 1000.0 - AS_WELDED_BAND) > 1e-6
+    ):
+        raise RuntimeError(
+            f"cross-screw axis below the boss top reads {axis_dimension.FullName}"
+            f" {axis_value:g} mm, tolerance type {int(axis_tolerance.Type)}"
+        )
+    offset_dimension_text(
+        adapter, axis_annotations, {"CB1FromTop": CROSS_AXIS_FROM_TOP_TEXT_XY}
+    )
     boss_pick_z = REAR_COLUMN_Z+(CAP_RECESS_DIAMETER+BOSS_DIA)/4
     # Both boss-height callouts used to park their text across the sheet from
     # the dimension line it belongs to, and the leader back paid for it: the
@@ -5369,14 +5443,8 @@ def build(adapter: Any) -> dict[str, str]:
         suffix="X 45°\n4X RECESS MOUTH", edges=detail_section_edges,
         offset_text=BORE_CHAMFER_TEXT_OFFSET_XY,
     )
-    upper_boss_edge = detail_front_edges.circle_at(
-        (COLUMN_X, HALF_H+BOSS_ABOVE, REAR_COLUMN_Z), BOSS_TOP_EDGE_R,
-        axis=(0.0, 1.0, 0.0),
-        label="front view outer boss rim on the upper boss plane",
-        center_tol_mm=1e-4, radius_tol_mm=1e-4,
-    ).edge
     # The tap's entry rim on the counterbore floor is now the #10 near-wall
-    # clearance's: it carries the clearance callout and the axis height.
+    # clearance's: it carries the clearance callout.
     front_clearance_edge = detail_front_edges.circle_at(
         (COLUMN_X, SCREW_AXIS_Y, TOP_SCREW_SEAT_Z), NEAR_WALL_CLEARANCE_DIAMETER/2,
         axis=(0.0, 0.0, 1.0),
@@ -5400,16 +5468,16 @@ def build(adapter: Any) -> dict[str, str]:
                 f"native vertical edge midpoints={[point for _, point in section_floor_edges]}"
             )
         opposed_floors.append(max(candidates, key=lambda item: item[1][1]))
-    # The counterbore floors are located from the socket bore AXIS the shop
-    # indicates, not from the frame midplane (a centre it would first have
-    # to derive from the socket pattern -- codex round 5, drawing-guidelines.md rule 10 (dimension from a real feature)):
-    # the rear floor from the rear bore axis, the front pair being its
-    # mirror at the 224.00 pitch sheet 3 states.  The floor-to-floor span
-    # stays as a parenthesised reference.
+    # Each counterbore floor is located from its own boss's axis (owner
+    # ruling 2026-12-07, Q64 A: cut in the loose boss before welding), the
+    # rear floor from the rear boss, the front pair its mirror at the 224.00
+    # pitch sheet 3 states.  A-A's drawn centreline is the boss's axis and
+    # its socket's (one line at nominal), so the count names which.  The
+    # floor-to-floor span stays as a parenthesised reference.
     floor_from_axis = add_edge_dimension(
         adapter, detail_section,
         p0=(0.0, 0.0), p1=(0.0, 0.0),
-        text_xy=(0.3535, 0.112), label="counterbore floor from socket axis",
+        text_xy=(0.3535, 0.112), label="counterbore floor from boss axis",
         orientation="horizontal",
         entity_types=("SKETCHSEGMENT", "EDGE"),
         entities=(bore_axes[1], opposed_floors[1][0]),
@@ -5421,17 +5489,18 @@ def build(adapter: Any) -> dict[str, str]:
     expected = TOP_SCREW_SEAT_Z - REAR_COLUMN_Z
     if abs(measured - expected) > 1e-5:
         raise RuntimeError(
-            f"counterbore floor from socket axis: measured {measured:g}, expected {expected:g} mm"
+            f"counterbore floor from boss axis: measured {measured:g}, expected {expected:g} mm"
         )
-    _set_derived_precision(floor_from_axis, label="counterbore floor from socket axis")
+    _set_derived_precision(floor_from_axis, label="counterbore floor from boss axis")
     floor_annotation = _early_bound(floor_from_axis.GetAnnotation(), "IAnnotation")
     set_dimension_callouts(
         adapter, [floor_annotation],
-        {dimension_name(adapter, floor_annotation): "4X"},
+        {dimension_name(adapter, floor_annotation): CROSS_FLOOR_QUALIFIER},
     )
-    # Parked at (387, 110.5), where the old two-row qualifier's shoulder ended
-    # 3.5 inside the border and the block kept 4.8 under the 47.3; the count
-    # alone sits well inside that.
+    # Parked at (387, 110.5), where the old two-row "4X COUNTERBORE FLOOR /
+    # FROM SOCKET AXIS" qualifier's shoulder ended 3.5 inside the border and
+    # the block kept 4.8 under the 47.3; the shorter boss-axis rows sit
+    # inside that.
     offset_dimension_text(
         adapter, [floor_annotation],
         {dimension_name(adapter, floor_annotation): (0.387, 0.1105)},
@@ -5501,15 +5570,16 @@ def build(adapter: Any) -> dict[str, str]:
         # and crowded A-A's cap-recess callout (codex round 5).
         callout_xy=(0.148, 0.202),
         label="front/rear column-retention taps",
-        # The 1.81 thread and 1.94 drill depths are the requirement, no tool
-        # named (machinist review r1).
+        # The 1.81 thread depth and the rail piece's .50 are the
+        # requirement, no tool named (machinist review r1).
     )
     _count_cross_taps(cross_tap_callout)
-    # Drill diameters print three places (.159, the #21), the depths .XX.
+    # The drill diameter prints three places (.159, the #21), the thread
+    # depth .XX; the drill depth no longer prints (cross_tap_definitions).
     set_hole_callout_precision(
         cross_tap_callout,
-        {"hw-tapdrldia": 3, "hw-tapdrldepth": 2, "hw-threaddepth": 2},
-        label="cross tap drill and depths",
+        {"hw-tapdrldia": 3, "hw-threaddepth": 2},
+        label="cross tap drill and thread depth",
     )
     clearance_callout = add_native_hole_callout(
         adapter,
@@ -5528,14 +5598,6 @@ def build(adapter: Any) -> dict[str, str]:
         "cross near-wall clearance callout",
     )
     rebuild_drawing(adapter, label="cross near-wall clearance near-side leader")
-    _checked_dimension(
-        adapter, detail_front,
-        p0=(COLUMN_X, HALF_H+BOSS_ABOVE, REAR_COLUMN_Z),
-        p1=(COLUMN_X+NEAR_WALL_CLEARANCE_DIAMETER/2, SCREW_AXIS_Y, TOP_SCREW_SEAT_Z),
-        text_xy=(0.2605, 0.229), label="cross screw axis from boss top",
-        expected_mm=HALF_H+BOSS_ABOVE-SCREW_AXIS_Y, orientation="vertical", center=True,
-        entities=(upper_boss_edge, front_clearance_edge), offset_text=(0.300, 0.229),
-    )
     # A section never carries hidden lines: the cut 10-32 taps' cosmetic
     # threads printed dashed through the hatch (machinist review r1); the
     # side view's callout carries the thread.
@@ -6095,14 +6157,17 @@ requirement(
         "axis": ((0.0, 0.0, 1.0), ((_BUILD, "SIDE_SCREW_FACES"),)),
         "dia": (limits(COUNTERBORE_DIA, _P["CB1Dia"], unit=UNIT), ((_BUILD, "COUNTERBORE_DIA"), _UNIT_SRC)),
         "dia_nominal": (COUNTERBORE_DIA, ((_BUILD, "COUNTERBORE_DIA"),)),
+        # Owner ruling 2026-12-07 (Q64 A): the floor from its own boss's
+        # axis, cut before welding; the axis below the boss top as welded.
         "floor_from_axis": (
-            limits(TOP_SCREW_SEAT_Z - REAR_COLUMN_Z, _R["counterbore floor from socket axis"], unit=UNIT),
+            limits(TOP_SCREW_SEAT_Z - REAR_COLUMN_Z, _R["counterbore floor from boss axis"], unit=UNIT),
             ((_ATTACH, "TOP_SCREW_SEAT_Z"), "REAR_COLUMN_Z", _UNIT_SRC),
         ),
         "floor_from_axis_nominal": (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z, ((_ATTACH, "TOP_SCREW_SEAT_Z"), "REAR_COLUMN_Z")),
+        "floor_from": ("boss_axis", ((_ATTACH, "TOP_SCREW_SEAT_Z"),)),
         "axis_below_boss_top": (
-            limits(HALF_H + BOSS_ABOVE - SCREW_AXIS_Y, _R["cross screw axis from boss top"], unit=UNIT),
-            ("SCREW_AXIS_Y", "BOSS_ABOVE", "RING_HEIGHT", _UNIT_SRC),
+            _welded(HALF_H + BOSS_ABOVE - SCREW_AXIS_Y, "CB1FromTop"),
+            (*_WELDED_SRC, "SCREW_AXIS_Y", "BOSS_ABOVE", "RING_HEIGHT"),
         ),
         "axis_below_boss_top_nominal": (HALF_H + BOSS_ABOVE - SCREW_AXIS_Y, ("SCREW_AXIS_Y", "BOSS_ABOVE", "RING_HEIGHT")),
         "depth_ref": (BOSS_DIA / 2.0 - (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z), ("BOSS_DIA", (_ATTACH, "TOP_SCREW_SEAT_Z"))),
@@ -6111,8 +6176,8 @@ requirement(
     },
     precision={
         "dia": _P["CB1Dia"],
-        "floor_from_axis": _R["counterbore floor from socket axis"],
-        "axis_below_boss_top": _R["cross screw axis from boss top"],
+        "floor_from_axis": _R["counterbore floor from boss axis"],
+        "axis_below_boss_top": _P["CB1FromTop"],
     },
 )
 requirement(
@@ -6134,22 +6199,31 @@ requirement(
     "cross_taps",
     kind="threaded_hole",
     faces=(CylinderFace(SIDE_TAP_DRILL_DIA, contains_x_mm=COLUMN_X),),
-    requirements=("thread", "dia", "drill_depth", "thread_depth"),
+    requirements=("thread", "dia", "rail_hole_depth", "thread_depth"),
     fields={
         "at": (_CROSS_FLOOR, ("SCREW_AXIS_Y", (_ATTACH, "TOP_SCREW_SEAT_Z"))),
         "axis": ((0.0, 0.0, 1.0), ((_BUILD, "SIDE_SCREW_FACES"),)),
         "thread": (f"{SIDE_TAP_SPEC.size} UNF-{SIDE_TAP_SPEC.thread_class}", ((_BUILD, "SIDE_TAP_SPEC"),)),
         "dia": (drilled_limits(SIDE_TAP_DRILL_DIA, 3, unit=UNIT), ((_BUILD, "SIDE_TAP_DRILL_DIA"), _UNIT_SRC)),
         "nominal_dia": (SIDE_TAP_DRILL_DIA, ((_BUILD, "SIDE_TAP_DRILL_DIA"),)),
-        "drill_depth": (limits(TOP_CASTING_TAP_DRILL_DEPTH, 2, unit=UNIT), ((_ATTACH, "TOP_CASTING_TAP_DRILL_DEPTH"), _UNIT_SRC)),
-        "drill_depth_nominal": (TOP_CASTING_TAP_DRILL_DEPTH, ((_ATTACH, "TOP_CASTING_TAP_DRILL_DEPTH"),)),
+        # Owner ruling 2026-12-07 (Q64 A): the #21 runs through the boss and
+        # .50 deep into the side rail's cope on the same axis; the model's
+        # drill is that two-piece hole at nominal.
+        "drill_thru": ("boss", ((_SELF, "CROSS_TAP_DRILL_EXTENT_TEXT"),)),
+        "rail_hole_depth": (
+            limits(SIDE_RAIL_COPE_HOLE_DEPTH, SIDE_RAIL_COPE_HOLE_PLACES, unit=UNIT),
+            ("SIDE_RAIL_COPE_HOLE_DEPTH", "SIDE_RAIL_COPE_HOLE_PLACES", _UNIT_SRC),
+        ),
+        "rail_hole_depth_nominal": (SIDE_RAIL_COPE_HOLE_DEPTH, ("SIDE_RAIL_COPE_HOLE_DEPTH",)),
+        "rail_hole_from": ("side_rail_cope", ("SIDE_RAIL_COPE_HOLE_DEPTH",)),
+        "drill_length_nominal": (CROSS_TAP_DRILL_DEPTH, ("CROSS_TAP_DRILL_DEPTH",)),
         "thread_depth": (limits(CASTING_FULL_THREAD_DEPTH, 2, unit=UNIT), ((_ATTACH, "CASTING_FULL_THREAD_DEPTH"), _UNIT_SRC)),
         "thread_depth_nominal": (CASTING_FULL_THREAD_DEPTH, ((_ATTACH, "CASTING_FULL_THREAD_DEPTH"),)),
         "depth_from": ("cross_counterbores", ((_BUILD, "SIDE_TAP_SPEC"),)),
         "far_wall_only": (True, (("fr_frame_cross_screw", "NEAR_WALL_CLEARANCE_SIZE"),)),
         "mate": ("MHA-FR-VN-53", ((_BUILD, "SIDE_TAP_SPEC"),)),
     },
-    precision={"dia": 3, "drill_depth": 2, "thread_depth": 2},
+    precision={"dia": 3, "rail_hole_depth": SIDE_RAIL_COPE_HOLE_PLACES, "thread_depth": 2},
 )
 requirement(
     "gooseneck",

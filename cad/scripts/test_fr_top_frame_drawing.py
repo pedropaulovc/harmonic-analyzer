@@ -10,7 +10,6 @@ from pathlib import Path
 import pytest
 
 import _config
-from _printed_tolerance import printed_band_mm
 from _weld_notes import WELD_NOTES
 import ch_fulcrum_keeper_spec as keeper
 import rocker_bank_layout as rocker_bank
@@ -23,7 +22,6 @@ from fr_frame_attachment_spec import (
     CAP_RECESS_DEPTH,
     CAP_RECESS_DIAMETER,
     CASTING_FULL_THREAD_DEPTH,
-    TOP_CASTING_TAP_DRILL_DEPTH,
     COLUMN_SOCKET_DIAMETER,
     TOP_SCREW_SEAT_Z,
     TOP_FRAME_MID_Y,
@@ -122,15 +120,23 @@ def test_four_cross_taps_are_bottoming_10_32_with_tooling_lead() -> None:
     assert part.SIDE_TAP_SPEC.kind == "tapped_bottoming"
     assert part.SIDE_TAP_SPEC.size == "#10-32"
     assert part.SIDE_TAP_SPEC.thread_class == "2B"
-    assert part.SIDE_TAP_SPEC.depth_mm == TOP_CASTING_TAP_DRILL_DEPTH
     assert part.SIDE_TAP_SPEC.overrides_mm["ThreadDepth"] == CASTING_FULL_THREAD_DEPTH
+    # Owner ruling 2026-12-07 (Q64 A): the #21 is drilled through the loose
+    # boss and .50 deep into the side rail's cope, so the model's drill is
+    # that two-piece hole at nominal: .66 + Ø1.77/2 + .50.
+    assert part.SIDE_TAP_SPEC.depth_mm == spec.CROSS_TAP_DRILL_DEPTH
+    assert spec.CROSS_TAP_DRILL_DEPTH == pytest.approx(2.045 * 25.4)
+    # Its shortest print-worst length still holds the deepest printed
+    # thread and two bottoming-tap pitches: floor .65 from its barrel, the
+    # barrel's smallest radius .87, the rail hole .49.
     pitch = 25.4 / 32.0
-    assert TOP_CASTING_TAP_DRILL_DEPTH - CASTING_FULL_THREAD_DEPTH >= 2.0 * pitch
-    depth_tolerance = printed_band_mm(1)
-    assert (
-        TOP_CASTING_TAP_DRILL_DEPTH - CASTING_FULL_THREAD_DEPTH - 2.0 * depth_tolerance
-        >= 2.0 * pitch
+    shortest = (0.65 + 0.87 + 0.49) * 25.4
+    assert part.SIDE_TAP_TWO_PIECE_HOLE_MIN == pytest.approx(shortest)
+    assert part.SIDE_TAP_TWO_PIECE_LEAD == pytest.approx(
+        shortest
+        - (CASTING_FULL_THREAD_DEPTH + spec.PRINTED_LINEAR_BAND_MM[2] + 2.0 * pitch)
     )
+    assert part.SIDE_TAP_TWO_PIECE_LEAD == pytest.approx(0.1275 * 25.4)
     assert part.COUNTERBORE_FLOOR == TOP_SCREW_SEAT_Z
     # The stock head's top must sit below the mouth's lowest point on the
     # boss barrel, which is at the counterbore's widest |x|.
@@ -153,12 +159,11 @@ def test_cross_screw_head_stays_below_the_counterbore_mouth_at_every_printed_ban
     boss_direction: int, seat_direction: int, floor_direction: int
 ) -> None:
     seat_places = spec.DRAWING_PRECISION["CounterboreRearProfile"]["CB1Dia"]
-    floor_places = spec.DRAWING_REFERENCE_PRECISION[
-        "counterbore floor from socket axis"
-    ]
-    axis_places = spec.DRAWING_REFERENCE_PRECISION["cross screw axis from boss top"]
-    # Owner ruling B2 (#2333): the barrel prints Ø1.77 ±.03, plumb, so its
-    # small limit goes with the lowest tap axis.
+    floor_places = spec.DRAWING_REFERENCE_PRECISION["counterbore floor from boss axis"]
+    # Owner ruling B2 (#2333): the barrel prints Ø1.77 ±.03, plumb.  Owner
+    # ruling 2026-12-07 (Q64 A): the counterbore is cut in that loose barrel
+    # before welding, its floor .66 (.XX) from the barrel's own axis, so the
+    # boss's ⌖Ø.06 to the socket bored after welding never reaches the head.
     boss_radius = (part.BOSS_DIA + boss_direction * spec.AS_WELDED_BAND) / 2.0
     counterbore_radius = (
         spec.printed_limit(part.COUNTERBORE_DIA, seat_places, seat_direction) / 2.0
@@ -166,26 +171,16 @@ def test_cross_screw_head_stays_below_the_counterbore_mouth_at_every_printed_ban
     floor_offset = spec.printed_limit(
         part.COUNTERBORE_FLOOR - abs(part.FRONT_COLUMN_Z), floor_places, floor_direction
     )
-    assert axis_places == 2
     # The mouth's lowest point on the plumb barrel stands at the
     # counterbore's widest |x|; the head is flush when its top stays below it.
     mouth_low = math.sqrt(boss_radius**2 - counterbore_radius**2)
     recess = mouth_low - (floor_offset + part.CROSS_SCREW_HEAD_H)
     assert recess > 0.0
     assert counterbore_radius > part.CROSS_SCREW_HEAD_DIA / 2.0
-    # That is with the barrel on its socket's axis.  The barrel is welded on
-    # and the socket machined after: the bosses' ⌖Ø.06|A|B (Main's delegated
-    # ruling 2026-11-11, #2333) lets the barrel stand .03 off it, which comes
-    # straight off the recess, and the head still stays under the mouth.
-    offset = spec.BOSS_POSITION_ZONE / 2.0
-    assert offset == pytest.approx(0.03 * 25.4)
-    assert offset - recess <= part.COUNTERBORE_PRINTED_HEAD_STANDOUT_MAX + 1e-9
-    assert part.COUNTERBORE_HEAD_RECESS - offset == pytest.approx(0.9531, abs=5e-4)
+    assert part.COUNTERBORE_HEAD_RECESS == pytest.approx(0.6991, abs=5e-4)  # .0275
     if (boss_direction, seat_direction, floor_direction) == (-1, 1, 1):
         assert recess == pytest.approx(part.COUNTERBORE_PRINTED_HEAD_RECESS)
-        assert recess == pytest.approx(1.0459, abs=5e-4)
-        assert offset - recess == pytest.approx(part.COUNTERBORE_PRINTED_HEAD_STANDOUT_MAX)
-        assert offset - recess == pytest.approx(-0.2839, abs=5e-4)  # .011 under
+        assert recess == pytest.approx(0.0299, abs=5e-4)  # .0012 under
 
 
 def test_counterbore_floor_keeps_rule_12_target_to_the_cap_recess() -> None:
@@ -194,36 +189,37 @@ def test_counterbore_floor_keeps_rule_12_target_to_the_cap_recess() -> None:
     # recess's deepest, widest corner, and .XXX read as over-precision
     # (63d4b5d6).  drawing-guidelines.md rule 17 (walls and webs) fixes it with
     # geometry: the floor prints .XX and every printed corner keeps .080.
-    # Owner ruling 2026-11-10 (#2333, D5): the floor stands .62 from the
-    # socket axis.
-    floor_places = spec.DRAWING_REFERENCE_PRECISION["counterbore floor from socket axis"]
-    axis_places = spec.DRAWING_REFERENCE_PRECISION["cross screw axis from boss top"]
+    # Owner ruling 2026-12-07 (Q64 A, superseding D5's .62 from the socket
+    # axis): the floor stands .66 from its own boss's axis, the boss up to
+    # half its ⌖Ø.06 off the socket and cap recess bored after welding, and
+    # the axis .90 ±.03 below the boss top.
+    floor_places = spec.DRAWING_REFERENCE_PRECISION["counterbore floor from boss axis"]
     seat_places = spec.DRAWING_PRECISION["CounterboreRearProfile"]["CB1Dia"]
     assert floor_places == 2
-    assert TOP_SCREW_SEAT_Z == pytest.approx(127.762)  # .62 off 4.410
+    assert spec.AS_WELDED_DIMENSIONS["CounterboreRearProfile"] == ("CB1FromTop",)
+    assert TOP_SCREW_SEAT_Z == pytest.approx(128.778)  # .66 off 4.410
     floor_offset = spec.printed_limit(
         part.COUNTERBORE_FLOOR - abs(part.FRONT_COLUMN_Z), floor_places, -1.0
-    )
+    ) - spec.BOSS_POSITION_ZONE / 2.0
+    assert floor_offset == pytest.approx(0.62 * 25.4)
     recess_radius = part.CAP_RECESS_DIAMETER_MAX / 2.0
     recess_floor = part.CAP_RECESS_FLOOR_Y - part.CAP_RECESS_DEPTH_BAND[0]
     rim = (
         spec.SCREW_AXIS_Y
-        + spec.PRINTED_LINEAR_BAND_MM[axis_places]
+        + spec.AS_WELDED_BAND
         + spec.printed_limit(part.COUNTERBORE_DIA, seat_places, 1.0) / 2.0
     )
     ligament = math.hypot(floor_offset - recess_radius, recess_floor - rim)
     assert ligament == pytest.approx(part.COUNTERBORE_PRINTED_CAP_LIGAMENT)
-    assert ligament == pytest.approx(2.2317, abs=5e-4)  # .0879
+    assert ligament == pytest.approx(2.1583, abs=5e-4)  # .0850
     assert ligament >= 2.032
     assert part.COUNTERBORE_PRINTED_NEAR_WALL >= 2.032
-    assert part.COUNTERBORE_PRINTED_NEAR_WALL == pytest.approx(2.6797, abs=5e-4)  # .1055
+    assert part.COUNTERBORE_PRINTED_NEAR_WALL == pytest.approx(2.9337, abs=5e-4)  # .1155
+    assert part.SIDE_CLEARANCE_CAP_LIGAMENT == pytest.approx(2.8704, abs=5e-4)  # .1130
     assert part.COUNTERBORE_PRINTED_HEAD_RECESS > 0.0
-    # The floor may go this much deeper before that ligament reaches .080;
-    # the head already stays under the mouth with the barrel .03 off its
-    # socket, so nothing asks it to.
+    # The floor may go this much deeper before that ligament reaches .080.
     spare = (floor_offset - recess_radius) - math.sqrt(2.032**2 - (recess_floor - rim) ** 2)
-    assert spare == pytest.approx(0.2769, abs=5e-4)
-    assert part.COUNTERBORE_PRINTED_HEAD_STANDOUT_MAX < 0.0
+    assert spare == pytest.approx(0.1423, abs=5e-4)
 
 
 def test_cross_tap_ends_stay_in_the_real_boss_and_side_web_union() -> None:
@@ -233,7 +229,7 @@ def test_cross_tap_ends_stay_in_the_real_boss_and_side_web_union() -> None:
     thread_end_z = part.COUNTERBORE_FLOOR - CASTING_FULL_THREAD_DEPTH
     drill_point_z = (
         part.COUNTERBORE_FLOOR
-        - TOP_CASTING_TAP_DRILL_DEPTH
+        - spec.CROSS_TAP_DRILL_DEPTH
         - part.SIDE_TAP_DRILL_DIA / 2.0 * part.DRILL_POINT_H
     )
     assert part.SIDE_TAP_THREAD_MAJOR_DIA == major_dia
@@ -602,14 +598,14 @@ def test_counterbore_and_cross_tap_volumes_match_smooth_integrals() -> None:
             * tap_radius**2
             * cosine**2
             * (
-                TOP_CASTING_TAP_DRILL_DEPTH
+                spec.CROSS_TAP_DRILL_DEPTH
                 - 2.0 * math.sqrt(bore_radius**2 - (tap_radius * sine) ** 2)
             )
             * theta_step
         )
     tap_volume += math.pi / 3.0 * tap_radius**3 * part.DRILL_POINT_H
     assert part._counterbore_removal() == pytest.approx(counterbore_volume, abs=0.01)
-    assert counterbore_volume == pytest.approx(410.9509, abs=0.01)
+    assert counterbore_volume == pytest.approx(347.8861, abs=0.01)
     assert part._side_tap_removal() == pytest.approx(tap_volume, abs=0.01)
 
 
@@ -4011,10 +4007,10 @@ def test_near_wall_clearance_opens_the_near_wall_from_the_counterbore_floor() ->
         "close",
         "blind",
     )
-    # Owner ruling 2026-11-10 (#2333, D5): the floor stands .62 off the
-    # socket axis; the drill stops in the socket.
+    # Owner ruling 2026-12-07 (Q64 A): the floor stands .66 off its own
+    # boss's axis; the drill stops in the socket.
     assert spec.depth_mm == pytest.approx(TOP_SCREW_SEAT_Z - abs(part.FRONT_COLUMN_Z))
-    assert spec.depth_mm == pytest.approx(15.748)
+    assert spec.depth_mm == pytest.approx(16.764)
     # Print-worst it stays inside the floor and under the cap recess.
     assert part.SIDE_CLEARANCE_FLOOR_LAND > 0.0
     assert part.SIDE_CLEARANCE_CAP_LIGAMENT >= 2.032
@@ -4022,7 +4018,7 @@ def test_near_wall_clearance_opens_the_near_wall_from_the_counterbore_floor() ->
 
 def test_cross_tap_callout_states_far_wall_only() -> None:
     assert drawing.CROSS_TAP_MATE_LINE == (
-        "FOR MHA-FR-VN-53, FAR WALL ONLY,\nDEPTHS FROM COUNTERBORE FLOOR"
+        "FOR MHA-FR-VN-53, FAR WALL ONLY,\nTHREAD DEPTH FROM COUNTERBORE FLOOR"
     )
     assert "PHASE" not in drawing.CROSS_TAP_MATE_LINE
     assert not hasattr(drawing, "CROSS_CLEARANCE_TOTAL_TEXT")
@@ -4386,13 +4382,14 @@ def test_boss_and_socket_diameters_take_one_near_side_arrow() -> None:
 def test_cap_recess_bands_preserve_the_counterbore_ligament() -> None:
     # Owner ruling 2026-11-06: the diameter takes the title block's .XXX
     # ±.005; the ligament is proved at its largest printed recess, from the
-    # counterbore floor .62 off the socket axis (owner ruling D5).
+    # counterbore floor .66 off its own boss's axis, the boss its ⌖Ø.06 off
+    # the socket (owner ruling 2026-12-07, Q64 A).
     assert not hasattr(part, "CAP_RECESS_DIAMETER_BAND")
     assert part.CAP_RECESS_DIAMETER_MAX == pytest.approx(
         part.CAP_RECESS_DIAMETER + spec.PRINTED_LINEAR_BAND_MM[3]
     )
     assert part.CAP_RECESS_DEPTH_BAND == pytest.approx((0.254, 0.0))
-    assert part.COUNTERBORE_PRINTED_CAP_LIGAMENT == pytest.approx(2.2317336758672544)
+    assert part.COUNTERBORE_PRINTED_CAP_LIGAMENT == pytest.approx(2.15825281188279)
     assert part.COUNTERBORE_PRINTED_CAP_LIGAMENT >= WALL_TARGET_MM
 
 
@@ -4945,8 +4942,9 @@ def test_flange_widths_are_plumb_and_need_no_station() -> None:
 def test_cross_tap_callout_counts_all_four_taps_then_names_its_mate() -> None:
     """Farm run 20261106T212431241Z: "2X ... SAME AT OPPOSITE END, 4X
     TOTAL" read as a private phrase (rule 26).  The native count becomes
-    one 4X, the Hole Wizard variables stay, and the mate line follows the
-    thread row."""
+    one 4X, the thread variables stay, and the mate line follows the thread
+    row.  Owner ruling 2026-12-07 (Q64 A): the drill depth becomes the
+    two-piece hole's extent, through the boss and .50 into the side rail."""
     native = {
         5: "<hw-thread> <HOLE-DEPTH><hw-threaddepth>",
         6: "",
@@ -4954,14 +4952,20 @@ def test_cross_tap_callout_counts_all_four_taps_then_names_its_mate() -> None:
         8: "",
     }
     updated = drawing.cross_tap_definitions(native)
-    assert updated[7] == "4X <MOD-DIAM><hw-tapdrldia> <HOLE-DEPTH><hw-tapdrldepth>"
+    assert updated[7] == (
+        "4X <MOD-DIAM><hw-tapdrldia> THRU BOSS,\n<HOLE-DEPTH>.50 INTO SIDE RAIL"
+    )
     assert updated[5] == native[5] and updated[6] == native[6]
-    assert updated[8] == "FOR MHA-FR-VN-53, FAR WALL ONLY,\nDEPTHS FROM COUNTERBORE FLOOR"
+    assert updated[8] == "FOR MHA-FR-VN-53, FAR WALL ONLY,\nTHREAD DEPTH FROM COUNTERBORE FLOOR"
     assert drawing.cross_tap_definitions({**native, 8: "X"})[8] == (
-        "X\nFOR MHA-FR-VN-53, FAR WALL ONLY,\nDEPTHS FROM COUNTERBORE FLOOR"
+        "X\nFOR MHA-FR-VN-53, FAR WALL ONLY,\nTHREAD DEPTH FROM COUNTERBORE FLOOR"
     )
     with pytest.raises(RuntimeError, match="one instance count"):
         drawing.cross_tap_definitions({**native, 7: native[7].replace("<NUM_INST>X ", "")})
+    with pytest.raises(RuntimeError, match="one native drill depth"):
+        drawing.cross_tap_definitions(
+            {**native, 7: native[7].replace(" <HOLE-DEPTH><hw-tapdrldepth>", "")}
+        )
 
 
 def test_hole_table_rows_bind_by_magnitude_with_one_sign_per_axis() -> None:
