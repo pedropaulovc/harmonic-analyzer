@@ -808,12 +808,13 @@ def context(
 
     programs: dict[str, list[dict[str, Any]]] = {}
 
-    def section(program: str, key: str, cut: str, top: float, ops: list, stock, holes=None, keep=None) -> None:
+    def section(program: str, key: str, cut: str, top: float, ops: list, stock, holes=None, keep=None, pecks=None) -> None:
         """``keep``: the features the part keeps within this section's reach
         (``_gcode.check_keep_out`` shapes), each named, declared from the
-        export apart from the shapes the rasters ride."""
+        export apart from the shapes the rasters ride. ``pecks``: a pecked
+        drill's ``_gcode.check_pecks`` arguments."""
         programs.setdefault(program, []).append(
-            {**tool(key, cut), "label": cut, "top": top, "ops": ops, "stock": stock, "holes": holes, "keep": keep}
+            {**tool(key, cut), "label": cut, "top": top, "ops": ops, "stock": stock, "holes": holes, "keep": keep, "pecks": pecks}
         )
 
     def face_rows(lo: float, hi: float, r: float, must=()) -> list[float]:
@@ -1333,6 +1334,12 @@ def context(
     frame_programs("under", top_y + fa, 17)
     frame_programs("top", under_y, 19)
 
+    # The #4 and the #21 are held on their shanks: each one's whole flute
+    # stands out of the ER16 collet.
+    for key, out in (("stub-4", "stub_projection_mm"), ("drill-21", "tap21_projection_mm")):
+        if p[out] < _shop_tool(plan, shop, key)["flute_length_mm"]:
+            raise ValueError(f"{key} stands out less than its flutes: the collet would grip them")
+
     # --- 21 to 24: the frame on edge, a pair's crests up: its counterbores,
     # then (after probing them) its clearances and tap drills.
     # Y model Y in both (the frame turns end for end about Y), Z0 the pair's
@@ -1357,10 +1364,18 @@ def context(
         ]], stock, {**holes, "z_bottom": _r(stub_tip)})
         d21 = dia("drill-21")
         tip21 = cbore_floor - tap21_tip_from_floor - _point(d21)
+        # The #21 extension drill 3.00 out (delegated ruling (Main)
+        # 2026-12-07, Q77): its flutes reach out of the hole at its bottom,
+        # and it pecks one diameter or less from the far wall at the reduced
+        # deep-hole feed (tap21_feed_mm), held by a pecks expectation.
+        if _shop_tool(plan, shop, "drill-21")["flute_length_mm"] < cbore_floor - tip21:
+            raise ValueError("the #21's flutes end below the counterbore floor at the hole's bottom: its chips cannot leave")
+        if p["tap21_peck_mm"] > d21 + 1e-6:
+            raise ValueError("the #21 pecks more than one diameter")
         section(name, "drill-21", f"tap drills {where}", cbore_floor, [[
             f"tapdrill_{where}", "drill #21 into the far wall",
             _pecked(centres, cbore_floor, tip21, p["tap21_peck_mm"], clear, start=-socket_r + PECK_REENTRY_MM),
-        ]], stock, {**holes, "z_bottom": _r(tip21)})
+        ]], stock, {**holes, "z_bottom": _r(tip21)}, pecks={"z_top": _r(-socket_r), "peck": p["tap21_peck_mm"], "feed": p["tap21_feed_mm"]})
 
     # --- jobs and expectations ---
     jobs: list[dict[str, Any]] = []
@@ -1403,6 +1418,8 @@ def context(
                 checks.append(["rapids_clear", {"z_top": _r(s["top"])}])
             if s["keep"]:
                 checks.append(["keep_out", {"radius": s["dia"] / 2, **s["keep"]}])
+            if s["pecks"]:
+                checks.append(["pecks", s["pecks"]])
             expect += [[f"{program}@{k}", check, kwargs] for check, kwargs in checks]
             jobs.append({**{key: s[key] for key in ("tool", "rpm", "feed", "plunge", "dia", "shape", "label", "stock", "ops")},
                          **{key: s[key] for key in ("flutes", "tip_angle") if key in s}})

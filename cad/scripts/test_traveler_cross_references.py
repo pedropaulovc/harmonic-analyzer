@@ -56,13 +56,15 @@ def op_numbers(plan: dict) -> set[int]:
 
 def cited_ops(text: str) -> Iterator[int]:
     """Every op number ``text`` cites for its own traveler, a range's every
-    op included."""
+    op included and its endpoints as given (``Ops 880–935`` cites 935)."""
     for match in OP_REFERENCE.finditer(text):
         if _FOREIGN.search(text[: match.start()]):
             continue
         cited = match.group(1)
         for low, high in _RANGE.findall(cited):
-            yield from range(int(low), int(high) + 1, 10)
+            yield int(low)
+            yield from range(int(low) + 10, int(high), 10)
+            yield int(high)
         yield from (int(number) for number in re.findall(r"\d+", _RANGE.sub("", cited)))
 
 
@@ -102,13 +104,16 @@ def _slugs(stem: str) -> str:
 
 def cited_programs(text: str, slugs: str) -> Iterator[tuple[str, int]]:
     """``(what the text says, program number)`` for each of its own recipe's
-    programs ``text`` names: a full name, a bare ``<slug>-NN``, or each
-    number of a ``<slug>-NN to -MM`` range."""
-    for match in re.finditer(rf"\b(?:{slugs})-(\d\d)(?:-[a-z0-9]+)*(?:\s+(?:to|and)\s+-(\d\d)\b)?", text):
-        low = int(match.group(1))
-        high = int(match.group(2)) if match.group(2) else low
-        for number in range(low, high + 1):
-            yield match.group(0), number
+    programs ``text`` names: a full name or a bare ``<slug>-NN`` on its own,
+    then each further number of a ``<slug>-NN to -MM`` range, or the one
+    number of ``<slug>-NN and -MM``."""
+    for match in re.finditer(rf"\b((?:{slugs})-(\d\d)(?:-[a-z0-9]+)*)(?:\s+(to|and)\s+-(\d\d)\b)?", text):
+        name, low, joint, high = match.group(1), int(match.group(2)), match.group(3), match.group(4)
+        yield name, low
+        if joint == "to":
+            yield from ((match.group(0), number) for number in range(low + 1, int(high) + 1))
+        elif joint == "and":
+            yield match.group(0), int(high)
 
 
 @pytest.mark.parametrize("stem", _cam_programs.CAM_STEMS)
@@ -168,6 +173,7 @@ def test_the_scans_reach_the_plans_that_number_their_files() -> None:
         ("Ops 560 and 580 use it", [560, 580]),
         ("Ops 500/540 probe each boss", [500, 540]),
         ("as in Ops 880–910", [880, 890, 900, 910]),
+        ("Ops 880–935, an endpoint off the 10s", [880, 890, 900, 910, 920, 930, 935]),
         ("Op 70, 1.00 out", [70]),
         ("Op 500's place", [500]),
         ("MHA-MS-02's Op 30 cuts it", []),
@@ -175,6 +181,20 @@ def test_the_scans_reach_the_plans_that_number_their_files() -> None:
 )
 def test_an_op_citation_is_read(text: str, ops: list[int]) -> None:
     assert list(cited_ops(text)) == ops
+
+
+@pytest.mark.parametrize(
+    ("text", "cited"),
+    [
+        # A full name followed by a second number is still checked whole.
+        ("fr-top-frame-22-cross-rear and -24", [("fr-top-frame-22-cross-rear", 22), ("fr-top-frame-22-cross-rear and -24", 24)]),
+        # "and" names two files, not the files between them.
+        ("fr-top-frame-21 and -24", [("fr-top-frame-21", 21), ("fr-top-frame-21 and -24", 24)]),
+        ("fr-top-frame-21 to -23", [("fr-top-frame-21", 21), ("fr-top-frame-21 to -23", 22), ("fr-top-frame-21 to -23", 23)]),
+    ],
+)
+def test_a_program_citation_is_read(text: str, cited: list[tuple[str, int]]) -> None:
+    assert list(cited_programs(text, "fr-top-frame")) == cited
 
 
 @pytest.mark.parametrize(

@@ -60,7 +60,8 @@
 # path radius .019; its square corner keeps the floor corner inside R.010
 # MAX (owner audit 2026-11-29). The cap recesses' floor corner from the
 # 1/2 in end mill's own corner stays inside R.040 MAX. Drill #50 and the
-# plain #21 of the quote are superseded by the taper-length #21 and #51.
+# plain #21 of the quote are superseded by the 6 in extension #21
+# (delegated ruling (Main) 2026-12-07, Q77) and the taper-length #51.
 # The two 2-56 keeper holes are made at assembly (MHA-FR-00), not here.
 title = "Top frame"
 part = "{{cad.drawing_number}}"
@@ -174,6 +175,17 @@ e_peck_mm = 6.35
 ream_peck_mm = 3.048
 knockout_peck_mm = 1.524
 tap21_peck_mm = 4.0
+# The cross-screw #21 (files 22, 24) is the 6 in extension drill 3.00 out,
+# drilling 12.5 diameters deep from the counterbore floor (delegated ruling
+# (Main) 2026-12-07, Q77). The shop's #21 in plain carbon steel is 1800 rpm
+# x .002 (LittleMachineShop "Cutting Speeds", 1006-1026, 60-100 ft/min;
+# AutoDrill "Suggested drilling feed rates", Stl, Carbon, read 2026-11-20,
+# as MHA-FR-01); the Irwin "Metal Drilling" catalog's deep-hole table (p. 3:
+# speed less 10, 20, 30, 35-40% and feed less 10, 10, 20, 20% at 3, 4, 5, 6
+# diameters deep), its deepest row taken in full: 1100 rpm (less 40%) x
+# .0016 (less 20%) = 1.76 in/min; pecks of one diameter or less
+# (tap21_peck_mm), held by the cam recipe's pecks expectation.
+tap21_feed_mm = 44.704
 # Fit-up: each boss top this far above the rail tops before welding: the
 # drawing's .180, both tops still carrying the same .060 allowance. The
 # frame lies tops down, so the fit-up sets and checks the boss's bottom
@@ -207,6 +219,10 @@ chamfer_projection_mm = 31.75
 cbore_projection_mm = 31.75
 drill_projection_max_mm = 101.6
 stub_projection_mm = 38.1
+# The #21 extension drill 3.00 out of the ER16 collet, its 2-1/8 of flute
+# all out, gripped on its shank (the cam recipe refuses less): the stack
+# 284.607 + the chuck 37.846 + 76.2 + 25 to load it, 423.7, under the 431.8
+# (Q77: the shank grip within the tool-change stack).
 tap21_projection_mm = 76.2
 frame_x_mm = 445.0
 frame_y_mm = 268.986
@@ -283,8 +299,8 @@ name = "#4 stub drill"
 ref = "frame-clearance-stub-drill"
 [[tools]]
 id = "drill-21"
-name = "#21 taper-length drill"
-ref = "drill-21-taper-length"
+name = "#21 extension drill, 6 in"
+ref = "drill-21-extension-6"
 [[tools]]
 id = "tap-1-4-20"
 name = "1/4-20 plug tap"
@@ -881,7 +897,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "First caliper WEST's width, outer side to the inner face of its flange, and write it down: Op 280's Z. On 1/2 parallels, outer sides up: WEST's top against the fixed jaw, EAST's hub layer against WEST's underside, EAST's top toward the moving jaw and its hub to your left (−X), so the set boss, spot face and #7 at X−.1216 fall on the hub file 08 left there. Centred along the jaws, WEST's copes about level with EAST's (the file runs .35 past each end). Jaw tight, then the two small screw jacks (HHIP 3901-0076, .91 to 1.18 in) on the vise bed, one under each web's free edge at X+1.0 (clear of the hub; each web's underside is .95 above the bed), run up finger snug."
 datum = "fr-top-frame-09 and -10. `G54` X0 midway between EAST's copes (its middle, as Setup 9); Y0 the fixed jaw; Z0 the parallels' top."
-diagram = { file = "diagrams/p09.svg", alt = "File 09, to scale: the end view, WEST and EAST on their inner sides, a small screw jack under each web's free edge; the 1/2 in end mill cutting the outer rebates, the 1/4 in end mill the set boss's spot face, the #7 drill down into the gooseneck bore at X-.1216 Y-2.5895." }
+diagram = { file = "diagrams/p09.svg", alt = "File 09, to scale: the end view, WEST and EAST on their inner sides, a small screw jack under each web's free edge; the 1/2 in end mill cutting the outer rebates, the 1/4 in end mill the set boss's spot face, the #7 drill down to the gooseneck's axis at X-.1216 Y-2.5895 (the gooseneck is drilled after welding)." }
 envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = [85.585, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_blank_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 85.585, along_jaws_mm = "{{process.side_blank_length_mm}}", part_height_mm = "{{process.east_blank_width_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [20.36, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 39.6875, z = 26.67 } }
@@ -942,7 +958,7 @@ milling_cuts = [
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "drill-7"
-diagram = { file = "diagrams/p09-drill.svg", alt = "To scale, the section across EAST at X-.1216: the #7 drill from the spot face down into the gooseneck bore." }
+diagram = { file = "diagrams/p09-drill.svg", alt = "To scale, the section across EAST at X-.1216: the #7 drill from the spot face down to the gooseneck's axis (the gooseneck dashed: drilled in Setup 17)." }
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
@@ -952,7 +968,7 @@ feed = "3.3 in/min"
 milling_cuts = [
   { name = "set tap drill", kind = "drill", phase = "finish", cutter_dia_mm = 5.1054, flutes = 2, rpm = 1100, feed_mm_min = 83.82, stations_mm = [-3.088] },
 ]
-hole_depth_mm = 18.0
+hole_depth_mm = 22.6
 peck = { step_mm = 3.81, retract = "full" }
 inspection = "When the file ends: the spot face Ø{{cad.set_spot_dia_min_in:.3dot}}–{{cad.set_spot_dia_max_in:.3dot}}; the set boss {{cad.set_boss_width_min_in:.2dot}}–{{cad.set_boss_width_max_in:.2dot}} along EAST; WEST's and EAST's flanges {{cad.west_rail_flange_width_min_in:.2dot}}–{{cad.west_rail_flange_width_max_in:.2dot}} across and .350–.410 thick (the drawing's {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} plus the .060 top allowance), at both ends (calipers). Out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.set_spot_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.set_boss_width_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.west_rail_flange_width_band_mm}}" }, { gauge = "calipers", band_mm = [8.89, 10.414] }]
@@ -963,7 +979,7 @@ tool = "tap-guide"
 drilling = "none"
 sizing = "other"
 instruction = "Run fr-top-frame-10-east-set-tap: `M6 T8`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file parks it over the #7 hole at the machine top."
-diagram = { file = "diagrams/p10.svg", alt = "File 10: EAST on its inner side in the vise; the 1/4-20 tap in the T-handle wrench in the #7 hole, the tap guide's spring point in the wrench's centre hole; the tap through into the gooseneck bore." }
+diagram = { file = "diagrams/p10.svg", alt = "File 10: EAST on its inner side in the vise; the 1/4-20 tap in the T-handle wrench in the #7 hole, the tap guide's spring point in the wrench's centre hole; the tap down to the gooseneck's axis (the gooseneck marked, drilled after welding)." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1098,7 +1114,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/weld.svg", alt = "To scale, from above: the frame laid out top down on 1-2-3 blocks on the weld table, R1 FRONT toward you, R2 REAR away, WEST right, EAST left, every piece labelled: R1's and R2's mid-length paint arrows pointing left, WEST and EAST in their copes, CB's tongues in the land slots .59 left of the bosses' midpoint, EAST's hub standing up .12 toward R2 REAR, the four bosses B in the copes standing .24 above the rail tops; J1 all round each boss, J2 at CB's ends; the tack order numbered." }
+diagram = { file = "diagrams/weld.svg", alt = "To scale, from above: the frame laid out top down on 1-2-3 blocks on the weld table, R1 FRONT toward you, R2 REAR away, WEST right, EAST left, every piece labelled: R1's and R2's mid-length paint arrows pointing left, WEST and EAST in their copes, CB's tongues in the land slots .59 left of the bosses' midpoint, EAST's hub standing up .12 toward R2 REAR, not yet bored, the four bosses B in the copes standing .18 above the rail tops; J1 all round each boss, J2 at CB's ends; the tack order numbered." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1683,15 +1699,15 @@ peck = "none"
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "drill-21"
-diagram = { file = "diagrams/cross-21.svg", alt = "To scale, the frame on edge: the #21 drill across the socket into the far wall." }
+diagram = { file = "diagrams/cross-21.svg", alt = "To scale, the frame on edge: the #21 extension drill, 3.00 out, across the socket into the far wall." }
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T16` (the #21 taper-length drill in the ER16 chuck, its collet changed to the ER16 collet 4.5 mm; set 1400): across the socket into the far wall, pecked .15, {{cad.cross_taps_drill_depth_nominal_in:.2dot}} from the counterbore floor."
-rpm = 1400
-feed = "2.8 in/min"
+instruction = "Same file, `M6 T16` (the #21 6 in extension drill in the ER16 chuck, {{process.tap21_projection_mm:in.2f}} out on its shank, its collet changed to the ER16 collet 4.5 mm; set 1100): across the socket into the far wall, pecked .15, {{cad.cross_taps_drill_depth_nominal_in:.2dot}} from the counterbore floor. 12.5 diameters deep: 1800 x .002 less 40% and 20% (Irwin deep-hole table)."
+rpm = 1100
+feed = "{{process.tap21_feed_mm:in.2f}} in/min"
 milling_cuts = [
-  { name = "tap drills rear", kind = "drill", phase = "finish", cutter_dia_mm = 4.0386, flutes = 2, rpm = 1400, feed_mm_min = 71.12, stations_mm = [262.128] },
+  { name = "tap drills rear", kind = "drill", phase = "finish", cutter_dia_mm = 4.0386, flutes = 2, rpm = 1100, feed_mm_min = "{{process.tap21_feed_mm}}", stations_mm = [262.128] },
 ]
 # The #21 cuts only in the far wall: it passes the #4 clearance and the
 # socket's air first; the far wall's hole is its drilled depth.
@@ -1741,11 +1757,11 @@ tool = "drill-21"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T16` (the #21, in the ER16 collet 4.5 mm; set 1400): the front tap drills."
-rpm = 1400
-feed = "2.8 in/min"
+instruction = "Same file, `M6 T16` (the #21 extension drill, in the ER16 collet 4.5 mm; set 1100): the front tap drills."
+rpm = 1100
+feed = "{{process.tap21_feed_mm:in.2f}} in/min"
 milling_cuts = [
-  { name = "tap drills front", kind = "drill", phase = "finish", cutter_dia_mm = 4.0386, flutes = 2, rpm = 1400, feed_mm_min = 71.12, stations_mm = [262.128] },
+  { name = "tap drills front", kind = "drill", phase = "finish", cutter_dia_mm = 4.0386, flutes = 2, rpm = 1100, feed_mm_min = "{{process.tap21_feed_mm}}", stations_mm = [262.128] },
 ]
 hole_depth_mm = 20.8
 peck = { step_mm = 4.0, retract = "full" }

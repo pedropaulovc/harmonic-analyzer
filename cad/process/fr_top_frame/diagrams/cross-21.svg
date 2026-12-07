@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 620" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. #21 taper-length 4.04, 76.2 out, its full diameter 49.276 below the counterbore floor (point beyond). -->
+  <!-- Generated hand picture, to scale. #21 6 in extension drill 4.04, 76.2 out, its full diameter 49.276 below the counterbore floor (point beyond). -->
   <rect class="paper" x="0" y="0" width="880" height="620"/>
   <text class="title" x="20" y="20">Setup 19, file 22: the #21 across the socket into the far wall (section on the left bosses' axes, to scale, 1.5 px/mm)</text>
   <rect class="fixture-table" x="175.0" y="575.0" width="525.0" height="15.0"/>
@@ -30,7 +30,7 @@
   <line class="arrow" x1="362.5" y1="188.9" x2="362.5" y2="218.9"/>
   <line class="leader" x1="560.0" y1="45.0" x2="400.0" y2="165.3"/>
   <circle class="leader-dot" cx="400.0" cy="165.3" r="2.0"/>
-  <text class="label" x="560.0" y="41.0">#21 taper-length drill, pecked .15</text>
+  <text class="label" x="560.0" y="41.0">#21 extension drill, pecked .15</text>
   <line class="leader" x1="30.0" y1="120.0" x2="369.9" y2="181.8"/>
   <circle class="leader-dot" cx="369.9" cy="181.8" r="2.0"/>
   <text class="label" x="30.0" y="116.0">up boss, its socket's axis Z0</text>

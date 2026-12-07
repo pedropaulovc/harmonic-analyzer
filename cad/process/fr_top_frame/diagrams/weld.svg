@@ -29,7 +29,6 @@
   <rect class="clamp" x="270.1" y="177.0" width="14.0" height="14.0"/>
   <rect class="clamp" x="270.1" y="349.0" width="14.0" height="14.0"/>
   <circle class="part-kept" cx="253.0" cy="266.9" r="15.0"/>
-  <circle class="part-kept" cx="253.0" cy="266.9" r="6.5" fill="#fff"/>
   <text class="label" x="450.0" y="426.0" text-anchor="middle">R1 FRONT</text>
   <text class="label" x="450.0" y="128.0" text-anchor="middle">R2 REAR</text>
   <text class="label" x="686.0" y="274.0">WEST</text>
