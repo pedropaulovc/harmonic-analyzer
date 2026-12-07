@@ -28,8 +28,8 @@ from _session import run_build
 from solidworks_mcp.adapters.solidworks.drawing import add_note, new_drawing, save_drawing
 from solidworks_mcp.adapters.sw_type_info import constant
 
-PHASE = "convert"
-RUN_SALT = "convert-2"
+PHASE = "verify"
+RUN_SALT = "verify-1"
 OUT = Path(__file__).resolve().parents[1] / "out" / "reports" / "ansi-template-probe"
 WORK = OUT / "work"
 
