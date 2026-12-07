@@ -591,27 +591,31 @@ _BLIND_DEPTH_TOKENS = re.compile(r"<HOLE-DEPTH>\s*<hw-depth>")
 # drilled through the boss before welding and .50 deep into the side rail's
 # cope on the same axis.  Its length from the floor moves with the barrel
 # and the floor, so the native drill depth (the model's nominal two-piece
-# hole, CROSS_TAP_DRILL_DEPTH) is not printed: the drill row says where the
-# #21 runs and how deep the rail's piece is.  The thread depth stays the
-# native variable, from the counterbore floor.
+# hole, CROSS_TAP_DRILL_DEPTH) is not printed: the drill row says
+# where the #21 runs and how deep the rail's piece is.  The thread depth
+# stays the native variable, its origin on its own row.  Rule 7 allows the
+# size, depth and thread rows plus two lines of words: the review of farm
+# run 20261207T200133130Z read the five-row form (the origin and the mate
+# on two rows of words under the extent's two) as too long, so each depth
+# row carries its origin and one row names the mate.
 CROSS_TAP_COUNT = "4X"
 CROSS_TAP_DRILL_EXTENT_TEXT = (
-    "THRU BOSS,\n<HOLE-DEPTH>"
+    "THRU BOSS, <HOLE-DEPTH>"
     f"{render_number(SIDE_RAIL_COPE_HOLE_DEPTH / IN, UNIT, SIDE_RAIL_COPE_HOLE_PLACES)}"
     " INTO SIDE RAIL"
 )
-CROSS_TAP_MATE_LINE = (
-    "FOR MHA-FR-VN-53, FAR WALL ONLY,\nTHREAD DEPTH FROM COUNTERBORE FLOOR"
-)
+CROSS_TAP_THREAD_ORIGIN = " FROM COUNTERBORE FLOOR"
+CROSS_TAP_MATE_LINE = "FOR MHA-FR-VN-53, FAR WALL ONLY"
 _NATIVE_COUNT = "<NUM_INST>X"
 _TAP_DRILL_DEPTH_TOKENS = re.compile(r"<HOLE-DEPTH>\s*<hw-tapdrldepth>")
+_THREAD_DEPTH_TOKEN = "<hw-threaddepth>"
 
 
 def cross_tap_definitions(definitions: dict[int, str]) -> dict[int, str]:
     """The cross-tap callout's definitions with the native count written as
     CROSS_TAP_COUNT, the native drill depth replaced by
-    CROSS_TAP_DRILL_EXTENT_TEXT, and CROSS_TAP_MATE_LINE under the native
-    rows."""
+    CROSS_TAP_DRILL_EXTENT_TEXT, CROSS_TAP_THREAD_ORIGIN after the thread
+    depth, and CROSS_TAP_MATE_LINE under the native rows."""
     if set(definitions) != {5, 6, 7, 8}:
         raise RuntimeError(f"unexpected hole-callout parts: {definitions!r}")
     owners = [part for part, text in definitions.items() if _NATIVE_COUNT in text]
@@ -622,11 +626,20 @@ def cross_tap_definitions(definitions: dict[int, str]) -> dict[int, str]:
     ]
     if len(depths) != 1:
         raise RuntimeError(f"cross-tap callout lacks one native drill depth: {definitions!r}")
+    threads = [
+        part for part, text in definitions.items() for _ in range(text.count(_THREAD_DEPTH_TOKEN))
+    ]
+    if len(threads) != 1:
+        raise RuntimeError(f"cross-tap callout lacks one native thread depth: {definitions!r}")
     (part,) = owners
     updated = {**definitions, part: definitions[part].replace(_NATIVE_COUNT, CROSS_TAP_COUNT, 1)}
     (depth_part,) = depths
     updated[depth_part] = _TAP_DRILL_DEPTH_TOKENS.sub(
         CROSS_TAP_DRILL_EXTENT_TEXT, updated[depth_part]
+    )
+    (thread_part,) = threads
+    updated[thread_part] = updated[thread_part].replace(
+        _THREAD_DEPTH_TOKEN, _THREAD_DEPTH_TOKEN + CROSS_TAP_THREAD_ORIGIN
     )
     below = updated[8].rstrip()
     updated[8] = f"{below}\n{CROSS_TAP_MATE_LINE}" if below else CROSS_TAP_MATE_LINE
@@ -4099,6 +4112,7 @@ def _count_cross_taps(display: Any) -> None:
         or printed.count(CROSS_TAP_MATE_LINE) != 1
         or printed.count("THRU BOSS,") != 1
         or printed.count(" INTO SIDE RAIL") != 1
+        or printed.count(CROSS_TAP_THREAD_ORIGIN) != 1
         or "<hw-tapdrldepth>" in "".join(persisted.values())
     ):
         raise RuntimeError(

@@ -4017,9 +4017,8 @@ def test_near_wall_clearance_opens_the_near_wall_from_the_counterbore_floor() ->
 
 
 def test_cross_tap_callout_states_far_wall_only() -> None:
-    assert drawing.CROSS_TAP_MATE_LINE == (
-        "FOR MHA-FR-VN-53, FAR WALL ONLY,\nTHREAD DEPTH FROM COUNTERBORE FLOOR"
-    )
+    assert drawing.CROSS_TAP_MATE_LINE == "FOR MHA-FR-VN-53, FAR WALL ONLY"
+    assert drawing.CROSS_TAP_THREAD_ORIGIN == " FROM COUNTERBORE FLOOR"
     assert "PHASE" not in drawing.CROSS_TAP_MATE_LINE
     assert not hasattr(drawing, "CROSS_CLEARANCE_TOTAL_TEXT")
     assert drawing.CROSS_TAP_FEATURES == ("SideTapsFront", "SideTapsRear")
@@ -4944,7 +4943,9 @@ def test_cross_tap_callout_counts_all_four_taps_then_names_its_mate() -> None:
     TOTAL" read as a private phrase (rule 26).  The native count becomes
     one 4X, the thread variables stay, and the mate line follows the thread
     row.  Owner ruling 2026-12-07 (Q64 A): the drill depth becomes the
-    two-piece hole's extent, through the boss and .50 into the side rail."""
+    two-piece hole's extent, through the boss and .50 into the side rail;
+    each depth row carries its own origin, so the callout keeps one row of
+    words (rule 7; review of farm run 20261207T200133130Z)."""
     native = {
         5: "<hw-thread> <HOLE-DEPTH><hw-threaddepth>",
         6: "",
@@ -4952,19 +4953,24 @@ def test_cross_tap_callout_counts_all_four_taps_then_names_its_mate() -> None:
         8: "",
     }
     updated = drawing.cross_tap_definitions(native)
-    assert updated[7] == (
-        "4X <MOD-DIAM><hw-tapdrldia> THRU BOSS,\n<HOLE-DEPTH>.50 INTO SIDE RAIL"
-    )
-    assert updated[5] == native[5] and updated[6] == native[6]
-    assert updated[8] == "FOR MHA-FR-VN-53, FAR WALL ONLY,\nTHREAD DEPTH FROM COUNTERBORE FLOOR"
+    assert updated == {
+        5: "<hw-thread> <HOLE-DEPTH><hw-threaddepth> FROM COUNTERBORE FLOOR",
+        6: "",
+        7: "4X <MOD-DIAM><hw-tapdrldia> THRU BOSS, <HOLE-DEPTH>.50 INTO SIDE RAIL",
+        8: "FOR MHA-FR-VN-53, FAR WALL ONLY",
+    }
     assert drawing.cross_tap_definitions({**native, 8: "X"})[8] == (
-        "X\nFOR MHA-FR-VN-53, FAR WALL ONLY,\nTHREAD DEPTH FROM COUNTERBORE FLOOR"
+        "X\nFOR MHA-FR-VN-53, FAR WALL ONLY"
     )
     with pytest.raises(RuntimeError, match="one instance count"):
         drawing.cross_tap_definitions({**native, 7: native[7].replace("<NUM_INST>X ", "")})
     with pytest.raises(RuntimeError, match="one native drill depth"):
         drawing.cross_tap_definitions(
             {**native, 7: native[7].replace(" <HOLE-DEPTH><hw-tapdrldepth>", "")}
+        )
+    with pytest.raises(RuntimeError, match="one native thread depth"):
+        drawing.cross_tap_definitions(
+            {**native, 5: native[5].replace("<hw-threaddepth>", "")}
         )
 
 
