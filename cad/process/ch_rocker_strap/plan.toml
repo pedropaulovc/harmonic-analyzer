@@ -488,7 +488,7 @@ steps = [
 # over the plate, so the 3D probe's 1/8 in ball cannot get below their tops
 # without riding on the plate.
 [[setups.operations]]
-instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out; console `M6 T1` (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out; console `M6 T1` (the 1/2 in end mill, Haas 03-0060, {{process.half_mill_projection_mm:in.3dot}} in out of the collet)."
 
 # Owner ruling 2026-11-23: "Pick one washer from the pack of 100 by
 # measurement and keep it with the fixture ... The traveler says to mike it
@@ -543,7 +543,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-01-rough-faces (`M6 T1`, 1/2 in end mill, Haas 03-0060, {{process.half_mill_projection_mm:in.3dot}} out of the collet; set 2800): face 1 at Z {{cad.rough_face_1_z_in:.4dot}}. At its `M0` (spindle off, cutter retracted): unclamp, turn the blank over end for end (face 2 up, the same long edge on the fence, the other end on the end stop), reclamp, Cycle Start: face 2 at Z {{cad.rough_face_2_z_in:.4dot}}."
+instruction = "Run ch-rocker-strap-01-rough-faces (`M6 T1`, the 1/2 in end mill; set 2800): face 1 at Z {{cad.rough_face_1_z_in:.4dot}}. At its `M0` (spindle off, cutter retracted): unclamp, turn the blank over end for end (face 2 up, the same long edge on the fence, the other end on the end stop), reclamp, Cycle Start: face 2 at Z {{cad.rough_face_2_z_in:.4dot}}."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "face rough", kind = "end", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_rough_doc_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [0, "{{cad.blank_length_mm}}"] },
