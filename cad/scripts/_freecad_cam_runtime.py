@@ -459,12 +459,16 @@ def post(sections, path, name, comment, load_first=False):
     and the ``setting`` its tool change asks for (the spindle stays off). A
     single section is its Job's post as it is. Several are one program from
     the first section's tool: each later tool starts at ``M5``, an operator
-    comment (the speed to set by hand, or spindle off) and ``M6 T<n>``, which
-    the sender (CNCjs, Manual Tool Change) expands into its tool change and
-    tool-setter probe. A section that keeps the tool but changes speed starts
-    at an operator comment and ``M0`` (the PM-30MV's speed is set by hand);
-    one after a manual section of its tool, or with the tool and speed
-    running, carries on. Each posted section runs from its own ``M3 S`` word;
+    comment (the speed to set by hand, or spindle off) and ``M6 T<n>``: CNCjs
+    pauses there and the operator runs the tool-change macros, which leave
+    millimetres and the head parked over the tool setter, so the section
+    then restates its modal words (``_gcode.RESUME_LINE``, inches) and moves
+    to its first X Y before it lowers. A section that keeps the tool but
+    changes speed starts at an operator comment and ``M0`` (the PM-30MV's
+    speed is set by hand); one after a manual section of its tool, or with
+    the tool and speed running, carries on. Each posted section runs from its
+    own ``M3 S`` word (the macros stop the spindle) and its feed moves carry
+    their F words;
     earlier postambles and later preambles are dropped.
 
     With ``load_first`` the program loads its first tool the same way, right
@@ -528,8 +532,7 @@ def post(sections, path, name, comment, load_first=False):
             speed = next((t[2] for t in tools[index:] if t[0] == number and t[2] is not None), None)
             setting = f"SET SPINDLE TO {speed:g} RPM" if speed else manual
             # CNCjs strips comments before sending and shows the pending
-            # %msg at the M6's pause (GrblController, Manual Tool Change),
-            # so the speed to set, or spindle off, reaches the operator.
+            # %msg in its M6 pause banner (GrblController, "Ignore M6").
             out += ["M5", f"%msg TOOL CHANGE: T{number} {label}, {setting}", f"M6 T{number}"]
         elif previous is not None and rpm is not None and previous[1] is not None:
             if rpm != previous[1]:
@@ -541,6 +544,7 @@ def post(sections, path, name, comment, load_first=False):
         out += body
         previous = (number, rpm)
     out += postamble or []
+    out = _gcode.resume_after_tool_changes(out)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(out) + "\n")
     return path, None if manual_only else os.path.abspath(sources.pop())

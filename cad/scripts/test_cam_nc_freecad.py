@@ -73,7 +73,7 @@ def build(ctx, rt):
         plates[name] = rt.profile(job, tc6, name, rt.top_face(rt.model(job), 3), "Outside", "CCW", 3, 0, 3, clearance=10)
     rt.generate(doc)
     # P4: a manual section (the recipe's own G-code, spindle off) between two tools.
-    probe = {"tool": 8, "label": "probe", "setting": "SPINDLE OFF - PROBE IN", "gcode": ["G0 Z20.000"]}
+    probe = {"tool": 8, "label": "probe", "setting": "SPINDLE OFF - PROBE IN", "gcode": ["G0 Z20.000", "G0 X0.000 Y-5.000"]}
     return {"ops": {"face": face, "edges": edges, **sections, "probe": probe, "face_inset": face_inset, **plates}}
 '''
 
@@ -129,6 +129,12 @@ def test_freecad_posts_real_rapids_zigzag_faces_and_conventional_edges(tmp_path)
     assert "%msg TOOL CHANGE: T1 1/2 in endmill, SET SPINDLE TO 2250 RPM" in text
     assert "%msg TOOL CHANGE: T8 probe, SPINDLE OFF - PROBE IN" in text
     assert not any(line.startswith("%msg TOOL CHANGE:") and "001" in line for line in text.splitlines())
+    # After each M6 the macros' millimetres are undone and the parked head
+    # crosses to the section's first X Y before it lowers.
+    lines = text.splitlines()
+    t8 = lines.index("M6 T8")
+    assert lines[t8 + 1:t8 + 4] == [_gcode.RESUME_LINE, "G0 X0.0000 Y-0.1969", "G0 Z0.7874"]
+    assert lines[lines.index("M6 T1") + 1] == _gcode.RESUME_LINE
     # Every file is posted in inches (G20, no G21), the manual section's
     # millimetre line and the header's tool diameters too.
     for name, _ops in _PROGRAMS:
