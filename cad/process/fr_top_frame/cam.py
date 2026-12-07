@@ -776,7 +776,7 @@ def context(
         "ball": ("ballend", 2),
         "em-3-8": ("endmill", 3),
         "em-quarter": ("endmill", 3),
-        "em-5-16": ("endmill", 4),
+        "em-5-16": ("endmill", 2),
         "chamfer": ("chamfer", 2),
         "reamer": ("reamer", None),
     }
@@ -1296,7 +1296,8 @@ def context(
                 section(name, "spot", "gooseneck spot", face, [["gooseneck_spot", "spot the gooseneck",
                         _spot(goose_at, face, face - spot_depth, top + TABLE_CLEAR_MM)]], stock,
                         {**goose_holes, "z_bottom": _r(face - spot_depth)})
-                goose_tip = z_of(top_y) - _point(goose["nominal_dia"]) - through
+                # Through the top as it stands here: rough, .02 over finished.
+                goose_tip = z_of(top_y + fa) - _point(goose["nominal_dia"]) - through
                 section(name, "drill-33-64", "gooseneck bore", face, [["gooseneck_drill", "drill the gooseneck 33/64 through the hub",
                         _pecked(goose_at, face, goose_tip, p["gooseneck_peck_mm"], top + TABLE_CLEAR_MM)]], stock,
                         {**goose_holes, "z_bottom": _r(goose_tip)})

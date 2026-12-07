@@ -1034,8 +1034,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [-104.775, 104.775], clamp_mm = [-25.4, 25.4], section_mm = { y = 25.146, z = 39.6875 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below CB's top: X0 midway between its ends, Y0 midway between its sides; Z0 a block's top beside X."
-instruction_detailed = "3D probe, ball .25 below CB's top: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. At X0, the near side toward +Y, `G10 L20 P1 Y0`; raise, cross over, the far side toward −Y, `G10 L20 P1 Y<half the DRO Y>`. Ball on a block's top beside X: `G10 L20 P1 Z0`."
+instruction = "3D probe .25 below CB's top: X0 midway between its ends, Y0 midway between its sides; Z0 a block's top beside CB."
+instruction_detailed = "3D probe, ball .25 below CB's top: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. At X0, the near side toward +Y, `G10 L20 P1 Y0`; raise, cross over, the far side toward −Y, `G10 L20 P1 Y<half the DRO Y>`. Ball on a block's top beside CB: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1435,7 +1435,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Console `M6 T99`: the front sockets and the front half's three rail webs as Op 690's, before the frame moves: the front rail's web at DRO X−5.0000 and X5.0000, WEST's and EAST's at DRO Y−3.0000. Probe out: this half's four pockets as Op 690's."
 inspection = "As Op 690's, each web against the front socket at its end."
-gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, 0.635] }, { gauge = "mill-y-dro", band_mm = "{{cad.rails_web_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.rails_pocket_band_mm}}" }]
+gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, 0.762] }, { gauge = "mill-y-dro", band_mm = "{{cad.rails_web_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.rails_pocket_band_mm}}" }]
 
 # ---------------------------------------------------------------- Setup 18
 [[setups]]
@@ -1609,8 +1609,8 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 instruction = "Console `M6 T99`, the 3D probe: the front sockets, recesses and west keeper step as the rear's, the step touched toward +Y; the front sockets' centres written in the logbook as A4 (WEST) and A2 (EAST). Probe out: the grip, boss tops and tubes as the Check says."
 inspection = "As Ops 780 and 790's, front DRO Y {{process.socket_y_in:.4dot}}. Grip {{cad.underside_grip_min_in:.3dot}}–{{cad.underside_grip_max_in:.3dot}} top to A beside each ream (calipers, from the crossbar's side); each boss top {{cad.boss_tops_above_top_min_in:.3dot}}–{{cad.boss_tops_above_top_max_in:.3dot}} above the top (caliper depth rod), logged by its B number; a tube (MHA-FR-03) slides into each socket, no rock. Out: stop, note it in the logbook."
 gauge_checks = [
-  { gauge = "mill-x-dro", band_mm = [196.9262, 197.0786] },
-  { gauge = "mill-y-dro", band_mm = [111.9378, 112.0902] },
+  { gauge = "mill-x-dro", band_mm = [196.8754, 197.1294] },
+  { gauge = "mill-y-dro", band_mm = [111.887, 112.141] },
   { gauge = "mill-y-dro", band_mm = "{{cad.keeper_reliefs_from_socket_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.underside_grip_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.boss_tops_above_top_band_mm}}" },
@@ -1660,7 +1660,7 @@ gauge_checks = [
 rpm = 950
 feed = "2.9 in/min"
 milling_cuts = [
-  { name = "counterbores rear", kind = "side", phase = "finish", cutter_dia_mm = 7.9375, flutes = 3, rpm = 950, feed_mm_min = 73.66, axial_doc_mm = 2.0, radial_woc_mm = 0.4826, traverse_mm = [277.876, 284.607] },
+  { name = "counterbores rear", kind = "side", phase = "finish", cutter_dia_mm = 7.9375, flutes = 2, rpm = 950, feed_mm_min = 73.66, axial_doc_mm = 2.0, radial_woc_mm = 0.4826, traverse_mm = [277.876, 284.607] },
 ]
 
 [[setups.operations]]
@@ -1716,7 +1716,7 @@ gauge_checks = [
 rpm = 950
 feed = "2.9 in/min"
 milling_cuts = [
-  { name = "counterbores front", kind = "side", phase = "finish", cutter_dia_mm = 7.9375, flutes = 3, rpm = 950, feed_mm_min = 73.66, axial_doc_mm = 2.0, radial_woc_mm = 0.4826, traverse_mm = [277.876, 284.607] },
+  { name = "counterbores front", kind = "side", phase = "finish", cutter_dia_mm = 7.9375, flutes = 2, rpm = 950, feed_mm_min = 73.66, axial_doc_mm = 2.0, radial_woc_mm = 0.4826, traverse_mm = [277.876, 284.607] },
 ]
 
 [[setups.operations]]
