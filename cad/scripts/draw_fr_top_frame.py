@@ -2698,7 +2698,7 @@ def _hide_cosmetic_threads(adapter: Any, view: Any, *, label: str) -> int:
     return hidden
 
 
-def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
+def _hub_boss_section(adapter: Any, parent_view: Any) -> tuple[Any, list[Any]]:
     """A removed section through the hub rail at the bore/set-tap axis.
 
     The cutting line runs from outside the set-screw boss to just past the
@@ -2708,6 +2708,9 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
     H-H/E-E.  (History: a full-width cut then ``Crop2`` to the hub, whose
     leftover construction midlines had to be hunted down and whose position
     had to be re-derived from the cropped outline.)
+    It returns the view and its imported .83, which the build's
+    part-authored precision proof reads (farm run
+    20261207T052502677Z: left out, the proof failed on SetSpotFaceStart).
     """
     _pin_sheet_scale(adapter)
     line = [
@@ -2799,7 +2802,7 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
         adapter, view, label="K-K set-screw boss section", cut_surface_only=True,
         removed=True,
     )
-    return view
+    return view, spot_from_axis
 
 
 def _hanger_section(adapter: Any, parent_view: Any) -> tuple[Any, list[Any]]:
@@ -5533,7 +5536,8 @@ def build(adapter: Any) -> dict[str, str]:
     set_hidden_lines_removed(adapter, detail_left)
     if add_note(adapter, HUB_LEFT_TITLE, *HUB_LEFT_TITLE_XY) is None:
         raise RuntimeError("failed to label top-frame hub side view")
-    hub_section = _hub_boss_section(adapter, hub_top)
+    hub_section, hub_section_dimensions = _hub_boss_section(adapter, hub_top)
+    imported_annotations += hub_section_dimensions
     _position_view_caption(adapter, hub_section, HUB_SECTION_CAPTION_XY)
     # Sheet 7 imports before sheet 6: both keep dimensions of the crossbar's
     # one profile sketch, and D's width and station must land here.
