@@ -232,12 +232,12 @@ def test_tap_walls_to_the_edges_pay_both_breaks_and_print_under_the_floor() -> N
     assert WALL_FLOOR_MM == pytest.approx(0.060 * 25.4)
     assert guide.TAP_EDGE_WALL_MIN < WALL_FLOOR_MM - 0.0005
     assert guide.TAP_EDGE_WALL_ACCEPTED == pytest.approx(0.059 * 25.4)
-    # Rule 20: the sheet states the shortfall in note 1, which the banded
-    # Y LOC header cites, and the package declares it (RV-01, delegated
+    # Rule 20: the sheet states the shortfall in note 1, which the Y LOC
+    # header cites, and the package declares it (RV-01, delegated
     # ruling 2026-11-09 pending owner confirmation).
     assert guide.TAP_EDGE_WALL_TEXT == "WALL .059 MIN, TAPS TO EDGES"
     assert drawing.TAP_WALL_NOTE == "1. A1-A9: WALL .059 MIN, TAPS TO EDGES."
-    assert drawing.HOLE_TABLE_BANDED_Y_HEADING.endswith(
+    assert drawing.HOLE_TABLE_Y_HEADING.endswith(
         f"SEE NOTE {drawing.TAP_WALL_NOTE_NUMBER}"
     )
     assert drawing.TAP_WALL_NOTE.startswith(f"{drawing.TAP_WALL_NOTE_NUMBER}. ")
@@ -255,26 +255,61 @@ def test_tap_walls_to_the_edges_pay_both_breaks_and_print_under_the_floor() -> N
 def test_the_taps_print_plain_coordinates_without_gdt() -> None:
     """Owner ruling 2026-11-08 (#2144 item 2.3): noncritical holes, no
     position frame or datums, no spot-through route. The LOC columns are not
-    basic (integration review 20261109T062834910Z): the stations take the
-    title block's .XXX ±.005, and the tap row's band, the shop's drilled-hole
-    row ±.005, prints on every Y LOC value, never in a note."""
-    from pd_platen_guide_spec import (
-        TAP_STATION_BAND,
-        TAP_STATION_PLACES,
-        TAP_Y_BAND,
-        TAP_Y_BAND_TEXT,
-    )
+    basic (integration review 20261109T062834910Z): both print native .XXX,
+    so the title block's ±.005 bands the stations and the tap row alike, and
+    nothing restates it (rule 2)."""
+    from pd_platen_guide_spec import TAP_STATION_BAND, TAP_STATION_PLACES, TAP_Y_BAND
 
     assert not hasattr(guide, "GEOMETRIC_TOLERANCES_MM")
     assert TAP_STATION_PLACES == 3
     assert TAP_STATION_BAND == pytest.approx(0.005 * 25.4)
-    assert TAP_Y_BAND == pytest.approx(0.005 * 25.4)
-    assert TAP_Y_BAND_TEXT == ".140 ±.005"
+    # The builder's wall check uses the band the .XXX row prints.
+    assert TAP_Y_BAND == pytest.approx(TAP_STATION_BAND)
+    assert drawing.HOLE_TABLE_Y_TEXT == ".140"
     assert "±" not in drawing.TAP_WALL_NOTE and "LOC" not in drawing.TAP_WALL_NOTE
     assert not hasattr(drawing, "TAP_ROW_NOTE")
     assert len(drawing.HOLE_TAGS) == len(drawing.HOLE_STATIONS_MM) == 9
     exceptions = _config.parts("pd-platen-guide")["machinist_exceptions"]
     assert [entry["id"] for entry in exceptions] == ["RV-01"]
+
+
+class _PrintedTable:
+    """The read side of a native hole table: header plus one row per tap."""
+
+    def __init__(self, rows: list[list[str]], hidden: tuple[bool, ...] = ()) -> None:
+        self.rows = rows
+        self.TotalColumnCount = len(rows[0])
+        self.RowCount = len(rows)
+        self.hidden = hidden or (False,) * len(rows[0])
+
+    def ColumnHidden(self, column: int) -> bool:
+        return self.hidden[column]
+
+    def DisplayedText2(self, row: int, column: int, _include_hidden: bool) -> str:
+        return self.rows[row][column]
+
+
+def _printed_table(y_text: str = ".140", x_prefix: str = "") -> list[list[str]]:
+    header = ["TAG", "X LOC", "Y LOC\r\nSEE NOTE 1", "SIZE", "MATE"]
+    return [header] + [
+        [tag, f"{x_prefix}{station / 25.4:.3f}", y_text, "#4-40 UNC-2B THRU", mate]
+        for tag, (station, mate) in zip(
+            drawing.HOLE_TAGS, drawing.HOLE_TABLE_MATES.items()
+        )
+    ]
+
+
+def test_hole_table_readback_refuses_a_misprinted_location() -> None:
+    drawing._check_hole_table(_PrintedTable(_printed_table()))
+    for rows in (_printed_table("0.140"), _printed_table(".141")):
+        with pytest.raises(RuntimeError, match="Y LOC"):
+            drawing._check_hole_table(_PrintedTable(rows))
+    with pytest.raises(RuntimeError, match="leading zero"):
+        drawing._check_hole_table(_PrintedTable(_printed_table(x_prefix="0")))
+    with pytest.raises(RuntimeError, match="hidden"):
+        drawing._check_hole_table(
+            _PrintedTable(_printed_table(), (False, False, True, False, False))
+        )
 
 
 def test_drawing_contract_imports_without_pywin32() -> None:

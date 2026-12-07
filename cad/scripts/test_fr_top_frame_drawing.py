@@ -5111,7 +5111,6 @@ def test_hole_table_locations_drop_the_leading_zero() -> None:
     leading-zero option is set before the table is inserted, and the table
     is read back."""
 
-    assert drawing.HOLE_TABLE_LEADING_ZERO == "swLeadingZero_DoNotShow"
     assert drawing.leading_zero_locations(
         (("A1", "0.000", "-8.820", ""), ("A2", "-0.512", ".000", ""))
     ) == ["0.000", "-0.512"]

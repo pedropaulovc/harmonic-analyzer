@@ -24,7 +24,6 @@ import sys
 from typing import Any
 
 from solidworks_mcp.adapters.com_variant import double_array
-from solidworks_mcp.adapters.sw_type_info import constant
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
     auto_center_marks,
@@ -65,7 +64,11 @@ from _drawing_projection import model_point_in_view
 from _part_properties import part_drawing_unit
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sections import create_section_view
-from _drawing_tables import create_view_theoretical_datum, insert_hole_table
+from _drawing_tables import (
+    create_view_theoretical_datum,
+    drop_hole_table_leading_zeros,
+    insert_hole_table,
+)
 from _drawing_view_display import set_hidden_lines_removed
 from _gtol_cylinder import CylinderFace
 from _gtol_face_resolve import resolve_faces
@@ -978,22 +981,9 @@ def _name_hole_table_process(adapter: Any, table: Any) -> None:
     _telemetry.info(f"hole-table process header {heading!r} over sizes {sizes!r}")
 
 
-# Inch sheets drop leading zeros (ASME Y14.5); set Document Properties >
-# Tables > Hole > Leading zeroes to match the sheet.
-HOLE_TABLE_LEADING_ZERO = "swLeadingZero_DoNotShow"
+# Inch sheets drop leading zeros (ASME Y14.5): _drawing_tables'
+# drop_hole_table_leading_zeros sets the option before the table exists.
 HOLE_TABLE_LOC_COLUMNS = (1, 2)
-
-
-def _drop_hole_table_leading_zeros(adapter: Any) -> None:
-    """Set the drawing's hole-table leading-zero option before the table exists."""
-    extension = _early_bound(adapter.currentModel.Extension, "IModelDocExtension")
-    preference = constant("swDetailingLeadingZero")
-    option = constant("swDetailingHoleTable")
-    value = constant(HOLE_TABLE_LEADING_ZERO)
-    if not extension.SetUserPreferenceInteger(preference, option, value):
-        raise RuntimeError("failed to drop the hole table's leading zeros")
-    if int(extension.GetUserPreferenceInteger(preference, option)) != value:
-        raise RuntimeError("hole-table leading-zero option did not persist")
 
 
 def _assert_no_leading_zero_locations(table: Any) -> None:
@@ -1527,7 +1517,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     # No position FCF on this part, so hole-table coordinates stay ordinary
     # .XXX dimensions under the title block's ±.005 (not basic).
-    _drop_hole_table_leading_zeros(adapter)
+    drop_hole_table_leading_zeros(adapter)
     hole_table = insert_hole_table(
         adapter,
         bottom,
