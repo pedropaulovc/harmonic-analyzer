@@ -492,7 +492,7 @@ cite = ["Metal Supermarkets Kent invoice EC234347, line Alloy Steel Round Bar 41
 [stock.1018-flat-1x2]
 form = "flat_bar"
 material = "1018 cold-finish carbon steel"
-note = "To order (unsourced: no price read): 1 x 2 in 1018 cold-roll flat, one 48 in length. Allocation: the setup uprights (fixtures.upright-1x2), two 12 in for MHA-FR-01 Setup 14 and two 11 in for MHA-FR-02 Setup 19, 1/8 saw kerfs. Not owned."
+note = "To order (unsourced: no price read): 1 x 2 in 1018 cold-roll flat, one 24 in length. Allocation: the setup uprights (fixtures.upright-1x2), two 11 in, the one pair for MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19, 1/8 saw kerf. Not owned."
 section_mm = [50.8, 25.4]
-length_mm = 1219.2
+length_mm = 609.6
 status = "to_order"

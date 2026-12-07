@@ -54,9 +54,10 @@
 #    (files 10, 11); the underside (file 13, two runs turned end for end,
 #    its Z0 the pocket ceiling probed, so the pocket depth is held to the
 #    plate itself); the four cross-screw seats standing on the angle plate
-#    (file 14, once per face: spot face, #4 stub, #21 taper-length; the
+#    (file 14, once per face: spot face, #4 stub, #21 extension drill; the
 #    frame C-clamped to two 1 x 2 uprights bolted to
-#    the angle plates (Q66 d1, Main's checks: strong-axis statement, each
+#    the angle plates (delegated ruling (Main) 2026-12-05, Q66 d1, no
+#    precedent, #2144; Main's checks: strong-axis statement, each
 #    upright's foot bolted to its plate); each upright, a cantilever the
 #    full 10.1 in from the table to its C-clamp (E 29e6 psi): the push
 #    toward or off the uprights (Y) bends it about its strong axis (2 in
@@ -69,10 +70,10 @@
 #    clamps, toes about 2.5 in behind the plate's face, need about 90 lbf
 #    between them to hold it down (Main's check, Q66 d1). Cut
 #    after welding from the finished datums, no
-#    drawing change. Q64 resolved: option D, auto-selected after timeout
-#    2026-12-04, owner may reverse. To buy: the R8 ER16 collet chuck TMX
+#    drawing change: Q64, owner question timed out 2026-12-04; default D
+#    applied; owner may reverse; #2144. To buy: the R8 ER16 collet chuck TMX
 #    8-500-1608, ER16 collets 4.5 and 5.5 mm, an ER16 wrench, the #21
-#    taper-length drill: shop fr.toml tools, inventory holders.toml and
+#    6 in extension drill: shop fr.toml tools, inventory holders.toml and
 #    tools-drills.toml, the records MHA-FR-02 cites too); the four sockets transferred from the finished MHA-FR-02
 #    (files 15-18, one a socket, re-picked on C2 and C4 both times); C2
 #    and C4 tapped (file 19); bench: the cross-screw seats tapped 10-32 by
@@ -114,7 +115,7 @@
 # to 19. Program names, the [parameters] and the milling_cuts names are a
 # contract with that recipe. Tool numbers: T1 3/8 in end mill, T2 centre
 # drill, T3 #43 drill, T4 #7 drill, T5 chamfer mill, T6 5/16 end mill, T7
-# #4 stub drill (ER16 5.5 mm collet), T8 #21 taper-length drill (ER16
+# #4 stub drill (ER16 5.5 mm collet), T8 #21 extension drill (ER16
 # 4.5 mm collet), T9 tap guide.
 title = "Harmonic base (welded)"
 part = "{{cad.drawing_number}}"
@@ -202,8 +203,12 @@ cross_rib_saw_mm = 252.73
 # of the cutter), except the welded box's outline (07/08): up to
 # outline_woc_mm, the cutter's width, as the end bars' share levels (05)
 # slot a level deep; finishing walls in one full-depth pass taking
-# finish_wall_mm. Before welding the files cut to size; after welding every
-# face is roughed leaving finish_stock_mm (Q54).
+# finish_wall_mm. The end bars (05) are 2.03 deep, past the 1.75 of
+# flute: their outline finishes in levels of bar_finish_level_mm (each
+# level's shank over the wall the level above finished), and their rough
+# levels below 1.75 stand .004 further off the walls (the shank clears what
+# the flutes cut above). Before welding the files cut to size; after welding
+# every face is roughed leaving finish_stock_mm (Q54).
 em_dia_mm = 9.525
 em_feed_mm = 533.4
 em_plunge_feed_mm = 266.7
@@ -376,7 +381,11 @@ end_bar_pocket_min_mm = 39.243
 end_bar_pocket_max_mm = 39.497
 end_bar_lug_min_mm = 27.432
 end_bar_lug_max_mm = 28.448
-end_bar_minutes = 135
+end_bar_minutes = 137
+bar_finish_level_mm = 25.781
+# The end bars lie on 1-2-3 blocks flat (1 in up), not standing.
+bar_block_height_mm = 25.4
+bar_block_cut_mm = 24.638
 # --- joint preparation and layout (Setup 6): bevel legs W1 .38, W2 .25,
 # W3 .50; the layout lines from the plate's edges and ends.
 w1_bevel_mm = 9.652
@@ -415,7 +424,7 @@ flange_rough_mm = 13.208
 outline_past_mm = 1.27
 outline_woc_mm = 9.525
 pad_wall_mm = 35.052
-top_rough_minutes = 83
+top_rough_minutes = 84
 # Work tops and deepest cuts over the table (envelope): on 1 in blocks, the
 # underside .02 over them: the plate's top 3.26, the outline's bottom .97;
 # deck down, the underside 2.00 up (finish).
@@ -453,7 +462,13 @@ under_rough_max_mm = 0.635
 # 2800 x .001 = 2.8; #7 1500 x .003 = 4.5; #4 stub 1400 x .002 = 2.8; #21 1800
 # x .002 = 3.6; 5/16 HSS end mill 900 rpm (74 ft/min) x 2 x .001 = 1.8;
 # chamfer mill 2800 x 2 x .001 = 5.6. Pecks one drill diameter, full
-# retract.
+# retract. The cross-screw #21 (file 14) is the 6 in extension drill 3.00
+# out, drilling 13.6 diameters deep (delegated ruling (Main) 2026-12-07,
+# Q77): it runs under the #21's 1800 x .002 by the Irwin "Metal Drilling"
+# catalog's deep-hole table (p. 3: speed less 10, 20, 30, 35-40% and feed
+# less 10, 10, 20, 20% at 3, 4, 5, 6 diameters deep), its deepest row taken
+# in full: speed less 40%, 1100 rpm; feed less 20%, .0016; 1100 x .0016 =
+# 1.76 in/min, pecks of one diameter.
 mark_dia_mm = 4.572
 # B1's spot: over the #2 centre drill's pilot, under the #43 drill, so the
 # 4-40 hole keeps a sharp edge (the sheet breaks edges .010 at most).
@@ -494,15 +509,21 @@ chamfer_feed_mm = 142.24
 tap_stack_max_mm = 323.596
 tap_wrench_reach_max_mm = 244.094
 # --- cross-screw seats (file 14): the frame on its edge on the table, the
-# face up 11.31 over it (on blocks the #21's tool change would not clear); the spot face (5/16 HSS end mill, 1.25 out
-# of its collet) .179 deep in levels of .030; the #4 stub .90 out of the
-# ER16 chuck (its .93 drilling depth covers all of it) to .61 below the
-# pad's face (its full diameter .03 into the socket's place); the #21
-# taper-length drill 2.40 out (choked up; the chuck's nose then 15.20 over
-# the table) to cross_tip_mm, its full diameter 1.93 past the spot face's
-# floor. The stacks under the 17.00: the #4's 11.31 + the chuck 1.49 + the
-# drill .90 + 1.00 to load it, 14.70; the #21's 11.31 + 1.49 + 2.40 + 1.00,
-# 16.20.
+# face up 11.31 over it, the highest thing there (the 11 in uprights stand
+# under it); the spot face (5/16 HSS end mill, 1.25 out of its collet)
+# .179 deep in levels of .030; the #4 stub 1.00 out of the ER16 chuck, its
+# .93 of flute all out of the collet, to .61 below the pad's face (its
+# full diameter .03 into the socket's place); the #21 6 in extension drill
+# 3.00 out, its 2-1/8 of flute all out of the collet, gripped on its shank
+# (the cam recipe refuses less; delegated ruling (Main) 2026-12-07, Q77:
+# the shank grip within the 431.8 tool-change stack), to cross_tip_mm, its
+# full diameter 1.93 past the spot face's floor, in the #4 hole's spot; at
+# the hole's bottom the chuck's nose stands .84 over the face and the
+# flutes run out .15 above the spot face's floor, so the chips leave the
+# hole (the cam recipe refuses flutes that end lower). The stacks
+# under the 17.00 (spindle nose to table at the top of Z): the #4's 11.31 +
+# the chuck 1.49 + the drill 1.00 + 1.00 to load it, 14.80; the #21's
+# 11.31 + 1.49 + 3.00 + 1.00 to load it, 16.80.
 cross_work_mm = 287.274
 cross_x_mm = 197.0024
 cross_y_span_mm = 25.4
@@ -511,15 +532,16 @@ spotface_depth_mm = 4.5466
 spotface_level_mm = 0.762
 spotface_feed_mm = 45.72
 er16_projection_mm = 37.846
-stub_out_mm = 22.86
+stub_out_mm = 25.4
 stub_depth_mm = 15.494
 stub_feed_mm = 71.12
-drill_21_out_mm = 60.96
+drill_21_out_mm = 76.2
 cross_tip_mm = 54.788
-# The #21 cuts from the #4 hole's floor (stub_depth_mm) to its tip: L/D 9.7.
+# The #21 cuts from the #4 hole's floor (stub_depth_mm) to its tip: L/D 9.7
+# (the hole 13.6 diameters deep from the face).
 drill_21_cut_mm = 39.294
 drill_21_peck_mm = 4.0386
-drill_21_feed_mm = 91.44
+drill_21_feed_mm = 44.704
 # --- sockets (files 15-18): at X ±socket_x_mm, Y ±socket_y_mm nominal;
 # helixes of socket_helix_mm a turn at Ø socket_helix_dia_mm (its path
 # inside the cutter's radius: no core left) then Ø socket_rough_dia_mm to
@@ -576,19 +598,20 @@ id = "spotface-em"
 name = "5/16 end mill LMS 6784, interpolated: its square corner keeps the floor corner within R.010 MAX"
 ref = "basebar-counterbore"
 # The near-wall clearance hole is Ø.206 +.004/0 (.206-.210): the #4 (.209)
-# short-length (screw-machine) drill drills it inside the band, choked up
-# in the ER16 chuck's 5.5 mm collet (the jobber stands too proud with the
-# base on edge; tools-cutting.toml frame-clearance-stub-drill, McMaster
-# 2896A514, 2-3/8 OAL), the same as MHA-FR-02's (Main 2026-12-06, Q73 (a):
-# buy the #4 stub, no GO/NO-GO pins, no hand rework).
+# short-length (screw-machine) drill drills it inside the band, held on
+# its shank in the ER16 chuck's 5.5 mm collet (the jobber stands too proud
+# with the base on edge; tools-cutting.toml frame-clearance-stub-drill,
+# McMaster 2896A514, 2-3/8 OAL), the same as MHA-FR-02's (delegated ruling
+# (Main) 2026-12-06, Q73 a: buy the #4 stub, no GO/NO-GO pins, no hand
+# rework).
 [[tools]]
 id = "stub-4"
 name = "#4 stub drill"
 ref = "frame-clearance-stub-drill"
 [[tools]]
 id = "drill-21"
-name = "#21 taper-length drill"
-ref = "drill-21-taper-length"
+name = "#21 extension drill, 6 in"
+ref = "drill-21-extension-6"
 [[tools]]
 id = "er16"
 name = "ER16 collet chuck"
@@ -652,9 +675,9 @@ name = "3/8-16 x 1-1/2 socket head cap screws, four"
 ref = "shcs-3-8-16x1-1-2"
 [[tools]]
 id = "uprights"
-name = "Two 1 x 2 steel uprights, 12 in long, sawn square; in one 1 in face of each, two 3/8-16 holes tapped 1-1/4 deep, 1.25 and 3.25 from one end; two 13/32 holes through one leg of each angle plate to match (the drilled leg), centred"
+name = "Two 1 x 2 steel uprights, 11 in long (the pair MHA-FR-02's Setup 19 uses), sawn square; in one 1 in face of each, two 3/8-16 holes tapped 1-1/4 deep, 1.25 and 3.25 from one end; two 13/32 holes through one leg of each angle plate to match (the drilled leg), centred"
 ref = "upright-1x2"
-description = "Setup uprights, 1 x 2 1018 flat, two 12 in, each with two 3/8-16 tapped holes (shop-made)"
+description = "Setup uprights, 1 x 2 1018 flat, two 11 in, each with two 3/8-16 tapped holes (shop-made)"
 [[tools]]
 id = "weld-table"
 name = "Weld table (makerspace)"
@@ -880,8 +903,8 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "One bar at a time, its TOP face down, one long 2 in face toward you (it becomes the inner face; the two are alike), lengthwise along X over the middle T-slot. Three 1-2-3 blocks lying flat (1 in up), 3 in along X and 2 in across the bar, flush with its far (outer) face, so their front faces are {{process.bar_block_back_mm:in.2f}} behind the inner face: one under the bar's middle and one centred {{process.bar_block_x_mm:in.2f}} each side. No cut more than 1 in past a block. Three step clamps from studs in the back T-slot, each toe on the bar's far {{process.bar_toe_mm:in.2f}} over a block, each heel on step blocks level with it."
 datum = "Program fr-harmonic-base-05-end-bar. `G54`: X0 midway between the sawn ends, Y0 the far (outer) face, +Y away from you; Z0 the bar's top as it lies (its underside, 3D probe)."
-diagram = { file = "diagrams/end-bar.svg", alt = "To scale, plan and section A-A across the bar: the end bar on two 1-2-3 blocks under its far inch, two step clamps over the blocks; the pocket share open on the near (inner) face, 1.55 deep from the top, the two bosses at X ±4.41 left full height, the two lugs from X ±2.955 to the bosses left 1.10 below the top; the 3/8 end mill at the pocket floor." }
-envelope = { x_span_mm = ["{{process.end_bar_saw_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_width_max_mm}}", "{{process.em_dia_mm}}", 5.08], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_thick_max_mm}}"], deepest_cut_mm = ["{{process.block_cut_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
+diagram = { file = "diagrams/end-bar.svg", alt = "To scale, plan and section A-A across the bar: the end bar on three 1-2-3 blocks lying flat (1 in up) under its far 2 in, three step clamps over the blocks; the pocket share open on the near (inner) face, 1.55 deep from the top, the two bosses at X ±4.41 left full height, the two lugs from X ±2.955 to the bosses left 1.10 below the top; the 3/8 end mill at the pocket floor." }
+envelope = { x_span_mm = ["{{process.end_bar_saw_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_width_max_mm}}", "{{process.em_dia_mm}}", 5.08], work_top_mm = ["{{process.bar_block_height_mm}}", "{{process.bar_thick_max_mm}}"], deepest_cut_mm = ["{{process.bar_block_cut_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-146.05, 146.05], supports_mm = [-88.9, 88.9], section_mm = { y = 19.812, z = 50.8 } }
 
@@ -905,6 +928,7 @@ gauge_checks = [
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "bar outline", kind = "side", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.rough_stepover_mm}}", traverse_mm = [-146.05, 146.05] },
+  { name = "bar outline finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.bar_finish_level_mm}}", radial_woc_mm = 0.3556, traverse_mm = [-146.05, 146.05] },
   { name = "share levels", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", traverse_mm = [-125.349, 125.349] },
   { name = "share walls", kind = "side", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.end_bar_pocket_mm}}", radial_woc_mm = "{{process.finish_wall_mm}}", traverse_mm = [-125.349, 125.349] },
 ]
@@ -1093,7 +1117,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Same file, `M6 T1` (3/8 end mill; set 2800; about {{process.top_rough_minutes:d}} min): over the near band (Y to {{process.band_overlap_mm:in.3dot}} past the middle), leaving {{process.finish_stock_mm:in.3dot}} on each: the deck top to {{process.deck_rough_mm:in.3dot}}, the lands to {{process.land_rough_mm:in.3dot}} over the end bars' full length, the deck's outline; the pad's sides to the flange top, {{process.flange_rough_mm:in.3dot}}, the flange's to {{process.outline_past_mm:in.3dot}} below Z0, in levels of {{process.rough_level_max_mm:in.3dot}}: the band's two corners first, then each level once round. Program end."
+instruction = "Same file, `M6 T1` (3/8 end mill; set 2800; about {{process.top_rough_minutes:d}} min): over the near band (Y to {{process.band_overlap_mm:in.3dot}} past the middle), leaving {{process.finish_stock_mm:in.3dot}} on each: first the lands to {{process.land_rough_mm:in.3dot}} over the end bars' full length, then the deck top to {{process.deck_rough_mm:in.3dot}} and the deck's outline; the pad's sides to the flange top, {{process.flange_rough_mm:in.3dot}}, the flange's to {{process.outline_past_mm:in.3dot}} below Z0, in levels of {{process.rough_level_max_mm:in.3dot}}: the band's two corners first, then each level once round. Program end."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "top faces", kind = "end", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.top_level_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [-228.6, 228.6] },
@@ -1433,7 +1457,7 @@ drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
 instruction = "Same file, `M6 T7` (#4 stub drill, its shank in the ER16 chuck's collet 5.5 mm, {{process.stub_out_mm:in.2f}} out; set 1400): each clearance hole Ø{{cad.cross_seat_west_front_clearance_dia_min_in:.3dot}}–{{cad.cross_seat_west_front_clearance_dia_max_in:.3dot}} from the spot face's floor into the socket's place, {{process.stub_depth_mm:in.3dot}} below Z0, one plunge each."
-diagram = { file = "diagrams/cross-d4.svg", alt = "To scale, from the right end: the ER16 chuck 1.49 out of the nose, the #4 stub drill .90 out at the bottom of its hole, .61 below the pad's face." }
+diagram = { file = "diagrams/cross-d4.svg", alt = "To scale, from the right end: the ER16 chuck 1.49 out of the nose, the #4 stub drill 1.00 out, its flutes clear of the collet, at the bottom of its hole, .61 below the pad's face." }
 rpm = 1400
 feed = "{{process.stub_feed_mm:in.1f}} in/min"
 hole_depth_mm = "{{process.stub_depth_mm}}"
@@ -1448,14 +1472,14 @@ tool = "drill-21"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-10-32" }
 fluid = "drill"
-instruction = "Same file, `M6 T8` (#21 taper-length drill in the ER16 collet 4.5 mm, {{process.drill_21_out_mm:in.2f}} out, shank choked up; set 1800): each tap drill down the clearance hole to {{process.cross_tip_mm:in.3dot}} below Z0 (its full diameter {{cad.cross_seat_west_front_drill_depth_min_mm:in.2dot}} past the spot face's floor), pecks of {{process.drill_21_peck_mm:in.3dot}}, full retract. Program end."
-diagram = { file = "diagrams/cross-d21.svg", alt = "To scale, from the right end: the ER16 chuck in the spindle, the #21 taper-length drill 2.40 out at the bottom of the cross-screw hole, through the socket's place and .61 into the far wall; the chuck's nose 15.20 above the table, 16.20 with the drill's loading room, under the 17.00 limit." }
-rpm = 1800
-feed = "{{process.drill_21_feed_mm:in.1f}} in/min"
+instruction = "Same file, `M6 T8` (#21 6 in extension drill, ER16 collet 4.5 mm, {{process.drill_21_out_mm:in.2f}} out on its shank; at the top of Z 11.31 + 1.49 + 3.00 + 1.00 to load it = 16.80, under the 17.00; set 1100): each tap drill down the clearance hole (its spot) to {{process.cross_tip_mm:in.3dot}} below Z0 (full diameter {{cad.cross_seat_west_front_drill_depth_min_mm:in.2dot}} past the spot face's floor), pecks of {{process.drill_21_peck_mm:in.3dot}}, full retract. 13.6 diameters deep: 1800 x .002 less 40% and 20% (Irwin deep-hole table). Program end."
+diagram = { file = "diagrams/cross-d21.svg", alt = "To scale, from the right end: the ER16 chuck in the spindle, the #21 extension drill 3.00 out, gripped on its shank, its flutes clear of the collet, at the bottom of the cross-screw hole, through the socket's place and .61 into the far wall; the chuck's nose .84 over the face; at the top of Z the stack 11.31 + 1.49 + 3.00 + 1.00 to load it = 16.80, under the 17.00 limit; the 11 in uprights under the face." }
+rpm = 1100
+feed = "{{process.drill_21_feed_mm:in.2f}} in/min"
 hole_depth_mm = "{{process.drill_21_cut_mm}}"
 peck = { step_mm = "{{process.drill_21_peck_mm}}", retract = "full" }
 milling_cuts = [
-  { name = "tap drill", kind = "drill", phase = "finish", cutter_dia_mm = 4.0386, flutes = 2, rpm = 1800, feed_mm_min = "{{process.drill_21_feed_mm}}", stations_mm = [-197.1, 197.1] },
+  { name = "tap drill", kind = "drill", phase = "finish", cutter_dia_mm = 4.0386, flutes = 2, rpm = 1100, feed_mm_min = "{{process.drill_21_feed_mm}}", stations_mm = [-197.1, 197.1] },
 ]
 
 [[setups.operations]]

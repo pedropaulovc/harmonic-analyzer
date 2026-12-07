@@ -297,6 +297,17 @@ def test_a_hole_with_its_own_bottom_is_held_to_it(tmp_path):
     assert [f.check for f in findings] == ["holes"]
 
 
+def test_a_peck_is_measured_from_the_deepest_point_drilled_not_its_reentry(tmp_path):
+    # From the floor at Z-2: two 4 mm pecks, each re-entering .5 above the last.
+    pecks = "G0 X10 Y5 Z5\nG0 Z-1.5\nG1 Z-6 F40\nG0 Z5\nG0 Z-5.5\nG1 Z{} F{}\nG0 Z5\n"
+    assert _gcode.check_pecks(_program(tmp_path, pecks.format(-10, 40)), -2.0, 4.0, 40.0) == []
+    too_deep = _gcode.check_pecks(_program(tmp_path, pecks.format(-10.5, 40)), -2.0, 4.0, 40.0)
+    assert ["4.500 in one peck" in f.detail for f in too_deep] == [True]
+    too_fast = _gcode.check_pecks(_program(tmp_path, pecks.format(-10, 60)), -2.0, 4.0, 40.0)
+    assert ["F60.00 over" in f.detail for f in too_fast] == [True]
+    assert [f.check for f in _gcode.check_pecks(_program(tmp_path, "G0 X10 Y5 Z5\n"), -2.0, 4.0, 40.0)] == ["pecks"]
+
+
 def test_rapid_below_the_stock_top_is_caught_but_peck_reentry_is_not(tmp_path):
     entering = _program(tmp_path, "G0 X10 Y5 Z5\nG0 Z-0.5\nG1 Z-4 F100\nG0 Z5\n")
     assert [f.check for f in _gcode.check_rapids_clear(entering, 0.0, [(10.0, 5.0)])] == ["rapid"]

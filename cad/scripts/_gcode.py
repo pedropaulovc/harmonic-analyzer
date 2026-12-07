@@ -697,6 +697,30 @@ def check_holes(program: Program, centres: Iterable[Sequence[float]], z_bottom: 
     return findings
 
 
+def check_pecks(program: Program, z_top: float, peck: float, feed: float) -> list[Finding]:
+    """A pecked drill: each plunge (a straight Z-only feed move that
+    descends) cuts at most ``peck`` past the deepest point already drilled
+    at its XY, the first from ``z_top`` (the Z its cut starts at), and every
+    feed move runs at ``feed`` or slower. A program with no plunge is a
+    finding: there is nothing to hold to the peck."""
+    findings = []
+    deepest: dict[tuple[float, float], float] = {}
+    for m in program.cutting:
+        if m.feed is not None and m.feed > feed + _TOL_MM:
+            findings.append(Finding(program.name, "pecks", f"line {m.line}: F{m.feed:.2f} over the peck feed {feed:.2f}"))
+        if m.motion is Motion.LINEAR and m.end[2] < m.start[2] and _close(m.start[0], m.end[0]) and _close(m.start[1], m.end[1]):
+            key = _grid(m.end[0], m.end[1])
+            reached = deepest.get(key, z_top)
+            if reached - m.end[2] > peck + _TOL_MM:
+                findings.append(
+                    Finding(program.name, "pecks", f"line {m.line}: at {_mm(key)} cuts {reached - m.end[2]:.3f} in one peck, over {peck:.3f}")
+                )
+            deepest[key] = min(reached, m.end[2])
+    if not deepest:
+        findings.append(Finding(program.name, "pecks", "no plunge to hold to the peck"))
+    return findings
+
+
 def _grid(x: float, y: float) -> tuple[float, float]:
     """``(x, y)`` (mm) on the posted grid, in inches to :data:`INCH_PLACES`: a
     position the recipe computed and the same position read back from the
@@ -1797,6 +1821,7 @@ def check_engagement(
     max_axial: float | None = None,
     tops: Sequence[dict] = (),
     rate: float = _RATE_MM,
+    plunge_feed: float | None = None,
 ) -> list[Finding]:
     """The passes a plan declares a radial width for meet no more stock than
     that: the program cuts the box ``stock`` (:func:`engagements`, with its
@@ -1806,7 +1831,10 @@ def check_engagement(
     meets at most ``max_radial`` across its travel (unless None) and at most
     ``max_axial`` of stock depth (when given: a level's depth, which a pass
     through stock some earlier level left standing exceeds), each to within
-    one ``cell``;
+    one ``cell``; with ``plunge_feed``, every selected plunge (a descending
+    feed move along Z alone) that meets stock runs at most that feed: a
+    plunge that enters stock some earlier cut was to clear first is met
+    at the side-cutting feed otherwise;
     with ``cut`` (``"conventional"``/``"climb"``, declared as on
     :func:`check_side_passes`) every one that meets stock meets it the
     declared way: on the cutter's left for conventional under M3, on its
@@ -1836,6 +1864,12 @@ def check_engagement(
             findings.append(Finding(program.name, "engagement", f"{where} meets {e.radial:.3f} radial > {max_radial:.3f}"))
         if max_axial is not None and e.axial > max_axial + cell:
             findings.append(Finding(program.name, "engagement", f"{where} meets {e.axial:.3f} deep > {max_axial:.3f}"))
+        plunging = math.dist(m.start[:2], m.end[:2]) < _TOL_MM and m.end[2] < m.start[2] - _TOL_MM
+        if plunge_feed is not None and plunging and e.axial > 0.0 and (m.feed or 0.0) > plunge_feed + _TOL_MM:
+            findings.append(Finding(
+                program.name, "engagement",
+                f"{where}: plunges {e.axial:.3f} into stock at F{m.feed:.1f}, over the plunge feed {plunge_feed:.1f}",
+            ))
         if cut is None or not e.side:
             continue
         if m.spindle == 0:

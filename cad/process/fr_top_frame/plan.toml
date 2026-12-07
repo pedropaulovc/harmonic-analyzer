@@ -24,19 +24,13 @@ id = "jig-drill-7"
 name = "#7 drill"
 ref = "jig-drill-7"  # Drills #7
 
-# Main's decision 2026-11-23 (delegated; no owner ruling names a #4): the
-# near-wall clearance stays the #5 stub of the owner's 2026-11-05 wording.
-# The hole is Ø.206 +.004/0 (.206-.210); a #5 (.2055) cutting to size leaves
-# it under .206, so the traveler to come gauges it with the .061-.500 minus
-# pin box (pin-gauges): GO the .207 minus pin (.2068-.2070, so a hole it
-# enters is over .206), NO-GO the .210 minus (.2098-.2100). GO refused: open
-# the hole by hand with the owned #4 (.2090) jobber from the 115-piece index
-# in the T-handle tap wrench, following the drilled hole (.0018 a side), and
-# gauge again. NO-GO entering: stop and tell the owner.
+# The near-wall clearance is Ø.206 +.004/0 (.206-.210): drilled to size with
+# the #4 (.209) short-length drill, McMaster 2896A514, to order (delegated
+# ruling (Main) 2026-12-06, Q73 a: no GO/NO-GO pins, no hand rework).
 [[tools]]
 id = "frame-clearance-stub-drill"
-name = "#5 stub drill"
-ref = "frame-clearance-stub-drill"  # G-drill-5-stub, Drills #5
+name = "#4 stub drill"
+ref = "frame-clearance-stub-drill"  # G-drill-4-stub, Drills #4
 
 [[tools]]
 id = "drill-e"

@@ -91,6 +91,10 @@ CLAMP_RISE_MM = 1.5 * IN
 SHARE_RISE_MM = 3.0
 # Lead-ins start this far beyond the cutter's edge clear of the stock.
 LEAD_MM = 1.0
+# A rough level the end mill's flutes do not reach the top from stands this
+# much further off the finished wall: its shank (ground to the cutting
+# diameter) clears the wall the flutes cut above.
+SHANK_STANDOFF_MM = 0.1016
 # The chamfer mill's point runs this far outside the edge's wall (the 90°
 # cone then meets the top at the leg plus this): its point never rubs the
 # wall below the chamfer.
@@ -458,29 +462,39 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     lug_y_lo = -(welded_end - (flange[0] - sum(lug["near_x"]) / 2))
     _agree(plan, "end_bar_lug_mm", lug["bottom_nominal"] + p["weld_allow_mm"])
     bp = Path(CLAMP_RISE_MM, 0.0)
+    # The bar is deeper than the end mill's flutes. A rough level below them
+    # stands SHANK_STANDOFF_MM further off the walls, so the shank passes
+    # clear of the walls the flutes cut above it; the finish runs in levels
+    # no deeper than the flutes, each one's shank over the wall the one
+    # before it finished.
+    loc = shop_tool["em-3-8"]["flute_length_mm"]
     blv = _levels(0.0, bar_bottom, p["rough_level_max_mm"] + 1e-6)
     x_far = raw + r + LEAD_MM
     y_out_in = -bar_w - r - LEAD_MM
     for z in blv:
-        bp.plunge(-x_far, inner - fw - r, z)
-        bp.line(x_far, inner - fw - r)
+        off = fw + (SHANK_STANDOFF_MM if z < -loc else 0.0)
+        bp.plunge(-x_far, inner - off - r, z)
+        bp.line(x_far, inner - off - r)
         bp.up()
-        for edge in _steps(raw, bar_half + fw, p["rough_stepover_mm"]):
+        for edge in _steps(raw, bar_half + off, p["rough_stepover_mm"]):
             bp.plunge(edge + r, y_out_in, z)
             bp.line(edge + r, r + LEAD_MM)
             bp.up()
             bp.plunge(-edge - r, r + LEAD_MM, z)
             bp.line(-edge - r, y_out_in)
             bp.up()
-    bp.plunge(-x_far, inner - r, bar_bottom)
-    bp.line(x_far, inner - r)
-    bp.up()
-    bp.plunge(bar_half + r, y_out_in, bar_bottom)
-    bp.line(bar_half + r, r + LEAD_MM)
-    bp.up()
-    bp.plunge(-bar_half - r, r + LEAD_MM, bar_bottom)
-    bp.line(-bar_half - r, y_out_in)
-    bp.up()
+    bar_fin = _levels(0.0, bar_bottom, loc)
+    _agree(plan, "bar_finish_level_mm", -bar_bottom / len(bar_fin))
+    for z in bar_fin:
+        bp.plunge(-x_far, inner - r, z)
+        bp.line(x_far, inner - r)
+        bp.up()
+        bp.plunge(bar_half + r, y_out_in, z)
+        bp.line(bar_half + r, r + LEAD_MM)
+        bp.up()
+        bp.plunge(-bar_half - r, r + LEAD_MM, z)
+        bp.line(-bar_half - r, y_out_in)
+        bp.up()
 
     bp.up()
     # The share's columns and contours run from the open inner face, clear of
@@ -546,8 +560,16 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     bp.lines.append(f"G0 Z{_f(CLAMP_RISE_MM)}")
     outer.lines += bp.lines
     bp = outer
-    jobs.append(em_job("end_bar", "end bar", bp.lines, ((-raw, raw), (-bar_w, 0.0), (-bar_t, 0.0))))
-    standard("fr-harmonic-base-05-end-bar", 0.0, ["em-3-8"], [[em_rpm]], bar_bottom)
+    bar_stock = ((-raw, raw), (-bar_w, 0.0), (-bar_t, 0.0))
+    jobs.append(em_job("end_bar", "end bar", bp.lines, bar_stock))
+    name = "fr-harmonic-base-05-end-bar"
+    standard(name, 0.0, ["em-3-8"], [[em_rpm]], bar_bottom)
+    # The bar is deeper than the end mill's flutes: no feed move meets more
+    # stock above its end than the flutes reach (the shank cuts nothing),
+    # and no plunge enters stock faster than the plunge feed.
+    expect.append([name, "engagement", {"stock": bar_stock, "radius": r, "max_radial": None,
+                                        "max_axial": shop_tool["em-3-8"]["flute_length_mm"], "cell": 0.1,
+                                        "plunge_feed": em_plunge}])
 
     # ---------------------------------------------------------- 06 / 13 underside
     def underside(key: str, half_x: float, half_y: float, inner_y: float, inner_x: float, tops: list[float], z_top: float) -> list[str]:
@@ -652,14 +674,17 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     def rough_top(band: str) -> list[str]:
         mirror = band == "B"
         tp = Path(plate_top + CLAMP_RISE_MM, plate_top)
+        # The end bars first, corners and all (to their welded ends' full
+        # length): every later pass that starts over them then plunges into air.
+        _face_band(tp, lead, deck[0] + ff + r, -bar_half, ymax, p["face_stepover_mm"], land + ff, mirror)
         for z in _levels(plate_top, deck_top + ff, p["top_level_mm"] + 1e-6):  # the deck
             _face_band(tp, deck[0] + r + LEAD_MM, None, -plate_half_w, ymax, p["face_stepover_mm"], z, mirror)
         rim = deck[1] + ff + r
         for z in _levels(deck_top + ff, land + ff, p["top_level_mm"] + 1e-6):  # the plate's rim past the deck's sides
+            # From beyond the welded ends, over the faced end bars: the
+            # facing rows' scallops at their inner ends would meet a plunge there.
             row = [rim if mirror else -rim]
-            _face(tp, -(deck[0] + r + LEAD_MM), deck[0] + r + LEAD_MM, row, z)
-        # The end bars, corners and all (to their welded ends' full length).
-        _face_band(tp, lead, deck[0] + ff + r, -bar_half, ymax, p["face_stepover_mm"], land + ff, mirror)
+            _face(tp, -lead, lead, row, z)
         for z in _levels(deck_top + ff, land + ff, p["top_level_mm"] + 1e-6):
             _rrect_band(tp, *deck, ff + r, ymax, band, z, lead)
         # The pad's and the flange's sides: the band's two corners first,
@@ -725,7 +750,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     for program in ("fr-harmonic-base-07-top-rough-a@1", "fr-harmonic-base-08-top-rough-b@0"):
         expect += [
             [program, "engagement", {"stock": weld_stock, "radius": r, "max_radial": None,
-                                     "max_axial": p["rough_level_max_mm"], "tops": weld_tops, "cell": 0.5}],
+                                     "max_axial": p["rough_level_max_mm"], "tops": weld_tops, "cell": 0.5,
+                                     "plunge_feed": em_plunge}],
             [program, "engagement", {"stock": weld_stock, "radius": r, "max_radial": woc, "rate": 2.0,
                                      "z": ring_levels, "min_length": 20.0, "tops": weld_tops, "cell": 0.25}],
             [program, "keep_out", {"radius": r, "boxes": finished, "circles": corners}],
@@ -859,6 +885,15 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         stub.drill(cx, cy, 0.0, -p["stub_depth_mm"], None)
     xstock = ((-flange[0], flange[0]), (-deck_top, 0.0), (-(2 * pad_face), 0.0))
     jobs.append({**drill_job("stub", "stub-4", "#4 clearance", stub.lines, p["stub_feed_mm"]), "stock": xstock})
+    # The #4 and the #21 are held on their shanks: each one's whole flute
+    # stands out of the collet.
+    for tool, out in (("stub-4", "stub_out_mm"), ("drill-21", "drill_21_out_mm")):
+        if p[out] < shop_tool[tool]["flute_length_mm"]:
+            raise ValueError(f"{tool} stands out less than its flutes: the collet would grip them")
+    if p["drill_21_peck_mm"] > shop_tool["drill-21"]["diameter_mm"] + 1e-6:
+        raise ValueError("the #21 pecks more than one diameter")
+    if shop_tool["drill-21"]["flute_length_mm"] < p["cross_tip_mm"] - sf_depth:
+        raise ValueError("the #21's flutes end below the spot face's floor at the hole's bottom: its chips cannot leave")
     t21 = Path(CLAMP_RISE_MM / 3, 0.0)
     cross_tip = -p["cross_tip_mm"]
     for cx, cy in centres:
@@ -879,6 +914,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         [f"{name}@0", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-sf_depth)}],
         [f"{name}@1", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-p["stub_depth_mm"])}],
         [f"{name}@2", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(cross_tip)}],
+        # The #21 extension drill 3.00 out at L/D 13.6 (delegated ruling
+        # (Main) 2026-12-07, Q77): pecks of one diameter or less from the
+        # #4 hole's floor, at the reduced deep-hole feed.
+        [f"{name}@2", "pecks", {"z_top": _r(-p["stub_depth_mm"]), "peck": p["drill_21_peck_mm"], "feed": p["drill_21_feed_mm"]}],
     ]
 
     # ---------------------------------------------------------- 15-18 sockets

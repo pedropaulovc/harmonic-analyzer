@@ -7,5 +7,5 @@ necessity:
   - id: N-01
     feature: "sheet 5, VIEW F, lug centre .114 ±.004 off the MHA-FR-02 rail web centre (KeeperLugX)"
     kind: trace
-    reason: "lug centre moves every channel's fulcrum, the lever ratio"
-    source: "owner ruling X-A (50072e913, 2026-10-18): fulcrum gain sensitivity ~0.04%/mm, common to all channels, held at ±.004 (ch_fulcrum_keeper_spec.KEEPER_FITUP_X_BAND_MM). Since #3891 Q52 A (.60 rail webs) the transferred foot tap's wall no longer rides on this band: .0876 at ±.004, .0866 at ±.005, both over the .080 target"
+    reason: "lug-to-lug skew tilts the fulcrum shaft: per-channel gain ramp"
+    source: "owner ruling X-A (50072e913, 2026-10-18) holds ±.004 (ch_fulcrum_keeper_spec.KEEPER_FITUP_X_BAND_MM); the band rests on X-A, not on a failure. The front and rear keepers are DRO-set independently, so their lug centres may differ by .008: the fulcrum shaft tilts across the 6.04 in between them and each channel's fulcrum moves by a different amount, a channel-specific lever-ratio ramp of at most about 0.008% (0.04%/mm x 0.20 mm; 0.012% at ±.006). The shift common to both lugs is common-mode gain, Free under tolerance-policy.md. The title block's ±.005 would also pass: since #3891 Q52 A (.60 rail webs) build_fr_top_frame at ±.005 leaves the keeper tap drill wall .0866 and the keeper-to-cross-tap wall .1229, both over the .080 target, and the foot .146 inside the flat rail top"

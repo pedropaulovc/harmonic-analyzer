@@ -87,7 +87,7 @@ bore_in = 1.0
 teeth = 72
 
 # The near-wall Ø.206 #10 close clearance (.206-.210) on the same paths: a #4
-# (.209) drills inside the band (Main 2026-12-06, Q73 (a)); a jobber stands
+# (.209) drills inside the band (delegated ruling (Main) 2026-12-06, Q73 a); a jobber stands
 # too proud in the chuck with the base on edge, the short length does not.
 [tools.frame-clearance-stub-drill]
 name = "Chicago-Latrobe #4 (.209 in) HSS black-oxide short-length (screw-machine) drill, 135 deg split point, 2-3/8 in OAL, .93 in max drilling depth (McMaster 2896A514)"
@@ -177,14 +177,6 @@ status = "on_hand"
 source = "owner 2026-11-19"
 
 [tools.jig-drill-7]
-kind = "drill"
-status = "on_hand"
-source = "owner 2026-11-19"
-
-# The #4 (.2090 in) of the same owned 115-piece index (number drills #1-#60;
-# Main's decision 2026-11-23, the frame weldments' near-wall clearance
-# opened by hand when the #5 stub leaves it under .206).
-[tools.jig-drill-4]
 kind = "drill"
 status = "on_hand"
 source = "owner 2026-11-19"

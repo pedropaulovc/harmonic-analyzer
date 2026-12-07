@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table over two strips of tape, 11.31 high, the seats at X +/-7.76. From the right: a 4 in angle plate (one behind each end bar), its foot held by step clamps; a 1 x 2 upright on edge against its face, 12 in tall, bolted to it by two 3/8-16 cap screws from behind, 1.25 and 3.25 up; the frame's underside against the upright; a 4 in C-clamp over the upright and the land 1.25 below the face, over the boss; the 5/16 end mill 1.25 out of its 3/8 collet at the bottom of a spot face, .179 deep. -->
+  <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table over two strips of tape, 11.31 high, the seats at X +/-7.76. From the right: a 4 in angle plate (one behind each end bar), its foot held by step clamps; a 1 x 2 upright on edge against its face, 11 in tall, bolted to it by two 3/8-16 cap screws from behind, 1.25 and 3.25 up; the frame's underside against the upright; a 4 in C-clamp over the upright and the land 1.25 below the face, over the boss; the 5/16 end mill 1.25 out of its 3/8 collet at the bottom of a spot face, .179 deep. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 14, file 14: the 5/16 end mill at a spot face, from the front and from the right end (to scale, 22 px/in)</text>
   <rect class="fixture-table" x="29.0" y="480.0" width="462.0" height="8.8"/>
@@ -18,7 +18,7 @@
   <rect class="clamp" x="426.3" y="254.1" width="8.8" height="8.8"/>
   <text class="label" x="62.0" y="506.4">tape under the flange face; behind each end bar an upright on its angle plate</text>
   <rect class="fixture-table" x="580.0" y="480.0" width="220.0" height="8.8"/>
-  <rect class="fixture-plate" x="690.0" y="216.0" width="44.0" height="264.0"/>
+  <rect class="fixture-plate" x="690.0" y="238.0" width="44.0" height="242.0"/>
   <rect class="fixture-vise" x="734.0" y="392.0" width="13.2" height="88.0"/>
   <rect class="fixture-vise" x="734.0" y="466.8" width="88.0" height="13.2"/>
   <polygon class="part-kept" points="690.0,480.0 690.0,231.2 679.0,231.2 679.0,236.7 648.6,236.7 648.6,242.8 646.0,242.8 646.0,480.0"/>
