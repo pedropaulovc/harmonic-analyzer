@@ -85,6 +85,34 @@ def test_a_glyph_smaller_than_the_size_caps_is_refused() -> None:
     assert "mm caps beside a 3.60 mm glyph" in fault
 
 
+def _flat(strokes) -> list[float]:
+    return [value for stroke in strokes for point in stroke for value in point]
+
+
+def test_glyph_vertices_follow_aws_a2_4() -> None:
+    """In sheet coordinates (m): a fillet is a right triangle whose horizontal
+    leg is the reference line, its perpendicular leg on the left; a bevel is
+    a perpendicular leg and a 45 degree leg meeting on the line; a flush
+    contour bar lies 0.8 mm past the glyph.  Arrow side below, other side
+    above."""
+    g, line_y = _drawing_weld.GLYPH, 0.110
+    fillet = _w4(both_sides=True)
+    a = fillet.glyph_x
+    assert fillet.line == pytest.approx((0.200, 0.224, line_y)) and a == pytest.approx(0.2135)
+    assert _flat(_drawing_weld.glyph_strokes(fillet)) == pytest.approx(_flat([
+        ((a, line_y), (a, line_y - g)), ((a, line_y - g), (a + g, line_y)),
+        ((a, line_y), (a, line_y + g)), ((a, line_y + g), (a + g, line_y)),
+    ]))
+    bevel = _w4(glyph=BEVEL_GROOVE, both_sides=True, flush=True)
+    bar = g + 0.0008
+    assert _flat(_drawing_weld.glyph_strokes(bevel)) == pytest.approx(_flat([
+        ((a, line_y), (a, line_y - g)), ((a, line_y), (a + g, line_y - g)),
+        ((a, line_y - bar), (a + g, line_y - bar)),
+        ((a, line_y), (a, line_y + g)), ((a, line_y), (a + g, line_y + g)),
+        ((a, line_y + bar), (a + g, line_y + bar)),
+    ]))
+
+
 @dataclass
 class _Annotation:
     text: str
