@@ -43,16 +43,19 @@ FILLET = "FILL"
 BEVEL_GROOVE = "GBVL"
 _GLYPHS = (FILLET, BEVEL_GROOVE)
 
-# Sheet sizes (m).  The glyph stands 3.2 mm off the line, about a text row;
-# the size note sits 1 mm left of it, its printed text 0.8 mm clear of the
-# line; a flush contour bar 0.8 mm past a groove's open end; the tail's legs
-# 2.5 mm at 45 degrees with the count 1 mm past their ends; the arrowhead 3 mm
-# long and 1.2 mm wide (ASME Y14.2's 3:1), closed and filled with strokes; the
-# all-around circle 1.6 mm in radius.
+# Sheet sizes (m).  The glyph is the size text's printed cap height (the
+# frames' notes are 3.5 mm: caps print 1.02 h, 3.57 mm), so the two read as
+# one row; the size note's printed text stands 2 mm left of it, about a
+# character, and 0.8 mm clear of the line; a flush contour bar 0.8 mm past a
+# groove's open end; the tail's legs 2.5 mm at 45 degrees with the count 1 mm
+# past their ends; the arrowhead 3 mm long and 1.2 mm wide (ASME Y14.2's
+# 3:1), closed and filled with strokes; the all-around circle 1.6 mm in
+# radius.  The glyph starts 13.5 mm along the 24 mm line, leaving the size
+# room between it and the line's start.
 REFERENCE_LENGTH = 0.024
-GLYPH = 0.0032
-_GLYPH_FROM_LINE_START = 0.012
-_SIZE_GAP = 0.001
+GLYPH = 0.0036
+_GLYPH_FROM_LINE_START = 0.0135
+_SIZE_GAP = 0.002
 _TEXT_CLEAR = 0.0008
 _CONTOUR_GAP = 0.0008
 _TAIL_LEG = 0.0025
@@ -63,9 +66,12 @@ _ARROW_FILL_STROKES = 4
 _ALL_AROUND_RADIUS = 0.0016
 # A placed note's printed text lands within this of where it was sent.
 _TEXT_TOL = 0.0003
-# Read back, every printed text stays this clear of every stroke and of the
-# all-around circle: the line's clearance less the placing tolerance.
-_MIN_TEXT_CLEAR = _TEXT_CLEAR - _TEXT_TOL
+# Read back, every printed text stays clear of the glyph by the size's gap,
+# and of every other stroke and the all-around circle by the line's
+# clearance, each less the placing tolerance; and the glyph is the size's
+# printed cap height within the placing tolerance.
+_GLYPH_CLEAR = _SIZE_GAP - _TEXT_TOL
+_STROKE_CLEAR = _TEXT_CLEAR - _TEXT_TOL
 # A level note run's printed glyphs against its ``IDisplayData`` run, whose
 # ``display_box`` spans its position to position + h (h its height).  The
 # glyphs stand higher: on the 147 sheets of farm run 20261206T052918497Z
@@ -74,12 +80,13 @@ _MIN_TEXT_CLEAR = _TEXT_CLEAR - _TEXT_TOL
 # 20261204T233337732Z) the caps' and digits' baseline sat 0.27 h above the
 # position and their tops 1.29 h, every glyph's top at most 1.304 h and every
 # foot (a slash's, a descender's) at least 0.01 h above it.  So the printed
-# text spans position .. position + 1.31 h, and its middle is the cap band's,
-# 0.78 h up.  Read as position .. position + h, the arrow-side size
-# top-aligned 0.8 mm under the line printed 0.2 mm across it on both frames
-# (farm run 20261206T173553109Z).
+# text spans position .. position + 1.31 h, and its cap band 0.27 h .. 1.29 h
+# (the count's middle, the glyph's height).  Read as position .. position + h,
+# the arrow-side size top-aligned 0.8 mm under the line printed 0.2 mm across
+# it on both frames (farm run 20261206T173553109Z).
 _INK_TOP = 1.31
-_CAP_MIDDLE = 0.78
+_CAP_FOOT = 0.27
+_CAP_TOP = 1.29
 # swLineStyles_e.swLineCONTINUOUS, swLineWeights_e.swLW_THIN; COLORREF black.
 _SOLID = 0
 _THIN = 0
@@ -155,8 +162,15 @@ def symbol_strokes(symbol: WeldSymbol) -> list[tuple[tuple[float, float], tuple[
     end = right if symbol.tail_dir > 0 else left
     out = symbol.tail_dir * _TAIL_LEG
     strokes += [((end, y), (end + out, y + _TAIL_LEG)), ((end, y), (end + out, y - _TAIL_LEG))]
-    # The glyph: below the line for the arrow side, above for the other.
+    return strokes + glyph_strokes(symbol)
+
+
+def glyph_strokes(symbol: WeldSymbol) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+    """The weld glyph's strokes, with a groove's flush contour bar: below the
+    line for the arrow side, above for the other."""
+    _left, _right, y = symbol.line
     a = symbol.glyph_x
+    strokes = []
     for sign in _sides(symbol):
         foot = y + sign * GLYPH
         strokes.append(((a, y), (a, foot)))
@@ -199,26 +213,37 @@ def _text_box(adapter: Any, annotation: Any, text: str, *, label: str) -> Box:
 
 def text_faults(symbol: WeldSymbol, texts: Sequence[tuple[str, Box]]) -> list[str]:
     """Each printed text (``(text, printed box)``) of ``symbol`` that comes
-    nearer than ``_MIN_TEXT_CLEAR`` to one of its strokes (the reference
-    line, a glyph, a contour bar, the arrow, the tail) or to its all-around
-    circle, as a message; empty when every text stands clear."""
+    nearer than ``_GLYPH_CLEAR`` to a glyph stroke (a contour bar included),
+    or nearer than ``_STROKE_CLEAR`` to another stroke (the reference line,
+    the arrow, the tail) or to its all-around circle, and each size whose
+    printed cap height is not the glyph's, as a message; empty when every
+    text fits."""
+    glyph = set(glyph_strokes(symbol))
     faults = []
     for text, box in texts:
         gaps = [
             (
                 segment_box_distance(Segment(x0, y0, x1, y1), box),
-                f"stroke ({x0 * 1000:.2f}, {y0 * 1000:.2f})-({x1 * 1000:.2f}, {y1 * 1000:.2f}) mm",
+                _GLYPH_CLEAR if ((x0, y0), (x1, y1)) in glyph else _STROKE_CLEAR,
+                f"{'glyph ' if ((x0, y0), (x1, y1)) in glyph else ''}stroke "
+                f"({x0 * 1000:.2f}, {y0 * 1000:.2f})-({x1 * 1000:.2f}, {y1 * 1000:.2f}) mm",
             )
             for (x0, y0), (x1, y1) in symbol_strokes(symbol)
         ]
         if symbol.all_around:
             gap = _circle_box_distance(symbol.leader_end, _ALL_AROUND_RADIUS, box)
-            gaps.append((gap, "all-around circle"))
+            gaps.append((gap, _STROKE_CLEAR, "all-around circle"))
         faults += [
             f"{text!r} printed at {box.format_mm()} is {gap * 1000:.2f} mm from the {what}"
-            for gap, what in gaps
-            if gap < _MIN_TEXT_CLEAR
+            f" (needs {need * 1000:.2f})"
+            for gap, need, what in gaps
+            if gap < need
         ]
+        cap = box.height * (_CAP_TOP - _CAP_FOOT) / _INK_TOP
+        if text == symbol.size and abs(cap - GLYPH) > _TEXT_TOL:
+            faults.append(
+                f"{text!r} prints {cap * 1000:.2f} mm caps beside a {GLYPH * 1000:.2f} mm glyph"
+            )
     return faults
 
 
@@ -255,7 +280,7 @@ def _place_text(
     for _attempt in range(3):
         box = _text_box(adapter, annotation, text, label=label)
         at_x = box.xmin if align == "left" else box.xmax
-        middle = box.ymin + box.height * _CAP_MIDDLE / _INK_TOP
+        middle = box.ymin + box.height * (_CAP_FOOT + _CAP_TOP) / 2.0 / _INK_TOP
         at_y = {"top": box.ymax, "bottom": box.ymin, "middle": middle}[valign]
         dx, dy = edge_x - at_x, y - at_y
         if math.hypot(dx, dy) <= _TEXT_TOL:
@@ -267,8 +292,9 @@ def _place_text(
 def place_symbol_text(adapter: Any, symbol: WeldSymbol, *, label: str) -> list[tuple[str, Box]]:
     """Place ``symbol``'s size (beside each glyph, ``_TEXT_CLEAR`` off the
     line) and its tail count (centred on the line past the tail), then read
-    each printed box back and refuse any that comes near a stroke.  Returns
-    ``(text, printed box)`` per note."""
+    each printed box back and refuse any that comes near a stroke or a size
+    whose cap height the glyph does not match.  Returns ``(text, printed
+    box)`` per note."""
     left, right, y = symbol.line
     placed = [
         (symbol.size, _place_text(
@@ -293,7 +319,7 @@ def place_symbol_text(adapter: Any, symbol: WeldSymbol, *, label: str) -> list[t
     ]
     faults = text_faults(symbol, printed)
     if faults:
-        raise RuntimeError(f"{label}: weld symbol text not clear of its strokes: {faults}")
+        raise RuntimeError(f"{label}: weld symbol text does not fit its strokes: {faults}")
     return printed
 
 

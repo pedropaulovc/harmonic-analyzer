@@ -3,7 +3,8 @@
 Farm run 20261206T173553109Z printed every arrow-side size across its
 reference line on both frames: the size was top-aligned 0.8 mm under the line
 by its ``IDisplayData`` box (position .. position + h), and the glyphs stand
-0.3 h above that box.
+0.3 h above that box.  The owner also read the 3.2 mm glyph as smaller than
+the 3.57 mm caps beside it, and the size 1 mm from it as cramped.
 """
 
 from __future__ import annotations
@@ -58,6 +59,30 @@ def test_the_recorded_arrow_side_size_is_refused() -> None:
     faults = text_faults(_w4(), [("3/16", size), ("2 PLACES", tail)])
     assert len(faults) == 1
     assert faults[0].startswith("'3/16'") and "(200.00, 110.00)-(224.00, 110.00)" in faults[0]
+
+
+def _below_line(symbol: WeldSymbol, right: float, height: float = H) -> tuple[str, object]:
+    """The size printed under ``symbol``'s line, 0.8 mm clear, its right
+    edge at ``right``."""
+    y = symbol.line[2] - 0.0008 - 1.31 * height
+    return symbol.size, printed_box(display_box({"texts": [
+        {"t": symbol.size, "pos": [right - 0.0098, y, 0.0], "h": height, "ref": 1, "ang": 0.0, "w": 0.0098}
+    ]}), height)
+
+
+def test_a_size_tight_against_the_glyph_is_refused() -> None:
+    symbol = _w4()
+    faults = text_faults(symbol, [_below_line(symbol, symbol.glyph_x - 0.001)])
+    # The vertical leg and the hypotenuse's foot on it.
+    assert len(faults) == 2 and all("1.00 mm from the glyph stroke" in fault for fault in faults)
+    assert text_faults(symbol, [_below_line(symbol, symbol.glyph_x - 0.002)]) == []
+
+
+def test_a_glyph_smaller_than_the_size_caps_is_refused() -> None:
+    symbol = _w4()
+    assert text_faults(symbol, [_below_line(symbol, symbol.glyph_x - 0.002)]) == []
+    (fault,) = text_faults(symbol, [_below_line(symbol, symbol.glyph_x - 0.002, height=0.0045)])
+    assert "mm caps beside a 3.60 mm glyph" in fault
 
 
 @dataclass
@@ -150,6 +175,6 @@ def test_sizes_print_clear_of_the_line_and_the_count_on_it(seat, symbol) -> None
     ids=["arrow-through-size", "circle-on-size"],
 )
 def test_a_size_a_stroke_reaches_is_refused(seat, symbol, stroke) -> None:
-    with pytest.raises(RuntimeError, match="not clear of its strokes") as refused:
+    with pytest.raises(RuntimeError, match="does not fit its strokes") as refused:
         place_symbol_text(None, symbol, label="joint")
     assert stroke in str(refused.value)
