@@ -29,8 +29,8 @@
   <line class="datum" x1="306.0" y1="470.4" x2="354.0" y2="470.4"/>
   <line class="datum" x1="330.0" y1="484.8" x2="330.0" y2="446.4"/>
   <text class="datum-label" x="337.2" y="487.2">X0 midway between the ends; Y0 the near edge</text>
-  <text class="label" x="546.0" y="259.2">step clamp, toe over a block</text>
-  <line class="leader" x1="546.0" y1="262.2" x2="495.6" y2="300.0"/>
+  <text class="label" x="546.0" y="255.0">step clamp, toe over a block</text>
+  <line class="leader" x1="546.0" y1="258.0" x2="495.6" y2="300.0"/>
   <circle class="leader-dot" cx="495.6" cy="300.0" r="2"/>
   <text class="label" x="34.8" y="355.2">1-2-3 block, 2 in up</text>
   <line class="leader" x1="34.8" y1="358.2" x2="232.0" y2="436.0"/>

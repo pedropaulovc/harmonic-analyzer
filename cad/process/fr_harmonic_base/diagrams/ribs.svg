@@ -22,9 +22,9 @@
   <text class="label" x="260.6" y="340.0">3/8 end mill at the near edge's pass, feeding along X</text>
   <rect class="part-removed" x="458.4" y="271.2" width="14.2" height="28.1"/>
   <line class="datum" x1="123.8" y1="250.0" x2="174.2" y2="250.0"/>
-  <text class="datum-label" x="123.8" y="241.0">Y0 the far edge</text>
+  <text class="datum-label" x="107.8" y="242.0">Y0 the far edge</text>
   <text class="label" x="758.2" y="228.4">E</text>
-  <text class="label" x="16" y="228.4">long rib, TOP edge away</text>
+  <text class="label" x="16" y="190.0">long rib, TOP edge away</text>
   <text class="label" x="16" y="395">Hatched: removed. The cut edge to 1.370 from the far edge, the ends to 16.520 long, the notch 0.395 wide x 0.780 deep.</text>
   <rect class="fixture-table" x="46.8" y="526.0" width="806.4" height="165.6"/>
   <line class="centre-line" x1="46.8" y1="607.0" x2="853.2" y2="607.0"/>
@@ -40,7 +40,7 @@
   <line class="datum" x1="243.9" y1="580.0" x2="294.3" y2="580.0"/>
   <text class="datum-label" x="243.9" y="571.0">Y0 the far edge</text>
   <text class="label" x="638.1" y="558.4">R</text>
-  <text class="label" x="16" y="558.4">cross rib, TOP edge toward you</text>
+  <text class="label" x="16" y="520.0">cross rib, TOP edge toward you</text>
   <line class="leader" x1="510.2" y1="675.0" x2="454.2" y2="620.0"/>
   <circle class="leader-dot" cx="454.2" cy="620.0" r="2"/>
   <text class="label" x="512.2" y="680.0">notch in the TOP edge, between the blocks</text>

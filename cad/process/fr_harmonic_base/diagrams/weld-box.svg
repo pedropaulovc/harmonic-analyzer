@@ -21,7 +21,7 @@
   <rect class="clamp" x="423.5" y="161.6" width="14.4" height="14.4"/>
   <line class="dims" x1="280.0" y1="438.4" x2="280.0" y2="121.6"/>
   <text class="label" x="286.0" y="128.8">A</text>
-  <text class="label" x="286.0" y="445.6">A</text>
+  <text class="label" x="286.0" y="443.6">A</text>
   <rect class="fixture-plate" x="576.0" y="420.0" width="288.0" height="12.0"/>
   <rect class="part-rest" x="622.0" y="358.0" width="30.0" height="62.0"/>
   <rect class="part-rest" x="788.0" y="358.0" width="30.0" height="62.0"/>

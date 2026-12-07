@@ -9,11 +9,11 @@
   <circle class="holes" cx="667.2" cy="156.5" r="14.1"/>
   <text class="label" x="656.0" y="184.5">A1</text>
   <circle class="holes" cx="667.2" cy="403.5" r="14.1"/>
-  <text class="label" x="656.0" y="431.5">A2</text>
+  <text class="label" x="644.0" y="427.0">A2</text>
   <circle class="holes" cx="232.8" cy="156.5" r="14.1"/>
   <text class="label" x="221.6" y="184.5">A3</text>
   <circle class="holes" cx="232.8" cy="403.5" r="14.1"/>
-  <text class="label" x="221.6" y="431.5">A4</text>
+  <text class="label" x="209.6" y="427.0">A4</text>
   <circle class="holes" cx="601.8" cy="263.4" r="2.8"/>
   <text class="label-on-clamp" x="607.4" y="257.8">B1</text>
   <circle class="holes" cx="562.0" cy="408.9" r="2.8"/>

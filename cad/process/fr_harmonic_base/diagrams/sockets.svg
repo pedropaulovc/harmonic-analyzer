@@ -24,16 +24,16 @@
   <rect class="fixture-support" x="229.8" y="290.2" width="2.5" height="80.0"/>
   <rect class="fixture-support" x="367.8" y="290.2" width="2.5" height="80.0"/>
   <circle class="fixture-support" cx="308.6" cy="258.5" r="9.0"/>
-  <text class="label" x="326.0" y="247.5">jack</text>
+  <text class="label" x="326.0" y="235.5">jack</text>
   <text class="label" x="488.0" y="262.5">W end</text>
   <text class="label" x="68.0" y="262.5">E end</text>
   <line class="datum" x1="280.0" y1="258.5" x2="320.0" y2="258.5"/>
   <line class="datum" x1="300.0" y1="278.5" x2="300.0" y2="238.5"/>
-  <text class="datum-label" x="306.0" y="274.5">X0 Y0</text>
+  <text class="datum-label" x="306.0" y="278.5">X0 Y0</text>
   <circle class="holes" cx="256.3" cy="211.0" r="2.4"/>
-  <text class="label" x="261.3" y="206.0">C2</text>
+  <text class="label" x="261.3" y="203.0">C2</text>
   <circle class="holes" cx="228.9" cy="211.0" r="2.4"/>
-  <text class="label" x="233.9" y="206.0">C4</text>
+  <text class="label" x="233.9" y="203.0">C4</text>
   <circle class="holes" cx="455.1" cy="346.7" r="10.0"/>
   <circle class="cutter" cx="461.2" cy="346.7" r="3.8"/>
   <text class="label" x="435.1" y="406.5">3/8 end mill, circling the bore</text>
@@ -41,7 +41,7 @@
   <circle class="leader-dot" cx="461.4" cy="350.4" r="2"/>
   <text class="label" x="415.1" y="350.7">A2</text>
   <circle class="holes" cx="144.9" cy="346.7" r="10.0"/>
-  <text class="label" x="158.9" y="350.7">A4</text>
+  <text class="label" x="170.9" y="351.2">A4</text>
   <text class="label" x="12.0" y="424.0">toward you</text>
   <text class="label" x="12.0" y="158.0">back of the table</text>
   <rect class="fixture-table" x="573.0" y="470.0" width="234.0" height="7.2"/>

@@ -45,7 +45,7 @@
   <polygon class="part-kept" points="587.4,374.6 587.4,410.6 792.6,410.6 792.6,374.6"/>
   <polygon class="paper" points="601.2,374.6 601.2,402.5 778.8,402.5 778.8,374.6"/>
   <rect class="clamp" x="708.0" y="367.4" width="18.0" height="7.2"/>
-  <text class="label" x="573.0" y="345.8">deck down on the table</text>
+  <text class="label" x="597.0" y="345.8">deck down on the table</text>
   <text class="label" x="573.0" y="493.4">section at an end bar</text>
   <text class="label" x="16" y="530">Shaded: the band file 06 faces: the near wall and the end bars' near halves, .02 left over Z0.</text>
 </svg>

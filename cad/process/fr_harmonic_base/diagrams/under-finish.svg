@@ -55,7 +55,7 @@
   <line class="leader" x1="762.0" y1="366.1" x2="727.8" y2="374.8"/>
   <circle class="leader-dot" cx="727.8" cy="374.8" r="2"/>
   <rect class="clamp" x="708.0" y="366.7" width="18.0" height="7.2"/>
-  <text class="label" x="573.0" y="346.9">deck down on the table</text>
+  <text class="label" x="597.0" y="346.9">deck down on the table</text>
   <text class="label" x="573.0" y="493.4">section at an end bar</text>
   <text class="label" x="16" y="530">Shaded: the band file 13 faces to Z0 and chamfers .06 x 45°. Tape fill: tape on the blocks' tops and under each toe.</text>
 </svg>

@@ -35,8 +35,8 @@
   <text class="label" x="10.8" y="148.8">the far edge (milled in run 1)</text>
   <line class="leader" x1="10.8" y1="151.8" x2="234.0" y2="182.4"/>
   <circle class="leader-dot" cx="234.0" cy="182.4" r="2"/>
-  <text class="label" x="546.0" y="259.2">step clamp, toe over a block</text>
-  <line class="leader" x1="546.0" y1="262.2" x2="495.6" y2="300.0"/>
+  <text class="label" x="546.0" y="255.0">step clamp, toe over a block</text>
+  <line class="leader" x1="546.0" y1="258.0" x2="495.6" y2="300.0"/>
   <circle class="leader-dot" cx="495.6" cy="300.0" r="2"/>
   <text class="label" x="34.8" y="355.2">1-2-3 block, 2 in up</text>
   <line class="leader" x1="34.8" y1="358.2" x2="232.0" y2="436.0"/>
