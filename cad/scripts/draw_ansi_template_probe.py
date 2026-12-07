@@ -29,7 +29,7 @@ from solidworks_mcp.adapters.solidworks.drawing import add_note, new_drawing, sa
 from solidworks_mcp.adapters.sw_type_info import constant
 
 PHASE = "convert"
-RUN_SALT = "convert-1"
+RUN_SALT = "convert-2"
 OUT = Path(__file__).resolve().parents[1] / "out" / "reports" / "ansi-template-probe"
 WORK = OUT / "work"
 
