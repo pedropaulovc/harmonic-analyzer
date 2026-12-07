@@ -22,9 +22,9 @@
   <circle class="leader-dot" cx="144.6" cy="169.2" r="2.0"/>
   <text class="label" x="260.0" y="312.0">1/2 in end mill, rows along X</text>
   <text class="label" x="30.0" y="73.8">fixed jaw, Y0</text>
-  <text class="label" x="31.8" y="135.0">CB</text>
-  <text class="label" x="31.8" y="169.2">R1</text>
-  <text class="label" x="31.8" y="203.4">R2</text>
+  <text class="label" x="7.8" y="135.0">CB</text>
+  <text class="label" x="7.8" y="169.2">R1</text>
+  <text class="label" x="7.8" y="203.4">R2</text>
   <rect class="clamp" x="814.8" y="258.1" width="35.2" height="71.9"/>
   <rect class="clamp" x="556.1" y="258.1" width="35.2" height="71.9"/>
   <rect class="fixture-table" x="540.1" y="330.0" width="325.9" height="19.2"/>

@@ -45,17 +45,17 @@
   <line class="leader" x1="300.0" y1="50.0" x2="305.2" y2="87.5"/>
   <circle class="leader-dot" cx="305.2" cy="87.5" r="2.0"/>
   <text class="label" x="300.0" y="46.0">step clamps (four) on the cut half's ledges</text>
-  <line class="leader" x1="660.0" y1="130.0" x2="637.1" y2="123.6"/>
+  <line class="leader" x1="738.0" y1="130.0" x2="637.1" y2="123.6"/>
   <circle class="leader-dot" cx="637.1" cy="123.6" r="2.0"/>
-  <text class="label" x="660.0" y="142.0">jack screws (six), under the cut half</text>
-  <line class="leader" x1="700.0" y1="180.0" x2="435.8" y2="144.4"/>
+  <text class="label" x="741.0" y="142.0">jack screws (six),<tspan x="741.0" y="157.0">under the cut half</tspan></text>
+  <line class="leader" x1="738.0" y1="180.0" x2="435.8" y2="144.4"/>
   <circle class="leader-dot" cx="435.8" cy="144.4" r="2.0"/>
-  <text class="label" x="700.0" y="192.0">E holes, drilled by this file</text>
-  <line class="leader" x1="700.0" y1="330.0" x2="435.8" y2="292.7"/>
+  <text class="label" x="741.0" y="192.0">E holes, drilled by this file</text>
+  <line class="leader" x1="738.0" y1="330.0" x2="435.8" y2="292.7"/>
   <circle class="leader-dot" cx="435.8" cy="292.7" r="2.0"/>
-  <text class="label" x="700.0" y="342.0">jack and block under the crossbar</text>
-  <text class="label" x="203.0" y="340.4" text-anchor="end">R1 FRONT</text>
-  <text class="label" x="203.0" y="127.6" text-anchor="end">R2 REAR</text>
+  <text class="label" x="741.0" y="342.0">jack and block<tspan x="741.0" y="357.0">under the crossbar</tspan></text>
+  <text class="label" x="159.0" y="340.4" text-anchor="end">R1 FRONT</text>
+  <text class="label" x="159.0" y="127.6" text-anchor="end">R2 REAR</text>
   <text class="label" x="693.2" y="234.0">WEST</text>
   <text class="label" x="206.8" y="234.0" text-anchor="end">EAST</text>
 </svg>

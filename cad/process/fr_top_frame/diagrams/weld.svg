@@ -48,10 +48,10 @@
   <text class="label" x="40.0" y="56.0">paint mark, its arrow pointing left</text>
   <line class="leader" x1="40.0" y1="270.0" x2="239.0" y2="266.9"/>
   <circle class="leader-dot" cx="239.0" cy="266.9" r="2.0"/>
-  <text class="label" x="40.0" y="282.0">EAST's hub, .12 toward R2 REAR</text>
-  <line class="leader" x1="700.0" y1="120.0" x2="622.9" y2="184.0"/>
+  <text class="label" x="40.0" y="282.0">EAST's hub,<tspan x="40.0" y="297.0">.12 toward</tspan><tspan x="40.0" y="312.0">R2 REAR</tspan></text>
+  <line class="leader" x1="783.0" y1="120.0" x2="622.9" y2="184.0"/>
   <circle class="leader-dot" cx="622.9" cy="184.0" r="2.0"/>
-  <text class="label" x="700.0" y="116.0">magnet in each corner</text>
+  <text class="label" x="786.0" y="116.0">magnet in<tspan x="786.0" y="131.0">each corner</tspan></text>
   <line class="leader" x1="40.0" y1="500.0" x2="297.6" y2="382.0"/>
   <circle class="leader-dot" cx="297.6" cy="382.0" r="2.0"/>
   <text class="label" x="40.0" y="512.0">1-2-3 blocks under the rails</text>

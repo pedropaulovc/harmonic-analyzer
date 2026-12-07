@@ -6,8 +6,8 @@
   <rect class="clamp" x="275.1" y="241.1" width="269.7" height="37.4"/>
   <rect class="part-kept" x="240.5" y="90.0" width="339.0" height="86.4"/>
   <rect class="part-kept" x="240.5" y="176.4" width="339.0" height="64.8"/>
-  <text class="label" x="245.6" y="137.6">EAST</text>
-  <text class="label" x="245.6" y="212.4">WEST</text>
+  <text class="label" x="261.6" y="137.6">EAST</text>
+  <text class="label" x="261.6" y="212.4">WEST</text>
   <circle class="hidden" cx="600.4" cy="133.2" r="37.8" fill="none"/>
   <circle class="hidden" cx="600.4" cy="208.7" r="37.8" fill="none"/>
   <circle class="hidden" cx="219.6" cy="133.2" r="37.8" fill="none"/>
