@@ -138,13 +138,16 @@ def test_a_family_plan_prints_each_part_s_own_coordinate(tmp_path):
     ]
 
 
-def test_silent_freecad_output_is_a_failure():
-    # freecadcmd exits 0 even when its script raised: only the marker line counts.
+def test_silent_freecad_output_is_a_failure(tmp_path):
+    # freecadcmd exits 0 even when its script raised: only the result file counts.
+    result = tmp_path / cam_nc.RESULT_NAME
     with pytest.raises(cam_nc.FreeCadError):
-        cam_nc.parse_result("FreeCAD 1.1.4\n")
+        cam_nc.parse_result(result)
+    result.write_text("{\"error\": \"Traceback: boom\"}", encoding="utf-8")
     with pytest.raises(cam_nc.FreeCadError, match="boom"):
-        cam_nc.parse_result(f"{cam_nc.RESULT_MARKER}{{\"error\": \"Traceback: boom\"}}\n")
-    assert cam_nc.parse_result(f"noise\n{cam_nc.RESULT_MARKER}{{\"files\": []}}\n") == {"files": []}
+        cam_nc.parse_result(result)
+    result.write_text("{\"files\": []}", encoding="utf-8")
+    assert cam_nc.parse_result(result) == {"files": []}
 
 
 def test_m0_stops_need_a_retract_and_an_operator_comment(tmp_path):
@@ -1193,14 +1196,14 @@ def test_a_reamer_rapided_out_of_its_bore_is_caught(tmp_path):
     ]
 
 
-def test_freecad_older_than_1_1_is_refused(tmp_path, monkeypatch):
+def test_freecad_older_than_26_3_is_refused(tmp_path, monkeypatch):
     exe = tmp_path / "freecadcmd.exe"
     exe.write_text("", encoding="utf-8")
     monkeypatch.setenv(cam_nc.FREECAD_ENV, str(exe))
-    monkeypatch.setattr(cam_nc, "freecad_version", lambda _path: (1, 0))
-    with pytest.raises(cam_nc.FreeCadError, match="needs 1.1"):
-        cam_nc.resolve_freecadcmd()
     monkeypatch.setattr(cam_nc, "freecad_version", lambda _path: (1, 1))
+    with pytest.raises(cam_nc.FreeCadError, match="needs 26.3"):
+        cam_nc.resolve_freecadcmd()
+    monkeypatch.setattr(cam_nc, "freecad_version", lambda _path: (26, 3))
     assert cam_nc.resolve_freecadcmd() == exe
 
 
