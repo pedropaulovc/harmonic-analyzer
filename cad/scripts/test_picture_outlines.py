@@ -16,7 +16,7 @@ import picture_outlines
 
 _NS = 'xmlns="http://www.w3.org/2000/svg"'
 _PROCESS = Path(__file__).resolve().parents[1] / "process"
-ENFORCED = ("fr_harmonic_base",)
+ENFORCED = ("fr_harmonic_base", "fr_top_frame")
 
 
 def _svg(*body: str) -> str:
