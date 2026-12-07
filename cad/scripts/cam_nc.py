@@ -153,6 +153,9 @@ def run_freecad(recipe: Path, ctx: dict[str, Any], programs, staging: Path, free
     console output goes to ``log``, which outlives the staging directory."""
     spec = staging / "spec.json"
     result = staging / RESULT_NAME
+    # A result left from an earlier run in this directory must not pass for
+    # this one.
+    result.unlink(missing_ok=True)
     spec.write_text(json.dumps({
         "recipe": str(Path(recipe).resolve()),
         "ctx": ctx,
