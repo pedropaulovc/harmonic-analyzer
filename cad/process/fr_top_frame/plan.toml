@@ -17,10 +17,12 @@
 # ER70S-6 .035 solid wire and C25 (75 Ar / 25 CO2) loaded, so left knob
 # and contact tip .035; the trial-joint op still reads the spool and
 # cylinder; Q56 no
-# records for helmet, grinder discs or F-clamps; Q64 the cross holes are
-# cut after welding with the frame on edge against the angle plate, with no
-# drawing change: Q64, owner question timed out 2026-12-04; default D
-# applied; owner may reverse; no precedent; #2144.
+# records for helmet, grinder discs or F-clamps.
+#
+# Not an owner ruling: Q64, owner question timed out 2026-12-04; default D
+# applied; owner may reverse; no precedent; #2144. The cross holes are cut
+# after welding with the frame on edge against the angle plate, with no
+# drawing change.
 #
 # Every milled surface is NC (coordinator, option 1): cam.py writes the 24
 # files fr-top-frame-01 to -24. Pre-weld files hold the pieces in the vise,
