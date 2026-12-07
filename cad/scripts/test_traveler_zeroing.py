@@ -1,18 +1,19 @@
 """Every traveler zeroes X, Y and Z on the work with the 3D probe.
 
-Issue #3867 (owner 2026-11-29: the 3D touch probe is on hand, wired to the
-FluidNC probe pin and calibrated; the SainSmart puck on the toolsetter pin is
-the tool setter only, parked for every ``M6``, and never goes on the work):
-the mechanical edge finder and the end mill dragged on a feeler leaf gave way
-to touches the controller stops on. The shop's standing page (row "Zeroing")
-prints the touch once: an incremental ``G38.2`` toward the face at ``F3.0``,
-back to ``G90``, then the step's ``G10 L20 P1``. A side touch stops with the
-ball's centre the probe's effective radius short of the face, which is half
-the calibrated effective tip in the inventory (``cnc.toml``
-``cnc.touch-probe``); a plan whose recipe needs it carries it as
-``process.probe_radius_mm``. A Z touch sets the face's own height: the probe's
-reference length is taken on the puck by the same stylus trip, so its
-pre-travel cancels.
+Issue #3867 (owner 2026-11-29: the 3D touch probe on the FluidNC probe pin
+sets the zeros, and nothing but the probe goes on the work; since 2026-12-07
+the probe is a XUNKUANER WP-500 and the tool setter a Bobbercycle, owner's
+probing manual cncjs-whb04b6-el400-integration PR #38): the mechanical edge
+finder and the end mill dragged on a feeler leaf gave way to touches the
+controller stops on. The shop's standing page (row "Zeroing") prints the
+touch once: an incremental ``G38.2`` toward an X or Y face at ``F3.0``, back
+to ``G90``, then the step's ``G10 L20 P1``; a Z0 is macro 0, which sets it
+at the latched trigger and measures the probe on the setter the same way. A
+side touch stops with the ball's centre the probe's effective radius short
+of the face, which is half the calibrated effective tip in the inventory
+(``cnc.toml`` ``cnc.touch-probe``, the retired probe's until the WP-500 is
+calibrated, #4213); a plan whose recipe needs it carries it as
+``process.probe_radius_mm``.
 
 Across every printed string of an enrolled plan, its pictures' text and the
 standing page:
@@ -48,7 +49,7 @@ EDGE_FINDER = re.compile(r"\bedge[- ]?find(?:er|ing)?\b|\bedge[- ]?found\b|\bthe
 # tool, in a string that drags a tool on a leaf or a block.
 HAND_TOUCH = re.compile(r"\bfeeler\b|\bleaf\b|\bdrag(?:s|ging)?\b", re.IGNORECASE)
 Z_SET = re.compile(r"G10 L20 P1 Z(?!<the DRO Z)")
-# The puck is the tool setter, parked for M6: a plan never zeroes on it.
+# A plate or puck on the work: a plan never zeroes on one (the 3D probe does).
 PLATE_ON_WORK = re.compile(r"\b(?:Z|touch) plate\b|\bpuck\b|\bZ<T\b", re.IGNORECASE)
 # The standing touch: `G91 G38.2 <axis><travel> F<feed>`, then `G90`.
 G38 = re.compile(r"G38\.\d")
@@ -197,7 +198,7 @@ def findings(
         if HAND_TOUCH.search(bare) and Z_SET.search(bare):
             found.append(f"{where}: a Z zero set at a hand touch (the 3D probe): …{bare[:120]}…")
         if plan:
-            found += [f"{where}: …{m[0]}… (the puck stays parked; the 3D probe sets Z0)" for m in PLATE_ON_WORK.finditer(text)]
+            found += [f"{where}: …{m[0]}… (only the 3D probe sets a zero on the work)" for m in PLATE_ON_WORK.finditer(text)]
         touches = list(TOUCH.finditer(text))
         if len(G38.findall(text)) != len(touches):
             found.append(f"{where}: a G38 that is not `G91 G38.2 <axis><travel> F<feed>`, `G90`")
@@ -300,8 +301,9 @@ def test_the_standing_page_prints_the_touch_and_the_radius() -> None:
     assert len(zeroing) == 1, "the standing page prints the touch once"
     text = zeroing[0]
     assert f"G10 L20 P1 X-{probe_radius_in()}" in text and f"stops the probe radius, {probe_radius_in()}, short" in text
-    assert "`G10 L20 P1 Z0`" in text
-    assert {m[1] for m in TOUCH.finditer(text)} == {"X", "Z"}
+    # Z0 is macro 0, where a step prints `G10 L20 P1 Z0`.
+    assert "`G10 L20 P1 Z0`: macro 0" in text
+    assert {m[1] for m in TOUCH.finditer(text)} == {"X"}
     assert findings(texts, KEEP_STANDING_FINDER, {}, plan=False) == []
 
 

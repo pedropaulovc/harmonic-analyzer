@@ -224,63 +224,33 @@ cite = ["Delegated ruling 2026-12-06 (Main), Q75 option (a), auto-selected after
 
 # --- measuring equipment on the mill -------------------------------------
 
-# The mill's 3D touch probe: unbranded, no name or identifying marks (owner
-# (Pedro) 2026-11-29, relayed by Main). It is the object this record used to
-# call the DIY0 TP05 (AliExpress 3256803280100804, 6 mm shank and 2 mm ball
-# assumed from TP05-class listings, wiring planned through a Schottky diode to
-# gpio.5:low:pu): the owner's measurements replace every listed figure. The
-# owner's shop notes, 2026-11-29: "3D PROBE (CNCTOPBAOS V5, NPN) / Signal ->
-# ESP32 P5 (gpio.5); FluidNC: probe/pin: gpio.5:pd / Test: CNCjs console "?"
-# -> Pn:P only while stylus pushed (X, Y and Z/up). Green LED=power,
-# red=triggered / Signal at P5 must stay <= 3.3V (bare ESP32 pin) / SPINDLE
-# OFF with probe in collet. Probe slow F50-100. CNCjs touchPlateHeight = 0 for
-# this probe". Closest listing match only (owner: CNCTOPBAOS V6 3D touch
-# probe, Amazon B0BDSDSJF6; his notes say V5), read live 2026-11-29
-# (scrapfly): NPN-NO 3 wires red VCC, yellow signal, black GND; DC5-24V;
-# repeatability 0.01 mm / 0.0004 in; feedrate 50-200 mm/min; approach ±X, ±Y,
-# +Z; over-travel X ±4 mm, Y ±4 mm, Z 2 mm; stylus concentric within 0.05 at
-# the factory, "measure and adjust it by yourself"; spindle on: "Never". The
-# listing's 6 mm handle is not this probe's: the owner measures a 5/16 in
-# shank, held in the 5/16 R8 collet (holders.r8-collets-south-bend-sb1280).
-# Wiring proof: the 2026-11-20 CNCjs-integration session
-# (01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a, after the FluidNC 4.1.1 upgrade):
-# the pin test by hand read Pn:P on gpio.5 with the stylus deflected, and
-# G38.2 Z-10 F120 stopped with [PRB:-100.006,-20.000,-142.712:1]. The ball,
-# 3.18 mm (1/8 in), is the owner's answer of 2026-11-21 ("ball": 3.18); the
-# calibration that day is cnc.toml cnc.touch-probe.
+# The mill's 3D touch probe: a XUNKUANER WP-500, wired, normally open, on
+# the FluidNC probe pin (owner, Pedro, 2026-12-07, relayed by Main: it
+# replaced the unbranded NPN probe this record held until then, whose
+# calibration cnc.toml cnc.touch-probe still carries as the retired probe's;
+# pedropaulovc/cncjs-whb04b6-el400-integration PR #38). Nothing about it is
+# measured yet (#4213): its effective radius, body and reach are the owner's
+# to measure, and until then the travelers print the retired probe's radius.
+# Listing figures, not measured here: the WP-500 manual (forum.linuxcnc.org
+# attachment wp-500instructionsENLGH.pdf) and the XUNKUANER Amazon listing
+# B0FWX6XD7Y (read 2026-12-07): a 10 mm clamping shank (one reseller lists
+# 8 mm), a 3 mm ruby ball on a 30 mm M4 stylus, a 42 mm body, normally-open
+# output, 1 N trigger force, XY ±15-20° and Z 3 mm travel. PR #38 (sections
+# 1 and 4, Appendix B): normally open, so an unplugged probe reads as "not
+# touched" and macro 0's tap gate proves it before it searches; a CR2032
+# battery; five slow touches on stock spread 0.012 mm.
 [gauges.touch-probe-3d]
-name = "3D touch probe, unbranded, NPN NO, 1/8 in ball, 5/16 in shank"
+name = "3D touch probe, XUNKUANER WP-500, wired, normally open"
 kind = "touch_probe"
 status = "on_hand"
-source = "https://www.amazon.com/dp/B0BDSDSJF6 (closest listing match only: CNCTOPBAOS V6)"
-shank_mm = 7.9375
-holder = "the 5/16 in collet of the South Bend SB1280 R8 set (holders.r8-collets-south-bend-sb1280)"
-feed_range_mm_min = [50.0, 100.0]
-# Owner's caliper readings, 2026-12-01 (#3906): stylus 2 in, body Ø1.915 in,
-# 1.560 in tall. The owner gave the stylus length alone; it is read as #3906
-# asked it, from the face the stylus screws into to the ball's centre (to the
-# ball's bottom instead, every reach below is .0625 shorter). The body is
-# taken as a plain cylinder that wide and that tall above that face. With the
-# ball resting on a face, the body's lower face stands 2.06 above it, higher
-# than the PM 6 in vise's 1.77 in jaws (workholding.vise-pm-6), so no jaw meets
-# the body wherever the ball goes in that vise; only work standing within .96
-# (the body's radius) of the ball and more than 2.00 above the ball's centre
-# does. The stylus's own diameter is not measured: it is taken as no wider
-# than the ball.
-stylus_length_mm = 50.8
-body_diameter_mm = 48.641
-body_length_mm = 39.624
+source = "https://www.amazon.com/dp/B0FWX6XD7Y (listing; figures to measure, #4213)"
 approach = "±X, ±Y and +Z (stylus pushed up)"
-cable = "NPN NO, 3 wires: red VCC, yellow signal, black GND; LED green powered, red tripped"
-wiring = "signal to ESP32 gpio.5, the FluidNC probe pin (config pin: gpio.5:pd), reported as Pn:P; the signal at gpio.5 must stay at or under 3.3 V (bare ESP32 pin)"
-note = "Spindle off with the probe in the collet. It sets X0, Y0 and Z0 on the work; it goes in by a console M6 that measures it on the tool-setter puck (fixtures.tool-setter-sainsmart) as the reference length. Its ball on the puck trips Pn:P only, never Pn:T (owner's trip check, 2026-11-29). Touch slowly, F50-100 mm/min (the travelers' F3.0 is 76.2). Calibration (the effective tip and the Z pre-travel, at the touch feed): cad/config/shop-equipment/cnc.toml cnc.touch-probe. The stylus is not true to the shank: indicate the ball true each time it goes in. Listing figures (repeatability 0.01 mm, over-travel X/Y ±4 mm, Z 2 mm) are the closest match's, not measured here: the owner measures its repeatability (#3905). Stylus length (the stylus face to the ball's centre), body diameter and body length: the owner's, 2026-12-01 (#3906)."
+wiring = "jack P5, on the FluidNC probe pin (cnc.toml cnc.pm-30mv-controller probe_pin); a CR2032 battery"
+note = "Spindle off with the probe in the spindle; never start the spindle with it in. It sets X0 and Y0 by the standing page's touch and Z0 by macro 0 (Z zero + setter reference: it measures the probe on the setter, fixtures.tool-setter-bobbercycle). Tap the stylus when macro 0 asks; do not leave it deflected (the next probe move refuses to start, ALARM 4). Its effective radius, body diameter and length, reach (stylus face to ball centre), ball, shank and collet are not measured yet (#4213)."
 cite = [
-  "Owner (Pedro) 2026-11-29, relayed by Main: the probe has no name or identifying marks; CNCTOPBAOS V6 (Amazon B0BDSDSJF6; his notes say V5) is only the closest listing; it is the object recorded as the DIY0 TP05; the shank is 5/16 in, not 6 mm, held in the owner's 5/16 R8 collet; measured facts win over the listing.",
-  "Owner's shop notes, 2026-11-29, relayed verbatim by Main: 3D PROBE (CNCTOPBAOS V5, NPN), signal -> ESP32 P5 (gpio.5), FluidNC probe/pin gpio.5:pd, Pn:P only while the stylus is pushed (X, Y and Z/up), signal at P5 <= 3.3 V, SPINDLE OFF with probe in collet, probe slow F50-100, CNCjs touchPlateHeight = 0 for this probe.",
-  "https://www.amazon.com/dp/B0BDSDSJF6 read live 2026-11-29 (scrapfly), closest match only: the spec block as in the comment above.",
-  "Session 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a (C:/src/cncjs-whb04b6-el400-integration, 2026-11-20/21): FluidNC 4.1.1 config probe pin gpio.5:pd; pin test Pn:P; G38.2 Z-10 F120 -> [PRB:-100.006,-20.000,-142.712:1]; owner's ball 3.18 mm; calibration Z offset -0.36 mm, tip diameter 2.79 mm at probe slow feed 75 mm/min.",
-  "Owner (Pedro) 2026-11-29, relayed by Main: trip check validated, with the ball on the puck and the clip off only Pn:P appears.",
-  "Owner (Pedro) 2026-12-01 (#3906), relayed by Main: stylus length 2 in; main body Ø1.915 in, 1.560 in tall. The stylus length's end points were not stated; read as body face to ball centre, the definition #3906 asked for first.",
+  "Owner (Pedro) 2026-12-07, relayed by Main: the XUNKUANER WP-500 replaced the old probe; its radius, body and reach are unproven: to measure (#4213); keep the old radius as the retired probe's value.",
+  "pedropaulovc/cncjs-whb04b6-el400-integration PR #38 (docs/probing-manual, head 014da763): README (XUNKUANER WP-500 3D probe, Pn:P, normally open, jack P5, gpio.5:low:pu), section 1 (unplugged reads as not touched; tap gate), section 7 (CR2032), Appendix B (5 slow touches on stock spread 0.012 mm).",
+  "WP-500 listings read 2026-12-07 (web search): XUNKUANER Amazon B0FWX6XD7Y (M4 thread, 3 mm ruby ball, normally open, 1 N); WP-500 manual at forum.linuxcnc.org (10 mm clamping diameter, 30 mm probe, 3 mm ball, 42 mm outer diameter); stepperdirect.com WP500 (10 mm shank, 3 mm ball, 30 mm stylus); mehanika.net.ua (8 mm shank).",
 ]
 
 # --- McMaster-Carr PO 0803PCAMPOS (owned) ------------------------------------

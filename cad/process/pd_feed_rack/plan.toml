@@ -95,7 +95,7 @@
 # read through one chucking and one tool offset. The chain, in mm:
 #   the last turn in eighths, 1/80 in a turn         0.040  #0-80 pitch
 #   Z0 on the 3D probe (allowance)                   0.013  author's
-#   tool setter, the T2 and the T3 probes, 2 x .0127 0.025  fixtures.tool-setter-sainsmart
+#   tool setter, the T2 and the T3 probes, 2 x .0127 0.025  fixtures.tool-setter-bobbercycle
 #   Z repeatability                                  0.020  cnc.pm-30mv (owner)
 #   worst                                            0.098  against 0.127
 #   unknown: the guide point's seating when pushed home, read the same way

@@ -303,7 +303,7 @@ def test_millimetre_controller_values_are_caught() -> None:
 
 
 def _fluidnc_g10(l: int, offset: float, machine: float, tlo: float, value: float) -> float:
-    """The G54 offset FluidNC v3.7.8 stores (GCode.cpp): L2 the value, L20
+    """The G54 offset FluidNC v4.1.1 stores (GCode.cpp 1292-1295): L2 the value, L20
     the machine position less the tool length offset less the value."""
     return value if l == 2 else machine - tlo - value
 

@@ -1075,10 +1075,12 @@ short = "calipers"
 description = "Outside micrometers, 0-1, 1-2 and 2-3 in, reading .0001 in (LittleMachineShop)"
 short = "micrometers"
 
-# The mill's zeroing probe (#3867): inventory gauges.touch-probe-3d (wiring,
-# holder) and cnc.toml cnc.touch-probe (its calibration). The tool-setter
-# puck (fixtures.tool-setter-sainsmart) stays parked for M6 and is named only
-# by the standing page, so it has no tool here.
+# The mill's zeroing probe (#3867): inventory gauges.touch-probe-3d (wiring)
+# and cnc.toml cnc.touch-probe (its calibration). Since 2026-12-07 the probe
+# is a XUNKUANER WP-500 whose ball, shank and collet are not measured yet:
+# this description is the retired probe's until #4213's pass. The tool setter
+# (fixtures.tool-setter-bobbercycle) is bolted to the table and named only by
+# the standing page, so it has no tool here.
 [tools.touch-probe-3d]  # inventory gauges.touch-probe-3d
 description = "3D touch probe, 1/8 in ball, 5/16 in shank, in the 5/16 R8 collet"
 diameter_mm = 3.18

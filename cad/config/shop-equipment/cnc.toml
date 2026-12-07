@@ -32,25 +32,21 @@ cite = [
 ]
 
 # PM-30MV controller, sender and tool-length and probing kit. Owner (Pedro)
-# 2026-11-16, relayed by Main: the controller's FluidNC
-# config. Firmware and sender commits as read for the tool-change design:
-# FluidNC v3.7.8 = bdring/FluidNC bc5f3e936a9b4f2c29f0d4b9099d4dcdfffcdc5d,
-# CNCjs v1.11.5 = cncjs/cncjs b56f643a1f178978ba4d416f508ed26ea1db5008.
-# The controller has run FluidNC v4.1.1 since 2026-11-20 (session
-# 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a, C:/src/cncjs-whb04b6-el400-integration:
-# flashed over a full-flash backup; it booted with the existing config.yaml
-# and reported no config errors). Its probe section as read back then:
-# "pin: gpio.5:pd", "toolsetter_pin: gpio.21:low:pu", "check_mode_start:
-# true". 4.1.1 reports the two inputs apart (Pn:P, Pn:T) and still stops a
-# G38.2 on either; the pin test by hand and a G38.2 on each passed. Owner's
+# 2026-11-16, relayed by Main: the controller's FluidNC config. The
+# controller has run FluidNC v4.1.1 (bdring/FluidNC tag v4.1.1, fdc17a2c)
+# since 2026-11-20 (session 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a,
+# C:/src/cncjs-whb04b6-el400-integration: flashed over a full-flash backup);
+# CNCjs v1.11.5 = cncjs/cncjs b56f643a1f178978ba4d416f508ed26ea1db5008. The
+# probe and tool-change kit and procedure are the owner's operator manual,
+# cncjs-whb04b6-el400-integration PR #38 (docs/probing-manual, head
+# 014da763, "Version 2026-12-07", from live runs 2026-12-06 and -07). Owner's
 # shop notes (2026-11-29, relayed verbatim by Main): "ESP32 DevKitC 38-pin,
 # bare GPIO (3.3V max). 3V3 is NEXT TO EN (reset): a meter slip resets the
-# board -> CNCjs disconnects, rehome. Both probes OR'd: either one = "P".
-# Leave both plugged in. Pin changes need config.yaml edit + restart ($/ won't
-# do it). 2-pin header bottom-left = RESET switch (EN-GND)" and "RESET - NOT
-# AN E-STOP: reboots controller; motors/spindle NOT cut. After: reconnect
-# CNCjs, re-home. For a stop use CNCjs feed hold (!) or Ctrl-X." (Both-"P" is
-# 3.7.8's report; 4.1.1 reads the tool-setter puck as T.)
+# board -> CNCjs disconnects, rehome. ... Pin changes need config.yaml edit +
+# restart ($/ won't do it). 2-pin header bottom-left = RESET switch (EN-GND)"
+# and "RESET - NOT AN E-STOP: reboots controller; motors/spindle NOT cut.
+# After: reconnect CNCjs, re-home. For a stop use CNCjs feed hold (!) or
+# Ctrl-X."
 [cnc.pm-30mv-controller]
 firmware = "FluidNC v4.1.1 (v3.7.8 until 2026-11-20)"
 board = "ESP32 DevKitC 38-pin, bare GPIO (3.3 V max; config board: None), CP210x USB; its 3V3 pin is next to EN, so a meter slip there resets it"
@@ -80,27 +76,47 @@ probe_hard_limit = false
 probe_pin = "gpio.5:pd (active high, pull-down): the 3D touch probe (gauges.touch-probe-3d), reported as Pn:P"
 toolsetter_pin = "gpio.21:low:pu: the tool-setter puck's lead, its clip to GND (fixtures.tool-setter-sainsmart), reported as Pn:T on 4.1.1"
 probe_check_mode_start = true
-sender = "CNCjs 1.11.5, Manual Tool Change (Custom Probing); the cncjs-probe 0.1.2 widget at /probe/ (gSender's Probe tool: touch plates, 3D probe, tool length)"
+# An M6 only pauses the file: no atc, and FluidNC stores the tool number and
+# moves nothing (GCode.cpp 1744-1749). The operator runs macros 4 and 5 over
+# the setter and resumes (PR #38 section 5); the posts restate the modal
+# state after it (_gcode.check_tool_change_resume).
+sender = "CNCjs 1.11.5, Tool Change Policy \"Ignore M6 commands (Default)\": an M6 pauses the file with a banner; the PR #38 macros 0-6 (0 Z zero + setter reference, 1 Probe status, 2 Setter check, 3 Setter reference, 4 Tool change: go, 5 Tool change: measure, 6 Setter press test); the cncjs-probe widget at /probe/ for X and Y zeros"
+# The macros' fixed positions, in machine mm (PR #38 README table): every XY
+# move at Z -5, the tool swap and setter search start at Z -85 over the
+# setter. Each macro sets G21 G94 G90 G49 and works in G54 only.
+tool_setter_mpos_mm = { x = -531.006, y = -150.781 }
+travel_mpos_z_mm = -5.0
+tool_change_mpos_z_mm = -85.0
+# The setter reference: macro 0 or 3 stores R = setter trigger - G54 Z in
+# G59.3 Z and a copy of G54 Z in G59.3 X; macro 5 sets G54 Z = new trigger - R
+# and alarms (ALARM 5, after 0.1 mm up) when G54 Z no longer equals the copy
+# or no reference is stored. So any other Z0 set or shift needs macro 3 with
+# the same tool in before the next M6 (PR #38 section 6).
+setter_reference = "G59.3 Z = setter trigger - G54 Z; G59.3 X = G54 Z (interlock)"
 # Every traveler reads the inch work position off this display (cad/process/shop/standing.toml
 # "Units" and "Shifting a zero"); every posted file runs G20.
 display_units = "CNCjs units dropdown set to G20 (inches): the DRO shows the work and machine position in inches"
 # FluidNC config report_inches is off: $# and status reports are in mm, whatever the modal units.
 offsets_report = "mm"
 status = "on_hand"
-note = "The tool-change design was read against FluidNC 3.7.8, which has no manual tool change of its own (atc_manual arrives in 3.8), no expressions, variables or flow control, and no canned cycles (GCode.cpp 'Not supported'); CNCjs expands M6 and FreeCAD's post translates drill cycles to G0/G1. 4.1.1 runs the same config and the same CNCjs M6. Owner confirmed on hand 2026-11-19."
+note = "FluidNC 4.1.1 has expressions, parameters (3.8) and o-word flow control (3.9), which the PR #38 macros use, and no canned cycles (GCode.cpp 671: Unsupported GCode command): FreeCAD's post translates drill cycles to G0/G1. Owner confirmed on hand 2026-11-19."
 cite = [
   "Owner (Pedro) 2026-11-16, relayed by Main: FluidNC config (board, homing, probe and toolsetter pins), CNCjs 1.11.5.",
   "Owner's shop notes, 2026-11-29, relayed verbatim by Main: 3D probe signal -> ESP32 P5 (gpio.5), probe/pin gpio.5:pd; touch plate -> ESP32 P21 (gpio.21), clip -> GND, probe/toolsetter_pin gpio.21:low:pu, meter P21-GND ~3.0 V apart, 0 V plate on clip; ESP32 DevKitC 38-pin, bare GPIO 3.3 V max, 3V3 next to EN; RESET is not an e-stop, use CNCjs feed hold (!) or Ctrl-X.",
-  "FluidNC v3.7.8 source: Probe.cpp tripped() ORs the probe and toolsetter pins; MotionControl.cpp mc_probe_cycle alarms ProbeFailInitial on a tripped start; GCode.cpp G10 L20 = MPos - G92 - TLO - value, saved to NVS (Settings.cpp Coordinates::set).",
+  "FluidNC v4.1.1 source (fdc17a2c): Probe.cpp 24-31 get_state() ORs the probe and toolsetter pins, so a G38 stops on either; Report.cpp 472-477 reports them apart (Pn:P, Pn:T); Probe.cpp 69-70 probe_hard_limit defaults off; GCode.cpp 1292-1295 G10 L20 = MPos - G92 - value - TLO, saved to NVS (Settings.cpp 440-449); ProcessSettings.cpp 1150 and Settings.cpp 51-52 refuse a $J jog unless Idle or jogging, so not in the Hold an M0 leaves; GCode.cpp 70-73 gc_init clears a G43.1 tool length offset on a reset.",
   "Owner (Pedro) 2026-11-21, answered in person (cnc rulings record), asked whether machine Z = 0 is the top of travel after homing: \"yes\".",
   "Owner (Pedro) 2026-11-29, relayed by Main: CNCjs has a units dropdown that chooses the display, G20 or G21; it is set to G20. CNCjs 1.11.5 source (cncjs/cncjs b56f643a src/app/widgets/Axes/index.jsx lines 472-505, 813-821): modal G20 selects inches and the work position is printed with mapPositionToUnits, 4 places.",
-  "FluidNC v3.7.8 source: Report.cpp report_util_axis_values prints $# offsets and positions in mm unless config report_inches; GCode.cpp reads G10 L2/L20 values in the modal units. Main 2026-11-29 (option B): no config change; travelers shift a zero with G10 L20 at the stopped tool, never $# or G10 L2.",
+  "FluidNC v4.1.1 source (fdc17a2c): Report.cpp 77-89 report_util_axis_values prints $# offsets, PRB and positions in mm unless config report_inches (MachineConfig.cpp 138-143, default off); GCode.cpp reads G10 L2/L20 values in the modal units. Main 2026-11-29 (option B): no config change; travelers shift a zero with G10 L20 at the stopped tool, never $# or G10 L2.",
   "Session 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a (C:/src/cncjs-whb04b6-el400-integration, 2026-11-20/21): FluidNC upgraded to v4.1.1; config probe section pin gpio.5:pd, toolsetter_pin gpio.21:low:pu, check_mode_start true; pin test 3D probe Pn:P, Z probe Pn:T; G38.2 Z-10 F120 (3D probe) and G38.2 Z-10 F30 (Z probe) each stopped with [PRB:...:1]; cncjs-probe 0.1.2 mounted at /probe/ (integration PR #28, beb143b).",
   "Owner's FluidNC v4.1.1 config.yaml, exported 2026-12-07 (C:/Users/pedro/OneDrive/Share/Seattle Makers/fluidnc-config.2026-12-07.tmp.yaml): axes x/y/z max_rate_mm_per_min 3000/3000/2000, acceleration_mm_per_sec2 200/200/250, max_travel_mm 531/180/356, soft_limits true, homing positive_direction true, mpos_mm 0; spindle NoSpindle (no atc); probe section pin gpio.5:low:pu, toolsetter_pin gpio.21:pu, check_mode_start true, no probe_hard_limit.",
+  "pedropaulovc/cncjs-whb04b6-el400-integration PR #38 (docs/probing-manual, head 014da763): README pin table: 3D probe Pn:P, normally open, jack P5, probe/pin gpio.5:low:pu (XUNKUANER WP-500); toolsetter Pn:T, normally closed, Z jack P21, probe/toolsetter_pin gpio.21:pu (Bobbercycle), at machine X -531.006 Y -150.781; XY travel at Z -5, swap and search from Z -85; macros 0-6 (Appendix A); Tool Change Policy Ignore M6, Resume after macros 4 and 5 (section 5); the G59.3 setter reference and ALARM 5 interlock (sections 1, 6); validation 2026-12-06/07 (Appendix B).",
 ]
 
-# The 3D probe's calibration as the travelers use it (inventory
-# gauges.touch-probe-3d holds the probe itself). Owner's
+# The RETIRED 3D probe's calibration, which the travelers still use: the
+# unbranded NPN probe the XUNKUANER WP-500 replaced (owner 2026-12-07,
+# relayed by Main: keep the old radius as the retired probe's value; the
+# WP-500's effective radius is the owner's to measure, #4213, and one pass
+# then replaces it here, on the standing page and in every plan). Owner's
 # measurements 2026-11-21 in the cncjs-probe widget (3D Probe plate type,
 # probe slow feed 75 mm/min), each against feeler gauges, session
 # 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a: the ball 3.18 mm; Z: a 1.64 mm gap
@@ -112,14 +128,12 @@ cite = [
 # the ball's centre stops half of it short of the face. The shop's standing
 # "Zeroing" row touches at F3.0 (76.2 mm/min, this feed to the inch's tenth)
 # and prints the radius, .0549 in; a plan's process.probe_radius_mm carries it
-# for its recipe (cad/scripts/test_traveler_zeroing.py pins both here). The Z
-# pre-travel enters no zero: the probe's reference length is measured on the
-# tool-setter puck by the same stylus trip (fixtures.tool-setter-sainsmart
-# probe_trip_check), so a Z touch sets the face's own height. A different
-# touch feed or a new stylus needs the check again.
+# for its recipe (cad/scripts/test_traveler_zeroing.py pins both here). Z
+# needs no pre-travel: macro 0 sets Z0 at the latched trigger and measures
+# the probe on the setter the same way (PR #38).
 [cnc.touch-probe]
+probe = "retired: the unbranded NPN probe (until 2026-12-07); the WP-500 is not calibrated yet (#4213)"
 effective_tip_dia_mm = 2.79
-z_pretravel_mm = 0.36
 touch_feed_mm_min = 75.0
 cite = [
   "Session 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a (2026-11-21): owner's feeler-gauge checks in the cncjs-probe widget at probe slow feed 75 mm/min; settings kept: Z offset -0.36 mm, tip diameter 2.79 mm (ball 3.18 mm).",
