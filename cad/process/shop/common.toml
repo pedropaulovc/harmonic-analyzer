@@ -583,6 +583,17 @@ diameter_mm = 12.7
 flute_length_mm = 25.4
 helix_deg = 30
 
+# Haas Tooling 03-0060 (shop-equipment tools-cutting.toml
+# tools.endmill-ferrous-1-2-var-4fl, on hand since 2026-12-02): 1/2 in
+# 4-flute variable-pitch carbide, Hybrid AlCrN, 1-1/4 in length of cut, 3 in
+# OAL, .020 in × 45° corner chamfer. No helix_deg: its flutes are cut at 35°
+# and 37° (variable pitch), no single helix.
+[tools.endmill-ferrous-1-2-var-4fl]
+description = "1/2 in 4-flute variable-pitch AlCrN carbide end mill, 1-1/4 in LOC, 3 in OAL (Haas Tooling 03-0060)"
+short = "1/2 end mill"
+diameter_mm = 12.7
+flute_length_mm = 31.75
+
 # Their cutting settings on 1018 cold-finished steel at the PM-30MV. Material
 # key: settings.rocker-profile-hss-low-carbon-steel's, unchanged.
 # Speed: the spindle tops out at 2800 rpm (machines.pm-30mv, owner
@@ -735,6 +746,26 @@ material = "rocker-1018-cold-finished"
 rpm = 2450
 chip_load_mm_per_tooth = 0.07112
 flutes = 3
+feed_unit = "in/min"
+
+# --- Haas 03-0060 (tools.endmill-ferrous-1-2-var-4fl) on 1018 CF: chart
+# setting, NOT measured. Owner (Pedro) 2026-12-07: "update rocker strap to use
+# haas 03-0060 end mill instead", ahead of the dechatter sessions on this
+# cutter (#4074 faces, #4075 walls), which replace this record when they land.
+# Haas Tooling "4-Flute Variable Pitch Feeds & Speeds" (HSPM cutting data,
+# Style 2, lists 03-0060; PDF read 2026-12-07,
+# https://www.haastooling.com/content/dam/haascnc/ecommerce-assets/speeds-and-feeds/4-Flute_HSPM_Cutting%20Data_Style%202.pdf),
+# group P1 (C <0.25 %, 1018), side milling: 490-660 SFM, .0034 in/tooth at
+# 1/2 in. 490 SFM is 3743 rpm at 1/2 in, over the mill's 2800 top
+# (machines.pm-30mv), so the speed is the mill's top, 367 ft/min, at the
+# chart's chip load. 2800 × 4 × .0034 = 38.1 in/min.
+[settings.endmill-ferrous-1-2-var-4fl-1018-cf-haas]
+fluid = "mill"
+tool = "endmill-ferrous-1-2-var-4fl"
+material = "rocker-1018-cold-finished"
+rpm = 2800
+chip_load_mm_per_tooth = 0.08636  # .0034 in
+flutes = 4
 feed_unit = "in/min"
 
 # --- MHA-CH-13 rocker strap (cad/process/ch_rocker_strap/plan.toml), also
