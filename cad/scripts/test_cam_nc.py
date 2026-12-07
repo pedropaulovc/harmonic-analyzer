@@ -1027,6 +1027,81 @@ def test_jaw_clearance_floor_catches_a_cutter_0_5_mm_over_the_jaw(tmp_path):
         assert _gcode.is_jaw_shape(name), name
 
 
+# A step clamp on the part's top (Z10), toe to stud across X20-30, and a
+# 1/4 in end mill 20 out of a holder 20 across.
+_CLAMP = {"name": "a step clamp", "x": (20.0, 30.0), "y": (-5.0, 5.0), "z": (10.0, 30.0)}
+_TOOL = {"radius": 3.175, "reach": 20.0, "holder_radius": 10.0}
+
+
+def _fixture_hits(tmp_path, text, **kwargs):
+    found = _gcode.check_fixtures(_program(tmp_path, text), [_TOOL], [_CLAMP], **kwargs)
+    return {(f.check, f.detail.split(" into ")[0].split(" ", 1)[1] if f.check == "fixture" else "") for f in found}
+
+
+def test_fixtures_pass_a_file_that_keeps_off_the_clamp(tmp_path):
+    # A row beside the clamp past the holder's reach, then rapids over it
+    # 1.5 above its top.
+    text = "G0 Z50\nG0 X0 Y20\nG0 Z15\nG1 Z5 F500\nG1 X40\nG0 Z31.5\nG0 X0 Y0\nG0 X40\n"
+    assert _fixture_hits(tmp_path, text, clearance=1.0) == set()
+
+
+def test_fixtures_catch_a_row_a_rapid_and_a_holder_into_the_clamp(tmp_path):
+    # A facing row at Z12 run on past the part through the clamp's stud.
+    assert _fixture_hits(tmp_path, "G0 Z50\nG0 X0 Y0\nG0 Z15\nG1 Z12 F500\nG1 X40\n") == {("fixture", "cut: cutter")}
+    # A rapid from one end to the other under the clamp's top.
+    assert _fixture_hits(tmp_path, "G0 Z50\nG0 X0 Y0\nG0 Z25\nG0 X40\n") == {("fixture", "rapid: cutter")}
+    # A hole beside the clamp: the cutter misses it, its holder comes down onto it.
+    assert _fixture_hits(tmp_path, "G0 Z50\nG0 X12 Y0\nG1 Z0 F100\nG1 Z50\n") == {("fixture", "cut: holder")}
+
+
+def test_fixtures_floor_catches_a_cutter_skimming_the_clamp(tmp_path):
+    # Over its top by .5, and beside its side by .5 below the top.
+    for text in ("G0 Z50\nG0 X0 Y0\nG0 Z30.5\nG0 X40\n", "G0 Z50\nG0 X0 Y8.675\nG0 Z15\nG1 Z12 F500\nG1 X40\n"):
+        assert _fixture_hits(tmp_path, text, clearance=1.0) == {("fixture_clearance", "")}, text
+        assert _fixture_hits(tmp_path, text) == set(), text
+
+
+def test_fixtures_vise_places_jaws_and_parallels(tmp_path):
+    vise = {"jaw_width": 150.0, "jaw_height": 40.0, "across": 30.0, "parallel_height": 12.7,
+            "parallel_length": 152.4, "parallel_thickness": 3.175}
+    tool = [{**_TOOL, "reach": 40.0}]
+    # Through the part 1 below the parallels' top, over the fixed-jaw parallel.
+    program = _program(tmp_path, "G0 Z50\nG0 X0 Y-5\nG0 Z5\nG1 Z-1 F100\nG1 X20\nG1 Z50\n")
+    found = _gcode.check_fixtures(program, tool, vise=vise)
+    assert {f.detail.split(" into ")[1].split(":")[0] for f in found} == {"the fixed-jaw parallel"}
+
+
+def _support(**kwargs):
+    return {"name": "a parallel", "x": (-60.0, 60.0), "y": (-1.0, 1.0), "top": 10.0, "plane": 10.0, "along": 0,
+            "min_contact_mm": 6.35, **kwargs}
+
+
+def test_supports_pass_a_face_left_whole_between_two_cuts(tmp_path):
+    # Two passes 2 deep across the support at X±40: it still bears at Z10
+    # between and beyond them.
+    program = _program(tmp_path, "G0 Z50\nG0 X-40 Y-20\nG0 Z12\nG1 Z8 F500\nG1 Y20\nG1 X40\nG1 Y-20\n")
+    assert _gcode.check_supports(program, [{"radius": 3.175, "shape": "flat"}], [_support()]) == []
+
+
+def test_supports_catch_a_part_that_drops_or_rocks(tmp_path):
+    tool = [{"radius": 3.175, "shape": "flat"}]
+    # Cut along the whole support: the part drops 2 onto the cut face.
+    across = _program(tmp_path, "G0 Z50\nG0 X-70 Y0\nG0 Z12\nG1 Z8 F500\nG1 X70\n")
+    found = _gcode.check_supports(across, tool, [_support()])
+    assert [f.check for f in found] == ["support"]
+    assert "drops 2.000 mm" in found[0].detail
+    # Cut past one end: it seats at Z10 on the low half alone.
+    one_end = _program(tmp_path, "G0 Z50\nG0 X-40 Y0\nG0 Z12\nG1 Z8 F500\nG1 X70\n")
+    found = _gcode.check_supports(one_end, tool, [_support()])
+    assert [f.detail.split(": ", 1)[1].split(",")[0] for f in found] == [
+        "the part bears on 0.00 mm of the support's high half"
+    ]
+    # A ball leaves a cusp, not a floor: beside its centre the face stands
+    # above the pass's Z8.
+    found = _gcode.check_supports(across, [{"radius": 3.175, "shape": "ball"}], [_support(y=(1.5, 2.0))])
+    assert "drops" in found[0].detail and "drops 2.000" not in found[0].detail
+
+
 # Every keep-out shape name the posted recipes declare with "jaw", "clamp" or
 # "strap" in it (census of every cam.py's keep_out checks, 2026-11-25; the
 # arbor recipes' per-part copies once, with their part). The jaws, clamps and

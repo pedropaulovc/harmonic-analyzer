@@ -152,9 +152,9 @@ KO_SPOT_MM = 0.3
 APPROACH_MM = 2.54
 # Plunges and drill R planes start this far above the stock top.
 SAFE_MM = 1.0
-# Rapids between cuts run this far above the stock top in the vise, and over
-# the step clamps on the table (their bodies stand under an inch above what
-# they clamp).
+# Rapids between cuts run this far above the stock top in the vise, and on
+# the table (where the files' rapids stay off the step clamps, or cross them
+# above plan clamp_top_mm: the fixture check holds both).
 CLEAR_MM = 12.7
 TABLE_CLEAR_MM = 31.75
 # Rapid re-entry into a pecked hole stops this far above the last peck.
@@ -167,6 +167,73 @@ EDGE_TOL_MM = 0.002
 MACHINE_Z_TOP_MM = 0.0
 # A plan number the recipe recomputes must agree to this.
 PLAN_TOL_MM = 0.01
+
+# --- workholding, as the fixture checks see it -----------------------------------
+# Each end mill stands out of its collet by the plan's projection for it; a
+# drill, reamer or spot drill in the chuck by at least its section's depth
+# (the chuck cannot enter the hole), which places its holder lowest.
+PROJECTION = {
+    "em-half": "em_half_projection_mm",
+    "ball": "ball_projection_mm",
+    "em-3-8": "em_projection_mm",
+    "em-quarter": "quarter_projection_mm",
+    "chamfer": "chamfer_projection_mm",
+    "em-5-16": "cbore_projection_mm",
+    "stub-4": "stub_projection_mm",
+    "drill-21": "tap21_projection_mm",
+}
+# Over its stick-out every tool's holder is taken as the quill: Ø3 in
+# (PM-30MV "approximately 3-inch quill diameter", machinehub listing 378920,
+# read 2026-12-07), wider than the R8 collet's nose, the ER16 nut and the
+# JT33 chuck under it.
+QUILL_RADIUS_MM = 38.1
+# The parallels (LittleMachineShop 1232, 6 in; 6745, 4 in), 1/8 thick.
+PARALLEL_LENGTH_MM = {"parallels-6": 152.4, "parallels-4": 101.6}
+PARALLEL_THICKNESS_MM = 3.175
+# A step clamp (LMS 1268 kit) as the pictures draw it: a 5/8 strap, its toe
+# biting 8 mm onto the face, its heel an inch past the stud on its step
+# block; a 3/4 strap thickness and the 3/8-16 flange nut's .87 flange
+# (typed: the kit's record has no sizes).
+STRAP_WIDTH_MM = 15.875
+STRAP_THICK_MM = 19.05
+TOE_ON_MM = 8.0
+STEP_HEEL_MM = 25.4
+STUD_NUT_RADIUS_MM = 11.1
+# The jacks' and jack screws' pads as the pictures draw them (Ø.55).
+SCREW_JACK_RADIUS_MM = 7.0
+# Setups 15-18 (the holding text): the blocks under the rails 6 in either
+# side of the middle; the crossbar's jack and fifth block 2.6 from it; the
+# side rails' jack screws (and Setup 15's side clamps) 1.6 from the middle,
+# EAST's 1.1 for Setup 17's rear half; the cut rail's jack screws 3.3 either
+# side of the middle.
+FRAME_BLOCK_X_MM = 152.4
+CB_SUPPORT_MM = 66.04
+SIDE_JACK_MM = 40.64
+EAST_REAR_JACK_MM = 27.94
+RAIL_JACK_X_MM = 83.82
+# Setup 19 (the holding text): the uprights at X ±7.10, 11 in long; each
+# C-clamp's screw .81 inboard of the boss's axis (X ±6.95), lying flat, its
+# top .9 under the cut, its frame round the boss's outboard side (Irwin
+# 225104: 4 in opening; its 3/4 body and 4 in screw reach typed).
+UPRIGHT_X_MM = 180.34
+UPRIGHT_LENGTH_MM = 279.4
+C_CLAMP_X_MM = 176.53
+C_CLAMP_BELOW_CUT_MM = 22.86
+C_CLAMP_THICK_MM = 19.05
+C_CLAMP_REACH_MM = 101.6
+# Least bearing at either half of a support a later run stands on.
+MIN_CONTACT_MM = 6.35
+
+
+def _stack(p: dict[str, Any], s: dict[str, Any]) -> dict[str, Any]:
+    """Section ``s``'s tool for _gcode.check_fixtures and check_supports."""
+    if s["tool"] in PROJECTION:
+        reach = p[PROJECTION[s["tool"]]]
+    else:
+        lowest = min(float(m.group(1)) for op in s["ops"] for line in op[2] for m in re.finditer(r"Z(-?\d+\.\d+)", line))
+        reach = s["top"] - lowest + SAFE_MM
+    return {"radius": s["dia"] / 2, "reach": _r(reach), "holder_radius": QUILL_RADIUS_MM,
+            "shape": "ball" if s["shape"] == "ballend" else "flat"}
 
 
 # --- plan and shop -----------------------------------------------------------
@@ -1099,22 +1166,24 @@ def context(
         }
     }
 
-    # --- 11: the crossbar on its side (run twice, end for end): side waste
-    # between the gussets, the web pocket. X model Z, Y model Y less the
-    # pre-weld top, Z0 the side on the parallels. ---
+    # --- 11: the crossbar on its side (run twice, end for end): the side
+    # waste and the web pocket between the pocket's ends, no further: the
+    # 6 in parallels reach past them, so after the turn CB seats on the
+    # uncut side beyond them and Z0 holds (file 12 takes the waste from
+    # there out, round the gussets). X model Z, Y model Y less the pre-weld
+    # top, Z0 the side on the parallels. ---
     side_z = cb_blank_w / 2 + bar_half
     web_z = cb_blank_w / 2 + crossbar_web_half
     cb_wall = -flange_pw
+    cb_stations = _stations(-(pocket_end_z - r12), pocket_end_z - r12, face_step)
+    if gusset_z0 - r38 - r38 > pocket_end_z:
+        raise ValueError("file 12's end rows stop short of file 11's side waste: a band of it is left")
 
-    def side_stations(level: float) -> list[float]:
-        reach = gusset_z0 + (level - side_z) - p["gusset_leave_mm"] - r12
-        return _stations(-reach, reach, face_step)
-
-    cb_lines = _drop_raster([], r12 + APPROACH_MM, -hpw - r12 - APPROACH_MM, side_stations,
+    cb_lines = _drop_raster([], r12 + APPROACH_MM, -hpw - r12 - APPROACH_MM, cb_stations,
                             _levels(cb_blank_w, side_z, p["side_level_max_mm"]), r12, cb_blank_w, cb_blank_w + CLEAR_MM, along="Y")
     cb_lines += _drop_raster(
         [("box", -BIG, BIG, cb_wall - rb, cb_wall, web_z + rb)],
-        -hpw - r12 - APPROACH_MM, cb_wall - r12, _stations(-(pocket_end_z - r12), pocket_end_z - r12, face_step),
+        -hpw - r12 - APPROACH_MM, cb_wall - r12, cb_stations,
         _levels(side_z, web_z, rebate_level), r12, cb_blank_w, cb_blank_w + CLEAR_MM, along="Y")
     # The rows run into the flange's underside across it, leaving cusps up
     # to .02 between them: one pass along it at each level (riding the root
@@ -1147,11 +1216,16 @@ def context(
                                      (s * rail_inner_z, t * (bar_half + gusset))], hpw))
     end_run = cb_blank_w / 2 + r38 + APPROACH_MM
     end_lines: list[str] = []
+    # The rows start at the end and work in, each a stepover of new waste
+    # (file 11 leaves the side waste beyond the pocket's ends). The step
+    # clamps stand on CB's middle, up to clamp_top_mm over its top: the
+    # file's moves from one end to the other cross them above that.
+    clamp_clear = hpw + p["clamp_top_mm"] + CLEAR_MM
     for s in (1.0, -1.0):
         lo, hi = gusset_z0 - r38, cb_len / 2 + r38 - ovh
         rows = _rows(lo, hi, p["end_stepover_mm"], _walls(end_shapes, r38, 0))
-        end_lines += _drop_raster(end_shapes, -end_run, end_run, [s * x for x in rows],
-                                  _levels(hpw, -through, p["end_level_max_mm"]), r38, hpw, hpw + TABLE_CLEAR_MM, along="Y")
+        end_lines += _drop_raster(end_shapes, -end_run, end_run, [s * x for x in reversed(rows)],
+                                  _levels(hpw, -through, p["end_level_max_mm"]), r38, hpw, clamp_clear, along="Y")
     name = "fr-top-frame-12-crossbar-ends"
     section(name, "em-3-8", "crossbar ends", hpw, [["crossbar_ends", "both ends round the gussets and the tongues", end_lines]],
             ((-cb_len / 2, cb_len / 2), (-cb_blank_w / 2, cb_blank_w / 2), (0.0, hpw)), keep={
@@ -1419,6 +1493,220 @@ def context(
             _pecked(centres, cbore_floor, tip21, p["tap21_peck_mm"], clear, start=-socket_r + PECK_REENTRY_MM),
         ]], stock, {**holes, "z_bottom": _r(tip21)}, pecks={"z_top": _r(-socket_r), "peck": p["tap21_peck_mm"], "feed": p["tap21_feed_mm"]})
 
+    # --- workholding: every setup's fixtures as the plan and its pictures
+    # place them, in each file's frame (_gcode.check_fixtures), and where a
+    # later run's supports stand on what a file leaves (_gcode.check_supports).
+    stacks = {program: [_stack(p, s) for s in sections] for program, sections in programs.items()}
+    setup_of: dict[str, dict[str, Any]] = {}
+    for setup in plan["setups"]:
+        for op in setup.get("operations", ()):
+            for program, _ops in PROGRAMS:
+                if f"Run {program}" in op.get("instruction", ""):
+                    setup_of.setdefault(program, setup)
+    if missing := sorted(set(programs) - set(setup_of)):
+        raise ValueError(f"no setup runs {missing}")
+    vise_rec = shop["workholding"]["vise-pm-6"]
+    fixtures: dict[str, dict[str, Any]] = {}
+    for program in programs:
+        setup = setup_of[program]
+        hold = setup.get("vise_hold")
+        if not isinstance(hold, dict):
+            continue
+        x_centre = 0.0
+        beam = setup.get("beam")
+        if isinstance(beam, dict) and beam["hold"] == "cantilever":
+            clamp_x = [_resolve(plan, v, "beam") for v in beam["clamp_mm"]]
+            extent = [_resolve(plan, v, "beam") for v in beam["extent_mm"]]
+            x_centre = (sum(clamp_x) - sum(extent)) / 2
+        fixtures[program] = {"vise": {
+            "jaw_width": vise_rec["jaw_width_mm"],
+            "jaw_height": vise_rec["jaw_height_mm"],
+            "across": _resolve(plan, hold["across_jaws_mm"], "vise_hold"),
+            "parallel_height": _resolve(plan, hold["parallel_height_mm"], "vise_hold"),
+            "parallel_length": PARALLEL_LENGTH_MM["parallels-4" if "parallels-4" in setup.get("uses", ()) else "parallels-6"],
+            "parallel_thickness": PARALLEL_THICKNESS_MM,
+            "x_centre": _r(x_centre),
+        }, "solids": []}
+
+    def table(z_top: float) -> dict[str, Any]:
+        return {"name": "the table", "x": (-BIG, BIG), "y": (-BIG, BIG), "z": (None, _r(z_top))}
+
+    def box(name: str, xs, ys, z) -> dict[str, Any]:
+        return {"name": name, "x": tuple(sorted(map(_r, xs))), "y": tuple(sorted(map(_r, ys))),
+                "z": tuple(None if v is None else _r(v) for v in z)}
+
+    def clamp_box(xs, ys, seat: float) -> dict[str, Any]:
+        """A step clamp whose stud the plan places nowhere in particular: its
+        whole reach, toe to heel, as tall as its stud and nut."""
+        return box("a step clamp", xs, ys, (seat, seat + p["clamp_top_mm"]))
+
+    def step_clamp(along: int, toe: float, edge: float, out: float, at: float, seat: float) -> list[dict[str, Any]]:
+        """A step clamp whose toe bites ``TOE_ON_MM`` inside a part's edge
+        (coordinate ``along``: 0 X, 1 Y; ``out`` the sign outward), the strap
+        on to its heel past the stud, the stud and nut ``toe`` beyond the
+        edge, at ``at`` across; its toe on the face at ``seat``. The stud and
+        nut stand ``clamp_top_mm`` over that face."""
+        inner, stud = edge - out * TOE_ON_MM, edge + out * toe
+        heel = stud + out * STEP_HEEL_MM
+        span, width = (inner, heel), (at - STRAP_WIDTH_MM / 2, at + STRAP_WIDTH_MM / 2)
+        strap = box("a step clamp's strap", *((span, width) if along == 0 else (width, span)), (seat, seat + STRAP_THICK_MM))
+        centre = (stud, at) if along == 0 else (at, stud)
+        nut = {"name": "a step clamp's stud and nut", "centre": [_r(c) for c in centre], "radius": STUD_NUT_RADIUS_MM,
+               "z": (None, _r(seat + p["clamp_top_mm"]))}
+        return [strap, nut]
+
+    # 12: CB on two blocks lying flat, jacks under its ends, two step clamps
+    # on its top over the blocks (Setup 12; diagrams/p12.svg).
+    blk = p["block_height_mm"]
+    jack_x = cb_len / 2 - p["cb_jack_from_end_mm"]
+    fixtures["fr-top-frame-12-crossbar-ends"] = {"solids": [
+        table(-blk),
+        *(box("a 1-2-3 block", (s * p["cb_block_inner_mm"], s * (p["cb_block_inner_mm"] + 2 * IN)), (-1.5 * IN, 1.5 * IN), (-blk, 0.0))
+          for s in (1.0, -1.0)),
+        *({"name": "a screw jack", "centre": [_r(s * jack_x), 0.0], "radius": SCREW_JACK_RADIUS_MM, "z": (_r(-blk), 0.0)}
+          for s in (1.0, -1.0)),
+        # Each toe on CB's flange over a block, its stud past the block's
+        # side in a T-slot on either side (the plan names no side).
+        *(clamp_box((s * p["cb_clamp_x_mm"] - STRAP_WIDTH_MM / 2, s * p["cb_clamp_x_mm"] + STRAP_WIDTH_MM / 2),
+                    (-1.5 * IN - 2 * STUD_NUT_RADIUS_MM, 1.5 * IN + 2 * STUD_NUT_RADIUS_MM), hpw)
+          for s in (1.0, -1.0)),
+    ]}
+
+    # 13-20: the frame on its blocks (Setups 15-18; diagrams/under.svg,
+    # finish-under.svg, top.svg, finish-top-plan.svg). Model z to each
+    # file's Y: +z underside up, -z top up; the rear pair at model +z.
+    fblk = p["frame_block_height_mm"]
+    rail_edge = col_z + rail_w / 2
+    side_edge = col_x + side_w / 2
+    runs = {13: ("rough_under", top_pw_y), 15: ("rough_top", under_y - fa), 17: ("under", top_y + fa), 19: ("top", under_y)}
+    for number, (kind, y_rest) in runs.items():
+        under, rough = kind.endswith("under"), kind.startswith("rough")
+        for k, (where, sign) in enumerate(pair.items()):
+            program = f"fr-top-frame-{number + k:02d}-{kind.replace('_', '-')}-{where}"
+            flip = 1.0 if under else -1.0  # model z to this file's Y
+            s = sign * flip  # the half being cut, in Y
+
+            def z_of(y: float, under=under, y_rest=y_rest) -> float:
+                return y_rest - y if under else y - y_rest
+
+            solids: list[dict[str, Any]] = [table(-fblk)]
+            solids += [box("a 1-2-3 block on end", (x - IN / 2, x + IN / 2), (t * col_z - IN, t * col_z + IN), (-fblk, 0.0))
+                       for x in (FRAME_BLOCK_X_MM, -FRAME_BLOCK_X_MM) for t in (1.0, -1.0)]
+            solids.append({"name": "the machinist's jack", "centre": [_r(bar_x), _r(flip * CB_SUPPORT_MM)],
+                           "radius": SCREW_JACK_RADIUS_MM, "z": (_r(-fblk), 0.0)})
+            solids.append(box("the fifth block", (bar_x - IN, bar_x + IN), (-flip * CB_SUPPORT_MM - IN / 2, -flip * CB_SUPPORT_MM + IN / 2),
+                              (-fblk, 0.0)))
+            east_jack = EAST_REAR_JACK_MM if kind == "under" and where == "rear" else SIDE_JACK_MM
+            jacks = [(x, s * col_z) for x in (col_x, -col_x, RAIL_JACK_X_MM, -RAIL_JACK_X_MM)]
+            jacks += [(col_x, s * SIDE_JACK_MM), (-col_x, s * (east_jack if under else SIDE_JACK_MM))]
+            solids += [{"name": "a jack screw", "centre": [_r(x), _r(y)], "radius": SCREW_JACK_RADIUS_MM, "z": (_r(-fblk), 0.0)}
+                       for x, y in jacks]
+            if under:
+                # On the half being cut, each toe on a flange's outer ledge.
+                ledge = z_of(under_y + pocket)
+                for x in (FRAME_BLOCK_X_MM, -FRAME_BLOCK_X_MM):
+                    solids += step_clamp(1, p["frame_clamp_stud_out_mm"], s * rail_edge, s, x, ledge)
+                solids += step_clamp(0, p["frame_clamp_stud_out_mm"], side_edge, 1.0, s * SIDE_JACK_MM, ledge)
+                solids += step_clamp(0, p["frame_clamp_stud_out_mm"], -side_edge, -1.0, s * east_jack, ledge)
+            else:
+                # On the other half: two on its rail's top over its blocks,
+                # one on the crossbar's top over its jack or block.
+                face = z_of(top_y + (at if rough else fa))
+                for x in (FRAME_BLOCK_X_MM, -FRAME_BLOCK_X_MM):
+                    solids.append(clamp_box((x - STRAP_WIDTH_MM / 2, x + STRAP_WIDTH_MM / 2),
+                                            (-s * (col_z - rail_w / 2), -s * (rail_edge + p["frame_clamp_stud_out_mm"] + STEP_HEEL_MM)),
+                                            face))
+                cb = -s * CB_SUPPORT_MM
+                solids.append(clamp_box((bar_x - bar_half - STEP_HEEL_MM, bar_x + bar_half + STEP_HEEL_MM),
+                                        (cb - STRAP_WIDTH_MM / 2, cb + STRAP_WIDTH_MM / 2), face))
+            fixtures[program] = {"solids": solids}
+
+    # 21-24: the frame on edge against the uprights, each up boss under a
+    # C-clamp lying flat on its axis (Setup 19; diagrams/cross.svg). Z0 the
+    # up sockets' axis, Y0 the frame's mid-plane, the boss tops at +Y.
+    crest_z = boss_r
+    table_z = crest_z - p["frame_on_edge_mm"]
+    face_y = boss_top_y - (boss_top_y + boss_bottom_y) / 2  # the boss tops, from the mid-plane
+    upright_y = (face_y, face_y + 2 * IN)
+    for number, where in zip((21, 23), pair):
+        solids = [table(table_z)]
+        for sx in (1.0, -1.0):
+            ux = sx * UPRIGHT_X_MM
+            solids.append(box("an upright", (ux - IN / 2, ux + IN / 2), upright_y, (table_z, table_z + UPRIGHT_LENGTH_MM)))
+            # The C-clamp: its screw and pad from below the boss, its frame
+            # round the boss's outboard side and behind the upright.
+            cz = (crest_z - C_CLAMP_BELOW_CUT_MM - C_CLAMP_THICK_MM, crest_z - C_CLAMP_BELOW_CUT_MM)
+            pad_x = sx * C_CLAMP_X_MM
+            boss_low = face_y - (boss_top_y - boss_bottom_y)
+            back = upright_y[1] + IN
+            solids += [
+                box("a C-clamp's screw", (pad_x - IN / 2, pad_x + IN / 2), (boss_low - C_CLAMP_REACH_MM, boss_low), cz),
+                box("a C-clamp's frame", (sx * (col_x + boss_r), sx * (col_x + boss_r + IN)), (boss_low - C_CLAMP_REACH_MM, back), cz),
+                box("a C-clamp's frame", (pad_x - IN / 2, sx * (col_x + boss_r + IN)), (upright_y[1], back), cz),
+            ]
+        for program in (f"fr-top-frame-{number}-cbores-{where}", f"fr-top-frame-{number + 1}-cross-{where}"):
+            fixtures[program] = {"solids": solids}
+
+    # Where a later run stands on a face this file cuts: (program, supports
+    # in its frame). 11: after the turn end for end the 6 in parallels (their
+    # set is symmetric about X0 and Y's middle) bear on side 1 where Z0
+    # stays. 02: file 03's parallels on the outer side's flanges. 05:
+    # file 08's parallels on EAST's faced top (its inner side trimmed by
+    # file 06 first). 06: file 09's on the inner sides, WEST raw, EAST faced.
+    # 13-18: the next side's blocks and crossbar supports on the face cut.
+    par = PARALLEL_THICKNESS_MM
+
+    def parallel(later: str, name: str, ys: tuple[float, float], top: float, plane: float) -> dict[str, Any]:
+        """The ``later`` program's parallel ``name`` at ``ys`` (this file's
+        frame) on the face at ``top``, taken at ``plane``."""
+        length = PARALLEL_LENGTH_MM["parallels-4" if "parallels-4" in setup_of[later].get("uses", ()) else "parallels-6"]
+        return {"name": name, "x": (_r(-length / 2), _r(length / 2)), "y": tuple(sorted((_r(ys[0]), _r(ys[1])))),
+                "top": _r(top), "plane": _r(plane), "along": 0, "min_contact_mm": MIN_CONTACT_MM}
+
+    fixed, moving = "the fixed-jaw parallel", "the moving-jaw parallel"
+    later_11, later_03 = "fr-top-frame-11-crossbar-side", "fr-top-frame-03-rails-inner"
+    later_08, later_09 = "fr-top-frame-08-east-hub", "fr-top-frame-09-side-rails-outer"
+    support_of: dict[str, list[dict[str, Any]]] = {
+        "fr-top-frame-11-crossbar-side": [parallel(later_11, fixed, (-par, 0.0), cb_blank_w, cb_blank_w),
+                                          parallel(later_11, moving, (-hpw, -hpw + par), cb_blank_w, cb_blank_w)],
+        "fr-top-frame-02-rails-outer": [parallel(later_03, fixed, (-par, 0.0), rail_w, rail_w),
+                                        parallel(later_03, moving, (-2 * hpw, -2 * hpw + par), rail_w, rail_w)],
+        "fr-top-frame-05-side-rails-top": [parallel(later_08, fixed, (-east_trim - par, -east_trim), bar_h, east_pw),
+                                           parallel(later_08, moving, (-east_blank_w, -east_blank_w + par), bar_h, east_pw)],
+        "fr-top-frame-06-side-rails-inner": [parallel(later_09, fixed, (-par, 0.0), west_blank_w, west_blank_w),
+                                             parallel(later_09, moving, (east_top_y, east_top_y + par), east_blank_w, east_face)],
+    }
+    for number, (kind, y_rest) in runs.items():
+        if kind == "top":
+            continue  # the frame goes on edge next, set by probing
+        under, rough = kind.endswith("under"), kind.startswith("rough")
+        for k, (where, sign) in enumerate(pair.items()):
+            program = f"fr-top-frame-{number + k:02d}-{kind.replace('_', '-')}-{where}"
+            flip = 1.0 if under else -1.0
+            s = sign * flip
+            if under:
+                level = y_rest - (under_y - (fa if rough else 0.0))
+                current = y_rest - (under_y - (au if rough else fa))
+            else:
+                level = (top_y + (fa if rough else 0.0)) - y_rest
+                current = (top_y + (at if rough else fa)) - y_rest
+            seat = {"top": _r(current), "plane": _r(level), "min_contact_mm": MIN_CONTACT_MM}
+            # The next run stands on the face this file cuts: the underside
+            # is the webs' bottoms, the top the flanges'.
+            rail_band, cb_band = (web / 2, crossbar_web_half) if under else (rail_w / 2, bar_half)
+            supports = [{"name": "a 1-2-3 block on end", "x": (_r(x - IN / 2), _r(x + IN / 2)),
+                         "y": tuple(sorted((_r(s * col_z - rail_band), _r(s * col_z + rail_band)))), "along": 1, **seat}
+                        for x in (-FRAME_BLOCK_X_MM, FRAME_BLOCK_X_MM)]
+            cb = s * CB_SUPPORT_MM
+            if where == "rear":
+                half = min(SCREW_JACK_RADIUS_MM, cb_band)
+                supports.append({"name": "the machinist's jack", "x": (_r(bar_x - half), _r(bar_x + half)),
+                                 "y": (_r(cb - SCREW_JACK_RADIUS_MM), _r(cb + SCREW_JACK_RADIUS_MM)), "along": 1, **seat})
+            else:
+                supports.append({"name": "the fifth block", "x": (_r(bar_x - cb_band), _r(bar_x + cb_band)),
+                                 "y": (_r(cb - IN / 2), _r(cb + IN / 2)), "along": 1, **seat})
+            support_of[program] = supports
+
     # --- jobs and expectations ---
     jobs: list[dict[str, Any]] = []
     expect: list[list[Any]] = []
@@ -1448,7 +1736,10 @@ def context(
             [program, "spindle", {"rpm": [[s["rpm"]] for s in sections]}],
             [program, "pauses", {"z_top": _r(top), "count": 0}],
             [program, "depth", {"z_min": _r(z_min)}],
+            [program, "fixtures", {"tools": stacks[program], **fixtures[program]}],
         ]
+        if program in support_of:
+            expect.append([program, "supports", {"tools": stacks[program], "supports": support_of[program]}])
         for k, s in enumerate(sections):
             checks: list[list[Any]] = [["air_feed", {"z_top": _r(s["top"])}]]
             if s["holes"]:

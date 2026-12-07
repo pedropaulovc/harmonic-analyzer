@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. Crossbar 40.3 deep over the gap between blocks; E drill 6.35 through, point 1.0 below. -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
-  <text class="title" x="20" y="20">Setup 15, file 13: the E drill through the crossbar (section, to scale, 3 px/mm)</text>
+  <text class="title" x="20" y="20">Setup 15, file 13: the E drill through the crossbar (section, to scale, 2 px/mm)</text>
   <rect class="fixture-table" x="160.0" y="410.0" width="280.0" height="16.0"/>
   <rect class="part-kept" x="180.0" y="177.0" width="240.0" height="80.6"/>
   <polygon class="cutter" points="300.0,263.4 293.6,259.6 293.6,123.4 306.4,123.4 306.4,259.6"/>

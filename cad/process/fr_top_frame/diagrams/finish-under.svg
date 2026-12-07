@@ -24,10 +24,14 @@
   <rect class="fixture-support" x="293.2" y="312.3" width="24.1" height="48.3" fill-opacity="0.5"/>
   <rect class="fixture-support" x="582.7" y="99.5" width="24.1" height="48.3" fill-opacity="0.5"/>
   <rect class="fixture-support" x="582.7" y="312.3" width="24.1" height="48.3" fill-opacity="0.5"/>
-  <rect class="clamp" x="297.6" y="73.2" width="15.2" height="41.8"/>
-  <rect class="clamp" x="587.2" y="73.2" width="15.2" height="41.8"/>
-  <rect class="clamp" x="645.7" y="183.8" width="41.8" height="15.2"/>
-  <rect class="clamp" x="212.5" y="195.9" width="41.8" height="15.2"/>
+  <rect class="clamp" x="297.6" y="39.1" width="15.2" height="74.0"/>
+  <rect class="clamp" x="587.2" y="39.1" width="15.2" height="74.0"/>
+  <rect class="clamp" x="645.8" y="183.8" width="74.0" height="15.2"/>
+  <rect class="clamp" x="180.2" y="195.9" width="74.0" height="15.2"/>
+  <circle class="clamp" cx="305.2" cy="63.3" r="10.5"/>
+  <circle class="clamp" cx="594.8" cy="63.3" r="10.5"/>
+  <circle class="clamp" cx="695.7" cy="191.4" r="10.5"/>
+  <circle class="clamp" cx="204.3" cy="203.5" r="10.5"/>
   <circle class="fixture-support" cx="262.9" cy="123.6" r="6.6" fill-opacity="0.5"/>
   <circle class="fixture-support" cx="637.1" cy="123.6" r="6.6" fill-opacity="0.5"/>
   <circle class="fixture-support" cx="262.9" cy="203.5" r="6.6" fill-opacity="0.5"/>
@@ -36,15 +40,15 @@
   <circle class="fixture-support" cx="529.6" cy="123.6" r="6.6" fill-opacity="0.5"/>
   <circle class="cutter" cx="507.0" cy="123.6" r="6.0"/>
   <line class="arrow" x1="507.0" y1="123.6" x2="507.0" y2="158.8"/>
-  <line class="leader" x1="600.0" y1="50.0" x2="507.0" y2="123.6"/>
+  <line class="leader" x1="738.0" y1="92.0" x2="507.0" y2="123.6"/>
   <circle class="leader-dot" cx="507.0" cy="123.6" r="2.0"/>
-  <text class="label" x="600.0" y="46.0">1/2 in end mill, finishing the rear half</text>
+  <text class="label" x="741.0" y="96.0">1/2 in end mill,<tspan x="741.0" y="111.0">finishing the rear half</tspan></text>
   <line class="leader" x1="40.0" y1="440.0" x2="305.2" y2="325.0"/>
   <circle class="leader-dot" cx="305.2" cy="325.0" r="2.0"/>
   <text class="label" x="40.0" y="452.0">1-2-3 blocks on end under the rails</text>
-  <line class="leader" x1="300.0" y1="50.0" x2="305.2" y2="87.5"/>
-  <circle class="leader-dot" cx="305.2" cy="87.5" r="2.0"/>
-  <text class="label" x="300.0" y="46.0">step clamps (four) on the cut half's ledges</text>
+  <line class="leader" x1="200.0" y1="50.0" x2="305.2" y2="63.3"/>
+  <circle class="leader-dot" cx="305.2" cy="63.3" r="2.0"/>
+  <text class="label" x="40.0" y="46.0">step clamps (four), studs 1.75 out</text>
   <line class="leader" x1="738.0" y1="130.0" x2="637.1" y2="123.6"/>
   <circle class="leader-dot" cx="637.1" cy="123.6" r="2.0"/>
   <text class="label" x="741.0" y="142.0">jack screws (six),<tspan x="741.0" y="157.0">under the cut half</tspan></text>

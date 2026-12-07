@@ -182,6 +182,46 @@ def test_a_rapid_into_the_rail_tops_is_caught(ctx, tmp_path) -> None:
     assert found & {"rapid", "rapids_clear"}, found
 
 
+def _checks_of(ctx: dict, out: Path, program: str) -> set[str]:
+    _post(ctx, out)
+    return {finding.check for finding in _findings(ctx, out, program)}
+
+
+def test_file_11_cutting_past_the_parallels_drops_the_turned_crossbar(ctx, tmp_path) -> None:
+    """Codjiflo round 5: run 1's side waste cut out past the 6 in
+    parallels' ends, so after the turn CB seated .661 low and run 2 left side
+    2 oversize. One more row out at the parallels' end is caught."""
+    seeded = copy.deepcopy(ctx)
+    lines = next(op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == "crossbar_side")
+    side_z = PLAN["parameters"]["crossbar_blank_width_mm"] / 2 + FEATURES["features"]["crossbar"]["width_nominal"] / 2
+    lines[-1:-1] = ["G0 X76.000 Y10.000", "G1 Z{:.3f} F{{plunge}}".format(side_z), "G1 Y-50.000 F{feed}", "G0 Z76.200"]
+    assert "support" in _checks_of(seeded, tmp_path, "fr-top-frame-11-crossbar-side")
+
+
+def test_file_12_crossing_its_clamps_below_their_tops_is_caught(ctx, tmp_path) -> None:
+    """Codjiflo round 5: file 12 crossed from one end to the other under
+    Setup 12's clamp tops."""
+    p = PLAN["parameters"]
+    hpw = p["preweld_height_mm"]
+    high, low = f"Z{hpw + p['clamp_top_mm'] + RECIPE.CLEAR_MM:.3f}", f"Z{hpw + RECIPE.TABLE_CLEAR_MM:.3f}"
+    seeded = copy.deepcopy(ctx)
+    lines = next(op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == "crossbar_ends")
+    assert sum(high in line for line in lines) >= 3
+    lines[:] = [line.replace(high, low) for line in lines]
+    assert "fixture" in _checks_of(seeded, tmp_path, "fr-top-frame-12-crossbar-ends")
+
+
+def test_setup_15s_studs_inside_the_rows_reach_are_caught(tmp_path) -> None:
+    """Codjiflo round 5: the underside rows run .88 past the side rails
+    onto the cut half's clamps; studs where the old pictures drew them
+    (about an inch out) stand in the cutter's way."""
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"]["frame_clamp_stud_out_mm"] = 24.2
+    seeded = _context(plan)
+    for program in ("fr-top-frame-13-rough-under-rear", "fr-top-frame-17-under-rear"):
+        assert "fixture" in _checks_of(seeded, tmp_path, program), program
+
+
 def test_the_knockout_halves_overlap_and_each_stays_a_twist_drill_hole(ctx) -> None:
     """File 17's half from the ream point and file 19's from the top pass
     each other, and neither is deeper than ten #51 diameters."""

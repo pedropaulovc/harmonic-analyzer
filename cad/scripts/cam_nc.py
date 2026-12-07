@@ -280,23 +280,25 @@ def verify(expectations, directory: Path, known: dict[str, str] | None = None) -
     :func:`_gcode.check_inches` against every file they name: every program
     runs in inches.
 
-    Every ``keep_out`` check runs with the shop's jaw-clearance floor; a
-    recipe's own ``clearance`` may raise it, not lower it. A listed file's
-    (``known``, by default :data:`KNOWN_JAW_CLEARANCE_VIOLATIONS`)
-    ``jaw_clearance`` findings are logged as known, not returned; a listed file
-    the expectations check with no such finding is a finding itself."""
+    Every ``keep_out`` and ``fixtures`` check runs with the shop's
+    jaw-clearance floor; a recipe's own ``clearance`` may raise it, not lower
+    it. A listed file's (``known``, by default
+    :data:`KNOWN_JAW_CLEARANCE_VIOLATIONS`) ``jaw_clearance`` findings are
+    logged as known, not returned; a listed file the expectations check with
+    no such finding is a finding itself."""
     known = KNOWN_JAW_CLEARANCE_VIOLATIONS if known is None else known
     floor = jaw_clearance_min_mm()
     findings: list[_gcode.Finding] = []
     cache: dict[str, _gcode.Program] = {}
     floored: set[str] = set()
     for program, check, kwargs in expectations:
-        if check == "keep_out":
+        if check in ("keep_out", "fixtures"):
             own = kwargs.get("clearance", floor)
             if own < floor:
-                raise ValueError(f"{program}: keep_out clearance {own} is under the shop floor {floor} mm")
+                raise ValueError(f"{program}: {check} clearance {own} is under the shop floor {floor} mm")
             kwargs = {**kwargs, "clearance": own}
-            floored.add(f"{program.partition('@')[0]}.nc")
+            if check == "keep_out":
+                floored.add(f"{program.partition('@')[0]}.nc")
         findings += getattr(_gcode, f"check_{check}")(_program(directory, program, cache), **kwargs)
     for nc in cache.values():
         findings += _gcode.check_inches(nc)
