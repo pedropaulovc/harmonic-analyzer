@@ -1,70 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. As Setup 15, EAST's jack screw and clamp 27.9 from the middle (25.4 past the gooseneck); the reams in the crossbar at X-7.38; the gooseneck drilled from the hub's face. -->
-  <rect class="paper" x="0" y="0" width="900" height="460"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. As Setup 15; EAST's jack screw 27.94 from the middle (25.4 past the gooseneck); the rear ream in the crossbar at X -7.38; the gooseneck drilled from the hub's face. File 18: the frame turned end for end. All from the cam recipe's fixture solids; the table drawn over its middle 600 of 838. -->
+  <rect class="paper" x="0" y="0" width="900" height="520"/>
   <text class="title" x="20" y="20">Setup 17, file 17: the frame underside up, rear half, finished to A (from above, to scale, 0.95 px/mm)</text>
-  <rect class="fixture-table" x="165.0" y="68.5" width="570.0" height="323.0"/>
-  <rect class="part-kept" x="620.9" y="137.4" width="32.6" height="185.2"/>
-  <rect class="part-kept" x="246.5" y="137.4" width="32.6" height="185.2"/>
-  <rect class="part-kept" x="272.1" y="105.5" width="355.9" height="36.2"/>
-  <rect class="part-kept" x="272.1" y="318.3" width="355.9" height="36.2"/>
-  <polygon class="part-kept" points="423.8,158.8 406.7,141.7 464.8,141.7 447.7,158.8 447.7,301.2 464.8,318.3 406.7,318.3 423.8,301.2"/>
-  <circle class="part-kept" cx="637.1" cy="123.6" r="21.1"/>
-  <circle class="holes" cx="637.1" cy="123.6" r="12.1" fill="#fff"/>
-  <circle class="part-kept" cx="637.1" cy="336.4" r="21.1"/>
-  <circle class="holes" cx="637.1" cy="336.4" r="12.1" fill="#fff"/>
-  <circle class="part-kept" cx="262.9" cy="123.6" r="21.1"/>
-  <circle class="holes" cx="262.9" cy="123.6" r="12.1" fill="#fff"/>
-  <circle class="part-kept" cx="262.9" cy="336.4" r="21.1"/>
-  <circle class="holes" cx="262.9" cy="336.4" r="12.1" fill="#fff"/>
-  <circle class="holes" cx="435.8" cy="144.4" r="3.0" fill="#fff"/>
-  <circle class="holes" cx="435.8" cy="315.8" r="3.0" fill="#fff"/>
-  <circle class="fixture-support" cx="435.8" cy="167.3" r="6.6" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="411.6" y="280.6" width="48.3" height="24.1" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="293.2" y="99.5" width="24.1" height="48.3" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="293.2" y="312.3" width="24.1" height="48.3" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="582.7" y="99.5" width="24.1" height="48.3" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="582.7" y="312.3" width="24.1" height="48.3" fill-opacity="0.5"/>
-  <rect class="clamp" x="297.6" y="39.1" width="15.2" height="74.0"/>
-  <rect class="clamp" x="587.2" y="39.1" width="15.2" height="74.0"/>
-  <rect class="clamp" x="645.8" y="183.8" width="74.0" height="15.2"/>
-  <rect class="clamp" x="180.2" y="195.9" width="74.0" height="15.2"/>
-  <circle class="clamp" cx="305.2" cy="63.3" r="10.5"/>
-  <circle class="clamp" cx="594.8" cy="63.3" r="10.5"/>
-  <circle class="clamp" cx="695.7" cy="191.4" r="10.5"/>
-  <circle class="clamp" cx="204.3" cy="203.5" r="10.5"/>
-  <circle class="fixture-support" cx="262.9" cy="123.6" r="6.6" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="637.1" cy="123.6" r="6.6" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="262.9" cy="203.5" r="6.6" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="637.1" cy="191.4" r="6.6" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="370.4" cy="123.6" r="6.6" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="529.6" cy="123.6" r="6.6" fill-opacity="0.5"/>
-  <circle class="cutter" cx="507.0" cy="123.6" r="6.0"/>
-  <line class="arrow" x1="507.0" y1="123.6" x2="507.0" y2="158.8"/>
-  <line class="leader" x1="738.0" y1="92.0" x2="507.0" y2="123.6"/>
-  <circle class="leader-dot" cx="507.0" cy="123.6" r="2.0"/>
-  <text class="label" x="741.0" y="96.0">1/2 in end mill,<tspan x="741.0" y="111.0">finishing the rear half</tspan></text>
-  <line class="leader" x1="40.0" y1="440.0" x2="305.2" y2="325.0"/>
-  <circle class="leader-dot" cx="305.2" cy="325.0" r="2.0"/>
-  <text class="label" x="40.0" y="452.0">1-2-3 blocks on end under the rails</text>
-  <line class="leader" x1="200.0" y1="50.0" x2="305.2" y2="63.3"/>
-  <circle class="leader-dot" cx="305.2" cy="63.3" r="2.0"/>
-  <text class="label" x="40.0" y="46.0">step clamps (four), studs 1.75 out</text>
-  <line class="leader" x1="738.0" y1="130.0" x2="637.1" y2="123.6"/>
-  <circle class="leader-dot" cx="637.1" cy="123.6" r="2.0"/>
-  <text class="label" x="741.0" y="142.0">jack screws (six),<tspan x="741.0" y="157.0">under the cut half</tspan></text>
-  <line class="leader" x1="738.0" y1="180.0" x2="435.8" y2="144.4"/>
-  <circle class="leader-dot" cx="435.8" cy="144.4" r="2.0"/>
-  <text class="label" x="741.0" y="192.0">E hole (pick-up)</text>
-  <line class="leader" x1="738.0" y1="330.0" x2="435.8" y2="292.7"/>
-  <circle class="leader-dot" cx="435.8" cy="292.7" r="2.0"/>
-  <text class="label" x="741.0" y="342.0">jack and block<tspan x="741.0" y="357.0">under the crossbar</tspan></text>
-  <text class="label" x="159.0" y="340.4" text-anchor="end">R1 FRONT</text>
-  <text class="label" x="159.0" y="127.6" text-anchor="end">R2 REAR</text>
-  <text class="label" x="693.2" y="234.0">WEST</text>
-  <text class="label" x="206.8" y="234.0" text-anchor="end">EAST</text>
-  <circle class="part-kept" cx="262.9" cy="227.1" r="14.2"/>
-  <circle class="holes" cx="262.9" cy="227.1" r="6.2" fill="#fff"/>
-  <line class="leader" x1="130.0" y1="262.0" x2="249.6" y2="227.1"/>
-  <circle class="leader-dot" cx="249.6" cy="227.1" r="2.0"/>
-  <text class="label" x="20.0" y="262.0">the gooseneck in<tspan x="20.0" y="277.0">EAST's hub; EAST's</tspan><tspan x="20.0" y="292.0">jack 1.0 past it</tspan></text>
+  <rect class="fixture-table" x="165.0" y="71.7" width="570.0" height="199.1"/>
+  <rect class="fixture-plate" x="570.6" y="71.7" width="48.3" height="319.7"/>
+  <rect class="fixture-plate" x="281.1" y="71.7" width="48.3" height="319.7"/>
+  <rect class="part-kept" x="620.9" y="112.4" width="32.6" height="185.2"/>
+  <rect class="part-kept" x="246.5" y="112.4" width="32.6" height="185.2"/>
+  <rect class="part-kept" x="272.1" y="80.5" width="355.9" height="36.2"/>
+  <rect class="part-kept" x="272.1" y="293.3" width="355.9" height="36.2"/>
+  <polygon class="part-kept" points="423.8,133.8 406.7,116.7 464.8,116.7 447.7,133.8 447.7,276.2 464.8,293.3 406.7,293.3 423.8,276.2"/>
+  <circle class="part-kept" cx="637.1" cy="98.6" r="21.1"/>
+  <circle class="holes" cx="637.1" cy="98.6" r="12.1" fill="#fff"/>
+  <circle class="part-kept" cx="637.1" cy="311.4" r="21.1"/>
+  <circle class="holes" cx="637.1" cy="311.4" r="12.1" fill="#fff"/>
+  <circle class="part-kept" cx="262.9" cy="98.6" r="21.1"/>
+  <circle class="holes" cx="262.9" cy="98.6" r="12.1" fill="#fff"/>
+  <circle class="part-kept" cx="262.9" cy="311.4" r="21.1"/>
+  <circle class="holes" cx="262.9" cy="311.4" r="12.1" fill="#fff"/>
+  <circle class="holes" cx="435.8" cy="119.4" r="3.0" fill="#fff"/>
+  <circle class="holes" cx="435.8" cy="290.8" r="3.0" fill="#fff"/>
+  <circle class="part-kept" cx="262.9" cy="202.1" r="14.2"/>
+  <circle class="holes" cx="262.9" cy="202.1" r="6.2" fill="#fff"/>
+  <line class="leader" x1="40.0" y1="272.0" x2="249.6" y2="202.1"/>
+  <circle class="leader-dot" cx="249.6" cy="202.1" r="2.0"/>
+  <text class="label" x="40.0" y="284.0">gooseneck in EAST's hub;<tspan x="40.0" y="299.0">EAST's jack screw 1.0 past it</tspan></text>
+  <rect class="fixture-support" x="582.7" y="71.7" width="24.1" height="72.4" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="582.7" y="257.1" width="24.1" height="72.4" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="293.2" y="71.7" width="24.1" height="72.4" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="293.2" y="257.1" width="24.1" height="72.4" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="435.8" cy="142.3" r="6.6" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="411.6" y="246.0" width="48.3" height="24.1" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="637.2" cy="98.6" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="262.8" cy="98.6" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="529.6" cy="98.6" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="370.4" cy="98.6" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="637.2" cy="166.4" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="262.8" cy="178.5" r="6.6" fill-opacity="0.5"/>
+  <rect class="clamp" x="587.2" y="109.1" width="15.1" height="86.3"/>
+  <circle class="clamp" cx="594.8" cy="171.2" r="10.5"/>
+  <rect class="clamp" x="297.7" y="109.1" width="15.1" height="86.3"/>
+  <circle class="clamp" cx="305.2" cy="171.2" r="10.5"/>
+  <rect class="clamp" x="645.8" y="163.7" width="74.0" height="15.1"/>
+  <circle class="clamp" cx="695.7" cy="171.2" r="10.5"/>
+  <rect class="clamp" x="180.2" y="163.7" width="74.0" height="15.1"/>
+  <circle class="clamp" cx="204.3" cy="171.2" r="10.5"/>
+  <circle class="cutter" cx="507.0" cy="98.6" r="6.0"/>
+  <line class="arrow" x1="507.0" y1="98.6" x2="507.0" y2="133.8"/>
+  <line class="leader" x1="600.0" y1="48.0" x2="507.0" y2="98.6"/>
+  <circle class="leader-dot" cx="507.0" cy="98.6" r="2.0"/>
+  <text class="label" x="600.0" y="44.0">1/2 in end mill, finishing the rear half</text>
+  <line class="leader" x1="40.0" y1="470.0" x2="305.2" y2="385.5"/>
+  <circle class="leader-dot" cx="305.2" cy="385.5" r="2.0"/>
+  <text class="label" x="40.0" y="482.0">outrigger bars (two), from the table's back edge to 5.0 past its front</text>
+  <line class="leader" x1="40.0" y1="48.0" x2="305.2" y2="83.4"/>
+  <circle class="leader-dot" cx="305.2" cy="83.4" r="2.0"/>
+  <text class="label" x="40.0" y="44.0">1-2-3 blocks lying on the bars</text>
+  <line class="leader" x1="738.0" y1="150.0" x2="637.1" y2="98.6"/>
+  <circle class="leader-dot" cx="637.1" cy="98.6" r="2.0"/>
+  <text class="label" x="738.0" y="162.0">jack screws (six),<tspan x="738.0" y="177.0">under the cut half</tspan></text>
+  <line class="leader" x1="738.0" y1="110.0" x2="435.8" y2="119.4"/>
+  <circle class="leader-dot" cx="435.8" cy="119.4" r="2.0"/>
+  <text class="label" x="738.0" y="106.0">E hole (pick-up)</text>
+  <line class="leader" x1="738.0" y1="262.0" x2="435.8" y2="142.3"/>
+  <circle class="leader-dot" cx="435.8" cy="142.3" r="2.0"/>
+  <text class="label" x="738.0" y="274.0">machinist's jack<tspan x="738.0" y="289.0">under the crossbar</tspan></text>
+  <line class="leader" x1="738.0" y1="330.0" x2="456.1" y2="258.1"/>
+  <circle class="leader-dot" cx="456.1" cy="258.1" r="2.0"/>
+  <text class="label" x="738.0" y="342.0">fifth block, on end</text>
+  <line class="leader" x1="300.0" y1="48.0" x2="594.8" y2="123.3"/>
+  <circle class="leader-dot" cx="594.8" cy="123.3" r="2.0"/>
+  <text class="label" x="300.0" y="44.0">step clamps (four) on the cut half</text>
+  <text class="label" x="144.1" y="102.6" text-anchor="end">R2 REAR</text>
+  <text class="label" x="144.1" y="315.4" text-anchor="end">R1 FRONT</text>
+  <text class="label" x="755.9" y="209.0">WEST</text>
+  <text class="label" x="144.1" y="209.0" text-anchor="end">EAST</text>
+  <text class="label" x="742.0" y="75.7">table's back edge<tspan x="742.0" y="90.7">(column behind)</tspan></text>
 </svg>
