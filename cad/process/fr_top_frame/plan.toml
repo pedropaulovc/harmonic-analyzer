@@ -61,7 +61,7 @@
 # MAX (owner audit 2026-11-29). The cap recesses' floor corner from the
 # 1/2 in end mill's own corner stays inside R.040 MAX. Drill #50 and the
 # plain #21 of the quote are superseded by the 6 in extension #21
-# (delegated ruling (Main) 2026-12-07, Q77; precedent Q73 a; #2144) and the taper-length #51.
+# (delegated ruling (Main) 2026-12-07, Q77; precedent owner ruling Q31 A; #2144) and the taper-length #51.
 # The two 2-56 keeper holes are made at assembly (MHA-FR-00), not here.
 title = "Top frame"
 part = "{{cad.drawing_number}}"
@@ -177,7 +177,7 @@ knockout_peck_mm = 1.524
 tap21_peck_mm = 4.0
 # The cross-screw #21 (files 22, 24) is the 6 in extension drill 3.00 out,
 # drilling 12.5 diameters deep from the counterbore floor (delegated ruling
-# (Main) 2026-12-07, Q77; precedent Q73 a; #2144). The shop's #21 in plain carbon steel is 1800 rpm
+# (Main) 2026-12-07, Q77; precedent owner ruling Q31 A; #2144). The shop's #21 in plain carbon steel is 1800 rpm
 # x .002 (LittleMachineShop "Cutting Speeds", 1006-1026, 60-100 ft/min;
 # AutoDrill "Suggested drilling feed rates", Stl, Carbon, read 2026-11-20,
 # as MHA-FR-01); the Irwin "Metal Drilling" catalog's deep-hole table (p. 3:
@@ -222,7 +222,7 @@ stub_projection_mm = 38.1
 # The #21 extension drill 3.00 out of the ER16 collet, its 2-1/8 of flute
 # all out, gripped on its shank (the cam recipe refuses less): the stack
 # 284.607 + the chuck 37.846 + 76.2 + 25 to load it, 423.7, under the 431.8
-# (delegated ruling (Main) 2026-12-07, Q77; precedent Q73 a; #2144: the shank grip within the tool-change stack).
+# (delegated ruling (Main) 2026-12-07, Q77; precedent owner ruling Q31 A; #2144: the shank grip within the tool-change stack).
 tap21_projection_mm = 76.2
 frame_x_mm = 445.0
 frame_y_mm = 268.986
@@ -1706,7 +1706,7 @@ fluid = "drill"
 instruction = "Same file, `M6 T16` (the #21 6 in extension drill in the ER16 chuck, {{process.tap21_projection_mm:in.2f}} out on its shank, its collet changed to the ER16 collet 4.5 mm; set 1100): across the socket into the far wall, pecked .15, {{cad.cross_taps_drill_depth_nominal_in:.2dot}} from the counterbore floor (a deep hole: slow speed, light feed)."
 # 1100 rpm x .0016 = 1.76 in/min: the shop's #21 1800 x .002 less the
 # Irwin deep-hole table's 40% speed and 20% feed at 12.5 diameters deep
-# (the note at tap21_feed_mm; delegated ruling (Main) 2026-12-07, Q77; precedent Q73 a; #2144).
+# (the note at tap21_feed_mm; delegated ruling (Main) 2026-12-07, Q77; precedent owner ruling Q31 A; #2144).
 # Not printed: rule T15 keeps the derivation off the sheet.
 rpm = 1100
 feed = "{{process.tap21_feed_mm:in.2f}} in/min"

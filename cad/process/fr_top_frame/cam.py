@@ -1365,7 +1365,7 @@ def context(
         d21 = dia("drill-21")
         tip21 = cbore_floor - tap21_tip_from_floor - _point(d21)
         # The #21 extension drill 3.00 out (delegated ruling (Main)
-        # 2026-12-07, Q77; precedent Q73 a; #2144): its flutes reach out of the hole at its bottom,
+        # 2026-12-07, Q77; precedent owner ruling Q31 A; #2144): its flutes reach out of the hole at its bottom,
         # and it pecks one diameter or less from the far wall at the reduced
         # deep-hole feed (tap21_feed_mm), held by a pecks expectation.
         if _shop_tool(plan, shop, "drill-21")["flute_length_mm"] < cbore_floor - tip21:
