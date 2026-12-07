@@ -12,6 +12,22 @@
 description = "8-32 UNC bottoming tap (1–2 chamfered threads); T-handle wrench"
 tap_drill_mm = 3.4544
 
+# The top frame's four bosses, pre-bored on the lathe (E pilot, then 33/64
+# through): the same hand-fed tailstock drilling as dt.toml's
+# lathe-drill-23-64-1018.
+[settings.lathe-drill-e-1018]
+tool = "drill-e"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+[settings.lathe-drill-33-64-1018]
+tool = "drill-33-64"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+
 # MHA-FR-05's chamfers on 1018 cold-finished (cad/process/fr_rocker_arm_support):
 # the 1/4 in 90° chamfer mill (common.toml tools.chamfer-mill-330ch-1-4-90;
 # Tool Alliance 330CH, solid carbide, 2 flutes, 2-1/2 in overall: 1.80 out of
@@ -40,9 +56,10 @@ feed_unit = "in/min"
 [tools.drill-8]  # Drills #8
 description = "#8 (.1990 in) drill, 115-piece index"
 diameter_mm = 5.0546
-[tools.frame-clearance-stub-drill]  # G-drill-5-stub; Drills #5
-description = "#5 (.2055) screw-machine-length drill"
-diameter_mm = 5.2197
+[tools.frame-clearance-stub-drill]  # G-drill-4-stub; Drills #4
+description = "#4 (.209) short-length (screw-machine) drill"
+diameter_mm = 5.3086
+flute_length_mm = 23.622  # McMaster 2896A514 "Maximum Drilling Depth 0.93"
 [tools.drill-33-64]  # G-drill-33-64; Drills 33/64
 description = "33/64 drill, 1/2 in reduced shank"
 diameter_mm = 13.096875
@@ -60,10 +77,12 @@ tap_drill_mm = 4.0386  # #21 (.159), the drill the 10-32 UNF tap is sized on (dr
 [tools.drill-51-taper-length]  # MHA-FR-02 #51 DRILL 2X Ø.067 THRU FROM REAM POINT
 description = "#51 (.0670 in) taper-length HSS drill, 2 in flute, 3-3/4 in overall (MSC 63725519)"
 diameter_mm = 1.7018
-[tools.number-stamps]  # MHA-FR-01 STAMP "2" .14 HIGH
-description = "Steel number stamp set, characters about .14 in high"
+[tools.number-stamps]  # MHA-FR-01 STAMP "2" 1/8 FIGURE STAMP
+description = "Steel number stamp set, 1/8 in characters"
 [tools.tap-10-32-bottoming-pulley]  # MHA-FR-01 10-32 UNF ↧ 1.81 from the spot face; MHA-FR-02 10-32 UNF ↧ 1.81 from the spot face
 description = "#10-32 UNF bottoming pulley tap, 6 in overall, 4 flutes (Regal 015326AS)"
+short = "#10-32 pulley tap"
+tap_drill_mm = 4.0386  # #21 (.159), as tap-10-32-plug
 
 # --- MHA-FR-04 nameplate (cad/process/fr_nameplate) ---------------------------
 # The plate is cut from the owned .063 C26000 sheet (stock.c260-sheet-063-6x6,
@@ -112,10 +131,64 @@ short = "jeweler's saw"
 description = "1018 cold-finish carbon steel, flat bar, 3 x 8 in, 8 in length"
 [stock.1020-dom-tube-1x0120]
 description = "1020 DOM mild steel tube, round tube, 1 in OD x .120 in wall"
-[stock.gray-iron-a48-25b-casting]
-description = "gray iron, ASTM A48 class 25B (a class 30B heat also conforms), casting"
+# The two frame weldments (#3891 Q18 A and Q19 A); the 1-3/4 in round the
+# top frame's bosses come from is shared with dt, in common.toml.
+[stock.1018-flat-1-1-2x2]
+description = "1018 cold-finish carbon steel, flat bar, 1-1/2 x 2 in"
+[stock.1018-flat-2x2-1-2]
+description = "1018 cold-finish carbon steel, flat bar, 2 x 2-1/2 in"
+[stock.1018-flat-3-4x1-3-4]
+description = "1018 cold-finish carbon steel, flat bar, 3/4 x 1-3/4 in"
+[stock.1018-flat-3-4x12]
+description = "1018 cold-finish carbon steel, flat bar, 3/4 x 12 in"
+[stock.1018-flat-3-8x1-1-2]
+description = "1018 cold-finish carbon steel, flat bar, 3/8 x 1-1/2 in"
+[stock.1018-square-2]
+description = "1018 cold-finish carbon steel, square bar, 2 in"
 
 # MHA-FR-05's primer (its sheet's FINISH); ownership:
 # cad/config/shop-equipment/consumables.toml, same key (to buy).
 [tools.alkyd-primer]
 description = "Alkyd metal primer"
+
+# The frame weldments' cross-screw drills ride in an ER16 collet chuck: the
+# drill chuck on its arbor is too long over a frame standing on its long edge
+# (#3891). Ownership: cad/config/shop-equipment/holders.toml, same keys.
+[tools.er16-collet-chuck-r8]
+description = "R8 shank ER16 collet chuck, 1.49 in out of the spindle nose (TMX 8-500-1608)"
+short = "ER16 collet chuck"
+# Its projection from the spindle nose, 1.49 in, is holders.er16-collet-chuck-r8
+# projection_in (cad/config/shop-equipment/holders.toml).
+[tools.er16-collet-4-5mm]
+description = "ER16 collet, 4.5 mm (grips .138-.177 in)"
+short = "ER16 4.5 mm collet"
+[tools.er16-collet-5-5mm]
+description = "ER16 collet, 5.5 mm (grips .177-.217 in)"
+short = "ER16 5.5 mm collet"
+[tools.er16-collet-wrench]
+description = "ER16 collet wrench, hex nut, 25 mm across flats"
+short = "ER16 wrench"
+[tools.drill-21-extension-6]  # MHA-FR-01 / MHA-FR-02 cross-screw tap drills from the ER16 chuck
+description = "#21 (.1590 in) HSS aircraft extension drill, 135° split point, 2-1/8 in flute, 6 in overall (WL Fuller 24100159)"
+short = "#21 extension drill, 6 in"  # 6 in overall
+diameter_mm = 4.0386
+flute_length_mm = 53.975
+
+# The frame weldments' fit-up and welding at the makerspace (#3891 Q21, Q49,
+# Q55, Q56). Ownership: cad/config/shop-equipment/ (fixtures, tools-hand,
+# consumables, machines), same keys.
+[tools.weld-table-makerspace]
+description = "Modular welding table with fit-up kit (makerspace), 36 x 24 in top, 5/8 in holes on a 2 in pitch"
+short = "weld table"
+[tools.welding-magnets-4]
+description = "Magnetic welding holders, 45/90/135°, four"
+short = "welding magnets"
+[tools.welding-jacket-fr-cotton]
+description = "Flame-resistant cotton welding jacket"
+short = "FR jacket"
+[tools.welder-vulcan-omnipro-220]
+description = "Vulcan OmniPro 220 welder in MIG, ER70S-6 .035 solid wire, C25 gas (makerspace)"
+short = "OmniPro 220"
+[tools.angle-grinder-flap-disc]
+description = "4-1/2 in angle grinder with flap discs"
+short = "angle grinder"

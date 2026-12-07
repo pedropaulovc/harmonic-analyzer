@@ -322,7 +322,8 @@ sku = "5386"
 source = "https://littlemachineshop.com/products/angle-plate-4-webbed-end"
 purchase = "LittleMachineShop 5386, $29.95 sale (regular $34.95), low stock (listing read live 2026-11-12)"
 status = "to_order"
-note = "Not owned: to buy. MHA-FR-01 and MHA-FR-02 on edge for the cross-screw paths; MHA-MG-01 upright for its seat and mounting holes (owner ruling 2026-11-30, Q1 = A)."
+pieces = 2
+note = "Not owned: to buy, two. Not slotted: held down by step clamps over its foot. On receipt, two 13/32 clearance holes drilled through ONE leg of each, centred along it, 1.25 and 3.25 from the other leg's outer face, for the setup uprights' cap screws (fixtures.upright-1x2); mark it the drilled leg. MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19 stand the plate on its plain leg, the drilled leg up toward the upright. MHA-MG-01 Setup 3 (the blank 2-1/4 wide, centred, over the whole face, and its two C-clamps) uses the plain leg as its face and stands the plate on the drilled leg, so the holes are never under its work or clamps. MHA-FR-01 and MHA-FR-02 on edge for the cross-screw paths, one behind each end bar, a 1 x 2 upright bolted to each (fixtures.upright-1x2) and the frame against the uprights; MHA-MG-01 upright for its seat and mounting holes (owner ruling 2026-11-30, Q1 = A)."
 
 # Two C-clamps hold the MHA-MG-01 blank upright against fixtures.angle-plate-4
 # (owner ruling 2026-11-30, Q1 = A: "buy the LMS 5386 angle plate + 2 C-clamps").
@@ -332,6 +333,28 @@ kind = "clamp"
 status = "to_order"
 pieces = 2
 note = "Not owned: to buy. MHA-MG-01 Setup 3: the blank clamped upright to the angle plate."
+
+[fixtures.c-clamps-4]
+name = "C-clamps, 4 in opening, two"
+kind = "clamp"
+status = "to_order"
+pieces = 2
+note = "Not owned: to buy (unsourced: no price read). MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19: the frame clamped to its 1 x 2 upright standing on edge, near the cuts (frame and bar up to 3.9 in)."
+
+[fixtures.upright-1x2]
+name = "Setup uprights, 1 x 2 1018 flat: two 11 in"
+kind = "fixture"
+status = "to_make"
+supply = "shop_made"
+pieces = 2
+note = "Not made: sawn square from stock.1018-flat-1x2 (to order), burrs filed off; in one 1 in face of each, two 3/8-16 holes tapped 1-1/4 deep (5/16 drill 1-1/2 deep), 1.25 and 3.25 from one end; through each angle plate's upright leg (fixtures.angle-plate-4, not slotted), centred, two 13/32 holes to match. The one pair serves MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19 (11 in: under each frame's face on edge, so a tool crossing over the face at the top of Z clears them too): one on edge against each angle plate, bolted to it from behind (fixtures.shcs-3-8-16x1-1-2), the plate's foot step-clamped to the table, the frame C-clamped to the upright near the cuts."
+
+[fixtures.shcs-3-8-16x1-1-2]
+name = "3/8-16 x 1-1/2 in socket head cap screws, four"
+kind = "fixture"
+status = "to_order"
+pieces = 4
+note = "Not owned (none on record): to buy (unsourced: no price read). MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19: each 1 x 2 upright bolted to its angle plate from behind, two each (fixtures.upright-1x2)."
 
 # The MHA-SM-01 bend form (owner ruling 2026-11-14 (Pedro), #2401: "bend on a simple
 # form"; the radius is a reference, so the form carries no toleranced size). To make:
@@ -509,6 +532,21 @@ make = "Precision Matthews"
 status = "on_hand"
 location = "makerspace"
 note = "Logbook 2026-11-04. Model, jaw width, opening and heights not read."
+
+# Owner (Pedro) 2026-12-02, #3891 Q49, relayed by the coordinator:
+# "makerspace has a weld table like
+# https://www.harborfreight.com/36-in-x-24-in-modular-welding-table-with-welding-fit-up-kit-59403.html;
+# see if that suits C instead of a fixture plate, if not A." The makerspace's
+# own table is not confirmed to be that model: the frame weldments' fit-up
+# asks of it only a flat top and holes its clamps fit, and the traveler
+# checks both on the day.
+[fixtures.weld-table-makerspace]
+name = "Modular welding table with fit-up kit (makerspace), like Harbor Freight TITANIUM 59403, 36 x 24 in"
+kind = "weld_table"
+status = "on_hand"
+location = "makerspace"
+note = "The makerspace's, available to use; not owned. The model the owner names (HF 59403, TITANIUM 21215-B): 36 x 24 in top, 5/8 in holes on a 2 in pitch, 600 lb working load; the page says \"precision-ground 6 gauge flat steel surface\" and states no flatness; the kit is four clamps, four stop blocks with stop plates, eight V-blocks, four V-block spacers and threaded adaptors. The real table's top, holes and kit are not recorded: the MHA-FR-01 and MHA-FR-02 fit-ups lay the pieces on it and clamp them through its holes, and check its flatness under each frame's footprint before fit-up."
+cite = ["Owner (Pedro) 2026-12-02, #3891 Q49, relayed by the coordinator: \"makerspace has a weld table like https://www.harborfreight.com/36-in-x-24-in-modular-welding-table-with-welding-fit-up-kit-59403.html\"", "https://www.harborfreight.com/36-in-x-24-in-modular-welding-table-with-welding-fit-up-kit-59403.html read live 2026-12-02: \"Engineered, precision-ground 6 gauge flat steel surface\"; Accessories Included: (4) threaded adapters, (4) stop bases with stop plates, (4) magnetic rests, (8) V-blocks, (4) inserted clamps; Working Load 600 lb; Model 21215-B", "Harbor Freight 59403 Owner's Manual & Safety Instructions (https://manuals.harborfreight.com/manuals/59000-59999/59403-193175600653.pdf) read 2026-12-02: Table Surface 36\" x 24\"; Hole Diameter 5/8\"; Hole Spacing 2\"; Maximum Weight Capacity 600 lb; component list: Stop Block 4, V-Block 8, Stop Plate 4, Threaded Adaptor 4, V-Block Spacer 4, Clamp 4"]
 
 # --- workholding received 2026-11-05 (logbook; #2288) ----------------------
 

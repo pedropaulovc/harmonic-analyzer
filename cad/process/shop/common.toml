@@ -1229,6 +1229,8 @@ description = "1018 cold-finish carbon steel, flat bar, 3/8 x 1-1/4 in"
 description = "AISI 1018 steel, precision ground, round bar, 1/4 in"
 [stock.1018-round-1-2]
 description = "1018 cold-finish carbon steel, round bar, 1/2 in"
+[stock.1018-round-1-3-4]
+description = "1018 cold-finish carbon steel, round bar, 1-3/4 in"
 [stock.1018-round-1-4]
 description = "1018 cold-finish carbon steel, round bar, 1/4 in"
 [stock.1018-round-3-8]
@@ -1287,3 +1289,12 @@ description = "RAL 6005 moss-green alkyd enamel"
 # (cad/config/shop-equipment/ fixtures.c-clamps-3).
 [tools.c-clamps-3]
 description = "C-clamps, 3 in opening, two"
+# MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19 (delegated ruling (Main) 2026-12-05, Q66 d1; no precedent; #2144): the frame
+# clamped to its on-edge 1 x 2 upright, the upright bolted to the angle plate
+# (fixtures.c-clamps-4, fixtures.upright-1x2, fixtures.shcs-3-8-16x1-1-2).
+[tools.c-clamps-4]
+description = "C-clamps, 4 in opening, two"
+[tools.upright-1x2]
+description = "Setup uprights, 1 x 2 1018 flat: two 11 in, each with two 3/8-16 tapped holes (shop-made)"
+[tools.shcs-3-8-16x1-1-2]
+description = "3/8-16 x 1-1/2 in socket head cap screws, four"

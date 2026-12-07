@@ -3,7 +3,7 @@
 Deck holes are native through taps. Depths below are material intervals measured
 DOWN from the finished deck, not drilling/thread-depth requirements. The native
 builder independently reads those intervals back before and after cutting.
-Horizontal frame cross screws clear the near casting wall and thread into the
+Horizontal frame cross screws clear the near wall and thread into the
 far wall only (owner ruling 2026-11-05; the shared joint contract lives in
 fr_frame_cross_screw); the far-wall tap stays blind.
 Swing-stop receiver validation and its platform thickness allowance live here;
@@ -50,6 +50,7 @@ from fr_frame_cross_screw import (
 from fr_harmonic_base_spec import (
     DRAWING_PRECISION,
     HOLE_TABLE_PRECISION,
+    AS_WELDED_BAND_MM,
     LINEAR_BAND_MM,
     SPOTFACE_DEPTH_BAND_MM,
     UNIT,
@@ -62,6 +63,7 @@ from fr_harmonic_base_spec import (
     DECK_HALF_X,
     DECK_HALF_Z,
     POCKET_CEILING_Y,
+    LONG_RIB_CENTER_Z,
     POCKET_CORNER_FILLET_R,
     POCKET_HALF_X,
     POCKET_HALF_Z,
@@ -155,7 +157,7 @@ BASE_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT = min(
 )
 if BASE_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT < FAR_WALL_ENGAGEMENT_FLOOR_MM:
     raise AssertionError(
-        f"base far casting wall engages MHA-FR-VN-53 "
+        f"base far wall engages MHA-FR-VN-53 "
         f"{BASE_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT:.3f} mm < 1.5D at the printed bands"
     )
 
@@ -186,8 +188,8 @@ NAMEPLATE_SEAT_SPEC = HoleSpec("tapped_bottoming", "#4-40", thread_class="2B")
 # Retained footprint primitives, shared with the builder's exact sketch shapes.
 # (kind, coordinates..., lower Y). Every primitive joins the pocket ceiling.
 _RETAINED_REGIONS = (
-    ("rect", -POCKET_HALF_X, POCKET_HALF_X, -RIB_THICKNESS / 2,
-     RIB_THICKNESS / 2, RIB_RELIEF),
+    ("rect", -POCKET_HALF_X, POCKET_HALF_X, LONG_RIB_CENTER_Z - RIB_THICKNESS / 2,
+     LONG_RIB_CENTER_Z + RIB_THICKNESS / 2, RIB_RELIEF),
     ("rect", CROSS_RIB_CENTER_X - RIB_THICKNESS / 2,
      CROSS_RIB_CENTER_X + RIB_THICKNESS / 2, -POCKET_HALF_Z, POCKET_HALF_Z, RIB_RELIEF),
     *(("disc", x, z, SOCKET_BOSS_DIA / 2, 0.0) for x, z in COLUMN_SOCKET_XZ),
@@ -246,9 +248,9 @@ def _fillet_bottoms(x: float, z: float, radius: float) -> list[float]:
     for sx in (-1.0, 1.0):
         for sz in (-1.0, 1.0):
             for corner_x, corner_z, air_x, air_z in (
-                (sx * POCKET_HALF_X, sz * half, -sx, sz),
+                (sx * POCKET_HALF_X, LONG_RIB_CENTER_Z + sz * half, -sx, sz),
                 (CROSS_RIB_CENTER_X + sx * half, sz * POCKET_HALF_Z, sx, -sz),
-                (CROSS_RIB_CENTER_X + sx * half, sz * half, sx, sz),
+                (CROSS_RIB_CENTER_X + sx * half, LONG_RIB_CENTER_Z + sz * half, sx, sz),
             ):
                 u, v = (x - corner_x) * air_x, (z - corner_z) * air_z
                 if 0 <= u <= radius and 0 <= v <= radius and (
@@ -297,7 +299,7 @@ def _fillet_footprint_bounds_mm() -> tuple[tuple[float, ...], ...]:
     The twelve rib and four lug/wall patches fit their tangent squares.
     Each round junction fits the centre/tangent/corner polygon used above;
     clipping to the adjoining finite face excludes the hidden other branch.
-    These are conservative clearance bounds, not extra casting geometry.
+    These are conservative clearance bounds, not extra welded geometry.
     In particular there is no horizontal rib/ceiling root fillet.
     """
     radius = POCKET_CORNER_FILLET_R
@@ -310,9 +312,9 @@ def _fillet_footprint_bounds_mm() -> tuple[tuple[float, ...], ...]:
 
     for sx in (-1.0, 1.0):
         for sz in (-1.0, 1.0):
-            square(sx * POCKET_HALF_X, sz * half, -sx, sz, RIB_RELIEF)
+            square(sx * POCKET_HALF_X, LONG_RIB_CENTER_Z + sz * half, -sx, sz, RIB_RELIEF)
             square(CROSS_RIB_CENTER_X + sx * half, sz * POCKET_HALF_Z, sx, -sz, RIB_RELIEF)
-            square(CROSS_RIB_CENTER_X + sx * half, sz * half, sx, sz, RIB_RELIEF)
+            square(CROSS_RIB_CENTER_X + sx * half, LONG_RIB_CENTER_Z + sz * half, sx, sz, RIB_RELIEF)
     for cx, cz in COLUMN_SOCKET_XZ:
         sx, sz = math.copysign(1.0, cx), math.copysign(1.0, cz)
         inner_z = cz - sz * CROSS_TAP_LUG_LENGTH
@@ -355,7 +357,7 @@ def through_seat_pocket_clearances_mm(
 ) -> dict[str, float]:
     """Worst-case air from the full drill/thread/break envelope to retained metal.
 
-    Book every .X hole-location band and its 0.05 rounding, plus TWO .X cast
+    Book the hole's location band and its 0.05 rounding, plus TWO as-welded
     bands and roundings per axis (a located face and its far face's full size).
     This exceeds the inner cross-rib face's location + half-width allowance.
     The larger of thread major and drill +0.10, plus the printed edge break,
@@ -373,9 +375,9 @@ def through_seat_pocket_clearances_mm(
         raise ValueError("finite station and nonnegative transfer bounds required")
     if seat.kind not in ("tapped", "tapped_bottoming") or seat.end != "through_all":
         raise AssertionError("pocket clearance requires a through-all tapped seat")
-    band = LINEAR_BAND_MM
-    # All these locations/sizes print .XX or .XXX; the .XX band bounds them.
-    relative = 3.0 * (band + 0.05)
+    # The hole's table location prints .XXX under the .XX band; the retained
+    # outline (a located face and its far face's full size) is as welded.
+    relative = (LINEAR_BAND_MM + 0.05) + 2.0 * (AS_WELDED_BAND_MM + 0.05)
     hx, hz = (bound + relative for bound in envelope_xz)
     radius = max(
         THREAD_MAJOR_MM[seat.size], TAP_DRILL_MM[seat.size] + drilled_oversize_mm(unit=UNIT)
@@ -407,7 +409,7 @@ def through_seat_pocket_clearances_mm(
 def retained_material_segments_mm(
     x_mm: float, z_mm: float, *, fillet_radius_mm: float = POCKET_CORNER_FILLET_R,
 ) -> tuple[tuple[float, float], ...]:
-    """Uncut retained casting at a deck station, as downward depth intervals.
+    """Uncut retained metal at a deck station, as downward depth intervals.
 
     Covers the entire deck, including partial rib/wall/fillet intersections
     and the transferred pedestal envelope. Horizontal socket/cross cavities
@@ -460,7 +462,7 @@ def through_seat_material(
 ) -> ThroughSeatMaterial:
     """Bound retained metal over the whole thread and transfer rectangle.
 
-    A bounding rectangle encloses the circular thread plus station and cast
+    A bounding rectangle encloses the circular thread plus station and as-welded
     outline allowances. Containment in any retained primitive proves its full
     axial extent; partial/interrupted ribs cannot count as complete threads.
     """
@@ -472,9 +474,11 @@ def through_seat_material(
         math.isfinite(v) for v in (*xz, *envelope_xz)
     ) or min(envelope_xz) < 0:
         raise ValueError("finite station and nonnegative transfer bounds required")
-    band = LINEAR_BAND_MM
+    # The hole's station prints under the .XX band; every retained outline
+    # and bottom hanging from the ceiling is as welded (AS_WELDED_BAND_MM).
+    band = AS_WELDED_BAND_MM
     radius = THREAD_MAJOR_MM[seat.size] / 2.0
-    hx, hz = (radius + band + bound for bound in envelope_xz)
+    hx, hz = (radius + LINEAR_BAND_MM + bound for bound in envelope_xz)
     x, z = xz
     if abs(x) + hx >= DECK_HALF_X or abs(z) + hz >= DECK_HALF_Z:
         raise AssertionError("through-seat thread/transfer envelope reaches deck edge")
@@ -485,7 +489,7 @@ def through_seat_material(
     for region in _RETAINED_REGIONS:
         if region[0] == "rect":
             _, x0, x1, z0, z1, bottom = region
-            outline = 2.0 * band  # located face plus its full .XX size band
+            outline = 2.0 * band  # located face plus its full as-welded size band
             contains = x - hx >= x0 + outline and x + hx <= x1 - outline and (
                 z - hz >= z0 + outline and z + hz <= z1 - outline
             )

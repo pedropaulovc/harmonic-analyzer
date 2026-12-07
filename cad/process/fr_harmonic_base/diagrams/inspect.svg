@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 28 px/in: the flange 18.00 x 11.31 R.88, the pad 17.50 x 10.81 R.63 (dashed), the deck 13.16 x 10.25 R.25 enamelled black (the underside too), the body green; sockets A1-A4, B1, C1-C5; the cross-screw seats on the front and rear faces at X +/-7.76; STAMP 2 on the deck top at its E-rear corner; the W end on the right, the front toward you. -->
+  <rect class="paper" x="0" y="0" width="900" height="560"/>
+  <text class="title" x="16" y="18">Setup 16: the finished base from above; black, the deck (to scale, 28 px/in)</text>
+  <rect class="part-kept" x="198.0" y="121.7" width="504.0" height="316.7" rx="24.6"/>
+  <rect class="hidden" x="205.0" y="128.7" width="490.0" height="302.7" rx="17.6" fill="none"/>
+  <rect class="hidden" x="265.8" y="136.5" width="368.5" height="287.0" rx="7.0" fill="none"/>
+  <rect class="coating" x="265.8" y="136.5" width="368.5" height="287.0" rx="7.0"/>
+  <circle class="holes" cx="667.2" cy="156.5" r="14.1"/>
+  <text class="label" x="656.0" y="184.5">A1</text>
+  <circle class="holes" cx="667.2" cy="403.5" r="14.1"/>
+  <text class="label" x="644.0" y="427.0">A2</text>
+  <circle class="holes" cx="232.8" cy="156.5" r="14.1"/>
+  <text class="label" x="221.6" y="184.5">A3</text>
+  <circle class="holes" cx="232.8" cy="403.5" r="14.1"/>
+  <text class="label" x="209.6" y="427.0">A4</text>
+  <circle class="holes" cx="601.8" cy="263.4" r="2.8"/>
+  <text class="label-on-clamp" x="607.4" y="257.8">B1</text>
+  <circle class="holes" cx="562.0" cy="408.9" r="2.8"/>
+  <text class="label-on-clamp" x="567.6" y="403.3">C1</text>
+  <circle class="holes" cx="388.9" cy="213.5" r="2.8"/>
+  <text class="label-on-clamp" x="394.5" y="207.9">C2</text>
+  <circle class="holes" cx="388.9" cy="346.5" r="2.8"/>
+  <text class="label-on-clamp" x="394.5" y="340.9">C3</text>
+  <circle class="holes" cx="350.4" cy="213.5" r="2.8"/>
+  <text class="label-on-clamp" x="356.0" y="207.9">C4</text>
+  <circle class="holes" cx="350.4" cy="346.5" r="2.8"/>
+  <text class="label-on-clamp" x="356.0" y="340.9">C5</text>
+  <rect class="part-threads" x="228.0" y="121.7" width="9.5" height="5.6"/>
+  <rect class="part-threads" x="228.0" y="432.7" width="9.5" height="5.6"/>
+  <rect class="part-threads" x="662.5" y="121.7" width="9.5" height="5.6"/>
+  <rect class="part-threads" x="662.5" y="432.7" width="9.5" height="5.6"/>
+  <circle class="dims" cx="272.5" cy="143.1" r="1.7"/>
+  <text class="label" x="100.0" y="95.2">STAMP 2</text>
+  <line class="leader" x1="100.0" y1="98.2" x2="272.5" y2="143.1"/>
+  <circle class="leader-dot" cx="272.5" cy="143.1" r="2"/>
+  <text class="label" x="710.4" y="280.0">W end</text>
+  <text class="label" x="142.0" y="280.0">E end</text>
+  <text class="label" x="422.0" y="462.0">front</text>
+  <text class="label" x="433.2" y="106.4">rear</text>
+  <text class="label" x="16" y="540">Masked when painted: the sockets, B1, C1-C5 and the cross-screw seats; then oiled.</text>
+</svg>

@@ -8,20 +8,26 @@ checks:
     source: "owner ruling 2026-11-24, fit audit part 2 C12: \"A. The ring is not needed: the rule becomes the washer's bearing width (1.47 mm, 1.64 today) and question 19 stands.\"; computed in build_fr_top_frame"
     basis: worst_case
   - id: C-02
-    check: "keeper receiver leaves less than D15's accepted .076 with drill wander"
+    check: "mm with drill wander, under .080"
     kind: wall
     reason: "keeper's 2-56 tap breaks into the rail web's side"
-    source: "delegated ruling 2026-11-24 (Main), precedent: owner ruling 2026-11-01 (thin walls accepted as minor); no owner number changed, #2144 (rulings.md D15): .0767 at the printed lug centre .114, accepted under the .080 target (MHA-FR-02 RV-14); computed in build_fr_top_frame"
+    source: "drawing-guidelines.md rule 17's .080 target; owner ruling #3891 Q52 A (rail webs .51 -> .60): .0876 at the printed lug centre .114 ±.004 with the drill's wander; computed in build_fr_top_frame"
     basis: worst_case
   - id: C-03
     check: "cap recess floor corner holds the cap off its tube end"
     kind: gap
     reason: "recess floor round lifts the cap off its tube"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): title block INSIDE CORNERS R.040 MAX (note 2 now names cast corners only) rises .019 at the largest MHA-FR-VN-54 skirt's .0062 radial air in the smallest recess, under the cap mouth's .057 stand-off off the floor (fr_frame_attachment_spec.CAP_MOUTH_Y); computed in build_fr_top_frame"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): title block INSIDE CORNERS R.040 MAX (the casting's corner note is gone, #3891) rises .019 at the largest MHA-FR-VN-54 skirt's .0062 radial air in the smallest recess, under the cap mouth's .057 stand-off off the floor (fr_frame_attachment_spec.CAP_MOUTH_Y); computed in build_fr_top_frame"
     basis: after_setting
   - id: C-04
     check: "counterbore floor corner lifts the MHA-FR-VN-53 head"
     kind: gap
     reason: "counterbore floor corner lifts the cross-screw head"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): fr_top_frame_spec.COUNTERBORE_FLOOR_CORNER_R_MAX .010 against COUNTERBORE_PRINTED_HEAD_CLEARANCE .0135 (Ø.35 -.01 less the .313 head, halved); computed in build_fr_top_frame"
+    basis: worst_case
+  - id: C-05
+    check: "the far wall's thread inside the corner boss alone is under one screw"
+    kind: thread
+    reason: "far thread leans on J1's unfused interface for strength"
+    source: "one screw diameter, the usual full-thread engagement of a steel screw in a steel receiver (rule 18's 1.5D is the whole far wall's, checked above it); the barrel up to half its ⌖ Ø.06 off its socket (owner ruling 2026-11-10, #2333 B2); computed in build_fr_top_frame"
     basis: worst_case

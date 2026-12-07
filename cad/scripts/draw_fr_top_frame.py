@@ -1,7 +1,7 @@
-r"""Create the curated machinist drawing for the green-painted top-frame casting.
+r"""Create the curated machinist drawing for the green-painted top-frame weldment.
 
 The SLDPRT remains authoritative.  This recipe supplies only native model
-dimensions, associative hole callouts, and the views of the casting;
+dimensions, associative hole callouts, and the views of the weldment;
 sheet/template and export behavior lives in ``_drawing_common``.
 Dimension import and curation live in ``_drawing_dimension_import``.
 GEOMETRY defines the frame windows and T-rail section;
@@ -9,7 +9,8 @@ HOLES-SOCKETS carries the hole/station plan; CROSS-TAPS carries the front
 cross-tap elevation with section A-A through a corner boss; HUB-SET-SCREW
 holds the hub location, true-axis side view and the removed set-screw boss
 section; UNDERSIDE holds the underside locator, native enlarged hub detail J
-and the removed knife-hanger section F-F. The faced keeper-rail top
+and the removed knife-hanger section F-F; WELDMENT names the bar pieces,
+their joints and the weld note.  The faced keeper-rail top
 is one linked note under the keeper callout on HOLES-SOCKETS, the faced
 underside plane one beside the UNDERSIDE detail.  A group gets
 its own sheet rather than a crowded corner of one:
@@ -29,7 +30,6 @@ import argparse
 import math
 import re
 import sys
-from dataclasses import dataclass
 from typing import Any
 
 from solidworks_mcp.adapters.com_variant import dispatch_array, double_array
@@ -53,14 +53,12 @@ from _drawing_common import (
     rebuild_drawing,
     stamp_drawing_summary,
 )
-from _drawing_datum_target import add_datum_target, datum_target_readback
 from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import (
     assert_imported_precision,
     offset_dimension_text,
     set_arc_endpoints_to_center,
     set_arc_endpoints_to_max,
-    set_basic_dimension,
     set_dimension_callouts,
     set_reference_dimension,
 )
@@ -92,9 +90,10 @@ from _drawing_tables import (
     insert_hole_table,
 )
 from _drawing_view_display import set_hidden_lines_removed
-from _gtol_face import SURFACE_CONE
 from _gtol_face_resolve import resolve_faces
-from _gtol_planar import PlanarFace
+from _general_table import add_note_block, anchor_note, insert_general_table
+from _weld_notes import WELD_NOTES
+from _drawing_weld import BEVEL_GROOVE, FILLET, WeldSymbol, add_weld_symbol
 from _layout_audit import display_box, estimated_text_runs
 from fr_frame_cross_screw import NEAR_WALL_CLEARANCE_DIAMETER
 from _machinist_review_mode import MachinistReviewMode
@@ -104,8 +103,6 @@ from _surface_finish import surface_finish_by_key
 import _telemetry
 from _title_block_units import LENGTH_UNITS, render_number
 from _transgear_zone_line import (
-    SketchedLine,
-    dimension_input_suppressed,
     require_placed,
     sheet_to_sketch,
     sketch_lines,
@@ -117,12 +114,6 @@ from build_fr_top_frame import (
     BORE_CHAMFER,
     BORE_DIA,
     BOSS_BOTTOM_Y,
-    CAST_DATUM_ORIGIN_XZ,
-    CAST_DATUM_TARGETS,
-    D_STATION_LINE_Z,
-    DATUM_TARGET_Y,
-    DRAFT_T,
-    RIM_RECEDE,
     BOSS_ABOVE,
     BOSS_BELOW,
     BOSS_DIA,
@@ -150,7 +141,6 @@ from build_fr_top_frame import (
     LAND_X1,
     OUTER_X,
     OUTER_Z,
-    POCKET_H,
     REAR_COLUMN_Z,
     RING_HEIGHT,
     SET_BOSS_FACE_X,
@@ -163,13 +153,11 @@ from build_fr_top_frame import (
     WEB_IN_X,
     WEB_IN_Z,
     WEB_OUT_X,
+    WEB_OUT_Z,
 )
-from fr_top_frame_callouts import ADDED_DRAFT_WALL_CALLOUT
 from fr_top_frame_spec import (
+    CROSSBAR_TONGUE,
     COUNTERBORE_FLOOR_CORNER_CALLOUT,
-    DATUM_TARGET_BARREL_HEIGHT,
-    DATUM_TARGET_BOTTOM_RADIUS,
-    DRAFT_DEG,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     DRAWING_REFERENCE_PRECISION,
@@ -201,12 +189,18 @@ from fr_top_frame_spec import (
     KEEPER_RELIEF_CALLOUT,
     KEEPER_TAP_CALLOUT_PRECISION,
     PIN_HOLE_X,
-    SCREW_AXIS_BELOW_RAIL_TOP,
     SCREW_AXIS_Y,
     STUD_Z_FRONT,
     STUD_Z_REAR,
     SURFACE_FINISHES,
     UNIT,
+    WEB_T,
+    WELD_FILLET_SIZE,
+    WELD_GROOVE_DEPTH,
+    WELD_JOINT_COUNTS,
+    WELDMENT_ITEMS,
+    WELDMENT_TABLE_HEADER,
+    WELDMENT_TABLE_TITLE,
 )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -240,7 +234,7 @@ SHEET_NAMES = (
     "CROSS-TAPS",
     "HUB-SET-SCREW",
     "UNDERSIDE",
-    "CAST-DATUMS",
+    "WELDMENT",
 )
 SHEET_SCALE = (1.0, 3.0)
 # Sheet scale is a per-sheet property, and the title block's SCALE field
@@ -255,7 +249,7 @@ SHEET_SCALES = {
     "CROSS-TAPS": (1.0, 2.0),
     "HUB-SET-SCREW": SHEET_SCALE,
     "UNDERSIDE": SHEET_SCALE,
-    "CAST-DATUMS": SHEET_SCALE,
+    "WELDMENT": SHEET_SCALE,
 }
 # The station plan is drawn half size, so its centre-mark axes and label
 # lanes derive from its own scale and never from the title block's.
@@ -273,35 +267,16 @@ GEOMETRY_PLAN_HALF_D = PLAN_HALF_Z * GEOMETRY_VIEW_SCALE / 1000.0
 DETAIL_PLAN_HALF_W = PLAN_HALF_X * DETAIL_VIEW_SCALE / 1000.0
 DETAIL_PLAN_HALF_D = PLAN_HALF_Z * DETAIL_VIEW_SCALE / 1000.0
 
-# The .06 edge break on a drafted edge is SolidWorks' angle-distance chamfer:
-# EDGE_CHAMFER along the face it takes its distance on, 45° to that face,
-# so its leg on the other face is shorter across an edge the draft closes
-# (88°: a rim under the faced top) and longer across one it opens (92°: a
-# barrel under a boss face).  Farm run 20261111T004615500Z read every pick
-# below off the drafted model's own edges.
-_DRAFT = math.radians(DRAFT_DEG)
-BREAK_LEG_CLOSED = (
-    EDGE_CHAMFER * math.sin(math.pi / 4.0) / math.sin(math.pi / 4.0 + _DRAFT)
-)  # 1.4735
-BREAK_LEG_OPEN = (
-    EDGE_CHAMFER * math.sin(math.pi / 4.0) / math.sin(math.pi / 4.0 - _DRAFT)
-)  # 1.5801
-# A window rim's or the crossbar top's break takes its distance on the faced
-# top: its lower edge stands this far under the top, and this far along the
-# receding rim face.
-TOP_BREAK_DROP = BREAK_LEG_CLOSED * math.cos(_DRAFT)  # 1.4726
-TOP_BREAK_RECEDE = BREAK_LEG_CLOSED * math.sin(_DRAFT)  # 0.0514
+# The .06 edge break is SolidWorks' angle-distance chamfer on square edges:
+# EDGE_CHAMFER along both faces.  Farm run 20261111T004615500Z read every
+# pick below off the model's own edges.
 # The rails' outer rims take theirs on the rim face, so the faced top ends
-# BREAK_LEG_CLOSED inside the rim's nominal outline.
-OUTER_RIM_TOP_X = OUTER_X - BREAK_LEG_CLOSED  # 212.6739
-OUTER_RIM_TOP_Z = OUTER_Z - BREAK_LEG_CLOSED  # 129.5905
-# A boss's faced top ends on the break of its taken-out upper barrel, and
-# that barrel meets the lower one, at the nominal Ø1.77, on the faced top's
-# plane: the plan's outline.
-BOSS_TOP_EDGE_R = BOSS_DIA / 2.0 - BOSS_ABOVE * DRAFT_T - BREAK_LEG_OPEN  # 20.7392
-BOSS_BOTTOM_EDGE_R = (
-    BOSS_DIA / 2.0 - (RING_HEIGHT + BOSS_BELOW) * DRAFT_T - EDGE_CHAMFER
-)  # 19.456
+# EDGE_CHAMFER inside the rim's nominal outline.
+OUTER_RIM_TOP_X = OUTER_X - EDGE_CHAMFER  # 212.6234
+OUTER_RIM_TOP_Z = OUTER_Z - EDGE_CHAMFER  # 129.5400
+# A boss's faced top and bottom end on the break of its barrel.
+BOSS_TOP_EDGE_R = BOSS_DIA / 2.0 - EDGE_CHAMFER  # 20.955
+BOSS_BOTTOM_EDGE_R = BOSS_TOP_EDGE_R
 
 
 # Sheet 1: two octant pictorials, opposite corners, so every face is seen
@@ -426,20 +401,17 @@ def hanger_center_landing() -> tuple[float, float, float]:
 # letter is (rule 7; farm runs 20261106T214613300Z and T221139403Z).  The Z
 # stations stand from the rear sockets' axis (HANGER_Z_TEXT_XY, #2628 (d)).
 HANGER_CENTER_QUALIFIER = "2X"
-# D is the crossbar's as-cast width at the underside, where the added draft
-# leaves it nominal (owner rulings B5 and D2, #2333): sheet 7 carries the
-# width, the tag and D's station from G.  The tag's leader runs along the
-# width's dimension line from its first arrow, and SolidWorks stands the tag's
-# near edge at the mirror of the requested x about that arrow: requested 142
-# against the arrow at 135.8 it stood at 129.7 (farm run 20261014T055244900Z),
-# requested 133 against 141.1 at 149.2, its leader then printed along the
-# whole line (farm run 20261111T015941119Z, line-on-dimension-line).  Asking
-# 3 mm right of the arrow stands it 3 mm left, on the line's extension,
-# clear of the width's text, which parks right of the line.  The arrow now
-# stands at x 177.1 (141.1 on those runs, before the sheet's group moved 36
-# mm right).  The height is the width's line's (DATUM_BOTTOM_KEEP), over
-# the view.
-CROSSBAR_MEDIAN_DATUM_XY = (0.1801, 0.1945)
+# D is the crossbar's width (owner rulings B5 and D2, #2333): sheet 7
+# carries the width, the tag and D's station from the west socket axes.
+# The tag's leader runs along the width's dimension line from its first
+# arrow, and SolidWorks stands the tag's near edge at the mirror of the
+# requested x about that arrow (farm runs 20261014T055244900Z and
+# 20261111T015941119Z, line-on-dimension-line).  Asking 3 mm right of the
+# arrow stands it 3 mm left, on the line's extension, clear of the width's
+# text, which parks right of the line.  The arrow stands at x 141.1 with
+# the views at x 150.  The height is the width's line's (DATUM_BOTTOM_KEEP),
+# over the view.
+CROSSBAR_MEDIAN_DATUM_XY = (0.1441, 0.1945)
 # Transfer fit-up owns these locations; the nominal model holes and their
 # sheet coordinates are references, not independent inspection requirements.
 # The trailing newline keeps the native thread/drill/depth on separate rows
@@ -561,7 +533,7 @@ CROSS_CLEARANCE_PRECISION = {"hw-diam": 3}
 _BLIND_DEPTH_TOKENS = re.compile(r"<HOLE-DEPTH>\s*<hw-depth>")
 # The mate and the far-wall-only requirement belong on the native cross-tap
 # leader (drawing-guidelines.md rule 7), not in a detached section note.  The
-# near casting wall is the #10 close clearance (owner ruling 2026-11-05),
+# near boss wall is the #10 close clearance (owner ruling 2026-11-05),
 # called out on its own, so the thread is the far wall's only; its
 # print-worst engagement is build_fr_top_frame's
 # TOP_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT.  The native count is the two taps
@@ -712,7 +684,7 @@ HUB_SECTION_CAPTION_XY = (0.330, 0.178)
 # 40d9d030e render).  The thread length nests inside the 21.0 and shares its
 # spot-face extension line: it stands nearer the rail top with its text out
 # LEFT, the 21.0 over it with its text out RIGHT, so neither leader leaves
-# its line across the other's extension lines.  The cast boss face is not
+# its line across the other's extension lines.  The boss face is not
 # dimensioned here: its .95 is the model's SetBossFace, a Top-plane sketch
 # dimension, which a section along the tap axis does not import (farm run
 # 20261111T015941119Z); DETAIL J, a view of that plane, prints it.
@@ -773,8 +745,8 @@ HUB_DETAIL_CAPTION_XY = (0.300, 0.090)
 # as one callout with it (machinist review at rubric 848e03f, rule 15, 2 of
 # 3 runs).  Its rows now stand ~20 mm over the grip value, 11 mm right of
 # F-F's +X BASIC box, and its right end ~16 mm outside the detail circle.
-# The barrel is drafted (owner ruling D1, #2333), so the row names it the
-# way sheet 7's draft callout does, not as a cylinder.
+# The row names it the hub barrel (Codjiflo round 2 of 518e3d01e1); the
+# plumb barrel needs no station (#3891).
 HUB_BOSS_DIA_TEXT_XY = (0.205, 0.124)
 # The 28.0 rail pad, RibProfile's native width (a Top-plane sketch, so it
 # imports into this view from below), where its two faces are drawn: farm
@@ -795,15 +767,15 @@ RIB_WIDTH_LINE_XY = (0.350, 0.174)
 RIB_WIDTH_TEXT_XY = (0.3952, 0.212)
 HUB_GUSSET_T_TEXT_XY = (0.300, 0.212)
 HUB_GUSSET_T_OFFSET_XY = (0.390, 0.243)
-# The cast set-screw boss face, the model's own SetBossFace, .95 ±.03 from
-# the bore axis on the faced top's plane (owner rulings B2, B4 and D1,
-# #2333): the face leans in under it, the draft taken out, so from below its
-# top edge is the boss's outer line (x 251.7 at 2:1, the bore at 300.0).
-# The line runs through the boss at y 180, 6 mm over the bore axis, and the
-# text parks out left of the fence, in the free band between it and the
-# underside locator: the fence crosses y 200 at x 228.6 and the rows end
-# 4.4 mm short of it, 4.6 off the locator's rail (at x 212 "AT FACED TOP"
-# touched the fence, farm run 20261111T023438415Z).
+# The set-screw boss face, the model's own SetBossFace, .95 ±.04 from the
+# bore axis (owner ruling B4, #2333; #3891 Q47 A: cut on the east-rail
+# piece before welding, the bore after), plumb, so from below its edge is
+# the boss's outer line (x 251.7 at 2:1, the bore at 300.0).  The line runs
+# through the boss at y 180, 6 mm over the bore axis, and the text parks out
+# left of the fence, in the free band between it and the underside locator:
+# the fence crosses y 200 at x 228.6 and the 24 mm "BOSS FACE" row ends
+# 8.5 mm short of it (at x 212 a 32 mm row touched the fence, farm run
+# 20261111T023438415Z).
 SET_BOSS_FACE_LINE_XY = (0.276, 0.180)
 SET_BOSS_FACE_TEXT_XY = (0.208, 0.200)
 HUB_BOTTOM_KEEP = {
@@ -813,10 +785,10 @@ HUB_BOTTOM_KEEP = {
     "SetBossFace": SET_BOSS_FACE_LINE_XY,
 }
 HUB_BOTTOM_CALLOUTS = {
-    "HubDia": "HUB BARREL\nAT UNDERSIDE",
+    "HubDia": "HUB BARREL",
     "RibWidth": "FULL-HEIGHT\nPAD WIDTH",
     "GussetT": "2X GUSSET",
-    "SetBossFace": "AT FACED TOP",
+    "SetBossFace": "BOSS FACE",
 }
 # The junction lands are located end by end from the crossbar's +X face on
 # the front land (land width 73.0 = 25.0 + 2 x 24.0, both ends alike): the
@@ -1082,7 +1054,7 @@ POCKET_FROM_SOCKET_LINE_XY = (
     POCKET_LENGTH_TEXT_XY[0],
     HUB_BOTTOM_CENTER[1] + (FRONT_COLUMN_Z - BAR_POCKET_Z) / 2.0 * _HUB_BOTTOM_M_PER_MM,
 )
-# VIEW L's as-cast locations are the model's own, each with its ±.03 (owner
+# VIEW L's as-welded locations are the model's own, each with its ±.03 (owner
 # ruling B2, #2333).
 UNDERSIDE_KEEP = {
     "LandEndW": LAND_END_TEXT_XY,
@@ -1125,18 +1097,18 @@ SIDE_SECTION_CENTER = (0.2967, 0.106)
 SIDE_SECTION_SCALE = (1, 3)
 SIDE_SECTION_CAPTION_XY = (0.2967, 0.0815)
 # E-E's web width stands under the web like H-H's, its line 5.4 mm under
-# the underside it is taken on (the web is drafted: .51 is its width there,
-# and the keeper tap's wall is proved from that station), its three rows
+# the underside like H-H's (the keeper tap's wall is proved in the plumb .60
+# web, #3891 Q52 A), its rows
 # left of the rail on that line.  Over the flange, as it stood, its
 # extension lines read as a width at the flange (takeover audit of
 # #2480).  Parked right of the rail (0.327) the 37.5 mm "2X SIDE RAIL WEB"
 # row ran out over M-M and read as M-M's (local machinist review of farm
-# run 20261107T170344738Z's PDF, r1, 2 of 3 runs).  E-E cuts the side rail
-# only, so "2X WEB" says it; the 31.4 mm "AT UNDERSIDE" row ends 2.3 mm left
-# of the web's left extension line (x 294.5) and starts 9.4 mm right of the
-# front view's RAIL HEIGHT text (x 251.4).
-SIDE_WEB_TEXT_XY = (0.2765, 0.10286)
-SIDE_WEB_QUALIFIER = "2X WEB\nAT UNDERSIDE"
+# run 20261107T170344738Z's PDF, r1, 2 of 3 runs).  Two rows (the value
+# over "2X WEB WIDTH", the H-H web's own words, 31.9 mm wide) since the
+# plumb web needs no station (#3891), the text point half a row pitch
+# (2.78 mm) under where three rows stood so the dimension line stays.
+SIDE_WEB_TEXT_XY = (0.2760, 0.10008)
+SIDE_WEB_QUALIFIER = "2X WEB WIDTH"
 # Each section's web axis centreline runs this far (paper mm, times the
 # section's scale denominator in model mm) past the T's top and underside.
 SECTION_AXIS_OVERRUN_MM = 2.0
@@ -1203,7 +1175,7 @@ CROSSBAR_FLANGE_LINE_XY = _side_section_xy(
 CROSSBAR_FLANGE_TEXT_XY = (0.3936, 0.108)
 CROSSBAR_POCKET_DEPTH_LINE_XY = _side_section_xy(BAR_X0 - 8.0, (FLANGE_BOT_Y - HALF_H) / 2.0)
 CROSSBAR_POCKET_DEPTH_TEXT_XY = (0.3245, 0.1068)
-# E-E and M-M import their as-cast sizes off the stations the model stands
+# E-E and M-M import their as-welded sizes off the stations the model stands
 # them on (fr_top_frame_spec.SIDE_SECTION_Z): the side web, and the
 # crossbar's web and pocket depth.
 SIDE_SECTION_KEEP = {"SideWebT": SIDE_WEB_TEXT_XY}
@@ -1282,15 +1254,15 @@ SECTION_CUT_BASELINE_TEXT_GAP = (
 # the spot's rim to the view's top).  Its two rows land right, 4.8 over the
 # left barrel's top (107.2) and, estimated, 2.6 left of the width's wider
 # rows (test_hub_side_boss_width_and_spot_face_stand_clear_of_their_ink).
-# The width is the boss's on the underside, where its drafted side walls
-# start (they stand .10 wider on the faced top), so its last row says so:
-# three rows, the underline (y 123.7) 2.8 mm over where the two rows' stood.
+# The plumb boss's width holds top to bottom (#3891), so it says no station:
+# two rows, the underline 2.8 mm under where the former three rows put it,
+# where two rows stood before them.
 SET_BOSS_WIDTH_LINE_XY = (0.1465, 0.1150)
 SET_BOSS_WIDTH_TEXT_XY = (0.1465, 0.1320)
 SET_SPOT_DIA_TEXT_XY = (0.0958, 0.1177)
 
 # The first sheet contains only the frame and T-rail definition.  Every
-# width with an as-cast end is the model's own dimension, carrying its ±.03
+# width with an as-welded end is the model's own dimension, carrying its ±.03
 # (owner ruling B2, #2333), imported into the view that shows it true: the
 # side flange on the plan, the front/rear T in H-H, the side web in E-E, the
 # crossbar's web and pockets in M-M.
@@ -1300,29 +1272,26 @@ GEOMETRY_TOP_KEEP = {
         0.2435,
     ),
     "Depth": (0.046, 0.1335),
-    "SideFlangeWidth": (0.250, 0.12278),
+    "SideFlangeWidth": (0.250, 0.12),
 }
 # The front view carries the rail's web depth -- the web ring's own driving
 # extrude depth, the same finished top-to-underside thickness F-F prints as
 # HangerGrip, so it prints as a reference with no band of its own
-# (_reference_model_rail_height).  The draft angles print on sheet 7's
-# elevation (DATUM_FRONT_KEEP).
+# (_reference_model_rail_height).
 GEOMETRY_FRONT_KEEP = {
     "RingHeight": (0.238, 0.091),
 }
-# A flange rim's draft is taken out (owner ruling D1, #2333), so a flange
-# width holds at the faced top and says so, as a web width says the
-# underside: 8.1 mm of flange at 2° ±1° moves each rim up to 0.43 mm, the
-# width up to 0.85, against a ±.03 (0.76) band.  The third row lifts each
-# block half a row pitch (2.78 mm), which keeps its dimension line where it
-# stood.
+# The weldment's flange rims are plumb (#3891), so a flange width holds top
+# to bottom and says no station; its two rows stand half a row pitch
+# (2.78 mm) under where the former three stood, which keeps its
+# dimension line where it stood.
 GEOMETRY_CALLOUTS = {
     "Width": "RAIL FLANGE EXTENT",
     "Depth": "RAIL FLANGE EXTENT",
-    "SideFlangeWidth": "2X SIDE FLANGE\nAT FACED TOP",
+    "SideFlangeWidth": "2X SIDE FLANGE",
     "RingHeight": "RAIL HEIGHT",
 }
-# The web width's three rows stand right of H-H's rail on its line under
+# The web width's two rows stand right of H-H's rail on its line under
 # the web, 2.6 mm right of the flange thickness's lower arrow tail (x 372).
 # The web root radius is the fillet feature's own dimension, which
 # SolidWorks hangs on the feature's first edge and shows only in a view
@@ -1335,14 +1304,14 @@ GEOMETRY_CALLOUTS = {
 # extension line (350.1, 206.3) and 3.2 off the end of the web width's
 # arrow tail (347.9, 186.5).
 RAIL_SECTION_KEEP = {
-    "FrWebT": (0.383, 0.1948),
-    "FrFlangeWidth": (0.328, 0.23278),
+    "FrWebT": (0.383, 0.19203),
+    "FrFlangeWidth": (0.328, 0.23),
     "FlangeT": (0.372, 0.2117),
     "RootR": (0.3235, 0.1845),
 }
 RAIL_SECTION_CALLOUTS = {
-    "FrWebT": "2X WEB WIDTH\nAT UNDERSIDE",
-    "FrFlangeWidth": "2X FLANGE\nAT FACED TOP",
+    "FrWebT": "2X WEB WIDTH",
+    "FrFlangeWidth": "2X FLANGE",
     "FlangeT": "TYP TOP FLANGE",
     "RootR": "TYP WEB ROOT",
 }
@@ -1375,9 +1344,12 @@ SIDE_WEB_POSITION_FRAME_XY = (0.2608, 0.0923)
 # derive from the socket pattern -- so sheet 3 dimensions every hole from
 # the socket bore axes instead (``HOLE_STATIONS``, drawing-guidelines.md rule 10 (dimension from a real feature)).
 DETAIL_TOP_KEEP = {
-    # The boss diameter, as cast on the faced top's plane, under the socket
-    # block; its near-side leader climbs to the upper-left boss's rim.
-    "C0Dia": (0.035, 0.236),
+    # The boss diameter, as welded and plumb, under the socket block; its
+    # near-side leader climbs to the upper-left boss's rim.  Two rows (the
+    # value over "4X BOSS"; the former station row is gone), the text
+    # point half a row pitch (2.78 mm) under where three stood so the
+    # underline and its leader stay.
+    "C0Dia": (0.035, 0.23322),
     # Three rows (the value, the mating tube and the fit it holds, machinist
     # review r1), the widest 25 glyphs (2.58 mm each, farm run
     # 20261106T212431241Z: 64.5 mm).  It stands left of the plan over the
@@ -1387,21 +1359,18 @@ DETAIL_TOP_KEEP = {
     "B0Dia": (0.047, 0.2555),
 }
 # Sheet 3's tagged hole table: the four tube sockets, BASIC from the
-# casting's own datum frame (owner rulings B6 and D2, #2333).  Its origin is
-# the corner of the F and G planes -- the rear barrels' and the rear-west
-# barrel's datum-target tangents (build_fr_top_frame.CAST_DATUM_ORIGIN_XZ),
-# the plan's lower right -- so X counts left from it and Y up, and the
-# two position frames on the sockets (SOCKET_POSITION_*) hold the pattern to
-# E|F|G.  Both planes print as thin phantom lines (TABLE_TANGENT_*): F under
-# the two rear bosses, G up the rear-west boss.  The table's native origin
-# mark is reattached to a view point on that corner, its X arrow under the
-# corner and its Y arrow right of it (TABLE_ORIGIN_*_ARROW).  The hanger
-# holes are not in it: they stand on datum D by their own frame and take
-# their Z stations from the rear sockets (HANGER_Z_*).  The keeper taps
-# stay out too: MHA-CH-07 transfers them at assembly, so their callout
-# places them.  The table hangs in the band under the plan, over the
-# edge-break note, left of the title block.  The native SIZE column is
-# hidden: the plan's own callout gives the sockets' size once (rule 10).
+# virtual sharp of the rear-west boss's west and rear tangents (the plan's
+# lower right, TABLE_ORIGIN_XZ), so X counts left from it and Y up, and the
+# position frame on the sockets (SOCKET_POSITION_*) holds the pattern to
+# itself on A.  The table's native origin mark is reattached to a view point
+# on that corner, its X arrow under it and its Y arrow right of it
+# (TABLE_ORIGIN_*_ARROW).  The hanger holes are not
+# in it: they stand on datum D by their own frame and take their Z stations
+# from the rear sockets (HANGER_Z_*).  The keeper taps stay out too:
+# MHA-CH-07 transfers them at assembly, so their callout places them.  The
+# table hangs in the band under the plan, over the edge-break note, left of
+# the title block.  The native SIZE column is hidden: the plan's own callout
+# gives the sockets' size once (rule 10).
 HOLE_TABLE_ANCHOR = (0.0175, 0.0815)
 HOLE_TABLE_ROW_HEIGHT = 0.006
 HOLE_TABLE_TAG_WIDTH = 0.012
@@ -1431,22 +1400,30 @@ HOLE_TAG_OUTBOARD = (0.01225, 0.00525)
 _HOLE_TAG_HALF = (0.0025, 0.00175)
 _TITLE_BLOCK_LEFT = 0.216
 SOCKET_TABLE_MATES = "MHA-FR-03, MHA-FR-01"
-TABLE_ORIGIN_XZ = CAST_DATUM_ORIGIN_XZ
+# drawing-guidelines.md rule 10: the table's origin is a corner the shop
+# picks up with an edge finder, never a hole centre.  The weldment's
+# rear-west corner is the rear-west boss's barrel (item 1, plumb), so the
+# origin is the virtual sharp of its west and rear tangents, drawn as two
+# thin phantom traces from it; the socket pattern stands BASIC from there
+# under its ⌖Ø.010|A, and the bosses' ⌖Ø.06|A|B holds the barrel, and so
+# the corner, to the pattern.
+TABLE_ORIGIN_XZ = (COLUMN_X + BOSS_DIA / 2.0, REAR_COLUMN_Z + BOSS_DIA / 2.0)
 # The origin mark's arrows about the corner, (length, offset) in sheet m:
 # the X arrow runs left 16 mm on a line 7.3 mm under the corner, over the
-# table; the Y arrow up 6 mm on a line 5 mm right of it, its "Y" under the
+# table; the Y arrow up 6 mm on a line 4.5 mm right of it, its "Y" under the
 # keeper callout's leader, which crosses 16 mm over the corner there (at
-# 10 mm the leader ran through the letter, farm run 20261111T023438415Z).
+# 10 mm the leader ran through the letter, farm run 20261111T023438415Z),
+# and left of the keeper facing note's column.
 TABLE_ORIGIN_X_ARROW = (0.016, 0.0073)
-TABLE_ORIGIN_Y_ARROW = (0.006, 0.0050)
-# The F and G planes' traces, thin phantom (swLineStyles_e.swLinePHANTOM,
-# swLW_THIN): F from the corner to the rear-east boss's tangent point, G
-# from the corner past G1's tangent point on the rear-west boss, 5 mm short
-# of the keeper callout's leader (it crosses the trace's line 19 mm over the
-# corner).
+TABLE_ORIGIN_Y_ARROW = (0.006, 0.0045)
+# The two tangents' traces, thin phantom (swLineStyles_e.swLinePHANTOM,
+# swLW_THIN): the rear one from the corner to the rear-east boss's tangent
+# point, the west one from the corner up the rear-west boss past its
+# tangent point, 5 mm short of the keeper callout's leader (it crosses the
+# trace's line 19 mm over the corner).
 TABLE_TANGENT_LINE_STYLE = 2
 TABLE_TANGENT_LINE_WEIGHT = 0
-TABLE_G_LINE_FRONT_Z = REAR_COLUMN_Z - 7.0
+TABLE_WEST_LINE_FRONT_Z = REAR_COLUMN_Z - 7.0
 # (x, z, diameter, mate) in part mm.
 TABLE_HOLES: tuple[tuple[float, float, float, str], ...] = tuple(
     (x, z, BORE_DIA, SOCKET_TABLE_MATES)
@@ -1468,22 +1445,18 @@ HANGER_Z_TEXT_XY = {
     "front hanger z from lower sockets": (0.065, 0.172),
     "rear hanger z from lower sockets": (0.079, 0.120),
 }
-# The sockets' two position frames (owner rulings D2 and D6): Ø.06 to
-# E|F|G over Ø.010 to A, on a leader to the front-right socket's rim from
-# the free margin right of it, its 4X under it and datum B -- the pattern
-# the rail webs are held to (D3) -- hung under that.  They are two
-# single-segment frames, each with its own symbol: A is not one of the
-# upper tier's datums, so the pair is no Y14.5 composite, and
-# drawing-guidelines.md prints none.  A tag on a two-row frame block hangs
-# from the block's foot, 19.6 mm under its top with the 4X row, and takes
-# its y there: farm run 20261111T004615500Z printed "B" 25.84 mm under the
-# frame's top plus the offset set, 17.61 mm right of its left end.
-# SOCKET_DATUM_SYMBOL_OFFSET asks for the tag 10 mm under the block, where
-# that run's one correction lands it.
+# The sockets' position frame: ⌖Ø.010 to A (owner rulings D2 and D6), on a
+# leader to the front-right socket's rim from the free margin right of it,
+# its 4X under it and datum B -- the pattern the rail webs are held to
+# (D3) -- hung under that.  A tag on a frame hangs from the frame's foot and
+# takes its x and y there: farm run 20261111T004615500Z printed "B" 25.84 mm
+# under a two-row block's top plus the offset set; one row is 6.1 mm
+# shorter.  Farm run 20261202T213911849Z printed it 13.37 mm right of this
+# single-datum frame's left end (the E|F|G frame's was 17.61).
 SOCKET_POSITION_FRAME_XY = (0.322, 0.2235)
 SOCKET_POSITION_QUANTITY = "4X"
 SOCKET_DATUM = "B"
-SOCKET_DATUM_SYMBOL_OFFSET = (0.01934, -0.03656)
+SOCKET_DATUM_SYMBOL_OFFSET = (0.01510, -0.03046)
 # The 4X Ø1.77 bosses' position to the socket pattern (Main's delegated
 # ruling 2026-11-11, #2333): ⌖Ø.06|A|B, the offset the wall and keeper-foot
 # stacks charge between a barrel and its socket.  The frame stands under
@@ -1498,84 +1471,82 @@ _INSERT_COLUMN_AFTER = 3  # swTableItemInsertPosition_After
 _NO_LEADER = 0  # swLeaderStyle_e.swNO_LEADER
 _TABLE_SIZE_CAN_CHANGE = 0  # swTableRowColChange_TableSizeCanChange
 
-# Sheet 7 (CAST-DATUMS), owner rulings B6 and D2 (#2333): the casting's own
-# datum frame, the first set-up every faced seat is cut from.  The underside
-# (rear up) carries four of the six native datum-target points, the F and G
-# planes' traces to the corner sheet 3's table counts from, datum D on the
-# crossbar's width and D's station from G; the rear elevation over it
-# carries F1, F2 and the barrel targets' height.
-# The pair and everything hung on it stand 36 mm right of where they first
-# stood (view centres x 150): the group, callouts and all, ran x 44 to 315
-# of the border's 12 to 420, bunched left of an empty field (machinist
-# review, farm runs 20261111T233555541Z to 20261112T034811190Z, rule 15).
-# Now x 80 to 351, centred; nothing of it stands under y 70, so the title
-# block (top y 64.7) is not met.
-CAST_DATUM_FRAME = ("E", "F", "G")
-DATUM_BOTTOM_CENTER = (0.186, 0.140)
-DATUM_FRONT_CENTER = (0.186, 0.222)
+# Sheet 7 (WELDMENT), owner ruling Q23 (#3891): one drawing for the
+# weldment, the bar pieces as items, AWS A2.4 symbols and a general weld
+# note.  The underside (rear up) carries datum D on the crossbar's width,
+# D's station from the west socket axes, the item balloons and the crossbar
+# joints' symbol; the rear elevation over it carries the rail-end joints'
+# symbol.  The item table and the weld note stand right of the views.
+# The pair stands as the former datum sheet placed it (view centres
+# x 186), clear of the title block (top y 64.7).
+DATUM_BOTTOM_CENTER = (0.150, 0.140)
+DATUM_FRONT_CENTER = (0.150, 0.222)
 # No dimension's rows stand inside the part's outline (machinist review of
-# fad41f8525: the width's and the gusset run's stood in the west window with
-# half the sheet empty, rule 14).  The width stands across the bar OVER the
-# view: its extension lines climb from the bar's sides past the rear rail
-# to a line 9.7 mm over the rear bosses (y 184.8), D's tag left of it on the
-# line's extension.  The gusset run stands UNDER the view, 8.2 mm under the
-# front bosses (y 95.2), and D's station under that, from the G trace (x
-# 258.7) to the bar's median (x 181.0), 5 mm over the title block.
+# fad41f8525: rule 14).  The width stands across the bar OVER the view: its
+# extension lines climb from the bar's sides past the rear rail to a line
+# 9.7 mm over the rear bosses, D's tag left of it on the line's extension.
+# The gusset run stands UNDER the view, 8.2 mm under the front bosses, and
+# D's station under that, from the west socket axes' line to the bar's
+# median, 5 mm over the title block.  All 36 mm left of the former datum
+# sheet's, with the views.
 DATUM_BOTTOM_KEEP = {
-    "BarWidth": (0.181, 0.1945),
-    "GussetRunE": (0.1882, 0.087),
-    "DStation": (0.220, 0.0738),
+    "BarWidth": (0.145, 0.1945),
+    "GussetRunE": (0.1522, 0.087),
+    "DStation": (0.184, 0.0738),
 }
 # The width's callout row goes above its value, so the leader from the
 # line's right end to the value passes under it.  It stays one row: farm
 # run 20261111T074741252Z printed nothing of a two-row callout above the
-# value (layout audit text-unmatched 'CROSSBAR\nAT UNDERSIDE'; the sheet
-# showed .99 ±.03 alone).
-DATUM_BOTTOM_CALLOUTS_ABOVE = {"BarWidth": "CROSSBAR AT UNDERSIDE"}
+# value.
+DATUM_BOTTOM_CALLOUTS_ABOVE = {"BarWidth": "CROSSBAR"}
 DATUM_BOTTOM_CALLOUTS = {"GussetRunE": "4X 45° GUSSET"}
-# The width's two rows stand right of its line, the value's underline (y
-# 194.9) on the line's own height.  The callout's 57.0 mm row (x 185.6 to
-# 242.6, y 200.5 to 204.0) ends 2.3 mm off F1's symbol (centre 251.9,
-# 199.4, radius 7.0) and 12.5 under the elevation's rail (y 216.5).  The
-# gusset run's two rows stand right of its line, their underline (y 78.6)
-# 3.1 mm over the station's value.
 DATUM_BOTTOM_TEXT_OFFSETS = {
-    "BarWidth": (0.2141, 0.20046),
-    "GussetRunE": (0.216, 0.0842),
+    "BarWidth": (0.1781, 0.20046),
+    "GussetRunE": (0.180, 0.0842),
 }
-# Each target symbol's centre from its point, sheet m: on the underside E1
-# in the west window, G1 and E2 beside the view, E3 under its front-east
-# corner; F1 and F2 on the rear elevation, straight under their points, in
-# the band over the underside (which ends at y 184.8).
-DATUM_TARGET_SYMBOL_OFFSETS = {
-    "E1": (-0.0257, -0.0120),
-    "E2": (-0.0240, -0.0073),
-    "E3": (-0.0223, -0.0133),
-    "F1": (0.0, -0.0160),
-    "F2": (0.0, -0.0160),
-    "G1": (0.0273, -0.0023),
-}
-# F1 and F2 stand on the rear barrels' rear generators, which the rear
-# elevation sees face-on.  From below a 2° barrel is a 0.5 mm sliver, where
-# F2's point did not take: SolidWorks attached its leader to the face
-# instead (farm run 20261111T015941119Z).
-DATUM_TARGETS_ON_ELEVATION = frozenset({"F1", "F2"})
-# One BASIC radius places the three boss-bottom targets, each on its own
-# socket's centre line, and one BASIC height the three barrel targets.
-DATUM_TARGET_COUNT = "3X"
-DATUM_E_RADIUS_LINE_XY = (0.107, 0.100)
-DATUM_E_RADIUS_TEXT_XY = (0.084, 0.106)
-# The height's phantom line across the rear-west boss in the elevation,
-# this far (model mm) either side of its socket axis.
-DATUM_HEIGHT_LINE_REACH = (30.0, 32.0)
-DATUM_HEIGHT_LINE_XY = (0.266, 0.2143)
-DATUM_HEIGHT_TEXT_XY = (0.286, 0.226)
+# The west socket axes' line, thin phantom (swLineStyles_e.swLinePHANTOM,
+# swLW_THIN), from the rear-west axis to the front-west one, which D's
+# station dimension stands from.
+SOCKET_LINE_STYLE = 2
+SOCKET_LINE_WEIGHT = 0
+# The crossbar's J2 seams in their rail lands, thin continuous
+# (swLineCONTINUOUS, swLW_THIN): a joint line the weld arrows land on, as
+# MHA-FR-01's seams (drawn phantom, a seam reads as a hidden line).
+WELD_SEAM_LINE_STYLE = 0
+WELD_SEAM_LINE_WEIGHT = 0
+# The item balloons (the ITEMS table's numbers): each tip on its piece's
+# underside (model mm), each balloon in a margin beside the view, its leader
+# clear of the bosses (1:3 view centred at x 150, y 140; the rear-west boss
+# at sheet (215.9, 177.3), 7.5 mm in radius).
+WELDMENT_BALLOONS: tuple[tuple[str, tuple[float, float, float], tuple[float, float]], ...] = (
+    ("1", (COLUMN_X + 12.0, BOSS_BOTTOM_Y, FRONT_COLUMN_Z - 12.0), (0.238, 0.100)),
+    ("2", (120.0, -HALF_H, REAR_COLUMN_Z), (0.232, 0.198)),
+    ("3", (COLUMN_X, -HALF_H, -30.0), (0.238, 0.130)),
+    ("4", (HANGER_X, -HALF_H, 40.0), (0.062, 0.172)),
+    ("5", (-COLUMN_X, -HALF_H, -40.0), (0.062, 0.127)),
+)
+_SW_BALLOON_CIRCULAR = 1  # swBalloonStyle_e.swBS_Circular
+_SW_BALLOON_FIT_2_CHARS = 2  # swBalloonFit_e
+# Each joint symbol's leader end (sheet m); its reference line runs
+# _drawing_weld.REFERENCE_LENGTH left of it to the tail.  J2 below the
+# underside's east (left) end, its arrow running up and right to the front
+# seam's east gusset foot (about 139, 108 mm), left of the gusset dimensions'
+# extension lines (145 mm and right): from above the view it crossed the
+# crossbar's .99 dimension line or datum D's tag (farm runs
+# 20261202T220956944Z, 20261204T214208304Z, 20261204T220709352Z).  J1 over
+# the elevation's west end, its tail text left of it: to the right it ran
+# into the item table (farm run 20261204T220709352Z).
+WELD_J2_SYMBOL_XY = (0.120, 0.078)
+WELD_J1_SYMBOL_XY = (0.215, 0.250)
+# The item table and the weld note under it, right of the views.
+WELDMENT_TABLE_TOP_LEFT = (0.255, 0.262)
+WELD_NOTE_XY = (0.255, 0.208)
 
 
 def _datum_elevation_xy(x: float, y: float) -> tuple[float, float]:
     """Sheet point (m) of model ``(x, y)`` mm on sheet 7's elevation.
 
-    The view's outline centres on the casting's own extremes: the set-screw
+    The view's outline centres on the weldment's own extremes: the set-screw
     boss face to the west barrels, the hub boss's bottom to the boss tops.
     """
     scale = GEOMETRY_VIEW_SCALE / 1000.0
@@ -1583,58 +1554,6 @@ def _datum_elevation_xy(x: float, y: float) -> tuple[float, float]:
         DATUM_FRONT_CENTER[0] + (x - (PLAN_HALF_X + SET_BOSS_FACE_X) / 2.0) * scale,
         DATUM_FRONT_CENTER[1] + (y - (BOSS_ABOVE - HUB_BOSS_DROP) / 2.0) * scale,
     )
-
-
-# Owner ruling D4 (#2333): the faces B1 adds draft to print 2° +1°/-0, the
-# faces B1 and D1 take it out of 2° ±1°, each band its model dimension's
-# own.  One angle prints per band, on this elevation's west end, where
-# SolidWorks stands both wedges on the Top plane's trace (y 222.6): the web
-# ring's on the web's outer face, opening outward, and the upper barrels'
-# on the barrel's crest 5.3 mm of paper west of it, closing inward.  A 2°
-# wedge is 0.4 mm of arc, so each arc stands its own rise over its vertex
-# -- the web's 12 mm, 4 over the boss top, the barrel's 18 -- (model x of
-# the vertex, lean, rise in sheet m), and each value parks off its arc on a
-# leader with the faces it governs: the added draft's rows left over the
-# view, the taken-out draft's right of it, 7 mm inside the border (y 266.7).
-#
-# The added draft's band is the tighter one (the title block's angle row is
-# ±1°), so its callout states the wall its 2° minimum holds, in rule 3's
-# form, the wall accepted under the package's target (fr_top_frame_callouts;
-# delegated ruling 2026-11-24 (Main), precedent: owner ruling 2026-11-01
-# (thin walls accepted as minor); no owner number changed, #2144 (rulings.md
-# D15)): the MHA-CH-07 keeper's tap drill in the rail web
-# keeps .0767 in at 2° and .0596 at 1°
-# (machinist review of 518e3d01e1: a tight band whose function prints
-# nowhere is a rule 4 blocker; of 7dfc6b6c5f: a reason in any other form is
-# narration, and a callout carries two lines of words at most, rule 7).  The
-# faces therefore share one row, 149.3 mm of glyphs by farm run
-# 20261111T043554104Z's two (79.5 + 68.5 and a space), its right end 7.6 mm
-# short of the wedge. The set-screw boss is named in full, as sheet 5 names
-# it (machinist review, farm run 20261129T174037813Z: "SET-BOSS" was a
-# coined label): each row grows about 15 mm, so each block moves 8 mm away
-# from its wedge to keep its end where it stood.
-DATUM_DRAFT_WEDGES = {
-    "WebRingDraft": (WEB_OUT_X, 1.0, 0.012),
-    "BossesUpperDraft": (PLAN_HALF_X, -1.0, 0.018),
-}
-DATUM_FRONT_KEEP = {
-    name: (
-        round(_datum_elevation_xy(x, 0.0)[0] + lean * rise * DRAFT_T / 2.0, 5),
-        round(_datum_elevation_xy(x, 0.0)[1] + rise, 5),
-    )
-    for name, (x, lean, rise) in DATUM_DRAFT_WEDGES.items()
-}
-DATUM_FRONT_CALLOUTS = {
-    "WebRingDraft": (
-        "DRAFT, WEBS, CROSSBAR, POCKETS, GUSSETS, PADS, SET-SCREW BOSS SIDES\n"
-        + ADDED_DRAFT_WALL_CALLOUT
-    ),
-    "BossesUpperDraft": "DRAFT, FLANGE RIMS, SET-SCREW BOSS FACE,\n4X BOSS AND HUB BARRELS",
-}
-DATUM_FRONT_TEXT_OFFSETS = {
-    "WebRingDraft": (0.164, 0.2506),
-    "BossesUpperDraft": (0.3171, 0.2533),
-}
 
 
 def bind_hole_table_rows(
@@ -1686,7 +1605,8 @@ def leading_zero_locations(rows: tuple[tuple[str, ...], ...]) -> list[str]:
 
 def negative_locations(rows: tuple[tuple[str, ...], ...]) -> list[str]:
     """The data rows' LOC cells (columns 1, 2) that print negative: from the
-    F|G corner every socket reads a positive distance along each arrow."""
+    rear-west corner every socket reads a positive distance along each
+    arrow."""
     return [cell for row in rows for cell in row[1:3] if cell.startswith("-")]
 
 
@@ -1711,9 +1631,15 @@ def hole_tag_position(x: float, z: float) -> tuple[float, float]:
 # left of the rail, its line ran through the Ø17.00 leader (run
 # 20261027T190435153Z, rule 14).
 HUB_TOP_KEEP = {"GnDia": (0.040, 0.185)}
+# The tap axis's .72 below the faced top, the model's SetSpotFromTop (#3891
+# Q47 A, ±.04): its line where the sheet-measured .72 stood, beside the
+# boss face, the text out right.
+SET_SPOT_FROM_TOP_LINE_XY = (0.230, 0.1125)
+SET_SPOT_FROM_TOP_TEXT_XY = (0.252, 0.1125)
 HUB_LEFT_KEEP = {
     "SetBossWidth": SET_BOSS_WIDTH_LINE_XY,
     "SetSpotDia": SET_SPOT_DIA_TEXT_XY,
+    "SetSpotFromTop": SET_SPOT_FROM_TOP_LINE_XY,
     "GussetSpan": HUB_GUSSET_SPAN_TEXT_XY,
     "HubBossDrop": HUB_BOSS_DROP_TEXT_XY,
 }
@@ -1721,17 +1647,16 @@ HUB_LEFT_KEEP = {
 # (implied symmetry), and the boss runs up to the faced top (owner ruling
 # B4, #2333), its side walls widening from the underside.
 HUB_LEFT_CALLOUTS = {
-    "SetBossWidth": "SET-SCREW BOSS\nAT UNDERSIDE",
+    "SetBossWidth": "SET-SCREW BOSS",
     "SetSpotDia": "",
+    "SetSpotFromTop": "",
     "GussetSpan": "GUSSET SPAN",
     "HubBossDrop": "",
 }
 # The spot face reads in the Y14.5 form, its depth a reference off the
-# cast boss face on the tap's axis -- .95 on the faced top (sheet 6's
-# DETAIL J), leaning in under it with the draft taken out (owner ruling D1,
-# #2333) -- the spot's own .83 from the bore axis the control
-# (drawing-guidelines.md rule 26).
-SET_SPOT_DEPTH_TEXT = f"({render_number(round((HUB_SET_BOSS_FROM_AXIS - SCREW_AXIS_BELOW_RAIL_TOP * DRAFT_T - HUB_SET_SPOT_FROM_AXIS) / IN, HUB_SET_SPOT_PLACES), UNIT, HUB_SET_SPOT_PLACES)})"
+# boss face on the tap's axis -- .95 (sheet 6's DETAIL J) -- the spot's own
+# .83 from the bore axis the control (drawing-guidelines.md rule 26).
+SET_SPOT_DEPTH_TEXT = f"({render_number(round((HUB_SET_BOSS_FROM_AXIS - HUB_SET_SPOT_FROM_AXIS) / IN, HUB_SET_SPOT_PLACES), UNIT, HUB_SET_SPOT_PLACES)})"
 # The bore sits on the left sockets' drawn centreline (rule 26: holes in
 # line share a drawn centreline); its size callout names the drill whose
 # exact decimal the native Ø prints (owner decision 2026-11-19, #3124 item
@@ -1757,9 +1682,9 @@ DETAIL_SECTION_KEEP = {
     # The full parent-scoped cap number left only 0.21 mm stroke-to-stroke
     # at x386 in the native PDF; move left without shortening the mate.
     "CapRecessDepth": (0.382, 0.158),
-    # The cast boss bottom from the faced top (owner rulings B2 and B3,
-    # #2333): the model's own lower-barrel depth, in the empty band left of
-    # the section.
+    # The boss bottom from the faced top (owner rulings B2 and B3, #2333):
+    # the model's own lower-barrel depth, in the empty band left of the
+    # section.
     "BossBelowTop": (0.196, 0.135),
 }
 # The socket is a matched fit to its own tube, so the callout states the
@@ -1768,15 +1693,15 @@ DETAIL_SECTION_KEEP = {
 # The diametral clearance itself is the owner's (frame_column_stations:
 # the .6 mm ceiling is "never printed").
 DETAIL_CALLOUTS = {
-    "C0Dia": "4X BOSS\nAT FACED TOP",
+    "C0Dia": "4X BOSS",
     "B0Dia": "4X SOCKET: MHA-FR-03\nTUBE SLIDES IN, NO ROCK",
 }
 # The cross-screw counterbore reads in the Y14.5 form (drawing-guidelines.md
 # rule 26): its floor's .62 from the socket axis is the control (the
 # far-wall engagement proof above charges it), so the depth from the
-# drafted barrel's crest on the tap axis prints as a reference, at the two
-# places an as-cast surface is worth.
-COUNTERBORE_DEPTH_TEXT = f"({render_number(round((BOSS_DIA / 2.0 - (HALF_H - SCREW_AXIS_Y) * DRAFT_T - (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z)) / IN, 2), UNIT, 2)})"
+# barrel's crest on the tap axis prints as a reference, at the two places
+# an as-welded surface is worth.
+COUNTERBORE_DEPTH_TEXT = f"({render_number(round((BOSS_DIA / 2.0 - (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z)) / IN, 2), UNIT, 2)})"
 # The floor corner's limit rides under the counterbore it lets the
 # MHA-FR-VN-53 head seat flat in (owner audit 2026-11-29, inside-corner seats).
 FRONT_CALLOUTS = {"CB1Dia": COUNTERBORE_FLOOR_CORNER_CALLOUT}
@@ -2755,7 +2680,7 @@ def _hide_cosmetic_threads(adapter: Any, view: Any, *, label: str) -> int:
     return hidden
 
 
-def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
+def _hub_boss_section(adapter: Any, parent_view: Any) -> tuple[Any, list[Any]]:
     """A removed section through the hub rail at the bore/set-tap axis.
 
     The cutting line runs from outside the set-screw boss to just past the
@@ -2765,6 +2690,9 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
     H-H/E-E.  (History: a full-width cut then ``Crop2`` to the hub, whose
     leftover construction midlines had to be hunted down and whose position
     had to be re-derived from the cropped outline.)
+    It returns the view and its imported .83, which the build's
+    part-authored precision proof reads (farm run
+    20261207T052502677Z: left out, the proof failed on SetSpotFaceStart).
     """
     _pin_sheet_scale(adapter)
     line = [
@@ -2805,7 +2733,7 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
     _pin_section_profile(
         adapter, view, (-COLUMN_X, 0.0, GOOSENECK_Z), HUB_SECTION_PROFILE_X, label="K-K",
     )
-    axes = _add_view_centerlines(
+    _add_view_centerlines(
         adapter, view,
         (
             ((GOOSENECK_X, -HALF_H-HUB_BOSS_DROP-2.0, GOOSENECK_Z),
@@ -2818,7 +2746,9 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
     # wall each appear in it as two lines the tap interrupts -- picked as
     # faces, the upper by ``near``, since their Y extents depend on the spot.
     # The thread length and the .83 stand over the rail top, so they take the
-    # upper lines.  The cast boss face's .95 is DETAIL J's (HUB_BOTTOM_KEEP).
+    # upper lines.  The .83 is the model's SetSpotFaceStart, the spot cut's
+    # start .83 out from its sketch plane through the bore axis, with its
+    # ±.04 (#3891 Q47 A); the boss face's .95 is DETAIL J's (HUB_BOTTOM_KEEP).
     section_edges = scan_view_edges(view, label="K-K set-screw boss section")
     upper = (1, HALF_H/2.0, HALF_H/2.0)
     spot_edge, spot_point = _cut_face_edge(
@@ -2830,7 +2760,7 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
         near=upper, label="gooseneck bore wall at the set tap",
     )
     # The thread runs from the spot face to the bore wall: a reference, the
-    # 21.0 less the bore's radius.
+    # .83 less the bore's radius.
     _checked_dimension(
         adapter, view,
         p0=spot_point, p1=bore_point,
@@ -2840,20 +2770,21 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
         entities=(spot_edge, bore_edge),
         suffix="THREAD LENGTH", offset_text=HUB_SET_THREAD_OFFSET_XY,
     )
-    _checked_dimension(
+    spot_from_axis = curate_view_dimensions(
         adapter, view,
-        p0=(GOOSENECK_X, HALF_H+2.0, GOOSENECK_Z), p1=spot_point,
-        text_xy=HUB_SET_SPOT_LINE_XY, label="set-screw spot face from bore axis",
-        expected_mm=HUB_SET_SPOT_FROM_AXIS, orientation="horizontal",
-        entity_types=("SKETCHSEGMENT", "EDGE"), entities=(axes[0], spot_edge),
-        offset_text=HUB_SET_SPOT_OFFSET_XY,
+        keep={"SetSpotFaceStart": HUB_SET_SPOT_LINE_XY},
+        view_label="K-K set-screw boss section",
+        dimensions_by_feature=DRAWING_DIMENSIONS,
     )
+    if [dimension_name(adapter, item) for item in spot_from_axis] != ["SetSpotFaceStart"]:
+        raise RuntimeError("K-K did not import the model's spot face from the bore axis")
+    offset_dimension_text(adapter, spot_from_axis, {"SetSpotFaceStart": HUB_SET_SPOT_OFFSET_XY})
     _hide_cosmetic_threads(adapter, view, label="K-K set-screw boss section")
     _assert_section_display(
         adapter, view, label="K-K set-screw boss section", cut_surface_only=True,
         removed=True,
     )
-    return view
+    return view, spot_from_axis
 
 
 def _hanger_section(adapter: Any, parent_view: Any) -> tuple[Any, list[Any]]:
@@ -3495,9 +3426,8 @@ def _gusset_ramp_angle(adapter: Any, view: Any, view_edges: ViewEdges) -> None:
     ramp_points = (
         # the rail underside's broken edge, as in the boss-drop pick
         (-WEB_OUT_X+EDGE_CHAMFER, -HALF_H, GOOSENECK_Z+HUB_GUSSET_HALF_OUT+HUB_BOSS_DROP),
-        # mid-ramp on the plate's -X face, which the added draft stands out
-        # from its nominal at the boss bottom
-        (GOOSENECK_X-HUB_GUSSET_T/2-HUB_BOSS_DROP/2*DRAFT_T, -HALF_H-HUB_BOSS_DROP/2,
+        # mid-ramp on the plate's -X face
+        (GOOSENECK_X-HUB_GUSSET_T/2, -HALF_H-HUB_BOSS_DROP/2,
          GOOSENECK_Z+(HUB_GUSSET_HALF_IN+HUB_GUSSET_HALF_OUT)/2),
     )
     edges = _exact_linear_entities(view_edges, ramp_points, label="hub gusset ramp angle")
@@ -3717,11 +3647,10 @@ def _face_line(edges: ViewEdges, *, axis: int, across: int, at: float, face: str
 def _hole_table_axes(edges: ViewEdges) -> tuple[Any, Any]:
     """The plan's two axis edges: the faced top's longest visible straight
     edge along the rear rail (X-running, at z OUTER_RIM_TOP_Z) and along the
-    west rail (Z-running, at x OUTER_RIM_TOP_X), parallel to the F and G
-    planes that make TABLE_ORIGIN_XZ.
+    west rail (Z-running, at x OUTER_RIM_TOP_X).
 
     They give the native table its axis directions only; its origin is the
-    theoretical point on the F|G corner.
+    theoretical point on the rear-west boss's tangents' corner.
     """
     return (
         _face_line(
@@ -3731,35 +3660,6 @@ def _hole_table_axes(edges: ViewEdges) -> tuple[Any, Any]:
             edges, axis=2, across=0, at=OUTER_RIM_TOP_X, face="west rail's faced-top edge",
         ),
     )
-
-
-def _draw_datum_traces(adapter: Any, view: Any) -> dict[str, SketchedLine]:
-    """The F and G planes' traces on the plan, thin phantom, from their
-    corner TABLE_ORIGIN_XZ: F under the two rear bosses to the rear-east
-    one's tangent point, G up the rear-west boss to TABLE_G_LINE_FRONT_Z."""
-    x0, z0 = TABLE_ORIGIN_XZ
-    corner, f_end, g_end = (
-        model_point_in_view(
-            adapter, view, (x / 1000.0, HALF_H / 1000.0, z / 1000.0), label=label,
-        )
-        for x, z, label in (
-            (x0, z0, "hole-table F|G corner"),
-            (-COLUMN_X, z0, "rear-east boss F tangent point"),
-            (x0, TABLE_G_LINE_FRONT_Z, "G trace front end"),
-        )
-    )
-    font = {"style": TABLE_TANGENT_LINE_STYLE, "width": TABLE_TANGENT_LINE_WEIGHT}
-    lines = sketch_lines(
-        adapter, view,
-        {
-            "F plane": (tuple(corner[:2]), tuple(f_end[:2])),
-            "G plane": (tuple(corner[:2]), tuple(g_end[:2])),
-        },
-        label="hole-table datum trace", **font,
-    )
-    rebuild_drawing(adapter, label="hole-table datum traces")
-    require_placed(adapter, lines, label="hole-table datum trace", stage="drawn", **font)
-    return lines
 
 
 def _set_table_origin_arrows(adapter: Any, table: Any, corner_xy: tuple[float, float]) -> None:
@@ -3802,20 +3702,20 @@ def _set_table_origin_arrows(adapter: Any, table: Any, corner_xy: tuple[float, f
 
 def _socket_hole_table(adapter: Any, view: Any, edges: ViewEdges) -> Any:
     """Sheet 3's TAG/X LOC/Y LOC/MATE table for TABLE_HOLES, BASIC from the
-    F|G corner, SIZE hidden."""
+    rear-west boss's tangents' corner, SIZE hidden."""
     corner_xy = model_point_in_view(
         adapter, view,
         (TABLE_ORIGIN_XZ[0] / 1000.0, HALF_H / 1000.0, TABLE_ORIGIN_XZ[1] / 1000.0),
         label="hole-table origin",
     )
     # The view sketch's origin is the view's own, not the model's: the
-    # set-screw boss stands the casting's envelope off the socket pattern's
-    # centre, so the corner goes through the sketch's transform.
+    # set-screw boss stands the weldment's envelope off the socket pattern's
+    # centre, so the origin goes through the sketch's transform.
     (corner_sketch,) = sheet_to_sketch(adapter, view, [tuple(corner_xy[:2])])
     origin = create_view_theoretical_datum(
         adapter, view,
         point_xy=(corner_sketch[0], corner_sketch[1]),
-        label="F|G corner table origin",
+        label="rear-west boss tangents table origin",
     )
     hole_entities = []
     hole_points = []
@@ -3908,6 +3808,35 @@ def _socket_hole_table(adapter: Any, view: Any, edges: ViewEdges) -> Any:
         raise RuntimeError(f"holes/sockets table reaches the edge-break note: {height:.4f} m tall")
     _place_hole_tags(adapter, view, {rows[row][0]: hole for row, hole in bound.items()})
     return table
+
+
+def _draw_table_corner_traces(adapter: Any, view: Any) -> None:
+    """The rear-west boss's two tangents' traces on the plan, thin phantom,
+    from their corner TABLE_ORIGIN_XZ: the rear one under the two rear
+    bosses to the rear-east one's tangent point, the west one up the
+    rear-west boss to TABLE_WEST_LINE_FRONT_Z."""
+    x0, z0 = TABLE_ORIGIN_XZ
+    corner, rear_end, west_end = (
+        model_point_in_view(
+            adapter, view, (x / 1000.0, HALF_H / 1000.0, z / 1000.0), label=label,
+        )
+        for x, z, label in (
+            (x0, z0, "hole-table corner"),
+            (-COLUMN_X, z0, "rear-east boss rear tangent point"),
+            (x0, TABLE_WEST_LINE_FRONT_Z, "west tangent trace front end"),
+        )
+    )
+    font = {"style": TABLE_TANGENT_LINE_STYLE, "width": TABLE_TANGENT_LINE_WEIGHT}
+    lines = sketch_lines(
+        adapter, view,
+        {
+            "rear tangent": (tuple(corner[:2]), tuple(rear_end[:2])),
+            "west tangent": (tuple(corner[:2]), tuple(west_end[:2])),
+        },
+        label="hole-table corner trace", **font,
+    )
+    rebuild_drawing(adapter, label="hole-table corner traces")
+    require_placed(adapter, lines, label="hole-table corner trace", stage="drawn", **font)
 
 
 def _place_hole_tags(adapter: Any, view: Any, tags: dict[str, int]) -> None:
@@ -4017,29 +3946,6 @@ def _set_precise_curve_quality(adapter: Any) -> None:
     )
 
 
-@dataclass(frozen=True)
-class _BarrelFace:
-    """One corner boss's drafted lower barrel: the DRAFT_DEG cone whose box
-    holds a point on the boss's axis (``_gtol_face.FaceSpec``)."""
-
-    x: float
-    y: float
-    z: float
-    tolerance_mm: float = 0.05
-    surface_identity = SURFACE_CONE
-
-    def matches(self, geometry: Any) -> bool:
-        if geometry.identity != SURFACE_CONE or len(geometry.box) != 6:
-            return False
-        if abs(math.degrees(geometry.parameters[7]) - DRAFT_DEG) > 0.01:
-            return False
-        box = [value * 1000.0 for value in geometry.box]
-        return (
-            box[0] < self.x < box[3]
-            and box[1] < self.y < box[4]
-            and box[2] < self.z < box[5]
-        )
-
 
 def _named_dimension(adapter: Any, annotations: list[Any], name: str) -> Any:
     """The one imported annotation named ``name``."""
@@ -4089,23 +3995,25 @@ def _web_position_frame(
 
 def _boss_position_frame(adapter: Any, view: Any, edges: ViewEdges) -> None:
     """The 4X corner bosses' ⌖Ø.06|A|B (BOSS_POSITION_FRAME_XY) on the
-    front-left barrel's rim on the faced top."""
+    front-left barrel's outline seen from above."""
     label = "corner boss position"
     angle = math.radians(BOSS_POSITION_LANDING_DEG)
     radius = BOSS_DIA / 2.0
+    # A plumb barrel's outline from above is the foot of its top chamfer;
+    # its arcs at the faced top's plane lie under it, hidden (farm run
+    # 20261202T215840511Z found none there).
+    outline_y = HALF_H + BOSS_ABOVE - EDGE_CHAMFER
     # The plan reads +X right and the front (-Z) up.
     point = (
         (-COLUMN_X + radius * math.cos(angle)) / 1000.0,
-        HALF_H / 1000.0,
+        outline_y / 1000.0,
         (FRONT_COLUMN_Z - radius * math.sin(angle)) / 1000.0,
     )
-    # The rim is cut into arcs where the rails' flanges meet the barrel: the
-    # frame takes the one the landing lies on.
     rims = [
         item.edge
         for item in edges.circles
         if abs(item.circle[0] + COLUMN_X) < 1e-4
-        and abs(item.circle[1] - HALF_H) < 1e-4
+        and abs(item.circle[1] - outline_y) < 1e-4
         and abs(item.circle[2] - FRONT_COLUMN_Z) < 1e-4
         and abs(item.circle[6] - radius) < 1e-4
         and abs(abs(item.circle[4]) - 1.0) < 1e-6
@@ -4114,7 +4022,7 @@ def _boss_position_frame(adapter: Any, view: Any, edges: ViewEdges) -> None:
     ]
     if len(rims) != 1:
         raise RuntimeError(
-            f"{label}: {len(rims)} faced-top barrel rims pass through {point}"
+            f"{label}: {len(rims)} barrel outlines pass through {point}"
         )
     landing = model_point_in_view(adapter, view, point, label=label)
     add_feature_control_frame(
@@ -4133,7 +4041,7 @@ def _boss_position_frame(adapter: Any, view: Any, edges: ViewEdges) -> None:
 
 
 def _socket_position_frame(adapter: Any, view: Any, edges: ViewEdges) -> None:
-    """The sockets' two stacked position frames and datum B on them
+    """The sockets' position frame and datum B on it
     (SOCKET_POSITION_FRAME_XY)."""
     landing = model_point_in_view(
         adapter, view,
@@ -4152,15 +4060,10 @@ def _socket_position_frame(adapter: Any, view: Any, edges: ViewEdges) -> None:
         leader_attach_xy=(float(landing[0]), float(landing[1])),
         frame_xy=SOCKET_POSITION_FRAME_XY,
         characteristic="position",
-        tolerance=GEOMETRIC_TOLERANCES_IN["tube socket pattern location"],
-        datums=CAST_DATUM_FRAME,
+        tolerance=GEOMETRIC_TOLERANCES_IN["tube socket pattern position"],
+        datums=("A",),
         diameter=True,
         quantity=SOCKET_POSITION_QUANTITY,
-        lower_frame=(
-            "position",
-            GEOMETRIC_TOLERANCES_IN["tube socket pattern refinement"],
-            ("A",),
-        ),
         label="tube socket pattern position",
     )
     add_frame_datum_feature(
@@ -4173,78 +4076,17 @@ def _socket_position_frame(adapter: Any, view: Any, edges: ViewEdges) -> None:
     )
 
 
-def _target_point_dimension(
-    adapter: Any,
-    view: Any,
-    *,
-    socket: Any,
-    target: Any,
-    text_xy: tuple[float, float],
-    expected_mm: float,
-    label: str,
-) -> Any:
-    """The vertical distance from a socket's axis to a datum target's own
-    point (the sketch point its symbol is attached to), measured."""
-    draw = adapter.currentModel
-    if not _early_bound(draw, "IDrawingDoc").ActivateView(view_name(adapter, view)):
-        raise RuntimeError(f"failed to activate the view for {label}")
-    annotation = _early_bound(target.GetAnnotation(), "IAnnotation")
-    points = tuple(annotation.GetAttachedEntities3() or ())
-    if len(points) != 1:
-        raise RuntimeError(f"{label}: the target stands on {len(points)} entities")
-    draw.ClearSelection2(True)
-    manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
-    for index, (entity, interface) in enumerate(
-        ((socket, "IEntity"), (points[0], "ISketchPoint"))
-    ):
-        selection_data = manager.CreateSelectData()
-        selection_data.View = view
-        if not _early_bound(entity, interface).Select4(index > 0, selection_data):
-            raise RuntimeError(f"failed to select {label} entity {index}")
-    if int(manager.GetSelectedObjectCount2(-1)) != 2:
-        raise RuntimeError(f"{label}: the selection does not hold its two entities")
-    with dimension_input_suppressed(adapter):
-        display = draw.AddVerticalDimension2(text_xy[0], text_xy[1], 0.0)
-    draw.ClearSelection2(True)
-    if display is None:
-        raise RuntimeError(f"failed to add the {label} dimension")
-    set_arc_endpoints_to_center(adapter, display, label=label)
-    native = _early_bound(display, "IDisplayDimension")
-    measured = abs(
-        float(_early_bound(native.GetDimension2(0), "IDimension").SystemValue)
-    ) * 1000.0
-    if abs(measured - expected_mm) > 1e-5:
-        raise RuntimeError(f"{label}: measured {measured:g}, expected {expected_mm:g} mm")
-    _set_derived_precision(native, label=label)
-    return native
+def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
+    """Sheet 7: the weldment (owner ruling Q23, #3891).
 
-
-def _basic_target_location(
-    adapter: Any, display: Any, offset_text: tuple[float, float], *, label: str
-) -> None:
-    """Box a datum-target location BASIC, its count above the value and its
-    text parked at ``offset_text``."""
-    set_basic_dimension(adapter, display, label=label)
-    annotation = _early_bound(
-        _early_bound(display, "IDisplayDimension").GetAnnotation(), "IAnnotation"
-    )
-    name = dimension_name(adapter, annotation)
-    set_dimension_callouts(
-        adapter, [annotation], {name: DATUM_TARGET_COUNT}, location="above"
-    )
-    offset_dimension_text(adapter, [annotation], {name: offset_text})
-
-
-def _cast_datum_sheet(adapter: Any, ddoc: Any) -> list[Any]:
-    """Sheet 7: the casting's datum frame (owner rulings B6 and D2, #2333).
-
-    The underside carries E1-E3 and G1, the F and G planes' traces to their
-    corner (sheet 3's hole-table origin), datum D on the crossbar's as-cast
-    width and D's station from G; the elevation over it carries F1, F2 and
-    the barrel targets' height.  Returns the imported dimensions.
+    The underside carries datum D on the crossbar's width and D's station
+    from the west socket axes, the item balloons and the crossbar joints'
+    seam and symbol; the rear elevation over it carries the rail-end joints'
+    symbol; the item table and the weld note stand right of the views.
+    Returns the imported dimensions.
     """
-    if not ddoc.ActivateSheet("CAST-DATUMS"):
-        raise RuntimeError("failed to activate top-frame cast-datum sheet")
+    if not ddoc.ActivateSheet("WELDMENT"):
+        raise RuntimeError("failed to activate top-frame weldment sheet")
     front = place_view(
         adapter, str(SOURCE), "*Front", *DATUM_FRONT_CENTER, scale=SHEET_SCALE,
     )
@@ -4257,7 +4099,7 @@ def _cast_datum_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         adapter,
         bottom,
         keep=DATUM_BOTTOM_KEEP,
-        view_label="cast datum underside",
+        view_label="weldment underside",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
     set_dimension_callouts(
@@ -4281,185 +4123,136 @@ def _cast_datum_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         dimensions,
         DATUM_BOTTOM_TEXT_OFFSETS,
     )
-    # The two printed draft angles (owner ruling D4), on the elevation.
-    draft_dimensions = curate_view_dimensions(
-        adapter,
-        front,
-        keep=DATUM_FRONT_KEEP,
-        view_label="cast datum elevation",
-        dimensions_by_feature=DRAWING_DIMENSIONS,
-    )
-    set_dimension_callouts(adapter, draft_dimensions, DATUM_FRONT_CALLOUTS)
-    offset_dimension_text(adapter, draft_dimensions, DATUM_FRONT_TEXT_OFFSETS)
-    edges = scan_view_edges(bottom, label="cast datum underside")
+    edges = scan_view_edges(bottom, label="weldment underside")
 
-    def sheet(x: float, y: float, z: float) -> tuple[float, float]:
+    def sheet(view: Any, x: float, y: float, z: float, label: str) -> tuple[float, float]:
         point = model_point_in_view(
-            adapter, bottom, (x / 1000.0, y / 1000.0, z / 1000.0),
-            label="cast datum underside point",
+            adapter, view, (x / 1000.0, y / 1000.0, z / 1000.0), label=label,
         )
         return (float(point[0]), float(point[1]))
 
-    # D's trace: the native centreline between the crossbar's two sides, on
-    # their outline from below (the faced top's break, which the added draft
-    # stands widest).
-    side_y = HALF_H - TOP_BREAK_DROP
-    side_out = RIM_RECEDE - TOP_BREAK_RECEDE
-
-    def median() -> None:
-        _insert_crossbar_median(
-            adapter, bottom,
-            tuple(_exact_linear_entities(
-                edges,
-                ((BAR_X0 - side_out, side_y, 0.0), (BAR_X1 + side_out, side_y, 0.0)),
-                label="crossbar sides for median D, underside",
-            )),
-        )
-
-    median()
-    # The F and G planes' traces through their targets, to the corner sheet
-    # 3's table counts from; G runs on to the front, where D's station
-    # starts from it.
-    origin_x, origin_z = CAST_DATUM_ORIGIN_XZ
-    font = {"style": TABLE_TANGENT_LINE_STYLE, "width": TABLE_TANGENT_LINE_WEIGHT}
-
-    def traces() -> None:
-        lines = sketch_lines(
-            adapter, bottom,
-            {
-                "F plane": (
-                    sheet(origin_x, HALF_H, origin_z),
-                    sheet(-COLUMN_X, HALF_H, origin_z),
-                ),
-                "G plane": (
-                    sheet(origin_x, HALF_H, origin_z),
-                    sheet(origin_x, HALF_H, D_STATION_LINE_Z),
-                ),
-            },
-            label="cast datum plane trace", **font,
-        )
-        rebuild_drawing(adapter, label="cast datum plane traces")
-        require_placed(
-            adapter, lines, label="cast datum plane trace", stage="drawn", **font
-        )
-
-    traces()
-
-    document = _early_bound(
-        _early_bound(bottom, "IView").ReferencedDocument, "IModelDoc2"
+    # D's trace: the native centreline between the crossbar's two sides,
+    # on their outline from below (the flange undersides' outer edges over
+    # the pockets).
+    _insert_crossbar_median(
+        adapter, bottom,
+        tuple(_exact_linear_entities(
+            edges,
+            ((BAR_X0, FLANGE_BOT_Y, 0.0), (BAR_X1, FLANGE_BOT_Y, 0.0)),
+            label="crossbar sides for median D, underside",
+        )),
     )
-    face_specs: dict[str, Any] = {}
-    for target, (x, _y, z) in CAST_DATUM_TARGETS.items():
-        column_x = math.copysign(COLUMN_X, x)
-        column_z = math.copysign(REAR_COLUMN_Z, z)
-        if target.startswith("E"):
-            face_specs[target] = PlanarFace(
-                (0.0, -1.0, 0.0), -BOSS_BOTTOM_Y,
-                contains_x_mm=column_x, contains_z_mm=column_z,
-            )
-        else:
-            face_specs[target] = _BarrelFace(column_x, DATUM_TARGET_Y, column_z)
-    # F1 and G1 share the rear-west barrel: each distinct face resolves once.
-    distinct: dict[Any, str] = {}
-    for target, spec in face_specs.items():
-        distinct.setdefault(spec, target)
-    faces = resolve_faces(document, {key: spec for spec, key in distinct.items()})
-    symbols: dict[str, Any] = {}
-    for target, model_point in CAST_DATUM_TARGETS.items():
-        view = front if target in DATUM_TARGETS_ON_ELEVATION else bottom
-        at = tuple(
-            float(value)
-            for value in model_point_in_view(
-                adapter, view, tuple(value / 1000.0 for value in model_point),
-                label=f"cast datum target {target} point",
-            )[:2]
-        )
-        offset = DATUM_TARGET_SYMBOL_OFFSETS[target]
-        symbols[target] = add_datum_target(
-            adapter,
-            view,
-            target=target,
-            target_xy=at,
-            symbol_xy=(at[0] + offset[0], at[1] + offset[1]),
-            entity=faces[distinct[face_specs[target]]],
-            entity_type="FACE",
-            label=f"cast datum target {target}",
-        )
-        _telemetry.info(
-            f"cast datum target {target}: {datum_target_readback(symbols[target])!r}"
-        )
+    width = _named_dimension(adapter, dimensions, "BarWidth")
+    _crossbar_median_datum(
+        adapter, bottom,
+        _early_bound(width.GetSpecificAnnotation(), "IDisplayDimension"),
+    )
 
-    # Each boss-bottom target's BASIC radius from its socket axis, stated on
-    # E3 for the three: each stands on its own socket's centre line.
-    def radius() -> None:
-        label = "boss bottom target from socket axis"
-        display = _target_point_dimension(
-            adapter, bottom,
-            socket=_socket_bore_circle(
-                edges, CAST_DATUM_TARGETS["E3"][0], FRONT_COLUMN_Z, label=label,
+    # The west socket axes' line D's station stands from (thin phantom), and
+    # each crossbar end's seam in its rail land (J2, thin continuous): the
+    # gusset feet along the land face and the tongue's three sides.
+    axis_font = {"style": SOCKET_LINE_STYLE, "width": SOCKET_LINE_WEIGHT}
+    axes = sketch_lines(
+        adapter, bottom,
+        {
+            "west socket axes": (
+                sheet(bottom, COLUMN_X, -HALF_H, REAR_COLUMN_Z, "rear-west socket axis"),
+                sheet(bottom, COLUMN_X, -HALF_H, FRONT_COLUMN_Z, "front-west socket axis"),
             ),
-            target=symbols["E3"],
-            text_xy=DATUM_E_RADIUS_LINE_XY,
-            expected_mm=DATUM_TARGET_BOTTOM_RADIUS, label=label,
+        },
+        label="socket axes line", **axis_font,
+    )
+    lines = {}
+    seam_x = (BAR_X0 - GUSSET, BAR_X0, BAR_X1, BAR_X1 + GUSSET)
+    for sz, end in ((1.0, "rear"), (-1.0, "front")):
+        land = sz * INNER_Z
+        tongue = sz * (INNER_Z + CROSSBAR_TONGUE)
+        corners = (
+            (seam_x[0], land), (seam_x[1], land), (seam_x[1], tongue),
+            (seam_x[2], tongue), (seam_x[2], land), (seam_x[3], land),
         )
-        _basic_target_location(adapter, display, DATUM_E_RADIUS_TEXT_XY, label=label)
-
-    radius()
-
-    def datum_d() -> None:
-        width = _named_dimension(adapter, dimensions, "BarWidth")
-        _crossbar_median_datum(
-            adapter, bottom,
-            _early_bound(width.GetSpecificAnnotation(), "IDisplayDimension"),
-        )
-
-    datum_d()
-
-    # The barrel targets' height over the boss bottoms: one phantom line at
-    # that height across the rear-west boss, located BASIC from its bottom.
-    def height() -> None:
-        label = "barrel target above boss bottom"
-        front_edges = scan_view_edges(front, label="cast datum elevation")
-        ends = [
-            tuple(
-                float(value)
-                for value in model_point_in_view(
-                    adapter, front,
-                    (x / 1000.0, DATUM_TARGET_Y / 1000.0, REAR_COLUMN_Z / 1000.0),
-                    label=label,
-                )[:2]
+        for index, (a, b) in enumerate(zip(corners, corners[1:])):
+            lines[f"{end} seam {index}"] = (
+                sheet(bottom, a[0], -HALF_H, a[1], f"{end} seam"),
+                sheet(bottom, b[0], -HALF_H, b[1], f"{end} seam"),
             )
-            for x in (
-                COLUMN_X - DATUM_HEIGHT_LINE_REACH[0],
-                COLUMN_X + DATUM_HEIGHT_LINE_REACH[1],
-            )
-        ]
-        line = sketch_lines(
-            adapter, front, {"barrel target height": (ends[0], ends[1])},
-            label=label, **font,
-        )
-        rebuild_drawing(adapter, label=label)
-        require_placed(adapter, line, label=label, stage="drawn", **font)
-        display = _checked_dimension(
-            adapter, front,
-            p0=(COLUMN_X, BOSS_BOTTOM_Y, REAR_COLUMN_Z),
-            p1=(COLUMN_X, DATUM_TARGET_Y, REAR_COLUMN_Z),
-            text_xy=DATUM_HEIGHT_LINE_XY, label=label,
-            expected_mm=DATUM_TARGET_BARREL_HEIGHT, orientation="vertical",
-            entity_types=("EDGE", "SKETCHSEGMENT"),
-            entities=(
-                front_edges.circle_at(
-                    (COLUMN_X, BOSS_BOTTOM_Y, REAR_COLUMN_Z), BOSS_BOTTOM_EDGE_R,
-                    axis=(0.0, 1.0, 0.0), label="rear-west boss bottom",
-                    center_tol_mm=1e-3, radius_tol_mm=1e-3,
-                ).edge,
-                line["barrel target height"].segment,
+    seam_font = {"style": WELD_SEAM_LINE_STYLE, "width": WELD_SEAM_LINE_WEIGHT}
+    seams = sketch_lines(adapter, bottom, lines, label="weldment line", **seam_font)
+    rebuild_drawing(adapter, label="weldment lines")
+    require_placed(adapter, axes, label="socket axes line", stage="drawn", **axis_font)
+    require_placed(adapter, seams, label="weldment line", stage="drawn", **seam_font)
+
+    # The item balloons, each on its piece's underside, from the margins.
+    for item, (x, y, z), text_xy in WELDMENT_BALLOONS:
+        note = _early_bound(
+            add_leader_note(
+                adapter,
+                item,
+                text_xy=text_xy,
+                attach_xy=sheet(bottom, x, y, z, f"item {item}"),
+                label=f"weldment item {item}",
+                view=bottom,
             ),
+            "INote",
         )
-        _basic_target_location(adapter, display, DATUM_HEIGHT_TEXT_XY, label=label)
+        if not note.SetBalloon(_SW_BALLOON_CIRCULAR, _SW_BALLOON_FIT_2_CHARS):
+            raise RuntimeError(f"weldment item {item}: balloon style refused")
+    rebuild_drawing(adapter, label="weldment balloons")
 
-    height()
-    return [*dimensions, *draft_dimensions]
+    # J2 on the front seam's east gusset foot, from below the view (above
+    # it, the arrow crossed the crossbar's .99 dimension line: machinist
+    # review, farm run 20261204T220709352Z); J1 on the rear-west boss's
+    # inboard web joint, seen face-on in the elevation (the edge must be
+    # there to land on).
+    (x0, y0), (x1, y1) = lines["front seam 0"]
+    add_weld_symbol(
+        adapter, ddoc, "WELDMENT",
+        WeldSymbol(
+            tip=((x0 + x1) / 2.0, (y0 + y1) / 2.0),
+            leader_end=WELD_J2_SYMBOL_XY,
+            tail_dir=-1,
+            glyph=BEVEL_GROOVE,
+            size=WELD_GROOVE_DEPTH,
+            both_sides=True,
+            flush=True,
+            all_around=False,
+            tail=WELD_JOINT_COUNTS["J2"],
+        ),
+        view=bottom,
+        label="crossbar joint J2",
+    )
+    front_edges = scan_view_edges(front, label="weldment elevation")
+    web_cut = math.sqrt((BOSS_DIA / 2.0) ** 2 - (WEB_T / 2.0) ** 2)
+    joint = (COLUMN_X - web_cut, (FLANGE_BOT_Y - HALF_H) / 2.0, WEB_OUT_Z)
+    front_edges.exact_line_through(joint, label="rear-west rail end joint J1")
+    add_weld_symbol(
+        adapter, ddoc, "WELDMENT",
+        WeldSymbol(
+            tip=sheet(front, *joint, "rear-west rail end joint J1"),
+            leader_end=WELD_J1_SYMBOL_XY,
+            tail_dir=-1,
+            glyph=FILLET,
+            size=WELD_FILLET_SIZE,
+            both_sides=False,
+            flush=False,
+            all_around=True,
+            tail=WELD_JOINT_COUNTS["J1"],
+        ),
+        view=front,
+        label="rail end joint J1",
+    )
+
+    insert_general_table(
+        adapter,
+        title=WELDMENT_TABLE_TITLE,
+        header=WELDMENT_TABLE_HEADER,
+        rows=WELDMENT_ITEMS,
+        top_left=WELDMENT_TABLE_TOP_LEFT,
+        label="weldment items",
+    )
+    weld_note = add_note_block(adapter, WELD_NOTES, WELD_NOTE_XY, label="weld note")
+    anchor_note(adapter, weld_note, WELD_NOTE_XY, label="weld note")
+    return list(dimensions)
 
 
 def build(adapter: Any) -> dict[str, str]:
@@ -4502,7 +4295,7 @@ def build(adapter: Any) -> dict[str, str]:
             0: "Top Frame Ring Manufacturing Drawing",
             1: "Harmonic Analyzer hobby-machinist book drawing",
             2: "Harmonic Analyzer Project",
-            3: "top frame; webbed gray iron ring casting; column bores",
+            3: "top frame; welded 1018 webbed ring; column bores",
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
@@ -4604,16 +4397,16 @@ def build(adapter: Any) -> dict[str, str]:
         rail_section_dimensions,
         {"FlangeT": FLANGE_T_TEXT_OFFSET_XY},
     )
-    # The rim break's run across the faced top to the drafted rim, between
-    # its two corners.
+    # The rim break's run across the faced top to the rim, between its two
+    # corners.
     _checked_dimension(
         adapter,
         rail_section,
         p0=(rail_cut_x, HALF_H, INNER_Z + EDGE_CHAMFER),
-        p1=(rail_cut_x, HALF_H - TOP_BREAK_DROP, INNER_Z + TOP_BREAK_RECEDE),
+        p1=(rail_cut_x, HALF_H - EDGE_CHAMFER, INNER_Z),
         text_xy=(0.290, 0.250),
         label="top rim chamfer",
-        expected_mm=TOP_BREAK_DROP,
+        expected_mm=EDGE_CHAMFER,
         orientation="horizontal",
         entity_types=("VERTEX", "VERTEX"),
         exact_vertices=True,
@@ -4627,7 +4420,7 @@ def build(adapter: Any) -> dict[str, str]:
         landing_mm=(
             rail_cut_x,
             WEB_POSITION_LANDING_Y,
-            WEB_IN_Z - (WEB_POSITION_LANDING_Y + HALF_H) * DRAFT_T,
+            WEB_IN_Z,
         ),
         frame_xy=RAIL_WEB_POSITION_FRAME_XY,
         label="front and rear rail web position",
@@ -4691,7 +4484,7 @@ def build(adapter: Any) -> dict[str, str]:
         side_section,
         side_section_edges,
         landing_mm=(
-            -WEB_IN_X + (WEB_POSITION_LANDING_Y + HALF_H) * DRAFT_T,
+            -WEB_IN_X,
             WEB_POSITION_LANDING_Y,
             SIDE_SECTION_Z,
         ),
@@ -4734,8 +4527,8 @@ def build(adapter: Any) -> dict[str, str]:
     crossbar_section_edges = scan_view_edges(crossbar_section, label="crossbar section")
     # The crossbar T: its web and its pockets' depth are the model's own
     # dimensions with their ±.03 (owner ruling B2, #2333).  Its flange is the
-    # rails' .32 again, a reference here: from the faced top to the
-    # underside's flat, 1 mm in from the drafted side.
+    # rails' .32 again, a reference here: from the faced top to the pocket
+    # roof, 1 mm in from the bar's side.
     crossbar_section_dimensions = curate_view_dimensions(
         adapter,
         crossbar_section,
@@ -4773,7 +4566,7 @@ def build(adapter: Any) -> dict[str, str]:
         adapter,
         crossbar_section,
         p0=(HANGER_X, HALF_H, SIDE_SECTION_Z),
-        p1=(BAR_X0 - POCKET_H * DRAFT_T + 1.0, FLANGE_BOT_Y, SIDE_SECTION_Z),
+        p1=(BAR_X0 + 1.0, FLANGE_BOT_Y, SIDE_SECTION_Z),
         text_xy=CROSSBAR_FLANGE_LINE_XY,
         label="crossbar flange thickness",
         expected_mm=FLANGE,
@@ -4835,15 +4628,19 @@ def build(adapter: Any) -> dict[str, str]:
         *crossbar_section_dimensions,
         *geometry_annotations,
     ]
-    # The plan extremes are the corner-boss barrels at the faced top's plane
-    # (R.885, where both barrels' draft starts) and, on the east, the
-    # set-screw boss's face, .065 past the east barrels' tangent (owner
-    # ruling B4, #2333).  Each end is the scanned edge itself: a sheet-point
-    # hit test on a barrel's outline resolved to an inner circle (farm
-    # a03283b49: width 435 for 439).
+    # The plan extremes are the corner-boss barrels (R.885, plumb) and, on
+    # the east, the set-screw boss's face, .065 past the east barrels'
+    # tangent (owner ruling B4, #2333).  Each end is the scanned edge itself:
+    # a sheet-point hit test on a barrel's outline resolved to an inner
+    # circle (farm a03283b49: width 435 for 439).  A plumb barrel's visible
+    # outline from above is the foot of its top chamfer: the barrel's arcs
+    # at the faced top's plane lie under it, hidden (farm 20261202T210050933Z
+    # found only the chamfer foot, 3.048 above).
+    barrel_outline_y = HALF_H + BOSS_ABOVE - EDGE_CHAMFER
+
     def plan_barrel(x: float, z: float, label: str) -> Any:
         return geometry_top_edges.circle_at(
-            (x, HALF_H, z), BOSS_DIA/2,
+            (x, barrel_outline_y, z), BOSS_DIA/2,
             axis=(0.0, 1.0, 0.0), label=label,
             center_tol_mm=1e-4, radius_tol_mm=1e-4,
         ).edge
@@ -4853,7 +4650,7 @@ def build(adapter: Any) -> dict[str, str]:
             adapter, geometry_top,
             p0=(SET_BOSS_FACE_X, HALF_H, GOOSENECK_Z),
             p1=(PLAN_HALF_X, HALF_H, FRONT_COLUMN_Z),
-            text_xy=(GEOMETRY_TOP_CENTER[0], 0.2565), label="overall casting width",
+            text_xy=(GEOMETRY_TOP_CENTER[0], 0.2565), label="overall width",
             expected_mm=PLAN_HALF_X-SET_BOSS_FACE_X, orientation="horizontal",
             maximum=True, reference=True, suffix="OVERALL",
             entities=(
@@ -4870,7 +4667,7 @@ def build(adapter: Any) -> dict[str, str]:
             adapter, geometry_top,
             p0=(-COLUMN_X, HALF_H, -PLAN_HALF_Z),
             p1=(-COLUMN_X, HALF_H, PLAN_HALF_Z),
-            text_xy=(0.022, 0.145), label="overall casting depth",
+            text_xy=(0.022, 0.145), label="overall depth",
             expected_mm=2*PLAN_HALF_Z, orientation="vertical", maximum=True,
             reference=True,
             entities=(
@@ -4944,7 +4741,7 @@ def build(adapter: Any) -> dict[str, str]:
     # No origin centrelines or X/Z axis tags on this sheet: nothing here is
     # dimensioned from the frame centre any more, and drawn axes would
     # invite reading it as the datum.
-    # The title block names no finish grade ("CAST/MACHINED"), so every
+    # The title block names no finish grade ("AS WELDED/MACHINED"), so every
     # surface that must be cut says so on the face: the tube sockets locate
     # the columns.  The symbol carries the part's own control and attaches
     # to the one model face that control names.
@@ -5019,26 +4816,24 @@ def build(adapter: Any) -> dict[str, str]:
         label="hanger axes on crossbar median plane",
     )
     # D's trace: the native centreline between the crossbar's two sides, on
-    # their outline -- the faced top's break, where the added draft stands
-    # the bar widest -- so it follows the faces.  D's width, its tag and its
-    # station from G stand on sheet 7 (owner rulings B5 and D2, #2333).
-    side_out = RIM_RECEDE - TOP_BREAK_RECEDE
-
+    # their outline -- the faced top break's outer edges -- so it follows
+    # the faces.  D's width, its tag and its station from the west socket
+    # axes stand on sheet 7 (owner rulings B5 and D2, #2333).
     def crossbar_median() -> None:
         _insert_crossbar_median(
             adapter, detail_top,
             tuple(_exact_linear_entities(
                 detail_top_edges,
                 (
-                    (BAR_X0 - side_out, HALF_H - TOP_BREAK_DROP, 0.0),
-                    (BAR_X1 + side_out, HALF_H - TOP_BREAK_DROP, 0.0),
+                    (BAR_X0, HALF_H - EDGE_CHAMFER, 0.0),
+                    (BAR_X1, HALF_H - EDGE_CHAMFER, 0.0),
                 ),
                 label="crossbar sides for median D",
             )),
         )
 
     crossbar_median()
-    _draw_datum_traces(adapter, detail_top)
+    _draw_table_corner_traces(adapter, detail_top)
     # Each hanger hole's Z station, .XXX from the rear sockets' shared axis
     # (owner ruling D2, #2333: from the socket axes; owner ruling 2026-11-20
     # (Pedro), #2628 option (d): the rear pair's, so both values stand in
@@ -5288,7 +5083,7 @@ def build(adapter: Any) -> dict[str, str]:
     # leader-crosses-leader at (366.2,146.8); the alternatives measured worse
     # (text over the cut faces, or the recess-depth callout's stub through this
     # text), and no arrangement of three dimensions off one face avoids it.
-    # The overall is a reference: the boss bottom's as-cast 1.69 below the
+    # The overall is a reference: the boss bottom's as-welded 1.69 below the
     # faced top (BossBelowTop) plus the machined .18 above it.
     _checked_dimension(
         adapter, detail_section,
@@ -5605,6 +5400,7 @@ def build(adapter: Any) -> dict[str, str]:
         hub_left_dimensions,
         {
             "SetBossWidth": SET_BOSS_WIDTH_TEXT_XY,
+            "SetSpotFromTop": SET_SPOT_FROM_TOP_TEXT_XY,
             "HubBossDrop": HUB_BOSS_DROP_OFFSET_XY,
         },
     )
@@ -5663,27 +5459,10 @@ def build(adapter: Any) -> dict[str, str]:
     detail_left_edges = scan_view_edges(detail_left, label="hub side")
     tap_x = SET_SPOT_FACE_X
     tap_radius = TAP_DRILL_MM[SET_TAP_SPEC.size] / 2.0
-    # The set-screw boss runs up to the faced top (owner ruling B4, #2333):
-    # its face's top edge is the faced top's outline at the tap.
-    rail_top_edge = None
-    for item in detail_left_edges.lines:
-        start, end = item.line
-        if (
-            max(
-                abs(start[0]-SET_BOSS_FACE_X),
-                abs(end[0]-SET_BOSS_FACE_X),
-                abs(start[1]-HALF_H),
-                abs(end[1]-HALF_H),
-            ) < 1e-4
-            and min(start[2], end[2]) < GOOSENECK_Z < max(start[2], end[2])
-        ):
-            rail_top_edge = item.edge
     set_tap_edge = detail_left_edges.circle_at(
         (tap_x, SCREW_AXIS_Y, GOOSENECK_Z), tap_radius, axis=(1.0, 0.0, 0.0),
         label="left view set-tap circle",
     ).edge
-    if rail_top_edge is None:
-        raise RuntimeError("left view has no exact upper rail edge at the gooseneck station")
     set_tap_callout = add_native_hole_callout(
         adapter,
         detail_left,
@@ -5717,20 +5496,14 @@ def build(adapter: Any) -> dict[str, str]:
         label="gooseneck set-tap drill",
     )
     # The boss width's symmetry axis: the tap's vertical centreline, drawn
-    # from under the rail to over the flange underside the boss is cast to.
+    # from under the rail to over the flange underside the boss stands on.
     _add_view_centerlines(
         adapter, detail_left,
         (((tap_x, -HALF_H - SECTION_AXIS_OVERRUN_MM, GOOSENECK_Z),
           (tap_x, FLANGE_BOT_Y + SECTION_AXIS_OVERRUN_MM, GOOSENECK_Z)),),
     )
-    _checked_dimension(
-        adapter, detail_left,
-        p0=(SET_BOSS_FACE_X, HALF_H, GOOSENECK_Z),
-        p1=(tap_x, SCREW_AXIS_Y, GOOSENECK_Z+tap_radius),
-        text_xy=(0.230, 0.1125), label="set screw axis from rail top",
-        expected_mm=SCREW_AXIS_BELOW_RAIL_TOP, orientation="vertical", center=True,
-        entities=(rail_top_edge, set_tap_edge), offset_text=(0.252, 0.1125),
-    )
+    # The tap axis's .72 below the faced top is the model's SetSpotFromTop,
+    # with its ±.04 (#3891 Q47 A; HUB_LEFT_KEEP).
     # The boss's drop below the rail underside and the gussets' span are the
     # model's own dimensions, each with its ±.03 (HUB_LEFT_KEEP; owner ruling
     # B2, #2333): one ramp, three numbers in the band under this view.  The
@@ -5745,11 +5518,12 @@ def build(adapter: Any) -> dict[str, str]:
     set_hidden_lines_removed(adapter, detail_left)
     if add_note(adapter, HUB_LEFT_TITLE, *HUB_LEFT_TITLE_XY) is None:
         raise RuntimeError("failed to label top-frame hub side view")
-    hub_section = _hub_boss_section(adapter, hub_top)
+    hub_section, hub_section_dimensions = _hub_boss_section(adapter, hub_top)
+    imported_annotations += hub_section_dimensions
     _position_view_caption(adapter, hub_section, HUB_SECTION_CAPTION_XY)
     # Sheet 7 imports before sheet 6: both keep dimensions of the crossbar's
     # one profile sketch, and D's width and station must land here.
-    imported_annotations += _cast_datum_sheet(adapter, ddoc)
+    imported_annotations += _weldment_sheet(adapter, ddoc)
     if not ddoc.ActivateSheet("UNDERSIDE"):
         raise RuntimeError("failed to activate top-frame underside sheet")
     hub_bottom_parent = place_view(

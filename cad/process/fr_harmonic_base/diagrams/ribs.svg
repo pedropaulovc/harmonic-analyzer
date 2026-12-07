@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 36 px/in. The long rib 16.625 x 1.50 x .375 flat on four 1-2-3 blocks at X +/-2.25 and +/-6.50, a step clamp over each; hatched, removed: its near edge to 1.37 from the far edge (Y0), the ends to X +/-8.26 and the half-lap notch .395 wide, .780 deep at X +.43 (E to the right). Below, the cross rib (file 04) 9.95 x 1.50 x .375 on two blocks at X +/-2.68, its TOP edge toward you (the cut edge), its R end to the right; hatched, removed: its TOP edge to 1.37, the ends to X +/-4.925 and the notch .395 wide, .780 deep in the TOP edge at X +.005. -->
+  <rect class="paper" x="0" y="0" width="900" height="760"/>
+  <text class="title" x="16" y="18">Setup 4: file 03, the long rib on four blocks (above); file 04, the cross rib on two (below). Plan, to scale, 36 px/in</text>
+  <rect class="fixture-table" x="46.8" y="196.0" width="806.4" height="165.6"/>
+  <line class="centre-line" x1="46.8" y1="277.0" x2="853.2" y2="277.0"/>
+  <rect class="part-rest" x="150.8" y="250.0" width="598.3" height="54.0"/>
+  <rect class="part-removed" x="150.8" y="299.3" width="598.3" height="4.7"/>
+  <rect class="part-removed" x="150.8" y="250.0" width="1.8" height="54.0"/>
+  <rect class="part-removed" x="747.4" y="250.0" width="1.8" height="54.0"/>
+  <rect class="fixture-support" x="162.0" y="246.4" width="108.0" height="36.0"/>
+  <rect class="clamp" x="203.4" y="199.6" width="25.2" height="72.0"/>
+  <rect class="fixture-support" x="315.0" y="246.4" width="108.0" height="36.0"/>
+  <rect class="clamp" x="356.4" y="199.6" width="25.2" height="72.0"/>
+  <rect class="fixture-support" x="477.0" y="246.4" width="108.0" height="36.0"/>
+  <rect class="clamp" x="518.4" y="199.6" width="25.2" height="72.0"/>
+  <rect class="fixture-support" x="630.0" y="246.4" width="108.0" height="36.0"/>
+  <rect class="clamp" x="671.4" y="199.6" width="25.2" height="72.0"/>
+  <circle class="cutter" cx="246.2" cy="306.1" r="6.8"/>
+  <line class="arrow" x1="257.0" y1="306.1" x2="311.0" y2="306.1"/>
+  <polygon class="arrow" points="311.0,300.7 320.0,306.1 311.0,311.5"/>
+  <text class="label" x="260.6" y="340.0">3/8 end mill at the near edge's pass, feeding along X</text>
+  <rect class="part-removed" x="458.4" y="271.2" width="14.2" height="28.1"/>
+  <line class="datum" x1="123.8" y1="250.0" x2="174.2" y2="250.0"/>
+  <text class="datum-label" x="107.8" y="242.0">Y0 the far edge</text>
+  <text class="label" x="758.2" y="228.4">E</text>
+  <text class="label" x="16" y="190.0">long rib, TOP edge away</text>
+  <text class="label" x="16" y="395">Hatched: removed. The cut edge to 1.370 from the far edge, the ends to 16.520 long, the notch 0.395 wide x 0.780 deep.</text>
+  <rect class="fixture-table" x="46.8" y="526.0" width="806.4" height="165.6"/>
+  <line class="centre-line" x1="46.8" y1="607.0" x2="853.2" y2="607.0"/>
+  <rect class="part-rest" x="270.9" y="580.0" width="358.2" height="54.0"/>
+  <rect class="part-removed" x="270.9" y="629.3" width="358.2" height="4.7"/>
+  <rect class="part-removed" x="270.9" y="580.0" width="1.8" height="54.0"/>
+  <rect class="part-removed" x="627.3" y="580.0" width="1.8" height="54.0"/>
+  <rect class="fixture-support" x="299.5" y="576.4" width="108.0" height="36.0"/>
+  <rect class="clamp" x="340.9" y="529.6" width="25.2" height="72.0"/>
+  <rect class="fixture-support" x="492.5" y="576.4" width="108.0" height="36.0"/>
+  <rect class="clamp" x="533.9" y="529.6" width="25.2" height="72.0"/>
+  <rect class="part-removed" x="443.1" y="601.2" width="14.2" height="28.1"/>
+  <line class="datum" x1="243.9" y1="580.0" x2="294.3" y2="580.0"/>
+  <text class="datum-label" x="243.9" y="571.0">Y0 the far edge</text>
+  <text class="label" x="638.1" y="558.4">R</text>
+  <text class="label" x="16" y="520.0">cross rib, TOP edge toward you</text>
+  <line class="leader" x1="510.2" y1="675.0" x2="454.2" y2="620.0"/>
+  <circle class="leader-dot" cx="454.2" cy="620.0" r="2"/>
+  <text class="label" x="512.2" y="680.0">notch in the TOP edge, between the blocks</text>
+  <text class="label" x="16" y="725.0">Hatched: removed. The TOP edge to 1.370 from the far edge, the ends to 9.850 long, the notch 0.395 wide x 0.780 deep.</text>
+</svg>

@@ -468,9 +468,12 @@ they need from their process plans. They hold:
   or vendor (`-vn-`) stem or unknown stock, or a plan's tool `ref` or gauge is not
   in the shop directory, and `test_stock_bom.py` (`check:recipe`) runs that check on
   every change;
-- the MHA-FR-02 top-frame casting to buy (owner ruling 2026-11-10 (Pedro),
-  #2333): a gray-iron ASTM A48 class 25B `[stock.<key>]` row of form `casting`,
-  with its pattern, datum-target and as-cast mass notes; not quoted or ordered;
+- the MHA-FR-02 top frame's and MHA-FR-01 base's 1018 bar and plate to buy
+  (owner rulings 2026-12-02 (Pedro), #3891 Q18 A and Q19 A, superseding the
+  top frame's gray-iron casting of #2333): one `[stock.<key>]` row per bar
+  size, each with its pieces and a priced source, and the makerspace weld
+  table the fit-ups use (`fixtures.weld-table-makerspace`, owner 2026-12-02,
+  Q49), with the welding gear to buy (Q21);
 - the MHA-SM-02 knife mount's records to make or buy (owner ruling 2026-11-10
   (Pedro), #2334): the MHA-SM-00 (Ø.49) gauge bar (`gauges.gauge-bar-0472x8`), the
   .4990 reamer (`tools.reamer-4990`; owner ruling 2026-11-23, tool audit Q13: "no

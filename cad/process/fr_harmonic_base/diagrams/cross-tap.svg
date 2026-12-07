@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 44 px/in. From one end, through a front seat: the frame deck up on the bench on its finished underside, 11.31 across, 2.00 high, its flange's front face at the bench's edge; hidden, the spot face .350 across, .179 deep, the clearance hole .209 to .61 below the pad's face, breaking into the socket; the socket 1.004 across, its centre .995 behind the pad's face, bored from the land to its floor .880 below; the far wall's #21 hole to 2.157 below the pad's face; the seat 1.50 above the underside. The 6 in pulley tap in through the clearance hole, across the socket, its full thread 1.80 past the spot face's floor in the far wall; the T-handle wrench on its shank past the bench's edge, turned by hand. -->
+  <rect class="paper" x="0" y="0" width="900" height="560"/>
+  <text class="title" x="16" y="18">Setup 16: the #10-32 pulley tap in the T-handle wrench, through a front seat and across its socket (to scale, 44 px/in)</text>
+  <rect class="fixture-table" x="60.0" y="420.0" width="580.0" height="13.2"/>
+  <polygon class="part-kept" points="640.0,420.0 640.0,398.0 629.0,398.0 629.0,337.3 616.7,337.3 616.7,332.0 165.7,332.0 165.7,337.3 153.4,337.3 153.4,398.0 142.4,398.0 142.4,420.0"/>
+  <line class="hidden" x1="629.0" y1="346.3" x2="621.1" y2="346.3"/>
+  <line class="hidden" x1="629.0" y1="361.7" x2="621.1" y2="361.7"/>
+  <line class="hidden" x1="621.1" y1="346.3" x2="621.1" y2="361.7"/>
+  <line class="hidden" x1="621.1" y1="349.4" x2="607.3" y2="349.4"/>
+  <line class="hidden" x1="621.1" y1="358.6" x2="607.3" y2="358.6"/>
+  <line class="hidden" x1="607.3" y1="337.3" x2="607.3" y2="376.0"/>
+  <line class="hidden" x1="563.1" y1="337.3" x2="563.1" y2="376.0"/>
+  <line class="hidden" x1="563.1" y1="376.0" x2="607.3" y2="376.0"/>
+  <line class="hidden" x1="563.1" y1="350.5" x2="534.1" y2="350.5"/>
+  <line class="hidden" x1="563.1" y1="357.5" x2="534.1" y2="357.5"/>
+  <polygon class="cutter" points="805.9,349.8 545.0,349.8 541.9,354.0 545.0,358.2 805.9,358.2"/>
+  <rect class="cutter" x="776.0" y="344.0" width="30.0" height="20.0"/>
+  <rect class="cutter" x="786.0" y="244.0" width="10.0" height="220.0"/>
+  <text class="label" x="142.4" y="320.0">the frame deck up on the bench, its front face at the edge</text>
+  <text class="label" x="60.0" y="452.0">bench</text>
+  <text class="label" x="420.0" y="290.0">socket (bored)</text>
+  <line class="leader" x1="510.0" y1="294.0" x2="585.0" y2="345.0"/>
+  <circle class="leader-dot" cx="585.0" cy="345.0" r="2"/>
+  <text class="label" x="300.0" y="470.0">far wall: the only thread the tap cuts</text>
+  <line class="leader" x1="470.0" y1="460.0" x2="548.0" y2="372.0"/>
+  <circle class="leader-dot" cx="548.0" cy="372.0" r="2"/>
+  <text class="label" x="660.0" y="300.0">6 in pulley tap</text>
+  <line class="leader" x1="700.0" y1="304.0" x2="700.0" y2="349.8"/>
+  <circle class="leader-dot" cx="700.0" cy="349.8" r="2"/>
+  <text class="label" x="806.0" y="236.0" text-anchor="end">T-handle tap wrench, by hand</text>
+</svg>

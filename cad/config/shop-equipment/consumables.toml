@@ -352,8 +352,27 @@ cite = [
 name = "Heat-resistant leather gloves (welding type)"
 kind = "ppe"
 status = "to_order"
-note = "Not owned: to buy. Handling the pen hanger and its plates hot from the heat gun (Loctite 638 parted at about 250-300 °C)."
-cite = ["Owner (Pedro) 2026-11-29, relayed by Main (TravelerFailureActions): heat-resistant gloves for the heat-gun step"]
+note = "Not owned: to buy. Handling the pen hanger and its plates hot from the heat gun (Loctite 638 parted at about 250-300 °C), and the welding gloves for the two frame weldments (MHA-FR-01, MHA-FR-02; #3891 Q21)."
+cite = ["Owner (Pedro) 2026-11-29, relayed by Main (TravelerFailureActions): heat-resistant gloves for the heat-gun step", "Owner ruling 2026-12-02 (Pedro), #3891 Q21, relayed by the coordinator: the travelers list what the owner must bring as to_order records where not owned: helmet, gloves, jacket, angle grinder + flap discs, clamps/magnets, a welding plate/table surface"]
+
+# Welding the two frame weldments at the makerspace (owner ruling 2026-12-02
+# (Pedro), #3891 Q21, relayed by the coordinator: "no welder is bought;
+# welding is done at a makerspace or on a borrowed machine", the travelers
+# list what the owner must bring as to_order records where not owned).
+# Owner 2026-12-02, #3891 Q56, relayed by the coordinator: he has, or the
+# makerspace provides, the helmet, the angle grinder, the flap discs and the
+# F-clamps (no records); the FR jacket below and the magnets
+# (tools.welding-magnets-4) stay to buy; Q55: MIG with the makerspace's own
+# wire and gas (no record).
+[consumables.welding-jacket-fr-cotton]
+name = "Flame-resistant cotton welding jacket, 9 oz, Tillman (Westex FR7A, ASTM D6413)"
+kind = "ppe"
+make = "Tillman"
+sku = "146722"
+status = "to_order"
+purchase = "Northern Safety item 146722, $38.76-$46.52 by size (read live 2026-12-02)."
+note = "Not owned: to buy. Worn for every tack, weld and grind of the frame weldments; light MIG spatter, cooler than leather. The owner picks the size."
+cite = ["https://www.northernsafety.com/Product/146722/146722%20L/Tillman/Orange-9oz-Flame-Resistant-Cotton-Welding-Jacket read live 2026-12-02: $38.76, $46.52; \"FR7A® – cotton fabric meets ASTM D6413-10\"", "Owner ruling 2026-12-02 (Pedro), #3891 Q21"]
 
 # Owner (Pedro) 2026-11-17: "i have oxpho blue". A cold blue for steel: the
 # maker's instructions and catalogue name guns, tools and steel, never brass,

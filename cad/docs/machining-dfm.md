@@ -115,7 +115,7 @@ its first-root position; no second general note restates that location.
   top into **through-tapped** UNC-2B seats in `fr-harmonic-base`. The exact
   vendor under-head washer transition still seats on the support, leaving
   **12.422 mm nominal insertion**. Insertion is not useful engagement: the
-  retained casting limits full-thread overlap, and any excess shank projects
+  retained metal limits full-thread overlap, and any excess shank projects
   into the underside pocket. The seat contracts account separately for the
   printed material limits, edge breaks, full thread, protrusion and bench
   clearance; there is no blind drill depth or tap-lead reserve at these seats.
@@ -133,10 +133,10 @@ its first-root position; no second general note restates that location.
   deriving the land through the flange, pad and deck-rise chain. With ordinary
   `.X` ±0.8 mm bands, the minimum ligament above the Ø9.0 spotface is
   `(47.8 − 0.8) − (38.1 + 0.8) − (9.0 + 0.8)/2 = 3.2 mm`.
-  This changes the dimensioning scheme, not the casting or its interfaces.
+  This changes the dimensioning scheme, not the base or its interfaces.
   Owner ruling **2026-11-05** removed the long-reach reduced-shank #10-32 tap
   from all eight frame cross-screw paths (MHA-FR-01 here, MHA-FR-02 below):
-  the near casting wall is a **#10 close clearance, Ø.206** (`DRILL TO
+  the near wall is a **#10 close clearance, Ø.206** (`DRILL TO
   SOCKET`), wide enough for a standard-shank 10-32 tap to pass and to guide
   the tube's Ø.197 match drill, and only the far wall is threaded. The shared
   contract is `fr_frame_cross_screw`. Depths still run from the spotface floor.
@@ -173,7 +173,8 @@ its first-root position; no second general note restates that location.
 - **`fr-harmonic-base` socket pattern (#2386).** The four Ø1.004 sockets
   are transferred from the finished MHA-FR-02 sockets (sheet 2 note 2; their
   table X/Y are reference), so the bored top frame is the master: its
-  sockets follow its cast bosses within ⌖ Ø.06 | E | F | G, and the base takes
+  sockets are bored after welding, roughing and finishing within ⌖ Ø.010 | A of
+  each other, and the base takes
   whatever pattern it got. The 8.820 row pitch is past the 8.75 Y travel, so
   each row is a clamping: with the base clamped and the top frame set on
   it square to its outline, indicate each reachable top-frame socket, lift
@@ -684,7 +685,7 @@ title block's DRILLED HOLES +0.10/0 row (Ø6.452 at most; owner ruling
 the MHA-SM-VN-53 press reams (owner ruling 2026-10-24, T+H3; one per
 station, .300 ±.005 from the bolt axis, since owner ruling 2026-11-08
 (Pedro), #2144 item 11.3), the worst-case screw-to-ream web is
-2.302 mm. The crossbar's sides are as cast (owner rulings B2 and B5,
+2.302 mm. The crossbar's sides are as welded (owner rulings B2 and B5,
 2026-11-10, #2333), so the walls to them are charged at the bar's least
 printed width, .99 − .03 on the faced underside: the ream keeps 2.545 mm to
 the bar side (2.483 mm at its underside mouth, inside the title-block
@@ -713,11 +714,11 @@ The washer-seat grip is the model's actual driving thickness dimension
 whole faced top, except the four corner bosses that remain 4.57 mm (.18) proud.
 The builder authors no band on it and section F-F imports it bare under the
 title block's .XXX **±0.127 mm** band (owner ruling 2026-10-18; #290 prints
-it 1.437). Both its ends are faced planes, so the casting's ±.03 does not
+it 1.437). Both its ends are faced planes, so the as-welded ±.03 does not
 reach it (owner ruling B2, 2026-11-10, #2333); there is no
 hanger spotface, separate floor driver or cleanup-stock offset in the model.
 
-On the MHA-FR-02 CROSS-TAPS sheet the near casting wall is the same **#10
+On the MHA-FR-02 CROSS-TAPS sheet the near wall is the same **#10
 close clearance, Ø.206** (owner ruling 2026-11-05, `fr_frame_cross_screw`),
 called out natively as `4X ⌀.206 / DRILL TO SOCKET`, and the native 10-32
 hole callout's mate line states **`FAR WALL ONLY`**. Because the clearance
@@ -726,15 +727,14 @@ attaches to the far mouth, where the tap drill breaks into the socket, seen
 through the clearance. The requirement travels with the feature, not a
 detached A-A note; the Hole Wizard still owns the thread and tap-drill
 depths, from the counterbore floor. Each floor is located from its own
-socket axis, **.62** out (owner ruling D5, 2026-11-10, #2333: .65 before the
-casting, moved in because the drafted boss barrel narrows below its top and
-brings the Ø.35 mouth in with it). The fillister head sits **.041** under
-the mouth's lowest point at nominal and **.0009** under it at the printed
-limits with the barrel on its socket's axis
-(`COUNTERBORE_PRINTED_HEAD_RECESS`); a barrel also standing its
-⌖ Ø.06 | A | B off the socket can leave the head up to **.029** proud
-(`COUNTERBORE_PRINTED_HEAD_STANDOUT_MAX`), a residual left to the owner in
-[#2516](https://github.com/pedropaulovc/harmonic-analyzer/issues/2516).
+socket axis, **.62** out (owner ruling D5, 2026-11-10, #2333). The welded
+boss barrel is plumb, so the fillister head sits **.041** under the mouth's
+lowest point at the printed limits with the barrel on its socket's axis
+(`COUNTERBORE_PRINTED_HEAD_RECESS`), and still **.011** under it with the
+barrel also standing its ⌖ Ø.06 | A | B off the socket
+(`COUNTERBORE_PRINTED_HEAD_STANDOUT_MAX`); the residual of
+[#2516](https://github.com/pedropaulovc/harmonic-analyzer/issues/2516) went
+with the drafted barrel.
 With the floor at .62 the print-worst far-wall
 engagement is **13.11 mm (2.72D)** at the 0.7P tip (**12.48 mm, 2.59D**, at
 1.5P), against the 1.5D = 7.24 mm floor;
@@ -768,9 +768,10 @@ and C and the ▷ modifier, and owner ruling 2026-11-08 (Pedro), #2144 item
 11.3 deletes the −X reams and every ream position frame (the 2X ⌖Ø0.10
 (.004) | A | D, SEP REQT pair frame with them). Datum D and A-A/E-E/F-F/VIEW G
 are unchanged. Owner rulings 2026-11-10 (#2333) add datum B, the 4X socket
-pattern (no relation to the retired ream datum B), on HOLES-SOCKETS, and
-sheet 7, CAST-DATUMS, with the cast datum targets E1-E3, F1-F2 and G1 and
-datum D's as-cast width and station. Section stations, endpoints,
+pattern (no relation to the retired ream datum B), on HOLES-SOCKETS. Sheet 7,
+WELDMENT, carries the item table, the weld symbols and note, and datum D's
+as-welded width and station (#3891 Q18 A retired the cast datum targets).
+Section stations, endpoints,
 profiles, orientations and scales retain the historical B/E/D placement
 calibration; old B/D glyph bounds do not establish H/K glyph clearance.
 
@@ -814,27 +815,27 @@ ruling B3, 2026-11-10, #2333). The right
 (west) rail alone remains flat within 0.04 so both MHA-CH-07 keeper bores
 align. The finished underside and knife-mount pose remain unchanged.
 
-The casting's flange corner crops and convex edge breaks are judged at the
+The flange corner crops and convex edge breaks are judged at the
 print's limits, not on the nominal model. Each corner's crop chord ends on
 the smallest printed corner-boss barrel at the farthest printed rail faces
 (`CORNER_CROP_BOSS_R_MIN`, `CORNER_CROP_FACE_OFFSETS`), so no conforming
-casting keeps a flange nib outside a barrel. The 1/16 in × 45° break goes
+frame keeps a flange nib outside a barrel. The 1/16 in × 45° break goes
 only on edges that hold its print-worst leg and sliver land at those limits:
-the rails' flange undersides (3.04 and 4.95 mm of shelf,
+the rails' flange undersides (3.81 and 5.72 mm of shelf,
 `T_FLANGE_SHELF_PRINTED_MIN`) and the hub rib's outer bottom beside the
 set-screw boss (4.19 mm, `HUB_RIB_STUB_PRINTED_MIN`) do; the .99-wide
-crossbar's flange undersides do not, once its web and sides take the as-cast
-±.03 and their draft (owner rulings B1 and B2, 2026-11-10, #2333). The break
-itself keeps .06 at the title block's ±.01: at the as-cast ±.03 two legs
+crossbar's flange undersides (0.76 mm) do not, once its web and sides take
+the as-welded ±.03 (owner ruling B2, 2026-11-10, #2333). The break
+itself keeps .06 at the title block's ±.01: at the as-welded ±.03 two legs
 (4.57 mm) would overrun that 4.19 mm stub. The model leaves the rest unbroken
 at .06: the crossbar's flange undersides, the gusset hypotenuses under the
 knife seats, the crossbar's front full-depth side bottoms, the rib's inner
 bottom, the V-gussets and the set-screw boss's edges on the faced top. The
 front side bottoms are no longer under a knife seat (#1038 moved the front
 station .25 out) and are not broken .06 like the rear ones: each is an
-as-cast underside edge clear of every mate, kept as cast so the pattern does
-not change (owner ruling 2026-11-20 (Pedro), #2620 option B). Owner ruling 2026-11-07 scopes general note 1 to
-the convex cast edges the views show chamfered, so those edges take the
+as-welded underside edge clear of every mate (owner ruling 2026-11-20
+(Pedro), #2620 option B). Owner ruling 2026-11-07 scopes general note 1 to
+the convex edges the views show chamfered, so those edges take the
 title block's .010 break and nothing on the sheet reads SHARP. That break
 (`TITLE_BLOCK_EDGE_BREAK_MAX`, 0.254) stays inside the knife seats' 0.5
 edge-break clearance, and the dowel reams' underside mouths keep their wall
@@ -846,9 +847,10 @@ cuts each bolt to its own hole's measured stack plus **.351 ±.005 in** (8.9154 
 reach. The crossbar median datum D controls the hanger axes in X only:
 their BASIC X location is on D.
 Owner rulings B5 and D2 (2026-11-10, #2333) replace the D locator from the
-left bosses' tangent: D's station is as cast and prints **9.18 ±.03** from
-the G plane on the CAST-DATUMS sheet (`build_fr_top_frame.D_STATION`), and
-the hole table's origin is the F|G (west, rear) corner. The hanger holes
+left bosses' tangent: D's station is as welded and prints **8.35 ±.03** from
+the west socket axes on the WELDMENT sheet (`build_fr_top_frame.D_STATION`),
+and the hole table's BASIC origin is the virtual sharp of the rear-west
+boss's west and rear tangents (rule 10: a corner, never a hole centre). The hanger holes
 left the table; their front and rear Z stations print .XXX from the front
 socket axes (.854 and 7.959) and remain ordinary toleranced dimensions.
 
@@ -962,7 +964,7 @@ and height 3.175 mm do not imply a supplier head tolerance or under-head
 bearing-circle bound. The ordinary hex-head-on-SAE-washer joint is accepted
 practice, not a guaranteed stress or material allowable; no head-minimum,
 neck or radial-play inspection is required. Assemble with washer 96659A104
-seated on the whole faced top, not on as-cast skin.
+seated on the whole faced top, not on unfaced bar.
 The washer's actual ASME B18.21.1 bounds are ID 5.4356 to 5.7658,
 OD 12.573 to 13.081 and thickness 0.9144 to 1.651 mm; use the full conservative
 0.3302 mm radial OD-to-ID runout in the support/clearance stack.
@@ -1026,69 +1028,32 @@ ear, and the ears stand 6.094 ±.005 apart on their inner faces, the title block
 | **`ch-rocker-arm`** ×20 | one piece from solid per its registry, or (sheet note 2, RV-06, owner route v3 2026-10-16) built up: strap MHA-CH-13 from 1018 CF 1/8 × 1-1/2 flat faced to .098 ±.001, about 292 long (11.494 REF), with hub MHA-CH-12 turned from 1018 round and pressed into the strap's reamed hole | **top edge = R800 concave arc** (BASIC R31.486 under a .020 profile, RV-02; the amplitude-bar rides ON it): it is the **2D OUTLINE of the strap, NOT a concave pocket/face**; bottom edge R816 concentric; integral hub .278 ±.002 long, shorter than the 7.62 (.300) channel pitch, so the arm floats on the pivot shaft and follows its rod ([#3114](https://github.com/pedropaulovc/harmonic-analyzer/issues/3114)); reamed pivot bore through the hub, #47 rod-pin hole through the strap | thin strap faced from 1/8 bar ([#2340](https://github.com/pedropaulovc/harmonic-analyzer/issues/2340)); hub wall .064 MIN (RV-03); the CNC mill interpolates the arcs, so they need no jig | strap per its CNC process plan; hub turned; bore and length finished on the joined arm | **CNC** (strap): the first part routed for the CNC mill, from `cad/process/ch_rocker_strap/` (`cam:ch_rocker_strap`); hub on the manual lathe. The oblique jig MHA-CH-06-TL-00 and its held manual route were deleted (2026-11-17) |
 | **`fr-rocker-arm-support`** | made from 1018 bar, 3 × 8 × 8 in (`stock.1018-flat-3x8`; owner ruling 2026-11-20 (Pedro), [#635](https://github.com/pedropaulovc/harmonic-analyzer/issues/635)), modeled and printed as low-carbon steel; trapezoidal wedge, 6.35 mm shell/web | opposed 165.1 mm pockets with **R6.35** internal corners; through cavity with **R12.7** corners; **4× 5/16 through clearance drills** in the 6.35 mm foot for top-down 1/4-20 hex-head screws; .06 × 45° rim chamfer; 2× #8-32 bottoming-tapped seats in the top face, transferred from the MHA-CH-08 brackets at assembly | 6.35 mm web/shell; from solid stock, each pocket reaches about 28.6 mm at the wide foot. R6.35 is ordinary contour geometry on the PM-30MV and does not need square-corner EDM; a 1/8″ end mill can finish the radius, but its long reach in 1018 favors roughing with a stiffer cutter first | solid-stock route: **2 opposed pocket setups** + foot drilling | rough both pockets from 1018 with a larger cutter and finish the R6.35 corners with a 1/8″ end mill; drill the clearance pattern from the seat face |
 
-### Frame (T1: cast top frame)
+### Frame (T1: welded top frame and base)
 
-Owner ruling 2026-11-10
-([#2333](https://github.com/pedropaulovc/harmonic-analyzer/issues/2333),
-option a): `fr-top-frame` is a bought one-off gray-iron sand casting (ASTM A48
-class 25B) poured from a 3D-printed pattern, parted on the faced top plane
-and machined on its seats only. Owner rulings B1-B6 and D1-D6 of the same
-date (#2333) are in the model and on the print:
-
-- **B1 draft.** 2° added on the rail webs, the crossbar web and side walls,
-  the plan gussets, junction lands, hub rib, hub V-gussets and the set-screw
-  boss's side walls (nominal on the underside, the wall thickening toward the
-  top); taken out of the four corner-boss barrels (Ø1.77 held on the faced
-  top).
-- **D1 draft on the faces B1 does not name.** Taken out on the .32 flange's
-  outer and window rims and the hub-rib and land strips flush with them
-  (nominal on the faced top), on the hub boss barrel (Ø1.18 held on the
-  underside) and on the set-screw boss face (.95 held on the faced top).
-- **D4 draft band.** The angle prints 2° +1°/−0 where draft is added and
-  2° ±1° where it is taken out.
-- **B2 as-cast band.** ±.03 on every printed dimension with an as-cast end;
-  machined-to-machined dimensions keep the title block, and every proof
-  charges the ±.03 at the as-cast limits.
-- **B3 boss tops.** The four boss tops are faced seats with a native finish
-  symbol, so .18, .90 and .642 +.010/0 are machined-to-machined; the boss
-  bottom prints 1.69 ±.03 below the faced top.
-- **B4 set-screw boss.** Full rail height to the faced top; its cast face
-  moves .87 → .95 ±.03 from the gooseneck bore axis, held on the faced top;
-  the spot face stays .83.
-- **B5 datum D.** Stays the median plane of the as-cast crossbar sides,
-  .99 ±.03 wide on the faced underside.
-- **B6 cast datum targets.** E1-E3 on three boss bottoms, F1-F2 on the two
-  rear boss barrels and G1 on the rear-west boss barrel.
-- **D2 table origin.** The socket table's origin is the F|G (west, rear)
-  corner and its coordinates are BASIC; the hanger holes leave the table,
-  located .XXX from the socket axes, and keep ⌖ .010 | D.
-- **D3 webs.** Thickness ±.03, median plane ⌖ .06 | A | B; B is a new datum,
-  the 4X socket pattern.
-- **D5 counterbore floor.** .62 from the socket axis (was .65;
-  `fr_frame_attachment_spec.TOP_SCREW_SEAT_Z` 128.524 → 127.762 mm), which
-  also seats MHA-FR-00's four top cross screws 0.76 mm deeper. The head
-  sits .041 under the as-cast mouth at nominal and .0009 under it at the
-  printed limits with the barrel on its socket's axis.
-- **D6 sockets.** Two-tier position, ⌖ Ø.06 | E | F | G over ⌖ Ø.010 | A,
-  the upper tier Ø.06; it prints as two single-segment frames, since the
-  drawing guidelines allow no composite frame.
-
-Main's delegated ruling 2026-11-11 (#2333) adds one frame the rulings do not
-name: the 4X Ø1.77 boss callout carries ⌖ Ø.06 | A | B, each barrel on the
-faced top to the socket pattern. Targets F and G touch the barrels 1.56
-under the faced top, where a 2° ±1° barrel's radius runs ±.042, so the
-sockets' Ø.06 to E | F | G does not hold a barrel to its own socket. The
-socket-to-barrel wall (.247), the keeper-foot clearance (.009) and the
-head recess charge this frame. With the barrel the full .03 off its socket
-and every other limit against it, the cross-screw head can stand .029
-proud of the counterbore mouth. The cap-recess ligament is only .008 over
-its .080 target, far less than a floor .029 deeper would take, so the print
-keeps D5's floor and the residual is the owner's
-([#2516](https://github.com/pedropaulovc/harmonic-analyzer/issues/2516)).
+Owner rulings 2026-12-02 (#3891) make both frame parts welded fabrications
+of AISI 1018 cold-finished bar and plate: Q18 A the top frame, nine pieces;
+Q19 A the base, seven pieces, pocket corners R.26 MAX; Q21 welded at a
+makerspace or on a borrowed machine, process-neutral (MIG default, ER70S-6
+or equivalent, no preheat); Q54 (final, superseding Q22) no stress relief:
+every machined face roughed leaving .02, unclamped, rested overnight at room
+temperature, then finished; Q23 one
+drawing per weldment with the pieces as items, AWS A2.4 symbols and a
+general weld note (`_weld_notes.WELD_NOTES`). The gray-iron casting of owner
+ruling 2026-11-10 (#2333 option a) is superseded, and with it the draft
+rulings B1, D1 and D4, the cast datum targets B6 and D6's E | F | G tier.
+Rulings B2-B5, D2's off-table hanger holes, D3 and D5 still hold (see the
+top frame's registry row). Every dimension with an end the welding can move
+carries **±.03** (`AS_WELDED_BAND`, the base's `AS_WELDED_BAND_MM`);
+machined-to-machined dimensions keep the title block. #3891 Q47 A cuts the
+east rail's 1/4-20 set-screw tap and its spot face before welding, so both
+print ±.04 from the gooseneck bore drilled after it; Q52 A grows the three
+rail webs .51 → .60, so the keeper 2-56 tap drill wall is .0876 against the
+.080 target.
 
 | part | stock / form | key features | machinability hazards | setups | route |
 |---|---|---|---|---|---|
-| **`fr-top-frame`** | gray-iron casting, ASTM A48 class 25B, about 24.2 lb as cast (18.0 lb finished; 17.35 × 10.59 × 1.93 in finished, 2.09 high as cast), poured by an outside foundry from a shop-printed pattern: the casting row `stock.gray-iron-a48-25b-casting` in `cad/config/shop-equipment/stock-to-order.toml` | T-section rails (.32 flange on the faced top, .51 web on the underside, R.12 roots), the .99 crossbar with its 1.117 pockets and four Ø1.77 bosses (on the faced top) .18 proud, as cast with 2° draft and ±.03; **machined:** the faced top (64.5 in²) and faced underside (23.5 in², datum A and both knife seats), the four boss tops, the faced top carried into the two west bosses under the MHA-CH-07 keeper feet (the proud .18 removed inboard of a step .67 ±.01 from each socket axis, its floor one plane with the faced top because each foot's outboard end rests on it, root R.02 max so no root radius lies under a foot tip; owner ruling 2026-11-11, #1038, K5), the edge breaks bordering those faced planes, 4 Ø1.004 sockets bored from solid bosses, 4 Ø1.083 cap recesses and their mouth chamfers, the 33/64 (Ø.5156) gooseneck bore and its mouth chamfer, the 1/4-20 set-screw tap and its Ø.39 spot face, the 4 cross-screw Ø.35 counterbores with their Ø.206 clearance holes and 10-32 far-wall taps, the 2 letter E hanger holes (owner ruling 2026-11-24, fit audit OQ19) with their Ø.1240 dowel reams and #51 knockouts, and the 2 keeper 2-56 taps transferred from MHA-CH-07 at assembly | flat parting on the faced top plane with no undercut along the pull (mesh audit of the farm-built model: 0.0 in² facing the wrong way, every plane wall and barrel at 2.00°), so the pattern needs no core or loose piece; at the as-cast limits the binding walls are the keeper 2-56 tap drill wall .0807 (target .080, floor .060), the counterbore-to-cap-recess ligament .088, the dowel ream to the crossbar side .105 (.098 at its mouth) and the socket to its barrel .247; the fillister head keeps .0009 under the counterbore mouth at the 3° barrel on its socket's axis and can stand .029 proud with the barrel also the boss position's .03 off its socket (owner question #2516); the set-screw spot face keeps .031 of stock; solid bosses are the heaviest sections, so feed them from the boss tops | the spindle stands 7.5 in from the column cover (`ch_rocker_arm_tl_oblique_trammel_spec.THROAT_TO_COVER`) and the frame is 10.59 deep, so each face takes two setups: with the rear boss barrels at the cover, both knife seats (print-worst hulls end 9.17 in from that edge) and both keeper feet (8.98 in) lie inside one pass of a facing cutter 3.35 in or wider, which the shop records do not yet list; the front hanger station (8.85) and the front socket row (9.705) are past the spindle, so the part is turned 180° and each station and socket row there is picked up from the rear row: the two rows are 8.820 apart, past the 8.75 Y travel, so a test indicator in the spindle reads the near side of an MHA-FR-03 tube offcut in each bored rear socket, 8.32 from the front row's axis and inside the travel (#2386); the cross-screw paths are drilled with the part on edge as the base's (#2387) | stress-relieved casting from the foundry; stand it on the three E boss bottoms against F1-F2 and G1 and face the top and the boss tops, turn it over onto the faced top and face the underside to the 1.437 grip (datum A), bore the socket pattern within Ø.06 of E, F and G, then with the top up carry the faced top into the two west bosses to the step .67 from each bored socket axis (square-corner cutter, root R.02 max; pick the floor up on the faced top, so one plane lies under each keeper foot), and transfer-bore the base from it (#2386) |
+| **`fr-top-frame`** | welded 1018 CF bar, 17.35 × 10.59 × 1.93 in finished: 4 corner bosses Ø1-3/4 × 2.00, front and rear rails 1-1/2 × 2 × 14.75, west rail 1-1/2 × 2 × 7.85, crossbar with its 4 gussets from 2 × 2-1/2 × 8.25, east rail with its hub and set-screw boss from 2 × 2 × 7.85 (`fr_top_frame_spec.WELDMENT_ITEMS`) | J1, eight rail ends coped on their boss barrels, 3/16 fillet all around; J2, the crossbar's .40 tongue and gusset feet in the two rail lands, 3/16 bevel groove from top and underside, flush; walls plumb (no draft), T rails .32 flange, .60 web, the .99 crossbar with its 1.117 pockets, four Ø1.77 bosses .18 proud; **machined after welding:** the faced top and underside (datum A, both knife seats), the four boss tops, the west bosses' keeper reliefs .67 from each socket axis (owner ruling 2026-11-11, #1038, K5), 4 Ø1.004 sockets, 4 Ø1.083 cap recesses, the 33/64 gooseneck bore, 4 cross-screw counterbores, Ø.206 clearances and 10-32 far-wall taps, 2 hanger holes with their Ø.1240 dowel reams and #51 knockouts, the 2 keeper 2-56 taps transferred at assembly | at the as-welded limits the binding walls are the keeper 2-56 tap drill wall .0876 (target .080), the counterbore-to-cap-recess ligament .088, the dowel ream to the crossbar side .100 (.098 at its mouth) and the socket to its barrel .336; the set-screw spot face keeps .040 of stock; weld shrinkage pulls the rails toward the bosses, so the sequence balances opposite joints | the spindle stands 7.5 in from the column cover and the frame is 10.59 deep: each face takes two setups, the part turned 180° between them; the socket rows are 8.820 apart, past the 8.75 Y travel, so the far row is picked up from the near row with a test indicator in an MHA-FR-03 tube offcut (#2386); the cross-screw paths are drilled with the part on edge as the base's (#2387) | pieces milled from bar; fit up, tack and weld; no stress relief (Q54): rough every machined face leaving .02, unclamp and rest it overnight; face the top and boss tops, turn over and face the underside to the 1.437 grip (datum A), bore the socket pattern, carry the faced top into the two west bosses, then transfer-bore the base from it (#2386) |
+| **`fr-harmonic-base`** | welded 1018 CF bar and plate: deck plate 3/4 × 12 × 13.25, 2 end bars 2 × 2-1/2 × 11.40 with their socket bosses and lugs, 2 long walls 3/4 × 1-3/4 × 13.25, long rib 3/8 × 1-1/2 × 16.65 and cross rib 3/8 × 1-1/2 × 9.95, half-lapped where they cross (`fr_harmonic_base_notes.WELDMENT_ITEMS`) | W1, the deck plate's ends on the end bars, 3/8 bevel groove from the pocket; W2, the plate's edges on the long walls, and W3, the walls' ends on the end bars, 3/16 bevel groove from outside, flush; W4, each rib on the deck plate, 3/16 fillet one side; pocket corners R.26 MAX; **machined after welding:** the underside faced to the 1.49 pocket depth off the deck plate, the green land and deck to height, the pad and flange outlines, the four sockets (transferred from the top frame) and every seat | the tightest as-welded join is the socket to its wall, .031 at the ±.03 offsets; the 3/4 × 12 deck carries rolling stress that welding and the pocket-side cuts release, which roughing every face leaving .02, unclamping and an overnight rest take out before the finish cuts (Q54, no stress relief) | 18.00 × 11.31 overall, past the 8.25 table and the 8.75 Y travel: the sockets are bored one row per clamping from the top frame (#2386), the cross-screw paths on edge against an angle plate (#2387) | pieces cut and milled; fit up, tack and weld; no stress relief (Q54): rough every face leaving .02, unclamp and rest it overnight; face the underside, then the deck side; bore the sockets from the top frame; drill and tap the seats |
 
 ---
 

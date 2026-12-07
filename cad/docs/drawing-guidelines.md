@@ -1011,6 +1011,22 @@ beside them. Every symbol, abbreviation and phrase is one they can look up.
   part's catalogue spacing in millimetres as REF (`B1 TO B2: 42.00 mm REF,
   KP08 CATALOGUE SPACING`) beside the inch dimensions that control it; that
   is a labelled reference, not mixed units.
+- **Weldments.** A welded part is one part number and one drawing; its
+  pieces are items on that drawing, never separate part numbers. One item
+  table on the sheet that shows the welded views lists each piece's item
+  number, quantity, description and the stock it is cut from, and a balloon
+  names each piece once. Each joint takes an AWS A2.4 weld symbol (fillet or
+  groove, size, both-sides or all-around where it applies), one symbol per
+  joint kind with its count in the tail (`8 PLACES`). One general weld note
+  carries the weld metal's strength (filler class `OR EQUAL`), the stress
+  relief where the part takes one, and that the dimensions apply after
+  welding (Harvey #5); it names no welding process, machine or sequence,
+  which belong to the traveler (rule 7). A dimension with an end the
+  welding can move (a face left as cut before welding) prints its own
+  as-welded band at the dimension; a dimension between two faces machined
+  after welding keeps the title block. A feature cut on a piece before
+  welding is dimensioned on the welded part like any other, with the band
+  its after-welding position holds.
 - **Spelling slips** that a reader cannot misread (`45 DEG` for `45°`, `min.`
   for `MIN`, a thread class repeated on a callout) are polish, never a reason
   on their own to hold a sheet.
@@ -1022,7 +1038,7 @@ The rules distil three shop-floor sources. Their text lives in the
 
 | source | where | used in |
 |---|---|---|
-| James Harvey, *Machine Shop Trade Secrets*, 2nd ed. (Industrial Press, 2013), ch. 9 "Help for Engineers", tips 1–37 | `references/machine-shop-trade-secrets-harvey-2e/` | 1 (#1, #2), 3 (#4), 4 (#15, #37), 6 (#34), 7 (#11, #13), 9 (#17), 10 (#6, #9, #18, #25), 11 (#16, #20, #24), 12 (#12, #13, #14, #19, #33), 16 (#7, #8, #10, #22, #26, #29, #32, #36) |
+| James Harvey, *Machine Shop Trade Secrets*, 2nd ed. (Industrial Press, 2013), ch. 9 "Help for Engineers", tips 1–37 | `references/machine-shop-trade-secrets-harvey-2e/` | 1 (#1, #2), 3 (#4), 4 (#15, #37), 6 (#34), 7 (#11, #13), 9 (#17), 10 (#6, #9, #18, #25), 11 (#16, #20, #24), 12 (#12, #13, #14, #19, #33), 16 (#7, #8, #10, #22, #26, #29, #32, #36), 26 (#5) |
 | Tom Lipton, *Metalworking Sink or Swim* (Industrial Press, 2009), ch. 2 "Brain Food" (communication, drawing and sketching) and ch. 3 "Bean Counter Lounge" (tolerancing and drawing advice to engineers) | `references/metalworking-sink-or-swim-lipton/` | 1, 4 (stock and cleanup allowance, fit by function, explain why), 5 ("a loaded gun"), 7 (leader-flagged notes, no "opposite hand"), 9 (section instead of dimensioning hidden features), 10 (ordinate patterns), 11 (faced-end datums, two for two-sided parts), 15 (conventions, add a sheet, never scale to fit), 16 (theoretical sharp, knife edges, thread relief) |
 | HardTurn, "Why Do Engineers Overengineer Everything?" (YouTube, 2026-10-09), <https://www.youtube.com/watch?v=91nUum8PkXA> | `references/hardturn-why-engineers-overengineer/` | 1 (busy prints, needless detail views), 3 (no extra places on chamfers and radii), 4 (tight only for bearing, sealing, press and critical bores; say why; pass-through holes stay loose), 16 (state the allowable corner radius up front) |
 
@@ -1037,7 +1053,7 @@ Deliberate departures:
   packages stay millimetre until converted, and purchased metric product
   lines keep labelled millimetre reference sheets. Dual dimensions would
   double the text on crowded sheets, so a view carries one unit (rule 26).
-- **Not applicable.** Welded low-quantity assemblies (#5), Delrin (#21), lead
-  times (#23), returning borrowed tools (#27), revision highlighting (#3; each
-  package is regenerated whole and the title block carries its revision), and
-  flex clamping (#35) concern a contract shop rather than this one builder.
+- **Not applicable.** Delrin (#21), lead times (#23), returning borrowed
+  tools (#27), revision highlighting (#3; each package is regenerated whole
+  and the title block carries its revision), and flex clamping (#35) concern
+  a contract shop rather than this one builder.

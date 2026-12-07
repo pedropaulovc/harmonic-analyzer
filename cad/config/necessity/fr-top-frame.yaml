@@ -4,9 +4,10 @@
 # The hanger holes are a letter E drill at the DRILLED HOLES row (owner
 # ruling 2026-11-24, fit audit OQ19): no band, no entry. The frames are owner
 # exceptions (RV-01 crossbar centring, RV-05 the reams' perpendicularity,
-# RV-09 to RV-11 sockets, webs and bosses); the cap recess depth's +.010/0
-# is as wide as the title block's ±.005; the reams' depth .50 MIN is a
-# single limit; the as-cast ±.03 is looser than the title block.
+# RV-10 and RV-11 webs and bosses) or below (the sockets); the cap recess
+# depth's +.010/0 is as wide as the title block's ±.005; the reams' depth
+# .50 MIN is a single limit; the as-welded ±.03 and the set-screw boss and
+# spot face's ±.04 (#3891 Q47 A) are looser than the title block.
 necessity:
   - id: N-01
     feature: "section F-F, Ø.1240 2X REAM ↧ (.50), PRESS FIT MHA-SM-VN-53 DOWEL"
@@ -14,10 +15,10 @@ necessity:
     reason: "press alone holds the locating dowel; no bond or screw"
     source: "sm_vn_knife_mount_dowel_spec PRESS_INTERFERENCE: .0006-.0013 on the .1251-.1253 dowel, the .1240 reamer's modelled cut +.0005/0 (REAM_H7, analysis only) (owner ruling 2026-10-24, T+H3; fit audit 2026-11-23 MHA-FR-02.dowel_press_ream, keep)"
   - id: N-02
-    feature: "sheet 7, 2° +1°/0° DRAFT on the added-draft faces"
+    feature: "sheet 3, 4X tube socket ⌖ Ø.010 | A"
     kind: gap
-    reason: "less draft thins the keeper 2-56 tap wall under .060"
-    source: "owner ruling 2026-11-10 (#2333, D4); machinist exceptions RV-12 and RV-14: wall .0767 at 2°, .0596 at 1°, under the .060 floor"
+    reason: "a wider zone binds the four columns between frames"
+    source: "owner ruling 2026-11-10 (#2333, D6: the lower tier, kept when #3891 Q18 A retired the cast frame above it); the four MHA-FR-03 tubes slide into this pattern and the base's at once"
   - id: N-03
     feature: "sheet 4, front view, 4X counterbore FLOOR CORNER R.010 MAX"
     kind: gap

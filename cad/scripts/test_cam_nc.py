@@ -297,6 +297,17 @@ def test_a_hole_with_its_own_bottom_is_held_to_it(tmp_path):
     assert [f.check for f in findings] == ["holes"]
 
 
+def test_a_peck_is_measured_from_the_deepest_point_drilled_not_its_reentry(tmp_path):
+    # From the floor at Z-2: two 4 mm pecks, each re-entering .5 above the last.
+    pecks = "G0 X10 Y5 Z5\nG0 Z-1.5\nG1 Z-6 F40\nG0 Z5\nG0 Z-5.5\nG1 Z{} F{}\nG0 Z5\n"
+    assert _gcode.check_pecks(_program(tmp_path, pecks.format(-10, 40)), -2.0, 4.0, 40.0) == []
+    too_deep = _gcode.check_pecks(_program(tmp_path, pecks.format(-10.5, 40)), -2.0, 4.0, 40.0)
+    assert ["4.500 in one peck" in f.detail for f in too_deep] == [True]
+    too_fast = _gcode.check_pecks(_program(tmp_path, pecks.format(-10, 60)), -2.0, 4.0, 40.0)
+    assert ["F60.00 over" in f.detail for f in too_fast] == [True]
+    assert [f.check for f in _gcode.check_pecks(_program(tmp_path, "G0 X10 Y5 Z5\n"), -2.0, 4.0, 40.0)] == ["pecks"]
+
+
 def test_rapid_below_the_stock_top_is_caught_but_peck_reentry_is_not(tmp_path):
     entering = _program(tmp_path, "G0 X10 Y5 Z5\nG0 Z-0.5\nG1 Z-4 F100\nG0 Z5\n")
     assert [f.check for f in _gcode.check_rapids_clear(entering, 0.0, [(10.0, 5.0)])] == ["rapid"]
@@ -1257,6 +1268,47 @@ def test_engagement_follows_an_arc_and_a_slot(tmp_path):
     first, second = [e for e in _gcode.engagements(_program(tmp_path, rings), stock, 1.0) if e.move.centre]
     assert first.side == "both" and first.radial == pytest.approx(2.0, abs=0.06)
     assert second.side == "climb" and second.radial == pytest.approx(0.5, abs=0.06)
+
+
+def test_a_plunge_is_a_straight_drop_and_a_helix_is_not_one(tmp_path):
+    stock = ((-20.0, 20.0), (-20.0, 20.0), (0.0, 5.0))
+    kwargs = {"stock": stock, "radius": 1.0, "max_radial": None, "plunge_feed": 100.0}
+    # A full turn of helix ending over its start, 2 down, at the side feed:
+    # a ramp, which the plunge feed does not govern.
+    helix = _program(tmp_path, "M3 S2000\nG0 X5 Y0 Z6\nG1 Z5 F100\nG2 X5 Y0 Z3 I-5 J0 F300\nG0 Z8\n")
+    assert _gcode.check_engagement(helix, **kwargs) == []
+    # A straight drop into the stock at that feed is a plunge over its feed.
+    drop = "M3 S2000\nG0 X5 Y0 Z6\nG1 Z5 F100\nG1 Z3 F{}\nG0 Z8\n"
+    assert [f.detail for f in _gcode.check_engagement(_program(tmp_path, drop.format(300)), **kwargs)] == [
+        "X5.000 Y0.000 -> X5.000 Y0.000 Z3.000: plunges 2.000 into stock at F300.0, over the plunge feed 100.0"
+    ]
+    assert _gcode.check_engagement(_program(tmp_path, drop.format(100)), **kwargs) == []
+
+
+def test_a_shank_beside_a_wall_the_flutes_finished_must_stand_off_it(tmp_path):
+    # The part is Y > 10, 10 deep, the stock 5 wider, with 6 of flute: the
+    # first level finishes the wall to Z-5, the second to Z-10 with its shank
+    # beside the first's wall from Z-4 up. A shank .02 wider than the cutter
+    # rubs that wall when the second level runs on the first's line; .1
+    # further off, it clears.
+    stock = ((0.0, 10.0), (5.0, 14.0), (-10.0, 0.0))
+    levels = "M3 S2000\nG0 X-5 Y7 Z1\nG1 Z-5 F100\nG1 X15\nG0 Z1\nG0 X-5 Y{y}\nG1 Z-10\nG1 X15\nG0 Z1\n"
+    kwargs = {"stock": stock, "radius": 3.0, "shank_radius": 3.02, "flute_length": 6.0, "min_clear": 0.02, "cell": 0.01}
+    rubbing = _gcode.check_shank(_program(tmp_path, levels.format(y=7)), **kwargs)
+    assert [f.check for f in rubbing] == ["shank"] and "X-5.000 Y7.000 -> X15.000 Y7.000 Z-10.000" in rubbing[0].detail
+    assert _gcode.check_shank(_program(tmp_path, levels.format(y=6.9)), **kwargs) == []
+    # The same stand-off with a shank .1 wider than the cutter rubs again.
+    wider = _gcode.check_shank(_program(tmp_path, levels.format(y=6.9)), **{**kwargs, "shank_radius": 3.1})
+    assert [f.check for f in wider] == ["shank"]
+    # The shank looks as far as the floor asks: on a line 4.5 off the wall
+    # its surface is 1.48 off, which a 1.6 floor fails and a 1.4 floor passes.
+    far = _program(tmp_path, levels.format(y=5.5))
+    assert [f.check for f in _gcode.check_shank(far, **{**kwargs, "min_clear": 1.6})] == ["shank"]
+    assert _gcode.check_shank(far, **{**kwargs, "min_clear": 1.4}) == []
+    # A box no feed move cuts proves nothing.
+    away = ((50.0, 60.0), (0.0, 14.0), (-10.0, 0.0))
+    missed = _gcode.check_shank(_program(tmp_path, levels.format(y=6.9)), **{**kwargs, "stock": away})
+    assert [f.detail for f in missed] == [f"no feed move cuts the stock {away}"]
 
 
 def test_a_bundle_not_built_from_this_checkout_exits_2_before_freecad(tmp_path, monkeypatch):
