@@ -178,27 +178,72 @@ def test_a_section_resumes_in_inches_after_the_tool_change_macros(tmp_path):
     assert old[2] == pytest.approx((1.5, 0.25, -0.2))
 
 
+_Z_FIRST = "line 12: M6 T3: a Z move before X and Y are both positioned from the parked head"
+_UNSTATED = "line 12: M6 T3: G17 G20 G54 G90 G94 not restated before its first move (the tool-change macros leave G21 G94 G90 G49)"
+_UNFED = "line 12: M6 T3: no F word in inches before its first feed (the macros leave F30)"
+
+
 def test_the_tool_change_check_needs_the_resume(tmp_path):
     assert _gcode.check_tool_changes(_program(tmp_path, _RESUMED), 0.0, [3]) == []
+    # The old file's F words come under the macros' G21: millimetres a minute.
     details = [f.detail for f in _gcode.check_tool_changes(_program(tmp_path, _OLD), 0.0, [3])]
-    assert details == [
-        "line 12: M6 T3: G17 G20 G54 G90 G94 not restated before its first move (the tool-change macros leave G21 G94 G90 G49)",
-        "line 12: M6 T3: its first move names Z before any X/Y move from the parked head",
-    ]
+    assert details == [_UNSTATED, _Z_FIRST, _UNFED]
     unfed = _RESUMED.replace("G1 Z-0.2000 F1.5000", "G1 Z-0.2000")
-    assert [f.detail for f in _gcode.check_tool_changes(_program(tmp_path, unfed), 0.0, [3])] == [
-        "line 12: M6 T3: no F word before its first feed (the macros leave F30)",
-    ]
+    assert [f.detail for f in _gcode.check_tool_changes(_program(tmp_path, unfed), 0.0, [3])] == [_UNFED]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "detail"),
+    [
+        # A G53 retract first, then Z down with X and Y still over the setter.
+        ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "G53 G0 Z0.0000\nG0 Z0.3000\nG0 X1.5000 Y0.2500", _Z_FIRST),
+        # One axis positioned, the other still at the setter.
+        ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "G0 Y0.2500\nG0 X1.5000 Z0.3000", _Z_FIRST),
+        # A G10, an F or a bare G28 under the macros' G21 before the restatement.
+        (f"M6 T3\n{_gcode.RESUME_LINE}", f"M6 T3\nG10 L20 P1 Z0.1000\n{_gcode.RESUME_LINE}", _UNSTATED),
+        (f"M6 T3\n{_gcode.RESUME_LINE}", f"M6 T3\nF1.5000\n{_gcode.RESUME_LINE}", _UNSTATED),
+        (f"M6 T3\n{_gcode.RESUME_LINE}", f"M6 T3\nG28\n{_gcode.RESUME_LINE}", _UNSTATED),
+        # A bare move after the M6 runs in the macros' G1.
+        ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "X1.5000 Y0.2500\nG0 Z0.3000", "line 12: M6 T3: its first move names no motion (the macros leave G1 F30)"),
+    ],
+)
+def test_the_resume_check_follows_the_section_past_its_first_line(tmp_path, old, new, detail):
+    assert _RESUMED.count(old) == 1
+    found = [f.detail for f in _gcode.check_tool_change_resume(_program(tmp_path, _RESUMED.replace(old, new)))]
+    assert detail in found
+
+
+@pytest.mark.parametrize(
+    ("body", "inserted"),
+    [
+        # Z first: the first later X and Y.
+        (["M3 S1200", "G0 Z0.3000", "G0 X1.5000 Y0.2500", "G1 Z-0.2000 F1.5000"], "G0 X1.5000 Y0.2500"),
+        # X and Y on separate later lines.
+        (["G0 Z0.3000", "G0 X1.5000", "G0 Y0.2500"], "G0 X1.5000 Y0.2500"),
+        # One axis already positioned keeps its place; the other from a later line.
+        (["G0 Y0.2500", "G0 X1.5000 Z0.3000"], "G0 X1.5000 Y0.2500"),
+        # A G53 retract, a G10 and a probe move are no targets and no Z move.
+        (["G53 G0 Z0.0000", "G10 L20 P1 X0.0000 Y0.0000", "G0 Z0.3000", "G38.2 X0.5000 Y0.5000 F3.0", "G0 X1.0000 Y2.0000"],
+         "G0 X1.0000 Y2.0000"),
+    ],
+)
+def test_a_resumed_section_moves_x_and_y_before_z(body, inserted):
+    out = _gcode.resume_after_tool_changes(["M5", "M6 T3", *body])
+    assert out[:3] == ["M5", "M6 T3", _gcode.RESUME_LINE]
+    first_z = next(i for i, line in enumerate(out) if line.startswith("G0 Z") or " Z" in line and not line.startswith("G53"))
+    assert out[first_z - 1] == inserted
+
+
+def test_a_resumed_section_already_over_the_work_is_left_as_posted():
+    body = ["M3 S1200", "G0 X1.5000 Y0.2500", "G0 Z0.3000", "G1 Z-0.2000 F1.5000"]
+    assert _gcode.resume_after_tool_changes(["M6 T3", *body]) == ["M6 T3", _gcode.RESUME_LINE, *body]
 
 
 def test_verify_holds_every_m6_to_the_resume(tmp_path):
     # A file whose recipe declares no tool_changes check still resumes right.
     (tmp_path / "p.nc").write_text(_OLD, encoding="utf-8")
     found = cam_nc.verify([("p", "spindle", {"rpm": [2000, 1200]})], tmp_path)
-    assert [f.detail for f in found] == [
-        "line 12: M6 T3: G17 G20 G54 G90 G94 not restated before its first move (the tool-change macros leave G21 G94 G90 G49)",
-        "line 12: M6 T3: its first move names Z before any X/Y move from the parked head",
-    ]
+    assert [f.detail for f in found] == [_UNSTATED, _Z_FIRST, _UNFED]
     (tmp_path / "p.nc").write_text(_RESUMED, encoding="utf-8")
     assert cam_nc.verify([("p", "spindle", {"rpm": [2000, 1200]}), ("p", "tool_changes", {"z_top": 0.0, "tools": [3]})], tmp_path) == []
 
