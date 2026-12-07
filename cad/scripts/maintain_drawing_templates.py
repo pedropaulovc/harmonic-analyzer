@@ -3,8 +3,8 @@
 This edits copies, never the checked-in templates, and never opens a second
 session. The CLI is a run_build entry point; farm bootstrap callers invoke
 maintain_templates(adapter) inside their existing run_build instead. Website,
-general-note ("inside-corner") and line-weight edits are independent
-selectable operations.
+general-note ("inside-corner"), line-weight and drafting-standard ("ansi")
+edits are independent selectable operations.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import json
 import math
 import re
 import sys
+from pathlib import Path
 from typing import Any, Iterator
 
 from solidworks_mcp.adapters.sw_type_info import constant
@@ -47,7 +48,7 @@ _SOURCE_GENERAL_NOTE = "\r\n".join((EDGE_BREAK_LINK, THREAD_LINK))
 _SOURCE_INSIDE_CORNER_NOTE = "HA_INSIDE_CORNERS"
 _SW_NOTE = 6  # swAnnotationType_e.swNote
 _SW_SF_SYMBOL = 7  # swAnnotationType_e.swSFSymbol
-OPERATIONS = ("website", "inside-corner", "line-weights")
+OPERATIONS = ("website", "inside-corner", "line-weights", "ansi")
 OUTPUT_DIR = CAD_ROOT / "out" / "templates"
 _CLEARANCE = 0.0004  # Native text-box clearance to existing notes and cell rules.
 _UNIFORM_M = 1e-6  # Rendered rows share x and pitch to a micrometre.
@@ -132,6 +133,187 @@ _LINE_FONT_SETTINGS = (
         for option in _EXTENSION_OPTIONS
     ),
 )
+# Issue #4206: SolidWorks renders some annotations per the document's BASE
+# drafting standard, and only a loaded standard moves it. Writing
+# swDetailingDimensionStandard reads back ANSI but keeps the ISO rendering
+# (a one-sided weld symbol keeps ISO 2553's dashed identification line). The
+# "ansi" operation loads the seat's stock ANSI standard, then writes back the
+# template's own value of every setting the load resets that today's sheets
+# print, so the sheets keep their look. It keeps stock ANSI for:
+# - the base standard on every scope (_ANSI_SCOPES), the point of the change;
+# - what new_project_drawing re-pins on every drawing: dimension text/leader
+#   style on every scope (and with it the misc linear/angular/radial leader
+#   styles), linear and alternate precision, linear decimal places;
+# - the weld-symbol text format and leader weight: no sheet prints a native
+#   weld symbol yet.
+# The restored keys are every other (preference, scope) on which the HA
+# templates differed from stock ANSI 2027 (WeldAnsiProbe property dump,
+# farm run 20261207T062554941Z).
+ANSI_STANDARD_NAME = "HARMONIC-ANSI"
+_STOCK_ANSI_NAME = "ANSI"
+_ANSI_SCOPES = (
+    _NO_OPTION,
+    "swDetailingBalloon",
+    "swDetailingDatum",
+    "swDetailingGeometricTolerance",
+    "swDetailingLocationLabel",
+    "swDetailingNote",
+    "swDetailingRevisionCloud",
+    "swDetailingSurfaceFinishSymbol",
+    "swDetailingWeldSymbol",
+    *_DIMENSION_OPTIONS,
+    "swDetailingAuxiliaryView",
+    "swDetailingDetailView",
+    "swDetailingOrthoView",
+    "swDetailingMiscView",
+    "swDetailingSectionView",
+)
+# (kind, preference, scope). A preference with per-annotation scopes is written
+# per scope first, then at swDetailingNoOptionSpecified, which some scoped
+# preferences refuse to write but report as an alias; readback is the contract.
+_ANSI_RESTORED = (
+    ("Integer", "swDetailingArrowStyleForDimensions", _NO_OPTION),
+    ("Integer", "swDetailingAuxViewLabels_Label", _NO_OPTION),
+    ("Integer", "swDetailingAuxView_ViewIndication", _NO_OPTION),
+    ("Integer", "swDetailingChamferDimLeaderStyle", _NO_OPTION),
+    ("Integer", "swDetailingGtolLeaderStyle", _NO_OPTION),
+    ("Integer", "swDetailingLinearForeshortened", "swDetailingLinearDimension"),
+    ("Integer", "swDetailingLinearForeshortened", _NO_OPTION),
+    ("Integer", "swDetailingNotesLeaderStyle", _NO_OPTION),
+    ("Integer", "swDetailingSFSymbolLeaderStyle", _NO_OPTION),
+    ("Integer", "swDetailingVirtualSharpStyle", _NO_OPTION),
+    ("Integer", "swLineFontVisibleEdgesThickness", _NO_OPTION),
+    ("Integer", "swSheetMetalBendNotesLeaderDisplay", _NO_OPTION),
+    ("Integer", "swUnitsMassPropDecimalPlaces", _NO_OPTION),
+    (
+        "Toggle",
+        "swCollinearChainDimensionArrowHeadTermination",
+        "swDetailingLinearDimension",
+    ),
+    ("Toggle", "swCollinearChainDimensionArrowHeadTermination", _NO_OPTION),
+    (
+        "Toggle",
+        "swDetailingAngularRunningDisplayAsChain",
+        "swDetailingAngularRunningDimension",
+    ),
+    ("Toggle", "swDetailingAngularRunningDisplayAsChain", _NO_OPTION),
+    ("Toggle", "swDetailingAnnotationUseBentLeaders", _NO_OPTION),
+    ("Toggle", "swDetailingAuxView_SimplifiedDetailed", _NO_OPTION),
+    ("Toggle", "swDetailingCenterMarkUseCenterLine", _NO_OPTION),
+    ("Toggle", "swDetailingDimANSIBentLeader", "swDetailingAngleDimension"),
+    ("Toggle", "swDetailingDimANSIBentLeader", "swDetailingLinearDimension"),
+    ("Toggle", "swDetailingDimBreakAroundArrow", _NO_OPTION),
+    ("Toggle", "swDetailingDisplayWithBrokenLeaders", _NO_OPTION),
+    ("Toggle", "swDetailingNotesDisplayWithBentLeader", _NO_OPTION),
+    ("Toggle", "swDisplayPlanes", _NO_OPTION),
+    ("Double", "swDetailingArrowHeight", _NO_OPTION),
+    ("Double", "swDetailingArrowWidth", _NO_OPTION),
+    ("Double", "swDetailingBalloonFrameLineThicknessCustom", "swDetailingBalloon"),
+    ("Double", "swDetailingBalloonFrameLineThicknessCustom", _NO_OPTION),
+    ("Double", "swDetailingBalloonLeaderLineThicknessCustom", "swDetailingBalloon"),
+    ("Double", "swDetailingBalloonLeaderLineThicknessCustom", _NO_OPTION),
+    ("Double", "swDetailingBreakLineGap", _NO_OPTION),
+    ("Double", "swDetailingCenterMarkSize", _NO_OPTION),
+    ("Double", "swDetailingCenterlineExtension", _NO_OPTION),
+    ("Double", "swDetailingDatumFrameLineThicknessCustom", _NO_OPTION),
+    ("Double", "swDetailingDatumLeaderLineThicknessCustom", _NO_OPTION),
+    ("Double", "swDetailingDimFontHeight", _NO_OPTION),
+    ("Double", "swDetailingGtolFrameLineThicknessCustom", _NO_OPTION),
+    ("Double", "swDetailingGtolLeaderLineThicknessCustom", _NO_OPTION),
+    (
+        "Double",
+        "swDetailingLocationLabelFrameLineThicknessCustom",
+        "swDetailingLocationLabel",
+    ),
+    ("Double", "swDetailingLocationLabelFrameLineThicknessCustom", _NO_OPTION),
+    ("Double", "swDetailingNoteFontHeight", _NO_OPTION),
+    ("Double", "swDetailingNoteLeaderLineThicknessCustom", _NO_OPTION),
+    (
+        "Double",
+        "swDetailingRevisionCloudLineThicknessCustom",
+        "swDetailingRevisionCloud",
+    ),
+    ("Double", "swDetailingRevisionCloudLineThicknessCustom", _NO_OPTION),
+    ("Double", "swDetailingSFSymbolLeaderLineThicknessCustom", _NO_OPTION),
+    ("Double", "swDetailingSectionArrowHeight", _NO_OPTION),
+    ("Double", "swDetailingSectionArrowLength", _NO_OPTION),
+    ("Double", "swDetailingSectionArrowWidth", _NO_OPTION),
+    ("Double", "swDetailingWitnessLineExtension", _NO_OPTION),
+    ("Double", "swDetailingWitnessLineGap", _NO_OPTION),
+    ("Double", "swLineFontAdjoiningComponentCustom", _NO_OPTION),
+    ("Double", "swLineFontBendLineDownThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontBendLineUpThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontBreakLineThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontConstructionCurvesThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontCosmeticThreadThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontCrosshatchThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontDetailBorderThicknessCustom", "swDetailingDetailView"),
+    ("Double", "swLineFontDetailBorderThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontEnvelopeComponentThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontExplodedLinesThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontHiddenEdgesThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontHideTangentEdgeThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontSketchCurvesThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontTangentEdgesThicknessCustom", _NO_OPTION),
+    ("Double", "swLineFontVisibleEdgesThicknessCustom", _NO_OPTION),
+    ("Double", "swPageSetupPrinterNormalLineWeight", _NO_OPTION),
+    ("Double", "swPageSetupPrinterThinLineWeight", _NO_OPTION),
+    ("TextFormat", "swDetailingAnnotationTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingAuxView_DelimiterTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingAuxView_LabelTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingAuxView_NameTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingAuxView_RotationTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingAuxView_ScaleTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingBalloonTextFormat", "swDetailingBalloon"),
+    ("TextFormat", "swDetailingBalloonTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingBendTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingBillOfMaterialTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingDatumTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingDetailLabelTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingDetailTextFormat", "swDetailingDetailView"),
+    ("TextFormat", "swDetailingDetailTextFormat", _NO_OPTION),
+    *(
+        ("TextFormat", f"swDetailingDetailView_{part}TextFormat", scope)
+        for part in ("Delimiter", "Label", "Name", "Scale")
+        for scope in ("swDetailingDetailView", _NO_OPTION)
+    ),
+    *(
+        ("TextFormat", "swDetailingDimensionTextFormat", scope)
+        for scope in ("swDetailingDimension", *_DIMENSION_OPTIONS, _NO_OPTION)
+    ),
+    ("TextFormat", "swDetailingFamilyTableTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingGeneralTableTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingGeometricToleranceTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingHoleTableTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingLocationLabelTextFormat", "swDetailingLocationLabel"),
+    ("TextFormat", "swDetailingLocationLabelTextFormat", _NO_OPTION),
+    *(
+        ("TextFormat", f"swDetailingMiscView_{part}TextFormat", scope)
+        for part in ("Delimiter", "Name", "Scale")
+        for scope in ("swDetailingMiscView", _NO_OPTION)
+    ),
+    ("TextFormat", "swDetailingNoteTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingOrthoView_DelimiterTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingOrthoView_NameTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingOrthoView_ScaleTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingPunchTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingRevisionTableTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingSectionLabelDelimiterTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingSectionLabelLabelTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingSectionLabelNameTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingSectionLabelScaleTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingSectionLabelTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingSectionTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingSectionView_RotationTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingSurfaceFinishTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingTableTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingTitleBlockTableTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingViewArrowTextFormat", _NO_OPTION),
+    ("TextFormat", "swDetailingViewTextFormat", _NO_OPTION),
+    ("TextFormat", "swSheetMetalBendNotesTextFormat", _NO_OPTION),
+)
+# Height is written through whichever authority the template used.
+_HEIGHT_FIELDS = ("CharHeight", "CharHeightInPts", "IsHeightSpecifiedInPts")
 
 
 def _numbers(values: Any) -> list[float]:
@@ -656,6 +838,177 @@ def _line_weights(model: Any) -> None:
             raise RuntimeError(f"document line font {name} readback differs")
 
 
+def _preference(extension: Any, kind: str, name: str, scope: str) -> Any:
+    pref = constant(name)
+    option = constant(scope)
+    if kind == "Integer":
+        return int(extension.GetUserPreferenceInteger(pref, option))
+    if kind == "Toggle":
+        return bool(extension.GetUserPreferenceToggle(pref, option))
+    if kind == "Double":
+        return float(extension.GetUserPreferenceDouble(pref, option))
+    fmt = _early_bound(
+        extension.GetUserPreferenceTextFormat(pref, option), "ITextFormat"
+    )
+    if fmt is None:
+        raise RuntimeError(f"document text format {name}:{scope} is unreadable")
+    values = {}
+    for field in _FONT_FIELDS:
+        value = _read_member(fmt, field)
+        if not isinstance(value, (str, bool, int, float)):
+            raise TypeError(f"ITextFormat.{field} returned {type(value).__name__}")
+        values[field] = value
+    return values
+
+
+def _same(expected: Any, actual: Any) -> bool:
+    if isinstance(expected, dict):
+        return expected.keys() == actual.keys() and all(
+            _same(expected[key], actual[key]) for key in expected
+        )
+    if isinstance(expected, float):
+        return math.isclose(expected, actual, abs_tol=1e-10)
+    return expected == actual
+
+
+def _set_preference(
+    extension: Any, kind: str, name: str, scope: str, value: Any
+) -> bool:
+    pref = constant(name)
+    option = constant(scope)
+    if kind == "Integer":
+        return bool(extension.SetUserPreferenceInteger(pref, option, value))
+    if kind == "Toggle":
+        return bool(extension.SetUserPreferenceToggle(pref, option, value))
+    if kind == "Double":
+        return bool(extension.SetUserPreferenceDouble(pref, option, value))
+    fmt = _early_bound(
+        extension.GetUserPreferenceTextFormat(pref, option), "ITextFormat"
+    )
+    for field in _FONT_FIELDS:
+        if field not in _HEIGHT_FIELDS and _read_member(fmt, field) != value[field]:
+            setattr(fmt, field, value[field])
+    if value["IsHeightSpecifiedInPts"]:
+        fmt.CharHeightInPts = value["CharHeightInPts"]
+    else:
+        fmt.CharHeight = value["CharHeight"]
+    return bool(extension.SetUserPreferenceTextFormat(pref, option, fmt))
+
+
+def _ansi_state(model: Any) -> dict[str, Any]:
+    """Base standard per scope, the standard's name and every restored key."""
+    extension = _early_bound(model.Extension, "IModelDocExtension")
+    return {
+        "base_standards": {
+            scope: _preference(
+                extension, "Integer", "swDetailingDimensionStandard", scope
+            )
+            for scope in _ANSI_SCOPES
+        },
+        "standard_name": str(
+            extension.GetUserPreferenceString(
+                constant("swDetailingDimensionStandardName"), constant(_NO_OPTION)
+            )
+        ),
+        "settings": {
+            f"{kind}:{name}:{scope}": _preference(extension, kind, name, scope)
+            for kind, name, scope in _ANSI_RESTORED
+        },
+    }
+
+
+def _stock_ansi_standard(sw: Any) -> dict[str, Any]:
+    """Save the seat's stock ANSI drafting standard as a loadable .sldstd."""
+    revision = str(sw.RevisionNumber())
+    # SOLIDWORKS major revision 35 is SOLIDWORKS 2027.
+    year = 1992 + int(revision.split(".")[0])
+    template = Path(
+        rf"C:\ProgramData\SOLIDWORKS\SOLIDWORKS {year}\templates\Drawing.DRWDOT"
+    )
+    if not template.is_file():
+        raise RuntimeError(f"stock ANSI drawing template is missing: {template}")
+    path = OUTPUT_DIR / "stock-ansi.sldstd"
+    path.unlink(missing_ok=True)
+    model = _early_bound(sw.NewDocument(str(template), 0, 0.0, 0.0), "IModelDoc2")
+    if model is None:
+        raise RuntimeError(f"failed to instantiate {template}")
+    try:
+        extension = _early_bound(model.Extension, "IModelDocExtension")
+        state = _ansi_state(model)
+        ansi = int(constant("swDetailingStandardANSI"))
+        if state["standard_name"] != _STOCK_ANSI_NAME or set(
+            state["base_standards"].values()
+        ) != {ansi}:
+            raise RuntimeError(
+                f"{template.name} is not stock ANSI: {state['base_standards']!r}, "
+                f"{state['standard_name']!r}"
+            )
+        # The built-in standard refuses SaveDraftingStandard until modified:
+        # flip one toggle and flip it back, so it saves as a custom standard
+        # whose every value is still stock ANSI (WeldAnsiProbe V10).
+        toggle = constant("swDraftingStandardAllUppercaseForTable")
+        option = constant(_NO_OPTION)
+        was = bool(extension.GetUserPreferenceToggle(toggle, option))
+        for value in (not was, was):
+            if not extension.SetUserPreferenceToggle(toggle, option, value):
+                raise RuntimeError("failed to touch the stock ANSI standard")
+        if bool(extension.GetUserPreferenceToggle(toggle, option)) != was:
+            raise RuntimeError("stock ANSI standard did not return to its value")
+        if not extension.SaveDraftingStandard(str(path)) or not path.is_file():
+            raise RuntimeError("SaveDraftingStandard wrote no stock ANSI standard")
+    finally:
+        sw.CloseDoc(str(model.GetTitle()))
+    return {
+        "revision": revision,
+        "template": str(template),
+        "stock": state,
+        "sldstd": str(path),
+        "sldstd_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+    }
+
+
+def _ansi(model: Any, standard: Path, *, evidence: dict[str, Any]) -> None:
+    """Load stock ANSI, then restore the template's printed look over it."""
+    extension = _early_bound(model.Extension, "IModelDocExtension")
+    template = _ansi_state(model)
+    evidence["template"] = template
+    if not extension.LoadDraftingStandard(str(standard)):
+        raise RuntimeError(f"LoadDraftingStandard({standard.name}) failed")
+    evidence["loaded"] = _ansi_state(model)
+    # Scoped keys precede their swDetailingNoOptionSpecified alias in
+    # _ANSI_RESTORED. An alias may refuse the write and still read back the
+    # scoped value, so the readback below, not the return, is the contract.
+    evidence["writes"] = {
+        f"{kind}:{name}:{scope}": _set_preference(
+            extension,
+            kind,
+            name,
+            scope,
+            template["settings"][f"{kind}:{name}:{scope}"],
+        )
+        for kind, name, scope in _ANSI_RESTORED
+    }
+    if not extension.RenameDraftingStandard(ANSI_STANDARD_NAME):
+        raise RuntimeError(f"failed to rename the standard {ANSI_STANDARD_NAME}")
+    restored = _ansi_state(model)
+    evidence["restored"] = restored
+    ansi = int(constant("swDetailingStandardANSI"))
+    problems = [
+        f"{key}: template {value!r}, restored {restored['settings'][key]!r}"
+        for key, value in template["settings"].items()
+        if not _same(value, restored["settings"][key])
+    ]
+    problems += [
+        f"base standard {scope} reads {value}"
+        for scope, value in restored["base_standards"].items()
+        if value != ansi
+    ]
+    if restored["standard_name"] != ANSI_STANDARD_NAME:
+        problems.append(f"standard name reads {restored['standard_name']!r}")
+    if problems:
+        raise RuntimeError("ANSI conversion did not hold: " + "; ".join(problems))
+
+
 def _preserved(
     before: dict[str, Any],
     after: dict[str, Any],
@@ -700,7 +1053,23 @@ def _preserved(
             "formats",
             "linked_text",
             "has_multiple_fonts",
+            "run_fonts",
         ):
+            if key == "run_fonts":
+                # Rendered font and height per run: a template-default note
+                # follows the document's note text format.
+                if original["name"] == block:
+                    continue
+                expected = [
+                    (run["font"], run["height_m"]) for run in original["text_runs"]
+                ]
+                if expected != [
+                    (run["font"], run["height_m"]) for run in current["text_runs"]
+                ]:
+                    raise RuntimeError(
+                        f"template note {original['name']!r} changed run fonts"
+                    )
+                continue
             expected = original[key]
             if key == "linked_text" and website:
                 expected = expected.replace(OLD_WEBSITE, NEW_WEBSITE)
@@ -723,6 +1092,7 @@ def maintain_templates(
     sw = _early_bound(adapter.swApp, "ISldWorks")
     previous_model = adapter.currentModel
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    standard = _stock_ansi_standard(sw) if "ansi" in operations else None
     outputs = {}
     for layout, spec in DRAWING_TEMPLATES.items():
         source = spec.path.resolve()
@@ -735,6 +1105,8 @@ def maintain_templates(
             "operations": list(operations),
             "status": "incomplete",
         }
+        if standard is not None:
+            report["ansi_standard"] = standard
         model = None
         try:
             # Instantiate the source rather than opening it writable: SaveAs can
@@ -755,6 +1127,11 @@ def maintain_templates(
                 json.dumps(report, indent=2) + "\n", encoding="utf-8"
             )
             with _telemetry.span("templates.edit", layout=str(layout)):
+                if standard is not None:
+                    # Document-wide, so outside the sheet-format edit.
+                    conversion: dict[str, Any] = {}
+                    report["ansi"] = conversion
+                    _ansi(model, Path(standard["sldstd"]), evidence=conversion)
                 drawing.EditTemplate()
                 if "website" in operations:
                     _website(drawing)
@@ -850,6 +1227,13 @@ def maintain_templates(
                     raise RuntimeError(
                         "saved template document line weights did not persist"
                     )
+                if standard is not None:
+                    persisted = _ansi_state(model)
+                    report["ansi_reopened"] = persisted
+                    if not _same(report["ansi"]["restored"], persisted):
+                        raise RuntimeError(
+                            "saved template drafting standard did not persist"
+                        )
             if hashlib.sha256(source.read_bytes()).hexdigest() != source_digest:
                 raise RuntimeError("checked-in source template was modified")
             saved = hashlib.sha256(output.read_bytes()).hexdigest()
