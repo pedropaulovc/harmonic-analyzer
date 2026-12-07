@@ -72,8 +72,9 @@ jobs:
       contents: read
       id-token: write
     env:
-      FREECAD_VERSION: '1.1.4'
-      FREECAD_SHA256: '4828741fc91ee37fafcdb97a1abacb18b04ba451ac4372d9ff7a7349b36f4d6d'
+      FREECAD_VERSION: '26.3'
+      FREECAD_ASSET: 'FreeCAD_26.3-Windows-x86_64.7z'
+      FREECAD_SHA256: '097f7bb05e43770583599ed9f079ae3a70649be23a776fa7c426cb33c3413a5a'
       PYTEST_ADDOPTS: '-rs'
     steps:
       # The PR head itself, not the merge with main: the cache holds the
@@ -110,8 +111,7 @@ jobs:
         if: steps.freecad-cache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
-          $name = "FreeCAD_$env:FREECAD_VERSION-Windows-x86_64-py311.7z"
-          curl.exe -fsSL --retry 3 -o "$env:RUNNER_TEMP/freecad.7z" "https://github.com/FreeCAD/FreeCAD/releases/download/$env:FREECAD_VERSION/$name"
+          curl.exe -fsSL --retry 3 -o "$env:RUNNER_TEMP/freecad.7z" "https://github.com/FreeCAD/FreeCAD/releases/download/$env:FREECAD_VERSION/$env:FREECAD_ASSET"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Install FreeCAD
         shell: pwsh

@@ -11,7 +11,7 @@ FreeCAD install, which no build dependency tracks. Run it by hand after
 changing ``_as_machined.py`` or ``_freecad_as_machined.py``, or after
 upgrading FreeCAD:
 ``uv run --frozen python -m pytest -q cad/scripts/test_as_machined_freecad.py``.
-It skips only when no FreeCAD 1.1+ is found.
+It skips only when no FreeCAD 26.3+ is found.
 """
 
 from __future__ import annotations

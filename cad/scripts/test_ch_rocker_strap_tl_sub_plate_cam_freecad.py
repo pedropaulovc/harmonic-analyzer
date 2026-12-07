@@ -11,7 +11,7 @@ Not in any ``check:*`` gate (``dodo._UNGATED``): it runs the local FreeCAD
 install, which no build dependency tracks. Run it by hand after changing the
 recipe or its plan:
 ``uv run --frozen python -m pytest -q cad/scripts/test_ch_rocker_strap_tl_sub_plate_cam_freecad.py``.
-It skips only when no FreeCAD 1.1+ is found.
+It skips only when no FreeCAD 26.3+ is found.
 """
 
 from __future__ import annotations

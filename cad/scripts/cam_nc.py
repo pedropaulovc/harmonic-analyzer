@@ -35,7 +35,7 @@ gate-mode recipe, its as-machined report found nothing). Any failure
 removes every output and exits 1, so a stale or unchecked program is never
 left beside a manifest; a feature bundle not built from this checkout's
 geometry (``_features_provenance``, #3668) exits 2 before FreeCAD runs.
-FreeCAD (1.1 or later) is ``$HARMONIC_FREECAD`` or the
+FreeCAD (26.3 or later) is ``$HARMONIC_FREECAD`` or the
 newest discovered install; the task fails loud when there is none.
 """
 
@@ -64,13 +64,17 @@ import _shop_equipment
 import _telemetry
 
 FREECAD_ENV = "HARMONIC_FREECAD"
-RESULT_MARKER = "FREECAD_CAM_RESULT "
+# The runtime writes its result (posted files, FreeCAD version, post file, or
+# the traceback) to this file in the staging directory. Not a console line:
+# FreeCAD 26.3 interleaves its own console output into the middle of lines.
+RESULT_NAME = "freecad_result.json"
 STAGING_DIR = ".staging"
 # The base bar's nine programs build and post in about 20 s; a hung FreeCAD
 # must not hold the task forever.
 FREECAD_TIMEOUT_S = 900
-# The runtime uses FreeCAD 1.1's CAM API (Path.Tool.toolbit, Path.Post.Processor).
-MIN_FREECAD = (1, 1)
+# The runtime uses FreeCAD 26.3's CAM API (MillFace Angle, Drilling
+# PeckRetract and ChipBreakEnabled, the class grbl post).
+MIN_FREECAD = (26, 3)
 # freecadcmd's console output, rewritten every run and kept after a failure.
 LOG_NAME = "freecadcmd.log"
 
@@ -89,7 +93,7 @@ def _path_version(path: str) -> tuple[int, ...]:
 
 
 def freecad_version(freecadcmd: Path) -> tuple[int, int]:
-    """(major, minor) that ``freecadcmd --version`` reports ("FreeCAD 1.1.4 ...")."""
+    """(major, minor) that ``freecadcmd --version`` reports ("FreeCAD 26.3.0 ...")."""
     try:
         out = subprocess.run([str(freecadcmd), "--version"], capture_output=True, text=True,
                              encoding="utf-8", errors="replace", timeout=120, check=False)
@@ -105,7 +109,7 @@ def resolve_freecadcmd() -> Path:
     """``$HARMONIC_FREECAD`` (the ``freecadcmd`` executable) wins; otherwise the
     newest ``FreeCAD <version>`` install under the per-user or machine-wide
     Windows program directories, then ``freecadcmd`` on PATH. The one chosen
-    must report FreeCAD 1.1 or later: the runtime uses 1.1's CAM API."""
+    must report FreeCAD 26.3 or later: the runtime uses 26.3's CAM API."""
     override = os.environ.get(FREECAD_ENV)
     if override:
         if not Path(override).is_file():
@@ -125,20 +129,19 @@ def resolve_freecadcmd() -> Path:
         elif which:
             chosen = Path(which)
         else:
-            raise FreeCadError(f"no FreeCAD found; install FreeCAD 1.1 or set ${FREECAD_ENV} to freecadcmd")
+            raise FreeCadError(f"no FreeCAD found; install FreeCAD 26.3 or set ${FREECAD_ENV} to freecadcmd")
     version = freecad_version(chosen)
     if version < MIN_FREECAD:
         raise FreeCadError(f"{chosen} is FreeCAD {version[0]}.{version[1]}; the CAM runtime needs {MIN_FREECAD[0]}.{MIN_FREECAD[1]}+")
     return chosen
 
 
-def parse_result(output: str) -> dict[str, Any]:
-    """The runtime's single result line. Its absence is a failure, never success:
+def parse_result(path: Path) -> dict[str, Any]:
+    """The runtime's result file. Its absence is a failure, never success:
     freecadcmd exits 0 even when its script raised."""
-    lines = [line for line in output.splitlines() if line.startswith(RESULT_MARKER)]
-    if len(lines) != 1:
-        raise FreeCadError(f"FreeCAD printed {len(lines)} result lines (output tail: {output[-1500:]!r})")
-    result = json.loads(lines[0].removeprefix(RESULT_MARKER))
+    if not path.is_file():
+        raise FreeCadError(f"FreeCAD wrote no result ({path.name})")
+    result = json.loads(path.read_text(encoding="utf-8"))
     if "error" in result:
         raise FreeCadError(f"FreeCAD CAM failed:\n{result['error']}")
     return result
@@ -149,12 +152,13 @@ def run_freecad(recipe: Path, ctx: dict[str, Any], programs, staging: Path, free
     runtime's result (posted files, FreeCAD version, post script). The full
     console output goes to ``log``, which outlives the staging directory."""
     spec = staging / "spec.json"
+    result = staging / RESULT_NAME
     spec.write_text(json.dumps({
         "recipe": str(Path(recipe).resolve()),
         "ctx": ctx,
         "programs": [[name, list(keys)] for name, keys in programs],
         "out_dir": str(staging.resolve()),
-        "marker": RESULT_MARKER,
+        "result": str(result.resolve()),
     }), encoding="utf-8")
     completed = subprocess.run(
         [str(freecadcmd), str(_cam_programs.RUNTIME_PATH)],
@@ -165,7 +169,7 @@ def run_freecad(recipe: Path, ctx: dict[str, Any], programs, staging: Path, free
     output = completed.stdout + completed.stderr
     log.write_text(output, encoding="utf-8")
     try:
-        return parse_result(output)
+        return parse_result(result)
     except FreeCadError as exc:
         raise FreeCadError(f"{exc}\n(full freecadcmd output: {log})") from exc
 

@@ -11,8 +11,8 @@ the part with OCC booleans. Each move's removed volume is the part's volume
 before less after. Then the as-machined solid against the CAD STEP: volume,
 centre of mass, bound box, the material left (as-machined less CAD) and the
 gouges (CAD less as-machined), each region's volume and thickness (the
-farthest tessellation point of the region from the other solid). It prints
-one marker line of JSON: the results, or the traceback.
+farthest tessellation point of the region from the other solid). It writes
+the spec's ``result`` file: JSON of the results, or the traceback.
 
 Measured on FreeCAD 1.1.4 headless (the column clamp trial, 2026-11-25):
 
@@ -443,7 +443,8 @@ def main():
         result = {"freecad_version": ".".join(FreeCAD.Version()[:3]), "parts": parts}
     except Exception:  # noqa: BLE001 -- the traceback is the host's report
         result = {"error": traceback.format_exc()}
-    print(spec["marker"] + json.dumps(result), flush=True)
+    with open(spec["result"], "w", encoding="utf-8") as handle:
+        json.dump(result, handle)
 
 
 main()

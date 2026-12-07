@@ -710,7 +710,7 @@ machining setups into G-code with FreeCAD's CAM workbench, run headless.
 `build` and `release` run every enrolled part's `cam:<stem>` task
 (`build_bare` runs none); `uv run --frozen python -m doit cam:<stem>` runs
 one. It runs on the submitter, like the travelers, even under the farm
-executor (no farm worker has FreeCAD), and needs FreeCAD 1.1 or
+executor (no farm worker has FreeCAD), and needs FreeCAD 26.3 or
 later: `$HARMONIC_FREECAD` names `freecadcmd`, otherwise the newest
 `FreeCAD <version>` install under the Windows program directories is used, and
 the task fails when there is none (or when it is older than 1.1). It writes

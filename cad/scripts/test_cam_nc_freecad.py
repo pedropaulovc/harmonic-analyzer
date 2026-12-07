@@ -8,7 +8,7 @@ runs the local FreeCAD install, which no build dependency tracks, and the
 build must not pay for a FreeCAD run. Run it by hand after changing
 ``cam_nc.py`` or ``_freecad_cam_runtime.py``, or after upgrading FreeCAD:
 ``uv run --frozen python -m pytest -q cad/scripts/test_cam_nc_freecad.py``.
-It skips only when no FreeCAD 1.1+ is found.
+It skips only when no FreeCAD 26.3+ is found.
 """
 
 from __future__ import annotations
