@@ -1522,16 +1522,51 @@ def is_jaw_shape(name: str) -> bool:
     return bool(_JAW_SHAPE.match(name))
 
 
+def _ring_distance(c: dict, p: Point) -> float:
+    """XY distance from ``p`` to a keep-out circle: a disc, or with ``inner``
+    the annulus between it and the ``radius``; with ``clip`` ({``axis``: 0 or
+    1, ``value``, ``keep``: ``"below"`` or ``"above"``}) only its part on that
+    side of the line. A clipped shape's distance is the larger of the two
+    parts' (exact square to the clip line, short of it near the cut ends)."""
+    rho = math.dist(c["centre"], p[:2])
+    near = max(rho - c["radius"], c.get("inner", 0.0) - rho, 0.0) if "inner" in c else rho - c["radius"]
+    clip = c.get("clip")
+    if clip is not None:
+        beyond = p[clip["axis"]] - clip["value"]
+        near = max(near, beyond if clip["keep"] == "below" else -beyond, 0.0)
+    return near
+
+
+def _polygon_distance(poly: dict, p: Point) -> float:
+    """XY distance from ``p`` to a keep-out convex polygon's ``points``
+    (either winding); 0 inside it."""
+    pts = poly["points"]
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, [*pts[1:], pts[0]]))
+    inside = True
+    best = math.inf
+    for a, b in zip(pts, [*pts[1:], pts[0]]):
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        if (ex * (p[1] - a[1]) - ey * (p[0] - a[0])) * area < 0:
+            inside = False
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / (ex * ex + ey * ey)))
+        best = min(best, math.hypot(p[0] - a[0] - t * ex, p[1] - a[1] - t * ey))
+    return 0.0 if inside else best
+
+
 def check_keep_out(
     program: Program,
     radius: float,
     boxes: Sequence[dict] = (),
     circles: Sequence[dict] = (),
     clearance: float = 0.0,
+    polys: Sequence[dict] = (),
 ) -> list[Finding]:
     """No move, rapid or feed, brings the cutter (``radius``) into a fixture
-    shape below its top: each of ``boxes`` an ``x`` × ``y`` rectangle, each of
-    ``circles`` a ``centre`` and ``radius``, each with a ``name`` and a
+    shape, or a feature the part keeps, below its top: each of ``boxes`` an
+    ``x`` × ``y`` rectangle, each of ``circles`` a ``centre`` and ``radius``
+    (with ``inner`` an annulus, a boss round a bore the same program cuts;
+    with ``clip`` only its part on one side of a line, :func:`_ring_distance`),
+    each of ``polys`` a convex polygon's ``points``, each with a ``name`` and a
     ``z_top`` below which the cutter must miss it. A shape with a
     ``z_bottom`` (stock overhanging its support, air under it) spans only the
     band between the two: there the cutter's path from one sampled point to
@@ -1547,9 +1582,8 @@ def check_keep_out(
     line. The programmed point is the tool's lowest (an end mill's end, a
     drill's or chamfer mill's point)."""
     shapes = [(b, lambda p, b=b: _box_distance(b, p)) for b in boxes]
-    shapes += [
-        (c, lambda p, c=c: math.dist(c["centre"], p[:2]) - c["radius"]) for c in circles
-    ]
+    shapes += [(c, lambda p, c=c: _ring_distance(c, p)) for c in circles]
+    shapes += [(g, lambda p, g=g: _polygon_distance(g, p)) for g in polys]
     hits: dict[str, list[str]] = {}
     # shape name -> (count, least clearance, its line, its point)
     thin: dict[str, tuple[int, float, int, Point]] = {}
@@ -1639,13 +1673,20 @@ def engagements(
     stock: Sequence[Sequence[float]],
     radius: float,
     cell: float = ENGAGEMENT_CELL_MM,
+    tops: Sequence[dict] = (),
+    rate: float = _RATE_MM,
 ) -> list[Engagement]:
     """Cut the box ``stock`` ((x0, x1), (y0, y1), (z0, z1), its top z1) with a
     flat end mill of ``radius``, every move in order (rapids too, so the
     stock stays true), on a height field of ``cell`` squares, and return one
-    :class:`Engagement` per feed move. Each removed cell is placed along the
+    :class:`Engagement` per feed move. Each of ``tops`` (an ``x`` × ``y``
+    rectangle and its ``z_top``, a later one over an earlier) sets the
+    stock's top there instead: a weldment's pieces standing at their own
+    heights, none over z1. Each removed cell is placed along the
     move where its leading edge reached it (a line's offset from its path,
-    an arc's from its circle, G17 only)."""
+    an arc's from its circle, G17 only); the radial engagement is the most
+    over any ``rate`` of travel (a coarse ``cell`` wants a longer one: its
+    count per stretch is noisier)."""
     import numpy as np
 
     (x0, x1), (y0, y1), (_z0, top) = stock
@@ -1653,6 +1694,11 @@ def engagements(
     xs = x0 + (np.arange(nx) + 0.5) * (x1 - x0) / nx
     ys = y0 + (np.arange(ny) + 0.5) * (y1 - y0) / ny
     height = np.full((nx, ny), float(top))
+    for piece in tops:
+        if piece["z_top"] > top:
+            raise ValueError(f"a stock top at Z{piece['z_top']:.3f} stands over the stock's Z{top:.3f}")
+        (px0, px1), (py0, py1) = piece["x"], piece["y"]
+        height[np.ix_((xs >= px0) & (xs <= px1), (ys >= py0) & (ys <= py1))] = piece["z_top"]
     area = (x1 - x0) / nx * (y1 - y0) / ny
     result: list[Engagement] = []
     for index, m in enumerate(program.moves):
@@ -1705,7 +1751,7 @@ def engagements(
             # Per mm along the removed band's mean radius: an annular band w
             # wide (a side cut, a slot) then reads w.
             contact = max(r_arc + float(outward.mean()), cell)
-            n = max(1, math.ceil(r_arc * sweep / _RATE_MM - 1e-9))
+            n = max(1, math.ceil(r_arc * sweep / rate - 1e-9))
             per_bin = contact * sweep / n
             # Moving clockwise, the left of travel is outward of the circle.
             offset = outward if m.motion is Motion.ARC_CW else -outward
@@ -1719,7 +1765,7 @@ def engagements(
             along = ((rx - m.start[0]) * dx + (ry - m.start[1]) * dy) / length
             offset = ((rx - m.start[0]) * -dy + (ry - m.start[1]) * dx) / length
             reached = np.clip(along - np.sqrt(np.clip(radius**2 - offset**2, 0.0, None)), 0.0, length) / length
-            n = max(1, math.ceil(length / _RATE_MM - 1e-9))
+            n = max(1, math.ceil(length / rate - 1e-9))
             per_bin = length / n
         counts = np.bincount(np.minimum((reached * n).astype(int), n - 1), minlength=n)
         radial = float(counts.max() * area / per_bin)
@@ -1742,18 +1788,25 @@ def check_engagement(
     program: Program,
     stock: Sequence[Sequence[float]],
     radius: float,
-    max_radial: float,
-    z: float | None = None,
+    max_radial: float | None,
+    z: float | Sequence[float] | None = None,
     window: Sequence[Sequence[float]] | None = None,
     min_length: float = 0.0,
     cut: str | None = None,
     cell: float = ENGAGEMENT_CELL_MM,
+    max_axial: float | None = None,
+    tops: Sequence[dict] = (),
+    rate: float = _RATE_MM,
 ) -> list[Finding]:
     """The passes a plan declares a radial width for meet no more stock than
-    that: the program cuts the box ``stock`` (:func:`engagements`), and every
-    feed move selected (both ends at ``z`` when given, both ends' XY inside
+    that: the program cuts the box ``stock`` (:func:`engagements`, with its
+    ``tops`` and ``rate``), and every
+    feed move selected (both ends at ``z``, or at one of several, when given, both ends' XY inside
     ``window`` ((x0, x1), (y0, y1)) when given, at least ``min_length`` long)
-    meets at most ``max_radial`` across its travel, to within one ``cell``;
+    meets at most ``max_radial`` across its travel (unless None) and at most
+    ``max_axial`` of stock depth (when given: a level's depth, which a pass
+    through stock some earlier level left standing exceeds), each to within
+    one ``cell``;
     with ``cut`` (``"conventional"``/``"climb"``, declared as on
     :func:`check_side_passes`) every one that meets stock meets it the
     declared way: on the cutter's left for conventional under M3, on its
@@ -1767,20 +1820,22 @@ def check_engagement(
 
     def selected(m: Move) -> bool:
         return (
-            (z is None or (_close(m.start[2], z) and _close(m.end[2], z)))
+            (z is None or any(_close(m.start[2], v) and _close(m.end[2], v) for v in (z if isinstance(z, Sequence) else (z,))))
             and all(wx0 - _TOL_MM <= p[0] <= wx1 + _TOL_MM and wy0 - _TOL_MM <= p[1] <= wy1 + _TOL_MM for p in (m.start, m.end))
             and m.length >= min_length
         )
 
-    chosen = [e for e in engagements(program, stock, radius, cell) if selected(e.move)]
+    chosen = [e for e in engagements(program, stock, radius, cell, tops, rate) if selected(e.move)]
     if not chosen:
         return [Finding(program.name, "engagement", f"no feed move at Z {z} in {window} at least {min_length} long")]
     findings = []
     for e in chosen:
         m = e.move
         where = f"X{m.start[0]:.3f} Y{m.start[1]:.3f} -> X{m.end[0]:.3f} Y{m.end[1]:.3f} Z{m.end[2]:.3f}"
-        if e.radial > max_radial + cell:
+        if max_radial is not None and e.radial > max_radial + cell:
             findings.append(Finding(program.name, "engagement", f"{where} meets {e.radial:.3f} radial > {max_radial:.3f}"))
+        if max_axial is not None and e.axial > max_axial + cell:
+            findings.append(Finding(program.name, "engagement", f"{where} meets {e.axial:.3f} deep > {max_axial:.3f}"))
         if cut is None or not e.side:
             continue
         if m.spindle == 0:

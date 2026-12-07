@@ -407,7 +407,7 @@ land_rough_mm = 48.26
 flange_rough_mm = 13.208
 outline_past_mm = 1.27
 pad_wall_mm = 35.052
-top_rough_minutes = 70
+top_rough_minutes = 145
 # Work tops and deepest cuts over the table (envelope): on 1 in blocks, the
 # underside .02 over them: the plate's top 3.26, the outline's bottom .97;
 # deck down, the underside 2.00 up (finish).
@@ -1085,7 +1085,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Same file, `M6 T1` (3/8 end mill; set 2800; about {{process.top_rough_minutes:d}} min): over the near band (Y to {{process.band_overlap_mm:in.3dot}} past the middle), leaving {{process.finish_stock_mm:in.3dot}} on each: the deck top to {{process.deck_rough_mm:in.3dot}}, the lands to {{process.land_rough_mm:in.3dot}}, the deck's outline; the pad's outline in levels of {{process.rough_level_max_mm:in.3dot}} down to the flange top, {{process.flange_rough_mm:in.3dot}}; the flange's outline down to {{process.outline_past_mm:in.3dot}} below Z0. Program end."
+instruction = "Same file, `M6 T1` (3/8 end mill; set 2800; about {{process.top_rough_minutes:d}} min): over the near band (Y to {{process.band_overlap_mm:in.3dot}} past the middle), leaving {{process.finish_stock_mm:in.3dot}} on each: the deck top to {{process.deck_rough_mm:in.3dot}}, the lands to {{process.land_rough_mm:in.3dot}} over the end bars' full length, the deck's outline; the pad's sides from the end bars' top down to the flange top, {{process.flange_rough_mm:in.3dot}}, in levels of {{process.rough_level_max_mm:in.3dot}}, each level in passes {{process.rough_stepover_mm:in.3dot}} wide or less from the welded corners in; the flange's sides the same down to {{process.outline_past_mm:in.3dot}} below Z0. Program end."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "top faces", kind = "end", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.top_level_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [-228.6, 228.6] },

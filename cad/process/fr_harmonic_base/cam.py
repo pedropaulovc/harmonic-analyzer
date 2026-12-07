@@ -599,6 +599,20 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     _agree(plan, "land_rough_mm", land + ff)
     _agree(plan, "flange_rough_mm", flange_top + ff)
     past = -p["outline_past_mm"]
+    # The pad's levels start from the end bars' welded top: their inner
+    # edge, under the deck's .02, stands there past the plate's rim.
+    pad_top = max(bar_top, land + ff)
+
+    def rings(outline: tuple[float, float, float]) -> list[float]:
+        """Cutter-centre offsets round ``outline``, outermost first: equal
+        bands, none wider than the rough stepover, from the welded metal
+        farthest out (the end bars' outer corners off the outline's corner
+        arc) in to the ring leaving finish_stock_mm on the outline."""
+        hx, hy, rad = outline
+        reach = max(math.hypot(welded_end - (hx - rad), bar_half - (hy - rad)) - rad, welded_end - hx, welded_y - hy)
+        n = max(1, math.ceil((reach - ff) / p["rough_stepover_mm"] - 1e-9))
+        width = (reach - ff) / n
+        return [ff + r + width * k for k in range(n - 1, -1, -1)]
 
     def rough_top(band: str) -> list[str]:
         mirror = band == "B"
@@ -609,13 +623,39 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         for z in _levels(deck_top + ff, land + ff, p["top_level_mm"] + 1e-6):  # the plate's rim past the deck's sides
             row = [rim if mirror else -rim]
             _face(tp, -(deck[0] + r + LEAD_MM), deck[0] + r + LEAD_MM, row, z)
-        _face_band(tp, lead, deck[0] + ff + r, -rim, ymax, p["face_stepover_mm"], land + ff, mirror)  # the end bars
+        # The end bars, corners and all (to their welded ends' full length).
+        _face_band(tp, lead, deck[0] + ff + r, -bar_half, ymax, p["face_stepover_mm"], land + ff, mirror)
         for z in _levels(deck_top + ff, land + ff, p["top_level_mm"] + 1e-6):
             _rrect_band(tp, *deck, ff + r, ymax, band, z, lead)
-        for z in _levels(land + ff, flange_top + ff, p["rough_level_max_mm"] + 1e-6):
-            _rrect_band(tp, *pad, ff + r, ymax, band, z, lead)
-        for z in _levels(flange_top + ff, past, p["rough_level_max_mm"] + 1e-6):
-            _rrect_band(tp, *flange, ff + r, ymax, band, z, lead)
+        # The pad's and the flange's sides, each level in rings from the
+        # welded corners in. A ring whose inside edge clears the welded
+        # sides cuts only this band's two corner arcs, each entered and left
+        # in the air off the end bars; the rest run whole, entered beside the
+        # stock. Each whole ring ends on the band's edge at the far end bar:
+        # a slot along that edge first, in to the last ring, clears the strip
+        # past it each ring's end would otherwise meet.
+        end = -1.0 if mirror else 1.0
+        for outline, top, bottom in ((pad, pad_top, flange_top + ff), (flange, flange_top + ff, past)):
+            hx, hy, rad = outline
+            offsets = rings(outline)
+            sides = max(welded_end - hx, max(welded_y, bar_half) - hy)
+            for z in _levels(top, bottom, p["rough_level_max_mm"] + 1e-6):
+                tp.plunge(end * lead, end * ymax, z)
+                tp.line(end * (hx + offsets[-1]), end * ymax)
+                tp.up()
+                for off in offsets:
+                    if off - r < sides + LEAD_MM:
+                        _rrect_band(tp, *outline, off, ymax, band, z, max(lead, hx + off + LEAD_MM))
+                        continue
+                    cx, cy = hx - rad, hy - rad
+                    arcs = (
+                        [((hx + off, cy), (cx, hy + off), (cx, cy)), ((-cx, hy + off), (-(hx + off), cy), (-cx, cy))] if mirror
+                        else [((-(hx + off), -cy), (-cx, -(hy + off)), (-cx, -cy)), ((cx, -(hy + off)), (hx + off, -cy), (cx, -cy))]
+                    )
+                    for start, finish, centre in arcs:
+                        tp.plunge(*start, z)
+                        tp.arc_ccw(start, finish, centre)
+                        tp.up()
         return tp.lines
 
     stock_top = ((-welded_end, welded_end), (-welded_y, welded_y), (-ff, plate_top))
@@ -638,6 +678,45 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     standard(name, plate_top, ["spot", "em-3-8"], [[spot_rpm], [em_rpm]], past)
     expect.append([f"{name}@0", "holes", {"centres": [list(m) for m in marks], "z_bottom": _r(mark_z)}])
     standard("fr-harmonic-base-08-top-rough-b", plate_top, ["em-3-8"], [[em_rpm]], past)
+    # The rough top cuts the box as welded (deck up): the plate on the walls,
+    # the end bars beside them, each piece at its own top, air round them.
+    # Every feed move meets at most a level's depth of it (stock an earlier
+    # level left standing, a corner the end bars' facing missed, is met
+    # deeper), the pad's and flange's rings at most the rough stepover across
+    # (their sides and corner arcs, not the short lead-ins along the band's
+    # edge), and no cutter enters the deck, pad or flange the finish cuts
+    # (each outline .02 out) below its rough height.
+    bar_x0 = welded_end - p["end_bar_width_mm"]
+    field_y = bar_half + 4 * r
+    weld_stock = ((-(lead + r), lead + r), (-field_y, field_y), (past - 1.0, plate_top))
+    weld_tops = [
+        {"x": weld_stock[0], "y": weld_stock[1], "z_top": past - 1.0},
+        *({"x": tuple(sorted((s * bar_x0, s * welded_end))), "y": (-bar_half, bar_half), "z_top": bar_top} for s in (1, -1)),
+        *({"x": (-bar_x0, bar_x0), "y": tuple(sorted((s * plate_half_w, s * welded_y))), "z_top": plate_top - plate_t} for s in (1, -1)),
+        {"x": (-p["plate_length_mm"] / 2, p["plate_length_mm"] / 2), "y": (-plate_half_w, plate_half_w), "z_top": plate_top},
+    ]
+    ring_levels = [_r(z) for z in (*_levels(pad_top, flange_top + ff, p["rough_level_max_mm"] + 1e-6),
+                                   *_levels(flange_top + ff, past, p["rough_level_max_mm"] + 1e-6))]
+    finished: list[dict[str, Any]] = []
+    for what, (hx, hy, rad), z_keep in (("deck", deck, deck_top + ff), ("pad", pad, land + ff), ("flange", flange, flange_top + ff)):
+        hx, hy, rad = hx + ff, hy + ff, rad + ff
+        finished += [
+            {"name": f"the finished {what}", "x": (-hx, hx), "y": (-(hy - rad), hy - rad), "z_top": _r(z_keep)},
+            {"name": f"the finished {what}", "x": (-(hx - rad), hx - rad), "y": (-hy, hy), "z_top": _r(z_keep)},
+        ]
+    corners = [
+        {"name": f"the finished {what}", "centre": [sx * (hx - rad), sy * (hy - rad)], "radius": rad + ff, "z_top": _r(z_keep)}
+        for what, (hx, hy, rad), z_keep in (("deck", deck, deck_top + ff), ("pad", pad, land + ff), ("flange", flange, flange_top + ff))
+        for sx in (1, -1) for sy in (1, -1)
+    ]
+    for program in ("fr-harmonic-base-07-top-rough-a@1", "fr-harmonic-base-08-top-rough-b@0"):
+        expect += [
+            [program, "engagement", {"stock": weld_stock, "radius": r, "max_radial": None,
+                                     "max_axial": p["rough_level_max_mm"], "tops": weld_tops, "cell": 0.5}],
+            [program, "engagement", {"stock": weld_stock, "radius": r, "max_radial": p["rough_stepover_mm"], "rate": 2.0,
+                                     "z": ring_levels, "min_length": 20.0, "tops": weld_tops, "cell": 0.25}],
+            [program, "keep_out", {"radius": r, "boxes": finished, "circles": corners}],
+        ]
 
     # ---------------------------------------------------------- 09 / 12 finish top
     rough_top_z = deck_top + ff
