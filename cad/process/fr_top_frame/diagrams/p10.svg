@@ -20,9 +20,9 @@
   <line class="leader" x1="430.0" y1="350.0" x2="309.0" y2="289.5"/>
   <circle class="leader-dot" cx="309.0" cy="289.5" r="2.0"/>
   <text class="label" x="430.0" y="362.0">1/4-20 tap, .80 deep in the #7</text>
-  <line class="leader" x1="520.0" y1="400.0" x2="370.3" y2="334.7"/>
+  <line class="leader" x1="440.0" y1="400.0" x2="370.3" y2="334.7"/>
   <circle class="leader-dot" cx="370.3" cy="334.7" r="2.0"/>
-  <text class="label" x="520.0" y="412.0">gooseneck, drilled after welding</text>
+  <text class="label" x="440.0" y="412.0">gooseneck, drilled after welding</text>
   <line class="leader" x1="250.0" y1="480.0" x2="245.4" y2="409.8"/>
   <circle class="leader-dot" cx="245.4" cy="409.8" r="2.0"/>
   <text class="label" x="240.0" y="492.0">the 5/8 parallel under EAST's top edge, at the moving jaw</text>
