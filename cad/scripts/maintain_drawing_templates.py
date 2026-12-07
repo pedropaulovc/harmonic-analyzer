@@ -259,6 +259,8 @@ _ANSI_RESTORED = (
     ("Double", "swPageSetupPrinterNormalLineWeight", _NO_OPTION),
     ("Double", "swPageSetupPrinterThinLineWeight", _NO_OPTION),
     ("TextFormat", "swDetailingAnnotationTextFormat", _NO_OPTION),
+    # The view-label font cascades into every view-label font: write it first.
+    ("TextFormat", "swDetailingViewTextFormat", _NO_OPTION),
     ("TextFormat", "swDetailingAuxView_DelimiterTextFormat", _NO_OPTION),
     ("TextFormat", "swDetailingAuxView_LabelTextFormat", _NO_OPTION),
     ("TextFormat", "swDetailingAuxView_NameTextFormat", _NO_OPTION),
@@ -309,11 +311,12 @@ _ANSI_RESTORED = (
     ("TextFormat", "swDetailingTableTextFormat", _NO_OPTION),
     ("TextFormat", "swDetailingTitleBlockTableTextFormat", _NO_OPTION),
     ("TextFormat", "swDetailingViewArrowTextFormat", _NO_OPTION),
-    ("TextFormat", "swDetailingViewTextFormat", _NO_OPTION),
     ("TextFormat", "swSheetMetalBendNotesTextFormat", _NO_OPTION),
 )
 # Height is written through whichever authority the template used.
 _HEIGHT_FIELDS = ("CharHeight", "CharHeightInPts", "IsHeightSpecifiedInPts")
+# Restore passes; cascading writes settle by the second.
+_ANSI_WRITE_PASSES = 3
 
 
 def _numbers(values: Any) -> list[float]:
@@ -975,19 +978,31 @@ def _ansi(model: Any, standard: Path, *, evidence: dict[str, Any]) -> None:
     if not extension.LoadDraftingStandard(str(standard)):
         raise RuntimeError(f"LoadDraftingStandard({standard.name}) failed")
     evidence["loaded"] = _ansi_state(model)
-    # Scoped keys precede their swDetailingNoOptionSpecified alias in
-    # _ANSI_RESTORED. An alias may refuse the write and still read back the
-    # scoped value, so the readback below, not the return, is the contract.
-    evidence["writes"] = {
-        f"{kind}:{name}:{scope}": _set_preference(
-            extension,
-            kind,
-            name,
-            scope,
-            template["settings"][f"{kind}:{name}:{scope}"],
-        )
-        for kind, name, scope in _ANSI_RESTORED
-    }
+    # Write only keys that differ: an equal write is not a no-op (writing the
+    # unchanged visible-edge custom thickness switches that font to the Custom
+    # slot). Writes cascade: the view-label font overwrites every detail and
+    # section label font, so write in passes until the readback settles. An
+    # swDetailingNoOptionSpecified alias may refuse a write yet read back its
+    # scoped value, so the readback, not the return, is the contract.
+    writes: dict[str, list[bool]] = {}
+    evidence["writes"] = writes
+    for _ in range(_ANSI_WRITE_PASSES):
+        current = _ansi_state(model)["settings"]
+        pending = [
+            (kind, name, scope)
+            for kind, name, scope in _ANSI_RESTORED
+            if not _same(
+                template["settings"][f"{kind}:{name}:{scope}"],
+                current[f"{kind}:{name}:{scope}"],
+            )
+        ]
+        if not pending:
+            break
+        for kind, name, scope in pending:
+            key = f"{kind}:{name}:{scope}"
+            writes.setdefault(key, []).append(
+                _set_preference(extension, kind, name, scope, template["settings"][key])
+            )
     if not extension.RenameDraftingStandard(ANSI_STANDARD_NAME):
         raise RuntimeError(f"failed to rename the standard {ANSI_STANDARD_NAME}")
     restored = _ansi_state(model)
