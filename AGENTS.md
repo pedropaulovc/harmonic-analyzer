@@ -1202,6 +1202,12 @@ fail a build):
 result, use `build.py --force-cache-refresh part:pn_pen_rod
 --force-cache-refresh-reason "Owner - Investigate unchanged-input result" part:pn_pen_rod`.
 The same flags work on `farm_build.py run`.
+A forced refresh of a part or assembly re-mints its execution token, which re-keys
+every dependent (`package:features`, its drawing, the parent assembly, `export`,
+`package:release`). So refresh only when the cached result itself is wrong, and
+rebuild those dependents in the same run. Never use it as a worker or farm smoke
+test; prove a worker from a throwaway-salt proof branch (a never-merged
+`_DEFAULT_SALT` change) instead.
 The label option is repeatable and accepts comma-separated exact task names.
 Only remote-cache-keyed leaves in the selected dependency closure qualify; ordinary
 stamped `check:*` tasks, aggregators, `prechips` and `gallery` do not. New cached
