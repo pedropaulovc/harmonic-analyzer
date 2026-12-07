@@ -6178,12 +6178,12 @@ requirement(
         "nominal_dia": (TAP_DRILL_MM[SET_SCREW_THREAD], (("_hole_spec", "TAP_DRILL_MM"),)),
         "thru": (True, ((_BUILD, "SET_TAP_SPEC"),)),
         "into": ("gooseneck", ((_BUILD, "SET_TAP_SPEC"),)),
-        "axis_below_top": (limits(SCREW_AXIS_BELOW_RAIL_TOP, _R["set screw axis from rail top"], unit=UNIT), ("SCREW_AXIS_BELOW_RAIL_TOP", _UNIT_SRC)),
+        "axis_below_top": (limits(SCREW_AXIS_BELOW_RAIL_TOP, _P["SetSpotFromTop"], _PIECE_BAND, unit=UNIT), ("SCREW_AXIS_BELOW_RAIL_TOP", "HUB_SET_FROM_AXIS_BAND", _UNIT_SRC)),
         "axis_below_top_nominal": (SCREW_AXIS_BELOW_RAIL_TOP, ("SCREW_AXIS_BELOW_RAIL_TOP",)),
         "axis_below_top_from": ("top", ("SCREW_AXIS_BELOW_RAIL_TOP",)),
         "mate": ("MHA-FR-VN-52", ("HUB_SET_BOSS_FROM_AXIS",)),
     },
-    precision={"dia": 3, "axis_below_top": _R["set screw axis from rail top"]},
+    precision={"dia": 3, "axis_below_top": _P["SetSpotFromTop"]},
 )
 requirement(
     "set_spot",
