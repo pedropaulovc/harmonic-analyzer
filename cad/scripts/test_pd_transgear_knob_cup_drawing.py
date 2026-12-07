@@ -708,7 +708,6 @@ def _walk_pocket(
     )
     state = {"chucking": 1, "face": 0.0, "rim": [0.0, 0.0, 0.0], "depth": [0.0] * 3,
              "zr": None, "zr_chucking": None, "same": True, "reading": 0.0}
-    moves = {"push": push, "tip": tip, "error": error}
     index = start
     for _ in range(20):
         if index >= len(ops):
@@ -723,9 +722,9 @@ def _walk_pocket(
             assert state["zr_chucking"] == state["chucking"]
             assert "touches the rear face and zero the quill scale there" in text
             assert "{{cad.pocket_depth_in:.3dot}}" in text and "by hand" in text
-            end = state["face"] - _POCKET - moves["error"]
-            state["face"] -= moves["push"]
-            state["rim"] = [-moves["tip"], 0.0, moves["tip"]]
+            end = state["face"] - _POCKET - error
+            state["face"] -= push
+            state["rim"] = [-tip, 0.0, tip]
             state["depth"] = [state["face"] + r - end for r in state["rim"]]
         elif index - 1 == leaf_op:
             assert text.startswith("Spindle stopped") and "three places" in text
@@ -759,7 +758,6 @@ def _walk_pocket(
             state["depth"] = [
                 max(d, state["face"] + r - end) for r, d in zip(state["rim"], depths)
             ]
-            moves = {"push": 0.0, "tip": 0.0, "error": 0.0}
             assert "do Op 140 again" in text
             index = leaf_op
     raise AssertionError("Ops 140-150 never end")

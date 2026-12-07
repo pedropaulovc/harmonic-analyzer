@@ -531,11 +531,10 @@ def test_the_rear_hole_ends_in_band_whatever_the_thrust_did(spot_push, drill_pus
 
 def _seeded_rear_ops(**replace: tuple[str, str, str]) -> list[dict]:
     """Setup 7's ops, ``old`` replaced by ``new`` in ``field`` of the op
-    using ``tool`` (the keyword)."""
+    that uses ``tool`` (the keyword) and prints ``old``."""
     ops = copy.deepcopy(REAR_HOLE_SETUP["operations"])
     for tool, (field, old, new) in replace.items():
-        op = next(o for o in ops if o.get("tool") == tool)
-        assert old in op[field], (tool, old)
+        op = next(o for o in ops if o.get("tool") == tool and old in o.get(field, ""))
         op[field] = op[field].replace(old, new)
     return ops
 
@@ -544,7 +543,7 @@ def _seeded_rear_ops(**replace: tuple[str, str, str]) -> list[dict]:
     ("ops", "spot_push", "drill_push"),
     [
         # Codjiflo r1 on #4199: the end compared with Op 340's DRO Z0 counts the
-        # compound's chamfer feed as a push (and a spot's push twice): drilled over.
+        # compound's chamfer feed as a push: drilled over.
         (
             _seeded_rear_ops(
                 centre=("instruction", "write DRO Z down as Ze", "note nothing"),
@@ -553,8 +552,11 @@ def _seeded_rear_ops(**replace: tuple[str, str, str]) -> list[dict]:
             0.0,
             0.0,
         ),
+        # The same with the compound held, so only the spot's push, counted
+        # twice, drills it over.
         (
             _seeded_rear_ops(
+                ar=("instruction", "feed the compound", "hold the compound"),
                 centre=("instruction", "write DRO Z down as Ze", "note nothing"),
                 drill=("inspection", "The end at Ze", "The end at Op 340's DRO Z0"),
             ),
