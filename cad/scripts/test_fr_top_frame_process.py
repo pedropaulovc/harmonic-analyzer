@@ -17,6 +17,7 @@ import math
 import re
 import tomllib
 import xml.etree.ElementTree as ET
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -469,15 +470,11 @@ def test_each_setup_picture_draws_the_pieces_as_held() -> None:
         if not math.isclose(got / scale, want, abs_tol=0.6 / scale):
             wrong[what] = (round(got / scale, 3), round(want, 3))
 
-    across = {
-        "p01.svg": s["cb_w"] + 2 * s["rail_w"], "p02.svg": 2 * s["hpw"], "p05.svg": s["east_w"] + s["west_w"],
-        "p06.svg": s["hpw"] + s["east_pw"], "p07.svg": s["east_face"] + s["west_w"], "p08.svg": s["east_face"],
-        "p09.svg": s["hpw"] + s["east_pw"], "p11.svg": s["hpw"],
-    }
-    for name, width in across.items():
+    for _, name, setup in _vise_pictures():
         root, scales = _drawn(name)
         for view, opening, _ in _openings(root):
-            check(f"{name} {view}: across the jaws", opening, width, scales[0] if view == "above" else scales[-1])
+            check(f"{name} {view}: across the jaws", opening, _param(setup["vise_hold"]["across_jaws_mm"]),
+                  scales[0] if view == "above" else scales[-1])
     # End on, at the end of the picture's first file (p02 draws file 02, the
     # outer sides up): (each piece's span across from its jaw, the kept bands
     # at its flange and at its web's middle, mm above Z0).
@@ -529,15 +526,63 @@ def test_each_setup_picture_draws_the_pieces_as_held() -> None:
     barrel = next(c for c in root.iter(f"{_SVG}circle") if c.get("class") == "part-kept")
     check("p08.svg: the hub barrel", float(barrel.get("cy")) - fixed, s["from_inner"], scale)
     check("p08.svg: the hub barrel's radius", float(barrel.get("r")), s["hub_r"], scale)
-    root, (scale,) = _drawn("p10.svg")
-    kept = [[float(v) for v in pair.split(",")] for e in root.iter(f"{_SVG}polygon") if e.get("class") == "part-kept"
-            for pair in e.get("points").split()]
-    kept += [pt for x, y, w, h in _rects(root, "part-kept") for pt in ([x, y], [x + w, y + h])]
-    xs, ys = [pt[0] for pt in kept], [pt[1] for pt in kept]
-    check("p10.svg: EAST across the jaws", max(xs) - min(xs), s["east_pw"], scale)
-    check("p10.svg: EAST's height at the set boss", max(ys) - min(ys), s["east_boss"], scale)
-    (_, _, _, parallel), = [r for r in _rects(root, "fixture-support")]
-    check("p10.svg: the parallel", parallel, _param(_setup("files 09, 10")["vise_hold"]["parallel_height_mm"]), scale)
+    parallel_mm = _param(_setup("files 09, 10")["vise_hold"]["parallel_height_mm"])
+    sections = [name for _, name, setup in _vise_pictures() if setup is _setup("files 09, 10")
+                and "section across EAST" in next(t.text for t in _drawn(name)[0].iter(f"{_SVG}text") if t.get("class") == "title")]
+    assert len(sections) == 2, sections
+    for name in sections:
+        root, (scale,) = _drawn(name)
+        kept = [[float(v) for v in pair.split(",")] for e in root.iter(f"{_SVG}polygon") if e.get("class") == "part-kept"
+                for pair in e.get("points").split()]
+        kept += [pt for x, y, w, h in _rects(root, "part-kept") for pt in ([x, y], [x + w, y + h])]
+        xs, ys = [pt[0] for pt in kept], [pt[1] for pt in kept]
+        check(f"{name}: EAST across the jaws", max(xs) - min(xs), s["east_pw"], scale)
+        check(f"{name}: EAST's height at the set boss", max(ys) - min(ys), s["east_boss"], scale)
+        (_, _, _, parallel), = [r for r in _rects(root, "fixture-support")]
+        check(f"{name}: the parallel", parallel, parallel_mm, scale)
+    assert wrong == {}
+
+
+def _vise_pictures() -> list[tuple[str, str, dict]]:
+    """Every picture a vise setup or any of its ops prints: (setup title,
+    diagram file name, setup)."""
+    found = []
+
+    def walk(node, setup):
+        if isinstance(node, dict):
+            if isinstance(node.get("diagram"), dict):
+                found.append((setup["title"], Path(node["diagram"]["file"]).name, setup))
+            for value in node.values():
+                walk(value, setup)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value, setup)
+
+    for setup in PLAN["setups"]:
+        if isinstance(setup.get("vise_hold"), dict):
+            walk(setup, setup)
+    return found
+
+
+def test_every_vise_picture_draws_its_own_setups_parallels() -> None:
+    """Every picture of a vise setup, the setup's own and each op's: the
+    parallels it draws end on stand at the setup's parallel height, and a
+    label that names parallels by size names that height. Round 4: Setup 10
+    moved to the 5/8 parallels and its drill picture kept the 1/2."""
+    pictures = _vise_pictures()
+    assert len({name for _, name, _ in pictures}) >= 11, sorted({name for _, name, _ in pictures})
+    wrong = {}
+    for _, name, setup in pictures:
+        parallel = _param(setup["vise_hold"]["parallel_height_mm"])
+        size = str(Fraction(parallel / 25.4).limit_denominator(64))
+        root, scales = _drawn(name)
+        for x, y, w, h in _rects(root, "fixture-support"):
+            if w / scales[-1] < 4.0 and not math.isclose(h / scales[-1], parallel, abs_tol=0.6 / scales[-1]):
+                wrong[f"{name}: a parallel"] = (round(h / scales[-1], 3), parallel)
+        for text in root.iter(f"{_SVG}text"):
+            for named in re.findall(r"(\d+/\d+)(?: in)? parallels?\b", text.text or ""):
+                if named != size:
+                    wrong[f"{name}: {text.text}"] = (named, size)
     assert wrong == {}
 
 
