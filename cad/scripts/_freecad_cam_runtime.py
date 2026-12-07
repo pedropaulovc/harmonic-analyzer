@@ -31,16 +31,22 @@ programming the oblique base bar (2026-11-16):
   depth level, retracting to the clearance height between passes;
   ``Direction`` "CCW" runs anticlockwise round the model, i.e. conventional
   outside the part with a clockwise spindle.
-- the ``grbl`` post leaves G85 (feed out) as a block GRBL rejects, so a bore
-  fed out is a Custom operation (:func:`bore`); pecks are full-retract G83.
+- FreeCAD's legacy ``grbl`` post left G85 (feed out) as a block the
+  controller rejects, so a bore fed out is a Custom operation (:func:`bore`);
+  pecks are full-retract G83.
 
 FreeCAD 26.3 (moved to 2026-12-07; the NC it posts matched 1.1.4's on every
 enrolled part, but for the differences below):
 
-- the ``grbl`` post is a class (``Grbl``) its factory executes outside
-  ``sys.modules``: :func:`_post_file` finds its file. It writes G81/G82/G83
-  as canned cycles unless given ``--translate_drill``, and comments its own
-  tool change ``(M6 T1)``.
+- the post is a class its factory executes outside ``sys.modules``:
+  :func:`_post_file` finds its file. Under the machine-based post
+  (``export2``) the machine definition decides everything the legacy post's
+  arguments did (``Job.PostProcessorArgs`` is never read); it writes no
+  ``(Begin operation ...)``/``(Path ...)``/``(Finish operation ...)``
+  comments, and comments a tool change it does not make twice
+  (``(Tool change suppressed: M6 T1)``).
+- a spindle speed outside the machine's range is only a sanity-check
+  warning, never raised by ``export2``, and no axis limit is checked.
 - MillFace's ``ZigZagAngle`` is ``Angle``; its zigzag is entered at the end
   nearer ``StartPoint`` (unset, the bottom line; 1.1.4 cut the top line first).
 - Drilling has no ``RetractHeight``: its R plane is ``PeckRetract`` when
