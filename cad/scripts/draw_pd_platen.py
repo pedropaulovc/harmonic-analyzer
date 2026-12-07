@@ -36,7 +36,6 @@ from solidworks_mcp.adapters.solidworks.drawing import (
     place_view,
     view_name,
 )
-from solidworks_mcp.adapters.sw_type_info import constant
 
 from _check import check
 from _com import _early_bound
@@ -75,7 +74,7 @@ from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sections import create_section_view
-from _drawing_tables import insert_hole_table
+from _drawing_tables import drop_hole_table_leading_zeros, insert_hole_table
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
@@ -645,10 +644,6 @@ HOLE_TABLE_BOX = (
     HOLE_TABLE_ANCHOR[0] + sum(HOLE_TABLE_WIDTHS.values()),
     HOLE_TABLE_ANCHOR[1],
 )
-# Inch sheets drop the leading zero (ASME Y14.5): the hole table's own
-# document option follows the template and would print 0.170
-# (draw_fr_rocker_arm_support).  Document Properties > Tables > Hole.
-HOLE_TABLE_LEADING_ZERO = "swLeadingZero_DoNotShow"
 _HOLE_TABLE_LOC_COLUMNS = (1, 2)
 # Each native tag stands in the quadrant of its hole that faces the plate's
 # interior and clears its neighbours: the bottom guide row's tags above-right,
@@ -949,18 +944,6 @@ def _rim_pick(station: tuple[float, float]) -> tuple[float, float]:
     """A sheet point on a station's rim (the table's diagnostic pick)."""
     diameter = SOCKET_DRILL_DIA if station in SOCKET_XY else GUIDE_HOLE_DIA
     return (_front_x(station[0]) + diameter / 2.0 * _S, _front_y(station[1]))
-
-
-def _drop_hole_table_leading_zeros(adapter: Any) -> None:
-    """Set the drawing's hole-table leading-zero option before the table exists."""
-    extension = _early_bound(adapter.currentModel.Extension, "IModelDocExtension")
-    preference = constant("swDetailingLeadingZero")
-    option = constant("swDetailingHoleTable")
-    value = constant(HOLE_TABLE_LEADING_ZERO)
-    if not extension.SetUserPreferenceInteger(preference, option, value):
-        raise RuntimeError("failed to drop the platen hole table's leading zeros")
-    if int(extension.GetUserPreferenceInteger(preference, option)) != value:
-        raise RuntimeError("platen hole-table leading-zero option did not persist")
 
 
 def _table_cells(table: Any, columns: int) -> tuple[tuple[str, ...], ...]:
@@ -1615,7 +1598,7 @@ def build(adapter: Any) -> dict[str, str]:
 
     # The rims are read again: the callouts' rebuilds can retire the edges.
     rims = _front_hole_rims(front)
-    _drop_hole_table_leading_zeros(adapter)
+    drop_hole_table_leading_zeros(adapter)
     hole_table = insert_hole_table(
         adapter,
         front,

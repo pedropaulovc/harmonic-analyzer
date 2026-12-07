@@ -1,5 +1,6 @@
-"""Projected-zone and axis lines authored in a drawing view's sketch, shared
-by the transgear arm (MHA-PD-18) and its plate (MHA-PD-19).
+"""Phantom, centre and trace lines authored in a drawing view's sketch:
+fixture blanks, in-use phantoms, plane traces and axes on part and tooling
+sheets (rule 26 retired the projected tolerance zones it was written for).
 
 Each caller projects its own model points onto the sheet and keeps its own
 caption semantics, rebuild timing and settled checks; this module owns the

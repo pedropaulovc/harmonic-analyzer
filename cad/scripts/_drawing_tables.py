@@ -1,4 +1,4 @@
-"""Drawing hole tables, BOM tables and hole-group tags.
+"""Drawing hole tables and BOM tables.
 
 Hole-table and BOM recipes share native schedules and datum tags here, while
 drawings without tables stay independent.
@@ -15,14 +15,15 @@ from pathlib import Path
 from typing import Any, Iterator, Literal, Sequence
 
 from solidworks_mcp.adapters import sw_type_info as _sw_type_info
-from solidworks_mcp.adapters.com_variant import bool_array, bstr_array, dispatch_array
+from solidworks_mcp.adapters.com_variant import bool_array, bstr_array
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import view_name
+from solidworks_mcp.adapters.sw_type_info import constant
 
 from _com import _early_bound
 from _component_order import by_name
 from _drawing_common import rebuild_drawing
-from _drawing_selection import _activate_and_select_view, _select_edge
+from _drawing_selection import _activate_and_select_view
 from _title_block_units import LENGTH_UNITS
 import _telemetry
 
@@ -30,71 +31,24 @@ import _telemetry
 BomSnapshot = tuple[tuple[int, tuple[tuple[str, str, int], ...], str, str], ...]
 
 
-def add_hole_group_tags(
-    adapter: Any,
-    view: Any,
-    tag: str,
-    *,
-    edge_points: Sequence[tuple[float, float]],
-    note_positions: Sequence[tuple[float, float]],
-) -> list[Any]:
-    """Put the same short arrowed group tag on every hole in a group.
+# Inch sheets drop leading zeros (ASME Y14.5). The template's hole-table
+# option prints them (farm run 20261107T000550920Z printed the origin's
+# 0.000), and the native LOC cells refuse a text override (run
+# 20261107T003254101Z: "not editable"), so Document Properties > Tables >
+# Hole > Leading zeroes is set before the table exists.
+HOLE_TABLE_LEADING_ZERO = "swLeadingZero_DoNotShow"
 
-    ``IAnnotation.SetAttachedEntities`` throws for multiple edges on a note in
-    SolidWorks 2026.  One leadered note per hole is both supported and clearer:
-    the nearby schedule owns the full specification while every individual hole
-    visibly carries its group letter.
-    """
-    if not edge_points:
-        raise ValueError("hole group tags require at least one edge")
-    if len(edge_points) != len(note_positions):
-        raise ValueError("hole edge and tag-position counts differ")
-    draw = adapter.currentModel
-    ddoc = _early_bound(
-        draw, "IDrawingDoc"
-    )  # IDrawingDoc view for drawing-only methods (same dispatch)
-    name = view_name(adapter, view)
-    if not ddoc.ActivateView(name):
-        raise RuntimeError(f"failed to activate drawing view {name!r}")
-    notes: list[Any] = []
-    for edge_point, note_position in zip(edge_points, note_positions, strict=True):
-        draw.ClearSelection2(True)
-        edge = _select_edge(adapter, *edge_point, append=False)
-        note = draw.InsertNote(tag)
-        if note is None:
-            raise RuntimeError(f"failed to insert hole group tag {tag!r}")
-        note = _sw_type_info.early_bound_or_flag(note, "INote", "GetAnnotation")
-        annotation = note.GetAnnotation()
-        if annotation is None:
-            raise RuntimeError(f"hole group tag has no annotation: {tag!r}")
-        annotation = _sw_type_info.early_bound_or_flag(
-            annotation,
-            "IAnnotation",
-            "GetAttachedEntityCount3",
-            "SetAttachedEntities",
-            "SetLeader3",
-            "SetPosition2",
-            "GetLeaderCount",
-        )
-        if int(annotation.GetAttachedEntityCount3()) != 1:
-            if not annotation.SetAttachedEntities(dispatch_array([edge])):
-                raise RuntimeError(f"failed to attach hole group tag {tag!r}")
-        leader_status = annotation.SetLeader3(1, 0, True, False, False, False)
-        if leader_status != 0:
-            raise RuntimeError(
-                f"failed to create hole-group tag leader: status={leader_status}"
-            )
-        if not annotation.SetPosition2(*note_position, 0.0):
-            raise RuntimeError(f"failed to position hole group tag {tag!r}")
-        rebuild_drawing(adapter, label="add_hole_group_tags")
-        if (
-            int(annotation.GetAttachedEntityCount3()) != 1
-            or int(annotation.GetLeaderCount()) != 1
-        ):
-            raise RuntimeError(f"hole group tag {tag!r} lacks one attached arrow")
-        notes.append(note)
-    draw.ClearSelection2(True)
-    return notes
+
+def drop_hole_table_leading_zeros(adapter: Any) -> None:
+    """Set the drawing's hole-table leading-zero option before the table exists."""
+    extension = _early_bound(adapter.currentModel.Extension, "IModelDocExtension")
+    preference = constant("swDetailingLeadingZero")
+    option = constant("swDetailingHoleTable")
+    value = constant(HOLE_TABLE_LEADING_ZERO)
+    if not extension.SetUserPreferenceInteger(preference, option, value):
+        raise RuntimeError("failed to drop the hole table's leading zeros")
+    if int(extension.GetUserPreferenceInteger(preference, option)) != value:
+        raise RuntimeError("hole-table leading-zero option did not persist")
 
 
 def hole_table_template(adapter: Any) -> Path:

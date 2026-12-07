@@ -34,7 +34,6 @@ from typing import Any
 
 from solidworks_mcp.adapters.com_variant import dispatch_array, double_array
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
-from solidworks_mcp.adapters.sw_type_info import constant
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
     auto_center_marks,
@@ -87,7 +86,11 @@ from _drawing_sheets import (
     create_blank_drawing_sheets,
     place_pictorial_sheet,
 )
-from _drawing_tables import create_view_theoretical_datum, insert_hole_table
+from _drawing_tables import (
+    create_view_theoretical_datum,
+    drop_hole_table_leading_zeros,
+    insert_hole_table,
+)
 from _drawing_view_display import set_hidden_lines_removed
 from _gtol_face import SURFACE_CONE
 from _gtol_face_resolve import resolve_faces
@@ -1672,27 +1675,6 @@ def bind_hole_table_rows(
     if any(len(axis) > 1 for axis in signs):
         raise RuntimeError(f"hole table LOC mixes signs on one axis: {rows!r}")
     return bound
-
-
-# Inch sheets drop the leading zero (ASME Y14.5); the hole table's own
-# document option followed the template and printed the origin's 0.000
-# (farm run 20261107T000550920Z, machinist review r1-r3).  The native LOC
-# cells refuse a text override (run 20261107T003254101Z: "not editable"),
-# so Document Properties > Tables > Hole > Leading zeroes is set before the
-# table exists, as draw_fr_rocker_arm_support does.
-HOLE_TABLE_LEADING_ZERO = "swLeadingZero_DoNotShow"
-
-
-def _drop_hole_table_leading_zeros(adapter: Any) -> None:
-    """Set the drawing's hole-table leading-zero option before the table exists."""
-    extension = _early_bound(adapter.currentModel.Extension, "IModelDocExtension")
-    preference = constant("swDetailingLeadingZero")
-    option = constant("swDetailingHoleTable")
-    value = constant(HOLE_TABLE_LEADING_ZERO)
-    if not extension.SetUserPreferenceInteger(preference, option, value):
-        raise RuntimeError("failed to drop the hole table's leading zeros")
-    if int(extension.GetUserPreferenceInteger(preference, option)) != value:
-        raise RuntimeError("hole-table leading-zero option did not persist")
 
 
 def leading_zero_locations(rows: tuple[tuple[str, ...], ...]) -> list[str]:
@@ -3844,7 +3826,7 @@ def _socket_hole_table(adapter: Any, view: Any, edges: ViewEdges) -> Any:
             ((x + diameter / 2.0) / 1000.0, (HALF_H + BOSS_ABOVE) / 1000.0, z / 1000.0),
             label="hole-table rim",
         ))
-    _drop_hole_table_leading_zeros(adapter)
+    drop_hole_table_leading_zeros(adapter)
     # The faced top's rear and west rail edges give the table its axis
     # directions; the F and G traces are drawing sketch lines, which
     # InsertHoleTable3's axis selection refuses (farm run

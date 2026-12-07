@@ -41,7 +41,7 @@ from _drawing_finish import add_surface_finish
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
-from _drawing_tables import insert_hole_table
+from _drawing_tables import drop_hole_table_leading_zeros, insert_hole_table
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
@@ -73,8 +73,6 @@ from pd_platen_guide_spec import (
     TAPPED_HOLE_SPEC,
     TAP_STATION_PLACES,
     TAP_Y,
-    TAP_Y_BAND,
-    TAP_Y_BAND_TEXT,
     UNIT,
 )
 
@@ -133,11 +131,10 @@ BAR_SLIDE_STATION_MM = (FRONT_X[0] + REAR_X[0]) / 2.0
 BAR_SLIDE_FINISH_XY = (FRONT_LEFT_X_M + BAR_SLIDE_STATION_MM / 1000.0 + 0.003, 0.075)
 FINISH_CHAR_HEIGHT = 0.0025
 # Owner ruling 2026-11-08 (Pedro, #2144 item 2.3): taps are noncritical, so the
-# hole table uses plain coordinates (no position frame or basic dims). X LOC uses
-# title-block .XXX ±.005; Y LOC prints its ±.005 band on each row. Because
-# SolidWorks marks generated LOC cells read-only (ITableAnnotation.IsCellTextEditable),
-# a custom banded Y LOC column follows the hidden model-linked native column
-# (still checked against TAP_Y), with its header linking note 1 (RV-01 edge wall).
+# hole table uses plain coordinates (no position frame or basic dims). Both
+# LOC columns print native .XXX values (the tap row .140), so the title
+# block's ±.005 bands them (rules 2, 3); the Y LOC header flags note 1, the
+# wall the tap row holds (RV-01 edge wall).
 HOLE_TAGS = tuple(f"A{index}" for index in range(1, len(HOLE_STATIONS_MM) + 1))
 PLATEN_NUMBER = _config.parts("pd-platen")["number"]
 LOCK_NUMBER = _config.parts("pd-guide-lock")["number"]
@@ -151,16 +148,14 @@ DRAWING_NOTES = TAP_WALL_NOTE
 # Top-left anchored beside the table's top-right corner, level with its header,
 # clear above the isometric and inside the top border.
 TAP_WALL_NOTE_XY = (0.205, 0.255)
-HOLE_TABLE_NATIVE_Y_COLUMN = 2
-HOLE_TABLE_BANDED_Y_COLUMN = 3
-HOLE_TABLE_BANDED_Y_HEADING = f"Y LOC\nSEE NOTE {TAP_WALL_NOTE_NUMBER}"
-# The physical (IncludeHidden=True) columns once the banded Y LOC is in and
-# the native one hidden.
-HOLE_TABLE_PHYSICAL_COLUMNS = (
+HOLE_TABLE_Y_COLUMN = 2
+HOLE_TABLE_Y_HEADING = f"Y LOC\nSEE NOTE {TAP_WALL_NOTE_NUMBER}"
+# The tap row as every Y LOC cell prints it: .XXX, no leading zero.
+HOLE_TABLE_Y_TEXT = f"{TAP_Y / 25.4:.{TAP_STATION_PLACES}f}".removeprefix("0")
+HOLE_TABLE_COLUMNS = (
     "TAG",
     "X LOC",
-    "Y LOC",
-    " ".join(HOLE_TABLE_BANDED_Y_HEADING.split()),
+    " ".join(HOLE_TABLE_Y_HEADING.split()),
     "SIZE",
     "MATE",
 )
@@ -306,9 +301,9 @@ requirement(
 # The nine #4-40 taps THRU, one hole-table row each (A1-A9 by station): the
 # five platen-screw taps from the front face (MATE MHA-PD-02), the four lock
 # taps from the rear face (MATE MHA-PD-12); each X LOC .XXX from the left
-# end, the shared Y LOC .140 ±.005 from the bottom face, and note 1's wall
-# from each tap to the edges.
-_TABLE = ((_SELF, "HOLE_TABLE_PHYSICAL_COLUMNS"), (_SELF, "HOLE_TAGS"))
+# end, the shared Y LOC .140 from the bottom face (both at the title block's
+# ±.005), and note 1's wall from each tap to the edges.
+_TABLE = ((_SELF, "HOLE_TABLE_COLUMNS"), (_SELF, "HOLE_TAGS"))
 _TAP_WALL_MIN_MM = float(TAP_EDGE_WALL_TEXT.split()[1]) * 25.4
 for _index, _x in enumerate(HOLE_STATIONS_MM, 1):
     _front = _x in FRONT_X
@@ -346,8 +341,8 @@ for _index, _x in enumerate(HOLE_STATIONS_MM, 1):
             "station_nominal": (_x, (_stations,)),
             "station_from": ("left_end", _TABLE),
             "height": (
-                limits(TAP_Y, TAP_STATION_PLACES, (TAP_Y_BAND, -TAP_Y_BAND), unit=UNIT),
-                ("TAP_Y", "TAP_Y_BAND", "TAP_Y_BAND_TEXT", *_TABLE),
+                limits(TAP_Y, TAP_STATION_PLACES, unit=UNIT),
+                ("TAP_Y", "TAP_STATION_PLACES", "UNIT", *_TABLE),
             ),
             "height_nominal": (TAP_Y, ("TAP_Y",)),
             "height_from": ("bottom_face", _TABLE),
@@ -566,78 +561,32 @@ def _restore_size_merge(
     return merged_after
 
 
-def _band_y_column(table: Any) -> None:
-    """Print the tap row's band on every Y LOC value (rule 3).
-
-    The custom column goes in after the native Y LOC at that column's width,
-    each row reads TAP_Y_BAND_TEXT, the SIZE merge the insert may split is
-    restored, and the native column is hidden last, so every index here is
-    the same in the visible and the physical domain.
-    """
-    if int(table.ColumnCount) != 5:
-        raise RuntimeError("the banded Y LOC column expects TAG/X LOC/Y LOC/SIZE/MATE")
-    native, banded = HOLE_TABLE_NATIVE_Y_COLUMN, HOLE_TABLE_BANDED_Y_COLUMN
-    width = float(table.GetColumnWidth(native))
-    size_merged = _size_cells_merged(table, 3)
-    inserted = table.InsertColumn2(
-        _INSERT_COLUMN_AFTER,
-        native,
-        HOLE_TABLE_BANDED_Y_HEADING,
-        _INSERT_COLUMN_DEFAULT_WIDTH,
-    )
-    if inserted is not True:
-        raise RuntimeError("native hole table refused the banded Y LOC column")
-    if table.SetColumnTitle2(banded, HOLE_TABLE_BANDED_Y_HEADING, False) is not True:
-        raise RuntimeError("native hole-table banded Y LOC title did not set")
-    for _station, (row, tag) in _hole_table_rows(table).items():
-        if table.IsCellTextEditable(row, banded) is not True:
-            raise RuntimeError(f"native hole-table banded Y LOC cell of {tag} is not editable")
-        table.SetText2(row, banded, False, TAP_Y_BAND_TEXT)
-    actual = float(table.SetColumnWidth(banded, width, _TABLE_SIZE_CAN_CHANGE))
-    if abs(actual - width) > 1e-6:
-        raise RuntimeError(f"hole-table banded Y LOC width did not persist: {actual!r}")
-    merged = _restore_size_merge(table, size_merged, 4, stage="the banded Y LOC column")
-    _telemetry.info(
-        f"hole-table banded Y LOC: width={width!r}, SIZE merged "
-        f"before={size_merged!r} after={merged!r}"
-    )
-    table.SetColumnHidden(native, True)  # VT_VOID; _check_banded_y_column reads it back
+def _flag_y_header(table: Any) -> None:
+    """Head the native Y LOC column with note 1's flag (rule 7)."""
+    column = HOLE_TABLE_Y_COLUMN
+    if table.IsCellTextEditable(0, column) is not True:
+        raise RuntimeError("native hole-table Y LOC header is not editable")
+    table.SetText2(0, column, False, HOLE_TABLE_Y_HEADING)
 
 
-def _check_banded_y_column(table: Any) -> None:
-    """After the rebuild, only the native Y LOC is hidden; every row keeps its
-    tag, X LOC and mate, its native Y LOC is the model's tap row, and its
-    printed Y LOC is that row with its band."""
+def _check_hole_table(table: Any) -> None:
+    """After the rebuild, read every printed cell back: the header, each row's
+    native Y LOC as the model's tap row at .XXX, X LOC with no leading zero,
+    and its mate; no column hidden."""
     columns = int(table.TotalColumnCount)
     hidden = tuple(table.ColumnHidden(column) for column in range(columns))
-    cells = _normalised(
-        tuple(
-            tuple(
-                str(table.DisplayedText2(row, column, True) or "").strip()
-                for column in range(columns)
-            )
-            for row in range(int(table.RowCount))
-        )
-    )
-    _telemetry.info(f"hole-table banded Y LOC cells: {cells!r}; hidden={hidden!r}")
-    if columns != len(HOLE_TABLE_PHYSICAL_COLUMNS) or hidden != tuple(
-        column == HOLE_TABLE_NATIVE_Y_COLUMN for column in range(columns)
-    ):
-        raise RuntimeError(f"hole table is not native-Y-only hidden: hidden={hidden!r}")
-    if tuple(value.upper() for value in cells[0]) != HOLE_TABLE_PHYSICAL_COLUMNS:
-        raise RuntimeError(f"hole-table header after the banded Y LOC: {cells[0]!r}")
-    tap_y_in = round(TAP_Y / 25.4, 3)
-    rows = _hole_table_rows(table)
-    for station, (row, tag) in rows.items():
-        native_y, banded_y, mate = (
-            cells[row][HOLE_TABLE_NATIVE_Y_COLUMN],
-            cells[row][HOLE_TABLE_BANDED_Y_COLUMN],
-            cells[row][5],
-        )
-        if round(float(native_y), 4) != tap_y_in or banded_y != TAP_Y_BAND_TEXT:
+    cells = _normalised(_table_cells(table, columns))
+    _telemetry.info(f"hole-table cells: {cells!r}; hidden={hidden!r}")
+    if columns != len(HOLE_TABLE_COLUMNS) or any(hidden):
+        raise RuntimeError(f"hole table has hidden or extra columns: hidden={hidden!r}")
+    if tuple(value.upper() for value in cells[0]) != HOLE_TABLE_COLUMNS:
+        raise RuntimeError(f"hole-table header: {cells[0]!r}")
+    for station, (row, tag) in _hole_table_rows(table).items():
+        x_loc, y_loc, mate = cells[row][1], cells[row][HOLE_TABLE_Y_COLUMN], cells[row][4]
+        if y_loc != HOLE_TABLE_Y_TEXT or x_loc.startswith("0"):
             raise RuntimeError(
-                f"hole-table {tag} Y LOC native={native_y!r} printed={banded_y!r}; "
-                f"expected {tap_y_in:.3f} and {TAP_Y_BAND_TEXT!r}"
+                f"hole-table {tag} prints X LOC {x_loc!r}, Y LOC {y_loc!r}; "
+                f"expected Y LOC {HOLE_TABLE_Y_TEXT!r} and no leading zero"
             )
         if mate != HOLE_TABLE_MATES[station]:
             raise RuntimeError(f"hole-table {tag} lost its MATE: {cells[row]!r}")
@@ -774,6 +723,7 @@ def build(adapter: Any) -> dict[str, str]:
     if not auto_center_marks(adapter, front, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center marks to front view")
 
+    drop_hole_table_leading_zeros(adapter)
     hole_table = insert_hole_table(
         adapter,
         front,
@@ -785,9 +735,9 @@ def build(adapter: Any) -> dict[str, str]:
         hole_entities=_hole_rim_entities(
             front, HOLE_STATIONS_MM, label="platen-guide front"
         ),
-        # X LOC = the station from the left face at .XXX (the title block's
-        # ±.005); Y LOC = the tap row above the bottom face, printed with its
-        # ±.005 by the banded column below. Neither is basic: no frame.
+        # X LOC = the station from the left face, Y LOC = the tap row above
+        # the bottom face, both native at .XXX under the title block's ±.005.
+        # Neither is basic: no frame.
         expected_locations_mm=tuple((station, TAP_Y) for station in HOLE_STATIONS_MM),
         anchor_xy=(HOLE_TABLE_X_M, HOLE_TABLE_Y_M),
         label="platen-guide taps",
@@ -807,12 +757,12 @@ def build(adapter: Any) -> dict[str, str]:
     drawing_model.EditRebuild3()
     _check_mate_column(hole_table, generated, size_merged)
     _place_hole_tags(front, hole_table)
-    # The tap row's band on every printed Y LOC (rule 3), the native column
-    # hidden; read back after a rebuild.
-    _band_y_column(hole_table)
+    # Note 1's flag on the native Y LOC header (rule 7); every printed cell
+    # read back after a rebuild.
+    _flag_y_header(hole_table)
     drawing_model.EditRebuild3()
-    _check_banded_y_column(hole_table)
-    # Note 1, which the banded Y LOC header cites: the taps' finished wall.
+    _check_hole_table(hole_table)
+    # Note 1, which the Y LOC header cites: the taps' finished wall.
     if add_note(adapter, TAP_WALL_NOTE, *TAP_WALL_NOTE_XY) is None:
         raise RuntimeError("tap wall note 1 was not inserted")
     # The platen hangs by the top rail's bottom face on the bar's top
