@@ -1703,7 +1703,11 @@ diagram = { file = "diagrams/cross-21.svg", alt = "To scale, the frame on edge: 
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T16` (the #21 6 in extension drill in the ER16 chuck, {{process.tap21_projection_mm:in.2f}} out on its shank, its collet changed to the ER16 collet 4.5 mm; set 1100): across the socket into the far wall, pecked .15, {{cad.cross_taps_drill_depth_nominal_in:.2dot}} from the counterbore floor. 12.5 diameters deep: 1800 x .002 less 40% and 20% (Irwin deep-hole table)."
+instruction = "Same file, `M6 T16` (the #21 6 in extension drill in the ER16 chuck, {{process.tap21_projection_mm:in.2f}} out on its shank, its collet changed to the ER16 collet 4.5 mm; set 1100): across the socket into the far wall, pecked .15, {{cad.cross_taps_drill_depth_nominal_in:.2dot}} from the counterbore floor (a deep hole: slow speed, light feed)."
+# 1100 rpm x .0016 = 1.76 in/min: the shop's #21 1800 x .002 less the
+# Irwin deep-hole table's 40% speed and 20% feed at 12.5 diameters deep
+# (the note at tap21_feed_mm; delegated ruling (Main) 2026-12-07, Q77).
+# Not printed: rule T15 keeps the derivation off the sheet.
 rpm = 1100
 feed = "{{process.tap21_feed_mm:in.2f}} in/min"
 milling_cuts = [
