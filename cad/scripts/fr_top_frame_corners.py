@@ -1,8 +1,8 @@
 r"""MHA-FR-02's local inside-corner limits: the radii the cutters leave on the
 bar pieces' tool-axis corners, and the two corners another piece meets.
 
-Delegated ruling 2026-12-05 by Main (#3891 Q68 (a); no precedent, owner
-review #2144): each kind of inside corner a cutter forms
+Delegated ruling (Main) 2026-12-05, #3891 Q68 a; precedent Q19b (owner
+ruling 2026-12-02: MHA-FR-01's pocket corners print R.26 MAX); #2144: each kind of inside corner a cutter forms
 along its own axis prints its own limit, the cutter's actual radius, in
 place of the title block's INSIDE CORNERS R.040 MAX: R.25 MAX where the
 1/2 in end mill cuts the rail land ends and land slot walls under the flange

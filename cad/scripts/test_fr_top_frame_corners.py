@@ -1,5 +1,5 @@
-"""MHA-FR-02's cutter-corner limits (delegated ruling 2026-12-05 by Main,
-#3891 Q68 (a), no precedent, #2144): each
+"""MHA-FR-02's cutter-corner limits (delegated ruling (Main) 2026-12-05,
+#3891 Q68 a; precedent Q19b, owner ruling 2026-12-02; #2144): each
 callout's words, the joint J2 corners' stand-offs, that each leader lands
 on a corner of its own kind, and that the callouts read clear of the sheet."""
 
