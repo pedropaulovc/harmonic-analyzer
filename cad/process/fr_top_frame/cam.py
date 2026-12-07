@@ -593,12 +593,20 @@ def _drop_raster(
     """Zigzag rows along ``along`` from ``a0`` (beside the stock) to ``a1``
     and back, one row per station (a list, or a function of the level), at
     each level, the cutter riding over the raised shapes. Uncut stock (a
-    shape at ``top``) is hopped over: G0 up, across and G1 down a level deep
-    at the plunge feed."""
+    shape at ``top``, or a kept feature given at ``top``) is hopped over: G0
+    up, across and G1 down a level deep. Every move straight down runs at
+    the plunge feed, every other cut at the feed."""
     axis = 0 if along == "X" else 1
     u, v = ("X", "Y") if axis == 0 else ("Y", "X")
     hop = top - 0.01
     lines = [f"G0 Z{_f(clear)}"]
+    rate = ["feed"]
+
+    def cut(words: str, down: bool = False) -> None:
+        want = "plunge" if down else "feed"
+        lines.append(f"G1 {words}" + (f" F{{{want}}}" if rate[0] != want else ""))
+        rate[0] = want
+
     for level in levels:
         rows = stations(level) if callable(stations) else stations
         forward = True
@@ -608,32 +616,33 @@ def _drop_raster(
             nodes = _drop_row(shapes, a, b, s, r, level, axis)
             z0 = nodes[0][1]
             if k == 0:
-                lines += [f"G0 {u}{_f(a)} {v}{_f(s)}", f"G0 Z{_f(top + SAFE_MM)}", f"G1 Z{_f(z0)} F{{feed}}"]
+                lines += [f"G0 {u}{_f(a)} {v}{_f(s)}", f"G0 Z{_f(top + SAFE_MM)}"]
+                rate[0] = ""
+                cut(f"Z{_f(z0)}", down=True)
             else:
                 if z0 > z_now:
-                    lines.append(f"G1 Z{_f(z0)}")
-                lines.append(f"G1 {v}{_f(s)}")
+                    cut(f"Z{_f(z0)}")
+                cut(f"{v}{_f(s)}")
                 if z0 < z_now:
-                    lines.append(f"G1 Z{_f(z0)}")
+                    cut(f"Z{_f(z0)}", down=True)
             hopping = False
-            refeed = ""
+            pu_now, z_last = a, z0
             for pu, pz in nodes[1:]:
                 if pz >= hop:
                     if not hopping:
                         lines.append(f"G0 Z{_f(top + SAFE_MM)}")
                         hopping = True
+                    pu_now = pu
                     continue
                 if hopping:
-                    lines += [f"G0 {u}{_f(pu)}", f"G1 Z{_f(pz)} F{{plunge}}"]
+                    lines.append(f"G0 {u}{_f(pu)}")
+                    cut(f"Z{_f(pz)}", down=True)
                     hopping = False
-                    refeed = " F{feed}"
-                    continue
-                lines.append(f"G1 {u}{_f(pu)} Z{_f(pz)}{refeed}")
-                refeed = ""
+                else:
+                    cut(f"{u}{_f(pu)} Z{_f(pz)}", down=abs(pu - pu_now) < 1e-9 and pz < z_last)
+                pu_now, z_last = pu, pz
             if hopping:
                 raise ValueError(f"a row at {v}{s:.3f} ends on uncut stock")
-            if refeed:
-                lines.append("G1 F{feed}")
             z_now = nodes[-1][1]
             forward = not forward
         lines.append(f"G0 Z{_f(top + SAFE_MM)}")
@@ -793,9 +802,12 @@ def context(
 
     programs: dict[str, list[dict[str, Any]]] = {}
 
-    def section(program: str, key: str, cut: str, top: float, ops: list, stock, holes=None) -> None:
+    def section(program: str, key: str, cut: str, top: float, ops: list, stock, holes=None, keep=None) -> None:
+        """``keep``: the features the part keeps within this section's reach
+        (``_gcode.check_keep_out`` shapes), each named, declared from the
+        export apart from the shapes the rasters ride."""
         programs.setdefault(program, []).append(
-            {**tool(key, cut), "label": cut, "top": top, "ops": ops, "stock": stock, "holes": holes}
+            {**tool(key, cut), "label": cut, "top": top, "ops": ops, "stock": stock, "holes": holes, "keep": keep}
         )
 
     def face_rows(lo: float, hi: float, r: float, must=()) -> list[float]:
@@ -849,16 +861,22 @@ def context(
           for lo, hi in ((-BIG, land_x[0]), (land_x[1], BIG))
           for band in ((wall_a, wall_a + rb), (wall_b - rb, wall_b))],
     ]
+    keep_03 = {"boxes": [
+        {"name": "the crossbar land", "x": (land_x[0], slot_x[0]), "y": (wall_a, wall_b), "z_top": _r(rail_w)},
+        {"name": "the crossbar land", "x": (slot_x[1], land_x[1]), "y": (wall_a, wall_b), "z_top": _r(rail_w)},
+        {"name": "the tongue's slot floor", "x": slot_x, "y": (wall_a, wall_b), "z_top": _r(slot_floor)},
+    ]}
     name = "fr-top-frame-03-rails-inner"
     section(name, "em-half", "rails inner", rail_w, [[
         "rails_inner", "rebate both rails' inner sides, the land whole but for the tongue's slot",
         _drop_raster(inner_shapes, -run_x, run_x, rows_r, levels_r, r12, rail_w, rail_w + CLEAR_MM),
-    ]], stock_rails)
+    ]], stock_rails, keep=keep_03)
     root_lines: list[str] = []
     for y in (wall_a + rb, wall_b - rb):
         root_lines += _line_x(-run_b, land_x[0] - rb, y, floor_r, rail_w, rail_w + CLEAR_MM)
         root_lines += _line_x(run_b, land_x[1] + rb, y, floor_r, rail_w, rail_w + CLEAR_MM)
-    section(name, "ball", "rails inner root", rail_w, [["rails_inner_root", "round the inner rebates' roots", root_lines]], stock_rails)
+    section(name, "ball", "rails inner root", rail_w, [["rails_inner_root", "round the inner rebates' roots", root_lines]], stock_rails,
+            keep=keep_03)
 
     # --- 04: one rail upright, one end out: the cope to its corner boss ---
     cope_final = boss_r - r38
@@ -903,19 +921,22 @@ def context(
     name = "fr-top-frame-06-side-rails-inner"
     inner_lines = _drop_raster([], -run_s, run_s, face_rows(east_top_y, -hpw, r12), _levels(east_blank_w, east_face, face_level),
                                r12, east_blank_w, east_blank_w + CLEAR_MM)
+    # The rib keeps the face the first raster cut: the rebate hops it.
     inner_lines += _drop_raster(
-        [("box", rib[0], rib[1], -BIG, BIG, east_face), ("box", -BIG, BIG, east_wall, east_wall + rb, floor_ee + rb)],
+        [("box", rib[0], rib[1], -BIG, BIG, east_blank_w), ("box", -BIG, BIG, east_wall, east_wall + rb, floor_ee + rb)],
         -run_s, run_s, east_rows, _levels(east_face, floor_ee, rebate_level), r12, east_blank_w, east_blank_w + CLEAR_MM)
     inner_lines += _drop_raster(
         [("box", -BIG, BIG, west_wall - rb, west_wall, floor_we + rb)],
         -run_s, run_s, west_rows, _levels(west_blank_w, floor_we, rebate_level), r12, east_blank_w, east_blank_w + CLEAR_MM)
+    keep_06 = {"boxes": [{"name": "the hub rib", "x": rib, "y": (east_top_y, -hpw), "z_top": _r(east_face)}]}
     section(name, "em-half", "side rails inner", east_blank_w, [
-        ["side_inner", "face the east rail's inner side, rebate both inner sides", inner_lines]], stock_06)
+        ["side_inner", "face the east rail's inner side, rebate both inner sides", inner_lines]], stock_06, keep=keep_06)
     run_bs = side_len / 2 + rb + APPROACH_MM
     side_root = _line_x(-run_bs, run_bs, west_wall - rb, floor_we, east_face, east_face + CLEAR_MM)
     side_root += _line_x(-run_bs, rib[0] - rb, east_wall + rb, floor_ee, east_face, east_face + CLEAR_MM)
     side_root += _line_x(run_bs, rib[1] + rb, east_wall + rb, floor_ee, east_face, east_face + CLEAR_MM)
-    section(name, "ball", "side rails inner root", east_face, [["side_inner_root", "round the inner rebates' roots", side_root]], stock_06)
+    section(name, "ball", "side rails inner root", east_face, [["side_inner_root", "round the inner rebates' roots", side_root]], stock_06,
+            keep=keep_06)
 
     # --- 07: both upright again, the east's faced inner side on the fixed
     # jaw, the west's inner side against the east: both rails' copes ---
@@ -948,7 +969,11 @@ def context(
         "hub", "mill the hub layer round the barrel and the plate",
         _drop_raster(hub_shapes, -run_s, run_s, face_rows(-east_face, 0.0, r12, _walls(hub_shapes, r12, 1)),
                      _levels(hub_z, hpw, p["hub_level_max_mm"]), r12, hub_z, hub_z + CLEAR_MM),
-    ]], ((-side_len / 2, side_len / 2), (-east_face, 0.0), (0.0, hub_z)))
+    ]], ((-side_len / 2, side_len / 2), (-east_face, 0.0), (0.0, hub_z)), keep={
+        "circles": [{"name": "the hub barrel", "centre": [gx, gy], "radius": hub_r, "z_top": _r(hub_z)}],
+        "boxes": [{"name": "the hub plate", "x": (gx - plate_full, gx + plate_full), "y": (gy - plate_half, gy + plate_half),
+                   "z_top": _r(hub_z)}],
+    })
 
     # --- 09: both on their sides, outer faces up (as 06, turned over about
     # the bars' length: X model -Z) ---
@@ -965,19 +990,27 @@ def context(
                                 _levels(boss_face, rail_face, face_level), r12, east_face, east_face + CLEAR_MM)
     outer_lines += _drop_raster([], -run_s, run_s, face_rows(-hpw, 0.0, r12), _levels(west_blank_w, rail_face, face_level),
                                 r12, east_face, east_face + CLEAR_MM)
+    # The rib and the set-screw boss on it keep the faces the rasters above
+    # cut (the boss stands proud of the rail face): the rebate hops both.
     outer_lines += _drop_raster(
-        [("box", rib9[0], rib9[1], -BIG, BIG, rail_face), ("box", -BIG, BIG, east_wall, east_wall + rb, floor_out + rb)],
+        [("box", rib9[0], rib9[1], -BIG, BIG, east_face), ("box", band[0], band[1], east_top_y, east_under_y, east_face),
+         ("box", -BIG, BIG, east_wall, east_wall + rb, floor_out + rb)],
         -run_s, run_s, east_rows, _levels(rail_face, floor_out, rebate_level), r12, east_face, east_face + CLEAR_MM)
     outer_lines += _drop_raster(
         [("box", -BIG, BIG, west_wall - rb, west_wall, floor_out + rb)],
         -run_s, run_s, west_rows, _levels(rail_face, floor_out, rebate_level), r12, east_face, east_face + CLEAR_MM)
     name = "fr-top-frame-09-side-rails-outer"
+    keep_09 = {"boxes": [
+        {"name": "the hub rib", "x": rib9, "y": (east_top_y, -hpw), "z_top": _r(rail_face)},
+        {"name": "the set-screw boss", "x": band, "y": (east_top_y, east_under_y), "z_top": _r(boss_face)},
+    ]}
     section(name, "em-half", "side rails outer", east_face, [[
-        "side_outer", "face both outer sides, the set-screw boss proud; rebate both", outer_lines]], stock_09)
+        "side_outer", "face both outer sides, the set-screw boss proud; rebate both", outer_lines]], stock_09, keep=keep_09)
     out_root = _line_x(-run_bs, run_bs, west_wall - rb, floor_out, east_face, east_face + CLEAR_MM)
     out_root += _line_x(-run_bs, rib9[0] - rb, east_wall + rb, floor_out, east_face, east_face + CLEAR_MM)
     out_root += _line_x(run_bs, rib9[1] + rb, east_wall + rb, floor_out, east_face, east_face + CLEAR_MM)
-    section(name, "ball", "side rails outer root", east_face, [["side_outer_root", "round the outer rebates' roots", out_root]], stock_09)
+    section(name, "ball", "side rails outer root", east_face, [["side_outer_root", "round the outer rebates' roots", out_root]], stock_09,
+            keep=keep_09)
     set_at = [(_r(-goose_z), _r(east_top_y + (top_pw_y - set_y)))]
     _agree(plan, "set_axis_from_pre_weld_top_mm", top_pw_y - set_y)
     section(name, "em-quarter", "set spot face", boss_face, [[
@@ -1072,7 +1105,14 @@ def context(
                                   _levels(hpw, -through, p["end_level_max_mm"]), r38, hpw, hpw + TABLE_CLEAR_MM, along="Y")
     name = "fr-top-frame-12-crossbar-ends"
     section(name, "em-3-8", "crossbar ends", hpw, [["crossbar_ends", "both ends round the gussets and the tongues", end_lines]],
-            ((-cb_len / 2, cb_len / 2), (-cb_blank_w / 2, cb_blank_w / 2), (0.0, hpw)))
+            ((-cb_len / 2, cb_len / 2), (-cb_blank_w / 2, cb_blank_w / 2), (0.0, hpw)), keep={
+                "boxes": [{"name": "the crossbar", "x": (-rail_inner_z, rail_inner_z), "y": (-bar_half, bar_half), "z_top": _r(hpw)}]
+                + [{"name": "a tongue", "x": tuple(sorted((s * rail_inner_z, s * tongue_end_z))), "y": (-bar_half, bar_half),
+                    "z_top": _r(flange_under)} for s in (1.0, -1.0)],
+                "polys": [{"name": "a gusset", "points": [(s * gusset_z0, t * bar_half), (s * rail_inner_z, t * bar_half),
+                                                          (s * rail_inner_z, t * (bar_half + gusset))], "z_top": _r(hpw)}
+                          for s in (1.0, -1.0) for t in (1.0, -1.0)],
+            })
 
     # --- 13-20: the welded frame on the table, in two clampings along Y ---
     rows_x = (east_boss_x - r12 - APPROACH_MM, col_x + boss_r + r12 + APPROACH_MM)
@@ -1188,7 +1228,31 @@ def context(
                                 top, top + TABLE_CLEAR_MM, plunge=rough)
             stock = (*frame_stock, (0.0, top))
             label = {"rough_under": "rough underside", "rough_top": "rough top", "under": "underside", "top": "top"}[kind]
-            section(name, "em-half", f"{label} {where}", top, [[key, f"{label}, {where} pair", lines]], stock)
+            # The bosses and the hub keep their faces: each boss a ring round
+            # the bore this section cuts in it (from the top, the cap
+            # recess's ring above its floor), the west bosses' rings from the
+            # top only outboard of the keeper relief's step.
+            allowance = fa if rough else 0.0
+            rings = []
+            for sx in (1, -1):
+                for sz in (1, -1):
+                    centre = list(xy(sx * col_x, sz * col_z))
+                    if under:
+                        rings.append({"name": "a corner boss", "centre": centre, "radius": boss_r, "inner": socket_r,
+                                      "z_top": _r(z_of(boss_bottom_y))})
+                        continue
+                    clip = {"clip": {"axis": 1, "value": -sz * relief_z, "keep": "below" if sz > 0 else "above"}} if sx > 0 else {}
+                    rings += [
+                        {"name": "a corner boss", "centre": centre, "radius": boss_r, "inner": recess_r,
+                         "z_top": _r(z_of(boss_top_y + allowance)), **clip},
+                        {"name": "a corner boss", "centre": centre, "radius": recess_r, "inner": socket_r,
+                         "z_top": _r(z_of(recess_floor_y + allowance)), **clip},
+                    ]
+            if under:
+                rings.append({"name": "the hub barrel", "centre": list(xy(goose_x, goose_z)), "radius": hub_r,
+                              "z_top": _r(z_of(hub_bottom_y))})
+            section(name, "em-half", f"{label} {where}", top, [[key, f"{label}, {where} pair", lines]], stock,
+                    keep={"circles": rings})
             a_face = level if under else None
             if kind == "rough_under" and where == "rear":
                 centres = [xy(x, z) for x, z in e_holes]
@@ -1328,6 +1392,8 @@ def context(
                 ]
             else:
                 checks.append(["rapids_clear", {"z_top": _r(s["top"])}])
+            if s["keep"]:
+                checks.append(["keep_out", {"radius": s["dia"] / 2, **s["keep"]}])
             expect += [[f"{program}@{k}", check, kwargs] for check, kwargs in checks]
             jobs.append({**{key: s[key] for key in ("tool", "rpm", "feed", "plunge", "dia", "shape", "label", "stock", "ops")},
                          **{key: s[key] for key in ("flutes", "tip_angle") if key in s}})
