@@ -669,3 +669,161 @@ def test_the_cup_travelers_pilot_gauge_bands_follow_the_spec():
     for band in pins:
         assert band == pytest.approx([go_pin, top_pin])
     assert micrometers[0] == pytest.approx([min(spec.PILOT_CLEARANCE), over_journal_max])
+
+
+# State walk of Setup 2's head pocket, Ops 120-150 (cad/process/README.md,
+# "State walk for step order"; Tailstock thrust, standing page, owner ruling
+# 2026-12-06). The cup sits in the jaws with nothing behind it, so the end
+# mill's thrust may push it back or tip it. The walk acts the printed ops in
+# order on a model of the cup: the rear face's Z and its tilt at three places
+# round the rim, the pocket floor's depth at those places, Zr and the
+# chucking it was taken in. Each op's preconditions are asserted, and Op 150
+# runs only the branches its printed text gives.
+_POCKET = spec.CBORE_DEPTH / IN
+_POCKET_BAND = (spec.CBORE_DEPTH_MIN / IN, spec.CBORE_DEPTH_MAX / IN)
+
+
+def _regrip_ops() -> list[dict]:
+    import tomllib
+
+    plan = tomllib.loads(
+        (Path(__file__).resolve().parents[1] / "process" / "pd_transgear_knob_cup"
+         / "plan.toml").read_text(encoding="utf-8")
+    )
+    setup = next(s for s in plan["setups"] if s["title"].startswith("Turned round"))
+    return setup["operations"]
+
+
+def _walk_pocket(
+    ops: list[dict], push: float = 0.0, tip: float = 0.0, error: float = 0.0
+) -> tuple[str, list[float]]:
+    """Act Ops 120-150 on a cup that the first plunge pushes back ``push``
+    and tips ``tip`` (the rim's three places move -tip, 0, +tip), the quill
+    zeroed ``error`` off (a plunge that cuts ``error`` deeper). Return the
+    outcome ("accepted" or "scrapped") and the floor's three depths."""
+    lo, hi = _POCKET_BAND
+    start = next(i for i, op in enumerate(ops) if "as Zr" in op.get("instruction", ""))
+    leaf_op = next(
+        i for i, op in enumerate(ops) if "AR's tip to Zr" in op.get("instruction", "")
+    )
+    state = {"chucking": 1, "face": 0.0, "rim": [0.0, 0.0, 0.0], "depth": [0.0] * 3,
+             "zr": None, "zr_chucking": None, "same": True, "reading": 0.0}
+    index = start
+    for _ in range(20):
+        if index >= len(ops):
+            return "accepted", state["depth"]
+        op, index = ops[index], index + 1
+        text = op.get("instruction", "")
+        if "as Zr" in text:
+            assert text.startswith("Chuck it again as Op 100") and "Spindle stopped" in text
+            state["zr"], state["zr_chucking"] = state["face"] + state["rim"][0], state["chucking"]
+        elif op.get("tool") == "endmill-1-4":
+            # Zr is taken in this chucking before the thrust that may move it.
+            assert state["zr_chucking"] == state["chucking"]
+            assert "touches the rear face and zero the quill scale there" in text
+            assert "{{cad.pocket_depth_in:.3dot}}" in text and "by hand" in text
+            end = state["face"] - _POCKET - error
+            state["face"] -= push
+            state["rim"] = [-tip, 0.0, tip]
+            state["depth"] = [state["face"] + r - end for r in state["rim"]]
+        elif index - 1 == leaf_op:
+            assert text.startswith("Spindle stopped") and "three places" in text
+            # The leaf compares against a Zr taken in the chucking it reads.
+            assert state["zr_chucking"] == state["chucking"], "stale Zr"
+            state["same"] = all(
+                abs(state["face"] + r - state["zr"]) < 1e-6 for r in state["rim"]
+            )
+            state["reading"] = state["depth"][1]  # the depth rod beside the #33 hole
+        elif text.startswith("If the leaf in Op 140"):
+            out = not lo - 1e-6 <= state["reading"] <= hi + 1e-6
+            if state["same"] and not (out and "or the depth is out of band" in text):
+                continue
+            depths = state["depth"]  # read at three places round the #33 hole
+            if all(lo - 1e-6 <= d <= hi + 1e-6 for d in depths):
+                assert "All in band: on to Setup 3" in text
+                return "accepted", depths
+            if any(d > hi + 1e-6 for d in depths):
+                assert "scrapped, not reworked" in text
+                return "scrapped", depths
+            if not state["same"] and "chuck it again as Op 100" in text:
+                state["chucking"] += 1
+                state["face"], state["rim"] = 0.0, [0.0, 0.0, 0.0]
+                if "take a new Zr as Op 120" in text:
+                    state["zr"], state["zr_chucking"] = state["face"], state["chucking"]
+            assert "shallowest reading's shortfall" in text
+            # The end mill's end meets the floor's highest point; it plunges on
+            # by the shallowest reading's shortfall from the aim.
+            floor = [state["face"] + r - d for r, d in zip(state["rim"], depths)]
+            end = max(floor) - (_POCKET - min(depths))
+            state["depth"] = [
+                max(d, state["face"] + r - end) for r, d in zip(state["rim"], depths)
+            ]
+            assert "do Op 140 again" in text
+            index = leaf_op
+    raise AssertionError("Ops 140-150 never end")
+
+
+@pytest.mark.parametrize(
+    ("push", "tip", "error", "outcome"),
+    [
+        (0.0, 0.0, 0.0, "accepted"),  # pass
+        (0.004, 0.0, 0.0, "accepted"),  # pushed, the depth still in band
+        (0.008, 0.0, 0.0, "accepted"),  # pushed short: re-chuck, new Zr, plunge on
+        (0.0, 0.003, 0.0, "accepted"),  # tipped, every reading in band
+        (0.002, 0.004, 0.0, "accepted"),  # tipped short: plunged on square
+        (0.0, 0.0, -0.007, "accepted"),  # held but short: plunge on in place
+        (0.0, 0.0, 0.007, "scrapped"),  # over .113
+    ],
+)
+def test_the_pocket_steps_end_in_band_or_scrap_on_every_path(push, tip, error, outcome):
+    result, depths = _walk_pocket(_regrip_ops(), push, tip, error)
+    assert result == outcome
+    if outcome == "accepted":
+        lo, hi = _POCKET_BAND
+        assert all(lo - 1e-6 <= d <= hi + 1e-6 for d in depths), depths
+
+
+# The negative controls: the walk refuses the remedy text Codjiflo r1 on
+# #4199 found wrong.
+_OLD_REMEDY = (
+    "If the leaf in Op 140 dragged looser or tighter anywhere (the cup was "
+    "pushed in or tipped): read the pocket's depth at three places round the "
+    "#33 hole. If over {{cad.pocket_depth_max_in:.3dot}} anywhere: scrapped, "
+    "not reworked; make another from Setup 1. If short of "
+    "{{cad.pocket_depth_min_in:.3dot}} anywhere, and over nowhere: the end "
+    "mill's end on the floor, the quill zeroed there, plunge on as Op 130 by "
+    "the shallowest reading's shortfall from {{cad.pocket_depth_in:.3dot}}; "
+    "then do Op 140 again."
+)
+
+
+def _with_remedy(text: str) -> list[dict]:
+    ops = _regrip_ops()
+    remedy = next(op for op in ops if op.get("instruction", "").startswith("If the leaf"))
+    remedy["instruction"] = text
+    return ops
+
+
+def test_the_walk_refuses_a_re_chuck_without_a_new_zr():
+    remedy = next(op for op in _regrip_ops() if op.get("instruction", "").startswith("If the leaf"))
+    ops = _with_remedy(remedy["instruction"].replace(" and take a new Zr as Op 120", ""))
+    with pytest.raises(AssertionError, match="stale Zr"):
+        _walk_pocket(ops, push=0.008)
+
+
+@pytest.mark.parametrize(
+    ("push", "tip", "error"),
+    [(0.0, 0.0, -0.007), (0.002, 0.004, 0.0)],
+)
+def test_the_walk_refuses_the_leaf_only_in_place_remedy(push, tip, error):
+    """Codjiflo r1 on #4199: gated on the leaf alone, a cup that held but is
+    short is let through; plunged on still tipped, a salvageable cup goes
+    over .113."""
+    with pytest.raises(AssertionError):
+        _check_accepted(_with_remedy(_OLD_REMEDY), push, tip, error)
+
+
+def _check_accepted(ops: list[dict], push: float, tip: float, error: float) -> None:
+    result, depths = _walk_pocket(ops, push, tip, error)
+    lo, hi = _POCKET_BAND
+    assert result == "accepted" and all(lo - 1e-6 <= d <= hi + 1e-6 for d in depths)

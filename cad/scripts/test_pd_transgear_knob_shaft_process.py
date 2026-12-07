@@ -463,3 +463,117 @@ def test_each_op_takes_the_live_centre_where_it_clears(op: str) -> None:
     tool, far, radius, live = _centre_ops()[op]
     room = tools.room_in(tool, far, radius, P["centre_mouth_in"])
     assert (room >= tools.ROOM_IN) == live
+
+
+# State walk of Setup 7's rear hole, Ops 340-370 (cad/process/README.md,
+# "State walk for step order"; Tailstock thrust, standing page, owner ruling
+# 2026-12-06). The journal is held snug on the .002 wrap with nothing behind
+# it, so the spot's and the #50's thrust may push the shaft in. The walk
+# acts the printed ops in order on a model: the faced end's Z, the compound's
+# offset, which the two-axis DRO does not see (Op 340 feeds it for the
+# chamfer), DRO Z0, Ze, the quill's zero and the hole's floor. It returns
+# the hole's depth from the faced end as the printed steps leave it.
+REAR_HOLE_SETUP = next(
+    s for s in PLAN["setups"] if s["title"].startswith("Lathe, 3-jaw on the journal: the rear end")
+)
+
+
+def _walk_rear_hole(ops: list[dict], spot_push: float = 0.0, drill_push: float = 0.0) -> float:
+    depth_aim = P["drill_depth_in"]
+    st = {"face": 0.0, "compound": 0.0, "dro0": None, "ze": None, "ze_compound": None}
+    depth = None
+    for op in ops:
+        tool, text = op.get("tool"), op.get("instruction", "")
+        if tool == "ar" and "the AR tool's point on the faced end, DRO Z0" in text:
+            st["dro0"] = st["face"] - st["compound"]  # the carriage where the tip meets
+            if "feed the compound" in text:
+                # The chamfer's last pass runs on the compound past its start.
+                st["compound"] += P["rear_chamfer_start_in"]
+        elif tool == "centre":
+            assert st["dro0"] is not None
+            st["face"] -= spot_push
+            if "write DRO Z down as Ze" in text:
+                st["ze"] = st["face"] - st["compound"] - st["dro0"]
+                st["ze_compound"] = st["compound"]
+        elif tool == "drill":
+            assert "its lips on the spot's rim, zero the quill scale" in text and "by hand" in text
+            zero = st["face"]
+            floor = zero - depth_aim
+            st["face"] -= drill_push  # the drill stops at the quill's reading; the end moved
+            if "the AR tool's point on the faced end" in text:
+                reading = st["face"] - st["compound"] - st["dro0"]
+                check = op["inspection"]
+                if "The end at Ze" in check:
+                    # The compound has not moved since Ze was read.
+                    assert st["compound"] == st["ze_compound"]
+                    reference = st["ze"]
+                else:
+                    reference = 0.0  # Op 340's DRO Z0
+                s = reference - reading
+                if s > 1e-9:
+                    assert "drill on" in check
+                    floor = min(floor, zero - (depth_aim + s))
+            depth = st["face"] - floor
+        elif tool == "tap":
+            assert depth is not None
+    return depth
+
+
+@pytest.mark.parametrize(
+    ("spot_push", "drill_push"),
+    [(0.0, 0.0), (0.0, 0.012), (0.012, 0.0), (0.006, 0.006)],
+)
+def test_the_rear_hole_ends_in_band_whatever_the_thrust_did(spot_push, drill_push) -> None:
+    lo, hi = _band_in(F["rear_tap"]["drill_depth"])
+    depth = _walk_rear_hole(REAR_HOLE_SETUP["operations"], spot_push, drill_push)
+    assert lo - 1e-9 <= depth <= hi + 1e-9, depth
+
+
+def _seeded_rear_ops(**replace: tuple[str, str, str]) -> list[dict]:
+    """Setup 7's ops, ``old`` replaced by ``new`` in ``field`` of the op
+    that uses ``tool`` (the keyword) and prints ``old``."""
+    ops = copy.deepcopy(REAR_HOLE_SETUP["operations"])
+    for tool, (field, old, new) in replace.items():
+        op = next(o for o in ops if o.get("tool") == tool and old in o.get(field, ""))
+        op[field] = op[field].replace(old, new)
+    return ops
+
+
+@pytest.mark.parametrize(
+    ("ops", "spot_push", "drill_push"),
+    [
+        # Codjiflo r1 on #4199: the end compared with Op 340's DRO Z0 counts the
+        # compound's chamfer feed as a push: drilled over.
+        (
+            _seeded_rear_ops(
+                centre=("instruction", "write DRO Z down as Ze", "note nothing"),
+                drill=("inspection", "The end at Ze", "The end at Op 340's DRO Z0"),
+            ),
+            0.0,
+            0.0,
+        ),
+        # The same with the compound held, so only the spot's push, counted
+        # twice, drills it over.
+        (
+            _seeded_rear_ops(
+                ar=("instruction", "feed the compound", "hold the compound"),
+                centre=("instruction", "write DRO Z down as Ze", "note nothing"),
+                drill=("inspection", "The end at Ze", "The end at Op 340's DRO Z0"),
+            ),
+            0.012,
+            0.0,
+        ),
+        # Before #4199: no re-read after the drill, so a push leaves it short.
+        (
+            _seeded_rear_ops(
+                drill=("instruction", "the AR tool's point on the faced end", "nothing on it"),
+            ),
+            0.0,
+            0.012,
+        ),
+    ],
+)
+def test_the_walk_refuses_the_old_rear_hole_steps(ops, spot_push, drill_push) -> None:
+    lo, hi = _band_in(F["rear_tap"]["drill_depth"])
+    depth = _walk_rear_hole(ops, spot_push, drill_push)
+    assert not lo - 1e-9 <= depth <= hi + 1e-9, depth
