@@ -150,6 +150,7 @@ from build_fr_top_frame import (
     OUTER_Z,
     REAR_COLUMN_Z,
     RING_HEIGHT,
+    SET_AXIS_TOP_RUN,
     SET_BOSS_FACE_X,
     SET_SPOT_FACE_X,
     SET_TAP_SPEC,
@@ -210,6 +211,7 @@ from fr_top_frame_spec import (
     KEEPER_RELIEF_CALLOUT,
     KEEPER_TAP_CALLOUT_PRECISION,
     PIN_HOLE_X,
+    SCREW_AXIS_BELOW_RAIL_TOP,
     SCREW_AXIS_Y,
     STUD_Z_FRONT,
     STUD_Z_REAR,
@@ -777,11 +779,12 @@ HUB_LEFT_TITLE_XY = (0.128, 0.0455)
 # rail-top extension starts right of the corner (VIEW_G_RAIL_TOP_Z).
 PAD_END_CORNER_NOTE_XY = (0.180, 0.1465)
 PAD_END_CORNER_MODEL = (-OUTER_X, FLANGE_BOT_Y, GOOSENECK_Z + HUB_RIB_W / 2.0)
-# Where the .72 (set screw axis from rail top) takes the rail top: the
-# flange's top outline 67 mm right of the tap (sheet x ~.180), so its
-# extension line runs from there to the dimension line, clear of the pad's
-# far corner and of the tap's leader (it crossed the line from the boss top).
-VIEW_G_RAIL_TOP_Z = GOOSENECK_Z + 67.0
+# Where the .72 (the model's SetSpotFromTop) takes the rail top: its
+# carrier starts on the flange's top SET_AXIS_TOP_RUN (67 mm) right of the
+# tap (sheet x ~.180), so the extension line runs from there to the
+# dimension line, clear of the pad's far corner and of the tap's leader (it
+# crossed the line from the boss top).
+VIEW_G_RAIL_TOP_Z = GOOSENECK_Z + SET_AXIS_TOP_RUN
 
 # Sheet 6: the underside locator at the title block's own scale and the
 # hub/gusset detail J at 2:1.
