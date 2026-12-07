@@ -1472,8 +1472,12 @@ tool = "drill-21"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-10-32" }
 fluid = "drill"
-instruction = "Same file, `M6 T8` (#21 6 in extension drill, ER16 collet 4.5 mm, {{process.drill_21_out_mm:in.2f}} out on its shank; the stack 11.31 + 1.49 + 3.00 + 1.00 to load it = 16.80, under the 17.00; set 1100): each tap drill down the clearance hole (its spot) to {{process.cross_tip_mm:in.3dot}} below Z0 (full diameter {{cad.cross_seat_west_front_drill_depth_min_mm:in.2dot}} past the spot face's floor), pecks of {{process.drill_21_peck_mm:in.3dot}}, full retract. 13.6 diameters deep: 1800 x .002 less 40% and 20% (Irwin deep-hole table). Program end."
+instruction = "Same file, `M6 T8` (#21 6 in extension drill, ER16 collet 4.5 mm, {{process.drill_21_out_mm:in.2f}} out on its shank; set 1100): each tap drill down the clearance hole (its spot) to {{process.cross_tip_mm:in.3dot}} below Z0 (full diameter {{cad.cross_seat_west_front_drill_depth_min_mm:in.2dot}} past the spot face's floor), pecks of {{process.drill_21_peck_mm:in.3dot}}, full retract (a deep hole: slow speed, light feed). Program end."
 diagram = { file = "diagrams/cross-d21.svg", alt = "To scale, from the right end: the ER16 chuck in the spindle, the #21 extension drill 3.00 out, gripped on its shank, its flutes clear of the collet, at the bottom of the cross-screw hole, through the socket's place and .61 into the far wall; the chuck's nose .84 over the face; at the top of Z the stack 11.31 + 1.49 + 3.00 + 1.00 to load it = 16.80, under the 17.00 limit; the 11 in uprights under the face." }
+# 1100 rpm x .0016 = 1.76 in/min: the shop's #21 1800 x .002 less the
+# Irwin deep-hole table's 40% speed and 20% feed at 13.6 diameters deep
+# (the speeds note in [parameters]; delegated ruling (Main) 2026-12-07,
+# Q77). Not printed: rule T15 keeps the derivation off the sheet.
 rpm = 1100
 feed = "{{process.drill_21_feed_mm:in.2f}} in/min"
 hole_depth_mm = "{{process.drill_21_cut_mm}}"
