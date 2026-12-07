@@ -484,7 +484,10 @@ followed by the reviewer instructions for the package kind
 (`cad/scripts/prompts/machinist_review_part.md`,
 `machinist_review_assembly.md`, or `machinist_review_traveler.md`), with its
 classification slot expanded from the matching
-`machinist_review_<kind>_severity.md` contract. Traveler prompts and
+`machinist_review_<kind>_severity.md` contract, as its system prompt. That
+prompt is identical for every package of the kind and stage, so the provider's
+prompt cache serves it to every run; the package input (sheet count, text
+layer, registers and exceptions) follows as the user turn. Traveler prompts and
 guidelines, `cad/process/<stem>/machinist_exceptions.yaml` and the
 traveler-only code (`machinist_review_traveler.py`, imported only for
 `--kind traveler`) stay out of part and assembly review keys. A traveler is

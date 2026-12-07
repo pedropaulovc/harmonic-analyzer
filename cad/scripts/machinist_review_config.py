@@ -16,17 +16,15 @@ from typing import NamedTuple
 import yaml
 
 
+# Owner policy 2026-11-29: only Claude is validated for machinist review (#3859).
 DEFAULT_MODELS = {
     "claude": "claude-opus-5-5",
-    "codex": "gpt-6-astra",
 }
 DEFAULT_EFFORTS = {
     "claude": "medium",
-    "codex": "low",
 }
 EFFORTS = {
     "claude": ("low", "medium", "high", "xhigh", "max"),
-    "codex": ("none", "minimal", "low", "medium", "high", "xhigh", "max"),
 }
 ENV_PREFIX = "HARMONIC_MACHINIST_"
 ENV_FIELDS = {
@@ -51,10 +49,9 @@ class ReviewProfile(NamedTuple):
 
 
 def _validate_backend(backend: str, field: str) -> None:
-    if backend not in ("claude", "codex"):
+    if backend not in DEFAULT_MODELS:
         raise ValueError(
-            f"{ENV_PREFIX}{ENV_FIELDS[field]} must be claude or codex; "
-            f"got {backend!r}"
+            f"{ENV_PREFIX}{ENV_FIELDS[field]} must be claude; got {backend!r}"
         )
 
 
