@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table over two strips of tape, 11.31 high, the seats at X +/-7.76. From the right: a 4 in angle plate (one behind each end bar), its foot held by step clamps; a 1 x 2 upright on edge against its face, 11 in tall, bolted to it by two 3/8-16 cap screws from behind, 1.25 and 3.25 up; the frame's underside against the upright; a 4 in C-clamp over the upright and the land 1.25 below the face, over the boss; the ER16 chuck 1.49 out of the nose, the #21 6 in extension drill 3.00 out, gripped on its shank, its 2-1/8 of flute clear of the collet, at the bottom of its hole, the chuck's nose .84 over the face; at the top of Z the stack is 11.31 + 1.49 + 3.00 + 1.00 to load it = 16.80, under the 17.00 limit. -->
+  <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table over two strips of tape, 11.31 high, the seats at X +/-7.76. From the right: a 4 in angle plate (one behind each end bar), its foot held by step clamps; a 1 x 2 upright on edge against its face, 11 in tall, bolted to it by two 3/8-16 cap screws from behind, 1.25 and 3.25 up; the frame's underside against the upright; a 4 in C-clamp over the upright and the land 1.25 below the face, over the boss; the ER16 chuck 1.49 out of the nose, the #21 6 in extension drill 2.50 out, gripped on its shank, its 2-1/8 of flute clear of the collet, at the bottom of its hole (2.16 below the face), the chuck's nose .34 over the face; at the top of Z the stack is 11.31 + 1.49 + 2.50 + 1.00 to load it = 16.30, under the 17.00 limit. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 14, file 14, T8: the #21 extension drill at the bottom of its hole (to scale, 22 px/in)</text>
   <rect class="fixture-table" x="29.0" y="480.0" width="462.0" height="8.8"/>
@@ -8,9 +8,9 @@
   <rect class="bond" x="304.0" y="478.2" width="143.0" height="1.8"/>
   <rect class="part-kept" x="67.5" y="231.2" width="385.0" height="5.5"/>
   <rect class="part-removed" x="85.4" y="236.7" width="7.7" height="3.9"/>
-  <line class="hidden" x1="89.3" y1="236.7" x2="89.3" y2="284.1"/>
+  <line class="hidden" x1="89.3" y1="236.7" x2="89.3" y2="278.7"/>
   <rect class="part-removed" x="426.9" y="236.7" width="7.7" height="3.9"/>
-  <line class="hidden" x1="430.7" y1="236.7" x2="430.7" y2="284.1"/>
+  <line class="hidden" x1="430.7" y1="236.7" x2="430.7" y2="278.7"/>
   <text class="label" x="62.0" y="218.2">front face up; the seats at X ±7.76</text>
   <text class="label" x="70.8" y="359.0">W end</text>
   <text class="label" x="449.2" y="359.0" text-anchor="end">E end</text>
@@ -31,10 +31,10 @@
   <rect class="fixture-support" x="839.6" y="466.8" width="17.6" height="13.2"/>
   <rect class="clamp" x="778.0" y="455.8" width="79.2" height="11.0"/>
   <line class="hidden" x1="828.6" y1="480.0" x2="828.6" y2="444.8"/>
-  <polygon class="cutter" points="655.2,218.1 655.2,283.0 657.0,284.1 658.8,283.0 658.8,218.1"/>
-  <polygon class="cutter" points="641.6,185.3 641.6,212.6 647.1,218.1 666.9,218.1 672.4,212.6 672.4,185.3"/>
+  <polygon class="cutter" points="655.2,223.7 655.2,277.6 657.0,278.7 658.8,277.6 658.8,223.7"/>
+  <polygon class="cutter" points="641.6,190.9 641.6,218.2 647.1,223.7 666.9,223.7 672.4,218.2 672.4,190.9"/>
   <line class="dims" x1="619.6" y1="480.0" x2="619.6" y2="106.0"/>
   <line class="dims" x1="613.0" y1="106.0" x2="626.2" y2="106.0"/>
   <text class="label" x="619.6" y="99.4" text-anchor="middle">17.00</text>
-  <text class="label" x="16" y="540">The #21 extension drill in the ER16 chuck, 3.00 out on its shank; the stack 11.31 + 1.49 + 3.00 + 1.00 to load it = 16.80, under the mill's 17.00.</text>
+  <text class="label" x="16" y="540">The #21 extension drill in the ER16 chuck, 2.50 out on its shank; the stack 11.31 + 1.49 + 2.50 + 1.00 to load it = 16.30, under the mill's 17.00.</text>
 </svg>

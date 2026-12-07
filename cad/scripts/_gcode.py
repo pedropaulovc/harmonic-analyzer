@@ -697,12 +697,15 @@ def check_holes(program: Program, centres: Iterable[Sequence[float]], z_bottom: 
     return findings
 
 
-def check_pecks(program: Program, z_top: float, peck: float, feed: float) -> list[Finding]:
+def check_pecks(program: Program, z_top: float, peck: float, feed: float, start: Sequence[float] | None = None) -> list[Finding]:
     """A pecked drill: each plunge (a straight Z-only feed move that
     descends) cuts at most ``peck`` past the deepest point already drilled
     at its XY, the first from ``z_top`` (the Z its cut starts at), and every
-    feed move runs at ``feed`` or slower. A program with no plunge is a
-    finding: there is nothing to hold to the peck."""
+    feed move runs at ``feed`` or slower. With ``start`` = ``(depth,
+    start_feed)``, a plunge that cuts any of the first ``depth`` below
+    ``z_top`` runs at ``start_feed`` or slower (a drill entering at a
+    reduced feed). A program with no plunge is a finding: there is nothing
+    to hold to the peck."""
     findings = []
     deepest: dict[tuple[float, float], float] = {}
     for m in program.cutting:
@@ -714,6 +717,15 @@ def check_pecks(program: Program, z_top: float, peck: float, feed: float) -> lis
             if reached - m.end[2] > peck + _TOL_MM:
                 findings.append(
                     Finding(program.name, "pecks", f"line {m.line}: at {_mm(key)} cuts {reached - m.end[2]:.3f} in one peck, over {peck:.3f}")
+                )
+            if (
+                start is not None
+                and m.end[2] < reached - _TOL_MM
+                and reached > z_top - start[0] + _TOL_MM
+                and (m.feed is None or m.feed > start[1] + _TOL_MM)
+            ):
+                findings.append(
+                    Finding(program.name, "pecks", f"line {m.line}: at {_mm(key)} cuts the first {start[0]:.3f} over the start feed {start[1]:.2f}")
                 )
             deepest[key] = min(reached, m.end[2])
     if not deepest:
