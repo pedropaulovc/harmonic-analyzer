@@ -74,6 +74,28 @@ measured `(left, top)` bounds are `(0.216, 0.066)` m for landscape and
 `(0.0636, 0.066)` m for portrait. Re-measure and update the matching registry
 entry if either block moves or grows.
 
+### Drafting standard
+
+Both templates are based on **ANSI** (Document Properties > Drafting
+Standard reads `HARMONIC-ANSI`, base standard ANSI on every annotation,
+dimension and view-label scope). They were born ISO-based; issue #4206
+converted them with the `ansi` maintenance operation below. SolidWorks renders
+some annotations by the document's base standard, and only loading a
+standard moves it: writing `swDetailingDimensionStandard` reads back ANSI but
+keeps ISO rendering (a native one-sided weld symbol keeps ISO 2553's dashed
+identification line). The conversion loaded the seat's stock SOLIDWORKS 2027
+ANSI standard, then wrote back the template's own value of every setting
+the load reset, so text heights, line weights, arrows, witness lines,
+leaders, centre marks, view labels and tables print as before. The settings
+left on stock ANSI are the base standards, the dimension text/leader styles
+and alternate precision that `new_project_drawing` re-pins on every drawing,
+and the weld-symbol text, which now follows the 3.5 mm annotation font.
+
+The one visible change on an empty sheet is the tolerance block's
+surface-finish symbol, which now renders per ASME Y14.36 (no short tick left
+of the vee; the long bar sits 0.21 mm higher). Everything else on both sheet
+formats is pixel-identical at 600 dpi.
+
 ### Title block
 
 Left side: the general-tolerance block (**UNLESS OTHERWISE SPECIFIED**;
@@ -150,8 +172,8 @@ COM leaf's `run_build` callback; never call `run_build` again inside that leaf.
 The CLI is a seat-held entry point, not a newly admitted farm task. Do not
 launch it locally, drain w15, or change the deployed worker to run it.
 
-The `website`, `inside-corner` and `line-weights` operations are independent.
-For example, `maintain_templates(adapter, operations=("website",))` changes
+The `website`, `inside-corner`, `line-weights` and `ansi` operations are
+independent. For example, `maintain_templates(adapter, operations=("website",))` changes
 only the website from `harmonic-analyzer.vza.net` to `harmonicanalyzer.com`;
 the CLI's repeatable `--operation` selects the same operations. This keeps
 the website change separately reviewable from the line-weight change. The
@@ -204,9 +226,10 @@ Record inherited findings separately; they do not require new geometry work
 as a condition of accepting this template change. This scope distinction does
 not change the project's drawing or machinist-review policies.
 
-#### Installed three-row note provenance (issue #1636)
+#### Three-row note provenance (issue #1636)
 
-The installed binaries were returned by farm run
+The ISO-based three-row binaries, since converted to ANSI (below), were
+returned by farm run
 `20261020T153714000Z-237d5a824b944d8087585c57c592b98e`, using source commit
 `3f4fdaa535d96dc44195b1d84f296c0ea008b3bf`. Both returned censuses report
 `readback-passed`: native save succeeded with zero errors and zero warnings,
@@ -234,6 +257,26 @@ The temporary cylinder-gear maintenance dispatch, extra landscape dependency,
 and generated-template/census cache outputs have been removed. This persisted
 native proof is not sample approval: explicit owner approval of both portrait
 and landscape samples remains required before merge.
+
+#### Installed ANSI conversion provenance (issue #4206)
+
+The installed binaries were returned by farm run
+`20261207T190627034Z-867d2c1c16b64be1afd33d6e025bad14` (SOLIDWORKS 35.0.0),
+which ran `maintain_templates(adapter, operations=("ansi",))` on the
+three-row templates above. Both censuses report `readback-passed`: the
+reopened documents read base standard ANSI on every scope, standard name
+`HARMONIC-ANSI`, and every restored setting equal to the source template.
+The loaded standard was saved from the seat's stock `Drawing.DRWDOT` as
+`stock-ansi.sldstd` (SHA-256
+`957bf34b3f8e7b29fd15dc12823dcdebae085f28923bc116ae64cd6be15474a3`); builds do
+not read it, since the standard lives in each template.
+
+| Template | SHA-256 |
+| --- | --- |
+| Portrait | `c96584f26b05f724c33f42428673e15c6ad1ff5b145c7e668fd751873484ddad` |
+| Landscape | `194ac7b1b7718f45e6a1d3df4aecfc9ebc3c0a0b3b716936ab5c64a852ace049` |
+
+Explicit owner approval of both orientations remains required before merge.
 
 ### The "For Personal Use Only" watermark
 

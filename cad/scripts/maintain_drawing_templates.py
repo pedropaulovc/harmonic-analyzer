@@ -139,16 +139,18 @@ _LINE_FONT_SETTINGS = (
 # (a one-sided weld symbol keeps ISO 2553's dashed identification line). The
 # "ansi" operation loads the seat's stock ANSI standard, then writes back the
 # template's own value of every setting the load resets that today's sheets
-# print, so the sheets keep their look. It keeps stock ANSI for:
+# print, so the sheets keep their look. Keys it does not write stay stock ANSI:
 # - the base standard on every scope (_ANSI_SCOPES), the point of the change;
 # - what new_project_drawing re-pins on every drawing: dimension text/leader
 #   style on every scope (and with it the misc linear/angular/radial leader
-#   styles), linear and alternate precision, linear decimal places;
-# - the weld-symbol text format and leader weight: no sheet prints a native
-#   weld symbol yet.
-# The restored keys are every other (preference, scope) on which the HA
-# templates differed from stock ANSI 2027 (WeldAnsiProbe property dump,
-# farm run 20261207T062554941Z).
+#   styles) and the alternate precision.
+# Nor does it write the weld-symbol text format or leader weight (no sheet
+# prints a native weld symbol yet); the annotation-font write cascades into
+# them, so they read 3.5 mm and Thin like every other annotation. The restored
+# keys are every other (preference, scope) on which the HA templates differed
+# from stock ANSI 2027 (WeldAnsiProbe property dump, farm run
+# 20261207T062554941Z). After conversion a full property dump differs from the
+# source template only in those keys (farm run 20261207T190627034Z).
 ANSI_STANDARD_NAME = "HARMONIC-ANSI"
 _STOCK_ANSI_NAME = "ANSI"
 _ANSI_SCOPES = (
