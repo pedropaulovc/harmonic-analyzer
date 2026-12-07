@@ -94,6 +94,20 @@
 #   for the fingers. A burnish on the tips is cosmetic: the drum meshes on
 #   its flanks, and the tips' band is .690-.694. Paper under the chuck's
 #   jaws keeps them off the tips.
+# - Tailstock thrust (the standing page's row, owner ruling 2026-12-06),
+#   Setups 5 and 6: the drum is held snug on its tips over paper with
+#   nothing behind it (the steady rest holds it radially, not along the
+#   axis), so route (c): the 5/16 goes in by light hand-fed pecks and the AR
+#   tool's touch on the drilled end before and after shows any slip, which
+#   the drill then runs on by, so the two 3.10 holes (.13 of overlap) still
+#   meet; the length is read afterwards (Setup 6's L before it chucks, Op
+#   300). No pilot: no shop drill under 5/16 has flutes recorded to reach
+#   3.10, and a pilot that stops short leaves the 5/16's chisel edge in solid
+#   at the bottom, where the push is greatest. No seat: the tips are plain
+#   (no shoulder for the jaw fronts), and a step ledge's height is not
+#   measured (#3754 item 9). A slip along the axis keeps the drum on it
+#   (the jaws and the steady stay closed on the tips), so the push moves
+#   only the depth, which the touch catches.
 title = "Alignment Pinion Drum"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -586,12 +600,12 @@ diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the piece be
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe, the drum on its teeth by end B and the steady rest: drill end A"
-uses = ["steady", "file"]
+uses = ["steady", "file", "ar"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw, steady rest"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the tooth tips at end B over a strip of paper, end B {{process.s5_grip_in:.2dot}} in the jaws, snug only. The steady rest on the bed, its three jaws on the tips {{process.steady_from_end_in:.2dot}} from end A, set by feel with a film of {{fluid.finish}}."
-datum = "Depths on the tailstock quill scale from end A's face (Setup 1's)."
+holding = "3-jaw on the tooth tips at end B over a strip of paper, end B {{process.s5_grip_in:.2dot}} in the jaws, snug only. The steady rest on the bed, its three jaws on the tips {{process.steady_from_end_in:.2dot}} from end A, set by feel with a film of {{fluid.finish}}. Nothing seats the drum axially: the 5/16 goes in by light hand-fed pecks, and the AR tool's touch on end A before and after it shows any slip (Op 220)."
+datum = "Depths on the tailstock quill scale from end A's face (Setup 1's). DRO Z0 (carriage) end A's face, touched with the AR tool before the drill."
 diagram = { file = "diagrams/hold-a.svg", alt = "To scale, from above, the drum drawn short: end B .50 in the 3-jaw on its tips over paper; the steady rest's jaws on the tips .75 from end A; end A's Ø.20 seat." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.tips_dia_mm}}", stock_diameter_mm = "{{cad.tips_dia_mm}}", stickout_mm = "{{process.s5_out_mm}}", minimum_diameter_mm = "{{cad.tips_dia_mm}}", support = "steady_rest" }
 
@@ -611,12 +625,15 @@ speed_kind = "spindle"
 tool = "drill"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Drill 5/16 from the tailstock into end A's centre seat: zero the quill scale with the lips' corners touching end A's face beside the seat, drill to {{process.drill_depth_in:.2dot}}, clearing the chips every 1/4 in. The drill takes the seat out."
+instruction = "Spindle stopped: the AR tool's point on end A's face, DRO Z0. Drill 5/16 from the tailstock into end A's centre seat: zero the quill scale with the lips' corners touching end A's face beside the seat, drill to {{process.drill_depth_in:.2dot}} in light pecks, clearing the chips every 1/4 in. The drill takes the seat out. Drill out, spindle stopped: the AR's point on end A's face again."
 diagram = { file = "diagrams/drill-a.svg", alt = "To scale, section: the drum in the jaws by end B and the steady rest by end A; the 5/16 drill from end A at 3.10." }
 settings = "lathe-drill-5-16-c360-steady"
+feed = "tailstock quill by hand, light pecks"
 cut_diameter_mm = 7.9375
 hole_depth_mm = "{{process.drill_depth_mm}}"
 peck = { step_mm = 6.35, retract = "full" }
+inspection = "The second touch: DRO Z .000 to −.002. Further back: the drum slid back in the jaws by the reading; drill on to {{process.drill_depth_in:.2dot}} plus it, lighter, so the two holes still meet; touch again: within .002 of the last reading, else drill on by the new difference."
+gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -638,8 +655,8 @@ uses = ["steady", "surface-plate", "blocks-123"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw, steady rest"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the tooth tips at end A over a strip of paper, end A {{process.s5_grip_in:.2dot}} in the jaws, snug only. The steady rest on the bed, its three jaws on the tips {{process.steady_from_end_in:.2dot}} from end B, set by feel with a film of {{fluid.finish}}."
-datum = "Z0 (carriage DRO) end B, touched with the AR tool in Op 250. The length is read out of the chuck on the surface plate."
+holding = "3-jaw on the tooth tips at end A over a strip of paper, end A {{process.s5_grip_in:.2dot}} in the jaws, snug only. The steady rest on the bed, its three jaws on the tips {{process.steady_from_end_in:.2dot}} from end B, set by feel with a film of {{fluid.finish}}. Nothing seats the drum axially: the 5/16 goes in by light hand-fed pecks, and the AR tool's touch on end B after it shows any slip (Op 270)."
+datum = "Z0 (carriage DRO) end B, touched with the AR tool in Op 250; faced end B stands at Z−<L − {{process.length_aim_in:.2dot}}>. The length is read out of the chuck on the surface plate."
 diagram = { file = "diagrams/face-b.svg", alt = "To scale, from above: the drum in the 3-jaw on its teeth at end A over paper, the steady rest's jaws on the tips .75 from end B; the AR tool facing end B." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.tips_dia_mm}}", stock_diameter_mm = "{{cad.tips_dia_mm}}", stickout_mm = "{{process.s5_out_mm}}", minimum_diameter_mm = "{{cad.tips_dia_mm}}", support = "steady_rest" }
 
@@ -680,12 +697,15 @@ speed_kind = "spindle"
 tool = "drill"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Drill 5/16 from the tailstock: zero the quill scale with the lips' corners touching the faced end beside the spot, drill to {{process.drill_depth_in:.2dot}}, clearing the chips every 1/4 in; at the end it breaks into end A's hole and the feel goes light."
+instruction = "Drill 5/16 from the tailstock: zero the quill scale with the lips' corners touching the faced end beside the spot, drill to {{process.drill_depth_in:.2dot}} in light pecks, clearing the chips every 1/4 in; near the end it breaks into end A's hole: ease the quill to a crawl there so the drill cannot grab. Drill out, spindle stopped: the AR tool's point on end B's face again."
 diagram = { file = "diagrams/drill-b.svg", alt = "To scale, section: the drum in the jaws and the steady rest; the 5/16 drill from end B at 3.10, through into end A's hole." }
 settings = "lathe-drill-5-16-c360-steady"
+feed = "tailstock quill by hand, light pecks"
 cut_diameter_mm = 7.9375
 hole_depth_mm = "{{process.drill_depth_mm}}"
 peck = { step_mm = 6.35, retract = "full" }
+inspection = "The touch: DRO Z−<L − {{process.length_aim_in:.2dot}}> to .002 further back. Further back: the drum slid back in the jaws by the difference; drill on to {{process.drill_depth_in:.2dot}} plus it, lighter, so it meets end A's hole; touch again: within .002 of the last reading, else drill on by the new difference."
+gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"

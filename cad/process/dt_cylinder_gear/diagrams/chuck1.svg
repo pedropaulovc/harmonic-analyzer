@@ -7,7 +7,9 @@
   <path class="part-removed" d="M520 300L520 37.5L524.0 37.5L524.0 300Z"/>
   <rect class="clamp" x="456.0" y="-22.5" width="18.0" height="60"/>
   <rect class="fixture-vise" x="402.0" y="30" width="30" height="270"/>
-  <text class="label-on-clamp" x="458.0" y="-2.5">jaw</text>
+  <text class="label" x="436" y="-6" text-anchor="end">jaw</text>
+  <line class="leader" x1="438" y1="-10" x2="456" y2="-10"/>
+  <circle class="leader-dot" cx="456" cy="-10" r="2"/>
   <line class="datum" x1="520" y1="-12.5" x2="520" y2="17.5"/>
   <text class="datum-label" x="526" y="-0.5">Z0 the cam face</text>
   <path class="cutter" d="M524.0 100.0L599.0 143.3L599.0 56.7Z"/>

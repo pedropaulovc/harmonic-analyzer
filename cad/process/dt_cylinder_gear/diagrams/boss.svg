@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -60 760 390" width="760" height="390" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 200 px/in, the upper half only: the faced slice in the 3-jaw (jaw schematic), the Ø1.92 boss turned .182 long from Z0, its shoulder the web face faced out to the rim (the removed ring shaded); the AR tool's insert (its triangle to scale, TCGT1102) on the web face, feeding out. -->
+  <!-- Hand picture, from above, to scale at 200 px/in, the upper half only: the faced slice in the 3-jaw (jaw schematic), its .3760 bore reamed through (Ops 40-60, left blank), the Ø1.92 boss turned .182 long from Z0, its shoulder the web face faced out to the rim (the removed ring shaded); the AR tool's insert (its triangle to scale, TCGT1102) on the web face, feeding out. -->
   <rect class="paper" x="0" y="-60" width="760" height="390"/>
-  <text class="title" x="20" y="-38">Setup 2, Op 30: the AR tool turns the boss and faces the web face at Z-.1820 (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="-38">Setup 2, Op 80: the AR tool turns the boss and faces the web face at Z-.1820 (to scale, 200 px/in)</text>
   <line class="centre-line" x1="60" y1="300" x2="740" y2="300"/>
-  <path class="part-kept" d="M496.0 300L496.0 37.5L523.6 37.5L523.6 108.0L560 108.0L560 300Z"/>
+  <path class="part-kept" d="M496.0 262.4L496.0 37.5L523.6 37.5L523.6 108.0L560 108.0L560 262.4Z"/>
   <path class="part-removed" d="M523.6 37.5L560 37.5L560 108.0L523.6 108.0Z"/>
   <rect class="clamp" x="496.0" y="-22.5" width="18.0" height="60"/>
   <rect class="fixture-vise" x="442.0" y="30" width="30" height="270"/>

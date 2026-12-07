@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Schematic: plate A's 15-hole circle, the sector arms taking in 6 holes (filled); the pin moves from the first arm's hole to the second's, 5 hole spaces, then the arms are swung on. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 5, Op 290: one index step, 5 holes on plate A's 15-hole circle</text>
+  <text class="title" x="20" y="22">Setup 5, Op 300: one index step, 5 holes on plate A's 15-hole circle</text>
   <circle class="fixture-plate" cx="380" cy="190" r="150"/>
   <circle class="part-rest" cx="380" cy="190" r="20"/>
   <circle class="part-kept" cx="380.0" cy="70.0" r="8"/>
