@@ -307,6 +307,9 @@ def read_program(path: Path) -> Program:
                         "restated": set(), "frozen": False, "inches": False, "f": False, "moded": None,
                         "motion": False, "xy": set(), "z_first": None, "fed": None,
                     }
+                    # The tool-change macros move the head (over the setter,
+                    # parked high): where the section starts from is unknown.
+                    position = [None, None, None]
         if mcodes & {3, 4}:
             rotation = 1 if 3 in mcodes else -1
         if 5 in mcodes:
@@ -329,6 +332,7 @@ def read_program(path: Path) -> Program:
         axes = {letter: value for letter, value in words if letter in "XYZ"}
         if after is not None and after is not following.get(number):
             machine = bool(codes & {28, 30, 53})
+            probing_here = bool(codes & {38.2, 38.3, 38.4, 38.5})
             part = bool(axes) and not machine and 10 not in codes
             if not after["frozen"]:
                 after["restated"] |= codes
@@ -336,14 +340,17 @@ def read_program(path: Path) -> Program:
             after["inches"] |= 20 in codes
             after["f"] |= after["inches"] and any(letter == "F" for letter, _value in words)
             after["motion"] |= bool(codes & {0, 1, 2, 3, 38.2, 38.3, 38.4, 38.5})
-            if part and after["moded"] is None:
+            # G53 is no motion of its own: its move runs in the modal motion.
+            if (part or (axes and 53 in codes and not codes & {28, 30})) and after["moded"] is None:
                 after["moded"] = after["motion"]
-            if part and after["z_first"] is None:
-                if "Z" in axes and not after["xy"] >= {"X", "Y"}:
-                    after["z_first"] = True
+            if part and after["z_first"] is None and "Z" in axes:
+                after["z_first"] = not after["xy"] >= {"X", "Y"}
+            if machine or probing_here:
+                # A machine move or a probe leaves the axis it moves unknown in
+                # part coordinates (a bare G28/G30 moves every axis).
+                after["xy"] -= set("XY") if codes & {28, 30} and not axes else set(axes)
+            elif part:
                 after["xy"] |= set(axes) - {"Z"}
-                if after["z_first"] is None and after["xy"] >= {"X", "Y"}:
-                    after["z_first"] = False
             feeding = codes & {38.2, 38.3, 38.4, 38.5} or (part and motion is not None and motion is not Motion.RAPID)
             if after["fed"] is None and feeding:
                 after["fed"] = after["f"]
@@ -629,6 +636,9 @@ def _xy_first(body: list[str]) -> list[str]:
         relative = (relative or 91 in codes) and 90 not in codes
         moving = codes & {0, 1, 2, 3, 38.2, 38.3, 38.4, 38.5}
         axes = {letter: value for letter, value in words if letter in "XYZ"}
+        if codes & {28, 30, 53}:
+            for letter in ("XY" if codes & {28, 30} and not axes else axes):
+                known.pop(letter, None)
         if not axes or codes & {10, 28, 30, 53}:
             active = max(moving) if moving else active
             continue
