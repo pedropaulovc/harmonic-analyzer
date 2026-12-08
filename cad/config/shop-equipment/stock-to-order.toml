@@ -496,3 +496,16 @@ note = "To order (unsourced: no price read): 1 x 2 in 1018 cold-roll flat, one 2
 section_mm = [50.8, 25.4]
 length_mm = 609.6
 status = "to_order"
+
+# The pen hanger's spoil plate (owner ruling 2026-12-07 on the overlooked-
+# support escalation, option B: a spoil plate at least 7 in long; the stock
+# choice, a bought 1/2 x 1-3/8 bar crosscut with no rip, auto-selected as
+# Main's recommended option when the owner's question timed out, 2026-12-08).
+[stock.6061-flat-1-2x1-3-8]
+form = "flat_bar"
+material = "6061-T6511 aluminium"
+note = "To order: 6061-T6511 aluminium flat bar 1/2 x 1-3/8 in, 1 piece x 12 in. Allocation: pn-pen-hanger (MHA-PN-02) Setup 2 spoil plate, one 7.25 in length (cad/process/pn_pen_hanger/plan.toml Op 30). Not owned. 1-3/8 (34.9 mm) spans the two 1 in parallels' 1.25 in gap and stays under the 1-1/2 in strap bar the jaws grip. Sources read live 2026-12-08: Nox Metals lists this section cut to length, 12 in $5.47 for 1 piece, $180 order minimum, saw-cut length +1/8/-0 in; OnlineMetals' 1/2 in 6061-T6511 rectangle bar search returned 1/2 x 1-1/4 (part 1166, 12 in $11.93) and 1/2 x 1-1/2 (part 1167), no 1/2 x 1-3/8."
+section_mm = [34.925, 12.7]
+length_mm = 304.8
+status = "to_order"
+cite = ["https://noxmetals.com/products/6061-t6511-flat-bar-0-5x1-375x12-inch read live 2026-12-08: 1/2 x 1 3/8 in 6061-T6511 aluminum flat bar, 12 in $5.47 for 1 piece, $180 order minimum, cut length +1/8/-0 in", "https://www.onlinemetals.com/en/buy/aluminum/0-5-x-1-25-aluminum-rectangle-bar-6061-t6511-extruded/pid/1166 read live 2026-12-08: 1/2 x 1-1/4 in, 12 in $11.93 (the nearest OnlineMetals section; no 1-3/8 found)"]

@@ -33,7 +33,7 @@
   <circle class="holes" cx="95.8" cy="148.5" r="2.86"/>
   <text class="label" x="256.0" y="41.6">fixed jaw (Y0); strap +X top edge toward it</text>
   <text class="label" x="256.0" y="265.6">moving jaw</text>
-  <rect class="hidden" x="49.1" y="84.6" width="658.4" height="128"/>
+  <rect class="hidden" x="49.1" y="85.7" width="658.4" height="125.7"/>
   <!-- 1/8 in end mill at first plunge X=6.412, Y=-19.050 -> (63.1, 148.6) -->
   <circle class="cutter" cx="63.1" cy="148.6" r="5.71"/>
   <line class="arrow" x1="380" y1="182.6" x2="480" y2="179.1"/>
