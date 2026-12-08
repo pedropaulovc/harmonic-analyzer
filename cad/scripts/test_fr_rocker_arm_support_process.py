@@ -127,6 +127,11 @@ def test_every_clamping_stays_inside_the_mills_reach(ctx, tmp_path) -> None:
     _post(ctx, tmp_path)
     travel = SHOP["machines"]["pm-30mv"]["travel_mm"]
     assert cam_nc.travel_findings(tmp_path, ctx["clampings"], travel) == []
+    # The turned clampings stand the slab's far face 13.1 short of the
+    # column's bracket: anything standing 4 mm farther back is refused.
+    deeper = [{**c, "rear_mm": c["rear_mm"] + 4.0} for c in ctx["clampings"]]
+    flagged = {f.program for f in cam_nc.travel_findings(tmp_path, deeper, travel) if f.check == "column"}
+    assert flagged == {f"clamping {c['name']}" for c in ctx["clampings"] if "turned" in c["name"]}
     run = sorted(program for clamping in ctx["clampings"] for program in clamping["programs"])
     assert run == sorted(name for name, _ops in RECIPE.PROGRAMS)
 
@@ -177,9 +182,6 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value) -> None:
         ({"front_jack_y_mm": 12.7}, "in front of its front supports"),
         # Side B's boss blocks widened over the stud holes.
         ({"boss_block_x_mm": 28.0}, "meets a block"),
-        # More room demanded off the column's bellows bracket than the
-        # turned clamping leaves.
-        ({"column_clear_mm": 15.0}, "bellows bracket"),
         # Jacks on the rim but drawn in toward the pocket: the slab's corners overhang them.
         ({"rim_jack_x_mm": 83.0, "rim_jack_y_mm": 83.0}, "past its corner jacks"),
         # The chamfer mill so far out of the collet that under 2.5 diameters stay in it.

@@ -2250,7 +2250,8 @@ def context(
     }
     # What stands farthest back on the table in each clamping, in its frame:
     # the slab's far face (every block, jack, stud and clamp stands under or
-    # in front of it).
+    # in front of it); cam_nc holds it column_floor_mm short of the column's
+    # bellows bracket at the clamping's front-most Y (cnc.toml cnc.pm-30mv).
     rear = {"edge": top, **{key: ys for key in ("a1", "a2", "b1", "b2")}}
     # The supports' front rows: side A's front corner blocks, side B's front
     # jacks; the slab in front of them is never cut, and they stand on the table.
@@ -2272,29 +2273,28 @@ def context(
         if key != "edge" and low < front_support[key[0]] - OVERHANG_MAX_MM:
             raise ValueError(f"{name} cuts {front_support[key[0]] - low:.1f} in front of its front supports")
         spans[key] = (min(low, *stations[key]), max(high, *stations[key]))
-        # The column's bellows bracket (owner, 2026-12-08): 177.8 behind the
-        # spindle at table height, so at the clamping's front-most Y all that
-        # stands on the table stays column_clear_mm short of it.
-        gap = p["column_reach_mm"] - (rear[key] - spans[key][0])
-        if gap < p["column_clear_mm"]:
-            raise ValueError(f"{name}: the slab's far face comes {gap:.1f} from the column's bellows bracket")
         clampings.append(
             {
                 "name": name,
                 "programs": list(programs),
                 "reach": {"y": [_r(y) for y in stations[key]]},
                 "table_y0_mm": p["slot_y_mm"] if key == "edge" else p["slab_y0_mm"],
+                "rear_mm": _r(rear[key]),
             }
         )
     # Each half's extremes, both sides' clampings together (the plan's jog
-    # checks go to these in all of that half's clampings).
+    # checks go to these in all of that half's clampings), and how far the
+    # slab's far face stands short of the column's bracket at the front-most.
+    import cam_nc
+
+    column = cam_nc.table_y_reach_mm()["column"]
     for half, keys in (("top", ("a1", "b1")), ("foot", ("a2", "b2"))):
         low = min(spans[key][0] for key in keys)
         high = max(spans[key][1] for key in keys)
         _agree(plan, f"{half}_half_y_min_mm", low)
         _agree(plan, f"{half}_half_y_max_mm", high)
         _agree(plan, f"{half}_half_y_span_mm", high - low)
-        _agree(plan, f"{half}_half_column_gap_mm", p["column_reach_mm"] - (ys - low))
+        _agree(plan, f"{half}_half_column_gap_mm", column - (ys - low))
 
     return {
         "stem": STEM,

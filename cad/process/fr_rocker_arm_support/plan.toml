@@ -321,13 +321,14 @@ front_jack_y_mm = 43.18
 # inside each end; the table is 8.25 deep (table_depth_mm), its three
 # T-slots slot_pitch_mm apart (slot_width_mm wide), the middle one on the
 # table's middle, slot_y_mm behind the front edge (PM-30MV manual p. 6,
-# fixtures.toml's citation). And the column's bellows bracket (owner,
-# 2026-12-08) stands column_reach_mm (7.00) behind the spindle, just above
-# the table: whatever stands on the table stays column_clear_mm short of it,
-# so no more than 6.61 behind the spindle's front-most position in a
-# clamping. The slab (8.01 wide) is more than either, and its outline (7.00
-# high plus the cutter) too, so each side is cut in two clampings, each
-# cutting the back of the slab, its middle slab_y0_mm behind the table's
+# fixtures.toml's citation). And the column's bellows bracket (cnc.toml
+# cnc.pm-30mv column_reach_mm, 7.00) stands behind the spindle just above
+# the table: whatever stands on the table stays column_floor_mm (.39) short
+# of it, so no more than 6.61 behind the spindle's front-most position in a
+# clamping (cam_nc holds each clamping to it). The slab (8.01 wide) is
+# more than either, and its outline (7.00 high plus the cutter) too, so
+# each side is cut in two clampings, each cutting the back of the slab, its
+# middle slab_y0_mm behind the table's
 # front edge and its front edge slab_overhang_mm past it: the FOOT toward
 # you, the stud line on the middle T-slot (the top half: everything at or
 # behind the joint line, joint_y_mm, 1.50 in front of the middle), then
@@ -343,7 +344,7 @@ front_jack_y_mm = 43.18
 # reach; the front extremes 29.8 and 10.0 mm behind the table's front edge.
 # The slab's far face then stands top_half_column_gap_mm and
 # foot_half_column_gap_mm short of the bracket at the front-most Y (at
-# least the 10 mm). The edge setup (Setup 2) touches its faces
+# least column_floor_mm). The edge setup (Setup 2) touches its faces
 # edge_y_reach_mm either side of the middle T-slot, the slab 3.84 short of
 # the bracket.
 #
@@ -387,8 +388,6 @@ front_jack_y_mm = 43.18
 table_depth_mm = 209.55
 slot_y_mm = 104.775
 slot_width_mm = 14.0
-column_reach_mm = 177.8
-column_clear_mm = 10.0
 slab_y0_mm = 73.025
 slab_overhang_mm = 28.702
 joint_y_mm = -38.1
