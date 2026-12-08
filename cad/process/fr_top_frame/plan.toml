@@ -1416,8 +1416,8 @@ inspection = "Front and back within .003 of each other, and left and right (the 
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0762] }, { gauge = "dti", band_mm = [0.0, 0.0127] }]
 
 [[setups.operations]]
-instruction = "3D probe on the crossbar flange's sides (D) and its pockets' end walls: X0 midway between D's sides, then `G10 L20 P1 X-.5906` (crossbar's centre −.5906 from the socket pattern's centre); Y0 midway between the pocket ends. Z0 a block's top. Then jog to `G54` Y−.2500 and Y5.0850: file 16 needs both (5.34 of the 8.75 Y travel). Then a .003 feeler at each block; each rear boss's centre, two touches on its outboard side, and its bottom's Z, before file 16 opens its socket."
-instruction_detailed = "3D probe on D, ball 1.25 below the crossbar's underside: +X side `G10 L20 P1 X0`, −X side `G10 L20 P1 X<half the DRO X>`, `G0 X0`, `G10 L20 P1 X-.5906` (crossbar's centre −.5906 from the socket pattern's centre). Ball .25 down in the pocket: near end wall `G10 L20 P1 Y0`, far one `G10 L20 P1 Y<half the DRO Y>`. Block top: `G10 L20 P1 Z0`. Jog to `G54` Y−.2500 and Y5.0850 (5.34 of the 8.75 travel). Each rear boss, ball .30 below its bottom (up here): a touch on its outboard side along X, one along Y; its centre is each touch carried on by .0549 + half its Ø logged at Op 70; then the ball on its bottom face: its DRO Z."
+instruction = "3D probe on the crossbar flange's sides (D) and its pockets' end walls: X0 midway between D's sides, then `G10 L20 P1 X-.5906` (crossbar's centre −.5906 from the socket pattern's centre); Y0 midway between the pocket ends. Z0 a block's top. Jog to `G54` Y−.2500 and Y5.0850 (file 16's reach): no limit alarm, nothing meets the column, else stop and re-place the frame. A .003 feeler at each block; each rear boss's centre (two touches) and its bottom's Z."
+instruction_detailed = "3D probe on D, ball 1.25 below the crossbar's underside: +X side `G10 L20 P1 X0`, −X side `G10 L20 P1 X<half the DRO X>`, `G0 X0`, `G10 L20 P1 X-.5906` (crossbar's centre −.5906 from the socket pattern's centre). Ball .25 in the pocket: near end wall `G10 L20 P1 Y0`, far one `G10 L20 P1 Y<half the DRO Y>`. Block top: `G10 L20 P1 Z0`. Jog to `G54` Y−.2500 and Y5.0850: no alarm, clear of the column, else stop. A .003 feeler at each block. Each rear boss, ball .30 below its bottom: touches along X and Y on its outboard side, each carried .0549 + half its Op 70 Ø on to its centre; the ball on its bottom: DRO Z."
 # The welded frame's gate before the first fixed-Z file: tops down on the
 # blocks (Z0), a boss's bottom reads its 1.930 less the .180 it stands above
 # the rail tops, 1.750, plus any gap g under the rail tops there. The fit-up
@@ -1538,7 +1538,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-222.5, 222.5], supports_mm 
 
 [[setups.operations]]
 instruction = "Sweep D along Y as Setup 17; clamp, the MB-6 last. Pick up on the rear E hole: X and Y on its centre; Z0 a block's top."
-instruction_detailed = "Sweep D along Y as Op 560; clamp, the MB-6 last. 3D probe .10 down the rear E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X.5906` (E hole +.5906 from the socket pattern's centre), the frame turned and `G10 L20 P1 Y3.5491` (rear E hole +3.5491 from the socket pattern's centre). Ball on a block's top: `G10 L20 P1 Z0`."
+instruction_detailed = "Sweep D along Y as Op 560; clamp, the MB-6 last. 3D probe .10 down the rear E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X.5906` (E hole +.5906 from the socket pattern's centre) and `G10 L20 P1 Y3.5491` (rear E hole +3.5491 from the socket pattern's centre). Ball on a block's top: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1802,7 +1802,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-222.5, 222.5], supports_mm 
 
 [[setups.operations]]
 instruction = "Sweep D along Y; clamp snug. Pick up on the rear E hole: `G10 L20 P1 X.5906 Y3.5491`; Z0 a block's top."
-instruction_detailed = "Sweep D along Y; clamp snug. 3D probe .10 down the rear E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X.5906` (E hole +.5906 from the socket pattern's centre), the frame turned and `G10 L20 P1 Y3.5491` (rear E hole +3.5491 from the socket pattern's centre), top up. Ball on a block's top: `G10 L20 P1 Z0`."
+instruction_detailed = "Sweep D along Y; clamp snug. 3D probe .10 down the rear E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X.5906` (E hole +.5906 from the socket pattern's centre) and `G10 L20 P1 Y3.5491` (rear E hole +3.5491 from the socket pattern's centre), top up. Ball on a block's top: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
