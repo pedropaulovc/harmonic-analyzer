@@ -87,9 +87,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 }
 
 # Model-authored decimal places (#290 inch sheet):
-# - 4 places: PivotBoreDia (.2510 reamer).
-# - 3 places: LiftBoreDia (F drill .257), LiftBoreX and LiftBoreCz (cam
-#   park-gap closure).
+# - 3 places: PivotBoreDia (the .251 reamer's size; rule 4 form 3 prints the
+#   reamer and no band), LiftBoreDia (F drill .257), LiftBoreX and LiftBoreCz
+#   (cam park-gap closure).
 # - 2 places: BlockWidth, BlockHeight, AnchorX, Depth (BLOCK_DEPTH_PLACES),
 #   and AnchorZ (.66; lifts the whole rig together, .010 moves engaged mesh
 #   center by ~1% of that, ~0.0001 in).
@@ -99,7 +99,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "BlockHeight": 2,
         "AnchorX": 2,
         "AnchorZ": 2,
-        "PivotBoreDia": 4,
+        "PivotBoreDia": 3,
         "LiftBoreX": 3,
         "LiftBoreCz": 3,
         "LiftBoreDia": 3,

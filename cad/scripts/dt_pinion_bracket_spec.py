@@ -192,9 +192,10 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # ), so the MODEL owns them: build_dt_pinion_bracket applies this map to the
 # .SLDPRT and draw_dt_pinion_bracket only reads it back.
 #
-# #290 inch sheet.  Four places on the two bores (the reamer's .2510 and the
-# 5/16 drill's .3125, each named in its callout) and on the cross hole, whose
-# +.0025/.0000 band needs them; three on the follower
+# #290 inch sheet.  Three places on the pivot bore, the .251 reamer's size
+# (rule 4 form 3: a reamed hole prints the reamer and no band).  Four on the
+# arbor bore (the 5/16 drill's .3125, named in its callout) and on the cross
+# hole, whose +.0025/.0000 band needs them; three on the follower
 # seat's +.003/.000 (tool audit Q8).  Three
 # (.XXX, +/-.005) where a stack or web reads the row, each naming its function
 # at the dimension: PinSeatCy (the follower stud's height above the pivot sets
@@ -206,7 +207,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # depth, which the end mill's flat floor bottoms out.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "StrapProfile": {
-        "PivotBoreDia": 4,
+        "PivotBoreDia": 3,
         "ArborBoreDia": 4,
         "ArborBoreCz": 2,
         "BottomCapRadius": END_RADIUS_PLACES,

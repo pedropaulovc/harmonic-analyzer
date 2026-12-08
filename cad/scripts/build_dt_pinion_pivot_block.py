@@ -218,7 +218,7 @@ def build(adapter) -> dict[str, str]:
     )
 
     # Mark drawing dimensions and precision. Neither bore carries a band:
-    # pivot bore prints .2510 reamer size, lift bore prints F drill (fit audit Q12, F26).
+    # pivot bore prints the .251 reamer size, lift bore prints F drill (fit audit Q12, F26).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
