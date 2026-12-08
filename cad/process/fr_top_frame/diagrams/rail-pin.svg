@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 600" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. WEST drawn (34.29 across, 39.6875 top to underside before welding); EAST the same at its copes. Vise off. The rail on end on the table, its lower cope's corners down; its inner side (X0) flat on the 7.00 rail upright (1 x 2, on edge), whose top is 11.684 below the cope's deepest point (Z0); its 1 in face bolted to the drilled leg of the 4 in angle plate standing in front of it (its thickness drawn schematic), the plate's foot step-clamped. Two C-clamps across rail and upright, centred 24.384 below Z0 and 134.62 above the table. A 1-2-3 block on end against the top face (Y0) and the upright's edge flush with it squares it; EAST's hub, 45.898 below its top face, stands 4.902 clear of the plate's face. The cope R22.225, centred 17.145 from the inner side; the blank's end corners 9.906 above Z0. The #21 (4.039) in the ER16 chuck's 4.5 mm collet, 57.15 out, 12.70 deep at full dia, its point -13.913; the hole 19.812 below the top face. -->
+  <!-- Generated hand picture, to scale. WEST drawn (34.29 across, 39.6875 top to underside before welding); EAST the same at its copes. Vise off. The rail on end on the table, its lower cope's corners down; its inner side (X0) flat on the 7.00 rail upright (1 x 2, on edge), whose top is 9.861 below the cope's deepest point (Z0); its 1 in face bolted to the drilled leg of the 4 in angle plate standing in front of it (its thickness drawn schematic), the plate's foot step-clamped. Two C-clamps across rail and upright, centred 22.561 below Z0 and 134.62 above the table. A 1-2-3 block on lying (2 in up) against the top face (Y0) and the upright's edge flush with it squares it; EAST's hub, 45.898 below its top face, stands 4.902 clear of the plate's face. The cope R22.225, centred 17.145 from the inner side; the lower cope's corners (the rail stands on them) 8.083 above Z0 at the top. Second cope: the rail turned end for end about X, its underside flush with the upright's edge, its top face toward the plate, G54 Y0 1.5600 past it so the file's Y-.7800 is .780 from it. The #21 (4.039) in the ER16 chuck's 4.5 mm collet, 57.15 out, 12.70 deep at full dia, its point -13.913; the hole 19.812 below the top face. -->
   <rect class="paper" x="0" y="0" width="1040" height="600"/>
   <text class="title" x="20" y="20">Setup 14, file 15: a side rail on end, clamped to its upright (left: front; right: section at the pin hole; 1.6 px/mm)</text>
-  <rect class="fixture-table" x="90.0" y="453.2" width="416.0" height="16.0"/>
-  <rect class="fixture-support" x="289.4" y="168.7" width="40.6" height="284.5"/>
-  <rect class="clamp" x="267.0" y="223.4" width="140.3" height="28.8"/>
-  <rect class="clamp" x="407.3" y="231.4" width="73.6" height="12.8"/>
-  <rect class="clamp" x="267.0" y="174.6" width="140.3" height="28.8"/>
-  <rect class="clamp" x="407.3" y="182.6" width="73.6" height="12.8"/>
-  <polygon class="part-kept" points="330.0,134.2 330.0,134.2 330.0,134.2 330.0,134.2 330.0,134.2 330.0,134.2 330.0,134.2 330.0,134.8 330.2,137.3 332.3,139.6 334.6,141.7 337.0,143.6 339.7,145.2 342.4,146.7 345.3,147.9 348.2,148.8 351.3,149.5 354.3,149.9 357.4,150.0 360.5,149.9 363.6,149.5 366.6,148.8 369.6,147.9 372.5,146.7 375.2,145.2 377.8,143.6 380.3,141.7 382.6,139.6 384.7,137.3 384.9,134.8 384.9,134.2 384.9,134.2 384.9,134.2 384.9,134.2 384.9,134.2 384.9,134.2 384.9,134.2 384.9,453.2 384.9,453.2 384.9,453.2 384.9,453.2 384.9,453.2 384.9,453.2 384.9,453.2 384.9,452.5 384.7,450.0 382.6,447.7 380.3,445.6 377.8,443.8 375.2,442.1 372.5,440.7 369.6,439.5 366.6,438.5 363.6,437.9 360.5,437.5 357.4,437.3 354.3,437.5 351.3,437.9 348.2,438.5 345.3,439.5 342.4,440.7 339.7,442.1 337.0,443.8 334.6,445.6 332.3,447.7 330.2,450.0 330.0,452.5 330.0,453.2 330.0,453.2 330.0,453.2 330.0,453.2 330.0,453.2 330.0,453.2 330.0,453.2"/>
-  <rect class="clamp" x="323.6" y="223.4" width="6.4" height="28.8"/>
-  <rect class="clamp" x="384.9" y="223.4" width="6.4" height="28.8"/>
-  <rect class="clamp" x="323.6" y="174.6" width="6.4" height="28.8"/>
-  <rect class="clamp" x="384.9" y="174.6" width="6.4" height="28.8"/>
-  <rect class="fixture-support" x="228.4" y="290.6" width="162.6" height="162.6" fill-opacity="0.45"/>
-  <circle class="clamp" cx="309.7" cy="402.4" r="11.4"/>
-  <circle class="clamp" cx="309.7" cy="321.1" r="11.4"/>
-  <rect class="clamp" x="238.0" y="434.0" width="38.4" height="19.2"/>
+  <rect class="fixture-table" x="90.0" y="450.3" width="416.0" height="16.0"/>
+  <rect class="fixture-support" x="289.4" y="165.8" width="40.6" height="284.5"/>
+  <rect class="clamp" x="267.0" y="220.5" width="140.3" height="28.8"/>
+  <rect class="clamp" x="407.3" y="228.5" width="73.6" height="12.8"/>
+  <rect class="clamp" x="267.0" y="171.7" width="140.3" height="28.8"/>
+  <rect class="clamp" x="407.3" y="179.7" width="73.6" height="12.8"/>
+  <polygon class="part-kept" points="330.0,137.1 330.0,137.1 330.0,137.1 330.0,137.1 330.0,137.1 330.0,137.1 330.0,137.1 330.0,137.1 330.2,137.3 332.3,139.6 334.6,141.7 337.0,143.6 339.7,145.2 342.4,146.7 345.3,147.9 348.2,148.8 351.3,149.5 354.3,149.9 357.4,150.0 360.5,149.9 363.6,149.5 366.6,148.8 369.6,147.9 372.5,146.7 375.2,145.2 377.8,143.6 380.3,141.7 382.6,139.6 384.7,137.3 384.9,137.1 384.9,137.1 384.9,137.1 384.9,137.1 384.9,137.1 384.9,137.1 384.9,137.1 384.9,137.1 384.9,450.3 384.9,450.3 384.9,450.3 384.9,450.3 384.9,450.3 384.9,450.3 384.9,450.3 384.9,450.3 384.7,450.0 382.6,447.7 380.3,445.6 377.8,443.8 375.2,442.1 372.5,440.7 369.6,439.5 366.6,438.5 363.6,437.9 360.5,437.5 357.4,437.3 354.3,437.5 351.3,437.9 348.2,438.5 345.3,439.5 342.4,440.7 339.7,442.1 337.0,443.8 334.6,445.6 332.3,447.7 330.2,450.0 330.0,450.3 330.0,450.3 330.0,450.3 330.0,450.3 330.0,450.3 330.0,450.3 330.0,450.3 330.0,450.3"/>
+  <rect class="clamp" x="323.6" y="220.5" width="6.4" height="28.8"/>
+  <rect class="clamp" x="384.9" y="220.5" width="6.4" height="28.8"/>
+  <rect class="clamp" x="323.6" y="171.7" width="6.4" height="28.8"/>
+  <rect class="clamp" x="384.9" y="171.7" width="6.4" height="28.8"/>
+  <rect class="fixture-support" x="228.4" y="287.7" width="162.6" height="162.6" fill-opacity="0.45"/>
+  <circle class="clamp" cx="309.7" cy="399.5" r="11.4"/>
+  <circle class="clamp" cx="309.7" cy="318.2" r="11.4"/>
+  <rect class="clamp" x="238.0" y="431.1" width="38.4" height="19.2"/>
   <polygon class="holes" points="354.2,149.4 354.2,170.3 357.4,172.3 360.7,170.3 360.7,149.4" fill="#fff"/>
   <polygon class="cutter" points="357.4,172.3 354.2,170.3 354.2,80.8 360.7,80.8 360.7,170.3"/>
   <polygon class="cutter" points="335.0,80.8 379.8,80.8 379.8,52.0 335.0,52.0"/>
@@ -27,47 +27,48 @@
   <line class="leader" x1="470.0" y1="120.0" x2="365.4" y2="149.1"/>
   <circle class="leader-dot" cx="365.4" cy="149.1" r="2.0"/>
   <text class="label" x="470.0" y="116.0">the cope's deepest point, Z0</text>
-  <line class="leader" x1="470.0" y1="200.0" x2="360.7" y2="160.2"/>
+  <line class="leader" x1="492.0" y1="178.0" x2="360.7" y2="160.2"/>
   <circle class="leader-dot" cx="360.7" cy="160.2" r="2.0"/>
-  <text class="label" x="470.0" y="212.0">#21 pin hole, .50 deep at<tspan x="470.0" y="227.0">full Ø, .675 from the inner side</tspan></text>
-  <line class="leader" x1="470.0" y1="300.0" x2="448.9" y2="182.6"/>
-  <circle class="leader-dot" cx="448.9" cy="182.6" r="2.0"/>
-  <text class="label" x="470.0" y="312.0">C-clamps (two): the upper<tspan x="470.0" y="327.0">.96 below the cope, the lower</tspan><tspan x="470.0" y="342.0">5.30 up, above EAST's hub</tspan></text>
-  <line class="leader" x1="470.0" y1="470.0" x2="367.0" y2="213.2"/>
-  <circle class="leader-dot" cx="367.0" cy="213.2" r="2.0"/>
+  <text class="label" x="492.0" y="190.0">#21 pin hole, .50 deep at<tspan x="492.0" y="205.0">full Ø, .675 from the inner side</tspan></text>
+  <line class="leader" x1="470.0" y1="300.0" x2="448.9" y2="179.7"/>
+  <circle class="leader-dot" cx="448.9" cy="179.7" r="2.0"/>
+  <text class="label" x="470.0" y="312.0">C-clamps (two): the upper<tspan x="470.0" y="327.0">.89 below the cope, the lower</tspan><tspan x="470.0" y="342.0">5.30 up, above EAST's hub</tspan></text>
+  <line class="leader" x1="470.0" y1="470.0" x2="367.0" y2="210.3"/>
+  <circle class="leader-dot" cx="367.0" cy="210.3" r="2.0"/>
   <text class="label" x="470.0" y="482.0">the rail on end, its lower<tspan x="470.0" y="497.0">cope's corners on the table</tspan></text>
-  <line class="leader" x1="20.0" y1="90.0" x2="310.8" y2="216.7"/>
-  <circle class="leader-dot" cx="310.8" cy="216.7" r="2.0"/>
+  <line class="leader" x1="20.0" y1="90.0" x2="310.8" y2="213.8"/>
+  <circle class="leader-dot" cx="310.8" cy="213.8" r="2.0"/>
   <text class="label" x="20.0" y="71.0">7.00 rail upright on edge,<tspan x="20.0" y="86.0">inner side X0 on its face</tspan></text>
-  <line class="leader" x1="20.0" y1="250.0" x2="234.8" y2="309.2"/>
-  <circle class="leader-dot" cx="234.8" cy="309.2" r="2.0"/>
+  <line class="leader" x1="20.0" y1="250.0" x2="234.8" y2="306.3"/>
+  <circle class="leader-dot" cx="234.8" cy="306.3" r="2.0"/>
   <text class="label" x="20.0" y="231.0">4 in angle plate in front of<tspan x="20.0" y="246.0">the upright, drilled leg up</tspan></text>
-  <line class="leader" x1="20.0" y1="330.0" x2="298.3" y2="321.1"/>
-  <circle class="leader-dot" cx="298.3" cy="321.1" r="2.0"/>
+  <line class="leader" x1="20.0" y1="330.0" x2="298.3" y2="318.2"/>
+  <circle class="leader-dot" cx="298.3" cy="318.2" r="2.0"/>
   <text class="label" x="20.0" y="342.0">two 3/8-16 cap screws clamp<tspan x="20.0" y="357.0">it from the front, 1.25 and 3.25 up</tspan></text>
-  <line class="leader" x1="20.0" y1="500.0" x2="257.2" y2="434.0"/>
-  <circle class="leader-dot" cx="257.2" cy="434.0" r="2.0"/>
+  <line class="leader" x1="20.0" y1="500.0" x2="257.2" y2="431.1"/>
+  <circle class="leader-dot" cx="257.2" cy="431.1" r="2.0"/>
   <text class="label" x="20.0" y="512.0">step clamps (two) on the<tspan x="20.0" y="527.0">plate's foot, toward you</tspan></text>
-  <rect class="fixture-table" x="600.2" y="453.2" width="323.8" height="16.0"/>
-  <rect class="fixture-support" x="778.7" y="168.7" width="81.3" height="284.5"/>
-  <rect class="fixture-support" x="753.3" y="290.6" width="25.4" height="162.6"/>
-  <rect class="fixture-support" x="616.2" y="427.8" width="162.6" height="25.4"/>
-  <rect class="clamp" x="697.4" y="223.4" width="81.3" height="28.8"/>
-  <rect class="clamp" x="697.4" y="174.6" width="81.3" height="28.8"/>
-  <rect class="fixture-support" x="860.0" y="331.3" width="40.6" height="121.9"/>
-  <rect class="part-kept" x="796.5" y="150.0" width="63.5" height="303.2"/>
+  <rect class="fixture-table" x="600.2" y="450.3" width="323.8" height="16.0"/>
+  <rect class="fixture-support" x="778.7" y="165.8" width="81.3" height="284.5"/>
+  <rect class="fixture-support" x="753.3" y="287.7" width="25.4" height="162.6"/>
+  <rect class="fixture-support" x="616.2" y="424.9" width="162.6" height="25.4"/>
+  <rect class="clamp" x="697.4" y="220.5" width="81.3" height="28.8"/>
+  <rect class="clamp" x="697.4" y="171.7" width="81.3" height="28.8"/>
+  <rect class="fixture-support" x="860.0" y="369.0" width="40.6" height="81.3"/>
+  <rect class="part-kept" x="796.5" y="150.0" width="63.5" height="300.3"/>
   <polygon class="holes" points="825.1,149.4 825.1,170.3 828.3,172.3 831.5,170.3 831.5,149.4" fill="#fff"/>
   <polygon class="cutter" points="828.3,172.3 825.1,170.3 825.1,80.8 831.5,80.8 831.5,170.3"/>
   <line class="leader" x1="930.0" y1="230.0" x2="831.5" y2="160.2"/>
   <circle class="leader-dot" cx="831.5" cy="160.2" r="2.0"/>
   <text class="label" x="930.0" y="242.0">the pin hole,<tspan x="930.0" y="257.0">.780 from</tspan><tspan x="930.0" y="272.0">the top face</tspan></text>
-  <line class="leader" x1="930.0" y1="400.0" x2="880.3" y2="357.2"/>
-  <circle class="leader-dot" cx="880.3" cy="357.2" r="2.0"/>
-  <text class="label" x="930.0" y="412.0">1-2-3 block<tspan x="930.0" y="427.0">on end: the</tspan><tspan x="930.0" y="442.0">top face, Y0</tspan></text>
-  <line class="leader" x1="720.0" y1="540.0" x2="738.1" y2="252.2"/>
-  <circle class="leader-dot" cx="738.1" cy="252.2" r="2.0"/>
+  <line class="leader" x1="930.0" y1="400.0" x2="880.3" y2="402.3"/>
+  <circle class="leader-dot" cx="880.3" cy="402.3" r="2.0"/>
+  <text class="label" x="930.0" y="366.0">1-2-3 block<tspan x="930.0" y="381.0">lying, 2 in up:</tspan><tspan x="930.0" y="396.0">the top face, Y0</tspan></text>
+  <line class="leader" x1="720.0" y1="540.0" x2="738.1" y2="249.3"/>
+  <circle class="leader-dot" cx="738.1" cy="249.3" r="2.0"/>
   <text class="label" x="720.0" y="552.0">C-clamp frames</text>
-  <line class="leader" x1="760.0" y1="480.0" x2="781.9" y2="261.2"/>
-  <circle class="leader-dot" cx="781.9" cy="261.2" r="2.0"/>
+  <line class="leader" x1="760.0" y1="480.0" x2="781.9" y2="258.3"/>
+  <circle class="leader-dot" cx="781.9" cy="258.3" r="2.0"/>
   <text class="label" x="760.0" y="492.0">the upright, its<tspan x="760.0" y="507.0">edge flush with</tspan><tspan x="760.0" y="522.0">the top face</tspan></text>
+  <text class="label" x="20.0" y="585.0">Second cope: turned about X, underside on the upright's edge; Y0 1.5600 past the top face</text>
 </svg>

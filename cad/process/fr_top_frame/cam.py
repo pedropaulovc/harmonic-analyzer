@@ -1730,10 +1730,14 @@ def context(
     name = "fr-top-frame-15-side-rail-pin"
     pin_xy = [(_r(from_inner), _r(-(top_y - cross_y + at)))]
     pin = {"centres": [list(c) for c in pin_xy]}
-    # The blank's end corners stand past the cope's deepest point.
-    rail_top = side_len / 2 - (col_z - boss_r)
+    # File 07's copes run across the whole 1.350 width at the ends (file 09),
+    # so the rail stands on its lower cope's corners: each where the cope
+    # meets a side face, this far from the middle, and past the deepest
+    # point (Z0) by rail_top.
+    rail_half = col_z - math.sqrt(boss_r ** 2 - max(from_inner, side_w - from_inner) ** 2)
+    rail_top = rail_half - (col_z - boss_r)
     rail_clear = rail_top + CLEAR_MM
-    rail_stock = ((0.0, east_w), (-hpw, 0.0), (rail_top - side_len, rail_top))
+    rail_stock = ((0.0, east_w), (-hpw, 0.0), (rail_top - 2 * rail_half, rail_top))
     # Both start from the cope's deepest point (Z0), under the hole; the
     # chuck stays over the corners.
     section(name, "spot", "pin spot", 0.0, [["pin_spot", "spot the pin hole",
@@ -1942,7 +1946,7 @@ def context(
     # cope (rule T9). EAST's hub (to east_pw below its top face) stays clear
     # of the plate's face, and the lower clamp clear above the hub, its plate
     # and set-screw boss, either end up.
-    rail_bed = rail_top - side_len
+    rail_bed = rail_top - 2 * rail_half
     up_top = rail_bed + p["rail_upright_length_mm"]
     if up_top > -(0.25 * IN + _shop_tool(plan, shop, "probe")["diameter_mm"] / 2 + 1.0):
         raise ValueError("the rail upright stands into the probe's touches below the cope")
@@ -1955,7 +1959,16 @@ def context(
         raise ValueError("EAST's hub stands into the angle plate's face")
     lower_clamp = rail_bed + p["rail_lower_clamp_height_mm"]
     hub_along = max(hub_r, rib_half, boss_band_half, plate_full)  # the barrel, rib, set boss, full-height plate
-    hub_top = rail_bed + side_len / 2 + abs(goose_z) + hub_along
+    hub_top = rail_bed + rail_half + abs(goose_z) + hub_along
+    # The second cope (the rail turned about X, its underside on the
+    # upright's edge): EAST's hub and gusset ramps toward the squaring block,
+    # which lies on a 1 x 3 face, 2 in up, under them; and its top face at
+    # G54 Y-2 x pin_from_pre_weld_top_mm puts the rail (and so its fixtures)
+    # where the first cope's stand to within 2 x .780 - hpw.
+    if rail_half - abs(goose_z) - plate_end < 2 * IN + 1.0:
+        raise ValueError("EAST's gusset ramps reach down to the squaring block at the second cope")
+    if abs(2 * p["pin_from_pre_weld_top_mm"] - hpw) > 0.1:
+        raise ValueError("the second cope's Y zero leaves the rail off the first cope's place")
     if lower_clamp - 15.0 < hub_top or lower_clamp + 15.0 > upper_clamp - 15.0:
         raise ValueError("the rail's lower C-clamp is not between EAST's hub and the upper clamp")
 

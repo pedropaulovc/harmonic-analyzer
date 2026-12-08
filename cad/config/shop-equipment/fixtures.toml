@@ -408,8 +408,8 @@ cite = ["Owner (Pedro) 2026-12-07, relayed by Main: \"Mitee-Bite MB-6 3/8-16 low
 # MHA-FR-02 Setup 14 (Q64 A's pin holes): each side rail on end, its inner
 # side C-clamped flat to this upright within 1 in of the drilled cope, the
 # upright bolted to a 4 in angle plate's drilled leg as MHA-FR-01's setup
-# uprights are. 7.00 long: its top .46 below the rail's cope (the rail
-# 7.85, its corners .390 above the cope), under the probe's touches and clear of the
+# uprights are. 7.00 long: its top .39 below the rail's cope (the rail
+# stands 7.706 on its cope corners, .318 above the cope), under the probe's touches and clear of the
 # spindle; FR-01's 11 in uprights would stand into the quill's path.
 [fixtures.frame-rail-upright]
 name = "MHA-FR-02 rail upright, 1 x 2 1018 flat, 7.00 in"
