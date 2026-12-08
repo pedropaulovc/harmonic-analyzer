@@ -1926,9 +1926,9 @@ def context(
         fixtures[program] = {"solids": boss_vise}
     # 15: the rail on end on the table, its inner side (X0) C-clamped flat to
     # the rail upright standing on edge behind it (1 in along X, 2 in along Y
-    # about the rail's middle), the upright bolted to the angle plate's
-    # drilled leg (its thickness unrecorded: drawn 5/8; no tool passes behind
-    # X0). Each C-clamp as a box round its frame, pads and screw. The
+    # about the rail's middle), the upright's 1 in face toward you bolted to
+    # the angle plate's drilled leg standing in front of it (its thickness
+    # unrecorded: drawn 5/8; the C-clamps go on above its 4 in). Each C-clamp as a box round its frame, pads and screw. The
     # upright's top stays under the probe's touches .25 below the cope, and
     # the upper clamp holds the rail within 1 in of the cope (rule T9).
     rail_bed = rail_top - side_len
@@ -1952,8 +1952,8 @@ def context(
     fixtures["fr-top-frame-15-side-rail-pin"] = {"solids": [
         table(rail_bed),
         box("the rail upright", (-IN, 0.0), (yc - IN, yc + IN), (rail_bed, up_top)),
-        box("the angle plate's leg", (-IN - plate_t, -IN), (yc - 2 * IN, yc + 2 * IN), (rail_bed, rail_bed + 4 * IN)),
-        box("the angle plate's foot", (-IN - 4 * IN, -IN), (yc - 2 * IN, yc + 2 * IN), (rail_bed, rail_bed + plate_t)),
+        box("the angle plate's leg", (-IN / 2 - 2 * IN, -IN / 2 + 2 * IN), (yc - IN - plate_t, yc - IN), (rail_bed, rail_bed + 4 * IN)),
+        box("the angle plate's foot", (-IN / 2 - 2 * IN, -IN / 2 + 2 * IN), (yc - 5 * IN, yc - IN), (rail_bed, rail_bed + plate_t)),
         *c_clamp(upper_clamp),
         *c_clamp(rail_bed + p["rail_lower_clamp_height_mm"]),
     ]}

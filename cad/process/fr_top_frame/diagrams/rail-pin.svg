@@ -1,14 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 600" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. WEST drawn (34.29 across, 39.6875 top to underside before welding); EAST the same at its copes. Vise off. The rail on end on the table, its lower cope's corners down; its inner side (X0) flat on the 7.00 rail upright (1 x 2, on edge), whose top is 11.684 below the cope's deepest point (Z0); the upright bolted from behind to the 4 in angle plate's drilled leg (its thickness drawn schematic), the plate's foot step-clamped. Two C-clamps across rail and upright, centred 24.384 below Z0 and 114.30 above the table. A 1-2-3 block on end against the top face (Y0) squares it. The cope R22.225, centred 17.145 from the inner side; the blank's end corners 9.906 above Z0. The #21 (4.039) in the ER16 chuck's 4.5 mm collet, 57.15 out, 12.70 deep at full dia, its point -13.913; the hole 19.812 below the top face. -->
+  <!-- Generated hand picture, to scale. WEST drawn (34.29 across, 39.6875 top to underside before welding); EAST the same at its copes. Vise off. The rail on end on the table, its lower cope's corners down; its inner side (X0) flat on the 7.00 rail upright (1 x 2, on edge), whose top is 11.684 below the cope's deepest point (Z0); its 1 in face bolted to the drilled leg of the 4 in angle plate standing in front of it (its thickness drawn schematic), the plate's foot step-clamped. Two C-clamps across rail and upright, centred 24.384 below Z0 and 114.30 above the table. A 1-2-3 block on end against the top face (Y0) squares it. The cope R22.225, centred 17.145 from the inner side; the blank's end corners 9.906 above Z0. The #21 (4.039) in the ER16 chuck's 4.5 mm collet, 57.15 out, 12.70 deep at full dia, its point -13.913; the hole 19.812 below the top face. -->
   <rect class="paper" x="0" y="0" width="1040" height="600"/>
   <text class="title" x="20" y="20">Setup 14, file 15: a side rail on end, clamped to its upright (left: front; right: section at the pin hole; 1.6 px/mm)</text>
   <rect class="fixture-table" x="90.0" y="453.2" width="416.0" height="16.0"/>
-  <rect class="fixture-support" x="126.8" y="427.8" width="162.6" height="25.4"/>
-  <rect class="fixture-support" x="264.0" y="290.6" width="25.4" height="162.6"/>
   <rect class="fixture-support" x="289.4" y="168.7" width="40.6" height="284.5"/>
-  <rect class="clamp" x="248.8" y="391.0" width="15.2" height="22.7"/>
-  <rect class="clamp" x="248.8" y="309.7" width="15.2" height="22.7"/>
-  <rect class="clamp" x="139.6" y="413.4" width="83.2" height="14.4"/>
   <rect class="clamp" x="267.0" y="255.9" width="140.3" height="28.8"/>
   <rect class="clamp" x="407.3" y="263.9" width="73.6" height="12.8"/>
   <rect class="clamp" x="267.0" y="174.6" width="140.3" height="28.8"/>
@@ -18,6 +13,10 @@
   <rect class="clamp" x="384.9" y="255.9" width="6.4" height="28.8"/>
   <rect class="clamp" x="323.6" y="174.6" width="6.4" height="28.8"/>
   <rect class="clamp" x="384.9" y="174.6" width="6.4" height="28.8"/>
+  <rect class="fixture-support" x="228.4" y="290.6" width="162.6" height="162.6" fill-opacity="0.45"/>
+  <circle class="clamp" cx="309.7" cy="402.4" r="11.4"/>
+  <circle class="clamp" cx="309.7" cy="321.1" r="11.4"/>
+  <rect class="clamp" x="238.0" y="434.0" width="38.4" height="19.2"/>
   <polygon class="holes" points="354.2,149.4 354.2,170.3 357.4,172.3 360.7,170.3 360.7,149.4" fill="#fff"/>
   <polygon class="cutter" points="357.4,172.3 354.2,170.3 354.2,80.8 360.7,80.8 360.7,170.3"/>
   <polygon class="cutter" points="335.0,80.8 379.8,80.8 379.8,52.0 335.0,52.0"/>
@@ -34,23 +33,25 @@
   <line class="leader" x1="470.0" y1="300.0" x2="448.9" y2="182.6"/>
   <circle class="leader-dot" cx="448.9" cy="182.6" r="2.0"/>
   <text class="label" x="470.0" y="312.0">C-clamps (two): the upper<tspan x="470.0" y="327.0">.91 below the cope, the lower</tspan><tspan x="470.0" y="342.0">4.50 up</tspan></text>
-  <line class="leader" x1="470.0" y1="470.0" x2="357.4" y2="405.2"/>
-  <circle class="leader-dot" cx="357.4" cy="405.2" r="2.0"/>
+  <line class="leader" x1="470.0" y1="470.0" x2="367.0" y2="229.2"/>
+  <circle class="leader-dot" cx="367.0" cy="229.2" r="2.0"/>
   <text class="label" x="470.0" y="482.0">the rail on end, its lower<tspan x="470.0" y="497.0">cope's corners on the table</tspan></text>
   <line class="leader" x1="20.0" y1="90.0" x2="310.8" y2="216.7"/>
   <circle class="leader-dot" cx="310.8" cy="216.7" r="2.0"/>
   <text class="label" x="20.0" y="71.0">7.00 rail upright on edge,<tspan x="20.0" y="86.0">inner side X0 on its face</tspan></text>
-  <line class="leader" x1="20.0" y1="250.0" x2="270.4" y2="309.2"/>
-  <circle class="leader-dot" cx="270.4" cy="309.2" r="2.0"/>
-  <text class="label" x="20.0" y="231.0">4 in angle plate,<tspan x="20.0" y="246.0">drilled leg up</tspan></text>
-  <line class="leader" x1="20.0" y1="330.0" x2="256.0" y2="321.1"/>
-  <circle class="leader-dot" cx="256.0" cy="321.1" r="2.0"/>
-  <text class="label" x="20.0" y="342.0">two 3/8-16 cap screws clamp<tspan x="20.0" y="357.0">it from behind, 1.25 and 3.25 up</tspan></text>
-  <line class="leader" x1="20.0" y1="500.0" x2="174.8" y2="413.4"/>
-  <circle class="leader-dot" cx="174.8" cy="413.4" r="2.0"/>
-  <text class="label" x="20.0" y="512.0">step clamps (two)<tspan x="20.0" y="527.0">on the plate's foot</tspan></text>
-  <rect class="fixture-table" x="690.3" y="453.2" width="233.7" height="16.0"/>
+  <line class="leader" x1="20.0" y1="250.0" x2="234.8" y2="309.2"/>
+  <circle class="leader-dot" cx="234.8" cy="309.2" r="2.0"/>
+  <text class="label" x="20.0" y="231.0">4 in angle plate in front of<tspan x="20.0" y="246.0">the upright, drilled leg up</tspan></text>
+  <line class="leader" x1="20.0" y1="330.0" x2="298.3" y2="321.1"/>
+  <circle class="leader-dot" cx="298.3" cy="321.1" r="2.0"/>
+  <text class="label" x="20.0" y="342.0">two 3/8-16 cap screws clamp<tspan x="20.0" y="357.0">it from the front, 1.25 and 3.25 up</tspan></text>
+  <line class="leader" x1="20.0" y1="500.0" x2="257.2" y2="434.0"/>
+  <circle class="leader-dot" cx="257.2" cy="434.0" r="2.0"/>
+  <text class="label" x="20.0" y="512.0">step clamps (two) on the<tspan x="20.0" y="527.0">plate's foot, toward you</tspan></text>
+  <rect class="fixture-table" x="609.0" y="453.2" width="315.0" height="16.0"/>
   <rect class="fixture-support" x="787.6" y="168.7" width="81.3" height="284.5"/>
+  <rect class="fixture-support" x="762.2" y="290.6" width="25.4" height="162.6"/>
+  <rect class="fixture-support" x="625.0" y="427.8" width="162.6" height="25.4"/>
   <rect class="clamp" x="706.3" y="255.9" width="81.3" height="28.8"/>
   <rect class="clamp" x="706.3" y="174.6" width="81.3" height="28.8"/>
   <rect class="fixture-support" x="860.0" y="331.3" width="40.6" height="121.9"/>

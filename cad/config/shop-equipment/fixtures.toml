@@ -401,7 +401,7 @@ kind = "fixture"
 status = "to_make"
 supply = "shop_made"
 pieces = 1
-note = "Not made: sawn square from stock.1018-flat-1x2 (to order), 7.00 +/-.010 long, burrs filed off; in one 1 in face, two 3/8-16 holes tapped 1-1/4 deep (5/16 drill 1-1/2 deep), 1.25 and 3.25 from one end, to match the drilled leg of an angle plate (fixtures.angle-plate-4). MHA-FR-02 Setup 14: on edge (2 in along Y) against the plate's face, bolted from behind by two 3/8-16 x 1-1/2 SHCS (fixtures.shcs-3-8-16x1-1-2), the plate step-clamped to the table; each side rail on end beside it, inner side flat on its 2 in face, held by two C-clamps (fixtures.c-clamps-4)."
+note = "Not made: sawn square from stock.1018-flat-1x2 (to order), 7.00 +/-.010 long, burrs filed off; in one 1 in face, two 3/8-16 holes tapped 1-1/4 deep (5/16 drill 1-1/2 deep), 1.25 and 3.25 from one end, to match the drilled leg of an angle plate (fixtures.angle-plate-4). MHA-FR-02 Setup 14: on edge (2 in along Y), its tapped 1 in face against the plate's face, bolted from behind by two 3/8-16 x 1-1/2 SHCS (fixtures.shcs-3-8-16x1-1-2), the plate step-clamped to the table; each side rail on end beside it, inner side flat on its 2 in face, held by two C-clamps (fixtures.c-clamps-4)."
 
 [fixtures.edge-clamps-mb6]
 name = "Mitee-Bite MB-6 cam-action fixture clamps 10206, 3/8-16, pack of 10"
