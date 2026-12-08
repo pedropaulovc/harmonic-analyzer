@@ -978,6 +978,122 @@ def test_socket_note_two_is_flagged_from_the_rows_under_note_one() -> None:
     assert sheet.SOCKET_NOTE_XY[0] + width < 0.215
 
 
+def test_note_three_bands_the_front_seats_y_loc_under_note_two() -> None:
+    # #4225 owner default 2026-12-08, option (c): C1, C3 and C5, drilled in
+    # clamping A, print .XXX in the native table and take the .XX row's ±.01
+    # on Y LOC through note 3; their rows flag it and the note names the mates.
+    from _feature_requirements import requirements_for
+    from _printed_tolerance import printed_band_mm
+    import draw_fr_harmonic_base as sheet
+
+    note = sheet.front_band_note("C1", ["C3", "C5"])
+    assert note == "3. C1 (MHA-DT-20), C3 AND C5 (MHA-FR-05): Y LOC <MOD-PM>.01."
+    assert printed_band_mm(sheet.FRONT_BAND_Y_PLACES, unit=sheet.UNIT) == pytest.approx(0.254)
+    with pytest.raises(ValueError):
+        sheet.front_band_note("C1", ["C3"])
+    front = (part.LOCK_KNOB_XZ, part.HOLE_XZ[1], part.HOLE_XZ[3])
+    assert set(sheet.FRONT_BAND_SEATS) == set(front)
+    flagged = {station for station, text in sheet.HOLE_TABLE_ROW_NOTES.items() if text == "SEE NOTE 3"}
+    assert flagged == set(front)
+    assert sheet.HOLE_TABLE_ROW_NOTES[part.HOLE_XZ[0]] == sheet.HOLE_TABLE_ROW_NOTES[part.HOLE_XZ[2]] == "MHA-FR-05"
+    assert sheet.HOLE_TABLE_ROW_NOTES[part.STOP_SCREW_XZ] == "MHA-DT-20"
+    assert note in sheet.DRAWING_NOTES
+    # One row, under note 2's two, left of the title block (x 0.215).
+    assert sheet.FRONT_BAND_NOTE_XY[0] == sheet.SOCKET_NOTE_XY[0]
+    assert sheet.FRONT_BAND_NOTE_XY[1] <= sheet.SOCKET_NOTE_XY[1] - 3 * sheet.NOTE_ROW_M
+    assert sheet.FRONT_BAND_NOTE_XY[0] + len(note.replace("<MOD-PM>", "+")) * sheet.NOTE_CHAR_M < 0.215
+    assert sheet.FRONT_BAND_NOTE_XY[1] - sheet.NOTE_ROW_M >= _BORDER_INNER_M[1] + 0.0035
+    rows = requirements_for(sheet)
+    xxx = printed_band_mm(3, unit=sheet.UNIT)
+    for tag in ("c1", "c2", "c3", "c4", "c5", "b1"):
+        row = rows[f"seat_{tag}"]
+        low, high = row.fields["lateral"][0]
+        band = 0.254 if tag in ("c1", "c3", "c5") else xxx
+        # About the .XXX value the cell prints, which is within .0005 of the model.
+        printed = round(row.fields["lateral_nominal"][0] / 25.4, 3) * 25.4
+        assert (low, high) == pytest.approx((printed - band, printed + band))
+        station_low, station_high = row.fields["station"][0]
+        assert station_high - station_low == pytest.approx(2.0 * xxx)
+        assert row.precision["lateral"] == row.precision["station"] == 3
+
+
+def _worst_offset_mm(limits: list[float], nominal: float) -> float:
+    return max(abs(limits[0] - nominal), abs(limits[1] - nominal))
+
+
+def test_mha_fr_05_hold_downs_float_through_its_clearances_at_the_printed_bands() -> None:
+    # #4225: C3 and C5 at Y LOC ±.01, C2 and C4 at ±.005, X LOC ±.005; the
+    # MHA-FR-05 foot's Ø.313 drills at its table's ±.005 both ways. With the
+    # support set at its nominal place, each screw still clears its drill.
+    from _feature_requirements import requirements_for
+    from _printed_tolerance import printed_band_mm
+    import draw_fr_harmonic_base as sheet
+    import draw_fr_rocker_arm_support as support_sheet
+    from fr_rocker_arm_support_section_spec import FOOT_THICKNESS
+    from fr_vn_lag_screw_spec import SHANK_DIA
+
+    base_rows = requirements_for(sheet)
+    support_rows = requirements_for(support_sheet)
+    support_holes = [support_rows[f"foot_hole_a{n}"] for n in range(1, 5)]
+    support_offset = max(
+        math.hypot(
+            _worst_offset_mm(row.fields["station"][0], row.fields["station_nominal"][0]),
+            _worst_offset_mm(row.fields["lateral"][0], row.fields["lateral_nominal"][0]),
+        )
+        for row in support_holes
+    )
+    drill_min = min(row.fields["dia"][0][0] for row in support_holes)
+    # The tapped hole's 0.3 degree drill run-off over the foot it reaches through.
+    run_off = math.tan(math.radians(part.REFERENCE_HOLE_RUN_OFF_DEG)) * (
+        FOOT_THICKNESS + printed_band_mm(2, unit=support_sheet.UNIT)
+    )
+    float_mm = (drill_min - SHANK_DIA) / 2.0
+    for tag in ("c2", "c3", "c4", "c5"):
+        row = base_rows[f"seat_{tag}"]
+        base_offset = math.hypot(
+            _worst_offset_mm(row.fields["station"][0], row.fields["station_nominal"][0]),
+            _worst_offset_mm(row.fields["lateral"][0], row.fields["lateral_nominal"][0]),
+        )
+        hold_down_margin = float_mm - (base_offset + support_offset + run_off)
+        assert hold_down_margin >= 0.0, (tag, hold_down_margin)
+
+
+def test_mha_dt_20_lock_stud_clears_its_notch_at_the_printed_bands() -> None:
+    # #4225: C1's Y LOC at ±.01 runs across MHA-DT-20's .31 lock notch, its
+    # X LOC (±.005) almost along it. With the plate at its nominal pose the
+    # stud clears both walls wherever along the notch it is clamped: C1's
+    # bands, the notch seat's .XX stations from the pivot bore, the arc the
+    # stud sweeps off the straight notch out to the mouth and the tapped
+    # hole's 0.3 degree run-off over the plate.
+    from _feature_requirements import requirements_for
+    from _printed_tolerance import printed_band_mm
+    import draw_dt_cone_swing_platform as platform_sheet
+    import draw_fr_harmonic_base as sheet
+    from dt_vn_cone_lock_knob_spec import STUD_DIA
+
+    c1 = requirements_for(sheet)["seat_c1"]
+    notch = requirements_for(platform_sheet)["lock_notch"]
+    # The notch's across direction, in the plate and on the base.
+    across_x, across_z = -platform.SLOT_TZ, platform.SLOT_TX
+    incline = math.radians(platform.INCLINE_DEG)
+    base_x = across_x * math.cos(incline) + across_z * math.sin(incline)
+    base_z = -across_x * math.sin(incline) + across_z * math.cos(incline)
+    assert abs(base_z) > 0.99  # C1's Y LOC runs across the notch
+    stud = abs(base_x) * _worst_offset_mm(
+        c1.fields["station"][0], c1.fields["station_nominal"][0]
+    ) + abs(base_z) * _worst_offset_mm(c1.fields["lateral"][0], c1.fields["lateral_nominal"][0])
+    seat = abs(across_x) * _worst_offset_mm(
+        notch.fields["seat_x"][0], notch.fields["seat_x_nominal"][0]
+    ) + abs(across_z) * _worst_offset_mm(notch.fields["seat_z"][0], notch.fields["seat_z_nominal"][0])
+    arc = platform.NOTCH_EXIT_TRAVEL**2 / (2.0 * platform.SLOT_R)
+    run_off = math.tan(math.radians(part.REFERENCE_HOLE_RUN_OFF_DEG)) * (
+        platform.PLATE_T + printed_band_mm(2, unit=platform_sheet.UNIT)
+    )
+    clearance = (notch.fields["width"][0][0] - STUD_DIA) / 2.0
+    lock_margin = clearance - (stud + seat + arc + run_off)
+    assert lock_margin >= 0.0, lock_margin
+
+
 # hb-render-5's sheet frame: the drawable region starts 12.7 mm in from the
 # sheet's left edge (the frame obstacle the callout check logs).
 SHEET_FRAME_INNER_X_M = 0.0127
