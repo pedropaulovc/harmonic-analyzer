@@ -309,7 +309,7 @@ def test_the_standing_page_pins_are_the_controllers() -> None:
     controller = _shop_equipment.load()["cnc"]["pm-30mv-controller"]
     pins = {key: controller[key].split()[0] for key in ("probe_pin", "toolsetter_pin")}
     text = next(text for _, text in standing_texts() if "Macro 1" in text)
-    assert f"`{pins['probe_pin']}` (probe) and `{pins['toolsetter_pin']}` (setter)" in text
+    assert f"`{pins['probe_pin']}` (probe), `{pins['toolsetter_pin']}` (setter)" in text
 
 
 def test_plan_probe_radii_are_the_inventory_radius() -> None:
