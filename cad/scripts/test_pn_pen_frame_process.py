@@ -85,7 +85,7 @@ def _post(ctx: dict, out: Path) -> None:
         manual_keys = [g if isinstance(g, str) else g[0] for g in groups]
         if not any(key in ctx["manual"] for key in manual_keys):
             text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, _gcode.resume_after_tool_changes(text))) + "\n", encoding="utf-8")
 
 
 def _findings(ctx: dict, out: Path) -> list:

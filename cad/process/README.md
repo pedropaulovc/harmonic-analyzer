@@ -742,9 +742,12 @@ A recipe has five parts (and the as-machined declaration, below):
   homing, owner 2026-11-21; `cnc.pm-30mv-controller`), rapid over the hole
   and end `M30`, so the controller is Idle where FluidNC allows jogging;
   `_gcode.check_tap_stop` proves it. A new tool starts at
-  `M5`, a `%msg` naming it and the speed to set, and `M6 T<n>`, which CNCjs
-  (Manual Tool Change, Custom Probing) expands into its tool change and
-  tool-setter probe; FluidNC 3.7.8 has no tool change of its own. The
+  `M5`, a `%msg` naming it and the speed to set, and `M6 T<n>`: CNCjs pauses
+  there ("Ignore M6") and the operator runs the tool-change macros, which
+  measure the tool on the setter and leave `G21 G94 G90 G49` with the head
+  parked high over it. So every section then restates `G17 G20 G90 G94 G54`,
+  moves to its first X Y before it lowers Z and carries F on its feeds
+  (`_gcode.check_tool_change_resume` holds every `M6` to that). The
   PM-30MV's speed is set by hand on the knob, so the same tool at a new speed
   starts at `%msg` and `M0`. CNCjs strips comments before sending and shows
   the pending `%msg` text at the next M0 or M6 pause. `_gcode` splits a file at its `M6`s into
@@ -772,7 +775,7 @@ A recipe has five parts (and the as-machined declaration, below):
   the NC drift from the CAD.
 - `build(ctx, rt)`: runs inside `freecadcmd` with the
   `_freecad_cam_runtime.py` helpers (Jobs, tool controllers, Profile, MillFace
-  and Drilling operations, the `grbl` post).
+  and Drilling operations, posted through `pm-30mv.fcm`).
 - `expectations(ctx)`: the `_gcode` checks every posted file must pass, such
   as depths, hole centres, slot cutter-centre envelopes and plunge corners,
   pass positions and directions, zigzag face passes, spindle speeds, no rapid
@@ -859,7 +862,8 @@ plunges into metal take the plan's slow feed. The rapid rate is assumed at
 100 in/min (`_gcode.RAPID_MM_MIN`, until the controller's `$110`/`$111` are
 read). Probing moves and tool changes are not timed.
 
-FreeCAD's `grbl` post expands G81/G82/G83 into G0/G1 but not G73, so the
+The machine definition (`pm-30mv.fcm`) has FreeCAD expand drill cycles into
+G0/G1 (the controller runs none), so the
 drilled holes peck with full retracts (G83), one drill diameter each, as the
 traveler says; FreeCAD measures each peck from the R plane, which is why the
 R plane sits just above the stock.

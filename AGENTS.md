@@ -626,20 +626,26 @@ the recipe. The driver writes the recipe's context to a JSON job spec and runs
 headless FreeCAD (`freecadcmd` 26.3+, from `$HARMONIC_FREECAD` or the newest
 discovered `FreeCAD <version>` install; it fails loud when there is none) on
 `_freecad_cam_runtime.py`, which builds one CAM Job per program section and
-posts with FreeCAD's `grbl` post in inches (`G20`, 4 places; owner ruling
+posts through the PM-30MV machine definition
+(`cad/config/shop-equipment/pm-30mv.fcm`: FreeCAD's machine-based `generic` post,
+which also refuses a spindle speed outside 100-2800 rpm) in inches (`G20`, 4 places; owner ruling
 2026-11-29: every file in inches, never `G21`; recipes compute in mm and their
 manual sections are written in inches by `_gcode.to_inches`), joining a
 program's sections into one file:
-`M5`, a `%msg` and `M6 T<n>` at a new tool (CNCjs's Manual Tool Change,
-Custom Probing, expands it into the tool change and tool-setter probe), a
-`%msg` and `M0` at a hand-set speed change, and the recipe's own manual
+`M5`, a `%msg` and `M6 T<n>` at a new tool (CNCjs pauses there under its
+"Ignore M6" policy and shows the `%msg`; the operator runs the tool-change
+macros, which leave `G21 G94 G90 G49` and the head parked over the tool
+setter), then `G17 G20 G90 G94 G54` and a `G0` to the section's first X Y
+before any Z move (`_gcode.resume_after_tool_changes`; every feed carries its
+F), a `%msg` and `M0` at a hand-set speed change, and the recipe's own manual
 sections (operator stops, touch-probe zeroing). A file may also be one
 manual section alone, a hand-tap stop: it loads its tool first (`M6`), retracts
 with `G53 G0 Z`, rapids over the hole and ends `M30` so the controller is Idle
 where FluidNC allows jogging, proved by `_gcode.check_tap_stop`. The driver then
 checks every file, and every tool section (`FILE@k`), against the recipe's
 `expectations` (`_gcode`, which reads inch files back in mm), holds every
-file to `G20` (`_gcode.check_inches`), logs each program's
+file to `G20` (`_gcode.check_inches`) and every `M6` to that resume
+(`_gcode.check_tool_change_resume`), logs each program's
 cutting / air-at-feed / rapid minutes, and writes
 `cad/out/nc/<stem>/cycle_times.json`
 and `manifest.json` (freecadcmd's console output stays in `freecadcmd.log`

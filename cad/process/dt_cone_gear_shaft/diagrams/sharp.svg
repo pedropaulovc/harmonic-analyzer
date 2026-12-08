@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="sans-serif" font-size="13">
   <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 80 px/in: the 8.25 piece in the 3-jaw, .48 in the jaws and 7.75 out (process.stickout_in), the MT3 live centre in end T's centre hole, Z0 end T: from fixtures.live-centre-mt3, its 60° point seated in the Ø.091 mouth (process.centre_mouth_in), the cone to the point's base, then the nose, running off the picture's edge (the bearing body lies beyond). The chuck is schematic; the AR tool's insert is its 60° triangle, schematic size. The sharp-nose tool (schematic) with its left side on the collar's tip-side face at Z-5.389, at the root with land 1. -->
   <rect class="paper" x="0" y="0" width="760" height="320"/>
-  <text class="title" x="20" y="22">Setup 3, Op 100: the sharp-nose tool faces the collar's seat out from land 1 (to scale)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 110: the sharp-nose tool faces the collar's seat out from land 1 (to scale)</text>
   <rect class="clamp" x="20" y="79" width="40" height="46"/>
   <rect class="clamp" x="20" y="175" width="40" height="46"/>
   <rect class="fixture-vise" x="-6" y="59" width="26" height="182"/>

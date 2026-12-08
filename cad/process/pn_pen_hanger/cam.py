@@ -390,7 +390,10 @@ def context(
     _agree(plan, "blank_length_max_mm", p["blank_length_max_in"] * IN)
     bar_w = p["blank_width_in"] * IN
 
-    support = p["parallel_height_mm"] + p["spoil_plate_thickness_mm"]
+    # The spoil plate sits on its parallels over the taped-hold bond (Op 40).
+    support = (
+        p["parallel_height_mm"] + p["spoil_plate_thickness_mm"] + p["spoil_bond_mm"]
+    )
     _agree(plan, "support_height_mm", support)
     nominal = p["vise_jaw_height_mm"] - support
     _agree(plan, "jaw_top_mm", nominal)
@@ -444,6 +447,15 @@ def context(
             raise ValueError("a pin pilot hole is off the spoil plate's left end")
     if corners[0][0] - 2 * r8 < spoil_at - 1e-6:
         raise ValueError("the outline's plunge at the top end is off the spoil plate")
+    # The plate runs past the longest blank's right end at its leftmost
+    # placement, so the whole strap (foot included) is cut over it and the
+    # plan's beam seat to the blank's end is true (owner ruling 2026-12-07,
+    # option B).
+    if (
+        p["spoil_plate_start_min_mm"] + p["spoil_plate_length_mm"]
+        < p["blank_length_max_mm"] - 1e-6
+    ):
+        raise ValueError("the spoil plate stops short of the blank's right end")
 
     spot_z = t_min - _spot_depth(p["spot_dia_mm"])
     _agree(plan, "spot_z_mm", spot_z)

@@ -69,11 +69,11 @@ def build(ctx, rt):
     plates = {}
     for name, model in (("walls", rt.wall_prism(doc, "plate_walls", chamfered)), ("chamfered_top", chamfered)):
         job = rt.job(doc, name, [model], ((-5, 45), (-5, 25), (0, 3)))
-        tc6 = rt.tool_controller(doc, "6 mm endmill", 3, "endmill", 6.0, 3000, 300, 100, flutes=2)
+        tc6 = rt.tool_controller(doc, "6 mm endmill", 3, "endmill", 6.0, 2800, 300, 100, flutes=2)
         plates[name] = rt.profile(job, tc6, name, rt.top_face(rt.model(job), 3), "Outside", "CCW", 3, 0, 3, clearance=10)
     rt.generate(doc)
     # P4: a manual section (the recipe's own G-code, spindle off) between two tools.
-    probe = {"tool": 8, "label": "probe", "setting": "SPINDLE OFF - PROBE IN", "gcode": ["G0 Z20.000"]}
+    probe = {"tool": 8, "label": "probe", "setting": "SPINDLE OFF - PROBE IN", "gcode": ["G0 Z20.000", "G0 X0.000 Y-5.000"]}
     return {"ops": {"face": face, "edges": edges, **sections, "probe": probe, "face_inset": face_inset, **plates}}
 '''
 
@@ -91,7 +91,7 @@ def test_freecad_posts_real_rapids_zigzag_faces_and_conventional_edges(tmp_path)
     assert sorted(Path(f).name for f in result["files"]) == [
         "P1_face.nc", "P2_edges.nc", "P3_two_speeds.nc", "P4_three_tools.nc", "P5_face_inset.nc",
         "P6_walls.nc", "P7_chamfered_top.nc"]
-    assert Path(result["post"]).name == "grbl_post.py"
+    assert Path(result["post"]).name == "generic_post.py"
     face = _gcode.read_program(tmp_path / "P1_face.nc")
     assert any(m.motion is _gcode.Motion.RAPID and m.length > 0 for m in face.moves)
     assert face.spindle_rpm == {850.0}
@@ -129,6 +129,12 @@ def test_freecad_posts_real_rapids_zigzag_faces_and_conventional_edges(tmp_path)
     assert "%msg TOOL CHANGE: T1 1/2 in endmill, SET SPINDLE TO 2250 RPM" in text
     assert "%msg TOOL CHANGE: T8 probe, SPINDLE OFF - PROBE IN" in text
     assert not any(line.startswith("%msg TOOL CHANGE:") and "001" in line for line in text.splitlines())
+    # After each M6 the macros' millimetres are undone and the parked head
+    # crosses to the section's first X Y before it lowers.
+    lines = text.splitlines()
+    t8 = lines.index("M6 T8")
+    assert lines[t8 + 1:t8 + 4] == [_gcode.RESUME_LINE, "G0 X0.0000 Y-0.1969", "G0 Z0.7874"]
+    assert lines[lines.index("M6 T1") + 1] == _gcode.RESUME_LINE
     # Every file is posted in inches (G20, no G21), the manual section's
     # millimetre line and the header's tool diameters too.
     for name, _ops in _PROGRAMS:
@@ -143,3 +149,16 @@ def test_freecad_posts_real_rapids_zigzag_faces_and_conventional_edges(tmp_path)
         extents = (min(p[0] for p in cut), max(p[0] for p in cut), min(p[1] for p in cut), max(p[1] for p in cut))
         assert extents == pytest.approx((-reach, 40 + reach, -reach, 20 + reach), abs=3e-3), name
         assert not any(14 < p[0] < 26 and 4 < p[1] < 16 for p in cut), name
+
+
+def test_a_speed_outside_the_machine_range_fails_the_post(tmp_path):
+    """pm-30mv.fcm's spindle range (100-2800 rpm) is a gate: FreeCAD only
+    reports a speed past it, the runtime fails on it."""
+    try:
+        freecadcmd = cam_nc.resolve_freecadcmd()
+    except cam_nc.FreeCadError as exc:
+        pytest.skip(f"no usable FreeCAD: {exc}")
+    recipe = tmp_path / "cam.py"
+    recipe.write_text(_MINI_RECIPE.replace('"endmill", 6.0, 2800,', '"endmill", 6.0, 3000,'), encoding="utf-8")
+    with pytest.raises(cam_nc.FreeCadError, match="3000 rpm, above the machine maximum of 2800 rpm"):
+        cam_nc.run_freecad(recipe, {"comment": "out of range"}, _PROGRAMS, tmp_path, freecadcmd, tmp_path / "freecadcmd.log")

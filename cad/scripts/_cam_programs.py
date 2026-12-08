@@ -54,6 +54,10 @@ GCODE_PATH = SCRIPTS_DIR / "_gcode.py"
 # The shop inventory's CNC records, where cam_nc.verify's jaw-clearance floor
 # lives: an input of every cam task (the inventory's other files are not).
 CNC_EQUIPMENT_PATH = _shop_equipment.DIRECTORY / "cnc.toml"
+# The PM-30MV's FreeCAD machine definition: the runtime posts every Job
+# through it (units, precision, post, drill expansion, spindle range), so its
+# text shapes the posted bytes: an input of every cam task.
+MACHINE_PATH = _shop_equipment.DIRECTORY / "pm-30mv.fcm"
 # Also executed by freecadcmd, after the post: the as-machined report
 # (``_as_machined``). An input of every cam task, not of the NC it posts, so
 # no manifest records it.
@@ -83,10 +87,11 @@ def cam_inputs(stem: str, out: Path = CAD_OUT) -> dict[str, Path]:
     (``diagrams/<name>.svg``: ``cam_nc`` holds the coordinates they print to
     the posted ones), each shop file (``shop/<name>.toml``), the shop
     inventory's ``shop-equipment/cnc.toml`` (``cam_nc.verify``'s
-    jaw-clearance floor lives there; no other inventory file is an input, so
-    an unrelated record edit leaves every posted set fresh), the ``recipe``,
-    the FreeCAD ``runtime`` and the ``gcode`` module it writes the recipe's
-    own sections in inches with."""
+    jaw-clearance floor lives there; no other inventory record is an input,
+    so an unrelated record edit leaves every posted set fresh) and the
+    machine definition ``shop-equipment/pm-30mv.fcm``, the ``recipe``, the
+    FreeCAD ``runtime`` and the ``gcode`` module it writes the recipe's own
+    sections in inches with."""
     family = _process_plans.family_parts(stem, PROCESS_ROOT)
     bundles: dict[str, Path] = {}
     for part in family.values():
@@ -99,6 +104,7 @@ def cam_inputs(stem: str, out: Path = CAD_OUT) -> dict[str, Path]:
         **{f"diagrams/{path.name}": path for path in sorted(_process_plans.plan_path(stem).parent.glob("diagrams/*.svg"))},
         **{f"shop/{path.name}": path for path in _process_plans.shop_files()},
         "shop-equipment/cnc.toml": CNC_EQUIPMENT_PATH,
+        "shop-equipment/pm-30mv.fcm": MACHINE_PATH,
         "recipe": recipe_path(stem),
         "runtime": RUNTIME_PATH,
         "gcode": GCODE_PATH,

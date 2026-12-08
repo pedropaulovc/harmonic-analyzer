@@ -3974,6 +3974,8 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             # Shop-equipment contracts read the tracked shop records at runtime.
             *(str(path.resolve()) for path in _process_plans.shop_files()),
             *(str(path.resolve()) for path in _shop_equipment.files()),
+            # test_pm30mv_machine holds the machine definition to them.
+            str(_cam_programs.MACHINE_PATH.resolve()),
             # test_measured_cuts reads the dechatter reports and results files
             # measured-cuts.toml names.
             *(
