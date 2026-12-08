@@ -1292,6 +1292,27 @@ def _insert_reference_table(
         raise RuntimeError(f"reference hole table NOTE width did not persist: {actual!r}")
     for row in range(rows + 1):
         table.SetRowHeight(row, 0.007, 0)
+    # Both tables share X0 Y0, and the main table's origin mark already
+    # prints it: this table's own mark printed a second X/Y/0 set 1.4 mm off
+    # the first (farm run 20261208T211227070Z, text-clearance). It goes on a
+    # non-printing layer, the route draw_fr_top_frame proved for annotations
+    # whose Visible state does not hold; layer and placement are read back.
+    manager = _early_bound(adapter.currentModel.GetLayerManager(), "ILayerMgr")
+    if manager.GetLayer(REFERENCE_ORIGIN_LAYER) is None and int(
+        manager.AddLayer(REFERENCE_ORIGIN_LAYER, "second hole table's origin mark", 0, 0, 0)
+    ) != 1:
+        raise RuntimeError("failed to add the reference table's hidden origin layer")
+    layer = _early_bound(manager.GetLayer(REFERENCE_ORIGIN_LAYER), "ILayer")
+    layer.Visible = False
+    if bool(layer.Visible) or bool(layer.Printable):
+        raise RuntimeError("reference table origin layer did not hide")
+    feature = _early_bound(_early_bound(table, "IHoleTableAnnotation").HoleTable, "IHoleTable")
+    origin = _early_bound(
+        _early_bound(feature.DatumOrigin, "IDatumOrigin").GetAnnotation(), "IAnnotation"
+    )
+    origin.Layer = REFERENCE_ORIGIN_LAYER
+    if str(origin.Layer or "") != REFERENCE_ORIGIN_LAYER:
+        raise RuntimeError("reference table origin mark refused the hidden layer")
     adapter.currentModel.EditRebuild3()
     cells = _table_cells(table, 5)
     by_station = {}
@@ -1477,6 +1498,9 @@ REFERENCE_TABLE_NOTE = "TOOLING HOLE"
 # Left of the plan, under the main table and over note 1's block.
 REFERENCE_TABLE_ANCHOR = (0.018, 0.157)
 REFERENCE_TABLE_NOTE_COLUMN_WIDTH = 0.033  # 12 glyphs at ~2.47 mm
+# The R table's own origin mark repeats the main table's X0 Y0; it is parked
+# on this non-printing layer.
+REFERENCE_ORIGIN_LAYER = "REF-TABLE-ORIGIN-HIDDEN"
 # R1 (west) in the green-land strip under A2's tag; R2 (east) between the
 # two west nameplate seats, clear of the C-group tags and section A-A's line.
 REFERENCE_TAG_POSITIONS = {
