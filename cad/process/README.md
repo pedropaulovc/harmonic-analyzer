@@ -19,7 +19,7 @@ cad/process/
 
 The machine premise is a CNC mill and a manual lathe (owner ruling
 2026-11-17): milled work runs on the CNC-converted PM-30MV (FluidNC
-controller, CNCjs sender, Z touch plate as tool setter and 3D touch probe) from the
+controller, CNCjs sender, plunger tool setter and 3D touch probe) from the
 part's posted NC programs, with speed of manufacture the priority, and turned
 work runs on the manual PM-1127VF-LB lathe.
 

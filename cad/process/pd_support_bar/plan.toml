@@ -648,7 +648,7 @@ instruction = "`G54` Z0: the front face F, the 3D probe touched on it over the j
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_b_x_mm:in.4dot}} Y{{process.z_touch_lying_y_mm:in.4dot}}` (over the middle of the jaws). 3D probe, ball over F: `G10 L20 P1 Z0`. Probe out; console `M6 T7` (1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} in out of its collet)."
 
 [[setups.operations]]
-instruction = "Pickup check before cutting: MDI `G0 Z.1969`, then `G0 X-{{cad.clamp_hole_2_station_mm:in.4dot}} Y-{{cad.clamp_hole_2_height_mm:in.4dot}}` and `G0 Z.0394`: the end mill's tip stands centred over clamp hole 2 (look across it from the front and from the side). Off by a visible amount: stop and set X0 again."
+instruction = "Pickup check before cutting: MDI `G0 X-{{cad.clamp_hole_2_station_mm:in.4dot}} Y-{{cad.clamp_hole_2_height_mm:in.4dot}}`, then `G0 Z.1969` and `G0 Z.0394`: the end mill's tip stands centred over clamp hole 2 (look across it from the front and from the side). Off by a visible amount: stop and set X0 again."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -707,7 +707,7 @@ instruction = "`G54` Z0: the back face, the 3D probe touched on it over the jaws
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_c_x_mm:in.4dot}} Y{{process.z_touch_lying_y_mm:in.4dot}}` (over the middle of the jaws). 3D probe, ball over the back face: `G10 L20 P1 Z0`. Probe out; console `M6 T6` (1/4 in 90° chamfer mill, at least .50 out of its collet)."
 
 [[setups.operations]]
-instruction = "Pickup check before cutting: MDI `G0 Z.1969`, then `G0 X{{cad.pivot_tap_station_mm:in.4dot}} Y-{{cad.pivot_tap_height_mm:in.4dot}}` and `G0 Z.0394`: the chamfer mill's point stands centred over the pivot hole (look across it from the front and from the side). Off by a visible amount: stop and set X0 again."
+instruction = "Pickup check before cutting: MDI `G0 X{{cad.pivot_tap_station_mm:in.4dot}} Y-{{cad.pivot_tap_height_mm:in.4dot}}`, then `G0 Z.1969` and `G0 Z.0394`: the chamfer mill's point stands centred over the pivot hole (look across it from the front and from the side). Off by a visible amount: stop and set X0 again."
 
 [[setups.operations]]
 fluid = "mill"
