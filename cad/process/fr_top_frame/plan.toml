@@ -1710,8 +1710,15 @@ peck = { step_mm = 6.35, retract = "full" }
 inspection = "Ø{{cad.gooseneck_dia_min_in:.4dot}}–{{cad.gooseneck_dia_max_in:.4dot}}: the telescoping gauge set in the bore, then read with the 0–1 in micrometer."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.gooseneck_dia_band_mm}}" }]
 
+# The WP-500's body and reach are not measured (#4213); its stock M4 x 30
+# stylus (owner, #4213 comment 7528271303) leaves at least 20 mm (.80) of it
+# out of the body whatever its thread takes. With the ball .40 below A the
+# body's face stands .40 or more above A, over the boss bottoms' .25 and
+# the hub's .31: the web touches come up from the retired probe's .30 and
+# .90 to .20 and .40 (each depth's mid-plane still checks the zone), and can
+# go back down once the reach is measured.
 [[setups.operations]]
-instruction = "Console `M6 T99`, the 3D probe (its body 2.000 above the ball: with the ball .90 below A it is still 1.10 above A, over the boss bottoms' .25 and the hub's .31). Each rear socket, ball .40 below its boss's bottom, four touches: its centre's DRO X, Y. Each web, a touch on each face at ball .30 and .90 below A: the rear rail's at DRO X−5.0000 and X5.0000, WEST's and EAST's at Y3.0000; clear of the clamps. Probe out: with the caliper depth rod, this half's pockets (the rail's, WEST's, EAST's and the crossbar's), A to the flange's underside beside the web; and the hub's face above A."
+instruction = "Console `M6 T99`, the 3D probe (ball no deeper than .40 below A: its body stays over the boss bottoms' .25 and the hub's .31). Each rear socket, ball .40 below its boss's bottom, four touches: its centre's DRO X, Y. Each web, a touch on each face at ball .20 and .40 below A: the rear rail's at DRO X−5.0000 and X5.0000, WEST's and EAST's at Y3.0000; clear of the clamps. Probe out: with the caliper depth rod, this half's pockets (the rail's, WEST's, EAST's and the crossbar's), A to the flange's underside beside the web; and the hub's face above A."
 inspection = "Each web's mid-plane at each depth (its two readings added and halved) within .030 of its nearer socket's centre just probed (DRO Y for the rail, X for WEST and EAST): the drawing's ⌖{{cad.rails_web_position_zone_in:.2dot}} A B about the sockets' line. Its width, the readings apart less .1143, {{cad.rails_web_min_in:.2dot}}–{{cad.rails_web_max_in:.2dot}}. Each pocket {{cad.rails_pocket_min_in:.3dot}}–{{cad.rails_pocket_max_in:.3dot}}; the hub {{cad.hub_drop_min_in:.2dot}}–{{cad.hub_drop_max_in:.2dot}} above A. If one is out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, 0.762] }, { gauge = "mill-y-dro", band_mm = "{{cad.rails_web_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.rails_pocket_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.hub_drop_band_mm}}" }]
 

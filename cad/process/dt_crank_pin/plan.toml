@@ -24,10 +24,15 @@
 #   apex; the touch-off adds its middle, .0295 (0.7493 mm), so X0 is the rim
 #   plane within .0016 (rim_probe_x_mm: probe_radius_mm + 0.7493). A ball
 #   touching the crown off its apex would meet it obliquely, up to .008 early.
-#   The Z touch on the top stops with the stylus pushed up its 0.36 mm
-#   (.0142) pre-travel (cnc.toml cnc.touch-probe), so at that machine Z the
-#   free ball's centre stands its 1.59 mm (.0626) radius less .0142 = .0484
-#   over the top: the axis is the noted Z - (D/2 + .0484).
+#   The Z touch on the top leaves the free ball's centre its 1.50 mm
+#   (.0592, the mic'd Ø3.007 ball) radius over the top, less the stylus's
+#   pre-travel, which is not measured on the WP-500 (#4213); the axis is
+#   taken as the noted Z - (D/2 + .0592), so the ball rides that pre-travel
+#   below the axis. Neither touch depends on it: the Y midpoint is the same
+#   at any height, and the apex touch off its axis by δ reads δ²/(2 × .28)
+#   long (.0004 at .015, a larger pre-travel than a 3D probe's), so X0 is
+#   the rim plane within .0020 (the crown's .0016 and that), against the
+#   drawing's station tolerance on the hole.
 # - Z0 is the pin's top over the hole's station, touched with the probe's
 #   ball over the axis.
 #
@@ -208,11 +213,11 @@ instruction = "Load the pin: set the big end out past the jaws' left face with t
 
 [[setups.operations]]
 instruction = "`G54` X0 the big end's rim: 3D probe."
-instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end, then touch the pin's top from above (the standing Z touch, no `G10`); note that machine Z, and keep Y there. Raise, move left of the big end; lower to the noted Z less (half the miked big end + .0484): the ball's centre on the axis (at the touch it stood .0484 over the top). Touch the crown's apex toward +X: `G10 L20 P1 X-{{process.rim_probe_x_mm:in.4dot}}` (crown's apex −.0295 − probe radius .0571)."
+instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end, then touch the pin's top from above (the standing Z touch, no `G10`); note that machine Z, and keep Y there. Raise, move left of the big end; lower to the noted Z less (half the miked big end + .0592): the ball's centre on the axis (at the touch it stood its .0592 radius over the top). Touch the crown's apex toward +X: `G10 L20 P1 X-{{process.rim_probe_x_mm:in.4dot}}` (crown's apex −.0295 − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the pin's axis: 3D probe on both sides of the overhang, Y0 at the midpoint."
-instruction_detailed = "Raise the probe above the pin's top; MDI `G0 X{{process.y_pickup_x_mm:in.4dot}}` (its ball clear of the jaws); jog Y until it is clear of the pin on the moving-jaw side and lower to the noted Z of Op 30 less (half the miked big end + .0484): the ball's centre at the pin's axis. Touch that side toward +Y: `G10 L20 P1 Y0`. Raise it, cross over to the fixed-jaw side, lower it again and touch toward −Y: `G10 L20 P1 Y<half the DRO's work Y>`."
+instruction_detailed = "Raise the probe above the pin's top; MDI `G0 X{{process.y_pickup_x_mm:in.4dot}}` (its ball clear of the jaws); jog Y until it is clear of the pin on the moving-jaw side and lower to the noted Z of Op 30 less (half the miked big end + .0592): the ball's centre at the pin's axis. Touch that side toward +Y: `G10 L20 P1 Y0`. Raise it, cross over to the fixed-jaw side, lower it again and touch toward −Y: `G10 L20 P1 Y<half the DRO's work Y>`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the pin's top at the hole, the 3D probe over the axis."
