@@ -978,31 +978,29 @@ def test_socket_note_two_is_flagged_from_the_rows_under_note_one() -> None:
     assert sheet.SOCKET_NOTE_XY[0] + width < 0.215
 
 
-def test_note_three_bands_the_front_seats_y_loc_under_note_two() -> None:
+def test_front_seat_rows_band_their_y_loc_in_the_note_cell() -> None:
     # #4225 owner default 2026-12-08, option (c): C1, C3 and C5, drilled in
     # clamping A, print .XXX in the native table and take the .XX row's ±.01
-    # on Y LOC through note 3; their rows flag it and the note names the mates.
+    # on Y LOC in their own NOTE cells (machinist review of farm run
+    # 20261208T230245067Z: not in a numbered note away from the cell).
     from _feature_requirements import requirements_for
     from _printed_tolerance import printed_band_mm
     import draw_fr_harmonic_base as sheet
 
-    note = sheet.front_band_note("C1", ["C3", "C5"])
-    assert note == "3. C1 (MHA-DT-20), C3 AND C5 (MHA-FR-05): Y LOC <MOD-PM>.01."
+    assert sheet.FRONT_BAND_ROW_NOTE == "Y LOC <MOD-PM>.01"
     assert printed_band_mm(sheet.FRONT_BAND_Y_PLACES, unit=sheet.UNIT) == pytest.approx(0.254)
-    with pytest.raises(ValueError):
-        sheet.front_band_note("C1", ["C3"])
     front = (part.LOCK_KNOB_XZ, part.HOLE_XZ[1], part.HOLE_XZ[3])
     assert set(sheet.FRONT_BAND_SEATS) == set(front)
-    flagged = {station for station, text in sheet.HOLE_TABLE_ROW_NOTES.items() if text == "SEE NOTE 3"}
-    assert flagged == set(front)
+    banded = {
+        station for station, text in sheet.HOLE_TABLE_ROW_NOTES.items()
+        if text == sheet.FRONT_BAND_ROW_NOTE
+    }
+    assert banded == set(front)
     assert sheet.HOLE_TABLE_ROW_NOTES[part.HOLE_XZ[0]] == sheet.HOLE_TABLE_ROW_NOTES[part.HOLE_XZ[2]] == "MHA-FR-05"
     assert sheet.HOLE_TABLE_ROW_NOTES[part.STOP_SCREW_XZ] == "MHA-DT-20"
-    assert note in sheet.DRAWING_NOTES
-    # One row, under note 2's two, left of the title block (x 0.215).
-    assert sheet.FRONT_BAND_NOTE_XY[0] == sheet.SOCKET_NOTE_XY[0]
-    assert sheet.FRONT_BAND_NOTE_XY[1] <= sheet.SOCKET_NOTE_XY[1] - 3 * sheet.NOTE_ROW_M
-    assert sheet.FRONT_BAND_NOTE_XY[0] + len(note.replace("<MOD-PM>", "+")) * sheet.NOTE_CHAR_M < 0.215
-    assert sheet.FRONT_BAND_NOTE_XY[1] - sheet.NOTE_ROW_M >= _BORDER_INNER_M[1] + 0.0035
+    # The printed cell is no wider than the column's SEE NOTE 1.
+    assert len(sheet.FRONT_BAND_ROW_NOTE.replace("<MOD-PM>", "±")) <= len(sheet.PIVOT_SEAT_FLAG)
+    assert "NOTE 3" not in sheet.DRAWING_NOTES
     rows = requirements_for(sheet)
     xxx = printed_band_mm(3, unit=sheet.UNIT)
     for tag in ("c1", "c2", "c3", "c4", "c5", "b1"):

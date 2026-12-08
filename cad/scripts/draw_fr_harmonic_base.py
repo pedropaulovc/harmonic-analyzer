@@ -309,26 +309,15 @@ def socket_note(tags: list[str]) -> str:
 # MHA-DT-20's .31 notch keeps the lock stud .001 off its walls at the plate's
 # nominal pose (.006 at ±.005); test_fr_harmonic_base_drawing books both at
 # the printed bands. The native table prints one location precision, so
-# note 3, flagged from those rows' NOTE cells, bands their Y LOC; the cells
-# keep .XXX, and X LOC keeps ±.005.
-FRONT_BAND_NOTE_NUMBER = 3
-FRONT_BAND_FLAG = f"SEE NOTE {FRONT_BAND_NOTE_NUMBER}"
-FRONT_BAND_Y_PLACES = 2  # the title block row whose ±.01 note 3 prints
+# those rows' NOTE cells carry the band beside the .XXX cell (machinist
+# review of farm run 20261208T230245067Z: a band in a numbered note away from
+# its cell read as a second controlling value); X LOC keeps ±.005. The band
+# is the title block's, so the rows need no mate to justify it.
+FRONT_BAND_Y_PLACES = 2  # the title block row whose ±.01 the cells print
+FRONT_BAND_ROW_NOTE = "Y LOC <MOD-PM>.01"
 FRONT_BAND_SEATS = tuple(xz for xz in (LOCK_KNOB_XZ, STOP_SCREW_XZ, *HOLE_XZ) if xz[1] < 0.0)
 if FRONT_BAND_SEATS != (LOCK_KNOB_XZ, *(xz for xz in HOLE_XZ if xz[1] < 0.0)) or len(FRONT_BAND_SEATS) != 3:
-    raise AssertionError("note 3 bands the lock and the two front hold-downs only")
-# One row under note 2, as note 2 stands under note 1.
-FRONT_BAND_NOTE_XY = (0.020, 0.060)
-
-
-def front_band_note(lock_tag: str, hold_down_tags: list[str]) -> str:
-    """Numbered note 3 for the front seats' rows (the generated table tags)."""
-    if len(hold_down_tags) != len(FRONT_BAND_SEATS) - 1:
-        raise ValueError(f"note 3 needs the two front hold-down tags, got {hold_down_tags!r}")
-    return (
-        f"{FRONT_BAND_NOTE_NUMBER}. {lock_tag} (MHA-DT-20), {hold_down_tags[0]} AND "
-        f"{hold_down_tags[1]} (MHA-FR-05): Y LOC <MOD-PM>.01."
-    )
+    raise AssertionError("the Y LOC band is the lock's and the two front hold-downs' only")
 
 
 # hb-render-6's sheet-2 notes at the default note height: 2.49 mm per
@@ -491,22 +480,21 @@ HOLE_ORIGIN_NOTE_XY = (0.165, 0.1775)
 # model-linked values. The column takes its width from the TAG and LOC
 # columns' slack, so the table keeps its native extent beside the notes lane.
 # Review b2: the other .XXX-located taps name the part whose pattern they
-# match -- the four MHA-FR-05 hold-downs and MHA-DT-20's lock and stop.
-# The A1-A4 sockets cite numbered note 2, which names both the tube they fit
-# and MHA-FR-02, whose four column sockets their pattern matches.
+# match -- MHA-FR-05's rear hold-downs C2/C4 and MHA-DT-20's stop; C1, C3
+# and C5 print their Y LOC band instead (FRONT_BAND_ROW_NOTE). The A1-A4
+# sockets cite numbered note 2, which names both the tube they fit and
+# MHA-FR-02, whose four column sockets their pattern matches.
 HOLE_TABLE_NOTE_COLUMN = "NOTE"
 HOLE_TABLE_NOTE_COLUMN_WIDTH = 0.029  # SEE NOTE 1 prints ~24.7 mm
 HOLE_TABLE_ROW_NOTES: dict[tuple[float, float], str] = {
     PIVOT_SCREW_XZ: PIVOT_SEAT_FLAG,
-    LOCK_KNOB_XZ: "MHA-DT-20",
     STOP_SCREW_XZ: "MHA-DT-20",
     **dict.fromkeys(HOLE_XZ, "MHA-FR-05"),
     **dict.fromkeys(COLUMN_SOCKET_XZ, SOCKET_FLAG),
-    # Note 3 names these rows' mates with their Y LOC band.
-    **dict.fromkeys(FRONT_BAND_SEATS, FRONT_BAND_FLAG),
+    **dict.fromkeys(FRONT_BAND_SEATS, FRONT_BAND_ROW_NOTE),
 }
 if len(HOLE_TABLE_ROW_NOTES) != 3 + len(HOLE_XZ) + len(COLUMN_SOCKET_XZ) or max(
-    map(len, HOLE_TABLE_ROW_NOTES.values())
+    len(note.replace("<MOD-PM>", "±")) for note in HOLE_TABLE_ROW_NOTES.values()
 ) > len(PIVOT_SEAT_FLAG):
     raise AssertionError("hole-table notes overlap or outgrow the NOTE column")
 HOLE_TABLE_TAG_WIDTH = 0.013
@@ -1554,18 +1542,14 @@ if set(REFERENCE_TAG_POSITIONS) != set(REFERENCE_HOLE_XZ) or set(REFERENCE_TABLE
 # off the west end face, Y LOC (model -Z) off the rear face. A band is the
 # title block's row for the places the sheet prints (DRAWING_PRECISION,
 # HOLE_TABLE_PRECISION, CROSS_TAP_CALLOUT_PRECISION), the as-welded ±.03 where
-# AS_WELDED_DIMENSIONS gives it, note 3's ±.01 on C1, C3 and C5's Y LOC, or
-# the dimension's own native band. The declarations print nothing.
-# The sheets' numbered notes as printed (sheet 2's three, the hole table's
-# tags A1-A4, C1, C3, C5 and D1; sheet 6's weld notes): the manifest's
-# manufacturing notes. The base is one welded part with no built-up permission.
+# AS_WELDED_DIMENSIONS gives it, the ±.01 C1, C3 and C5's NOTE cells print on
+# their Y LOC, or the dimension's own native band. The declarations print
+# nothing.
+# The sheets' numbered notes as printed (sheet 2's two, the hole table's tags
+# A1-A4 and D1; sheet 6's weld notes): the manifest's manufacturing notes.
+# The base is one welded part with no built-up permission.
 DRAWING_NOTES = "\n".join(
-    (
-        pivot_seat_step("D1"),
-        socket_note(["A1", "A2", "A3", "A4"]),
-        front_band_note("C1", ["C3", "C5"]),
-        WELD_NOTES,
-    )
+    (pivot_seat_step("D1"), socket_note(["A1", "A2", "A3", "A4"]), WELD_NOTES)
 )
 _SPEC = "fr_harmonic_base_spec"
 _SELF = "draw_fr_harmonic_base"
@@ -2064,10 +2048,10 @@ _FRONT_BAND = (
     -printed_band_mm(FRONT_BAND_Y_PLACES, unit=UNIT),
     printed_band_mm(FRONT_BAND_Y_PLACES, unit=UNIT),
 )
-_FRONT_BAND_SOURCES = ((_SELF, "FRONT_BAND_SEATS"), (_SELF, "FRONT_BAND_Y_PLACES"), (_SELF, "front_band_note"))
+_FRONT_BAND_SOURCES = ((_SELF, "FRONT_BAND_SEATS"), (_SELF, "FRONT_BAND_Y_PLACES"), (_SELF, "HOLE_TABLE_ROW_NOTES"))
 for _tag, (_x, _z), _seat, _drill, _mate, _station_name, _spec_source in _TAPPED_SEATS:
     _sources = ((_BUILD, _station_name), *_TABLE)
-    # Note 3: the front seats' Y LOC prints .XXX in the native table, banded ±.01.
+    # The front seats' Y LOC prints .XXX, its NOTE cell banding it ±.01.
     _front = (_x, _z) in FRONT_BAND_SEATS
     requirement(
         f"seat_{_tag}",
@@ -2082,7 +2066,7 @@ for _tag, (_x, _z), _seat, _drill, _mate, _station_name, _spec_source in _TAPPED
             "nominal_dia": (_drill, (_spec_source,)),
             "thru": (True, (_spec_source,)),
             "tag": (_tag.upper(), _TABLE),
-            "mates": (_mate, ((_SELF, "front_band_note" if _front else "HOLE_TABLE_ROW_NOTES"),)),
+            "mates": (_mate, ((_BUILD, _station_name),) if _front else ((_SELF, "HOLE_TABLE_ROW_NOTES"),)),
             "station": (limits(_HALF_LENGTH + _x, HOLE_TABLE_PRECISION, unit=UNIT), _sources),
             "station_nominal": (_HALF_LENGTH + _x, ((_BUILD, _station_name),)),
             "station_from": ("flange_west", _TABLE),
@@ -3372,8 +3356,6 @@ def build(adapter: Any) -> dict[str, str]:
     add_note(adapter, pivot_seat_step(pivot_tag), *PIVOT_SEAT_NOTE_XY)
     socket_tags = sorted(station_rows[station].tag for station in COLUMN_SOCKET_XZ)
     add_note(adapter, socket_note(socket_tags), *SOCKET_NOTE_XY)
-    front_tags = [station_rows[station].tag for station in FRONT_BAND_SEATS]
-    add_note(adapter, front_band_note(front_tags[0], sorted(front_tags[1:])), *FRONT_BAND_NOTE_XY)
     _insert_reference_table(
         adapter,
         hole_top,
