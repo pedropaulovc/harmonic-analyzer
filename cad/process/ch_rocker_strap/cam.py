@@ -38,7 +38,9 @@ relief.
   faces with CA glue between, so Z is the plate top with the tape stack
   under the part; the fence and end stop locate it, a #10-32 screw and
   washer through the reamed hub hold it down. With the 1/8 in end mill:
-  clear the waste between the
+  stop first, spindle off, the cutter at the plan's length-check gap over
+  the bare plate in front of the blank (the operator's feeler check of the
+  tool setter's length), clear the waste between the
   outline and the fence under both tips (the fence is notched there), rough
   the outline at the finish stock down to the onion skin, finish the wall at
   size down to the skin, then cut through the skin at size into the stack.
@@ -70,7 +72,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("ch-rocker-strap-03-finish-face-2-hub", (("face_2_finish",), ("spot",), ("drill",), ("ream",))),
     (
         "ch-rocker-strap-04-outline",
-        ("fence_sliver", "outline_rough", "outline_finish", "outline_through"),
+        (("length_check",), ("fence_sliver", "outline_rough", "outline_finish", "outline_through")),
     ),
 )
 # Every program loads its own first tool (M6, the tool setter): none relies on
@@ -111,6 +113,13 @@ CLEAR_MM = 5.0
 # The flip stop lifts the 1/2 in end mill this far above the plate, room to
 # release the clamps and turn the blank over beneath it.
 FLIP_LIFT_MM = 50.0
+# The tool-length check's point must stand this far in front of the blank
+# (past the clamp pockets, whose back wall is .377 in front of it), this far
+# behind the plate's front edge (the feeler's way in), and this far along X
+# from every clamp station (between the pockets).
+LENGTH_CHECK_FRONT_OF_BLANK_MIN_MM = 12.7
+LENGTH_CHECK_BEHIND_PLATE_FRONT_MIN_MM = 6.35
+LENGTH_CHECK_FROM_CLAMP_MIN_MM = 25.4
 # The posted outline's cutter centre may stray from its offset by this share
 # of the tightest printed band locating that edge; the rest is the machine's.
 BAND_FRACTION = 0.1
@@ -685,6 +694,42 @@ def context(
         " LEFT END ON THE END STOP, PLATE WIPED CLEAN, RE-CLAMP, THEN CYCLE START",
         "M0",
     ]
+
+    # The tool-length check (owner ruling 2026-12-07, Pedro: "Tool-length
+    # check"): the through cut stops only the tape stack's height less the
+    # breakthrough above the plate top, so a wrong tool-setter length scores
+    # the plate the blank seats on. Right after the 1/8 in end mill's M6 the
+    # file stops it, spindle off, at the gap over bare plate; the go feeler
+    # slides under it and the no-go does not, or the operator aborts.
+    cx, cy = p["length_check_x_mm"], p["length_check_y_mm"]
+    gap = p["length_check_gap_mm"]
+    go, no_go = p["length_check_go_mm"], p["length_check_no_go_mm"]
+    if not 0 < go < gap < no_go:
+        raise ValueError(f"length check: go {go} < gap {gap} < no-go {no_go} does not hold")
+    if through - (gap - go) <= 0:
+        raise ValueError(
+            f"length check: a cutter {gap - go:.4f} mm long still passes, and the through cut at Z {through:.4f} then reaches the plate"
+        )
+    plate_front = -(p["plate_width_mm"] - p["fence_width_mm"])
+    if -bw - (cy + em_eighth / 2) < LENGTH_CHECK_FRONT_OF_BLANK_MIN_MM:
+        raise ValueError(f"length check Y {cy} is not {LENGTH_CHECK_FRONT_OF_BLANK_MIN_MM} mm in front of the blank")
+    if (cy - em_eighth / 2) - plate_front < LENGTH_CHECK_BEHIND_PLATE_FRONT_MIN_MM:
+        raise ValueError(f"length check Y {cy} is not {LENGTH_CHECK_BEHIND_PLATE_FRONT_MIN_MM} mm behind the plate's front edge")
+    clamps = [p[f"clamp_{k}_x_mm"] for k in range(1, 5)]
+    if not 0 <= cx <= bl or min(abs(cx - x) for x in clamps) < LENGTH_CHECK_FROM_CLAMP_MIN_MM:
+        raise ValueError(f"length check X {cx} is off the blank's length or within {LENGTH_CHECK_FROM_CLAMP_MIN_MM} mm of a clamp station")
+    gap_in, go_in, no_go_in = (f"{v / IN:.3f}".lstrip("0") for v in (gap, go, no_go))
+    length_check_gcode = [
+        f"G0 Z{FLIP_LIFT_MM:.3f}",
+        f"G0 X{cx:.4f} Y{cy:.4f}",
+        f"G0 Z{top4_max + SAFE_MM:.4f}",
+        f"G1 Z{gap:.4f} F{outline_plunge:.1f}",
+        f"%msg PAUSE: SPINDLE OFF. LENGTH CHECK, THE CUTTER {gap_in} OVER THE BARE PLATE: THE {go_in} FEELER SLIDES UNDER IT,"
+        f" THE {no_go_in} DOES NOT. EITHER FAILS: ABORT, CLEAN THE TOOL SETTER, RUN THE FILE AGAIN. BOTH PASS: CYCLE START",
+        "M0",
+        f"G1 Z{top4_max + SAFE_MM:.4f} F{outline_plunge:.1f}",
+        f"G0 Z{FLIP_LIFT_MM:.3f}",
+    ]
     return {
         "stem": STEM,
         "step": step_path,
@@ -735,6 +780,7 @@ def context(
             "sliver": {"gcode": sliver_gcode, "clearing": clearing, "cleared": cleared},
             "fixtures": fixtures,
             "bushing": bushing,
+            "length_check_at": [cx, cy],
         },
         "spot": {
             "rpm": spot_rpm,
@@ -754,6 +800,12 @@ def context(
             "label": names["em-half"],
             "setting": "SPINDLE STAYS OFF",
             "gcode": flip_gcode,
+        },
+        "length_check": {
+            "tool": numbers["em-eighth"],
+            "label": names["em-eighth"],
+            "setting": "SPINDLE STAYS OFF",
+            "gcode": length_check_gcode,
         },
     }
 
@@ -887,7 +939,9 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
                 "loads_first": True,
             },
         ),
-        (rs4, "pauses", {"z_top": top4, "count": 0}),
+        # One stop: the length check, spindle off, over the bare plate at the
+        # gap (not retracted: the feeler goes under the cutter there).
+        (rs4, "pauses", {"z_top": 0.0, "count": 1, "at": [tuple(ol["length_check_at"])], "spindle_off": True}),
         (rs4, "depth", {"z_min": ol["bottom"]}),
         (rs4, "rapids_clear", {"z_top": ol["top_max"]}),
         (rs4, "air_feed", {"z_top": top4}),
@@ -1073,7 +1127,9 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
             offset=offset,
             **heights,
         )
-    # The manual section, its G-code written by context(): the flip stop.
+    # The manual sections, their G-code written by context(): the flip stop
+    # and the outline's tool-length check.
     ops["flip"] = ctx["flip"]
+    ops["length_check"] = ctx["length_check"]
     rt.generate(doc)
     return {"ops": ops}

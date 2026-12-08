@@ -470,7 +470,9 @@ def post(sections, path, name, comment, load_first=False):
     With ``load_first`` the program loads its first tool the same way, right
     after the preamble's ``G54`` and before any move, so it never runs on the
     tool length a previous program left; without it the first tool is the
-    one already in the spindle and touched off."""
+    one already in the spindle and touched off. Only a program that loads its
+    first tool may open with a manual section (a check on that tool's
+    length): the first posted Job still supplies the preamble and the speed."""
     tools, bodies, preamble, postamble, sources = [], [], None, None, set()
     for index, section in enumerate(sections):
         if isinstance(section, dict):
@@ -508,11 +510,14 @@ def post(sections, path, name, comment, load_first=False):
         preamble, postamble = ["(Begin preamble)", "G17 G90", "G20", "G54"], []
     elif len(sources) != 1:
         raise RuntimeError(f"{name}: sections posted by several post files: {sorted(sources)}")
-    elif isinstance(sections[0], dict):
+    elif isinstance(sections[0], dict) and not load_first:
         raise RuntimeError(f"{name}: the first section must be a posted Job (it sets the program's first tool and speed)")
+    # One header line per tool in first-use order, with its diameter from a
+    # posted section when it has one (a manual section carries none).
     listed = {}
     for number, label, _rpm, dia, _setting in tools:
-        listed.setdefault(number, f"(T{number} D={dia / _gcode.MM_PER_INCH:.4f} {label})" if dia else f"(T{number} {label})")
+        if dia or number not in listed:
+            listed[number] = f"(T{number} D={dia / _gcode.MM_PER_INCH:.4f} {label})" if dia else f"(T{number} {label})"
     out = [f"({name})", f"({comment})", *listed.values()]
     out += preamble
     previous = None

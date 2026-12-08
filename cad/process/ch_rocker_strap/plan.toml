@@ -265,6 +265,18 @@ outline_cutter_dia_mm = 3.175
 outline_finish_stock_mm = 0.2
 outline_skin_mm = 0.25
 outline_breakthrough_mm = 0.165
+# Tool-length check (owner ruling 2026-12-07, Pedro: "Tool-length check"):
+# the through cut stops 0.115 mm above the plate top, so ch-rocker-strap-04-outline
+# first stops the 1/8 in end mill, spindle off, the gap over bare plate: the go
+# leaf slides under, the no-go does not, so the tool-setter length is right
+# within .001 either way. The point: 2.625 from X0, midway between clamp
+# stations 1 and 2, and 2.165 from the fence, .29 in front of the clamp
+# pockets' back wall (1.877) and .34 behind the plate's front edge (2.500).
+length_check_x_mm = 66.675
+length_check_y_mm = -54.991
+length_check_gap_mm = 0.127
+length_check_go_mm = 0.1016
+length_check_no_go_mm = 0.1524
 # Depth levels (R3, owner 2026-11-23: "no need to bring to me ; make coarser
 # as you see fit"). Two limits: the bond's accepted 0.6 MPa, a cap (prechips
 # refuses a cut whose lift asks more), and, the 1/8 in end mill slotting 1018
@@ -717,7 +729,7 @@ milling_cuts = [
   { name = "hub ream", kind = "drill", phase = "finish", cutter_dia_mm = "{{process.hub_reamer_dia_mm}}", flutes = 2, rpm = 400, feed_mm_min = "{{process.hub_ream_feed_per_min_mm}}", stations_mm = "{{process.hub_x_mm}}" },
 ]
 
-# ch-rocker-strap-04-outline: the outline, one tool, no stop inside the file. The blank is bonded
+# ch-rocker-strap-04-outline: the outline, one tool, one stop inside the file (the tool-length check). The blank is bonded
 # to the plate and screwed down at the hub; the setup's beam is the whole
 # blank on its tape stack, which the plunge and the fence sliver cut into.
 [[setups]]
@@ -842,7 +854,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-04-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out of the collet; set 2800). One run, no stop: the next four ops are its stages. Each depth level starts with a straight plunge. First blank: watch the first level pass outside the washer."
+instruction = "Run ch-rocker-strap-04-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out of the collet; set 2800). It stops first, spindle off, the cutter {{process.length_check_gap_mm:in.3dot}} over the bare plate in front of the blank: the {{process.length_check_go_mm:in.3dot}} feeler slides under, the {{process.length_check_no_go_mm:in.3dot}} does not. Either fails: abort, clean the tool setter, run the file again. Then no stop: the next four ops are its stages."
 rpm = 2800
 feed = "{{process.outline_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 fluid = "mill"
