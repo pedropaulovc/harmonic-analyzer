@@ -479,6 +479,9 @@ def context(
         raise ValueError("the fixture bar's faced top is not above the jaw tops")
     _agree(plan, "fixture_seat_start_mm", -(bar_l - length) / 2)
     _agree(plan, "fixture_seat_end_mm", length + (bar_l - length) / 2)
+    jack_inset = p["jack_inset_in"] * IN
+    _agree(plan, "jack_left_x_mm", -(bar_l - length) / 2 + jack_inset)
+    _agree(plan, "jack_right_x_mm", length + (bar_l - length) / 2 - jack_inset)
     blank_max = p["blank_length_max_mm"]
     blank_min = p["blank_length_in"] * IN
     if not math.isclose(blank_max, p["blank_length_max_in"] * IN, abs_tol=1e-6):
