@@ -269,13 +269,17 @@ outline_breakthrough_mm = 0.165
 # the through cut stops 0.115 mm above the plate top, so ch-rocker-strap-04-outline
 # first stops the 1/8 in end mill, spindle off, the gap over bare plate: the go
 # leaf slides under, the no-go does not, so the tool-setter length is right
-# within .001 either way. The plate is taped everywhere in front of the
-# blank (Setup 5 Op 40), so the point sits past the tape's right end
-# (tape_plate_past_blank_mm, Op 40's "1/4 past the blank's right end") and
-# inside the plate's: X 12.400, .150 past the tape and .100 in from the end,
-# over the right jack; Y 2.165 from the fence, in front of the blank.
+# within .001 either way. The plate is taped out to its front edge (Setup 5
+# Op 40), so that op cuts the tape away in front of the clamp pockets' back
+# walls between pockets 1 and 2 (sub-plate MHA-CH-13-TL-01: pockets .56 long
+# on clamp stations 1.000 and 4.250, back walls 1.877 from the fence, ±.002),
+# well inside the plate's milled edges. The point: X 2.625, midway between
+# the pockets; Y 2.165 from the fence, .29 in front of the tape's cut edge
+# and .34 behind the plate's front edge, where a 1/2 in feeler blade goes in.
 tape_plate_past_blank_mm = 6.35
-length_check_x_mm = 314.96
+clamp_pocket_length_mm = 14.224
+clamp_pocket_back_wall_y_mm = -47.6758
+length_check_x_mm = 66.675
 length_check_y_mm = -54.991
 length_check_gap_mm = 0.127
 length_check_go_mm = 0.1016
@@ -793,8 +797,8 @@ steps = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Tape the plate with ScotchBlue 2090 (1.41 in wide), two strips along X from the end stop to {{process.tape_plate_past_blank_mm:in.2dot}} past the blank's right end, no further: the first with its edge on the fence face, the second butted to it. Edges touching, never overlapped, no gap over 1/32. The seam is {{process.tape_seam_plate_mm:in.2dot}} from the fence." },
-  { kind = "action", text = "Cut the plate's tape away with a knife over the counterbore, round its edge, and along the plate's front edge." },
+  { kind = "action", text = "Tape the plate with ScotchBlue 2090 (1.41 in wide), two strips along X from the end stop to {{process.tape_plate_past_blank_mm:in.2dot}} past the blank's right end: the first with its edge on the fence face, the second butted to it. Edges touching, never overlapped, no gap over 1/32. The seam is {{process.tape_seam_plate_mm:in.2dot}} from the fence." },
+  { kind = "action", text = "Cut the plate's tape away with a knife over the counterbore, round its edge, along the plate's front edge, and between clamp pockets 1 and 2 in front of their back walls (the length check's bare spot)." },
 ]
 
 [[setups.operations]]
@@ -859,7 +863,7 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Run ch-rocker-strap-04-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800). First stop (`M0`), spindle off: the cutter {{process.length_check_gap_mm:in.3dot}} over bare plate past the tape." },
+  { kind = "action", text = "Run ch-rocker-strap-04-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800). First stop (`M0`), spindle off: the cutter {{process.length_check_gap_mm:in.3dot}} over the bare spot between pockets 1 and 2." },
   { kind = "check", text = "The {{process.length_check_go_mm:in.3dot}} feeler slides under the cutter; the {{process.length_check_no_go_mm:in.3dot}} does not." },
   { kind = "stop", text = "Either fails: abort, clean the tool setter, run the file again." },
   { kind = "action", text = "Both pass: Cycle Start. No other stop: the next four ops are its stages." },

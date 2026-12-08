@@ -39,8 +39,8 @@ relief.
   under the part; the fence and end stop locate it, a #10-32 screw and
   washer through the reamed hub hold it down. With the 1/8 in end mill:
   stop first, spindle off, the cutter at the plan's length-check gap over
-  the bare plate in front of the blank (the operator's feeler check of the
-  tool setter's length), clear the waste between the
+  the bare plate between clamp pockets 1 and 2 (the operator's feeler check
+  of the tool setter's length), clear the waste between the
   outline and the fence under both tips (the fence is notched there), rough
   the outline at the finish stock down to the onion skin, finish the wall at
   size down to the skin, then cut through the skin at size into the stack.
@@ -113,13 +113,13 @@ CLEAR_MM = 5.0
 # The flip stop lifts the 1/2 in end mill this far above the plate, room to
 # release the clamps and turn the blank over beneath it.
 FLIP_LIFT_MM = 50.0
-# The tool-length check's point: the cutter must stand this far past the
-# plate tape's right end (the plate is taped everywhere in front of the
-# blank, so that end is the nearest bare plate), wholly inside the plate's
-# right end by this much, and this far behind its front edge (the feeler's
-# way in).
-LENGTH_CHECK_PAST_TAPE_MIN_MM = 2.0
-LENGTH_CHECK_INSIDE_PLATE_MIN_MM = 0.5
+# The tool-length check's point: Setup 5 cuts the plate's tape away in front
+# of the clamp pockets' back walls between pockets 1 and 2. A 1/2 in feeler
+# blade under the cutter, and the cutter itself, stay this far inside that
+# bare window; the cutter stands this far behind the plate's front edge (the
+# blade's way in).
+LENGTH_CHECK_FEELER_HALF_WIDTH_MM = 6.35
+LENGTH_CHECK_TAPE_CLEAR_MM = 2.0
 LENGTH_CHECK_BEHIND_PLATE_FRONT_MIN_MM = 6.35
 # The posted outline's cutter centre may stray from its offset by this share
 # of the tightest printed band locating that edge; the rest is the machine's.
@@ -713,12 +713,13 @@ def context(
         )
     r8th = em_eighth / 2
     plate_front = -(p["plate_width_mm"] - p["fence_width_mm"])
-    tape_end = bl + p["tape_plate_past_blank_mm"]
-    plate_end = p["plate_start_x_mm"] + p["plate_length_mm"]
-    if (cx - r8th) - tape_end < LENGTH_CHECK_PAST_TAPE_MIN_MM:
-        raise ValueError(f"length check X {cx} is not {LENGTH_CHECK_PAST_TAPE_MIN_MM} mm past the plate tape's end at {tape_end}")
-    if plate_end - (cx + r8th) < LENGTH_CHECK_INSIDE_PLATE_MIN_MM:
-        raise ValueError(f"length check X {cx} is not {LENGTH_CHECK_INSIDE_PLATE_MIN_MM} mm inside the plate's end at {plate_end}")
+    half_pocket = p["clamp_pocket_length_mm"] / 2
+    window_x = (p["clamp_1_x_mm"] + half_pocket, p["clamp_2_x_mm"] - half_pocket)
+    reach = max(r8th, LENGTH_CHECK_FEELER_HALF_WIDTH_MM) + LENGTH_CHECK_TAPE_CLEAR_MM
+    if not window_x[0] + reach <= cx <= window_x[1] - reach:
+        raise ValueError(f"length check X {cx} and its feeler are not {LENGTH_CHECK_TAPE_CLEAR_MM} mm inside the bare window X {window_x}")
+    if (cy + r8th) > p["clamp_pocket_back_wall_y_mm"] - LENGTH_CHECK_TAPE_CLEAR_MM:
+        raise ValueError(f"length check Y {cy} is not {LENGTH_CHECK_TAPE_CLEAR_MM} mm in front of the tape cut at the pockets' back walls")
     if (cy - r8th) - plate_front < LENGTH_CHECK_BEHIND_PLATE_FRONT_MIN_MM:
         raise ValueError(f"length check Y {cy} is not {LENGTH_CHECK_BEHIND_PLATE_FRONT_MIN_MM} mm behind the plate's front edge")
     gap_in, go_in, no_go_in = (f"{v / IN:.3f}".lstrip("0") for v in (gap, go, no_go))
@@ -727,8 +728,8 @@ def context(
         f"G0 X{cx:.4f} Y{cy:.4f}",
         f"G0 Z{top4_max + SAFE_MM:.4f}",
         f"G1 Z{gap:.4f} F{outline_plunge:.1f}",
-        f"%msg PAUSE: SPINDLE OFF. LENGTH CHECK, THE CUTTER {gap_in} OVER BARE PLATE PAST THE TAPE'S RIGHT END: THE {go_in} FEELER"
-        f" SLIDES UNDER IT, THE {no_go_in} DOES NOT. EITHER FAILS: ABORT, CLEAN THE TOOL SETTER, RUN THE FILE AGAIN. BOTH PASS: CYCLE START",
+        f"%msg PAUSE: SPINDLE OFF. LENGTH CHECK, THE CUTTER {gap_in} OVER THE BARE SPOT BETWEEN CLAMP POCKETS 1 AND 2: THE {go_in}"
+        f" FEELER SLIDES UNDER IT, THE {no_go_in} DOES NOT. EITHER FAILS: ABORT, CLEAN THE TOOL SETTER, RUN THE FILE AGAIN. BOTH PASS: CYCLE START",
         "M0",
         f"G1 Z{top4_max + SAFE_MM:.4f} F{outline_plunge:.1f}",
         f"G0 Z{FLIP_LIFT_MM:.3f}",
