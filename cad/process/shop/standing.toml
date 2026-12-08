@@ -123,7 +123,7 @@ rows = [
   # setter's machine position count from home (cnc.toml
   # cnc.pm-30mv-controller tool_setter_mpos_mm). Macro 1's pins are that
   # record's probe_pin and toolsetter_pin (test_traveler_zeroing pins them).
-  ["Switching on", "CNCjs units at `G20` (inches), again after any reset (it wakes in `G21`) and after every macro (each leaves `G21`). Home the mill (`$H`) once: the macros and any file's `G53` retract count from home. Tool Change Policy \"Ignore `M6` commands\". Macro 1: the probe pins read `gpio.5:low:pu` (probe) and `gpio.21:pu` (setter), `TLO` 0, `G59.3` X equal to `G54` Z. Daily: the setter's top clean, then macro 6 and press its plunger."],
+  ["Switching on", "CNCjs units at `G20` (inches), again after any reset (it wakes in `G21`) and after every macro (each leaves `G21`). Home the mill (`$H`) once: the macros and any file's `G53` retract count from home. Tool Change Policy \"Ignore `M6` commands\". Macro 1: the probe pins read `gpio.5:low:pu` (probe) and `gpio.21:pu` (setter), `TLO` 0, and `G59.3` X equal to `G54` Z when the last Z0 is kept (else a new Z0, then macro 3, before the first `M6`). Daily: the setter's top clean, then macro 6 and press its plunger."],
   ["Home again only after", "A power cycle or a controller restart (the reset switch restarts it), an E-stop, an alarm, a limit switch hit, a stall or a crash. Homing brings the stored `G54` back."],
   # Owner ruling (Pedro, 2026-12-02): homing brings the stored `G54` back, so
   # no zero is re-checked after it, and no setup prints an "After homing
@@ -151,7 +151,7 @@ rows = [
   # A step's console `M6 T<n>` (T99 the 3D probe) is the same change by
   # hand: under "Ignore M6" FluidNC only stores the tool number (GCode.cpp
   # 1744-1749), so the macros measure it.
-  ["Tool changes", "`M6` in a file pauses it, and a step's console `M6 T<n>` (`T99` the 3D probe) means the same change: macro 4, swap the tool, macro 5; its `$#` lines show `G54` Z moved by the length difference and `G59.3` X equal to it. `ALARM 5` from macro 5 (Z0 changed since the last reference): unlock, the tool that set Z0 back in, macro 3, then macros 4 and 5 again. The tool that set Z0 cannot go on the setter (a saw on its arbor) and the 3D probe comes in to set a new Z0: macro 4, swap, no macro 5; the probe's Z0, then macro 3. Then resume the file. Press Cycle Start only with hands clear."],
+  ["Tool changes", "`M6` in a file pauses it, and a step's console `M6 T<n>` (`T99` the 3D probe) means the same change: macro 4, swap the tool, macro 5, `G20`; its `$#` lines show `G54` Z moved by the length difference and `G59.3` X equal to it. `ALARM 5` from macro 5 (Z0 changed since the last reference): unlock, the tool that set Z0 back in, macro 3, then macros 4 and 5 again. A file's `M6`: then resume the file. The tool that set Z0 cannot go on the setter (a saw on its arbor) and the 3D probe comes in to set a new Z0: macro 4, swap, `G20`, no macro 5; the probe's Z0, then macro 3, `G20`. Press Cycle Start only with hands clear."],
   # A value the builder works out inside a line to type (#4009): written
   # `Z<...>` so a line sent as printed fails. FluidNC reads a parenthesis
   # as a comment, so the old `Z(the DRO Z + d)` sent as printed was a valid
