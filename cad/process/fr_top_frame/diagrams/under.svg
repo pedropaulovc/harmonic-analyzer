@@ -79,5 +79,5 @@
   <text class="label" x="600.0" y="482.0">each bar: kit stud, T-nut and<tspan x="600.0" y="497.0">flange nut in the front T-slot</tspan></text>
   <line class="leader" x1="40.0" y1="150.0" x2="299.5" y2="110.9"/>
   <circle class="leader-dot" cx="299.5" cy="110.9" r="2.0"/>
-  <text class="label" x="40.0" y="162.0">cap screw under each back block<tspan x="40.0" y="177.0">and step clamp (dashed), rear T-slot</tspan></text>
+  <text class="label" x="40.0" y="162.0">cap screws under<tspan x="40.0" y="177.0">the back blocks</tspan><tspan x="40.0" y="192.0">and clamps (dashed)</tspan></text>
 </svg>

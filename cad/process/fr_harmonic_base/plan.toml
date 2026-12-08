@@ -78,7 +78,7 @@
 #    reverse; no precedent; #2144. To buy: the R8 ER16 collet chuck TMX
 #    8-500-1608, ER16 collets 4.5 and 5.5 mm, an ER16 wrench, two #21
 #    6 in extension drills (one a spare): shop fr.toml tools, inventory holders.toml and
-#    tools-drills.toml, the records MHA-FR-02 cites too); the four sockets transferred from the finished MHA-FR-02
+#    tools-drills.toml); the four sockets transferred from the finished MHA-FR-02
 #    (files 15-18, one a socket, re-picked on C2 and C4 both times); C2
 #    and C4 tapped (file 19); bench: the cross-screw seats tapped 10-32 by
 #    hand (after the sockets, so the tap crosses each socket and threads
@@ -631,7 +631,7 @@ ref = "basebar-counterbore"
 # short-length (screw-machine) drill drills it inside the band, held on
 # its shank in the ER16 chuck's 5.5 mm collet (the jobber stands too proud
 # with the base on edge; tools-cutting.toml frame-clearance-stub-drill,
-# McMaster 2896A514, 2-3/8 OAL), the same as MHA-FR-02's (delegated ruling
+# McMaster 2896A514, 2-3/8 OAL) (delegated ruling
 # (Main) 2026-12-06, Q73 a; no precedent; #2144: buy the #4 stub, no
 # GO/NO-GO pins, no hand rework).
 [[tools]]

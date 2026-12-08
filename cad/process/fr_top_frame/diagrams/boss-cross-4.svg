@@ -14,24 +14,24 @@
   <polygon class="cutter" points="200.0,284.2 189.4,277.8 189.4,157.2 210.6,157.2 210.6,277.8"/>
   <polygon class="cutter" points="164.0,157.2 236.0,157.2 256.0,137.2 256.0,101.2 144.0,101.2 144.0,137.2"/>
   <line class="arrow" x1="120.0" y1="93.2" x2="120.0" y2="133.2"/>
-  <line class="leader" x1="320.0" y1="62.0" x2="236.0" y2="129.2"/>
+  <line class="leader" x1="372.0" y1="62.0" x2="236.0" y2="129.2"/>
   <circle class="leader-dot" cx="236.0" cy="129.2" r="2.0"/>
-  <text class="label" x="320.0" y="58.0">drill chuck, the #4 1.25 out</text>
-  <line class="leader" x1="320.0" y1="118.0" x2="217.8" y2="224.9"/>
+  <text class="label" x="372.0" y="58.0">drill chuck, the #4 1.25 out</text>
+  <line class="leader" x1="372.0" y1="118.0" x2="217.8" y2="224.9"/>
   <circle class="leader-dot" cx="217.8" cy="224.9" r="2.0"/>
-  <text class="label" x="320.0" y="114.0">Ø.350 counterbore (file 13)</text>
-  <line class="leader" x1="320.0" y1="190.0" x2="210.6" y2="253.4"/>
+  <text class="label" x="372.0" y="114.0">Ø.350 counterbore (file 13)</text>
+  <line class="leader" x1="372.0" y1="190.0" x2="210.6" y2="253.4"/>
   <circle class="leader-dot" cx="210.6" cy="253.4" r="2.0"/>
-  <text class="label" x="320.0" y="171.0">#4 clearance (file 14)<tspan x="320.0" y="186.0">into the 33/64 bore</tspan></text>
+  <text class="label" x="372.0" y="171.0">#4 clearance (file 14)<tspan x="372.0" y="186.0">into the 33/64 bore</tspan></text>
   <line class="leader" x1="40.0" y1="490.0" x2="117.4" y2="390.0"/>
   <circle class="leader-dot" cx="117.4" cy="390.0" r="2.0"/>
   <text class="label" x="40.0" y="502.0">3/4 in parallels, one against each jaw</text>
   <line class="leader" x1="40.0" y1="70.0" x2="79.1" y2="258.2"/>
   <circle class="leader-dot" cx="79.1" cy="258.2" r="2.0"/>
   <text class="label" x="40.0" y="66.0">moving jaw</text>
-  <line class="leader" x1="320.0" y1="300.0" x2="256.0" y2="340.0"/>
+  <line class="leader" x1="372.0" y1="300.0" x2="256.0" y2="340.0"/>
   <circle class="leader-dot" cx="256.0" cy="340.0" r="2.0"/>
-  <text class="label" x="320.0" y="296.0">boss, Y0 Z0 its axis</text>
+  <text class="label" x="372.0" y="296.0">boss, Y0 Z0 its axis</text>
   <rect class="clamp" x="620.0" y="179.1" width="236.1" height="32.0"/>
   <rect class="clamp" x="620.0" y="388.9" width="236.1" height="32.0"/>
   <rect class="part-kept" x="640.0" y="211.1" width="196.1" height="177.8"/>
