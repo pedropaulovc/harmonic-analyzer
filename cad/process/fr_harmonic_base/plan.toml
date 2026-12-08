@@ -705,7 +705,7 @@ name = "3/8-16 x 1-1/2 socket head cap screws, four"
 ref = "shcs-3-8-16x1-1-2"
 [[tools]]
 id = "uprights"
-name = "Two 1 x 2 steel uprights, 11 in long (the pair MHA-FR-02's Setup 19 uses), sawn square; in one 1 in face of each, two 3/8-16 holes tapped 1-1/4 deep, 1.25 and 3.25 from one end; two 13/32 holes through one leg of each angle plate to match (the drilled leg), centred"
+name = "Two 1 x 2 steel uprights, 11 in long, sawn square; in one 1 in face of each, two 3/8-16 holes tapped 1-1/4 deep, 1.25 and 3.25 from one end; two 13/32 holes through one leg of each angle plate to match (the drilled leg), centred"
 ref = "upright-1x2"
 description = "Setup uprights, 1 x 2 1018 flat, two 11 in, each with two 3/8-16 tapped holes (shop-made)"
 [[tools]]
