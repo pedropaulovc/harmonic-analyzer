@@ -288,16 +288,16 @@ axis_agree_in = 0.001
 check_x1_in = -1.0
 check_behind_in = 1.0
 check_dx_in = 0.3
-probe_radius_mm = 1.395
+probe_radius_mm = 1.4515
 # X0 on F's edge: the ball's centre .19 off the axis, F's edge at r .17665:
-# sqrt(.0549² - (.19 - .17665)²) = .0532 along X, the probe radius less a
+# sqrt(.0571² - (.19 - .17665)²) = .0532 along X, the probe radius less a
 # .0017 shortfall.
-x_probe_set_in = 0.0532
-x_probe_short_in = 0.0017
+x_probe_set_in = 0.0556
+x_probe_short_in = 0.0015
 probe_x_start_in = 0.15
 probe_y_off_in = -0.19
-# The probe's Y0 on the .375's axis: .1875 + .0549 from the ball's centre.
-probe_y_set_in = -0.2424
+# The probe's Y0 on the .375's axis: .1875 + .0571 from the ball's centre.
+probe_y_set_in = -0.2446
 cutter_rpm = 108
 cutter_feed_in_min = 1.5
 plunge_feed_in_min = 0.5
@@ -331,13 +331,13 @@ span_stop_space = 3
 # Setup 9: the journal in the head's 3-jaw over the shim, .45 gripped: F
 # 1.33 from the jaw faces, the cutter's rim (X-1.165 at most) .165 clear of
 # them. The axis check on the journal at X-1.150 and X-.550; the probe's Y0
-# on the journal's axis: half of .2485 + .0549 (the reading is relative).
+# on the journal's axis: half of .2485 + .0571 (the reading is relative).
 s9_grip_in = 0.45
 s9_out_in = 1.33
 s9_check_x1_in = -1.15
 s9_check_behind_in = 1.15
 s9_check_dx_in = 0.6
-probe_y_journal_in = -0.1792
+probe_y_journal_in = -0.1814
 phase_y_in = 0.044
 s9_piece_length_mm = 69.901
 s9_jaw_face_mm = 11.43

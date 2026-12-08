@@ -464,8 +464,8 @@ defect** (`over_specification`, rule T15) just as a broken check is:
   Zeroing row prints, is followed by its terms: one space, then a
   parenthesis holding only signed, named terms that add up to the entry,
   one of them the shop radius by name:
-  `` `G10 L20 P1 X-.5549` (left end −.5000 − probe radius .0549) ``, and
-  "reads Y -.0609 (W 3.9940 − 4.0000 nominal − probe radius .0549)". A
+  `` `G10 L20 P1 X-.5571` (left end −.5000 − probe radius .0571) ``, and
+  "reads Y -.0631 (W 3.9940 − 4.0000 nominal − probe radius .0571)". A
   non-zero Z entry names what it is: `` `G10 L20 P1 Z.0200` (the skim) ``.
   Bind each term (`{{process.…}}`, `{{cad.…}}`) where the entry is bound; a
   remark that is not a term goes after the parenthesis. Every shop value a
@@ -599,7 +599,7 @@ instructions page with any disclaimers that apply to all travelers this way
 all reviewers are on the same page on what is common sense"). Every review
 receives its text with the sheet. Anything it covers is common sense in this
 shop: units and `G20` (owner 2026-11-29: every file, console entry and DRO
-reading in inches; the tool-change macros leave mm, and `G20` after each
+reading in inches; the probe widget's steps leave mm, and `G20` after each
 brings inches back), speeds and belts,
 homing and when to home again, what follows
 a homing again (owner 2026-12-02: no setup prints its own branch), Feed Hold / Reset, tool changes at an `M6`,

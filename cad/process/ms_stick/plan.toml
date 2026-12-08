@@ -231,8 +231,8 @@ outline_trim_mm = 0.762
 # 3D probe sets on the blank's raw right end, its effective radius (cnc.toml
 # cnc.touch-probe; test_traveler_zeroing pins it) + outline_trim_mm.
 ruled_edge_y_mm = 8.763
-probe_radius_mm = 1.395
-datum_find_x_mm = 2.157
+probe_radius_mm = 1.4515
+datum_find_x_mm = 2.2135
 outline_radial_max_mm = 0.889
 outline_breakthrough_mm = 0.082
 outline_depth_mm = 3.384
@@ -617,8 +617,8 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "ms-stick-04-numerals has ended with the spindle stopped, T2 raised. T2 out, 3D probe in, its ball's centre .04 below the stick's top: find the DATUM END toward −X again and read the console's work X."
-inspection = "X .0539–.0559 on the console ({{process.probe_radius_mm:in.4dot}} ±.001 in): X0 has not moved since it was set on this face, so every station counts from the datum end.\nStop: Outside: the table lost position during the engraving and the stations are not proven: scrap it and make another from Setup 1."
-gauge_checks = [{ gauge = "mill-x-dro", band_mm = [1.37, 1.42] }]
+inspection = "X .0561–.0581 on the console ({{process.probe_radius_mm:in.4dot}} ±.001 in): X0 has not moved since it was set on this face, so every station counts from the datum end.\nStop: Outside: the table lost position during the engraving and the stations are not proven: scrap it and make another from Setup 1."
+gauge_checks = [{ gauge = "mill-x-dro", band_mm = [1.4265, 1.4765] }]
 
 [[setups]]
 machine_kind = "other"

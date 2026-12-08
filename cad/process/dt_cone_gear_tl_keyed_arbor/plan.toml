@@ -224,11 +224,11 @@ r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm 
 # tool: 1.68 in/min (42.7 mm/min).
 keyseat_rpm = 2800
 keyseat_feed_mm_min = 42.672
-# The 3D probe's effective radius (cnc.toml cnc.touch-probe, tip 2.79 mm).
-probe_radius_mm = 1.395
+# The 3D probe's effective radius (cnc.toml cnc.touch-probe, tip 2.903 mm).
+probe_radius_mm = 1.4515
 # Rough Y0 (and Z0 over it): the fixed jaw's face stands the grip's nominal
 # radius from the axis, so Y0 is off by up to half the grip's band.
-probe_y_mm = 6.352
+probe_y_mm = 6.2955
 # Y0 to the keyseat's centring by the shop's two-touch centre-find (owner
 # ruling 2026-11-30, option B; the kit's clock stack,
 # dt_cone_gear_tl_arbor_clock_stack: KEYSEAT_PROBE_AGREEMENT .001, so
@@ -530,7 +530,7 @@ instruction = "Stand the parallel; lay the arbor on it, grip end left, the grip 
 
 [[setups.operations]]
 instruction = "3D probe in. `G54` rough Y0, and Z0."
-instruction_detailed = "3D probe in. Y: its ball .10 below the jaw tops between the jaws, about .5 past the thread end: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.probe_y_mm:in.4dot}}` (fixed jaw .3050 − probe radius .0549). The jaw stands the grip's nominal half Ø from the axis; Op 190 centres it. Raise clear of the jaws; MDI `G0 Y0`; over the seat's middle, touch its top: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe in. Y: its ball .10 below the jaw tops between the jaws, about .5 past the thread end: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.probe_y_mm:in.4dot}}` (fixed jaw .3050 − probe radius .0571). The jaw stands the grip's nominal half Ø from the axis; Op 190 centres it. Raise clear of the jaws; MDI `G0 Y0`; over the seat's middle, touch its top: `G10 L20 P1 Z0`."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"

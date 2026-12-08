@@ -166,17 +166,17 @@ y_index_in = -1.0
 leaf_in = 0.002
 first_run_shallow_in = 0.004
 y_touch_set_in = 0.002
-# The probe (cnc.toml cnc.touch-probe): .0549 effective radius; on the
-# chamfered face, 12° off square to X, the ball's centre stands .0549 / cos off.
-probe_radius_mm = 1.395
-x_probe_set_in = 0.0561
-x_probe_lean_in = 0.0012       # .0549 / cos − .0549: the face's lean adds this
+# The probe (cnc.toml cnc.touch-probe): .0571 effective radius; on the
+# chamfered face, 12° off square to X, the ball's centre stands .0571 / cos off.
+probe_radius_mm = 1.4515
+x_probe_set_in = 0.0584
+x_probe_lean_in = 0.0013       # .0571 / cos − .0571: the face's lean adds this
 # Ops 150 and 160, on the arbor's Ø.61 grip (the kit arbor's GRIP_DIA): Y0 for
-# the probe on the grip's axis, .305 + .0549 from the ball's centre; the
+# the probe on the grip's axis, .305 + .0571 from the ball's centre; the
 # second touches .70 along X, where the axis stands .70 tan = .1491 higher.
 grip_dia_in = 0.61
 grip_r_in = 0.305
-probe_y_set_in = -0.3599
+probe_y_set_in = -0.3621
 check_dx_in = 0.7
 check_dz_in = 0.1491
 check_dz_min_in = 0.137        # .70 tan 11° = .1361, rounded in
@@ -190,7 +190,7 @@ axis_agree_in = 0.001
 # the crossing (X-.0716, Z0), so at X-.0031; the rim's top line rises along
 # the axis at the tilt, D / 2c over the axis: at x_rim_in it stands
 # .0146 + D / 2c + (-.42 + .0031) t = .5112 D - .0742 over Z0. The ball
-# reads a 12° slope .0549 (1/c - 1) = .0012 high; the leaf adds .002. The
+# reads a 12° slope .0571 (1/c - 1) = .0012 high; the leaf adds .002. The
 # block's top is R - K under the rim's top, so with the cutter's flat side
 # on the leaf over it the cutter's plane stands at .5112 D - .0710 + w/2 -
 # (R - K) over Z0: Op 200 types that sum.

@@ -508,7 +508,7 @@ instruction_detailed = "3D probe in, its ball level with the bar's axis, on the 
 
 [[setups.operations]]
 instruction = "`G54` X0 the faced head end: 3D probe toward +X on the bar's axis."
-instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the ball clears the bar's top; X left until the ball is about .3 in left of the faced head end; MDI `G0 Y0.000`; jog Z down to the bar's axis height; touch the faced head end toward +X: `G10 L20 P1 X-.0549`. Jog X left .3 in and Z up clear."
+instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the ball clears the bar's top; X left until the ball is about .3 in left of the faced head end; MDI `G0 Y0.000`; jog Z down to the bar's axis height; touch the faced head end toward +X: `G10 L20 P1 X-.0571`. Jog X left .3 in and Z up clear."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the bar, the 3D probe over the axis."

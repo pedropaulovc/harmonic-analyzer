@@ -154,12 +154,12 @@ tir_in = 0.001
 tir_mm = 0.0254
 axis_agree_in = 0.001
 check_dx_in = 0.4
-probe_radius_mm = 1.395
-x_probe_set_in = 0.0549
-# The probe's Y0 on the neck's axis: .28 + .0549 from the ball's centre. The
+probe_radius_mm = 1.4515
+x_probe_set_in = 0.0571
+# The probe's Y0 on the neck's axis: .28 + .0571 from the ball's centre. The
 # neck runs .60-1.29 from the jaw faces: the touches are at .75 and 1.15.
 neck_r_in = 0.28               # half of boss_dia_aim_in: the neck's surface to its axis
-probe_y_set_in = -0.3349
+probe_y_set_in = -0.3371
 cutter_rpm = 108
 cutter_feed_in_min = 1.5
 plunge_feed_in_min = 0.5

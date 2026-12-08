@@ -152,7 +152,7 @@ hub_pilot_bore_in = 0.246
 # G54 DRO in mm (G21). Its offset sqrt(dX^2 + dY^2) at most half the
 # drawing's Ø.004 position of the hub's Ø.40 to A (the bore), 0.05 mm (.002
 # rounded down to the DRO's 0.01). test_ch_rocker_arm_process binds the zone.
-probe_radius_mm = 1.395
+probe_radius_mm = 1.4515
 bore_offset_max_mm = 0.05
 # The F bore's band in mm for the same DRO reading (prechips binds it in
 # inches only; test_ch_rocker_arm_process binds these to the manifest).
@@ -350,7 +350,7 @@ feed = "saw arm lowered by hand"
 instruction = "Each blank: vise on, parallels as in Holding; the blank on them, centred on the jaws; tighten, then tap it down until neither parallel moves."
 
 [[setups.operations]]
-instruction = "3D probe: on the blank's left end, `G10 L20 P1 X0`; on its right end, read X and enter `G10 L20 P1 X<half that reading>`. On its front face, toward +Y: `G10 L20 P1 Y-.0549`."
+instruction = "3D probe: on the blank's left end, `G10 L20 P1 X0`; on its right end, read X and enter `G10 L20 P1 X<half that reading>`. On its front face, toward +Y: `G10 L20 P1 Y-.0571`."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the blank's top near its left end: `G10 L20 P1 Z0`. Console `M6 T5` (the 1/2 in HSS end mill, about {{process.hss_half_projection_mm:in.2f}} in out of the collet)."

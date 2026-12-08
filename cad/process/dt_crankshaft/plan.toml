@@ -1265,7 +1265,7 @@ instruction_detailed = "3D probe in, its ball level with the stub's axis, on the
 
 [[setups.operations]]
 instruction = "`G54` X0 F: 3D probe toward −X, .098 off the axis (off F's centre hole)."
-instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the ball clears the jaws; X right until the ball is about .2 in right of F, in the {{process.slug_gap_in:.2dot}} gap before the slug; MDI `G0 Y.0984`; jog Z down to the shaft's axis height; touch F toward −X: `G10 L20 P1 X.0549` (F .0000 + probe radius .0549). Jog X right .2 in, then Z up until the ball clears the jaws again, before the next op's move along the shaft."
+instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the ball clears the jaws; X right until the ball is about .2 in right of F, in the {{process.slug_gap_in:.2dot}} gap before the slug; MDI `G0 Y.0984`; jog Z down to the shaft's axis height; touch F toward −X: `G10 L20 P1 X.0571` (F .0000 + probe radius .0571). Jog X right .2 in, then Z up until the ball clears the jaws again, before the next op's move along the shaft."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the stub, the 3D probe over its axis."

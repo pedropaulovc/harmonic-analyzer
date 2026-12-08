@@ -3,15 +3,16 @@
 Issue #3867 (owner 2026-11-29: the 3D touch probe on the FluidNC probe pin
 sets the zeros, and nothing but the probe goes on the work; since 2026-12-07
 the probe is a XUNKUANER WP-500 and the tool setter a Bobbercycle, owner's
-probing manual cncjs-whb04b6-el400-integration PR #38): the mechanical edge
+probing manual cncjs-whb04b6-el400-integration PR #40): the mechanical edge
 finder and the end mill dragged on a feeler leaf gave way to touches the
 controller stops on. The shop's standing page (row "Zeroing") prints the
-touch once: an incremental ``G38.2`` toward the face at ``F3.0``, back to
-``G90``, then the step's ``G10 L20 P1``; after a Z0 set, macro 3 stores the
-setter reference again before the next ``M6``. A side touch stops with the ball's centre the probe's effective radius short
+touch once: an incremental ``G38.2`` toward the face at ``F1.18``, back to
+``G90``, then the step's ``G10 L20 P1``; after a Z0 set, the probe widget's
+Setter reference with current tool stores the setter reference again. A
+side touch stops with the ball's centre the probe's effective radius short
 of the face, which is half the calibrated effective tip in the inventory
-(``cnc.toml`` ``cnc.touch-probe``, the retired probe's until the WP-500 is
-calibrated, #4213); a plan whose recipe needs it carries it as
+(``cnc.toml`` ``cnc.touch-probe``, the WP-500's at F30 mm/min, owner ruling
+2026-12-08, #4213); a plan whose recipe needs it carries it as
 ``process.probe_radius_mm``.
 
 Across every printed string of an enrolled plan, its pictures' text and the
@@ -52,8 +53,8 @@ Z_SET = re.compile(r"G10 L20 P1 Z(?!<the DRO Z)")
 PLATE_ON_WORK = re.compile(r"\b(?:Z|touch) plate\b|\bpuck\b|\bZ<T\b", re.IGNORECASE)
 # The standing touch: `G91 G38.2 <axis><travel> F<feed>`, then `G90`.
 G38 = re.compile(r"G38\.\d")
-TOUCH = re.compile(r"`G91 G38\.2 ([XYZ])(-?\.\d{4}) F(\d+\.\d)`, `G90`")
-# A probe offset printed as a value: G10 L20 P1 X-.0549.
+TOUCH = re.compile(r"`G91 G38\.2 ([XYZ])(-?\.\d{4}) F(\d+\.\d\d?)`, `G90`")
+# A probe offset printed as a value: G10 L20 P1 X-.0571.
 RADIUS_WORD = re.compile(r"G10 L20 P1 [XY]([−-]?\.\d{4})\b")
 
 # Plans that keep the edge finder: {stem: {exact printed text: why the 3D
@@ -163,7 +164,7 @@ def probe_radius_in() -> str:
 
 
 def touch_feed_in() -> float:
-    return round(probe()["touch_feed_mm_min"] / IN, 1)
+    return round(probe()["touch_feed_mm_min"] / IN, 2)
 
 
 def standing_texts() -> Iterator[tuple[str, str]]:
@@ -300,7 +301,7 @@ def test_the_standing_page_prints_the_touch_and_the_radius() -> None:
     assert len(zeroing) == 1, "the standing page prints the touch once"
     text = zeroing[0]
     assert f"G10 L20 P1 X-{probe_radius_in()}" in text and f"stops the probe radius, {probe_radius_in()}, short" in text
-    assert "`G10 L20 P1 Z0`" in text and "macro 3 with the probe still in, before the next `M6`" in text
+    assert "`G10 L20 P1 Z0`" in text and "Then at once, the probe still in, Setter reference with current tool" in text
     assert {m[1] for m in TOUCH.finditer(text)} == {"X", "Z"}
     assert findings(texts, KEEP_STANDING_FINDER, {}, plan=False) == []
 
@@ -308,7 +309,7 @@ def test_the_standing_page_prints_the_touch_and_the_radius() -> None:
 def test_the_standing_page_pins_are_the_controllers() -> None:
     controller = _shop_equipment.load()["cnc"]["pm-30mv-controller"]
     pins = {key: controller[key].split()[0] for key in ("probe_pin", "toolsetter_pin")}
-    text = next(text for _, text in standing_texts() if "Macro 1" in text)
+    text = next(text for _, text in standing_texts() if "Status shows" in text)
     assert f"`{pins['probe_pin']}` (probe), `{pins['toolsetter_pin']}` (setter)" in text
 
 
@@ -340,8 +341,8 @@ def test_plan_probe_radii_are_the_inventory_radius() -> None:
         "T1, spindle off, just dragging on a .200 gauge block: G10 L20 P1 Z.2000.",
         "Z plate on the plate's top, clip on T1: `G10 L20 P1 Z<T>`.",
         "The puck on the table: `G10 L20 P1 Z.5000`.",
-        "3D probe on the face: `G38.2 X.2000 F3.0`, `G10 L20 P1 X-.0549`.",
-        "3D probe on the face: `G91 G38.2 X.2000 F6.0`, `G90`, `G10 L20 P1 X-.0549`.",
+        "3D probe on the face: `G38.2 X.2000 F3.0`, `G10 L20 P1 X-.0571`.",
+        "3D probe on the face: `G91 G38.2 X.2000 F6.0`, `G90`, `G10 L20 P1 X-.0571`.",
         "3D probe on the face: `G91 G38.2 Z-.4000 F3.0 P.5000`, `G90`.",
         "3D probe on the face from the left: `G10 L20 P1 X-.0550`.",
         "3D probe on the face from the left: `G10 L20 P1 X-.0626`.",
@@ -355,11 +356,11 @@ def test_hand_zeroing_and_a_stray_touch_are_caught(text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "3D probe on the fixed jaw's face from −Y: `G10 L20 P1 Y-.0549`.",
+        "3D probe on the fixed jaw's face from −Y: `G10 L20 P1 Y-.0571`.",
         "3D probe, ball over the plate's top: `G10 L20 P1 Z0`.",
         "3D probe, ball over the table: `G10 L20 P1 Z.5000`.",
         "With the axes stopped, `G10 L20 P1 Z<the DRO Z + .0020>` lowers Z0 .0020; the .002 leaf then slides.",
-        "Touch: `G91 G38.2 Y-.2000 F3.0`, `G90`; on the right side read X, `G10 L20 P1 X<half that reading>`.",
+        "Touch: `G91 G38.2 Y-.2000 F1.18`, `G90`; on the right side read X, `G10 L20 P1 X<half that reading>`.",
     ],
 )
 def test_probe_zeroing_passes(text: str) -> None:

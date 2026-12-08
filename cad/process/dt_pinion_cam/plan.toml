@@ -359,7 +359,7 @@ instruction = "Start only with the .2510 reamer and an MHA-DT-17 rod (or a lengt
 
 [[setups.operations]]
 instruction = "`G54` Y0: the O.D. axis, half the miked O.D. from the fixed jaw. X0: the O.D. axis, midway between its left and right sides at Y0."
-instruction_detailed = "3D probe toward +Y on the fixed jaw's face beside the cam: `G10 L20 P1 Y<half your O.D. reading − .0549>`; for .575, Y.2326. Raise Z clear of the work; MDI `G0 Y0`. Probe down beside the O.D. between the jaws, on the LEFT side toward +X: `G10 L20 P1 X0`. On the RIGHT side toward −X: `G10 L20 P1 X<half the DRO X reading>`."
+instruction_detailed = "3D probe toward +Y on the fixed jaw's face beside the cam: `G10 L20 P1 Y<half your O.D. reading − .0571>`; for .575, Y.2326. Raise Z clear of the work; MDI `G0 Y0`. Probe down beside the O.D. between the jaws, on the LEFT side toward +X: `G10 L20 P1 X0`. On the RIGHT side toward −X: `G10 L20 P1 X<half the DRO X reading>`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the rear face, the 3D probe at X-.1575 Y0, clear of the parting pip."
@@ -431,7 +431,7 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.envelope_z_mm}}"], s
 
 [[setups.operations]]
 instruction = "`G54` Y0: the O.D. axis, half the miked O.D. from the fixed jaw, as Setup 2."
-instruction_detailed = "3D probe toward +Y on the fixed jaw's face: `G10 L20 P1 Y<half your O.D. reading − .0549>`."
+instruction_detailed = "3D probe toward +Y on the fixed jaw's face: `G10 L20 P1 Y<half your O.D. reading − .0571>`."
 
 [[setups.operations]]
 instruction = "Orient: the shank resting on the bore's bottom (do not lift it), probe its −Y and +Y sides past the jaws' right ends and average the two DRO Y readings."
@@ -446,7 +446,7 @@ gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, "{{process.orient_band_m
 
 [[setups.operations]]
 instruction = "`G54` X0: face F, the 3D probe toward +X on the face beside the bore at Y0. Z0: the O.D.'s top line, the probe at the hole's station."
-instruction_detailed = "3D probe toward +X on face F, at Y0, below the O.D.'s top line: `G10 L20 P1 X-.0549`. Raise Z clear of the work; MDI `G0 X{{cad.set_screw_tap_station_mm:in.4dot}} Y0`; ball over the O.D.'s top: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "3D probe toward +X on face F, at Y0, below the O.D.'s top line: `G10 L20 P1 X-.0571`. Raise Z clear of the work; MDI `G0 X{{cad.set_screw_tap_station_mm:in.4dot}} Y0`; ball over the O.D.'s top: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
 fluid = "drill"

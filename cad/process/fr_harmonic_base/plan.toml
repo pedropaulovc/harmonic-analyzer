@@ -150,13 +150,13 @@ quantity = 1
 # The 3D probe's radius: half its effective tip diameter (shop
 # cnc.touch-probe effective_tip_dia_mm; test_traveler_zeroing pins it). A
 # face touched from outside sets the axis at the face less it.
-probe_radius_mm = 1.395
+probe_radius_mm = 1.4515
 # The ball's effective diameter, 2 x the radius: a length probed across two
 # outside faces reads this much over the length.
-probe_ball_mm = 2.79
-wall_probe_y_mm = 145.794
-flange_rough_probe_y_mm = 145.54
-flange_probe_y_mm = 145.032
+probe_ball_mm = 2.903
+wall_probe_y_mm = 145.8505
+flange_rough_probe_y_mm = 145.5965
+flange_probe_y_mm = 145.0885
 land_height_mm = 47.752
 cross_probe_y_mm = 49.147
 # stock_fit (prechips drilled_block): the as-welded box along the model
@@ -949,7 +949,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 instruction = "Run fr-harmonic-base-05-end-bar (`M6 T1`, the 3/8 end mill; set 2800; about {{process.end_bar_minutes:d}} min): both ends to {{process.end_bar_length_mm:in.2dot}} long, the inner face to {{process.end_bar_width_mm:in.3dot}} from the far face; the share from the inner face {{process.end_bar_share_mm:in.2dot}} back, X ±{{process.end_bar_share_half_mm:in.3dot}}, {{process.end_bar_pocket_mm:in.2dot}} deep round the bosses, the lugs {{process.end_bar_lug_mm:in.2dot}} deep. Chips out; probe across the milled ends, and each boss toward +Y from X ±4.4100 Y-2.4000, ball .50 down; off the blocks, calipers and depth rod. The other bar the same."
-inspection = "Length {{process.end_bar_length_min_mm:in.3dot}}–{{process.end_bar_length_max_mm:in.3dot}} (the DRO difference less {{process.probe_ball_mm:in.4dot}}); width {{process.end_bar_width_min_mm:in.3dot}}–{{process.end_bar_width_max_mm:in.3dot}}; bosses Ø{{cad.socket_bosses_dia_min_in:.2dot}}–{{cad.socket_bosses_dia_max_in:.2dot}}: 2 × (|DRO Y| − 1.3040 − .0549); share floor {{process.end_bar_pocket_min_mm:in.3dot}}–{{process.end_bar_pocket_max_mm:in.3dot}} deep (with the walls' band, Op 80, the pocket holds {{cad.pocket_depth_in:.2dot}} ±.01), each lug {{process.end_bar_lug_min_mm:in.3dot}}–{{process.end_bar_lug_max_mm:in.3dot}} (its face {{cad.lugs_bottom_in:.2dot}} ±.03 with the walls')."
+inspection = "Length {{process.end_bar_length_min_mm:in.3dot}}–{{process.end_bar_length_max_mm:in.3dot}} (the DRO difference less {{process.probe_ball_mm:in.4dot}}); width {{process.end_bar_width_min_mm:in.3dot}}–{{process.end_bar_width_max_mm:in.3dot}}; bosses Ø{{cad.socket_bosses_dia_min_in:.2dot}}–{{cad.socket_bosses_dia_max_in:.2dot}}: 2 × (|DRO Y| − 1.3040 − .0571); share floor {{process.end_bar_pocket_min_mm:in.3dot}}–{{process.end_bar_pocket_max_mm:in.3dot}} deep (with the walls' band, Op 80, the pocket holds {{cad.pocket_depth_in:.2dot}} ±.01), each lug {{process.end_bar_lug_min_mm:in.3dot}}–{{process.end_bar_lug_max_mm:in.3dot}} (its face {{cad.lugs_bottom_in:.2dot}} ±.03 with the walls')."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = ["{{process.end_bar_length_min_mm}}", "{{process.end_bar_length_max_mm}}"] },
   { gauge = "mill-y-dro", band_mm = [55.09, 55.344] },
@@ -1423,7 +1423,7 @@ diagram = { file = "diagrams/chamfer-under.svg", alt = "To scale, a section acro
 
 [[setups.operations]]
 instruction = "Before unclamping, the welded pieces, 3D probe, ball .25 below the underside; from each start point probe as on the standing page; log each DRO reading. At X0, from Y-1.0000: the near wall toward −Y. First run only, at Y-2.0000: from X-7.5000 the W end wall toward −X; from X-.5000 the cross rib's W face toward +X; Z up over the rib, back down at X7.5000: the E end wall toward +X; the ball down on each rib's free edge at its ends and middle. Second run: at X-3.0000, from Y-1.0000, the long rib's near face toward +Y."
-inspection = "Near wall {{cad.pocket_wall_y_min_in:.2dot}}–{{cad.pocket_wall_y_max_in:.2dot}} from the flange face (5.6001 − |DRO Y|); each end wall {{cad.pocket_wall_x_min_in:.2dot}}–{{cad.pocket_wall_x_max_in:.2dot}} from its end (half Op 480's DRO X − .1098 − |DRO X|). Pocket {{cad.pocket_length_min_in:.2dot}}–{{cad.pocket_length_max_in:.2dot}} long (the end walls' DRO X apart + .1098). Cross rib's W face {{cad.cross_rib_station_min_in:.2dot}}–{{cad.cross_rib_station_max_in:.2dot}} from the W end (DRO X + half Op 480's DRO X). Long rib's rear face {{cad.long_rib_station_min_in:.2dot}}–{{cad.long_rib_station_max_in:.2dot}} from the rear face (5.7099 − |DRO Y|). Free edges {{cad.long_rib_relief_min_in:.2dot}}–{{cad.long_rib_relief_max_in:.2dot}} deep. Out: stop and note it."
+inspection = "Near wall {{cad.pocket_wall_y_min_in:.2dot}}–{{cad.pocket_wall_y_max_in:.2dot}} from the flange face (5.5979 − |DRO Y|); each end wall {{cad.pocket_wall_x_min_in:.2dot}}–{{cad.pocket_wall_x_max_in:.2dot}} from its end (half Op 480's DRO X − .1098 − |DRO X|). Pocket {{cad.pocket_length_min_in:.2dot}}–{{cad.pocket_length_max_in:.2dot}} long (the end walls' DRO X apart + .1098). Cross rib's W face {{cad.cross_rib_station_min_in:.2dot}}–{{cad.cross_rib_station_max_in:.2dot}} from the W end (DRO X + half Op 480's DRO X). Long rib's rear face {{cad.long_rib_station_min_in:.2dot}}–{{cad.long_rib_station_max_in:.2dot}} from the rear face (5.7099 − |DRO Y|). Free edges {{cad.long_rib_relief_min_in:.2dot}}–{{cad.long_rib_relief_max_in:.2dot}} deep. Out: stop and note it."
 gauge_checks = [
   { gauge = "mill-y-dro", band_mm = "{{cad.pocket_wall_y_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.pocket_length_band_mm}}" },
@@ -1436,7 +1436,7 @@ gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.socket_bosses_near_x_ba
 
 [[setups.operations]]
 instruction = "Each lug in the near half, ball 1.25 below the underside: at Y-3.3000, from X ±6.5000, toward its end; at X ±8.0000, from Y-2.0000, toward the near face. L, W, |X| and |Y| as in Op 520."
-inspection = "From the W end: W lugs L/2 − |X| − .0549, {{cad.lugs_near_x_min_in:.2dot}}–{{cad.lugs_near_x_max_in:.2dot}}; E lugs L/2 + |X| + .0549, {{cad.lugs_far_x_min_in:.2dot}}–{{cad.lugs_far_x_max_in:.2dot}}. From the rear face: rear lugs (second run) 5.6001 − |Y|, {{cad.lugs_near_y_min_in:.2dot}}–{{cad.lugs_near_y_max_in:.2dot}}; front lugs W − 5.6001 + |Y|, {{cad.lugs_far_y_min_in:.2dot}}–{{cad.lugs_far_y_max_in:.2dot}}. Out: stop and note it."
+inspection = "From the W end: W lugs L/2 − |X| − .0571, {{cad.lugs_near_x_min_in:.2dot}}–{{cad.lugs_near_x_max_in:.2dot}}; E lugs L/2 + |X| + .0571, {{cad.lugs_far_x_min_in:.2dot}}–{{cad.lugs_far_x_max_in:.2dot}}. From the rear face: rear lugs (second run) 5.5979 − |Y|, {{cad.lugs_near_y_min_in:.2dot}}–{{cad.lugs_near_y_max_in:.2dot}}; front lugs W − 5.5979 + |Y|, {{cad.lugs_far_y_min_in:.2dot}}–{{cad.lugs_far_y_max_in:.2dot}}. Out: stop and note it."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = "{{cad.lugs_near_y_band_mm}}" }]
 
 [[setups.operations]]
@@ -1463,7 +1463,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm 
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the flange's ends, Y0 the underside, Z0 the pad's front face (3D probe); log the right end's DRO X before halving."
-instruction_detailed = "3D probe, ball 1/4 in below the pad's face and 1/4 in out from the uprights (on the flange's .50 end; further out it meets the pad's shorter end): touch the left flange end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X-7.7560, touch the left end bar's land toward +Y: `G10 L20 P1 Y-<that land's height at its corner on the face up (Op 550) + .0549>` (−land height − probe radius {{process.probe_radius_mm:in.4dot}}), nominal Y-{{process.cross_probe_y_mm:in.4dot}}: the W land's front corner with the front face up, the E land's rear corner with the rear face up. Ball on the pad's face at X-7.7560 Y-1.0000: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/4 in below the pad's face and 1/4 in out from the uprights (on the flange's .50 end; further out it meets the pad's shorter end): touch the left flange end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X-7.7560, touch the left end bar's land toward +Y: `G10 L20 P1 Y-<that land's height at its corner on the face up (Op 550) + .0571>` (−land height − probe radius {{process.probe_radius_mm:in.4dot}}), nominal Y-{{process.cross_probe_y_mm:in.4dot}}: the W land's front corner with the front face up, the E land's rear corner with the rear face up. Ball on the pad's face at X-7.7560 Y-1.0000: `G10 L20 P1 Z0`."
 inspection = "The DRO X at the right end, before halving, {{process.flange_probe_min_mm:in.3dot}}–{{process.flange_probe_max_mm:in.3dot}}. Out: clean the flange ends and the ball, touch them again; still out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.flange_probe_min_mm}}", "{{process.flange_probe_max_mm}}"] }]
 

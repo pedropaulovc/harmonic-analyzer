@@ -69,9 +69,9 @@
 # Setup 3's X0 per hole from the DRO, not the controller's offsets report
 # (Main 2026-11-29: FluidNC reports the offsets in mm while an L2 offset is
 # read in the modal inches; the standing page's "Shifting a zero"). The 3D
-# probe on the left end toward +X, G10 L20 P1 X-.0549, puts X0 on that
+# probe on the left end toward +X, G10 L20 P1 X-.0571, puts X0 on that
 # end. On the right end toward -X the work X DRO then reads R, so that
-# end lies at E = R - .0549 in the same frame (the left end at E = 0): the
+# end lies at E = R - .0571 in the same frame (the left end at E = 0): the
 # difference of the two ends' G54 X the report used to give. A hole's tooth
 # lies at E + t. MDI G0 X(E + t) stops the tool over it, and G10 L20 P1 X0
 # there stores the tool's position less 0 (FluidNC GCode.cpp: L20 stores
@@ -81,7 +81,7 @@
 # (gc_state.position), which a G0 sets to the commanded value, not the DRO's
 # rounded steps, so however often X0 goes out and back it lands where the
 # first touch put it. Holes 3 and 4 hang on the right-end touch alone, as
-# before: the left touch cancels out of (R - .0549) + t. The DRO checks that
+# before: the left touch cancels out of (R - .0571) + t. The DRO checks that
 # replace reading the offset back: after G0 X(E + t) it reads E + t over the
 # tooth, after G10 L20 P1 X0 0.0000, and after the return E + t.
 #
@@ -191,12 +191,12 @@ section_max_mm = 4.9149
 length_target_mm = 269.748
 # Setup 2: the left end's skim (a hand-sawn end's lean and burr; author's
 # choice); the length window on the work X DRO, the band plus the 3D
-# probe's effective radius (cnc.toml cnc.touch-probe, half its 2.79 mm
+# probe's effective radius (cnc.toml cnc.touch-probe, half its 2.903 mm
 # calibrated tip; cam.py checks them).
 left_end_skim_mm = 0.762
-probe_radius_mm = 1.395
-length_dro_min_mm = 270.889
-length_dro_max_mm = 271.397
+probe_radius_mm = 1.4515
+length_dro_min_mm = 270.9455
+length_dro_max_mm = 271.4535
 # Ends: the 1/4 in carbide end mill's side (shop endmill-carbide-3fl-1-4,
 # settings.rack-em-quarter-brass), one level from over the crests to .020
 # under the thickest strip's flat top (into the air past the stack), equal
@@ -267,7 +267,7 @@ tap_4_station_max_mm = 164.719
 # Setup 3's Y0: the 3D probe on the front face from the operator's side
 # sets Y0 on the tap line, its effective radius plus the printed inset
 # (cam.py).
-y_touch_mm = 3.77625
+y_touch_mm = 3.8327
 # Holes: the #1 centre drill spots to Ø.060, the thread's basic major (a
 # .007 mouth chamfer, under the .010 edge break), to spot_depth_mm (cam.py);
 # then the 3/64 to the drill depth's nominal .129 at full diameter, pecked
@@ -422,7 +422,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` Y0 the front face, X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
-instruction_detailed = "3D probe: the front face right of the jaws toward −Y, from the fixed-jaw side, `G10 L20 P1 Y.0549`; the LEFT end toward +X, `G10 L20 P1 X-.0849` (LEFT end −{{process.left_end_skim_mm:in.4dot}} skim − probe radius .0549): X0 is the finished end. Probe out."
+instruction_detailed = "3D probe: the front face right of the jaws toward −Y, from the fixed-jaw side, `G10 L20 P1 Y.0571`; the LEFT end toward +X, `G10 L20 P1 X-.0871` (LEFT end −{{process.left_end_skim_mm:in.4dot}} skim − probe radius .0571): X0 is the finished end. Probe out."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the crests, touched with the end mill right of the jaws."
@@ -444,7 +444,7 @@ instruction = "Unclamp; slide the piece left until its RIGHT end stands {{proces
 
 [[setups.operations]]
 instruction = "`G54` again: Y0 the front face, X0 the milled LEFT end, with the 3D probe left of the jaws; Z0 the crests there, with the end mill."
-instruction_detailed = "3D probe: the front face left of the jaws toward −Y, `G10 L20 P1 Y.0549`; the milled LEFT end toward +X, `G10 L20 P1 X-.0549`. Probe out. Console `M6 T1`; its tip just dragging a .002 feeler leaf on the crests left of the jaws (the probe's ball would drop between them): `G10 L20 P1 Z.0020` (the feeler leaf)."
+instruction_detailed = "3D probe: the front face left of the jaws toward −Y, `G10 L20 P1 Y.0571`; the milled LEFT end toward +X, `G10 L20 P1 X-.0571`. Probe out. Console `M6 T1`; its tip just dragging a .002 feeler leaf on the crests left of the jaws (the probe's ball would drop between them): `G10 L20 P1 Z.0020` (the feeler leaf)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -460,10 +460,10 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Still clamped, the 3D probe in: the length L on the work X DRO."
-instruction_detailed = "3D probe on the RIGHT end toward −X: the work X DRO reads L + .0549 (X0 is the milled left end). Write L = that reading − .0549 here."
+instruction_detailed = "3D probe on the RIGHT end toward −X: the work X DRO reads L + .0571 (X0 is the milled left end). Write L = that reading − .0571 here."
 inspection = "DRO {{process.length_dro_min_mm:in.4dot}}–{{process.length_dro_max_mm:in.4dot}}: the length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}. Over: write the excess, L − {{process.length_target_mm:in.4dot}}; `G10 L20 P1 X<the DRO X + the excess>`; run pd-feed-rack-02-right again; after it ends, `G10 L20 P1 X<the DRO X − the excess>`, back to the left end; check again. Under: scrap it and saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
-table = { columns = ["DRO reading", "L = reading − .0549"], rows = [["____", "L = ____"]] }
+table = { columns = ["DRO reading", "L = reading − .0571"], rows = [["____", "L = ____"]] }
 
 [[setups.operations]]
 instruction = "Hold A: unclamp and slide the piece right until its LEFT end stands {{process.measure_overhang_mm:in.2f}} out past the jaws' left side (the right end {{process.measure_inset_mm:in.2f}} inside the jaws). Teeth up on the same stack, the front face at the FIXED jaw; tap it down while closing the vise."
@@ -474,7 +474,7 @@ tool = "rod"
 drilling = "none"
 sizing = "other"
 instruction = "Taps 1 and 2 from the LEFT end, into the table: 3D probe on the LEFT end; then the #49 drill's shank in the space on each tap tooth's left, the edge finder (900 rpm), its tip .008 over the crests, touching both its sides."
-instruction_detailed = "3D probe on the LEFT end toward +X: `G10 L20 P1 X-.0549`. The #49 drill's shank (never its flutes) across the strip in the space nearest the row's aim. The edge finder (900 rpm), its tip .008 over the crests (set on a .008 leaf, leaf out): touch the rod from the left, write the X; cross over, touch from the right, write that X. t outside the aim's window: the rod one space toward the aim; read again."
+instruction_detailed = "3D probe on the LEFT end toward +X: `G10 L20 P1 X-.0571`. The #49 drill's shank (never its flutes) across the strip in the space nearest the row's aim. The edge finder (900 rpm), its tip .008 over the crests (set on a .008 leaf, leaf out): touch the rod from the left, write the X; cross over, touch from the right, write that X. t outside the aim's window: the rod one space toward the aim; read again."
 diagram = { file = "diagrams/measure-left.svg", alt = "To scale, from the front: hold A, the piece teeth up with its LEFT end {{process.measure_overhang_mm:in.2f}} in out past the jaws; the #49 drill's shank seated in the space on tap 1's tooth's left, the edge finder (900 rpm), its tip .008 over the crests, touching it from the left; X0 the LEFT end." }
 table = { columns = ["Tap", "Aim", "Rod: left touch X", "Rod: right touch X", "Middle = (left + right) ÷ 2", "t = middle + {{process.half_pitch_mm:in.4dot}}"], rows = [
   ["1", "t1 {{process.tap_1_window_min_mm:in.4dot}} to {{process.tap_1_window_max_mm:in.4dot}}", "____", "____", "____", "t1 = ____"],
@@ -482,7 +482,7 @@ table = { columns = ["Tap", "Aim", "Rod: left touch X", "Rod: right touch X", "M
 ] }
 
 [[setups.operations]]
-instruction = "Read taps 1 and 2 again from a fresh touch: the 3D probe on the LEFT end again (`G10 L20 P1 X-.0549`), the rod lifted and laid back in each space, both sides touched with the edge finder (900 rpm), its tip .008 over the crests, a second t for each."
+instruction = "Read taps 1 and 2 again from a fresh touch: the 3D probe on the LEFT end again (`G10 L20 P1 X-.0571`), the rod lifted and laid back in each space, both sides touched with the edge finder (900 rpm), its tip .008 over the crests, a second t for each."
 inspection = "Each tap's two t agree within .004: write their mean as t used. Over: a third reading; two of the three within .004: their mean; else seat the rod down in its space, touch the end again and read all three again."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.tap_1_window_min_mm}}", "{{process.tap_1_window_max_mm}}"] }]
 table = { columns = ["Tap", "Again: t", "Third, if needed", "t used"], rows = [
@@ -499,7 +499,7 @@ tool = "rod"
 drilling = "none"
 sizing = "other"
 instruction = "Taps 3 and 4 from the RIGHT end, the same way: the rod in the space on each tooth's left (toward the LEFT end), each read twice from a fresh end touch."
-instruction_detailed = "3D probe on the RIGHT end toward −X: `G10 L20 P1 X.0549` (X0 the right end; the strip lies at −X). Rod and touches as for taps 1 and 2; the aims and t are negative. Then the end touched again, the rod laid back, both read again."
+instruction_detailed = "3D probe on the RIGHT end toward −X: `G10 L20 P1 X.0571` (X0 the right end; the strip lies at −X). Rod and touches as for taps 1 and 2; the aims and t are negative. Then the end touched again, the rod laid back, both read again."
 diagram = { file = "diagrams/measure-right.svg", alt = "To scale, from the front: hold B, the piece teeth up with its RIGHT end {{process.measure_overhang_mm:in.2f}} in out past the jaws; the #49 drill's shank in the space on tap 4's tooth's left, the edge finder (900 rpm), its tip .008 over the crests, touching it from the right; X0 the RIGHT end." }
 inspection = "Each tap's two t agree within .004, as taps 1 and 2."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.tap_3_station_min_mm}}", "{{process.tap_3_station_max_mm}}"] }]
@@ -546,11 +546,11 @@ instruction = "Stop check before clamping: each tap in the T-handle wrench measu
 
 [[setups.operations]]
 instruction = "Clamp as Holding says. Every probe touch first: `G54` Y0 the tap line, X0 the LEFT end, then E for each end into the table."
-instruction_detailed = "3D probe: the front face left of the jaws toward +Y, from your side, `G10 L20 P1 Y-{{process.y_touch_mm:in.4dot}}` (front face −{{cad.tap_1_inset_in:.4dot}} tap line inset − probe radius .0549). The LEFT end toward +X, `G10 L20 P1 X-.0549`: X0 is the LEFT end, E = 0 for holes 1 and 2. The RIGHT end toward −X, X0 left where it is: the DRO X less .0549 is E for holes 3 and 4. Copy each t used from Setup 2; write E + t. X0 stays on the LEFT end between holes."
+instruction_detailed = "3D probe: the front face left of the jaws toward +Y, from your side, `G10 L20 P1 Y-{{process.y_touch_mm:in.4dot}}` (front face −{{cad.tap_1_inset_in:.4dot}} tap line inset − probe radius .0571). The LEFT end toward +X, `G10 L20 P1 X-.0571`: X0 is the LEFT end, E = 0 for holes 1 and 2. The RIGHT end toward −X, X0 left where it is: the DRO X less .0571 is E for holes 3 and 4. Copy each t used from Setup 2; write E + t. X0 stays on the LEFT end between holes."
 table = { columns = ["Hole", "End", "t used (Setup 2)", "E, the end from the LEFT end", "E + t: spot, drill, taps"], rows = [
   ["1", "LEFT", "t1 = ____", "0", "____"],
   ["2", "LEFT", "t2 = ____", "0", "____"],
-  ["3", "RIGHT", "t3 = ____", "DRO − .0549 = ____", "____"],
+  ["3", "RIGHT", "t3 = ____", "DRO − .0571 = ____", "____"],
   ["4", "RIGHT", "t4 = ____", "the same E", "____"],
 ] }
 

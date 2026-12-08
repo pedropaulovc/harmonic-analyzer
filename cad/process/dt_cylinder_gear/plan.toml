@@ -116,7 +116,7 @@
 #   `G91 G0 X-.1 Y-.9`, the ball outside the rims whatever the eye's error
 #   (.3). The axis check's touches at X.0590 and X2.7590 then run in X0's
 #   frame; the second sets a probing Y0 on the gang's axis (half blank 10's
-#   tips plus the ball's .0549). Z0 on blank 5's crest at X1.2600 Y0 from 1.5
+#   tips plus the ball's .0571). Z0 on blank 5's crest at X1.2600 Y0 from 1.5
 #   up by `G91`. The block's top and its face toward you are touched in that
 #   frame; the tailstock's centre enters at X3.80. Rapids run at Z3.0000 once
 #   Z0 is set, or with the tool out at Y-1.0000 (the cutter's index
@@ -241,9 +241,9 @@ tips_aim_mm = 64.3636
 # rim at (k - 1) × .300 to + .118; blank 10's ends at 2.818.
 rim_end_in = 2.818
 rim_end_mm = 71.5772
-# Setup 5. The probe (cnc.toml cnc.touch-probe): .0549 effective radius.
-probe_radius_mm = 1.395
-probe_x_set_in = -0.0549
+# Setup 5. The probe (cnc.toml cnc.touch-probe): .0571 effective radius.
+probe_radius_mm = 1.4515
+probe_x_set_in = -0.0571
 probe_x_near_in = 0.059
 probe_x_far_in = 2.759
 probe_y_back_face_in = 0.85
@@ -792,14 +792,14 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). X0: jog the ball, by eye, into the gap between the jaw fronts and blank 1, about .10 short of its back face, {{process.probe_y_back_face_in:.2dot}} out toward you and level with the axis; the body 2.0 above clears the rims and chuck. `G91 G38.2 X.3000 F3.0`, `G90`, `G10 L20 P1 X{{process.probe_x_set_in:.4dot}}`. Out: `G91 G0 X-.1000`, `G0 Y-{{process.probe_out_in:.4dot}}`, `G90`: the ball outside the rims."
+instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). X0: jog the ball, by eye, into the gap between the jaw fronts and blank 1, about .10 short of its back face, {{process.probe_y_back_face_in:.2dot}} out toward you and level with the axis; the body 2.0 above clears the rims and chuck. `G91 G38.2 X.3000 F1.18`, `G90`, `G10 L20 P1 X{{process.probe_x_set_in:.4dot}}`. Out: `G91 G0 X-.1000`, `G0 Y-{{process.probe_out_in:.4dot}}`, `G90`: the ball outside the rims."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "`G0 X{{process.probe_x_near_in:.4dot}}` (over blank 1's rim): `G91 G38.2 Y.9000 F3.0`, `G90`; A1 = DRO Y + half blank 1's tips (card). `G91 G0 Y-.1000`, `G90`; `G0 X{{process.probe_x_far_in:.4dot}}` (over blank 10's rim): `G91 G38.2 Y.3000 F3.0`, `G90`; A10 = DRO Y + half blank 10's tips; then `G10 L20 P1 Y-<half blank 10's tips + probe radius .0549>`: Y0 on the gang's axis, for the probe's moves. `G91 G0 Y-.1000`, `G90`."
+instruction = "`G0 X{{process.probe_x_near_in:.4dot}}` (over blank 1's rim): `G91 G38.2 Y.9000 F1.18`, `G90`; A1 = DRO Y + half blank 1's tips (card). `G91 G0 Y-.1000`, `G90`; `G0 X{{process.probe_x_far_in:.4dot}}` (over blank 10's rim): `G91 G38.2 Y.3000 F1.18`, `G90`; A10 = DRO Y + half blank 10's tips; then `G10 L20 P1 Y-<half blank 10's tips + probe radius .0571>`: Y0 on the gang's axis, for the probe's moves. `G91 G0 Y-.1000`, `G90`."
 inspection = "A1 and A10 agree within {{process.axis_agree_in:.4dot}}: the gang's axis runs along X. Not: slacken the tailstock's bolts, tap it over in Y to bring A10 toward A1 by their difference, tighten; this op again."
 gauge_checks = "other"
 
@@ -808,14 +808,14 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); `G91 G38.2 Z-.4000 F3.0`, `G90`, `G10 L20 P1 Z<half blank 5's tips (card)>`: Z0 the axis. `G0 Z3.0000`."
+instruction = "Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); `G91 G38.2 Z-.4000 F1.18`, `G90`, `G10 L20 P1 Z<half blank 5's tips (card)>`: Z0 the axis. `G0 Z3.0000`."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "`G0 X{{process.block_x_in:.4dot}} Y{{process.block_mid_y_in:.4dot}}`; the 4.000 gauge block on end under the ball, wide faces toward you, 1.0 clear of the tailstock. `G0 Z.2000`; `G91 G38.2 Z-.3000 F3.0`, `G90`: write Zb (DRO Z) and Xb (machine X, CNCjs MPos). Its face: `G91 G0 Z.2000`, `G0 Y-.4000`, `G0 Z-.5500`, `G90`; `G91 G38.2 Y.4000 F3.0`, `G90`: Ye = machine Y + probe radius .0549. `G91 G0 Y-.1000`, `G90`; `G0 Z3.0000`; probe out. The block stays, a rag over it."
+instruction = "`G0 X{{process.block_x_in:.4dot}} Y{{process.block_mid_y_in:.4dot}}`; the 4.000 gauge block on end under the ball, wide faces toward you, 1.0 clear of the tailstock. `G0 Z.2000`; `G91 G38.2 Z-.3000 F1.18`, `G90`: write Zb (DRO Z) and Xb (machine X, CNCjs MPos). Its face: `G91 G0 Z.2000`, `G0 Y-.4000`, `G0 Z-.5500`, `G90`; `G91 G38.2 Y.4000 F1.18`, `G90`: Ye = machine Y + probe radius .0571. `G91 G0 Y-.1000`, `G90`; `G0 Z3.0000`; probe out. The block stays, a rag over it."
 diagram = { file = "diagrams/zero.svg", alt = "To scale, from the tail end: the probe's ball on the top of the 4.000 gauge block standing on end on the table in front of the gang (Zb)." }
 
 [[setups.operations]]

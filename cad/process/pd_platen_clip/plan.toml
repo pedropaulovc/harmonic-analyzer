@@ -379,7 +379,7 @@ instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge 
 
 [[setups.operations]]
 instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, touch the fixed jaw's face from the plate's side toward +Y, `G10 L20 P1 Y-.0549`. X: its ball .10 below the plate top, touch the plate's left end toward +X, `G10 L20 P1 X-.0549`. Probe out."
+instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, touch the fixed jaw's face from the plate's side toward +Y, `G10 L20 P1 Y-.0571`. X: its ball .10 below the plate top, touch the plate's left end toward +X, `G10 L20 P1 X-.0571`. Probe out."
 
 [[setups.operations]]
 instruction = "Mike each blank 1/2 in in from each end and write the four readings down: op 160 subtracts them from its Z readings to find the tape stack."

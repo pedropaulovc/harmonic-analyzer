@@ -722,7 +722,7 @@ instruction = "Read the step across its O.D. with the calipers as D and write it
 
 [[setups.operations]]
 instruction = "`G54` Y0: the axis, half of D from the fixed jaw, the 3D probe."
-instruction_detailed = "3D probe in (console `M6 T99`), on the fixed jaw's face right of the hub, its ball's centre about .20 below the jaw top, touched toward +Y: `G10 L20 P1 Y` D/2 − .0549, worked out first (D = .5400: `Y.2151`)."
+instruction_detailed = "3D probe in (console `M6 T99`), on the fixed jaw's face right of the hub, its ball's centre about .20 below the jaw top, touched toward +Y: `G10 L20 P1 Y` D/2 − .0571, worked out first (D = .5400: `Y.2129`)."
 
 [[setups.operations]]
 instruction = "Orient: the largest pin of the set that enters it in the flange hole 30° off the top on the moving-jaw side, about 1 in out past the spigot's end, resting in the hole (do not lift it). The 3D probe on its −Y side toward +Y, then on its +Y side toward −Y, past the spigot's end; average the two DRO Y readings."
@@ -737,7 +737,7 @@ gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, "{{process.orient_band_m
 
 [[setups.operations]]
 instruction = "`G54` X0: the flange's rear face, the 3D probe from the left at Y0 above the spigot. Z0: the step's top line, the 3D probe at the hole's station."
-instruction_detailed = "3D probe at Y0, its ball's centre about .05 above the step's top line, on the flange's rear face toward +X: `G10 L20 P1 X-.0549`. Raise Z clear of the work; MDI `G0 X{{cad.set_screw_tap_station_mm:in.4dot}} Y0`, ball over the step's top line: `G10 L20 P1 Z0`. Probe out; console `M6 T3` (#1 centre drill)."
+instruction_detailed = "3D probe at Y0, its ball's centre about .05 above the step's top line, on the flange's rear face toward +X: `G10 L20 P1 X-.0571`. Raise Z clear of the work; MDI `G0 X{{cad.set_screw_tap_station_mm:in.4dot}} Y0`, ball over the step's top line: `G10 L20 P1 Z0`. Probe out; console `M6 T3` (#1 centre drill)."
 
 [[setups.operations]]
 speed_kind = "spindle"

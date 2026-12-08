@@ -92,13 +92,16 @@ note = "Not owned: to buy. One on each MHA-FR-03 column, under its MHA-FR-02 soc
 # The tool setter: a Bobbercycle tool setter, normally closed, on the FluidNC
 # toolsetter pin, bolted at one spot on the table (owner, Pedro, 2026-12-07,
 # relayed by Main: it replaced the SainSmart puck, which is retired). Every
-# M6 measures the tool in the spindle on it through macros 4 and 5, and
-# macro 0 or 3 measures the tool that set Z0 as the reference (the G59.3
+# M6 measures the tool in the spindle on it through the cncjs-probe widget's
+# Go to tool change and Measure tool (macros 4 and 5), and Z zero + setter
+# reference or Setter reference with current tool (macro 0 or 3) measures
+# the tool that set Z0 as the reference (the G59.3
 # setter reference, cnc.toml cnc.pm-30mv-controller). Normally closed: an
 # unplugged or broken lead reads as tripped, so every probe move refuses to
-# start (ALARM 4); macro 6, the daily press test, proves it responds. The
+# start (ALARM 4); the Setter press test (macro 6), once per widget page
+# load, proves it responds. The
 # repeatability the tool length must hold: it enters every Z a second tool
-# cuts, so a quarter of a ±.001 in Z band, .0127 mm; macro 2's three slow
+# cuts, so a quarter of a ±.001 in Z band, .0127 mm; Setter check's three slow
 # touches must agree within 0.01 mm, and the owner's runs spread 0.006 and
 # 0.000 mm over five touches with an end mill, 0.006 mm over three with the
 # jobber drill in its chuck (PR #38 section 3 and Appendix B). Its height
@@ -109,11 +112,11 @@ name = "Bobbercycle tool setter (normally closed plunger)"
 kind = "tool_setter"
 status = "on_hand"
 wiring = "the Z jack P21, on the FluidNC toolsetter pin (cnc.toml cnc.pm-30mv-controller toolsetter_pin)"
-role = "tool setter only: every M6 (macros 4 and 5) and every setter reference (macro 0 or 3) measures the tool in the spindle on it"
+role = "tool setter only: every M6 (Go to tool change and Measure tool, macros 4 and 5) and every setter reference (Z zero + setter reference or Setter reference with current tool, macro 0 or 3) measures the tool in the spindle on it"
 repeatability_required_mm = 0.0127
-repeatability_check = "macro 2 (Setter check), weekly or when in doubt: three slow touches at F30 agree within 0.01 mm"
+repeatability_check = "Setter check (macro 2), weekly or when in doubt: three slow touches at F30 agree within 0.01 mm"
 repeatability_measured = "five slow touches with an end mill spread 0.006 mm, then 0.000 mm (2026-12-06); macro 2 with the 13/32 jobber drill in its chuck -196.181, -196.175, -196.175 (2026-12-07)"
-note = "Keep its top clean: a chip on the button adds its thickness to the next tool length. Run macro 6 (Setter press test) daily before the first tool measurement: ALARM 5 there means it did not respond, so measure no tool."
+note = "Keep its top clean: a chip on the button adds its thickness to the next tool length. Run the Setter press test (macro 6) after each widget page load, before the first tool measurement: ALARM 5 there means it did not respond, so measure no tool."
 cite = [
   "Owner (Pedro) 2026-12-07, relayed by Main: the Bobbercycle replaced the SainSmart puck; retire the puck record (normally closed, gpio.21:pu, X -531.006 Y -150.781, repeatability from PR #38).",
   "pedropaulovc/cncjs-whb04b6-el400-integration PR #38 (docs/probing-manual, head 014da763): README pin table (toolsetter Pn:T, normally closed, Z jack P21, gpio.21:pu; machine X -531.006, Y -150.781); section 1 (normally closed: an unplugged cable reads as triggered, ALARM 4); section 3 prechecks (clean setter top, macro 6 daily, macro 2 within 0.01 mm, end mill -347.038 three times, jobber drill -196.181/-196.175/-196.175); Appendix B (5 slow touches spread 0.006 then 0.000 mm).",

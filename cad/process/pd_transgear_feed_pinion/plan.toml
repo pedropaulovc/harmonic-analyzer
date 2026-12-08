@@ -150,7 +150,7 @@ step_zero_in = 0.001
 step_zero_mm = 0.0254
 check_dx_in = 0.7
 axis_agree_in = 0.001
-probe_radius_mm = 1.395
+probe_radius_mm = 1.4515
 # X0 the nose face; the rear face stands at the drawing's .892 behind it,
 # the part-off's face .02 farther (Setup 3).
 x_rear_in = -0.892
@@ -521,8 +521,8 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Its ball beside the tips' operator side, .15 behind the step, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y<−(half of D + .0549)>` (−half of D − probe radius .0549): Y0 on the axis. `G91 G0 Y-.1000`, `G0 X-{{process.check_dx_in:.4dot}}`, `G90`: along the tips. Touch toward +Y again; read DRO Y."
-inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of −(half of D + probe radius .0549): the head's axis runs along X. Not: slacken the head's and the tailstock's bolts, tap both round together toward the reading, tighten; Op 90, then this op again."
+instruction = "3D probe in (console `M6 T99`). Its ball beside the tips' operator side, .15 behind the step, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y<−(half of D + .0571)>` (−half of D − probe radius .0571): Y0 on the axis. `G91 G0 Y-.1000`, `G0 X-{{process.check_dx_in:.4dot}}`, `G90`: along the tips. Touch toward +Y again; read DRO Y."
+inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of −(half of D + probe radius .0571): the head's axis runs along X. Not: slacken the head's and the tailstock's bolts, tap both round together toward the reading, tighten; Op 90, then this op again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -537,7 +537,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. Bring the ball .2 past the nose; `G0 Y-.1100 Z-.0625`: the ball's centre level with the axis, .11 off it, over the nose face between the bore and the boss's edge. Touch the nose toward −X: `G10 L20 P1 X.0549`. Raise; probe out."
+instruction = "X0. Bring the ball .2 past the nose; `G0 Y-.1100 Z-.0625`: the ball's centre level with the axis, .11 off it, over the nose face between the bore and the boss's edge. Touch the nose toward −X: `G10 L20 P1 X.0571`. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"

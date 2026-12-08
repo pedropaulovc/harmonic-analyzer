@@ -79,21 +79,26 @@ probe_pin = "gpio.5:low:pu (active low, pull-up): the XUNKUANER WP-500 3D touch 
 toolsetter_pin = "gpio.21:pu (active high, pull-up): the Bobbercycle tool setter (fixtures.tool-setter-bobbercycle), normally closed (an unplugged or broken lead reads as tripped and every probe move alarms), reported as Pn:T"
 probe_check_mode_start = true
 # An M6 only pauses the file: no atc, and FluidNC stores the tool number and
-# moves nothing (GCode.cpp 1744-1749). The operator runs macros 4 and 5 over
-# the setter and resumes (PR #38 section 5); the posts restate the modal
-# state after it (_gcode.check_tool_change_resume).
-sender = "CNCjs 1.11.5, Tool Change Policy \"Ignore M6 commands (Default)\": an M6 pauses the file with a banner; the PR #38 macros 0-6 (0 Z zero + setter reference, 1 Probe status, 2 Setter check, 3 Setter reference, 4 Tool change: go, 5 Tool change: measure, 6 Setter press test); the cncjs-probe widget at /probe/ for X and Y zeros"
-# The macros' fixed positions, in machine mm (PR #38 README table): every XY
-# move at Z -5, the tool swap and setter search start at Z -85 over the
-# setter. Each macro sets G21 G94 G90 G49 and works in G54 only.
+# moves nothing (GCode.cpp 1744-1749). The operator runs the cncjs-probe
+# widget's Go to tool change and Measure tool over the setter, then its
+# Resume program (PR #40 section 5; the macros 4 and 5 are the fallback,
+# Appendix C); the posts restate the modal state after it
+# (_gcode.check_tool_change_resume).
+sender = "CNCjs 1.11.5, Tool Change Policy \"Ignore M6 commands (Default)\": an M6 pauses the file with a banner; the cncjs-probe 0.2.0 widget at /probe/ runs every probe step (Tool change tab: Z zero + setter reference, Status, Setter check, Setter reference with current tool, Go to tool change, Measure tool, Setter press test; Zero tab: XY zeros); the CNCjs macros 0-6 send the same G-code as the fallback (PR #40 Appendix C)"
+# The widget's (and macros') fixed positions, in machine mm (PR #40 README
+# table): every XY move at Z -5, the tool swap and setter search start at
+# Z -85 over the setter. Each step forces G21 G94 G90 G49 and works in G54
+# only.
 tool_setter_mpos_mm = { x = -531.006, y = -150.781 }
 travel_mpos_z_mm = -5.0
 tool_change_mpos_z_mm = -85.0
-# The setter reference: macro 0 or 3 stores R = setter trigger - G54 Z in
-# G59.3 Z and a copy of G54 Z in G59.3 X; macro 5 sets G54 Z = new trigger - R
-# and alarms (ALARM 5, after 0.1 mm up) when G54 Z no longer equals the copy
-# or no reference is stored. So any other Z0 set or shift needs macro 3 with
-# the same tool in before the next M6 (PR #38 section 6).
+# The setter reference: Z zero + setter reference or Setter reference with
+# current tool (macro 0 or 3) stores R = setter trigger - G54 Z in G59.3 Z
+# and a copy of G54 Z in G59.3 X; Measure tool (macro 5) sets G54 Z = new
+# trigger - R and alarms (ALARM 5, after 0.1 mm up) when G54 Z no longer
+# equals the copy or no reference is stored. So any other Z0 set or shift
+# needs Setter reference with current tool, the same tool in, right
+# afterwards (PR #40 section 6).
 setter_reference = "G59.3 Z = setter trigger - G54 Z; G59.3 X = G54 Z (interlock)"
 # Every traveler reads the inch work position off this display (cad/process/shop/standing.toml
 # "Units" and "Shifting a zero"); every posted file runs G20.
@@ -114,32 +119,29 @@ cite = [
   "pedropaulovc/cncjs-whb04b6-el400-integration PR #38 (docs/probing-manual, head 014da763): README pin table: 3D probe Pn:P, normally open, jack P5, probe/pin gpio.5:low:pu (XUNKUANER WP-500); toolsetter Pn:T, normally closed, Z jack P21, probe/toolsetter_pin gpio.21:pu (Bobbercycle), at machine X -531.006 Y -150.781; XY travel at Z -5, swap and search from Z -85; macros 0-6 (Appendix A); Tool Change Policy Ignore M6, Resume after macros 4 and 5 (section 5); the G59.3 setter reference and ALARM 5 interlock (sections 1, 6); validation 2026-12-06/07 (Appendix B).",
 ]
 
-# The RETIRED 3D probe's calibration, which the travelers still use: the
-# unbranded NPN probe the XUNKUANER WP-500 replaced (owner 2026-12-07,
-# relayed by Main: keep the old radius as the retired probe's value; the
-# WP-500's effective radius is the owner's to measure, #4213, and one pass
-# then replaces it here, on the standing page and in every plan). Owner's
-# measurements 2026-11-21 in the cncjs-probe widget (3D Probe plate type,
-# probe slow feed 75 mm/min), each against feeler gauges, session
-# 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a: the ball 3.18 mm; Z: a 1.64 mm gap
-# after the widget's 2 mm retract, so the stop is 0.36 mm past first contact
-# (Z offset -0.36); Y: a 0.7 mm gap read -1.4 at tip 1, so 0.20 mm side
-# pre-travel and tip 2.78; X: a 0.25 mm gap read -1.822 at tip 2.78, 0.018 mm
-# off (2.816 alone); the owner kept 2.79, each axis within about 0.01 mm.
-# The effective tip is the ball less twice the side pre-travel: after a touch
-# the ball's centre stops half of it short of the face. The shop's standing
-# "Zeroing" row touches at F3.0 (76.2 mm/min, this feed to the inch's tenth)
-# and prints the radius, .0549 in; a plan's process.probe_radius_mm carries it
-# for its recipe (cad/scripts/test_traveler_zeroing.py pins both here). A Z
-# touch sets Z0 where the stylus trips; the WP-500's Z pre-travel is #4213's
-# to measure (the owner's paper check after a macro 0 Z0 read 0.008 mm, PR
-# #38 section 4 step 4).
+# The XUNKUANER WP-500's calibration, which every traveler uses (owner
+# ruling 2026-12-08, relayed by Main: "travelers adopt F30 and .0571,
+# matching the widget"; #4213). Owner's two-face calibration 2026-12-07 on
+# a 0.950 in (24.130 mm) gauge block at the cncjs-probe widget's slow find,
+# F30 mm/min: slow triggers left -268.969/-268.975/-268.975, right
+# -241.938/-241.938/-241.944, span 27.033, so the effective tip is
+# 27.033 - 24.130 = 2.903 mm (radius 1.4515 mm, .0571 in); check: X0 on the
+# left face, the right face read 24.1217 at F30 (-0.008 mm), 24.1155 at
+# F75. The effective tip is the ball (a 3 mm ruby, mic'd .1184 in) less
+# twice the side pre-travel; the calibration holds at its feed only, so the
+# travelers' XY touches run at F1.18 in/min (F30 mm/min, to the inch's
+# hundredth) and the widget's Zero tab uses the same 2.903 at F30.
+# process.probe_radius_mm carries the radius into each recipe
+# (cad/scripts/test_traveler_zeroing.py pins both here). The WP-500's body,
+# reach and shank are not measured (#4213); nothing prints them.
 [cnc.touch-probe]
-probe = "retired: the unbranded NPN probe (until 2026-12-07); the WP-500 is not calibrated yet (#4213)"
-effective_tip_dia_mm = 2.79
-touch_feed_mm_min = 75.0
+probe = "XUNKUANER WP-500 (gauges.touch-probe-3d), its stock M4 x 30 stylus and 3 mm ruby ball"
+effective_tip_dia_mm = 2.903
+touch_feed_mm_min = 30.0
 cite = [
-  "Session 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a (2026-11-21): owner's feeler-gauge checks in the cncjs-probe widget at probe slow feed 75 mm/min; settings kept: Z offset -0.36 mm, tip diameter 2.79 mm (ball 3.18 mm).",
+  "Owner (Pedro) 2026-12-08, relayed by Main: the travelers adopt the WP-500 calibration at the widget's feed: effective diameter 2.903 mm, radius 1.4515 mm (.0571 in), measured at F30 mm/min (F1.18 in/min).",
+  "pedropaulovc/harmonic-analyzer#4213 comment 7528271303 (2026-12-07 calibration, items 1 and 3; body and shank still to measure).",
+  "pedropaulovc/cncjs-whb04b6-el400-integration docs/probing/README.md (PR #40, merged 2026-12-08), Appendix B: calibrating the effective tip diameter (procedure, raw slow triggers, check reads); section 2 step 4 (Zero settings: effective tip diameter 2.903, slow find 30).",
 ]
 
 # The least air between a cutter and a vise jaw or clamp it passes over: the

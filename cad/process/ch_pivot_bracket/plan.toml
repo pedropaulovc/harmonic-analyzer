@@ -384,7 +384,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; on the blank's LEFT end toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; on the blank's LEFT end toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, touched with the 3D probe on the fixed-jaw parallel left of the blank."
@@ -458,7 +458,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 the inboard face I, Y0 the fixed jaw's face (W): 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the blank, below the jaw top, toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the sawn top, on I (the blank's LEFT side) toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the blank, below the jaw top, toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the sawn top, on I (the blank's LEFT side) toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced seat, the sawn top's high point less the {{process.seat_skim_mm:in.3dot}} skim."
@@ -525,7 +525,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 the seat (the RIGHT end), Y0 the fixed jaw's face (W): 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0549`; on the seat (the part's RIGHT end) toward −X, `G10 L20 P1 X.0549` (plus: the ball's centre is right of the end)."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; on the seat (the part's RIGHT end) toward −X, `G10 L20 P1 X.0571` (plus: the ball's centre is right of the end)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, touched with the 3D probe on the fixed-jaw parallel right of the part."
@@ -611,7 +611,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 the seat (the LEFT end), Y0 the fixed jaw's face (W): 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0549`; on the seat (the part's LEFT end) toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; on the seat (the part's LEFT end) toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, touched with the 3D probe on the fixed-jaw parallel left of the part."
@@ -674,7 +674,7 @@ instruction_detailed = "Before each part goes in, the jaws open: 3D probe, ball 
 
 [[setups.operations]]
 instruction = "The part clamped as Holding says: `G54` X0 the inboard face I (the RIGHT side), Y0 the fixed jaw's face (W): 3D probe, its ball on the ear above the jaws."
-instruction_detailed = "The part clamped as Holding says. 3D probe: on the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the arch's sides (above the jaws), on I toward −X, `G10 L20 P1 X.0549`."
+instruction_detailed = "The part clamped as Holding says. 3D probe: on the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the arch's sides (above the jaws), on I toward −X, `G10 L20 P1 X.0571`."
 
 [[setups.operations]]
 fluid = "drill"

@@ -129,7 +129,7 @@ scribe_feed_per_min_mm = 71.12
 scribe_plunge_per_min_mm = 35.56
 # Setup 2's X0: the 3D probe's effective ball radius (as dt_crank_pin); its
 # Y pick-ups and Z0 touch in the overhang, past the flat's end.
-probe_radius_mm = 1.395
+probe_radius_mm = 1.4515
 probe_x_mm = 4.5
 # Setup 3: the length's cut, a little long; filed back to BitLength.
 cut_off_in = 0.47

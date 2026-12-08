@@ -375,7 +375,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 the left end (S), Y0 the fixed jaw's face (A): 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the piece toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the piece's top, on S toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the piece toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the piece's top, on S toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced K, the top's high point less the {{process.back_skim_mm:in.3dot}} skim."
@@ -418,7 +418,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 the left end (N), Y0 the fixed jaw's face (A): 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the piece toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the piece's top, on N toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the piece toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the piece's top, on N toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top (K), touched with the 3D probe on the fixed-jaw parallel left of the piece."
@@ -460,7 +460,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_width
 
 [[setups.operations]]
 instruction = "`G54` X0 the left end (N), Y0 the fixed jaw's face (F): 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the blank's top, on N toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the blank's top, on N toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced U, the top's high point less the {{process.bottom_skim_mm:in.3dot}} skim."
@@ -510,7 +510,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 the underside U (left), Y0 the fixed jaw's face (F): 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below S, on U toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below S, on U toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the S end, its high point less the {{process.end_skim_mm:in.3dot}} skim."
@@ -555,7 +555,7 @@ instruction_detailed = "Before each blank goes back in, the jaws open: 3D probe,
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: `G54` X0 the underside U (the RIGHT side), Y0 the fixed jaw's face (F): 3D probe."
-instruction_detailed = "The blank clamped as Holding says. 3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below N, on U toward −X, `G10 L20 P1 X.0549`."
+instruction_detailed = "The blank clamped as Holding says. 3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below N, on U toward −X, `G10 L20 P1 X.0571`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -597,7 +597,7 @@ instruction_detailed = "Before each blank goes in, the jaws open: 3D probe, ball
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: `G54` X0 the S end (left), Y0 the fixed jaw's face (F): 3D probe."
-instruction_detailed = "The blank clamped as Holding says. 3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the blank's top, on S toward +X, `G10 L20 P1 X-.0549`. S places datum B and the tap: probe it carefully."
+instruction_detailed = "The blank clamped as Holding says. 3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the blank's top, on S toward +X, `G10 L20 P1 X-.0571`. S places datum B and the tap: probe it carefully."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -764,7 +764,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "`G54` X0 the top seat A (left), Y0 the fixed jaw's face (S) shifted by the blank's written B-from-S reading less .200, so the bore lands .300 from B: 3D probe. On the coupon: X0 on its A bar edge, Y0 on S unshifted."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1` Y to −.0549 plus (the blank's written B-from-S reading less .200) (B at .205: Y-.0499; at .195: Y-.0599; the coupon: Y-.0549); its ball .10 below the block's top, on A toward +X, `G10 L20 P1 X-.0549`. A places the bore .824 from it and B its .300: probe both carefully."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1` Y to −.0571 plus (the blank's written B-from-S reading less .200) (B at .205: Y-.0521; at .195: Y-.0621; the coupon: Y-.0571); its ball .10 below the block's top, on A toward +X, `G10 L20 P1 X-.0571`. A places the bore .824 from it and B its .300: probe both carefully."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top (K), touched with the 3D probe on the fixed-jaw parallel left of the block."

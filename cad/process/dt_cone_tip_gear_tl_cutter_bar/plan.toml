@@ -122,7 +122,7 @@ spot_projection_min_mm = 19.0
 drill_projection_min_mm = 27.0
 # Setup 4's X0: the 3D probe's effective ball radius (as dt_crank_pin), the
 # ball's centre level with the bar's axis on its Y0.
-probe_radius_mm = 1.395
+probe_radius_mm = 1.4515
 # Setup 5: the #43's full diameter to the cross hole's axis (the quill
 # scale from the lips' touch on the spot): through the hole's near wall
 # (.27-.29 in), its point .37 in, short of the far wall (.39 in at least).

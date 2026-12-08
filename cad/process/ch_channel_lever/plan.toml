@@ -503,14 +503,14 @@ instruction_detailed = "Open the vise a quarter turn, the jaws just off the plat
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face: 3D probe, from the blanks' side. Setup 3 touches the jaw again the same way for each load."
-instruction_detailed = "3D probe, its ball .10 below the jaw top, touched on the fixed jaw's face from the blanks' side toward +Y: `G10 L20 P1 Y-.0549`. Y0 stays for every Setup 2 load; Setup 3 touches the jaw again the same way before each load goes in, shifted by its width."
+instruction_detailed = "3D probe, its ball .10 below the jaw top, touched on the fixed jaw's face from the blanks' side toward +Y: `G10 L20 P1 Y-.0571`. Y0 stays for every Setup 2 load; Setup 3 touches the jaw again the same way before each load goes in, shifted by its width."
 
 [[setups.operations]]
 instruction = "Every load: brush the plate clean of chips and burrs. Lay the load's four blanks side by side across the jaws on it, B up, numbers to the left, the lowest number against the fixed jaw. Flush the left ends with a 1-2-3 block's 3 in edge set twice, overlapping (across blanks 1–3 and the plate's left edge, then across blanks 2–4); feel all four ends flush. Close the vise on the blanks, tapping them down onto the plate; take the block away."
 
 [[setups.operations]]
 instruction = "Every load: `G54` X0 the left end of the blank against the fixed jaw: 3D probe, from the left."
-instruction_detailed = "3D probe, its ball .10 below the blanks' top, on the left end of the blank against the fixed jaw, toward +X: `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe, its ball .10 below the blanks' top, on the left end of the blank against the fixed jaw, toward +X: `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -700,14 +700,14 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.blank_length_m
 
 [[setups.operations]]
 instruction = "Every load, before its four go in (the vise open, the spoil plate alone on the parallels): `G54` Y0 from W, this load's width, with the 3D probe on the fixed jaw's face as in Setup 2. Z0 stays."
-instruction_detailed = "W = the sum of the four widths written on this load's blanks in Setup 1. 3D probe, its ball .10 below the jaw top, touched on the fixed jaw's face from the blanks' side toward +Y: `G10 L20 P1 Y<−.0549 + (W − 4.0000)>`, which moves Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0609` (W 3.9940 − 4.0000 nominal − probe radius .0549)."
+instruction_detailed = "W = the sum of the four widths written on this load's blanks in Setup 1. 3D probe, its ball .10 below the jaw top, touched on the fixed jaw's face from the blanks' side toward +Y: `G10 L20 P1 Y<−.0571 + (W − 4.0000)>`, which moves Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0631` (W 3.9940 − 4.0000 nominal − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "Every load: turn the four over together as one stack (A up) and lay them on the plate, left ends to the left. Flush the left ends with the 1-2-3 block as in Op 160 and close the vise on the blanks, tapping them down onto the plate; take the block away."
 
 [[setups.operations]]
 instruction = "Every load, clamped: 3D probe: `G54` X0 on the left end of the blank against the fixed jaw, from the left; then console `M6 T1`."
-instruction_detailed = "3D probe, its ball .10 below the blanks' top, on the left end of the blank against the fixed jaw, toward +X: `G10 L20 P1 X-.0549`. Console `M6 T1`."
+instruction_detailed = "3D probe, its ball .10 below the blanks' top, on the left end of the blank against the fixed jaw, toward +X: `G10 L20 P1 X-.0571`. Console `M6 T1`."
 
 # Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log
 # new dechatter issues to try full radial depth but shallow axial" (#3428).

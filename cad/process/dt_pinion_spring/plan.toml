@@ -356,7 +356,7 @@ instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge 
 
 [[setups.operations]]
 instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, the fixed jaw's face toward +Y from the plate's side, `G10 L20 P1 Y-.0549`. X: its ball .10 below the plate top, the plate's left end toward +X, `G10 L20 P1 X-.0549`. Probe out."
+instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, the fixed jaw's face toward +Y from the plate's side, `G10 L20 P1 Y-.0571`. X: its ball .10 below the plate top, the plate's left end toward +X, `G10 L20 P1 X-.0571`. Probe out."
 
 [[setups.operations]]
 instruction = "Read the cover across its 3/4 in height at both ends with the calipers."

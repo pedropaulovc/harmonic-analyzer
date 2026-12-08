@@ -310,15 +310,15 @@ ref_tip_height_mm = -2.9845
 spot_feed_per_min_mm = 45.72
 drill_f_feed_per_min_mm = 68.58
 floor_feed_per_min_mm = 38.1
-# probe_radius_mm: half the 3D probe's calibrated effective tip, 2.79 mm
-# (cnc.toml cnc.touch-probe; the standing page's .0549).
-probe_radius_mm = 1.395
+# probe_radius_mm: half the 3D probe's calibrated effective tip, 2.903 mm
+# (cnc.toml cnc.touch-probe; the standing page's .0571).
+probe_radius_mm = 1.4515
 # The probe's zero touches (cam.py recomputes them): Y on the fixed jaw's
-# face, the hub's axis half_width_mm from it, less the ball's .0549; X on
+# face, the hub's axis half_width_mm from it, less the ball's .0571; X on
 # the piece's left end (Setup 2), the hub's axis hub_from_end_mm in from it,
-# plus .0549.
-probe_jaw_y_mm = 27.18
-probe_end_x_mm = -21.715
+# plus .0571.
+probe_jaw_y_mm = 27.1235
+probe_end_x_mm = -21.7715
 # The tab stubs' check (Setup 4): the calipers from the tip face to the
 # hub's back, over both stubs: the rod's 3.38-3.40 plus the hub's radius
 # .250-.260.
@@ -480,7 +480,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.piece_max_m
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the hub's axis: 3D probe on the fixed jaw's face and on the piece's left end."
-instruction_detailed = "3D probe: the fixed jaw's face beside the piece toward +Y, the ball's centre about .13 above the parallel's top (the jaw's face shows only {{process.lying_grip_mm:in.3dot}} above it), `G10 L20 P1 Y{{process.probe_jaw_y_mm:in.4dot}}` (hub's axis from the jaw {{process.half_width_mm:in.4dot}} − probe radius .0549); the piece's LEFT end toward +X, `G10 L20 P1 X{{process.probe_end_x_mm:in.4dot}}` (left end −{{process.hub_from_end_mm:in.4dot}} − probe radius .0549)."
+instruction_detailed = "3D probe: the fixed jaw's face beside the piece toward +Y, the ball's centre about .13 above the parallel's top (the jaw's face shows only {{process.lying_grip_mm:in.3dot}} above it), `G10 L20 P1 Y{{process.probe_jaw_y_mm:in.4dot}}` (hub's axis from the jaw {{process.half_width_mm:in.4dot}} − probe radius .0571); the piece's LEFT end toward +X, `G10 L20 P1 X{{process.probe_end_x_mm:in.4dot}}` (left end −{{process.hub_from_end_mm:in.4dot}} − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: face B, the 3D probe touched on it over the frame."
@@ -516,7 +516,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "After dt-pinion-lever-02-top-rod: the rod's top below face B, for the station check in Setup 4, 3D probe."
-instruction_detailed = "Console `M6 T99`. MDI `G0 X1.5750 Y0` (over the rod's axis, halfway along it); the ball .03–.05 over the rod's top: `G91 G38.2 Z-.1000 F3.0`, `G90`. Write down the DRO Z: the rod's top below face B, about −.080. Raise Z clear; probe out."
+instruction_detailed = "Console `M6 T99`. MDI `G0 X1.5750 Y0` (over the rod's axis, halfway along it); the ball .03–.05 over the rod's top: `G91 G38.2 Z-.1000 F1.18`, `G90`. Write down the DRO Z: the rod's top below face B, about −.080. Raise Z clear; probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -608,15 +608,15 @@ instruction = "Before clamping: mike the piece's thickness on its frame toward t
 
 [[setups.operations]]
 instruction = "`G54` Y0: the hub's axis, from the fixed jaw's face, 3D probe."
-instruction_detailed = "3D probe: the fixed jaw's face beside the piece toward +Y, the ball's centre about .13 above the parallel's top, `G10 L20 P1 Y{{process.probe_jaw_y_mm:in.4dot}}` (hub's axis from the jaw {{process.half_width_mm:in.4dot}} − probe radius .0549), as in Setup 2."
+instruction_detailed = "3D probe: the fixed jaw's face beside the piece toward +Y, the ball's centre about .13 above the parallel's top, `G10 L20 P1 Y{{process.probe_jaw_y_mm:in.4dot}}` (hub's axis from the jaw {{process.half_width_mm:in.4dot}} − probe radius .0571), as in Setup 2."
 
 [[setups.operations]]
 instruction = "`G54` X0: the hub's axis, {{process.ref_hole_y_mm:in.3dot}} in right of the reference hole, the 3D probe centred in it along X."
-instruction_detailed = "The ball in the reference hole (near the piece's middle, toward the moving jaw), .05 below its top, near its middle: `G91 G38.2 X-.2000 F3.0`, `G90`, `G10 L20 P1 X0` (a temporary zero, only to find the hole's centre); off that wall, `G91 G0 X.0300`, `G90`; `G91 G38.2 X.2000 F3.0`, `G90`, read the DRO X. MDI `G0 X<half that reading>`; `G10 L20 P1 X-{{process.ref_hole_y_mm:in.4dot}}` (reference hole centre −{{process.ref_hole_y_mm:in.4dot}} from the hub's axis)."
+instruction_detailed = "The ball in the reference hole (near the piece's middle, toward the moving jaw), .05 below its top, near its middle: `G91 G38.2 X-.2000 F1.18`, `G90`, `G10 L20 P1 X0` (a temporary zero, only to find the hole's centre); off that wall, `G91 G0 X.0300`, `G90`; `G91 G38.2 X.2000 F1.18`, `G90`, read the DRO X. MDI `G0 X<half that reading>`; `G10 L20 P1 X-{{process.ref_hole_y_mm:in.4dot}}` (reference hole centre −{{process.ref_hole_y_mm:in.4dot}} from the hub's axis)."
 
 [[setups.operations]]
 instruction = "The piece where Setup 2 cut it: the ball still in the reference hole, touch its front and back walls the same way along Y and read the mean's work Y."
-instruction_detailed = "`G91 G38.2 Y-.2000 F3.0`, `G90`, write down the DRO Y; off that wall, `G91 G0 Y.0300`, `G90`; `G91 G38.2 Y.2000 F3.0`, `G90`, write it down; their mean. `G91 G0 Y-.0300`, `G90`; raise the ball out of the hole."
+instruction_detailed = "`G91 G38.2 Y-.2000 F1.18`, `G90`, write down the DRO Y; off that wall, `G91 G0 Y.0300`, `G90`; `G91 G38.2 Y.2000 F1.18`, `G90`, write it down; their mean. `G91 G0 Y-.0300`, `G90`; raise the ball out of the hole."
 inspection = "The mean reads −.800 ± .004. Else: unclamp, seat the piece again (edge F hard on the fixed jaw, down on both parallels) and take this setup again from its first step."
 gauge_checks = "other"
 
@@ -656,7 +656,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "After dt-pinion-lever-06-crown-dome-rod: the crown's apex height, 3D probe."
-instruction_detailed = "Console `M6 T99`. MDI `G0 X0 Y0`; the ball .03–.05 over the crown: `G91 G38.2 Z-.1000 F3.0`, `G90`; write down the DRO Z as A. Raise Z clear; probe out."
+instruction_detailed = "Console `M6 T99`. MDI `G0 X0 Y0`; the ball .03–.05 over the crown: `G91 G38.2 Z-.1000 F1.18`, `G90`; write down the DRO Z as A. Raise Z clear; probe out."
 inspection = "A, the apex's height above face B as the ball cut it: {{cad.crown_overall_min_in:.3dot}}–{{cad.crown_overall_max_in:.3dot}} (Setup 4 calipers it). Not gauged, the program's interpolated path: SR {{cad.crown_radius_min_in:.2dot}}–{{cad.crown_radius_max_in:.2dot}}, the ball end mill's rings about the hub's axis."
 gauge_checks = "other"
 

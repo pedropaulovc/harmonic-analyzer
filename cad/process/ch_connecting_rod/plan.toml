@@ -735,7 +735,7 @@ diagram = { file = "diagrams/plate-face.svg", alt = "Section across the jaws fro
 
 [[setups.operations]]
 instruction = "First load only, before the blanks go in (the plate on the parallels, the vise open): `G54` Y0 the fixed jaw's face, 3D probe (Setups 3 and 4 touch the jaw again the same way)."
-instruction_detailed = "3D probe, its ball .10 below the jaw top, on the fixed jaw's face from the work side toward +Y: `G10 L20 P1 Y-.0549`."
+instruction_detailed = "3D probe, its ball .10 below the jaw top, on the fixed jaw's face from the work side toward +Y: `G10 L20 P1 Y-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the support plate's top with the 3D probe, before the blanks go in (the plate alone on the parallels, as for the Y pick-up)."
@@ -743,7 +743,7 @@ instruction_detailed = "3D probe, ball over the plate's top, the vise open and n
 
 [[setups.operations]]
 instruction = "Clamp the pair as in the Holding. First load only: `G54` X0 the blanks' flush left ends, 3D probe. Later loads: the 1-2-3 block sets the ends flush with the plate's left edge, at the same X0."
-instruction_detailed = "3D probe, its ball .10 below the blanks' top, on the left end of the blank against the fixed jaw, toward +X: `G10 L20 P1 X-.0549`. Probe out; console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction_detailed = "3D probe, its ball .10 below the blanks' top, on the left end of the blank against the fixed jaw, toward +X: `G10 L20 P1 X-.0571`. Probe out; console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
 
 # Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log
 # new dechatter issues to try full radial depth but shallow axial" (#3428).
@@ -802,7 +802,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm
 # edges, so from the jaws, after the shift.
 [[setups.operations]]
 instruction = "Every load, before the pair goes in (the vise open, the plate alone on the parallels): `G54` Y0 from W, this load's width, with the 3D probe on the fixed jaw's face as in Setup 2. X stays."
-instruction_detailed = "W = the sum of the two widths written on this load's blanks in Setup 1. Turned over as one stack, both blanks' centre lines move by 4.0000 − W. 3D probe, its ball .10 below the jaw top, on the fixed jaw's face from the work side toward +Y: `G10 L20 P1 Y<−.0549 + (W − 4.0000)>`, which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0609` (W 3.9940 − 4.0000 nominal − probe radius .0549) and moves Y0 .0060 toward the fixed jaw. Then turn the pair over and clamp it as in the Holding."
+instruction_detailed = "W = the sum of the two widths written on this load's blanks in Setup 1. Turned over as one stack, both blanks' centre lines move by 4.0000 − W. 3D probe, its ball .10 below the jaw top, on the fixed jaw's face from the work side toward +Y: `G10 L20 P1 Y<−.0571 + (W − 4.0000)>`, which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0631` (W 3.9940 − 4.0000 nominal − probe radius .0571) and moves Y0 .0060 toward the fixed jaw. Then turn the pair over and clamp it as in the Holding."
 
 [[setups.operations]]
 instruction = "`G54` Z0: face D, the top of the blank against the fixed jaw, with the 3D probe."
@@ -886,7 +886,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm
 
 [[setups.operations]]
 instruction = "`G54` X is unchanged. Before this setup's first load goes in: `G54` Y0 back on the fixed jaw's face and `G54` Z0 the plate's top, both with the 3D probe, as in Setup 2."
-instruction_detailed = "3D probe, its ball .10 below the jaw top, on the fixed jaw's face from the work side toward +Y: `G10 L20 P1 Y-.0549`; then ball over the plate's top, the vise open and no blank on the plate: `G10 L20 P1 Z0`. Then clamp the load, F up, as in the Holding."
+instruction_detailed = "3D probe, its ball .10 below the jaw top, on the fixed jaw's face from the work side toward +Y: `G10 L20 P1 Y-.0571`; then ball over the plate's top, the vise open and no blank on the plate: `G10 L20 P1 Z0`. Then clamp the load, F up, as in the Holding."
 
 [[setups.operations]]
 speed_kind = "spindle"

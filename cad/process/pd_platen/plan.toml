@@ -155,15 +155,15 @@ clamp_zone_mm = 63.5
 # bottom edges, centred in the nominal blank: X0 3.690 in from the bar's
 # left end, Y0 5.655 in behind its front edge. x_set_mm and y_set_mm are the
 # 3D probe's entries on those two faces (its effective radius more,
-# probe_radius_mm: cnc.toml cnc.touch-probe, half its 2.79 mm calibrated
+# probe_radius_mm: cnc.toml cnc.touch-probe, half its 2.903 mm calibrated
 # tip). cam.py checks all four.
-probe_radius_mm = 1.395
+probe_radius_mm = 1.4515
 blank_left_mm = 88.9
 placement_tol_mm = 1.5875
 x0_from_bar_left_mm = 93.726
 y0_from_bar_front_mm = 143.637
-x_set_mm = -95.121
-y_set_mm = -145.032
+x_set_mm = -95.1775
+y_set_mm = -145.0885
 # Setup 6's Z0 is touched over the spot Setup 5 mics: the middle of the
 # blank's FRONT edge, z_touch_inset_in (1/2 in) in from it (z_touch_x_mm,
 # z_touch_y_mm in the work frame), the 3D probe on P there; the entry is
@@ -477,7 +477,7 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.bar_length_mm}
 
 [[setups.operations]]
 instruction = "`G54` X0 and Y0 from the bar's left end and front edge with the 3D probe."
-instruction_detailed = "3D probe: the bar's left end toward +X, between the two clamps, `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (bar's left end −{{process.x0_from_bar_left_mm:in.4dot}} − probe radius .0549); its front edge toward +Y at mid-length, `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (bar's front edge −{{process.y0_from_bar_front_mm:in.4dot}} − probe radius .0549)."
+instruction_detailed = "3D probe: the bar's left end toward +X, between the two clamps, `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (bar's left end −{{process.x0_from_bar_left_mm:in.4dot}} − probe radius .0571); its front edge toward +Y at mid-length, `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (bar's front edge −{{process.y0_from_bar_front_mm:in.4dot}} − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the bar top's high point less the {{process.bar_skim_mm:in.3dot}} skim."

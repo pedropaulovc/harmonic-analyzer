@@ -212,7 +212,7 @@ spigot_step_mm = 3.81
 head_out_in = 1.75
 leaves_tir_in = 0.001
 leaves_tir_mm = 0.0254
-# The probe (cnc.toml cnc.touch-probe): .0549 effective radius, a 1/8 ball.
+# The probe (cnc.toml cnc.touch-probe): .0571 effective radius, a 1/8 ball.
 # The leaves' faces are rings .054 wide round Ø.0607 stems: narrower than
 # the ball's radius, so the ball cannot touch one without riding on the
 # stem. X0 is set from the bar's face instead (the spigot's end, facing the
@@ -220,10 +220,10 @@ leaves_tir_mm = 0.0254
 # same chucking as the tail-side face, 1.0534 from it. The ball's bottom .20
 # over the axis (touched off on the crest), its centre .2625: clear of the
 # spigot, its equator on the ring.
-probe_radius_mm = 1.395
+probe_radius_mm = 1.4515
 probe_over_axis_in = 0.2
 face_to_north_in = 1.0534
-x_probe_set_in = -0.9985
+x_probe_set_in = -0.9963
 # Z0: the bar's cutting end on the leaf on the leaves' crest; the bit's
 # axis stands H − its radius (.0625) over that end.
 leaf_in = 0.002
@@ -534,7 +534,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). The ball over the leaves' crest by eye; touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). `G0 Z.5000`: over the bar. Jog the ball over the spigot, .10 from the bar's face toward the tail; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch toward −X, on the bar's face: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (bar's face −{{process.face_to_north_in:.4dot}} + probe radius .0549): X0 the tail-side face. `G0 Z.5000`; probe out; console `G49`."
+instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). The ball over the leaves' crest by eye; touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). `G0 Z.5000`: over the bar. Jog the ball over the spigot, .10 from the bar's face toward the tail; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch toward −X, on the bar's face: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (bar's face −{{process.face_to_north_in:.4dot}} + probe radius .0571): X0 the tail-side face. `G0 Z.5000`; probe out; console `G49`."
 diagram = { file = "diagrams/probe.svg", alt = "To scale, from the front: the probe's ball on the bar's face, its bottom {{process.probe_over_axis_in:.2dot}} over the axis above the spigot; X0 the tail-side face {{process.face_to_north_in:.4dot}} toward the tail." }
 
 [[setups.operations]]

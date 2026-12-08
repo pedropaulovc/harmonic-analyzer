@@ -606,7 +606,7 @@ instruction = "Jacks, the vise tight: the DTI on its magnetic base, its tip on U
 
 [[setups.operations]]
 instruction = "`G54` Y0 on the fixed jaw's face, X0 on the blank's marked end, Z0 the underside (3D probe). Console `M6 T1` (1/4 in end mill, at least {{process.quarter_projection_min_mm:in.3dot}} out of its collet)."
-instruction_detailed = "3D probe: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y−.0549`. Raise Z clear of the work; MDI `G0 Y−1.2500`; touch the blank's marked end toward +X: `G10 L20 P1 X−.0549`. Raise Z clear of the work; MDI `G0 X4.7244 Y−1.2500`; ball over the underside: `G10 L20 P1 Z0`. Probe out; console `M6 T1`."
+instruction_detailed = "3D probe: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y−.0571`. Raise Z clear of the work; MDI `G0 Y−1.2500`; touch the blank's marked end toward +X: `G10 L20 P1 X−.0571`. Raise Z clear of the work; MDI `G0 X4.7244 Y−1.2500`; ball over the underside: `G10 L20 P1 Z0`. Probe out; console `M6 T1`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -755,7 +755,7 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.spoil_plate_le
 
 [[setups.operations]]
 instruction = "`G54` Y0 on the plate's front edge, X0 on its left end, Z0 the plate top near its middle (3D probe)."
-instruction_detailed = "3D probe: touch the front edge toward +Y: `G10 L20 P1 Y−.0549`; the left end toward +X: `G10 L20 P1 X−.0549`. Raise Z clear of the work; MDI `G0 X9.0000 Y3.0000`; ball over the plate top: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "3D probe: touch the front edge toward +Y: `G10 L20 P1 Y−.0571`; the left end toward +X: `G10 L20 P1 X−.0571`. Raise Z clear of the work; MDI `G0 X9.0000 Y3.0000`; ball over the plate top: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
 fluid = "aluminium.drill"
@@ -961,7 +961,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Spindle stopped, blow the chips away. Console `M6 T99`: the 3D probe in place of T1. Touch the pivot-end edge toward −X at Y0. X0 is the pivot's axis, so the DRO X there less .0549 is that edge's station."
+instruction = "Spindle stopped, blow the chips away. Console `M6 T99`: the 3D probe in place of T1. Touch the pivot-end edge toward −X at Y0. X0 is the pivot's axis, so the DRO X there less .0571 is that edge's station."
 inspection = "Pivot-end edge {{process.north_station_min_mm:in.4dot}}–{{process.north_station_max_mm:in.4dot}} from the pivot's axis. Outside: the outline stands off the pivot and no cut moves it back: scrap the blank; make another from Setup 1. Not gauged, held by the paths (dt-cone-swing-platform-01-holes drilled them with the pivot): the rest of the outline, the post, hold-down and wedge holes. The next op checks the notch's width."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.north_edge_station_band_mm}}" }]
 

@@ -118,9 +118,9 @@ right_end_station_mm = 235.204
 # The length on the work X DRO, the right end touched from the right with the
 # 3D probe: the length band plus its effective radius (cnc.toml
 # cnc.touch-probe; test_traveler_zeroing pins it). cam.py checks them.
-probe_radius_mm = 1.395
-length_dro_min_mm = 232.535
-length_dro_max_mm = 237.615
+probe_radius_mm = 1.4515
+length_dro_min_mm = 232.5915
+length_dro_max_mm = 237.6715
 # Facing: the 1/2 in carbide end mill (shop endmill-carbide-3fl-1-2), equal
 # levels no deeper than .050 and two equal passes across the 3/8 edge, each
 # 5.0125 mm (.197 in: 9.525 + cam.py's 0.5 overhang, in two; one would need
@@ -354,7 +354,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Before clamping: calipers edge B to edge A at the blank's middle and write it down. `G54` Y0 the bare fixed jaw's face, then clamp it as Holding says and raise each jack until it just touches the bar's lower edge; lock it. X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
-instruction_detailed = "Before clamping: calipers B to A at the blank's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`. Clamp it as Holding says; raise each jack until it just touches the bar's lower edge and lock it. Its ball below the jaw tops, on the blank's LEFT end toward +X: `G10 L20 P1 X-.1149` (left end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0549)."
+instruction_detailed = "Before clamping: calipers B to A at the blank's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`. Clamp it as Holding says; raise each jack until it just touches the bar's lower edge and lock it. Its ball below the jaw tops, on the blank's LEFT end toward +X: `G10 L20 P1 X-.1171` (left end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (edge B), from that reading and the 3D probe touched on edge A at the blank's middle."
@@ -375,7 +375,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Only if the width is over: calipers B to T at the middle and write it down. Clamp it again as Holding says, T up. The re-clamp moves the bar: pick up `G54` X0 again on the LEFT end."
-instruction_detailed = "Only if the width is over: calipers B to T at the middle; write it down. Clamp it again as Holding says, T up. 3D probe, its ball below the jaw tops, on the LEFT end toward +X: `G10 L20 P1 X-.1149` (left end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0549). Y0 stays: the fixed jaw has not moved."
+instruction_detailed = "Only if the width is over: calipers B to T at the middle; write it down. Clamp it again as Holding says, T up. 3D probe, its ball below the jaw tops, on the LEFT end toward +X: `G10 L20 P1 X-.1171` (left end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0571). Y0 stays: the fixed jaw has not moved."
 
 [[setups.operations]]
 instruction = "If the width was over (Op 70 done): touch the 3D probe off on T as in Op 50 (Z0 from that reading) and run mg-wheel-bar-02-top again: it faces only what stands above Z {{process.top_width_mm:in.4dot}}."
@@ -398,11 +398,11 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Before clamping: calipers F to the back face at the blank's middle and write it down. `G54` Y0 on the bare fixed jaw's face (it becomes T's) with the 3D probe."
-instruction_detailed = "Before clamping: calipers F to the back face at the blank's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`."
+instruction_detailed = "Before clamping: calipers F to the back face at the blank's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`."
 
 [[setups.operations]]
 instruction = "Clamp it as Holding says, tapping it down onto the parallels along its length. `G54` X0 {{process.left_end_skim_mm:in.3dot}} right of the sawn LEFT end, where mg-wheel-bar-03-left mills it, with the 3D probe."
-instruction_detailed = "Clamp it as Holding says, tapping it down onto the parallels along its length. 3D probe on the sawn LEFT end toward +X: `G10 L20 P1 X-.1149` (sawn left end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0549). The end mill takes that end back to X0, so every station counts from the end it leaves."
+instruction_detailed = "Clamp it as Holding says, tapping it down onto the parallels along its length. 3D probe on the sawn LEFT end toward +X: `G10 L20 P1 X-.1171` (sawn left end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0571). The end mill takes that end back to X0, so every station counts from the end it leaves."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top (F), from that reading and the 3D probe on the back face over the jaws."
@@ -509,11 +509,11 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Before clamping: calipers F to the back face at the bar's middle and write it down. `G54` Y0 on the bare fixed jaw's face with the 3D probe."
-instruction_detailed = "Before clamping: calipers F to the back face at the bar's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`."
+instruction_detailed = "Before clamping: calipers F to the back face at the bar's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`."
 
 [[setups.operations]]
 instruction = "Clamp it as Holding says. The pickup: `G54` X0 on the milled LEFT end with the 3D probe."
-instruction_detailed = "Clamp it as Holding says. 3D probe on the milled LEFT end toward +X, its ball below the back face (the end stands {{process.pickup_reach_min_mm:in.2f}} or more out past the jaws): `G10 L20 P1 X-.0549`. Every station of this file counts from that end, as Setup 3's did."
+instruction_detailed = "Clamp it as Holding says. 3D probe on the milled LEFT end toward +X, its ball below the back face (the end stands {{process.pickup_reach_min_mm:in.2f}} or more out past the jaws): `G10 L20 P1 X-.0571`. Every station of this file counts from that end, as Setup 3's did."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top (F), from that reading and the 3D probe on the back face over the jaws."
@@ -566,7 +566,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "File done, still clamped: the length."
-instruction_detailed = "3D probe on the right end, toward −X: the work X DRO reads the length + .0549."
+instruction_detailed = "3D probe on the right end, toward −X: the work X DRO reads the length + .0571."
 inspection = "Length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Over: run mg-wheel-bar-04-right again, still clamped, and read again. Under: the bar is scrap (both ends count from the one milled left end)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 
@@ -595,7 +595,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_targ
 
 [[setups.operations]]
 instruction = "Before clamping: calipers T to edge B at the bar's middle and write it down. `G54` Y0 the bare fixed jaw's face, then clamp it as Holding says and raise each jack until it just touches T; lock it. X0 the milled LEFT end: 3D probe."
-instruction_detailed = "Before clamping: calipers T to B at the bar's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`. Clamp it as Holding says; raise each jack until it just touches T and lock it. Its ball below the jaw tops, on the LEFT end toward +X: `G10 L20 P1 X-.0549`."
+instruction_detailed = "Before clamping: calipers T to B at the bar's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`. Clamp it as Holding says; raise each jack until it just touches T and lock it. Its ball below the jaw tops, on the LEFT end toward +X: `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (T), from that reading and the 3D probe touched on edge B at the bar's middle."

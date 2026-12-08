@@ -641,7 +641,7 @@ instruction = "Before clamping: calipers over N to the face up at the strip's mi
 
 [[setups.operations]]
 instruction = "`G54` X0 face E (left), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the strip toward +Y, `G10 L20 P1 Y-.0549`; face E toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the strip toward +Y, `G10 L20 P1 Y-.0571`; face E toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, from that reading and the 3D probe touched on the face up at the strip's middle."
@@ -687,7 +687,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_width_m
 
 [[setups.operations]]
 instruction = "`G54` X0 the unmarked bar edge (left), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the strip toward +Y, `G10 L20 P1 Y-.0549`; the unmarked bar edge toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the strip toward +Y, `G10 L20 P1 Y-.0571`; the unmarked bar edge toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: E skimmed, the face up's high point less the {{process.east_skim_mm:in.3dot}} skim (3D probe)."
@@ -722,7 +722,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.bar_width_m
 
 [[setups.operations]]
 instruction = "`G54` X0 face W (left), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the strip toward +Y, `G10 L20 P1 Y-.0549`; face W toward +X, its ball .10 below the end up, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the strip toward +Y, `G10 L20 P1 Y-.0571`; face W toward +X, its ball .10 below the end up, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: TOP skimmed, the end's high point less the {{process.top_skim_mm:in.3dot}} skim (3D probe)."
@@ -760,7 +760,7 @@ instruction = "Before clamping: calipers over TOP to the bar edge up at the stri
 
 [[setups.operations]]
 instruction = "`G54` X0 face E (left), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the strip toward +Y, `G10 L20 P1 Y-.0549`; face E toward +X, its ball .10 below the end up, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the strip toward +Y, `G10 L20 P1 Y-.0571`; face E toward +X, its ball .10 below the end up, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, from that reading and the 3D probe touched on the end up at its middle."
@@ -893,7 +893,7 @@ instruction = "Before clamping: calipers over E to the sawn face at the block's 
 
 [[setups.operations]]
 instruction = "`G54` X0 SEAT (left), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0549`; SEAT toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; SEAT toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top (E), from that reading and the 3D probe touched on the face up at the block's middle."
@@ -989,7 +989,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 SEAT (right), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0549`; SEAT toward −X, `G10 L20 P1 X.0549`."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; SEAT toward −X, `G10 L20 P1 X.0571`."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1047,7 +1047,7 @@ instruction = "Clamp the block as Holding says."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face; X0 on SEAT (left) less the shift D: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0549`; SEAT toward +X, `G10 L20 P1 X<−.0549 − D>`. For D +.0030: X-.0579. The program's X 1.5000 is then H from SEAT."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; SEAT toward +X, `G10 L20 P1 X<−.0571 − D>`. For D +.0030: X-.0601. The program's X 1.5000 is then H from SEAT."
 
 [[setups.operations]]
 instruction = "`G54` Z0: .4400 below N, the 3D probe touched on N at the block's middle."
@@ -1148,7 +1148,7 @@ instruction = "Clamp the block as Holding says."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face; X0 on SEAT (right) plus the shift D of Setup 8: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0549`; SEAT toward −X, `G10 L20 P1 X<.0549 + D>`. For D +.0030: X.0579. The program's X −1.5000 is then H from SEAT."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; SEAT toward −X, `G10 L20 P1 X<.0571 + D>`. For D +.0030: X.0601. The program's X −1.5000 is then H from SEAT."
 
 [[setups.operations]]
 instruction = "`G54` Z0: .4400 below S, the 3D probe touched on S at the block's middle."
@@ -1213,7 +1213,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 TOP (right), Y0 the fixed jaw's face: 3D probe; then Z fully up."
-instruction_detailed = "3D probe, in its collet: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0549`; TOP toward −X, `G10 L20 P1 X.0549` (plus: the ball's centre is right of TOP). Then MDI `G53 G0 Z0`: Z goes to the machine top."
+instruction_detailed = "3D probe, in its collet: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; TOP toward −X, `G10 L20 P1 X.0571` (plus: the ball's centre is right of TOP). Then MDI `G53 G0 Z0`: Z goes to the machine top."
 
 [[setups.operations]]
 instruction = "Spindle stopped (`M5`). Take out the collet. Wipe the arbor's shank and the spindle's taper clean; the arbor with its saw into the spindle, cap down, drawbar tight. Calipers' depth rod: the arbor's body from the saw's upper face up to the first thing wider than it (the arbor's flange or the spindle nose)."

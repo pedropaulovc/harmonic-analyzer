@@ -256,11 +256,11 @@ keyseat_feed_mm_min = 28.448
 em_projection_mm = 15.24
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
 # The 3D probe: Y from the fixed jaw's face past the tip (the land's nominal
-# radius less the ball's .0549; the step prints the miked one), X on the
+# radius less the ball's .0571; the step prints the miked one), X on the
 # collar's face with the ball's bottom .030 over land 1's top (its centre
 # .0925 over it, on the collar's face, which stands .125 over the land).
-probe_radius_mm = 1.395
-probe_y_mm = 3.3675
+probe_radius_mm = 1.4515
+probe_y_mm = 3.3110
 probe_x_z_mm = 0.762
 # S's check (Setup 7): the micrometer over the key in the keyseat and land
 # 1's far side, less the key's height.
@@ -721,7 +721,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.shaft_lengt
 
 [[setups.operations]]
 instruction = "`G54` Y0 and Z0: 3D probe on the fixed jaw's face and on land 1's top."
-instruction_detailed = "3D probe in. Jog its ball between the jaws about .5 past the shaft's tip, .10 below the jaw tops. Touch the fixed jaw's face toward +Y: `G10 L20 P1 Y<L1/2 − .0549>` (L1 land 1's miked diameter, Setup 3; for .3750, Y{{process.probe_y_mm:in.4dot}}). Raise clear of the jaws; jog over land 1 about 2.5 from the collar; MDI `G0 Y0`; touch land 1's top: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe in. Jog its ball between the jaws about .5 past the shaft's tip, .10 below the jaw tops. Touch the fixed jaw's face toward +Y: `G10 L20 P1 Y<L1/2 − .0571>` (L1 land 1's miked diameter, Setup 3; for .3750, Y{{process.probe_y_mm:in.4dot}}). Raise clear of the jaws; jog over land 1 about 2.5 from the collar; MDI `G0 Y0`; touch land 1's top: `G10 L20 P1 Z0`."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"

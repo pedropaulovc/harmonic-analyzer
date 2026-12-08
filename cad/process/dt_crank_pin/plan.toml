@@ -135,8 +135,8 @@ station_crown_mm = 0.0381
 # ball (centre X .100, edge X .163) stays clear of the jaws' left face
 # (at .24-.25).
 y_pickup_x_mm = 2.54
-probe_radius_mm = 1.395
-rim_probe_x_mm = 2.1443
+probe_radius_mm = 1.4515
+rim_probe_x_mm = 2.2008
 
 [[tools]]
 id = "spot"
@@ -208,7 +208,7 @@ instruction = "Load the pin: set the big end out past the jaws' left face with t
 
 [[setups.operations]]
 instruction = "`G54` X0 the big end's rim: 3D probe."
-instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end, then touch the pin's top from above (the standing Z touch, no `G10`); note that machine Z, and keep Y there. Raise, move left of the big end; lower to the noted Z less (half the miked big end + .0484): the ball's centre on the axis (at the touch it stood .0484 over the top). Touch the crown's apex toward +X: `G10 L20 P1 X-{{process.rim_probe_x_mm:in.4dot}}` (crown's apex −.0295 − probe radius .0549)."
+instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end, then touch the pin's top from above (the standing Z touch, no `G10`); note that machine Z, and keep Y there. Raise, move left of the big end; lower to the noted Z less (half the miked big end + .0484): the ball's centre on the axis (at the touch it stood .0484 over the top). Touch the crown's apex toward +X: `G10 L20 P1 X-{{process.rim_probe_x_mm:in.4dot}}` (crown's apex −.0295 − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the pin's axis: 3D probe on both sides of the overhang, Y0 at the midpoint."

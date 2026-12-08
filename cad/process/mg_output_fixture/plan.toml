@@ -351,7 +351,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_length_
 
 [[setups.operations]]
 instruction = "`G54` Y0 the spigot's axis, between two touches on its sides; X0 the spigot face."
-instruction_detailed = "3D probe, its ball level with the spigot's middle. On the spigot's front side (toward the moving jaw), toward +Y: `G10 L20 P1 Y0`. On its back side, toward −Y: `G10 L20 P1 Y<half the DRO Y reading>`. On the spigot face toward +X, at Y.1300 (on the flat ring between the tapped hole and the spigot's edge): `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe, its ball level with the spigot's middle. On the spigot's front side (toward the moving jaw), toward +Y: `G10 L20 P1 Y0`. On its back side, toward −Y: `G10 L20 P1 Y<half the DRO Y reading>`. On the spigot face toward +X, at Y.1300 (on the flat ring between the tapped hole and the spigot's edge): `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top corner, touched with the 3D probe at the bore's station."
