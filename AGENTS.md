@@ -471,7 +471,7 @@ and otherwise it fails fast naming the farm run.
 | `check:verify_telemetry` | **no** | no (opt-in; NOT in build/release) | no | no |
 | `check:machinist_review:<stem>` (one cached aggregate per drawing; opt-in enforcement) | **no** | no (parallel) | no (submitter-only) | **yes** (`drawing:<stem>` and its model) |
 | `prechips:<stem>` (enrolled process travelers; in `build` and `release`, NOT in `build_bare`) | **no** (latest PyPI prechips via `uv tool run`; headless Edge/Chrome prints the hobby PDF) | no (parallel; needs its own scoped `features.toml`) | no (submitter-only) | **yes** (`package:features:<stem>`) |
-| `cam:<stem>` (enrolled NC programs; in `build` and `release`, NOT in `build_bare`) | **no** (needs FreeCAD 1.1+: `$HARMONIC_FREECAD` or a discovered `freecadcmd`; fails loud without it) | no (needs its own scoped `features.toml`) | no (submitter-only; no worker has FreeCAD) | **yes** (`package:features:<stem>`) |
+| `cam:<stem>` (enrolled NC programs; in `build` and `release`, NOT in `build_bare`) | **no** (needs FreeCAD 26.3+: `$HARMONIC_FREECAD` or a discovered `freecadcmd`; fails loud without it) | no (needs its own scoped `features.toml`) | no (submitter-only; no worker has FreeCAD) | **yes** (`package:features:<stem>`) |
 | `check:features_bound` | **no** | no (release only; validates scoped face refs and identical full STEP copy) | no | **yes** (`export`, every `package:features:<stem>` and the parts behind them) |
 | `gallery` | **no** (Blender + GPU) | no | no (submitter-only; no worker has Blender) | **yes** (`export`) |
 | `cache_status` | **no** | no (diagnostic) | no | no |
@@ -612,7 +612,7 @@ derived from the recipe files, and each needs an enrolled plan; the rocker strap
 is the first) has a `cam:<stem>` task, run by `cad/scripts/cam_nc.py`.
 `build` and `release` run every one (`build_bare` none), on the submitter
 like `prechips:<stem>` and `gallery`: no farm worker has FreeCAD, so the
-submitter needs FreeCAD 1.1+ and the task fails loud without it. `release`
+submitter needs FreeCAD 26.3+ and the task fails loud without it. `release`
 ships each part's outputs under `nc/<stem>/` beside
 `travelers/<slug>-traveler.pdf`, and the cut fails if any is missing or
 stale. A family plan has one recipe: it posts the programs its parts share
@@ -623,7 +623,7 @@ tool in every file. Its recipe,
 diameter, speed and feed from the part's `features.toml`, its `plan.toml` and
 the shop directory; constants that neither record carries are named in
 the recipe. The driver writes the recipe's context to a JSON job spec and runs
-headless FreeCAD (`freecadcmd` 1.1+, from `$HARMONIC_FREECAD` or the newest
+headless FreeCAD (`freecadcmd` 26.3+, from `$HARMONIC_FREECAD` or the newest
 discovered `FreeCAD <version>` install; it fails loud when there is none) on
 `_freecad_cam_runtime.py`, which builds one CAM Job per program section and
 posts with FreeCAD's `grbl` post in inches (`G20`, 4 places; owner ruling
@@ -698,7 +698,7 @@ traveler first.
   `uv run --frozen python -m doit -s prechips` (every enrolled traveler, from the
   restored feature bundles) and `uv run --frozen python -m doit -s release -- vNN`
   there. The NC programs arrive with the restored `out/`: the run's `build`
-  posts them on the submitter, which therefore needs FreeCAD 1.1+. This avoids
+  posts them on the submitter, which therefore needs FreeCAD 26.3+. This avoids
   postpublish changes being discarded with the snapshot and prevents local COM
   redispatch. See
   [`DEVELOPING.md`](DEVELOPING.md#farm-releases).

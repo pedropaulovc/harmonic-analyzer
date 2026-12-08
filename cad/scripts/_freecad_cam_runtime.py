@@ -3,8 +3,8 @@
 ``cam_nc.py`` launches ``freecadcmd _freecad_cam_runtime.py`` with the path of
 a JSON job spec in ``$HARMONIC_CAM_SPEC`` (``_cam_programs.SPEC_ENV``): the
 recipe's path, its context, its programs, the output directory and the result
-marker. This file loads the recipe, calls its ``build(ctx, rt)`` with these
-helpers as ``rt``, posts one file per program and prints one marker line of
+file. This file loads the recipe, calls its ``build(ctx, rt)`` with these
+helpers as ``rt``, posts one file per program and writes the result file's
 JSON: the files and FreeCAD version, or the traceback. Every length crossing
 these helpers is in millimetres, every feed in mm/min; every program is
 posted in inches (``G20``, in/min), the units the shop's controller runs in.
@@ -31,15 +31,34 @@ programming the oblique base bar (2026-11-16):
   depth level, retracting to the clearance height between passes;
   ``Direction`` "CCW" runs anticlockwise round the model, i.e. conventional
   outside the part with a clockwise spindle.
-- the ``grbl`` post expands G81/G82/G83 into G0/G1 (GRBL has no canned
-  cycles) but leaves G73 chip-breaking and G85 (feed out) as blocks GRBL
-  rejects, so pecks are full-retract G83 and a bore fed out is a Custom
-  operation (:func:`bore`).
+- the ``grbl`` post leaves G85 (feed out) as a block GRBL rejects, so a bore
+  fed out is a Custom operation (:func:`bore`); pecks are full-retract G83.
+
+FreeCAD 26.3 (moved to 2026-12-07; the NC it posts matched 1.1.4's on every
+enrolled part, but for the differences below):
+
+- the ``grbl`` post is a class (``Grbl``) its factory executes outside
+  ``sys.modules``: :func:`_post_file` finds its file. It writes G81/G82/G83
+  as canned cycles unless given ``--translate_drill``, and comments its own
+  tool change ``(M6 T1)``.
+- MillFace's ``ZigZagAngle`` is ``Angle``; its zigzag is entered at the end
+  nearer ``StartPoint`` (unset, the bottom line; 1.1.4 cut the top line first).
+- Drilling has no ``RetractHeight``: its R plane is ``PeckRetract`` when
+  pecking, else ``SafeHeight``. ``chipBreakEnabled`` is ``ChipBreakEnabled``.
+- a chamfer bit's ``Diameter`` is derived from its tip, edge angle and edge
+  height, and an assigned one is ignored: :func:`tool_controller` sets the
+  edge height.
+- an op's repeated ``G0`` to the clearance height at its end is posted once,
+  arcs carry no ``K0.0000`` word, and a closed profile's ``StartPoint`` picks
+  the nearest vertex of a path whose arcs are merged differently.
+- the CAM console logs ("SetupSheet has no support for ...") arrive in the
+  middle of Python's printed lines: the result travels in a file.
 """
 
 import importlib.util
 import inspect
 import json
+import math
 import os
 import sys
 import traceback
@@ -68,8 +87,10 @@ SPEC_ENV = "HARMONIC_CAM_SPEC"  # _cam_programs.SPEC_ENV
 POST = "grbl"
 # No header: its output timestamp would make every post of the same toolpath
 # differ. --inches writes G20 and every length and feed in inches, to 4
-# places (it overrides --precision).
-POST_ARGS = "--no-header --no-show-editor --inches"
+# places (it overrides --precision). --translate_drill expands G81/G82/G83
+# into G0/G1 (the controller runs no canned cycles); FreeCAD 26.3's grbl post
+# leaves them as cycles without it.
+POST_ARGS = "--no-header --no-show-editor --inches --translate_drill"
 _TOL = 1e-3
 # Commands that move the tool at feed: a toolpath without one cut nothing.
 _MOTION = {"G1", "G01", "G2", "G02", "G3", "G03", "G81", "G82", "G83"}
@@ -160,7 +181,17 @@ def tool_controller(doc, label, number, shape, diameter, rpm, feed, plunge, flut
     at ``rpm``, cutting at ``feed`` and plunging at ``plunge`` (mm/min)."""
     tool = ToolBit.from_shape_id(f"{shape}.fcstd").attach_to_doc(doc=doc)
     tool.Label = label
-    tool.Diameter = f"{diameter} mm"
+    if shape == "chamfer":
+        # FreeCAD 26.3 derives a chamfer bit's Diameter (tip diameter plus
+        # twice the cutting edge's height times the tangent of half its
+        # angle) and ignores one assigned: the edge height makes it ``diameter``.
+        tip = tool.TipDiameter.Value
+        if diameter <= tip:
+            raise RuntimeError(f"{label}: chamfer bit Ø{diameter} is not above its {tip} mm tip")
+        half = math.radians(tool.CuttingEdgeAngle.Value / 2)
+        tool.CuttingEdgeHeight = f"{(diameter - tip) / (2 * math.tan(half))} mm"
+    else:
+        tool.Diameter = f"{diameter} mm"
     if flutes is not None:
         tool.Flutes = flutes
     if tip_angle is not None:
@@ -299,7 +330,14 @@ def face(target_job, tc, label, base, start, final, stepover, safe=None):
     op.BoundaryShape = "Boundbox"
     op.ClearEdges = False
     op.ClearingPattern = "ZigZag"
-    op.ZigZagAngle = 0.0
+    op.Angle = 0.0
+    # The zigzag is one path; FreeCAD 26.3 enters it at the end nearer the
+    # start point (unset, the bottom line). A point a face length above the
+    # face's middle is always nearer the top line's end: the top line is cut
+    # first, as the layouts assume.
+    bounds = base[0].Shape.getElement(base[1][0]).BoundBox
+    op.UseStartPoint = True
+    op.StartPoint = FreeCAD.Vector(bounds.Center.x, bounds.YMax + bounds.XLength, start)
     # StepOver is a whole percentage of the cutter diameter: round down, but
     # not below a whole percentage the float quotient only just misses.
     op.StepOver = int(100 * stepover / float(tc.Tool.Diameter) + 1e-6)
@@ -310,17 +348,20 @@ def face(target_job, tc, label, base, start, final, stepover, safe=None):
 def drill(target_job, tc, label, base, top, final, retract, peck=None):
     """Drill every hole face in ``base`` from the stock top ``top`` to ``final``
     (the tool's tip, no tip allowance added), from the R plane ``retract``;
-    ``peck`` gives full-retract pecks of that depth."""
+    ``peck`` gives full-retract pecks of that depth. FreeCAD's R plane is
+    ``PeckRetract`` when pecking and ``SafeHeight`` otherwise."""
     op = _operation(PathDrilling, target_job, tc, label)
     op.Base = [base]
     op.ExtraOffset = "None"
     op.KeepToolDown = False
     op.DwellEnabled = False
-    op.chipBreakEnabled = False
+    op.ChipBreakEnabled = False
     op.PeckEnabled = peck is not None
     if peck is not None:
-        _set(op, PeckDepth=peck)
-    _set(op, StartDepth=top, FinalDepth=final, RetractHeight=retract)
+        _set(op, PeckDepth=peck, PeckRetract=retract)
+    else:
+        _set(op, SafeHeight=retract)
+    _set(op, StartDepth=top, FinalDepth=final)
     return op
 
 
@@ -393,6 +434,18 @@ def _index(lines, marker, name, start=False):
     return found[0]
 
 
+def _post_file(processor):
+    """The file of the post the factory loaded. A script post (FreeCAD 1.1's
+    grbl) is wrapped with its ``script_path``; a class post (26.x's ``Grbl``)
+    is a class its module defines, which the factory executes outside
+    ``sys.modules`` (``inspect.getfile`` then calls the class built-in), so
+    its file is that of the code of a method the class itself defines."""
+    script = getattr(processor, "script_path", None)
+    if script:
+        return script
+    return next(member.__code__.co_filename for member in vars(type(processor)).values() if inspect.isfunction(member))
+
+
 def post(sections, path, name, comment, load_first=False):
     """Post ``sections`` to ``path`` as one program with a header naming it and
     its tools; returns the path and the file of the post the factory loaded
@@ -417,7 +470,9 @@ def post(sections, path, name, comment, load_first=False):
     With ``load_first`` the program loads its first tool the same way, right
     after the preamble's ``G54`` and before any move, so it never runs on the
     tool length a previous program left; without it the first tool is the
-    one already in the spindle and touched off."""
+    one already in the spindle and touched off. Only a program that loads its
+    first tool may open with a manual section (a check on that tool's
+    length): the first posted Job still supplies the preamble and the speed."""
     tools, bodies, preamble, postamble, sources = [], [], None, None, set()
     for index, section in enumerate(sections):
         if isinstance(section, dict):
@@ -430,7 +485,7 @@ def post(sections, path, name, comment, load_first=False):
             raise RuntimeError(f"{name}: section {index + 1} ({job.Label}) has {len(controllers)} tool controllers; a section is one tool")
         tc = controllers[0]
         processor = PostProcessorFactory.get_post_processor(job, POST)
-        sources.add(getattr(processor, "script_path", None) or inspect.getfile(type(processor)))
+        sources.add(_post_file(processor))
         exported = processor.export()
         if len(exported) != 1:
             raise RuntimeError(f"{name}: post returned {len(exported)} sections")
@@ -455,11 +510,14 @@ def post(sections, path, name, comment, load_first=False):
         preamble, postamble = ["(Begin preamble)", "G17 G90", "G20", "G54"], []
     elif len(sources) != 1:
         raise RuntimeError(f"{name}: sections posted by several post files: {sorted(sources)}")
-    elif isinstance(sections[0], dict):
+    elif isinstance(sections[0], dict) and not load_first:
         raise RuntimeError(f"{name}: the first section must be a posted Job (it sets the program's first tool and speed)")
+    # One header line per tool in first-use order, with its diameter from a
+    # posted section when it has one (a manual section carries none).
     listed = {}
     for number, label, _rpm, dia, _setting in tools:
-        listed.setdefault(number, f"(T{number} D={dia / _gcode.MM_PER_INCH:.4f} {label})" if dia else f"(T{number} {label})")
+        if dia or number not in listed:
+            listed[number] = f"(T{number} D={dia / _gcode.MM_PER_INCH:.4f} {label})" if dia else f"(T{number} {label})"
     out = [f"({name})", f"({comment})", *listed.values()]
     out += preamble
     previous = None
@@ -530,7 +588,8 @@ def main():
         result = {"freecad_version": ".".join(FreeCAD.Version()[:3]), "post": sources[0], "files": [p for p, _s in posted]}
     except Exception:  # noqa: BLE001 -- the traceback is the host's error report
         result = {"error": traceback.format_exc()}
-    print(spec["marker"] + json.dumps(result), flush=True)
+    with open(spec["result"], "w", encoding="utf-8") as handle:
+        json.dump(result, handle)
 
 
 main()

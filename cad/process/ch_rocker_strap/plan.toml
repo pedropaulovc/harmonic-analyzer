@@ -93,14 +93,13 @@ face_finish_stock_mm = 0.127
 # cut is the thickest blank's first face, the finish takes the finish stock.
 face_rough_doc_mm = 0.2413
 face_finish_doc_mm = 0.127
-# Face stepover of the 1/2 in end mill, the measured face setting
-# (settings.em-half-carbide-1018-3439-face, dechatter session of 2026-11-23,
-# #3439: stable to 6.4 mm wide at up to 1.27 mm deep, 2420-2490 rpm in the
-# cut; cad/config/shop-equipment/measured-cuts.toml): seven passes over the
-# 1-1/2 in width plus the recipe's overhang, a width cam.py posts exactly
-# (44 % of the cutter; six passes would need 6.43 mm, over the limit). Every
-# measured pass was conventional and the faces zigzag (owner ruling
-# 2026-11-16, kept 2026-11-22), so every other pass climbs, not measured.
+# Face stepover of the 1/2 in end mill (Haas 03-0060, chart setting
+# settings.endmill-ferrous-1-2-var-4fl-1018-cf-haas, not measured; the
+# dechatter session #4074 replaces it): seven passes over the 1-1/2 in width
+# plus the recipe's overhang, a width cam.py posts exactly (44 % of the
+# cutter; six passes would need 6.43 mm, over the Haas chart's side-milling
+# ae of 0.5 × D, 6.35 mm). The faces zigzag (owner ruling 2026-11-16, kept
+# 2026-11-22), so every other pass climbs.
 face_stepover_mm = 5.588
 # The strap in the blank, setup frame: X from the end stop, Y from the fence
 # into the blank (machine −Y), top arc toward the fence, bottom arc toward
@@ -145,6 +144,13 @@ plate_length_mm = 330.2
 plate_width_mm = 76.2
 plate_top_height_mm = 10.5664
 fence_width_mm = 12.7
+# The plate's overhangs past the jaws stand on a jack screw on a 1-2-3 block
+# under its left end and a machinist's jack on the table under its right
+# (Setup 2's holding), their pads within jack_from_plate_end_max_mm (.50 in)
+# of the plate's ends: milling_deflection props the overhangs at
+# plate_start_x_mm + .50 in and plate_start_x_mm + plate_length_mm - .50 in.
+jack_screw_x_mm = 0.0
+jack_x_mm = 304.8
 # Fence top, end-stop top and clamp noses above the plate top: all under the
 # finished thickness, so the face cutter clears them. Fence and end stop: the
 # drawing's .074 +.005, .079. Clamp: the Pitbull 26000's minimum clamped
@@ -266,6 +272,27 @@ outline_cutter_dia_mm = 3.175
 outline_finish_stock_mm = 0.2
 outline_skin_mm = 0.25
 outline_breakthrough_mm = 0.165
+# Tool-length check (owner ruling 2026-12-07, Pedro: "Tool-length check"):
+# the through cut stops 0.115 mm above the plate top, so ch-rocker-strap-04-outline
+# first stops the 1/8 in end mill, spindle off, the gap over bare plate: the go
+# leaf slides under, the no-go does not, so the tool-setter length is right
+# within .001 either way. The plate is taped out to its front edge (Setup 5
+# Op 40), so that op cuts the tape away in front of the clamp pockets' back
+# walls between pockets 1 and 2 (sub-plate MHA-CH-13-TL-01: pockets .56 long
+# on clamp stations 1.000 and 4.250, back walls 1.877 from the fence, ±.002),
+# well inside the plate's milled edges. The point: X 2.000, in that window
+# and .63 in clear of the vise jaws' left side (X 2.876: the jaws grip the
+# plate's front face, so the feeler goes in left of them); Y 2.165 from the
+# fence, .29 in front of the tape's cut edge and .34 behind the plate's
+# front edge, where a 1/2 in feeler blade goes in.
+tape_plate_past_blank_mm = 6.35
+clamp_pocket_length_mm = 14.224
+clamp_pocket_back_wall_y_mm = -47.6758
+length_check_x_mm = 50.8
+length_check_y_mm = -54.991
+length_check_gap_mm = 0.127
+length_check_go_mm = 0.1016
+length_check_no_go_mm = 0.1524
 # Depth levels (R3, owner 2026-11-23: "no need to bring to me ; make coarser
 # as you see fit"). Two limits: the bond's accepted 0.6 MPa, a cap (prechips
 # refuses a cut whose lift asks more), and, the 1/8 in end mill slotting 1018
@@ -323,20 +350,32 @@ vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 parallel_height_mm = 25.4        # 1 in parallels (shop-equipment fixtures.parallels-lms-6745).
 plate_overhang_mm = 85.76        # (plate length − jaw width)/2, plate centred in the jaws.
+# Owner ruling 2026-12-07 (Pedro): "jacks under the plate ends". The plate
+# overhangs each jaw side by plate_overhang_mm and the blank's ends stand
+# about 73 mm past the jaws, where the face cuts and the outline plunges push
+# down on it; a jack under each plate end carries that overhang. The
+# plate's underside stands the vise bed plus the parallels above the table,
+# 73.3044 + 25.4: the one 3-4 in machinist's jack (shop-equipment
+# fixtures.machinists-jack-hhip-3900-0070) reaches it under one end, and a
+# 2-1/4 to 3-3/8 in jack screw (fixtures.jack-screw-set-hhip-3900-0266) on a
+# 1-2-3 block laid flat (1 in) under the other.
+plate_underside_height_mm = 98.7044
+# Each jack's pad stands at most this far in from its plate end (.50 in).
+jack_from_plate_end_max_mm = 12.7
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm (as the base-bar plan).
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
 # ANSI B94.2 13/32 in class chucking reamer: 7 in overall, bounded by its
 # whole length below the chuck.
 reamer_oal_mm = 177.8
-# 1/2 in carbide end mill, 3 in overall (shop-equipment
-# tools.endmill-carbide-3fl-1-2): set 1.12 in (28.45 mm) out of the collet
-# (owner, Pedro, 2026-11-24: "28.45"), the longer end of the stick-out the
-# measured face setting allows (cad/config/shop-equipment/
-# measured-cuts.toml: 27.94 to 28.45 mm). The collet's lower end then stands
-# about 31 mm over
-# the plate top while the faces are cut: the jaws' top is 9 mm over it, the
-# fence, end stop and clamp noses at most 2 mm.
-half_mill_projection_mm = 28.45
+# 1/2 in end mill, Haas 03-0060, 3 in overall, 1-1/4 in of flute
+# (shop-equipment tools.endmill-ferrous-1-2-var-4fl; owner, Pedro,
+# 2026-12-07: "update rocker strap to use haas 03-0060 end mill instead"):
+# set 1.375 in (34.93 mm) out of the collet, its flute length + 10 % (owner
+# rule 2026-11-25, #4073), so no flute is inside the collet. The collet's
+# lower end then stands about 38 mm over the plate top while the faces are
+# cut: the jaws' top is 9 mm over it, the fence, end stop and clamp noses at
+# most 2 mm.
+half_mill_projection_mm = 34.93
 # 1/8 in end mill, 1-1/2 in overall, 1/2 in of flute: between this much out
 # of the collet and its flute length (4 diameters).
 eighth_mill_projection_min_mm = 12.0
@@ -344,8 +383,8 @@ eighth_mill_projection_max_mm = 12.7
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill"
-ref = "endmill-carbide-3fl-1-2"
+name = "1/2 in carbide end mill, Haas 03-0060"
+ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -426,6 +465,18 @@ ref = "hex-bit-3-32"
 id = "junior-hacksaw"
 name = "Junior hacksaw"
 ref = "junior-hacksaw"
+[[tools]]
+id = "jack"
+name = "Machinist's jack, 3-4 in"
+ref = "machinists-jack-hhip-3900-0070"
+[[tools]]
+id = "jack-screw"
+name = "Jack screw, 2-1/4 to 3-3/8 in"
+ref = "jack-screw-set-hhip-3900-0266"
+[[tools]]
+id = "blocks-123"
+name = "1-2-3 block"
+ref = "blocks-123"
 
 [[setups]]
 machine_kind = "other"
@@ -451,18 +502,18 @@ feed = "saw arm lowered by hand"
 [[setups]]
 machine_kind = "other"
 title = "Rough both faces on the sub-plate"
-uses = ["feelers", "dti", "fixture", "pin-gauges", "probe", "torque-driver", "hex-bit", "junior-hacksaw", "stone"]
+uses = ["feelers", "dti", "fixture", "jack", "jack-screw", "blocks-123", "pin-gauges", "probe", "torque-driver", "hex-bit", "junior-hacksaw", "stone"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, the fence indicated within {{process.fence_sweep_max_in:.3dot}} along X and the plate top indicated within {{process.plate_top_sweep_max_in:.3dot}} over the 12 in under the blank; it stays there for every blank. Blank flat on the plate, one long edge against the fence, its left end against the end stop, pushed by the Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} from the end stop, each tightened to {{process.clamp_torque_in_lb:g}} in-lb. Clamp noses, fence and end-stop tops at most {{process.fence_height_mm:in.3dot}} above the plate, below the cut."
-datum = "Program ch-rocker-strap-01-rough-faces (`cam:ch_rocker_strap`). One `G54` while the plate stays put: Z0 = the plate top, Y0 = the fence face (blank at −Y), X0 = the end stop's face, set in Op 30. After the plate moves, in this setup or any later one on the plate: set all three again as Op 30 does, no blank on the plate (take a clamped blank off; a bonded one: Setup 5's Datum). Every file (ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline) starts with an `M6`, so none runs on the length the last file left, even re-run or restarted."
+holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, the fence indicated within {{process.fence_sweep_max_in:.3dot}} along X and the plate top indicated within {{process.plate_top_sweep_max_in:.3dot}} over the 12 in under the blank; a jack under each plate end, run up to touch; it all stays there for every blank. Blank flat on the plate, one long edge against the fence, its left end against the end stop, pushed by the Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} from the end stop, each tightened to {{process.clamp_torque_in_lb:g}} in-lb. Clamp noses, fence and end-stop tops at most {{process.fence_height_mm:in.3dot}} above the plate, below the cut."
+datum = "Program ch-rocker-strap-01-rough-faces (`cam:ch_rocker_strap`). One `G54` while the plate stays put: Z0 = the plate top, Y0 = the fence face (blank at −Y), X0 = the end stop's face, set in Op 30. After the plate moves, in this setup or any later one on the plate: back the jacks off, indicate it, set all three zeros as Op 30 does and the jacks again, no blank on the plate (take a clamped blank off; a bonded one: Setup 5's Datum). Every file (ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline) starts with an `M6`, so none runs on the length the last file left, even re-run or restarted."
 diagram = { file = "diagrams/rough.svg", alt = "Plan of the sub-plate: fence along the back, blank against it and against the end stop at its left end, edge clamps at the front at X {{cad.clamp_stations_in}}; the 1/2 in end mill faces the full blank, one face, then the other after the flip." }
 envelope = { x_span_mm = ["{{cad.blank_length_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.blank_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.thickness_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 # The vise grips the sub-plate, not the blank: every size here is the plate's.
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_top_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 # Section at the finished thickness, the thinnest the blank gets.
-beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", clamps_mm = "{{cad.clamp_x_mm}}", section_mm = { y = "{{cad.blank_width_mm}}", z = "{{cad.thickness_mm}}" } }
+beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", vise_left = "start", plate_material = "aluminum_6061", supports = [{ kind = "jack_screw", station_mm = "{{process.jack_screw_x_mm}}", rests_on = "block" }, { kind = "jack", station_mm = "{{process.jack_x_mm}}", rests_on = "table" }], clamps_mm = "{{cad.clamp_x_mm}}", section_mm = { y = "{{cad.blank_width_mm}}", z = "{{cad.thickness_mm}}" } }
 
 # The plate top's tilt along X is a thickness wedge: face 1 is cut parallel
 # to the table, then lies on the tilted top for face 2, so the strap ends up
@@ -489,7 +540,19 @@ steps = [
 # over the plate, so the 3D probe's 1/8 in ball cannot get below their tops
 # without riding on the plate.
 [[setups.operations]]
-instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out; console `M6 T1` (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out; console `M6 T1` (the 1/2 in end mill, Haas 03-0060, {{process.half_mill_projection_mm:in.3dot}} in out of the collet)."
+
+# The jacks go in after the plate is indicated and zeroed, and lift nothing:
+# the indicator over each pad shows it touching, so Z0 stands (owner ruling
+# 2026-12-07, [parameters] jack_*). After Op 30 so its number, cited by the
+# fixture's necessity register, stays.
+[[setups.operations]]
+steps = [
+  { kind = "action", text = "Once per vise setup: the 3-4 in jack on the table under the plate's right end; the jack screw on a 1-2-3 block laid flat under its left end. Pads within {{process.jack_from_plate_end_max_mm:in.2dot}} of the ends ({{process.plate_underside_height_mm:in.3dot}} up)." },
+  { kind = "action", text = "Indicator zeroed on the plate top over each pad: run the jack up till the needle moves, back to zero, lock it." },
+  { kind = "check", text = "Locked: the needle reads zero within .0005." },
+  { kind = "stop", text = "Off: unlock, set the jack again. Off with both jacks down: the plate moved; Op 20 again." },
+]
 
 # Owner ruling 2026-11-23: "Pick one washer from the pack of 100 by
 # measurement and keep it with the fixture ... The traveler says to mike it
@@ -544,8 +607,8 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-01-rough-faces (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): face 1 at Z {{cad.rough_face_1_z_in:.4dot}}. At its `M0` (spindle off, cutter retracted): unclamp, turn the blank over end for end (face 2 up, the same long edge on the fence, the other end on the end stop), reclamp, Cycle Start: face 2 at Z {{cad.rough_face_2_z_in:.4dot}}."
-settings = "em-half-carbide-1018-3439-face"
+instruction = "Run ch-rocker-strap-01-rough-faces (`M6 T1`, the 1/2 in end mill; set 2800): face 1 at Z {{cad.rough_face_1_z_in:.4dot}}. At its `M0` (spindle off, cutter retracted): unclamp, turn the blank over end for end (face 2 up, the same long edge on the fence, the other end on the end stop), reclamp, Cycle Start: face 2 at Z {{cad.rough_face_2_z_in:.4dot}}."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "face rough", kind = "end", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_rough_doc_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [0, "{{cad.blank_length_mm}}"] },
 ]
@@ -562,15 +625,15 @@ datum = "Program ch-rocker-strap-02-finish-face-1. `G54` unchanged: Z0 plate top
 diagram = { file = "diagrams/finish.svg", alt = "Plan of the sub-plate: the reseated blank against the fence and the end stop under the edge clamps; the 1/2 in end mill takes the finish pass over the full face." }
 envelope = { x_span_mm = ["{{cad.blank_length_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.blank_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.thickness_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_top_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
-beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", clamps_mm = "{{cad.clamp_x_mm}}", section_mm = { y = "{{cad.blank_width_mm}}", z = "{{cad.thickness_mm}}" } }
+beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", vise_left = "start", plate_material = "aluminum_6061", supports = [{ kind = "jack_screw", station_mm = "{{process.jack_screw_x_mm}}", rests_on = "block" }, { kind = "jack", station_mm = "{{process.jack_x_mm}}", rests_on = "table" }], clamps_mm = "{{cad.clamp_x_mm}}", section_mm = { y = "{{cad.blank_width_mm}}", z = "{{cad.thickness_mm}}" } }
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-02-finish-face-1 (`M6 T1` at its start, the 1/2 in end mill; 2450, display near 2485): the face at Z {{cad.finish_face_1_z_in:.4dot}}."
-settings = "em-half-carbide-1018-3439-face"
+instruction = "Run ch-rocker-strap-02-finish-face-1 (`M6 T1` at its start, the 1/2 in end mill; 2800): the face at Z {{cad.finish_face_1_z_in:.4dot}}."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "face finish", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_finish_doc_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [0, "{{cad.blank_length_mm}}"] },
 ]
@@ -592,15 +655,15 @@ diagram = { file = "diagrams/hub.svg", alt = "Plan of the sub-plate: blank again
 # reamer in the drill chuck; shortest: the 1/2 in end mill in its collet.
 envelope = { x_span_mm = ["{{cad.blank_length_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.blank_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{process.ream_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_top_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
-beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", clamps_mm = "{{cad.clamp_x_mm}}", section_mm = { y = "{{cad.blank_width_mm}}", z = "{{cad.thickness_mm}}" } }
+beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", vise_left = "start", plate_material = "aluminum_6061", supports = [{ kind = "jack_screw", station_mm = "{{process.jack_screw_x_mm}}", rests_on = "block" }, { kind = "jack", station_mm = "{{process.jack_x_mm}}", rests_on = "table" }], clamps_mm = "{{cad.clamp_x_mm}}", section_mm = { y = "{{cad.blank_width_mm}}", z = "{{cad.thickness_mm}}" } }
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-03-finish-face-2-hub (`M6 T1` at its start, the 1/2 in end mill; 2450, display near 2485): the face at Z {{cad.thickness_in:.4dot}}. It stops at its `M6 T3`, before the centre drill goes in."
-settings = "em-half-carbide-1018-3439-face"
+instruction = "Run ch-rocker-strap-03-finish-face-2-hub (`M6 T1` at its start, the 1/2 in end mill; 2800): the face at Z {{cad.thickness_in:.4dot}}. It stops at its `M6 T3`, before the centre drill goes in."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "face finish", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_finish_doc_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [0, "{{cad.blank_length_mm}}"] },
 ]
@@ -683,7 +746,7 @@ milling_cuts = [
   { name = "hub ream", kind = "drill", phase = "finish", cutter_dia_mm = "{{process.hub_reamer_dia_mm}}", flutes = 2, rpm = 400, feed_mm_min = "{{process.hub_ream_feed_per_min_mm}}", stations_mm = "{{process.hub_x_mm}}" },
 ]
 
-# ch-rocker-strap-04-outline: the outline, one tool, no stop inside the file. The blank is bonded
+# ch-rocker-strap-04-outline: the outline, one tool, one stop inside the file (the tool-length check). The blank is bonded
 # to the plate and screwed down at the hub; the setup's beam is the whole
 # blank on its tape stack, which the plunge and the fence sliver cut into.
 [[setups]]
@@ -698,13 +761,13 @@ holding = "Blank bonded to the plate under its whole face: blue painter's tape o
 # X .92-11.08 (ch_rocker_strap_tl_sub_plate_spec), so all the face Y0 is
 # set on lies behind the blank, and the bonded blank covers the hub
 # counterbore (Codjiflo #3876 r1): no zero is probed through the blank.
-datum = "Program ch-rocker-strap-04-outline. `G54` unchanged: Y0 fence, X0 end stop; Z0 the plate top; the file works {{process.tape_stack_mm:in.3dot}} above it for the tape stack (blue tape, CA glue, blue tape). The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-03-finish-face-2-hub drilled it, and set the blank square. The plate moved under the bonded blank: X0 and Y0 cannot be set with it on (it covers the fence's and the end stop's faces). Peel the blank off, set all three zeros again on the bare plate as Setup 2 does, then re-tape and re-bond it from the degrease."
+datum = "Program ch-rocker-strap-04-outline. `G54` unchanged: Y0 fence, X0 end stop; Z0 the plate top; the file works {{process.tape_stack_mm:in.3dot}} above it for the tape stack (blue tape, CA glue, blue tape). The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-03-finish-face-2-hub drilled it, and set the blank square. The jacks stay under the plate ends as Setup 2 set them. The plate moved under the bonded blank: X0 and Y0 cannot be set with it on (it covers the fence's and the end stop's faces). Peel the blank off, back the jacks off, indicate the plate, set all three zeros and then the jacks again on the bare plate as Setup 2 does, then re-tape and re-bond it from the degrease."
 diagram = { file = "diagrams/outline.svg", alt = "Plan of the sub-plate: blank bonded to the plate (blue tape, CA glue, blue tape) against the fence, no edge clamps; screw and washer at the hub hole; the fence notched under both tips of the strap; the 1/8 in end mill's slot runs round the whole outline, top arc toward the fence." }
 # Top: the strap on the thickest stack; deepest: the through cut stops in
 # the stack, above the plate top.
 envelope = { x_span_mm = ["{{cad.blank_length_mm}}", "{{process.outline_cutter_dia_mm}}"], y_span_mm = ["{{cad.blank_width_mm}}", "{{process.fence_notch_depth_mm}}", "{{process.outline_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{process.tape_stack_max_mm}}", "{{cad.thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_top_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
-beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "blank", kind = "part", area_mm2 = "{{cad.blank_bond_area_mm2}}", width_mm = "{{cad.blank_width_mm}}" }] } }
+beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", vise_left = "start", plate_material = "aluminum_6061", supports = [{ kind = "jack_screw", station_mm = "{{process.jack_screw_x_mm}}", rests_on = "block" }, { kind = "jack", station_mm = "{{process.jack_x_mm}}", rests_on = "table" }], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "blank", kind = "part", area_mm2 = "{{cad.blank_bond_area_mm2}}", width_mm = "{{cad.blank_width_mm}}" }] } }
 
 # The drill and reamer leave their exit burr on face 1, which seats on the
 # tape next: it comes off here, the edges kept sharp.
@@ -743,8 +806,8 @@ steps = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Tape the plate with ScotchBlue 2090 (1.41 in wide), two strips along X from the end stop to 1/4 past the blank's right end: the first with its edge on the fence face, the second butted to it. Edges touching, never overlapped, no gap over 1/32. The seam is {{process.tape_seam_plate_mm:in.2dot}} from the fence." },
-  { kind = "action", text = "Cut the plate's tape away with a knife over the counterbore, round its edge, and along the plate's front edge." },
+  { kind = "action", text = "Tape the plate with ScotchBlue 2090 (1.41 in wide), two strips along X from the end stop to {{process.tape_plate_past_blank_mm:in.2dot}} past the blank's right end: the first with its edge on the fence face, the second butted to it. Edges touching, never overlapped, no gap over 1/32. The seam is {{process.tape_seam_plate_mm:in.2dot}} from the fence." },
+  { kind = "action", text = "Cut the plate's tape away with a knife over the counterbore, round its edge, along the plate's front edge, and between the first two clamp pockets from the end stop, from their back walls (farthest from the fence) to the front edge: the length check's bare spot." },
 ]
 
 [[setups.operations]]
@@ -808,7 +871,12 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-04-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out of the collet; set 2800). One run, no stop: the next four ops are its stages. Each depth level starts with a straight plunge. First blank: watch the first level pass outside the washer."
+steps = [
+  { kind = "action", text = "Run ch-rocker-strap-04-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800). First stop (`M0`), spindle off: the cutter {{process.length_check_gap_mm:in.3dot}} over that bare spot, left of the jaws." },
+  { kind = "check", text = "The {{process.length_check_go_mm:in.3dot}} feeler slides under the cutter; the {{process.length_check_no_go_mm:in.3dot}} does not." },
+  { kind = "stop", text = "Either fails: abort, clean the tool setter, run the file again." },
+  { kind = "action", text = "Both pass: Cycle Start. No other stop: the next four ops are its stages." },
+]
 rpm = 2800
 feed = "{{process.outline_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 fluid = "mill"
@@ -837,10 +905,10 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, no stop. Outline rough: a slot {{process.outline_finish_stock_mm:in.3dot}} outside the strap's edge, full perimeter, levels ≤ {{process.outline_rough_step_mm:in.3dot}}, down to a skin {{process.outline_skin_mm:in.3dot}} thick."
+instruction = "Same file, no stop. Outline rough: a slot {{process.outline_finish_stock_mm:in.3dot}} outside the strap's edge, full perimeter, levels ≤ {{process.outline_rough_step_mm:in.3dot}}, down to a skin {{process.outline_skin_mm:in.3dot}} thick. First blank: watch the first level pass outside the washer."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 fluid = "mill"
-beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste", kind = "waste", area_mm2 = "{{cad.front_waste_area_mm2}}" }] } }
+beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", vise_left = "start", plate_material = "aluminum_6061", supports = [{ kind = "jack_screw", station_mm = "{{process.jack_screw_x_mm}}", rests_on = "block" }, { kind = "jack", station_mm = "{{process.jack_x_mm}}", rests_on = "table" }], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste", kind = "waste", area_mm2 = "{{cad.front_waste_area_mm2}}" }] } }
 milling_cuts = [
   { name = "outline rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_rough_step_mm}}", radial_woc_mm = "{{process.outline_cutter_dia_mm}}", traverse_mm = "{{cad.outline_x_mm}}" },
 ]
@@ -853,7 +921,7 @@ sizing = "other"
 instruction = "Same file, no stop. Outline finish: the edge itself, {{process.outline_finish_stock_mm:in.3dot}} radial, one level down to the skin."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 fluid = "mill"
-beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste", kind = "waste", area_mm2 = "{{cad.front_waste_area_mm2}}" }] } }
+beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", vise_left = "start", plate_material = "aluminum_6061", supports = [{ kind = "jack_screw", station_mm = "{{process.jack_screw_x_mm}}", rests_on = "block" }, { kind = "jack", station_mm = "{{process.jack_x_mm}}", rests_on = "table" }], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste", kind = "waste", area_mm2 = "{{cad.front_waste_area_mm2}}" }] } }
 milling_cuts = [
   { name = "outline finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", axial_doc_mm = "{{cad.outline_wall_depth_mm}}", radial_woc_mm = "{{process.outline_finish_stock_mm}}", traverse_mm = "{{cad.part_x_mm}}" },
 ]
@@ -866,7 +934,7 @@ sizing = "other"
 instruction = "Same file, no stop. Outline through: the skin, at the finished size, one level {{cad.outline_through_depth_mm:in.3dot}} deep, to {{process.outline_breakthrough_mm:in.3dot}} below the strap's nominal underside, into the tape stack; the cutter does not reach the plate."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 fluid = "mill"
-beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste", kind = "waste", area_mm2 = "{{cad.front_waste_area_mm2}}" }] } }
+beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", vise_left = "start", plate_material = "aluminum_6061", supports = [{ kind = "jack_screw", station_mm = "{{process.jack_screw_x_mm}}", rests_on = "block" }, { kind = "jack", station_mm = "{{process.jack_x_mm}}", rests_on = "table" }], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste", kind = "waste", area_mm2 = "{{cad.front_waste_area_mm2}}" }] } }
 milling_cuts = [
   { name = "outline through", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_through_step_mm}}", radial_woc_mm = "{{process.outline_cutter_dia_mm}}", traverse_mm = "{{cad.part_x_mm}}" },
 ]

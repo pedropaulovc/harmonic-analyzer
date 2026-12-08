@@ -26,7 +26,7 @@ Task groups (the prefix says whether SolidWorks is required):
   check:machinist_review:<stem> cached blind reviews + judge (NO SolidWorks)
   prechips:<stem>    pro + hobby HTML travelers + hobby PDF, latest PyPI prechips (in build + release, not build_bare; NO SolidWorks)
   prechips:standing  shop standing instructions HTML + PDF, common to every traveler (with the travelers; NO SolidWorks)
-  cam:<stem>         NC programs posted by headless FreeCAD CAM (freecadcmd) with cycle times (in build + release, not build_bare; NO SolidWorks; FreeCAD 1.1+ on the submitter)
+  cam:<stem>         NC programs posted by headless FreeCAD CAM (freecadcmd) with cycle times (in build + release, not build_bare; NO SolidWorks; FreeCAD 26.3+ on the submitter)
   export             neutral STEP/STL/glTF/scene export (COM)
   release            cut a tagged GitHub release (COM + gh; opt-in)
   build              EVERY part + assembly + EVERY gate -- the one safe entry
@@ -4661,7 +4661,7 @@ def task_cam():
     family), with each program's cycle time. ``build`` and
     ``release`` run every one (release ships the programs under ``nc/<stem>/``);
     ``build_bare`` runs none. Submitter-only, like ``prechips``: no farm worker
-    has FreeCAD, so the submitter needs FreeCAD 1.1+ and the task fails loud
+    has FreeCAD, so the submitter needs FreeCAD 26.3+ and the task fails loud
     without it."""
     import _cam_programs
 

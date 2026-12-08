@@ -490,7 +490,7 @@ recipe posts every part's programs, the shared ones once, into the family's
 `cad/out/nc/<family stem>/` under one manifest binding each part's bundle as
 `features/<part stem>` and `step/<part stem>`); each has a
 `cad/process/<stem>/cam.py` CAM recipe and a `cam:<stem>` task that posts its
-G-code with headless FreeCAD CAM (`cad/scripts/cam_nc.py`, FreeCAD 1.1 or
+G-code with headless FreeCAD CAM (`cad/scripts/cam_nc.py`, FreeCAD 26.3 or
 later). `build` and `release` run every enrolled one and `build_bare` runs
 none (owner ruling 2026-11-17). Like a traveler, the task is SolidWorks-free,
 submitter-only (including under the farm executor: no farm worker has

@@ -62,7 +62,9 @@ MODES = (MODE_REPORT, MODE_GATE)
 # (±0.102 mm). Measured on the column clamp trial (2026-11-25).
 NOISE_MM = 0.075
 SPEC_ENV = "HARMONIC_AS_MACHINED_SPEC"  # _freecad_as_machined.SPEC_ENV
-RESULT_MARKER = "FREECAD_AS_MACHINED_RESULT "
+# The FreeCAD side writes its result (or the traceback) to the spec's
+# ``result`` file, never a console line: FreeCAD 26.3 interleaves its own
+# console output into the middle of lines.
 REPORT_NAME = "as_machined.json"
 PICTURE_NAME = "as_machined.png"
 LOG_NAME = "as_machined.log"
@@ -560,14 +562,16 @@ def build_spec(decl: Declaration, nc_dir: Path, mesh_dir: Path) -> tuple[dict[st
             variants.append({"name": name, "blank": blank, "programs": out})
         parts.append({"id": part.id, "step": part.step, "variants": variants,
                       "profiles": {str(n): [list(p) for p in prof] for n, prof in decl.profiles.items()}})
-    return {"marker": RESULT_MARKER, "noise_mm": NOISE_MM, "move_cap": MOVE_CAP, "mesh_dir": str(mesh_dir), "parts": parts}, kept
+    return {"noise_mm": NOISE_MM, "move_cap": MOVE_CAP, "mesh_dir": str(mesh_dir), "parts": parts}, kept
 
 
 def _run_unit(spec: dict[str, Any], freecadcmd: Path, work: Path, tag: str) -> tuple[dict[str, Any] | None, str, str | None]:
     """One freecadcmd: its result, its console output and what went wrong
     (None when nothing did), so the caller logs the output either way."""
     path = work / f"spec-{tag}.json"
-    path.write_text(json.dumps(spec), encoding="utf-8")
+    result_path = work / f"result-{tag}.json"
+    result_path.unlink(missing_ok=True)
+    path.write_text(json.dumps({**spec, "result": str(result_path.resolve())}), encoding="utf-8")
     try:
         completed = subprocess.run(
             [str(freecadcmd), str(_cam_programs.AS_MACHINED_RUNTIME_PATH)],
@@ -579,10 +583,9 @@ def _run_unit(spec: dict[str, Any], freecadcmd: Path, work: Path, tag: str) -> t
         output = "".join(s if isinstance(s, str) else s.decode("utf-8", "replace") for s in (exc.stdout, exc.stderr) if s)
         return None, output, f"FreeCAD as-machined for {tag} ran past {TIMEOUT_S} s"
     output = completed.stdout + completed.stderr
-    lines = [line for line in output.splitlines() if line.startswith(RESULT_MARKER)]
-    if len(lines) != 1:
-        return None, output, f"FreeCAD printed {len(lines)} as-machined result lines for {tag}: {output[-1500:]!r}"
-    result = json.loads(lines[0].removeprefix(RESULT_MARKER))
+    if not result_path.is_file():
+        return None, output, f"FreeCAD wrote no as-machined result for {tag}: {output[-1500:]!r}"
+    result = json.loads(result_path.read_text(encoding="utf-8"))
     if "error" in result:
         return None, output, f"FreeCAD as-machined failed for {tag}:\n{result['error']}"
     return result, output, None

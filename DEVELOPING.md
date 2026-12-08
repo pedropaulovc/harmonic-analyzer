@@ -423,7 +423,7 @@ and `build_bare` runs none. Each one runs the part's
 file per program, `cycle_times.json` and `manifest.json` to
 `cad/out/nc/<stem>/`; `release` ships them under `nc/<stem>/` and the cut
 fails if any is missing or stale. The tasks run on the submitter (no farm
-worker has FreeCAD), so the submitter needs FreeCAD 1.1 or later:
+worker has FreeCAD), so the submitter needs FreeCAD 26.3 or later:
 `$HARMONIC_FREECAD` names `freecadcmd`, otherwise the newest `FreeCAD
 <version>` install is used, and the task fails when there is none. To post one
 part's programs after its scoped feature bundle exists (from a build, or
@@ -1167,7 +1167,7 @@ Then run `uv run --frozen python -m doit -s gallery`,
 from the restored feature bundles) and
 `uv run --frozen python -m doit -s release -- vNN` there. The NC programs
 arrive with the restored `out/`: the run's `build` posts them on the submitter,
-which therefore needs FreeCAD 1.1+. This keeps the
+which therefore needs FreeCAD 26.3+. This keeps the
 gallery, travelers and publish in the owning worktree without local COM
 redispatch; the cut fails if any traveler PDF or NC program is missing.
 
