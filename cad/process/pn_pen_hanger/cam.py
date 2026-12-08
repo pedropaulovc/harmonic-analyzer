@@ -390,7 +390,10 @@ def context(
     _agree(plan, "blank_length_max_mm", p["blank_length_max_in"] * IN)
     bar_w = p["blank_width_in"] * IN
 
-    support = p["parallel_height_mm"] + p["spoil_plate_thickness_mm"]
+    # The spoil plate sits on its parallels over the taped-hold bond (Op 40).
+    support = (
+        p["parallel_height_mm"] + p["spoil_plate_thickness_mm"] + p["spoil_bond_mm"]
+    )
     _agree(plan, "support_height_mm", support)
     nominal = p["vise_jaw_height_mm"] - support
     _agree(plan, "jaw_top_mm", nominal)
