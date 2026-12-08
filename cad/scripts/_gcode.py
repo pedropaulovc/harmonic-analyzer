@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from pathlib import Path
 from typing import Iterable, Sequence
@@ -135,7 +135,14 @@ class Stop:
     line is not a comment), the tool position there (``None`` per axis while
     unknown), how many moves precede it, the tool an ``M6`` calls (``T`` on its
     line) and whether the spindle was still on (an ``M3``/``M4`` since the last
-    ``M5``)."""
+    ``M5``). For an ``M6``, what follows it in its section: the G words
+    restated before the first line that holds a length or feed word or moves
+    the machine (``restated``); whether a part-coordinate Z move came before
+    X and Y were both positioned in part coordinates (``z_first``; ``None``
+    when the section moves no axis in part coordinates); whether a motion
+    G word came on or before its first part-coordinate move (``moded``); and
+    whether an F word under ``G20`` came on or before its first feed or
+    probing move (``fed``; ``None`` when there is none)."""
 
     line: int
     kind: str  # "M0" or "M6"
@@ -144,6 +151,10 @@ class Stop:
     moves_before: int
     tool: int | None = None
     spindle_on: bool = False
+    restated: frozenset[float] = frozenset()
+    z_first: bool | None = None
+    moded: bool | None = None
+    fed: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -261,6 +272,9 @@ def read_program(path: Path) -> Program:
     length_lines: list[int] = []
     scale = 1.0
     previous = ""
+    # The M6 whose section has not moved (or fed) yet: what follows it.
+    after: dict | None = None
+    following: dict[int, dict] = {}
     for number, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
         # A CNCjs "%msg" line is the operator's instruction CNCjs shows at the
         # next M0 (it sends no comment); any other "%" directive is not modelled.
@@ -288,6 +302,14 @@ def read_program(path: Path) -> Program:
                 comment = previous[1:-1].strip() if previous.startswith("(") and previous.endswith(")") else None
                 tool = next((int(v) for letter, v in words if letter == "T"), None) if code == 6 else None
                 stops.append(Stop(number, kind, comment, (position[0], position[1], position[2]), len(moves), tool, rotation != 0))
+                if code == 6:
+                    after = following[number] = {
+                        "restated": set(), "frozen": False, "inches": False, "f": False, "moded": None,
+                        "motion": False, "xy": set(), "z_first": None, "fed": None,
+                    }
+                    # The tool-change macros move the head (over the setter,
+                    # parked high): where the section starts from is unknown.
+                    position = [None, None, None]
         if mcodes & {3, 4}:
             rotation = 1 if 3 in mcodes else -1
         if 5 in mcodes:
@@ -308,6 +330,31 @@ def read_program(path: Path) -> Program:
         if any(letter in _LENGTH_LETTERS for letter, _value in words):
             length_lines.append(number)
         axes = {letter: value for letter, value in words if letter in "XYZ"}
+        if after is not None and after is not following.get(number):
+            machine = bool(codes & {28, 30, 53})
+            probing_here = bool(codes & {38.2, 38.3, 38.4, 38.5})
+            part = bool(axes) and not machine and 10 not in codes
+            if not after["frozen"]:
+                after["restated"] |= codes
+                after["frozen"] = machine or 10 in codes or any(letter in _LENGTH_LETTERS for letter, _value in words)
+            after["inches"] |= 20 in codes
+            after["f"] |= after["inches"] and any(letter == "F" for letter, _value in words)
+            after["motion"] |= bool(codes & {0, 1, 2, 3, 38.2, 38.3, 38.4, 38.5})
+            # G53 is no motion of its own: its move runs in the modal motion.
+            modal_move = part or bool(axes and 53 in codes and not codes & {28, 30})
+            if modal_move and after["moded"] is None:
+                after["moded"] = after["motion"]
+            if part and after["z_first"] is None and "Z" in axes:
+                after["z_first"] = not after["xy"] >= {"X", "Y"}
+            if machine or probing_here:
+                # A machine move or a probe leaves the axis it moves unknown in
+                # part coordinates (a bare G28/G30 moves every axis).
+                after["xy"] -= set("XY") if codes & {28, 30} and not axes else set(axes)
+            elif part:
+                after["xy"] |= set(axes) - {"Z"}
+            feeding = codes & {38.2, 38.3, 38.4, 38.5} or (modal_move and motion is not None and motion is not Motion.RAPID)
+            if after["fed"] is None and feeding:
+                after["fed"] = after["f"]
         if codes & {28, 30, 53}:
             machine_moves.append(number)
             # A bare G28/G30 homes every axis; otherwise only the named axes move.
@@ -350,6 +397,12 @@ def read_program(path: Path) -> Program:
                 line=number, spindle=rotation,
             ))
         position = target
+    stops = [
+        replace(stop, restated=frozenset(record["restated"]), z_first=record["z_first"], moded=record["moded"],
+                fed=record["fed"])
+        if (record := following.get(stop.line)) is not None and stop.kind == "M6" else stop
+        for stop in stops
+    ]
     return Program(Path(path), tuple(moves), tuple(stops), tuple(spindle), tuple(machine_moves), tuple(probes),
                    units=tuple(units), length_lines=tuple(length_lines))
 
@@ -523,6 +576,119 @@ def check_pauses(
     return findings
 
 
+# The G words every section restates after its M6, before it moves. At an M6
+# CNCjs pauses (its "Ignore M6" policy) and the operator runs the tool-change
+# macros, which leave G21 G94 G90 G49 and the head parked at machine Z -5
+# over the tool setter, with F30 (cncjs-whb04b6-el400-integration PR #38,
+# "Tool change during a program").
+RESUME_MODAL = frozenset({17.0, 20.0, 90.0, 94.0, 54.0})
+RESUME_LINE = "G17 G20 G90 G94 G54"
+
+
+def check_tool_change_resume(program: Program) -> list[Finding]:
+    """After each ``M6`` the program restates :data:`RESUME_MODAL` before any
+    line with a length or feed word or a machine move (else it runs on in the
+    macros' millimetres); it positions X and Y in part coordinates before any
+    part-coordinate Z move (the head is parked high over the tool setter; a
+    ``G53`` retract to the top may come first); its first part-coordinate move
+    names its motion (else it runs in the macros' ``G1``); and an F word in
+    inches comes on or before its first feed or probing move (else it feeds
+    at the macros' F30)."""
+    findings = []
+    for stop in program.tool_changes:
+        where = f"line {stop.line}: M6 T{stop.tool}"
+        if missing := sorted(RESUME_MODAL - stop.restated):
+            restate = " ".join(f"G{g:g}" for g in missing)
+            findings.append(Finding(program.name, "tools", f"{where}: {restate} not restated before its first move (the tool-change macros leave G21 G94 G90 G49)"))
+        if stop.z_first:
+            findings.append(Finding(program.name, "tools", f"{where}: a Z move before X and Y are both positioned from the parked head"))
+        if stop.moded is False:
+            findings.append(Finding(program.name, "tools", f"{where}: its first move names no motion (the macros leave G1 F30)"))
+        if stop.fed is False:
+            findings.append(Finding(program.name, "tools", f"{where}: no F word in inches before its first feed (the macros leave F30)"))
+    return findings
+
+
+def _words(line: str) -> list[tuple[str, str]]:
+    """A line's words as written (a ``%`` directive has none)."""
+    return [] if line.lstrip().startswith("%") else _WORD.findall(_COMMENT.sub("", line).upper())
+
+
+def _g_codes(words: list[tuple[str, str]]) -> set[float]:
+    return {float(value) for letter, value in words if letter == "G"}
+
+
+def _xy_first(body: list[str]) -> list[str]:
+    """``body`` with a ``G0`` to X and Y before its first part-coordinate Z
+    move when X and Y are not both positioned by then: each axis where an
+    earlier move left it, else where the first later absolute move in part
+    coordinates (not a probe) names it. Machine moves (G28, G30, G53) and
+    G10 move nothing here, and an axis a probe moved is not positioned (it
+    stops where it trips). A Z move that names no motion of its own gets the
+    section's motion back after the inserted ``G0``; with none to give back,
+    or in an incremental section, nothing is inserted and
+    :func:`check_tool_change_resume` refuses the section."""
+    known: dict[str, str] = {}
+    relative = False
+    active: float | None = None
+    for index, line in enumerate(body):
+        words = _words(line)
+        codes = _g_codes(words)
+        relative = (relative or 91 in codes) and 90 not in codes
+        moving = codes & {0, 1, 2, 3, 38.2, 38.3, 38.4, 38.5}
+        axes = {letter: value for letter, value in words if letter in "XYZ"}
+        if codes & {28, 30, 53}:
+            for letter in ("XY" if codes & {28, 30} and not axes else axes):
+                known.pop(letter, None)
+        if not axes or codes & {10, 28, 30, 53}:
+            active = max(moving) if moving else active
+            continue
+        if "Z" in axes and {"X", "Y"} <= known.keys():
+            return body
+        if "Z" in axes:
+            if relative or not (moving or active is not None):
+                return body
+            target = dict(known)
+            later_relative = relative
+            for later in body[index:]:
+                found = _words(later)
+                later_codes = _g_codes(found)
+                later_relative = (later_relative or 91 in later_codes) and 90 not in later_codes
+                if later_relative or later_codes & {10, 28, 30, 53, 38.2, 38.3, 38.4, 38.5}:
+                    continue
+                for letter, value in found:
+                    if letter in "XY":
+                        target.setdefault(letter, value)
+                if {"X", "Y"} <= target.keys():
+                    restored = line if moving else f"G{active:g} {line}"
+                    return [*body[:index], f"G0 X{target['X']} Y{target['Y']}", restored, *body[index + 1:]]
+            return body
+        active = max(moving) if moving else active
+        if codes & {38.2, 38.3, 38.4, 38.5}:
+            for letter in axes:
+                known.pop(letter, None)
+        elif not relative:
+            known.update({letter: value for letter, value in axes.items() if letter != "Z"})
+    return body
+
+
+def resume_after_tool_changes(lines: list[str]) -> list[str]:
+    """A joined program's ``lines`` resumed as :func:`check_tool_change_resume`
+    requires after each ``M6``: :data:`RESUME_LINE` right after it, then its
+    section (up to the next ``M6``) with a ``G0`` to X and Y before its first
+    part-coordinate Z move (:func:`_xy_first`), as the head is parked high over
+    the tool setter. The section's own moves name their motion and its feed
+    moves carry their F words."""
+    changes = [i for i, line in enumerate(lines) if any(letter == "M" and float(value) == 6 for letter, value in _words(line))]
+    out = list(lines[: changes[0] + 1] if changes else lines)
+    for n, at in enumerate(changes):
+        end = changes[n + 1] if n + 1 < len(changes) else len(lines)
+        out += [RESUME_LINE, *_xy_first(list(lines[at + 1:end]))]
+        if n + 1 < len(changes):
+            out.append(lines[end])
+    return out
+
+
 def check_tool_changes(
     program: Program, z_top: float, tools: Sequence[int], loads_first: bool = False
 ) -> list[Finding]:
@@ -534,8 +700,9 @@ def check_tool_changes(
     above the stock top. With ``loads_first`` the program's first M6 comes
     before any move or S word: the program never runs on the tool length the
     previous program left. No G28/G30/G53 anywhere: the sender (CNCjs) makes
-    every tool-change move itself."""
-    findings = []
+    every tool-change move itself. Each M6 resumes as
+    :func:`check_tool_change_resume` requires."""
+    findings = check_tool_change_resume(program)
     changes = program.tool_changes
     called = [stop.tool for stop in changes]
     if called != list(tools):
@@ -579,8 +746,9 @@ def check_tap_stop(program: Program, tool: int, at: tuple[float, float], machine
     in X and Y, ending over ``at``; no feed move, no spindle word, no Z move
     in part coordinates (nothing lowers the guide but the operator's jog);
     the last command is ``M30``. ``machine_top`` is the lowest machine Z the
-    retract may name."""
-    findings: list[Finding] = []
+    retract may name. Its M6 resumes as :func:`check_tool_change_resume`
+    requires (the retract is a G53 move, so it may come first)."""
+    findings: list[Finding] = check_tool_change_resume(program)
 
     def fail(detail: str) -> None:
         findings.append(Finding(program.name, "tap_stop", detail))

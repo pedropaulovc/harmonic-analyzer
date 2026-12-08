@@ -42,6 +42,7 @@ newest discovered install; the task fails loud when there is none.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import glob
 import hashlib
 import json
@@ -285,7 +286,9 @@ def ream_end_face_clear(
 def verify(expectations, directory: Path, known: dict[str, str] | None = None) -> list[_gcode.Finding]:
     """Run every expectation against its posted program or tool section, and
     :func:`_gcode.check_inches` against every file they name: every program
-    runs in inches.
+    runs in inches. Every ``M6`` in those files resumes as
+    :func:`_gcode.check_tool_change_resume` requires, through the file's
+    ``tool_changes``/``tap_stop`` expectation or, without one, on its own.
 
     Every ``keep_out`` check runs with the shop's jaw-clearance floor; a
     recipe's own ``clearance`` may raise it, not lower it. A listed file's
@@ -297,6 +300,8 @@ def verify(expectations, directory: Path, known: dict[str, str] | None = None) -
     findings: list[_gcode.Finding] = []
     cache: dict[str, _gcode.Program] = {}
     floored: set[str] = set()
+    # The M6 lines a tool_changes or tap_stop expectation already resume-checked.
+    resumed: set[tuple[str, int]] = set()
     for program, check, kwargs in expectations:
         if check == "keep_out":
             own = kwargs.get("clearance", floor)
@@ -304,9 +309,14 @@ def verify(expectations, directory: Path, known: dict[str, str] | None = None) -
                 raise ValueError(f"{program}: keep_out clearance {own} is under the shop floor {floor} mm")
             kwargs = {**kwargs, "clearance": own}
             floored.add(f"{program.partition('@')[0]}.nc")
-        findings += getattr(_gcode, f"check_{check}")(_program(directory, program, cache), **kwargs)
+        checked = _program(directory, program, cache)
+        findings += getattr(_gcode, f"check_{check}")(checked, **kwargs)
+        if check in ("tool_changes", "tap_stop"):
+            resumed |= {(checked.path.name, stop.line) for stop in checked.tool_changes}
     for nc in cache.values():
         findings += _gcode.check_inches(nc)
+        if unchecked := tuple(s for s in nc.stops if s.kind == "M6" and (nc.path.name, s.line) not in resumed):
+            findings += _gcode.check_tool_change_resume(dataclasses.replace(nc, stops=unchecked))
     kept: list[_gcode.Finding] = []
     violating: set[str] = set()
     for finding in findings:

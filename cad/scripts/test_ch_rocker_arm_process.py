@@ -83,7 +83,7 @@ def _post(ctx: dict, out: Path) -> None:
                 ),
             ]
         text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, _gcode.resume_after_tool_changes(text))) + "\n", encoding="utf-8")
 
 
 def _findings(ctx: dict, out: Path) -> list:
@@ -326,8 +326,10 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
         ("rod_drill", "G0 X133.067 Y8.456", "G0 X130.000 Y8.456", "holes"),
         # The #47 moved onto the tip block.
         ("rod_drill", "G0 X133.067 Y8.456", "G0 X137.000 Y8.456", "keep_out"),
-        # A traverse to the #47 under the clamps' tops.
-        ("rod_spot", "G0 Z45.000", "G0 Z20.000", "keep_out"),
+        # A traverse to the #47 across the right clamp under its top (the
+        # section's first X Y move runs at the tool-change height, so the
+        # seed starts over X40 and crosses at Z20).
+        ("rod_spot", "G0 Z45.000", "G0 Z20.000\nG0 X40.000 Y8.456", "keep_out"),
     ],
 )
 def test_a_seeded_fault_in_the_program_is_caught(

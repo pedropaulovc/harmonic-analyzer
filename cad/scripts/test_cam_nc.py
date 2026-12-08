@@ -150,6 +150,122 @@ def test_silent_freecad_output_is_a_failure(tmp_path):
     assert cam_nc.parse_result(result) == {"files": []}
 
 
+# A two-tool program as the runtime joins it: T2 cuts, then M6 T3 and T3 cuts.
+_TWO_TOOLS = (
+    "G17 G90\nG20\nG54\nM3 S2000\nG0 X1.0000 Y0.5000\nG0 Z0.1000\nG1 Z-0.0500 F2.0000\nG1 X2.0000 F8.0000\n"
+    "G0 Z0.5000\nM5\n%msg TOOL CHANGE: T3 drill, SET SPINDLE TO 1200 RPM\nM6 T3\n{resume}M3 S1200\n"
+    "{xy}G0 Z0.3000\nG0 X1.5000 Y0.2500\nG0 Z0.1000\nG1 Z-0.2000 F1.5000\nG0 Z0.5000\nM5\nM2\n"
+)
+_OLD = _TWO_TOOLS.format(resume="", xy="")
+_RESUMED = _TWO_TOOLS.format(resume=f"{_gcode.RESUME_LINE}\n", xy="G0 X1.5000 Y0.2500\n")
+# What the operator's tool-change macros leave at the M6 pause
+# (cncjs-whb04b6-el400-integration PR #38): millimetres, no tool length
+# offset, the head parked at machine Z -5 over the setter, F30.
+_MACROS = "G21 G94 G90 G49\nG53 G0 Z-5\nG53 G0 X-531.006 Y-150.781\nG1 F30\n"
+
+
+def _after_macros(text: str) -> str:
+    return text.replace("M6 T3\n", "M6 T3\n" + _MACROS)
+
+
+def test_a_section_resumes_in_inches_after_the_tool_change_macros(tmp_path):
+    # Run as posted and with the macros' state at the M6: the second tool
+    # cuts the same moves only when its section restates the modal words.
+    resumed = [m.end for m in _program(tmp_path, _RESUMED).cutting]
+    assert [m.end for m in _program(tmp_path, _after_macros(_RESUMED)).cutting] == resumed
+    old = [m.end for m in _program(tmp_path, _after_macros(_OLD)).cutting]
+    assert old[2:] != resumed[2:]  # the old file's T3 moves read in millimetres
+    assert old[2] == pytest.approx((1.5, 0.25, -0.2))
+
+
+_Z_FIRST = "line 12: M6 T3: a Z move before X and Y are both positioned from the parked head"
+_UNSTATED = "line 12: M6 T3: G17 G20 G54 G90 G94 not restated before its first move (the tool-change macros leave G21 G94 G90 G49)"
+_UNFED = "line 12: M6 T3: no F word in inches before its first feed (the macros leave F30)"
+
+
+def test_the_tool_change_check_needs_the_resume(tmp_path):
+    assert _gcode.check_tool_changes(_program(tmp_path, _RESUMED), 0.0, [3]) == []
+    # The old file's F words come under the macros' G21: millimetres a minute.
+    details = [f.detail for f in _gcode.check_tool_changes(_program(tmp_path, _OLD), 0.0, [3])]
+    assert details == [_UNSTATED, _Z_FIRST, _UNFED]
+    unfed = _RESUMED.replace("G1 Z-0.2000 F1.5000", "G1 Z-0.2000")
+    assert [f.detail for f in _gcode.check_tool_changes(_program(tmp_path, unfed), 0.0, [3])] == [_UNFED]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "detail"),
+    [
+        # A G53 retract first, then Z down with X and Y still over the setter.
+        ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "G53 G0 Z0.0000\nG0 Z0.3000\nG0 X1.5000 Y0.2500", _Z_FIRST),
+        # One axis positioned, the other still at the setter.
+        ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "G0 Y0.2500\nG0 X1.5000 Z0.3000", _Z_FIRST),
+        # A G10, an F or a bare G28 under the macros' G21 before the restatement.
+        (f"M6 T3\n{_gcode.RESUME_LINE}", f"M6 T3\nG10 L20 P1 Z0.1000\n{_gcode.RESUME_LINE}", _UNSTATED),
+        (f"M6 T3\n{_gcode.RESUME_LINE}", f"M6 T3\nF1.5000\n{_gcode.RESUME_LINE}", _UNSTATED),
+        (f"M6 T3\n{_gcode.RESUME_LINE}", f"M6 T3\nG28\n{_gcode.RESUME_LINE}", _UNSTATED),
+        # A bare move after the M6 runs in the macros' G1.
+        ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "X1.5000 Y0.2500\nG0 Z0.3000", "line 12: M6 T3: its first move names no motion (the macros leave G1 F30)"),
+        # A probed axis stops where it trips: it is not positioned.
+        ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "G0 Y0.2500\nG38.2 X1.0000 F3.0\nG0 Z0.3000\nG0 X1.5000", _Z_FIRST),
+        # A machine move naming X leaves X unknown again.
+        ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "G0 X1.5000 Y0.2500\nG53 G0 X0.0000\nG0 Z0.3000", _Z_FIRST),
+        # A G53 move runs in the modal motion: the macros' G1.
+        ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "G53 Z0.0000\nG0 X1.5000 Y0.2500\nG0 Z0.3000", "line 12: M6 T3: its first move names no motion (the macros leave G1 F30)"),
+        # A G53 feed move under the macros' F30.
+        ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "G53 G1 Z0.0000\nG0 X1.5000 Y0.2500\nG0 Z0.3000", "line 12: M6 T3: no F word in inches before its first feed (the macros leave F30)"),
+    ],
+)
+def test_the_resume_check_follows_the_section_past_its_first_line(tmp_path, old, new, detail):
+    assert _RESUMED.count(old) == 1
+    found = [f.detail for f in _gcode.check_tool_change_resume(_program(tmp_path, _RESUMED.replace(old, new)))]
+    assert detail in found
+
+
+@pytest.mark.parametrize(
+    ("body", "resumed"),
+    [
+        # Z first: the first later X and Y.
+        (["M3 S1200", "G0 Z0.3000", "G0 X1.5000 Y0.2500", "G1 Z-0.2000 F1.5000"],
+         ["M3 S1200", "G0 X1.5000 Y0.2500", "G0 Z0.3000", "G0 X1.5000 Y0.2500", "G1 Z-0.2000 F1.5000"]),
+        # X and Y on separate later lines.
+        (["G0 Z0.3000", "G0 X1.5000", "G0 Y0.2500"], ["G0 X1.5000 Y0.2500", "G0 Z0.3000", "G0 X1.5000", "G0 Y0.2500"]),
+        # One axis already positioned keeps its place; the other from a later line.
+        (["G0 Y0.2500", "G0 X1.5000 Z0.3000"], ["G0 Y0.2500", "G0 X1.5000 Y0.2500", "G0 X1.5000 Z0.3000"]),
+        # A G53 retract, a G10 and a probe move are no targets and no Z move.
+        (["G53 G0 Z0.0000", "G10 L20 P1 X0.0000 Y0.0000", "G0 Z0.3000", "G38.2 X0.5000 Y0.5000 F3.0", "G0 X1.0000 Y2.0000"],
+         ["G53 G0 Z0.0000", "G10 L20 P1 X0.0000 Y0.0000", "G0 X1.0000 Y2.0000", "G0 Z0.3000",
+          "G38.2 X0.5000 Y0.5000 F3.0", "G0 X1.0000 Y2.0000"]),
+        # A probed axis stops where it trips: X comes from the later move.
+        (["G0 Y0.2500", "G38.2 X1.0000 F3.0", "G0 Z0.3000", "G0 X1.5000"],
+         ["G0 Y0.2500", "G38.2 X1.0000 F3.0", "G0 X1.5000 Y0.2500", "G0 Z0.3000", "G0 X1.5000"]),
+        # A bare Z move keeps the section's G1 after the inserted G0.
+        (["G1 Y0.2500 F5.0000", "Z-0.2000", "X1.5000"],
+         ["G1 Y0.2500 F5.0000", "G0 X1.5000 Y0.2500", "G1 Z-0.2000", "X1.5000"]),
+        # A machine move after X and Y unpositions X again before the Z move.
+        (["G0 X1.5000 Y0.2500", "G53 G0 X0.0000", "G0 Z0.3000", "G0 X1.5000"],
+         ["G0 X1.5000 Y0.2500", "G53 G0 X0.0000", "G0 X1.5000 Y0.2500", "G0 Z0.3000", "G0 X1.5000"]),
+        # A bare Z move with no motion of the section's own: left to the check.
+        (["F5.0000", "Z-0.2000", "X1.5000 Y0.2500"], ["F5.0000", "Z-0.2000", "X1.5000 Y0.2500"]),
+    ],
+)
+def test_a_resumed_section_moves_x_and_y_before_z(body, resumed):
+    assert _gcode.resume_after_tool_changes(["M5", "M6 T3", *body]) == ["M5", "M6 T3", _gcode.RESUME_LINE, *resumed]
+
+
+def test_a_resumed_section_already_over_the_work_is_left_as_posted():
+    body = ["M3 S1200", "G0 X1.5000 Y0.2500", "G0 Z0.3000", "G1 Z-0.2000 F1.5000"]
+    assert _gcode.resume_after_tool_changes(["M6 T3", *body]) == ["M6 T3", _gcode.RESUME_LINE, *body]
+
+
+def test_verify_holds_every_m6_to_the_resume(tmp_path):
+    # A file whose recipe declares no tool_changes check still resumes right.
+    (tmp_path / "p.nc").write_text(_OLD, encoding="utf-8")
+    found = cam_nc.verify([("p", "spindle", {"rpm": [2000, 1200]})], tmp_path)
+    assert [f.detail for f in found] == [_UNSTATED, _Z_FIRST, _UNFED]
+    (tmp_path / "p.nc").write_text(_RESUMED, encoding="utf-8")
+    assert cam_nc.verify([("p", "spindle", {"rpm": [2000, 1200]}), ("p", "tool_changes", {"z_top": 0.0, "tools": [3]})], tmp_path) == []
+
+
 def test_m0_stops_need_a_retract_and_an_operator_comment(tmp_path):
     good = "M3 S2250\nG0 X0 Y0 Z5\nG1 Z-1 F100\nG0 Z5\n(PAUSE: SET SPINDLE TO 1250 RPM, THEN CYCLE START)\nM0\nM3 S1250\nG1 Z-1\n"
     program = _program(tmp_path, good)
@@ -179,50 +295,55 @@ def test_cncjs_msg_is_the_stop_comment_and_other_directives_are_refused(tmp_path
 
 def test_tool_changes_split_the_program_into_tool_sections(tmp_path):
     # T2 loaded before the file runs; M6 T1 and M6 T3 each start a section.
-    text = (
+    text = _inches(
         "M3 S2500\nG0 X0 Y0 Z20\nG1 Z10 F100\nG1 X50\nG0 Z20\n"
-        "M5\n(TOOL CHANGE: T1 END MILL, SET SPINDLE TO 2250 RPM)\nM6 T1\nM3 S2250\nG0 X60 Y0 Z20\nG1 Z5 F100\nG0 Z20\n"
-        "M5\n(TOOL CHANGE: T3 CENTRE DRILL, SET SPINDLE TO 2800 RPM)\nM6 T3\nM3 S2800\nG0 X70 Y0 Z20\nG1 Z8 F100\nG0 Z20\n"
+        f"M5\n(TOOL CHANGE: T1 END MILL, SET SPINDLE TO 2250 RPM)\nM6 T1\n{_gcode.RESUME_LINE}\n"
+        "M3 S2250\nG0 X60 Y0\nG0 Z20\nG1 Z5 F100\nG0 Z20\n"
+        f"M5\n(TOOL CHANGE: T3 CENTRE DRILL, SET SPINDLE TO 2800 RPM)\nM6 T3\n{_gcode.RESUME_LINE}\n"
+        "M3 S2800\nG0 X70 Y0\nG0 Z20\nG1 Z8 F100\nG0 Z20\n"
     )
     program = _program(tmp_path, text)
     sections = program.tool_sections()
     assert [s.name for s in sections] == ["p.nc@0", "p.nc@1", "p.nc@2"]
+    # The macros move the head at each M6: a section's first move (X, Y at
+    # the parked height) starts from nowhere the file knows.
     assert [len(s.moves) for s in sections] == [4, 3, 3]
     assert _gcode.check_tool_changes(program, 12.0, [1, 3]) == []
     assert _gcode.check_spindle(program, [2500, 2250, 2800]) == []
     assert [f.detail for f in _gcode.check_tool_changes(program, 12.0, [1])] == ["M6 calls [1, 3], expected [1]"]
     # An M6 with the spindle running, without its comment or before a retract.
-    hot = _program(tmp_path, text.replace("G0 Z20\nM5\n(TOOL CHANGE: T1 END MILL, SET SPINDLE TO 2250 RPM)\n", ""))
+    hot = _program(tmp_path, text.replace("G0 Z0.7874\nM5\n(TOOL CHANGE: T1 END MILL, SET SPINDLE TO 2250 RPM)\n", "", 1))
     details = " ".join(f.detail for f in _gcode.check_tool_changes(hot, 12.0, [1, 3]))
     assert "spindle on" in details and "operator comment" in details and "not retracted" in details
-    # The new tool's first rapid across the stock below its top.
-    low = _program(tmp_path, text.replace("M3 S2250\nG0 X60 Y0 Z20", "M3 S2250\nG0 Z8\nG0 X60 Y0"))
+    # The new tool's rapid across the stock below its top.
+    low = _program(tmp_path, text.replace(
+        "M3 S2250\nG0 X2.3622 Y0.0000\nG0 Z0.7874", "M3 S2250\nG0 X2.0000 Y0.0000\nG0 Z0.3150\nG0 X2.3622 Y0.0000\nG0 Z0.7874"))
     assert any(f.detail.startswith("T1: G0 to X60.000") for f in _gcode.check_tool_changes(low, 12.0, [1, 3]))
     assert any("G28/G30/G53" in f.detail for f in _gcode.check_tool_changes(_program(tmp_path, text + "G53 G0 Z0\n"), 12.0, [1, 3]))
 
 
 def test_a_program_that_loads_its_first_tool_does_so_before_any_move(tmp_path):
-    body = "M3 S2250\nG0 X0 Y0 Z20\nG1 Z5 F100\nG0 Z20\n"
-    change = "M5\n%msg TOOL CHANGE: T1 END MILL, SET SPINDLE TO 2250 RPM\nM6 T1\n"
-    loaded = _program(tmp_path, "G17 G90\nG21\nG54\n" + change + body)
+    body = "M3 S2250\nG0 X0 Y0\nG0 Z20\nG1 Z5 F100\nG0 Z20\n"
+    change = f"M5\n%msg TOOL CHANGE: T1 END MILL, SET SPINDLE TO 2250 RPM\nM6 T1\n{_gcode.RESUME_LINE}\n"
+    loaded = _program(tmp_path, _inches("G17 G90\nG54\n" + change + body))
     assert [s.name for s in loaded.tool_sections()] == ["p.nc@0"]
     assert _gcode.check_tool_changes(loaded, 12.0, [1], loads_first=True) == []
     # The same cut on whatever tool and length the previous file left.
-    carried = _program(tmp_path, "G17 G90\nG21\nG54\n" + body)
+    carried = _program(tmp_path, _inches("G17 G90\nG54\n" + body))
     found = _gcode.check_tool_changes(carried, 12.0, [1], loads_first=True)
     assert [f.detail for f in found] == [
         "M6 calls [], expected [1]",
         "moves or spindle words before the first M6: the program runs on the previous tool's length",
     ]
     # A move before the load.
-    early = _program(tmp_path, "G54\nG0 X0 Y0 Z20\n" + change + body)
+    early = _program(tmp_path, _inches("G54\nG0 X0 Y0 Z20\n" + change + body))
     assert len(_gcode.check_tool_changes(early, 12.0, [1], loads_first=True)) == 1
 
 
 _TAP_STOP = (
     "(ch-rocker-strap-tl-sub-plate-03-tap-clamp-1)\n(T6 Fisher spring tap guide)\n(Begin preamble)\nG17 G90\nG20\nG54\n"
     "M5\n%msg TOOL CHANGE: T6 Fisher spring tap guide, SPINDLE STAYS OFF. NEXT: 4-40 TAP IN CLAMP HOLE 1\n"
-    "M6 T6\nG53 G0 Z0.0000\nG0 X1.0000 Y-1.6500\n(4-40 TAP IN CLAMP HOLE 1)\nM30\n"
+    f"M6 T6\n{_gcode.RESUME_LINE}\nG53 G0 Z0.0000\nG0 X1.0000 Y-1.6500\n(4-40 TAP IN CLAMP HOLE 1)\nM30\n"
 )
 
 
@@ -266,7 +387,7 @@ def test_a_tap_stop_retract_must_reach_the_machine_top(tmp_path):
 
 def test_probe_sets_one_work_zero_after_a_touch_along_its_axis(tmp_path):
     probe = (
-        "G0 X0 Y0 Z20\nM5\n(TOOL CHANGE: T8 PROBE, SPINDLE OFF - PROBE IN)\nM6 T8\nG0 Z17\nG0 X-22 Y-70\n"
+        "G0 X0 Y0 Z20\nM5\n(TOOL CHANGE: T8 PROBE, SPINDLE OFF - PROBE IN)\nM6 T8\nG0 X-30 Y-70\nG0 Z17\nG0 X-22 Y-70\n"
         "G38.3 Z6 F150\nG38.2 X19 F150\nG38.4 X-22 F150\nG38.2 X19 F50\nG10 L20 P1 X-2.5\nG38.4 X-22 F150\nG0 Z17\n"
     )
     program = _program(tmp_path, probe)
