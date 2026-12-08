@@ -1370,7 +1370,7 @@ gauge_checks = "other"
 # at a time as they are tacked, the bottoms checked as before.
 [[setups.operations]]
 speed_kind = "other"
-tool = "calipers"
+tool = "feelers"
 uses = ["drill-21"]
 drilling = "none"
 sizing = "other"
@@ -1515,7 +1515,10 @@ milling_cuts = [
 ]
 hole_depth_mm = 40.0
 peck = { step_mm = 6.35, retract = "full" }
-inspection = "As the rear's, its centre DRO X +.5906 ±.005. Its distance from the rear E hole rests on the two probings of the pocket ends (each within about .0005), not on one setting: the drawing places each E hole .XXX from the sockets' axis. If out: stop and note it in the logbook."
+# Its distance from the rear E hole rests on the two probings of the
+# pocket ends (each within about .0005), not on one setting: the drawing
+# places each E hole from the sockets' axis. Not printed (rule T15).
+inspection = "As the rear's, its centre DRO X +.5906 ±.005. If out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }, { gauge = "mill-x-dro", band_mm = [0.0, 0.127] }]
 
 # ---------------------------------------------------------------- Setup 18
@@ -1639,7 +1642,10 @@ diagram = { file = "diagrams/ream.svg", alt = "To scale, the section through the
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.dowel_reams_dia_band_mm}}" }
 fluid = "ream"
-instruction = "Same file, `M6 T11` (the .1240 reamer; set 300): the rear ream in and out at feed; the reamer sizes it. It follows the spindle, which faced A in this clamping and which Op 560's sweep holds square to the table: the drawing's ⟂Ø.001 to A."
+# The ream follows the spindle, which faced A in this clamping and which
+# Op 560's sweep holds square to the table: the drawing's perpendicularity
+# to A. Not printed (rule T15).
+instruction = "Same file, `M6 T11` (the .1240 reamer; set 300): the rear ream in and out at feed; the reamer sizes it."
 inspection = "At the `M6 T12` stop, spindle stopped: no MHA-SM-VN-53 dowel enters the ream by hand. The largest minus pins in the ream (.50 deep or more) and its E hole, pushed toward −X: calipers over them, less half their sizes, .295–.305. Out: stop, note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [7.493, 7.747] }]
 rpm = 300

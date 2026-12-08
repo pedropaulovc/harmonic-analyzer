@@ -70,4 +70,14 @@
   <text class="label" x="755.9" y="209.0">WEST</text>
   <text class="label" x="144.1" y="209.0" text-anchor="end">EAST</text>
   <text class="label" x="742.0" y="75.7">table's back edge<tspan x="742.0" y="90.7">(column behind)</tspan></text>
+  <circle class="clamp" cx="305.2" cy="231.6" r="10.6"/>
+  <circle class="hidden" cx="305.2" cy="110.9" r="6.8" fill="none"/>
+  <circle class="clamp" cx="594.8" cy="231.6" r="10.6"/>
+  <circle class="hidden" cx="594.8" cy="110.9" r="6.8" fill="none"/>
+  <line class="leader" x1="600.0" y1="470.0" x2="585.2" y2="231.6"/>
+  <circle class="leader-dot" cx="295.7" cy="231.6" r="2.0"/>
+  <text class="label" x="600.0" y="482.0">each bar: kit stud, T-nut and<tspan x="600.0" y="497.0">flange nut in the front T-slot</tspan></text>
+  <line class="leader" x1="40.0" y1="150.0" x2="299.5" y2="110.9"/>
+  <circle class="leader-dot" cx="299.5" cy="110.9" r="2.0"/>
+  <text class="label" x="40.0" y="162.0">cap screw under each back block<tspan x="40.0" y="177.0">and step clamp (dashed), rear T-slot</tspan></text>
 </svg>
