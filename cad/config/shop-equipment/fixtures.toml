@@ -29,28 +29,38 @@
 # recorded the shop owning it, so it is to buy (or to record, if the shop has
 # one). No vendor or SKU is asserted for a tool to buy.
 
+# Owner (Pedro) 2026-12-08: "LittleMachineShop 6745 not in hand". The
+# archived inventory's photo and package record did not hold; the shop does
+# not have this set. It stays a record because plans still name it (its 1/16
+# steps, 4 in length and 9/64 and 5/32 shims): to buy, or those setups move
+# to the 1232 sets below.
 [fixtures.parallels-lms-6745]
 name = "Parallel set, 1/2-1 in (archived inventory)"
 kind = "parallels_set"
 make = "LittleMachineShop"
 sku = "6745"
-status = "on_hand"
-note = "Possession: photo and LittleMachineShop package (archived inventory source.by). The set (LittleMachineShop 6745 page, read 2026-11-26): parallels 1/8 in thick and 4 in long, nine matched pairs 1/2 to 1 in high in 1/16 in steps, and two shim pairs 9/64 and 5/32 in. MHA-CH-02 Setup 2 uses the 15/16 in pair under its spoil plate and the 1 in pair stacked on the 1/2 in pair to face it (#3607)."
-cite = ["LittleMachineShop 6745, Thin Parallels, 4\" Long, 11 Pairs, Premium, https://littlemachineshop.com/products/thin-parallels-4-long-11-pairs-sized-by-16ths (read 2026-11-26): \"Parallels are 1/8\\\" thick and 4\\\" long\"; \"Heights are 1/2\\\", 9/16\\\", 5/8\\\", 11/16\\\", 3/4\\\", 13/16\\\", 7/8\\\", 15/16\\\", 1\\\"\"; \"Two pairs of shims are 9/64\\\" and 5/32\\\"\""]
+status = "to_order"
+note = "Not in hand (owner 2026-12-08); the archived inventory recorded possession by photo and LittleMachineShop package. The set (LittleMachineShop 6745 page, read 2026-11-26): parallels 1/8 in thick and 4 in long, nine matched pairs 1/2 to 1 in high in 1/16 in steps, and two shim pairs 9/64 and 5/32 in. MHA-CH-02 Setup 2 uses the 15/16 in pair under its spoil plate and the 1 in pair stacked on the 1/2 in pair to face it (#3607)."
+cite = [
+  "Owner (Pedro) 2026-12-08: \"LittleMachineShop 6745 not in hand\"",
+  "LittleMachineShop 6745, Thin Parallels, 4\" Long, 11 Pairs, Premium, https://littlemachineshop.com/products/thin-parallels-4-long-11-pairs-sized-by-16ths (read 2026-11-26): \"Parallels are 1/8\\\" thick and 4\\\" long\"; \"Heights are 1/2\\\", 9/16\\\", 5/8\\\", 11/16\\\", 3/4\\\", 13/16\\\", 7/8\\\", 15/16\\\", 1\\\"\"; \"Two pairs of shims are 9/64\\\" and 5/32\\\"\"",
+]
 
 # Owner (Pedro) 2026-12-05, relayed by Main: he owns LittleMachineShop 1232,
 # ten pairs of thin parallels, 1/8 in thick and 6 in long, 1/2 to 1-5/8 in in
-# 1/8 in steps. Not recorded until then: the inventory held only the archived
-# 6745 set above, and no traveler names this one yet.
+# 1/8 in steps. Owner 2026-12-08: "2x LittleMachineShop 1232 in hand", so
+# two sets: four parallels of each height.
 [fixtures.parallels-lms-1232]
-name = "Thin parallels, 6 in long, 10 pairs, 1/2-1-5/8 in"
+name = "Thin parallels, 6 in long, 10 pairs, 1/2-1-5/8 in (two sets)"
 kind = "parallels_set"
 make = "LittleMachineShop"
 sku = "1232"
 status = "on_hand"
-note = "Owned (owner 2026-12-05). The set (LittleMachineShop 1232 page, read 2026-12-05): parallels 1/8 in thick and 6 in long; pairs 1/2, 5/8, 3/4, 7/8, 1, 1-1/8, 1-1/4, 1-3/8, 1-1/2 and 1-5/8 in high; 52-58 Rc; parallel within .0002 top to bottom, pairs matched within .0004; fitted case."
+pieces = 2
+note = "Owned, two sets (owner 2026-12-05, two sets 2026-12-08): four parallels of each height. The set (LittleMachineShop 1232 page, read 2026-12-05 and 2026-12-08): parallels 1/8 in thick and 6 in long; pairs 1/2, 5/8, 3/4, 7/8, 1, 1-1/8, 1-1/4, 1-3/8, 1-1/2 and 1-5/8 in high; 52-58 Rc; parallel within .0002 top to bottom, pairs matched within .0004; fitted case."
 cite = [
   "Owner (Pedro) 2026-12-05, relayed by Main: he owns LittleMachineShop 1232",
+  "Owner (Pedro) 2026-12-08: \"2x LittleMachineShop 1232 in hand\"",
   "LittleMachineShop 1232, Thin Parallels, 6\" Long, 10 Pairs, https://littlemachineshop.com/products/thin-parallels-6-long-10-pairs (read 2026-12-05): \"Parallels are 1/8\\\" thick and 6\\\" long\"; \"Heights are 1/2\\\", 5/8\\\", 3/4\\\", 7/8\\\", 1\\\", 1-1/8\\\", 1-1/4\\\", 1-3/8\\\", 1-1/2\\\", and 1-5/8\\\"\"; \"hardened to 52 to 58 Rc\"; \"Parallel within 0.0002\\\" on the top and bottom. The pairs are matched in height within 0.0004\\\"\"",
 ]
 
