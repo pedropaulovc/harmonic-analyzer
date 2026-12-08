@@ -47,13 +47,13 @@
   <line class="leader" x1="634.0" y1="416.2" x2="637.6" y2="453.6"/>
   <circle class="leader-dot" cx="637.6" cy="453.6" r="2"/>
   <text class="label" x="570.2" y="304.0">4 in C-clamp</text>
-  <line class="leader" x1="592.2" y1="295.2" x2="592.2" y2="266.4"/>
+  <line class="leader" x1="592.2" y1="286.0" x2="592.2" y2="266.4"/>
   <circle class="leader-dot" cx="592.2" cy="266.4" r="2"/>
   <text class="label" x="852.8" y="317.2">1 x 2 upright,</text>
   <text class="label" x="852.8" y="331.5">on edge</text>
   <line class="leader" x1="857.2" y1="337.0" x2="833.0" y2="356.8"/>
   <circle class="leader-dot" cx="833.0" cy="356.8" r="2"/>
   <text class="label" x="868.2" y="381.0">plate (nearer)</text>
-  <line class="leader" x1="872.6" y1="383.2" x2="866.0" y2="400.8"/>
+  <line class="leader" x1="872.6" y1="389.0" x2="866.0" y2="400.8"/>
   <circle class="leader-dot" cx="866.0" cy="400.8" r="2"/>
 </svg>
