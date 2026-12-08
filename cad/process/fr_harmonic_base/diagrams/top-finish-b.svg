@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale. Plan at 20 px/in: as clamping A, the frame turned end for end about the vertical (R at the back, W on the right), its middle again .98 behind the table's front edge: the band finished in A (with C1, C3, C5) now in front over the table's front edge; R1 (now on the right) and R2 .705 in front of the middle, 6.00 each side, the 3D probe's ball in each; step clamps from the front T-slot over folded tape, toes .64 behind the middle (dashed: the middle T-slot after the stop); orange, the new far band file 09 finishes, the split 1.60 behind the middle dashed; the holes file 12 drills: B1, C2 and C4. -->
+  <rect class="paper" x="0" y="0" width="900" height="560"/>
+  <text class="title" x="16" y="18">Setup 12, files 09 and 12: clamping B, the frame turned end for end (plan, to scale, 20 px/in)</text>
+  <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
+  <line class="centre-line" x1="10.0" y1="327.5" x2="590.0" y2="327.5"/>
+  <text class="label" x="14.0" y="322.5">front</text>
+  <line class="centre-line" x1="10.0" y1="277.5" x2="590.0" y2="277.5"/>
+  <text class="label" x="14.0" y="272.5">middle</text>
+  <line class="centre-line" x1="10.0" y1="227.5" x2="590.0" y2="227.5"/>
+  <text class="label" x="14.0" y="222.5">back</text>
+  <polygon class="part-rest" points="480.0,244.8 479.7,241.4 478.7,238.1 477.0,235.0 474.8,232.4 472.2,230.2 469.1,228.6 465.8,227.6 462.4,227.2 137.6,227.2 134.2,227.6 130.9,228.6 127.8,230.2 125.2,232.4 123.0,235.0 121.3,238.1 120.3,241.4 120.0,244.8 120.0,435.8 120.3,439.2 121.3,442.5 123.0,445.6 125.2,448.3 127.8,450.4 130.9,452.1 134.2,453.1 137.6,453.4 462.4,453.4 465.8,453.1 469.1,452.1 472.2,450.4 474.8,448.3 477.0,445.6 478.7,442.5 479.7,439.2 480.0,435.8"/>
+  <polygon class="part-rest" points="475.0,244.8 474.8,242.4 474.0,240.0 472.9,237.8 471.3,235.9 469.4,234.3 467.2,233.2 464.9,232.5 462.4,232.2 137.6,232.2 135.1,232.5 132.8,233.2 130.6,234.3 128.7,235.9 127.1,237.8 126.0,240.0 125.2,242.4 125.0,244.8 125.0,435.8 125.2,438.3 126.0,440.6 127.1,442.8 128.7,444.7 130.6,446.3 132.8,447.5 135.1,448.2 137.6,448.4 462.4,448.4 464.9,448.2 467.2,447.5 469.4,446.3 471.3,444.7 472.9,442.8 474.0,440.6 474.8,438.3 475.0,435.8"/>
+  <polygon class="part-rest" points="431.6,242.8 431.5,241.8 431.2,240.9 430.8,240.0 430.1,239.3 429.4,238.7 428.5,238.2 427.6,237.9 426.6,237.8 173.4,237.8 172.4,237.9 171.5,238.2 170.6,238.7 169.9,239.3 169.2,240.0 168.8,240.9 168.5,241.8 168.4,242.8 168.4,437.8 168.5,438.8 168.8,439.7 169.2,440.6 169.9,441.3 170.6,442.0 171.5,442.4 172.4,442.7 173.4,442.8 426.6,442.8 427.6,442.7 428.5,442.4 429.4,442.0 430.1,441.3 430.8,440.6 431.2,439.7 431.5,438.8 431.6,437.8"/>
+  <polygon class="part-kept" points="480.0,330.3 120.0,330.3 120.0,435.8 120.3,439.2 121.3,442.5 123.0,445.6 125.2,448.3 127.8,450.4 130.9,452.1 134.2,453.1 137.6,453.4 462.4,453.4 465.8,453.1 469.1,452.1 472.2,450.4 474.8,448.3 477.0,445.6 478.7,442.5 479.7,439.2 480.0,435.8"/>
+  <polygon class="part-kept" points="475.0,330.3 125.0,330.3 125.0,435.8 125.2,438.3 126.0,440.6 127.1,442.8 128.7,444.7 130.6,446.3 132.8,447.5 135.1,448.2 137.6,448.4 462.4,448.4 464.9,448.2 467.2,447.5 469.4,446.3 471.3,444.7 472.9,442.8 474.0,440.6 474.8,438.3 475.0,435.8"/>
+  <polygon class="part-kept" points="431.6,330.3 168.4,330.3 168.4,437.8 168.5,438.8 168.8,439.7 169.2,440.6 169.9,441.3 170.6,442.0 171.5,442.4 172.4,442.7 173.4,442.8 426.6,442.8 427.6,442.7 428.5,442.4 429.4,442.0 430.1,441.3 430.8,440.6 431.2,439.7 431.5,438.8 431.6,437.8"/>
+  <rect class="hidden" x="134.4" y="241.6" width="331.2" height="197.4" fill="none"/>
+  <rect class="fixture-support" x="435.0" y="292.3" width="40.0" height="60.0"/>
+  <rect class="fixture-support" x="435.0" y="232.3" width="40.0" height="60.0"/>
+  <rect class="fixture-support" x="367.8" y="228.6" width="2.5" height="80.0"/>
+  <rect class="fixture-support" x="125.0" y="292.3" width="40.0" height="60.0"/>
+  <rect class="fixture-support" x="125.0" y="232.3" width="40.0" height="60.0"/>
+  <rect class="fixture-support" x="229.8" y="228.6" width="2.5" height="80.0"/>
+  <rect class="fixture-support" x="270.0" y="228.6" width="60.0" height="40.0"/>
+  <circle class="fixture-support" cx="291.4" cy="340.3" r="9.0"/>
+  <rect class="bond" x="467.0" y="316.5" width="15.0" height="22.0"/>
+  <rect class="clamp" x="468.0" y="319.5" width="70.0" height="16.0"/>
+  <circle class="holes" cx="506.0" cy="327.5" r="3.8"/>
+  <rect class="hidden" x="468.0" y="269.5" width="70.0" height="16.0" fill="none"/>
+  <circle class="hidden" cx="506.0" cy="277.5" r="3.8" fill="none"/>
+  <rect class="bond" x="118.0" y="316.5" width="15.0" height="22.0"/>
+  <rect class="clamp" x="62.0" y="319.5" width="70.0" height="16.0"/>
+  <circle class="holes" cx="94.0" cy="327.5" r="3.8"/>
+  <rect class="hidden" x="62.0" y="269.5" width="70.0" height="16.0" fill="none"/>
+  <circle class="hidden" cx="94.0" cy="277.5" r="3.8" fill="none"/>
+  <rect class="active-face" x="115.8" y="223.6" width="368.4" height="126.7"/>
+  <line class="hidden" x1="115.8" y1="308.3" x2="484.2" y2="308.3"/>
+  <circle class="holes" cx="380.0" cy="432.4" r="2.0"/>
+  <circle class="holes" cx="256.3" cy="387.8" r="2.0"/>
+  <circle class="holes" cx="228.9" cy="387.8" r="2.0"/>
+  <circle class="holes" cx="420.0" cy="354.4" r="2.0"/>
+  <circle class="holes" cx="180.0" cy="354.4" r="2.0"/>
+  <circle class="cutter" cx="180.0" cy="354.4" r="1.1"/>
+  <circle class="cutter" cx="420.0" cy="354.4" r="1.1"/>
+  <circle class="holes" cx="408.5" cy="328.5" r="0.9"/>
+  <circle class="holes" cx="256.3" cy="292.8" r="2.0"/>
+  <circle class="holes" cx="228.9" cy="292.8" r="2.0"/>
+  <line class="datum" x1="280.0" y1="340.3" x2="320.0" y2="340.3"/>
+  <line class="datum" x1="300.0" y1="360.3" x2="300.0" y2="320.3"/>
+  <text class="datum-label" x="240.0" y="370.3">X0 Y0</text>
+  <text class="label" x="14.0" y="160.0">toward the column</text>
+  <text class="label" x="14.0" y="460.0">toward you</text>
+  <line class="dims" x1="26.0" y1="360.0" x2="26.0" y2="340.3"/>
+  <line class="dims" x1="22.0" y1="360.0" x2="30.0" y2="360.0"/>
+  <line class="dims" x1="22.0" y1="340.3" x2="30.0" y2="340.3"/>
+  <text class="label" x="14.0" y="376.0">0.98</text>
+  <text class="label" x="112.8" y="440.3" text-anchor="end">E end</text>
+  <text class="label" x="487.2" y="440.3">W end</text>
+  <text class="label" x="604.0" y="290.0">step clamps from the front T-slot over</text>
+  <line class="leader" x1="601.0" y1="286.0" x2="506.0" y2="335.5"/>
+  <circle class="leader-dot" cx="506.0" cy="335.5" r="2.0"/>
+  <text class="label" x="604.0" y="306.0">folded tape, toes .64 behind the middle</text>
+  <text class="label" x="604.0" y="328.0">dashed: after the stop, the middle T-slot</text>
+  <line class="leader" x1="601.0" y1="324.0" x2="520.0" y2="285.5"/>
+  <circle class="leader-dot" cx="520.0" cy="285.5" r="2.0"/>
+  <text class="label" x="604.0" y="350.0">orange: the new far band file 09 finishes</text>
+  <line class="leader" x1="601.0" y1="346.0" x2="484.2" y2="250.3"/>
+  <circle class="leader-dot" cx="484.2" cy="250.3" r="2.0"/>
+  <text class="label" x="604.0" y="372.0">dashed: the split between its spans</text>
+  <line class="leader" x1="601.0" y1="368.0" x2="484.2" y2="308.3"/>
+  <circle class="leader-dot" cx="484.2" cy="308.3" r="2.0"/>
+  <text class="label" x="604.0" y="394.0">the holes file 12 drills: B1 (#43),</text>
+  <line class="leader" x1="601.0" y1="390.0" x2="409.5" y2="327.5"/>
+  <circle class="leader-dot" cx="409.5" cy="327.5" r="2.0"/>
+  <text class="label" x="604.0" y="410.0">C2 and C4 (#7)</text>
+  <text class="label" x="604.0" y="432.0">the 3D probe's ball in R1 (now on the</text>
+  <line class="leader" x1="601.0" y1="428.0" x2="422.0" y2="356.4"/>
+  <circle class="leader-dot" cx="422.0" cy="356.4" r="2.0"/>
+  <text class="label" x="604.0" y="448.0">right) and R2, .705 in front of the middle</text>
+  <text class="label" x="604.0" y="470.0">blue: finished in clamping A, now in front</text>
+  <line class="leader" x1="601.0" y1="466.0" x2="479.2" y2="410.3"/>
+  <circle class="leader-dot" cx="479.2" cy="410.3" r="2.0"/>
+  <text class="label" x="604.0" y="486.0">(C1, C3, C5 drilled and tapped there)</text>
+  <text class="label" x="14.0" y="554.0">0.98: the frame's middle (X0 Y0) behind the table's front edge, as in clamping A.</text>
+  <text class="label" x="405.6" y="341.4" text-anchor="end">B1</text>
+  <text class="label" x="261.4" y="297.8">C2</text>
+  <text class="label" x="233.9" y="297.8">C4</text>
+  <text class="label" x="384.0" y="428.4">C1</text>
+  <text class="label" x="261.4" y="392.8">C3</text>
+  <text class="label" x="233.9" y="392.8">C5</text>
+  <text class="label" x="420.0" y="370.4" text-anchor="middle">R1</text>
+  <text class="label" x="180.0" y="370.4" text-anchor="middle">R2</text>
+</svg>

@@ -1,60 +1,90 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 wide (T-slots dashed), the frame, its middle +1.575 from the table's middle, its band for this run shaded; the step clamps' toes on the end bars +1.50 from the frame's middle; G56 and G58 at the transferred centres of A2 and A4. Section at an end bar, 18 px/in. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: the finished frame deck up, clamping A (R toward you, W on the left), its middle .98 behind the table's front edge, its front half over the edge, on the blocks, parallels and jack of Setup 12; step clamps from the front T-slot over folded tape, toes .64 behind the middle (no stop); the 3D probe's ball in R1 and R2 (.705 behind the middle, 6.00 each side); the sockets toward the column, A2 (G56) and A4 (G58), 7.756 each side, 4.41 behind the middle, bored at their transferred centres. Section through A4 across Y, 40 px/in, seen from the right end: the 3/8 end mill at the socket's floor .880 below the land, the cross-screw hole drilled through the socket's place from the spot face into the lug beyond. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
-  <text class="title" x="16" y="18">Setup 15, files 15 and 16: clamping A, picked on C2 and C4; A2 and A4 (to scale)</text>
-  <rect class="fixture-table" x="10.0" y="207.5" width="580.0" height="165.0"/>
-  <line class="centre-line" x1="10.0" y1="340.0" x2="590.0" y2="340.0"/>
-  <line class="centre-line" x1="10.0" y1="290.0" x2="590.0" y2="290.0"/>
-  <line class="centre-line" x1="10.0" y1="240.0" x2="590.0" y2="240.0"/>
-  <rect class="part-kept" x="120.0" y="145.4" width="360.0" height="226.2" rx="17.6"/>
-  <rect class="hidden" x="125.0" y="150.4" width="350.0" height="216.2" rx="12.6" fill="none"/>
-  <rect class="hidden" x="168.4" y="156.0" width="263.2" height="205.0" rx="5.0" fill="none"/>
-  <rect class="active-face" x="116.0" y="250.5" width="368.0" height="128.0"/>
-  <rect class="fixture-support" x="125.0" y="198.5" width="40.0" height="60.0"/>
-  <rect class="fixture-support" x="435.0" y="198.5" width="40.0" height="60.0"/>
-  <rect class="fixture-support" x="132.0" y="326.5" width="60.0" height="40.0"/>
-  <rect class="fixture-support" x="408.0" y="326.5" width="60.0" height="40.0"/>
-  <rect class="bond" x="127.0" y="217.5" width="15.0" height="22.0"/>
-  <rect class="clamp" x="57.0" y="220.5" width="70.0" height="16.0"/>
-  <circle class="holes" cx="89.0" cy="228.5" r="3.8"/>
-  <rect class="bond" x="458.0" y="217.5" width="15.0" height="22.0"/>
-  <rect class="clamp" x="473.0" y="220.5" width="70.0" height="16.0"/>
-  <circle class="holes" cx="511.0" cy="228.5" r="3.8"/>
-  <rect class="fixture-support" x="270.0" y="330.2" width="60.0" height="40.0"/>
-  <rect class="fixture-support" x="229.8" y="290.2" width="2.5" height="80.0"/>
-  <rect class="fixture-support" x="367.8" y="290.2" width="2.5" height="80.0"/>
-  <circle class="fixture-support" cx="308.6" cy="258.5" r="9.0"/>
-  <text class="label" x="326.0" y="235.5">jack</text>
-  <text class="label" x="488.0" y="262.5">W end</text>
-  <text class="label" x="68.0" y="262.5">E end</text>
-  <line class="datum" x1="280.0" y1="258.5" x2="320.0" y2="258.5"/>
-  <line class="datum" x1="300.0" y1="278.5" x2="300.0" y2="238.5"/>
-  <text class="datum-label" x="306.0" y="278.5">X0 Y0</text>
-  <circle class="holes" cx="256.3" cy="211.0" r="2.4"/>
-  <text class="label" x="261.3" y="203.0">C2</text>
-  <circle class="holes" cx="228.9" cy="211.0" r="2.4"/>
-  <text class="label" x="233.9" y="203.0">C4</text>
-  <circle class="holes" cx="455.1" cy="346.7" r="10.0"/>
-  <circle class="cutter" cx="461.2" cy="346.7" r="3.8"/>
-  <text class="label" x="435.1" y="406.5">3/8 end mill, circling the bore</text>
-  <line class="leader" x1="432.1" y1="402.5" x2="461.4" y2="350.4"/>
-  <circle class="leader-dot" cx="461.4" cy="350.4" r="2"/>
-  <text class="label" x="415.1" y="350.7">A2</text>
-  <circle class="holes" cx="144.9" cy="346.7" r="10.0"/>
-  <text class="label" x="170.9" y="351.2">A4</text>
-  <text class="label" x="12.0" y="424.0">toward you</text>
-  <text class="label" x="12.0" y="158.0">back of the table</text>
-  <rect class="fixture-table" x="573.0" y="470.0" width="234.0" height="7.2"/>
-  <rect class="fixture-support" x="690.0" y="452.0" width="54.0" height="18.0"/>
-  <rect class="fixture-support" x="592.8" y="452.0" width="36.0" height="18.0"/>
-  <polygon class="part-kept" points="588.2,450.9 588.2,441.9 592.7,441.9 592.7,417.1 787.3,417.1 787.3,441.9 791.8,441.9 791.8,450.9"/>
-  <polygon class="paper" points="601.2,452.0 601.2,424.1 778.8,424.1 778.8,452.0"/>
-  <rect class="bond" x="705.3" y="415.3" width="23.4" height="1.8"/>
-  <text class="label" x="762.0" y="404.5">folded tape</text>
-  <line class="leader" x1="762.0" y1="407.5" x2="727.8" y2="416.2"/>
-  <circle class="leader-dot" cx="727.8" cy="416.2" r="2"/>
-  <rect class="clamp" x="708.0" y="408.1" width="18.0" height="7.2"/>
-  <text class="label" x="573.0" y="388.3">deck up on 1 in blocks</text>
-  <text class="label" x="573.0" y="493.4">section at an end bar</text>
-  <text class="label" x="16" y="530">A2 and A4 bored at their transferred centres. Tape fill: folded tape under each toe.</text>
+  <text class="title" x="16" y="18">Setup 15, files 16 and 17: clamping A, picked on R1 and R2; A2 and A4 (plan 20 px/in, section 40 px/in)</text>
+  <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
+  <line class="centre-line" x1="10.0" y1="327.5" x2="590.0" y2="327.5"/>
+  <text class="label" x="14.0" y="322.5">front</text>
+  <line class="centre-line" x1="10.0" y1="277.5" x2="590.0" y2="277.5"/>
+  <text class="label" x="14.0" y="272.5">middle</text>
+  <line class="centre-line" x1="10.0" y1="227.5" x2="590.0" y2="227.5"/>
+  <text class="label" x="14.0" y="222.5">back</text>
+  <polygon class="part-kept" points="480.0,244.8 479.7,241.4 478.7,238.1 477.0,235.0 474.8,232.4 472.2,230.2 469.1,228.6 465.8,227.6 462.4,227.2 137.6,227.2 134.2,227.6 130.9,228.6 127.8,230.2 125.2,232.4 123.0,235.0 121.3,238.1 120.3,241.4 120.0,244.8 120.0,435.8 120.3,439.2 121.3,442.5 123.0,445.6 125.2,448.3 127.8,450.4 130.9,452.1 134.2,453.1 137.6,453.4 462.4,453.4 465.8,453.1 469.1,452.1 472.2,450.4 474.8,448.3 477.0,445.6 478.7,442.5 479.7,439.2 480.0,435.8"/>
+  <polygon class="part-kept" points="475.0,244.8 474.8,242.4 474.0,240.0 472.9,237.8 471.3,235.9 469.4,234.3 467.2,233.2 464.9,232.5 462.4,232.2 137.6,232.2 135.1,232.5 132.8,233.2 130.6,234.3 128.7,235.9 127.1,237.8 126.0,240.0 125.2,242.4 125.0,244.8 125.0,435.8 125.2,438.3 126.0,440.6 127.1,442.8 128.7,444.7 130.6,446.3 132.8,447.5 135.1,448.2 137.6,448.4 462.4,448.4 464.9,448.2 467.2,447.5 469.4,446.3 471.3,444.7 472.9,442.8 474.0,440.6 474.8,438.3 475.0,435.8"/>
+  <polygon class="part-kept" points="431.6,242.8 431.5,241.8 431.2,240.9 430.8,240.0 430.1,239.3 429.4,238.7 428.5,238.2 427.6,237.9 426.6,237.8 173.4,237.8 172.4,237.9 171.5,238.2 170.6,238.7 169.9,239.3 169.2,240.0 168.8,240.9 168.5,241.8 168.4,242.8 168.4,437.8 168.5,438.8 168.8,439.7 169.2,440.6 169.9,441.3 170.6,442.0 171.5,442.4 172.4,442.7 173.4,442.8 426.6,442.8 427.6,442.7 428.5,442.4 429.4,442.0 430.1,441.3 430.8,440.6 431.2,439.7 431.5,438.8 431.6,437.8"/>
+  <rect class="hidden" x="134.4" y="241.6" width="331.2" height="197.4" fill="none"/>
+  <rect class="fixture-support" x="435.0" y="292.3" width="40.0" height="60.0"/>
+  <rect class="fixture-support" x="435.0" y="232.3" width="40.0" height="60.0"/>
+  <rect class="fixture-support" x="367.8" y="228.6" width="2.5" height="80.0"/>
+  <rect class="fixture-support" x="125.0" y="292.3" width="40.0" height="60.0"/>
+  <rect class="fixture-support" x="125.0" y="232.3" width="40.0" height="60.0"/>
+  <rect class="fixture-support" x="229.8" y="228.6" width="2.5" height="80.0"/>
+  <rect class="fixture-support" x="270.0" y="228.6" width="60.0" height="40.0"/>
+  <circle class="fixture-support" cx="308.6" cy="340.3" r="9.0"/>
+  <rect class="bond" x="467.0" y="316.5" width="15.0" height="22.0"/>
+  <rect class="clamp" x="468.0" y="319.5" width="70.0" height="16.0"/>
+  <circle class="holes" cx="506.0" cy="327.5" r="3.8"/>
+  <rect class="bond" x="118.0" y="316.5" width="15.0" height="22.0"/>
+  <rect class="clamp" x="62.0" y="319.5" width="70.0" height="16.0"/>
+  <circle class="holes" cx="94.0" cy="327.5" r="3.8"/>
+  <circle class="holes" cx="220.0" cy="248.2" r="2.0"/>
+  <circle class="holes" cx="343.7" cy="292.8" r="2.0"/>
+  <circle class="holes" cx="371.1" cy="292.8" r="2.0"/>
+  <circle class="holes" cx="180.0" cy="326.2" r="2.0"/>
+  <circle class="holes" cx="420.0" cy="326.2" r="2.0"/>
+  <circle class="holes" cx="191.5" cy="352.2" r="0.9"/>
+  <circle class="holes" cx="343.7" cy="387.8" r="2.0"/>
+  <circle class="holes" cx="371.1" cy="387.8" r="2.0"/>
+  <circle class="cutter" cx="180.0" cy="326.2" r="1.1"/>
+  <circle class="cutter" cx="420.0" cy="326.2" r="1.1"/>
+  <circle class="holes" cx="144.9" cy="252.1" r="10.0"/>
+  <circle class="holes" cx="455.1" cy="252.1" r="10.0"/>
+  <line class="datum" x1="280.0" y1="340.3" x2="320.0" y2="340.3"/>
+  <line class="datum" x1="300.0" y1="360.3" x2="300.0" y2="320.3"/>
+  <text class="datum-label" x="240.0" y="370.3">X0 Y0</text>
+  <text class="label" x="14.0" y="160.0">toward the column</text>
+  <text class="label" x="14.0" y="460.0">toward you</text>
+  <line class="dims" x1="26.0" y1="360.0" x2="26.0" y2="340.3"/>
+  <line class="dims" x1="22.0" y1="360.0" x2="30.0" y2="360.0"/>
+  <line class="dims" x1="22.0" y1="340.3" x2="30.0" y2="340.3"/>
+  <text class="label" x="14.0" y="376.0">0.98</text>
+  <text class="label" x="112.8" y="440.3" text-anchor="end">W end</text>
+  <text class="label" x="487.2" y="440.3">E end</text>
+  <text class="label" x="130.0" y="140.0">A2 (G56)</text>
+  <line class="leader" x1="144.9" y1="145.0" x2="144.9" y2="242.1"/>
+  <circle class="leader-dot" cx="144.9" cy="242.1" r="2.0"/>
+  <circle class="cutter" cx="455.1" cy="245.8" r="3.8"/>
+  <line class="dims" x1="455.1" y1="176.0" x2="455.1" y2="190.0"/>
+  <line class="arrow" x1="455.1" y1="183.0" x2="431.1" y2="183.0"/>
+  <text class="label" x="460.1" y="188.0">A</text>
+  <line class="dims" x1="455.1" y1="459.3" x2="455.1" y2="473.3"/>
+  <line class="arrow" x1="455.1" y1="466.3" x2="431.1" y2="466.3"/>
+  <text class="label" x="460.1" y="471.3">A</text>
+  <text class="label" x="604.0" y="330.0">step clamp from the front T-slot over</text>
+  <line class="leader" x1="601.0" y1="326.0" x2="506.0" y2="335.5"/>
+  <circle class="leader-dot" cx="506.0" cy="335.5" r="2.0"/>
+  <text class="label" x="604.0" y="346.0">folded tape, toe .64 behind the middle</text>
+  <text class="label" x="604.0" y="368.0">A4 (G58), the 3/8 end mill in it; A2 and</text>
+  <line class="leader" x1="601.0" y1="364.0" x2="464.2" y2="255.1"/>
+  <circle class="leader-dot" cx="464.2" cy="255.1" r="2.0"/>
+  <text class="label" x="604.0" y="384.0">A4, toward the column, bored at their</text>
+  <text class="label" x="604.0" y="400.0">transferred centres</text>
+  <text class="label" x="604.0" y="422.0">the 3D probe's ball in R1 and R2,</text>
+  <line class="leader" x1="601.0" y1="418.0" x2="422.0" y2="328.2"/>
+  <circle class="leader-dot" cx="422.0" cy="328.2" r="2.0"/>
+  <text class="label" x="604.0" y="438.0">.705 behind the middle, 6.00 each side</text>
+  <text class="label" x="14.0" y="554.0">0.98: the frame's middle (X0 Y0) behind the table's front edge.</text>
+  <rect class="fixture-table" x="620.0" y="268.0" width="164.0" height="12.0"/>
+  <rect class="fixture-support" x="620.0" y="228.0" width="116.0" height="40.0"/>
+  <polygon class="part-kept" points="624.8,168.4 638.2,168.4 638.2,186.4 663.8,186.4 663.8,228.0 746.2,228.0 746.2,208.0 736.2,208.0 736.2,152.8 624.0,152.8 621.2,156.8 624.8,163.2"/>
+  <polygon class="holes" points="676.3,152.8 676.3,188.0 716.5,188.0 716.5,152.8"/>
+  <polygon class="holes" points="736.2,175.0 729.4,175.0 729.4,172.1 716.5,172.1 716.5,163.9 729.4,163.9 729.4,161.0 736.2,161.0"/>
+  <polygon class="holes" points="676.3,171.2 652.2,171.2 652.2,164.8 676.3,164.8"/>
+  <path class="cutter" d="M701.5,108.0 L701.5,186.2 A7.5,1.8 0 0 0 716.5,186.2 L716.5,108.0 L714.6,111.0 L710.9,105.0 L707.1,111.0 L703.4,105.0 L701.5,108.0 Z"/>
+  <text class="label" x="600.0" y="36.0">section through A4 across Y, seen from the right</text>
+  <text class="label" x="600.0" y="52.0">end: the end mill at the socket's floor, .880</text>
+  <text class="label" x="600.0" y="68.0">below the land; the cross-screw hole through</text>
+  <text class="label" x="600.0" y="84.0">the socket's place, from the spot face (Setup 14)</text>
+  <text class="label" x="184.0" y="322.2">R1</text>
+  <text class="label" x="416.0" y="322.2" text-anchor="end">R2</text>
 </svg>
