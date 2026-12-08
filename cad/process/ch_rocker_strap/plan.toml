@@ -269,10 +269,13 @@ outline_breakthrough_mm = 0.165
 # the through cut stops 0.115 mm above the plate top, so ch-rocker-strap-04-outline
 # first stops the 1/8 in end mill, spindle off, the gap over bare plate: the go
 # leaf slides under, the no-go does not, so the tool-setter length is right
-# within .001 either way. The point: 2.625 from X0, midway between clamp
-# stations 1 and 2, and 2.165 from the fence, .29 in front of the clamp
-# pockets' back wall (1.877) and .34 behind the plate's front edge (2.500).
-length_check_x_mm = 66.675
+# within .001 either way. The plate is taped everywhere in front of the
+# blank (Setup 5 Op 40), so the point sits past the tape's right end
+# (tape_plate_past_blank_mm, Op 40's "1/4 past the blank's right end") and
+# inside the plate's: X 12.400, .150 past the tape and .100 in from the end,
+# over the right jack; Y 2.165 from the fence, in front of the blank.
+tape_plate_past_blank_mm = 6.35
+length_check_x_mm = 314.96
 length_check_y_mm = -54.991
 length_check_gap_mm = 0.127
 length_check_go_mm = 0.1016
@@ -532,9 +535,10 @@ instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. The .200 edge
 # fixture's necessity register, stays.
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Once per vise setup: on the table, the 3-4 in jack under the plate's right end; the jack screw on a 1-2-3 block laid flat under its left end. Pads within {{process.jack_from_plate_end_max_mm:in.2dot}} of the ends ({{process.plate_underside_height_mm:in.3dot}} up)." },
-  { kind = "action", text = "Indicator on the plate top over each pad: run the jack up till the needle moves, back to zero, lock it." },
-  { kind = "stop", text = "Needle will not return to zero: back the jack off and set it again." },
+  { kind = "action", text = "Once per vise setup: the 3-4 in jack on the table under the plate's right end; the jack screw on a 1-2-3 block laid flat under its left end. Pads within {{process.jack_from_plate_end_max_mm:in.2dot}} of the ends ({{process.plate_underside_height_mm:in.3dot}} up)." },
+  { kind = "action", text = "Indicator zeroed on the plate top over each pad: run the jack up till the needle moves, back to zero, lock it." },
+  { kind = "check", text = "Locked: the needle reads zero within .0005." },
+  { kind = "stop", text = "Off: unlock, set the jack again. Off with both jacks down: the plate moved; Op 20 again." },
 ]
 
 # Owner ruling 2026-11-23: "Pick one washer from the pack of 100 by
@@ -744,7 +748,7 @@ holding = "Blank bonded to the plate under its whole face: blue painter's tape o
 # X .92-11.08 (ch_rocker_strap_tl_sub_plate_spec), so all the face Y0 is
 # set on lies behind the blank, and the bonded blank covers the hub
 # counterbore (Codjiflo #3876 r1): no zero is probed through the blank.
-datum = "Program ch-rocker-strap-04-outline. `G54` unchanged: Y0 fence, X0 end stop; Z0 the plate top; the file works {{process.tape_stack_mm:in.3dot}} above it for the tape stack (blue tape, CA glue, blue tape). The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-03-finish-face-2-hub drilled it, and set the blank square. The jacks stay under the plate ends as Setup 2 set them. The plate moved under the bonded blank: X0 and Y0 cannot be set with it on (it covers the fence's and the end stop's faces). Peel the blank off, indicate the plate and set its jacks and all three zeros again on the bare plate as Setup 2 does, then re-tape and re-bond it from the degrease."
+datum = "Program ch-rocker-strap-04-outline. `G54` unchanged: Y0 fence, X0 end stop; Z0 the plate top; the file works {{process.tape_stack_mm:in.3dot}} above it for the tape stack (blue tape, CA glue, blue tape). The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-03-finish-face-2-hub drilled it, and set the blank square. The jacks stay under the plate ends as Setup 2 set them. The plate moved under the bonded blank: X0 and Y0 cannot be set with it on (it covers the fence's and the end stop's faces). Peel the blank off, back the jacks off, indicate the plate, set all three zeros and then the jacks again on the bare plate as Setup 2 does, then re-tape and re-bond it from the degrease."
 diagram = { file = "diagrams/outline.svg", alt = "Plan of the sub-plate: blank bonded to the plate (blue tape, CA glue, blue tape) against the fence, no edge clamps; screw and washer at the hub hole; the fence notched under both tips of the strap; the 1/8 in end mill's slot runs round the whole outline, top arc toward the fence." }
 # Top: the strap on the thickest stack; deepest: the through cut stops in
 # the stack, above the plate top.
@@ -789,7 +793,7 @@ steps = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Tape the plate with ScotchBlue 2090 (1.41 in wide), two strips along X from the end stop to 1/4 past the blank's right end: the first with its edge on the fence face, the second butted to it. Edges touching, never overlapped, no gap over 1/32. The seam is {{process.tape_seam_plate_mm:in.2dot}} from the fence." },
+  { kind = "action", text = "Tape the plate with ScotchBlue 2090 (1.41 in wide), two strips along X from the end stop to {{process.tape_plate_past_blank_mm:in.2dot}} past the blank's right end, no further: the first with its edge on the fence face, the second butted to it. Edges touching, never overlapped, no gap over 1/32. The seam is {{process.tape_seam_plate_mm:in.2dot}} from the fence." },
   { kind = "action", text = "Cut the plate's tape away with a knife over the counterbore, round its edge, and along the plate's front edge." },
 ]
 
@@ -854,7 +858,12 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-04-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out of the collet; set 2800). It stops first, spindle off, the cutter {{process.length_check_gap_mm:in.3dot}} over the bare plate in front of the blank: the {{process.length_check_go_mm:in.3dot}} feeler slides under, the {{process.length_check_no_go_mm:in.3dot}} does not. Either fails: abort, clean the tool setter, run the file again. Then no stop: the next four ops are its stages."
+steps = [
+  { kind = "action", text = "Run ch-rocker-strap-04-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800). First stop (`M0`), spindle off: the cutter {{process.length_check_gap_mm:in.3dot}} over bare plate past the tape." },
+  { kind = "check", text = "The {{process.length_check_go_mm:in.3dot}} feeler slides under the cutter; the {{process.length_check_no_go_mm:in.3dot}} does not." },
+  { kind = "stop", text = "Either fails: abort, clean the tool setter, run the file again." },
+  { kind = "action", text = "Both pass: Cycle Start. No other stop: the next four ops are its stages." },
+]
 rpm = 2800
 feed = "{{process.outline_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 fluid = "mill"
@@ -883,7 +892,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, no stop. Outline rough: a slot {{process.outline_finish_stock_mm:in.3dot}} outside the strap's edge, full perimeter, levels ≤ {{process.outline_rough_step_mm:in.3dot}}, down to a skin {{process.outline_skin_mm:in.3dot}} thick."
+instruction = "Same file, no stop. Outline rough: a slot {{process.outline_finish_stock_mm:in.3dot}} outside the strap's edge, full perimeter, levels ≤ {{process.outline_rough_step_mm:in.3dot}}, down to a skin {{process.outline_skin_mm:in.3dot}} thick. First blank: watch its first level pass outside the washer."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 fluid = "mill"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste", kind = "waste", area_mm2 = "{{cad.front_waste_area_mm2}}" }] } }

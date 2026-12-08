@@ -113,13 +113,14 @@ CLEAR_MM = 5.0
 # The flip stop lifts the 1/2 in end mill this far above the plate, room to
 # release the clamps and turn the blank over beneath it.
 FLIP_LIFT_MM = 50.0
-# The tool-length check's point must stand this far in front of the blank
-# (past the clamp pockets, whose back wall is .377 in front of it), this far
-# behind the plate's front edge (the feeler's way in), and this far along X
-# from every clamp station (between the pockets).
-LENGTH_CHECK_FRONT_OF_BLANK_MIN_MM = 12.7
+# The tool-length check's point: the cutter must stand this far past the
+# plate tape's right end (the plate is taped everywhere in front of the
+# blank, so that end is the nearest bare plate), wholly inside the plate's
+# right end by this much, and this far behind its front edge (the feeler's
+# way in).
+LENGTH_CHECK_PAST_TAPE_MIN_MM = 2.0
+LENGTH_CHECK_INSIDE_PLATE_MIN_MM = 0.5
 LENGTH_CHECK_BEHIND_PLATE_FRONT_MIN_MM = 6.35
-LENGTH_CHECK_FROM_CLAMP_MIN_MM = 25.4
 # The posted outline's cutter centre may stray from its offset by this share
 # of the tightest printed band locating that edge; the rest is the machine's.
 BAND_FRACTION = 0.1
@@ -710,22 +711,24 @@ def context(
         raise ValueError(
             f"length check: a cutter {gap - go:.4f} mm long still passes, and the through cut at Z {through:.4f} then reaches the plate"
         )
+    r8th = em_eighth / 2
     plate_front = -(p["plate_width_mm"] - p["fence_width_mm"])
-    if -bw - (cy + em_eighth / 2) < LENGTH_CHECK_FRONT_OF_BLANK_MIN_MM:
-        raise ValueError(f"length check Y {cy} is not {LENGTH_CHECK_FRONT_OF_BLANK_MIN_MM} mm in front of the blank")
-    if (cy - em_eighth / 2) - plate_front < LENGTH_CHECK_BEHIND_PLATE_FRONT_MIN_MM:
+    tape_end = bl + p["tape_plate_past_blank_mm"]
+    plate_end = p["plate_start_x_mm"] + p["plate_length_mm"]
+    if (cx - r8th) - tape_end < LENGTH_CHECK_PAST_TAPE_MIN_MM:
+        raise ValueError(f"length check X {cx} is not {LENGTH_CHECK_PAST_TAPE_MIN_MM} mm past the plate tape's end at {tape_end}")
+    if plate_end - (cx + r8th) < LENGTH_CHECK_INSIDE_PLATE_MIN_MM:
+        raise ValueError(f"length check X {cx} is not {LENGTH_CHECK_INSIDE_PLATE_MIN_MM} mm inside the plate's end at {plate_end}")
+    if (cy - r8th) - plate_front < LENGTH_CHECK_BEHIND_PLATE_FRONT_MIN_MM:
         raise ValueError(f"length check Y {cy} is not {LENGTH_CHECK_BEHIND_PLATE_FRONT_MIN_MM} mm behind the plate's front edge")
-    clamps = [p[f"clamp_{k}_x_mm"] for k in range(1, 5)]
-    if not 0 <= cx <= bl or min(abs(cx - x) for x in clamps) < LENGTH_CHECK_FROM_CLAMP_MIN_MM:
-        raise ValueError(f"length check X {cx} is off the blank's length or within {LENGTH_CHECK_FROM_CLAMP_MIN_MM} mm of a clamp station")
     gap_in, go_in, no_go_in = (f"{v / IN:.3f}".lstrip("0") for v in (gap, go, no_go))
     length_check_gcode = [
         f"G0 Z{FLIP_LIFT_MM:.3f}",
         f"G0 X{cx:.4f} Y{cy:.4f}",
         f"G0 Z{top4_max + SAFE_MM:.4f}",
         f"G1 Z{gap:.4f} F{outline_plunge:.1f}",
-        f"%msg PAUSE: SPINDLE OFF. LENGTH CHECK, THE CUTTER {gap_in} OVER THE BARE PLATE: THE {go_in} FEELER SLIDES UNDER IT,"
-        f" THE {no_go_in} DOES NOT. EITHER FAILS: ABORT, CLEAN THE TOOL SETTER, RUN THE FILE AGAIN. BOTH PASS: CYCLE START",
+        f"%msg PAUSE: SPINDLE OFF. LENGTH CHECK, THE CUTTER {gap_in} OVER BARE PLATE PAST THE TAPE'S RIGHT END: THE {go_in} FEELER"
+        f" SLIDES UNDER IT, THE {no_go_in} DOES NOT. EITHER FAILS: ABORT, CLEAN THE TOOL SETTER, RUN THE FILE AGAIN. BOTH PASS: CYCLE START",
         "M0",
         f"G1 Z{top4_max + SAFE_MM:.4f} F{outline_plunge:.1f}",
         f"G0 Z{FLIP_LIFT_MM:.3f}",
