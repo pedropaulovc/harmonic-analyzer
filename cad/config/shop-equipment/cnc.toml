@@ -73,8 +73,10 @@ acceleration_mm_per_sec2 = { x = 200.0, y = 200.0, z = 250.0 }
 # does not alarm.
 atc = "none"
 probe_hard_limit = false
-probe_pin = "gpio.5:pd (active high, pull-down): the 3D touch probe (gauges.touch-probe-3d), reported as Pn:P"
-toolsetter_pin = "gpio.21:low:pu: the tool-setter puck's lead, its clip to GND (fixtures.tool-setter-sainsmart), reported as Pn:T on 4.1.1"
+# Probe pins from the 2026-12-07 config export; the hardware on each is
+# cncjs-whb04b6-el400-integration PR #38's (docs/probing-manual).
+probe_pin = "gpio.5:low:pu (active low, pull-up): the XUNKUANER WP-500 3D touch probe (gauges.touch-probe-3d), normally open, reported as Pn:P"
+toolsetter_pin = "gpio.21:pu (active high, pull-up): the Bobbercycle tool setter (fixtures.tool-setter-bobbercycle), normally closed (an unplugged or broken lead reads as tripped and every probe move alarms), reported as Pn:T"
 probe_check_mode_start = true
 # An M6 only pauses the file: no atc, and FluidNC stores the tool number and
 # moves nothing (GCode.cpp 1744-1749). The operator runs macros 4 and 5 over
@@ -128,9 +130,10 @@ cite = [
 # the ball's centre stops half of it short of the face. The shop's standing
 # "Zeroing" row touches at F3.0 (76.2 mm/min, this feed to the inch's tenth)
 # and prints the radius, .0549 in; a plan's process.probe_radius_mm carries it
-# for its recipe (cad/scripts/test_traveler_zeroing.py pins both here). Z
-# needs no pre-travel: macro 0 sets Z0 at the latched trigger and measures
-# the probe on the setter the same way (PR #38).
+# for its recipe (cad/scripts/test_traveler_zeroing.py pins both here). A Z
+# touch sets Z0 where the stylus trips; the WP-500's Z pre-travel is #4213's
+# to measure (the owner's paper check after a macro 0 Z0 read 0.008 mm, PR
+# #38 section 4 step 4).
 [cnc.touch-probe]
 probe = "retired: the unbranded NPN probe (until 2026-12-07); the WP-500 is not calibrated yet (#4213)"
 effective_tip_dia_mm = 2.79

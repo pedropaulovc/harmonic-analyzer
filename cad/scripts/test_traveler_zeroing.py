@@ -6,10 +6,9 @@ the probe is a XUNKUANER WP-500 and the tool setter a Bobbercycle, owner's
 probing manual cncjs-whb04b6-el400-integration PR #38): the mechanical edge
 finder and the end mill dragged on a feeler leaf gave way to touches the
 controller stops on. The shop's standing page (row "Zeroing") prints the
-touch once: an incremental ``G38.2`` toward an X or Y face at ``F3.0``, back
-to ``G90``, then the step's ``G10 L20 P1``; a Z0 is macro 0, which sets it
-at the latched trigger and measures the probe on the setter the same way. A
-side touch stops with the ball's centre the probe's effective radius short
+touch once: an incremental ``G38.2`` toward the face at ``F3.0``, back to
+``G90``, then the step's ``G10 L20 P1``; after a Z0 set, macro 3 stores the
+setter reference again before the next ``M6``. A side touch stops with the ball's centre the probe's effective radius short
 of the face, which is half the calibrated effective tip in the inventory
 (``cnc.toml`` ``cnc.touch-probe``, the retired probe's until the WP-500 is
 calibrated, #4213); a plan whose recipe needs it carries it as
@@ -301,9 +300,8 @@ def test_the_standing_page_prints_the_touch_and_the_radius() -> None:
     assert len(zeroing) == 1, "the standing page prints the touch once"
     text = zeroing[0]
     assert f"G10 L20 P1 X-{probe_radius_in()}" in text and f"stops the probe radius, {probe_radius_in()}, short" in text
-    # Z0 is macro 0, where a step prints `G10 L20 P1 Z0`.
-    assert "`G10 L20 P1 Z0`: macro 0" in text
-    assert {m[1] for m in TOUCH.finditer(text)} == {"X"}
+    assert "`G10 L20 P1 Z0`" in text and "macro 3 before the next `M6`" in text
+    assert {m[1] for m in TOUCH.finditer(text)} == {"X", "Z"}
     assert findings(texts, KEEP_STANDING_FINDER, {}, plan=False) == []
 
 
