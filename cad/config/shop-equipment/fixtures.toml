@@ -370,7 +370,7 @@ pieces = 2
 note = "Not made: sawn square from stock.1018-flat-1x2 (to order), burrs filed off; in one 1 in face of each, two 3/8-16 holes tapped 1-1/4 deep (5/16 drill 1-1/2 deep), 1.25 and 3.25 from one end; through each angle plate's upright leg (fixtures.angle-plate-4, not slotted), centred, two 13/32 holes to match. The pair of uprights serves MHA-FR-01 Setup 14 (11 in: under the frame's face on edge, so a tool crossing over the face at the top of Z clears them too): one on edge against each angle plate, bolted to it from behind (fixtures.shcs-3-8-16x1-1-2), the plate step-clamped to the table, the frame C-clamped to the upright near the cuts."
 
 [fixtures.shcs-3-8-16x1-1-2]
-name = "3/8-16 x 1-1/2 in socket head cap screws, nine"
+name = "3/8-16 x 1-1/2 in socket head cap screws, seven"
 kind = "fixture"
 status = "to_order"
 pieces = 7

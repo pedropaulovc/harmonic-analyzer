@@ -210,6 +210,9 @@ boss_cross_from_top_mm = 24.384
 # Ø; the #21 this far out of the ER16 collet (its 2-1/8 flute clear, the
 # jobber's 3-1/4 leaving 1.00 of shank in the collet).
 pin_from_inner_mm = 17.145
+# Setup 14's second cope (the rail turned about X) sets its top face at
+# Y-1.5600, twice this, and Op 450 touches it at Y-1.6149 (less the ball's
+# .0549): both printed there, so change them with this.
 pin_from_pre_weld_top_mm = 19.812
 pin_hole_depth_mm = 12.7
 pin_drill_projection_mm = 57.15
@@ -1255,8 +1258,8 @@ uses = ["probe", "angle-plate", "rail-upright", "shcs", "step-clamps", "c-clamps
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. A 4 in angle plate on the table on its plain leg, its drilled leg up and its face away from you (+Y), its foot toward you held down by two step clamps (LMS 1268 kit), toes on the foot between its webs, studs in the T-slot in front of it. Against its face the 7.00 rail upright stands on its end on the table, on edge (1 in along X, 2 in along Y), its tapped 1 in face on the plate, bolted from behind by two 3/8-16 × 1-1/2 cap screws, 1.25 and 3.25 up. WEST, then EAST, each end up in turn: the rail on end on the table, the cope to be drilled up, its inner side flat on the upright's face, its top face flush with the upright's edge away from you (the 1-2-3 block on end against both), so EAST's hub stands .19 clear of the plate; two C-clamps across rail and upright, the upper centred .50 below the upright's top (.96 below the cope), the lower 5.30 up, above EAST's hub. Before tightening: a 1-2-3 block on end on the table against the rail's top face, the rail pressed square to it (no light between)."
-datum = "fr-top-frame-15. `G54` X0 the rail's inner side (the upright's face); Y0 its top face; Z0 the cope's deepest point."
+holding = "Vise off. A 4 in angle plate on the table on its plain leg, its drilled leg up and its face away from you (+Y), its foot toward you held down by two step clamps (LMS 1268 kit), toes on the foot between its webs, studs in the T-slot in front of it. Against its face the 7.00 rail upright stands on its end on the table, on edge (1 in along X, 2 in along Y), its tapped 1 in face on the plate, bolted from behind by two 3/8-16 × 1-1/2 cap screws, 1.25 and 3.25 up. WEST, then EAST, each cope in turn: the rail on end on the table, the cope to be drilled up, its inner side flat on the upright's face. First cope: its top face flush with the upright's edge away from you, so EAST's hub stands .19 clear of the plate. Second cope: the rail turned end for end about X, its inner side still on the upright: its underside flush with that edge, its top face toward the plate, .44 clear of it; EAST's hub stands past the edge, above the block. Two C-clamps across rail and upright, the upper centred .50 below the upright's top (.96 below the cope), the lower 5.30 up, above EAST's hub. Before tightening: a 1-2-3 block on end on the table against the face flush with the upright's edge (the top face, then the underside), the rail pressed square to it (no light between)."
+datum = "fr-top-frame-15. `G54` X0 the rail's inner side (the upright's face); Y0 its top face at the first cope; at the second, turned, the top face at Y−1.5600, so the file's Y−.7800 is .780 from it either way; Z0 the cope's deepest point."
 diagram = { file = "diagrams/rail-pin.svg", alt = "File 15, to scale: from the front, the side rail on end on the table, its cope up, its inner side C-clamped to the 7.00 upright bolted to the angle plate, the upper clamp .96 below the cope; the #21 in the ER16 chuck .50 into the cope's deepest point, .675 from the inner side; the section across the rail at the pin hole, .780 below the top face, the 1-2-3 block squaring it." }
 envelope = { x_span_mm = ["{{process.east_blank_width_mm}}", 4.7625], y_span_mm = ["{{process.east_preweld_height_mm}}", 4.7625], work_top_mm = ["{{process.side_blank_length_mm}}"], deepest_cut_mm = [175.58], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", 25.4], shortest_tool_mm = ["{{process.er16_projection_mm}}", "{{process.pin_drill_projection_mm}}"] }
 vise_hold = "other"
@@ -1265,8 +1268,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "solid", extent_mm = [0, 41.275], seat = "the rail's inner side clamped flat to its upright, its lower end on the table", seat_mm = [0, 34.29] }
 
 [[setups.operations]]
-instruction = "3D probe .25 below the cope's deepest point: X0 the inner side, Y0 the top face; Z0 on the cope's deepest point."
-instruction_detailed = "3D probe, ball .25 below the cope's deepest point, .20 in from the top face: the inner side toward +X, `G10 L20 P1 X-.0549`. Raise; ball beyond the top face at X{{process.pin_from_inner_mm:in.3dot}}, .25 below: toward −Y, `G10 L20 P1 Y.0549`. Raise; `G0 X{{process.pin_from_inner_mm:in.4dot}} Y-.5000`; ball down onto the cope: `G10 L20 P1 Z0`."
+instruction = "3D probe .25 below the cope's deepest point: X0 the inner side; Y0 the top face (second cope: the top face Y−1.5600); Z0 on the cope's deepest point."
+instruction_detailed = "3D probe, ball .25 below the cope's deepest point, .20 in from the top face: the inner side toward +X, `G10 L20 P1 X-.0549`. Raise; ball beyond the top face at X{{process.pin_from_inner_mm:in.3dot}}, .25 below: toward −Y, `G10 L20 P1 Y.0549`; second cope, the top face toward you: toward +Y, `G10 L20 P1 Y-1.6149` (top face −1.5600 − probe radius .0549). Raise; `G0 X{{process.pin_from_inner_mm:in.4dot}} Y-.5000`; ball down onto the cope: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
