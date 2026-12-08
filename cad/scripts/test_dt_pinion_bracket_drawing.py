@@ -126,8 +126,10 @@ def test_decimal_places_cover_every_marked_dimension_and_resolve_fit_bands() -> 
     assert set(by_name) == set(_kept())
     # A banded dimension must print finely enough to resolve its own band,
     # otherwise the displayed limits round into each other (inch sheet).
+    # The pivot bore's reamer band is unprinted: it prints the .251 reamer's
+    # three places (rule 4 form 3).
+    assert by_name["PivotBoreDia"] == 3
     for name, band in (
-        ("PivotBoreDia", dt_pinion_bracket_spec.PIVOT_BORE_BAND),
         ("ArborBoreDia", dt_pinion_bracket_spec.ARBOR_BORE_BAND),
         ("PinSeatDia", dt_pinion_bracket_spec.PIN_SEAT_DIA_BAND),
     ):
