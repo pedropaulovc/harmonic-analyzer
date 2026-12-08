@@ -65,7 +65,7 @@
   <text class="label" x="738.0" y="342.0">fifth block, on end</text>
   <line class="leader" x1="480.0" y1="500.0" x2="305.2" y2="368.3"/>
   <circle class="leader-dot" cx="305.2" cy="368.3" r="2.0"/>
-  <text class="label" x="480.0" y="512.0">step clamps (two) on the far rail</text>
+  <text class="label" x="480.0" y="512.0">step clamps (two) on R1 FRONT, the half not cut</text>
   <line class="leader" x1="738.0" y1="390.0" x2="410.3" y2="240.8"/>
   <circle class="leader-dot" cx="410.3" cy="240.8" r="2.0"/>
   <text class="label" x="738.0" y="402.0">risers (two) on the<tspan x="738.0" y="417.0">front T-slot: MB-6</tspan><tspan x="738.0" y="432.0">and stop on the web</tspan></text>
