@@ -42,16 +42,18 @@ Route (plan text in ``plan.toml``). Before welding, in the PM 6 in vise
 - 13, 14, 15 (owner ruling 2026-12-07, Q64 A for MHA-FR-02): each boss
   lying in the vise, its cross-screw counterbore (13), then its #4
   clearance and #21 far-wall hole (14), each run once per boss; each side
-  rail on end in the vise, the #21 pin hole in each cope on the same axis
-  (15, run once per cope). At fit-up the #21's shank through the boss into
-  its rail's hole sets the boss.
+  rail on end on the table, clamped to its upright on the angle plate
+  turned a quarter (its face toward +X), the #21 pin hole in each cope on
+  the same axis (15, run once per cope). At fit-up the #21's shank through
+  the boss into its rail's hole sets the boss.
 After welding, on the table (files 16-23): every face and seat roughed
 leaving .02 (16-19), the frame unclamped to rest overnight (owner ruling
 Q54), then finished (20-23), each side in two clampings, the frame on
 1-2-3 blocks on two outrigger bars and turned end for end about its socket
 pattern's centre between them (owner ruling 2026-12-07, C2): the 8.82
-socket pitch is past the 8.75 Y travel, and the half being cut always lies
-toward the column, so the table's back edge never reaches it. 16 and 17
+socket pitch is past the 180 mm the spindle reaches over the table (owner
+measurement 2026-12-08), and the half being cut always lies toward the
+column, so the frame's other half and the bars stay clear of it. 16 and 17
 each drill their half's E hole in the crossbar, the mark every later
 clamping of that half re-picks (G54) by 3D probe. The sockets are bored in
 two halves, down from the boss tops and up from the boss bottoms, meeting
@@ -63,8 +65,10 @@ Work frames (G54; X, Y, Z right-handed, Z up):
   toward the fixed jaw), Z0 the bars' bottom on the parallels (or blocks).
 - 13, 14: X0 the boss's top end, +X along its axis toward its bottom; Y0 Z0
   its axis.
-- 15: X0 the rail's inner side, +X toward its outer side; Y0 its top face on
-  the fixed jaw (+Y into the jaw); Z0 the cope's deepest point.
+- 15: X0 the rail's top face, +X away from the angle plate; Y0 its inner
+  side (the upright's face), +Y toward the upright; Z0 the cope's deepest
+  point (the plate turned a quarter: written as before the turn, X0 the
+  inner side and Y0 the top face, then turned by ``_quartered_line``).
 - 16-23: X0 Y0 the socket pattern's centre, Z up; the half being cut at
   +Y. As written, X model +X (west, away from the hub); top up (18, 19, 22,
   23): Y model -Z, Z0 the face resting on the blocks; underside up (16, 17,
@@ -208,16 +212,16 @@ PROJECTION = {
 QUILL_RADIUS_MM = 38.1
 QUILL_COLLAR_RADIUS_MM = 4.2415 * IN / 2
 QUILL_COLLAR_OVER_NOSE_MM = 1.0005 * IN
-# The column: its pleated cover 7.5 behind the spindle's axis (PM-30MV
-# manual, macclab PM-30MV-v3-2020-10 p. 6; machines.toml
-# column_cover_behind_spindle_in), less the Y bellows fully compressed (.50):
-# the bellows is the Y way cover between the table/saddle and the column,
-# which the table compresses as it moves back, so no fold step; the rear
-# limit for anything behind the table's back edge is 7.50 - .50 = 7.00
-# (owner question timed out 2026-12-08; default applied (Y bellows is the
-# way cover, no fold step); owner may reverse; no precedent; #2144). The
-# table itself is held to the same 7.00, conservatively. Everything on the
-# table stays COLUMN_FLOOR_MM short of it.
+# The column: the bellows' lower bracket stands just above table height,
+# the column cover's 7.50 behind the spindle's axis (PM-30MV manual,
+# macclab PM-30MV-v3-2020-10 p. 6; machines.toml
+# column_cover_behind_spindle_in) less the Y bellows fully compressed (.50;
+# owner question timed out 2026-12-08; default applied (Y bellows is the way
+# cover, no fold step); owner may reverse; no precedent; #2144): 7.00
+# (cnc.toml cnc.pm-30mv column_reach_mm). The table passes under it (owner
+# 2026-12-08: "the column bellows lower bracket is just above the table
+# height"); everything standing on the table stays COLUMN_FLOOR_MM short of
+# it (cnc.toml column_floor_mm).
 COLUMN_COVER_IN = 7.5
 Y_BELLOWS_PROUD_IN = 0.5
 COLUMN_REACH_MM = (COLUMN_COVER_IN - Y_BELLOWS_PROUD_IN) * IN
@@ -241,17 +245,19 @@ SCREW_JACK_RADIUS_MM = 7.0
 # being cut always toward the column (+Y), the frame's middle
 # frame_table_offset_mm toward you from the table's; the frame turned end
 # for end between halves, never slid. Two 1 x 2 outrigger bars along Y at
-# X ±6, flush with the table's back edge, overhanging toward you; on each a
-# 1-2-3 block lying on its 1 x 3 face (2 in up, 3 in along Y) under each
-# rail, the cut rail's flush with the bar's back end, the other rail's
-# flush with its rail's outer edge. The crossbar's machinist's jack 2.6
-# into the cut half, its fifth block (on end) 2.2 into the other, its front
-# face just inside the table's front edge. The side rails' jack screws 1.6
-# from the middle, EAST's 1.1 for Setup 19's rear half; the cut rail's jack
-# screws 3.3 either side of the middle.
+# X ±6, their back ends outrigger_bar_back_mm in front of the table's back
+# edge, overhanging toward you; on each a 1-2-3 block lying on its 1 x 3
+# face (2 in up, 3 in along Y) under each rail, each flush with its rail's
+# outer edge. The crossbar's machinist's jack 2.6 into the cut half; its
+# fifth block (on end, 1 in along Y) in the other, its front face
+# FIFTH_BLOCK_INSIDE_MM inside the table's front edge (so in front of the
+# risers on the front T-slot, which stand in the cut half).
+# The side rails' jack screws 1.6 from the middle,
+# EAST's 1.1 for Setup 19's rear half; the cut rail's jack screws 3.3
+# either side of the middle.
 FRAME_BLOCK_X_MM = 152.4
 CB_SUPPORT_MM = 66.04
-CB_BLOCK_MM = 55.88
+FIFTH_BLOCK_INSIDE_MM = 1.5875
 SIDE_JACK_MM = 40.64
 EAST_REAR_JACK_MM = 27.94
 RAIL_JACK_X_MM = 83.82
@@ -400,6 +406,43 @@ def _turned_shape(shape: dict[str, Any]) -> dict[str, Any]:
     if "clip" in out:
         clip = out["clip"]
         out["clip"] = {**clip, "value": _r(-clip["value"]), "keep": "above" if clip["keep"] == "below" else "below"}
+    return out
+
+
+_QUARTER = {"X": ("Y", -1.0), "Y": ("X", 1.0), "I": ("J", -1.0), "J": ("I", 1.0)}
+
+
+def _quartered_line(line: str) -> str:
+    """A G-code line with the work turned a quarter clockwise seen from above
+    (Setup 14's angle plate, its face turned from +Y to +X): the new X is
+    the old Y, the new Y the old -X (an arc's I and J alike); an arc keeps
+    its direction. Words keep their order, renamed."""
+
+    def turn(m: re.Match) -> str:
+        axis, sign = _QUARTER[m[1]]
+        return f"{axis}{_f(sign * float(m[2]))}"
+
+    out = re.sub(r"\b([XYIJ])(-?\d+(?:\.\d+)?)", turn, line)
+    # X before Y, I before J, as the poster writes them.
+    for a, b in (("Y", "X"), ("J", "I")):
+        out = re.sub(rf"\b({a}-?[\d.]+) ({b}-?[\d.]+)", r"\2 \1", out)
+    return out
+
+
+def _quartered_shape(shape: dict[str, Any]) -> dict[str, Any]:
+    """A check's box or circle turned as :func:`_quartered_line` turns a line."""
+    out = dict(shape)
+    if "x" in shape or "y" in shape:
+        out.pop("x", None)
+        out.pop("y", None)
+        if "y" in shape:
+            out["x"] = tuple(shape["y"])
+        if "x" in shape:
+            lo, hi = shape["x"]
+            out["y"] = (_r(-hi), _r(-lo))
+    if "centre" in out:
+        x, y = out["centre"]
+        out["centre"] = [_r(y), _r(-x)]
     return out
 
 
@@ -1502,7 +1545,11 @@ def context(
     # table's, the half being cut toward the column. The files are written
     # with the half cut at its own side (y_side); a file whose half lies at
     # -Y is turned end for end (X and Y negated) at the end, as the frame is.
+    # The table's middle T-slot lies table_offset into the cut half; the cut
+    # rail's step clamp studs (underside up) stand in the bars' tapped holes
+    # stud_y into it.
     table_offset = p["frame_table_offset_mm"]
+    stud_y = p["frame_stud_from_middle_mm"]
     turned: set[str] = set()
     # The knockouts meet halfway along the metal between the ream's bottom
     # and the top face: this far below the top face.
@@ -1537,10 +1584,10 @@ def context(
                 shapes = under_shapes(z_of)
                 top = max(z_of(hub_bottom_y), z_of(boss_bottom_y))
                 # The cut rail's two step clamps stand in the window between
-                # the rails, their studs in the bars on the middle T-slot's
-                # line, .88 over A: the rows hop them.
+                # the rails, their studs in the bars' tapped holes, .88 over
+                # A: the rows hop them.
                 stud_top = z_of(under_y + pocket) + p["clamp_top_mm"]
-                studs = [("circle", sx * FRAME_BLOCK_X_MM, y_side * table_offset, STUD_NUT_RADIUS_MM + 2 * SAFE_MM, top)
+                studs = [("circle", sx * FRAME_BLOCK_X_MM, y_side * stud_y, STUD_NUT_RADIUS_MM + 2 * SAFE_MM, top)
                          for sx in (1, -1)]
                 lines = _drop_raster(shapes + studs, rows_x[0], rows_x[1], half_rows(y_side, _walls(shapes, r12, 1)),
                                      _levels(current, level, face_level), r12, top, top + TABLE_CLEAR_MM,
@@ -1723,8 +1770,9 @@ def context(
     # clamped to the rail upright, after its copes (07): the pin hole in the cope's deepest
     # point on the boss's cross-screw axis, from the inner side as the cope
     # is, below the pre-weld top as the boss's hole stands below the boss's
-    # pre-weld top. X0 the inner side (the upright's face), Y0 the top face, Z0
-    # the cope's deepest point. Run once per rail end. The #21 stands in the
+    # pre-weld top. Written with X0 the inner side (the upright's face), Y0
+    # the top face, Z0 the cope's deepest point, then turned a quarter with
+    # the angle plate (below). Run once per rail end. The #21 stands in the
     # ER16 collet: from the drill chuck it would not clear the rail's top
     # under the spindle. ---
     name = "fr-top-frame-15-side-rail-pin"
@@ -1849,6 +1897,12 @@ def context(
     lie_x, lie_y, lie_h = BLOCK_LYING_MM
     if not math.isclose(out_h + lie_h, fblk, abs_tol=1e-6):
         raise ValueError("a block lying on its bar does not stand the frame at the blocks' height")
+    # The fifth block's middle in the other half, its front face
+    # FIFTH_BLOCK_INSIDE_MM inside the table's front edge; its back face in
+    # front of the risers on the front T-slot.
+    cb_block = TABLE_HALF_WIDTH_MM - table_offset - FIFTH_BLOCK_INSIDE_MM - IN / 2
+    if -(cb_block - IN / 2) >= (table_offset - T_SLOT_PITCH_MM) - RISER_MM[1] / 2:
+        raise ValueError("the fifth block stands into the risers on the front T-slot")
     runs = {16: ("rough_under", top_pw_y), 18: ("rough_top", under_y - fa), 20: ("under", top_y + fa), 22: ("top", under_y)}
     for number, (kind, y_rest) in runs.items():
         under, rough = kind.endswith("under"), kind.startswith("rough")
@@ -1860,19 +1914,20 @@ def context(
             def z_of(y: float, under=under, y_rest=y_rest) -> float:
                 return y_rest - y if under else y - y_rest
 
-            back = s * (table_offset + TABLE_HALF_WIDTH_MM)  # the table's back edge
+            # The bars' back ends, outrigger_bar_back_mm in front of the
+            # table's back edge.
+            back = s * (table_offset + TABLE_HALF_WIDTH_MM - p["outrigger_bar_back_mm"])
             solids: list[dict[str, Any]] = [table(-fblk)]
             for x in (FRAME_BLOCK_X_MM, -FRAME_BLOCK_X_MM):
                 xs = (x - out_w / 2, x + out_w / 2)
                 solids += [
                     box("an outrigger bar", xs, (back, back - s * p["outrigger_bar_length_mm"]), (-fblk, -fblk + out_h)),
-                    box("a 1-2-3 block lying on its bar", (x - lie_x / 2, x + lie_x / 2), (back, back - s * lie_y), (-lie_h, 0.0)),
-                    box("a 1-2-3 block lying on its bar", (x - lie_x / 2, x + lie_x / 2), (-s * rail_edge, -s * (rail_edge - lie_y)),
-                        (-lie_h, 0.0)),
+                    *(box("a 1-2-3 block lying on its bar", (x - lie_x / 2, x + lie_x / 2), (r * rail_edge, r * (rail_edge - lie_y)),
+                          (-lie_h, 0.0)) for r in (s, -s)),
                 ]
             solids.append({"name": "the machinist's jack", "centre": [_r(bar_x), _r(s * CB_SUPPORT_MM)],
                            "radius": SCREW_JACK_RADIUS_MM, "z": (_r(-fblk), 0.0)})
-            solids.append(box("the fifth block", (bar_x - IN, bar_x + IN), (-s * CB_BLOCK_MM - IN / 2, -s * CB_BLOCK_MM + IN / 2),
+            solids.append(box("the fifth block", (bar_x - IN, bar_x + IN), (-s * cb_block - IN / 2, -s * cb_block + IN / 2),
                               (-fblk, 0.0)))
             east_jack = EAST_REAR_JACK_MM if kind == "under" and where == "rear" else SIDE_JACK_MM
             jacks = [(x, s * col_z) for x in (col_x + BOSS_JACK_OUT_MM, -col_x - BOSS_JACK_OUT_MM, RAIL_JACK_X_MM, -RAIL_JACK_X_MM)]
@@ -1881,20 +1936,20 @@ def context(
                        for x, y in jacks]
             if under:
                 # On the half being cut: the cut rail's two toes on its inner
-                # ledge over its blocks, their studs in the bars on the middle
-                # T-slot's line; the side rails' on their outer ledges, their
-                # studs in the middle T-slot outside the frame.
+                # ledge over its blocks, their studs in the bars' tapped
+                # holes; the side rails' on their outer ledges, their studs
+                # in the middle T-slot outside the frame.
                 ledge = z_of(under_y + pocket)
                 for x in (FRAME_BLOCK_X_MM, -FRAME_BLOCK_X_MM):
-                    solids += step_clamp(1, rail_inner - table_offset, s * rail_inner, -s, x, ledge)
+                    solids += step_clamp(1, rail_inner - stud_y, s * rail_inner, -s, x, ledge)
                 solids += step_clamp(0, p["frame_clamp_stud_out_mm"], side_edge, 1.0, s * table_offset, ledge)
                 solids += step_clamp(0, p["frame_clamp_stud_out_mm"], -side_edge, -1.0, s * table_offset, ledge)
             else:
                 # On the other half: two on its rail's top over its blocks,
                 # their studs tapped into the bars; its crossbar's web held
-                # from the side on the risers on the T-slot nearest you (no
-                # strap over it: that slot is 1.10 past the middle, under the
-                # holder while the rows finish .25 past it).
+                # from the side on the risers on the T-slot nearest the
+                # middle (no strap over it: under the holder while the rows
+                # finish .50 past the middle).
                 face = z_of(top_y + (at if rough else fa))
                 for x in (FRAME_BLOCK_X_MM, -FRAME_BLOCK_X_MM):
                     solids.append(clamp_box(1, x, (-s * rail_inner, -s * (rail_edge + p["frame_top_clamp_stud_out_mm"] + STEP_HEEL_MM)),
@@ -1935,7 +1990,10 @@ def context(
     ]
     for program in ("fr-top-frame-13-boss-counterbore", "fr-top-frame-14-boss-cross"):
         fixtures[program] = {"solids": boss_vise}
-    # 15: the rail on end on the table, its inner side (X0) C-clamped flat to
+    # 15 (written in the plate's frame before its quarter turn, which turns
+    # it all with the file's paths further down: there "away from you" is
+    # +X, "toward you" -X): the rail on end on the table, its inner side
+    # (X0) C-clamped flat to
     # the rail upright standing on edge behind it (1 in along X, 2 in along
     # Y, its edge away from you flush with the rail's top face, Y0), the
     # upright's 1 in face toward you bolted to the angle plate's drilled leg
@@ -2043,7 +2101,7 @@ def context(
                         for x in (-FRAME_BLOCK_X_MM, FRAME_BLOCK_X_MM)]
             # The next side stands this half on the machinist's jack while
             # it is cut, on the fifth block while the other half is.
-            jack_y, block_y = s * CB_SUPPORT_MM, s * CB_BLOCK_MM
+            jack_y, block_y = s * CB_SUPPORT_MM, s * cb_block
             half = min(SCREW_JACK_RADIUS_MM, cb_band)
             supports += [
                 {"name": "the machinist's jack", "x": (_r(bar_x - half), _r(bar_x + half)),
@@ -2066,18 +2124,81 @@ def context(
         fixtures[program] = {**fixtures[program], "solids": [_turned_shape(solid) for solid in fixtures[program]["solids"]]}
         if program in support_of:
             support_of[program] = [_turned_shape(support) for support in support_of[program]]
-    # 16-23: the table (its middle table_offset behind the frame's), the
-    # frame and everything standing on either, each at its own program Y:
-    # the rear-most of them, at every Y the files take the spindle to,
-    # stays clear of the column and the folded bellows.
+    # 15: the angle plate turned a quarter (its face toward +X, its foot
+    # toward -X), so the rail and its upright stand along X, not Y: its
+    # paths, its checks' shapes and its fixtures, written in the plate's old
+    # frame above, turned with it.
+    quartered = "fr-top-frame-15-side-rail-pin"
+    for s in programs[quartered]:
+        s["ops"] = [[key, label, [_quartered_line(line) for line in lines]] for key, label, lines in s["ops"]]
+        (xlo, xhi), (ylo, yhi), *rest = s["stock"]
+        s["stock"] = ((ylo, yhi), (_r(-xhi), _r(-xlo)), *rest)
+        s["holes"] = {**s["holes"], "centres": [[_r(y), _r(-x)] for x, y in s["holes"]["centres"]]}
+    fixtures[quartered] = {**fixtures[quartered], "solids": [_quartered_shape(solid) for solid in fixtures[quartered]["solids"]]}
+    # 16-23: the frame and everything standing on the table, each at its own
+    # program Y: the rear-most of them, at every Y the files take the
+    # spindle to, stays clear of the column's bracket (the table passes
+    # under it).
     for number in runs:
         for program in programs:
             if program.startswith((f"fr-top-frame-{number:02d}-", f"fr-top-frame-{number + 1:02d}-")):
                 column_solids[program] = [
-                    {"name": "the table", "y": (_r(table_offset - TABLE_HALF_WIDTH_MM), _r(table_offset + TABLE_HALF_WIDTH_MM))},
                     {"name": "the frame", "y": (_r(-rail_edge), _r(rail_edge))},
                     *(s for s in fixtures[program]["solids"] if s["name"] != "the table"),
                 ]
+
+    # The clampings on the table (cam_nc holds each to the mill's travel and
+    # to the spindle's reach on the table, cnc.toml cnc.pm-30mv): the files
+    # each runs, the probe touches the plan makes there (G54 Y: the ball's
+    # centre at the face plus its radius and the start's 2.54 clear), where
+    # G54 Y0 stands back from the table's front edge (the table's middle and
+    # its middle T-slot TABLE_HALF_WIDTH_MM behind it, the slots
+    # T_SLOT_PITCH_MM apart) and the rear-most Y of what stands on the table.
+    probe_r = _shop_tool(plan, shop, "probe")["diameter_mm"] / 2
+    touch = probe_r + APPROACH_MM
+
+    def rear_of(program: str, *extra: float) -> float:
+        return _r(max([s["y"][1] if "y" in s else s["centre"][1] + s["radius"]
+                       for s in fixtures[program]["solids"] if s["name"] != "the table"] + list(extra)))
+
+    frame_y0 = TABLE_HALF_WIDTH_MM - table_offset
+    frame_rear = col_z + boss_r  # the bosses stand past the rails' edges
+    socket_reach = col_z + socket_r - probe_r
+    web_reach = col_z + web / 2 + touch
+    frame_stations = {
+        # Setup 17: each cut half's bosses, touched on their outboard side.
+        16: [col_z + boss_r + touch],
+        # Setup 18 touches only inside the E hole, which files 16 and 17
+        # drilled from this place.
+        18: [],
+        # Setup 19: the sockets' touches and the cut rail's web's outer face.
+        20: [socket_reach, web_reach],
+        # Setup 20: the sockets' and recesses' touches.
+        22: [socket_reach, col_z + recess_r - probe_r],
+    }
+    clampings = [
+        {"name": "12 crossbar ends", "programs": ["fr-top-frame-12-crossbar-ends"],
+         # CB's middle midway between the front and middle T-slots.
+         "table_y0_mm": _r(TABLE_HALF_WIDTH_MM - T_SLOT_PITCH_MM / 2), "rear_mm": rear_of("fr-top-frame-12-crossbar-ends")},
+        # The plate's foot centred on the middle T-slot, the upright centred
+        # on the plate: Y0 (the upright's face toward you) 1/2 in in front.
+        {"name": "15 side rail pin", "programs": [quartered], "reach": {"y": [touch]},
+         "table_y0_mm": _r(TABLE_HALF_WIDTH_MM - IN / 2), "rear_mm": rear_of(quartered)},
+    ]
+    for number, stations in frame_stations.items():
+        for k, where in enumerate(pair):
+            program = next(name for name in programs if name.startswith(f"fr-top-frame-{number + k:02d}-"))
+            clampings.append({"name": f"{number + k} {where} half", "programs": [program], "reach": {"y": stations},
+                              "table_y0_mm": _r(frame_y0), "rear_mm": rear_of(program, frame_rear)})
+    # Setup 17's jog check, printed once (the bars and the frame's place do
+    # not change after it): the lowest and highest G54 Y files 16-23 and
+    # their touches take the spindle to.
+    frame_ys = [y for stations in frame_stations.values() for y in stations]
+    frame_ys += [float(m[1]) for number in runs for program in programs
+                 if program.startswith((f"fr-top-frame-{number:02d}-", f"fr-top-frame-{number + 1:02d}-"))
+                 for s in programs[program] for op in s["ops"] for line in op[2] for m in [re.search(r"\bY(-?[\d.]+)", line)] if m]
+    _agree(plan, "frame_jog_lo_mm", -min(frame_ys))
+    _agree(plan, "frame_jog_hi_mm", max(frame_ys))
 
     # --- jobs and expectations ---
     jobs: list[dict[str, Any]] = []
@@ -2146,6 +2267,7 @@ def context(
         "jobs": jobs,
         "manual": manual,
         "expect": expect,
+        "clampings": clampings,
     }
 
 

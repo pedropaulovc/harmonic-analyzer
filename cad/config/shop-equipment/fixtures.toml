@@ -384,23 +384,28 @@ name = "3/8-16 x 1-1/2 in socket head cap screws, seven"
 kind = "fixture"
 status = "to_order"
 pieces = 7
-note = "Not owned (none on record): to buy (unsourced: no price read). MHA-FR-01 Setup 14: each 1 x 2 upright bolted to its angle plate through the drilled leg from the foot's side, two each (fixtures.upright-1x2), four in all; two of them, at another time, bolt MHA-FR-02 Setup 14's rail upright to its plate (fixtures.frame-rail-upright). MHA-FR-02 Setups 17-20: each outrigger bar held at the rear T-slot by one in its counterbored hole, under the block lying there, into a kit T-nut (fixtures.frame-outrigger-bars), two in all. MHA-FR-02 Setups 18 and 20: one in the stop riser, its head the crossbar's fixed stop (fixtures.frame-crossbar-risers)."
+note = "Not owned (none on record): to buy (unsourced: no price read). MHA-FR-01 Setup 14: each 1 x 2 upright bolted to its angle plate through the drilled leg from the foot's side, two each (fixtures.upright-1x2), four in all; two of them, at another time, bolt MHA-FR-02 Setup 14's rail upright to its plate (fixtures.frame-rail-upright). MHA-FR-02 Setups 17-20: each outrigger bar held at the rear T-slot by one in its counterbored hole, its head below the bar's top, into a kit T-nut (fixtures.frame-outrigger-bars), two in all. MHA-FR-02 Setups 18 and 20: one in the stop riser, its head the crossbar's fixed stop (fixtures.frame-crossbar-risers)."
 
 # MHA-FR-02 Setups 17-20 (owner ruling 2026-12-07, relayed by Main: option
 # C2, "two front-only 1x2x13.25 in 1018 outrigger bars, flush with the
-# table's back edge, overhanging the front"). Hole stations from the bar's
-# back end, on its 2 in face's centre line, the bar at X +/-6.00 on the
+# table's back edge, overhanging the front"). Placed 1.00 in front of the
+# table's back edge instead (#4225): the spindle reaches only 180 mm behind
+# the table's front edge (owner measurement 2026-12-08), so the frame's
+# middle stands 2.75 toward you from the table's, and the column's bellows
+# bracket, just above the table (owner 2026-12-08), would come within
+# 10 mm of bars flush with the back edge. Hole stations from the bar's back
+# end, on its 2 in face's centre line, the bar at X +/-6.00 on the
 # PM-30MV's 8.25 in table (T-slots 2.50 apart, the middle one on the
-# table's middle; PM-30MV manual p. 6): rear slot 1.625, middle 4.125, front
-# 6.625. The frame's middle stands 1.40 toward you from the table's
-# (cad/process/fr_top_frame plan frame_table_offset_mm).
+# table's middle; PM-30MV manual p. 6): rear slot .625, middle 3.125, front
+# 5.625 (cad/process/fr_top_frame plan frame_table_offset_mm,
+# outrigger_bar_back_mm, frame_stud_from_middle_mm).
 [fixtures.frame-outrigger-bars]
 name = "MHA-FR-02 outrigger bars, 1 x 2 1018 flat, two 13.25 in"
 kind = "fixture"
 status = "to_make"
 supply = "shop_made"
 pieces = 2
-note = "Not made: sawn square from stock.1018-flat-1x2 (to order), 13.25 long, burrs filed off, the two bars' 2 in faces surface-milled together in one setting so their tops agree within .001. In each, through the 1 in: at 1.625 from the back end, 13/32 drilled, counterbored .594 x .40 deep for a 3/8-16 x 1-1/2 SHCS (fixtures.shcs-3-8-16x1-1-2) into a kit T-nut in the rear T-slot, its head under the block lying there; at 6.625, 13/32 drilled for a kit stud, T-nut and flange nut in the front T-slot; 3/8-16 tapped through at 4.125 (the cut rail's step clamp stud in Setups 17 and 19, on the middle T-slot's line) and at 11.685 (the far rail's step clamp stud in Setups 18 and 20, 1.00 outside its rail)."
+note = "Not made: sawn square from stock.1018-flat-1x2 (to order), 13.25 long, burrs filed off, the two bars' 2 in faces surface-milled together in one setting so their tops agree within .001. In each, through the 1 in: at .625 from the back end, 13/32 drilled, counterbored .594 x .40 deep for a 3/8-16 x 1-1/2 SHCS (fixtures.shcs-3-8-16x1-1-2) into a kit T-nut in the rear T-slot, its head below the bar's top; at 5.625, 13/32 drilled for a kit stud, T-nut and flange nut in the front T-slot; 3/8-16 tapped through at 4.500 (the cut rail's step clamp stud in Setups 17 and 19, 1.375 from the frame's middle) and at 12.035 (the far rail's step clamp stud in Setups 18 and 20, 1.00 outside its rail)."
 cite = ["Owner (Pedro) 2026-12-07, relayed by Main: the post-weld table setups (then numbered 15-18) option C2, the frame turned 180 deg between halves, not slid; the clamping option A's", "PM-30MV manual (macclab PM-30MV-v3-2020-10.pdf p. 6), read 2026-12-07: table 33 x 8-1/4 in, three 14 mm T-slots 63.5 mm apart"]
 
 # MHA-FR-02 Setups 18 and 20 (owner ruling 2026-12-07, relayed by Main: the

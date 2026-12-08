@@ -2,65 +2,65 @@
   <!-- Generated hand picture, to scale. As Setup 18, on the finished underside A: rear half toward the column, WEST at -X; two step clamps on the front rail, the web between the risers, the MB-6 and the stop. File 23: the frame turned end for end. All from the cam recipe's fixture solids; the table drawn over its middle 600 of 838. -->
   <rect class="paper" x="0" y="0" width="900" height="520"/>
   <text class="title" x="20" y="20">Setup 20, file 22: the frame top up on A, rear half, turned (from above, to scale, 0.95 px/mm)</text>
-  <rect class="fixture-table" x="165.0" y="71.7" width="570.0" height="199.1"/>
-  <rect class="fixture-plate" x="281.1" y="71.7" width="48.3" height="319.7"/>
-  <rect class="fixture-plate" x="570.6" y="71.7" width="48.3" height="319.7"/>
-  <rect class="part-kept" x="620.9" y="112.4" width="32.6" height="185.2"/>
-  <rect class="part-kept" x="246.5" y="112.4" width="32.6" height="185.2"/>
-  <rect class="part-kept" x="272.1" y="80.5" width="355.9" height="36.2"/>
-  <rect class="part-kept" x="272.1" y="293.3" width="355.9" height="36.2"/>
-  <polygon class="part-kept" points="452.3,133.8 435.2,116.7 493.3,116.7 476.2,133.8 476.2,276.2 493.3,293.3 435.2,293.3 452.3,276.2"/>
-  <circle class="part-kept" cx="637.1" cy="98.6" r="21.1"/>
-  <circle class="holes" cx="637.1" cy="98.6" r="12.1" fill="#fff"/>
-  <circle class="part-kept" cx="637.1" cy="311.4" r="21.1"/>
-  <circle class="holes" cx="637.1" cy="311.4" r="12.1" fill="#fff"/>
-  <circle class="part-kept" cx="262.9" cy="98.6" r="21.1"/>
-  <circle class="holes" cx="262.9" cy="98.6" r="12.1" fill="#fff"/>
-  <circle class="part-kept" cx="262.9" cy="311.4" r="21.1"/>
-  <circle class="holes" cx="262.9" cy="311.4" r="12.1" fill="#fff"/>
-  <circle class="holes" cx="464.2" cy="119.4" r="3.0" fill="#fff"/>
-  <circle class="holes" cx="464.2" cy="290.8" r="3.0" fill="#fff"/>
-  <rect class="fixture-support" x="293.2" y="71.7" width="24.1" height="72.4" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="293.2" y="257.1" width="24.1" height="72.4" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="582.7" y="71.7" width="24.1" height="72.4" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="582.7" y="257.1" width="24.1" height="72.4" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="464.2" cy="142.3" r="6.6" fill-opacity="0.5"/>
-  <rect class="fixture-support" x="440.1" y="246.0" width="48.3" height="24.1" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="246.5" cy="98.6" r="4.2" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="653.5" cy="98.6" r="4.2" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="370.4" cy="98.6" r="6.6" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="529.6" cy="98.6" r="6.6" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="262.8" cy="166.4" r="6.6" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="637.2" cy="166.4" r="6.6" fill-opacity="0.5"/>
-  <rect class="fixture-plate" x="407.4" y="219.5" width="48.3" height="24.1"/>
-  <rect class="fixture-plate" x="470.0" y="219.5" width="48.3" height="24.1"/>
-  <rect class="clamp" x="294.7" y="293.3" width="21.1" height="84.5"/>
-  <rect class="clamp" x="584.2" y="293.3" width="21.1" height="84.5"/>
-  <circle class="clamp" cx="448.4" cy="231.5" r="9.8"/>
-  <circle class="clamp" cx="419.5" cy="231.5" r="10.5"/>
-  <circle class="clamp" cx="477.2" cy="231.5" r="6.8"/>
-  <circle class="clamp" cx="506.1" cy="231.5" r="10.5"/>
-  <circle class="cutter" cx="507.0" cy="98.6" r="6.0"/>
-  <line class="arrow" x1="507.0" y1="98.6" x2="507.0" y2="133.8"/>
-  <line class="leader" x1="600.0" y1="48.0" x2="507.0" y2="98.6"/>
-  <circle class="leader-dot" cx="507.0" cy="98.6" r="2.0"/>
+  <rect class="fixture-table" x="165.0" y="72.1" width="570.0" height="199.1"/>
+  <rect class="fixture-plate" x="281.1" y="96.2" width="48.3" height="319.7"/>
+  <rect class="fixture-plate" x="570.6" y="96.2" width="48.3" height="319.7"/>
+  <rect class="part-kept" x="620.9" y="145.4" width="32.6" height="185.2"/>
+  <rect class="part-kept" x="246.5" y="145.4" width="32.6" height="185.2"/>
+  <rect class="part-kept" x="272.1" y="113.5" width="355.9" height="36.2"/>
+  <rect class="part-kept" x="272.1" y="326.3" width="355.9" height="36.2"/>
+  <polygon class="part-kept" points="452.3,166.8 435.2,149.7 493.3,149.7 476.2,166.8 476.2,309.2 493.3,326.3 435.2,326.3 452.3,309.2"/>
+  <circle class="part-kept" cx="637.1" cy="131.6" r="21.1"/>
+  <circle class="holes" cx="637.1" cy="131.6" r="12.1" fill="#fff"/>
+  <circle class="part-kept" cx="637.1" cy="344.4" r="21.1"/>
+  <circle class="holes" cx="637.1" cy="344.4" r="12.1" fill="#fff"/>
+  <circle class="part-kept" cx="262.9" cy="131.6" r="21.1"/>
+  <circle class="holes" cx="262.9" cy="131.6" r="12.1" fill="#fff"/>
+  <circle class="part-kept" cx="262.9" cy="344.4" r="21.1"/>
+  <circle class="holes" cx="262.9" cy="344.4" r="12.1" fill="#fff"/>
+  <circle class="holes" cx="464.2" cy="152.4" r="3.0" fill="#fff"/>
+  <circle class="holes" cx="464.2" cy="323.8" r="3.0" fill="#fff"/>
+  <rect class="fixture-support" x="293.2" y="113.5" width="24.1" height="72.4" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="293.2" y="290.1" width="24.1" height="72.4" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="582.7" y="113.5" width="24.1" height="72.4" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="582.7" y="290.1" width="24.1" height="72.4" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="464.2" cy="175.3" r="6.6" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="440.1" y="245.5" width="48.3" height="24.1" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="246.5" cy="131.6" r="4.2" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="653.5" cy="131.6" r="4.2" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="370.4" cy="131.6" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="529.6" cy="131.6" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="262.8" cy="199.4" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="637.2" cy="199.4" r="6.6" fill-opacity="0.5"/>
+  <rect class="fixture-plate" x="407.4" y="219.9" width="48.3" height="24.1"/>
+  <rect class="fixture-plate" x="470.0" y="219.9" width="48.3" height="24.1"/>
+  <rect class="clamp" x="294.7" y="326.3" width="21.1" height="84.5"/>
+  <rect class="clamp" x="584.2" y="326.3" width="21.1" height="84.5"/>
+  <circle class="clamp" cx="448.4" cy="232.0" r="9.8"/>
+  <circle class="clamp" cx="419.5" cy="232.0" r="10.5"/>
+  <circle class="clamp" cx="477.2" cy="232.0" r="6.8"/>
+  <circle class="clamp" cx="506.1" cy="232.0" r="10.5"/>
+  <circle class="cutter" cx="507.0" cy="131.6" r="6.0"/>
+  <line class="arrow" x1="507.0" y1="131.6" x2="507.0" y2="166.8"/>
+  <line class="leader" x1="600.0" y1="48.0" x2="507.0" y2="131.6"/>
+  <circle class="leader-dot" cx="507.0" cy="131.6" r="2.0"/>
   <text class="label" x="600.0" y="44.0">1/2 in end mill, finishing the rear half</text>
-  <line class="leader" x1="738.0" y1="110.0" x2="464.2" y2="119.4"/>
-  <circle class="leader-dot" cx="464.2" cy="119.4" r="2.0"/>
+  <line class="leader" x1="738.0" y1="110.0" x2="464.2" y2="152.4"/>
+  <circle class="leader-dot" cx="464.2" cy="152.4" r="2.0"/>
   <text class="label" x="738.0" y="106.0">E hole (pick-up)</text>
-  <line class="leader" x1="480.0" y1="500.0" x2="305.2" y2="368.3"/>
-  <circle class="leader-dot" cx="305.2" cy="368.3" r="2.0"/>
+  <line class="leader" x1="480.0" y1="500.0" x2="305.2" y2="401.3"/>
+  <circle class="leader-dot" cx="305.2" cy="401.3" r="2.0"/>
   <text class="label" x="480.0" y="512.0">step clamps (two) on R1 FRONT, the half not cut</text>
-  <line class="leader" x1="738.0" y1="390.0" x2="410.3" y2="240.8"/>
-  <circle class="leader-dot" cx="410.3" cy="240.8" r="2.0"/>
+  <line class="leader" x1="738.0" y1="390.0" x2="410.3" y2="241.3"/>
+  <circle class="leader-dot" cx="410.3" cy="241.3" r="2.0"/>
   <text class="label" x="738.0" y="402.0">risers (two) on the<tspan x="738.0" y="417.0">front T-slot: MB-6</tspan><tspan x="738.0" y="432.0">and stop on the web</tspan></text>
-  <text class="label" x="144.1" y="102.6" text-anchor="end">R2 REAR</text>
-  <text class="label" x="144.1" y="315.4" text-anchor="end">R1 FRONT</text>
-  <text class="label" x="755.9" y="209.0">EAST</text>
-  <text class="label" x="144.1" y="209.0" text-anchor="end">WEST</text>
-  <circle class="clamp" cx="305.2" cy="231.6" r="10.6"/>
-  <circle class="hidden" cx="305.2" cy="110.9" r="6.8" fill="none"/>
-  <circle class="clamp" cx="594.8" cy="231.6" r="10.6"/>
-  <circle class="hidden" cx="594.8" cy="110.9" r="6.8" fill="none"/>
+  <text class="label" x="144.1" y="135.6" text-anchor="end">R2 REAR</text>
+  <text class="label" x="144.1" y="348.4" text-anchor="end">R1 FRONT</text>
+  <text class="label" x="755.9" y="242.0">EAST</text>
+  <text class="label" x="144.1" y="242.0" text-anchor="end">WEST</text>
+  <circle class="clamp" cx="305.2" cy="232.0" r="10.6"/>
+  <circle class="hidden" cx="305.2" cy="111.3" r="6.8" fill="none"/>
+  <circle class="clamp" cx="594.8" cy="232.0" r="10.6"/>
+  <circle class="hidden" cx="594.8" cy="111.3" r="6.8" fill="none"/>
   <text class="label" x="40.0" y="44.0">Outrigger bars, their blocks and screws, the jacks and the table as Setup 17.</text>
 </svg>
