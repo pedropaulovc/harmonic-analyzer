@@ -121,8 +121,9 @@ rows = [
   # (Appendix A), and CNCjs shows the modal units: G20 after one keeps the
   # DRO and every typed value in inches. The macros' G53 moves and the
   # setter's machine position count from home (cnc.toml
-  # cnc.pm-30mv-controller tool_setter_mpos_mm).
-  ["Switching on", "CNCjs units at `G20` (inches), again after any reset (it wakes in `G21`) and after every macro (each leaves `G21`). Home the mill (`$H`) once: the macros and any file's `G53` retract count from home. Tool Change Policy \"Ignore `M6` commands\". Macro 1: the pin lines as written in it, `TLO` 0, `G59.3` X equal to `G54` Z. Daily: the setter's top clean, then macro 6 and press its plunger."],
+  # cnc.pm-30mv-controller tool_setter_mpos_mm). Macro 1's pins are that
+  # record's probe_pin and toolsetter_pin (test_traveler_zeroing pins them).
+  ["Switching on", "CNCjs units at `G20` (inches), again after any reset (it wakes in `G21`) and after every macro (each leaves `G21`). Home the mill (`$H`) once: the macros and any file's `G53` retract count from home. Tool Change Policy \"Ignore `M6` commands\". Macro 1: the probe pins read `gpio.5:low:pu` (probe) and `gpio.21:pu` (setter), `TLO` 0, `G59.3` X equal to `G54` Z. Daily: the setter's top clean, then macro 6 and press its plunger."],
   ["Home again only after", "A power cycle or a controller restart (the reset switch restarts it), an E-stop, an alarm, a limit switch hit, a stall or a crash. Homing brings the stored `G54` back."],
   # Owner ruling (Pedro, 2026-12-02): homing brings the stored `G54` back, so
   # no zero is re-checked after it, and no setup prints an "After homing
