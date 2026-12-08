@@ -412,6 +412,7 @@ ref = "micrometers"
 id = "shcs"
 name = "3/8-16 × 1-1/2 socket head cap screws, five"
 ref = "shcs-3-8-16x1-1-2"
+description = "3/8-16 x 1-1/2 in socket head cap screws, five"
 [[tools]]
 id = "angle-plate"
 name = "4 in angle plate, one leg drilled 13/32 twice, centred across it, 1.25 and 3.25 from the other leg's outer face (one of MHA-FR-01's two)"
@@ -458,7 +459,7 @@ name = "Test indicator holder (Zero Set), its post in the 3/8 in R8 collet"
 ref = "tramming-indicator-holder"
 [[tools]]
 id = "outrigger-bars"
-name = "Two 1 x 2 steel outrigger bars, 13.25 long; each counterbored 13/32 at 1.625 from its back end, drilled 13/32 at 6.625, tapped 3/8-16 through at 4.125 and 11.685"
+name = "Two 1 x 2 steel outrigger bars, 13.25 long; through the 1 in of each: at 1.625 from its back end a 13/32 hole, counterbored Ø.594 × .40 deep for the cap screw's head (below the top face); at 6.625 a 13/32 hole; at 4.125 and 11.685 3/8-16 tapped through"
 ref = "frame-outrigger-bars"
 description = "Outrigger bars, 1 x 2 1018 flat, two 13.25 in (shop-made)"
 [[tools]]
@@ -1398,7 +1399,7 @@ instruction = "Let the frame cool in still air on the table to hand warm; no wat
 [[setups]]
 machine_kind = "other"
 title = "Table: rough the underside, drill the E holes (files 16, 17)"
-uses = ["probe", "dti", "dti-holder", "outrigger-bars", "shcs", "blocks-123", "machinists-jack", "jack-screws", "step-clamps"]
+uses = ["probe", "dti", "dti-holder", "outrigger-bars", "shcs", "blocks-123", "machinists-jack", "jack-screws", "step-clamps", "feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1415,10 +1416,16 @@ inspection = "Front and back within .003 of each other, and left and right (the 
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0762] }, { gauge = "dti", band_mm = [0.0, 0.0127] }]
 
 [[setups.operations]]
-instruction = "3D probe on the crossbar flange's sides (D) and its pockets' end walls: X0 midway between D's sides, then `G10 L20 P1 X-.5906` (the crossbar's centre); Y0 midway between the pocket ends. Z0 a block's top. Then jog to `G54` Y−.2500 and Y5.0850: file 16 needs both (5.34 of the 8.75 Y travel). Then each rear boss's centre, two touches on its outboard side, before file 16 opens its socket."
-instruction_detailed = "3D probe on D, ball 1.25 below the crossbar's underside: +X side `G10 L20 P1 X0`, −X side `G10 L20 P1 X<half the DRO X>`, `G0 X0`, `G10 L20 P1 X-.5906` (the crossbar's centre −.5906 from the pattern's). Ball .25 down in the pocket: near end wall `G10 L20 P1 Y0`, far one `G10 L20 P1 Y<half the DRO Y>`. Block top: `G10 L20 P1 Z0`. Jog to `G54` Y−.2500 and Y5.0850 (5.34 of the 8.75 travel). Each rear boss, ball .30 below its bottom (up here): a touch on its outboard side along X, one along Y; its centre is each touch carried on by .0549 + half its Ø logged at Op 70."
-inspection = "Each rear boss's centre within .025 of its socket's planned centre, DRO X ±7.7560 (WEST +), Y +4.4100: the square root of the two differences squared and added. Files 16 and 18 open the socket there, a half from each face, and Op 910 accepts it within .005, so the boss stays inside its ⌖Ø.06 to the sockets (.025 + .005 of the .030 radius). If one is out: stop and note it in the logbook; file 16 is not run."
-gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }]
+instruction = "3D probe on the crossbar flange's sides (D) and its pockets' end walls: X0 midway between D's sides, then `G10 L20 P1 X-.5906` (the crossbar's centre); Y0 midway between the pocket ends. Z0 a block's top. Then jog to `G54` Y−.2500 and Y5.0850: file 16 needs both (5.34 of the 8.75 Y travel). Then a .003 feeler at each block; each rear boss's centre, two touches on its outboard side, and its bottom's Z, before file 16 opens its socket."
+instruction_detailed = "3D probe on D, ball 1.25 below the crossbar's underside: +X side `G10 L20 P1 X0`, −X side `G10 L20 P1 X<half the DRO X>`, `G0 X0`, `G10 L20 P1 X-.5906` (the crossbar's centre −.5906 from the pattern's). Ball .25 down in the pocket: near end wall `G10 L20 P1 Y0`, far one `G10 L20 P1 Y<half the DRO Y>`. Block top: `G10 L20 P1 Z0`. Jog to `G54` Y−.2500 and Y5.0850 (5.34 of the 8.75 travel). Each rear boss, ball .30 below its bottom (up here): a touch on its outboard side along X, one along Y; its centre is each touch carried on by .0549 + half its Ø logged at Op 70; then the ball on its bottom face: its DRO Z."
+# The welded frame's gate before the first fixed-Z file: tops down on the
+# blocks (Z0), a boss's bottom reads its 1.930 less the .180 it stands above
+# the rail tops, 1.750, plus any gap g under the rail tops there. The fit-up
+# holds it to .010; g up to .040 leaves the top's .060 allowance a .020
+# finishing pass after the underside is cut flat to A (files 18 and 19
+# rough the top to .020 above). Hence 1.740-1.790.
+inspection = "No rock: the .003 feeler enters under the frame at no block. Each rear boss: its centre within .025 of DRO X ±7.7560 (WEST +), Y +4.4100 (the root of the two differences squared and summed); its bottom DRO Z 1.7400–1.7900 (the frame within .040 of its blocks there). One out: stop, note it in the logbook; file 16 is not run."
+gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }, { gauge = "mill-z-dro", band_mm = [44.196, 45.466] }, { gauge = "feeler-gauges", band_mm = [0.0381, 0.0762] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1464,10 +1471,10 @@ inspection = "Ø{{cad.hanger_holes_dia_min_in:.3dot}}–{{cad.hanger_holes_dia_m
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }, { gauge = "mill-x-dro", band_mm = [0.0, 0.127] }]
 
 [[setups.operations]]
-instruction = "Unclamp, jack screws back; turn the frame end for end about its boss pattern's centre (R1 FRONT away, WEST toward −X), the jack and fifth block moved 1.18 along X under the crossbar. Jack screws snug, clamps as the Holding; sweep D (Op 560), clamp. D and the pocket ends as Op 570, `G10 L20 P1 X.5906` (the crossbar's centre, the frame turned); Z0 a block's top; each front boss's centre as Op 570's."
-instruction_detailed = "Unclamp, the six jack screws backed off; turn the frame end for end on its blocks about its boss pattern's centre (R1 FRONT now away, toward the column, WEST toward −X): the bosses and rails land where they stood, the crossbar 1.18 to the other side, its jack and fifth block moved 1.18 along X under it. Jack screws snug, the four step clamps as the Holding says; sweep D along Y again; clamp. 3D probe D and the pocket's end walls as Op 570, but the crossbar's centre `G10 L20 P1 X.5906` (the crossbar's centre +.5906 from the pattern's, the frame turned). Block top: `G10 L20 P1 Z0`. Each front boss as Op 570's."
-inspection = "As Op 570's, each front boss against DRO X ±7.7560 (EAST +), Y +4.4100; one out: file 17 is not run."
-gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }]
+instruction = "Unclamp, jack screws back; turn the frame end for end about its boss pattern's centre (R1 FRONT away, WEST toward −X), the jack and fifth block moved 1.18 along X under the crossbar. Jack screws snug, clamps as the Holding; sweep D (Op 560), clamp. D and the pocket ends as Op 570, `G10 L20 P1 X.5906` (the crossbar's centre, the frame turned); Z0 a block's top; each front boss's centre and bottom as Op 570's."
+instruction_detailed = "Unclamp, the six jack screws backed off; turn the frame end for end on its blocks about its boss pattern's centre (R1 FRONT now away, toward the column, WEST toward −X): the bosses and rails land where they stood, the crossbar 1.18 to the other side, its jack and fifth block moved 1.18 along X under it. Jack screws snug, the four step clamps as the Holding says; sweep D along Y again; clamp. 3D probe D and the pocket's end walls as Op 570, but the crossbar's centre `G10 L20 P1 X.5906` (the crossbar's centre +.5906 from the pattern's, the frame turned). Block top: `G10 L20 P1 Z0`. Each front boss as Op 570's, its bottom's Z too."
+inspection = "As Op 570's: no rock; each front boss against DRO X ±7.7560 (EAST +), Y +4.4100, its bottom DRO Z 1.7400–1.7900; one out: file 17 is not run."
+gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }, { gauge = "mill-z-dro", band_mm = [44.196, 45.466] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
