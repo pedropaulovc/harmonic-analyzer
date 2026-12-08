@@ -251,6 +251,9 @@ CB_BLOCK_MM = 55.88
 SIDE_JACK_MM = 40.64
 EAST_REAR_JACK_MM = 27.94
 RAIL_JACK_X_MM = 83.82
+# A boss's jack screw under its rim, outboard along X: midway between the
+# socket's Ø.964 bore and the boss's Ø1.750 (the pictures draw its pad Ø.35).
+BOSS_JACK_OUT_MM = 17.24
 BAR_SECTION_MM = (2 * IN, IN)
 BLOCK_LYING_MM = (IN, 3 * IN, 2 * IN)
 # The table's T-slots, 2.50 apart (PM-30MV manual p. 6), the middle one on
@@ -1864,7 +1867,7 @@ def context(
             solids.append(box("the fifth block", (bar_x - IN, bar_x + IN), (-s * CB_BLOCK_MM - IN / 2, -s * CB_BLOCK_MM + IN / 2),
                               (-fblk, 0.0)))
             east_jack = EAST_REAR_JACK_MM if kind == "under" and where == "rear" else SIDE_JACK_MM
-            jacks = [(x, s * col_z) for x in (col_x, -col_x, RAIL_JACK_X_MM, -RAIL_JACK_X_MM)]
+            jacks = [(x, s * col_z) for x in (col_x + BOSS_JACK_OUT_MM, -col_x - BOSS_JACK_OUT_MM, RAIL_JACK_X_MM, -RAIL_JACK_X_MM)]
             jacks += [(col_x, s * SIDE_JACK_MM), (-col_x, s * (east_jack if under else SIDE_JACK_MM))]
             solids += [{"name": "a jack screw", "centre": [_r(x), _r(y)], "radius": SCREW_JACK_RADIUS_MM, "z": (_r(-fblk), 0.0)}
                        for x, y in jacks]

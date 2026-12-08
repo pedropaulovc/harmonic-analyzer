@@ -898,7 +898,7 @@ machine_ref = "pm-30mv"
 # only WEST's lip and .09 of its flange over the rebate (and EAST's flange
 # would stand .16 above the fixed jaw). Tops down, both flanges (.38) sit in
 # the jaws on the parallels; the copes go through, so the file is the same.
-holding = "First caliper EAST's height, top to underside, and write it down: Op 240's Z. Tops down on 1/2 parallels, gripped across the flanges: EAST at the fixed jaw on its inner side (the side file 06 rebated round the rib), WEST beside it, its inner side against EAST; ends level, centred."
+holding = "First caliper EAST's height, top to underside, and write it down: Op 240's and Op 260's Z. Tops down on 1/2 parallels, gripped across the flanges: EAST at the fixed jaw on its inner side (the side file 06 rebated round the rib), WEST beside it, its inner side against EAST; ends level, centred."
 datum = "fr-top-frame-07. `G54` X0 midway between EAST's ends; Y0 the fixed jaw; Z0 the parallels' top."
 diagram = { file = "diagrams/p07.svg", alt = "File 07, to scale: from above, WEST and EAST tops down, their undersides up; the four R.875 copes at their ends, each centred .675 in from its rail's inner side, and the 3/8 in end mill's climb arcs inside each." }
 envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 9.525, 5.08], y_span_mm = [84.1375, 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_preweld_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
@@ -929,7 +929,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "First caliper EAST's height, top to underside, and write it down: Op 260's Z. EAST alone, underside up, on 1/2 parallels; its inner side (rebated, the rib standing) against the fixed jaw, the rib (.12 off the middle) toward your left (−X); centred along the jaws."
+holding = "EAST alone, underside up, on 1/2 parallels; its inner side (rebated, the rib standing) against the fixed jaw, the rib (.12 off the middle) toward your left (−X); centred along the jaws."
 datum = "fr-top-frame-08. `G54` X0 midway between the copes' centres (EAST's middle); Y0 the fixed jaw; Z0 the parallels' top (EAST's top, down)."
 diagram = { file = "diagrams/p08.svg", alt = "File 08, to scale: from above, EAST underside up; the hub's barrel, plate and ramps left standing in the middle, the 1/2 in end mill's levels round them down to the flange's underside." }
 envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = ["{{process.east_faced_width_mm}}", 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_preweld_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
@@ -937,8 +937,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.east_faced_width_m
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 46.0375, z = 26.67 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below EAST's upper face on the copes' innermost points: X0 midway; Z on EAST's upper face, its measured height."
-instruction_detailed = "3D probe, ball .25 below EAST's upper face: in the left cope, toward +X onto its innermost point, `G10 L20 P1 X0`; raise, cross over, in the right cope toward −X onto its innermost point, `G10 L20 P1 X<half the DRO X>`. Ball on EAST's upper face at its middle: `G10 L20 P1 Z<EAST's measured height>`."
+instruction = "3D probe .25 below EAST's upper face on the copes' innermost points: X0 midway; Z on EAST's upper face, its height from Setup 8."
+instruction_detailed = "3D probe, ball .25 below EAST's upper face: in the left cope, toward +X onto its innermost point, `G10 L20 P1 X0`; raise, cross over, in the right cope toward −X onto its innermost point, `G10 L20 P1 X<half the DRO X>`. Ball on EAST's upper face at its middle: `G10 L20 P1 Z<EAST's height from Setup 8>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1122,8 +1122,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [-104.775, 104.775], clamp_mm = [-7.9375, 7.9375], section_mm = { y = 25.146, z = 39.6875 } }
 
 [[setups.operations]]
-instruction = "3D probe .25 below CB's top: X0 midway between its ends, Y0 midway between its sides; Z0 a block's top beside CB."
-instruction_detailed = "3D probe, ball .25 below CB's top: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. At X0, the near side toward +Y, `G10 L20 P1 Y0`; raise, cross over, the far side toward −Y, `G10 L20 P1 Y<half the DRO Y>`. Ball on a block's top beside CB: `G10 L20 P1 Z0`."
+instruction = "3D probe .25 below CB's top: X0 midway between its ends, Y0 midway between its sides at X−2.0000, clear of the straps; Z0 a block's top beside CB."
+instruction_detailed = "3D probe, ball .25 below CB's top: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. At X−2.0000, clear of the straps, the near side toward +Y, `G10 L20 P1 Y0`; raise, cross over, the far side toward −Y, `G10 L20 P1 Y<half the DRO Y>`. Ball on a block's top beside CB: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1155,11 +1155,11 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crossbar_gusset_band_mm}}
 [[setups]]
 machine_kind = "other"
 title = "Vise: each boss's cross holes, before welding (files 13, 14)"
-uses = ["probe", "parallels-6", "micrometers"]
+uses = ["probe", "parallels-6"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Each boss in turn (B1–B4): lying along the jaws, centred, on the 3/4 in pair of thin parallels (one against each jaw), gripped across its Ø; it rests on the parallels' inner edges, its crest .31 above the jaws. Either end to your left: that end becomes its top (Op 420 marks it)."
+holding = "Vise back on the table, square to X as Setup 3. Each boss in turn (B1–B4): lying along the jaws, centred, on the 3/4 in pair of thin parallels (one against each jaw), gripped across its Ø; it rests on the parallels' inner edges, its crest .31 above the jaws. Either end to your left: that end becomes its top (Op 420 marks it)."
 datum = "fr-top-frame-13 and -14. `G54` X0 the boss's left end (its top); Y0 Z0 its axis."
 diagram = { file = "diagrams/boss-cross.svg", alt = "File 13, to scale: the boss in the vise on the 3/4 in parallels, the 5/16 end mill in the 3/8 collet at the Ø.350 counterbore's floor on its crest, .66 above the axis; from above, the counterbore .960 from the boss's left end." }
 envelope = { x_span_mm = ["{{process.boss_faced_length_mm}}", 7.9375], y_span_mm = [44.45, 7.9375], work_top_mm = ["{{process.vise_bed_height_mm}}", 52.723], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", 6.07], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.cbore_projection_mm}}"] }
@@ -1171,8 +1171,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.boss_faced_length_mm}}"], supports_mm = [0, "{{process.boss_faced_length_mm}}"], section_mm = { y = 38.938, z = 38.938 } }
 
 [[setups.operations]]
-instruction = "Micrometer the boss's Ø; write it down. 3D probe .20 below the crest: Y0 midway across it; Z on the crest, half its Ø; X0 its left end."
-instruction_detailed = "Micrometer the boss's Ø; write it down. 3D probe, ball .20 below the crest at X.5000: the near side toward +Y, `G10 L20 P1 Y0`; raise, cross over, the far side toward −Y, `G10 L20 P1 Y<half the DRO Y>`; `G0 Y0`. Ball on the crest at X.5000: `G10 L20 P1 Z<half its Ø>`. Ball .20 below the crest, left of the left end: toward +X, `G10 L20 P1 X-.0549`."
+instruction = "3D probe .20 below the crest: X0 its left end; Y0 midway across it; Z on the crest, half its Ø logged at Op 70."
+instruction_detailed = "3D probe, ball .20 below the crest, left of the left end: toward +X, `G10 L20 P1 X-.0549`. Ball .20 below the crest at X.5000: the near side toward +Y, `G10 L20 P1 Y0`; raise, cross over, the far side toward −Y, `G10 L20 P1 Y<half the DRO Y>`; `G0 Y0`. Ball on the crest at X.5000: `G10 L20 P1 Z<half its Ø logged at Op 70>`."
 
 [[setups.operations]]
 speed_kind = "spindle"

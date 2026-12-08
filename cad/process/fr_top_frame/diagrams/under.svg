@@ -25,8 +25,8 @@
   <rect class="fixture-support" x="293.2" y="257.1" width="24.1" height="72.4" fill-opacity="0.5"/>
   <circle class="fixture-support" cx="435.8" cy="142.3" r="6.6" fill-opacity="0.5"/>
   <rect class="fixture-support" x="411.6" y="246.0" width="48.3" height="24.1" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="637.2" cy="98.6" r="6.6" fill-opacity="0.5"/>
-  <circle class="fixture-support" cx="262.8" cy="98.6" r="6.6" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="653.5" cy="98.6" r="4.2" fill-opacity="0.5"/>
+  <circle class="fixture-support" cx="246.5" cy="98.6" r="4.2" fill-opacity="0.5"/>
   <circle class="fixture-support" cx="529.6" cy="98.6" r="6.6" fill-opacity="0.5"/>
   <circle class="fixture-support" cx="370.4" cy="98.6" r="6.6" fill-opacity="0.5"/>
   <circle class="fixture-support" cx="637.2" cy="166.4" r="6.6" fill-opacity="0.5"/>
@@ -50,8 +50,8 @@
   <line class="leader" x1="40.0" y1="48.0" x2="305.2" y2="83.4"/>
   <circle class="leader-dot" cx="305.2" cy="83.4" r="2.0"/>
   <text class="label" x="40.0" y="44.0">1-2-3 blocks lying on the bars</text>
-  <line class="leader" x1="738.0" y1="150.0" x2="637.1" y2="98.6"/>
-  <circle class="leader-dot" cx="637.1" cy="98.6" r="2.0"/>
+  <line class="leader" x1="738.0" y1="150.0" x2="653.5" y2="98.6"/>
+  <circle class="leader-dot" cx="653.5" cy="98.6" r="2.0"/>
   <text class="label" x="738.0" y="162.0">jack screws (six),<tspan x="738.0" y="177.0">under the cut half</tspan></text>
   <line class="leader" x1="738.0" y1="110.0" x2="435.8" y2="119.4"/>
   <circle class="leader-dot" cx="435.8" cy="119.4" r="2.0"/>
