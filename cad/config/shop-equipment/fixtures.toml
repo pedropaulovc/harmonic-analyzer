@@ -373,8 +373,8 @@ note = "Not made: sawn square from stock.1018-flat-1x2 (to order), burrs filed o
 name = "3/8-16 x 1-1/2 in socket head cap screws, nine"
 kind = "fixture"
 status = "to_order"
-pieces = 9
-note = "Not owned (none on record): to buy (unsourced: no price read). MHA-FR-01 Setup 14: each 1 x 2 upright bolted to its angle plate from behind, two each (fixtures.upright-1x2), four in all; two of them, at another time, bolt MHA-FR-02 Setup 14's rail upright to its plate (fixtures.frame-rail-upright). MHA-FR-02 Setups 17-20: each outrigger bar held at the rear T-slot by one in its counterbored hole, under the block lying there, into a kit T-nut (fixtures.frame-outrigger-bars), four in all. MHA-FR-02 Setups 18 and 20: one in the stop riser, its head the crossbar's fixed stop (fixtures.frame-crossbar-risers)."
+pieces = 7
+note = "Not owned (none on record): to buy (unsourced: no price read). MHA-FR-01 Setup 14: each 1 x 2 upright bolted to its angle plate from behind, two each (fixtures.upright-1x2), four in all; two of them, at another time, bolt MHA-FR-02 Setup 14's rail upright to its plate (fixtures.frame-rail-upright). MHA-FR-02 Setups 17-20: each outrigger bar held at the rear T-slot by one in its counterbored hole, under the block lying there, into a kit T-nut (fixtures.frame-outrigger-bars), two in all. MHA-FR-02 Setups 18 and 20: one in the stop riser, its head the crossbar's fixed stop (fixtures.frame-crossbar-risers)."
 
 # MHA-FR-02 Setups 17-20 (owner ruling 2026-12-07, relayed by Main: option
 # C2, "two front-only 1x2x13.25 in 1018 outrigger bars, flush with the
@@ -408,8 +408,8 @@ cite = ["Owner (Pedro) 2026-12-07, relayed by Main: \"Mitee-Bite MB-6 3/8-16 low
 # MHA-FR-02 Setup 14 (Q64 A's pin holes): each side rail on end, its inner
 # side C-clamped flat to this upright within 1 in of the drilled cope, the
 # upright bolted to a 4 in angle plate's drilled leg as MHA-FR-01's setup
-# uprights are. 7.00 long: its top .41 below the rail's cope (the rail
-# 7.85, the cope .4375 deep), under the probe's touches and clear of the
+# uprights are. 7.00 long: its top .46 below the rail's cope (the rail
+# 7.85, its corners .390 above the cope), under the probe's touches and clear of the
 # spindle; FR-01's 11 in uprights would stand into the quill's path.
 [fixtures.frame-rail-upright]
 name = "MHA-FR-02 rail upright, 1 x 2 1018 flat, 7.00 in"

@@ -1361,6 +1361,6 @@ description = "C-clamps, 3 in opening, two"
 [tools.c-clamps-4]
 description = "C-clamps, 4 in opening, two"
 [tools.upright-1x2]
-description = "Setup uprights, 1 x 2 1018 flat: two 11 in, each with two pairs of 3/8-16 tapped holes, one pair from each end (shop-made)"
+description = "Setup uprights, 1 x 2 1018 flat: two 11 in, each with two 3/8-16 tapped holes (shop-made)"
 [tools.shcs-3-8-16x1-1-2]
-description = "3/8-16 x 1-1/2 in socket head cap screws, nine"
+description = "3/8-16 x 1-1/2 in socket head cap screws, seven"

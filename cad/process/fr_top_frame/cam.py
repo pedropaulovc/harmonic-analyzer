@@ -1932,12 +1932,16 @@ def context(
     for program in ("fr-top-frame-13-boss-counterbore", "fr-top-frame-14-boss-cross"):
         fixtures[program] = {"solids": boss_vise}
     # 15: the rail on end on the table, its inner side (X0) C-clamped flat to
-    # the rail upright standing on edge behind it (1 in along X, 2 in along Y
-    # about the rail's middle), the upright's 1 in face toward you bolted to
-    # the angle plate's drilled leg standing in front of it (its thickness
-    # unrecorded: drawn 5/8; the C-clamps go on above its 4 in). Each C-clamp as a box round its frame, pads and screw. The
-    # upright's top stays under the probe's touches .25 below the cope, and
-    # the upper clamp holds the rail within 1 in of the cope (rule T9).
+    # the rail upright standing on edge behind it (1 in along X, 2 in along
+    # Y, its edge away from you flush with the rail's top face, Y0), the
+    # upright's 1 in face toward you bolted to the angle plate's drilled leg
+    # standing in front of it (its thickness unrecorded: drawn 5/8; the
+    # C-clamps go on above its 4 in). Each C-clamp as a box round its frame,
+    # pads and screw. The upright's top stays under the probe's touches .25
+    # below the cope, and the upper clamp holds the rail within 1 in of the
+    # cope (rule T9). EAST's hub (to east_pw below its top face) stays clear
+    # of the plate's face, and the lower clamp clear above the hub, its plate
+    # and set-screw boss, either end up.
     rail_bed = rail_top - side_len
     up_top = rail_bed + p["rail_upright_length_mm"]
     if up_top > -(0.25 * IN + _shop_tool(plan, shop, "probe")["diameter_mm"] / 2 + 1.0):
@@ -1946,6 +1950,14 @@ def context(
     if -upper_clamp > IN:
         raise ValueError("the rail's upper C-clamp is more than 1 in below the cope")
     yc, plate_t = -hpw / 2, 15.875
+    plate_y = -2 * IN  # the plate's face: the upright's edge toward you
+    if east_pw > -plate_y - 0.1 * IN:  # .10 at least
+        raise ValueError("EAST's hub stands into the angle plate's face")
+    lower_clamp = rail_bed + p["rail_lower_clamp_height_mm"]
+    hub_along = max(hub_r, rib_half, boss_band_half, plate_full)  # the barrel, rib, set boss, full-height plate
+    hub_top = rail_bed + side_len / 2 + abs(goose_z) + hub_along
+    if lower_clamp - 15.0 < hub_top or lower_clamp + 15.0 > upper_clamp - 15.0:
+        raise ValueError("the rail's lower C-clamp is not between EAST's hub and the upper clamp")
 
     def c_clamp(z: float) -> list[dict[str, Any]]:
         """A C-clamp across rail and upright at ``z``: its screw and pad
@@ -1954,15 +1966,15 @@ def context(
         zs = (z - 15.0, z + 15.0)
         return [box("a C-clamp's screw", (east_w, east_w + 4 * IN), (yc - 15.0, yc + 15.0), zs),
                 box("a C-clamp's pad", (-IN - 20.0, -IN), (yc - 15.0, yc + 15.0), zs),
-                box("a C-clamp's frame", (-IN - 20.0, east_w + 20.0), (yc - 3 * IN, yc - IN), zs)]
+                box("a C-clamp's frame", (-IN - 20.0, east_w + 20.0), (plate_y - 2 * IN, plate_y), zs)]
 
     fixtures["fr-top-frame-15-side-rail-pin"] = {"solids": [
         table(rail_bed),
-        box("the rail upright", (-IN, 0.0), (yc - IN, yc + IN), (rail_bed, up_top)),
-        box("the angle plate's leg", (-IN / 2 - 2 * IN, -IN / 2 + 2 * IN), (yc - IN - plate_t, yc - IN), (rail_bed, rail_bed + 4 * IN)),
-        box("the angle plate's foot", (-IN / 2 - 2 * IN, -IN / 2 + 2 * IN), (yc - 5 * IN, yc - IN), (rail_bed, rail_bed + plate_t)),
+        box("the rail upright", (-IN, 0.0), (plate_y, 0.0), (rail_bed, up_top)),
+        box("the angle plate's leg", (-IN / 2 - 2 * IN, -IN / 2 + 2 * IN), (plate_y - plate_t, plate_y), (rail_bed, rail_bed + 4 * IN)),
+        box("the angle plate's foot", (-IN / 2 - 2 * IN, -IN / 2 + 2 * IN), (plate_y - 4 * IN, plate_y), (rail_bed, rail_bed + plate_t)),
         *c_clamp(upper_clamp),
-        *c_clamp(rail_bed + p["rail_lower_clamp_height_mm"]),
+        *c_clamp(lower_clamp),
     ]}
     column_solids: dict[str, list[dict[str, Any]]] = {}
 
