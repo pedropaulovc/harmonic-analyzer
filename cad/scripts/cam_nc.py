@@ -13,7 +13,8 @@
    in a fresh staging directory and runs ``freecadcmd`` on
    ``_freecad_cam_runtime.py``. FreeCAD imports the STEP, builds one CAM Job
    per program section (one tool; a section per hand-set spindle speed) and
-   posts each program with its ``grbl`` post into the staging directory,
+   posts each program through the PM-30MV machine definition
+   (``pm-30mv.fcm``, FreeCAD's machine-based post) into the staging directory,
    joining sections at an operator comment and ``M0``.
 3. Checks every posted file against the recipe's ``expectations`` (``_gcode``):
    depths, hole positions, slot cutter-centre bounds, pass positions, steps
@@ -74,7 +75,7 @@ STAGING_DIR = ".staging"
 # must not hold the task forever.
 FREECAD_TIMEOUT_S = 900
 # The runtime uses FreeCAD 26.3's CAM API (MillFace Angle, Drilling
-# PeckRetract and ChipBreakEnabled, the class grbl post).
+# PeckRetract and ChipBreakEnabled, the machine library and export2).
 MIN_FREECAD = (26, 3)
 # freecadcmd's console output, rewritten every run and kept after a failure.
 LOG_NAME = "freecadcmd.log"
@@ -162,6 +163,7 @@ def run_freecad(recipe: Path, ctx: dict[str, Any], programs, staging: Path, free
         "ctx": ctx,
         "programs": [[name, list(keys)] for name, keys in programs],
         "out_dir": str(staging.resolve()),
+        "machine": str(_cam_programs.MACHINE_PATH.resolve()),
         "result": str(result.resolve()),
     }), encoding="utf-8")
     completed = subprocess.run(
@@ -536,7 +538,11 @@ def main(argv: list[str] | None = None) -> int:
             manifest = {
                 "stem": stem,
                 "freecad_version": result["freecad_version"],
-                "post": {"file": result["post"], "sha256": sha256(Path(result["post"]))},
+                # The post file is nearly empty under the machine-based post:
+                # its logic is FreeCAD's Processor.py (recorded, as FreeCAD
+                # itself is, never an input).
+                "post": {"file": result["post"], "sha256": sha256(Path(result["post"])),
+                         "processor": result["processor"], "processor_sha256": sha256(Path(result["processor"]))},
                 "inputs": {name: {"path": Path(p).name, "sha256": sha256(Path(p))} for name, p in inputs.items()},
                 "programs": {p.name: sha256(p) for p in programs},
                 "cycle_times": sha256(times_path),

@@ -626,7 +626,9 @@ the recipe. The driver writes the recipe's context to a JSON job spec and runs
 headless FreeCAD (`freecadcmd` 26.3+, from `$HARMONIC_FREECAD` or the newest
 discovered `FreeCAD <version>` install; it fails loud when there is none) on
 `_freecad_cam_runtime.py`, which builds one CAM Job per program section and
-posts with FreeCAD's `grbl` post in inches (`G20`, 4 places; owner ruling
+posts through the PM-30MV machine definition
+(`cad/config/shop-equipment/pm-30mv.fcm`: FreeCAD's machine-based `generic` post,
+which also refuses a spindle speed outside 100-2800 rpm) in inches (`G20`, 4 places; owner ruling
 2026-11-29: every file in inches, never `G21`; recipes compute in mm and their
 manual sections are written in inches by `_gcode.to_inches`), joining a
 program's sections into one file:

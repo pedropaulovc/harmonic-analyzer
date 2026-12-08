@@ -4414,7 +4414,7 @@ def test_recipe_enrolls_strict_traveler_tests():
     assert "test_process_shop.py" not in command
     shop = sorted((dodo.REPO_ROOT / "cad" / "process" / "shop").glob("*.toml"))
     equipment = sorted(
-        (dodo.REPO_ROOT / "cad" / "config" / "shop-equipment").glob("*.toml")
+        (dodo.REPO_ROOT / "cad" / "config" / "shop-equipment").glob("*.*")
     )
     assert shop and equipment
     for path in (*shop, *equipment):

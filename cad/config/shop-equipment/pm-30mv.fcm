@@ -1,0 +1,175 @@
+{
+  "freecad_version": "26.3.0",
+  "version": 1,
+  "machine": {
+    "name": "PM-30MV",
+    "manufacturer": "Precision Matthews (CNC conversion)",
+    "description": "PM-30MV mill, CNC-converted: FluidNC v4.1.1 on an ESP32, sent from CNCjs 1.11.5. Spindle speed set by hand (low belt, 100-2800 rpm); manual tool change at an M6 pause; R8.",
+    "units": "metric",
+    "kinematics": {
+      "base_frame": {
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "orientation_quaternion": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "tcp_supported": false,
+      "dwo_supported": false,
+      "rotation_strategy": "none",
+      "notes": "3-axis. Every axis homes toward + to machine 0 and travels to minus its max_travel_mm."
+    },
+    "axes": {
+      "X": {
+        "type": "linear",
+        "role": "table_linear",
+        "parent": null,
+        "sequence": 0,
+        "joint": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "limits": {
+          "min": -531.0,
+          "max": 0.0
+        },
+        "max_velocity": 3000.0
+      },
+      "Y": {
+        "type": "linear",
+        "role": "table_linear",
+        "parent": null,
+        "sequence": 0,
+        "joint": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "limits": {
+          "min": -180.0,
+          "max": 0.0
+        },
+        "max_velocity": 3000.0
+      },
+      "Z": {
+        "type": "linear",
+        "role": "head_linear",
+        "parent": null,
+        "sequence": 0,
+        "joint": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "limits": {
+          "min": -356.0,
+          "max": 0.0
+        },
+        "max_velocity": 2000.0
+      }
+    },
+    "toolheads": [
+      {
+        "name": "R8 spindle",
+        "id": "spindle1",
+        "toolhead_type": "rotary",
+        "max_power_kw": 1.5,
+        "min_rpm": 100,
+        "max_rpm": 2800,
+        "tool_change": "manual",
+        "coolant_flood": false,
+        "coolant_mist": false,
+        "coolant_delay": 0.0,
+        "toolhead_wait": 0.0
+      }
+    ]
+  },
+  "postprocessor": {
+    "file_name": "generic",
+    "properties": {
+      "file_extension": "nc",
+      "parameter_order": "XYZABCUVWIJKFSTQRLPDH",
+      "postamble": "(Begin postamble)\nM5\nG17 G90\nM2",
+      "preamble": "(Begin preamble)\nG17 G90",
+      "supported_commands": "G0\nG00\nG1\nG01\nG2\nG02\nG3\nG03\nG4\nG17\nG18\nG19\nG20\nG21\nG53\nG54\nG55\nG56\nG57\nG58\nG59\nG80\nG90\nG91\nG94\nM0\nM00\nM2\nM02\nM3\nM03\nM5\nM05\nM6\nM06\nM30"
+    }
+  },
+  "output": {
+    "units": "imperial",
+    "output_tool_length_offset": false,
+    "remote_post": false,
+    "header": {
+      "output_header": false,
+      "include_date": false,
+      "include_description": false,
+      "include_document_name": false,
+      "include_machine_name": false,
+      "include_project_file": false,
+      "include_units": false,
+      "include_tool_list": false,
+      "include_fixture_list": false
+    },
+    "comments": {
+      "enabled": true,
+      "symbol": "(",
+      "include_operation_labels": true,
+      "include_blank_lines": false,
+      "output_bcnc_comments": false
+    },
+    "formatting": {
+      "line_numbers": false,
+      "line_number_start": 100,
+      "line_number_prefix": "N",
+      "line_increment": 10,
+      "command_space": " ",
+      "end_of_line_chars": "\n"
+    },
+    "precision": {
+      "axis": 4,
+      "feed": 4,
+      "spindle": 0
+    },
+    "duplicates": {
+      "commands": true,
+      "parameters": true
+    }
+  },
+  "processing": {
+    "early_tool_prep": false,
+    "assert_tool_prep": false,
+    "tool_change_format": "no_tool_change",
+    "filter_inefficient_moves": false,
+    "split_arcs": false,
+    "translate_drill_cycles": true,
+    "translate_rapid_moves": false,
+    "xy_before_z_after_tool_change": false
+  }
+}

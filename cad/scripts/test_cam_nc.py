@@ -1248,14 +1248,15 @@ def test_no_posted_file_is_known_under_the_jaw_floor():
     assert cam_nc.KNOWN_JAW_CLEARANCE_VIOLATIONS == {}
 
 
-def test_cnc_toml_alone_of_the_inventory_is_a_cam_input():
-    """The floor's file keys every posted set; the inventory's other files do
-    not, so an unrelated record edit leaves every set fresh."""
+def test_cnc_toml_and_the_machine_alone_of_the_inventory_are_cam_inputs():
+    """The floor's file and the machine definition key every posted set; the
+    inventory's other files do not, so an unrelated record edit leaves every
+    set fresh."""
     import _cam_programs
     import _shop_equipment
 
     inputs = _cam_programs.cam_inputs("ms_stop_block")
-    assert [k for k in inputs if k.startswith("shop-equipment/")] == ["shop-equipment/cnc.toml"]
+    assert [k for k in inputs if k.startswith("shop-equipment/")] == ["shop-equipment/cnc.toml", "shop-equipment/pm-30mv.fcm"]
     assert inputs["shop-equipment/cnc.toml"] == _shop_equipment.DIRECTORY / "cnc.toml"
     assert "jaw-clearance" in _shop_equipment.merge([inputs["shop-equipment/cnc.toml"]])["cnc"]
 

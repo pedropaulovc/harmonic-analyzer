@@ -39,8 +39,7 @@ _ANY_CASE_WORD = re.compile(_WORD.pattern, re.IGNORECASE)
 # step between two posted positions is off its true value by up to 0.00254 mm.
 _TOL_MM = 0.003
 MM_PER_INCH = 25.4
-# The places a posted inch value carries: FreeCAD's grbl post with --inches
-# writes 4.
+# The places a posted inch value carries: pm-30mv.fcm's output precision.
 INCH_PLACES = 4
 # The words that carry a length (or, F, a length per minute): converted
 # between units. G, M, S, T, and G10's L and P, are not.
