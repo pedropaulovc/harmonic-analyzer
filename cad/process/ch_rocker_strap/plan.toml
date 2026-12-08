@@ -800,7 +800,7 @@ steps = [
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Tape the plate with ScotchBlue 2090 (1.41 in wide), two strips along X from the end stop to {{process.tape_plate_past_blank_mm:in.2dot}} past the blank's right end: the first with its edge on the fence face, the second butted to it. Edges touching, never overlapped, no gap over 1/32. The seam is {{process.tape_seam_plate_mm:in.2dot}} from the fence." },
-  { kind = "action", text = "Cut the plate's tape away with a knife over the counterbore, round its edge, along the plate's front edge, and between the pockets at X 1.000 and 4.250, from their back walls (farthest from the fence) to the front edge: the length check's bare spot." },
+  { kind = "action", text = "Cut the plate's tape away with a knife over the counterbore, round its edge, along the plate's front edge, and between the first two clamp pockets from the end stop, from their back walls (farthest from the fence) to the front edge: the length check's bare spot." },
 ]
 
 [[setups.operations]]
