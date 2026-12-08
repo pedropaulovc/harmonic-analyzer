@@ -15,8 +15,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, Sequence
 
-from _assembly_as_required import AS_REQUIRED
-
 EXPLODED_VIEW_NAME = "DRIVE_TRAIN_EXPLODED"
 SOURCE_CONFIGURATION = "Default"
 
@@ -39,12 +37,6 @@ _ROLE_SELECTORS = {
 # the integration head needs no plan edit; an absent pending family is not an
 # error. Empty since the crank-hub cluster (MHA-DT-31/138, #831) landed.
 PENDING_STEMS: frozenset[str] = frozenset()
-# Parts the fit-up stacks as required but the model does not place
-# (_assembly_as_required: owner ruling 2026-12-08, M3), each printed as its
-# own BOM row with quantity AS_REQUIRED_QUANTITY; every other row's quantity
-# is still the model's instance count.
-AS_REQUIRED_STEMS: tuple[str, ...] = AS_REQUIRED["dt_drive_train"]
-AS_REQUIRED_QUANTITY = "A/R"
 # Retired by the integral-arbor ruling (U11) and the keeper-chain ruling
 # (2026-11-08, #2144 item 9.2); refused if they reappear.
 RETIRED_STEMS = frozenset({"pinion-handle-pin", "dt-crank-pin-eye", "dt-vn-keeper-chain-link"})
