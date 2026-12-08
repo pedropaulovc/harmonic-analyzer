@@ -617,7 +617,7 @@ gauge_checks = [
 # under .312 cuts it under the drawing's .320, so a re-run with the same
 # cutter cannot bring it into band.
 [[setups.operations]]
-instruction = "If the .196 pin is refused: console `M6 T3` (#9 drill), spindle off; MDI `G0 Z.2000`, then `G0` over that hole (its X and Y in the Datum); turn the drill chuck by hand while jogging Z down .020 at a time to Z{{process.drill_9_tip_mm:in.3dot}}; jog Z up clear. If the counterbore is small or shallow: mic the 5/16 end mill (under .312 it cuts small: fit a full-size one), set it tight in its collet and run pd-support-bar-03-end-a again from its start (only traced again). Gauge again as op 190; all in band: Setup 4."
+instruction = "If the .196 pin is refused: console `M6 T3` (#9 drill), spindle off; MDI `G0` over that hole (its X and Y in the Datum), then `G0 Z.2000`; turn the drill chuck by hand while jogging Z down .020 at a time to Z{{process.drill_9_tip_mm:in.3dot}}; jog Z up clear. If the counterbore is small or shallow: mic the 5/16 end mill (under .312 it cuts small: fit a full-size one), set it tight in its collet and run pd-support-bar-03-end-a again from its start (only traced again). Gauge again as op 190; all in band: Setup 4."
 
 [[setups]]
 machine_kind = "other"

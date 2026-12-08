@@ -151,7 +151,7 @@ rows = [
   # A step's console `M6 T<n>` (T99 the 3D probe) is the same change by
   # hand: under "Ignore M6" FluidNC only stores the tool number (GCode.cpp
   # 1744-1749), so the macros measure it.
-  ["Tool changes", "`M6` in a file pauses it, and a step's console `M6 T<n>` (`T99` the 3D probe) means the same change: macro 4, swap the tool, macro 5, `G20`; its `$#` lines show `G54` Z moved by the length difference and `G59.3` X equal to it. `ALARM 5` from macro 5 (Z0 changed since the last reference): unlock, the tool that set Z0 back in, macro 3, then macros 4 and 5 again. A file's `M6`: then resume the file. The tool that set Z0 cannot go on the setter (a saw on its arbor) and the 3D probe comes in to set a new Z0: macro 4, swap, `G20`, no macro 5; the probe's Z0, then macro 3, `G20`. Press Cycle Start only with hands clear."],
+  ["Tool changes", "`M6` in a file pauses it, and a step's console `M6 T<n>` (`T99` the 3D probe) means the same change: macro 4, swap the tool, macro 5, `G20`; its `$#` lines show `G54` Z moved by the length difference and `G59.3` X equal to it. The head is then parked high over the setter: X and Y over the work before any Z move. `ALARM 5` from macro 5 (Z0 changed since the last reference): unlock, the 3D probe in, Z0 again as its step set it, macro 3, `G20`, then macros 4 and 5 again (a tool clamped again in a collet is not at its old length). A file's `M6`: then resume the file. The tool that set Z0 cannot go on the setter (a saw on its arbor) and the 3D probe comes in to set a new Z0: macro 4, swap, `G20`, no macro 5; the probe's Z0, then macro 3, `G20`. Press Cycle Start only with hands clear."],
   # A value the builder works out inside a line to type (#4009): written
   # `Z<...>` so a line sent as printed fails. FluidNC reads a parenthesis
   # as a comment, so the old `Z(the DRO Z + d)` sent as printed was a valid
@@ -178,7 +178,7 @@ rows = [
   # a second touch for a DRO read, `G0 Z.5000` over the bar). At F3.0 the
   # coast past the trigger is about .0001 (1.27 mm/s at 250 mm/s^2).
   # cad/scripts/test_traveler_zeroing.py pins the radius to the inventory.
-  ["Zeroing", "3D probe, spindle off, ball trued to .0002. X, Y: .05–.10 off the face, `G91 G38.2 X.2000 F3.0`, `G90`; it stops the probe radius, .0549, short: `G10 L20 P1 X-.0549`. Z: .03–.05 over, `G91 G38.2 Z-.1000 F3.0`, `G90`, then the step's `G10 L20 P1 Z0` (or the face's height) or its DRO read; after a Z0 set, macro 3 before the next `M6`, then `G20`."],
+  ["Zeroing", "3D probe, spindle off, ball trued to .0002. X, Y: .05–.10 off the face, `G91 G38.2 X.2000 F3.0`, `G90`; it stops the probe radius, .0549, short: `G10 L20 P1 X-.0549`. Z: .03–.05 over, `G91 G38.2 Z-.1000 F3.0`, `G90`, then the step's `G10 L20 P1 Z0` (or the face's height) or its DRO read; after a Z0 set, macro 3 with the probe still in, before the next `M6`, then `G20`."],
   ["Work stop", "HHIP stop, its 3/8 rod between the jaws: lock it on the first part after the touch-offs, later parts against it; slide it out before a touch-off beside the work."],
 ]
 

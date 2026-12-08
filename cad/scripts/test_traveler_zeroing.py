@@ -300,7 +300,7 @@ def test_the_standing_page_prints_the_touch_and_the_radius() -> None:
     assert len(zeroing) == 1, "the standing page prints the touch once"
     text = zeroing[0]
     assert f"G10 L20 P1 X-{probe_radius_in()}" in text and f"stops the probe radius, {probe_radius_in()}, short" in text
-    assert "`G10 L20 P1 Z0`" in text and "macro 3 before the next `M6`" in text
+    assert "`G10 L20 P1 Z0`" in text and "macro 3 with the probe still in, before the next `M6`" in text
     assert {m[1] for m in TOUCH.finditer(text)} == {"X", "Z"}
     assert findings(texts, KEEP_STANDING_FINDER, {}, plan=False) == []
 
