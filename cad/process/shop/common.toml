@@ -230,6 +230,13 @@ resolution_mm = 0.0254
 range_mm = [0.0, 584.2]
 resolution_mm = 0.005
 
+# PM-30MV Z DRO scale read as a depth gauge with the 3D probe (MHA-FR-02
+# Op 470: the ball on a pin hole's bottom). Range: machines.pm-30mv Z
+# travel; resolution: the MX-100M's 5 um scales, as gauges.mill-x-dro.
+[gauges.mill-z-dro]
+range_mm = [0.0, 355.6]
+resolution_mm = 0.005
+
 # PM-1127VF-LB carriage (Z) DRO read as a length gauge (the dt_pinion_arbor
 # plan's crown and rim stations, the pd_transgear_pin plan's groove load-wall
 # station; the tool touched on the work). Range: the
@@ -1265,7 +1272,8 @@ short = "hacksaw"
 [tools.soft-jaws-aluminium-5]
 description = "Magnetic aluminium soft jaws for the 6 in bench vise, 5 x 1-1/8 in prism face (a horizontal and a vertical V-groove), pair"
 
-# The 4 in angle plate: MHA-FR-01/02 on edge (fr) and the MHA-MG-01 bracket
+# The 4 in angle plate: MHA-FR-01 on edge and MHA-FR-02's rail upright (fr),
+# and the MHA-MG-01 bracket
 # upright (mg). Ownership: cad/config/shop-equipment/ fixtures.angle-plate-4.
 [tools.angle-plate-4]  # F-angle-plate-LMS-5386
 description = "Angle plate 4x4x4 webbed end (LMS 5386)"
@@ -1348,6 +1356,8 @@ description = "C-clamps, 3 in opening, two"
 # MHA-FR-01 Setup 14 (delegated ruling (Main) 2026-12-05, Q66 d1; no precedent; #2144): the frame
 # clamped to its on-edge 1 x 2 upright, the upright bolted to the angle plate
 # (fixtures.c-clamps-4, fixtures.upright-1x2, fixtures.shcs-3-8-16x1-1-2).
+# MHA-FR-02 Setup 14 clamps each side rail to its own upright the same way
+# (fixtures.frame-rail-upright).
 [tools.c-clamps-4]
 description = "C-clamps, 4 in opening, two"
 [tools.upright-1x2]

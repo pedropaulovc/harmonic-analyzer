@@ -211,6 +211,17 @@ pin_from_inner_mm = 17.145
 pin_from_pre_weld_top_mm = 19.812
 pin_hole_depth_mm = 12.7
 pin_drill_projection_mm = 57.15
+# Setup 14 holds each rail on end, inner side flat on a 1 x 2 upright this
+# long (fixtures.frame-rail-upright) bolted to a 4 in angle plate's drilled
+# leg as MHA-FR-01 Setup 14's uprights are: its top this far below the
+# cope's deepest point (the blank 7.85 less the cope's .4375), clear of the
+# probe's .25-deep touches above it; the upper C-clamp centred this far
+# below the upright's top, about .91 below the cope, so the clamped
+# section is within 1 in of the drilled station (rule T9); the lower one
+# this high on the table, above the plate's 4 in leg.
+rail_upright_length_mm = 177.8
+rail_clamp_below_upright_top_mm = 12.7
+rail_lower_clamp_height_mm = 114.3
 # Fit-up: each boss top stands the drawing's .180 above the rail tops, both
 # tops still carrying the same .060 allowance. The frame lies tops down, so
 # the fit-up checks the boss's bottom above the rail's underside: 1.930 -
@@ -401,6 +412,21 @@ ref = "micrometers"
 id = "shcs"
 name = "3/8-16 × 1-1/2 socket head cap screws, five"
 ref = "shcs-3-8-16x1-1-2"
+[[tools]]
+id = "angle-plate"
+name = "4 in angle plate, one leg drilled 13/32 twice, centred across it, 1.25 and 3.25 from the other leg's outer face (one of MHA-FR-01's two)"
+ref = "angle-plate-4"
+description = "Angle plate 4x4x4 webbed end (LMS 5386), one leg drilled 13/32 twice"
+[[tools]]
+id = "rail-upright"
+name = "1 x 2 steel rail upright, 7.00 long, sawn square; in one 1 in face two 3/8-16 holes tapped 1-1/4 deep, 1.25 and 3.25 from one end"
+ref = "frame-rail-upright"
+description = "Rail upright, 1 x 2 1018 flat, 7.00 in, two 3/8-16 tapped holes (shop-made)"
+[[tools]]
+id = "c-clamps-4"
+name = "C-clamps, Irwin Quick-Grip 225104, 4 in opening, 3 in throat, two"
+ref = "c-clamps-4"
+description = "C-clamps, Irwin Quick-Grip 225104: 4 in opening, 3 in throat, 9/16 in screw, two"
 [[tools]]
 id = "step-clamps"
 name = "Step clamps, LMS 1268 kit (3/8-16 studs, step blocks, T-slot nuts)"
@@ -1134,7 +1160,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Each boss in turn (B1–B4): lying along the jaws, centred, on the 3/4 in pair of thin parallels (one against each jaw), gripped across its Ø; it rests on the parallels' inner edges, its crest .31 above the jaws. Either end to your left: that end becomes its top (Op 420 marks it)."
 datum = "fr-top-frame-13 and -14. `G54` X0 the boss's left end (its top); Y0 Z0 its axis."
-diagram = { file = "diagrams/boss-cross.svg", alt = "Files 13 and 14, to scale: the boss end on in the vise on the 3/4 in parallels, the Ø.350 counterbore on its crest, the #4 clearance through the near wall into the 33/64 bore and the #21 through the far wall in the drill chuck, breaking out between the parallels; from above, the hole .960 from the boss's left end." }
+diagram = { file = "diagrams/boss-cross.svg", alt = "File 13, to scale: the boss in the vise on the 3/4 in parallels, the 5/16 end mill in the 3/8 collet at the Ø.350 counterbore's floor on its crest, .66 above the axis; from above, the counterbore .960 from the boss's left end." }
 envelope = { x_span_mm = ["{{process.boss_faced_length_mm}}", 7.9375], y_span_mm = [44.45, 7.9375], work_top_mm = ["{{process.vise_bed_height_mm}}", 52.723], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", 6.07], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.cbore_projection_mm}}"] }
 vise_hold = "other"
 # The boss gripped along its whole length between the jaws and the
@@ -1172,6 +1198,7 @@ drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
 instruction = "Run fr-top-frame-14-boss-cross (`M6 T15`, the #4 drill in the drill chuck, 1.25 out; set 1100): the clearance Ø{{cad.cross_clearances_dia_min_in:.3dot}}–{{cad.cross_clearances_dia_max_in:.3dot}} through the near wall into the 33/64 bore."
+diagram = { file = "diagrams/boss-cross-4.svg", alt = "Op 430, to scale: the #4 in the drill chuck, 1.25 out, from the counterbore floor through the near wall into the 33/64 bore; from above, the hole .960 from the boss's left end." }
 rpm = 1100
 feed = "3.3 in/min"
 milling_cuts = [
@@ -1194,6 +1221,7 @@ drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
 instruction = "Same file, `M6 T16` (the #21 drill in the drill chuck, 2.00 out; set 1100): on across the 33/64 bore and through the far wall, pecked .15, breaking out between the parallels. Unclamp; the next boss from Op 410."
+diagram = { file = "diagrams/boss-cross-21.svg", alt = "Op 440, to scale: the #21 in the drill chuck, 2.00 out, down the #4 clearance, across the 33/64 bore and through the far wall, breaking out between the parallels." }
 rpm = 1100
 feed = "{{process.tap21_feed_mm:in.2f}} in/min"
 milling_cuts = [
@@ -1207,7 +1235,8 @@ peck = { step_mm = 4.0, retract = "full" }
 # rail's cope after file 07, from the inner side as the cope is
 # (process.pin_from_inner_mm) and as far below the pre-weld top as the boss's
 # hole stands below the boss's (process.pin_from_pre_weld_top_mm; cam.py
-# agrees both). The rail stands on end, 7.85 up: the #21 goes in the ER16
+# agrees both). The rail stands on end on the table, 7.85 up, clamped to its
+# upright (rail_upright_length_mm's comment): the #21 goes in the ER16
 # collet (pin_drill_projection_mm out, its 2-1/8 of flute clear of the
 # collet; cam.py refuses less), since from the drill chuck the jobber's
 # stack would leave under the 1.00 tool-change room below the 17.00
@@ -1215,19 +1244,19 @@ peck = { step_mm = 4.0, retract = "full" }
 # short enough.
 [[setups]]
 machine_kind = "other"
-title = "Vise: each side rail's pin holes, before welding (file 15)"
-uses = ["probe", "blocks-123", "er16", "er16-4-5", "er16-wrench", "calipers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
+title = "Table: each side rail's pin holes, before welding (file 15)"
+uses = ["probe", "angle-plate", "rail-upright", "shcs", "step-clamps", "c-clamps-4", "blocks-123", "er16", "er16-4-5", "er16-wrench"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "WEST, then EAST, each end up in turn: the rail standing on end on the vise bed, no parallels, the cope to be drilled up; gripped across its height, its top face on the fixed jaw, its underside on the moving jaw (EAST's hub above the jaws); centred along the jaws. Before tightening: a 1-2-3 block standing on the bed against its inner side, the rail pressed square to it (no light between)."
-datum = "fr-top-frame-15. `G54` X0 the rail's inner side; Y0 its top face; Z0 the cope's deepest point."
-diagram = { file = "diagrams/rail-pin.svg", alt = "File 15, to scale: the side rail on end in the vise, its cope at the top, the 1-2-3 block squaring its inner side; the #21 in the ER16 chuck .50 into the cope's deepest point, .675 from the inner side (from the front) and .780 below the top face (the section across the jaws)." }
-envelope = { x_span_mm = ["{{process.east_blank_width_mm}}", 4.7625], y_span_mm = ["{{process.east_preweld_height_mm}}", 4.7625], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.side_blank_length_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", 175.58], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", 25.4], shortest_tool_mm = ["{{process.er16_projection_mm}}", "{{process.pin_drill_projection_mm}}"] }
+holding = "Vise off. A 4 in angle plate on the table on its plain leg, its drilled leg up and its face toward +X; its foot held down by two step clamps (LMS 1268 kit), toes on the foot between its webs, studs in the T-slot behind. Against its face the 7.00 rail upright stands on its end on the table, on edge (2 in along Y), bolted to the plate from behind by two 3/8-16 × 1-1/2 cap screws, 1.25 and 3.25 up. WEST, then EAST, each end up in turn: the rail on end on the table, the cope to be drilled up, its inner side flat on the upright's face and centred on it along Y; two C-clamps across rail and upright, the upper centred .50 below the upright's top (.91 below the cope), the lower 4.50 up. Before tightening: a 1-2-3 block on end on the table against the rail's top face, the rail pressed square to it (no light between)."
+datum = "fr-top-frame-15. `G54` X0 the rail's inner side (the upright's face); Y0 its top face; Z0 the cope's deepest point."
+diagram = { file = "diagrams/rail-pin.svg", alt = "File 15, to scale: from the front, the side rail on end on the table, its cope up, its inner side C-clamped to the 7.00 upright bolted to the angle plate, the upper clamp .91 below the cope; the #21 in the ER16 chuck .50 into the cope's deepest point, .675 from the inner side; the section across the rail at the pin hole, .780 below the top face, the 1-2-3 block squaring it." }
+envelope = { x_span_mm = ["{{process.east_blank_width_mm}}", 4.7625], y_span_mm = ["{{process.east_preweld_height_mm}}", 4.7625], work_top_mm = ["{{process.side_blank_length_mm}}"], deepest_cut_mm = [175.58], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", 25.4], shortest_tool_mm = ["{{process.er16_projection_mm}}", "{{process.pin_drill_projection_mm}}"] }
 vise_hold = "other"
 # Only the drills' thrust, straight down the rail standing on its end on the
-# vise bed.
-beam = { axis = "x", hold = "solid", extent_mm = [0, 41.275], seat = "the rail's lower end on the vise bed, gripped across its height", seat_mm = [0, 34.29] }
+# table, its inner side clamped flat to the upright within 1 in of the cope.
+beam = { axis = "x", hold = "solid", extent_mm = [0, 41.275], seat = "the rail's inner side clamped flat to its upright, its lower end on the table", seat_mm = [0, 34.29] }
 
 [[setups.operations]]
 instruction = "3D probe .25 below the cope's deepest point: X0 the inner side, Y0 the top face; Z0 on the cope's deepest point."
@@ -1252,9 +1281,9 @@ tool = "drill-21"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T16` (the #21 drill in the ER16 chuck, its ER16 collet 4.5 mm, {{process.pin_drill_projection_mm:in.2f}} out; set 1100): the pin hole {{process.pin_hole_depth_mm:in.2f}} deep at full Ø, pecked .15. Unclamp; the next cope from Op 450."
-inspection = "Caliper depth rod down the hole: .50–.56 to its point. Short: run the file again; over: note it in the logbook."
-gauge_checks = [{ gauge = "calipers", band_mm = [12.7, 14.224] }]
+instruction = "Same file, `M6 T16` (the #21 drill in the ER16 chuck, its ER16 collet 4.5 mm, {{process.pin_drill_projection_mm:in.2f}} out; set 1100): the pin hole {{process.pin_hole_depth_mm:in.2f}} deep at full Ø, pecked .15. When the file ends: console `M6 T99`, the 3D probe: the ball down the hole onto its bottom; probe out. Unclamp; the next cope from Op 450."
+inspection = "The ball on the hole's bottom: DRO Z −.5274 to −.5474 (.49–.51 deep at full Ø: the ball rests .0374 below where full Ø ends). Short: run the file again; over: stop, note it in the logbook."
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = [13.396, 13.904] }]
 rpm = 1100
 feed = "{{process.tap21_feed_mm:in.2f}} in/min"
 milling_cuts = [
@@ -1355,7 +1384,7 @@ uses = ["drill-21"]
 drilling = "none"
 sizing = "other"
 instruction = "Each boss: the #21, shank first, through its counterbore and far wall to the bottom of its rail's pin hole; tack the boss to both rails twice, 1/4 long; pull the drill (binds: stop, log it). Tack the rest crosswise, as the picture. Weld J1 round each boss and J2 along CB's ends, 3/16, each run opposite the last; roll the frame over about X (R2 REAR toward you) and weld the top runs."
-inspection = "Before each boss's tacks, the drill in: its bottom {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above its rail's underside (depth rod). Welded: beads full length, no undercut or crater; fillets 3/16 or more, J2 flush (steel rule); the drill enters each pin hole to the bottom. Out: stop, log it."
+inspection = "Before tacking, the drill in: the boss's bottom end {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 proud of its rail's underside (up here; depth rod). Welded: beads full length, no undercut; fillets 3/16 min, J2 flush (rule); the drill enters each pin hole fully. Out: stop, log it."
 gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }]
 
 [[setups.operations]]
