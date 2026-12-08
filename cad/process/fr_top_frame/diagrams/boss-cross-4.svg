@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. Boss dia 44.450, 49.022 long, its 33/64 pre-bore 13.097; on the 3/4 in thin parallels (19.05 x 3.175), one against each jaw, the boss on their inner edges, its axis 30.498 over the vise bed, its crest 7.78 over the jaws. Counterbore 8.89, its floor 16.764 above the axis. The #4 (5.3086) in the drill chuck (drawn schematic), 1.25 out, its point 3.954, through the near wall. The hole 24.384 from the boss's left end (its top). -->
+  <rect class="paper" x="0" y="0" width="1000" height="520"/>
+  <text class="title" x="20" y="20">Op 430, file 14: the #4 drill from the counterbore floor into the 33/64 bore (left: section; right: from above; 4 px/mm)</text>
+  <rect class="fixture-table" x="40.0" y="422.0" width="320.0" height="32.0"/>
+  <rect class="clamp" x="288.9" y="242.2" width="64.0" height="179.8"/>
+  <rect class="clamp" x="47.1" y="242.2" width="64.0" height="179.8"/>
+  <rect class="fixture-support" x="276.2" y="345.8" width="12.7" height="76.2"/>
+  <rect class="fixture-support" x="111.1" y="345.8" width="12.7" height="76.2"/>
+  <circle class="part-kept" cx="200.0" cy="300.0" r="88.9"/>
+  <circle class="holes" cx="200.0" cy="300.0" r="26.2" fill="#fff"/>
+  <polygon class="holes" points="182.2,209.1 182.2,232.9 217.8,232.9 217.8,209.1" fill="#fff"/>
+  <polygon class="holes" points="189.4,232.9 189.4,275.0 210.6,275.0 210.6,232.9" fill="#fff"/>
+  <polygon class="cutter" points="200.0,284.2 189.4,277.8 189.4,157.2 210.6,157.2 210.6,277.8"/>
+  <polygon class="cutter" points="164.0,157.2 236.0,157.2 256.0,137.2 256.0,101.2 144.0,101.2 144.0,137.2"/>
+  <line class="arrow" x1="120.0" y1="93.2" x2="120.0" y2="133.2"/>
+  <line class="leader" x1="372.0" y1="62.0" x2="236.0" y2="129.2"/>
+  <circle class="leader-dot" cx="236.0" cy="129.2" r="2.0"/>
+  <text class="label" x="372.0" y="58.0">drill chuck, the #4 1.25 out</text>
+  <line class="leader" x1="372.0" y1="118.0" x2="217.8" y2="224.9"/>
+  <circle class="leader-dot" cx="217.8" cy="224.9" r="2.0"/>
+  <text class="label" x="372.0" y="114.0">Ø.350 counterbore (file 13)</text>
+  <line class="leader" x1="372.0" y1="190.0" x2="210.6" y2="253.4"/>
+  <circle class="leader-dot" cx="210.6" cy="253.4" r="2.0"/>
+  <text class="label" x="372.0" y="171.0">#4 clearance (file 14)<tspan x="372.0" y="186.0">into the 33/64 bore</tspan></text>
+  <line class="leader" x1="40.0" y1="490.0" x2="117.4" y2="390.0"/>
+  <circle class="leader-dot" cx="117.4" cy="390.0" r="2.0"/>
+  <text class="label" x="40.0" y="502.0">3/4 in parallels, one against each jaw</text>
+  <line class="leader" x1="40.0" y1="70.0" x2="79.1" y2="258.2"/>
+  <circle class="leader-dot" cx="79.1" cy="258.2" r="2.0"/>
+  <text class="label" x="40.0" y="66.0">moving jaw</text>
+  <line class="leader" x1="372.0" y1="300.0" x2="256.0" y2="340.0"/>
+  <circle class="leader-dot" cx="256.0" cy="340.0" r="2.0"/>
+  <text class="label" x="372.0" y="296.0">boss, Y0 Z0 its axis</text>
+  <rect class="clamp" x="620.0" y="179.1" width="236.1" height="32.0"/>
+  <rect class="clamp" x="620.0" y="388.9" width="236.1" height="32.0"/>
+  <rect class="part-kept" x="640.0" y="211.1" width="196.1" height="177.8"/>
+  <rect class="hidden" x="640.0" y="273.8" width="196.1" height="52.4" fill="none"/>
+  <circle class="holes" cx="737.5" cy="300.0" r="17.8" fill="#fff"/>
+  <circle class="holes" cx="737.5" cy="300.0" r="10.6" fill="#fff"/>
+  <circle class="cutter" cx="737.5" cy="300.0" r="10.6"/>
+  <line class="dims" x1="640.0" y1="428.9" x2="640.0" y2="468.9"/>
+  <line class="dims" x1="737.5" y1="428.9" x2="737.5" y2="468.9"/>
+  <line class="dims" x1="640.0" y1="448.9" x2="737.5" y2="448.9"/>
+  <text class="label" x="688.8" y="470.9" text-anchor="middle">.960</text>
+  <line class="leader" x1="560.0" y1="110.0" x2="640.0" y2="243.1"/>
+  <circle class="leader-dot" cx="640.0" cy="243.1" r="2.0"/>
+  <text class="label" x="560.0" y="106.0">X0 the left end, painted T: its top</text>
+  <line class="leader" x1="850.0" y1="250.0" x2="755.3" y2="300.0"/>
+  <circle class="leader-dot" cx="755.3" cy="300.0" r="2.0"/>
+  <text class="label" x="850.0" y="246.0">the cross hole</text>
+  <line class="leader" x1="850.0" y1="150.0" x2="812.1" y2="195.1"/>
+  <circle class="leader-dot" cx="812.1" cy="195.1" r="2.0"/>
+  <text class="label" x="850.0" y="146.0">fixed jaw</text>
+</svg>

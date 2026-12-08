@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. EAST 199.39 x 46.0375 (inner side faced), its copes centred 17.145 (.675) in from the inner face; hub barrel dia 29.972 on the gooseneck's axis, 3.09 (.1216) toward -X from EAST's middle and 17.145 in from the inner face, with its plate and ramps; the 1/2 in end mill on a level round them. -->
+  <rect class="paper" x="0" y="0" width="820" height="330"/>
+  <text class="title" x="20" y="20">Setup 9, file 08: EAST underside up, the hub left standing (from above, to scale, 1.7 px/mm)</text>
+  <rect class="clamp" x="275.1" y="52.6" width="269.7" height="37.4"/>
+  <rect class="clamp" x="275.1" y="168.3" width="269.7" height="37.4"/>
+  <polygon class="part-removed" points="576.4,90.0 572.9,93.3 570.2,96.5 568.0,99.8 566.2,103.0 564.9,106.3 563.9,109.6 563.2,112.8 562.8,116.1 562.6,119.3 562.8,122.6 563.2,125.9 564.0,129.1 565.0,132.4 566.4,135.7 568.2,138.9 570.5,142.2 573.3,145.4 576.9,148.7 579.5,152.0 579.5,155.2 579.5,158.5 579.5,161.7 579.5,165.0 579.5,168.3 240.5,168.3 240.5,165.0 240.5,161.7 240.5,158.5 240.5,155.2 240.5,152.0 243.1,148.7 246.7,145.4 249.5,142.2 251.8,138.9 253.6,135.7 255.0,132.4 256.0,129.1 256.8,125.9 257.2,122.6 257.4,119.3 257.2,116.1 256.8,112.8 256.1,109.6 255.1,106.3 253.8,103.0 252.0,99.8 249.8,96.5 247.1,93.3 243.6,90.0"/>
+  <circle class="part-kept" cx="404.8" cy="119.1" r="25.5"/>
+  <circle class="cutter" cx="343.0" cy="133.1" r="10.8"/>
+  <line class="arrow" x1="343.0" y1="133.1" x2="343.0" y2="105.1"/>
+  <line class="leader" x1="560.0" y1="300.0" x2="343.5" y2="140.9"/>
+  <circle class="leader-dot" cx="343.5" cy="140.9" r="2.0"/>
+  <text class="label" x="560.0" y="312.0">1/2 in end mill, round the hub</text>
+  <line class="leader" x1="40.0" y1="300.0" x2="410.0" y2="139.1"/>
+  <circle class="leader-dot" cx="410.0" cy="139.1" r="2.0"/>
+  <text class="label" x="40.0" y="312.0">hub: barrel, plate, ramps left standing</text>
+  <line class="leader" x1="40.0" y1="40.0" x2="257.4" y2="119.1"/>
+  <circle class="leader-dot" cx="257.4" cy="119.1" r="2.0"/>
+  <text class="label" x="40.0" y="36.0">the copes (Setup 8)</text>
+  <text class="label" x="275.1" y="45.8">fixed jaw, Y0 (EAST's inner face); dashed: the 1/2 parallels</text>
+  <rect class="hidden" x="323.6" y="90.0" width="172.7" height="5.4" fill="none"/>
+  <rect class="hidden" x="323.6" y="162.9" width="172.7" height="5.4" fill="none"/>
+</svg>

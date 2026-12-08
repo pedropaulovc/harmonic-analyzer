@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. #51 1.70 from the ream's bottom (14.224 under A) to 12.2 below it, past the middle of the metal under the ream. -->
+  <rect class="paper" x="0" y="0" width="760" height="460"/>
+  <text class="title" x="20" y="20">Setup 19, file 20: the #51 knockout from the ream point (section through the crossbar, to scale, 2 px/mm)</text>
+  <rect class="fixture-table" x="160.0" y="410.0" width="280.0" height="16.0"/>
+  <rect class="part-kept" x="180.0" y="184.6" width="240.0" height="73.0"/>
+  <rect class="holes" x="296.9" y="184.6" width="6.3" height="27.4" fill="#fff"/>
+  <polygon class="cutter" points="300.0,237.4 298.3,236.4 298.3,97.4 301.7,97.4 301.7,236.4"/>
+  <rect class="fixture-support" x="226.2" y="257.6" width="50.8" height="152.4" fill-opacity="0.5"/>
+  <line class="arrow" x1="324.0" y1="134.6" x2="324.0" y2="168.6"/>
+  <line class="leader" x1="430.0" y1="50.0" x2="300.0" y2="154.6"/>
+  <circle class="leader-dot" cx="300.0" cy="154.6" r="2.0"/>
+  <text class="label" x="430.0" y="46.0">#51 taper-length drill, pecked .06, to past halfway</text>
+</svg>

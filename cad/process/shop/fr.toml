@@ -168,7 +168,7 @@ short = "ER16 5.5 mm collet"
 [tools.er16-collet-wrench]
 description = "ER16 collet wrench, hex nut, 25 mm across flats"
 short = "ER16 wrench"
-[tools.drill-21-extension-6]  # MHA-FR-01 / MHA-FR-02 cross-screw tap drills from the ER16 chuck
+[tools.drill-21-extension-6]  # MHA-FR-01 cross-screw tap drills from the ER16 chuck
 description = "#21 (.1590 in) HSS aircraft extension drill, 135° split point, 2-1/8 in flute, 6 in overall (WL Fuller 24100159)"
 short = "#21 extension drill, 6 in"  # 6 in overall
 diameter_mm = 4.0386
@@ -192,3 +192,24 @@ short = "OmniPro 220"
 [tools.angle-grinder-flap-disc]
 description = "4-1/2 in angle grinder with flap discs"
 short = "angle grinder"
+# MHA-FR-02 Setups 3, 11 and 13 name their parallels by set (the 6 in
+# length matters in Setup 11). Ownership: cad/config/shop-equipment/fixtures.toml,
+# same key.
+[tools.parallels-lms-1232]
+description = "Thin parallels, LittleMachineShop 1232: 1/8 in thick, 6 in long, pairs 1/2 to 1-5/8 in high"
+short = "6 in parallels"
+[tools.parallels-lms-6745]
+description = "Parallels, LittleMachineShop 6745: 1/8 in thick, 4 in long, pairs 1/2 to 1 in high by 1/16"
+short = "4 in parallels"
+# MHA-FR-02 Setups 17-20 (owner ruling 2026-12-07, option C2), Setups 18
+# and 20's side hold on the crossbar and Setup 14's rail upright. Ownership:
+# cad/config/shop-equipment/fixtures.toml, same key.
+[tools.frame-outrigger-bars]
+description = "Outrigger bars, 1 x 2 1018 flat, two 13.25 in, counterbored, drilled and tapped (shop-made)"
+[tools.frame-rail-upright]
+description = "Rail upright, 1 x 2 1018 flat, 7.00 in, two 3/8-16 tapped holes (shop-made)"
+[tools.frame-crossbar-risers]
+description = "Crossbar risers, 1 x 2 1018 flat, two 2.990 in, each drilled 13/32 and tapped 3/8-16 (shop-made)"
+[tools.edge-clamps-mb6]
+description = "Mitee-Bite MB-6 cam-action fixture clamps 10206, 3/8-16"
+short = "MB-6 cam clamp"

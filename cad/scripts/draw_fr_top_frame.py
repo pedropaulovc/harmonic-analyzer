@@ -90,16 +90,22 @@ from _drawing_tables import (
     insert_hole_table,
 )
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
 from _gtol_face_resolve import resolve_faces
+from _gtol_planar import PlanarFace
 from _general_table import add_note_block, anchor_note, insert_general_table
 from _weld_notes import WELD_NOTES
 from _drawing_weld import BEVEL_GROOVE, FILLET, WeldSymbol, add_weld_symbol
 from _layout_audit import display_box, estimated_text_runs
 from fr_frame_cross_screw import NEAR_WALL_CLEARANCE_DIAMETER
+import fr_top_frame_corners as corners
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
 from _session import run_build
-from _surface_finish import surface_finish_by_key
+from _printed_limits import drilled_limits, limits
+from _printed_tolerance import inside_corner_radius_mm
+from _surface_finish import SEAT_UM, surface_finish_by_key
 import _telemetry
 from _title_block_units import LENGTH_UNITS, render_number
 from _transgear_zone_line import (
@@ -111,6 +117,7 @@ from build_fr_top_frame import (
     BAR_POCKET_Z,
     BAR_X0,
     BAR_X1,
+    BAR_WEB_X1,
     BORE_CHAMFER,
     BORE_DIA,
     BOSS_BOTTOM_Y,
@@ -143,6 +150,7 @@ from build_fr_top_frame import (
     OUTER_Z,
     REAR_COLUMN_Z,
     RING_HEIGHT,
+    SET_AXIS_TOP_RUN,
     SET_BOSS_FACE_X,
     SET_SPOT_FACE_X,
     SET_TAP_SPEC,
@@ -154,8 +162,24 @@ from build_fr_top_frame import (
     WEB_IN_Z,
     WEB_OUT_X,
     WEB_OUT_Z,
+    AS_WELDED_BAND,
+    CAP_RECESS_DEPTH_BAND,
+    CASTING_FULL_THREAD_DEPTH,
+    CORNER_FR_CUT,
+    CORNER_SIDE_CUT,
+    D_STATION,
+    HUB_BOSS_DIA,
+    HUB_RIB_W,
+    LAND_X0,
+    POCKET_H,
+    RAIL_W_FR,
+    RAIL_W_SIDE,
+    ROOT_FILLET_R,
 )
 from fr_top_frame_spec import (
+    CROSS_TAP_DRILL_DEPTH,
+    SIDE_RAIL_COPE_HOLE_DEPTH,
+    SIDE_RAIL_COPE_HOLE_PLACES,
     CROSSBAR_TONGUE,
     COUNTERBORE_FLOOR_CORNER_CALLOUT,
     DRAWING_DIMENSIONS,
@@ -189,6 +213,7 @@ from fr_top_frame_spec import (
     KEEPER_RELIEF_CALLOUT,
     KEEPER_TAP_CALLOUT_PRECISION,
     PIN_HOLE_X,
+    SCREW_AXIS_BELOW_RAIL_TOP,
     SCREW_AXIS_Y,
     STUD_Z_FRONT,
     STUD_Z_REAR,
@@ -201,6 +226,27 @@ from fr_top_frame_spec import (
     WELDMENT_ITEMS,
     WELDMENT_TABLE_HEADER,
     WELDMENT_TABLE_TITLE,
+    COUNTERBORE_FLOOR_CORNER_R_MAX,
+    CROSSBAR_WEB_T,
+    DRAWING_NOTES,
+    DRAWING_NOTES_B,
+    DRAWING_NOTES_C,
+    HANGER_CROSSBAR_CENTER_ZONE,
+    HANGER_CROSSBAR_WIDTH,
+    HANGER_KNOCKOUT_SPEC,
+    HANGER_PIN_HOLE_DIA_BAND,
+    HANGER_PIN_PILOT_DIA,
+    HANGER_PIN_X_PLACES,
+    HANGER_PRESS_HOLE_PERPENDICULARITY_TOL,
+    HUB_SET_BOSS_W,
+    HUB_SET_FROM_AXIS_BAND,
+    HUB_SET_SPOT_DIA,
+    KEEPER_BOSS_RELIEF_PLACES,
+    KEEPER_BOSS_RELIEF_ROOT_R_MAX,
+    RAIL_WEB_POSITION_ZONE,
+    SET_SCREW_THREAD,
+    SOCKET_PATTERN_ZONE,
+    BOSS_POSITION_ZONE,
 )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -541,21 +587,60 @@ _BLIND_DEPTH_TOKENS = re.compile(r"<HOLE-DEPTH>\s*<hw-depth>")
 # (rule 10), its size and thread rows first and the mate rows last (rule 26;
 # farm run 20261106T212431241Z read "SAME AT OPPOSITE END, 4X TOTAL" as
 # private).
+# Owner ruling 2026-12-07 (Q64 A): the #21 the tap runs in is two pieces,
+# drilled through the boss before welding and .50 deep into the side rail's
+# cope on the same axis.  Its length from the floor moves with the barrel
+# and the floor, so the native drill depth (the model's nominal two-piece
+# hole, CROSS_TAP_DRILL_DEPTH) is not printed: the drill row says
+# where the #21 runs and how deep the rail's piece is.  The thread depth
+# stays the native variable, its origin on its own row.  Rule 7 allows the
+# size, depth and thread rows plus two lines of words: the review of farm
+# run 20261207T200133130Z read the five-row form (the origin and the mate
+# on two rows of words under the extent's two) as too long, so each depth
+# row carries its origin and one row names the mate.
 CROSS_TAP_COUNT = "4X"
-CROSS_TAP_MATE_LINE = "FOR MHA-FR-VN-53, FAR WALL ONLY,\nDEPTHS FROM COUNTERBORE FLOOR"
+CROSS_TAP_DRILL_EXTENT_TEXT = (
+    "THRU BOSS, <HOLE-DEPTH>"
+    f"{render_number(SIDE_RAIL_COPE_HOLE_DEPTH / IN, UNIT, SIDE_RAIL_COPE_HOLE_PLACES)}"
+    " INTO SIDE RAIL"
+)
+CROSS_TAP_THREAD_ORIGIN = " FROM COUNTERBORE FLOOR"
+CROSS_TAP_MATE_LINE = "FOR MHA-FR-VN-53, FAR WALL ONLY"
 _NATIVE_COUNT = "<NUM_INST>X"
+_TAP_DRILL_DEPTH_TOKENS = re.compile(r"<HOLE-DEPTH>\s*<hw-tapdrldepth>")
+_THREAD_DEPTH_TOKEN = "<hw-threaddepth>"
 
 
 def cross_tap_definitions(definitions: dict[int, str]) -> dict[int, str]:
     """The cross-tap callout's definitions with the native count written as
-    CROSS_TAP_COUNT and CROSS_TAP_MATE_LINE under the native rows."""
+    CROSS_TAP_COUNT, the native drill depth replaced by
+    CROSS_TAP_DRILL_EXTENT_TEXT, CROSS_TAP_THREAD_ORIGIN after the thread
+    depth, and CROSS_TAP_MATE_LINE under the native rows."""
     if set(definitions) != {5, 6, 7, 8}:
         raise RuntimeError(f"unexpected hole-callout parts: {definitions!r}")
     owners = [part for part, text in definitions.items() if _NATIVE_COUNT in text]
     if len(owners) != 1 or definitions[owners[0]].count(_NATIVE_COUNT) != 1:
         raise RuntimeError(f"cross-tap callout lacks one instance count: {definitions!r}")
+    depths = [
+        part for part, text in definitions.items() for _ in _TAP_DRILL_DEPTH_TOKENS.finditer(text)
+    ]
+    if len(depths) != 1:
+        raise RuntimeError(f"cross-tap callout lacks one native drill depth: {definitions!r}")
+    threads = [
+        part for part, text in definitions.items() for _ in range(text.count(_THREAD_DEPTH_TOKEN))
+    ]
+    if len(threads) != 1:
+        raise RuntimeError(f"cross-tap callout lacks one native thread depth: {definitions!r}")
     (part,) = owners
     updated = {**definitions, part: definitions[part].replace(_NATIVE_COUNT, CROSS_TAP_COUNT, 1)}
+    (depth_part,) = depths
+    updated[depth_part] = _TAP_DRILL_DEPTH_TOKENS.sub(
+        CROSS_TAP_DRILL_EXTENT_TEXT, updated[depth_part]
+    )
+    (thread_part,) = threads
+    updated[thread_part] = updated[thread_part].replace(
+        _THREAD_DEPTH_TOKEN, _THREAD_DEPTH_TOKEN + CROSS_TAP_THREAD_ORIGIN
+    )
     below = updated[8].rstrip()
     updated[8] = f"{below}\n{CROSS_TAP_MATE_LINE}" if below else CROSS_TAP_MATE_LINE
     return updated
@@ -722,6 +807,25 @@ VIEW_G_ARROW = (
 )
 HUB_LEFT_TITLE = f"VIEW {VIEW_LETTER}\nSCALE {HUB_LEFT_SCALE[0]}:{HUB_LEFT_SCALE[1]}"
 HUB_LEFT_TITLE_XY = (0.128, 0.0455)
+# The east rail's pad ends under both flanges (Q68 (a), fr_top_frame_
+# corners.PAD_END_CALLOUT): VIEW G sees the outer flange's two end-on.  The
+# callout lands on the far one (+Z, right of the boss): the near one sat
+# 0.4 mm off the spot face's leader, which crossed it at the arrowhead
+# (drawing review, farm run 20261206T072441969Z, rule 14).  The far corner
+# (153.6, 100.9) mm sits 1.7 mm over the tap's leader and right of the boss
+# width's right extension line (x 151.1), so the leader drops to it from
+# above, steeper than the tap's 0.55: the text stands in the open band
+# over the view, right of the boss width's rows (to x 165) and its leader
+# (to (164.4, 126.6)), left of the tap callout (from x 201), and the .72's
+# rail-top extension starts right of the corner (VIEW_G_RAIL_TOP_Z).
+PAD_END_CORNER_NOTE_XY = (0.180, 0.1465)
+PAD_END_CORNER_MODEL = (-OUTER_X, FLANGE_BOT_Y, GOOSENECK_Z + HUB_RIB_W / 2.0)
+# Where the .72 (the model's SetSpotFromTop) takes the rail top: its
+# carrier starts on the flange's top SET_AXIS_TOP_RUN (67 mm) right of the
+# tap (sheet x ~.180), so the extension line runs from there to the
+# dimension line, clear of the pad's far corner and of the tap's leader (it
+# crossed the line from the boss top).
+VIEW_G_RAIL_TOP_Z = GOOSENECK_Z + SET_AXIS_TOP_RUN
 
 # Sheet 6: the underside locator at the title block's own scale and the
 # hub/gusset detail J at 2:1.
@@ -816,6 +920,16 @@ LAND_END_CALLOUT = "4X"
 # beside the hub boss and gussets it excludes.  Native inspection must
 # establish the renamed caption's clearance.
 UNDERSIDE_FACING_NOTE_XY = (0.330, 0.098)
+# The hub gussets' sides at the barrel (Q68 (a), fr_top_frame_corners.
+# HUB_GUSSET_CALLOUT): DETAIL J sees them end-on; the callout stands right of
+# the fence over note C, its leader rising left to the front gusset's west
+# side at the barrel, under the pad width's lower witness.
+HUB_GUSSET_CORNER_NOTE_XY = (0.372, 0.130)
+HUB_GUSSET_CORNER_MODEL = (
+    GOOSENECK_X + HUB_GUSSET_T / 2.0,
+    -HALF_H - HUB_BOSS_DROP,
+    GOOSENECK_Z - math.sqrt((HUB_BOSS_DIA / 2.0) ** 2 - (HUB_GUSSET_T / 2.0) ** 2),
+)
 # Each ream's station is F-F's plain .XXX .300 from its screw axis
 # (machinist review r1: no basic or tolerance in note text); Owner ruling
 # 2026-11-08 (Pedro), #2144 item 11.3 deleted the -X reams and their BASIC
@@ -1509,9 +1623,14 @@ DATUM_BOTTOM_TEXT_OFFSETS = {
 # station dimension stands from.
 SOCKET_LINE_STYLE = 2
 SOCKET_LINE_WEIGHT = 0
-# The crossbar's J2 seams in their rail lands, thin continuous
-# (swLineCONTINUOUS, swLW_THIN): a joint line the weld arrows land on, as
-# MHA-FR-01's seams (drawn phantom, a seam reads as a hidden line).
+# The crossbar ends' J2 seams, thin continuous (swLineCONTINUOUS, swLW_THIN):
+# every segment (the gusset feet along the land face, the tongue's sides and
+# end) lies on the faced underside, where the full-depth crossbar end meets
+# the full-height land, so the seam is a visible line from below.  Drawn
+# phantom it read as hidden, and DETAIL N's slot-wall and tongue-root
+# leaders as dimensioning to hidden lines (drawing review, farm run
+# 20261206T072441969Z, rule 9), as the base's seams did before
+# (draw_fr_harmonic_base.WELD_SEAM_LINE_STYLE).
 WELD_SEAM_LINE_STYLE = 0
 WELD_SEAM_LINE_WEIGHT = 0
 # The item balloons (the ITEMS table's numbers): each tip on its piece's
@@ -1541,6 +1660,52 @@ WELD_J1_SYMBOL_XY = (0.215, 0.250)
 # The item table and the weld note under it, right of the views.
 WELDMENT_TABLE_TOP_LEFT = (0.255, 0.262)
 WELD_NOTE_XY = (0.255, 0.208)
+# DETAIL N (delegated ruling (Main) 2026-12-05, #3891 Q68 a; precedent
+# Q19b, owner ruling 2026-12-02; #2144): the rear crossbar junction
+# from below at 1:1, right of the underside under the weld note, its fence
+# 40 mm round a point 5 mm inside the land face on the crossbar's middle,
+# its letter on the fence's lower-right in the window.  It carries the five
+# junction kinds of cutter corner (fr_top_frame_corners), each callout's
+# leader on its kind's west-side corner, and the rear seam of joint J2
+# sketched again, since the merged model draws no tongue.  The callouts
+# stand in one column right of the fence, top to bottom in the order of
+# their tips' heights so no leader crosses another; each hangs its rows
+# from its upper-left corner (2.7 mm a glyph, 5.56 mm a row).
+JUNCTION_DETAIL_LETTER = "N"
+JUNCTION_DETAIL_CENTER = (0.300, 0.140)
+JUNCTION_DETAIL_SCALE = (1, 1)
+JUNCTION_DETAIL_MODEL = ((BAR_X0 + BAR_X1) / 2.0, -HALF_H, INNER_Z - 4.964)
+JUNCTION_DETAIL_FENCE = 40.0
+JUNCTION_DETAIL_LETTER_DEG = -45.0
+# The native caption landed in the title block (layout audit keep-out, farm
+# run 20261206T072441969Z): it stands under the fence instead, as detail J's
+# does (HUB_DETAIL_CAPTION_XY), clear of the title block's top (~65 mm).
+JUNCTION_DETAIL_CAPTION_XY = (JUNCTION_DETAIL_CENTER[0], 0.093)
+JUNCTION_CORNER_NOTES: tuple[tuple[str, str, tuple[float, float, float], tuple[float, float]], ...] = (
+    ("slot wall", corners.SLOT_WALL_CALLOUT, (BAR_X1, -HALF_H, INNER_Z + 7.0), (0.346, 0.180)),
+    ("land end", corners.LAND_END_CALLOUT, (LAND_X1, -HALF_H, INNER_Z + 3.0), (0.346, 0.170)),
+    ("tongue root", corners.TONGUE_ROOT_CALLOUT, (BAR_X1, -HALF_H, INNER_Z), (0.346, 0.140)),
+    ("gusset root", corners.GUSSET_ROOT_CALLOUT, (BAR_X1, -HALF_H, INNER_Z - GUSSET), (0.346, 0.128)),
+    (
+        "pocket end",
+        corners.POCKET_END_CALLOUT,
+        ((BAR_WEB_X1 + BAR_X1) / 2.0, -HALF_H, BAR_POCKET_Z),
+        (0.346, 0.104),
+    ),
+)
+
+
+def _j2_seam(sz: float) -> tuple[tuple[float, float], ...]:
+    """Model (x, z) mm corners of one crossbar end's J2 seam in its rail
+    land, ``sz`` +1 the rear: the gusset feet along the land face and the
+    tongue's three sides."""
+    seam_x = (BAR_X0 - GUSSET, BAR_X0, BAR_X1, BAR_X1 + GUSSET)
+    land = sz * INNER_Z
+    tongue = sz * (INNER_Z + CROSSBAR_TONGUE)
+    return (
+        (seam_x[0], land), (seam_x[1], land), (seam_x[1], tongue),
+        (seam_x[2], tongue), (seam_x[2], land), (seam_x[3], land),
+    )
 
 
 def _datum_elevation_xy(x: float, y: float) -> tuple[float, float]:
@@ -1670,7 +1835,16 @@ HUB_TOP_CALLOUTS = {
 # spot on VIEW G): from (0.045, 0.256) its diametric leader ran the view's
 # length and on across the hole, crossing the cross tap's leader rising from
 # the lower left (machinist review at rubric 848e03f, rule 14, 2 of 3 runs).
-DETAIL_FRONT_KEEP = {"CB1Dia": (0.205, 0.256)}
+# The cross-screw axis below the boss top is the model's CB1FromTop, .90 ±.03
+# as welded (owner ruling 2026-12-07, Q64 A): its line where the
+# sheet-measured .90 stood, right of the boss, the text out right with a
+# leader as before.
+CROSS_AXIS_FROM_TOP_LINE_XY = (0.2605, 0.229)
+CROSS_AXIS_FROM_TOP_TEXT_XY = (0.300, 0.229)
+DETAIL_FRONT_KEEP = {
+    "CB1Dia": (0.205, 0.256),
+    "CB1FromTop": CROSS_AXIS_FROM_TOP_LINE_XY,
+}
 DETAIL_SECTION_KEEP = {
     # The callout's shoulder (y 164.6) stands 3 mm over the boss-top finish
     # symbol's rows (BOSS_TOP_FINISH_SYMBOL_XY), which it ran through at
@@ -1697,11 +1871,15 @@ DETAIL_CALLOUTS = {
     "B0Dia": "4X SOCKET: MHA-FR-03\nTUBE SLIDES IN, NO ROCK",
 }
 # The cross-screw counterbore reads in the Y14.5 form (drawing-guidelines.md
-# rule 26): its floor's .62 from the socket axis is the control (the
-# far-wall engagement proof above charges it), so the depth from the
-# barrel's crest on the tap axis prints as a reference, at the two places
-# an as-welded surface is worth.
+# rule 26): its floor's .66 from its own boss's axis is the control (owner
+# ruling 2026-12-07, Q64 A; the far-wall engagement proof charges it with
+# the boss's ⌖Ø.06 to its socket), so the depth from the barrel's crest on
+# the tap axis prints as a reference, at the two places an as-welded surface
+# is worth.
 COUNTERBORE_DEPTH_TEXT = f"({render_number(round((BOSS_DIA / 2.0 - (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z)) / IN, 2), UNIT, 2)})"
+# The floor is cut before welding from the barrel it sits in, not from the
+# socket bored after, though A-A draws both axes as one line.
+CROSS_FLOOR_QUALIFIER = "4X FROM\nBOSS AXIS"
 # The floor corner's limit rides under the counterbore it lets the
 # MHA-FR-VN-53 head seat flat in (owner audit 2026-11-29, inside-corner seats).
 FRONT_CALLOUTS = {"CB1Dia": COUNTERBORE_FLOOR_CORNER_CALLOUT}
@@ -2928,20 +3106,52 @@ def _hanger_section(adapter: Any, parent_view: Any) -> tuple[Any, list[Any]]:
 
 
 def _hub_underside_detail(adapter: Any, parent_view: Any) -> Any:
-    """Enlarge the native underside; the circular fence is presentation only."""
+    """Enlarge the native underside; the circular fence is presentation only.
+
+    The fence's letter stands on its right quadrant, where main's print had
+    it: the native default on the inch sheet put it on the top quadrant, on
+    the pocket length's rear extension line (farm inspect-3 audit)."""
+    return _underside_detail(
+        adapter,
+        parent_view,
+        letter="J",
+        model_centre=(GOOSENECK_X, -HALF_H - HUB_BOSS_DROP, GOOSENECK_Z),
+        fence_mm=HUB_GUSSET_HALF_OUT + HUB_BOSS_DROP,
+        parent_scale=HUB_BOTTOM_SCALE,
+        centre=HUB_DETAIL_CENTER,
+        scale=HUB_DETAIL_SCALE,
+        letter_deg=0.0,
+    )
+
+
+def _underside_detail(
+    adapter: Any,
+    parent_view: Any,
+    *,
+    letter: str,
+    model_centre: tuple[float, float, float],
+    fence_mm: float,
+    parent_scale: tuple[float, float],
+    centre: tuple[float, float],
+    scale: tuple[float, float],
+    letter_deg: float,
+) -> Any:
+    """A circular detail of an underside view: its fence of ``fence_mm``
+    (model) round ``model_centre``, the view centred on ``centre`` at
+    ``scale``, the fence's letter at ``letter_deg`` round the fence."""
     draw = adapter.currentModel
     drawing = _early_bound(draw, "IDrawingDoc")
     parent = _early_bound(parent_view, "IView")
     if not drawing.ActivateView(view_name(adapter, parent_view)):
-        raise RuntimeError("failed to activate underside detail parent")
+        raise RuntimeError(f"failed to activate detail {letter}'s parent")
     draw.ClearSelection2(True)
     _pin_sheet_scale(adapter)
     center = model_point_in_view(
         adapter, parent_view,
-        (GOOSENECK_X/1000.0, (-HALF_H-HUB_BOSS_DROP)/1000.0, GOOSENECK_Z/1000.0),
-        label="underside detail centre",
+        tuple(value / 1000.0 for value in model_centre),
+        label=f"detail {letter} centre",
     )
-    radius = (HUB_GUSSET_HALF_OUT+HUB_BOSS_DROP)*HUB_BOTTOM_SCALE[0]/HUB_BOTTOM_SCALE[1]/1000.0
+    radius = fence_mm*parent_scale[0]/parent_scale[1]/1000.0
     sketch = _early_bound(parent.GetSketch(), "ISketch")
     transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
     utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
@@ -2951,51 +3161,49 @@ def _hub_underside_detail(adapter: Any, parent_view: Any) -> Any:
         points.append(tuple(_early_bound(point.MultiplyTransform(transform), "IMathPoint").ArrayData))
     manager = _early_bound(draw.SketchManager, "ISketchManager")
     if manager.CreateCircle(*points[0], *points[1]) is None:
-        raise RuntimeError("failed to create native underside detail fence")
+        raise RuntimeError(f"failed to create native detail {letter} fence")
     detail = drawing.CreateDetailViewAt4(
-        *HUB_DETAIL_CENTER, 0.0, 0, *HUB_DETAIL_SCALE, "J", 1, True, False, False, 5,
+        *centre, 0.0, 0, *scale, letter, 1, True, False, False, 5,
     )
     if detail is None:
-        raise RuntimeError("failed to create native underside detail")
+        raise RuntimeError(f"failed to create native detail {letter}")
     detail = _early_bound(detail, "IView")
-    detail.ScaleRatio = double_array([float(value) for value in HUB_DETAIL_SCALE])
+    detail.ScaleRatio = double_array([float(value) for value in scale])
     draw.ClearSelection2(True)
-    rebuild_drawing(adapter, label="_hub_underside_detail")
-    # The fence's letter stands on its right quadrant, where main's print had
-    # it: the native default on the inch sheet put it on the top quadrant,
-    # on the pocket length's rear extension line (farm inspect-3 audit).
+    rebuild_drawing(adapter, label=f"detail {letter}")
     circles = tuple(parent.GetDetailCircles() or ())
     if len(circles) != 1:
         raise RuntimeError(
-            f"expected one detail fence on the underside, found {len(circles)}"
+            f"expected one detail fence on detail {letter}'s parent, found {len(circles)}"
         )
     circle = _early_bound(circles[0], "IDetailCircle")
-    letter_xy = (center[0] + radius, center[1])
+    angle = math.radians(letter_deg)
+    letter_xy = (center[0] + radius * math.cos(angle), center[1] + radius * math.sin(angle))
     circle.SetLabelPosition(*letter_xy)  # VT_VOID; read back
-    rebuild_drawing(adapter, label="detail J letter")
-    letter = tuple(float(value) for value in circle.GetLabelPosition())
-    if len(letter) != 2 or math.dist(letter, letter_xy) > 1e-8:
-        raise RuntimeError(f"detail J's letter did not persist: {letter}")
+    rebuild_drawing(adapter, label=f"detail {letter} letter")
+    placed = tuple(float(value) for value in circle.GetLabelPosition())
+    if len(placed) != 2 or math.dist(placed, letter_xy) > 1e-8:
+        raise RuntimeError(f"detail {letter}'s letter did not persist: {placed}")
     outline = tuple(float(value) for value in detail.GetOutline())
     position = tuple(float(value) for value in detail.Position)
     if len(outline) != 4 or len(position) != 2:
-        raise RuntimeError("native underside detail has invalid initial bounds")
+        raise RuntimeError(f"native detail {letter} has invalid initial bounds")
     target = [
-        position[axis]+HUB_DETAIL_CENTER[axis]-(outline[axis]+outline[axis+2])/2
+        position[axis]+centre[axis]-(outline[axis]+outline[axis+2])/2
         for axis in range(2)
     ]
     if not detail.SetViewPosition(double_array(target), False):
-        raise RuntimeError("failed to position native underside detail")
-    rebuild_drawing(adapter, label="_hub_underside_detail")
+        raise RuntimeError(f"failed to position native detail {letter}")
+    rebuild_drawing(adapter, label=f"detail {letter} position")
     outline = tuple(float(value) for value in detail.GetOutline())
     ratio = tuple(float(value) for value in detail.ScaleRatio)
     if len(outline) != 4 or len(ratio) != 2:
-        raise RuntimeError("native underside detail has invalid final bounds")
-    center = tuple((outline[axis]+outline[axis+2])/2 for axis in range(2))
-    if not math.isclose(ratio[0]/ratio[1], HUB_DETAIL_SCALE[0]/HUB_DETAIL_SCALE[1]):
-        raise RuntimeError("native underside detail scale did not persist")
-    if math.dist(center, HUB_DETAIL_CENTER) > 0.0001:
-        raise RuntimeError(f"native underside detail centre did not persist: {center}")
+        raise RuntimeError(f"native detail {letter} has invalid final bounds")
+    placed_centre = tuple((outline[axis]+outline[axis+2])/2 for axis in range(2))
+    if not math.isclose(ratio[0]/ratio[1], scale[0]/scale[1]):
+        raise RuntimeError(f"native detail {letter} scale did not persist")
+    if math.dist(placed_centre, centre) > 0.0001:
+        raise RuntimeError(f"native detail {letter} centre did not persist: {placed_centre}")
     return detail
 
 
@@ -3883,7 +4091,8 @@ def _place_hole_tags(adapter: Any, view: Any, tags: dict[str, int]) -> None:
 
 def _count_cross_taps(display: Any) -> None:
     """Write cross_tap_definitions into the cross-tap callout; prove the
-    printed rows carry the 4X count once, no native 2X, and the mate line."""
+    printed rows carry the 4X count once, no native 2X, the two-piece drill
+    extent instead of a drill depth, and the mate line."""
     native = _early_bound(display, "IDisplayDimension")
 
     def read(parts: tuple[int, ...]) -> dict[int, str]:
@@ -3901,10 +4110,14 @@ def _count_cross_taps(display: Any) -> None:
         or re.search(r"\b2X", printed)
         or len(re.findall(rf"\b{CROSS_TAP_COUNT}", printed)) != 1
         or printed.count(CROSS_TAP_MATE_LINE) != 1
+        or printed.count("THRU BOSS,") != 1
+        or printed.count(" INTO SIDE RAIL") != 1
+        or printed.count(CROSS_TAP_THREAD_ORIGIN) != 1
+        or "<hw-tapdrldepth>" in "".join(persisted.values())
     ):
         raise RuntimeError(
-            f"cross-tap callout did not take its count and mate: definitions={definitions!r}, "
-            f"persisted={persisted!r}, printed={printed!r}"
+            f"cross-tap callout did not take its count, drill extent and mate: "
+            f"definitions={definitions!r}, persisted={persisted!r}, printed={printed!r}"
         )
     _telemetry.info(f"cross-tap callout: {printed!r}")
 
@@ -4082,8 +4295,9 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
     The underside carries datum D on the crossbar's width and D's station
     from the west socket axes, the item balloons and the crossbar joints'
     seam and symbol; the rear elevation over it carries the rail-end joints'
-    symbol; the item table and the weld note stand right of the views.
-    Returns the imported dimensions.
+    symbol; the item table and the weld note stand right of the views, and
+    DETAIL N under them carries the rear junction's cutter-corner limits
+    (Q68 (a)).  Returns the imported dimensions.
     """
     if not ddoc.ActivateSheet("WELDMENT"):
         raise RuntimeError("failed to activate top-frame weldment sheet")
@@ -4163,15 +4377,9 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         label="socket axes line", **axis_font,
     )
     lines = {}
-    seam_x = (BAR_X0 - GUSSET, BAR_X0, BAR_X1, BAR_X1 + GUSSET)
     for sz, end in ((1.0, "rear"), (-1.0, "front")):
-        land = sz * INNER_Z
-        tongue = sz * (INNER_Z + CROSSBAR_TONGUE)
-        corners = (
-            (seam_x[0], land), (seam_x[1], land), (seam_x[1], tongue),
-            (seam_x[2], tongue), (seam_x[2], land), (seam_x[3], land),
-        )
-        for index, (a, b) in enumerate(zip(corners, corners[1:])):
+        seam = _j2_seam(sz)
+        for index, (a, b) in enumerate(zip(seam, seam[1:])):
             lines[f"{end} seam {index}"] = (
                 sheet(bottom, a[0], -HALF_H, a[1], f"{end} seam"),
                 sheet(bottom, b[0], -HALF_H, b[1], f"{end} seam"),
@@ -4221,6 +4429,44 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         view=bottom,
         label="crossbar joint J2",
     )
+
+    # DETAIL N: the rear junction's cutter corners (Q68 (a)), the rear seam
+    # sketched again in it.
+    junction = _underside_detail(
+        adapter,
+        bottom,
+        letter=JUNCTION_DETAIL_LETTER,
+        model_centre=JUNCTION_DETAIL_MODEL,
+        fence_mm=JUNCTION_DETAIL_FENCE,
+        parent_scale=SHEET_SCALE,
+        centre=JUNCTION_DETAIL_CENTER,
+        scale=JUNCTION_DETAIL_SCALE,
+        letter_deg=JUNCTION_DETAIL_LETTER_DEG,
+    )
+    _position_view_caption(adapter, junction, JUNCTION_DETAIL_CAPTION_XY)
+    seam = _j2_seam(1.0)
+    junction_lines = {
+        f"rear seam {index}": (
+            sheet(junction, a[0], -HALF_H, a[1], "detail N seam"),
+            sheet(junction, b[0], -HALF_H, b[1], "detail N seam"),
+        )
+        for index, (a, b) in enumerate(zip(seam, seam[1:]))
+    }
+    junction_seams = sketch_lines(
+        adapter, junction, junction_lines, label="detail N seam", **seam_font,
+    )
+    rebuild_drawing(adapter, label="detail N seam")
+    require_placed(adapter, junction_seams, label="detail N seam", stage="drawn", **seam_font)
+    for kind, text, point, text_xy in JUNCTION_CORNER_NOTES:
+        add_leader_note(
+            adapter,
+            text,
+            text_xy=text_xy,
+            attach_xy=sheet(junction, *point, f"{kind} corner"),
+            label=f"{kind} corner limit",
+            view=junction,
+        )
+    rebuild_drawing(adapter, label="detail N corner limits")
     front_edges = scan_view_edges(front, label="weldment elevation")
     web_cut = math.sqrt((BOSS_DIA / 2.0) ** 2 - (WEB_T / 2.0) ** 2)
     joint = (COLUMN_X - web_cut, (FLANGE_BOT_Y - HALF_H) / 2.0, WEB_OUT_Z)
@@ -4250,7 +4496,8 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         top_left=WELDMENT_TABLE_TOP_LEFT,
         label="weldment items",
     )
-    weld_note = add_note_block(adapter, WELD_NOTES, WELD_NOTE_XY, label="weld note")
+    weld_text = f"{WELD_NOTES}\n{corners.CORNER_NOTE}"
+    weld_note = add_note_block(adapter, weld_text, WELD_NOTE_XY, label="weld note")
     anchor_note(adapter, weld_note, WELD_NOTE_XY, label="weld note")
     return list(dimensions)
 
@@ -5061,6 +5308,35 @@ def build(adapter: Any) -> dict[str, str]:
         counterbore_annotations[0], count="4X ", depth=COUNTERBORE_DEPTH_TEXT,
         label="cross-screw counterbore",
     )
+    # The cross-screw axis below the boss top: the model's CB1FromTop,
+    # carried as welded (AS_WELDED_DIMENSIONS).
+    axis_annotations = [
+        annotation for annotation in detail_front_dimensions
+        if dimension_name(adapter, annotation) == "CB1FromTop"
+    ]
+    if len(axis_annotations) != 1:
+        raise RuntimeError(f"expected one native CB1FromTop, found {len(axis_annotations)}")
+    axis_dimension = _early_bound(
+        _early_bound(
+            axis_annotations[0].GetSpecificAnnotation(), "IDisplayDimension"
+        ).GetDimension2(0),
+        "IDimension",
+    )
+    axis_tolerance = _early_bound(axis_dimension.Tolerance, "IDimensionTolerance")
+    axis_value = abs(float(axis_dimension.SystemValue)) * 1000.0
+    if (
+        not str(axis_dimension.FullName).startswith("CB1FromTop@CounterboreRearProfile@")
+        or abs(axis_value - (HALF_H + BOSS_ABOVE - SCREW_AXIS_Y)) > 1e-5
+        or int(axis_tolerance.Type) != 4  # swTolType_e.swTolSYMMETRIC
+        or abs(float(axis_tolerance.GetMaxValue()) * 1000.0 - AS_WELDED_BAND) > 1e-6
+    ):
+        raise RuntimeError(
+            f"cross-screw axis below the boss top reads {axis_dimension.FullName}"
+            f" {axis_value:g} mm, tolerance type {int(axis_tolerance.Type)}"
+        )
+    offset_dimension_text(
+        adapter, axis_annotations, {"CB1FromTop": CROSS_AXIS_FROM_TOP_TEXT_XY}
+    )
     boss_pick_z = REAR_COLUMN_Z+(CAP_RECESS_DIAMETER+BOSS_DIA)/4
     # Both boss-height callouts used to park their text across the sheet from
     # the dimension line it belongs to, and the leader back paid for it: the
@@ -5181,14 +5457,8 @@ def build(adapter: Any) -> dict[str, str]:
         suffix="X 45°\n4X RECESS MOUTH", edges=detail_section_edges,
         offset_text=BORE_CHAMFER_TEXT_OFFSET_XY,
     )
-    upper_boss_edge = detail_front_edges.circle_at(
-        (COLUMN_X, HALF_H+BOSS_ABOVE, REAR_COLUMN_Z), BOSS_TOP_EDGE_R,
-        axis=(0.0, 1.0, 0.0),
-        label="front view outer boss rim on the upper boss plane",
-        center_tol_mm=1e-4, radius_tol_mm=1e-4,
-    ).edge
     # The tap's entry rim on the counterbore floor is now the #10 near-wall
-    # clearance's: it carries the clearance callout and the axis height.
+    # clearance's: it carries the clearance callout.
     front_clearance_edge = detail_front_edges.circle_at(
         (COLUMN_X, SCREW_AXIS_Y, TOP_SCREW_SEAT_Z), NEAR_WALL_CLEARANCE_DIAMETER/2,
         axis=(0.0, 0.0, 1.0),
@@ -5212,16 +5482,16 @@ def build(adapter: Any) -> dict[str, str]:
                 f"native vertical edge midpoints={[point for _, point in section_floor_edges]}"
             )
         opposed_floors.append(max(candidates, key=lambda item: item[1][1]))
-    # The counterbore floors are located from the socket bore AXIS the shop
-    # indicates, not from the frame midplane (a centre it would first have
-    # to derive from the socket pattern -- codex round 5, drawing-guidelines.md rule 10 (dimension from a real feature)):
-    # the rear floor from the rear bore axis, the front pair being its
-    # mirror at the 224.00 pitch sheet 3 states.  The floor-to-floor span
-    # stays as a parenthesised reference.
+    # Each counterbore floor is located from its own boss's axis (owner
+    # ruling 2026-12-07, Q64 A: cut in the loose boss before welding), the
+    # rear floor from the rear boss, the front pair its mirror at the 224.00
+    # pitch sheet 3 states.  A-A's drawn centreline is the boss's axis and
+    # its socket's (one line at nominal), so the count names which.  The
+    # floor-to-floor span stays as a parenthesised reference.
     floor_from_axis = add_edge_dimension(
         adapter, detail_section,
         p0=(0.0, 0.0), p1=(0.0, 0.0),
-        text_xy=(0.3535, 0.112), label="counterbore floor from socket axis",
+        text_xy=(0.3535, 0.112), label="counterbore floor from boss axis",
         orientation="horizontal",
         entity_types=("SKETCHSEGMENT", "EDGE"),
         entities=(bore_axes[1], opposed_floors[1][0]),
@@ -5233,17 +5503,18 @@ def build(adapter: Any) -> dict[str, str]:
     expected = TOP_SCREW_SEAT_Z - REAR_COLUMN_Z
     if abs(measured - expected) > 1e-5:
         raise RuntimeError(
-            f"counterbore floor from socket axis: measured {measured:g}, expected {expected:g} mm"
+            f"counterbore floor from boss axis: measured {measured:g}, expected {expected:g} mm"
         )
-    _set_derived_precision(floor_from_axis, label="counterbore floor from socket axis")
+    _set_derived_precision(floor_from_axis, label="counterbore floor from boss axis")
     floor_annotation = _early_bound(floor_from_axis.GetAnnotation(), "IAnnotation")
     set_dimension_callouts(
         adapter, [floor_annotation],
-        {dimension_name(adapter, floor_annotation): "4X"},
+        {dimension_name(adapter, floor_annotation): CROSS_FLOOR_QUALIFIER},
     )
-    # Parked at (387, 110.5), where the old two-row qualifier's shoulder ended
-    # 3.5 inside the border and the block kept 4.8 under the 47.3; the count
-    # alone sits well inside that.
+    # Parked at (387, 110.5), where the old two-row "4X COUNTERBORE FLOOR /
+    # FROM SOCKET AXIS" qualifier's shoulder ended 3.5 inside the border and
+    # the block kept 4.8 under the 47.3; the shorter boss-axis rows sit
+    # inside that.
     offset_dimension_text(
         adapter, [floor_annotation],
         {dimension_name(adapter, floor_annotation): (0.387, 0.1105)},
@@ -5313,15 +5584,16 @@ def build(adapter: Any) -> dict[str, str]:
         # and crowded A-A's cap-recess callout (codex round 5).
         callout_xy=(0.148, 0.202),
         label="front/rear column-retention taps",
-        # The 1.81 thread and 1.94 drill depths are the requirement, no tool
-        # named (machinist review r1).
+        # The 1.81 thread depth and the rail piece's .50 are the
+        # requirement, no tool named (machinist review r1).
     )
     _count_cross_taps(cross_tap_callout)
-    # Drill diameters print three places (.159, the #21), the depths .XX.
+    # The drill diameter prints three places (.159, the #21), the thread
+    # depth .XX; the drill depth no longer prints (cross_tap_definitions).
     set_hole_callout_precision(
         cross_tap_callout,
-        {"hw-tapdrldia": 3, "hw-tapdrldepth": 2, "hw-threaddepth": 2},
-        label="cross tap drill and depths",
+        {"hw-tapdrldia": 3, "hw-threaddepth": 2},
+        label="cross tap drill and thread depth",
     )
     clearance_callout = add_native_hole_callout(
         adapter,
@@ -5340,14 +5612,6 @@ def build(adapter: Any) -> dict[str, str]:
         "cross near-wall clearance callout",
     )
     rebuild_drawing(adapter, label="cross near-wall clearance near-side leader")
-    _checked_dimension(
-        adapter, detail_front,
-        p0=(COLUMN_X, HALF_H+BOSS_ABOVE, REAR_COLUMN_Z),
-        p1=(COLUMN_X+NEAR_WALL_CLEARANCE_DIAMETER/2, SCREW_AXIS_Y, TOP_SCREW_SEAT_Z),
-        text_xy=(0.2605, 0.229), label="cross screw axis from boss top",
-        expected_mm=HALF_H+BOSS_ABOVE-SCREW_AXIS_Y, orientation="vertical", center=True,
-        entities=(upper_boss_edge, front_clearance_edge), offset_text=(0.300, 0.229),
-    )
     # A section never carries hidden lines: the cut 10-32 taps' cosmetic
     # threads printed dashed through the hatch (machinist review r1); the
     # side view's callout carries the thread.
@@ -5394,6 +5658,18 @@ def build(adapter: Any) -> dict[str, str]:
         HUB_LEFT_CALLOUTS,
     )
     set_dimension_callouts(adapter, hub_top_dimensions, HUB_TOP_CALLOUTS)
+    add_leader_note(
+        adapter,
+        corners.PAD_END_CALLOUT,
+        text_xy=PAD_END_CORNER_NOTE_XY,
+        attach_xy=model_point_in_view(
+            adapter, detail_left,
+            tuple(value / 1000.0 for value in PAD_END_CORNER_MODEL),
+            label="pad end corner",
+        ),
+        view=detail_left,
+        label="pad end corner limit",
+    )
     imported_annotations += [*hub_top_dimensions, *hub_left_dimensions]
     offset_dimension_text(
         adapter,
@@ -5536,6 +5812,18 @@ def build(adapter: Any) -> dict[str, str]:
     # precision (machinist review r1: its dashed cross-tap and pad edges
     # communicated nothing, its circles printed faceted).
     set_hidden_lines_removed(adapter, geometry_bottom)
+    add_leader_note(
+        adapter,
+        corners.HUB_GUSSET_CALLOUT,
+        text_xy=HUB_GUSSET_CORNER_NOTE_XY,
+        attach_xy=model_point_in_view(
+            adapter, geometry_bottom,
+            tuple(value / 1000.0 for value in HUB_GUSSET_CORNER_MODEL),
+            label="hub gusset corner",
+        ),
+        view=geometry_bottom,
+        label="hub gusset corner limit",
+    )
     hub_bottom_edges = scan_view_edges(hub_bottom_parent, label="underside locator")
     bottom_dimensions = curate_view_dimensions(
         adapter,
@@ -5725,6 +6013,510 @@ def build(adapter: Any) -> dict[str, str]:
         # held on its line after the settling rebuild (machinist review r4).
         settled_checks=(_pocket_from_socket_settled,),
     )
+
+
+# --- Feature requirements (the traveler's bindings, export_features) ---------
+#
+# The welded frame's finished seats and holes, the four bar pieces' printed
+# sizes and the weld symbols, in the model frame (mm, Y up, the ring
+# mid-plane at Y 0).  The prechips plan (cad/process/fr_top_frame) reads them
+# through flat_bar: the east rail with its hub is the bar, the bosses, the
+# front/rear rails, the west rail and the crossbar are its blank groups.
+# Import-inert: nothing on the sheet reads these.
+_SELF = "draw_fr_top_frame"
+_BUILD = "build_fr_top_frame"
+_ATTACH = "fr_frame_attachment_spec"
+_P = DRAWING_PRECISION_BY_NAME
+_R = DRAWING_REFERENCE_PRECISION
+_WELDED_BAND = (AS_WELDED_BAND, -AS_WELDED_BAND)
+_PIECE_BAND = (HUB_SET_FROM_AXIS_BAND, -HUB_SET_FROM_AXIS_BAND)
+_UNIT_SRC = "UNIT"
+_WELDED_SRC = ("AS_WELDED_BAND", "AS_WELDED_DIMENSIONS", _UNIT_SRC)
+_SEAT_RA = (SEAT_UM, (("_surface_finish", "SEAT_UM"), "SURFACE_FINISHES"))
+# One instance of each pattern, where its tool enters: the rear west socket
+# from the boss top, the front east cross screw from the boss barrel, the
+# hub set screw from its spot face.
+_SOCKET_TOP = [COLUMN_X, HALF_H + BOSS_ABOVE, REAR_COLUMN_Z]
+_CROSS_ENTRY = [COLUMN_X, SCREW_AXIS_Y, FRONT_COLUMN_Z - BOSS_DIA / 2.0]
+_CROSS_FLOOR = [COLUMN_X, SCREW_AXIS_Y, -TOP_SCREW_SEAT_Z]
+_SET_ENTRY = [SET_SPOT_FACE_X, HALF_H - SCREW_AXIS_BELOW_RAIL_TOP, GOOSENECK_Z]
+
+
+def _plane(axis: str, value: float) -> dict[str, Any]:
+    return {"frame": "model", "axis": axis, "value": value}
+
+
+def _welded(value: float, name: str) -> list[float]:
+    """A model dimension's as-welded limits (owner ruling B2: ±.03)."""
+    return limits(value, _P[name], _WELDED_BAND, unit=UNIT)
+
+
+part_metadata(
+    model_sources=("__frame__", (_BUILD, "__frame__"), ("frame_column_stations", "COLUMN_X")),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME", "DRAWING_REFERENCE_PRECISION"),
+)
+requirement(
+    "top",
+    kind="face",
+    faces=(PlanarFace((0.0, 1.0, 0.0), HALF_H),),
+    requirements=("plane", "finish_ra"),
+    fields={
+        "plane": (_plane("y", HALF_H), ("RING_HEIGHT",)),
+        "finish_ra": _SEAT_RA,
+        "note": (DRAWING_NOTES_B.replace("\n", " "), ("DRAWING_NOTES_B",)),
+        "rim_chamfer": (limits(EDGE_CHAMFER, _R["top rim chamfer"], unit=UNIT), ("EDGE_CHAMFER", _UNIT_SRC)),
+        "rim_chamfer_nominal": (EDGE_CHAMFER, ("EDGE_CHAMFER",)),
+        "edge_note": (DRAWING_NOTES, ("DRAWING_NOTES",)),
+    },
+    precision={"rim_chamfer": _R["top rim chamfer"]},
+)
+requirement(
+    "underside",
+    kind="face",
+    faces=(PlanarFace((0.0, -1.0, 0.0), HALF_H),),
+    requirements=("plane", "finish_ra", "grip"),
+    fields={
+        "plane": (_plane("y", -HALF_H), ("RING_HEIGHT",)),
+        "finish_ra": _SEAT_RA,
+        "grip": (limits(HANGER_GRIP, _P["HangerGrip"], unit=UNIT), ("HANGER_GRIP", "HANGER_GRIP_PLACES", _UNIT_SRC)),
+        "grip_nominal": (HANGER_GRIP, ("HANGER_GRIP",)),
+        "grip_from": ("top", ("HANGER_GRIP",)),
+        "datum": ("A", ("GEOMETRIC_TOLERANCES_IN",)),
+        "note": (DRAWING_NOTES_C.replace("\n", " "), ("DRAWING_NOTES_C",)),
+    },
+    precision={"grip": _P["HangerGrip"]},
+)
+requirement(
+    "boss_tops",
+    kind="face",
+    faces=(PlanarFace((0.0, 1.0, 0.0), HALF_H + BOSS_ABOVE, contains_x_mm=COLUMN_X, contains_z_mm=REAR_COLUMN_Z),),
+    requirements=("above_top", "finish_ra", "below_top", "dia"),
+    fields={
+        "plane": (_plane("y", HALF_H + BOSS_ABOVE), ("BOSS_ABOVE", "RING_HEIGHT")),
+        "finish_ra": _SEAT_RA,
+        "above_top": (limits(BOSS_ABOVE, _R["boss top above rail top"], unit=UNIT), ("BOSS_ABOVE", _UNIT_SRC)),
+        "above_top_nominal": (BOSS_ABOVE, ("BOSS_ABOVE",)),
+        "above_top_from": ("top", ("BOSS_ABOVE",)),
+        "below_top": (_welded(RING_HEIGHT + BOSS_BELOW, "BossBelowTop"), (*_WELDED_SRC, (_BUILD, "BOSS_BELOW"))),
+        "below_top_nominal": (RING_HEIGHT + BOSS_BELOW, ((_BUILD, "BOSS_BELOW"), "RING_HEIGHT")),
+        "dia": (_welded(BOSS_DIA, "C0Dia"), (*_WELDED_SRC, "BOSS_DIA")),
+        "dia_nominal": (BOSS_DIA, ("BOSS_DIA",)),
+        "overall_ref": (RING_HEIGHT + BOSS_BELOW + BOSS_ABOVE, ((_BUILD, "BOSS_BELOW"), "BOSS_ABOVE", "RING_HEIGHT")),
+        "position_zone": (BOSS_POSITION_ZONE, ("BOSS_POSITION_ZONE", "GEOMETRIC_TOLERANCES_IN")),
+        "count": (4, ("SURFACE_FINISHES",)),
+    },
+    precision={"above_top": _R["boss top above rail top"], "below_top": _P["BossBelowTop"], "dia": _P["C0Dia"]},
+)
+requirement(
+    "sockets",
+    kind="hole",
+    faces=(CylinderFace(BORE_DIA, contains_x_mm=COLUMN_X, contains_z_mm=REAR_COLUMN_Z),),
+    requirements=("dia_ref", "thru", "finish_ra", "position_zone", "pitch_x", "pitch_z", "mouth_chamfer"),
+    fields={
+        "at": (_SOCKET_TOP, (("frame_column_stations", "COLUMN_X"), "REAR_COLUMN_Z", "BOSS_ABOVE")),
+        "axis": ((0.0, -1.0, 0.0), ("BORE_DIA",)),
+        "dia_ref": (BORE_DIA, ("BORE_DIA", ("frame_column_stations", "COLUMN_SOCKET_DIAMETER"))),
+        "mate": (DETAIL_CALLOUTS["B0Dia"].split(": ", 1)[1].replace("\n", " "), ((_SELF, "DETAIL_CALLOUTS"),)),
+        "thru": (True, ("BORE_DIA",)),
+        "finish_ra": _SEAT_RA,
+        "position_zone": (SOCKET_PATTERN_ZONE, ("SOCKET_PATTERN_ZONE", "GEOMETRIC_TOLERANCES_IN")),
+        "pitch_x": (2.0 * COLUMN_X, (("frame_column_stations", "COLUMN_X"),)),
+        "pitch_z": (2.0 * REAR_COLUMN_Z, ("REAR_COLUMN_Z",)),
+        "mouth_chamfer": (limits(BORE_CHAMFER, _R["top bore mouth chamfer"], unit=UNIT), ((_BUILD, "BORE_CHAMFER"), _UNIT_SRC)),
+        "mouth_chamfer_nominal": (BORE_CHAMFER, ((_BUILD, "BORE_CHAMFER"),)),
+        "count": (4, ("SURFACE_FINISHES",)),
+    },
+    precision={"mouth_chamfer": _R["top bore mouth chamfer"]},
+)
+requirement(
+    "cap_recesses",
+    kind="hole",
+    faces=(CylinderFace(CAP_RECESS_DIAMETER, contains_x_mm=COLUMN_X, contains_z_mm=REAR_COLUMN_Z),),
+    requirements=("dia", "depth"),
+    fields={
+        "at": (_SOCKET_TOP, (("frame_column_stations", "COLUMN_X"), "REAR_COLUMN_Z", "BOSS_ABOVE")),
+        "axis": ((0.0, -1.0, 0.0), ((_ATTACH, "CAP_RECESS_DEPTH"),)),
+        "dia": (limits(CAP_RECESS_DIAMETER, _P["CapRecessDia"], unit=UNIT), ((_ATTACH, "CAP_RECESS_DIAMETER"), _UNIT_SRC)),
+        "dia_nominal": (CAP_RECESS_DIAMETER, ((_ATTACH, "CAP_RECESS_DIAMETER"),)),
+        "depth": (limits(CAP_RECESS_DEPTH, _P["CapRecessDepth"], CAP_RECESS_DEPTH_BAND, unit=UNIT), ((_ATTACH, "CAP_RECESS_DEPTH"), (_BUILD, "CAP_RECESS_DEPTH_BAND"))),
+        "depth_nominal": (CAP_RECESS_DEPTH, ((_ATTACH, "CAP_RECESS_DEPTH"),)),
+        "depth_from": ("boss_tops", ((_ATTACH, "CAP_RECESS_DEPTH"),)),
+        "floor_corner_r_max": (inside_corner_radius_mm(unit=UNIT), (("_printed_tolerance", "inside_corner_radius_mm"), _UNIT_SRC)),
+        "count": (4, ("SURFACE_FINISHES",)),
+    },
+    precision={"dia": _P["CapRecessDia"], "depth": _P["CapRecessDepth"]},
+)
+requirement(
+    "keeper_reliefs",
+    kind="notch",
+    faces=(PlanarFace((0.0, 0.0, 1.0), -(REAR_COLUMN_Z - KEEPER_BOSS_RELIEF_FROM_SOCKET)),),
+    requirements=("from_socket", "root_r_max"),
+    fields={
+        "from_socket": (limits(KEEPER_BOSS_RELIEF_FROM_SOCKET, KEEPER_BOSS_RELIEF_PLACES, unit=UNIT), ("KEEPER_BOSS_RELIEF_FROM_SOCKET", "KEEPER_BOSS_RELIEF_PLACES", _UNIT_SRC)),
+        "from_socket_nominal": (KEEPER_BOSS_RELIEF_FROM_SOCKET, ("KEEPER_BOSS_RELIEF_FROM_SOCKET",)),
+        "root_r_max": (KEEPER_BOSS_RELIEF_ROOT_R_MAX, ("KEEPER_BOSS_RELIEF_ROOT_R_MAX",)),
+        "floor": ("top", ("KEEPER_RELIEF_CALLOUT",)),
+        "callout": (KEEPER_RELIEF_CALLOUT.replace("\n", " "), ("KEEPER_RELIEF_CALLOUT",)),
+        "count": (2, ("KEEPER_BOSS_RELIEF_PLACES",)),
+    },
+    precision={"from_socket": KEEPER_BOSS_RELIEF_PLACES},
+)
+requirement(
+    "cross_counterbores",
+    kind="hole",
+    faces=(CylinderFace(COUNTERBORE_DIA, contains_x_mm=COLUMN_X, contains_z_mm=-TOP_SCREW_SEAT_Z - 2.0),),
+    requirements=("dia", "floor_from_axis", "axis_below_boss_top", "floor_corner_r_max"),
+    fields={
+        "at": (_CROSS_ENTRY, ("SCREW_AXIS_Y", "FRONT_COLUMN_Z", "BOSS_DIA")),
+        "axis": ((0.0, 0.0, 1.0), ((_BUILD, "SIDE_SCREW_FACES"),)),
+        "dia": (limits(COUNTERBORE_DIA, _P["CB1Dia"], unit=UNIT), ((_BUILD, "COUNTERBORE_DIA"), _UNIT_SRC)),
+        "dia_nominal": (COUNTERBORE_DIA, ((_BUILD, "COUNTERBORE_DIA"),)),
+        # Owner ruling 2026-12-07 (Q64 A): the floor from its own boss's
+        # axis, cut before welding; the axis below the boss top as welded.
+        "floor_from_axis": (
+            limits(TOP_SCREW_SEAT_Z - REAR_COLUMN_Z, _R["counterbore floor from boss axis"], unit=UNIT),
+            ((_ATTACH, "TOP_SCREW_SEAT_Z"), "REAR_COLUMN_Z", _UNIT_SRC),
+        ),
+        "floor_from_axis_nominal": (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z, ((_ATTACH, "TOP_SCREW_SEAT_Z"), "REAR_COLUMN_Z")),
+        "floor_from": ("boss_pieces", ((_ATTACH, "TOP_SCREW_SEAT_Z"),)),
+        "axis_below_boss_top": (
+            _welded(HALF_H + BOSS_ABOVE - SCREW_AXIS_Y, "CB1FromTop"),
+            (*_WELDED_SRC, "SCREW_AXIS_Y", "BOSS_ABOVE", "RING_HEIGHT"),
+        ),
+        "axis_below_boss_top_nominal": (HALF_H + BOSS_ABOVE - SCREW_AXIS_Y, ("SCREW_AXIS_Y", "BOSS_ABOVE", "RING_HEIGHT")),
+        "depth_ref": (BOSS_DIA / 2.0 - (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z), ("BOSS_DIA", (_ATTACH, "TOP_SCREW_SEAT_Z"))),
+        "floor_corner_r_max": (COUNTERBORE_FLOOR_CORNER_R_MAX, ("COUNTERBORE_FLOOR_CORNER_R_MAX",)),
+        "count": (4, ((_BUILD, "SIDE_SCREW_FACES"),)),
+    },
+    precision={
+        "dia": _P["CB1Dia"],
+        "floor_from_axis": _R["counterbore floor from boss axis"],
+        "axis_below_boss_top": _P["CB1FromTop"],
+    },
+)
+requirement(
+    "cross_clearances",
+    kind="hole",
+    faces=(CylinderFace(NEAR_WALL_CLEARANCE_DIAMETER, contains_x_mm=COLUMN_X),),
+    requirements=("dia", "process"),
+    fields={
+        "at": (_CROSS_FLOOR, ("SCREW_AXIS_Y", (_ATTACH, "TOP_SCREW_SEAT_Z"))),
+        "axis": ((0.0, 0.0, 1.0), ((_BUILD, "SIDE_SCREW_FACES"),)),
+        "dia": (drilled_limits(NEAR_WALL_CLEARANCE_DIAMETER, 3, unit=UNIT), (("fr_frame_cross_screw", "NEAR_WALL_CLEARANCE_DIAMETER"), _UNIT_SRC)),
+        "nominal_dia": (NEAR_WALL_CLEARANCE_DIAMETER, (("fr_frame_cross_screw", "NEAR_WALL_CLEARANCE_DIAMETER"),)),
+        "process": ("drill", ((_BUILD, "SIDE_CLEARANCE_SPEC"),)),
+        "runs_to": ("socket", ((_BUILD, "SIDE_CLEARANCE_SPEC"),)),
+    },
+    precision={"dia": 3},
+)
+requirement(
+    "cross_taps",
+    kind="threaded_hole",
+    faces=(CylinderFace(SIDE_TAP_DRILL_DIA, contains_x_mm=COLUMN_X),),
+    requirements=("thread", "dia", "rail_hole_depth", "thread_depth"),
+    fields={
+        "at": (_CROSS_FLOOR, ("SCREW_AXIS_Y", (_ATTACH, "TOP_SCREW_SEAT_Z"))),
+        "axis": ((0.0, 0.0, 1.0), ((_BUILD, "SIDE_SCREW_FACES"),)),
+        "thread": (f"{SIDE_TAP_SPEC.size} UNF-{SIDE_TAP_SPEC.thread_class}", ((_BUILD, "SIDE_TAP_SPEC"),)),
+        "dia": (drilled_limits(SIDE_TAP_DRILL_DIA, 3, unit=UNIT), ((_BUILD, "SIDE_TAP_DRILL_DIA"), _UNIT_SRC)),
+        "nominal_dia": (SIDE_TAP_DRILL_DIA, ((_BUILD, "SIDE_TAP_DRILL_DIA"),)),
+        # Owner ruling 2026-12-07 (Q64 A): the #21 runs through the boss and
+        # .50 deep into the side rail's cope on the same axis; the model's
+        # drill is that two-piece hole at nominal.  Two taps stand in each
+        # side rail.
+        "drill_thru": ("boss_pieces", ((_SELF, "CROSS_TAP_DRILL_EXTENT_TEXT"),)),
+        "rail_hole_depth": (
+            limits(SIDE_RAIL_COPE_HOLE_DEPTH, SIDE_RAIL_COPE_HOLE_PLACES, unit=UNIT),
+            ("SIDE_RAIL_COPE_HOLE_DEPTH", "SIDE_RAIL_COPE_HOLE_PLACES", _UNIT_SRC),
+        ),
+        "rail_hole_depth_nominal": (SIDE_RAIL_COPE_HOLE_DEPTH, ("SIDE_RAIL_COPE_HOLE_DEPTH",)),
+        "rail_hole_in": (["west_rail", "east_rail"], ("SIDE_RAIL_COPE_HOLE_DEPTH",)),
+        "drill_length_nominal": (CROSS_TAP_DRILL_DEPTH, ("CROSS_TAP_DRILL_DEPTH",)),
+        "thread_depth": (limits(CASTING_FULL_THREAD_DEPTH, 2, unit=UNIT), ((_ATTACH, "CASTING_FULL_THREAD_DEPTH"), _UNIT_SRC)),
+        "thread_depth_nominal": (CASTING_FULL_THREAD_DEPTH, ((_ATTACH, "CASTING_FULL_THREAD_DEPTH"),)),
+        "depth_from": ("cross_counterbores", ((_BUILD, "SIDE_TAP_SPEC"),)),
+        "far_wall_only": (True, (("fr_frame_cross_screw", "NEAR_WALL_CLEARANCE_SIZE"),)),
+        "mate": ("MHA-FR-VN-53", ((_BUILD, "SIDE_TAP_SPEC"),)),
+    },
+    precision={"dia": 3, "rail_hole_depth": SIDE_RAIL_COPE_HOLE_PLACES, "thread_depth": 2},
+)
+requirement(
+    "gooseneck",
+    kind="hole",
+    faces=(CylinderFace(GOOSENECK_BORE_DIA),),
+    requirements=("dia", "thru", "process"),
+    fields={
+        "at": ([GOOSENECK_X, HALF_H, GOOSENECK_Z], ("GOOSENECK_X", (_BUILD, "GOOSENECK_Z"))),
+        "axis": ((0.0, -1.0, 0.0), ("GOOSENECK_DRILL",)),
+        "dia": (drilled_limits(GOOSENECK_BORE_DIA, _P["GnDia"], unit=UNIT), ("GOOSENECK_BORE_DIA", _UNIT_SRC)),
+        "nominal_dia": (GOOSENECK_BORE_DIA, ("GOOSENECK_BORE_DIA",)),
+        "thru": (True, ("GOOSENECK_DRILL",)),
+        "process": ("drill", ("GOOSENECK_DRILL",)),
+        "drill": (GOOSENECK_DRILL, ("GOOSENECK_DRILL",)),
+        "station_ref": (GOOSENECK_Z - FRONT_COLUMN_Z, ((_BUILD, "GOOSENECK_Z"), "FRONT_COLUMN_Z")),
+        "station_from": ("sockets", ((_BUILD, "GOOSENECK_Z"),)),
+    },
+    precision={"dia": _P["GnDia"], "station_ref": _R["hub from left front socket"]},
+)
+requirement(
+    "set_tap",
+    kind="threaded_hole",
+    faces=(CylinderFace(TAP_DRILL_MM[SET_SCREW_THREAD], contains_x_mm=SET_SPOT_FACE_X + 1.0),),
+    requirements=("thread", "dia", "thru", "axis_below_top"),
+    fields={
+        "at": (_SET_ENTRY, ((_BUILD, "SET_SPOT_FACE_X"), "SCREW_AXIS_BELOW_RAIL_TOP", (_BUILD, "GOOSENECK_Z"))),
+        "axis": ((1.0, 0.0, 0.0), ((_BUILD, "SET_TAP_SPEC"),)),
+        "thread": (f"{SET_SCREW_THREAD} UNC-2B", ("SET_SCREW_THREAD", (_BUILD, "SET_TAP_SPEC"))),
+        "dia": (drilled_limits(TAP_DRILL_MM[SET_SCREW_THREAD], 3, unit=UNIT), (("_hole_spec", "TAP_DRILL_MM"), _UNIT_SRC)),
+        "nominal_dia": (TAP_DRILL_MM[SET_SCREW_THREAD], (("_hole_spec", "TAP_DRILL_MM"),)),
+        "thru": (True, ((_BUILD, "SET_TAP_SPEC"),)),
+        "into": ("gooseneck", ((_BUILD, "SET_TAP_SPEC"),)),
+        "axis_below_top": (limits(SCREW_AXIS_BELOW_RAIL_TOP, _P["SetSpotFromTop"], _PIECE_BAND, unit=UNIT), ("SCREW_AXIS_BELOW_RAIL_TOP", "HUB_SET_FROM_AXIS_BAND", _UNIT_SRC)),
+        "axis_below_top_nominal": (SCREW_AXIS_BELOW_RAIL_TOP, ("SCREW_AXIS_BELOW_RAIL_TOP",)),
+        "axis_below_top_from": ("top", ("SCREW_AXIS_BELOW_RAIL_TOP",)),
+        "mate": ("MHA-FR-VN-52", ("HUB_SET_BOSS_FROM_AXIS",)),
+    },
+    precision={"dia": 3, "axis_below_top": _P["SetSpotFromTop"]},
+)
+requirement(
+    "set_spot",
+    kind="hole",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), -SET_SPOT_FACE_X),),
+    requirements=("dia", "from_axis"),
+    fields={
+        "at": (_SET_ENTRY, ((_BUILD, "SET_SPOT_FACE_X"), "SCREW_AXIS_BELOW_RAIL_TOP", (_BUILD, "GOOSENECK_Z"))),
+        "axis": ((1.0, 0.0, 0.0), ((_BUILD, "SET_TAP_SPEC"),)),
+        "dia": (limits(HUB_SET_SPOT_DIA, _P["SetSpotDia"], unit=UNIT), ("HUB_SET_SPOT_DIA", _UNIT_SRC)),
+        "dia_nominal": (HUB_SET_SPOT_DIA, ("HUB_SET_SPOT_DIA",)),
+        "from_axis": (limits(HUB_SET_SPOT_FROM_AXIS, HUB_SET_SPOT_PLACES, _PIECE_BAND, unit=UNIT), ("HUB_SET_SPOT_FROM_AXIS", "HUB_SET_FROM_AXIS_BAND", _UNIT_SRC)),
+        "from_axis_nominal": (HUB_SET_SPOT_FROM_AXIS, ("HUB_SET_SPOT_FROM_AXIS",)),
+        "from_axis_from": ("gooseneck", ("HUB_SET_SPOT_FROM_AXIS",)),
+        "depth_ref": (HUB_SET_BOSS_FROM_AXIS - HUB_SET_SPOT_FROM_AXIS, ("HUB_SET_BOSS_FROM_AXIS", "HUB_SET_SPOT_FROM_AXIS")),
+    },
+    precision={"dia": _P["SetSpotDia"], "from_axis": HUB_SET_SPOT_PLACES},
+)
+requirement(
+    "set_boss",
+    kind="boss",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), -SET_BOSS_FACE_X),),
+    requirements=("width", "face_from_axis"),
+    fields={
+        "plane": (_plane("x", SET_BOSS_FACE_X), ((_BUILD, "SET_BOSS_FACE_X"),)),
+        "width": (_welded(HUB_SET_BOSS_W, "SetBossWidth"), (*_WELDED_SRC, "HUB_SET_BOSS_W")),
+        "width_nominal": (HUB_SET_BOSS_W, ("HUB_SET_BOSS_W",)),
+        "face_from_axis": (limits(HUB_SET_BOSS_FROM_AXIS, _P["SetBossFace"], _PIECE_BAND, unit=UNIT), ("HUB_SET_BOSS_FROM_AXIS", "HUB_SET_FROM_AXIS_BAND", _UNIT_SRC)),
+        "face_from_axis_nominal": (HUB_SET_BOSS_FROM_AXIS, ("HUB_SET_BOSS_FROM_AXIS",)),
+        "face_from_axis_from": ("gooseneck", ("HUB_SET_BOSS_FROM_AXIS",)),
+    },
+    precision={"width": _P["SetBossWidth"], "face_from_axis": _P["SetBossFace"]},
+)
+requirement(
+    "hub",
+    kind="boss",
+    faces=(CylinderFace(HUB_BOSS_DIA),),
+    requirements=("dia", "drop", "rib_width", "gusset_t", "gusset_span"),
+    fields={
+        "dia": (_welded(HUB_BOSS_DIA, "HubDia"), (*_WELDED_SRC, (_BUILD, "HUB_BOSS_DIA"))),
+        "dia_nominal": (HUB_BOSS_DIA, ((_BUILD, "HUB_BOSS_DIA"),)),
+        "drop": (_welded(HUB_BOSS_DROP, "HubBossDrop"), (*_WELDED_SRC, "HUB_BOSS_DROP")),
+        "drop_nominal": (HUB_BOSS_DROP, ("HUB_BOSS_DROP",)),
+        "drop_from": ("underside", ("HUB_BOSS_DROP",)),
+        "rib_width": (_welded(HUB_RIB_W, "RibWidth"), (*_WELDED_SRC, (_BUILD, "HUB_RIB_W"))),
+        "rib_width_nominal": (HUB_RIB_W, ((_BUILD, "HUB_RIB_W"),)),
+        "gusset_t": (_welded(HUB_GUSSET_T, "GussetT"), (*_WELDED_SRC, (_BUILD, "HUB_GUSSET_T"))),
+        "gusset_t_nominal": (HUB_GUSSET_T, ((_BUILD, "HUB_GUSSET_T"),)),
+        "gusset_span": (_welded(2.0 * HUB_GUSSET_HALF_OUT, "GussetSpan"), (*_WELDED_SRC, (_BUILD, "HUB_GUSSET_HALF_OUT"))),
+        "gusset_span_nominal": (2.0 * HUB_GUSSET_HALF_OUT, ((_BUILD, "HUB_GUSSET_HALF_OUT"),)),
+        "gusset_full_half_ref": (HUB_GUSSET_HALF_IN, ((_BUILD, "HUB_GUSSET_HALF_IN"),)),
+        "ramp_deg": (
+            math.degrees(math.atan2(HUB_BOSS_DROP, HUB_GUSSET_HALF_OUT - HUB_GUSSET_HALF_IN)),
+            ("HUB_BOSS_DROP", (_BUILD, "HUB_GUSSET_HALF_OUT"), (_BUILD, "HUB_GUSSET_HALF_IN")),
+        ),
+    },
+    precision={
+        "dia": _P["HubDia"], "drop": _P["HubBossDrop"], "rib_width": _P["RibWidth"],
+        "gusset_t": _P["GussetT"], "gusset_span": _P["GussetSpan"],
+    },
+)
+requirement(
+    "hanger_holes",
+    kind="hole",
+    faces=(CylinderFace(HANGER_CLEARANCE_DIA, contains_z_mm=STUD_Z_REAR),),
+    requirements=("dia", "thru", "process", "centring_zone"),
+    fields={
+        "at": ([HANGER_X, -HALF_H, STUD_Z_REAR], ("HANGER_X", "STUD_Z_REAR", "RING_HEIGHT")),
+        "axis": ((0.0, 1.0, 0.0), ("HANGER_HOLE_SPEC",)),
+        "dia": (drilled_limits(HANGER_CLEARANCE_DIA, HANGER_CLEARANCE_DIA_PLACES, unit=UNIT), ("HANGER_CLEARANCE_DIA", "HANGER_CLEARANCE_DIA_PLACES", _UNIT_SRC)),
+        "nominal_dia": (HANGER_CLEARANCE_DIA, ("HANGER_CLEARANCE_DIA",)),
+        "thru": (True, ("HANGER_HOLE_SPEC",)),
+        "process": ("drill", ("HANGER_HOLE_SPEC",)),
+        "drill": (HANGER_HOLE_DRILL, ("HANGER_HOLE_DRILL",)),
+        "centring_zone": (HANGER_CROSSBAR_CENTER_ZONE, ("HANGER_CROSSBAR_CENTER_ZONE", "GEOMETRIC_TOLERANCES_IN")),
+        "front_station_ref": (STUD_Z_FRONT - FRONT_COLUMN_Z, ("STUD_Z_FRONT", "FRONT_COLUMN_Z")),
+        "rear_station_ref": (STUD_Z_REAR - FRONT_COLUMN_Z, ("STUD_Z_REAR", "FRONT_COLUMN_Z")),
+        "x_ref": (HANGER_X, ("HANGER_X",)),
+        "count": (2, ("HANGER_PIN_XS",)),
+    },
+    precision={"dia": HANGER_CLEARANCE_DIA_PLACES},
+)
+requirement(
+    "dowel_reams",
+    kind="hole",
+    faces=(CylinderFace(HANGER_PIN_HOLE_DIA, contains_z_mm=STUD_Z_REAR),),
+    requirements=("dia", "depth_min", "perpendicularity", "from_hanger"),
+    fields={
+        "at": ([HANGER_X + HANGER_PIN_X, -HALF_H, STUD_Z_REAR], ("HANGER_X", "HANGER_PIN_X", "STUD_Z_REAR")),
+        "axis": ((0.0, 1.0, 0.0), ("HANGER_PIN_HOLE_CALLOUT",)),
+        "dia": (limits(HANGER_PIN_HOLE_DIA, _P["HangerPinHoleDia"], HANGER_PIN_HOLE_DIA_BAND, unit=UNIT), ("HANGER_PIN_HOLE_DIA", "HANGER_PIN_HOLE_DIA_BAND")),
+        "nominal_dia": (HANGER_PIN_HOLE_DIA, ("HANGER_PIN_HOLE_DIA",)),
+        "process": ("ream", ("HANGER_PIN_HOLE_CALLOUT",)),
+        "depth_min": (HANGER_PIN_HOLE_DEPTH, ("HANGER_PIN_HOLE_DEPTH", "HANGER_PIN_HOLE_DEPTH_BAND")),
+        "depth_from": ("underside", ("HANGER_PIN_HOLE_DEPTH",)),
+        "pilot_dia": (HANGER_PIN_PILOT_DIA, ("HANGER_PIN_PILOT_DIA",)),
+        "perpendicularity": (HANGER_PRESS_HOLE_PERPENDICULARITY_TOL, ("HANGER_PRESS_HOLE_PERPENDICULARITY_TOL", "GEOMETRIC_TOLERANCES_IN")),
+        "perpendicular_to": ("underside", ("GEOMETRIC_TOLERANCES_IN",)),
+        "from_hanger": (limits(HANGER_PIN_X, HANGER_PIN_X_PLACES, unit=UNIT), ("HANGER_PIN_X", "HANGER_PIN_X_PLACES", _UNIT_SRC)),
+        "from_hanger_nominal": (HANGER_PIN_X, ("HANGER_PIN_X",)),
+        "acceptance": (HANGER_PIN_HOLE_CALLOUT.split("\n")[1], ("HANGER_PIN_HOLE_CALLOUT",)),
+        "count": (2, ("HANGER_PIN_XS",)),
+    },
+    precision={"dia": _P["HangerPinHoleDia"], "from_hanger": HANGER_PIN_X_PLACES},
+)
+requirement(
+    "knockouts",
+    kind="hole",
+    faces=(CylinderFace(HANGER_KNOCKOUT_DIA, contains_z_mm=STUD_Z_REAR),),
+    requirements=("dia", "thru", "process"),
+    fields={
+        "at": ([HANGER_X + HANGER_PIN_X, HALF_H, STUD_Z_REAR], ("HANGER_X", "HANGER_PIN_X", "STUD_Z_REAR")),
+        "axis": ((0.0, -1.0, 0.0), ("HANGER_KNOCKOUT_SPEC",)),
+        "dia": (drilled_limits(HANGER_KNOCKOUT_DIA, HANGER_KNOCKOUT_DIA_PLACES, unit=UNIT), ("HANGER_KNOCKOUT_DIA", "HANGER_KNOCKOUT_DIA_PLACES", _UNIT_SRC)),
+        "nominal_dia": (HANGER_KNOCKOUT_DIA, ("HANGER_KNOCKOUT_DIA",)),
+        "thru": (True, ("HANGER_KNOCKOUT_SPEC",)),
+        "process": ("drill", ("HANGER_KNOCKOUT_SPEC",)),
+        "drill": (HANGER_KNOCKOUT_SPEC.size, ("HANGER_KNOCKOUT_SPEC",)),
+        "from": ("dowel_reams", ("HANGER_KNOCKOUT_CALLOUT_BELOW",)),
+    },
+    precision={"dia": HANGER_KNOCKOUT_DIA_PLACES},
+)
+# The bar pieces (sheet 7 ITEMS, WELDMENT_ITEMS).  Each blank group's piece
+# size: its finished length along the bar, its width and its thickness;
+# flats the frame keeps as bought (a boss's barrel, a front/rear rail's
+# 1-1/2 flange) bind their bar size.
+_RAIL_FR_LENGTH = 2.0 * COLUMN_X - 2.0 * CORNER_FR_CUT
+_RAIL_SIDE_LENGTH = 2.0 * abs(FRONT_COLUMN_Z) - 2.0 * CORNER_SIDE_CUT
+requirement(
+    "boss_pieces",
+    kind="boss",
+    faces=(CylinderFace(BOSS_DIA, contains_x_mm=COLUMN_X, contains_z_mm=REAR_COLUMN_Z),),
+    requirements=("length_ref", "bar_dia"),
+    fields={
+        "length_ref": (RING_HEIGHT + BOSS_BELOW + BOSS_ABOVE, ((_BUILD, "BOSS_BELOW"), "BOSS_ABOVE", "RING_HEIGHT")),
+        "bar_dia": (1.75 * IN, ("BOSS_DIA", "WELDMENT_ITEMS")),
+        "item": ("1", ("WELDMENT_ITEMS",)),
+    },
+)
+requirement(
+    "rails",
+    kind="profile",
+    faces=(PlanarFace((0.0, 0.0, -1.0), OUTER_Z),),
+    requirements=("flange_width", "web", "flange_t", "pocket", "root_r", "length_ref", "height_ref", "bar_width"),
+    fields={
+        "flange_width": (_welded(RAIL_W_FR, "FrFlangeWidth"), (*_WELDED_SRC, (_BUILD, "RAIL_W_FR"))),
+        "flange_width_nominal": (RAIL_W_FR, ((_BUILD, "RAIL_W_FR"),)),
+        "web": (_welded(WEB_T, "FrWebT"), (*_WELDED_SRC, "WEB_T")),
+        "web_nominal": (WEB_T, ("WEB_T",)),
+        "web_position_zone": (RAIL_WEB_POSITION_ZONE, ("RAIL_WEB_POSITION_ZONE", "GEOMETRIC_TOLERANCES_IN")),
+        "flange_t": (_welded(FLANGE, "FlangeT"), (*_WELDED_SRC, "FLANGE_THICKNESS_MM")),
+        "flange_t_nominal": (FLANGE, ("FLANGE_THICKNESS_MM",)),
+        "pocket": (_welded(POCKET_H, "PocketDepth"), (*_WELDED_SRC, (_BUILD, "POCKET_H"))),
+        "pocket_nominal": (POCKET_H, ((_BUILD, "POCKET_H"),)),
+        "root_r": (_welded(ROOT_FILLET_R, "RootR"), (*_WELDED_SRC, (_BUILD, "ROOT_FILLET_R"))),
+        "root_r_nominal": (ROOT_FILLET_R, ((_BUILD, "ROOT_FILLET_R"),)),
+        "length_ref": (_RAIL_FR_LENGTH, (("frame_column_stations", "COLUMN_X"), (_BUILD, "CORNER_FR_CUT"))),
+        "height_ref": (RING_HEIGHT, ("RING_HEIGHT",)),
+        "bar_width": (1.5 * IN, ((_BUILD, "RAIL_W_FR"), "WELDMENT_ITEMS")),
+        "land_x_ref": ([LAND_X0, LAND_X1], ((_BUILD, "LAND_X0"), (_BUILD, "LAND_X1"))),
+        "item": ("2", ("WELDMENT_ITEMS",)),
+    },
+    precision={
+        "flange_width": _P["FrFlangeWidth"], "web": _P["FrWebT"], "flange_t": _P["FlangeT"],
+        "pocket": _P["PocketDepth"], "root_r": _P["RootR"],
+    },
+)
+requirement(
+    "west_rail",
+    kind="profile",
+    faces=(PlanarFace((1.0, 0.0, 0.0), OUTER_X),),
+    requirements=("flange_width", "length_ref", "height_ref"),
+    fields={
+        "flange_width": (_welded(RAIL_W_SIDE, "SideFlangeWidth"), (*_WELDED_SRC, (_BUILD, "RAIL_W_SIDE"))),
+        "flange_width_nominal": (RAIL_W_SIDE, ((_BUILD, "RAIL_W_SIDE"),)),
+        "web": (_welded(WEB_T, "SideWebT"), (*_WELDED_SRC, "WEB_T")),
+        "web_nominal": (WEB_T, ("WEB_T",)),
+        "length_ref": (_RAIL_SIDE_LENGTH, ("FRONT_COLUMN_Z", (_BUILD, "CORNER_SIDE_CUT"))),
+        "height_ref": (RING_HEIGHT, ("RING_HEIGHT",)),
+        "item": ("3", ("WELDMENT_ITEMS",)),
+    },
+    precision={"flange_width": _P["SideFlangeWidth"], "web": _P["SideWebT"]},
+)
+requirement(
+    "crossbar",
+    kind="profile",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), -BAR_X0),),
+    requirements=("width", "web", "pocket_length", "gusset", "d_station", "length_ref", "plan_width_ref", "height_ref"),
+    fields={
+        "width": (_welded(HANGER_CROSSBAR_WIDTH, "BarWidth"), (*_WELDED_SRC, "HANGER_CROSSBAR_WIDTH")),
+        "width_nominal": (HANGER_CROSSBAR_WIDTH, ("HANGER_CROSSBAR_WIDTH",)),
+        "datum": ("D", ("HANGER_CROSSBAR_WIDTH",)),
+        "web": (_welded(CROSSBAR_WEB_T, "CrossbarWebT"), (*_WELDED_SRC, "CROSSBAR_WEB_T")),
+        "web_nominal": (CROSSBAR_WEB_T, ("CROSSBAR_WEB_T",)),
+        "pocket_length": (_welded(2.0 * BAR_POCKET_Z, "PocketLength"), (*_WELDED_SRC, (_BUILD, "BAR_POCKET_Z"))),
+        "pocket_length_nominal": (2.0 * BAR_POCKET_Z, ((_BUILD, "BAR_POCKET_Z"),)),
+        "gusset": (_welded(GUSSET, "GussetRunE"), (*_WELDED_SRC, (_BUILD, "GUSSET"))),
+        "gusset_nominal": (GUSSET, ((_BUILD, "GUSSET"),)),
+        "d_station": (_welded(D_STATION, "DStation"), (*_WELDED_SRC, (_BUILD, "D_STATION"))),
+        "d_station_nominal": (D_STATION, ((_BUILD, "D_STATION"),)),
+        "tongue_ref": (CROSSBAR_TONGUE, ("CROSSBAR_TONGUE",)),
+        "length_ref": (2.0 * INNER_Z + 2.0 * CROSSBAR_TONGUE, ((_BUILD, "INNER_Z"), "CROSSBAR_TONGUE")),
+        "plan_width_ref": (HANGER_CROSSBAR_WIDTH + 2.0 * GUSSET, ("HANGER_CROSSBAR_WIDTH", (_BUILD, "GUSSET"))),
+        "height_ref": (RING_HEIGHT, ("RING_HEIGHT",)),
+        "item": ("4", ("WELDMENT_ITEMS",)),
+    },
+    precision={
+        "width": _P["BarWidth"], "web": _P["CrossbarWebT"], "pocket_length": _P["PocketLength"],
+        "gusset": _P["GussetRunE"], "d_station": _P["DStation"],
+    },
+)
+# The bar: the east rail with its hub, from 2 x 2 square (item 5), its
+# finished extent from the set-screw boss face to the rail's inner face, the
+# hub's bottom to the faced top, corner to corner along the rail.
+requirement(
+    "east_rail",
+    kind="profile",
+    faces=(PlanarFace((1.0, 0.0, 0.0), -INNER_X),),
+    requirements=("length_ref",),
+    fields={
+        "length_ref": (_RAIL_SIDE_LENGTH, ("FRONT_COLUMN_Z", (_BUILD, "CORNER_SIDE_CUT"))),
+        "extent_x": ([SET_BOSS_FACE_X, -INNER_X], ((_BUILD, "SET_BOSS_FACE_X"), (_BUILD, "INNER_X"))),
+        "extent_y": ([-HALF_H - HUB_BOSS_DROP, HALF_H], ("HUB_BOSS_DROP", "RING_HEIGHT")),
+        "extent_z": ([-_RAIL_SIDE_LENGTH / 2.0, _RAIL_SIDE_LENGTH / 2.0], ("FRONT_COLUMN_Z", (_BUILD, "CORNER_SIDE_CUT"))),
+        "item": ("5", ("WELDMENT_ITEMS",)),
+    },
+)
+requirement(
+    "welds",
+    kind="profile",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), OUTER_X),),
+    requirements=("fillet", "groove"),
+    fields={
+        "fillet": (WELD_FILLET_SIZE, ("WELD_FILLET_SIZE",)),
+        "fillet_joints": (WELD_JOINT_COUNTS["J1"], ("WELD_JOINT_COUNTS",)),
+        "groove": (WELD_GROOVE_DEPTH, ("WELD_GROOVE_DEPTH",)),
+        "groove_joints": (WELD_JOINT_COUNTS["J2"], ("WELD_JOINT_COUNTS",)),
+        "note": (WELD_NOTES.replace("\n", " "), (("_weld_notes", "WELD_NOTES"),)),
+    },
+)
 
 
 def _parse_args() -> argparse.Namespace:

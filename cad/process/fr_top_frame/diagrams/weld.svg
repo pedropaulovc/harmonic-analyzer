@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. Rails 374.65 centred on z +-112.014, WEST and EAST 199.39, crossbar with gussets between the rails' inner faces; bosses dia 44.45 at (+-197.0, +-112.0); blocks 6 in either side of the middle under the rails; tack order 1-8 crosswise. -->
+  <rect class="paper" x="0" y="0" width="900" height="520"/>
+  <text class="title" x="20" y="20">Setup 16: fit-up, tops down on 1-2-3 blocks on the weld table (from above, to scale, 1.0 px/mm)</text>
+  <rect class="fixture-table" x="120.0" y="70.0" width="660.0" height="400.0"/>
+  <rect class="part-kept" x="629.9" y="172.5" width="34.3" height="195.0"/>
+  <rect class="part-kept" x="235.8" y="172.5" width="34.3" height="195.0"/>
+  <rect class="part-kept" x="262.7" y="138.9" width="374.6" height="38.1"/>
+  <rect class="part-kept" x="262.7" y="363.0" width="374.6" height="38.1"/>
+  <polygon class="part-kept" points="422.4,195.1 404.4,177.0 465.6,177.0 447.6,195.1 447.6,344.9 465.6,363.0 404.4,363.0 422.4,344.9"/>
+  <circle class="part-kept" cx="647.0" cy="158.0" r="22.2"/>
+  <circle class="holes" cx="647.0" cy="158.0" r="6.5" fill="#fff"/>
+  <circle class="part-kept" cx="647.0" cy="382.0" r="22.2"/>
+  <circle class="holes" cx="647.0" cy="382.0" r="6.5" fill="#fff"/>
+  <circle class="part-kept" cx="253.0" cy="158.0" r="22.2"/>
+  <circle class="holes" cx="253.0" cy="158.0" r="6.5" fill="#fff"/>
+  <circle class="part-kept" cx="253.0" cy="382.0" r="22.2"/>
+  <circle class="holes" cx="253.0" cy="382.0" r="6.5" fill="#fff"/>
+  <rect class="fixture-support" x="284.9" y="132.6" width="25.4" height="50.8" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="589.7" y="132.6" width="25.4" height="50.8" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="284.9" y="356.6" width="25.4" height="50.8" fill-opacity="0.5"/>
+  <rect class="fixture-support" x="589.7" y="356.6" width="25.4" height="50.8" fill-opacity="0.5"/>
+  <text class="label" x="677.0" y="128.0" text-anchor="middle">1</text>
+  <text class="label" x="223.0" y="412.0" text-anchor="middle">2</text>
+  <text class="label" x="677.0" y="412.0" text-anchor="middle">3</text>
+  <text class="label" x="223.0" y="128.0" text-anchor="middle">4</text>
+  <rect class="clamp" x="615.9" y="177.0" width="14.0" height="14.0"/>
+  <rect class="clamp" x="615.9" y="349.0" width="14.0" height="14.0"/>
+  <rect class="clamp" x="270.1" y="177.0" width="14.0" height="14.0"/>
+  <rect class="clamp" x="270.1" y="349.0" width="14.0" height="14.0"/>
+  <circle class="part-kept" cx="253.0" cy="266.9" r="15.0"/>
+  <text class="label" x="450.0" y="426.0" text-anchor="middle">R1 FRONT</text>
+  <text class="label" x="450.0" y="128.0" text-anchor="middle">R2 REAR</text>
+  <text class="label" x="686.0" y="274.0">WEST</text>
+  <text class="label" x="214.0" y="314.0" text-anchor="end">EAST</text>
+  <text class="label" x="435.0" y="310.0" text-anchor="middle">CB</text>
+  <text class="label" x="677.0" y="192.0" text-anchor="middle">B</text>
+  <text class="label" x="223.0" y="192.0" text-anchor="middle">B</text>
+  <text class="label" x="677.0" y="356.0" text-anchor="middle">B</text>
+  <text class="label" x="223.0" y="356.0" text-anchor="middle">B</text>
+  <line class="arrow" x1="470.0" y1="394.0" x2="420.0" y2="394.0"/>
+  <line class="leader" x1="330.0" y1="480.0" x2="420.0" y2="394.0"/>
+  <circle class="leader-dot" cx="420.0" cy="394.0" r="2.0"/>
+  <text class="label" x="330.0" y="492.0">paint mark, its arrow pointing left</text>
+  <line class="arrow" x1="470.0" y1="146.0" x2="420.0" y2="146.0"/>
+  <line class="leader" x1="40.0" y1="60.0" x2="420.0" y2="146.0"/>
+  <circle class="leader-dot" cx="420.0" cy="146.0" r="2.0"/>
+  <text class="label" x="40.0" y="56.0">paint mark, its arrow pointing left</text>
+  <line class="leader" x1="40.0" y1="270.0" x2="239.0" y2="266.9"/>
+  <circle class="leader-dot" cx="239.0" cy="266.9" r="2.0"/>
+  <text class="label" x="40.0" y="282.0">EAST's hub,<tspan x="40.0" y="297.0">.12 toward</tspan><tspan x="40.0" y="312.0">R2 REAR</tspan></text>
+  <line class="leader" x1="783.0" y1="120.0" x2="622.9" y2="184.0"/>
+  <circle class="leader-dot" cx="622.9" cy="184.0" r="2.0"/>
+  <text class="label" x="786.0" y="116.0">magnet in<tspan x="786.0" y="131.0">each corner</tspan></text>
+  <line class="leader" x1="40.0" y1="500.0" x2="297.6" y2="382.0"/>
+  <circle class="leader-dot" cx="297.6" cy="382.0" r="2.0"/>
+  <text class="label" x="40.0" y="512.0">1-2-3 blocks under the rails</text>
+  <line class="leader" x1="600.0" y1="500.0" x2="667.0" y2="392.0"/>
+  <circle class="leader-dot" cx="667.0" cy="392.0" r="2.0"/>
+  <text class="label" x="600.0" y="512.0">J1 all round each boss B; tack order numbered</text>
+  <line class="leader" x1="600.0" y1="40.0" x2="465.6" y2="177.0"/>
+  <circle class="leader-dot" cx="465.6" cy="177.0" r="2.0"/>
+  <text class="label" x="600.0" y="36.0">J2 both sides of CB's ends</text>
+</svg>

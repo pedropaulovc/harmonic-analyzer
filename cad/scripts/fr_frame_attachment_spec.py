@@ -44,19 +44,18 @@ TOP_AXIS_SETTING_FEATURE = "TopAxisSetting"
 TOP_AXIS_HEIGHT_DIMENSION = "TopCrossBoreAxisHeight"
 TOP_AXIS_HEIGHT_PLACES = 3
 # Top-frame bosses take a flush counterbore, not a spotface: the stock
-# fillister head (HEAD_H 4.572) sits .041 below the Ø.35 mouth's lowest barrel
-# point at nominal, and the floor stands far enough outboard to keep
-# drawing-guidelines.md rule 17 (walls and webs)'s .080 to the cap recess at its .XX band (build_fr_top_frame proves
-# both; at 128.1 the ligament was 1.80, codex review of 080fda97).  Owner
-# ruling 2026-11-10 (#2333, D5): the floor moved .03 deeper, .65 -> .62.
-# The as-cast barrel's draft is taken out (B1), so it narrows below its top
-# plane by 2° ±1° (D4), and the deeper floor keeps the head .0009 under the
-# mouth at every printed limit with the barrel on its socket's axis
-# (build_fr_top_frame.COUNTERBORE_PRINTED_HEAD_RECESS).  A barrel also
-# standing its ⌖Ø.06|A|B off the socket leaves the head up to .029 proud
-# (COUNTERBORE_PRINTED_HEAD_STANDOUT_MAX); that residual is the owner's
-# (#2516).
-TOP_SCREW_SEAT_Z = 127.762  # 5.030 (.62 off the column line once it snaps to 4.410)
+# fillister head (HEAD_H 4.572) sits under the Ø.35 mouth's lowest barrel
+# point, and the floor stands far enough outboard to keep
+# drawing-guidelines.md rule 17 (walls and webs)'s .080 to the socket and the
+# cap recess (build_fr_top_frame proves both).  Owner ruling 2026-12-07
+# (Pedro, Q64 A for MHA-FR-02), superseding D5's .62 from the socket axis:
+# the counterbores, #4 clearances and #21 far-wall holes are cut in each boss
+# before welding, so each floor stands .66 from its OWN boss's axis (the
+# title block's .XX), and the boss's ⌖Ø.06|A|B carries the welding between
+# that axis and the socket bored after it.  Nominally the two axes coincide,
+# so the model's seat is .66 off the column line.  MHA-FR-01 keeps its own
+# spot-face seat (BASE_SCREW_SEAT_Z, Q64 D).
+TOP_SCREW_SEAT_Z = 128.778  # 5.070 (.66 off the column line once it snaps to 4.410)
 TOP_SCREW_COUNTERBORE_DIAMETER = 8.89  # .35
 # The base keeps its spotface seat at the same diameter.
 SCREW_SPOTFACE_DIAMETER = 8.89  # .35
@@ -67,9 +66,8 @@ CASTING_FULL_THREAD_DEPTH = 45.974  # 1.81
 # printed thread (1.81 + .01 .XX band), not just past its nominal.
 CASTING_TAP_DRILL_DEPTH = 49.022  # 1.93
 # Upper and lower screws share the same stock 1-3/4 in SKU and full thread.
-# The upper drill runs .13 past the full thread: two bottoming-tap pitches
-# remain with both depths at the ends of their printed bands.
-TOP_CASTING_TAP_DRILL_DEPTH = CASTING_FULL_THREAD_DEPTH + 3.302  # 1.94
+# The top frame's tap drill runs on into its side rail's cope hole
+# (fr_top_frame_spec.CROSS_TAP_DRILL_DEPTH).
 TUBE_CROSS_HOLE_DIAMETER = 5.0038  # .197
 
 CAP_TOP_Y = 1044.8036  # 41.134

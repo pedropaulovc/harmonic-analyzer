@@ -118,6 +118,10 @@ note = "The installed PM-30MV DRO's X scale (dro.pm-30mv: installed DRO confirme
 status = "on_hand"
 note = "The installed PM-30MV DRO's Y scale (dro.pm-30mv: installed DRO confirmed by the owner 2026-10-27)."
 
+[gauges.mill-z-dro]
+status = "on_hand"
+note = "The installed PM-30MV DRO's Z scale (dro.pm-30mv: installed DRO confirmed by the owner 2026-10-27)."
+
 [gauges.lathe-z-dro]
 status = "on_hand"
 note = "The PM-1127VF-LB's DRO, carriage (Z) axis (dro.pm-1127vf-lb: 5 um, owner 2026-11-21; axes, owner 2026-11-24: \"dro main slide and cross sline not compound\": the carriage and the cross slide, not the compound)."

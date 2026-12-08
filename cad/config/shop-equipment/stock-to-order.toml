@@ -492,10 +492,11 @@ cite = ["Metal Supermarkets Kent invoice EC234347, line Alloy Steel Round Bar 41
 [stock.1018-flat-1x2]
 form = "flat_bar"
 material = "1018 cold-finish carbon steel"
-note = "To order (unsourced: no price read): 1 x 2 in 1018 cold-roll flat, one 24 in length. Allocation: the setup uprights (fixtures.upright-1x2), two 11 in, the one pair for MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19, 1/8 saw kerf. Not owned."
+note = "To order: OnlineMetals part 12728, 1 x 2 in 1018 cold finish rectangle bar, one 72 in length, $139.12 (read live 2026-12-07; lengths cut to +/-1/8 in, so the 48 in at $127.05 cannot be relied on for the 62.4 in needed). Allocation, 1/8 saw kerf each: the setup uprights (fixtures.upright-1x2), two 11 in, for MHA-FR-01 Setup 14; MHA-FR-02 Setups 17-20's outrigger bars (fixtures.frame-outrigger-bars), two 13.25 in; Setups 18 and 20's crossbar risers (fixtures.frame-crossbar-risers), two 3.00 in; Setup 14's rail upright (fixtures.frame-rail-upright), one 7.00 in; about 9.6 in left. Not owned."
 section_mm = [50.8, 25.4]
-length_mm = 609.6
+length_mm = 1828.8
 status = "to_order"
+cite = ["OnlineMetals part 12728, 1 x 2 in 1018 cold finish rectangle bar, read live 2026-12-07: 12 in $38.36, 24 in $74.67, 36 in $101.91, 48 in $127.05, 72 in $139.12, 96 in $223.50, 144 in $278.24; length tolerance +/-.125 in", "Owner (Pedro) 2026-12-07, relayed by Main: the post-weld table setups (then numbered 15-18) option C2 (two 1 x 2 x 13.25 in 1018 outrigger bars, 26.5 in added to the order) and the two 3.00 in risers for the crossbar's side clamp"]
 
 # The pen hanger's spoil plate (owner ruling 2026-12-07 on the overlooked-
 # support escalation, option B: a spoil plate at least 7 in long; the stock

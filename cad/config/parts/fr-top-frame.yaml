@@ -39,7 +39,14 @@ fr-top-frame:
   #       axes, and keep ⌖ .010 | D
   #   D3  web thickness ±.03 and web median ⌖ .06 | A | B; B is the 4X socket
   #       pattern
-  #   D5  cross-screw counterbore floor .62 from the socket axis
+  #   D5  (cross-screw counterbore floor .62 from the socket axis) is
+  #       superseded on this frame by owner ruling 2026-12-07 (Pedro, Q64 A):
+  #       "the counterbores, #4 clearances and #21 far-wall holes are cut in
+  #       each boss before welding; each counterbore floor stands .66 from
+  #       its own boss's axis, replacing D5's .62 from the socket axis; the
+  #       cross-screw axis is .90 ±.03 below the boss top; each side rail's
+  #       cope takes a #21 hole .50 deep on that axis and a pin through the
+  #       boss into it sets the boss at fit-up."  MHA-FR-01 keeps Q64 D.
   # Retired with the casting (#3891 Q18 A): B1, D1 and D4 (the draft and its
   # bands), B6 and D6's upper tier (the cast datum targets and the sockets'
   # ⌖ Ø.06 | E | F | G) and D2's F|G table origin.  The socket table stands
@@ -49,10 +56,11 @@ fr-top-frame:
   # the keeper 2-56 tap wall holds the .080 target (.0876) and RV-14 retires.
   # Main's delegated ruling 2026-11-11 (#2333): the 4X Ø1.77 boss callout
   # carries ⌖ Ø.06 | A | B, each barrel to the socket pattern; the wall,
-  # keeper-foot and head-recess stacks charge this frame, and with the barrel
-  # plumb the cross-screw head stays .011 under the counterbore mouth at
-  # every printed limit at once (the casting's #2516 residual is gone).
-  process: "welded 1018 fabrication: nine pieces cut from cold-finished bar, the east rail's set-screw tap and spot face cut before welding (#3891 Q47 A), welded per the sheet 7 symbols, roughed on every machined face leaving .02 and unclamped to let it move, then finished on the seats: the faced top and underside planes, the four boss tops, the faced top carried into the two west bosses under the MHA-CH-07 keeper feet (owner ruling 2026-11-11, #1038, option K5: the proud .18 removed inboard of a step .67 from each socket axis, its floor one plane with the faced top, root R.02 max), the edge breaks bordering those faced planes, tube sockets, cap recesses and their mouth chamfers, gooseneck bore and its mouth chamfer, cross-screw counterbores, clearance holes and far-wall taps, hanger holes, dowel reams and knockouts, and the keeper taps transferred at assembly"
+  # keeper-foot and far-wall stacks charge this frame between a counterbore
+  # floor (cut in its boss) and the socket (bored after welding), and the
+  # cross-screw head, cut against its own barrel, stays .0012 under the
+  # counterbore mouth at every printed limit at once.
+  process: "welded 1018 fabrication: nine pieces cut from cold-finished bar, the east rail's set-screw tap and spot face cut before welding (#3891 Q47 A), each corner boss's cross-screw counterbore, #4 clearance and #21 far-wall hole and each side rail's #21 cope hole cut before welding (owner ruling 2026-12-07, Q64 A), welded per the sheet 7 symbols, roughed on every machined face leaving .02 and unclamped to let it move, then finished on the seats: the faced top and underside planes, the four boss tops, the faced top carried into the two west bosses under the MHA-CH-07 keeper feet (owner ruling 2026-11-11, #1038, option K5: the proud .18 removed inboard of a step .67 from each socket axis, its floor one plane with the faced top, root R.02 max), the edge breaks bordering those faced planes, tube sockets, cap recesses and their mouth chamfers, gooseneck bore and its mouth chamfer, cross-screw far-wall taps, hanger holes, dowel reams and knockouts, and the keeper taps transferred at assembly"
   machinist_exceptions:
     - id: "RV-01"
       kind: "accept"

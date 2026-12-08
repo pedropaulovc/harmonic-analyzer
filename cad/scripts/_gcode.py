@@ -1132,6 +1132,25 @@ def check_air_feed(program: Program, z_top: float, max_mm: float = AIR_FEED_MAX_
     ]
 
 
+def check_column(program: Program, solids: list[dict], reach: float, floor: float) -> list[Finding]:
+    """Everything standing on the table (``solids``: the table itself, the
+    fixtures, clamps and part, each a ``y`` span or a ``centre``/``radius``
+    in program coordinates) stays ``floor`` short of the column at every Y
+    the program takes the spindle to. The column face (or what stands proud
+    of it) is ``reach`` behind the spindle's axis; all of them ride the
+    table, so at program Y a solid whose rear-most point is R comes within
+    Y + reach - R of it, and only the rear-most solid at the front-most Y
+    decides. A piece overhanging the table's back edge counts by what it
+    actually puts behind the spindle, not by the table's edge."""
+    front = min(p[1] for m in program.moves for p in (m.start, m.end, *m.extremes()))
+    rear, name = max((s["y"][1], s["name"]) if "y" in s else (s["centre"][1] + s["radius"], s["name"]) for s in solids)
+    gap = front + reach - rear
+    if gap >= floor:
+        return []
+    return [Finding(program.name, "column", f"at Y{front:.3f} {name} (back to Y{rear:.3f}) reaches within {gap:.3f} of the column "
+                    f"({reach:.3f} behind the spindle), under {floor:.3f}")]
+
+
 def check_no_return(program: Program, axis: str, span: float) -> list[Finding]:
     """No rapid travels farther than ``span`` along ``axis``. A one-way side cut
     returns to its start through the air after every pass; cutting two
@@ -2028,6 +2047,8 @@ def check_engagement(
     tops: Sequence[dict] = (),
     rate: float = _RATE_MM,
     plunge_feed: float | None = None,
+    opening_radial: float | None = None,
+    max_plunge: float | None = None,
 ) -> list[Finding]:
     """The passes a plan declares a radial width for meet no more stock than
     that: the program cuts the box ``stock`` (:func:`engagements`, with its
@@ -2042,6 +2063,14 @@ def check_engagement(
     start, is a ramp) that meets stock runs at most that feed: a
     plunge that enters stock some earlier cut was to clear first is met
     at the side-cutting feed otherwise;
+    with ``opening_radial``, a level's opening pass (the first feed move at
+    its Z to meet stock, both ends at that Z: a pocket's first slot, a
+    face's first row, whose overhang the holding bounds) may meet up to that
+    instead of ``max_radial``, every later pass at that Z at most
+    ``max_radial``: a row that meets more than the declared width after the
+    level is open met stock an earlier row left; with ``max_plunge``, no
+    selected plunge meets more than that depth of stock (0: every descent
+    into stock is a ramp or a helix, or enters from the air beside it);
     with ``cut`` (``"conventional"``/``"climb"``, declared as on
     :func:`check_side_passes`) every one that meets stock meets it the
     declared way: on the cutter's left for conventional under M3, on its
@@ -2060,15 +2089,27 @@ def check_engagement(
             and m.length >= min_length
         )
 
-    chosen = [e for e in engagements(program, stock, radius, cell, tops, rate) if selected(e.move)]
+    found = engagements(program, stock, radius, cell, tops, rate)
+    opening: set[int] = set()
+    if opening_radial is not None:
+        open_at: set[int] = set()
+        for e in found:
+            m = e.move
+            if e.axial > 0.0 and m.centre is None and _close(m.start[2], m.end[2]):
+                level = round(m.end[2] / _TOL_MM)
+                if level not in open_at:
+                    open_at.add(level)
+                    opening.add(e.index)
+    chosen = [e for e in found if selected(e.move)]
     if not chosen:
         return [Finding(program.name, "engagement", f"no feed move at Z {z} in {window} at least {min_length} long")]
     findings = []
     for e in chosen:
         m = e.move
         where = f"X{m.start[0]:.3f} Y{m.start[1]:.3f} -> X{m.end[0]:.3f} Y{m.end[1]:.3f} Z{m.end[2]:.3f}"
-        if max_radial is not None and e.radial > max_radial + cell:
-            findings.append(Finding(program.name, "engagement", f"{where} meets {e.radial:.3f} radial > {max_radial:.3f}"))
+        limit = opening_radial if e.index in opening else max_radial
+        if limit is not None and e.radial > limit + cell:
+            findings.append(Finding(program.name, "engagement", f"{where} meets {e.radial:.3f} radial > {limit:.3f}"))
         if max_axial is not None and e.axial > max_axial + cell:
             findings.append(Finding(program.name, "engagement", f"{where} meets {e.axial:.3f} deep > {max_axial:.3f}"))
         plunging = (
@@ -2078,6 +2119,11 @@ def check_engagement(
             findings.append(Finding(
                 program.name, "engagement",
                 f"{where}: plunges {e.axial:.3f} into stock at F{m.feed:.1f}, over the plunge feed {plunge_feed:.1f}",
+            ))
+        if max_plunge is not None and plunging and e.axial > max_plunge + cell:
+            findings.append(Finding(
+                program.name, "engagement",
+                f"{where}: plunges {e.axial:.3f} into stock, over {max_plunge:.3f} (ramp, helix or enter from the air)",
             ))
         if cut is None or not e.side:
             continue
@@ -2130,4 +2176,251 @@ def check_shank(
                 f"X{m.start[0]:.3f} Y{m.start[1]:.3f} -> X{m.end[0]:.3f} Y{m.end[1]:.3f} Z{m.end[2]:.3f}: "
                 f"the shank passes {e.shank_gap - slack:.4f} from stock above the flutes, under {min_clear:.4f}",
             ))
+    return findings
+
+
+# --- workholding -----------------------------------------------------------------
+#
+# A setup's workholding as solids in its program's frame: each a ``name``, a
+# ``z`` band (lo, hi; ``None`` for no bound) and one footprint: ``x`` and
+# ``y`` ranges (a box), a ``centre`` and ``radius`` (an upright cylinder), or
+# a convex polygon's ``points``. The tool is an upright stack over the
+# programmed point (an end mill's end, a drill's point): the cutter
+# (``radius``) up to ``reach`` above it, then the holder (``holder_radius``:
+# the collet, chuck or spindle nose round it) above that, and with a
+# ``collar`` (its radius and its underside's height over the programmed
+# point: the quill's collar round the spindle) that above its underside,
+# each with no top.
+
+# The fixture check samples each move at most this far apart along XY.
+_FIXTURE_STEP_MM = 0.5
+
+
+def _footprint_distance(solid: dict, x, y):
+    """XY distance from each (``x``, ``y``) (arrays) to ``solid``'s footprint, 0 inside."""
+    import numpy as np
+
+    if "centre" in solid:
+        return np.maximum(np.hypot(x - solid["centre"][0], y - solid["centre"][1]) - solid["radius"], 0.0)
+    if "points" in solid:
+        pts = solid["points"]
+        pairs = list(zip(pts, [*pts[1:], pts[0]]))
+        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in pairs)
+        inside = np.ones(np.shape(x), dtype=bool)
+        best = np.full(np.shape(x), math.inf)
+        for a, b in pairs:
+            ex, ey = b[0] - a[0], b[1] - a[1]
+            inside &= (ex * (y - a[1]) - ey * (x - a[0])) * area >= 0
+            t = np.clip(((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey), 0.0, 1.0)
+            best = np.minimum(best, np.hypot(x - a[0] - t * ex, y - a[1] - t * ey))
+        return np.where(inside, 0.0, best)
+    (x0, x1), (y0, y1) = solid["x"], solid["y"]
+    return np.hypot(np.maximum(np.maximum(x0 - x, 0.0), x - x1), np.maximum(np.maximum(y0 - y, 0.0), y - y1))
+
+
+def _section_samples(section: Program):
+    """Every move of ``section`` sampled along XY (:data:`_FIXTURE_STEP_MM`):
+    arrays of X, Y, the lowest and highest Z the tool's point passes between
+    a sample and the one before it, whether the move is a rapid, and its line."""
+    import numpy as np
+
+    xs, ys, lows, highs, rapid, lines = [], [], [], [], [], []
+    for m in section.moves:
+        previous = m.start
+        for point in _xy_points(m, _FIXTURE_STEP_MM):
+            xs.append(point[0])
+            ys.append(point[1])
+            lows.append(min(previous[2], point[2]))
+            highs.append(max(previous[2], point[2]))
+            rapid.append(m.motion is Motion.RAPID)
+            lines.append(m.line)
+            previous = point
+    return (np.array(xs), np.array(ys), np.array(lows), np.array(highs), np.array(rapid, dtype=bool), np.array(lines))
+
+
+def vise_solids(
+    jaw_width: float,
+    jaw_height: float,
+    across: float,
+    parallel_height: float,
+    parallel_length: float,
+    parallel_thickness: float,
+    x_centre: float = 0.0,
+    jaw_depth: float = 50.8,
+) -> list[dict]:
+    """A vise's jaws, bed and parallels as workholding solids in the frame
+    most vise setups use: X along the jaws (the jaws centred on
+    ``x_centre``), Y0 the fixed jaw's face with +Y into it, the moving jaw's
+    face ``across`` below, Z0 the parallels' top (the bed ``parallel_height``
+    under it, the jaws' tops ``jaw_height`` over the bed). The pair of
+    parallels stands against the jaws, centred on the jaws."""
+    half, pl = jaw_width / 2, parallel_length / 2
+    bed, jaw_top = -parallel_height, jaw_height - parallel_height
+    xs = (x_centre - half, x_centre + half)
+    return [
+        {"name": "the fixed jaw", "x": xs, "y": (0.0, jaw_depth), "z": (bed, jaw_top)},
+        {"name": "the moving jaw", "x": xs, "y": (-across - jaw_depth, -across), "z": (bed, jaw_top)},
+        {"name": "the vise bed", "x": xs, "y": (-across, 0.0), "z": (None, bed)},
+        {"name": "the fixed-jaw parallel", "x": (x_centre - pl, x_centre + pl), "y": (-parallel_thickness, 0.0),
+         "z": (bed, 0.0)},
+        {"name": "the moving-jaw parallel", "x": (x_centre - pl, x_centre + pl),
+         "y": (-across, -across + parallel_thickness), "z": (bed, 0.0)},
+    ]
+
+
+def check_fixtures(
+    program: Program,
+    tools: Sequence[dict],
+    solids: Sequence[dict] = (),
+    clearance: float = 0.0,
+    vise: dict | None = None,
+) -> list[Finding]:
+    """No move of the file, rapid or feed, brings its tool into the setup's
+    workholding: each tool section ``k`` (:meth:`Program.tool_sections`) runs
+    ``tools[k]`` ({``radius``, ``reach``, ``holder_radius``, and optionally
+    ``collar``}: the stack
+    above) past every one of ``solids`` (the module's workholding solids;
+    with ``vise``, :func:`vise_solids` of it too). Any part of the tool
+    overlapping a solid is a ``fixture`` finding (the solid, the lowest part
+    of the tool in it, rapid or cut, and where): a row run past the part onto
+    a clamp, a rapid under a clamp's top across it, a through cut into a
+    block. A part passing a solid it does not overlap with less than
+    ``clearance`` between them, over it or beside it, is a
+    ``fixture_clearance`` finding."""
+    import numpy as np
+
+    sections = program.tool_sections()
+    if len(sections) != len(tools):
+        return [Finding(program.name, "fixture", f"{len(sections)} tool sections, {len(tools)} tools declared")]
+    solids = [*solids, *(vise_solids(**vise) if vise else ())]
+    hits: dict[tuple[str, str], list[str]] = {}
+    thin: dict[tuple[str, str], tuple[int, float, int]] = {}
+    for section, tool in zip(sections, tools):
+        x, y, low, high, rapid, lines = _section_samples(section)
+        if not len(x):
+            continue
+        r, reach, holder = tool["radius"], tool["reach"], tool["holder_radius"]
+        for solid in solids:
+            lo, hi = solid["z"]
+            lo = -math.inf if lo is None else lo
+            hi = math.inf if hi is None else hi
+            d = _footprint_distance(solid, x, y)
+            # Each part's air to the solid: across (XY) and along Z.
+            parts = [
+                ("cutter", d - r, np.maximum(low - hi, lo - high - reach)),
+                ("holder", d - holder, low + reach - hi),
+            ]
+            if "collar" in tool:
+                collar_radius, collar_over = tool["collar"]
+                parts.append(("collar", d - collar_radius, low + collar_over - hi))
+            # A point in the solid is reported once, by the lowest part in it.
+            reported = np.zeros(np.shape(x), dtype=bool)
+            for part, across, along in parts:
+                overlap = (across < -_TOL_MM) & (along < -_TOL_MM)
+                hit = overlap & ~reported
+                reported |= overlap
+                for kind, which in (("rapid", hit & rapid), ("cut", hit & ~rapid)):
+                    for k in np.nonzero(which)[0]:
+                        hits.setdefault((solid["name"], f"{kind}: {part}"), []).append(
+                            f"line {lines[k]} X{x[k]:.3f} Y{y[k]:.3f} Z{low[k]:.3f}"
+                        )
+                if clearance <= 0.0:
+                    continue
+                gap = np.hypot(np.maximum(across, 0.0), np.maximum(along, 0.0))
+                short = ~overlap & (gap < clearance - _TOL_MM)
+                if short.any():
+                    k = int(np.argmin(np.where(short, gap, math.inf)))
+                    key = (solid["name"], part)
+                    count, least, line = thin.get(key, (0, math.inf, 0))
+                    if gap[k] < least:
+                        least, line = float(gap[k]), int(lines[k])
+                    thin[key] = (count + int(short.sum()), least, line)
+    findings: list[Finding] = []
+    for (name, what), items in hits.items():
+        _report(findings, program.name, f"{what} into {name}", items, "fixture")
+    for (name, part), (count, least, line) in thin.items():
+        detail = (
+            f"{count} {part} points within the {clearance:.3f} mm floor of {name}: "
+            f"least {least:.3f} mm ({least / MM_PER_INCH:.3f} in) at line {line}"
+        )
+        findings.append(Finding(program.name, "fixture_clearance", detail))
+    return findings
+
+
+# The support check's height-field cell (mm).
+SUPPORT_CELL_MM = 0.25
+# A support's seat agrees with its plane to this.
+_SEAT_TOL_MM = 0.01
+
+
+def check_supports(
+    program: Program, tools: Sequence[dict], supports: Sequence[dict], cell: float = SUPPORT_CELL_MM
+) -> list[Finding]:
+    """What this file leaves where a later run's supports stand: the part
+    still seats on them at the height that run assumes. Each tool section
+    ``k`` cuts with ``tools[k]`` ({``radius``, ``shape``: ``"flat"`` or
+    ``"ball"``}). Each of ``supports`` is a support's top mapped into this
+    file's frame: ``x`` and ``y`` ranges (where it meets the part's face),
+    the face's height ``top`` before this file, the ``plane`` the later run
+    takes it at, the coordinate it runs ``along`` (0 X, 1 Y) and its
+    ``min_contact_mm``. The part bears on the highest metal the file leaves
+    over the support (its seat): a seat off the plane is a ``support``
+    finding (the later run's zero is off by that much), and so is a seat
+    that bears for less than ``min_contact_mm`` along either half of the
+    support (it rocks)."""
+    import numpy as np
+
+    sections = program.tool_sections()
+    if len(sections) != len(tools):
+        return [Finding(program.name, "support", f"{len(sections)} tool sections, {len(tools)} tools declared")]
+    findings: list[Finding] = []
+    for support in supports:
+        (x0, x1), (y0, y1) = support["x"], support["y"]
+        nx, ny = max(1, round((x1 - x0) / cell)), max(1, round((y1 - y0) / cell))
+        xs = x0 + (np.arange(nx) + 0.5) * (x1 - x0) / nx
+        ys = y0 + (np.arange(ny) + 0.5) * (y1 - y0) / ny
+        height = np.full((nx, ny), float(support["top"]))
+        for section, tool in zip(sections, tools):
+            r, ball = tool["radius"], tool["shape"] == "ball"
+            for m in section.cutting:
+                arc = m.centre is not None and m.plane == 17
+                points = [m.start, *(_xy_points(m, _PIECE_MM) if arc else _pieces(m))]
+                for a, b in zip(points, points[1:]):
+                    z = min(a[2], b[2])
+                    if z >= support["top"] - _TOL_MM:
+                        continue
+                    i = np.nonzero((xs >= min(a[0], b[0]) - r) & (xs <= max(a[0], b[0]) + r))[0]
+                    j = np.nonzero((ys >= min(a[1], b[1]) - r) & (ys <= max(a[1], b[1]) + r))[0]
+                    if not len(i) or not len(j):
+                        continue
+                    gx, gy = np.meshgrid(xs[i], ys[j], indexing="ij")
+                    dx, dy = b[0] - a[0], b[1] - a[1]
+                    span = dx * dx + dy * dy
+                    t = np.clip(((gx - a[0]) * dx + (gy - a[1]) * dy) / span, 0.0, 1.0) if span > 0 else 0.0
+                    d2 = (gx - a[0] - t * dx) ** 2 + (gy - a[1] - t * dy) ** 2
+                    inside = d2 < r * r
+                    bottom = z + r - np.sqrt(np.clip(r * r - d2, 0.0, None)) if ball else np.full(d2.shape, z)
+                    window = height[i[0]:i[-1] + 1, j[0]:j[-1] + 1]
+                    np.minimum(window, np.where(inside, bottom, math.inf), out=window)
+        name = support["name"]
+        seat = float(height.max())
+        if abs(seat - support["plane"]) > _SEAT_TOL_MM:
+            way = "drops" if seat < support["plane"] else "stands"
+            findings.append(Finding(
+                program.name, "support",
+                f"{name}: the part seats at Z{seat:.3f}, not the Z{support['plane']:.3f} the later run takes: it {way} "
+                f"{abs(seat - support['plane']):.3f} mm ({abs(seat - support['plane']) / MM_PER_INCH:.3f} in)",
+            ))
+        along = support["along"]
+        coords, step = (xs, (x1 - x0) / nx) if along == 0 else (ys, (y1 - y0) / ny)
+        bearing = (height >= seat - _SEAT_TOL_MM).any(axis=1 - along)
+        middle = (coords[0] + coords[-1]) / 2
+        for half, mask in (("low", coords < middle), ("high", coords >= middle)):
+            length = float(bearing[mask].sum() * step)
+            if length < support["min_contact_mm"] - step:
+                findings.append(Finding(
+                    program.name, "support",
+                    f"{name}: the part bears on {length:.2f} mm of the support's {half} half, under "
+                    f"{support['min_contact_mm']:.2f} mm",
+                ))
     return findings

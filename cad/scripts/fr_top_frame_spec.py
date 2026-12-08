@@ -22,14 +22,16 @@ Owner ruling 2026-12-02 (Pedro, #3891, Q18 option A): the frame is a welded
 from round bar, the front, rear and west rails milled to their T from flat
 bar, the crossbar with its four gussets from one flat, and the east rail
 with its hub and set-screw boss from square bar.  Each piece is milled
-before welding, the frame is welded, roughed on every machined face,
-unclamped and rested overnight (Q54, final: no stress relief) and then
+before welding (each corner boss's cross-screw counterbore, #4 clearance and
+#21 far-wall hole and each side rail's #21 cope hole among them: owner
+ruling 2026-12-07, Q64 A), the frame is welded, roughed on every machined
+face, unclamped and rested overnight (Q54, final: no stress relief) and then
 finished on its seats: the faced top and underside planes;
 the four corner-boss tops; the two west bosses' keeper reliefs (owner
 ruling 2026-11-11, #1038, K5: ``KEEPER_BOSS_RELIEF_FROM_SOCKET``); the edge
 breaks bordering those faced planes; the tube sockets, cap recesses and
 their mouth chamfers; the gooseneck bore and its mouth chamfer; the
-cross-screw counterbores, clearance holes and far-wall taps; the hanger
+cross-screw far-wall taps; the hanger
 holes, dowel reams and knockouts; and the keeper taps transferred at
 assembly.  The walls milled before welding carry no draft.  The registry
 row (``cad/config/parts/fr-top-frame.yaml``) carries the material and
@@ -45,8 +47,12 @@ The earlier casting rulings that still describe the welded frame:
 * B5: datum D is the crossbar's median plane, its width ±.03.
 * D3: each rail web's median plane holds ``RAIL_WEB_POSITION_ZONE`` to its
   socket axes (datum B, the four-socket pattern).
-* D5: the cross-screw counterbore floors stand .62 from the socket axis
-  (``fr_frame_attachment_spec.TOP_SCREW_SEAT_Z``).
+* D5 (the cross-screw counterbore floors .62 from the socket axis) is
+  superseded for this frame by owner ruling 2026-12-07 (Pedro, Q64 A): each
+  floor stands .66 from its own boss's axis
+  (``fr_frame_attachment_spec.TOP_SCREW_SEAT_Z``), the cross-screw axis .90
+  ±.03 below the boss top, and each side rail's cope takes a #21 hole .50
+  deep on that axis (``SIDE_RAIL_COPE_HOLE_DEPTH``).
 
 Main's delegated ruling 2026-11-11 (#2333): each corner boss's Ø1.77 barrel
 on the faced top holds ``BOSS_POSITION_ZONE`` to the socket pattern
@@ -701,7 +707,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BossUpProfile": {"C0Dia"},
     "BossesLower": {"BossBelowTop"},
     "BoreProfile": {"B0X", "B0Z", "B0Dia"},
-    "CounterboreRearProfile": {"CB1Dia"},
+    # CB1FromTop: the cross-screw axis below the boss top, on the profile's
+    # construction carrier (owner ruling 2026-12-07, Q64 A: .90 ±.03).
+    "CounterboreRearProfile": {"CB1Dia", "CB1FromTop"},
     "HubGussetPlateProfile": {"GussetT"},
     "HubGussetProfile": {"GussetSpan"},
     "HubBossProfile": {"HubDia"},
@@ -731,7 +739,10 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 
 # Owner ruling B2 (#2333): the model dimensions with an end the welding can
 # move.  The build authors ``AS_WELDED_BAND`` on each
-# (``_drawing_tolerances``), printed at the dimension's own places.
+# (``_drawing_tolerances``), printed at the dimension's own places.  The
+# cross-screw axis is one (owner ruling 2026-12-07, Q64 A, "the cross-screw
+# axis is .90 ±.03 below the boss top"): it is cut in the loose boss and the
+# boss top is faced after welding, so the fit-up height sits between them.
 AS_WELDED_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "OuterProfile": ("SideFlangeWidth", "FrFlangeWidth"),
     "WebProfile": ("SideWebT", "FrWebT"),
@@ -741,6 +752,7 @@ AS_WELDED_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "BarPockets": ("PocketDepth",),
     "BossUpProfile": ("C0Dia",),
     "BossesLower": ("BossBelowTop",),
+    "CounterboreRearProfile": ("CB1FromTop",),
     "HubGussetPlateProfile": ("GussetT",),
     "HubGussetProfile": ("GussetSpan",),
     "HubBossProfile": ("HubDia",),
@@ -793,7 +805,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BossUpProfile": {"C0Dia": 2},
     "BossesLower": {"BossBelowTop": 2},
     "BoreProfile": {"B0Dia": 3},
-    "CounterboreRearProfile": {"CB1Dia": 2},
+    "CounterboreRearProfile": {"CB1Dia": 2, "CB1FromTop": 2},
     "BarProfile": {
         "BarWidth": HANGER_CROSSBAR_WIDTH_PLACES,
         "GussetRunE": 2,
@@ -873,18 +885,20 @@ DRAWING_REFERENCE_PRECISION: dict[str, int] = {
     "front keeper z from upper sockets": 3,
     "rear keeper z from upper sockets": 3,
     # Sheet 4, CROSS-TAPS: boss stack, cap-mouth chamfer, opposed counterbore
-    # floors and the tap axis below the boss top, all on the .XX grid (the
-    # cap ligament and keeper cross-tap wall read their ±.01).
+    # floors and the floor from its boss axis, all on the .XX grid (the cap
+    # ligament and keeper cross-tap wall read their ±.01).  The tap axis below
+    # the boss top is the model's CB1FromTop, banded as welded.
     "socket boss overall height": 2,
     "boss top above rail top": 2,
     "top bore mouth chamfer": 2,
     "opposed counterbore floor separation": 2,
-    "cross screw axis from boss top": 2,
-    # .XX, the floor at .62 (owner ruling D5, #2333;
-    # fr_frame_attachment_spec.TOP_SCREW_SEAT_Z):
-    # over the .080 target to the cap recess at every printed corner
-    # (build_fr_top_frame.COUNTERBORE_PRINTED_CAP_LIGAMENT).
-    "counterbore floor from socket axis": 2,
+    # .XX, the floor .66 from its own boss's axis (owner ruling 2026-12-07,
+    # Q64 A, superseding D5's .62 from the socket axis;
+    # fr_frame_attachment_spec.TOP_SCREW_SEAT_Z): over the .080 target to
+    # the socket and the cap recess at every printed corner with the boss
+    # its ⌖Ø.06 off its socket (build_fr_top_frame.COUNTERBORE_PRINTED_NEAR_WALL
+    # and COUNTERBORE_PRINTED_CAP_LIGAMENT).
+    "counterbore floor from boss axis": 2,
     # The two west bosses' keeper relief step (owner ruling 2026-11-11,
     # #1038, K5), from its socket axis: the .XX the keeper foot margin is
     # proved at (build_fr_top_frame.KEEPER_FOOT_PRINTED_BOSS_MARGINS).
@@ -988,7 +1002,9 @@ if HANGER_KNOCKOUT_PUNCH_LAND_MIN <= 0.0:
 # milled T-roots carry their dimensioned R.12, and every other machined
 # corner takes the title block's INSIDE CORNERS R.040 MAX or its own limit
 # (the cap recesses' floors, build_fr_top_frame.CAP_RECESS_FLOOR_CORNER_R_MAX;
-# the cross-screw counterbores' floors, COUNTERBORE_FLOOR_CORNER_*).
+# the cross-screw counterbores' floors, COUNTERBORE_FLOOR_CORNER_*; the bar
+# pieces' cutter corners, R.25 MAX and R.19 MAX by kind, fr_top_frame_corners,
+# delegated ruling (Main) 2026-12-05, #3891 Q68 a; precedent Q19b; #2144).
 # #290: the 1/16 in break is non-functional
 # stock relief, so it prints .06 at .XX with the model on it (Main's
 # fleet-wide ruling; it supersedes B6's .063): every clearance that charges
@@ -1071,17 +1087,33 @@ DRAWING_NOTES_C = (
     "HUB GUSSETS EXCLUDED."
 )
 # Far-wall engagement (rule 18, print worst): every counterbore floor is
-# located from its own socket axis ("4X COUNTERBORE FLOOR FROM SOCKET AXIS",
-# .XX), so the seat-to-axis stack is that one band at its most outboard; the
-# shared joint adds the match-bored socket ceiling and the far mouth's edge
-# break.  Pure data here, so the MHA-FR-00 sheet's cross-screw thread check
-# reads it without reaching build_fr_top_frame (whose COUNTERBORE_MAX_FLOOR_
-# OFFSET is this same printed limit, asserted there).
+# located from its own boss's axis (owner ruling 2026-12-07, Q64 A: .66 at
+# .XX, cut before welding), and the boss stands up to half its ⌖Ø.06 off the
+# socket bored after welding, so the seat-to-socket-axis stack is that band
+# at its most outboard plus the half zone; the shared joint adds the
+# match-bored socket ceiling and the far mouth's edge break.  Pure data here,
+# so the MHA-FR-00 sheet's cross-screw thread check reads it without
+# reaching build_fr_top_frame (whose COUNTERBORE_MAX_FLOOR_FROM_SOCKET is
+# this same limit, asserted there).
 TOP_CROSS_SCREW_FAR_WALL_START_MAX = far_wall_start_max_mm(
     printed_limit(
         TOP_SCREW_SEAT_Z - abs(FRONT_COLUMN_Z),
-        DRAWING_REFERENCE_PRECISION["counterbore floor from socket axis"],
+        DRAWING_REFERENCE_PRECISION["counterbore floor from boss axis"],
         1.0,
-    ),
+    )
+    + BOSS_POSITION_ZONE / 2.0,
     unit=UNIT,
-)  # 30.018
+)  # 31.034
+# Owner ruling 2026-12-07 (Q64 A): "each side rail's cope takes a #21 hole
+# .50 deep on that axis", from the cope where it meets the barrel on the
+# cross-screw axis, so the tap drill from the counterbore floor runs through
+# the boss's far wall and on into it.  The model's drill depth is that
+# two-piece hole at nominal: the floor's .66 to the boss axis, the Ø1.77
+# barrel's radius past it, then the rail's .50 (2.045).  Its print-worst
+# length moves with the barrel and the floor, so the sheet prints the .50
+# and not this sum.
+SIDE_RAIL_COPE_HOLE_DEPTH = 12.7  # .50
+SIDE_RAIL_COPE_HOLE_PLACES = 2
+CROSS_TAP_DRILL_DEPTH = (
+    TOP_SCREW_SEAT_Z - abs(FRONT_COLUMN_Z) + BOSS_DIA / 2.0 + SIDE_RAIL_COPE_HOLE_DEPTH
+)  # 51.943

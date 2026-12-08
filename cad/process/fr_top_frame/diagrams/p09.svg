@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. On the 5/8 parallels (15.875): both outer sides faced to 34.29 and rebated .375 (9.525) to the flanges; the inner rebates below; a small screw jack (25.4 high, the 5/8 and the .375 rebate) on the vise bed under each web's free edge at X+1.0; EAST's hub barrel against WEST (middle only). -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="20">Setup 10, file 09: WEST and EAST on their inner sides, on the 5/8 parallels (end view, to scale, 3.2 px/mm)</text>
+  <rect class="clamp" x="393.9" y="156.2" width="70.4" height="143.8"/>
+  <rect class="clamp" x="49.6" y="156.2" width="70.4" height="143.8"/>
+  <rect class="fixture-table" x="17.6" y="300.0" width="478.7" height="38.4"/>
+  <rect class="fixture-support" x="126.4" y="249.2" width="10.2" height="50.8"/>
+  <rect class="fixture-support" x="377.4" y="249.2" width="10.2" height="50.8"/>
+  <rect class="fixture-support" x="181.0" y="218.7" width="38.0" height="81.3"/>
+  <rect class="fixture-support" x="291.0" y="218.7" width="38.0" height="81.3"/>
+  <rect class="part-kept" x="363.0" y="139.5" width="30.9" height="109.7"/>
+  <rect class="part-kept" x="266.9" y="170.0" width="96.1" height="48.8"/>
+  <rect class="part-removed" x="266.9" y="139.5" width="96.1" height="30.5"/>
+  <rect class="part-kept" x="120.0" y="139.5" width="30.9" height="109.7"/>
+  <rect class="part-kept" x="150.9" y="170.0" width="96.1" height="48.8"/>
+  <rect class="part-removed" x="150.9" y="139.5" width="96.1" height="30.5"/>
+  <rect class="part-removed" x="266.9" y="127.3" width="127.0" height="12.2"/>
+  <rect class="part-removed" x="120.0" y="101.9" width="127.0" height="37.6"/>
+  <rect class="hidden" x="247.0" y="146.4" width="19.9" height="95.9" fill="none"/>
+  <line class="leader" x1="200.0" y1="375.0" x2="257.0" y2="210.0"/>
+  <circle class="leader-dot" cx="257.0" cy="210.0" r="2.0"/>
+  <text class="label" x="200.0" y="387.0">EAST's hub, against WEST (middle only)</text>
+  <line class="leader" x1="470.0" y1="346.0" x2="378.5" y2="240.0"/>
+  <circle class="leader-dot" cx="378.5" cy="240.0" r="2.0"/>
+  <text class="label" x="470.0" y="358.0">inner rebates down: the flanges on the parallels</text>
+  <line class="leader" x1="195.0" y1="415.0" x2="200.0" y2="290.0"/>
+  <circle class="leader-dot" cx="200.0" cy="290.0" r="2.0"/>
+  <text class="label" x="20.0" y="427.0">a screw jack under each web's free edge, X+1.0</text>
+  <path class="cutter" d="M309.6 46.0L309.6 165.1A20.3 4.9 0 0 0 350.2 165.1L350.2 46.0Z"/>
+  <text class="label" x="329.9" y="142.8" text-anchor="middle" font-size="16">⊗</text>
+  <text class="label" x="40.0" y="90.0">rows along X: ⊗ into the page</text>
+  <line class="leader" x1="470.0" y1="60.0" x2="329.9" y2="99.4"/>
+  <circle class="leader-dot" cx="329.9" cy="99.4" r="2.0"/>
+  <text class="label" x="470.0" y="56.0">1/2 in end mill on the outer rebate</text>
+  <line class="leader" x1="40.0" y1="360.0" x2="131.5" y2="275.0"/>
+  <circle class="leader-dot" cx="131.5" cy="275.0" r="2.0"/>
+  <text class="label" x="40.0" y="372.0">5/8 parallels; Z0 their top</text>
+  <line class="leader" x1="40.0" y1="120.0" x2="135.4" y2="211.4"/>
+  <circle class="leader-dot" cx="135.4" cy="211.4" r="2.0"/>
+  <text class="label" x="40.0" y="116.0">EAST</text>
+  <line class="leader" x1="560.0" y1="120.0" x2="345.9" y2="205.0"/>
+  <circle class="leader-dot" cx="345.9" cy="205.0" r="2.0"/>
+  <text class="label" x="560.0" y="116.0">WEST, on the fixed jaw</text>
+  <line class="leader" x1="560.0" y1="200.0" x2="429.1" y2="204.0"/>
+  <circle class="leader-dot" cx="429.1" cy="204.0" r="2.0"/>
+  <text class="label" x="560.0" y="196.0">fixed jaw, Y0</text>
+</svg>

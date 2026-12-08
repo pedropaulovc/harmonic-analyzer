@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. EAST on its inner side on the 5/8 parallel (15.875), cut across at the set boss: its top at the moving jaw, the boss face 41.275 up, the hub barrel (dia 29.972) on the gooseneck's axis 17.145 up; no bore yet: the #7 (5.105) from the spot face's floor (38.227 up) down to where the gooseneck's axis will be (dashed, drilled after welding). -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="20">Setup 10, file 09: the #7 drill to the gooseneck's axis (section across EAST at X-.1216, to scale, 3 px/mm)</text>
+  <rect class="fixture-table" x="120.0" y="316.8" width="360.0" height="20.0"/>
+  <rect class="clamp" x="205.6" y="182.0" width="35.0" height="134.8"/>
+  <rect class="fixture-support" x="240.6" y="269.2" width="9.5" height="47.6"/>
+  <polygon class="part-kept" points="240.6,269.2 240.6,145.4 285.1,145.4 285.1,154.5 314.9,154.5 314.9,145.4 359.6,145.4 359.6,172.8 378.3,172.8 378.3,262.7 359.6,262.7 359.6,269.2"/>
+  <rect class="hidden" x="240.6" y="198.1" width="137.7" height="39.3" fill="none"/>
+  <polygon class="cutter" points="300.0,222.1 292.3,217.5 292.3,87.1 307.7,87.1 307.7,217.5"/>
+  <line class="arrow" x1="330.0" y1="34.5" x2="330.0" y2="109.5"/>
+  <line class="leader" x1="430.0" y1="70.0" x2="300.0" y2="139.5"/>
+  <circle class="leader-dot" cx="300.0" cy="139.5" r="2.0"/>
+  <text class="label" x="430.0" y="66.0">#7 drill, pecked .15, to the bore's axis</text>
+  <line class="leader" x1="430.0" y1="350.0" x2="370.3" y2="229.7"/>
+  <circle class="leader-dot" cx="370.3" cy="229.7" r="2.0"/>
+  <text class="label" x="430.0" y="376.0">gooseneck, drilled in Setup 19 (dashed)</text>
+  <line class="leader" x1="250.0" y1="380.0" x2="245.4" y2="300.0"/>
+  <circle class="leader-dot" cx="245.4" cy="300.0" r="2.0"/>
+  <text class="label" x="240.0" y="392.0">the 5/8 parallel under EAST's top edge, at the moving jaw</text>
+</svg>

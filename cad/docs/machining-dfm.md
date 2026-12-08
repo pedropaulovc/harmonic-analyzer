@@ -725,19 +725,21 @@ hole callout's mate line states **`FAR WALL ONLY`**. Because the clearance
 consumes the tap's entry rim, the tap callout
 attaches to the far mouth, where the tap drill breaks into the socket, seen
 through the clearance. The requirement travels with the feature, not a
-detached A-A note; the Hole Wizard still owns the thread and tap-drill
-depths, from the counterbore floor. Each floor is located from its own
-socket axis, **.62** out (owner ruling D5, 2026-11-10, #2333). The welded
-boss barrel is plumb, so the fillister head sits **.041** under the mouth's
-lowest point at the printed limits with the barrel on its socket's axis
-(`COUNTERBORE_PRINTED_HEAD_RECESS`), and still **.011** under it with the
-barrel also standing its ⌖ Ø.06 | A | B off the socket
-(`COUNTERBORE_PRINTED_HEAD_STANDOUT_MAX`); the residual of
-[#2516](https://github.com/pedropaulovc/harmonic-analyzer/issues/2516) went
-with the drafted barrel.
-With the floor at .62 the print-worst far-wall
-engagement is **13.11 mm (2.72D)** at the 0.7P tip (**12.48 mm, 2.59D**, at
-1.5P), against the 1.5D = 7.24 mm floor;
+detached A-A note; the Hole Wizard still owns the thread depth, from the
+counterbore floor. Owner ruling 2026-12-07 (Q64 A) cuts each counterbore,
+#4 clearance and #21 far-wall hole in its loose boss before welding: each
+floor is located **.66** from its own boss's axis (replacing D5's .62 from
+the socket axis), the cross-screw axis prints **.90 ±.03** below the boss
+top (the model's `CB1FromTop`, as welded), and each side rail's cope takes
+a #21 hole **.50** deep on that axis, so the tap callout prints
+`⌀.159 THRU BOSS, ↧.50 INTO SIDE RAIL` instead of a drill depth the
+two-piece hole cannot hold. The plumb barrel the counterbore is cut in
+leaves the fillister head **.0012** under the mouth's lowest point at the
+printed limits (`COUNTERBORE_PRINTED_HEAD_RECESS`). The walls to the socket
+bored after welding charge the boss's ⌖ Ø.06 | A | B: near wall **.1155**,
+cap ligament **.085**, clearance-to-cap ligament **.113**. The print-worst
+far-wall engagement is **11.34 mm (2.35D)** at the 0.7P tip (**10.70 mm,
+2.22D**, at 1.5P), against the 1.5D = 7.24 mm floor;
 `build_fr_top_frame.TOP_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT` proves it.
 
 The A-A cap-recess-depth callout retains its full **MHA-FR-VN-54** skirt

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. Pieces: R1, R2 374.65 x 38.1; WEST 199.39 x 38.1; EAST 199.39 x 50.8; CB 209.55 x 63.5; B1-B4 50.8 long, dia 44.45. The 14 in blade on the R1 cut. -->
+  <rect class="paper" x="0" y="0" width="900" height="380"/>
+  <text class="title" x="20" y="20">Setup 1: the nine pieces as sawn and marked (to scale, 1.2 px/mm)</text>
+  <rect class="part-kept" x="40.0" y="70.0" width="449.6" height="45.7"/>
+  <text class="label" x="47.2" y="97.7">R1 FRONT</text>
+  <rect class="part-kept" x="40.0" y="130.1" width="449.6" height="45.7"/>
+  <text class="label" x="47.2" y="157.8">R2 REAR</text>
+  <rect class="part-kept" x="40.0" y="190.2" width="239.3" height="45.7"/>
+  <text class="label" x="47.2" y="217.9">WEST</text>
+  <rect class="part-kept" x="297.3" y="190.2" width="239.3" height="61.0"/>
+  <text class="label" x="304.5" y="225.5">EAST</text>
+  <rect class="part-kept" x="554.5" y="190.2" width="251.5" height="76.2"/>
+  <text class="label" x="561.7" y="233.1">CB</text>
+  <rect class="part-kept" x="40.0" y="284.4" width="61.0" height="53.3"/>
+  <text class="label" x="54.4" y="315.6">B1</text>
+  <rect class="part-kept" x="118.0" y="284.4" width="61.0" height="53.3"/>
+  <text class="label" x="132.4" y="315.6">B2</text>
+  <rect class="part-kept" x="196.0" y="284.4" width="61.0" height="53.3"/>
+  <text class="label" x="210.4" y="315.6">B3</text>
+  <rect class="part-kept" x="274.0" y="284.4" width="61.0" height="53.3"/>
+  <text class="label" x="288.4" y="315.6">B4</text>
+  <rect class="part-rest" x="491.5" y="70.0" width="166.1" height="45.7"/>
+  <rect class="clamp" x="501.6" y="59.2" width="148.8" height="10.8"/>
+  <rect class="clamp" x="501.6" y="115.7" width="148.8" height="10.8"/>
+  <line class="leader" x1="640.0" y1="140.0" x2="573.6" y2="122.9"/>
+  <circle class="leader-dot" cx="573.6" cy="122.9" r="2.0"/>
+  <text class="label" x="640.0" y="152.0">saw vise jaws, on the bar's long end</text>
+  <rect class="cutter" x="489.6" y="40.0" width="1.9" height="105.7"/>
+  <line class="arrow" x1="465.6" y1="34.0" x2="465.6" y2="64.0"/>
+  <line class="leader" x1="700.0" y1="50.0" x2="490.5" y2="58.0"/>
+  <circle class="leader-dot" cx="490.5" cy="58.0" r="2.0"/>
+  <text class="label" x="700.0" y="46.0">14 in blade, down through the bar</text>
+  <text class="label" x="560.0" y="350.0">Rest of each bar grey; each piece's mark on an end.</text>
+</svg>

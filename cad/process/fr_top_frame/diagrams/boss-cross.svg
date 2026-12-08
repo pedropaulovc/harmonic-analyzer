@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. Boss dia 44.450, 49.022 long, its 33/64 pre-bore 13.097; on the 3/4 in thin parallels (19.05 x 3.175), one against each jaw, the boss on their inner edges, its axis 30.498 over the vise bed, its crest 7.78 over the jaws. Counterbore 8.89, its floor 16.764 above the axis. The 5/16 end mill (7.9375) in the 3/8 R8 collet (drawn schematic), 31.75 out, at the counterbore's floor 16.764 above the axis, against its 8.89 wall (file 13). The hole 24.384 from the boss's left end (its top). -->
+  <rect class="paper" x="0" y="0" width="1000" height="520"/>
+  <text class="title" x="20" y="20">Setup 13, file 13: a boss on the 3/4 in parallels, the 5/16 end mill at the counterbore (left: section; right: from above; 4 px/mm)</text>
+  <rect class="fixture-table" x="40.0" y="422.0" width="320.0" height="32.0"/>
+  <rect class="clamp" x="288.9" y="242.2" width="64.0" height="179.8"/>
+  <rect class="clamp" x="47.1" y="242.2" width="64.0" height="179.8"/>
+  <rect class="fixture-support" x="276.2" y="345.8" width="12.7" height="76.2"/>
+  <rect class="fixture-support" x="111.1" y="345.8" width="12.7" height="76.2"/>
+  <circle class="part-kept" cx="200.0" cy="300.0" r="88.9"/>
+  <circle class="holes" cx="200.0" cy="300.0" r="26.2" fill="#fff"/>
+  <polygon class="holes" points="182.2,209.1 182.2,232.9 217.8,232.9 217.8,209.1" fill="#fff"/>
+  <polygon class="cutter" points="186.0,105.9 186.0,229.1 188.7,230.3 191.3,231.3 194.0,232.0 196.6,232.5 199.3,232.8 201.9,232.9 204.6,232.8 207.2,232.5 209.8,232.0 212.5,231.3 215.1,230.3 217.8,229.1 217.8,105.9"/>
+  <polygon class="cutter" points="165.9,105.9 237.9,105.9 245.9,57.9 157.9,57.9"/>
+  <line class="arrow" x1="137.9" y1="113.9" x2="137.9" y2="161.9"/>
+  <line class="leader" x1="372.0" y1="62.0" x2="241.9" y2="81.9"/>
+  <circle class="leader-dot" cx="241.9" cy="81.9" r="2.0"/>
+  <text class="label" x="372.0" y="58.0">3/8 collet, the 5/16 end mill 1.25 out</text>
+  <line class="leader" x1="372.0" y1="118.0" x2="217.8" y2="220.9"/>
+  <circle class="leader-dot" cx="217.8" cy="220.9" r="2.0"/>
+  <text class="label" x="372.0" y="99.0">Ø.350 counterbore (file 13),<tspan x="372.0" y="114.0">floor .66 above the axis</tspan></text>
+  <line class="leader" x1="40.0" y1="490.0" x2="117.4" y2="390.0"/>
+  <circle class="leader-dot" cx="117.4" cy="390.0" r="2.0"/>
+  <text class="label" x="40.0" y="502.0">3/4 in parallels, one against each jaw</text>
+  <line class="leader" x1="40.0" y1="70.0" x2="79.1" y2="258.2"/>
+  <circle class="leader-dot" cx="79.1" cy="258.2" r="2.0"/>
+  <text class="label" x="40.0" y="66.0">moving jaw</text>
+  <line class="leader" x1="372.0" y1="300.0" x2="256.0" y2="340.0"/>
+  <circle class="leader-dot" cx="256.0" cy="340.0" r="2.0"/>
+  <text class="label" x="372.0" y="296.0">boss, Y0 Z0 its axis</text>
+  <rect class="clamp" x="620.0" y="179.1" width="236.1" height="32.0"/>
+  <rect class="clamp" x="620.0" y="388.9" width="236.1" height="32.0"/>
+  <rect class="part-kept" x="640.0" y="211.1" width="196.1" height="177.8"/>
+  <rect class="hidden" x="640.0" y="273.8" width="196.1" height="52.4" fill="none"/>
+  <circle class="holes" cx="737.5" cy="300.0" r="17.8" fill="#fff"/>
+  <circle class="cutter" cx="739.4" cy="300.0" r="15.9"/>
+  <line class="dims" x1="640.0" y1="428.9" x2="640.0" y2="468.9"/>
+  <line class="dims" x1="737.5" y1="428.9" x2="737.5" y2="468.9"/>
+  <line class="dims" x1="640.0" y1="448.9" x2="737.5" y2="448.9"/>
+  <text class="label" x="688.8" y="470.9" text-anchor="middle">.960</text>
+  <line class="leader" x1="560.0" y1="110.0" x2="640.0" y2="243.1"/>
+  <circle class="leader-dot" cx="640.0" cy="243.1" r="2.0"/>
+  <text class="label" x="560.0" y="106.0">X0 the left end, painted T: its top</text>
+  <line class="leader" x1="850.0" y1="250.0" x2="755.3" y2="300.0"/>
+  <circle class="leader-dot" cx="755.3" cy="300.0" r="2.0"/>
+  <text class="label" x="850.0" y="246.0">the counterbore</text>
+  <line class="leader" x1="850.0" y1="150.0" x2="812.1" y2="195.1"/>
+  <circle class="leader-dot" cx="812.1" cy="195.1" r="2.0"/>
+  <text class="label" x="850.0" y="146.0">fixed jaw</text>
+</svg>

@@ -20,11 +20,13 @@ rescaled onto the model column grid, and ch19 close-ups (webbing, hub, screw):
   socket axis (step .18 high, 5.46 off barrel edge; east bosses uncut) so the
   outward keeper feet sit flat. O25.5016 column bores and
   O27.5082 cap recesses follow the column/attachment specs. Four stock 1-3/4 in
-  cross screws seat flush in front/rear O8.89 (.35) counterbores, pass #10 close
-  clearance through the near boss wall (owner ruling 2026-11-05) and tube
-  walls, and thread into #10-32 far-wall taps on TOP_SCREW_Y (.72 below rail
-  top, .90 below boss top); each far tap runs from the boss into the side
-  rail's coped end across their weld (TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT).
+  cross screws seat flush in front/rear O8.89 (.35) counterbores, their floors
+  .66 from each boss's own axis (owner ruling 2026-12-07, Q64 A: cut in the
+  boss before welding), pass #10 close clearance through the near boss wall
+  (owner ruling 2026-11-05) and tube walls, and thread into #10-32 far-wall
+  taps on TOP_SCREW_Y (.72 below rail top, .90 ±.03 below boss top); each far
+  tap runs from the boss into the side rail's coped end, which takes a #21
+  hole .50 deep on that axis (TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT).
 * Top face: rail flange tops, crossbar, and gussets between the four bosses are
   faced to Ra 125 µin (user rulings 2026-10-11 and 2026-10-14); the keeper rail
   is flat within 0.04 so both keeper feet share one plane. H-H top flange
@@ -158,6 +160,7 @@ from fr_top_frame_spec import (
     CAP_RECESS_FLOOR_Y,
     COLUMN_X,
     COUNTERBORE_FLOOR_CORNER_R_MAX,
+    CROSS_TAP_DRILL_DEPTH,
     DRAWING_DIMENSIONS,
     DRAWING_NOTES,
     DRAWING_NOTES_B,
@@ -225,6 +228,8 @@ from fr_top_frame_spec import (
     REAR_COLUMN_Z,
     UNIT,
     TOP_CROSS_SCREW_FAR_WALL_START_MAX,
+    SIDE_RAIL_COPE_HOLE_DEPTH,
+    SIDE_RAIL_COPE_HOLE_PLACES,
     printed_limit,
     SET_SCREW_THREAD,
     RING_HEIGHT,
@@ -241,7 +246,6 @@ from fr_frame_attachment_spec import (
     CAP_RECESS_DEPTH,
     CAP_RECESS_DIAMETER,
     CASTING_FULL_THREAD_DEPTH,
-    TOP_CASTING_TAP_DRILL_DEPTH,
     TOP_FRAME_MID_Y,
     TOP_SCREW_COUNTERBORE_DIAMETER,
     TOP_SCREW_SEAT_Z,
@@ -455,7 +459,7 @@ SIDE_TAP_SPEC = HoleSpec(
     "tapped_bottoming",
     "#10-32",
     end="blind",
-    depth_mm=TOP_CASTING_TAP_DRILL_DEPTH,
+    depth_mm=CROSS_TAP_DRILL_DEPTH,
     thread_class="2B",
     overrides_mm={"ThreadDepth": CASTING_FULL_THREAD_DEPTH},
 )
@@ -1093,32 +1097,38 @@ KEEPER_TAP_THREAD_MAJOR_DIA = max(
 )
 if abs(KEEPER_TAP_X - COLUMN_X) + KEEPER_TAP_THREAD_MAJOR_DIA / 2.0 > WEB_T / 2.0:
     raise AssertionError("keeper taps break out of the west-rail web")
-# Flush counterbore (drawing-guidelines.md rule 17, print-worst): the plumb
-# barrel Ø1.77 ±.03, counterbore .X, floor and axis .XX (owner rulings B3 and
-# D5, #2333, floor .62).  The coaxial printed head recess is 1.046 (.041,
-# COUNTERBORE_PRINTED_HEAD_RECESS) and the barrel's .03 offset off its socket
-# (BOSS_POSITION_ZONE) leaves the head .011 under the mouth at worst
-# (COUNTERBORE_PRINTED_HEAD_STANDOUT_MAX negative): the #2516 residual of the
-# drafted barrel is gone.
+# Flush counterbore (drawing-guidelines.md rule 17, print-worst).  Owner
+# ruling 2026-12-07 (Pedro, Q64 A for MHA-FR-02), superseding D5 (#2333,
+# floor .62 from the socket axis): each counterbore, #4 clearance and #21
+# far-wall hole is cut in its loose boss before welding, the floor .66 (.XX)
+# from that boss's own axis and the cross-screw axis .90 ±.03 below the boss
+# top faced after welding (CB1FromTop, AS_WELDED_DIMENSIONS).  The plumb
+# barrel is Ø1.77 ±.03 (B2), the counterbore .XX.  The socket and its cap
+# recess are bored after welding, the barrel within its ⌖Ø.06|A|B of them
+# (BOSS_POSITION_ZONE): every floor-to-socket stack (near wall, cap
+# ligament, far-wall start) charges that half zone, while the head recess
+# reads the barrel the counterbore was cut in and charges none.
 _SOCKET_BARREL_OFFSET = BOSS_POSITION_ZONE / 2.0
 
 
-def _counterbore_mouth_low_z(
-    boss_r: float, counterbore_r: float
-) -> float:
-    """The counterbore mouth's lowest point on the plumb barrel, as |z|."""
-    return abs(FRONT_COLUMN_Z) + math.sqrt(boss_r * boss_r - counterbore_r * counterbore_r)
+def _counterbore_mouth_low(boss_r: float, counterbore_r: float) -> float:
+    """The counterbore mouth's lowest point on the plumb barrel, from the
+    barrel's own axis."""
+    return math.sqrt(boss_r * boss_r - counterbore_r * counterbore_r)
 
 
-COUNTERBORE_MOUTH_LOW_Z = _counterbore_mouth_low_z(BOSS_DIA / 2.0, COUNTERBORE_DIA / 2.0)
-COUNTERBORE_HEAD_RECESS = COUNTERBORE_MOUTH_LOW_Z - (
-    COUNTERBORE_FLOOR + CROSS_SCREW_HEAD_H
-)  # 1.050 nominal
+COUNTERBORE_FLOOR_FROM_BOSS = COUNTERBORE_FLOOR - abs(FRONT_COLUMN_Z)  # 16.764, .66
+COUNTERBORE_HEAD_RECESS = _counterbore_mouth_low(
+    BOSS_DIA / 2.0, COUNTERBORE_DIA / 2.0
+) - (COUNTERBORE_FLOOR_FROM_BOSS + CROSS_SCREW_HEAD_H)  # 0.699 nominal, .0275
 _COUNTERBORE_DIA_PLACES = DRAWING_PRECISION["CounterboreRearProfile"]["CB1Dia"]
 _COUNTERBORE_FLOOR_PLACES = DRAWING_REFERENCE_PRECISION[
-    "counterbore floor from socket axis"
+    "counterbore floor from boss axis"
 ]
-_AXIS_PLACES = DRAWING_REFERENCE_PRECISION["cross screw axis from boss top"]
+if "CB1FromTop" not in AS_WELDED_DIMENSIONS["CounterboreRearProfile"]:
+    raise AssertionError("the cross-screw axis below the boss top lost its as-welded band")
+# The highest the cross-screw axis can stand: .90 -.03 below the boss top.
+_AXIS_HIGH_Y = SCREW_AXIS_Y + AS_WELDED_BAND
 COUNTERBORE_MIN_BOSS_RADIUS = _welded_limit(BOSS_DIA, -1.0) / 2.0
 COUNTERBORE_MAX_RADIUS = (
     _printed_limit(COUNTERBORE_DIA, _COUNTERBORE_DIA_PLACES, 1.0) / 2.0
@@ -1126,21 +1136,26 @@ COUNTERBORE_MAX_RADIUS = (
 COUNTERBORE_MIN_RADIUS = (
     _printed_limit(COUNTERBORE_DIA, _COUNTERBORE_DIA_PLACES, -1.0) / 2.0
 )
-COUNTERBORE_MAX_FLOOR_OFFSET = _printed_limit(
-    COUNTERBORE_FLOOR - abs(FRONT_COLUMN_Z), _COUNTERBORE_FLOOR_PLACES, 1.0
-)
-COUNTERBORE_MIN_FLOOR_OFFSET = _printed_limit(
-    COUNTERBORE_FLOOR - abs(FRONT_COLUMN_Z), _COUNTERBORE_FLOOR_PLACES, -1.0
-)
-COUNTERBORE_PRINTED_HEAD_RECESS = _counterbore_mouth_low_z(
+COUNTERBORE_MAX_FLOOR_FROM_BOSS = _printed_limit(
+    COUNTERBORE_FLOOR_FROM_BOSS, _COUNTERBORE_FLOOR_PLACES, 1.0
+)  # 17.018, .67
+COUNTERBORE_MIN_FLOOR_FROM_BOSS = _printed_limit(
+    COUNTERBORE_FLOOR_FROM_BOSS, _COUNTERBORE_FLOOR_PLACES, -1.0
+)  # 16.510, .65
+COUNTERBORE_MAX_FLOOR_FROM_SOCKET = (
+    COUNTERBORE_MAX_FLOOR_FROM_BOSS + _SOCKET_BARREL_OFFSET
+)  # 17.780, .70
+COUNTERBORE_MIN_FLOOR_FROM_SOCKET = (
+    COUNTERBORE_MIN_FLOOR_FROM_BOSS - _SOCKET_BARREL_OFFSET
+)  # 15.748, .62
+# Smallest barrel, widest counterbore, most outboard floor, all on the one
+# barrel: .0012 under the mouth.
+COUNTERBORE_PRINTED_HEAD_RECESS = _counterbore_mouth_low(
     COUNTERBORE_MIN_BOSS_RADIUS, COUNTERBORE_MAX_RADIUS
-) - (abs(FRONT_COLUMN_Z) + COUNTERBORE_MAX_FLOOR_OFFSET + CROSS_SCREW_HEAD_H)
+) - (COUNTERBORE_MAX_FLOOR_FROM_BOSS + CROSS_SCREW_HEAD_H)  # 0.030
 COUNTERBORE_PRINTED_HEAD_CLEARANCE = (
     COUNTERBORE_MIN_RADIUS - CROSS_SCREW_HEAD_DIA / 2.0
 )  # 0.343 radial
-COUNTERBORE_PRINTED_HEAD_STANDOUT_MAX = (
-    _SOCKET_BARREL_OFFSET - COUNTERBORE_PRINTED_HEAD_RECESS
-)  # 0.740, .029
 if (
     min(COUNTERBORE_HEAD_RECESS, COUNTERBORE_PRINTED_HEAD_RECESS) <= 0.0
     or COUNTERBORE_PRINTED_HEAD_CLEARANCE <= 0.0
@@ -1148,7 +1163,6 @@ if (
 ):
     raise AssertionError(
         "top cross-screw head stands proud of its counterbore at the printed bands"
-        " with the barrel on its socket's axis"
     )
 # Owner audit 2026-11-29 (inside-corner seats): the counterbore's floor
 # corner (FLOOR CORNER R.010 MAX on the sheet) stays inside the head's radial
@@ -1156,24 +1170,25 @@ if (
 if COUNTERBORE_PRINTED_HEAD_CLEARANCE - COUNTERBORE_FLOOR_CORNER_R_MAX < 0.0254:  # .001
     raise AssertionError("counterbore floor corner lifts the MHA-FR-VN-53 head")
 # The near boss wall between the counterbore floor and the socket bore,
-# which the #10 clearance crosses: the most-inboard printed floor against
-# the largest printed bore.
+# which the #4 clearance crosses: the most-inboard printed floor, its boss
+# off the socket toward it, against the largest printed bore.
 COUNTERBORE_PRINTED_NEAR_WALL = (
-    COUNTERBORE_MIN_FLOOR_OFFSET
+    COUNTERBORE_MIN_FLOOR_FROM_SOCKET
     - _printed_limit(BORE_DIA, DRAWING_PRECISION["BoreProfile"]["B0Dia"], 1.0) / 2.0
-)  # 2.680, .105
+)  # 2.934, .1155
 # Cap recess to counterbore ligament (drawing-guidelines.md rule 17): deepest/
-# widest printed recess corner vs outboard-most counterbore floor rim at high
-# axis limit (.088 ligament and .105 near wall, both over .080 target).
+# widest printed recess corner vs the most-inboard counterbore floor rim at
+# the highest axis (.085 ligament and .1155 near wall, both over the .080
+# target).
 _CAP_LIGAMENT_VERTICAL = (CAP_RECESS_FLOOR_Y - CAP_RECESS_DEPTH_BAND[0]) - (
-    SCREW_AXIS_Y + PRINTED_LINEAR_BAND_MM[_AXIS_PLACES] + COUNTERBORE_MAX_RADIUS
+    _AXIS_HIGH_Y + COUNTERBORE_MAX_RADIUS
 )
 if _CAP_LIGAMENT_VERTICAL < 0.0:
     raise AssertionError("the cap recess floor drops past the counterbore's top rim")
 COUNTERBORE_PRINTED_CAP_LIGAMENT = math.hypot(
-    COUNTERBORE_MIN_FLOOR_OFFSET - CAP_RECESS_DIAMETER_MAX / 2.0,
+    COUNTERBORE_MIN_FLOOR_FROM_SOCKET - CAP_RECESS_DIAMETER_MAX / 2.0,
     _CAP_LIGAMENT_VERTICAL,
-)
+)  # 2.158, .085
 if min(COUNTERBORE_PRINTED_NEAR_WALL, COUNTERBORE_PRINTED_CAP_LIGAMENT) < WALL_TARGET_MM:
     raise AssertionError(
         "top cross-screw counterbore leaves under .080 to the bore or cap recess"
@@ -1195,13 +1210,14 @@ if min(SOCKET_BOSS_WALL, CAP_RECESS_BOSS_WALL) < WALL_TARGET_MM:
         "socket or cap recess leaves under .080 of the barrel at the print's limits"
     )
 # Near-wall clearance (drawing-guidelines.md rule 17, print-worst): largest
-# drill keeps a floor land (1.65) and .080 ligament (3.38) under the cap recess.
+# drill keeps a floor land and .080 ligament under the cap recess with the
+# axis at its highest (.113).
 SIDE_CLEARANCE_MAX_RADIUS = (
     NEAR_WALL_CLEARANCE_DIAMETER + PRINTED_DRILLED_HOLE_PLUS_MM
 ) / 2.0
 SIDE_CLEARANCE_FLOOR_LAND = COUNTERBORE_MIN_RADIUS - SIDE_CLEARANCE_MAX_RADIUS
 SIDE_CLEARANCE_CAP_LIGAMENT = (CAP_RECESS_FLOOR_Y - CAP_RECESS_DEPTH_BAND[0]) - (
-    SCREW_AXIS_Y + PRINTED_LINEAR_BAND_MM[_AXIS_PLACES] + SIDE_CLEARANCE_MAX_RADIUS
+    _AXIS_HIGH_Y + SIDE_CLEARANCE_MAX_RADIUS
 )
 if SIDE_CLEARANCE_FLOOR_LAND <= 0.0:
     raise AssertionError("top near-wall clearance outgrows its counterbore floor")
@@ -1209,15 +1225,16 @@ if SIDE_CLEARANCE_CAP_LIGAMENT < WALL_TARGET_MM:
     raise AssertionError("top near-wall clearance leaves under .080 to the cap recess")
 # Far-wall engagement (rule 18, print worst): fr_top_frame_spec's
 # TOP_CROSS_SCREW_FAR_WALL_START_MAX is this counterbore floor's printed
-# seat-to-axis stack plus the match-bored socket ceiling and the far mouth's
-# edge break; the joint books the shortest stock screw and its 0.7-pitch tip.
+# seat-to-socket-axis stack (the floor from its boss, the boss off its
+# socket) plus the match-bored socket ceiling and the far mouth's edge
+# break; the joint books the shortest stock screw and its 0.7-pitch tip.
 if TOP_CROSS_SCREW_FAR_WALL_START_MAX != far_wall_start_max_mm(
-    COUNTERBORE_MAX_FLOOR_OFFSET, unit=UNIT
+    COUNTERBORE_MAX_FLOOR_FROM_SOCKET, unit=UNIT
 ):
     raise AssertionError("the spec's far-wall start is not this counterbore floor's")
 TOP_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT = far_wall_full_thread_min_mm(
     TOP_CROSS_SCREW_FAR_WALL_START_MAX
-)  # 13.11 (2.72D); 12.48 (2.59D) at a 1.5-pitch tip
+)  # 11.33 (2.35D) at the 0.7-pitch tip
 if TOP_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT < FAR_WALL_ENGAGEMENT_FLOOR_MM:
     raise AssertionError(
         "top far wall engages MHA-FR-VN-53 "
@@ -1232,7 +1249,7 @@ if TOP_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT < FAR_WALL_ENGAGEMENT_FLOOR_MM:
 # interface costs the joint no strength it relies on.  Rule 18's 1.5D is the
 # whole far wall's (TOP_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT above).
 TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT = (
-    COUNTERBORE_MAX_FLOOR_OFFSET
+    COUNTERBORE_MAX_FLOOR_FROM_SOCKET
     - TOP_CROSS_SCREW_FAR_WALL_START_MAX
     + min(
         math.sqrt(
@@ -1252,9 +1269,28 @@ SIDE_TAP_THREAD_MAJOR_DIA = THREAD_MAJOR_MM[SIDE_TAP_SPEC.size]
 SIDE_TAP_THREAD_END_Z = COUNTERBORE_FLOOR - CASTING_FULL_THREAD_DEPTH
 SIDE_TAP_DRILL_POINT_Z = (
     COUNTERBORE_FLOOR
-    - TOP_CASTING_TAP_DRILL_DEPTH
+    - CROSS_TAP_DRILL_DEPTH
     - SIDE_TAP_DRILL_DIA / 2.0 * DRILL_POINT_H
 )
+# The #21 hole the tap runs in is two pieces (owner ruling 2026-12-07,
+# Q64 A): drilled through the loose boss, and .50 deep into the side rail's
+# cope on the same axis, a pin through the boss into it setting the boss at
+# fit-up.  Its shortest full-diameter length from the floor (the most
+# inboard floor on its own barrel, the smallest barrel, the shallowest
+# printed rail hole) still holds the deepest printed thread and two
+# bottoming-tap pitches past it, the lead the drill depth used to print.
+SIDE_TAP_TWO_PIECE_HOLE_MIN = (
+    COUNTERBORE_MIN_FLOOR_FROM_BOSS
+    + COUNTERBORE_MIN_BOSS_RADIUS
+    + _printed_limit(SIDE_RAIL_COPE_HOLE_DEPTH, SIDE_RAIL_COPE_HOLE_PLACES, -1.0)
+)  # 51.054, 2.010
+SIDE_TAP_TWO_PIECE_LEAD = SIDE_TAP_TWO_PIECE_HOLE_MIN - (
+    _printed_limit(CASTING_FULL_THREAD_DEPTH, 2, 1.0) + 2.0 * 25.4 / 32.0
+)  # 3.242, .128
+if SIDE_TAP_TWO_PIECE_LEAD < 0.0:
+    raise AssertionError(
+        "the two-piece #21 hole runs out before the deepest thread's tap lead"
+    )
 # Far tap continues inward past the barrel into the side rail's web (the
 # rail's coped end is welded to the barrel all round, J1), so the web's X
 # faces govern (owner rulings B2 and D3, #2333: .60 - .03 minus the .03
@@ -1531,11 +1567,10 @@ KEEPER_MIN_WEB_CENTRE_OFFSET = (
 _KEEPER_DRILL_TIP_Y = (
     _KEEPER_DRILL_BOTTOM_Y - KEEPER_MAX_TAP_DRILL_RADIUS * DRILL_POINT_H
 )
+# The cross axis below the boss top as welded (CB1FromTop, ±.03, owner ruling
+# 2026-12-07, Q64 A) plus the boss top above the rail top.
 _CROSS_AXIS_MAX_Y = (
-    SCREW_AXIS_Y
-    + PRINTED_LINEAR_BAND_MM[
-        DRAWING_REFERENCE_PRECISION["cross screw axis from boss top"]
-    ]
+    _AXIS_HIGH_Y
     + PRINTED_LINEAR_BAND_MM[DRAWING_REFERENCE_PRECISION["boss top above rail top"]]
 )
 _CROSS_TAP_WANDER_MM = (
@@ -1765,7 +1800,7 @@ def _side_tap_removal() -> float:
         dd = d + 0.5 * step
         chord = 2.0 * math.sqrt(max(0.0, r_h * r_h - dd * dd))
         bore_span = 2.0 * math.sqrt(max(0.0, r_v * r_v - dd * dd))
-        vol += chord * (TOP_CASTING_TAP_DRILL_DEPTH - bore_span) * step
+        vol += chord * (CROSS_TAP_DRILL_DEPTH - bore_span) * step
         d += step
     # The 118-degree point is wholly beyond the bore in the far wall.
     vol += math.pi / 3.0 * r_h**3 * DRILL_POINT_H
@@ -3808,9 +3843,16 @@ def build(adapter) -> dict[str, str]:
     )
 
     # 9. Side-screw counterbores: Ø8.89 (.35) from the 134.893 cut plane to
-    #    the |z|=127.762 floor (.62 from the socket axis, owner ruling D5),
-    #    for the stock fillister head on the boss.
+    #    the |z|=128.778 floor, .66 from the boss's own axis (owner ruling
+    #    2026-12-07, Q64 A, superseding D5's .62 from the socket axis), for
+    #    the stock fillister head on the boss.  Each counterbore's centre
+    #    hangs from the boss top on a construction carrier (CB{k}FromTop, the
+    #    .90 ±.03 sheet 4 prints, AS_WELDED_DIMENSIONS): the axis is cut in
+    #    the loose boss and the top faced after welding.  The carrier starts
+    #    on the boss top's level over the barrel's axis, where the front
+    #    view's extension line takes it.
     v_cbore = _counterbore_removal()
+    boss_top_y = HALF_H + BOSS_ABOVE
     for side, sign, reverse in SIDE_SCREW_FACES:
         cb_plane = check(
             f"create_plane counterbore {side}",
@@ -3829,15 +3871,38 @@ def build(adapter) -> dict[str, str]:
         )
         ref_planes.append(str(getattr(cb_plane, "name", cb_plane)))
         for k, x in enumerate(SIDE_SCREW_XS):
-            define_circle(
-                adapter,
-                x,
-                SCREW_AXIS_Y,
-                COUNTERBORE_DIA / 2.0,
-                f"counterbore {side} (x={x:+.0f})",
-                dims=cbore,
-                names=(f"CB{k}X", f"CB{k}Y", f"CB{k}Dia"),
+            label = f"counterbore {side} (x={x:+.0f})"
+            drop = _carrier(adapter, (x, boss_top_y), (x, SCREW_AXIS_Y))
+            anchor_point_to_origin(
+                adapter, f"{drop}.start", x, boss_top_y, f"{label} carrier on the boss top"
             )
+            cbore.record(f"CB{k}X", None)
+            cbore.record(f"CB{k}TopY", None)
+            _relate(adapter, f"{label} carrier plumb", drop, None, "vertical")
+            across(
+                cbore, f"{label} axis below the boss top", f"{drop}.start",
+                f"{drop}.end", "vertical_distance", boss_top_y - SCREW_AXIS_Y,
+                f"CB{k}FromTop",
+            )
+            sketch_mgr = adapter.currentSketchManager
+            prev_add_to_db = bool(sketch_mgr.AddToDB)
+            sketch_mgr.AddToDB = True
+            try:
+                circle = check(
+                    f"add_circle {label}",
+                    adapter.add_circle(x, SCREW_AXIS_Y, COUNTERBORE_DIA / 2.0),
+                )
+            finally:
+                sketch_mgr.AddToDB = prev_add_to_db
+            check(
+                f"{label} centre on its carrier",
+                adapter.add_sketch_constraint(f"{circle}.center", f"{drop}.end", "coincident"),
+            )
+            check(
+                f"{label} diameter",
+                adapter.add_sketch_dimension(circle, None, "diameter", COUNTERBORE_DIA),
+            )
+            cbore.record(f"CB{k}Dia", None)
         ensure_fully_defined(adapter, f"counterbore {side} sketch")
         check(f"exit_sketch counterbore {side}", adapter.exit_sketch())
         name_last_feature(adapter, f"Counterbore{side.capitalize()}Profile")
@@ -4103,9 +4168,11 @@ def build(adapter) -> dict[str, str]:
     )
 
     # 13. Cross-screw taps (#10-32 UNF-2B bottoming): one per boss,
-    #     46.0 mm full thread in a 49.2 mm cylindrical drill. Each path
-    #     starts on its counterbore floor, crosses the near boss wall and column
-    #     bore, then continues into the far boss/centred side-rail web.
+    #     46.0 mm full thread in the 51.9 mm two-piece #21 hole (the boss
+    #     drilled through and the side rail's cope hole .50 deep, owner
+    #     ruling 2026-12-07, Q64 A). Each path starts on its counterbore
+    #     floor, crosses the near boss wall and column bore, then continues
+    #     into the far boss/centred side-rail web.
     #     Opposed holes remain one two-position Hole Wizard feature per side.
     #     The #10 close clearance is then cut from the same floor, so only
     #     the far wall keeps thread (owner ruling 2026-11-05).

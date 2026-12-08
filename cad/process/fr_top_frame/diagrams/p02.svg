@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. End view across the jaws: two rails on their sides, undersides meeting at Y-39.6875 (1.5625); rebates to the flange, the land slot when inner; jack screws under both ends, behind the jaws. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="20">Setup 4, files 02 and 03: two rails on their sides (end view, to scale, 3.2 px/mm)</text>
+  <rect class="clamp" x="374.1" y="156.2" width="70.4" height="143.8"/>
+  <rect class="clamp" x="49.7" y="156.2" width="70.4" height="143.8"/>
+  <rect class="fixture-table" x="17.7" y="300.0" width="458.8" height="38.4"/>
+  <rect class="fixture-support" x="126.5" y="259.4" width="10.2" height="40.6"/>
+  <rect class="fixture-support" x="357.5" y="259.4" width="10.2" height="40.6"/>
+  <rect class="part-kept" x="247.1" y="174.0" width="127.0" height="85.3"/>
+  <rect class="part-kept" x="120.1" y="174.0" width="127.0" height="85.3"/>
+  <rect class="part-kept" x="343.2" y="137.4" width="30.9" height="121.9"/>
+  <rect class="part-kept" x="120.1" y="137.4" width="30.9" height="121.9"/>
+  <rect class="part-removed" x="151.0" y="137.4" width="192.2" height="36.6"/>
+  <rect class="hidden" x="182.1" y="259.4" width="128.0" height="40.6" fill="none"/>
+  <path class="cutter" d="M257.8 46.0L257.8 169.1A20.3 4.9 0 0 0 298.4 169.1L298.4 46.0Z"/>
+  <text class="label" x="278.1" y="142.8" text-anchor="middle" font-size="16">⊗</text>
+  <text class="label" x="40.0" y="90.0">rows along X: ⊗ into the page</text>
+  <line class="leader" x1="470.0" y1="60.0" x2="278.1" y2="99.4"/>
+  <circle class="leader-dot" cx="278.1" cy="99.4" r="2.0"/>
+  <text class="label" x="470.0" y="56.0">1/2 in end mill, last level</text>
+  <line class="leader" x1="40.0" y1="360.0" x2="134.1" y2="280.8"/>
+  <circle class="leader-dot" cx="134.1" cy="280.8" r="2.0"/>
+  <text class="label" x="40.0" y="372.0">parallels; Z0 their top</text>
+  <line class="leader" x1="300.0" y1="385.0" x2="246.1" y2="290.4"/>
+  <circle class="leader-dot" cx="246.1" cy="290.4" r="2.0"/>
+  <text class="label" x="300.0" y="397.0">jack screws on 1-2-3 blocks under both ends (behind)</text>
+  <line class="leader" x1="40.0" y1="120.0" x2="150.1" y2="211.4"/>
+  <circle class="leader-dot" cx="150.1" cy="211.4" r="2.0"/>
+  <text class="label" x="40.0" y="116.0">R1</text>
+  <line class="leader" x1="560.0" y1="120.0" x2="326.1" y2="211.4"/>
+  <circle class="leader-dot" cx="326.1" cy="211.4" r="2.0"/>
+  <text class="label" x="560.0" y="116.0">R2, top on the fixed jaw</text>
+  <line class="leader" x1="560.0" y1="200.0" x2="409.3" y2="204.0"/>
+  <circle class="leader-dot" cx="409.3" cy="204.0" r="2.0"/>
+  <text class="label" x="560.0" y="196.0">fixed jaw, Y0</text>
+</svg>

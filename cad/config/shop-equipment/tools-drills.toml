@@ -144,7 +144,7 @@ note = "quotes-2026-11-17-rev3.xlsx Drills #25: owned in 115-pc index (quality u
 [tools.drill-21]
 kind = "drill"
 status = "on_hand"
-note = "quotes-2026-11-17-rev3.xlsx Drills #21: owned in 115-pc index (quality unverified); not on the buy list."
+note = "quotes-2026-11-17-rev3.xlsx Drills #21: owned in 115-pc index (quality unverified); not on the buy list. Also MHA-FR-02's far-wall and side-rail pin holes before welding, and its shank the fit-up pin (owner ruling 2026-12-07, Q64 A)."
 
 [tools.drill-20]
 kind = "drill"
@@ -190,6 +190,11 @@ note = "quotes-2026-11-17-rev3.xlsx Drills #9: owned in 115-pc index (quality un
 kind = "drill"
 status = "on_hand"
 note = "quotes-2026-11-17-rev3.xlsx Drills #8: owned in 115-pc index (quality unverified); not on the buy list."
+
+[tools.drill-4]
+kind = "drill"
+status = "on_hand"
+note = "Drills #4: a member of the owned 115-pc index (number drills #1-#60; quality unverified); not on the buy list. MHA-FR-02 4X Ø.206 +.004/0 near-wall clearance, drilled to size in each boss before welding (owner ruling 2026-12-07, Q64 A)."
 
 [tools.drill-3]
 kind = "drill"
@@ -348,7 +353,7 @@ purchase = "Two: General Cutting Tools, WL Fuller 24100159 #21 (.1590) x 6 in ai
 kind = "drill"
 status = "to_order"
 pieces = 2
-note = "Not owned: to buy (delegated ruling (Main) 2026-12-07, Q77; precedent owner ruling Q31 A (2026-12-02: a to-buy taper-length M where the index's jobber falls short of the hole, drill-m-taper-length); #2144: replaces the taper-length #21; its shank grip fits within the 431.8 (17.00 in) tool-change stack). The frame weldments' cross-screw tap drills (MHA-FR-01, MHA-FR-02: 10-32 tap drill to 1.93 or 1.94 past the spotface or counterbore floor), drilled with each frame on its long edge from the ER16 collet chuck, 2.50 to 3.00 out (MHA-FR-01 2.50), its 2-1/8 of flute all clear of the collet: the index's jobber #21 (2-7/8 overall) leaves too little out of the collet to reach, and a taper-length #21 gripped on its shank (3-3/8 flute) stands too tall for the stack. Two bought, one a spare: MHA-FR-01 Setup 14 starts with a new, sharp #21, and a break or a dulled drill there costs the finished welded frame (owner question timed out 2026-12-07; default applied (Q64 D confirmed for MHA-FR-01, stiffer #21 settings); owner may reverse; no precedent; #2144)."
+note = "Not owned: to buy (delegated ruling (Main) 2026-12-07, Q77; precedent owner ruling Q31 A (2026-12-02: a to-buy taper-length M where the index's jobber falls short of the hole, drill-m-taper-length); #2144: replaces the taper-length #21; its shank grip fits within the 431.8 (17.00 in) tool-change stack). MHA-FR-01's cross-screw tap drills (10-32 tap drill to 1.93 past the spotface), drilled with the frame on its long edge from the ER16 collet chuck, 2.50 out, its 2-1/8 of flute all clear of the collet: the index's jobber #21 (2-7/8 overall) leaves too little out of the collet to reach, and a taper-length #21 gripped on its shank (3-3/8 flute) stands too tall for the stack. Two bought, one a spare: MHA-FR-01 Setup 14 starts with a new, sharp #21, and a break or a dulled drill there costs the finished welded frame (owner question timed out 2026-12-07; default applied (Q64 D confirmed for MHA-FR-01, stiffer #21 settings); owner may reverse; no precedent; #2144)."
 cite = ["General Cutting Tools, WL Fuller 24100159 (read 2026-12-07): #21 .1590, flute 2-1/8, OAL 6, HSS, 135 deg split point, NAS 907 Type B, $6.60: https://generalcuttingtools.com/product/wl-fuller-24100159-21-x-6in-aircraft-extension-drill-bit/", "Aircraft Tool Supply 013-21 (read 2026-12-07): flute 2.125, OAL 6.000, NAS907 Type B and J, $6.95: https://www.aircraft-tool.com/detail?id=013-21", "delegated ruling (Main) 2026-12-07, Q77; precedent owner ruling Q31 A; #2144: 6 in aircraft-extension #21, spot first, pecks of about one diameter at a reduced feed, to_order"]
 
 [tools.spot-drill-carbide-1-8]

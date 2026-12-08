@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 460" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale. Boss dia 44.45, top 4.572 over the frame's top, recess dia 27.508 x 16.307, socket dia 25.502 bored in two halves meeting at mid-height; the 1/2 in end mill interpolating the socket's upper half; A on 1-2-3 blocks lying on the outrigger bars, 76.2 up (bar 25.4, block 50.8), a jack screw under the boss's rim. -->
+  <rect class="paper" x="0" y="0" width="820" height="460"/>
+  <text class="title" x="20" y="20">Setup 20, file 22: section through a boss on the socket's axis (to scale, 2 px/mm)</text>
+  <rect class="fixture-table" x="100.0" y="410.0" width="320.0" height="16.0"/>
+  <rect class="fixture-support" x="129.2" y="359.2" width="101.6" height="50.8"/>
+  <rect class="fixture-support" x="154.6" y="257.6" width="50.8" height="101.6"/>
+  <rect class="fixture-support" x="259.0" y="261.3" width="12.0" height="148.7"/>
+  <rect class="part-kept" x="325.5" y="175.5" width="18.9" height="85.8"/>
+  <rect class="part-kept" x="255.6" y="175.5" width="18.9" height="85.8"/>
+  <rect class="part-removed" x="272.5" y="175.5" width="55.0" height="32.6"/>
+  <rect class="part-kept" x="180.0" y="184.6" width="75.6" height="73.0"/>
+  <path class="cutter" d="M300.1 135.4L300.1 216.3A12.7 3.0 0 0 0 325.5 216.3L325.5 135.4Z"/>
+  <line class="arrow" x1="272.0" y1="115.5" x2="272.0" y2="155.5"/>
+  <line class="leader" x1="450.0" y1="40.0" x2="312.8" y2="135.5"/>
+  <circle class="leader-dot" cx="312.8" cy="135.5" r="2.0"/>
+  <text class="label" x="450.0" y="36.0">1/2 in end mill, interpolating the socket's upper half</text>
+  <line class="leader" x1="450.0" y1="380.0" x2="265.0" y2="350.0"/>
+  <circle class="leader-dot" cx="265.0" cy="350.0" r="2.0"/>
+  <text class="label" x="450.0" y="392.0">jack screw under the boss's rim, clear of the socket</text>
+  <line class="leader" x1="40.0" y1="300.0" x2="170.0" y2="300.0"/>
+  <circle class="leader-dot" cx="170.0" cy="300.0" r="2.0"/>
+  <text class="label" x="40.0" y="296.0">1-2-3 block, lying</text>
+  <line class="leader" x1="40.0" y1="430.0" x2="150.0" y2="385.0"/>
+  <circle class="leader-dot" cx="150.0" cy="385.0" r="2.0"/>
+  <text class="label" x="40.0" y="442.0">outrigger bar on the table (1 in up); the block 2 in up on it, Z0 its top (A)</text>
+</svg>

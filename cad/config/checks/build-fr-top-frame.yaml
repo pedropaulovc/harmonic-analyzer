@@ -31,3 +31,9 @@ checks:
     reason: "far thread leans on J1's unfused interface for strength"
     source: "one screw diameter, the usual full-thread engagement of a steel screw in a steel receiver (rule 18's 1.5D is the whole far wall's, checked above it); the barrel up to half its ⌖ Ø.06 off its socket (owner ruling 2026-11-10, #2333 B2); computed in build_fr_top_frame"
     basis: worst_case
+  - id: C-06
+    check: "the two-piece #21 hole runs out before the deepest thread's tap lead"
+    kind: thread
+    reason: "bottoming tap hits the rail hole's floor short of depth"
+    source: "owner ruling 2026-12-07 (Pedro, Q64 A): the boss drilled through before welding and each side rail's cope a #21 hole .50 deep on the cross-screw axis; the shortest hole (floor .65 from its boss's axis, barrel Ø1.74, rail hole .49) against the deepest thread (1.81 +.01) and two 10-32 bottoming-tap pitches, the lead the old 1.94 drill depth held; computed in build_fr_top_frame"
+    basis: worst_case

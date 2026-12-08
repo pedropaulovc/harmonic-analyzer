@@ -230,6 +230,13 @@ resolution_mm = 0.0254
 range_mm = [0.0, 584.2]
 resolution_mm = 0.005
 
+# PM-30MV Z DRO scale read as a depth gauge with the 3D probe (MHA-FR-02
+# Op 470: the ball on a pin hole's bottom). Range: machines.pm-30mv Z
+# travel; resolution: the MX-100M's 5 um scales, as gauges.mill-x-dro.
+[gauges.mill-z-dro]
+range_mm = [0.0, 355.6]
+resolution_mm = 0.005
+
 # PM-1127VF-LB carriage (Z) DRO read as a length gauge (the dt_pinion_arbor
 # plan's crown and rim stations, the pd_transgear_pin plan's groove load-wall
 # station; the tool touched on the work). Range: the
@@ -850,9 +857,17 @@ diameter_mm = 3.7973
 [tools.drill-21]  # Drills #21
 description = "#21 (.1590 in) drill, 115-piece index"
 diameter_mm = 4.0386
+# The index's jobber length: ASME B94.11M jobber, #21 2-1/8 in flute, 3-1/4
+# in overall (Precision Twist Drill R18-B #21, Penn Tool 01-334-021 page,
+# read live 2026-12-07). MHA-FR-02's cam reads it (owner ruling 2026-12-07,
+# Q64 A: its pin holes drilled from the ER16 collet, the flutes clear of it).
+flute_length_mm = 53.975
 [tools.drill-14]  # Drills #14
 description = "#14 (.1820 in) drill, 115-piece index"
 diameter_mm = 4.6228
+[tools.drill-4]  # Drills #4; MHA-FR-02 4X Ø.206 +.004/0 near-wall clearance, each boss before welding (owner ruling 2026-12-07, Q64 A)
+description = "#4 (.2090 in) drill, 115-piece index"
+diameter_mm = 5.3086
 [tools.drill-1]  # Drills #1; MHA-DT-03-TL-08 Ø.228 DRILL THRU (drawing callout 2026-11-20, #2356)
 description = "#1 (.2280 in) drill, 115-piece index"
 diameter_mm = 5.7912
@@ -964,6 +979,17 @@ description = "1-2-3 block"
 short = "1-2-3 block"
 [tools.v-blocks]  # F-v-blocks; owner 2026-11-24 (matched or not: not stated)
 description = "V-blocks, two, 1.5 x 2 in, with two clamps"
+# Table hold-downs, named so a plan's Tools table shows the make and reach
+# (MHA-FR-02 traveler review, 2026-12-05); ownership in the inventory.
+[tools.clamping-kit-lms-1268]  # inventory fixtures.clamping-kit-lms-1268
+description = "Step clamps, LittleMachineShop 1268 clamping kit: 3/8-16 studs, step blocks, T-slot nuts, 1/2 in T-slot"
+short = "step clamps"
+[tools.screw-jacks-hhip-3901-0076]  # inventory fixtures.screw-jacks-hhip-3901-0076
+description = "Adjustable screw jacks, HHIP 3901-0076, two, 23-30 mm"
+short = "screw jacks"
+[tools.straightedge-24]  # inventory tools.straightedge-24; MHA-FR-02 weld-table flatness under the frame (.010 gap over about 18 × 11)
+description = "Straightedge, 24 in, hardened steel, ground and lapped, accuracy .001 in (iGaging 36-024-KS)"
+short = "straightedge"
 
 # --- Drawing cross-check additions (2026-11-19) -------------------------------
 # Tools the v50 drawings call for that the quote workbook left out, from the
@@ -1042,6 +1068,12 @@ resolution_mm = 0.0254
 [tools.feeler-gauges]  # inventory gauges.feeler-gauges
 description = "Pittsburgh SAE/metric feeler gauge set, 32 pieces"
 short = "feeler gauges"
+[tools.calipers]  # inventory gauges.calipers
+description = "Calipers, 6 in, reading .0005 in, with depth rod"
+short = "calipers"
+[tools.micrometers]  # inventory gauges.micrometers
+description = "Outside micrometers, 0-1, 1-2 and 2-3 in, reading .0001 in (LittleMachineShop)"
+short = "micrometers"
 
 # The mill's zeroing probe (#3867): inventory gauges.touch-probe-3d (wiring,
 # holder) and cnc.toml cnc.touch-probe (its calibration). The tool-setter
@@ -1240,7 +1272,8 @@ short = "hacksaw"
 [tools.soft-jaws-aluminium-5]
 description = "Magnetic aluminium soft jaws for the 6 in bench vise, 5 x 1-1/8 in prism face (a horizontal and a vertical V-groove), pair"
 
-# The 4 in angle plate: MHA-FR-01/02 on edge (fr) and the MHA-MG-01 bracket
+# The 4 in angle plate: MHA-FR-01 on edge and MHA-FR-02's rail upright (fr),
+# and the MHA-MG-01 bracket
 # upright (mg). Ownership: cad/config/shop-equipment/ fixtures.angle-plate-4.
 [tools.angle-plate-4]  # F-angle-plate-LMS-5386
 description = "Angle plate 4x4x4 webbed end (LMS 5386)"
@@ -1320,12 +1353,14 @@ description = "RAL 6005 moss-green alkyd enamel"
 # (cad/config/shop-equipment/ fixtures.c-clamps-3).
 [tools.c-clamps-3]
 description = "C-clamps, 3 in opening, two"
-# MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19 (delegated ruling (Main) 2026-12-05, Q66 d1; no precedent; #2144): the frame
+# MHA-FR-01 Setup 14 (delegated ruling (Main) 2026-12-05, Q66 d1; no precedent; #2144): the frame
 # clamped to its on-edge 1 x 2 upright, the upright bolted to the angle plate
 # (fixtures.c-clamps-4, fixtures.upright-1x2, fixtures.shcs-3-8-16x1-1-2).
+# MHA-FR-02 Setup 14 clamps each side rail to its own upright the same way
+# (fixtures.frame-rail-upright).
 [tools.c-clamps-4]
 description = "C-clamps, 4 in opening, two"
 [tools.upright-1x2]
 description = "Setup uprights, 1 x 2 1018 flat: two 11 in, each with two 3/8-16 tapped holes (shop-made)"
 [tools.shcs-3-8-16x1-1-2]
-description = "3/8-16 x 1-1/2 in socket head cap screws, four"
+description = "3/8-16 x 1-1/2 in socket head cap screws, seven"

@@ -146,6 +146,7 @@ def test_pm30mv_spindle_envelope_and_cited_evidence_files_exist() -> None:
         "research/shop-evidence/2026-11-26/pm30mv-spindle-below-collar.jpg",
         "research/shop-evidence/2026-11-26/pm30mv-quill-collar-od.jpg",
         "research/shop-evidence/2026-11-26/pm30mv-spindle-below-head.jpg",
+        "research/shop-evidence/2026-11-26/pm30mv-collar-underside-to-nose.jpg",
     }
 
 
