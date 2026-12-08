@@ -12,6 +12,7 @@ them, and seeded faults show each check catches what it guards.
 from __future__ import annotations
 
 import copy
+import math
 import re
 import tomllib
 from pathlib import Path
@@ -240,6 +241,31 @@ def test_the_slot_program_stops_after_a_light_pass_for_the_witness_lines(
     assert text[stop - 2] == "M5" and "WITNESS LINES" in text[stop - 1]
     assert text[stop + 1] == "M3 S100"
     assert sum(line.startswith("G1 Y") for line in text[:stop]) == 1
+
+
+def test_each_saw_pass_starts_and_ends_clear_of_the_crowns(ctx, tmp_path) -> None:
+    """#4225: each pass runs only its chord's half-width past the load at
+    each end, so no tooth is in a crown where it comes down or leaves, and
+    the file leaves the vise a window inside the spindle's 3-177 mm on the
+    table (the saw's whole radius past each end left 0.5 mm)."""
+    p = PLAN["parameters"]
+    r = p["saw_dia_mm"] / 2
+    load = p["blanks_per_load"] * p["blank_pitch_mm"]
+    for key in ("slot_light", "slot"):
+        lines = _lines(ctx, key)
+        for k, line in enumerate(lines):
+            if not line.startswith("G0 X"):
+                continue
+            x, start = (float(word[1:]) for word in line.split()[1:3])
+            end = float(lines[k + 3].split()[1][1:])
+            d = p["crown_x_mm"] - (x - r)
+            h = math.sqrt(r * r - (r - d) ** 2)
+            assert start + h < -load and end - h > 0.0, line
+            # Not a whole radius: the chord at the deepest limit and 2.54.
+            assert end == pytest.approx(p["saw_chord_half_mm"] + 2.54, abs=1e-3)
+    _post(ctx, tmp_path)
+    _x, (y_lo, y_hi), _z = _gcode.reach(_gcode.read_program(tmp_path / "ch-connecting-rod-07-slot.nc"))
+    assert 174.0 - (y_hi - y_lo) > 9.0
 
 
 def test_a_pass_past_the_arbors_reach_is_caught_at_the_forks(ctx, tmp_path) -> None:

@@ -73,10 +73,14 @@ SAFE_MM = 1.0
 APPROACH_MM = 2.54
 # Y0 is the back edge; the front edge stands the bar's width away. The 1/2
 # in end mill starts this much farther out in front, past any width the
-# 6 in bar arrives at (the author's 1/4 in).
-FRONT_MARGIN_MM = 6.35
+# 6 in bar arrives at (the author's 1/8 in: the spindle reaches only 180 mm
+# of the table's depth, owner measurement 2026-12-08, #4225).
+FRONT_MARGIN_MM = 3.175
 # T1 comes down to each level along a ramp of this length in the air, so a
-# level's entry is no plunge (only the stud holes are).
+# level's entry is no plunge (only the stud holes are). The ramp runs along
+# X at the entry's Y (plate A's in front of the plate toward X0, plate B's
+# behind it from beyond the arc's exit), so it adds nothing to the Y the
+# file reaches.
 RAMP_MM = 5.0
 # A pecked hole's rapid re-entry stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
@@ -388,7 +392,7 @@ def _plate_a(g: dict[str, Any], p: dict[str, Any]) -> dict[str, Any]:
     outline_b: list[tuple] = [("G0", None, None, clear)]
     for z in g["levels"]:
         outline_a += [
-            ("G0", 0.0, y_start - RAMP_MM, None),
+            ("G0", RAMP_MM, y_start, None),
             ("G0", None, None, safe),
             ("G1", 0.0, y_start, z),
             ("G1", 0.0, -ro, None),
@@ -396,7 +400,7 @@ def _plate_a(g: dict[str, Any], p: dict[str, Any]) -> dict[str, Any]:
             ("G0", None, None, clear),
         ]
         outline_b += [
-            ("G0", x_exit, y_exit + RAMP_MM, None),
+            ("G0", x_exit + RAMP_MM, y_exit, None),
             ("G0", None, None, safe),
             ("G1", x_exit, y_exit, z),
             ("cw", 0.0, -ro, None, -x_exit, -y_exit),
@@ -589,12 +593,15 @@ def context(
     a_moves = a["outline"]["a"] + a["outline"]["b"]
     ys = [m[2] for m in a_moves if m[0] != "ccw" and m[0] != "cw" and m[2] is not None]
     _agree(plan, "tool_y_span_mm", max(ys) - min(ys))
+    # The board: spoil_margin_mm past each end, spoil_front_mm in front of
+    # the front edge, flush with the back edge (nothing behind the plate:
+    # the column's bellows bracket, #4225).
     margin = p["spoil_margin_mm"]
     blocks = [
         _box(
             "spoil board",
             (g["x_left"] - margin, g["x_right"] + margin),
-            (g["y_front"] - margin, g["y_back"] + margin),
+            (g["y_front"] - p["spoil_front_mm"], g["y_back"]),
             spoil_top,
         )
     ]
@@ -750,6 +757,36 @@ def context(
                 {"radius": rb, "boxes": [mirror(b) for b in lanes + screws]},
             ],
         ]
+    # The clampings on the table (cam_nc holds each to the mill's travel and
+    # to the spindle's reach on the table, cnc.toml cnc.pm-30mv; #4225): each
+    # plate's file and the probe's touches (the back edge's from the probe
+    # radius and 2.54 behind it, the end's 1/2 in behind the front edge),
+    # G54 Y0 where the plan puts the plate's back edge on the table, and the
+    # back edge the rear-most of what stands there (the board flush with it,
+    # the clamps' studs and heels beyond the plate's ends in front of it).
+    _agree(plan, "form_y0_table_mm", p["form_back_table_mm"] - g["y_back"])
+    stations = [_r(g["y_back"] + probe + 2.54), _r(g["y_front"] + 12.7)]
+    lines_of = {op[0]: op[2] for job in jobs for op in job["ops"]}
+    clampings = []
+    for (name, sections), key in zip(PROGRAMS, plates):
+        ys = list(stations)
+        for keys in sections:
+            for k in keys:
+                if k in lines_of:
+                    ys += [float(y) for line in lines_of[k] for y in re.findall(r"\bY(-?[\d.]+)", line)]
+        # The jog check before cutting: both plates reach the same Y (the
+        # plan prints sizes, writing each sign).
+        _agree(plan, "form_jog_lo_mm", -min(ys))
+        _agree(plan, "form_jog_hi_mm", max(ys))
+        clampings.append(
+            {
+                "name": f"{name.split('-')[2]} plate {key.upper()}",
+                "programs": [name],
+                "reach": {"y": stations},
+                "table_y0_mm": p["form_y0_table_mm"],
+                "rear_mm": _r(g["y_back"]),
+            }
+        )
     frames = {
         key: {
             "x": sorted((sign * g["x_left"], sign * g["x_right"])),
@@ -768,6 +805,7 @@ def context(
         "jobs": jobs,
         "manual": manual,
         "expect": expect,
+        "clampings": clampings,
     }
 
 

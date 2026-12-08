@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="560"/>
-  <!-- Hand picture, plan view, column at the top, to scale at 2.1 px/mm (generated from the plan's [parameters]: the plate 9.0 x 6.0 in, the arc's centre X0 Y0 113.52 mm from the left end and 50.988 in front of the back edge (back edge 42 deg above the arc's quarter), the bend radius 76.2, the 1/2 in end mill 12.7, the 1/4 in ball 6.35, the stud holes, the clamp points; the spoil board 9.5 x 6.5 in (spoil_margin_mm round the plate) under it, fixture-plate fill). The step clamps' straps and studs are not on record: drawn schematic. -->
+  <!-- Hand picture, plan view, column at the top, to scale at 2.1 px/mm (generated from the plan's [parameters]: the plate 9.0 x 6.0 in, the arc's centre X0 Y0 113.52 mm from the left end and 50.988 in front of the back edge (back edge 42 deg above the arc's quarter), the bend radius 76.2, the 1/2 in end mill 12.7, the 1/4 in ball 6.35, the stud holes, the clamp points; the spoil board 9.5 x 6.5 in (the plate spoil_margin_mm in from each end, its back edge flush with the board's, the board spoil_front_mm in front of it) under it, fixture-plate fill). The step clamps' straps and studs are not on record: drawn schematic. -->
   <text class="title" x="20.0" y="18.0">Setup 3: plate A on the spoil board, T1 pecking the first stud hole (plan, 2.1 px/mm)</text>
   <rect class="fixture-table" x="0" y="28" width="760" height="482"/>
-  <rect class="fixture-plate" x="120.3" y="76.7" width="506.7" height="346.7"/>
+  <rect class="fixture-plate" x="120.3" y="90.0" width="506.7" height="346.7"/>
   <rect class="part-kept" x="133.6" y="90.0" width="480.1" height="320.0"/>
   <rect class="clamp" x="-863.1" y="276.7" width="1076.7" height="53.3"/>
   <rect class="clamp" x="-676.4" y="170.0" width="1076.7" height="53.3"/>

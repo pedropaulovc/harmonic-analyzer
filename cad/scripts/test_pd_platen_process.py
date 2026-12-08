@@ -208,6 +208,26 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
 
 
+def test_every_setup_stays_inside_the_mills_reach_on_the_table(ctx, tmp_path) -> None:
+    """#4225: the bar placed once for Setups 2-6, each setup's files and
+    touches inside the spindle's 3-177 mm back from the table's front edge,
+    and what stands farthest back clear of the column's bracket. The edges'
+    old 2.54 mm Y approach left pd-platen-04-platen no placement window."""
+    _post(ctx, tmp_path)
+    travel = SHOP["machines"]["pm-30mv"]["travel_mm"]
+    assert cam_nc.travel_findings(tmp_path, ctx["clampings"], travel) == []
+    run = sorted(program for clamping in ctx["clampings"] for program in clamping["programs"])
+    assert sorted(set(run)) == sorted(name for name, _ops in RECIPE.PROGRAMS)
+    # Setup 6 holds the bar within 1.3 mm of both ends of its window.
+    for shift in (-1.3, 1.3):
+        moved = [{**c, "table_y0_mm": c["table_y0_mm"] + shift} for c in ctx["clampings"]]
+        flagged = {f.program for f in cam_nc.travel_findings(tmp_path, moved, travel)}
+        assert "clamping Setup 6" in flagged
+    # The largest blank's back edge stands 13.6 short of the bracket.
+    deeper = [{**c, "rear_mm": c["rear_mm"] + 4.0} for c in ctx["clampings"]]
+    assert {f.program for f in cam_nc.travel_findings(tmp_path, deeper, travel) if f.check == "column"} == {"clamping Setup 6"}
+
+
 @pytest.mark.parametrize(
     ("key", "value", "detail"),
     [
@@ -219,6 +239,9 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("x0_from_bar_left_mm", 88.9, "x0_from_bar_left_mm"),
         ("y_set_mm", -143.637, "y_set_mm"),
         ("z_touch_y_mm", -122.174, "z_touch_y_mm"),
+        ("bar_y0_table_mm", 155.0, "bar_y0_table_mm"),
+        ("platen_jog_lo_mm", 154.114, "platen_jog_lo_mm"),
+        ("platen_jog_hi_mm", 20.511, "platen_jog_hi_mm"),
         ("z_touch_inset_in", 0.3, "overhangs the blank"),
         ("third_cut_max_mm", 4.7, "third_cut_max_mm"),
         ("final_face_doc_max_mm", 0.6223, "final_face_doc_max_mm"),
@@ -319,14 +342,14 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         # The left edge's first pass dropped: the second takes both steps.
         (
             "edges",
-            lambda line: line == "G0 X-10.710 Y20.511",
-            lambda line: "G0 X-8.657 Y20.511",
+            lambda line: line == "G0 X-10.710 Y18.971",
+            lambda line: "G0 X-8.657 Y18.971",
             "passes",
         ),
         # A right-edge pass stopped short of the back corner.
         (
             "edges",
-            lambda line: line == "G1 Y20.511 F{feed}",
+            lambda line: line == "G1 Y18.971 F{feed}",
             lambda line: "G1 Y-20.000 F{feed}",
             "passes",
         ),
@@ -403,10 +426,10 @@ def test_an_edge_pass_run_the_other_way_is_caught(ctx, tmp_path) -> None:
     the plate on the cutter's right, a climb cut."""
     seeded = copy.deepcopy(ctx)
     lines = _lines(seeded, "edges")
-    start = lines.index("G0 X282.877 Y-154.114")
-    cut = lines.index("G1 Y20.511 F{feed}", start)
-    lines[start] = "G0 X282.877 Y20.511"
-    lines[cut] = "G1 Y-154.114 F{feed}"
+    start = lines.index("G0 X282.877 Y-152.574")
+    cut = lines.index("G1 Y18.971 F{feed}", start)
+    lines[start] = "G0 X282.877 Y18.971"
+    lines[cut] = "G1 Y-152.574 F{feed}"
     _post(seeded, tmp_path)
     assert {"engagement", "passes"} <= {
         finding.check for finding in _findings(seeded, tmp_path)

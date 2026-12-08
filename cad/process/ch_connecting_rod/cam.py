@@ -1383,8 +1383,15 @@ def context(
     # grabs and turns on its friction-driven arbor). Between passes the saw
     # rises to saw_clear, its stack's lowest point clear over the stock. The
     # first, light pass is a section of its own, before the witness-line
-    # stop.
-    saw_y = (-load - saw_r - APPROACH_MM, saw_r + APPROACH_MM)
+    # stop. The disc meets the crowns only within its chord's half-width h
+    # of its centre, h at the slot's deepest limit (deeper than every
+    # pass): each pass starts and ends that and APPROACH_MM beyond the load,
+    # the disc clear of the crowns, so it leaves along Y, never lifting in
+    # its kerf, and the file fits the spindle's 180 mm Y reach on the table
+    # (owner measurement 2026-12-08, #4225).
+    saw_h = math.sqrt(saw_r**2 - (saw_r - slot_deepest) ** 2)
+    _agree(plan, "saw_chord_half_mm", saw_h)
+    saw_y = (-load - saw_h - APPROACH_MM, saw_h + APPROACH_MM)
     slot_light_lines = _side(
         [crown_x + saw_r - slot_light], saw_zs[:1], saw_y, t_max, saw_clear
     )

@@ -164,6 +164,27 @@ x0_from_bar_left_mm = 93.726
 y0_from_bar_front_mm = 143.637
 x_set_mm = -95.121
 y_set_mm = -145.032
+# Where the bar goes on the table (Setups 2-6: it stays clamped, so every
+# file runs in one placement): the spindle reaches only Y 0-180 mm back
+# from the table's front edge (owner measurement 2026-12-08; cnc.toml
+# cnc.pm-30mv, held 3 mm inside each end) and the column's bellows bracket
+# stands just above the table behind it. The bar's front edge
+# bar_front_table_mm (.52 in) behind the table's front edge puts G54 Y0
+# bar_y0_table_mm behind it (cam.py agrees it): about the middle of the
+# 11.94-14.39 pd-platen-04-platen's reach allows (Setups 2-5 allow
+# 6.94-15.71, Setup 2's touch on the bar's front edge the lower); the
+# largest blank's back edge then stands 13.6 short of the bracket at that
+# file's front-most Y. Each setup's jog check before
+# cutting (G54 Y, sizes: the plan prints the signs): the lowest and
+# highest Y its files and touches take the spindle to (cam.py agrees them).
+bar_front_table_mm = 13.208
+bar_y0_table_mm = 156.845
+bar_jog_lo_mm = 147.572
+bar_jog_hi_mm = 17.653
+face_jog_lo_mm = 139.374
+face_jog_hi_mm = 11.677
+platen_jog_lo_mm = 152.574
+platen_jog_hi_mm = 18.971
 # Setup 6's Z0 is touched over the spot Setup 5 mics: the middle of the
 # blank's FRONT edge, z_touch_inset_in (1/2 in) in from it (z_touch_x_mm,
 # z_touch_y_mm in the work frame), the 3D probe on P there; the entry is
@@ -465,7 +486,7 @@ uses = ["square", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off the table. The 1/2 × 6 × 18 in 6061 bar on the two 1-2-3 blocks lying flat (1 in up), one crosswise under each end, 1/2 in in from the end; the 1 in pair of the thin parallel set standing on edge across the bar under it, 5 in from each end, 1 in in from its front edge; the two screw jacks under its middle, one near each long edge, run up finger-tight. No span under the bar is over 4 in. Two step clamps (LMS 1268 kit) on each end from studs beyond the ends, bearing over the block; no clamp, stud or nut more than 2 in in from an end. Long edges along X by eye, within 1/16 in over the bar. The bar stays clamped until op 590."
+holding = "Vise off the table. The 1/2 × 6 × 18 in 6061 bar on the two 1-2-3 blocks lying flat (1 in up), one crosswise under each end, 1/2 in in from the end; the 1 in pair of the thin parallel set standing on edge across the bar under it, 5 in from each end, 1 in in from its front edge; the two screw jacks under its middle, one near each long edge, run up finger-tight. No span under the bar is over 4 in. The bar's front edge {{process.bar_front_table_mm:in.2f}} in behind the table's front edge, measured with the combination square's blade at each end: the spindle reaches only 180 mm (7.09 in) back from that edge and the column's bellows bracket stands just above the table behind it, so nothing may stand behind the bar's back edge. Two step clamps (LMS 1268 kit) on each end from studs beyond the ends, bearing over the block; no clamp, stud or nut more than 2 in in from an end, and every one within the bar's width (none in the T-slot behind its back edge). Long edges along X by eye, within 1/16 in over the bar. The bar stays clamped until op 590."
 datum = "Programs pd-platen-01-bar-skim and pd-platen-02-bar-relief. `G54` X and Y, set here once for every program of this traveler: X0 {{process.x0_from_bar_left_mm:in.3f}} right of the bar's left end, Y0 {{process.y0_from_bar_front_mm:in.3f}} behind its front edge (where the platen's left and bottom edges will be); +Y toward the back of the table. Z0 here: the skimmed bar top, its high point less {{process.bar_skim_mm:in.3dot}}."
 diagram = { file = "diagrams/bar.svg", alt = "To scale, from above: the fixture bar on the table, a 1-2-3 block under each end, a 1 in parallel on edge across it 5 in from each end, two screw jacks under the middle and two step clamps on each end; the 1/2 in end mill on a middle pass of pd-platen-01-bar-skim, along X, over the hatched patch where the blank goes; X0 {{process.x0_from_bar_left_mm:in.3f}} from the bar's left end, Y0 {{process.y0_from_bar_front_mm:in.3f}} behind its front edge." }
 envelope = { x_span_mm = ["{{process.x0_from_bar_left_mm}}", "{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.bar_skim_margin_mm}}", 5.08], y_span_mm = ["{{process.blank_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 7.62], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{process.bar_top_min_mm}}", -3.81], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
@@ -480,8 +501,8 @@ instruction = "`G54` X0 and Y0 from the bar's left end and front edge with the 3
 instruction_detailed = "3D probe: the bar's left end toward +X, between the two clamps, `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (bar's left end −{{process.x0_from_bar_left_mm:in.4dot}} − probe radius .0549); its front edge toward +Y at mid-length, `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (bar's front edge −{{process.y0_from_bar_front_mm:in.4dot}} − probe radius .0549)."
 
 [[setups.operations]]
-instruction = "`G54` Z0: the bar top's high point less the {{process.bar_skim_mm:in.3dot}} skim."
-instruction_detailed = "3D probe, ball over the bar top at mid-length and 5 in either side, then again at the highest of the three: `G10 L20 P1 Z{{process.bar_skim_mm:in.4dot}}` (the bar skim). Probe out; console `M6 T1` (1/2 in end mill, at least 1.00 in out of the collet)."
+instruction = "`G54` Z0: the bar top's high point less the {{process.bar_skim_mm:in.3dot}} skim. Then the jog check: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}."
+instruction_detailed = "3D probe, ball over the bar top at mid-length and 5 in either side, then again at the highest of the three: `G10 L20 P1 Z{{process.bar_skim_mm:in.4dot}}` (the bar skim). Probe out; console `M6 T1` (1/2 in end mill, at least 1.00 in out of the collet). Jog check (every file's reach), Z clear: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}, there the bar and clamps about .65 in in front of the column's bellows bracket. Short of either: slide the bar along Y by the shortfall (toward you if short at the +Y), clamp, set `G54` X and Y again; short at both: stop."
 
 [[setups.operations]]
 fluid = "aluminium.mill"
@@ -577,8 +598,8 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "`G54` Z0: the top's high point less the {{process.face_cut_mm:in.4dot}} cut."
-instruction_detailed = "3D probe, ball over the blank at its middle and 1 in in from each end, then again at the highest: `G10 L20 P1 Z{{process.face_cut_mm:in.4dot}}` (the face cut). Probe out; console `M6 T1` (1/2 in end mill, at least 1.00 in out)."
+instruction = "`G54` Z0: the top's high point less the {{process.face_cut_mm:in.4dot}} cut. Then the jog check: `G54` Y{{process.face_jog_hi_mm:in.4dot}} and Y-{{process.face_jog_lo_mm:in.4dot}}."
+instruction_detailed = "3D probe, ball over the blank at its middle and 1 in in from each end, then again at the highest: `G10 L20 P1 Z{{process.face_cut_mm:in.4dot}}` (the face cut). Probe out; console `M6 T1` (1/2 in end mill, at least 1.00 in out). Jog check, Z clear: `G54` Y{{process.face_jog_hi_mm:in.4dot}} and Y-{{process.face_jog_lo_mm:in.4dot}}; short of either: stop (the bar has moved since Setup 2)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -626,8 +647,8 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "`G54` Z0: P's high point less the {{process.face_cut_mm:in.4dot}} cut."
-instruction_detailed = "3D probe, ball over the blank at its middle and 1 in in from each end, then again at the highest: `G10 L20 P1 Z{{process.face_cut_mm:in.4dot}}` (the face cut)."
+instruction = "`G54` Z0: P's high point less the {{process.face_cut_mm:in.4dot}} cut. Then the jog check, as Setup 3's."
+instruction_detailed = "3D probe, ball over the blank at its middle and 1 in in from each end, then again at the highest: `G10 L20 P1 Z{{process.face_cut_mm:in.4dot}}` (the face cut). Jog check, Z clear: `G54` Y{{process.face_jog_hi_mm:in.4dot}} and Y-{{process.face_jog_lo_mm:in.4dot}}; short of either: stop, as Setup 3."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -669,8 +690,8 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "`G54` Z0: B's high point less the {{process.face_cut_mm:in.4dot}} cut."
-instruction_detailed = "3D probe, ball over the blank at its middle and 1 in in from each end, then again at the highest: `G10 L20 P1 Z{{process.face_cut_mm:in.4dot}}` (the face cut)."
+instruction = "`G54` Z0: B's high point less the {{process.face_cut_mm:in.4dot}} cut. Then the jog check, as Setup 3's."
+instruction_detailed = "3D probe, ball over the blank at its middle and 1 in in from each end, then again at the highest: `G10 L20 P1 Z{{process.face_cut_mm:in.4dot}}` (the face cut). Jog check, Z clear: `G54` Y{{process.face_jog_hi_mm:in.4dot}} and Y-{{process.face_jog_lo_mm:in.4dot}}; short of either: stop, as Setup 3."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -702,7 +723,7 @@ machine_ref = "pm-30mv"
 holding = "As Setup 3 with the blank turned over end for end: fresh tape on the bar and on face B, glue between; B down, P up (the arrow pointing down), the FRONT edge flush with the bar's front edge, the other end on the scribed line, both within 1/16 in; the bar's tape cut away over the four relief pockets. The plate lies mirrored against the drawing's view, its bottom edge at the back."
 datum = "Program pd-platen-04-platen. `G54` X and Y as set in Setup 2: X0 the left edge, Y0 the bottom edge as drawn, at the back; work X is the hole table's X LOC, work Y minus its Y LOC (hole B1 at X {{cad.guide_b1_station_in:.3f}}, Y −{{cad.guide_b1_height_in:.3f}}). Z0 the plate's underside (B, on the tape stack), set from P's top less the miked thickness, so the stack under it does not enter; elsewhere it differs by at most the stack check's .002."
 diagram = { file = "diagrams/platen.svg", alt = "To scale, plan and section: the blank P up on its tape stack on the bar, whole, the face skim hatched over it, the bar's relief pockets under it; the 1/2 in end mill on a middle pass of pd-platen-04-platen along X, facing P to {{process.thickness_target_mm:in.3dot}} over the underside (Z0); the edges and the holes, cut later in the file, each in its own picture; X0 at the left edge, Y0 at the back edge." }
-envelope = { x_span_mm = ["{{process.x0_from_bar_left_mm}}", "{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 7.62], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}", "{{process.tape_stack_max_mm}}", "{{process.third_cut_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{process.bar_top_min_mm}}", "{{process.guide_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_min_mm}}"] }
+envelope = { x_span_mm = ["{{process.x0_from_bar_left_mm}}", "{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.175], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}", "{{process.tape_stack_max_mm}}", "{{process.third_cut_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{process.bar_top_min_mm}}", "{{process.guide_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_min_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.length_target_mm}}"], seat = "skimmed fixture bar", seat_mm = ["{{process.seat_left_mm}}", "{{process.seat_right_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "platen", kind = "part", area_mm2 = "{{process.bond_patch_area_mm2}}", width_mm = "{{process.height_target_mm}}" }] } }
 
@@ -727,8 +748,8 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "`G54` Z0: the plate's underside, from Setup 5's reading and the 3D probe touched on P over the miked spot."
-instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the miked spot: the middle of the FRONT edge, {{process.z_touch_inset_in:fraction}} in in), ball over P: `G10 L20 P1 Z` followed by the reading. Probe out."
+instruction = "`G54` Z0: the plate's underside, from Setup 5's reading and the 3D probe touched on P over the miked spot. Then the jog check: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}."
+instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the miked spot: the middle of the FRONT edge, {{process.z_touch_inset_in:fraction}} in in), ball over P: `G10 L20 P1 Z` followed by the reading. Probe out. Jog check (files 04 to 08), Z clear: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}, there the plate about .5 in in front of the column's bellows bracket; short of either: stop, as Setup 3."
 
 [[setups.operations]]
 speed_kind = "spindle"

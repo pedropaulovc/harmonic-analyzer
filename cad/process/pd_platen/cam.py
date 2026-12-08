@@ -114,6 +114,12 @@ MACHINE_Z_TOP_MM = 0.0
 # ends, and edge passes this far clear of its edges, so every plunge and
 # stepover link is in the air beside it.
 APPROACH_MM = 2.54
+# The left and right edges' passes run along Y: they enter and leave only
+# this far past the largest gated blank, so pd-platen-04-platen fits the
+# spindle's 180 mm Y reach on the table with room to place the bar (owner
+# measurement 2026-12-08, #4225). The cutter still meets the blank's edge
+# at the cutting feed from the air.
+EDGE_Y_APPROACH_MM = 1.0
 # Faces reach at least this far past the stock's long edges.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
@@ -934,7 +940,7 @@ def context(
     # and right passes run past the largest blank; the front and back ones,
     # cut after them, past the finished ends.
     edge_z = -through
-    run_y = (blank_y[1] + r + APPROACH_MM, blank_y[0] - r - APPROACH_MM)
+    run_y = (blank_y[1] + r + EDGE_Y_APPROACH_MM, blank_y[0] - r - EDGE_Y_APPROACH_MM)
     run_x = (-r - APPROACH_MM, length + r + APPROACH_MM)
     edges = {
         "left": ("X", [-(s + r) for s in left["left"]], run_y),
@@ -1300,6 +1306,53 @@ def context(
         if span > travel[axis]:
             raise ValueError(f"the {axis} travel {span:.1f} is over {travel[axis]}")
 
+    # The clampings on the table (cam_nc holds each to the mill's travel and
+    # to the spindle's reach on the table, cnc.toml cnc.pm-30mv; #4225): the
+    # bar stays clamped from Setup 2 to Setup 6, its front edge
+    # bar_front_table_mm behind the table's front edge, so each setup's
+    # files run in one placement, G54 Y0 bar_y0_table_mm behind that edge.
+    # Each reaches its files' moves and its touches (Setup 2's front-edge Y
+    # touch from the probe radius and 2.54 in front of it, Setup 6's Z
+    # touch); the rear-most of what stands there is the bar's back edge, or
+    # the largest blank's once bonded (the step clamps stand on the bar's
+    # ends within its width, their studs in front of its back edge).
+    _agree(plan, "bar_y0_table_mm", p["bar_front_table_mm"] + y0_bar)
+    lines_of = {key: lines for job in jobs for key, _label, lines in job["ops"]}
+    lines_of |= {key: section["gcode"] for key, section in manual.items()}
+    bonded = max(bar_y[1], blank_y[1])
+    placements = (
+        ("bar", ("Setup 2",), PROGRAMS[0:2], [_r(-(y0_bar + probe_r + 2.54))], bar_y[1]),
+        ("face", ("Setup 3", "Setup 4", "Setup 5"), PROGRAMS[2:3], [], bonded),
+        ("platen", ("Setup 6",), PROGRAMS[3:], [p["z_touch_y_mm"]], bonded),
+    )
+    clampings = []
+    for setup, titles, programs, touches, rear in placements:
+        ys = list(touches)
+        for _program, sections in programs:
+            for section in sections:
+                for key in (section,) if isinstance(section, str) else section:
+                    ys += [float(y) for line in lines_of[key] if not line.startswith("G53")
+                           for y in re.findall(r"\bY(-?[\d.]+)", line)]
+        # The jog check before cutting (the plan prints sizes, writing
+        # each sign).
+        _agree(plan, f"{setup}_jog_lo_mm", -min(ys))
+        _agree(plan, f"{setup}_jog_hi_mm", max(ys))
+        clampings += [
+            {
+                "name": title,
+                "programs": [name for name, _sections in programs],
+                "reach": {"y": touches},
+                "table_y0_mm": p["bar_y0_table_mm"],
+                "rear_mm": _r(rear),
+            }
+            for title in titles
+        ]
+    # Setup 2's jog check goes to pd-platen-04-platen's extremes (the bar is
+    # placed once for every file): they must be the farthest of all.
+    for setup in ("bar", "face"):
+        if p[f"{setup}_jog_lo_mm"] > p["platen_jog_lo_mm"] or p[f"{setup}_jog_hi_mm"] > p["platen_jog_hi_mm"]:
+            raise ValueError(f"{setup}_jog: Setup 2's jog check (Setup 6's extremes) misses its reach")
+
     return {
         "stem": STEM,
         "step": step_path,
@@ -1311,6 +1364,7 @@ def context(
         "jobs": jobs,
         "manual": manual,
         "expect": expect,
+        "clampings": clampings,
     }
 
 
