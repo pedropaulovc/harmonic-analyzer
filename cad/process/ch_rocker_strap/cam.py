@@ -117,10 +117,13 @@ FLIP_LIFT_MM = 50.0
 # of the clamp pockets' back walls between pockets 1 and 2. A 1/2 in feeler
 # blade under the cutter, and the cutter itself, stay this far inside that
 # bare window; the cutter stands this far behind the plate's front edge (the
-# blade's way in).
+# blade's way in), and the blade this far outside the moving jaw's left side
+# (the jaws grip the plate's front face; the plate's .X length and its
+# centring by eye move the jaw along it).
 LENGTH_CHECK_FEELER_HALF_WIDTH_MM = 6.35
 LENGTH_CHECK_TAPE_CLEAR_MM = 2.0
 LENGTH_CHECK_BEHIND_PLATE_FRONT_MIN_MM = 6.35
+LENGTH_CHECK_JAW_CLEAR_MM = 6.35
 # The posted outline's cutter centre may stray from its offset by this share
 # of the tightest printed band locating that edge; the rest is the machine's.
 BAND_FRACTION = 0.1
@@ -718,6 +721,10 @@ def context(
     reach = max(r8th, LENGTH_CHECK_FEELER_HALF_WIDTH_MM) + LENGTH_CHECK_TAPE_CLEAR_MM
     if not window_x[0] + reach <= cx <= window_x[1] - reach:
         raise ValueError(f"length check X {cx} and its feeler are not {LENGTH_CHECK_TAPE_CLEAR_MM} mm inside the bare window X {window_x}")
+    plate_mid = p["plate_start_x_mm"] + p["plate_length_mm"] / 2
+    jaw_left = plate_mid - p["vise_jaw_width_mm"] / 2
+    if cx + LENGTH_CHECK_FEELER_HALF_WIDTH_MM > jaw_left - LENGTH_CHECK_JAW_CLEAR_MM:
+        raise ValueError(f"length check X {cx}: its feeler is not {LENGTH_CHECK_JAW_CLEAR_MM} mm clear of the vise jaw from X {jaw_left:.2f}")
     if (cy + r8th) > p["clamp_pocket_back_wall_y_mm"] - LENGTH_CHECK_TAPE_CLEAR_MM:
         raise ValueError(f"length check Y {cy} is not {LENGTH_CHECK_TAPE_CLEAR_MM} mm in front of the tape cut at the pockets' back walls")
     if (cy - r8th) - plate_front < LENGTH_CHECK_BEHIND_PLATE_FRONT_MIN_MM:
