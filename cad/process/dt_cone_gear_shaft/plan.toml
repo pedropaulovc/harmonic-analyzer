@@ -8,9 +8,9 @@
 #   the drawing permits no centre in the tip (the socket is there).
 # - Setup 3, lathe, 3-jaw on .48 of the other end, 7.75 out, end T on the
 #   MT3 dead centre while the AR tool cuts from it (Ops 60-80), then on the
-#   MT3 live centre; the follow rest rides land 1 behind the tool for its
-#   roughing passes and its first finish pass. Z0 end T; every station -Z
-#   from it. The lands are
+#   MT3 live centre; the follow rest, bolted to the saddle's headstock side,
+#   rides land 1 ahead of the tool for its roughing passes and its first
+#   finish pass. Z0 end T; every station -Z from it. The lands are
 #   roughed, then the journal, its passes stopped by hand .25 short of the
 #   jaws (owner ruling 2026-11-24 on #3402: "Route note only (rough the
 #   journal in the same chucking as the land, dial it true in the 4-jaw
@@ -166,6 +166,15 @@ jaw_clear_in = 0.25
 # Roughing leaves .010 a side on the lands and .016 a side on the journal.
 rough_stock_in = 0.01
 rough_seat_z_in = 5.379
+# The follow rest's fingers ride a lead L (rest_lead_max_in at most) ahead of
+# the AR tool, so a land-1 pass on the rest stops its feed at DRO Z-(this - L),
+# the fingers rest_clear_in short of the roughed collar face, and goes on to
+# rough_seat_z_in with them backed off: that last stretch lies within 1.05 of
+# the collar, nearer the jaws, about 4-7e-4 mm/N against 9.2e-4 at the worst
+# (Z-3.2) fixed-pinned.
+rest_clear_in = 0.05
+rest_stop_z_in = 5.329
+rest_lead_max_in = 1.0
 rough_step_z_in = 0.466
 land_1_rough_in = 0.395
 land_2_rough_in = 0.27
@@ -419,16 +428,19 @@ cut_diameter_mm = 1.191
 # confirm later but i am sure it fits"). Between the jaws and the centre
 # (7.75), land 1 (Ø.376, L/d about 20) gives about 6.8e-4 mm/N at mid-land
 # fixed-pinned, so a .030-a-side roughing pass (50-80 N) springs it
-# .03-.05 mm. The on-hand follow-rest-pm-1127 rides land 1 behind the AR
-# tool, its two fingers on the diameter each pass has just cut (the
-# lathe's manual: the turning tool takes the third finger's place): Op
-# 60's land-1 passes and Op 90's first pass to Ø.3760. The .0005-a-side
-# passes after it push a few newtons and run with the rest off, so the
-# gears are tried along the whole land. Its finger range is not published
-# for this lathe; the capacity evidence is on fixtures.follow-rest-pm-1127.
-# Op 50 confirms at first use, before any cut, that the fingers close on
-# Ø.375. Every op stays cut_kind "other" (option B, turning_deflection,
-# was not chosen).
+# .03-.05 mm. The on-hand follow-rest-pm-1127 bolts to the saddle's
+# headstock side, as dt_pinion_arbor runs it, its two fingers a lead L ahead
+# of the AR tool on the diameter each pass has not yet cut (the lathe's
+# manual: the turning tool takes the third finger's place; its sibling
+# PM-1228VF-LB's: support "directly ahead of the cutting tool"). It rides
+# Op 60's land-1 passes and Op 90's first pass to Ø.3760, each stopped at
+# DRO Z-(rest_stop_z_in - L), the fingers then backed off clear of the
+# collar. The .0005-a-side passes after it push a few newtons and run with
+# the rest off, so the gears are tried along the whole land. Its finger
+# range is not published for this lathe; the capacity evidence is on
+# fixtures.follow-rest-pm-1127. Op 50 confirms at first use, before any
+# cut, that the fingers close on Ø.375. Every op stays cut_kind "other"
+# (option B, turning_deflection, was not chosen).
 [[setups]]
 machine_kind = "lathe"
 title = "Turn the lands from end T on the centres; rough the journal"
@@ -436,9 +448,9 @@ uses = ["dead-centre", "live-centre", "follow-rest", "loupe", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Turned round: 3-jaw on the other end, end T {{process.stickout_in:.2dot}} in out of the jaw fronts (rule), about .48 in the jaws. Ops 60–80: wipe end T's centre hole; a dab of {{fluid.centre}} on the MT3 dead centre's point; bring it in, the quill snug and locked. Feel the centre again before each pass: the shaft lengthens as it warms. From Op 90 (Op 80 swaps them): the MT3 live centre in end T, the quill snug and locked. Land 1's passes on the follow rest (Ops 60 and 90): it bolts to the saddle, its two fingers (top and back) ride the diameter just cut, the AR tool's point just ahead of them toward the chuck. Each such pass starts with the fingers backed off; once they stand over the new diameter (about .50 in on), stop the feed and the spindle, bring each finger in until it just touches, a drop of {{fluid.finish}} on each, lock them, and feed on."
+holding = "Turned round: 3-jaw on the other end, end T {{process.stickout_in:.2dot}} in out of the jaw fronts (rule), about .48 in the jaws. Ops 60–80: wipe end T's centre hole; a dab of {{fluid.centre}} on the MT3 dead centre's point; bring it in, the quill snug and locked. Feel the centre again before each pass: the shaft lengthens as it warms. From Op 90 (Op 80 swaps them): the MT3 live centre in end T, the quill snug and locked. Land 1's passes on the follow rest (Ops 60 and 90): it bolts to the saddle's headstock side, its two fingers (top and back) a lead L ahead of the AR tool's left edge toward the chuck. Bolted on, measure L with the rule and write it: under {{process.rest_lead_max_in:.2dot}}; if not, slide the rest along the saddle and measure again. Before each such pass, spindle stopped, the tool at the pass's start: bring each finger in onto the diameter the pass has not yet cut until it just touches, a drop of {{fluid.finish}} on each, and lock them. Stop the feed at DRO Z−({{process.rest_stop_z_in:.3dot}} − L), the fingers then {{process.rest_clear_in:.2dot}} short of the collar's face; back them off and feed on to the pass's end."
 datum = "Z0 (carriage DRO) end T, set by each tool on its rim before it cuts a station; every station is −Z from it. Cross-slide DRO in inch diameter mode."
-diagram = { file = "diagrams/turn.svg", alt = "To scale: the piece in the 3-jaw {{process.stickout_in:.2dot}} in out, the MT3 dead centre in end T (Z0); the AR tool roughing the lands toward the chuck, the follow rest's fingers on the diameter just cut behind it, the finished lands dashed." }
+diagram = { file = "diagrams/turn.svg", alt = "To scale: the piece in the 3-jaw {{process.stickout_in:.2dot}} in out, the MT3 dead centre in end T (Z0); the AR tool roughing the lands toward the chuck, the follow rest's fingers a lead L ahead of it on the diameter it has not yet cut, the finished lands dashed." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.land_2_dia_least_mm}}", support = "tailstock" }
 
 [[setups.operations]]
@@ -448,7 +460,7 @@ uses = ["telescoping"]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Before the dead centre goes in, the follow rest's first use on this size: the 3/8 drill in the tailstock drill chuck, its point just short of end T. Bolt the rest to the saddle, the cross slide backed off, and run the carriage until its fingers stand over the drill's body (Ø.375 over its margins); wind each finger in onto it. Back them off, lift the rest off, and take the drill chuck out of the quill."
+instruction = "Before the dead centre goes in, the follow rest's first use on this size: the 3/8 drill in the tailstock drill chuck, its point just short of end T. Bolt the rest to the saddle's headstock side, the cross slide backed off clear of the drill chuck, and run the carriage until its fingers stand over the drill's body (Ø.375 over its margins); wind each finger in onto it. Back them off, lift the rest off, and take the drill chuck out of the quill."
 inspection = "Both fingers touch the drill's body with travel left: they close on land 1's Ø.3760. Either runs out of travel first: stop before any cut and set the blank aside; land 1 is not turned without the rest."
 gauge_checks = "other"
 uses = ["drill-3-8"]

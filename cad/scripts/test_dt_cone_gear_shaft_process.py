@@ -122,6 +122,10 @@ def test_the_lathe_stations_are_the_drawings_lengths() -> None:
     # Roughing stops the stated stock short of each face.
     assert p["rough_seat_z_in"] == pytest.approx(p["seat_z_in"] - p["rough_stock_in"])
     assert p["rough_step_z_in"] == pytest.approx(p["step_z_in"] - p["rough_stock_in"])
+    # A land-1 pass on the follow rest stops its feed with the fingers (a
+    # lead L ahead of the tool) the stated clearance short of the roughed
+    # collar face.
+    assert p["rest_stop_z_in"] == pytest.approx(p["rough_seat_z_in"] - p["rest_clear_in"])
     # The journal is roughed from clear of the thrust face's place to short
     # of the jaws, and the front end's place lies inside what was roughed.
     collar = f["collar"]["length_nominal"] / IN

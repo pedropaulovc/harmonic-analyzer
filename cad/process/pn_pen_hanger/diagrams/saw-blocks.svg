@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, Op 40, plan of the Evolution saw bed at 60 px/in: the 1/2 x 1 in 6061 flat on the bed, a 1 in face down, one long edge against the fence (its 1 in width across the bed), its long end in the saw's vise, the blade (edge on, .09 kerf) 1.40 from its end: one 1.40 x 1 block of the spoil plate; the second is cut the same way. The bar's length beyond is broken. -->
+  <rect class="paper" x="0" y="0" width="760" height="250"/>
+  <text class="title" x="20" y="22">Setup 1, Op 40: plan of the saw bed, a 1 in block cut off the 1/2 x 1 in 6061 flat (to scale, 60 px/in)</text>
+  <rect class="fixture-table" x="20" y="40" width="720" height="150"/>
+  <rect class="fixture-plate" x="20" y="48" width="720" height="16"/>
+  <text class="label" x="30" y="60">fence</text>
+  <rect class="part-kept" x="30" y="64" width="84.0" height="60"/>
+  <path class="part-rest" d="M 119.4 64 H 735 L 729 84 L 737 104 L 735 124 H 119.4 Z"/>
+  <rect class="cutter" x="114.0" y="44" width="5.4" height="96"/>
+  <rect class="clamp" x="560" y="124" width="140" height="18"/>
+  <rect class="fixture-vise" x="560" y="142" width="140" height="22"/>
+  <text class="label-on-clamp" x="570" y="138">saw vise jaw</text>
+  <text class="label" x="300" y="98">1/2 x 1 in 6061 flat, a 1 in face on the bed;</text>
+  <text class="label" x="300" y="114">its long end in the vise</text>
+  <text class="label" x="30" y="214">block 1.35–1.40 x 1 (two)</text>
+  <line class="leader" x1="60" y1="202" x2="72" y2="124"/>
+  <circle class="leader-dot" cx="72" cy="124" r="2"/>
+  <text class="label" x="250" y="236">saw blade 1.40 from the bar's end</text>
+  <line class="leader" x1="248" y1="228" x2="116.7" y2="140"/>
+  <circle class="leader-dot" cx="116.7" cy="140" r="2"/>
+</svg>

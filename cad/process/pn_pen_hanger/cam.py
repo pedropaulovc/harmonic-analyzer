@@ -444,13 +444,13 @@ def context(
             raise ValueError("a pin pilot hole is off the spoil plate's left end")
     if corners[0][0] - 2 * r8 < spoil_at - 1e-6:
         raise ValueError("the outline's plunge at the top end is off the spoil plate")
-    # The plate runs past the shortest blank's right end at its leftmost
+    # The plate runs past the longest blank's right end at its leftmost
     # placement, so the whole strap (foot included) is cut over it and the
-    # plan's beam seat (to blank_length_min_mm) is true (owner ruling
-    # 2026-12-07, option B).
+    # plan's beam seat to the blank's end is true (owner ruling 2026-12-07,
+    # option B).
     if (
         p["spoil_plate_start_min_mm"] + p["spoil_plate_length_mm"]
-        < p["blank_length_min_mm"] - 1e-6
+        < p["blank_length_max_mm"] - 1e-6
     ):
         raise ValueError("the spoil plate stops short of the blank's right end")
 

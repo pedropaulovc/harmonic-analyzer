@@ -24,9 +24,9 @@ title = "Pen hanger"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 CF steel strap (1/8 x 1-1/2 in flat) + C260 ultra-formable brass U-guide (.063 in sheet)"
-stock = "Qty 1. Strap: {{process.blank_thickness_in:fraction}} x {{process.blank_width_in:.1f}} in 1018 CF flat ({{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in). U-guide: .063 in C260 brass sheet (3.55 x .60 in strip, developed length 3.41 x .480 in). Spoil plate: 1.35–1.40 x 7 in strip off a 7.05 in length of 1/2 x 6 in 6061 flat."
+stock = "Qty 1. Strap: {{process.blank_thickness_in:fraction}} x {{process.blank_width_in:.1f}} in 1018 CF flat ({{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in). U-guide: .063 in C260 brass sheet (3.55 x .60 in strip, developed length 3.41 x .480 in). Spoil plate: 1.35–1.40 x 6 in piece off 1/2 x 6 in 6061 flat and two 1.35–1.40 in lengths off 1/2 x 1 in 6061 flat."
 shop = "../shop"
-stock_refs = ["1018-flat-1-8x1-1-2", "c260-sheet-063-6x6", "6061-flat-1-2x6-54in"]
+stock_refs = ["1018-flat-1-8x1-1-2", "c260-sheet-063-6x6", "6061-flat-1-2x6-54in", "6061-flat-1-2x1-24in"]
 material_key = "rocker-1018-cold-finished"
 milling_material = "steel_1018"
 
@@ -75,24 +75,26 @@ u_inner_span_mm = 39.7256
 # Holding, Setup 2 (vise-pm-6): 1/2 in 6061 spoil plate on two 1 in parallels.
 # The plate runs under the strap blank's whole length (owner ruling
 # 2026-12-07, Pedro, overlooked-support escalation, option B: a spoil plate
-# at least 169 mm (7 in) long). The 6 in plate it replaces ended 153.7-156.2
-# from the blank's left end, so the strap's foot (to strap_end_mm, 170.05)
-# was cut over 12.7 mm of air and the beam's seat to 177.8 was not true. At
-# least 7.00 long, its left end .05-.15 inside the blank's, its right end
-# is past the shortest blank's (cam.py checks it): the beam's seat to the
+# at least 169 mm (7 in) long). The 6 in strip alone ended 153.7-156.2 from
+# the blank's left end, so the strap's foot (to strap_end_mm, 170.05) was
+# cut over 12.7 mm of air and the beam's seat to 177.8 was not true. The
+# 1/2 x 6 bar is 6 in wide, so one sawn strip cannot be longer, and its 54
+# in is allocated to within about .3 in (a 7 in length to rip would overrun
+# it). Two 1 in blocks sawn 1.40 long off the owned 1/2 x 1 bar (its free
+# remainder after the MHA-CH-06 bond saddles), butted to the strip's right
+# end, make it 8.0 long: its left end .05-.15 inside the blank's, its right
+# end past the longest blank's (cam.py checks it). The beam's seat to the
 # blank's end is now true; only the blank's waste left of the plate (at most
-# .15; the strap starts .315 in) stands off it.
-# It is ripped from a 7.05 length of the owned 1/2 x 6 flat with the hacksaw
-# (Op 40): the saw's cut width is not on record, and Evolution's 14 in
-# metal-cutting mitre saw lists 6-1/2 in (rectangle tube at 90°), short of a
-# 7 in cut. No stock is bought. Width 1.35-1.40: it spans the two parallels
-# (31.75 apart inside) and stays under the 1-1/2 in bar the jaws grip. Its
-# 7.05 overhangs the vise's 6.25 jaws as the blank does; the parallels carry
-# it.
+# .15; the strap starts .315 in) stands off it. No stock is bought. The
+# pieces come off two bars, so Setup 2 shims the thinner ones level with
+# the thickest (feeler-gauge leaves). Width 1.35-1.40: each piece spans the
+# two parallels (31.75 apart inside) and stays under the 1-1/2 in bar the
+# jaws grip. It overhangs the vise's 6.25 jaws as the blank does; the
+# parallels carry it.
 parallel_height_mm = 25.4
 spoil_plate_thickness_mm = 12.7
 spoil_plate_width_mm = 35.56
-spoil_plate_length_mm = 177.8
+spoil_plate_length_mm = 203.2
 spoil_plate_start_min_mm = 1.27
 spoil_plate_start_max_mm = 3.81
 support_height_mm = 38.1
@@ -310,21 +312,21 @@ speed_kind = "other"
 tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw a 7.05 in length off the end of the 1/2 x 6 in 6061 flat: the flat on the saw bed, one long edge against the fence, its long end in the saw's vise. File the burr off the sawn end. The spoil plate is ripped from this piece in Op 40."
-diagram = { file = "diagrams/saw-spoil.svg", alt = "Op 30, to scale: plan of the saw bed, the 1/2 x 6 in 6061 flat against the fence, its long end in the saw vise, the blade 7.05 from its end." }
+instruction = "Saw a 1.40 in strip across the end of the 1/2 x 6 in 6061 flat (the spoil plate's strip, 1.40 x 6 in): the flat on the saw bed, its long end in the saw's vise. File the burrs off its edges: it goes on the parallels in Setup 2."
+diagram = { file = "diagrams/saw-spoil.svg", alt = "Op 30, to scale: plan of the saw bed, the 1/2 x 6 in 6061 flat against the fence, its long end in the saw vise, the blade 1.40 from its end." }
 feed = "saw arm lowered by hand"
-inspection = "The piece at least 7.00 long (rule): the plate then runs under the strap blank's whole length. Short: saw another."
-gauge_checks = "other"
+inspection = "Width 1.35–1.40 (calipers): narrower than the 1-1/2 in bar so the jaws grip the bar only. Over 1.40: saw again; under 1.35: saw another strip."
+gauge_checks = [{ gauge = "calipers", band_mm = [34.29, 35.56] }]
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "hacksaw"
+tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe a line 1.40 in from one long edge of the piece, along its 7.05 length. Grip the piece upright in the bench vise by the wide side only, the line vertical just past the jaws' end, and hacksaw down the line on its waste side: the 1.40 strip is the spoil plate. File the burrs off its edges: it goes on the parallels in Setup 2."
-diagram = { file = "diagrams/rip-spoil.svg", alt = "Op 40: the 7.05 x 6 piece upright in the bench vise, gripped by its wide side, the hacksaw down the scribed line 1.40 from its free edge." }
-feed = "hacksaw strokes, light at the break-through"
-inspection = "Width 1.35–1.40 (calipers) along its length: it spans the parallels and stays narrower than the 1-1/2 in bar, so the jaws grip the bar only. Over 1.40: file the sawn edge to it; under 1.35: rip another strip off the rest of the piece."
+instruction = "Saw two 1.40 in lengths off the end of the 1/2 x 1 in 6061 flat (the spoil plate's blocks, 1.40 x 1 in): the flat on the saw bed, a 1 in face down, its long end in the saw's vise. File the burrs off their edges: in Setup 2 they butt to the strip's right end, the spoil plate then 8 in long."
+diagram = { file = "diagrams/saw-blocks.svg", alt = "Op 40, to scale: plan of the saw bed, the 1/2 x 1 in 6061 flat against the fence, a 1 in face down, its long end in the saw vise, the blade 1.40 from its end." }
+feed = "saw arm lowered by hand"
+inspection = "Each block 1.35–1.40 long (calipers), like the strip's width. Over 1.40: saw again; under 1.35: saw another."
 gauge_checks = [{ gauge = "calipers", band_mm = [34.29, 35.56] }]
 
 [[setups]]
@@ -334,17 +336,18 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1 in parallels on the vise bed against each jaw; the 7 in spoil plate on them; strap blank on the spoil plate, BACK up, gripped on its as-supplied edges, spoil plate left end .05–.15 inside blank left end (its right end then past the blank's). Close vise snug."
+holding = "Two 1 in parallels on the vise bed against each jaw; the spoil plate on them: the 6 in strip, then the two 1 in blocks butted end to end to its right end, 8 in in all; strap blank on the spoil plate, BACK up, gripped on its as-supplied edges, spoil plate left end .05–.15 inside blank left end (its right end then past the blank's). Close vise snug."
 datum = "Program pn-pen-hanger-01-strap (T1, T2, T3, T4). `G54`: X0 blank left end (strap top end .315 from X0), Y0 fixed jaw face, Z0 spoil plate top."
 diagram = { file = "diagrams/strap.svg", alt = "Plan and section: strap blank across jaws on spoil plate, back up, 2x #29 screw holes, 2x 1/16 pin pilot holes and 14-tab outline." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.eighth_cutter_dia_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [38.1, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_29_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 38.1, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_min_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
-beam = { axis = "x", hold = "plate", extent_mm = ["{{process.strap_start_mm}}", "{{process.strap_end_mm}}"], seat = "the blank's frame gripped by the jaws, on the 7 in spoil plate from .05-.15 inside its left end to past its right end; strap hangs on 14 tabs", seat_mm = [0, "{{process.blank_length_min_mm}}"], vise_left = "start", plate_material = "steel_1018", supports = "none", clamps_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { y = "{{process.strap_width_min_mm}}", z = "{{process.blank_thickness_min_mm}}" }, tabs = { stations_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { x = "{{process.tab_width_mm}}", z = "{{process.tab_thickness_mm}}" }, length_mm = "{{process.eighth_cutter_dia_mm}}" } }
+beam = { axis = "x", hold = "plate", extent_mm = ["{{process.strap_start_mm}}", "{{process.strap_end_mm}}"], seat = "the blank's frame gripped by the jaws, on the 8 in spoil plate (6 in strip and two 1 in blocks) from .05-.15 inside its left end to past its right end; strap hangs on 14 tabs", seat_mm = [0, "{{process.blank_length_min_mm}}"], vise_left = "start", plate_material = "steel_1018", supports = "none", clamps_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { y = "{{process.strap_width_min_mm}}", z = "{{process.blank_thickness_min_mm}}" }, tabs = { stations_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { x = "{{process.tab_width_mm}}", z = "{{process.tab_thickness_mm}}" }, length_mm = "{{process.eighth_cutter_dia_mm}}" } }
 
 [[setups.operations]]
-instruction = "Seat the two 1 in parallels and 7 in spoil plate in the vise (without the strap blank) and check jaw top above spoil plate."
-inspection = "Jaw top {{process.jaw_top_min_mm:in.3dot}}–{{process.jaw_top_max_mm:in.3dot}} above spoil plate top. Outside: change the parallels for another pair and measure again; do not load the blank."
+instruction = "Mic the strip's and the two blocks' thickness. Seat the two 1 in parallels and the spoil plate in the vise (without the strap blank), the pieces as Holding says; under each piece thinner than the thickest by over .001, feeler-gauge leaves that make up the difference. Check jaw top above the spoil plate."
+inspection = "Jaw top {{process.jaw_top_min_mm:in.3dot}}–{{process.jaw_top_max_mm:in.3dot}} above spoil plate top; the square's 12 in rule on edge along the three pieces shows no step. Jaw top outside: change the parallels for another pair and measure again; a step: shim again. Do not load the blank till both pass."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.jaw_top_min_mm}}", "{{process.jaw_top_max_mm}}"] }]
+uses = ["feelers", "square"]
 
 [[setups.operations]]
 instruction = "`G54` Z0 on the spoil plate's top: 3D probe."

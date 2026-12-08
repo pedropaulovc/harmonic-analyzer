@@ -33,7 +33,9 @@
   <circle class="holes" cx="95.8" cy="148.5" r="2.86"/>
   <text class="label" x="256.0" y="41.6">fixed jaw (Y0); strap +X top edge toward it</text>
   <text class="label" x="256.0" y="265.6">moving jaw</text>
-  <rect class="hidden" x="49.1" y="84.6" width="640.1" height="128"/>
+  <path class="hidden" d="M752 84.6H49.1V212.6H752"/>
+  <line class="hidden" x1="597.7" y1="84.6" x2="597.7" y2="212.6"/>
+  <line class="hidden" x1="689.1" y1="84.6" x2="689.1" y2="212.6"/>
   <!-- 1/8 in end mill at first plunge X=6.412, Y=-19.050 -> (63.1, 148.6) -->
   <circle class="cutter" cx="63.1" cy="148.6" r="5.71"/>
   <line class="arrow" x1="380" y1="182.6" x2="480" y2="179.1"/>
@@ -70,5 +72,5 @@
   <text class="label-on-clamp" x="225" y="417.2" text-anchor="middle">moving</text>
   <text class="label" x="20" y="604">X0 the blank's left end; strap top end {{process.strap_start_mm:in.3dot}} in (.760 wide), foot to the right (.480 wide). Tabs: the small</text>
   <text class="label" x="20" y="620">frame-shaded bridges on both long edges (seven each), sawn off in Setup 4.</text>
-  <text class="label" x="20" y="636">Spoil plate under the whole outline: left end {{process.spoil_plate_start_min_mm:in.2dot}}–{{process.spoil_plate_start_max_mm:in.2dot}} inside the blank's, right end past it.</text>
+  <text class="label" x="20" y="636">Spoil plate (6 in strip, two 1 in blocks; 8 in) under the whole outline: left end {{process.spoil_plate_start_min_mm:in.2dot}}–{{process.spoil_plate_start_max_mm:in.2dot}} inside the blank's, right end past it.</text>
 </svg>
