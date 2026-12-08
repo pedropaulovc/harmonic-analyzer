@@ -5500,7 +5500,9 @@ def test_no_edge_reads_sharp_and_note_one_covers_only_the_drawn_breaks() -> None
     rows = spec.DRAWING_NOTES.splitlines()
     assert rows == ["CONVEX EDGES .06 X 45° WHERE SHOWN."]
     assert "CAST" not in spec.DRAWING_NOTES
-    assert drawing.FRONT_CALLOUTS == {"CB1Dia": "FLOOR CORNER R.010 MAX"}
+    assert drawing.FRONT_CALLOUTS == {
+        "CB1Dia": "FLOOR CORNER R.010 MAX\nFLOOR FROM BOSS AXIS"
+    }
     assert (
         part.COUNTERBORE_PRINTED_HEAD_CLEARANCE - spec.COUNTERBORE_FLOOR_CORNER_R_MAX
         >= 0.001 * 25.4

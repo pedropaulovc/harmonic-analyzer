@@ -293,20 +293,25 @@ def test_each_chucking_dimensions_from_its_faced_end() -> None:
     rows = [drawing.SIDE_KEEP[name][1] for name in ("ThreadEndFromTip", "KnurlFromTip", "TipStation")]
     assert rows == sorted(rows, reverse=True)
     assert drawing.F_X < drawing.NECK_X < drawing.KNURL_END_X < drawing.THREAD_END_X < drawing.TIP_X
-    # The thread end links the note naming its mate (rule 7: one reason a
-    # note, no values in its text).  Note 2 names the knurl's length, so it
-    # is linked from the one dimension that is that length, the band's
-    # reference, and from no station (re-key review of farm
-    # 20261208T171618198Z: it linked F, the knurl front and the neck, and
-    # the length printed nowhere).  Fit batch r5: the journal's length
-    # controls at .XX and the overall is a .XX reference; neither carries
-    # words (r3 gated a reason on the overall, r4 its bare third place).
+    # Each .XXX station states its function (rule 3) by a link on the
+    # value's line to a note naming what it holds (rule 7: one reason a
+    # note, no values in its text): F, the knurl front and the neck set the
+    # knurl's length in the collar's body, the thread end its full thread.
+    # The length they set prints as its own reference, unlinked (re-key
+    # review of farm 20261208T171618198Z: note 2 named a length no dimension
+    # printed).  Fit batch r5: the journal's length controls at .XX and the
+    # overall is a .XX reference; neither carries words (r3 gated a reason on
+    # the overall, r4 its bare third place).
     notes = dict(drawing.NOTE_TEXTS)
     note = notes[drawing.KNURL_LENGTH_NOTE] + notes[drawing.THREAD_NOTE]
-    assert drawing.DIMENSION_SUFFIXES["ThreadEndFromTip"] == f" {drawing.THREAD_LINK}"
-    links = [text for text in drawing.DIMENSION_SUFFIXES.values() if "SEE NOTE" in text]
-    assert links == [f" {drawing.THREAD_LINK}"]
-    assert drawing.KNURL_LENGTH_TEXT == f"(.060) {drawing.KNURL_LENGTH_LINK}"
+    for name, link in (
+        ("TipStation", drawing.KNURL_LENGTH_LINK),
+        ("KnurlFromTip", drawing.KNURL_LENGTH_LINK),
+        ("FrontReliefWidth", drawing.KNURL_LENGTH_LINK),
+        ("ThreadEndFromTip", drawing.THREAD_LINK),
+    ):
+        assert drawing.DIMENSION_SUFFIXES[name] == f" {link}", name
+    assert drawing.KNURL_LENGTH_TEXT == "(.060)"
     assert spec.KNURL_LENGTH == pytest.approx(
         spec.KNURL_FRONT_FROM_F - spec.FRONT_RELIEF_WIDTH
     )
@@ -321,7 +326,7 @@ def test_each_chucking_dimensions_from_its_faced_end() -> None:
     for value in (spec.TIP_STATION, spec.KNURL_FRONT_FROM_TIP, spec.THREAD_END_FROM_TIP):
         assert spec.inch_text(value, 3) not in drawing.NOTES
     assert notes[drawing.KNURL_LENGTH_NOTE] == (
-        f"KNURL LENGTH ENGAGED IN DRIVE COLLAR {spec.DRIVE_COLLAR_NUMBER} BODY."
+        f"SETS KNURL LENGTH IN DRIVE COLLAR {spec.DRIVE_COLLAR_NUMBER} BODY."
     )
     assert "FULL THREAD" in notes[drawing.THREAD_NOTE]
     cup = _config.parts("pd-transgear-knob-cup")["number"]
@@ -423,16 +428,16 @@ def test_neck_is_the_knurl_wheels_run_out_at_the_title_block_row() -> None:
     # cutter clears its corners.
     assert spec.FRONT_RELIEF_DIA_MAX < spec.KNURL_BLANK_DIA
     assert spec.FRONT_NECK_AIR_MIN > 0.0
-    # Its width keeps .XXX: at its widest the knurl keeps its least engaged
-    # length in the collar; the .XX row's widest would not.  A length
-    # carries its value alone.
+    # Its width keeps .XXX and links note 2: at its widest the knurl keeps
+    # its least engaged length in the collar; the .XX row's widest would
+    # not.  A length carries its value alone.
     xx = printed_band_mm(2, unit=spec.UNIT)
     assert spec.KNURL_LENGTH_MIN == pytest.approx(
         spec.KNURL_FRONT_FROM_F - xx - spec.FRONT_RELIEF_WIDTH_MAX
     )
     assert spec.KNURL_LENGTH_MIN == pytest.approx(0.045 * spec.MM_PER_IN)
     assert spec.KNURL_FRONT_FROM_F - xx - (spec.FRONT_RELIEF_WIDTH + xx) < spec.KNURL_LENGTH_MIN
-    assert "FrontReliefWidth" not in drawing.DIMENSION_SUFFIXES
+    assert drawing.DIMENSION_SUFFIXES["FrontReliefWidth"] == f" {drawing.KNURL_LENGTH_LINK}"
     for name in ("FrontReliefWidth", "JournalLength"):
         assert name not in drawing.DIMENSION_CALLOUTS_BELOW, name
 
@@ -1351,16 +1356,17 @@ def test_sheet_note_reads_back_its_last_line(monkeypatch, readback, ok) -> None:
 
 
 def test_run_035809_detail_b_width_stands_clear() -> None:
-    # The neck width prints its value alone on its dimension line under the
-    # crop, left of F's witness line and over the rear view (round 6
-    # measures: text keep - 1.9 to + 1.5 mm, line keep - 2.8 mm).
+    # The neck width prints its value and the knurl-length link on one
+    # dimension line under the crop, left of F's witness line and over the
+    # rear view (round 6 measures: text keep - 1.9 to + 1.5 mm, line keep
+    # - 2.8 mm).
     char_w = 0.0026
     center, crop = drawing.DETAIL_CENTER, drawing.DETAIL_CROP_RADIUS
     wx, wy = drawing.DETAIL_KEEP["FrontReliefWidth"]
     assert "FrontReliefWidth" not in drawing.DIMENSION_CALLOUTS_BELOW
-    assert "FrontReliefWidth" not in drawing.DIMENSION_SUFFIXES
-    text = spec.inch_text(spec.FRONT_RELIEF_WIDTH, 3)
-    assert text == ".030"
+    assert drawing.DIMENSION_SUFFIXES["FrontReliefWidth"] == f" {drawing.KNURL_LENGTH_LINK}"
+    text = spec.inch_text(spec.FRONT_RELIEF_WIDTH, 3) + drawing.DIMENSION_SUFFIXES["FrontReliefWidth"]
+    assert text == ".030 SEE NOTE 2"
     half = len(text) * char_w / 2
     width_line, width_top = wy - 0.0028, wy + 0.0015
     assert drawing.DETAIL_TEXT_WIDTH_BOX == pytest.approx((wx - half, width_line, wx + half, width_top))

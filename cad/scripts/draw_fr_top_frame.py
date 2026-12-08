@@ -1878,15 +1878,21 @@ DETAIL_CALLOUTS = {
 # is worth.
 COUNTERBORE_DEPTH_TEXT = f"({render_number(round((BOSS_DIA / 2.0 - (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z)) / IN, 2), UNIT, 2)})"
 # The floor is cut before welding from the barrel it sits in, not from the
-# socket bored after: its line starts on A-A's drawn boss axis (the
-# rear boss's centreline, midway between the boss's cut walls), so it
-# prints its value and count alone (rule 7: a location dimension carries no
-# words; re-key review of farm 20261208T171618198Z gated "4X FROM BOSS
-# AXIS").
+# socket bored after, though A-A draws both axes as one line (the boss
+# stands in ⌖Ø.06 of its socket).  The .66 prints its value and count alone
+# (rule 7: a location dimension carries no words; re-key review of farm
+# 20261208T171618198Z gated "4X FROM BOSS AXIS"), and which axis it starts
+# on rides once on the counterbore's size callout (rule 7: "the mate or
+# reason a location serves sits once on the hole's size callout"; Codjiflo
+# on #4231: with the words gone nothing said the floor is the barrel's).
 CROSS_FLOOR_QUALIFIER = "4X"
+CROSS_FLOOR_ORIGIN = "FLOOR FROM BOSS AXIS"
 # The floor corner's limit rides under the counterbore it lets the
-# MHA-FR-VN-53 head seat flat in (owner audit 2026-11-29, inside-corner seats).
-FRONT_CALLOUTS = {"CB1Dia": COUNTERBORE_FLOOR_CORNER_CALLOUT}
+# MHA-FR-VN-53 head seat flat in (owner audit 2026-11-29, inside-corner
+# seats), the floor's origin under it.
+FRONT_CALLOUTS = {
+    "CB1Dia": f"{COUNTERBORE_FLOOR_CORNER_CALLOUT}\n{CROSS_FLOOR_ORIGIN}"
+}
 # The recess's limits are functional both ways: its low limits clear the
 # MHA-FR-VN-54 skirt, its high limits keep the cross-screw counterbore's 2.0
 # ligament (build_fr_top_frame.COUNTERBORE_PRINTED_CAP_LIGAMENT, 2.04 at
