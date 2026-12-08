@@ -64,6 +64,10 @@ z_machine_zero = "top of Z travel after homing"
 # machine 0 (mpos_mm: 0) with soft limits on, so machine X runs -531..0,
 # Y -180..0 and Z -356..0. pm-30mv.fcm repeats the travel (as axis limits)
 # and the rates (as max_velocity); test_pm30mv_machine.py holds it to these.
+# Not common.toml machines.pm-30mv travel_mm (584.2/222.25/355.6, the
+# catalogue's mechanical travel, which the CAM travel checks read): this is
+# what the controller lets a program reach. fr_harmonic_base's top programs
+# span more Y than it (#4225).
 max_travel_mm = { x = 531.0, y = 180.0, z = 356.0 }
 max_rate_mm_per_min = { x = 3000.0, y = 3000.0, z = 2000.0 }
 acceleration_mm_per_sec2 = { x = 200.0, y = 200.0, z = 250.0 }
@@ -73,10 +77,8 @@ acceleration_mm_per_sec2 = { x = 200.0, y = 200.0, z = 250.0 }
 # does not alarm.
 atc = "none"
 probe_hard_limit = false
-# Probe pins from the 2026-12-07 config export; the hardware on each is
-# cncjs-whb04b6-el400-integration PR #38's (docs/probing-manual).
-probe_pin = "gpio.5:low:pu (active low, pull-up): the XUNKUANER WP-500 3D touch probe, normally open, reported as Pn:P"
-toolsetter_pin = "gpio.21:pu (active high, pull-up): the Bobbercycle tool setter, normally closed (an unplugged or broken lead reads as tripped and every probe move alarms), reported as Pn:T"
+probe_pin = "gpio.5:pd (active high, pull-down): the 3D touch probe (gauges.touch-probe-3d), reported as Pn:P"
+toolsetter_pin = "gpio.21:low:pu: the tool-setter puck's lead, its clip to GND (fixtures.tool-setter-sainsmart), reported as Pn:T on 4.1.1"
 probe_check_mode_start = true
 sender = "CNCjs 1.11.5, Manual Tool Change (Custom Probing); the cncjs-probe 0.1.2 widget at /probe/ (gSender's Probe tool: touch plates, 3D probe, tool length)"
 # Every traveler reads the inch work position off this display (cad/process/shop/standing.toml
@@ -95,7 +97,6 @@ cite = [
   "FluidNC v3.7.8 source: Report.cpp report_util_axis_values prints $# offsets and positions in mm unless config report_inches; GCode.cpp reads G10 L2/L20 values in the modal units. Main 2026-11-29 (option B): no config change; travelers shift a zero with G10 L20 at the stopped tool, never $# or G10 L2.",
   "Session 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a (C:/src/cncjs-whb04b6-el400-integration, 2026-11-20/21): FluidNC upgraded to v4.1.1; config probe section pin gpio.5:pd, toolsetter_pin gpio.21:low:pu, check_mode_start true; pin test 3D probe Pn:P, Z probe Pn:T; G38.2 Z-10 F120 (3D probe) and G38.2 Z-10 F30 (Z probe) each stopped with [PRB:...:1]; cncjs-probe 0.1.2 mounted at /probe/ (integration PR #28, beb143b).",
   "Owner's FluidNC v4.1.1 config.yaml, exported 2026-12-07 (C:/Users/pedro/OneDrive/Share/Seattle Makers/fluidnc-config.2026-12-07.tmp.yaml): axes x/y/z max_rate_mm_per_min 3000/3000/2000, acceleration_mm_per_sec2 200/200/250, max_travel_mm 531/180/356, soft_limits true, homing positive_direction true, mpos_mm 0; spindle NoSpindle (no atc); probe section pin gpio.5:low:pu, toolsetter_pin gpio.21:pu, check_mode_start true, no probe_hard_limit.",
-  "pedropaulovc/cncjs-whb04b6-el400-integration PR #38 (docs/probing-manual), README pin table: 3D probe Pn:P, normally open, jack P5, probe/pin gpio.5:low:pu (XUNKUANER WP-500); toolsetter Pn:T, normally closed, Z jack P21, probe/toolsetter_pin gpio.21:pu (Bobbercycle).",
 ]
 
 # The 3D probe's calibration as the travelers use it (inventory

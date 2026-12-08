@@ -460,10 +460,17 @@ def _load_machine(path):
     return machine
 
 
-def _spindle_findings(processor, job):
-    """The post's spindle-range squawks for ``job`` (any speed outside the
-    machine's range), which FreeCAD only reports: here they fail the post."""
-    return [s["Note"] for s in processor._sanity_spindle_speed(job)]
+def _spindle_findings(tc):
+    """The tool controller ``tc``'s speed outside the machine's spindle range
+    (pm-30mv.fcm's one toolhead), which FreeCAD's post only warns about: here
+    it fails the post."""
+    (toolhead,) = MACHINE.toolheads
+    speed = float(tc.SpindleSpeed)
+    if speed < toolhead.min_rpm:
+        return [f"'{tc.Label}' commands spindle speed {speed:g} rpm, below the machine minimum of {toolhead.min_rpm:g} rpm"]
+    if speed > toolhead.max_rpm:
+        return [f"'{tc.Label}' commands spindle speed {speed:g} rpm, above the machine maximum of {toolhead.max_rpm:g} rpm"]
+    return []
 
 
 def post(sections, path, name, comment, load_first=False):
@@ -511,7 +518,7 @@ def post(sections, path, name, comment, load_first=False):
         processor = PostProcessorFactory.get_post_processor(job, MACHINE.postprocessor_file_name)
         sources.add(_post_file(processor))
         exported = processor.export2()
-        if findings := _spindle_findings(processor, job):
+        if findings := _spindle_findings(tc):
             raise RuntimeError(f"{name}: {'; '.join(findings)}")
         if len(exported) != 1:
             raise RuntimeError(f"{name}: post returned {len(exported)} sections")
