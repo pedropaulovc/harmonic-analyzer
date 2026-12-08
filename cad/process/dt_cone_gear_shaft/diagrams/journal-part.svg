@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
   <!-- Hand picture: from above, to scale at 165 px/in: land 1 in the 4-jaw over brass shim strips (drawn 5 px thick), the collar's seat .25 from the jaw fronts (process.journal_gap_in), the collar, the journal and the .73 stub beyond toward the tailstock. The chuck and the steady rest's fingers (two of its three drawn) are schematic; the AR tool's insert is its 60° triangle, schematic size. The live centre from fixtures.live-centre-mt3: its 60° point seated in the Ø.091 mouth (process.centre_mouth_in), the cone to the point's base, then the nose, running off the picture's edge (the bearing body lies beyond). The journal finished and the thrust face faced; the P1 blade (1/16 wide) with its chuck-side face 1.700 from the thrust face (process.front_z_in), inside the journal. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">Setup 5, Op 220: the parting blade at the journal's front end (to scale)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 230: the parting blade at the journal's front end (to scale)</text>
   <rect class="clamp" x="51" y="83.06" width="99" height="46"/>
   <rect class="clamp" x="51" y="200.94" width="99" height="46"/>
   <rect class="fixture-vise" x="25" y="63.06" width="26" height="203.88"/>

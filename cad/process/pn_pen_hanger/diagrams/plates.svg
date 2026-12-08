@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
-  <!-- Setup 3, Op 130, the bench vise from the front, to scale at 150 px/in: the .063 C260 strip (3.406 long, 511 px; .480 wide, 72 px) on edge in the jaws, its top edge .13 above the jaw tops; the jaws (4.5 in, 675 px) and the file are longer than the strip: cut short on break lines; the file's thickness is schematic. -->
+  <!-- Setup 3, Op 140, the bench vise from the front, to scale at 150 px/in: the .063 C260 strip (3.406 long, 511 px; .480 wide, 72 px) on edge in the jaws, its top edge .13 above the jaw tops; the jaws (4.5 in, 675 px) and the file are longer than the strip: cut short on break lines; the file's thickness is schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
-  <text class="title" x="20" y="22">Setup 3, Op 130: the brass strip on edge in the bench vise, its long edge filed straight (to scale, 150 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 140: the brass strip on edge in the bench vise, its long edge filed straight (to scale, 150 px/in)</text>
   <path class="clamp" d="M40 203 L720 203 L726 230 L714 257 L726 284 L720 300 L40 300 L34 284 L46 257 L34 230 Z"/>
   <text class="label-on-clamp" x="60" y="225">bench vise, front jaw</text>
   <rect class="part-kept" x="125" y="183.5" width="511" height="19.5"/>

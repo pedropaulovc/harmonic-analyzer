@@ -1,20 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 485" width="760" height="485" font-family="sans-serif" font-size="13">
-  <!-- Setup 1, Op 30, plan of the Evolution saw bed at 60 px/in: the 1/2 x 6 in 6061 flat on the bed, one long edge against the fence (its 6 in width across the bed), its long end in the saw's vise, the blade (edge on, .09 kerf) 1.40 from its end: the 1.40 x 6 spoil plate. The bar's length beyond is broken. -->
+  <!-- Setup 1, Op 30, plan of the Evolution saw bed at 60 px/in: the 1/2 x 6 in 6061 flat on the bed, one long edge against the fence (its 6 in width across the bed), its long end in the saw's vise, the blade (edge on, .09 kerf) 7.05 from its end: the 7.05 x 6 piece Op 40 rips the spoil plate from. The bar's length beyond is broken. -->
   <rect class="paper" x="0" y="0" width="760" height="485"/>
-  <text class="title" x="20" y="22">Setup 1, Op 30: plan of the saw bed, the spoil plate cut off the 6061 flat (to scale, 60 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 30: plan of the saw bed, a 7.05 in length cut off the 6061 flat (to scale, 60 px/in)</text>
   <rect class="fixture-table" x="20" y="40" width="720" height="414"/>
   <rect class="fixture-plate" x="20" y="48" width="720" height="16"/>
   <text class="label" x="30" y="60">fence</text>
-  <rect class="part-kept" x="30" y="64" width="84.0" height="360"/>
-  <path class="part-rest" d="M 119.4 64 H 735 L 729 154 L 737 244 L 729 334 L 735 424 H 119.4 Z"/>
-  <rect class="cutter" x="114.0" y="44" width="5.4" height="396"/>
+  <rect class="part-kept" x="30" y="64" width="423.0" height="360"/>
+  <path class="part-rest" d="M 458.4 64 H 735 L 729 154 L 737 244 L 729 334 L 735 424 H 458.4 Z"/>
+  <rect class="cutter" x="453.0" y="44" width="5.4" height="396"/>
   <rect class="clamp" x="560" y="424" width="140" height="18"/>
   <rect class="fixture-vise" x="560" y="442" width="140" height="22"/>
   <text class="label-on-clamp" x="570" y="438">saw vise jaw</text>
-  <text class="label" x="44" y="244" transform="rotate(-90 44 244)" text-anchor="middle">spoil plate, 1.35–1.40 x 6</text>
-  <text class="label" x="300" y="214">1/2 x 6 in 6061 flat, flat on the bed;</text>
-  <text class="label" x="300" y="230">its long end in the vise</text>
-  <text class="label" x="150" y="474">saw blade 1.40 from the bar's end</text>
-  <line class="leader" x1="148" y1="470" x2="116.7" y2="434"/>
-  <circle class="leader-dot" cx="116.7" cy="434" r="2"/>
+  <text class="label" x="70" y="236">7.05 x 6 piece: Op 40 rips the</text>
+  <text class="label" x="70" y="252">1.40 spoil plate off it</text>
+  <text class="label" x="480" y="214">1/2 x 6 in 6061 flat,</text>
+  <text class="label" x="480" y="230">flat on the bed;</text>
+  <text class="label" x="480" y="246">its long end in the vise</text>
+  <text class="label" x="250" y="474">saw blade 7.05 from the bar's end</text>
+  <line class="leader" x1="460" y1="466" x2="455.7" y2="434"/>
+  <circle class="leader-dot" cx="455.7" cy="434" r="2"/>
 </svg>

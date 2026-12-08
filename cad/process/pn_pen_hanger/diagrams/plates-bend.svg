@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Setup 3, Op 140, the bench vise seen along the bend line, to scale at 150 px/in: the .063 strip (9.45 px) gripped upright, its web line at the mandrel's centre, .06 above the jaw tops; the 1/8 drill-shank mandrel (18.75 px) lies on the left jaw against it; the .847 flange (127 px) folded over the mandrel to 90°, its start position dashed. The rest of the strip and the jaws run on below: break lines. -->
+  <!-- Setup 3, Op 150, the bench vise seen along the bend line, to scale at 150 px/in: the .063 strip (9.45 px) gripped upright, its web line at the mandrel's centre, .06 above the jaw tops; the 1/8 drill-shank mandrel (18.75 px) lies on the left jaw against it; the .847 flange (127 px) folded over the mandrel to 90°, its start position dashed. The rest of the strip and the jaws run on below: break lines. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 3, Op 140: a flange folded over the 1/8 mandrel at its bend line (to scale, 150 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 150: a flange folded over the 1/8 mandrel at its bend line (to scale, 150 px/in)</text>
   <path class="clamp" d="M200 250 L320 250 L320 360 L200 360 L206 345 L194 330 L200 315 Z"/>
   <path class="clamp" d="M329.45 250 L449.45 250 L443.45 315 L455.45 330 L449.45 345 L449.45 360 L329.45 360 Z"/>
   <text class="label-on-clamp" x="215" y="352">vise jaw</text>

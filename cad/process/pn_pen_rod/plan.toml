@@ -431,6 +431,13 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pivot_length_band_mm}}" }
 cut_kind = "other"
 instruction = "A ring left standing at the shoulder, or the pivot under {{cad.pivot_length_min_in:.2dot}}: the blade stopped short; plunge again as Op 170 at Z−{{process.pivot_len_in:.3dot}} to the pivot's O.D. and read again. Over {{cad.pivot_length_max_in:.2dot}}: the top face's {{process.top_station_in:.2dot}} station is then short; scrap the blank and make another from Setup 1."
 
+# Ops 200-220, the groove (owner ruling 2026-12-07, Pedro, on the
+# overlooked-support escalation: option A, accept): the plunges sit 6.5-10.3
+# mm out of the 4-jaw on the Ø.125 pivot, which gives about 3.4e-4 mm/N at
+# the outer plunge, so .007-.014 mm under 20-40 N; the ops stay cut_kind
+# "other". Op 210 reads the groove's floor and Op 220 plunges again at all
+# three stations, so a floor left high by spring is read and re-cut. No
+# printed change.
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"

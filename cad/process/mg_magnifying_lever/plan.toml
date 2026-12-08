@@ -340,6 +340,16 @@ lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm
 cut_kind = "other"
 instruction = "Mike the rod at three places along where the thread goes: from the pilot's shoulder to {{cad.thread_length_max_in:.2dot}} beyond end B's plane (.50 in from the stub's faced end) toward the chuck. Over {{process.thread_major_max_in:.4dot}} at any: Op 60 turns the thread's length down first."
 
+# Setup 3's span (owner ruling 2026-12-07, Pedro: "a", the overlooked-
+# support escalation's option A, accept): the Ø.250 rod runs 167 mm from the
+# ER-32 collet to the live centre (L/D about 26), and between them it can
+# spring about 0.06-0.09 mm at the far thread under 20-30 N of threading
+# force. Accepted: Op 130's 20 TPI pitch-gauge leaf, Op 140's trial fit in
+# the MHA-MG-01 bracket and Op 170's re-pass catch the result (see Op 110).
+# Op 60 stays cut_kind "other": declared "longitudinal_turning", it was
+# probed on prechips 0.11.84 and refused at 0.0155 mm radial against the
+# generic 0.005 mm finish screen, while the class 2A major band it turns to
+# is 0.206 mm on diameter. No printed change.
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
@@ -369,6 +379,11 @@ instruction = "Dry run, spindle stopped, half-nuts open: the bit's point at Z+{{
 cut_kind = "other"
 instruction = "The bit touches the live centre: start the passes at Z+.350 instead (still over the pilot, whose shoulder is Z+.300) and run Op 90 again; still touching there: draw the quill back until the centre just holds and run Op 90 again before cutting."
 
+# Threading, Ops 110-170 (owner ruling 2026-12-07, option A, accept; see
+# Op 60): the rod may spring about 0.06-0.09 mm between the collet and the
+# live centre under threading force. Threading has no prechips cut kind; the
+# pitch-gauge leaf (Op 130), the bracket trial (Op 140) and the re-pass
+# (Op 170) catch a sprung or off-pitch thread.
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
