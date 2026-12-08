@@ -1193,6 +1193,36 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     def socket_offsets(tags: tuple[str, ...]) -> dict[str, tuple[float, float, float]]:
         return {f"fr-harmonic-base-{16 + ('A2', 'A4', 'A1', 'A3').index(t):02d}-socket-{t.lower()}": (*socket_xy[t], 0.0) for t in tags}
 
+    # Setup 14 (file 15, once per face): the frame on its flange on the
+    # table, its underside (Y0) against two 1 x 2 uprights on edge (2 in
+    # along Y, 1 in along X), each bolted through the drilled leg of a 4 in
+    # angle plate standing beside a flange end, the leg's face
+    # cross_plate_gap_mm outside it and the foot pointing out along X under
+    # one step clamp from the middle T-slot. The webbed ends of the LMS 5386
+    # leave nothing to rest across a foot, so the frame stands on the table
+    # and its heights do not depend on the plates (owner question timed out
+    # 2026-12-08; default applied; owner may reverse; no precedent; #2144).
+    # Each plate centred on its upright along Y (the drilled leg's holes
+    # centred along it): its 4 in reach back to 3.00 behind Y0, the rear-most
+    # thing unless the C-clamp's fixed arm behind the upright reaches farther.
+    cross_out = flange[0] + p["cross_plate_gap_mm"]
+    cross_rear = max(IN + 2 * IN, 2 * IN + p["cross_clamp_arm_mm"])
+    _agree(plan, "cross_y0_table_mm", p["tslot_middle_mm"] - IN)
+    # The C-clamp midway between the upright's inner side and the land's
+    # end (the pad's), its pads at least 1/4 in on each.
+    cross_clamp = (cross_out - IN + pad[0]) / 2
+    _agree(plan, "cross_clamp_x_mm", cross_clamp)
+    if pad[0] - cross_clamp < IN / 4:
+        raise ValueError("the cross seats' C-clamp has under 1/4 in of both the upright and the land")
+    # The frame centred on the table: the plates, 4 in, and the step clamps
+    # past their feet's ends fit its length.
+    if cross_out + 4 * IN + p["cross_strap_out_mm"] > p["table_x_mm"] / 2:
+        raise ValueError("the cross seats' plates and step clamps reach past the table's ends")
+    # Its touches: the flange's ends toward ∓X (from 2.54 outside), the
+    # ball 1/4 in out from the uprights; the land toward +Y; Z at Y-1.
+    cross_touch_x = flange[0] + touch
+    cross_reach = {"x": [-cross_touch_x, cross_touch_x], "y": [-IN / 4, -(p["cross_probe_y_mm"] + 2.54), -IN]}
+
     clampings = [
         {"name": "01 plate (each run)", "jog": "plate", "programs": ["fr-harmonic-base-01-plate"],
          "reach": {"y": [touch, -p["plate_probe_y_mm"]]}, "table_y0_mm": p["plate_y0_table_mm"], "rear_mm": 0.0},
@@ -1211,6 +1241,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
          "offsets": socket_offsets(("A2", "A4")), "reach": {"y": [-y for y in ref_reach]}, "table_y0_mm": p["socket_y0_table_mm"], "rear_mm": flange[1]},
         {"name": "18, 19 sockets B", "jog": "socket_b", "programs": ["fr-harmonic-base-18-socket-a1", "fr-harmonic-base-19-socket-a3"],
          "offsets": socket_offsets(("A1", "A3")), "reach": {"y": ref_reach}, "table_y0_mm": p["socket_y0_table_mm"], "rear_mm": flange[1]},
+        {"name": "15 cross seats (each face)", "jog": "cross", "programs": ["fr-harmonic-base-15-cross"],
+         "reach": cross_reach, "table_y0_mm": p["cross_y0_table_mm"], "rear_mm": cross_rear},
     ]
     # Each clamping's jog check, printed before its first file: the lowest
     # and highest G54 Y it takes the spindle to (its files' moves, each in

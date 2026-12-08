@@ -66,17 +66,29 @@
 #    frame C-clamped to two 1 x 2 uprights bolted to
 #    the angle plates (delegated ruling (Main) 2026-12-05, Q66 d1; no
 #    precedent; #2144; Main's checks: strong-axis statement, each
-#    upright's foot bolted to its plate); each upright, a cantilever the
+#    upright's foot bolted to its plate). The plates stand beside the
+#    frame's ends, feet out along X, the uprights bolted through their
+#    drilled legs (the column's bracket, owner 2026-12-08: no plate or
+#    clamp behind the uprights; the webbed ends rule out the frame on the
+#    feet; owner question timed out 2026-12-08; default applied; owner may
+#    reverse; no precedent; #2144). Each upright, a cantilever the
 #    full 10.1 in from the table to its C-clamp (E 29e6 psi): the push
 #    toward or off the uprights (Y) bends it about its strong axis (2 in
 #    deep, I .667 in^4), about 57,000 lb/in, .0004 in at 20 lbf; a push
 #    along X about its weak axis (1 in deep, I .167 in^4), about 14,000
 #    lb/in, .0014 at 20 lbf for one alone, .0007 shared by both (the
-#    frame ties them). Printed: the axis only (Q66 d1 r4, T15). Bolted,
-#    plate and upright are one unit: 20 lbf at the cuts, 11.3 in above
-#    the table, is about 226 in-lbf at each plate's base; its two step
-#    clamps, toes about 2.5 in behind the plate's face, need about 90 lbf
-#    between them to hold it down (Main's check, Q66 d1). Cut
+#    frame ties them). The brace now stands .81 outboard of its seat
+#    (upright centre 8.56, seat 7.76) through the 2.5 in end bar: the same
+#    numbers. The #21's thrust (63-84 lbf, 36-48 at its half-feed start)
+#    bears down through the flange 1.00 behind the seat's line (Y -1.50
+#    against the flange's front edge at -.50): it tips the frame toward
+#    you with 6.4-8.6 lbf at the C-clamp, 9.81 up, so .0002 at the seat
+#    at most, one upright taking it all. Printed: the axis only (Q66 d1
+#    r4, T15). Bolted, plate and upright are one unit: 20 lbf at the
+#    cuts, 11.3 in above the table, is about 226 in-lbf at each plate's
+#    base; its step clamp, toe on the foot's middle 2.0 in from the
+#    plate's front and back ends, needs about 115 lbf to hold it down
+#    (Main's check, Q66 d1, redone for one clamp). Cut
 #    after welding from the finished datums, no
 #    drawing change: Q64, owner question timed out 2026-12-04; default D
 #    applied; owner may reverse; no precedent; #2144. The #21 2.50 out of
@@ -120,7 +132,11 @@
 # Decided without a ruling (coordinator accepted 2026-12-04): the two 4 in
 # angle plates (to order) get two 13/32 clearance holes each through one
 # leg on receipt (the drilled leg; MG-01 Setup 3 faces the other leg), so the Setup 14 uprights bolt to them (the LMS
-# 5386 has no slots); fixtures.upright-1x2 and fixtures.angle-plate-4.
+# 5386 has no slots); fixtures.upright-1x2 and fixtures.angle-plate-4. The
+# uprights' two 3/8-16 holes go through a 2 in face (the 1 in thickness),
+# so each stands on edge against its plate's leg beside the frame's end
+# (owner question timed out 2026-12-08; default applied; owner may
+# reverse; no precedent; #2144).
 #
 # NC (cam:fr_harmonic_base, cad/process/fr_harmonic_base/cam.py): files 01
 # to 19. Program names, the [parameters] and the milling_cuts names are a
@@ -334,6 +350,9 @@ under_y0_table_mm = 24.0
 rough_y0_table_mm = 17.0
 finish_y0_table_mm = 25.0
 socket_y0_table_mm = 25.0
+# Setup 14 (cross seats): the uprights' faces, the middle T-slot under
+# the angle plates' middle, 1 in behind them.
+cross_y0_table_mm = 79.375
 under_toe1_mm = 17.275
 under_toe2_mm = 80.775
 rough_toe1_mm = 24.275
@@ -363,6 +382,8 @@ socket_a_jog_lo_mm = 19.0647
 socket_a_jog_hi_mm = 112.014
 socket_b_jog_lo_mm = 19.0647
 socket_b_jog_hi_mm = 112.014
+cross_jog_lo_mm = 51.687
+cross_jog_hi_mm = 6.35
 
 # --- holding positions (inch in the comments) --------------------------
 # Pre-weld blocks: under the plate three 1.50 to 2.50 in front of its back
@@ -636,6 +657,29 @@ drill_21_peck_mm = 4.0386
 drill_21_feed_mm = 44.704
 drill_21_start_mm = 2.54
 drill_21_start_feed_mm = 22.352
+# The holding: the frame on its flange on the table (the LMS 5386's webbed
+# ends leave nothing to rest across a foot); each angle plate beside a
+# flange end, the drilled leg's face cross_plate_gap_mm outside it, the
+# foot pointing out along X under one step clamp (its stud in the middle
+# T-slot past the foot's end, the strap and step block at most
+# cross_strap_out_mm past it); the 1 x 2 upright on edge against the leg,
+# its outer side flush with the plate's face, bolted through the leg; the
+# plate centred on it along Y, so its back end, 3.00 behind the uprights'
+# faces, stands farthest back: the C-clamp's fixed arm behind the upright
+# taken as cross_clamp_arm_mm at most (Irwin 225104, not owned: an
+# allowance, not a measurement); the column's bracket then about 50 mm
+# off (cam_nc). The C-clamp at X ±cross_clamp_x_mm, midway between the
+# upright's inner side (8.06) and the land's end (8.75). The table is
+# table_x_mm long (PM-30MV, 33 x 8-1/4 in: Precision Matthews manual,
+# manualslib 2014569, read 2026-12-08); the frame centred on it, the
+# plates and clamps reach 15.31 of its 16.50 each side. Owner question
+# timed out 2026-12-08; default applied; owner may reverse; no
+# precedent; #2144.
+cross_plate_gap_mm = 1.5875
+cross_strap_out_mm = 57.15
+cross_clamp_arm_mm = 25.4
+cross_clamp_x_mm = 213.51875
+table_x_mm = 838.2
 # --- sockets (files 16-19): at X ±socket_x_mm, Y ±socket_y_mm nominal;
 # helixes of socket_helix_mm a turn at Ø socket_helix_dia_mm (its path
 # inside the cutter's radius: no core left) then Ø socket_rough_dia_mm to
@@ -769,7 +813,7 @@ name = "3/8-16 x 1-1/2 socket head cap screws, four"
 ref = "shcs-3-8-16x1-1-2"
 [[tools]]
 id = "uprights"
-name = "Two 1 x 2 steel uprights, 11 in long, sawn square; in one 1 in face of each, two 3/8-16 holes tapped 1-1/4 deep, 1.25 and 3.25 from one end; two 13/32 holes through one leg of each angle plate to match (the drilled leg), centred"
+name = "Two 1 x 2 steel uprights, 11 in long, sawn square; through one 2 in face of each, centred across it, two 3/8-16 holes tapped through, 1.25 and 3.25 from one end; two 13/32 holes through one leg of each angle plate to match (the drilled leg), centred"
 ref = "upright-1x2"
 description = "Setup uprights, 1 x 2 1018 flat, two 11 in, each with two 3/8-16 tapped holes (shop-made)"
 [[tools]]
@@ -1566,16 +1610,16 @@ uses = ["probe", "er16", "er16-45", "er16-55", "er16-wrench", "angle-plate", "c-
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 4 in angle plates on the table, each on its plain leg with its drilled leg up, one behind each end bar (centred X ±{{process.cross_x_mm:in.2f}}), their upright faces in line along X toward you; each foot held down by two step clamps (LMS 1268 kit), toes on the foot between its webs, studs in the T-slot behind. Against each plate's face a 1 x 2 upright stands on its end on the table, on edge (2 in along Y, its stiff way for the cuts' push toward or off the uprights; 1 in along X), centred on the plate and bolted to it by two 3/8-16 x 1-1/2 cap screws from behind, 1.25 and 3.25 up: its foot cannot move, and plate and upright act as one unit. The frame on its rear flange face on the table in front of them (two strips of blue painter's tape under the face), front face up, its W end on your left (the pocket's painted W, read before it stands up), its underside flat against both uprights, centred along X. It will not stand by itself on the .50 flange (about 45 lb, its weight toward you): a second person holds it against the uprights until both C-clamps are on, and the same taking it down. At each end bar a 4 in C-clamp over the upright and the land, 1.25 below the front face, over the socket boss under the seats: its screw along Y, its frame reaching round outside the flange's end along X, nothing of it above the front face. The front face stands {{process.cross_work_mm:in.2f}} above the table."
+holding = "The spindle reaches only 180 mm (7.09 in) back from the table's front edge and nothing may stand on the table behind the angle plates (the column's bellows bracket is just above the table). Two 4 in angle plates on the table, each on its plain leg with its drilled leg up, one beside each end of the frame, the drilled leg's outer face (the face away from its foot) toward the frame, along Y, and the foot pointing out along X, away from it (the plates' ends are webbed: nothing rests across a foot). Against each drilled leg's outer face a 1 x 2 upright stands on its end on the table, on edge (2 in along Y, its stiff way for the cuts' push toward or off the uprights; 1 in along X), its drilled 2 in face flat on the leg, centred on the plate along Y and bolted to it through the drilled leg by two 3/8-16 x 1-1/2 cap screws from the foot's side, 1.25 and 3.25 up: plate and upright act as one unit. The uprights' faces (`G54` Y0) {{process.cross_y0_table_mm:in.2f}} behind the table's front edge, so the middle T-slot runs under the plates' middle; each foot held down by one step clamp (LMS 1268 kit) along X, its stud in the middle T-slot past the foot's end, its toe on the foot between the webs, snug only for now. The frame on its rear flange face on the table between the plates (two strips of blue painter's tape under the face), front face up, its W end on your left (the pocket's painted W, read before it stands up), its underside flat against both uprights. It will not stand by itself on the .50 flange (about 45 lb, its weight toward you): a second person holds it against the uprights until both C-clamps are on, and the same taking it down. Slide each plate along X until its face stands {{process.cross_plate_gap_mm:in.3dot}} outside the flange's end (by eye; 0 to 1/8 does), both uprights' faces on the underside; tighten the step clamps. At each end a 4 in C-clamp over the upright and the land, 1.25 below the front face, at X ±{{process.cross_clamp_x_mm:in.2f}} (midway between the upright's inner side and the land's end): its fixed jaw on the upright's back face, its screw on the land from your side, its frame reaching round outside the flange's end along X, over the plate, nothing of it above the front face. The plates' back ends, 3.00 behind the uprights' faces, stand farthest back. The front face stands {{process.cross_work_mm:in.2f}} above the table."
 datum = "Program fr-harmonic-base-15-cross. `G54`: X0 midway between the flange's ends, Y0 the underside (the uprights' faces), +Y away from you, toward the uprights; Z0 the pad's front face, up (3D probe)."
-diagram = { file = "diagrams/cross.svg", alt = "To scale, from the front and from the right end: the frame standing on its rear flange face on two strips of tape on the table, its underside clamped to two 1 x 2 uprights standing on edge against two 4 in angle plates, one behind each end bar, each plate's foot under step clamps, each upright bolted to its plate by two cap screws from behind, a 4 in C-clamp over upright and land 1.25 below the face; the 5/16 end mill 1.25 out of its collet at the bottom of a spot face, .179 deep." }
+diagram = { file = "diagrams/cross.svg", alt = "To scale, from the front and from the right end: the frame standing on its rear flange face on two strips of tape on the table, its underside clamped to two 1 x 2 uprights standing on edge, each bolted by two cap screws through the drilled leg of a 4 in angle plate standing beside the flange's end, the plate's foot pointing out along X under one step clamp from the middle T-slot; a 4 in C-clamp over upright and land 1.25 below the face, its fixed jaw behind the upright; the 5/16 end mill 1.25 out of its collet at the bottom of a spot face, .179 deep." }
 envelope = { x_span_mm = ["{{process.welded_x_mm}}", "{{process.em_dia_mm}}"], y_span_mm = ["{{process.cross_y_span_mm}}"], work_top_mm = ["{{process.cross_work_mm}}"], deepest_cut_mm = ["{{process.cross_deep_mm}}"], longest_tool_mm = ["{{process.er16_projection_mm}}", "{{process.drill_21_out_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.spotface_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm = [-101.6, 101.6], section_mm = { y = 50.8, z = 287.0 } }
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the flange's ends, Y0 the underside, Z0 the pad's front face (3D probe); log the right end's DRO X before halving."
-instruction_detailed = "3D probe, ball 1/4 in below the pad's face and 1/4 in out from the uprights (on the flange's .50 end; further out it meets the pad's shorter end): touch the left flange end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X-7.7560, touch the left end bar's land toward +Y: `G10 L20 P1 Y-<that land's height at its corner on the face up (Op 590) + .0549>` (−land height − probe radius {{process.probe_radius_mm:in.4dot}}), nominal Y-{{process.cross_probe_y_mm:in.4dot}}: the W land's front corner with the front face up, the E land's rear corner with the rear face up. Ball on the pad's face at X-7.7560 Y-1.0000: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/4 in below the pad's face and 1/4 in out from the uprights (on the flange's .50 end; further out it meets the pad's shorter end): touch the left flange end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X-7.7560, touch the left end bar's land toward +Y: `G10 L20 P1 Y-<that land's height at its corner on the face up (Op 590) + .0549>` (−land height − probe radius {{process.probe_radius_mm:in.4dot}}), nominal Y-{{process.cross_probe_y_mm:in.4dot}}: the W land's front corner with the front face up, the E land's rear corner with the rear face up. Ball on the pad's face at X-7.7560 Y-1.0000: `G10 L20 P1 Z0`. Jog check, before cutting: jog to `G54` Y-{{process.cross_jog_lo_mm:in.4dot}} and Y-{{process.cross_jog_hi_mm:in.4dot}}. If the mill stops short of either (its soft limit), stop: the plates stand on the middle T-slot, and the reach is about 1 in inside the travel at the front, so the mill's travel is not what this traveler assumes (180 mm)."
 inspection = "The DRO X at the right end, before halving, {{process.flange_probe_min_mm:in.3dot}}–{{process.flange_probe_max_mm:in.3dot}}. Out: clean the flange ends and the ball, touch them again; still out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.flange_probe_min_mm}}", "{{process.flange_probe_max_mm}}"] }]
 

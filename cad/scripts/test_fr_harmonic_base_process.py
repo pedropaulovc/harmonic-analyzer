@@ -115,6 +115,42 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
 
 
+def test_every_clamping_stays_inside_the_mills_reach(ctx, tmp_path) -> None:
+    """#4225: each placement's files and touches inside the mill's travel and
+    the spindle's Y reach on the table, clear of the column's bracket. The
+    cross seats' plates stand beside the frame's ends; the layout they
+    replace (each plate behind its upright, foot toward the column, its step
+    clamps' heels 6.9 in behind the uprights) is refused."""
+    _post(ctx, tmp_path)
+    travel = SHOP["machines"]["pm-30mv"]["travel_mm"]
+    assert cam_nc.travel_findings(tmp_path, ctx["clampings"], travel) == []
+    (cross,) = [c for c in ctx["clampings"] if c["programs"] == ["fr-harmonic-base-15-cross"]]
+    behind = cam_nc.travel_findings(tmp_path, [{**cross, "rear_mm": 6.9 * 25.4}], travel)
+    assert [f.check for f in behind] == ["column"]
+    # Its touches at the flange's ends count against the X travel: touches
+    # 60 mm farther out at each end would not be reached.
+    longer = {**cross, "reach": {**cross["reach"], "x": [x * (1 + 120 / 465) for x in cross["reach"]["x"]]}}
+    assert [f.check for f in cam_nc.travel_findings(tmp_path, [longer], travel)] == ["travel"]
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "match"),
+    [
+        # Plates set out past the table's ends.
+        ("cross_strap_out_mm", 90.0, "past the table's ends"),
+        # The uprights so far outboard the C-clamp loses the land.
+        ("cross_plate_gap_mm", 12.7, "under 1/4 in"),
+    ],
+)
+def test_a_cross_seat_holding_that_does_not_fit_is_refused(key, value, match) -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"][key] = value
+    if key == "cross_plate_gap_mm":
+        plan["parameters"]["cross_clamp_x_mm"] += value / 2 - PLAN["parameters"][key] / 2
+    with pytest.raises(ValueError, match=match):
+        _context(plan)
+
+
 @pytest.mark.parametrize(
     ("key", "value"),
     [
