@@ -464,7 +464,7 @@ ref = "frame-outrigger-bars"
 description = "Outrigger bars, 1 x 2 1018 flat, two 13.25 in (shop-made)"
 [[tools]]
 id = "crossbar-risers"
-name = "Two 1 x 2 steel risers, 2.990 long; each drilled 13/32 through .50 from one end, tapped 3/8-16 1-5/8 deep .30 from the other"
+name = "Two 1 x 2 steel risers, 2.990 long; both holes lengthwise, centred across the 1 in of the end face: 13/32 drilled through the length .50 from one narrow side; 3/8-16 tapped 1-5/8 deep into the top end .30 from the other narrow side (that side toward the web)"
 ref = "frame-crossbar-risers"
 description = "Crossbar risers, 1 x 2 1018 flat, two 2.990 in (shop-made)"
 [[tools]]
