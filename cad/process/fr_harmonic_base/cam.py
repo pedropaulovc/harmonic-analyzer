@@ -917,30 +917,44 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         raise ValueError("the #21 pecks more than one diameter")
     if shop_tool["drill-21"]["flute_length_mm"] < p["cross_tip_mm"] - sf_depth:
         raise ValueError("the #21's flutes end below the spot face's floor at the hole's bottom: its chips cannot leave")
-    t21 = Path(CLAMP_RISE_MM / 3, 0.0)
+    # The #21 enters at half its feed for its first drill_21_start_mm (owner
+    # question timed out 2026-12-07; default applied (Q64 D confirmed for
+    # MHA-FR-01, stiffer #21 settings); owner may reverse; no precedent;
+    # #2144), inside the first peck.
+    start_mm, start_feed = p["drill_21_start_mm"], p["drill_21_start_feed_mm"]
+    _agree(plan, "drill_21_start_feed_mm", p["drill_21_feed_mm"] / 2)
     cross_tip = -p["cross_tip_mm"]
+    t21_top = -p["stub_depth_mm"]
+    t21_steps = _steps(t21_top, cross_tip, p["drill_21_peck_mm"] + 1e-6)
+    if not 0.0 < start_mm < t21_top - t21_steps[0]:
+        raise ValueError("the #21's half-feed start does not end inside its first peck")
+    t21 = Path(CLAMP_RISE_MM / 3, 0.0)
     for cx, cy in centres:
         t21.rapid(cx, cy)
         t21.lines.append(f"G0 Z{_f(SAFE_MM)}")
-        last = -p["stub_depth_mm"]
-        for depth in _steps(last, cross_tip, p["drill_21_peck_mm"] + 1e-6):
+        last = t21_top
+        for depth in t21_steps:
             t21.lines.append(f"G0 Z{_f(last + 0.5)}")
+            if last == t21_top:
+                t21.lines.append(f"G1 Z{_f(last - start_mm)} F{{plunge}}")
             t21.lines.append(f"G1 Z{_f(depth)} F{{feed}}")
             t21.lines.append(f"G0 Z{_f(SAFE_MM)}")
             last = depth
         t21.z = SAFE_MM
     t21.up()
-    jobs.append({**drill_job("tap_drill", "drill-21", "#21 tap drills", t21.lines, p["drill_21_feed_mm"]), "stock": xstock})
+    jobs.append({**drill_job("tap_drill", "drill-21", "#21 tap drills", t21.lines, p["drill_21_feed_mm"]), "plunge": start_feed, "stock": xstock})
     name = "fr-harmonic-base-14-cross"
     standard(name, 0.0, ["spotface-em", "stub-4", "drill-21"], [[sf_rpm], [rpm_of["stub-4"]], [rpm_of["drill-21"]]], cross_tip)
     expect += [
         [f"{name}@0", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-sf_depth)}],
         [f"{name}@1", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-p["stub_depth_mm"])}],
         [f"{name}@2", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(cross_tip)}],
-        # The #21 extension drill 3.00 out at L/D 13.6 (delegated ruling
+        # The #21 extension drill 2.50 out at L/D 13.6 (delegated ruling
         # (Main) 2026-12-07, Q77; precedent owner ruling Q31 A; #2144): pecks of one diameter or less from the
-        # #4 hole's floor, at the reduced deep-hole feed.
-        [f"{name}@2", "pecks", {"z_top": _r(-p["stub_depth_mm"]), "peck": p["drill_21_peck_mm"], "feed": p["drill_21_feed_mm"]}],
+        # #4 hole's floor, at the reduced deep-hole feed, its first
+        # drill_21_start_mm at half that (the default applied above).
+        [f"{name}@2", "pecks", {"z_top": _r(-p["stub_depth_mm"]), "peck": p["drill_21_peck_mm"], "feed": p["drill_21_feed_mm"],
+                                "start": [start_mm, start_feed]}],
     ]
 
     # ---------------------------------------------------------- 15-18 sockets

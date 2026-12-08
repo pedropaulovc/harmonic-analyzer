@@ -177,6 +177,14 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: "G1 Z-60.0000 F{feed}",
             "depth",
         ),
+        # The #21 entering at its full feed, not half.
+        (
+            "fr-harmonic-base-14-cross",
+            "tap_drill",
+            lambda line: line.endswith("F{plunge}"),
+            lambda line: line.replace("F{plunge}", "F{feed}"),
+            "pecks",
+        ),
         # The B1 tap stop left short of its hole.
         (
             "fr-harmonic-base-10-b1-tap",

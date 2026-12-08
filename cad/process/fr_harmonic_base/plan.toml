@@ -71,9 +71,13 @@
 #    between them to hold it down (Main's check, Q66 d1). Cut
 #    after welding from the finished datums, no
 #    drawing change: Q64, owner question timed out 2026-12-04; default D
-#    applied; owner may reverse; no precedent; #2144. To buy: the R8 ER16 collet chuck TMX
-#    8-500-1608, ER16 collets 4.5 and 5.5 mm, an ER16 wrench, the #21
-#    6 in extension drill: shop fr.toml tools, inventory holders.toml and
+#    applied; owner may reverse; no precedent; #2144. The #21 2.50 out of
+#    the collet, its first .10 at half feed, a new sharp drill to start and
+#    a spare bought: owner question timed out 2026-12-07; default applied
+#    (Q64 D confirmed for MHA-FR-01, stiffer #21 settings); owner may
+#    reverse; no precedent; #2144. To buy: the R8 ER16 collet chuck TMX
+#    8-500-1608, ER16 collets 4.5 and 5.5 mm, an ER16 wrench, two #21
+#    6 in extension drills (one a spare): shop fr.toml tools, inventory holders.toml and
 #    tools-drills.toml, the records MHA-FR-02 cites too); the four sockets transferred from the finished MHA-FR-02
 #    (files 15-18, one a socket, re-picked on C2 and C4 both times); C2
 #    and C4 tapped (file 19); bench: the cross-screw seats tapped 10-32 by
@@ -132,7 +136,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.flange_east_length_min_in:.2dot}}–{{cad.flange_east_length_max_in:.2dot}} long, {{cad.flange_front_width_min_in:.2dot}}–{{cad.flange_front_width_max_in:.2dot}} wide (flange), deck {{cad.deck_top_y_from_min_in:.2dot}} high; pocket {{cad.pocket_depth_min_in:.2dot}}–{{cad.pocket_depth_max_in:.2dot}} deep from the underside. Weighs about 45 lb."],
-  ["Welded", "Seven pieces, four joints (drawing MHA-FR-01 sheet 6): W1 3/8 bevel groove, W2 and W3 3/16 bevel groove, W4 3/16 fillet; ER70S-6 .035 wire, C25 gas, no preheat. Weld at the makerspace on its Vulcan OmniPro 220 in MIG, on 240 V."],
+  ["Welded", "Seven pieces, four joints (drawing MHA-FR-01 sheet 6): W1 3/8 bevel groove, W2 and W3 3/16 bevel groove, W4 3/16 fillet; no preheat."],
   ["Not made here", "Made at assembly, not here, each transferred from its part: D1 from MHA-DT-20, 2X Ø.136 from MHA-DT-02 and 4X Ø.089 from MHA-FR-04; 4X Ø.136 from MHA-DT-18 and Ø.089 from MHA-DT-24 after MHA-DT-00 step 19."],
 ]
 
@@ -466,13 +470,21 @@ under_rough_max_mm = 0.635
 # 2800 x .001 = 2.8; #7 1500 x .003 = 4.5; #4 stub 1400 x .002 = 2.8; #21 1800
 # x .002 = 3.6; 5/16 HSS end mill 900 rpm (74 ft/min) x 2 x .001 = 1.8;
 # chamfer mill 2800 x 2 x .001 = 5.6. Pecks one drill diameter, full
-# retract. The cross-screw #21 (file 14) is the 6 in extension drill 3.00
+# retract. The cross-screw #21 (file 14) is the 6 in extension drill 2.50
 # out, drilling 13.6 diameters deep (delegated ruling (Main) 2026-12-07,
 # Q77; precedent owner ruling Q31 A; #2144): it runs under the #21's 1800 x .002 by the Irwin "Metal Drilling"
 # catalog's deep-hole table (p. 3: speed less 10, 20, 30, 35-40% and feed
 # less 10, 10, 20, 20% at 3, 4, 5, 6 diameters deep), its deepest row taken
 # in full: speed less 40%, 1100 rpm; feed less 20%, .0016; 1100 x .0016 =
-# 1.76 in/min, pecks of one diameter.
+# 1.76 in/min, pecks of one diameter. Its first drill_21_start_mm (.10)
+# from the #4 hole's floor at half that, .0008 ipr, drill_21_start_feed_mm
+# (.88 in/min), then 1.76 (owner question timed out 2026-12-07; default
+# applied (Q64 D confirmed for MHA-FR-01, stiffer #21 settings); owner may
+# reverse; no precedent; #2144). Entering, its point not yet seated, the
+# drill is a column free at the tip: 2.50 out, Euler 56-149 lbf
+# (Q64-rigidity, Kd 18,000-24,000); its thrust at .0016, 63-84 lbf
+# (Machinery's Handbook, split point), falls to about 36-48 at .0008
+# (thrust as feed^0.8).
 mark_dia_mm = 4.572
 # B1's spot: over the #2 centre drill's pilot, under the #43 drill, so the
 # 4-40 hole keeps a sharp edge (the sheet breaks edges .010 at most).
@@ -518,16 +530,28 @@ tap_wrench_reach_max_mm = 244.094
 # .179 deep in levels of .030; the #4 stub 1.00 out of the ER16 chuck, its
 # .93 of flute all out of the collet, to .61 below the pad's face (its
 # full diameter .03 into the socket's place); the #21 6 in extension drill
-# 3.00 out, its 2-1/8 of flute all out of the collet, gripped on its shank
+# 2.50 out, its 2-1/8 of flute all out of the collet, gripped on its shank
 # (the cam recipe refuses less; delegated ruling (Main) 2026-12-07, Q77;
-# precedent owner ruling Q31 A; #2144: the shank grip within the 431.8 tool-change stack), to cross_tip_mm, its
-# full diameter 1.93 past the spot face's floor, in the #4 hole's spot; at
-# the hole's bottom the chuck's nose stands .84 over the face and the
+# precedent owner ruling Q31 A; #2144: the shank grip within the 431.8 tool-change stack;
+# 2.50 rather than 3.00: owner question timed out 2026-12-07; default
+# applied (Q64 D confirmed for MHA-FR-01, stiffer #21 settings); owner may
+# reverse; no precedent; #2144: its tip stiffness 40-94 lb/in against
+# 35-68 at 3.00, Q64-rigidity), to cross_tip_mm, its
+# full diameter 1.93 past the spot face's floor, in the #4 hole's spot. Z0
+# is the pad's front face, 11.06 over the table; the flange's edge stands
+# .25 above it, 11.31, the highest thing there. At the hole's bottom (the
+# tip 2.16 below Z0, 8.90 over the table) the chuck's nose stands .34 over
+# the pad's face and .09 over the flange's top; the flange is 1.00 off the
+# drill's axis, the chuck's nose .63 in radius, so it passes beside it
+# (the C-clamps sit 1.25 below the face, the uprights under it). The
 # flutes run out .15 above the spot face's floor, so the chips leave the
-# hole (the cam recipe refuses flutes that end lower). The stacks
-# under the 17.00 (spindle nose to table at the top of Z): the #4's 11.31 +
-# the chuck 1.49 + the drill 1.00 + 1.00 to load it, 14.80; the #21's
-# 11.31 + 1.49 + 3.00 + 1.00 to load it, 16.80.
+# hole (the cam recipe refuses flutes that end lower; the flutes' run-out
+# is set by the tip's depth, not by the drill's stick-out). The stacks
+# under the 17.00 (spindle nose to table at the top of Z), from the
+# flange's 11.31: the #4's 11.31 + the chuck 1.49 + the drill 1.00 + 1.00
+# to load it, 14.80; the #21's 11.31 + 1.49 + 2.50 + 1.00 to load it,
+# 16.30. At the hole's bottom the spindle nose stands 8.90 + 2.50 + 1.49
+# = 12.89 over the table, inside the 2.46-17.00 range.
 cross_work_mm = 287.274
 cross_x_mm = 197.0024
 cross_y_span_mm = 25.4
@@ -539,13 +563,15 @@ er16_projection_mm = 37.846
 stub_out_mm = 25.4
 stub_depth_mm = 15.494
 stub_feed_mm = 71.12
-drill_21_out_mm = 76.2
+drill_21_out_mm = 63.5
 cross_tip_mm = 54.788
 # The #21 cuts from the #4 hole's floor (stub_depth_mm) to its tip: L/D 9.7
 # (the hole 13.6 diameters deep from the face).
 drill_21_cut_mm = 39.294
 drill_21_peck_mm = 4.0386
 drill_21_feed_mm = 44.704
+drill_21_start_mm = 2.54
+drill_21_start_feed_mm = 22.352
 # --- sockets (files 15-18): at X ±socket_x_mm, Y ±socket_y_mm nominal;
 # helixes of socket_helix_mm a turn at Ø socket_helix_dia_mm (its path
 # inside the cutter's radius: no core left) then Ø socket_rough_dia_mm to
@@ -1476,8 +1502,8 @@ tool = "drill-21"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-10-32" }
 fluid = "drill"
-instruction = "Same file, `M6 T8` (#21 6 in extension drill, ER16 collet 4.5 mm, {{process.drill_21_out_mm:in.2f}} out on its shank; set 1100): each tap drill down the clearance hole (its spot) to {{process.cross_tip_mm:in.3dot}} below Z0 (full diameter {{cad.cross_seat_west_front_drill_depth_min_mm:in.2dot}} past the spot face's floor), pecks of {{process.drill_21_peck_mm:in.3dot}}, full retract (a deep hole: slow speed, light feed). Program end."
-diagram = { file = "diagrams/cross-d21.svg", alt = "To scale, from the right end: the ER16 chuck in the spindle, the #21 extension drill 3.00 out, gripped on its shank, its flutes clear of the collet, at the bottom of the cross-screw hole, through the socket's place and .61 into the far wall; the chuck's nose .84 over the face; at the top of Z the stack 11.31 + 1.49 + 3.00 + 1.00 to load it = 16.80, under the 17.00 limit; the 11 in uprights under the face." }
+instruction = "Same file, `M6 T8` (#21 6 in extension drill, a new, sharp one to start, ER16 collet 4.5 mm, {{process.drill_21_out_mm:in.2f}} out on its shank; set 1100): each tap drill down the clearance hole (its spot) to {{process.cross_tip_mm:in.3dot}} below Z0 (full diameter {{cad.cross_seat_west_front_drill_depth_min_mm:in.2dot}} past the spot face's floor), pecks of {{process.drill_21_peck_mm:in.3dot}}, full retract, the first {{process.drill_21_start_mm:in.2dot}} at half feed ({{process.drill_21_start_feed_mm:in.2dot}} in/min; the file slows it) (a deep hole: slow speed, light feed). Program end."
+diagram = { file = "diagrams/cross-d21.svg", alt = "To scale, from the right end: the ER16 chuck in the spindle, the #21 extension drill 2.50 out, gripped on its shank, its flutes clear of the collet, at the bottom of the cross-screw hole, through the socket's place and .61 into the far wall; the chuck's nose .34 over the face; at the top of Z the stack 11.31 + 1.49 + 2.50 + 1.00 to load it = 16.30, under the 17.00 limit; the 11 in uprights under the face." }
 # 1100 rpm x .0016 = 1.76 in/min: the shop's #21 1800 x .002 less the
 # Irwin deep-hole table's 40% speed and 20% feed at 13.6 diameters deep
 # (the speeds note in [parameters]; delegated ruling (Main) 2026-12-07,
