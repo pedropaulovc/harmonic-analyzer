@@ -166,14 +166,18 @@ jaw_clear_in = 0.25
 # Roughing leaves .010 a side on the lands and .016 a side on the journal.
 rough_stock_in = 0.01
 rough_seat_z_in = 5.379
-# The follow rest's fingers ride a lead L (rest_lead_max_in at most) ahead of
-# the AR tool, so a land-1 pass on the rest stops its feed at DRO Z-(this - L),
-# the fingers rest_clear_in short of the roughed collar face, and goes on to
-# rough_seat_z_in with them backed off: that last stretch lies within 1.05 of
-# the collar, nearer the jaws, about 4-7e-4 mm/N against 9.2e-4 at the worst
+# The follow rest's fingers ride a lead L (rest_lead_max_in at most, measured
+# from the AR tool's point to the fingers' chuck-side faces) ahead of the
+# tool, so a land-1 pass on the rest drops its power feed at DRO
+# Z-(rest_feed_off_z_in - L) and is hand-fed to Z-(rest_stop_z_in - L), the
+# fingers rest_clear_in short of the roughed collar face (Op 70's journal
+# passes likewise drop the feed .10 early); then the fingers come off and the
+# pass goes on to rough_seat_z_in. That last stretch lies within 1.10 of the
+# collar, nearer the jaws: about 4-7.5e-4 mm/N against 9.2e-4 at the worst
 # (Z-3.2) fixed-pinned.
-rest_clear_in = 0.05
-rest_stop_z_in = 5.329
+rest_clear_in = 0.1
+rest_stop_z_in = 5.279
+rest_feed_off_z_in = 5.179
 rest_lead_max_in = 1.0
 rough_step_z_in = 0.466
 land_1_rough_in = 0.395
@@ -448,7 +452,7 @@ uses = ["dead-centre", "live-centre", "follow-rest", "loupe", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Turned round: 3-jaw on the other end, end T {{process.stickout_in:.2dot}} in out of the jaw fronts (rule), about .48 in the jaws. Ops 60–80: wipe end T's centre hole; a dab of {{fluid.centre}} on the MT3 dead centre's point; bring it in, the quill snug and locked. Feel the centre again before each pass: the shaft lengthens as it warms. From Op 90 (Op 80 swaps them): the MT3 live centre in end T, the quill snug and locked. Land 1's passes on the follow rest (Ops 60 and 90): it bolts to the saddle's headstock side, its two fingers (top and back) a lead L ahead of the AR tool's left edge toward the chuck. Bolted on, measure L with the rule and write it: under {{process.rest_lead_max_in:.2dot}}; if not, slide the rest along the saddle and measure again. Before each such pass, spindle stopped, the tool at the pass's start: bring each finger in onto the diameter the pass has not yet cut until it just touches, a drop of {{fluid.finish}} on each, and lock them. Stop the feed at DRO Z−({{process.rest_stop_z_in:.3dot}} − L), the fingers then {{process.rest_clear_in:.2dot}} short of the collar's face; back them off and feed on to the pass's end."
+holding = "Turned round: 3-jaw on the other end, end T {{process.stickout_in:.2dot}} in out of the jaw fronts (rule), about .48 in the jaws. Ops 60–80: wipe end T's centre hole; a dab of {{fluid.centre}} on the MT3 dead centre's point; bring it in, the quill snug and locked. Feel the centre again before each pass: the shaft lengthens as it warms. From Op 90 (Op 80 swaps them): the MT3 live centre in end T, the quill snug and locked. Land 1's passes on the follow rest (Ops 60 and 90): it bolts to the saddle's headstock side, its two fingers (top and back) ahead of the AR tool toward the chuck. Bolted on, measure its lead L with the rule, from the AR tool's point to the fingers' chuck-side faces, and write it: under {{process.rest_lead_max_in:.2dot}}; if not, slide the rest along the saddle and measure again. Before each such pass, spindle stopped, the tool at the pass's start: bring each finger in onto the diameter the pass has not yet cut until it just touches, a drop of {{fluid.finish}} on each, and lock them. Drop the power feed at DRO Z−({{process.rest_feed_off_z_in:.3dot}} − L) and hand-feed to Z−({{process.rest_stop_z_in:.3dot}} − L), the fingers' faces then {{process.rest_clear_in:.2dot}} short of the collar's face; back them off and feed on to the pass's end."
 datum = "Z0 (carriage DRO) end T, set by each tool on its rim before it cuts a station; every station is −Z from it. Cross-slide DRO in inch diameter mode."
 diagram = { file = "diagrams/turn.svg", alt = "To scale: the piece in the 3-jaw {{process.stickout_in:.2dot}} in out, the MT3 dead centre in end T (Z0); the AR tool roughing the lands toward the chuck, the follow rest's fingers a lead L ahead of it on the diameter it has not yet cut, the finished lands dashed." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.land_2_dia_least_mm}}", support = "tailstock" }

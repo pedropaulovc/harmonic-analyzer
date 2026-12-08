@@ -34,9 +34,7 @@
   <circle class="holes" cx="95.8" cy="148.5" r="2.86"/>
   <text class="label" x="256.0" y="41.6">fixed jaw (Y0); strap +X top edge toward it</text>
   <text class="label" x="256.0" y="265.6">moving jaw</text>
-  <path class="hidden" d="M752 84.6H49.1V212.6H752"/>
-  <line class="hidden" x1="597.7" y1="84.6" x2="597.7" y2="212.6"/>
-  <line class="hidden" x1="689.1" y1="84.6" x2="689.1" y2="212.6"/>
+  <rect class="hidden" x="49.1" y="84.6" width="658.4" height="128"/>
   <circle class="cutter" cx="86.8" cy="130.2" r="6.22"/>
   <text class="label" x="20" y="285">2x #29 (.179, .579) + 2x 1/16 pilots (.379 x .125/.295)</text>
   <line class="leader" x1="80" y1="268" x2="86.8" y2="173.0"/>
@@ -69,5 +67,5 @@
   <text class="label-on-clamp" x="225" y="417.2" text-anchor="middle">moving</text>
   <text class="label" x="20" y="604">X0 the blank's left end; strap top end {{process.strap_start_mm:in.3dot}} in (.760 wide), foot to the right (.480 wide).</text>
   <text class="label" x="20" y="620">2x #29 screw holes + 2x 1/16 pin pilots drilled through into spoil plate; 14 tabs sawn off in Setup 4.</text>
-  <text class="label" x="20" y="636">Spoil plate (6 in strip, two 1 in blocks; 8 in) under the whole strap: left end {{process.spoil_plate_start_min_mm:in.2dot}}–{{process.spoil_plate_start_max_mm:in.2dot}} inside the blank's, right end past it.</text>
+  <text class="label" x="20" y="636">Spoil plate under the whole strap: left end {{process.spoil_plate_start_min_mm:in.2dot}}–{{process.spoil_plate_start_max_mm:in.2dot}} inside the blank's, right end past it.</text>
 </svg>

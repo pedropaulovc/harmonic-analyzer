@@ -1274,11 +1274,6 @@ description = "1018 cold-finish carbon steel, round bar, 5/8 in"
 description = "1018 cold-finish carbon steel, round bar, 4 in"
 [stock.1018-square-3-4]
 description = "1018 cold-finish carbon steel, square bar, 3/4 x 3/4 in"
-# The 1/2 x 1 in 24 in bar (stock-bought, same key, on hand), named by two
-# families' stock_refs: the MHA-CH-06 bond saddles and the pen hanger's
-# spoil-plate blocks (moved here from ch.toml).
-[stock.6061-flat-1-2x1-24in]
-description = "6061-T6511 aluminium, flat bar, 1/2 x 1 in, 24 in length"
 [stock.6061-flat-1-2x6-54in]
 description = "6061-T6511 aluminium, flat bar, 1/2 x 6 in, 54 in length"
 # The amplitude bar's riser (cad/process/ch_amplitude_bar, Setup 1) is sawn
