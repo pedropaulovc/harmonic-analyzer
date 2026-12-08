@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 460" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. Boss dia 44.45, top 4.572 over the frame's top, recess dia 27.508 x 16.307, socket dia 25.502 bored in two halves meeting at mid-height; the 1/2 in end mill interpolating the socket's upper half; A on blocks 76.2 up, a jack screw under the boss's rim. -->
   <rect class="paper" x="0" y="0" width="820" height="460"/>
-  <text class="title" x="20" y="20">Setup 18, file 19: section through a boss on the socket's axis (to scale, 2 px/mm)</text>
+  <text class="title" x="20" y="20">Setup 20, file 22: section through a boss on the socket's axis (to scale, 2 px/mm)</text>
   <rect class="fixture-table" x="100.0" y="410.0" width="320.0" height="16.0"/>
   <rect class="fixture-support" x="140.0" y="257.6" width="80.0" height="152.4"/>
   <rect class="fixture-support" x="259.0" y="261.3" width="12.0" height="148.7"/>

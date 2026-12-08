@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Top up; #51 from the top face 12.2 down, meeting file 17's half from the front ream. -->
+  <!-- Generated hand picture, to scale. Top up; #51 from the top face 12.2 down, meeting file 20's half from the front ream. -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
-  <text class="title" x="20" y="20">Setup 18, file 20: the front #51 knockout from the top (section through the crossbar, to scale, 2 px/mm)</text>
+  <text class="title" x="20" y="20">Setup 20, file 23: the front #51 knockout from the top (section through the crossbar, to scale, 2 px/mm)</text>
   <rect class="fixture-table" x="160.0" y="410.0" width="280.0" height="16.0"/>
   <rect class="part-kept" x="180.0" y="184.6" width="240.0" height="73.0"/>
   <rect class="holes" x="296.9" y="230.2" width="6.3" height="27.4" fill="#fff"/>
@@ -11,5 +11,5 @@
   <line class="arrow" x1="324.0" y1="134.6" x2="324.0" y2="168.6"/>
   <line class="leader" x1="430.0" y1="50.0" x2="300.0" y2="154.6"/>
   <circle class="leader-dot" cx="300.0" cy="154.6" r="2.0"/>
-  <text class="label" x="430.0" y="46.0">#51 taper-length drill, pecked .06, to meet file 17's half</text>
+  <text class="label" x="430.0" y="46.0">#51 taper-length drill, pecked .06, to meet file 20's half</text>
 </svg>

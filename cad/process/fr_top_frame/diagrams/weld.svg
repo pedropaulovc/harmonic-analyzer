@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. Rails 374.65 centred on z +-112.014, WEST and EAST 199.39, crossbar with gussets between the rails' inner faces; bosses dia 44.45 at (+-197.0, +-112.0); blocks 6 in either side of the middle under the rails; tack order 1-8 crosswise. -->
   <rect class="paper" x="0" y="0" width="900" height="520"/>
-  <text class="title" x="20" y="20">Setup 14: fit-up, tops down on 1-2-3 blocks on the weld table (from above, to scale, 1.0 px/mm)</text>
+  <text class="title" x="20" y="20">Setup 16: fit-up, tops down on 1-2-3 blocks on the weld table (from above, to scale, 1.0 px/mm)</text>
   <rect class="fixture-table" x="120.0" y="70.0" width="660.0" height="400.0"/>
   <rect class="part-kept" x="629.9" y="172.5" width="34.3" height="195.0"/>
   <rect class="part-kept" x="235.8" y="172.5" width="34.3" height="195.0"/>

@@ -108,8 +108,9 @@ cite = [
 ]
 
 # --- Frame weldments' cross-screw holes (MHA-FR-01, MHA-FR-02) -------------
-# Each welded frame stands on its long edge on the PM-30MV for its four
-# cross-screw holes; the drill chuck on its arbor (3.74 in below the nose)
+# MHA-FR-01 stands on its long edge on the PM-30MV for its four cross-screw
+# holes, and each of MHA-FR-02's side rails on end for its pin holes (owner
+# ruling 2026-12-07, Q64 A); the drill chuck on its arbor (3.74 in below the nose)
 # plus a #21 jobber passes the 17.0 in nose height, so the drills ride in an
 # ER16 collet chuck 1.49 in below the nose (#3891, option A' sent to the
 # owner 2026-12-04). Not owned: to buy.
@@ -124,7 +125,7 @@ status = "to_order"
 projection_in = 1.49
 nose_dia_in = 1.26
 drawbar = "7/16-20"
-note = "Not owned: to buy. Holds the frame weldments' cross-screw drills (#21 and the #4 stub) with each frame on its long edge, inside the PM-30MV's 17.0 in nose height."
+note = "Not owned: to buy. Holds MHA-FR-01's cross-screw drills (#21 and the #4 stub) with the frame on its long edge, and MHA-FR-02's #21 for its side rails' pin holes with each rail on end, inside the PM-30MV's 17.0 in nose height."
 cite = ["Supply Tools Co., Clearance TMX ER-16 R8 shank collet chuck (read 2026-12-04): R8 shank, ER16, nose Ø1.26, projection from nose 1.49 in, 7/16-20 drawbar, $68.66"]
 
 [holders.er16-collet-4-5mm]

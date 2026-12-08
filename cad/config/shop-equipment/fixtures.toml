@@ -312,7 +312,7 @@ cite = [
   "LittleMachineShop 6824, Wrench, Spanner, ER-32, read live 2026-12-06 (https://littlemachineshop.com/products/wrench-spanner-er-32): \"Type 'C' spanner wrench for slotted Type B and Type T2 ER-32 collet nuts (45-52 mm). The overall length is 220 mm.\"; $6.95; In stock",
 ]
 
-# Holds MHA-FR-01 and MHA-FR-02 on a long edge for the cross-screw paths
+# Holds MHA-FR-01 on a long edge for the cross-screw paths
 # (#2387): the faced underside is clamped to its face, square to the table,
 # and the drill thrust bears down through the part into the table.
 [fixtures.angle-plate-4]
@@ -323,7 +323,7 @@ source = "https://littlemachineshop.com/products/angle-plate-4-webbed-end"
 purchase = "LittleMachineShop 5386, $29.95 sale (regular $34.95), low stock (listing read live 2026-11-12)"
 status = "to_order"
 pieces = 2
-note = "Not owned: to buy, two. Not slotted: held down by step clamps. On receipt, caliper each foot's thickness t (MHA-FR-02 Setup 19's uprights take their second tapped pair from it) and drill two 13/32 clearance holes through ONE leg of each, centred along it, 1.25 and 3.25 from the other leg's outer face, for the setup uprights' cap screws (fixtures.upright-1x2); mark it the drilled leg. MHA-FR-01 Setup 14 stands the plate on its plain leg, the drilled leg up toward the upright, the foot behind under its clamps. MHA-FR-02 Setup 19 (owner ruling 2026-12-07) turns it feet toward you, the upright standing on the foot, the clamps along X from studs in the table's back T-slot beyond its ends, toes on the drilled leg's top edge. MHA-MG-01 Setup 3 (the blank 2-1/4 wide, centred, over the whole face, and its two C-clamps) uses the plain leg as its face and stands the plate on the drilled leg, so the holes are never under its work or clamps. MHA-FR-01 and MHA-FR-02 on edge for the cross-screw paths, one behind each end bar, a 1 x 2 upright bolted to each (fixtures.upright-1x2) and the frame against the uprights; MHA-MG-01 upright for its seat and mounting holes (owner ruling 2026-11-30, Q1 = A)."
+note = "Not owned: to buy, two. Not slotted: held down by step clamps. On receipt, drill two 13/32 clearance holes through ONE leg of each, centred along it, 1.25 and 3.25 from the other leg's outer face, for the setup uprights' cap screws (fixtures.upright-1x2); mark it the drilled leg. MHA-FR-01 Setup 14 stands the plate on its plain leg, the drilled leg up toward the upright, the foot behind under its clamps. MHA-MG-01 Setup 3 (the blank 2-1/4 wide, centred, over the whole face, and its two C-clamps) uses the plain leg as its face and stands the plate on the drilled leg, so the holes are never under its work or clamps. MHA-FR-01 on edge for the cross-screw paths, one behind each end bar, a 1 x 2 upright bolted to each (fixtures.upright-1x2) and the frame against the uprights; MHA-MG-01 upright for its seat and mounting holes (owner ruling 2026-11-30, Q1 = A)."
 
 # Two C-clamps hold the MHA-MG-01 blank upright against fixtures.angle-plate-4
 # (owner ruling 2026-11-30, Q1 = A: "buy the LMS 5386 angle plate + 2 C-clamps").
@@ -342,7 +342,7 @@ pieces = 2
 make = "Irwin"
 sku = "225104"
 source = "https://www.stellarindustrial.com/Product/IRWIN-225104"
-note = "Not owned: to buy (unsourced: no price read; the listing asks a login for its price). Irwin Quick-Grip 225104: 4 in opening, 3 in throat, 9/16 in screw. MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19: the frame clamped to its 1 x 2 upright standing on edge, near the cuts (frame and bar up to 3.9 in)."
+note = "Not owned: to buy (unsourced: no price read; the listing asks a login for its price). Irwin Quick-Grip 225104: 4 in opening, 3 in throat, 9/16 in screw. MHA-FR-01 Setup 14: the frame clamped to its 1 x 2 upright standing on edge, near the cuts (frame and bar up to 3.9 in)."
 cite = ["https://www.stellarindustrial.com/Product/IRWIN-225104 read live 2026-12-05: 'Irwin Quick-Grip 225104 100 Regular Duty Standard Throat C-Clamp, 4 in W Jaw, 3 in D Throat, 4 in Clamping, 0 to 4 in Jaw Opening, 9/16 in Dia Screw'; price behind a login"]
 
 [fixtures.upright-1x2]
@@ -351,16 +351,16 @@ kind = "fixture"
 status = "to_make"
 supply = "shop_made"
 pieces = 2
-note = "Not made: sawn square from stock.1018-flat-1x2 (to order), burrs filed off; in one 1 in face of each, two 3/8-16 holes tapped 1-1/4 deep (5/16 drill 1-1/2 deep), 1.25 and 3.25 from one end, and a second pair from the other end at 1.25 - t and 3.25 - t, t the measured foot of the angle plate it stands on (owner ruling 2026-12-07: MHA-FR-02 Setup 19 stands each upright on its plate's foot, so MHA-FR-01's pair is unchanged); through each angle plate's upright leg (fixtures.angle-plate-4, not slotted), centred, two 13/32 holes to match. The one pair of uprights serves MHA-FR-01 Setup 14 (on the table, the first pair) and MHA-FR-02 Setup 19 (on the plate's foot, the second pair; 11 in: under each frame's face on edge, so a tool crossing over the face at the top of Z clears them too): one on edge against each angle plate, bolted to it from behind (fixtures.shcs-3-8-16x1-1-2), the plate step-clamped to the table, the frame C-clamped to the upright near the cuts."
+note = "Not made: sawn square from stock.1018-flat-1x2 (to order), burrs filed off; in one 1 in face of each, two 3/8-16 holes tapped 1-1/4 deep (5/16 drill 1-1/2 deep), 1.25 and 3.25 from one end; through each angle plate's upright leg (fixtures.angle-plate-4, not slotted), centred, two 13/32 holes to match. The pair of uprights serves MHA-FR-01 Setup 14 (11 in: under the frame's face on edge, so a tool crossing over the face at the top of Z clears them too): one on edge against each angle plate, bolted to it from behind (fixtures.shcs-3-8-16x1-1-2), the plate step-clamped to the table, the frame C-clamped to the upright near the cuts."
 
 [fixtures.shcs-3-8-16x1-1-2]
 name = "3/8-16 x 1-1/2 in socket head cap screws, nine"
 kind = "fixture"
 status = "to_order"
 pieces = 9
-note = "Not owned (none on record): to buy (unsourced: no price read). MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19: each 1 x 2 upright bolted to its angle plate from behind, two each (fixtures.upright-1x2). MHA-FR-02 Setups 15-18: each outrigger bar held at the rear T-slot by one in its counterbored hole, under the block lying there, into a kit T-nut (fixtures.frame-outrigger-bars), four in all. MHA-FR-02 Setups 16 and 18: one in the stop riser, its head the crossbar's fixed stop (fixtures.frame-crossbar-risers)."
+note = "Not owned (none on record): to buy (unsourced: no price read). MHA-FR-01 Setup 14: each 1 x 2 upright bolted to its angle plate from behind, two each (fixtures.upright-1x2), four in all. MHA-FR-02 Setups 17-20: each outrigger bar held at the rear T-slot by one in its counterbored hole, under the block lying there, into a kit T-nut (fixtures.frame-outrigger-bars), four in all. MHA-FR-02 Setups 18 and 20: one in the stop riser, its head the crossbar's fixed stop (fixtures.frame-crossbar-risers)."
 
-# MHA-FR-02 Setups 15-18 (owner ruling 2026-12-07, relayed by Main: option
+# MHA-FR-02 Setups 17-20 (owner ruling 2026-12-07, relayed by Main: option
 # C2, "two front-only 1x2x13.25 in 1018 outrigger bars, flush with the
 # table's back edge, overhanging the front"). Hole stations from the bar's
 # back end, on its 2 in face's centre line, the bar at X +/-6.00 on the
@@ -374,10 +374,10 @@ kind = "fixture"
 status = "to_make"
 supply = "shop_made"
 pieces = 2
-note = "Not made: sawn square from stock.1018-flat-1x2 (to order), 13.25 long, burrs filed off, the two bars' 2 in faces surface-milled together in one setting so their tops agree within .001. In each, through the 1 in: at 1.625 from the back end, 13/32 drilled, counterbored .594 x .40 deep for a 3/8-16 x 1-1/2 SHCS (fixtures.shcs-3-8-16x1-1-2) into a kit T-nut in the rear T-slot, its head under the block lying there; at 6.625, 13/32 drilled for a kit stud, T-nut and flange nut in the front T-slot; 3/8-16 tapped through at 4.125 (the 15/17 cut rail's step clamp stud, on the middle T-slot's line) and at 11.685 (the 16/18 far rail's step clamp stud, 1.00 outside its rail)."
-cite = ["Owner (Pedro) 2026-12-07, relayed by Main: Setups 15-18 option C2, the frame turned 180 deg between halves, not slid; the clamping option A's", "PM-30MV manual (macclab PM-30MV-v3-2020-10.pdf p. 6), read 2026-12-07: table 33 x 8-1/4 in, three 14 mm T-slots 63.5 mm apart"]
+note = "Not made: sawn square from stock.1018-flat-1x2 (to order), 13.25 long, burrs filed off, the two bars' 2 in faces surface-milled together in one setting so their tops agree within .001. In each, through the 1 in: at 1.625 from the back end, 13/32 drilled, counterbored .594 x .40 deep for a 3/8-16 x 1-1/2 SHCS (fixtures.shcs-3-8-16x1-1-2) into a kit T-nut in the rear T-slot, its head under the block lying there; at 6.625, 13/32 drilled for a kit stud, T-nut and flange nut in the front T-slot; 3/8-16 tapped through at 4.125 (the cut rail's step clamp stud in Setups 17 and 19, on the middle T-slot's line) and at 11.685 (the far rail's step clamp stud in Setups 18 and 20, 1.00 outside its rail)."
+cite = ["Owner (Pedro) 2026-12-07, relayed by Main: the post-weld table setups (then numbered 15-18) option C2, the frame turned 180 deg between halves, not slid; the clamping option A's", "PM-30MV manual (macclab PM-30MV-v3-2020-10.pdf p. 6), read 2026-12-07: table 33 x 8-1/4 in, three 14 mm T-slots 63.5 mm apart"]
 
-# MHA-FR-02 Setups 16 and 18 (owner ruling 2026-12-07, relayed by Main: the
+# MHA-FR-02 Setups 18 and 20 (owner ruling 2026-12-07, relayed by Main: the
 # Mitee-Bite MB-6 on two 3.00 in risers cut from the spare 1 x 2, a kit stud
 # and T-nut each, 3/8-16 tapped tops, an SHCS head the fixed stop).
 [fixtures.frame-crossbar-risers]
@@ -402,7 +402,7 @@ holding_force_lbf = 2000
 max_torque_ft_lb = 20.8
 purchase = "Reid Supply MB-6 (Mitee-Bite 10206), $77.00 per package of 10, 2 in stock (read live 2026-12-07)."
 source = "https://www.reidsupply.com/en-us/p/hex-cam-edge-clamps/mb-6"
-note = "To order (owner ruling 2026-12-07). MHA-FR-02 Setups 16 and 18: one, in the clamp riser (fixtures.frame-crossbar-risers), pushes the crossbar's web toward the stop; nine spare. Turned clockwise to clamp."
+note = "To order (owner ruling 2026-12-07). MHA-FR-02 Setups 18 and 20: one, in the clamp riser (fixtures.frame-crossbar-risers), pushes the crossbar's web toward the stop; nine spare. Turned clockwise to clamp."
 cite = ["Mitee-Bite Fixture Clamps table, read 2026-12-07 (https://www.miteebite.com/products/fixture-clamps/): 10206 MB-6, A 3/8-16, B 3/16, C .050, D .812, E .250, F .710, G .400, 20.8 ft-lb, 2000 lb, 10 per pack", "Reid Supply MB-6 page, read live 2026-12-07: Mitee-Bite 10206, package quantity 10, $77.00, 2 In stock", "Owner (Pedro) 2026-12-07, relayed by Main: the Mitee-Bite MB-6 on the two risers; confirm live stock before recording it to order"]
 
 # The MHA-SM-01 bend form (owner ruling 2026-11-14 (Pedro), #2401: "bend on a simple

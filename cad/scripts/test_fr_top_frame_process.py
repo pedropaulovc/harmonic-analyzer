@@ -122,6 +122,9 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("east_trim_mm", 4.0),
         ("slot_depth_mm", 11.0),
         ("set_axis_from_pre_weld_top_mm", 19.0),
+        ("boss_cross_from_top_mm", 23.0),
+        ("pin_from_pre_weld_top_mm", 21.0),
+        ("pin_from_inner_mm", 16.0),
     ],
 )
 def test_a_plan_number_off_the_model_is_refused(key, value) -> None:
@@ -150,11 +153,13 @@ def _deepest_feed(ctx: dict, key: str) -> float:
     ("program", "key"),
     [
         # The knockout from the ream point stopped short of the meeting plane.
-        ("fr-top-frame-17-under-rear", "knockout_rear"),
+        ("fr-top-frame-20-under-rear", "knockout_rear"),
         # The knockout from the top stopped short: the halves would not meet.
-        ("fr-top-frame-19-top-rear", "ko_top_rear"),
-        # The cross tap drill short of the far wall's thread depth.
-        ("fr-top-frame-22-cross-rear", "tapdrill_rear"),
+        ("fr-top-frame-22-top-rear", "ko_top_rear"),
+        # The boss's #21 short of breaking out through its far wall (Q64 A).
+        ("fr-top-frame-14-boss-cross", "boss_tapdrill"),
+        # The side rail's pin hole short of its .50 at full diameter.
+        ("fr-top-frame-15-side-rail-pin", "pin_drill"),
     ],
 )
 def test_a_short_hole_is_caught(ctx, tmp_path, program, key) -> None:
@@ -245,19 +250,19 @@ def test_file_12s_rows_stepping_in_along_the_gussets_are_caught(ctx, tmp_path) -
     assert any("plunges" in d for d in found), found[:3]
 
 
-def test_setup_15s_studs_inside_the_rows_reach_are_caught(tmp_path) -> None:
+def test_setup_17s_studs_inside_the_rows_reach_are_caught(tmp_path) -> None:
     """Codjiflo round 5: the underside rows run .88 past the side rails
     onto the cut half's clamps; studs where the old pictures drew them
     (about an inch out) stand in the cutter's way."""
     plan = copy.deepcopy(PLAN)
     plan["parameters"]["frame_clamp_stud_out_mm"] = 24.2
     seeded = _context(plan)
-    for program in ("fr-top-frame-13-rough-under-rear", "fr-top-frame-17-under-rear"):
+    for program in ("fr-top-frame-16-rough-under-rear", "fr-top-frame-20-under-rear"):
         assert "fixture" in _checks_of(seeded, tmp_path, program), program
 
 
 def test_the_knockout_halves_overlap_and_each_stays_a_twist_drill_hole(ctx) -> None:
-    """File 17's half from the ream point and file 19's from the top pass
+    """File 20's half from the ream point and file 22's from the top pass
     each other, and neither is deeper than ten #51 diameters."""
     p = PLAN["parameters"]
     height = FEATURES["features"]["underside"]["grip_nominal"]
@@ -275,7 +280,7 @@ def test_the_knockout_halves_overlap_and_each_stays_a_twist_drill_hole(ctx) -> N
     assert (height - top_full_from_a) / dia <= 10
 
 
-def test_op_410_checks_the_j2_chamfers_the_corner_checks_charge() -> None:
+def test_op_480_checks_the_j2_chamfers_the_corner_checks_charge() -> None:
     """The drawing's slot-wall R.25 MAX and tongue-root R.19 MAX meet the
     tongue's and the slot mouth's chamfers (fr_top_frame_corners C-01,
     C-02); the traveler breaks them and accepts each leg from the least the
@@ -355,21 +360,21 @@ def _range_mm(record: dict) -> tuple[float, float]:
 
 def test_the_gooseneck_ties_the_halves_zeros_where_both_clampings_read_it(ctx) -> None:
     """No clamping after the turn reaches both E holes, so the front zero is
-    checked on the gooseneck, read in both Setup 18 clampings: Op 850 prints
+    checked on the gooseneck, read in both Setup 20 clampings: Op 920 prints
     where it lies in the rear's turned frame, and the front's reading is its
     negation, so the two readings add to the front zero's offset. Both lie
-    inside the reach the column leaves (files 19 and 20 never go below
+    inside the reach the column leaves (files 22 and 23 never go below
     Y-.25)."""
     lines = next(op[2] for job in ctx["jobs"] for op in job["ops"] if op[0] == "gooseneck_drill")
     x, y = (float(v) for v in re.search(r"X(-?[\d.]+) Y(-?[\d.]+)", next(line for line in lines if " X" in line)).groups())
-    rear, front = (-x, y), (x, -y)  # file 17's frame turned end for end and rolled over (19), rolled over (20)
-    setup = _setup("files 19, 20")
+    rear, front = (-x, y), (x, -y)  # file 20's frame turned end for end and rolled over (22), rolled over (23)
+    setup = _setup("files 22, 23")
     texts = [op.get("inspection", "") + op.get("instruction", "") for op in setup["operations"]]
     rear_op = next(t for t in texts if "Gooseneck DRO X" in t)
     assert rear[0] == pytest.approx(PLAN["parameters"]["socket_x_in"] * 25.4, abs=0.01)
     assert f"Gooseneck DRO X {{{{process.socket_x_in:.4dot}}}}, Y {rear[1] / 25.4:.4f}".replace("Y 0.", "Y .") in rear_op
-    tie = next(t for t in texts if "e_X = <this DRO X + Op 850's DRO X>" in t)
-    assert "e_Y = <this DRO Y + Op 850's DRO Y>" in tie and "within .005" in tie
+    tie = next(t for t in texts if "e_X = <this DRO X + Op 920's DRO X>" in t)
+    assert "e_Y = <this DRO Y + Op 920's DRO Y>" in tie and "within .005" in tie
     assert front[1] / 25.4 > -0.25 and rear[1] / 25.4 > -0.25
 
 
@@ -402,12 +407,12 @@ def test_every_jack_reaches_what_it_holds_up() -> None:
             p["vise_bed_height_mm"] + p["parallel_height_mm"] - flat, screw),
         "Setup 10: a small screw jack on the vise bed, under a web": (web_gap, small),
         "Setup 12: a small screw jack under the crossbar's end": (flat, small),
-        "Setups 15, 17: a jack screw under a boss's top rim": (on_end - s["boss_top_proud"], screw),
-        "Setups 15-18: a jack screw under a rail": (on_end, screw),
-        "Setup 16: a jack screw under a boss's bottom rim": (
+        "Setups 17, 19: a jack screw under a boss's top rim": (on_end - s["boss_top_proud"], screw),
+        "Setups 17-20: a jack screw under a rail": (on_end, screw),
+        "Setup 18: a jack screw under a boss's bottom rim": (
             on_end - s["boss_bottom_proud"] + p["finish_allowance_mm"], screw),
-        "Setup 18: a jack screw under a boss's bottom rim": (on_end - s["boss_bottom_proud"], screw),
-        "Setups 15-18: the machinist's jack under the crossbar": (on_end, machinists),
+        "Setup 20: a jack screw under a boss's bottom rim": (on_end - s["boss_bottom_proud"], screw),
+        "Setups 17-20: the machinist's jack under the crossbar": (on_end, machinists),
     }
     assert {k: round(g, 3) for k, (g, (lo, hi)) in gaps.items() if not lo - 1e-6 <= g <= hi + 1e-6} == {}
     printed = re.search(r"each web's underside is (\d*\.\d+) above the bed", outer["holding"])

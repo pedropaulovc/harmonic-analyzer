@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 400" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. Left: CB's tongue end-on, 25.146 (.990) wide, 39.69 high before facing, its top edges chamfered 5.08 (.20) x 45 deg, the flat file on one chamfer. Middle: a rail's land slot from above, 25.654 wide (the tongue + .020), .40 into the land, its mouth corners chamfered 4.318 (.17) x 45 deg; the rail runs on past both break lines. Right: the R1.016 (.040) corner filed where a rebate meets the flange at the cope (schematic legs). -->
   <rect class="paper" x="0" y="0" width="820" height="400"/>
-  <text class="title" x="20" y="20">Setup 13, Op 410: the chamfers and corners filed (to scale, 4 px/mm; corner inset 10 px/mm)</text>
+  <text class="title" x="20" y="20">Setup 15, Op 480: the chamfers and corners filed (to scale, 4 px/mm; corner inset 10 px/mm)</text>
   <polygon class="part-kept" points="69.7,330.0 170.3,330.0 170.3,191.6 150.0,171.2 90.0,171.2 69.7,191.6"/>
   <polygon class="part-removed" points="170.3,191.6 170.3,171.2 150.0,171.2"/>
   <polygon class="part-removed" points="69.7,191.6 69.7,171.2 90.0,171.2"/>

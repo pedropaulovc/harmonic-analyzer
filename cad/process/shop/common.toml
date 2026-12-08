@@ -819,9 +819,17 @@ diameter_mm = 3.7973
 [tools.drill-21]  # Drills #21
 description = "#21 (.1590 in) drill, 115-piece index"
 diameter_mm = 4.0386
+# The index's jobber length: ASME B94.11M jobber, #21 2-1/8 in flute, 3-1/4
+# in overall (Precision Twist Drill R18-B #21, Penn Tool 01-334-021 page,
+# read live 2026-12-07). MHA-FR-02's cam reads it (owner ruling 2026-12-07,
+# Q64 A: its pin holes drilled from the ER16 collet, the flutes clear of it).
+flute_length_mm = 53.975
 [tools.drill-14]  # Drills #14
 description = "#14 (.1820 in) drill, 115-piece index"
 diameter_mm = 4.6228
+[tools.drill-4]  # Drills #4; MHA-FR-02 4X Ø.206 +.004/0 near-wall clearance, each boss before welding (owner ruling 2026-12-07, Q64 A)
+description = "#4 (.2090 in) drill, 115-piece index"
+diameter_mm = 5.3086
 [tools.drill-1]  # Drills #1; MHA-DT-03-TL-08 Ø.228 DRILL THRU (drawing callout 2026-11-20, #2356)
 description = "#1 (.2280 in) drill, 115-piece index"
 diameter_mm = 5.7912
@@ -1306,7 +1314,7 @@ description = "RAL 6005 moss-green alkyd enamel"
 # (cad/config/shop-equipment/ fixtures.c-clamps-3).
 [tools.c-clamps-3]
 description = "C-clamps, 3 in opening, two"
-# MHA-FR-01 Setup 14 and MHA-FR-02 Setup 19 (delegated ruling (Main) 2026-12-05, Q66 d1; no precedent; #2144): the frame
+# MHA-FR-01 Setup 14 (delegated ruling (Main) 2026-12-05, Q66 d1; no precedent; #2144): the frame
 # clamped to its on-edge 1 x 2 upright, the upright bolted to the angle plate
 # (fixtures.c-clamps-4, fixtures.upright-1x2, fixtures.shcs-3-8-16x1-1-2).
 [tools.c-clamps-4]
