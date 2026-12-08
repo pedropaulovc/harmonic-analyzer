@@ -60,6 +60,8 @@ from _drawing_common import (
 from _column_clamp_drawing import set_hole_callout_below
 from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_precision
+from _drawing_edge_dimensions import add_edge_dimension
+from _drawing_edges import visible_view_entities
 from _drawing_dimensions import (
     assert_imported_precision,
     set_dimension_callouts,
@@ -105,6 +107,8 @@ from pd_transgear_knob_shaft_spec import (
     KNURL_DIA_TEXT_PREFIX,
     KNURL_DIA_TEXT_SUFFIX,
     KNURL_FRONT_Z,
+    KNURL_LENGTH,
+    KNURL_REAR_Z,
     OUTSIDE_DIA,
     PRESSURE_ANGLE_DEG,
     PART_DATUMS,
@@ -135,6 +139,7 @@ from pd_transgear_knob_shaft_spec import (
     TIP_Z,
     inch_text,
 )
+from pd_transgear_knob_shaft_drawing_spec import DRAWING_REFERENCE_PRECISION
 import pd_transgear_knob_shaft_spec as _spec
 from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
@@ -233,10 +238,11 @@ JOURNAL_CLEARANCE_MM = (
     BUSH.BORE_DIA + max(BUSH.BORE_DIA_LIMITS) - (JOURNAL_DIA + min(JOURNAL_DIA_BAND)),
 )
 # Numbered notes linked by "SEE NOTE n": the journal's running fit, the
-# knurl's engaged length in the collar (its F, knurl-front and neck
-# stations) and the thread's end.  The knurl's press fit is its own callout
-# (KNURL_CALLOUT).  Placed right of the overall's tip witness line above the
-# title block (<=70 chars/line at 2.2 mm font height).
+# knurl's engaged length in the collar (linked from the knurl's reference
+# length, the one dimension that is that length) and the thread's end.  The
+# knurl's press fit is its own callout (KNURL_CALLOUT).  Placed right of the
+# overall's tip witness line above the title block (<=70 chars/line at
+# 2.2 mm font height).
 JOURNAL_FIT_NOTE = 1
 KNURL_LENGTH_NOTE = 2
 THREAD_NOTE = 3
@@ -649,12 +655,13 @@ SIDE_KEEP: dict[str, tuple[float, float]] = {
     # the rear tap's callout and over the overall's text.
     "FaceWidth": (PINION_REAR_X - 0.003 - FACE_WIDTH_BLOCK_HALF_WIDTH, _ROW_Y[3]),
     # The stud chucking's stations run from the faced tip (rule 11): the
-    # thread's end, the knurl's front and F stack outward on rows 0-2 from
-    # the tip's witness line; each starts right of the next one's foot, so
-    # no witness line crosses a dimension line.
+    # thread's end and the knurl's front stack outward on rows 0-1 from the
+    # tip's witness line, the knurl's reference length (KNURL_LENGTH_KEEP)
+    # on row 2 and F on row 4, past it; each starts right of the next one's
+    # foot, so no witness line crosses a dimension line.
     "ThreadEndFromTip": ((THREAD_END_X + TIP_X) / 2.0, _ROW_Y[0]),
     "KnurlFromTip": ((KNURL_END_X + TIP_X) / 2.0, _ROW_Y[1]),
-    "TipStation": ((F_X + TIP_X) / 2.0, _ROW_Y[2]),
+    "TipStation": ((F_X + TIP_X) / 2.0, _ROW_Y[4]),
     # The journal, pinion rear face to rear end: controlled, .XX.
     "JournalLength": ((PINION_REAR_X + REAR_X) / 2.0, _ROW_Y[0]),
     # Reference overall (.XX) on the last row, between the rear and
@@ -740,21 +747,42 @@ if set(PART_DIMENSION_CALLOUTS) & (
     set(DIMENSION_CALLOUTS_ABOVE) | set(DIMENSION_CALLOUTS_BELOW)
 ):
     raise AssertionError("the sheet writes a callout the part authors")
-# Suffixes: the knurl-length stations link note 2, the thread end note 3, and
-# single limits print MAX/MIN as suffixes because SolidWorks native limits
-# print lowercase.
+# Suffixes: the thread end links note 3, and single limits print MAX/MIN as
+# suffixes because SolidWorks native limits print lowercase.  Note 2 is
+# linked from the knurl's reference length alone (KNURL_LENGTH_TEXT).
 DIMENSION_SUFFIXES = {
     "RearChamferSize": REAR_CHAMFER_SUFFIX,
     "ThreadEndFromTip": f" {THREAD_LINK}",
-    "KnurlFromTip": f" {KNURL_LENGTH_LINK}",
-    "TipStation": f" {KNURL_LENGTH_LINK}",
     "FrontCornerRadius": SINGLE_MAX_SUFFIX,
     "JournalCornerRadius": SINGLE_MAX_SUFFIX,
     "RootDia": SINGLE_MIN_SUFFIX,
-    # The neck width keeps .XXX (at .035 the knurl's engaged length in the
-    # collar is its least) and links note 2.
-    "FrontReliefWidth": f" {KNURL_LENGTH_LINK}",
 }
+# The knurled band's length, neck step to knurl front: a pure reference (the
+# neck width and the knurl front's station control it), dimensioned on the
+# side view between the band's two crest circles, parenthesized, at the
+# stud stations' places, and the one dimension note 2 is linked from
+# (machinist review of farm 20261208T171618198Z: note 2 named a length no
+# dimension printed).  Its line runs under the band on row 2, its text
+# right of the knurl front's witness line, under the knurl front's row,
+# short of the tip's witness line; the thread end's witness line stops at
+# row 0, over it.
+KNURL_LENGTH_PREFIX = "("
+KNURL_LENGTH_SUFFIX = f") {KNURL_LENGTH_LINK}"
+KNURL_LENGTH_TEXT = (
+    f"{KNURL_LENGTH_PREFIX}{inch_text(KNURL_LENGTH, DRAWING_REFERENCE_PRECISION)}"
+    f"{KNURL_LENGTH_SUFFIX}"
+)
+# ~2.3 mm a character at the side view's 3.57 mm text (".560 SEE NOTE 3"
+# measured 34.6 mm on the run 20261208T171618198Z sheet).
+SIDE_CHAR_WIDTH = 0.0024
+KNURL_LENGTH_HALF_WIDTH = len(KNURL_LENGTH_TEXT) * SIDE_CHAR_WIDTH / 2.0
+KNURL_LENGTH_KEEP = (KNURL_END_X + 0.004 + KNURL_LENGTH_HALF_WIDTH, _ROW_Y[2])
+if KNURL_LENGTH_KEEP[0] + KNURL_LENGTH_HALF_WIDTH > TIP_X - 0.004:
+    raise AssertionError("the knurl length's text runs into the tip's witness line")
+if not (
+    SIDE_KEEP["KnurlFromTip"][1] > KNURL_LENGTH_KEEP[1] > SIDE_KEEP["TipStation"][1]
+):
+    raise AssertionError("the knurl length's row is not between the knurl front's and F's")
 # Overall prints .XX REF (journal length is the controlled dimension).
 # Text (~2.75 mm/char) clears both REAR_X and the face-width witness line.
 OVERALL_TEXT_CHARS = len(f"({inch_text(REAR_END_Z - TIP_Z, 2)})")
@@ -886,22 +914,21 @@ _DETAIL_BOTTOM = DETAIL_CENTER[1] - DETAIL_CROP_RADIUS
 # step, inside the crop.
 KNURL_LANDING_Z_MM = -0.85
 KNURL_LANDING = _detail_xy(KNURL_LANDING_Z_MM, KNURL_DIA / 2.0)
+# Estimated character width (m) for Detail B dimension text clearance checks.
+DETAIL_CHAR_WIDTH = 0.0026
+# The neck width prints its value alone (note 2 is the knurl length's).
+_WIDTH_HALF = len(inch_text(FRONT_RELIEF_WIDTH, 3)) * DETAIL_CHAR_WIDTH / 2.0
 DETAIL_KEEP: dict[str, tuple[float, float]] = {
     # Rises 0.20 from F, its one-line text over the crop.
     "FrontReliefDia": (_detail_xy(-0.20, 0.0)[0], _DETAIL_TOP + 0.0045),
-    # Below the crop, left of F's witness line, over the rear view.
-    "FrontReliefWidth": (_F_DETAIL_X - 0.0225, _DETAIL_BOTTOM - 0.0060),
+    # Below the crop, its text ending 5 mm left of F's witness line, over
+    # the rear view.
+    "FrontReliefWidth": (_F_DETAIL_X - 0.005 - _WIDTH_HALF, _DETAIL_BOTTOM - 0.0060),
     # Left of the crop, leader entering the corner's quadrant from below
     # level; text ends 2 mm clear of the crop circle.
     "FrontCornerRadius": (_CORNER_CENTER[0] - 0.0385, _CORNER_CENTER[1] - 0.006),
 }
-# Estimated character width (m) for Detail B dimension text clearance checks.
-DETAIL_CHAR_WIDTH = 0.0026
 _WIDTH_X, _WIDTH_Y = DETAIL_KEEP["FrontReliefWidth"]
-_WIDTH_HALF = (
-    len(inch_text(FRONT_RELIEF_WIDTH, 3) + DIMENSION_SUFFIXES["FrontReliefWidth"])
-    * DETAIL_CHAR_WIDTH / 2.0
-)
 DETAIL_TEXT_WIDTH_BOX = (
     _WIDTH_X - _WIDTH_HALF, _WIDTH_Y - 0.0028, _WIDTH_X + _WIDTH_HALF, _WIDTH_Y + 0.0015
 )
@@ -1224,6 +1251,74 @@ def _label_views(adapter: Any, detail: Any, side: Any, enlarged: Any) -> None:
             raise RuntimeError(f"{label} note did not land in its view: {texts!r}")
 
 
+def _knurl_crest_circles(view: Any) -> tuple[Any, Any]:
+    """The knurled band's two visible crest circles (Ø KNURL_DIA): its neck
+    step (KNURL_REAR_Z) and its front face (KNURL_FRONT_Z), from one scan of
+    the view's edges.  The neck's root circle shares the step's station and
+    the relief's the front's, so each pick is by station AND diameter.  The
+    station is matched on |z|, as draw_dt_cone_gear_shaft._end_circle does:
+    no crest-size circle stands at +|z| (the pinion's teeth are there)."""
+    edges = visible_view_entities(view, 1, label="knurl crest edges")
+    found: list[Any] = []
+    for z_mm, label in ((KNURL_REAR_Z, "knurl neck step"), (KNURL_FRONT_Z, "knurl front face")):
+        matches: list[Any] = []
+        for raw in edges:
+            curve = _early_bound(raw, "IEdge").GetCurve()
+            if curve is None:
+                continue
+            curve = _early_bound(curve, "ICurve")
+            if not curve.IsCircle():
+                continue
+            params = tuple(float(value) for value in curve.CircleParams)
+            if abs(abs(params[2]) * 1000.0 - abs(z_mm)) > 1e-3:
+                continue
+            if abs(params[6] * 2000.0 - KNURL_DIA) > 1e-3:
+                continue
+            matches.append(raw)
+        if len(matches) != 1:
+            raise RuntimeError(
+                f"{label}: {len(matches)} crest circles at z {z_mm:g} of "
+                f"Ø{KNURL_DIA:g}, expected 1"
+            )
+        found.append(matches[0])
+    return found[0], found[1]
+
+
+def _add_knurl_length_reference(adapter: Any, side: Any) -> None:
+    """The knurled band's length as a parenthesized reference between its two
+    crest circles, linked to note 2 (KNURL_LENGTH_TEXT), its value proved
+    against the part and its places the stud stations'."""
+    label = "knurl length reference"
+    rear, front = _knurl_crest_circles(side)
+    display = add_edge_dimension(
+        adapter,
+        side,
+        p0=(0.0, 0.0),
+        p1=(0.0, 0.0),
+        text_xy=KNURL_LENGTH_KEEP,
+        label=label,
+        orientation="horizontal",
+        entities=(rear, front),
+    )
+    display = _early_bound(display, "IDisplayDimension")
+    measured = abs(
+        float(_early_bound(display.GetDimension2(0), "IDimension").SystemValue)
+    ) * 1000.0
+    if abs(measured - KNURL_LENGTH) > 1e-4:
+        raise RuntimeError(
+            f"{label} measured {measured:.4f} mm, expected {KNURL_LENGTH:.4f}"
+        )
+    display.SetText(1, KNURL_LENGTH_PREFIX)  # swDimensionTextPrefix
+    display.SetText(2, KNURL_LENGTH_SUFFIX)  # swDimensionTextSuffix
+    got = (str(display.GetText(1) or ""), str(display.GetText(2) or ""))
+    if got != (KNURL_LENGTH_PREFIX, KNURL_LENGTH_SUFFIX):
+        raise RuntimeError(f"{label} text did not persist: {got!r}")
+    display.SetPrecision3(DRAWING_REFERENCE_PRECISION, -1, -1, -1)
+    if int(display.GetPrimaryPrecision2()) != DRAWING_REFERENCE_PRECISION:
+        raise RuntimeError(f"{label} precision did not persist")
+    rebuild_drawing(adapter, label=label)
+
+
 def _set_dimension_suffixes(adapter: Any, annotations: list[Any]) -> None:
     """Write each DIMENSION_SUFFIXES dimension's native suffix (after its
     value, on its one line) and read it back; the value stays the model's."""
@@ -1495,6 +1590,8 @@ def build(adapter: Any) -> dict[str, str]:
     # Decimal places (and so the general-tolerance row each dimension claims)
     # are authored on the part; the sheet only proves the import kept them.
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
+
+    _add_knurl_length_reference(adapter, side)
 
     add_view_centerline(
         adapter, side, face_xy=CENTERLINE_PICK, label="MHA-PD-08 turning axis"

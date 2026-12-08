@@ -267,10 +267,14 @@ def test_each_depth_states_its_function_and_each_gear_is_named_once() -> None:
         "BOTH ARMS' INNER EDGES: BURRS",
         "OFF ONLY, NO EDGE BREAK",
     ]
-    # The leader lands on the deepest level, under the note's left end.
+    # The note stands under the U (rule 14); its leader rises to the spring
+    # arm's inner edge inside the slot, left of the note's left end.
     tip = drawing.front_xy(*drawing.EDGE_NOTE_TIP_MM)
     note = drawing.text_blocks()["edge_note"]
-    assert tip[0] < note[0] and note[1] < tip[1] < note[3] + 0.010
+    assert drawing.EDGE_NOTE_TIP_MM[1] == pytest.approx(-spec.GRIP_SPAN)
+    assert 0.0 < drawing.EDGE_NOTE_TIP_MM[0] < spec.SLOT_LENGTH
+    assert note[3] < drawing.SHEET_BOX[1] - 0.004
+    assert tip[0] < note[0] and tip[1] > note[3]
     # No method (rule 7).
     for word in ("MILL", "SAW", "FILE", "SNIP", "PHASE", "BEND", "STONE"):
         assert word not in named

@@ -85,14 +85,15 @@ BOTTOM_CENTER_Y = 0.105
 # under it.
 ISO_CENTER = (0.150, 0.062)
 ISO_NOTE_XY = (0.120, 0.040)
-# The edge note inside the slot past the deepest level, its leader to that
-# level: its top-left corner, model mm.
-EDGE_NOTE_AT_MM = (part.LEVEL_END_MM + 0.12 * 25.4, -0.24 * 25.4)
-# The leader's tip: the deepest level's middle on the stepped arm's inner edge.
-EDGE_NOTE_TIP_MM = (
-    (part.BLADE_START_MM[part.GEARS[-1]] + part.LEVEL_END_MM) / 2.0,
-    -part.BLADE_DEPTH_MM[part.GEARS[-1]],
+# The edge note under the U, clear of its outline (rule 14), its leader up
+# through the spring arm to that arm's inner edge in the slot: its top-left
+# corner, model mm.
+EDGE_NOTE_AT_MM = (
+    1.60 * 25.4,
+    -(part.GRIP_SPAN + part.SPRING_WIDTH) - 0.15 * 25.4,
 )
+# The leader's tip: the spring arm's inner edge, left of and above the note.
+EDGE_NOTE_TIP_MM = (1.30 * 25.4, -part.GRIP_SPAN)
 
 
 def front_xy(x_mm: float, y_mm: float) -> tuple[float, float]:

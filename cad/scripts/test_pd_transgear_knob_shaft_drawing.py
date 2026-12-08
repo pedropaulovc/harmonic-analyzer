@@ -293,20 +293,31 @@ def test_each_chucking_dimensions_from_its_faced_end() -> None:
     rows = [drawing.SIDE_KEEP[name][1] for name in ("ThreadEndFromTip", "KnurlFromTip", "TipStation")]
     assert rows == sorted(rows, reverse=True)
     assert drawing.F_X < drawing.NECK_X < drawing.KNURL_END_X < drawing.THREAD_END_X < drawing.TIP_X
-    # Round 2: each .XXX tip station names what it serves, by its link on the
-    # value's line to a note naming the mate whose stack needs .XXX.  Machinist
-    # review r1 of #2019 (rule 7): one reason a note, no values in its text.
-    # Fit batch r5: the journal's length controls at .XX and the overall is
-    # a .XX reference; neither carries words (r3 gated a reason on the
-    # overall, r4 its bare third place).
+    # The thread end links the note naming its mate (rule 7: one reason a
+    # note, no values in its text).  Note 2 names the knurl's length, so it
+    # is linked from the one dimension that is that length, the band's
+    # reference, and from no station (re-key review of farm
+    # 20261208T171618198Z: it linked F, the knurl front and the neck, and
+    # the length printed nowhere).  Fit batch r5: the journal's length
+    # controls at .XX and the overall is a .XX reference; neither carries
+    # words (r3 gated a reason on the overall, r4 its bare third place).
     notes = dict(drawing.NOTE_TEXTS)
     note = notes[drawing.KNURL_LENGTH_NOTE] + notes[drawing.THREAD_NOTE]
-    for name, link in (
-        ("TipStation", drawing.KNURL_LENGTH_LINK),
-        ("KnurlFromTip", drawing.KNURL_LENGTH_LINK),
-        ("ThreadEndFromTip", drawing.THREAD_LINK),
-    ):
-        assert drawing.DIMENSION_SUFFIXES[name] == f" {link}", name
+    assert drawing.DIMENSION_SUFFIXES["ThreadEndFromTip"] == f" {drawing.THREAD_LINK}"
+    links = [text for text in drawing.DIMENSION_SUFFIXES.values() if "SEE NOTE" in text]
+    assert links == [f" {drawing.THREAD_LINK}"]
+    assert drawing.KNURL_LENGTH_TEXT == f"(.060) {drawing.KNURL_LENGTH_LINK}"
+    assert spec.KNURL_LENGTH == pytest.approx(
+        spec.KNURL_FRONT_FROM_F - spec.FRONT_RELIEF_WIDTH
+    )
+    # Its line runs under the band between the knurl front's row and F's,
+    # its text right of the knurl front's witness line and short of the
+    # tip's; the thread end's witness line stops at its own row, above it.
+    k_x, k_y = drawing.KNURL_LENGTH_KEEP
+    half = drawing.KNURL_LENGTH_HALF_WIDTH
+    assert drawing.KNURL_END_X < k_x - half and k_x + half < drawing.TIP_X - 0.003
+    assert drawing.SIDE_KEEP["ThreadEndFromTip"][1] > drawing.SIDE_KEEP["KnurlFromTip"][1] > k_y
+    assert k_y > drawing.SIDE_KEEP["TipStation"][1]
     for value in (spec.TIP_STATION, spec.KNURL_FRONT_FROM_TIP, spec.THREAD_END_FROM_TIP):
         assert spec.inch_text(value, 3) not in drawing.NOTES
     assert notes[drawing.KNURL_LENGTH_NOTE] == (
@@ -412,16 +423,16 @@ def test_neck_is_the_knurl_wheels_run_out_at_the_title_block_row() -> None:
     # cutter clears its corners.
     assert spec.FRONT_RELIEF_DIA_MAX < spec.KNURL_BLANK_DIA
     assert spec.FRONT_NECK_AIR_MIN > 0.0
-    # Its width keeps .XXX and links note 2: at its widest the knurl keeps
-    # its least engaged length in the collar; the .XX row's widest would
-    # not.  A length carries its value alone.
+    # Its width keeps .XXX: at its widest the knurl keeps its least engaged
+    # length in the collar; the .XX row's widest would not.  A length
+    # carries its value alone.
     xx = printed_band_mm(2, unit=spec.UNIT)
     assert spec.KNURL_LENGTH_MIN == pytest.approx(
         spec.KNURL_FRONT_FROM_F - xx - spec.FRONT_RELIEF_WIDTH_MAX
     )
     assert spec.KNURL_LENGTH_MIN == pytest.approx(0.045 * spec.MM_PER_IN)
     assert spec.KNURL_FRONT_FROM_F - xx - (spec.FRONT_RELIEF_WIDTH + xx) < spec.KNURL_LENGTH_MIN
-    assert drawing.DIMENSION_SUFFIXES["FrontReliefWidth"] == f" {drawing.KNURL_LENGTH_LINK}"
+    assert "FrontReliefWidth" not in drawing.DIMENSION_SUFFIXES
     for name in ("FrontReliefWidth", "JournalLength"):
         assert name not in drawing.DIMENSION_CALLOUTS_BELOW, name
 
@@ -1340,17 +1351,16 @@ def test_sheet_note_reads_back_its_last_line(monkeypatch, readback, ok) -> None:
 
 
 def test_run_035809_detail_b_width_stands_clear() -> None:
-    # The neck width prints its value and the knurl-length link on one
-    # dimension line under the crop, left of F's witness line and over the
-    # rear view (round 6 measures: text keep - 1.9 to + 1.5 mm, line keep
-    # - 2.8 mm).
+    # The neck width prints its value alone on its dimension line under the
+    # crop, left of F's witness line and over the rear view (round 6
+    # measures: text keep - 1.9 to + 1.5 mm, line keep - 2.8 mm).
     char_w = 0.0026
     center, crop = drawing.DETAIL_CENTER, drawing.DETAIL_CROP_RADIUS
     wx, wy = drawing.DETAIL_KEEP["FrontReliefWidth"]
     assert "FrontReliefWidth" not in drawing.DIMENSION_CALLOUTS_BELOW
-    assert drawing.DIMENSION_SUFFIXES["FrontReliefWidth"] == f" {drawing.KNURL_LENGTH_LINK}"
-    text = spec.inch_text(spec.FRONT_RELIEF_WIDTH, 3) + drawing.DIMENSION_SUFFIXES["FrontReliefWidth"]
-    assert text == ".030 SEE NOTE 2"
+    assert "FrontReliefWidth" not in drawing.DIMENSION_SUFFIXES
+    text = spec.inch_text(spec.FRONT_RELIEF_WIDTH, 3)
+    assert text == ".030"
     half = len(text) * char_w / 2
     width_line, width_top = wy - 0.0028, wy + 0.0015
     assert drawing.DETAIL_TEXT_WIDTH_BOX == pytest.approx((wx - half, width_line, wx + half, width_top))
@@ -1451,6 +1461,7 @@ class _BuildRecorder:
             "_add_sheet_note", "_add_view_arrow", "visible_circle_edge",
             "_set_dimension_suffixes", "_assert_part_callouts", "set_reference_dimension",
             "_require_saved_rear_tap", "_add_rear_tap_callout", "remove_notes_matching",
+            "_add_knurl_length_reference",
         ):
             monkeypatch.setattr(drawing, name, self._recorder(name))
         monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
@@ -1598,6 +1609,11 @@ def test_build_takes_its_callouts_from_the_spec(monkeypatch, tmp_path) -> None:
     assert seat.made["_require_saved_rear_tap"]
     [(sweep_args, _sweep)] = seat.made["remove_notes_matching"]
     assert sweep_args[1] == drawing.TAPPED_HOLE_NOTE
+    # The knurl's reference length is dimensioned on the side view, before
+    # detail B's mark circle goes on over the band.
+    [(knurl_args, _knurl)] = seat.made["_add_knurl_length_reference"]
+    assert knurl_args[1].name == "*Right"
+    assert seat.index("_add_knurl_length_reference") < seat.index("_mark_detail_on_side")
 
 
 def test_build_threads_the_stud_cosmetically_and_authors_the_knurl_reference(
