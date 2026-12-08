@@ -54,7 +54,7 @@ from _part_checks import bbox_extent_check, report_mass_properties, volume_check
 from _part_properties import part_drawing_unit
 from _part_save import save_part_and_images
 from _paths import OUT_PNG, REFERENCES_DIR
-from _printed_tolerance import edge_break_chamfer_mm, edge_break_radius_mm
+from _printed_tolerance import drilled_oversize_mm, edge_break_chamfer_mm, edge_break_radius_mm
 from _inch_wall_limits import WALL_TARGET_MM
 from _rebuild import force_rebuild
 from _session import run_build
@@ -191,6 +191,9 @@ from fr_harmonic_base_fasteners import (
     BASE_CROSS_CLEARANCE_SPEC,
     BASE_CROSS_TAP_DRILL_DIA,
     BASE_CROSS_TAP_SPEC,
+    DECK_HEIGHT_BAND_MM,
+    EDGE_BREAK_MAX_MM,
+    POCKET_CEILING_BAND_MM,
     ThroughSeatMaterial,
     HOLD_DOWN_INSERTION_MIN_MM,
     HOLD_DOWN_INSERTION_MAX_MM,
@@ -203,6 +206,7 @@ from fr_harmonic_base_fasteners import (
     PEDESTAL_INSERTION_MAX_MM,
     BASE_NEAR_WALL_CLEARANCE_DEPTH,
     retained_material_segments_mm,
+    through_hole_pocket_clearances_mm,
     through_seat_material,
     through_seat_pocket_clearances_mm,
     require_stop_seat_fit,
@@ -849,6 +853,104 @@ PEDESTAL_DECK_LAND = (
 if PEDESTAL_DECK_LAND < PEDESTAL_SCREW_HOLE_DIA:
     raise AssertionError("a transferred pedestal seat can crowd the deck edge")
 
+# --- Machining reference holes (owner ruling 2026-12-08 (Pedro, via Main),
+# #4225: two probe-able reference holes in the deck within 1 in of the middle
+# for the finish re-pick).  The PM-30MV reaches 180 mm of Y, so the deck is
+# finished in two clampings, the frame turned end for end between them; the
+# second re-picks on these two holes, drilled in the first.  They are plain
+# #7 holes (the C1-C5 tap drill) through the deck skin into the pocket's air,
+# X +/-6.00 and .705 in front of the middle (front of the long rib, on the
+# front band's finished deck; the table's Y LOC 6.36 sits on the .01 grid).
+# Nothing mounts on them: at +X they lie under the MHA-FR-04 nameplate, at -X
+# on open deck between the MHA-DT-20 stop seat and the deck's east edge.
+REFERENCE_HOLE_SPEC = HoleSpec("drilled_number", "#7")
+REFERENCE_HOLE_DIA = 0.201 * IN  # the #7 drill
+REFERENCE_HOLE_X = 6.0 * IN
+REFERENCE_HOLE_Z = -0.705 * IN
+REFERENCE_HOLE_XZ = (
+    (-REFERENCE_HOLE_X, REFERENCE_HOLE_Z),
+    (REFERENCE_HOLE_X, REFERENCE_HOLE_Z),
+)
+# Every vertical through cavity the deck carries: the 18 seats and the pair.
+DECK_THROUGH_HOLE_GROUPS = (
+    *THROUGH_SEAT_GROUPS,
+    ("ReferenceHoles", REFERENCE_HOLE_SPEC, REFERENCE_HOLE_XZ, (0.0, 0.0)),
+)
+# A drill may run off its axis by about 0.3 degree over the deck skin; the
+# whole envelope is the largest DRILLED HOLES bore, the title block's break
+# at either mouth and that run-off over the thickest skin the bands allow.
+REFERENCE_HOLE_RUN_OFF_DEG = 0.3
+_REFERENCE_SKIN_MAX = STACK_HEIGHT + DECK_HEIGHT_BAND_MM - (
+    POCKET_CEILING_Y - POCKET_CEILING_BAND_MM
+)
+REFERENCE_HOLE_ENVELOPE_R = (
+    (REFERENCE_HOLE_DIA + drilled_oversize_mm(unit=UNIT)) / 2.0
+    + EDGE_BREAK_MAX_MM
+    + math.tan(math.radians(REFERENCE_HOLE_RUN_OFF_DEG)) * _REFERENCE_SKIN_MAX
+)
+# The table prints each station .XX: the hole lands anywhere in that band.
+_REFERENCE_REACH = REFERENCE_HOLE_ENVELOPE_R + LINEAR_BAND_MM
+for _x, _z in REFERENCE_HOLE_XZ:
+    # Skin-only axis: the hole starts and ends in the deck plate, nowhere a
+    # rib, wall, boss, lug or fillet hangs, so its exit opens into air.
+    for _dx, _dz in ((0.0, 0.0), *((sx * _REFERENCE_REACH, sz * _REFERENCE_REACH)
+                                   for sx in (-1.0, 1.0) for sz in (-1.0, 1.0))):
+        if retained_material_segments_mm(_x + _dx, _z + _dz) != (
+            (0.0, STACK_HEIGHT - POCKET_CEILING_Y),
+        ):
+            raise AssertionError("reference hole meets retained pocket metal")
+REFERENCE_HOLE_POCKET_CLEARANCES = tuple(
+    through_hole_pocket_clearances_mm(REFERENCE_HOLE_ENVELOPE_R, xz)
+    for xz in REFERENCE_HOLE_XZ
+)
+if min(min(gaps.values()) for gaps in REFERENCE_HOLE_POCKET_CLEARANCES) < LAND_FLOOR_MM:
+    raise AssertionError("reference hole exit crowds a rib, wall, boss, lug or fillet")
+# The long rib's front face, as welded, to the hole's near side: the air the
+# W4 fillet weld under the deck plate takes (its leg is checked against the
+# drawing's weld size in test_fr_harmonic_base_drawing).
+REFERENCE_HOLE_RIB_AIR = min(
+    abs(z) - _REFERENCE_REACH
+    - (RIB_THICKNESS / 2.0 - LONG_RIB_CENTER_Z + AS_WELDED_BAND_MM + 0.05)
+    for _x, z in REFERENCE_HOLE_XZ
+)
+if any(z >= LONG_RIB_CENTER_Z - RIB_THICKNESS / 2.0 for _x, z in REFERENCE_HOLE_XZ):
+    raise AssertionError("reference holes must stand in front of the long rib")
+if REFERENCE_HOLE_RIB_AIR < LAND_FLOOR_MM:
+    raise AssertionError("reference hole crowds the long rib's front face")
+# The deck plate's end (the deck step, W1 behind it), as welded and broken.
+REFERENCE_HOLE_DECK_END_LAND = min(
+    DECK_HALF_X - AS_WELDED_BAND_MM - 0.05 - DECK_EDGE_BREAK - abs(x) - _REFERENCE_REACH
+    for x, _z in REFERENCE_HOLE_XZ
+)
+if REFERENCE_HOLE_DECK_END_LAND < LAND_FLOOR_MM:
+    raise AssertionError("reference hole crowds the deck plate's end")
+# Rule 17 walls to every other deck cavity and the column sockets.
+REFERENCE_HOLE_NEAREST_CAVITY_WALL = min(
+    math.dist(hole, xz) - (REFERENCE_HOLE_DIA + drilled_oversize_mm(unit=UNIT) + dia) / 2.0
+    - 2.0 * LINEAR_BAND_MM
+    for hole in REFERENCE_HOLE_XZ
+    for points, dia in (
+        (HOLE_XZ, THREAD_MAJOR_MM[HOLD_DOWN_THREAD]),
+        ((PIVOT_SCREW_XZ,), PIVOT_SCREW_HOLE_DIA),
+        ((LOCK_KNOB_XZ,), LOCK_SCREW_HOLE_DIA),
+        ((STOP_SCREW_XZ,), STOP_SCREW_HOLE_DIA),
+        (BLOCK_SCREW_XZ, BLOCK_SCREW_HOLE_DIA),
+        (FOOT_SCREW_XZ, FOOT_SCREW_HOLE_DIA),
+        (NAMEPLATE_SCREW_XZ, NAMEPLATE_SCREW_HOLE_DIA),
+        (COLUMN_SOCKET_XZ, COLUMN_SOCKET_DIAMETER),
+    )
+    for xz in points
+)
+if REFERENCE_HOLE_NEAREST_CAVITY_WALL < WALL_TARGET_MM:
+    raise AssertionError("reference hole wall to another base cavity under .080")
+if min(
+    math.dist(hole, seat) - (REFERENCE_HOLE_DIA + PEDESTAL_SCREW_HOLE_DIA) / 2.0
+    - PEDESTAL_TRANSFER_ENVELOPE - 2.0 * LINEAR_BAND_MM
+    for hole in REFERENCE_HOLE_XZ
+    for seat in PEDESTAL_SCREW_XZ
+) < WALL_TARGET_MM:
+    raise AssertionError("a transferred pedestal seat can crowd a reference hole")
+
 MM3_PER_IN3 = IN**3
 
 
@@ -1096,15 +1198,21 @@ def hanging_volume(
     return area * (POCKET_CEILING_Y - bottom_y)
 
 
+def _cut_dia_mm(spec: HoleSpec) -> float:
+    """The bore a deck hole's Hole Wizard feature cuts: the pinned tap drill,
+    or the #7 drill of the reference holes (not in the shared drill table)."""
+    return REFERENCE_HOLE_DIA if spec == REFERENCE_HOLE_SPEC else blind_cut_dia_mm(spec)
+
+
 def _through_holes_volume_mm3(seat: HoleSpec, stations) -> float:
     """Integrate actual retained metal over each circular tap-drill footprint.
 
-    All 18 stations and their transfer envelopes lie inside the deck, west of
+    All deck stations and their transfer envelopes lie inside the deck, west of
     the socket/lug domain, so only perimeter wall, ribs, and square reentrant
     fillets add metal. Gaussian disk quadrature captures partial intersections
     with no 118° drill point; rejects any footprint reaching the socket/lug zone.
     """
-    radius = blind_cut_dia_mm(seat) / 2.0
+    radius = _cut_dia_mm(seat) / 2.0
     nodes, weights = np.polynomial.legendre.leggauss(256)
     dx = radius * nodes[:, None]
     chord = np.sqrt(radius * radius - dx * dx)
@@ -1266,7 +1374,12 @@ def _require_native_segments(actual, expected, label: str) -> None:
 
 
 def _material_probe_points(seat: HoleSpec, stations, envelope=(0.0, 0.0)):
-    radius = THREAD_MAJOR_MM[seat.size] / 2.0 + 0.05
+    # Just outside the thread's major diameter, or a plain hole's largest bore.
+    radius = (
+        THREAD_MAJOR_MM[seat.size] / 2.0
+        if seat.size in THREAD_MAJOR_MM
+        else (_cut_dia_mm(seat) + drilled_oversize_mm(unit=UNIT)) / 2.0
+    ) + 0.05
     offsets = ((0.0, 0.0),) if envelope == (0.0, 0.0) else (
         (0.0, 0.0), *((sx * envelope[0], sz * envelope[1])
                       for sx in (-1.0, 1.0) for sz in (-1.0, 1.0))
@@ -1280,7 +1393,7 @@ def _material_probe_points(seat: HoleSpec, stations, envelope=(0.0, 0.0)):
 
 
 def _verify_uncut_material(adapter, tag: str, seat: HoleSpec, stations) -> None:
-    envelope = next(bounds for name, _seat, _stations, bounds in THROUGH_SEAT_GROUPS if name == tag)
+    envelope = next(bounds for name, _seat, _stations, bounds in DECK_THROUGH_HOLE_GROUPS if name == tag)
     points = tuple(stations) + _material_probe_points(seat, stations, envelope)
     for point, segments in zip(points, _native_vertical_segments(adapter, points, tag), strict=True):
         expected = ((0.0, STACK_HEIGHT - POCKET_CEILING_Y),)
@@ -1290,7 +1403,7 @@ def _verify_uncut_material(adapter, tag: str, seat: HoleSpec, stations) -> None:
 
 def _verify_through_breakthrough(adapter, tag: str, seat: HoleSpec, stations) -> None:
     """Verify open bore breakthrough and retained cylinder bounds via native rays."""
-    radius = blind_cut_dia_mm(seat) / 2.0
+    radius = _cut_dia_mm(seat) / 2.0
     air_points = tuple(
         (x + scale * radius * math.cos(angle), z + scale * radius * math.sin(angle))
         for x, z in stations for scale in (0.0, 0.9)
@@ -1453,8 +1566,8 @@ def _paint_machined_faces_black(adapter) -> None:
         DECK_CORNER_R - DECK_EDGE_BREAK,
     )
     deck_openings = sum(
-        len(stations) * math.pi * (blind_cut_dia_mm(seat) / 2.0) ** 2
-        for _tag, seat, stations, _envelope in THROUGH_SEAT_GROUPS
+        len(stations) * math.pi * (_cut_dia_mm(seat) / 2.0) ** 2
+        for _tag, seat, stations, _envelope in DECK_THROUGH_HOLE_GROUPS
     )
     deck_flat -= deck_openings + SERIAL_AREA_MM2
     foot = (
@@ -2250,6 +2363,25 @@ def build(adapter) -> dict[str, str]:
             )
         after = after_cut
 
+    # The two machining reference holes: plain #7 through the deck skin into
+    # the pocket's air (owner ruling 2026-12-08, #4225).
+    _verify_uncut_material(adapter, "ReferenceHoles", REFERENCE_HOLE_SPEC, REFERENCE_HOLE_XZ)
+    wizard_holes(
+        adapter,
+        REFERENCE_HOLE_SPEC,
+        [[x, STACK_HEIGHT, z] for x, z in REFERENCE_HOLE_XZ],
+        (0.0, 1.0, 0.0),
+        "machining reference holes (#7 drill thru)",
+        name="ReferenceHoles",
+        expect_dia_mm=REFERENCE_HOLE_DIA,
+    )
+    after_cut = _volume(adapter)
+    v_cut = _through_holes_volume_mm3(REFERENCE_HOLE_SPEC, REFERENCE_HOLE_XZ)
+    _verify_through_breakthrough(adapter, "ReferenceHoles", REFERENCE_HOLE_SPEC, REFERENCE_HOLE_XZ)
+    if abs((after - after_cut) - v_cut) > 0.02 * v_cut:
+        raise RuntimeError(f"ReferenceHoles removed {after - after_cut:.1f}, expected {v_cut:.1f}")
+    after = after_cut
+
     # Four blind column sockets from the green land beside the deck, nominal
     # Ø25.50: production bores are matched to their assigned actual MHA-FR-03
     # tubes, so the drawing prints the size as reference only. Each bottoms
@@ -2639,7 +2771,7 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "driven base (equations neutral)", after, 0.005 * after)
     _verify_rib_material(adapter)
     # Deferred equations must not close a hole or move its material boundary.
-    for tag, seat, stations, _envelope in THROUGH_SEAT_GROUPS:
+    for tag, seat, stations, _envelope in DECK_THROUGH_HOLE_GROUPS:
         _verify_through_breakthrough(adapter, tag, seat, stations)
 
     # Reference sketches own manufacturing dimensions with no single source

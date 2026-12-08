@@ -1811,3 +1811,76 @@ def test_as_welded_dimensions_carry_the_band_and_the_pocket_depth_does_not() -> 
     assert min(part.CROSS_TAP_BACKING_MARGINS.values()) > 0.0
     assert spec.RIB_THICKNESS == pytest.approx(0.38 * 25.4)
     assert spec.POCKET_CORNER_FILLET_R == pytest.approx(0.26 * 25.4)
+
+
+def test_reference_holes_sit_near_the_middle_in_front_of_the_long_rib() -> None:
+    # Owner ruling 2026-12-08 (Pedro, via Main), #4225: two probe-able holes
+    # within 1 in of the middle for the second clamping's re-pick, X +/-6.00.
+    spec = fr_harmonic_base_spec
+    west, east = sorted(part.REFERENCE_HOLE_XZ)
+    assert west == pytest.approx((-152.4, -0.705 * 25.4))
+    assert east == pytest.approx((152.4, -0.705 * 25.4))
+    # The process side's window: 15 <= |Z| <= 22, in front of the long rib
+    # (the front band's finished deck).
+    assert 15.0 <= abs(part.REFERENCE_HOLE_Z) <= 22.0
+    assert part.REFERENCE_HOLE_Z < spec.LONG_RIB_CENTER_Z - spec.RIB_THICKNESS / 2.0
+    assert part.REFERENCE_HOLE_SPEC.kind == "drilled_number"
+    assert part.REFERENCE_HOLE_SPEC.size == "#7"
+    assert part.REFERENCE_HOLE_SPEC.end == "through_all"
+    assert part.REFERENCE_HOLE_DIA == pytest.approx(0.201 * 25.4)
+    # The #7 is the C1-C5 tap drill already in the setup.
+    assert part.REFERENCE_HOLE_DIA == pytest.approx(part.HOLD_DOWN_TAP_DRILL_DIA, abs=0.001)
+    # Their table stations print .XX, so each sits on the .01 grid.
+    for x, z in part.REFERENCE_HOLE_XZ:
+        for station in (x + spec.BOTTOM_LENGTH / 2.0, spec.BOTTOM_WIDTH / 2.0 - z):
+            assert station / 25.4 == pytest.approx(round(station / 25.4, 2), abs=1e-9)
+    assert ("ReferenceHoles", part.REFERENCE_HOLE_SPEC, part.REFERENCE_HOLE_XZ, (0.0, 0.0)) in (
+        part.DECK_THROUGH_HOLE_GROUPS
+    )
+
+
+def test_reference_holes_exit_into_air_clear_of_every_retained_and_welded_edge() -> None:
+    from fractions import Fraction
+
+    from fr_harmonic_base_notes import WELD_FILLET_SIZE, WELD_W1_GROOVE_DEPTH
+
+    spec = fr_harmonic_base_spec
+    for x, z in part.REFERENCE_HOLE_XZ:
+        assert fr_harmonic_base_fasteners.retained_material_segments_mm(x, z) == (
+            (0.0, spec.POCKET_SKIN),
+        )
+    for gaps in part.REFERENCE_HOLE_POCKET_CLEARANCES:
+        assert min(gaps.values()) >= part.LAND_FLOOR_MM
+    # W4: the long rib's 3/16 fillet weld under the deck plate, booked one
+    # sixteenth over its MIN size, still leaves the land floor to the hole.
+    leg_max = float(Fraction(WELD_FILLET_SIZE)) * 25.4 + 25.4 / 16.0
+    assert part.REFERENCE_HOLE_RIB_AIR - leg_max >= part.LAND_FLOOR_MM
+    # W1: a 45-degree 3/8 bevel on the deck plate's end opens 3/8 into the
+    # pocket ceiling; the hole stays out of the groove.
+    groove = float(Fraction(WELD_W1_GROOVE_DEPTH)) * 25.4
+    w1_land = part.REFERENCE_HOLE_DECK_END_LAND + spec.DECK_EDGE_BREAK - groove
+    assert w1_land >= part.LAND_FLOOR_MM
+    assert part.REFERENCE_HOLE_NEAREST_CAVITY_WALL >= WALL_TARGET_MM
+
+
+def test_reference_holes_take_their_own_r_table_and_export_rows() -> None:
+    from _feature_requirements import requirements_for
+    import draw_fr_harmonic_base as sheet
+
+    assert sheet.REFERENCE_TABLE_TAG == "R"
+    assert sheet.REFERENCE_TABLE_PRECISION == 2
+    # Outside the main table, so its A-D tags do not re-letter.
+    assert not {hole[:2] for hole in sheet.REFERENCE_TABLE_HOLES} & {
+        hole[:2] for hole in sheet.ALL_HOLES
+    }
+    assert sheet.HOLE_TOP_CENTER_MARKS == len(sheet.ALL_HOLES) + 2
+    assert len(sheet.REFERENCE_TABLE_NOTE.split()) <= 6
+    rows = requirements_for(sheet)
+    west, east = sorted(part.REFERENCE_HOLE_XZ)
+    for key, tag, (x, z) in (("ref_hole_r1", "R1", west), ("ref_hole_r2", "R2", east)):
+        row = rows[key]
+        assert row.fields["tag"][0] == tag
+        assert row.fields["at"][0] == [x, fr_harmonic_base_spec.STACK_HEIGHT, z]
+        assert row.fields["drill"][0] == "#7"
+        assert row.fields["dia"][0] == pytest.approx([0.201 * 25.4, 0.205 * 25.4])
+        assert row.precision["station"] == row.precision["lateral"] == 2

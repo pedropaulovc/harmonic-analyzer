@@ -1,0 +1,16 @@
+# MHA-FR-01 harmonic base: the weld-bead checks test_fr_harmonic_base_drawing
+# asserts on the machining reference holes (check_register.py;
+# tolerance-policy.md, "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "REFERENCE_HOLE_RIB_AIR - leg_max >= part.LAND_FLOOR_MM"
+    kind: gap
+    reason: "hole breaks into the long rib's W4 fillet weld"
+    source: "fr_harmonic_base_notes.WELD_FILLET_SIZE 3/16 (owner ruling 2026-12-02, #3891 Q23; WELD SIZES MIN) booked 1/16 over, against build_fr_harmonic_base.LAND_FLOOR_MM .040"
+    basis: worst_case
+  - id: C-02
+    check: "w1_land >= part.LAND_FLOOR_MM"
+    kind: gap
+    reason: "hole breaks into the deck plate's W1 groove weld"
+    source: "fr_harmonic_base_notes.WELD_W1_GROOVE_DEPTH 3/8 (owner ruling 2026-12-02, #3891 Q23) as a 45-degree bevel on the deck plate's end, against build_fr_harmonic_base.LAND_FLOOR_MM .040"
+    basis: worst_case

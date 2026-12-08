@@ -118,6 +118,8 @@ from build_fr_harmonic_base import (
     PIVOT_SCREW_XZ,
     POCKET_FILLET_COUNT,
     SERIAL_HEIGHT_MM,
+    REFERENCE_HOLE_DIA,
+    REFERENCE_HOLE_XZ,
     SERIAL_TEXT,
     SERIAL_XZ,
     SOCKET_BOSS_SHAPES,
@@ -1234,6 +1236,105 @@ def _spread_hole_tags(view: Any, table: Any) -> None:
             )
 
 
+def _insert_reference_table(
+    adapter: Any,
+    view: Any,
+    rims: tuple[Any, ...],
+    *,
+    datum_point: Any,
+    datum_axes: tuple[Any, Any],
+) -> Any:
+    """The R-family table for the two machining reference holes.
+
+    Located from the main table's X0 Y0 at .XX, SIZE merged across both rows
+    (rule 10: one size per tag group), and one merged NOTE cell naming what
+    they are for. Inserted after the main table has bound and placed its own
+    tags, whose bijection check would otherwise see R1/R2 as orphans.
+    """
+    table = insert_hole_table(
+        adapter,
+        view,
+        datum_xy=_TABLE_ORIGIN_XY,
+        datum_point=datum_point,
+        hole_points=tuple(_hole_rim(x, z, diameter) for x, z, diameter in REFERENCE_TABLE_HOLES),
+        datum_axes=datum_axes,
+        hole_entities=rims,
+        expected_locations_mm=tuple(
+            (x + BOTTOM_LENGTH / 2.0, BOTTOM_WIDTH / 2.0 - z)
+            for x, z, _diameter in REFERENCE_TABLE_HOLES
+        ),
+        anchor_xy=REFERENCE_TABLE_ANCHOR,
+        basic_locations=False,
+        label="harmonic-base reference holes",
+        starting_hole_tag=REFERENCE_TABLE_TAG,
+        unit=UNIT,
+        location_places=REFERENCE_TABLE_PRECISION,
+        combine_same_size=True,
+    )
+    rows = len(REFERENCE_TABLE_HOLES)
+    if int(table.RowCount) != rows + 1 or int(table.ColumnCount) != 4:
+        raise RuntimeError("reference hole table changed its rows or columns")
+    if table.InsertColumn2(
+        _INSERT_COLUMN_AFTER, 3, HOLE_TABLE_NOTE_COLUMN, _INSERT_COLUMN_DEFAULT_WIDTH
+    ) is not True:
+        raise RuntimeError("reference hole table refused the NOTE column")
+    if table.SetColumnTitle2(4, HOLE_TABLE_NOTE_COLUMN, False) is not True:
+        raise RuntimeError("reference hole table NOTE title did not set")
+    if table.IsCellTextEditable(1, 4) is not True:
+        raise RuntimeError("reference hole table NOTE cell is not editable")
+    table.SetText2(1, 4, False, REFERENCE_TABLE_NOTE)
+    if not table.MergeCells(1, 4, rows, 4):
+        raise RuntimeError("reference hole table NOTE rows did not merge")
+    actual = float(
+        table.SetColumnWidth(4, REFERENCE_TABLE_NOTE_COLUMN_WIDTH, _TABLE_SIZE_CAN_CHANGE)
+    )
+    if abs(actual - REFERENCE_TABLE_NOTE_COLUMN_WIDTH) > 1e-6:
+        raise RuntimeError(f"reference hole table NOTE width did not persist: {actual!r}")
+    for row in range(rows + 1):
+        table.SetRowHeight(row, 0.007, 0)
+    adapter.currentModel.EditRebuild3()
+    cells = _table_cells(table, 5)
+    by_station = {}
+    for row in cells[1:]:
+        location = tuple(float(row[k]) * LENGTH_UNITS[UNIT] for k in (1, 2))
+        matches = [
+            (x, z) for x, z, _d in REFERENCE_TABLE_HOLES
+            if math.dist(location, (x + BOTTOM_LENGTH / 2.0, BOTTOM_WIDTH / 2.0 - z)) <= 0.02
+        ]
+        if len(matches) != 1 or not re.fullmatch(f"{REFERENCE_TABLE_TAG}[0-9]+", row[0]):
+            raise RuntimeError(f"reference hole table row does not bind one hole: {row!r}")
+        by_station[matches[0]] = row[0]
+    if sorted(by_station.values()) != [f"{REFERENCE_TABLE_TAG}{i}" for i in range(1, rows + 1)] or (
+        by_station[min(REFERENCE_HOLE_XZ)] != f"{REFERENCE_TABLE_TAG}1"
+    ):
+        raise RuntimeError(f"reference hole tags are not R1 west, R2 east: {by_station!r}")
+    if str(table.DisplayedText2(1, 4, False) or "").strip() != REFERENCE_TABLE_NOTE:
+        raise RuntimeError(f"reference hole table NOTE did not persist: {cells!r}")
+    _telemetry.info(f"reference hole table: cells={cells!r}, merged={sorted(merged_rows(table, 4))!r}")
+    tags = {}
+    for raw in _early_bound(view, "IView").GetAnnotations() or ():
+        annotation = _early_bound(raw, "IAnnotation")
+        if int(annotation.GetType()) != 6:  # swNote
+            continue
+        note = _early_bound(annotation.GetSpecificAnnotation(), "INote")
+        text = str(note.GetText()).strip()
+        if text in by_station.values():
+            if text in tags:
+                raise RuntimeError(f"reference hole tag {text} printed twice")
+            tags[text] = (annotation, note)
+    if set(tags) != set(by_station.values()):
+        raise RuntimeError(f"reference hole tags missing on the plan: {sorted(tags)!r}")
+    for station, position in REFERENCE_TAG_POSITIONS.items():
+        annotation, note = tags[by_station[station]]
+        if annotation.SetLeader3(1, 0, True, False, False, False) != 0:
+            raise RuntimeError(f"failed to give reference hole tag {by_station[station]} a leader")
+        if not annotation.SetPosition2(*position, 0.0):
+            raise RuntimeError(f"failed to reposition reference hole tag {by_station[station]}")
+        if str(note.GetText()).strip() != by_station[station]:
+            raise RuntimeError(f"moving reference hole tag changed its text: {by_station[station]}")
+    return table
+
+
 # U28 assembly corollary (Main ruling 2026-09-23, from the user's U27/U28):
 # the pinion rig is located by the drive-train rig-set step, then the
 # pivot-block and spring-foot seats are spotted THROUGH their finished mating
@@ -1362,6 +1463,28 @@ TAPPED_HOLE_NOTES = len(DECK_TAPPED_SEAT_FEATURES) * len(FIRST_SHEET_VIEWS)
 TABLE_HOLES = tuple(hole for hole in ALL_HOLES if hole not in TRANSFER_HOLES)
 if len(TABLE_HOLES) != len(ALL_HOLES) - len(TRANSFER_HOLES):
     raise AssertionError("a transferred seat is not a unique base hole")
+# The two machining reference holes (owner ruling 2026-12-08 (Pedro, via
+# Main), #4225: probe-able holes near the middle for the finish re-pick) take
+# their own small table, tag family R, located from the same X0 Y0 at .XX:
+# nothing fails if they stand .002 off, so they keep the title block (rule 4)
+# where the main table's .XXX cells would band them to ±.005, and their own
+# family leaves the main table's A-D tags as they were (tags letter by X LOC).
+# Their one NOTE cell says what they are for, which the views cannot (rule 7).
+REFERENCE_TABLE_HOLES = tuple((x, z, REFERENCE_HOLE_DIA) for x, z in REFERENCE_HOLE_XZ)
+REFERENCE_TABLE_TAG = "R"
+REFERENCE_TABLE_PRECISION = 2
+REFERENCE_TABLE_NOTE = "TOOLING HOLE"
+# Left of the plan, under the main table and over note 1's block.
+REFERENCE_TABLE_ANCHOR = (0.018, 0.157)
+REFERENCE_TABLE_NOTE_COLUMN_WIDTH = 0.033  # 12 glyphs at ~2.47 mm
+# R1 (west) in the green-land strip under A2's tag; R2 (east) between the
+# two west nameplate seats, clear of the C-group tags and section A-A's line.
+REFERENCE_TAG_POSITIONS = {
+    min(REFERENCE_HOLE_XZ): (0.230, 0.2015),
+    max(REFERENCE_HOLE_XZ): (0.306, 0.2015),
+}
+if set(REFERENCE_TAG_POSITIONS) != set(REFERENCE_HOLE_XZ) or set(REFERENCE_TABLE_HOLES) & set(ALL_HOLES):
+    raise AssertionError("each reference hole needs one tag position, outside the main table")
 
 # --- Feature-export declarations (export_features; cad/docs/pipeline/
 # features-travelers.md): what these sheets print, in the part frame
@@ -1892,6 +2015,37 @@ for _tag, (_x, _z), _seat, _drill, _mate, _station_name, _spec_source in _TAPPED
             "lateral_axis": ("z", _TABLE),
         },
         precision={"dia": HOLE_TABLE_PRECISION, "station": HOLE_TABLE_PRECISION, "lateral": HOLE_TABLE_PRECISION},
+    )
+# The two machining reference holes R1 (west) and R2 (east): #7 (Ø.201)
+# THRU ALL into the pocket, in their own table at .XX off the same X0 Y0.
+_REFERENCE_TABLE = ((_SELF, "REFERENCE_TABLE_HOLES"), (_SELF, "REFERENCE_TABLE_PRECISION"), "UNIT")
+_REFERENCE_SPEC = (_BUILD, "REFERENCE_HOLE_SPEC")
+for _index, (_x, _z) in enumerate(sorted(REFERENCE_HOLE_XZ), 1):
+    _tag = f"{REFERENCE_TABLE_TAG}{_index}"
+    _sources = ((_BUILD, "REFERENCE_HOLE_XZ"), *_REFERENCE_TABLE)
+    requirement(
+        f"ref_hole_{_tag.lower()}",
+        kind="hole",
+        faces=(CylinderFace(REFERENCE_HOLE_DIA, contains_x_mm=_x, contains_z_mm=_z),),
+        requirements=("dia", "thru", "station", "lateral"),
+        fields={
+            "at": ([_x, STACK_HEIGHT, _z], ((_BUILD, "REFERENCE_HOLE_XZ"), "STACK_HEIGHT")),
+            "axis": ((0.0, -1.0, 0.0), (_REFERENCE_SPEC,)),
+            "dia": (drilled_limits(REFERENCE_HOLE_DIA, 3, unit=UNIT), ((_BUILD, "REFERENCE_HOLE_DIA"), *_REFERENCE_TABLE)),
+            "nominal_dia": (REFERENCE_HOLE_DIA, ((_BUILD, "REFERENCE_HOLE_DIA"),)),
+            "drill": (_build.REFERENCE_HOLE_SPEC.size, (_REFERENCE_SPEC,)),
+            "thru": (True, (_REFERENCE_SPEC,)),
+            "tag": (_tag, _REFERENCE_TABLE),
+            "purpose": (REFERENCE_TABLE_NOTE, ((_SELF, "REFERENCE_TABLE_NOTE"),)),
+            "station": (limits(_HALF_LENGTH + _x, REFERENCE_TABLE_PRECISION, unit=UNIT), _sources),
+            "station_nominal": (_HALF_LENGTH + _x, ((_BUILD, "REFERENCE_HOLE_XZ"),)),
+            "station_from": ("flange_west", _REFERENCE_TABLE),
+            "lateral": (limits(BOTTOM_REAR_Z - _z, REFERENCE_TABLE_PRECISION, unit=UNIT), _sources),
+            "lateral_nominal": (BOTTOM_REAR_Z - _z, ((_BUILD, "REFERENCE_HOLE_XZ"),)),
+            "lateral_from": ("flange_rear", _REFERENCE_TABLE),
+            "lateral_axis": ("z", _REFERENCE_TABLE),
+        },
+        precision={"dia": 3, "station": REFERENCE_TABLE_PRECISION, "lateral": REFERENCE_TABLE_PRECISION},
     )
 # The seats made at assembly through their mates (hole table D1, note 1, and
 # the transfer callouts): not made by the part's traveler.
@@ -2466,9 +2620,9 @@ def _set_active_sheet_scale(adapter: Any, scale: tuple[float, float]) -> None:
 
 
 _CENTER_MARK_ANNOTATION = 13  # swAnnotationType_e.swCenterMarkSym
-# One mark per plan hole (the four sockets and eighteen deck seats), and one
-# per cross-tap X station on the front view.
-HOLE_TOP_CENTER_MARKS = len(ALL_HOLES)
+# One mark per plan hole (the four sockets, eighteen deck seats and the two
+# reference holes), and one per cross-tap X station on the front view.
+HOLE_TOP_CENTER_MARKS = len(ALL_HOLES) + len(REFERENCE_TABLE_HOLES)
 HOLE_SIDE_CENTER_MARKS = len({x for x, _z in COLUMN_SOCKET_XZ})
 
 
@@ -3075,15 +3229,17 @@ def build(adapter: Any) -> dict[str, str]:
             TRANSFER_SPRING_HOLE,
             TRANSFER_PEDESTAL_HOLES[0],
             TRANSFER_NAMEPLATE_LEADER_HOLE,
+            *REFERENCE_TABLE_HOLES,
         ),
     )
     hole_entities = rim_entities[: len(TABLE_HOLES)]
+    reference_entities = rim_entities[len(rim_entities) - len(REFERENCE_TABLE_HOLES) :]
     (
         transfer_block_rim,
         transfer_spring_rim,
         transfer_pedestal_rim,
         transfer_nameplate_rim,
-    ) = rim_entities[len(TABLE_HOLES) :]
+    ) = rim_entities[len(TABLE_HOLES) : len(rim_entities) - len(REFERENCE_TABLE_HOLES)]
     hole_table = insert_hole_table(
         adapter,
         hole_top,
@@ -3133,6 +3289,14 @@ def build(adapter: Any) -> dict[str, str]:
     add_note(adapter, pivot_seat_step(pivot_tag), *PIVOT_SEAT_NOTE_XY)
     socket_tags = sorted(station_rows[station].tag for station in COLUMN_SOCKET_XZ)
     add_note(adapter, socket_note(socket_tags), *SOCKET_NOTE_XY)
+    _insert_reference_table(
+        adapter,
+        hole_top,
+        reference_entities,
+        datum_point=table_origin,
+        datum_axes=(table_x_axis, table_y_axis),
+    )
+    drawing_model.EditRebuild3()
     # The transferred seats: each group is its own native Hole Wizard
     # feature, so one associative callout per group carries its size and
     # count -- 4X for the block seats, 2X for the pedestal seats, and the lone
