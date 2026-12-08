@@ -27,8 +27,6 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "SouthEastX",
     },
     "Plate": {"PlateThk"},
-    "PivotBearingReliefProfile": {"PivotBearingReliefDia"},
-    "PivotBearingRelief": {"PivotBearingReliefDepth"},
     "PostMountHoles": {
         "PostMountWestX",
         "PostMountWestZ",
@@ -54,14 +52,13 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # Decimal places ARE the tolerance statement (drawing-simplicity-policy.md `How the repository implements the guidelines`
 # ), so the MODEL owns them: build_dt_cone_swing_platform applies this map to the
 # .SLDPRT and draw_dt_cone_swing_platform only reads it back. The whole plate
-# outline, its corner radii, the relief diameter and the notch print .XX inch
+# outline, its corner radii and the notch print .XX inch
 # (#290); the east edge at the swing stop and the west edge at the notch mouth
 # spend the disengaged lock-knob head margin
 # (dt_cone_swing_platform_geometry.DISENGAGE_HEAD_MARGIN).  The tapped-hole
 # pattern and the hold-down's station along the cone axis are post- and
 # tip-block closures, off the grid, so they print .XXX: the title block's
-# +/-.005 is the band the tip-block stacks need (dt_cone_swing_platform_spec).  Relief depth is a reference nominal governed
-# by the matched fit above. The Hole Wizard owns the pivot- and hold-down-hole
+# +/-.005 is the band the tip-block stacks need (dt_cone_swing_platform_spec).  The Hole Wizard owns the pivot- and hold-down-hole
 # sizes/callouts.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "PlateProfile": {
@@ -73,8 +70,6 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "SouthEastX": 2,
     },
     "Plate": {"PlateThk": 2},
-    "PivotBearingReliefProfile": {"PivotBearingReliefDia": 2},
-    "PivotBearingRelief": {"PivotBearingReliefDepth": 3},
     "PostMountHoles": {
         "PostMountWestX": 3,
         "PostMountWestZ": 3,
@@ -117,11 +112,11 @@ if len(DRAWING_PRECISION_BY_NAME) != len(_PRECISION_NAMES):
     raise AssertionError("DRAWING_PRECISION repeats a dimension name across features")
 
 
-# The top relief's round end prints as a drawing-side radial on its arc in
-# detail B (draw_dt_cone_swing_platform._add_relief_end_radius), at the
-# places of the relief width it halves.
+# The top relief is no longer modelled (owner ruling 2026-12-08, "(c) relief
+# only when needed"): note 1 states its width in words, at the .XX of the
+# plan outline it opens through.
 DRAWING_REFERENCE_PRECISION: dict[str, int] = {
-    "top relief end": DRAWING_PRECISION_BY_NAME["PivotBearingReliefDia"],
+    "top relief width": 2,
 }
 
 

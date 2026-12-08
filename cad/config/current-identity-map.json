@@ -2579,6 +2579,18 @@
           "number": "MHA-DT-VN-72"
         }
       ]
+    },
+    {
+      "old_stem": "dt-vn-cone-pivot-shim",
+      "old_number": null,
+      "introduced": "2026-12-08",
+      "new_identities": [
+        {
+          "parent": "dt-drive-train",
+          "stem": "dt-vn-cone-pivot-shim",
+          "number": "MHA-DT-VN-73"
+        }
+      ]
     }
   ],
   "retired_identities": [

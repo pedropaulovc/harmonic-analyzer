@@ -122,7 +122,6 @@ def test_plate_and_nonfit_features_remain_at_general_grade() -> None:
     assert "mil-dtl" not in str(registry["finish"]).lower()
     assert int(registry["quantity"]) == 1
     assert drawing_spec.DRAWING_PRECISION["Plate"]["PlateThk"] == 2
-    assert drawing_spec.DRAWING_PRECISION["PivotBearingRelief"]["PivotBearingReliefDepth"] == 3
     assert drawing_spec.DRAWING_PRECISION["PostMountHoles"] == {
         "PostMountWestX": 3,
         "PostMountWestZ": 3,
@@ -149,9 +148,11 @@ def test_geometry_cascade_and_interference_guards_stay_explicit() -> None:
     assert geometry.POST_MAIN_DIA == spec.POST_BLOCK_DIA
     assert checks.POST_FOOT_CONTAINMENT >= 0.25
     assert spec.PIVOT_BEARING_RELIEF_DIAMETER == pytest.approx(10.668)
-    assert part.PLATE_T - spec.PIVOT_BEARING_THICKNESS == pytest.approx(
-        spec.PIVOT_BEARING_RELIEF_DEPTH
-    )
+    # Owner ruling 2026-12-08 ("(c) relief only when needed"): the nominal
+    # bar is the shoulder, unrelieved; a thicker one is relieved at most the
+    # thickest bar less the shortest shoulder.
+    assert spec.PIVOT_BEARING_THICKNESS == part.PLATE_T
+    assert spec.PIVOT_RELIEF_FIT_DEPTH_MAX == pytest.approx(0.127)
     assert spec.crank_gear_platform_clearance() >= 0.5
 
 
@@ -177,66 +178,43 @@ def test_tip_extension_keeps_post_and_tip_attachment_laws() -> None:
     )
 
 
-def test_pivot_relief_runs_out_through_the_north_edge() -> None:
-    """drawing-guidelines.md rule 17 (walls and webs) W18 (d): no web is left between the relief and the north edge.
+def test_top_relief_is_cut_only_on_a_bar_thicker_than_the_shoulder() -> None:
+    """Owner ruling 2026-12-08 ("(c) relief only when needed"): note 1 defines
+    the relief, for a bar thicker than the MHA-DT-VN-52 shoulder only, in
+    words; the model (bar = shoulder) has none.
 
-    As a closed Ø10.50 spotface 7.0 from the edge it left 1.75 nominal, under
-    the 2.0 target.  Open to the edge, the web does not exist; the relief's
-    sketch closes PIVOT_RELIEF_RUNOUT past it, and the width still gives the
-    stock 3/8 head its radial clearance.
+    When cut it stays open through the north edge (drawing-guidelines.md rule
+    17 W18 (d)): as a closed Ø.42 spotface 7.0 from the edge it left 1.75
+    nominal, under the 2.0 target.  Its width still gives the stock 3/8 head
+    its radial clearance.
     """
     half = spec.PIVOT_BEARING_RELIEF_DIAMETER / 2.0
     closed_web = part.NORTH_OVERHANG - half
     assert closed_web < 2.0  # positive control: the closed spotface failed
-    assert part.PIVOT_RELIEF_RUNOUT > 0.0
     head_dia = dt_vn_cone_pivot_screw_spec.HEAD_DIA
     assert (spec.PIVOT_BEARING_RELIEF_DIAMETER - head_dia) / 2.0 >= (
         spec.PIVOT_HEAD_RADIAL_CLEARANCE - 1e-9
     )
-    # The fit names its mate and a checkable acceptance (machinist review r1:
-    # "MINIMAL AXIAL PLAY" could not be checked); the shim washers set at
-    # MHA-DT-00 take up the axial shake (owner ruling 2026-11-22, #3363;
-    # ruling Q9, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, precedent owner ruling 2026-11-22 #3363, owner review #2144).
-    lines = spec.PIVOT_RELIEF_FIT_REQUIREMENT.split("\n")
-    flat = " ".join(lines)
-    assert "TOP RELIEF" in flat and "FIT DEPTH" in flat
-    assert "MHA-DT-VN-52" in flat and "SHOULDER" in flat
-    assert "SWINGS FREE" in flat and "NO AXIAL SHAKE" not in flat
-    assert "SHIM WASHERS SET AT MHA-DT-00 TAKE UP AXIAL SHAKE." in flat
-    assert "SHIM WASHERS SET AT MHA-DT-00 TAKE UP AXIAL SHAKE." in drawing.RELIEF_FIT_TEXT
-    assert "UNLOCKED" not in flat and "SCREW:" not in flat
-    # Retain the saved layout envelope, without pinning the spec's line breaks.
-    assert len(lines) <= 4
-    # Only the NW fillet reaches over the 10.50 strip, and only by a sliver.
-    overlaps = {
-        label: part._north_fillet_relief_overlap(label, r)
-        for label, _x, _z, r in part.ROUNDED_CORNERS
-    }
-    assert overlaps["NE"] == 0.0 and overlaps["SW"] == 0.0
-    assert 0.0 < overlaps["NW"] < part._corner_fillet_area("NW", 8.0)
+    note = " ".join(drawing.RELIEF_NOTE.split())
+    thicker, _, otherwise = note.partition(" IF NOT: ")
+    # The relief and its floor corners belong to the thicker bar's branch.
+    assert thicker.startswith("1. IF THE PLATE IS THICKER THAN THE MHA-DT-VN-52 SHOULDER:")
+    assert "TOP RELIEF .42 WIDE" in thicker and "OPEN THRU THE PIVOT END" in thicker
+    assert "FLOOR FIT TO THE SHOULDER: SWINGS FREE." in thicker
+    assert thicker.endswith(drawing_spec.RELIEF_CORNER_TEXT)
+    # The other branch cuts nothing and names who takes up the shake.
+    assert otherwise == "NO RELIEF; MHA-DT-00 SHIMS THE SHAKE."
 
 
-def test_corner_arc_count_follows_the_relief_overlap() -> None:
-    """The NW fillet's plan arc splits in two where W18's relief crosses it.
-
-    Run d9711228 found two CornerNW arcs.  The count is pinned from the build's
-    own overlap check, so a third arc from an unintended cut still fails, and
-    arcs that do not share one plan circle fail too.
-    """
-    assert {
-        name: drawing.expected_corner_arcs(name)
-        for name in ("CornerNE", "CornerNW", "CornerSW")
-    } == {"CornerNE": 1, "CornerNW": 2, "CornerSW": 1}
-    split = [(0.0065, 0.007, 0.008), (0.0065, 0.007, 0.008)]
-    drawing.check_corner_arc_plan("CornerNWR", split, 2)
-    with pytest.raises(RuntimeError, match="found 3"):
-        drawing.check_corner_arc_plan("CornerNWR", [*split, split[0]], 2)
+def test_corner_arc_plan_takes_one_arc_on_one_circle() -> None:
+    """With no relief in the model each fillet leaves one plan arc; a second
+    (an unintended cut) or arcs off one circle fail."""
+    arc = (0.0065, 0.007, 0.008)
+    drawing.check_corner_arc_plan("CornerNWR", [arc], 1)
     with pytest.raises(RuntimeError, match="found 2"):
-        drawing.check_corner_arc_plan("CornerNER", split, 1)
+        drawing.check_corner_arc_plan("CornerNWR", [arc, arc], 1)
     with pytest.raises(RuntimeError, match="one plan circle"):
-        drawing.check_corner_arc_plan(
-            "CornerNWR", [split[0], (0.0070, 0.007, 0.008)], 2
-        )
+        drawing.check_corner_arc_plan("CornerNWR", [arc, (0.0070, 0.007, 0.008)], 2)
 
 
 def test_corner_arc_station_is_the_fillet_centre_in_model_space() -> None:
@@ -574,12 +552,9 @@ def test_section_a_a_group_stays_inside_the_border() -> None:
 def test_section_a_a_finishes_stand_on_their_faces_clear_of_the_caption() -> None:
     """A-A looks south (top face at its head, 0.12635; underside at its foot,
     0.11365): the seat's symbol (Ra 3.2, ~7 mm tall) over the strip right of
-    the PlateThk text, the (0.25) text over its upper arrowhead, the base
-    slide's (Ra 1.6 under SLIDING FACE, ~10.1 mm tall) under the strip, clear
-    of it and of the caption lowered under it."""
+    the PlateThk text, the base slide's (Ra 1.6 under SLIDING FACE, ~10.1 mm
+    tall) under the strip, clear of it and of the caption lowered under it."""
     head, foot = 0.12635, 0.11365
-    relief_text_bottom = drawing.SECTION_KEEP["PivotBearingReliefDepth"][1] - 0.0015
-    assert relief_text_bottom - (head + 0.0039) >= 0.002  # upper arrowhead
     seat_x, seat_y = drawing.SEAT_FINISH_XY
     assert seat_y - head >= 0.005
     assert seat_x - 0.0022 > _plate_thickness_text_box()[2] + 0.002  # vee
@@ -1527,59 +1502,6 @@ def test_tip_dowel_texts_stand_off_detail_b_circle() -> None:
     assert start[0] < pivot_text[0]
 
 
-def test_relief_end_radius_stands_right_of_detail_b_under_holddown_x() -> None:
-    """The top relief's round end prints its radius in detail B (proof runs
-    20261109T134133430Z and 20261109T143813883Z: the .42 width alone, then a
-    sentence in note 1, left it unlocated).  Half the width at its places;
-    the text (four glyphs) stands outside the detail circle under HoldDownX,
-    and the leader rises from the pivot onto the arc's crown side."""
-    assert drawing.RELIEF_END_RADIUS_MM == pytest.approx(
-        part.PIVOT_BEARING_RELIEF_DIAMETER / 2.0
-    )
-    assert drawing.DRAWING_REFERENCE_PRECISION["top relief end"] == 2
-    assert "TOP RELIEF:" not in drawing.RELIEF_NOTE
-    x, y = drawing.RELIEF_END_TEXT_XY
-    w, h = 4 * 0.00287, 0.0035
-    box = (x - w / 2.0, y - h, x + w / 2.0, y + h)
-    cx, cy = drawing.DETAIL_CENTER
-    for corner_x in (box[0], box[2]):
-        for corner_y in (box[1], box[3]):
-            assert math.dist((corner_x, corner_y), (cx, cy)) > drawing.DETAIL_SHEET_RADIUS
-    assert box[3] < _holddown_x_text_box()[1]
-    assert y > drawing.DETAIL_PIVOT_Y
-
-
-def test_relief_width_text_sits_between_its_neighbours() -> None:
-    """The 10.50 relief text clears the 195.09 line and the plate's west edge.
-
-    8783776d: centred at x 0.150, "OPEN TO NORTH EDGE" (50.4 mm, 2.8 mm a
-    character) ran through the 195.09 line (x 0.1300) and the plate's west
-    edge (x 0.1679 at that height).  Short lines keep the block ~34 mm wide
-    at most; five of them still clear the 13.12 row above.
-    """
-    lines = (".42", *drawing.RELIEF_WIDTH_CALLOUT.split("\n"))
-    line_195, west_edge, char_w = 0.1300, 0.1679, 0.0028
-
-    def block(x: float, texts) -> tuple[float, float]:
-        width = max(len(text) for text in texts) * char_w
-        return (x - width / 2.0, x + width / 2.0)
-
-    x = drawing.FEATURE_KEEP["PivotBearingReliefDia"][0]
-    left, right = block(x, lines)
-    assert line_195 + 0.002 < left and right < west_edge - 0.002
-    # Positive control: 8783776d's three lines at x 0.150 hit both.
-    old_left, old_right = block(0.150, ("10.50", "TOP RELIEF", "OPEN TO NORTH EDGE"))
-    assert old_left < line_195 and old_right > west_edge
-    # The block stands on its shelf and grows up (aa9766da render: shelf
-    # 0.1438, 5.6 mm a line), under the 13.12 row's dimension line.
-    # Rule 7/26: the width carries the feature name only; its centring on
-    # the pivot and its open end are geometry the plan shows.
-    shelf, pitch, row_13_12 = 0.1438, 0.0056, 0.1821
-    top = shelf + len(lines) * pitch
-    assert len(lines) == 2 and top <= row_13_12 - 0.005
-    assert drawing.RELIEF_WIDTH_CALLOUT == "TOP RELIEF"
-
-
 def test_crank_axis_follows_the_actual_train() -> None:
     assert crank_axis.CRANK_AXIS_OFF == cone_line.PIVOT_XZ[0] - cone_line.X_CRANK
     assert crank_axis.CRANK_AXIS_Y == cone_line.Y_CRANK - cone_line.Y_BASE_TOP
@@ -1808,8 +1730,9 @@ def test_printed_corner_limits_are_the_specs() -> None:
 
 
 def test_relief_fit_note_stands_over_section_a_a_clear_of_its_neighbours() -> None:
-    """Rule 7: the relief fit is flagged by a leader at the relief on A-A
-    (machinist review r1 read the note under C-C as C-C's)."""
+    """Rule 7: note 1 (the conditional top relief) is flagged by a leader to
+    the top face at the pivot on A-A (machinist review r1 read the note under
+    C-C as C-C's); its five rows stand over the title block."""
     x, y = drawing.RELIEF_NOTE_XY
     lines = drawing.RELIEF_FLAG.split("\n")
     assert drawing.RELIEF_FLAG == f"SEE NOTE {drawing.RELIEF_NOTE_NUMBER}"
@@ -1822,19 +1745,17 @@ def test_relief_fit_note_stands_over_section_a_a_clear_of_its_neighbours() -> No
     assert y < drawing.ISO_CAPTION_UPPER_LEFT[1] - 0.0048 - 0.002  # iso caption
     assert drawing.ISO_CAPTION_UPPER_LEFT[1] < 0.189 - 0.002  # isometric's ink
     assert drawing.RELIEF_TIP_INSET_MM < spec.PIVOT_BEARING_RELIEF_DIAMETER / 2.0
-    # A-A looks south, so the relief stands at the strip's head (top face
-    # y 0.12635, floor 0.5 mm under it).  The leader leaves the top row's
-    # right end and falls to the left-hand piece's floor: at the top face it
-    # passes through the relief's opening (x 0.3615..0.36565), not the hatch;
-    # it passes between the seat's Ra text and the TOP FACE label's box.
+    # A-A looks south, so the top face stands at the strip's head (y
+    # 0.12635).  The leader leaves the top row's right end and falls to the
+    # left-hand piece's top beside the bore, where note 1's relief would
+    # open; it passes between the seat's Ra text and the TOP FACE label's box.
     scale = 2.0 / 1000.0
     head = 0.12635
-    floor = head - spec.PIVOT_BEARING_RELIEF_DEPTH * scale
     bore = drawing.PIVOT_HOLE_DIA / 2.0
     relief = spec.PIVOT_BEARING_RELIEF_DIAMETER / 2.0
 
     def tip_at(side: int) -> tuple[float, float]:
-        return (0.372 + side * (bore + drawing.RELIEF_TIP_INSET_MM) * scale, floor)
+        return (0.372 + side * (bore + drawing.RELIEF_TIP_INSET_MM) * scale, head)
 
     start, tip = (right, y - 0.0015), tip_at(-1)
 
@@ -1842,7 +1763,10 @@ def test_relief_fit_note_stands_over_section_a_a_clear_of_its_neighbours() -> No
         return start[0] + (tip[0] - start[0]) * (start[1] - row_y) / (start[1] - tip[1])
 
     assert 0.372 - relief * scale < tip[0] < 0.372 - bore * scale
-    assert 0.372 - relief * scale < x_at(head) < 0.372 - bore * scale
+    note_rows = drawing.RELIEF_NOTE.splitlines()
+    assert len(note_rows) == 5
+    note_top = drawing.RELIEF_NOTE_XY_UPPER_LEFT[1]
+    assert note_top - len(note_rows) * drawing.NOTE_ROW_HEIGHT >= 0.066 + 0.002  # title block
     seat_text_right = drawing.SEAT_FINISH_XY[0] + 0.0164  # r2: Ra 3.2 ends +16.4 mm
     for row in (drawing.SEAT_FINISH_XY[1], drawing.SEAT_FINISH_XY[1] + 0.0061):
         assert x_at(row) > seat_text_right + 0.005
@@ -2127,7 +2051,6 @@ _FEATURE_KINDS = {
     "south_edge": "face",
     "outline": "profile",
     "se_chamfer": "profile",
-    "top_relief": "notch",
     "post_mount_west": "threaded_hole",
     "post_mount_east": "threaded_hole",
     "holddown": "hole",
@@ -2182,7 +2105,6 @@ def test_the_platform_is_a_feature_export_part_with_one_owner_per_face() -> None
     corner = {label: (x, z, r) for label, x, z, r in geometry.PLATE_CORNERS}
     notch_n = (geometry.SLOT_TZ, 0.0, -geometry.SLOT_TX)
     notch_mid = notch_n[0] * geometry.SLOT_E_X + notch_n[2] * geometry.SLOT_E_Z
-    relief_half = spec.PIVOT_BEARING_RELIEF_DIAMETER / 2
     west, east = checks.POST_MOUNT_WEST_XZ, checks.POST_MOUNT_EAST_XZ
     tap = spec.POST_MOUNT_TAP_DIA
     hx, hz = spec.HOLDDOWN_LOCAL_X, spec.HOLDDOWN_LOCAL_Z
@@ -2202,12 +2124,6 @@ def test_the_platform_is_a_feature_export_part_with_one_owner_per_face() -> None
         ],
         "se_chamfer": [
             _edge_plane(geometry.SE_CHAMFER_SOUTH_XZ, geometry.SE_CHAMFER_EAST_XZ, -1.0)
-        ],
-        "top_relief": [
-            _face_plane((0.0, 1.0, 0.0), spec.PIVOT_BEARING_THICKNESS),
-            _face_cylinder(spec.PIVOT_BEARING_RELIEF_DIAMETER, 0.0, 0.0),
-            _face_plane((1.0, 0.0, 0.0), -relief_half),
-            _face_plane((-1.0, 0.0, 0.0), -relief_half),
         ],
         "post_mount_west": [_face_cylinder(tap, *west)],
         "post_mount_east": [_face_cylinder(tap, *east)],
@@ -2272,13 +2188,14 @@ def test_platform_feature_bands_are_the_printed_ones() -> None:
     assert chamfer["rise"] == pytest.approx([_in(0.33), _in(0.35)])
     assert chamfer["rise_from"] == "south_edge"
     assert chamfer["run_ref"] == pytest.approx(_in(1.04))
-    relief = features["top_relief"]
-    assert relief["width"] == pytest.approx([_in(0.41), _in(0.43)])
-    assert relief["end_radius"] == pytest.approx([_in(0.20), _in(0.22)])
-    # (.010), the reference the pivot screw's 0.25 mm axial clearance books.
-    assert relief["depth_ref"] == pytest.approx(spec.PIVOT_BEARING_RELIEF_DEPTH)
-    assert "MHA-DT-VN-52" in relief["depth_fit"]
-    assert relief["open_to"] == "north_edge"
+    # Owner ruling 2026-12-08 ("(c) relief only when needed"): no relief in
+    # the model, so note 1's relief rides on the pivot bore it stands round.
+    assert "top_relief" not in features
+    assert bore["top_relief_width"] == pytest.approx([_in(0.41), _in(0.43)])
+    assert bore["top_relief_end_radius_nominal"] == pytest.approx(_in(0.21))
+    assert bore["top_relief_open_to"] == "north_edge"
+    assert bore["top_relief_fit_depth_max"] == pytest.approx(_in(0.005))
+    assert "IF NOT: NO RELIEF; MHA-DT-00 SHIMS THE SHAKE." in bore["top_relief_fit"]
     for name, z_in in (("post_mount_west", 8.197), ("post_mount_east", 8.409)):
         taps = features[name]
         assert taps["thread"] == "1/4-20"

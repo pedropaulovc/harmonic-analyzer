@@ -52,7 +52,6 @@ from dt_cone_swing_platform_spec import (
     HOLDDOWN_LOCAL_X,
     HOLDDOWN_LOCAL_Z,
     HOLDDOWN_STATION_TOL_MM,
-    PIVOT_BEARING_RELIEF_DEPTH,
     PIVOT_BEARING_RELIEF_DIAMETER,
     PIVOT_BEARING_THICKNESS,
     POST_ATTACHMENT_SPACING,
@@ -69,11 +68,6 @@ from dt_cone_swing_platform_spec import (
 )
 from dt_cone_swing_platform_pivot_spec import PIVOT_HOLE_DIA
 from dt_vn_cone_lock_knob_spec import HEAD_DIA as LOCK_HEAD_DIA
-
-if abs(PLATE_T - PIVOT_BEARING_RELIEF_DEPTH - PIVOT_BEARING_THICKNESS) > 1e-9:
-    raise AssertionError(
-        "pivot bearing relief no longer leaves its specified thickness"
-    )
 
 # The post's vertical attachment holes are a world-X pair at +/-POST_MOUNT_HALF_PITCH.
 # Undoing the engaged Ry(+INCLINE) placement gives the skewed pair in the

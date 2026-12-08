@@ -72,31 +72,37 @@ PLATE_STOCK_CALLOUT = "1/4 PLATE AS\nSUPPLIED"
 # stock 3/8 head's radial clearance (BDT reads it as the relief diameter):
 # .41, the nearer .XX, would not.
 PIVOT_BEARING_RELIEF_DIAMETER = 10.668  # .42
-# A reference nominal (the finished matched fit governs) the pivot screw's
-# 0.25 mm axial plate clearance is booked on; it prints (.010).
-PIVOT_BEARING_RELIEF_DEPTH = 0.25
 PIVOT_HEAD_RADIAL_CLEARANCE = 0.4875
-PIVOT_BEARING_THICKNESS = PLATE_THICKNESS - PIVOT_BEARING_RELIEF_DEPTH
-# User decision relayed by Main, 2026-09-22: fit the actual purchased shoulder
-# and finished plate; do not invent a numerical axial-clearance band.  The
-# sheet flags this on a leader to the relief in section A-A, names the mate
-# by part number, and states an acceptance a machinist can check by hand
-# (machinist review r1: unflagged under section C-C, "MINIMAL AXIAL PLAY"
-# uncheckable).  At most four lines.  The plate is the part being fitted, so
-# the mate is the one thing the depth fits to.
-# r16: screw locking belongs to assembly installation, not plate acceptance.
-# Owner ruling 2026-11-22 (#3363, option B): the relief goes to the sheet's
-# .010 REF, deeper only until the platform swings free, and steel shim
-# washers under the MHA-DT-VN-52 head, stacked at assembly (MHA-DT-00),
-# take up the axial shake a bar thinner than the shoulder leaves; cutting
-# the relief removes interference, never clearance.  Note 1 says so (ruling
-# Q9, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, precedent owner ruling 2026-11-22 #3363, owner review #2144).
-PIVOT_RELIEF_FIT_REQUIREMENT = (
-    "TOP RELIEF: FIT DEPTH TO MHA-DT-VN-52\n"
-    "SHOULDER: SWINGS FREE.\n"
-    "SHIM WASHERS SET AT MHA-DT-00\n"
-    "TAKE UP AXIAL SHAKE."
+# Owner ruling 2026-12-08 (Pedro; Q: pivot relief and shims; his choice "(c)
+# relief only when needed"): a bar thicker than the MHA-DT-VN-52 shoulder
+# (t > L) gets the relief, cut to fit (its floor L above the underside: rule
+# 4 form 2, made to fit; no shim); a bar at or under it (t <= L) gets no
+# relief, and MHA-DT-00 shims the .000-.007 shake (MHA-DT-VN-73).  It
+# supersedes, where they conflict, owner ruling 2026-11-22 (#3363, option B:
+# "keep the screw as bought; relief to the sheet's .010 REF; steel shim
+# washers under the head, 1/4 ID, .001 steps, stacked at assembly until it
+# swings free with no shake") and the user decision relayed by Main
+# 2026-09-22 ("fit the actual purchased shoulder and finished plate; do not
+# invent a numerical axial-clearance band"), which booked a 0.25 mm (.010)
+# reference relief on every bar.  The nominal bar is the shoulder (t = L =
+# .250), so the model has no relief and bears on the whole plate.
+PIVOT_BEARING_THICKNESS = PLATE_THICKNESS
+# The deepest relief the fit can take: the thickest bar less the shortest
+# shoulder (.005).
+PIVOT_RELIEF_FIT_DEPTH_MAX = (
+    PLATE_THICKNESS + PLATE_STOCK_BAND - (_pivot_screw.SHOULDER_LEN + min(_pivot_screw.SHOULDER_LEN_BAND))
 )
+# Note 1, flagged at the pivot in section A-A, defines the conditional relief
+# in words (the model, at nominal, has none to dimension): the drawing puts
+# its floor corners (RELIEF_CORNER_TEXT) between the two clauses.
+_RELIEF_WIDTH_TEXT = f"{PIVOT_BEARING_RELIEF_DIAMETER / 25.4:.2f}".removeprefix("0")
+PIVOT_RELIEF_IF_THICKER = (
+    "IF THE PLATE IS THICKER THAN THE MHA-DT-VN-52 SHOULDER: "
+    f"TOP RELIEF {_RELIEF_WIDTH_TEXT} WIDE, ROUND ABOUT THE PIVOT, OPEN THRU THE "
+    "PIVOT END, FLOOR FIT TO THE SHOULDER: SWINGS FREE."
+)
+PIVOT_RELIEF_IF_NOT = "IF NOT: NO RELIEF; MHA-DT-00 SHIMS THE SHAKE."
+PIVOT_RELIEF_FIT_REQUIREMENT = f"{PIVOT_RELIEF_IF_THICKER} {PIVOT_RELIEF_IF_NOT}"
 
 
 _DRILL_OVERSIZE = drilled_oversize_mm(unit=UNIT)

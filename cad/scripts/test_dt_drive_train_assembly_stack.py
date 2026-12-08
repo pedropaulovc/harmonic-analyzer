@@ -836,14 +836,14 @@ def _cone_pivot_screw(drive) -> None:
         drive.PLAT_PIVOT_HOLE_DIA + drive.PLAT_PIVOT_HOLE_BAND[1]
         >= drive.PSCREW_SHOULDER_DIA + drive.PSCREW_SHOULDER_DIA_BAND[0] - 1e-9
     ), "platform pivot bore does not clear the screw shoulder"
+    # Owner ruling 2026-12-08 ("(c) relief only when needed"): the nominal
+    # bar is the shoulder and has no top relief, so the head stands on the
+    # plate's top with no axial clearance; MHA-DT-00 shims any shake
+    # (MHA-DT-VN-73), and only a thicker bar is relieved to fit.
     assert (
-        abs(
-            drive.PSCREW_SHOULDER_LEN
-            - dt_cone_swing_platform_spec.PIVOT_BEARING_THICKNESS
-            - 0.25
-        )
+        abs(drive.PSCREW_SHOULDER_LEN - dt_cone_swing_platform_spec.PIVOT_BEARING_THICKNESS)
         <= 1e-9
-    ), "pivot screw no longer provides 0.25 axial plate clearance"
+    ), "the nominal platform bar is no longer the pivot screw's shoulder"
     assert (
         dt_cone_swing_platform_spec.PIVOT_BEARING_RELIEF_DIAMETER
         - drive.PSCREW_HEAD_DIA

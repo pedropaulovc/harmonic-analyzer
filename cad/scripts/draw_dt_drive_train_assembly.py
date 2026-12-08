@@ -136,6 +136,8 @@ from dt_drive_train_assembly_sheet import (
     inch_window,
 )
 from dt_drive_train_assembly_spec import (
+    AS_REQUIRED_QUANTITY,
+    AS_REQUIRED_STEMS,
     CLUSTERS,
     COMPONENT_IDENTITIES,
     EXPLODED_VIEW_NAME,
@@ -165,6 +167,7 @@ import pinion_rig_tip_gap as TIP_GAP
 import rocker_bank_layout as rockers
 import dt_vn_cone_lock_knob_spec as lock_knob
 import dt_vn_cone_pivot_screw_spec as pivot_screw
+import dt_vn_cone_pivot_shim_spec as pivot_shim
 import dt_vn_post_mount_screw_spec as post_screw
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -788,6 +791,7 @@ BOM_PART_NUMBERS = {
     "dt-vn-post-mount-screw": str(_config.parts("dt-vn-post-mount-screw")["number"]),
     "dt-vn-cone-lock-knob": "MHA-DT-VN-51",
     "dt-vn-cone-pivot-screw": "MHA-DT-VN-52",
+    "dt-vn-cone-pivot-shim": "MHA-DT-VN-73",
     "dt-crankshaft": "MHA-DT-11",
     "dt-crank-pinion": "MHA-DT-10",
     "dt-crank-pinion-pin": "MHA-DT-29",
@@ -847,6 +851,7 @@ BOM_DESCRIPTIONS = {
     ),
     "dt-vn-cone-lock-knob": f"{lock_knob.THREAD} THUMB SCREW, MCMASTER 93585A190",
     "dt-vn-cone-pivot-screw": f"{pivot_screw.THREAD} SHOULDER SCREW, MCMASTER 91829A560",
+    "dt-vn-cone-pivot-shim": f"SHIMS AS REQ'D 1/4X3/8, PRECISION {pivot_shim.SKU}",
     "dt-crankshaft": "CRANKSHAFT",
     "dt-crank-pinion": f"CRANK PINION, {pinion.TEETH}T",
     "dt-crank-pinion-pin": "CRANK PINION RETENTION PIN",
@@ -884,8 +889,10 @@ BOM_DESCRIPTIONS = {
 }
 if set(BOM_DESCRIPTIONS) != set(BOM_PART_NUMBERS):
     raise AssertionError("drive-train BOM description coverage is incomplete")
-if set(BOM_PART_NUMBERS) != {component_stem(key) for keys in CLUSTERS.values() for key in keys}:
-    raise AssertionError("drive-train BOM identities must cover exactly the clusters")
+if set(BOM_PART_NUMBERS) != {
+    component_stem(key) for keys in CLUSTERS.values() for key in keys
+} | set(AS_REQUIRED_STEMS):
+    raise AssertionError("drive-train BOM identities must cover exactly the clusters and as-required rows")
 BOM_NORMALIZED_ALIASES = {
     number.casefold(): stem for stem, number in BOM_PART_NUMBERS.items()
 }
@@ -2303,20 +2310,20 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
             "RUN OILED MHA-DT-VN-52 THRU MHA-DT-20 UNTIL ITS SHOULDER SEATS.\n"
             "RECORD MHA-DT-VN-52'S TURNS FROM FIRST BITE TO SEATED.\n"
             "CHECK THAT MHA-DT-20 SWINGS FREELY UNDER THE HEAD WITH NO SHAKE.\n"
-            # Owner ruling 2026-11-22 (#3363, option B): steel shim washers
-            # under the head, stacked here, take up the shake a platform
-            # thinner than the shoulder leaves (MHA-DT-20 note 1, amended by
-            # ruling Q9, auto-selected after timeout 2026-12-01, owner may
-            # reverse; delegated ruling 2026-12-01, precedent owner ruling 2026-11-22 #3363, owner review #2144).  The remedy is its own line (rule 22) and names the
-            # washers it stacks (machinist review of farm run
-            # 20261201T053522229Z: unnamed, 3 of 3): commodity steel shim
-            # washers on the 1/4 shoulder, the head's 3/8 OD, in .001 steps
-            # (cad/config/shop-equipment/fixtures.toml
-            # shim-washers-1-4-id-arbor-19).  Its two rows fit the sheet 11
-            # field because 23D says IF NOT ... TO THEIR PRINTS in two.
+            # Owner ruling 2026-12-08 (Pedro, "(c) relief only when needed",
+            # M3), superseding #3363 option B's .010 REF relief: a MHA-DT-20
+            # bar at or under the shoulder has no top relief (MHA-DT-20 note
+            # 1), and steel shims under the head, stacked here, take up its
+            # .000-.007 shake.  The remedy is its own line (rule 22) and names
+            # the shims by number: MHA-DT-VN-73, the Precision Brand 25100
+            # set, its own modelled part that the BOM lists A/R and the model
+            # does not place (the machinist review of the #4203 re-key found
+            # them with no number, BOM row or quantity).  Its two rows fit
+            # the sheet 11 field because 23D says IF NOT ... TO THEIR PRINTS
+            # in two.
             "IF IT SHAKES, REDO "
             f"{_step_ref('other-base-mounting', 'K')}-{_step_ref('other-base-mounting', 'M')} "
-            "WITH 1/4 ID X 3/8 OD STEEL SHIM WASHERS (.001 STEPS) UNDER THE HEAD.\n"
+            "WITH MHA-DT-VN-73 SHIM WASHERS (.001 STEPS) UNDER THE HEAD.\n"
             "RUN THE MHA-SH-VN-52 SWING STOP INTO MHA-FR-01 UNTIL IT SEATS.\n"
             "RECORD MHA-SH-VN-52'S TURNS FROM FIRST BITE TO SEATED.\n"
             "SWING THE CONE SET IN.\n"
@@ -3311,7 +3318,7 @@ def source_violations(counts: dict[str, int]) -> list[str]:
     unknown = unclassified_stems(sorted(counts))
     if unknown:
         findings.append(f"unclassified or retired families {unknown!r}")
-    required = set(BOM_PART_NUMBERS) - PENDING_STEMS
+    required = set(BOM_PART_NUMBERS) - PENDING_STEMS - set(AS_REQUIRED_STEMS)
     missing = sorted(required - set(counts))
     if missing:
         findings.append(f"released families missing from the model {missing!r}")
@@ -4396,6 +4403,55 @@ def _validate_bom(
     return tuple((stem, actual[stem][1]) for stem in components), header_count
 
 
+def _append_as_required_rows(adapter: Any, table: Any, *, first_item: int) -> None:
+    """Append one BOM row per AS_REQUIRED_STEMS family after the model's rows.
+
+    The model does not place these parts (owner ruling 2026-12-08, M3), so
+    the table has no row for them: insert it last and write its item, Number,
+    description and AS_REQUIRED_QUANTITY, each proved read back."""
+    table = _early_bound(table, "ITableAnnotation")
+    columns = int(table.ColumnCount)
+    header = [str(table.DisplayedText(0, column) or "").strip().upper() for column in range(columns)]
+    targets = {
+        "item": next(i for i, cell in enumerate(header) if cell.startswith("ITEM NO")),
+        "part": header.index("PART NUMBER"),
+        "description": header.index("DESCRIPTION"),
+        "quantity": next(i for i, cell in enumerate(header) if cell.startswith("QTY")),
+    }
+    for offset, stem in enumerate(AS_REQUIRED_STEMS):
+        before = int(table.RowCount)
+        if not table.InsertRow(4, before - 1):  # swTableItemInsertPosition_Last
+            raise RuntimeError(f"drive-train BOM refused the as-required row for {stem!r}")
+        row = int(table.RowCount) - 1
+        if row != before:
+            raise RuntimeError(f"drive-train BOM as-required row for {stem!r} landed at {row}")
+        values = {
+            "item": str(first_item + offset),
+            "part": BOM_PART_NUMBERS[stem],
+            "description": BOM_DESCRIPTIONS[stem],
+            "quantity": AS_REQUIRED_QUANTITY,
+        }
+        for key, text in values.items():
+            column = targets[key]
+            if str(table.DisplayedText2(row, column, False) or "").strip() == text:
+                continue
+            if not table.IsCellTextEditable(row, column):
+                raise RuntimeError(f"drive-train BOM as-required {key} cell for {stem!r} is not editable")
+            table.SetText2(row, column, False, text)
+            if str(table.DisplayedText2(row, column, False) or "").strip() != text:
+                raise RuntimeError(f"drive-train BOM as-required {key} for {stem!r} did not persist")
+        table.SetRowHeight(row, BOM_ROW_HEIGHT, 0)
+    if not adapter.currentModel.EditRebuild3():
+        raise RuntimeError("drive-train BOM as-required rebuild failed")
+    for offset, stem in enumerate(AS_REQUIRED_STEMS):
+        row = int(table.RowCount) - len(AS_REQUIRED_STEMS) + offset
+        if str(table.DisplayedText(row, targets["part"]) or "").strip() != BOM_PART_NUMBERS[stem]:
+            raise RuntimeError(f"drive-train BOM as-required row for {stem!r} reverted")
+        height = float(table.GetRowHeight(row))
+        if bom_row_fit(BOM_ROW_HEIGHT, height) == "short":
+            raise RuntimeError(f"drive-train BOM as-required row {row} is {height * 1000:.3f} mm")
+
+
 def _bom_feature_name(table: Any) -> str:
     bom = _early_bound(table, "IBomTableAnnotation")
     feature = _early_bound(bom.BomFeature, "IBomFeature")
@@ -4688,8 +4744,14 @@ def _insert_bom(adapter: Any, view: Any, facts: SourceFacts) -> tuple[str, dict[
         label="drive-train",
     )
     items, header_count = _validate_bom(adapter, table, facts)
+    _append_as_required_rows(adapter, table, first_item=len(facts.components) + 1)
     bom_name = _bom_feature_name(table)
-    _split_bom(adapter, table, data_rows=len(facts.components), header_count=header_count)
+    _split_bom(
+        adapter,
+        table,
+        data_rows=len(facts.components) + len(AS_REQUIRED_STEMS),
+        header_count=header_count,
+    )
     _heading(adapter, 2)
     findings = _stack_note_field(
         adapter,

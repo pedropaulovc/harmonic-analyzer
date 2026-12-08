@@ -67,6 +67,14 @@ FASTENERS: dict[str, PurchasedFastenerSpec] = {
         "94355A085",
         material="AISI 304",
     ),
+    # MHA-DT-VN-73 (#4203 re-key review; owner ruling 2026-12-08 (c), M3):
+    # steel arbor shims stacked under the MHA-DT-VN-52 head at MHA-DT-00.
+    "dt-vn-cone-pivot-shim": _stock(
+        "dt-vn-cone-pivot-shim",
+        "Steel Arbor Shim Assortment, 1/4 ID x 3/8 OD",
+        "25100",
+        supplier="Precision Brand",
+    ),
     "sh-vn-clamp-screw": _stock(
         "sh-vn-clamp-screw",
         "Steel Narrow Fillister Head Slotted Screw",
