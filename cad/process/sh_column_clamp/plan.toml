@@ -64,7 +64,7 @@
 # own file ending M30 over its hole (sh-column-clamp-back-09-tap-1, sh-column-clamp-back-10-tap-2).
 #
 # Zeroing: every X/Y and Z zero is the 3D probe (cnc.toml cnc.touch-probe;
-# the shop's standing page prints its touch and loads it); its 1/8 in ball
+# the shop's standing page prints its touch and loads it); its 3 mm ball
 # sits on a 1/8 in parallel's top. The Z plate stays parked as the
 # tool setter. The pair's Y0, the split line, is the fixed jaw's face less
 # the back's miked pre-face depth (Main, 2026-11-20): the back's outside face
@@ -562,11 +562,11 @@ envelope = { x_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}", along_jaws_mm = "{{process.blank_section_mm}}", part_height_mm = "{{process.upright_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_section_mm}}", y = "{{process.blank_section_mm}}" }, vise_left = "other" }
 
-# The probe's body stands 2.06 above the face its ball rests on (stylus 2.00
-# to the ball's centre, owner 2026-12-01, #3906, gauges.touch-probe-3d); the
-# blank stands up to upright_top_max_mm (2.03) above the parallels.
+# The WP-500's reach (stylus face to ball centre) is not measured (#4213);
+# its stock stylus is 30 mm (1.18) long, so its body stands well under the
+# blank's upright_top_max_mm (2.03) above the parallels.
 [[setups.operations]]
-instruction = "Before the first blank goes in: `G54` Z0 on the parallels' top, touched with the probe on the fixed-jaw parallel. The vise holds no blank yet, its jaws open wide: beside a standing blank, {{process.upright_top_max_mm:in.2dot}} above the parallels, the probe's body would come down within .03 of its top."
+instruction = "Before the first blank goes in: `G54` Z0 on the parallels' top, touched with the probe on the fixed-jaw parallel. The vise holds no blank yet, its jaws open wide: beside a standing blank, {{process.upright_top_max_mm:in.2dot}} above the parallels, the probe's body would come down on its top."
 instruction_detailed = "Before the first blank goes in, the vise holding only the parallels, its jaws open wide: 3D probe, ball over the fixed-jaw parallel's outer half, clear of the jaw: `G10 L20 P1 Z0`. Raise Z to the top of its travel before loading the blank."
 
 [[setups.operations]]

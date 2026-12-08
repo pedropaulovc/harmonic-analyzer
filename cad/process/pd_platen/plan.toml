@@ -839,7 +839,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File done, still bonded: the length and the height on the DRO, before tapping."
 instruction_detailed = "3D probe, its ball beside the platen's edge at mid-thickness, clear of the bar: note the work X DRO touched on the left edge toward +X and on the right edge toward −X, then the work Y DRO on the back edge toward −Y and on the front edge toward +Y."
-inspection = "Length (right X − left X − .1098) {{cad.right_edge_width_min_in:.3dot}}–{{cad.right_edge_width_max_in:.3dot}}; height (back Y − front Y − .1098) {{cad.top_edge_height_min_in:.3dot}}–{{cad.top_edge_height_max_in:.3dot}}. Over: run pd-platen-04-platen again from its start, check again; still over: smooth-file the right edge (length) or front edge (height) back square by the excess, in place; check again. Under: do not tap; scrap it and make another from Setup 1."
+inspection = "Length (right X − left X − .1143) {{cad.right_edge_width_min_in:.3dot}}–{{cad.right_edge_width_max_in:.3dot}}; height (back Y − front Y − .1143) {{cad.top_edge_height_min_in:.3dot}}–{{cad.top_edge_height_max_in:.3dot}}. Over: run pd-platen-04-platen again from its start, check again; still over: smooth-file the right edge (length) or front edge (height) back square by the excess, in place; check again. Under: do not tap; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_edge_width_band_mm}}" }, { gauge = "mill-y-dro", band_mm = "{{cad.top_edge_height_band_mm}}" }]
 
 [[setups.operations]]

@@ -233,22 +233,22 @@ probe_y_mm = 6.2955
 # ruling 2026-11-30, option B; the kit's clock stack,
 # dt_cone_gear_tl_arbor_clock_stack: KEYSEAT_PROBE_AGREEMENT .001, so
 # KEYSEAT_CENTRING .0005, half of it): two touches on the
-# seat's sides, at Z-.0900, where the 1/8 ball (3.18 mm, the owner's
-# gauges.touch-probe-3d) fits between the seat and the jaw; lowered at
-# Y∓.2175 in the rough frame, the far side at Y.4098 after the near touch
+# seat's sides, at Z-.0900, where the 3 mm ball (3.007 mm, common.toml
+# tools.touch-probe-3d) fits between the seat and the jaw; lowered at
+# Y∓.2175 in the rough frame, the far side at Y.4083 after the near touch
 # zeroes Y. cam.py context recomputes the far move and the air to the seat
 # and the jaws.
-probe_ball_dia_mm = 3.18
+probe_ball_dia_mm = 3.007
 centre_touch_z_mm = -2.286
 centre_touch_y_mm = 5.5245
-centre_far_y_mm = 10.4089
+centre_far_y_mm = 10.3702
 # Op 190's check: the two side readings equal and opposite within this.
 probe_agreement_in = 0.001
 # X0: the ball touches the thread end .07 off the axis (outside the centre
 # hole's .0375 radius, inside the thread's root), its equator at the axis's
 # height: Z0 (the seat's top) less the seat's radius and the ball's.
 probe_x_offset_y_mm = 1.778
-probe_x_touch_z_mm = -6.3652
+probe_x_touch_z_mm = -6.2787
 # Setup 5: the key over the seat, and S read as that less the key.
 s_min_in = 0.331
 s_max_in = 0.335

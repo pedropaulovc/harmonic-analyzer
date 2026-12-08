@@ -150,11 +150,11 @@ probe_clear_z_in = 1.7
 # tan 12° = .213 per inch of height). Op 160's Z0 is the grip's crest .15
 # from the jaws: the crest .3118 (.305 / c) over the axis, the axis .2754
 # (1.3217 s: 1.28 - .15 to the shoulder, .2617 - .07 on to the crossing)
-# under the crossing, the ball's bottom .0014 (r (1/c - 1)) over the sloped
-# crest. The crossing's height is then -.0378 and the 1/8 in ball's bottom
-# goes .0625 lower: the touch reads X0 on the face where it is defined.
-x0_probe_z_in = -0.1004
-probe_ball_r_in = 0.0625
+# under the crossing, the ball's bottom .0013 (r (1/c - 1)) over the sloped
+# crest. The crossing's height is then -.0378 and the 3 mm ball's bottom
+# goes its .0592 radius lower: the touch reads X0 on the face where it is defined.
+x0_probe_z_in = -0.0970
+probe_ball_r_in = 0.0592
 # Y0 the cutter's tooth tip .004 short of the outside (the first run's
 # allowance): with the tip on the .002 leaf it stands at Y.0020. The file
 # goes to the drawing's REF plunge, a rough pass .020 short of it first, each

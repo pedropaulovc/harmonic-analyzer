@@ -495,7 +495,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Over the body's crest, .15 from the jaw faces: touch downward. `G91 G0 Z.1000`, `G0 Y-.6000`, `G0 Z<−(.1 + half of A + .0625)>`, `G90`: the ball at the axis's height. Jog +Y to .05 off the body; touch toward +Y, `G10 L20 P1 Y<−(half of A + .0571)>` (−half of A − probe radius .0571): Y0 on the axis. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the axis. Touch toward +Y again; read DRO Y."
+instruction = "3D probe in (console `M6 T99`). Over the body's crest, .15 from the jaw faces: touch downward. `G91 G0 Z.1000`, `G0 Y-.6000`, `G0 Z<−(.1 + half of A + .0592)>`, `G90`: the ball at the axis's height. Jog +Y to .05 off the body; touch toward +Y, `G10 L20 P1 Y<−(half of A + .0571)>` (−half of A − probe radius .0571): Y0 on the axis. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the axis. Touch toward +Y again; read DRO Y."
 inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of −(half of A + probe radius .0571): the head's axis runs along X. Not: slacken the head's and the tailstock's bolts, tap both round together toward the reading, tighten; Op 170, then this op again."
 gauge_checks = "other"
 

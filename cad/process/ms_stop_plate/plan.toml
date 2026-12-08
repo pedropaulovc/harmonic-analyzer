@@ -37,7 +37,7 @@
 #
 # Zeroing (shop standing page, row Zeroing): X, Y and Z by the 3D probe, but
 # for Setup 4's X0 on the plate's locating edge alone: the sheet is .040
-# thick, so the 1/8 in ball would reach the block's side under it, and the
+# thick, so the 3 mm ball would reach the block's side under it, and the
 # .200 in edge finder at 900 rpm stays, its tip in the plate's thickness
 # only. Every program loads its own first tool (M6) and is proved in air on
 # its first run.

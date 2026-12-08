@@ -64,7 +64,7 @@
 # the tap stop is its own file ending M30 over its hole (dt-arbor-pedestal-06-apex-tap).
 #
 # Zeroing: every X/Y and Z zero the 3D probe (the standing
-# page's touch); its 1/8 in ball touches a 1/8 in parallel's top.
+# page's touch); its 3 mm ball touches a 1/8 in parallel's top.
 # Except Setup 6's X0, on N: the foot's end, .20 tall, .70 right of the
 # strap, whose top stands 2.23-2.28 above the seat until Setup 6 faces it
 # (the blanks' lengths less the seat skim). A ball on N has its centre under
@@ -748,7 +748,7 @@ instruction_detailed = "Before the first part goes in, the 1/2 in parallels in p
 
 [[setups.operations]]
 instruction = "The part clamped as Holding says: `G54` X0 the near end N (the RIGHT side): the .200 edge finder, its tip on the foot above the parallels. Y0 stands."
-instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm), not the probe (on N, .20 tall, its body, 2.00 above the ball, would come down on the strap's top .70 away): its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000`."
+instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm), not the probe (on N, .20 tall, its body would come down on the strap's top .70 away): its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000`."
 
 [[setups.operations]]
 speed_kind = "spindle"

@@ -122,7 +122,7 @@ parallel_height_mm = 25.4
 parallel_thickness_mm = 3.175
 front_over_jaws_mm = 5.8547
 # The probe's ball centre this far below the front face at the side
-# touches: its bottom (the 1/8 ball) .1425 below, .088 over the jaw tops.
+# touches: its bottom (the ball) .1425 below, .088 over the jaw tops.
 probe_below_in = 0.08
 # The Z touch: on the front face at X this far from the axis, Y0, clear of
 # both holes.

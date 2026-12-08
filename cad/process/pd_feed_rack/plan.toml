@@ -118,7 +118,7 @@
 # Zeroing (#3867): every end and face X/Y zero is the 3D probe, touched as
 # the standing page's Zeroing row says. The rod's two touches in holds A
 # and B keep the owned .200 in edge finder at 900 rpm (tools.edge-finder):
-# the rod's centre stands .008 over the crests, and the probe's 1/8 in ball
+# the rod's centre stands .008 over the crests, and the probe's 3 mm ball
 # would meet the crests before the rod's widest point. Setup 3's Z0, the
 # flat top, is the probe too. Setup 2's Z0, the crests, stays the end mill
 # on a .002 feeler leaf: the ball would drop between the 32 DP crests

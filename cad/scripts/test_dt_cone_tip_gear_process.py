@@ -200,7 +200,7 @@ def test_the_over_pins_size_sets_the_depth() -> None:
 
 def test_x0_is_set_from_the_bars_face() -> None:
     probe = P["probe_radius_mm"] / IN
-    ball = 0.0625  # the 1/8 ball's true radius (cnc.toml cnc.touch-probe)
+    ball = SHOP["tools"]["touch-probe-3d"]["diameter_mm"] / 2 / IN  # the ball's true radius
     assert P["face_to_north_in"] == pytest.approx(P["z_spigot_end_in"] - P["z_north_in"], abs=1e-4)
     assert P["x_probe_set_in"] == pytest.approx(-P["face_to_north_in"] + probe, abs=1e-4)
     # A leaves' face is too narrow a ring for the ball; the bar's face takes

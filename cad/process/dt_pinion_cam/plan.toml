@@ -359,7 +359,7 @@ instruction = "Start only with the .2510 reamer and an MHA-DT-17 rod (or a lengt
 
 [[setups.operations]]
 instruction = "`G54` Y0: the O.D. axis, half the miked O.D. from the fixed jaw. X0: the O.D. axis, midway between its left and right sides at Y0."
-instruction_detailed = "3D probe toward +Y on the fixed jaw's face beside the cam: `G10 L20 P1 Y<half your O.D. reading − .0571>`; for .575, Y.2326. Raise Z clear of the work; MDI `G0 Y0`. Probe down beside the O.D. between the jaws, on the LEFT side toward +X: `G10 L20 P1 X0`. On the RIGHT side toward −X: `G10 L20 P1 X<half the DRO X reading>`."
+instruction_detailed = "3D probe toward +Y on the fixed jaw's face beside the cam: `G10 L20 P1 Y<half your O.D. reading − .0571>`; for .575, Y.2304. Raise Z clear of the work; MDI `G0 Y0`. Probe down beside the O.D. between the jaws, on the LEFT side toward +X: `G10 L20 P1 X0`. On the RIGHT side toward −X: `G10 L20 P1 X<half the DRO X reading>`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the rear face, the 3D probe at X-.1575 Y0, clear of the parting pip."

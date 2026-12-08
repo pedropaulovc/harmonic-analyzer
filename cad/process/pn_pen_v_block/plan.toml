@@ -46,7 +46,7 @@
 # flanks.
 #
 # Zeroing: every X, Y and Z zero is the 3D probe (cnc.touch-probe); its
-# 1/8 in ball touches the 3/4 in sawn end and the 1/8 in parallels'
+# 3 mm ball touches the 3/4 in sawn end and the 1/8 in parallels'
 # tops. X0 is the paper end P in every lying setup, the block to +X.
 #
 # NC (cam:pn_pen_v_block, cad/process/pn_pen_v_block/cam.py): pn-pen-v-block-01-paper-end,

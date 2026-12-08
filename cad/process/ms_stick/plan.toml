@@ -167,7 +167,7 @@ jack_inset_in = 0.75
 # Op 250's Y0 recovery: the 3D probe on the milled PLAIN EDGE toward -Y, the
 # edge at Y-outline_trim_mm, so the ball's centre reads probe_radius_mm -
 # outline_trim_mm there.
-plain_edge_probe_y_mm = 0.633
+plain_edge_probe_y_mm = 0.6895
 # The stick on the bar: the blank centred along it by rule, so the bar's
 # top runs from fixture_seat_start_mm to fixture_seat_end_mm along the
 # finished stick (0 at its zero end): -(12 in - 7.95)/2 and 7.95 + that.

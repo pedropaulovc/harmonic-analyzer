@@ -30,7 +30,7 @@
 # setup needs only what is on hand.
 #
 # Zeroing: every X, Y and Z zero is the 3D probe (cnc.touch-probe); its
-# 1/8 in ball touches the 3/8 in ends and edges and the 1/8 in parallels' tops.
+# 3 mm ball touches the 3/8 in ends and edges and the 1/8 in parallels' tops.
 #
 # Tapping: FluidNC cannot rigid-tap (owner, Pedro, 2026-11-17). The tap is
 # guided by the Fisher spring tap guide in the 1/2 in R8 collet (owner, Pedro,
@@ -327,7 +327,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, 44.45], clamp_mm = [0,
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the bar's axis: 3D probe on the fixed jaw and on the blank's left and right edges."
-instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y<half the 3/8 thickness read in Op 20 − .0571>`; for .375, Y.1326. X: its ball .10 below the sawn top, on the blank's LEFT edge toward +X, `G10 L20 P1 X0`; on its RIGHT edge toward −X, `G10 L20 P1 X<half the DRO X reading>`."
+instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y<half the 3/8 thickness read in Op 20 − .0571>`; for .375, Y.1304. X: its ball .10 below the sawn top, on the blank's LEFT edge toward +X, `G10 L20 P1 X0`; on its RIGHT edge toward −X, `G10 L20 P1 X<half the DRO X reading>`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced top end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."

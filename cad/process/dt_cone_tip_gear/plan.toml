@@ -212,7 +212,7 @@ spigot_step_mm = 3.81
 head_out_in = 1.75
 leaves_tir_in = 0.001
 leaves_tir_mm = 0.0254
-# The probe (cnc.toml cnc.touch-probe): .0571 effective radius, a 1/8 ball.
+# The probe (cnc.toml cnc.touch-probe): .0571 effective radius, a 3 mm ball (common.toml tools.touch-probe-3d).
 # The leaves' faces are rings .054 wide round Ø.0607 stems: narrower than
 # the ball's radius, so the ball cannot touch one without riding on the
 # stem. X0 is set from the bar's face instead (the spigot's end, facing the
