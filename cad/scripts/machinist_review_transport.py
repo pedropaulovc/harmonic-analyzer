@@ -25,6 +25,7 @@ import uuid
 import _telemetry
 from filelock import FileLock, Timeout as LockTimeout
 from machinist_review_credentials import CredentialPool, _directory
+import machinist_review_cache_ttl as _cache_ttl
 
 TOOLS = {"mcp__sheets__view_sheet", "mcp__sheets__crop"}
 OMP_TOOLS = {"mcp__sheets_view_sheet", "mcp__sheets_crop"}
@@ -33,6 +34,9 @@ CLAUDE_TOKEN_COUNTERS = (
     "cache_read_input_tokens", "output_tokens",
 )
 OMP_SYSTEM_PROMPT = "You are a blind drawing reviewer. Use only the supplied sheet tools. Return only the requested JSON verdict."
+# OMP reads its system prompt from this attempt file: the review's system
+# prompt (guidelines and instructions) is far beyond the Windows argv limit.
+OMP_SYSTEM_PROMPT_FILE = "omp-system-prompt.md"
 # OMP has no constrained decoding: a final message that fails the verdict
 # parser or schema gets at most this many same-session, tool-free corrections.
 OMP_REPAIR_TURNS = 2
@@ -79,16 +83,23 @@ OMP_EFFECTIVE_CONFIG = {
     # `--tools` loads Auto-QA's report_issue unless it is off.
     "dev": {"autoqa": False},
     "includeWorkspaceTree": False,
+    # Without it the OAuth broker credential writes every breakpoint at 1 h.
+    "providers": {"cacheRetention": _cache_ttl.OMP_CACHE_RETENTION},
 }
 
 
-def validate_omp_system_prompt(parts):
+def omp_system_prompt(system_prompt: str) -> str:
+    """OMP's fixed reviewer line, then the review's own system prompt."""
+    return f"{OMP_SYSTEM_PROMPT}\n\n{system_prompt}"
+
+
+def validate_omp_system_prompt(parts, expected=OMP_SYSTEM_PROMPT):
     """Validate the same fail-closed prompt boundary at runtime and in eval."""
     if not isinstance(parts, list) or len(parts) != 2 or any(not isinstance(part, str) for part in parts):
         raise ValueError("OMP lacks its actual isolated system prompt")
     forbidden = ("<project>", "<repo-rules>", "<file path=", "<dir-context>", "<skills>", "<rules>", "<workspace-tree>", "<workspace-roots>")
-    first = re.sub(r"<redacted-content>.*?</redacted-content>", "", parts[0], flags=re.S).strip()
-    if (first != OMP_SYSTEM_PROMPT or any(marker in part for part in parts for marker in forbidden)
+    first = re.sub(r"<redacted-content>.*?</redacted-content>", "", parts[0], flags=re.S).replace("\r\n", "\n").strip()
+    if (first != expected.replace("\r\n", "\n").strip() or any(marker in part for part in parts for marker in forbidden)
             or OMP_PROJECT_CONTEXT_RE.fullmatch(parts[1].replace("\r\n", "\n").strip()) is None):
         raise ValueError("OMP system prompt contains unauthorized context")
 
@@ -355,6 +366,9 @@ def _cleanup_error(phase, exc, emit, diagnostics):
 async def _sdk(*, key, config, schema, model, effort, session_id, cwd, remaining, startup, settings, emit, diagnostics, provenance):
     from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient
     env = environment(key.api_key)
+    # The system prompt and tools are identical across attempts: their TTL,
+    # like every message's, comes from the unkeyed lifetime module.
+    env.update(_cache_ttl.CLAUDE_CODE_CACHE_TTL_ENV)
     home = Path(provenance["private_home"])
     session_dir = home / "sdk"
     session_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -364,6 +378,7 @@ async def _sdk(*, key, config, schema, model, effort, session_id, cwd, remaining
     env["MCP_TIMEOUT"] = str(max(1, int(min(startup, remaining()) * 1000)))
     options = ClaudeAgentOptions(
         cwd=cwd, env=env, model=model, effort=effort, thinking={"type": "adaptive", "display": "summarized"},
+        system_prompt={"type": "file", "path": config["system_prompt_file"]},
         tools=[], allowed_tools=sorted(TOOLS), mcp_servers=config["mcpServers"], strict_mcp_config=True,
         permission_mode="dontAsk", setting_sources=[], settings=json.dumps(settings),
         output_format={"type": "json_schema", "schema": schema},
@@ -728,11 +743,15 @@ async def _omp_session(*, executable, broker_env, config, schema, model, effort,
         raise ValueError("OMP Claude fallback requires the Anthropic provider")
     # The sheet tools by name, never `--no-tools`: since omp 19 that flag also
     # skips MCP, leaving get_state with no tools at all (#4025).
+    system_prompt = omp_system_prompt(config["system_prompt"])
+    system_file = Path(cwd) / OMP_SYSTEM_PROMPT_FILE
+    # A path (no newline) is read as a file by OMP's --system-prompt.
+    system_file.write_bytes(system_prompt.encode("utf-8"))
     command = [executable, "--mode", "rpc", "--no-ui", "--cwd", cwd,
                "--config", str(overlay), "--tools", ",".join(sorted(OMP_TOOLS)),
                "--no-extensions", "--no-skills", "--no-rules",
                "--no-lsp", "--no-pty", "--no-prewalk", "--no-title", "--auto-approve",
-               "--system-prompt", OMP_SYSTEM_PROMPT,
+               "--system-prompt", str(system_file),
                "--model", "anthropic/" + model_id, "--thinking", effort, "--session-dir", str(sessions)]
     provenance["omp_command"] = command
     proc = await asyncio.create_subprocess_exec(*command, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, limit=MAX_EVENT_BUFFER_BYTES)
@@ -802,7 +821,7 @@ async def _omp_session(*, executable, broker_env, config, schema, model, effort,
                 raise RuntimeError("OMP sheets-only tool catalog mismatch")
             parts = state.get("systemPrompt")
             try:
-                validate_omp_system_prompt(parts)
+                validate_omp_system_prompt(parts, system_prompt)
             except ValueError as exc:
                 raise RuntimeError(str(exc)) from None
             actual = state.get("sessionId")
@@ -996,6 +1015,10 @@ def run(*, command, prompt, timeout, cwd, startup, settings, provenance, on_firs
         return expected
     config = json.loads(input_path("--mcp-config", "mcp.json").read_text())
     config["prompt"] = prompt
+    system_file = input_path("--system-prompt-file", "system-prompt.md")
+    config["system_prompt"] = system_file.read_bytes().decode("utf-8")
+    config["system_prompt_file"] = str(system_file)
+    provenance["system_prompt_sha256"] = hashlib.sha256(system_file.read_bytes()).hexdigest()
     schema = json.loads(input_path("--schema", "schema.json").read_text())
     model = command[command.index("--model") + 1]
     effort = command[command.index("--effort") + 1]
@@ -1006,6 +1029,7 @@ def run(*, command, prompt, timeout, cwd, startup, settings, provenance, on_firs
         preserved.update({
             name: provenance[name] for name in (
                 "operation_id", "package", "phase", "attempt", "requested_session_id", "routes",
+                "system_prompt_sha256",
             ) if name in provenance
         })
         provenance.clear()

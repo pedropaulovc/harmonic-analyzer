@@ -626,6 +626,26 @@ GRADER_SCHEMA = {
 }
 
 
+def _grader_tool_events(events: Sequence[dict[str, Any]]) -> int:
+    """Distinct tool calls in the text-only grader's ``codex --json`` stream.
+
+    Codex announces the same item at start and completion; count it once. Only
+    explicit non-tool item kinds are not calls.
+    """
+    calls: set[tuple[Any, ...]] = set()
+    for event_index, event in enumerate(events):
+        nodes: Sequence[dict[str, Any]] = list(mr._tool_nodes(event))
+        item = event.get("item")
+        if event.get("type") in {"item.started", "item.updated", "item.completed"} and isinstance(item, dict):
+            nodes = () if item.get("type") in {"agent_message", "reasoning", "error"} else (item,)
+        for node_index, node in enumerate(nodes):
+            calls.add(
+                (str(node.get("type", "")).lower(), str(node["id"])) if node.get("id")
+                else (event_index, node_index)
+            )
+    return len(calls)
+
+
 def semantic_grade(
     verdict: dict[str, Any],
     expectations: Sequence[dict[str, Any]],
@@ -693,7 +713,7 @@ For check.category, at least one finding in that category must semantically matc
                 f"codex grader exit {proc.returncode}: {proc.stderr[-800:]}"
             )
         events = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
-        if mr.count_codex_tool_events(events):
+        if _grader_tool_events(events):
             raise ValueError("grader used a tool; text-only grading is invalid")
         result = _json(output)
         rows = result.get("expectations")

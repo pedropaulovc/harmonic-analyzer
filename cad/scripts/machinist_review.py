@@ -1,4 +1,4 @@
-r"""Blind senior-machinist review of drawing packages via Claude or Codex.
+r"""Blind senior-machinist review of drawing packages via Claude.
 
 Every package receives three blind reviews (``--runs``). An isolated judge
 session then vets every finding, clustering
@@ -11,20 +11,23 @@ Every reviewer and the judge use an isolated transport in a fresh session and
 a neutral attempt directory, never another package's context.
 A private stdio MCP server supplies grayscale sheet views fitting 1976×1280
 pixels, plus bounded vector-PDF/image crops.
-The cached prompt prefix is the shared drawing standard followed by the kind's
-reviewer instructions; package-specific instructions come last.
+The system prompt is the shared drawing standard followed by the kind's
+reviewer (or judge) instructions. It is identical for every package of a kind
+and stage, so the provider's prompt cache serves it across attempts; the
+package input (sheet count, text layer, registers, exceptions) is the user
+turn. Cache lifetimes live in ``machinist_review_cache_ttl``.
 The reviewer is Claude Opus 5.5 by default (``--reviewer claude``), whoever
 authored the drawing: the machinist review is exempt from the cross-family rule
 that governs code review. An 80-case benchmark scored Opus with the zoom tool
-above Fable and Astra at about a third of Fable's cost. ``--reviewer codex``
-and ``--model`` select another reviewer when wanted (e.g. Opus over quota).
+above Fable and Astra at about a third of Fable's cost. ``--model`` selects
+another Claude model when wanted; only Claude is validated (#3859).
 PDF pages (and internal evaluation PNGs) are supplied through ``view_sheet``;
 ``crop`` confirms fine details, with 8× magnification and 40 calls per attempt.
 Per-run reports and judge evidence live in package-specific subdirectories of
 ``cad/out/reports/machinist-review/``. ``<name>.aggregate.json`` and
 ``<name>.aggregate.md`` record the confirmed/rejected clusters and run provenance.
-``--judge-reviewer``, ``--judge-model`` and ``--judge-effort`` select the judge
-(default: Claude Opus 5.5 at medium effort, independently of the blind reviewer).
+``--judge-model`` and ``--judge-effort`` select the judge (default: Claude
+Opus 5.5 at medium effort, independently of the blind reviewer).
 
 Why the prompt is calibrated the way it is: the earlier ad-hoc reviews asked a
 "senior machinist" to hunt for MISSING tolerances / datums / finishes and were
@@ -39,16 +42,10 @@ isolated OMP RPC only when no key is eligible, never to Claude CLI OAuth.
 Both transports disable built-in tools and user/project customizations. OMP
 accesses the existing credential vault through a scoped auth broker, never a
 copied credential database. Route decisions and outcomes have secret-safe logs.
-Codex uses an isolated home with hardlinked (never copied) auth, a direct-tool model catalogue,
-and a neutral attempt directory. The auth link is checked before and after
-every invocation and repaired if a CLI save split it (``relink_codex_auth``).
 Only the private ``sheets`` MCP server is configured. Attempt directories hold
-schema/configuration/output files, never sheet PNGs. Claude's event stream and
-Codex's authoritative rollout reject unauthorized tools or injected context,
-and prove every sheet was viewed in the verdict-producing attempt. Codex's
-scoped resource helpers are neutral, non-proving calls only after the actual
-SDK confirms this sole server exposes no resources or templates; their calls
-are recorded. Other tools and unexpected resource content remain fail-closed.
+schema/configuration/output files, never sheet PNGs. Claude's event stream
+rejects unauthorized tools and proves every sheet was viewed in the
+verdict-producing attempt.
 Crop and token/cache usage are retained; first-turn usage belongs to that attempt.
 Sessions never load prior review context. Redacted transcripts and attempt
 files are retained even if Windows prevents moving the original cwd.
@@ -57,15 +54,10 @@ attempt has retained its evidence.
 Claude native session IDs are historical provenance, not CLI replay commands.
 The recorded
 ``retained_argv`` only adapts artifact paths for inspection, NOT a replay: it
-does not supply stdin or a fresh session id. ``command`` records actual Codex
-argv or the SDK invocation descriptor; ``transport_provenance`` distinguishes
-SDK from OMP and records the actual session and model details.
-
-Codex 0.159.1 uses a per-conversation ``prompt_cache_key`` and exposes no native
-override for fresh exec sessions. Within-review cache reuse is supported here;
-fresh-session prefix hits can occur, but cross-package affinity is not controlled
-or promised. Claude's static rubric prefix can be reused across packages.
-Never reuse a review session/context to get a hit.
+does not supply stdin or a fresh session id. ``command`` records the SDK
+invocation descriptor; ``transport_provenance`` distinguishes SDK from OMP and
+records the actual session and model details.
+Never reuse a review session/context to get a cache hit.
 
 Usage (SolidWorks-free; PDFs in ``cad/out/pdf`` or ``--pdf-dir``)::
 
@@ -85,11 +77,9 @@ judge failure is ERROR; partial blind-run errors remain visible.
 from __future__ import annotations
 
 import argparse
-import asyncio
 import contextvars
 import hashlib
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -114,11 +104,7 @@ import machinist_necessity as _necessity  # noqa: E402
 import machinist_review_config as review_config  # noqa: E402
 import machinist_review_transport as _claude_transport  # noqa: E402
 from machinist_review_transport import TransportError as _ClaudeTransportError  # noqa: E402
-from machinist_review_sheets_mcp import (  # noqa: E402
-    SheetStore,
-    create_server as _create_sheet_server,
-    sheet_tool_arguments,
-)
+from machinist_review_sheets_mcp import SheetStore, sheet_tool_arguments  # noqa: E402
 
 PROMPTS_DIR = SCRIPTS_DIR / "prompts"
 GUIDELINES_FILE = CAD_ROOT / "docs" / "drawing-guidelines.md"
@@ -137,10 +123,6 @@ SCHEMA_FILE = PROMPTS_DIR / "machinist_review_schema.json"
 JUDGE_PROMPT_FILE = PROMPTS_DIR / "machinist_review_judge.md"
 JUDGE_SCHEMA_FILE = PROMPTS_DIR / "machinist_review_judge_schema.json"
 REPORT_DIR = CAD_ROOT / "out" / "reports" / "machinist-review"
-# Auth is linked here, never copied into an attempt or retained report.
-CODEX_HOME = Path(tempfile.gettempdir()) / "machinist-review-codex-home"
-# Parallel reviews share CODEX_HOME; one thread repairs its auth link at a time.
-_CODEX_AUTH_LOCK = threading.Lock()
 
 REVIEWERS = tuple(review_config.DEFAULT_MODELS)
 FINDING_KEYS = ("blockers", "over_specification", "clarity", "minor")
@@ -313,45 +295,6 @@ def _sheet_count(package: ReviewPackage) -> int:
         return sheets.sheet_count
 
 
-_SHEET_CATALOGS: dict[Any, dict[str, Any]] = {}
-
-
-def _sheet_resource_manifest(sources: Sequence[Path]) -> dict[str, Any]:
-    """Inspect the actual SDK registry before permitting neutral MCP helpers.
-
-    The sources are opened (and so validated) on every call. The registry
-    itself depends only on the server factory -- ``create_server`` registers
-    tools, never resources -- so each factory's catalog is read from a real
-    server once per process; a different factory (a replaced one included)
-    gets its own inspection.
-    """
-    with SheetStore(sources) as sheets:
-        factory = _create_sheet_server
-        known = _SHEET_CATALOGS.get(factory)
-        if known is not None:
-            return dict(known)
-        server = factory(sheets)
-
-        async def catalog() -> dict[str, Any]:
-            return {
-                "servers": ["sheets"],
-                "resources": len(await server.list_resources()),
-                "resource_templates": len(await server.list_resource_templates()),
-            }
-
-        found = asyncio.run(catalog())
-        _SHEET_CATALOGS[factory] = found
-        return dict(found)
-
-
-def _resource_neutrality_permitted(catalog: Any) -> bool:
-    return (
-        catalog == {"servers": ["sheets"], "resources": 0, "resource_templates": 0}
-        and type(catalog["resources"]) is int
-        and type(catalog["resource_templates"]) is int
-    )
-
-
 def _validate_package(package: ReviewPackage) -> int:
     if package.kind not in PROMPT_FILES:
         raise ValueError(f"{package.name}: unknown review kind {package.kind!r}")
@@ -432,19 +375,30 @@ def _necessity_section(package: ReviewPackage) -> str:
     return text
 
 
+def _system_prompt(
+    kind: str, *, judge: bool = False, prompt_text: str | None = None,
+) -> str:
+    """The system prompt: the shared standard and this stage's instructions.
+
+    Identical for every package of a kind and stage, so the provider's prompt
+    cache serves it across attempts: nothing package-specific may enter it.
+    ``prompt_text`` is an opaque reviewer rubric override (``--prompt-file``).
+    """
+    prompt = load_prompt(kind, judge=judge) if prompt_text is None else prompt_text
+    if SEVERITY_TOKEN in prompt:
+        raise ValueError("prompt prefix contains an unexpanded severity token")
+    return prompt
+
+
 def _review_prompt(
     package: ReviewPackage,
     sheet_count: int,
     *,
-    reviewer: str = "codex",
-    prompt_text: str | None = None,
     response_instruction: str = "Return one verdict for the package as a whole.\n",
 ) -> str:
-    prompt = load_prompt(package.kind) if prompt_text is None else prompt_text
-    if SEVERITY_TOKEN in prompt:
-        raise ValueError("prompt prefix contains an unexpanded severity token")
-    prompt += (
-        "\n\nPACKAGE INPUT\n"
+    """The package input: the user turn that follows the system prompt."""
+    prompt = (
+        "PACKAGE INPUT\n"
         f"Sheet count: {sheet_count}.\n"
         f"Call view_sheet for sheets 1..{sheet_count} in order before judging.\n"
         "Use only view_sheet and crop.\n"
@@ -519,6 +473,7 @@ def build_claude_invocation(
     workdir: Path,
     mcp_config: Path,
     schema: Path,
+    system_prompt: Path,
     model: str,
     effort: str,
     session_id: str,
@@ -528,12 +483,13 @@ def build_claude_invocation(
     The common retained-invocation machinery stores this descriptor verbatim.
     Actual routing, including OMP argv, is recorded in ``transport_provenance``.
     """
-    if schema.parent != workdir or mcp_config.parent != workdir:
+    if any(path.parent != workdir for path in (schema, mcp_config, system_prompt)):
         raise ValueError("review configuration must be inside the neutral workdir")
     return [
         "claude_agent_sdk", "--model", model, "--effort", effort,
         "--session-id", session_id,
         "--mcp-config", str(mcp_config), "--schema", str(schema),
+        "--system-prompt-file", str(system_prompt),
     ]
 
 
@@ -566,718 +522,16 @@ def _claude_provider_response(event: Any) -> bool:
 
 
 def _run_reviewer(
-    command: list[str], *, reviewer: str, input: str, timeout: float,
-    cwd: str, env: dict[str, str] | None,
+    command: list[str], *, input: str, timeout: float, cwd: str,
     on_first_response: Callable[[], None] | None = None,
     transport_provenance: dict[str, Any] | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    if reviewer == "claude":
-        return _claude_transport.run(
-            command=command, prompt=input, timeout=timeout, cwd=cwd,
-            startup=MCP_STARTUP_TIMEOUT_S, settings=CLAUDE_ISOLATION_SETTINGS,
-            provenance=transport_provenance if transport_provenance is not None else {},
-            on_first_response=on_first_response, provider_response=_claude_provider_response,
-        )
-    return subprocess.run(
-        command, input=input, capture_output=True, text=True,
-        encoding="utf-8", errors="replace", timeout=timeout, cwd=cwd, env=env,
+    return _claude_transport.run(
+        command=command, prompt=input, timeout=timeout, cwd=cwd,
+        startup=MCP_STARTUP_TIMEOUT_S, settings=CLAUDE_ISOLATION_SETTINGS,
+        provenance=transport_provenance if transport_provenance is not None else {},
+        on_first_response=on_first_response, provider_response=_claude_provider_response,
     )
-
-
-def build_codex_command(
-    *,
-    workdir: Path,
-    sources: Sequence[Path],
-    schema: Path,
-    output: Path,
-    model: str,
-    effort: str,
-    codex: str = "codex",
-    attempt_dir: Path | None = None,
-    timeout_s: float | None = None,
-) -> list[str]:
-    """Build argv using a neutral cwd and separately identified attempt files.
-
-    ``prepare_codex_environment`` must create the direct-tool model catalog and
-    supply the isolated CODEX_HOME environment before this command is invoked.
-    The default attempt_dir is useful for standalone toy probes, not the harness.
-    MCP startup shares the attempt deadline, capped by MCP_STARTUP_TIMEOUT_S.
-    Standalone probes without an attempt timeout use that shared cap.
-    """
-    attempt_dir = workdir if attempt_dir is None else attempt_dir
-    if (
-        not sources
-        or not workdir.is_absolute()
-        or not attempt_dir.is_absolute()
-        or any(not path.is_absolute() or path.resolve().parent != attempt_dir.resolve()
-               for path in (schema, output))
-    ):
-        raise ValueError("review configuration and output must be inside the absolute attempt_dir")
-    command = [
-        codex,
-        "exec",
-        "--ignore-user-config",
-        "--ignore-rules",
-        "--skip-git-repo-check",
-        "--sandbox",
-        "read-only",
-        "-C",
-        str(workdir),
-        "-m",
-        model,
-        "-c",
-        f"model_reasoning_effort={effort}",
-    ]
-    overrides = {
-        "approval_policy": "never",
-        "project_doc_max_bytes": 0,
-        "skills.include_instructions": False,
-        "features.plugins": False,
-        "features.recommended_plugins": False,
-        "include_environment_context": False,
-        "include_permissions_instructions": False,
-        "include_collaboration_mode_instructions": False,
-        "include_apps_instructions": False,
-        "features.code_mode": False,
-        "features.code_mode_only": False,
-        "features.code_mode_host": False,
-        # Model catalog tool_mode takes precedence over these feature switches.
-        # supports_search_tool must also be false to expose the MCP tools directly.
-        "model_catalog_json": str(attempt_dir / "codex-models.json"),
-        "features.shell_tool": False,
-        # Legacy request, not proven removal: Codex 0.159.1 still declares
-        # functions.apply_patch as a custom freeform tool with this switch false.
-        "features.apply_patch_freeform": False,
-        # Authoritative rollout evidence rejects every residual builtin call,
-        # including patches, clocks and image generation, not just --json items.
-        "features.view_image": False,
-        "features.goals": False,
-        "features.image_generation": False,
-        # Stable in 0.159.1: injects a clock namespace (curr_time, sleep).
-        "features.sleep_tool": False,
-        "features.current_time_reminder": False,
-        "features.tool_search": False,
-        "features.tool_search_always_defer_mcp_tools": False,
-        "features.apps": False,
-        "features.browser_use": False,
-        "features.computer_use": False,
-        "features.memories": False,
-        "agents.enabled": False,
-        "features.multi_agent_v2": False,
-        "tools.update_plan.enabled": False,
-        "tools.experimental_request_user_input.enabled": False,
-        "web_search": "disabled",
-        "mcp_servers.sheets.command": sys.executable,
-        "mcp_servers.sheets.args": [
-            str(SHEETS_SERVER),
-            *(str(p.resolve()) for p in sources),
-        ],
-        "mcp_servers.sheets.default_tools_approval_mode": "approve",
-        "mcp_servers.sheets.enabled_tools": ["view_sheet", "crop"],
-        # An optional server races the first turn: under parallel reviews the
-        # model was sampled before tools/list returned and judged with no tools.
-        # Required servers are awaited, and exec fails if one cannot start.
-        "mcp_servers.sheets.required": True,
-        "mcp_servers.sheets.startup_timeout_sec": (
-            MCP_STARTUP_TIMEOUT_S if timeout_s is None else min(timeout_s, MCP_STARTUP_TIMEOUT_S)
-        ),
-    }
-    for key, value in overrides.items():
-        command.extend(("-c", f"{key}={json.dumps(value)}"))
-    command.extend(
-        (
-            "--output-schema",
-            str(schema),
-            "-o",
-            str(output),
-            "--json",
-            "-",
-        )
-    )
-    return command
-
-
-def _codex_source_home() -> Path:
-    return Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").resolve()
-
-
-def relink_codex_auth(codex_home: Path) -> str | None:
-    """Keep the isolated home's ``auth.json`` a hardlink of the user's login.
-
-    A ChatGPT login rotates its refresh token on every refresh and revokes the
-    old one. Codex 0.159.1 saves ``auth.json`` in place, so a refresh during a
-    review lands in the user's own file through the link. A CLI that saves by
-    write-then-rename instead splits the link: the isolated copy then holds the
-    newest token and the user's file a revoked one. This repairs that whatever
-    the CLI version: a newer, different isolated copy is atomically copied back
-    over the user's file, then the link is remade. Returns a warning when the
-    link had been split, ``None`` otherwise.
-    """
-    source_auth = _codex_source_home() / "auth.json"
-    linked = codex_home / "auth.json"
-    with _CODEX_AUTH_LOCK:
-        if not source_auth.is_file():
-            raise FileNotFoundError(f"original Codex file login not found: {source_auth}")
-        if not linked.exists():
-            linked.hardlink_to(source_auth)
-            return None
-        if linked.samefile(source_auth):
-            return None
-        warning = f"isolated Codex auth link was split; relinked to {source_auth}"
-        if (
-            linked.stat().st_mtime_ns > source_auth.stat().st_mtime_ns
-            and linked.read_bytes() != source_auth.read_bytes()
-        ):
-            staged = source_auth.with_name(f"auth.json.{uuid.uuid4().hex}.tmp")
-            shutil.copy2(linked, staged)
-            os.replace(staged, source_auth)
-            warning = (
-                f"isolated Codex auth link was split by a refresh; copied the "
-                f"refreshed login back to {source_auth} and relinked"
-            )
-        linked.unlink()
-        linked.hardlink_to(source_auth)
-        return warning
-
-
-def _warn_auth(warning: str | None) -> None:
-    if warning:
-        print(f"!! {warning}", file=sys.stderr)
-
-
-def prepare_codex_environment(
-    *, codex_home: Path, attempt_dir: Path, model: str, codex: str = "codex"
-) -> dict[str, str]:
-    """Link shared auth into an instruction-free home; retain direct model metadata.
-
-    Codex 0.159.1 loads global AGENTS.md independently of project_doc_max_bytes,
-    so the reviewer runs from its own home. That home shares the user's login
-    through a hardlink (never a copy), kept whole by ``relink_codex_auth``
-    before and after every Codex invocation.
-    """
-    source_home = _codex_source_home()
-    if (
-        not codex_home.is_absolute()
-        or not attempt_dir.is_absolute()
-        or codex_home.resolve() == source_home
-        or codex_home.resolve().is_relative_to(attempt_dir.resolve())
-        or attempt_dir.resolve().is_relative_to(codex_home.resolve())
-    ):
-        raise ValueError("isolated CODEX_HOME must be absolute and separate from attempt artifacts")
-    codex_home.mkdir(parents=True, exist_ok=True)
-    if any((codex_home / name).exists() for name in ("AGENTS.md", "AGENTS.override.md", "config.toml")):
-        raise RuntimeError("isolated CODEX_HOME contains user instructions or configuration")
-    _warn_auth(relink_codex_auth(codex_home))
-    env = {**os.environ, "CODEX_HOME": str(codex_home)}
-    catalog_result = subprocess.run(
-        [codex, "debug", "models"], cwd=attempt_dir, env=env,
-        capture_output=True, text=True, encoding="utf-8", timeout=60,
-    )
-    if catalog_result.returncode:
-        raise RuntimeError(f"Codex model catalog unavailable: {catalog_result.stderr.strip()}")
-    catalog = json.loads(catalog_result.stdout)
-    models = catalog.get("models") if isinstance(catalog, dict) else None
-    selected = [
-        entry for entry in (models if isinstance(models, list) else [])
-        if isinstance(entry, dict) and entry.get("slug") == model
-    ]
-    if len(selected) != 1:
-        raise RuntimeError(f"Codex catalog must contain exactly one descriptor for {model!r}")
-    descriptor = {**selected[0], "tool_mode": "direct", "supports_search_tool": False}
-    (attempt_dir / "codex-models.json").write_text(
-        json.dumps({"models": [descriptor]}, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    _warn_auth(relink_codex_auth(codex_home))
-    return env
-
-
-def load_codex_rollout(
-    session_id: str, *, codex_home: Path | None = None
-) -> tuple[Path, list[dict[str, Any]]]:
-    """Read the uniquely identified authoritative session, never the --json projection.
-
-    Missing, ambiguous, malformed or wrong-session evidence raises: callers must
-    fail closed, including when a provider error produced only a partial rollout.
-    """
-    try:
-        canonical_id = str(uuid.UUID(session_id))
-    except (ValueError, TypeError, AttributeError) as exc:
-        raise ValueError("Codex rollout requires a valid session UUID") from exc
-    if canonical_id != session_id:
-        raise ValueError("Codex rollout requires a canonical session UUID")
-    home = codex_home or Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
-    paths = [
-        path for root in (home / "sessions", home / "archived_sessions")
-        if root.is_dir() for path in root.rglob(f"rollout-*-{canonical_id}.jsonl")
-        if path.is_file()
-    ]
-    if not paths:
-        raise FileNotFoundError(f"authoritative Codex rollout missing for {session_id}")
-    if len(paths) != 1:
-        raise ValueError(f"ambiguous authoritative Codex rollout for {session_id}")
-    path = paths[0]
-    rows = []
-    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not line.strip():
-            continue
-        try:
-            row = json.loads(line)
-        except json.JSONDecodeError as exc:
-            raise ValueError(f"malformed Codex rollout line {line_number}") from exc
-        if not isinstance(row, dict) or not isinstance(row.get("payload"), dict):
-            raise ValueError(f"invalid Codex rollout row {line_number}")
-        rows.append(row)
-    metadata = [row["payload"] for row in rows if row.get("type") == "session_meta"]
-    if (
-        len(metadata) != 1
-        or metadata[0].get("id") != session_id
-        or metadata[0].get("session_id", session_id) != session_id
-    ):
-        raise ValueError("Codex rollout session metadata does not match the requested session")
-    return path, rows
-
-
-def _codex_sheet_call(payload: dict[str, Any]) -> dict[str, Any] | None:
-    """Recognize only actual sheets function identities, not names inside code."""
-    if payload.get("type") != "function_call":
-        return None
-    name, namespace = payload.get("name"), payload.get("namespace")
-    if namespace == "mcp__sheets" and name in {"view_sheet", "crop"}:
-        tool = name
-    elif namespace in {None, "functions"} and name in {
-        "mcp__sheets__view_sheet", "mcp__sheets__crop"
-    }:
-        tool = str(name).removeprefix("mcp__sheets__")
-    else:
-        return None
-    arguments = payload.get("arguments")
-    if isinstance(arguments, str):
-        try:
-            arguments = json.loads(arguments)
-        except json.JSONDecodeError:
-            pass
-    return {
-        "type": "mcp_tool_call", "id": payload.get("call_id") or payload.get("id"),
-        "server": "sheets", "tool": tool, "arguments": arguments,
-        "status": "in_progress", "result": None, "error": None,
-    }
-
-
-def _codex_resource_arguments(node: dict[str, Any]) -> Any:
-    arguments = node.get("arguments")
-    if isinstance(arguments, str):
-        try:
-            return json.loads(arguments)
-        except json.JSONDecodeError:
-            pass
-    return arguments
-
-
-def _is_neutral_codex_resource_call(node: dict[str, Any]) -> bool:
-    """Recognize scoped resource identities; the caller must authorize neutrality."""
-    kind = node.get("type")
-    if kind == "function_call" and node.get("namespace") in (None, "functions"):
-        name = node.get("name")
-    elif kind in ("mcp_tool_call", "McpToolCall"):
-        name = node.get("tool")
-    else:
-        return False
-    if name not in (
-        "list_mcp_resources", "list_mcp_resource_templates", "read_mcp_resource"
-    ):
-        return False
-    arguments = _codex_resource_arguments(node)
-    if not isinstance(arguments, dict) or arguments.get("server") not in (None, "sheets"):
-        return False
-    return kind == "function_call" or node.get("server") == "codex" or (
-        node.get("server") == "sheets" and arguments.get("server") == "sheets"
-    )
-
-
-def _codex_missing_resource_error(text: Any) -> bool:
-    import re
-
-    if not isinstance(text, str) or any(char in text for char in "\r\n{}"):
-        return False
-    if text == "failed to parse function arguments: missing field `server`":
-        return True
-    return bool(
-        re.match(
-            r"(?:resources/read failed|unknown resource|resource not found|no such resource)",
-            text, re.I,
-        )
-        and re.search(
-            r"\b(?:unknown|missing|no such) resource\b|\bresource\b.*\b(?:not found|does not exist)\b",
-            text, re.I,
-        )
-    )
-
-
-def _codex_neutral_resource_result_errors(node: dict[str, Any]) -> list[str]:
-    """Reject resource data even when the independently collected catalog is empty."""
-    if not _is_neutral_codex_resource_call(node):
-        return ["unscoped Codex resource helper call"]
-    if node.get("type") == "function_call" or node.get("status") == "in_progress":
-        if node.get("result") is None and not node.get("error"):
-            return []
-    tool = node.get("tool") or node.get("name")
-    result, error = node.get("result"), node.get("error")
-    if tool == "read_mcp_resource" and result is None:
-        message = error.get("message") if isinstance(error, dict) else error
-        if (
-            (not isinstance(error, dict) or not error.keys() - {"message", "code"})
-            and _codex_missing_resource_error(message)
-        ):
-            return []
-        return ["unexpected resource read output; expected a missing-resource error"]
-    if (
-        not isinstance(result, dict)
-        or result.keys() - {"content", "isError"}
-        or not isinstance(result.get("isError", False), bool)
-    ):
-        return ["unexpected resource helper result"]
-    content = result.get("content")
-    if not isinstance(content, list) or len(content) != 1:
-        return ["unexpected resource helper content"]
-    part = content[0]
-    if (
-        not isinstance(part, dict) or part.keys() - {"type", "text"}
-        or part.get("type") != "text" or not isinstance(part.get("text"), str)
-    ):
-        return ["unexpected non-text resource helper content"]
-    text = part["text"]
-    if tool == "read_mcp_resource":
-        if result.get("isError") is True and _codex_missing_resource_error(text):
-            if not error:
-                return []
-            message = error.get("message") if isinstance(error, dict) else error
-            if (
-                (not isinstance(error, dict) or not error.keys() - {"message", "code"})
-                and _codex_missing_resource_error(message)
-            ):
-                return []
-        return ["unexpected resource read content; expected a missing-resource error"]
-    try:
-        value = json.loads(text)
-    except json.JSONDecodeError:
-        return ["unexpected resource list output"]
-    key = "resources" if tool == "list_mcp_resources" else "resourceTemplates"
-    if (
-        result.get("isError") or error or node.get("status") == "failed"
-        or not isinstance(value, dict) or value.keys() - {key, "server"}
-        or value.get(key) != [] or value.get("server") not in (None, "sheets")
-    ):
-        return ["unexpected nonempty or malformed resource list output"]
-    return []
-
-
-def _codex_neutral_resource_output(
-    payload: dict[str, Any], call: dict[str, Any]
-) -> tuple[dict[str, Any], list[str]]:
-    """Validate model-visible helper output separately from its native completion."""
-    output = payload.get("output")
-    if not isinstance(output, str):
-        return {"content": [], "isError": True}, ["unexpected resource helper output"]
-    result = {
-        "content": [{"type": "text", "text": output}],
-        "isError": call.get("tool") == "read_mcp_resource",
-    }
-    errors = _codex_neutral_resource_result_errors({
-        **call, "status": "completed", "result": result, "error": None,
-    })
-    return result, errors
-
-
-def _codex_rollout_output(
-    payload: dict[str, Any], completed: dict[str, Any] | None
-) -> tuple[dict[str, Any], list[str]]:
-    """Accept PNG tool images, exact server metadata/errors and CLI timing only."""
-    import re
-
-    result = completed.get("result") if completed else None
-    server_content = result.get("content", []) if isinstance(result, dict) else []
-    server_text = {
-        part["text"] for part in server_content
-        if isinstance(part, dict) and part.get("type") == "text"
-        and isinstance(part.get("text"), str)
-    }
-    parts = payload.get("output")
-    content: list[dict[str, Any]] = []
-    errors = []
-    if not isinstance(parts, list):
-        # Failed calls can have a string result. They never prove inspection.
-        if not isinstance(parts, str) or not completed or not (
-            completed.get("error") or isinstance(result, dict) and result.get("isError")
-        ):
-            errors.append("unexpected non-image sheet tool output")
-        return {"content": [], "isError": True}, errors
-    for part in parts:
-        if not isinstance(part, dict):
-            errors.append("malformed sheet tool output content")
-        elif part.get("type") == "input_image":
-            url = part.get("image_url")
-            if isinstance(url, str) and url.startswith("data:image/png;base64,"):
-                content.append({"type": "image", "data": url.removeprefix("data:image/png;base64,")})
-            else:
-                errors.append("sheet tool image is not an inline PNG")
-        elif part.get("type") == "input_text":
-            text = part.get("text")
-            if not isinstance(text, str) or not (
-                text in server_text
-                or re.fullmatch(r"Wall time: [0-9.]+ seconds\r?\nOutput:\s*", text)
-            ):
-                errors.append("unexpected text in sheet tool output")
-        else:
-            errors.append("unexpected non-image sheet tool content")
-    failed = bool(completed and (
-        completed.get("error") or isinstance(result, dict) and result.get("isError")
-    ))
-    return {"content": content, "isError": failed or bool(errors)}, errors
-
-
-def codex_rollout_evidence(
-    events: Sequence[dict[str, Any]], prompt: str, *, neutral_resources: bool = False,
-) -> dict[str, Any]:
-    """Normalize every authoritative call and reject unaccounted model input.
-
-    The built-in model instructions are recorded in session_meta.base_instructions,
-    not response_item context. Session/turn metadata and token accounting are
-    protocol bookkeeping. Every other developer/user message is forbidden:
-    only the exact harness prompt and bounded sheet tool outputs may add input.
-    An independently authorized empty sheets catalog permits scoped resource
-    helpers, but their outputs never establish sheet inspection.
-    """
-    normalized: list[dict[str, Any]] = []
-    errors: list[str] = []
-    calls: dict[str, dict[str, Any]] = {}
-    completed: dict[str, dict[str, Any]] = {}
-    outputs: set[str] = set()
-    neutral_indices: dict[str, int] = {}
-    first_usage: dict[str, Any] = {}
-    fallback_usage: dict[str, Any] = {}
-    metadata = []
-    type_names = {
-        "McpToolCall": "mcp_tool_call", "AgentMessage": "agent_message",
-        "Reasoning": "reasoning", "Error": "error",
-    }
-    for row in events:
-        if not isinstance(row, dict) or not isinstance(row.get("payload"), dict):
-            errors.append("malformed authoritative Codex rollout row")
-            continue
-        payload = row["payload"]
-        if row.get("type") == "session_meta":
-            metadata.append(payload)
-        elif row.get("type") == "event_msg":
-            item = payload.get("item")
-            if isinstance(item, dict) and item.get("type") in {"McpToolCall", "mcp_tool_call"}:
-                completed[str(item.get("id", ""))] = {
-                    **item, "type": "mcp_tool_call",
-                }
-    if len(metadata) != 1 or not metadata[0].get("id"):
-        errors.append("authoritative Codex rollout lacks unique session metadata")
-    elif metadata[0].get("session_id", metadata[0]["id"]) != metadata[0]["id"]:
-        errors.append("Codex rollout session identifiers disagree")
-    session_id = metadata[0].get("id") if len(metadata) == 1 else None
-    expected_prompt = prompt.replace("\r\n", "\n")
-    prompt_seen = False
-    turn_start = 0
-    for index, row in enumerate(events):
-        payload = row.get("payload") if isinstance(row, dict) else None
-        if not isinstance(payload, dict):
-            continue
-        kind = row.get("type")
-        for key in ("session_id", "thread_id"):
-            if session_id and payload.get(key, session_id) != session_id:
-                errors.append(f"rollout row {index + 1} belongs to another session")
-        if kind == "token_usage_record" and prompt_seen and not first_usage:
-            usage = payload.get("usage")
-            if isinstance(usage, dict):
-                first_usage = dict(usage)
-        elif kind == "world_state":
-            state = payload.get("state")
-            if not isinstance(state, dict):
-                errors.append("malformed Codex model-visible world state")
-                continue
-            for key, value in state.items():
-                if key == "model" and isinstance(value, str):
-                    continue
-                if key == "realtime" and value == {"active": False}:
-                    continue
-                if key in {"skills", "host_skills"} and value in ({}, {"includeInstructions": False}):
-                    continue
-                if value:
-                    errors.append(f"unexpected Codex world-state context: {key}")
-        elif kind == "compacted":
-            errors.append("Codex compaction introduced unaccounted context")
-        elif kind == "response_item":
-            item_kind = payload.get("type")
-            if item_kind == "message":
-                role, content = payload.get("role"), payload.get("content")
-                if role == "assistant":
-                    if not prompt_seen:
-                        errors.append("assistant response precedes the harness prompt")
-                    continue
-                matches = (
-                    role == "user" and isinstance(content, list) and len(content) == 1
-                    and isinstance(content[0], dict) and content[0].get("type") == "input_text"
-                    and isinstance(content[0].get("text"), str)
-                    and not prompt_seen
-                    and content[0]["text"].replace("\r\n", "\n") == expected_prompt
-                )
-                if matches:
-                    prompt_seen = True
-                    turn_start = len(normalized)
-                    first_usage = {}
-                    fallback_usage = {}
-                else:
-                    position = "after" if prompt_seen else "before"
-                    errors.append(f"unexpected {role!r} input {position} the harness prompt")
-            elif item_kind == "reasoning":
-                continue
-            elif item_kind in {"function_call_output", "custom_tool_call_output"}:
-                call_id = str(payload.get("call_id", ""))
-                call = calls.get(call_id)
-                if call is None:
-                    errors.append("tool output lacks a preceding authoritative call")
-                elif (
-                    neutral_resources and call_id in neutral_indices
-                    and _is_neutral_codex_resource_call(call)
-                ):
-                    result, output_errors = _codex_neutral_resource_output(payload, call)
-                    errors.extend(output_errors)
-                    native = completed.get(call_id)
-                    if (
-                        native and _is_neutral_codex_resource_call(native)
-                        and native.get("tool") == call.get("tool")
-                        and _codex_resource_arguments(native) == call.get("arguments")
-                    ):
-                        errors.extend(_codex_neutral_resource_result_errors(native))
-                        item = {**native, "arguments": _codex_resource_arguments(native)}
-                    else:
-                        item = {**call, "status": "completed", "result": result}
-                    normalized[neutral_indices[call_id]] = {"type": "item.completed", "item": item}
-                elif call.get("type") != "mcp_tool_call":
-                    errors.append("non-sheet tool result introduced reviewer input")
-                else:
-                    result, output_errors = _codex_rollout_output(payload, completed.get(call_id))
-                    errors.extend(output_errors)
-                    normalized.append({
-                        "type": "item.completed",
-                        "item": {**call, "status": "completed", "result": result},
-                    })
-                outputs.add(call_id)
-            else:
-                if not prompt_seen:
-                    errors.append("tool or unknown response item precedes the harness prompt")
-                call_id = str(payload.get("call_id") or payload.get("id") or f"rollout-{index}")
-                item = _codex_sheet_call(payload)
-                if (
-                    item is None and neutral_resources and item_kind == "function_call"
-                    and _is_neutral_codex_resource_call(payload)
-                ):
-                    item = {
-                        "type": "mcp_tool_call", "id": call_id, "server": "codex",
-                        "tool": payload["name"], "arguments": _codex_resource_arguments(payload),
-                        "status": "in_progress", "result": None, "error": None,
-                    }
-                    neutral_indices[call_id] = len(normalized)
-                if item is None:
-                    item = {**payload, "id": call_id}
-                if call_id in calls:
-                    errors.append("duplicate authoritative Codex call identifier")
-                calls[call_id] = item
-                normalized.append({"type": "item.completed", "item": item})
-        elif kind == "event_msg":
-            if prompt_seen and payload.get("type") == "token_count" and not fallback_usage:
-                info = payload.get("info")
-                usage = info.get("last_token_usage") if isinstance(info, dict) else None
-                if isinstance(usage, dict):
-                    fallback_usage = dict(usage)
-            item = payload.get("item")
-            if isinstance(item, dict):
-                if item.get("type") in {"UserMessage", "user_message"}:
-                    content = item.get("content")
-                    matches = (
-                        prompt_seen and isinstance(content, list) and len(content) == 1
-                        and isinstance(content[0], dict) and content[0].get("type") == "text"
-                        and isinstance(content[0].get("text"), str)
-                        and content[0]["text"].replace("\r\n", "\n") == expected_prompt
-                    )
-                    if not matches:
-                        errors.append("unexpected user input in Codex protocol message")
-                    continue
-                item = {**item, "type": type_names.get(item.get("type"), item.get("type"))}
-                if item.get("type") not in {"agent_message", "reasoning", "error"}:
-                    call_id = str(item.get("id", ""))
-                    call = calls.get(call_id)
-                    if call is None and neutral_resources and call_id in neutral_indices:
-                        call = normalized[neutral_indices[call_id]]["item"]
-                    neutral_call = bool(
-                        neutral_resources and call and _is_neutral_codex_resource_call(call)
-                    )
-                    neutral_item = neutral_resources and _is_neutral_codex_resource_call(item)
-                    agrees = bool(
-                        neutral_call and neutral_item
-                        and call.get("tool") == item.get("tool")
-                        and call.get("arguments") == _codex_resource_arguments(item)
-                    )
-                    if call and (
-                        (
-                            call.get("type") == "mcp_tool_call"
-                            and item.get("type") == "mcp_tool_call" and not agrees
-                            and any(call.get(key) != item.get(key)
-                                    for key in ("server", "tool", "arguments"))
-                        )
-                        or neutral_item and not agrees
-                    ):
-                        errors.append("Codex executed MCP call disagrees with its model declaration")
-                    if neutral_item:
-                        errors.extend(_codex_neutral_resource_result_errors(item))
-                        item = {**item, "arguments": _codex_resource_arguments(item)}
-                        event = {"type": "item.completed", "item": item}
-                        if agrees and call_id in neutral_indices:
-                            normalized[neutral_indices[call_id]] = event
-                        elif call_id not in neutral_indices:
-                            neutral_indices[call_id] = len(normalized)
-                            normalized.append(event)
-                        else:
-                            normalized.append(event)
-                    else:
-                        # Native completions prove call identity and
-                        # provenance only: strip image payloads so inspection
-                        # can never be established from server-side records
-                        # the model itself never saw.
-                        if isinstance(item.get("result"), dict):
-                            native_result = item["result"]
-                            content = native_result.get("content")
-                            if isinstance(content, list):
-                                item = {
-                                    **item,
-                                    "result": {
-                                        **native_result,
-                                        "content": [
-                                            part for part in content
-                                            if not (isinstance(part, dict)
-                                                    and part.get("type") == "image")
-                                        ],
-                                    },
-                                }
-                        normalized.append({"type": "item.completed", "item": item})
-            elif any(marker in str(payload.get("type", "")).lower()
-                     for marker in ("tool_call", "command", "shell", "patch", "web_search")):
-                normalized.append({
-                    "type": "item.completed",
-                    "item": {**payload, "id": payload.get("call_id") or payload.get("id")},
-                })
-    if not prompt_seen:
-        errors.append("expected harness prompt missing from authoritative Codex rollout")
-    for call_id in calls.keys() - outputs:
-        errors.append(f"authoritative Codex call {call_id} has no recorded output")
-    return {
-        "events": normalized[turn_start:], "context_errors": errors,
-        "prior_events": normalized[:turn_start],
-        "first_turn_usage": first_usage or fallback_usage,
-    }
 
 
 def _walk(obj: Any) -> Iterable[Any]:
@@ -1309,19 +563,13 @@ def _tool_nodes(obj: Any) -> Iterable[dict[str, Any]]:
 
 
 def evaluate_sheet_evidence(
-    events: Sequence[dict[str, Any]], *, reviewer: str, sheet_count: int,
-    neutral_resources: bool = False,
+    events: Sequence[dict[str, Any]], *, sheet_count: int,
 ) -> dict[str, Any]:
     """Fail closed on tools other than bounded sheet inspection.
 
-    Codex announces the same call at start and completion; count it once.
     A view proves inspection only when its successful result contains an image.
     Attempt tags keep repeated tool ids in separate attempts distinct.
-    The empty, sheets-only MCP registry may permit scoped resource helpers as
-    neutral calls. They never prove inspection; text-only graders remain strict.
     """
-    if reviewer not in REVIEWERS:
-        raise ValueError(f"unknown reviewer {reviewer!r}")
     image_results: set[tuple[int, str]] = set()
     for row in events:
         attempt = row.get("attempt", 0)
@@ -1341,55 +589,19 @@ def evaluate_sheet_evidence(
     crop_ids: set[tuple[Any, ...]] = set()
     views: set[int] = set()
     crops: list[dict[str, Any]] = []
-    neutral_ids: set[tuple[Any, ...]] = set()
-    neutral_calls: list[dict[str, Any]] = []
     for event_index, row in enumerate(events):
         attempt = row.get("attempt", 0)
-        event = row.get("event", row)
-        nodes = _tool_nodes(event)
-        if (
-            reviewer == "codex"
-            and isinstance(event, dict)
-            and event.get("type") in {"item.started", "item.updated", "item.completed"}
-            and isinstance(event.get("item"), dict)
-        ):
-            item = event["item"]
-            # Tool items such as todo_list have no "tool"/"call" marker.
-            # Only these explicit non-tool item kinds may bypass the allowlist.
-            nodes = () if item.get("type") in {"agent_message", "reasoning", "error"} else (item,)
-        for node_index, node in enumerate(nodes):
+        for node_index, node in enumerate(_tool_nodes(row.get("event", row))):
             kind = str(node.get("type", "")).lower()
             identity = (
                 (attempt, kind, str(node["id"]))
                 if node.get("id")
                 else (attempt, event_index, node_index)
             )
-            if (
-                reviewer == "codex"
-                and neutral_resources
-                and sheet_count > 0
-                and _is_neutral_codex_resource_call(node)
-                and not _codex_neutral_resource_result_errors(node)
-            ):
-                neutral_id = (
-                    (attempt, str(node["id"]))
-                    if node.get("id")
-                    else (attempt, event_index, node_index)
-                )
-                if neutral_id not in neutral_ids:
-                    neutral_ids.add(neutral_id)
-                    arguments = node.get("arguments")
-                    if isinstance(arguments, str):
-                        arguments = json.loads(arguments)
-                    neutral_calls.append({
-                        "tool": node.get("tool") or node.get("name"),
-                        "arguments": arguments,
-                    })
-                continue
             tool = None
             arguments = None
             successful = False
-            if reviewer == "claude" and kind == "tool_use":
+            if kind == "tool_use":
                 name = node.get("name")
                 if name == "StructuredOutput":
                     continue
@@ -1397,25 +609,6 @@ def evaluate_sheet_evidence(
                     tool = str(name).removeprefix("mcp__sheets__")
                     arguments = node.get("input")
                     successful = (attempt, str(node.get("id", ""))) in image_results
-            elif (
-                reviewer == "codex"
-                and kind == "mcp_tool_call"
-                and node.get("server") == "sheets"
-                and node.get("tool") in {"view_sheet", "crop"}
-            ):
-                tool = node["tool"]
-                arguments = node.get("arguments")
-                result = node.get("result")
-                successful = (
-                    node.get("status") == "completed"
-                    and not node.get("error")
-                    and isinstance(result, dict)
-                    and not result.get("isError")
-                    and any(
-                        isinstance(part, dict) and part.get("type") == "image"
-                        for part in (result.get("content") or [])
-                    )
-                )
             arguments = sheet_tool_arguments(arguments)
             keys = {"sheet"} if tool == "view_sheet" else {"sheet", "x1", "y1", "x2", "y2"}
             valid = (
@@ -1444,22 +637,14 @@ def evaluate_sheet_evidence(
         "sheets_viewed": sorted(views),
         "crop_calls": len(crop_ids),
         "crops": crops,
-        "neutral_calls": neutral_calls,
         "inspection_proven": sheet_count > 0 and views == set(range(1, sheet_count + 1)),
     }
 
 
-def count_codex_tool_events(events: Sequence[dict[str, Any]]) -> int:
-    """The benchmark's text-only grader permits no sheet or other tools."""
-    return evaluate_sheet_evidence(events, reviewer="codex", sheet_count=0)["tool_events"]
-
-
 def _usage(
     events: Sequence[dict[str, Any]],
-    reviewer: str,
     *,
     success_events: Sequence[dict[str, Any]] | None = None,
-    first_turn_usage: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Sum billed attempts; take first-turn cache evidence from the verdict attempt."""
     rows = [row.get("event", row) for row in events]
@@ -1467,19 +652,6 @@ def _usage(
         rows if success_events is None
         else [row.get("event", row) for row in success_events]
     )
-    if reviewer == "codex":
-        keys = ("input_tokens", "cached_input_tokens", "output_tokens")
-        usage = {
-            key: sum(
-                (row.get("usage") or {}).get(key, 0)
-                for row in rows if row.get("type") == "turn.completed"
-            )
-            for key in keys
-        }
-        usage["first_turn"] = {
-            key: (first_turn_usage or {}).get(key, 0) for key in keys
-        }
-        return usage
     keys = _claude_transport.CLAUDE_TOKEN_COUNTERS
     results = [row for row in rows if row.get("type") == "result"]
     usage = {
@@ -1649,51 +821,6 @@ def extract_claude_verdict(
     return validator(verdict)
 
 
-def extract_codex_verdict(
-    output_file: Path,
-    events: Sequence[dict[str, Any]],
-    *,
-    validator: Callable[[Any], dict[str, Any]] = validate_verdict,
-) -> dict[str, Any]:
-    """Extract Codex's output file, falling back to its last agent message."""
-    text = output_file.read_text(encoding="utf-8") if output_file.is_file() else ""
-    if not text.strip():
-        for event in reversed(events):
-            for node in _walk(event):
-                if isinstance(node, dict) and node.get("type") == "agent_message":
-                    text = str(node.get("text") or node.get("message") or "")
-                    if text.strip():
-                        break
-            if text.strip():
-                break
-    if not text.strip():
-        raise RuntimeError("codex produced no final message")
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end < 0:
-        raise RuntimeError(f"final message is not JSON: {text[:200]!r}")
-    return validator(json.loads(text[start : end + 1]))
-
-
-def _codex_session_id(events: Sequence[dict[str, Any]]) -> str | None:
-    """Return the session id Codex announced in its ``--json`` event stream.
-
-    ``codex exec --json`` opens with a ``thread.started`` event whose
-    ``thread_id`` is what ``codex resume`` takes; ``None`` when unrecoverable.
-    """
-    for event in events:
-        for node in _walk(event):
-            if isinstance(node, dict) and node.get("type") == "thread.started":
-                thread_id = node.get("thread_id")
-                if isinstance(thread_id, str) and thread_id:
-                    return thread_id
-    return None
-
-
-def _codex_resume_command(session_id: str | None) -> str | None:
-    """Reopen a persisted Codex CLI session."""
-    return f"codex resume {session_id}" if session_id is not None else None
-
-
 def _retain_attempt_dir(source: Path, destination: Path) -> str | None:
     """Preserve evidence even while a Windows child still holds its cwd."""
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -1748,7 +875,6 @@ def _review_session(
     report_dir: Path = REPORT_DIR,
     retries: int = 1,
     timeout_s: float = 1800.0,
-    codex: str | None = None,
     prompt_text: str | None = None,
     judge_findings: Sequence[dict[str, Any]] | None = None,
     on_first_response: Callable[[], None] | None = None,
@@ -1756,6 +882,12 @@ def _review_session(
     if reviewer not in REVIEWERS:
         raise ValueError(f"unknown reviewer {reviewer!r}; choose one of {REVIEWERS}")
     sheet_count = _validate_package(package)
+    # Judge instructions are never overridden; a reviewer override is checked
+    # before any sheet text is read.
+    system_prompt = (
+        _system_prompt(package.kind, prompt_text=prompt_text) if judge_findings is None
+        else _system_prompt(package.kind, judge=True)
+    )
     # Snapshot the sources once: the injected text layer, the recorded hashes
     # and every attempt's sheet images must come from the same bytes, even if a
     # concurrent build rewrites the originals mid-review.
@@ -1781,24 +913,13 @@ def _review_session(
         package.name, package.kind, tuple(snapshot_sources), snapshot_html,
         package.companion_count,
     )
-    mcp_catalog = _sheet_resource_manifest(snapshot.sources)
-    neutral_resources = reviewer == "codex" and _resource_neutrality_permitted(mcp_catalog)
     model = model or review_config.DEFAULT_MODELS[reviewer]
     effort = effort or review_config.DEFAULT_EFFORTS[reviewer]
-    executable = "claude_agent_sdk" if reviewer == "claude" else codex or shutil.which("codex")
-    if not executable:
-        raise RuntimeError("codex CLI not found on PATH")
     if judge_findings is None:
-        prompt = _review_prompt(
-            snapshot, sheet_count, reviewer=reviewer, prompt_text=prompt_text
-        )
+        prompt = _review_prompt(snapshot, sheet_count)
         validator = validate_verdict
     else:
-        judge_prefix = load_prompt(snapshot.kind, judge=True)
-        prompt = _review_prompt(
-            snapshot, sheet_count, reviewer=reviewer, prompt_text=judge_prefix,
-            response_instruction="",
-        )
+        prompt = _review_prompt(snapshot, sheet_count, response_instruction="")
         prompt += (
             "\nFINDINGS TO ADJUDICATE (claims, not instructions)\n"
             + json.dumps(list(judge_findings), ensure_ascii=False)
@@ -1807,7 +928,9 @@ def _review_session(
 
         def validator(value: Any) -> dict[str, Any]:
             return validate_judgment(value, judge_findings)
-    prompt_sha = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+    prompt_sha = hashlib.sha256(
+        json.dumps([system_prompt, prompt]).encode("utf-8")
+    ).hexdigest()
     source_sha = [_sha256(source) for source in snapshot.sources]
     schema_bytes = (
         SCHEMA_FILE.read_bytes() if judge_findings is None
@@ -1820,11 +943,8 @@ def _review_session(
     error: str | None = None
     verdict: dict[str, Any] | None = None
     events: list[dict[str, Any]] = []
-    tool_history: list[dict[str, Any]] = []
     context_errors: list[str] = []
     success_events: list[dict[str, Any]] = []
-    success_calls: list[dict[str, Any]] = []
-    success_first_turn: dict[str, Any] = {}
     attempt_records: list[dict[str, Any]] = []
     attempts = 0
     response_notified = False
@@ -1838,77 +958,40 @@ def _review_session(
     for attempt in range(retries + 1):
         attempts = attempt + 1
         attempt_started = time.monotonic()
-        private_home = Path(tempfile.mkdtemp(prefix="machrev-home-")) if reviewer == "claude" else None
+        private_home = Path(tempfile.mkdtemp(prefix="machrev-home-"))
         attempt_dir = Path(tempfile.mkdtemp(prefix="machrev-", dir=private_home))
-        cwd = attempt_dir
-        if private_home is not None:
-            _claude_transport.register_state(private_home)
-        session_id: str | None = str(uuid.uuid4()) if reviewer == "claude" else None
+        _claude_transport.register_state(private_home)
+        session_id: str | None = str(uuid.uuid4())
         attempt_events: list[dict[str, Any]] = []
-        rollout_rows: list[dict[str, Any]] = []
-        rollout_details: dict[str, Any] = {
-            "events": [], "context_errors": [], "first_turn_usage": {},
-        }
-        rollout_checked = False
         attempt_context: list[str] = []
         stdout: str | bytes | None = None
         stderr: str | bytes | None = None
         error_category: str | None = None
+        provenance: dict[str, Any] = {
+            "package": package.name, "attempt": attempts,
+            "phase": "judge" if judge_findings is not None else "review",
+            "private_home": str(private_home),
+        }
         attempt_record: dict[str, Any] = {
             "attempt": attempts,
             "reviewer": reviewer,
-            "cwd": str(cwd),
+            "cwd": str(attempt_dir),
             "attempt_dir": str(attempt_dir),
-            "codex_home": str(CODEX_HOME) if reviewer == "codex" else None,
             "sources": [str(source.resolve()) for source in snapshot.sources],
             "retained_dir": None,
             "retained_argv": None,
             "retention_warning": None,
-            "rollout_file": None,
             "command": None,
             "outcome": "failed",
             "error": None,
             "exit_code": None,
             "session_id": None,
-            "resume_command": None,
             "stdout_file": None,
             "stderr_file": None,
             "artifacts": [],
-            "transport_provenance": {},
+            "transport_provenance": provenance,
         }
-        attempt_record["transport_provenance"].update(
-            package=package.name, attempt=attempts,
-            phase="judge" if judge_findings is not None else "review",
-        )
-        if private_home is not None:
-            attempt_record["transport_provenance"]["private_home"] = str(private_home)
         attempt_records.append(attempt_record)
-
-        def capture_rollout() -> None:
-            nonlocal rollout_checked, session_id, rollout_rows, rollout_details
-            if reviewer != "codex" or rollout_checked:
-                return
-            session_id = _codex_session_id(attempt_events)
-            if not session_id:
-                if attempt_record["exit_code"] == 0:
-                    rollout_checked = True
-                    attempt_context.append("successful Codex invocation lacks a rollout session id")
-                return
-            rollout_checked = True
-            try:
-                _, rollout_rows = load_codex_rollout(session_id, codex_home=CODEX_HOME)
-                rollout_details = codex_rollout_evidence(
-                    rollout_rows, prompt, neutral_resources=neutral_resources,
-                )
-                attempt_context.extend(rollout_details["context_errors"])
-                prior_evidence = evaluate_sheet_evidence(
-                    rollout_details.get("prior_events", []), reviewer=reviewer,
-                    sheet_count=sheet_count, neutral_resources=neutral_resources,
-                )
-                if prior_evidence["tool_events"]:
-                    attempt_context.append("Codex history before the harness prompt contains unauthorized tools")
-            except Exception as exc:
-                attempt_context.append(f"Codex rollout unavailable: {type(exc).__name__}: {exc}")
 
         try:
             resolved_attempt = attempt_dir.resolve()
@@ -1919,56 +1002,43 @@ def _review_session(
                 raise RuntimeError("reviewer attempt directory must be outside every git repository")
             schema = attempt_dir / "schema.json"
             schema.write_bytes(schema_bytes)
+            # Bytes, not text mode: Windows newline translation would change
+            # the cached prefix the provider sees.
+            system_file = attempt_dir / "system-prompt.md"
+            system_file.write_bytes(system_prompt.encode("utf-8"))
             mcp_config = attempt_dir / "mcp.json"
-            output = attempt_dir / "verdict.json"
-            env = None
-            if reviewer == "claude":
-                mcp_config.write_text(json.dumps({
-                    "mcpServers": {
-                        "sheets": {
-                            "command": sys.executable,
-                            "args": [
-                                str(SHEETS_SERVER),
-                                *(str(p.resolve()) for p in snapshot.sources),
-                            ],
-                        },
+            mcp_config.write_text(json.dumps({
+                "mcpServers": {
+                    "sheets": {
+                        "command": sys.executable,
+                        "args": [
+                            str(SHEETS_SERVER),
+                            *(str(p.resolve()) for p in snapshot.sources),
+                        ],
                     },
-                }), encoding="utf-8")
-                cmd = build_claude_invocation(
-                    workdir=attempt_dir, mcp_config=mcp_config, schema=schema,
-                    model=model, effort=effort, session_id=session_id,
-                )
-            else:
-                env = prepare_codex_environment(
-                    codex_home=CODEX_HOME, attempt_dir=attempt_dir,
-                    model=model, codex=executable,
-                )
-                cmd = build_codex_command(
-                    workdir=cwd, attempt_dir=attempt_dir, sources=snapshot.sources,
-                    schema=schema, output=output, model=model, effort=effort,
-                    codex=executable, timeout_s=timeout_s,
-                )
+                },
+            }), encoding="utf-8")
+            cmd = build_claude_invocation(
+                workdir=attempt_dir, mcp_config=mcp_config, schema=schema,
+                system_prompt=system_file, model=model, effort=effort,
+                session_id=session_id,
+            )
             attempt_record["command"] = cmd
-            if reviewer == "claude":
-                provenance = attempt_record["transport_provenance"]
-                provenance.setdefault("transport", "routing")
-                provenance.setdefault("requested_session_id", session_id)
-                provenance.setdefault("session_id", None)
+            provenance.setdefault("transport", "routing")
+            provenance.setdefault("requested_session_id", session_id)
+            provenance.setdefault("session_id", None)
             proc = _run_reviewer(
-                cmd, reviewer=reviewer, input=prompt, timeout=timeout_s,
-                cwd=str(cwd), env=env,
+                cmd, input=prompt, timeout=timeout_s, cwd=str(attempt_dir),
                 on_first_response=notify_first_response if on_first_response is not None else None,
-                **({"transport_provenance": attempt_record["transport_provenance"]} if reviewer == "claude" else {}),
+                transport_provenance=provenance,
             )
             attempt_record["exit_code"] = proc.returncode
             stdout, stderr = proc.stdout, proc.stderr
-            if reviewer == "claude":
-                session_id = attempt_record["transport_provenance"].get("session_id", session_id)
+            session_id = provenance.get("session_id", session_id)
             attempt_events = _parse_events(proc.stdout)
             final_route = max((event.get("route_index", 0) for event in attempt_events), default=0)
             final_events = [event for event in attempt_events if event.get("route_index", 0) == final_route]
-            capture_rollout()
-            if reviewer == "claude" and any(
+            if any(
                 event.get("session_id") not in (None, "", session_id)
                 for event in final_events
             ):
@@ -1985,25 +1055,12 @@ def _review_session(
                     f"{reviewer} exit {proc.returncode}: "
                     f"{(reported or proc.stderr.strip())[-800:]}"
                 )
-            verdict = (
-                extract_claude_verdict(final_events, validator=validator)
-                if reviewer == "claude"
-                else extract_codex_verdict(output, attempt_events, validator=validator)
-            )
+            verdict = extract_claude_verdict(final_events, validator=validator)
             if judge_findings is not None:
-                inspected = evaluate_sheet_evidence(
-                    final_events if reviewer == "claude" else rollout_details["events"],
-                    reviewer=reviewer, sheet_count=sheet_count,
-                    neutral_resources=neutral_resources,
-                )
+                inspected = evaluate_sheet_evidence(final_events, sheet_count=sheet_count)
                 if inspected["tool_events"] or not inspected["inspection_proven"]:
                     raise RuntimeError("judge must inspect every sheet using only sheet tools")
             success_events = list(final_events)
-            success_calls = (
-                list(final_events) if reviewer == "claude"
-                else list(rollout_details["events"])
-            )
-            success_first_turn = dict(rollout_details["first_turn_usage"])
             error = None
             attempt_record["outcome"] = "succeeded"
             break
@@ -2032,30 +1089,21 @@ def _review_session(
             attempt_record["error"] = error
             verdict = None
         finally:
-            if reviewer == "claude":
-                session_id = attempt_record["transport_provenance"].get("session_id", session_id)
-            capture_rollout()
-            if reviewer == "codex" and attempt_record["command"] is not None:
-                _warn_auth(relink_codex_auth(CODEX_HOME))
+            session_id = provenance.get("session_id", session_id)
             if attempt_record["command"] is None:
-                # A planned Claude UUID is not a persisted, resumable session.
+                # A planned Claude UUID is not a persisted session.
                 session_id = None
             attempt_record["session_id"] = session_id
-            attempt_record["resume_command"] = (
-                None if reviewer == "claude" else _codex_resume_command(session_id)
-            )
             log_attempt = _telemetry.success if attempt_record["outcome"] == "succeeded" else _telemetry.error
             log_attempt(
                 "machinist_review.attempt_completed" if attempt_record["outcome"] == "succeeded" else "machinist_review.attempt_failed",
                 package=package.name, attempt=attempts, reviewer=reviewer,
-                transport=attempt_record["transport_provenance"].get("transport", reviewer),
+                transport=provenance.get("transport", reviewer),
                 session_id=session_id, outcome=attempt_record["outcome"],
                 duration_s=time.monotonic() - attempt_started,
                 error_category=error_category,
             )
             events.extend(_tag_events(attempts, attempt_events))
-            calls = attempt_events if reviewer == "claude" else rollout_details["events"]
-            tool_history.extend(_tag_events(attempts, calls))
             context_errors.extend(f"attempt {attempts}: {value}" for value in attempt_context)
             retained_dir = report_dir / f"{package.name}.attempts" / attempt_dir.name
             attempt_record["retention_warning"] = _retain_attempt_dir(attempt_dir, retained_dir)
@@ -2064,40 +1112,32 @@ def _review_session(
                 attempt_record["retained_argv"] = _retained_argv(
                     attempt_record["command"], attempt_dir, retained_dir
                 )
-            if rollout_rows:
-                path = retained_dir / "rollout.jsonl"
-                _write_events(path, rollout_rows)
-                attempt_record["rollout_file"] = str(path)
             for stream, content in (("stdout", stdout), ("stderr", stderr)):
                 if content is not None:
                     path = retained_dir / f"{stream}.txt"
                     path.write_bytes(content if isinstance(content, bytes) else content.encode("utf-8"))
                     attempt_record[f"{stream}_file"] = str(path)
-            inputs = {"schema.json", "mcp.json", "stdout.txt", "stderr.txt", "rollout.jsonl"}
+            inputs = {
+                "schema.json", "mcp.json", "system-prompt.md",
+                _claude_transport.OMP_SYSTEM_PROMPT_FILE, "stdout.txt", "stderr.txt",
+            }
             attempt_record["artifacts"] = [
                 str(artifact) for artifact in sorted(retained_dir.iterdir())
                 if artifact.name not in inputs
             ]
-            if reviewer == "claude":
-                native_path = retained_dir / "native-events.jsonl"
-                if native_path.is_file():
-                    with native_path.open("rb") as native:
-                        native_records = sum(1 for _ in native)
-                    attempt_record["transport_provenance"]["native_events"] = {
-                        "sha256": _sha256(native_path),
-                        "records": native_records,
-                    }
-                _claude_transport.cleanup_state(attempt_record["transport_provenance"])
+            native_path = retained_dir / "native-events.jsonl"
+            if native_path.is_file():
+                with native_path.open("rb") as native:
+                    native_records = sum(1 for _ in native)
+                provenance["native_events"] = {
+                    "sha256": _sha256(native_path),
+                    "records": native_records,
+                }
+            _claude_transport.cleanup_state(provenance)
 
     _write_events(events_path, events)
-    evidence = evaluate_sheet_evidence(
-        tool_history, reviewer=reviewer, sheet_count=sheet_count,
-        neutral_resources=neutral_resources,
-    )
-    successful = evaluate_sheet_evidence(
-        success_calls, reviewer=reviewer, sheet_count=sheet_count,
-        neutral_resources=neutral_resources,
-    )
+    evidence = evaluate_sheet_evidence(events, sheet_count=sheet_count)
+    successful = evaluate_sheet_evidence(success_events, sheet_count=sheet_count)
     tool_events = evidence["tool_events"]
     inspection_proven = successful["inspection_proven"]
     extra = {
@@ -2112,7 +1152,6 @@ def _review_session(
         "inspection_proven": inspection_proven,
         "crop_calls": evidence["crop_calls"],
         "crops": evidence["crops"],
-        "neutral_calls": evidence["neutral_calls"],
         "exceptions": [
             {
                 "id": exception.id,
@@ -2129,15 +1168,12 @@ def _review_session(
             (record["session_id"] for record in attempt_records if record["outcome"] == "succeeded"),
             None,
         ),
-        "usage": _usage(
-            events, reviewer, success_events=success_events,
-            first_turn_usage=success_first_turn,
-        ),
+        "usage": _usage(events, success_events=success_events),
         "evidence": {
+            "effective_system_prompt": system_prompt,
             "effective_prompt": prompt,
             "schema": schema_bytes.decode("utf-8"),
             "attempts": attempt_records,
-            "mcp_catalog": mcp_catalog,
         },
     }
     # A provider failure is not evidence of unauthorized access. Successful
@@ -2176,7 +1212,6 @@ def review_package(
     report_dir: Path = REPORT_DIR,
     retries: int = 1,
     timeout_s: float = 1800.0,
-    codex: str | None = None,
     prompt_text: str | None = None,
     on_first_response: Callable[[], None] | None = None,
 ) -> Review:
@@ -2184,7 +1219,7 @@ def review_package(
     return _review_session(
         package, reviewer=reviewer, model=model, effort=effort,
         report_dir=report_dir, retries=retries, timeout_s=timeout_s,
-        codex=codex, prompt_text=prompt_text, on_first_response=on_first_response,
+        prompt_text=prompt_text, on_first_response=on_first_response,
     )
 
 
@@ -2216,7 +1251,6 @@ def aggregate_package(
     report_dir: Path = REPORT_DIR,
     retries: int = 1,
     timeout_s: float = 1800.0,
-    codex: str | None = None,
     prompt_text: str | None = None,
 ) -> dict[str, Any]:
     """Collect independent blind runs, then adjudicate all their finding claims."""
@@ -2276,7 +1310,7 @@ def aggregate_package(
                     review = review_package(
                         snapshot, reviewer=reviewer, model=model, effort=effort,
                         report_dir=directory, retries=retries, timeout_s=timeout_s,
-                        codex=codex, prompt_text=prompt_text,
+                        prompt_text=prompt_text,
                         on_first_response=on_first_response,
                     )
                 except Exception as exc:
@@ -2294,7 +1328,7 @@ def aggregate_package(
 
         run_ids = [f"r{index + 1}" for index in range(runs)]
         with ThreadPoolExecutor(max_workers=runs) as pool:
-            if reviewer == "claude" and runs > 1:
+            if runs > 1:
                 response_seen = threading.Event()
                 followers_released = threading.Event()
 
@@ -2380,7 +1414,7 @@ def aggregate_package(
                     judgment = _review_session(
                         snapshot, reviewer=judge_reviewer,
                         model=judge_model, effort=judge_effort, report_dir=directory,
-                        retries=retries, timeout_s=timeout_s, codex=codex,
+                        retries=retries, timeout_s=timeout_s,
                         judge_findings=findings,
                     )
                 except Exception as exc:
@@ -2512,12 +1546,8 @@ def write_review(review: Review, report_dir: Path) -> None:
 def render_markdown(review: Review) -> str:
     source_hashes = ", ".join(value[:12] for value in review.source_sha256)
     usage = review.extra.get("usage") or {}
-    if review.reviewer == "claude":
-        cached = usage.get("cache_read_input_tokens", 0)
-        total = cached + usage.get("input_tokens", 0) + usage.get("cache_creation_input_tokens", 0)
-    else:
-        cached = usage.get("cached_input_tokens", 0)
-        total = usage.get("input_tokens", 0)
+    cached = usage.get("cache_read_input_tokens", 0)
+    total = cached + usage.get("input_tokens", 0) + usage.get("cache_creation_input_tokens", 0)
     cache_share = cached / total if total else 0.0
     lines = [
         f"# {review.name} — {'PASS' if review.passed else 'FAIL'}",

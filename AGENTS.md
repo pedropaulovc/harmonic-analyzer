@@ -1254,12 +1254,18 @@ frontmatter instead of the file's bytes (dodo writes it to a sidecar under
 Any other edit re-keys nothing: cached verdicts are reused unchanged, and only
 reviews that run anyway see the new text. A missing or non-integer version
 fails graph load. Reviewers receive
-the guidelines without the frontmatter. The other kind's template and severity
+the guidelines without the frontmatter, with the stage's instructions, as the
+system prompt: byte-identical for every package of a kind and stage, so the
+provider's prompt cache serves it to every attempt. The package input (sheet
+count, text layer, registers, exceptions) is the user turn. The other kind's template and severity
 contract are excluded. Reviewer and judge defaults live in the hashed review
 code; there are no model/effort environment overrides. `_drawing_registry.py` is
 intentionally excluded because
 the leaf supplies PDF, name and kind explicitly; selecting a different kind
-selects a different hashed prompt. Recipe-skipped modules, including telemetry,
+selects a different hashed prompt. `machinist_review_cache_ttl.py` is excluded
+too: it holds only the provider prompt-cache lifetimes (5 minutes), which change
+cost, never a verdict. A test pins it to those two literal settings, so nothing
+a reviewer reads can move into it unkeyed. Recipe-skipped modules, including telemetry,
 are excluded via the shared `_buildgraph.RECIPE_SKIP_MODULES` policy. The draw
 script and learn/enforce declaration are not review inputs. The complete leaf
 report directory, including individual run JSON, source snapshots and attempt
@@ -1269,7 +1275,9 @@ printed characters and 144 dpi grayscale raster, with no tolerance. A rebuild
 that prints the same sheet differs only in export time, document `/ID` and
 font-subset tags, and reuses its verdict, `SHIP` or `FIX`; one changed pixel or
 character misses the key. On a miss a reviewed
-PDF of the same drawing under the same non-PDF inputs that prints the same
+PDF of the same drawing under the same non-PDF inputs (the key's inputs without
+the PDF and without the remote cache salt, so a salt bump alone stops no carry;
+#4158) that prints the same
 sheet under the release drawing diff's page rule (`_drawing_diff`: BUILD/REV
 values masked, characters equal, ink within 1 px or 68 grey levels) carries its
 verdict (`_review_carry`, `carry/provenance.json`, `review_carried` in

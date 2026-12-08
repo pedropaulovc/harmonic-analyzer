@@ -3303,13 +3303,17 @@ def _adopt_canonical_review(
 
 
 def _machinist_review_context(stem: str, profile: ReviewProfile) -> str:
-    """Cache key of every review input but the PDF: the scope in which a
-    reviewed PDF's verdict may be carried to another sheet (_review_carry)."""
+    """Digest of every review input but the PDF: the scope in which a
+    reviewed PDF's verdict may be carried to another sheet (_review_carry).
+    Not the cache key: the remote-cache salt moves with a SOLIDWORKS upgrade,
+    which changes no review input, and ``_review_carry.find`` already compares
+    the ink (#4158)."""
     pdf = str(Path(DRAWINGS_BY_NAME[stem].outputs["pdf"]).resolve())
-    return _cache.cache_key(
+    return _cache.key_inputs(
         [dep for dep in _machinist_review_key_deps(stem) if dep != pdf],
         _machinist_review_digest(profile),
-    )
+        salt="",
+    )[0]
 
 
 def _carry_reviewed_verdict(

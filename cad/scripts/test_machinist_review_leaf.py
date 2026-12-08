@@ -29,17 +29,16 @@ from machinist_review_config import (
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PROFILE_FIELDS = ReviewProfile._fields
 PROFILE_CHANGES = [
-    ("backend", "codex"),
     ("model", "claude-fable-5-1"),
     ("effort", "high"),
-    ("judge_backend", "codex"),
     ("judge_model", "claude-fable-5-1"),
     ("judge_effort", "high"),
 ]
 INVALID_PROFILE_VALUES = [
     ("backend", "other"), ("judge_backend", "other"),
-    ("backend", ""), ("judge_backend", " codex"),
-    ("backend", "Claude"), ("backend", "codex "),
+    ("backend", "codex"), ("judge_backend", "codex"),
+    ("backend", ""), ("judge_backend", " claude"),
+    ("backend", "Claude"), ("backend", "claude "),
     ("effort", "maximum"), ("judge_effort", "minimal"),
     ("effort", ""), ("judge_effort", "high "),
     ("model", ""), ("judge_model", " "),
@@ -139,8 +138,10 @@ def _local_import_closure(entry: Path) -> set[str]:
                 # generator keys a review by the section it renders, through
                 # dodo._machinist_review_fitup_text (rule 22). The traveler
                 # module runs only for --kind traveler, which keys no drawing.
+                # Cache lifetimes change no verdict (pinned below).
                 if local.is_file() and name not in {
                     "_drawing_registry", "ha_assembly_package", "machinist_review_traveler",
+                    "machinist_review_cache_ttl",
                 }:
                     pending.append(local)
     return found
@@ -150,6 +151,43 @@ def test_declared_review_modules_equal_the_real_import_closure(dodo):
     assert _local_import_closure(dodo.SCRIPTS_DIR / "machinist_review.py") == set(
         dodo._MACHINIST_REVIEW_MODULES
     )
+
+
+def test_cache_lifetime_module_holds_only_cache_lifetimes():
+    """``machinist_review_cache_ttl`` is imported by the transport but left out
+    of every review key: a provider cache lifetime changes no verdict. Pin it
+    to exactly its two literal settings so it cannot become an unkeyed home for
+    anything a reviewer reads (prompt text, model, effort, tools)."""
+    import machinist_review_cache_ttl as lifetimes
+
+    source = REPO_ROOT / "cad" / "scripts" / "machinist_review_cache_ttl.py"
+    body = ast.parse(source.read_text(encoding="utf-8")).body
+    assert isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant)
+    assignments = body[1:]
+    assert all(
+        isinstance(node, ast.Assign) and len(node.targets) == 1
+        and isinstance(node.targets[0], ast.Name)
+        for node in assignments
+    ), "only top-level literal assignments: no imports, functions or logic"
+    assert [node.targets[0].id for node in assignments] == [
+        "OMP_CACHE_RETENTION", "CLAUDE_CODE_CACHE_TTL_ENV",
+    ]
+    for node in assignments:
+        ast.literal_eval(node.value)
+    assert lifetimes.OMP_CACHE_RETENTION in {"short", "long"}
+    assert set(lifetimes.CLAUDE_CODE_CACHE_TTL_ENV) == {
+        "CLAUDE_CODE_PROMPT_CACHE_TTL", "CLAUDE_CODE_MESSAGES_PROMPT_CACHE_TTL",
+    }
+    assert set(lifetimes.CLAUDE_CODE_CACHE_TTL_ENV.values()) <= {"5m", "1h"}
+
+
+def test_cache_lifetime_edit_rekeys_no_review(inputs):
+    dodo = inputs.module
+    before = _review_key(dodo, "probe")
+    lifetimes = inputs.scripts / "machinist_review_cache_ttl.py"
+    lifetimes.write_text('OMP_CACHE_RETENTION = "long"\n', encoding="utf-8")
+    assert str(lifetimes.resolve()) not in dodo._machinist_review_file_deps("probe")
+    assert _review_key(dodo, "probe") == before
 
 
 def test_assembly_review_keys_on_its_rendered_fitup_section(dodo, monkeypatch, tmp_path):
@@ -715,27 +753,14 @@ def test_dependency_manifest_edits_rekey_neither_review_nor_native_geometry(
             "claude", "claude-opus-5-5", "medium",
             "claude", "claude-opus-5-5", "medium",
         )),
-        ({"HARMONIC_MACHINIST_REVIEWER": "codex"}, ReviewProfile(
-            "codex", "gpt-6-astra", "low", "codex", "gpt-6-astra", "low",
-        )),
-        ({"HARMONIC_MACHINIST_JUDGE_REVIEWER": "codex"}, ReviewProfile(
-            "claude", "claude-opus-5-5", "medium", "codex", "gpt-6-astra", "low",
-        )),
         ({
-            "HARMONIC_MACHINIST_REVIEWER": "codex",
-            "HARMONIC_MACHINIST_JUDGE_REVIEWER": "claude",
-        }, ReviewProfile(
-            "codex", "gpt-6-astra", "low", "claude", "claude-opus-5-5", "medium",
-        )),
-        ({
-            "HARMONIC_MACHINIST_REVIEWER": "codex",
             "HARMONIC_MACHINIST_MODEL": "provider/reviewer:v1",
             "HARMONIC_MACHINIST_EFFORT": "high",
             "HARMONIC_MACHINIST_JUDGE_REVIEWER": "claude",
             "HARMONIC_MACHINIST_JUDGE_MODEL": "provider/judge:v2",
             "HARMONIC_MACHINIST_JUDGE_EFFORT": "xhigh",
         }, ReviewProfile(
-            "codex", "provider/reviewer:v1", "high",
+            "claude", "provider/reviewer:v1", "high",
             "claude", "provider/judge:v2", "xhigh",
         )),
     ],
@@ -746,28 +771,16 @@ def test_registered_backend_fallback_and_explicit_stage_precedence(
     assert registered_review_profile(environment) == expected
 
 
-@pytest.mark.parametrize(
-    ("field", "value"),
-    [
-        (field, value) for field, value in PROFILE_CHANGES
-        if field not in ("backend", "judge_backend")
-    ],
-)
+@pytest.mark.parametrize(("field", "value"), PROFILE_CHANGES)
 def test_explicit_model_and_effort_overrides_are_stage_local(field, value):
-    defaults = registered_review_profile({
-        "HARMONIC_MACHINIST_REVIEWER": "codex",
-    })
-    selected = registered_review_profile({
-        "HARMONIC_MACHINIST_REVIEWER": "codex",
-        ENV_PREFIX + ENV_FIELDS[field]: value,
-    })
+    defaults = registered_review_profile({})
+    selected = registered_review_profile({ENV_PREFIX + ENV_FIELDS[field]: value})
     assert selected == defaults._replace(**{field: value})
 
 
 @pytest.mark.parametrize("effort", ("high", "max"))
-def test_codex_configuration_is_explicit_for_both_stages(dodo, monkeypatch, effort):
+def test_review_configuration_is_explicit_for_both_stages(dodo, monkeypatch, effort):
     profile = registered_review_profile({
-        "HARMONIC_MACHINIST_REVIEWER": "codex",
         "HARMONIC_MACHINIST_EFFORT": effort,
         "HARMONIC_MACHINIST_JUDGE_EFFORT": effort,
     })
@@ -776,8 +789,8 @@ def test_codex_configuration_is_explicit_for_both_stages(dodo, monkeypatch, effo
         "sm_summing_lever", dodo._machinist_review_profile()
     )
     assert command[-12:] == [
-        "--reviewer", "codex", "--model", "gpt-6-astra", "--effort", effort,
-        "--judge-reviewer", "codex", "--judge-model", "gpt-6-astra",
+        "--reviewer", "claude", "--model", "claude-opus-5-5", "--effort", effort,
+        "--judge-reviewer", "claude", "--judge-model", "claude-opus-5-5",
         "--judge-effort", effort,
     ]
 
@@ -805,20 +818,19 @@ def test_environment_is_not_reread_between_freshness_key_and_command(
 def test_registered_profile_uses_environment_only_when_mapping_is_omitted(monkeypatch):
     for suffix in ENV_FIELDS.values():
         monkeypatch.delenv(ENV_PREFIX + suffix, raising=False)
-    monkeypatch.setenv("HARMONIC_MACHINIST_REVIEWER", "codex")
+    monkeypatch.setenv("HARMONIC_MACHINIST_MODEL", "claude-fable-5-1")
     assert registered_review_profile() == registered_review_profile({
-        "HARMONIC_MACHINIST_REVIEWER": "codex",
+        "HARMONIC_MACHINIST_MODEL": "claude-fable-5-1",
     })
-    assert registered_review_profile({}).backend == "claude"
+    assert registered_review_profile({}).model == "claude-opus-5-5"
 
 
 def test_validation_does_not_reresolve_environment_or_provider_defaults(monkeypatch):
     profile = registered_review_profile({})
     for suffix in ENV_FIELDS.values():
         monkeypatch.setenv(ENV_PREFIX + suffix, "invalid-after-resolution")
-    for backend in ("claude", "codex"):
-        monkeypatch.setitem(DEFAULT_MODELS, backend, "changed-model")
-        monkeypatch.setitem(DEFAULT_EFFORTS, backend, "invalid-default")
+    monkeypatch.setitem(DEFAULT_MODELS, "claude", "changed-model")
+    monkeypatch.setitem(DEFAULT_EFFORTS, "claude", "invalid-default")
     assert validate_review_profile(profile) is None
 
 
@@ -837,7 +849,7 @@ def test_graph_load_freezes_all_environment_overrides_before_prewarm(
     dodo, monkeypatch
 ):
     expected = ReviewProfile(
-        "codex", "explicit-review", "max",
+        "claude", "explicit-review", "max",
         "claude", "explicit-judge", "xhigh",
     )
     for field, value in expected._asdict().items():
@@ -1038,41 +1050,20 @@ def review_sessions(monkeypatch):
             "claude", "claude-opus-5-5", "medium",
             "claude", "claude-opus-5-5", "medium",
         )),
-        ({"HARMONIC_MACHINIST_REVIEWER": "codex"}, ReviewProfile(
-            "codex", "gpt-6-astra", "low", "codex", "gpt-6-astra", "low",
-        )),
-        ({"HARMONIC_MACHINIST_JUDGE_REVIEWER": "codex"}, ReviewProfile(
-            "claude", "claude-opus-5-5", "medium", "codex", "gpt-6-astra", "low",
-        )),
         ({
-            "HARMONIC_MACHINIST_REVIEWER": "codex",
-            "HARMONIC_MACHINIST_JUDGE_REVIEWER": "claude",
-        }, ReviewProfile(
-            "codex", "gpt-6-astra", "low", "claude", "claude-opus-5-5", "medium",
-        )),
-        ({
-            "HARMONIC_MACHINIST_REVIEWER": "codex",
             "HARMONIC_MACHINIST_MODEL": "explicit-review",
             "HARMONIC_MACHINIST_EFFORT": "high",
             "HARMONIC_MACHINIST_JUDGE_REVIEWER": "claude",
             "HARMONIC_MACHINIST_JUDGE_MODEL": "explicit-judge",
             "HARMONIC_MACHINIST_JUDGE_EFFORT": "low",
         }, ReviewProfile(
-            "codex", "explicit-review", "high", "claude", "explicit-judge", "low",
+            "claude", "explicit-review", "high", "claude", "explicit-judge", "low",
         )),
         ({
-            "HARMONIC_MACHINIST_REVIEWER": "codex",
-            "HARMONIC_MACHINIST_EFFORT": "high",
-            "HARMONIC_MACHINIST_JUDGE_EFFORT": "high",
-        }, ReviewProfile(
-            "codex", "gpt-6-astra", "high", "codex", "gpt-6-astra", "high",
-        )),
-        ({
-            "HARMONIC_MACHINIST_REVIEWER": "codex",
             "HARMONIC_MACHINIST_EFFORT": "max",
             "HARMONIC_MACHINIST_JUDGE_EFFORT": "max",
         }, ReviewProfile(
-            "codex", "gpt-6-astra", "max", "codex", "gpt-6-astra", "max",
+            "claude", "claude-opus-5-5", "max", "claude", "claude-opus-5-5", "max",
         )),
     ],
 )
@@ -1131,12 +1122,10 @@ def test_registered_selection_reaches_real_cli_reviewers_and_judge(
     [
         ([], ("claude", "claude-opus-5-5", "medium"),
          ("claude", "claude-opus-5-5", "medium")),
-        (["--reviewer", "codex"], ("codex", "gpt-6-astra", "low"),
-         ("claude", "claude-opus-5-5", "medium")),
-        (["--reviewer", "codex", "--model", "explicit-review", "--effort", "high",
+        (["--model", "explicit-review", "--effort", "high",
           "--judge-reviewer", "claude", "--judge-model", "explicit-judge",
           "--judge-effort", "low"],
-         ("codex", "explicit-review", "high"), ("claude", "explicit-judge", "low")),
+         ("claude", "explicit-review", "high"), ("claude", "explicit-judge", "low")),
     ],
 )
 def test_standalone_cli_ignores_all_registered_environment_overrides(
@@ -1624,6 +1613,19 @@ def test_carry_scope_excludes_the_pdf_and_moves_with_other_review_inputs(inputs)
     assert dodo._machinist_review_context("probe", profile) == context
     inputs.exception.write_text("probe: {waived: true}\n", encoding="utf-8")
     assert dodo._machinist_review_context("probe", profile) != context
+
+
+def test_carry_scope_ignores_the_remote_cache_salt(inputs, monkeypatch):
+    """#4158: a SOLIDWORKS salt bump changes no review input, so a reviewed
+    sheet's verdict stays reachable for unchanged ink."""
+    dodo = inputs.module
+    profile = dodo._machinist_review_profile()
+    monkeypatch.setenv("HARMONIC_CACHE_SALT", "salt-a")
+    context = dodo._machinist_review_context("probe", profile)
+    key = dodo._machinist_review_cache_key("probe", profile)
+    monkeypatch.setenv("HARMONIC_CACHE_SALT", "salt-b")
+    assert dodo._machinist_review_context("probe", profile) == context
+    assert dodo._machinist_review_cache_key("probe", profile) != key
 
 
 # Real build PDFs (testdata/review-carry): dt_pinion_handle's v48 release sheet

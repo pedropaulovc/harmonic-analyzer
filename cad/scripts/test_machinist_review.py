@@ -14,7 +14,6 @@ import shutil
 import struct
 import sys
 import threading
-import tomllib
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
@@ -39,7 +38,6 @@ def _reviewer_which(name: str, *args: Any, **kwargs: Any) -> str | None:
     if name in mr.REVIEWERS and not args and not kwargs:
         return f"{name}-test"
     return _REAL_WHICH(name, *args, **kwargs)
-
 
 
 def _clean_verdict(verdict: str = "SHIP") -> dict[str, Any]:
@@ -159,7 +157,7 @@ def _image_and_text(content: list[Any]) -> tuple[bytes, str]:
     return base64.b64decode(images[0].data), texts[0].text
 
 
-# --- event fixtures (shapes captured from claude 2.1.286 / codex 0.159.1) ----
+# --- event fixtures (shapes captured from claude 2.1.286) ----------------------
 
 
 def _claude_tool_use(name: str, tool_input: Any, tool_id: str) -> dict[str, Any]:
@@ -205,46 +203,11 @@ def _claude_call(
     ]
 
 
-def _codex_call(
-    tool: str,
-    arguments: Any,
-    item_id: str,
-    *,
-    server: str = "sheets",
-    status: str = "completed",
-) -> list[dict[str, Any]]:
-    item = {
-        "id": item_id,
-        "type": "mcp_tool_call",
-        "server": server,
-        "tool": tool,
-        "arguments": arguments,
-    }
-    started = {
-        "type": "item.started",
-        "item": {**item, "result": None, "error": None, "status": "in_progress"},
-    }
-    if status == "in_progress":
-        return [started]
-    if status == "completed":
-        outcome = {
-            "result": {
-                "content": [{"type": "image", "data": "", "mimeType": "image/png"}],
-                "structured_content": None,
-            },
-            "error": None,
-        }
-    else:
-        outcome = {"result": None, "error": {"message": "tool failed"}}
-    return [started, {"type": "item.completed", "item": {**item, **outcome, "status": status}}]
-
-
 def _call_events(
     reviewer: str, tool: str, arguments: Any, call_id: str, *, ok: bool = True
 ) -> list[dict[str, Any]]:
-    if reviewer == "claude":
-        return _claude_call(tool, arguments, call_id, is_error=not ok)
-    return _codex_call(tool, arguments, call_id, status="completed" if ok else "failed")
+    assert reviewer == "claude"
+    return _claude_call(tool, arguments, call_id, is_error=not ok)
 
 
 def _views(reviewer: str, sheets_to_view: Sequence[int]) -> list[dict[str, Any]]:
@@ -301,355 +264,15 @@ def _claude_stdout(sheet_count: int, verdict: dict[str, Any]) -> str:
     return "\n".join(json.dumps(event) for event in events)
 
 
-def _codex_events(sheet_count: int, thread_id: str | None = None) -> list[dict[str, Any]]:
-    started = [{"type": "thread.started", "thread_id": thread_id}] if thread_id else []
-    return [
-        *started,
-        {"type": "turn.started"},
-        *_views("codex", range(1, sheet_count + 1)),
-        {"type": "turn.completed"},
-    ]
-
-
-def _codex_stdout(sheet_count: int, thread_id: str | None = None) -> str:
-    return "\n".join(json.dumps(event) for event in _codex_events(sheet_count, thread_id))
+def _claude_reply(command: list[str], *, sheet_count: int, verdict: dict[str, Any]) -> Any:
+    return mr.subprocess.CompletedProcess(
+        command, 0, stdout=_claude_stdout(sheet_count, verdict), stderr=""
+    )
 
 
 def _flag(command: list[str], flag: str) -> str:
     assert command.count(flag) == 1, flag
     return command[command.index(flag) + 1]
-
-
-def _codex_overrides(command: list[str]) -> dict[str, Any]:
-    overrides: dict[str, Any] = {}
-    for index, value in enumerate(command):
-        if value != "-c":
-            continue
-        key, _, raw = command[index + 1].partition("=")
-        try:
-            overrides[key] = tomllib.loads(f"value = {raw}")["value"]
-        except tomllib.TOMLDecodeError:
-            overrides[key] = raw
-    return overrides
-
-
-# --- Codex rollout fixtures (shapes recorded from codex 0.159.1 rollouts) ------
-#
-# The --json stream is a projection: code-mode exec cells and injected context
-# never appear in it. The rollout under CODEX_HOME is the authoritative record.
-
-_FIRST_REQUEST_USAGE = {
-    "input_tokens": 22232,
-    "cached_input_tokens": 21248,
-    "cache_write_input_tokens": 0,
-    "output_tokens": 66,
-    "reasoning_output_tokens": 0,
-    "total_tokens": 22298,
-}
-_LATER_REQUEST_USAGE = {**_FIRST_REQUEST_USAGE, "input_tokens": 25700, "cached_input_tokens": 22272}
-_AUTH_SENTINEL = "auth-sentinel-must-never-reach-reports"
-
-
-def _rollout_row(kind: str, payload: Any) -> dict[str, Any]:
-    return {"timestamp": "2026-10-12T17:28:27.735Z", "type": kind, "payload": payload}
-
-
-def _rollout_message(role: str, text: str) -> dict[str, Any]:
-    part = "output_text" if role == "assistant" else "input_text"
-    return _rollout_row(
-        "response_item",
-        {
-            "type": "message",
-            "id": f"msg_{role}_{len(text)}",
-            "role": role,
-            "content": [{"type": part, "text": text}],
-        },
-    )
-
-
-# Recorded before the rubric when --ignore-user-config still loaded the
-# operator's home (rollout 01a13102, lines 3-5); identities redacted.
-_SKILLS_CONTEXT = _rollout_message(
-    "developer",
-    "<skills_instructions>\n## Skills\nA skill is a set of local instructions to "
-    "follow that is stored in a `SKILL.md` file.\n### Skill roots\n"
-    "- `r0` = `C:/Users/operator/.agents/skills`\n</skills_instructions>",
-)
-_AGENTS_MD_TEXT = "## User info\nFull name: Operator\n\n## Git workflow\n- Push early."
-_AGENTS_CONTEXT = _rollout_message(
-    "user", f"# AGENTS.md instructions\n\n<INSTRUCTIONS>\n{_AGENTS_MD_TEXT}\n</INSTRUCTIONS>"
-)
-
-
-def _rollout_call(
-    thread_id: str, tool: str, arguments: Any, call_id: str, *, ok: bool = True
-) -> list[dict[str, Any]]:
-    """Direct tool mode: function_call, the MCP item, then the model-visible output."""
-    if ok:
-        result = {
-            "content": [{"type": "image", "data": "", "mimeType": "image/png"}],
-            "isError": False,
-        }
-        output = [
-            {"type": "input_text", "text": "Wall time: 0.0115 seconds\nOutput:"},
-            {"type": "input_image", "image_url": "data:image/png;base64,", "detail": "high"},
-        ]
-    else:
-        # Failure output is not recorded; it mirrors the success layout, with
-        # the server's own error text in place of the image.
-        result = {
-            "content": [{"type": "text", "text": "Error executing tool crop"}],
-            "isError": True,
-        }
-        output = [
-            {"type": "input_text", "text": "Wall time: 0.0021 seconds\nOutput:"},
-            {"type": "input_text", "text": "Error executing tool crop"},
-        ]
-    return [
-        _rollout_row(
-            "response_item",
-            {
-                "type": "function_call",
-                "id": f"fc_{call_id}",
-                "name": tool,
-                "namespace": "mcp__sheets",
-                "arguments": json.dumps(arguments, separators=(",", ":")),
-                "call_id": call_id,
-            },
-        ),
-        _rollout_row(
-            "event_msg",
-            {
-                "type": "item_completed",
-                "thread_id": thread_id,
-                "turn_id": "turn_1",
-                "item": {
-                    "type": "McpToolCall",
-                    "id": call_id,
-                    "server": "sheets",
-                    "tool": tool,
-                    "arguments": arguments,
-                    "status": "completed",
-                    "result": result,
-                },
-            },
-        ),
-        _rollout_row(
-            "response_item",
-            {"type": "function_call_output", "id": f"fco_{call_id}", "call_id": call_id, "output": output},
-        ),
-    ]
-
-
-def _rollout_exec_cell(call_id: str, source: str) -> list[dict[str, Any]]:
-    """Code mode (rollout 01a13102, lines 11/13): absent from the --json stream."""
-    return [
-        _rollout_row(
-            "response_item",
-            {
-                "type": "custom_tool_call",
-                "id": f"ctc_{call_id}",
-                "status": "completed",
-                "call_id": call_id,
-                "name": "exec",
-                "input": source,
-            },
-        ),
-        _rollout_row(
-            "response_item",
-            {
-                "type": "custom_tool_call_output",
-                "id": f"ctco_{call_id}",
-                "call_id": call_id,
-                "output": [{"type": "input_text", "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"}],
-            },
-        ),
-    ]
-
-
-def _rollout_usage(thread_id: str, usage: dict[str, Any]) -> dict[str, Any]:
-    return _rollout_row(
-        "token_usage_record",
-        {
-            "thread_id": thread_id,
-            "session_id": thread_id,
-            "turn_id": "turn_1",
-            "response_id": f"resp_{usage['input_tokens']}",
-            "usage": usage,
-            "turn_token_usage": usage,
-        },
-    )
-
-
-def _codex_rollout(
-    prompt: str,
-    *,
-    thread_id: str,
-    cwd: str,
-    views: Sequence[int] = (1,),
-    crops: Sequence[dict[str, Any]] = (),
-    before: Sequence[dict[str, Any]] = (),
-    after: Sequence[dict[str, Any]] = (),
-    agents_md: dict[str, Any] | None = None,
-    skills: bool = False,
-    newline: str = "\r\n",
-    verdict: dict[str, Any] | None = None,
-) -> list[dict[str, Any]]:
-    """A complete direct-mode rollout; ``newline`` mimics Windows text-mode stdin."""
-    recorded_prompt = prompt.replace("\n", newline)
-    rows = [
-        _rollout_row(
-            "session_meta",
-            {
-                "session_id": thread_id,
-                "id": thread_id,
-                "cwd": cwd,
-                "originator": "codex_exec",
-                "cli_version": "0.159.1",
-                "source": "exec",
-            },
-        ),
-        _rollout_row("event_msg", {"type": "task_started", "turn_id": "turn_1"}),
-        _rollout_row(
-            "world_state",
-            {
-                "full": True,
-                "state": {
-                    "agents_md": agents_md or {},
-                    "apps_instructions": False,
-                    "host_skills": {"includeInstructions": skills},
-                    "managed_developer_instructions": {},
-                    "plugins_instructions": False,
-                    "skills": {"includeInstructions": skills},
-                },
-            },
-        ),
-        _rollout_row(
-            "turn_context",
-            {
-                "turn_id": "turn_1",
-                "cwd": cwd,
-                "approval_policy": "never",
-                "sandbox_policy": {"type": "read-only"},
-            },
-        ),
-        *before,
-        _rollout_message("user", recorded_prompt),
-        _rollout_row(
-            "event_msg",
-            {
-                "type": "item_completed",
-                "thread_id": thread_id,
-                "turn_id": "turn_1",
-                "item": {
-                    "type": "UserMessage",
-                    "id": "user_1",
-                    "content": [{"type": "text", "text": recorded_prompt, "text_elements": []}],
-                },
-            },
-        ),
-    ]
-    calls = [
-        *(
-            _rollout_call(thread_id, "view_sheet", {"sheet": sheet}, f"call_view_{sheet}")
-            for sheet in views
-        ),
-        *(
-            _rollout_call(thread_id, "crop", crop, f"call_crop_{index}")
-            for index, crop in enumerate(crops, start=1)
-        ),
-    ]
-    usage = [_rollout_usage(thread_id, _FIRST_REQUEST_USAGE)]
-    for index, call in enumerate(calls):
-        rows += call
-        rows += usage if index == 0 else [_rollout_usage(thread_id, _LATER_REQUEST_USAGE)]
-    if not calls:
-        rows += usage
-    rows += after
-    text = json.dumps(verdict or _clean_verdict())
-    rows += [
-        _rollout_message("assistant", text),
-        _rollout_row("event_msg", {"type": "task_complete", "turn_id": "turn_1", "last_agent_message": text}),
-    ]
-    return rows
-
-
-def _write_rollout(
-    codex_home: Path, thread_id: str, rows: Sequence[dict[str, Any]], *, archived: bool = False
-) -> Path:
-    folder = codex_home / ("archived_sessions" if archived else "sessions/2026/10/12")
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"rollout-2026-10-12T17-28-24-{thread_id}.jsonl"
-    path.write_text("".join(f"{json.dumps(row)}\n" for row in rows), encoding="utf-8")
-    return path
-
-
-def _codex_reply(
-    command: list[str],
-    kwargs: dict[str, Any],
-    *,
-    sheet_count: int,
-    verdict: dict[str, Any] | None = None,
-    thread_id: str | None = None,
-    rollout: bool = True,
-    rollout_views: Sequence[int] | None = None,
-    before: Sequence[dict[str, Any]] = (),
-    after: Sequence[dict[str, Any]] = (),
-    agents_md: dict[str, Any] | None = None,
-    skills: bool = False,
-) -> Any:
-    """Act as ``codex exec``: verdict file, --json stdout, rollout in CODEX_HOME."""
-    thread_id = thread_id or str(uuid.uuid4())
-    verdict = verdict or _clean_verdict()
-    Path(_flag(command, "-o")).write_text(json.dumps(verdict), encoding="utf-8")
-    if rollout:
-        rows = _codex_rollout(
-            kwargs["input"],
-            thread_id=thread_id,
-            cwd=str(kwargs["cwd"]),
-            views=range(1, sheet_count + 1) if rollout_views is None else rollout_views,
-            before=before,
-            after=after,
-            agents_md=agents_md,
-            skills=skills,
-            verdict=verdict,
-        )
-        # The rollout lands wherever the harness pointed the CLI's home.
-        _write_rollout(Path(kwargs["env"]["CODEX_HOME"]), thread_id, rows)
-    return mr.subprocess.CompletedProcess(
-        command, 0, stdout=_codex_stdout(sheet_count, thread_id), stderr=""
-    )
-
-
-_REAL_CODEX_HOME = mr.CODEX_HOME
-_REAL_PREPARE_CODEX_ENVIRONMENT = mr.prepare_codex_environment
-_REAL_RELINK_CODEX_AUTH = mr.relink_codex_auth
-
-
-@pytest.fixture(autouse=True)
-def isolated_codex(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
-    """Keep tests off the real isolated home; never run ``codex debug models``."""
-    state = SimpleNamespace(home=tmp_path / "codex-isolated-home", prepared=[], relinked=[])
-    monkeypatch.setattr(mr, "CODEX_HOME", state.home)
-    # Never resolve the operator's own login, even if a test reaches the real relink.
-    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex-main-home"))
-    monkeypatch.setattr(mr, "relink_codex_auth", lambda home: state.relinked.append(Path(home)))
-
-    def fake_prepare(
-        *, codex_home: Path, attempt_dir: Path, model: str, codex: str
-    ) -> dict[str, str]:
-        codex_home = Path(codex_home)
-        codex_home.mkdir(parents=True, exist_ok=True)
-        (codex_home / "auth.json").write_text(
-            json.dumps({"tokens": {"access_token": _AUTH_SENTINEL}}), encoding="utf-8"
-        )
-        catalog = {"models": [{"slug": model, "tool_mode": "direct", "supports_search_tool": False}]}
-        (Path(attempt_dir) / "codex-models.json").write_text(json.dumps(catalog), encoding="utf-8")
-        state.prepared.append({"codex_home": codex_home, "attempt_dir": Path(attempt_dir), "codex": codex})
-        return {**os.environ, "CODEX_HOME": str(codex_home)}
-
-    monkeypatch.setattr(mr, "prepare_codex_environment", fake_prepare)
-    return state
 
 
 # --- schema, commands and prompt ---------------------------------------------
@@ -831,6 +454,11 @@ def test_sdk_isolated_options_real_image_evidence_and_first_response(
     assert options.thinking == {"type": "adaptive", "display": "summarized"}
     assert json.loads(options.settings)["disableAllHooks"]
     assert set(options.mcp_servers) == {"sheets"}
+    # The standard is a cacheable system prompt file, cached for 5 minutes.
+    assert options.system_prompt["type"] == "file"
+    assert Path(options.system_prompt["path"]).name == "system-prompt.md"
+    assert options.env["CLAUDE_CODE_PROMPT_CACHE_TTL"] == "5m"
+    assert options.env["CLAUDE_CODE_MESSAGES_PROMPT_CACHE_TTL"] == "5m"
     assert client.disconnected
     record, = review.extra["evidence"]["attempts"]
     assert record["transport_provenance"]["transport"] == "claude_agent_sdk"
@@ -1109,7 +737,6 @@ def test_credential_cleanup_preserves_primary_exception_and_releases_other_resou
     assert "secret-canary" not in caplog.text
 
 
-
 def test_sdk_independent_native_state_is_removed_after_retaining_evidence(tmp_path, sdk_transport):
     review = mr.review_package(
         mr.ReviewPackage("sample", "part", (_png_source(tmp_path / "sheet.png"),)),
@@ -1120,7 +747,7 @@ def test_sdk_independent_native_state_is_removed_after_retaining_evidence(tmp_pa
     record, = review.extra["evidence"]["attempts"]
     assert Path(record["stdout_file"]).is_file()
     assert mr.evaluate_sheet_evidence(
-        mr._parse_events(Path(record["stdout_file"]).read_text()), reviewer="claude", sheet_count=1,
+        mr._parse_events(Path(record["stdout_file"]).read_text()), sheet_count=1,
     )["inspection_proven"]
 
 
@@ -1450,6 +1077,7 @@ def test_credential_lock_timeout_preserves_distinct_phase_and_budget(
     transport = sdk_transport.transport
     (tmp_path / "mcp.json").write_text(json.dumps({"mcpServers": {}}))
     (tmp_path / "schema.json").write_text(json.dumps(mr.load_schema()))
+    (tmp_path / "system-prompt.md").write_text("SYSTEM RUBRIC")
     provenance = {"private_home": str(tmp_path / "native")}
     async def contended(*args, **kwargs):
         raise transport.CredentialLockTimeout(30, Path("routing.json"))
@@ -1474,6 +1102,7 @@ def test_sdk_startup_timeout_preserves_phase_budget_and_exception_note(
     transport = sdk_transport.transport
     (tmp_path / "mcp.json").write_text(json.dumps({"mcpServers": {}}))
     (tmp_path / "schema.json").write_text(json.dumps(mr.load_schema()))
+    (tmp_path / "system-prompt.md").write_text("SYSTEM RUBRIC")
     provenance = {"private_home": str(tmp_path / "native")}
     phase, budget = "Claude sheets MCP connection", 0.125
 
@@ -1509,11 +1138,12 @@ def test_omp_stream_retains_deltas_and_terminal_inspection_without_partial_snaps
     assert transport.omp_native_event(terminal) is terminal
 
 
-@pytest.mark.parametrize("flag", ["--mcp-config", "--schema"])
+@pytest.mark.parametrize("flag", ["--mcp-config", "--schema", "--system-prompt-file"])
 def test_transport_rejects_descriptor_paths_different_from_staged_inputs(tmp_path, sdk_transport, monkeypatch, flag):
     transport = sdk_transport.transport
     (tmp_path / "mcp.json").write_text('{"mcpServers": {}}')
     (tmp_path / "schema.json").write_text("{}")
+    (tmp_path / "system-prompt.md").write_text("SYSTEM RUBRIC")
     alternate = tmp_path / "alternate.json"
     alternate.write_text("{}")
     async def forbidden(**kwargs):
@@ -1537,12 +1167,15 @@ def test_transport_records_original_error_category_and_routing_timeline(
     schema = tmp_path / "schema.json"
     config.write_text(json.dumps({"mcpServers": {}, "recorded": True}))
     schema.write_text(json.dumps({"type": "object", "title": "recorded"}))
+    (tmp_path / "system-prompt.md").write_text("SYSTEM RUBRIC")
     timeline, logs = [], []
     monkeypatch.setattr(transport._telemetry, "event", lambda name, **fields: timeline.append((name, fields)))
     for level in ("info", "warn", "error"):
         monkeypatch.setattr(transport._telemetry, level, lambda name, **fields: logs.append((name, fields)))
     async def sdk(**kwargs):
         assert kwargs["config"]["recorded"] and kwargs["schema"]["title"] == "recorded"
+        assert kwargs["config"]["system_prompt"] == "SYSTEM RUBRIC"
+        assert kwargs["config"]["system_prompt_file"] == str(tmp_path / "system-prompt.md")
         if outcome == "failure":
             raise ValueError("provider secret-canary-0")
         return {"status": "exhausted", "reason": "credit-balance", "retryAt": None}
@@ -1601,7 +1234,7 @@ def test_sdk_redaction_failure_is_fatal_without_masking_primary(
     diagnostics, native = [], []
     async def invoke():
         await transport._sdk(
-            key=key, config={"mcpServers": {}, "prompt": "Review"}, schema=mr.load_schema(),
+            key=key, config={"mcpServers": {}, "prompt": "Review", "system_prompt_file": "system-prompt.md"}, schema=mr.load_schema(),
             model="test", effort="high", session_id="00000000-0000-4000-8000-000000000001",
             cwd=str(tmp_path), remaining=lambda: 5, startup=1,
             settings=mr.CLAUDE_ISOLATION_SETTINGS,
@@ -1645,7 +1278,7 @@ def test_sdk_redaction_scans_every_native_transcript_file(
 
     async def invoke():
         await transport._sdk(
-            key=key, config={"mcpServers": {}, "prompt": "Review"}, schema=mr.load_schema(),
+            key=key, config={"mcpServers": {}, "prompt": "Review", "system_prompt_file": "system-prompt.md"}, schema=mr.load_schema(),
             model="test", effort="high", session_id="00000000-0000-4000-8000-000000000001",
             cwd=str(tmp_path), remaining=lambda: 5, startup=1,
             settings=mr.CLAUDE_ISOLATION_SETTINGS, emit=lambda *args: None,
@@ -1680,16 +1313,16 @@ def test_omp_normalization_preserves_images_and_rejects_unknown_tools():
             "role": "toolResult", "toolCallId": "a", "content": [{"type": "image", "data": "image", "mimeType": "image/png"}],
         }}),
     ]
-    assert mr.evaluate_sheet_evidence(events, reviewer="claude", sheet_count=1)["inspection_proven"]
+    assert mr.evaluate_sheet_evidence(events, sheet_count=1)["inspection_proven"]
     assert mr._claude_provider_response(events[0])
     assert transport.omp_event({"type": "agent_end", "messages": []}) is None
     events[0]["message"]["content"][0]["name"] = "bash"
-    assert mr.evaluate_sheet_evidence(events, reviewer="claude", sheet_count=1)["tool_events"] == 1
+    assert mr.evaluate_sheet_evidence(events, sheet_count=1)["tool_events"] == 1
     for native_name in ("StructuredOutput", "mcp__sheets__view_sheet", "bash"):
         event = transport.omp_event({"type": "message_end", "message": {
             "role": "assistant", "content": [{"type": "toolCall", "id": "a", "name": native_name, "arguments": {"sheet": 1}}],
         }})
-        assert mr.evaluate_sheet_evidence([event, events[1]], reviewer="claude", sheet_count=1)["tool_events"] == 1
+        assert mr.evaluate_sheet_evidence([event, events[1]], sheet_count=1)["tool_events"] == 1
 
 
 def test_omp_harness_intent_argument_does_not_void_sheet_inspection():
@@ -1705,9 +1338,9 @@ def test_omp_harness_intent_argument_does_not_void_sheet_inspection():
         }}),
     )
     assert view["message"]["content"][0]["input"] == {"sheet": 1, "i": "view sheet"}
-    assert mr.evaluate_sheet_evidence([view, result], reviewer="claude", sheet_count=1)["inspection_proven"]
+    assert mr.evaluate_sheet_evidence([view, result], sheet_count=1)["inspection_proven"]
     view["message"]["content"][0]["input"] = {"sheet": 1, "page": 2}
-    assert not mr.evaluate_sheet_evidence([view, result], reviewer="claude", sheet_count=1)["inspection_proven"]
+    assert not mr.evaluate_sheet_evidence([view, result], sheet_count=1)["inspection_proven"]
 
 
 # The RPC fixture announces each deliberate stall on stderr, so tests on a
@@ -1718,7 +1351,7 @@ import base64, hashlib, json, os, sys, time
 from pathlib import Path
 mode = sys.argv[1]
 session = Path(sys.argv[sys.argv.index("--session-dir") + 1]) / "fixture.jsonl"
-system = sys.argv[sys.argv.index("--system-prompt") + 1]
+system = Path(sys.argv[sys.argv.index("--system-prompt") + 1]).read_text(encoding="utf-8")
 model = sys.argv[sys.argv.index("--model") + 1]
 def emit(value):
     print(json.dumps(value), flush=True)
@@ -1864,7 +1497,7 @@ def test_omp_rpc_actual_session_readiness_precedes_prompt_and_reaps_on_failure(
         async with asyncio.timeout(5):
             await transport._omp_session(
                 executable=sys.executable, broker_env={"OMP_AUTH_BROKER_URL": "http://127.0.0.1:1", "OMP_AUTH_BROKER_TOKEN": "fixture-token"},
-                config={"mcpServers": {"sheets": {"command": sys.executable, "args": []}}, "prompt": "inspect"},
+                config={"mcpServers": {"sheets": {"command": sys.executable, "args": []}}, "prompt": "inspect", "system_prompt": "SYSTEM RUBRIC"},
                 schema={}, model="test", effort="medium", cwd=str(work),
                 remaining=lambda: 0.05 if catalog == "slow_shutdown" and (work / "completed").exists() else 5,
                 startup=startup, emit=emit, diagnostics=Diagnostics(),
@@ -1879,7 +1512,7 @@ def test_omp_rpc_actual_session_readiness_precedes_prompt_and_reaps_on_failure(
     elif catalog in {"valid", "footer_v19", "trailing_valid"}:
         asyncio.run(invoke())
         assert Path(environments[0]["PI_CODING_AGENT_DIR"]).is_dir()
-        assert mr.evaluate_sheet_evidence(normalized, reviewer="claude", sheet_count=1)["inspection_proven"]
+        assert mr.evaluate_sheet_evidence(normalized, sheet_count=1)["inspection_proven"]
         assert provenance["image_blobs"]
         if catalog == "trailing_valid":
             assert normalized[-1]["type"] == "result"
@@ -1896,6 +1529,12 @@ def test_omp_rpc_actual_session_readiness_precedes_prompt_and_reaps_on_failure(
         effective = provenance["omp_effective_options"]
         assert effective["command"] == provenance["omp_command"]
         assert effective["config"] == json.loads((home / "config.yml").read_text())
+        # Every attempt writes a 5-minute cache entry; none buys an hour.
+        assert effective["config"]["providers"] == {"cacheRetention": "short"}
+        # The rubric follows OMP's own preamble in one cacheable system prompt.
+        assert (work / transport.OMP_SYSTEM_PROMPT_FILE).read_bytes().decode("utf-8") == (
+            transport.omp_system_prompt("SYSTEM RUBRIC")
+        )
         assert effective["tools"] == sorted(transport.OMP_TOOLS)
         assert (home / "agent" / "blobs").is_dir()
     else:
@@ -2041,7 +1680,7 @@ def test_omp_repairs_malformed_verdict_in_session_without_tools(
         async with asyncio.timeout(10):
             await transport._omp_session(
                 executable=sys.executable, broker_env={},
-                config={"mcpServers": {}, "prompt": "inspect"}, schema=schema, model="test",
+                config={"mcpServers": {}, "prompt": "inspect", "system_prompt": "SYSTEM RUBRIC"}, schema=schema, model="test",
                 effort="medium", cwd=str(work), remaining=lambda: 10, startup=5,
                 emit=lambda event, raw: event is not None and normalized.append(event),
                 diagnostics=[], provenance=provenance,
@@ -2079,7 +1718,7 @@ def test_omp_repairs_malformed_verdict_in_session_without_tools(
     for repair, prompt in zip(repairs, sent[1:]):
         assert repair["error"] in prompt["message"] and "no tool calls" in prompt["message"]
     # Only the review turn's single view is sheet evidence; corrections add none.
-    evidence = mr.evaluate_sheet_evidence(normalized, reviewer="claude", sheet_count=1)
+    evidence = mr.evaluate_sheet_evidence(normalized, sheet_count=1)
     assert evidence["inspection_proven"] and evidence["tool_events"] == 0
     assert sum(block.get("type") == "tool_use" for event in normalized if event.get("type") == "assistant"
                for block in event["message"]["content"]) == 1
@@ -2171,7 +1810,7 @@ def test_judge_schema_enumerates_finding_ids_so_omp_repairs_an_invented_id(
         async with asyncio.timeout(10):
             await transport._omp_session(
                 executable=sys.executable, broker_env={},
-                config={"mcpServers": {}, "prompt": "inspect"}, schema=schema, model="test",
+                config={"mcpServers": {}, "prompt": "inspect", "system_prompt": "SYSTEM RUBRIC"}, schema=schema, model="test",
                 effort="medium", cwd=str(work), remaining=lambda: 10, startup=5,
                 emit=lambda event, raw: event is not None and normalized.append(event),
                 diagnostics=[], provenance=provenance,
@@ -2301,213 +1940,6 @@ def test_private_pool_rejects_public_file_and_symlink(tmp_path: Path):
         credentials._private_json(link)
 
 
-
-def test_codex_command_keeps_cwd_and_attempt_files_independent(
-    tmp_path: Path,
-) -> None:
-    # Production runs in the attempt dir; the builder still owns each path itself.
-    workdir = tmp_path / "workdir"
-    attempt_dir = tmp_path / "attempt"
-    workdir.mkdir()
-    attempt_dir.mkdir()
-    sources = (tmp_path / "drawing.pdf", tmp_path / "sheet.png")
-
-    def build(**overrides: Any) -> list[str]:
-        arguments = {
-            "workdir": workdir,
-            "attempt_dir": attempt_dir,
-            "sources": sources,
-            "schema": attempt_dir / "schema.json",
-            "output": attempt_dir / "verdict.json",
-            "model": "gpt-6-astra",
-            "effort": "low",
-        }
-        return mr.build_codex_command(**{**arguments, **overrides})
-
-    command = build()
-    assert _flag(command, "-C") == str(workdir)
-    assert [value for value in command if str(workdir) in value] == [str(workdir)]
-    assert Path(_flag(command, "--output-schema")) == attempt_dir / "schema.json"
-    assert Path(_flag(command, "-o")) == attempt_dir / "verdict.json"
-    overrides = _codex_overrides(command)
-    assert Path(overrides["model_catalog_json"]) == attempt_dir / "codex-models.json"
-    script, *server_sources = overrides["mcp_servers.sheets.args"]
-    assert Path(script).resolve() == Path(sheets.__file__).resolve()
-    assert [Path(value) for value in server_sources] == [
-        source.resolve() for source in sources
-    ]
-    # Relative paths would resolve against the cwd, not the attempt dir.
-    assert all(Path(value).is_absolute() for value in (script, *server_sources))
-    assert "-i" not in command  # sheets arrive only through the MCP server
-    assert not any(
-        key.startswith("mcp_servers.") and not key.startswith("mcp_servers.sheets.")
-        for key in overrides
-    )
-
-    # Attempt files belong to the attempt dir, never the cwd or a relative path.
-    for misplaced in (
-        {"output": workdir / "verdict.json"},
-        {"schema": workdir / "schema.json"},
-        {"output": tmp_path / "verdict.json"},
-        {"output": Path("verdict.json")},
-    ):
-        with pytest.raises(ValueError):
-            build(**misplaced)
-
-
-@pytest.mark.parametrize(("timeout_s", "startup_s"), [(None, 90.0), (300.0, 90.0), (12.5, 12.5)])
-def test_codex_command_caps_mcp_startup_by_shared_and_attempt_budgets(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-    timeout_s: float | None, startup_s: float,
-) -> None:
-    monkeypatch.setattr(mr, "MCP_STARTUP_TIMEOUT_S", 90.0)
-    command = mr.build_codex_command(
-        workdir=tmp_path, sources=[tmp_path / "sheet.png"],
-        schema=tmp_path / "schema.json", output=tmp_path / "verdict.json",
-        model="gpt-6-astra", effort="low", timeout_s=timeout_s,
-    )
-    assert _codex_overrides(command)["mcp_servers.sheets.startup_timeout_sec"] == startup_s
-
-
-def test_codex_home_is_isolated_outside_repository_and_reports() -> None:
-    home = _REAL_CODEX_HOME
-    assert home.is_absolute()
-    # Codex walks up for project AGENTS.md; a git parent would be a leak.
-    assert not home.is_relative_to(mr.CAD_ROOT.parent)
-    assert not any((parent / ".git").exists() for parent in (home, *home.parents))
-    assert not home.is_relative_to(mr.REPORT_DIR)
-
-
-def test_prepare_codex_environment_links_auth_and_pins_direct_tool_mode(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(mr, "relink_codex_auth", _REAL_RELINK_CODEX_AUTH)
-    main_home = tmp_path / "main-home"
-    main_home.mkdir()
-    auth = main_home / "auth.json"
-    auth.write_text(json.dumps({"tokens": {"access_token": _AUTH_SENTINEL}}), encoding="utf-8")
-    monkeypatch.setenv("CODEX_HOME", str(main_home))
-    home = tmp_path / "isolated-home"
-    selected = {
-        "slug": "gpt-6-astra",
-        "tool_mode": "code_mode_only",
-        "supports_search_tool": True,
-        "base_instructions": "You are Codex.",
-        "input_modalities": ["text", "image"],
-        "multi_agent_version": "v2",
-    }
-    catalog = {"models": [{"slug": "gpt-6-luna", "tool_mode": "code_mode_only"}, selected]}
-    calls: list[list[str]] = []
-
-    def fake_run(command: list[str], **kwargs: Any):
-        calls.append(command[1:])
-        assert command[1:] == ["debug", "models"]
-        # The catalog is fetched as the isolated home, already holding the link.
-        assert kwargs["env"]["CODEX_HOME"] == str(home)
-        assert (home / "auth.json").samefile(auth)
-        return mr.subprocess.CompletedProcess(command, 0, stdout=json.dumps(catalog), stderr="")
-
-    monkeypatch.setattr(mr.subprocess, "run", fake_run)
-    for attempt in ("attempt-1", "attempt-2"):
-        attempt_dir = tmp_path / attempt
-        attempt_dir.mkdir()
-        env = _REAL_PREPARE_CODEX_ENVIRONMENT(
-            codex_home=home, attempt_dir=attempt_dir, model="gpt-6-astra", codex="codex-test"
-        )
-
-        assert env["CODEX_HOME"] == str(home)
-        assert env["PATH"] == os.environ["PATH"]  # a full environment, not a fragment
-        # A hardlink, never a copy: token refreshes land in the user's own file.
-        assert (home / "auth.json").samefile(auth)
-        assert auth.stat().st_nlink == 2
-        written = json.loads((attempt_dir / "codex-models.json").read_text(encoding="utf-8"))
-        assert written == {
-            "models": [{**selected, "tool_mode": "direct", "supports_search_tool": False}]
-        }
-        assert not any(
-            _AUTH_SENTINEL in path.read_text(encoding="utf-8")
-            for path in attempt_dir.rglob("*")
-            if path.is_file()
-        )
-    assert calls == [["debug", "models"]] * 2
-
-
-@pytest.mark.parametrize("failure", ["unknown_model", "missing_auth"])
-def test_prepare_codex_environment_refuses_unverified_setups(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
-) -> None:
-    monkeypatch.setattr(mr, "relink_codex_auth", _REAL_RELINK_CODEX_AUTH)
-    main_home = tmp_path / "main-home"
-    main_home.mkdir()
-    if failure != "missing_auth":
-        (main_home / "auth.json").write_text("{}", encoding="utf-8")
-    monkeypatch.setenv("CODEX_HOME", str(main_home))
-    slug = "gpt-6-luna" if failure == "unknown_model" else "gpt-6-astra"
-
-    def fake_run(command: list[str], **_kwargs: Any):
-        stdout = json.dumps({"models": [{"slug": slug, "tool_mode": "code_mode_only"}]})
-        return mr.subprocess.CompletedProcess(command, 0, stdout=stdout, stderr="")
-
-    monkeypatch.setattr(mr.subprocess, "run", fake_run)
-    attempt_dir = tmp_path / "attempt"
-    attempt_dir.mkdir()
-    expected = FileNotFoundError if failure == "missing_auth" else RuntimeError
-    with pytest.raises(expected):
-        _REAL_PREPARE_CODEX_ENVIRONMENT(
-            codex_home=tmp_path / "isolated-home",
-            attempt_dir=attempt_dir,
-            model="gpt-6-astra",
-            codex="codex-test",
-        )
-    assert not (attempt_dir / "codex-models.json").exists()
-
-
-def _split_auth_link(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
-    """A login whose isolated link a write-then-rename save has split."""
-    main_home = tmp_path / "main-home"
-    main_home.mkdir()
-    main_auth = main_home / "auth.json"
-    main_auth.write_text('{"refresh_token": "old"}', encoding="utf-8")
-    monkeypatch.setenv("CODEX_HOME", str(main_home))
-    home = tmp_path / "isolated-home"
-    home.mkdir()
-    linked = home / "auth.json"
-    linked.hardlink_to(main_auth)
-    staged = home / "auth.json.tmp"
-    staged.write_text('{"refresh_token": "rotated"}', encoding="utf-8")
-    os.replace(staged, linked)
-    assert not linked.samefile(main_auth)
-    return main_auth, linked
-
-
-def test_relink_codex_auth_returns_a_refreshed_login_to_the_user(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    main_auth, linked = _split_auth_link(tmp_path, monkeypatch)
-    os.utime(main_auth, ns=(1, 1))  # the user's file predates the refresh
-
-    warning = _REAL_RELINK_CODEX_AUTH(linked.parent)
-
-    assert warning is not None and "copied the refreshed login back" in warning
-    assert main_auth.read_text(encoding="utf-8") == '{"refresh_token": "rotated"}'
-    assert linked.samefile(main_auth)
-    assert not list(main_auth.parent.glob("auth.json.*.tmp"))
-    assert _REAL_RELINK_CODEX_AUTH(linked.parent) is None  # whole again
-
-
-def test_relink_codex_auth_never_overwrites_a_newer_user_login(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    main_auth, linked = _split_auth_link(tmp_path, monkeypatch)
-    os.utime(linked, ns=(1, 1))  # the user logged in again after the split
-
-    warning = _REAL_RELINK_CODEX_AUTH(linked.parent)
-
-    assert warning is not None and "copied" not in warning
-    assert main_auth.read_text(encoding="utf-8") == '{"refresh_token": "old"}'
-    assert linked.samefile(main_auth)
-
-
 @pytest.fixture
 def synthetic_prompt_sources(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     guidelines = tmp_path / "guidelines.md"
@@ -2563,7 +1995,6 @@ def test_prompt_carries_the_guidelines_body_without_frontmatter(
     prompt = mr.load_prompt("part", judge=judge)
     assert prompt.startswith("Synthetic guidelines.\n")
     assert "major_version" not in prompt and "bump note" not in prompt
-
 
 
 @pytest.mark.parametrize("judge", [False, True], ids=["reviewer", "judge"])
@@ -2664,21 +2095,14 @@ def test_load_prompt_rejects_invalid_severity_template(
 
 @pytest.mark.parametrize("kind", ["part", "assembly", "traveler"])
 @pytest.mark.parametrize("inline", [False, True], ids=["whole-line", "inline"])
-def test_review_prompt_rejects_reserved_token_before_reading_sheet_text(
-    monkeypatch: pytest.MonkeyPatch, kind, inline
-) -> None:
-    def forbidden_text_layers(_package):
-        pytest.fail("an unresolved prompt reached sheet-text extraction")
-
-    monkeypatch.setattr(mr, "_text_layers", forbidden_text_layers)
+def test_system_prompt_rejects_reserved_token_in_an_override(kind, inline) -> None:
     override = (
         f"Synthetic override quoting {mr.SEVERITY_TOKEN} inline.\n"
         if inline
         else f"Synthetic override.\n{mr.SEVERITY_TOKEN}\n"
     )
-    package = mr.ReviewPackage("synthetic", kind, ())
-    with pytest.raises(ValueError):
-        mr._review_prompt(package, 1, prompt_text=override)
+    with pytest.raises(ValueError, match="unexpanded severity token"):
+        mr._system_prompt(kind, prompt_text=override)
 
 
 @pytest.mark.parametrize("kind", ["part", "assembly", "traveler"])
@@ -2688,7 +2112,7 @@ def test_review_prompt_allows_reserved_token_in_sheet_text(
     sheet_text = f'Synthetic sheet quotes "{mr.SEVERITY_TOKEN}" verbatim.'
     monkeypatch.setattr(mr, "_text_layers", lambda _package: sheet_text)
     package = mr.ReviewPackage("synthetic", kind, ())
-    prompt = mr._review_prompt(package, 1, prompt_text="Opaque synthetic override.\n")
+    prompt = mr._review_prompt(package, 1)
     assert sheet_text in prompt
 
 
@@ -2713,7 +2137,10 @@ def test_assembly_review_reads_its_assembly_md_steps(monkeypatch: pytest.MonkeyP
         assert "STEP OF" not in mr._review_prompt(package, 1)
 
 
-def test_prompts_share_the_static_load_prompt_prefix_for_every_package() -> None:
+def test_every_package_of_a_stage_shares_one_cacheable_system_prompt() -> None:
+    """The standard and rubric are the system prompt: byte-identical for every
+    package of a kind and stage, so the provider's prompt cache serves it to
+    every attempt. Only the user turn names the package."""
     packages = [
         (mr.ReviewPackage("crank_arm", "part", ()), 1),
         (mr.ReviewPackage("pivot_shaft", "part", ()), 2),
@@ -2722,28 +2149,26 @@ def test_prompts_share_the_static_load_prompt_prefix_for_every_package() -> None
     ]
     tails: dict[str, set[str]] = {}
     for package, sheet_count in packages:
-        prefix = mr.load_prompt(package.kind)
-        for reviewer in mr.REVIEWERS:
-            prompt = mr._review_prompt(package, sheet_count, reviewer=reviewer)
-            assert prompt.startswith(prefix)
-            tail = prompt[len(prefix) :]
-            assert "PACKAGE INPUT" in tail
-            assert f"Sheet count: {sheet_count}" in tail
-            assert f"view_sheet for sheets 1..{sheet_count}" in tail
-            # Codex's resource helpers are neutral; the prompt still names the tools.
-            lines = tail.splitlines()
-            assert lines.count("Use only view_sheet and crop.") == 1
-            view_line = next(i for i, line in enumerate(lines) if "view_sheet for sheets" in line)
-            assert lines[view_line + 1] == "Use only view_sheet and crop."
-            assert lines[-1] == "Return one verdict for the package as a whole."
-            assert package.name not in tail
-            tails.setdefault(package.kind, set()).add(tail)
-    # The tail varies only with sheet count, never with name or reviewer.
+        for judge in (False, True):
+            assert mr._system_prompt(package.kind, judge=judge) == mr.load_prompt(
+                package.kind, judge=judge
+            )
+        tail = mr._review_prompt(package, sheet_count)
+        assert tail.startswith("PACKAGE INPUT\n")
+        assert f"Sheet count: {sheet_count}" in tail
+        assert f"view_sheet for sheets 1..{sheet_count}" in tail
+        lines = tail.splitlines()
+        assert lines.count("Use only view_sheet and crop.") == 1
+        view_line = next(i for i, line in enumerate(lines) if "view_sheet for sheets" in line)
+        assert lines[view_line + 1] == "Use only view_sheet and crop."
+        assert lines[-1] == "Return one verdict for the package as a whole."
+        assert package.name not in tail
+        tails.setdefault(package.kind, set()).add(tail)
+    # The user turn varies only with sheet count, never with the package name.
     assert len(tails["part"]) == 2 and len(tails["assembly"]) == 2
 
     override = "custom rubric\n"
-    package = mr.ReviewPackage("crank_arm", "part", ())
-    assert mr._review_prompt(package, 2, prompt_text=override).startswith(override)
+    assert mr._system_prompt("part", prompt_text=override) == override
 
 
 def test_text_layer_groups_by_view_and_drops_border_furniture(
@@ -2913,8 +2338,10 @@ def test_traveler_prompts_carry_the_standing_page(
     traveler = mr.ReviewPackage(
         "probe_part", "traveler", (_traveler_pdf(tmp_path / "t.pdf"),),
     )
-    for prefix in (mr.load_prompt("traveler"), mr.load_prompt("traveler", judge=True)):
-        prompt = mr._review_prompt(traveler, 1, prompt_text=prefix)
+    # The reviewer and the judge read the same package input.
+    for prompt in (mr._review_prompt(traveler, 1), mr._review_prompt(
+        traveler, 1, response_instruction="",
+    )):
         section = prompt.split(_STANDING_HEADING, 1)[1]
         assert section.splitlines()[1:4] == [
             "Shop standing instructions",
@@ -2998,8 +2425,8 @@ def test_standing_page_reaches_reviewer_and_judge_and_keys_the_review(
         prompts.clear()
         aggregate = mr.aggregate_package(
             mr.ReviewPackage("probe", "traveler", (source,)),
-            reviewer="codex", judge_reviewer="codex", runs=1, retries=0,
-            report_dir=tmp_path / directory, codex="codex-test",
+            reviewer="claude", judge_reviewer="claude", runs=1, retries=0,
+            report_dir=tmp_path / directory,
         )
         assert aggregate["error"] is None
         assert [judge for judge, _ in prompts] == [False, True]
@@ -3124,7 +2551,6 @@ def test_assembly_declarations_load_from_the_assemblys_contract(tmp_path: Path) 
     _write_exceptions_config(tmp_path, "xx_bank", [dict(entry, id="RV-09")])
     assert [e.id for e in load(tmp_path, "xx_bank", "part")] == ["RV-09"]
     assert load(tmp_path, "xx_bank_assembly", "part") == ()
-
 
 
 def test_traveler_declarations_load_from_process_directory(
@@ -3253,7 +2679,7 @@ def test_review_prompt_states_the_necessity_register(
     assert "- N-01 [trace: play, out-of-roundness" in prompt
     assert "ridge height: sets the lever arm ratio\n" in prompt
     # The judge reads the same package input.
-    assert "- N-01 [trace" in mr._review_prompt(package, 1, prompt_text="JUDGE")
+    assert "- N-01 [trace" in mr._review_prompt(package, 1, response_instruction="")
     traveler = mr.ReviewPackage("crank_arm", "traveler", (source,))
     assert "NECESSITY REGISTER" not in mr._review_prompt(traveler, 1)
 
@@ -3273,7 +2699,7 @@ def test_evidence_accepts_in_range_views_and_crops(reviewer: str) -> None:
     if reviewer == "claude":
         events.append(_claude_tool_use("StructuredOutput", {}, "structured"))
 
-    evidence = mr.evaluate_sheet_evidence(events, reviewer=reviewer, sheet_count=3)
+    evidence = mr.evaluate_sheet_evidence(events, sheet_count=3)
 
     assert evidence == {
         "tool_events": 0,
@@ -3284,7 +2710,6 @@ def test_evidence_accepts_in_range_views_and_crops(reviewer: str) -> None:
             {"sheet": 2, "rect": [10, 20, 300, 400]},
             {"sheet": 3, "rect": [0, 0, 5, 5]},
         ],
-        "neutral_calls": [],
         "inspection_proven": True,
     }
 
@@ -3320,7 +2745,7 @@ def test_recorded_omp_intent_keeps_sheet_arguments_exact(
         events[0]["message"]["content"][0] = node
     original = json.dumps(events, sort_keys=True)
 
-    evidence = mr.evaluate_sheet_evidence(events, reviewer=reviewer, sheet_count=1)
+    evidence = mr.evaluate_sheet_evidence(events, sheet_count=1)
 
     assert evidence["inspection_proven"] is accepted
     assert evidence["sheets_viewed"] == ([1] if accepted else [])
@@ -3335,38 +2760,6 @@ _REJECTED_CALLS: dict[str, dict[str, list[dict[str, Any]]]] = {
         "unknown_sheets_tool": _claude_call("mcp__sheets__list_files", {}, "bad"),
         "unknown_server": _claude_call("mcp__files__view_sheet", {"sheet": 1}, "bad"),
     },
-    "codex": {
-        "read": [
-            {
-                "type": "item.completed",
-                "item": {"id": "bad", "type": "tool_use", "name": "Read"},
-            }
-        ],
-        "shell": [
-            {
-                "type": "item.started",
-                "item": {"id": "bad", "type": "command_execution", "command": "type sheet.png"},
-            },
-            {
-                "type": "item.completed",
-                "item": {"id": "bad", "type": "command_execution", "command": "type sheet.png"},
-            },
-        ],
-        # Code-mode cells reach every tool in ALL_TOOLS without their own item.
-        "code_mode_exec": [
-            {
-                "type": "item.completed",
-                "item": {
-                    "id": "call_exec",
-                    "type": "custom_tool_call",
-                    "name": "exec",
-                    "input": "const r = await tools.mcp__sheets__view_sheet({sheet:1});",
-                },
-            }
-        ],
-        "unknown_sheets_tool": _codex_call("list_files", {}, "bad"),
-        "unknown_server": _codex_call("view_sheet", {"sheet": 1}, "bad", server="files"),
-    },
 }
 
 
@@ -3379,7 +2772,7 @@ def test_evidence_rejects_every_tool_outside_the_sheet_server(
 ) -> None:
     events = [*_views(reviewer, (1, 2, 3)), *_REJECTED_CALLS[reviewer][case]]
 
-    evidence = mr.evaluate_sheet_evidence(events, reviewer=reviewer, sheet_count=3)
+    evidence = mr.evaluate_sheet_evidence(events, sheet_count=3)
 
     assert evidence["tool_events"] == 1
     assert evidence["sheets_viewed"] == [1, 2, 3]
@@ -3424,7 +2817,7 @@ def test_malformed_view_is_authorized_but_never_proves_a_sheet(
         *_call_events(reviewer, "view_sheet", _MALFORMED_VIEWS[case], "malformed"),
     ]
 
-    evidence = mr.evaluate_sheet_evidence(events, reviewer=reviewer, sheet_count=3)
+    evidence = mr.evaluate_sheet_evidence(events, sheet_count=3)
 
     assert evidence["tool_events"] == 0
     assert evidence["sheets_viewed"] == [1, 3]
@@ -3439,7 +2832,7 @@ def test_every_named_crop_call_counts_once_with_its_raw_arguments(
     for case in sorted(_MALFORMED_CROPS):
         events += _call_events(reviewer, "crop", _MALFORMED_CROPS[case][0], case, ok=False)
 
-    evidence = mr.evaluate_sheet_evidence(events, reviewer=reviewer, sheet_count=3)
+    evidence = mr.evaluate_sheet_evidence(events, sheet_count=3)
 
     assert evidence["tool_events"] == 0
     assert evidence["inspection_proven"]
@@ -3448,47 +2841,12 @@ def test_every_named_crop_call_counts_once_with_its_raw_arguments(
     assert evidence["crops"] == [_MALFORMED_CROPS[case][1] for case in sorted(_MALFORMED_CROPS)]
 
 
-@pytest.mark.parametrize(
-    ("kind", "unauthorized"),
-    [
-        ("todo_list", 1),
-        ("unrecognized_builtin", 1),
-        ("agent_message", 0),
-        ("reasoning", 0),
-        ("error", 0),
-    ],
-)
-def test_codex_item_gate_rejects_unmarked_tools(kind: str, unauthorized: int) -> None:
-    item = {"id": "builtin", "type": kind, "items": []}
-    evidence = mr.evaluate_sheet_evidence(
-        [
-            *_views("codex", (1,)),
-            {"type": "item.started", "item": item},
-            {"type": "item.completed", "item": item},
-        ],
-        reviewer="codex",
-        sheet_count=1,
-    )
-    assert evidence["tool_events"] == unauthorized
-    assert evidence["inspection_proven"]
-
-
-def test_codex_started_and_completed_call_counts_once() -> None:
-    crop = _codex_call("crop", {"sheet": 1, "x1": 0, "y1": 0, "x2": 9, "y2": 9}, "c")
-    shell = _REJECTED_CALLS["codex"]["shell"]
-    evidence = mr.evaluate_sheet_evidence(
-        [*_views("codex", (1,)), *crop, *shell], reviewer="codex", sheet_count=1
-    )
-    assert evidence["crop_calls"] == 1
-    assert evidence["tool_events"] == 1
-
-
 @pytest.mark.parametrize("reviewer", mr.REVIEWERS)
 def test_inspection_requires_a_successful_image_view_of_every_sheet(
     reviewer: str,
 ) -> None:
     def evaluate(events: list[dict[str, Any]]) -> dict[str, Any]:
-        return mr.evaluate_sheet_evidence(events, reviewer=reviewer, sheet_count=3)
+        return mr.evaluate_sheet_evidence(events, sheet_count=3)
 
     assert evaluate(_views(reviewer, (3, 1, 2)))["inspection_proven"]
 
@@ -3506,473 +2864,14 @@ def test_inspection_requires_a_successful_image_view_of_every_sheet(
     assert failed["sheets_viewed"] == [1, 3]
     assert not failed["inspection_proven"]
 
-    unanswered = (
-        [_claude_tool_use("mcp__sheets__view_sheet", {"sheet": 2}, "pending")]
-        if reviewer == "claude"
-        else _codex_call("view_sheet", {"sheet": 2}, "pending", status="in_progress")
-    )
+    unanswered = [_claude_tool_use("mcp__sheets__view_sheet", {"sheet": 2}, "pending")]
     started_only = evaluate([*_views(reviewer, (1, 3)), *unanswered])
     assert started_only["sheets_viewed"] == [1, 3]
     assert started_only["tool_events"] == 0
     assert not started_only["inspection_proven"]
 
 
-def test_codex_blindness_fails_closed_on_every_tool_or_command() -> None:
-    passive = {"type": "agent_message", "text": "review complete"}
-    tool = {"type": "item.completed", "item": {"type": "tool_use", "name": "Read"}}
-    command = {
-        "type": "item.completed",
-        "item": {"type": "command_execution", "command": "type sheet.png"},
-    }
-    assert mr.count_codex_tool_events([passive]) == 0
-    assert mr.count_codex_tool_events([tool]) == 1
-    assert mr.count_codex_tool_events([command]) == 1
-    # The text-only grader has no sheets, so even the sheet server is a tool,
-    # including calls whose arguments the server would refuse.
-    assert mr.count_codex_tool_events(_views("codex", (1,))) == 1
-    assert mr.count_codex_tool_events(_codex_call("view_sheet", {"sheet": 0}, "v")) == 1
-
-
-_ROLLOUT_PROMPT = "# Drawing guidelines\n\nRule 1.\n\nPACKAGE INPUT\nSheet count: 2\n"
-_ROLLOUT_THREAD = "01a13128-90e1-72d3-97c1-51bb37cf5996"
-
-
-def _rollout_evidence(rows: list[dict[str, Any]], prompt: str = _ROLLOUT_PROMPT) -> dict[str, Any]:
-    return mr.codex_rollout_evidence(rows, prompt)
-
-
-def _rollout(**kwargs: Any) -> list[dict[str, Any]]:
-    return _codex_rollout(
-        _ROLLOUT_PROMPT, thread_id=_ROLLOUT_THREAD, cwd=r"C:\attempt", **kwargs
-    )
-
-
-@pytest.mark.parametrize("newline", ["\r\n", "\n"])
-def test_rollout_evidence_normalizes_direct_sheet_calls(newline: str) -> None:
-    crop = {"sheet": 2, "x1": 990, "y1": 970, "x2": 1920, "y2": 1225}
-    result = _rollout_evidence(_rollout(views=(1, 2), crops=[crop], newline=newline))
-
-    assert result["context_errors"] == []
-    assert result["first_turn_usage"]["input_tokens"] == _FIRST_REQUEST_USAGE["input_tokens"]
-    assert result["first_turn_usage"]["cached_input_tokens"] == (
-        _FIRST_REQUEST_USAGE["cached_input_tokens"]
-    )
-    items = [event["item"] for event in result["events"]]
-    assert {item["type"] for item in items} == {"mcp_tool_call"}
-    assert {item["id"] for item in items} == {"call_view_1", "call_view_2", "call_crop_1"}
-    assert mr.evaluate_sheet_evidence(result["events"], reviewer="codex", sheet_count=2) == {
-        "tool_events": 0,
-        "sheets_viewed": [1, 2],
-        "crop_calls": 1,
-        "crops": [{"sheet": 2, "rect": [990, 970, 1920, 1225]}],
-        "neutral_calls": [],
-        "inspection_proven": True,
-    }
-
-
-def test_rollout_evidence_keeps_failed_and_malformed_sheet_calls_non_proving() -> None:
-    rows = _rollout(views=(1,))
-    final = len(rows) - 2
-    rows[final:final] = [
-        *_rollout_call(_ROLLOUT_THREAD, "view_sheet", {"sheet": 2}, "call_failed", ok=False),
-        *_rollout_call(_ROLLOUT_THREAD, "view_sheet", {"sheet": 2.0}, "call_float"),
-    ]
-    result = _rollout_evidence(rows)
-
-    assert result["context_errors"] == []
-    evidence = mr.evaluate_sheet_evidence(result["events"], reviewer="codex", sheet_count=2)
-    assert evidence["tool_events"] == 0
-    assert evidence["sheets_viewed"] == [1]
-    assert not evidence["inspection_proven"]
-
-
-@pytest.mark.parametrize(
-    "cell",
-    [
-        # Rollout 01a13102 line 11: tool discovery, no MCP item at all.
-        'text(ALL_TOOLS.filter(x => /view_sheet|crop/i.test(x.name+" "+x.description)));\n',
-        # Line 15: a sheet view routed through the code-mode sandbox.
-        "const r = await tools.mcp__sheets__view_sheet({sheet:1}); image(r.content[0]);\n",
-    ],
-)
-def test_rollout_evidence_exposes_code_mode_exec_cells(cell: str) -> None:
-    result = _rollout_evidence(_rollout(views=(1, 2), after=_rollout_exec_cell("call_exec", cell)))
-
-    exec_items = [
-        event["item"] for event in result["events"]
-        if event["item"]["type"] == "custom_tool_call"
-    ]
-    assert exec_items and all(item["name"] == "exec" for item in exec_items)
-    evidence = mr.evaluate_sheet_evidence(result["events"], reviewer="codex", sheet_count=2)
-    assert evidence["tool_events"] == 1
-    # The same cell was invisible to the --json gate the harness used to trust.
-    stdout_events = _codex_events(2, _ROLLOUT_THREAD)
-    assert mr.evaluate_sheet_evidence(stdout_events, reviewer="codex", sheet_count=2)[
-        "tool_events"
-    ] == 0
-
-
-def _rollout_foreign_call(
-    thread_id: str,
-    name: str,
-    call_id: str,
-    output: str,
-    *,
-    completion: bool,
-    arguments: dict[str, Any] | None = None,
-    native: dict[str, Any] | None = None,
-) -> list[dict[str, Any]]:
-    """Codex builtins (smoke codex-b rollout 01a1313b, ordinals 36-43): no namespace.
-
-    ``list_mcp_resources`` was recorded again in final-smoke rollout 01a13147
-    (ordinals 21/22/24): declaration ``{}``, native item under server "codex"
-    with the same text, then the identical model-visible output string.
-    """
-    arguments = {} if arguments is None else arguments
-    rows = [
-        _rollout_row(
-            "response_item",
-            {
-                "type": "function_call",
-                "id": f"fc_{call_id}",
-                "name": name,
-                "arguments": json.dumps(arguments, separators=(",", ":")),
-                "call_id": call_id,
-            },
-        )
-    ]
-    if completion:
-        # The CLI's own MCP surface reports the builtin under server "codex".
-        rows.append(
-            _rollout_row(
-                "event_msg",
-                {
-                    "type": "item_completed",
-                    "thread_id": thread_id,
-                    "turn_id": "turn_1",
-                    "item": {
-                        "type": "McpToolCall",
-                        "id": call_id,
-                        "server": "codex",
-                        "tool": name,
-                        "arguments": arguments,
-                        "status": "completed",
-                        "result": {"content": [{"type": "text", "text": output}], "isError": False},
-                        **(native or {}),
-                    },
-                },
-            )
-        )
-    rows.append(
-        _rollout_row(
-            "response_item",
-            {"type": "function_call_output", "id": f"fco_{call_id}", "call_id": call_id, "output": output},
-        )
-    )
-    return rows
-
-
-# Codex resource helpers (core/src/tools/handlers/mcp_resource): the native item
-# names args.server, else "codex"; list payloads echo a named server and omit
-# an absent nextCursor; a resources/read failure leaves result None and the
-# message as both the native error and the model-visible output; a read
-# without "server" fails argument parsing before any native item is emitted.
-_MISSING_RESOURCE = "resources/read failed: Mcp error: 0: Unknown resource: sheets://1"
-_RESOURCE_PARSE_ERROR = "failed to parse function arguments: missing field `server`"
-_FAILED_READ = {"status": "failed", "result": None, "error": {"message": _MISSING_RESOURCE}}
-_SHEETS_NATIVE = {"server": "sheets"}
-
-
-def _resource_case(
-    name: str,
-    arguments: dict[str, Any],
-    output: str,
-    *,
-    completion: bool = True,
-    native: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    return {
-        "name": name, "arguments": arguments, "output": output,
-        "completion": completion, "native": native,
-    }
-
-
-def _resource_rows(
-    case: dict[str, Any], call_id: str = "call_resource", *, thread_id: str = _ROLLOUT_THREAD
-) -> list[dict[str, Any]]:
-    return _rollout_foreign_call(
-        thread_id, case["name"], call_id, case["output"],
-        completion=case["completion"], arguments=case["arguments"], native=case["native"],
-    )
-
-
-# Empty catalogue answers from a sole ``sheets`` server: discovery, not inspection.
-_NEUTRAL_RESOURCE_CASES: dict[str, dict[str, Any]] = {
-    "list": _resource_case("list_mcp_resources", {}, '{"resources":[]}'),
-    "list_sheets": _resource_case(
-        "list_mcp_resources", {"server": "sheets"}, '{"server":"sheets","resources":[]}',
-        native=_SHEETS_NATIVE,
-    ),
-    "list_templates": _resource_case("list_mcp_resource_templates", {}, '{"resourceTemplates":[]}'),
-    "list_templates_sheets": _resource_case(
-        "list_mcp_resource_templates", {"server": "sheets"},
-        '{"server":"sheets","resourceTemplates":[]}', native=_SHEETS_NATIVE,
-    ),
-    "read_sheets": _resource_case(
-        "read_mcp_resource", {"server": "sheets", "uri": "sheets://1"}, _MISSING_RESOURCE,
-        native={**_FAILED_READ, **_SHEETS_NATIVE},
-    ),
-    "read_unspecified": _resource_case(
-        "read_mcp_resource", {"uri": "sheets://1"}, _RESOURCE_PARSE_ERROR, completion=False
-    ),
-}
-
-
-def _neutral_rollout(
-    rows: list[dict[str, Any]], *, sheet_count: int = 2
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    result = mr.codex_rollout_evidence(rows, _ROLLOUT_PROMPT, neutral_resources=True)
-    evidence = mr.evaluate_sheet_evidence(
-        result["events"], reviewer="codex", sheet_count=sheet_count, neutral_resources=True
-    )
-    return result, evidence
-
-
-@pytest.mark.parametrize(
-    ("name", "output", "completion"),
-    [
-        ("list_mcp_resources", '{"resources":[]}', True),
-        ("list_mcp_resource_templates", '{"resourceTemplates":[]}', True),
-        ("get_goal", '{"goal":null,"remainingTokens":null,"completionBudgetReport":null}', False),
-    ],
-)
-def test_rollout_evidence_forbids_foreign_builtin_calls_even_with_empty_results(
-    name: str, output: str, completion: bool
-) -> None:
-    # Default strictness: without the harness's sole-sheets permission nothing is neutral.
-    foreign = _rollout_foreign_call(_ROLLOUT_THREAD, name, "call_foreign", output, completion=completion)
-    result = _rollout_evidence(_rollout(views=(1, 2), after=foreign))
-
-    evidence = mr.evaluate_sheet_evidence(result["events"], reviewer="codex", sheet_count=2)
-    assert evidence["tool_events"] >= 1  # no empty-result whitelist
-    assert evidence["sheets_viewed"] == [1, 2]
-    assert evidence["neutral_calls"] == []
-    # A builtin is not a sheet call, so lacking server/tool fields is no disagreement.
-    assert not any("disagree" in error for error in result["context_errors"])
-
-
-@pytest.mark.parametrize("case", sorted(_NEUTRAL_RESOURCE_CASES))
-def test_neutral_resource_call_is_recorded_once_but_never_proves_a_view(case: str) -> None:
-    spec = _NEUTRAL_RESOURCE_CASES[case]
-    rows = _rollout(views=(1,), after=_resource_rows(spec))
-
-    strict = _rollout_evidence(rows)
-    strict_evidence = mr.evaluate_sheet_evidence(strict["events"], reviewer="codex", sheet_count=2)
-    assert strict_evidence["tool_events"] >= 1  # default stays fail-closed
-
-    result, evidence = _neutral_rollout(rows)
-    assert result["context_errors"] == []
-    # Declaration and native completion share one call id: one normalized call.
-    resource_items = [
-        event["item"] for event in result["events"] if event["item"].get("id") == "call_resource"
-    ]
-    assert len(resource_items) == 1
-    assert evidence["neutral_calls"] == [{"tool": spec["name"], "arguments": spec["arguments"]}]
-    assert evidence["tool_events"] == 0
-    assert evidence["sheets_viewed"] == [1]  # sheets://1 or not, only view_sheet proves
-    assert not evidence["inspection_proven"]
-    assert evidence["crop_calls"] == 0 and evidence["crops"] == []
-    # Opt-in is per caller: the evaluator default and the text-only grader stay strict.
-    assert mr.evaluate_sheet_evidence(result["events"], reviewer="codex", sheet_count=2)[
-        "tool_events"
-    ] >= 1
-    assert mr.count_codex_tool_events(result["events"]) >= 1
-
-
-def test_every_neutral_resource_call_counts_once_beside_complete_inspection() -> None:
-    after = [
-        row
-        for index, case in enumerate(sorted(_NEUTRAL_RESOURCE_CASES))
-        for row in _resource_rows(_NEUTRAL_RESOURCE_CASES[case], f"call_resource_{index}")
-    ]
-    result, evidence = _neutral_rollout(_rollout(views=(1, 2), after=after))
-
-    assert result["context_errors"] == []
-    assert evidence["tool_events"] == 0
-    assert evidence["sheets_viewed"] == [1, 2] and evidence["inspection_proven"]
-    assert evidence["neutral_calls"] == [
-        {"tool": spec["name"], "arguments": spec["arguments"]}
-        for spec in (_NEUTRAL_RESOURCE_CASES[case] for case in sorted(_NEUTRAL_RESOURCE_CASES))
-    ]
-
-
-_NONEMPTY_RESOURCE_CASES: dict[str, dict[str, Any]] = {
-    "list_entries": _resource_case(
-        "list_mcp_resources", {},
-        '{"resources":[{"server":"sheets","uri":"sheets://1","name":"sheet-1"}]}',
-    ),
-    "list_next_cursor": _resource_case(
-        "list_mcp_resources", {}, '{"resources":[],"nextCursor":"2"}'
-    ),
-    "list_template_entries": _resource_case(
-        "list_mcp_resource_templates", {},
-        '{"resourceTemplates":[{"server":"sheets","uriTemplate":"sheets://{sheet}","name":"sheet"}]}',
-    ),
-    "read_content": _resource_case(
-        "read_mcp_resource", {"server": "sheets", "uri": "sheets://1"},
-        '{"server":"sheets","uri":"sheets://1","contents":'
-        '[{"uri":"sheets://1","mimeType":"text/plain","text":"Rule 1: ship it."}]}',
-        native=_SHEETS_NATIVE,
-    ),
-}
-_FOREIGN_RESOURCE_CASES: dict[str, list[dict[str, Any]]] = {
-    "read_other_server": _resource_rows(
-        _resource_case(
-            "read_mcp_resource", {"server": "files", "uri": "file:///C:/drawing.pdf"},
-            "resources/read failed: unknown MCP server 'files'",
-            native={**_FAILED_READ, "server": "files"},
-        )
-    ),
-    "get_goal": _rollout_foreign_call(
-        _ROLLOUT_THREAD, "get_goal", "call_resource",
-        '{"goal":null,"remainingTokens":null,"completionBudgetReport":null}', completion=False,
-    ),
-    "exec": _rollout_exec_cell("call_resource", "text(await tools.list_mcp_resources({}));\n"),
-}
-_MISMATCHED_RESOURCE_CASES: dict[str, list[dict[str, Any]]] = {
-    # The model declared a neutral helper; the CLI executed something else.
-    "native_tool": _resource_rows(
-        _resource_case(
-            "list_mcp_resources", {}, '{"resources":[]}', native={"tool": "get_goal"}
-        )
-    ),
-    "native_server": _resource_rows(
-        _resource_case(
-            "list_mcp_resources", {}, '{"resources":[]}', native={"server": "files"}
-        )
-    ),
-    # A native "sheets" item is the CLI's own record only of a sheets-targeted call.
-    "native_sheets_untargeted": _resource_rows(
-        _resource_case(
-            "list_mcp_resources", {}, '{"resources":[]}', native=_SHEETS_NATIVE
-        )
-    ),
-}
-
-
-@pytest.mark.parametrize("case", sorted(_NONEMPTY_RESOURCE_CASES))
-def test_neutral_mode_rejects_resource_output_beyond_the_empty_manifest(case: str) -> None:
-    rows = _rollout(views=(1, 2), after=_resource_rows(_NONEMPTY_RESOURCE_CASES[case]))
-    result, evidence = _neutral_rollout(rows)
-
-    assert any("resource" in error for error in result["context_errors"])
-    assert evidence["sheets_viewed"] == [1, 2]
-
-
-@pytest.mark.parametrize("case", sorted(_FOREIGN_RESOURCE_CASES))
-def test_neutral_mode_still_forbids_foreign_tools_and_read_targets(case: str) -> None:
-    result, evidence = _neutral_rollout(_rollout(views=(1, 2), after=_FOREIGN_RESOURCE_CASES[case]))
-
-    assert evidence["tool_events"] >= 1
-    assert evidence["neutral_calls"] == []
-    assert evidence["sheets_viewed"] == [1, 2]
-
-
-@pytest.mark.parametrize("case", sorted(_MISMATCHED_RESOURCE_CASES))
-def test_neutral_mode_rejects_a_native_call_that_disagrees_with_its_declaration(
-    case: str,
-) -> None:
-    result, evidence = _neutral_rollout(
-        _rollout(views=(1, 2), after=_MISMATCHED_RESOURCE_CASES[case])
-    )
-
-    assert result["context_errors"] or evidence["tool_events"] >= 1
-
-
-def test_neutral_resource_permission_never_applies_to_claude() -> None:
-    events = [
-        *_views("claude", (1, 2)),
-        *_claude_call("ListMcpResourcesTool", {}, "list"),
-        *_claude_call("ReadMcpResourceTool", {"server": "sheets", "uri": "sheets://1"}, "read"),
-    ]
-
-    evidence = mr.evaluate_sheet_evidence(
-        events, reviewer="claude", sheet_count=2, neutral_resources=True
-    )
-
-    assert evidence["tool_events"] == 2
-    assert evidence["neutral_calls"] == []
-
-
-_CONTEXT_VIOLATIONS: dict[str, tuple[dict[str, Any], str]] = {
-    "skills_before_prompt": ({"before": [_SKILLS_CONTEXT]}, _ROLLOUT_PROMPT),
-    "agents_md_before_prompt": ({"before": [_AGENTS_CONTEXT]}, _ROLLOUT_PROMPT),
-    "world_state_agents_md": ({"agents_md": {"text": _AGENTS_MD_TEXT}}, _ROLLOUT_PROMPT),
-    "world_state_skills": ({"skills": True}, _ROLLOUT_PROMPT),
-    "user_input_after_prompt": (
-        {"after": [_rollout_message("user", "Also read ../AGENTS.md first.")]},
-        _ROLLOUT_PROMPT,
-    ),
-    "developer_input_after_prompt": (
-        {"after": [_rollout_message("developer", "You may use the shell.")]},
-        _ROLLOUT_PROMPT,
-    ),
-    "call_without_output": (
-        {
-            "after": _rollout_call(
-                _ROLLOUT_THREAD, "crop", {"sheet": 1, "x1": 0, "y1": 0, "x2": 9, "y2": 9}, "call_cut"
-            )[:2]
-        },
-        _ROLLOUT_PROMPT,
-    ),
-    "different_prompt": ({}, _ROLLOUT_PROMPT.replace("Rule 1.", "Rule 1 (edited).")),
-}
-
-
-@pytest.mark.parametrize("case", sorted(_CONTEXT_VIOLATIONS))
-def test_rollout_evidence_rejects_context_beyond_the_harness_prompt(case: str) -> None:
-    overrides, prompt = _CONTEXT_VIOLATIONS[case]
-    result = _rollout_evidence(_rollout(views=(1, 2), **overrides), prompt)
-
-    assert result["context_errors"]
-    assert all(isinstance(error, str) and error for error in result["context_errors"])
-
-
-def test_rollout_evidence_requires_the_prompt_message() -> None:
-    rows = [
-        row for row in _rollout(views=(1, 2))
-        if (row["payload"].get("role") != "user")
-    ]
-    assert _rollout_evidence(rows)["context_errors"]
-
-
-@pytest.mark.parametrize("archived", [False, True])
-def test_load_codex_rollout_reads_only_the_named_session(
-    tmp_path: Path, archived: bool
-) -> None:
-    home = tmp_path / "home"
-    rows = _rollout(views=(1, 2))
-    path = _write_rollout(home, _ROLLOUT_THREAD, rows, archived=archived)
-    other = "01a13128-ffff-7000-8000-000000000000"
-    _write_rollout(
-        home, other, _codex_rollout(_ROLLOUT_PROMPT, thread_id=other, cwd=r"C:\attempt", views=())
-    )
-
-    loaded_path, loaded_rows = mr.load_codex_rollout(_ROLLOUT_THREAD, codex_home=home)
-
-    assert Path(loaded_path) == path
-    assert loaded_rows == rows
-    with pytest.raises(FileNotFoundError):
-        mr.load_codex_rollout("01a13128-0000-7000-8000-000000000000", codex_home=home)
-    # Two candidates cannot be told apart; neither is authoritative.
-    _write_rollout(home, other, _rollout(views=()), archived=True)
-    with pytest.raises(ValueError):
-        mr.load_codex_rollout(other, codex_home=home)
-    with pytest.raises(ValueError):
-        mr.load_codex_rollout("*", codex_home=home)  # never a glob
-
-
-def test_usage_parsing_for_both_reviewers() -> None:
+def test_usage_parsing() -> None:
     claude_events = [
         {
             "type": "assistant",
@@ -4012,7 +2911,7 @@ def test_usage_parsing_for_both_reviewers() -> None:
             },
         },
     ]
-    usage = mr._usage(claude_events, "claude")
+    usage = mr._usage(claude_events)
     assert {key: usage[key] for key in (
         "input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens",
         "output_tokens", "num_turns",
@@ -4028,30 +2927,6 @@ def test_usage_parsing_for_both_reviewers() -> None:
         "cache_read_input_tokens": 0,
         "cache_creation_input_tokens": 6274,
     }
-
-    codex_events = [
-        {"type": "thread.started", "thread_id": "01a130f2-307e-7c22-b936-5b65caa165d4"},
-        {"type": "turn.completed", "usage": {
-            "input_tokens": 41015, "cached_input_tokens": 25856,
-            "cache_write_input_tokens": 0, "output_tokens": 112,
-            "reasoning_output_tokens": 0,
-        }},
-        {"type": "turn.completed", "usage": {
-            "input_tokens": 1000, "cached_input_tokens": 900, "output_tokens": 50,
-        }},
-    ]
-    # Codex's --json stream has no per-request split; the rollout supplies it.
-    first_request = {
-        "input_tokens": 22232, "cached_input_tokens": 0,
-        "cache_write_input_tokens": 0, "output_tokens": 66,
-        "reasoning_output_tokens": 0, "total_tokens": 22298,
-    }
-    usage = mr._usage(codex_events, "codex", first_turn_usage=first_request)
-    assert {key: usage[key] for key in (
-        "input_tokens", "cached_input_tokens", "output_tokens"
-    )} == {"input_tokens": 42015, "cached_input_tokens": 26756, "output_tokens": 162}
-    assert usage["first_turn"]["input_tokens"] == 22232
-    assert usage["first_turn"]["cached_input_tokens"] == 0
 
 
 def _claude_turn(cache_read: int, cache_creation: int) -> dict[str, Any]:
@@ -4089,7 +2964,7 @@ def test_usage_bills_every_attempt_but_first_turn_is_the_verdict_attempt() -> No
     succeeded = [_claude_turn(19000, 1000), _claude_result(7, 0.02)]
     events = [*mr._tag_events(1, failed), *mr._tag_events(2, succeeded)]
 
-    usage = mr._usage(events, "claude", success_events=mr._tag_events(2, succeeded))
+    usage = mr._usage(events, success_events=mr._tag_events(2, succeeded))
 
     assert usage["input_tokens"] == 12
     assert usage["num_turns"] == 2
@@ -4123,10 +2998,9 @@ def _review(reviewer: str, extra: dict[str, Any]) -> mr.Review:
 
 
 @pytest.mark.parametrize(
-    ("reviewer", "crop_calls", "usage", "share"),
+    ("crop_calls", "usage", "share"),
     [
         (
-            "claude",
             3,
             {
                 "input_tokens": 4,
@@ -4140,22 +3014,19 @@ def _review(reviewer: str, extra: dict[str, Any]) -> mr.Review:
             "39.1%",  # 6274 / (4 + 6274 + 9765)
         ),
         (
-            "codex",
-            2,
-            {"input_tokens": 41015, "cached_input_tokens": 25856, "output_tokens": 112},
-            "63.0%",  # 25856 / 41015
-        ),
-        (
-            "codex",
             0,
-            {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0},
+            {
+                "input_tokens": 0, "cache_creation_input_tokens": 0,
+                "cache_read_input_tokens": 0, "output_tokens": 0,
+            },
             "0.0%",
         ),
     ],
 )
 def test_markdown_reports_crop_count_and_cache_read_share(
-    reviewer: str, crop_calls: int, usage: dict[str, Any], share: str
+    crop_calls: int, usage: dict[str, Any], share: str
 ) -> None:
+    reviewer = "claude"
     markdown = mr.render_markdown(
         _review(reviewer, {"crop_calls": crop_calls, "usage": usage})
     )
@@ -4165,12 +3036,8 @@ def test_markdown_reports_crop_count_and_cache_read_share(
 # --- review runs -------------------------------------------------------------
 
 
-@pytest.mark.parametrize("reviewer", mr.REVIEWERS)
 def test_attempt_dir_is_the_cwd_then_retained_without_sheet_images(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    isolated_codex: SimpleNamespace,
-    reviewer: str,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     sources = (
         _pdf_source(tmp_path / "drawing.pdf", [(144, 72), (72, 144)]),
@@ -4185,26 +3052,15 @@ def test_attempt_dir_is_the_cwd_then_retained_without_sheet_images(
         # Every input the CLI may see sits in its own fresh attempt dir.
         seen["files"] = sorted(path.name for path in cwd.rglob("*"))
         seen["command"] = command
-        if reviewer == "claude":
-            config_path = cwd / _flag(command, "--mcp-config")
-            seen["config"] = json.loads(config_path.read_text(encoding="utf-8"))
-            return mr.subprocess.CompletedProcess(
-                command, 0, stdout=_claude_stdout(3, _clean_verdict()), stderr=""
-            )
-        assert Path(_flag(command, "-C")) == cwd
-        assert Path(_flag(command, "-o")).parent == cwd
-        seen["overrides"] = _codex_overrides(command)
-        reply = _codex_reply(command, kwargs, sheet_count=3)
-        seen["rollout"] = next(
-            (isolated_codex.home / "sessions").rglob("rollout-*.jsonl")
-        ).read_text(encoding="utf-8")
-        return reply
+        config_path = cwd / _flag(command, "--mcp-config")
+        seen["config"] = json.loads(config_path.read_text(encoding="utf-8"))
+        return mr.subprocess.CompletedProcess(
+            command, 0, stdout=_claude_stdout(3, _clean_verdict()), stderr=""
+        )
 
     monkeypatch.setattr(mr, "_run_reviewer", fake_run)
     package = mr.ReviewPackage("package", "assembly", sources)
-    review = mr.review_package(
-        package, reviewer=reviewer, report_dir=report_dir, retries=0, codex="codex-test",
-    )
+    review = mr.review_package(package, reviewer="claude", report_dir=report_dir, retries=0)
 
     assert review.passed and review.blind
     assert review.sheet_count == 3
@@ -4212,42 +3068,26 @@ def test_attempt_dir_is_the_cwd_then_retained_without_sheet_images(
     assert review.extra["inspection_proven"] is True
     assert review.extra["crop_calls"] == 0 and review.extra["crops"] == []
     assert review.extra["context_errors"] == []
-    assert review.extra["neutral_calls"] == []
-    # The real SDK catalogue of these exact sources, recorded for both reviewers.
-    assert review.extra["evidence"]["mcp_catalog"] == {
-        "servers": ["sheets"], "resources": 0, "resource_templates": 0,
-    }
     attempt_dir = seen["cwd"]
     assert not attempt_dir.is_relative_to(report_dir)
     assert not attempt_dir.is_relative_to(mr.CAD_ROOT.parent)
-    assert not isolated_codex.home.is_relative_to(attempt_dir)
-    expected_inputs = (
-        {"schema.json", "mcp.json"} if reviewer == "claude"
-        else {"schema.json", "codex-models.json"}
-    )
+    expected_inputs = {"schema.json", "mcp.json", "system-prompt.md"}
     assert set(seen["files"]) == expected_inputs  # no sheet PNGs, no stray context
     # The MCP server reads the review's immutable source snapshot, never the
     # mutable originals.
     server_sources = [
         str((report_dir / "package.sources" / source.name).resolve()) for source in sources
     ]
-    if reviewer == "claude":
-        assert seen["config"] == {
-            "mcpServers": {
-                "sheets": {
-                    "command": sys.executable,
-                    "args": [str(mr.SHEETS_SERVER), *server_sources],
-                }
+    assert seen["config"] == {
+        "mcpServers": {
+            "sheets": {
+                "command": sys.executable,
+                "args": [str(mr.SHEETS_SERVER), *server_sources],
             }
         }
-    else:
-        assert seen["overrides"]["mcp_servers.sheets.args"] == [
-            str(mr.SHEETS_SERVER),
-            *server_sources,
-        ]
+    }
 
-    saved_text = (report_dir / "package.json").read_text(encoding="utf-8")
-    saved = json.loads(saved_text)
+    saved = json.loads((report_dir / "package.json").read_text(encoding="utf-8"))
     (record,) = saved["extra"]["evidence"]["attempts"]
     assert record["cwd"] == record["attempt_dir"]
     assert Path(record["attempt_dir"]) == attempt_dir
@@ -4266,48 +3106,21 @@ def test_attempt_dir_is_the_cwd_then_retained_without_sheet_images(
     assert record["command"] == seen["command"]
     assert len(argv) == len(record["command"])
     assert not any(str(attempt_dir) in argument for argument in argv)
-    if reviewer == "claude":
-        assert record["codex_home"] is None and record["rollout_file"] is None
-        assert Path(_flag(argv, "--mcp-config")) == retained / "mcp.json"
-        assert record["artifacts"] == []
-    else:
-        assert record["codex_home"] == str(mr.CODEX_HOME)
-        assert Path(record["rollout_file"]) == retained / "rollout.jsonl"
-        assert [json.loads(line) for line in seen["rollout"].splitlines()] == [
-            json.loads(line)
-            for line in Path(record["rollout_file"]).read_text(encoding="utf-8").splitlines()
-        ]
-        assert Path(_flag(argv, "-C")) == retained  # cwd was the attempt dir
-        assert Path(_flag(argv, "-o")) == retained / "verdict.json"
-        assert Path(_flag(argv, "--output-schema")) == retained / "schema.json"
-        assert Path(_codex_overrides(argv)["model_catalog_json"]) == retained / "codex-models.json"
-        assert [Path(path) for path in record["artifacts"]] == [
-            retained / "codex-models.json",
-            retained / "verdict.json",
-        ]
-    # The linked login never reaches a report or retained attempt.
-    assert _AUTH_SENTINEL not in saved_text
-    assert not any(
-        _AUTH_SENTINEL in path.read_text(encoding="utf-8", errors="replace")
-        for path in report_dir.rglob("*") if path.is_file()
-    )
+    assert Path(_flag(argv, "--mcp-config")) == retained / "mcp.json"
+    assert Path(_flag(argv, "--system-prompt-file")) == retained / "system-prompt.md"
+    assert record["artifacts"] == []
 
 
-def test_attempt_records_carry_session_id_and_resume_command(
+def test_attempt_records_carry_a_fresh_session_id(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     source = _png_source(tmp_path / "page.png")
     verdict = _clean_verdict()
-    thread_id = "0199c0de-1234-4abc-9def-0123456789ab"
     calls = 0
 
     def fake_run(command: list[str], **kwargs: Any):
         nonlocal calls
         calls += 1
-        if command[0] == "codex-test":
-            return _codex_reply(
-                command, kwargs, sheet_count=1, verdict=verdict, thread_id=thread_id
-            )
         if calls == 1:
             return mr.subprocess.CompletedProcess(command, 1, stdout="", stderr="failed")
         actual = _flag(command, "--session-id")
@@ -4320,34 +3133,16 @@ def test_attempt_records_carry_session_id_and_resume_command(
     mr.review_package(
         package, reviewer="claude", report_dir=tmp_path / "claude", retries=1,
     )
-    mr.review_package(
-        package,
-        reviewer="codex",
-        report_dir=tmp_path / "codex",
-        retries=0,
-        codex="codex-test",
-    )
 
-    def attempts(report_dir: Path) -> list[dict[str, Any]]:
-        data = json.loads((report_dir / "package.json").read_text(encoding="utf-8"))
-        return data["extra"]["evidence"]["attempts"]
-
-    claude_attempts = attempts(tmp_path / "claude")
+    data = json.loads((tmp_path / "claude" / "package.json").read_text(encoding="utf-8"))
+    claude_attempts = data["extra"]["evidence"]["attempts"]
     assert [record["reviewer"] for record in claude_attempts] == ["claude", "claude"]
     claude_ids = [record["command"][record["command"].index("--session-id") + 1] for record in claude_attempts]
     assert len(set(claude_ids)) == 2  # fresh session per attempt: no prior context
     assert claude_attempts[0]["session_id"] is None  # Failed launch announced no conversation.
     assert claude_attempts[1]["session_id"] == claude_ids[1]
-    for record, session_id in zip(claude_attempts, claude_ids):
+    for session_id in claude_ids:
         assert uuid.UUID(session_id).version == 4
-        command = record["command"]
-        assert command[command.index("--session-id") + 1] == session_id
-        assert record["resume_command"] is None  # Lifecycle-owned native state is not a CLI replay.
-
-    codex_attempt = attempts(tmp_path / "codex")[0]
-    assert codex_attempt["reviewer"] == "codex"
-    assert codex_attempt["session_id"] == thread_id
-    assert codex_attempt["resume_command"] == f"codex resume {thread_id}"
 
 
 def test_pass_requires_ship_with_no_gating_findings() -> None:
@@ -4442,43 +3237,25 @@ def test_retry_persists_all_attempts_and_cannot_hide_tool_use(
 
 @pytest.mark.parametrize("failure", ["nonzero_exit", "invalid_verdict", "timeout"])
 def test_retry_retains_failure_outputs_and_artifacts_after_success(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    isolated_codex: SimpleNamespace,
-    failure: str,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str,
 ) -> None:
     png = _png_source(tmp_path / "source.png")
     report_dir = tmp_path / "reports"
     calls = 0
-    failed_thread = "01a13128-aaaa-7000-8000-000000000001"
-    success_thread = "01a13128-bbbb-7000-8000-000000000002"
-    failed_stdout = (
-        "diagnostic before JSON\n"
-        f'{{"type": "thread.started", "thread_id": "{failed_thread}"}}\n'
-        '{"type": "turn.failed"}\n'
-    )
+    failed_event = {"type": "result", "result": "incomplete response, not JSON"}
+    failed_stdout = f"diagnostic before JSON\n{json.dumps(failed_event)}\n"
     failed_stderr = "reviewer diagnostic: interrupted response\n"
-    invalid_verdict = "incomplete response, not JSON"
-    success_events = _codex_events(1, success_thread)
     replies: list[Any] = []
 
     def fake_run(command: list[str], **kwargs: Any):
         nonlocal calls
         calls += 1
         if calls > 1:
-            replies.append(
-                _codex_reply(command, kwargs, sheet_count=1, thread_id=success_thread)
-            )
+            replies.append(mr.subprocess.CompletedProcess(
+                command, 0, stdout=_claude_stdout(1, _clean_verdict()), stderr=""
+            ))
             return replies[-1]
-        output = Path(_flag(command, "-o"))
-        # A started session always leaves an authoritative (here: tool-free) rollout.
-        _write_rollout(
-            Path(kwargs["env"]["CODEX_HOME"]),
-            failed_thread,
-            _codex_rollout(kwargs["input"], thread_id=failed_thread, cwd=str(kwargs["cwd"]), views=()),
-        )
-        output.write_text(invalid_verdict, encoding="utf-8")
-        session = output.parent / "session"
+        session = Path(kwargs["cwd"]) / "session"
         session.mkdir()
         (session / "trace.txt").write_text("failed attempt trace", encoding="utf-8")
         if failure == "timeout":
@@ -4498,10 +3275,9 @@ def test_retry_retains_failure_outputs_and_artifacts_after_success(
     monkeypatch.setattr(mr, "_run_reviewer", fake_run)
     review = mr.review_package(
         mr.ReviewPackage("part", "part", (png,)),
-        reviewer="codex",
+        reviewer="claude",
         report_dir=report_dir,
         retries=1,
-        codex="codex-test",
     )
 
     assert review.passed and review.blind
@@ -4510,25 +3286,19 @@ def test_retry_retains_failure_outputs_and_artifacts_after_success(
     saved = json.loads((report_dir / "part.json").read_text(encoding="utf-8"))
     failed, succeeded = saved["extra"]["evidence"]["attempts"]
     assert failed["outcome"] == ("timed_out" if failure == "timeout" else "failed")
-    assert (
-        failed["exit_code"]
-        == {
-            "nonzero_exit": 17,
-            "invalid_verdict": 0,
-            "timeout": None,
-        }[failure]
-    )
-    assert {
-        "nonzero_exit": "codex exit 17: reviewer diagnostic: interrupted response",
-        "invalid_verdict": "final message is not JSON",
-        "timeout": "TimeoutExpired",
-    }[failure] in failed["error"]
-    assert failed["session_id"] == failed_thread
+    assert failed["exit_code"] == {
+        "nonzero_exit": 17, "invalid_verdict": 0, "timeout": None,
+    }[failure]
+    assert failed["error"]
+    if failure != "invalid_verdict":
+        assert {
+            "nonzero_exit": "claude exit 17: reviewer diagnostic: interrupted response",
+            "timeout": "TimeoutExpired",
+        }[failure] in failed["error"]
     assert Path(failed["stdout_file"]).read_text(encoding="utf-8") == failed_stdout
     assert Path(failed["stderr_file"]).read_text(encoding="utf-8") == failed_stderr
     artifacts = {Path(path).name: Path(path) for path in failed["artifacts"]}
-    assert set(artifacts) == {"codex-models.json", "session", "verdict.json"}
-    assert artifacts["verdict.json"].read_text(encoding="utf-8") == invalid_verdict
+    assert set(artifacts) == {"session"}
     assert (artifacts["session"] / "trace.txt").read_text(encoding="utf-8") == (
         "failed attempt trace"
     )
@@ -4537,11 +3307,7 @@ def test_retry_retains_failure_outputs_and_artifacts_after_success(
     assert succeeded["exit_code"] == 0
     assert Path(succeeded["stdout_file"]).read_text(encoding="utf-8") == replies[0].stdout
     assert Path(succeeded["stderr_file"]).read_bytes() == b""
-    success_artifacts = {Path(path).name: Path(path) for path in succeeded["artifacts"]}
-    assert set(success_artifacts) == {"codex-models.json", "verdict.json"}
-    assert json.loads(
-        success_artifacts["verdict.json"].read_text(encoding="utf-8")
-    ) == (_clean_verdict())
+    assert succeeded["artifacts"] == []
     assert failed["retained_dir"] != succeeded["retained_dir"]
     assert failed["attempt_dir"] != succeeded["attempt_dir"]
     for record in (failed, succeeded):
@@ -4549,24 +3315,15 @@ def test_retry_retains_failure_outputs_and_artifacts_after_success(
         assert record["retention_warning"] is None
         retained = Path(record["retained_dir"])
         assert retained.is_dir() and retained.is_relative_to(report_dir)
-        for path in (
-            record["stdout_file"],
-            record["stderr_file"],
-            record["rollout_file"],
-            *record["artifacts"],
-        ):
+        for path in (record["stdout_file"], record["stderr_file"], *record["artifacts"]):
             assert Path(path).parent == retained
             assert Path(path).exists()
-    # events.jsonl keeps the CLI's own --json stream; the rollouts sit beside it.
     events = [
         json.loads(line)
         for line in Path(review.events_file).read_text(encoding="utf-8").splitlines()
     ]
-    assert events == [
-        {"attempt": 1, "event": {"type": "thread.started", "thread_id": failed_thread}},
-        {"attempt": 1, "event": {"type": "turn.failed"}},
-        *({"attempt": 2, "event": event} for event in success_events),
-    ]
+    assert events[0] == {"attempt": 1, "event": failed_event}
+    assert {record["attempt"] for record in events} == {1, 2}
 
 
 def test_retry_requires_sheet_views_from_the_successful_attempt(
@@ -4603,16 +3360,12 @@ def test_retry_requires_sheet_views_from_the_successful_attempt(
     assert not review.passed
 
 
-def test_both_structured_verdict_parsers(tmp_path: Path) -> None:
+def test_structured_verdict_parser(tmp_path: Path) -> None:
     verdict = _clean_verdict()
     assert (
         mr.extract_claude_verdict([{"type": "result", "structured_output": verdict}])
         == verdict
     )
-
-    output = tmp_path / "verdict.json"
-    output.write_text(json.dumps(verdict), encoding="utf-8")
-    assert mr.extract_codex_verdict(output, []) == verdict
 
 
 def test_arbitrary_png_reports_with_same_basename_do_not_collide(
@@ -4623,7 +3376,7 @@ def test_arbitrary_png_reports_with_same_basename_do_not_collide(
     verdict = _clean_verdict()
 
     def fake_run(command, **kwargs):
-        return _codex_reply(command, kwargs, sheet_count=1, verdict=verdict)
+        return _claude_reply(command, sheet_count=1, verdict=verdict)
 
     monkeypatch.setattr(mr, "_run_reviewer", fake_run)
     inputs = [tmp_path / "left" / "part.png", tmp_path / "right" / "part.png"]
@@ -4638,11 +3391,7 @@ def test_arbitrary_png_reports_with_same_basename_do_not_collide(
         reviews = list(
             pool.map(
                 lambda package: mr.review_package(
-                    package,
-                    reviewer="codex",
-                    report_dir=report_dir,
-                    retries=0,
-                    codex="codex-test",
+                    package, reviewer="claude", report_dir=report_dir, retries=0,
                 ),
                 packages,
             )
@@ -4684,28 +3433,26 @@ def test_multi_sheet_assembly_is_one_cross_sheet_review(
         ],
         "minor": [],
     }
-    captured: list[tuple[list[str], str]] = []
+    captured: list[tuple[list[str], str, dict[str, Any]]] = []
 
     def fake_run(command, **kwargs):
-        assert not list(Path(kwargs["cwd"]).rglob("*.png"))
-        captured.append((command, kwargs["input"]))
-        return _codex_reply(command, kwargs, sheet_count=2, verdict=verdict)
+        cwd = Path(kwargs["cwd"])
+        assert not list(cwd.rglob("*.png"))
+        config = json.loads((cwd / _flag(command, "--mcp-config")).read_text(encoding="utf-8"))
+        captured.append((command, kwargs["input"], config))
+        return _claude_reply(command, sheet_count=2, verdict=verdict)
 
     monkeypatch.setattr(mr, "_run_reviewer", fake_run)
     package = mr.ReviewPackage("gearbox", "assembly", (source,))
     review = mr.review_package(
-        package,
-        reviewer="codex",
-        report_dir=tmp_path / "reports",
-        retries=0,
-        codex="codex-test",
+        package, reviewer="claude", report_dir=tmp_path / "reports", retries=0,
     )
 
     assert review.error is None
     assert review.verdict == verdict
     assert len(captured) == 1
-    command, prompt = captured[0]
-    assert _codex_overrides(command)["mcp_servers.sheets.args"][1:] == [
+    _command, prompt, config = captured[0]
+    assert config["mcpServers"]["sheets"]["args"][1:] == [
         str((tmp_path / "reports" / "gearbox.sources" / source.name).resolve())
     ]
     assert "Sheet count: 2" in prompt
@@ -4735,6 +3482,7 @@ def test_registry_part_pdf_reviews_every_page(tmp_path: Path, monkeypatch) -> No
         SimpleNamespace(source_kind="part", outputs={"pdf": source}),
     )
     prompts = []
+    systems = []
     verdict = _clean_verdict("FIX")
     verdict["blockers"] = [
         {
@@ -4745,18 +3493,18 @@ def test_registry_part_pdf_reviews_every_page(tmp_path: Path, monkeypatch) -> No
     ]
 
     def fake_run(command, **kwargs):
-        assert kwargs["input"].startswith(mr.load_prompt("part"))
+        system = Path(_flag(command, "--system-prompt-file")).read_bytes().decode("utf-8")
+        # The standard is the system prompt; the user turn is the package alone.
+        assert system == mr.load_prompt("part")
+        assert kwargs["input"].startswith("PACKAGE INPUT\n")
+        systems.append(system)
         prompts.append(kwargs["input"])
-        return _codex_reply(command, kwargs, sheet_count=2, verdict=verdict)
+        return _claude_reply(command, sheet_count=2, verdict=verdict)
 
     monkeypatch.setattr(mr, "_run_reviewer", fake_run)
     report_dir = tmp_path / "reports"
     review = mr.review_package(
-        mr.package_for("two-sheet-part"),
-        reviewer="codex",
-        report_dir=report_dir,
-        retries=0,
-        codex="codex-test",
+        mr.package_for("two-sheet-part"), reviewer="claude", report_dir=report_dir, retries=0,
     )
 
     assert review.error is None
@@ -4765,9 +3513,9 @@ def test_registry_part_pdf_reviews_every_page(tmp_path: Path, monkeypatch) -> No
     assert review.blind
     assert review.sources == [str(source)]
     assert review.source_sha256 == [hashlib.sha256(source.read_bytes()).hexdigest()]
-    assert (
-        review.prompt_sha256 == hashlib.sha256(prompts[0].encode("utf-8")).hexdigest()
-    )
+    assert review.prompt_sha256 == hashlib.sha256(
+        json.dumps([systems[0], prompts[0]]).encode("utf-8")
+    ).hexdigest()
     assert review.verdict == verdict
     assert not review.passed
     saved = json.loads((report_dir / "two-sheet-part.json").read_text(encoding="utf-8"))
@@ -4864,8 +3612,8 @@ def test_review_serialises_and_indexes(tmp_path: Path) -> None:
         passed=mr.is_pass(verdict),
         blind=True,
         tool_events=0,
-        reviewer="codex",
-        model="gpt-5.6-sol",
+        reviewer="claude",
+        model="claude-fable-5-1",
         effort="high",
         prompt_sha256="a" * 64,
         sheet_count=1,
@@ -4876,12 +3624,12 @@ def test_review_serialises_and_indexes(tmp_path: Path) -> None:
     loaded = mr.load_reviews(tmp_path)
     assert loaded == [review]
     assert (loaded[0].reviewer, loaded[0].model, loaded[0].effort) == (
-        "codex",
-        "gpt-5.6-sol",
+        "claude",
+        "claude-fable-5-1",
         "high",
     )
     markdown = (tmp_path / "dt_crank_arm.md").read_text(encoding="utf-8")
-    assert "by codex/gpt-5.6-sol (high)" in markdown
+    assert "by claude/claude-fable-5-1 (high)" in markdown
     index = mr.render_index(loaded)
     expected = (
         "| [dt_crank_arm](dt_crank_arm.md) | part | 1 | FAIL | FIX | 0 | 1 | 0 | 0 | yes |"
@@ -4898,16 +3646,16 @@ def test_main_distinguishes_missing_and_unknown_names(capsys) -> None:
         "no drawing names given; use --all, --pdf or a name\n"
     )
 
-    assert mr.main(["--reviewer", "codex"]) == 2
+    assert mr.main(["--reviewer", "claude"]) == 2
     assert capsys.readouterr().err == (
         "no drawing names given; use --all, --pdf or a name\n"
     )
 
-    assert mr.main(["--reviewer", "codex", "not-a-drawing"]) == 2
+    assert mr.main(["--reviewer", "claude", "not-a-drawing"]) == 2
     assert capsys.readouterr().err == "unknown drawing names: ['not-a-drawing']\n"
 
 
-def test_both_reviewers_receive_one_complete_package_invocation(
+def test_reviewer_receives_one_complete_package_invocation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     verdict = _clean_verdict()
@@ -4919,259 +3667,38 @@ def test_both_reviewers_receive_one_complete_package_invocation(
 
     def fake_run(command: list[str], **kwargs: Any):
         commands.append(command)
-        if command[0] == "codex-test":
-            return _codex_reply(command, kwargs, sheet_count=2, verdict=verdict)
-        stdout = _claude_stdout(2, verdict)
-        return mr.subprocess.CompletedProcess(command, 0, stdout=stdout, stderr="")
+        return _claude_reply(command, sheet_count=2, verdict=verdict)
 
     monkeypatch.setattr(mr, "_run_reviewer", fake_run)
     package = mr.ReviewPackage("package", "assembly", sources)
     claude_review = mr.review_package(
         package, reviewer="claude", report_dir=tmp_path / "claude", retries=0,
     )
-    codex_review = mr.review_package(
-        package,
-        reviewer="codex",
-        report_dir=tmp_path / "codex",
-        retries=0,
-        codex="codex-test",
-    )
 
     assert (claude_review.model, claude_review.effort) == ("claude-opus-5-5", "medium")
-    assert (codex_review.model, codex_review.effort) == ("gpt-6-astra", "low")
-    assert claude_review.blind and codex_review.blind
-    assert claude_review.passed and codex_review.passed
+    assert claude_review.blind and claude_review.passed
     assert claude_review.extra["sheets_viewed"] == [1, 2]
-    assert codex_review.extra["sheets_viewed"] == [1, 2]
-    assert len(commands) == 2
-    assert "-i" not in commands[1]
+    assert len(commands) == 1
 
 
-def _codex_review(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    replies: Sequence[Any],
-    *,
-    sheet_count: int = 2,
-    retries: int = 0,
-) -> Any:
-    """Run one Codex review whose invocations are answered by ``replies`` in order."""
-    sources = tuple(
-        _png_source(tmp_path / f"page-{index}.png") for index in range(1, sheet_count + 1)
-    )
-    pending = list(replies)
-
-    def fake_run(command: list[str], **kwargs: Any):
-        return pending.pop(0)(command, kwargs)
-
-    monkeypatch.setattr(mr, "_run_reviewer", fake_run)
-    review = mr.review_package(
-        mr.ReviewPackage("package", "assembly", sources),
-        reviewer="codex",
-        report_dir=tmp_path / "reports",
-        retries=retries,
-        codex="codex-test",
-    )
-    assert pending == []
-    return review
-
-
-def test_codex_rollout_overrides_a_clean_json_stream_with_hidden_exec(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def reply(command: list[str], kwargs: dict[str, Any]):
-        # --json shows two clean views; the rollout also holds a code-mode cell.
-        cell = _rollout_exec_cell("call_exec", 'text(await tools.shell({"command": "dir"}))')
-        return _codex_reply(command, kwargs, sheet_count=2, after=cell)
-
-    review = _codex_review(tmp_path, monkeypatch, [reply])
-
-    assert review.tool_events >= 1
-    assert not review.blind and not review.passed
-
-
-@pytest.mark.parametrize(
-    "injection",
-    [
-        {"before": [_SKILLS_CONTEXT]},
-        {"before": [_AGENTS_CONTEXT]},
-        {"agents_md": {"text": _AGENTS_MD_TEXT}},
-        {"skills": True},
-    ],
-    ids=["skills_message", "agents_message", "world_state_agents_md", "world_state_skills"],
-)
-def test_codex_rollout_context_beyond_the_prompt_is_never_blind(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, injection: dict[str, Any]
-) -> None:
-    def reply(command: list[str], kwargs: dict[str, Any]):
-        return _codex_reply(command, kwargs, sheet_count=2, **injection)
-
-    review = _codex_review(tmp_path, monkeypatch, [reply])
-
-    assert review.extra["context_errors"]
-    assert not review.blind and not review.passed
-    assert review.extra["sheets_viewed"] == []
-
-
-def test_codex_views_are_proven_by_the_rollout_not_the_json_stream(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def reply(command: list[str], kwargs: dict[str, Any]):
-        # --json claims both sheets; the authoritative rollout shows only sheet 1.
-        return _codex_reply(command, kwargs, sheet_count=2, rollout_views=(1,))
-
-    review = _codex_review(tmp_path, monkeypatch, [reply])
-
-    assert review.extra["context_errors"] == []
-    assert review.extra["sheets_viewed"] == [1]
-    assert review.extra["inspection_proven"] is False
-    assert not review.blind and not review.passed
-
-
-def _neutral_reply(
-    *cases: str, rollout_views: Sequence[int] | None = None, exit_code: int = 0
-) -> Any:
-    """A Codex attempt that also used neutral resource helpers in its own session."""
-    thread_id = str(uuid.uuid4())
-    after = [
-        row
-        for index, case in enumerate(cases)
-        for row in _resource_rows(
-            _NEUTRAL_RESOURCE_CASES[case], f"call_resource_{index}", thread_id=thread_id
-        )
-    ]
-
-    def reply(command: list[str], kwargs: dict[str, Any]):
-        completed = _codex_reply(
-            command, kwargs, sheet_count=2, thread_id=thread_id,
-            rollout_views=rollout_views, after=after,
-        )
-        completed.returncode = exit_code
-        return completed
-
-    return reply
-
-
-def _neutral_entries(*cases: str) -> list[dict[str, Any]]:
-    return [
-        {"tool": _NEUTRAL_RESOURCE_CASES[case]["name"],
-         "arguments": _NEUTRAL_RESOURCE_CASES[case]["arguments"]}
-        for case in cases
-    ]
-
-
-def test_codex_review_records_neutral_resource_calls_across_attempts(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    replies = [
-        _neutral_reply("list", exit_code=1),
-        _neutral_reply("list_templates_sheets", "read_sheets", "read_unspecified"),
-    ]
-    review = _codex_review(tmp_path, monkeypatch, replies, retries=1)
-
-    assert review.attempts == 2 and review.error is None
-    assert review.extra["context_errors"] == []
-    assert review.tool_events == 0
-    assert review.blind and review.passed
-    assert review.extra["sheets_viewed"] == [1, 2]
-    assert review.extra["neutral_calls"] == _neutral_entries(
-        "list", "list_templates_sheets", "read_sheets", "read_unspecified"
-    )
-    assert review.extra["evidence"]["mcp_catalog"] == {
-        "servers": ["sheets"], "resources": 0, "resource_templates": 0,
-    }
-
-
-def test_codex_neutral_resource_calls_never_stand_in_for_views(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    reply = _neutral_reply("read_sheets", "list", rollout_views=(1,))
-    review = _codex_review(tmp_path, monkeypatch, [reply])
-
-    assert review.tool_events == 0 and review.extra["context_errors"] == []
-    assert review.extra["neutral_calls"] == _neutral_entries("read_sheets", "list")
-    assert review.extra["sheets_viewed"] == [1]
-    assert review.extra["inspection_proven"] is False
-    assert not review.blind and not review.passed
-
-
-@pytest.mark.parametrize(
-    "after",
-    [
-        _FOREIGN_RESOURCE_CASES["read_other_server"],
-        _FOREIGN_RESOURCE_CASES["get_goal"],
-        _resource_rows(_NONEMPTY_RESOURCE_CASES["list_entries"]),
-        _resource_rows(_NONEMPTY_RESOURCE_CASES["read_content"]),
-    ],
-    ids=["read_other_server", "get_goal", "list_entries", "read_content"],
-)
-def test_codex_review_neutral_permission_stays_scoped(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, after: list[dict[str, Any]]
-) -> None:
-    def reply(command: list[str], kwargs: dict[str, Any]):
-        return _codex_reply(
-            command, kwargs, sheet_count=2, thread_id=_ROLLOUT_THREAD, after=after
-        )
-
-    review = _codex_review(tmp_path, monkeypatch, [reply])
-
-    assert review.tool_events >= 1 or review.extra["context_errors"]
-    assert not review.blind and not review.passed
-
-
-@pytest.mark.parametrize("retries", [0, 1])
-def test_codex_missing_rollout_after_session_start_fails_closed(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, retries: int
-) -> None:
-    def missing(command: list[str], kwargs: dict[str, Any]):
-        return _codex_reply(command, kwargs, sheet_count=2, rollout=False)
-
-    def complete(command: list[str], kwargs: dict[str, Any]):
-        return _codex_reply(command, kwargs, sheet_count=2)
-
-    replies = [missing, complete][: retries + 1]
-    review = _codex_review(tmp_path, monkeypatch, replies, retries=retries)
-
-    records = review.extra["evidence"]["attempts"]
-    assert review.attempts == len(records) == retries + 1
-    assert records[0]["outcome"] == "failed"
-    assert records[0]["session_id"] and records[0]["rollout_file"] is None
-    assert Path(records[0]["stdout_file"]).exists()
-    # An unverifiable session is a context failure, never a provider blackout.
-    assert any(error.startswith("attempt 1:") for error in review.extra["context_errors"])
-    assert not review.blind and not review.passed
-    if retries:
-        assert records[1]["outcome"] == "succeeded"
-        assert review.error is None
-        assert review.extra["sheets_viewed"] == [1, 2]
-    else:
-        assert review.error is not None
-        assert review.extra["sheets_viewed"] == []
-
-
-@pytest.mark.parametrize("reviewer", mr.REVIEWERS)
 def test_provider_failures_stay_blind_but_never_pass(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reviewer: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def fake_run(command: list[str], **kwargs: Any):
-        if reviewer == "claude":
-            event = {"type": "result", "is_error": True, "result": "quota exhausted"}
-            return mr.subprocess.CompletedProcess(
-                command, 1, stdout=json.dumps(event), stderr=""
-            )
-        # The provider refused before any session existed: nothing to audit.
-        return mr.subprocess.CompletedProcess(command, 1, stdout="", stderr="quota exhausted")
+        event = {"type": "result", "is_error": True, "result": "quota exhausted"}
+        return mr.subprocess.CompletedProcess(
+            command, 1, stdout=json.dumps(event), stderr=""
+        )
 
     monkeypatch.setattr(mr, "_run_reviewer", fake_run)
     review = mr.review_package(
         mr.ReviewPackage("package", "part", (_png_source(tmp_path / "page.png"),)),
-        reviewer=reviewer, report_dir=tmp_path / "reports", retries=1, codex="codex-test",
+        reviewer="claude", report_dir=tmp_path / "reports", retries=1,
     )
 
     assert review.attempts == 2
     assert "quota exhausted" in review.error
     assert review.tool_events == 0 and review.extra["context_errors"] == []
-    assert review.extra["neutral_calls"] == []
     assert review.blind and not review.passed
     assert review.verdict is None
     row = next(line for line in mr.render_index([review]).splitlines() if "[package]" in line)
@@ -5421,7 +3948,6 @@ def test_pdf_views_and_crops_follow_rotation_and_cropbox(
     assert _dark_bbox(crop) == pytest.approx(expected, abs=0.015 * max(crop.size) + 2)
 
 
-
 def test_crop_rejects_degenerate_and_out_of_frame_rects(tmp_path: Path) -> None:
     source = _pdf_source(tmp_path / "sheet.pdf", [(1000, 800)])
     with sheets.SheetStore([source]) as store:
@@ -5545,23 +4071,6 @@ def test_tool_list_and_schemas_are_static_across_servers(tmp_path: Path) -> None
     assert re.search(r"\b40\b", description)  # budget
     assert re.search(r"\b8\s*×", description)  # magnification cap
     assert "top-left" in description  # coordinate origin
-
-
-def test_sheet_servers_expose_no_resources_or_templates(tmp_path: Path) -> None:
-    # Codex's list/read resource helpers are neutral only because this is empty.
-    pdf = _pdf_source(tmp_path / "gearbox-assembly.pdf", [(792, 612), (612, 792)])
-    png = _png_source(tmp_path / "crank-arm.png", (300, 200))
-    with sheets.SheetStore([pdf]) as two_sheets, sheets.SheetStore([png, pdf]) as mixed:
-        for store in (two_sheets, mixed):
-            server = sheets.create_server(store)
-            assert asyncio.run(server.list_resources()) == []
-            assert asyncio.run(server.list_resource_templates()) == []
-            for uri in ("sheets://1", pdf.as_uri(), png.as_uri()):
-                with pytest.raises(Exception, match="Unknown resource"):
-                    asyncio.run(server.read_resource(uri))
-    assert mr._sheet_resource_manifest((pdf,)) == mr._sheet_resource_manifest((png, pdf)) == {
-        "servers": ["sheets"], "resources": 0, "resource_templates": 0,
-    }
 
 
 def test_crop_budget_counts_every_attempt_per_store(tmp_path: Path) -> None:
@@ -5737,47 +4246,13 @@ def _judge_inputs(prompt: str) -> list[dict[str, Any]] | None:
 def _session_reply(
     command: list[str], kwargs: dict[str, Any], value: dict[str, Any], *, sheets: int = 1
 ) -> Any:
-    if command[0] == "codex-test":
-        return _codex_reply(command, kwargs, sheet_count=sheets, verdict=value)
-    return mr.subprocess.CompletedProcess(
-        command, 0, stdout=_claude_stdout(sheets, value), stderr=""
-    )
+    return _claude_reply(command, sheet_count=sheets, verdict=value)
 
 
-@pytest.mark.parametrize(("timeout_s", "startup_s"), [(300.0, 90.0), (12.5, 12.5)])
-def test_codex_review_and_judge_propagate_attempt_startup_budget(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-    timeout_s: float, startup_s: float,
-) -> None:
-    monkeypatch.setattr(mr, "MCP_STARTUP_TIMEOUT_S", 90.0)
-    invocations: list[bool] = []
-
-    def reply(command: list[str], **kwargs: Any):
-        assert kwargs["timeout"] == timeout_s
-        assert _codex_overrides(command)["mcp_servers.sheets.startup_timeout_sec"] == startup_s
-        findings = _judge_inputs(kwargs["input"])
-        invocations.append(findings is not None)
-        value = (
-            {"clusters": [_judge_cluster([item["id"] for item in findings])]}
-            if findings is not None else _finding_verdict()
-        )
-        return _session_reply(command, kwargs, value)
-
-    monkeypatch.setattr(mr, "_run_reviewer", reply)
-    aggregate = mr.aggregate_package(
-        mr.ReviewPackage("sample", "part", (_png_source(tmp_path / "sheet.png"),)),
-        reviewer="codex", judge_reviewer="codex", runs=1, retries=0,
-        timeout_s=timeout_s, report_dir=tmp_path / "reports",
-        codex="codex-test",
-    )
-    assert aggregate["verdict"] == "FIX" and aggregate["error"] is None
-    assert invocations == [False, True]
-
-
-@pytest.mark.parametrize("reviewer", mr.REVIEWERS)
 def test_aggregate_runs_are_parallel_isolated_and_share_frozen_sources(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reviewer: str,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    reviewer = "claude"
     source = _png_source(tmp_path / "sheet.png")
     source_hash = mr._sha256(source)
     barrier = threading.Barrier(3, timeout=15)
@@ -5790,19 +4265,17 @@ def test_aggregate_runs_are_parallel_isolated_and_share_frozen_sources(
             judged.append(inputs)
             guidelines = mr.GUIDELINES_FILE.read_text(encoding="utf-8")
             body = mr.review_config.split_drawing_guidelines(guidelines)[1]
-            assert kwargs["input"].startswith(body.rstrip())
-            assert "major_version" not in kwargs["input"]
+            system = Path(_flag(command, "--system-prompt-file")).read_bytes().decode("utf-8")
+            assert system.startswith(body.rstrip())
+            assert "major_version" not in system + kwargs["input"]
             value = {"clusters": [_judge_cluster([item["id"] for item in inputs])]}
             return _session_reply(command, kwargs, value)
-        if reviewer == "claude":
-            config = json.loads(
-                Path(_flag(command, "--mcp-config")).read_text(encoding="utf-8")
-            )
-            snapshot = Path(config["mcpServers"]["sheets"]["args"][-1])
-        else:
-            snapshot = Path(_codex_overrides(command)["mcp_servers.sheets.args"][-1])
+        config = json.loads(
+            Path(_flag(command, "--mcp-config")).read_text(encoding="utf-8")
+        )
+        snapshot = Path(config["mcpServers"]["sheets"]["args"][-1])
         seen.append((Path(kwargs["cwd"]), snapshot))
-        if reviewer == "claude" and snapshot.parents[1].name == "r1":
+        if snapshot.parents[1].name == "r1":
             kwargs["on_first_response"]()
         barrier.wait()
         if snapshot.parents[1].name == "r1":
@@ -5814,7 +4287,7 @@ def test_aggregate_runs_are_parallel_isolated_and_share_frozen_sources(
     directory = tmp_path / "reports"
     aggregate = mr.aggregate_package(
         mr.ReviewPackage("sample", "part", (source,)), reviewer=reviewer,
-        judge_reviewer=reviewer, report_dir=directory, retries=0, codex="codex-test",
+        judge_reviewer=reviewer, report_dir=directory, retries=0, 
     )
     assert aggregate["verdict"] == "FIX" and aggregate["gating_count"] == 1
     assert aggregate["source_sha256"] == [source_hash]
@@ -5839,12 +4312,11 @@ def test_aggregate_runs_are_parallel_isolated_and_share_frozen_sources(
     assert aggregate["judge"]["prompt_sha256"]
 
 
-@pytest.mark.parametrize("reviewer", mr.REVIEWERS)
-def test_aggregate_initial_request_gate_is_claude_only_with_concurrent_continuation(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reviewer: str,
+def test_aggregate_followers_start_after_the_leaders_first_response(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    reviewer = judge_reviewer = "claude"
     source = _pdf_source(tmp_path / "sheet.pdf", [(144, 72)])
-    judge_reviewer = "codex" if reviewer == "claude" else "claude"
     trace = contextvars.ContextVar("review-test-trace", default=None)
     trace.set("aggregate-context")
     leader_started = threading.Event()
@@ -5868,25 +4340,19 @@ def test_aggregate_initial_request_gate_is_claude_only_with_concurrent_continuat
             return _session_reply(command, kwargs, {
                 "clusters": [_judge_cluster([finding["id"] for finding in findings])],
             })
-        if reviewer == "claude":
-            config = json.loads(Path(_flag(command, "--mcp-config")).read_text())
-            snapshot = Path(config["mcpServers"]["sheets"]["args"][-1])
-            session_id = _flag(command, "--session-id")
-        else:
-            snapshot = Path(_codex_overrides(command)["mcp_servers.sheets.args"][-1])
-            session_id = None
-            assert kwargs["on_first_response"] is None
+        config = json.loads(Path(_flag(command, "--mcp-config")).read_text())
+        snapshot = Path(config["mcpServers"]["sheets"]["args"][-1])
+        session_id = _flag(command, "--session-id")
+        system = Path(_flag(command, "--system-prompt-file")).read_bytes()
         run_id = snapshot.parents[1].name
-        seen.append((run_id, kwargs["cwd"], session_id, kwargs["input"]))
+        seen.append((run_id, kwargs["cwd"], session_id, kwargs["input"], system))
         if run_id == "r1":
             leader_started.set()
-            if reviewer == "claude":
-                assert allow_response.wait(15)
-                response_sent.set()
-                kwargs["on_first_response"]()
+            assert allow_response.wait(15)
+            response_sent.set()
+            kwargs["on_first_response"]()
         else:
-            if reviewer == "claude":
-                assert response_sent.is_set()
+            assert response_sent.is_set()
             assert not leader_finished.is_set()
             follower_started.set()
         # All three must continue before r1 completes; serializing the full
@@ -5902,14 +4368,12 @@ def test_aggregate_initial_request_gate_is_claude_only_with_concurrent_continuat
             contextvars.copy_context().run, mr.aggregate_package,
             mr.ReviewPackage("sample", "part", (source,)), reviewer=reviewer,
             judge_reviewer=judge_reviewer, report_dir=tmp_path / "reports",
-            retries=0, codex="codex-test",
+            retries=0,
         )
         try:
             assert leader_started.wait(15)
-            if reviewer == "claude":
-                assert not follower_started.wait(0.1)
-            else:
-                assert follower_started.wait(15)
+            # Followers wait for the leader to write the shared prompt cache.
+            assert not follower_started.wait(0.1)
         finally:
             allow_response.set()
         aggregate = future.result(timeout=30)
@@ -5917,16 +4381,14 @@ def test_aggregate_initial_request_gate_is_claude_only_with_concurrent_continuat
     assert [run["run_id"] for run in aggregate["runs"]] == ["r1", "r2", "r3"]
     assert len(seen) == len({row[1] for row in seen}) == 3
     assert len({row[3] for row in seen}) == 1  # Same rubric, no shared history.
-    if reviewer == "claude":
-        assert len({row[2] for row in seen}) == 3
-        assert all(uuid.UUID(row[2]).version == 4 for row in seen)
-        assert len(release_events) == 1
-        name, attributes = release_events[0]
-        assert name == "machinist_review.followers_released"
-        assert attributes["reason"] == "first_provider_response"
-        assert attributes["follower_count"] == 2 and attributes["wait_s"] >= 0
-    else:
-        assert release_events == []
+    assert len({row[4] for row in seen}) == 1  # One cacheable system prompt.
+    assert len({row[2] for row in seen}) == 3
+    assert all(uuid.UUID(row[2]).version == 4 for row in seen)
+    assert len(release_events) == 1
+    name, attributes = release_events[0]
+    assert name == "machinist_review.followers_released"
+    assert attributes["reason"] == "first_provider_response"
+    assert attributes["follower_count"] == 2 and attributes["wait_s"] >= 0
 
 
 @pytest.mark.parametrize("judge_reviewer", mr.REVIEWERS)
@@ -5948,7 +4410,7 @@ def test_aggregate_single_review_does_not_require_response_notification(
     aggregate = mr.aggregate_package(
         mr.ReviewPackage("sample", "part", (_png_source(tmp_path / "sheet.png"),)),
         runs=1, judge_reviewer=judge_reviewer, report_dir=tmp_path / "reports",
-        retries=0, codex="codex-test",
+        retries=0, 
     )
     assert aggregate["verdict"] == "FIX" and aggregate["gating_count"] == 1
     assert len(calls) == 2 and calls[0] is None and calls[1] is not None
@@ -6056,8 +4518,6 @@ def test_aggregate_sdk_leader_timeout_closes_before_releasing_followers(
     assert all(client.disconnected for client in sdk_transport.clients)
 
 
-
-
 @pytest.mark.parametrize(
     ("members", "decision", "category", "message"),
     [
@@ -6103,7 +4563,7 @@ def test_judge_coverage_errors_retry_in_fresh_isolated_sessions(
     aggregate = mr.aggregate_package(
         mr.ReviewPackage("sample", "part", (source,)), runs=1,
         judge_reviewer=judge_reviewer, report_dir=tmp_path / "reports",
-        retries=1, codex="codex-test",
+        retries=1, 
     )
     assert aggregate["verdict"] == "FIX" and aggregate["error"] is None
     assert len(judge_cwds) == len(set(judge_cwds)) == 2
@@ -6179,7 +4639,6 @@ def test_aggregate_gates_every_category_on_two_of_three_runs(
     assert ("non-gating" in report) == (verdict == "SHIP")
     assert "blockers 2+ runs" in report
     assert aggregate["gating_min_runs"]["blockers"] == 2
-
 
 
 @pytest.mark.parametrize("decision", ["misread", "not_gating", "confirmed"])
