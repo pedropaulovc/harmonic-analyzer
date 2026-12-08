@@ -637,17 +637,53 @@ RELIEF_NOTE_XY_UPPER_LEFT = (0.222, 0.0835 + 2 * NOTE_ROW_HEIGHT)
 # modelled relief's width stood (r1 FEATURE_KEEP station), and its round end
 # again in detail B, dimensioned R.21 on the arc where the modelled arc's
 # radius stood (proof runs 20261109T134133430Z/143813883Z: the width alone
-# left the radius and centre unstated).  In detail B the sides stop inside
-# the detail circle (2.19 mm north of the pivot at the relief's sides).
+# left the radius and centre unstated).  On the plan each side stops where
+# it meets the outline: the north edge, or the corner round it runs into
+# (the NW .31 round meets the west side 5.74 north of the pivot: Codjiflo on
+# #4233).  In detail B the sides stop inside the detail circle.
 RELIEF_PHANTOM_STYLE, RELIEF_PHANTOM_WIDTH = 2, 0  # swLinePHANTOM, swLW_THIN
 RELIEF_HALF_WIDTH_MM = _sp.PIVOT_BEARING_RELIEF_DIAMETER / 2.0
 RELIEF_DETAIL_SIDE_NORTH_MM = 1.0
 _DIMENSION_TEXT_CALLOUT_BELOW = 4  # swDimensionTextCalloutBelow
 RELIEF_WIDTH_TEXT_XY = _planned(0.1490, 0.155)
-RELIEF_WIDTH_CALLOUT = f"TOP RELIEF\nNOTE {RELIEF_NOTE_NUMBER}, SHEET 1"
+# 12 characters a row at most: the block stays between the 8.409 line and
+# the plate's west edge (test_relief_width_text_sits_between_its_neighbours).
+RELIEF_WIDTH_CALLOUT = f"TOP RELIEF\nNOTE {RELIEF_NOTE_NUMBER}, SH 1"
 RELIEF_END_TEXT_XY = (DETAIL_KEEP["HoldDownX"][0], DETAIL_PIVOT_Y + 0.0055)
 if math.hypot(RELIEF_HALF_WIDTH_MM, RELIEF_DETAIL_SIDE_NORTH_MM - DETAIL_MODEL_Z) >= DETAIL_RADIUS_MM:
     raise AssertionError("detail B's phantom relief sides run past the detail circle")
+
+
+def relief_side_north_mm(x_mm: float) -> float:
+    """Where a relief side at local ``x_mm`` meets the plan outline north of
+    the pivot: on a north corner's round when it runs into one, else on the
+    north edge."""
+    vertices = [(x, z) for _label, x, z in _geo.PLATE_OUTLINE]
+    labels = [label for label, _x, _z in _geo.PLATE_OUTLINE]
+    for label, corner_x, corner_z, radius in _geo.ROUNDED_CORNERS:
+        if corner_z != _geo.NORTH_OVERHANG:
+            continue
+        index = labels.index(label)
+        rays = []
+        for neighbour in (vertices[index - 1], vertices[(index + 1) % len(vertices)]):
+            dx, dz = neighbour[0] - corner_x, neighbour[1] - corner_z
+            length = math.hypot(dx, dz)
+            rays.append((dx / length, dz / length))
+        half = math.acos(rays[0][0] * rays[1][0] + rays[0][1] * rays[1][1]) / 2.0
+        bx, bz = rays[0][0] + rays[1][0], rays[0][1] + rays[1][1]
+        reach = radius / math.sin(half) / math.hypot(bx, bz)
+        centre_x, centre_z = corner_x + bx * reach, corner_z + bz * reach
+        # Past the round's tangent on the north edge (x = centre_x), toward
+        # the corner, the outline is the round.
+        if (x_mm - centre_x) * (corner_x - centre_x) > 0.0 and abs(x_mm - centre_x) < radius:
+            return centre_z + math.sqrt(radius**2 - (x_mm - centre_x) ** 2)
+    return _geo.NORTH_OVERHANG
+
+
+RELIEF_PLAN_SIDE_NORTH_MM = (
+    relief_side_north_mm(-RELIEF_HALF_WIDTH_MM),
+    relief_side_north_mm(RELIEF_HALF_WIDTH_MM),
+)
 # SECTION C-C cuts across the plate through the hold-down hole's axis, so
 # the counterbore opening from the underside shows in solid lines and the
 # native Hole Wizard callout lands on its wall.  Its cutting line lives on
@@ -2343,19 +2379,19 @@ def _add_sized_note(
 
 
 def _sketch_relief_phantom(
-    adapter: Any, view: Any, *, side_north_mm: float, label: str
+    adapter: Any, view: Any, *, side_north_mm: tuple[float, float], label: str
 ) -> tuple[Any, Any, Any]:
     """The conditional top relief in phantom in ``view``'s sketch: its round
-    end about the pivot axis (south of it) and its two sides north to
-    ``side_north_mm``, on the plate's top face.  Returns (west side, east
-    side, end arc) as ISketchSegments, placed and read back."""
+    end about the pivot axis (south of it) and its two sides (at -x, +x)
+    north to ``side_north_mm``, on the plate's top face.  Returns (-x side,
+    +x side, end arc) as ISketchSegments, placed and read back."""
     r = RELIEF_HALF_WIDTH_MM / 1000.0
     top = PLATE_THICKNESS / 1000.0
-    north = side_north_mm / 1000.0
+    north_a, north_b = (value / 1000.0 for value in side_north_mm)
     sheet = model_points_in_view(
         adapter,
         view,
-        [(-r, top, 0.0), (r, top, 0.0), (0.0, top, -r), (-r, top, north), (r, top, north)],
+        [(-r, top, 0.0), (r, top, 0.0), (0.0, top, -r), (-r, top, north_a), (r, top, north_b)],
         label=label,
         names=("end a", "end b", "end apex", "side a north", "side b north"),
     )
@@ -2400,10 +2436,9 @@ def _sketch_relief_phantom(
 
 
 def _set_reference_places(display: Any, *, label: str) -> None:
-    places = DRAWING_REFERENCE_PRECISION[label]
-    display.SetPrecision3(places, -1, -1, -1)
-    if int(display.GetPrimaryPrecision2()) != places:
-        raise RuntimeError(f"{label}: {places} decimal places did not persist")
+    display.SetPrecision3(DRAWING_REFERENCE_PRECISION[label], -1, -1, -1)
+    if int(display.GetPrimaryPrecision2()) != DRAWING_REFERENCE_PRECISION[label]:
+        raise RuntimeError(f"{label}: its reference places did not persist")
 
 
 def _draw_relief_phantom(adapter: Any, plan: Any, detail: Any) -> None:
@@ -2413,12 +2448,12 @@ def _draw_relief_phantom(adapter: Any, plan: Any, detail: Any) -> None:
     objects, so it cannot pick a neighbour; its value is read back."""
     model = adapter.currentModel
     side_a, side_b, _ = _sketch_relief_phantom(
-        adapter, plan, side_north_mm=_part.NORTH_OVERHANG, label="plan top relief phantom"
+        adapter, plan, side_north_mm=RELIEF_PLAN_SIDE_NORTH_MM, label="plan top relief phantom"
     )
     _, _, end_arc = _sketch_relief_phantom(
         adapter,
         detail,
-        side_north_mm=RELIEF_DETAIL_SIDE_NORTH_MM,
+        side_north_mm=(RELIEF_DETAIL_SIDE_NORTH_MM, RELIEF_DETAIL_SIDE_NORTH_MM),
         label="detail B top relief phantom",
     )
     with dimension_input_suppressed(adapter):

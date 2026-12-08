@@ -206,6 +206,80 @@ def test_top_relief_is_cut_only_on_a_bar_thicker_than_the_shoulder() -> None:
     assert otherwise == "NO RELIEF; MHA-DT-00 SHIMS THE SHAKE."
 
 
+def test_phantom_relief_sides_stop_on_the_plan_outline() -> None:
+    """Codjiflo on #4233: drawn to the north edge, the +x side ran 1.37 mm
+    past the NW .31 round into air.  Each side stops where it meets the
+    outline: the -x side on the straight north edge, the +x side on the NW
+    round, a point the corner's two edges both stand one radius from."""
+    half = drawing.RELIEF_HALF_WIDTH_MM
+    east, west = drawing.RELIEF_PLAN_SIDE_NORTH_MM
+    assert east == geometry.NORTH_OVERHANG
+    assert west == pytest.approx(5.7395, abs=1e-4)
+    corner_x, corner_z, radius = next(
+        (x, z, r) for label, x, z, r in geometry.ROUNDED_CORNERS if label == "NW"
+    )
+    # The round's centre: one radius under the north edge, one radius in
+    # from the west edge.
+    sw_x, sw_z = next((x, z) for label, x, z in geometry.PLATE_OUTLINE if label == "SW")
+    centre_z = corner_z - radius
+    ex, ez = sw_x - corner_x, sw_z - corner_z
+    # One radius from the west edge's line: |(x - xc) ez - (z - zc) ex| = R L,
+    # the inside (smaller x) root.
+    length = math.hypot(ex, ez)
+    centre_x = min(
+        corner_x + (sign * radius * length + (centre_z - corner_z) * ex) / ez for sign in (1, -1)
+    )
+    assert math.dist((half, west), (centre_x, centre_z)) == pytest.approx(radius)
+    assert west < geometry.NORTH_OVERHANG
+    # The detail's stubs stay inside detail B's circle.
+    assert math.hypot(half, drawing.RELIEF_DETAIL_SIDE_NORTH_MM - drawing.DETAIL_MODEL_Z) < (
+        drawing.DETAIL_RADIUS_MM
+    )
+
+
+def test_relief_width_text_sits_between_its_neighbours() -> None:
+    """The .42 phantom width's block clears the 8.409 line and the plate's
+    west edge.
+
+    8783776d: centred at x 0.150, "OPEN TO NORTH EDGE" (50.4 mm, 2.8 mm a
+    character) ran through the 8.409 line (x 0.1300) and the plate's west
+    edge (x 0.1679 at that height); Codjiflo on #4233 read "NOTE 1, SHEET 1"
+    (42 mm) the same way.
+    """
+    lines = (".42", *drawing.RELIEF_WIDTH_CALLOUT.split("\n"))
+    line_8409, west_edge, char_w = 0.1300, 0.1679, 0.0028
+
+    def block(x: float, texts) -> tuple[float, float]:
+        width = max(len(text) for text in texts) * char_w
+        return (x - width / 2.0, x + width / 2.0)
+
+    x = drawing.RELIEF_WIDTH_TEXT_XY[0]
+    left, right = block(x, lines)
+    assert line_8409 + 0.002 <= left and right <= west_edge - 0.002
+    # Positive controls: both overflowing callouts hit both neighbours.
+    for old in (("10.50", "TOP RELIEF", "OPEN TO NORTH EDGE"), (".42", "NOTE 1, SHEET 1")):
+        old_left, old_right = block(x, old)
+        assert old_left < line_8409 + 0.002 and old_right > west_edge - 0.002
+
+
+def test_relief_end_radius_stands_right_of_detail_b_under_holddown_x() -> None:
+    """The phantom round end prints R.21 in detail B (proof runs
+    20261109T134133430Z and 20261109T143813883Z: the .42 width alone left
+    it unlocated).  Half the width at its places; the text (four glyphs)
+    stands outside the detail circle under HoldDownX."""
+    assert drawing.RELIEF_HALF_WIDTH_MM == pytest.approx(spec.PIVOT_BEARING_RELIEF_DIAMETER / 2.0)
+    assert drawing.DRAWING_REFERENCE_PRECISION["top relief end"] == 2
+    x, y = drawing.RELIEF_END_TEXT_XY
+    w, h = 4 * 0.00287, 0.0035
+    box = (x - w / 2.0, y - h, x + w / 2.0, y + h)
+    cx, cy = drawing.DETAIL_CENTER
+    for corner_x in (box[0], box[2]):
+        for corner_y in (box[1], box[3]):
+            assert math.dist((corner_x, corner_y), (cx, cy)) > drawing.DETAIL_SHEET_RADIUS
+    assert box[3] < _holddown_x_text_box()[1]
+    assert y > drawing.DETAIL_PIVOT_Y
+
+
 def test_corner_arc_plan_takes_one_arc_on_one_circle() -> None:
     """With no relief in the model each fillet leaves one plan arc; a second
     (an unintended cut) or arcs off one circle fail."""

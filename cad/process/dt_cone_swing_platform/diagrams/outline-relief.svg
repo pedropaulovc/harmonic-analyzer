@@ -12,7 +12,7 @@
   <circle class="cutter" cx="498.69" cy="198.86" r="25.4"/>
   <path class="hidden" d="M110 54L118 80.4L110 106.8L118 133.2L110 159.6L118 186L110 212.4L118 238.8L110 265.2L118 291.6L110 318"/>
   <line class="arrow" x1="528.69" y1="232.86" x2="468.69" y2="234.86"/>
-  <text class="label" x="30" y="346">relief {{cad.top_relief_width_nominal_in:.2dot}} wide, R{{cad.top_relief_end_radius_nominal_in:.2dot}} about the pivot, open to the pivot-end edge:</text>
+  <text class="label" x="30" y="346">relief {{cad.pivot_bore_top_relief_width_nominal_in:.2dot}} wide, R{{cad.pivot_bore_top_relief_end_radius_nominal_in:.2dot}} about the pivot, open to the pivot-end edge:</text>
   <text class="label" x="30" y="362">in along E's side (−X), round the pivot (G2), out along the far side (+X), one level at Z0</text>
   <line class="leader" x1="300" y1="334" x2="440" y2="214"/>
   <circle class="leader-dot" cx="440" cy="214" r="2"/>

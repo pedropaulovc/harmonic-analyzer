@@ -96,6 +96,7 @@ from _machinist_review_mode import MachinistReviewMode
 import _seat_forensics
 from _session import run_build
 from _simplified_names import simplified_name
+from _assembly_as_required import AS_REQUIRED
 import _telemetry
 from ch_channel_assembly_steps import NORTH_BRACKET_SET_KEY, RODS_PINNED_REF
 import cone_line
@@ -136,8 +137,6 @@ from dt_drive_train_assembly_sheet import (
     inch_window,
 )
 from dt_drive_train_assembly_spec import (
-    AS_REQUIRED_QUANTITY,
-    AS_REQUIRED_STEMS,
     CLUSTERS,
     COMPONENT_IDENTITIES,
     EXPLODED_VIEW_NAME,
@@ -760,6 +759,14 @@ FULL_DETAIL_CAPTION = "GEAR TEETH AND SCREW THREADS AS MODELED (ARROW: SHEET 1)"
 # Rubric sample round 4: the full-detail side view is a removed view too, so
 # it is lettered and named by an arrow on the sheet 1 TOP view.
 FULL_DETAIL_VIEW_LETTER = "E"
+
+# Parts the fit-up stacks as required but the model does not place
+# (_assembly_as_required: owner ruling 2026-12-08, M3), each printed as its
+# own BOM row with quantity AS_REQUIRED_QUANTITY; every other row's quantity
+# is still the model's instance count.  Drawing-only, so it stays out of the
+# native assembly's rebuild closure.
+AS_REQUIRED_STEMS: tuple[str, ...] = AS_REQUIRED["dt_drive_train"]
+AS_REQUIRED_QUANTITY = "A/R"
 
 # --- BOM identities: released part numbers and descriptions ------------------
 # The model owns the part number (each component's "Number" property, read and

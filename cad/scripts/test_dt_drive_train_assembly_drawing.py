@@ -1841,7 +1841,9 @@ def test_bom_split_keeps_the_first_column_no_taller() -> None:
 
 def test_bom_reference_view_and_metadata_fit_below_the_first_piece() -> None:
     # Historical header height is an offline budget input, not native-head proof.
-    data_rows = len(drawing.bom_components(drawing.instance_counts(_instances())))
+    data_rows = len(drawing.bom_components(drawing.instance_counts(_instances()))) + len(
+        drawing.AS_REQUIRED_STEMS
+    )
     first_rows = drawing.bom_split_row(data_rows)
     first_height = 0.0102 + first_rows * drawing.BOM_ROW_HEIGHT
     first_bottom = drawing.BOM_ANCHOR[1] - first_height
