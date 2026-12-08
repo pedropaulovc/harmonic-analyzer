@@ -36,8 +36,10 @@
 # it cuts (the E holes are drilled in file 16, from the crossbar's sides,
 # datum D).
 #
-# The mill's Y travel is 8.75 and the column stands 7.50 behind the
-# spindle (machines.toml): every file 16-23 spans Y -.25 to 5.085 of its
+# The mill's Y travel is 8.75 and the column's cover stands 7.50 behind the
+# spindle (machines.toml), 7.00 less the Y bellows fully compressed (owner
+# question timed out 2026-12-08; default applied (Y bellows is the way
+# cover, no fold step); owner may reverse; no precedent; #2144): every file 16-23 spans Y -.25 to 5.085 of its
 # G54, the half it cuts always toward the column; the frame is turned end
 # for end about its boss pattern's centre between halves (owner ruling
 # 2026-12-07, C2), never slid. The four bosses (10.4 apart in Y) cannot be

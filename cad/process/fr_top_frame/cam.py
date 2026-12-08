@@ -210,12 +210,16 @@ QUILL_COLLAR_RADIUS_MM = 4.2415 * IN / 2
 QUILL_COLLAR_OVER_NOSE_MM = 1.0005 * IN
 # The column: its pleated cover 7.5 behind the spindle's axis (PM-30MV
 # manual, macclab PM-30MV-v3-2020-10 p. 6; machines.toml
-# column_cover_behind_spindle_in), less whatever of the Y bellows stands
-# proud of it at table height. That depth is the owner's to confirm (held
-# 2026-12-07): until he does, none; his figure goes in Y_BELLOWS_PROUD_IN.
-# Everything on the table stays COLUMN_FLOOR_MM short of it.
+# column_cover_behind_spindle_in), less the Y bellows fully compressed (.50):
+# the bellows is the Y way cover between the table/saddle and the column,
+# which the table compresses as it moves back, so no fold step; the rear
+# limit for anything behind the table's back edge is 7.50 - .50 = 7.00
+# (owner question timed out 2026-12-08; default applied (Y bellows is the
+# way cover, no fold step); owner may reverse; no precedent; #2144). The
+# table itself is held to the same 7.00, conservatively. Everything on the
+# table stays COLUMN_FLOOR_MM short of it.
 COLUMN_COVER_IN = 7.5
-Y_BELLOWS_PROUD_IN = 0.0
+Y_BELLOWS_PROUD_IN = 0.5
 COLUMN_REACH_MM = (COLUMN_COVER_IN - Y_BELLOWS_PROUD_IN) * IN
 COLUMN_FLOOR_MM = 10.0
 TABLE_HALF_WIDTH_MM = 8.25 * IN / 2
