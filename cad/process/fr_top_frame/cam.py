@@ -993,7 +993,7 @@ def context(
     if not math.isclose(hole_zs["rear"], hanger["at"][2], abs_tol=1e-3):
         raise ValueError("the rear E hole's station is not the model's")
     ream_x = reams["at"][0]
-    cbore, clear_hole, cross = fe["cross_counterbores"], fe["cross_clearances"], fe["cross_taps"]
+    cbore = fe["cross_counterbores"]
     cbore_r = cbore["dia_nominal"] / 2
     cbore_floor = cbore["floor_from_axis_nominal"]
     cross_y = cbore["at"][1]

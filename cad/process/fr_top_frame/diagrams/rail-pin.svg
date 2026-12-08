@@ -13,7 +13,7 @@
   <line class="arrow" x1="132.2" y1="84.0" x2="132.2" y2="106.4"/>
   <line class="leader" x1="215.0" y1="45.0" x2="189.8" y2="66.4"/>
   <circle class="leader-dot" cx="189.8" cy="66.4" r="2.0"/>
-  <text class="label" x="215.0" y="41.0">ER16 chuck, 4.5 mm collet:<tspan x="215.0" y="56.0">the #21 2.25 out</tspan></text>
+  <text class="label" x="215.0" y="41.0">ER16 chuck, ER16 collet 4.5 mm:<tspan x="215.0" y="56.0">the #21 2.25 out</tspan></text>
   <line class="leader" x1="215.0" y1="230.0" x2="170.7" y2="160.2"/>
   <circle class="leader-dot" cx="170.7" cy="160.2" r="2.0"/>
   <text class="label" x="215.0" y="242.0">#21 pin hole, .50 deep at<tspan x="215.0" y="257.0">full Ø, .675 from the inner side</tspan></text>

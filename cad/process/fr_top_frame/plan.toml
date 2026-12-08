@@ -1145,7 +1145,7 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.boss_faced_len
 
 [[setups.operations]]
 instruction = "Micrometer the boss's Ø; write it down. 3D probe .20 below the crest: Y0 midway across it; Z on the crest, half its Ø; X0 its left end."
-instruction_detailed = "Micrometer the boss's Ø; write it down. 3D probe, ball .20 below the crest at X.50: the near side toward +Y, `G10 L20 P1 Y0`; raise, cross over, the far side toward −Y, `G10 L20 P1 Y<half the DRO Y>`; `G0 Y0`. Ball on the crest at X.50: `G10 L20 P1 Z<half its Ø>`. Ball .20 below the crest, left of the left end: toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "Micrometer the boss's Ø; write it down. 3D probe, ball .20 below the crest at X.5000: the near side toward +Y, `G10 L20 P1 Y0`; raise, cross over, the far side toward −Y, `G10 L20 P1 Y<half the DRO Y>`; `G0 Y0`. Ball on the crest at X.5000: `G10 L20 P1 Z<half its Ø>`. Ball .20 below the crest, left of the left end: toward +X, `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1154,7 +1154,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill_hss"
 instruction = "Run fr-top-frame-13-boss-counterbore (`M6 T14`, the 5/16 in end mill in the 3/8 collet, {{process.cbore_projection_mm:in.2f}} out; set 950): the Ø.350 counterbore on the crest at X{{process.boss_cross_from_top_mm:in.4dot}}, in levels to its floor {{cad.cross_counterbores_floor_from_axis_nominal_in:.3dot}} above the axis. When the file ends: console `M6 T99`, the 3D probe: four touches .05 down in it, then the ball on its floor; probe out. Paint T on the left end: the boss's top from now on."
-inspection = "Counterbore Ø{{cad.cross_counterbores_dia_min_in:.3dot}}–{{cad.cross_counterbores_dia_max_in:.3dot}} (the DRO Y difference plus the ball's .1098); its centre's DRO X .955–.965, its DRO Y within .005 of 0; its floor's DRO Z {{cad.cross_counterbores_floor_from_axis_min_in:.3dot}}–{{cad.cross_counterbores_floor_from_axis_max_in:.3dot}}. Out: stop, note it in the logbook."
+inspection = "Counterbore Ø{{cad.cross_counterbores_dia_min_in:.3dot}}–{{cad.cross_counterbores_dia_max_in:.3dot}} (the DRO Y difference plus the ball's .1098); its centre's DRO X .9550–.9650, its DRO Y within .005 of 0; its floor's DRO Z {{cad.cross_counterbores_floor_from_axis_min_in:.3dot}}–{{cad.cross_counterbores_floor_from_axis_max_in:.3dot}}. Out: stop, note it in the logbook."
 gauge_checks = [
   { gauge = "mill-y-dro", band_mm = "{{cad.cross_counterbores_dia_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = [24.257, 24.511] },
@@ -1231,7 +1231,7 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, 41.275], seat = "the rail's
 
 [[setups.operations]]
 instruction = "3D probe .25 below the cope's deepest point: X0 the inner side, Y0 the top face; Z0 on the cope's deepest point."
-instruction_detailed = "3D probe, ball .25 below the cope's deepest point, .20 in from the top face: the inner side toward +X, `G10 L20 P1 X-.0549`. Raise; ball beyond the top face at X{{process.pin_from_inner_mm:in.3dot}}, .25 below: toward −Y, `G10 L20 P1 Y.0549`. Raise; `G0 X{{process.pin_from_inner_mm:in.3dot}} Y-.50`; ball down onto the cope: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball .25 below the cope's deepest point, .20 in from the top face: the inner side toward +X, `G10 L20 P1 X-.0549`. Raise; ball beyond the top face at X{{process.pin_from_inner_mm:in.3dot}}, .25 below: toward −Y, `G10 L20 P1 Y.0549`. Raise; `G0 X{{process.pin_from_inner_mm:in.4dot}} Y-.5000`; ball down onto the cope: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1252,7 +1252,7 @@ tool = "drill-21"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T16` (the #21 drill in the ER16 chuck, the 4.5 mm ER16 collet, {{process.pin_drill_projection_mm:in.2f}} out; set 1100): the pin hole {{process.pin_hole_depth_mm:in.2f}} deep at full Ø, pecked .15. Unclamp; the next cope from Op 450."
+instruction = "Same file, `M6 T16` (the #21 drill in the ER16 chuck, its ER16 collet 4.5 mm, {{process.pin_drill_projection_mm:in.2f}} out; set 1100): the pin hole {{process.pin_hole_depth_mm:in.2f}} deep at full Ø, pecked .15. Unclamp; the next cope from Op 450."
 inspection = "Caliper depth rod down the hole: .50–.56 to its point. Short: run the file again; over: note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [12.7, 14.224] }]
 rpm = 1100
@@ -1354,7 +1354,7 @@ tool = "mig"
 uses = ["drill-21"]
 drilling = "none"
 sizing = "other"
-instruction = "Each boss in turn: the #21 drill, shank first, through its counterbore and far wall to the bottom of its rail's pin hole; tack it to both rails twice, 1/4 long; pull the drill (binds: stop, log it). Tack the other joints crosswise in the picture's order. Weld the underside runs: J1 round each boss, J2 along CB's ends, 3/16, each run opposite the last. Roll the frame over about X, tops up (R2 REAR toward you, WEST on your right); weld the top runs the same way."
+instruction = "Each boss: the #21, shank first, through its counterbore and far wall to the bottom of its rail's pin hole; tack the boss to both rails twice, 1/4 long; pull the drill (binds: stop, log it). Tack the rest crosswise, as the picture. Weld J1 round each boss and J2 along CB's ends, 3/16, each run opposite the last; roll the frame over about X (R2 REAR toward you) and weld the top runs."
 inspection = "Before each boss's tacks, the drill in: its bottom {{process.fitup_boss_bottom_mm:in.4dot}} ±.010 above its rail's underside (depth rod). Welded: beads full length, no undercut or crater; fillets 3/16 or more, J2 flush (steel rule); the drill enters each pin hole to the bottom. Out: stop, log it."
 gauge_checks = [{ gauge = "calipers", band_mm = [4.5085, 5.0165] }]
 
