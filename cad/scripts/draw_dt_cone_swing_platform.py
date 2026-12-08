@@ -601,7 +601,10 @@ ENGAGEMENT_NOTE_NUMBER = 2
 RELIEF_FLAG = f"SEE NOTE {RELIEF_NOTE_NUMBER}"
 NOTE_CHAR_HEIGHT = 0.0025
 NOTE_ROW_HEIGHT = 0.0044
-NOTE_WIDTH = 58
+# 48 characters (~1.93 mm each) end note 1 near x 0.315, 14 mm left of the
+# SECTION A-A label's 0.329 (run 20261208T215117851Z: at 58 its rows ran
+# into that label and read as one block with it, rule 15).
+NOTE_WIDTH = 48
 # Note 1 states when the top relief is cut and its fit, only for a bar
 # thicker than the MHA-DT-VN-52 shoulder (owner ruling 2026-12-08, Pedro,
 # "(c) relief only when needed"; dt_cone_swing_platform_spec): the model, a
@@ -618,15 +621,15 @@ RELIEF_NOTE = textwrap.fill(
     subsequent_indent="   ",
     break_on_hyphens=False,
 )
-if len(RELIEF_NOTE.splitlines()) != 4:
-    raise AssertionError("note 1 outgrew its four rows over the title block")
+if len(RELIEF_NOTE.splitlines()) != 5:
+    raise AssertionError("note 1 outgrew its five rows over the title block")
 ENGAGEMENT_NOTE = f"{ENGAGEMENT_NOTE_NUMBER}. {POST_MOUNT_ENGAGEMENT_NOTE}"
 # Sheet 1's only note.  Three rows (ruling Q9) stood at 0.0835, ink
 # 0.0712..0.0835 under section A-A's label and over the title block (top
-# 0.066); the conditional relief's four rows stand one row (4.4 mm) higher,
+# 0.066); the conditional relief's five rows stand two rows (8.8 mm) higher,
 # in the open field left of that label, so the last row ends where the
 # third did.
-RELIEF_NOTE_XY_UPPER_LEFT = (0.222, 0.0835 + NOTE_ROW_HEIGHT)
+RELIEF_NOTE_XY_UPPER_LEFT = (0.222, 0.0835 + 2 * NOTE_ROW_HEIGHT)
 # The conditional top relief in phantom (machinist review of 5cbe989cdc:
 # "Draw the conditional relief in a labelled view"; Main 2026-12-08): its
 # whole outline on sheet 2's plan -- the round end about the pivot and its

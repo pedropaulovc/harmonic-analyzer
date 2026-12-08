@@ -644,6 +644,9 @@ def test_post_screw_engagement_note_states_the_computed_exception() -> None:
         assert note[2] <= 0.342 - 0.002  # A-A label
         assert note[1] >= 0.066 + 0.004  # title block top
     assert engagement[1] >= dowel[3] - 1e-9
+    # Run 20261208T215117851Z printed A-A's SECTION label from x 0.329; note 1
+    # ending a few pixels before it read as one block with it (rule 15).
+    assert relief[2] <= 0.329 - 0.010
     # Under sheet 2's pivot bore callout's bottom row (r11 0.0926, shifted).
     shift = drawing.PIVOT_BORE_CALLOUT_XY[1] - 0.099
     assert (0.0926 + shift) - engagement[3] > 0.00357
@@ -1732,7 +1735,7 @@ def test_printed_corner_limits_are_the_specs() -> None:
 def test_relief_fit_note_stands_over_section_a_a_clear_of_its_neighbours() -> None:
     """Rule 7: note 1 (the conditional top relief) is flagged by a leader to
     the top face at the pivot on A-A (machinist review r1 read the note under
-    C-C as C-C's); its four rows stand over the title block."""
+    C-C as C-C's); its five rows stand over the title block."""
     x, y = drawing.RELIEF_NOTE_XY
     lines = drawing.RELIEF_FLAG.split("\n")
     assert drawing.RELIEF_FLAG == f"SEE NOTE {drawing.RELIEF_NOTE_NUMBER}"
@@ -1764,7 +1767,7 @@ def test_relief_fit_note_stands_over_section_a_a_clear_of_its_neighbours() -> No
 
     assert 0.372 - relief * scale < tip[0] < 0.372 - bore * scale
     note_rows = drawing.RELIEF_NOTE.splitlines()
-    assert len(note_rows) == 4
+    assert len(note_rows) == 5
     note_top = drawing.RELIEF_NOTE_XY_UPPER_LEFT[1]
     assert note_top - len(note_rows) * drawing.NOTE_ROW_HEIGHT >= 0.066 + 0.002  # title block
     seat_text_right = drawing.SEAT_FINISH_XY[0] + 0.0164  # r2: Ra 3.2 ends +16.4 mm
