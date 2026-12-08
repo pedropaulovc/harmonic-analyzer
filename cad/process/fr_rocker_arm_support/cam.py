@@ -24,30 +24,53 @@ file 01 spots and drills the four foot holes down through the margin and
 the foot into what the pockets will clear. Then on the table on four 1-2-3
 blocks lying flat under its corners, under two step clamps, side A (+Z) up:
 file 02 spots and drills two 13/32 stud holes through the slab inside the
-cavity and counterbores them in the boss (waste) for the flange nuts. Studs
-up through them hold the slab by the uncut boss, nuts and stud ends below
-the top; the clamps come off. Side A in three files: 03 the rough levels,
-the pocket floor (the web) and the slant face; 04 the pocket walls; 05 the
-outline to just past the mid-plane, then the chamfer mill on the slant
-face's edges, the pocket rim and the cavity rim's groove in the web. Flipped
-end over end onto the same studs (nuts on the boss's side B face), the boss
-on two blocks and eight jacks under side A's slant face just inside the
-outline: files 06-08 mill side B the same way (no groove), the outline
-meeting side A's past the mid-plane. File 09 slots the cavity round the boss
-from side B down into side A's groove, stopping above the web's A face and
-leaving four tabs, so the boss's studs still hold the frame; then the
-chamfer mill cuts side B's cavity rim. The bench saws the tabs.
+cavity, on a line half a T-slot pitch behind the slab's middle, over the
+middle T-slot, and counterbores them in the boss (waste) for the flange
+nuts. Studs up through them hold the slab by the uncut boss, nuts and stud
+ends below the top; the clamps come off.
+
+The mill's spindle reaches the table only from its front edge to 180 mm
+behind it (cnc.toml cnc.pm-30mv, #4225), less than the slab is wide, and
+the column's bellows bracket stands 177.8 mm behind the spindle just above
+the table, so whatever is on the table stays within 167.8 mm behind the
+spindle's front-most position. So each side is cut in two clampings, each
+cutting the back of the slab, its front overhanging the table's front
+edge: the FOOT toward you, the studs in the middle T-slot (the top half:
+everything at or behind the joint line, Y ``joint_y_mm``), then the part
+turned end for end about the vertical, the same holes now over the front
+T-slot (the foot half: everything in front of it), its ``G54`` re-picked
+on features the first clamping cut (side A's stud counterbores, side B's
+stud holes) and the first clamping's end face trammed. The finish passes
+meet at the joint on the end faces, the pocket's X walls, the end rims'
+slant passes and the chamfers; the rough levels and the floor split at
+their stations, the top half's rough running past the joint so both
+halves' finish passes start and end there in cleared waste. Side A: 03
+(rough levels, the pocket floor, the slant face), 04 (the pocket walls),
+05 (the outline to just past the mid-plane, then the chamfer mill on the
+slant face's edges and the pocket rim), turned: 06-08 the same for the
+foot half, 08 also grooving the cavity rim in the web. Flipped end over
+end onto the same studs (nuts on the boss's side B face), the boss on two
+blocks and seven jacks under side A's slant face just inside the outline:
+09-11 and, turned, 12-14 mill side B the same way (no groove), the outline
+meeting side A's past the mid-plane. File 15 slots the cavity round the
+boss from side B down into side A's groove, stopping above the web's A
+face and leaving four tabs, so the boss's studs still hold the frame; then
+the chamfer mill cuts side B's cavity rim. The bench saws the tabs.
 
 Work frames (G54):
 - File 01: X0 the centre between the sawn ends, Y0 the centre between the
   slab's faces (Y is model Z), Z0 the FOOT bar edge (Z is model -Y), the
   foot face half the bar's width less the part's half height below it.
-- Files 02-09: X0 Y0 the part's centre (02-05 between the sawn ends and
-  the bar's edges; 06-09 on the stud holes and the bar's edges), Z0 the
-  slab's mid-plane (the top less half the miked thickness). 02-05 +Z is
-  model +Z (side A up); 06-09 the slab turned end over end about Y:
-  X is model -X, Z model -Z. The part is symmetric in X and in Z, so one
-  side's geometry serves both.
+- Files 02-15: X0 Y0 the part's centre (02-05 between the sawn ends and
+  ``stud_y_mm`` in front of the middle T-slot's centre line, the stud
+  holes' line; 06-15 on the datum hole the stud holes' file drilled),
+  Z0 the slab's mid-plane (the top less half the miked thickness). 02-05
+  are the model frame (side A up, the FOOT toward you); 06-08 the slab
+  turned end for end about Z (X model -X, Y model -Y); 09-11 turned end
+  over end about Y (X model -X, Z model -Z); 12-15 both (Y model -Y, Z
+  model -Z). The part is symmetric in X and in Z, so one side's geometry
+  serves both, and the cavity's square and its pinwheel of tabs serve
+  every frame.
 
 Toolpath rules (owner rulings 2026-11-16): faces and rough levels zigzag
 (ball screws), real G0 only above the stock, plunges beside the stock or
@@ -66,22 +89,43 @@ COMMENT = "MHA-FR-05 rocker arm support"
 # Programs in order, each listing its operation keys. A program whose keys
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes; sections of one tool at one speed run on without a stop.
-# Each side runs as three files, so each climb loop is a tool section of its
-# own that check_outline reads whole: the rough levels, the floor and the
-# slant face; the pocket walls; the outline, then the chamfers.
+# Each half of each side runs as three files, so each climb loop is a tool
+# section of its own that check_outline reads whole: the rough levels, the
+# floor and the slant face; the pocket walls; the outline, then the
+# chamfers. Keys: side (a, b), then 1 for the top half (the FOOT toward
+# you), 2 for the foot half (turned end for end).
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("fr-rocker-arm-support-01-foot", (("foot_spot",), ("foot_drill",))),
     (
         "fr-rocker-arm-support-02-studs",
         (("stud_spot",), ("stud_drill",), ("stud_cbore",)),
     ),
-    ("fr-rocker-arm-support-03-a-mill", (("a_rough",), ("a_floor",), ("a_slant",))),
-    ("fr-rocker-arm-support-04-a-walls", (("a_walls",),)),
-    ("fr-rocker-arm-support-05-a-outline", (("a_outline",), ("a_chamfer",))),
-    ("fr-rocker-arm-support-06-b-mill", (("b_rough",), ("b_floor",), ("b_slant",))),
-    ("fr-rocker-arm-support-07-b-walls", (("b_walls",),)),
-    ("fr-rocker-arm-support-08-b-outline", (("b_outline",), ("b_chamfer",))),
-    ("fr-rocker-arm-support-09-cavity", (("cavity",), ("b_cavity_chamfer",))),
+    ("fr-rocker-arm-support-03-a-top-mill", (("a1_rough",), ("a1_floor",), ("a1_slant",))),
+    ("fr-rocker-arm-support-04-a-top-walls", (("a1_walls",),)),
+    ("fr-rocker-arm-support-05-a-top-outline", (("a1_outline",), ("a1_chamfer",))),
+    ("fr-rocker-arm-support-06-a-foot-mill", (("a2_rough",), ("a2_floor",), ("a2_slant",))),
+    ("fr-rocker-arm-support-07-a-foot-walls", (("a2_walls",),)),
+    ("fr-rocker-arm-support-08-a-foot-outline", (("a2_outline",), ("a2_chamfer",))),
+    ("fr-rocker-arm-support-09-b-top-mill", (("b1_rough",), ("b1_floor",), ("b1_slant",))),
+    ("fr-rocker-arm-support-10-b-top-walls", (("b1_walls",),)),
+    ("fr-rocker-arm-support-11-b-top-outline", (("b1_outline",), ("b1_chamfer",))),
+    ("fr-rocker-arm-support-12-b-foot-mill", (("b2_rough",), ("b2_floor",), ("b2_slant",))),
+    ("fr-rocker-arm-support-13-b-foot-walls", (("b2_walls",),)),
+    ("fr-rocker-arm-support-14-b-foot-outline", (("b2_outline",), ("b2_chamfer",))),
+    ("fr-rocker-arm-support-15-cavity", (("cavity",), ("b_cavity_chamfer",))),
+)
+# The clampings (cam_nc.travel_findings): each placement of the part on the
+# table, the programs it runs. The halves' turned clampings re-pick G54.
+CLAMPINGS = (
+    ("slab on its bar edge (Setup 2)", "edge", ("fr-rocker-arm-support-01-foot",)),
+    ("side A, top half", "a1", ("fr-rocker-arm-support-02-studs", "fr-rocker-arm-support-03-a-top-mill",
+                                "fr-rocker-arm-support-04-a-top-walls", "fr-rocker-arm-support-05-a-top-outline")),
+    ("side A, foot half (turned)", "a2", ("fr-rocker-arm-support-06-a-foot-mill", "fr-rocker-arm-support-07-a-foot-walls",
+                                          "fr-rocker-arm-support-08-a-foot-outline")),
+    ("side B, top half", "b1", ("fr-rocker-arm-support-09-b-top-mill", "fr-rocker-arm-support-10-b-top-walls",
+                                "fr-rocker-arm-support-11-b-top-outline")),
+    ("side B, foot half (turned)", "b2", ("fr-rocker-arm-support-12-b-foot-mill", "fr-rocker-arm-support-13-b-foot-walls",
+                                          "fr-rocker-arm-support-14-b-foot-outline", "fr-rocker-arm-support-15-cavity")),
 )
 # Every program loads its first tool (M6, the tool setter): each runs after a
 # new clamping on whatever the mill last held.
@@ -90,6 +134,13 @@ LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # tool list among these.
 CAM_TOOLS = ("em-3-8", "spot", "drill-13-32", "drill-5-16", "chamfer")
 IN = 25.4
+# A probe touch's reach (the standing page's Zeroing row): the ball's centre
+# starts .05-.10 off the face, so it stands at most .10 plus the probe's
+# radius .0549 (cnc.touch-probe effective tip 2.79 mm) off it.
+PROBE_OFF_MM = 0.10 * IN + 2.79 / 2
+# The plan's touches on the sawn ends and the jacks' check touches stand
+# 1/4 in in from the far bar edge.
+EDGE_IN_MM = 0.25 * IN
 # ANSI #2 combined drill and countersink, 60° included: the shop record names
 # the tool, not its geometry.
 CENTRE_DRILL = {
@@ -152,7 +203,7 @@ OUTLINE_TOL_MM = 0.01
 PLAN_TOL_MM = 0.01
 # The shop's rigidity screen (cad/docs/traveler-guidelines.md, rule T9): no
 # cut more than about 1 in past a support, no span over about 4 in between
-# two. Setup 4's jacks are checked against both over the whole slab.
+# two. Setups 5 and 6's jacks are checked against both over the whole slab.
 OVERHANG_MAX_MM = 25.4
 SPAN_MAX_MM = 101.6
 
@@ -800,31 +851,130 @@ def _elements(part_seq, tol: float) -> list[dict[str, Any]]:
     return [e for e in out if "centre" in e or math.dist(e["start"], e["end"]) > 1e-9]
 
 
-def _rect_loop(xh: float, yh: float, offset: float):
-    """A rectangle's outside cutter loop, clockwise (climb with M3), from the
-    -Y side's middle, sharp corners rounded at the offset; and the
-    rectangle's elements in the same order."""
-    seq = [
-        ("line", (0.0, -yh - offset), (-xh, -yh - offset)),
-        ("arc", (-xh, -yh - offset), (-xh - offset, -yh), (-xh, -yh)),
-        ("line", (-xh - offset, -yh), (-xh - offset, yh)),
-        ("arc", (-xh - offset, yh), (-xh, yh + offset), (-xh, yh)),
-        ("line", (-xh, yh + offset), (xh, yh + offset)),
-        ("arc", (xh, yh + offset), (xh + offset, yh), (xh, yh)),
-        ("line", (xh + offset, yh), (xh + offset, -yh)),
-        ("arc", (xh + offset, -yh), (xh, -yh - offset), (xh, -yh)),
-        ("line", (xh, -yh - offset), (0.0, -yh - offset)),
-    ]
-    part = [
-        {"name": "foot, from the middle", "start": [0.0, -yh], "end": [-xh, -yh]},
-        {"name": "west end", "start": [-xh, -yh], "end": [-xh, yh]},
-        {"name": "top face", "start": [-xh, yh], "end": [xh, yh]},
-        {"name": "east end", "start": [xh, yh], "end": [xh, -yh]},
-        {"name": "foot, to the middle", "start": [xh, -yh], "end": [0.0, -yh]},
-    ]
+def _rect_half(xh: float, yh: float, offset: float, joint: float, foot: bool):
+    """The rectangle's outside cutter path, clockwise (climb with M3), cut
+    short at the joint line Y ``joint`` on the end faces (X ±``xh``): the
+    foot half from the +X end at the joint down round the foot (-Y) and up
+    the -X end to the joint, the top half from the -X end at the joint up
+    round the top face and down the +X end; sharp corners rounded at the
+    offset. Also the rectangle's elements in the same order."""
+    o = offset
+    if foot:
+        seq = [
+            ("line", (xh + o, joint), (xh + o, -yh)),
+            ("arc", (xh + o, -yh), (xh, -yh - o), (xh, -yh)),
+            ("line", (xh, -yh - o), (-xh, -yh - o)),
+            ("arc", (-xh, -yh - o), (-xh - o, -yh), (-xh, -yh)),
+            ("line", (-xh - o, -yh), (-xh - o, joint)),
+        ]
+        part = [
+            {"name": "east end, from the joint", "start": [xh, joint], "end": [xh, -yh]},
+            {"name": "foot", "start": [xh, -yh], "end": [-xh, -yh]},
+            {"name": "west end, to the joint", "start": [-xh, -yh], "end": [-xh, joint]},
+        ]
+    else:
+        seq = [
+            ("line", (-xh - o, joint), (-xh - o, yh)),
+            ("arc", (-xh - o, yh), (-xh, yh + o), (-xh, yh)),
+            ("line", (-xh, yh + o), (xh, yh + o)),
+            ("arc", (xh, yh + o), (xh + o, yh), (xh, yh)),
+            ("line", (xh + o, yh), (xh + o, joint)),
+        ]
+        part = [
+            {"name": "west end, from the joint", "start": [-xh, joint], "end": [-xh, yh]},
+            {"name": "top face", "start": [-xh, yh], "end": [xh, yh]},
+            {"name": "east end, to the joint", "start": [xh, yh], "end": [xh, joint]},
+        ]
     for e in part:
         e["tol"] = OUTLINE_TOL_MM
     return seq, part
+
+
+def _rrect_half(half: float, rad: float, offset: float, joint: float, foot: bool):
+    """A rounded square's inside cutter path, anticlockwise (climb with M3),
+    cut short at the joint line Y ``joint`` on its X walls: the foot half
+    from the -X wall at the joint down round the -Y side and up the +X wall,
+    the top half from the +X wall up round the +Y side and down the -X wall.
+    Also the square's own elements in the same order and direction."""
+
+    def seq_of(h: float) -> list[tuple]:
+        s = half - rad
+        if foot:
+            return [
+                ("line", (-h, joint), (-h, -s)),
+                ("arc", (-h, -s), (-s, -h), (-s, -s)),
+                ("line", (-s, -h), (s, -h)),
+                ("arc", (s, -h), (h, -s), (s, -s)),
+                ("line", (h, -s), (h, joint)),
+            ]
+        return [
+            ("line", (h, joint), (h, s)),
+            ("arc", (h, s), (s, h), (s, s)),
+            ("line", (s, h), (-s, h)),
+            ("arc", (-s, h), (-h, s), (-s, s)),
+            ("line", (-h, s), (-h, joint)),
+        ]
+
+    if rad - offset <= 0:
+        raise ValueError(f"offset {offset} leaves no corner arc in R{rad}")
+    if not abs(joint) < half - rad:
+        raise ValueError(f"the joint Y{joint:g} is not on the square's straight X walls")
+    return seq_of(half - offset), seq_of(half)
+
+
+def _clip_loop(nodes, joint: float, foot: bool) -> list[tuple[float, float, float]]:
+    """The run of a closed loop of path nodes (first = last) at or in front
+    of the joint line Y ``joint`` (``foot``) or at or behind it, in the
+    loop's order, its two ends on the line (interpolated)."""
+
+    def kept(y: float) -> bool:
+        return y <= joint + 1e-9 if foot else y >= joint - 1e-9
+
+    ring = [tuple(n) for n in nodes[:-1]]
+    start = next(i for i, n in enumerate(ring) if not kept(n[1]))
+    ring = ring[start:] + ring[:start] + [ring[start]]
+    out: list[tuple[float, float, float]] = []
+    for a, b in zip(ring, ring[1:]):
+        if kept(a[1]) != kept(b[1]):
+            t = (joint - a[1]) / (b[1] - a[1])
+            cross = tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+            if not out or math.dist(out[-1], cross) > 1e-9:
+                out.append(cross)
+        if kept(b[1]) and (not out or math.dist(out[-1], b) > 1e-9):
+            out.append(b)
+    if sum(1 for a, b in zip(ring, ring[1:]) if kept(a[1]) != kept(b[1])) != 2:
+        raise ValueError("the joint line does not cut the loop in two")
+    return out
+
+
+_TURNED_WORD = re.compile(r"\b([XYIJ])(-?\d+\.\d+)")
+
+
+def _turn_lines(lines: list[str]) -> list[str]:
+    """Model-frame lines as posted with the part turned end for end about the
+    vertical: X, Y and the arcs' I, J change sign (a rotation: G2 and G3
+    keep their turn, a climb stays a climb)."""
+    return [
+        _TURNED_WORD.sub(lambda m: f"{m.group(1)}{_r(-float(m.group(2))):.3f}", line)
+        for line in lines
+    ]
+
+
+def _turn_xy(point) -> list[float]:
+    return [_r(-point[0]), _r(-point[1])]
+
+
+def _turn_elements(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {**e, **{k: [-e[k][0], -e[k][1]] for k in ("start", "end", "centre") if k in e}}
+        for e in elements
+    ]
+
+
+def _y_extent(lines: list[str]) -> tuple[float, float]:
+    """The lowest and highest Y the lines name."""
+    ys = [float(m.group(1)) for line in lines for m in re.finditer(r"\bY(-?\d+\.\d+)", line)]
+    return min(ys), max(ys)
 
 
 def _chamfer_depth(c: float, g: float) -> tuple[float, float]:
@@ -996,7 +1146,7 @@ def context(
             f"the levels reach {top - bottom:.2f} below the top, past the flutes' {loc}"
         )
     # The boss: inside the cavity by the end mill's diameter and a margin,
-    # so file 09's slot at the cavity wall never meets it; the studs' nuts on it.
+    # so file 15's slot at the cavity wall never meets it; the studs' nuts on it.
     cav = g["cavity"]
     if boss > cav - d - p["boss_margin_mm"] + 1e-9:
         raise ValueError(f"the boss {boss} reaches within the cavity slot's {cav - d}")
@@ -1011,82 +1161,112 @@ def context(
     _agree(plan, "rough_level_mm", top - levels[0])
     floor_rough = web + a
 
-    # Rough raster along X (the slant is level along X), stations across Y
-    # from beside the bar's -Y edge to beside its +Y edge, equal steps.
+    # Rough raster along X (the slant is level along X), stations across Y in
+    # equal steps from one bar edge to the other: the outermost passes'
+    # centres on the widest bar's edges (half the cutter in the bar, inside
+    # the slot the cut declares), so no pass stands farther behind the middle
+    # than the bar's half width, which each clamping reaches at the back.
     def stations(lo: float, hi: float, step: float) -> list[float]:
         n = math.ceil((hi - lo) / step - 1e-9)
         return [lo + (hi - lo) * i / n for i in range(n + 1)]
 
-    rough_ys = stations(-(ys + r - step_r), ys + r - step_r, step_r)
+    # The two halves of each side (the mill's Y reach and the column's
+    # bellows bracket, #4225): each clamping cuts only the back of the slab.
+    # The first (the FOOT toward you, the model frame) cuts the top half,
+    # everything at or behind the joint line; the second (turned end for end
+    # about the vertical, the foot at the back) the foot half, everything in
+    # front of it.
+    joint = p["joint_y_mm"]
+    halves = ("top", "foot")
+    turned = "foot"
+    rough_ys = stations(-ys, ys, step_r)
     _agree(plan, "rough_station_mm", rough_ys[1] - rough_ys[0])
+    # The top half roughs from the back edge forward to the first station at
+    # or in front of the joint, so the waste the finish passes' cutters sweep
+    # where they end on the joint (a cutter radius past it) is cleared in its
+    # own clamping; the foot half takes the stations in front of that, from
+    # the joint side outward, its first a stepover into stock.
+    split = max(i for i, y in enumerate(rough_ys) if y <= joint)
     x_run = (-(xs + r + APPROACH_MM), xs + r + APPROACH_MM)
     rough_field = _Field(
         np, g, wall=a, slant=a, floor=floor_rough, bottom=bottom, boss=boss, radius=r
     )
-    rough_passes = [
-        ("x", y, x_run if i % 2 == 0 else x_run[::-1]) for i, y in enumerate(rough_ys)
-    ]
     rough_link = 1.5 * (rough_ys[1] - rough_ys[0])
-    rough, rough_entries = _raster(
-        rough_field, rough_passes, levels, top, top, clear, rough_link
-    )
+    rough: dict[str, list[str]] = {}
+    rough_entries = 0
+    for half, half_ys in (("top", rough_ys[split:][::-1]), ("foot", rough_ys[:split][::-1])):
+        passes = [
+            ("x", y, x_run if i % 2 == 0 else x_run[::-1]) for i, y in enumerate(half_ys)
+        ]
+        rough[half], entries = _raster(rough_field, passes, levels, top, top, clear, rough_link)
+        rough_entries += entries
 
-    # Floor finish: the web, the walls' allowance kept, passes along X.
+    # Floor finish: the web, the walls' allowance kept, passes along X, each
+    # half its stations, the foot half's from the joint outward.
     floor_field = _Field(
         np, g, wall=a, slant=a, floor=web, bottom=bottom, boss=boss, radius=r
     )
     fy = g["pocket"] - a - r
     floor_ys = stations(-fy, fy, step_f)
-    floor_passes = [
-        ("x", y, (-fy, fy) if i % 2 == 0 else (fy, -fy)) for i, y in enumerate(floor_ys)
-    ]
     floor_link = 1.5 * (floor_ys[1] - floor_ys[0])
-    floor_lines, _ = _raster(
-        floor_field, floor_passes, [web], floor_rough, top, clear, floor_link
-    )
+    floor_lines: dict[str, list[str]] = {}
+    for half in halves:
+        half_ys = [y for y in floor_ys if (y >= joint) == (half == "top")][:: 1 if half == "top" else -1]
+        passes = [
+            ("x", y, (-fy, fy) if i % 2 == 0 else (fy, -fy)) for i, y in enumerate(half_ys)
+        ]
+        floor_lines[half], _ = _raster(
+            floor_field, passes, [web], floor_rough, top, clear, floor_link
+        )
 
-    # Pocket walls: one climb loop (anticlockwise inside) at the web, the
-    # whole wall in one pass. Entered and left square to the wall at the -Y
-    # side's middle from wall_lead, a finish allowance in from the loop: the
-    # cutter there stands in the cleared ring, clear of the allowance, so it
-    # plunges and lifts in air (at the plunge feed down).
-    wall_seq, wall_part = _rrect_loop(
-        g["pocket"], g["pocket_r"], r, outside=False, clockwise=False
-    )
-    wall_start = wall_seq[0][1]
-    wall_lead = (wall_start[0], wall_start[1] + a)
-    walls = [
-        f"G0 Z{_r(clear):.3f}",
-        f"G0 X{_r(wall_lead[0]):.3f} Y{_r(wall_lead[1]):.3f}",
-        f"G0 Z{_r(top + SAFE_MM):.3f}",
-        f"G1 Z{_r(web):.3f} F{{plunge}}",
-        f"G1 X{_r(wall_start[0]):.3f} Y{_r(wall_start[1]):.3f} F{{feed}}",
-        *_loop_gcode(wall_seq, web, clockwise=False),
-        f"G1 X{_r(wall_lead[0]):.3f} Y{_r(wall_lead[1]):.3f} F{{feed}}",
-        f"G1 Z{_r(top + SAFE_MM):.3f} F{{feed}}",
-        f"G0 Z{_r(clear):.3f}",
-    ]
+    def entered(seq, z: float, clockwise: bool, lead_in, lead_out) -> list[str]:
+        """A finish path at ``z``, entered and left square to its wall from a
+        lead an allowance off it in the cleared waste, plunging and lifting in
+        air (at the plunge feed down)."""
+        start = seq[0][1]
+        return [
+            f"G0 Z{_r(clear):.3f}",
+            f"G0 X{_r(lead_in[0]):.3f} Y{_r(lead_in[1]):.3f}",
+            f"G0 Z{_r(top + SAFE_MM):.3f}",
+            f"G1 Z{_r(z):.3f} F{{plunge}}",
+            f"G1 X{_r(start[0]):.3f} Y{_r(start[1]):.3f} F{{feed}}",
+            *_loop_gcode(seq, z, clockwise=clockwise),
+            f"G1 X{_r(lead_out[0]):.3f} Y{_r(lead_out[1]):.3f} F{{feed}}",
+            f"G1 Z{_r(top + SAFE_MM):.3f} F{{feed}}",
+            f"G0 Z{_r(clear):.3f}",
+        ]
 
-    # Outline: one climb loop (clockwise outside) at the outline's bottom, the
-    # whole wall in one pass, entered and left the same way outside the
-    # foot's middle, in the margin the rough cleared.
-    out_seq, out_part = _rect_loop(xe, yt, r)
-    out_start = out_seq[0][1]
-    out_lead = (out_start[0], out_start[1] - a)
-    outline = [
-        f"G0 Z{_r(clear):.3f}",
-        f"G0 X{_r(out_lead[0]):.3f} Y{_r(out_lead[1]):.3f}",
-        f"G0 Z{_r(top + SAFE_MM):.3f}",
-        f"G1 Z{_r(bottom):.3f} F{{plunge}}",
-        f"G1 X{_r(out_start[0]):.3f} Y{_r(out_start[1]):.3f} F{{feed}}",
-        *_loop_gcode(out_seq, bottom, clockwise=True),
-        f"G1 X{_r(out_lead[0]):.3f} Y{_r(out_lead[1]):.3f} F{{feed}}",
-        f"G1 Z{_r(top + SAFE_MM):.3f} F{{feed}}",
-        f"G0 Z{_r(clear):.3f}",
-    ]
+    # Pocket walls: each half's climb path (anticlockwise inside) at the web,
+    # the whole wall in one pass, from the joint on one X wall round to the
+    # joint on the other; the leads an allowance in from the wall, in the
+    # ring the rough cleared. Outline: each half's climb path (clockwise
+    # outside) at the outline's bottom, from the joint on one end face round
+    # to the joint on the other; the leads an allowance out, in the margin
+    # the rough cleared.
+    walls: dict[str, list[str]] = {}
+    wall_parts: dict[str, list[dict[str, Any]]] = {}
+    wall_leads: dict[str, list[tuple[float, float]]] = {}
+    outline: dict[str, list[str]] = {}
+    out_parts: dict[str, list[dict[str, Any]]] = {}
+    out_leads: dict[str, list[tuple[float, float]]] = {}
+    for half in halves:
+        seq, part_seq = _rrect_half(g["pocket"], g["pocket_r"], r, joint, half == "foot")
+        wall_leads[half] = [
+            (pt[0] - math.copysign(a, pt[0]), pt[1]) for pt in (seq[0][1], seq[-1][2])
+        ]
+        walls[half] = entered(seq, web, False, *wall_leads[half])
+        wall_parts[half] = _elements(part_seq, OUTLINE_TOL_MM)
+        seq, out_parts[half] = _rect_half(xe, yt, r, joint, half == "foot")
+        out_leads[half] = [
+            (pt[0] + math.copysign(a, pt[0]), pt[1]) for pt in (seq[0][1], seq[-1][2])
+        ]
+        outline[half] = entered(seq, bottom, True, *out_leads[half])
 
     # Slant finish: passes along Y (the slant falls along Y, so the cutter's
     # trailing edge sweeps it), stations along X; the walls already final.
+    # Over the end rims each pass runs to the joint from its half's side;
+    # beside the pocket, over the foot's and the top face's rims, each pass
+    # lies wholly in one half.
     slant_field = _Field(
         np, g, wall=0.0, slant=0.0, floor=web, bottom=bottom, boss=boss, radius=r
     )
@@ -1094,26 +1274,28 @@ def context(
     _agree(plan, "slant_station_mm", slant_xs[1] - slant_xs[0])
     y_out = yt + r + APPROACH_MM
     inner = g["pocket"] - r
-    slant_passes = []
-    for i, x in enumerate(slant_xs):
-        spans = (
-            [(-y_out, y_out)] if abs(x) >= inner else [(-y_out, -inner), (inner, y_out)]
+    if not abs(joint) < inner:
+        raise ValueError("the joint does not cross the pocket's X walls")
+    slant: dict[str, list[str]] = {}
+    for half in halves:
+        foot = half == "foot"
+        passes = []
+        for i, x in enumerate(slant_xs):
+            if abs(x) >= inner:
+                span = (-y_out, joint) if foot else (joint, y_out)
+            else:
+                span = (-y_out, -inner) if foot else (inner, y_out)
+            passes.append(("y", x, span if i % 2 == 0 else span[::-1]))
+        # Only where the cutter meets the rim, on the field itself: the walls
+        # are final and the floor below, so a pass ends where it leaves the rim.
+        slant[half], _ = _raster(
+            slant_field, passes, [-math.inf], top, top, clear, 1.5 * step_s, rim_only=True
         )
-        slant_passes += [("y", x, span if i % 2 == 0 else span[::-1]) for span in spans]
-    # Only where the cutter meets the rim, on the field itself: the walls
-    # are final and the floor below, so a pass ends where it leaves the rim.
-    slant, _ = _raster(
-        slant_field,
-        slant_passes,
-        [-math.inf],
-        top,
-        top,
-        clear,
-        1.5 * step_s,
-        rim_only=True,
-    )
     slant_low = min(
-        float(m.group(1)) for line in slant if (m := re.search(r" Z(-?[\d.]+) F", line))
+        float(m.group(1))
+        for half in halves
+        for line in slant[half]
+        if (m := re.search(r" Z(-?[\d.]+) F", line))
     )
     if not g["zt"] - 1e-3 <= slant_low <= g["zt"] + 0.1:
         raise ValueError(
@@ -1209,20 +1391,33 @@ def context(
         out += [f"G1 Z{_r(top + SAFE_MM):.3f} F{{feed}}", f"G0 Z{_r(clear):.3f}"]
         return out
 
-    # Side A's cavity rim: a groove along the cavity line on the web (file 09's
-    # slot from side B stops above the web's A face and meets this groove).
-    # Side B's: its real edge, cut in file 09 after the cavity slot, the boss
-    # still standing on its tabs and studs.
-    chamfers = {
-        "a": loop(outer_nodes)
-        + loop(pocket_nodes)
-        + loop(cavity_nodes, ramp_mm=p["groove_ramp_mm"]),
-        "b": loop(outer_nodes) + loop(pocket_nodes),
-    }
-    chamfer_low = {
-        "a": min(n[2] for n in (*outer_nodes, *pocket_nodes, *cavity_nodes)),
-        "b": min(n[2] for n in (*outer_nodes, *pocket_nodes)),
-    }
+    # Each half chamfers the outline's and the pocket rim's edges on its side
+    # of the joint, from the joint round to the joint. Side A's cavity rim: a
+    # groove along the cavity line on the web, whole in the second (turned)
+    # clamping (file 15's slot from side B stops above the web's A face and
+    # meets it). Side B's: its real edge, cut in file 15 after the cavity
+    # slot, the boss still standing on its tabs and studs.
+    chamfers: dict[tuple[str, str], list[str]] = {}
+    chamfer_low: dict[tuple[str, str], float] = {}
+    for half in halves:
+        runs = [_clip_loop(nodes, joint, half == "foot") for nodes in (outer_nodes, pocket_nodes)]
+        edges = [line for run in runs for line in loop(run)]
+        low = min(n[2] for run in runs for n in run)
+        chamfers[("b", half)], chamfer_low[("b", half)] = edges, low
+        if half != turned:
+            chamfers[("a", half)], chamfer_low[("a", half)] = edges, low
+        else:
+            chamfers[("a", half)] = edges + loop(cavity_nodes, ramp_mm=p["groove_ramp_mm"])
+            chamfer_low[("a", half)] = min(low, min(n[2] for n in cavity_nodes))
+    # The second clamping's paths as posted with the part turned end for end.
+    for paths in (rough, floor_lines, walls, outline, slant):
+        paths[turned] = _turn_lines(paths[turned])
+    for side in ("a", "b"):
+        chamfers[(side, turned)] = _turn_lines(chamfers[(side, turned)])
+    wall_parts[turned] = _turn_elements(wall_parts[turned])
+    out_parts[turned] = _turn_elements(out_parts[turned])
+    wall_leads[turned] = [_turn_xy(pt) for pt in wall_leads[turned]]
+    out_leads[turned] = [_turn_xy(pt) for pt in out_leads[turned]]
     cavity_chamfer = loop(cavity_nodes)
     cavity_chamfer_low = min(n[2] for n in cavity_nodes)
     rpm_cm, feed_cm = _setting(plan, shop, "chamfers")
@@ -1234,7 +1429,17 @@ def context(
     spot_z = top - _spot_depth(spot_dia)
     if spot_dia >= d1332:
         raise ValueError("the stud spot would chamfer its hole")
-    studs = [(-stud_x, 0.0), (stud_x, 0.0)]
+    # The stud line half a T-slot pitch behind the middle: in the first
+    # clamping it stands over the middle T-slot, turned end for end over the
+    # front one, the part's middle at one place on the table in both. The
+    # datum hole on the middle line as far in front of the middle: every
+    # later clamping picks X0 Y0 on it (the bar's front edge overhangs the
+    # table, out of the spindle's reach), clear of the studs in each.
+    _agree(plan, "stud_y_mm", p["slot_pitch_mm"] / 2)
+    stud_y = p["stud_y_mm"]
+    studs = [(-stud_x, stud_y), (stud_x, stud_y)]
+    datum_hole = (0.0, -stud_y)
+    drilled = [*studs, datum_hole]
     stud_tip = -top - p["drill_past_mm"] - _point(d1332)
     _agree(plan, "stud_tip_mm", stud_tip)
     rpm_sp, feed_sp = _setting(plan, shop, "stud spots")
@@ -1245,18 +1450,20 @@ def context(
         raise ValueError(
             "'stud holes' peck is not process.stud_peck_mm with full retract"
         )
-    # The holes clear the centre blocks under the slab.
-    if p["block_inner_y_mm"] <= d1332 / 2:
-        raise ValueError("a stud hole meets a centre block")
-    stud_spot_lines = [line for xy in studs for line in _spot(xy, top, spot_z, clear)]
+    # The holes clear the blocks under the slab: side A's corner blocks
+    # outside them, side B's boss blocks inside the studs (the datum hole
+    # over their meeting line, probed from the top only).
+    if not p["boss_block_x_mm"] < stud_x - d1332 / 2 < stud_x + d1332 / 2 < p["corner_block_inner_x_mm"]:
+        raise ValueError("a stud hole meets a block under the slab")
+    stud_spot_lines = [line for xy in drilled for line in _spot(xy, top, spot_z, clear)]
     stud_drill_lines = [
-        line for xy in studs for line in _pecked(xy, top, stud_tip, peck_13, clear)
+        line for xy in drilled for line in _pecked(xy, top, stud_tip, peck_13, clear)
     ]
 
     # Counterbores for the flange nuts in side A's boss, so side A's nuts and
     # stud ends sit below the top: T1 drops into each drilled hole and
-    # circles out (climb), level by level. The boss is waste: file 09 frees it
-    # and it comes out at that file's M6 T5 stop.
+    # circles out (climb), level by level. The boss is waste: file 15 frees it
+    # and it comes out at the bench.
     cb_r = p["stud_cbore_dia_mm"] / 2
     cb_floor = top - p["stud_cbore_depth_mm"]
     if d >= d1332:
@@ -1288,7 +1495,7 @@ def context(
         cbore_lines.append(f"G1 Z{_r(top + SAFE_MM):.3f} F{{feed}}")
     cbore_lines.append(f"G0 Z{_r(clear):.3f}")
 
-    # --- File 09: the cavity slot through the web (side B up) -------------------
+    # --- File 15: the cavity slot through the web (side B up) -------------------
     # The slot stops cavity_floor_mm above the web's A face: under side A's
     # groove apex (so the slot meets the groove and the wall is parted all
     # round) and no higher than the groove's chamfer on the wall (so the
@@ -1354,21 +1561,22 @@ def context(
             }
         )
 
-    # --- Setup 4's jacks (the plan's Holding) ------------------------------------
-    # Eight, under side A's slant face just inside the outline: at the four
-    # corners, the end faces' middles and the foot's and top face's middles.
-    # Each stands on the rim (outside the pocket, inside the outline), whose
-    # slant face lies at least the top edge's half width off the mid-plane on
-    # side A: below every side-B cut, which reaches outline_past_mm past it.
-    # Against the rigidity screen: the largest slab (all of it is cut in
-    # Setup 4) stands no more than OVERHANG_MAX_MM past the jacks, its
-    # corners no farther from the corner jacks, and no two neighbouring
-    # jacks along an edge stand SPAN_MAX_MM apart.
-    jx, jy = p["rim_jack_x_mm"], p["rim_jack_y_mm"]
-    jack_rows = {"x": [-jx, 0.0, jx], "y": [-jy, 0.0, jy]}
-    jacks = [
-        (x, y) for x in jack_rows["x"] for y in jack_rows["y"] if (x, y) != (0.0, 0.0)
-    ]
+    # --- Setups 5 and 6's jacks (the plan's Holding) -----------------------------
+    # Seven, under side A's slant face just inside the outline, set the same
+    # in both clampings (each cuts the back of the slab): three in the back
+    # row (the corners and the middle), two at the end faces' middles, two
+    # under the end faces front_jack_y_mm in front of the middle (the slab's
+    # front stands off the table, and nothing in front of them is cut). Each
+    # stands on the rim (outside the pocket, inside the outline), whose slant
+    # face lies at least the top edge's half width off the mid-plane on side
+    # A: below every side-B cut, which reaches outline_past_mm past it.
+    # Against the rigidity screen: the largest slab stands no more than
+    # OVERHANG_MAX_MM past the back and end jacks, its back corners no
+    # farther from the corner jacks, no two neighbouring jacks stand
+    # SPAN_MAX_MM apart, and (below, with the clampings) no cut lies more
+    # than OVERHANG_MAX_MM in front of the front row.
+    jx, jy, fjy = p["rim_jack_x_mm"], p["rim_jack_y_mm"], p["front_jack_y_mm"]
+    jacks = [(-jx, jy), (0.0, jy), (jx, jy), (-jx, 0.0), (jx, 0.0), (-jx, -fjy), (jx, -fjy)]
     for x, y in jacks:
         if not (abs(x) < xe and abs(y) < yt) or max(abs(x), abs(y)) <= g["pocket"]:
             raise ValueError(
@@ -1383,7 +1591,7 @@ def context(
         or ys - jy > OVERHANG_MAX_MM
     ):
         raise ValueError(f"the slab stands {corner:.1f} past its corner jacks")
-    if max(jx, jy) > SPAN_MAX_MM:
+    if max(jx, jy, fjy) > SPAN_MAX_MM:
         raise ValueError("two neighbouring jacks stand more than the span screen apart")
 
     def tabbed(seq, z: float, over: float) -> list[str]:
@@ -1490,15 +1698,17 @@ def context(
     if missing:
         raise ValueError(f"plan tools lack {missing}")
 
+    # Each side's top half, and its foot half turned end for end about Z.
     frames = {
-        "a": _frame([0.0, 0.0, 0.0], [0, 1, 0], [0, 0, 1]),
-        "b": _frame([0.0, 0.0, 0.0], [0, 1, 0], [0, 0, -1]),
+        "a1": _frame([0.0, 0.0, 0.0], [0, 1, 0], [0, 0, 1]),
+        "a2": _frame([0.0, 0.0, 0.0], [0, -1, 0], [0, 0, 1]),
+        "b1": _frame([0.0, 0.0, 0.0], [0, 1, 0], [0, 0, -1]),
+        "b2": _frame([0.0, 0.0, 0.0], [0, -1, 0], [0, 0, -1]),
         "foot": _frame([0.0, -edge_y, 0.0], [0, 0, 1], [0, -1, 0]),
     }
     slab = [[-xs, xs], [-ys, ys], [-top, top]]
     stocks = {
-        "a": slab,
-        "b": slab,
+        **{key: slab for key in ("a1", "a2", "b1", "b2")},
         "foot": [[-xs, xs], [-top, top], [-2 * ys, 0.0]],
     }
     for key, frame in frames.items():
@@ -1549,8 +1759,8 @@ def context(
         {
             **spot_tool,
             "label": "studs spot",
-            "frame": "a",
-            "stock": stocks["a"],
+            "frame": "a1",
+            "stock": stocks["a1"],
             "ops": [["stud_spot", "spot stud holes", stud_spot_lines]],
         },
         {
@@ -1564,53 +1774,55 @@ def context(
                 tip_angle=DRILL_POINT_DEG,
             ),
             "label": "studs drill",
-            "frame": "a",
-            "stock": stocks["a"],
+            "frame": "a1",
+            "stock": stocks["a1"],
             "ops": [["stud_drill", "drill stud holes", stud_drill_lines]],
         },
         {
             **em_tool,
             "label": "studs counterbores",
-            "frame": "a",
-            "stock": stocks["a"],
+            "frame": "a1",
+            "stock": stocks["a1"],
             "ops": [["stud_cbore", "counterbore stud holes", cbore_lines]],
         },
     ]
     # "studs": the side whose nuts and studs stand while the section runs.
     for side in ("a", "b"):
-        for key, label, lines in (
-            ("rough", "rough levels", rough),
-            ("floor", "floor finish", floor_lines),
-            ("walls", "pocket walls", walls),
-            ("outline", "outline finish", outline),
-            ("slant", "slant finish", slant),
-        ):
+        for n, half in enumerate(halves, 1):
+            frame = f"{side}{n}"
+            for key, label, lines in (
+                ("rough", "rough levels", rough[half]),
+                ("floor", "floor finish", floor_lines[half]),
+                ("walls", "pocket walls", walls[half]),
+                ("outline", "outline finish", outline[half]),
+                ("slant", "slant finish", slant[half]),
+            ):
+                jobs.append(
+                    {
+                        **em_tool,
+                        "label": f"{frame} {label}",
+                        "frame": frame,
+                        "stock": stocks[frame],
+                        "studs": side,
+                        "ops": [[f"{frame}_{key}", label, lines]],
+                    }
+                )
             jobs.append(
                 {
-                    **em_tool,
-                    "label": f"{side} {label}",
-                    "frame": side,
-                    "stock": stocks[side],
+                    **cm_tool,
+                    "label": f"{frame} chamfers",
+                    "frame": frame,
+                    "stock": stocks[frame],
                     "studs": side,
-                    "ops": [[f"{side}_{key}", label, lines]],
+                    "ops": [[f"{frame}_chamfer", "chamfers", chamfers[(side, half)]]],
                 }
             )
-        jobs.append(
-            {
-                **cm_tool,
-                "label": f"{side} chamfers",
-                "frame": side,
-                "stock": stocks[side],
-                "studs": side,
-                "ops": [[f"{side}_chamfer", "chamfers", chamfers[side]]],
-            }
-        )
     jobs.append(
         {
             **em_tool,
             "label": "cavity",
-            "frame": "b",
-            "stock": stocks["b"],
+            "frame": "b2",
+            "stock": stocks["b2"],
             "studs": "b",
             "ops": [["cavity", "cavity", cavity_lines]],
         }
@@ -1619,8 +1831,8 @@ def context(
         {
             **cm_tool,
             "label": "cavity rim",
-            "frame": "b",
-            "stock": stocks["b"],
+            "frame": "b2",
+            "stock": stocks["b2"],
             "studs": "b",
             "ops": [["b_cavity_chamfer", "cavity rim chamfer", cavity_chamfer]],
         }
@@ -1653,20 +1865,27 @@ def context(
     # --- Checks ------------------------------------------------------------------
     # Each side's nuts sit on their seat: side A's on its counterbores'
     # floors, side B's on the boss's uncut face; each stud's end at most
-    # stud_above_seat_mm above it.
+    # stud_above_seat_mm above it. The studs in each clamping's frame: the
+    # second clamping of each side turned end for end (the pairs are
+    # symmetric in X, so turning end over end leaves them where they were).
     seats = {"a": cb_floor, "b": top}
     stud_end = {side: seat + p["stud_above_seat_mm"] for side, seat in seats.items()}
+    studs_in = {
+        f"{side}{n}": [(x, y) if n == 1 else (-x, -y) for x, y in studs]
+        for side in seats
+        for n in (1, 2)
+    }
     nuts = {
-        side: [
+        frame: [
             {
-                "name": f"stud at X{x:g}",
+                "name": f"stud at X{x:g} Y{y:g}",
                 "centre": [x, y],
                 "radius": NUT_RADIUS_MM,
-                "z_top": stud_end[side],
+                "z_top": stud_end[frame[0]],
             }
-            for x, y in studs
+            for x, y in at
         ]
-        for side in seats
+        for frame, at in studs_in.items()
     }
     # The spindle nose over the studs, in every section cut with the studs
     # in, every tool: each move whose path passes within the nose's radius of
@@ -1709,7 +1928,7 @@ def context(
                     raise ValueError(
                         f"{key}: the collet comes down to the stock's top (tip Z{low:.3f})"
                     )
-                for sx, sy in studs:
+                for sx, sy in studs_in[job["frame"]]:
                     if (
                         _segment_distance(pos[:2], end[:2], (sx, sy)) < nose_reach
                         and low + face < stud_end[side] + NOSE_CLEAR_MM
@@ -1735,8 +1954,8 @@ def context(
             "east strap",
             (p["slab_strap_x_mm"] - STRAP_NOSE_MM, far),
             (
-                -p["slab_strap_y_mm"] - STRAP_HALF_WIDTH_MM,
-                -p["slab_strap_y_mm"] + STRAP_HALF_WIDTH_MM,
+                p["slab_strap_y_mm"] - STRAP_HALF_WIDTH_MM,
+                p["slab_strap_y_mm"] + STRAP_HALF_WIDTH_MM,
             ),
             top + STRAP_HEIGHT_MM,
         ),
@@ -1758,26 +1977,35 @@ def context(
         )
         for name in ("west", "east")
     ]
-    ring_points = [
-        [_r(x), _r(y)]
-        for x in np.arange(-g["pocket"] + a + 1.0, g["pocket"] - a - 1.0 + 1e-9, 5.0)
-        for y in np.arange(-g["pocket"] + a + 1.0, g["pocket"] - a - 1.0 + 1e-9, 5.0)
-        # Between the boss and the cavity line is waste file 09 cuts out.
-        if max(abs(x), abs(y)) > cav - 1.0
-        and bool(
-            _rrect_inside(
-                np,
-                np.array([x]),
-                np.array([y]),
-                g["pocket"] - a - 1.0,
-                g["pocket_r"] - a - 1.0,
-            )[0]
-        )
-    ]
+    # The pocket ring each half's floor leaves cleared, in its clamping's
+    # frame: the top half's at or behind the joint, the foot half's in front
+    # of it (each half's floor passes reach a cutter radius past it).
+    ring_points = {half: [] for half in halves}
+    for x in np.arange(-g["pocket"] + a + 1.0, g["pocket"] - a - 1.0 + 1e-9, 5.0):
+        for y in np.arange(-g["pocket"] + a + 1.0, g["pocket"] - a - 1.0 + 1e-9, 5.0):
+            # Between the boss and the cavity line is waste file 15 cuts out.
+            if max(abs(x), abs(y)) <= cav - 1.0 or not bool(
+                _rrect_inside(
+                    np,
+                    np.array([x]),
+                    np.array([y]),
+                    g["pocket"] - a - 1.0,
+                    g["pocket_r"] - a - 1.0,
+                )[0]
+            ):
+                continue
+            if y >= joint:
+                ring_points["top"].append([_r(x), _r(y)])
+            else:
+                ring_points["foot"].append(_turn_xy((x, y)))
     expect: list[list[Any]] = []
-    fr_foot, fr01, a_mill, a_walls, a_outline, b_mill, b_walls, b_outline, fr_cavity = (
-        name for name, _ops in PROGRAMS
-    )
+    program_names = [name for name, _ops in PROGRAMS]
+    fr_foot, fr01, fr_cavity = program_names[0], program_names[1], program_names[-1]
+    # Each side's half: its mill, walls and outline files.
+    half_files = {
+        (side, half): program_names[2 + 3 * i : 5 + 3 * i]
+        for i, (side, half) in enumerate((s, h) for s in ("a", "b") for h in halves)
+    }
 
     def hole_checks(centres, bottom_z, radius, z_top, boxes):
         return [
@@ -1796,8 +2024,8 @@ def context(
 
     for k_, checks in enumerate(
         (
-            hole_checks(studs, spot_z, CENTRE_DRILL["body_mm"] / 2, top, end_straps),
-            hole_checks(studs, stud_tip, d1332 / 2, top, end_straps),
+            hole_checks(drilled, spot_z, CENTRE_DRILL["body_mm"] / 2, top, end_straps),
+            hole_checks(drilled, stud_tip, d1332 / 2, top, end_straps),
         )
     ):
         expect += [[f"{fr01}@{k_}", check, kwargs] for check, kwargs in checks]
@@ -1821,13 +2049,22 @@ def context(
         [f"{fr01}@2", "keep_out", {"radius": r, "boxes": end_straps}],
     ]
 
-    def side_checks(side: str, mill: str, walls_name: str, outline_name: str) -> None:
+    def half_checks(side: str, half: str) -> None:
+        mill, walls_name, outline_name = half_files[(side, half)]
+        frame = f"{side}{halves.index(half) + 1}"
         common = [
             ["rapids_clear", {"z_top": top}],
             ["feed_out", {"z_top": top}],
             ["air_feed", {"z_top": top}],
-            ["keep_out", {"radius": r, "circles": nuts[side]}],
+            ["keep_out", {"radius": r, "circles": nuts[frame]}],
         ]
+
+        def leads(points, z: float) -> list[dict[str, Any]]:
+            return [
+                {"centre": [_r(pt[0]), _r(pt[1])], "radius": a + OUTLINE_TOL_MM, "levels": [_r(z)]}
+                for pt in points
+            ]
+
         expect.extend(
             [
                 [
@@ -1839,7 +2076,7 @@ def context(
                 [mill, "pauses", {"z_top": top, "count": 0}],
                 [mill, "depth", {"z_min": _r(bottom)}],
                 *([mill, check, kwargs] for check, kwargs in common),
-                [mill, "cleared", {"points": ring_points, "radius": r, "z": _r(web)}],
+                [mill, "cleared", {"points": ring_points[half], "radius": r, "z": _r(web)}],
                 [
                     walls_name,
                     "tool_changes",
@@ -1853,15 +2090,9 @@ def context(
                     walls_name,
                     "outline",
                     {
-                        "elements": _elements(wall_part, OUTLINE_TOL_MM),
+                        "elements": wall_parts[half],
                         "passes": [{"offset": r, "levels": [_r(web)]}],
-                        "leads": [
-                            {
-                                "centre": [_r(wall_lead[0]), _r(wall_lead[1])],
-                                "radius": a + OUTLINE_TOL_MM,
-                                "levels": [_r(web)],
-                            }
-                        ],
+                        "leads": leads(wall_leads[half], web),
                         "z_top": top,
                         "cut": "climb",
                         "part": "right",
@@ -1884,28 +2115,22 @@ def context(
                     f"{outline_name}@0",
                     "outline",
                     {
-                        "elements": out_part,
+                        "elements": out_parts[half],
                         "passes": [{"offset": r, "levels": [_r(bottom)]}],
-                        "leads": [
-                            {
-                                "centre": [_r(out_lead[0]), _r(out_lead[1])],
-                                "radius": a + OUTLINE_TOL_MM,
-                                "levels": [_r(bottom)],
-                            }
-                        ],
+                        "leads": leads(out_leads[half], bottom),
                         "z_top": top,
                         "cut": "climb",
                         "part": "right",
                     },
                 ],
-                [f"{outline_name}@1", "depth", {"z_min": _r(chamfer_low[side])}],
+                [f"{outline_name}@1", "depth", {"z_min": _r(chamfer_low[(side, half)])}],
                 [f"{outline_name}@1", "rapids_clear", {"z_top": top}],
                 [f"{outline_name}@1", "feed_out", {"z_top": top}],
                 [f"{outline_name}@1", "air_feed", {"z_top": top}],
                 [
                     f"{outline_name}@1",
                     "keep_out",
-                    {"radius": cm_r, "circles": nuts[side]},
+                    {"radius": cm_r, "circles": nuts[frame]},
                 ],
             ]
         )
@@ -1913,8 +2138,9 @@ def context(
     # The slant finish's lowest point is the top edge's (checked above): the
     # mill program's depth is the outline's bottom, the levels' last.
 
-    side_checks("a", a_mill, a_walls, a_outline)
-    side_checks("b", b_mill, b_walls, b_outline)
+    for side in ("a", "b"):
+        for half in halves:
+            half_checks(side, half)
     expect += [
         [
             fr_cavity,
@@ -1931,13 +2157,13 @@ def context(
         [f"{fr_cavity}@0", "rapids_clear", {"z_top": top}],
         [f"{fr_cavity}@0", "feed_out", {"z_top": top}],
         [f"{fr_cavity}@0", "air_feed", {"z_top": top}],
-        [f"{fr_cavity}@0", "keep_out", {"radius": r, "circles": nuts["b"]}],
+        [f"{fr_cavity}@0", "keep_out", {"radius": r, "circles": nuts["b2"]}],
         # The boss stands on its tabs and studs while the rim is chamfered.
         [f"{fr_cavity}@1", "depth", {"z_min": _r(cavity_chamfer_low)}],
         [f"{fr_cavity}@1", "rapids_clear", {"z_top": top}],
         [f"{fr_cavity}@1", "feed_out", {"z_top": top}],
         [f"{fr_cavity}@1", "air_feed", {"z_top": top}],
-        [f"{fr_cavity}@1", "keep_out", {"radius": cm_r, "circles": nuts["b"]}],
+        [f"{fr_cavity}@1", "keep_out", {"radius": cm_r, "circles": nuts["b2"]}],
         [
             f"{fr_cavity}@0",
             "outline",
@@ -1988,6 +2214,88 @@ def context(
         [fr_foot, "depth", {"z_min": _r(foot_tip)}],
     ]
 
+    # --- The clampings and their reach on the table (#4225) -----------------
+    # The slab's middle stands stud_y_mm in front of the middle T-slot's
+    # centre line in every side clamping (the stud line on the middle slot,
+    # turned end for end on the front one); Setup 2's slab stands on the
+    # middle slot. Each clamping reaches its files' moves and the plan's
+    # touches and trams, in its own frame: the sawn ends' touches and tram
+    # (from 1/4 in in from the far bar edge), the slot's walls, the datum
+    # hole and the stud holes, the pocket's back wall and its X walls, the
+    # tram along the first clamping's end face, the jacks' check touches
+    # over each row. The plan prints each half's extremes for the jog checks.
+    _agree(plan, "slot_y_mm", p["table_depth_mm"] / 2)
+    _agree(plan, "wall_probe_y_mm", (g["pocket"] - g["pocket_r"] - joint) / 2)
+    _agree(plan, "edge_y_reach_mm", top + PROBE_OFF_MM)
+    _agree(plan, "slab_y0_mm", p["slot_y_mm"] - stud_y)
+    _agree(plan, "slab_overhang_mm", ys - p["slab_y0_mm"])
+    lines_of = {key: lines for job in jobs for key, _label, lines in job["ops"]}
+    sections_of = dict(PROGRAMS)
+    far = ys - EDGE_IN_MM
+    back_wall = g["pocket"] - PROBE_OFF_MM
+    probe_y = p["wall_probe_y_mm"]
+    tram = [
+        -joint - p["tram_clear_mm"] - p["tram_length_mm"],
+        -joint - p["tram_clear_mm"],
+    ]
+    hole = d1332 / 2
+    half_slot = p["slot_width_mm"] / 2
+    jack_rows = [far, 0.0, -fjy]
+    stations = {
+        "edge": [-p["edge_y_reach_mm"], p["edge_y_reach_mm"]],
+        "a1": [far, stud_y - half_slot, stud_y + half_slot, back_wall, probe_y],
+        "a2": [stud_y - hole, stud_y + hole, *tram, back_wall, probe_y],
+        "b1": [-stud_y - hole, -stud_y + hole, *jack_rows, back_wall, probe_y],
+        "b2": [stud_y - hole, stud_y + hole, *tram, *jack_rows, back_wall, probe_y, -(cav - PROBE_OFF_MM), cav - PROBE_OFF_MM],
+    }
+    # What stands farthest back on the table in each clamping, in its frame:
+    # the slab's far face (every block, jack, stud and clamp stands under or
+    # in front of it).
+    rear = {"edge": top, **{key: ys for key in ("a1", "a2", "b1", "b2")}}
+    # The supports' front rows: side A's front corner blocks, side B's front
+    # jacks; the slab in front of them is never cut, and they stand on the table.
+    front_support = {"a": -p["front_block_y_mm"], "b": -fjy}
+    for side, y in front_support.items():
+        if p["slab_y0_mm"] + y < 0.0:
+            raise ValueError(f"side {side.upper()}'s front supports stand off the table's front edge")
+    clampings = []
+    spans = {}
+    for name, key, programs in CLAMPINGS:
+        lines = [
+            line
+            for program in programs
+            for section in sections_of[program]
+            for op_key in section
+            for line in lines_of[op_key]
+        ]
+        low, high = _y_extent(lines)
+        if key != "edge" and low < front_support[key[0]] - OVERHANG_MAX_MM:
+            raise ValueError(f"{name} cuts {front_support[key[0]] - low:.1f} in front of its front supports")
+        spans[key] = (min(low, *stations[key]), max(high, *stations[key]))
+        # The column's bellows bracket (owner, 2026-12-08): 177.8 behind the
+        # spindle at table height, so at the clamping's front-most Y all that
+        # stands on the table stays column_clear_mm short of it.
+        gap = p["column_reach_mm"] - (rear[key] - spans[key][0])
+        if gap < p["column_clear_mm"]:
+            raise ValueError(f"{name}: the slab's far face comes {gap:.1f} from the column's bellows bracket")
+        clampings.append(
+            {
+                "name": name,
+                "programs": list(programs),
+                "reach": {"y": [_r(y) for y in stations[key]]},
+                "table_y0_mm": p["slot_y_mm"] if key == "edge" else p["slab_y0_mm"],
+            }
+        )
+    # Each half's extremes, both sides' clampings together (the plan's jog
+    # checks go to these in all of that half's clampings).
+    for half, keys in (("top", ("a1", "b1")), ("foot", ("a2", "b2"))):
+        low = min(spans[key][0] for key in keys)
+        high = max(spans[key][1] for key in keys)
+        _agree(plan, f"{half}_half_y_min_mm", low)
+        _agree(plan, f"{half}_half_y_max_mm", high)
+        _agree(plan, f"{half}_half_y_span_mm", high - low)
+        _agree(plan, f"{half}_half_column_gap_mm", p["column_reach_mm"] - (ys - low))
+
     return {
         "stem": STEM,
         "step": step_path,
@@ -1999,6 +2307,7 @@ def context(
         "manual": {},
         "expect": expect,
         "rough_entries": rough_entries,
+        "clampings": clampings,
     }
 
 

@@ -12,6 +12,7 @@ import _shop_equipment
 
 _FCM = json.loads(_cam_programs.MACHINE_PATH.read_text(encoding="utf-8"))
 _CONTROLLER = _shop_equipment.merge([_cam_programs.CNC_EQUIPMENT_PATH])["cnc"]["pm-30mv-controller"]
+_TRAVEL = _process_plans.load_shop()["machines"]["pm-30mv"]["travel_mm"]
 
 
 def test_axes_are_the_controllers_travel_and_rates():
@@ -20,7 +21,7 @@ def test_axes_are_the_controllers_travel_and_rates():
     assert sorted(axes) == ["X", "Y", "Z"]
     for name, axis in axes.items():
         key = name.lower()
-        assert axis["limits"] == {"min": -_CONTROLLER["max_travel_mm"][key], "max": 0.0}, name
+        assert axis["limits"] == {"min": -_TRAVEL[key], "max": 0.0}, name
         assert axis["max_velocity"] == _CONTROLLER["max_rate_mm_per_min"][key], name
 
 

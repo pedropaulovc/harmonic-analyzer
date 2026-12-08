@@ -17,20 +17,31 @@ Route (plan text in ``plan.toml``): the pieces are milled to size before
 welding (files 01-05, each lying flat on 1-2-3 blocks): the plate's edges and
 ends, the walls and ribs to height and length (the ribs' half-lap notches),
 the end bars to length and width with their pocket share round the bosses and
-lugs. The welded box is then roughed (06 deck down, 07/08 deck up in two
-clampings A and B, .02 left), rested overnight and finished (09-12 deck up,
-13 deck down), the cross-screw seats drilled on the angle plate (14) and the
-four sockets bored in their transferred work offsets (15-18). Taps go by hand
-under the tap guide (10, 11, 19).
+lugs. The welded box is then roughed (06 deck down, 07 marks and 08 deck up,
+in two clampings A and B), rested overnight and finished (09-13 deck up,
+14 deck down), the cross-screw seats drilled on the angle plate (15) and the
+four sockets bored in their transferred work offsets (16-19). Taps go by hand
+under the tap guide (11, 13).
 
-Work frames (each program's G54 unless named):
-- 01: X0 midway between the plate's ends, Y0 its near edge (+Y into it), Z0 its top.
+The PM-30MV reaches Y 0-180 mm back from the table's front edge (owner
+measurement 2026-12-08: usable Y travel 180 mm; cnc.toml cnc.pm-30mv) and the
+column's bellows bracket stands just above the table behind it (owner
+2026-12-08): every table setup cuts the band of the part toward the column,
+its other half over the table's front edge, and the part is turned end for
+end about the vertical for the other band. Each clamping is declared in
+``clampings`` (cam_nc holds it to the travel and to the spindle's reach on
+the table).
+
+Work frames (each program's G54 unless named; +Y away from the operator):
+- 01: X0 midway between the plate's ends, Y0 the edge being ripped (the far one, the plate at -Y), Z0 its top.
 - 02-04: X0 midway between the sawn ends, Y0 the far edge (the piece at -Y), Z0 its top.
 - 05: X0 midway between the sawn ends, Y0 the outer face (the bar at -Y), Z0 the bar's top as it lies.
-- 06, 13: deck down; X0 midway between the ends, Y0 the frame's middle (+Y to the back), Z0 the finished underside.
-- 07-12: deck up; X0 midway between the ends, Y0 the frame's middle (07-08 symmetric; 09-12: X the model's -X, the W end on the right, +Y the model's +Z, the rear), Z0 the finished underside.
-- 14: on the angle plate; X0 midway between the flange's ends, Y0 the underside (the part at -Y), Z0 the pad's face, up.
-- 15-18: deck up; each socket's own G55-G58 (X0 Y0 its transferred centre, Z0 the finished underside).
+- 06, 14: deck down; X0 midway between the ends, Y0 the frame's middle, Z0 the finished underside.
+- 07-13: deck up; X0 midway between the ends, Y0 the frame's middle, Z0 the finished underside.
+  Clamping A (the front band, model -Z, toward the column): X the model X, Y minus the model Z.
+  Clamping B (the rear band toward the column): X minus the model X, Y the model Z.
+- 15: on the angle plate; X0 midway between the flange's ends, Y0 the underside (the part at -Y), Z0 the pad's face, up.
+- 16-19: deck up; each socket's own G55-G58 (X0 Y0 its transferred centre, Z0 the finished underside).
 
 Toolpath rules (owner rulings 2026-11-16; #3691): faces zigzag; every side
 pass and outline cuts conventional (M3: the stock on the cutter's left);
@@ -54,20 +65,20 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("fr-harmonic-base-03-long-rib", ("long_rib",)),
     ("fr-harmonic-base-04-cross-rib", ("cross_rib",)),
     ("fr-harmonic-base-05-end-bar", ("end_bar",)),
-    ("fr-harmonic-base-06-under-rough", ("under_rough",)),
-    ("fr-harmonic-base-07-top-rough-a", (("marks",), ("top_rough_a",))),
-    ("fr-harmonic-base-08-top-rough-b", ("top_rough_b",)),
-    ("fr-harmonic-base-09-top-finish-a", (("top_finish_a",), ("chamfer_a",), ("hole_spots",), ("b1_drill",), ("c_drill",))),
-    ("fr-harmonic-base-10-b1-tap", (("tap_b1",),)),
+    ("fr-harmonic-base-06-under-rough", (("under_rough",), ("under_rough_stop",), ("under_rough_near",))),
+    ("fr-harmonic-base-07-marks", ("marks",)),
+    ("fr-harmonic-base-08-top-rough", (("top_rough",), ("rough_stop",), ("top_rough_near",))),
+    ("fr-harmonic-base-09-top-finish", (("top_finish",), ("top_chamfer",), ("finish_stop",), ("top_finish_near",), ("top_chamfer_near",))),
+    ("fr-harmonic-base-10-holes-a", (("spots_a",), ("drill_a",))),
     ("fr-harmonic-base-11-c-tap", (("tap_c1",),)),
-    ("fr-harmonic-base-12-top-finish-b", (("top_finish_b",), ("chamfer_b",))),
-    ("fr-harmonic-base-13-under-finish", (("under_finish",), ("under_chamfer",))),
-    ("fr-harmonic-base-14-cross", (("spot_faces",), ("stub",), ("tap_drill",))),
-    ("fr-harmonic-base-15-socket-a2", (("A2_bore",), ("A2_stop1",), ("A2_circle2",), ("A2_stop2",), ("A2_circle3",), ("A2_stop3",), ("A2_circle4",), ("A2_stop4",), ("A2_circle5",), ("A2_stop5",), ("A2_circle6",))),
-    ("fr-harmonic-base-16-socket-a4", (("A4_bore",), ("A4_stop1",), ("A4_circle2",), ("A4_stop2",), ("A4_circle3",), ("A4_stop3",), ("A4_circle4",), ("A4_stop4",), ("A4_circle5",), ("A4_stop5",), ("A4_circle6",))),
-    ("fr-harmonic-base-17-socket-a1", (("A1_bore",), ("A1_stop1",), ("A1_circle2",), ("A1_stop2",), ("A1_circle3",), ("A1_stop3",), ("A1_circle4",), ("A1_stop4",), ("A1_circle5",), ("A1_stop5",), ("A1_circle6",))),
-    ("fr-harmonic-base-18-socket-a3", (("A3_bore",), ("A3_stop1",), ("A3_circle2",), ("A3_stop2",), ("A3_circle3",), ("A3_stop3",), ("A3_circle4",), ("A3_stop4",), ("A3_circle5",), ("A3_stop5",), ("A3_circle6",))),
-    ("fr-harmonic-base-19-c2-tap", (("tap_c2",),)),
+    ("fr-harmonic-base-12-holes-b", (("spots_b",), ("b1_drill",), ("drill_b",))),
+    ("fr-harmonic-base-13-b1-tap", (("tap_b1",),)),
+    ("fr-harmonic-base-14-under-finish", (("under_finish",), ("under_chamfer",), ("under_finish_stop",), ("under_finish_near",), ("under_chamfer_near",))),
+    ("fr-harmonic-base-15-cross", (("spot_faces",), ("stub",), ("tap_drill",))),
+    ("fr-harmonic-base-16-socket-a2", (("A2_bore",), ("A2_stop1",), ("A2_circle2",), ("A2_stop2",), ("A2_circle3",), ("A2_stop3",), ("A2_circle4",), ("A2_stop4",), ("A2_circle5",), ("A2_stop5",), ("A2_circle6",))),
+    ("fr-harmonic-base-17-socket-a4", (("A4_bore",), ("A4_stop1",), ("A4_circle2",), ("A4_stop2",), ("A4_circle3",), ("A4_stop3",), ("A4_circle4",), ("A4_stop4",), ("A4_circle5",), ("A4_stop5",), ("A4_circle6",))),
+    ("fr-harmonic-base-18-socket-a1", (("A1_bore",), ("A1_stop1",), ("A1_circle2",), ("A1_stop2",), ("A1_circle3",), ("A1_stop3",), ("A1_circle4",), ("A1_stop4",), ("A1_circle5",), ("A1_stop5",), ("A1_circle6",))),
+    ("fr-harmonic-base-19-socket-a3", (("A3_bore",), ("A3_stop1",), ("A3_circle2",), ("A3_stop2",), ("A3_circle3",), ("A3_stop3",), ("A3_circle4",), ("A3_stop4",), ("A3_circle5",), ("A3_stop5",), ("A3_circle6",))),
 )
 # Every program loads its own first tool: each runs in a setup of its own,
 # and the taps' guide must set its length.
@@ -109,6 +120,13 @@ PLAN_TOL_MM = 0.01
 # Machine Z0 is the top of travel after homing (owner, 2026-11-21; the
 # hand-tap files' first move).
 MACHINE_Z_TOP_MM = 0.0
+# The deck holes each clamping drills (its band's): A the front band's C1,
+# C3, C5 and the two reference holes, B the rear band's B1, C2, C4. B is
+# re-picked on the reference holes, which lie within an inch of the middle
+# so both placements reach them (owner ruling 2026-12-08, #4225).
+HOLE_KEYS_A = ("seat_c1", "seat_c3", "seat_c5", "ref_hole_r1", "ref_hole_r2")
+HOLE_KEYS_B = ("seat_b1", "seat_c2", "seat_c4")
+REF_TAGS = ("R1", "R2")
 SOCKET_TAGS = ("A1", "A2", "A3", "A4")
 # Each socket's work offset (the plan's G55-G58 from MHA-FR-02's record).
 SOCKET_WCS = {"A1": "G55", "A2": "G56", "A3": "G57", "A4": "G58"}
@@ -153,6 +171,15 @@ def _y_extent(lines: list[str]) -> tuple[float, float]:
     """The lowest and highest Y a job's lines move to."""
     ys = [float(m) for line in lines for m in re.findall(r"\bY(-?[\d.]+)", line)]
     return min(ys), max(ys)
+
+
+def _turned(lines: list[str]) -> list[str]:
+    """``lines`` with the part turned end for end about the vertical (X and Y,
+    and the arcs' I and J, negated): a rotation, so each cut keeps its hand
+    (conventional stays conventional)."""
+    def flip(m: re.Match[str]) -> str:
+        return m[0] if float(m[3]) == 0.0 else f"{m[1]}{'' if m[2] else '-'}{m[3]}"
+    return [re.sub(r"\b([XYIJ])(-?)([\d.]+)", flip, line) for line in lines]
 
 
 def _spot_depth(dia: float) -> float:
@@ -220,10 +247,12 @@ class Path:
         self.up()
 
 
-def _rrect_band(p: Path, hx: float, hy: float, rad: float, off: float, ymax: float, band: str, z: float, lead_x: float) -> None:
+def _rrect_band(p: Path, hx: float, hy: float, rad: float, off: float, ymax: float, band: str, z: float, lead_x: float,
+                y_from: float | None = None) -> None:
     """One level of a rounded rectangle's outline (half sizes ``hx``, ``hy``,
     corners ``rad``), the cutter centre ``off`` outside it, over band A (Y up
-    to ``ymax``) or B (Y from ``-ymax``), counter-clockwise round the part
+    to ``ymax``) or B (Y from ``-ymax``, or from ``y_from``: the ends' legs
+    below it are :func:`_end_legs`'), counter-clockwise round the part
     (conventional): in from ``lead_x`` along the band's edge, out the same way."""
     o = off
     cx, cy = hx - rad, hy - rad
@@ -237,14 +266,33 @@ def _rrect_band(p: Path, hx: float, hy: float, rad: float, off: float, ymax: flo
         p.line(hx + o, ymax)
         p.line(lead_x, ymax)
     else:
-        p.plunge(lead_x, -ymax, z)
-        p.line(hx + o, -ymax)
+        y0 = -ymax if y_from is None else y_from
+        p.plunge(lead_x, y0, z)
+        p.line(hx + o, y0)
         p.line(hx + o, cy)
         p.arc_ccw((hx + o, cy), (cx, hy + o), (cx, cy))
         p.line(-cx, hy + o)
         p.arc_ccw((-cx, hy + o), (-(hx + o), cy), (-cx, cy))
-        p.line(-(hx + o), -ymax)
-        p.line(-lead_x, -ymax)
+        p.line(-(hx + o), y0)
+        p.line(-lead_x, y0)
+    p.up()
+
+
+def _end_legs(p: Path, hx: float, off: float, ymax: float, y_to: float, z: float, lead_x: float) -> None:
+    """Band B's outline ends from ``-ymax`` to ``y_to`` (the rest of
+    :func:`_rrect_band` from ``y_to``), each the same way round the part:
+    the +X end in from ``lead_x`` up to ``y_to`` and out along it, the -X end
+    in along ``y_to`` and down, out at ``-ymax``."""
+    x = hx + off
+    p.plunge(lead_x, -ymax, z)
+    p.line(x, -ymax)
+    p.line(x, y_to)
+    p.line(lead_x, y_to)
+    p.up()
+    p.plunge(-lead_x, y_to, z)
+    p.line(-x, y_to)
+    p.line(-x, -ymax)
+    p.line(-lead_x, -ymax)
     p.up()
 
 
@@ -260,12 +308,17 @@ def _face(p: Path, x0: float, x1: float, rows: list[float], z: float) -> None:
     p.up()
 
 
-def _face_band(p: Path, x_out: float, x_in: float | None, y_lo: float, y_hi: float, step: float, z: float, mirror: bool) -> None:
-    """Rows from ``y_hi`` to ``y_lo`` (or ``-y_hi`` to ``-y_lo`` when ``mirror``):
-    full length ±``x_out``, or, with ``x_in``, each end from ±``x_out`` to ±``x_in``."""
+def _face_band(p: Path, x_out: float, x_in: float | None, y_lo: float, y_hi: float, step: float, z: float, mirror: bool,
+               window: tuple[float, float] = (-math.inf, math.inf)) -> None:
+    """Rows from ``y_hi`` to ``y_lo`` (or ``-y_hi`` to ``-y_lo`` when ``mirror``),
+    those inside ``window`` (lowest, highest): full length ±``x_out``, or,
+    with ``x_in``, each end from ±``x_out`` to ±``x_in``."""
     rows = _rows(y_lo, y_hi, step)
     if mirror:
         rows = [-y for y in rows]
+    rows = [y for y in rows if window[0] <= y < window[1]]
+    if not rows:
+        return
     if x_in is None:
         _face(p, -x_out, x_out, rows, z)
     else:
@@ -304,15 +357,27 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     flange = (plane("flange_east"), plane("flange_rear"), f["flange_corners"]["radius_nominal"])
     deck_top, land, flange_top = plane("deck_top"), plane("green_land"), plane("flange_top")
     pocket_depth = f["pocket"]["depth_nominal"]
-    # Deck up (09-12, 15-19) the frame lies with its W end (model -X) on the
-    # operator's right and its front (model -Z) toward them: machine X is
-    # minus the model X, machine Y the model Z.
-    holes = {f[k]["tag"]: (-f[k]["at"][0], f[k]["at"][2]) for k in ("seat_b1", "seat_c1", "seat_c2", "seat_c3", "seat_c4", "seat_c5")}
+    # Deck up (07-13, 16-19) the frame lies with the band being cut toward
+    # the column. Clamping A, the front band (model -Z) toward it: machine X
+    # is the model X, machine Y minus the model Z. Clamping B, turned end for
+    # end: machine X minus the model X, machine Y the model Z (the W end on
+    # the operator's right).
+    model = {f[k]["tag"]: (f[k]["at"][0], f[k]["at"][2]) for k in (*HOLE_KEYS_A, *HOLE_KEYS_B)}
+    holes_a = {f[k]["tag"]: (model[f[k]["tag"]][0], -model[f[k]["tag"]][1]) for k in HOLE_KEYS_A}
+    holes_b = {f[k]["tag"]: (-model[f[k]["tag"]][0], model[f[k]["tag"]][1]) for k in HOLE_KEYS_B}
+    refs_b = {tag: (-x, z) for tag, (x, z) in model.items() if tag in REF_TAGS}
     sockets = {f[k]["tag"]: f[k] for k in ("socket_a1", "socket_a2", "socket_a3", "socket_a4")}
-    for tag, key in (("C2", "c2"), ("C3", "c3"), ("C4", "c4"), ("C5", "c5")):
-        _agree(plan, f"{key}_x_mm", -holes[tag][0])
-    for tag, key in (("C2", "c2"), ("C3", "c3"), ("C5", "c5")):
-        _agree(plan, f"{key}_y_mm", holes[tag][1])
+    # The plan prints each hole in its clamping's frame: A's C1 at X minus
+    # c1_x, C3 and C5 at plus; B's C2 and C4 at X minus; Y each as signed
+    # below; R1 and R2 at X ±r_x, Y r_y in A (minus in B).
+    for key, value in (("c1_x_mm", -holes_a["C1"][0]), ("c1_y_mm", holes_a["C1"][1]), ("c3_x_mm", holes_a["C3"][0]),
+                       ("c3_y_mm", holes_a["C3"][1]), ("c5_x_mm", holes_a["C5"][0]), ("c5_y_mm", holes_a["C5"][1]),
+                       ("c2_x_mm", -holes_b["C2"][0]), ("c2_y_mm", holes_b["C2"][1]), ("c4_x_mm", -holes_b["C4"][0]),
+                       ("b1_x_mm", holes_b["B1"][0]), ("b1_y_mm", holes_b["B1"][1]),
+                       ("r_x_mm", holes_a["R2"][0]), ("r_y_mm", holes_a["R2"][1])):
+        _agree(plan, key, value)
+    if holes_a["R1"] != (-holes_a["R2"][0], holes_a["R2"][1]):
+        raise ValueError("R1 and R2 are not one pair about the middle")
 
     ff = p["finish_stock_mm"]
     ymax = p["band_overlap_mm"]
@@ -351,11 +416,12 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     pp.plunge(-raw_half - r - LEAD_MM, rip - r, deep)
     pp.line(raw_half + r + LEAD_MM, rip - r)
     pp.up()
-    # The ends in two spans along Y, split at plate_end_split_mm: the far
-    # span first, while the near clamps (toes over the near blocks) cross the
-    # ends in front of it; then a stop while the operator moves those clamps
-    # back over the far blocks, behind the span already cut; then the near
-    # span. No clamp ever crosses an end where the cutter runs.
+    # The ends in two spans along Y, split at plate_end_split_mm: first the
+    # span away from the edge (over the table's front edge), while the two
+    # clamps from the middle T-slot hold the plate by the edge, toes over the
+    # blocks there; then a stop while the operator moves them to the front
+    # T-slot, toes over the front blocks on the span already cut; then the
+    # span by the edge. No clamp ever crosses an end where the cutter runs.
     split = p["plate_end_split_mm"]
 
     def ends(path: Path, y0: float, y1: float, first_in: str) -> None:
@@ -369,8 +435,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             path.up()
 
     ends(pp, split, band, "plunge")
-    plate_stock = ((-raw_half, raw_half), (0.0, 12 * IN), (-plate_t, 0.0))
-    jobs.append(em_job("plate", "plate edge and ends' far spans", pp.lines, plate_stock))
+    # Written with the edge at Y0 and the plate at +Y, posted turned end for
+    # end: the edge toward the column, the plate at -Y, over the front edge.
+    plate_stock = ((-raw_half, raw_half), (-12 * IN, 0.0), (-plate_t, 0.0))
+    jobs.append(em_job("plate", "plate edge and ends' spans off the edge", _turned(pp.lines), plate_stock))
     manual["plate_stop"] = {
         "tool": numbers["em-3-8"],
         "label": names["em-3-8"],
@@ -378,13 +446,13 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         "gcode": [
             f"G0 Z{_f(CLAMP_RISE_MM)}",
             "M5",
-            "%msg PAUSE: SPINDLE STOPPED. MOVE THE TWO NEAR CLAMPS BACK, TOES OVER THE FAR BLOCKS: CYCLE START",
+            "%msg PAUSE: SPINDLE STOPPED. MOVE THE TWO CLAMPS TO THE FRONT T-SLOT, TOES OVER THE FRONT BLOCKS: CYCLE START",
             "M0",
         ],
     }
     pn = Path(CLAMP_RISE_MM, 0.0)
     ends(pn, rip - r - LEAD_MM, split, "feed")
-    jobs.append(em_job("plate_near", "plate ends' near spans", pn.lines, plate_stock))
+    jobs.append(em_job("plate_near", "plate ends' spans by the edge", _turned(pn.lines), plate_stock))
     standard("fr-harmonic-base-01-plate", 0.0, ["em-3-8"], [[em_rpm]], deep, pauses=1, spindle_off=True)
 
     # ---------------------------------------------------------- 02-04 strips
@@ -594,30 +662,60 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             "flute_length": shop_tool["em-3-8"]["flute_length_mm"], "cell": SHANK_CELL_MM,
         }])
 
-    # ---------------------------------------------------------- 06 / 13 underside
-    def underside(key: str, half_x: float, half_y: float, inner_y: float, inner_x: float, tops: list[float], z_top: float) -> list[str]:
+    # ---------------------------------------------------------- 06 / 14 underside
+    # Written over the near band (Y to rough_overlap_mm past the middle: the
+    # jack under each end bar at the first span's toe holds its end within
+    # 1 in), posted turned
+    # end for end: the band toward the column. Each in two spans along Y
+    # (span_split_mm), a stop between: the far span while the clamps hold the
+    # end bars in front of it, the near span once they are moved onto the far
+    # one. Only the end bars' rows and the outline's ends meet the clamps: the
+    # wall's rows (and the chamfer's far side) all go in the far span.
+    split = p["span_split_mm"]
+    under_overlap = p["rough_overlap_mm"]
+
+    def underside(half_x: float, half_y: float, inner_y: float, inner_x: float, tops: list[float], z_top: float, far: bool) -> list[str]:
         up_ = Path(z_top + CLAMP_RISE_MM, z_top)
         for z in tops:
-            rows = _rows(-half_y, ymax, p["face_stepover_mm"])
-            wall_rows = [y for y in rows if y - r < -inner_y]
-            end_rows = [y for y in rows if y - r >= -inner_y]
-            _face(up_, -(half_x + r + LEAD_MM), half_x + r + LEAD_MM, wall_rows, z)
+            rows = _rows(-half_y, under_overlap, p["face_stepover_mm"])
+            wall_rows = [y for y in rows if y - r < -inner_y] if far else []
+            end_rows = [y for y in rows if y - r >= -inner_y and (y <= -split) == far]
+            if wall_rows:
+                _face(up_, -(half_x + r + LEAD_MM), half_x + r + LEAD_MM, wall_rows, z)
             if end_rows:
                 _face(up_, -(half_x + r + LEAD_MM), -inner_x, end_rows, z)
                 _face(up_, half_x + r + LEAD_MM, inner_x, end_rows, z)
-        return up_.lines
+        return _turned(up_.lines)
+
+    def span_stop(key: str, clear: float, tool: str = "em-3-8") -> None:
+        manual[key] = {
+            "tool": numbers[tool],
+            "label": names[tool],
+            "setting": "SPINDLE STAYS OFF",
+            "gcode": [
+                f"G0 Z{_f(clear)}",
+                "M5",
+                "%msg PAUSE: SPINDLE STOPPED. MOVE THE TWO CLAMPS TO THE MIDDLE T-SLOT, TOES ON THE CUT SPAN: CYCLE START",
+                "M0",
+            ],
+        }
 
     welded_y = p["welded_wall_face_mm"]
     under_top = p["under_high_max_mm"]
     tops = _levels(p["under_start_mm"], ff, p["under_level_mm"] + 1e-6)
     _agree(plan, "under_start_mm", under_top)
-    lines = underside("under_rough", welded_end, p["end_bar_length_mm"] / 2, welded_y - wall_t, p["welded_x_mm"] / 2 - p["end_bar_width_mm"], tops, under_top)
-    jobs.append(em_job("under_rough", "underside rough", lines, ((-welded_end, welded_end), (-welded_y, welded_y), (0.0, under_top))))
-    standard("fr-harmonic-base-06-under-rough", under_top, ["em-3-8"], [[em_rpm]], ff)
+    under_stock = ((-welded_end, welded_end), (-welded_y, welded_y), (0.0, under_top))
+    for far, key in ((True, "under_rough"), (False, "under_rough_near")):
+        lines = underside(welded_end, p["end_bar_length_mm"] / 2, welded_y - wall_t, p["welded_x_mm"] / 2 - p["end_bar_width_mm"], tops, under_top, far)
+        jobs.append(em_job(key, "underside rough" + ("" if far else ", near span"), lines, under_stock))
+    span_stop("under_rough_stop", under_top + CLAMP_RISE_MM)
+    standard("fr-harmonic-base-06-under-rough", under_top, ["em-3-8"], [[em_rpm]], ff, pauses=1, spindle_off=True)
 
     pocket_half_y = f["pocket"]["width_nominal"] / 2
-    lines = underside("under_finish", flange[0], flange[1], pocket_half_y, deck[0], [0.0], ff)
-    jobs.append(em_job("under_finish", "underside finish", lines, ((-flange[0], flange[0]), (-flange[1], flange[1]), (0.0, ff))))
+    fin_stock = ((-flange[0], flange[0]), (-flange[1], flange[1]), (0.0, ff))
+    for far, key in ((True, "under_finish"), (False, "under_finish_near")):
+        lines = underside(flange[0], flange[1], pocket_half_y, deck[0], [0.0], ff, far)
+        jobs.append(em_job(key, "underside finish" + ("" if far else ", near span"), lines, fin_stock))
     chamfer_d = shop_tool["chamfer"]["diameter_mm"]
     ch_rpm = float(next(op["rpm"] for s in plan["setups"] for op in s.get("operations", ()) if op.get("tool") == "chamfer"))
     ch_feed = p["chamfer_feed_mm"]
@@ -631,10 +729,17 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         return {"key": key, "tool": "chamfer", "label": label, "lines": lines_, "stock": stock, "shape": "chamfer",
                 "dia": chamfer_d, "rpm": ch_rpm, "feed": ch_feed, "plunge": ch_feed, "flutes": 2}
 
+    under_leg_z = -(leg_under + CHAMFER_TIP_MM)
+    under_lead = flange[0] + CHAMFER_TIP_MM + 3.0
     cp = Path(ff + CLAMP_RISE_MM, 0.0)
-    _rrect_band(cp, *flange, CHAMFER_TIP_MM, ymax, "A", -(leg_under + CHAMFER_TIP_MM), flange[0] + CHAMFER_TIP_MM + 3.0)
-    jobs.append(chamfer_job("under_chamfer", "underside rim chamfer", cp.lines, ((-flange[0], flange[0]), (-flange[1], flange[1]), (0.0, ff))))
-    standard("fr-harmonic-base-13-under-finish", ff, ["em-3-8", "chamfer"], [[em_rpm], [ch_rpm]], -(leg_under + CHAMFER_TIP_MM))
+    _rrect_band(cp, *flange, CHAMFER_TIP_MM, under_overlap, "B", under_leg_z, under_lead, y_from=split)
+    jobs.append(chamfer_job("under_chamfer", "underside rim chamfer", cp.lines, fin_stock))
+    cp = Path(ff + CLAMP_RISE_MM, 0.0)
+    _end_legs(cp, flange[0], CHAMFER_TIP_MM, under_overlap, split, under_leg_z, under_lead)
+    jobs.append(chamfer_job("under_chamfer_near", "underside rim chamfer, near span", cp.lines, fin_stock))
+    span_stop("under_finish_stop", ff + CLAMP_RISE_MM, "chamfer")
+    standard("fr-harmonic-base-14-under-finish", ff, ["em-3-8", "chamfer", "em-3-8", "chamfer"],
+             [[em_rpm], [ch_rpm], [em_rpm], [ch_rpm]], under_leg_z, pauses=1, spindle_off=True)
 
     # ---------------------------------------------------------- 07 / 08 rough top
     plate_top = p["welded_plate_top_mm"]
@@ -694,34 +799,50 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                         here = [finish, out]
             tp.up()
 
-    def rough_top(band: str) -> list[str]:
-        mirror = band == "B"
+    # The rough top's band runs only rough_overlap_mm past the middle: the
+    # marks clamping A spots in front of the middle (in the band B cuts)
+    # stay clear of A's cutter, and both lie in the reach of each placement.
+    rough_overlap = p["rough_overlap_mm"]
+
+    def rough_top(far: bool) -> list[str]:
+        """The band toward the column (+Y), its far span (from span_split_mm)
+        or its near span (the rest): the end bars' rows and the outlines'
+        ends split there, the deck's rows, the plate's rim and the band's two
+        corners all in the far span (none reaches the clamps' straps)."""
         tp = Path(plate_top + CLAMP_RISE_MM, plate_top)
+        window = (split, math.inf) if far else (-math.inf, split)
         # The end bars first, corners and all (to their welded ends' full
         # length): every later pass that starts over them then plunges into air.
-        _face_band(tp, lead, deck[0] + ff + r, -bar_half, ymax, p["face_stepover_mm"], land + ff, mirror)
-        for z in _levels(plate_top, deck_top + ff, p["top_level_mm"] + 1e-6):  # the deck
-            _face_band(tp, deck[0] + r + LEAD_MM, None, -plate_half_w, ymax, p["face_stepover_mm"], z, mirror)
-        rim = deck[1] + ff + r
-        for z in _levels(deck_top + ff, land + ff, p["top_level_mm"] + 1e-6):  # the plate's rim past the deck's sides
-            # From beyond the welded ends, over the faced end bars: the
-            # facing rows' scallops at their inner ends would meet a plunge there.
-            row = [rim if mirror else -rim]
-            _face(tp, -lead, lead, row, z)
-        for z in _levels(deck_top + ff, land + ff, p["top_level_mm"] + 1e-6):
-            _rrect_band(tp, *deck, ff + r, ymax, band, z, lead)
-        # The pad's and the flange's sides: the band's two corners first,
-        # every level, then each level's rings round the band.
-        corner_arcs(tp, band)
-        for outline, top, bottom in ((pad, pad_top, flange_top + ff), (flange, flange_top + ff, past)):
-            for z in _levels(top, bottom, p["rough_level_max_mm"] + 1e-6):
-                for off in offsets(outline)[0]:
-                    _rrect_band(tp, *outline, off, ymax, band, z, lead)
+        _face_band(tp, lead, deck[0] + ff + r, -bar_half, rough_overlap, p["face_stepover_mm"], land + ff, True, window)
+        if far:
+            for z in _levels(plate_top, deck_top + ff, p["top_level_mm"] + 1e-6):  # the deck
+                _face_band(tp, deck[0] + r + LEAD_MM, None, -plate_half_w, rough_overlap, p["face_stepover_mm"], z, True)
+            rim = deck[1] + ff + r
+            for z in _levels(deck_top + ff, land + ff, p["top_level_mm"] + 1e-6):  # the plate's rim past the deck's sides
+                # From beyond the welded ends, over the faced end bars: the
+                # facing rows' scallops at their inner ends would meet a plunge there.
+                _face(tp, -lead, lead, [rim], z)
+        rings = [(deck, deck_top + ff, land + ff, [ff + r], p["top_level_mm"])]
+        rings += [(outline, top, bottom, offsets(outline)[0], p["rough_level_max_mm"])
+                  for outline, top, bottom in ((pad, pad_top, flange_top + ff), (flange, flange_top + ff, past))]
+        for i, (outline, top, bottom, offs, level) in enumerate(rings):
+            if far and i == 1:
+                # The pad's and the flange's sides: the band's two corners
+                # first, every level, then each level's rings round the band.
+                corner_arcs(tp, "B")
+            for z in _levels(top, bottom, level + 1e-6):
+                for off in offs:
+                    if far:
+                        _rrect_band(tp, *outline, off, rough_overlap, "B", z, lead, y_from=split)
+                    else:
+                        _end_legs(tp, outline[0], off, rough_overlap, split, z, lead)
         return tp.lines
 
     stock_top = ((-welded_end, welded_end), (-welded_y, welded_y), (-ff, plate_top))
-    jobs.append(em_job("top_rough_a", "top rough, clamping A", rough_top("A"), stock_top))
-    jobs.append(em_job("top_rough_b", "top rough, clamping B", rough_top("B"), stock_top))
+    # One file for both clampings: each cuts the band toward the column.
+    jobs.append(em_job("top_rough", "top rough, the band toward the column, far span", rough_top(True), stock_top))
+    span_stop("rough_stop", plate_top + CLAMP_RISE_MM)
+    jobs.append(em_job("top_rough_near", "top rough, near span", rough_top(False), stock_top))
     spot_rpm = float(next(op["rpm"] for s in plan["setups"] for op in s.get("operations", ()) if op.get("tool") == "spot"))
     spot_feed = p["spot_feed_mm"]
 
@@ -729,16 +850,20 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         return {"key": key, "tool": "spot", "label": label, "lines": lines_, "stock": stock, "shape": "drill",
                 "dia": CENTRE_DRILL["body_mm"], "rpm": spot_rpm, "feed": spot_feed, "plunge": spot_feed, "tip_angle": CENTRE_DRILL["point_deg"]}
 
+    # Clamping A's two marks, in front of the middle where A does not cut;
+    # B, turned end for end, finds them behind its middle and re-picks on them.
     mp = Path(plate_top + CLAMP_RISE_MM, plate_top)
     mark_z = plate_top - _spot_depth(p["mark_dia_mm"])
-    marks = [(-p["mark_x_mm"], p["mark_y_mm"]), (p["mark_x_mm"], p["mark_y_mm"])]
+    marks = [(-p["mark_x_mm"], -p["mark_y_mm"]), (p["mark_x_mm"], -p["mark_y_mm"])]
+    if p["mark_y_mm"] - p["mark_dia_mm"] / 2 < rough_overlap + r + LEAD_MM:
+        raise ValueError("the marks lie under clamping A's rough cut")
     for x, y in marks:
         mp.drill(x, y, plate_top, mark_z, None)
     jobs.append(spot_job("marks", "centre-drill marks", mp.lines, stock_top))
-    name = "fr-harmonic-base-07-top-rough-a"
-    standard(name, plate_top, ["spot", "em-3-8"], [[spot_rpm], [em_rpm]], past)
+    name = "fr-harmonic-base-07-marks"
+    standard(name, plate_top, ["spot"], [[spot_rpm]], mark_z)
     expect.append([f"{name}@0", "holes", {"centres": [list(m) for m in marks], "z_bottom": _r(mark_z)}])
-    standard("fr-harmonic-base-08-top-rough-b", plate_top, ["em-3-8"], [[em_rpm]], past)
+    standard("fr-harmonic-base-08-top-rough", plate_top, ["em-3-8"], [[em_rpm]], past, pauses=1, spindle_off=True)
     # The rough top cuts the box as welded (deck up): the plate on the walls,
     # the end bars beside them, each piece at its own top, air round them.
     # Every feed move meets at most a level's depth of it (stock an earlier
@@ -770,7 +895,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         for what, (hx, hy, rad), z_keep in (("deck", deck, deck_top + ff), ("pad", pad, land + ff), ("flange", flange, flange_top + ff))
         for sx in (1, -1) for sy in (1, -1)
     ]
-    for program in ("fr-harmonic-base-07-top-rough-a@1", "fr-harmonic-base-08-top-rough-b@0"):
+    for program in ("fr-harmonic-base-08-top-rough@0",):
         expect += [
             [program, "engagement", {"stock": weld_stock, "radius": r, "max_radial": None,
                                      "max_axial": p["rough_level_max_mm"], "tops": weld_tops, "cell": 0.5,
@@ -780,83 +905,110 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             [program, "keep_out", {"radius": r, "boxes": finished, "circles": corners}],
         ]
 
-    # ---------------------------------------------------------- 09 / 12 finish top
+    # ---------------------------------------------------------- 09-13 finish top
     rough_top_z = deck_top + ff
 
-    def finish_top(band: str) -> list[str]:
-        mirror = band == "B"
+    def finish_top(far: bool) -> list[str]:
+        """The band toward the column, its far span or its near span (as the
+        rough top): the deck's rows and the land's rim row in the far span."""
         tp = Path(rough_top_z + CLAMP_RISE_MM, rough_top_z)
-        _face_band(tp, deck[0] + r + LEAD_MM, None, -deck[1], ymax, p["face_stepover_mm"], deck_top, mirror)
+        window = (split, math.inf) if far else (-math.inf, split)
         rim = deck[1] + r
-        _face(tp, -(pad[0] + r + LEAD_MM), pad[0] + r + LEAD_MM, [rim if mirror else -rim], land)
-        _face_band(tp, pad[0] + r + LEAD_MM, deck[0] + r, -rim, ymax, p["face_stepover_mm"], land, mirror)
+        if far:
+            _face_band(tp, deck[0] + r + LEAD_MM, None, -deck[1], ymax, p["face_stepover_mm"], deck_top, True)
+            _face(tp, -(pad[0] + r + LEAD_MM), pad[0] + r + LEAD_MM, [rim], land)
+        _face_band(tp, pad[0] + r + LEAD_MM, deck[0] + r, -rim, ymax, p["face_stepover_mm"], land, True, window)
         lead_f = flange[0] + ff + r + LEAD_MM
-        _rrect_band(tp, *deck, r, ymax, band, land, lead_f)
-        _rrect_band(tp, *pad, r, ymax, band, flange_top, lead_f)
-        _rrect_band(tp, *flange, r, ymax, band, past, lead_f)
+        for outline, z in ((deck, land), (pad, flange_top), (flange, past)):
+            if far:
+                _rrect_band(tp, *outline, r, ymax, "B", z, lead_f, y_from=split)
+            else:
+                _end_legs(tp, outline[0], r, ymax, split, z, lead_f)
         return tp.lines
 
-    def chamfers(band: str) -> list[str]:
+    def chamfers(far: bool) -> list[str]:
         cp_ = Path(rough_top_z + CLAMP_RISE_MM, rough_top_z)
         for (hx, hy, rad), top, leg in ((flange, flange_top, leg_top), (pad, land, leg_top), (deck, deck_top, leg_deck)):
-            _rrect_band(cp_, hx, hy, rad, CHAMFER_TIP_MM, ymax, band, top - (leg + CHAMFER_TIP_MM), hx + CHAMFER_TIP_MM + 3.0)
+            z, lead_c = top - (leg + CHAMFER_TIP_MM), hx + CHAMFER_TIP_MM + 3.0
+            if far:
+                _rrect_band(cp_, hx, hy, rad, CHAMFER_TIP_MM, ymax, "B", z, lead_c, y_from=split)
+            else:
+                _end_legs(cp_, hx, CHAMFER_TIP_MM, ymax, split, z, lead_c)
         return cp_.lines
 
     stock_fin = ((-flange[0] - ff, flange[0] + ff), (-flange[1] - ff, flange[1] + ff), (-ff, rough_top_z))
-    jobs.append(em_job("top_finish_a", "top finish, clamping A", finish_top("A"), stock_fin))
-    jobs.append(chamfer_job("chamfer_a", "top chamfers, clamping A", chamfers("A"), stock_fin))
-    jobs.append(em_job("top_finish_b", "top finish, clamping B", finish_top("B"), stock_fin))
-    jobs.append(chamfer_job("chamfer_b", "top chamfers, clamping B", chamfers("B"), stock_fin))
+    # One file for both clampings, the band toward the column.
+    jobs.append(em_job("top_finish", "top finish, the band toward the column, far span", finish_top(True), stock_fin))
+    jobs.append(chamfer_job("top_chamfer", "top chamfers, far span", chamfers(True), stock_fin))
+    span_stop("finish_stop", rough_top_z + CLAMP_RISE_MM, "chamfer")
+    jobs.append(em_job("top_finish_near", "top finish, near span", finish_top(False), stock_fin))
+    jobs.append(chamfer_job("top_chamfer_near", "top chamfers, near span", chamfers(False), stock_fin))
+    standard("fr-harmonic-base-09-top-finish", rough_top_z, ["em-3-8", "chamfer", "em-3-8", "chamfer"],
+             [[em_rpm], [ch_rpm], [em_rpm], [ch_rpm]], past, pauses=1, spindle_off=True)
 
-    # Holes: those under band A's finished deck from the deck top, the rest
-    # from the rough top they are drilled through.
+    # Holes, each clamping its own band's, after that band's finish: every
+    # one wholly on the deck it has just finished.
     covered = ymax + r
-
-    def hole_top(y: float) -> float:
-        return deck_top if y <= covered else rough_top_z
-
+    for tag, (x, y) in (*holes_a.items(), *holes_b.items()):
+        if y - f["seat_c1"]["nominal_dia"] / 2 < -covered:
+            raise ValueError(f"{tag} is not on its clamping's finished deck")
     tip = deck_top - p["deck_drill_mm"]
-    sp_ = Path(rough_top_z + CLAMP_RISE_MM, rough_top_z)
-    spot_centres = []
-    for tag, (x, y) in holes.items():
-        dia = p["b1_spot_dia_mm"] if tag == "B1" else p["mark_dia_mm"]
-        bottom = hole_top(y) - _spot_depth(dia)
-        sp_.drill(x, y, hole_top(y), bottom, None)
-        spot_centres.append([_r(x), _r(y), _r(bottom)])
-    jobs.append(spot_job("hole_spots", "spot B1, C1-C5", sp_.lines, stock_fin))
     d43, d7 = shop_tool["drill-43"]["diameter_mm"], shop_tool["drill-7"]["diameter_mm"]
     if not f["seat_b1"]["dia"][0] - PLAN_TOL_MM <= d43 <= f["seat_b1"]["dia"][1]:
         raise ValueError("#43 outside B1's tap-drill band")
-    if not f["seat_c1"]["dia"][0] - PLAN_TOL_MM <= d7 <= f["seat_c1"]["dia"][1]:
-        raise ValueError("#7 outside C1's tap-drill band")
+    for key in ("seat_c1", *(f"ref_hole_r{n}" for n in (1, 2))):
+        if not f[key]["dia"][0] - PLAN_TOL_MM <= d7 <= f[key]["dia"][1]:
+            raise ValueError(f"#7 outside {f[key]['tag']}'s drilled band")
     if tip + _point(d7) > pocket_depth:  # the pocket ceiling, Z0 the underside
-        raise ValueError("the C drills' full diameter does not reach the pocket ceiling")
+        raise ValueError("the #7's full diameter does not reach the pocket ceiling")
     rpm_of = {op.get("tool"): float(op["rpm"]) for s in plan["setups"] for op in s.get("operations", ()) if "rpm" in op}
 
     def drill_job(key: str, tool: str, label: str, lines_: list[str], feed: float) -> dict[str, Any]:
         return {"key": key, "tool": tool, "label": label, "lines": lines_, "stock": stock_fin, "shape": "drill",
                 "dia": shop_tool[tool]["diameter_mm"], "rpm": rpm_of[tool], "feed": feed, "plunge": feed, "tip_angle": DRILL_POINT_DEG}
 
-    b1 = Path(rough_top_z + CLAMP_RISE_MM, rough_top_z)
-    b1.drill(*holes["B1"], hole_top(holes["B1"][1]), tip, p["b1_peck_mm"])
-    jobs.append(drill_job("b1_drill", "drill-43", "drill B1", b1.lines, p["b1_feed_mm"]))
-    cdr = Path(rough_top_z + CLAMP_RISE_MM, rough_top_z)
-    for tag in ("C1", "C3", "C5", "C4", "C2"):
-        cdr.drill(*holes[tag], hole_top(holes[tag][1]), tip, p["c_peck_mm"])
-    jobs.append(drill_job("c_drill", "drill-7", "drill C1-C5", cdr.lines, p["c_feed_mm"]))
-    name = "fr-harmonic-base-09-top-finish-a"
-    standard(name, rough_top_z, ["em-3-8", "chamfer", "spot", "drill-43", "drill-7"],
-             [[em_rpm], [ch_rpm], [spot_rpm], [rpm_of["drill-43"]], [rpm_of["drill-7"]]], past)
+    def spots(key: str, label: str, here: dict[str, tuple[float, float]]) -> list[list[float]]:
+        sp_ = Path(rough_top_z + CLAMP_RISE_MM, rough_top_z)
+        centres = []
+        for tag, (x, y) in here.items():
+            bottom = deck_top - _spot_depth(p["b1_spot_dia_mm"] if tag == "B1" else p["mark_dia_mm"])
+            sp_.drill(x, y, deck_top, bottom, None)
+            centres.append([_r(x), _r(y), _r(bottom)])
+        jobs.append(spot_job(key, label, sp_.lines, stock_fin))
+        return centres
+
+    def sevens(key: str, label: str, tags: tuple[str, ...], here: dict[str, tuple[float, float]]) -> None:
+        cdr = Path(rough_top_z + CLAMP_RISE_MM, rough_top_z)
+        for tag in tags:
+            cdr.drill(*here[tag], deck_top, tip, p["c_peck_mm"])
+        jobs.append(drill_job(key, "drill-7", label, cdr.lines, p["c_feed_mm"]))
+
+    order_a = ("C1", "C3", "C5", "R2", "R1")
+    centres_a = spots("spots_a", "spot C1, C3, C5, R1, R2", holes_a)
+    sevens("drill_a", "drill C1, C3, C5, R1, R2", order_a, holes_a)
+    name = "fr-harmonic-base-10-holes-a"
+    standard(name, rough_top_z, ["spot", "drill-7"], [[spot_rpm], [rpm_of["drill-7"]]], tip)
     expect += [
-        [f"{name}@2", "holes", {"centres": spot_centres, "z_bottom": 0.0}],
-        [f"{name}@3", "holes", {"centres": [list(holes["B1"])], "z_bottom": _r(tip)}],
-        [f"{name}@4", "holes", {"centres": [list(holes[t]) for t in ("C1", "C2", "C3", "C4", "C5")], "z_bottom": _r(tip)}],
+        [f"{name}@0", "holes", {"centres": centres_a, "z_bottom": 0.0}],
+        [f"{name}@1", "holes", {"centres": [list(holes_a[t]) for t in order_a], "z_bottom": _r(tip)}],
     ]
-    standard("fr-harmonic-base-12-top-finish-b", rough_top_z, ["em-3-8", "chamfer"], [[em_rpm], [ch_rpm]], past)
+    centres_b = spots("spots_b", "spot B1, C2, C4", holes_b)
+    b1 = Path(rough_top_z + CLAMP_RISE_MM, rough_top_z)
+    b1.drill(*holes_b["B1"], deck_top, tip, p["b1_peck_mm"])
+    jobs.append(drill_job("b1_drill", "drill-43", "drill B1", b1.lines, p["b1_feed_mm"]))
+    sevens("drill_b", "drill C2, C4", ("C2", "C4"), holes_b)
+    name = "fr-harmonic-base-12-holes-b"
+    standard(name, rough_top_z, ["spot", "drill-43", "drill-7"],
+             [[spot_rpm], [rpm_of["drill-43"]], [rpm_of["drill-7"]]], tip)
+    expect += [
+        [f"{name}@0", "holes", {"centres": centres_b, "z_bottom": 0.0}],
+        [f"{name}@1", "holes", {"centres": [list(holes_b["B1"])], "z_bottom": _r(tip)}],
+        [f"{name}@2", "holes", {"centres": [list(holes_b[t]) for t in ("C2", "C4")], "z_bottom": _r(tip)}],
+    ]
 
     # Hand-tap stops: the guide over the hole, the controller Idle.
-    def tap_stop(key: str, name_: str, tag: str, what: str) -> None:
-        x, y = holes[tag]
+    def tap_stop(key: str, name_: str, tag: str, what: str, at: tuple[float, float]) -> None:
+        x, y = at
         manual[key] = {
             "tool": numbers["tap-guide"],
             "label": names["tap-guide"],
@@ -871,11 +1023,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         expect.append([name_, "tap_stop", {"tool": numbers["tap-guide"], "at": [_r(x), _r(y)], "machine_top": MACHINE_Z_TOP_MM}])
         expect.append([name_, "air_feed", {"z_top": rough_top_z}])
 
-    tap_stop("tap_b1", "fr-harmonic-base-10-b1-tap", "B1", "4-40")
-    tap_stop("tap_c1", "fr-harmonic-base-11-c-tap", "C1", "1/4-20")
-    tap_stop("tap_c2", "fr-harmonic-base-19-c2-tap", "C2", "1/4-20")
+    tap_stop("tap_c1", "fr-harmonic-base-11-c-tap", "C1", "1/4-20", holes_a["C1"])
+    tap_stop("tap_b1", "fr-harmonic-base-13-b1-tap", "B1", "4-40", holes_b["B1"])
 
-    # ---------------------------------------------------------- 14 cross seats
+    # ---------------------------------------------------------- 15 cross seats
     seat = f["cross_seat_west_front"]
     cross_x = abs(seat["at"][0])
     _agree(plan, "cross_x_mm", cross_x)
@@ -943,7 +1094,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         t21.z = SAFE_MM
     t21.up()
     jobs.append({**drill_job("tap_drill", "drill-21", "#21 tap drills", t21.lines, p["drill_21_feed_mm"]), "plunge": start_feed, "stock": xstock})
-    name = "fr-harmonic-base-14-cross"
+    name = "fr-harmonic-base-15-cross"
     standard(name, 0.0, ["spotface-em", "stub-4", "drill-21"], [[sf_rpm], [rpm_of["stub-4"]], [rpm_of["drill-21"]]], cross_tip)
     expect += [
         [f"{name}@0", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-sf_depth)}],
@@ -957,7 +1108,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                                 "start": [start_mm, start_feed]}],
     ]
 
-    # ---------------------------------------------------------- 15-18 sockets
+    # ---------------------------------------------------------- 16-19 sockets
     sock = sockets["A1"]
     floor = land - sock["depth_nominal"]
     socket_top = land
@@ -1014,25 +1165,79 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             cp2 = Path(socket_top + CLAMP_RISE_MM, socket_top)
             circle(cp2, sizes[n])
             jobs.append(em_job(f"{tag}_circle{n + 1}", f"socket {tag} circle {n + 1}", cp2.lines, stock_s))
-        name = f"fr-harmonic-base-{15 + i:02d}-socket-{tag.lower()}"
+        name = f"fr-harmonic-base-{16 + i:02d}-socket-{tag.lower()}"
         standard(name, socket_top, ["em-3-8"], [[em_rpm]], floor, pauses=stops, spindle_off=True)
 
-    # Each clamping's paths stay on its own band (A: Y up to the overlap past
-    # the middle; B mirrored), where the other band's step clamps stand, and
-    # every program fits the mill's Y travel.
+    # Every band job stays on the band toward the column, at most its
+    # overlap in front of the middle (where the other half's clamps stand).
     by_key = {j["key"]: j for j in jobs}
-    for key in ("top_rough_a", "top_finish_a", "chamfer_a", "top_rough_b", "top_finish_b", "chamfer_b",
-                "under_rough", "under_finish", "under_chamfer"):
-        lo, hi = _y_extent(by_key[key]["lines"])
-        past = -lo if key.endswith("_b") else hi
-        if past > ymax + 1e-6:
-            raise ValueError(f"{key} runs to {past:.3f} past the middle, over its band's {ymax:.3f}")
-    travel_y = shop["machines"]["pm-30mv"]["travel_mm"]["y"]
-    for program, sections in PROGRAMS:
-        keys = [k for sec in sections for k in ((sec,) if isinstance(sec, str) else sec)]
-        spans = [_y_extent(by_key[k]["lines"]) for k in keys if k in by_key]
-        if spans and max(h for _, h in spans) - min(lo for lo, _ in spans) > travel_y:
-            raise ValueError(f"{program} spans more than the mill's {travel_y} mm Y travel")
+    for key, overlap in (("top_rough_near", rough_overlap), ("top_finish_near", ymax), ("top_chamfer_near", ymax),
+                         ("under_rough_near", under_overlap), ("under_finish_near", under_overlap), ("under_chamfer_near", under_overlap)):
+        lo, _hi = _y_extent(by_key[key]["lines"])
+        if -lo > overlap + 1e-6:
+            raise ValueError(f"{key} runs to {-lo:.3f} in front of the middle, over its band's {overlap:.3f}")
+
+    # The clampings on the table (cam_nc holds each to the mill's travel and
+    # to the spindle's reach on the table, cnc.toml cnc.pm-30mv): the files
+    # each runs, the probe touches and jog checks the plan makes there (G54
+    # Y), where the plan puts G54 Y0 (mm back from the table's front edge)
+    # and the rear-most Y of what stands on the table (the part's face
+    # toward the column: blocks, clamps and studs all stand in front of it).
+    # Probe touches: the ball's centre at the face plus its radius
+    # and the start's 2.54 clear.
+    touch = p["probe_radius_mm"] + 2.54
+    ref_reach = [y - (f["ref_hole_r1"]["nominal_dia"] / 2 - p["probe_radius_mm"]) for _x, y in refs_b.values()]
+    socket_xy = {tag: (sockets[tag]["at"][0], -sockets[tag]["at"][2]) for tag in ("A2", "A4")}
+    socket_xy |= {tag: (-sockets[tag]["at"][0], sockets[tag]["at"][2]) for tag in ("A1", "A3")}
+
+    def socket_offsets(tags: tuple[str, ...]) -> dict[str, tuple[float, float, float]]:
+        return {f"fr-harmonic-base-{16 + ('A2', 'A4', 'A1', 'A3').index(t):02d}-socket-{t.lower()}": (*socket_xy[t], 0.0) for t in tags}
+
+    clampings = [
+        {"name": "01 plate (each run)", "jog": "plate", "programs": ["fr-harmonic-base-01-plate"],
+         "reach": {"y": [touch, -p["plate_probe_y_mm"]]}, "table_y0_mm": p["plate_y0_table_mm"], "rear_mm": 0.0},
+        {"name": "06/14 underside (each run)", "jog": "under", "programs": ["fr-harmonic-base-06-under-rough", "fr-harmonic-base-14-under-finish"],
+         "reach": {"y": [welded_y + touch]}, "table_y0_mm": p["under_y0_table_mm"], "rear_mm": bar_half},
+        {"name": "07/08 rough top A", "jog": "rough_a", "programs": ["fr-harmonic-base-07-marks", "fr-harmonic-base-08-top-rough"],
+         "reach": {"y": [welded_y + touch]}, "table_y0_mm": p["rough_y0_table_mm"], "rear_mm": bar_half},
+        {"name": "08 rough top B", "jog": "rough_b", "programs": ["fr-harmonic-base-08-top-rough"],
+         "reach": {"y": [p["mark_y_mm"] - (p["mark_dia_mm"] / 2 - p["probe_radius_mm"]), welded_y + touch]},
+         "table_y0_mm": p["rough_y0_table_mm"], "rear_mm": bar_half},
+        {"name": "09-11 finish top A", "jog": "finish_a", "programs": ["fr-harmonic-base-09-top-finish", "fr-harmonic-base-10-holes-a", "fr-harmonic-base-11-c-tap"],
+         "reach": {"y": [flange[1] + ff + touch]}, "table_y0_mm": p["finish_y0_table_mm"], "rear_mm": flange[1] + ff},
+        {"name": "09, 12, 13 finish top B", "jog": "finish_b", "programs": ["fr-harmonic-base-09-top-finish", "fr-harmonic-base-12-holes-b", "fr-harmonic-base-13-b1-tap"],
+         "reach": {"y": [*ref_reach, flange[1] + touch]}, "table_y0_mm": p["finish_y0_table_mm"], "rear_mm": flange[1] + ff},
+        {"name": "16, 17 sockets A", "jog": "socket_a", "programs": ["fr-harmonic-base-16-socket-a2", "fr-harmonic-base-17-socket-a4"],
+         "offsets": socket_offsets(("A2", "A4")), "reach": {"y": [-y for y in ref_reach]}, "table_y0_mm": p["socket_y0_table_mm"], "rear_mm": flange[1]},
+        {"name": "18, 19 sockets B", "jog": "socket_b", "programs": ["fr-harmonic-base-18-socket-a1", "fr-harmonic-base-19-socket-a3"],
+         "offsets": socket_offsets(("A1", "A3")), "reach": {"y": ref_reach}, "table_y0_mm": p["socket_y0_table_mm"], "rear_mm": flange[1]},
+    ]
+    # Each clamping's jog check, printed before its first file: the lowest
+    # and highest G54 Y it takes the spindle to (its files' moves, each in
+    # its work offset, and its touches), so the operator finds a placement
+    # the mill cannot reach before cutting.
+    sections = dict(PROGRAMS)
+    for clamping in clampings:
+        ys = [float(y) for y in clamping["reach"]["y"]]
+        for program in clamping["programs"]:
+            dy = clamping.get("offsets", {}).get(program, (0.0, 0.0, 0.0))[1]
+            for sec in sections[program]:
+                for key in (sec,) if isinstance(sec, str) else sec:
+                    lines = by_key[key]["lines"] if key in by_key else manual[key]["gcode"]
+                    ys += [float(y) + dy for line in lines if not line.startswith("G53")
+                           for y in re.findall(r"\bY(-?[\d.]+)", line)]
+        # Printed as sizes, the plan writing each sign.
+        _agree(plan, f"{clamping['jog']}_jog_lo_mm", abs(min(ys)))
+        _agree(plan, f"{clamping['jog']}_jog_hi_mm", abs(max(ys)))
+    # The band files' clamps: toes from the front T-slot for the first span,
+    # from the middle one after the stop, each clear of the span it holds
+    # off (half the strap's width, 11.4 mm at most, and the cutter's radius).
+    for setup in ("under", "rough", "finish"):
+        y0 = p[f"{setup}_y0_table_mm"]
+        _agree(plan, f"{setup}_toe1_mm", p["tslot_front_mm"] - y0)
+        _agree(plan, f"{setup}_toe2_mm", p["tslot_middle_mm"] - y0)
+        if p[f"{setup}_toe1_mm"] + 11.43 + r > p["span_split_mm"] or p[f"{setup}_toe2_mm"] - 11.43 - r < p["span_split_mm"]:
+            raise ValueError(f"{setup}: a span's toes reach past span_split_mm into the span cut under them")
 
     return {
         "stem": STEM,
@@ -1043,6 +1248,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         "jobs": jobs,
         "manual": manual,
         "expect": expect,
+        "clampings": clampings,
     }
 
 

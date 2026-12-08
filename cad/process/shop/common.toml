@@ -34,7 +34,14 @@ kind = "mill"
 # Owner (Pedro, 2026-11-16), "2800 max with low belty": the low belt alone
 # covers 100–2800 rpm, so no job on this mill needs a belt change.
 rpm_ranges = [[100, 2800]]
-travel_mm = { x = 584.2, y = 222.25, z = 355.6 }
+# The controller's soft-limit travel (owner's FluidNC v4.1.1 config.yaml,
+# exported 2026-12-07: axes max_travel_mm 531/180/356, soft limits on):
+# what a program can reach, not the catalogue's 584.2/222.25/355.6. Y is
+# the owner measurement 2026-12-08: usable Y travel 180 mm, limit to limit
+# (where it sits over the table, and why it is short of the catalogue's:
+# cad/config/shop-equipment/cnc.toml cnc.pm-30mv; #4225). pm-30mv.fcm
+# repeats it as axis limits (test_pm30mv_machine.py).
+travel_mm = { x = 531.0, y = 180.0, z = 356.0 }
 # HA: envelope spindle_to_table_min_in 2.46 (62.484 mm), max 17 in (431.8 mm).
 spindle_to_table_mm = [62.484, 431.8]
 

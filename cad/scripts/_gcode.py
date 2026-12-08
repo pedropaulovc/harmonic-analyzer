@@ -1151,6 +1151,17 @@ def check_column(program: Program, solids: list[dict], reach: float, floor: floa
                     f"({reach:.3f} behind the spindle), under {floor:.3f}")]
 
 
+def reach(program: Program) -> tuple[tuple[float, float], ...] | None:
+    """The lowest and highest X, Y and Z the program takes the tool to in
+    part coordinates (every move's ends and the in-plane extremes of its
+    arcs); ``None`` for a program that moves no axis there (a hand-tap stop
+    retracts in machine coordinates and only then moves)."""
+    points = [p for m in program.moves for p in (m.start, *m.extremes())]
+    if not points:
+        return None
+    return tuple((min(p[i] for p in points), max(p[i] for p in points)) for i in range(3))
+
+
 def check_no_return(program: Program, axis: str, span: float) -> list[Finding]:
     """No rapid travels farther than ``span`` along ``axis``. A one-way side cut
     returns to its start through the air after every pass; cutting two

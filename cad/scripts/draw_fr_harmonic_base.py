@@ -2058,6 +2058,7 @@ for _index, (_x, _z) in enumerate(sorted(REFERENCE_HOLE_XZ), 1):
             "dia": (drilled_limits(REFERENCE_HOLE_DIA, 3, unit=UNIT), ((_BUILD, "REFERENCE_HOLE_DIA"), *_REFERENCE_TABLE)),
             "nominal_dia": (REFERENCE_HOLE_DIA, ((_BUILD, "REFERENCE_HOLE_DIA"),)),
             "drill": (_build.REFERENCE_HOLE_SPEC.size, (_REFERENCE_SPEC,)),
+            "process": ("drill", (_REFERENCE_SPEC,)),
             "thru": (True, (_REFERENCE_SPEC,)),
             "tag": (_tag, _REFERENCE_TABLE),
             "purpose": (REFERENCE_TABLE_NOTE, ((_SELF, "REFERENCE_TABLE_NOTE"),)),

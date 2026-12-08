@@ -155,15 +155,15 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
     [
         # A C hole drilled short of the pocket ceiling.
         (
-            "fr-harmonic-base-09-top-finish-a",
-            "c_drill",
+            "fr-harmonic-base-10-holes-a",
+            "drill_a",
             lambda line: line.startswith("G1 Z35.0520"),
             lambda line: "G1 Z40.0000 F{feed}",
             "holes",
         ),
         # A socket's tube stop with the spindle still running.
         (
-            "fr-harmonic-base-15-socket-a2",
+            "fr-harmonic-base-16-socket-a2",
             "A2_stop1",
             lambda line: line == "M5",
             lambda line: "(spindle left on)",
@@ -171,7 +171,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         ),
         # A cross-screw tap drill run past its depth.
         (
-            "fr-harmonic-base-14-cross",
+            "fr-harmonic-base-15-cross",
             "tap_drill",
             lambda line: line.startswith("G1 Z-54.7880"),
             lambda line: "G1 Z-60.0000 F{feed}",
@@ -179,7 +179,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         ),
         # The #21 entering at its full feed, not half.
         (
-            "fr-harmonic-base-14-cross",
+            "fr-harmonic-base-15-cross",
             "tap_drill",
             lambda line: line.endswith("F{plunge}"),
             lambda line: line.replace("F{plunge}", "F{feed}"),
@@ -187,16 +187,16 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         ),
         # The B1 tap stop left short of its hole.
         (
-            "fr-harmonic-base-10-b1-tap",
+            "fr-harmonic-base-13-b1-tap",
             "tap_b1",
             lambda line: line.startswith("G0 X"),
-            lambda line: "G0 X-137.0000 Y15.0422",
+            lambda line: "G0 X137.0000 Y15.0422",
             "tap_stop",
         ),
         # A finish row lifted and fed across above the deck.
         (
-            "fr-harmonic-base-12-top-finish-b",
-            "top_finish_b",
+            "fr-harmonic-base-09-top-finish",
+            "top_finish",
             lambda line: line.startswith("G1 Z50.8000"),
             lambda line: "G1 Z60.0000 F{feed}",
             "air_feed",
