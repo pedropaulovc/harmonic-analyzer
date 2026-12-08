@@ -92,14 +92,15 @@ PIVOT_BEARING_THICKNESS = PLATE_THICKNESS
 PIVOT_RELIEF_FIT_DEPTH_MAX = (
     PLATE_THICKNESS + PLATE_STOCK_BAND - (_pivot_screw.SHOULDER_LEN + min(_pivot_screw.SHOULDER_LEN_BAND))
 )
-# Note 1, flagged at the pivot in section A-A, defines the conditional relief
-# in words (the model, at nominal, has none to dimension): the drawing puts
-# its floor corners (RELIEF_CORNER_TEXT) between the two clauses.
-_RELIEF_WIDTH_TEXT = f"{PIVOT_BEARING_RELIEF_DIAMETER / 25.4:.2f}".removeprefix("0")
+# Note 1, flagged at the pivot in section A-A, states when the relief is cut
+# and its fit; the relief itself is drawn in phantom on sheet 2 (.42 wide,
+# R.21 on the pivot, open through the pivot end: Main 2026-12-08, the
+# machinist review of 5cbe989cdc asking for a view), since the model, at
+# nominal, has none.  The drawing puts the floor corners (RELIEF_CORNER_TEXT)
+# between the two clauses.
 PIVOT_RELIEF_IF_THICKER = (
-    "IF THE PLATE IS THICKER THAN THE MHA-DT-VN-52 SHOULDER: "
-    f"TOP RELIEF {_RELIEF_WIDTH_TEXT} WIDE, ROUND ABOUT THE PIVOT, OPEN THRU THE "
-    "PIVOT END, FLOOR FIT TO THE SHOULDER: SWINGS FREE."
+    "IF THE PLATE IS THICKER THAN THE MHA-DT-VN-52 SHOULDER: CUT THE TOP "
+    "RELIEF (PHANTOM, SHEET 2), FLOOR FIT TO THE SHOULDER: SWINGS FREE."
 )
 PIVOT_RELIEF_IF_NOT = "IF NOT: NO RELIEF; MHA-DT-00 SHIMS THE SHAKE."
 PIVOT_RELIEF_FIT_REQUIREMENT = f"{PIVOT_RELIEF_IF_THICKER} {PIVOT_RELIEF_IF_NOT}"

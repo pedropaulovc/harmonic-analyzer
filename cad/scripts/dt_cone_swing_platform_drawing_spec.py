@@ -113,10 +113,11 @@ if len(DRAWING_PRECISION_BY_NAME) != len(_PRECISION_NAMES):
 
 
 # The top relief is no longer modelled (owner ruling 2026-12-08, "(c) relief
-# only when needed"): note 1 states its width in words, at the .XX of the
-# plan outline it opens through.
+# only when needed"): sheet 2 draws it in phantom, its width and end radius
+# drawing-side dimensions at the .XX of the plan outline it opens through.
 DRAWING_REFERENCE_PRECISION: dict[str, int] = {
     "top relief width": 2,
+    "top relief end": 2,
 }
 
 

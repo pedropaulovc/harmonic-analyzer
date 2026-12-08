@@ -61,6 +61,7 @@ from _drawing_dimensions import (
     set_dimension_callouts,
     set_reference_dimension,
 )
+from _drawing_edge_dimensions import assert_dimension_measures
 from _drawing_edges import visible_view_entities
 from _drawing_finish import add_surface_finish
 from _drawing_hole_callout import (
@@ -69,8 +70,14 @@ from _drawing_hole_callout import (
 )
 from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note
-from _drawing_projection import model_point_in_view
+from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
+from _transgear_zone_line import (
+    dimension_input_suppressed,
+    require_placed,
+    sheet_to_sketch,
+    sketch_lines,
+)
 from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
@@ -595,10 +602,11 @@ RELIEF_FLAG = f"SEE NOTE {RELIEF_NOTE_NUMBER}"
 NOTE_CHAR_HEIGHT = 0.0025
 NOTE_ROW_HEIGHT = 0.0044
 NOTE_WIDTH = 58
-# Note 1 defines the top relief in words, only for a bar thicker than the
-# MHA-DT-VN-52 shoulder (owner ruling 2026-12-08, Pedro, "(c) relief only
-# when needed"; dt_cone_swing_platform_spec): the model, a nominal bar equal
-# to the shoulder, has no relief to dimension.  Its floor corners
+# Note 1 states when the top relief is cut and its fit, only for a bar
+# thicker than the MHA-DT-VN-52 shoulder (owner ruling 2026-12-08, Pedro,
+# "(c) relief only when needed"; dt_cone_swing_platform_spec): the model, a
+# nominal bar equal to the shoulder, has no relief, so the relief is drawn in
+# phantom on sheet 2 (RELIEF_PHANTOM_*).  Its floor corners
 # (RELIEF_CORNER_TEXT, owner audit 2026-11-29, inside-corner seats: the
 # MHA-DT-VN-52 head seats on that floor) follow the fit, before the other
 # branch: no relief, the shake shimmed at MHA-DT-00 (MHA-DT-VN-73).
@@ -610,15 +618,33 @@ RELIEF_NOTE = textwrap.fill(
     subsequent_indent="   ",
     break_on_hyphens=False,
 )
-if len(RELIEF_NOTE.splitlines()) != 5:
-    raise AssertionError("note 1 outgrew its five rows over the title block")
+if len(RELIEF_NOTE.splitlines()) != 4:
+    raise AssertionError("note 1 outgrew its four rows over the title block")
 ENGAGEMENT_NOTE = f"{ENGAGEMENT_NOTE_NUMBER}. {POST_MOUNT_ENGAGEMENT_NOTE}"
 # Sheet 1's only note.  Three rows (ruling Q9) stood at 0.0835, ink
 # 0.0712..0.0835 under section A-A's label and over the title block (top
-# 0.066); the conditional relief's five rows stand two rows (8.8 mm) higher,
+# 0.066); the conditional relief's four rows stand one row (4.4 mm) higher,
 # in the open field left of that label, so the last row ends where the
 # third did.
-RELIEF_NOTE_XY_UPPER_LEFT = (0.222, 0.0835 + 2 * NOTE_ROW_HEIGHT)
+RELIEF_NOTE_XY_UPPER_LEFT = (0.222, 0.0835 + NOTE_ROW_HEIGHT)
+# The conditional top relief in phantom (machinist review of 5cbe989cdc:
+# "Draw the conditional relief in a labelled view"; Main 2026-12-08): its
+# whole outline on sheet 2's plan -- the round end about the pivot and its
+# two sides out through the north edge -- with the .42 width where the
+# modelled relief's width stood (r1 FEATURE_KEEP station), and its round end
+# again in detail B, dimensioned R.21 on the arc where the modelled arc's
+# radius stood (proof runs 20261109T134133430Z/143813883Z: the width alone
+# left the radius and centre unstated).  In detail B the sides stop inside
+# the detail circle (2.19 mm north of the pivot at the relief's sides).
+RELIEF_PHANTOM_STYLE, RELIEF_PHANTOM_WIDTH = 2, 0  # swLinePHANTOM, swLW_THIN
+RELIEF_HALF_WIDTH_MM = _sp.PIVOT_BEARING_RELIEF_DIAMETER / 2.0
+RELIEF_DETAIL_SIDE_NORTH_MM = 1.0
+_DIMENSION_TEXT_CALLOUT_BELOW = 4  # swDimensionTextCalloutBelow
+RELIEF_WIDTH_TEXT_XY = _planned(0.1490, 0.155)
+RELIEF_WIDTH_CALLOUT = f"TOP RELIEF\nNOTE {RELIEF_NOTE_NUMBER}, SHEET 1"
+RELIEF_END_TEXT_XY = (DETAIL_KEEP["HoldDownX"][0], DETAIL_PIVOT_Y + 0.0055)
+if math.hypot(RELIEF_HALF_WIDTH_MM, RELIEF_DETAIL_SIDE_NORTH_MM - DETAIL_MODEL_Z) >= DETAIL_RADIUS_MM:
+    raise AssertionError("detail B's phantom relief sides run past the detail circle")
 # SECTION C-C cuts across the plate through the hold-down hole's axis, so
 # the counterbore opening from the underside shows in solid lines and the
 # native Hole Wizard callout lands on its wall.  Its cutting line lives on
@@ -2313,6 +2339,125 @@ def _add_sized_note(
     return note
 
 
+def _sketch_relief_phantom(
+    adapter: Any, view: Any, *, side_north_mm: float, label: str
+) -> tuple[Any, Any, Any]:
+    """The conditional top relief in phantom in ``view``'s sketch: its round
+    end about the pivot axis (south of it) and its two sides north to
+    ``side_north_mm``, on the plate's top face.  Returns (west side, east
+    side, end arc) as ISketchSegments, placed and read back."""
+    r = RELIEF_HALF_WIDTH_MM / 1000.0
+    top = PLATE_THICKNESS / 1000.0
+    north = side_north_mm / 1000.0
+    sheet = model_points_in_view(
+        adapter,
+        view,
+        [(-r, top, 0.0), (r, top, 0.0), (0.0, top, -r), (-r, top, north), (r, top, north)],
+        label=label,
+        names=("end a", "end b", "end apex", "side a north", "side b north"),
+    )
+    sides = sketch_lines(
+        adapter,
+        view,
+        {"a": (sheet[0], sheet[3]), "b": (sheet[1], sheet[4])},
+        style=RELIEF_PHANTOM_STYLE,
+        width=RELIEF_PHANTOM_WIDTH,
+        label=label,
+    )
+    # sketch_lines left ``view`` active.
+    ends = sheet_to_sketch(adapter, view, sheet[:3])
+    model = adapter.currentModel
+    manager = _early_bound(model.SketchManager, "ISketchManager")
+    previous = bool(manager.AddToDB)
+    manager.AddToDB = True
+    try:
+        arc = manager.Create3PointArc(*ends[0], *ends[1], *ends[2])
+    finally:
+        manager.AddToDB = previous
+    if arc is None:
+        raise RuntimeError(f"failed to sketch the {label} end arc")
+    arc_segment = _early_bound(arc, "ISketchSegment")
+    arc_segment.Color = 0
+    arc_segment.Style = RELIEF_PHANTOM_STYLE
+    arc_segment.Width = RELIEF_PHANTOM_WIDTH
+    model.ClearSelection2(True)
+    rebuild_drawing(adapter, label=label)
+    require_placed(
+        adapter,
+        sides,
+        style=RELIEF_PHANTOM_STYLE,
+        width=RELIEF_PHANTOM_WIDTH,
+        label=label,
+        stage="after rebuild",
+    )
+    font = (int(arc_segment.Color), int(arc_segment.Style), int(arc_segment.Width))
+    if font != (0, RELIEF_PHANTOM_STYLE, RELIEF_PHANTOM_WIDTH):
+        raise RuntimeError(f"{label} end arc font reads {font!r}")
+    return sides["a"].segment, sides["b"].segment, arc_segment
+
+
+def _set_reference_places(display: Any, *, label: str) -> None:
+    places = DRAWING_REFERENCE_PRECISION[label]
+    display.SetPrecision3(places, -1, -1, -1)
+    if int(display.GetPrimaryPrecision2()) != places:
+        raise RuntimeError(f"{label}: {places} decimal places did not persist")
+
+
+def _draw_relief_phantom(adapter: Any, plan: Any, detail: Any) -> None:
+    """Note 1's conditional top relief drawn in phantom (RELIEF_PHANTOM_*):
+    the whole outline and its .42 width on the plan, the round end and its
+    R.21 in detail B.  Each dimension is made on segments selected as
+    objects, so it cannot pick a neighbour; its value is read back."""
+    model = adapter.currentModel
+    side_a, side_b, _ = _sketch_relief_phantom(
+        adapter, plan, side_north_mm=_part.NORTH_OVERHANG, label="plan top relief phantom"
+    )
+    _, _, end_arc = _sketch_relief_phantom(
+        adapter,
+        detail,
+        side_north_mm=RELIEF_DETAIL_SIDE_NORTH_MM,
+        label="detail B top relief phantom",
+    )
+    with dimension_input_suppressed(adapter):
+        for view, segments, add, at, expected, label in (
+            (
+                plan,
+                (side_a, side_b),
+                model.AddHorizontalDimension2,
+                RELIEF_WIDTH_TEXT_XY,
+                _sp.PIVOT_BEARING_RELIEF_DIAMETER,
+                "top relief width",
+            ),
+            (
+                detail,
+                (end_arc,),
+                model.AddRadialDimension2,
+                RELIEF_END_TEXT_XY,
+                RELIEF_HALF_WIDTH_MM,
+                "top relief end",
+            ),
+        ):
+            if not _early_bound(model, "IDrawingDoc").ActivateView(view_name(adapter, view)):
+                raise RuntimeError(f"failed to activate the view to dimension the {label}")
+            model.ClearSelection2(True)
+            selection = _early_bound(model.SelectionManager, "ISelectionMgr").CreateSelectData()
+            selection.View = view
+            for index, segment in enumerate(segments):
+                if not segment.Select4(index > 0, selection):
+                    raise RuntimeError(f"failed to select the {label} phantom")
+            display = add(at[0], at[1], 0.0)
+            model.ClearSelection2(True)
+            if display is None:
+                raise RuntimeError(f"failed to dimension the {label}")
+            display = _early_bound(display, "IDisplayDimension")
+            # Value-only: the picks were the phantom segments themselves,
+            # selected as objects, not by a coordinate hit-test.
+            assert_dimension_measures(adapter, display, expected_mm=expected, label=label)
+            _set_reference_places(display, label=label)
+            if label == "top relief width":
+                display.SetText(_DIMENSION_TEXT_CALLOUT_BELOW, RELIEF_WIDTH_CALLOUT)
+
+
 def _place_holes_sheet(adapter: Any) -> list[Any]:
     """Sheet 2 (active): the hole pattern and lock notch on one unlabelled
     principal plan, detail B cut from it, the plan's hole callouts and notes
@@ -2365,6 +2510,7 @@ def _place_holes_sheet(adapter: Any) -> list[Any]:
     set_reference_dimension(
         adapter, tip_dowel_pivot[0], label="tip dowel pivot-axis reference station"
     )
+    _draw_relief_phantom(adapter, plan, detail)
     north_edge = [a for a in plan_annotations if dimension_name(adapter, a) == "NorthEdgeZ"]
     if len(north_edge) != 1:
         raise RuntimeError("expected one NorthEdgeZ on the hole-pattern plan")
@@ -2559,10 +2705,11 @@ requirement(
 # spec's ANALYSIS band (what the reamer is modelled to cut), carried for the
 # traveler's reamer check only; it is not a requirement.  The conditional
 # top relief round it (note 1; owner ruling 2026-12-08, "(c) relief only
-# when needed") has no face in the nominal model, so its words ride here as
-# ``top_relief_*``: .42 wide at the title block's .XX, round about this
-# bore, open through the pivot (north) end, its floor fitted to the
-# shoulder on a bar thicker than it, its floor corners R.015 MAX.
+# when needed") has no face in the nominal model, so it rides here as
+# ``top_relief_*``: drawn in phantom on sheet 2, .42 wide at the title
+# block's .XX, R.21 on this bore's axis, open through the pivot (north) end;
+# note 1 gives its floor, fitted to the shoulder on a bar thicker than it,
+# and its floor corners R.015 MAX.
 requirement(
     "pivot_bore",
     kind="hole",
@@ -2586,17 +2733,17 @@ requirement(
         "top_relief_fit": (RELIEF_FIT_TEXT, ((_SELF, "RELIEF_NOTE"), "PIVOT_RELIEF_FIT_REQUIREMENT")),
         "top_relief_width": (
             limits(_sp.PIVOT_BEARING_RELIEF_DIAMETER, _RELIEF_WIDTH_PLACES, unit=UNIT),
-            ("PIVOT_BEARING_RELIEF_DIAMETER", _UNIT, (_DSPEC, "DRAWING_REFERENCE_PRECISION"), (_SELF, "RELIEF_NOTE")),
+            ("PIVOT_BEARING_RELIEF_DIAMETER", _UNIT, (_DSPEC, "DRAWING_REFERENCE_PRECISION"), (_SELF, "_draw_relief_phantom")),
         ),
         "top_relief_width_nominal": (
             _sp.PIVOT_BEARING_RELIEF_DIAMETER,
-            ("PIVOT_BEARING_RELIEF_DIAMETER", (_SELF, "RELIEF_NOTE")),
+            ("PIVOT_BEARING_RELIEF_DIAMETER", (_SELF, "_draw_relief_phantom")),
         ),
         "top_relief_end_radius_nominal": (
-            _sp.PIVOT_BEARING_RELIEF_DIAMETER / 2.0,
-            ("PIVOT_BEARING_RELIEF_DIAMETER", (_SELF, "RELIEF_NOTE")),
+            RELIEF_HALF_WIDTH_MM,
+            ("PIVOT_BEARING_RELIEF_DIAMETER", (_SELF, "RELIEF_HALF_WIDTH_MM"), (_SELF, "_draw_relief_phantom")),
         ),
-        "top_relief_open_to": ("north_edge", ((_SELF, "RELIEF_NOTE"),)),
+        "top_relief_open_to": ("north_edge", ((_SELF, "_sketch_relief_phantom"),)),
         "top_relief_floor_corner_r_max": (
             _sp.PIVOT_RELIEF_FLOOR_CORNER_R_MAX,
             ("PIVOT_RELIEF_FLOOR_CORNER_R_MAX", (_DSPEC, "RELIEF_CORNER_TEXT"), (_SELF, "RELIEF_NOTE")),

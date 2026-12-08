@@ -199,7 +199,7 @@ def test_top_relief_is_cut_only_on_a_bar_thicker_than_the_shoulder() -> None:
     thicker, _, otherwise = note.partition(" IF NOT: ")
     # The relief and its floor corners belong to the thicker bar's branch.
     assert thicker.startswith("1. IF THE PLATE IS THICKER THAN THE MHA-DT-VN-52 SHOULDER:")
-    assert "TOP RELIEF .42 WIDE" in thicker and "OPEN THRU THE PIVOT END" in thicker
+    assert "CUT THE TOP RELIEF (PHANTOM, SHEET 2)" in thicker
     assert "FLOOR FIT TO THE SHOULDER: SWINGS FREE." in thicker
     assert thicker.endswith(drawing_spec.RELIEF_CORNER_TEXT)
     # The other branch cuts nothing and names who takes up the shake.
@@ -1732,7 +1732,7 @@ def test_printed_corner_limits_are_the_specs() -> None:
 def test_relief_fit_note_stands_over_section_a_a_clear_of_its_neighbours() -> None:
     """Rule 7: note 1 (the conditional top relief) is flagged by a leader to
     the top face at the pivot on A-A (machinist review r1 read the note under
-    C-C as C-C's); its five rows stand over the title block."""
+    C-C as C-C's); its four rows stand over the title block."""
     x, y = drawing.RELIEF_NOTE_XY
     lines = drawing.RELIEF_FLAG.split("\n")
     assert drawing.RELIEF_FLAG == f"SEE NOTE {drawing.RELIEF_NOTE_NUMBER}"
@@ -1764,7 +1764,7 @@ def test_relief_fit_note_stands_over_section_a_a_clear_of_its_neighbours() -> No
 
     assert 0.372 - relief * scale < tip[0] < 0.372 - bore * scale
     note_rows = drawing.RELIEF_NOTE.splitlines()
-    assert len(note_rows) == 5
+    assert len(note_rows) == 4
     note_top = drawing.RELIEF_NOTE_XY_UPPER_LEFT[1]
     assert note_top - len(note_rows) * drawing.NOTE_ROW_HEIGHT >= 0.066 + 0.002  # title block
     seat_text_right = drawing.SEAT_FINISH_XY[0] + 0.0164  # r2: Ra 3.2 ends +16.4 mm

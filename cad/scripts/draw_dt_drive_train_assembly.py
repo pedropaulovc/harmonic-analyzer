@@ -851,7 +851,10 @@ BOM_DESCRIPTIONS = {
     ),
     "dt-vn-cone-lock-knob": f"{lock_knob.THREAD} THUMB SCREW, MCMASTER 93585A190",
     "dt-vn-cone-pivot-screw": f"{pivot_screw.THREAD} SHOULDER SCREW, MCMASTER 91829A560",
-    "dt-vn-cone-pivot-shim": f"SHIMS AS REQ'D 1/4X3/8, PRECISION {pivot_shim.SKU}",
+    # Owner ruling 2026-12-08 (M3): listed, not placed, so no view shows it
+    # to balloon; the row says so (machinist review of 5cbe989cdc: item 55
+    # had no balloon) and step 23N names it.
+    "dt-vn-cone-pivot-shim": f"SHIMS 1/4X3/8 NOT SHOWN, PRECISION {pivot_shim.SKU}",
     "dt-crankshaft": "CRANKSHAFT",
     "dt-crank-pinion": f"CRANK PINION, {pinion.TEETH}T",
     "dt-crank-pinion-pin": "CRANK PINION RETENTION PIN",
