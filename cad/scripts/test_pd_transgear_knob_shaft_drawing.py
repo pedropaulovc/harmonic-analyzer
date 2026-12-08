@@ -293,24 +293,40 @@ def test_each_chucking_dimensions_from_its_faced_end() -> None:
     rows = [drawing.SIDE_KEEP[name][1] for name in ("ThreadEndFromTip", "KnurlFromTip", "TipStation")]
     assert rows == sorted(rows, reverse=True)
     assert drawing.F_X < drawing.NECK_X < drawing.KNURL_END_X < drawing.THREAD_END_X < drawing.TIP_X
-    # Round 2: each .XXX tip station names what it serves, by its link on the
-    # value's line to a note naming the mate whose stack needs .XXX.  Machinist
-    # review r1 of #2019 (rule 7): one reason a note, no values in its text.
-    # Fit batch r5: the journal's length controls at .XX and the overall is
-    # a .XX reference; neither carries words (r3 gated a reason on the
-    # overall, r4 its bare third place).
+    # Each .XXX station states its function (rule 3) by a link on the
+    # value's line to a note naming what it holds (rule 7: one reason a
+    # note, no values in its text): F, the knurl front and the neck set the
+    # knurl's length in the collar's body, the thread end its full thread.
+    # The length they set prints as its own reference, unlinked (re-key
+    # review of farm 20261208T171618198Z: note 2 named a length no dimension
+    # printed).  Fit batch r5: the journal's length controls at .XX and the
+    # overall is a .XX reference; neither carries words (r3 gated a reason on
+    # the overall, r4 its bare third place).
     notes = dict(drawing.NOTE_TEXTS)
     note = notes[drawing.KNURL_LENGTH_NOTE] + notes[drawing.THREAD_NOTE]
     for name, link in (
         ("TipStation", drawing.KNURL_LENGTH_LINK),
         ("KnurlFromTip", drawing.KNURL_LENGTH_LINK),
+        ("FrontReliefWidth", drawing.KNURL_LENGTH_LINK),
         ("ThreadEndFromTip", drawing.THREAD_LINK),
     ):
         assert drawing.DIMENSION_SUFFIXES[name] == f" {link}", name
+    assert drawing.KNURL_LENGTH_TEXT == "(.060)"
+    assert spec.KNURL_LENGTH == pytest.approx(
+        spec.KNURL_FRONT_FROM_F - spec.FRONT_RELIEF_WIDTH
+    )
+    # Its line runs under the band between the knurl front's row and F's,
+    # its text right of the knurl front's witness line and short of the
+    # tip's; the thread end's witness line stops at its own row, above it.
+    k_x, k_y = drawing.KNURL_LENGTH_KEEP
+    half = drawing.KNURL_LENGTH_HALF_WIDTH
+    assert drawing.KNURL_END_X < k_x - half and k_x + half < drawing.TIP_X - 0.003
+    assert drawing.SIDE_KEEP["ThreadEndFromTip"][1] > drawing.SIDE_KEEP["KnurlFromTip"][1] > k_y
+    assert k_y > drawing.SIDE_KEEP["TipStation"][1]
     for value in (spec.TIP_STATION, spec.KNURL_FRONT_FROM_TIP, spec.THREAD_END_FROM_TIP):
         assert spec.inch_text(value, 3) not in drawing.NOTES
     assert notes[drawing.KNURL_LENGTH_NOTE] == (
-        f"KNURL LENGTH ENGAGED IN DRIVE COLLAR {spec.DRIVE_COLLAR_NUMBER} BODY."
+        f"SETS KNURL LENGTH IN DRIVE COLLAR {spec.DRIVE_COLLAR_NUMBER} BODY."
     )
     assert "FULL THREAD" in notes[drawing.THREAD_NOTE]
     cup = _config.parts("pd-transgear-knob-cup")["number"]
@@ -1451,6 +1467,7 @@ class _BuildRecorder:
             "_add_sheet_note", "_add_view_arrow", "visible_circle_edge",
             "_set_dimension_suffixes", "_assert_part_callouts", "set_reference_dimension",
             "_require_saved_rear_tap", "_add_rear_tap_callout", "remove_notes_matching",
+            "_add_knurl_length_reference",
         ):
             monkeypatch.setattr(drawing, name, self._recorder(name))
         monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
@@ -1598,6 +1615,11 @@ def test_build_takes_its_callouts_from_the_spec(monkeypatch, tmp_path) -> None:
     assert seat.made["_require_saved_rear_tap"]
     [(sweep_args, _sweep)] = seat.made["remove_notes_matching"]
     assert sweep_args[1] == drawing.TAPPED_HOLE_NOTE
+    # The knurl's reference length is dimensioned on the side view, before
+    # detail B's mark circle goes on over the band.
+    [(knurl_args, _knurl)] = seat.made["_add_knurl_length_reference"]
+    assert knurl_args[1].name == "*Right"
+    assert seat.index("_add_knurl_length_reference") < seat.index("_mark_detail_on_side")
 
 
 def test_build_threads_the_stud_cosmetically_and_authors_the_knurl_reference(

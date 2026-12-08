@@ -1878,20 +1878,33 @@ DETAIL_CALLOUTS = {
 # is worth.
 COUNTERBORE_DEPTH_TEXT = f"({render_number(round((BOSS_DIA / 2.0 - (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z)) / IN, 2), UNIT, 2)})"
 # The floor is cut before welding from the barrel it sits in, not from the
-# socket bored after, though A-A draws both axes as one line.
-CROSS_FLOOR_QUALIFIER = "4X FROM\nBOSS AXIS"
+# socket bored after, though A-A draws both axes as one line (the boss
+# stands in ⌖Ø.06 of its socket).  The .66 prints its value and count alone
+# (rule 7: a location dimension carries no words; re-key review of farm
+# 20261208T171618198Z gated "4X FROM BOSS AXIS"), and which axis it starts
+# on rides once on the counterbore's size callout (rule 7: "the mate or
+# reason a location serves sits once on the hole's size callout"; Codjiflo
+# on #4231: with the words gone nothing said the floor is the barrel's).
+CROSS_FLOOR_QUALIFIER = "4X"
+CROSS_FLOOR_ORIGIN = "FLOOR FROM BOSS AXIS"
 # The floor corner's limit rides under the counterbore it lets the
-# MHA-FR-VN-53 head seat flat in (owner audit 2026-11-29, inside-corner seats).
-FRONT_CALLOUTS = {"CB1Dia": COUNTERBORE_FLOOR_CORNER_CALLOUT}
+# MHA-FR-VN-53 head seat flat in (owner audit 2026-11-29, inside-corner
+# seats), the floor's origin under it.
+FRONT_CALLOUTS = {
+    "CB1Dia": f"{COUNTERBORE_FLOOR_CORNER_CALLOUT}\n{CROSS_FLOOR_ORIGIN}"
+}
 # The recess's limits are functional both ways: its low limits clear the
 # MHA-FR-VN-54 skirt, its high limits keep the cross-screw counterbore's 2.0
 # ligament (build_fr_top_frame.COUNTERBORE_PRINTED_CAP_LIGAMENT, 2.04 at
 # Ø27.70 and 16.60 deep).  Each callout names the cap it serves, one reason
 # per feature (drawing-guidelines.md rule 7: no design rationale).
+# The boss bottom's location from the faced top prints its value, band and
+# count alone (rule 7; the same review folded in "BOSS BOTTOM BELOW FACED
+# TOP"): its extension lines name the two faces.
 SECTION_CALLOUTS = {
     "CapRecessDia": "4X CAP RECESS, CLEARS\nMHA-FR-VN-54 SKIRT",
     "CapRecessDepth": "4X",
-    "BossBelowTop": "4X BOSS BOTTOM\nBELOW FACED TOP",
+    "BossBelowTop": "4X",
 }
 
 
@@ -5485,9 +5498,10 @@ def build(adapter: Any) -> dict[str, str]:
     # Each counterbore floor is located from its own boss's axis (owner
     # ruling 2026-12-07, Q64 A: cut in the loose boss before welding), the
     # rear floor from the rear boss, the front pair its mirror at the 224.00
-    # pitch sheet 3 states.  A-A's drawn centreline is the boss's axis and
-    # its socket's (one line at nominal), so the count names which.  The
-    # floor-to-floor span stays as a parenthesised reference.
+    # pitch sheet 3 states.  The dimension starts on A-A's drawn centreline,
+    # the boss's axis (its socket's too, one line at nominal), and prints
+    # its value and count alone (CROSS_FLOOR_QUALIFIER).  The floor-to-floor
+    # span stays as a parenthesised reference.
     floor_from_axis = add_edge_dimension(
         adapter, detail_section,
         p0=(0.0, 0.0), p1=(0.0, 0.0),
@@ -5513,8 +5527,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     # Parked at (387, 110.5), where the old two-row "4X COUNTERBORE FLOOR /
     # FROM SOCKET AXIS" qualifier's shoulder ended 3.5 inside the border and
-    # the block kept 4.8 under the 47.3; the shorter boss-axis rows sit
-    # inside that.
+    # the block kept 4.8 under the 47.3; the one "4X" row sits inside that.
     offset_dimension_text(
         adapter, [floor_annotation],
         {dimension_name(adapter, floor_annotation): (0.387, 0.1105)},

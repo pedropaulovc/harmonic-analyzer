@@ -19,8 +19,9 @@ from __future__ import annotations
 # 2026-11-30). The stepped arm's inner edge, and the spring arm's (the second
 # T030 blade, LEAN_MAX_RAD's other square edge: Codjiflo round 1 on #3940), are
 # therefore left sharp, their burr only taken off (necessity register N-01).
-# The requirement stands at a leader to the deepest level in the slot
-# (machinist review of farm 20261130T212233792Z: a free-standing general note
-# left the builder to find the edges by words).
+# The requirement stands under the U at a leader to the spring arm's inner
+# edge (machinist review of farm 20261130T212233792Z: a free-standing general
+# note left the builder to find the edges by words; re-key review of farm
+# 20261208T171618198Z: a note inside the slot sat inside the part's outline).
 EDGE_NOTE = "BOTH ARMS' INNER EDGES: BURRS\nOFF ONLY, NO EDGE BREAK"
 DRAWING_NOTES = " ".join(EDGE_NOTE.splitlines()) + "."

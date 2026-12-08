@@ -267,10 +267,14 @@ def test_each_depth_states_its_function_and_each_gear_is_named_once() -> None:
         "BOTH ARMS' INNER EDGES: BURRS",
         "OFF ONLY, NO EDGE BREAK",
     ]
-    # The leader lands on the deepest level, under the note's left end.
+    # The note stands under the U (rule 14); its leader rises to the spring
+    # arm's inner edge inside the slot, left of the note's left end.
     tip = drawing.front_xy(*drawing.EDGE_NOTE_TIP_MM)
     note = drawing.text_blocks()["edge_note"]
-    assert tip[0] < note[0] and note[1] < tip[1] < note[3] + 0.010
+    assert drawing.EDGE_NOTE_TIP_MM[1] == pytest.approx(-spec.GRIP_SPAN)
+    assert 0.0 < drawing.EDGE_NOTE_TIP_MM[0] < spec.SLOT_LENGTH
+    assert note[3] < drawing.SHEET_BOX[1] - 0.004
+    assert tip[0] < note[0] and tip[1] > note[3]
     # No method (rule 7).
     for word in ("MILL", "SAW", "FILE", "SNIP", "PHASE", "BEND", "STONE"):
         assert word not in named
@@ -337,12 +341,21 @@ def test_sheet_text_stands_apart_inside_the_border_and_off_the_title_block() -> 
             elif other > teeth:
                 assert drawing.depth_line_x(other) < line and other_y > box[3]
         assert drawing.GRIP_X > line
-    # The grip span's text stands under the U left of its line; the spring
-    # arm's inside its own span, further out; the rows over the U.
+    # The grip span's text stands under the U, left of its line and off it
+    # on a leader from the line's lower end to its shelf's right end (farm
+    # 20261208T190517736Z: the line dropped onto "FIT"); the leader passes
+    # right of the spring arm's .09 text.  The spring arm's text stands inside
+    # its own span, further out; the rows over the U.
     grip = blocks["GripSpan"]
     assert grip[3] < drawing.SHEET_BOX[1] - 0.002
-    assert grip[2] == pytest.approx(drawing.GRIP_X)
+    assert grip[2] < drawing.GRIP_X - 0.004
     spring = blocks["SpringWidth"]
+    start = (drawing.GRIP_X, drawing.front_xy(0.0, -spec.GRIP_SPAN)[1])
+    end = (grip[2], grip[1])
+    for y in (spring[1], spring[3]):
+        if end[1] < y < start[1]:
+            x = end[0] + (start[0] - end[0]) * (y - end[1]) / (start[1] - end[1])
+            assert x > spring[2], y
     assert spring[2] < drawing.GRIP_X - 0.001
     assert drawing.SPRING_X < drawing.GRIP_X
     rows = [blocks[name] for name in drawing.ROWS]
@@ -353,7 +366,7 @@ def test_sheet_text_stands_apart_inside_the_border_and_off_the_title_block() -> 
     # extension lines and left of its dimension line.
     edge_half = spec.SHEET_THICK * drawing.RATIO / 2000.0
     thick = blocks["SheetThick"]
-    assert set(drawing.OFFSET_TEXT) == {"SheetThick"}
+    assert set(drawing.OFFSET_TEXT) == {"SheetThick", "GripSpan"}
     assert thick[3] < drawing.BOTTOM_CENTER_Y - edge_half - 0.003
     assert thick[2] < drawing.SHEET_THICK_X - 0.002
     # The isometric's label sits left of the title block, under it.
