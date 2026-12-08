@@ -322,6 +322,18 @@ vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 parallel_height_mm = 25.4        # 1 in parallels (shop-equipment fixtures.parallels-lms-6745).
 plate_overhang_mm = 85.76        # (plate length − jaw width)/2, plate centred in the jaws.
+# Owner ruling 2026-12-07 (Pedro): "jacks under the plate ends". The plate
+# overhangs each jaw side by plate_overhang_mm and the blank's ends stand
+# about 73 mm past the jaws, where the face cuts and the outline plunges push
+# down on it; a jack under each plate end carries that overhang. The
+# plate's underside stands the vise bed plus the parallels above the table,
+# 73.3044 + 25.4: the one 3-4 in machinist's jack (shop-equipment
+# fixtures.machinists-jack-hhip-3900-0070) reaches it under one end, and a
+# 2-1/4 to 3-3/8 in jack screw (fixtures.jack-screw-set-hhip-3900-0266) on a
+# 1-2-3 block laid flat (1 in) under the other.
+plate_underside_height_mm = 98.7044
+# Each jack's pad stands at most this far in from its plate end (.50 in).
+jack_from_plate_end_max_mm = 12.7
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm (as the base-bar plan).
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
 # ANSI B94.2 13/32 in class chucking reamer: 7 in overall, bounded by its
@@ -425,6 +437,18 @@ ref = "hex-bit-3-32"
 id = "junior-hacksaw"
 name = "Junior hacksaw"
 ref = "junior-hacksaw"
+[[tools]]
+id = "jack"
+name = "Machinist's jack, 3-4 in"
+ref = "machinists-jack-hhip-3900-0070"
+[[tools]]
+id = "jack-screw"
+name = "Jack screw, 2-1/4 to 3-3/8 in"
+ref = "jack-screw-set-hhip-3900-0266"
+[[tools]]
+id = "blocks-123"
+name = "1-2-3 block"
+ref = "blocks-123"
 
 [[setups]]
 machine_kind = "other"
@@ -450,12 +474,12 @@ feed = "saw arm lowered by hand"
 [[setups]]
 machine_kind = "other"
 title = "Rough both faces on the sub-plate"
-uses = ["feelers", "dti", "fixture", "pin-gauges", "probe", "torque-driver", "hex-bit", "junior-hacksaw", "stone"]
+uses = ["feelers", "dti", "fixture", "jack", "jack-screw", "blocks-123", "pin-gauges", "probe", "torque-driver", "hex-bit", "junior-hacksaw", "stone"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, the fence indicated within {{process.fence_sweep_max_in:.3dot}} along X and the plate top indicated within {{process.plate_top_sweep_max_in:.3dot}} over the 12 in under the blank; it stays there for every blank. Blank flat on the plate, one long edge against the fence, its left end against the end stop, pushed by the Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} from the end stop, each tightened to {{process.clamp_torque_in_lb:g}} in-lb. Clamp noses, fence and end-stop tops at most {{process.fence_height_mm:in.3dot}} above the plate, below the cut."
-datum = "Program ch-rocker-strap-01-rough-faces (`cam:ch_rocker_strap`). One `G54` while the plate stays put: Z0 = the plate top, Y0 = the fence face (blank at −Y), X0 = the end stop's face, set in Op 30. After the plate moves, in this setup or any later one on the plate: set all three again as Op 30 does, no blank on the plate (take a clamped blank off; a bonded one: Setup 5's Datum). Every file (ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline) starts with an `M6`, so none runs on the length the last file left, even re-run or restarted."
+holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, the fence indicated within {{process.fence_sweep_max_in:.3dot}} along X and the plate top indicated within {{process.plate_top_sweep_max_in:.3dot}} over the 12 in under the blank; a jack under each plate end, run up to touch; it all stays there for every blank. Blank flat on the plate, one long edge against the fence, its left end against the end stop, pushed by the Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} from the end stop, each tightened to {{process.clamp_torque_in_lb:g}} in-lb. Clamp noses, fence and end-stop tops at most {{process.fence_height_mm:in.3dot}} above the plate, below the cut."
+datum = "Program ch-rocker-strap-01-rough-faces (`cam:ch_rocker_strap`). One `G54` while the plate stays put: Z0 = the plate top, Y0 = the fence face (blank at −Y), X0 = the end stop's face, set in Op 30. After the plate moves, in this setup or any later one on the plate: back the jacks off, indicate it, set all three zeros as Op 30 does and the jacks again, no blank on the plate (take a clamped blank off; a bonded one: Setup 5's Datum). Every file (ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline) starts with an `M6`, so none runs on the length the last file left, even re-run or restarted."
 diagram = { file = "diagrams/rough.svg", alt = "Plan of the sub-plate: fence along the back, blank against it and against the end stop at its left end, edge clamps at the front at X {{cad.clamp_stations_in}}; the 1/2 in end mill faces the full blank, one face, then the other after the flip." }
 envelope = { x_span_mm = ["{{cad.blank_length_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.blank_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.thickness_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 # The vise grips the sub-plate, not the blank: every size here is the plate's.
@@ -489,6 +513,17 @@ steps = [
 # without riding on the plate.
 [[setups.operations]]
 instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out; console `M6 T1` (the 1/2 in end mill, Haas 03-0060, {{process.half_mill_projection_mm:in.3dot}} in out of the collet)."
+
+# The jacks go in after the plate is indicated and zeroed, and lift nothing:
+# the indicator over each pad shows it touching, so Z0 stands (owner ruling
+# 2026-12-07, [parameters] jack_*). After Op 30 so its number, cited by the
+# fixture's necessity register, stays.
+[[setups.operations]]
+steps = [
+  { kind = "action", text = "Once per vise setup: on the table, the 3-4 in jack under the plate's right end; the jack screw on a 1-2-3 block laid flat under its left end. Pads within {{process.jack_from_plate_end_max_mm:in.2dot}} of the ends ({{process.plate_underside_height_mm:in.3dot}} up)." },
+  { kind = "action", text = "Indicator on the plate top over each pad: run the jack up till the needle moves, back to zero, lock it." },
+  { kind = "stop", text = "Needle will not return to zero: back the jack off and set it again." },
+]
 
 # Owner ruling 2026-11-23: "Pick one washer from the pack of 100 by
 # measurement and keep it with the fixture ... The traveler says to mike it
@@ -697,7 +732,7 @@ holding = "Blank bonded to the plate under its whole face: blue painter's tape o
 # X .92-11.08 (ch_rocker_strap_tl_sub_plate_spec), so all the face Y0 is
 # set on lies behind the blank, and the bonded blank covers the hub
 # counterbore (Codjiflo #3876 r1): no zero is probed through the blank.
-datum = "Program ch-rocker-strap-04-outline. `G54` unchanged: Y0 fence, X0 end stop; Z0 the plate top; the file works {{process.tape_stack_mm:in.3dot}} above it for the tape stack (blue tape, CA glue, blue tape). The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-03-finish-face-2-hub drilled it, and set the blank square. The plate moved under the bonded blank: X0 and Y0 cannot be set with it on (it covers the fence's and the end stop's faces). Peel the blank off, set all three zeros again on the bare plate as Setup 2 does, then re-tape and re-bond it from the degrease."
+datum = "Program ch-rocker-strap-04-outline. `G54` unchanged: Y0 fence, X0 end stop; Z0 the plate top; the file works {{process.tape_stack_mm:in.3dot}} above it for the tape stack (blue tape, CA glue, blue tape). The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-03-finish-face-2-hub drilled it, and set the blank square. The jacks stay under the plate ends as Setup 2 set them. The plate moved under the bonded blank: X0 and Y0 cannot be set with it on (it covers the fence's and the end stop's faces). Peel the blank off, indicate the plate and set its jacks and all three zeros again on the bare plate as Setup 2 does, then re-tape and re-bond it from the degrease."
 diagram = { file = "diagrams/outline.svg", alt = "Plan of the sub-plate: blank bonded to the plate (blue tape, CA glue, blue tape) against the fence, no edge clamps; screw and washer at the hub hole; the fence notched under both tips of the strap; the 1/8 in end mill's slot runs round the whole outline, top arc toward the fence." }
 # Top: the strap on the thickest stack; deepest: the through cut stops in
 # the stack, above the plate top.
