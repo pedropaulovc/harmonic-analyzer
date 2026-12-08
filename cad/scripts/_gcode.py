@@ -642,7 +642,9 @@ def _xy_first(body: list[str]) -> list[str]:
         if not axes or codes & {10, 28, 30, 53}:
             active = max(moving) if moving else active
             continue
-        if "Z" in axes and not {"X", "Y"} <= known.keys():
+        if "Z" in axes and {"X", "Y"} <= known.keys():
+            return body
+        if "Z" in axes:
             if relative or not (moving or active is not None):
                 return body
             target = dict(known)
@@ -666,8 +668,6 @@ def _xy_first(body: list[str]) -> list[str]:
                 known.pop(letter, None)
         elif not relative:
             known.update({letter: value for letter, value in axes.items() if letter != "Z"})
-        if {"X", "Y"} <= known.keys():
-            return body
     return body
 
 

@@ -239,6 +239,9 @@ def test_the_resume_check_follows_the_section_past_its_first_line(tmp_path, old,
         # A bare Z move keeps the section's G1 after the inserted G0.
         (["G1 Y0.2500 F5.0000", "Z-0.2000", "X1.5000"],
          ["G1 Y0.2500 F5.0000", "G0 X1.5000 Y0.2500", "G1 Z-0.2000", "X1.5000"]),
+        # A machine move after X and Y unpositions X again before the Z move.
+        (["G0 X1.5000 Y0.2500", "G53 G0 X0.0000", "G0 Z0.3000", "G0 X1.5000"],
+         ["G0 X1.5000 Y0.2500", "G53 G0 X0.0000", "G0 X1.5000 Y0.2500", "G0 Z0.3000", "G0 X1.5000"]),
         # A bare Z move with no motion of the section's own: left to the check.
         (["F5.0000", "Z-0.2000", "X1.5000 Y0.2500"], ["F5.0000", "Z-0.2000", "X1.5000 Y0.2500"]),
     ],
