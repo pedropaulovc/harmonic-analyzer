@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
   <!-- Hand picture: from above, to scale at 165 px/in: land 1 in the 4-jaw over brass shim strips (drawn 5 px thick), the collar's seat .25 from the jaw fronts (process.journal_gap_in), the collar, the journal and the .73 stub beyond toward the tailstock. The chuck and the steady rest's fingers (two of its three drawn) are schematic; the AR tool's insert is its 60° triangle, schematic size. The live centre from fixtures.live-centre-mt3: its 60° point seated in the Ø.091 mouth (process.centre_mouth_in), the cone to the point's base, then the nose, running off the picture's edge (the bearing body lies beyond). The steady rest off; the AR tool on a finishing pass along the journal, toward the chuck, short of the thrust face. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">Setup 5, Op 200: the AR tool finishes the journal toward the collar, the live centre in (to scale)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 210: the AR tool finishes the journal toward the collar, the live centre in (to scale)</text>
   <rect class="clamp" x="51" y="83.06" width="99" height="46"/>
   <rect class="clamp" x="51" y="200.94" width="99" height="46"/>
   <rect class="fixture-vise" x="25" y="63.06" width="26" height="203.88"/>
@@ -23,5 +23,5 @@
   <line class="arrow" x1="430.38" y1="279.77" x2="360.38" y2="279.77"/>
   <text class="label" x="300.38" y="301.77">AR tool, from Z+{{process.journal_pass_start_in:.2dot}} toward the collar, to Z+{{process.journal_stop_in:.3dot}}</text>
   <line class="datum" x1="216.82" y1="55" x2="216.82" y2="109.44"/>
-  <text class="datum-label" x="222.82" y="67">Z0: the roughed thrust face (Op 200)</text>
+  <text class="datum-label" x="222.82" y="67">Z0: the roughed thrust face (Op 210)</text>
 </svg>

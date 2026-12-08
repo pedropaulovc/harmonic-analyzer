@@ -119,6 +119,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ({"top_waste_mm": 7.0}, "left end strip"),
         ({"bar_edge_offset_mm": 15.0}, "bar_edge_offset_mm"),
         ({"spoil_plate_width_mm": 40.0}, "narrower than the bar"),
+        ({"spoil_plate_length_mm": 152.4}, "stops short of the blank's right end"),
         ({"jaw_top_mm": 7.0}, "jaw_top_mm"),
         ({"spot_dia_mm": 1.7}, "under the 1/16 pin pilot drill"),
         ({"tab_station_7_mm": 168.0}, "corners at the strap's ends"),

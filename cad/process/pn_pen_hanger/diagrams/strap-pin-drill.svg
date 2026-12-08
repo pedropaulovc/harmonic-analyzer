@@ -15,7 +15,7 @@
   <circle class="holes" cx="95.8" cy="148.5" r="2.86"/>
   <text class="label" x="256.0" y="41.6">fixed jaw (Y0); strap +X top edge toward it</text>
   <text class="label" x="256.0" y="265.6">moving jaw</text>
-  <rect class="hidden" x="49.1" y="84.6" width="548.6" height="128"/>
+  <rect class="hidden" x="49.1" y="85.7" width="658.4" height="125.7"/>
   <text class="label" x="20" y="285">1/16 drill pecked through both pin pilots (.379 x .125/.295)</text>
   <line class="leader" x1="115" y1="268" x2="80.2" y2="151.4"/>
   <circle class="leader-dot" cx="80.2" cy="151.4" r="2"/>
@@ -26,9 +26,9 @@
   <rect class="fixture-vise" x="200" y="565" width="237.16" height="12"/>
   <rect class="clamp" x="200" y="403.2" width="50" height="161.8"/>
   <rect class="clamp" x="387.16" y="403.2" width="50" height="161.8"/>
-  <rect class="fixture-support" x="250" y="473.56" width="11.43" height="91.44"/>
-  <rect class="fixture-support" x="375.73" y="473.56" width="11.43" height="91.44"/>
-  <rect class="fixture-plate" x="254.57" y="427.84" width="128.02" height="45.72"/>
+  <rect class="fixture-support" x="255.72" y="473.56" width="11.43" height="91.44"/>
+  <rect class="fixture-support" x="370.02" y="473.56" width="11.43" height="91.44"/>
+  <rect class="fixture-plate" x="255.72" y="427.84" width="125.73" height="45.72"/>
   <rect class="part-rest" x="250" y="416.41" width="137.16" height="11.43"/>
   <!-- 1/16 pin pilot hole at Y = -19.037 mm -> x_sec = 387.16 - 19.037 * 3.6 = 318.63 -->
   <rect class="part-removed" x="315.77" y="416.41" width="5.72" height="11.43"/>
@@ -38,10 +38,10 @@
   <line class="datum" x1="160" y1="427.84" x2="196" y2="427.84"/>
   <text class="datum-label" x="156" y="432.84" text-anchor="end">Z0</text>
   <text class="title" x="200" y="312.97">Across the jaws at pin 1 (X.4399), fixed jaw at the right</text>
-  <text class="label" x="449.16" y="519.28">1 in parallel against</text>
-  <text class="label" x="449.16" y="535.28">each jaw</text>
-  <line class="leader" x1="447.16" y1="515.28" x2="381.44" y2="529.28"/>
-  <circle class="leader-dot" cx="381.44" cy="529.28" r="2"/>
+  <text class="label" x="449.16" y="519.28">1 in parallel bonded</text>
+  <text class="label" x="449.16" y="535.28">under each edge</text>
+  <line class="leader" x1="447.16" y1="515.28" x2="375.7" y2="529.28"/>
+  <circle class="leader-dot" cx="375.7" cy="529.28" r="2"/>
   <text class="label" x="449.16" y="442.7">the spoil plate, {{process.spoil_plate_width_mm:in.2dot}} wide</text>
   <line class="leader" x1="447.16" y1="438.7" x2="372.76" y2="450.7"/>
   <circle class="leader-dot" cx="372.76" cy="450.7" r="2"/>
