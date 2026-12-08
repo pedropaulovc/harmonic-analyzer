@@ -151,7 +151,7 @@ rows = [
   # A step's console `M6 T<n>` (T99 the 3D probe) is the same change by
   # hand: under "Ignore M6" FluidNC only stores the tool number (GCode.cpp
   # 1744-1749), so the macros measure it.
-  ["Tool changes", "A file's `M6` or a step's console `M6 T<n>` (`T99` the 3D probe): macro 4, swap the tool, macro 5, `G20`; its `$#` lines show `G54` Z moved by the length difference and `G59.3` X equal to it. The head parks over the setter: X and Y over the work before any Z move. A file: resume it. `ALARM 5` from macro 5: unlock, the 3D probe in, Z0 again as its step set it, macro 3, `G20`, then macros 4 and 5 again (a tool clamped again is not at its old length). Z0 set by a tool the setter cannot take (a saw on its arbor), the probe in for a new Z0: macro 4, swap, `G20`, no macro 5; the probe's Z0, macro 3, `G20`. Press Cycle Start only with hands clear."],
+  ["Tool changes", "A file's `M6` or a step's console `M6 T<n>` (`T99` the 3D probe): macro 4, swap the tool, macro 5, `G20`; its `$#` lines show `G54` Z moved by the length difference and `G59.3` X equal to it. The head parks over the setter: X and Y over the work before any Z move. A file: resume it. `ALARM 5` from macro 5: unlock, `G20`, the 3D probe in, Z0 again as its step set it, macro 3, macros 4 and 5 again, `G20` (a tool clamped again is not at its old length). Z0 set by a tool the setter cannot take (a saw on its arbor), the probe in for a new Z0: macro 4, swap, `G20`, no macro 5; the probe's Z0, macro 3, `G20`. Press Cycle Start only with hands clear."],
   # A value the builder works out inside a line to type (#4009): written
   # `Z<...>` so a line sent as printed fails. FluidNC reads a parenthesis
   # as a comment, so the old `Z(the DRO Z + d)` sent as printed was a valid
