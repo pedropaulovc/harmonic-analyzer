@@ -193,7 +193,23 @@ FRONT_KEEP = front_keep()
 # leader clear of both extension lines.
 SHEET_THICK_X = SHEET_BOX[0] - 0.008
 BOTTOM_KEEP = {"SheetThick": (SHEET_THICK_X, BOTTOM_CENTER_Y)}
-OFFSET_TEXT = {"SheetThick": (SHEET_BOX[0] - 0.035, BOTTOM_CENTER_Y - 0.014)}
+# The grip span's value and three callout rows stand 6 mm left of and 4 mm
+# under their keep, on a leader from the dimension line's lower end: SolidWorks
+# drops the line onto a multi-row block's right end, and "FIT" stood struck by
+# it (machinist review of farm 20261208T190517736Z, rule 14).  The leader runs
+# down-left from x GRIP_X, right of the spring arm width's .09 text.
+GRIP_BLOCK_WIDTH = (
+    max(map(len, part.CALLOUTS_BELOW["GripSpan"].splitlines())) * CHAR_WIDTH
+)
+GRIP_TEXT_SHIFT = (0.006, 0.004)
+# Offset text positions are each block's centre.
+OFFSET_TEXT = {
+    "SheetThick": (SHEET_BOX[0] - 0.035, BOTTOM_CENTER_Y - 0.014),
+    "GripSpan": (
+        GRIP_X - GRIP_TEXT_SHIFT[0] - GRIP_BLOCK_WIDTH / 2.0,
+        FRONT_KEEP["GripSpan"][1] - GRIP_TEXT_SHIFT[1],
+    ),
+}
 
 # Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
 # part frame (U on Front plane, +X north from south end, +Y outward from seat
@@ -400,8 +416,8 @@ requirement(
 
 def text_blocks() -> dict[str, tuple[float, float, float, float]]:
     """(left, bottom, right, top) of each dimension's text: its value's line
-    (with any suffix) and its callout's lines, centred on its keep or offset
-    point, or left of its line when it stands outside."""
+    (with any suffix) and its callout's lines, centred on its offset point or
+    keep, or left of its line when it stands outside on its keep."""
     blocks = {}
     for name, (x, y) in (FRONT_KEEP | BOTTOM_KEEP).items():
         callout = part.CALLOUTS_BELOW.get(name, "").splitlines()
@@ -409,8 +425,11 @@ def text_blocks() -> dict[str, tuple[float, float, float, float]]:
         value = DEPTH_TEXT_WIDTH if places == 3 else TWO_PLACE_TEXT_WIDTH
         value += CHAR_WIDTH * len(part.DEPTH_SUFFIX.get(name, ""))
         width = max([value, *(len(line) * CHAR_WIDTH for line in callout)])
-        x, y = OFFSET_TEXT.get(name, (x, y))
-        left = x - width if name in OUTSIDE_LEFT else x - width / 2.0
+        if name in OFFSET_TEXT:
+            x, y = OFFSET_TEXT[name]
+            left = x - width / 2.0
+        else:
+            left = x - width if name in OUTSIDE_LEFT else x - width / 2.0
         half = (1 + len(callout)) * LINE_HEIGHT / 2.0
         blocks[name] = (left, y - half, left + width, y + half)
     lines = notes.EDGE_NOTE.splitlines()
