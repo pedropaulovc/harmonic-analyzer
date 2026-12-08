@@ -341,7 +341,8 @@ def read_program(path: Path) -> Program:
             after["f"] |= after["inches"] and any(letter == "F" for letter, _value in words)
             after["motion"] |= bool(codes & {0, 1, 2, 3, 38.2, 38.3, 38.4, 38.5})
             # G53 is no motion of its own: its move runs in the modal motion.
-            if (part or (axes and 53 in codes and not codes & {28, 30})) and after["moded"] is None:
+            modal_move = part or bool(axes and 53 in codes and not codes & {28, 30})
+            if modal_move and after["moded"] is None:
                 after["moded"] = after["motion"]
             if part and after["z_first"] is None and "Z" in axes:
                 after["z_first"] = not after["xy"] >= {"X", "Y"}
@@ -351,7 +352,7 @@ def read_program(path: Path) -> Program:
                 after["xy"] -= set("XY") if codes & {28, 30} and not axes else set(axes)
             elif part:
                 after["xy"] |= set(axes) - {"Z"}
-            feeding = codes & {38.2, 38.3, 38.4, 38.5} or (part and motion is not None and motion is not Motion.RAPID)
+            feeding = codes & {38.2, 38.3, 38.4, 38.5} or (modal_move and motion is not None and motion is not Motion.RAPID)
             if after["fed"] is None and feeding:
                 after["fed"] = after["f"]
         if codes & {28, 30, 53}:

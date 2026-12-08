@@ -211,6 +211,8 @@ def test_the_tool_change_check_needs_the_resume(tmp_path):
         ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "G0 X1.5000 Y0.2500\nG53 G0 X0.0000\nG0 Z0.3000", _Z_FIRST),
         # A G53 move runs in the modal motion: the macros' G1.
         ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "G53 Z0.0000\nG0 X1.5000 Y0.2500\nG0 Z0.3000", "line 12: M6 T3: its first move names no motion (the macros leave G1 F30)"),
+        # A G53 feed move under the macros' F30.
+        ("G0 X1.5000 Y0.2500\nG0 Z0.3000", "G53 G1 Z0.0000\nG0 X1.5000 Y0.2500\nG0 Z0.3000", "line 12: M6 T3: no F word in inches before its first feed (the macros leave F30)"),
     ],
 )
 def test_the_resume_check_follows_the_section_past_its_first_line(tmp_path, old, new, detail):
