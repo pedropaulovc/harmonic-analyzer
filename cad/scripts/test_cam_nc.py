@@ -311,6 +311,20 @@ def test_a_peck_is_measured_from_the_deepest_point_drilled_not_its_reentry(tmp_p
     assert [f.check for f in _gcode.check_pecks(_program(tmp_path, "G0 X10 Y5 Z5\n"), -2.0, 4.0, 40.0)] == ["pecks"]
 
 
+def test_a_peck_split_at_its_start_feed_is_one_peck(tmp_path):
+    # From the floor at Z-2: the first 1 mm at F20, then on at F40, no
+    # retract between: one peck, held to the peck and to the start feed.
+    text = "G0 X10 Y5 Z5\nG0 Z-1.5\nG1 Z-3 F{}\nG1 Z{} F40\nG0 Z5\n"
+    assert _gcode.check_pecks(_program(tmp_path, text.format(20, -6)), -2.0, 4.0, 40.0, (1.0, 20.0)) == []
+    too_deep = _gcode.check_pecks(_program(tmp_path, text.format(20, -7)), -2.0, 4.0, 40.0, (1.0, 20.0))
+    assert ["5.000 in one peck" in f.detail for f in too_deep] == [True]
+    fast_start = _gcode.check_pecks(_program(tmp_path, text.format(40, -6)), -2.0, 4.0, 40.0, (1.0, 20.0))
+    assert ["over the start feed" in f.detail for f in fast_start] == [True]
+    # The full feed starting short of the start depth cuts inside the band.
+    short = "G0 X10 Y5 Z5\nG0 Z-1.5\nG1 Z-2.5 F20\nG1 Z-6 F40\nG0 Z5\n"
+    assert ["over the start feed" in f.detail for f in _gcode.check_pecks(_program(tmp_path, short), -2.0, 4.0, 40.0, (1.0, 20.0))] == [True]
+
+
 def test_rapid_below_the_stock_top_is_caught_but_peck_reentry_is_not(tmp_path):
     entering = _program(tmp_path, "G0 X10 Y5 Z5\nG0 Z-0.5\nG1 Z-4 F100\nG0 Z5\n")
     assert [f.check for f in _gcode.check_rapids_clear(entering, 0.0, [(10.0, 5.0)])] == ["rapid"]

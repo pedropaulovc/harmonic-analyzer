@@ -698,25 +698,34 @@ def check_holes(program: Program, centres: Iterable[Sequence[float]], z_bottom: 
 
 
 def check_pecks(program: Program, z_top: float, peck: float, feed: float, start: Sequence[float] | None = None) -> list[Finding]:
-    """A pecked drill: each plunge (a straight Z-only feed move that
-    descends) cuts at most ``peck`` past the deepest point already drilled
-    at its XY, the first from ``z_top`` (the Z its cut starts at), and every
-    feed move runs at ``feed`` or slower. With ``start`` = ``(depth,
+    """A pecked drill: each peck (a straight Z-only feed plunge that
+    descends, or a run of them one after another with no move between)
+    cuts at most ``peck`` past the deepest point drilled at its XY before
+    it, the first from ``z_top`` (the Z its cut starts at), and every feed
+    move runs at ``feed`` or slower. With ``start`` = ``(depth,
     start_feed)``, a plunge that cuts any of the first ``depth`` below
     ``z_top`` runs at ``start_feed`` or slower (a drill entering at a
     reduced feed). A program with no plunge is a finding: there is nothing
     to hold to the peck."""
     findings = []
     deepest: dict[tuple[float, float], float] = {}
-    for m in program.cutting:
-        if m.feed is not None and m.feed > feed + _TOL_MM:
+    peck_from: float | None = None  # the deepest point before the running peck
+    previous: Move | None = None
+
+    def is_plunge(m: Move) -> bool:
+        return m.motion is Motion.LINEAR and m.end[2] < m.start[2] and _close(m.start[0], m.end[0]) and _close(m.start[1], m.end[1])
+
+    for m in program.moves:
+        if m.motion is not Motion.RAPID and m.feed is not None and m.feed > feed + _TOL_MM:
             findings.append(Finding(program.name, "pecks", f"line {m.line}: F{m.feed:.2f} over the peck feed {feed:.2f}"))
-        if m.motion is Motion.LINEAR and m.end[2] < m.start[2] and _close(m.start[0], m.end[0]) and _close(m.start[1], m.end[1]):
+        if is_plunge(m):
             key = _grid(m.end[0], m.end[1])
             reached = deepest.get(key, z_top)
-            if reached - m.end[2] > peck + _TOL_MM:
+            if peck_from is None or previous is None or not is_plunge(previous) or _grid(previous.end[0], previous.end[1]) != key:
+                peck_from = reached
+            if peck_from - m.end[2] > peck + _TOL_MM:
                 findings.append(
-                    Finding(program.name, "pecks", f"line {m.line}: at {_mm(key)} cuts {reached - m.end[2]:.3f} in one peck, over {peck:.3f}")
+                    Finding(program.name, "pecks", f"line {m.line}: at {_mm(key)} cuts {peck_from - m.end[2]:.3f} in one peck, over {peck:.3f}")
                 )
             if (
                 start is not None
@@ -728,6 +737,7 @@ def check_pecks(program: Program, z_top: float, peck: float, feed: float, start:
                     Finding(program.name, "pecks", f"line {m.line}: at {_mm(key)} cuts the first {start[0]:.3f} over the start feed {start[1]:.2f}")
                 )
             deepest[key] = min(reached, m.end[2])
+        previous = m
     if not deepest:
         findings.append(Finding(program.name, "pecks", "no plunge to hold to the peck"))
     return findings

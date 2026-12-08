@@ -923,17 +923,19 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # #2144), inside the first peck.
     start_mm, start_feed = p["drill_21_start_mm"], p["drill_21_start_feed_mm"]
     _agree(plan, "drill_21_start_feed_mm", p["drill_21_feed_mm"] / 2)
-    if not 0.0 < start_mm < p["drill_21_peck_mm"]:
+    cross_tip = -p["cross_tip_mm"]
+    t21_top = -p["stub_depth_mm"]
+    t21_steps = _steps(t21_top, cross_tip, p["drill_21_peck_mm"] + 1e-6)
+    if not 0.0 < start_mm < t21_top - t21_steps[0]:
         raise ValueError("the #21's half-feed start does not end inside its first peck")
     t21 = Path(CLAMP_RISE_MM / 3, 0.0)
-    cross_tip = -p["cross_tip_mm"]
     for cx, cy in centres:
         t21.rapid(cx, cy)
         t21.lines.append(f"G0 Z{_f(SAFE_MM)}")
-        last = -p["stub_depth_mm"]
-        for depth in _steps(last, cross_tip, p["drill_21_peck_mm"] + 1e-6):
+        last = t21_top
+        for depth in t21_steps:
             t21.lines.append(f"G0 Z{_f(last + 0.5)}")
-            if last == -p["stub_depth_mm"]:
+            if last == t21_top:
                 t21.lines.append(f"G1 Z{_f(last - start_mm)} F{{plunge}}")
             t21.lines.append(f"G1 Z{_f(depth)} F{{feed}}")
             t21.lines.append(f"G0 Z{_f(SAFE_MM)}")

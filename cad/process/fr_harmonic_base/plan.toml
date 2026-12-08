@@ -76,9 +76,8 @@
 #    a spare bought: owner question timed out 2026-12-07; default applied
 #    (Q64 D confirmed for MHA-FR-01, stiffer #21 settings); owner may
 #    reverse; no precedent; #2144. To buy: the R8 ER16 collet chuck TMX
-#    8-500-1608, ER16 collets 4.5 and 5.5 mm, an ER16 wrench, the #21
-#    6 in extension drill and a spare (tools-drills.toml
-#    drill-21-extension-6-spare): shop fr.toml tools, inventory holders.toml and
+#    8-500-1608, ER16 collets 4.5 and 5.5 mm, an ER16 wrench, two #21
+#    6 in extension drills (one a spare): shop fr.toml tools, inventory holders.toml and
 #    tools-drills.toml, the records MHA-FR-02 cites too); the four sockets transferred from the finished MHA-FR-02
 #    (files 15-18, one a socket, re-picked on C2 and C4 both times); C2
 #    and C4 tapped (file 19); bench: the cross-screw seats tapped 10-32 by
@@ -538,18 +537,21 @@ tap_wrench_reach_max_mm = 244.094
 # applied (Q64 D confirmed for MHA-FR-01, stiffer #21 settings); owner may
 # reverse; no precedent; #2144: its tip stiffness 40-94 lb/in against
 # 35-68 at 3.00, Q64-rigidity), to cross_tip_mm, its
-# full diameter 1.93 past the spot face's floor, in the #4 hole's spot; at
-# the hole's bottom the chuck's nose stands .34 over the face (2.50 less
-# the tip's 2.16; nothing on the frame or the fixtures rises above the
-# face: the C-clamps sit 1.25 below it, the uprights under it) and the
+# full diameter 1.93 past the spot face's floor, in the #4 hole's spot. Z0
+# is the pad's front face, 11.06 over the table; the flange's edge stands
+# .25 above it, 11.31, the highest thing there. At the hole's bottom (the
+# tip 2.16 below Z0, 8.90 over the table) the chuck's nose stands .34 over
+# the pad's face and .09 over the flange's top; the flange is 1.00 off the
+# drill's axis, the chuck's nose .63 in radius, so it passes beside it
+# (the C-clamps sit 1.25 below the face, the uprights under it). The
 # flutes run out .15 above the spot face's floor, so the chips leave the
 # hole (the cam recipe refuses flutes that end lower; the flutes' run-out
 # is set by the tip's depth, not by the drill's stick-out). The stacks
-# under the 17.00 (spindle nose to table at the top of Z): the #4's 11.31 +
-# the chuck 1.49 + the drill 1.00 + 1.00 to load it, 14.80; the #21's
-# 11.31 + 1.49 + 2.50 + 1.00 to load it, 16.30. At the hole's bottom the
-# spindle nose stands 11.31 - 2.16 + 2.50 + 1.49 = 13.14 over the table,
-# inside the 2.46-17.00 range.
+# under the 17.00 (spindle nose to table at the top of Z), from the
+# flange's 11.31: the #4's 11.31 + the chuck 1.49 + the drill 1.00 + 1.00
+# to load it, 14.80; the #21's 11.31 + 1.49 + 2.50 + 1.00 to load it,
+# 16.30. At the hole's bottom the spindle nose stands 8.90 + 2.50 + 1.49
+# = 12.89 over the table, inside the 2.46-17.00 range.
 cross_work_mm = 287.274
 cross_x_mm = 197.0024
 cross_y_span_mm = 25.4
