@@ -10,7 +10,7 @@
   <text class="label" x="60" y="60">the arm, its pivot end</text>
   <text class="label" x="60" y="76">through the chuck into</text>
   <text class="label" x="60" y="92">the spindle bore</text>
-  <line class="leader" x1="120" y1="94" x2="150" y2="138.43"/>
+  <line class="leader" x1="120" y1="100" x2="150" y2="138.43"/>
   <circle class="leader-dot" cx="150" cy="138.43" r="2"/>
   <text class="label" x="390" y="398">4-jaw: the jaws on the flanks shown</text>
   <line class="leader" x1="440" y1="386" x2="466.5" y2="350"/>

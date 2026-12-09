@@ -27,7 +27,7 @@
   <text class="label" x="20" y="100">(Z .0500), pass Y -.3558:</text>
   <text class="label" x="20" y="116">+X, out of the page; drawn</text>
   <text class="label" x="20" y="132">short (break)</text>
-  <line class="leader" x1="150" y1="140" x2="218" y2="110"/>
+  <line class="leader" x1="184" y1="110" x2="218" y2="110"/>
   <circle class="leader-dot" cx="218" cy="110" r="2"/>
   <text class="label" x="364" y="120">E skim {{process.east_skim_mm:in.3dot}} (removed): its high point less</text>
   <text class="label" x="364" y="136">{{process.east_skim_mm:in.3dot}} is Z0, the east end; the hold-downs were</text>

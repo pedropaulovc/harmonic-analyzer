@@ -33,7 +33,7 @@
   <circle class="leader-dot" cx="321.32" cy="120" r="2"/>
   <text class="label" x="378" y="112">C edge flush with the</text>
   <text class="label" x="378" y="128">block's fixed-jaw edge</text>
-  <line class="leader" x1="420" y1="130" x2="438" y2="190.82"/>
+  <line class="leader" x1="420" y1="136" x2="438" y2="190.82"/>
   <circle class="leader-dot" cx="438" cy="190.82" r="2"/>
   <text class="label-halo" x="241.77" y="228.26" text-anchor="middle">tape, CA, tape: {{process.tape_stack_mm:in.3dot}}</text>
   <line class="leader" x1="281.77" y1="218.26" x2="309.27" y2="205.63"/>

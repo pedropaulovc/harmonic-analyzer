@@ -14,9 +14,9 @@
   <rect class="clamp" x="480" y="245.25" width="130" height="34"/>
   <text class="label-on-clamp" x="488" y="138">saw vise</text>
   <text class="label" x="480" y="106">saw vise on the long end (jaws schematic)</text>
-  <line class="leader" x1="215.26" y1="247.25" x2="120" y2="300"/>
+  <line class="leader" x1="215.26" y1="247.25" x2="182" y2="296"/>
   <circle class="leader-dot" cx="215.26" cy="247.25" r="2"/>
-  <text class="label" x="124" y="304">each {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long</text>
+  <text class="label" x="40" y="300">each {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long</text>
   <line class="leader" x1="219.26" y1="148" x2="260" y2="110"/>
   <circle class="leader-dot" cx="219.26" cy="148" r="2"/>
   <text class="label" x="264" y="114">saw kerf, {{process.kerf_in:.3dot}}</text>

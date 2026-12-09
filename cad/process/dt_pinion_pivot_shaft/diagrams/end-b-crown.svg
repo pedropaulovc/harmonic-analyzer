@@ -25,7 +25,7 @@
   <circle class="leader-dot" cx="114" cy="209.18" r="1.8"/>
   <polyline class="leader" points="409.85 394.45 409.85 378.45 409.85 314.45"/>
   <circle class="leader-dot" cx="409.85" cy="314.45" r="1.8"/>
-  <text class="datum-label" x="423.8" y="338.45" text-anchor="end">Z0</text>
+  <text class="datum-label" x="433.8" y="338.45" text-anchor="start">Z0</text>
   <text class="label" x="338.9" y="353.45" text-anchor="middle">.500 out</text>
   <text class="label" x="154.04" y="154.55" text-anchor="middle">ER-32 collet holder,</text>
   <text class="label" x="154.04" y="170.55" text-anchor="middle">the 7 mm collet on the blank</text>
