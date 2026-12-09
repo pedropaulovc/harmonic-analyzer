@@ -321,3 +321,23 @@ def test_the_undercut_and_the_supply_lengths_follow_the_spec() -> None:
     assert p["part_off_in"] == pytest.approx(p["pilot_supply_in"] + p["body_supply_in"])
     sharp = next(op for op in _lathe_ops() if op.get("tool") == "sharp")
     assert "R.004 MAX" in sharp["instruction"] and "Ø.378" in sharp["instruction"]
+
+
+def test_setup_2_models_the_parallel_gap() -> None:
+    for setup in PLAN["setups"]:
+        beam = setup.get("beam")
+        if isinstance(beam, dict):
+            assert beam.get("hold") != "solid"
+    mill = PLAN["setups"][1]
+    beam = mill["beam"]
+    assert beam["axis"] == "y"
+    assert beam["hold"] == "between"
+    slug_dia = PLAN["parameters"]["bar_dia_in"] * 25.4
+    assert beam["supports_mm"] == [
+        pytest.approx(3.175),
+        pytest.approx(slug_dia - 3.175),
+    ]
+    centre_y = slug_dia / 2
+    for op in mill["operations"]:
+        for cut in op.get("milling_cuts", ()):
+            assert cut["stations_mm"] == [pytest.approx(centre_y)]

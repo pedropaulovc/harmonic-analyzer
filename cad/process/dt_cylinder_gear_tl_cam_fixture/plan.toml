@@ -365,7 +365,11 @@ datum = "Program dt-cylinder-gear-tl-cam-fixture-01-holes; Op 200 only, dt-cylin
 diagram = { file = "diagrams/mill.svg", alt = "To scale, a section through the register's axis and the stub hole: the body back face down on the parallels, gripped across the register, its front face {{process.front_over_jaws_mm:in.3dot}} above the jaw tops; the 23/64 drill through the stub hole at Y{{cad.stub_hole_offset_mm:in.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the back face. From above: both holes, X0 Y0 the register's axis." }
 envelope = { x_span_mm = ["{{cad.register_dia_mm}}", 6.35], y_span_mm = ["{{cad.register_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.front_face_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.front_face_min_mm}}", "{{process.stub_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_3740_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spot_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.register_dia_mm}}", along_jaws_mm = "{{cad.register_dia_mm}}", part_height_mm = "{{cad.front_face_station_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-38.0619, -38.0619], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
-beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.register_dia_mm}}"], seat = "gripped across the register in the vise jaws, the back face on the parallels", seat_mm = [0, "{{cad.register_dia_mm}}"] }
+# Across the jaws the back face rests on two 1/8 in parallels against the jaws
+# (y = 3.175..79.375, a 76.2 mm air gap beneath both holes). Section: narrowest
+# disc chord at the parallel inner edges on the least register O.D. (82.296 mm:
+# 31.08 mm) by the minimum printed body thickness (front_face_min_mm = 25.146).
+beam = { axis = "y", hold = "between", extent_mm = [0, "{{cad.register_dia_mm}}"], supports_mm = ["{{process.parallel_thickness_mm}}", 79.375], section_mm = { x = 31.08, z = "{{process.front_face_min_mm}}" } }
 
 [[setups.operations]]
 instruction = "`G54` X0: the register's axis along X, the 3D probe on both sides."
@@ -391,8 +395,8 @@ sizing = "other"
 instruction = "Run dt-cylinder-gear-tl-cam-fixture-01-holes (`M6 T1`, #2 centre drill, at least {{process.spot_out_min_in:.2dot}} out of the chuck; set 1831): spot the stub hole Ø{{process.spot_stub_dia_mm:in.3dot}} on its countersink, under the 23/64, and the clock-pin hole Ø{{process.spot_pin_dia_mm:in.3dot}} on its pilot's point, under the #53."
 settings = "dt-cam-fixture-spot-1018"
 milling_cuts = [
-  { name = "stub spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_stub_dia_mm}}", flutes = 2, rpm = 1831, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.stub_hole_x_from_min_mm}}"] },
-  { name = "pin spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_pin_dia_mm}}", flutes = 2, rpm = 1831, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.clock_pin_hole_x_from_min_mm}}"] },
+  { name = "stub spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_stub_dia_mm}}", flutes = 2, rpm = 1831, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.stub_hole_y_from_min_mm}}"] },
+  { name = "pin spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_pin_dia_mm}}", flutes = 2, rpm = 1831, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.clock_pin_hole_y_from_min_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -405,7 +409,7 @@ settings = "dt-cam-fixture-drill-23-64-1018"
 hole_depth_mm = 26.4
 peck = "none"
 milling_cuts = [
-  { name = "stub drill", kind = "drill", phase = "rough", cutter_dia_mm = 9.128125, flutes = 2, rpm = 646, feed_mm_min = "{{process.drill_23_feed_per_min_mm}}", stations_mm = ["{{cad.stub_hole_x_from_min_mm}}"] },
+  { name = "stub drill", kind = "drill", phase = "rough", cutter_dia_mm = 9.128125, flutes = 2, rpm = 646, feed_mm_min = "{{process.drill_23_feed_per_min_mm}}", stations_mm = ["{{cad.stub_hole_y_from_min_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -419,7 +423,7 @@ settings = "dt-cam-fixture-ream-3740-1018"
 inspection = "Stub hole: the MHA-DT-12-TL-VN-50 dowel is the gauge. It does not enter by hand past its chamfer."
 gauge_checks = "other"
 milling_cuts = [
-  { name = "stub ream", kind = "drill", phase = "finish", cutter_dia_mm = 9.4996, flutes = 6, rpm = 431, feed_mm_min = "{{process.ream_3740_feed_per_min_mm}}", stations_mm = ["{{cad.stub_hole_x_from_min_mm}}"] },
+  { name = "stub ream", kind = "drill", phase = "finish", cutter_dia_mm = 9.4996, flutes = 6, rpm = 431, feed_mm_min = "{{process.ream_3740_feed_per_min_mm}}", stations_mm = ["{{cad.stub_hole_y_from_min_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -436,7 +440,7 @@ settings = "dt-cam-fixture-drill-53-1018"
 hole_depth_mm = 5.461
 peck = { step_mm = 0.762, retract = "full" }
 milling_cuts = [
-  { name = "pin drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.5113, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_53_feed_per_min_mm}}", stations_mm = ["{{cad.clock_pin_hole_x_from_min_mm}}"] },
+  { name = "pin drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.5113, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_53_feed_per_min_mm}}", stations_mm = ["{{cad.clock_pin_hole_y_from_min_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -448,7 +452,7 @@ instruction = "Same file, `M6 T5` (the .0615 reamer, at least {{process.ream_061
 diagram = { file = "diagrams/mill-ream-pin.svg", alt = "To scale, the same section: the .0615 reamer in the clock-pin hole, its end {{process.pin_ream_station_in:.3dot}} below the front face, inside the drilled hole; its lead chamfer drawn schematic." }
 settings = "dt-cam-fixture-ream-0615-1018"
 milling_cuts = [
-  { name = "pin ream", kind = "drill", phase = "finish", cutter_dia_mm = 1.5621, flutes = 4, rpm = 2585, feed_mm_min = "{{process.ream_0615_feed_per_min_mm}}", stations_mm = ["{{cad.clock_pin_hole_x_from_min_mm}}"] },
+  { name = "pin ream", kind = "drill", phase = "finish", cutter_dia_mm = 1.5621, flutes = 4, rpm = 2585, feed_mm_min = "{{process.ream_0615_feed_per_min_mm}}", stations_mm = ["{{cad.clock_pin_hole_y_from_min_mm}}"] },
 ]
 
 [[setups.operations]]

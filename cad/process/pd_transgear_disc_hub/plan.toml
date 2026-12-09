@@ -680,7 +680,13 @@ envelope = { x_span_mm = ["{{cad.flange_dia_mm}}", 6.35], y_span_mm = ["{{cad.fl
 # dry and closes the vise with a full pull (traveler review campaign,
 # 2026-11-30: a round lightly snugged slips under drill torque).
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.mandrel_dia_mm}}", along_jaws_mm = "{{process.mandrel_dia_mm}}", part_height_mm = "{{process.mandrel_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-72.9869, -72.9869], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
-beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.step_dia_mm}}"], seat = "its front face on the flange mandrel's seat, clamped down on the spigot's end, the mandrel gripped in the vise jaws", seat_mm = [0, "{{process.mandrel_dia_mm}}"] }
+# Radial beam from the hub axis (r = 0) to the flange O.D. (10.668 mm): the
+# Ø12.7 mm mandrel seat supports r = 0..6.35 mm, so the three #51 holes on the
+# Ø17.78 mm bolt circle (r = 8.89 mm) overhang 2.54 mm into air past the seat
+# (2.032 mm past the Ø13.716 base step). Section: conservative effective
+# tangential width (5.0 mm, under 2 x overhang and well below the 13.3 mm hole
+# sector arc) by minimum printed flange thickness (1.397 mm) over the full overhang.
+beam = { axis = "x", hold = "cantilever", extent_mm = [0, 10.668], clamp_mm = [0, 6.35], section_mm = { y = 5.0, z = 1.397 }, vise_left = "other" }
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0: the mandrel's pilot, swept with the DTI, the hub off it."
@@ -716,7 +722,7 @@ settings = "pd-hub-drill-51-c360"
 hole_depth_mm = 1.924
 peck = "none"
 milling_cuts = [
-  { name = "flange drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.7018, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = ["{{cad.flange_hole_1_x_mm}}"] },
+  { name = "flange drill", kind = "drill", phase = "finish", cutter_dia_mm = 1.7018, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = ["{{cad.flange_hole_1_x_mm}}"] },
 ]
 inspection = "Holes Ø{{cad.flange_hole_1_dia_min_in:.3dot}}–{{cad.flange_hole_1_dia_max_in:.3dot}}, the pin-gauge set: the .067 pin enters each hole, the .071 pin enters none."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.flange_hole_1_dia_band_mm}}" }]

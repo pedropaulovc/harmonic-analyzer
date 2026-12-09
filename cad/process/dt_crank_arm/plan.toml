@@ -511,7 +511,7 @@ diagram = { file = "diagrams/handle-sink.svg", alt = "dt-crank-arm-03-handle-end
 rpm = 2800
 feed = "{{process.sink_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "pivot sink", kind = "drill", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, rpm = 2800, feed_mm_min = "{{process.sink_feed_per_min_mm}}", stations_mm = -87.63 },
+  { name = "pivot sink", kind = "plunge", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, rpm = 2800, feed_mm_min = "{{process.sink_feed_per_min_mm}}", stations_mm = -87.63 },
 ]
 
 [[setups.operations]]
