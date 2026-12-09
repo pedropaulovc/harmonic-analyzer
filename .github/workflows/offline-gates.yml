@@ -67,13 +67,18 @@ jobs:
       - name: uv sync
         run: uv sync --frozen
       # The key names everything a gate's verdict can depend on that no doit
-      # file_dep tracks: the runner image, the locked environment and this
-      # workflow (the commands, the environment and the shard count).
+      # file_dep tracks: the OS image family and the exact Python (the image's,
+      # not uv-managed), the locked environment and this workflow (the
+      # commands, the environment and the shard count). Not the image's full
+      # version: GitHub rolls a new one out over days, runner by runner, and a
+      # state keyed on it would miss on every other run meanwhile.
       - name: State key
         id: key
         shell: pwsh
         run: |
-          $prefix = "offline-gates-v1-${{ matrix.gates }}-${{ matrix.shard }}of$env:RECIPE_SHARDS-$env:ImageOS-$env:ImageVersion-${{ hashFiles('uv.lock', 'pyproject.toml', '.python-version', '.github/workflows/offline-gates.yml', '.github/scripts/ci_doit_state.py') }}"
+          $python = uv run --frozen python -c "import platform; print(platform.python_implementation() + platform.python_version())"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $prefix = "offline-gates-v1-${{ matrix.gates }}-${{ matrix.shard }}of$env:RECIPE_SHARDS-$env:ImageOS-$python-${{ hashFiles('uv.lock', 'pyproject.toml', '.python-version', '.github/workflows/offline-gates.yml', '.github/scripts/ci_doit_state.py') }}"
           "prefix=$prefix" >> $env:GITHUB_OUTPUT
           "branch=$prefix-${{ github.head_ref || github.ref_name }}-" >> $env:GITHUB_OUTPUT
       - name: Restore gate state

@@ -2178,8 +2178,10 @@ job last passed it. A PR restores its own latest state, else main's. doit
 compares every dependency by content: `.github/scripts/ci_doit_state.py` zeroes
 the recorded mtimes, since a fresh checkout's mtimes say nothing. A change to
 the dependency list, a missing stamp or a failed gate re-runs it; the cache key
-names what no `file_dep` tracks (runner image, `uv.lock`, `pyproject.toml`,
-the workflow), so changing any of those starts from no state. A skip is only
+names what no `file_dep` tracks (the runner's OS image family and exact
+Python, `uv.lock`, `pyproject.toml`, the workflow), so changing any of those
+starts from no state. It leaves out the image's full version, which GitHub
+rolls out runner by runner over days; a key on it missed on alternate runs. A skip is only
 as complete as the gate's `file_dep`, the same contract a local `doit` relies on.
 
 The trade-off: `check:recipe` depends on every test and its import closure,
