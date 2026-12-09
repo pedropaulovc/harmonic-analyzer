@@ -171,9 +171,15 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     south_corner = x_face - od / 2 * s
     assert south_corner - width * c + probe < P["x_rim_in"] < south_corner - probe
     # The X0 touch: the ball's centre at the cutter's plane, in Op 160's frame
-    # (Z0 the ball's bottom on the grip's crest .15 from the jaws).
+    # (Z0 the ball's bottom on the grip's crest probe_station_in from the jaws).
     standoff = (P["standoff_min_in"] + P["standoff_max_in"]) / 2
-    rise = (standoff - 0.15 + width - crossing) * s
+    rise = (standoff - P["probe_station_in"] + width - crossing) * s
+    # At that station the probe's body (R .83, its face .80 over the ball's
+    # centre, #4213) stays off a chuck face flush with the jaws, and the ball
+    # stays on the grip short of the neck.
+    station = P["probe_station_in"]
+    assert station / c + 0.80 * t > 0.83 + 0.05
+    assert station + P["probe_ball_r_in"] < P["standoff_min_in"] - kit.arbor.NECK_LENGTH / IN - 0.05
     crest = P["grip_r_in"] / c + P["probe_ball_r_in"] * (1 / c - 1)
     assert P["x0_probe_z_in"] == pytest.approx(rise - crest - P["probe_ball_r_in"] + P["x0_touch_rise_in"], abs=2e-4)
 

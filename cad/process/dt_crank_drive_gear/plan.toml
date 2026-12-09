@@ -61,9 +61,12 @@
 #   blank is at a height where the nut clears its top; the Y0 touch comes
 #   down at Y-2.7, the stack's edge 1.95 off the axis against the rim's
 #   1.393 and the collar's .875.
-# - The probe travels at Z1.70 over the rim (1.45 over its Z0, see
+# - The probe travels at Z1.70 over the rim (1.21 over its Z0, see
 #   probe_clear_z_in); its touches are beside the grip, the nut and the
-#   rim's top, nothing between.
+#   rim's top, nothing between. Its reach (#4213; at least .80 of stylus out
+#   of a Ø1.65 body) keeps it .75 out from the head's jaw faces on the grip
+#   (probe_station_in); the head's squaring and tilt are read by the lever
+#   indicator at .15 and .85, where the probe's body would meet the chuck.
 # - Walls at the drawing's limits: the keyway's floor at T .4055 from the
 #   bore's far wall is .218 off the axis, under the teeth's root at about
 #   1.30: 1.08 of wall.
@@ -141,17 +144,18 @@ x_north_in = -0.2676            # the parted face: .2617 / cos behind it
 x_start_in = -0.33              # the Y entry, .0624 behind the parted face
 x_end_in = 0.05                 # the cut's end, past the chamfered face
 x_rim_in = -0.42                # the probe's touch on the rim's top, mid-width
-# The probe's Z0 (Op 160) is the grip's crest by the jaws, .15 from them
-# (about X-1.40): the axis there .28 under the crossing, the crest .312 over
-# the axis; the rim's top corner stands 1.377 over the crossing, so 1.45
-# over that Z0: the ball travels at Z1.70, .25 over it.
+# The probe's Z0 (Op 160) is the grip's crest .75 from the jaws (about
+# X-.80): the axis there .150 under the crossing, the crest .313 over the
+# axis, so the crossing .163 under that Z0; the rim's top corner stands
+# 1.377 over the crossing, 1.21 over that Z0: the ball travels at Z1.70,
+# .49 over it.
 probe_clear_z_in = 1.7
 # Its centre at the cutter's height for the X0 touch (the 12° face's X drifts
-# tan 12° = .213 per inch of height). Op 160's Z0 is the grip's crest .15
-# from the jaws: the crest .3118 (.305 / c) over the axis, the axis .2754
-# (1.3217 s: 1.28 - .15 to the shoulder, .2617 - .07 on to the crossing)
+# tan 12° = .213 per inch of height). Op 160's Z0 is the grip's crest .75
+# from the jaws: the crest .3118 (.305 / c) over the axis, the axis .1504
+# (.7217 s: 1.28 - .75 to the shoulder, .2617 - .07 on to the crossing)
 # under the crossing, the ball's bottom .0013 (r (1/c - 1)) over the sloped
-# crest. The crossing's height is then -.0378 and the 3 mm ball's bottom
+# crest. The crossing's height is then -.1628 and the 3 mm ball's bottom
 # goes its .0592 radius lower. The touch is made 1.200 higher, at Y0 over
 # the nut and Op 170's collar: the WP-500's body and reach are not measured
 # (#4213), and at the cutter's height beside the nut its body would come
@@ -165,7 +169,7 @@ probe_clear_z_in = 1.7
 # touch reads X0 on the face where it is defined.
 x0_touch_rise_in = 1.2
 x0_drift_in = 0.2556
-x0_probe_z_in = 1.103
+x0_probe_z_in = 0.978
 probe_ball_r_in = 0.0592
 # Y0 the cutter's tooth tip .004 short of the outside (the first run's
 # allowance): with the tip on the .002 leaf it stands at Y.0020. The file
@@ -183,11 +187,18 @@ y_touch_set_in = 0.002
 probe_radius_mm = 1.4515
 x_probe_set_in = -0.1972
 x_probe_lean_in = 0.0013       # .0571 / cos − .0571: the face's lean adds this
-# Ops 150 and 160, on the arbor's Ø.61 grip (the kit arbor's GRIP_DIA): Y0 for
-# the probe on the grip's axis, .305 + .0571 from the ball's centre; the
-# second touches .70 along X, where the axis stands .70 tan = .1491 higher.
+# Ops 150 and 160, on the arbor's Ø.61 grip (the kit arbor's GRIP_DIA). Op
+# 150's lever indicator reads the grip .15 and .85 from the jaw faces, .70
+# along X, where the axis stands .70 tan = .1491 higher. Op 160's probe
+# touches it only at probe_station_in from the jaw faces: with the ball
+# there its body's lowest edge, .80 over the ball's centre, stands .75 / c +
+# .80 tan = .94 off the chuck's face plane (a Ø5 body flush with its jaws,
+# none of it on record), past the body's .83 radius; the grip runs .92 out
+# at the least, the ball's far side at .81. Y0 for the probe on the grip's
+# axis, .305 + .0571 from the ball's centre.
 grip_dia_in = 0.61
 grip_r_in = 0.305
+probe_station_in = 0.75
 probe_y_set_in = -0.3621
 check_dx_in = 0.7
 check_dz_in = 0.1491
@@ -556,17 +567,17 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The arbor's Ø.61 grip in the head's 3-jaw, only the key on it, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces (calipers' depth rod). Lever indicator on its base on the table: on the Ø.50 neck, then on the Ø.275 pilot, as the head turns one full turn by its crank. Then turn the crank until the grip's witness flat faces straight down, off the probe's touches."
+instruction = "The arbor's Ø.61 grip in the head's 3-jaw, only the key on it, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces (calipers' depth rod). Lever indicator on its base on the table: on the Ø.50 neck, then on the Ø.275 pilot, as the head turns one full turn by its crank. Then turn the crank until the grip's witness flat faces straight down, off the indicator's and the probe's touches."
 inspection = "Each reads {{process.arbor_tir_in:.4dot}} total or less: this holds the teeth's runout to the bore ({{cad.tips_runout_max_mm:in.3dot}} TIR on the drawing). Over: a layer of aluminium foil under the jaw at the high reading; indicate both again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.arbor_tir_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "probe"
+tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Its ball beside the grip's operator side, .15 from the jaw faces, level with the grip's axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (grip to axis −{{process.grip_r_in:.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}): the probe's Y0 on the grip's axis. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}} Z{{process.check_dz_in:.4dot}}`, `G90`: along the axis. Touch toward +Y again; read DRO Y."
-inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of {{process.probe_y_set_in:.4dot}}: the head's axis runs along X. Not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
+instruction = "Lever indicator's base on the mill's head (it rides Z). Stylus on the grip's operator side at its axis's height, .15 from the jaws, preloaded: zero. `G91 G1 X{{process.check_dx_in:.4dot}} Z{{process.check_dz_in:.4dot}} F5.`, `G90`; read: S. Stylus on the crest .15 from the jaws at its highest (jog Y), preloaded: zero; write the DRO Z. `G91 G0 Z.2000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`; jog Z down, .0001 steps near, to zero again: the rise is the DRO Z less the written one. Base off."
+inspection = "S within {{process.axis_agree_in:.4dot}} (25 divisions): the axis runs along X; else slacken the head's bolts, tap its tail round toward the reading, tighten, again. Rise {{process.check_dz_min_in:.3dot}}–{{process.check_dz_max_in:.3dot}}: {{process.tilt_deg:g}}° within {{process.tilt_tol_deg:g}}°; else unlock the swivel, tap the nose up if low (down if high), lock, again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -574,9 +585,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Raise the ball clear above the grip; `G0 Y0`: over its crest. `G91 G0 X-{{process.check_dx_in:.4dot}}`, `G90`: back beside the jaws. Touch the crest downward: `G10 L20 P1 Z0`. `G91 G0 Z.2000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`; touch the crest downward again; read DRO Z."
-inspection = "DRO Z {{process.check_dz_min_in:.3dot}}–{{process.check_dz_max_in:.3dot}}: the head stands at {{process.tilt_deg:g}}° within the drawing's {{process.tilt_tol_deg:g}}°. Not: unlock the swivel, tap the nose up for a low reading (down for a high one), lock; this op again."
-gauge_checks = "other"
+instruction = "3D probe in (console `M6 T99`). The ball beside the grip's operator side, {{process.probe_station_in:.2dot}} from the jaw faces (rule; nearer, its body meets the chuck), level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (grip to axis −{{process.grip_r_in:.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}): Y0 on the axis. Raise clear; `G0 Y0`; touch the crest downward: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "other"

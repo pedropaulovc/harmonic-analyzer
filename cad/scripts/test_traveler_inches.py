@@ -173,6 +173,7 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
     "pd_support_bar": _CHAMFER,
     "pd_rack_pinion": {
         "{{process.od_tir_mm:.3f}} mm on the indicator": _DTI,
+        "{{process.axis_agree_mm:.3f}} mm on the indicator": _DTI,
         "{{process.cutter_side_tir_mm:.3f}} mm on the indicator": _DTI,
         "{{cad.tips_runout_max_mm:.3f}} mm on the indicator": _DTI,
     },
