@@ -26,13 +26,4 @@
   <text class="label" x="420" y="68">{{process.drill_past_mm:in.2dot}} past the lower face</text>
   <line class="leader" x1="437.7" y1="75" x2="437.7" y2="124.45"/>
   <circle class="leader-dot" cx="437.7" cy="124.45" r="2"/>
-  <text class="label" x="20" y="396">BS-0 head (schematic), carrier</text>
-  <text class="label" x="20" y="412">on the foot spigot, its tail</text>
-  <text class="label" x="20" y="428">shimmed in the driver slot</text>
-  <line class="leader" x1="190.56" y1="381" x2="190.56" y2="309.24"/>
-  <circle class="leader-dot" cx="190.56" cy="309.24" r="2"/>
-  <text class="label" x="560" y="412">BS-0 tailstock centre in</text>
-  <text class="label" x="560" y="428">the top spigot</text>
-  <line class="leader" x1="557" y1="400" x2="514.13" y2="282.0"/>
-  <circle class="leader-dot" cx="514.13" cy="282.0" r="2"/>
 </svg>

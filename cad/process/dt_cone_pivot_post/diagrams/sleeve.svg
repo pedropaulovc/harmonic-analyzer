@@ -5,9 +5,6 @@
   <rect class="fixture-vise" x="292.93" y="89.29" width="36.0" height="141.42"/>
   <rect class="clamp" x="328.93" y="96.49" width="36.0" height="21.6"/>
   <rect class="clamp" x="328.93" y="201.91" width="36.0" height="21.6"/>
-  <text class="label" x="40" y="52">3-jaw (schematic)</text>
-  <line class="leader" x1="158.6" y1="56" x2="312.13" y2="89.29"/>
-  <circle class="leader-dot" cx="312.13" cy="89.29" r="2"/>
   <rect class="part-rest" x="319.21" y="118.09" width="45.72" height="83.82"/>
   <rect class="part-removed" x="374.07" y="118.09" width="185.93" height="83.82"/>
   <rect class="part-rest" x="364.93" y="118.09" width="9.14" height="83.82"/>
@@ -20,10 +17,6 @@
   <text class="label" x="260" y="285">AR tool toward the chuck: Ø to its window's middle</text>
   <line class="leader" x1="535.0" y1="273" x2="536.0" y2="186.27"/>
   <circle class="leader-dot" cx="536.0" cy="186.27" r="2"/>
-  <text class="label" x="20" y="250">part to a Ø{{process.part_neck_in:.2dot}} neck at</text>
-  <text class="label" x="20" y="266">Z-{{cad.crank_boss_sleeve_length_in:.2dot}}; saw it through</text>
-  <line class="leader" x1="186.2" y1="238" x2="383.22" y2="200.67"/>
-  <circle class="leader-dot" cx="383.22" cy="200.67" r="2"/>
   <text class="datum-label" x="740" y="80" text-anchor="end">Z0 the faced end; live centre</text>
   <line class="leader" x1="560.0" y1="87" x2="560.0" y2="133.73"/>
   <circle class="leader-dot" cx="560.0" cy="133.73" r="2"/>

@@ -33,16 +33,4 @@
   <text class="label" x="560" y="110">floor Z+{{cad.cone_boss_socket_floor_in:.2dot}}</text>
   <line class="leader" x1="557" y1="114" x2="352.62" y2="162.26"/>
   <circle class="leader-dot" cx="352.62" cy="162.26" r="2"/>
-  <text class="label" x="20" y="326">BS-0 head (schematic), carrier</text>
-  <text class="label" x="20" y="342">on the foot spigot, its tail</text>
-  <text class="label" x="20" y="358">shimmed in the driver slot</text>
-  <line class="leader" x1="178.94" y1="311" x2="178.94" y2="232.51"/>
-  <circle class="leader-dot" cx="178.94" cy="232.51" r="2"/>
-  <text class="label" x="560" y="342">BS-0 tailstock centre in</text>
-  <text class="label" x="560" y="358">the top spigot</text>
-  <line class="leader" x1="557" y1="330" x2="529.48" y2="203.0"/>
-  <circle class="leader-dot" cx="529.48" cy="203.0" r="2"/>
-  <text class="label" x="250" y="374">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
-  <line class="leader" x1="267.26" y1="359" x2="267.26" y2="274.03"/>
-  <circle class="leader-dot" cx="267.26" cy="274.03" r="2"/>
 </svg>

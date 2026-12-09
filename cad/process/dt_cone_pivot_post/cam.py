@@ -32,11 +32,13 @@ dt-cone-pivot-post-05-pad-face the first pad; 168° on,
 dt-cone-pivot-post-04-north-face the N end; 12° on, 05 again for the second
 pad and dt-cone-pivot-post-06-journal the journal bore through both pads.
 With the spigots off, the post stands upright in the vise:
-dt-cone-pivot-post-07-mount-holes helixes both counterbores, spots their
-floors and drills each hole right through, its full diameter
-``process.m_past_in`` past the foot, the post's foot on two thin parallels
-(11.97 drill diameters in one hole: pecks of ``process.m_peck_mm`` at the
-deep-hole speed and feed, delegated ruling Q77's precedent).
+dt-cone-pivot-post-07-counterbores helixes both counterbores, the jaws on the
+body's lowest 1.77; then, the foot lifted onto two thin parallels and each
+hole's X0 Y0 picked up on its counterbore, dt-cone-pivot-post-08-mount-holes
+(run once for each hole) spots its floor and drills it right through, its
+full diameter ``process.m_past_in`` past the foot (11.97 drill diameters in
+one hole: pecks of ``process.m_peck_mm`` at the deep-hole speed and feed,
+delegated ruling Q77's precedent).
 
 Work frames (G54):
 - Dividing head (01-06): X0 the cone axis on the post's axis, +X along the
@@ -46,6 +48,8 @@ Work frames (G54):
   cross-bore's second side (the N end), 192° the second socket (pad).
 - Vise, upright (07): X0 Y0 the post's axis, +X along the jaws toward the
   crank boss's S end; Z0 the top face.
+- Vise, upright on thin parallels (08): X0 Y0 one hole's counterbore centre
+  (+Y away from the post's axis), +X along the jaws; Z0 the top face.
 
 The crank axis is cut at the separation's middle above the cone axis
 (``process.separation_aim_in``), not at the model's 3.194, which is the
@@ -81,9 +85,10 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
         (("journal_spot",), ("journal_drill",), ("journal_ream",)),
     ),
     (
-        "dt-cone-pivot-post-07-mount-holes",
-        (("counterbores",), ("mount_spot",), ("mount_drill",)),
+        "dt-cone-pivot-post-07-counterbores",
+        (("counterbores",),),
     ),
+    ("dt-cone-pivot-post-08-mount-holes", (("mount_spot",), ("mount_drill",))),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -540,14 +545,16 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     cb_pitch = _cut(plan, "counterbores", "axial_doc_mm")
     mount_top_tip = top_full - _point(dm)
 
-    # The vise (shop vise-pm-6): the jaws on the body, the foot on two thin
-    # parallels against them; the drill's point comes out between them.
+    # The vise (shop vise-pm-6): the jaws on the body, the foot on the bed
+    # (07), then on two thin parallels against the jaws (08); the drill's
+    # point comes out between them.
     vise = shop["workholding"]["vise-pm-6"]
     _agree(plan, "vise_jaw_height_mm", vise["jaw_height_mm"])
     _agree(plan, "foot_parallel_mm", p["foot_parallel_in"] * IN)
     if mount_top_tip <= -height - p["foot_parallel_mm"]:
         raise ValueError("the M drill's point reaches the vise bed under the parallels")
-    jaw_top = vise["jaw_height_mm"] - p["foot_parallel_mm"] - height
+    jaw_top = vise["jaw_height_mm"] - height
+    jaw_top08 = jaw_top - p["foot_parallel_mm"]
     if jaw_top >= -(height - g["head_from"]):
         raise ValueError("the jaws reach the head: the upright post is gripped on its body")
     jaw_x = (-vise["jaw_width_mm"] / 2, vise["jaw_width_mm"] / 2)
@@ -569,6 +576,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             "axes": [[0.0, 1.0, 0.0], [-up[2], 0.0, up[0]], up],
         }
     frames["top"] = {"origin": [0.0, height, 0.0], "axes": [[0, 0, 1], [1, 0, 0], [0, 1, 0]]}
+    hole_y = max(g["mounts"])
+    frames["hole"] = {"origin": [hole_y, height, 0.0], "axes": [[0, 0, 1], [1, 0, 0], [0, 1, 0]]}
 
     # The work's highest point at each index: the head, the sleeve's ends and
     # the pads at their angles (hold 2), each end's corner.
@@ -715,14 +724,13 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     hole_checks(f"{name}@1", g["pad_face"], [list(centre)], journal_tip, d27 / 2, hold_boxes)
     hole_checks(f"{name}@2", g["pad_face"], [list(centre)], journal_ream_tip, ream / 2, hold_boxes, ream_=True)
 
-    # 07: upright in the vise, the jaws on the body.
+    # 07: upright in the vise, the jaws on the body's lowest 1.77, the foot on
+    # the bed: the counterbores (the end mill's side push wants the full grip).
     name = PROGRAMS[6][0]
     holes07 = [[0.0, _r(y)] for y in g["mounts"]]
     vise07 = [
         _box("fixed jaw", jaw_x, (-g["body_r"] - JAW_DEPTH_MM, -g["body_r"]), jaw_top),
         _box("moving jaw", jaw_x, (g["body_r"], g["body_r"] + JAW_DEPTH_MM), jaw_top),
-        _box("fixed-jaw parallel", jaw_x, (-g["body_r"], -g["body_r"] + PARALLEL_THICK_MM), -height),
-        _box("moving-jaw parallel", jaw_x, (g["body_r"] - PARALLEL_THICK_MM, g["body_r"]), -height),
     ]
     c07 = CLEAR_MM
     top_stock = ((-g["north"], g["south"]), (-g["head_r_max"], g["head_r_max"]), (-height, 0.0))
@@ -731,25 +739,35 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         lines += _helix(tuple(xy), cbore_r, SAFE_MM / 2, cbore_floor, cb_pitch, SAFE_MM, c07)
     job("endmill-carbide-3fl-1-4", "endmill", "counterbores", "top", "counterbores", "counterbores",
         lines, flutes=3, stock=top_stock)
-    lines = []
-    for xy in holes07:
-        lines += _spot(tuple(xy), cbore_floor - spot, SAFE_MM, c07)
-    job("spot", "drill", "mount spot", "top", "mount_spot", "mounting hole spots", lines + [f"G0 Z{c07:.3f}"],
-        tip_angle=SPOT_DEG, stock=top_stock)
-    lines = [f"G0 Z{c07:.3f}"]
-    for xy in holes07:
-        lines += _pecked(tuple(xy), cbore_floor, mount_top_tip, m_peck, SAFE_MM)
-    job("drill-m-taper-length", "drill", "mount drill", "top", "mount_drill", "mounting holes from the top",
-        lines + [f"G0 Z{c07:.3f}"], tip_angle=DRILL_POINT_DEG, stock=top_stock)
-    program(name, ["endmill-carbide-3fl-1-4", "spot", "drill-m-taper-length"],
-            ["counterbores", "mount spot", "mount drill"], 0.0, mount_top_tip)
+    program(name, ["endmill-carbide-3fl-1-4"], ["counterbores"], 0.0, cbore_floor)
     helix_checks(f"{name}@0", 0.0, holes07, cbore_r, em4, vise07)
-    expect.append([f"{name}@0", "depth", {"z_min": _r(cbore_floor)}])
-    hole_checks(f"{name}@1", 0.0, holes07, cbore_floor - spot, spot_tool / 2, vise07)
-    hole_checks(f"{name}@2", 0.0, holes07, mount_top_tip, dm / 2, vise07)
+
+    # 08: the foot on two thin parallels against the jaws (the jaws on 1.27),
+    # X0 Y0 the hole's counterbore centre, run once for each hole: the spot
+    # and the M drill right through. The jaws and the parallels are placed
+    # from the hole (+Y away from the post's axis).
+    name = PROGRAMS[7][0]
+    hole08 = [[0.0, 0.0]]
+    y0 = -hole_y
+    vise08 = [
+        _box("fixed jaw", jaw_x, (y0 - g["body_r"] - JAW_DEPTH_MM, y0 - g["body_r"]), jaw_top08),
+        _box("moving jaw", jaw_x, (y0 + g["body_r"], y0 + g["body_r"] + JAW_DEPTH_MM), jaw_top08),
+        _box("fixed-jaw parallel", jaw_x, (y0 - g["body_r"], y0 - g["body_r"] + PARALLEL_THICK_MM), -height),
+        _box("moving-jaw parallel", jaw_x, (y0 + g["body_r"] - PARALLEL_THICK_MM, y0 + g["body_r"]), -height),
+    ]
+    hole_stock = ((-g["north"], g["south"]), (y0 - g["head_r_max"], y0 + g["head_r_max"]), (-height, 0.0))
+    lines = _spot((0.0, 0.0), cbore_floor - spot, SAFE_MM, c07)
+    job("spot", "drill", "mount spot", "hole", "mount_spot", "mounting hole spot", lines + [f"G0 Z{c07:.3f}"],
+        tip_angle=SPOT_DEG, stock=hole_stock)
+    lines = [f"G0 Z{c07:.3f}"] + _pecked((0.0, 0.0), cbore_floor, mount_top_tip, m_peck, SAFE_MM)
+    job("drill-m-taper-length", "drill", "mount drill", "hole", "mount_drill", "mounting hole right through",
+        lines + [f"G0 Z{c07:.3f}"], tip_angle=DRILL_POINT_DEG, stock=hole_stock)
+    program(name, ["spot", "drill-m-taper-length"], ["mount spot", "mount drill"], 0.0, mount_top_tip)
+    hole_checks(f"{name}@0", 0.0, hole08, cbore_floor - spot, spot_tool / 2, vise08)
+    hole_checks(f"{name}@1", 0.0, hole08, mount_top_tip, dm / 2, vise08)
     # Q77's precedent: every peck at most process.m_peck_mm from the floor,
     # every feed at the deep-hole feed or slower.
-    expect.append([f"{name}@2", "pecks", {"z_top": _r(cbore_floor), "peck": p["m_peck_mm"], "feed": _r(m_feed)}])
+    expect.append([f"{name}@1", "pecks", {"z_top": _r(cbore_floor), "peck": p["m_peck_mm"], "feed": _r(m_feed)}])
 
     return {
         "stem": STEM,
