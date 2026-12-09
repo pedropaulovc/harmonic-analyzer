@@ -364,6 +364,10 @@ lathe_hold = "other"
 
 [[setups.operations]]
 cut_kind = "other"
+instruction = "Spindle off, the bare plate in the jaws, before any tape or glue: set the AR tool's tip on the plate's front face at Ø3.65 by rule (the blank's corners; every cut here stays out from that face) and turn the chuck a full turn by hand: no jaw may touch the tool or its holder. If one does: loosen the jaws, bring the plate out off the steps until they clear, tighten them in turn with the plate's front face out equal at all four jaws (the calipers' depth rod, within .005), then this check again. The plate stays put from here: Op 60 centres the blank on it."
+
+[[setups.operations]]
+cut_kind = "other"
 tool = "tape"
 speed_kind = "other"
 drilling = "none"
@@ -377,11 +381,7 @@ speed_kind = "other"
 drilling = "none"
 sizing = "other"
 instruction = "Thick CA on the plate's tape in a zigzag inside the blank's place, none on bare metal; mist the accelerator on the blank's tape. Within about 10 seconds set the blank on, its punch mark on the dead centre's point, and bring the quill up snug; wait 5 minutes, then withdraw the tailstock."
-diagram = { file = "diagrams/bond.svg", alt = "Op 50, to scale: a section through the 4-jaw, the backing plate on the jaw steps, the blank set on the CA with its punch mark on the MT3 dead centre's point, the tailstock quill brought up snug." }
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Spindle off: set the AR tool's tip on the out face at the blank's corners (Ø3.65 by rule) and turn the chuck a full turn by hand: no jaw may touch the tool or its holder. If one does: loosen the jaws, bring the plate out off the steps until they clear, tighten them in turn with the plate's front face out equal at all four jaws (the calipers' depth rod, within .005), then this check again."
+diagram = { file = "diagrams/bond.svg", alt = "Op 60, to scale: a section through the 4-jaw, the backing plate on the jaw steps, the blank set on the CA with its punch mark on the MT3 dead centre's point, the tailstock quill brought up snug." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -453,7 +453,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_width_band_m
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If any reading is under {{cad.rear_face_width_min_in:.3dot}}: scrap it; make another from Setup 1. If any is over {{cad.rear_face_width_max_in:.3dot}}: peel the old tape and CA off the plate; tape and bond the disc as Ops 40–50, the tape cut clear of the bore and no CA within .1 of it, centred on the .4800 reamer in the tailstock chuck run into the plate's hole; after 5 minutes back the reamer out. Zero the DRO Z with Op 70's tool touched on the front face at Op 120's thickest place, face to Z−<the thickest − .118>, then Op 120 again."
+instruction = "If any reading is under {{cad.rear_face_width_min_in:.3dot}}: scrap it; make another from Setup 1. If any is over {{cad.rear_face_width_max_in:.3dot}}: peel the old tape and CA off the plate; tape and bond the disc as Ops 50–60, the tape cut clear of the bore and no CA within .1 of it, centred on the .4800 reamer in the tailstock chuck run into the plate's hole; after 5 minutes back the reamer out. Zero the DRO Z with Op 70's tool touched on the front face at Op 120's thickest place, face to Z−<the thickest − .118>, then Op 120 again."
 
 [[setups]]
 machine_kind = "other"
