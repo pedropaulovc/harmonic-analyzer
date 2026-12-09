@@ -82,6 +82,15 @@
 # Zeroing: every X/Y and Z zero is the 3D probe (the standing
 # page's touch), but the saw's: dt-cone-tip-block-11-slit loads no tool, so
 # the saw's tooth itself is touched off on W on a .002 feeler leaf.
+# The probe's reach (#4213: .80 of stylus taken, the body R .83): nothing
+# within .83 of its axis may stand over .80 above the ball's centre. A Y
+# touch on the fixed jaw puts the ball at most .10 under the jaw's top
+# (1.67 over the bed); the strip upright for TOP and SEAT stands 2.755 and
+# 2.665 over the bed, .99 and .90 over the jaws, so there the touch is made
+# 1.25 left of the strip. Every other setup's work stands less than .80
+# over the lowest ball its parallels leave room for (the closest, E skim's
+# 1.955 over the 1-1/8 in parallels' 1.125 + the ball's .06, by .03), at a
+# jaw touch or an X touch on the work's own end.
 #
 # Flagged, not owned: the #4-40 bottoming tap (tools.tap-4-40-bottoming, to
 # order). Owner (Pedro) ruling 2026-11-28: Brownells Oxpho-Blue (on hand) is
@@ -722,7 +731,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.bar_width_m
 
 [[setups.operations]]
 instruction = "`G54` X0 face W (left), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the strip toward +Y, `G10 L20 P1 Y-.0571`; face W toward +X, its ball .10 below the end up, `G10 L20 P1 X-.0571`."
+instruction_detailed = "3D probe: touch the fixed jaw's face toward +Y, its ball .10 below the jaw's top and about 1.25 left of the strip (the strip stands up to 1.0 over the jaws: there the probe's body clears it), `G10 L20 P1 Y-.0571`; face W toward +X, its ball .10 below the end up, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: TOP skimmed, the end's high point less the {{process.top_skim_mm:in.3dot}} skim (3D probe)."
@@ -760,7 +769,7 @@ instruction = "Before clamping: calipers over TOP to the bar edge up at the stri
 
 [[setups.operations]]
 instruction = "`G54` X0 face E (left), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the strip toward +Y, `G10 L20 P1 Y-.0571`; face E toward +X, its ball .10 below the end up, `G10 L20 P1 X-.0571`."
+instruction_detailed = "3D probe: touch the fixed jaw's face toward +Y, its ball .10 below the jaw's top and about 1.25 left of the strip, `G10 L20 P1 Y-.0571`; face E toward +X, its ball .10 below the end up, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, from that reading and the 3D probe touched on the end up at its middle."
