@@ -149,4 +149,5 @@
   <text class="label" x="40" y="550">its flanks run on past the OD to the shoulders.</text>
   <line class="arrow" x1="690" y1="536" x2="740" y2="536"/>
   <text class="label" x="686" y="540" text-anchor="end">soft jaws, 1 in back</text>
+  <text class="label" x="745" y="42" text-anchor="end">the levelling parallel and angle gauge: not shown (they cover the face)</text>
 </svg>

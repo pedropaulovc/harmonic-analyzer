@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, the trial blank end-on, to scale at 1000 px/in, after both spaces are cut: two opposite spaces to the floor Ø.0867 (process.trial_floor_in); a Ø.047 pin in each; the micrometer's anvil and spindle (schematic) on the pins, reading over them .2023-.2048. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 4, Op 160: the check, the trial blank over two Ø.047 pins (to scale, 1000 px/in)</text>
+  <text class="title" x="20" y="22">Op 170: the check, the trial blank over two Ø.047 pins (to scale, 1000 px/in)</text>
   <circle class="part-kept" cx="300" cy="180" r="84.8"/>
   <rect class="paper" x="261.6" y="94.2" width="76.8" height="42.45"/>
   <rect class="paper" x="261.6" y="223.35" width="76.8" height="42.45"/>
