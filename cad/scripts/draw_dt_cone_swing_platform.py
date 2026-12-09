@@ -73,6 +73,8 @@ from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _transgear_zone_line import (
+    CENTER_LINE_STYLE,
+    CENTER_LINE_WEIGHT,
     dimension_input_suppressed,
     require_placed,
     sheet_to_sketch,
@@ -917,62 +919,82 @@ def _place_detail_parent_letter(
         raise RuntimeError(f"detail {letter} parent letter did not persist: {actual}")
 
 
+# What is left of each pivot-axis extension line next to its dimension line
+# once the axis prints as a centre line.
+PIVOT_WITNESS_STUB = 0.002
+
+
 def _pivot_witnesses_as_centerlines(
     adapter: Any, view: Any, annotations: list[Any], *, label: str
 ) -> None:
-    """Print as a centre line each extension line that runs from the pivot
-    bore's axis (machinist review of 20f1da266e, r1 and r3: drawn continuous
-    the length of the plate, it read as an edge).  The extension line is the
-    dimension's vertical ink at the pivot's sheet x.  Its index is found by
-    trial, as in ``_start_witness_past``: the gap that shortens it is the one
-    that owns it."""
+    """Draw the pivot bore's axis as a centre line where the dimensions run
+    from it (machinist review of 20f1da266e, r1 and r3: their extension
+    lines ran continuous the length of the plate and read as an edge).
+
+    Each such extension line is the dimension's vertical ink at the pivot's
+    sheet x.  Its gap is widened until only PIVOT_WITNESS_STUB is left next
+    to the dimension line.  Which of the two gaps owns that line is found by
+    trial and read back, never assumed, as in ``_start_witness_past``.
+    ``SetExtensionLineAsCenterline`` cannot do this: leaf 20261209T054348Z
+    read it back False on a witness from a sketch point.  A centre line
+    (thin, swLineCENTER) is then sketched along the axis over the span the
+    extension lines covered."""
     pivot_x = model_point_in_view(adapter, view, (0.0, 0.0, 0.0), label=f"{label} pivot")[0]
-    done = 0
+    span: list[float] = []
     for annotation in annotations:
 
-        def pivot_ink(a: Any = annotation) -> list[float]:
+        def pivot_ink(a: Any = annotation) -> list[tuple[float, float]]:
             return [
-                abs(segment.y1 - segment.y0)
+                (min(segment.y0, segment.y1), max(segment.y0, segment.y1))
                 for segment in _display_lines(adapter, _display_data(adapter, a))
                 if abs(segment.x0 - segment.x1) < 1e-8
                 and abs(segment.x0 - pivot_x) < 0.0003
                 and abs(segment.y1 - segment.y0) > 0.001
             ]
 
-        lengths = pivot_ink()
-        if not lengths:
+        lines = pivot_ink()
+        if not lines:
             continue
         name = dimension_name(adapter, annotation)
-        if len(lengths) != 1:
-            raise RuntimeError(f"{label} {name}: {len(lengths)} lines at the pivot axis")
+        if len(lines) != 1:
+            raise RuntimeError(f"{label} {name}: {len(lines)} lines at the pivot axis")
+        low, high = lines[0]
         display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
-        owner = None
+        shortened = False
         for index in (0, 1):
             ok, _use_doc, gap = display.GetWitnessLineGap(index, False, 0.0)
             if ok is not True:
                 raise RuntimeError(f"{label} {name}: witness gap {index} could not be read")
-            if display.SetWitnessLineGap(index, False, float(gap) + 0.001) is not True:
+            widened = float(gap) + (high - low) - PIVOT_WITNESS_STUB
+            if display.SetWitnessLineGap(index, False, widened) is not True:
                 raise RuntimeError(f"{label} {name}: witness gap {index} was refused")
-            rebuild_drawing(adapter, label=f"{label} {name} witness {index} probe")
+            rebuild_drawing(adapter, label=f"{label} {name} witness {index}")
             moved = pivot_ink()
+            if len(moved) == 1 and abs(moved[0][1] - moved[0][0] - PIVOT_WITNESS_STUB) < 0.0005:
+                shortened = True
+                break
             if display.SetWitnessLineGap(index, False, float(gap)) is not True:
                 raise RuntimeError(f"{label} {name}: witness gap {index} not restored")
             rebuild_drawing(adapter, label=f"{label} {name} witness {index} restored")
-            if len(moved) != 1 or abs(moved[0] - lengths[0]) > 0.0002:
-                owner = index
-                break
-        if owner is None:
-            raise RuntimeError(f"{label} {name}: neither witness gap moved the pivot line")
-        if display.SetExtensionLineAsCenterline(owner, True) is not True:
-            raise RuntimeError(f"{label} {name}: centre-line witness {owner} was refused")
-        ok, centerline = display.GetExtensionLineAsCenterline(owner, False)
-        if ok is not True or centerline is not True:
-            raise RuntimeError(f"{label} {name}: witness {owner} reads {centerline!r}")
-        print(f"{label} {name}: pivot witness {owner} printed as a centre line")
-        done += 1
-    if done == 0:
+        if not shortened:
+            raise RuntimeError(f"{label} {name}: neither witness gap shortened the pivot line")
+        print(f"{label} {name}: pivot witness {index} cut to its stub; it spanned {low}..{high}")
+        span += [low, high]
+    if not span:
         raise RuntimeError(f"{label}: no dimension runs from the pivot axis")
-    rebuild_drawing(adapter, label=f"{label} pivot centre-line witnesses")
+    ends = {"axis": ((pivot_x, min(span)), (pivot_x, max(span)))}
+    axis = sketch_lines(
+        adapter, view, ends, style=CENTER_LINE_STYLE, width=CENTER_LINE_WEIGHT, label=f"{label} pivot axis"
+    )
+    rebuild_drawing(adapter, label=f"{label} pivot axis")
+    require_placed(
+        adapter,
+        axis,
+        style=CENTER_LINE_STYLE,
+        width=CENTER_LINE_WEIGHT,
+        label=f"{label} pivot axis",
+        stage="after rebuild",
+    )
 
 
 _COSMETIC_THREAD_LAYER = "COSMETIC-THREADS-HIDDEN"
