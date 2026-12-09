@@ -340,7 +340,7 @@ steps = [
 steps = [
   { kind = "action", text = "Check, push test: jog Z up 1 in clear. With the heel of the hand push the blank hard along and across; try to lift each corner with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Any movement: the plate left in the vise, free the blank as ops 180–190 free the comb, peel the plate's tape, then ops 70–110 and ops 130–140 again." },
+  { kind = "stop", text = "Any movement: the plate left in the vise, free the blank as ops 180–190 free the comb, peel the plate's tape, then ops 70–110 and ops 130–140 again (a blank op 150 has cut: scrap it, a new one by ops 20–30 and 60 first)." },
 ]
 
 # Two levels, each one pass at the finished size, entered from the air
@@ -348,16 +348,17 @@ steps = [
 # cuts through both tapes and the glue, so the comb and the waste each stay
 # on their own island of tape. CA softens with heat (the brief's cut
 # caution): the stop stops the feed and, by Reset, the spindle (FluidNC
-# refuses a jog in Hold), then waits for the blank to cool; the standing
-# page's Feed Hold row reruns the file.
+# refuses a jog in Hold), then waits for the blank to cool and repeats the
+# push test, the bond being what heat weakens; only a bond that holds goes
+# on to the standing page's Feed Hold rerun.
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-sixteenth"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Run dt-cone-gear-tl-phasing-comb-01-outline (`M6 T1`: set 2800; about 6 min): in from the margin, anticlockwise round the U and out, {{process.level_count:g}} levels each {{process.level_depth_mm:in.4dot}} deeper, the last {{process.outline_tip_into_plate_mm:in.3dot}} into the plate. Chips: air blast, nozzle clear of the spindle, hands off; no coolant (the tape soaks)." },
-  { kind = "stop", text = "Smoke or a hot smell (CA softens): Feed Hold, Reset, jog Z up; let the blank cool to a finger." },
+  { kind = "action", text = "Run dt-cone-gear-tl-phasing-comb-01-outline (`M6 T1`: set 2800; about 6 min): from the margin anticlockwise round the U and out, {{process.level_count:g}} levels each {{process.level_depth_mm:in.4dot}} deeper, the last {{process.outline_tip_into_plate_mm:in.3dot}} into the plate. Chips: air blast, nozzle clear of the spindle, hands off; no coolant (the tape soaks)." },
+  { kind = "stop", text = "Smoke or a hot smell (CA softens): Feed Hold, Reset, Z up; cool to a finger, op 140 again, then the file again from its start." },
 ]
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-16-downcut-c260"
