@@ -243,9 +243,12 @@ def preflight(stems: list[str], json_path: str | None) -> int:
             "Missing leaves: " + ", ".join(f"`{label}`" for label in missing),
             "",
         ]
+        # tools/cam_ci_watcher.py reads the selection after "farm selection: ".
         print(
             f"::error title=CAM cache preflight::{len(missing)} cache leaves missing: "
             + ", ".join(missing)
+            + "; farm selection: "
+            + ", ".join(rebuild)
         )
     _summary(lines)
     return 1 if missing else 0
