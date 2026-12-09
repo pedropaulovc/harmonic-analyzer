@@ -10,7 +10,7 @@
   <path class="part-kept" d="M150.00 149.60A27.28 27.28 0 0 0 150.00 177.42Z"/>
   <rect class="holes" x="163.84" y="150" width="10.41" height="27.42"/>
   <path class="cutter" d="M174.26 40L174.26 179.92L169.05 183.04L163.84 179.92L163.84 40L166.45 36L169.05 40L171.66 36Z"/>
-  <line class="arrow" x1="187.05" y1="50" x2="187.05" y2="90"/>
+  <line class="arrow" x1="155" y1="50" x2="155" y2="90"/>
   <line class="datum" x1="150" y1="124" x2="150" y2="284.42"/>
   <text class="datum-label" x="144" y="296.42" text-anchor="end">X0 the big end's rim</text>
   <line class="datum" x1="90" y1="150" x2="199.05" y2="150"/>

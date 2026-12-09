@@ -256,17 +256,29 @@ def context(
     radius = dia / 2
 
     _agree(plan, "station_crown_mm", STATION_CROWN_MM / 2)
+    # Setup 3's web: the taper's drop on the diameter from the big end to
+    # the hole, off the miked big end.
+    _agree(plan, "station_taper_mm", big - dia)
 
     d45 = _shop_tool(plan, shop, "drill-45")["diameter_mm"]
     if not g["dia"][0] <= d45 <= g["dia"][1]:
         raise ValueError(f"#45 Ø{d45} is outside the hole's band {g['dia']}")
     if not math.isclose(_cut(plan, "hole drill", "cutter_dia_mm"), d45, abs_tol=1e-3):
         raise ValueError("'hole drill' cutter_dia_mm is not the #45's")
+    # Setup 3's web: the drawing's minimum, and the most it can be (the #45
+    # on the axis).
+    _agree(plan, "web_min_mm", features["features"][HOLE]["web_min"])
+    _agree(plan, "web_max_mm", (dia - d45) / 2)
+    # The web's reading error: the height gauge's .001 resolution over two
+    # readings, halved, plus the pin gauge's under-.001 shake, halved.
+    _agree(plan, "web_read_error_mm", 0.001 * IN / 2 + 0.001 * IN / 2)
 
     # Setup 2's X0: the 3D probe's ball, its centre on the axis, touches the
     # crown's apex, so the touch-off is its effective radius plus the crown's
     # height there.
     _agree(plan, "rim_probe_x_mm", p["probe_radius_mm"] + APEX_CROWN_MM)
+    # Ops 30 and 40 place the ball's centre on the axis by its miked radius.
+    _agree(plan, "ball_radius_mm", _shop_tool(plan, shop, "probe")["diameter_mm"] / 2)
 
     # The pin on one parallel on edge: the jaw tops above Z0 (the pin's top
     # at the hole) by the jaw height less the parallel and the pin's diameter
