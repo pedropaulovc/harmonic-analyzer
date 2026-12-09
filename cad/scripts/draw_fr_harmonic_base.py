@@ -2357,6 +2357,16 @@ UNDERSIDE_BOTTOM_KEEP = {
     "CrossRibThickness": (0.128 + CROSS_RIB_CENTER_X * VIEW_SCALE / 1000.0, 0.247),
 }
 UNDERSIDE_BOTTOM_NOTE_XY = (0.030, 0.258)
+# The pocket depth's band is the title block's: it ends on the deck plate's
+# welded underside, and the frame's underside is faced to it after welding
+# (fr_harmonic_base_spec, AS_WELDED_DIMENSIONS), which the deck seats' thread
+# stacks book (fr_harmonic_base_fasteners.POCKET_CEILING_BAND_MM). The sheet
+# says so under SECTION B-B's 1.49 (machinist reviews of farm runs
+# 20261209T141301901Z and main's v55: the band's basis was not shown).
+UNDERSIDE_FACED_NOTE = (
+    f"UNDERSIDE FACED TO {POCKET_CEILING_Y / LENGTH_UNITS[UNIT]:.2f}\nAFTER WELDING"
+)
+UNDERSIDE_FACED_NOTE_XY = (0.236, 0.147)
 # The socket bosses stand on the sockets' own ColumnX/ColumnZ stations, and
 # sheet 4 locates their centres from X0 Y0 (2X 1.24/16.76, 2X 1.25/10.07).
 # 'COAXIAL WITH SOCKETS' was the only location before (PR #2702 proof); it
@@ -3561,6 +3571,7 @@ def build(adapter: Any) -> dict[str, str]:
     set_dimension_callouts(adapter, bottom_dimensions, UNDERSIDE_BOTTOM_CALLOUTS)
     _set_dimension_affixes(adapter, underside_section_dimensions, UNDERSIDE_SECTION_AFFIXES)
     add_note(adapter, "BOTTOM VIEW", *UNDERSIDE_BOTTOM_NOTE_XY)
+    add_note(adapter, UNDERSIDE_FACED_NOTE, *UNDERSIDE_FACED_NOTE_XY)
 
     # Sheet 4 defines retained lug/rib locations, never the removed interior
     # islands. The model owns the locations, prefixes and decimal places.
