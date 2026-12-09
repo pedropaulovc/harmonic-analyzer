@@ -101,6 +101,24 @@ jobs:
           cache-dependency-glob: uv.lock
       - name: uv sync
         run: uv sync --frozen
+      # Keyless: GitHub OIDC federated to the id-harmonic-ci-cache-reader
+      # managed identity (Storage Blob Data Reader on the cache container only).
+      - uses: azure/login@v3.1.0
+        with:
+          client-id: 70daf5bc-95de-4217-b65f-a3737e58de1b
+          tenant-id: 6f10d2eb-7cce-444c-bf11-d6fe61d7b8f8
+          allow-no-subscriptions: true
+      - name: Cache identity is read-only
+        shell: pwsh
+        run: ./_workflow/.github/scripts/cache_reader_probe.ps1
+      # Fail fast, before FreeCAD: probe every cache leaf the cam:* closure
+      # needs and list all the missing ones with the farm command that
+      # publishes them, instead of finding them one by one in the CAM step.
+      - name: CAM cache preflight
+        env:
+          HARMONIC_REMOTE_CACHE_MODE: ro
+          HARMONIC_EXECUTOR: restore-only
+        run: uv run --frozen python _workflow/.github/scripts/cam_ci.py --probe-only
       - name: Cache FreeCAD
         id: freecad-cache
         uses: actions/cache@v6
@@ -131,16 +149,6 @@ jobs:
           uv run --frozen python -c "import sys; sys.path.insert(0, 'cad/scripts'); import cam_nc; print(cam_nc.resolve_freecadcmd())"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           uv run --frozen python -m pytest -q -p no:cacheprovider cad/scripts/test_cam_nc_freecad.py
-      # Keyless: GitHub OIDC federated to the id-harmonic-ci-cache-reader
-      # managed identity (Storage Blob Data Reader on the cache container only).
-      - uses: azure/login@v3.1.0
-        with:
-          client-id: 70daf5bc-95de-4217-b65f-a3737e58de1b
-          tenant-id: 6f10d2eb-7cce-444c-bf11-d6fe61d7b8f8
-          allow-no-subscriptions: true
-      - name: Cache identity is read-only
-        shell: pwsh
-        run: ./_workflow/.github/scripts/cache_reader_probe.ps1
       - name: CAM
         env:
           HARMONIC_REMOTE_CACHE_MODE: ro
