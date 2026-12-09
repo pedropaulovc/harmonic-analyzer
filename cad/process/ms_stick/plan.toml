@@ -88,7 +88,7 @@
 title = "Stick"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass, 1/8 × 3/8 in flat bar (drawing: {{cad.material_spec}})"
+material = "C36000 free-machining brass, half hard (H02), 1/8 × 3/8 in flat bar (drawing: {{cad.material_spec}})"
 stock = "{{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in C360 flat bar, 24 in length; {{process.quantity:d}} blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in. Fixture: the 1/2 × 1 × 12 in 6061-T6511 bar, used whole (only its top is skimmed)."
 shop = "../shop"
 stock_refs = ["c360-flat-1-8x3-8", "6061-flat-1-2x1-12in"]
@@ -384,7 +384,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Stand the brass bar on its measured end on the surface plate against a 1-2-3 block and scribe a line {{process.blank_scribe_in:.2f}} up with the height gauge. Saw it off at the line, the brass bar clamped against a scrap board in the saw's vise so it cannot bend. File the saw burrs off both ends."
 feed = "saw arm lowered by hand"
-diagram = { file = "diagrams/blank.svg", alt = "From above: the brass bar in the saw's vise, a scrap board between the front jaw and the bar, the blade at the scribed line {{process.blank_scribe_in:.2f}} from the measured end; the blank's RULED FACE up, the UP mark and arrow toward the DATUM END." }
+diagram = { file = "diagrams/blank.svg", alt = "From above: the brass bar in the saw's vise, a scrap board between the front jaw and the bar, the blade at the scribed line {{process.blank_scribe_in:.2f}} from the measured end; no marks on it yet." }
 inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long, height gauge, the blank stood on end the same way (ms-stick-02-outline trims {{process.outline_trim_mm:in.2dot}} off one end and the rest off the other).\nStop: Long: file it back. Short: saw another (the brass bar gives two)."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{cad.blank_length_mm}}", "{{process.blank_length_max_mm}}"] }]
 
@@ -420,7 +420,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 the bar's right end, Y0 its rear face: 3D probe, its ball .10 below the bar's top."
-instruction_detailed = "3D probe, its ball .10 below the bar's top (the bar stands {{process.fixture_raw_proud_mm:in.2dot}} above the jaws). On the bar's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. On its rear face toward −Y, over the fixed jaw: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (plus both times: the ball's centre is past the face)."
+instruction_detailed = "3D probe, its ball .10 below the bar's top (the bar stands {{process.fixture_raw_proud_mm:in.2dot}} above the jaws). On the bar's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}` (right end .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). On its rear face toward −Y, over the fixed jaw: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (rear face .0000 + probe radius {{process.probe_radius_mm:in.4dot}}); both times the ball's centre is past the face."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the bar's top: `G10 L20 P1 Z0`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
@@ -497,7 +497,7 @@ instruction = "GH1200 thick CA on the bar's tape: one 1/16 in bead, 3/16 in from
 
 [[setups.operations]]
 instruction = "`G54` Y0 the blank's rear edge, X0 {{process.outline_trim_mm:in.3dot}} inside its right end: 3D probe, its ball's centre .04 below the blank's top, on the brass only."
-instruction_detailed = "3D probe, its ball's centre .04 below the blank's top, on the brass only. On the blank's rear edge toward −Y, over the fixed jaw: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}`. On its right end toward −X: `G10 L20 P1 X{{process.datum_find_x_mm:in.4dot}}` (right end {{process.outline_trim_mm:in.4dot}} trim + probe radius {{process.probe_radius_mm:in.4dot}}). Probe out."
+instruction_detailed = "3D probe, its ball's centre .04 below the blank's top, on the brass only. On the blank's rear edge toward −Y, over the fixed jaw: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (rear edge .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). On its right end toward −X: `G10 L20 P1 X{{process.datum_find_x_mm:in.4dot}}` (right end {{process.outline_trim_mm:in.4dot}} trim + probe radius {{process.probe_radius_mm:in.4dot}}). Probe out."
 
 [[setups.operations]]
 instruction = "Console `M6 T1` (as Setup 2). Spindle stopped, lower its tip onto a .002 leaf on the bar's bare faced top, 1 in from the bar's right end (past the tape). Note the console's work Z there: the bar."
@@ -577,7 +577,7 @@ instruction = "Look at the engraving bit's tip under magnification (a phone came
 instruction = "Prove both files in air, Z0 raised 1.000 in (the standing page's console entries), T2 in at the files' `M6` ({{process.engraver_projection_mm:in.2f}} in out of the 1/8 collet): ms-stick-04-numerals whole, then ms-stick-03-graduations through its first eleven ticks (the 0 tick about {{cad.graduations_zero_station_in:.2f}} from the right end, each tick starting just off the front edge), then Feed Hold and Reset. Put Z0 back."
 
 [[setups.operations]]
-instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top, on the stick's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. From here to the end of ms-stick-04-numerals do not home: after anything that needs homing there, home, then pick the stick up again (never by re-homing alone): X0 as above; Y0 on the milled PLAIN EDGE toward −Y, the ball as above, `G10 L20 P1 Y<{{process.plain_edge_probe_y_mm:in.4dot}} − d>`, {{process.plain_edge_probe_y_mm:in.4dot}} being (plain edge −{{process.outline_trim_mm:in.4dot}} trim + probe radius {{process.probe_radius_mm:in.4dot}}) and d from the job card (Op 220's width rework; 0 if none); Z0 as the next op; then run the file again from its start."
+instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top, on the stick's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}` (DATUM END .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). From here to the end of ms-stick-04-numerals do not home: after anything that needs homing there, home, then pick the stick up again (never by re-homing alone): X0 as above; Y0 on the milled PLAIN EDGE toward −Y, the ball as above, `G10 L20 P1 Y<{{process.plain_edge_probe_y_mm:in.4dot}} − d>` (plain edge −{{process.outline_trim_mm:in.4dot}} trim + probe radius {{process.probe_radius_mm:in.4dot}} − width rework d), d from the job card (Op 220's; 0 if none); Z0 as the next op; then run the file again from its start."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the RULED FACE at mid-length: `G10 L20 P1 Z0`. Probe out."
