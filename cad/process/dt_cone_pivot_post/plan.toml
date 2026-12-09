@@ -85,7 +85,7 @@ standing = true
 title = "This job"
 rows = [
   ["Items", "Item 1 the body (Setups 2-7), item 2 the crank sleeve and items 3 the two pad plugs (Setups 8-9): drawing sheet 2."],
-  ["Readings to write", "Lb (Setup 1), the body bar; Dh (Setup 2), the head; L and Db (Setup 3), the body; H1, S1min, S1max, Cmin, Cmax, H2, S2min, S2max (Setups 5-7), the socket floors and each hole's smallest and largest reading; P1 and P2 (Setup 8), the plugs' lengths; F (Setup 13), the sleeve's N end from the axis."],
+  ["Readings to write", "Lb (Setup 1), the body bar; Dh (Setup 2), the head; L and Db (Setup 3), the body; H1, S1min, S1max, Cmin, Cmax, H2, S2min, S2max (Setups 5-7), the socket floors and each hole's smallest and largest reading; P1 and P2 (Setup 8), the plugs' lengths; R (Setup 12), the first pad's face; F (Setup 13), the sleeve's N end from the axis."],
   ["Dividing head", "Hold 1 (Setups 4-7) and hold 2 (Setups 11-14): the BS-0 on the left of the table, its tailstock on the right; plate A on, the crank on the 15-hole circle."],
 ]
 
@@ -1068,7 +1068,7 @@ speed_kind = "spindle"
 tool = "drill-27-64"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Lower the jack clear of the sleeve's N end. Same file, `M6 T4`, the 27/64 drill in the drill chuck, at least 3.10 of it out of the jaws (the sleeve {{process.crank_bore_depth_in:.3dot}} + {{process.drill_past_mm:in.2dot}} past + its point .13): through the sleeve ({{process.crank_bore_depth_in:.3dot}}, to the N face Setup 13 finishes) in {{process.peck_in:.2dot}} pecks, clearing the chips each peck, its full diameter {{process.drill_past_mm:in.2dot}} past that face, so past the unfaced N end too (set 720)."
+instruction = "Lower the jack .30 or more below the sleeve's N end (the drill's point comes out about .24 past it). Same file, `M6 T4`, the 27/64 drill in the drill chuck, at least 3.10 of it out of the jaws (the sleeve {{process.crank_bore_depth_in:.3dot}} + {{process.drill_past_mm:in.2dot}} past + its point .13): through the sleeve ({{process.crank_bore_depth_in:.3dot}}, to the N face Setup 13 finishes) in {{process.peck_in:.2dot}} pecks, clearing the chips each peck, its full diameter {{process.drill_past_mm:in.2dot}} past that face, so past the unfaced N end too (set 720)."
 diagram = { file = "diagrams/dh-crank-drill.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the 27/64 drill through the sleeve at X+{{process.separation_aim_in:.3dot}}, its full diameter {{process.drill_past_mm:in.2dot}} past the finished N face below." }
 settings = "dt-post-drill-27-64-gray-iron"
 hole_depth_mm = "{{cad.crank_boss_faces_length_mm}}"
