@@ -13,7 +13,7 @@
        jaw), .375 thick, F down. -->
   <rect class="fixture-support" x="262.5" y="250" width="12.5" height="150"/>
   <rect class="fixture-support" x="275" y="250" width="12.5" height="150"/>
-  <circle class="fixture-support" cx="281.25" cy="243.75" r="6.25"/>
+  <circle class="part-rest" cx="281.25" cy="243.75" r="6.25"/>
   <rect class="part-kept" x="191" y="212.5" width="84" height="37.5"/>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 50 px),
        half_mill_projection_mm 28.45 (112 px) out of the collet, in front of

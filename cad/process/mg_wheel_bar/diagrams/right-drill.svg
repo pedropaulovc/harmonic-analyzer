@@ -11,7 +11,7 @@
   <text class="label-on-clamp" x="297" y="390">fixed</text>
   <rect class="fixture-support" x="191" y="250" width="12.5" height="150"/>
   <rect class="fixture-support" x="203.5" y="250" width="12.5" height="150"/>
-  <circle class="fixture-support" cx="197.25" cy="243.75" r="6.25"/>
+  <circle class="part-rest" cx="197.25" cy="243.75" r="6.25"/>
   <rect class="part-kept" x="203.5" y="212.5" width="84" height="37.5"/>
   <!-- The #9 drill to scale (cutter_dia_mm 4.9784 = 19.6 px), 118 deg point, its full diameter drill_past_mm 1.0 past F, its point at drill_9_tip_mm -2.496. Drawn short to a break line: drill_9_oal_mm 88.9 is its whole length, its length out of the chuck is not on record. -->
   <path class="cutter" d="M277.6 110.0L277.6 253.9L267.8 259.8L258.0 253.9L258.0 110.0L262.9 107.0L267.8 110.0L272.7 107.0Z"/>
