@@ -360,7 +360,7 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{process.blank_length_min
 
 [[setups.operations]]
 instruction = "Blank clamped as in Holding: `G54` Z0 face A, from the blank's top less T, and Y0 the fixed jaw's face."
-instruction_detailed = "3D probe, ball on the blank's rear face beside the written T, at its middle: `G10 L20 P1 Z` T (Z0 is then face A, the parallels' top). The probe on the fixed jaw's face above the blank, toward +Y: `G10 L20 P1 Y-.0571`."
+instruction_detailed = "3D probe, ball on the blank's rear face beside the written T, at its middle: `G10 L20 P1 Z<the middle thickness T>` (T, the blank's middle reading written on the rear face; Z0 is then face A, the parallels' top). The probe on the fixed jaw's face above the blank, toward +Y: `G10 L20 P1 Y-.0571`."
 
 [[setups.operations]]
 instruction = "The blank still clamped: `G54` X0 on its left end."
@@ -480,7 +480,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "The spot face: its depth below the rear face (the calipers' depth rod), subtracted from the thickness written at the blank's left end (the pivot end)."
-inspection = "Spot face floor {{cad.spot_face_floor_min_in:.4dot}}–{{cad.spot_face_floor_max_in:.4dot}} above face A (that thickness less the depth); Ø{{cad.spot_face_dia_min_in:.3dot}}–{{cad.spot_face_dia_max_in:.3dot}} (the calipers' inside jaws). Floor high by E, still clamped: console `M6 T4`; set 2650, `M3`; `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z1.0000`, `G0 Z.4000`, `G1 Z` ({{cad.spot_face_floor_in:.4dot}} less E, worked out) `F1.4`, `G0 Z1.0000`, `M5`; check again. Floor low or Ø outside: scrap it and make another from Setup 1."
+inspection = "Spot face floor {{cad.spot_face_floor_min_in:.4dot}}–{{cad.spot_face_floor_max_in:.4dot}} above face A (that thickness less the depth); Ø{{cad.spot_face_dia_min_in:.3dot}}–{{cad.spot_face_dia_max_in:.3dot}} (the calipers' inside jaws). Floor high by E, still clamped: console `M6 T4`; set 2650, `M3`; `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z1.0000`, `G0 Z.4000`, `G1 Z<{{cad.spot_face_floor_in:.4dot}} − E> F1.4` (spot face floor {{cad.spot_face_floor_in:.4dot}} − E, the excess), `G0 Z1.0000`, `M5`; check again. Floor low or Ø outside: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.spot_face_floor_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.spot_face_dia_band_mm}}" },

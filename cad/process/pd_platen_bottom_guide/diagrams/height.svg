@@ -59,10 +59,5 @@
   <rect class="fixture-support" x="464.5" y="526.60" width="19" height="86.00"/>
   <rect class="fixture-support" x="708.89" y="587.2" width="25.4" height="50.8"/>
   <rect class="fixture-support" x="715.24" y="526.6" width="12.7" height="60.6"/>
-  <text class="title" x="20" y="514.75">From the front (1 px/mm): a jack</text>
-  <text class="label" x="20" y="530.75">on a 1-2-3 block under each end, .55 in</text>
-  <text class="label" x="20" y="546.75">in, run up finger-tight to the rail once</text>
-  <text class="label" x="20" y="562.75">the vise is closed</text>
-  <line class="leader" x1="300" y1="542.75" x2="467.65" y2="546.6"/>
-  <circle class="leader-dot" cx="467.65" cy="546.6" r="2"/>
+  <text class="title" x="20" y="514.75">From the front (1 px/mm): the end jacks as Setup 2</text>
 </svg>
