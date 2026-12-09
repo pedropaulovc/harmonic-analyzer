@@ -603,12 +603,12 @@ inspection = "Front sweep within .002 (0.05 mm on the lever indicator); top swee
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }, { gauge = "dti", band_mm = [0.0, 0.025] }]
 
 [[setups.operations]]
-instruction = "`G54` Y0, Z0: 3D probe on the head near the top face."
+instruction = "`G54` Y0, Z0: 3D probe on the head near the top face (console `M6 T99`, no Measure tool (it sets Z0))."
 instruction_detailed = "Ball at the head's axis height, X about .15 left of the top face: touch the head from −Y, `G10 L20 P1 Y0`; Z up clear, across, down, touch from +Y, `G10 L20 P1 Y<half the work Y reading>`; Z up, over Y0, touch the head's top from above, `G10 L20 P1 Z<Dh/2>` (Dh the head reading written in Setup 2)."
 
 [[setups.operations]]
 instruction = "`G54` X0: 3D probe toward −X on the top face, {{process.probe_face_z_in:.2dot}} above the axis (clear of the spigot and the tailstock centre)."
-instruction_detailed = "MDI `G54 G0 Y0`; Z up to `Z1.0000` (clear over the head), X right until the ball stands about .15 right of the top face, then Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571), L written in Setup 3. Jog X right .2 and Z up clear."
+instruction_detailed = "MDI `G54 G0 Y0`; Z up to `Z1.0000` (clear over the head), X right until the ball stands about .15 right of the top face, then Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571), L written in Setup 3. Jog X right .2 and Z up clear. Setter reference with current tool, the probe still in."
 
 [[setups.operations]]
 fluid = "mill"
@@ -652,7 +652,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The floor's station: 3D probe down on the floor beside its centre (Y.1500); write the `G54` Z as H1. Then the socket with a telescoping gauge on the micrometer, two readings 90° apart halfway down; write the smaller as S1min and the larger as S1max (Setup 8 turns this socket's plug between them). Scribe one short line on the body beside this socket: 1."
+instruction = "The floor's station: 3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); down on the floor beside its centre (Y.1500); write the `G54` Z as H1. Then the socket with a telescoping gauge on the micrometer, two readings 90° apart halfway down; write the smaller as S1min and the larger as S1max (Setup 8 turns this socket's plug between them). Scribe one short line on the body beside this socket: 1."
 inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}} at both readings, S1max less S1min {{process.bond_spread_max_in:.3dot}} or under (the plug's window then {{process.bond_window_min_in:.4dot}} wide or more)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.cone_boss_socket_dia_band_mm}}" }]
 
@@ -730,7 +730,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Probe its floor and read the socket as in Setup 5; write the floor's Z as H2, the smaller reading as S2min and the larger as S2max. Scribe two short lines on the body beside it: 2."
+instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); probe its floor and read the socket as in Setup 5; write the floor's Z as H2, the smaller reading as S2min and the larger as S2max. Scribe two short lines on the body beside it: 2."
 inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}} at both readings, S2max less S2min {{process.bond_spread_max_in:.3dot}} or under."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.cone_boss_socket_dia_band_mm}}" }]
 
@@ -982,8 +982,8 @@ inspection = "Front sweep within .002 (0.05 mm on the lever indicator); top swee
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }, { gauge = "dti", band_mm = [0.0, 0.025] }]
 
 [[setups.operations]]
-instruction = "`G54` Y0, Z0 on the body about .75 toward the foot from the cone axis (between the pads and the foot face, the probe's body clear of the sleeve); `G54` X0 on the top face as in Setup 4."
-instruction_detailed = "Ball at the axis height about .75 left of the pads' axis: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up, over Y0 on the body's top, `G10 L20 P1 Z<Db/2>` (Db the body reading, Setup 3). Then Z up to `Z2.2000` (clear over the sleeve), X right until the ball stands about .15 right of the top face, Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571); X right .2, Z up clear."
+instruction = "3D probe in (console `M6 T99`, no Measure tool (it sets Z0)). `G54` Y0, Z0 on the body about .75 toward the foot from the cone axis (between the pads and the foot face, the probe's body clear of the sleeve); `G54` X0 on the top face as in Setup 4."
+instruction_detailed = "Ball at the axis height about .75 left of the pads' axis: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up, over Y0 on the body's top, `G10 L20 P1 Z<Db/2>` (Db the body reading, Setup 3). Then Z up to `Z2.2000` (clear over the sleeve), X right until the ball stands about .15 right of the top face, Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571); X right .2, Z up clear. Setter reference with current tool, the probe still in."
 
 [[setups.operations]]
 instruction = "Sleeve upright: at X+{{process.separation_aim_in:.3dot}} touch the probe on the sleeve's −Y side at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}; read the work Y each time. Lower the jack, move the crank one hole of the 15-hole circle toward the readings agreeing, always arriving at the hole the standard way (going back: past it by half a turn, then forward onto it), raise the jack, and touch again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero."
@@ -1072,7 +1072,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe down on the faced pad beside its centre; read the `G54` Z."
+instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); down on the faced pad beside its centre; read the `G54` Z."
 inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}}."
 gauge_checks = "other"
 
@@ -1087,7 +1087,7 @@ uses = ["probe", "jack"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 168.0 }
-holding = "Unchanged from Setup 11."
+holding = "Unchanged from Setup 12: the jack under the body {{process.jack_from_top_in:.2dot}} from the top face."
 datum = "`G54` as Setup 11."
 envelope = "other"
 vise_hold = "other"
@@ -1109,7 +1109,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe down on the faced N end beside the bore; read the `G54` Z and write it as F on the traveler (Setup 16 sets X0 from it)."
+instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); down on the faced N end beside the bore; read the `G54` Z and write it as F on the traveler (Setup 16 sets X0 from it)."
 inspection = "N face Z+{{cad.crank_boss_faces_station_min_in:.3dot}}–{{cad.crank_boss_faces_station_max_in:.3dot}} (its distance from the post's axis)."
 gauge_checks = "other"
 
@@ -1124,7 +1124,7 @@ uses = ["probe", "jack", "drill-chuck"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 12.0247 }
-holding = "Unchanged from Setup 11."
+holding = "Unchanged from Setup 12: the jack under the body {{process.jack_from_top_in:.2dot}} from the top face."
 datum = "`G54` as Setup 11."
 envelope = "other"
 vise_hold = "other"
@@ -1146,7 +1146,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Probe the faced pad as in Setup 12."
+instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); probe the faced pad as in Setup 12."
 inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}}."
 gauge_checks = "other"
 
@@ -1243,8 +1243,8 @@ inspection = "The sleeve's side within .005 over that length (the mounting holes
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.127] }]
 
 [[setups.operations]]
-instruction = "`G54` Y0: 3D probe on the head's sides; Z0: the top face; X0: the crank boss's N face, from F (Setup 13)."
-instruction_detailed = "Ball about .30 below the top face beside the head: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up. Over the top face at Y.3000 beside the filed stub: `G10 L20 P1 Z0`. The ball at Y.3000, `Z-.5400`, left of the N face: touch toward +X, `G10 L20 P1 X<−F − .0571>` (N face −F − probe radius .0571); X left .2, Z up clear."
+instruction = "`G54` Y0: 3D probe on the head's sides (console `M6 T99`, no Measure tool (it sets Z0)); Z0: the top face; X0: the crank boss's N face, from F (Setup 13)."
+instruction_detailed = "Ball about .30 below the top face beside the head: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up. Over the top face at Y.3000 beside the filed stub: `G10 L20 P1 Z0`. The ball at Y.3000, `Z-.5400`, left of the N face: touch toward +X, `G10 L20 P1 X<−F − .0571>` (N face −F − probe radius .0571); X left .2, Z up clear. Setter reference with current tool, the probe still in."
 
 [[setups.operations]]
 fluid = "mill"
@@ -1291,7 +1291,7 @@ inspection = "Counterbores Ø{{cad.mount_east_counterbore_dia_min_in:.3dot}}–{
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.mount_east_counterbore_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.mount_east_counterbore_depth_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "A shallow counterbore: lower Z0 by the shortfall, run the file again and stop it at its `M6 T3` prompt (the counterbores re-cut; the holes are drilled already), then set Z0 back. A small one: put in a new 1/4 end mill and run the file the same way. Over Ø{{cad.mount_east_counterbore_dia_max_in:.3dot}} or deeper than {{cad.mount_east_counterbore_depth_max_in:.2dot}}: the post is scrap."
+instruction = "A shallow counterbore: lower Z0 by the shortfall, run the file again and stop it at its `M6 T3` prompt (the counterbores re-cut; the holes are drilled already), then set Z0 back; Op 910 again. A small one: put in a new 1/4 end mill, run the file the same way; Op 910 again. Over Ø{{cad.mount_east_counterbore_dia_max_in:.3dot}} or deeper than {{cad.mount_east_counterbore_depth_max_in:.2dot}}: the post is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -1308,8 +1308,8 @@ vise_hold = "other"
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [2.6924, 24.5364], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
 [[setups.operations]]
-instruction = "`G54` X0, Y0: 3D probe on the body about .80 below the foot face (above the pads and the jaws); Z0: the foot face."
-instruction_detailed = "Ball about .80 below the foot face: touch the body from −X, `G10 L20 P1 X0`; Z up, across, down, from +X, `G10 L20 P1 X<half the reading>`; Z up, to X0, down, from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up. Over the foot face at X0 Y.3000 (beside the filed stub): `G10 L20 P1 Z0`."
+instruction = "`G54` X0, Y0: 3D probe on the body about .80 below the foot face (above the pads and the jaws); Z0: the foot face (console `M6 T99`, no Measure tool (it sets Z0))."
+instruction_detailed = "Ball about .80 below the foot face: touch the body from −X, `G10 L20 P1 X0`; Z up, across, down, from +X, `G10 L20 P1 X<half the reading>`; Z up, to X0, down, from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up. Over the foot face at X0 Y.3000 (beside the filed stub): `G10 L20 P1 Z0`; Z up clear. Setter reference with current tool, the probe still in."
 
 [[setups.operations]]
 fluid = "drill"
