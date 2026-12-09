@@ -1253,7 +1253,7 @@ uses = ["probe", "drill-chuck", "parallels"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "The PM 6 in vise. Two {{process.foot_parallel_in:.2dot}} in thin parallels on the wiped bed, one against each jaw; the post upright on them, head up, the crank boss along the jaws; the jaws on the body's lowest 1.27 (the pads point along the jaws, clear of them). The vise snug, the post turned by hand until the DTI reads the crank boss square (below); then a full firm pull; tap the top face down so the foot sits on both parallels. The drill's push goes down the post to the parallels; each hole comes out between them."
+holding = "The PM 6 in vise. Two {{process.foot_parallel_in:.2dot}} in thin parallels on the wiped bed, each pushed hard against its jaw: their inner faces stand at the body's radius less 1/8, .675 (.670 at the body's least Ø1.59), and each hole's edge at .51 + .1475 = .6575, so the drill passes .0175 inside them (.0125 at least); the post upright on them, head up, the crank boss along the jaws; the jaws on the body's lowest 1.27 (the pads point along the jaws, clear of them). The vise snug, the post turned by hand until the DTI reads the crank boss square (below); then a full firm pull; tap the top face down so the foot sits on both parallels. The drill's push goes down the post to the parallels; each hole comes out between them."
 datum = "Program dt-cone-pivot-post-07-mount-holes. `G54`: X0 Y0 the post's axis, +X along the jaws toward the crank boss's S end; Z0 the top face."
 envelope = "other"
 vise_hold = "other"
@@ -1298,7 +1298,7 @@ speed_kind = "spindle"
 tool = "drill-m-taper-length"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.mount_east_dia_band_mm}}" }
-instruction = "Same file, `M6 T6`, the taper-length M drill in the drill chuck: each hole right through, its full diameter {{process.m_past_in:.2dot}} past the foot (Z-3.7700, the point .09 deeper), in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set {{process.m_rpm:g}}; the file feeds it at {{process.m_feed_mm:in.2f}} in/min: a deep hole, slow speed, light feed). Then each hole with pin gauges from the top, before unclamping."
+instruction = "Same file, `M6 T6`, the taper-length M drill in the drill chuck, its whole 4 in flute out of the jaws (gripped on the shank only): each hole right through, its full diameter {{process.m_past_in:.2dot}} past the foot (Z-3.7700, the point .09 deeper), in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set {{process.m_rpm:g}}; the file feeds it at {{process.m_feed_mm:in.2f}} in/min: a deep hole, slow speed, light feed). Then each hole with pin gauges from the top, before unclamping."
 inspection = "The {{cad.mount_east_dia_min_in:.3dot}} pin, held by its end, enters its full length from the counterbore floor; the {{cad.mount_east_dia_max_in:.3dot}} pin does not enter. Unclamped, the same from the foot."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.mount_east_dia_band_mm}}" }]
 diagram = { file = "diagrams/vise-top-drill.svg", alt = "From the side, 2.2 px/mm, as this setup's picture: the M drill through the second hole, its full diameter {{process.m_past_in:.2dot}} past the foot, between the parallels; the first hole drilled (hidden)." }
