@@ -39,9 +39,9 @@
 # The spindle reaches the table from its front edge to 180 mm behind it
 # (owner measurement 2026-12-08; cnc.toml cnc.pm-30mv) and the column's
 # bellows bracket stands just above the table 7.00 behind the spindle (the
-# cover's 7.50 less the Y bellows fully compressed: owner question timed
-# out 2026-12-08; default applied (Y bellows is the way cover, no fold
-# step); owner may reverse; no precedent; #2144; the table passes under
+# cover's 7.50 less the Y bellows fully compressed: owner ruling (Pedro)
+# 2026-12-09, confirming the .50 bellows allowance in the column check (Y
+# bellows is the way cover, no fold step); #2144; the table passes under
 # it, owner 2026-12-08): every file 16-23 spans Y -.25 to 5.085 of its
 # G54 (its touches to 5.448), the half it cuts always toward the column,
 # the frame's middle 2.75 toward you from the table's (cam_nc holds each
