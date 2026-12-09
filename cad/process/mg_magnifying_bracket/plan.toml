@@ -507,7 +507,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.outer_face_length_max_in:.3dot}}: first, the end mill still in (the file's T1, its Z0 tool): `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.outer_face_length_in:.3dot}})>`, then its Setter reference with current tool (Shifting a zero). Reclamp as before. Console `M6 T99`, no Measure tool; pick up X0 again, 3D probe on the blank's LEFT end toward +X, its ball .10 below the blank's top: `G10 L20 P1 X-.0571`. Run mg-magnifying-bracket-01-width again (its `M6 T1` measures the end mill) and measure again. Under {{cad.outer_face_length_min_in:.3dot}}: the blank is scrap; saw another from Setup 1."
+instruction = "Over {{cad.outer_face_length_max_in:.3dot}}: first, the end mill still in: `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.outer_face_length_in:.3dot}})>`; then reclamp as before, 3D probe in, X0 again on the blank's LEFT end toward +X, its ball .10 below the blank's top: `G10 L20 P1 X-.0571`. Run mg-magnifying-bracket-01-width again and measure again. Under {{cad.outer_face_length_min_in:.3dot}}: the blank is scrap; saw another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -539,7 +539,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-bracket-02-seat (`M6 T1`: the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450, display near 2485): face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.skim_stepover_max_mm:in.3dot}}; the file then stops at its `M6 T2`."
+instruction = "Run mg-magnifying-bracket-02-seat (`M6 T1`: the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450): face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.skim_stepover_max_mm:in.3dot}}; the file then stops at its `M6 T2`."
 inspection = "At the `M6 T2` stop: the whole end faced, Ra {{cad.seat_finish_ra:.1f}} µm (125 µin) or finer: an even end-mill finish, no tears, no sawn patch left."
 gauge_checks = "other"
 settings = "em-half-carbide-1018-3439-face"
@@ -629,7 +629,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left on H: still clamped, the end mill still in (the file's T1, its Z0 tool), `G10 L20 P1 Z<the DRO Z + .002>`, then its Setter reference with current tool (Shifting a zero); run mg-magnifying-bracket-03-notch again; look again. At most {{process.high_relevel_max_mm:in.3dot}} in all: mg-magnifying-bracket-04-low faces L from H, so the mounting holes come out that much farther from L, inside their band. A patch still left: the part is scrap; make another from Setup 1."
+instruction = "A cold-finished patch left on H: still clamped, the end mill still in, `G10 L20 P1 Z<the DRO Z + .002>`; run mg-magnifying-bracket-03-notch again; look again. At most {{process.high_relevel_max_mm:in.3dot}} in all: mg-magnifying-bracket-04-low faces L from H, so the mounting holes come out that much farther from L, inside their band. A patch still left: the part is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -713,7 +713,7 @@ milling_cuts = [
 instruction = "Width over {{cad.high_side_width_max_in:.3dot}}, or a hole over {{cad.mounting_hole_1_lateral_max_in:.3dot}} from L: another e off L takes e off all three. e at least max(width − {{cad.high_side_width_max_in:.3dot}}, larger hole − {{cad.mounting_hole_1_lateral_max_in:.3dot}}), at most min(width − {{cad.high_side_width_min_in:.3dot}}, smaller hole − {{cad.mounting_hole_1_lateral_min_in:.3dot}}); none fits: scrap. Else e midway: the next op. Width or a hole under its band: scrap; make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Taking e off L: first, the end mill still in (the file's T1, its Z0 tool): `G10 L20 P1 Z<the DRO Z + e>`, then its Setter reference with current tool (Shifting a zero). Reclamp as before; console `M6 T99`, no Measure tool; X0 again (3D probe on O toward −X, ball .10 below the top: `G10 L20 P1 X.0571`). Run mg-magnifying-bracket-04-low again (its `M6 T1` measures the end mill); measure again."
+instruction = "Taking e off L: first, the end mill still in: `G10 L20 P1 Z<the DRO Z + e>`; then reclamp as before, 3D probe in, X0 again on O toward −X, ball .10 below the top: `G10 L20 P1 X.0571`. Run mg-magnifying-bracket-04-low again; measure again."
 
 [[setups.operations]]
 instruction = "The foot over {{cad.foot_underside_thickness_max_in:.3dot}} by up to {{process.foot_file_max_mm:in.3dot}}, or a step where the halves meet: unclamped, file the underside flat and square back into {{cad.foot_underside_thickness_min_in:.3dot}}–{{cad.foot_underside_thickness_max_in:.3dot}} with a smooth mill file from the files, working in from F; measure again, then on to Setup 7. Over by more, or under {{cad.foot_underside_thickness_min_in:.3dot}}: scrap; make another from Setup 1."
@@ -781,7 +781,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.neck_inner_face_thickness_max_in:.3dot}}: first, the end mill still in (the file's T1, its Z0 tool): `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.neck_inner_face_thickness_in:.3dot}})>`, then its Setter reference with current tool (Shifting a zero). Reclamp as before. Console `M6 T99`, no Measure tool; pick up X0 again, 3D probe on the seat (the LEFT end) toward +X, its ball .50 below the foot's top: `G10 L20 P1 X-.0571`. Run mg-magnifying-bracket-05-neck again (its `M6 T1` measures the end mill) and measure again. Under {{cad.neck_inner_face_thickness_min_in:.3dot}}: the part is scrap; make another from Setup 1."
+instruction = "Over {{cad.neck_inner_face_thickness_max_in:.3dot}}: first, the end mill still in: `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.neck_inner_face_thickness_in:.3dot}})>`; then reclamp as before, 3D probe in, X0 again on the seat (the LEFT end) toward +X, its ball .50 below the foot's top: `G10 L20 P1 X-.0571`. Run mg-magnifying-bracket-05-neck again and measure again. Under {{cad.neck_inner_face_thickness_min_in:.3dot}}: the part is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
