@@ -343,3 +343,75 @@ def test_vise_setups_declare_centred_pm6_holds() -> None:
         for cut in op.get("milling_cuts", ())
     ]
     assert s17_cuts and all(cut["kind"] == "drill" for cut in s17_cuts)
+
+
+def test_lathe_setups_screen_turning_facing_and_parting_ops() -> None:
+    """All four lathe setups declare turning_support and screen every AR
+    longitudinal turning, facing, and chuck-only parting op via turning_cuts."""
+    lathe_setups = [
+        (index, setup)
+        for index, setup in enumerate(PLAN["setups"], 1)
+        if setup.get("machine_kind") == "lathe"
+    ]
+    assert [index for index, _ in lathe_setups] == [2, 3, 8, 9]
+    expected_support_kinds = {2: "tailstock", 3: "tailstock", 8: "chuck_only", 9: "tailstock"}
+    for index, setup in lathe_setups:
+        assert setup["turning_support"]["kind"] == expected_support_kinds[index]
+
+    by_op: dict[int, dict] = {}
+    op_num = 0
+    for setup in PLAN["setups"]:
+        for op in setup.get("operations", ()):
+            op_num += 10
+            if setup.get("machine_kind") == "lathe":
+                by_op[op_num] = op
+
+    expected_kinds = {
+        20: "facing",
+        40: "longitudinal_turning",
+        50: "longitudinal_turning",
+        60: "longitudinal_turning",
+        100: "facing",
+        120: "longitudinal_turning",
+        130: "longitudinal_turning",
+        140: "longitudinal_turning",
+        150: "facing",
+        360: "facing",
+        370: "longitudinal_turning",
+        380: "longitudinal_turning",
+        400: "parting",
+        410: "longitudinal_turning",
+        420: "parting",
+        440: "facing",
+        460: "longitudinal_turning",
+    }
+    for number, kind in expected_kinds.items():
+        op = by_op[number]
+        assert op["cut_kind"] == kind
+        assert op.get("turning_cuts"), f"Op {number} missing turning_cuts"
+
+    # End-facing before centre-drilling (Ops 20, 100, 440) and plug 2 after
+    # plug 1 parts off (Ops 410, 420) override to chuck_only turning_support.
+    for number in (20, 100, 410, 420, 440):
+        assert by_op[number]["turning_support"]["kind"] == "chuck_only"
+
+    # Every other lathe op is centre-drilling, live-centre neck parting (Op 480),
+    # or a non-cutting inspection/remedy step.
+    remaining_spindle = {
+        number: op["tool"]
+        for number, op in by_op.items()
+        if number not in expected_kinds and op.get("speed_kind") == "spindle"
+    }
+    assert remaining_spindle == {
+        30: "centre-1",
+        110: "centre-1",
+        450: "centre-1",
+        480: "cutoff",
+    }
+
+    # Plug semi-finish diameter (Ø.70) stays above the largest valid plug.
+    max_plug_mm = F["cone_boss"]["socket_dia"][1] - F["cone_boss"]["bond_clearance"][0]
+    for number in (380, 410):
+        semi, finish = by_op[number]["turning_cuts"]
+        assert semi["end_diameter_mm"] == finish["start_diameter_mm"]
+        assert semi["end_diameter_mm"] > max_plug_mm + 0.25
