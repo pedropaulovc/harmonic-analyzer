@@ -265,6 +265,8 @@ def _expected_rows() -> Iterator[tuple[str, str, list[str]]]:
         _in(body["body_length_mm"]),
         _in(body["stylus_length_mm"]),
     ] if measured else ["Not measured yet"]
+    ball = shop["tools"]["touch-probe-3d"]["diameter_mm"]
+    yield "Ball radius", "tools.touch-probe-3d", [_in(ball / 2), f"Ø{ball:g} mm"]
     finder = inventory["tools"]["edge-finder"]
     tip = re.search(r"(\.\d{3}) in", finder["name"])[1]
     assert f"{float(tip) / 2:.4f}".removeprefix("0") == EDGE_FINDER_RADIUS

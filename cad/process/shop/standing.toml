@@ -243,6 +243,7 @@ rows = [
   ["How a traveler uses them", "By name: an entry that adds one shows its terms, `G10 L20 P1 X-.5571` (left end −.5000 − probe radius .0571)."],
   ["Probe radius", ".0571: half the WP-500's calibrated effective tip, 2.903 mm, at F1.18 (cnc.touch-probe)."],
   ["Probe body", "Not measured yet on the WP-500 (gauges.touch-probe-3d)."],
+  ["Ball radius", ".0592: half the WP-500's ruby ball, Ø3.007 mm miked; where a step places the ball's centre, never as a probe radius (tools.touch-probe-3d)."],
   ["Edge finder radius", ".1000: half its .200 tip (tools.edge-finder)."],
   ["PM 6 in vise", "Jaws 1.7695 above the bed, 6.247 wide, opening to 5.750; bed 2.886 above the table (workholding.vise-pm-6)."],
   ["Parallels", "LittleMachineShop 6745: 1/8 thick, 4 long; pairs 1/2 to 1 high by 1/16; shims 9/64 and 5/32 (fixtures.parallels-lms-6745). LittleMachineShop 1232: 1/8 thick, 6 long; pairs 1/2 to 1-5/8 high by 1/8 (fixtures.parallels-lms-1232)."],
