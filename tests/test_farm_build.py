@@ -165,6 +165,7 @@ def test_unadmissible_refresh_stops_before_the_fleet(monkeypatch, capsys):
         ),
         (["part:x", "--force-cache-refresh", "part:x"], "--force-cache-refresh-reason"),
         (["part:x", "--tag", "two words"], "--tag takes"),
+        (["part:x", "--tag", ""], "--tag takes"),
         ([], "name at least one target"),
         (["part:x", "--ci-prereqs"], "--ci-prereqs computes the targets"),
         (
@@ -289,6 +290,56 @@ def launch(farm, tmp_path):
         return code, run_dir
 
     return root, start
+
+
+_PROBE_STUB = textwrap.dedent('''\
+    """Stub ``cam_ci.py --probe-only --json PATH``: outcome from mode.txt."""
+    import json, sys
+    from pathlib import Path
+
+    mode = Path("mode.txt").read_text(encoding="utf-8").strip()
+    # Untracked output, as the real preflight restores parts into cad/out.
+    Path("cad/out").mkdir(parents=True, exist_ok=True)
+    if mode == "crash":
+        sys.exit(2)
+    rebuild = ["package:features:a"] if mode == "missing" else []
+    result = {"leaves": [], "missing": rebuild, "rebuild": rebuild}
+    Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps(result))
+    sys.exit(1 if rebuild else 0)
+''')
+
+
+@windows_only
+@pytest.mark.parametrize(
+    ("mode", "expected"),
+    [("missing", ["package:features:a"]), ("warm", []), ("crash", None)],
+)
+def test_ci_prereqs_probe_runs_on_a_snapshot_it_removes(
+    mode, expected, farm, tmp_path, monkeypatch
+):
+    _root, _pool, project = farm
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    for name in ("pyproject.toml", "uv.lock"):
+        (repo / name).write_bytes((project / name).read_bytes())
+    (repo / "mode.txt").write_text(mode, encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", mode)
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    tool = tmp_path / "tool"
+    (tool / ".github" / "scripts").mkdir(parents=True)
+    (tool / ".github" / "scripts" / "cam_ci.py").write_text(_PROBE_STUB, encoding="utf-8")
+    monkeypatch.setattr(farm_build, "REPO_ROOT", tool)
+    runs = tmp_path / "runs"
+    if expected is None:
+        with pytest.raises(farm_build.LaunchError, match="preflight failed"):
+            farm_build.ci_prereq_targets(runs, repo / ".git", commit)
+    else:
+        assert farm_build.ci_prereq_targets(runs, repo / ".git", commit) == expected
+    assert list((runs / "snapshots").iterdir()) == []
 
 
 def _watch(root, run_dir):

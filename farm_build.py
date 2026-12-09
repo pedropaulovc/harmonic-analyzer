@@ -639,6 +639,7 @@ def ci_prereq_targets(root: Path, common: Path, commit: str) -> list[str]:
             "HARMONIC_CACHE_REFRESH",
             "VIRTUAL_ENV",
             "UV_PROJECT_ENVIRONMENT",
+            "UV_NO_SYNC",
             "PYTHONPATH",
         )
     }
@@ -650,10 +651,12 @@ def ci_prereq_targets(root: Path, common: Path, commit: str) -> list[str]:
         }
     )
     env.pop("GITHUB_STEP_SUMMARY", None)
-    subprocess.run(
+    added = subprocess.run(
         [*git, "worktree", "add", "--quiet", "--detach", str(snapshot), commit],
-        check=True,
+        check=False,
     )
+    if added.returncode != 0:
+        raise LaunchError(f"could not check out {commit[:12]} at {snapshot}")
     try:
         code = subprocess.call(
             [
@@ -670,10 +673,14 @@ def ci_prereq_targets(root: Path, common: Path, commit: str) -> list[str]:
             env=env,
         )
         result = read_json(result_path)
+    except (OSError, ValueError) as problem:
+        raise LaunchError(f"the CAM CI preflight did not run: {problem}") from None
     finally:
-        subprocess.call([*git, "worktree", "remove", "--force", str(snapshot)])
+        if subprocess.call([*git, "worktree", "remove", "--force", str(snapshot)]):
+            print(f"farm-run: could not remove the probe snapshot {snapshot}", flush=True)
         result_path.unlink(missing_ok=True)
-    if code not in (0, 1) or not isinstance(result, dict):
+    # The preflight exits 1 exactly when it found leaves to build.
+    if not isinstance(result, dict) or code != (1 if result.get("rebuild") else 0):
         raise LaunchError(f"the CAM CI preflight failed (exit {code}); see above")
     return result["rebuild"]
 
@@ -696,7 +703,9 @@ def launch(options: argparse.Namespace) -> Path | None:
         raise LaunchError("--ci-prereqs builds missing leaves; it refreshes none")
     if options.leaf_timeout is None or not 1 <= options.leaf_timeout <= 180:
         raise LaunchError("--leaf-timeout must be 1-180 minutes")
-    tag = options.tag or ("ci-prereqs" if options.ci_prereqs else "run")
+    tag = options.tag if options.tag is not None else (
+        "ci-prereqs" if options.ci_prereqs else "run"
+    )
     if not TAG_PATTERN.fullmatch(tag):
         raise LaunchError("--tag takes letters, digits, '_' and '-' only")
     _validate_labels(options.display_name, refresh, options.force_cache_refresh_reason)
