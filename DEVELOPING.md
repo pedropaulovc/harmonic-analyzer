@@ -2191,6 +2191,16 @@ the `farm_build.py run` command that publishes it. Nothing is built locally or
 dispatched to the farm. The job checks out the PR head, not the merge commit,
 so the keys it computes match the author's farm build of that commit.
 
+Before it installs FreeCAD, the job's `CAM cache preflight` step
+(`cam_ci.py --probe-only`) checks the cache for every cache leaf in the
+`cam:*` closure and fails with all the missing ones and one `farm_build.py run`
+command for them, instead of the CAM step meeting them one at a time. Each key
+comes from the leaf's own action, stopped at its cache probe, so it is the key
+the CAM step would probe. A bundle (`package:features:<part>`) is keyed on its
+restored part's exact bytes, so the preflight restores each present part first;
+a missing part makes its bundle missing too, and the farm command names only
+the bundle (it builds the part on the way).
+
 ### Caveats
 
 - The `rw` default means *any* clone attempts a push. Safe (RBAC denies an
