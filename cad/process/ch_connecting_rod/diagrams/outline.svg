@@ -64,7 +64,7 @@
   <text class="title" x="531.76" y="52">Section at X 4.7244, from the right end</text>
   <text class="label" x="531.76" y="70">through the cutter, between two tabs;</text>
   <text class="label" x="531.76" y="86">the shank (kept) in its band</text>
-  <text class="label" x="668.08" y="443.44" text-anchor="middle">support plate on two 1 in parallels</text>
+  <text class="label" x="668.08" y="443.44" text-anchor="middle">plate on the 4 in set's 1 in pair</text>
   <line class="leader" x1="668.08" y1="431.44" x2="668.08" y2="330.48"/>
   <circle class="leader-dot" cx="668.08" cy="330.48" r="2"/>
   <line class="leader" x1="628.08" y1="431.44" x2="549.97" y2="360.96"/>
