@@ -160,6 +160,12 @@ stud_plunge_feed_per_min_mm = 63.5
 ball_cutter_dia_mm = 6.35
 ball_plunge_feed_per_min_mm = 156.464
 groove_depth_mm = 3.175
+# The probe's places (#4222's WP-500 rule: the stylus out of the body taken
+# as .80, the body R .83; the step clamps' straps, step blocks and studs are
+# not on record and may stand higher than that): Z0 at 1/2 in from the left
+# end and the back edge, X on the left end 1/2 in behind the front edge, the
+# back edge 1/2 in from each end; every one 1.5 or more from a strap's centre
+# line (the straps run along X from studs beyond the ends).
 # Clamp points, from the plate's left end and back edge as it lies on the
 # table (plate B: from its right end).
 clamp_left_from_end_mm = 25.4
@@ -291,7 +297,7 @@ machine_kind = "other"
 title = "Check the tube; saw the blank"
 machine = "Bench / saw"
 indexing = "none"
-diagram = { file = "diagrams/tube.svg", alt = "The 48 in tube flat in the saw's vise, the blade at the cut: the 24.6 in blank off one end, the rest, about 23 in, kept for the groove checks and the trial bend; where the micrometer reads the O.D. near each end. To scale along the tube; the vise and blade schematic." }
+diagram = { file = "diagrams/tube.svg", alt = "The 48 in tube flat in the saw's vise, the blade at the cut: the 24.6 in blank off one end, a 1-1/4 in packing off the other end, the rest, about 22 in, kept for the groove checks and the trial bend; where the micrometer reads the O.D. near each end. To scale along the tube; the vise and blade schematic." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -306,7 +312,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw {{process.blank_length_in:.1f}} in off one end of the tube (tape measure), the tube flat in the saw's vise. Keep the rest, the trial piece: it checks the form's grooves in Setups 3 and 4, then is the trial bend in Setup 5."
+instruction = "Saw {{process.blank_length_in:.1f}} in off one end of the tube (tape measure), the tube flat in the saw's vise. Then 1-1/4 in off the other end: the packing for Setup 7's saw holds. Keep the rest, the trial piece: it checks the form's grooves in Setups 3 and 4, then is the trial bend in Setup 5."
 feed = "saw arm lowered by hand"
 
 [[setups.operations]]
@@ -314,7 +320,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr all four ends (the blank's two and the trial piece's two) inside and out: the tube's ends must slide in the form's channel."
+instruction = "Deburr all six ends (the blank's, the trial piece's and the packing's) inside and out: the tube's ends must slide in the form's channel."
 
 # --- Setup 2: the form's plates ----------------------------------------------
 [[setups]]
@@ -378,8 +384,8 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe still in, ball over the plate top: `G10 L20 P1 Z0`; on the left end: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end −{{process.arc_from_end_mm:in.4dot}} − probe radius .0571); on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0571). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-instruction_detailed = "3D probe still in, ball over the plate top: `G10 L20 P1 Z0`. On the left end toward +X, 1/2 in behind the front edge, clear of the left clamp: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end −{{process.arc_from_end_mm:in.4dot}} − probe radius .0571); on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0571). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction = "3D probe still in, ball over the plate top 1/2 in from the left end and the back edge: `G10 L20 P1 Z0`; on the left end, the ball .20 under the top: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end −{{process.arc_from_end_mm:in.4dot}} − probe radius .0571); on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0571). Probe out: the file's own `M6 T1` loads the end mill."
+instruction_detailed = "3D probe still in, ball over the plate top 1/2 in from the left end and 1/2 in from the back edge, clear of every strap: `G10 L20 P1 Z0`. On the left end toward +X, the ball .20 under the plate top, 1/2 in behind the front edge, clear of the left clamp: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end −{{process.arc_from_end_mm:in.4dot}} − probe radius .0571); on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0571). Probe out: the file's own `M6 T1` loads the end mill."
 
 [[setups.operations]]
 fluid = "mill_hss"
@@ -387,7 +393,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-gooseneck-01-form-a (`M6 T1`, 1/2 in end mill; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck, then stops: spindle off, the end mill raised 2 in."
+instruction = "Run sm-gooseneck-01-form-a (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck, then stops: spindle off, the end mill raised 2 in."
 rpm = 1250
 feed = "{{process.stud_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 milling_cuts = [
@@ -470,8 +476,8 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe still in, ball over the plate top: `G10 L20 P1 Z0`; on the right end: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}` (right end {{process.arc_from_end_mm:in.4dot}} + probe radius .0571); on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0571). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-instruction_detailed = "3D probe still in, ball over the plate top: `G10 L20 P1 Z0`. On the right end toward −X, 1/2 in behind the front edge, clear of the right clamp: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}` (right end {{process.arc_from_end_mm:in.4dot}} + probe radius .0571); on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0571). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction = "3D probe still in, ball over the plate top 1/2 in from the right end and the back edge: `G10 L20 P1 Z0`; on the right end, the ball .20 under the top: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}` (right end {{process.arc_from_end_mm:in.4dot}} + probe radius .0571); on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0571). Probe out: the file's own `M6 T1` loads the end mill."
+instruction_detailed = "3D probe still in, ball over the plate top 1/2 in from the right end and 1/2 in from the back edge, clear of every strap: `G10 L20 P1 Z0`. On the right end toward −X, the ball .20 under the plate top, 1/2 in behind the front edge, clear of the right clamp: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}` (right end {{process.arc_from_end_mm:in.4dot}} + probe radius .0571); on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0571). Probe out: the file's own `M6 T1` loads the end mill."
 
 [[setups.operations]]
 fluid = "mill_hss"
@@ -479,7 +485,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-gooseneck-02-form-b (`M6 T1`, 1/2 in end mill; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck, then stops: spindle off, the end mill raised 2 in."
+instruction = "Run sm-gooseneck-02-form-b (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck, then stops: spindle off, the end mill raised 2 in."
 rpm = 1250
 feed = "{{process.stud_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 milling_cuts = [
@@ -667,7 +673,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Arm in the bench vise's aluminium soft jaws, turned so the bend lies between the jaws, in their plane: the arm at one end of the jaws, the bend sweeping out past that end, clear of the screw and slide below. A {{process.stock_od_in:.3dot}} packing (a piece of the trial tube) between the jaws at their other end keeps them square. The jaw tops just below the line. Saw the tail off just outside the line, square to the arm."
+instruction = "Arm in the bench vise's aluminium soft jaws, turned so the bend lies between the jaws, in their plane: the arm at one end of the jaws, the bend sweeping out past that end, clear of the screw and slide below. A {{process.stock_od_in:.3dot}} packing (the piece sawn for it in Setup 1) between the jaws at their other end keeps them square. The jaw tops just below the line. Saw the tail off just outside the line, square to the arm."
 
 [[setups.operations]]
 speed_kind = "other"
