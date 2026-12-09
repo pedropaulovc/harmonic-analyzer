@@ -541,6 +541,48 @@ def test_each_vise_hold_states_the_pieces_as_held(ctx) -> None:
     assert stated == {}
 
 
+def test_every_mill_vise_setup_declares_a_structured_vise_hold(ctx) -> None:
+    """Every PM 6 in vise setup in the plan is screened by vise_holding
+    (#4265), including Setup 13 (boss cross holes on 3/4 in parallels)."""
+    vise_setups = [
+        setup for setup in PLAN["setups"] if "6 in vise" in setup.get("machine", "")
+    ]
+    assert len(vise_setups) == 10
+    assert [s["title"] for s in vise_setups if not isinstance(s.get("vise_hold"), dict)] == []
+    s, p = _pieces(), PLAN["parameters"]
+    setup = _setup("files 13, 14")
+    hold, envelope = setup["vise_hold"], setup["envelope"]
+    vise = SHOP["workholding"]["vise-pm-6"]
+    boss_dia = 2 * s["boss_r"]
+    assert hold["vise"] == "vise-pm-6"
+    assert _param(hold["across_jaws_mm"]) == pytest.approx(boss_dia, abs=0.01)
+    assert _param(hold["part_height_mm"]) == pytest.approx(boss_dia, abs=0.01)
+    assert _param(hold["along_jaws_mm"]) == pytest.approx(p["boss_faced_length_mm"], abs=0.01)
+    assert _param(hold["parallel_height_mm"]) == pytest.approx(p["boss_parallel_height_mm"], abs=0.01)
+    assert hold["overhang_mm"][0] == pytest.approx(
+        (p["boss_faced_length_mm"] - vise["jaw_width_mm"]) / 2, abs=0.01
+    )
+    assert hold["overhang_mm"][1] == "rest"
+    assert hold["jaw_offset"] == "centred"
+    assert (hold["fixed_jaw_face"], hold["moving_jaw_face"], hold["moving_jaw_contact"]) == (
+        "as_bought", "as_bought", "flat",
+    )
+    # The cylinder seats on the 1/8 in parallels' inner edges: its equator stays
+    # below the jaw tops, its bottom and #21 drill breakout stay clear of the bed.
+    par, par_t = p["boss_parallel_height_mm"], RECIPE.PARALLEL_THICKNESS_MM
+    axis_over_bed = par + math.sqrt(s["boss_r"] ** 2 - (s["boss_r"] - par_t) ** 2)
+    assert axis_over_bed < vise["jaw_height_mm"]
+    assert axis_over_bed - s["boss_r"] > 0.0
+    assert _param(envelope["work_top_mm"][-1]) == pytest.approx(axis_over_bed + s["boss_r"], abs=0.01)
+    depth_14 = next(
+        kwargs["z_min"]
+        for program, check, kwargs in RECIPE.expectations(ctx)
+        if program == "fr-top-frame-14-boss-cross" and check == "depth"
+    )
+    assert axis_over_bed + depth_14 > 0.0
+    assert _param(envelope["deepest_cut_mm"][-1]) == pytest.approx(axis_over_bed + depth_14, abs=0.02)
+
+
 _SVG = "{http://www.w3.org/2000/svg}"
 
 
@@ -698,7 +740,7 @@ def test_every_vise_picture_draws_its_own_setups_parallels() -> None:
     label that names parallels by size names that height. Round 4: Setup 10
     moved to the 5/8 parallels and its drill picture kept the 1/2."""
     pictures = _vise_pictures()
-    assert len({name for _, name, _ in pictures}) >= 11, sorted({name for _, name, _ in pictures})
+    assert len({name for _, name, _ in pictures}) >= 14, sorted({name for _, name, _ in pictures})
     wrong = {}
     for _, name, setup in pictures:
         parallel = _param(setup["vise_hold"]["parallel_height_mm"])
