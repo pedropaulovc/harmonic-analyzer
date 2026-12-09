@@ -83,6 +83,9 @@ dev = [
     "pytest-asyncio>=0.21.0",
     "pytest-xdist>=3.8",
     "ruff>=0.15.20",
+    # Agent-side sheet inspection: crop and rasterize drawing/traveler PDFs
+    # (eye passes, review evidence). No pipeline task imports it.
+    "pymupdf>=1.26",
 ]
 
 [tool.pytest.ini_options]
