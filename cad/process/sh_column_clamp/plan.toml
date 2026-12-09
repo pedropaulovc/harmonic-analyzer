@@ -464,7 +464,7 @@ machine_kind = "other"
 title = "Saw the blanks"
 machine = "Saw / bench"
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "The 3/4 in square bar with blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long marked off its end, a saw kerf between each." }
+diagram = { file = "diagrams/saw.svg", alt = "The 3/4 in square bar flat in the saw's vise, its jaws gripping it beside the kerf, with blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long marked off its end, a saw kerf between each." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -997,7 +997,7 @@ holding = "The bolted pair in the vise: the back's outside face against the FIXE
 serves = ["front", "back"]
 programs = ["sh-column-clamp-11-pair-bore", "sh-column-clamp-12-bore-open"]
 datum = "Program sh-column-clamp-11-pair-bore. `G54`: X0 the two N ends (flush, on the LEFT), the pair to +X; Y0 the split line, +Y toward the fixed jaw (the back); Z0 the parallels' top (both B faces). The bore at X {{cad.bore_location_in:.3f}} in, Y0. No work stop here. Every pair: every touch-off again (Y0 is that back's own depth)."
-diagram = { file = "diagrams/pair.svg", alt = "From above: the fixed jaw on the back's outside face, the back, the split line, the front, the two screw heads on the front's bar face with the 1-2-3 block between them against the moving jaw; one parallel along the front against the block, one along the back stopped short of the bore; the 1/2 in end mill interpolates the full bore on the split line." }
+diagram = { file = "diagrams/pair.svg", alt = "From above: the fixed jaw on the back's outside face, the back, the split line, the front, the two screw heads on the front's bar face with the 1-2-3 block between them against the moving jaw; one parallel along the front against the block, one along the back stopped short of the bore and running on left past the N ends to the Z0 touch at X −.8000; the 1/2 in end mill interpolates the full bore on the split line." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.pair_depth_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.pair_parallel_height_mm}}", "{{cad.height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.pair_parallel_height_mm}}", "{{process.bore_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.bore_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.bore_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.pair_jaw_span_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{cad.height_mm}}", parallel_height_mm = "{{process.pair_parallel_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.pair_depth_mm}}", z = "{{cad.height_mm}}" }, vise_left = "start" }
@@ -1101,7 +1101,7 @@ uses = ["feelers", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The back alone, on the 1-1/2 in parallels of the 6 in set, one against each jaw (Setup 9's 1 in parallels out): the outside face down, B against the FIXED jaw, gripped on B and the top, centred; the mating face up, the half bore open upward. Snug: the wall behind the bore is thin. Tap it down onto both parallels while closing the vise."
+holding = "The back alone, on the 1-1/2 in parallels of the 6 in set, one against each jaw (Setup 9's 1 in parallels out): the outside face down, B against the FIXED jaw, gripped on B and the top, centred; the mating face up, the half bore open upward. Tap it down onto both parallels while closing the vise."
 programs = ["sh-column-clamp-back-13-face-off"]
 datum = "Program sh-column-clamp-back-13-face-off. `G54`: X0 the RIGHT end (N), the part to −X; Y0 the fixed jaw's face (B); Z0 the mating face as it stands. Each later back: against the work stop, then Z0 again (it is taken on the back's own face); X0 and Y0 stand."
 diagram = { file = "diagrams/face-off.svg", alt = "The back lying on the 1-1/2 in parallels, outside face down, bottom face at the fixed jaw, the half bore open upward; the 1/2 in end mill faces {{cad.grip_offset_in:.3dot}} off the mating face. From above: the work stop's rod against its RIGHT end (N)." }
