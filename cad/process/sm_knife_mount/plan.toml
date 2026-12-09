@@ -764,7 +764,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "`G54` X0 the top seat A (left), Y0 the fixed jaw's face (S) shifted by the blank's written B-from-S reading less .200, so the bore lands .300 from B: 3D probe. On the coupon: X0 on its A bar edge, Y0 on S unshifted."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1` Y to −.0571 plus (the blank's written B-from-S reading less .200) (B at .205: Y-.0521; at .195: Y-.0621; the coupon: Y-.0571); its ball .10 below the block's top, on A toward +X, `G10 L20 P1 X-.0571`. A places the bore .824 from it and B its .300: probe both carefully."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y<the B-from-S reading − .200 − .0571>` (the blank's written B-from-S reading − .200 nominal − probe radius .0571). B at .205: `G10 L20 P1 Y-.0521` (B-from-S reading .205 − .200 nominal − probe radius .0571); the coupon: `G10 L20 P1 Y-.0571` (− probe radius .0571, S unshifted). Then its ball .10 below the block's top, on A toward +X, `G10 L20 P1 X-.0571`. A places the bore .824 from it and B its .300: probe both carefully."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top (K), touched with the 3D probe on the fixed-jaw parallel left of the block."
