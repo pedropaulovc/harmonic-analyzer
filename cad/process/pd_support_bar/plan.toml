@@ -600,7 +600,7 @@ diagram = { file = "diagrams/csk-front.svg", alt = "To scale, a section across t
 rpm = 2000
 feed = "{{process.csk_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "front countersink", kind = "drill", phase = "finish", cutter_dia_mm = "{{process.csk_dia_mm}}", flutes = 2, rpm = 2000, feed_mm_min = "{{process.csk_feed_per_min_mm}}", stations_mm = "{{cad.pivot_tap_station_mm}}" },
+  { name = "front countersink", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.csk_dia_mm}}", flutes = 2, rpm = 2000, feed_mm_min = "{{process.csk_feed_per_min_mm}}", stations_mm = "{{cad.pivot_tap_station_mm}}" },
 ]
 
 [[setups.operations]]
@@ -719,7 +719,7 @@ instruction = "Run pd-support-bar-05-back-csk (`M6 T6`; set 2000): countersink t
 rpm = 2000
 feed = "{{process.csk_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "back countersink", kind = "drill", phase = "finish", cutter_dia_mm = "{{process.csk_dia_mm}}", flutes = 2, rpm = 2000, feed_mm_min = "{{process.csk_feed_per_min_mm}}", stations_mm = "{{cad.pivot_tap_station_mm}}" },
+  { name = "back countersink", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.csk_dia_mm}}", flutes = 2, rpm = 2000, feed_mm_min = "{{process.csk_feed_per_min_mm}}", stations_mm = "{{cad.pivot_tap_station_mm}}" },
 ]
 
 [[setups.operations]]

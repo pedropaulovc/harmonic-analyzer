@@ -681,7 +681,7 @@ settings = "pn-chamfer-1-4-c360"
 inspection = "Look: an even 45° ring all round the bore's top edge, Ø about .155 across."
 gauge_checks = "other"
 milling_cuts = [
-  { name = "bore chamfer", kind = "drill", phase = "finish", cutter_dia_mm = 3.9116, flutes = 2, stations_mm = "{{cad.pivot_bore_x_mm}}" },
+  { name = "bore chamfer", kind = "plunge", phase = "finish", cutter_dia_mm = 3.9116, flutes = 2, stations_mm = "{{cad.pivot_bore_x_mm}}" },
 ]
 diagram = { file = "diagrams/top-chamfer.svg", alt = "To scale, the same section: the 1/4 in 90° chamfer mill's cone in the bore's mouth, breaking its top edge; it then breaks the neck's two top edges." }
 
