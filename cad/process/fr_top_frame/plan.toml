@@ -492,7 +492,7 @@ name = "Test indicator holder (Zero Set), its post in the 3/8 in R8 collet"
 ref = "tramming-indicator-holder"
 [[tools]]
 id = "outrigger-bars"
-name = "Two 1 x 2 steel outrigger bars, 13.25 long; through the 1 in of each: at 1.625 from its back end a 13/32 hole, counterbored Ø.594 × .40 deep for the cap screw's head (below the top face); at 6.625 a 13/32 hole; at 4.125 and 11.685 3/8-16 tapped through"
+name = "Two 1 x 2 steel outrigger bars, 13.25 long; through the 1 in of each: at .625 and 5.625 from its back end a 13/32 hole, counterbored Ø.594 × .40 deep for the cap screw's head (below the top face); at 4.500 and 12.035 3/8-16 tapped through"
 ref = "frame-outrigger-bars"
 description = "Outrigger bars, 1 x 2 1018 flat, two 13.25 in (shop-made)"
 [[tools]]
@@ -1517,7 +1517,7 @@ inspection = "Ø{{cad.hanger_holes_dia_min_in:.3dot}}–{{cad.hanger_holes_dia_m
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }, { gauge = "mill-x-dro", band_mm = [0.0, 0.127] }]
 
 [[setups.operations]]
-instruction = "Unclamp, jack screws back; turn the frame end for end about its boss pattern's centre (R1 FRONT away, WEST toward −X), the jack and fifth block moved 1.18 along X under the crossbar. Jack screws snug, clamps as the Holding; sweep D (Op 560), clamp. D and the pocket ends as Op 570, then `G10 L20 P1 X.5906` (crossbar's centre +.5906 from the socket pattern's centre); Z0 a block's top; each front boss as Op 570's."
+instruction = "Unclamp, jack screws back; turn the frame end for end about its boss pattern's centre (R1 FRONT away, WEST toward −X), the jack and fifth block moved 1.18 along X under the crossbar. Jack screws snug, clamps as the Holding; sweep D (Op 560), clamp. the web and the pocket's far wall as Op 570, then `G10 L20 P1 X.5906` (crossbar's centre +.5906 from the socket pattern's centre); Z0 a block's top; each front boss as Op 570's."
 instruction_detailed = "Unclamp, the six jack screws backed off; turn the frame end for end on its blocks about its boss pattern's centre (R1 FRONT now away, WEST toward −X): bosses and rails land where they stood, the crossbar 1.18 to the other side, its jack and fifth block moved with it. Jack screws snug, the four step clamps as the Holding says; sweep D along Y again; clamp. 3D probe the web and the pocket's far end wall as Op 570, then `G10 L20 P1 X.5906` (crossbar's centre +.5906 from the socket pattern's centre). Block top: `G10 L20 P1 Z0`. Each front boss as Op 570's, its bottom's Z too."
 inspection = "As Op 570's: no rock; each front boss against DRO X ±7.7560 (EAST +), Y +4.4100, its bottom DRO Z 1.7400–1.7900; one out: file 17 is not run."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }, { gauge = "mill-z-dro", band_mm = [44.196, 45.466] }]
@@ -1827,7 +1827,7 @@ hole_depth_mm = 12.2
 peck = { step_mm = 1.524, retract = "full" }
 
 [[setups.operations]]
-instruction = "Console `M6 T99`: the front sockets and the front half's three rail webs as Op 780's, before the frame moves: the front rail's web at DRO X−5.0000 and X5.0000, WEST's and EAST's at DRO Y3.0000 (the front half toward the column). Probe out: this half's four pockets as Op 780's."
+instruction = "Console `M6 T99`: the front sockets and the front half's three rail webs as Op 780's, before the frame moves: the front rail's web at DRO X−5.0000 and X5.0000, WEST's and EAST's at DRO Y2.0000 (the front half toward the column). Probe out: this half's four pockets as Op 780's."
 inspection = "As Op 780's, each web against the front socket at its end."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, 0.762] }, { gauge = "mill-y-dro", band_mm = "{{cad.rails_web_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.rails_pocket_band_mm}}" }]
 
