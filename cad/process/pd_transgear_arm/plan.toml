@@ -573,7 +573,7 @@ instruction = "The #10-32 plug tap goes in the T-handle tap wrench with the cent
 [[setups.operations]]
 instruction = "Stop check before pd-transgear-arm-03-tap-pivot: measure the #10-32 tap in the T-handle wrench from the point to the wrench's centre hole (calipers, or the combination square's 12 in blade); swap the wrench to the #4-40 tap and measure it the same way; then put the #10-32 back in the wrench."
 inspection = "Each at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the sub-plate, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: tap that hole with the plate out of the vise, flat on the table beside it (3.9 in more room), held by hand against the turn, the guide jogged over the hole; then clamp the plate again as in Holding and set `G54` Z0, Y0 and X0 again as in Op 160."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

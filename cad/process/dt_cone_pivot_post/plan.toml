@@ -1107,7 +1107,7 @@ instruction_detailed = "Ball at the axis height about .75 left of the pads' axis
 [[setups.operations]]
 instruction = "Sleeve upright: at X+{{process.separation_aim_in:.3dot}} touch the probe on the sleeve's −Y side at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}; read the work Y each time. Lower the jack, move the crank one hole of the 15-hole circle toward the readings agreeing, always arriving at the hole the standard way (going back: past it by half a turn, then forward onto it), raise the jack, and touch again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero."
 inspection = "The two Y readings within {{process.upright_tol_in:.3dot}} of each other."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.1524 }]
 
 [[setups.operations]]
 fluid = "mill"
@@ -1193,7 +1193,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "3D probe down on the faced pad beside its centre; read the `G54` Z."
 inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}}."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.cone_boss_north_face_station_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "High: lower Z0 by the excess, run the file again, set Z0 back and probe again. Low: the post is scrap."
@@ -1230,7 +1230,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "3D probe down on the faced N end beside the bore; read the `G54` Z and write it as F on the traveler (Setup 16 sets X0 from it)."
 inspection = "N face Z+{{cad.crank_boss_faces_station_min_in:.3dot}}–{{cad.crank_boss_faces_station_max_in:.3dot}} (its distance from the post's axis)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.crank_boss_faces_station_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "High: lower Z0 by the excess, run the file again, set Z0 back and probe again. Low: the face is under its band and the post is scrap."
@@ -1267,7 +1267,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Probe the faced pad as in Setup 12."
 inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}}."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.cone_boss_north_face_station_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "High: lower Z0 by the excess, run the file again, set Z0 back and probe again. Low: the post is scrap."

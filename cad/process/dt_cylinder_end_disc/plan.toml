@@ -167,7 +167,7 @@ feed = "saw arm lowered by hand"
 [[setups.operations]]
 instruction = "Read the thickness with the calipers at four places: .112 or over everywhere (Op 70 needs at least .002 to face), else stop. Write the thinnest reading down: Op 70 faces from it."
 inspection = "Thickness at least .112 (calipers, four places)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", min_mm = 2.8448 }]
 
 [[setups]]
 machine_kind = "lathe"

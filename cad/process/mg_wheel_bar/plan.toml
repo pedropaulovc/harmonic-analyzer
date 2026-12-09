@@ -336,7 +336,7 @@ sizing = "other"
 instruction = "Saw {{process.quantity:d}} blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off the 3/8 x 1-1/4 in 1018 flat, the bar flat in the saw's vise."
 feed = "saw arm lowered by hand"
 inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long, the combination square's 12 in blade. Shorter: saw another; longer: saw it again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "Mark it with marking fluid, the blank lying with one 1-1/4 in face up and one end to your left: that end LEFT (every X counts from it), the face up F (the front face) and the 3/8 in edge nearest you A (it becomes the top face); the far edge is B."

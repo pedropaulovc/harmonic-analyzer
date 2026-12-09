@@ -707,7 +707,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "The 4-40 tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole. Measure the tap in the wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade)."
 inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in: the mill's 17 in opening less the vise, the parallels, this bracket, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench. Over: a shorter T-handle tap wrench, measure again, then Op 330."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

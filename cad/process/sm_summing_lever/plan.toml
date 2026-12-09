@@ -437,7 +437,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports
 [[setups.operations]]
 instruction = "Load as in Holding: blocks, blank A up, clamps snug, the four jacks up until each just bears and locked; clamps tight."
 inspection = "Every clamp's top, nut included, at most 1.50 above A (steel rule); the toes on the end blocks only. If a clamp stands higher: change its step block for a lower one before Op 70."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = 38.1 }]
 
 [[setups.operations]]
 instruction = "`G54` with the 3D probe: Z0 on A beside the middle. X0 first: probe toward −X on E about 1 in from P (jogged by eye), Z −.3000, `G10 L20 P1 X<x>` (E 3.0000 + (L − 6.2500)/2 + probe radius .0549), L the length from Op 10. Then Y0: probe toward −Y on P at X −3.0000 and +3.0000, Z −.3000, `G10 L20 P1 Y<y>` after the second touch (P 1.7500 + (w − 5.1250)/2 + probe radius .0549), w the width from Op 10."
@@ -772,7 +772,7 @@ milling_cuts = [{ name = "floor f", kind = "slot", phase = "finish", cutter_dia_
 [[setups.operations]]
 instruction = "The #6-32 and the #10-24 taps each go in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole. Measure each in the wrench from its point to the centre hole (the combination square's 12 in blade). A blue-tape flag round the #6-32 tap .44 from its point."
 inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in: the mill's 17 in opening less the blocks, the bar, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench. If over: a shorter T-handle tap wrench, measure again, then the next op."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

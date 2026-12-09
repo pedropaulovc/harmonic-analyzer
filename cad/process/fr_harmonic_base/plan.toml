@@ -1127,7 +1127,11 @@ gauge_checks = "other"
 [[setups.operations]]
 instruction = "On the plate's underside (no TOP), square and scriber: the long rib's rear face line {{process.long_rib_line_mm:in.3f}} in from the plate's rear long edge (either edge: mark it R; the rear, under MHA-FR-02's rear rail, is the drawing's Y0 edge, A1 and A3's side); the cross rib's W-side face line {{process.cross_rib_line_mm:in.3f}} in from one end (mark that end W); each wall's inner face line {{process.wall_line_mm:in.3f}} in from each long edge. Grind 1 in each side of each rib line bright (W4) and scribe it again. Paint marker, inside the walls' lines: a large R 2 in in from the rear edge, 2 in W of its middle; a large W 2 in in from the W end, 2 in toward the front of its middle, each clear of the lines and bands."
 inspection = "Each line within 1/64 of its distance at both ends (the square's rule)."
-gauge_checks = "other"
+gauge_checks = [
+  { gauge = "combination-square-starrett-c11h-12", offset_band_mm = [-0.396875, 0.396875], nominal_mm = "{{process.long_rib_line_mm}}" },
+  { gauge = "combination-square-starrett-c11h-12", offset_band_mm = [-0.396875, 0.396875], nominal_mm = "{{process.cross_rib_line_mm}}" },
+  { gauge = "combination-square-starrett-c11h-12", offset_band_mm = [-0.396875, 0.396875], nominal_mm = "{{process.wall_line_mm}}" },
+]
 
 [[setups]]
 machine_kind = "other"
@@ -1145,7 +1149,7 @@ beam = "other"
 [[setups.operations]]
 instruction = "Set the OmniPro 220 on its 240 V cord: main control knob to MIG; gun power cable in +, ground clamp in −; a .035 contact tip in the gun; C25 at 20–30 SCFH; left knob .035, right knob 3/16 (the screen's own WFS and volts). Check the weld table's top under the plate with the combination square's blade on edge: no light under it at the plate's corners. A trial bead on an offcut of the 3/8 rib bar flat on an offcut of the 3/4 wall bar: it wets both, no undercut."
 inspection = "Wire ER70S-6 .035 (its spool) and gas C25 (its cylinder). Wire not ER70S-6 or an equal 70 ksi solid wire: stop, load ER70S-6. Only its Ø or the gas differs: left knob, contact tip and the screen's gas to what is loaded, then the trial bead again. The trial bead's legs each 3/16 or more (steel rule)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", min_mm = 4.7625 }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1418,7 +1422,7 @@ gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.c2_x_low_mm}}", "{
 [[setups.operations]]
 instruction = "Tapping C1, C3 and C5 here, B1, C2 and C4 in clamping B (R1 and R2 stay drilled: the picks). Each tap in the T-handle tap wrench with the centre hole in its top; measure the tap in the wrench from its point to that hole."
 inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in (steel rule). Over: slide the tap farther into the wrench's chuck and measure again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
