@@ -989,7 +989,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 SEAT (right), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; SEAT toward −X, `G10 L20 P1 X.0571`."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; SEAT toward −X, `G10 L20 P1 X.0571` (SEAT 0 + probe radius .0571)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1047,7 +1047,7 @@ instruction = "Clamp the block as Holding says."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face; X0 on SEAT (left) less the shift D: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; SEAT toward +X, `G10 L20 P1 X<−.0571 − D>`. For D +.0030: X-.0601. The program's X 1.5000 is then H from SEAT."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; SEAT toward +X, `G10 L20 P1 X<−.0571 − D>` (SEAT 0 − probe radius .0571 − shift D); for D +.0030, X-.0601. The program's X 1.5000 is then H from SEAT."
 
 [[setups.operations]]
 instruction = "`G54` Z0: .4400 below N, the 3D probe touched on N at the block's middle."
@@ -1148,7 +1148,7 @@ instruction = "Clamp the block as Holding says."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face; X0 on SEAT (right) plus the shift D of Setup 8: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; SEAT toward −X, `G10 L20 P1 X<.0571 + D>`. For D +.0030: X.0601. The program's X −1.5000 is then H from SEAT."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; SEAT toward −X, `G10 L20 P1 X<.0571 + D>` (SEAT 0 + probe radius .0571 + shift D); for D +.0030, X.0601. The program's X −1.5000 is then H from SEAT."
 
 [[setups.operations]]
 instruction = "`G54` Z0: .4400 below S, the 3D probe touched on S at the block's middle."
@@ -1213,7 +1213,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 TOP (right), Y0 the fixed jaw's face: 3D probe; then Z fully up."
-instruction_detailed = "3D probe, in its collet: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; TOP toward −X, `G10 L20 P1 X.0571` (plus: the ball's centre is right of TOP). Then MDI `G53 G0 Z0`: Z goes to the machine top."
+instruction_detailed = "3D probe, in its collet: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; TOP toward −X, `G10 L20 P1 X.0571` (TOP 0 + probe radius .0571): the ball's centre is right of TOP. Then MDI `G53 G0 Z0`: Z goes to the machine top."
 
 [[setups.operations]]
 instruction = "Spindle stopped (`M5`). Take out the collet. Wipe the arbor's shank and the spindle's taper clean; the arbor with its saw into the spindle, cap down, drawbar tight. Calipers' depth rod: the arbor's body from the saw's upper face up to the first thing wider than it (the arbor's flange or the spindle nose)."
@@ -1248,7 +1248,7 @@ instruction = "Both runouts accepted: wipe off any old marker lines, then with a
 instruction = "Confirm Z is at the machine top (no move since the `G53 G0 Z0`), then MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (X and Y only): the saw's rim .118 in over TOP, the arbor's cap past the end."
 
 [[setups.operations]]
-instruction = "`G54` Z0: spindle stopped, turn the saw by hand until the tooth marked LOW is the one over W. Jog Z only, down in CNCjs (.001 in steps near the leaf), until a .002 leaf just drags under that tooth on W (the file loads no tool: the saw itself is zeroed); `G10 L20 P1 Z<the E-to-W reading taken before clamping + .0020>`. dt-cone-tip-block-11-slit loads no tool."
+instruction = "`G54` Z0: spindle stopped, turn the saw by hand until the tooth marked LOW is the one over W. Jog Z only, down in CNCjs (.001 in steps near the leaf), until a .002 leaf just drags under that tooth on W (the file loads no tool: the saw itself is zeroed); `G10 L20 P1 Z<the E-to-W reading taken before clamping + .0020>`. No setter reference: the saw never goes over the setter."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1262,7 +1262,7 @@ feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
   { name = "slit first", kind = "side", phase = "rough", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, rpm = 100, feed_mm_min = "{{process.saw_feed_per_min_mm}}", axial_doc_mm = "{{process.saw_thickness_mm}}", radial_woc_mm = "{{process.slit_first_pass_mm}}", stations_mm = 0 },
 ]
-inspection = "At the `M0`: both marker lines unbroken: Cycle Start.\nStop: A line broken (the saw slipped): Reset; torque the saw again, mount it, check both runouts, redraw the lines, touch Z0 again; run the file from its start."
+inspection = "At the `M0`: both marker lines unbroken: Cycle Start.\nStop: A line broken (the saw slipped): Reset; MDI `G53 G0 Z0`; torque the saw again, mount it, check both runouts, redraw the lines, touch Z0 again; run the file from its start."
 gauge_checks = "other"
 
 [[setups.operations]]
