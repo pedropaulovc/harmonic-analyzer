@@ -28,7 +28,7 @@ _FEATURE_KINDS = {
     "bore": "hole",
     "hold_down": "hole",
     "apex_tap": "threaded_hole",
-    "inside_corner": "fillet",
+    "inside_corner": "chamfer",
 }
 _AXES = {"x": 0, "y": 1, "z": 2}
 
@@ -63,7 +63,7 @@ def test_the_bracket_is_a_feature_export_part_with_one_owner_per_face() -> None:
     hole_r = spec.HOLE_DIA / 2
     tap_dia = blind_cut_dia_mm(spec.SET_SCREW_HOLE_SPEC)
     tap_r = tap_dia / 2
-    corner_r = drawing_spec.CORNER_R_MAX
+    corner_c = drawing_spec.CORNER_CHAMFER_MAX
     expected = {
         "seat": _plane((0.0, -1.0, 0.0), 0.0),
         "foot_top": _plane((0.0, 1.0, 0.0), spec.FOOT_H),
@@ -90,10 +90,9 @@ def test_the_bracket_is_a_feature_export_part_with_one_owner_per_face() -> None:
             (0.0, 1.0, 0.0),
             (-tap_r, spec.BORE_H, -tap_r, tap_r, spec.EAR_TOP_Y, tap_r),
         ),
-        "inside_corner": _cylinder(
-            2 * corner_r,
-            (1.0, 0.0, 0.0),
-            (-w, spec.FOOT_H, t, w, spec.FOOT_H + corner_r, t + corner_r),
+        # The 45-degree corner chamfer's face, leaning between +Y and +Z.
+        "inside_corner": _plane(
+            (0.0, 0.5**0.5, 0.5**0.5), (spec.FOOT_H + t + corner_c) * 0.5**0.5
         ),
     }
     assert set(expected) == set(_FEATURE_KINDS)
@@ -148,8 +147,11 @@ def test_bracket_feature_bands_are_the_printed_ones() -> None:
     assert tap["mates"] == drawing.SET_SCREW_MATE
     assert tap["station"] == pytest.approx([_in(0.15), _in(0.17)])
     corner = features["inside_corner"]
-    assert corner["radius"] == pytest.approx([0.0, _in(0.02)])
-    assert corner["callout"] == drawing.DIMENSION_CALLOUTS["CornerRadius"]
+    # Owner ruling 2026-12-09 (#4073): .020 X 45° MAX, the Haas 03-0060's
+    # own corner chamfer.
+    assert corner["leg"] == pytest.approx([0.0, _in(0.020)])
+    assert corner["angle_deg"] == 45.0
+    assert corner["callout"] == drawing.DIMENSION_CALLOUTS["CornerChamfer"]
 
 
 def _coordinate(feature: dict, axis: int) -> float:

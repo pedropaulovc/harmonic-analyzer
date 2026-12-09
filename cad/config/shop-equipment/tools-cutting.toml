@@ -321,7 +321,7 @@ pieces = 1
 flutes = 3
 oal_in = 3.0
 cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 13: \"Uncoated Carbide Square 3-Flute End Mill, 1/2\" Mill Diameter, 3\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "Owner (Pedro) 2026-11-27, Haas Tooling Order No. 1000560581 (11/27/2026 at 11:39 PM): ordered variable-pitch replacements 4x 03-0060, 2x 03-0074, and 2x 03-3674 in place of reordering 88815A45"]
-note = "Chipped on hand (owner, 2026-11-26, reported through his retune session; PR #3634 paused); status kept at not_received because the chipped piece is unusable. Its variable-pitch Haas replacements (Order No. 1000560581: tools.endmill-ferrous-1-2-var-4fl and tools.endmill-ferrous-1-2-var-5fl-long) are on hand since 2026-12-02 and await PM-30MV measurement to take over the process plans and measured-cuts.toml. Historical measurements taken with the original piece before the chip: PM-30MV, dechatter 0.4.0 reports v5 and v6, 2026-11-22, R8 collet, 27.94 mm (1.100 in) stick-out as the owner measured it (the reports' setup field reads 30.0), side-milling 1018 (cad/process/dechatter/2026-11-22-pm30mv-em-half-carbide-1018-v5.html, -v6.html; cad/process/shop/ settings.em-half-carbide-1018-v5-face and -v6-deep; limits in measured-cuts.toml). Wider faces: session 1018-3.4mm-3fl-issue3439-v1, dechatter 0.5.0, 2026-11-23, setup stick-out 28.448 mm (cad/process/dechatter/2026-11-23-pm30mv-em-half-carbide-1018-issue3439-v1.html; settings.em-half-carbide-1018-3439-face)."
+note = "Chipped on hand (owner, 2026-11-26, reported through his retune session; PR #3634 paused); status kept at not_received because the chipped piece is unusable. Its variable-pitch Haas replacements (Order No. 1000560581: tools.endmill-ferrous-1-2-var-4fl and tools.endmill-ferrous-1-2-var-5fl-long) are on hand since 2026-12-02 and, in the Weldon holder holders.end-mill-holder-r8-1-2, took over the steel and cast-iron process plans at Haas chart settings (owner, 2026-12-09, #4073); the C360 brass plans keep this key until their dechatter session (#4079), and the dechatter sessions #4074-#4078 replace the chart settings and measured-cuts.toml. Historical measurements taken with the original piece before the chip: PM-30MV, dechatter 0.4.0 reports v5 and v6, 2026-11-22, R8 collet, 27.94 mm (1.100 in) stick-out as the owner measured it (the reports' setup field reads 30.0), side-milling 1018 (cad/process/dechatter/2026-11-22-pm30mv-em-half-carbide-1018-v5.html, -v6.html; cad/process/shop/ settings.em-half-carbide-1018-v5-face and -v6-deep; limits in measured-cuts.toml). Wider faces: session 1018-3.4mm-3fl-issue3439-v1, dechatter 0.5.0, 2026-11-23, setup stick-out 28.448 mm (cad/process/dechatter/2026-11-23-pm30mv-em-half-carbide-1018-issue3439-v1.html; settings.em-half-carbide-1018-3439-face)."
 
 [tools.roughing-endmill-carbide-4fl-3-8]
 name = "Roughing carbide square end mill, TiN coated, 4-flute, 3/8 in, 1/2 in length of cut"
@@ -837,7 +837,7 @@ oal_in = 3.0
 corner_chamfer_in = 0.02
 coating = "AlCrN"
 cite = ["Owner (Pedro) 2026-11-27, Haas Tooling Order No. 1000560581 (11/27/2026 at 11:39 PM, free 1-day shipping): 4x 03-0060, $119.88"]
-note = "Ordered 2026-11-27, on hand since 2026-12-02: primary 1/2 in steel, 4140 pre-hard (MHA-SM-02), and cast-iron facing, roughing, through-bore (MHA-SH-01, MHA-SH-02 #3627), and exterior-wall workhorse (#3427: MHA-PD-27, MHA-DT-18; MHA-CH-13, MHA-PD-11) replacing equal-pitch uncoated McMaster 88815A45. NOT for R.02 MAX / R.020 MAX inside step floors: its .020 x 45 deg corner chamfer intrudes like R.034 (clears title-block R.040 MAX such as MHA-MG-01 #3742, violates R.02 MAX on MHA-FR-02, MHA-CH-07, and MHA-CH-08 — finish those three steps with tools.endmill-ferrous-3-8-var-r015)."
+note = "Ordered 2026-11-27, on hand since 2026-12-02: primary 1/2 in steel, 4140 pre-hard (MHA-SM-02), and cast-iron facing, roughing, through-bore (MHA-SH-01, MHA-SH-02 #3627), and exterior-wall workhorse (#3427: MHA-PD-27, MHA-DT-18; MHA-CH-13, MHA-PD-11) replacing equal-pitch uncoated McMaster 88815A45; held in the Weldon holder holders.end-mill-holder-r8-1-2 at its fixed 1.43 in projection (#4073). NOT for R.02 MAX / R.020 MAX inside step floors: its .020 x 45 deg corner chamfer intrudes like R.034 (clears title-block R.040 MAX such as MHA-MG-01 #3742 and the R.04 MAX that MHA-CH-07, MHA-CH-08 and MHA-PD-18's counterbore floor were relaxed to (owner, 2026-12-09, #4073); violates R.02 MAX on MHA-FR-02 — finish that step with tools.endmill-ferrous-3-8-var-r015)."
 
 [tools.endmill-ferrous-1-2-var-5fl-long]
 name = "Haas Tooling 03-0074 HTM2 5-flute variable-pitch square carbide end mill, AlTiN, 1/2 in, 2 in LOC, 4 in OAL"
@@ -849,9 +849,7 @@ purchase = "Ordered 2026-11-27, Haas Tooling Order No. 1000560581 (11:39 PM PST,
 status = "on_hand"
 pieces = 2
 flutes = 5
-dia_in = 0.5
 shank_dia_in = 0.5
-loc_in = 2.0
 oal_in = 4.0
 coating = "AlTiN"
 cite = ["Owner (Pedro) 2026-11-27, Haas Tooling Order No. 1000560581 (11/27/2026 at 11:39 PM, free 1-day shipping): 2x 03-0074, $99.94"]

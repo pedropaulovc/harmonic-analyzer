@@ -794,7 +794,7 @@ def context(
         "tool": "em-half",
         "dia": em,
         "shape": "endmill",
-        "flutes": 3,
+        "flutes": shop["settings"][_op_with_cut(plan, "back face")[0]["settings"]]["flutes"],
         "rpm": face_rpm,
         "feed": face_feed,
         "plunge": face_feed,

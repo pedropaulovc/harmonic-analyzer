@@ -170,7 +170,10 @@ face_overhang_mm = 1.27
 through_mm = 1.0
 face_stepover_mm = 5.08
 face_level_max_mm = 3.175
-rebate_level_max_mm = 2.54
+# Rebate levels .085, not .100: at .100 the Haas 03-0060's full-width rows
+# (chart slotting setting, four flutes on a 37° helix) lift the pinned rail
+# 0.029 mm (prechips milling_deflection), over the 0.025 finish limit.
+rebate_level_max_mm = 2.159
 bore_level_max_mm = 2.54
 bore_finish_level_mm = 6.35
 plunge_feed_fraction = 0.5
@@ -265,10 +268,15 @@ outer_parallel_height_mm = 15.875
 east_faced_width_mm = 46.0375
 block_height_mm = 25.4
 r8_collet_gauge_mm = 6.3
+weldon_holder_gauge_mm = 31.75  # HA: holders.end-mill-holder-r8-1-2.gauge_len_in (1.25 in)
+weldon_holder_nose_od_mm = 34.90  # HA: holders.end-mill-holder-r8-1-2.nose_od_in (1.374 in)
 # The ER16 chuck's 1.49 in out of the spindle nose (holders.er16-collet-chuck-r8).
 er16_projection_mm = 37.846
 drill_chuck_gauge_mm = 95.0
-em_half_projection_mm = 38.1
+# The 1/2 in end mill, Haas 03-0060, in the Shars Weldon R8 holder: its set
+# screw on the shank flat fixes 1.43 in (36.32 mm) from the holder face to
+# the tip (owner, Pedro, 2026-12-09, caliper reading).
+em_half_projection_mm = 36.32
 em_projection_mm = 57.15
 ball_projection_mm = 31.75
 quarter_projection_mm = 31.75
@@ -326,8 +334,8 @@ frame_pocket_half_mm = 68.834
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, 3 flute"
-ref = "endmill-carbide-3fl-1-2"
+name = "1/2 in carbide end mill, Haas 03-0060"
+ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "ball"
 name = "1/4 in carbide ball end mill"
@@ -712,7 +720,7 @@ machine_ref = "pm-30mv"
 holding = "Vise square to X. On four 1/2 parallels: the 6 in pair at the jaws, under CB's and R2's outer edges, and the 4 in pair (the 1/2–1 in set) under the joints CB–R1 and R1–R2, so each bar stands on a parallel at both edges. From the fixed jaw: CB (2-1/2 across the jaws), then R1, R2 (1-1/2 across each), all 2 in high, centred along the jaws. At each end a 1-2-3 block lying flat across both rails' places (3 in along Y), and on it a jack screw under each rail 1 in in from its end, run up snug: the rails' undersides stand 3.39 above the table (the vise bed 2.89 and the parallels), past a jack screw's 3-3/8 alone; on the block's 1 in it reaches 3-1/4 to 4-3/8."
 datum = "fr-top-frame-01. `G54`: X0 midway between R1's ends, Y0 the fixed jaw's face, +Y away from you; Z0 the parallels' top."
 diagram = { file = "diagrams/p01.svg", alt = "File 01, to scale: from above, the crossbar against the fixed jaw and the two rails beside it, centred along the jaws; at each end a 1-2-3 block (dashed) with a jack screw on it under each rail; the 1/2 in end mill's zigzag rows across all three. Beside it, the end view on the parallels: the top cut to 1.5625 above the parallels." }
-envelope = { x_span_mm = ["{{process.rail_blank_length_mm}}", 12.7, 5.08], y_span_mm = [139.7, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.preweld_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
+envelope = { x_span_mm = ["{{process.rail_blank_length_mm}}", 12.7, 5.08], y_span_mm = [139.7, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.preweld_height_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 139.7, along_jaws_mm = "{{process.rail_blank_length_mm}}", part_height_mm = "{{process.bar_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [107.99, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 # The rails between the jack screws 1 in in from their ends; the crossbar
 # (8.25) inside the jaws' 6.25 and the jacks' span.
@@ -730,10 +738,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-01-bars-top (`M6 T1`, the 1/2 in end mill {{process.em_half_projection_mm:in.2f}} out of its collet; set 2650): zigzag rows across all three tops in levels down to {{process.preweld_height_mm:in.4dot}} above the parallels."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-01-bars-top (`M6 T1`, the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.em_half_projection_mm:in.2f}} in out); set 2800): zigzag rows across all three tops in levels down to {{process.preweld_height_mm:in.4dot}} above the parallels."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
-  { name = "bars top", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-187.325, 187.325] },
+  { name = "bars top", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-187.325, 187.325] },
 ]
 inspection = "Each piece {{process.preweld_height_mm:in.4dot}} ±.005 high (calipers at both ends and the middle; the fit-up's flush tops need no closer). If one is high: run the file again with that piece alone in the vise, Z on its top (`G10 L20 P1 Z<its measured height>`). If one is low: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [39.5605, 39.8145] }]
@@ -749,7 +757,7 @@ machine_ref = "pm-30mv"
 holding = "First caliper R1's width across its sides (its 1-1/2) and write it down: Op 110's Z. On 1/2 parallels, R1 and R2 on their sides, undersides together in the middle, R2's top against the fixed jaw, R1's toward the moving jaw (so each rail's slot comes out on its inner face toward EAST's end); ends level, centred along the jaws, a 1-2-3 block and two jack screws at each end as Setup 3. File 02 cuts the outer sides (up), both rails' marked ends to your left (−X); file 03 after turning both rails over end for end, their marked ends then to your right (+X): file 03 cuts the land slot .59 right of X0, so on both rails the slot lies .59 toward the marked end, the end that goes to EAST at the fit-up."
 datum = "fr-top-frame-02 and -03. `G54` X0 midway between R1's ends; Y0 the fixed jaw (unchanged); Z0 the parallels' top."
 diagram = { file = "diagrams/p02.svg", alt = "Files 02 and 03, to scale: the end view, two rails on their sides on the parallels, undersides meeting at Y-1.5625; the 1/2 in end mill cutting the rebate on each rail's upper side, the 1/4 in ball the root; and the land slot at the crossbar's place." }
-envelope = { x_span_mm = ["{{process.rail_blank_length_mm}}", 12.7, 5.08], y_span_mm = [79.375, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 38.1], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
+envelope = { x_span_mm = ["{{process.rail_blank_length_mm}}", 12.7, 5.08], y_span_mm = [79.375, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 38.1], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 79.375, along_jaws_mm = "{{process.rail_blank_length_mm}}", part_height_mm = 38.1, parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [107.99, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [-187.325, 187.325], supports_mm = [-161.925, 161.925], section_mm = { y = 39.6875, z = 26.67 } }
 
@@ -765,10 +773,12 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-02-rails-outer (`M6 T1`; set 2650): each rail's outer rebate to the flange, levels of .100; then `M6 T2`, the 1/4 in ball, the R.12 root along the flange."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-02-rails-outer (`M6 T1`; set 2800): each rail's outer rebate to the flange, levels of .085; then `M6 T2`, the 1/4 in ball, the R.12 root along the flange."
+# Full-width (12.7 mm) rows: the Haas chart's slotting rule (IPT −20 %),
+# chart setting, NOT measured; #4076 replaces it.
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot"
 milling_cuts = [
-  { name = "rails outer", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 12.7, traverse_mm = [-187.325, 187.325] },
+  { name = "rails outer", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.159, radial_woc_mm = 12.7, traverse_mm = [-187.325, 187.325] },
 ]
 
 [[setups.operations]]
@@ -794,10 +804,11 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-03-rails-inner (`M6 T1`; set 2650): each rail's inner rebate and the crossbar's land slot, {{process.slot_depth_mm:in.3dot}} deep; then `M6 T2`, the root."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-03-rails-inner (`M6 T1`; set 2800): each rail's inner rebate and the crossbar's land slot, {{process.slot_depth_mm:in.3dot}} deep; then `M6 T2`, the root."
+# Full-width rows: the chart's slotting rule, NOT measured (#4076).
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot"
 milling_cuts = [
-  { name = "rails inner", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 12.7, traverse_mm = [-187.325, 187.325] },
+  { name = "rails inner", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.159, radial_woc_mm = 12.7, traverse_mm = [-187.325, 187.325] },
 ]
 
 [[setups.operations]]
@@ -856,7 +867,7 @@ machine_ref = "pm-30mv"
 holding = "First caliper EAST's height, TOP to the face opposite, and write it down: Op 190's Z. On 1/2 parallels: EAST (2 in square) against the fixed jaw, its marked inner face on the jaw; then WEST, 2 in up. Ends level, centred along the jaws."
 datum = "fr-top-frame-05. `G54` X0 midway between EAST's ends; Y0 the fixed jaw; Z0 the parallels' top."
 diagram = { file = "diagrams/p05.svg", alt = "File 05, to scale: from above, EAST against the fixed jaw and WEST beside it; the 1/2 in end mill's rows over both." }
-envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = [88.9, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
+envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = [88.9, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 88.9, along_jaws_mm = "{{process.side_blank_length_mm}}", part_height_mm = "{{process.bar_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [20.36, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 38.1, z = 39.6875 } }
 
@@ -870,10 +881,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-05-side-rails-top (`M6 T1`; set 2650): zigzag rows over EAST down to {{process.east_preweld_height_mm:in.4dot}} (its hub stock kept for file 08) and over WEST down to {{process.preweld_height_mm:in.4dot}} above the parallels."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-05-side-rails-top (`M6 T1`; set 2800): zigzag rows over EAST down to {{process.east_preweld_height_mm:in.4dot}} (its hub stock kept for file 08) and over WEST down to {{process.preweld_height_mm:in.4dot}} above the parallels."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
-  { name = "side rails top", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-99.695, 99.695] },
+  { name = "side rails top", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-99.695, 99.695] },
 ]
 inspection = "EAST {{process.east_preweld_height_mm:in.4dot}} and WEST {{process.preweld_height_mm:in.4dot}} high, each ±.005 (calipers at both ends and the middle). If one is high: run the file again, Z on its top (`G10 L20 P1 Z<its measured height>`). If one is low: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [45.7708, 46.0248] }, { gauge = "calipers", band_mm = [39.5605, 39.8145] }]
@@ -889,7 +900,7 @@ machine_ref = "pm-30mv"
 holding = "First caliper WEST's width across its sides (its 1-1/2) and write it down: Op 210's Z. On 1/2 parallels, both on their outer sides, inner sides up: WEST's top against the fixed jaw, then EAST, its top (the face file 05 milled) toward the moving jaw and its marked end to your right (+X): file 06 leaves the hub's rib standing .12 right of EAST's middle, toward the marked end. Centred along the jaws, WEST's ends about level with EAST's (the file runs .35 past each end)."
 datum = "fr-top-frame-06. `G54` X0 midway between EAST's ends (file 07 copes from the same ends); Y0 the fixed jaw; Z0 the parallels' top."
 diagram = { file = "diagrams/p06.svg", alt = "File 06, to scale: the end view, WEST and EAST on their outer sides, tops facing each other's way as held; the 1/2 in end mill cutting the inner rebates to the flanges, the ball the roots." }
-envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = [85.585, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_blank_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
+envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = [85.585, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_blank_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 85.585, along_jaws_mm = "{{process.side_blank_length_mm}}", part_height_mm = "{{process.east_blank_width_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [20.36, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 39.6875, z = 26.67 } }
 
@@ -903,10 +914,11 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-06-side-rails-inner (`M6 T1`; set 2650): the inner rebates of WEST and EAST to their flanges; then `M6 T2`, the roots."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-06-side-rails-inner (`M6 T1`; set 2800): the inner rebates of WEST and EAST to their flanges; then `M6 T2`, the roots."
+# Full-width rows: the chart's slotting rule, NOT measured (#4076).
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot"
 milling_cuts = [
-  { name = "side rails inner", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 12.7, traverse_mm = [-99.695, 99.695] },
+  { name = "side rails inner", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.159, radial_woc_mm = 12.7, traverse_mm = [-99.695, 99.695] },
 ]
 
 [[setups.operations]]
@@ -968,7 +980,7 @@ machine_ref = "pm-30mv"
 holding = "EAST alone, underside up, on 1/2 parallels; its inner side (rebated, the rib standing) against the fixed jaw, the rib (.12 off the middle) toward your left (−X); centred along the jaws."
 datum = "fr-top-frame-08. `G54` X0 midway between the copes' centres (EAST's middle); Y0 the fixed jaw; Z0 the parallels' top (EAST's top, down)."
 diagram = { file = "diagrams/p08.svg", alt = "File 08, to scale: from above, EAST underside up; the hub's barrel, plate and ramps left standing in the middle, the 1/2 in end mill's levels round them down to the flange's underside." }
-envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = ["{{process.east_faced_width_mm}}", 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_preweld_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
+envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = ["{{process.east_faced_width_mm}}", 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_preweld_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.east_faced_width_mm}}", along_jaws_mm = "{{process.side_blank_length_mm}}", part_height_mm = "{{process.east_preweld_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [20.36, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_mm = [-79.335, 79.335], section_mm = { y = 46.0375, z = 26.67 } }
 
@@ -982,10 +994,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-08-east-hub (`M6 T1`; set 2650): round the hub's barrel, plate and ramps, levels of .100, down to the flange's underside; the hub stands .2445 proud of that unfaced underside ({{process.east_preweld_height_mm:in.4dot}} less {{process.preweld_height_mm:in.4dot}}): {{cad.hub_drop_nominal_in:.3dot}} past A once the underside is faced to A after welding (the hub's own face is not cut again)."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-08-east-hub (`M6 T1`; set 2800): round the hub's barrel, plate and ramps, levels of .100, down to the flange's underside; the hub stands .2445 proud of that unfaced underside ({{process.east_preweld_height_mm:in.4dot}} less {{process.preweld_height_mm:in.4dot}}): {{cad.hub_drop_nominal_in:.3dot}} past A once the underside is faced to A after welding (the hub's own face is not cut again)."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
-  { name = "east hub", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 6.35, traverse_mm = [-99.695, 99.695] },
+  { name = "east hub", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 6.35, traverse_mm = [-99.695, 99.695] },
 ]
 inspection = "The hub's barrel Ø{{cad.hub_dia_min_in:.3dot}}–{{cad.hub_dia_max_in:.3dot}}; the full-height pad {{cad.hub_rib_width_min_in:.2dot}}–{{cad.hub_rib_width_max_in:.2dot}} along EAST; each gusset plate {{cad.hub_gusset_t_min_in:.2dot}}–{{cad.hub_gusset_t_max_in:.2dot}} thick, the two {{cad.hub_gusset_span_min_in:.2dot}}–{{cad.hub_gusset_span_max_in:.2dot}} end to end (calipers). Out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hub_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.hub_rib_width_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.hub_gusset_t_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.hub_gusset_span_band_mm}}" }]
@@ -1019,10 +1031,11 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-09-side-rails-outer (`M6 T1`; set 2650): the outer rebates of WEST and EAST to their flanges, EAST's set boss left standing; then the roots, the spot face and the #7."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-09-side-rails-outer (`M6 T1`; set 2800): the outer rebates of WEST and EAST to their flanges, EAST's set boss left standing; then the roots, the spot face and the #7."
+# Full-width rows: the chart's slotting rule, NOT measured (#4076).
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot"
 milling_cuts = [
-  { name = "side rails outer", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 12.7, traverse_mm = [-99.695, 99.695] },
+  { name = "side rails outer", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.159, radial_woc_mm = 12.7, traverse_mm = [-99.695, 99.695] },
 ]
 
 [[setups.operations]]
@@ -1108,7 +1121,7 @@ machine_ref = "pm-30mv"
 holding = "First caliper CB's width across its sides (its 2-1/2) and write it down: Op 360's Z. CB on its side on the 6 in 1/2 parallels (the thin set, ±3.00), its top against the fixed jaw, centred along the jaws. File 11 cuts each side only between the pocket's ends (±2.71; file 12 takes the side waste beyond them, round the gussets), so after the turn CB seats on its uncut side at its full 2-1/2, on the parallels' last .29 at each end: Z0 holds. Run once, then turn CB over end for end about Y and run again."
 datum = "fr-top-frame-11. `G54` X0 midway between CB's ends; Y0 the fixed jaw; Z0 the parallels' top."
 diagram = { file = "diagrams/p11.svg", alt = "File 11, to scale: from above, CB on its side; the 1/2 in end mill's rows along Y between the pocket's ends, cutting the side down to the web, the ball the root along the flange; the parallels reaching past the pocket's ends." }
-envelope = { x_span_mm = ["{{process.crossbar_blank_length_mm}}", 12.7, 5.08], y_span_mm = ["{{process.preweld_height_mm}}", 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.crossbar_blank_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 38.227], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
+envelope = { x_span_mm = ["{{process.crossbar_blank_length_mm}}", 12.7, 5.08], y_span_mm = ["{{process.preweld_height_mm}}", 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.crossbar_blank_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 38.227], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 39.6875, along_jaws_mm = "{{process.crossbar_blank_length_mm}}", part_height_mm = "{{process.crossbar_blank_width_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [25.44, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [-104.775, 104.775], supports_mm = [-79.335, 79.335], section_mm = { y = 39.6875, z = 38.227 } }
 
@@ -1122,10 +1135,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-11-crossbar-side (`M6 T1`; set 2650): the side between the pocket's ends down to the web, levels of .100, rows along Y; then `M6 T2`, the root along the flange."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-11-crossbar-side (`M6 T1`; set 2800): the side between the pocket's ends down to the web, levels of .085, rows along Y; then `M6 T2`, the root along the flange."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
-  { name = "crossbar side", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 5.08, traverse_mm = [-80.0, 80.0] },
+  { name = "crossbar side", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.159, radial_woc_mm = 5.08, traverse_mm = [-80.0, 80.0] },
 ]
 
 [[setups.operations]]
@@ -1451,7 +1464,7 @@ machine_ref = "pm-30mv"
 holding = "The two outrigger bars along Y at X ±6.00 from the frame's boss pattern centre, on their 2 in faces, their back ends {{process.outrigger_bar_back_mm:in.2f}} in front of the table's back edge (the column's bellows bracket stands just above the table: nothing on it may reach further back), each overhanging 6.00 toward you: each held by two 3/8-16 × 1-1/2 socket head cap screws in their counterbores, heads below the bar's top, into kit T-nuts, one in the rear T-slot, one in the front (a stud and nut there would stand under the cut rail's clamp heel). On each bar two 1-2-3 blocks lying on a 1 × 3 face (2 in up, the 3 in along Y), each flush with its rail's outer edge: the back one's back face with R2's, the front one's front face with R1's; the frame stands 3 in up on them. The frame underside up, the crossbar along Y, its middle {{process.frame_table_offset_mm:in.2f}} toward you from the table's middle: WEST toward +X (your right), EAST toward −X, R1 FRONT toward you (−Y), R2 REAR away, toward the column. Under the crossbar: the machinist's jack (HHIP 3900-0070, 3–4 in) 2.6 in into the half being cut (.95 inboard of its E hole's station, so the hole, its ream and knockout are drilled within 1 in of it), run up snug; the fifth 1-2-3 block on end in the other half, its front face 1/16 inside the table's front edge, its 2 in across the crossbar. Six jack screws (HHIP 3900-0266 set, 2-1/4–3-3/8 in) under the half being cut, each run up snug before clamping: one under each boss's top rim, outside its recess; one under each side rail 1.6 in from the middle; one under the cut rail 3.3 in either side of the middle. Four step clamps (LMS 1268 kit, 3/8-16 studs, step blocks under their heels) on the half being cut, each toe on a flange's ledge beside its rail's web, toe and strap under A, where the file never reaches. Two on the cut rail's inner ledge over its blocks, each strap in across the frame's window to its stud, screwed into the bar's tapped hole {{process.frame_stud_from_middle_mm:in.3f}} from the frame's middle, clear of the blocks: stud and nut stand .88 over A, and the rows hop them. One on each side rail's outer ledge, its stud in the middle T-slot {{process.frame_clamp_stud_out_mm:in.2f}} or more outside the frame's edge (the rows run up to .88 past it). Each stud the shortest that takes its nut full, no more than {{process.clamp_top_mm:in.2f}} above its ledge. Rear half first. The front half is not slid under the spindle: the spindle does not reach that far back. The frame is turned end for end about its boss pattern's centre (R1 FRONT then away, WEST toward −X): bosses, rails and side rails land where they stood, so the bars, blocks, jack screws and clamps stay; the crossbar lands 1.18 to the other side, its jack and fifth block moved 1.18 along X with it. The half being cut always lies toward the column."
 datum = "fr-top-frame-16: `G54` X0 .5906 toward +X from the crossbar's middle (the socket pattern's centre), Y0 midway between its pocket ends, Z0 the blocks' top. Fr-top-frame-17, the frame turned: the same, X0 .5906 toward −X from the crossbar's middle. Files 18 to 23: picked up on the E hole of the half they cut, that half always toward the column (the E hole at X ±.5906, Y +3.5491 rear or +3.5560 front)."
 diagram = { file = "diagrams/under.svg", alt = "Files 16 and 17, to scale: from above, the frame underside up on the outrigger bars' blocks, jack, fifth block and clamps, the rear half toward the column: the 1/2 in end mill's rows over the rails' undersides between the boss bottoms, hopping the cut rail's two clamp studs; the rear E hole in the crossbar at Y3.5491; for file 17 the frame turned end for end, the front E hole at Y3.5560." }
-envelope = { x_span_mm = ["{{process.frame_x_mm}}", 12.7], y_span_mm = [140.0, 12.7], work_top_mm = ["{{process.frame_block_height_mm}}", "{{process.frame_rough_top_mm}}", "{{process.clamp_top_mm}}"], deepest_cut_mm = ["{{process.frame_block_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
+envelope = { x_span_mm = ["{{process.frame_x_mm}}", 12.7], y_span_mm = [140.0, 12.7], work_top_mm = ["{{process.frame_block_height_mm}}", "{{process.frame_rough_top_mm}}", "{{process.clamp_top_mm}}"], deepest_cut_mm = ["{{process.frame_block_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-222.5, 222.5], supports_mm = [-150.0, 150.0], section_mm = { y = 38.1, z = 36.4998 } }
 
@@ -1482,10 +1495,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-16-rough-under-rear (`M6 T1`; set 2650): rows over the rear half's undersides, levels of .125, round the boss bottoms and the hub, to .020 above A, each row lifting over the cut rail's two clamp studs; the sockets' under halves opened to Ø.964; then the rear E hole."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-16-rough-under-rear (`M6 T1`; set 2800): rows over the rear half's undersides, levels of .125, round the boss bottoms and the hub, to .020 above A, each row lifting over the cut rail's two clamp studs; the sockets' under halves opened to Ø.964; then the rear E hole."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
-  { name = "rough underside rear", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "rough underside rear", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -1531,10 +1544,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-17-rough-under-front (`M6 T1`; set 2650): the front half's undersides as file 16; then the front E hole."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-17-rough-under-front (`M6 T1`; set 2800): the front half's undersides as file 16; then the front E hole."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
-  { name = "rough underside front", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "rough underside front", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -1581,7 +1594,7 @@ machine_ref = "pm-30mv"
 holding = "The bars, their blocks, the jack and the fifth block as Setup 17. The frame rolled over about X from file 17's place (R1 FRONT now toward you, R2 REAR away toward the column, WEST still toward −X), top up on the four blocks under the rails, the hub hanging clear; the six jack screws under the half being cut as Setup 17, each run up snug before clamping: under each boss's bottom rim, under each side rail 1.6 in from the middle (EAST's clear of the hub's gusset plate, which reaches 1.18 from the gooseneck), under the cut rail 3.3 in either side of the middle. The file cuts every top face of the half toward the column and stops .50 past the middle, so the step clamps go on the other half: two toes on its rail's top over its blocks, each stud screwed into the bar's tapped hole {{process.frame_top_clamp_stud_out_mm:in.2f}} outside the rail. No strap goes over the crossbar: the T-slot nearest the middle, the front one, is .25 behind it, under the holder. The crossbar's web is held from the side instead, on that T-slot, just behind the fifth block: two risers (1 × 2, 2.990 long) standing on end either side of the web, each on a kit stud, T-nut and flange nut, their tapped ends toward the web. In one, the Mitee-Bite MB-6 cam clamp, its brass hex against the web's side; in the other, a 3/8-16 × 1-1/2 socket head cap screw run in until it seats, its head the stop on the web's other side. Turn the MB-6 clockwise with the 3/16 hex key until it grips. Each riser's stud the shortest that takes its flange nut full, its end no more than 1.00 above the riser's top: the MB-6 then stands 1.20 below the crossbar's top, the stop screw's head 1.07 and the stud ends .45. The cut half bears on its blocks and the jack screws under each cut; the welded crossbar and side rails tie it to the clamped half. Rear half first. The frame is turned end for end about its boss pattern's centre for the front half: R2 REAR toward you, WEST toward +X. The bosses and rails land where they stood, so the bars, blocks, jack screws and step clamps stay; the crossbar lands 1.18 to the other side, so the jack, the fifth block and the two risers (in their T-slot) move 1.18 along X with it, the risers still either side of the crossbar's web, .25 behind the middle; the jack screws run up snug under the front half."
 datum = "fr-top-frame-18 and -19. `G54` X, Y the E hole of the half cut, that half toward the column; Z0 the blocks' top."
 diagram = { file = "diagrams/top.svg", alt = "Files 18 and 19, to scale: from above, the frame top up on the outrigger bars' blocks, the rear half toward the column: the 1/2 in end mill's rows over the rails' tops between the bosses, the four bosses' tops and their 33/64 pre-bores opened to Ø.964, the recesses roughed; the two step clamps on the front rail, the crossbar's web between the two risers, the MB-6 clamp and the stop." }
-envelope = { x_span_mm = ["{{process.frame_x_mm}}", 12.7], y_span_mm = [140.0, 12.7], work_top_mm = ["{{process.frame_block_height_mm}}", "{{process.frame_rough_top_mm}}", "{{process.clamp_top_mm}}"], deepest_cut_mm = ["{{process.frame_block_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
+envelope = { x_span_mm = ["{{process.frame_x_mm}}", 12.7], y_span_mm = [140.0, 12.7], work_top_mm = ["{{process.frame_block_height_mm}}", "{{process.frame_rough_top_mm}}", "{{process.clamp_top_mm}}"], deepest_cut_mm = ["{{process.frame_block_height_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-222.5, 222.5], supports_mm = [-150.0, 150.0], section_mm = { y = 38.1, z = 36.4998 } }
 
@@ -1595,10 +1608,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-18-rough-top-rear (`M6 T1`; set 2650): the rear half's tops and boss tops to .020 above, the sockets opened to Ø.964 and the recesses roughed."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-18-rough-top-rear (`M6 T1`; set 2800): the rear half's tops and boss tops to .020 above, the sockets opened to Ø.964 and the recesses roughed."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
-  { name = "rough top rear", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "rough top rear", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -1611,10 +1624,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-19-rough-top-front (`M6 T1`; set 2650): the front half as file 18."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-19-rough-top-front (`M6 T1`; set 2800): the front half as file 18."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
-  { name = "rough top front", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "rough top front", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -1635,7 +1648,7 @@ machine_ref = "pm-30mv"
 holding = "As Setup 17, rolled back over about X from file 19's place (R1 FRONT toward you, R2 REAR away toward the column, WEST toward +X), underside up, the rear half toward the column: the bars and their blocks where they stand; the crossbar's jack and fifth block, the six jack screws under the half being cut and the four step clamps as Setup 17 (the cut rail's two on its inner ledge, studs in the bars' tapped holes; the side rails' on their outer ledges, studs in the middle T-slot {{process.frame_clamp_stud_out_mm:in.2f}} or more outside the frame's edge), the clamps snug only (no harder than the frame needs to stay put). For the rear half, EAST's jack screw 1.1 in from the middle instead, 1.0 past the gooseneck: the 33/64 leaves EAST's top beside it. Rear half first; then the frame turned end for end about its boss pattern's centre as Setup 17 (the jack and fifth block moved 1.18 along X with the crossbar), and EAST's jack screw back at 1.6 in."
 datum = "fr-top-frame-20 and -21. `G54` X, Y the E hole of the half cut, that half toward the column (rear: X −.5906, Y +3.5491; front, turned: X +.5906, Y +3.5560); Z0 the blocks' top."
 diagram = { file = "diagrams/finish-under.svg", alt = "Files 20 and 21, to scale: from above, the frame underside up on the outrigger bars' blocks, the rear half toward the column and cut first: the crossbar's jack and fifth block, the six jack screws (EAST's 1.0 past the gooseneck) and the four step clamps on the rear half's ledges; the rows over the undersides at A; in the crossbar, the rear .1240 ream at X−.2906 and its #51 knockout; the gooseneck in EAST's hub; for file 21 the frame turned end for end, the front ream at X+.2906." }
-envelope = { x_span_mm = ["{{process.frame_x_mm}}", 12.7], y_span_mm = [140.0, 12.7], work_top_mm = ["{{process.frame_block_height_mm}}", "{{process.frame_rough_top_mm}}", "{{process.clamp_top_mm}}"], deepest_cut_mm = ["{{process.frame_block_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
+envelope = { x_span_mm = ["{{process.frame_x_mm}}", 12.7], y_span_mm = [140.0, 12.7], work_top_mm = ["{{process.frame_block_height_mm}}", "{{process.frame_rough_top_mm}}", "{{process.clamp_top_mm}}"], deepest_cut_mm = ["{{process.frame_block_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-222.5, 222.5], supports_mm = [-197.0, 150.0], section_mm = { y = 38.1, z = 36.4998 } }
 
@@ -1649,10 +1662,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-20-under-rear (`M6 T1`; set 2650): the rear half's undersides to A, a .020 finishing pass that leaves the drawing's Ra 125; the rear sockets' lower halves to Ø1.004, from the boss bottoms up to mid-height, interpolated, climbing; then the rear ream and its knockout. The hub's face is not cut: it stands .31 proud of A, up toward the cutter here, and the file rides over it."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-20-under-rear (`M6 T1`; set 2800): the rear half's undersides to A, a .020 finishing pass that leaves the drawing's Ra 125; the rear sockets' lower halves to Ø1.004, from the boss bottoms up to mid-height, interpolated, climbing; then the rear ream and its knockout. The hub's face is not cut: it stands .31 proud of A, up toward the cutter here, and the file rides over it."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
-  { name = "underside rear", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "underside rear", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -1765,10 +1778,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-21-under-front (`M6 T1`; set 2650): the front half's undersides to A and the front sockets' lower halves, as file 20; then the front ream and its knockout."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-21-under-front (`M6 T1`; set 2800): the front half's undersides to A and the front sockets' lower halves, as file 20; then the front ream and its knockout."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
-  { name = "underside front", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "underside front", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -1860,10 +1873,10 @@ diagram = { file = "diagrams/finish-top.svg", alt = "To scale, the section throu
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-22-top-rear (`M6 T1`; set 2650): the rear half's tops, boss tops and keeper steps, a .020 finishing pass that leaves the drawing's Ra 125; the sockets' upper halves to Ø1.004 and the recesses to Ø1.083 × .647 (the middle of the drawing's .642–.652), interpolated, climbing (the bores' Ra 125 from the same .020 finishing pass)."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-22-top-rear (`M6 T1`; set 2800): the rear half's tops, boss tops and keeper steps, a .020 finishing pass that leaves the drawing's Ra 125; the sockets' upper halves to Ø1.004 and the recesses to Ø1.083 × .647 (the middle of the drawing's .642–.652), interpolated, climbing (the bores' Ra 125 from the same .020 finishing pass)."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
-  { name = "top rear", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "top rear", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -1950,10 +1963,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-23-top-front (`M6 T1`; set 2650): the front half's tops, boss tops and keeper step, sockets and recesses as file 22."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run fr-top-frame-23-top-front (`M6 T1`; set 2800): the front half's tops, boss tops and keeper step, sockets and recesses as file 22."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
-  { name = "top front", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "top front", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]

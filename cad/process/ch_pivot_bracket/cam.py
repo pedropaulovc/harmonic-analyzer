@@ -641,9 +641,9 @@ def context(
     _agree(plan, "lying_grip_mm", lying_grip)
     if arch_bottom <= lying_grip or ear <= lying_grip:
         raise ValueError("the arch or the step's floor reaches the jaw tops")
-    # The 1/2 in end mill's stick-out is the measured settings' assembly
-    # (half_mill_projection_mm): at each program's deepest end-mill cut its
-    # collet nose stays CLEAR_MM over that program's stock top.
+    # The Haas 03-0060 sits in the Weldon holder at its fixed stick-out
+    # (half_mill_projection_mm): at each program's deepest end-mill cut the
+    # holder's face stays CLEAR_MM over that program's stock top.
     projection = p["half_mill_projection_mm"]
     for what, top, deepest in (
         ("ch-pivot-bracket-01-west", section, west_level),
@@ -654,7 +654,7 @@ def context(
     ):
         if deepest + projection < top + CLEAR_MM:
             raise ValueError(
-                f"{what}: the collet nose {projection:g} out comes to "
+                f"{what}: the Weldon holder's face {projection:g} out comes to "
                 f"{top - deepest - projection:.3f} above the stock top"
             )
     t = p["parallel_thickness_mm"]
@@ -734,8 +734,10 @@ def context(
     def tool(key: str, rpm: float, feed: float, **extra: Any) -> dict[str, Any]:
         return {"tool": key, "rpm": rpm, "feed": feed, "plunge": feed, **extra}
 
-    em_face = tool("em-half", face_rpm, face_feed, dia=em, shape="endmill", flutes=3)
-    em_tool = tool("em-half", em_rpm, em_feed, dia=em, shape="endmill", flutes=3)
+    # The end mill's flutes are its shop setting's (Haas 03-0060: 4).
+    em_flutes = int(shop["settings"][_op_with_cut(plan, "step")[0]["settings"]]["flutes"])
+    em_face = tool("em-half", face_rpm, face_feed, dia=em, shape="endmill", flutes=em_flutes)
+    em_tool = tool("em-half", em_rpm, em_feed, dia=em, shape="endmill", flutes=em_flutes)
     spot_tool = tool(
         "spot",
         spot_rpm,

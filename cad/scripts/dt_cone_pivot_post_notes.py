@@ -45,7 +45,7 @@ ROOF_WALL_NOTE = pieces.ROOF_WALL_NOTE
 # them (rule 7: sizes and locations on the views; machinist review run
 # cpp-bu-r3).  Items 2 and 3 print their diameters REF: each is made to its
 # hole (note 4).  The plug's seated-end chamfer lets it land on its floor
-# past the socket's corner fillet (``dt_cone_pivot_post_pieces.PLUG_SEAT_CHAMFER``).
+# past the socket's corner chamfer (``dt_cone_pivot_post_pieces.PLUG_SEAT_CHAMFER``).
 ITEM_TABLE_TITLE = "ITEMS, AS MADE BEFORE BONDING"
 ITEM_TABLE_HEADER = ("ITEM", "QTY", "PIECE")
 ITEM_TABLE_ROWS = (
@@ -79,7 +79,7 @@ CROSS_BORE_CALLOUT = "\n".join(
 SOCKET_CALLOUT = "\n".join(
     (
         f"{pieces.SOCKET_COUNT}X Ø{inch_text(pieces.SOCKET_DIA, pieces.SOCKET_PLACES)} FOR ITEMS 3",
-        f"CORNERS R{inch_text(pieces.SOCKET_FLOOR_CORNER_R_MAX, 3)} MAX",
+        f"CORNERS {inch_text(pieces.SOCKET_FLOOR_CORNER_CHAMFER_MAX, 3)} X 45° MAX",
     )
 )
 SOCKET_FLOOR_PREFIX = f"{pieces.SOCKET_COUNT}X "

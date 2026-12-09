@@ -758,7 +758,8 @@ def context(
             **kw,
         }
 
-    em_tool = tool_spec("em-half", em, "endmill", face_rpm, face_feed, flutes=3)
+    em_flutes = shop["settings"][_op_with_cut(plan, "face b")[0]["settings"]]["flutes"]
+    em_tool = tool_spec("em-half", em, "endmill", face_rpm, face_feed, flutes=em_flutes)
     e8_tool = tool_spec(
         "em-eighth", e8, "endmill", out_rpm, out_feed, plunge=plunge, flutes=3
     )

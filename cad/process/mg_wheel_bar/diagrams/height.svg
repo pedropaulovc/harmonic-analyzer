@@ -13,15 +13,15 @@
   <rect class="part-kept" x="200" y="213.25" width="37.5" height="43"/>
   <rect class="part-removed" x="200" y="172.25" width="37.5" height="41"/>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 50 px),
-       half_mill_projection_mm 28.45 (112 px) out of the collet, on mg-wheel-bar-05-height's
-       first level (Z 20.179) on its pass at Y -3.675 (cutter centre), the
+       drawn 28.45 mm (112 px) of the half_mill_projection_mm 36.32 it stands out of the Weldon holder, on mg-wheel-bar-05-height's
+       first level (Z 20.389; drawn at the .050 levels' 20.179, under 1 px off) on its pass at Y -3.675 (cutter centre), the
        pass least past the bar's edges: .020 past the moving-jaw edge. Its
        square end drawn as the near half of the end face, 12 % deep. The
-       collet is not drawn (its size is not on record). -->
+       holder is not drawn. -->
   <path class="cutter" d="M248.0 170.8L248.0 64.8L198.0 64.8L198.0 170.8A25.0 6.0 0 0 0 248.0 170.8Z"/>
   <line class="arrow" x1="243" y1="52" x2="223" y2="52"/>
   <text class="label" x="258" y="56">stepover Y +.0527 to −.1447 (cutter centre), each pass along the bar</text>
-  <text class="label" x="258" y="84">1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet, on the first level</text>
+  <text class="label" x="258" y="84">1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the Weldon holder, on the first level</text>
   <line class="datum" x1="80" y1="256.25" x2="150" y2="256.25"/>
   <text class="datum-label" x="20" y="252">Z0 (T)</text>
   <line class="datum" x1="237.5" y1="180" x2="237.5" y2="210"/>

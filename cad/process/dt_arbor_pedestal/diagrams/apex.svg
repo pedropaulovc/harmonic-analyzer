@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- 3 px/mm. From the front: +X right, +Y into the page; X0 N on the right, the part to -X. The 1/2 in end mill (38.1 px, 85.4 px out of the collet, 12 % end arc) on dt-arbor-pedestal-05-top-apex's first level Z 56.642 (1.27 under upright_top_max_mm 57.912), pass Y -11.932 (wholly over the strap), running +X, right (NC line 29), its axis on the strap's left (F) face. -->
+  <!-- 3 px/mm. From the front: +X right, +Y into the page; X0 N on the right, the part to -X. The 1/2 in end mill, Haas 03-0060 (38.1 px, drawn 85.4 px long and short of the Weldon holder, which is not drawn: it stands 36.32 out of the holder; 12 % end arc) on dt-arbor-pedestal-05-top-apex's first level Z 56.642 (1.27 under upright_top_max_mm 57.912), pass Y -11.932 (wholly over the strap), running +X, right (NC line 29), its axis on the strap's left (F) face. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 6 (dt-arbor-pedestal-05-top-apex), 3 px/mm: face the top end; the #43 hole is the next picture's</text>
   <rect class="fixture-support" x="193.61" y="330" width="124.39" height="6"/>

@@ -80,7 +80,6 @@ from _feature_requirements import part_metadata, requirement
 from _gtol_cone import ConeFace
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
-from _gtol_torus import TorusFace
 from _hole_spec import blind_cut_dia_mm
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
@@ -110,7 +109,7 @@ from pd_transgear_arm_geometry import (
     PIVOT_TANGENT_Y,
     PLATE_TAP_SPEC,
     PLATE_TAP_STATIONS,
-    SPOT_FACE_CORNER_R_MAX,
+    SPOT_FACE_CORNER_CHAMFER_MAX,
     SPOT_FACE_DIA,
     SPOT_FACE_FLOOR_FROM_FRONT,
     SPOT_FACE_FLOOR_TOLERANCE,
@@ -319,10 +318,11 @@ SECTION_KEEP = {
         _front_x(TIP_STATION - PIN_HOLE_DEPTH / 2.0),
         SECTION_CENTER[1] - 0.016,
     ),
-    # The floor corner's R.020 MAX under the section, right of the spot
-    # face, its leader up to the corner's arc; above the floor callout's
-    # two lines (FLOOR_TEXT_XY) and left of the section's caption.
-    "SpotCornerR": (_front_x(SPOT_FACE_DIA / 2.0) + 0.016, SECTION_CENTER[1] - 0.018),
+    # The floor corner's .020 X 45° MAX under the section, right of the spot
+    # face, its extension lines up to the chamfer's leg on the floor; above
+    # the floor callout's two lines (FLOOR_TEXT_XY) and left of the
+    # section's caption.
+    "SpotCornerChamfer": (_front_x(SPOT_FACE_DIA / 2.0) + 0.016, SECTION_CENTER[1] - 0.018),
 }
 # Its left edge stands ~12 mm right of the line.  SOLIDWORKS centres its
 # two lines (the value and the spring the floor seats) on this point;
@@ -660,17 +660,18 @@ requirement(
 # The rear counterbore on the pivot: ⌴ Ø.50 at the title block's row, its
 # floor .2717 ±.002 from the FRONT face (SECTION_KEEP "SpotFaceDia",
 # "FloorDepth"; the floor's callout: it seats the MHA-PD-VN-63 spring and
-# sets its working height), its floor corner R.020 MAX ("SpotCornerR").
+# sets its working height), its floor corner .020 X 45° MAX ("SpotCornerChamfer").
 requirement(
     "spot_face",
     kind="counterbore",
     faces=(
         CylinderFace(SPOT_FACE_DIA),
         PlanarFace((0.0, 0.0, 1.0), SPOT_FACE_FLOOR_FROM_FRONT),
-        # The floor corner's R.020 MAX, modelled at its limit.
-        TorusFace(SPOT_FACE_DIA / 2.0 - SPOT_FACE_CORNER_R_MAX, SPOT_FACE_CORNER_R_MAX),
+        # The floor corner's .020 X 45° MAX chamfer, modelled at its limit:
+        # the arm's only 45-degree cone crossing mid-leg above the floor.
+        ConeFace(45.0, contains_z_mm=SPOT_FACE_FLOOR_FROM_FRONT + SPOT_FACE_CORNER_CHAMFER_MAX / 2.0),
     ),
-    requirements=("dia", "floor", "corner_radius_max"),
+    requirements=("dia", "floor", "corner_chamfer_max"),
     fields={
         "plane": (_plane("z", SPOT_FACE_FLOOR_FROM_FRONT), ((_GEOM, "SPOT_FACE_FLOOR_FROM_FRONT"),)),
         "entry": ([0.0, 0.0, THICKNESS], ((_GEOM, "THICKNESS"),)),
@@ -700,16 +701,16 @@ requirement(
             THICKNESS - SPOT_FACE_FLOOR_FROM_FRONT,
             ((_GEOM, "THICKNESS"), (_GEOM, "SPOT_FACE_FLOOR_FROM_FRONT")),
         ),
-        "corner_radius_max": (
-            SPOT_FACE_CORNER_R_MAX,
-            ((_GEOM, "SPOT_FACE_CORNER_R_MAX"), "MAX_SUFFIX", (_SELF, "SECTION_KEEP")),
+        "corner_chamfer_max": (
+            SPOT_FACE_CORNER_CHAMFER_MAX,
+            ((_GEOM, "SPOT_FACE_CORNER_CHAMFER_MAX"), "CORNER_CHAMFER_SUFFIX", (_SELF, "SECTION_KEEP")),
         ),
         "callout": (FLOOR_CALLOUT, ((_NOTES, "FLOOR_CALLOUT"),)),
     },
     precision={
         "dia": _P["SpotFaceDia"],
         "floor": _P["FloorDepth"],
-        "corner_radius_max": _P["SpotCornerR"],
+        "corner_chamfer_max": _P["SpotCornerChamfer"],
     },
 )
 # Datum C: the pin bore, Ø.126 REAM THRU with no band (FRONT_KEEP

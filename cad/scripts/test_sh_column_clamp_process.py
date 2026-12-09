@@ -408,7 +408,7 @@ def test_no_cutter_comes_within_the_promised_clearance_of_the_work_stop(
         ("back", "back_parallel_end_mm", 12.0, "under the bore"),
         ("back", "spacer_block_width_mm", 38.1, "screw heads"),
         ("back", "screw_length_mm", 33.0, "stand out"),
-        ("back", "bore_mill_projection_min_mm", 25.4, "collet's face"),
+        ("back", "bore_mill_projection_min_mm", 25.4, "holder's face"),
         ("back", "grip_offset_mm", 0.635, "export's grip offset"),
     ],
 )

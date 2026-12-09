@@ -56,7 +56,7 @@ def test_spec_is_the_single_source_of_drawing_dimensions() -> None:
     # height), ear (thickness; its width is the foot's), arch (radius, the
     # overall height to its apex), bore (size, height, lateral), hold-down
     # hole (size, station, lateral), the apex tap (native callout + station)
-    # and the foot-to-ear corner's MAX radius.
+    # and the foot-to-ear corner's MAX chamfer.
     assert marked == {
         "FootW",
         "FootLen",
@@ -71,7 +71,7 @@ def test_spec_is_the_single_source_of_drawing_dimensions() -> None:
         "HoleDia",
         "HoleLateral",
         "SetScrewLocation",
-        "CornerRadius",
+        "CornerChamfer",
     }
     assert spec.EAR_W == spec.FOOT_W
 
@@ -81,7 +81,7 @@ def test_the_part_owns_every_printed_decimal_place() -> None:
         **{name: 2 for name in set().union(*drawing_spec.DRAWING_DIMENSIONS.values())},
         **{
             name: 3
-            for name in ("EarThick", "ShaftBoreDia", "HoleDia")
+            for name in ("EarThick", "ShaftBoreDia", "HoleDia", "CornerChamfer")
         },
     }
     assert drawing.DRAWING_PRECISION_BY_NAME is drawing_spec.DRAWING_PRECISION_BY_NAME
@@ -308,7 +308,7 @@ def test_projected_views_stay_aligned_and_ordered() -> None:
 
 
 def _planned_corner_text() -> tuple[float, float]:
-    """The R MAX text in the planned right-view frame (*Right: +Z left)."""
+    """The corner chamfer's text in the planned right-view frame (*Right: +Z left)."""
     dz, dy = drawing.CORNER_TEXT_OFFSET
     return (
         drawing._right_x(spec.EAR_T / 2.0) - dz,
@@ -326,7 +326,7 @@ def test_every_annotation_anchor_prints_inside_the_sheet() -> None:
         "isometric view": drawing.ISO_CENTER,
         "set-screw callout": drawing.SET_SCREW_CALLOUT_XY,
         "right view": drawing.RIGHT_CENTER,
-        "corner radius (planned frame)": _planned_corner_text(),
+        "corner chamfer (planned frame)": _planned_corner_text(),
         "bore axis to apex reference": drawing.APEX_REFERENCE_TEXT_XY,
     }
     for label, (x, y) in anchors.items():
@@ -444,7 +444,7 @@ def test_ear_thickness_prints_beside_the_ear_on_the_right_view() -> None:
     assert box.ymax < drawing._top_y(FOOT_Z1) - CLEAR_GAP_M
     assert box.xmin > drawing._EAST_X + CLEAR_GAP_M
     corner = estimate_text_box(
-        f"R.02 MAX\n{drawing.DIMENSION_CALLOUTS['CornerRadius']}",
+        f".020 X 45° MAX\n{drawing.DIMENSION_CALLOUTS['CornerChamfer']}",
         anchor=_planned_corner_text(),
         height=0.0035,
         reference=5,  # swUPPER_CENTER
@@ -461,20 +461,18 @@ def test_registry_row_carries_the_title_block_material_specification() -> None:
     assert int(config["quantity"]) == 2
 
 
-def test_corner_radius_is_the_largest_the_screw_head_clears() -> None:
-    """Rule 16: the foot-to-ear inside corner carries the largest radius the
-    hold-down screw's head clears at the worst case, at one place, modelled
-    at that limit and printed as a single MAX limit."""
-    assert drawing_spec.CORNER_R_PLACES == 2
-    assert drawing_spec.CORNER_R_MAX == pytest.approx(0.508)  # R.02
-    assert drawing_spec.CORNER_R_MAX <= HEAD_TO_EAR_FACE_MIN
-    step = 25.4 * 10.0**-drawing_spec.CORNER_R_PLACES
-    assert drawing_spec.CORNER_R_MAX + step > HEAD_TO_EAR_FACE_MIN
-    assert drawing_spec.CORNER_R_BAND == (0.0, -drawing_spec.CORNER_R_MAX)
-    assert drawing_spec.CORNER_R_TOL_TYPE == 6  # swTolMAX
-    assert drawing_spec.DRAWING_DIMENSIONS["CornerFillet"] == {"CornerRadius"}
-    # The spandrel the fillet adds, along the ear's width, is in the target.
-    assert part.V_CORNER == pytest.approx((1.0 - math.pi / 4.0) * 0.508**2 * spec.EAR_W)
+def test_corner_chamfer_is_the_end_mills_and_clears_the_screw_head() -> None:
+    """Owner ruling 2026-12-09 (#4073): the foot-to-ear inside corner prints
+    .020 X 45° MAX, the Haas 03-0060's own corner chamfer, a leg the
+    hold-down screw's head clears at the worst case, modelled at that limit
+    and printed as a single MAX limit."""
+    assert drawing_spec.CORNER_CHAMFER_PLACES == 3
+    assert drawing_spec.CORNER_CHAMFER_MAX == pytest.approx(0.508)  # .020
+    assert drawing_spec.CORNER_CHAMFER_MAX <= HEAD_TO_EAR_FACE_MIN
+    assert drawing_spec.CORNER_CHAMFER_SUFFIX == " X 45° MAX"
+    assert drawing_spec.DRAWING_DIMENSIONS["CornerChamferProfile"] == {"CornerChamfer"}
+    # The triangle the chamfer adds, along the ear's width, is in the target.
+    assert part.V_CORNER == pytest.approx(0.508**2 / 2.0 * spec.EAR_W)
     assert part.V_TOTAL == pytest.approx(
         part.V_FOOT
         + part.V_BLOCK
@@ -486,21 +484,22 @@ def test_corner_radius_is_the_largest_the_screw_head_clears() -> None:
     )
 
 
-def test_corner_radius_names_the_screw_head_it_clears() -> None:
-    """Rule 4: the R MAX, tighter than the title block's inside corners,
-    names the mate it serves (machinist review FIX: a bare "R0.3 max." with no
-    reason), and its callout block stands in the corner's open air: above the
-    foot top, left of the ear, right of the bore callout."""
+def test_corner_chamfer_names_the_screw_head_it_clears() -> None:
+    """Rule 4: the chamfer MAX, tighter than the title block's inside
+    corners, names the mate it serves (machinist review FIX: a bare "R0.3
+    max." with no reason), and its callout block stands in the corner's open
+    air: above the foot top, left of the ear, right of the bore callout."""
     from _drawing_annotation_extent import CLEAR_GAP_M
     from _layout_geometry import estimate_text_box
 
     screw = _config.parts("ch-vn-bracket-hold-down-screw")["number"]
     assert screw == "MHA-CH-VN-57"
-    callout = drawing.DIMENSION_CALLOUTS["CornerRadius"]
+    callout = drawing.DIMENSION_CALLOUTS["CornerChamfer"]
     assert screw in callout
     # The native dimension font as the bore callout prints (cap 3.5 mm).
     box = estimate_text_box(
-        f"R.{round(drawing_spec.CORNER_R_MAX / 25.4 * 100):02d} MAX\n{callout}",
+        f".{round(drawing_spec.CORNER_CHAMFER_MAX / 25.4 * 1000):03d}"
+        f"{drawing_spec.CORNER_CHAMFER_SUFFIX}\n{callout}",
         anchor=_planned_corner_text(),
         height=0.0035,
         reference=5,  # swUPPER_CENTER: the value line on the anchor
@@ -513,9 +512,9 @@ def test_corner_radius_names_the_screw_head_it_clears() -> None:
     assert box.xmin > bore_text_right + CLEAR_GAP_M
 
 
-def test_right_view_shows_the_corner_radius_clear_of_its_neighbours() -> None:
+def test_right_view_shows_the_corner_chamfer_clear_of_its_neighbours() -> None:
     template = DRAWING_TEMPLATES[DRAWINGS_BY_NAME["ch_pivot_bracket"].layout]
-    assert drawing.RIGHT_KEEP_NAMES == ("CornerRadius", "EarThick")
+    assert drawing.RIGHT_KEEP_NAMES == ("CornerChamfer", "EarThick")
     left = drawing._right_x(FOOT_Z1)
     right = drawing._right_x(spec.FOOT_Z0)
     bottom = drawing._right_y(0.0)
@@ -531,14 +530,11 @@ def test_right_view_shows_the_corner_radius_clear_of_its_neighbours() -> None:
     bore_text_right = drawing.FRONT_KEEP["ShaftBoreDia"][0] + 0.029
     text_x, text_y = _planned_corner_text()
     assert bore_text_right + 0.008 < text_x - 0.011
-    # The R MAX text stands over the open corner, above the foot top.
+    # The chamfer's text stands over the open corner, above the foot top.
     assert text_y > drawing._right_y(spec.FOOT_H) + 0.015
     assert left - 0.011 < text_x < drawing._right_x(spec.EAR_T / 2.0)
     source = _drawing_source()
     assert source.count("for view in (front, top, iso, right):") == 2
-    assert source.index("set_dimension_callouts(adapter, imported_annotations") < (
-        source.index("_dress_corner_radius(adapter, right_annotations)")
-    )
 
 
 def test_bore_callout_clears_the_elevation() -> None:

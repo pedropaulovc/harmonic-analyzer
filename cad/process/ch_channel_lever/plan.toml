@@ -134,15 +134,14 @@ plate_thickness_mm = 2.9718
 pocket_b_floor_mm = 5.3213
 pocket_a_floor_mm = 5.2832
 face_removal_max_mm = 0.3048
-# Face B's widest bite: the measured face setting
-# (settings.em-half-carbide-1018-3439-face, dechatter session of 2026-11-23,
-# #3439: stable to 6.4 mm wide at up to 1.27 mm deep, 2420-2490 rpm in the
-# cut; cad/config/shop-equipment/measured-cuts.toml). ch-channel-lever-01-face-b's first row takes
-# exactly this much, every later row its even share of the rest, 6.38 mm:
-# 16 rows across the load (15 would need 6.81 mm, over the limit; cam.py
-# checks every pass). Every measured pass was conventional and the face
-# zigzags, so every other row climbs, not measured.
-face_stepover_max_mm = 6.4
+# Face B's widest bite: the Haas chart's side-milling ae of 0.5 × D for the
+# 1/2 in end mill, Haas 03-0060 (settings.endmill-ferrous-1-2-var-4fl-1018-cf-haas:
+# chart setting, NOT measured; #4074 replaces it). ch-channel-lever-01-face-b's
+# first row takes exactly this much, every later row its even share of the
+# rest, 5.98 mm: 17 rows across the load (16 would need 6.38 mm, over the
+# limit; cam.py checks every pass). The face zigzags, so every other row
+# climbs.
+face_stepover_max_mm = 6.35
 # Holding (shop workholding.vise-pm-6): the spoil plate (5/8 in 6061, 6 x
 # 3.95 in, one long edge milled, its top faced to .583) on the 15/16 in pair
 # of the parallel set (fixtures.parallels-lms-6745, 1/8 in thick), one
@@ -226,12 +225,17 @@ jaw_top_max_mm = 6.604
 jaw_start_mm = 19.0881
 jaw_end_mm = 177.7619
 # The 1/2 in carbide end mill: B faced in zigzag rows across the load; the
-# pockets in levels no deeper than .031: the slot along the centre line and
+# pockets in levels no deeper than .024: the slot along the centre line and
 # its arc round the hub, which stops 1 mm short of the blank's side (the
-# arc's half angle; cam.py computes it).
+# arc's half angle; cam.py computes it). On the Haas 03-0060's slotting
+# setting (4 flutes, its 37° helix) the A-side web bends more than it did on
+# the 3-flute cutter: three rough levels of .028 bend it 0.126 mm at pocket
+# a's rough cut, over prechips' 0.1 mm rough limit, and a .008 finish level
+# 0.036 mm, over its 0.025 finish limit. So four rough levels of about .022
+# (about 0.098 mm) and a .005 finish level (about 0.022 mm).
 face_cutter_dia_mm = 12.7
-pocket_level_max_mm = 0.8
-pocket_finish_mm = 0.2032
+pocket_level_max_mm = 0.6
+pocket_finish_mm = 0.127
 pocket_frame_min_mm = 1.0
 # With B pocketed, each blank's section is its two side strips beside the
 # slot (the blank less the 1/2 in slot), the faced thickness deep.
@@ -304,13 +308,15 @@ lever_end_mm = 191.1028
 # Machine-capacity inputs (mm): heights from the table, tool lengths from
 # spindle nose to tip.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
+weldon_holder_gauge_mm = 31.75   # HA: holders.end-mill-holder-r8-1-2.gauge_len_in (1.25 in)
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
-# 1/2 in end mill, 3 in overall: set 1.12 in (28.45 mm) out of the collet
-# (owner, Pedro, 2026-11-24: "28.45"), the longer end of the stick-out the
-# measured face setting allows (cad/config/shop-equipment/
-# measured-cuts.toml: 27.94 to 28.45 mm); 1/8 in end mill, 1-1/2 in overall:
-# at least .75 in out.
-half_mill_projection_mm = 28.45
+# 1/2 in end mill, Haas 03-0060, 3 in overall (shop-equipment
+# tools.endmill-ferrous-1-2-var-4fl), in the Shars 202-5303 Weldon R8 holder
+# (holders.end-mill-holder-r8-1-2), whose set screw on the shank's flat fixes
+# its stick-out at 1.43 in (36.32 mm) from the holder's face to the tip
+# (projection_in, owner's calipers 2026-12-09); 1/8 in end mill, 1-1/2 in
+# overall: at least .75 in out of its collet.
+half_mill_projection_mm = 36.32
 eighth_mill_projection_min_mm = 19.05
 # ASME B94.11M jobber, D: 4 in overall; F: 4-1/8 in overall.
 drill_d_oal_mm = 101.6
@@ -318,8 +324,8 @@ drill_f_oal_mm = 104.775
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill"
-ref = "endmill-carbide-3fl-1-2"
+name = "1/2 in carbide end mill, Haas 03-0060"
+ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -463,10 +469,10 @@ instruction = "Every lot, before the first load: calipers across the new spoil p
 instruction = "Set up to mill one long edge of the plate. On the vise bed, the 4 in set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair. Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks. Close the vise on the blocks, tapping the plate onto the bed and the blocks onto their parallels: its top about .44–.50 over the blocks' tops (.39–.45 once milled)."
 
 [[setups.operations]]
-instruction = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Spindle stopped, touch the T1 tip on the plate's top edge at the LEFT end over a .002 feeler leaf and note Z. Lift, pull the leaf and jog clear past the plate's RIGHT end."
+instruction = "Console `M6 T1` (1/2 in end mill, Haas 03-0060, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out). Spindle stopped, touch the T1 tip on the plate's top edge at the LEFT end over a .002 feeler leaf and note Z. Lift, pull the leaf and jog clear past the plate's RIGHT end."
 
 [[setups.operations]]
-instruction = "Mill one long edge: set 2650, start the spindle and bring Z to the noted Z less (.002 + W − 3.950). By hand jog, at most 10 in/min, three passes along X with the table moving right (conventional), each running off both ends: first with the cutter's centre over the edge's back face, then .250 nearer you, then .250 nearer again; lift and return past the RIGHT end between passes. Lift Z clear and stop the spindle."
+instruction = "Mill one long edge: set 2800, start the spindle and bring Z to the noted Z less (.002 + W − 3.950). By hand jog, at most 10 in/min, three passes along X with the table moving right (conventional), each running off both ends: first with the cutter's centre over the edge's back face, then .250 nearer you, then .250 nearer again; lift and return past the RIGHT end between passes. Lift Z clear and stop the spindle."
 diagram = { file = "diagrams/plate_edge.svg", alt = "Section across the jaws from the LEFT end: the spoil plate on one long edge on the vise bed between two 1-2-3 blocks standing on end, the fixed jaw's blocks on the 1/2 in pair of parallels, the moving jaw's on the 9/16 in pair, one parallel under each long edge of a block; the jaws closed on the blocks and parallels, the blocks clamping the plate from about .5 to 3.5 in up; the milled edge 3.95 up, .39–.45 over the blocks' tops; T1, to scale, on the first pass, its centre over the plate's back face. From the front, the moving jaw drawn as an outline: the two front blocks end to end (4 in) on their parallel, centred on the 6 in plate, its ends 1 in past them; T1 crossing the plate from its RIGHT end to its LEFT." }
 
 [[setups.operations]]
@@ -482,7 +488,7 @@ instruction = "Every lot: take the blocks and the 1/2 and 9/16 in pairs out. Sta
 instruction = "Calipers across the plate at both ends (the jaws over its end, past the stacks): T, the thicker reading. Spindle stopped, touch the T1 tip on its top over a .002 feeler leaf at that end and note Z. Lift, pull the leaf and jog clear past the RIGHT end."
 
 [[setups.operations]]
-instruction = "Face the plate's top: set 2650, start the spindle and bring Z to the noted Z less (.002 + T − .583). Face the whole top by hand jog in overlapping passes along X at most .4 apart, running off both ends and over both jaws' tops, so no lip is left at the edges; more than .050 to take off: two levels. Lift Z clear and stop the spindle."
+instruction = "Face the plate's top: set 2800, start the spindle and bring Z to the noted Z less (.002 + T − .583). Face the whole top by hand jog in overlapping passes along X at most .25 apart, running off both ends and over both jaws' tops, so no lip is left at the edges; more than .050 to take off: two levels. Lift Z clear and stop the spindle."
 diagram = { file = "diagrams/plate_face.svg", alt = "Section across the jaws from the LEFT end: the spoil plate flat on the 4 in set's 1 in pair stacked on its 1/2 in pair, one stack against each jaw, the jaws gripping the plate, its top about .36 above them; T1, to scale, on a facing pass along X." }
 inspection = "Still clamped: .578–.588 (the calipers at both ends, across the plate's end). Over .588: face it again (Op 100 and this op) with the thicker reading as T. Under .578: saw a new plate and start again from Op 40."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.spoil_plate_thickness_min_mm}}", "{{process.spoil_plate_thickness_max_mm}}"] }]
@@ -517,8 +523,8 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-channel-lever-01-face-b (`M6 T1`; set 2450: the display rests near 2485, not 2380): face B of all four blanks to {{process.hub_thickness_mm:in.4dot}} above the spoil plate in one level, zigzag rows along X at most {{process.face_stepover_max_mm:in.3dot}} apart, at most {{process.face_removal_max_mm:in.3dot}} deep."
-settings = "em-half-carbide-1018-3439-face"
+instruction = "Run ch-channel-lever-01-face-b (`M6 T1`; set 2800): face B of all four blanks to {{process.hub_thickness_mm:in.4dot}} above the spoil plate in one level, zigzag rows along X at most {{process.face_stepover_max_mm:in.3dot}} apart, at most {{process.face_removal_max_mm:in.3dot}} deep."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "face b", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_removal_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.blank_length_min_mm}}"] },
 ]
@@ -537,18 +543,22 @@ instruction = "Only after the Z0 correction: unclamp, mic the same blank again n
 inspection = "Hub thickness {{cad.hub_far_face_length_min_in:.4dot}}–{{cad.hub_far_face_length_max_in:.4dot}}: on to ch-channel-lever-02-pocket-b. Still over .3010: correct Z0 by the new excess as in the op before (its shift written under the first) and face again. Under .3000: as in Op 190."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_far_face_length_band_mm}}" }]
 
-# Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log
-# new dechatter issues to try full radial depth but shallow axial" (#3428).
-# ch-channel-lever-02-pocket-b's cuts stay as they are, on the chart setting, its speed printed without ✓ (standing page: Chatter).
+# Full-width slots (ae = D): the Haas 03-0060 on the chart's slotting rule,
+# its side-milling chip load less 20 %
+# (settings.endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot: chart slotting
+# rule, NOT measured; #4076 replaces it). Owner (Pedro), 2026-11-22, on
+# full-width passes: "same log new dechatter issues to try full radial depth
+# but shallow axial" (#3428). ch-channel-lever-02-pocket-b's speed prints
+# without ✓ (standing page: Chatter).
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-channel-lever-02-pocket-b (`M6 T1`; set 2650): each blank's pocket in three rough levels and a .008 finish level to the web's near face, {{process.pocket_b_floor_mm:in.4dot}} above Z0: the slot along the centre line from past the right end to the hub, then the arc round the hub ±{{process.pocket_arc_deg:.0f}}°."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run ch-channel-lever-02-pocket-b (`M6 T1`; set 2800): each blank's pocket in four rough levels and a .005 finish level to the web's near face, {{process.pocket_b_floor_mm:in.4dot}} above Z0: the slot along the centre line from past the right end to the hub, then the arc round the hub ±{{process.pocket_arc_deg:.0f}}°."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot"
 milling_cuts = [
-  { name = "pocket b rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 0.7027, radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = [0, "{{process.blank_length_min_mm}}"] },
+  { name = "pocket b rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 0.5461, radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = [0, "{{process.blank_length_min_mm}}"] },
   { name = "pocket b", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.pocket_finish_mm}}", radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = [0, "{{process.blank_length_min_mm}}"] },
 ]
 
@@ -682,7 +692,7 @@ gauge_checks = "other"
 
 
 [[setups.operations]]
-instruction = "Back to the collet (console `M6 T1`; the probe, or on later loads the drill chuck, out). Brush the plate clean and stone its top flat round the drilled hub and hole stations with the two-grit stone; check it with the 6 in rule as in Op 120. The moving parallel still under the plate's milled edge (moved: slide it back flush). Repeat this setup from Op 160 for the next four, skipping the first-load-only ops: Y0 and Z0 stay. After the last load the plate is stoned and checked here, ready for Setup 3."
+instruction = "Back to T1 (console `M6 T1`; the probe, or on later loads the drill chuck, out). Brush the plate clean and stone its top flat round the drilled hub and hole stations with the two-grit stone; check it with the 6 in rule as in Op 120. The moving parallel still under the plate's milled edge (moved: slide it back flush). Repeat this setup from Op 160 for the next four, skipping the first-load-only ops: Y0 and Z0 stay. After the last load the plate is stoned and checked here, ready for Setup 3."
 
 [[setups]]
 machine_kind = "other"
@@ -694,7 +704,7 @@ machine_ref = "pm-30mv"
 holding = "The load's four blanks from Setup 2 (side B done and deburred, in their order), turned over together as one stack about its length: A up, B on the spoil plate. The blank that was against the fixed jaw now lies against the moving jaw; the numbers stay at the left ends. The plate and parallels as in Setup 2; the jaws grip the blanks only."
 datum = "Program ch-channel-lever-05-pocket-a (T1, T2). `G54`: X0 the left end of the blank against the fixed jaw (every load), Y0 the fixed jaw's face shifted by this load's width (Op 360), Z0 unchanged."
 diagram = { file = "diagrams/side_a_pocket.svg", alt = "The load turned over as one stack, A up, on the spoil plate, the blanks still whole rectangles (the outline comes in Setup 4); left of their left ends the 1-2-3 block that flushes them, as in Setup 2 (across blanks 1–3 and the plate's left edge, then dashed across blanks 2–4); what this setup cuts is hatched: each blank's 1/2 in slot along its centre line from past the right end to the hub with its arc round the hub at ±25°, and the two 1/8 in rings round the hub at ±55°, to the web's far face. The bore and holes from Setup 2 show through. A 2.5 x detail shows one hub." }
-envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.hub_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", -0.254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.hub_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", -0.254], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.hub_thickness_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.blank_length_min_mm}}"], supports_mm = ["{{process.jaw_start_mm}}", "{{process.jaw_end_mm}}"], section_mm = { y = "{{process.frame_strips_width_mm}}", z = "{{process.hub_thickness_mm}}" } }
 
@@ -709,18 +719,20 @@ instruction = "Every load: turn the four over together as one stack (A up) and l
 instruction = "Every load, clamped: 3D probe: `G54` X0 on the left end of the blank against the fixed jaw, from the left; then console `M6 T1`."
 instruction_detailed = "3D probe, its ball .10 below the blanks' top, on the left end of the blank against the fixed jaw, toward +X: `G10 L20 P1 X-.0549`. Console `M6 T1`."
 
-# Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log
-# new dechatter issues to try full radial depth but shallow axial" (#3428).
-# ch-channel-lever-05-pocket-a's cuts stay as they are, on the chart setting, its speed printed without ✓ (standing page: Chatter).
+# Full-width slots on the chart slotting rule, as
+# ch-channel-lever-02-pocket-b (NOT measured; #4076 replaces it). Owner
+# (Pedro), 2026-11-22: "same log new dechatter issues to try full radial
+# depth but shallow axial" (#3428). ch-channel-lever-05-pocket-a's speed
+# prints without ✓ (standing page: Chatter).
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-channel-lever-05-pocket-a (`M6 T1`; set 2650): each blank's pocket in three rough levels and a .008 finish level to the web's far face, {{process.pocket_a_floor_mm:in.4dot}} above Z0, as in Setup 2."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run ch-channel-lever-05-pocket-a (`M6 T1`; set 2800): each blank's pocket in four rough levels and a .005 finish level to the web's far face, {{process.pocket_a_floor_mm:in.4dot}} above Z0, as in Setup 2."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot"
 milling_cuts = [
-  { name = "pocket a rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 0.7154, radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = [0, "{{process.blank_length_min_mm}}"] },
+  { name = "pocket a rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 0.5556, radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = [0, "{{process.blank_length_min_mm}}"] },
   { name = "pocket a", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.pocket_finish_mm}}", radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = [0, "{{process.blank_length_min_mm}}"] },
 ]
 

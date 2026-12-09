@@ -219,7 +219,7 @@ def test_a_bond_saddle_holds_every_hub_within_the_bonds_offset() -> None:
     assert jaw_top_below_top - max(depths) * IN >= 2.0
 
 
-def test_every_spindle_speed_rests_on_a_stop_or_the_measured_face_setting() -> None:
+def test_every_spindle_speed_rests_on_a_stop_or_the_face_setting() -> None:
     machines = (
         _process_plans.PROCESS_ROOT.parent
         / "config"
@@ -235,7 +235,7 @@ def test_every_spindle_speed_rests_on_a_stop_or_the_measured_face_setting() -> N
                 stops = op["rpm"] / step
                 assert stops == pytest.approx(round(stops), abs=0.01), op["rpm"]
             if op.get("settings"):
-                assert op["settings"] == "em-half-carbide-1018-3439-face"
+                assert op["settings"] == "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 
 
 def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> None:

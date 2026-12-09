@@ -196,7 +196,7 @@ def test_build_matches_freecad_cam_runtime_signatures(ctx) -> None:
         ("wall_finish_woc_mm", 0.2, "wall_finish_woc_mm"),
         ("lying_stepover_mm", 3.4, "lying_stepover_mm"),
         ("seat_stepover_mm", 3.4, "seat_stepover_mm"),
-        ("half_mill_projection_mm", 10.0, "collet nose"),
+        ("half_mill_projection_mm", 10.0, "holder's face"),
         ("hold_spot_dia_mm", 2.6, "not under its drill"),
         ("apex_spot_dia_mm", 1.6, "under its drill"),
         ("tap_reach_min_mm", 7.0, "tap_reach_min_mm"),

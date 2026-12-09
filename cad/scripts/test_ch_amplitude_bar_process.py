@@ -104,6 +104,7 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
         "spot": 3,
         "drill-49": 4,
         "reamer-0775": 5,
+        "em-half-long": 6,
     }
     assert set(RECIPE.LOAD_FIRST_TOOL) == {
         "ch-amplitude-bar-00-riser-face",
@@ -145,7 +146,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
 
 def test_the_saw_is_mounted_and_moved_only_where_its_arbor_clears(ctx) -> None:
     p = PLAN["parameters"]
-    # ch-amplitude-bar-01-foot-end and ch-amplitude-bar-03-top-end leave T1 parked over the touch-off station, past the
+    # ch-amplitude-bar-01-foot-end and ch-amplitude-bar-03-top-end leave T6 parked over the touch-off station, past the
     # ends on the saw's side: up, then X, then Y.
     for key, side in (("foot_end", -1), ("top_end", 1)):
         assert _lines(ctx, key)[-3:] == [
@@ -275,7 +276,7 @@ def test_a_pass_past_the_arbors_reach_is_caught_at_the_bars_ends(ctx, tmp_path) 
         ({"drill_tip_height_mm": -0.5}, "drill_tip_height_mm"),
         ({"spot_dia_mm": 1.9}, "under the #49"),
         ({"top_clamp_end_mm": 19.05}, "top_clamp_end_mm"),
-        ({"half_mill_projection_min_mm": 19.0}, "jaw tops"),
+        ({"half_mill_long_projection_mm": 19.0}, "jaw tops"),
         ({"drill_projection_mm": 20.0}, "jaw tops"),
         ({"spot_projection_mm": 20.0}, "holder_grip_min_mm"),
         ({"riser_height_min_mm": 0}, "riser_height_min_mm"),

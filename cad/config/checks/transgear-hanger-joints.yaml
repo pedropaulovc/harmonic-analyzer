@@ -17,6 +17,6 @@ checks:
   - id: C-03
     check: "the spring's rim rides the spot face's floor corner"
     kind: gap
-    reason: "the spring's rim rides the floor fillet and cocks"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): a mate seats flat when its edge relief plus its least radial clearance covers the corner's largest radius; the spring's catalogue rim has no edge minimum, so its least clearance to the spot-face wall (SPRING_RIM_CLEARANCE, .0268 with the I.D. float charged) must cover pd_transgear_arm_geometry.SPOT_FACE_CORNER_R_MAX (.020); SPOT_FACE_CORNER_MARGIN, .0068, at least the shop's .001 size reading (tolerance-policy.md)"
+    reason: "the spring's rim rides the floor corner and cocks"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): a mate seats flat when its edge relief plus its least radial clearance covers the corner's largest leg; the spring's catalogue rim has no edge minimum, so its least clearance to the spot-face wall (SPRING_RIM_CLEARANCE, .0268 with the I.D. float charged) must cover pd_transgear_arm_geometry.SPOT_FACE_CORNER_CHAMFER_MAX (.020 X 45° MAX, owner ruling 2026-12-09, #4073); SPOT_FACE_CORNER_MARGIN, .0068, at least the shop's .001 size reading (tolerance-policy.md)"
     basis: worst_case

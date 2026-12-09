@@ -242,7 +242,7 @@ from fr_top_frame_spec import (
     HUB_SET_FROM_AXIS_BAND,
     HUB_SET_SPOT_DIA,
     KEEPER_BOSS_RELIEF_PLACES,
-    KEEPER_BOSS_RELIEF_ROOT_R_MAX,
+    KEEPER_BOSS_RELIEF_ROOT_CHAMFER_MAX,
     RAIL_WEB_POSITION_ZONE,
     SET_SCREW_THREAD,
     SOCKET_PATTERN_ZONE,
@@ -554,7 +554,11 @@ KEEPER_RELIEF_LINE_XY = (
     0.1525,
 )
 KEEPER_RELIEF_TEXT_XY = (0.331, 0.158)
-KEEPER_RELIEF_NOTE_XY = (0.250, 0.160)
+# Owner ruling 2026-12-09 (#4073) made the root's row ".020 X 45° MAX", six
+# characters wider; the note's left edge now stands over the front step's
+# root, so its leader drops straight down onto the root, clear of both rows
+# of text and the station's.
+KEEPER_RELIEF_NOTE_XY = (0.2425, 0.160)
 
 
 # The Hole Wizard's own tap feature names (build_fr_top_frame step 13).
@@ -6163,11 +6167,11 @@ requirement(
     "keeper_reliefs",
     kind="notch",
     faces=(PlanarFace((0.0, 0.0, 1.0), -(REAR_COLUMN_Z - KEEPER_BOSS_RELIEF_FROM_SOCKET)),),
-    requirements=("from_socket", "root_r_max"),
+    requirements=("from_socket", "root_chamfer_max"),
     fields={
         "from_socket": (limits(KEEPER_BOSS_RELIEF_FROM_SOCKET, KEEPER_BOSS_RELIEF_PLACES, unit=UNIT), ("KEEPER_BOSS_RELIEF_FROM_SOCKET", "KEEPER_BOSS_RELIEF_PLACES", _UNIT_SRC)),
         "from_socket_nominal": (KEEPER_BOSS_RELIEF_FROM_SOCKET, ("KEEPER_BOSS_RELIEF_FROM_SOCKET",)),
-        "root_r_max": (KEEPER_BOSS_RELIEF_ROOT_R_MAX, ("KEEPER_BOSS_RELIEF_ROOT_R_MAX",)),
+        "root_chamfer_max": (KEEPER_BOSS_RELIEF_ROOT_CHAMFER_MAX, ("KEEPER_BOSS_RELIEF_ROOT_CHAMFER_MAX",)),
         "floor": ("top", ("KEEPER_RELIEF_CALLOUT",)),
         "callout": (KEEPER_RELIEF_CALLOUT.replace("\n", " "), ("KEEPER_RELIEF_CALLOUT",)),
         "count": (2, ("KEEPER_BOSS_RELIEF_PLACES",)),

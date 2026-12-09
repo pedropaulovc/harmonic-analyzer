@@ -27,5 +27,5 @@
   <text class="label" x="536.9" y="134.64">ear {{cad.outboard_face_thickness_min_in:.4dot}}–{{cad.outboard_face_thickness_max_in:.4dot}}</text>
   <text class="label" x="602.46" y="338.66">length {{cad.foot_end_length_in:.2dot}}</text>
   <text class="label" x="537.12" y="382">hold-down {{cad.hold_down_station_in:.2dot}} from I</text>
-  <text class="label" x="530.9" y="311.33">inside corner R{{cad.inside_corner_radius_max_in:.2dot}} max</text>
+  <text class="label" x="530.9" y="311.33">inside corner {{cad.inside_corner_leg_max_in:.3dot}} × 45° max</text>
 </svg>

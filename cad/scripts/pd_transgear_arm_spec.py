@@ -80,9 +80,11 @@ COUNTERBORE_PREFIX = "<HOLE-SPOT> <MOD-DIAM>"
 # section A-A's ".38 min."; pd_transgear_pin_spec.SEAT_FILLET_SUFFIX is the
 # same form for a MAX).
 MIN_SUFFIX = " MIN"
-# The spot face's floor corner prints its one limit the same way, R.020 MAX
-# (pd_transgear_arm_geometry.SPOT_FACE_CORNER_R_MAX).
-MAX_SUFFIX = " MAX"
+# The spot face's floor corner prints its one limit the same way, its leg
+# then " X 45° MAX" (.020 X 45° MAX, owner ruling 2026-12-09, #4073;
+# pd_transgear_arm_geometry.SPOT_FACE_CORNER_CHAMFER_MAX; the arbor key's
+# " X 45°" form, dt_cone_gear_tl_arbor_key_spec.BOTTOM_CHAMFER_SUFFIX).
+CORNER_CHAMFER_SUFFIX = " X 45° MAX"
 # Floor from the FRONT face: the MHA-PD-VN-63 spring's room under the head (R9-71).
 SPOT_FACE_FLOOR_TOLERANCE = ARM.SPOT_FACE_FLOOR_TOLERANCE
 
@@ -267,7 +269,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "PivotBoreProfile": {"PivotBoreDia"},
     "PinBoreProfile": {"PinBoreDia"},
     "PinBoreRearMouthProfile": {"PinMouthChamfer"},
-    "SpotFaceProfile": {"SpotFaceDia", "FloorDepth", "SpotCornerR"},
+    "SpotFaceProfile": {"SpotFaceDia", "FloorDepth", "SpotCornerChamfer"},
     "StationReference": {"PinStation", "PlateTapStation1", "PlateTapStation2"},
     "PinHoleProfile": {"PinHoleDia", "PinHoleZ"},
     "PinHole": {"PinHoleDepth"},
@@ -287,7 +289,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "SpotFaceProfile": {
         "SpotFaceDia": SPOT_FACE_DIA_PLACES,
         "FloorDepth": SPOT_FACE_FLOOR_PLACES,
-        "SpotCornerR": ARM.SPOT_FACE_CORNER_R_PLACES,
+        "SpotCornerChamfer": ARM.SPOT_FACE_CORNER_CHAMFER_PLACES,
     },
     "StationReference": {
         "PinStation": STATION_PLACES,

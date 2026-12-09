@@ -120,19 +120,17 @@ saw_clear_min_mm = 2.0
 parallel_clear_min_mm = 1.0
 # The bridge left at each arbor end's apex: 3 mm wide, the full thickness.
 bridge_width_mm = 3.0
-# Facing: the 1/2 in carbide end mill (shop endmill-carbide-3fl-1-2) at the
-# measured setting em-half-carbide-1018-3439-face (shop common.toml;
-# cad/config/shop-equipment/measured-cuts.toml: dechatter session of
-# 2026-11-23, #3439, stable to 1.27 mm deep and 6.4 mm wide at 2420-2490 rpm
-# in the cut, conventional, half_mill_projection_mm out of the collet being
-# the longer end of the stick-out it allows), equal passes no wider than its
-# 6.4 mm, the first engaging one stepover and the last overhanging the far
-# edge: six of 5.375 mm across the 1-1/4 in bar (five would need 6.45, over
-# the limit); the zigzag climbs on every other pass, which the session did
-# not measure. Face B comes down to the thickness from the bar's
-# 3/8 in in one level (cam.py checks the skim).
+# Facing: the 1/2 in carbide end mill, Haas 03-0060 (shop
+# endmill-ferrous-1-2-var-4fl) at the chart setting
+# endmill-ferrous-1-2-var-4fl-1018-cf-haas (shop common.toml; chart setting,
+# NOT measured; the dechatter session #4074 replaces it), equal passes no
+# wider than the Haas chart's side-milling ae of 0.5 × D, 6.35 mm, the first
+# engaging one stepover and the last overhanging the far edge: six of 5.375
+# mm across the 1-1/4 in bar (five would need 6.45, over the limit); the
+# zigzag climbs on every other pass. Face B comes down to the thickness from
+# the bar's 3/8 in in one level (cam.py checks the skim).
 face_cutter_dia_mm = 12.7
-face_stepover_max_mm = 6.4
+face_stepover_max_mm = 6.35
 face_b_skim_mm = 0.381
 # Bores: spot Ø.118 with the trade-size 1 carbide centre drill (1/8 body),
 # under the C and 5/16 drills (no chamfer at the mouth); each drill through, its
@@ -221,14 +219,15 @@ blank_top_mm = 9.525
 strap_width_mm = 15.0
 # Machine-capacity inputs (mm): tool lengths from spindle nose to tip.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
+weldon_holder_gauge_mm = 31.75  # HA: holders.end-mill-holder-r8-1-2.gauge_len_in (1.25 in)
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
-# 1/2 in end mill, 3 in overall: set 1.12 in (28.45 mm) out of the collet
-# (owner, Pedro, 2026-11-24: "28.45"), the longer end of the stick-out its
-# measured setting allows (cad/config/shop-equipment/measured-cuts.toml:
-# 27.94 to 28.45 mm); the 1/8 in end mill, 1-1/2 in overall: at least 5/8 in
-# out (its
-# 1/2 in flutes clear).
-half_mill_projection_mm = 28.45
+# 1/2 in end mill, Haas 03-0060, 3 in overall, in the Shars 202-5303 Weldon
+# holder (shop-equipment holders.end-mill-holder-r8-1-2): the set screw on
+# the shank's flat fixes its stick-out, 1.43 in (36.32 mm) from the holder's
+# face to the tip (owner's calipers, 2026-12-09: "03-0060 projection 1.43
+# in"); the 1/8 in end mill, 1-1/2 in overall, in its collet: at least 5/8
+# in out (its 1/2 in flutes clear).
+half_mill_projection_mm = 36.32
 eighth_mill_projection_min_mm = 15.875
 # ANSI B94.2 straight-shank chucking reamer, 6 in overall at .2510; the #26
 # jobber drill 2-7/8 in (ASME B94.11M), dt-pinion-bracket-04-edge's longest tool;
@@ -240,8 +239,8 @@ centre_drill_oal_mm = 31.75
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill"
-ref = "endmill-carbide-3fl-1-2"
+name = "1/2 in carbide end mill, Haas 03-0060"
+ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "spot"
 name = "Trade-size 1 carbide centre drill"
@@ -360,15 +359,15 @@ instruction_detailed = "3D probe, its ball {{process.probe_depth_mm:in.3dot}} be
 
 [[setups.operations]]
 instruction = "`G54` Z0: face A on the stacks, set by touching face B near the blank's left end with the 3D probe, less the thickness written beside the L. Then the end mill in."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}`: over the blank near its left end; ball over face B: `G10 L20 P1 Z<the reading beside the L>`. Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}`: over the blank near its left end; ball over face B: `G10 L20 P1 Z<the reading beside the L>`. Probe out. Console `M6 T1` (1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out))."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-bracket-02-flat (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): face B down to Z {{cad.broad_face_b_thickness_mm:in.4dot}} in one level ({{process.face_b_skim_mm:in.3dot}} off the 3/8 in bar), in passes across the blank no wider than {{process.face_stepover_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped: check the thickness."
-settings = "em-half-carbide-1018-3439-face"
+instruction = "Run dt-pinion-bracket-02-flat (`M6 T1`, 1/2 in end mill; set 2800): face B down to Z {{cad.broad_face_b_thickness_mm:in.4dot}} in one level ({{process.face_b_skim_mm:in.3dot}} off the 3/8 in bar), in passes across the blank no wider than {{process.face_stepover_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped: check the thickness."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 inspection = "Thickness {{cad.broad_face_b_thickness_min_in:.3dot}}–{{cad.broad_face_b_thickness_max_in:.3dot}} at the `M6 T2` stop: the calipers' outside jaws at each end, between the jaws, the lower jaw under the blank where it overhangs the parallels."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.broad_face_b_thickness_band_mm}}" }]
 milling_cuts = [

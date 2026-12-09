@@ -200,8 +200,8 @@ def test_a_cut_at_the_wrong_material_setting_is_refused() -> None:
     plan = copy.deepcopy(PLAN)
     for setup in plan["setups"]:
         for op in setup["operations"]:
-            if op.get("settings") == "endmill-carbide-3fl-1-2-4140-ht":
-                op["settings"] = "endmill-carbide-3fl-1-2-1018-cf"
+            if op.get("settings") == "endmill-ferrous-1-2-var-4fl-4140-ht-haas":
+                op["settings"] = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
     with pytest.raises(ValueError, match="is not for 4140-ht-28-32-hrc"):
         _context(plan)
 

@@ -66,11 +66,11 @@ from _hole_spec import blind_cut_dia_mm
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
 from _printed_limits import drilled_limits, limits
+from _printed_tolerance import inside_corner_radius_mm
 from _session import run_build
 import _telemetry
 from ch_fulcrum_keeper_notes import (
     BORE_CALLOUT,
-    CORNER_CALLOUT,
     CROWN_CALLOUT,
     FOOT_HOLE_MATE,
     FOOT_RISE_CALLOUT,
@@ -83,10 +83,7 @@ from ch_fulcrum_keeper_spec import (
     BORE_DIA_BAND,
     BORE_HOLE_SPEC,
     BORE_FROM_SIDE,
-    CORNER_R_BAND,
     CORNER_R_MAX,
-    CORNER_R_PLACES,
-    CORNER_R_TOL_TYPE,
     CROWN_LEAST_R,
     CROWN_MOST_R,
     CROWN_R,
@@ -176,14 +173,14 @@ FOOT_HOLE_THRU = f"{FOOT_HOLE_PROCESS} THRU"
 # The crown tap's native drill size prints .XXX.
 SET_SCREW_CALLOUT_PRECISION = {"hw-tapdrldia": 3}
 # Front-view callouts (#3744 Panel F): FootRise (.227 at .XXX) states the
-# screw engagement it sets in MHA-FR-02, and CornerRadius (R.02 MAX) states
-# the MHA-CH-VN-52 head it clears. End-view callouts: the bore names the
+# screw engagement it sets in MHA-FR-02. The foot-to-lug inside corner prints
+# nothing: the title block's INSIDE CORNERS R.040 MAX governs it (owner ruling
+# 2026-12-09, #4073). End-view callouts: the bore names the
 # process and the shaft it slides on, the crown its full round, and the
 # bore's (.275) reference station off the side face states its place on the
 # width's centre plane.
 FRONT_DIMENSION_CALLOUTS = {
     "FootRise": FOOT_RISE_CALLOUT,
-    "CornerRadius": CORNER_CALLOUT,
 }
 RIGHT_DIMENSION_CALLOUTS = {
     "BoreDia": BORE_CALLOUT,
@@ -195,12 +192,10 @@ DIMENSION_CALLOUTS = {**FRONT_DIMENSION_CALLOUTS, **RIGHT_DIMENSION_CALLOUTS}
 # Front view baselines lengths off the inner lug face (lug thickness below
 # seat, overall length under it). FootRise (.227) keeps its line right of the
 # foot tip while offset_dimension_text places its text at FOOT_RISE_TEXT_XY.
-# CornerRadius (R.02 MAX) sits in the open L-corner above the foot.
 FRONT_KEEP = {
     "LugThickness": (0.080, 0.086),
     "OverallLength": (FRONT_CENTER[0], 0.068),
     "FootRise": (0.136, 0.1036),
-    "CornerRadius": (0.148, 0.136),
     "OverallHeight": (0.080, FRONT_CENTER[1]),
 }
 FOOT_RISE_TEXT_XY = (0.167, 0.080)
@@ -259,7 +254,6 @@ part_metadata(
     ),
     precision_sources=(
         "DRAWING_PRECISION",
-        "CORNER_R_PLACES",
         "FOOT_HOLE_CALLOUT_PRECISION",
         (_SELF, "SET_SCREW_CALLOUT_PRECISION"),
     ),
@@ -365,7 +359,8 @@ requirement(
     precision={"width": _P["Depth"]},
 )
 # The foot-to-lug inside corner (the .227 foot top meets the lug's outer face,
-# along Z): the single limit R.02 MAX (FRONT_KEEP "CornerRadius", #3744 Panel F).
+# along Z): the title block's INSIDE CORNERS R.040 MAX, which the part models
+# at its limit (owner ruling 2026-12-09, #4073; no dimension of its own).
 requirement(
     "inside_corner",
     kind="fillet",
@@ -375,21 +370,11 @@ requirement(
         "at": ([LUG_HALF_T, FOOT_H, 0.0], ("LUG_HALF_T", "FOOT_H")),
         "axis": ((0.0, 0.0, 1.0), (_FRAME,)),
         "radius": (
-            limits(CORNER_R_MAX, CORNER_R_PLACES, CORNER_R_BAND, unit=UNIT),
-            (
-                "CORNER_R_MAX",
-                "CORNER_R_BAND",
-                "CORNER_R_TOL_TYPE",
-                (_SELF, "FRONT_KEEP"),
-            ),
+            [0.0, inside_corner_radius_mm(unit=UNIT)],
+            (("_printed_tolerance", "inside_corner_radius_mm"), "UNIT"),
         ),
         "radius_nominal": (CORNER_R_MAX, ("CORNER_R_MAX",)),
-        "callout": (
-            CORNER_CALLOUT,
-            ((_NOTES, "CORNER_CALLOUT"), (_SELF, "FRONT_DIMENSION_CALLOUTS")),
-        ),
     },
-    precision={"radius": CORNER_R_PLACES},
 )
 # The crown: a full round about the bore axis, tangent to both side faces
 # (RIGHT_KEEP "CrownRadius", printed as the reference (R.275) with FULL R).
@@ -555,30 +540,6 @@ def _one(adapter: Any, annotations: list[Any], name: str) -> Any:
     if len(matches) != 1:
         raise RuntimeError(f"expected one {name} dimension, found {len(matches)}")
     return matches[0]
-
-
-@_telemetry.traced("drawing.fulcrum_keeper.corner_radius")
-def _dress_corner_radius(adapter: Any, annotations: list[Any]) -> None:
-    """Prove the front view's CornerRadius prints the part's R.02 MAX and stop
-    its leader at the arc (draw_ch_pivot_bracket._dress_corner_radius)."""
-    annotation = _early_bound(_one(adapter, annotations, "CornerRadius"), "IAnnotation")
-    display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
-    if bool(display.Diametric):
-        raise RuntimeError("the imported corner radius is not radial")
-    dimension = _early_bound(display.GetDimension2(0), "IDimension")
-    tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
-    if int(tolerance.Type) != CORNER_R_TOL_TYPE:
-        raise RuntimeError(
-            f"CornerRadius lost its native MAX type: {int(tolerance.Type)}"
-        )
-    if not math.isclose(
-        float(dimension.SystemValue), CORNER_R_MAX / 1000.0, abs_tol=1e-9
-    ):
-        raise RuntimeError("CornerRadius does not measure the corner fillet")
-    display.ArcExtensionLineOrOppositeSide = False
-    if bool(display.ArcExtensionLineOrOppositeSide):
-        raise RuntimeError("CornerRadius leader still runs to the opposite side")
-    _telemetry.info(f"corner radius: text {display.GetText(1)!r}, MAX type")
 
 
 @_telemetry.traced("drawing.fulcrum_keeper.crown_radius")
@@ -853,7 +814,6 @@ def build(adapter: Any) -> dict[str, str]:
     )
     for name in NEAR_SIDE_DIAMETERS:
         set_near_side_diameter(_one(adapter, right_annotations, name), f"keeper {name}")
-    _dress_corner_radius(adapter, front_annotations)
     _dress_crown_radius(adapter, right_annotations)
     offset_dimension_text(
         adapter, front_annotations, {"FootRise": FOOT_RISE_TEXT_XY}

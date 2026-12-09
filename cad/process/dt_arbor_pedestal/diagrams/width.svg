@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- 4 px/mm. Across the jaws seen from the RIGHT end: +Y (the fixed jaw, F) right, +X out of the page; X0, the blank's left end, away from you. The 13/16 + 1/2 in stacks (riser_height_mm 33.3375) 1/8 in thick against each jaw. The 1/2 in end mill (50.8 px, 12 % end arc) on dt-arbor-pedestal-01-width's first level Z 24.638, on the pass Y -9.775 (wholly over the blank), running +X toward you (NC line 33); drawn short to a break (the collet not on record). -->
+  <!-- 4 px/mm. Across the jaws seen from the RIGHT end: +Y (the fixed jaw, F) right, +X out of the page; X0, the blank's left end, away from you. The 13/16 + 1/2 in stacks (riser_height_mm 33.3375) 1/8 in thick against each jaw. The 1/2 in end mill, Haas 03-0060 (50.8 px, 12 % end arc) on dt-arbor-pedestal-01-width's first level Z 24.638, on the pass Y -9.775 (wholly over the blank), running +X toward you (NC line 33); drawn short to a break (the Weldon holder not drawn). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 2 (dt-arbor-pedestal-01-width), 4 px/mm: face the top down to the width; it becomes E</text>
   <rect class="fixture-vise" x="111.5" y="360" width="277" height="14"/>
