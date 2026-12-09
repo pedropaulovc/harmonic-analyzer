@@ -407,6 +407,16 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         _agree(plan, key, value)
     _agree(plan, "crank_bore_depth_in", g["north"] + g["south"])
     _agree(plan, "journal_bore_depth_in", 2 * g["pad_face"])
+    # The bonds (note 4): each piece is turned to its hole as measured, inside
+    # the window from the hole's largest reading less the band's top to its
+    # smallest less the band's bottom. The hole is accepted while that window
+    # is process.bond_window_min_in or wider; the aim is the window's middle.
+    for name in ("cone_boss", "crank_boss"):
+        lo, hi = features["features"][name]["bond_clearance"]
+        if not math.isclose(p["bond_aim_in"] * IN, (lo + hi) / 2, abs_tol=0.001):
+            raise ValueError(f"process.bond_aim_in is not the middle of {name}'s bond_clearance")
+        if p["bond_window_min_in"] * IN > hi - lo:
+            raise ValueError(f"process.bond_window_min_in is wider than {name}'s bond_clearance")
     # The 1/2 end mill's printed stickout: the cross-bore's bottom below the
     # head's crown, plus .25 for the collet nut.
     if p["endmill_out_in"] * IN < g["head_r_max"] - p["cross_bore_bottom_in"] * IN + 0.25 * IN:
