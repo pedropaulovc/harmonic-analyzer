@@ -107,6 +107,17 @@ blank_thickness_in = 0.5
 # band, stop.
 blank_thickness_min_in = 0.495
 blank_thickness_max_in = 0.505
+# The probe's reach (#4213: .80 of stylus taken, the body R .83): nothing
+# within .83 of its axis may stand over .80 above the ball's centre. Setup
+# 2's bar stands 1.50 over the table and its step clamps' studs and nuts
+# (sizes not on record) far higher, on two lines 1.50 and 5.00 behind the
+# bar's front edge. So the table touch is 2 in left of the bar, midway
+# between the left clamps (1.75 off each line); the left-end touch .15
+# behind the front edge (1.35 off the front line, .52 left for half a clamp
+# or nut), the ball .10 under the bar's top; the front-edge touch has no
+# clamp nearer than 1.50. Setup 3's touches (the top parallel and the fixed
+# jaw with no plate in, the plate's end, the pockets) have nothing over the
+# plate's top within reach.
 # Work-zero entries (mm, model frame): the 3D probe's ball centre its
 # effective radius (1.4515, cnc.toml cnc.touch-probe) off the edge it
 # touches; its Z touch reads the face itself. Z: ch-rocker-strap-tl-sub-plate-01-split-edges
@@ -342,8 +353,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.length_mm}}"], supports_mm = ["{{process.strap_inset_mm}}", "{{process.strap_right_x_mm}}"], section_mm = { y = "{{cad.width_mm}}", z = "{{cad.thickness_mm}}" } }
 
 [[setups.operations]]
-instruction = "Once per table setup, the bar clamped. 3D probe, ball over the table beside the bar: `G10 L20 P1 Z-{{process.sp01_table_z_mm:in.4dot}}` (1-2-3 block −{{process.block_height_mm:in.4dot}} − plate top over the underside .4160). On the bar's left end: `G10 L20 P1 X{{process.sp01_x_set_mm:in.4dot}}` (left end −.5000 − probe radius .0571); on its front edge: `G10 L20 P1 Y{{process.sp01_y_set_mm:in.4dot}}` (front edge −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}} − probe radius .0571). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-instruction_detailed = "Once per table setup, the bar clamped. 3D probe, ball over the table beside the bar: `G10 L20 P1 Z-{{process.sp01_table_z_mm:in.4dot}}` (1-2-3 block −{{process.block_height_mm:in.4dot}} − plate top over the underside .4160). On the bar's left end toward +X: `G10 L20 P1 X{{process.sp01_x_set_mm:in.4dot}}` (left end −.5000 − probe radius .0571); on its front edge toward +Y: `G10 L20 P1 Y{{process.sp01_y_set_mm:in.4dot}}` (front edge −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}} − probe radius .0571). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction = "Once per table setup, the bar clamped. 3D probe, ball on the table's top (not over a T-slot) about 2 in left of the bar's left end, midway between the two left clamps: `G10 L20 P1 Z-{{process.sp01_table_z_mm:in.4dot}}` (1-2-3 block −{{process.block_height_mm:in.4dot}} − plate top over the underside .4160). On the bar's left end, .15 behind its front edge, the ball .10 below the bar's top: `G10 L20 P1 X{{process.sp01_x_set_mm:in.4dot}}` (left end −.5000 − probe radius .0571); on its front edge, the ball .10 below its top: `G10 L20 P1 Y{{process.sp01_y_set_mm:in.4dot}}` (front edge −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}} − probe radius .0571). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction_detailed = "Once per table setup, the bar clamped. 3D probe, ball on the table's top (not over a T-slot) about 2 in left of the bar's left end, midway between the two left clamps: `G10 L20 P1 Z-{{process.sp01_table_z_mm:in.4dot}}` (1-2-3 block −{{process.block_height_mm:in.4dot}} − plate top over the underside .4160). On the bar's left end toward +X, .15 behind its front edge, the ball .10 below the bar's top: `G10 L20 P1 X{{process.sp01_x_set_mm:in.4dot}}` (left end −.5000 − probe radius .0571); on its front edge toward +Y, the ball .10 below its top: `G10 L20 P1 Y{{process.sp01_y_set_mm:in.4dot}}` (front edge −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}} − probe radius .0571). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -619,7 +630,7 @@ instruction_detailed = "Before unclamping. Spindle off: tap guide out, the edge 
 
 [[setups.operations]]
 instruction = "The pockets' far walls (3D probe), against this setup's Inspection."
-instruction_detailed = "`M5`, spindle stopped: edge finder out, 3D probe in (console `M6 T99`, as the standing page's Tool changes row; no Z0 set). The ball's bottom on the plate top beside pocket 1, a .002 leaf just dragging under it: note DRO Z; lift, pull the leaf. In each pocket, Z to the noted Z − .102 (the ball's bottom .100 below the plate top, its centre about .04 below), then into the pocket toward −Y onto its far wall (the one farthest from the fence): DRO Y less .0571 is the wall. Band: this setup's Inspection."
+instruction_detailed = "`M5`, spindle stopped: edge finder out, 3D probe in (console `M6 T99`, as the standing page's Tool changes row; no Z0 set). The ball's bottom on the plate top beside pocket 1, a .002 leaf just dragging under it: note DRO Z; lift, pull the leaf. Each pocket in turn: Z up clear; MDI `G0 X<its station> Y-1.6900` (its middle; stations X {{cad.pocket_stations_in}}); Z to the noted Z − .102 (the ball's bottom .100 below the plate top, its centre about .04 below); `G91 G38.2 Y-.2500 F1.18`, `G90`, onto its far wall (the one farthest from the fence): DRO Y less .0571 is the wall. Band: this setup's Inspection."
 
 [[setups.operations]]
 instruction = "Before unclamping: the counterbore's centre (DTI), against this setup's Inspection."
