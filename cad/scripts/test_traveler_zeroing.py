@@ -86,7 +86,7 @@ KEEP_EDGE_FINDER: dict[str, dict[str, str]] = {
         "`M5`, spindle stopped: edge finder out, 3D probe in.": "the edge finder kept for the cut fence and stop faces comes out before the probe goes in: " + _LOW,
     },
     "dt_arbor_pedestal": {
-        "Edge finder (900 rpm), not the probe (on N, .20 tall, its body would come down on the strap's top .70 away): its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000`.": _DEEP,
+        "Edge finder (900 rpm), not the probe (on N, .20 tall, its body would come down on the strap's top .70 away): its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000` (N .0000 + edge finder radius .1000).": _DEEP,
         "the .200 edge finder, its tip on the foot above the parallels.": _DEEP,
     },
     "pd_feed_rack": {
