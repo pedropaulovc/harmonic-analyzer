@@ -305,7 +305,8 @@ def test_the_standing_page_prints_the_shop_values() -> None:
 
 def test_the_standing_page_names_the_radius_its_zeroing_row_uses() -> None:
     texts = dict(standing_texts())
-    zeroing = next(text for text in texts.values() if "G38.2" in text)
-    assert f"stops the probe radius, {probe_radius_in()}, short" in zeroing
+    zeroing = next(text for text in texts.values() if "the trigger the controller latched" in text)
+    assert f"plus or minus the probe radius, {probe_radius_in()}" in zeroing
+    assert f"`G10 L20 P1 X<n − {probe_radius_in()}>` touching toward +X" in zeroing
     assert derivation_findings(zeroing, {}) == []
     assert all(derivation_findings(text, {}) == [] for _, text in printed(texts, "standing"))

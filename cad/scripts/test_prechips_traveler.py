@@ -609,13 +609,13 @@ def test_standing_renders_the_shop_page_and_prints_it_beside(process, shop, monk
     assert _printed(pdf) == html.resolve().as_uri()
 
 
-def test_standing_on_two_sheets_passes(process, shop, monkeypatch):
-    # Owner 2026-12-02 (#3993): the shop values may take a second sheet.
+def test_standing_on_any_number_of_sheets_passes(process, shop, monkeypatch):
+    # Owner 2026-12-09: the standing page has no sheet limit.
     out, _author = process
     _uv_stub(monkeypatch)
     monkeypatch.setattr(
         wrapper, "print_pdf",
-        lambda _browser, html, pdf: pdf.write_bytes(_pdf(html.resolve().as_uri(), sheets=2)),
+        lambda _browser, html, pdf: pdf.write_bytes(_pdf(html.resolve().as_uri(), sheets=3)),
     )
     assert wrapper.main(["--standing", "--out", str(out)]) == 0
     assert all(path.exists() for path in wrapper.standing_paths(out))
@@ -671,13 +671,10 @@ def test_standing_failed_print_removes_the_page(process, shop, monkeypatch):
 
 
 @pytest.mark.parametrize(("printed", "error"), [
-    (lambda uri: _pdf(uri, sheets=3), "the page prints on 3 sheets; the owner's limit is 2 "
-     "(shorten a row, or tighten prechips' standing layout)"),
-    (lambda uri: _pdf(uri, sheets=0), "the page prints on 0 sheets; the owner's limit is 2 "
-     "(shorten a row, or tighten prechips' standing layout)"),
+    (lambda uri: _pdf(uri, sheets=0), "the page prints on 0 sheets"),
     (lambda uri: b"%PDF-1.4 " + uri.encode(), "shop-standing-instructions.pdf is not a readable PDF"),
 ])
-def test_standing_off_its_sheet_limit_fails_and_removes_the_page(
+def test_standing_print_without_a_sheet_fails_and_removes_the_page(
     process, shop, monkeypatch, printed, error,
 ):
     out, _author = process

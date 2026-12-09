@@ -4,16 +4,17 @@ Issue #3867 (owner 2026-11-29: the 3D touch probe on the FluidNC probe pin
 sets the zeros, and nothing but the probe goes on the work; since 2026-12-07
 the probe is a XUNKUANER WP-500 and the tool setter a Bobbercycle, owner's
 probing manual cncjs-whb04b6-el400-integration PR #40): the mechanical edge
-finder and the end mill dragged on a feeler leaf gave way to touches the
-controller stops on. The shop's standing page (row "Zeroing") prints the
-touch once: an incremental ``G38.2`` toward the face at ``F1.18``, back to
-``G90``, then the step's ``G10 L20 P1``; after a Z0 set, the probe widget's
-Setter reference with current tool stores the setter reference again. A
-side touch stops with the ball's centre the probe's effective radius short
-of the face, which is half the calibrated effective tip in the inventory
-(``cnc.toml`` ``cnc.touch-probe``, the WP-500's at F30 mm/min, owner ruling
-2026-12-08, #4213); a plan whose recipe needs it carries it as
-``process.probe_radius_mm``.
+finder and the end mill dragged on a feeler leaf gave way to the probe. The
+shop's standing page (row "Zeroing") sets every zero as the owner's probing
+manual does (owner rulings 2026-12-08/09): on the trigger the controller
+latched, never where the probe stopped, by the probe widget (X, Y on its
+Zero tab, Z by Z zero + setter reference), a step's entry then typed from
+the DRO; without the widget, the manual's own fallbacks (Appendix C's Z
+macro, Appendix A's X/Y by hand), never a stop-based ``G38.2``. A side
+entry carries the probe's effective radius, half the calibrated effective
+tip in the inventory (``cnc.toml`` ``cnc.touch-probe``, the WP-500's at F30
+mm/min, owner ruling 2026-12-08, #4213); a plan whose recipe needs it
+carries it as ``process.probe_radius_mm``.
 
 Across every printed string of an enrolled plan, its pictures' text and the
 standing page:
@@ -23,7 +24,8 @@ standing page:
 - no Z zero set by a hand touch (a tool dragged on a feeler leaf or a gauge
   block), unless kept for a named reason in :data:`KEEP_HAND_Z` (the probe
   cannot reach there), and no plate or puck on the work;
-- every ``G38.2`` is the standing touch: incremental (``G91`` right before
+- every ``G38.2`` a plan still prints (until #4253 converts them) is
+  incremental (``G91`` right before
   it), back to ``G90`` right after, at the calibration feed, with no ``P``
   word (FluidNC applies it raw in millimetres, with no tool length offset);
 - the probe radius the standing page and the plans print is the inventory's,
@@ -297,17 +299,24 @@ def test_every_kept_hand_method_still_prints_and_says_why(table: dict[str, dict[
     assert stale == [], "\n".join(stale)
 
 
-def test_the_standing_page_prints_the_touch_and_the_radius() -> None:
+def test_the_standing_page_zeroes_on_the_latched_trigger() -> None:
     texts = list(standing_texts())
-    zeroing = [text for _, text in texts if "G38.2" in text]
-    assert len(zeroing) == 1, "the standing page prints the touch once"
+    # No stop-based touch anywhere on the page (owner 2026-12-09): no zero
+    # at the stop position, and no G38.2 fallback.
+    assert not any(G38.search(text) for _, text in texts)
+    zeroing = [text for _, text in texts if "the trigger the controller latched" in text]
+    assert len(zeroing) == 1, "the standing page prints the zeroing once"
     text = zeroing[0]
-    assert f"G10 L20 P1 X-{probe_radius_in()}" in text and f"stops the probe radius, {probe_radius_in()}, short" in text
-    # Zeros come from the latched trigger (the probing manual): the widget's
-    # Zero tab and Z zero + setter reference; the G38.2 line is the X/Y
-    # fallback without the widget (Z's is its macro).
-    assert "latched trigger" in text and "Zero tab" in text and "Z by Z zero + setter reference" in text
-    assert {m[1] for m in TOUCH.finditer(text)} == {"X"}
+    radius = probe_radius_in()
+    assert "never from where the probe stopped" in text
+    assert "Zero tab" in text and "Z zero + setter reference" in text
+    assert f"the probe radius, {radius}" in text
+    assert f"`G10 L20 P1 X<n − {radius}>` touching toward +X, `X<n + {radius}>` toward −X" in text
+    assert "`G10 L20 P1 X<the DRO X + n>`" in text
+    # The fallbacks are the manual's: Appendix C's Z macro, and for X and Y
+    # (no macro) Appendix A's "3D probe out of service" line.
+    assert "Appendix C): Z by the macro `0 Z zero + setter reference`" in text
+    assert "Appendix A (3D probe out of service) says: no XY probing, zero X and Y by hand" in text
     assert findings(texts, KEEP_STANDING_FINDER, {}, plan=False) == []
 
 

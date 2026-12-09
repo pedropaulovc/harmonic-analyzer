@@ -1,8 +1,9 @@
 # The shop's standing instructions (owner 2026-11-25: "a generic instructions
 # page with any disclaimers that apply to all travelers this way all reviewers
-# are on the same page on what is common sense"). At most two sheets (one by
-# design; owner 2026-12-02, #3993: a second for the shop values), rendered on its own
-# by `prechips standing cad/process/shop` (cad/scripts/prechips_traveler.py),
+# are on the same page on what is common sense"). As many sheets as its rows
+# need (owner 2026-12-09, relayed by Main: the standing page has no sheet
+# limit), rendered on its own by `prechips standing cad/process/shop`
+# (cad/scripts/prechips_traveler.py),
 # shipped once per release as travelers/shop-standing-instructions.pdf, and
 # given to every traveler review as common sense in this shop: a traveler does
 # not repeat or re-word anything here; it prints a caution only at the step
@@ -177,26 +178,36 @@ rows = [
   # head over the setter and a step may go on from the touched face (a
   # raise, a DRO read, a second touch). A DRO-only Z read sets no Z0 and
   # takes no reference. `$#` prints mm; only typed values are inches.
-  ["Shifting a zero; a file's first part", "`<...>` in a line to type is a number: type what it works out to, no brackets. Axes stopped, no jog between reading the DRO and sending: `G10 L20 P1 Z<the DRO Z + d>` lowers Z0 d, `− d` raises it; on X or Y, `+ d` moves the zero toward −. Never type a `$#` value or `G10 L2` (mm). After any Z0 set or shift, any tool: Setter reference with current tool, that tool still in, before the next tool change, then `G20` (it parks over the setter like one). Prove each file in air on its first part, Z0 shifted up 1.0000 and back after: watch every move, through every `M6`, clear the work, jaws, parallels, clamps and stop."],
-  # X and Y zeros with the 3D probe (#3867; inventory gauges.touch-probe-3d).
-  # .0571 is the WP-500's radius, half its effective tip, 2.903 mm,
-  # calibrated at F30 mm/min (cnc.toml cnc.touch-probe; owner ruling
-  # 2026-12-08, relayed by Main: "travelers adopt F30 and .0571, matching
-  # the widget"; #4213; PR #40 Appendix B). F1.18 is 29.97 mm/min. X/Y
-  # travel .2000 from .05-.10 off passes the face by .10-.15. Every G38.2 is
-  # incremental and the next line returns to G90; no P word (FluidNC applies
-  # it raw in mm, with no tool length). Z by the same downward touch; a Z0
-  # set takes its setter reference as "Shifting a zero" says. A Z0 on a
-  # flat face may come from the widget's Z zero +
-  # setter reference (section 4 step 2: 3-8 mm over, the tap gate), which
-  # sets G54 Z at the trigger and the reference in one step. The machine
-  # coasts past the trigger before it stops (the probing manual, section 1:
-  # .106 mm after an F100 search; not measured at F30), and the widget zeros
-  # on the latched trigger, so the row sends the operator to the widget and
-  # keeps a step's G38.2/G10 lines only as the no-widget fallback (owner
-  # 2026-12-09, relayed by Main: travelers conform to the probing manual;
-  # the plans' steps convert in the follow-up).
-  ["Zeroing", "3D probe, spindle off, ball trued to .0002. Zero on the latched trigger: X, Y by the probe widget's Zero tab, Z by Z zero + setter reference; a step's `X<n − .0571>` (Y, Z alike) is then `G10 L20 P1 X<the DRO X + n>`. No widget: .05–.10 off, `G91 G38.2 X.2000 F1.18`, `G90`; it stops the probe radius, .0571, short, plus its coast: `G10 L20 P1 X-.0571`."],
+  ["Shifting a zero; a file's first part", "`<...>` in a line to type is a number: type what it works out to, no brackets (sent so, it is refused). Axes stopped, no jog between reading the DRO and sending: `G10 L20 P1 Z<the DRO Z + d>` lowers Z0 d, `− d` raises it; on X or Y, `+ d` moves the zero toward −. Never type a `$#` value or `G10 L2` (mm). After any Z0 set or shift, any tool: Setter reference with current tool, that tool still in, before the next tool change, then `G20` (it parks over the setter like one). Prove each file in air on its first part, Z0 shifted up 1.0000 and back after: watch every move, through every `M6`, clear the work, jaws, parallels, clamps and stop."],
+  # Zeros with the 3D probe (#3867; inventory gauges.touch-probe-3d), as the
+  # owner's probing manual (pedropaulovc/cncjs-whb04b6-el400-integration
+  # docs/probing/README.md) sets them; owner rulings 2026-12-08/09, relayed
+  # by Main: X/Y zeros by the widget's Zero tab on the latched trigger,
+  # ± 2.903/2; Z zeros by Z zero + setter reference; offsets typed from the
+  # DRO after a widget zero; no zero ever taken at the stop position; the
+  # fallback is what the manual names, never a stop-based G38.2/G10 line.
+  # - Latched trigger: section 1 (FluidNC latches #5061-#5063 at the
+  #   trigger; the machine coasts about 0.1 mm past it, 0.106 mm after an
+  #   F100 search, so a zero at the stop would carry the overtravel).
+  # - X, Y: section 4 step 1 (Zero tab, X/Y/XY and the corner; 5-10 mm off
+  #   each face, the ball below the top; the connection test; Work X/Y from
+  #   the slow F30 trigger ± the tip radius, the head left 2 mm off the last
+  #   face). .0571 is that radius in inches, half the effective tip, 2.903
+  #   mm, calibrated at F30 mm/min (cnc.toml cnc.touch-probe; owner ruling
+  #   2026-12-08: "travelers adopt F30 and .0571, matching the widget";
+  #   #4213; Appendix B).
+  # - Z: section 4 step 2 (3-8 mm over a flat spot, the tap gate; G54 Z at
+  #   the trigger, then the setter reference, the head left over the
+  #   setter at Z -5).
+  # - A step's entry: the plans print the touch's G10 L20 line, the face at n
+  #   (n − .0571 toward +X, n + .0571 toward −X; Z's has no radius). After
+  #   the widget's zero puts the face at 0, `G10 L20 P1 X<the DRO X + n>`
+  #   moves it to n, the shift "Shifting a zero" defines (a Z shift takes its
+  #   setter reference there). The plans' own steps convert to this in #4253.
+  # - No widget: Appendix C, macros for Z zero + setter reference (0) and the
+  #   setter, none for X or Y; for X and Y the page prints Appendix A's "3D
+  #   probe out of service" line, "No XY probing: zero X and Y by hand".
+  ["Zeroing", "3D probe, spindle off, ball trued to .0002. Every zero comes from the trigger the controller latched, set by the probe widget, never from where the probe stopped: it coasts past the trigger. X, Y: Zero tab, X, Y or XY and the corner on the side the step touches from; the ball 5–10 mm (.20–.40) off each face and below its top; Probe, push the stylus for the connection test, Start probe. The face is then 0: the trigger plus or minus the probe radius, .0571. Z: the ball 3–8 mm (.12–.31) over a flat spot of the face; Tool change tab, Z zero + setter reference, tap the stylus sideways: Z0 on the face and its setter reference in one step; the head parks over the setter like a tool change. A step's entry after its touch sets the face at n: `G10 L20 P1 X<n − .0571>` touching toward +X, `X<n + .0571>` toward −X (Y alike), `Z<n>`. After the widget's zero, n = 0 needs nothing more; any other n: axes stopped, `G10 L20 P1 X<the DRO X + n>` (Y, Z alike; a Z one as Shifting a zero says). No widget (the probing manual, Appendix C): Z by the macro `0 Z zero + setter reference`; it has no X or Y macro, and its Appendix A (3D probe out of service) says: no XY probing, zero X and Y by hand."],
   ["Work stop", "HHIP stop, its 3/8 rod between the jaws: lock it on the first part after the touch-offs, later parts against it; slide it out before a touch-off beside the work."],
 ]
 
@@ -247,7 +258,7 @@ rows = [
 title = "Shop values the travelers use"
 rows = [
   ["How a traveler uses them", "By name: an entry that adds one shows its terms, `G10 L20 P1 X-.5571` (left end −.5000 − probe radius .0571)."],
-  ["Probe radius", ".0571: half the WP-500's calibrated effective tip, 2.903 mm, at F1.18 (cnc.touch-probe)."],
+  ["Probe radius", ".0571: half the WP-500's calibrated effective tip, 2.903 mm, at the widget's slow find, 30 mm/min (cnc.touch-probe)."],
   ["Probe body", "Ø1.654, 2.008 long; its bottom face 1.358 above the ball's centre: the WP-500 vendor's nominal drawing (gauges.touch-probe-3d)."],
   ["Ball radius", ".0592: half the WP-500's ruby ball, Ø3.007 mm miked; where a step places the ball's centre, never as a probe radius (tools.touch-probe-3d)."],
   ["Edge finder radius", ".1000: half its .200 tip (tools.edge-finder)."],
