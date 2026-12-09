@@ -334,7 +334,7 @@ milling_cuts = [
 steps = [
   { kind = "action", text = "The 4-40 tap in the T-handle tap wrench with the centre hole in its top (the tap guide's point seats in it). Before the first tap file, measure it from its point to the wrench's centre hole: calipers, or the combination square's 12 in blade." },
   { kind = "check", text = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in." },
-  { kind = "stop", text = "Over: do not tap on this setup; fit a shorter tap or the other T-handle wrench and measure again." },
+  { kind = "stop", text = "Over: do not tap on this setup; slide the tap farther into the wrench's chuck and measure again. Still over: the tap guide cannot reach it here; leave the hole untapped and stop the traveler." },
 ]
 
 [[setups.operations]]
