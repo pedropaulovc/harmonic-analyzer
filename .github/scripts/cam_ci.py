@@ -126,8 +126,26 @@ def _closure(control, stems: list[str]) -> list:
 
 
 # Inputs of every cam:* closure that no file_dep names: the graph and its
-# actions (dodo.py) and the Python environment the posts run in.
-_GLOBAL_INPUTS = ("dodo.py", "pyproject.toml", "uv.lock")
+# actions (dodo.py), the Python environment the posts run in, and the job
+# itself: the workflow (FreeCAD's version and install), this script (the post)
+# and the FreeCAD positive control, which no other CI job runs (_UNGATED).
+_GLOBAL_INPUTS = (
+    "dodo.py",
+    "pyproject.toml",
+    "uv.lock",
+    ".github/workflows/offline-cam.yml",
+    ".github/scripts/cam_ci.py",
+    "cad/scripts/test_cam_nc_freecad.py",
+)
+
+
+def _global_digests(root: Path) -> dict[str, str]:
+    """Each of ``_GLOBAL_INPUTS`` in ``root``, by its Git-canonical bytes."""
+    return {
+        name: hashlib.sha256(dodo._canonical_file_bytes(str(root / name))).hexdigest()
+        if (root / name).is_file() else "-"
+        for name in _GLOBAL_INPUTS
+    }
 
 
 def fingerprints(control) -> dict[str, str]:
@@ -139,15 +157,13 @@ def fingerprints(control) -> dict[str, str]:
     is moved only by its other inputs and, through the part's key, by the
     part), each other task's source inputs (every file_dep no task of the
     closure produces) by doit's own content digest, the closure's task names,
-    and the bytes of ``_GLOBAL_INPUTS``. Every generated input of the closure
-    is produced inside it from those, and a cache key names its archive
-    (create-only), so two checkouts with equal digests post the same programs.
+    and ``_GLOBAL_INPUTS``. Every generated input of the closure is produced
+    inside it from those, and a cache key names its archive (create-only), so
+    two checkouts with equal digests post the same programs.
     """
     shared = hashlib.sha256()
-    for name in _GLOBAL_INPUTS:
-        path = REPO / name
-        shared.update(f"{name}\0".encode())
-        shared.update(hashlib.sha256(path.read_bytes()).digest() if path.is_file() else b"-")
+    for name, digest in _global_digests(REPO).items():
+        shared.update(f"{name}\0{digest}\0".encode())
     parts: dict[str, str] = {}
 
     def part(task) -> str:
@@ -177,17 +193,35 @@ def fingerprints(control) -> dict[str, str]:
 
 def _scope(control, base: Path) -> tuple[list[str], str]:
     """The CAM stems whose fingerprint differs from ``base``'s (a checkout of
-    the PR's base), and why; every stem when the base cannot be fingerprinted."""
+    the PR's base), and why; every stem when a global input differs or the
+    base cannot be fingerprinted."""
+    base = base.resolve()
+    every = list(_cam_programs.CAM_STEMS)
+    theirs = _global_digests(base)
+    changed = [name for name, digest in _global_digests(REPO).items() if theirs[name] != digest]
+    if changed:
+        return every, f"{', '.join(changed)} differ from the PR base: every stem"
     out = base.parent / f"{base.name}-cam-fingerprints.json"
-    # The base's own graph, in its own environment, beside this one's.
+    out.unlink(missing_ok=True)
+    # The base's own graph, in its own environment (not this one's .venv),
+    # beside this one's.
+    env = {
+        key: value for key, value in os.environ.items()
+        if key not in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT", "UV_NO_SYNC", "PYTHONPATH")
+    }
     other = subprocess.Popen(
         ["uv", "run", "--frozen", "python", str(Path(__file__).resolve()),
          "--fingerprints", str(out)],
-        cwd=base,
+        cwd=base, env=env,
     )
-    mine = fingerprints(control)
+    try:
+        mine = fingerprints(control)
+    except BaseException:
+        other.kill()
+        other.wait()
+        raise
     if other.wait() != 0 or not out.is_file():
-        return list(mine), f"the base could not be fingerprinted (exit {other.returncode})"
+        return every, f"the base could not be fingerprinted (exit {other.returncode}): every stem"
     theirs = json.loads(out.read_text(encoding="utf-8"))
     changed = [stem for stem, digest in mine.items() if theirs.get(stem) != digest]
     return changed, f"{len(changed)} of {len(mine)} CAM stems differ from the PR base"

@@ -2216,8 +2216,11 @@ key as its own action computes it (before anything is restored, so a bundle's
 key sees its part's `.execution` token as absent on both sides and moves with
 its other inputs and the part's key), every other task's source inputs (each
 file_dep no task in the closure produces) by doit's own content digest, the
-closure's task names, and the bytes of `dodo.py`, `pyproject.toml` and
-`uv.lock`, which no file_dep names. Every generated input of the closure is
+closure's task names, and `cam_ci._GLOBAL_INPUTS`, which no file_dep names:
+`dodo.py`, `pyproject.toml`, `uv.lock`, and the job itself (`offline-cam.yml`,
+which pins FreeCAD, `cam_ci.py`, and the FreeCAD positive control
+`test_cam_nc_freecad.py`). A global input that differs from the base scopes
+to every stem at once. Every generated input of the closure is
 produced inside it from those inputs, and a cache key names one archive, so a
 stem with an unchanged fingerprint posts what the base posts. The base is a
 second checkout fingerprinted by the same script in its own environment while
