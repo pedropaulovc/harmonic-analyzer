@@ -174,7 +174,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Corners: file each of the four corners round to R{{cad.corners_radius_nominal_in:.2dot}}: first a 45° flat across the corner, then roll the smooth file over it, rocking from one edge round to the other, blending into both edges without a step. Read each with the .060 and .080 radius gauges' 90° concave corners held square across it, against the light."
 inspection = "Each corner R{{cad.corners_radius_min_in:.3dot}}–{{cad.corners_radius_max_in:.3dot}}: the .060 rests on its two ends (light at its middle or none), the .080 touches at its middle (light at its two ends or none)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "radius-gages-starrett-167-060-080", band_mm = "{{cad.corners_radius_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

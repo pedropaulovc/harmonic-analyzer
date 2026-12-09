@@ -1035,7 +1035,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Every load: the lever indicator on its magnetic base on the vise, tip up against the saw's lower face 1/8 in in from the teeth. Turn the spindle one turn by hand: the needle's total swing, in mm, is A. Wipe off any old LOW mark; mark LOW on the tooth over the tip where the face stands lowest."
 inspection = "A ≤ ({{process.slot_saw_swept_max_mm:in.4dot}} − t) × {{process.saw_axial_reading_per_in_mm:.1f}} mm (t .0640: {{process.slot_saw_axial_nominal_mm:.3f}} mm). Over: remount the arbor, shank and taper wiped; read again. Still over: loosen, wipe, turn the saw 1/4 turn, clamp to {{process.saw_clamp_torque_nm:.0f}} N·m, redraw witness lines; read A, then R. Over after two tries: saw bent: fit another; redo the first-load saw ops."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dti", max_mm = "{{process.slot_saw_axial_nominal_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1261,7 +1261,7 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "Each rod, once free: the spring check. On the surface plate, face D down: the fork's D face on the plate and, under the ring's near face at its far side from the shank, a stack of feeler leaves {{cad.ring_near_face_offset_in:.3dot}} thick (.015 and .020). Press lightly on the shank's middle."
 inspection = "No rock (twist); a .002 feeler leaf enters neither under the fork's D face nor between the ring's face and the stack (bow): the face then sits within .002 of {{cad.ring_near_face_offset_in:.3dot}} below D, inside {{cad.ring_near_face_offset_min_in:.4dot}}–{{cad.ring_near_face_offset_max_in:.4dot}}. Rocks or the leaf enters: straighten it by hand on the surface plate, fork held flat, bending the shank back a little at a time (never at the bore or fork); check again. Still out: scrap it; make another."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups]]
 machine_kind = "other"

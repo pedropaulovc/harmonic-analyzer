@@ -249,7 +249,10 @@ peck = "none"
 cut_kind = "other"
 instruction = "Spindle stopped, the hole blown clear: try the {{cad.bore_mate}} screw in it, thread first; its shoulder slides in by hand. Mike the shoulder. Read the hole with the pin gauges: the largest pin that enters by hand."
 inspection = "The {{cad.bore_mate}} shoulder enters the hole by hand. Largest pin that enters, less the miked shoulder: {{process.bond_clearance_min_in:.4dot}}–{{process.bond_clearance_max_in:.4dot}} (the drawing's bonded clearance)."
-gauge_checks = "other"
+gauge_checks = [
+  { gauge = "pin-gauges-minus", offset_band_mm = "{{cad.bore_clearance_ref_band_mm}}", nominal_mm = "{{cad.bore_dia_mm}}" },
+  { gauge = "micrometers", offset_band_mm = "{{cad.bore_clearance_ref_band_mm}}", nominal_mm = "{{cad.bore_dia_mm}}" },
+]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -336,7 +339,7 @@ cut_kind = "other"
 instruction = "Spindle stopped: start the spacer on the pilot, front face first (the face faced in Setup 2). Bring the pusher's flat end onto the parted face (the pilot's tip stands about .07 below it, so only the spacer is pushed) and wind the quill until the spacer seats on the shoulder; withdraw the tailstock."
 diagram = { file = "diagrams/pusher.svg", alt = "To scale: the spacer on the stub mandrel's pilot, seated on the shoulder; the flat pusher, the 1 in piece of the bar, in the tailstock drill chuck, its flat end on the parted face, wound toward the chuck." }
 inspection = "Seated: a {{process.seat_leaf_in:.3dot}} leaf does not enter between the spacer and the shoulder."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups.operations]]
 cut_kind = "other"

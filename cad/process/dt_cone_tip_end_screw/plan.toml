@@ -241,7 +241,7 @@ diagram = { file = "diagrams/lathe.svg", alt = "Op 80, to scale: the bought scre
 cut_kind = "other"
 instruction = "Dial in: lay the .100 gauge block flat on the thread crests across the axis, its edge flush with the screw's end (its .35 width bridges about ten pitches, so the thread form cannot move the needle), the DTI's tip on its top; turn the chuck slowly by hand, a fingertip keeping the block from turning, and bring the jaws in a pair at a time until the needle moves .0005 or less in a turn. Check again after the last jaw is tightened."
 inspection = "Thread crests run out .0005 or less, DTI on the .100 gauge block. The hole then sits within .00025 of the thread's axis: the wall has .0014 to spare against its .065 MIN."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dti", max_mm = 0.0127 }]
 
 [[setups.operations]]
 cut_kind = "other"

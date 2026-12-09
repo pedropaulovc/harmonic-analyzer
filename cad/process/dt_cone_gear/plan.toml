@@ -1119,7 +1119,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Fingers round the gear's faces. Saw across the neck just under the end of the gear's turned outside (the step at Z-{{process.bar_turn_in:.2dot}} in Setup 6), light strokes, the last few slow so the gear does not drop. Out of the vise: file the neck's stub down to about .01 proud of the gear's sawn end, the gear held by its faces in the fingers, so Op 470's .005 skims never meet a step."
 inspection = "The stub .01 or less proud: calipers across the faces at the bore against across them at the rim. More: file again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", max_mm = 0.254 }]
 
 [[setups]]
 machine_kind = "lathe"
@@ -1416,7 +1416,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Kit sheet steps 26–34 for the blank (its tag, the table 'Gears'), the stylus first jogged .10 clear by −Y: the blank on over the key, first face (the dab) to the shoulder; its collar; the nut {{process.nut_torque_in_lb:g}} in-lb dry (torque driver, 7/16 socket); the tail centre in, light contact; steps 30–33's checks, the flat swept as Op 660. Then the arm swung up clear, the base on its mark: the cuts bring the mill head down past the flat."
 inspection = "The blank firm by hand; the flat zero within .0003 (0.008 mm) again (step 32). Blank loose: steps 29 back to 26 undone, faces, seat and key wiped, mounted again. Flat off: step 34 (the blank off, the spindle still locked), then Ops 660–670 again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dti", max_mm = 0.008 }]
 
 [[setups.operations]]
 speed_kind = "other"

@@ -1166,7 +1166,7 @@ drilling = "none"
 sizing = "other"
 instruction = "W4: a 3/16 fillet along each rib on its tacked side, full length on the plate, in 2 in lengths in the numbered order (from the half-lap out, the two ribs and the two ends in turn). Let each length cool until it can be touched before the one beside it. No quench: still air."
 inspection = "Each fillet's legs 3/16 to 1/4 (steel rule; the pocket's corners are R{{cad.pocket_corner_radius_max_mm:in.2dot}} MAX), no crack, hole or undercut over 1/32. Clamps off: a feeler under the plate's corners and edge middles, no gap over .010; over: log it (the ceiling is never machined; Op 590 reads the pocket's depth)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.254 }]
 
 [[setups]]
 machine_kind = "other"
@@ -1202,7 +1202,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Weld in this order, cooling as in Op 190: W1 at right knob 3/8, the 3/8 groove from the pocket along each plate end, the two ends in turn, two or more passes; over 130 A, 2-1/2 min of arc in 10 at most (6 if less). At 3/16: W3, each wall's end on its end bar from outside, diagonally opposite corners in turn; W2, each plate edge on its wall from outside, 2 in lengths, sides and ends in turn. Overnight on the table."
 inspection = "Each W1, W2 and W3 groove filled flush or proud to its bevel; no crack, no hole, undercut 1/32 at most. Next day, deck down on the table: no corner rocks; a gap at a corner over .030 (feeler): note it in the logbook (the underside's rough cut may not clean up; Setup 9 checks it)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.762 }]
 
 [[setups]]
 machine_kind = "other"

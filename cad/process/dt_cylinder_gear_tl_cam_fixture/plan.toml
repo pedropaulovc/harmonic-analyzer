@@ -375,13 +375,13 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{cad.register_dia_mm}}"
 instruction = "`G54` X0: the register's axis along X, the 3D probe on both sides."
 instruction_detailed = "Console `M6 T99`, 3D probe in. Its ball about {{process.probe_below_in:.2dot}} below the front face, .05–.10 off the register on its −X side, at Y0 by eye: touch toward +X, `G10 L20 P1 X0`. Raise Z clear of the body, cross over, lower to the same Z and touch the +X side toward −X: `G10 L20 P1 X<half the DRO X>`."
 inspection = "Touch both sides again at that Z: the two DRO X readings are equal and opposite within .0010; else set X0 again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-x-dro", band_width_mm = 0.0254 }]
 
 [[setups.operations]]
 instruction = "`G54` Y0: the register's axis along Y, the 3D probe on both sides at X0."
 instruction_detailed = "Raise Z, jog to X0 beyond the register's −Y side. Ball {{process.probe_below_in:.2dot}} below the front face (it then clears the jaw tops by about .09: no lower), .05–.10 off: touch toward +Y, `G10 L20 P1 Y0`. Raise Z clear of the body, cross over, lower to the same Z and touch the +Y side toward −Y: `G10 L20 P1 Y<half the DRO Y>`."
 inspection = "Touch both sides again at that Z: the two DRO Y readings are equal and opposite within .0010; else set Y0 again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0254 }]
 
 [[setups.operations]]
 instruction = "`G54` Z0: the front face, the 3D probe."

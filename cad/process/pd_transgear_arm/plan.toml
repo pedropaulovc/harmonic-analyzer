@@ -494,7 +494,7 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.pivot_bore_dia_band_mm}
 [[setups.operations]]
 instruction = "The pin bore."
 inspection = "Pin bore (drawing: Ø.126 REAM THRU, MHA-PD-23 BONDED): the .127 pin does not enter from either face, by hand, never forced. The MHA-PD-23 pin is fitted to this bore on its own traveler. Rear mouth: an even ring of break all round; its size is read by the loupe in Setup 5. .127 enters: oversize; scrap it and make another from Setup 1."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "pin-gauges", nogo_mm = 3.2258 }]
 
 [[setups.operations]]
 instruction = "The spot face: its depth below the rear face (the calipers' depth rod), subtracted from the thickness written at the blank's left end (the pivot end)."
@@ -603,7 +603,7 @@ instruction = "Stone face A flat of the bores' exit burrs (the 320-grit face of 
 [[setups.operations]]
 instruction = "Square it: a DTI in the spindle on the blank's ground edge (the fixed jaw side), traverse X over the blank's length; swing the arm about the pivot screw until the reading holds, then tighten the #4-40 and the #10-32 (hex keys, firm, not heavy)."
 inspection = "The blank's edge reads within .001 over its length along X after tightening; the arm does not rock on the plate. Fail: back both screws off to finger-tight, square again, then tighten the #4-40 and the #10-32 and read again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dti", max_mm = 0.0254 }]
 
 [[setups.operations]]
 instruction = "Pick up `G54` X and Y on the arm, not the plate (the screws' clearance in the bores lets the arm sit up to .006 off the tapped holes; pd-transgear-arm-01-holes put the bores on the blank's end and edges)."
@@ -673,7 +673,7 @@ gauge_checks = "other"
 cut_kind = "other"
 instruction = "If the arm still stops in the op above: lay it face A down on the surface plate. Rocking, or a .005 feeler leaf passing under it anywhere, means it is bent: straighten it in the arbor press, the bow up on two bar pieces 3 in apart, a short piece of bar under the ram, clear of both bores; press in small steps, rechecking on the plate after each. Then push it through again as in the op above."
 inspection = "Flat on the plate (no rock, the .005 leaf does not pass under) and it slides freely to the square end. A bend that will not press out flat: scrap it and make another from Setup 1."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.127 }]
 
 [[setups.operations]]
 cut_kind = "other"

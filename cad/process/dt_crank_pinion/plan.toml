@@ -463,7 +463,7 @@ drilling = "none"
 sizing = "other"
 instruction = "3D probe in (console `M6 T99`). Its ball beside the neck's operator side, .75 from the jaw faces, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (neck to axis −{{process.neck_r_in:.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}): the probe's Y0 on the neck's axis. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the neck. Touch toward +Y again; read DRO Y. Raise the probe clear."
 inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of {{process.probe_y_set_in:.4dot}}: the head's axis runs along X. Not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", band_mm = [8.48106, 8.53186] }]
 
 [[setups.operations]]
 speed_kind = "other"

@@ -1161,9 +1161,18 @@ diameter_mm = 2.3622
 description = ".0615 in HSS chucking reamer"
 short = ".0615 reamer"
 diameter_mm = 1.5621
+# Haas Tooling 09-0241 30-piece radius gauge set (cad/config/shop-equipment/
+# gauges.radius-gauges, on hand since 2026-12-03): 15 convex and 15 concave
+# leaves, 1/32 to 1/4 in by 1/64 in (k/64 * 25.4 mm, k = 2..16).
+[gauges.radius-gauges]
+sizes_mm = [0.79375, 1.190625, 1.5875, 1.984375, 2.38125, 2.778125, 3.175, 3.571875, 3.96875, 4.365625, 4.7625, 5.159375, 5.55625, 5.953125, 6.35]
 [tools.radius-gauges]  # inventory gauges.radius-gauges (on hand since 2026-12-03); MHA-PD-23 R.18 head dome
 description = "Haas Tooling 09-0241 radius gauge set, 1/32-1/4 in by 64ths, 15 convex and 15 concave leaves"
 short = "radius gauges"
+# Starrett 167 individual decimal radius gauges, .060 and .080 in (cad/config/
+# shop-equipment/ gauges.radius-gages-starrett-167-060-080): 1.524 and 2.032 mm.
+[gauges.radius-gages-starrett-167-060-080]
+sizes_mm = [1.524, 2.032]
 [tools.radius-gages-starrett-167-060-080]  # inventory gauges.radius-gages-starrett-167-060-080 (to order; delegated ruling 2026-12-06 (Main), Q75 (a), precedent owner ruling 2026-11-28, owner review #2144); R.07 .XX (R.060-.080): MHA-MG-07 dome, MHA-PD-23 tip dome, MHA-PD-12 4X corners
 description = "Starrett 167 decimal radius gauges, .060 and .080 in, one each"
 short = ".060 and .080 radius gauges"

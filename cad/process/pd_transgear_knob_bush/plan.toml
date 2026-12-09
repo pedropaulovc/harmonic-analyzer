@@ -264,7 +264,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Bring the pilot down with a strip of the 220-grit roll on the smooth file, never wrapped round the work: about 600 rpm, a few strokes. Then, spindle stopped, mike the pilot and offer MHA-PD-19's wiped hole to it, chamfered side first. Repeat until the plate first slides on without shake. Write the last two readings: BEFORE = ______, PILOT = ______."
 inspection = "The plate slides onto the pilot by hand and does not shake on it; PILOT no more than {{process.pilot_step_max_in:.4dot}} under BEFORE (the hole lies between the two), micrometer."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", offset_band_mm = [-0.00508, 0.0], nominal_mm = "{{cad.step_dia_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -403,7 +403,7 @@ settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Press diameter {{process.press_over_pilot_min_in:.4dot}}–{{cad.step_interference_max_in:.4dot}} over the written PILOT reading, along its length, micrometer: {{cad.step_interference_min_in:.4dot}}–{{cad.step_interference_max_in:.4dot}} over the hole, which is PILOT to PILOT plus {{process.pilot_step_max_in:.4dot}}."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", offset_band_mm = [0.01778, 0.04064], nominal_mm = "{{cad.step_dia_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -435,7 +435,7 @@ diagram = { file = "diagrams/bar-relief.svg", alt = "To scale: the 1/16 P1 blade
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Root: square to the eye, no fillet, step or groove at the press diameter's end; the press diameter by micrometer next to the root as Op 140 (PILOT plus {{process.press_over_pilot_min_in:.4dot}}–{{cad.step_interference_max_in:.4dot}})."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", offset_band_mm = [0.01778, 0.04064], nominal_mm = "{{cad.step_dia_mm}}" }]
 load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 
 [[setups.operations]]
