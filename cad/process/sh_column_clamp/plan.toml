@@ -527,7 +527,7 @@ instruction = "If the leaf enters, snug or tight: loosen the vise to snug, tap t
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the bar's axis: 3D probe on the left and right faces, then on the fixed jaw 1.50 left of the blank."
-instruction_detailed = "Read the first blank across the gripped faces with the calipers. 3D probe. X: ball .10 below the sawn top, touch the LEFT face toward +X, `G10 L20 P1 X0`; the RIGHT face toward −X, `G10 L20 P1 X<half the DRO X reading>`. Y: raise Z clear of the blank; MDI `G0 X-1.8750`: the ball 1.50 left of the blank's LEFT face, so the probe's body comes down clear of the blank, which stands about 1.0 above the ball. Ball .10 below the jaw top, touch the fixed jaw's face toward +Y, `G10 L20 P1 Y<half that reading − .0571>`; for .750, Y.3179."
+instruction_detailed = "Read the first blank across the gripped faces with the calipers. 3D probe. X: ball .10 below the sawn top, touch the LEFT face toward +X, `G10 L20 P1 X0`; the RIGHT face toward −X, `G10 L20 P1 X<half the DRO X reading>`. Y: raise Z clear of the blank; MDI `G0 X-1.8750`: the ball 1.50 left of the blank's LEFT face, so the probe's body comes down clear of the blank, which stands about 1.0 above the ball. Ball .10 below the jaw top, touch the fixed jaw's face toward +Y, `G10 L20 P1 Y<half that reading − .0571>` (half the reading − probe radius .0571); for .750, `G10 L20 P1 Y.3179` (half width .3750 − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced first end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
@@ -993,7 +993,7 @@ uses = ["stone", "deburr", "work-stop", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The bolted pair in the vise: the back's outside face against the FIXED jaw; a 1-2-3 block standing on the vise bed on a 1 x 3 in face, 2 in tall, its 1 x 2 in face against the front's outside face centred between the screw heads ({{cad.block_head_clear_in:.3dot}} clear of each head); the MOVING jaw on the block's far 1 x 2 in face. Under the pair, the 4 in set's 1 in parallels: one under the front, against the block, its right end at least 1.00 past the pair's; one against the fixed jaw under the back's N end only, its end {{process.back_parallel_end_mm:in.3dot}} from the bore axis ({{cad.back_parallel_clear_in:.3dot}} clear of the bore)."
+holding = "The bolted pair in the vise: the back's outside face against the FIXED jaw; a 1-2-3 block standing on the vise bed on a 1 x 3 in face, 2 in tall, its 1 x 2 in face against the front's outside face centred between the screw heads ({{cad.block_head_clear_in:.3dot}} clear of each head); the MOVING jaw on the block's far 1 x 2 in face. Under the pair, the 4 in set's 1 in parallels: one under the front, against the block; one against the fixed jaw under the back's N end only, its end {{process.back_parallel_end_mm:in.3dot}} from the bore axis ({{cad.back_parallel_clear_in:.3dot}} clear of the bore)."
 serves = ["front", "back"]
 programs = ["sh-column-clamp-11-pair-bore", "sh-column-clamp-12-bore-open"]
 datum = "Program sh-column-clamp-11-pair-bore. `G54`: X0 the two N ends (flush, on the LEFT), the pair to +X; Y0 the split line, +Y toward the fixed jaw (the back); Z0 the parallels' top (both B faces). The bore at X {{cad.bore_location_in:.3f}} in, Y0. No work stop here. Every pair: every touch-off again (Y0 is that back's own depth)."
@@ -1037,11 +1037,11 @@ instruction = "Clamp the bolted pair as in Holding. Close the vise SNUG, NOT HAR
 
 [[setups.operations]]
 instruction = "`G54` X0 the N ends, Y0 the split line: 3D probe on the N ends and on the fixed jaw, less this back's recorded pre-face depth."
-instruction_detailed = "3D probe, its ball .10 below the pair's top: touch the N ends toward +X, `G10 L20 P1 X-.0571`. Touch the fixed jaw's face beside the pair (right of it) toward +Y, `G10 L20 P1 Y<the mean of this back's two recorded pre-face depths − .0571>`. The split line is that depth from the jaw."
+instruction_detailed = "3D probe, its ball .10 below the pair's top: touch the N ends toward +X, `G10 L20 P1 X-.0571`. Touch the fixed jaw's face beside the pair (right of it) toward +Y, `G10 L20 P1 Y<the mean of this back's two recorded pre-face depths − .0571>` (the mean pre-face depth − probe radius .0571). The split line is that depth from the jaw."
 
 [[setups.operations]]
-instruction = "`G54` Z0: the parallels' top, touched with the probe on the front's parallel right of the pair."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X2.7000 Y-.4724`: right of the pair, the ball 1.255 right of the 1-2-3 block (its right face .50 right of the bore at X {{cad.bore_location_in:.3f}}), so the probe's body comes down clear of the block, which stands .94 above the ball; jog Y until the ball is over the front's parallel. 3D probe, ball over it: `G10 L20 P1 Z0`. Probe out; console `M6 T1`, the 1/2 in end mill at least {{process.bore_mill_projection_min_mm:in.2dot}} out of the collet (the collet's face must clear the block and the fixed jaw at the bore's bottom)."
+instruction = "`G54` Z0: the parallels' top, touched with the probe on the back's parallel left of the pair."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.8000 Y<the mean pre-face depth − .0625>` (the mean pre-face depth − half the parallel's {{process.parallel_thickness_mm:in.3dot}} thickness): .80 left of the N ends, over the middle of the back's parallel, which runs on left from under the back, against the fixed jaw; the 1-2-3 block, which stands .94 above the ball, is 1.245 to the right (its left face .50 left of the bore at X {{cad.bore_location_in:.3f}}), clear of the probe's body. 3D probe, ball over the parallel: `G10 L20 P1 Z0`. Probe out; console `M6 T1`, the 1/2 in end mill at least {{process.bore_mill_projection_min_mm:in.2dot}} out of the collet (the collet's face must clear the block and the fixed jaw at the bore's bottom)."
 
 # sh-column-clamp-11-pair-bore runs outside the measured envelope of the 1/2 in end mill (shop
 # settings.em-half-carbide-1018-3439-face/-v6-deep): the rough helix cuts the
