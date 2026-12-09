@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="560"/>
-  <!-- Hand picture, plan view, column at the top, to scale at 2.1 px/mm (generated from the plan's [parameters]: the plate 9.0 x 6.0 in, the arc's centre X0 Y0 113.52 mm from the right end and 50.988 in front of the back edge (back edge 42 deg above the arc's quarter), the bend radius 76.2, the 1/2 in end mill 12.7, the 1/4 in ball 6.35, the stud holes, the clamp points; the spoil board 9.5 x 6.5 in (spoil_margin_mm round the plate) under it, fixture-plate fill). The step clamps' straps and studs are not on record: drawn schematic. -->
+  <!-- Hand picture, plan view, column at the top, to scale at 2.1 px/mm (generated from the plan's [parameters]: the plate 9.0 x 6.0 in, the arc's centre X0 Y0 113.52 mm from the right end and 50.988 in front of the back edge (back edge 42 deg above the arc's quarter), the bend radius 76.2, the 1/2 in end mill 12.7, the 1/4 in ball 6.35, the stud holes, the clamp points; the spoil board 9.5 x 6.5 in (the plate spoil_margin_mm in from each end, its back edge flush with the board's, the board spoil_front_mm in front of it) under it, fixture-plate fill). The step clamps' straps and studs are not on record: drawn schematic. -->
   <text class="title" x="20.0" y="18.0">Setup 4: the same file, the end mill cuts plate B's arc through, into the spoil board (plan, 2.1 px/mm)</text>
   <rect class="fixture-table" x="0" y="28" width="760" height="482"/>
-  <rect class="fixture-plate" x="133.0" y="76.7" width="506.7" height="346.7"/>
+  <rect class="fixture-plate" x="133.0" y="90.0" width="506.7" height="346.7"/>
   <path class="part-kept" d="M626.4,410.0 L401.3,410.0 L401.3,356.5 A160.0,160.0 0 0 1 269.1,90.0 L626.4,90.0 Z"/>
   <path class="part-removed" d="M401.3,410.0 L374.7,410.0 L374.7,383.3 A186.7,186.7 0 0 1 235.1,90.0 L269.1,90.0 A160.0,160.0 0 0 0 401.3,356.5 Z"/>
   <path class="part-waste" d="M374.7,410.0 L146.3,410.0 L146.3,90.0 L235.1,90.0 A186.7,186.7 0 0 0 374.7,383.3 Z"/>
@@ -16,7 +16,7 @@
   <circle class="clamp" cx="294.7" cy="250.4" r="11.7"/>
   <circle class="clamp" cx="294.7" cy="157.1" r="26.7"/>
   <circle class="clamp" cx="294.7" cy="157.1" r="11.7"/>
-  <path class="arrow" fill="none" d="M268.7,71.3 A173.4,173.4 0 0 0 388.0,370.4 L388.0,436.7"/>
+  <path class="arrow" fill="none" d="M268.7,71.3 A173.4,173.4 0 0 0 388.0,370.4 L388.0,430.0"/>
   <circle class="cutter" cx="268.7" cy="71.3" r="13.3"/>
   <line class="datum" x1="378.0" y1="197.1" x2="398.0" y2="197.1"/>
   <line class="datum" x1="388.0" y1="187.1" x2="388.0" y2="207.1"/>

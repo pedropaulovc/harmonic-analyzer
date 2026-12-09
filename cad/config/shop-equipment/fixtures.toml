@@ -477,7 +477,7 @@ pieces = 1
 name = "Spoil board for the gooseneck bend form plates, MDF, 9.5 x 6.5 x 3/4 in, with two 1/4 x 1 in hex lag screws and two 1/4 x 1 in fender washers"
 kind = "fixture_plate"
 status = "to_order"
-note = "Not owned: to buy. Plain 3/4 in MDF, a 9.5 x 6.5 in piece (or a larger piece cut to it); flat, no fence or pocket; and two 1/4 x 1 in hex lag screws with two 1/4 x 1 in fender washers (Ø1.00 in), which screw each form plate down through its stud holes before its arc is cut. The step clamps bear through the plate onto it; every plate's arc scores it."
+note = "Not owned: to buy. Plain 3/4 in MDF, a 9.5 x 6.5 in piece (or a larger piece cut to it); flat, no fence or pocket; and two 1/4 x 1 in hex lag screws with two 1/4 x 1 in fender washers (Ø1.00 in), which screw each form plate down through its stud holes before its arc is cut. Each plate lies on it 1/4 in in from each end, its back edge flush with the board's (nothing stands behind the plate on the PM-30MV's table: the spindle reaches only 180 mm back from the table's front edge, owner measurement 2026-12-08), the board's other 1/2 in in front of it. The step clamps bear through the plate onto it; every plate's arc scores it."
 pieces = 1
 
 # Spoil plate for the brass sheet parts cut out on the CNC (MHA-DT-03-TL-02

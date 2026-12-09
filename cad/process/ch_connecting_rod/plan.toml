@@ -364,6 +364,13 @@ saw_arbor_nose_to_cap_mm = 35.56
 # .590, against it).
 saw_arbor_clear_mm = 1.0
 saw_depth_past_arbor_max_mm = 18.05
+# The saw meets the crowns only within its chord's half-width of its
+# centre, taken at the slot's deepest limit (cam.py agrees it). Each pass
+# runs from that and 2.54 in front of the load to that and 2.54 past the
+# fixed jaw's face, never lifting in its kerf: the file's Y span then fits
+# the spindle's 180 mm reach on the table (owner measurement 2026-12-08,
+# #4225), where the saw's whole radius past each end nearly filled it.
+saw_chord_half_mm = 28.6739
 # NOT MEASURED: how far the screw's head stands past the cap's lower face
 # (countersunk: normally flush or under). A bounded assumption, .120: the
 # largest, to .005, at which ch-connecting-rod-07-slot's 1.000 in air proof still carries the
@@ -970,7 +977,7 @@ diagram = { file = "diagrams/fork.svg", alt = "From above: the slitting saw, to 
 # The saw arbor is the shortest tool: its saw's lower face is at least the
 # saw's own thickness below the nose (the shoulder's height below the nose
 # is not on record: at most .90, the record's 1.4 less the cap).
-envelope = { x_span_mm = ["{{process.saw_dia_mm}}", "{{process.blank_length_max_mm}}", 5.0], y_span_mm = ["{{process.saw_dia_mm}}", 101.6, 5.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = "{{process.saw_thickness_mm}}" }
+envelope = { x_span_mm = ["{{process.saw_dia_mm}}", "{{process.blank_length_max_mm}}", 5.0], y_span_mm = ["{{process.saw_chord_half_mm}}", "{{process.saw_chord_half_mm}}", 101.6, 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = "{{process.saw_thickness_mm}}" }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 # The fork stands past the jaws' right end (the support plate stops short
 # of it too): a cantilever from the jaws, screened on the fork's own section
