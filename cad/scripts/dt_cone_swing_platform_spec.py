@@ -93,14 +93,14 @@ PIVOT_RELIEF_FIT_DEPTH_MAX = (
     PLATE_THICKNESS + PLATE_STOCK_BAND - (_pivot_screw.SHOULDER_LEN + min(_pivot_screw.SHOULDER_LEN_BAND))
 )
 # Note 1, flagged at the pivot in section A-A, states when the relief is cut
-# and its fit; the relief itself is drawn in phantom on sheet 2 (.42 wide,
-# R.21 on the pivot, open through the pivot end: Main 2026-12-08, the
-# machinist review of 5cbe989cdc asking for a view), since the model, at
-# nominal, has none.  The drawing puts the floor corners (RELIEF_CORNER_TEXT)
-# between the two clauses.
+# and its fit; the relief itself is drawn in its own view, detail D on sheet
+# 2 (.42 wide, R.21 on the pivot, open through the pivot end: Main
+# 2026-12-08 and the machinist reviews of 5cbe989cdc and 20f1da266e asking
+# for a labelled view), since the model, at nominal, has none.  The drawing
+# puts the floor corners (RELIEF_CORNER_TEXT) between the two clauses.
 PIVOT_RELIEF_IF_THICKER = (
     "IF THE PLATE IS THICKER THAN THE MHA-DT-VN-52 SHOULDER: CUT THE TOP "
-    "RELIEF (PHANTOM, SHEET 2), FLOOR FIT TO THE SHOULDER: SWINGS FREE."
+    "RELIEF (DETAIL D, SHEET 2), FLOOR FIT TO THE SHOULDER: SWINGS FREE."
 )
 PIVOT_RELIEF_IF_NOT = "IF NOT: NO RELIEF; MHA-DT-00 SHIMS THE SHAKE."
 PIVOT_RELIEF_FIT_REQUIREMENT = f"{PIVOT_RELIEF_IF_THICKER} {PIVOT_RELIEF_IF_NOT}"
