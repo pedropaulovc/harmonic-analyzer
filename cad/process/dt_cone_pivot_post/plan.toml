@@ -372,6 +372,11 @@ name = "Machinist's jack, 3-4 in"
 ref = "machinists-jack-hhip-3900-0070"
 
 [[tools]]
+id = "jack-screw"
+name = "Jack screw, 2-1/4 to 3-3/8 in"
+ref = "jack-screw-set-hhip-3900-0266"
+
+[[tools]]
 id = "telescoping-gauges-starrett-s579gz"
 name = "Telescoping gauges, read on the micrometers"
 ref = "telescoping-gauges-starrett-s579gz"
@@ -1256,18 +1261,18 @@ instruction = "If it rocks: file the foot stub flat again and press again."
 machine_kind = "other"
 title = "Mill, vise, post upright on the bed: the counterbores"
 diagram = { file = "diagrams/vise-top.svg", alt = "From the side, 2.2 px/mm: the post upright, its foot on the vise bed, the jaws on the body's lowest 1.77; the 1/4 end mill in a counterbore at Y±{{cad.mount_east_station_in:.2dot}}." }
-uses = ["probe"]
+uses = ["probe", "jack-screw"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "The PM 6 in vise, no parallels. The post upright, its foot on the wiped vise bed, head up, the crank boss along the jaws; the jaws on the body's lowest 1.77 (the pads point along the jaws, clear of them). The vise snug, the post turned by hand until the DTI reads the crank boss square (below); then a full firm pull; tap the top face down so the foot sits on the bed. The end mill's side push at the top face goes down the post to the full grip."
+holding = "The PM 6 in vise, no parallels. The post upright, its foot on the wiped vise bed, head up, the crank boss along the jaws; the jaws on the body's lowest 1.77 (the pads point along the jaws, clear of them). The vise snug, the post turned by hand until the DTI reads the crank boss square (below); then a full firm pull; tap the top face down so the foot sits on the bed. The jack screw (set to about 2.76; a Little Giant base is 1-1/4 across, inside the jaws' 1.60) on the bed between the jaws, under the crank boss's S end about 1.4 from the axis, run up by hand to touch the sleeve's underside, never to lift: the top face, where the end mill cuts, is 1.96 above the jaws but .97 above the jack."
 datum = "Program dt-cone-pivot-post-07-counterbores. `G54`: X0 Y0 the post's axis, +X along the jaws toward the crank boss's S end; Z0 the top face."
 envelope = "other"
 vise_hold = "other"
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, 44.9453], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
 [[setups.operations]]
-instruction = "Square the crank boss: the DTI in the spindle on the sleeve's −Y side, swept along X over the S end's length past the head (about 1.1); turn the post in the snug jaws until it reads within .005 (0.127 mm on the lever indicator, inside its range), then tighten fully and sweep again."
+instruction = "Square the crank boss: the DTI in the spindle on the sleeve's −Y side, swept along X over the S end's length past the head (about 1.1); turn the post in the snug jaws until it reads within .005 (0.127 mm on the lever indicator, inside its range), then tighten fully and sweep again. Then the jack screw up to touch under the S end."
 inspection = "The sleeve's side within .005 over that length (the mounting holes' line square to the crank axis within about .3°, inside the title block's ±1°)."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.127] }]
 
@@ -1310,7 +1315,7 @@ vise_hold = "other"
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, 32.2453], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
 [[setups.operations]]
-instruction = "Unclamp; the two parallels in against the jaws; the post on them as Holding says; clamp."
+instruction = "Lower the jack screw and take it out; unclamp; the two parallels in against the jaws; the post on them as Holding says; clamp."
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 on the first counterbore's centre; Z0 the top face: 3D probe."
