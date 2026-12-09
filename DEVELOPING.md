@@ -807,6 +807,7 @@ attended terminals alike (`build.py` is local-only):
 uv run python farm_build.py run TARGET... --display-name "Owner - Why" --leaf-timeout MIN
         [--force-cache-refresh LABELS --force-cache-refresh-reason TEXT]
         [--tag T] [--worktree PATH] [--pool-home PATH] [--watch] [--runs-dir DIR]
+uv run python farm_build.py run --ci-prereqs --display-name "Owner - Why" --leaf-timeout MIN [...]
 uv run python farm_build.py watch  <run-id | tag> [--poll-seconds S]
 uv run python farm_build.py status <run-id | tag>
 uv run python farm_build.py list   [--tag T] [--state S] [--max-age-hours H]
@@ -830,6 +831,13 @@ retries, never cancels remote work and imposes no deadline. The supervisor:
    its output goes to `build.log`;
 4. moves the snapshot's `cad/out` to `<run-dir>/out`, removes the snapshot and
    writes `status.json`.
+
+`run --ci-prereqs` takes no TARGETs: before launching, it checks out a fresh
+detached snapshot of HEAD, runs this checkout's `.github/scripts/cam_ci.py
+--probe-only` there (the CAM CI job's preflight, cache read-only), removes the
+snapshot and launches one run (tag `ci-prereqs`) of exactly the farm selection
+that preflight names, or exits 0 when the cache holds every leaf. Run it right
+after pushing a PR head so the `cam` job finds its bundles.
 
 The `_build` child is the commit's own farm client: it loads the commit's
 `dodo.py`, runs the preflight below, then runs doit as

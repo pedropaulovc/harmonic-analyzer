@@ -620,10 +620,71 @@ def _validate_labels(display_name: str, refresh: list[str], reason: str | None) 
         raise LaunchError(str(problem)) from None
 
 
-def launch(options: argparse.Namespace) -> Path:
-    """Validate, record and start one run; the run directory."""
+def ci_prereq_targets(root: Path, common: Path, commit: str) -> list[str]:
+    """The farm selection that publishes every cache leaf the CAM CI job would
+    miss at ``commit``: this checkout's ``cam_ci.py --probe-only`` (the job's
+    own preflight) run in a fresh detached snapshot of ``commit``, as CI runs it
+    on a fresh checkout. A worktree's own ``cad/out`` will not do: a bundle's
+    key hashes its restored part, and a locally built part hashes differently."""
+    snapshot = root / "snapshots" / f"prereqs-{uuid.uuid4().hex[:12]}"
+    result_path = snapshot.with_suffix(".json")
+    git = ["git", "-c", "core.longpaths=true", f"--git-dir={common}"]
+    snapshot.parent.mkdir(parents=True, exist_ok=True)
+    print(f"farm-run: probing the CAM CI cache leaves at {commit[:12]}", flush=True)
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k
+        not in (
+            "HARMONIC_CACHE_REFRESH",
+            "VIRTUAL_ENV",
+            "UV_PROJECT_ENVIRONMENT",
+            "PYTHONPATH",
+        )
+    }
+    env.update(
+        {
+            "PYTHONUTF8": "1",
+            "HARMONIC_REMOTE_CACHE_MODE": "ro",
+            "HARMONIC_EXECUTOR": "restore-only",
+        }
+    )
+    env.pop("GITHUB_STEP_SUMMARY", None)
+    subprocess.run(
+        [*git, "worktree", "add", "--quiet", "--detach", str(snapshot), commit],
+        check=True,
+    )
+    try:
+        code = subprocess.call(
+            [
+                "uv",
+                "run",
+                "--frozen",
+                "python",
+                str(REPO_ROOT / ".github" / "scripts" / "cam_ci.py"),
+                "--probe-only",
+                "--json",
+                str(result_path),
+            ],
+            cwd=snapshot,
+            env=env,
+        )
+        result = read_json(result_path)
+    finally:
+        subprocess.call([*git, "worktree", "remove", "--force", str(snapshot)])
+        result_path.unlink(missing_ok=True)
+    if code not in (0, 1) or not isinstance(result, dict):
+        raise LaunchError(f"the CAM CI preflight failed (exit {code}); see above")
+    return result["rebuild"]
+
+
+def launch(options: argparse.Namespace) -> Path | None:
+    """Validate, record and start one run; the run directory, or ``None`` when
+    ``--ci-prereqs`` finds nothing to build."""
     _require_windows()
-    targets = _split_targets(options.targets)
+    if options.ci_prereqs and options.targets:
+        raise LaunchError("--ci-prereqs computes the targets; name none")
+    targets = None if options.ci_prereqs else _split_targets(options.targets)
     refresh = list(
         dict.fromkeys(
             label.strip()
@@ -631,9 +692,12 @@ def launch(options: argparse.Namespace) -> Path:
             for label in value.split(",")
         )
     )
+    if options.ci_prereqs and refresh:
+        raise LaunchError("--ci-prereqs builds missing leaves; it refreshes none")
     if options.leaf_timeout is None or not 1 <= options.leaf_timeout <= 180:
         raise LaunchError("--leaf-timeout must be 1-180 minutes")
-    if not TAG_PATTERN.fullmatch(options.tag):
+    tag = options.tag or ("ci-prereqs" if options.ci_prereqs else "run")
+    if not TAG_PATTERN.fullmatch(tag):
         raise LaunchError("--tag takes letters, digits, '_' and '-' only")
     _validate_labels(options.display_name, refresh, options.force_cache_refresh_reason)
 
@@ -677,6 +741,11 @@ def launch(options: argparse.Namespace) -> Path:
     if not common.is_absolute():
         common = (worktree / common).resolve()
     required = _required_submodules(worktree, commit)
+    if targets is None:
+        targets = ci_prereq_targets(root, common, commit)
+        if not targets:
+            return None
+        print(f"farm-run: building {', '.join(targets)}", flush=True)
 
     run_id = _new_run_id()
     run_dir = root / run_id
@@ -684,7 +753,7 @@ def launch(options: argparse.Namespace) -> Path:
     record = {
         "schema": RECORD_SCHEMA,
         "run_id": run_id,
-        "tag": options.tag,
+        "tag": tag,
         "display_name": options.display_name,
         "targets": targets,
         "leaf_timeout_minutes": options.leaf_timeout,
@@ -1601,9 +1670,15 @@ def _parser() -> argparse.ArgumentParser:
     )
     run.add_argument(
         "targets",
-        nargs="+",
+        nargs="*",
         metavar="TARGET",
         help="doit task selections (comma-separated lists allowed)",
+    )
+    run.add_argument(
+        "--ci-prereqs",
+        action="store_true",
+        help="instead of TARGETs: the cache leaves the CAM CI job would miss at "
+        "HEAD (its own preflight, run on a fresh snapshot); exit 0 when none",
     )
     run.add_argument(
         "--display-name",
@@ -1630,7 +1705,8 @@ def _parser() -> argparse.ArgumentParser:
         help="required with --force-cache-refresh; same rules as --display-name",
     )
     run.add_argument(
-        "--tag", default="run", help="label recorded with the run (default: run)"
+        "--tag",
+        help="label recorded with the run (default: run; ci-prereqs with --ci-prereqs)",
     )
     run.add_argument(
         "--worktree",
@@ -1685,6 +1761,13 @@ def main(argv: list[str] | None = None) -> int:
         root = runs_root(options.runs_dir)
         if command == "run":
             run_dir = launch(options)
+            if run_dir is None:
+                print(
+                    "farm-run: the cache holds every leaf the CAM CI job needs "
+                    "at HEAD; nothing to build",
+                    flush=True,
+                )
+                return 0
             print(f"farm-run started {run_dir.name} {run_dir}", flush=True)
             code = await_preflight(run_dir)
             if code != 0 or not options.watch:

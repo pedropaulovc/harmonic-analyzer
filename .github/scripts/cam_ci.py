@@ -17,7 +17,7 @@ leaf's output (``package:features:<part>`` hashes the restored part's exact
 bytes) can only be keyed once that output is here, so the preflight restores
 each present part whose bundle it must key; a missing part leaves its bundle
 missing too. ``--json PATH`` also writes the result (every leaf, the missing
-ones and the farm selection) as JSON.
+ones and the farm selection) for ``farm_build.py run --ci-prereqs``.
 
 Posts the checkout it runs in (the working directory), which need not be the
 one holding this script: CI runs the workflow commit's copy against the PR
@@ -227,6 +227,10 @@ def preflight(stems: list[str], json_path: str | None) -> int:
             "```",
             _farm_command(rebuild),
             "```",
+            "",
+            "From a clean checkout of this commit, `farm_build.py run --ci-prereqs "
+            '--display-name "<you> - CAM CI bundles" --leaf-timeout 90` probes and '
+            "launches the same leaves.",
             "",
             "Missing leaves: " + ", ".join(f"`{label}`" for label in missing),
             "",
