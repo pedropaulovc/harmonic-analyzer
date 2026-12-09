@@ -303,8 +303,11 @@ def test_the_standing_page_prints_the_touch_and_the_radius() -> None:
     assert len(zeroing) == 1, "the standing page prints the touch once"
     text = zeroing[0]
     assert f"G10 L20 P1 X-{probe_radius_in()}" in text and f"stops the probe radius, {probe_radius_in()}, short" in text
-    assert "`G10 L20 P1 Z0`" in text and "(a Z0 set: setter reference as in Shifting;" in text
-    assert {m[1] for m in TOUCH.finditer(text)} == {"X", "Z"}
+    # Zeros come from the latched trigger (the probing manual): the widget's
+    # Zero tab and Z zero + setter reference; the G38.2 line is the X/Y
+    # fallback without the widget (Z's is its macro).
+    assert "latched trigger" in text and "Zero tab" in text and "Z by Z zero + setter reference" in text
+    assert {m[1] for m in TOUCH.finditer(text)} == {"X"}
     assert findings(texts, KEEP_STANDING_FINDER, {}, plan=False) == []
 
 

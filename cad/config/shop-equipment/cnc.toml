@@ -133,7 +133,15 @@ cite = [
 # hundredth) and the widget's Zero tab uses the same 2.903 at F30.
 # process.probe_radius_mm carries the radius into each recipe
 # (cad/scripts/test_traveler_zeroing.py pins both here). The WP-500's body,
-# reach and shank are not measured (#4213); nothing prints them.
+# reach and shank are the vendor's nominal drawing (gauges.touch-probe-3d).
+# Every figure is at the latched trigger (#5061-#5063, the [PRB] line): the
+# machine coasts past it before it stops, .106 mm on X after an F100 search
+# and about .11 mm in Z on the 2026-12-06 end-mill touches, so a zero taken
+# where the probe stopped carries that coast (the probing manual, section 1).
+# Z pre-travel needs no figure: Z0 from the probe's latched trigger, its
+# setter reference and a tool measured on the setter read Work Z .068 on
+# .06 mm paper (.008 mm, chain end to end), with an end mill 2026-12-06 and
+# the jobber drill 2026-12-07.
 [cnc.touch-probe]
 probe = "XUNKUANER WP-500 (gauges.touch-probe-3d), its stock M4 x 30 stylus and 3 mm ruby ball"
 effective_tip_dia_mm = 2.903
@@ -142,6 +150,8 @@ cite = [
   "Owner (Pedro) 2026-12-08, relayed by Main: the travelers adopt the WP-500 calibration at the widget's feed: effective diameter 2.903 mm, radius 1.4515 mm (.0571 in), measured at F30 mm/min (F1.18 in/min).",
   "pedropaulovc/harmonic-analyzer#4213 comment 7528271303 (2026-12-07 calibration, items 1 and 3; body and shank still to measure).",
   "pedropaulovc/cncjs-whb04b6-el400-integration docs/probing/README.md (PR #40, merged 2026-12-08), Appendix B: calibrating the effective tip diameter (procedure, raw slow triggers, check reads); section 2 step 4 (Zero settings: effective tip diameter 2.903, slow find 30).",
+  "The same manual, section 1 (every zero from the latched trigger; the machine coasts 0.106 mm past it after an F100 search), section 4 step 4 and Appendix D (paper test 0.068 on 0.06 mm paper, end mill 2026-12-06 and jobber drill 2026-12-07; 5 slow touches on stock spread 0.012 mm).",
+  "Session 01a24db1-8901-7130-9cd9-d86bd877ee54 (cncjs-whb04b6-el400-integration, 2026-12-06/07), around line 542: the widget then set Z0 where the machine stopped while the setter math used the latched #5063; the two differed by 0.11 mm on the end-mill touches.",
 ]
 
 # The least air between a cutter and a vise jaw or clamp it passes over: the
