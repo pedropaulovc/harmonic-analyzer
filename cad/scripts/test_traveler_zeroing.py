@@ -82,8 +82,8 @@ KEEP_EDGE_FINDER: dict[str, dict[str, str]] = {
     },
     "ch_rocker_strap_tl_sub_plate": {
         "(edge finder: they stand only .074 over the plate, too low for the probe's ball)": _LOW,
-        "Spindle off: tap guide out, the edge finder in the collet; MDI `M3`, set 900 rpm by hand. Finder on the cut fence face from the front, at its middle, between the notches: `G10 L20 P1 Y-.1000` (fence face .0000 − edge finder radius .1000); on the cut stop face from the right: `G10 L20 P1 X.1000` (stop face .0000 + edge finder radius .1000).": _LOW,
-        "`M5`, spindle stopped: edge finder out, 3D probe in.": "the edge finder kept for the cut fence and stop faces comes out before the probe goes in: " + _LOW,
+        "Spindle off: tap guide out, the edge finder in the collet (Z-free swap: no Measure tool). Tip on the plate top in front of the fence over a .002 leaf: note Z; lift, pull the leaf; Z to the noted Z + .035 (tip .037 over the plate, .037 under the .074 fence and stop tops). MDI `M3`, set 900 rpm by hand. Finder on the cut fence face from the front, at its middle, between the notches: `G10 L20 P1 Y-.1000` (fence face .0000 − edge finder radius .1000); on the cut stop face from the right: `G10 L20 P1 X.1000` (stop face .0000 + edge finder radius .1000).": _LOW,
+        "`M5`, spindle stopped: edge finder out, 3D probe in": "the edge finder kept for the cut fence and stop faces comes out before the probe goes in: " + _LOW,
     },
     "dt_arbor_pedestal": {
         "Edge finder (900 rpm), not the probe (on N, .20 tall, its body would come down on the strap's top .70 away): its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000`.": _DEEP,
