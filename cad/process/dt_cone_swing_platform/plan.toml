@@ -999,7 +999,7 @@ inspection = "Swings free with no tight spot (drawing note 1); shake along the s
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 still in from the relief: `G10 L20 P1 Z<the DRO Z + .0005>` (no touch-off; Z0 .0005 lower), then Setter reference with current tool, T1 still in. Console `M6 T99`, no Measure tool (X/Y readings only): T1 out of its collet, the probe in. T1's 1/4 in shank stood down in the bore: pick up `G54` X/Y on it as above; lift it out. Run dt-cone-swing-platform-09-relief again: its `M6 T1` puts T1 back (at least {{process.quarter_projection_min_mm:in.3dot}} out) and Measure tool carries the new Z0 to it; repeat the swing test."
+instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 still in from the relief: `G10 L20 P1 Z<the DRO Z + .0005>` (no touch-off; Z0 .0005 lower). Console `M6 T99`: T1 out of its collet, the probe in. T1's 1/4 in shank stood down in the bore: pick up `G54` X/Y on it as above; lift it out. Run dt-cone-swing-platform-09-relief again: its `M6 T1` puts T1 back (at least {{process.quarter_projection_min_mm:in.3dot}} out); repeat the swing test."
 
 [[setups.operations]]
 instruction = "NO-RELIEF branch, or a FIT relief that shook: no swing test here. The MHA-DT-VN-73 shim washers go under the VN-52 head at assembly (MHA-DT-00), stacked until it swings free with no shake. Write \"NO-RELIEF branch\" (or \"FIT, shims\"), t and L on the job card that goes with the platform."
