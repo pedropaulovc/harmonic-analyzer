@@ -243,12 +243,13 @@ def test_the_back_crowns_last_step_needs_the_dead_centre():
     assert room < 0.03
 
 
-def test_setup_7_steady_rest_and_leading_follow_rest_geometry():
-    """Setup 7 turns the Z+.41..1.00 stub with the steady rest at Z+4.0 and
-    turns the rest of the shaft (both journals, lands and relief) with the
-    leading follow rest at L <= .50 in; every lathe turning/facing op is
-    screened by turning_deflection (except Op 650 pending prechips follower
-    support on facing)."""
+def test_setup_7_steady_rest_and_follow_rest_geometry():
+    """Setup 7 turns the Z+.41..1.00 stub with the steady rest at Z+4.0, turns
+    the full-length shaft (Z+9.40..1.00) with a trailing follow rest (T <= .40
+    behind the AR edge, never dropping off Z+1.00), and uses a leading follow
+    rest (L <= .50) on mid-shaft skims and the Ø.28 relief once the shaft is
+    uniform A; every lathe turning and facing op is screened by
+    turning_deflection."""
     plan = _plan()
     p = plan["parameters"]
     f = _features()["features"]
@@ -261,28 +262,30 @@ def test_setup_7_steady_rest_and_leading_follow_rest_geometry():
     assert tool_refs["follow-rest"] == "follow-rest-pm-1127"
 
     max_back_apex_mm = (p["overall_max_in"] - p["head_rear_min_in"]) * IN
+    min_back_apex_mm = (p["overall_min_in"] - p["head_rear_max_in"]) * IN
     rear_face_stickout_mm = 0.25 * IN
     assert setup7["lathe_hold"]["stickout_mm"] >= max_back_apex_mm + rear_face_stickout_mm - 0.05
 
-    # Stage 7a joint keeps the entire front journal inside Stage 7b (on the leading follow rest)
+    # Stage 7a joint keeps the entire front journal inside Stage 7b (on the follow rest)
     # and leaves >= 2.5 in carriage clearance to the steady rest at Z+4.0.
     joint_mm = p["rest_joint_in"] * IN
     steady_mm = p["steady_rest_z_in"] * IN
     assert joint_mm < f["front_journal"]["station_nominal"]
     assert steady_mm - joint_mm >= 2.5 * IN
 
-    # Stage 7b default leading follower: L = offset + pad_width/2 <= .50 in, stopping clear of neck.
+    # Stage 7b default trailing follower (Ops 520-540): far pad edge T <= .40 in behind tool,
+    # engages inside even the shortest accepted blank's back end, and at Z+1.00 stays on the cut bar.
     sup7 = setup7["turning_support"]
     assert sup7["kind"] == "follower"
-    assert sup7["side"] == "leading"
+    assert sup7["side"] == "trailing"
     assert sup7["chuck_z_mm"] == pytest.approx(-rear_face_stickout_mm, abs=1e-3)
     assert sup7["centre_z_mm"] >= max_back_apex_mm - 1e-3
-    assert sup7["disengage_z_mm"] == pytest.approx(joint_mm, abs=1e-3)
-    lead_mm = sup7["offset_mm"] + sup7["pad_width_mm"] / 2
-    assert lead_mm == pytest.approx(p["rest_lead_max_in"] * IN, abs=1e-3)
-    assert sup7["disengage_z_mm"] - lead_mm > f["neck"]["length_nominal"] + 2.0
+    trail_mm = sup7["offset_mm"] + sup7["pad_width_mm"] / 2
+    assert trail_mm == pytest.approx(p["rest_trail_max_in"] * IN, abs=1e-3)
+    assert sup7["engage_z_mm"] + trail_mm <= min_back_apex_mm
 
-    # Walk all lathe ops: verify Stage 7a steady-rest overrides, Op 670 step-up clearance,
+    # Walk all lathe ops: verify Stage 7a steady-rest overrides + shoulder alignment,
+    # Stage 7b trailing minimum_diameter_mm, leading-mode clearance, Op 690 shallowest-first order,
     # and complete turning_deflection coverage across Setups 2, 3, 6 and 7.
     op_num = 0
     screened_ops: dict[int, dict] = {}
@@ -303,21 +306,52 @@ def test_setup_7_steady_rest_and_leading_follow_rest_geometry():
         assert sup["kind"] == "tailstock"
         assert sup["centre_z_mm"] == pytest.approx(steady_mm, abs=1e-3)
 
-    # Op 670 relief rework disengages its leading follower strictly clear of the Z+4.20 step-up.
-    sup670 = screened_ops[670]["turning_support"]
-    assert sup670["kind"] == "follower" and sup670["side"] == "leading"
-    assert sup670["disengage_z_mm"] - (sup670["offset_mm"] + sup670["pad_width_mm"] / 2) > (
-        f["bond_relief"]["station_nominal"] + 1.0
+    # Stage 7a shoulder alignment: Op 430 clears above-neck Ø.420 to Z+.410; sub-Ø.420 cuts
+    # (Ops 430, 480, 490) stop .010 short at Z+.420, matching Op 500's .010 facing step.
+    neck_mm = f["neck"]["length_nominal"]
+    assert screened_ops[430]["turning_cuts"][0]["end_z_mm"] == pytest.approx(neck_mm, abs=1e-3)
+    for sub_neck_cut in (
+        screened_ops[430]["turning_cuts"][1],
+        screened_ops[480]["turning_cuts"][0],
+        screened_ops[490]["turning_cuts"][0],
+    ):
+        assert sub_neck_cut["end_z_mm"] == pytest.approx(neck_mm + 0.01 * IN, abs=1e-3)
+    assert screened_ops[500]["turning_cuts"][0]["max_axial_doc_mm"] == pytest.approx(
+        0.01 * IN, abs=1e-3
     )
 
-    # Only centre-drilling (Op 60), filing (Ops 360/410/700/710/740), and Op 650
-    # (relief-end facing with follow rest on, pending prechips follower-on-facing support)
-    # remain cut_kind = "other".
+    # Ops 520-540 inherit trailing support and include the finished Stage 7a stub in minimum_diameter_mm.
+    shaft_min_mm = f["shaft"]["dia"][0]
+    for op_id in (520, 530, 540):
+        assert "turning_support" not in screened_ops[op_id]
+        for cut in screened_ops[op_id]["turning_cuts"]:
+            assert cut["minimum_diameter_mm"] <= shaft_min_mm + 1e-4
+
+    # Mid-shaft & back-crown leading-follower ops (570, 590, 620, 640, 650, 670, 690):
+    # L <= .50 in, never crossing Z+1.00.
+    lead_mm = p["rest_lead_max_in"] * IN
+    for op_id in (570, 590, 620, 640, 650, 670, 690):
+        sup = screened_ops[op_id]["turning_support"]
+        assert sup["kind"] == "follower" and sup["side"] == "leading"
+        assert sup["offset_mm"] + sup["pad_width_mm"] / 2 == pytest.approx(lead_mm, abs=1e-3)
+        assert sup["disengage_z_mm"] - lead_mm >= joint_mm - 1e-3
+
+    # Op 670 relief rework disengages its leading follower strictly clear of the Z+4.20 step-up.
+    sup670 = screened_ops[670]["turning_support"]
+    assert sup670["disengage_z_mm"] - lead_mm > f["bond_relief"]["station_nominal"] + 1.0
+
+    # Op 690 back crown steps run shallowest-first (descending Z) and screen worst-case first-step depth.
+    steps = _crown_steps(plan)
+    assert [z for z, _ in steps] == sorted((z for z, _ in steps), reverse=True)
+    first_step_max_mm = max_back_apex_mm - steps[0][0] * IN
+    assert screened_ops[690]["turning_cuts"][0]["max_axial_doc_mm"] >= first_step_max_mm - 1e-3
+
+    # Zero turning or facing spindle ops remain at cut_kind = "other": only centre-drilling
+    # (Op 60) and lathe-file ops (Ops 360, 410, 700, 710, 740).
     assert unscreened_spindle_ops == {
         60: "centre-1",
         360: "lathe-file",
         410: "lathe-file",
-        650: "sharp",
         700: "lathe-file",
         710: "lathe-file",
         740: "lathe-file",
