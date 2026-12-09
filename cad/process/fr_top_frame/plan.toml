@@ -1300,9 +1300,13 @@ datum = "fr-top-frame-15. `G54` X0 the rail's top face at the first cope (the up
 diagram = { file = "diagrams/rail-pin.svg", alt = "File 15, to scale: from your left (the plate's side), the side rail on end on the table, its cope up, its inner side C-clamped to the 7.00 upright bolted to the angle plate, the upper clamp .89 below the cope; the #21 in the ER16 chuck .50 into the cope's deepest point, .675 from the inner side; the section across the rail at the pin hole, .780 below the top face, the 1-2-3 block squaring it." }
 envelope = { x_span_mm = ["{{process.east_preweld_height_mm}}", 4.7625], y_span_mm = ["{{process.east_blank_width_mm}}", 4.7625], work_top_mm = ["{{process.side_blank_length_mm}}"], deepest_cut_mm = [175.58], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", 25.4], shortest_tool_mm = ["{{process.er16_projection_mm}}", "{{process.pin_drill_projection_mm}}"] }
 vise_hold = "other"
-# Only the drills' thrust, straight down the rail standing on its end on the
-# table, its inner side clamped flat to the upright within 1 in of the cope.
-beam = { axis = "y", hold = "solid", extent_mm = [0, 41.275], seat = "the rail's inner side clamped flat to its upright, its lower end on the table", seat_mm = [0, 34.29] }
+# Both ends carry R.875 copes (file 07), so the standing rail bears on the
+# table only at its lower cope's two corners (y = 0 and 34.29 mm, 8.08 mm
+# arch air gap under the drill at y = 17.145 mm) while clamped flat to the
+# upright at y = 0. Modeled between the two corners with the pre-weld top
+# flange's X thickness (9.652 mm, omitting the web) and the clear height
+# between the two copes' deepest points (179.578 mm).
+beam = { axis = "y", hold = "between", extent_mm = [0, 41.275], supports_mm = [0, 34.29], section_mm = { x = 9.652, z = 179.578 } }
 
 [[setups.operations]]
 instruction = "3D probe .25 below the cope's deepest point: Y0 the inner side; X0 the top face (second cope: the top face X−1.5600); Z0 on the cope's deepest point."
