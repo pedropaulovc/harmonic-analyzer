@@ -396,6 +396,11 @@ clear_offset_mm = 6.4
 relief_path_radius_mm = 2.159
 shoulder_min_mm = 6.35
 relief_stock_top_mm = 0.127
+# The relief's width band (the feature export's pivot_bore top_relief_width,
+# drawing note 1 / detail D: .42 at the title block's .XX), printed for the
+# FIT branch's look-over after the burrs.
+relief_width_min_mm = 10.414
+relief_width_max_mm = 10.922
 # The pivot-end edge's station band (the feature export's north_edge
 # station), printed in mm for the DRO check after dt-cone-swing-platform-08-outline.
 north_station_min_mm = 6.858
@@ -1034,7 +1039,7 @@ feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 instruction = "FIT branch only (NO-RELIEF: the top is flat round the bore; skip this op). Look at the relief: one flat floor, open to the pivot-end edge and round the bore, no step where the end mill went in or came out."
-inspection = "Not gauged: its width ({{cad.pivot_bore_top_relief_width_min_in:.2dot}}–{{cad.pivot_bore_top_relief_width_max_in:.2dot}}) is dt-cone-swing-platform-09-relief's path ({{process.relief_path_radius_mm:in.3dot}} each side of the centre line) plus the 1/4 in end mill; its wall, {{process.relief_stock_top_mm:in.3dot}} high or less, is too low for the calipers' jaws to bear on. A ridge on the floor: scrape it off with the deburring tool."
+inspection = "Not gauged: its width ({{process.relief_width_min_mm:in.2dot}}–{{process.relief_width_max_mm:in.2dot}}) is dt-cone-swing-platform-09-relief's path ({{process.relief_path_radius_mm:in.3dot}} each side of the centre line) plus the 1/4 in end mill; its wall, {{process.relief_stock_top_mm:in.3dot}} high or less, is too low for the calipers' jaws to bear on. A ridge on the floor: scrape it off with the deburring tool."
 gauge_checks = "other"
 
 [[setups]]

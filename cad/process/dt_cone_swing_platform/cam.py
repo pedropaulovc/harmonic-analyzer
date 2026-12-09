@@ -371,6 +371,7 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "run": (notch["run_dir"][0], notch["run_dir"][2]),
         "notch_half": notch["width_nominal"] / 2,
         "relief_r": pivot["top_relief_end_radius_nominal"],
+        "relief_width": pivot["top_relief_width"],
         "relief_fit_depth_max": pivot["top_relief_fit_depth_max"],
         "north_station": f["north_edge"]["station"],
         "pivot_band": pivot["dia"],
@@ -1128,6 +1129,10 @@ def context(
     # runs follow work() of that direction, not the work frame's X.
     rr = g["relief_r"] - r1
     _agree(plan, "relief_path_radius_mm", rr)
+    # The relief's width band, printed for the FIT branch's look-over: the
+    # drawing's (note 1, detail D), not the cut's.
+    _agree(plan, "relief_width_min_mm", g["relief_width"][0])
+    _agree(plan, "relief_width_max_mm", g["relief_width"][1])
     if rr <= 0 or rr > r1:
         raise ValueError("the relief's U leaves a ridge between its two runs")
     north_relief = max(
