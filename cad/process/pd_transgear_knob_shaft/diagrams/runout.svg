@@ -13,7 +13,7 @@
   <rect class="part-kept" x="224" y="180" width="6" height="40"/>
   <rect class="part-kept" x="230" y="164.7" width="46.4" height="70.5"/>
   <rect class="part-kept" x="276.4" y="175.1" width="310" height="49.8"/>
-  <rect class="stop-rod" x="206" y="164.7" width="104" height="8"/>
+  <rect class="part-rest" x="206" y="164.7" width="104" height="8"/>
   <polygon class="cutter" points="253.2,164.7 259.2,152.7 323.2,84.7 309.2,74.7 249.2,150.7"/>
   <text class="label" x="333.2" y="84.7">lever indicator on the pin's top</text>
   <text class="label-on-clamp" x="294.4" y="372">one V-block on the surface plate:</text>
