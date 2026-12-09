@@ -322,7 +322,10 @@ settings = "lathe-sharp-nose-1018"
 feed = "cross-slide handwheel, light"
 cut_diameter_mm = "{{process.grip_aim_mm}}"
 inspection = "Groove Ø{{cad.shoulder_groove_dia_min_in:.2dot}}–{{cad.shoulder_groove_dia_max_in:.2dot}} (calipers' knife jaws); width {{cad.shoulder_groove_width_min_in:.2dot}}–{{cad.shoulder_groove_width_max_in:.2dot}} from w and the two DRO stations. Ø over: one more plunge. Ø under or the width out: scrap; saw another piece (Setup 1). Spindle stopped: a steel rule's edge across the shoulder face shows no light to the groove."
-gauge_checks = "other"
+gauge_checks = [
+  { gauge = "calipers", band_mm = "{{cad.shoulder_groove_dia_band_mm}}" },
+  { gauge = "lathe-z-dro", band_mm = "{{cad.shoulder_groove_width_band_mm}}" },
+]
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"

@@ -618,7 +618,7 @@ instruction_detailed = "The ball in the reference hole (near the piece's middle,
 instruction = "The piece where Setup 2 cut it: the ball still in the reference hole, touch its front and back walls the same way along Y and read the mean's work Y."
 instruction_detailed = "`G91 G38.2 Y-.2000 F1.18`, `G90`, write down the DRO Y; off that wall, `G91 G0 Y.0300`, `G90`; `G91 G38.2 Y.2000 F1.18`, `G90`, write it down; their mean. `G91 G0 Y-.0300`, `G90`; raise the ball out of the hole."
 inspection = "The mean reads −.800 ± .004. Else: unclamp, seat the piece again (edge F hard on the fixed jaw, down on both parallels) and take this setup again from its first step."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", band_mm = [20.2184, 20.4216] }]
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top (face B), from the thickness written down, the 3D probe touched on the face up where it was miked."
@@ -658,7 +658,7 @@ milling_cuts = [
 instruction = "After dt-pinion-lever-06-crown-dome-rod: the crown's apex height, 3D probe."
 instruction_detailed = "Console `M6 T99`. MDI `G0 X0 Y0`; the ball .03–.05 over the crown: `G91 G38.2 Z-.1000 F1.18`, `G90`; write down the DRO Z as A. Raise Z clear; probe out."
 inspection = "A, the apex's height above face B as the ball cut it: {{cad.crown_overall_min_in:.3dot}}–{{cad.crown_overall_max_in:.3dot}} (Setup 4 calipers it). Not gauged, the program's interpolated path: SR {{cad.crown_radius_min_in:.2dot}}–{{cad.crown_radius_max_in:.2dot}}, the ball end mill's rings about the hub's axis."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.crown_overall_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Only when A read over: the ball left stock (it deflected). Run dt-pinion-lever-06-crown-dome-rod again unchanged, a spring pass with `G54` untouched, then take the previous op's reading A and its check again. A under, or still over after the spring pass: the lever is scrap; make another from Setup 1."

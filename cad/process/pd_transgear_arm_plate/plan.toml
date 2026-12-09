@@ -480,7 +480,7 @@ instruction = "1-2-3 block on the fixed jaw's top, its 3 in face against the spo
 [[setups.operations]]
 instruction = "Console `M6 T1` (3/8 in end mill, 1.00 in out at least). Spindle stopped, its end just dragging a .002 leaf: note the MPos Z on the blank's top 1/2 in in from the R end and the front edge, then on the bare block 1 in in front, same X; the same at the far end."
 inspection = "Each end's tape stack (blank reading less block reading less that end's written thickness) {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the two within .002. Outside, or the ends differ more: peel the blank off as Setup 3 frees the plate, clean both faces, and tape and bond again from this setup's first op."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = ["{{process.tape_stack_min_mm}}", "{{process.tape_stack_max_mm}}"] }]
 
 [[setups.operations]]
 steps = [

@@ -659,7 +659,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Chamfer the RULED FACE's two long edges {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45° full length with the air chamfer tool (its included inserts, depth 0.2 mm, .008, tried on a scrap edge first and read there as below): its base flat on the RULED FACE, its bearing on the edge, one steady pass end to end along each (Setup 6's polish takes off any mark the base leaves)."
 inspection = "Each chamfer line past a {{cad.ruled_edge_chamfers_leg_min_in:.3dot}} feeler leaf and inside a {{cad.ruled_edge_chamfers_leg_max_in:.3dot}} leaf, each leaf stood edge-on on the RULED FACE at its side.\nStop: Under: a pass .002 deeper. Over: scrap the stick."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "feeler-gauges", band_mm = "{{cad.ruled_edge_chamfers_leg_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

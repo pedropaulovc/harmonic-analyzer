@@ -396,7 +396,11 @@ instruction = "Unclamp. File the burrs off the slot's edges, where the passes ra
 [[setups.operations]]
 instruction = "Micrometer, the frame in from the side: the blank's thickness over each shoulder beside the slot, then over the floor at its middle (anvil under the blank). Depth = shoulder less floor. Write the depth on both shoulders with a marker."
 inspection = "The two shoulder readings within .001 of each other; the depth within {{process.saddle_depth_tol_in:.3dot}} of its blank's: {{process.saddle_depth_1_mm:in.3dot}}, {{process.saddle_depth_2_mm:in.3dot}} or {{process.saddle_depth_3_mm:in.3dot}}."
-gauge_checks = "other"
+gauge_checks = [
+  { gauge = "micrometers", band_mm = [2.8702, 2.921] },
+  { gauge = "micrometers", band_mm = [2.9972, 3.048] },
+  { gauge = "micrometers", band_mm = [3.1242, 3.175] },
+]
 
 [[setups.operations]]
 steps = [

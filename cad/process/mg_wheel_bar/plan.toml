@@ -371,7 +371,7 @@ sizing = "other"
 instruction = "Run mg-wheel-bar-02-top (`M6 T1`, 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out); set 2800): face edge A down to Z {{process.top_width_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.bar_width_max_mm:in.3dot}} (the widest bar: a narrower one cuts air first), in passes along the bar no wider than {{process.face_stepover_max_mm:in.3dot}}. Unclamp; mark the new face T (the top face) with marking fluid."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 inspection = "Width B to T {{process.top_width_mm:in.3dot}}, calipers at both ends and the middle: within .005 of it (the height is cut to size in Setup 5): Setup 3. Over: the next op. Under: Setup 3 if it is over {{cad.bottom_face_height_max_in:.3dot}} (Setup 5 faces B down to the height); else scrap it and saw another."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", band_mm = [21.209, 21.463] }]
 milling_cuts = [
   { name = "top face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = ["{{process.left_end_skim_mm}}", "{{process.right_end_station_mm}}"] },
 ]
@@ -383,7 +383,7 @@ instruction_detailed = "Only if the width is over: calipers B to T at the middle
 [[setups.operations]]
 instruction = "If the width was over (Op 70 done): touch the 3D probe off on T as in Op 50 (Z0 from that reading) and run mg-wheel-bar-02-top again: it faces only what stands above Z {{process.top_width_mm:in.4dot}}."
 inspection = "Width B to T within .005 of {{process.top_width_mm:in.3dot}}. Still over: wipe the stacks and repeat from the op before. Under: carry on if it is over {{cad.bottom_face_height_max_in:.3dot}}; else scrap it and saw another."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", band_mm = [21.209, 21.463] }]
 
 [[setups]]
 machine_kind = "other"

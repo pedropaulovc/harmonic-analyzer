@@ -521,7 +521,7 @@ drilling = "none"
 sizing = "other"
 instruction = "File the tip square across to its length from the pad's end, the strip's developed length."
 inspection = "Tip {{process.tip_from_end_min_in:.3dot}}–{{process.tip_from_end_max_in:.3dot}} from the pad's end."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", band_mm = [52.07, 52.5526] }]
 
 [[setups.operations]]
 instruction = "An edge filed past its band: scrap the piece and start again from Setup 1."
