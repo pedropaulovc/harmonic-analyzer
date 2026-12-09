@@ -3,13 +3,14 @@
 The 3-jaw closes no smaller than Ø.175 and the 4-jaw no smaller than Ø.2865
 (the owner's least grips, 2026-11-24; ``cad/process/shop/common.toml``
 ``workholding.chuck-3jaw-6`` and ``chuck-4jaw-6``). The crank pinion pin's
-Ø.125 rod (#3498), the pinion cam pin's Ø.156 rod (#3499) and the cone tip
-end screw's .249 crests (#3496) are under them, so each plan makes a split
-bush of the 1/2 in brass bar on hand and holds the part in it (delegated
-ruling 2026-11-27 (Main), no precedent (pattern: the transgear pin's split
-bush, #3494); owner review #2144 (D57)). These tests hold the plans to that: no lathe
-setup grips the part, the bush lies in its chuck's range, and its hole takes
-the part with a clearance the slit closes.
+Ø.125 rod (#3498), the pinion cam pin's Ø.156 rod (#3499), the cone tip end
+screw's .249 crests (#3496) and the cam fixture clock pin's Ø.063 rod are
+under them, so each plan makes a split bush of the 1/2 in brass bar on hand
+and holds the part in it (delegated ruling 2026-11-27 (Main), no precedent
+(pattern: the transgear pin's split bush, #3494); owner review #2144 (D57)).
+These tests hold the plans to that: no lathe setup grips the part, the bush
+lies in its chuck's range, and its hole takes the part with a clearance the
+slit closes.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ HELD = {
     "dt_crank_pinion_pin": "chuck-3jaw-6",
     "dt_pinion_cam_pin": "chuck-3jaw-6",
     "dt_cone_tip_end_screw": "chuck-4jaw-6",
+    "dt_cylinder_gear_tl_cam_clock_pin": "chuck-4jaw-6",
 }
 # The bought screw keeps its registry SKU on the stock BOM: a stock_refs entry
 # would replace it, so its plan names the bush's bar in its stock line only.
@@ -46,6 +48,10 @@ def _largest_dia_mm(stem: str) -> float:
     """The part's largest diameter where the bush closes on it."""
     if stem == "dt_cone_tip_end_screw":
         return _mcmaster_91794a559.THREAD_MAJOR_MAX_MM
+    if stem == "dt_cylinder_gear_tl_cam_clock_pin":
+        # Raw 1/16 O1 drill rod (.0625 ± .0005, stock.drill-rod-1-16) before
+        # Setup 3 polishes the shank down to the .0615 reamer.
+        return 0.0630 * IN
     outer = export_features.requirement_manifest(stem)["features"]["outer"]
     return outer["dia"][1] if "dia" in outer else outer["dia_ref"]
 
@@ -109,22 +115,39 @@ def test_the_bush_hole_takes_the_part_with_a_clearance_the_slit_closes(
     assert len(slit) == 1 and "slit" in slit[0]["instruction"]
 
 
-@pytest.mark.parametrize(
-    "stem", sorted(stem for stem, chuck in HELD.items() if chuck == "chuck-3jaw-6")
-)
-def test_the_3jaw_never_grips_the_part(stem: str) -> None:
+@pytest.mark.parametrize("stem", sorted(HELD))
+def test_the_chuck_never_grips_the_part(stem: str) -> None:
     plan = _plan(stem)
     lathe = [setup for setup in plan["setups"] if setup["machine_kind"] == "lathe"]
-    assert len(lathe) >= 3
+    assert len(lathe) >= 2
     for setup in lathe:
         hold = setup["lathe_hold"]
-        assert hold["chuck"] == "chuck-3jaw-6", setup["title"]
+        assert isinstance(hold, dict), setup["title"]
+        assert hold["chuck"] == HELD[stem], setup["title"]
         assert hold["grip_diameter_mm"] == "{{process.bush_dia_mm}}", setup["title"]
         assert "split bush" in setup["holding"] or setup is _bush_setup(plan)
 
 
+def test_the_4jaw_body_length_matches_the_er32_holder_bound() -> None:
+    chuck4 = SHOP["workholding"]["chuck-4jaw-6"]
+    er32 = SHOP["workholding"]["er32-shank-4jaw"]
+    holder = _shop_equipment.load()["fixtures"]["er32-shank-holder-shars-202-1430"]
+    assert chuck4["body_length_mm"] == pytest.approx(8.0 * IN)
+    assert er32["body_length_mm"] == pytest.approx(
+        chuck4["body_length_mm"] + holder["overall_length_in"] * IN, abs=0.1
+    )
+
+
 def test_the_screw_is_dialled_in_the_bush_in_the_4jaw() -> None:
     plan = _plan("dt_cone_tip_end_screw")
+    parameters = plan["parameters"]
+    assert parameters["stickout_mm"] == pytest.approx(parameters["stickout_in"] * IN)
+    assert parameters["bush_face_out_mm"] == pytest.approx(
+        parameters["bush_face_out_in"] * IN
+    )
+    assert parameters["thread_minor_min_mm"] == pytest.approx(
+        _mcmaster_91794a559.THREAD_MINOR_MIN_MM, abs=1e-3
+    )
     bush = _bush_setup(plan)
     (held,) = [
         setup

@@ -159,6 +159,13 @@ def test_the_lathe_stations_are_the_drawings_lengths() -> None:
     assert p["journal_stickout_in"] == pytest.approx(
         p["journal_gap_in"] + p["journal_end_z_in"] - p["seat_z_in"] + stub, abs=5e-3
     )
+    assert p["journal_stickout_mm"] == pytest.approx(
+        p["journal_stickout_in"] * IN, abs=1e-3
+    )
+    journal_hold = PLAN["setups"][4]["lathe_hold"]
+    assert isinstance(journal_hold, dict)
+    assert journal_hold["chuck"] == "chuck-4jaw-6"
+    assert journal_hold["stickout_mm"] == "{{process.journal_stickout_mm}}"
     # X0's probe touch: the ball's centre on the collar's face, under its
     # broken rim.
     ball_centre = PLAN["parameters"]["probe_x_z_mm"] + 1.5875

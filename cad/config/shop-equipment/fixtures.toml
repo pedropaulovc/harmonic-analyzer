@@ -268,8 +268,8 @@ cite = [
 # 2026-11-21 (cnc rulings record): "Lathe 6 in 4-jaw independent chuck: on
 # hand." Owner (Pedro) 2026-11-22, measured: "i measured the 4 jaw chuck;
 # 160mm diameter ; max jaw opening 140mm". Its prechips record is
-# cad/process/shop/common.toml workholding.chuck-4jaw-6 (kind, body diameter
-# and grip range). Least grip measured by the owner 2026-11-24, verbatim:
+# cad/process/shop/common.toml workholding.chuck-4jaw-6 (kind, body diameter,
+# conservative body-length upper bound, and grip range). Least grip measured by the owner 2026-11-24, verbatim:
 # "0.2865 in min dia for 4 jaw" (.2865 in = 7.2771 mm, the smallest
 # diameter the jaws close on): that and the 140 mm opening are its
 # grip_range_mm. A setup gripping less in the 4-jaw (shims included) cannot
@@ -286,7 +286,7 @@ make = "Yuanpai"
 through_bore_mm = 44.45
 jaw_axial_length_in = 1.8910
 jaw_inner_step_axial_length_in = 0.1840
-note = "Body Ø160 mm and maximum jaw opening 140 mm, measured by the owner 2026-11-22; least grip Ø.2865 in and through-bore 1-3/4 in, owner 2026-11-24 (bar through the headstock is limited by the 1-1/2 in spindle bore, not this). A jaw, owner 2026-12-06: 1.8910 in back face to front; the gripping face of its inner (smallest-radius) step .1840 in long along the spindle axis, the owner's measured contact length. Not recorded: the body length and the jaw's width."
+note = "Body Ø160 mm and maximum jaw opening 140 mm, measured by the owner 2026-11-22; least grip Ø.2865 in and through-bore 1-3/4 in, owner 2026-11-24 (bar through the headstock is limited by the 1-1/2 in spindle bore, not this). A jaw, owner 2026-12-06: 1.8910 in back face to front; the gripping face of its inner (smallest-radius) step .1840 in long along the spindle axis, the owner's measured contact length. Not measured: the physical body length (common.toml uses the 8 in shipping box as a conservative upper bound) and the jaw's width."
 cite = [
   "Owner (Pedro) 2026-11-21, answered in person: \"Lathe 6 in 4-jaw independent chuck: on hand.\"",
   "Owner (Pedro) 2026-11-22, relayed by Main: \"i measured the 4 jaw chuck; 160mm diameter ; max jaw opening 140mm\"",

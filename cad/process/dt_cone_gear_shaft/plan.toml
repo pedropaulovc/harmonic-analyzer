@@ -204,6 +204,7 @@ socket_ream_feed_in = 0.205
 # jaw enters there), so 3.09 out with the roughed journal and the .73 stub.
 journal_gap_in = 0.25
 journal_stickout_in = 3.09
+journal_stickout_mm = 78.486
 # The dialed journal's total indicator reading, at most (the shop's floor).
 dial_tir_in = 0.001
 # The journal's finishing passes stop .010 short of the thrust face (Z0 once
@@ -618,7 +619,7 @@ machine_ref = "pm-1127vf-lb"
 holding = "4-jaw on land 1 over a brass shim strip under each jaw, the collar's tip-side face {{process.journal_gap_in:.2dot}} in from the jaw fronts (rule), the tip back in the spindle bore: the collar, the roughed journal and the stub stand {{process.journal_stickout_in:.2dot}} in out. Ops 180–200: the steady rest's fingers on the roughed journal beside the stub. From Op 210: the MT3 live centre in the stub's centre hole, the quill snug and locked, and the steady rest off."
 datum = "Z0 (carriage DRO): for Op 210 the collar's roughed thrust face; from Op 220 the faced thrust face, set there. Stations +Z from it toward the tailstock. Cross-slide DRO in inch diameter mode."
 diagram = { file = "diagrams/journal.svg", alt = "To scale: land 1 in the 4-jaw over shim strips, the collar, the roughed journal and the stub out, the steady rest's fingers on the roughed journal beside the stub; the AR tool facing the stub's end." }
-lathe_hold = "other"
+lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{cad.land_1_dia_ref_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.journal_stickout_mm}}", minimum_diameter_mm = "{{cad.land_1_dia_least_mm}}", support = "tailstock" }
 
 [[setups.operations]]
 cut_kind = "other"
