@@ -349,11 +349,12 @@ head_centre_height_mm = 100.0
 rim_over_axis_mm = 32.2
 arbor_nose_to_cutter_mm = 63.5
 saw_arbor_nose_mm = 35.56
-# The deflection screen's beam: the arbor from the BS-0's jaw fronts (X
-# -1.50) to its tail centre (X 3.80), pinned at both (prechips "between", a
-# softer beam than the arbor's fixed end); the section the seat's Ø.376 in
-# steel as brass of equal stiffness, .376 × (207 / 103)^¼ = .4477 (the
-# prechips moduli; prechips bends the beam in the cut's material).
+# The deflection screen's beam (shared by Setup 4 turning_support/turning_cuts
+# and Setup 5 beam): the arbor from the jaw fronts (Z/X -1.50) to its tail
+# centre (Z/X 3.80), pinned at both (a softer beam than the arbor's fixed end);
+# the section the seat's Ø.376 in steel as brass of equal stiffness,
+# .376 × (207 / 103)^¼ = .4477 (the prechips moduli; prechips bends the beam
+# in the cut's material).
 beam_start_mm = -38.1
 beam_end_mm = 96.52
 beam_brass_equiv_dia_mm = 11.3716
@@ -588,9 +589,15 @@ holding = "3-jaw on the slice's sawn rim, {{process.s1_grip_in:.2dot}} in the ja
 datum = "Z0 (carriage DRO) the out face, faced in the first op: the cam face. The bore is cut first, then the boss and its shoulder (the web face) from Z0, in this one chucking, so the web face is square to the bore."
 diagram = { file = "diagrams/chuck1.svg", alt = "To scale: the slice in the 3-jaw {{process.s1_out_in:.2dot}} in out; faced, the bore drilled and reamed through, then the Ø1.92 boss turned .182 long to the web face." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.slice_dia_mm}}", stock_diameter_mm = "{{process.slice_dia_mm}}", stickout_mm = "{{process.s1_out_mm}}", minimum_diameter_mm = "{{cad.bore_dia_mm}}", support = "none" }
+# -s1_out_mm (-6.35): full pre-facing stickout from jaw fronts.
+turning_support = { kind = "chuck_only", chuck_z_mm = -6.35 }
 
 [[setups.operations]]
-cut_kind = "other"
+# .020 face allowance + .010 max slice taper (Op 10) = .030 max axial DOC.
+cut_kind = "facing"
+turning_cuts = [
+  { name = "Cam face", phase = "finish", cut_z_mm = 0.0, start_diameter_mm = "{{process.slice_dia_mm}}", end_diameter_mm = 0.0, max_axial_doc_mm = 0.762, feed_mm_rev = 0.1016 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -659,7 +666,11 @@ sizing = "other"
 instruction = "Spindle stopped: break the bore's edge at the cam face with the deburring set's countersink, a turn by hand (the title block's edge break, .010 MAX)."
 
 [[setups.operations]]
-cut_kind = "other"
+# minimum_diameter_mm = 48.49: hollow-equivalent solid Ø of Ø1.91 min boss with Ø.3765 bore.
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Boss", phase = "rough", start_z_mm = 0.0, end_z_mm = -4.6228, kept_start_z_mm = 0.0, kept_end_z_mm = -4.6228, start_diameter_mm = "{{process.slice_dia_mm}}", end_diameter_mm = "{{process.boss_dia_mm}}", max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 48.49 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -682,13 +693,20 @@ holding = "3-jaw on the Ø1.92 boss its full .182, the web face flat on the thre
 datum = "Z0 (carriage DRO) the sawn back face's rim, touched with the AR tool. The thickness is read out of the chuck."
 diagram = { file = "diagrams/chuck2.svg", alt = "To scale: the blank reversed, the boss in the jaws, the web face on the jaw fronts; the AR tool facing the back face toward the bore." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.boss_dia_mm}}", stock_diameter_mm = "{{process.slice_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{cad.bore_dia_mm}}", support = "none" }
+# Max .37 slice (Op 10) - .02 cam face - .181 min boss = .169 in (4.2926 mm) worst-case from jaw fronts.
+turning_support = { kind = "chuck_only", chuck_z_mm = -4.2926 }
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "The gears are numbered 0–19 in the order they reach this op, each in its own numbered envelope, its miked thickness written on the tally card. Gear k's aim: .3000 less the sum of gears 0 to k−1's miked deviations from .3000 (gear 0: .3000), so the twenty stack to twenty times .3000 on the shaft MHA-DT-13. A replacement gear's aim: .3000 less the sum of the other nineteen's deviations. An aim outside {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}: aim at the nearer of the two; the sum carries the rest into the next gear's aim."
 
 [[setups.operations]]
-cut_kind = "other"
+# .050 max roughing stock (.37 slice - .02 face - .30 aim) bounded in one pass; .003 finish skim (thickness_rough_over_in).
+cut_kind = "facing"
+turning_cuts = [
+  { name = "Back face rough", phase = "rough", cut_z_mm = 0.0, start_diameter_mm = "{{process.slice_dia_mm}}", end_diameter_mm = "{{cad.bore_dia_mm}}", minimum_diameter_mm = 48.49, max_axial_doc_mm = 1.27, feed_mm_rev = 0.1016 },
+  { name = "Back face finish", phase = "finish", cut_z_mm = 0.0, start_diameter_mm = "{{process.slice_dia_mm}}", end_diameter_mm = "{{cad.bore_dia_mm}}", minimum_diameter_mm = 48.49, max_axial_doc_mm = 0.0762, feed_mm_rev = 0.1016 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -719,6 +737,7 @@ holding = "The gang arbor by its Ø.61 grip in the 3-jaw, {{process.grip_min_in:
 datum = "Z0 (carriage DRO) blank 1's back face, on the shoulder: blank k's rim from (k − 1) × .300 to .118 further."
 diagram = { file = "diagrams/gang.svg", alt = "To scale: the gang arbor in the 3-jaw by its grip, ten blanks on the seat against the shoulder, the collar and nut, the live centre in the tail; the AR tool turning the ten rims." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.grip_dia_mm}}", stock_diameter_mm = "{{process.slice_dia_mm}}", stickout_mm = "{{process.gang_out_mm}}", minimum_diameter_mm = "{{process.relief_min_mm}}", support = "tailstock" }
+turning_support = { kind = "tailstock", chuck_z_mm = "{{process.beam_start_mm}}", centre_z_mm = "{{process.beam_end_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -745,7 +764,11 @@ inspection = "No blank turns by hand against its neighbour. One does: nut and co
 gauge_checks = "other"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Rims rough", phase = "rough", start_z_mm = 73.66, end_z_mm = -0.762, kept_start_z_mm = "{{process.rim_end_mm}}", kept_end_z_mm = 0.0, start_diameter_mm = "{{process.slice_dia_mm}}", end_diameter_mm = 64.5668, max_radial_doc_mm = 0.254, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{process.beam_brass_equiv_dia_mm}}" },
+  { name = "Rims finish", phase = "finish", start_z_mm = 73.66, end_z_mm = -0.762, kept_start_z_mm = "{{process.rim_end_mm}}", kept_end_z_mm = 0.0, start_diameter_mm = 64.5668, end_diameter_mm = "{{process.tips_aim_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{process.beam_brass_equiv_dia_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -978,20 +1001,30 @@ holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by she
 datum = "The fixture's stub (the bore) and clock pin (the notch) set the cam's throw and its phase; Z0 (carriage DRO) the web face, touched beyond the boss."
 diagram = { file = "diagrams/cam.svg", alt = "To scale: a gear on the cam fixture in the 4-jaw, its boss out, turning eccentric to the bore; the AR tool roughing the boss toward the cam." }
 lathe_hold = "other"
+# Fixture body 1.00 thick gripped >= .50 in 4-jaw (TL-00 step 14: face >= .30 clear) + max .120 rim -> web face (Z0) <= .620 in (15.748 mm) from jaw fronts.
+turning_support = { kind = "chuck_only", chuck_z_mm = -15.748 }
 
 [[setups.operations]]
-cut_kind = "other"
+# minimum_diameter_mm = 29.45: hollow-equivalent solid Ø of Ø1.203 min cam with eccentric Ø.3765 bore at .3422 max throw.
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Cam rough", phase = "rough", start_z_mm = "{{cad.cam_length_mm}}", end_z_mm = 0.127, kept_start_z_mm = "{{cad.cam_length_mm}}", kept_end_z_mm = 0.127, start_diameter_mm = "{{process.cam_swing_mm}}", end_diameter_mm = 30.861, max_radial_doc_mm = 0.381, feed_mm_rev = 0.0635, minimum_diameter_mm = 29.45 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle forward only (reverse pushes the gear off the clock pin). Spindle stopped: touch the AR tool on the web face beyond the boss, DRO Z0. Rough the cam from the boss's end toward Ø{{process.cam_rough_in:.3dot}}, each pass to Z+{{process.cam_rough_z_in:.3dot}}: light passes while the cut is interrupted, until the cam rounds up."
+instruction = "Spindle forward only (reverse pushes the gear off the clock pin). Spindle stopped: touch the AR tool on the web face beyond the boss, DRO Z0. Rough the cam from the boss's end toward Ø{{process.cam_rough_in:.3dot}}, each pass to Z+{{process.cam_rough_z_in:.3dot}}: passes of .015 a side at most (light while the cut is interrupted), until the cam rounds up."
 settings = "dt-lathe-ar-c360-slow"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.cam_swing_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+# max_radial_doc_mm = 0.1397 bounds the full .0055/side finish allowance (Ø1.215 -> Ø1.204) in one pass.
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Cam finish", phase = "finish", start_z_mm = "{{cad.cam_length_mm}}", end_z_mm = 0.0, kept_start_z_mm = "{{cad.cam_length_mm}}", kept_end_z_mm = 0.0, start_diameter_mm = 30.861, end_diameter_mm = 30.5816, max_radial_doc_mm = 0.1397, feed_mm_rev = 0.0254, minimum_diameter_mm = 29.45 },
+]
 speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
