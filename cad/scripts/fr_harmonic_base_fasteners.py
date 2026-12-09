@@ -357,32 +357,46 @@ def through_seat_pocket_clearances_mm(
 ) -> dict[str, float]:
     """Worst-case air from the full drill/thread/break envelope to retained metal.
 
-    Book the hole's location band and its 0.05 rounding, plus TWO as-welded
-    bands and roundings per axis (a located face and its far face's full size).
-    This exceeds the inner cross-rib face's location + half-width allowance.
     The larger of thread major and drill +0.10, plus the printed edge break,
-    encloses both complete exit circumferences. Transfer rectangles are added
-    per axis, never replaced by a nominal-axis or corner-only sample.
-    Fillet bounds are finite actual vertical junctions; R MAX allows all
-    smaller patches inside them and never licenses a new horizontal root.
-    A positive result proves open air, not a material-wall policy waiver.
+    encloses both complete exit circumferences; see
+    :func:`through_hole_pocket_clearances_mm` for the bands it books.
     Structural walls/fillets keep their independent existing minimum checks;
     the moved block-seat interface additionally requires .080 of clear air.
     """
-    if len(xz) != 2 or len(envelope_xz) != 2 or not all(
-        math.isfinite(v) for v in (*xz, *envelope_xz)
-    ) or min(envelope_xz) < 0:
-        raise ValueError("finite station and nonnegative transfer bounds required")
     if seat.kind not in ("tapped", "tapped_bottoming") or seat.end != "through_all":
         raise AssertionError("pocket clearance requires a through-all tapped seat")
-    # The hole's table location prints .XXX under the .XX band; the retained
-    # outline (a located face and its far face's full size) is as welded.
-    relative = (LINEAR_BAND_MM + 0.05) + 2.0 * (AS_WELDED_BAND_MM + 0.05)
-    hx, hz = (bound + relative for bound in envelope_xz)
     radius = max(
         THREAD_MAJOR_MM[seat.size], TAP_DRILL_MM[seat.size] + drilled_oversize_mm(unit=UNIT)
     ) / 2.0
-    radius += EDGE_BREAK_MAX_MM
+    return through_hole_pocket_clearances_mm(
+        radius + EDGE_BREAK_MAX_MM, xz, envelope_xz=envelope_xz
+    )
+
+
+def through_hole_pocket_clearances_mm(
+    radius_mm: float, xz: tuple[float, float], *, envelope_xz: tuple[float, float] = (0.0, 0.0),
+) -> dict[str, float]:
+    """Worst-case air from a vertical through hole's envelope to retained metal.
+
+    ``radius_mm`` is the hole's whole worst-case radius (cut, break, run-off).
+    Book the hole's location band and its 0.05 rounding, plus TWO as-welded
+    bands and roundings per axis (a located face and its far face's full size).
+    This exceeds the inner cross-rib face's location + half-width allowance.
+    Transfer rectangles are added per axis, never replaced by a nominal-axis
+    or corner-only sample. Fillet bounds are finite actual vertical junctions;
+    R MAX allows all smaller patches inside them and never licenses a new
+    horizontal root. A positive result proves open air, not a material-wall
+    policy waiver.
+    """
+    if len(xz) != 2 or len(envelope_xz) != 2 or not all(
+        math.isfinite(v) for v in (*xz, *envelope_xz, radius_mm)
+    ) or min(envelope_xz) < 0 or radius_mm <= 0:
+        raise ValueError("finite station, positive radius and nonnegative transfer bounds required")
+    # The hole's location prints under the .XX band; the retained outline (a
+    # located face and its far face's full size) is as welded.
+    relative = (LINEAR_BAND_MM + 0.05) + 2.0 * (AS_WELDED_BAND_MM + 0.05)
+    hx, hz = (bound + relative for bound in envelope_xz)
+    radius = radius_mm
     x, z = xz
 
     def rect_gap(x0, x1, z0, z1):

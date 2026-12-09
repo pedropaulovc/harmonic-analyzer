@@ -194,7 +194,7 @@ During the rolling-main trial, authors prove their own changes before merge.
 Except for the narrowly generated-only post-release PR defined below, each PR
 must satisfy all requirements here within the CAD scope stated above. An
 individual PR or stack does not need a successful full `build` before merging.
-The `Offline gates` GitHub Actions run on Windows is advisory for now, and a red run must be explained in the PR. It has two jobs: `check` runs the SolidWorks-free `check:*` gates, and `cam` posts every `cam:<stem>` under FreeCAD from feature bundles restored from the remote cache at the PR head's keys. `cam` fails when a leaf it needs is not in the cache; its summary names the `farm_build.py run package:features:<stem>` command to run first.
+The `Offline gates` GitHub Actions run on Windows is advisory for now, and a red run must be explained in the PR. It has two jobs: `check` runs the SolidWorks-free `check:*` gates, and `cam` posts every `cam:<stem>` under FreeCAD from feature bundles restored from the remote cache at the PR head's keys. `cam` first probes every cache leaf it needs (step `CAM cache preflight`, a few minutes in) and fails there when any is missing; its summary lists them all with the one `farm_build.py run` command that publishes them.
 
 1. **Focused proof:** run the source checks appropriate to the change and the
    affected native leaves when SolidWorks behavior or saved artifacts change.
@@ -422,6 +422,10 @@ uv run python farm_build.py cancel <run-id | tag> --why "superseded by <sha>"
   first. The supervisor survives the caller and every harness deadline, so no
   OMP service or `persist` is needed to launch; `watch` is the long-running part
   (run it with no timeout, or poll `status`).
+- Right after pushing a PR head, `run --ci-prereqs` (no TARGETs) runs the CAM CI
+  job's own cache preflight on a fresh snapshot of HEAD and launches one run of
+  exactly the leaves that job would miss (tag `ci-prereqs`), or exits 0 when the
+  cache already holds them all.
 - Preflight (inside the build, before any farm side effect): doit parses the
   targets (an unknown target exits 3); every would-be leaf in the requested
   closure is checked against the pool's `agent/protocol.py` `leaf_admitted`;

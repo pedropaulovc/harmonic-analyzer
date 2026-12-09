@@ -1,45 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 wide (T-slots dashed), the frame, its middle +1.575 from the table's middle, its band for this run shaded; the step clamps' toes on the end bars +1.50 from the frame's middle; turned end for end: the band faced first now behind, under the toes. Section at an end bar, 18 px/in. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: as the first run, the frame turned end for end about the vertical (W on the left, R at the back): the band faced in the first run (light fill, kept after this setup) now in front over the table's front edge; the clamps from the front T-slot, toes on the end bars .68 behind the middle (dashed: the middle T-slot after the stop); heavy outline (cut here), the new far band to face. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
-  <text class="title" x="16" y="18">Setup 9, file 06 again: the frame turned end for end (to scale)</text>
-  <rect class="fixture-table" x="10.0" y="207.5" width="580.0" height="165.0"/>
-  <line class="centre-line" x1="10.0" y1="340.0" x2="590.0" y2="340.0"/>
-  <line class="centre-line" x1="10.0" y1="290.0" x2="590.0" y2="290.0"/>
-  <line class="centre-line" x1="10.0" y1="240.0" x2="590.0" y2="240.0"/>
-  <rect class="part-rest" x="118.8" y="144.5" width="362.4" height="228.0"/>
-  <rect class="hidden" x="134.4" y="159.8" width="331.2" height="197.4" fill="none"/>
-  <line class="hidden" x1="168.4" y1="367.2" x2="168.4" y2="149.8"/>
-  <line class="hidden" x1="431.6" y1="367.2" x2="431.6" y2="149.8"/>
-  <rect class="active-face" x="116.0" y="250.5" width="368.0" height="128.0"/>
-  <rect class="clamp" x="57.0" y="220.5" width="70.0" height="16.0"/>
-  <circle class="holes" cx="89.0" cy="228.5" r="3.8"/>
-  <rect class="clamp" x="473.0" y="220.5" width="70.0" height="16.0"/>
-  <circle class="holes" cx="511.0" cy="228.5" r="3.8"/>
-  <line class="datum" x1="280.0" y1="258.5" x2="320.0" y2="258.5"/>
-  <line class="datum" x1="300.0" y1="278.5" x2="300.0" y2="238.5"/>
-  <text class="datum-label" x="306.0" y="274.5">X0 Y0</text>
-  <text class="label" x="12.0" y="424.0">toward you</text>
-  <text class="label" x="12.0" y="158.0">back of the table</text>
-  <rect class="fixture-support" x="180.0" y="345.2" width="40.0" height="20.0"/>
-  <rect class="fixture-support" x="280.0" y="345.2" width="40.0" height="20.0"/>
-  <rect class="fixture-support" x="380.0" y="345.2" width="40.0" height="20.0"/>
-  <rect class="fixture-support" x="180.0" y="218.5" width="40.0" height="20.0"/>
-  <rect class="fixture-support" x="380.0" y="218.5" width="40.0" height="20.0"/>
-  <circle class="fixture-support" cx="143.6" cy="352.5" r="7.0"/>
-  <circle class="fixture-support" cx="143.6" cy="290.5" r="7.0"/>
-  <circle class="fixture-support" cx="127.0" cy="228.5" r="7.0"/>
-  <circle class="fixture-support" cx="456.4" cy="352.5" r="7.0"/>
-  <circle class="fixture-support" cx="456.4" cy="290.5" r="7.0"/>
-  <circle class="fixture-support" cx="473.0" cy="228.5" r="7.0"/>
-  <text class="label" x="68.0" y="130.5">blocks 3 in up; jack screws (circles) under the end bars</text>
-  <rect class="fixture-table" x="573.0" y="470.0" width="234.0" height="7.2"/>
-  <rect class="fixture-support" x="600.9" y="410.6" width="9.0" height="59.4"/>
-  <rect class="fixture-support" x="656.7" y="410.6" width="9.0" height="59.4"/>
-  <rect class="fixture-support" x="712.5" y="410.6" width="9.0" height="59.4"/>
-  <polygon class="part-kept" points="587.4,374.6 587.4,410.6 792.6,410.6 792.6,374.6"/>
-  <polygon class="paper" points="601.2,374.6 601.2,402.5 778.8,402.5 778.8,374.6"/>
-  <rect class="clamp" x="708.0" y="367.4" width="18.0" height="7.2"/>
-  <text class="label" x="597.0" y="345.8">deck down on the table</text>
-  <text class="label" x="573.0" y="493.4">section at an end bar</text>
-  <text class="label" x="16" y="530">Turned end for end about the vertical: the clamps' toes now on the faced half.</text>
+  <text class="title" x="16" y="18">Setup 9, file 06 again: the frame turned end for end (plan, to scale, 20 px/in)</text>
+  <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
+  <line class="centre-line" x1="10.0" y1="327.5" x2="590.0" y2="327.5"/>
+  <text class="label" x="14.0" y="322.5">front</text>
+  <line class="centre-line" x1="10.0" y1="277.5" x2="590.0" y2="277.5"/>
+  <text class="label" x="14.0" y="272.5">middle</text>
+  <line class="centre-line" x1="10.0" y1="227.5" x2="590.0" y2="227.5"/>
+  <text class="label" x="14.0" y="222.5">back</text>
+  <rect class="part-rest" x="431.6" y="227.1" width="49.6" height="228.0"/>
+  <rect class="part-rest" x="118.8" y="227.1" width="49.6" height="228.0"/>
+  <rect class="part-rest" x="168.4" y="227.4" width="263.2" height="227.4"/>
+  <rect class="holes" x="134.4" y="242.4" width="331.2" height="197.4"/>
+  <rect class="part-rest" x="134.4" y="337.3" width="331.2" height="7.6"/>
+  <rect class="part-rest" x="304.8" y="242.4" width="7.6" height="197.4"/>
+  <polygon class="part-kept" points="118.8,455.1 481.2,455.1 481.2,338.6 465.6,338.6 465.6,439.8 134.4,439.8 134.4,338.6 118.8,338.6"/>
+  <rect class="fixture-support" x="180.0" y="234.4" width="40.0" height="20.0"/>
+  <rect class="fixture-support" x="280.0" y="234.4" width="40.0" height="20.0"/>
+  <rect class="fixture-support" x="380.0" y="234.4" width="40.0" height="20.0"/>
+  <rect class="fixture-support" x="180.0" y="333.1" width="40.0" height="20.0"/>
+  <rect class="fixture-support" x="380.0" y="333.1" width="40.0" height="20.0"/>
+  <circle class="fixture-support" cx="473.0" cy="327.5" r="7.0"/>
+  <circle class="fixture-support" cx="473.0" cy="277.5" r="7.0"/>
+  <circle class="fixture-support" cx="473.0" cy="247.1" r="7.0"/>
+  <circle class="fixture-support" cx="127.0" cy="327.5" r="7.0"/>
+  <circle class="fixture-support" cx="127.0" cy="277.5" r="7.0"/>
+  <circle class="fixture-support" cx="127.0" cy="247.1" r="7.0"/>
+  <rect class="clamp" x="468.0" y="319.5" width="70.0" height="16.0"/>
+  <circle class="holes" cx="506.0" cy="327.5" r="3.8"/>
+  <rect class="hidden" x="468.0" y="269.5" width="70.0" height="16.0" fill="none"/>
+  <circle class="hidden" cx="506.0" cy="277.5" r="3.8" fill="none"/>
+  <rect class="clamp" x="62.0" y="319.5" width="70.0" height="16.0"/>
+  <circle class="holes" cx="94.0" cy="327.5" r="3.8"/>
+  <rect class="hidden" x="62.0" y="269.5" width="70.0" height="16.0" fill="none"/>
+  <circle class="hidden" cx="94.0" cy="277.5" r="3.8" fill="none"/>
+  <rect class="active-face" x="115.8" y="224.4" width="368.4" height="119.2"/>
+  <line class="datum" x1="280.0" y1="341.1" x2="320.0" y2="341.1"/>
+  <line class="datum" x1="300.0" y1="361.1" x2="300.0" y2="321.1"/>
+  <text class="datum-label" x="240.0" y="371.1">X0 Y0</text>
+  <text class="label" x="14.0" y="160.0">toward the column</text>
+  <text class="label" x="14.0" y="460.0">toward you</text>
+  <line class="dims" x1="26.0" y1="360.0" x2="26.0" y2="341.1"/>
+  <line class="dims" x1="22.0" y1="360.0" x2="30.0" y2="360.0"/>
+  <line class="dims" x1="22.0" y1="341.1" x2="30.0" y2="341.1"/>
+  <text class="label" x="14.0" y="376.0">0.94</text>
+  <text class="label" x="112.8" y="441.1" text-anchor="end">W end</text>
+  <text class="label" x="487.2" y="441.1">E end</text>
+  <text class="label" x="604.0" y="268.0">step clamps from the front T-slot, toes on</text>
+  <line class="leader" x1="601.0" y1="264.0" x2="506.0" y2="335.5"/>
+  <circle class="leader-dot" cx="506.0" cy="335.5" r="2.0"/>
+  <text class="label" x="604.0" y="284.0">the end bars' outer walls .68 behind the middle</text>
+  <text class="label" x="604.0" y="306.0">dashed: after the stop, the middle T-slot</text>
+  <line class="leader" x1="601.0" y1="302.0" x2="520.0" y2="285.5"/>
+  <circle class="leader-dot" cx="520.0" cy="285.5" r="2.0"/>
+  <text class="label" x="604.0" y="328.0">cut here (heavy outline): the new far band</text>
+  <line class="leader" x1="601.0" y1="324.0" x2="484.2" y2="291.1"/>
+  <circle class="leader-dot" cx="484.2" cy="291.1" r="2.0"/>
+  <text class="label" x="604.0" y="344.0">to face</text>
+  <text class="label" x="604.0" y="366.0">kept after this setup (light fill): faced in</text>
+  <line class="leader" x1="601.0" y1="362.0" x2="481.2" y2="401.1"/>
+  <circle class="leader-dot" cx="481.2" cy="401.1" r="2.0"/>
+  <text class="label" x="604.0" y="382.0">the first run, now in front over the</text>
+  <text class="label" x="604.0" y="398.0">table's front edge</text>
+  <text class="label" x="14.0" y="554.0">Turned end for end about the vertical: the clamps' toes again just behind the middle.</text>
 </svg>

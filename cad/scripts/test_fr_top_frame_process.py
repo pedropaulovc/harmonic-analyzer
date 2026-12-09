@@ -114,6 +114,21 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert _findings(ctx, tmp_path) == []
 
 
+def test_every_clamping_stays_inside_the_mills_reach(ctx, tmp_path) -> None:
+    """#4225: each table clamping's files and probe touches inside the mill's
+    travel and the spindle's Y reach on the table, clear of the column's
+    bracket. Zeroing Setup 17 on the pocket's near end wall, or the frame
+    4 mm further back, is refused."""
+    _post(ctx, tmp_path)
+    travel = SHOP["machines"]["pm-30mv"]["travel_mm"]
+    assert cam_nc.travel_findings(tmp_path, ctx["clampings"], travel) == []
+    (rear,) = [c for c in ctx["clampings"] if c["name"] == "16 rear half"]
+    near_wall = {**rear, "reach": {"y": [*rear["reach"]["y"], -max(rear["reach"]["y"][:2])]}}
+    assert cam_nc.travel_findings(tmp_path, [near_wall], travel)
+    back = {**rear, "table_y0_mm": rear["table_y0_mm"] + 4.0, "rear_mm": rear["rear_mm"] + 4.0}
+    assert cam_nc.travel_findings(tmp_path, [back], travel)
+
+
 @pytest.mark.parametrize(
     ("key", "value"),
     [
@@ -125,6 +140,9 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("boss_cross_from_top_mm", 23.0),
         ("pin_from_pre_weld_top_mm", 21.0),
         ("pin_from_inner_mm", 16.0),
+        ("frame_jog_lo_mm", 6.35),
+        ("frame_jog_hi_mm", 135.0),
+        ("frame_pocket_half_mm", 68.0),
     ],
 )
 def test_a_plan_number_off_the_model_is_refused(key, value) -> None:

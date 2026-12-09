@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in). Plans of the table, +Y (back from the front edge) up, the front edge at page y 367.5: the table 209.55 deep with T-slots at 41.275, 104.775 and 168.275; the slab 203.2 square, its middle 73.025 behind the front edge in both; left the first clamping (studs at Y 104.775, datum hole 41.275, cut from 31.6 back, joint 34.9, spindle front-most 29.8, bracket 207.6); right turned (studs 41.275, datum hole 104.775, joint 111.1, spindle front-most 10.0, bracket 187.8); the slab's far face at 174.75; the reach band 3-177. -->
+  <rect class="paper" x="0" y="0" width="900" height="520"/>
+  <text class="title" x="20.0" y="18.0">Setups 3 to 6: the slab on the table, the first clamping of each side (left) and turned end for end (right), to scale, 38 px/in</text>
+  <rect class="fixture-table" x="5.0" y="53.2" width="420.0" height="314.3"/>
+  <line class="centre-line" x1="5.0" y1="305.6" x2="425.0" y2="305.6"/>
+  <line class="centre-line" x1="5.0" y1="210.3" x2="425.0" y2="210.3"/>
+  <line class="centre-line" x1="5.0" y1="115.1" x2="425.0" y2="115.1"/>
+  <rect class="hidden" x="5.0" y="102.0" width="420.0" height="261.0" fill="none"/>
+  <rect class="part-rest" x="62.6" y="105.6" width="304.8" height="304.8"/>
+  <rect class="part-removed" x="62.6" y="105.6" width="304.8" height="214.6"/>
+  <rect class="hidden" x="71.0" y="124.6" width="288.0" height="266.7" fill="none"/>
+  <rect class="hidden" x="91.2" y="134.1" width="247.6" height="247.6" fill="none" rx="9.5"/>
+  <rect class="hidden" x="138.8" y="181.8" width="152.4" height="152.4" fill="none"/>
+  <line class="datum" x1="50.6" y1="315.1" x2="379.4" y2="315.1"/>
+  <circle class="clamp" cx="167.4" cy="210.3" r="19.0"/>
+  <circle class="clamp" cx="262.6" cy="210.3" r="19.0"/>
+  <circle class="holes" cx="215.0" cy="305.6" r="7.7"/>
+  <circle class="cutter" cx="215.0" cy="322.7" r="7.1"/>
+  <rect class="clamp" x="5.0" y="50.0" width="420.0" height="6.0"/>
+  <rect class="fixture-table" x="455.0" y="53.2" width="420.0" height="314.3"/>
+  <line class="centre-line" x1="455.0" y1="305.6" x2="875.0" y2="305.6"/>
+  <line class="centre-line" x1="455.0" y1="210.3" x2="875.0" y2="210.3"/>
+  <line class="centre-line" x1="455.0" y1="115.1" x2="875.0" y2="115.1"/>
+  <rect class="hidden" x="455.0" y="102.0" width="420.0" height="261.0" fill="none"/>
+  <rect class="part-rest" x="512.6" y="105.6" width="304.8" height="304.8"/>
+  <rect class="part-removed" x="512.6" y="105.6" width="304.8" height="304.8"/>
+  <rect class="part-kept" x="512.6" y="200.8" width="304.8" height="209.5"/>
+  <rect class="hidden" x="521.0" y="124.6" width="288.0" height="266.7" fill="none"/>
+  <rect class="hidden" x="541.2" y="134.1" width="247.7" height="247.6" fill="none" rx="9.5"/>
+  <rect class="hidden" x="588.8" y="181.8" width="152.4" height="152.4" fill="none"/>
+  <line class="datum" x1="500.6" y1="200.8" x2="829.4" y2="200.8"/>
+  <circle class="clamp" cx="617.4" cy="305.6" r="19.0"/>
+  <circle class="clamp" cx="712.6" cy="305.6" r="19.0"/>
+  <circle class="holes" cx="665.0" cy="210.3" r="7.7"/>
+  <circle class="cutter" cx="665.0" cy="352.5" r="7.1"/>
+  <rect class="clamp" x="455.0" y="79.8" width="420.0" height="6.0"/>
+  <text class="label" x="372.4" y="383.5">front edge</text>
+  <text class="label" x="62.6" y="428.4">FOOT, toward you, 1.13 off the table</text>
+  <text class="label" x="9.0" y="46.0">bellows bracket: 1.29 clear</text>
+  <text class="label" x="373.4" y="319.1">joint</text>
+  <text class="label" x="512.6" y="428.4">turned: the top face toward you</text>
+  <text class="label" x="459.0" y="75.8">bellows bracket: .52 clear</text>
+  <text class="label" x="823.4" y="204.8">joint</text>
+  <text class="label" x="20.0" y="470.0">dash-dot: the T-slots; dashed: the band of the table the files may reach, and the part's</text>
+  <text class="label" x="20.0" y="486.0">outline, pocket and boss; discs: the studs' flange nuts; small circle: the datum hole; hatched: the half this clamping cuts;</text>
+  <text class="label" x="20.0" y="502.0">circle on the middle line: the spindle at its front-most Y, the bracket 7.00 behind it</text>
+</svg>

@@ -115,6 +115,42 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
 
 
+def test_every_clamping_stays_inside_the_mills_reach(ctx, tmp_path) -> None:
+    """#4225: each placement's files and touches inside the mill's travel and
+    the spindle's Y reach on the table, clear of the column's bracket. The
+    cross seats' plates stand beside the frame's ends; the layout they
+    replace (each plate behind its upright, foot toward the column, its step
+    clamps' heels 6.9 in behind the uprights) is refused."""
+    _post(ctx, tmp_path)
+    travel = SHOP["machines"]["pm-30mv"]["travel_mm"]
+    assert cam_nc.travel_findings(tmp_path, ctx["clampings"], travel) == []
+    (cross,) = [c for c in ctx["clampings"] if c["programs"] == ["fr-harmonic-base-15-cross"]]
+    behind = cam_nc.travel_findings(tmp_path, [{**cross, "rear_mm": 6.9 * 25.4}], travel)
+    assert [f.check for f in behind] == ["column"]
+    # Its touches at the flange's ends count against the X travel: touches
+    # 60 mm farther out at each end would not be reached.
+    longer = {**cross, "reach": {**cross["reach"], "x": [x * (1 + 120 / 465) for x in cross["reach"]["x"]]}}
+    assert [f.check for f in cam_nc.travel_findings(tmp_path, [longer], travel)] == ["travel"]
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "match"),
+    [
+        # Plates set out past the table's ends.
+        ("cross_strap_out_mm", 90.0, "past the table's ends"),
+        # The uprights so far outboard the C-clamp loses the land.
+        ("cross_plate_gap_mm", 12.7, "under 1/4 in"),
+    ],
+)
+def test_a_cross_seat_holding_that_does_not_fit_is_refused(key, value, match) -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"][key] = value
+    if key == "cross_plate_gap_mm":
+        plan["parameters"]["cross_clamp_x_mm"] += value / 2 - PLAN["parameters"][key] / 2
+    with pytest.raises(ValueError, match=match):
+        _context(plan)
+
+
 @pytest.mark.parametrize(
     ("key", "value"),
     [
@@ -125,6 +161,8 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("deck_rough_mm", 51.0),
         ("flange_rough_mm", 13.0),
         ("end_bar_lug_mm", 26.416),
+        ("lug_rise_mm", 20.0),
+        ("lug_set_in_mm", 35.0),
         ("socket_helix_dia_mm", 20.0),
         ("socket_last_dia_mm", 25.7),
         ("plate_finish_depth_mm", 19.05),
@@ -155,15 +193,15 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
     [
         # A C hole drilled short of the pocket ceiling.
         (
-            "fr-harmonic-base-09-top-finish-a",
-            "c_drill",
+            "fr-harmonic-base-10-holes-a",
+            "drill_a",
             lambda line: line.startswith("G1 Z35.0520"),
             lambda line: "G1 Z40.0000 F{feed}",
             "holes",
         ),
         # A socket's tube stop with the spindle still running.
         (
-            "fr-harmonic-base-15-socket-a2",
+            "fr-harmonic-base-16-socket-a2",
             "A2_stop1",
             lambda line: line == "M5",
             lambda line: "(spindle left on)",
@@ -171,7 +209,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         ),
         # A cross-screw tap drill run past its depth.
         (
-            "fr-harmonic-base-14-cross",
+            "fr-harmonic-base-15-cross",
             "tap_drill",
             lambda line: line.startswith("G1 Z-54.7880"),
             lambda line: "G1 Z-60.0000 F{feed}",
@@ -179,7 +217,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         ),
         # The #21 entering at its full feed, not half.
         (
-            "fr-harmonic-base-14-cross",
+            "fr-harmonic-base-15-cross",
             "tap_drill",
             lambda line: line.endswith("F{plunge}"),
             lambda line: line.replace("F{plunge}", "F{feed}"),
@@ -187,16 +225,16 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         ),
         # The B1 tap stop left short of its hole.
         (
-            "fr-harmonic-base-10-b1-tap",
+            "fr-harmonic-base-13-b1-tap",
             "tap_b1",
             lambda line: line.startswith("G0 X"),
-            lambda line: "G0 X-137.0000 Y15.0422",
+            lambda line: "G0 X137.0000 Y15.0422",
             "tap_stop",
         ),
         # A finish row lifted and fed across above the deck.
         (
-            "fr-harmonic-base-12-top-finish-b",
-            "top_finish_b",
+            "fr-harmonic-base-09-top-finish",
+            "top_finish",
             lambda line: line.startswith("G1 Z50.8000"),
             lambda line: "G1 Z60.0000 F{feed}",
             "air_feed",

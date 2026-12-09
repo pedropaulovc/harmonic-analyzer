@@ -163,7 +163,7 @@ def run_freecad(recipe: Path, ctx: dict[str, Any], programs, staging: Path, free
         "ctx": ctx,
         "programs": [[name, list(keys)] for name, keys in programs],
         "out_dir": str(staging.resolve()),
-        "machine": str(_cam_programs.MACHINE_PATH.resolve()),
+        "machine": str(stage_machine(staging).resolve()),
         "result": str(result.resolve()),
     }), encoding="utf-8")
     completed = subprocess.run(
@@ -400,6 +400,96 @@ def printed_coordinate_findings(plan_path: Path, diagrams: list[Path], directory
     return list(findings.values())
 
 
+def stage_machine(directory: Path) -> Path:
+    """``pm-30mv.fcm`` written into ``directory`` with each axis's soft
+    limits from the shop's one travel record (``common.toml``
+    machines.pm-30mv travel_mm): every axis homes toward + to machine 0 and
+    travels to minus its travel. The tracked file carries no limits of its
+    own, so a new travel reading is a one-file change."""
+    machine = json.loads(_cam_programs.MACHINE_PATH.read_text(encoding="utf-8"))
+    travel = _process_plans.load_shop()["machines"]["pm-30mv"]["travel_mm"]
+    for name, axis in machine["machine"]["axes"].items():
+        axis["limits"] = {"min": -float(travel[name.lower()]), "max": 0.0}
+    path = directory / _cam_programs.MACHINE_PATH.name
+    path.write_text(json.dumps(machine, indent=2), encoding="utf-8")
+    return path
+
+
+def table_y_reach_mm(travel_y: float | None = None) -> dict[str, float]:
+    """Where the PM-30MV's spindle reaches over its table: ``front``, the
+    spindle's place at the Y front limit back from the table's front edge
+    (``cnc.toml`` cnc.pm-30mv table_y_front_mm), and ``back``, that plus the
+    Y travel (``common.toml`` machines.pm-30mv travel_mm, the one travel
+    record, or ``travel_y`` when given); the ``margin`` a placement keeps inside each end; ``column``,
+    how far behind the spindle the column's bellows bracket stands, and the
+    ``floor`` anything on the table keeps short of it."""
+    record = _shop_equipment.merge([_cam_programs.CNC_EQUIPMENT_PATH])["cnc"]["pm-30mv"]
+    front = float(record["table_y_front_mm"])
+    if travel_y is None:
+        travel_y = float(_process_plans.load_shop()["machines"]["pm-30mv"]["travel_mm"]["y"])
+    back = front + travel_y
+    return {"front": front, "back": back, "margin": float(record["table_y_reach_margin_mm"]),
+            "column": float(record["column_reach_mm"]), "floor": float(record["column_floor_mm"])}
+
+
+def travel_findings(directory: Path, clampings, travel: dict[str, float]) -> list[_gcode.Finding]:
+    """Every posted file in ``directory`` spans no more than the mill's
+    ``travel`` on each axis, and so does every clamping the recipe declares:
+    the files run in one placement of the part (``programs``, each moved by
+    its work offset's origin in the clamping's ``G54`` when ``offsets`` names
+    one) together with the stations the plan's hand moves and probe touches
+    visit there (``reach``: per axis, lower-case, a list of coordinates). A
+    clamping that says where its ``G54`` Y0 stands on the table
+    (``table_y0_mm``, back from the table's front edge) keeps its whole Y
+    reach inside the span the spindle reaches (:func:`table_y_reach_mm`), the
+    margin inside each end; one that names the rear-most Y of anything it
+    stands on the table (``rear_mm``, in its ``G54``) keeps that the floor
+    short of the column's bracket at its front-most Y."""
+    findings: list[_gcode.Finding] = []
+    reaches: dict[str, tuple[tuple[float, float] | None, ...]] = {}
+
+    def over(name: str, spans: dict[str, tuple[float, float]]) -> None:
+        for axis, (lo, hi) in spans.items():
+            if hi - lo > travel[axis.lower()] + 1e-6:
+                findings.append(_gcode.Finding(name, "travel", f"{axis} {lo:.3f}..{hi:.3f} spans {hi - lo:.3f}, over the mill's {travel[axis.lower()]:g} mm"))
+
+    for nc in sorted(directory.glob("*.nc")):
+        reaches[nc.stem] = _gcode.reach(_gcode.read_program(nc))
+        over(nc.name, {axis: span for axis, span in zip("XYZ", reaches[nc.stem]) if span is not None})
+    mill = table_y_reach_mm(float(travel["y"]))
+    front, back, margin = mill["front"], mill["back"], mill["margin"]
+    for clamping in clampings:
+        name = f"clamping {clamping['name']}"
+        points: list[list[float]] = [[], [], []]
+        for program in clamping["programs"]:
+            if program not in reaches:
+                findings.append(_gcode.Finding(name, "travel", f"names {program}, which is not posted"))
+                continue
+            offset = clamping.get("offsets", {}).get(program, (0.0, 0.0, 0.0))
+            for i, span in enumerate(reaches[program]):
+                points[i] += [value + offset[i] for value in span or ()]
+        for i, axis in enumerate("xyz"):
+            points[i] += [float(v) for v in clamping.get("reach", {}).get(axis, ())]
+        if not points[1]:
+            findings.append(_gcode.Finding(name, "travel", "reaches no Y station"))
+            continue
+        spans = {axis: (min(p), max(p)) for axis, p in zip("XYZ", points) if p}
+        over(name, spans)
+        if (y0 := clamping.get("table_y0_mm")) is not None:
+            lo, hi = y0 + spans["Y"][0], y0 + spans["Y"][1]
+            if lo < front + margin - 1e-6 or hi > back - margin + 1e-6:
+                findings.append(_gcode.Finding(name, "travel", (
+                    f"Y reach {lo:.1f}..{hi:.1f} back from the table's front edge leaves the spindle's "
+                    f"{front + margin:g}..{back - margin:g}")))
+        if (rear := clamping.get("rear_mm")) is not None:
+            gap = spans["Y"][0] + mill["column"] - rear
+            if gap < mill["floor"] - 1e-6:
+                findings.append(_gcode.Finding(name, "column", (
+                    f"at Y{spans['Y'][0]:.1f} what stands back to Y{rear:.1f} comes within {gap:.1f} of the column's "
+                    f"bracket ({mill['column']:g} behind the spindle), under {mill['floor']:g}")))
+    return findings
+
+
 def cycle_times(expectations, directory: Path, rapid_mm_min: float = _gcode.RAPID_MM_MIN) -> dict[str, _gcode.CycleTime]:
     """Each posted file's cycle time, split at the stock top its ``air_feed``
     expectation names: exactly one for the whole file, or exactly one per tool
@@ -520,7 +610,8 @@ def main(argv: list[str] | None = None) -> int:
             with _telemetry.span("cam.verify", stem=stem) as span:
                 checks = recipe.expectations(ctx)
                 diagrams = [path for name, path in inputs.items() if name.startswith("diagrams/")]
-                findings = verify(checks, staging) + printed_coordinate_findings(plan_path, diagrams, staging)
+                findings = (verify(checks, staging) + printed_coordinate_findings(plan_path, diagrams, staging)
+                            + travel_findings(staging, ctx.get("clampings", ()), shop["machines"]["pm-30mv"]["travel_mm"]))
                 span.set_attribute("cam.checks", len(checks))
                 span.set_attribute("cam.findings", len(findings))
             if findings:

@@ -807,6 +807,7 @@ attended terminals alike (`build.py` is local-only):
 uv run python farm_build.py run TARGET... --display-name "Owner - Why" --leaf-timeout MIN
         [--force-cache-refresh LABELS --force-cache-refresh-reason TEXT]
         [--tag T] [--worktree PATH] [--pool-home PATH] [--watch] [--runs-dir DIR]
+uv run python farm_build.py run --ci-prereqs --display-name "Owner - Why" --leaf-timeout MIN [...]
 uv run python farm_build.py watch  <run-id | tag> [--poll-seconds S]
 uv run python farm_build.py status <run-id | tag>
 uv run python farm_build.py list   [--tag T] [--state S] [--max-age-hours H]
@@ -830,6 +831,13 @@ retries, never cancels remote work and imposes no deadline. The supervisor:
    its output goes to `build.log`;
 4. moves the snapshot's `cad/out` to `<run-dir>/out`, removes the snapshot and
    writes `status.json`.
+
+`run --ci-prereqs` takes no TARGETs: before launching, it checks out a fresh
+detached snapshot of HEAD, runs this checkout's `.github/scripts/cam_ci.py
+--probe-only` there (the CAM CI job's preflight, cache read-only), removes the
+snapshot and launches one run (tag `ci-prereqs`) of exactly the farm selection
+that preflight names, or exits 0 when the cache holds every leaf. Run it right
+after pushing a PR head so the `cam` job finds its bundles.
 
 The `_build` child is the commit's own farm client: it loads the commit's
 `dodo.py`, runs the preflight below, then runs doit as
@@ -2190,6 +2198,16 @@ that the cache does not restore fails with `[restore-only miss] <label>` and
 the `farm_build.py run` command that publishes it. Nothing is built locally or
 dispatched to the farm. The job checks out the PR head, not the merge commit,
 so the keys it computes match the author's farm build of that commit.
+
+Before it installs FreeCAD, the job's `CAM cache preflight` step
+(`cam_ci.py --probe-only`) checks the cache for every cache leaf in the
+`cam:*` closure and fails with all the missing ones and one `farm_build.py run`
+command for them, instead of the CAM step meeting them one at a time. Each key
+comes from the leaf's own action, stopped at its cache probe, so it is the key
+the CAM step would probe. A bundle (`package:features:<part>`) is keyed on its
+restored part's exact bytes, so the preflight restores each present part first;
+a missing part makes its bundle missing too, and the farm command names only
+the bundle (it builds the part on the way).
 
 ### Caveats
 

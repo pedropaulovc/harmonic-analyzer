@@ -1,0 +1,29 @@
+# MHA-FR-01 harmonic base: the checks test_fr_harmonic_base_drawing asserts
+# on the machining reference holes' weld beads and on the mates of the
+# clamping-A seats C1, C3 and C5 (check_register.py; tolerance-policy.md,
+# "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "REFERENCE_HOLE_RIB_AIR - leg_max >= part.LAND_FLOOR_MM"
+    kind: gap
+    reason: "hole breaks into the long rib's W4 fillet weld"
+    source: "fr_harmonic_base_notes.WELD_FILLET_SIZE 3/16 (owner ruling 2026-12-02, #3891 Q23; WELD SIZES MIN) booked 1/16 over, against build_fr_harmonic_base.LAND_FLOOR_MM .040"
+    basis: worst_case
+  - id: C-02
+    check: "w1_land >= part.LAND_FLOOR_MM"
+    kind: gap
+    reason: "hole breaks into the deck plate's W1 groove weld"
+    source: "fr_harmonic_base_notes.WELD_W1_GROOVE_DEPTH 3/8 (owner ruling 2026-12-02, #3891 Q23) as a 45-degree bevel on the deck plate's end, against build_fr_harmonic_base.LAND_FLOOR_MM .040"
+    basis: worst_case
+  - id: C-03
+    check: "hold_down_margin >= 0.0"
+    kind: gap
+    reason: "hold-down screw binds in an MHA-FR-05 foot drill"
+    source: "delegated ruling 2026-12-08 (#4225 option c): owner question timed out 2026-12-08; default applied; owner may reverse; no precedent; #2144: C3/C5 Y LOC ±.01 (their hole-table NOTE cells), C2/C4 and X LOC ±.005, the MHA-FR-05 table's ±.005 and Ø.313 DRILLED HOLES lower limit against fr_vn_lag_screw_spec.SHANK_DIA, build_fr_harmonic_base.REFERENCE_HOLE_RUN_OFF_DEG over the .25 foot"
+    basis: worst_case
+  - id: C-04
+    check: "lock_margin >= 0.0"
+    kind: gap
+    reason: "lock stud binds in the MHA-DT-20 notch"
+    source: "delegated ruling 2026-12-08 (#4225 option c): owner question timed out 2026-12-08; default applied; owner may reverse; no precedent; #2144: C1 Y LOC ±.01 (its hole-table NOTE cell) and X LOC ±.005, the notch's .31 width and .XX seat stations (draw_dt_cone_swing_platform lock_notch), dt_vn_cone_lock_knob_spec.STUD_DIA, the stud's arc off the straight notch out to the mouth, build_fr_harmonic_base.REFERENCE_HOLE_RUN_OFF_DEG over the plate; plate at its nominal pose"
+    basis: worst_case

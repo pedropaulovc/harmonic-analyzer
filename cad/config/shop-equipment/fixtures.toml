@@ -338,7 +338,7 @@ source = "https://littlemachineshop.com/products/angle-plate-4-webbed-end"
 purchase = "LittleMachineShop 5386, $29.95 sale (regular $34.95), low stock (listing read live 2026-11-12)"
 status = "to_order"
 pieces = 2
-note = "Not owned: to buy, two. Not slotted: held down by step clamps. On receipt, drill two 13/32 clearance holes through ONE leg of each, centred along it, 1.25 and 3.25 from the other leg's outer face, for the setup uprights' cap screws (fixtures.upright-1x2); mark it the drilled leg. MHA-FR-01 Setup 14 stands the plate on its plain leg, the drilled leg up toward the upright, the foot behind under its clamps; MHA-FR-02 Setup 14 stands one the same way, its rail upright (fixtures.frame-rail-upright) bolted to the drilled leg. MHA-MG-01 Setup 3 (the blank 2-1/4 wide, centred, over the whole face, and its two C-clamps) uses the plain leg as its face and stands the plate on the drilled leg, so the holes are never under its work or clamps. MHA-FR-01 on edge for the cross-screw paths, one behind each end bar, a 1 x 2 upright bolted to each (fixtures.upright-1x2) and the frame against the uprights; MHA-MG-01 upright for its seat and mounting holes (owner ruling 2026-11-30, Q1 = A)."
+note = "Not owned: to buy, two. Not slotted: held down by step clamps. Webbed ends: a triangular web across each end, from the top of one leg nearly to the end of the other (the Precise 3402-105x webbed-end plates of the same pattern, lighttoolsupply.com photo read 2026-12-08), so the inside of the angle is open only between the webs and nothing can rest across a leg. On receipt, drill two 13/32 clearance holes through ONE leg of each, centred along it, 1.25 and 3.25 from the other leg's outer face, for the setup uprights' cap screws (fixtures.upright-1x2); mark it the drilled leg. MHA-FR-01 Setup 14 stands each plate on its plain leg beside one end of the frame, the drilled leg up with its outer face toward the frame, the foot pointing out along X under one step clamp from the middle T-slot, the upright bolted to the drilled leg's outer face through it (owner question timed out 2026-12-08; default applied; owner may reverse; no precedent; #2144); MHA-FR-02 Setup 14 stands one on its plain leg too, its rail upright (fixtures.frame-rail-upright) bolted to the drilled leg. MHA-MG-01 Setup 3 (the blank 2-1/4 wide, centred, over the whole face, and its two C-clamps) uses the plain leg as its face and stands the plate on the drilled leg, so the holes are never under its work or clamps. MHA-FR-01 on edge for the cross-screw paths, a 1 x 2 upright bolted to each (fixtures.upright-1x2) and the frame against the uprights; MHA-MG-01 upright for its seat and mounting holes (owner ruling 2026-11-30, Q1 = A)."
 
 # Two C-clamps hold the MHA-MG-01 blank upright against fixtures.angle-plate-4
 # (owner ruling 2026-11-30, Q1 = A: "buy the LMS 5386 angle plate + 2 C-clamps").
@@ -366,31 +366,40 @@ kind = "fixture"
 status = "to_make"
 supply = "shop_made"
 pieces = 2
-note = "Not made: sawn square from stock.1018-flat-1x2 (to order), burrs filed off; in one 1 in face of each, two 3/8-16 holes tapped 1-1/4 deep (5/16 drill 1-1/2 deep), 1.25 and 3.25 from one end; through each angle plate's upright leg (fixtures.angle-plate-4, not slotted), centred, two 13/32 holes to match. The pair of uprights serves MHA-FR-01 Setup 14 (11 in: under the frame's face on edge, so a tool crossing over the face at the top of Z clears them too): one on edge against each angle plate, bolted to it from behind (fixtures.shcs-3-8-16x1-1-2), the plate step-clamped to the table, the frame C-clamped to the upright near the cuts."
+note = "Not made: sawn square from stock.1018-flat-1x2 (to order), burrs filed off; through one 2 in face of each, centred across it, two 3/8-16 holes tapped through the 1 in thickness (5/16 drill through), 1.25 and 3.25 from one end; through each angle plate's upright leg (fixtures.angle-plate-4, not slotted), centred, two 13/32 holes to match. The pair of uprights serves MHA-FR-01 Setup 14 (11 in: under the frame's face on edge, so a tool crossing over the face at the top of Z clears them too): each on edge (2 in along Y), its drilled 2 in face on the outer face of the drilled leg of an angle plate standing beside one end of the frame, bolted through the leg from the foot's side (fixtures.shcs-3-8-16x1-1-2: through a leg up to 1.00 thick the screw holds at least .50 of thread; on a leg under .50 its point stands out of the upright's far side, toward the frame's middle, clear of everything), the plate step-clamped to the table, the frame C-clamped to the upright near the cuts (owner question timed out 2026-12-08; default applied; owner may reverse; no precedent; #2144)."
 
 [fixtures.shcs-3-8-16x1-1-2]
-name = "3/8-16 x 1-1/2 in socket head cap screws, seven"
+name = "3/8-16 x 1-1/2 in socket head cap screws, nine"
 kind = "fixture"
 status = "to_order"
-pieces = 7
-note = "Not owned (none on record): to buy (unsourced: no price read). MHA-FR-01 Setup 14: each 1 x 2 upright bolted to its angle plate from behind, two each (fixtures.upright-1x2), four in all; two of them, at another time, bolt MHA-FR-02 Setup 14's rail upright to its plate (fixtures.frame-rail-upright). MHA-FR-02 Setups 17-20: each outrigger bar held at the rear T-slot by one in its counterbored hole, under the block lying there, into a kit T-nut (fixtures.frame-outrigger-bars), two in all. MHA-FR-02 Setups 18 and 20: one in the stop riser, its head the crossbar's fixed stop (fixtures.frame-crossbar-risers)."
+pieces = 9
+note = "Not owned (none on record): to buy (unsourced: no price read). MHA-FR-01 Setup 14: each 1 x 2 upright bolted to its angle plate through the drilled leg from the foot's side, two each (fixtures.upright-1x2), four in all; two of them, at another time, bolt MHA-FR-02 Setup 14's rail upright to its plate (fixtures.frame-rail-upright). MHA-FR-02 Setups 17-20: each outrigger bar held at the rear and front T-slots by one in each counterbored hole, its head below the bar's top, into a kit T-nut (fixtures.frame-outrigger-bars), four in all. MHA-FR-02 Setups 18 and 20: one in the stop riser, its head the crossbar's fixed stop (fixtures.frame-crossbar-risers)."
 
 # MHA-FR-02 Setups 17-20 (owner ruling 2026-12-07, relayed by Main: option
 # C2, "two front-only 1x2x13.25 in 1018 outrigger bars, flush with the
-# table's back edge, overhanging the front"). Hole stations from the bar's
-# back end, on its 2 in face's centre line, the bar at X +/-6.00 on the
+# table's back edge, overhanging the front"). Placed 1.00 in front of the
+# table's back edge instead (owner question timed out 2026-12-09; delegated
+# ruling 2026-12-09: default applied (C2 bars 1.00 in in front of the back
+# edge); owner may reverse; amends owner ruling C2 2026-12-07; no
+# precedent; #2144; #4225): the spindle reaches
+# only 180 mm behind
+# the table's front edge (owner measurement 2026-12-08), so the frame's
+# middle stands 2.75 toward you from the table's, and the column's bellows
+# bracket, just above the table (owner 2026-12-08), would come within
+# 10 mm of bars flush with the back edge. Hole stations from the bar's back
+# end, on its 2 in face's centre line, the bar at X +/-6.00 on the
 # PM-30MV's 8.25 in table (T-slots 2.50 apart, the middle one on the
-# table's middle; PM-30MV manual p. 6): rear slot 1.625, middle 4.125, front
-# 6.625. The frame's middle stands 1.40 toward you from the table's
-# (cad/process/fr_top_frame plan frame_table_offset_mm).
+# table's middle; PM-30MV manual p. 6): rear slot .625, middle 3.125, front
+# 5.625 (cad/process/fr_top_frame plan frame_table_offset_mm,
+# outrigger_bar_back_mm, frame_stud_from_middle_mm).
 [fixtures.frame-outrigger-bars]
 name = "MHA-FR-02 outrigger bars, 1 x 2 1018 flat, two 13.25 in"
 kind = "fixture"
 status = "to_make"
 supply = "shop_made"
 pieces = 2
-note = "Not made: sawn square from stock.1018-flat-1x2 (to order), 13.25 long, burrs filed off, the two bars' 2 in faces surface-milled together in one setting so their tops agree within .001. In each, through the 1 in: at 1.625 from the back end, 13/32 drilled, counterbored .594 x .40 deep for a 3/8-16 x 1-1/2 SHCS (fixtures.shcs-3-8-16x1-1-2) into a kit T-nut in the rear T-slot, its head under the block lying there; at 6.625, 13/32 drilled for a kit stud, T-nut and flange nut in the front T-slot; 3/8-16 tapped through at 4.125 (the cut rail's step clamp stud in Setups 17 and 19, on the middle T-slot's line) and at 11.685 (the far rail's step clamp stud in Setups 18 and 20, 1.00 outside its rail)."
-cite = ["Owner (Pedro) 2026-12-07, relayed by Main: the post-weld table setups (then numbered 15-18) option C2, the frame turned 180 deg between halves, not slid; the clamping option A's", "PM-30MV manual (macclab PM-30MV-v3-2020-10.pdf p. 6), read 2026-12-07: table 33 x 8-1/4 in, three 14 mm T-slots 63.5 mm apart"]
+note = "Not made: sawn square from stock.1018-flat-1x2 (to order), 13.25 long, burrs filed off, the two bars' 2 in faces surface-milled together in one setting so their tops agree within .001. In each, through the 1 in: at .625 from the back end, 13/32 drilled, counterbored .594 x .40 deep for a 3/8-16 x 1-1/2 SHCS (fixtures.shcs-3-8-16x1-1-2) into a kit T-nut in the rear T-slot, its head below the bar's top; at 5.625 the same, its SHCS into a kit T-nut in the front T-slot (a stud and flange nut there would stand under the cut rail's clamp heel in Setups 17 and 19); 3/8-16 tapped through at 4.500 (the cut rail's step clamp stud in Setups 17 and 19, 1.375 from the frame's middle) and at 12.035 (the far rail's step clamp stud in Setups 18 and 20, 1.00 outside its rail)."
+cite = ["Owner (Pedro) 2026-12-07, relayed by Main: the post-weld table setups (then numbered 15-18) option C2, the frame turned 180 deg between halves, not slid; the clamping option A's", "Owner question timed out 2026-12-09, relayed by Main; delegated ruling 2026-12-09, no precedent: default applied (C2 bars 1.00 in in front of the back edge, hole stations .625/5.625 counterbored and 4.500/12.035 tapped); owner may reverse; amends owner ruling C2 2026-12-07; #2144", "PM-30MV manual (macclab PM-30MV-v3-2020-10.pdf p. 6), read 2026-12-07: table 33 x 8-1/4 in, three 14 mm T-slots 63.5 mm apart"]
 
 # MHA-FR-02 Setups 18 and 20 (owner ruling 2026-12-07, relayed by Main: the
 # Mitee-Bite MB-6 on two 3.00 in risers cut from the spare 1 x 2, a kit stud
@@ -416,7 +425,7 @@ kind = "fixture"
 status = "to_make"
 supply = "shop_made"
 pieces = 1
-note = "Not made: sawn square from stock.1018-flat-1x2 (to order), 7.00 +/-.010 long, burrs filed off; in one 1 in face, two 3/8-16 holes tapped 1-1/4 deep (5/16 drill 1-1/2 deep), 1.25 and 3.25 from one end, to match the drilled leg of an angle plate (fixtures.angle-plate-4). MHA-FR-02 Setup 14: on edge (2 in along Y), its tapped 1 in face against the plate's face, bolted from behind by two 3/8-16 x 1-1/2 SHCS (fixtures.shcs-3-8-16x1-1-2), the plate step-clamped to the table; each side rail on end beside it, inner side flat on its 2 in face, held by two C-clamps (fixtures.c-clamps-4)."
+note = "Not made: sawn square from stock.1018-flat-1x2 (to order), 7.00 +/-.010 long, burrs filed off; in one 1 in face, two 3/8-16 holes tapped 1-1/4 deep (5/16 drill 1-1/2 deep), 1.25 and 3.25 from one end, to match the drilled leg of an angle plate (fixtures.angle-plate-4). MHA-FR-02 Setup 14: the plate turned a quarter, its face toward +X; the upright on edge (2 in along X), its tapped 1 in face against the plate's face, bolted from the plate's side by two 3/8-16 x 1-1/2 SHCS (fixtures.shcs-3-8-16x1-1-2), the plate step-clamped to the table; each side rail on end in front of it, inner side flat on its 2 in face, held by two C-clamps (fixtures.c-clamps-4)."
 
 [fixtures.edge-clamps-mb6]
 name = "Mitee-Bite MB-6 cam-action fixture clamps 10206, 3/8-16, pack of 10"
@@ -457,7 +466,7 @@ pieces = 1
 name = "Spoil board for the gooseneck bend form plates, MDF, 9.5 x 6.5 x 3/4 in, with two 1/4 x 1 in hex lag screws and two 1/4 x 1 in fender washers"
 kind = "fixture_plate"
 status = "to_order"
-note = "Not owned: to buy. Plain 3/4 in MDF, a 9.5 x 6.5 in piece (or a larger piece cut to it); flat, no fence or pocket; and two 1/4 x 1 in hex lag screws with two 1/4 x 1 in fender washers (Ø1.00 in), which screw each form plate down through its stud holes before its arc is cut. The step clamps bear through the plate onto it; every plate's arc scores it."
+note = "Not owned: to buy. Plain 3/4 in MDF, a 9.5 x 6.5 in piece (or a larger piece cut to it); flat, no fence or pocket; and two 1/4 x 1 in hex lag screws with two 1/4 x 1 in fender washers (Ø1.00 in), which screw each form plate down through its stud holes before its arc is cut. Each plate lies on it 1/4 in in from each end, its back edge flush with the board's (nothing stands behind the plate on the PM-30MV's table: the spindle reaches only 180 mm back from the table's front edge, owner measurement 2026-12-08), the board's other 1/2 in in front of it. The step clamps bear through the plate onto it; every plate's arc scores it."
 pieces = 1
 
 # Spoil plate for the brass sheet parts cut out on the CNC (MHA-DT-03-TL-02

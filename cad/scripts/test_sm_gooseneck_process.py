@@ -160,6 +160,24 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
     assert set(times) == {"sm-gooseneck-01-form-a", "sm-gooseneck-02-form-b"}
 
 
+def test_each_plate_stays_inside_the_mills_reach_on_the_table(context, tmp_path) -> None:
+    """#4225: each plate's file and touches inside the spindle's 3-177 mm
+    back from the table's front edge where the plan puts the board, and the
+    board's back edge (flush with the plate's) clear of the column's
+    bracket."""
+    _post(context, tmp_path)
+    travel = SHOP["machines"]["pm-30mv"]["travel_mm"]
+    assert cam_nc.travel_findings(tmp_path, context["clampings"], travel) == []
+    assert sorted(p for c in context["clampings"] for p in c["programs"]) == [name for name, _ in RECIPE.PROGRAMS]
+    # The placement sits within 2 mm of both ends of its window.
+    for shift in (-2.0, 2.0):
+        moved = [{**c, "table_y0_mm": c["table_y0_mm"] + shift} for c in context["clampings"]]
+        assert {f.check for f in cam_nc.travel_findings(tmp_path, moved, travel)} == {"travel"}
+    # The back edge stands 15.9 short of the bracket: 6 mm more is refused.
+    deeper = [{**c, "rear_mm": c["rear_mm"] + 6.0} for c in context["clampings"]]
+    assert {f.check for f in cam_nc.travel_findings(tmp_path, deeper, travel)} == {"column"}
+
+
 @pytest.mark.parametrize(
     ("key", "value", "detail"),
     [
@@ -180,7 +198,10 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("foot_line_mm", 500.0, "foot_line_mm"),
         ("x_set_b_mm", 115.0, "x_set_b_mm"),
         ("b_hole_station_mm", 157.97, "b_hole_station_mm"),
-        ("tool_y_span_mm", 170.0, "tool_y_span_mm"),
+        ("tool_y_span_mm", 183.99, "tool_y_span_mm"),
+        ("form_y0_table_mm", 116.0, "form_y0_table_mm"),
+        ("form_jog_lo_mm", 119.113, "form_jog_lo_mm"),
+        ("form_jog_hi_mm", 64.878, "form_jog_hi_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:

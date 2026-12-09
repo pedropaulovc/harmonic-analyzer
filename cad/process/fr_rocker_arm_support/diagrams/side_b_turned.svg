@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 530" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in). Left, plan of the table, +Y (back from the front edge) up, the front edge at page y 362.5, T-slots at 41.275, 104.775 and 168.275; the slab 203.2 square, its middle 73.025 behind the front edge; the part's outline (±96.0 x ±88.9), pocket wall (±82.55) and boss (±50.8) dashed; two 1-2-3 blocks 25.4 x 76.2 side by side under the boss on 1 x 4 parallels; seven jacks at (±90.17, 86.36), (0, 86.36), (±90.17, 0), (±90.17, -43.18) from the middle in G54. Right, section along X through the studs (drawn 490 px up from the source composite): the boss on its blocks 53.975 up, studs at ±31.75 in T-nuts in the slot the section runs down, a jack screw under each end face at ±90.17. Setup 6, turned: the top half milled by Setup 5 (its margin gone, the outline ±96.0 to Y -88.9; the section through the studs, in it, shows side B's pocket ring and rim as Setup 5 left them); the studs' flange nuts at Y -31.75 over the front T-slot, the datum hole at Y +31.75; the screw jacks on their blocks at the front pair (no parallels). The 3/8 end mill in the plan on file 12's first pass (X 109.7 to 55.7 at Y 45.2), drawn at X 95.25, feeding toward -X; it cuts nothing on the section's line. -->
+  <rect class="paper" x="0" y="0" width="900" height="530"/>
+  <text class="title" x="20.0" y="18.0">Setup 6, file 12: plan of the supports (left) and section along X through the studs (right), to scale, 38 px/in</text>
+  <g transform="translate(-450,0)">
+    <rect class="fixture-table" x="455.0" y="48.2" width="420.0" height="314.3"/>
+    <line class="centre-line" x1="455.0" y1="300.6" x2="875.0" y2="300.6"/>
+    <line class="centre-line" x1="455.0" y1="205.3" x2="875.0" y2="205.3"/>
+    <line class="centre-line" x1="455.0" y1="110.1" x2="875.0" y2="110.1"/>
+    <polygon class="part-rest" points="512.6,100.6 817.4,100.6 817.4,195.9 809.0,195.9 809.0,386.4 521.0,386.4 521.0,195.9 512.6,195.9"/>
+    <rect class="fixture-support" x="626.9" y="176.8" width="38.1" height="152.4"/>
+    <rect class="hidden" x="626.9" y="195.8" width="38.1" height="114.3" fill="none"/>
+    <rect class="fixture-support" x="665.0" y="176.8" width="38.1" height="152.4"/>
+    <rect class="hidden" x="665.0" y="195.8" width="38.1" height="114.3" fill="none"/>
+    <rect class="hidden" x="521.0" y="119.6" width="288.0" height="266.7" fill="none"/>
+    <rect class="hidden" x="541.2" y="129.1" width="247.7" height="247.6" fill="none" rx="9.5"/>
+    <rect class="hidden" x="588.8" y="176.8" width="152.4" height="152.4" fill="none"/>
+    <circle class="clamp" cx="617.4" cy="300.6" r="19.0"/>
+    <circle class="clamp" cx="712.6" cy="300.6" r="19.0"/>
+    <circle class="holes" cx="665.0" cy="205.3" r="7.7"/>
+    <rect class="fixture-support" x="472.6" y="298.7" width="114.3" height="38.1"/>
+    <rect class="hidden" x="472.6" y="298.7" width="114.3" height="38.1" fill="none"/>
+    <circle class="fixture-support" cx="529.7" cy="317.7" r="14.2"/>
+    <circle class="hidden" cx="529.7" cy="317.7" r="14.2" fill="none"/>
+    <rect class="fixture-support" x="743.1" y="298.7" width="114.3" height="38.1"/>
+    <rect class="hidden" x="743.1" y="298.7" width="114.3" height="38.1" fill="none"/>
+    <circle class="fixture-support" cx="800.3" cy="317.7" r="14.2"/>
+    <circle class="hidden" cx="800.3" cy="317.7" r="14.2" fill="none"/>
+    <circle class="fixture-support" cx="665.0" cy="123.4" r="17.1"/>
+    <circle class="hidden" cx="665.0" cy="123.4" r="17.1" fill="none"/>
+    <circle class="fixture-support" cx="529.7" cy="253.0" r="17.1"/>
+    <circle class="hidden" cx="529.7" cy="253.0" r="17.1" fill="none"/>
+    <circle class="fixture-support" cx="800.3" cy="253.0" r="17.1"/>
+    <circle class="hidden" cx="800.3" cy="253.0" r="17.1" fill="none"/>
+    <circle class="fixture-support" cx="529.7" cy="123.4" r="17.1"/>
+    <circle class="hidden" cx="529.7" cy="123.4" r="17.1" fill="none"/>
+    <circle class="fixture-support" cx="800.3" cy="123.4" r="17.1"/>
+    <circle class="hidden" cx="800.3" cy="123.4" r="17.1" fill="none"/>
+  </g>
+  <circle class="cutter" cx="357.9" cy="185.2" r="7.1"/>
+  <line class="arrow" x1="347.9" y1="185.2" x2="317.9" y2="185.2"/>
+  <text class="label" x="62.6" y="423.4">turned: the top face toward you, studs in the front T-slot</text>
+  <text class="label" x="372.4" y="378.5">front edge</text>
+  <text class="label" x="10.0" y="448.0">dashed: outline, pocket wall and boss, under side B; dash-dot: the T-slots; small circle: the datum hole;</text>
+  <text class="label" x="10.0" y="464.0">large discs: the studs' flange nuts; discs: jack screws; on blocks: a screw jack on a corner block; under the</text>
+  <text class="label" x="10.0" y="480.0">boss, two blocks on 1 x 4 parallels; right of the boss, the 3/8 in end mill on file 12's first pass, arrowed</text>
+  <g transform="translate(0,-490)">
+    <rect class="fixture-table" x="460.0" y="855.0" width="380.0" height="30.0"/>
+    <rect class="holes" x="460.0" y="855.0" width="380.0" height="24.0"/>
+    <rect class="clamp" x="583.3" y="857.2" width="38.1" height="20.2"/>
+    <rect class="clamp" x="678.6" y="857.2" width="38.1" height="20.2"/>
+    <rect class="fixture-support" x="611.9" y="850.2" width="76.2" height="4.8"/>
+    <rect class="fixture-support" x="611.9" y="774.0" width="76.2" height="76.2"/>
+    <line class="hidden" x1="650.0" y1="774.0" x2="650.0" y2="855.0"/>
+    <polygon class="part-rest" points="506.0,686.8 526.2,686.8 526.2,707.4 573.8,707.4 573.8,659.7 726.2,659.7 726.2,707.4 773.8,707.4 773.8,686.8 794.0,686.8 794.0,747.0 773.8,747.0 773.8,726.4 726.2,726.4 726.2,774.0 573.8,774.0 573.8,726.4 526.2,726.4 526.2,747.0 506.0,747.0"/>
+    <rect class="clamp" x="595.2" y="640.7" width="14.3" height="235.3"/>
+    <rect class="clamp" x="583.3" y="646.2" width="38.1" height="13.5"/>
+    <rect class="fixture-support" x="495.2" y="834.0" width="39.0" height="21.0"/>
+    <rect class="fixture-support" x="507.6" y="756.0" width="14.2" height="78.0"/>
+    <rect class="fixture-support" x="502.7" y="747.0" width="24.0" height="9.0"/>
+    <rect class="clamp" x="690.5" y="640.7" width="14.3" height="235.3"/>
+    <rect class="clamp" x="678.6" y="646.2" width="38.1" height="13.5"/>
+    <rect class="fixture-support" x="765.8" y="834.0" width="39.0" height="21.0"/>
+    <rect class="fixture-support" x="778.1" y="756.0" width="14.2" height="78.0"/>
+    <rect class="fixture-support" x="773.3" y="747.0" width="24.0" height="9.0"/>
+    <line class="datum" x1="489.6" y1="716.9" x2="810.4" y2="716.9"/>
+    <text class="datum-label" x="814.4" y="720.9">Z0</text>
+    <text class="label" x="620.0" y="596.0">studs, flange nuts on the boss</text>
+    <line class="leader" x1="680.0" y1="602.0" x2="697.6" y2="650.7"/>
+    <circle class="leader-dot" cx="697.6" cy="650.7" r="2.0"/>
+  </g>
+  <text class="label" x="470.0" y="410.0">section along X through the studs (the end</text>
+  <text class="label" x="470.0" y="426.0">mill cuts behind it: see the plan)</text>
+  <text class="label" x="10.0" y="500.0">section: the boss on two blocks side by side, each on a parallel (2-1/8 in up); a jack screw under each end face's</text>
+  <text class="label" x="10.0" y="516.0">slant (1-1/4 in behind this section); the studs in T-nuts in the front T-slot (this section runs down it)</text>
+</svg>

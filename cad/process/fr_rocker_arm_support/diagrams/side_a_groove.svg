@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, 15 px/mm: the web (12.7 thick) at the +X cavity wall (X 63.5), side A up. The groove's apex .508 inside the wall and 2.032 under the A face, 45 degree flanks; the chamfer mill Ø6.35 with its point at the apex. Dashed: file 09's slot (outer wall at 63.5, 9.525 + .254 wide) rising from side B to .762 under the A face. -->
+  <!-- Generated hand picture, 15 px/mm: the web (12.7 thick) at the +X cavity wall (X 63.5), side A up. The groove's apex .508 inside the wall and 2.032 under the A face, 45 degree flanks; the chamfer mill Ø6.35 with its point at the apex. Dashed: file 15's slot (outer wall at 63.5, 9.525 + .254 wide) rising from side B to .762 under the A face. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="18">File 05, the groove: section of the web at the cavity line, side A up (enlarged 10x)</text>
+  <text class="title" x="20" y="18">File 08, the groove: section of the web at the cavity line, side A up (enlarged 10x)</text>
   <polygon class="part-kept" points="60.0,154.8 194.4,154.8 224.9,185.2 255.4,154.8 360.0,154.8 360.0,345.2 60.0,345.2"/>
   <path class="cutter" d="M224.9 185.2L177.3 137.6L177.3 79.8L201.1 84.8L248.7 74.8L272.5 79.8L272.5 137.6Z"/>
   <circle class="holes" cx="224.9" cy="100.1" r="9.0"/>
@@ -10,7 +10,7 @@
   <line class="hidden" x1="85.8" y1="345.2" x2="85.8" y2="166.2"/>
   <line class="hidden" x1="85.8" y1="166.2" x2="232.5" y2="166.2"/>
   <line class="hidden" x1="232.5" y1="166.2" x2="232.5" y2="345.2"/>
-  <text class="label" x="75.0" y="280.0">file 09's slot, from side B</text>
+  <text class="label" x="75.0" y="280.0">file 15's slot, from side B</text>
   <text class="label" x="75.0" y="296.0">(dashed), ends .050 up in the groove</text>
   <text class="label" x="262.5" y="235.0">web that stays</text>
   <text class="label" x="64.5" y="124.8">cavity side: waste</text>

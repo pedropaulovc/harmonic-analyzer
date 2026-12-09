@@ -315,7 +315,8 @@ def test_the_standing_page_zeroes_on_the_latched_trigger() -> None:
     assert "`G10 L20 P1 X<the DRO X + n>`" in text
     # The fallbacks are the manual's: Appendix C's Z macro, and for X and Y
     # (no macro) Appendix A's "3D probe out of service" line.
-    assert "Appendix C): Z by the macro `0 Z zero + setter reference`" in text
+    assert "Appendix C): Z by the macro named `0 Z zero + setter reference`" in text
+    assert "never sent as printed (it would zero where the probe stopped)" in text
     assert "Appendix A (3D probe out of service) says: no XY probing, zero X and Y by hand" in text
     assert findings(texts, KEEP_STANDING_FINDER, {}, plan=False) == []
 
