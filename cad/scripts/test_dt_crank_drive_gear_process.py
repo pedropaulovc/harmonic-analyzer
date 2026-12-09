@@ -24,6 +24,7 @@ import _gcode
 import _process_plans
 import cam_nc
 import dt_cone_gear_tl_arbor_assembly_spec as kit
+import dt_cone_gear_tl_keyed_arbor_spec as keyed
 import dt_crank_drive_gear_spec as spec
 import export_features
 
@@ -136,6 +137,15 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     assert P["x0_drift_in"] == pytest.approx(P["x0_touch_rise_in"] * t, abs=1e-4)
     assert P["x_probe_lean_in"] == pytest.approx(probe / c - probe, abs=1e-4)
     assert P["x_probe_set_in"] == pytest.approx(probe / c - P["x0_drift_in"], abs=1e-4)
+    # That high, the ball stays inside the rim touching the face and clears
+    # Op 170's Ø1.75 collar on its way down past it (.33 long, on the face).
+    ball = P["probe_ball_r_in"]
+    collar_r = max(keyed.COLLAR_DIAS) / IN / 2
+    collar_len = keyed.COLLAR_LENGTH / IN
+    def from_axis(past_face: float) -> float:
+        return P["x0_touch_rise_in"] / c - t * (crossing + past_face)
+    assert from_axis(ball) + ball < od / 2 - 0.05
+    assert from_axis(collar_len + ball) - ball > collar_r + 0.05
     # The probe's Y0 on the grip's axis; the axis's rise along the check.
     assert P["grip_dia_in"] == pytest.approx(kit.arbor.GRIP_DIA / IN, abs=5e-3)
     assert P["grip_r_in"] == pytest.approx(P["grip_dia_in"] / 2, abs=1e-4)
