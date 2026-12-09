@@ -366,11 +366,9 @@ sizing = "other"
 fluid = "mill"
 instruction = "Run dt-crank-arm-01-hub-end. At its opening `M6 T1` stop: the 3/8 in end mill, at least {{process.em_projection_min_mm:in.2f}} out of its collet; set 2800. The seat, a `G2` helix of {{process.seat_path_radius_mm:in.4dot}} radius about the seat's axis ({{process.hub_waste_mm:in.3dot}} + R.50 from X0, .50 below Y0), {{process.seat_helix_pitch_mm:in.4dot}} a turn down through the bar into air, one level turn at the bottom: Ø{{cad.hub_seat_dia_nominal_in:.2dot}}. Then the boss end's R.50 round about the seat's axis, conventional (`G3`), {{process.round_levels:d}} levels of {{process.round_level_mm:in.3dot}} through, each plunged in air beside the T edge."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
-rpm = 2800
-feed = "{{process.em_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "seat", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, rpm = 2800, feed_mm_min = "{{process.em_feed_per_min_mm}}", axial_doc_mm = "{{process.seat_helix_pitch_mm}}", radial_woc_mm = 9.525, stations_mm = 16.51 },
-  { name = "boss round", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, rpm = 2800, feed_mm_min = "{{process.em_feed_per_min_mm}}", axial_doc_mm = "{{process.round_level_mm}}", radial_woc_mm = 9.525, stations_mm = 0 },
+  { name = "seat", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, axial_doc_mm = "{{process.seat_helix_pitch_mm}}", radial_woc_mm = 9.525, stations_mm = 16.51 },
+  { name = "boss round", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, axial_doc_mm = "{{process.round_level_mm}}", radial_woc_mm = 9.525, stations_mm = 0 },
 ]
 
 [[setups.operations]]
@@ -469,10 +467,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-crank-arm-03-handle-end. At its opening `M6 T1` stop: the 3/8 in end mill, at least {{process.em_projection_min_mm:in.2f}} out of its collet; set 2800. The handle end's R.50 round about the pivot's axis ({{cad.pivot_tap_station_in:.2dot}} + R.50 from X0, .50 below Y0), conventional (`G3`), {{process.round_levels:d}} levels of {{process.round_level_mm:in.3dot}} through, each plunged in air beside the bottom edge."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
-rpm = 2800
-feed = "{{process.em_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "handle round", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, rpm = 2800, feed_mm_min = "{{process.em_feed_per_min_mm}}", axial_doc_mm = "{{process.round_level_mm}}", radial_woc_mm = 9.525, stations_mm = -100.33 },
+  { name = "handle round", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, axial_doc_mm = "{{process.round_level_mm}}", radial_woc_mm = 9.525, stations_mm = -100.33 },
 ]
 
 [[setups.operations]]

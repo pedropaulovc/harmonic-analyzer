@@ -509,6 +509,8 @@ def context(
         ("pivot sink", "sink_rpm", "sink_feed_per_min_mm"),
     ):
         op, cut = _op_with_cut(plan, name)
+        if rpm_key == "em_rpm" and op.get("settings") != EM_SETTING:
+            raise ValueError(f"'{name}' operation settings is not {EM_SETTING!r}")
         rpm = _resolve(plan, cut.get("rpm", op.get("rpm", p[rpm_key])), f"'{name}' rpm")
         if not math.isclose(rpm, p[rpm_key]):
             raise ValueError(f"'{name}' rpm {rpm:g} is not process.{rpm_key}")
@@ -516,6 +518,8 @@ def context(
             feed = _cut(plan, name, "feed_mm_min")
             if not math.isclose(feed, p[feed_key], abs_tol=1e-6):
                 raise ValueError(f"'{name}' feed_mm_min is not process.{feed_key}")
+        elif rpm_key != "em_rpm":
+            raise ValueError(f"'{name}' cut has no feed_mm_min")
         speeds[name] = (p[rpm_key], p[feed_key])
     for name, step in (
         ("anchor drill", p["peck_50_mm"]),

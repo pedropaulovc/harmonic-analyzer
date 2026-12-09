@@ -331,3 +331,42 @@ def test_no_plan_cuts_outside_a_measured_envelope() -> None:
         )
     }
     assert found == {}
+
+
+def test_no_plan_overrides_a_chip_load_setting() -> None:
+    """An operation naming a chip_load_mm_per_tooth shop setting must not also
+    author literal rpm or feed: prechips drops chip-load propagation to
+    milling_deflection on an authored feed and clears proven on either (#4268)."""
+    settings = _process_plans.load_shop()["settings"]
+    plans = sorted(_process_plans.PROCESS_ROOT.glob("*/plan.toml"))
+    assert plans
+    found: list[str] = []
+    for path in plans:
+        plan = tomllib.loads(path.read_text(encoding="utf-8"))
+        op_num = 0
+        for setup_idx, setup in enumerate(plan.get("setups", ()), 1):
+            for op in setup.get("operations", ()):
+                op_num += 10
+                ref = op.get("settings")
+                if not ref or "chip_load_mm_per_tooth" not in settings.get(ref, {}):
+                    continue
+                overrides = sorted({"rpm", "feed"} & op.keys())
+                if overrides:
+                    found.append(
+                        f"{path.parent.name} S{setup_idx} Op {op_num} "
+                        f"({ref}): overrides {', '.join(overrides)}"
+                    )
+                cuts = op.get("milling_cuts")
+                if not isinstance(cuts, list):
+                    continue
+                for cut in cuts:
+                    if not isinstance(cut, dict):
+                        continue
+                    cut_overrides = sorted({"rpm", "feed_mm_min"} & cut.keys())
+                    if cut_overrides:
+                        found.append(
+                            f"{path.parent.name} S{setup_idx} Op {op_num} "
+                            f"cut {cut.get('name', '?')!r} ({ref}): "
+                            f"overrides {', '.join(cut_overrides)}"
+                        )
+    assert found == []
