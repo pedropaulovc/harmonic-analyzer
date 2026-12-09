@@ -1235,8 +1235,9 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # cross_plate_gap_mm outside it and the foot pointing out along X under
     # one step clamp from the middle T-slot. The webbed ends of the LMS 5386
     # leave nothing to rest across a foot, so the frame stands on the table
-    # and its heights do not depend on the plates (owner question timed out
-    # 2026-12-08; default applied; owner may reverse; no precedent; #2144).
+    # and its heights do not depend on the plates (owner ruling (Pedro)
+    # 2026-12-09, confirming the angle plates beside the frame's ends, feet
+    # out along X; #2144).
     # Each plate centred on its upright along Y (the drilled leg's holes
     # centred along it): its 4 in reach back to 3.00 behind Y0, the rear-most
     # thing unless the C-clamp's fixed arm behind the upright reaches farther.

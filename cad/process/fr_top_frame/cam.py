@@ -216,8 +216,8 @@ QUILL_COLLAR_OVER_NOSE_MM = 1.0005 * IN
 # the column cover's 7.50 behind the spindle's axis (PM-30MV manual,
 # macclab PM-30MV-v3-2020-10 p. 6; machines.toml
 # column_cover_behind_spindle_in) less the Y bellows fully compressed (.50;
-# owner question timed out 2026-12-08; default applied (Y bellows is the way
-# cover, no fold step); owner may reverse; no precedent; #2144): 7.00
+# owner ruling (Pedro) 2026-12-09, confirming the .50 bellows allowance in
+# the column check (Y bellows is the way cover, no fold step); #2144): 7.00
 # (cnc.toml cnc.pm-30mv column_reach_mm). The table passes under it (owner
 # 2026-12-08: "the column bellows lower bracket is just above the table
 # height"); everything standing on the table stays COLUMN_FLOOR_MM short of
