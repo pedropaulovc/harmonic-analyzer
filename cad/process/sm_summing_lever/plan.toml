@@ -631,7 +631,7 @@ material_key = "4140-ht-28-32-hrc"
 milling_material = "steel_o1"
 
 [[setups.operations]]
-instruction = "`G54` with the 3D probe, again each time an insert is set: X0 on the stub's end. Y on the fixed jaw: insert F (W on it) `G10 L20 P1 Y-.0571` (− probe radius .0571); insert E `G10 L20 P1 Y<−.0571 + sW − .4375>` (sW − .4375 nominal − probe radius .0571), sW across W and the face opposite (Op 190). The ridge's distance from W is the program's. Z for -37: touch the shank's top, `G10 L20 P1 Z<s − .4360>`, s the insert's reading across S and its top (Op 190): the ridge then stands the same height over S whatever s is. Z for -38: touch S, `G10 L20 P1 Z0`."
+instruction = "`G54` with the 3D probe, each time an insert is set: X0 on the stub's end. Y on the fixed jaw: F (W on it) `G10 L20 P1 Y-.0571` (− probe radius .0571); E `G10 L20 P1 Y<−.0571 + sW − .4375>` (sW − .4375 nominal − probe radius .0571), sW across W and the face opposite (Op 190). Z: the insert tapped down, on the fixed jaw's top beside it. For -37 `G10 L20 P1 Z.8335` (jaw top 1.7695 − parallels .500 − shank .4360): the ridge's height over S whatever s is. For -38 `G10 L20 P1 Z<1.2695 − s>` (jaw top 1.7695 − parallels .500 − s), s across S and its top (Op 190)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -670,7 +670,7 @@ milling_cuts = [{ name = "stub flanks b", kind = "side", phase = "finish", cutte
 
 [[setups.operations]]
 instruction = "Each ridge, flank and side under the loupe along its length."
-inspection = "The ridge one line, no flat and no burr (R{{cad.knife_stubs_ridge_r_max_in:.3dot}} max); the flanks and sides Ra 63: no tear or chatter mark. If a flat is seen: re-hold as in Holding, X and Y as in Op 200; Z for -37 `G10 L20 P1 Z<s − .4360 + .0020>`, for -38 touch S and `G10 L20 P1 Z.0020` (Z0 .0020 lower: a .0020 skim); run that file again, then Op 240 again."
+inspection = "The ridge one line, no flat and no burr (R{{cad.knife_stubs_ridge_r_max_in:.3dot}} max); the flanks and sides Ra 63: no tear or chatter mark. If a flat is seen: re-hold as in Holding; console `M6 T99`, no Measure tool; X and Y as in Op 200, the jaw's top touched for Z0 .0020 lower (a .0020 skim): -37 `G10 L20 P1 Z.8355` (Op 200's .8335 + skim .0020), -38 `G10 L20 P1 Z<1.2715 − s>`; that file again, then Op 240 again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -694,7 +694,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.stub_width_min_mm
 
 [[setups.operations]]
 instruction = "Each insert on the surface plate, the test indicator on the height gauge. On W, a gauge-block stack beside it (the height gauge reads .001 against this .004 band), from {{process.w_stack_mm:in.4dot}}, changed in .0001 steps until the indicator reads the same on the stack and on the stub's upper side: that stack is Sw, and the stub's middle from W is `<Sw − width/2>`, where the program cuts the ridge (Op 260). On S: the indicator nulled on the plate, the gauge zeroed there, then nulled on the crown as it is swept across: the gauge reads h. hE and hF on the sheet."
-inspection = "Ridge from W {{cad.knife_slots_ridge_from_wall_min_in:.3dot}}–{{cad.knife_slots_ridge_from_wall_max_in:.3dot}}; h `<{{process.h_plus_c_min_mm:in.4dot}} − c>`–`<{{process.h_plus_c_max_mm:in.4dot}} − c>` (c, Op 90: the slot floor made to h, Setup 10, stays between -07's floor and the slit's bottom). If h is over: Setup 8 again, -37's Z `G10 L20 P1 Z<s − .4360 + h − {{process.h_sharp_mm:in.4dot}}>` (Z0 lower by h's excess over the sharp ridge's), then Op 240 onward. Else out: scrap; the job stops for a new bar."
+inspection = "Ridge from W {{cad.knife_slots_ridge_from_wall_min_in:.3dot}}–{{cad.knife_slots_ridge_from_wall_max_in:.3dot}}; h `<{{process.h_plus_c_min_mm:in.4dot}} − c>`–`<{{process.h_plus_c_max_mm:in.4dot}} − c>` (c, Op 90: the slot floor made to h, Setup 10, stays between -07's floor and the slit's bottom). If h is over: Setup 8 again, -37's Z on the jaw's top `G10 L20 P1 Z<.8335 + h − {{process.h_sharp_mm:in.4dot}}>` (Op 200's .8335 + h − the sharp ridge's {{process.h_sharp_mm:in.4dot}}: Z0 lower by the excess), then Op 240 onward. Else out: scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_ridge_from_wall_band_mm}}" }, { gauge = "height-gauge", band_mm = ["{{process.h_min_mm}}", "{{process.h_max_mm}}"] }, { gauge = "dti", band_mm = [0.0, 0.1016] }]
 
 [[setups.operations]]
