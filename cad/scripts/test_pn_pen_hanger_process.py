@@ -183,3 +183,31 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(ctx, key, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_setup_6_grips_packing_blocks_as_fixture_and_matches_upright_beam() -> None:
+    """Setup 6 jaws grip the twin packing 1-2-3 blocks on 1-3/16 in parallels,
+    not the U-guide directly; its upright beam clamp spans the jaw-backed band
+    above bond_seat_mm (#4280)."""
+    p = PLAN["parameters"]
+    setup6 = PLAN["setups"][5]
+    hold = setup6["vise_hold"]
+    beam = setup6["beam"]
+    plates = FEATURES["features"]["guide_plates"]
+
+    assert hold["grips"] == "fixture"
+    assert hold["part_height_mm"] == "{{process.packing_block_mm}}"
+    assert hold["parallel_height_mm"] == "{{process.packing_support_mm}}"
+    assert hold["along_jaws_mm"] == "{{process.packing_length_mm}}"
+    assert hold["across_jaws_mm"] == pytest.approx(
+        2 * p["packing_width_mm"] + plates["width_nominal"]
+    )
+
+    assert beam["axis"] == "z"
+    assert "vise_left" not in beam
+    expected_low = p["packing_support_mm"] - p["bond_seat_mm"]
+    expected_high = p["vise_jaw_height_mm"] - p["bond_seat_mm"]
+    assert beam["clamp_mm"] == pytest.approx([expected_low, expected_high])
+    assert plates["reach_nominal"] - beam["clamp_mm"][1] == pytest.approx(
+        -p["slot_jaw_top_mm"]
+    )

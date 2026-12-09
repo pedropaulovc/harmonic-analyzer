@@ -289,6 +289,7 @@ holding = "A 3 in piece sawn off the Ø{{process.bar_dia_in:.3dot}} bar with the
 datum = "Z0 (carriage DRO): the bar end faced in Op 10, the pilot's front face. The tailstock quill's scale sets the bore's depths."
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 7/8 in bar in the 3-jaw; the AR tool facing the end to Z0, the pilot's front face; hatched, the face it takes off. The bore, the outside, the pilot and the slug's part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 22.225, stock_diameter_mm = 22.225, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.pilot_dia_least_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -29.21 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -336,28 +337,36 @@ settings = "lathe-ream-2510-c360"
 cut_diameter_mm = 6.3754
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 back to Z-{{process.outer_run_in:.2dot}}, past the parting line: rough to Ø.700, then finish in light passes of .001–.002 a side, miking between them, to Ø{{cad.outer_dia_in:.3dot}} (the band's middle)."
+instruction = "Turn the outside from Z0 back to Z-{{process.outer_run_in:.2dot}}, past the parting line: rough in .030 cuts per side to Ø.700, then finish in light passes of .001–.002 a side, miking between them, to Ø{{cad.outer_dia_in:.3dot}} (the band's middle)."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
+turning_cuts = [
+  { name = "Outside rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -11.43, kept_start_z_mm = -3.556, kept_end_z_mm = -8.255, start_diameter_mm = 22.225, end_diameter_mm = 17.78, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 17.78 },
+  { name = "Outside finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -11.43, kept_start_z_mm = -3.556, kept_end_z_mm = -8.255, start_diameter_mm = 17.78, end_diameter_mm = "{{cad.outer_dia_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.outer_dia_least_mm}}" },
+]
 inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, micrometer."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the pilot from Z0 back to Z-{{process.pilot_supply_in:.3dot}} by the DRO: rough to Ø.410, then finish to Ø{{cad.pilot_dia_in:.3dot}}. Then face the step square from the pilot out to the outside at Z-{{process.pilot_supply_in:.3dot}}: this is the seat face."
+instruction = "Turn the pilot from Z0 back to Z-{{process.pilot_supply_in:.3dot}} by the DRO: rough in .030 cuts per side to Ø.410, then finish in .001–.002 a side passes to Ø{{cad.pilot_dia_in:.3dot}}. Then face the step square from the pilot out to the outside at Z-{{process.pilot_supply_in:.3dot}}: this is the seat face."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.pilot_dia_mm}}"
+turning_cuts = [
+  { name = "Pilot rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -3.556, kept_start_z_mm = 0.0, kept_end_z_mm = -3.556, start_diameter_mm = "{{cad.outer_dia_mm}}", end_diameter_mm = 10.414, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 10.414 },
+  { name = "Pilot finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -3.556, kept_start_z_mm = 0.0, kept_end_z_mm = -3.556, start_diameter_mm = 10.414, end_diameter_mm = "{{cad.pilot_dia_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.pilot_dia_least_mm}}" },
+]
 inspection = "Pilot Ø{{cad.pilot_dia_min_in:.3dot}}–{{cad.pilot_dia_max_in:.3dot}}, calipers; the seat face at {{process.pilot_supply_min_in:.3dot}}–{{process.pilot_supply_max_in:.3dot}} from Z0, an in-process target (the body behind it then parts off near {{process.body_supply_in:.3dot}}), calipers' depth rod on the pilot's front face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pilot_dia_band_mm}}" }, { gauge = "calipers", band_mm = [3.4798, 3.6322] }]
 

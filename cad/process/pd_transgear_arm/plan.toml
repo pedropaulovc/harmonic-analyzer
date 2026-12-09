@@ -362,7 +362,14 @@ datum = "Program pd-transgear-arm-01-holes (T1–T7). `G54`: X0 the blank's left
 diagram = { file = "diagrams/holes.svg", alt = "To scale, a section across the jaws at the pivot and a view from above: the blank face A down on two 1 in parallels against the jaws, rear face up; the #14 drill through the pivot bore B, {{process.pivot_from_end_mm:in.3dot}} from the left end on the centre line, its full diameter {{process.drill_past_mm:in.3dot}} past face A. From above: the arm's outline (made in Setup 3) dashed." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}"], y_span_mm = ["{{process.blank_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.rear_face_thickness_stock_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.drill_9_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_width_mm}}", along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{cad.rear_face_thickness_stock_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.holes_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
-beam = { axis = "x", hold = "solid", extent_mm = [0, "{{process.blank_length_min_mm}}"], seat = "the two parallels under the blank's edges, its whole length", seat_mm = [0, "{{process.blank_length_min_mm}}"] }
+# The 1.00 in blank rests on two 1/8 in parallels against the jaws (y = 0..3.175
+# and 22.225..25.4 mm), leaving a 19.05 mm (3/4 in) air gap under every hole on
+# the centreline (y = 12.7 mm). Modeled across Y between the parallels' inner
+# edges with a conservative local effective width along X equal to one clear
+# span (19.05 mm, under both the 2 x 13.9 = 27.8 mm strip centred on the pivot
+# bore and the ~1.35 x span plate effective width) and the thinned spot-face
+# floor height (6.9 mm) across the whole setup.
+beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_width_mm}}"], supports_mm = ["{{process.parallel_thickness_mm}}", 22.225], section_mm = { x = 19.05, z = "{{cad.spot_face_floor_mm}}" } }
 
 [[setups.operations]]
 instruction = "Blank clamped as in Holding: `G54` Z0 face A, from the blank's top less T, and Y0 the fixed jaw's face."
@@ -382,7 +389,7 @@ instruction = "Run pd-transgear-arm-01-holes (`M6 T1`; set 2800): spot the pivot
 rpm = 2800
 feed = "1.4 in/min"
 milling_cuts = [
-  { name = "holes spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = 35.56, stations_mm = "{{process.pivot_from_end_mm}}" },
+  { name = "holes spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = 35.56, stations_mm = 12.7 },
 ]
 
 [[setups.operations]]
@@ -397,7 +404,7 @@ feed = "3.2 in/min"
 hole_depth_mm = "{{cad.rear_face_thickness_stock_mm}}"
 peck = "none"
 milling_cuts = [
-  { name = "pivot drill", kind = "drill", phase = "rough", cutter_dia_mm = 4.6228, flutes = 2, rpm = 1600, feed_mm_min = 81.28, stations_mm = "{{process.pivot_from_end_mm}}" },
+  { name = "pivot drill", kind = "drill", phase = "rough", cutter_dia_mm = 4.6228, flutes = 2, rpm = 1600, feed_mm_min = 81.28, stations_mm = 12.7 },
 ]
 
 [[setups.operations]]
@@ -413,7 +420,7 @@ feed = "3.6 in/min"
 hole_depth_mm = "{{cad.rear_face_thickness_stock_mm}}"
 peck = { step_mm = 2.54, retract = "full" }
 milling_cuts = [
-  { name = "pin drill", kind = "drill", phase = "rough", cutter_dia_mm = 2.9464, flutes = 2, rpm = 2400, feed_mm_min = 91.44, stations_mm = "{{cad.pin_bore_x_mm}}" },
+  { name = "pin drill", kind = "drill", phase = "rough", cutter_dia_mm = 2.9464, flutes = 2, rpm = 2400, feed_mm_min = 91.44, stations_mm = 12.7 },
 ]
 
 # The spot-face plunge runs the Haas 03-0060 at its chart setting's speed and
@@ -432,7 +439,7 @@ diagram = { file = "diagrams/holes-spot.svg", alt = "To scale, the section at th
 rpm = 2800
 feed = "1.4 in/min"
 milling_cuts = [
-  { name = "spot face", kind = "drill", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, rpm = 2800, feed_mm_min = 35.56, stations_mm = "{{process.pivot_from_end_mm}}" },
+  { name = "spot face", kind = "plunge", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, rpm = 2800, feed_mm_min = 35.56, stations_mm = 12.7 },
 ]
 
 [[setups.operations]]
@@ -448,7 +455,7 @@ feed = "3.2 in/min"
 hole_depth_mm = "{{cad.rear_face_thickness_stock_mm}}"
 peck = "none"
 milling_cuts = [
-  { name = "pivot drill 9", kind = "drill", phase = "finish", cutter_dia_mm = 4.9784, flutes = 2, rpm = 1600, feed_mm_min = 81.28, stations_mm = "{{process.pivot_from_end_mm}}" },
+  { name = "pivot drill 9", kind = "drill", phase = "finish", cutter_dia_mm = 4.9784, flutes = 2, rpm = 1600, feed_mm_min = 81.28, stations_mm = 12.7 },
 ]
 
 [[setups.operations]]
@@ -462,7 +469,7 @@ diagram = { file = "diagrams/holes-ream.svg", alt = "To scale, the section at th
 rpm = 1200
 feed = "3.6 in/min"
 milling_cuts = [
-  { name = "pin ream", kind = "drill", phase = "finish", cutter_dia_mm = 3.2004, flutes = 6, rpm = 1200, feed_mm_min = 91.44, stations_mm = "{{cad.pin_bore_x_mm}}" },
+  { name = "pin ream", kind = "drill", phase = "finish", cutter_dia_mm = 3.2004, flutes = 6, rpm = 1200, feed_mm_min = 91.44, stations_mm = 12.7 },
 ]
 
 [[setups.operations]]
@@ -476,7 +483,7 @@ diagram = { file = "diagrams/holes-chamfer.svg", alt = "To scale, the section at
 rpm = 2800
 feed = "1.4 in/min"
 milling_cuts = [
-  { name = "pin mouth", kind = "drill", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, rpm = 2800, feed_mm_min = 35.56, stations_mm = "{{cad.pin_bore_x_mm}}" },
+  { name = "pin mouth", kind = "plunge", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, rpm = 2800, feed_mm_min = 35.56, stations_mm = 12.7 },
 ]
 
 [[setups.operations]]
