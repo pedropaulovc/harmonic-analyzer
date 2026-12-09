@@ -10,7 +10,7 @@
   <rect class="clamp" x="200.00" y="62.50" width="60.00" height="50.00"/>
   <rect class="clamp" x="200.00" y="237.50" width="60.00" height="50.00"/>
   <rect class="fixture-vise" x="150.00" y="55.00" width="50.00" height="240.00"/>
-  <path class="part-rest" d="M603.00 175.00L622.00 163.00L760.00 163.00L760.00 187.00L622.00 187.00Z"/>
+  <path class="clamp" d="M603.00 175.00L622.00 163.00L760.00 163.00L760.00 187.00L622.00 187.00Z"/>
   <line class="centre-line" x1="140.00" y1="175.00" x2="780.00" y2="175.00"/>
   <circle class="cutter" cx="401.32" cy="241.04" r="57.50"/>
   <circle class="leader-dot" cx="401.32" cy="241.04" r="2.00"/>
