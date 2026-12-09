@@ -214,11 +214,12 @@ socket_top_in = 0.83
 # The plugs' and sleeve's window (note 4: .0005-.003 at every reading of the
 # hole): no piece reading under the hole's largest less .003 or over its
 # smallest less .0005, so the window is .0025 less the hole's spread wide.
-# A hole's readings may spread .001 at most: the window stays .0015 wide or
-# more, a fit the light finishing passes reach (turned to the hole, rule 4's
-# fit route). Its middle, the aim, is the readings' mean less .00175.
+# The piece is turned to fit the hole as measured; the hole is accepted
+# while that window stays at least the turning capability, .0015 (no
+# recorded capability for the PM-1127VF-LB: delegated ruling (Main)
+# 2026-12-09, Q79; no precedent; #2144). Its middle, the aim, is the
+# readings' mean less .00175. cam.py checks both against note 4's band.
 bond_aim_in = 0.00175
-bond_spread_max_in = 0.001
 bond_window_min_in = 0.0015
 # Sheet 2's socket floor corners R.010 MAX (the manifest's cone_boss
 # socket_floor_corner_r_max 0.254 mm, a field with no _mm key).
@@ -310,7 +311,7 @@ ref = "live-centre-mt3"
 
 [[tools]]
 id = "cutoff"
-name = "P1 HSS cutoff blade"
+name = "HSS cutoff blade, 1/16 in wide"
 ref = "cutoff-blade-p1"
 
 [[tools]]
@@ -407,7 +408,7 @@ ref = "loctite-638"
 
 [[tools]]
 id = "loupe"
-name = "10x measuring loupe with reticle"
+name = "10x measuring loupe, its reticle divisions .004 apart"
 ref = "loupe-10x-reticle"
 
 [[tools]]
@@ -701,11 +702,11 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "The floor's station: 3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); down on the floor beside its centre (Y.1500); write the `G54` Z as H1. Then the socket with a telescoping gauge on the micrometer, two readings 90° apart halfway down; write the smaller as S1min and the larger as S1max (Setup 8 turns this socket's plug between them). Scribe one short line on the body beside this socket: 1."
-inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}} at both readings, S1max less S1min {{process.bond_spread_max_in:.3dot}} or under (the plug's window then {{process.bond_window_min_in:.4dot}} wide or more)."
+inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}} at both readings; the plug's window, S1max − .003 to S1min − .0005, {{process.bond_window_min_in:.4dot}} wide or more (the plug is turned to fit the socket as measured)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.cone_boss_socket_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Floor over Z+{{cad.cone_boss_socket_floor_max_in:.2dot}}: lower Z0 by the excess, run the file again, set Z0 back and probe again. Socket under {{cad.cone_boss_socket_dia_min_in:.3dot}}, or its readings more than {{process.bond_spread_max_in:.3dot}} apart: run the file again once (a spring pass) and read again; still out: put in a new end mill, run the file again and read again. Floor under Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}, socket over {{cad.cone_boss_socket_dia_max_in:.3dot}}, or its readings still more than {{process.bond_spread_max_in:.3dot}} apart: the body is scrap; start again from Setup 2."
+instruction = "Floor over Z+{{cad.cone_boss_socket_floor_max_in:.2dot}}: lower Z0 by the excess, run the file again, set Z0 back and probe again. Socket under {{cad.cone_boss_socket_dia_min_in:.3dot}}, or its window under {{process.bond_window_min_in:.4dot}}: run the file again once (a spring pass) and read again; still out: put in a new end mill, run the file again and read again. Floor under Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}, socket over {{cad.cone_boss_socket_dia_max_in:.3dot}}, or its window still under {{process.bond_window_min_in:.4dot}}: the body is scrap; start again from Setup 2."
 
 [[setups]]
 machine_kind = "other"
@@ -742,11 +743,11 @@ speed_kind = "other"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle clear: the cross-bore with a telescoping gauge read on the micrometer, two readings 90° apart near each end; write the smallest as Cmin and the largest as Cmax (Setup 9 turns the sleeve between them)."
-inspection = "Every reading {{cad.crank_boss_cross_bore_dia_min_in:.3dot}}–{{cad.crank_boss_cross_bore_dia_max_in:.3dot}}; Cmax less Cmin {{process.bond_spread_max_in:.3dot}} or under (the sleeve's window then {{process.bond_window_min_in:.4dot}} wide or more)."
+inspection = "Every reading {{cad.crank_boss_cross_bore_dia_min_in:.3dot}}–{{cad.crank_boss_cross_bore_dia_max_in:.3dot}}; the sleeve's window, Cmax − .003 to Cmin − .0005, {{process.bond_window_min_in:.4dot}} wide or more (the sleeve is turned to fit the bore as measured)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.crank_boss_cross_bore_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Under {{cad.crank_boss_cross_bore_dia_min_in:.3dot}}, or the readings more than {{process.bond_spread_max_in:.3dot}} apart with the smaller ones at this end (the second half): run the program again once on this side (a spring pass) and read again; still out: put in a new end mill, run it again and read again. Over {{cad.crank_boss_cross_bore_dia_max_in:.3dot}}, or the readings still more than {{process.bond_spread_max_in:.3dot}} apart, or the smaller ones at the far end (the first half, which this hold cannot reach again): the body is scrap; start again from Setup 2."
+instruction = "Under {{cad.crank_boss_cross_bore_dia_min_in:.3dot}}, or the window under {{process.bond_window_min_in:.4dot}} with the smaller readings at this end (the second half): run the program again once on this side (a spring pass) and read again; still out: put in a new end mill, run it again and read again. Over {{cad.crank_boss_cross_bore_dia_max_in:.3dot}}, or the window still under {{process.bond_window_min_in:.4dot}}, or the smaller readings at the far end (the first half, which this hold cannot reach again): the body is scrap; start again from Setup 2."
 
 [[setups]]
 machine_kind = "other"
@@ -779,7 +780,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); probe its floor and read the socket as in Setup 5; write the floor's Z as H2, the smaller reading as S2min and the larger as S2max. Scribe two short lines on the body beside it: 2."
-inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}} at both readings, S2max less S2min {{process.bond_spread_max_in:.3dot}} or under."
+inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}} at both readings; the plug's window, S2max − .003 to S2min − .0005, {{process.bond_window_min_in:.4dot}} wide or more."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.cone_boss_socket_dia_band_mm}}" }]
 
 [[setups.operations]]

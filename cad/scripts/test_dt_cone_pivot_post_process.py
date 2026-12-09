@@ -298,14 +298,14 @@ def test_the_spigots_are_turned_on_the_dead_centre() -> None:
 
 @pytest.mark.parametrize("feature", ["cone_boss", "crank_boss"])
 def test_the_bond_window_holds_note_4_at_every_reading(feature: str) -> None:
-    # Ops 250/290/330 accept a hole whose readings spread no more than
-    # bond_spread_max_in; Ops 380/410/460 turn the piece between the hole's
+    # Ops 250/290/330 accept a hole while its window stays bond_window_min_in
+    # wide or more; Ops 380/410/460 turn the piece between the hole's
     # largest less .003 and its smallest less .0005, aiming at the readings'
     # mean less bond_aim_in. Every piece reading against every hole reading
     # then stays in note 4's band.
     lo, hi = (v / IN for v in F[feature]["bond_clearance"])
-    spread = P["bond_spread_max_in"]
-    assert (hi - lo) - spread >= P["bond_window_min_in"] - 1e-9
+    spread = (hi - lo) - P["bond_window_min_in"]
+    assert spread >= 0
     for small in (0.0, spread / 2, spread):
         hole_min, hole_max = 0.860, 0.860 + small
         window = (hole_max - hi, hole_min - lo)
