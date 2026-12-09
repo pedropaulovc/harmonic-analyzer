@@ -24,8 +24,9 @@
 #   centreline) from the bar's cutting end on a leaf on the leaves' crest
 #   plus the bit's height H over that end, read with the calipers' outside
 #   jaws; Y0 the bit's tip on a leaf on the leaves' outside; X0 the tail-side
-#   face, set by the 3D probe on the bar's face 1.0534 from it, the probe's
-#   tool length offset cancelled (`G49`) before the hand Z0.
+#   face, touched by the 3D probe on that face's outer edge from the tail
+#   side, the probe's tool length offset cancelled (`G49`) before the hand
+#   Z0.
 #   dt-cone-tip-gear-01-leaves cuts one space a run (rough .020 short, then
 #   the plunge) and ends; the head is indexed by its direct plate, 4 holes a
 #   space. Spaces 1 and 4 (opposite) are cut first, .004 shallow on purpose;
@@ -105,9 +106,11 @@
 #   at X.06 reaches X.14 at the tail stub's radius (Ø.110), .11 short of the
 #   stub's face (X.25); cam.py checks it at the leaves' larger radius, which
 #   reaches X.21. The head's tailstock centre is past X.55. The probe
-#   (Op 110) leaves the crest by G0 Z.5000, .19 over the bar's Ø.625, before
-#   it is jogged along X; its touch on the bar's face is at Z.2000 (centre
-#   .2592 over the axis), over the spigot (.030) and under the bar's .3125.
+#   (Op 110) touches only the leaves, from X-.29 to X.05, so its body (R .83;
+#   the WP-500's reach taken as .80, #4213) stays 1.24 or more off the jaw
+#   faces at X-1.20, the 3-jaw's body (not on record) taken as Ø5.0 with its
+#   face flush with them: the crest, between the leaves' faces; then their
+#   tail-side edge, from over the pivot, the ball's bottom at Z.0600.
 # - Tool length offsets: Op 110 loads the probe by console `M6 T99` and ends
 #   with console `G49`, so Op 130's hand Z0 is stored with no offset active;
 #   the file loads no tool. A Reset after a Feed Hold keeps G54 and clears
@@ -214,16 +217,22 @@ leaves_tir_in = 0.001
 leaves_tir_mm = 0.0254
 # The probe (cnc.toml cnc.touch-probe): .0571 effective radius, a 3 mm ball (common.toml tools.touch-probe-3d).
 # The leaves' faces are rings .054 wide round Ø.0607 stems: narrower than
-# the ball's radius, so the ball cannot touch one without riding on the
-# stem. X0 is set from the bar's face instead (the spigot's end, facing the
-# tail, a ring from the spigot's .030 to the bar's .3125), turned in the
-# same chucking as the tail-side face, 1.0534 from it. The ball's bottom .20
-# over the axis (touched off on the crest), its centre .2592: clear of the
-# spigot, its equator on the ring.
+# the ball's radius, so the ball cannot touch one flat without riding on the
+# stem; the bar's face, .15 out of the jaws, would bring the probe's body
+# over the 3-jaw. So X0 is touched on the tail-side face's outer edge: the
+# ball comes in along −X over the pivot, its bottom .06 over the axis (over
+# the pivot's .030 and the tail stub's .055, under the leaves' .0846 crest),
+# and meets the edge .0346 under its centre (.0600 + the ball's .0592 −
+# D/2 .0846), stopping √(.0571² − .0346²) = .0455 past the face: the
+# radius .0571 less the edge's lead .0116. The cut's
+# X margin is .04 at its end (x_end_in, short of the tail stub), so an edge
+# break of a few thou and the effective radius's tilt at the edge (under
+# .001) do not matter.
 probe_radius_mm = 1.4515
-probe_over_axis_in = 0.2
-face_to_north_in = 1.0534
-x_probe_set_in = -0.9963
+probe_over_axis_in = 0.06
+probe_edge_drop_in = 0.0346
+probe_edge_lead_in = 0.0116
+x_probe_set_in = 0.0455
 # Z0: the bar's cutting end on the leaf on the leaves' crest; the bit's
 # axis stands H − its radius (.0625) over that end.
 leaf_in = 0.002
@@ -511,7 +520,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table'
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 6 }
 holding = "The piece's bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (the bar's face .15 out); the tail end's centre hole on the head tailstock's centre, snug, a dab of {{fluid.centre}} on it. The leaves' outside indicated {{process.leaves_tir_in:.4dot}} TIR. The head's spindle locked for every cut."
-datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs, made with no tool length offset (`G49`, Op 110) and no setter reference (no tool here is measured). `G54`: X0 the tail-side face, +X toward the tail, set from the bar's face {{process.face_to_north_in:.4dot}} from it (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140)."
+datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs, made with no tool length offset (`G49`, Op 110) and no setter reference (no tool here is measured). `G54`: X0 the tail-side face, +X toward the tail, touched on its outer edge (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140)."
 diagram = { file = "diagrams/leaves.svg", alt = "dt-cone-tip-gear-01-leaves, to scale, from above: the piece between the head's 3-jaw and its tailstock centre; the fly cutter's swing (R.288) on the operator's side with its centre .20 before the bar-side face over the spigot, the Y entry and the +X feed to .06 past the tail-side face arrowed." }
 envelope = { x_span_mm = 30.0, y_span_mm = 30.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.work_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.bar_out_mm}}", shortest_tool_mm = "{{process.bar_out_mm}}" }
 vise_hold = "other"
@@ -534,8 +543,8 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`, no Measure tool). The ball over the leaves' crest by eye; touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). `G0 Z.5000`: over the bar. Jog the ball over the spigot, .10 from the bar's face toward the tail; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch toward −X, on the bar's face: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (bar's face −{{process.face_to_north_in:.4dot}} + probe radius .0571): X0 the tail-side face. `G0 Z.5000`; console `G49`."
-diagram = { file = "diagrams/probe.svg", alt = "To scale, from the front: the probe's ball on the bar's face, its bottom {{process.probe_over_axis_in:.2dot}} over the axis above the spigot; X0 the tail-side face {{process.face_to_north_in:.4dot}} toward the tail." }
+instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`, no Measure tool). The ball over the leaves' crest, between their faces; touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). `G0 Z.5000`. Jog it over the pivot, .10 from the leaves; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch the leaves' tail-side corner toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (tail-side face .0000 + probe radius .0571 − on a corner, not a face, {{process.probe_edge_lead_in:.4dot}}): X0 the tail-side face. `G0 Z.5000`; console `G49`."
+diagram = { file = "diagrams/probe.svg", alt = "To scale, from the front: the probe's ball on the leaves' tail-side corner, which it meets .0346 under its centre, .0116 short of a face's .0571; its bottom {{process.probe_over_axis_in:.2dot}} over the axis above the pivot; X0 the tail-side face; the 3-jaw 1.20 behind it, out of the picture." }
 
 [[setups.operations]]
 speed_kind = "other"

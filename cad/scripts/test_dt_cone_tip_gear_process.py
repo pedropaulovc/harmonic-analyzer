@@ -198,19 +198,27 @@ def test_the_over_pins_size_sets_the_depth() -> None:
     assert TIPS["pin_dia_mm"] / IN == pytest.approx(0.047, abs=1e-4)
 
 
-def test_x0_is_set_from_the_bars_face() -> None:
+def test_x0_is_touched_on_the_leaves_edge() -> None:
     probe = P["probe_radius_mm"] / IN
     ball = SHOP["tools"]["touch-probe-3d"]["diameter_mm"] / 2 / IN  # the ball's true radius
-    assert P["face_to_north_in"] == pytest.approx(P["z_spigot_end_in"] - P["z_north_in"], abs=1e-4)
-    assert P["x_probe_set_in"] == pytest.approx(-P["face_to_north_in"] + probe, abs=1e-4)
-    # A leaves' face is too narrow a ring for the ball; the bar's face takes
-    # it: the ball's bottom over the spigot, its equator on the ring.
+    # A leaves' face is too narrow a ring for the ball to touch flat; its
+    # outer edge takes the touch instead.
     face_ring = (P["leaves_aim_in"] - P["stem_aim_in"]) / 2
     assert face_ring < ball
     # G0 Z to probe_over_axis_in puts the ball's bottom there (Z was touched
-    # off with the ball on the crest).
+    # off with the ball on the crest): over the pivot and the tail stub,
+    # under the leaves' crest, so the ball meets their edge.
     assert P["stem_aim_in"] / 2 < P["probe_over_axis_in"]
-    assert P["probe_over_axis_in"] + ball < P["bar_dia_mm"] / IN / 2
+    assert P["tail_stub_dia_in"] / 2 < P["probe_over_axis_in"] < P["leaves_aim_in"] / 2
+    drop = P["probe_over_axis_in"] + ball - P["leaves_aim_in"] / 2
+    assert P["probe_edge_drop_in"] == pytest.approx(drop, abs=1e-4)
+    assert 0 < drop < probe
+    assert P["x_probe_set_in"] == pytest.approx(math.sqrt(probe**2 - drop**2), abs=1e-4)
+    assert P["x_probe_set_in"] == pytest.approx(probe - P["probe_edge_lead_in"], abs=1e-4)
+    # The probe's body (R .83, the WP-500's .80 reach) stays off the
+    # 3-jaw's face (its body taken as flush with the jaw faces) at the touch.
+    jaw_faces_x = P["z_north_in"] - P["head_out_in"]
+    assert P["x_probe_set_in"] - jaw_faces_x >= 0.83
 
 
 def test_the_index_is_the_heads() -> None:
