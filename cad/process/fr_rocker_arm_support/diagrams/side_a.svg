@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in). Plan, +Y (back from the table's front edge) up, the front edge at page y 367.5: the table 209.55 deep, T-slots at 41.275, 104.775 and 168.275; the slab 203.2 square, its middle 73.025 behind the front edge; four 1-2-3 blocks lying flat 50.8 x 76.2, X ±(50.8-101.6), Y -63.5 to 12.7 and 25.4 to 101.6 from the slab's middle; two step clamps (lane 25.4 wide, toe 12.7 onto the slab at X ±88.9) on studs in the middle T-slot; stud holes Ø10.32 at X ±31.75 on the middle T-slot, the datum hole at X0 over the front one. Section along X through the stud holes: slab 76.2 thick on the 25.4 back blocks, the 13/32 drill's point 1 mm and its point's length past the underside. -->
-  <rect class="paper" x="0" y="0" width="900" height="500"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in). Plan, +Y (back from the table's front edge) up, the front edge at page y 367.5: the table 209.55 deep, T-slots at 41.275, 104.775 and 168.275; the slab 203.2 square, its middle 73.025 behind the front edge; four 1-2-3 blocks lying flat 50.8 x 76.2, X ±(50.8-101.6), Y -63.5 to 12.7 and 25.4 to 101.6 from the slab's middle; two step clamps (lane 25.4 wide, toe 12.7 onto the slab at X ±88.9) on studs in the middle T-slot; stud holes Ø10.32 at X ±31.75 on the middle T-slot, the datum hole at X0 over the front one. Section along X through the stud holes, down the middle T-slot: slab 76.2 thick on the 25.4 back blocks; the clamp studs Ø9.52 at X ±127.8 in T-nuts in the slot, a flange nut on each clamp bar, the bars from X ±89 to ±160, their heels on step blocks X ±(140-160); the 13/32 drill's point 1 mm and its point's length past the underside. -->
+  <rect class="paper" x="0" y="0" width="920" height="500"/>
   <text class="title" x="20.0" y="18.0">Setup 3, file 02: plan (left) and section along X through the stud holes (right), to scale, 38 px/in</text>
   <rect class="fixture-table" x="5.0" y="53.2" width="420.0" height="314.3"/>
   <line class="centre-line" x1="5.0" y1="305.6" x2="425.0" y2="305.6"/>
@@ -17,8 +17,8 @@
   <rect class="hidden" x="291.2" y="105.6" width="76.2" height="114.3" fill="none"/>
   <rect class="clamp" x="5.0" y="191.3" width="76.6" height="38.1"/>
   <rect class="clamp" x="348.4" y="191.3" width="76.6" height="38.1"/>
-  <circle class="holes" cx="23.3" cy="210.3" r="7.1"/>
-  <circle class="holes" cx="406.7" cy="210.3" r="7.1"/>
+  <circle class="clamp" cx="23.3" cy="210.3" r="7.1"/>
+  <circle class="clamp" cx="406.7" cy="210.3" r="7.1"/>
   <circle class="holes" cx="167.4" cy="210.3" r="7.7"/>
   <circle class="holes" cx="262.6" cy="210.3" r="7.7"/>
   <circle class="cutter" cx="262.6" cy="210.3" r="7.7"/>
@@ -39,7 +39,8 @@
   <line class="leader" x1="150.0" y1="440.0" x2="212.0" y2="311.6"/>
   <circle class="leader-dot" cx="212.0" cy="311.6" r="2.0"/>
   <text class="label" x="7.0" y="243.3">clamp</text>
-  <rect class="fixture-table" x="455.0" y="420.0" width="440.0" height="22.0"/>
+  <rect class="fixture-table" x="438.0" y="420.0" width="472.0" height="22.0"/>
+  <rect class="holes" x="438.0" y="420.0" width="472.0" height="16.0"/>
   <rect class="fixture-support" x="517.6" y="381.9" width="76.2" height="38.1"/>
   <rect class="fixture-support" x="746.2" y="381.9" width="76.2" height="38.1"/>
   <rect class="part-rest" x="517.6" y="267.6" width="304.8" height="114.3"/>
@@ -48,10 +49,10 @@
   <path class="cutter" d="M717.6 388.1L709.9 383.4L709.9 180.0L725.4 180.0L725.4 383.4Z"/>
   <path class="cutter" d="M691.6 180.0L743.6 180.0L743.6 144.0L730.6 139.0L704.6 149.0L691.6 144.0Z"/>
   <line class="arrow" x1="751.6" y1="195.0" x2="751.6" y2="243.0"/>
-  <rect class="clamp" x="455.0" y="249.6" width="81.6" height="18.0"/>
-  <rect class="clamp" x="803.4" y="249.6" width="91.6" height="18.0"/>
-  <rect class="fixture-support" x="458.0" y="267.6" width="30.0" height="152.4"/>
-  <rect class="fixture-support" x="862.0" y="267.6" width="30.0" height="152.4"/>
+  <rect class="clamp" x="438.0" y="249.6" width="98.6" height="18.0"/>
+  <rect class="clamp" x="803.4" y="249.6" width="106.6" height="18.0"/>
+  <rect class="fixture-support" x="438.0" y="267.6" width="26.0" height="152.4"/>
+  <rect class="fixture-support" x="878.0" y="267.6" width="30.0" height="152.4"/>
   <line class="datum" x1="509.6" y1="324.8" x2="830.4" y2="324.8"/>
   <text class="datum-label" x="762.4" y="319.8">Z0, H below side A</text>
   <text class="label" x="527.5" y="291.9">slab, side A up</text>
@@ -63,4 +64,14 @@
   <text class="label" x="470.0" y="480.0">clamp heels on step blocks</text>
   <line class="leader" x1="560.0" y1="452.0" x2="560.0" y2="400.0"/>
   <circle class="leader-dot" cx="560.0" cy="400.0" r="2.0"/>
+  <rect class="clamp" x="467.3" y="422.0" width="22.0" height="12.0"/>
+  <rect class="clamp" x="471.2" y="236.0" width="14.3" height="186.0"/>
+  <rect class="clamp" x="464.3" y="239.6" width="28.0" height="10.0"/>
+  <rect class="clamp" x="850.7" y="422.0" width="22.0" height="12.0"/>
+  <rect class="clamp" x="854.6" y="236.0" width="14.3" height="186.0"/>
+  <rect class="clamp" x="847.7" y="239.6" width="28.0" height="10.0"/>
+  <text class="label" x="440.0" y="200.0">clamp stud, its T-nut</text>
+  <text class="label" x="440.0" y="216.0">in the middle T-slot</text>
+  <line class="leader" x1="470.0" y1="222.0" x2="476.0" y2="300.0"/>
+  <circle class="leader-dot" cx="476.0" cy="300.0" r="2.0"/>
 </svg>

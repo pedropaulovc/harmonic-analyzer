@@ -37,12 +37,12 @@
   <rect class="clamp" x="455.0" y="79.8" width="420.0" height="6.0"/>
   <text class="label" x="372.4" y="383.5">front edge</text>
   <text class="label" x="62.6" y="428.4">FOOT, toward you, 1.13 off the table</text>
-  <text class="label" x="9.0" y="46.0">bellows bracket: 1.30 clear</text>
+  <text class="label" x="9.0" y="46.0">bellows bracket: 1.29 clear</text>
   <text class="label" x="373.4" y="319.1">joint</text>
   <text class="label" x="512.6" y="428.4">turned: the top face toward you</text>
-  <text class="label" x="459.0" y="75.8">bellows bracket: .51 clear</text>
+  <text class="label" x="459.0" y="75.8">bellows bracket: .52 clear</text>
   <text class="label" x="823.4" y="204.8">joint</text>
   <text class="label" x="20.0" y="470.0">dash-dot: the T-slots; dashed: the band of the table the files may reach, and the part's</text>
-  <text class="label" x="20.0" y="486.0">outline, pocket and boss; discs: the studs' flange nuts; small circle: the datum hole; grey: the half this clamping cuts;</text>
+  <text class="label" x="20.0" y="486.0">outline, pocket and boss; discs: the studs' flange nuts; small circle: the datum hole; hatched: the half this clamping cuts;</text>
   <text class="label" x="20.0" y="502.0">circle on the middle line: the spindle at its front-most Y, the bracket 7.00 behind it</text>
 </svg>
