@@ -1897,7 +1897,7 @@ for _name, _leg, _dim, _sources, _edges, _faces in (
         },
         precision={"leg": _P[_dim]},
     )
-# The underside pocket: 16.56 x 9.87 as welded, 1.49 deep off the faced
+# The underside pocket: 16.56 x 9.87 and 1.49 deep as welded, off the faced
 # underside to the deck plate's underside, every vertical corner R.26 MAX.
 requirement(
     "pocket",
@@ -1915,7 +1915,7 @@ requirement(
         "length_nominal": (2.0 * POCKET_HALF_X, ("POCKET_HALF_X",)),
         "width": (_welded(2.0 * POCKET_HALF_Z), ("POCKET_HALF_Z", *_WELDED_SOURCES)),
         "width_nominal": (2.0 * POCKET_HALF_Z, ("POCKET_HALF_Z",)),
-        "depth": (_general(POCKET_CEILING_Y, "PocketDepth"), ("POCKET_CEILING_Y", *_PRECISION)),
+        "depth": (_welded(POCKET_CEILING_Y), ("POCKET_CEILING_Y", *_WELDED_SOURCES)),
         "depth_nominal": (POCKET_CEILING_Y, ("POCKET_CEILING_Y",)),
         "depth_from": ("underside", ((_SELF, "UNDERSIDE_SECTION_TEXT_MM"),)),
         "corner_radius_max": (_spec.POCKET_CORNER_FILLET_R, ("POCKET_CORNER_FILLET_R", "POCKET_FILLET_SUFFIX")),

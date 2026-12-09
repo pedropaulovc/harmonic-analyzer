@@ -1902,7 +1902,7 @@ def test_as_welded_bands_qualify_the_nominal_the_sheet_prints() -> None:
     assert (low / 25.4, high / 25.4) == pytest.approx((1.21, 1.27))
 
 
-def test_as_welded_dimensions_carry_the_band_and_the_pocket_depth_does_not() -> None:
+def test_as_welded_dimensions_carry_the_band() -> None:
     import inspect
 
     spec = fr_harmonic_base_spec
@@ -1910,10 +1910,10 @@ def test_as_welded_dimensions_carry_the_band_and_the_pocket_depth_does_not() -> 
     welded = {
         name for names in spec.AS_WELDED_DIMENSIONS.values() for name in names
     }
-    assert {"PocketLen", "PocketWid", "LongRibY", "CrossRibX", "RibRelief"} <= welded
-    # The underside is faced to the pocket depth, so it keeps the title block;
-    # the rib's bar size and the bosses' milled diameter are not welded ends.
-    assert not {"PocketDepth", "LongRibThickness", "SocketBossDia"} & welded
+    # The pocket depth ends on the deck plate's welded underside.
+    assert {"PocketLen", "PocketWid", "PocketDepth", "LongRibY", "CrossRibX", "RibRelief"} <= welded
+    # The rib's bar size and the bosses' milled diameter are not welded ends.
+    assert not {"LongRibThickness", "SocketBossDia"} & welded
     source = inspect.getsource(part.build)
     assert "AS_WELDED_DIMENSIONS.items()" in source
     assert "AS_WELDED_BAND_MM" in source
