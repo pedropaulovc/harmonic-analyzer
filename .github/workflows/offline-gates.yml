@@ -4,6 +4,13 @@ name: Offline gates
 # under FreeCAD is the separate Offline CAM workflow (offline-cam.yml).
 # Advisory for now (owner rulings 2026-11-29): not a required check; a red run
 # must be explained in the PR.
+#
+# Incremental: each job keeps doit's state and the gates' stamps in the actions
+# cache, so doit skips a gate whose dependencies (compared by content; see
+# .github/scripts/ci_doit_state.py) are unchanged since it last passed in that
+# job. A PR restores its own latest state, else main's. check:recipe, the long
+# pole, runs as RECIPE_SHARDS jobs, each running the tests that hash to its
+# shard (conftest.py, HARMONIC_TEST_SHARD) and keeping its own state.
 on:
   pull_request:
   push:
@@ -18,19 +25,33 @@ concurrency:
   group: offline-gates-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # Never pull from or publish to the shared Azure artefact cache; these jobs
+  # hold no Azure credentials. The test suite's own cloud guard (conftest.py)
+  # stays active underneath.
+  HARMONIC_REMOTE_CACHE_MODE: 'off'
+  # No collector on the runner: the OTLP exporters' loopback probe finds
+  # none and disables them (fail silent); JSONL capture stays in cad/out.
+  # Name every skipped test and its reason in the log.
+  PYTEST_ADDOPTS: '-rs'
+  # The recipe rows of the matrix below (and the job name): changing it
+  # reshuffles every test's shard, and the state key names it.
+  RECIPE_SHARDS: '4'
+
 jobs:
   check:
+    name: ${{ matrix.gates == 'recipe' && format('check:recipe {0}/4', matrix.shard) || 'check' }}
     runs-on: windows-latest
     timeout-minutes: 60
-    env:
-      # Never pull from or publish to the shared Azure artefact cache; this job
-      # holds no Azure credentials. The test suite's own cloud guard
-      # (conftest.py) stays active underneath.
-      HARMONIC_REMOTE_CACHE_MODE: 'off'
-      # No collector on the runner: the OTLP exporters' loopback probe finds
-      # none and disables them (fail silent); JSONL capture stays in cad/out.
-      # Name every skipped test and its reason in the log.
-      PYTEST_ADDOPTS: '-rs'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { gates: other, shard: 0 }
+          - { gates: recipe, shard: 1 }
+          - { gates: recipe, shard: 2 }
+          - { gates: recipe, shard: 3 }
+          - { gates: recipe, shard: 4 }
     steps:
       # No submodules: `references` is excluded from builds (.farm-sources.json).
       - uses: actions/checkout@v7
@@ -45,19 +66,79 @@ jobs:
           cache-dependency-glob: uv.lock
       - name: uv sync
         run: uv sync --frozen
+      # The key names everything a gate's verdict can depend on that no doit
+      # file_dep tracks: the OS image family and the exact Python (the image's,
+      # not uv-managed), the locked environment and this workflow (the
+      # commands, the environment and the shard count), and the test session
+      # setup that is no file_dep of the gates outside check:recipe
+      # (conftest.py, the child guards). Not the image's full
+      # version: GitHub rolls a new one out over days, runner by runner, and a
+      # state keyed on it would miss on every other run meanwhile.
+      - name: State key
+        id: key
+        shell: pwsh
+        env:
+          # A branch name is the PR author's: pass it as data, never as code.
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          $python = uv run --frozen python -c "import platform; print(platform.python_implementation() + platform.python_version())"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $prefix = "offline-gates-v1-${{ matrix.gates }}-${{ matrix.shard }}of$env:RECIPE_SHARDS-$env:ImageOS-$python-${{ hashFiles('uv.lock', 'pyproject.toml', '.python-version', '.github/workflows/offline-gates.yml', '.github/scripts/ci_doit_state.py', '**/conftest.py', '!.venv/**', '!cad/out/**', 'tests/_child_guard/*.py') }}"
+          # main by name (every PR's fallback); any other branch by a digest of
+          # its name, which no character or length of it can break.
+          $branch = if ($env:BRANCH -eq 'main') { 'main' } else {
+            'b' + (-join ([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($env:BRANCH)) | ForEach-Object { $_.ToString('x2') })).Substring(0, 16)
+          }
+          "prefix=$prefix" >> $env:GITHUB_OUTPUT
+          "branch=$prefix-$branch-" >> $env:GITHUB_OUTPUT
+      - name: Restore gate state
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            cad/out/.doit.db
+            cad/out/reports/check-*.ok
+          key: ${{ steps.key.outputs.branch }}${{ github.run_id }}-${{ github.run_attempt }}
+          # This branch's latest state, else main's (a PR may read its base's
+          # and the default branch's caches, and no other branch's).
+          restore-keys: |
+            ${{ steps.key.outputs.branch }}
+            ${{ steps.key.outputs.prefix }}-main-
+      - name: Compare restored deps by content
+        run: uv run --frozen python .github/scripts/ci_doit_state.py
       - name: Offline gates
+        id: gates
         shell: pwsh
         # Every-build gates come from dodo._CHECK_NAMES, so a new one is picked
-        # up here. check:recipe (the long pole) is scheduled first.
+        # up here.
         run: |
-          $gates = uv run --frozen python -c "import dodo; names = sorted(dodo._CHECK_NAMES, key=lambda n: n != 'recipe'); print(' '.join(f'check:{n}' for n in names))"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # The runner is this job's alone: let the gates use every CPU, not
+          # the 80% the host-wide budget leaves a shared workstation
+          # (DEVELOPING.md, Recipe gate scheduling).
+          $env:HARMONIC_LOCAL_CHECK_CPU_SLOTS = $env:NUMBER_OF_PROCESSORS
+          if ('${{ matrix.gates }}' -eq 'recipe') {
+            $env:HARMONIC_TEST_SHARD = "${{ matrix.shard }}/$env:RECIPE_SHARDS"
+            $gates = 'check:recipe'
+          } else {
+            $gates = uv run --frozen python -c "import dodo; print(' '.join(f'check:{n}' for n in sorted(dodo._CHECK_NAMES) if n != 'recipe'))"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
           Write-Output "gates: $gates"
           uv run --frozen python -m doit --continue -n $env:NUMBER_OF_PROCESSORS @($gates -split ' ')
+      # doit records a gate only once it passed, and checkpoints after each
+      # one, so the state is worth keeping whatever the outcome, even when a
+      # newer push cancelled this run.
+      - name: Save gate state
+        if: always() && steps.gates.outcome != 'skipped'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            cad/out/.doit.db
+            cad/out/reports/check-*.ok
+          key: ${{ steps.key.outputs.branch }}${{ github.run_id }}-${{ github.run_attempt }}
       - name: Upload logs
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: offline-gates-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          name: offline-gates-logs-${{ matrix.gates }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: cad/out/logs/
           if-no-files-found: warn
