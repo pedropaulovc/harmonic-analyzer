@@ -91,6 +91,14 @@ clamp_top_over_rod_mm = 40.0
 # the deepest cut; cam.py checks it against both and against each tool's length.
 tool_projection_min_mm = 25.4
 endmill_oal_mm = 38.1
+# Machine-capacity inputs (mm): Setup 2 V-block on a 1/2 to 1 in parallel in
+# the PM 6 in vise; the 1/8 in end mill (38.1 OAL) and engraving bit (32.45
+# OAL) in the 1/8 R8 collet.
+vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
+r8_collet_gauge_mm = 6.3         # Archive holders.r8-collets-lms-4860.gauge_len_mm.
+v_block_height_mm = 38.1         # Shop fixtures.v-blocks (1.50 in square block).
+parallel_height_min_mm = 12.7    # Lowest parallel (1/2 in) keeping V-block top over jaw tops.
+parallel_height_max_mm = 25.4    # Tallest parallel (1 in) used under the V-block.
 # The flat: the face (cad.rod_dia/2 − the face's .0005 over the axis) under
 # Z0, in two levels; at each level the end mill sweeps once across the rod
 # along Y, its centre a radius short of the flat's end (P1's stock plus
@@ -278,7 +286,7 @@ machine_ref = "pm-30mv"
 holding = "One V-block stood on a parallel in the PM 6 in vise, its V up and running along the jaws, its top at or above the jaw tops, gripped on its sides. The blank in the V, the tip end to the LEFT, {{process.tip_overhang_mm:in.2dot}} in out past the block's left end face (calipers' depth rod), never under .27 nor over .33; the V-block's clamp tightened over the blank at the block's right end. Nothing under the overhang."
 datum = "Program dt-cone-tip-gear-tl-form-cutter-01-flat-form (`cam:dt_cone_tip_gear_tl_form_cutter`). `G54`: X0 the tip end, +X along the blank toward the block; Y0 the blank's axis, +Y toward the fixed jaw; Z0 the blank's top. The file starts with an `M6` for the end mill."
 diagram = { file = "diagrams/mill.svg", alt = "dt-cone-tip-gear-tl-form-cutter-01-flat-form, to scale, from the front and from above: the blank in the V-block, the tip end {{process.tip_overhang_mm:in.2dot}} in out past its left face; T1 mills the flat from the tip end back {{process.flat_end_in:.2dot}}; T2 scribes the form's outline on it, P1 {{process.tip_stock_mm:in.2dot}} back from the end." }
-envelope = "other"
+envelope = { x_span_mm = ["{{process.tip_overhang_mm}}", "{{process.endmill_dia_mm}}", 5.0], y_span_mm = ["{{process.flat_y_mm}}", "{{process.flat_y_mm}}", "{{process.endmill_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_max_mm}}", "{{process.v_block_height_mm}}", "{{process.clamp_top_over_rod_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_min_mm}}", "{{process.v_block_height_mm}}", -10.0, "{{process.face_z_mm}}", -0.0254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.endmill_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tool_projection_min_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, 76.2], clamp_mm = ["{{process.tip_overhang_mm}}", 50.8], section_mm = { diameter = "{{process.rod_dia_mm}}" } }
 

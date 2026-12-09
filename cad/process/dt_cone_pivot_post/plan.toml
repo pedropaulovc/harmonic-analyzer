@@ -259,6 +259,37 @@ m_foot_depth_mm = 45.466
 # boss's faces (.106-.966 above the bed).
 vise_bed_height_mm = 73.3044
 vise_jaw_height_mm = 44.9453
+# Machine-capacity inputs (mm): spindle nose to tip, work heights above the
+# table and toolpath spans for the BS-0 dividing-head holds (Setups 4-7,
+# 11-14) and the vise holds (Setups 16-17).
+r8_collet_gauge_mm = 6.3         # Archive holders.r8-collets-lms-4860.gauge_len_mm.
+drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm (3.74 in).
+half_mill_projection_mm = 38.1   # 1/2 in 3-flute carbide end mill (3 in OAL), 1.50 in out of 1/2 R8 collet.
+quarter_mill_projection_mm = 25.4 # 1/4 in 3-flute carbide end mill, 1.00 in out of 1/4 R8 collet.
+spot_projection_min_mm = 25.4    # 1/8 in carbide spot drill (2 in OAL), 1.00 in out of 1/8 R8 collet.
+# Shars 404-7303 .4385 HSS chucking reamer (7.00 in OAL, 5.25 in plain shank),
+# gripped at least 1.00 in deep in the HHIP 1/2 in JT33 drill chuck (at most
+# 6.00 in out; S11 needs 3.22 in reach).
+reamer_4385_projection_mm = 152.4
+# Qualtech DWDTLM taper-length M drill (6-3/8 in OAL, 4 in flute, 2-3/8 in
+# plain shank), gripped at least 1.00 in deep in the drill chuck (at most
+# 5.375 in out; S16 needs 2.33 in reach, S17 2.08 in).
+m_drill_projection_mm = 136.525
+# Drawing body.height band [3.72, 3.74] in (spigots removed in Setup 15).
+body_height_min_mm = 94.488
+body_height_max_mm = 94.996
+# Highest point above the BS-0 axis at each index (cam.py highest()): head
+# max radius in hold 1; sleeve/pad end corners in hold 2.
+head_r_max_mm = 21.463
+south_top_max_mm = 52.4002
+dh12_top_max_mm = 53.526
+dh180_top_max_mm = 23.661
+dh192_top_max_mm = 24.411
+# Dividing-head X/Y envelope spans: post between centres (95.0 + 5.08 + 12.7)
+# plus 1/2 in cutter; Y covers head/sleeve sweep plus cutter.
+dh_x_span_mm = 125.5
+dh_hold1_y_span_mm = 56.0
+dh_hold2_y_span_mm = 86.0
 
 [[tools]]
 id = "ar"
@@ -588,7 +619,7 @@ machine_ref = "pm-30mv"
 indexing = "none"
 holding = "The BS-0 at the table's left, spindle horizontal along X, its centre in; its tailstock at the right; both bolted down on the T-slots. The post between centres, head toward the tailstock: the carrier clamped on the foot spigot, its tail in the driver slot with a shim strip on its free side, so the post cannot rock under the end mill's reversing side push; the top spigot's centre hole on the tailstock centre with a dab of {{fluid.centre}}, snug, locked. The jack under the body {{process.jack_from_top_in:.2dot}} from the top face (its swivel pad under Ø1.00: clear of the sockets and pads to come and inside the foot face), run up by hand to touch, never to lift."
 datum = "`G54`: X0 the cone axis, set from the top face (X+(L − {{process.journal_height_in:.3dot}})), +X toward the tailstock; Y0 and Z0 the post's axis. The crank axis at X+{{process.separation_aim_in:.3dot}}."
-envelope = "other"
+envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold1_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.head_r_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", -1.27], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 107.442], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
@@ -632,7 +663,7 @@ machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 12.0247 }
 holding = "Unchanged from Setup 4."
 datum = "`G54` as Setup 4."
-envelope = "other"
+envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold1_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.head_r_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", 10.668], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
@@ -669,7 +700,7 @@ machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 168.0 }
 holding = "Unchanged from Setup 4."
 datum = "`G54` as Setup 4."
-envelope = "other"
+envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold1_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.head_r_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", -1.27], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 107.442], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
@@ -710,7 +741,7 @@ machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 12.0247 }
 holding = "Unchanged from Setup 4."
 datum = "`G54` as Setup 4."
-envelope = "other"
+envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold1_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.head_r_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", 10.668], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
@@ -972,7 +1003,7 @@ machine_ref = "pm-30mv"
 indexing = "none"
 holding = "As Setup 4: the post between centres, head toward the tailstock, the carrier on the foot spigot with its tail shimmed in the driver slot (or the BS-0's 3-jaw on the foot spigot, if Setup 4 drove it that way), the sleeve's long end (the end not marked N) about upright. The jack moved from the body to under the sleeve's N end (the lower end, .03 past the head), run up to touch: it carries the S end's facing and spot; it is lowered clear before the 27/64 drill comes through (the drill and the reamer push straight down the sleeve toward the post's axis, onto the centres)."
 datum = "`G54` as Setup 4, set again: X0 the cone axis from the top face (L), Y0 and Z0 the post's axis from the body."
-envelope = "other"
+envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold2_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.south_top_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", -27.654], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_4385_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.spot_projection_min_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 107.442], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
@@ -1035,7 +1066,7 @@ speed_kind = "spindle"
 tool = "reamer-4385"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.crank_bore_dia_band_mm}}" }
-instruction = "Same file, `M6 T5`, the .4385 reamer in the drill chuck: through, fed in and back out running, its full diameter past the sleeve's lower end (set 430). The bore is the reamer's size (no band to gauge: the journals of MHA-DT-11 are turned to it)."
+instruction = "Same file, `M6 T5`, the .4385 reamer in the drill chuck (at most {{process.reamer_4385_projection_mm:in.2f}} out): through, fed in and back out running, its full diameter past the sleeve's lower end (set 430). The bore is the reamer's size (no band to gauge: the journals of MHA-DT-11 are turned to it)."
 diagram = { file = "diagrams/dh-crank-ream.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the .4385 reamer through the sleeve, its tip {{process.ream_past_mm:in.2dot}} past the finished N face below; its end chamfer drawn schematic." }
 settings = "dt-post-ream-4385-gray-iron"
 milling_cuts = [
@@ -1052,7 +1083,7 @@ machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 12.0247 }
 holding = "Unchanged from Setup 11."
 datum = "`G54` as Setup 11."
-envelope = "other"
+envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold2_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.dh12_top_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", 21.006], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
@@ -1089,7 +1120,7 @@ machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 168.0 }
 holding = "Unchanged from Setup 11."
 datum = "`G54` as Setup 11."
-envelope = "other"
+envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold2_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.dh180_top_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", 21.387], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 107.442], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
@@ -1126,7 +1157,7 @@ machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 12.0247 }
 holding = "Unchanged from Setup 11."
 datum = "`G54` as Setup 11."
-envelope = "other"
+envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold2_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.dh192_top_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", -27.273], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_4385_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.spot_projection_min_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
@@ -1233,7 +1264,7 @@ machine_ref = "pm-30mv"
 indexing = "none"
 holding = "The PM 6 in vise, no parallels. The post upright, its foot on the wiped vise bed, head up, the crank boss along the jaws; the jaws on the body's lowest 1.77 (the pads point along the jaws, clear of them). The vise snug, the post turned by hand until the DTI reads the crank boss square (below); then a full firm pull; tap the top face down so the foot sits on the bed. The cuts are on the top face, the post standing on the bed under them: the drill's push goes down the post to the bed."
 datum = "Program dt-cone-pivot-post-07-mount-holes. `G54`: X0 Y0 the post's axis, +X along the jaws toward the crank boss's S end; Z0 the top face."
-envelope = "other"
+envelope = { x_span_mm = ["{{cad.crank_boss_sleeve_length_mm}}", 12.7], y_span_mm = ["{{cad.head_dia_mm}}", 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.body_height_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.body_height_min_mm}}", -54.067], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.m_drill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, 44.9453], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
@@ -1276,7 +1307,7 @@ speed_kind = "spindle"
 tool = "drill-m-taper-length"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.mount_east_dia_band_mm}}" }
-instruction = "Same file, `M6 T6`, the taper-length M drill in the drill chuck: each hole's full diameter {{process.m_top_depth_in:.2dot}} below its counterbore floor (Z-2.0400, the point .09 deeper) in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set 1030). Setup 17 meets them from the foot."
+instruction = "Same file, `M6 T6`, the taper-length M drill in the drill chuck (at most {{process.m_drill_projection_mm:in.2f}} out): each hole's full diameter {{process.m_top_depth_in:.2dot}} below its counterbore floor (Z-2.0400, the point .09 deeper) in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set 1030). Setup 17 meets them from the foot."
 diagram = { file = "diagrams/vise-top-drill.svg", alt = "From the side, 2.2 px/mm, as this setup's picture: the M drill in the second hole, its full diameter {{process.m_top_depth_in:.2dot}} below the counterbore floor; the first hole drilled (hidden)." }
 settings = "dt-post-drill-m-gray-iron"
 hole_depth_mm = "{{process.m_top_depth_mm}}"
@@ -1303,7 +1334,7 @@ machine_ref = "pm-30mv"
 indexing = "none"
 holding = "The PM 6 in vise, no parallels. The post upside down, its top face on the wiped vise bed, the foot up; the jaws on the crank boss's two faces (the boss across the jaws, its faces square to the axis); the pads clear of the jaws. The N face stands only about .002 past the head's radius, so the jaw on that side may bear on the head's O.D. as well: either holds. A full firm pull; tap the foot down so the top face sits on the bed: the drill's push goes down the post to the bed."
 datum = "Program dt-cone-pivot-post-08-mount-holes-foot. `G54`: X0 Y0 the post's axis, +Y along the crank boss toward its S end; Z0 the foot face."
-envelope = "other"
+envelope = { x_span_mm = ["{{cad.head_dia_mm}}", 12.7], y_span_mm = ["{{cad.crank_boss_sleeve_length_mm}}", 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.body_height_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.body_height_min_mm}}", -47.717], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.m_drill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.spot_projection_min_mm}}"] }
 vise_hold = "other"
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [2.6924, 24.5364], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
@@ -1329,7 +1360,7 @@ speed_kind = "spindle"
 tool = "drill-m-taper-length"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.mount_east_dia_band_mm}}" }
-instruction = "Same file, `M6 T6`: each hole's full diameter {{process.m_foot_depth_in:.2dot}} up from the foot face (Z-1.7900, the point .09 deeper) in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set 1030); its full diameter runs .10 into the hole from the top. Then, before unclamping, each hole with pin gauges from the foot."
+instruction = "Same file, `M6 T6` (at most {{process.m_drill_projection_mm:in.2f}} out of the chuck): each hole's full diameter {{process.m_foot_depth_in:.2dot}} up from the foot face (Z-1.7900, the point .09 deeper) in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set 1030); its full diameter runs .10 into the hole from the top. Then, before unclamping, each hole with pin gauges from the foot."
 inspection = "The {{cad.mount_east_dia_min_in:.3dot}} pin, held by its end, slides in from the foot to 1.85 deep (past the meeting zone, 1.69 to 1.79 from the foot face) with no step felt; the {{cad.mount_east_dia_max_in:.3dot}} pin does not enter."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.mount_east_dia_band_mm}}" }]
 settings = "dt-post-drill-m-gray-iron"

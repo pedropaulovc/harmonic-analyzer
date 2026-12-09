@@ -210,6 +210,12 @@ insert_length_max_mm = 47.244
 # ridge to each side, as printed.
 stub_width_min_mm = 7.9756
 stub_width_max_mm = 8.1788
+# Machine-capacity inputs (mm) for the two insert vise setups (Setups 7-8):
+# 1/4 in end mill 1.75 in out, 1/4 in ball 1.25 in out, 1/2 in parallels.
+quarter_mill_insert_projection_mm = 44.45
+ball_insert_projection_mm = 31.75
+stub_parallel_mm = 12.7
+insert_shank_min_mm = 10.9       # Lower bound of finished shank height over vise bed in Setup 7.
 
 [[tools]]
 id = "em-half"
@@ -572,7 +578,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "On the vise bed, no parallels, along the fixed jaw: the first place .25 from the jaws' left end, the second .50 after it. Flat 1: both blanks, gripped on the round. Flats 2, 3 and 4: one blank at a time at the first place, the other place empty."
 datum = "Programs sm-summing-lever-33 to -36, one per flat. `G54`: X0 the jaws' left end, Y0 the fixed jaw, Z0 the vise bed. -33 and -35 cut the first flat of each pair to .4680 over the bed (half the .064 off the round), -34 and -36 the second to the nominal .4360 shank; before flats 2 and 4 on a blank, Z0 is raised by its slot's reading (wE or wF) less .4375 (lowered for a narrower slot)."
-envelope = "other"
+envelope = { x_span_mm = ["{{process.insert_length_max_mm}}", "{{process.insert_length_max_mm}}", 19.05, 12.7], y_span_mm = [12.7, 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.insert_shank_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_insert_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_insert_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [0, "{{process.insert_length_mm}}"], section_mm = { diameter = 12.7 } }
 material = "4140 HT, 28–32 HRC"
@@ -612,7 +618,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank (the marked end in the jaws), its other end .92 past the jaws' left end (the program's {{cad.knife_stubs_length_nominal_in:.3dot}} stub and 1/16 in, steel rule), the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end."
 datum = "Programs sm-summing-lever-37 and -38, one insert at a time. `G54`: X0 the stub's end; Y0 for F W (on the fixed jaw), for E .4375 from W toward the fixed jaw (the ridge midway, .21875 from either); Z0 for -37 .4360 over S (on the parallels), for -38 S (then up)."
-envelope = "other"
+envelope = { x_span_mm = ["{{process.insert_length_max_mm}}", 12.7], y_span_mm = [12.7, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.stub_parallel_mm}}", -0.508], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_insert_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_insert_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [23.3172, "{{process.insert_length_mm}}"], section_mm = { y = 11.0744, z = 11.0744 } }
 material = "4140 HT, 28–32 HRC"
