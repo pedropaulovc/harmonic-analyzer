@@ -24,9 +24,9 @@
   <text class="label" x="520" y="70">front faced in levels of {{process.face_step_max_mm:in.3dot}} max</text>
   <text class="label" x="520" y="86">to the depth {{cad.body_back_depth_min_in:.3dot}}-{{cad.body_back_depth_max_in:.3dot}}; then the front</text>
   <text class="label" x="520" y="102">neck step {{cad.neck_front_station_in:.3dot}} deep (hatched)</text>
-  <text class="label" x="20" y="237.12">back step, clear</text>
-  <text class="label" x="20" y="253.12">of the parallels</text>
-  <line class="leader" x1="80" y1="253.12" x2="220" y2="293.12"/>
+  <text class="label" x="20" y="233.12">back step, clear</text>
+  <text class="label" x="20" y="249.12">of the parallels</text>
+  <line class="leader" x1="118" y1="246" x2="220" y2="293.12"/>
   <circle class="leader-dot" cx="220" cy="293.12" r="2"/>
   <text class="label" x="520" y="370">the back face bears on the</text>
   <text class="label" x="520" y="386">parallels past the back step</text>

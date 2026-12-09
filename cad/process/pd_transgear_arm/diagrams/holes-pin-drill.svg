@@ -14,7 +14,7 @@
   <text class="label" x="20" y="76">#32 drill, pecks of</text>
   <text class="label" x="20" y="92">{{process.drill_peck_mm:in.3dot}}, full retract;</text>
   <text class="label" x="20" y="108">full diameter {{process.drill_past_mm:in.3dot}} past A</text>
-  <line class="leader" x1="140" y1="106" x2="230.1" y2="140"/>
+  <line class="leader" x1="140" y1="116" x2="230.1" y2="140"/>
   <circle class="leader-dot" cx="230.1" cy="140" r="2"/>
   <rect class="clamp" x="394.72" y="88" width="349.08" height="22"/>
   <rect class="clamp" x="394.72" y="165.88" width="349.08" height="22"/>
