@@ -410,7 +410,7 @@ instruction = "On the lathe, as the MHA-DT-37 traveler turns its gear blank: tur
 instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest). Mike it over two Ø.047 pins in opposite spaces; ink a flank with a marker and cut it again for rub marks."
 inspection = "Trial over pins .2023–.2048 with the micrometer (MHA-DT-37 gear data); no rub marks behind the edge on a marker-inked flank."
 diagram = { file = "diagrams/pins.svg", alt = "To scale: the trial blank with both spaces cut, a Ø.047 pin in each, the micrometer (schematic) over the pins reading .2023–.2048." }
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", band_mm = [5.13842, 5.20192] }]
 
 [[setups.operations]]
 instruction = "Within .2023–.2048 and no rub marks: go on to Setup 5. Over .2048 at Ø{{process.trial_floor_in:.4dot}}: the form is narrow; saw a new blank (Setup 1). Under .2023: file the form's flanks a little narrower to the print, then Op 140 again and a new trial blank. Rub marks: file that wall's lean deeper, then Op 140 again and a new trial blank."
@@ -438,7 +438,7 @@ instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip i
 instruction = "Plunge the bit, still in the pliers, straight down into the quench oil at once, point first, the pliers' tips in the oil with it; stir in small circles until it is cool, then open the pliers. Wipe it clean. As quenched, a file run lightly along a flank's wall, below the face and away from the edge, skates; mark {{cad.flat_hardened_length_max_mm:in.2dot}} back from the tip with the calipers: on the round just behind the mark it bites (the set screw bears about {{process.screw_station_in:.2dot}} back)."
 diagram = { file = "diagrams/quench.svg", alt = "To scale, from the side: the bit still in the chain-nose pliers by its shank end, plunged point first into the quench oil, the pliers' tips in the oil with it." }
 inspection = "As quenched: tip file-hard over at most {{cad.flat_hardened_length_max_mm:in.2dot}} in; the shank soft where the set screw bears ({{cad.finish}})."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", max_mm = "{{cad.flat_hardened_length_max_mm}}" }]
 
 [[setups.operations]]
 instruction = "The file skates behind the {{cad.flat_hardened_length_max_mm:in.2dot}} mark: the hard zone is too long. In the pliers, heat the whole bit to red in the mouth, set it down on the chamber's floor, close the mouth with a brick and let it cool there (annealed), then harden again from Op 180 with the flame on a shorter zone. The file bites the flank: harden again from Op 180."

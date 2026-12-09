@@ -567,7 +567,7 @@ gauge_checks = [
 instruction = "`G54` Z0 the flanges' far ends: 3D probe, its ball over the middle of each flange end in turn (clear of the packing blocks); set Z0 on the higher one."
 instruction_detailed = "3D probe, ball over the middle of the lower flange end (note machine Z), then of the upper flange end (note Z). On the higher one: `G10 L20 P1 Z0`."
 inspection = "The two noted flange heights differ by .008 at most (inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}). Over .008: do not cut the slots; scrap the hanger and make a new one from Setup 1."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_width_mm = 0.2032 }]
 
 [[setups.operations]]
 speed_kind = "spindle"

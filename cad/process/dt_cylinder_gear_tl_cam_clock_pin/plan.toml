@@ -316,13 +316,13 @@ feed = "strip on the smooth file, stroked toward the bush"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 diagram = { file = "diagrams/end-a-polish.svg", alt = "To scale: end A .18 out of the split bush; the abrasive strip on the smooth file laid along the rod, stroked from end A toward the bush." }
 inspection = "Runout .0005 or less at both stations before polishing; still over after two quarter turns of the blank: make a new bush (Setup 2), then this setup again from its Holding."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dti", max_mm = 0.0127 }]
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped, slack two jaws and take the blank out. Read its length across both ends with the calipers: write it down, L. Slide end A into MHA-DT-12-TL-01's .0615 ream by hand, square to it, and rock it gently; pull it out again."
 inspection = "L .285 or more. End A slides into the ream by hand and does not rock in it."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", min_mm = 7.239 }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -346,7 +346,7 @@ turning_support = { kind = "chuck_only", chuck_z_mm = -4.064 }
 cut_kind = "other"
 instruction = "Dial in: the DTI's tip on the rod by the bush's face, then .10 further out; turn the chuck slowly by hand and bring the jaws in a pair at a time until both stations read .0005 or less in a turn. Check again after the last jaw is tightened."
 inspection = "The rod runs out .0005 or less at both stations, DTI. They will not both come in after two quarter turns of the blank in the bush: make a new bush (Setup 2), then this setup again from its Holding."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dti", max_mm = 0.0127 }]
 
 [[setups.operations]]
 cut_kind = "other"

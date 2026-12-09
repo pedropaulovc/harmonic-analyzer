@@ -721,7 +721,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Hold each of the {{process.dome_far_leaf_radius_min_in:.3dot}} and {{process.dome_far_leaf_radius_max_in:.3dot}} radius gauges' half-round notch across the dome through the axis, against the light, two ways at 90°: the {{process.dome_far_leaf_radius_min_in:.3dot}} rests on the rim, the {{process.dome_far_leaf_radius_max_in:.3dot}} touches at the apex."
 inspection = "Dome R{{cad.dome_far_radius_min_in:.3dot}}–{{cad.dome_far_radius_max_in:.3dot}}: the {{process.dome_far_leaf_radius_min_in:.3dot}} radius gauge rests on the rim (light at the apex or none), the {{process.dome_far_leaf_radius_max_in:.3dot}} touches at the apex (light at the rim or none); no flat, no step."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "radius-gages-starrett-167-060-080", band_mm = "{{cad.dome_far_radius_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "If the {{process.dome_far_leaf_radius_max_in:.3dot}} gauge shows light at the apex, a flat or a step (over R{{cad.dome_far_radius_max_in:.3dot}}): file again from the rim inward, then read both gauges again as Op 300. If the {{process.dome_far_leaf_radius_min_in:.3dot}} gauge touches at the apex with light at the rim (under R{{cad.dome_far_radius_min_in:.3dot}}, the dome standing too high): a few light strokes across the apex only; take the pin out of the bush and read seat to apex again as in Op 270. Under {{cad.far_end_station_min_in:.3dot}}: scrap the pin and make another from Op 40, the blank rechucked as in Setup 1's Holding; else the pin back in the bush and Op 300 again."
@@ -748,7 +748,7 @@ fluid = "thread"
 [[setups.operations]]
 instruction = "Wipe the thread; run the MHA-PD-29 front nut on by hand from the tip until it stops. Take the pin out of the bush. Read it with the calipers' inside jaws, beside the journal, from the seat face to the nut's rear face. Run the nut off."
 inspection = "The nut runs on without forcing and without shake you can feel, no torn thread, and stops within {{cad.thread_incomplete_max_in:.2dot}} of the shoulder: the reading no more than Op 160's shoulder reading (the logbook) plus {{cad.thread_incomplete_max_in:.2dot}} (the die's runout)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", offset_band_mm = [0.0, "{{cad.thread_incomplete_max_mm}}"], nominal_mm = 38.608 }]
 
 [[setups.operations]]
 instruction = "If tight on the nut: close the die, its adjusting screw backed out an eighth of a turn and the stock's side screws tightened, the pin back in the bush, run the die down again as in Op 330, then Op 340 again. If the nut stops further than {{cad.thread_incomplete_max_in:.2dot}} short of the shoulder: the pin back in the bush, run the die down again, back face leading, firmly to the shoulder, then Op 340 again. Shake, a torn thread, or still short: scrap the pin and make another from Op 40, the blank rechucked as in Setup 1's Holding."
@@ -812,7 +812,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped. Screen the dome with the radius gauges' concave leaves held across it through the axis: the {{process.dome_datum_leaf_radius_min_in:fraction}} leaf rests on the rim with light at the apex, and the {{process.dome_datum_leaf_radius_max_in:fraction}} leaf touches at the apex with light at the rim; no flat at the apex, no step left."
 inspection = "Dome R{{cad.dome_datum_radius_min_in:.2dot}}–{{cad.dome_datum_radius_max_in:.2dot}}: between the {{process.dome_datum_leaf_radius_min_in:fraction}} (R{{process.dome_datum_leaf_radius_min_in:.4dot}}) and {{process.dome_datum_leaf_radius_max_in:fraction}} (R{{process.dome_datum_leaf_radius_max_in:.4dot}}) leaves; no flat, no step."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "radius-gauges", band_mm = "{{cad.dome_datum_radius_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

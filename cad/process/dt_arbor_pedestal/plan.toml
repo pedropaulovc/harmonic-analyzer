@@ -883,7 +883,7 @@ sizing = "other"
 instruction = "Run dt-arbor-pedestal-07-pad (`M6 T7`, 1/2 in HSS end mill, {{process.slot_mill_projection_mm:in.2f}} in out of the collet; set 1250): face the middle down to Z0 in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}, stopping .08 short of each jaw: each level opens with a full-width pass by the fixed jaw, then passes no wider than {{process.face_stepover_max_mm:in.3dot}}. Unclamp; mic the faced middle's thickness near each end."
 settings = "dt-arbor-pedestal-pad-slot"
 inspection = "Thickness T to T less {{process.pad_finish_band_mm:in.3dot}} near each end of the faced middle, micrometers."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", offset_band_mm = [-0.0762, 0.0], nominal_mm = "{{process.pad_thickness_max_mm}}" }]
 milling_cuts = [
   { name = "pad", kind = "end", phase = "finish", material = "aluminum_6061", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", flutes = 2, rpm = 1250, feed_mm_min = 127.0, axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = [0, "{{process.pad_bar_width_max_mm}}"] },
 ]

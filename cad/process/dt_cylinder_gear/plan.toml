@@ -824,7 +824,7 @@ drilling = "none"
 sizing = "other"
 instruction = "`G0 X{{process.probe_x_near_in:.4dot}}` (over blank 1's rim): `G91 G38.2 Y.9000 F3.0`, `G90`; A1 = DRO Y + half blank 1's tips (card). `G91 G0 Y-.1000`, `G90`; `G0 X{{process.probe_x_far_in:.4dot}}` (over blank 10's rim): `G91 G38.2 Y.3000 F3.0`, `G90`; A10 = DRO Y + half blank 10's tips; then `G10 L20 P1 Y-<half blank 10's tips + probe radius .0549>`: Y0 on the gang's axis, for the probe's moves. `G91 G0 Y-.1000`, `G90`."
 inspection = "A1 and A10 agree within {{process.axis_agree_in:.4dot}}: the gang's axis runs along X. Not: slacken the tailstock's bolts, tap it over in Y to bring A10 toward A1 by their difference, tighten; this op again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0127 }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -948,7 +948,7 @@ milling_cuts = [
   { name = "notch", kind = "side", phase = "finish", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, axial_doc_mm = "{{process.saw_width_mm}}", radial_woc_mm = "{{process.notch_mm}}", rpm = 215, feed_mm_min = "{{process.saw_feed_mm_min}}", traverse_mm = [0.0, "{{process.rim_end_mm}}"] },
 ]
 inspection = "Spindle stopped: the .016 minus pin does not enter the notch at blank 1 or blank 10 (the drawing's {{cad.notch_width_max_mm:in.3dot}} MAX). It enters: the notch is wide; the load is scrap, and the saw is changed before the next. Depth {{cad.notch_depth_min_in:.2dot}}–{{cad.notch_depth_max_in:.2dot}}: the program's, not gauged."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "pin-gauges-minus", nogo_mm = 0.4064 }]
 
 [[setups.operations]]
 instruction = "Saw clear; spindle stopped. Tailstock back. Nut and collar off; the ten gears off the seat one at a time, blank 10 first, each straight into its own envelope. The arbor out of the head."

@@ -424,7 +424,7 @@ settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{cad.step_seat_turn_min_mm}}"
 inspection = "Note 1: T024 slides on to the shoulder by hand, and the seat mikes P − .0003 or more at both ends; under P − .0003: scrap the piece, saw another, Setup 1."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", offset_band_mm = [-0.00762, 0.0], nominal_mm = "{{cad.step_seat_nominal_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

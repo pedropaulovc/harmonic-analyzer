@@ -749,7 +749,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Arm end in the soft jaws. With the deburring set's 90° countersink blade (RD16.5), countersink the arm's bore mouth by hand, turning evenly, until the chamfer is an even ring all round: {{cad.arm_mouth_leg_min_in:.3dot}}–{{cad.arm_mouth_leg_max_in:.3dot}} X 45°, aim {{cad.arm_mouth_leg_nominal_in:.3dot}}. MHA-SM-05's shoulder seats on the faced end; the chamfer clears its root. Minus pin gauges: B, the largest that enters the bore."
 inspection = "The pin of Ø B + 2 × {{cad.arm_mouth_leg_min_in:.3dot}}: its end drops into the mouth and is caught. The pin of Ø B + 2 × {{cad.arm_mouth_leg_max_in:.3dot}}: its end sits flat on the faced end and slides across the mouth. The first slides off: countersink a little more. The second caught: scrap (facing back loses the reach)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "pin-gauges-minus", offset_band_mm = [0.508, 1.016], nominal_mm = 9.398 }]
 
 [[setups.operations]]
 speed_kind = "other"

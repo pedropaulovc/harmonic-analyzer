@@ -505,7 +505,7 @@ drilling = "none"
 sizing = "other"
 instruction = "3D probe in (console `M6 T99`). Its ball beside the drum's operator side, .50 from its chuck-side end, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y0`. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the drum. Touch toward +Y again; read DRO Y. Raise the probe clear."
 inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of 0: the head's axis runs along X. Not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", offset_band_mm = [-0.0254, 0.0254] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -645,7 +645,7 @@ cut_diameter_mm = 7.9375
 hole_depth_mm = "{{process.drill_depth_mm}}"
 peck = { step_mm = 6.35, retract = "full" }
 inspection = "The second touch: DRO Z .000 to −.002. Further back: the drum slid back in the jaws by the reading; drill on to {{process.drill_depth_in:.2dot}} plus it, lighter, so the two holes still meet; touch again: within .002 of the last reading, else drill on by the new difference."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "lathe-z-dro", offset_band_mm = [-0.0508, 0.0] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -658,7 +658,7 @@ diagram = { file = "diagrams/seat-a.svg", alt = "To scale, section: the No. 6 ce
 settings = "lathe-centre-c360-steady"
 cut_diameter_mm = 8.382
 inspection = "Ring Ø{{process.seat_dia_in:.3dot}} or less: the cone's legs within the title block's chamfer .010 max. Over: scrap; a new piece."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", max_mm = 8.2296 }]
 
 [[setups]]
 machine_kind = "lathe"
@@ -717,7 +717,7 @@ cut_diameter_mm = 7.9375
 hole_depth_mm = "{{process.drill_depth_mm}}"
 peck = { step_mm = 6.35, retract = "full" }
 inspection = "The touch: DRO Z−<L − {{process.length_aim_in:.2dot}}> to .002 further back. Further back: the drum slid back in the jaws by the difference; drill on to {{process.drill_depth_in:.2dot}} plus it, lighter, so it meets end A's hole; touch again: within .002 of the last reading, else drill on by the new difference."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "lathe-z-dro", offset_band_mm = [-0.0508, 0.0] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -730,7 +730,7 @@ diagram = { file = "diagrams/seat-b.svg", alt = "To scale, section: the No. 6 ce
 settings = "lathe-centre-c360-steady"
 cut_diameter_mm = 8.382
 inspection = "Ring Ø{{process.seat_dia_in:.3dot}} or less, as at end A. Over: scrap; a new piece."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", max_mm = 8.2296 }]
 
 [[setups]]
 machine_kind = "other"

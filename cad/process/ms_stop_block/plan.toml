@@ -888,7 +888,7 @@ instruction = "Run ms-stop-block-12-plate-tap-2 (hole 2) and repeat the four ste
 [[setups.operations]]
 instruction = "The thread depth ({{cad.plate_tap_1_thread_depth_min_in:.2dot}}–{{cad.plate_tap_1_thread_depth_max_in:.2dot}}) is held by the bottoming tap run to its DRO Z in the {{cad.plate_tap_1_drill_depth_min_in:.2dot}}–{{cad.plate_tap_1_drill_depth_max_in:.2dot}} pilot, not gauged. In each hole run a 2-56 screw (at least 3/8 under the head) in by hand to its stop; mark it at the mating face; out, read the mark to its end."
 inspection = "Each hole takes the screw at least {{cad.plate_tap_1_thread_depth_min_in:.2dot}} deep (calipers, mark to end). The plate's screws run in by hand and seat."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", min_mm = 6.096 }]
 
 [[setups.operations]]
 instruction = "Only if a hole takes less: blow it out and run the bottoming tap to the same DRO Z again, never deeper. Still less, by s: read that pilot's depth P as MHA-MS-03's Op 140 does (the #49 dropped in shank end first; the calipers' depth rod). If {{process.plate_tap_reach_mm:in.3dot}} + s + .005 is at most P − .010, run the bottoming tap to the noted Z less that sum and try the screw again. Still less, or no such room: note the depth in the logbook; the block is out of its drawing: scrap it and make another from Setup 1; it pairs with this plate as Setup 12's last op says."
