@@ -2165,7 +2165,7 @@ subscription.
 
 ### CI read access (GitHub Actions OIDC)
 
-The `cam` job in `.github/workflows/offline-gates.yml` restores feature
+The `cam` job in `.github/workflows/offline-cam.yml` restores feature
 bundles from the cache with no stored secret. GitHub's OIDC token is federated
 to the user-assigned managed identity `id-harmonic-ci-cache-reader`
 (`RG-SOLIDWORKS-DEV`). That identity holds one role, `Storage Blob Data Reader`
@@ -2208,6 +2208,33 @@ the CAM step would probe. A bundle (`package:features:<part>`) is keyed on its
 restored part's exact bytes, so the preflight restores each present part first;
 a missing part makes its bundle missing too, and the farm command names only
 the bundle (it builds the part on the way).
+
+### CAM CI watcher (opt-in)
+
+`tools/cam_ci_watcher.py` closes the loop when an author did not run
+`farm_build.py run --ci-prereqs`. It needs farm access, so it runs on the
+submitter box from a clean checkout of main, outside OMP:
+
+```
+uv run --frozen python tools/cam_ci_watcher.py            # poll every 120 s
+uv run --frozen python tools/cam_ci_watcher.py --once --dry-run   # decide and log only
+```
+
+For a PR's current head whose `cam` job failed at `CAM cache preflight`, it
+reads the farm selection from that step's `::error` annotation and, once per
+head, launches `farm_build.py run <selection>` (tag `cam-watch`), cancels it if
+the head moves or the PR closes or turns draft, and after a green farm run
+re-runs the failed job (`gh run rerun <run> --failed`; `Offline CAM` is its own
+workflow so that its run has completed by then, since GitHub re-runs only
+completed runs). It skips draft and fork PRs and
+any selection over `--max-leaves` (16: a re-key that wide belongs to main or a
+release), adopts a farm run of the same commit that is already running instead
+of launching a second, keeps at most `--max-active` (2) runs of its own in
+flight, and never retries a failed farm run. Its state is
+`<runs root>/cam-watch/state.json`; to keep it running across logons, register
+the command as a scheduled task (`schtasks /Create /SC ONLOGON /TN
+HarmonicCamCiWatcher /TR "..."`) in a dedicated main worktree that you
+fast-forward with main.
 
 ### Caveats
 
