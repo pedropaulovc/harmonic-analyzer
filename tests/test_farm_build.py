@@ -165,6 +165,12 @@ def test_unadmissible_refresh_stops_before_the_fleet(monkeypatch, capsys):
         ),
         (["part:x", "--force-cache-refresh", "part:x"], "--force-cache-refresh-reason"),
         (["part:x", "--tag", "two words"], "--tag takes"),
+        ([], "name at least one target"),
+        (["part:x", "--ci-prereqs"], "--ci-prereqs computes the targets"),
+        (
+            ["--ci-prereqs", "--force-cache-refresh", "part:x"],
+            "--ci-prereqs builds missing leaves",
+        ),
     ],
 )
 def test_invalid_launch_is_refused_before_any_record(

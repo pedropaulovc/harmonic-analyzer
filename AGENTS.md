@@ -422,6 +422,10 @@ uv run python farm_build.py cancel <run-id | tag> --why "superseded by <sha>"
   first. The supervisor survives the caller and every harness deadline, so no
   OMP service or `persist` is needed to launch; `watch` is the long-running part
   (run it with no timeout, or poll `status`).
+- Right after pushing a PR head, `run --ci-prereqs` (no TARGETs) runs the CAM CI
+  job's own cache preflight on a fresh snapshot of HEAD and launches one run of
+  exactly the leaves that job would miss (tag `ci-prereqs`), or exits 0 when the
+  cache already holds them all.
 - Preflight (inside the build, before any farm side effect): doit parses the
   targets (an unknown target exits 3); every would-be leaf in the requested
   closure is checked against the pool's `agent/protocol.py` `leaf_admitted`;
