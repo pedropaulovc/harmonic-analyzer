@@ -370,7 +370,6 @@ fluid = "mill"
 # settings.endmill-ferrous-1-2-var-4fl-gray-iron-haas: chart setting, NOT
 # measured; no dechatter session yet): 2800 rpm, 4 flutes, .0034 in/tooth.
 settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
-rpm = 2800
 milling_cuts = [{ name = "face a", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
 instruction = "Run sm-summing-lever-01-face-a: `M6 T1`, the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Zigzag passes along X until A is clean, down to {{process.face_a_thickness_mm:in.3f}} above the parallels."
 inspection = "A clean all over, no as-cast skin left. If skin is left: the blank is too thin to clean up; it goes back to the supplier."
@@ -397,7 +396,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
-rpm = 2800
 milling_cuts = [{ name = "face b", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
 instruction = "`G54` again with the 3D probe as Op 20: X0 on the new left end (E), Y0 on the fixed jaw, Z on the fixed jaw's top `G10 L20 P1 Z.7695` (the jaw's top .7695 over the parallels). `M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Run sm-summing-lever-02-face-b: zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
 
@@ -437,7 +435,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
-rpm = 2800
 instruction = "Run sm-summing-lever-03-side-a-rough: `M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Level by level across the bar, .020 left on every surface, to just past the axis's plane."
 milling_cuts = [{ name = "side a rough", kind = "side", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 5.08, traverse_mm = [-87.0, 81.0] }]
 
@@ -448,7 +445,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
-rpm = 2800
 instruction = "Run sm-summing-lever-04-side-a-finish: `M6 T2`, the 1/4 in end mill; set 2800. The plate and web faces, the rib walls, the boss and the outline's walls to the axis's plane. Then the 3D probe: touch C at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}; the DRO's Z less its sign is c, C's depth under A: on the sheet. c sets the slot floors' room for the inserts, VIEW G, and with t (Op 50) the plate `<t − c − {{cad.plate_top_crest_above_c_nominal_in:.4dot}}>` and the boss `<t − c + .0122>`."
 inspection = "c {{process.c_min_mm:in.3dot}}–{{cad.plate_top_crest_above_c_max_in:.3dot}} and `<t − {{process.c_min_from_t_mm:in.4dot}}>`–`<t − {{process.c_max_from_t_mm:in.4dot}}>`. If under: on A at E's end block, `G10 L20 P1 Z<{{cad.plate_top_crest_above_c_nominal_in:.4dot}} − c>` ({{cad.plate_top_crest_above_c_nominal_in:.4dot}}, C's programmed depth), -04 again; `G10 L20 P1 Z0` there again; read c again. If over: scrap."
 gauge_checks = "other"
@@ -462,7 +458,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "ball-endmill-carbide-2fl-1-4-gray-iron"
-rpm = 2800
 instruction = "Run sm-summing-lever-05-side-a-round: `M6 T3`, the 1/4 in ball end mill; set 2800. Passes across the pivot axis: the cylinder, the ribs' crests and the R{{cad.ribs_corner_r_in:.2dot}} rings where each rib wall meets the cylinder."
 diagram = { file = "diagrams/a-round.svg", alt = "To scale, a section across the bar in a bay, A up: the 1/4 in ball end mill on a pass over the cylinder." }
 milling_cuts = [{ name = "side a round", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 0.508, radial_woc_mm = 0.7, traverse_mm = [-87.0, 81.0] }]
@@ -474,7 +469,6 @@ drilling = "none"
 sizing = "other"
 fluid = "drill"
 settings = "jig-spot-gray-iron"
-rpm = 1600
 instruction = "Run sm-summing-lever-06-side-a-holes: `M6 T4`, the #2 centre drill; set 1600. Spot the 20 spring holes on the plate and the boss's hole."
 milling_cuts = [{ name = "spots", kind = "drill", phase = "rough", cutter_dia_mm = 2.5, flutes = 2, stations_mm = [0.0] }]
 
@@ -485,7 +479,6 @@ drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.spring_taps_dia_band_mm}}" }
 fluid = "drill"
 settings = "drill-35-gray-iron"
-rpm = 2750
 instruction = "Same file, `M6 T5`, the #35; set 2750. The 20 holes through the plate and on into side B's stock below it, pecked; their positions are the program's, in the same `G54` as the slots and end faces."
 diagram = { file = "diagrams/side-a-drill.svg", alt = "To scale across, a section through spring hole 1: the #35 at the bottom of its last peck, through the plate, its point in side B's stock." }
 hole_depth_mm = 14.0
@@ -499,7 +492,6 @@ drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.boss_tap_dia_band_mm}}" }
 fluid = "drill"
 settings = "drill-24-gray-iron"
-rpm = 2000
 diagram = { file = "diagrams/side-a-boss.svg", alt = "To scale across, a section through the boss: the #24 at the bottom of its last peck, through the boss, its point in side B's stock." }
 instruction = "Same file, `M6 T6`, the #24; set 2000. The boss's hole through the boss and on into side B's stock, pecked."
 hole_depth_mm = 22.0
@@ -513,7 +505,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-gray-iron"
-rpm = 2800
 instruction = "Run sm-summing-lever-07-side-a-slots: `M6 T7`, the 3/8 in end mill; set 2800. Each knife slot in two passes, out through its end face, floor {{process.slot_rough_floor_below_top_mm:in.3dot}} below Z0 (.010 high: Setup 10 makes each floor to its insert); each end face to the axis's plane; P full depth to Y {{cad.plate_edge_width_in:.2dot}}; E's block end full depth (side B's X reference)."
 diagram = { file = "diagrams/side-a-slots.svg", alt = "To scale: plan of E's end, the slit across the end face, the knife slot from it, the 3/8 in end mill at the slot's inner end on its first pass, the X reference face on the end block." }
 milling_cuts = [
@@ -604,7 +595,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-4140-ht"
-rpm = 2600
 instruction = "`G54` with the 3D probe: X0 on the jaws' left end, Y0 on the fixed jaw, Z0 on the vise bed beside the blanks. Mark one blank's end E, the other F. `M6 T2`, the 1/4 in end mill 1.75 out of its collet; set 2600. Run sm-summing-lever-33-shank-flat-1 on both; mark W on each flat 1 by E or F. Then blank E alone, flat 1 down, Z0 raised by wE − .4375: run sm-summing-lever-34-shank-flat-2; Z0 back, the same for blank F with wF."
 milling_cuts = [{ name = "flats", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
 
@@ -615,7 +605,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-4140-ht"
-rpm = 2600
 instruction = "Each blank alone, a quarter turn, gripped on flats 1 and 2, Z0 back on the vise bed: run sm-summing-lever-35-shank-flat-3; mark S on flat 3 by E or F (it seats on the slot's floor). Then flat 3 down, Z0 raised by its own slot's reading less .4375: run sm-summing-lever-36-shank-flat-4. On the sheet for each: sW across W and the face opposite, s across S and its top."
 diagram = { file = "diagrams/flat3.svg", alt = "To scale, end view: a blank a quarter turn on, gripped on flats 1 and 2 on the vise bed, the 1/4 in end mill on flat 3's first pass, the pass into the page." }
 inspection = "Across each pair of flats: its own slot's reading w (wE or wF) less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, corners left round, micrometers. Over: that blank, W (for sW) or S down, gripped on the other two flats, Z0 on the bed raised by `<2w − reading − .4390>`: -36 again. Under: scrap; the job stops for a new bar."
@@ -649,7 +638,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-4140-ht"
-rpm = 2600
 instruction = "Ops 210 and 220 run on one insert, then on the other. Run sm-summing-lever-37-stub-top: `M6 T2`, the 1/4 in end mill 1.75 out of its collet (the collet then stays over the jaws' top); set 2600. The stub's two sides, {{cad.knife_stubs_ridge_from_side_in:.3dot}} either side of the ridge and the ridge {{cad.knife_slots_ridge_from_wall_in:.3dot}} from W, down past the stub's bottom; each side stops at the shoulder, the cutter's R.125 left as the root (R{{cad.knife_stubs_root_r_max_in:.2dot}} max)."
 milling_cuts = [{ name = "stub sides", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 1.5, stations_mm = [0.0, 18.542] }]
 
@@ -660,7 +648,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "ball-endmill-carbide-2fl-1-4-4140-ht"
-rpm = 2600
 instruction = "Same file, `M6 T3`, the 1/4 in ball end mill 1.25 out of its collet (the collet then stays over the jaws' top); set 2600: the two upper flanks, from the ridge out."
 diagram = { file = "diagrams/stub-top.svg", alt = "To scale, the stub's end view as held for -37: the 1/4 in ball end mill 1.25 out of its collet on an upper flank, the collet over the jaws' top, the ridge .219 from W." }
 milling_cuts = [{ name = "stub flanks", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.0, radial_woc_mm = 0.25, stations_mm = [0.0, 18.542] }]
@@ -672,7 +659,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "ball-endmill-carbide-2fl-1-4-4140-ht"
-rpm = 2600
 instruction = "When both inserts have had Ops 210 and 220: each turned end for end as in Holding (S up, the shoulder past the jaws' right end), `G54` picked up again (Op 200): run sm-summing-lever-38-stub-bottom (T3, set 2600), the two lower flanks."
 diagram = { file = "diagrams/stub-bottom.svg", alt = "To scale: plan, the insert turned end for end, the stub past the jaws' right end, S up; the 1/4 in ball end mill on a lower flank." }
 milling_cuts = [{ name = "stub flanks b", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.0, radial_woc_mm = 0.25, stations_mm = [0.0, 18.542] }]
@@ -737,7 +723,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-gray-iron"
-rpm = 2800
 instruction = "The slot at E: probe C at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}, `G10 L20 P1 Z<hE − {{process.floor_set_mm:in.4dot}}>` (hE, Op 270; {{process.floor_set_mm:in.4dot}}: -39's floor {{process.slot_floor_below_top_mm:in.5dot}} under Z0 plus {{cad.knife_stubs_ridge_above_c_nominal_in:.4dot}}, the ridge over C). `M6 T7`; set 2800. Run sm-summing-lever-39-floor-e. Then probe the floor at X{{process.slot_e_middle_x_mm:in.4f}} Y0 and C again, the DRO's Z read at each."
 diagram = { file = "diagrams/floor.svg", alt = "To scale, a section across the end rib through the slot at E, A up: the floor left .010 high by -07 (dashed), the 3/8 in end mill on its pass at the floor made to the insert." }
 inspection = "C less the floor `<hE − {{cad.knife_stubs_ridge_above_c_max_in:.3dot}}>`–`<hE − {{cad.knife_stubs_ridge_above_c_min_in:.3dot}}>`. If under: Z lower by the shortfall, -39 again. If over: the lever is scrap."
@@ -751,7 +736,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-gray-iron"
-rpm = 2800
 instruction = "The far slot the same: C at X{{process.slot_f_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}, `G10 L20 P1 Z<hF − {{process.floor_set_mm:in.4dot}}>`; run sm-summing-lever-40-floor-f (T7, set 2800); the floor at X{{process.slot_f_middle_x_mm:in.4f}} Y0 and C read again."
 inspection = "C less the floor `<hF − {{cad.knife_stubs_ridge_above_c_max_in:.3dot}}>`–`<hF − {{cad.knife_stubs_ridge_above_c_min_in:.3dot}}>`. If under: Z lower by the shortfall, -40 again. If over: the lever is scrap."
 gauge_checks = "other"
@@ -798,7 +782,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
-rpm = 2800
 instruction = "Run sm-summing-lever-08-side-b-rough (T1, set 2800), as Setup 4's rough, mirrored."
 milling_cuts = [{ name = "side b rough", kind = "side", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 5.08, traverse_mm = [-87.0, 81.0] }]
 
@@ -809,7 +792,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
-rpm = 2800
 instruction = "Run sm-summing-lever-09-side-b-finish (T2, set 2800). Then, still clamped, the calipers across the plate at P, 1.00 in from each end rib, and across the web at its edge beside the boss. The boss, its tops cut .2372 over each face, comes out the plate + .4744 ({{cad.boss_height_max_in:.2dot}} max)."
 inspection = "Plate and web {{process.plate_min_mm:in.3dot}}–{{process.plate_max_mm:in.4dot}} at every reading. If over: touch B on E's end block, `G10 L20 P1 Z<largest reading − {{cad.plate_underside_thickness_nominal_in:.4dot}}>` ({{cad.plate_underside_thickness_nominal_in:.4dot}}, the plate's programmed thickness), -09 again, read again; touch there again, `G10 L20 P1 Z0`. If under: the lever is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.plate_min_mm}}", "{{process.plate_max_mm}}"] }]
@@ -823,7 +805,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "ball-endmill-carbide-2fl-1-4-gray-iron"
-rpm = 2800
 instruction = "Run sm-summing-lever-10-side-b-round (T3, set 2800)."
 diagram = { file = "diagrams/b-round.svg", alt = "To scale, a section across the bar in a bay, B up: the 1/4 in ball end mill on a pass over the cylinder." }
 milling_cuts = [{ name = "side b round", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 0.508, radial_woc_mm = 0.7, traverse_mm = [-87.0, 81.0] }]
@@ -845,7 +826,6 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-gray-iron"
-rpm = 2800
 instruction = "Run sm-summing-lever-32-side-b-ends (T7, set 2800): each end face's slit from B, stopping short of the slit side A cut in Op 140 by `<t − 1.170>` (t, Op 50: about .030), the skin that holds the body to its end block."
 diagram = { file = "diagrams/b-ends.svg", alt = "To scale, side view of E's end, B up: side A's slit below, the 3/8 in end mill at the bottom of the slit from B, the .030 skin left between them." }
 milling_cuts = [{ name = "end slits b", kind = "slot", phase = "rough", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 9.525, stations_mm = [-87.3125, 80.9625] }]
