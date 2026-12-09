@@ -273,6 +273,16 @@ offset_uncertainty_in = 0.0007
 # each side, to .0001 (the recipe recomputes both from the export).
 offset_accept_min_in = 0.2748
 offset_accept_max_in = 0.2764
+# Machine-capacity inputs (mm): vise bed, tool stacks and tallest accepted
+# wheel (T24, Op 10 arrival gate) in Setup 1.
+vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
+r8_collet_gauge_mm = 6.3         # Archive holders.r8-collets-lms-4860.gauge_len_mm.
+drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
+drill_13_32_oal_mm = 133.35      # ASME B94.11M jobber 13/32 in drill: 5-1/4 in OAL.
+endmill_out_min_mm = 19.05       # endmill_out_min_in (0.75 in) in mm.
+plate_gate_min_mm = 2.54         # plate_gate_min_in (0.100 in) in mm.
+plate_gate_max_mm = 2.9972       # plate_gate_max_in (0.118 in) in mm.
+t24_hub_height_max_mm = 13.589   # t24_hub_height_mm + hub_height_tol_in (0.020 in).
 
 [[tools]]
 id = "gap-pins"
@@ -333,7 +343,7 @@ machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. Against each jaw two risers side by side, 1/4 wide together, each {{process.parallel_stack_mm:in.3f}} tall: one of the 1-1/2 in parallels of the 6 in set, and the 4 in set's 9/16 in on its 15/16 in (one of each pair at each jaw). The wheel lies on them, hub up, a tooth gap facing each jaw; a gap pin stands on each jaw's pair in that gap, between the wheel and the jaw. Press the wheel down and close the vise on the two pins with a firm pull: the wheel turns until each pin sits in its gap. No parallel slides under a finger. The jaw tops stand {{process.pin_grip_mm:in.3dot}} over the parallels, the grip on each pin, and {{process.jaw_over_plate_mm:in.3dot}} over the plate; the pins stand {{process.gap_pin_over_plate_in:.2dot}} over it."
 datum = "`G54`. X0 Y0: first the hub's axis (Op 20, for the hub file), then the point midway between the two gap pins, the teeth's axis (Op 60, for the holes file). Z0: the plate's upper face, on a tooth (Op 30). +Y toward the fixed jaw: pin A at the moving jaw, pin B at the fixed jaw. A zero off or the wheel disturbed: seat it again. Hub still on: Ops 20 to 60 again. Hub already milled off: Op 60, then Op 30, then Op 50's Z shift again if it was made."
 diagram = { file = "diagrams/mill.svg", alt = "Op 40, to scale, the 24-tooth wheel drawn. From above: the wheel between the jaws, a gap pin in the tooth gap facing each jaw, the 1/4 in end mill on its first circle round the hub, .03 inside the pins, turning anticlockwise. Seen from +X, cut through the axis: the parallels, the pins standing on them, the plate, the hub cut down in levels to Z0." }
-envelope = "other"
+envelope = { x_span_mm = ["{{cad.envelope_x_mm}}", 6.35], y_span_mm = ["{{process.t24_over_pins_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.plate_gate_max_mm}}", "{{process.t24_hub_height_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.plate_gate_min_mm}}", "{{process.bore_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_13_32_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.endmill_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.t24_over_pins_mm}}", along_jaws_mm = "{{process.gap_pin_dia_mm}}", part_height_mm = 12.7, parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-77.3525, -77.3525], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
 beam = { axis = "y", hold = "between", extent_mm = [-26.0215, 26.0215], supports_mm = [-20.4961, 20.4961], section_mm = { x = 34.9, z = 2.8 } }
 

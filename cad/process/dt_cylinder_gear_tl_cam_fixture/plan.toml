@@ -166,6 +166,13 @@ drill_23_out_min_in = 1.35
 ream_3740_out_min_in = 1.3
 drill_53_out_min_in = 0.43
 ream_0615_out_min_in = 0.41
+# Machine-capacity inputs (mm): spindle nose to tip and body height band in Setup 4.
+drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
+# Shars 404-7303 / ASME B94.2 3/8 under chucking reamer: 7.00 in OAL.
+reamer_3740_oal_mm = 177.8
+spot_out_min_mm = 9.398          # spot_out_min_in (0.37 in) in mm.
+front_face_min_mm = 25.146       # Drawing front_face.station band [0.990, 1.010] in.
+front_face_max_mm = 25.654
 # Speeds and feeds: the shop settings (cad/process/shop/dt.toml, the
 # MHA-DT-12-TL-01 block, sourced there). cam.py refuses a feed that is not
 # its setting's.
@@ -346,7 +353,7 @@ machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat), a 1 in parallel along each jaw. The body back face down on both parallels, front face up, gripped across the register, centred along the jaws; tap it down onto both while closing the vise. The front face then stands {{process.front_over_jaws_mm:in.3dot}} above the jaw tops: the probe reaches the register all round."
 datum = "Program dt-cylinder-gear-tl-cam-fixture-01-holes; Op 200 only, dt-cylinder-gear-tl-cam-fixture-02-pin-deepen (`cam:dt_cylinder_gear_tl_cam_fixture`). `G54`: X0 Y0 the register's axis (3D probe, Ops 100–110), +Y toward the fixed jaw; Z0 the front face (Op 120). The stub hole at X0 Y{{cad.stub_hole_offset_mm:in.4dot}}, the clock-pin hole at X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}}. The body disturbed before the spots: seat it again, repeat Ops 100–120. Disturbed after: seat it, Ops 100–120, then turn it until the centre drill jogged over each hole and lowered centres in it; run the file again from its start."
 diagram = { file = "diagrams/mill.svg", alt = "To scale, a section through the register's axis and the stub hole: the body back face down on the parallels, gripped across the register, its front face {{process.front_over_jaws_mm:in.3dot}} above the jaw tops; the 23/64 drill through the stub hole at Y{{cad.stub_hole_offset_mm:in.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the back face. From above: both holes, X0 Y0 the register's axis." }
-envelope = "other"
+envelope = { x_span_mm = ["{{cad.register_dia_mm}}", 6.35], y_span_mm = ["{{cad.register_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.front_face_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.front_face_min_mm}}", "{{process.stub_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_3740_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spot_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.register_dia_mm}}", along_jaws_mm = "{{cad.register_dia_mm}}", part_height_mm = "{{cad.front_face_station_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-38.0619, -38.0619], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.register_dia_mm}}"], seat = "gripped across the register in the vise jaws, the back face on the parallels", seat_mm = [0, "{{cad.register_dia_mm}}"] }
 

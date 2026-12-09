@@ -220,6 +220,13 @@ tap_wrench_reach_max_mm = 211.074
 # setting's.
 spot_feed_per_min_mm = 71.12
 drill_feed_per_min_mm = 71.12
+# Machine-capacity inputs (mm): spindle nose to tip and Z0 heights in Setups 2-3.
+drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
+drill_1_16_oal_mm = 47.625       # ASME B94.11M jobber 1/16 in drill: 1-7/8 in OAL.
+spanner_tool_out_min_mm = 10.16  # spanner_tool_out_min_in (0.4 in) in mm.
+tap_tool_out_min_mm = 20.32      # tap_tool_out_min_in (0.8 in) in mm.
+slug_mm = 22.86                  # slug_in (0.9 in) in mm.
+outer_radius_mm = 5.715          # Half of nominal outer dia (matches cam.py tap_stack_max_mm).
 
 [[tools]]
 id = "ar"
@@ -431,7 +438,7 @@ machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a stack of the 3/4 in and the 9/16 in parallels, 1/8 thick ({{process.parallel_stack_mm:in.3f}} tall). The slug stands on its parted end on both stacks' tops, the front face up, the parting pip in the gap between them; gripped on its uncut Ø{{process.bar_dia_in:.3dot}} stub, centred along the jaws. Wipe the stub and the jaw faces dry. Tap the slug down onto both stacks while closing the vise, then close it with a full firm pull of the handle and check both stacks are pinned: neither slides under a finger. The jaw tops then stand {{process.front_over_jaws_mm:in.3dot}} below the front face, under the turned outside."
 datum = "Program pd-transgear-front-nut-01-spanner-holes (`cam:pd_transgear_front_nut`). `G54`: X0 Y0 the turned outside's axis (3D probe on the outside); Z0 the front face. The holes on the X axis at X ±{{cad.spanner_hole_1_x_mm:in.4dot}}. The slug disturbed before any cut: seat it again and repeat Ops 110–120; disturbed once a hole is spotted: scrapped, make another from Setup 1."
 diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the slug's axis: the slug on its parted end on the fixed jaw's stack of parallels, gripped on its stub, the jaw tops under the turned outside; the 1/16 drill in spanner hole 1 at X+.1400, its full diameter .09 below the front face. From above: the two holes on the X axis either side of the tapped hole." }
-envelope = "other"
+envelope = { x_span_mm = [12.7, 6.35], y_span_mm = [12.7, 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.slug_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.slug_mm}}", "{{process.spanner_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_1_16_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spanner_tool_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 12.7, along_jaws_mm = 12.7, part_height_mm = 22.86, parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-72.9869, -72.9869], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "solid", extent_mm = [0, 12.7], seat = "gripped across the slug's stub in the vise jaws, its parted end on the stacked parallels", seat_mm = [0, 12.7] }
 
@@ -479,7 +486,7 @@ machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 thick, against each jaw, their left ends flush with the jaws' left face. The slug lying along the jaws, its stub on the parallels' inner top edges, gripped across the stub; the stub's turned end on the jaws' left face, the nut out past it. An offcut of the same bar, about 1 in long, lying along the jaws the same way on the parallels' inner top edges at their right ends, so the moving jaw closes square. Wipe the stub, the offcut and the jaw faces dry before loading."
 datum = "Programs pd-transgear-front-nut-02-set-screw and pd-transgear-front-nut-03-set-screw-tap. `G54`: X0 the front face, +X along the slug toward the jaws; Y0 the turned outside's axis; Z0 its top line at the hole. The hole at X{{process.tap_x_mm:in.4dot}} Y0. The jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0; moves between cuts run above them."
 diagram = { file = "diagrams/cross.svg", alt = "pd-transgear-front-nut-02-set-screw T3, to scale: from the front with the moving jaw removed, the slug's stub on the parallels in the fixed jaw, the nut out past the jaws' left face, X0 its front face; the 3/64 down through the wall at X.1200, its full diameter at the thread's axis. Beside it, a section at the hole from the nut's front: the stub on the inner top edges of two 1 in parallels, the spanner holes level either side of the tapped hole." }
-envelope = "other"
+envelope = { x_span_mm = ["{{process.slug_mm}}", 6.35], y_span_mm = [12.7, 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_axis_height_mm}}", "{{process.outer_radius_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_axis_height_mm}}", "{{process.outer_radius_mm}}", "{{process.tap_drill_tip_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.tap_tool_out_min_mm}}"] }
 # The jaws bear flat on the stub's as-bought round (rule T22: no rod on a
 # round); the offcut at the jaws' right end balances the hold; Op 180 closes
 # the vise with a full pull once oriented, on faces wiped dry in Holding
