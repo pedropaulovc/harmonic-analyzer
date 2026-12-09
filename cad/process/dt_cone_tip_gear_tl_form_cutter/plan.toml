@@ -291,8 +291,8 @@ instruction = "`G54` X0 the tip end: 3D probe toward +X on the blank's axis."
 instruction_detailed = "Jog Z up until the ball clears the blank's top; X left until the ball is about .2 in left of the tip end; MDI `G0 Y.0000`; jog Z down to the blank's axis height; touch the tip end toward +X: `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`. Jog X left .2 in and Z up clear."
 
 [[setups.operations]]
-instruction = "`G54` Z0: the blank's top past the flat, the 3D probe over the axis; its setter reference, the probe still in (it comes out at the file's `M6 T1`)."
-instruction_detailed = "MDI `G0 X{{process.probe_x_mm:in.4dot}} Y.0000`: over the blank, past where the flat will end; ball over the blank's top: `G10 L20 P1 Z0`. Setter reference with current tool, the probe still in; it comes out at the file's `M6 T1`."
+instruction = "`G54` Z0: the blank's top past the flat, the 3D probe over the axis; the probe comes out at the file's `M6 T1`."
+instruction_detailed = "MDI `G0 X{{process.probe_x_mm:in.4dot}} Y.0000`: over the blank, past where the flat will end; ball over the blank's top: `G10 L20 P1 Z0`; the probe comes out at the file's `M6 T1`."
 
 [[setups.operations]]
 speed_kind = "spindle"
