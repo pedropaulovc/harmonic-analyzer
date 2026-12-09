@@ -979,7 +979,7 @@ def test_socket_note_two_is_flagged_from_the_rows_under_note_one() -> None:
 
 
 def test_front_seat_rows_name_their_mate_over_the_y_loc_band() -> None:
-    # #4225 owner default 2026-12-08, option (c): C1, C3 and C5, drilled in
+    # #4225 delegated ruling 2026-12-08, option (c): C1, C3 and C5, drilled in
     # clamping A, print .XXX in the native table and take the .XX row's ±.01
     # on Y LOC in their own NOTE cells (review of run 20261208T230245067Z:
     # not in a numbered note away from the cell), under the mate that holds

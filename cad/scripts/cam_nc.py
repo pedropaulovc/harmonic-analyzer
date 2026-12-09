@@ -415,17 +415,19 @@ def stage_machine(directory: Path) -> Path:
     return path
 
 
-def table_y_reach_mm() -> dict[str, float]:
+def table_y_reach_mm(travel_y: float | None = None) -> dict[str, float]:
     """Where the PM-30MV's spindle reaches over its table: ``front``, the
     spindle's place at the Y front limit back from the table's front edge
     (``cnc.toml`` cnc.pm-30mv table_y_front_mm), and ``back``, that plus the
     Y travel (``common.toml`` machines.pm-30mv travel_mm, the one travel
-    record); the ``margin`` a placement keeps inside each end; ``column``,
+    record, or ``travel_y`` when given); the ``margin`` a placement keeps inside each end; ``column``,
     how far behind the spindle the column's bellows bracket stands, and the
     ``floor`` anything on the table keeps short of it."""
     record = _shop_equipment.merge([_cam_programs.CNC_EQUIPMENT_PATH])["cnc"]["pm-30mv"]
     front = float(record["table_y_front_mm"])
-    back = front + float(_process_plans.load_shop()["machines"]["pm-30mv"]["travel_mm"]["y"])
+    if travel_y is None:
+        travel_y = float(_process_plans.load_shop()["machines"]["pm-30mv"]["travel_mm"]["y"])
+    back = front + travel_y
     return {"front": front, "back": back, "margin": float(record["table_y_reach_margin_mm"]),
             "column": float(record["column_reach_mm"]), "floor": float(record["column_floor_mm"])}
 
@@ -444,7 +446,7 @@ def travel_findings(directory: Path, clampings, travel: dict[str, float]) -> lis
     stands on the table (``rear_mm``, in its ``G54``) keeps that the floor
     short of the column's bracket at its front-most Y."""
     findings: list[_gcode.Finding] = []
-    reaches: dict[str, tuple[tuple[float, float], ...] | None] = {}
+    reaches: dict[str, tuple[tuple[float, float] | None, ...]] = {}
 
     def over(name: str, spans: dict[str, tuple[float, float]]) -> None:
         for axis, (lo, hi) in spans.items():
@@ -453,9 +455,8 @@ def travel_findings(directory: Path, clampings, travel: dict[str, float]) -> lis
 
     for nc in sorted(directory.glob("*.nc")):
         reaches[nc.stem] = _gcode.reach(_gcode.read_program(nc))
-        if (found := reaches[nc.stem]) is not None:
-            over(nc.name, dict(zip("XYZ", found)))
-    mill = table_y_reach_mm()
+        over(nc.name, {axis: span for axis, span in zip("XYZ", reaches[nc.stem]) if span is not None})
+    mill = table_y_reach_mm(float(travel["y"]))
     front, back, margin = mill["front"], mill["back"], mill["margin"]
     for clamping in clampings:
         name = f"clamping {clamping['name']}"
@@ -465,8 +466,8 @@ def travel_findings(directory: Path, clampings, travel: dict[str, float]) -> lis
                 findings.append(_gcode.Finding(name, "travel", f"names {program}, which is not posted"))
                 continue
             offset = clamping.get("offsets", {}).get(program, (0.0, 0.0, 0.0))
-            for i, span in enumerate(reaches[program] or ()):
-                points[i] += [value + offset[i] for value in span]
+            for i, span in enumerate(reaches[program]):
+                points[i] += [value + offset[i] for value in span or ()]
         for i, axis in enumerate("xyz"):
             points[i] += [float(v) for v in clamping.get("reach", {}).get(axis, ())]
         if not points[1]:

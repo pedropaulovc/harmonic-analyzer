@@ -1645,3 +1645,10 @@ def test_travel_holds_each_file_and_each_clamping_to_the_mill(tmp_path):
     (tmp_path / "c.nc").write_text("G0 X95 Y0 Z5\nG1 Z-1 F100\nG3 X95 Y0 I-95 J0\nG0 Z5\n", encoding="utf-8")
     (alone,) = cam_nc.travel_findings(tmp_path, [], travel)
     assert alone.program == "c.nc" and alone.detail.startswith("Y -95.000..95.000 spans 190.000")
+    # A hand-tap stop retracts in machine coordinates, then moves X and Y
+    # in part ones with Z unknown: those moves still count in its clamping.
+    (tmp_path / "c.nc").unlink()
+    (tmp_path / "tap.nc").write_text("G53 G0 Z0\nG0 X0 Y90\nM30\n", encoding="utf-8")
+    assert cam_nc.travel_findings(tmp_path, [], travel) == []
+    (tap,) = cam_nc.travel_findings(tmp_path, [{"name": "T", "programs": ["a", "tap"]}], travel)
+    assert "Y -100.000..90.000 spans 190.000" in tap.detail

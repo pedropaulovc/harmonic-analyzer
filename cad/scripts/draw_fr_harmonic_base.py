@@ -302,9 +302,9 @@ def socket_note(tags: list[str]) -> str:
 # them: A drills the seats in front of the middle (C1, C3, C5, with R1/R2), B
 # finishes the rear face their Y LOC runs from and re-picks A through R1/R2.
 # Probed and turned, those three Y LOC stack to 0.156-0.178 mm worst case,
-# past the .XXX row's ±.005. Owner default 2026-12-08 (owner question timed
-# out, default applied, owner may reverse; no precedent; owner review #2144),
-# option (c): their mates take the .XX row's ±.01 -- MHA-FR-05's Ø.313
+# past the .XXX row's ±.005. Delegated ruling, option (c) (owner question
+# timed out 2026-12-08; default applied; owner may reverse; no precedent;
+# #2144): their mates take the .XX row's ±.01 -- MHA-FR-05's Ø.313
 # drills still float its 1/4-20 hold-downs .011 past C3/C5's bands, and
 # MHA-DT-20's .31 notch keeps the lock stud .001 off its walls at the plate's
 # nominal pose (.006 at ±.005); test_fr_harmonic_base_drawing books both at
@@ -321,8 +321,10 @@ if FRONT_BAND_SEATS != (LOCK_KNOB_XZ, *(xz for xz in HOLE_XZ if xz[1] < 0.0)) or
 
 
 def front_band_row_note(mate: str) -> str:
-    """A front seat's NOTE cell: its mate over its Y LOC band."""
-    return f"{mate}\nY LOC <MOD-PM>.01"
+    """A front seat's NOTE cell: its mate over its Y LOC band, the title
+    block's FRONT_BAND_Y_PLACES row as printed (.01 for .XX)."""
+    band = f"{printed_band_mm(FRONT_BAND_Y_PLACES, unit=UNIT) / LENGTH_UNITS[UNIT]:.{FRONT_BAND_Y_PLACES}f}".removeprefix("0")
+    return f"{mate}\nY LOC <MOD-PM>{band}"
 
 
 # hb-render-6's sheet-2 notes at the default note height: 2.49 mm per

@@ -167,9 +167,36 @@ def _agree(plan: dict[str, Any], key: str, value: float) -> None:
         raise ValueError(f"process.{key} {stated:g}, the recipe computes {value:.4f}")
 
 
+def _ys(lines: list[str]) -> list[float]:
+    """Every Y the lines take the tool to in part coordinates: each move's
+    end and, for a ``G2``/``G3`` (I J from its start), the arc's lowest and
+    highest Y when it sweeps through them (a full circle, start = end,
+    through both). Machine moves (``G53``) and ``%`` lines are not."""
+    ys: list[float] = []
+    x = y = None
+    for line in lines:
+        if line.startswith(("G53", "%")):
+            continue
+        words = {k: float(v) for k, v in re.findall(r"\b([XYIJ])(-?[\d.]+)", line)}
+        nx, ny = words.get("X", x), words.get("Y", y)
+        if line.startswith(("G2 ", "G3 ")) and x is not None and y is not None and nx is not None and ny is not None:
+            cx, cy = x + words.get("I", 0.0), y + words.get("J", 0.0)
+            r = math.hypot(x - cx, y - cy)
+            a0, a1 = math.atan2(y - cy, x - cx), math.atan2(ny - cy, nx - cx)
+            sign = -1.0 if line.startswith("G2 ") else 1.0
+            sweep = (sign * (a1 - a0)) % math.tau or math.tau
+            for aim, value in ((math.pi / 2, cy + r), (-math.pi / 2, cy - r)):
+                if (sign * (aim - a0)) % math.tau <= sweep + 1e-9:
+                    ys.append(value)
+        if "Y" in words:
+            ys.append(words["Y"])
+        x, y = nx, ny
+    return ys
+
+
 def _y_extent(lines: list[str]) -> tuple[float, float]:
-    """The lowest and highest Y a job's lines move to."""
-    ys = [float(m) for line in lines for m in re.findall(r"\bY(-?[\d.]+)", line)]
+    """The lowest and highest Y a job's lines take the tool to (:func:`_ys`)."""
+    ys = _ys(lines)
     return min(ys), max(ys)
 
 
@@ -1186,7 +1213,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # Probe touches: the ball's centre at the face plus its radius
     # and the start's 2.54 clear.
     touch = p["probe_radius_mm"] + 2.54
-    ref_reach = [y - (f["ref_hole_r1"]["nominal_dia"] / 2 - p["probe_radius_mm"]) for _x, y in refs_b.values()]
+    # R1/R2's four touches (toward -Y and +Y among them) in clamping B; A,
+    # turned end for end, visits the same walls negated.
+    ref_wall = f["ref_hole_r1"]["nominal_dia"] / 2 - p["probe_radius_mm"]
+    ref_reach = [y + side * ref_wall for _x, y in refs_b.values() for side in (-1.0, 1.0)]
     socket_xy = {tag: (sockets[tag]["at"][0], -sockets[tag]["at"][2]) for tag in ("A2", "A4")}
     socket_xy |= {tag: (-sockets[tag]["at"][0], sockets[tag]["at"][2]) for tag in ("A1", "A3")}
 
@@ -1256,8 +1286,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             for sec in sections[program]:
                 for key in (sec,) if isinstance(sec, str) else sec:
                     lines = by_key[key]["lines"] if key in by_key else manual[key]["gcode"]
-                    ys += [float(y) + dy for line in lines if not line.startswith("G53")
-                           for y in re.findall(r"\bY(-?[\d.]+)", line)]
+                    ys += [y + dy for y in _ys(lines)]
         # Printed as sizes, the plan writing each sign.
         _agree(plan, f"{clamping['jog']}_jog_lo_mm", abs(min(ys)))
         _agree(plan, f"{clamping['jog']}_jog_hi_mm", abs(max(ys)))

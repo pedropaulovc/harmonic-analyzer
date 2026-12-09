@@ -44,7 +44,8 @@ table_y_reach_margin_mm = 3.0
 # "the column bellows lower bracket is just above the table height") stands
 # at the column cover's line, 7.50 behind the spindle (machines.toml
 # column_cover_behind_spindle_in) less the Y bellows fully compressed (.50;
-# fr_top_frame's default applied 2026-12-08, #2144): the table passes under
+# delegated ruling, as fr_top_frame's: owner question timed out 2026-12-08;
+# default applied; owner may reverse; no precedent; #2144): the table passes under
 # it; anything standing on the table (part, fixture, clamp) stays
 # column_floor_mm short of it at the front-most Y its clamping reaches
 # (cam_nc holds a clamping that names its rear-most solid).
