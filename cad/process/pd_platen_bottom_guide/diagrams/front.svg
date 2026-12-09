@@ -39,9 +39,6 @@
   <text class="label" x="440" y="255.85">against the fixed jaw, the cold-finished</text>
   <text class="label" x="440" y="271.85">faces horizontal. Four levels:</text>
   <text class="label" x="440" y="287.85">{{process.front_skim_mm:in.3dot}} off; it becomes F.</text>
-  <text class="label" x="440" y="440">the same parallels, one against each jaw</text>
-  <line class="leader" x1="438" y1="436" x2="293.65" y2="430"/>
-  <circle class="leader-dot" cx="293.65" cy="430" r="2"/>
   <!-- From the front, 1 px/mm: the vise (jaw and body schematic), the rail on its parallels, at the LEFT end the 3900-0070 machinist's jack (3/4 in body, schematic) on a 1-2-3 block lying flat (1 in high), at the right end the 3900-0266 jack screw (1/2 in body, schematic) on a 1-2-3 block on its 1 x 3 face (2 in high), .55 in (14 px) in. -->
   <rect class="fixture-table" x="440" y="638" width="315.59" height="8"/>
   <rect class="part-kept" x="460" y="511.94" width="275.59" height="14.66"/>
@@ -51,10 +48,5 @@
   <rect class="fixture-support" x="464.5" y="526.60" width="19" height="86.00"/>
   <rect class="fixture-support" x="708.89" y="587.2" width="25.4" height="50.8"/>
   <rect class="fixture-support" x="715.24" y="526.6" width="12.7" height="60.6"/>
-  <text class="title" x="20" y="515.94">From the front (1 px/mm): a jack</text>
-  <text class="label" x="20" y="531.94">on a 1-2-3 block under each end, .55 in</text>
-  <text class="label" x="20" y="547.94">in, run up finger-tight to the rail once</text>
-  <text class="label" x="20" y="563.94">the vise is closed</text>
-  <line class="leader" x1="300" y1="543.94" x2="467.65" y2="546.6"/>
-  <circle class="leader-dot" cx="467.65" cy="546.6" r="2"/>
+  <text class="title" x="20" y="515.94">From the front (1 px/mm): the end jacks as Setup 2</text>
 </svg>
