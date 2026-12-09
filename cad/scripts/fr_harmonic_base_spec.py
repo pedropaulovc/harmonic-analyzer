@@ -444,3 +444,5 @@ if any(
 # simplicity policy.
 GEOMETRIC_TOLERANCES_IN: dict[str, str] = {}
 GEOMETRIC_TOLERANCES_MM = {k: float(v) * MM_PER_IN for k, v in GEOMETRIC_TOLERANCES_IN.items()}
+
+# throwaway probe: a comment-only spec edit (re-runs every gate that reads it)
