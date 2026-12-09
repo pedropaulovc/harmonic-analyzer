@@ -532,7 +532,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face; X0 the pivot bore's axis, the pivot end's radius written on face B in Setup 3 right of the pivot end's apex: 3D probe."
-instruction_detailed = "3D probe: the fixed jaw's face beside the strap toward +Y, its ball below the jaw tops, `G10 L20 P1 Y-.0571`. The pivot end's apex toward +X, the ball centred on the end's half height and on the strap's thickness: `G10 L20 P1 X-<R + .0571>` (the apex −R, R the pivot end's radius written on face B, in inches; − probe radius .0571); at R{{cad.pivot_end_radius_in:.3dot}}, X{{process.pivot_apex_x_mm:in.4dot}}."
+instruction_detailed = "3D probe: the fixed jaw's face beside the strap toward +Y, its ball below the jaw tops, `G10 L20 P1 Y-.0571`. The pivot end's apex toward +X, the ball centred on the end's half height and on the strap's thickness: `G10 L20 P1 X-<R + .0571>` (the apex −R − probe radius .0571); R the pivot end's radius written on face B in Setup 3; at R{{cad.pivot_end_radius_in:.3dot}}, X{{process.pivot_apex_x_mm:in.4dot}}."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the seat flank, touched with the 3D probe on the flank clear of the seat."
