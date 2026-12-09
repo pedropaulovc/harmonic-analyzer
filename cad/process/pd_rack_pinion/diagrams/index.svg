@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
   <!-- Hand picture, schematic (no size on record for the plate): the BS-0's plate A with its 15-hole circle, the two sector arms taking in 5 holes (4 spaces), the index pin at the first arm's hole. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 3, Op 250: one index step is 4 hole spaces on the 15-hole circle (schematic)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 260: one index step is 4 hole spaces on the 15-hole circle (schematic)</text>
   <circle class="fixture-plate" cx="200" cy="200" r="150"/>
   <circle class="holes" cx="200" cy="80" r="5"/>
   <circle class="holes" cx="248.81" cy="90.37" r="5"/>
