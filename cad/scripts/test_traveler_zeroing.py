@@ -70,7 +70,7 @@ _THIN_EDGE = "the stop plate is .040 thick: the probe's 3 mm ball would reach th
 _LOW = "the end stop and fence stand only .074-.079 over the plate: the 3 mm ball cannot get below their tops without riding on the plate"
 # N, the foot's end, is .20 tall and .70 right of the strap, whose top
 # stands 2.23-2.28 above the seat before Setup 6 faces it. The probe's body
-# (Ø1.915, its face 2.00 above the ball's centre; owner 2026-12-01, #3906,
+# (Ø1.654, its face 1.358 above the ball's centre; the WP-500's nominal,
 # gauges.touch-probe-3d) would come down below the strap's top while
 # reaching .90 past N; the edge finder's slim shank does not.
 _DEEP = "on N, .20 tall and .70 from the strap, the probe's body would come down on the strap's top: the edge finder's slim shank reaches it"

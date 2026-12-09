@@ -797,7 +797,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If SEAT is torn: Reset; `G10 L20 P1 Z<the DRO Z + .0020>`; run the file again. Torn again: a sharp end mill in T1 (Z0 stands), Z0 .002 lower again, the file again. Still torn: scrap. If the height is over {{cad.top_face_height_max_in:.3dot}}: stop the file; repeat this setup's touch-offs, the Z one on SEAT as cut with the height just read as its reading; run the file again from its start. Under {{cad.top_face_height_min_in:.3dot}}: the block is scrap."
+instruction = "If SEAT is torn: Reset; `G10 L20 P1 Z<the DRO Z + .0020>`; run the file again. Torn again: a sharp end mill for T1 (console `M6 T1`, swap, Measure tool: Z0 carried to it), `G10 L20 P1 Z<the DRO Z + .0020>` again, the file again. Still torn: scrap. If the height is over {{cad.top_face_height_max_in:.3dot}}: stop the file; repeat this setup's touch-offs, the Z one on SEAT as cut with the height just read as its reading; run the file again from its start. Under {{cad.top_face_height_min_in:.3dot}}: the block is scrap."
 
 [[setups.operations]]
 fluid = "drill"

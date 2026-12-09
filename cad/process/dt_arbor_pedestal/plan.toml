@@ -68,9 +68,9 @@
 # Except Setup 6's X0, on N: the foot's end, .20 tall, .70 right of the
 # strap, whose top stands 2.23-2.28 above the seat until Setup 6 faces it
 # (the blanks' lengths less the seat skim). A ball on N has its centre under
-# .20 above the seat, so the probe's body (Ø1.915, its face 2.00 above the
-# ball's centre: owner 2026-12-01, #3906, gauges.touch-probe-3d) would stand
-# under 2.20, below the strap's top, while reaching .90 past N, .20 over the
+# .20 above the seat, so the probe's body (Ø1.654, its face 1.358 above the
+# ball's centre: the WP-500's nominal, gauges.touch-probe-3d) would stand
+# under 1.56, below the strap's top, while reaching .83 past N, .13 over the
 # strap. The .200 edge finder (900 rpm, its .100 radius) sets that X0.
 # Setup 6's Y0 and Z0 are probed, the jaws open, before the first part goes
 # in.

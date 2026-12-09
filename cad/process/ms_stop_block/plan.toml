@@ -688,7 +688,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Only if the leg read under: clamp it again as Holding says and repeat the 3D probe's X0 and Y0 (Z0 stands on the parallels). `G10 L20 P1 Z<the DRO Z + ({{cad.roof_chamfer_2_size_in:.3dot}} − the reading)>`. Run ms-stop-block-08-far-chamfer again and read the leg again as above."
+instruction = "Only if the leg read under: first, the file's last tool still in, `G10 L20 P1 Z<the DRO Z + ({{cad.roof_chamfer_2_size_in:.3dot}} − the reading)>`; then clamp it again as Holding says and repeat the 3D probe's X0 and Y0 (Z0 stands on the parallels). Run ms-stop-block-08-far-chamfer again and read the leg again as above."
 
 [[setups]]
 machine_kind = "other"

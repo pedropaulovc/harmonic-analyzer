@@ -754,7 +754,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Lever indicator on its base on the mill's head (the probe's body would meet the chuck this close to it); turn the head so no jaw stands at the top. Its stylus on the .375's operator side, about {{process.check_behind_in:.2dot}} behind F (between the jaws and the run-out), level with the axis by eye, preloaded; zero the dial. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G0 Y.1000`, `G90`: along the .375. Read the dial. Raise clear."
+instruction = "Lever indicator on its base on the mill's head (the probe's body would meet the chuck this close to it); turn the head so no jaw stands at the top. Its stylus on the .375's operator side, about {{process.check_behind_in:.2dot}} behind F (between the jaws and the run-out), level with the axis by eye, preloaded; zero the dial. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G1 Y.1000 F5.`, `G90`: along the .375. Read the dial. Raise clear."
 inspection = "The dial within {{process.axis_agree_in:.4dot}} of zero (25 divisions): the head's axis runs along X. If not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
@@ -1073,7 +1073,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Lever indicator on its base on the mill's head, as Setup 4; turn the head so no jaw stands at the top. Its stylus on the journal's operator side, about {{process.s9_check_behind_in:.2dot}} behind F (just clear of the jaws), level with the axis by eye, preloaded; zero the dial. `G91 G0 Y-.1000`, `G0 X{{process.s9_check_dx_in:.4dot}}`, `G0 Y.1000`, `G90`: along the journal. Read the dial. Raise clear."
+instruction = "Lever indicator on its base on the mill's head, as Setup 4; turn the head so no jaw stands at the top. Its stylus on the journal's operator side, about {{process.s9_check_behind_in:.2dot}} behind F (just clear of the jaws), level with the axis by eye, preloaded; zero the dial. `G91 G0 Y-.1000`, `G0 X{{process.s9_check_dx_in:.4dot}}`, `G1 Y.1000 F5.`, `G90`: along the journal. Read the dial. Raise clear."
 inspection = "The dial within {{process.axis_agree_in:.4dot}} of zero (25 divisions): the head's axis runs along X. If not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 

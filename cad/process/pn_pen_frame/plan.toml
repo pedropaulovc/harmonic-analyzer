@@ -382,7 +382,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.top_face_height_max_in:.3dot}}: reclamp as before and repeat the X and Y touch-offs only (keep `G54` Z: the parallels have not moved); `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}})>`; run pn-pen-frame-02-height again and measure again. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
+instruction = "Over {{cad.top_face_height_max_in:.3dot}}: first, the end mill still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}})>`; then reclamp as before and repeat the X and Y touch-offs only (`G54` Z stands: the parallels have not moved); run pn-pen-frame-02-height again and measure again. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -451,7 +451,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.right_face_width_max_in:.3dot}}: reclamp as before and repeat the X and Y touch-offs only (keep `G54` Z: the parallels have not moved); `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.right_face_width_mm:in.3dot}})>`; run pn-pen-frame-04-width again and measure again. Under {{cad.right_face_width_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
+instruction = "Over {{cad.right_face_width_max_in:.3dot}}: first, the end mill still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.right_face_width_mm:in.3dot}})>`; then reclamp as before and repeat the X and Y touch-offs only (`G54` Z stands: the parallels have not moved); run pn-pen-frame-04-width again and measure again. Under {{cad.right_face_width_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"

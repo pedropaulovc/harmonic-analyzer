@@ -226,8 +226,8 @@ cite = ["Delegated ruling 2026-12-06 (Main), Q75 option (a), auto-selected after
 # pedropaulovc/cncjs-whb04b6-el400-integration PR #38). Its effective tip,
 # 2.903 mm at F30 mm/min, is cnc.toml cnc.touch-probe (owner ruling
 # 2026-12-08; #4213 comment 7528271303; PR #40 Appendix B); its ball mic'd
-# .1184 (3.007 mm). Its body, reach and shank are not measured (#4213), and
-# nothing prints them.
+# .1184 (3.007 mm). Its body, reach and shank are not measured (#4213); the
+# standing page prints the vendor's nominal body and reach.
 # Listing figures, not measured here: the WP-500 manual (forum.linuxcnc.org
 # attachment wp-500instructionsENLGH.pdf) and the XUNKUANER Amazon listing
 # B0FWX6XD7Y (read 2026-12-07): a 10 mm clamping shank (one reseller lists
