@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Op 380, from the front, a section through the hub's axis, 200 px/in: the adjustable reamer (shop reamers-adjustable-lms-5948, set as it last reamed, its blades .3135 = 62.7 px across) gripped on its shank upright in the vertical V-groove of the bench vise's aluminium soft jaws (schematic: the reamer's length and shank and the jaws' size are not on record), blades up; the hub (spigot Ø.477 x .144, flange Ø.84 x .06, step Ø.54 x .15, bore .3135; the #0-80 tap through the step .135 from the flange's rear face) turned down over it by hand. Styles: prechips.palette. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Setup 5, Op 380: the hub turned down over the adjustable reamer held in the soft jaws (to scale, 200 px/in)</text>
+  <rect class="fixture-vise" x="183.75" y="322" width="40" height="90"/>
+  <rect class="fixture-vise" x="376.25" y="322" width="40" height="90"/>
+  <rect class="clamp" x="223.75" y="330" width="51.25" height="70"/>
+  <rect class="clamp" x="325" y="330" width="51.25" height="70"/>
+  <path class="cutter" d="M275 400L275 300L268.65 290L268.65 96L275 86L325 86L331.35 96L331.35 290L325 300L325 400Z"/>
+  <polygon class="part-kept" points="252.3,150 268.65,150 268.65,220.8 246,220.8 246,190.8 216,190.8 216,178.8 252.3,178.8"/>
+  <polygon class="part-kept" points="347.7,150 331.35,150 331.35,220.8 354,220.8 354,190.8 384,190.8 384,178.8 347.7,178.8"/>
+  <rect class="holes" x="246" y="201.1" width="22.65" height="9.4"/>
+  <line class="centre-line" x1="300" y1="60" x2="300" y2="420"/>
+  <line class="arrow" x1="350" y1="130" x2="250" y2="130"/>
+  <text class="label" x="420" y="100">turn the hub clockwise seen from above</text>
+  <text class="label" x="420" y="116">(the reamer's cutting direction), down over</text>
+  <text class="label" x="420" y="132">the blades through its full length; lift it off the same way</text>
+  <text class="label" x="420" y="210">#0-80 tap: its breakthrough burr inside the bore</text>
+  <line class="leader" x1="418" y1="206" x2="268.65" y2="206"/>
+  <circle class="leader-dot" cx="268.65" cy="206" r="2"/>
+  <text class="label" x="20" y="160">hub</text>
+  <line class="leader" x1="50" y1="164" x2="252" y2="165"/>
+  <circle class="leader-dot" cx="252" cy="165" r="2"/>
+  <text class="label" x="20" y="270">adjustable reamer, blades up,</text>
+  <text class="label" x="20" y="286">still set as it last reamed</text>
+  <line class="leader" x1="190" y1="274" x2="268.65" y2="274"/>
+  <circle class="leader-dot" cx="268.65" cy="274" r="2"/>
+  <text class="label" x="420" y="360">shank in the vertical V-groove of the bench</text>
+  <text class="label" x="420" y="376">vise's aluminium soft jaws (schematic)</text>
+  <line class="leader" x1="418" y1="364" x2="376.25" y2="364"/>
+  <circle class="leader-dot" cx="376.25" cy="364" r="2"/>
+</svg>
