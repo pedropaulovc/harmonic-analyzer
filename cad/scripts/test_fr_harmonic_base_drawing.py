@@ -978,6 +978,120 @@ def test_socket_note_two_is_flagged_from_the_rows_under_note_one() -> None:
     assert sheet.SOCKET_NOTE_XY[0] + width < 0.215
 
 
+def test_front_seat_rows_name_their_mate_over_the_y_loc_band() -> None:
+    # #4225 delegated ruling 2026-12-08, option (c): C1, C3 and C5, drilled in
+    # clamping A, print .XXX in the native table and take the .XX row's ±.01
+    # on Y LOC in their own NOTE cells (review of run 20261208T230245067Z:
+    # not in a numbered note away from the cell), under the mate that holds
+    # the .XXX X LOC (review of run 20261208T231132938Z: name the mate).
+    from _feature_requirements import requirements_for
+    from _printed_tolerance import printed_band_mm
+    import draw_fr_harmonic_base as sheet
+
+    assert printed_band_mm(sheet.FRONT_BAND_Y_PLACES, unit=sheet.UNIT) == pytest.approx(0.254)
+    notes = sheet.HOLE_TABLE_ROW_NOTES
+    assert notes[part.LOCK_KNOB_XZ] == "MHA-DT-20\nY LOC <MOD-PM>.01"
+    assert notes[part.HOLE_XZ[1]] == notes[part.HOLE_XZ[3]] == "MHA-FR-05\nY LOC <MOD-PM>.01"
+    assert notes[part.HOLE_XZ[0]] == notes[part.HOLE_XZ[2]] == "MHA-FR-05"
+    assert notes[part.STOP_SCREW_XZ] == "MHA-DT-20"
+    assert set(sheet.FRONT_BAND_SEATS) == {part.LOCK_KNOB_XZ, part.HOLE_XZ[1], part.HOLE_XZ[3]}
+    assert {station for station, text in notes.items() if "Y LOC" in text} == set(sheet.FRONT_BAND_SEATS)
+    # Each printed row is no wider than the column's SEE NOTE 1.
+    for text in notes.values():
+        for line in text.split("\n"):
+            assert len(line.replace("<MOD-PM>", "±")) <= len(sheet.PIVOT_SEAT_FLAG)
+    assert "NOTE 3" not in sheet.DRAWING_NOTES
+    rows = requirements_for(sheet)
+    xxx = printed_band_mm(3, unit=sheet.UNIT)
+    for tag in ("c1", "c2", "c3", "c4", "c5", "b1"):
+        row = rows[f"seat_{tag}"]
+        low, high = row.fields["lateral"][0]
+        band = 0.254 if tag in ("c1", "c3", "c5") else xxx
+        # About the .XXX value the cell prints, which is within .0005 of the model.
+        printed = round(row.fields["lateral_nominal"][0] / 25.4, 3) * 25.4
+        assert (low, high) == pytest.approx((printed - band, printed + band))
+        station_low, station_high = row.fields["station"][0]
+        assert station_high - station_low == pytest.approx(2.0 * xxx)
+        assert row.precision["lateral"] == row.precision["station"] == 3
+
+
+def _worst_offset_mm(limits: list[float], nominal: float) -> float:
+    return max(abs(limits[0] - nominal), abs(limits[1] - nominal))
+
+
+def test_mha_fr_05_hold_downs_float_through_its_clearances_at_the_printed_bands() -> None:
+    # #4225: C3 and C5 at Y LOC ±.01, C2 and C4 at ±.005, X LOC ±.005; the
+    # MHA-FR-05 foot's Ø.313 drills at its table's ±.005 both ways. With the
+    # support set at its nominal place, each screw still clears its drill.
+    from _feature_requirements import requirements_for
+    from _printed_tolerance import printed_band_mm
+    import draw_fr_harmonic_base as sheet
+    import draw_fr_rocker_arm_support as support_sheet
+    from fr_rocker_arm_support_section_spec import FOOT_THICKNESS
+    from fr_vn_lag_screw_spec import SHANK_DIA
+
+    base_rows = requirements_for(sheet)
+    support_rows = requirements_for(support_sheet)
+    support_holes = [support_rows[f"foot_hole_a{n}"] for n in range(1, 5)]
+    support_offset = max(
+        math.hypot(
+            _worst_offset_mm(row.fields["station"][0], row.fields["station_nominal"][0]),
+            _worst_offset_mm(row.fields["lateral"][0], row.fields["lateral_nominal"][0]),
+        )
+        for row in support_holes
+    )
+    drill_min = min(row.fields["dia"][0][0] for row in support_holes)
+    # The tapped hole's 0.3 degree drill run-off over the foot it reaches through.
+    run_off = math.tan(math.radians(part.REFERENCE_HOLE_RUN_OFF_DEG)) * (
+        FOOT_THICKNESS + printed_band_mm(2, unit=support_sheet.UNIT)
+    )
+    float_mm = (drill_min - SHANK_DIA) / 2.0
+    for tag in ("c2", "c3", "c4", "c5"):
+        row = base_rows[f"seat_{tag}"]
+        base_offset = math.hypot(
+            _worst_offset_mm(row.fields["station"][0], row.fields["station_nominal"][0]),
+            _worst_offset_mm(row.fields["lateral"][0], row.fields["lateral_nominal"][0]),
+        )
+        hold_down_margin = float_mm - (base_offset + support_offset + run_off)
+        assert hold_down_margin >= 0.0, (tag, hold_down_margin)
+
+
+def test_mha_dt_20_lock_stud_clears_its_notch_at_the_printed_bands() -> None:
+    # #4225: C1's Y LOC at ±.01 runs across MHA-DT-20's .31 lock notch, its
+    # X LOC (±.005) almost along it. With the plate at its nominal pose the
+    # stud clears both walls wherever along the notch it is clamped: C1's
+    # bands, the notch seat's .XX stations from the pivot bore, the arc the
+    # stud sweeps off the straight notch out to the mouth and the tapped
+    # hole's 0.3 degree run-off over the plate.
+    from _feature_requirements import requirements_for
+    from _printed_tolerance import printed_band_mm
+    import draw_dt_cone_swing_platform as platform_sheet
+    import draw_fr_harmonic_base as sheet
+    from dt_vn_cone_lock_knob_spec import STUD_DIA
+
+    c1 = requirements_for(sheet)["seat_c1"]
+    notch = requirements_for(platform_sheet)["lock_notch"]
+    # The notch's across direction, in the plate and on the base.
+    across_x, across_z = -platform.SLOT_TZ, platform.SLOT_TX
+    incline = math.radians(platform.INCLINE_DEG)
+    base_x = across_x * math.cos(incline) + across_z * math.sin(incline)
+    base_z = -across_x * math.sin(incline) + across_z * math.cos(incline)
+    assert abs(base_z) > 0.99  # C1's Y LOC runs across the notch
+    stud = abs(base_x) * _worst_offset_mm(
+        c1.fields["station"][0], c1.fields["station_nominal"][0]
+    ) + abs(base_z) * _worst_offset_mm(c1.fields["lateral"][0], c1.fields["lateral_nominal"][0])
+    seat = abs(across_x) * _worst_offset_mm(
+        notch.fields["seat_x"][0], notch.fields["seat_x_nominal"][0]
+    ) + abs(across_z) * _worst_offset_mm(notch.fields["seat_z"][0], notch.fields["seat_z_nominal"][0])
+    arc = platform.NOTCH_EXIT_TRAVEL**2 / (2.0 * platform.SLOT_R)
+    run_off = math.tan(math.radians(part.REFERENCE_HOLE_RUN_OFF_DEG)) * (
+        platform.PLATE_T + printed_band_mm(2, unit=platform_sheet.UNIT)
+    )
+    clearance = (notch.fields["width"][0][0] - STUD_DIA) / 2.0
+    lock_margin = clearance - (stud + seat + arc + run_off)
+    assert lock_margin >= 0.0, lock_margin
+
+
 # hb-render-5's sheet frame: the drawable region starts 12.7 mm in from the
 # sheet's left edge (the frame obstacle the callout check logs).
 SHEET_FRAME_INNER_X_M = 0.0127
@@ -1811,3 +1925,76 @@ def test_as_welded_dimensions_carry_the_band_and_the_pocket_depth_does_not() -> 
     assert min(part.CROSS_TAP_BACKING_MARGINS.values()) > 0.0
     assert spec.RIB_THICKNESS == pytest.approx(0.38 * 25.4)
     assert spec.POCKET_CORNER_FILLET_R == pytest.approx(0.26 * 25.4)
+
+
+def test_reference_holes_sit_near_the_middle_in_front_of_the_long_rib() -> None:
+    # Owner ruling 2026-12-08 (Pedro, via Main), #4225: two probe-able holes
+    # within 1 in of the middle for the second clamping's re-pick, X +/-6.00.
+    spec = fr_harmonic_base_spec
+    west, east = sorted(part.REFERENCE_HOLE_XZ)
+    assert west == pytest.approx((-152.4, -0.705 * 25.4))
+    assert east == pytest.approx((152.4, -0.705 * 25.4))
+    # The process side's window: 15 <= |Z| <= 22, in front of the long rib
+    # (the front band's finished deck).
+    assert 15.0 <= abs(part.REFERENCE_HOLE_Z) <= 22.0
+    assert part.REFERENCE_HOLE_Z < spec.LONG_RIB_CENTER_Z - spec.RIB_THICKNESS / 2.0
+    assert part.REFERENCE_HOLE_SPEC.kind == "drilled_number"
+    assert part.REFERENCE_HOLE_SPEC.size == "#7"
+    assert part.REFERENCE_HOLE_SPEC.end == "through_all"
+    assert part.REFERENCE_HOLE_DIA == pytest.approx(0.201 * 25.4)
+    # The #7 is the C1-C5 tap drill already in the setup.
+    assert part.REFERENCE_HOLE_DIA == pytest.approx(part.HOLD_DOWN_TAP_DRILL_DIA, abs=0.001)
+    # Their table stations print .XX, so each sits on the .01 grid.
+    for x, z in part.REFERENCE_HOLE_XZ:
+        for station in (x + spec.BOTTOM_LENGTH / 2.0, spec.BOTTOM_WIDTH / 2.0 - z):
+            assert station / 25.4 == pytest.approx(round(station / 25.4, 2), abs=1e-9)
+    assert ("ReferenceHoles", part.REFERENCE_HOLE_SPEC, part.REFERENCE_HOLE_XZ, (0.0, 0.0)) in (
+        part.DECK_THROUGH_HOLE_GROUPS
+    )
+
+
+def test_reference_holes_exit_into_air_clear_of_every_retained_and_welded_edge() -> None:
+    from fractions import Fraction
+
+    from fr_harmonic_base_notes import WELD_FILLET_SIZE, WELD_W1_GROOVE_DEPTH
+
+    spec = fr_harmonic_base_spec
+    for x, z in part.REFERENCE_HOLE_XZ:
+        assert fr_harmonic_base_fasteners.retained_material_segments_mm(x, z) == (
+            (0.0, spec.POCKET_SKIN),
+        )
+    for gaps in part.REFERENCE_HOLE_POCKET_CLEARANCES:
+        assert min(gaps.values()) >= part.LAND_FLOOR_MM
+    # W4: the long rib's 3/16 fillet weld under the deck plate, booked one
+    # sixteenth over its MIN size, still leaves the land floor to the hole.
+    leg_max = float(Fraction(WELD_FILLET_SIZE)) * 25.4 + 25.4 / 16.0
+    assert part.REFERENCE_HOLE_RIB_AIR - leg_max >= part.LAND_FLOOR_MM
+    # W1: a 45-degree 3/8 bevel on the deck plate's end opens 3/8 into the
+    # pocket ceiling; the hole stays out of the groove.
+    groove = float(Fraction(WELD_W1_GROOVE_DEPTH)) * 25.4
+    w1_land = part.REFERENCE_HOLE_DECK_END_LAND + spec.DECK_EDGE_BREAK - groove
+    assert w1_land >= part.LAND_FLOOR_MM
+    assert part.REFERENCE_HOLE_NEAREST_CAVITY_WALL >= WALL_TARGET_MM
+
+
+def test_reference_holes_take_their_own_r_table_and_export_rows() -> None:
+    from _feature_requirements import requirements_for
+    import draw_fr_harmonic_base as sheet
+
+    assert sheet.REFERENCE_TABLE_TAG == "R"
+    assert sheet.REFERENCE_TABLE_PRECISION == 2
+    # Outside the main table, so its A-D tags do not re-letter.
+    assert not {hole[:2] for hole in sheet.REFERENCE_TABLE_HOLES} & {
+        hole[:2] for hole in sheet.ALL_HOLES
+    }
+    assert sheet.HOLE_TOP_CENTER_MARKS == len(sheet.ALL_HOLES) + 2
+    assert len(sheet.REFERENCE_TABLE_NOTE.split()) <= 6
+    rows = requirements_for(sheet)
+    west, east = sorted(part.REFERENCE_HOLE_XZ)
+    for key, tag, (x, z) in (("ref_hole_r1", "R1", west), ("ref_hole_r2", "R2", east)):
+        row = rows[key]
+        assert row.fields["tag"][0] == tag
+        assert row.fields["at"][0] == [x, fr_harmonic_base_spec.STACK_HEIGHT, z]
+        assert row.fields["drill"][0] == "#7"
+        assert row.fields["dia"][0] == pytest.approx([0.201 * 25.4, 0.205 * 25.4])
+        assert row.precision["station"] == row.precision["lateral"] == 2

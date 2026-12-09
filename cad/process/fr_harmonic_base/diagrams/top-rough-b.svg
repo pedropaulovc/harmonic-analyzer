@@ -1,53 +1,73 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 wide (T-slots dashed), the frame, its middle -1.625 from the table's middle, its band for this run shaded; the step clamps' toes on the end bars -1.50 from the frame's middle; clamping B: the blocks and clamps mirrored, the clamps from the front T-slot; the probe re-picks the two marks. Section at an end bar, 18 px/in. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: as clamping A, the frame turned end for end about the vertical (R at the back, W on the right), its middle again .67 behind the table's front edge; the band roughed in A (light fill, kept after this setup) now in front over the table's front edge; the two marks now .50 behind the middle, 4.00 each side, the 3D probe's ball in each; the clamps from the front T-slot, toes .96 behind the middle (dashed: the middle T-slot after the stop); heavy outline (cut here), the new far band file 08 cuts. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
-  <text class="title" x="16" y="18">Setup 10, file 08: clamping B, slid 3.20 toward you (to scale)</text>
-  <rect class="fixture-table" x="10.0" y="207.5" width="580.0" height="165.0"/>
-  <line class="centre-line" x1="10.0" y1="340.0" x2="590.0" y2="340.0"/>
-  <line class="centre-line" x1="10.0" y1="290.0" x2="590.0" y2="290.0"/>
-  <line class="centre-line" x1="10.0" y1="240.0" x2="590.0" y2="240.0"/>
-  <rect class="part-rest" x="118.8" y="208.5" width="362.4" height="228.0"/>
-  <rect class="hidden" x="134.4" y="223.8" width="331.2" height="197.4" fill="none"/>
-  <line class="hidden" x1="168.4" y1="431.2" x2="168.4" y2="213.8"/>
-  <line class="hidden" x1="431.6" y1="431.2" x2="431.6" y2="213.8"/>
-  <rect class="active-face" x="116.0" y="202.5" width="368.0" height="128.0"/>
-  <rect class="fixture-support" x="125.0" y="322.5" width="40.0" height="60.0"/>
-  <rect class="fixture-support" x="435.0" y="322.5" width="40.0" height="60.0"/>
-  <rect class="fixture-support" x="132.0" y="214.5" width="60.0" height="40.0"/>
-  <rect class="fixture-support" x="408.0" y="214.5" width="60.0" height="40.0"/>
-  <rect class="clamp" x="57.0" y="344.5" width="70.0" height="16.0"/>
-  <circle class="holes" cx="89.0" cy="352.5" r="3.8"/>
-  <rect class="clamp" x="473.0" y="344.5" width="70.0" height="16.0"/>
-  <circle class="holes" cx="511.0" cy="352.5" r="3.8"/>
-  <rect class="fixture-support" x="270.0" y="210.8" width="60.0" height="40.0"/>
-  <rect class="fixture-support" x="229.8" y="210.8" width="2.5" height="80.0"/>
-  <rect class="fixture-support" x="367.8" y="210.8" width="2.5" height="80.0"/>
-  <circle class="fixture-support" cx="308.6" cy="322.5" r="9.0"/>
-  <text class="label" x="326.0" y="311.5">jack</text>
-  <circle class="cutter" cx="220.0" cy="272.5" r="3.8"/>
-  <line class="arrow" x1="225.8" y1="272.5" x2="255.8" y2="272.5"/>
-  <polygon class="arrow" points="255.8,268.5 261.8,272.5 255.8,276.5"/>
-  <text class="label" x="217.0" y="470.5">3/8 end mill, feeding along X</text>
-  <line class="leader" x1="214.0" y1="466.5" x2="220.0" y2="276.2"/>
-  <circle class="leader-dot" cx="220.0" cy="276.2" r="2"/>
-  <text class="label" x="488.0" y="326.5">W end</text>
-  <text class="label" x="68.0" y="326.5">E end</text>
-  <line class="datum" x1="280.0" y1="322.5" x2="320.0" y2="322.5"/>
-  <line class="datum" x1="300.0" y1="342.5" x2="300.0" y2="302.5"/>
-  <text class="datum-label" x="306.0" y="351.0">X0 Y0</text>
-  <circle class="holes" cx="220.0" cy="302.5" r="2.4"/>
-  <text class="label" x="226.0" y="304.5">mark</text>
-  <circle class="holes" cx="380.0" cy="302.5" r="2.4"/>
-  <text class="label" x="386.0" y="304.5">mark</text>
-  <text class="label" x="12.0" y="424.0">toward you</text>
-  <text class="label" x="12.0" y="158.0">back of the table</text>
-  <rect class="fixture-table" x="573.0" y="470.0" width="234.0" height="7.2"/>
-  <rect class="fixture-support" x="636.0" y="452.0" width="54.0" height="18.0"/>
-  <rect class="fixture-support" x="751.2" y="452.0" width="36.0" height="18.0"/>
-  <polygon class="part-kept" points="587.4,452.0 587.4,416.0 792.6,416.0 792.6,452.0"/>
-  <polygon class="paper" points="601.2,452.0 601.2,424.1 778.8,424.1 778.8,452.0"/>
-  <rect class="clamp" x="654.0" y="408.8" width="18.0" height="7.2"/>
-  <text class="label" x="573.0" y="387.2">deck up on 1 in blocks</text>
-  <text class="label" x="573.0" y="493.4">section at an end bar</text>
-  <text class="label" x="16" y="530">Shaded: the far band file 08 roughs, in the frame the marks give back.</text>
+  <text class="title" x="16" y="18">Setup 10, file 08 again: clamping B, the frame turned end for end (plan, to scale, 20 px/in)</text>
+  <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
+  <line class="centre-line" x1="10.0" y1="327.5" x2="590.0" y2="327.5"/>
+  <text class="label" x="14.0" y="322.5">front</text>
+  <line class="centre-line" x1="10.0" y1="277.5" x2="590.0" y2="277.5"/>
+  <text class="label" x="14.0" y="272.5">middle</text>
+  <line class="centre-line" x1="10.0" y1="227.5" x2="590.0" y2="227.5"/>
+  <text class="label" x="14.0" y="222.5">back</text>
+  <polygon class="part-rest" points="431.6,344.1 481.2,344.1 481.2,232.6 431.6,232.6"/>
+  <polygon class="part-rest" points="168.4,344.1 118.8,344.1 118.8,232.6 168.4,232.6"/>
+  <polygon class="part-rest" points="168.4,344.1 431.6,344.1 431.6,232.9 168.4,232.9"/>
+  <polygon class="part-rest" points="168.4,344.1 431.6,344.1 431.6,237.9 168.4,237.9"/>
+  <polygon class="part-kept" points="480.0,344.1 120.0,344.1 120.0,442.1 120.3,445.5 121.3,448.8 123.0,451.9 125.2,454.6 127.8,456.7 130.9,458.4 134.2,459.4 137.6,459.7 462.4,459.7 465.8,459.4 469.1,458.4 472.2,456.7 474.8,454.6 477.0,451.9 478.7,448.8 479.7,445.5 480.0,442.1"/>
+  <polygon class="part-kept" points="475.0,344.1 125.0,344.1 125.0,442.1 125.2,444.6 126.0,446.9 127.1,449.1 128.7,451.0 130.6,452.6 132.8,453.8 135.1,454.5 137.6,454.7 462.4,454.7 464.9,454.5 467.2,453.8 469.4,452.6 471.3,451.0 472.9,449.1 474.0,446.9 474.8,444.6 475.0,442.1"/>
+  <polygon class="part-kept" points="431.6,344.1 168.4,344.1 168.4,444.1 168.5,445.1 168.8,446.0 169.2,446.9 169.9,447.6 170.6,448.3 171.5,448.7 172.4,449.0 173.4,449.1 426.6,449.1 427.6,449.0 428.5,448.7 429.4,448.3 430.1,447.6 430.8,446.9 431.2,446.0 431.5,445.1 431.6,444.1"/>
+  <rect class="hidden" x="134.4" y="247.9" width="331.2" height="197.4" fill="none"/>
+  <rect class="fixture-support" x="435.0" y="298.6" width="40.0" height="60.0"/>
+  <rect class="fixture-support" x="435.0" y="238.6" width="40.0" height="60.0"/>
+  <rect class="fixture-support" x="367.8" y="234.9" width="2.5" height="80.0"/>
+  <rect class="fixture-support" x="125.0" y="298.6" width="40.0" height="60.0"/>
+  <rect class="fixture-support" x="125.0" y="238.6" width="40.0" height="60.0"/>
+  <rect class="fixture-support" x="229.8" y="234.9" width="2.5" height="80.0"/>
+  <rect class="fixture-support" x="270.0" y="234.9" width="60.0" height="40.0"/>
+  <circle class="fixture-support" cx="291.4" cy="346.6" r="9.0"/>
+  <rect class="clamp" x="468.0" y="319.5" width="70.0" height="16.0"/>
+  <circle class="holes" cx="506.0" cy="327.5" r="3.8"/>
+  <rect class="hidden" x="468.0" y="269.5" width="70.0" height="16.0" fill="none"/>
+  <circle class="hidden" cx="506.0" cy="277.5" r="3.8" fill="none"/>
+  <rect class="clamp" x="62.0" y="319.5" width="70.0" height="16.0"/>
+  <circle class="holes" cx="94.0" cy="327.5" r="3.8"/>
+  <rect class="hidden" x="62.0" y="269.5" width="70.0" height="16.0" fill="none"/>
+  <circle class="hidden" cx="94.0" cy="277.5" r="3.8" fill="none"/>
+  <rect class="active-face" x="115.8" y="229.9" width="368.4" height="119.2"/>
+  <circle class="holes" cx="220.0" cy="336.6" r="1.8"/>
+  <circle class="cutter" cx="220.0" cy="336.6" r="1.1"/>
+  <circle class="holes" cx="380.0" cy="336.6" r="1.8"/>
+  <circle class="cutter" cx="380.0" cy="336.6" r="1.1"/>
+  <line class="datum" x1="280.0" y1="346.6" x2="320.0" y2="346.6"/>
+  <line class="datum" x1="300.0" y1="366.6" x2="300.0" y2="326.6"/>
+  <text class="datum-label" x="240.0" y="376.6">X0 Y0</text>
+  <text class="label" x="14.0" y="160.0">toward the column</text>
+  <text class="label" x="14.0" y="460.0">toward you</text>
+  <line class="dims" x1="26.0" y1="360.0" x2="26.0" y2="346.6"/>
+  <line class="dims" x1="22.0" y1="360.0" x2="30.0" y2="360.0"/>
+  <line class="dims" x1="22.0" y1="346.6" x2="30.0" y2="346.6"/>
+  <text class="label" x="14.0" y="376.0">0.67</text>
+  <text class="label" x="112.8" y="446.6" text-anchor="end">E end</text>
+  <text class="label" x="487.2" y="446.6">W end</text>
+  <text class="label" x="604.0" y="290.0">step clamps from the front T-slot,</text>
+  <line class="leader" x1="601.0" y1="286.0" x2="506.0" y2="335.5"/>
+  <circle class="leader-dot" cx="506.0" cy="335.5" r="2.0"/>
+  <text class="label" x="604.0" y="306.0">toes .96 behind the middle</text>
+  <text class="label" x="604.0" y="328.0">dashed: after the stop, the middle T-slot</text>
+  <line class="leader" x1="601.0" y1="324.0" x2="520.0" y2="285.5"/>
+  <circle class="leader-dot" cx="520.0" cy="285.5" r="2.0"/>
+  <text class="label" x="604.0" y="350.0">cut here (heavy outline): the new far band</text>
+  <line class="leader" x1="601.0" y1="346.0" x2="484.2" y2="286.6"/>
+  <circle class="leader-dot" cx="484.2" cy="286.6" r="2.0"/>
+  <text class="label" x="604.0" y="366.0">file 08 cuts</text>
+  <text class="label" x="604.0" y="388.0">the marks, now .50 behind the middle,</text>
+  <line class="leader" x1="601.0" y1="384.0" x2="383.0" y2="334.6"/>
+  <circle class="leader-dot" cx="383.0" cy="334.6" r="2.0"/>
+  <text class="label" x="604.0" y="404.0">the 3D probe's ball in each</text>
+  <text class="label" x="604.0" y="426.0">kept after this setup (light fill): roughed</text>
+  <line class="leader" x1="601.0" y1="422.0" x2="481.2" y2="406.6"/>
+  <circle class="leader-dot" cx="481.2" cy="406.6" r="2.0"/>
+  <text class="label" x="604.0" y="442.0">in clamping A, now in front over the</text>
+  <text class="label" x="604.0" y="458.0">table's front edge</text>
+  <text class="label" x="14.0" y="554.0">0.67: the frame's middle (X0 Y0) behind the table's front edge, as in clamping A.</text>
 </svg>

@@ -121,6 +121,21 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
 
 
+def test_every_clamping_stays_inside_the_mills_reach(ctx, tmp_path) -> None:
+    """#4225: each placement's files and touches inside the spindle's Y
+    reach on the table, and every file run in exactly one placement."""
+    _post(ctx, tmp_path)
+    travel = SHOP["machines"]["pm-30mv"]["travel_mm"]
+    assert cam_nc.travel_findings(tmp_path, ctx["clampings"], travel) == []
+    # The turned clampings stand the slab's far face 13.1 short of the
+    # column's bracket: anything standing 4 mm farther back is refused.
+    deeper = [{**c, "rear_mm": c["rear_mm"] + 4.0} for c in ctx["clampings"]]
+    flagged = {f.program for f in cam_nc.travel_findings(tmp_path, deeper, travel) if f.check == "column"}
+    assert flagged == {f"clamping {c['name']}" for c in ctx["clampings"] if "turned" in c["name"]}
+    run = sorted(program for clamping in ctx["clampings"] for program in clamping["programs"])
+    assert run == sorted(name for name, _ops in RECIPE.PROGRAMS)
+
+
 @pytest.mark.parametrize(
     ("key", "value"),
     [
@@ -134,6 +149,12 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("chamfer_foot_wall_mm", 1.5),
         ("chamfer_top_wall_mm", 1.5),
         ("stud_tip_mm", -40.0),
+        ("stud_y_mm", 30.0),
+        ("slab_y0_mm", 70.0),
+        ("wall_probe_y_mm", 50.0),
+        ("top_half_y_min_mm", -40.0),
+        ("foot_half_y_span_mm", 160.0),
+        ("foot_half_column_gap_mm", 20.0),
         ("cavity_depth_mm", 13.0),
         ("foot_tip_mm", -9.0),
         ("tab_ligament_mm", 0.254),
@@ -154,8 +175,13 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value) -> None:
             {"tab_thickness_mm": 1.0, "tab_ligament_mm": -0.27},
             "cuts through the cavity tabs",
         ),
-        # Setup 4's jacks moved in under the web (inside the pocket square).
+        # Setups 5 and 6's jacks moved in under the web (inside the pocket square).
         ({"rim_jack_x_mm": 69.85, "rim_jack_y_mm": 63.5}, "not on the rim"),
+        # The front jacks drawn back toward the middle: file 15's slot runs
+        # past the rigidity screen in front of them.
+        ({"front_jack_y_mm": 12.7}, "in front of its front supports"),
+        # Side B's boss blocks widened over the stud holes.
+        ({"boss_block_x_mm": 28.0}, "meets a block"),
         # Jacks on the rim but drawn in toward the pocket: the slab's corners overhang them.
         ({"rim_jack_x_mm": 83.0, "rim_jack_y_mm": 83.0}, "past its corner jacks"),
         # The chamfer mill so far out of the collet that under 2.5 diameters stay in it.
@@ -187,8 +213,8 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         # A corner arc of the pocket wall loop turned the wrong way (G2): the
         # cutter swings round through the wall.
         (
-            "fr-rocker-arm-support-04-a-walls",
-            "a_walls",
+            "fr-rocker-arm-support-04-a-top-walls",
+            "a1_walls",
             lambda line: line.startswith("G3 "),
             lambda line: "G2" + line[2:],
             "outline",
@@ -232,7 +258,7 @@ def test_the_pocket_walls_cut_conventional_are_caught(ctx, tmp_path) -> None:
     outline check judges every pass point by the spindle's turn."""
     seeded = copy.deepcopy(ctx)
     lines = next(
-        op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == "a_walls"
+        op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == "a1_walls"
     )
 
     def mirror(line: str) -> str:
@@ -244,7 +270,7 @@ def test_the_pocket_walls_cut_conventional_are_caught(ctx, tmp_path) -> None:
 
     lines[:] = [mirror(line) for line in lines]
     _post(seeded, tmp_path)
-    found = _findings(seeded, tmp_path, "fr-rocker-arm-support-04-a-walls")
+    found = _findings(seeded, tmp_path, "fr-rocker-arm-support-04-a-top-walls")
     assert any(f.check == "cut" and "declared climb" in f.detail for f in found), found
 
 

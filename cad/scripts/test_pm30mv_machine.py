@@ -9,19 +9,24 @@ import json
 import _cam_programs
 import _process_plans
 import _shop_equipment
+import cam_nc
 
 _FCM = json.loads(_cam_programs.MACHINE_PATH.read_text(encoding="utf-8"))
 _CONTROLLER = _shop_equipment.merge([_cam_programs.CNC_EQUIPMENT_PATH])["cnc"]["pm-30mv-controller"]
+_TRAVEL = _process_plans.load_shop()["machines"]["pm-30mv"]["travel_mm"]
 
 
-def test_axes_are_the_controllers_travel_and_rates():
-    # Every axis homes toward + to machine 0 and travels to minus its travel.
-    axes = _FCM["machine"]["axes"]
+def test_axes_are_the_controllers_travel_and_rates(tmp_path):
+    # The machine FreeCAD posts through homes every axis toward + to machine
+    # 0 and travels to minus the shop's travel record.
+    staged = json.loads(cam_nc.stage_machine(tmp_path).read_text(encoding="utf-8"))
+    axes = staged["machine"]["axes"]
     assert sorted(axes) == ["X", "Y", "Z"]
     for name, axis in axes.items():
         key = name.lower()
-        assert axis["limits"] == {"min": -_CONTROLLER["max_travel_mm"][key], "max": 0.0}, name
+        assert axis["limits"] == {"min": -_TRAVEL[key], "max": 0.0}, name
         assert axis["max_velocity"] == _CONTROLLER["max_rate_mm_per_min"][key], name
+    assert {k: v for k, v in staged.items() if k != "machine"} == {k: v for k, v in _FCM.items() if k != "machine"}
 
 
 def test_spindle_range_is_the_mills():

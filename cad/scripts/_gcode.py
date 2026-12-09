@@ -187,6 +187,10 @@ class Program:
     # Every line holding a length or feed word (an axis of any move, probe or
     # G10 setting, an arc's centre, a feed): the units read it.
     length_lines: tuple[int, ...] = ()
+    # Every part-coordinate target in file order, as (line, (X, Y, Z)), an
+    # axis None while unknown there (after a machine move): a hand-tap stop
+    # retracts in machine coordinates, then moves X and Y in part ones.
+    visits: tuple[tuple[int, tuple[float | None, float | None, float | None]], ...] = ()
 
     @property
     def name(self) -> str:
@@ -230,6 +234,7 @@ class Program:
                 index,
                 tuple(u for u in self.units if first <= u[0] < last),
                 tuple(n for n in self.length_lines if first <= n < last),
+                tuple(v for v in self.visits if first <= v[0] < last),
             ))
         return sections
 
@@ -269,6 +274,7 @@ def read_program(path: Path) -> Program:
     probes: list[Probe] = []
     units: list[tuple[int, int]] = []
     length_lines: list[int] = []
+    visits: list[tuple[int, tuple[float | None, float | None, float | None]]] = []
     scale = 1.0
     previous = ""
     # The M6 whose section has not moved (or fed) yet: what follows it.
@@ -378,6 +384,8 @@ def read_program(path: Path) -> Program:
         if incremental:
             raise ValueError(f"{Path(path).name}:{number}: incremental (G91) part move is not supported: {raw.strip()}")
         target = [axes.get(axis, position[i]) for i, axis in enumerate("XYZ")]
+        if motion is not None:
+            visits.append((number, tuple(target)))  # type: ignore[arg-type]
         if None not in target and motion is not None:
             # From an unknown start (program start, after a home) the path is
             # unknown but the endpoint is not: record it as a zero-length move
@@ -403,7 +411,7 @@ def read_program(path: Path) -> Program:
         for stop in stops
     ]
     return Program(Path(path), tuple(moves), tuple(stops), tuple(spindle), tuple(machine_moves), tuple(probes),
-                   units=tuple(units), length_lines=tuple(length_lines))
+                   units=tuple(units), length_lines=tuple(length_lines), visits=tuple(visits))
 
 
 def _in_mm(words: list[tuple[str, float]], scale: float) -> list[tuple[str, float]]:
@@ -1149,6 +1157,20 @@ def check_column(program: Program, solids: list[dict], reach: float, floor: floa
         return []
     return [Finding(program.name, "column", f"at Y{front:.3f} {name} (back to Y{rear:.3f}) reaches within {gap:.3f} of the column "
                     f"({reach:.3f} behind the spindle), under {floor:.3f}")]
+
+
+def reach(program: Program) -> tuple[tuple[float, float] | None, ...]:
+    """The lowest and highest X, Y and Z the program takes the tool to in
+    part coordinates (every move's ends, the in-plane extremes of its arcs
+    and every axis a move names while another is unknown, as a hand-tap
+    stop's X and Y after its machine-coordinate retract); ``None`` for an
+    axis the program never moves there."""
+    points = [p for m in program.moves for p in (m.start, *m.extremes())] + [t for _line, t in program.visits]
+    spans: list[tuple[float, float] | None] = []
+    for i in range(3):
+        values = [p[i] for p in points if p[i] is not None]
+        spans.append((min(values), max(values)) if values else None)
+    return tuple(spans)
 
 
 def check_no_return(program: Program, axis: str, span: float) -> list[Finding]:

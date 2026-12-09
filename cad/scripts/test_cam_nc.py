@@ -1607,3 +1607,48 @@ def test_a_bundle_not_built_from_this_checkout_exits_2_before_freecad(tmp_path, 
         path.write_text("previous success", encoding="utf-8")
     assert cam_nc.main([stem, "--out", str(tmp_path)]) == 2
     assert not any(path.exists() for path in previous)
+
+
+def test_travel_holds_each_file_and_each_clamping_to_the_mill(tmp_path):
+    """Each file alone fits the 180 Y travel; the two run in one placement
+    (or one with the probe touches its plan prints) do not, unless the second
+    is posted in a work offset that brings it back; a placement printed too
+    near the table's front edge leaves the span the spindle reaches."""
+    travel = {"x": 531.0, "y": 180.0, "z": 356.0}
+    (tmp_path / "a.nc").write_text("G0 X0 Y-100 Z5\nG1 Z-1 F100\nG1 Y-10\nG0 Z5\n", encoding="utf-8")
+    (tmp_path / "b.nc").write_text("G0 X0 Y0 Z5\nG1 Z-1 F100\nG1 Y85\nG0 Z5\n", encoding="utf-8")
+    assert cam_nc.travel_findings(tmp_path, [], travel) == []
+    both = cam_nc.travel_findings(tmp_path, [{"name": "A", "programs": ["a", "b"]}], travel)
+    assert [(f.program, f.check) for f in both] == [("clamping A", "travel")]
+    assert "Y -100.000..85.000 spans 185.000" in both[0].detail
+    touch = cam_nc.travel_findings(tmp_path, [{"name": "A", "programs": ["a"], "reach": {"y": [85.0]}}], travel)
+    assert [f.program for f in touch] == ["clamping A"]
+    offset = {"name": "A", "programs": ["a", "b"], "offsets": {"b": (0.0, -50.0, 0.0)}}
+    assert cam_nc.travel_findings(tmp_path, [offset], travel) == []
+    mill = cam_nc.table_y_reach_mm()
+    front, back, margin = mill["front"], mill["back"], mill["margin"]
+    placed = {"name": "A", "programs": ["a"], "table_y0_mm": front + margin + 100.0}
+    assert cam_nc.travel_findings(tmp_path, [placed], travel) == []
+    (early,) = cam_nc.travel_findings(tmp_path, [{**placed, "table_y0_mm": front + margin + 99.0}], travel)
+    assert "leaves the spindle's" in early.detail
+    (late,) = cam_nc.travel_findings(tmp_path, [{**placed, "table_y0_mm": back - margin + 11.0}], travel)
+    assert "leaves the spindle's" in late.detail
+    # Whatever stands on the table behind the work keeps the floor short of
+    # the column's bracket at the clamping's front-most Y (a's -100).
+    clear = -100.0 + mill["column"] - mill["floor"]
+    assert cam_nc.travel_findings(tmp_path, [{**placed, "rear_mm": clear}], travel) == []
+    (column,) = cam_nc.travel_findings(tmp_path, [{**placed, "rear_mm": clear + 1.0}], travel)
+    assert (column.check, column.program) == ("column", "clamping A")
+    (missing,) = cam_nc.travel_findings(tmp_path, [{"name": "A", "programs": ["c"], "reach": {"y": [0.0]}}], travel)
+    assert "names c, which is not posted" in missing.detail
+    # A full circle starts and ends at Y0: its sides, not its ends, set the span.
+    (tmp_path / "c.nc").write_text("G0 X95 Y0 Z5\nG1 Z-1 F100\nG3 X95 Y0 I-95 J0\nG0 Z5\n", encoding="utf-8")
+    (alone,) = cam_nc.travel_findings(tmp_path, [], travel)
+    assert alone.program == "c.nc" and alone.detail.startswith("Y -95.000..95.000 spans 190.000")
+    # A hand-tap stop retracts in machine coordinates, then moves X and Y
+    # in part ones with Z unknown: those moves still count in its clamping.
+    (tmp_path / "c.nc").unlink()
+    (tmp_path / "tap.nc").write_text("G53 G0 Z0\nG0 X0 Y90\nM30\n", encoding="utf-8")
+    assert cam_nc.travel_findings(tmp_path, [], travel) == []
+    (tap,) = cam_nc.travel_findings(tmp_path, [{"name": "T", "programs": ["a", "tap"]}], travel)
+    assert "Y -100.000..90.000 spans 190.000" in tap.detail

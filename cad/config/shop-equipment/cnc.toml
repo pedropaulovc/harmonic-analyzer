@@ -25,10 +25,38 @@
 control = "GRBL"
 drive = "ballscrews on X and Y"
 repeatability_mm = 0.02
+# Where the Y travel sits over the table (owner measurement 2026-12-08):
+# at the Y front limit the spindle axis is over the table's front edge
+# (table_y_front_mm back from it); it reaches the Y travel (cad/process/
+# shop/common.toml machines.pm-30mv travel_mm, the shop's one travel record:
+# a new travel reading changes only that file, #4238) behind that, so with
+# 180 mm the back 29.55 mm of the 8.25 in (209.55 mm) table is out of the
+# spindle's reach. Cause (owner, 2026-12-08, photo): the CNC conversion's Y
+# max limit switch, mounted at the edge of the mill base, stops the table
+# short of the catalogue's 222.25 mm; moving it would restore the range but
+# is substantial work and needs the makerspace's authorization. The owner's
+# numbers are round: cam_nc holds a clamping placed on the table
+# table_y_reach_margin_mm inside each end (a few mm, taken as 3), and each
+# traveler's jog check at the machine catches the rest.
+table_y_front_mm = 0.0
+table_y_reach_margin_mm = 3.0
+# Behind the spindle the column's bellows lower bracket (owner 2026-12-08:
+# "the column bellows lower bracket is just above the table height") stands
+# at the column cover's line, 7.50 behind the spindle (machines.toml
+# column_cover_behind_spindle_in) less the Y bellows fully compressed (.50;
+# delegated ruling, as fr_top_frame's: owner question timed out 2026-12-08;
+# default applied; owner may reverse; no precedent; #2144): the table passes under
+# it; anything standing on the table (part, fixture, clamp) stays
+# column_floor_mm short of it at the front-most Y its clamping reaches
+# (cam_nc holds a clamping that names its rear-most solid).
+column_reach_mm = 177.8
+column_floor_mm = 10.0
 status = "on_hand"
 note = "owner confirmed on hand 2026-11-19"
 cite = [
   "Owner (Pedro) 2026-11-16, relayed by Main: PM-30MV CNC-converted, GRBL, ballscrews on X/Y; positioning repeatability ±0.02 mm (owner value).",
+  "Owner measurement 2026-12-08 (Pedro, relayed by Main): usable Y travel 180 mm limit to limit; at MPos Y -180 the spindle axis is at the table's front edge, at MPos Y 0 180 mm behind it (round values, ± a few mm). Cause (owner, 2026-12-08, photo): the Y max limit switch of the CNC conversion is mounted at the edge of the mill base and stops the table short of the catalogue's 222 mm; relocating it needs the makerspace's authorization.",
+  "Owner 2026-12-08 (Pedro, relayed by Main): \"the column bellows lower bracket is just above the table height is what you are looking for\": the table passes under it, work and fixtures above the table do not.",
 ]
 
 # PM-30MV controller, sender and tool-length and probing kit. Owner (Pedro)
@@ -62,13 +90,9 @@ z_machine_zero = "top of Z travel after homing"
 # Motion limits from the controller's config.yaml (cite: the owner's export
 # 2026-12-07). Every axis homes toward + (positive_direction: true) to
 # machine 0 (mpos_mm: 0) with soft limits on, so machine X runs -531..0,
-# Y -180..0 and Z -356..0. pm-30mv.fcm repeats the travel (as axis limits)
-# and the rates (as max_velocity); test_pm30mv_machine.py holds it to these.
-# Not common.toml machines.pm-30mv travel_mm (584.2/222.25/355.6, the
-# catalogue's mechanical travel, which the CAM travel checks read): this is
-# what the controller lets a program reach. fr_harmonic_base's top programs
-# span more Y than it (#4225).
-max_travel_mm = { x = 531.0, y = 180.0, z = 356.0 }
+# Y -180..0 and Z -356..0: the travel is common.toml machines.pm-30mv
+# travel_mm. pm-30mv.fcm repeats it (as axis limits) and the rates (as
+# max_velocity); test_pm30mv_machine.py holds it to these.
 max_rate_mm_per_min = { x = 3000.0, y = 3000.0, z = 2000.0 }
 acceleration_mm_per_sec2 = { x = 200.0, y = 200.0, z = 250.0 }
 # No spindle class (NoSpindle: the speed is set by hand), so no atc: the

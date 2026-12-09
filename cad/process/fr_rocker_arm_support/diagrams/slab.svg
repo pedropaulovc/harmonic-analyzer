@@ -21,7 +21,7 @@
   <text class="label" x="400" y="80">FOOT: the bar edge nearest you</text>
   <text class="label" x="400" y="110">dashed: the part's outline, pocket,</text>
   <text class="label" x="400" y="128">cavity and stud holes (Setups 3</text>
-  <text class="label" x="400" y="146">and 4) and the foot holes (Setup 2)</text>
+  <text class="label" x="400" y="146">to 6) and the foot holes (Setup 2)</text>
   <text class="label" x="400" y="349">FOOT edge: this bar edge</text>
   <line class="leader" x1="396" y1="345" x2="320" y2="345"/>
 </svg>

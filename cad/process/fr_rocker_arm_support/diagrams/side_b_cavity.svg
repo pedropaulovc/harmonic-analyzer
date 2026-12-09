@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 500" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture. Left, to scale at 1.5 px/mm (38 px/in): section along X at Y0, side B up, side B milled; the cavity slot (9.525 + .254 wide, its outer wall at ±63.5) from the web's B face down to .762 above its A face; boss ±50.8 on two blocks 53.975 up, studs at ±31.75, a jack screw under each end face at ±90.17. Right, 15 px/mm: the web (12.7 thick) at the +X wall; side A's groove, apex .508 off the wall and 2.032 above the A face, 45° flanks; the slot's floor .762 above the A face meets it; the tab, 2.794 above the floor, dashed, 1.524 of it above the groove's apex. -->
   <rect class="paper" x="0" y="0" width="1040" height="500"/>
-  <text class="title" x="20" y="18">File 09: section along X through the studs (left, to scale, 38 px/in) and the slot's bottom at the wall (right, enlarged 10x)</text>
+  <text class="title" x="20" y="18">File 15: section along X through the studs (left, to scale, 38 px/in) and the slot's bottom at the wall (right, enlarged 10x)</text>
   <rect class="fixture-table" x="40.0" y="410.0" width="380.0" height="30.0"/>
   <rect class="holes" x="40.0" y="410.0" width="380.0" height="24.0"/>
   <rect class="clamp" x="163.3" y="412.2" width="38.1" height="20.2"/>
@@ -37,9 +37,9 @@
   <text class="label" x="30.0" y="60.0">boss on its studs and tabs</text>
   <line class="leader" x1="80.0" y1="66.0" x2="200.0" y2="220.7"/>
   <circle class="leader-dot" cx="200.0" cy="220.7" r="2.0"/>
-  <text class="label" x="30.0" y="458.0">frame on the eight jacks under its slant face (a jack</text>
+  <text class="label" x="30.0" y="458.0">frame on the seven jacks under its slant face (a jack</text>
   <text class="label" x="30.0" y="474.0">screw under each end face here), held by the four tabs;</text>
-  <text class="label" x="30.0" y="490.0">the studs in T-nuts in the middle T-slot</text>
+  <text class="label" x="30.0" y="490.0">the studs in T-nuts in the front T-slot</text>
   <polygon class="part-rest" points="520.0,124.8 575.8,124.8 575.8,333.8 695.8,333.8 684.4,345.2 520.0,345.2"/>
   <polygon class="part-kept" points="722.5,154.8 850.0,154.8 850.0,345.2 745.4,345.2 722.5,322.4"/>
   <line class="hidden" x1="575.8" y1="291.9" x2="722.5" y2="291.9"/>
@@ -57,7 +57,7 @@
   <text class="label" x="520.0" y="439.2">at or below it</text>
   <line class="leader" x1="565.0" y1="411.2" x2="580.0" y2="346.2"/>
   <circle class="leader-dot" cx="580.0" cy="346.2" r="2.0"/>
-  <text class="label" x="715.0" y="142.8">side B's rim: chamfered next (Op 270)</text>
+  <text class="label" x="715.0" y="142.8">side B's rim: chamfered next (Op 470)</text>
   <line class="leader" x1="760.0" y1="146.8" x2="727.0" y2="157.8"/>
   <circle class="leader-dot" cx="727.0" cy="157.8" r="2.0"/>
 </svg>

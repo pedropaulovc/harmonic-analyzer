@@ -1,0 +1,40 @@
+# MHA-FR-01 harmonic base: the reference-hole checks build_fr_harmonic_base
+# asserts (check_register.py; tolerance-policy.md, "Checks in spec modules
+# and tests"). The base's older import-time proofs are not yet registered.
+checks:
+  - id: C-01
+    check: "reference hole meets retained pocket metal"
+    kind: gap
+    reason: "drill exits into a rib, boss or wall, not air"
+    source: "owner ruling 2026-12-08 (Pedro, via Main), #4225 (holes into pocket air); fr_harmonic_base_fasteners.retained_material_segments_mm over the hole's .XX reach and envelope; computed in build_fr_harmonic_base"
+    basis: worst_case
+  - id: C-02
+    check: "reference hole exit crowds a rib, wall, boss, lug or fillet"
+    kind: gap
+    reason: "drill exit breaks into retained pocket metal"
+    source: "LAND_FLOOR_MM .040 (build_fr_harmonic_base) against fr_harmonic_base_fasteners.through_hole_pocket_clearances_mm: .XX location, two as-welded ±.03 outline bands, R.26 MAX patches, DRILLED HOLES +.004, R.010 break, 0.3 degree run-off"
+    basis: worst_case
+  - id: C-03
+    check: "reference hole crowds the long rib's front face"
+    kind: gap
+    reason: "hole breaks into the long rib or its W4 weld"
+    source: "LAND_FLOOR_MM .040 (build_fr_harmonic_base) past the rib's ±.03 as-welded front face; the W4 3/16 MIN fillet booked 1/16 over in test_fr_harmonic_base_drawing; computed in build_fr_harmonic_base"
+    basis: worst_case
+  - id: C-04
+    check: "reference hole crowds the deck plate's end"
+    kind: gap
+    reason: "hole breaks into the deck step or W1 groove"
+    source: "LAND_FLOOR_MM .040 (build_fr_harmonic_base) to the deck plate's ±.03 as-welded end and .03 break; the W1 3/8 45-degree bevel checked in test_fr_harmonic_base_drawing; computed in build_fr_harmonic_base"
+    basis: worst_case
+  - id: C-05
+    check: "reference hole wall to another base cavity under .080"
+    kind: wall
+    reason: "wall between reference hole and a seat breaks"
+    source: "drawing-guidelines.md rule 17's .080 target (WALL_TARGET_MM), both stations at .XX or tighter, DRILLED HOLES +.004; computed in build_fr_harmonic_base"
+    basis: worst_case
+  - id: C-06
+    check: "a transferred pedestal seat can crowd a reference hole"
+    kind: wall
+    reason: "transferred pedestal seat breaks into a reference hole"
+    source: "drawing-guidelines.md rule 17's .080 target (WALL_TARGET_MM) with PEDESTAL_TRANSFER_ENVELOPE's fit-up bound; computed in build_fr_harmonic_base"
+    basis: worst_case
