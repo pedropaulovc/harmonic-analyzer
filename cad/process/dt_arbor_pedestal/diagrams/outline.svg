@@ -21,9 +21,8 @@
   <text class="label" x="404" y="238">under the strap, its end on the foot top</text>
   <circle class="datum" cx="250" cy="274.47" r="3.5"/>
   <text class="datum-label" x="186.2" y="278.47" text-anchor="end">X0: the bore</text>
-  <circle class="datum" cx="370" cy="70" r="3.5"/>
-  <line class="leader" x1="400" y1="62" x2="373.5" y2="68.5"/>
-  <text class="datum-label" x="404" y="66">Y0: the seat (the fixed jaw's face)</text>
+  <circle class="datum" cx="112" cy="70" r="3.5"/>
+  <text class="datum-label" x="106" y="86" text-anchor="end">Y0: the seat</text>
   <circle class="cutter" cx="250" cy="204.34" r="29.21"/>
   <line class="arrow" x1="285" y1="204.34" x2="345" y2="204.34"/>
   <line class="leader" x1="400" y1="160" x2="270" y2="184.34"/>
