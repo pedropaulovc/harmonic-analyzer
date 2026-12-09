@@ -797,7 +797,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The arbor's grip in the head's 3-jaw as Holding; slide the tailstock up and its centre into the tail centre, a dab of {{fluid.centre}} on it, snug; lock both. Lever indicator on its base on the table: on the grip beside the jaws, then on the tips of blanks 1 and 10, the head turned one turn by its crank each."
-inspection = "Grip {{process.arbor_tir_in:.4dot}} total or less ({{process.arbor_tir_mm:.3f}} mm); blanks 1 and 10 {{process.stack_tir_in:.3dot}} or less ({{process.stack_tir_mm:.3f}} mm), for the drawing's {{cad.tips_runout_max_mm:in.3dot}} TIR of the teeth. Grip over: foil under the jaw at the high reading; read all three again. Grip in, a blank over: the gang moved; back to Setup 4."
+inspection = "Grip {{process.arbor_tir_in:.4dot}} total or less ({{process.arbor_tir_mm:.3f}} mm); blanks 1 and 10 {{process.stack_tir_in:.3dot}} or less ({{process.stack_tir_mm:.3f}} mm), for the drawing's {{cad.tips_runout_max_mm:in.3dot}} TIR of the teeth. Grip over: foil under the jaw at the high reading; read all three again. Grip in, a blank over: the gang moved; the load is scrap."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.arbor_tir_mm}}"] }, { gauge = "dti", band_mm = [0, "{{process.stack_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -885,7 +885,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped, the cutter out at Y{{process.y_index_in:.4dot}}. Unlock; 10 whole crank turns: space 91 at the cutter, spaces 1 and 61 at the top and the bottom; lock. The .040 pair in them over blanks 1–3 (a dab of {{fluid.centre}}), ends past blank 1's back face: mike over them beside blank 1, less its tips (card): P1. Slide the pair along to blanks 8–10, ends past blank 10's rim: mike beside blank 10, less its tips: P10."
 diagram = { file = "diagrams/pins.svg", alt = "To scale, across the gang: the .040 pair in opposite spaces at the top and the bottom, the micrometer over them; the reading less the blank's tips." }
-inspection = "First run: about {{process.pins_first_in:.4dot}} (.004 shallow; the next op sets the depth). Later, P1 and P10 {{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}}: unlock, 30 turns (space 61 at the cutter), lock; on to the op after next. Under {{process.pins_less_od_min_in:.4dot}}: thin teeth; the load is scrap. Over {{process.pins_spread_stop_in:.4dot}} apart: the gang moved; back to Setup 4."
+inspection = "First run: about {{process.pins_first_in:.4dot}} (.004 shallow; the next op sets the depth). Later, P1 and P10 {{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}}: unlock, 30 turns (space 61 at the cutter), lock; on to the op after next. Under {{process.pins_less_od_min_in:.4dot}}: thin teeth; the load is scrap. Over {{process.pins_spread_stop_in:.4dot}} apart: the gang moved; the load is scrap."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.pins_less_od_min_mm}}", "{{process.pins_less_od_max_mm}}"] }]
 
 [[setups.operations]]
