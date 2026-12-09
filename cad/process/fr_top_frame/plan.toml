@@ -303,7 +303,10 @@ frame_top_clamp_stud_out_mm = 25.4
 # every file and touch inside 3-177 mm), and the bars' back ends stand
 # outrigger_bar_back_mm in front of the table's back edge (C2's "flush
 # with the table's back edge" would bring them within the column's 10 mm;
-# #4225), each bar 13.25 long, overhanging 6.00 toward you. The cut rail's
+# owner question timed out 2026-12-09; default applied (C2 bars 1.00 in
+# in front of the back edge); owner may reverse; amends owner ruling C2
+# 2026-12-07; #2144; #4225), each bar 13.25 long, overhanging 6.00 toward
+# you. The cut rail's
 # step clamp studs (underside up) in the bars' tapped holes
 # frame_stud_from_middle_mm into the cut half, clear of its blocks.
 frame_block_height_mm = 76.2

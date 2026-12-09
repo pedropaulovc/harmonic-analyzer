@@ -389,7 +389,10 @@ note = "Not owned (none on record): to buy (unsourced: no price read). MHA-FR-01
 # MHA-FR-02 Setups 17-20 (owner ruling 2026-12-07, relayed by Main: option
 # C2, "two front-only 1x2x13.25 in 1018 outrigger bars, flush with the
 # table's back edge, overhanging the front"). Placed 1.00 in front of the
-# table's back edge instead (#4225): the spindle reaches only 180 mm behind
+# table's back edge instead (owner question timed out 2026-12-09; default
+# applied (C2 bars 1.00 in in front of the back edge); owner may reverse;
+# amends owner ruling C2 2026-12-07; #2144; #4225): the spindle reaches
+# only 180 mm behind
 # the table's front edge (owner measurement 2026-12-08), so the frame's
 # middle stands 2.75 toward you from the table's, and the column's bellows
 # bracket, just above the table (owner 2026-12-08), would come within
@@ -406,7 +409,7 @@ status = "to_make"
 supply = "shop_made"
 pieces = 2
 note = "Not made: sawn square from stock.1018-flat-1x2 (to order), 13.25 long, burrs filed off, the two bars' 2 in faces surface-milled together in one setting so their tops agree within .001. In each, through the 1 in: at .625 from the back end, 13/32 drilled, counterbored .594 x .40 deep for a 3/8-16 x 1-1/2 SHCS (fixtures.shcs-3-8-16x1-1-2) into a kit T-nut in the rear T-slot, its head below the bar's top; at 5.625 the same, its SHCS into a kit T-nut in the front T-slot (a stud and flange nut there would stand under the cut rail's clamp heel in Setups 17 and 19); 3/8-16 tapped through at 4.500 (the cut rail's step clamp stud in Setups 17 and 19, 1.375 from the frame's middle) and at 12.035 (the far rail's step clamp stud in Setups 18 and 20, 1.00 outside its rail)."
-cite = ["Owner (Pedro) 2026-12-07, relayed by Main: the post-weld table setups (then numbered 15-18) option C2, the frame turned 180 deg between halves, not slid; the clamping option A's", "PM-30MV manual (macclab PM-30MV-v3-2020-10.pdf p. 6), read 2026-12-07: table 33 x 8-1/4 in, three 14 mm T-slots 63.5 mm apart"]
+cite = ["Owner (Pedro) 2026-12-07, relayed by Main: the post-weld table setups (then numbered 15-18) option C2, the frame turned 180 deg between halves, not slid; the clamping option A's", "Owner question timed out 2026-12-09, relayed by Main; default applied (C2 bars 1.00 in in front of the back edge, hole stations .625/5.625 counterbored and 4.500/12.035 tapped); owner may reverse; amends owner ruling C2 2026-12-07; #2144", "PM-30MV manual (macclab PM-30MV-v3-2020-10.pdf p. 6), read 2026-12-07: table 33 x 8-1/4 in, three 14 mm T-slots 63.5 mm apart"]
 
 # MHA-FR-02 Setups 18 and 20 (owner ruling 2026-12-07, relayed by Main: the
 # Mitee-Bite MB-6 on two 3.00 in risers cut from the spare 1 x 2, a kit stud
