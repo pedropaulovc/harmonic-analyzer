@@ -593,7 +593,7 @@ gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] },
 ]
 milling_cuts = [
-  { name = "screw sink", kind = "drill", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, rpm = 420, feed_mm_min = "{{process.sink_feed_per_min_mm}}", stations_mm = -30.7277 },
+  { name = "screw sink", kind = "plunge", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, rpm = 420, feed_mm_min = "{{process.sink_feed_per_min_mm}}", stations_mm = -30.7277 },
 ]
 
 [[setups.operations]]
