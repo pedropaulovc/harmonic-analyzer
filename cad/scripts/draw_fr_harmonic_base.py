@@ -2487,8 +2487,9 @@ _SW_BALLOON_CIRCULAR = 1  # swBalloonStyle_e.swBS_Circular
 _SW_BALLOON_FIT_2_CHARS = 2  # swBalloonFit_e
 # Each joint symbol's leader end (sheet m), the reference line running
 # _drawing_weld.REFERENCE_LENGTH from it toward its tail (+1 right, -1
-# left).  W1 and W4 right of the underside, their arrows running down-left
-# into the view; W2 over the elevation's west end, its arrow down-right to
+# left).  W1 right of the views, its arrow running up-left to the
+# elevation's east W1 seam; W4 right of the underside, its arrow running
+# down-left into the view; W2 over the elevation's west end, its arrow down-right to
 # the plate edge's middle; W3 under the elevation, left of its seam (166.8,
 # 226.4 mm), its arrow running up: a symbol over the seam put its text on
 # the item table (farm runs 20261202T213911849Z, 20261202T215840511Z).
@@ -2928,10 +2929,10 @@ def _visible_hole_table_entities(
 def _weldment_sheet(adapter: Any, ddoc: Any) -> None:
     """Sheet 6: the weldment (owner ruling Q23, #3891).
 
-    The underside carries the item balloons, the deck plate's end seams (W1)
-    and a rib's seam (W4); the front elevation over it carries the plate-to-
-    wall (W2) and wall-to-end-bar (W3) seams; the item table and the weld
-    note stand right of the views.  No dimension is imported here.
+    The underside carries the item balloons and a rib's seam (W4); the front
+    elevation over it carries the deck plate's end (W1), plate-to-wall (W2)
+    and wall-to-end-bar (W3) seams; the item table and the weld note stand
+    right of the views.  No dimension is imported here.
     """
     if not ddoc.ActivateSheet(SHEET_NAMES[5]):
         raise RuntimeError("failed to activate harmonic-base weldment sheet")
@@ -2953,15 +2954,13 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> None:
         return (float(point[0]), float(point[1]))
 
     font = {"style": WELD_SEAM_LINE_STYLE, "width": WELD_SEAM_LINE_WEIGHT}
-    # The deck plate's east end on its end bar, seen in the pocket ceiling
-    # rearward of the long rib (W1), and the long rib's rear side on the
-    # plate (W4), west of the cross rib.
+    # The long rib's rear side on the plate (W4), west of the cross rib. The
+    # deck plate's ends (W1) are drawn on the elevation only, where W1's
+    # symbol lands: a W1 line in one pocket of the underside, with no symbol
+    # on it, read as a stray edge (machinist review of farm run
+    # 20261209T143852210Z, and main's v55 review).
     rib_side = LONG_RIB_CENTER_Z + RIB_THICKNESS / 2.0
     bottom_lines = {
-        "W1 east": (
-            sheet(bottom, DECK_HALF_X, POCKET_CEILING_Y, rib_side, "W1 seam south end"),
-            sheet(bottom, DECK_HALF_X, POCKET_CEILING_Y, POCKET_HALF_Z, "W1 seam north end"),
-        ),
         "W4 long rib": (
             sheet(bottom, -WELD_W4_SEAM_X[0], POCKET_CEILING_Y, rib_side, "W4 seam west end"),
             sheet(bottom, -WELD_W4_SEAM_X[1], POCKET_CEILING_Y, rib_side, "W4 seam east end"),
