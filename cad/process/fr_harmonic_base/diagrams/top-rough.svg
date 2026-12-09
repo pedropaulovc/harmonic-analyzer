@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 deep, T-slots dash-dotted 1.625, 4.125 and 6.625 behind its front edge; the frame deck up, clamping A (R toward you, W on the left), its middle (X0 Y0) .67 behind the table's front edge, its front half over the edge; four 1-2-3 blocks lying flat (1 in up) under the end bars, 3 in along Y, from .60 in front of the middle to 5.40 behind it, the fifth under the far wall's middle, the 1 in parallels on edge at X +/-3.45, the jack under the ribs' crossing; step clamps from the front T-slot, toes on the end bars .96 behind the middle, dashed in the middle T-slot 3.46 behind it after the stop; orange, the far band file 08 cuts (to .125 in front of the middle), its outlines dashed; the two marks 4.00 each side of the middle, .50 in front of it. The #2 centre drill at the left mark. Section A-A at X0, 20 px/in, seen from the right end: the 3/8 end mill at the bottom of the flange outline, .05 below the underside. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 deep, T-slots dash-dotted 1.625, 4.125 and 6.625 behind its front edge; the frame deck up, clamping A (R toward you, W on the left), its middle (X0 Y0) .67 behind the table's front edge, its front half over the edge; four 1-2-3 blocks lying flat (1 in up) under the end bars, 3 in along Y, from .60 in front of the middle to 5.40 behind it, the fifth under the far wall's middle, the 1 in parallels on edge at X +/-3.45, the jack under the ribs' crossing; step clamps from the front T-slot, toes on the end bars .96 behind the middle, dashed in the middle T-slot 3.46 behind it after the stop; heavy outline (cut here), the far band file 08 cuts (to .125 in front of the middle), its outlines dashed; the two marks 4.00 each side of the middle, .50 in front of it. The #2 centre drill at the left mark. Section A-A at X0, 20 px/in, seen from the right end: hatched, what file 08 cuts; the #2 centre drill 1.00 out of its chuck, 4.00 beyond the cut at the left mark, its point in the mark. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 10, files 07 and 08: clamping A, deck up on five blocks, two parallels and a jack (to scale)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
@@ -71,10 +71,10 @@
   <text class="label" x="604.0" y="410.0">jack under the ribs' crossing</text>
   <line class="leader" x1="601.0" y1="406.0" x2="316.6" y2="350.6"/>
   <circle class="leader-dot" cx="316.6" cy="350.6" r="2.0"/>
-  <text class="label" x="604.0" y="432.0">orange: the far band file 08 cuts,</text>
+  <text class="label" x="604.0" y="432.0">cut here (heavy outline): the far band file 08</text>
   <line class="leader" x1="601.0" y1="428.0" x2="484.2" y2="353.1"/>
   <circle class="leader-dot" cx="484.2" cy="353.1" r="2.0"/>
-  <text class="label" x="604.0" y="448.0">to .125 in front of the middle;</text>
+  <text class="label" x="604.0" y="448.0">cuts, to .125 in front of the middle;</text>
   <text class="label" x="604.0" y="464.0">dashed, the outlines it cuts</text>
   <text class="label" x="604.0" y="486.0">mark, 4.00 right of the middle,</text>
   <line class="leader" x1="601.0" y1="482.0" x2="382.0" y2="358.6"/>
@@ -90,10 +90,13 @@
   <polygon class="part-rest" points="726.2,191.2 733.8,191.2 733.8,163.8 726.2,163.8"/>
   <polygon class="part-removed" points="727.5,153.2 832.9,153.2 832.9,148.8 727.5,148.8"/>
   <polygon class="part-removed" points="832.9,155.6 838.5,155.6 838.5,183.2 843.7,183.2 843.7,163.8 838.7,163.8 838.7,148.8 832.9,148.8"/>
-  <path class="cutter" d="M843.5,154.6 L843.5,193.7 A3.8,0.9 0 0 0 851.0,193.7 L851.0,154.6 L850.1,157.6 L848.2,151.6 L846.3,157.6 L844.4,151.6 L843.5,154.6 Z"/>
-  <text class="label" x="600.0" y="84.0">the underside</text>
+  <path class="cutter" d="M718.1,131.0 L718.1,148.7 L719.2,150.6 L719.2,152.2 L720.0,152.6 L720.8,152.2 L720.8,150.6 L721.9,148.7 L721.9,131.0 L721.4,132.5 L720.5,129.5 L719.5,132.5 L718.6,129.5 L718.1,131.0 Z"/>
   <text class="label" x="712.6" y="238.0" text-anchor="middle">the table's front edge</text>
   <text class="label" x="600.0" y="36.0">section A-A at X0, seen from the right end;</text>
-  <text class="label" x="600.0" y="52.0">hatched, what file 08 cuts; the end mill at</text>
-  <text class="label" x="600.0" y="68.0">the bottom of the flange outline, .05 below</text>
+  <text class="label" x="600.0" y="52.0">hatched, what file 08 cuts</text>
+  <text class="label" x="740.0" y="100.0">#2 centre drill at the</text>
+  <text class="label" x="740.0" y="116.0">left mark, 1.00 out,</text>
+  <line class="leader" x1="737.0" y1="128.0" x2="722.4" y2="136.0"/>
+  <circle class="leader-dot" cx="722.4" cy="136.0" r="2.0"/>
+  <text class="label" x="740.0" y="132.0">4.00 beyond the cut</text>
 </svg>

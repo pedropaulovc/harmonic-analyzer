@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 deep, T-slots dash-dotted 1.625, 4.125 and 6.625 behind its front edge; the roughed frame deck up, clamping A (R toward you, W on the left), its middle (X0 Y0) .98 behind the table's front edge, its front half over the edge, on the blocks, parallels and jack of Setup 10; the flange, pad and deck outlines; orange, the far band file 09 finishes (to .50 in front of the middle), the split between its spans 1.60 behind the middle dashed; the holes file 10 drills: C1, C3, C5 and R1, R2 .705 behind the middle, 6.00 each side; step clamps from the front T-slot, toes .64 behind the middle, dashed in the middle T-slot 3.14 behind it after the stop. Section A-A at X0, 40 px/in, seen from the right end, at the far face: the flange .50, the land 1.88 and the deck 2.00 over Z0, the 3/8 end mill at the bottom of the flange's outline, .05 below the underside. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 deep, T-slots dash-dotted 1.625, 4.125 and 6.625 behind its front edge; the roughed frame deck up, clamping A (R toward you, W on the left), its middle (X0 Y0) .98 behind the table's front edge, its front half over the edge, on the blocks, parallels and jack of Setup 10; the flange, pad and deck outlines; heavy outline (cut here), the far band file 09 finishes (to .50 in front of the middle), the split between its spans 1.60 behind the middle dashed; the holes file 10 drills: C1, C3, C5 and R1, R2 .705 behind the middle, 6.00 each side; step clamps from the front T-slot, toes .64 behind the middle, dashed in the middle T-slot 3.14 behind it after the stop. Section A-A at X0, 40 px/in, seen from the right end, at the far face: the flange .50, the land 1.88 and the deck 2.00 over Z0, the 3/8 end mill at the bottom of the flange's outline, .05 below the underside. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 12, files 09 and 10: clamping A, the far band and the holes (plan 20 px/in, section 40 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
@@ -62,10 +62,10 @@
   <line class="leader" x1="601.0" y1="334.0" x2="520.0" y2="285.5"/>
   <circle class="leader-dot" cx="520.0" cy="285.5" r="2.0"/>
   <text class="label" x="604.0" y="354.0">T-slot over folded tape, 3.14 behind</text>
-  <text class="label" x="604.0" y="376.0">orange: the far band file 09 finishes,</text>
+  <text class="label" x="604.0" y="376.0">cut here (heavy outline): the far band file 09</text>
   <line class="leader" x1="601.0" y1="372.0" x2="484.2" y2="354.3"/>
   <circle class="leader-dot" cx="484.2" cy="354.3" r="2.0"/>
-  <text class="label" x="604.0" y="392.0">to .50 in front of the middle</text>
+  <text class="label" x="604.0" y="392.0">finishes, to .50 in front of the middle</text>
   <text class="label" x="604.0" y="414.0">dashed: the split between its spans</text>
   <line class="leader" x1="601.0" y1="410.0" x2="484.2" y2="308.3"/>
   <circle class="leader-dot" cx="484.2" cy="308.3" r="2.0"/>

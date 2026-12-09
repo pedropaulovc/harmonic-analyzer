@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 40 px/in: the frame deck down (its finished deck top on tape on the 3 in blocks: three under the deck's far edge, two under its middle), seen from the right end, cut across Y 5.00 left of the middle; its middle .94 behind the table's front edge, its front half over the edge; the 3D probe's ball on the pocket ceiling (3 in left of the middle, 2 in behind it, beyond the cut), Z0 1.49 above it; orange, the far wall's underside faced to Z0 (.02 hatched); the 1/4 in 90 degree chamfer mill's cone on the underside's rim at the far flange face, .06 x 45 degrees. -->
+  <!-- Hand picture, to scale at 40 px/in: the frame deck down (its finished deck top on tape on the 3 in blocks: three under the deck's far edge, two under its middle), seen from the right end, cut across Y 5.00 left of the middle; its middle .94 behind the table's front edge, its front half over the edge; the pocket ceiling 1.49 below Z0; heavy line (cut here), the far wall's underside faced to Z0 (.02 off); the 3/8 end mill on its first pass at the far face, its apex at Z0, the arrow its step toward you between passes along X. -->
   <rect class="paper" x="0" y="0" width="900" height="420"/>
   <text class="title" x="16" y="18">Setup 13, file 14: section A-A across the frame, 5.00 left of the middle, deck down (to scale, 40 px/in)</text>
   <rect class="fixture-table" x="242.2" y="380.0" width="330.0" height="10.0"/>
@@ -10,34 +10,27 @@
   <polygon class="part-kept" points="75.0,260.0 485.0,260.0 485.0,255.2 496.2,255.2 496.2,200.0 506.2,200.0 506.2,180.0 477.4,180.0 477.4,239.6 82.6,239.6 82.6,180.0 53.8,180.0 53.8,200.0 63.8,200.0 63.8,255.2 75.0,255.2"/>
   <polygon class="part-kept" points="272.4,239.6 287.6,239.6 287.6,184.8 272.4,184.8"/>
   <rect class="part-removed" x="477.4" y="179.2" width="28.8" height="0.8"/>
-  <polygon class="part-removed" points="503.8,180.0 506.2,180.0 506.2,182.4"/>
-  <line class="active-face" x1="477.4" y1="178.0" x2="503.4" y2="178.0"/>
-  <polygon class="cutter" points="358.4,235.2 361.6,235.2 361.6,187.4 358.4,187.4"/>
-  <circle class="cutter" cx="360.0" cy="237.4" r="2.2"/>
+  <line class="active-face" x1="477.4" y1="178.0" x2="506.2" y2="178.0"/>
+  <path class="cutter" d="M491.2,110.0 L491.2,178.2 A7.5,1.8 0 0 0 506.2,178.2 L506.2,110.0 L504.3,113.0 L500.6,107.0 L496.8,113.0 L493.1,107.0 L491.2,110.0 Z"/>
+  <line class="arrow" x1="488.0" y1="160.0" x2="462.0" y2="160.0"/>
   <line class="dims" x1="392.0" y1="239.6" x2="392.0" y2="180.0"/>
   <line class="dims" x1="387.0" y1="239.6" x2="397.0" y2="239.6"/>
   <line class="dims" x1="387.0" y1="180.0" x2="397.0" y2="180.0"/>
   <text class="label" x="400.0" y="215.0">1.49</text>
-  <polygon class="cutter" points="507.0,183.2 512.0,178.2 502.0,178.2"/>
-  <path class="cutter" d="M502.0,178.2 L502.0,118.2 L504.5,115.2 L507.0,121.2 L509.5,115.2 L512.0,118.2 L512.0,178.2 Z"/>
   <text class="label" x="242.2" y="410.0" text-anchor="middle">the table's front edge</text>
-  <text class="label" x="560.0" y="60.0">1/4 in 90° chamfer mill, its cone on the</text>
-  <line class="leader" x1="557.0" y1="56.0" x2="514.0" y2="146.2"/>
-  <circle class="leader-dot" cx="514.0" cy="146.2" r="2.0"/>
-  <text class="label" x="560.0" y="76.0">underside's rim at the far face, .06 x 45°</text>
-  <text class="label" x="560.0" y="104.0">orange: the far wall's underside,</text>
-  <line class="leader" x1="557.0" y1="100.0" x2="492.0" y2="177.0"/>
-  <circle class="leader-dot" cx="492.0" cy="177.0" r="2.0"/>
-  <text class="label" x="560.0" y="120.0">faced to Z0 (.02, hatched)</text>
-  <text class="label" x="560.0" y="148.0">3D probe's ball on the pocket ceiling,</text>
-  <line class="leader" x1="557.0" y1="144.0" x2="363.0" y2="220.0"/>
-  <circle class="leader-dot" cx="363.0" cy="220.0" r="2.0"/>
-  <text class="label" x="560.0" y="164.0">3 in left of the middle, 2 in behind it</text>
-  <text class="label" x="560.0" y="180.0">(beyond the cut): Z0 1.49 above it</text>
+  <text class="label" x="560.0" y="60.0">3/8 end mill on its first pass, at the far face;</text>
+  <line class="leader" x1="557.0" y1="56.0" x2="506.2" y2="135.0"/>
+  <circle class="leader-dot" cx="506.2" cy="135.0" r="2.0"/>
+  <text class="label" x="560.0" y="76.0">it feeds along X; arrow: its step toward you</text>
+  <text class="label" x="140.0" y="120.0">heavy line, cut here: the far wall's underside,</text>
+  <line class="leader" x1="436.0" y1="124.0" x2="484.0" y2="178.0"/>
+  <circle class="leader-dot" cx="484.0" cy="178.0" r="2.0"/>
+  <text class="label" x="140.0" y="136.0">faced to Z0, .02 off</text>
   <text class="label" x="560.0" y="208.0">1-2-3 block on its 1 x 2 end (3 in up),</text>
   <line class="leader" x1="557.0" y1="204.0" x2="483.0" y2="320.0"/>
   <circle class="leader-dot" cx="483.0" cy="320.0" r="2.0"/>
   <text class="label" x="560.0" y="224.0">tape on its top under the finished deck</text>
   <text class="label" x="16.0" y="44.0">Seen from the right end: toward you on the left, the column on the right.</text>
   <text class="label" x="16.0" y="60.0">Its middle .94 behind the table's front edge, its front half over the edge.</text>
+  <text class="label" x="16.0" y="76.0">1.49: Z0 (the finished underside) above the pocket ceiling.</text>
 </svg>

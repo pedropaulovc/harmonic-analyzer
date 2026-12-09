@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: as the first run, the frame turned end for end about the vertical (W on the left, R at the back): the band faced in the first run (blue) now in front over the table's front edge; the clamps from the front T-slot, toes on the end bars .68 behind the middle (dashed: the middle T-slot after the stop); orange, the new far band to face. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: as the first run, the frame turned end for end about the vertical (W on the left, R at the back): the band faced in the first run (light fill, kept after this setup) now in front over the table's front edge; the clamps from the front T-slot, toes on the end bars .68 behind the middle (dashed: the middle T-slot after the stop); heavy outline (cut here), the new far band to face. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 9, file 06 again: the frame turned end for end (plan, to scale, 20 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
@@ -54,12 +54,14 @@
   <text class="label" x="604.0" y="306.0">dashed: after the stop, the middle T-slot</text>
   <line class="leader" x1="601.0" y1="302.0" x2="520.0" y2="285.5"/>
   <circle class="leader-dot" cx="520.0" cy="285.5" r="2.0"/>
-  <text class="label" x="604.0" y="328.0">orange: the new far band to face</text>
+  <text class="label" x="604.0" y="328.0">cut here (heavy outline): the new far band</text>
   <line class="leader" x1="601.0" y1="324.0" x2="484.2" y2="291.1"/>
   <circle class="leader-dot" cx="484.2" cy="291.1" r="2.0"/>
-  <text class="label" x="604.0" y="350.0">blue: faced in the first run, now in front</text>
-  <line class="leader" x1="601.0" y1="346.0" x2="481.2" y2="401.1"/>
+  <text class="label" x="604.0" y="344.0">to face</text>
+  <text class="label" x="604.0" y="366.0">kept after this setup (light fill): faced in</text>
+  <line class="leader" x1="601.0" y1="362.0" x2="481.2" y2="401.1"/>
   <circle class="leader-dot" cx="481.2" cy="401.1" r="2.0"/>
-  <text class="label" x="604.0" y="366.0">over the table's front edge</text>
+  <text class="label" x="604.0" y="382.0">the first run, now in front over the</text>
+  <text class="label" x="604.0" y="398.0">table's front edge</text>
   <text class="label" x="14.0" y="554.0">Turned end for end about the vertical: the clamps' toes again just behind the middle.</text>
 </svg>

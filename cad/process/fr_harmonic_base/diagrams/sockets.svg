@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the finished frame deck up, clamping A (R toward you, W on the left), its middle .98 behind the table's front edge, its front half over the edge, on the blocks, parallels and jack of Setup 12; step clamps from the front T-slot over folded tape, toes .64 behind the middle (no stop); the 3D probe's ball in R1 and R2 (.705 behind the middle, 6.00 each side); the sockets toward the column, A2 (G56) and A4 (G58), 7.756 each side, 4.41 behind the middle, bored at their transferred centres. Section through A4 across Y, 40 px/in, seen from the right end: the 3/8 end mill at the socket's floor .880 below the land, the cross-screw hole drilled through the socket's place from the spot face into the lug beyond. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: the finished frame deck up, clamping A (R toward you, W on the left), its middle .98 behind the table's front edge, its front half over the edge, on the blocks, parallels and jack of Setup 12; step clamps from the front T-slot over folded tape, toes .64 behind the middle (no stop); R1 and R2 (.705 behind the middle, 6.00 each side); the sockets toward the column, A2 (G56) and A4 (G58), 7.756 each side, 4.41 behind the middle, bored at their transferred centres, the 3/8 end mill in A4. Section through A4 across Y, 40 px/in, seen from the right end: the 3/8 end mill at the socket's floor .880 below the land, the cross-screw hole drilled through the socket's place from the spot face into the lug beyond. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 15, files 16 and 17: clamping A, picked on R1 and R2; A2 and A4 (plan 20 px/in, section 40 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
@@ -35,8 +35,6 @@
   <circle class="holes" cx="191.5" cy="352.2" r="0.9"/>
   <circle class="holes" cx="343.7" cy="387.8" r="2.0"/>
   <circle class="holes" cx="371.1" cy="387.8" r="2.0"/>
-  <circle class="cutter" cx="180.0" cy="326.2" r="1.1"/>
-  <circle class="cutter" cx="420.0" cy="326.2" r="1.1"/>
   <circle class="holes" cx="144.9" cy="252.1" r="10.0"/>
   <circle class="holes" cx="455.1" cy="252.1" r="10.0"/>
   <line class="datum" x1="280.0" y1="340.3" x2="320.0" y2="340.3"/>
@@ -69,10 +67,6 @@
   <circle class="leader-dot" cx="464.2" cy="255.1" r="2.0"/>
   <text class="label" x="604.0" y="384.0">A4, toward the column, bored at their</text>
   <text class="label" x="604.0" y="400.0">transferred centres</text>
-  <text class="label" x="604.0" y="422.0">the 3D probe's ball in R1 and R2,</text>
-  <line class="leader" x1="601.0" y1="418.0" x2="422.0" y2="328.2"/>
-  <circle class="leader-dot" cx="422.0" cy="328.2" r="2.0"/>
-  <text class="label" x="604.0" y="438.0">.705 behind the middle, 6.00 each side</text>
   <text class="label" x="14.0" y="554.0">0.98: the frame's middle (X0 Y0) behind the table's front edge.</text>
   <rect class="fixture-table" x="620.0" y="268.0" width="164.0" height="12.0"/>
   <rect class="fixture-support" x="620.0" y="228.0" width="116.0" height="40.0"/>

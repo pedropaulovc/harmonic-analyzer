@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: as clamping A, the frame turned end for end about the vertical (R at the back, W on the right), its middle again .98 behind the table's front edge: the band finished in A (with C1, C3, C5) now in front over the table's front edge; R1 (now on the right) and R2 .705 in front of the middle, 6.00 each side, the 3D probe's ball in each; step clamps from the front T-slot over folded tape, toes .64 behind the middle (dashed: the middle T-slot after the stop); orange, the new far band file 09 finishes, the split 1.60 behind the middle dashed; the holes file 12 drills: B1, C2 and C4. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: as clamping A, the frame turned end for end about the vertical (R at the back, W on the right), its middle again .98 behind the table's front edge: the band finished in A (with C1, C3, C5; light fill, kept after this setup) now in front over the table's front edge; R1 (now on the right) and R2 .705 in front of the middle, 6.00 each side, the 3D probe's ball in each; step clamps from the front T-slot over folded tape, toes .64 behind the middle (dashed: the middle T-slot after the stop); heavy outline (cut here), the new far band file 09 finishes, the split 1.60 behind the middle dashed; the holes file 12 drills: B1, C2 and C4. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 12, files 09 and 12: clamping B, the frame turned end for end (plan, to scale, 20 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
@@ -64,24 +64,26 @@
   <text class="label" x="604.0" y="328.0">dashed: after the stop, the middle T-slot</text>
   <line class="leader" x1="601.0" y1="324.0" x2="520.0" y2="285.5"/>
   <circle class="leader-dot" cx="520.0" cy="285.5" r="2.0"/>
-  <text class="label" x="604.0" y="350.0">orange: the new far band file 09 finishes</text>
+  <text class="label" x="604.0" y="350.0">cut here (heavy outline): the new far band</text>
   <line class="leader" x1="601.0" y1="346.0" x2="484.2" y2="250.3"/>
   <circle class="leader-dot" cx="484.2" cy="250.3" r="2.0"/>
-  <text class="label" x="604.0" y="372.0">dashed: the split between its spans</text>
-  <line class="leader" x1="601.0" y1="368.0" x2="484.2" y2="308.3"/>
+  <text class="label" x="604.0" y="366.0">file 09 finishes</text>
+  <text class="label" x="604.0" y="388.0">dashed: the split between its spans</text>
+  <line class="leader" x1="601.0" y1="384.0" x2="484.2" y2="308.3"/>
   <circle class="leader-dot" cx="484.2" cy="308.3" r="2.0"/>
-  <text class="label" x="604.0" y="394.0">the holes file 12 drills: B1 (#43),</text>
-  <line class="leader" x1="601.0" y1="390.0" x2="409.5" y2="327.5"/>
+  <text class="label" x="604.0" y="410.0">the holes file 12 drills: B1 (#43),</text>
+  <line class="leader" x1="601.0" y1="406.0" x2="409.5" y2="327.5"/>
   <circle class="leader-dot" cx="409.5" cy="327.5" r="2.0"/>
-  <text class="label" x="604.0" y="410.0">C2 and C4 (#7)</text>
-  <text class="label" x="604.0" y="432.0">the 3D probe's ball in R1 (now on the</text>
-  <line class="leader" x1="601.0" y1="428.0" x2="422.0" y2="356.4"/>
+  <text class="label" x="604.0" y="426.0">C2 and C4 (#7)</text>
+  <text class="label" x="604.0" y="448.0">the 3D probe's ball in R1 (now on the</text>
+  <line class="leader" x1="601.0" y1="444.0" x2="422.0" y2="356.4"/>
   <circle class="leader-dot" cx="422.0" cy="356.4" r="2.0"/>
-  <text class="label" x="604.0" y="448.0">right) and R2, .705 in front of the middle</text>
-  <text class="label" x="604.0" y="470.0">blue: finished in clamping A, now in front</text>
-  <line class="leader" x1="601.0" y1="466.0" x2="479.2" y2="410.3"/>
-  <circle class="leader-dot" cx="479.2" cy="410.3" r="2.0"/>
-  <text class="label" x="604.0" y="486.0">(C1, C3, C5 drilled and tapped there)</text>
+  <text class="label" x="604.0" y="464.0">right) and R2, .705 in front of the middle</text>
+  <text class="label" x="604.0" y="486.0">kept after this setup (light fill): finished</text>
+  <line class="leader" x1="601.0" y1="482.0" x2="479.2" y2="380.0"/>
+  <circle class="leader-dot" cx="479.2" cy="380.0" r="2.0"/>
+  <text class="label" x="604.0" y="502.0">in clamping A, now in front (C1, C3, C5</text>
+  <text class="label" x="604.0" y="518.0">drilled and tapped there)</text>
   <text class="label" x="14.0" y="554.0">0.98: the frame's middle (X0 Y0) behind the table's front edge, as in clamping A.</text>
   <text class="label" x="405.6" y="341.4" text-anchor="end">B1</text>
   <text class="label" x="261.4" y="297.8">C2</text>
