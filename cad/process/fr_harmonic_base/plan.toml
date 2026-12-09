@@ -366,9 +366,9 @@ bar_block_front_mm = 15.24
 # lowest and highest Y its files and touches take the spindle to (the cam
 # recipe agrees them).
 plate_jog_lo_mm = 158.75
-plate_jog_hi_mm = 3.9915
+plate_jog_hi_mm = 7.8015
 under_jog_lo_mm = 3.175
-under_jog_hi_mm = 148.3995
+under_jog_hi_mm = 152.2005
 rough_a_jog_lo_mm = 12.7
 rough_a_jog_hi_mm = 158.4325
 rough_b_jog_lo_mm = 3.175
@@ -381,7 +381,7 @@ socket_a_jog_lo_mm = 16.8058
 socket_a_jog_hi_mm = 120.0785
 socket_b_jog_lo_mm = 19.0082
 socket_b_jog_hi_mm = 120.0785
-cross_jog_lo_mm = 51.7435
+cross_jog_lo_mm = 55.5535
 cross_jog_hi_mm = 6.35
 
 # --- holding positions (inch in the comments) --------------------------
@@ -1156,7 +1156,7 @@ tool = "welder"
 drilling = "none"
 sizing = "other"
 instruction = "Tack each rib on its W4 side (long rear, cross W): 1/2 in tacks at both of its ends on the plate and both sides of the half-lap, square, upper edges flush. Dry-fit walls on their lines at cross-rib ends and end bars against the plate ends over the long rib. Gauge both ends (calipers' inside jaws) to a 1-2-3 block 2 in tall against the edge below the bevel; cross rib adds a flat block ({{process.cross_rib_spacer_mm:in.3dot}} in along X on its W face between tacks)."
-inspection = "Long rib's rear face {{process.long_rib_line_min_mm:in.3dot}}–{{process.long_rib_line_max_mm:in.3dot}} from R; cross-rib block {{process.cross_rib_gap_min_mm:in.3dot}}–{{process.cross_rib_gap_max_mm:in.3dot}} from W ({{process.cross_rib_line_mm:in.3dot}} less {{process.cross_rib_spacer_mm:in.3dot}}; weld pull and plate placement take the rest of ±.03). A .005 leaf enters each dry-fitted end; out or tight: break tacks, reset or file, tack again."
+inspection = "Long rib's rear face {{process.long_rib_line_min_mm:in.3dot}}–{{process.long_rib_line_max_mm:in.3dot}} from R; cross-rib block {{process.cross_rib_gap_min_mm:in.3dot}}–{{process.cross_rib_gap_max_mm:in.3dot}} from W ({{process.cross_rib_line_mm:in.3dot}} less {{process.cross_rib_spacer_mm:in.3dot}}; weld pull and plate placement take the rest of ±.03). A .005 leaf enters at each rib end against its wall or end bar; tight: re-tack the rib slid off it, or file that end."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.long_rib_line_min_mm}}", "{{process.long_rib_line_max_mm}}"] },
   { gauge = "calipers", band_mm = ["{{process.cross_rib_gap_min_mm}}", "{{process.cross_rib_gap_max_mm}}"] },
@@ -1167,7 +1167,7 @@ speed_kind = "other"
 tool = "welder"
 drilling = "none"
 sizing = "other"
-instruction = "W4: a 3/16 fillet along each rib on its tacked side, full length on the plate, in 2 in lengths in the numbered order (from the half-lap out, the two ribs and the two ends in turn). Let each length cool until it can be touched before the one beside it. No quench: still air."
+instruction = "Lift the dry-fitted walls and end bars off. W4: a 3/16 fillet along each rib on its tacked side, full length on the plate, in 2 in lengths in the numbered order (from the half-lap out, the two ribs and the two ends in turn). Let each length cool until it can be touched before the one beside it. No quench: still air."
 inspection = "Each fillet's legs 3/16 to 1/4 (steel rule; the pocket's corners are R{{cad.pocket_corner_radius_max_mm:in.2dot}} MAX), no crack, hole or undercut over 1/32. Clamps off: a feeler under the plate's corners and edge middles, no gap over .010; over: log it (the ceiling is never machined; Op 590 reads the pocket's depth)."
 gauge_checks = "other"
 
@@ -1228,7 +1228,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-230.124, 230.124], supports
 [[setups.operations]]
 instruction = "`G54` X0 midway between the end bars' outer ends, Y0 the frame's middle, Z0 the finished underside (3D probe)."
 instruction_detailed = "3D probe, ball 1/4 in below the underside, 1 in in front of the far face: X0 midway between the ends as Reading a size says, the left end first (log L); raise. At X0, ball behind the far wall, touch its outer face toward −Y: `G10 L20 P1 Y{{process.wall_probe_y_mm:in.4dot}}` (wall face {{process.welded_wall_face_mm:in.4dot}} + probe radius {{process.probe_radius_mm:in.4dot}}). Down into the pocket 3 in left of the middle and 2 in behind it, ball on the ceiling: `G10 L20 P1 Z-{{cad.pocket_depth_mm:in.4dot}}` (the pocket depth below Z0). Jog to `G54` Y-{{process.under_jog_lo_mm:in.4dot}} and Y{{process.under_jog_hi_mm:in.4dot}} (this clamping's reach): short of either, slide the frame along Y by the shortfall and set `G54` again."
-inspection = "L {{process.welded_probe_x_min_mm:in.3dot}}–{{process.welded_probe_x_max_mm:in.3dot}}. Ball on the far wall's bottom and each end bar's bottom near its outer end: each {{process.under_high_min_mm:in.3dot}}–{{process.under_high_max_mm:in.3dot}} above Z0. Out: re-seat the frame (a chip under the deck), reset the jacks, probe again; still out, the file runs as printed and Op 250 checks the clean-up."
+inspection = "L {{process.welded_probe_x_min_mm:in.3dot}}–{{process.welded_probe_x_max_mm:in.3dot}}. The places on Z (Reading a size) of the far wall's bottom and each end bar's bottom near its outer end: each {{process.under_high_min_mm:in.3dot}}–{{process.under_high_max_mm:in.3dot}} above Z0. Out: re-seat the frame, reset the jacks, read again. Still low: run the file; Op 250 checks the clean-up. Still high by e: raise Z0 e (`G10 L20 P1 Z<the DRO Z − e>`), run the file, lower Z0 e back, run it again."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.welded_probe_x_min_mm}}", "{{process.welded_probe_x_max_mm}}"] }]
 
 [[setups.operations]]

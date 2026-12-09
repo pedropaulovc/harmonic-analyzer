@@ -326,7 +326,7 @@ outrigger_bar_length_mm = 336.55
 # lowest and highest Y files 16-23 and their touches take the spindle to
 # (the cam recipe agrees them).
 frame_jog_lo_mm = 8.133
-frame_jog_hi_mm = 138.282
+frame_jog_hi_mm = 140.8225
 # Ops 570 and 610 zero Y on the crossbar pocket's far end wall (this far
 # from the socket pattern's centre; the near wall stands in front of the
 # table, #4225); Op 570 prints the touch, this less the probe's radius.
@@ -728,7 +728,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-187.325, 187.325], supports
 
 [[setups.operations]]
 instruction = "Caliper R1, R2 and CB first (the Check below), before any is loaded. Then, jaws open: 3D probe on the fixed jaw's face, above the parallels: `G10 L20 P1 Y-.0571`. Load the pieces as Holding says, the jaw tight. On R1's top, 1/4 in in from each end: X0 midway; Z on its top."
-instruction_detailed = "Caliper R1, R2 and CB first (the Check below), before any is loaded. 3D probe, the jaws open: ball .10 below the fixed jaw's top on its face, toward +Y: `G10 L20 P1 Y-.0571`. Pieces in, tight. Ball .25 below R1's top: its left end toward +X, `G10 L20 P1 X0`; raise, cross over, its right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on R1's middle: `G10 L20 P1 Z<R1's measured height>`."
+instruction_detailed = "Caliper R1, R2 and CB first (the Check below), before any is loaded. 3D probe, the jaws open: ball .10 below the fixed jaw's top on its face, toward +Y: `G10 L20 P1 Y-.0571`. Pieces in, tight. Ball .25 below R1's top: X0 midway between its ends, the left first (Reading a size). Ball on R1's middle: `G10 L20 P1 Z<R1's measured height>`."
 inspection = "R1, R2 and CB each 1.990–2.010 high (calipers), measured before loading. If one is outside: leave it out of this run and face it alone afterwards, Z on its own measured height (`G10 L20 P1 Z<its measured height>`)."
 gauge_checks = [{ gauge = "calipers", band_mm = [50.546, 51.054] }]
 
@@ -763,7 +763,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-187.325, 187.325], supports
 
 [[setups.operations]]
 instruction = "3D probe .25 below R1's upper side, on its ends: X0 midway; Z on R1's upper side, its measured width."
-instruction_detailed = "3D probe, ball .25 below R1's upper side: its left end toward +X, `G10 L20 P1 X0`; raise, cross over, its right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on R1's upper side at its middle: `G10 L20 P1 Z<R1's measured width>`."
+instruction_detailed = "3D probe, ball .25 below R1's upper side: X0 midway between its ends, the left first (Reading a size). Ball on R1's upper side at its middle: `G10 L20 P1 Z<R1's measured width>`."
 inspection = "R1's and R2's widths, read before loading, {{cad.rails_flange_width_min_in:.2dot}}–{{cad.rails_flange_width_max_in:.2dot}}: the drawing's flange, left as bought. Out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rails_flange_width_band_mm}}" }]
 
@@ -794,8 +794,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Turn both rails over end for end about Y, undersides still together, R2 still at the fixed jaw, their marked ends now to your right (+X); clamp; X0 again on R1's ends as before (Z0 unchanged). Then touch R2's two ends the same way, ball .25 below its upper side."
-inspection = "R2's two DRO X readings added and halved within .010 of 0: its middle on X0, so file 03's slot sits on R2's own middle as its copes will (Op 170). Out: tap R2 along X, clamp and touch again."
+instruction = "Turn both rails over end for end about Y, undersides still together, R2 still at the fixed jaw, their marked ends now to your right (+X); clamp; X0 again on R1's ends as before (Z0 unchanged). Then R2's middle between its two ends, `G54` kept, ball .25 below its upper side (Reading a size, a pin's middle)."
+inspection = "R2's middle within .010 of X0, so file 03's slot sits on R2's own middle as its copes will (Op 170). Out: tap R2 along X, clamp and read its middle again."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.254] }]
 
 [[setups.operations]]
@@ -842,7 +842,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.rail_blank_
 
 [[setups.operations]]
 instruction = "3D probe .25 below the rail's upper face (its underside): first end, X0 midway between the rail's ends; Z on the upper face, the rail's measured height. Second end (turned end for end): X off the first cope's innermost point."
-instruction_detailed = "3D probe, ball .25 below the rail's upper face: its left end toward +X, `G10 L20 P1 X0`; raise, cross over, its right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on the upper face at its middle: `G10 L20 P1 Z<the rail's measured height>`. Second end, the rail turned end for end: ball .25 below the upper face on the rail's centre line in the first cope (now on the left), toward +X onto its innermost point: `G10 L20 P1 X-6.9381` (cope centre −7.7560 + cope radius .8750 − probe radius .0571)."
+instruction_detailed = "3D probe, ball .25 below the rail's upper face: X0 midway between its ends, the left first (Reading a size). Ball on the upper face at its middle: `G10 L20 P1 Z<the rail's measured height>`. Second end, the rail turned end for end: ball .25 below the upper face on the rail's centre line in the first cope (now on the left), toward +X onto its innermost point: `G10 L20 P1 X-6.9381` (cope centre −7.7560 + cope radius .8750 − probe radius .0571)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -873,7 +873,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_m
 
 [[setups.operations]]
 instruction = "3D probe .25 below EAST's top on its ends: X0 midway; Z on its top, the measured height."
-instruction_detailed = "3D probe, ball .25 below EAST's top: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on EAST's middle: `G10 L20 P1 Z<EAST's measured height>`."
+instruction_detailed = "3D probe, ball .25 below EAST's top: X0 midway between its ends, the left first (Reading a size). Ball on EAST's middle: `G10 L20 P1 Z<EAST's measured height>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -906,7 +906,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_m
 
 [[setups.operations]]
 instruction = "3D probe .25 below EAST's upper side on its ends: X0 midway; Z on WEST's upper side, its measured width."
-instruction_detailed = "3D probe, ball .25 below EAST's upper side: EAST's left end toward +X, `G10 L20 P1 X0`; raise, cross over, its right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on WEST's upper side at its middle: `G10 L20 P1 Z<WEST's measured width>`."
+instruction_detailed = "3D probe, ball .25 below EAST's upper side: X0 midway between EAST's ends, the left first (Reading a size). Ball on WEST's upper side at its middle: `G10 L20 P1 Z<WEST's measured width>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -955,7 +955,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_m
 
 [[setups.operations]]
 instruction = "3D probe .25 below EAST's upper face (its underside) on its ends: X0 midway; Z on EAST's upper face, its measured height."
-instruction_detailed = "3D probe, ball .25 below EAST's upper face: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on EAST's upper face at its middle: `G10 L20 P1 Z<EAST's measured height>`."
+instruction_detailed = "3D probe, ball .25 below EAST's upper face: X0 midway between its ends, the left first (Reading a size). Ball on EAST's upper face at its middle: `G10 L20 P1 Z<EAST's measured height>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -986,7 +986,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_m
 
 [[setups.operations]]
 instruction = "3D probe .25 below EAST's upper face on the copes' innermost points: X0 midway; Z on EAST's upper face, its height from Setup 8."
-instruction_detailed = "3D probe, ball .25 below EAST's upper face: in the left cope, toward +X onto its innermost point, `G10 L20 P1 X0`; raise, cross over, in the right cope toward −X onto its innermost point, `G10 L20 P1 X<half the DRO X>`. Ball on EAST's upper face at its middle: `G10 L20 P1 Z<EAST's height from Setup 8>`."
+instruction_detailed = "3D probe, ball .25 below EAST's upper face: X0 midway between the copes' innermost points, touching toward +X in the left cope first, raising to cross over, then toward −X in the right (Reading a size). Ball on EAST's upper face at its middle: `G10 L20 P1 Z<EAST's height from Setup 8>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1023,7 +1023,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_m
 
 [[setups.operations]]
 instruction = "3D probe .25 below EAST's upper side on its copes' innermost points: X0 midway; Z on WEST's upper side, its measured width."
-instruction_detailed = "3D probe, ball .25 below EAST's upper side: in EAST's left cope, toward +X onto its innermost point, `G10 L20 P1 X0`; raise, cross over, in its right cope toward −X onto its innermost point, `G10 L20 P1 X<half the DRO X>`. Ball on WEST's upper side at its middle: `G10 L20 P1 Z<WEST's measured width>`."
+instruction_detailed = "3D probe, ball .25 below EAST's upper side: X0 midway between EAST's copes' innermost points, touching toward +X in its left cope first, raising to cross over, then toward −X in its right (Reading a size). Ball on WEST's upper side at its middle: `G10 L20 P1 Z<WEST's measured width>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1127,7 +1127,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-104.775, 104.775], supports
 
 [[setups.operations]]
 instruction = "3D probe .25 below CB's upper side on its ends: X0 midway; Z on its side, the measured width."
-instruction_detailed = "3D probe, ball .25 below CB's upper side: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. Ball on CB's middle: `G10 L20 P1 Z<CB's measured width>`."
+instruction_detailed = "3D probe, ball .25 below CB's upper side: X0 midway between its ends, the left first (Reading a size). Ball on CB's middle: `G10 L20 P1 Z<CB's measured width>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1176,7 +1176,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [-104.775, 104.775], clamp
 
 [[setups.operations]]
 instruction = "3D probe .25 below CB's top: X0 midway between its ends, Y0 midway between its sides at X−2.0000, clear of the straps; Z0 a block's top beside CB."
-instruction_detailed = "3D probe, ball .25 below CB's top: left end toward +X, `G10 L20 P1 X0`; raise, cross over, right end toward −X, `G10 L20 P1 X<half the DRO X>`. At X−2.0000, clear of the straps, the near side toward +Y, `G10 L20 P1 Y0`; raise, cross over, the far side toward −Y, `G10 L20 P1 Y<half the DRO Y>`. Ball on a block's top beside CB: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball .25 below CB's top: X0 midway between its ends, the left first (Reading a size). At X−2.0000, clear of the straps, Y0 midway between its near and far sides, the near first (Reading a size). Ball on a block's top beside CB: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1225,7 +1225,7 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.boss_faced_len
 
 [[setups.operations]]
 instruction = "3D probe .20 below the crest: X0 its left end; Y0 midway across it; Z on the crest, half its Ø logged at Op 70."
-instruction_detailed = "3D probe, ball .20 below the crest, left of the left end: toward +X, `G10 L20 P1 X-.0571`. Ball .20 below the crest at X.5000: the near side toward +Y, `G10 L20 P1 Y0`; raise, cross over, the far side toward −Y, `G10 L20 P1 Y<half the DRO Y>`; `G0 Y0`. Ball on the crest at X.5000: `G10 L20 P1 Z<half its Ø logged at Op 70>`."
+instruction_detailed = "3D probe, ball .20 below the crest, left of the left end: toward +X, `G10 L20 P1 X-.0571`. Ball .20 below the crest at X.5000: Y0 midway between the near and far sides, the near first (Reading a size); raise, `G0 Y0`. Ball on the crest at X.5000: `G10 L20 P1 Z<half its Ø logged at Op 70>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1233,8 +1233,8 @@ tool = "em-5-16"
 drilling = "none"
 sizing = "other"
 fluid = "mill_hss"
-instruction = "Run fr-top-frame-13-boss-counterbore (`M6 T14`, the 5/16 in end mill in the 3/8 collet, {{process.cbore_projection_mm:in.2f}} out; set 950): the Ø.350 counterbore on the crest at X{{process.boss_cross_from_top_mm:in.4dot}}, in levels to its floor {{cad.cross_counterbores_floor_from_axis_nominal_in:.3dot}} above the axis. When the file ends: console `M6 T99`, the 3D probe: four touches .05 down in it, then the ball on its floor; probe out. Paint T on the left end: the boss's top from now on."
-inspection = "Counterbore Ø{{cad.cross_counterbores_dia_min_in:.3dot}}–{{cad.cross_counterbores_dia_max_in:.3dot}} (the DRO Y difference plus twice the probe radius, .1143); its centre's DRO X .9550–.9650, its DRO Y within .005 of 0; its floor's DRO Z {{cad.cross_counterbores_floor_from_axis_min_in:.3dot}}–{{cad.cross_counterbores_floor_from_axis_max_in:.3dot}}. Out: stop, note it in the logbook."
+instruction = "Run fr-top-frame-13-boss-counterbore (`M6 T14`, the 5/16 in end mill in the 3/8 collet, {{process.cbore_projection_mm:in.2f}} out; set 950): the Ø.350 counterbore on the crest at X{{process.boss_cross_from_top_mm:in.4dot}}, in levels to its floor {{cad.cross_counterbores_floor_from_axis_nominal_in:.3dot}} above the axis. When the file ends: console `M6 T99`, the 3D probe, `G54` kept (Reading a size): .05 down in it, its middle in X and Y and its size along Y; then its floor's place on Z; probe out. Paint T on the left end: the boss's top from now on."
+inspection = "Counterbore Ø{{cad.cross_counterbores_dia_min_in:.3dot}}–{{cad.cross_counterbores_dia_max_in:.3dot}} (its size along Y); its middle's X .9550–.9650, its Y within .005 of 0; its floor's place on Z {{cad.cross_counterbores_floor_from_axis_min_in:.3dot}}–{{cad.cross_counterbores_floor_from_axis_max_in:.3dot}}. Out: stop, note it in the logbook."
 gauge_checks = [
   { gauge = "mill-y-dro", band_mm = "{{cad.cross_counterbores_dia_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = [24.257, 24.511] },
@@ -1345,7 +1345,7 @@ drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
 instruction = "Same file, `M6 T16` (the #21 drill in the ER16 chuck, its ER16 collet 4.5 mm, {{process.pin_drill_projection_mm:in.2f}} out; set 1100): the pin hole {{process.pin_hole_depth_mm:in.2f}} deep at full Ø, pecked .15. When the file ends: console `M6 T99`, the 3D probe: the ball down the hole onto its bottom; probe out. Unclamp; the next cope from Op 450."
-inspection = "The ball on the hole's bottom: DRO Z −.5274 to −.5474 (.49–.51 deep at full Ø: the ball rests .0374 below where full Ø ends). Short: run the file again; over: stop, note it in the logbook."
+inspection = "The hole's bottom's place on Z (3D probe, Reading a size, a face's place): −.5274 to −.5474 (.49–.51 deep at full Ø: the ball rests .0374 below where full Ø ends). Short: run the file again; over: stop, note it in the logbook."
 gauge_checks = [{ gauge = "mill-z-dro", band_mm = [13.396, 13.904] }]
 rpm = 1100
 feed = "{{process.tap21_feed_mm:in.2f}} in/min"
@@ -1483,15 +1483,15 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0762] }, { gauge = "dti", ban
 # (the vendor's reach is 1.358, gauges.touch-probe-3d). File 11 cuts each web
 # face the same distance from the flange side under it, so the web's middle
 # is D's.
-instruction = "3D probe on the crossbar web's sides and the pocket's far end wall: X0 midway between the web's sides (D's middle), then `G10 L20 P1 X-.5906` (crossbar's centre −.5906 from the socket pattern's centre); Y0 from the far end wall (the near one is out of the spindle's reach). Z0 a block's top. Jog to `G54` Y−{{process.frame_jog_lo_mm:in.4dot}} and Y{{process.frame_jog_hi_mm:in.4dot}} (the reach of files 16-23 and their touches): no limit alarm, nothing meets the column's bellows bracket (just above the table), else stop and re-place the frame. A .003 feeler at each block; each rear boss's centre (two touches) and its bottom's Z."
-instruction_detailed = "3D probe on the web, ball .30 below the crossbar's underside, 1.00 short of the far wall: +X side `G10 L20 P1 X0`; raise over the web, −X side `G10 L20 P1 X<half the DRO X>`; raise, `G0 X0`, `G10 L20 P1 X-.5906` (crossbar's centre −.5906 from the socket pattern's centre). Ball .25 in the pocket, toward +Y onto its far wall: `G10 L20 P1 Y2.6529` (wall {{process.frame_pocket_half_mm:in.4dot}} − probe radius .0571). Block top: `G10 L20 P1 Z0`. Jog to `G54` Y−{{process.frame_jog_lo_mm:in.4dot}} and Y{{process.frame_jog_hi_mm:in.4dot}}: no alarm, clear of the bracket, else stop."
+instruction = "3D probe on the crossbar web's sides and the pocket's far end wall: X midway between the web's sides (D's middle), the middle at X-.5906 (crossbar's centre −.5906 from the socket pattern's centre; Reading a size); Y0 from the far end wall (the near one is out of the spindle's reach). Z0 a block's top. Jog to `G54` Y−{{process.frame_jog_lo_mm:in.4dot}} and Y{{process.frame_jog_hi_mm:in.4dot}} (the reach of files 16-23 and their touches): no limit alarm, nothing meets the column's bellows bracket (just above the table), else stop and re-place the frame. A .003 feeler at each block; each rear boss's centre (its outboard faces' places) and its bottom's place on Z."
+instruction_detailed = "3D probe on the web, ball .30 below the crossbar's underside, 1.00 short of the far wall: X midway between the web's +X and −X sides, the +X first, raising over the web to cross, the middle at X-.5906 (crossbar's centre −.5906 from the socket pattern's centre; Reading a size). Ball .25 in the pocket, toward +Y onto its far wall: `G10 L20 P1 Y2.6529` (wall {{process.frame_pocket_half_mm:in.4dot}} − probe radius .0571). Block top: `G10 L20 P1 Z0`. Jog to `G54` Y−{{process.frame_jog_lo_mm:in.4dot}} and Y{{process.frame_jog_hi_mm:in.4dot}}: no alarm, clear of the bracket, else stop."
 # The welded frame's gate before the first fixed-Z file: tops down on the
 # blocks (Z0), a boss's bottom reads its 1.930 less the .180 it stands above
 # the rail tops, 1.750, plus any gap g under the rail tops there. The fit-up
 # holds it to .010; g up to .040 leaves the top's .060 allowance a .020
 # finishing pass after the underside is cut flat to A (files 18 and 19
 # rough the top to .020 above). Hence 1.740-1.790.
-inspection = "No rock: the .003 feeler enters under the frame at no block. Each rear boss, ball .30 below its bottom, X and Y touches outboard (each carried .0571 + half its Op 70 Ø inboard): its centre within .025 of DRO X ±7.7560 (WEST +), Y +4.4100 (root of the squared differences summed); ball on its bottom, DRO Z 1.7400–1.7900 (within .040 of its blocks). One out: stop, note it in the logbook; file 16 is not run."
+inspection = "No rock: the .003 feeler enters under the frame at no block. Each rear boss, ball .30 below its bottom and .20 off it (the Y reach): its centre, its outboard faces' places in X and Y (Reading a size) carried half its Op 70 Ø inboard, within .025 of X ±7.7560 (WEST +), Y +4.4100 (radially); its bottom's place on Z 1.7400–1.7900 (within .040 of its blocks). One out: stop, log it; file 16 is not run."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }, { gauge = "mill-z-dro", band_mm = [44.196, 45.466] }, { gauge = "feeler-gauges", band_mm = [0.0381, 0.0762] }]
 
 [[setups.operations]]
@@ -1526,7 +1526,7 @@ diagram = { file = "diagrams/under-e.svg", alt = "To scale, the section through 
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }
 fluid = "drill"
-instruction = "Same file, `M6 T9` (the E drill; set 900): the rear E hole through the crossbar, pecked .25. When the file ends: console `M6 T99`, the 3D probe, .10 down the E hole, two touches along X: its centre's DRO X."
+instruction = "Same file, `M6 T9` (the E drill; set 900): the rear E hole through the crossbar, pecked .25. When the file ends: console `M6 T99`, the 3D probe, .10 down the E hole: its middle in X (Reading a size, a hole's middle; `G54` kept)."
 rpm = 900
 feed = "2.7 in/min"
 milling_cuts = [
@@ -1534,13 +1534,13 @@ milling_cuts = [
 ]
 hole_depth_mm = 40.0
 peck = { step_mm = 6.35, retract = "full" }
-inspection = "Ø{{cad.hanger_holes_dia_min_in:.3dot}}–{{cad.hanger_holes_dia_max_in:.3dot}}: the .250 pin enters, the .254 does not. Its centre DRO X −.5906 ±.005, on D, where Op 570 set X: the drawing's ⌖.010 D (Op 560's sweep holds D along Y within .0005). If out: stop and note it in the logbook."
+inspection = "Ø{{cad.hanger_holes_dia_min_in:.3dot}}–{{cad.hanger_holes_dia_max_in:.3dot}}: the .250 pin enters, the .254 does not. Its middle's X −.5906 ±.005, on D, where Op 570 set X: the drawing's ⌖.010 D (Op 560's sweep holds D along Y within .0005). If out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }, { gauge = "mill-x-dro", band_mm = [0.0, 0.127] }]
 
 [[setups.operations]]
-instruction = "Unclamp, jack screws back; turn the frame end for end about its boss pattern's centre (R1 FRONT away, WEST toward −X), the jack and fifth block moved 1.18 along X under the crossbar. Jack screws snug, clamps as the Holding; sweep D (Op 560), clamp. The web and the pocket's far wall as Op 570, then `G10 L20 P1 X.5906` (crossbar's centre +.5906 from the socket pattern's centre); Z0 a block's top; each front boss as Op 570's."
-instruction_detailed = "Unclamp, the six jack screws backed off; turn the frame end for end on its blocks about its boss pattern's centre (R1 FRONT now away, WEST toward −X): bosses and rails land where they stood, the crossbar 1.18 to the other side, its jack and fifth block moved with it. Jack screws snug, the four step clamps as the Holding says; sweep D along Y again; clamp. 3D probe the web and the pocket's far end wall as Op 570, then `G10 L20 P1 X.5906` (crossbar's centre +.5906 from the socket pattern's centre). Block top: `G10 L20 P1 Z0`. Each front boss as Op 570's, its bottom's Z too."
-inspection = "As Op 570's: no rock; each front boss against DRO X ±7.7560 (EAST +), Y +4.4100, its bottom DRO Z 1.7400–1.7900; one out: file 17 is not run."
+instruction = "Unclamp, jack screws back; turn the frame end for end about its boss pattern's centre (R1 FRONT away, WEST toward −X), the jack and fifth block moved 1.18 along X under the crossbar. Jack screws snug, clamps as the Holding; sweep D (Op 560), clamp. The web and the pocket's far wall as Op 570, the web's middle now at X.5906 (crossbar's centre +.5906 from the socket pattern's centre); Z0 a block's top; each front boss as Op 570's."
+instruction_detailed = "Unclamp, the six jack screws backed off; turn the frame end for end on its blocks about its boss pattern's centre (R1 FRONT now away, WEST toward −X): bosses and rails land where they stood, the crossbar 1.18 to the other side, its jack and fifth block moved with it. Jack screws snug, the four step clamps as the Holding says; sweep D along Y again; clamp. 3D probe the web and the pocket's far end wall as Op 570, the web's middle now at X.5906 (crossbar's centre +.5906 from the socket pattern's centre; Reading a size). Block top: `G10 L20 P1 Z0`. Each front boss as Op 570's, its bottom's place on Z too."
+inspection = "As Op 570's: no rock; each front boss against X ±7.7560 (EAST +), Y +4.4100, its bottom's place on Z 1.7400–1.7900; one out: file 17 is not run."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.635] }, { gauge = "mill-z-dro", band_mm = [44.196, 45.466] }]
 
 [[setups.operations]]
@@ -1574,7 +1574,7 @@ tool = "drill-e"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }
 fluid = "drill"
-instruction = "Same file, `M6 T9` (the E drill; set 900): the front E hole through the crossbar, pecked .25, as the rear's. When the file ends: console `M6 T99`, the 3D probe, .10 down the E hole, two touches along X: its centre's DRO X."
+instruction = "Same file, `M6 T9` (the E drill; set 900): the front E hole through the crossbar, pecked .25, as the rear's. When the file ends: console `M6 T99`, the 3D probe, .10 down the E hole: its middle in X (Reading a size, a hole's middle; `G54` kept)."
 rpm = 900
 feed = "2.7 in/min"
 milling_cuts = [
@@ -1585,7 +1585,7 @@ peck = { step_mm = 6.35, retract = "full" }
 # Its distance from the rear E hole rests on the two probings of the
 # pocket ends (each within about .0005), not on one setting: the drawing
 # places each E hole from the sockets' axis. Not printed (rule T15).
-inspection = "As the rear's, its centre DRO X +.5906 ±.005. If out: stop and note it in the logbook."
+inspection = "As the rear's, its middle's X +.5906 ±.005. If out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }, { gauge = "mill-x-dro", band_mm = [0.0, 0.127] }]
 
 # ---------------------------------------------------------------- Setup 18
@@ -1604,8 +1604,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-222.5, 222.5], supports_mm = [-150.0, 150.0], section_mm = { y = 38.1, z = 36.4998 } }
 
 [[setups.operations]]
-instruction = "Sweep D along Y as Setup 17; clamp, the MB-6 last. Pick up on the rear E hole: X and Y on its centre; Z0 a block's top."
-instruction_detailed = "Sweep D along Y as Op 560; clamp, the MB-6 last. 3D probe .10 down the rear E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X.5906` (E hole +.5906 from the socket pattern's centre) and `G10 L20 P1 Y3.5491` (rear E hole +3.5491 from the socket pattern's centre). Ball on a block's top: `G10 L20 P1 Z0`."
+instruction = "Sweep D along Y as Setup 17; clamp, the MB-6 last. Pick up on the rear E hole: X and Y on its middle (Reading a size); Z0 a block's top."
+instruction_detailed = "Sweep D along Y as Op 560; clamp, the MB-6 last. 3D probe .10 down the rear E hole: X midway between its walls, the middle at X.5906 (E hole +.5906 from the socket pattern's centre), then Y the same, the middle at Y3.5491 (rear E hole +3.5491 from the socket pattern's centre; Reading a size). Ball on a block's top: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1658,8 +1658,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-222.5, 222.5], supports_mm = [-197.0, 150.0], section_mm = { y = 38.1, z = 36.4998 } }
 
 [[setups.operations]]
-instruction = "Sweep D along Y; clamp snug. Pick up on the rear E hole: `G10 L20 P1 X-.5906 Y3.5491`; Z0 a block's top."
-instruction_detailed = "Sweep D along Y; clamp snug. 3D probe .10 down the rear E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre) and `G10 L20 P1 Y3.5491` (rear E hole +3.5491 from the socket pattern's centre), underside up. Ball on a block's top: `G10 L20 P1 Z0`."
+instruction = "Sweep D along Y; clamp snug. Pick up on the rear E hole: its middle at X-.5906 Y3.5491 (Reading a size); Z0 a block's top."
+instruction_detailed = "Sweep D along Y; clamp snug. 3D probe .10 down the rear E hole: X midway between its walls, the middle at X-.5906 (E hole −.5906 from the socket pattern's centre), then Y the same, the middle at Y3.5491 (rear E hole +3.5491 from the socket pattern's centre), underside up (Reading a size). Ball on a block's top: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1776,8 +1776,8 @@ gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad
 # .90 to .20 and .40 (each depth's mid-plane still checks the zone), and can
 # go back down once the reach is measured.
 [[setups.operations]]
-instruction = "Console `M6 T99`, the 3D probe (ball no deeper than .40 below A: its body stays over the boss bottoms' .25 and the hub's .31). Each rear socket, ball .40 below its boss's bottom, four touches: its centre's DRO X, Y. Each web, a touch on each face at ball .20 and .40 below A: the rear rail's at DRO X−5.0000 and X5.0000, WEST's and EAST's at Y2.0000, clear of the clamps (2.44 to 3.06) and EAST's hub plate (to 1.30). Probe out: with the caliper depth rod, this half's pockets (the rail's, WEST's, EAST's and the crossbar's), A to the flange's underside beside the web; and the hub's face above A."
-inspection = "Each web's mid-plane at each depth (its two readings added and halved) within .030 of its nearer socket's centre just probed (DRO Y for the rail, X for WEST and EAST): the drawing's ⌖{{cad.rails_web_position_zone_in:.2dot}} A B about the sockets' line. Its width, the readings apart less twice the probe radius, .1143, {{cad.rails_web_min_in:.2dot}}–{{cad.rails_web_max_in:.2dot}}. Each pocket {{cad.rails_pocket_min_in:.3dot}}–{{cad.rails_pocket_max_in:.3dot}}; the hub {{cad.hub_drop_min_in:.2dot}}–{{cad.hub_drop_max_in:.2dot}} above A. If one is out: stop and note it in the logbook."
+instruction = "Console `M6 T99`, the 3D probe, `G54` kept (Reading a size; ball no deeper than .40 below A: its body stays over the boss bottoms' .25 and the hub's .31). Each rear socket, ball .40 below its boss's bottom: its middle in X and Y (a hole's middle). Each web, the place of each face at ball .20 and .40 below A (a face's place): the rear rail's at X−5.0000 and X5.0000, WEST's and EAST's at Y2.0000, clear of the clamps (2.44 to 3.06) and EAST's hub plate (to 1.30). Probe out: with the caliper depth rod, this half's pockets (the rail's, WEST's, EAST's and the crossbar's), A to the flange's underside beside the web; and the hub's face above A."
+inspection = "Each web's mid-plane at each depth (its two faces' places added and halved) within .030 of its nearer socket's middle just read (Y for the rail, X for WEST and EAST): the drawing's ⌖{{cad.rails_web_position_zone_in:.2dot}} A B about the sockets' line. Its width, the places apart, {{cad.rails_web_min_in:.2dot}}–{{cad.rails_web_max_in:.2dot}}. Each pocket {{cad.rails_pocket_min_in:.3dot}}–{{cad.rails_pocket_max_in:.3dot}}; the hub {{cad.hub_drop_min_in:.2dot}}–{{cad.hub_drop_max_in:.2dot}} above A. If one is out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, 0.762] }, { gauge = "mill-y-dro", band_mm = "{{cad.rails_web_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.rails_pocket_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.hub_drop_band_mm}}" }]
 
 [[setups.operations]]
@@ -1875,8 +1875,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-222.5, 222.5], supports_mm = [-150.0, 150.0], section_mm = { y = 38.1, z = 36.4998 } }
 
 [[setups.operations]]
-instruction = "Sweep D along Y; clamp snug. Pick up on the rear E hole: `G10 L20 P1 X.5906 Y3.5491`; Z0 a block's top."
-instruction_detailed = "Sweep D along Y; clamp snug. 3D probe .10 down the rear E hole: touch −X, `G10 L20 P1 X0`; touch +X, `G10 L20 P1 X<half the DRO X>`; `G0 X0`; the same in Y; then `G10 L20 P1 X.5906` (E hole +.5906 from the socket pattern's centre) and `G10 L20 P1 Y3.5491` (rear E hole +3.5491 from the socket pattern's centre), top up. Ball on a block's top: `G10 L20 P1 Z0`."
+instruction = "Sweep D along Y; clamp snug. Pick up on the rear E hole: its middle at X.5906 Y3.5491 (Reading a size); Z0 a block's top."
+instruction_detailed = "Sweep D along Y; clamp snug. 3D probe .10 down the rear E hole: X midway between its walls, the middle at X.5906 (E hole +.5906 from the socket pattern's centre), then Y the same, the middle at Y3.5491 (rear E hole +3.5491 from the socket pattern's centre), top up (Reading a size). Ball on a block's top: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1948,8 +1948,8 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 # Outboard of the edge the ball stays above a full R.040 floor fillet. The
 # edge is broken only at Op 1020.
 [[setups.operations]]
-instruction = "Console `M6 T99`, the 3D probe: in each rear socket, ball .75 below the boss top (below the recess), four touches, its centre's DRO X and Y, written in the logbook by hole-table tag, A3 (WEST) and A1 (EAST): MHA-FR-01 bores its sockets to them; the recess's diameter the same way, ball .30 below the boss top; on the west (−X) boss, ball .10 below its top, touch the keeper step toward +Y. Each recess's depth: ball down on the boss top, DRO Z; then at the socket's centre X−.4650, down onto the socket's edge, DRO Z."
-inspection = "Each socket's centre within .005 of DRO X ±{{process.socket_x_in:.4dot}}, Y {{process.socket_y_in:.4dot}} (root of the squared differences added): the drawing's ⌖Ø.010. Recess Ø{{cad.cap_recesses_dia_min_in:.3dot}}–{{cad.cap_recesses_dia_max_in:.3dot}} (DRO difference + twice the probe radius, .1143), {{cad.cap_recesses_depth_min_in:.3dot}}–{{cad.cap_recesses_depth_max_in:.3dot}} deep (the two Z apart less .0130). Out: stop, note it in the logbook."
+instruction = "Console `M6 T99`, the 3D probe, `G54` kept (Reading a size): in each rear socket, ball .75 below the boss top (below the recess), its middle in X and Y (a hole's middle), written in the logbook by hole-table tag, A3 (WEST) and A1 (EAST): MHA-FR-01 bores its sockets to them; the recess's size the same way, ball .30 below the boss top; on the west (−X) boss, ball .10 below its top, the keeper step's place, touching toward +Y. Each recess's depth: the places on Z (a face's place) of the boss top and, at the socket's centre X−.4650, of the socket's edge."
+inspection = "Each socket's middle within .005 of X ±{{process.socket_x_in:.4dot}}, Y {{process.socket_y_in:.4dot}} (root of the squared differences added): the drawing's ⌖Ø.010. Recess Ø{{cad.cap_recesses_dia_min_in:.3dot}}–{{cad.cap_recesses_dia_max_in:.3dot}} (its size), {{cad.cap_recesses_depth_min_in:.3dot}}–{{cad.cap_recesses_depth_max_in:.3dot}} deep (the two places on Z apart less .0130). Out: stop, note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [196.8754, 197.1294] },
   { gauge = "mill-y-dro", band_mm = [111.887, 112.141] },
@@ -1957,8 +1957,8 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Still `T99`: in the gooseneck .30 down, four touches, its centre's DRO X and Y. On EAST's set boss, ball .30 below the top at DRO Y.1216 (above the spot face), one touch toward −X on its face."
-inspection = "Gooseneck DRO X {{process.socket_x_in:.4dot}}, Y .1216, each within .005; both readings written in the logbook (Op 940 needs them). Set boss face {{cad.set_boss_face_from_axis_min_in:.2dot}}–{{cad.set_boss_face_from_axis_max_in:.2dot}} from its axis (DRO X apart less .0571), so the spot face .12 below is {{cad.set_spot_from_axis_min_in:.2dot}}–{{cad.set_spot_from_axis_max_in:.2dot}}. Keeper step {{cad.keeper_reliefs_from_socket_min_in:.3dot}}–{{cad.keeper_reliefs_from_socket_max_in:.3dot}} from the socket (DRO Y apart less .0571). Out: stop, note it in the logbook."
+instruction = "Still `T99`, `G54` kept (Reading a size): in the gooseneck .30 down, its middle in X and Y (a hole's middle). On EAST's set boss, ball .30 below the top at Y.1216 (above the spot face), its face's place, touching toward −X."
+inspection = "Gooseneck middle X {{process.socket_x_in:.4dot}}, Y .1216, each within .005; both written in the logbook (Op 940 needs them). Set boss face {{cad.set_boss_face_from_axis_min_in:.2dot}}–{{cad.set_boss_face_from_axis_max_in:.2dot}} from its axis (its place's X apart from the gooseneck's middle), so the spot face .12 below is {{cad.set_spot_from_axis_min_in:.2dot}}–{{cad.set_spot_from_axis_max_in:.2dot}}. Keeper step {{cad.keeper_reliefs_from_socket_min_in:.3dot}}–{{cad.keeper_reliefs_from_socket_max_in:.3dot}} from the socket (its place's Y apart from the socket's middle). Out: stop, note it in the logbook."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [2.9616, 3.2156] }, { gauge = "mill-x-dro", band_mm = [196.8754, 197.1294] }, { gauge = "mill-x-dro", band_mm = "{{cad.set_boss_face_from_axis_band_mm}}" }, { gauge = "mill-y-dro", band_mm = "{{cad.keeper_reliefs_from_socket_band_mm}}" }]
 
 [[setups.operations]]
@@ -1966,7 +1966,7 @@ instruction = "Unclamp, MB-6 first; turn the frame end for end about its boss pa
 instruction_detailed = "Unclamp, MB-6 first; turn the frame end for end on its blocks about its boss pattern's centre as Op 610 (R1 FRONT now away, toward the column, WEST toward +X); the jack, the fifth block and the two risers moved 1.18 along X with the crossbar; jacks under the front half, step clamps on the rear rail and the MB-6 on the crossbar's web as Setup 18; sweep D; clamp snug. 3D probe .10 down the front E hole as Op 860, then `G10 L20 P1 X-.5906` (E hole −.5906 from the socket pattern's centre) and `G10 L20 P1 Y3.5560` (front E hole +3.5560 from the socket pattern's centre), top up. Ball on a block's top: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
-instruction = "Still `T99`, in this `G54`, before file 23: the gooseneck .30 down, four touches as Op 920, its centre's DRO X and Y. The front zero's offsets: e_X = <this DRO X + Op 920's DRO X>, e_Y = <this DRO Y + Op 920's DRO Y> (the same bore, read from both halves' zeros with the frame turned between: each 0 when the two zeros agree); write both in the logbook."
+instruction = "Still `T99`, in this `G54`, kept, before file 23: the gooseneck .30 down, its middle in X and Y as Op 920. The front zero's offsets: e_X = <this middle's X + Op 920's X>, e_Y = <this middle's Y + Op 920's Y> (the same bore, read from both halves' zeros with the frame turned between: each 0 when the two zeros agree); write both in the logbook."
 inspection = "Each offset within .005. Past it, every front socket is out (file 21 bored their lower halves from this zero): stop, note it in the logbook, file 23 not run."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = [0.0, 0.127] }, { gauge = "mill-y-dro", band_mm = [0.0, 0.127] }]
 
@@ -2027,7 +2027,7 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 
 [[setups.operations]]
 instruction = "Console `M6 T99`, the 3D probe: the front sockets, recesses and west keeper step as the rear's, the step touched toward +Y; the front sockets' centres written in the logbook as A4 (WEST) and A2 (EAST). Probe out: the grip, boss tops and tubes as the Check says."
-inspection = "As Ops 910 and 920's, front DRO Y {{process.socket_y_in:.4dot}}, each socket's reading first less Op 940's offsets (X less e_X, Y less e_Y). Grip {{cad.underside_grip_min_in:.3dot}}–{{cad.underside_grip_max_in:.3dot}} top to A beside each ream (calipers, from the crossbar's side); each boss top {{cad.boss_tops_above_top_min_in:.3dot}}–{{cad.boss_tops_above_top_max_in:.3dot}} above the top (caliper depth rod), logged by its B number; a tube (MHA-FR-03) slides into each socket, no rock. Out: stop, note it in the logbook."
+inspection = "As Ops 910 and 920's, front Y {{process.socket_y_in:.4dot}}, each socket's middle first less Op 940's offsets (X less e_X, Y less e_Y). Grip {{cad.underside_grip_min_in:.3dot}}–{{cad.underside_grip_max_in:.3dot}} top to A beside each ream (calipers, from the crossbar's side); each boss top {{cad.boss_tops_above_top_min_in:.3dot}}–{{cad.boss_tops_above_top_max_in:.3dot}} above the top (caliper depth rod), logged by its B number; a tube (MHA-FR-03) slides into each socket, no rock. Out: stop, note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [196.8754, 197.1294] },
   { gauge = "mill-y-dro", band_mm = [111.887, 112.141] },

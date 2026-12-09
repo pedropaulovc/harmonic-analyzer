@@ -192,7 +192,13 @@ rows = [
   # - X, Y: section 4 step 1 (Zero tab, X/Y/XY and the corner; 5-10 mm off
   #   each face, the ball below the top; the connection test; Work X/Y from
   #   the slow F30 trigger ± the tip radius, the head left 2 mm off the last
-  #   face). .0571 is that radius in inches, half the effective tip, 2.903
+  #   face). The page narrows the start to .20-.25 in (5-6.35 mm), inside
+  #   the manual's 5-10 mm: the cam files' reach and jog checks take a touch
+  #   from .25 (6.35 mm) off the face, and at 10 mm fr_harmonic_base and
+  #   sm_gooseneck would pass the mill's Y reach (approved by Main
+  #   2026-12-09, #4222). After any widget step, `G20` before a DRO reading
+  #   or a typed inch line: the widget leaves `G21` (section 2).
+  #   .0571 is that radius in inches, half the effective tip, 2.903
   #   mm, calibrated at F30 mm/min (cnc.toml cnc.touch-probe; owner ruling
   #   2026-12-08: "travelers adopt F30 and .0571, matching the widget";
   #   #4213; Appendix B).
@@ -207,7 +213,7 @@ rows = [
   # - No widget: Appendix C, macros for Z zero + setter reference (0) and the
   #   setter, none for X or Y; for X and Y the page prints Appendix A's "3D
   #   probe out of service" line, "No XY probing: zero X and Y by hand".
-  ["Zeroing", "3D probe, spindle off, ball trued to .0002. Every zero comes from the trigger the controller latched, set by the probe widget, never from where the probe stopped: it coasts past the trigger. X, Y: Zero tab, X, Y or XY and the corner on the side the step touches from; the ball .20–.40 (5–10 mm) off each face and below its top; Probe, push the stylus for the connection test, Start probe. The face is then 0: the trigger plus or minus the probe radius, .0571. Z: the ball .12–.31 (3–8 mm) over a flat spot of the face; Tool change tab, Z zero + setter reference, tap the stylus sideways: Z0 on the face and its setter reference in one step; the head parks over the setter like a tool change. A step's entry after a touch names the face's value n and is never sent as printed (it would zero where the probe stopped): `G10 L20 P1 X<n − .0571>` touching toward +X, `X<n + .0571>` toward −X (Y alike), `Z<n>`. Zero that face with the widget as above; n = 0 then needs nothing more; any other n: axes stopped, `G10 L20 P1 X<the DRO X + n>` (Y, Z alike; a Z one as Shifting a zero says). No widget (the probing manual, Appendix C): Z by the macro named `0 Z zero + setter reference` in the Macro widget; it has no X or Y macro, and its Appendix A (3D probe out of service) says: no XY probing, zero X and Y by hand."],
+  ["Zeroing", "3D probe, spindle off, ball trued to .0002. Every zero comes from the trigger the controller latched, set by the probe widget, never from where the probe stopped: it coasts past the trigger. X, Y: Zero tab, X, Y or XY and the corner on the side the step touches from; the ball .20–.25 (5–6.35 mm) off each face (in a hole too small for that, centred in it by eye) and below its top; Probe, push the stylus for the connection test, Start probe. The face is then 0: the trigger plus or minus the probe radius, .0571. Z: the ball .12–.31 (3–8 mm) over a flat spot of the face; Tool change tab, Z zero + setter reference, tap the stylus sideways: Z0 on the face and its setter reference in one step; the head parks over the setter like a tool change: X and Y back over the work before any Z move. After either, `G20` (every widget step leaves `G21`) before reading the DRO or typing a line. A step's entry after a touch names the face's value n and is never sent as printed (it would zero where the probe stopped): `G10 L20 P1 X<n − .0571>` touching toward +X, `X<n + .0571>` toward −X (Y alike), `Z<n>`. Zero that face with the widget as above, then `G20`; n = 0 then needs nothing more; any other n: axes stopped, `G10 L20 P1 X<the DRO X + n>` (Y, Z alike; a Z one as Shifting a zero says). No widget (the probing manual, Appendix C): Z by the macro named `0 Z zero + setter reference` in the Macro widget; it has no X or Y macro, and its Appendix A (3D probe out of service) says: no XY probing, zero X and Y by hand."],
   # A size between two opposite faces, read on the latched trigger as the
   # probing manual's Appendix B step 6 checks its gauge block: X from one
   # side, Status, note G54 X; X from the other, Status again; the G54 X

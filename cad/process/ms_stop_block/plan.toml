@@ -539,7 +539,7 @@ inspection = "The {{process.slot_nogo_pin_in:.3dot}} pin does NOT enter the test
 gauge_checks = [{ gauge = "pin-gauges", band_mm = ["{{process.slot_cut_min_mm}}", "{{process.slot_cut_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "If the {{process.slot_nogo_pin_in:.3dot}} pin enters: set another unchipped 1/8 in end mill at least .60 out, console `M6 T2`, and repeat Op 200's MDI with `G0 X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_far_y_mm:in.4dot}}` (the waste end by the moving jaw), then the pin. It enters there too: do not run the rebate; get a 1/8 in end mill that passes and note the two failed cutters in the logbook."
+instruction = "If the {{process.slot_nogo_pin_in:.3dot}} pin enters: set another unchipped 1/8 in end mill at least .60 out, console `M6 T2`, and repeat Op 200's MDI with `G0 X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_far_y_mm:in.4dot}}` (the waste end by the moving jaw), then the pin. It enters there too: note the two failed cutters in the logbook, get a new 1/8 in end mill, set it the same way and repeat Op 200's MDI with `G0 X{{process.slot_test_x_mm:in.4dot}} Y-.6250` (the waste end's middle, solid between the two test holes), then the pin. It passes: on to Op 220. It enters a third time: stop, do not run the rebate."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -634,7 +634,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", alon
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.far_top_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{cad.envelope_y_mm}}", y = "{{cad.envelope_z_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "Before the slice goes back in, repeat Setup 7's Z0: the jaws open, 3D probe, ball over the fixed-jaw parallel: `G10 L20 P1 Z0`; raise Z. Then clamp the slice as Holding says and repeat Setup 7's 3D probe X0 on the top face (left) and Y0 on the fixed jaw."
+instruction = "Before the slice goes back in: Op 280 faced Op 30's L away; mark L again with marking fluid on the faced locating end. Repeat Setup 7's Z0: the jaws open, 3D probe, ball over the fixed-jaw parallel: `G10 L20 P1 Z0`; raise Z. Then clamp the slice as Holding says and repeat Setup 7's 3D probe X0 on the top face (left) and Y0 on the fixed jaw."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -879,7 +879,7 @@ speed_kind = "other"
 tool = "tap-2-56-bottoming"
 drilling = "none"
 sizing = "other"
-instruction = "Same hole, the 2-56 bottoming tap in the wrench: start it by hand in the plug tap's thread, jog Z down to push the guide's point fully home in the wrench, and tap under the tap guide to the same DRO Z (the noted Z less {{process.plate_tap_reach_mm:in.3dot}}), read with the point pushed fully home; never past it: the pilot is only {{cad.plate_tap_1_drill_depth_min_in:.2dot}} deep. Jog Z up clear, back the tap out, blow the hole out."
+instruction = "Same hole, the 2-56 bottoming tap: first its own depth reference as Op 590 (each tap stands out of the wrench its own amount): note that DRO Z. Start it by hand in the plug tap's thread, the guide's point fully home, and tap to that Z less {{process.plate_tap_reach_mm:in.3dot}}, read with the point pushed home; never past it: the pilot is only {{cad.plate_tap_1_drill_depth_min_in:.2dot}} deep. Jog Z up clear, back the tap out, blow the hole out."
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
@@ -919,7 +919,7 @@ instruction = "Deburr the plate holes' mouths flush with the mating face (scrape
 
 [[setups.operations]]
 instruction = "Final check, the sizes accepted at their setups: length (Setup 8), height (Setup 5), the rebate and back wall (Setup 6), the chamfers (Setups 7, 9), the thumb hole (Setup 10), the plate threads (Setup 13)."
-inspection = "The plate screws its two 2-56 screws down flat, the locating ends and edges flush; a 4-40 thumbscrew runs into the rebate. A failure: go back to the setup listed for that feature and do what its check says."
+inspection = "The plate screws its two 2-56 screws down flat, the locating ends and edges flush; a 4-40 thumbscrew runs into the rebate. A screw that will not seat: Op 640. A thumbscrew that binds: Op 470. Block and plate not flush at the locating ends or edges (the pair drilling put them out of line): scrap the block; make another from Setup 1, paired to this plate as Op 540 says."
 gauge_checks = "other"
 
 [[setups.operations]]

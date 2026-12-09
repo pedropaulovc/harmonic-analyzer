@@ -179,7 +179,7 @@ y_set_mm = -145.0885
 # highest Y its files and touches take the spindle to (cam.py agrees them).
 bar_front_table_mm = 13.208
 bar_y0_table_mm = 156.845
-bar_jog_lo_mm = 147.629
+bar_jog_lo_mm = 151.439
 bar_jog_hi_mm = 17.653
 face_jog_lo_mm = 139.374
 face_jog_hi_mm = 11.677

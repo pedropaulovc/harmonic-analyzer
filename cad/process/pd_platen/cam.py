@@ -90,6 +90,9 @@ LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # list among these (the tap, the files and the scrapers are not).
 CAM_TOOLS = ("em-half", "spot", "drill-50", "drill-27", "em-quarter", "tap-guide")
 IN = 25.4
+# A probe touch starts the ball's centre this far off the face (the standing
+# page's Zeroing row, .20-.25 in): the reach checks take the far end.
+PROBE_START_MM = 0.25 * IN
 # The Fisher tap guide's overall length, 3 1/8 in (its sellers' size,
 # cad/config/shop-equipment/ tools.tap-guide-fisher): the most it stands
 # below the collet face.
@@ -1312,8 +1315,8 @@ def context(
     # bar_front_table_mm behind the table's front edge, so each setup's
     # files run in one placement, G54 Y0 bar_y0_table_mm behind that edge.
     # Each reaches its files' moves and its touches (Setup 2's front-edge Y
-    # touch from the probe radius and 2.54 in front of it, Setup 6's Z
-    # touch); the rear-most of what stands there is the bar's back edge, or
+    # touch from the probe radius and PROBE_START_MM in front of it, Setup
+    # 6's Z touch); the rear-most of what stands there is the bar's back edge, or
     # the largest blank's once bonded (the step clamps stand on the bar's
     # ends within its width, their studs in front of its back edge).
     _agree(plan, "bar_y0_table_mm", p["bar_front_table_mm"] + y0_bar)
@@ -1321,7 +1324,7 @@ def context(
     lines_of |= {key: section["gcode"] for key, section in manual.items()}
     bonded = max(bar_y[1], blank_y[1])
     placements = (
-        ("bar", ("Setup 2",), PROGRAMS[0:2], [_r(-(y0_bar + probe_r + 2.54))], bar_y[1]),
+        ("bar", ("Setup 2",), PROGRAMS[0:2], [_r(-(y0_bar + probe_r + PROBE_START_MM))], bar_y[1]),
         ("face", ("Setup 3", "Setup 4", "Setup 5"), PROGRAMS[2:3], [], bonded),
         ("platen", ("Setup 6",), PROGRAMS[3:], [p["z_touch_y_mm"]], bonded),
     )

@@ -742,7 +742,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The floor's station: 3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); down on the floor beside its centre (Y.1500); write the `G54` Z as H1. Then the socket with a telescoping gauge on the micrometer, two readings 90° apart halfway down; write the smaller as S1min and the larger as S1max (Setup 8 turns this socket's plug between them). Scribe one short line on the body beside this socket: 1."
+instruction = "The floor's station: 3D probe in (console `M6 T99`, Measure tool); the floor's place on Z beside its centre (Y.1500), `G54` kept (Reading a size, a face's place): write it as H1. Then the socket with a telescoping gauge on the micrometer, two readings 90° apart halfway down; write the smaller as S1min and the larger as S1max (Setup 8 turns this socket's plug between them). Scribe one short line on the body beside this socket: 1."
 inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}} at both readings; the plug's window, S1max − .003 to S1min − .0005, {{process.bond_window_min_in:.4dot}} wide or more (the plug is turned to fit the socket as measured)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.cone_boss_socket_dia_band_mm}}" }]
 
@@ -820,7 +820,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); probe its floor and read the socket as in Setup 5; write the floor's Z as H2, the smaller reading as S2min and the larger as S2max. Scribe two short lines on the body beside it: 2."
+instruction = "3D probe in (console `M6 T99`, Measure tool); its floor's place on Z, `G54` kept (Reading a size, a face's place), and the socket read as in Setup 5; write the floor's place as H2, the smaller reading as S2min and the larger as S2max. Scribe two short lines on the body beside it: 2."
 inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}} at both readings; the plug's window, S2max − .003 to S2min − .0005, {{process.bond_window_min_in:.4dot}} wide or more."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.cone_boss_socket_dia_band_mm}}" }]
 
@@ -1076,8 +1076,8 @@ instruction = "3D probe in. `G54` Y0, Z0 on the body about .75 toward the foot f
 instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball .40 above the axis about .75 left of the pads' axis: Y0 midway between the body's two sides as Reading a size says, from −Y first, Z up, across and down between them; Z up, over Y0 on the body's top, `G10 L20 P1 Z<Db/2>` (Db the body reading, Setup 3). Then Z up to `Z1.0000` (clear over the level sleeve), X right until the ball stands about .15 right of the top face, Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571); X right .2, Z up clear."
 
 [[setups.operations]]
-instruction = "Sleeve upright: 30 more crank turns the same way to the same hole; then the jack set back under the sleeve's N end, run up to touch. At X+{{process.separation_aim_in:.3dot}} touch the probe on the sleeve's −Y side at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}; read the work Y each time. Lower the jack, move the crank one hole of the 15-hole circle toward the readings agreeing, always arriving at the hole the standard way (going back: past it by half a turn, then forward onto it), raise the jack, and touch again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero."
-inspection = "The two Y readings within {{process.upright_tol_in:.3dot}} of each other."
+instruction = "Sleeve upright: 30 more crank turns the same way to the same hole; then the jack set back under the sleeve's N end, run up to touch. At X+{{process.separation_aim_in:.3dot}} the place of the sleeve's −Y side (Reading a size; Op 610's Y0 kept) at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}. Lower the jack, move the crank one hole of the 15-hole circle toward the places agreeing, always arriving at the hole the standard way (going back: past it by half a turn, then forward onto it), raise the jack, and read both again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero."
+inspection = "The two places within {{process.upright_tol_in:.3dot}} of each other."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1162,7 +1162,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); down on the faced pad beside its centre; read the `G54` Z. Write it on the sheet as R: Op 770 sets the second pad's window from it."
+instruction = "3D probe in (console `M6 T99`, Measure tool); the faced pad's place on Z beside its centre, `G54` kept (Reading a size, a face's place). Write it on the sheet as R: Op 770 sets the second pad's window from it."
 inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}}."
 gauge_checks = "other"
 
@@ -1199,7 +1199,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); down on the faced N end beside the bore; read the `G54` Z and write it as F on the traveler (Setup 16 sets X0 from it)."
+instruction = "3D probe in (console `M6 T99`, Measure tool); the faced N end's place on Z beside the bore, `G54` kept (Reading a size, a face's place): write it as F on the traveler (Setup 16 sets X0 from it)."
 inspection = "N face Z+{{cad.crank_boss_faces_station_min_in:.3dot}}–{{cad.crank_boss_faces_station_max_in:.3dot}} (its distance from the post's axis)."
 gauge_checks = "other"
 
@@ -1236,7 +1236,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); probe the faced pad as in Setup 12. Its window: from {{cad.cone_boss_north_face_length_min_in:.3dot}} − R to {{cad.cone_boss_north_face_length_max_in:.3dot}} − R (R the first pad's reading, Op 690), inside the band below."
+instruction = "3D probe in (console `M6 T99`, Measure tool); the faced pad's place on Z as in Setup 12. Its window: from {{cad.cone_boss_north_face_length_min_in:.3dot}} − R to {{cad.cone_boss_north_face_length_max_in:.3dot}} − R (R the first pad's place, Op 690), inside the band below."
 inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}} and inside its window: the faces {{cad.cone_boss_north_face_length_min_in:.3dot}}–{{cad.cone_boss_north_face_length_max_in:.3dot}} apart."
 gauge_checks = "other"
 
@@ -1375,7 +1375,7 @@ instruction = "Lower the jack screw (or the stack) and take it out; unclamp; the
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 on the first counterbore's centre; Z0 the top face: 3D probe."
-instruction_detailed = "3D probe in (console `M6 T99`, no Measure tool: it sets Z0). The ball in the counterbore, .13 below the top face: X0 midway between its walls as Reading a size says, toward −X first; `G0 X0`; Y0 midway the same way, toward −Y first; `G0 Y0`; Z up clear. Over the top face at `X.4000 Y0`: `G10 L20 P1 Z0`; Z up clear."
+instruction_detailed = "3D probe in (console `M6 T99`, no Measure tool: it sets Z0). The ball in the counterbore, .13 below the top face, centred in it by eye: the Ø.453 leaves the ball about .17 off each wall, closer than the standing page's .20–.25 (no room for more). X0 midway between its walls as Reading a size says, toward −X first; `G0 X0`; Y0 midway the same way, toward −Y first; `G0 Y0`; Z up clear. Over the top face at `X.4000 Y0`: `G10 L20 P1 Z0`; Z up clear."
 
 [[setups.operations]]
 fluid = "drill"
@@ -1405,7 +1405,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The other hole: 3D probe in (console `M6 T99`, no Measure tool: X and Y only); `G54` X0 Y0 on its counterbore's centre as in Op 920, Z0 kept; run the file again (Ops 930–940). Then, before unclamping, each hole with pin gauges from the top."
+instruction = "The other hole: 3D probe in (console `M6 T99`, no Measure tool: X and Y only); `G54` X0 Y0 on its counterbore's centre as in Op 920 (the ball about .17 off each wall), Z0 kept; run the file again (Ops 930–940). Then, before unclamping, each hole with pin gauges from the top."
 inspection = "The {{cad.mount_east_dia_min_in:.3dot}} GO pin, held by its end, enters its full length from the counterbore floor; the {{cad.mount_east_dia_max_in:.3dot}} NO-GO pin (the band's upper limit, DRILLED HOLES +.004/0) does not enter."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.mount_east_dia_band_mm}}" }]
 

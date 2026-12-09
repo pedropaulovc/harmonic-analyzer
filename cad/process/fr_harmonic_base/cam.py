@@ -87,6 +87,9 @@ LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # list among these (the saw, the hand tools, the collets and taps are not).
 CAM_TOOLS = ("em-3-8", "spot", "drill-43", "drill-7", "chamfer", "spotface-em", "stub-4", "drill-21", "tap-guide")
 IN = 25.4
+# A probe touch starts the ball's centre this far off the face (the standing
+# page's Zeroing row, .20-.25 in): the reach and jog checks take the far end.
+PROBE_START_MM = 0.25 * IN
 # ANSI #2 combined drill and countersink, 60° included (catalogue sizes).
 CENTRE_DRILL = {"body_mm": 3 / 16 * IN, "pilot_mm": 5 / 64 * IN, "pilot_length_mm": 5 / 64 * IN, "point_deg": 60.0}
 DRILL_POINT_DEG = 118.0
@@ -1216,8 +1219,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # and the rear-most Y of what stands on the table (the part's face
     # toward the column: blocks, clamps and studs all stand in front of it).
     # Probe touches: the ball's centre at the face plus its radius
-    # and the start's 2.54 clear.
-    touch = p["probe_radius_mm"] + 2.54
+    # and the start's PROBE_START_MM clear.
+    touch = p["probe_radius_mm"] + PROBE_START_MM
     # The WP-500's body (R .83) clears only what stands at most .80 over the
     # ball (#4222). Deck up, Setup 10 sets Y on the deck plate's milled far
     # edge at Z2.0000 (lower, the plate stands .25 inboard over the far
@@ -1268,10 +1271,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # past their feet's ends fit its length.
     if cross_out + 4 * IN + p["cross_strap_out_mm"] > p["table_x_mm"] / 2:
         raise ValueError("the cross seats' plates and step clamps reach past the table's ends")
-    # Its touches: the flange's ends toward ∓X (from 2.54 outside), the
-    # ball 1/4 in out from the uprights; the land toward +Y; Z at Y-1.
+    # Its touches: the flange's ends toward ∓X (from PROBE_START_MM outside),
+    # the ball 1/4 in out from the uprights; the land toward +Y; Z at Y-1.
     cross_touch_x = flange[0] + touch
-    cross_reach = {"x": [-cross_touch_x, cross_touch_x], "y": [-IN / 4, -(p["cross_probe_y_mm"] + 2.54), -IN]}
+    cross_reach = {"x": [-cross_touch_x, cross_touch_x], "y": [-IN / 4, -(p["cross_probe_y_mm"] + PROBE_START_MM), -IN]}
 
     clampings = [
         {"name": "01 plate (each run)", "jog": "plate", "programs": ["fr-harmonic-base-01-plate"],

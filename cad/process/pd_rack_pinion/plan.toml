@@ -535,14 +535,14 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Touch the block's top downward, mid-block: `G10 L20 P1 Z0`. `G0 Z<C + 1.9000>`; the ball 1.8 in front of the blank's middle; `G0 Z<C + .9000>` (lower, the probe's body hits the blank); touch toward +Y: N = the DRO Y. `G0 Z<C + 1.9000>`, `G0 Y<N + 3.3000>`, `G0 Z<C + .9000>`; touch toward −Y: `G10 L20 P1 Y<half of (the DRO Y − N)>` (half the span; the radius cancels): Y0 on the axis."
+instruction = "3D probe in (console `M6 T99`). Z0 on the block's top, mid-block: `G10 L20 P1 Z0` (Zeroing). X and Y back over the work, the ball 1.6 in front of the blank's middle; `G0 Z<C + 1.9000>`, `G0 Z<C + .9000>` (lower, the probe's body hits the blank). Y0 midway between the blank's front and back, the front first (Reading a size); to cross: `G0 Z<C + 1.9000>`, `G0 Y2.9000`, `G0 Z<C + .9000>`. Y0 then stands on the axis."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "R. `G0 Z<C + 1.7500>` (over the rims), `G0 X{{process.x_touch_y_in:.4dot}} Y0` (over the blank's rim). Touch its top downward: write R = DRO Z − C. Raise; probe out."
+instruction = "R. `G0 Z<C + 1.7500>` (over the rims), `G0 X{{process.x_touch_y_in:.4dot}} Y0` (over the blank's rim). Its top's place on Z (Reading a size, a face's place; Z alike), Z0 back on the block's top: write R = that place − C. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"

@@ -109,8 +109,9 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
 
 def test_the_mounting_holes_go_right_through_from_the_top(ctx) -> None:
     """One drill from the counterbore floor, its full diameter .04 past the
-    foot: no second half from the foot to meet (owner default (B),
-    2026-12-09), and its point stops above the vise bed under the parallels."""
+    foot: no second half from the foot to meet (delegated ruling (Main)
+    2026-12-09, #2144), and its point stops above the vise bed under the
+    parallels."""
     p = PLAN["parameters"]
     cbore = FEATURES["features"]["mount_east_counterbore"]["depth"]
     height = FEATURES["features"]["body"]["height_nominal"]

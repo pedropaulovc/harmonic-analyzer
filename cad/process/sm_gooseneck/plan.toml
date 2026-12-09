@@ -396,10 +396,10 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.plate_length_mm}
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Clamp plate A on the spoil board as the holding says; each strap's nut snug only." },
-  { kind = "action", text = "Console `M6 T99` (3D probe). Touch the back edge 1/2 in from each end, toward −Y, backing off +Y between; tap the plate round until the two Y readings agree within .002." },
-  { kind = "action", text = "Tighten each strap's nut; touch both again." },
-  { kind = "check", text = "The two Y readings within .002: the back edge lies along X." },
-  { kind = "stop", text = "Over: nuts back to snug, tap the plate round, tighten, touch both again." },
+  { kind = "action", text = "Console `M6 T99` (3D probe). The back edge's place 1/2 in from each end, touching toward −Y (Reading a size; any `G54`); tap the plate round until the two agree within .002." },
+  { kind = "action", text = "Tighten each strap's nut; read both places again." },
+  { kind = "check", text = "The two places within .002: the back edge lies along X." },
+  { kind = "stop", text = "Over: nuts back to snug, tap the plate round, tighten, read both places again." },
 ]
 
 [[setups.operations]]
@@ -495,10 +495,10 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.plate_length_mm}
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Clamp plate B on the spoil board as the holding says; each strap's nut snug only." },
-  { kind = "action", text = "Console `M6 T99` (3D probe). Touch the back edge 1/2 in from each end, toward −Y, backing off +Y between; tap the plate round until the two Y readings agree within .002." },
-  { kind = "action", text = "Tighten each strap's nut; touch both again." },
-  { kind = "check", text = "The two Y readings within .002: the back edge lies along X." },
-  { kind = "stop", text = "Over: nuts back to snug, tap the plate round, tighten, touch both again." },
+  { kind = "action", text = "Console `M6 T99` (3D probe). The back edge's place 1/2 in from each end, touching toward −Y (Reading a size; any `G54`); tap the plate round until the two agree within .002." },
+  { kind = "action", text = "Tighten each strap's nut; read both places again." },
+  { kind = "check", text = "The two places within .002: the back edge lies along X." },
+  { kind = "stop", text = "Over: nuts back to snug, tap the plate round, tighten, read both places again." },
 ]
 
 [[setups.operations]]

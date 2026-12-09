@@ -135,9 +135,9 @@ LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 CAM_TOOLS = ("em-3-8", "spot", "drill-13-32", "drill-5-16", "chamfer")
 IN = 25.4
 # A probe touch's reach (the standing page's Zeroing row): the ball's centre
-# starts .05-.10 off the face, so it stands at most .10 plus the probe's
+# starts .20-.25 off the face, so it stands at most .25 plus the probe's
 # radius .0571 (cnc.touch-probe effective tip 2.903 mm) off it.
-PROBE_OFF_MM = 0.10 * IN + 2.903 / 2
+PROBE_OFF_MM = 0.25 * IN + 2.903 / 2
 # The plan's touches on the sawn ends and the jacks' check touches stand
 # 1/4 in in from the far bar edge.
 EDGE_IN_MM = 0.25 * IN
