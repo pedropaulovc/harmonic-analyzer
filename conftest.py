@@ -426,6 +426,8 @@ def pytest_configure(config):
     and whatever ``NOSW_GUARD`` says, the watchdog's hard exit is refused the
     same way instead of ending pytest.
     """
+    if _TEST_SHARD:
+        _test_shard(_TEST_SHARD)  # a bad value fails before any worker starts
     _install_cloud_guard(config)
     _memoize_doit_plugin_entry_points()
     if "HARMONIC_BUILDGRAPH_CACHE" not in os.environ:
@@ -642,6 +644,16 @@ def saved_native_bytes():
     return native
 
 
+def _test_shard(shard: str) -> tuple[int, int]:
+    """``(i, N)`` from ``HARMONIC_TEST_SHARD`` (``i/N``, ``1 <= i <= N``)."""
+    index, _, count = shard.partition("/")
+    if not all(part.isascii() and part.isdigit() for part in (index, count)) or not (
+        1 <= int(index) <= int(count)
+    ):
+        raise pytest.UsageError(f"HARMONIC_TEST_SHARD must be i/N with 1 <= i <= N, not {shard!r}")
+    return int(index), int(count)
+
+
 @pytest.hookimpl(optionalhook=True)
 def pytest_configure_node(node):
     """xdist controller: hand this session's test shard to each worker."""
@@ -657,13 +669,11 @@ def pytest_collection_modifyitems(config, items):
     shard = getattr(config, "workerinput", {}).get("harmonic_test_shard", _TEST_SHARD)
     if not shard:
         return
-    index, _, count = shard.partition("/")
-    if not (index.isdigit() and count.isdigit() and 1 <= int(index) <= int(count)):
-        raise pytest.UsageError(f"HARMONIC_TEST_SHARD must be i/N with 1 <= i <= N, not {shard!r}")
+    index, count = _test_shard(shard)
     keep, drop = [], []
     for item in items:
         bucket = int.from_bytes(hashlib.sha256(item.nodeid.encode()).digest()[:8], "big")
-        (keep if bucket % int(count) == int(index) - 1 else drop).append(item)
+        (keep if bucket % count == index - 1 else drop).append(item)
     if drop:
         config.hook.pytest_deselected(items=drop)
     items[:] = keep

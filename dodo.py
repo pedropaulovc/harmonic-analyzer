@@ -4106,6 +4106,13 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
                     "recipe_shop_evidence": [
                         _rel_tag(path) for path in shop_evidence_files
                     ],
+                    # A sharded run (conftest.py, CI) passed only its shard:
+                    # switching to or from one re-runs the gate.
+                    **(
+                        {"test_shard": os.environ["HARMONIC_TEST_SHARD"]}
+                        if os.environ.get("HARMONIC_TEST_SHARD")
+                        else {}
+                    ),
                 }
             )
         ],
