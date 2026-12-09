@@ -2165,7 +2165,7 @@ subscription.
 
 ### CI read access (GitHub Actions OIDC)
 
-The `cam` job in `.github/workflows/offline-gates.yml` restores feature
+The `cam` job in `.github/workflows/offline-cam.yml` restores feature
 bundles from the cache with no stored secret. GitHub's OIDC token is federated
 to the user-assigned managed identity `id-harmonic-ci-cache-reader`
 (`RG-SOLIDWORKS-DEV`). That identity holds one role, `Storage Blob Data Reader`
@@ -2208,6 +2208,52 @@ the CAM step would probe. A bundle (`package:features:<part>`) is keyed on its
 restored part's exact bytes, so the preflight restores each present part first;
 a missing part makes its bundle missing too, and the farm command names only
 the bundle (it builds the part on the way).
+
+On a pull request the job posts only the CAM stems whose fingerprint differs
+from the PR base's (`cam_ci.fingerprints`); a push to main posts every stem.
+A stem's fingerprint digests its whole `cam:<stem>` closure: each cache leaf's
+key as its own action computes it (before anything is restored, so a bundle's
+key sees its part's `.execution` token as absent on both sides and moves with
+its other inputs and the part's key), every other task's source inputs (each
+file_dep no task in the closure produces) by doit's own content digest, the
+closure's task names, and `cam_ci._GLOBAL_INPUTS`, which no file_dep names:
+`dodo.py`, `pyproject.toml`, `uv.lock`, and the job itself (`offline-cam.yml`,
+which pins FreeCAD, `cam_ci.py`, and the FreeCAD positive control
+`test_cam_nc_freecad.py`). A global input that differs from the base scopes
+to every stem at once. Every generated input of the closure is
+produced inside it from those inputs, and a cache key names one archive, so a
+stem with an unchanged fingerprint posts what the base posts. The base is a
+second checkout fingerprinted by the same script in its own environment while
+the head is fingerprinted, so scoping adds about a minute; a base that cannot
+be fingerprinted scopes to every stem. With nothing in scope the job skips
+FreeCAD and the post.
+
+### CAM CI watcher (opt-in)
+
+`tools/cam_ci_watcher.py` closes the loop when an author did not run
+`farm_build.py run --ci-prereqs`. It needs farm access, so it runs on the
+submitter box from a clean checkout of main, outside OMP:
+
+```
+uv run --frozen python tools/cam_ci_watcher.py            # poll every 120 s
+uv run --frozen python tools/cam_ci_watcher.py --once --dry-run   # decide and log only
+```
+
+For a PR's current head whose `cam` job failed at `CAM cache preflight`, it
+reads the farm selection from that step's `::error` annotation and, once per
+head, launches `farm_build.py run <selection>` (tag `cam-watch`), cancels it if
+the head moves or the PR closes or turns draft, and after a green farm run
+re-runs the failed job (`gh run rerun <run> --failed`; `Offline CAM` is its own
+workflow so that its run has completed by then, since GitHub re-runs only
+completed runs). It skips draft and fork PRs and
+any selection over `--max-leaves` (16: a re-key that wide belongs to main or a
+release), adopts a farm run of the same commit that is already running instead
+of launching a second, keeps at most `--max-active` (2) runs of its own in
+flight, and never retries a failed farm run. Its state is
+`<runs root>/cam-watch/state.json`; to keep it running across logons, register
+the command as a scheduled task (`schtasks /Create /SC ONLOGON /TN
+HarmonicCamCiWatcher /TR "..."`) in a dedicated main worktree that you
+fast-forward with main.
 
 ### Caveats
 
