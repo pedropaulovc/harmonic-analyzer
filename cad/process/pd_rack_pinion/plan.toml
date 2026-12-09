@@ -70,7 +70,7 @@ standing = true
 title = "This job"
 rows = [
   ["Make first", "The backing plate for Setup 2: a 4 in square sawn off the 1/2 × 6 in 6061 bar, faces as supplied. The cutting arbor and its two backing discs for Setup 3 (Fixture to make): the arbor's journal is finished to this disc's bore after Setup 2."],
-  ["Fixture to make", "Setup 3's cutting arbor, 3/4 in 1018 CF round, 3.10 long: body Ø.75 as bought; journal Ø.480 × .60 from a square shoulder, until this disc's bore slides on by hand, no shake; 7/16-20 × .50 to the end; 60° centre in the end. Two Ø3.00 × .25 6061 backing discs, bore reamed .4800. 7/16-20 nut, flat washer."],
+  ["Fixture to make", "Setup 3's cutting arbor, 3/4 in 1018 CF round, 3.10 long: body Ø.75 as bought; journal Ø.480 × .60 from a square shoulder, until this disc's bore slides on by hand, no shake; 7/16-20 × .50 to the end; 60° centre in the end. Two Ø3.00 × .25 6061 backing discs, bore reamed .4800. 7/16-20 nut; a 7/16 USS flat washer, its .50 bore over the journal, so it bears on the outer disc however the stack's length falls against the journal's."],
   ["Faces", "Front face: the one faced in Setup 2; its bore mouth takes the chamfer. Rear face: the flat's own, never cut."],
   ["Mate", "The MHA-PD-17 hub's spigot is turned to this disc's bore: the disc goes on to the hub's traveler."],
 ]
@@ -160,7 +160,7 @@ leaf_in = 0.002
 # Clearances (pd-rack-pinion-01-teeth's moves, all at Z0, the axis height):
 # - the rapids along X run at y_index_in, the cutter's centre 1.583 + .875 +
 #   .25 = 2.708 off the axis: its edge 1.833 off, past the blank (1.583), the
-#   discs (1.50), the washer (.46), nut (.35) and the tailstock's quill
+#   discs (1.50), the USS washer (.63), nut (.35) and the tailstock's quill
 #   (about .5);
 # - along X the cutter spans x_start_in - .875 = -1.053 to x_end_in + .875
 #   = .925: the jaw faces stand at -1.218 or farther; the tailstock's
@@ -279,7 +279,7 @@ ref = "reamer-4800"
 
 [[tools]]
 id = "arbor"
-name = "Cutting arbor (Fixture to make) with its two Ø3.00 backing discs, 7/16-20 nut and flat washer"
+name = "Cutting arbor (Fixture to make) with its two Ø3.00 backing discs, 7/16-20 nut and 7/16 USS flat washer (.50 bore)"
 ref = "pd-rack-pinion-cutting-arbor"
 
 [[tools]]
@@ -524,14 +524,14 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Over the block's middle: touch its top downward, `G10 L20 P1 Z0`. `G0 Z<C + 1.9000>`; the ball over the blank's middle, 1.8 in front of its crest; `G0 Z<C + .9000>` (lower, the probe's body meets the blank); touch toward +Y: write the DRO Y: N. `G0 Z<C + 1.9000>`, `G0 Y<N + 3.3000>`, `G0 Z<C + .9000>`; touch toward −Y: `G10 L20 P1 Y<half of (the DRO Y − N)>`: Y0 on the axis."
+instruction = "3D probe in (console `M6 T99`). Touch the block's top downward, mid-block: `G10 L20 P1 Z0`. `G0 Z<C + 1.9000>`; the ball 1.8 in front of the blank's middle; `G0 Z<C + .9000>` (lower, the probe's body hits the blank); touch toward +Y: N = the DRO Y. `G0 Z<C + 1.9000>`, `G0 Y<N + 3.3000>`, `G0 Z<C + .9000>`; touch toward −Y: `G10 L20 P1 Y<half of (the DRO Y − N)>` (half the span; the radius cancels): Y0 on the axis."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0 and R. .3 past the outer disc's tail-side face, `G0 Y0`, `G0 Z<C + 1.1375>` (between the nut and the rim). From .05 off, touch toward −X: `G10 L20 P1 X<t + .0571>` (disc t + probe radius .0571). `G0 Z<C + 1.7500>` (over the rims), `G0 X{{process.x_touch_y_in:.4dot}} Y0` (over the blank's rim). Lower to .03–.05 over its top and touch downward: R = DRO Z − C. Raise; probe out."
+instruction = "X0 and R. .3 past the outer disc's tail-side face, `G0 Y0`, `G0 Z<C + 1.1375>` (between the nut and the rim). Touch toward −X: `G10 L20 P1 X<t + .0571>` (disc t + probe radius .0571). `G0 Z<C + 1.7500>` (over the rims), `G0 X{{process.x_touch_y_in:.4dot}} Y0` (over the blank's rim). Touch its top downward: write R = DRO Z − C. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -574,7 +574,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If the Y DRO at a finish pass is outside Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}, or W after space 18 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Index to the next space, uncut, as Op 250. From `G0 Y{{process.y_index_in:.4dot}}` at `X{{process.x_touch_y_in:.4dot}}`, touch a tooth's tip on the outside on the {{process.leaf_in:.3dot}} leaf as Op 240: the DRO Y should read Op 240's number. Off: set Y0 again with Op 240's `G10` and the MagXact. Same: cutter off, Ops 180–240 again (R probed afresh). Then Op 250 on round to space 150 and past space 1, the shallow spaces cut again. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, make another from Setup 1."
+instruction = "If the Y DRO at a finish pass is outside Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}, or W after space 18 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Index to the next space, uncut, as Op 250. From `G0 Y{{process.y_index_in:.4dot}}` at `X{{process.x_touch_y_in:.4dot}}`, touch a tooth's tip on the outside on the {{process.leaf_in:.3dot}} leaf as Op 240: the DRO Y should read Op 240's number. Off: set Y0 again with Op 240's `G10` and the MagXact. Same: cutter off, Ops 180–240 again, keeping R as first written (cut spaces may lie under the ball). Then Op 250 on round to space 150 and past space 1, the shallow spaces cut again. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, make another from Setup 1."
 
 [[setups.operations]]
 speed_kind = "other"
