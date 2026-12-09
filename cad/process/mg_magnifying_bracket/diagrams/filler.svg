@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
+  <!-- Setup 5: the two 3/4 in square fillers end to end along the jaws on
+       the 6 in set's 1-1/4 in pair, faced in one MDI level to h = .500 + D
+       − .001. Left: from above, 1.8 px/mm; right: a section across the
+       jaws, 3 px/mm. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="20">Setup 5: the fillers, one level by MDI</text>
+  <!-- From above, the fixed jaw at the top: the jaws to scale (158.67 mm,
+       285.6 px); the 1-1/4 in parallels 6 in long (274.3 px), 1/8 thick
+       (5.7 px), one against each jaw; the fillers 19.05 across (34.3 px),
+       each 25.4 along (45.7 px), centred (X0 at 163.1). -->
+  <rect class="clamp" x="66.0" y="50" width="285.6" height="20"/>
+  <text class="label-on-clamp" x="208.8" y="64" text-anchor="middle">fixed jaw</text>
+  <rect class="fixture-support" x="71.7" y="70" width="274.3" height="5.7"/>
+  <rect class="fixture-support" x="71.7" y="98.6" width="274.3" height="5.7"/>
+  <rect class="part-kept" x="163.1" y="70" width="45.7" height="34.3"/>
+  <rect class="part-kept" x="208.8" y="70" width="45.7" height="34.3"/>
+  <rect class="clamp" x="66.0" y="104.3" width="285.6" height="20"/>
+  <text class="label-on-clamp" x="110" y="118.3" text-anchor="middle">moving jaw</text>
+  <!-- The three passes at Y −.15, −.35, −.55 (6.9, 16.0, 25.1 px below the
+       fixed jaw's face) from X −.35 to 2.35 (147.1 to 270.5); the 1/2 in
+       end mill to scale (22.9 px) at the first pass's start. -->
+  <line class="arrow" x1="147.1" y1="76.9" x2="270.5" y2="76.9"/>
+  <line class="arrow" x1="270.5" y1="86.0" x2="147.1" y2="86.0"/>
+  <line class="arrow" x1="147.1" y1="95.1" x2="270.5" y2="95.1"/>
+  <circle class="cutter" cx="230" cy="86.0" r="11.43"/>
+  <circle class="datum" cx="163.1" cy="70" r="3.5"/>
+  <line class="leader" x1="166" y1="72" x2="376" y2="84"/>
+  <text class="datum-label" x="380" y="88">X0 the left filler's left end, Y0 the fixed jaw</text>
+  <line class="leader" x1="250" y1="80" x2="376" y2="132"/>
+  <circle class="leader-dot" cx="250" cy="80" r="2"/>
+  <text class="label" x="380" y="136">two fillers, 3/4 in square × 1.00</text>
+  <line class="leader" x1="340" y1="101" x2="376" y2="156"/>
+  <circle class="leader-dot" cx="340" cy="101" r="2"/>
+  <text class="label" x="380" y="160">1-1/4 in parallels, one against each jaw</text>
+  <text class="label" x="20" y="160">three passes: Y −.1500, −.3500, −.5500;</text>
+  <text class="label" x="20" y="176">X −.3500 to 2.3500</text>
+  <!-- Section across the jaws, 3 px/mm, the bed at y 360: parallels 31.75
+       tall (95.25 px) to y 264.75; jaw tops 44.95 above the bed (134.8 px)
+       at y 225.2; the fillers 19.05 tall (57.15 px) to y 207.6, faced to
+       h, nominally 18.30 above the parallels (y 209.9). -->
+  <text class="title" x="470" y="110">Section across the jaws:</text>
+  <rect class="clamp" x="470" y="225.2" width="30" height="134.8"/>
+  <rect class="fixture-support" x="500" y="264.75" width="9.5" height="95.25"/>
+  <rect class="fixture-support" x="547.7" y="264.75" width="9.5" height="95.25"/>
+  <rect class="part-kept" x="500" y="209.9" width="57.2" height="54.85"/>
+  <rect class="part-removed" x="500" y="207.6" width="57.2" height="2.3"/>
+  <rect class="clamp" x="557.2" y="225.2" width="30" height="134.8"/>
+  <line class="active-face" x1="500" y1="209.9" x2="557.2" y2="209.9"/>
+  <!-- The end mill on the middle pass (Y −.35: 26.7 px from the fixed
+       jaw's face), 12.7 mm (38.1 px), at h. -->
+  <path class="cutter" d="M545.7 205.3L545.7 172L507.6 172L507.6 205.3A19.05 4.6 0 0 0 545.7 205.3Z"/>
+  <line class="leader" x1="552" y1="208.5" x2="598" y2="190"/>
+  <text class="label" x="602" y="180">faced to h =</text>
+  <text class="label" x="602" y="196">.500 + D − .001</text>
+  <line class="leader" x1="587.2" y1="225.2" x2="600" y2="228"/>
+  <text class="label" x="604" y="232">{{process.filler_proud_mm:in.3dot}} over the jaw top</text>
+  <line class="leader" x1="557.2" y1="264.75" x2="600" y2="290"/>
+  <text class="datum-label" x="604" y="296">Z0 the parallels' top</text>
+  <line class="hidden" x1="460" y1="360" x2="597" y2="360"/>
+  <text class="label" x="470" y="380">the vise bed</text>
+</svg>

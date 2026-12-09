@@ -14,10 +14,10 @@
   <rect class="fixture-support" x="71.7" y="283.7" width="274.3" height="5.7"/>
   <!-- Under the middle (the end parallels are over 4 in apart): a 1-2-3 block
        lying flat, 3 in along the jaws and 2 in across (137.2 x 91.4 px),
-       the 1/2 in pair on edge on it, 4 in long; the same 1-1/2 in top. -->
+       the 6 in set's 1/2 in pair on edge on it, 6 in long (274.3 px); the same 1-1/2 in top. -->
   <rect class="fixture-support" x="140.2" y="134.0" width="137.2" height="91.4"/>
-  <rect class="fixture-support" x="117.4" y="171.0" width="182.9" height="5.7"/>
-  <rect class="fixture-support" x="117.4" y="183.0" width="182.9" height="5.7"/>
+  <rect class="fixture-support" x="71.7" y="171.0" width="274.3" height="5.7"/>
+  <rect class="fixture-support" x="71.7" y="183.0" width="274.3" height="5.7"/>
   <rect class="part-kept" x="160" y="70" width="97.7" height="219.5"/>
   <rect class="part-rest" x="71.65" y="289.5" width="274.3" height="5.7"/>
   <rect class="clamp" x="66.0" y="295.2" width="285.6" height="20"/>
@@ -45,10 +45,10 @@
   <line class="leader" x1="125.4" y1="73.0" x2="92" y2="114"/>
   <text class="label" x="20" y="130">1-1/2 in parallels</text>
   <text class="label" x="20" y="146">at the ends</text>
-  <line class="leader" x1="122" y1="174" x2="114" y2="180"/>
-  <circle class="leader-dot" cx="122" cy="174" r="2"/>
-  <text class="label" x="20" y="184">middle: 1-2-3</text>
-  <text class="label" x="20" y="200">block + 1/2 in pair</text>
+  <line class="leader" x1="100" y1="186" x2="95" y2="197"/>
+  <circle class="leader-dot" cx="100" cy="186" r="2"/>
+  <text class="label" x="20" y="208">middle: 1-2-3</text>
+  <text class="label" x="20" y="224">block + 1/2 in pair</text>
   <line class="leader" x1="125.4" y1="286.5" x2="108" y2="264"/>
   <text class="label" x="20" y="262">end parallel</text>
   <text class="label" x="380" y="76">foot's underside:</text>
