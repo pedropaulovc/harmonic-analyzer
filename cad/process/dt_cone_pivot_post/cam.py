@@ -113,6 +113,10 @@ PECK_REENTRY_MM = 0.5
 JAW_DEPTH_MM = IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
+# A Hole Wizard counterbore's Ø is a clearance pocket on the inch .XX grade,
+# ±.01 about its printed size (drawing guidelines rule 3,
+# cad/scripts/_wizard_pocket_band.py); the export carries the .XXX band.
+WIZARD_POCKET_BAND_MM = 0.01 * IN
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -510,6 +514,11 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     overlap = p["m_top_depth_mm"] + p["m_foot_depth_mm"] - (height + cbore_floor)
     if not 0 < overlap <= 5.0:
         raise ValueError(f"the two halves' full diameters overlap {overlap:.3f} mm, not 0-5")
+    cbore_nominal = _mid(g["cbore_dia"])
+    for key in ("cbore_dia_min_in", "cbore_dia_min_mm"):
+        _agree(plan, key, cbore_nominal - WIZARD_POCKET_BAND_MM)
+    for key in ("cbore_dia_max_in", "cbore_dia_max_mm"):
+        _agree(plan, key, cbore_nominal + WIZARD_POCKET_BAND_MM)
     cb_pitch = _cut(plan, "counterbores", "axial_doc_mm")
     mount_top_tip = top_full - _point(dm)
     mount_foot_tip = foot_full - _point(dm)

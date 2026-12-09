@@ -511,7 +511,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table'
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 6 }
 holding = "The piece's bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (the bar's face .15 out); the tail end's centre hole on the head tailstock's centre, snug, a dab of {{fluid.centre}} on it. The leaves' outside indicated {{process.leaves_tir_in:.4dot}} TIR. The head's spindle locked for every cut."
-datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs, made with no tool length offset (`G49`, Op 110). `G54`: X0 the tail-side face, +X toward the tail, set from the bar's face {{process.face_to_north_in:.4dot}} from it (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140)."
+datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs, made with no tool length offset (`G49`, Op 110) and no setter reference (no tool here is measured). `G54`: X0 the tail-side face, +X toward the tail, set from the bar's face {{process.face_to_north_in:.4dot}} from it (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140)."
 diagram = { file = "diagrams/leaves.svg", alt = "dt-cone-tip-gear-01-leaves, to scale, from above: the piece between the head's 3-jaw and its tailstock centre; the fly cutter's swing (R.288) on the operator's side with its centre .20 before the bar-side face over the spigot, the Y entry and the +X feed to .06 past the tail-side face arrowed." }
 envelope = { x_span_mm = 30.0, y_span_mm = 30.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.work_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.bar_out_mm}}", shortest_tool_mm = "{{process.bar_out_mm}}" }
 vise_hold = "other"
@@ -534,7 +534,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). The ball over the leaves' crest by eye; touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). `G0 Z.5000`: over the bar. Jog the ball over the spigot, .10 from the bar's face toward the tail; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch toward −X, on the bar's face: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (bar's face −{{process.face_to_north_in:.4dot}} + probe radius .0571): X0 the tail-side face. `G0 Z.5000`; probe out; console `G49`."
+instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`, no Measure tool). The ball over the leaves' crest by eye; touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). `G0 Z.5000`: over the bar. Jog the ball over the spigot, .10 from the bar's face toward the tail; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch toward −X, on the bar's face: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (bar's face −{{process.face_to_north_in:.4dot}} + probe radius .0571): X0 the tail-side face. `G0 Z.5000`; console `G49`."
 diagram = { file = "diagrams/probe.svg", alt = "To scale, from the front: the probe's ball on the bar's face, its bottom {{process.probe_over_axis_in:.2dot}} over the axis above the spigot; X0 the tail-side face {{process.face_to_north_in:.4dot}} toward the tail." }
 
 [[setups.operations]]
@@ -542,14 +542,14 @@ speed_kind = "other"
 tool = "bar"
 drilling = "none"
 sizing = "other"
-instruction = "The bit in the fly cutter bar by sheet MHA-DT-37-TL-00, steps 1–7, its face leading under `M3`. Calipers' outside jaws, one flat on the fly cutter bar's cutting end, the other on the bit's round top beside it: write H. The fly cutter bar in the 3/8 R8 collet, 1.00 in up in it."
+instruction = "The bit in the fly cutter bar by sheet MHA-DT-37-TL-00, steps 1–7, its face leading under `M3`. Calipers' outside jaws, one flat on the fly cutter bar's cutting end, the other on the bit's round top beside it: write H. Go to tool change, the probe out, the fly cutter bar in the 3/8 R8 collet, 1.00 in up in it, no Measure tool (Op 130 sets its Z0)."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Spindle stopped. `G0 X-.1500` (the fly cutter bar over the leaves), Y by jog until its cutting end is over the axis by eye, Z down by jog, .001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between that end and the crest: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + H − {{process.bit_radius_in:.4dot}}>`: Z0 is where the bit's axis, the form's centreline, meets the gear's axis."
+instruction = "Z0. Spindle stopped. `G0 X-.1500` (the fly cutter bar over the leaves), Y by jog until its cutting end is over the axis by eye, Z down by jog, .001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between that end and the crest: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + H − {{process.bit_radius_in:.4dot}}>`: Z0 is where the bit's axis, the form's centreline, meets the gear's axis. No setter reference: no tool in this setup is measured."
 diagram = { file = "diagrams/zero.svg", alt = "To scale, from the front: the fly cutter bar's cutting end on the {{process.leaf_in:.3dot}} feeler blade on the leaves' crest, the bit in the cross hole above; H from that end to the bit's top; the bit's axis at D/2 + .002 + H − .0625 over the gear's axis, Z0." }
 
 [[setups.operations]]
