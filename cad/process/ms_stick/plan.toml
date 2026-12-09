@@ -423,7 +423,7 @@ instruction = "`G54` X0 the bar's right end, Y0 its rear face: 3D probe, its bal
 instruction_detailed = "3D probe, its ball .10 below the bar's top (the bar stands {{process.fixture_raw_proud_mm:in.2dot}} above the jaws). On the bar's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}` (right end .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). On its rear face toward −Y, over the fixed jaw: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (rear face .0000 + probe radius {{process.probe_radius_mm:in.4dot}}); both times the ball's centre is past the face."
 
 [[setups.operations]]
-instruction = "3D probe, ball over the bar's top: `G10 L20 P1 Z0`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction = "3D probe, ball over the bar's top: `G10 L20 P1 Z0`."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"
@@ -434,7 +434,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stick-01-fixture-face (`M6 T1`; set 2800): two passes along the bar's whole top, {{process.fixture_face_mm:in.3dot}} deep, out past both ends."
+instruction = "Run ms-stick-01-fixture-face (`M6 T1`, the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2800): two passes along the bar's whole top, {{process.fixture_face_mm:in.3dot}} deep, out past both ends."
 settings = "ms-stick-em-half-brass"
 fluid = "aluminium.mill"
 milling_cuts = [
