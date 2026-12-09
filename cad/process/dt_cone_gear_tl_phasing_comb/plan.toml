@@ -327,7 +327,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe, ball over the bare plate top right of the tape: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (1/16 in end mill, {{process.em_sixteenth_projection_min_mm:in.2dot}}–{{process.em_sixteenth_projection_max_mm:in.2dot}} out of the collet)."
+instruction = "3D probe, ball over the bare plate top right of the tape: `G10 L20 P1 Z0`. Console `M6 T1` swaps the probe for the 1/16 in end mill ({{process.em_sixteenth_projection_min_mm:in.2dot}}–{{process.em_sixteenth_projection_max_mm:in.2dot}} out of the collet)."
 
 [[setups.operations]]
 steps = [
