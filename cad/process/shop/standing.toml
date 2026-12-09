@@ -216,10 +216,17 @@ rows = [
   # difference ÷ 25.4. The second zero moved the step's frame; "Shifting a
   # zero"'s DRO shift puts it back exactly: work X = machine X − G54 X, so
   # the DRO X + (G54 X now − G54 X before) ÷ 25.4 is the old frame's X.
+  # A step's "X0 midway" between two faces is the same two zeros: after the
+  # second, X0 on that face, the midpoint's X in its frame is half the notes'
+  # difference (machine X − the mean of the two G54 X), so the shift is
+  # (the last note − the one before) ÷ 50.8, either side last. Both zeros are
+  # latched; the older stop-based centre (X0 at one stop, half the DRO X at
+  # the other) took a zero at a stop and read a length that carried both
+  # coasts.
   # Delegated ruling (Main) 2026-12-09, carrying out owner rulings
   # 2026-12-08/09 (no reading at the stop position); #4253 applies it to
   # every plan's one- and two-sided readings.
-  ["Reading a size", "Two opposite faces a step names, its zero kept: axes stopped, Status, note `G54` X (Y alike; mm, as `$#` prints it). Zero tab: X on the first face, Status, note `G54` X; X on the opposite face from its other side, Status, note `G54` X: the size is these last two notes apart ÷ 25.4, latched on both faces. Then `G20` and, axes stopped, `G10 L20 P1 X<the DRO X + d>`, d = (the last note − the first note) ÷ 25.4; Status: `G54` X reads the first note again, within .003 mm."],
+  ["Reading a size", "Two opposite faces a step names, its zero kept: axes stopped, Status, note `G54` X (Y alike; mm, as `$#` prints it). Zero tab: X on the first face, Status, note `G54` X; X on the opposite face from its other side, Status, note `G54` X: the size is these last two notes apart ÷ 25.4, latched on both faces. Then `G20` and, axes stopped, `G10 L20 P1 X<the DRO X + d>`, d = (the last note − the first note) ÷ 25.4; Status: `G54` X reads the first note again, within .003 mm. A step's X0 midway between them: no first note; after the last two, `G20` and `G10 L20 P1 X<the DRO X + e>`, e = (the last note − the one before) ÷ 50.8."],
   ["Work stop", "HHIP stop, its 3/8 rod between the jaws: lock it on the first part after the touch-offs, later parts against it; slide it out before a touch-off beside the work."],
 ]
 

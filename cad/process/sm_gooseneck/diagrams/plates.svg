@@ -13,11 +13,11 @@
   <line class="dims" x1="20" y1="166.2" x2="134.3" y2="166.2"/>
   <text class="label" x="20.0" y="184.2">9.0 in each (tape measure)</text>
   <text class="label" x="291.8" y="103.1">rest of the bar</text>
-  <line class="leader" x1="40.0" y1="214.0" x2="12.0" y2="150.0"/>
-  <circle class="leader-dot" cx="12.0" cy="150.0" r="2"/>
-  <text class="label" x="20.0" y="226.0">saw bed under the bar (schematic)</text>
-  <line class="leader" x1="300.0" y1="214.0" x2="137.4" y2="150.0"/>
-  <circle class="leader-dot" cx="137.4" cy="150.0" r="2"/>
-  <text class="label" x="280.0" y="226.0">saw blade at the first cut (schematic); B's far end next</text>
+  <line class="leader" x1="560.0" y1="188.0" x2="730.0" y2="150.0"/>
+  <circle class="leader-dot" cx="730.0" cy="150.0" r="2"/>
+  <text class="label" x="480.0" y="200.0">saw bed under the bar (schematic)</text>
+  <line class="leader" x1="296.0" y1="28.0" x2="139.4" y2="44.0"/>
+  <circle class="leader-dot" cx="139.4" cy="44.0" r="2"/>
+  <text class="label" x="300.0" y="32.0">saw blade at the first cut (schematic); B's far end next</text>
   <text class="label" x="20.0" y="270.0">Mark one plate A and one B on a broad face: that face goes up on the mill.</text>
 </svg>

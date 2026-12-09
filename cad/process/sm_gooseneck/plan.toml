@@ -626,7 +626,7 @@ gauge_checks = "other"
 instruction = "A kink in the trial: feel the groove for a ridge or burr and check B's arc meets A's; pull steadily, the tube held down in the cove; trial-bend the piece's other end. That kinks too: each channel's depth as in Setup 3, less half the tube's O.D.; over {{process.groove_snug_max_mm:in.3dot}}, the groove lets the tube flatten: re-cut that plate (Setups 2 to 4) and trial-bend a fresh length (another 48 in if none is left). Bend the blank only after a trial with no kink."
 
 [[setups.operations]]
-instruction = "Zero the digital angle gauge on the table. Lay the trial's leg on the table, its outer side down, between two 1-2-3 blocks set against its sides, the arm up. Stand the gauge on the arm's top side, its face in the bend's plane; rock the arm a little either way and read it upright."
+instruction = "Zero the digital angle gauge on the table. Lay the trial's leg on the table, its outer side down, between two 1-2-3 blocks set against its sides, the arm up. Hold the gauge's base flat against the arm's outer side (the side facing away from the leg), its face in the bend's plane; rock the arm a little either way and read it with the arm upright: a square bend reads 90°."
 inspection = "Springback (90° less the reading), in degrees: write it in the logbook. At most {{process.springback_max_deg:.0f}}°: it is the blank's overbend; bend on. Over: stop; bend no blank on this form, which overbends no farther than {{process.wrap_max_deg:.0f}}°: get another 48 in of the stock list's tube and trial-bend it."
 gauge_checks = "other"
 
@@ -644,7 +644,7 @@ instruction = "Pull the blank round the arc on the form as the trial, on past sq
 instruction = "Both nuts off, plate B off. Lift the tube out of A's channel."
 
 [[setups.operations]]
-instruction = "Read the bend's angle with the digital angle gauge as the trial's: zeroed on the table, the leg between the two 1-2-3 blocks, the gauge on the arm's top side."
+instruction = "Read the bend's angle with the digital angle gauge as the trial's: zeroed on the table, the leg between the two 1-2-3 blocks, the gauge's base on the arm's outer side."
 inspection = "Bend {{cad.bend_angle_min_deg:.0f}}–{{cad.bend_angle_max_deg:.0f}}° (digital angle gauge)."
 gauge_checks = "other"
 

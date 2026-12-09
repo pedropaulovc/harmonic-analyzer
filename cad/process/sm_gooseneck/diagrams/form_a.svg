@@ -14,8 +14,8 @@
   <circle class="part-rest" cx="75.0" cy="303.3" r="9.0"/>
   <circle class="part-rest" cx="75.0" cy="196.7" r="9.0"/>
   <circle class="part-rest" cx="685.0" cy="376.7" r="9.0"/>
-  <line class="leader" x1="40.0" y1="476.0" x2="73.0" y2="312.0"/>
-  <circle class="leader-dot" cx="73.0" cy="312.0" r="2"/>
+  <line class="leader" x1="600.0" y1="478.0" x2="683.0" y2="385.0"/>
+  <circle class="leader-dot" cx="683.0" cy="385.0" r="2"/>
   <text class="label-halo" x="20.0" y="490.0">stud and step block at each strap's outer end, in front of the back edge (schematic)</text>
   <circle class="holes" cx="465.3" cy="250.4" r="13.3"/>
   <circle class="holes" cx="465.3" cy="157.1" r="13.3"/>

@@ -1230,7 +1230,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     _agree(plan, "pad_rough_half_mm", pad_rough[1])
     _agree(plan, "pad_rough_probe_y_mm", pad_rough[1] + p["probe_radius_mm"])
     for key, side in (("pad_rough_probe_min_mm", -1.0), ("pad_rough_probe_max_mm", 1.0)):
-        _agree(plan, key, 2 * pad_rough[0] + p["probe_ball_mm"] + side * 0.254)
+        _agree(plan, key, 2 * pad_rough[0] + side * 0.254)
     deck_up_touches = [2.5 * IN, 3 * IN]
     # R1/R2's four touches (toward -Y and +Y among them) in clamping B; A,
     # turned end for end, visits the same walls negated.
