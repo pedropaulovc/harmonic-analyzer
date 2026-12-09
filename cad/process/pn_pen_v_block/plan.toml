@@ -348,7 +348,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "A 1 in parallel against each jaw. The blank upright on them, a sawn end up, gripped across its two wide faces (TOP to the fixed jaw), centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
+holding = "A 1 in parallel against each jaw. The blank upright on them, a sawn end up, gripped across its two wide faces (TOP to the fixed jaw), BACK to the RIGHT, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
 datum = "Program pn-pen-v-block-01-paper-end (`cam:pn_pen_v_block`). `G54`: X0 Y0 the blank's axis, Z0 the faced end; +Y toward the fixed jaw. The file starts with an `M6` for the end mill."
 diagram = { file = "diagrams/paper-end.svg", alt = "To scale, across the jaws: the blank upright on two 1 in parallels, a sawn end up, TOP at the fixed jaw; the 1/2 in end mill on a middle pass along the jaws, .020 off: the paper end P." }
 envelope = { x_span_mm = [31.75, "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [19.05, "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 29.21], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
@@ -443,7 +443,7 @@ instruction_detailed = "Before the blank goes in, the parallels in place and the
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: `G54` X0 P, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "The blank clamped as Holding says. 3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; on P toward +X, `G10 L20 P1 X-.0571`."
+instruction_detailed = "The blank clamped as Holding says. 3D probe: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the blank's top, on P toward +X, `G10 L20 P1 X-.0571`. The blank stands above the jaw tops: never touch lower, or the probe's body meets it."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -537,7 +537,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.far_end_length_
 
 [[setups.operations]]
 instruction = "Read the block's depth, FRONT to BACK, with the calipers and note it. `G54` X0 P; Y0 {{cad.body_back_depth_in:.3dot}} from the FRONT face: the 3D probe on the fixed jaw, offset by the depth read less {{cad.body_back_depth_in:.3dot}}."
-instruction_detailed = "Calipers over the block's depth across the body near the far end, FRONT to BACK; note it (in). 3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y<the depth read − {{cad.body_back_depth_in:.3dot}} − .0571>` (the depth read − {{cad.body_back_depth_in:.3dot}} nominal − probe radius .0571); for {{cad.body_back_depth_in:.3dot}}, `G10 L20 P1 Y-.0571` (− probe radius .0571 alone): the front face is then at Y −{{cad.body_back_depth_in:.3dot}} in. On P toward +X, `G10 L20 P1 X-.0571`."
+instruction_detailed = "Calipers over the block's depth across the body near the far end, FRONT to BACK; note it (in). 3D probe, its ball .10 below the jaw top: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y<the depth read − {{cad.body_back_depth_in:.3dot}} − .0571>` (the depth read − {{cad.body_back_depth_in:.3dot}} nominal − probe radius .0571); for {{cad.body_back_depth_in:.3dot}}, `G10 L20 P1 Y-.0571` (− probe radius .0571 alone): the front face is then at Y −{{cad.body_back_depth_in:.3dot}} in. Its ball .10 below the jaw top, on P toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "The 3D probe Z0 on the fixed-jaw parallel left of P, the block staying clamped."
@@ -626,7 +626,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.body_back_depth_mm}}",
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.far_end_length_mm}}"], clamp_mm = [0, "{{cad.far_end_length_mm}}"], section_mm = { y = "{{cad.body_back_depth_mm}}", z = 18.542 }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; on P toward +X, `G10 L20 P1 X-.0571`. Then, the block staying clamped, raise Z clear of the work; MDI `G0 X-.5000 Y-.0900` (left of P, over the fixed-jaw parallel); ball over the parallel: `G10 L20 P1 Z0`."
+instruction = "3D probe, its ball .10 below the jaw top: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; on P toward +X, `G10 L20 P1 X-.0571`. Then, the block staying clamped, raise Z clear of the work; MDI `G0 X-.5000 Y-.0900` (left of P, over the fixed-jaw parallel); ball over the parallel: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -720,11 +720,11 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.far_end_length_
 
 [[setups.operations]]
 instruction = "`G54` X0 P, Y0 the fixed jaw's face (B): 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; on P toward +X, `G10 L20 P1 X-.0571`."
+instruction_detailed = "3D probe: its ball .10 below the jaw top, on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the face up, on P toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
-instruction = "`G54` Z0: the parallels' top, touched with the 3D probe on the fixed-jaw parallel left of the block, as Setups 4–7."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.5000 Y-.0900`: left of P, over the fixed jaw's parallel, off the jaw. 3D probe, ball over the parallel: `G10 L20 P1 Z0`."
+instruction = "`G54` Z0: the parallels' top, touched with the 3D probe on the fixed-jaw parallel 1.00 left of the block."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-1.0000 Y-.0900` (P .0000 − 1.0000): left of P, over the fixed jaw's parallel, off the jaw; the block stands above the jaw tops, so the probe's body must touch well clear of it. 3D probe, ball over the parallel: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"

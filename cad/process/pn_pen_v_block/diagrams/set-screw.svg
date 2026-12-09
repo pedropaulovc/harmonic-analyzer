@@ -17,7 +17,7 @@
   <line class="centre-line" x1="254.68" y1="77.49" x2="254.68" y2="318.55"/>
   <line class="datum" x1="412" y1="308.55" x2="488" y2="308.55"/>
   <text class="datum-label" x="490" y="313.55">Z0 the parallels' top (BACK),</text>
-  <text class="datum-label" x="490" y="329.55">probed at X-.5000</text>
+  <text class="datum-label" x="490" y="329.55">probed at X-1.0000</text>
   <text class="label" x="184" y="169.49">front step</text>
   <text class="label" x="490" y="56">#43 drill (Ø.089) down to the bore's</text>
   <text class="label" x="490" y="72">axis (after the centre drill's spot)</text>

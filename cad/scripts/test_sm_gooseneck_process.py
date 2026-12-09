@@ -116,6 +116,42 @@ def test_the_groove_fits_the_tube_and_the_form_wraps_past_the_springback() -> No
     assert p["back_edge_angle_deg"] >= p["wrap_max_deg"] - 90 + clear
 
 
+def test_the_probe_body_clears_the_clamps() -> None:
+    """#4222's WP-500 rule: the probe's body (R .83) stands .80 over the ball,
+    and the step clamps' heights are not on record, so every touch keeps the
+    probe's axis more than R plus half a 1 in strap off each strap. The straps
+    run along X from studs beyond the plate's ends (inches, from the end the
+    form's clamps come from and the back edge; plate B is plate A mirrored)."""
+    p = PLAN["parameters"]
+    inch = 25.4
+    length, width = p["plate_length_in"], p["plate_width_in"]
+    r = p["probe_radius_mm"] / inch
+    # Each strap: its clamp point and the side its stud stands on.
+    straps = [
+        (p["clamp_left_from_end_mm"] / inch, p["clamp_left_from_back_mm"] / inch, -1),
+        (p["clamp_mid_from_end_mm"] / inch, p["clamp_mid_from_back_mm"] / inch, -1),
+        (p["clamp_waste_from_end_mm"] / inch, p["clamp_waste_from_back_mm"] / inch, +1),
+    ]
+
+    def off(x: float, y: float) -> float:
+        least = math.inf
+        for cx, cy, side in straps:
+            along = max(0.0, (cx - x) * side)  # past the clamp point, away from the stud
+            least = min(least, math.hypot(along, y - cy))
+        return least
+
+    touches = [
+        (0.5, 0.5),  # Z0
+        (-r, width - 0.5),  # X on the end, 1/2 in behind the front edge
+        (0.5, -r),  # the back edge, 1/2 in from each end
+        (length - 0.5, -r),
+    ]
+    for x, y in touches:
+        assert off(x, y) > 0.83 + 0.5
+    # The Y0 touch on the back edge, anywhere along it.
+    assert min(off(x / 10, -r) for x in range(int(length * 10) + 1)) > 0.83 + 0.5
+
+
 def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -> None:
     _post(context, tmp_path)
     assert _findings(context, tmp_path) == []
