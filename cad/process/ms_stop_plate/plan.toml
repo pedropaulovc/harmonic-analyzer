@@ -364,7 +364,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}
 
 [[setups.operations]]
 instruction = "`G54` X0 the plate's locating edge (now on the left), Y0 the fixed jaw's face: the edge finder, then the 3D probe."
-instruction_detailed = "Edge finder (900 rpm) on the plate's locating edge from the left, its tip in the .040 plate only (too thin for the ball), `G10 L20 P1 X-.1000`. 3D probe: on the fixed jaw's face beside the stack toward +Y, `G10 L20 P1 Y-.0571`."
+instruction_detailed = "Edge finder (900 rpm) on the plate's locating edge from the left, its tip in the .040 plate only (too thin for the ball), `G10 L20 P1 X-.1000` (locating edge .0000 − edge finder radius .1000). 3D probe: on the fixed jaw's face beside the stack toward +Y, `G10 L20 P1 Y-.0571`."
 
 [[setups.operations]]
 instruction = "Mike the #41 across its margins first: .094–.098 (else use another). `G54` Z0: the plate's top, touched with the 3D probe."
@@ -406,8 +406,8 @@ inspection = "Seating face down on the surface plate: it does not rock and no bu
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Each hole's size: the .098 minus pin from the pin-gauge set must not enter: it guards the drawing's upper limit, Ø.094 +.004/0 (the title block's DRILLED HOLES row) = .098; the pin is .0978–.0980, so any hole over .098 takes it. The lower limit rests on the #41 drill that cut the hole (miked .094–.098 in Op 170)."
-inspection = "Holes Ø{{cad.clearance_hole_1_dia_min_in:.3dot}}–{{cad.clearance_hole_1_dia_max_in:.3dot}}: the .098 minus pin does not enter either hole; the #41 (miked .094–.098) cut it. The pin enters: the hole is oversize: scrap the plate and make another from Setup 1. It pairs with this same block: Setup 3 again (the #49 runs in the block's pilots and cuts only the new plate), then on from Op 130."
+instruction = "Each hole's size: try the .098 minus pin from the pin-gauge set in each hole."
+inspection = "Holes Ø{{cad.clearance_hole_1_dia_min_in:.3dot}}–{{cad.clearance_hole_1_dia_max_in:.3dot}}: the .098 minus pin does not enter either hole (the upper limit, the title block's DRILLED HOLES +.004/0); the lower limit is the #41 that cut it (miked .094–.098 in Op 170). The pin enters: the hole is oversize: scrap the plate and make another from Setup 1. It pairs with this same block: Setup 3 again (the #49 runs in the block's pilots and cuts only the new plate), then on from Op 130."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.clearance_hole_1_dia_band_mm}}" }]
 
 [[setups.operations]]
