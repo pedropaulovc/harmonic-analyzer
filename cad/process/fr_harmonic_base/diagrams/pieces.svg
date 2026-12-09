@@ -19,8 +19,8 @@
   <rect class="fixture-support" x="700" y="66" width="188" height="12"/>
   <rect class="part-kept" x="700" y="78" width="122" height="42"/>
   <rect class="part-rest" x="828" y="78" width="60" height="42"/>
-  <line class="dims" x1="822" y1="72" x2="822" y2="128"/>
-  <rect class="cutter" x="822" y="70" width="6" height="58"/>
+  <rect class="cutter" x="823" y="70" width="6" height="58"/>
+  <line class="dims" x1="821" y1="62" x2="821" y2="138"/>
   <line class="leader" x1="760" y1="205" x2="760" y2="72"/>
   <circle class="leader-dot" cx="760" cy="72" r="2"/>
   <text class="label" x="700" y="220">fence; the bar flat on</text>

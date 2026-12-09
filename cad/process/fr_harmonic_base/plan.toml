@@ -467,9 +467,11 @@ end_bar_pocket_min_mm = 39.243
 end_bar_pocket_max_mm = 39.497
 end_bar_lug_min_mm = 27.432
 end_bar_lug_max_mm = 28.448
-# The lugs are not touched once welded (#4237): their faces stand 1.04-1.49
-# down inside the end bars' shares, past the shares' back walls, deeper than
-# the 3D probe's stylus reaches (#4213). File 05 cuts each lug, its boss and
+# The lugs are not touched once welded (#4237): their side faces stand
+# 1.04-1.49 below the underside, .84 or less from the end bar's wall, so a
+# touch there brings the probe's body below the underside beside the end bar
+# unless its stylus stands out more than the WP-500's is known to (#4213).
+# No touch is needed: file 05 cuts each lug, its boss and
 # the share's back wall in one clamping, the CNC holding them far inside the
 # drawing's ±.03, so Op 570 reads the lugs' stations from Op 550's end walls
 # and Op 560's bosses plus file 05's programmed offsets: the rise, the lug's
@@ -1604,8 +1606,8 @@ inspection = "From the W end: W bosses L/2 − |X| − .8699, {{cad.socket_bosse
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.socket_bosses_near_x_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Each lug in the far half: no probe touch (its faces stand past the share's back wall, beyond the stylus's reach). File 05 cut it with its boss and the share's back wall in one clamping, so its stations follow Op 550's end walls and Op 560's bosses by file 05's offsets: rise {{process.lug_rise_mm:in.4dot}} off the end wall, set-in {{process.lug_set_in_mm:in.4dot}} from the boss's centre. L as in Op 560."
-inspection = "From the W end: W lugs, W end wall + rise, {{cad.lugs_near_x_min_in:.2dot}}–{{cad.lugs_near_x_max_in:.2dot}}; E lugs, L − (E end wall + rise), {{cad.lugs_far_x_min_in:.2dot}}–{{cad.lugs_far_x_max_in:.2dot}}. From the rear face: rear lugs (second run), rear boss + set-in, {{cad.lugs_near_y_min_in:.2dot}}–{{cad.lugs_near_y_max_in:.2dot}}; front lugs, front boss − set-in, {{cad.lugs_far_y_min_in:.2dot}}–{{cad.lugs_far_y_max_in:.2dot}}. Out: stop and note it."
+instruction = "Each lug in the far half: no probe touch. File 05 cut it with its boss and the share's back wall in one clamping, so its stations follow Op 550's end walls and Op 560's bosses by file 05's offsets: rise {{process.lug_rise_mm:in.4dot}} off the end wall, set-in {{process.lug_set_in_mm:in.4dot}} from the boss's centre. L as in Op 560."
+inspection = "From the W end (first run): W lugs, W end wall + rise, {{cad.lugs_near_x_min_in:.2dot}}–{{cad.lugs_near_x_max_in:.2dot}}; E lugs, L − (E end wall + rise), {{cad.lugs_far_x_min_in:.2dot}}–{{cad.lugs_far_x_max_in:.2dot}}. From the rear face: rear lugs (second run), rear boss + set-in, {{cad.lugs_near_y_min_in:.2dot}}–{{cad.lugs_near_y_max_in:.2dot}}; front lugs, front boss − set-in, {{cad.lugs_far_y_min_in:.2dot}}–{{cad.lugs_far_y_max_in:.2dot}}. Out: stop and note it."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = "{{cad.lugs_near_y_band_mm}}" }]
 
 [[setups.operations]]
