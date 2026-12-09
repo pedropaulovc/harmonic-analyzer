@@ -461,6 +461,7 @@ holding = "3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_m
 datum = "Z0 (carriage DRO): the bar end faced in Op 10, the hub's front face; in Ops 60–70, the bar's new end faced in Op 60."
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1-1/8 in bar in the 3-jaw, its end out; the AR facing it (hatched, the skim it takes) to Z0, the hub front face." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 28.575, stock_diameter_mm = 28.575, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.step_dia_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -20.32 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -474,28 +475,36 @@ power_feed = "cross"
 cut_diameter_mm = 28.575
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the flange from Z0 back to Z-{{process.flange_run_in:.2dot}}, past the parting line: rough to Ø.85, then finish in light passes, the calipers between them, to Ø{{cad.flange_dia_in:.3dot}} (the band's middle)."
+instruction = "Turn the flange from Z0 back to Z-{{process.flange_run_in:.2dot}}, past the parting line: rough in .030 cuts per side to Ø.85, then finish in .005-a-side max passes, the calipers between them, to Ø{{cad.flange_dia_in:.3dot}} (the band's middle)."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.flange_dia_mm}}"
+turning_cuts = [
+  { name = "Flange rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -16.764, kept_start_z_mm = -3.81, kept_end_z_mm = -5.334, start_diameter_mm = 28.575, end_diameter_mm = 21.59, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 21.59 },
+  { name = "Flange finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -16.764, kept_start_z_mm = -3.81, kept_end_z_mm = -5.334, start_diameter_mm = 21.59, end_diameter_mm = "{{cad.flange_dia_mm}}", max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.flange_dia_least_mm}}" },
+]
 inspection = "Flange Ø{{cad.flange_dia_min_in:.3dot}}–{{cad.flange_dia_max_in:.3dot}}, calipers."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flange_dia_band_mm}}" }]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the step from Z0 back to Z-{{process.flange_front_z_mm:in.3dot}} by the DRO: rough to Ø.55, then finish in light passes, the calipers between them, to Ø{{cad.step_dia_in:.3dot}}. Face the shoulder square out to the flange's rim: this is the flange's front face."
+instruction = "Turn the step from Z0 back to Z-{{process.flange_front_z_mm:in.3dot}} by the DRO: rough in .030 cuts per side to Ø.55, then finish in .005-a-side max passes, the calipers between them, to Ø{{cad.step_dia_in:.3dot}}. Face the shoulder square out to the flange's rim: this is the flange's front face."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
+turning_cuts = [
+  { name = "Step rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -3.81, kept_start_z_mm = 0.0, kept_end_z_mm = -3.81, start_diameter_mm = "{{cad.flange_dia_mm}}", end_diameter_mm = 13.97, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 13.97 },
+  { name = "Step finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -3.81, kept_start_z_mm = 0.0, kept_end_z_mm = -3.81, start_diameter_mm = 13.97, end_diameter_mm = "{{cad.step_dia_mm}}", max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = 13.462 },
+]
 inspection = "Step Ø{{cad.step_dia_min_in:.3dot}}–{{cad.step_dia_max_in:.3dot}}, calipers; the shoulder (an in-process target) at {{process.flange_front_z_mm:in.3dot}} ±.002 from Z0, the AR touched on it reading the DRO: Op 110 then faces the flange to size with the spigot in its band."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_dia_band_mm}}" }]
 
@@ -515,15 +524,19 @@ cut_diameter_mm = "{{cad.flange_dia_mm}}"
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the hub's flange and step turned on the bar; the P1 blade, drawn 1/16 wide, its tailstock-side face .374 from Z0, cutting in from the front; hatched, the slot it cuts." }
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The spacer S for Setup 4: loosen the chuck, draw the bar out {{process.stickout_mm:in.2dot}} again and tighten. Face the new end square, a light skim; set DRO Z0 on it. Turn it from Z0 back to Z-{{process.spacer_turn_in:.2dot}} to the cross-slide dial reading of Op 30's last pass, then mike it against the hub's step."
+instruction = "Spacer S for Setup 4: draw the bar out {{process.stickout_mm:in.2dot}} again, face a light skim (Z0), and turn from Z0 to Z-{{process.spacer_turn_in:.2dot}} (.030 cuts per side to Ø.55, then .005-a-side max to Op 30's cross-slide dial reading); mike it against the step."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
+turning_cuts = [
+  { name = "Spacer rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -10.16, kept_start_z_mm = 0.0, kept_end_z_mm = -7.62, start_diameter_mm = 28.575, end_diameter_mm = 13.97, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 13.97 },
+  { name = "Spacer finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -10.16, kept_start_z_mm = 0.0, kept_end_z_mm = -7.62, start_diameter_mm = 13.97, end_diameter_mm = "{{cad.step_dia_mm}}", max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = 13.462 },
+]
 inspection = "Spacer Ø within .002 of the hub's step, micrometer (it balances the vise's moving jaw, no more)."
 gauge_checks = "other"
 
@@ -548,6 +561,7 @@ holding = "3-jaw over a shim wrap of brass shim on the step, the flange's front 
 datum = "Z0: the spigot's end, faced in Op 80 to {{process.length_target_in:.3dot}} from the hub front face, preset from the length miked there."
 diagram = { file = "diagrams/regrip.svg", alt = "To scale: the hub turned round, its step in the jaws over the shim wrap, the flange's front face on the jaw fronts; the AR facing the parted end (hatched, the skim) to Z0, the spigot's end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.step_dia_mm}}", stock_diameter_mm = "{{cad.flange_dia_mm}}", stickout_mm = "{{process.regrip_out_mm}}", minimum_diameter_mm = "{{cad.spigot_dia_ref_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -5.6896 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -567,18 +581,21 @@ cut_kind = "other"
 instruction = "If the overall is over {{cad.spigot_end_length_max_in:.3dot}} in Op 80: spindle running, touch the AR lightly on the spigot end's rim; set DRO Z to the excess (the Op 80 overall less {{process.length_target_in:.3dot}}); face in light skims to Z0; mike T again, then Op 100. If it is under {{cad.spigot_end_length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough the spigot from Z0 back to Z-{{process.spigot_rough_length_in:.3dot}} by the DRO, to Ø{{process.spigot_rough_dia_in:.3dot}}: the sharp-nose tool finishes it and the flange's face in Op 110."
+instruction = "Rough the spigot from Z0 back to Z-{{process.spigot_rough_length_in:.3dot}} by the DRO, .030 cuts per side, to Ø{{process.spigot_rough_dia_in:.3dot}}: the sharp-nose tool finishes it and the flange's face in Op 110."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = 12.446
+turning_cuts = [
+  { name = "Spigot rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -3.556, kept_start_z_mm = 0.0, kept_end_z_mm = -3.556, start_diameter_mm = "{{cad.flange_dia_mm}}", end_diameter_mm = 12.446, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 12.446 },
+]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
@@ -587,6 +604,9 @@ instruction = "Write F = T (Op 80) less {{cad.flange_front_face_thickness_mm:in.
 settings = "lathe-sharp-nose-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.spigot_dia_ref_mm}}"
+turning_cuts = [
+  { name = "Spigot finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -3.7846, kept_start_z_mm = 0.0, kept_end_z_mm = -3.7846, start_diameter_mm = 12.446, end_diameter_mm = "{{cad.spigot_dia_ref_mm}}", max_radial_doc_mm = 0.1397, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{cad.spigot_dia_least_mm}}" },
+]
 inspection = "The reamed MHA-PD-06 disc on the spigot to the flange, the carriage DTI on a tooth's top; push the disc to and from the DTI, hub still: the reading's change S {{cad.spigot_diametral_clearance_min_in:.3dot}}–{{cad.spigot_diametral_clearance_max_in:.3dot}}. Flange face Z-{{cad.spigot_length_min_in:.3dot}} to Z-{{cad.spigot_length_max_in:.3dot}}, tool point on it; flange {{cad.flange_front_face_thickness_min_in:.3dot}}–{{cad.flange_front_face_thickness_max_in:.3dot}} thick at the rim, calipers."
 gauge_checks = [{ gauge = "dti", band_mm = "{{cad.spigot_diametral_clearance_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flange_front_face_thickness_band_mm}}" }]
 

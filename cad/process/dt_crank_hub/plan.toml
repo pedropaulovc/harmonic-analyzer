@@ -247,6 +247,7 @@ holding = "3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_m
 datum = "Z0 (carriage DRO): the bar end, faced in Op 10: the hub's REAR face (the relief end)."
 diagram = { file = "diagrams/bar.svg", alt = "Op 10, to scale: the 1 in bar 1.36 out of the 3-jaw, the AR tool facing its end square, about {{process.face_allowance_in:.2dot}} off: Z0, the hub's rear face." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 25.4, stock_diameter_mm = 25.4, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.relief_dia_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -34.544 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -268,12 +269,16 @@ sizing = "other"
 instruction = "Mike crank arm MHA-DT-06's thickness at four places round its bore (the arm is made first); write the smallest on this sheet as T (about .3125). Read its bore with the telescoping gauge on the micrometer, two readings 90° apart; write the smaller as B (about .76): Op 140's trial passes start from it."
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Barrel rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -31.242, kept_start_z_mm = 0.0, kept_end_z_mm = -28.448, start_diameter_mm = 25.4, end_diameter_mm = 22.606, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 22.606 },
+  { name = "Barrel finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -31.242, kept_start_z_mm = 0.0, kept_end_z_mm = -28.448, start_diameter_mm = 22.606, end_diameter_mm = "{{cad.barrel_dia_mm}}", max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.barrel_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the barrel from Z0 back to Z-{{process.barrel_run_in:.2dot}}, past the parting line: rough to Ø.89, then finish in light passes, calipers between them, to Ø{{cad.barrel_dia_in:.3dot}} (the band's middle)."
+instruction = "Turn the barrel from Z0 back to Z-{{process.barrel_run_in:.2dot}}, past the parting line: rough in .030 cuts per side to Ø.89, then finish in light passes, calipers between them, to Ø{{cad.barrel_dia_in:.3dot}} (the band's middle)."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.barrel_dia_mm}}"
@@ -281,12 +286,16 @@ inspection = "Barrel Ø{{cad.barrel_dia_min_in:.3dot}}–{{cad.barrel_dia_max_in
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.barrel_dia_band_mm}}" }]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Relief rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -4.064, kept_start_z_mm = 0.0, kept_end_z_mm = -4.064, start_diameter_mm = "{{cad.barrel_dia_mm}}", end_diameter_mm = 16.764, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 16.764 },
+  { name = "Relief finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -4.064, kept_start_z_mm = 0.0, kept_end_z_mm = -4.064, start_diameter_mm = 16.764, end_diameter_mm = "{{cad.relief_dia_mm}}", max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.relief_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the relief from Z0 back to Z-{{cad.relief_length_in:.3dot}} by the DRO: rough to Ø.66, then finish in light passes, calipers between them, to Ø{{cad.relief_dia_in:.3dot}}; the AR leaves the step square to the axis."
+instruction = "Turn the relief from Z0 back to Z-{{cad.relief_length_in:.3dot}} by the DRO: rough in .030 cuts per side to Ø.66, then finish in light passes, calipers between them, to Ø{{cad.relief_dia_in:.3dot}}; the AR leaves the step square to the axis."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.relief_dia_mm}}"
@@ -318,6 +327,7 @@ holding = "3-jaw over a shim wrap of brass shim on the barrel, {{process.regrip_
 datum = "Z0: the front face, faced in Op 80 to {{process.length_target_in:.3dot}} from the rear face, preset from the length read there; touched again in Op 130, after the drills."
 diagram = { file = "diagrams/regrip.svg", alt = "Op 80, to scale: the hub turned round, its barrel {{process.regrip_grip_in:.2dot}} in the jaws over a shim wrap from the rear face, the parted end out; the AR tool faces it to Z0, {{process.length_target_in:.3dot}} from the rear face." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.barrel_dia_mm}}", stock_diameter_mm = "{{cad.barrel_dia_mm}}", stickout_mm = "{{process.regrip_out_mm}}", minimum_diameter_mm = "{{cad.seat_dia_ref_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -18.288 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -443,12 +453,17 @@ inspection = "The marker line still .10 from the jaws' fronts; closer: a full fi
 gauge_checks = "other"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Seat rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -7.9375, kept_start_z_mm = 0.0, kept_end_z_mm = -7.9375, start_diameter_mm = "{{cad.barrel_dia_mm}}", end_diameter_mm = 19.6088, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 19.6088 },
+  { name = "Seat semi-finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -7.9375, kept_start_z_mm = 0.0, kept_end_z_mm = -7.9375, start_diameter_mm = 19.6088, end_diameter_mm = 19.3548, max_radial_doc_mm = 0.0254, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.seat_dia_least_mm}}" },
+  { name = "Seat finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -7.9375, kept_start_z_mm = 0.0, kept_end_z_mm = -7.9375, start_diameter_mm = 19.3548, end_diameter_mm = "{{cad.seat_dia_least_mm}}", max_radial_doc_mm = 0.01524, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.seat_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the seat from Z0 back to Z−S by the DRO, the shoulder faced square (Op 160 squares its root): rough to Ø.772, then .001 a side a pass to B + .002 (Op 20). Then, spindle stopped after each pass, try crank arm MHA-DT-06 square on the seat end, clean and dry: {{process.seat_trial_step_in:.4dot}} a side a pass until it first slides on by hand to the shoulder. Mike it: D1. One finish pass of {{process.seat_finish_cut_in:.4dot}} a side; mike it: D."
+instruction = "Turn the seat from Z0 to Z−S by the DRO, shoulder faced square (Op 160 squares its root): rough in .030 cuts per side to Ø.772, then .001 a side to B + .002 (Op 20). Spindle stopped after each pass, try crank arm MHA-DT-06 square on the seat, clean and dry: {{process.seat_trial_step_in:.4dot}} a side until it first slides on to the shoulder. Mike D1. One finish pass of {{process.seat_finish_cut_in:.4dot}} a side; mike D."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.seat_dia_ref_mm}}"

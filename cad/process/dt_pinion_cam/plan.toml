@@ -266,6 +266,7 @@ holding = "The sawn piece of 5/8 bar in the 3-jaw, {{process.stickout_mm:in.2f}}
 datum = "The faced end is each cam's FRONT face (the set-screw station is measured from it)."
 diagram = { file = "diagrams/lathe.svg", alt = "Op 10, to scale: the 5/8 bar {{process.stickout_mm:in.2f}} out of the 3-jaw, the AR tool facing its end clean, about .010 off: face F, Z0. The O.D. and the part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 15.875, stock_diameter_mm = 15.875, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.cam_od_dia_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -31.75 }
 
 [[setups.operations]]
 fluid = "turn"
@@ -279,7 +280,11 @@ rpm = 1200
 feed = "cross-slide handwheel"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Cam O.D. rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -25.4, kept_start_z_mm = 0.0, kept_end_z_mm = -25.4, start_diameter_mm = 15.875, end_diameter_mm = 14.859, max_radial_doc_mm = 0.508, feed_mm_rev = 0.0635, minimum_diameter_mm = 14.859 },
+  { name = "Cam O.D. finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -25.4, kept_start_z_mm = 0.0, kept_end_z_mm = -25.4, start_diameter_mm = 14.859, end_diameter_mm = "{{cad.cam_od_dia_mm}}", max_radial_doc_mm = 0.1295, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{cad.cam_od_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "turn"
 drilling = "none"

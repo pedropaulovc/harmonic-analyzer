@@ -149,6 +149,14 @@ def test_the_plans_typed_sheet_values_are_the_models() -> None:
     )
     # The bar cleans up to the rim.
     assert p["bar_dia_min_in"] * IN > FEATURES["features"]["rim"]["dia"][1]
+    # Setup 3 grips the finished rim OD in the 4-jaw over soft strips (#4270).
+    s3_hold = PLAN["setups"][2]["lathe_hold"]
+    assert isinstance(s3_hold, dict)
+    assert s3_hold["chuck"] == "chuck-4jaw-6"
+    assert s3_hold["grip_diameter_mm"] == "{{cad.rim_dia_mm}}"
+    assert s3_hold["stickout_mm"] == "{{process.s3_out_mm}}"
+    lo, hi = SHOP["workholding"]["chuck-4jaw-6"]["grip_range_mm"]
+    assert lo <= FEATURES["features"]["rim"]["nominal_dia"] <= hi
 
 
 def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> None:
