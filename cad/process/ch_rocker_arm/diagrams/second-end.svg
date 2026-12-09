@@ -23,13 +23,13 @@
   <line class="arrow" x1="364" y1="119" x2="336" y2="119"/>
   <rect class="clamp" x="231.7" y="44" width="21.6" height="74"/>
   <rect class="clamp" x="506.7" y="44" width="21.6" height="74"/>
-  <!-- Tram: the 3D probe's stations on the concave edge, X -3.94 and +3.94 (not drawn); the dots on the edge, y 98.5 there (the arc R1731.5 through (63.9, 83) and (696.1, 83)). -->
-  <line class="leader" x1="163.3" y1="98.5" x2="120" y2="60"/>
-  <circle class="leader-dot" cx="163.3" cy="98.5" r="1.5"/>
-  <text class="label" x="20" y="56">tram station, X −3.9402</text>
-  <line class="leader" x1="596.7" y1="98.5" x2="620" y2="40"/>
-  <circle class="leader-dot" cx="596.7" cy="98.5" r="1.5"/>
-  <text class="label" x="420" y="36">X +3.9402: Y within .002 of X −3.9402's</text>
+  <!-- Tram: the 3D probe's stations on the concave edge, X -4.50 and +4.50 (not drawn); the dots on the edge, y 94.3 there (the arc R1731.5 through (63.9, 83) and (696.1, 83)). -->
+  <line class="leader" x1="132.5" y1="94.3" x2="110" y2="60"/>
+  <circle class="leader-dot" cx="132.5" cy="94.3" r="1.5"/>
+  <text class="label" x="20" y="56">tram station, X −4.5000</text>
+  <line class="leader" x1="627.5" y1="94.3" x2="620" y2="40"/>
+  <circle class="leader-dot" cx="627.5" cy="94.3" r="1.5"/>
+  <text class="label" x="420" y="36">X +4.5000: Y within .002 of X −4.5000's</text>
   <line class="leader" x1="714" y1="138" x2="712" y2="128"/>
   <text class="label" x="690" y="150">tip block</text>
   <line class="leader" x1="380" y1="137" x2="340" y2="180"/>
