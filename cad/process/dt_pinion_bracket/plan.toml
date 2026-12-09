@@ -219,7 +219,6 @@ blank_top_mm = 9.525
 strap_width_mm = 15.0
 # Machine-capacity inputs (mm): tool lengths from spindle nose to tip.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
-weldon_holder_gauge_mm = 31.75  # HA: holders.end-mill-holder-r8-1-2.gauge_len_in (1.25 in)
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
 # 1/2 in end mill, Haas 03-0060, 3 in overall, in the Shars 202-5303 Weldon
 # holder (shop-equipment holders.end-mill-holder-r8-1-2): the set screw on

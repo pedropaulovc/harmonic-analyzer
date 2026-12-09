@@ -450,10 +450,11 @@ slot_saw_radial_tir_max_mm = 0.4064
 # saw's rim 3 mm in over its crown (its centre the crown plus the saw's
 # radius less 3 mm), the cap and its screw beyond the crown. ch-connecting-rod-06-bore ends with
 # T1 parked over it: up to saw_park_z_mm, along X past the crowns, along Y
-# over the fork; there the arbor, swapped in for T1 (its lowest point no
-# more than saw_arbor_length_mm from the nose, T1 its Weldon holder and its
-# 1.43 in projection out, so the arbor is the shorter), hangs 5 mm over the
-# stock top. An R8 shank goes up into
+# over the fork, its tip 5 mm over the stock top. There the arbor, swapped
+# in for T1 (its lowest point no more than saw_arbor_length_mm from the
+# nose; T1 in its Weldon holder at its 1.43 in projection reaches further, so
+# the arbor is the shorter), hangs higher still, about 32 mm over the stock
+# top. An R8 shank goes up into
 # the spindle from below, so for every change of the arbor the builder jogs
 # Z only, up, until the saw on it clears the blanks; X and Y stay, and Z0
 # is touched again from the saw.
