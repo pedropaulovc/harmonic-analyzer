@@ -80,7 +80,14 @@
 #   from Y-.05, outside the tips.
 # - Probe paths: every probe move runs beside or over the tips and nose with
 #   the tailstock centre withdrawn (Op 130 brings it in after the probe is
-#   out); the block stands clear in front of the head.
+#   out, and the tailstock itself stands 2 in or more past the nose until
+#   then). #4222's WP-500 rule (the stylus out of the body taken as .80,
+#   the body R .83): the BS-0's chuck (taken as Ø5.0, its face flush with
+#   the jaw faces at X-2.25) is 1.74 and 1.04 from the probe's axis at the
+#   two axis touches (.15 and .85 behind the step) and the crest touch; the
+#   1-2-3 block's top is read with the probe's axis at block_y_in, 1.52
+#   from the tips and 1.74 from the jaw faces; at X0 the probe's axis (X+.20
+#   at most) is 1.80 or more from the slid-back tailstock.
 # - Walls at the drawing's limits: the flat to the bore .136 - .0635 =
 #   .0725 (drawing .072 MIN); the neck Ø.20 on the Ø.127 bore .037; the
 #   flat's wall .590 within .55-.63, .055 in front of the step.
@@ -150,6 +157,9 @@ step_zero_in = 0.001
 step_zero_mm = 0.0254
 check_dx_in = 0.7
 axis_agree_in = 0.001
+# The 1-2-3 block under the probe, its top read for K (Op 110).
+block_y_in = -1.75
+block_off_in = 1.75
 probe_radius_mm = 1.4515
 # X0 the nose face; the rear face stands at the drawing's .892 behind it,
 # the part-off's face .02 farther (Setup 3).
@@ -504,7 +514,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.piece_span_mm}}"], supports_mm = [0, "{{process.piece_span_mm}}"], section_mm = { diameter = "{{process.least_section_mm}}" } }
 
 [[setups.operations]]
-instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X, at 0° (level); its tailstock on the same slot, the centre withdrawn. Set the index for 12 spaces as the Index line says."
+instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X, at 0° (level); its tailstock on the same slot, the centre withdrawn, its block 2 in or more past where the nose will stand until Op 130 (the probe works at the nose). Set the index for 12 spaces as the Index line says."
 diagram = { file = "diagrams/index.svg", alt = "The head's direct-index plate: the plunger moved on two notches of the 24 for each of the 12 spaces." }
 
 [[setups.operations]]
@@ -530,7 +540,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Raise; over the tips, `G0 Y0`. Touch the crest downward: `G10 L20 P1 Z<half of D>` (half of D, the crest over the axis): Z0 on the axis. Raise. Stand the 1-2-3 block on end on the table in front of the head, clear of the work, 3 in tall; touch its top downward: write the DRO Z as K. Raise; leave the block where it stands."
+instruction = "Raise; over the tips, `G0 Y0`. Touch the crest downward: `G10 L20 P1 Z<half of D>` (half of D, the crest over the axis): Z0 on the axis. Raise; `G91 G0 X{{process.check_dx_in:.4dot}}`, `G90`, `G0 Y{{process.block_y_in:.4dot}}`: the ball .15 behind the step, {{process.block_off_in:.2dot}} off the axis. Stand the 1-2-3 block on end under it, 3 in tall, its 2 in side along X; touch the top's middle downward: write the DRO Z as K. Raise; leave the block where it stands."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -544,7 +554,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the tailstock's centre into the nose bore's mouth, snug by hand, lock it. Lever indicator on the tips near the step: one full turn of the head."
+instruction = "Slide the tailstock up its slot until its centre, standing .75 or more out of its block, reaches the nose; bolt it. Bring the centre into the nose bore's mouth, snug by hand, lock it. Lever indicator on the tips near the step: one full turn of the head."
 inspection = "{{process.tir_in:.3dot}} total or less ({{process.tir_mm:.3f}} mm on the indicator). Over: the centre is off the axis; withdraw it, set the tailstock again on its slot and its height screw, then this op again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
