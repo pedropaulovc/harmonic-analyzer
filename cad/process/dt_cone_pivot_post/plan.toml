@@ -610,8 +610,8 @@ inspection = "Front sweep within .002 (0.05 mm on the lever indicator); top swee
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }, { gauge = "dti", band_mm = [0.0, 0.025] }]
 
 [[setups.operations]]
-instruction = "`G54` Y0, Z0: 3D probe on the head near the top face (console `M6 T99`, no Measure tool (it sets Z0))."
-instruction_detailed = "Ball at the head's axis height, X about .15 left of the top face: touch the head from −Y, `G10 L20 P1 Y0`; Z up clear, across, down, touch from +Y, `G10 L20 P1 Y<half the work Y reading>`; Z up, over Y0, touch the head's top from above, `G10 L20 P1 Z<Dh/2>` (Dh the head reading written in Setup 2)."
+instruction = "`G54` Y0, Z0: 3D probe on the head near the top face."
+instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball at the head's axis height, X about .15 left of the top face: touch the head from −Y, `G10 L20 P1 Y0`; Z up clear, across, down, touch from +Y, `G10 L20 P1 Y<half the work Y reading>`; Z up, over Y0, touch the head's top from above, `G10 L20 P1 Z<Dh/2>` (Dh the head reading written in Setup 2)."
 
 [[setups.operations]]
 instruction = "`G54` X0: 3D probe toward −X on the top face, {{process.probe_face_z_in:.2dot}} above the axis (clear of the spigot and the tailstock centre)."
@@ -837,7 +837,7 @@ cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A plug short: draw the bar out about .55 more, face it, rough another plug length to Ø{{process.plug_rough_in:.2dot}} and make that plug again as above; the sleeve then from a second bar, as in Op 470. A plug over {{cad.cone_boss_plug_length_max_in:.2dot}}: face its unchamfered end back, the plug in the 3-jaw over a shim wrap, chamfered end in, then calipers again."
+instruction = "A plug short: draw the bar out about .55 more, face it, rough another plug length to Ø{{process.plug_rough_in:.2dot}} and make that plug again as above; the sleeve then from a second bar, as in Op 470. A plug over {{cad.cone_boss_plug_length_max_in:.2dot}}: face its unchamfered end back, the plug in the 3-jaw over a shim wrap, chamfered end in, then calipers again; scribe its number again (one or two lines) and write the new length over its P1 or P2."
 
 [[setups]]
 machine_kind = "lathe"
@@ -847,7 +847,7 @@ uses = ["live-centre", "hacksaw"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The bar left in the 3-jaw from Setup 8, drawn out to {{process.sleeve_stickout_mm:in.2f}} in out of the jaw fronts; the jaws closed firmly with the key; the faced end centre-drilled and on the MT3 live centre, the quill snug and locked."
+holding = "The bar left in the 3-jaw from Setup 8, drawn out to {{process.sleeve_stickout_mm:in.2f}} in out of the jaw fronts; the jaws closed firmly with the key; Op 440 with no tailstock support; from Op 460 on the MT3 live centre, the quill snug and locked (Op 450 centre-drills the end and puts it in)."
 datum = "Z0 (carriage DRO) the faced end, set by each tool on it. Cross-slide DRO in inch diameter mode."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.small_bar_dia_mm}}", stock_diameter_mm = "{{process.small_bar_dia_mm}}", stickout_mm = "{{process.sleeve_stickout_mm}}", minimum_diameter_mm = "{{cad.crank_boss_dia_least_mm}}", support = "tailstock" }
 
@@ -989,8 +989,8 @@ inspection = "Front sweep within .002 (0.05 mm on the lever indicator); top swee
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }, { gauge = "dti", band_mm = [0.0, 0.025] }]
 
 [[setups.operations]]
-instruction = "3D probe in (console `M6 T99`, no Measure tool (it sets Z0)). `G54` Y0, Z0 on the body about .75 toward the foot from the cone axis (between the pads and the foot face, the probe's body clear of the sleeve); `G54` X0 on the top face as in Setup 4."
-instruction_detailed = "Ball at the axis height about .75 left of the pads' axis: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up, over Y0 on the body's top, `G10 L20 P1 Z<Db/2>` (Db the body reading, Setup 3). Then Z up to `Z2.2000` (clear over the sleeve), X right until the ball stands about .15 right of the top face, Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571); X right .2, Z up clear."
+instruction = "3D probe in. `G54` Y0, Z0 on the body about .75 toward the foot from the cone axis (between the pads and the foot face, the probe's body clear of the sleeve); `G54` X0 on the top face as in Setup 4."
+instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball at the axis height about .75 left of the pads' axis: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up, over Y0 on the body's top, `G10 L20 P1 Z<Db/2>` (Db the body reading, Setup 3). Then Z up to `Z2.2000` (clear over the sleeve), X right until the ball stands about .15 right of the top face, Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571); X right .2, Z up clear."
 
 [[setups.operations]]
 instruction = "Sleeve upright: at X+{{process.separation_aim_in:.3dot}} touch the probe on the sleeve's −Y side at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}; read the work Y each time. Lower the jack, move the crank one hole of the 15-hole circle toward the readings agreeing, always arriving at the hole the standard way (going back: past it by half a turn, then forward onto it), raise the jack, and touch again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero."
@@ -1250,8 +1250,8 @@ inspection = "The sleeve's side within .005 over that length (the mounting holes
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.127] }]
 
 [[setups.operations]]
-instruction = "`G54` Y0: 3D probe on the head's sides (console `M6 T99`, no Measure tool (it sets Z0)); Z0: the top face; X0: the crank boss's N face, from F (Setup 13)."
-instruction_detailed = "Ball about .30 below the top face beside the head: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up. Over the top face at Y.3000 beside the filed stub: `G10 L20 P1 Z0`. The ball at Y.3000, `Z-.5400`, left of the N face: touch toward +X, `G10 L20 P1 X<−F − .0571>` (N face −F − probe radius .0571); X left .2, Z up clear."
+instruction = "`G54` Y0: 3D probe on the head's sides; Z0: the top face; X0: the crank boss's N face, from F (Setup 13)."
+instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball about .30 below the top face beside the head: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up. Over the top face at Y.3000 beside the filed stub: `G10 L20 P1 Z0`. The ball at Y.3000, `Z-.5400`, left of the N face: touch toward +X, `G10 L20 P1 X<−F − .0571>` (N face −F − probe radius .0571); X left .2, Z up clear."
 
 [[setups.operations]]
 fluid = "mill"
@@ -1315,8 +1315,8 @@ vise_hold = "other"
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [2.6924, 24.5364], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
 [[setups.operations]]
-instruction = "`G54` X0, Y0: 3D probe on the body about .80 below the foot face (above the pads and the jaws); Z0: the foot face (console `M6 T99`, no Measure tool (it sets Z0))."
-instruction_detailed = "Ball about .80 below the foot face: touch the body from −X, `G10 L20 P1 X0`; Z up, across, down, from +X, `G10 L20 P1 X<half the reading>`; Z up, to X0, down, from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up. Over the foot face at X0 Y.3000 (beside the filed stub): `G10 L20 P1 Z0`; Z up clear."
+instruction = "`G54` X0, Y0: 3D probe on the body about .80 below the foot face (above the pads and the jaws); Z0: the foot face."
+instruction_detailed = "3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball about .80 below the foot face: touch the body from −X, `G10 L20 P1 X0`; Z up, across, down, from +X, `G10 L20 P1 X<half the reading>`; Z up, to X0, down, from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up. Over the foot face at X0 Y.3000 (beside the filed stub): `G10 L20 P1 Z0`; Z up clear."
 
 [[setups.operations]]
 fluid = "drill"
