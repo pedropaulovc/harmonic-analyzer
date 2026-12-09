@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" width="760" height="450" font-family="sans-serif" font-size="13">
   <!-- From the front (+X right, along the journal bore; +Z up), 2.4 px/mm, world Z0 the foot face. The post upright in the bench vise over rag, the jaws (sections, schematic) on the body's sides from the foot face up 1.00, the pads above them; the journal bore (hidden) through both pads at 1.50; the RD16.5 90° countersink (schematic) at the right pad's rim, turned by hand. -->
   <rect class="paper" x="0" y="0" width="760" height="450"/>
-  <text class="title" x="20" y="22">Setup 18: the journal bore rims broken, the post in the bench vise (2.4 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 17: the journal bore rims broken, the post in the bench vise (2.4 px/mm)</text>
   <rect class="clamp" x="259.23" y="329.04" width="72.0" height="96.96"/>
   <rect class="clamp" x="428.77" y="329.04" width="72.0" height="96.96"/>
   <rect class="part-kept" x="331.23" y="226.63" width="97.54" height="163.37"/>

@@ -107,15 +107,18 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert set(times) == PROGRAM_NAMES
 
 
-def test_the_mounting_holes_full_diameters_meet_from_both_ends(ctx) -> None:
-    """The top half's and the foot half's full diameters overlap .10 at the
-    meeting: the .295 pin passes with no step between cones."""
+def test_the_mounting_holes_go_right_through_from_the_top(ctx) -> None:
+    """One drill from the counterbore floor, its full diameter .04 past the
+    foot: no second half from the foot to meet (owner default (B),
+    2026-12-09), and its point stops above the vise bed under the parallels."""
     p = PLAN["parameters"]
     cbore = FEATURES["features"]["mount_east_counterbore"]["depth"]
     height = FEATURES["features"]["body"]["height_nominal"]
     between = height - (cbore[0] + cbore[1]) / 2
-    overlap = p["m_top_depth_mm"] + p["m_foot_depth_mm"] - between
-    assert overlap == pytest.approx(2.54, abs=0.01)
+    assert p["m_hole_mm"] - between == pytest.approx(1.016, abs=0.01)
+    drill = next(op[2] for job in ctx["jobs"] for op in job["ops"] if op[0] == "mount_drill")
+    deepest = min(float(line.split("Z")[1].split()[0]) for line in drill if line.startswith("G1 Z"))
+    assert -height - p["foot_parallel_mm"] < deepest < -height - p["m_past_mm"]
 
 
 @pytest.mark.parametrize(
@@ -137,8 +140,11 @@ def test_the_mounting_holes_full_diameters_meet_from_both_ends(ctx) -> None:
         ("face_step_mm", 0.3, "face_step_mm"),
         ("ream_past_mm", 1.0, "ream_past_mm"),
         ("spot_dia_mm", 3.2, "spot_dia_mm"),
-        ("m_top_depth_mm", 44.0, "m_top_depth_mm"),
-        ("m_top_depth_in", 1.70, "m_top_depth_mm"),
+        ("m_hole_mm", 88.0, "m_hole_mm"),
+        ("m_hole_in", 3.50, "m_hole_mm"),
+        ("m_rpm", 1030, "deep-hole rpm"),
+        ("m_feed_mm", 78.74, "m_feed_mm"),
+        ("foot_parallel_mm", 10.0, "foot_parallel_mm"),
         ("vise_jaw_height_mm", 50.0, "vise_jaw_height_mm"),
         ("carrier_grip_min_in", 0.625, "carrier does not close"),
         ("carrier_width_in", 0.75, "carrier is wider"),
@@ -151,11 +157,19 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
         _context(plan)
 
 
-def test_the_two_halves_must_overlap() -> None:
+def test_a_peck_over_one_drill_diameter_is_refused() -> None:
     plan = copy.deepcopy(PLAN)
-    plan["parameters"]["m_foot_depth_in"] = 1.6
-    plan["parameters"]["m_foot_depth_mm"] = 1.6 * 25.4
-    with pytest.raises(ValueError, match="overlap"):
+    plan["parameters"]["m_peck_in"] = 0.32
+    plan["parameters"]["m_peck_mm"] = 0.32 * 25.4
+    with pytest.raises(ValueError, match="over one M drill diameter"):
+        _context(plan)
+
+
+def test_a_drill_point_on_the_vise_bed_is_refused() -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"]["foot_parallel_in"] = 0.1
+    plan["parameters"]["foot_parallel_mm"] = 0.1 * 25.4
+    with pytest.raises(ValueError, match="vise bed"):
         _context(plan)
 
 
@@ -221,6 +235,8 @@ def _line(ctx: dict, key: str, start: str, index: int = 0) -> str:
         ("cross_bore", "G2 X", 0, ("G2", "G3"), "cut"),
         # A mounting hole from the top moved into the moving jaw.
         ("mount_drill", "G0 X", 1, "G0 X0.000 Y30.000", "keep_out"),
+        # The M drill's first peck taken 13.9 deep, over the one-diameter peck.
+        ("mount_drill", "G1 Z", 0, "G1 Z-20.000 F{feed}", "pecks"),
         # The journal bore moved past the top face, into the tailstock end.
         ("journal_drill", "G0 X", 0, "G0 X60.000 Y0.000", "keep_out"),
     ],
