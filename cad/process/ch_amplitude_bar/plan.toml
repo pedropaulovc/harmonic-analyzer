@@ -920,7 +920,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.foot_flush_max_mm
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face; X0 the top end at the length: 3D probe on the top end that stands farthest right, less that bar's x (Setup 4). It is the bar of the four with the largest x: if not, stop and recheck the x written on them."
-instruction_detailed = "3D probe. Y: its ball .10 below the jaw top (well above the bars), on the fixed jaw's face from the bars' side toward +Y; every load after the first, read the DRO Y there first, the axes stopped, and write it on this sheet (−.0571: Y0 comes back where the load before set it); then `G10 L20 P1 Y-.0571`. X: its ball .10 below the bars' top, on the top end farthest right (the bar with the largest x of the four; if not, stop and recheck the x written on them), toward −X: `G10 L20 P1 X<.0571 + that bar's x>`; for x = .060, X.1171."
+instruction_detailed = "3D probe. Y: its ball .10 below the jaw top (well above the bars), on the fixed jaw's face from the bars' side toward +Y; every load after the first, read the DRO Y there first, the axes stopped, and write it on this sheet (−.0571: Y0 comes back where the load before set it); then `G10 L20 P1 Y-.0571`. X: its ball .10 below the bars' top, on the top end farthest right (the bar with the largest x of the four; if not, stop and recheck the x written on them), toward −X: `G10 L20 P1 X<that bar's x + .0571>` (top end + that bar's x + probe radius .0571); for x = .060, X.1171."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the bars' down face, from the top face of the bar against the fixed jaw and its miked section (3D probe), then T1 as in Setup 3 (2.00 in out of the collet)."
