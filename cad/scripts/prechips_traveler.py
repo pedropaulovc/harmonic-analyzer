@@ -32,7 +32,10 @@ PDF once and each part's placeholder under the part's name.
 instead: the one page of rules common to every traveler, which no traveler
 repeats. With the same version resolution and print path it runs ``prechips
 standing cad/process/shop --out cad/out/travelers/shop-standing-instructions/
-shop-standing-instructions.html`` and prints that page to
+shop-standing-instructions.html --identifier shop-standing-instructions
+--revision <cad/config/release.yaml next_revision>`` (the page's running
+header then names it and the release it ships in, as a traveler's names its
+part and revision) and prints that page to
 ``shop-standing-instructions.pdf`` beside it; a release ships the PDF under
 ``travelers/``. A resolved prechips without the ``standing`` command (argparse
 ``invalid choice``) exits 1 with a message naming the release it needs. The
@@ -117,6 +120,7 @@ from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
 import _features_provenance
+import _config
 import _shop_equipment
 import stock_bom
 import _telemetry
@@ -363,10 +367,10 @@ def availability_mismatch(stem: str, listed: dict) -> list[str]:
     ]
 
 
-def standing_command(uv: str, version: str, shop: Path, html: Path) -> list[str]:
+def standing_command(uv: str, version: str, shop: Path, html: Path, revision: str) -> list[str]:
     return [
         uv, "tool", "run", "--from", f"{PACKAGE}=={version}", PACKAGE, "standing",
-        str(shop), "--out", str(html),
+        str(shop), "--out", str(html), "--identifier", STANDING_NAME, "--revision", revision,
     ]
 
 
@@ -416,6 +420,10 @@ def _standing(out: Path) -> int:
             exc = FileNotFoundError(f"{STANDING_STEM}: no shop .toml files in {shop}")
             return _fail(root, STANDING_STEM, exc, 2, outputs)
         try:
+            revision = _config.release_revision()
+        except (OSError, KeyError, ValueError) as exc:
+            return _fail(root, STANDING_STEM, exc, 2, outputs)
+        try:
             uv = _uv()
             printer = browser()
             with _telemetry.span("prechips.resolve", stem=STANDING_STEM):
@@ -429,13 +437,19 @@ def _standing(out: Path) -> int:
         html.parent.mkdir(parents=True, exist_ok=True)
         with _telemetry.span("prechips.standing", stem=STANDING_STEM) as sp:
             sp.set_attribute("prechips.version", version)
-            code, stderr = _run_prechips(standing_command(uv, version, shop, html))
+            code, stderr = _run_prechips(standing_command(uv, version, shop, html, revision))
         if code != 0:
             if "invalid choice: 'standing'" in stderr:
                 exc = RuntimeError(
                     f"prechips {version} has no `standing` command; the shop standing "
                     "page needs the first prechips release that adds `prechips standing` "
                     f"(newer than {version})"
+                )
+                return _fail(root, STANDING_STEM, exc, 1, outputs)
+            if "unrecognized arguments: --identifier" in stderr:
+                exc = RuntimeError(
+                    f"prechips {version}'s `standing` takes no --identifier or --revision; "
+                    "the page's header needs prechips 0.11.86 or newer"
                 )
                 return _fail(root, STANDING_STEM, exc, 1, outputs)
             exc, code = _render_failure(version, "standing", code, stderr)

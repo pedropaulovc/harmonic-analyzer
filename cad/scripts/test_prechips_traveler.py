@@ -549,6 +549,7 @@ def shop(tmp_path, monkeypatch):
 def test_standing_renders_the_shop_page_and_prints_it_beside(process, shop, monkeypatch):
     out, _author = process
     calls = _uv_stub(monkeypatch)
+    monkeypatch.setattr(wrapper._config, "release_revision", lambda: "v99")
     assert wrapper.main(["--standing", "--out", str(out)]) == 0
     probe, render, printing = calls
     assert probe[:5] == [_UV, "tool", "run", "--from", "prechips@latest"]
@@ -557,9 +558,11 @@ def test_standing_renders_the_shop_page_and_prints_it_beside(process, shop, monk
     assert (html, pdf) == (
         directory / "shop-standing-instructions.html", directory / "shop-standing-instructions.pdf",
     )
+    # The header names the page and the release it ships in (release.yaml).
     assert render == [
         _UV, "tool", "run", "--from", f"prechips=={_VERSION}", "prechips", "standing",
-        str(shop), "--out", str(html),
+        str(shop), "--out", str(html), "--identifier", "shop-standing-instructions",
+        "--revision", "v99",
     ]
     assert html.read_text(encoding="utf-8") == "standing"
     assert printing[-1] == html.resolve().as_uri()
@@ -605,6 +608,28 @@ def test_standing_on_a_prechips_without_the_command_names_the_release_it_needs(
     assert errors == [
         f"standing: prechips {_VERSION} has no `standing` command; the shop standing page "
         f"needs the first prechips release that adds `prechips standing` (newer than {_VERSION})"
+    ]
+
+
+def test_standing_on_a_prechips_without_the_header_flags_names_the_release_it_needs(
+    process, shop, monkeypatch,
+):
+    out, _author = process
+    paths = _previous_standing(out)
+    errors = []
+    monkeypatch.setattr(wrapper._telemetry, "error", lambda message, **_: errors.append(message))
+    stderr = (
+        "usage: prechips [-h] {traveler,standing} ...\n"
+        "prechips: error: unrecognized arguments: --identifier shop-standing-instructions "
+        "--revision v56\n"
+    )
+    calls = _uv_stub(monkeypatch, standing=lambda _cmd: (2, stderr))
+    assert wrapper.main(["--standing", "--out", str(out)]) == 1
+    assert len(calls) == 2
+    assert not any(path.exists() for path in paths)
+    assert errors == [
+        f"standing: prechips {_VERSION}'s `standing` takes no --identifier or --revision; "
+        "the page's header needs prechips 0.11.86 or newer"
     ]
 
 
