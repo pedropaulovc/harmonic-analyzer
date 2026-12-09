@@ -5,9 +5,18 @@
   <rect class="fixture-table" x="0" y="28" width="760" height="482"/>
   <rect class="fixture-plate" x="133.0" y="90.0" width="506.7" height="346.7"/>
   <rect class="part-kept" x="146.3" y="90.0" width="480.1" height="320.0"/>
-  <rect class="clamp" x="546.4" y="276.7" width="1076.7" height="53.3"/>
-  <rect class="clamp" x="359.7" y="170.0" width="1076.7" height="53.3"/>
-  <rect class="clamp" x="-877.0" y="350.0" width="1076.7" height="53.3"/>
+  <rect class="clamp" x="712.0" y="268.3" width="40.0" height="70.0"/>
+  <rect class="clamp" x="712.0" y="161.7" width="40.0" height="70.0"/>
+  <rect class="clamp" x="8.0" y="341.7" width="40.0" height="70.0"/>
+  <rect class="clamp" x="546.4" y="276.7" width="193.6" height="53.3"/>
+  <rect class="clamp" x="359.7" y="170.0" width="380.3" height="53.3"/>
+  <rect class="clamp" x="20.0" y="350.0" width="179.7" height="53.3"/>
+  <circle class="part-rest" cx="685.0" cy="303.3" r="9.0"/>
+  <circle class="part-rest" cx="685.0" cy="196.7" r="9.0"/>
+  <circle class="part-rest" cx="75.0" cy="376.7" r="9.0"/>
+  <line class="leader" x1="40.0" y1="476.0" x2="73.0" y2="385.0"/>
+  <circle class="leader-dot" cx="73.0" cy="385.0" r="2"/>
+  <text class="label-halo" x="20.0" y="490.0">stud and step block at each strap's outer end, in front of the back edge (schematic)</text>
   <circle class="holes" cx="294.7" cy="250.4" r="13.3"/>
   <circle class="holes" cx="294.7" cy="157.1" r="13.3"/>
   <circle class="cutter" cx="294.7" cy="250.4" r="13.3"/>
