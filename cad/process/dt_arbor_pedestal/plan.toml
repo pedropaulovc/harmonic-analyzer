@@ -153,6 +153,9 @@ face_step_max_mm = 1.27
 # far face's stock. Held to ±.005 (half the strap's band: the step's floor
 # is cut from the bar face, the far face from the near end).
 depth_top_mm = 29.464
+# The seat's Ra in microinches, the inch drawing's unit (cam.py checks it
+# against the export's 3.2 µm: the preferred value 125).
+seat_ra_uin = 125
 depth_top_min_mm = 29.337
 depth_top_max_mm = 29.591
 # Facing: the 1/2 in carbide end mill (shop endmill-carbide-3fl-1-2). The
@@ -602,7 +605,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-arbor-pedestal-03-seat (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450): face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. At the `M6 T2` stop look at the seat."
 settings = "em-half-carbide-1018-3439-face"
-inspection = "At the `M6 T2` stop: the whole end faced, Ra {{cad.foot_seat_finish_ra}} µm or finer: an even end-mill finish, no tears, no sawn patch."
+inspection = "At the `M6 T2` stop: the whole end faced, Ra {{process.seat_ra_uin:d}} µin or finer: an even end-mill finish, no tears, no sawn patch."
 gauge_checks = "other"
 milling_cuts = [
   { name = "seat", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.seat_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
