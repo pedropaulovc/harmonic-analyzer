@@ -415,3 +415,11 @@ def test_lathe_setups_screen_turning_facing_and_parting_ops() -> None:
         semi, finish = by_op[number]["turning_cuts"]
         assert semi["end_diameter_mm"] == finish["start_diameter_mm"]
         assert semi["end_diameter_mm"] > max_plug_mm + 0.25
+
+    # Parting blade stickout clears the cast Ø1.375 un-turned bar shoulder
+    # radially when parting to the axis (Ops 400, 420) and stays within 12x width.
+    cast_bar_radius_mm = P["small_bar_dia_mm"] / 2
+    for number in (400, 420):
+        (cut,) = by_op[number]["turning_cuts"]
+        assert cut["blade_stickout_mm"] > cast_bar_radius_mm + 1.0
+        assert cut["blade_stickout_mm"] <= 12.0 * cut["blade_width_mm"] + 1e-9
