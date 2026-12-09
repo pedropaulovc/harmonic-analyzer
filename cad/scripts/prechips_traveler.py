@@ -420,6 +420,10 @@ def _standing(out: Path) -> int:
             exc = FileNotFoundError(f"{STANDING_STEM}: no shop .toml files in {shop}")
             return _fail(root, STANDING_STEM, exc, 2, outputs)
         try:
+            revision = _config.release_revision()
+        except (OSError, KeyError, ValueError) as exc:
+            return _fail(root, STANDING_STEM, exc, 2, outputs)
+        try:
             uv = _uv()
             printer = browser()
             with _telemetry.span("prechips.resolve", stem=STANDING_STEM):
@@ -431,7 +435,6 @@ def _standing(out: Path) -> int:
             f"{STANDING_STEM}: prechips {version} (latest PyPI release)", prechips_version=version,
         )
         html.parent.mkdir(parents=True, exist_ok=True)
-        revision = _config.release_revision()
         with _telemetry.span("prechips.standing", stem=STANDING_STEM) as sp:
             sp.set_attribute("prechips.version", version)
             code, stderr = _run_prechips(standing_command(uv, version, shop, html, revision))
@@ -441,6 +444,12 @@ def _standing(out: Path) -> int:
                     f"prechips {version} has no `standing` command; the shop standing "
                     "page needs the first prechips release that adds `prechips standing` "
                     f"(newer than {version})"
+                )
+                return _fail(root, STANDING_STEM, exc, 1, outputs)
+            if "unrecognized arguments: --identifier" in stderr:
+                exc = RuntimeError(
+                    f"prechips {version}'s `standing` takes no --identifier or --revision; "
+                    "the page's header needs prechips 0.11.86 or newer"
                 )
                 return _fail(root, STANDING_STEM, exc, 1, outputs)
             exc, code = _render_failure(version, "standing", code, stderr)

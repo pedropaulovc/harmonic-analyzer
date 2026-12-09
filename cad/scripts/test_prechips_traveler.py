@@ -611,6 +611,28 @@ def test_standing_on_a_prechips_without_the_command_names_the_release_it_needs(
     ]
 
 
+def test_standing_on_a_prechips_without_the_header_flags_names_the_release_it_needs(
+    process, shop, monkeypatch,
+):
+    out, _author = process
+    paths = _previous_standing(out)
+    errors = []
+    monkeypatch.setattr(wrapper._telemetry, "error", lambda message, **_: errors.append(message))
+    stderr = (
+        "usage: prechips [-h] {traveler,standing} ...\n"
+        "prechips: error: unrecognized arguments: --identifier shop-standing-instructions "
+        "--revision v56\n"
+    )
+    calls = _uv_stub(monkeypatch, standing=lambda _cmd: (2, stderr))
+    assert wrapper.main(["--standing", "--out", str(out)]) == 1
+    assert len(calls) == 2
+    assert not any(path.exists() for path in paths)
+    assert errors == [
+        f"standing: prechips {_VERSION}'s `standing` takes no --identifier or --revision; "
+        "the page's header needs prechips 0.11.86 or newer"
+    ]
+
+
 @pytest.mark.parametrize(("outcome", "code"), [
     ((2, "prechips: shop: [notes.burrs] has no text\n"), 2),
     ((2, "error: Failed to fetch: `https://pypi.org/simple/prechips/`\n"), 1),
