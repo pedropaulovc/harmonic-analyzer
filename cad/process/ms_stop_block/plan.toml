@@ -539,7 +539,7 @@ inspection = "The {{process.slot_nogo_pin_in:.3dot}} pin does NOT enter the test
 gauge_checks = [{ gauge = "pin-gauges", band_mm = ["{{process.slot_cut_min_mm}}", "{{process.slot_cut_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "If the {{process.slot_nogo_pin_in:.3dot}} pin enters: set another unchipped 1/8 in end mill at least .60 out, console `M6 T2`, and repeat Op 200's MDI with `G0 X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_far_y_mm:in.4dot}}` (the waste end by the moving jaw), then the pin. It enters there too: note the two failed cutters in the logbook, get a new 1/8 in end mill, set it the same way and repeat Op 200's MDI with `G0 X{{process.slot_test_x_mm:in.4dot}} Y-.6250` (the waste end's middle, solid between the two test holes), then the pin. It passes: on to Op 220. It enters a third time: stop, do not run the rebate."
+instruction = "If the {{process.slot_nogo_pin_in:.3dot}} pin enters: set another unchipped 1/8 in end mill at least .60 out, console `M6 T2`, and repeat Op 200's MDI with `G0 X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_far_y_mm:in.4dot}}` (the waste end by the moving jaw), then the pin; it passes: Op 220. It enters: log both cutters; a new one, set the same way, plunged as Op 200 at `G0 X{{process.rebate_centre_x_mm:in.4dot}} Y-{{process.test_y_mm:in.4dot}}` (end L's waste on the rebate's line: the rebate and the end facing take it off); passes: Op 220. Enters: one from another batch at `G0 X{{process.rebate_centre_x_mm:in.4dot}} Y-{{process.test_far_y_mm:in.4dot}}`; passes: Op 220. Enters: log it; the rebate waits, the slice clamped, for end mills from another maker, one passing a plunge in a brass offcut; then Op 220."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -898,7 +898,7 @@ gauge_checks = "other"
 instruction = "Only if a hole takes less: blow it out and run the bottoming tap to the same DRO Z again, never deeper. Still less, by s: read that pilot's depth P as MHA-MS-03's Op 140 does (the #49 dropped in shank end first; the calipers' depth rod). If {{process.plate_tap_reach_mm:in.3dot}} + s + .005 is at most P − .010, run the bottoming tap to the noted Z less that sum and try the screw again. Still less, or no such room: note the depth in the logbook; the block is out of its drawing: scrap it and make another from Setup 1; it pairs with this plate as Setup 12's last op says."
 
 [[setups.operations]]
-instruction = "Last, blow the chips out of both blind 2-56 holes with the air gun, so a screw runs to the bottom of each at assembly."
+instruction = "Last, unclamp the block; brush the chips off it and the vise jaws."
 
 [[setups]]
 machine_kind = "other"
@@ -915,11 +915,11 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr the plate holes' mouths flush with the mating face (scraper; no countersink: the plate seats there)."
+instruction = "Deburr the plate holes' mouths flush with the mating face (scraper; no countersink: the plate seats there). Then blow the chips out of both blind 2-56 holes with the air gun, so a screw runs to the bottom of each at assembly."
 
 [[setups.operations]]
 instruction = "Final check, the sizes accepted at their setups: length (Setup 8), height (Setup 5), the rebate and back wall (Setup 6), the chamfers (Setups 7, 9), the thumb hole (Setup 10), the plate threads (Setup 13)."
-inspection = "The plate screws its two 2-56 screws down flat, the locating ends and edges flush; a 4-40 thumbscrew runs into the rebate. A screw that will not seat: Op 640. A thumbscrew that binds: Op 470. Block and plate not flush at the locating ends or edges (the pair drilling put them out of line): scrap the block; make another from Setup 1, paired to this plate as Op 540 says."
+inspection = "The plate screws its two 2-56 screws down flat, the locating ends and edges flush; a 4-40 thumbscrew runs into the rebate. A screw or thumbscrew tight: chase that thread by hand with its tap, the way Op 730 chases; try again. Ends or edges not flush (the pair drilling put them out of line): scrap the block; another from Setup 1, paired as Op 540 says."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -937,7 +937,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Clean the block with the Cleaner-Degreaser; degrease again and rinse with clear water. Hold it by its ends from here on."
+instruction = "Clean the block with the Cleaner-Degreaser and rinse it with clear water. Hold it by its ends from here on."
 
 [[setups.operations]]
 instruction = "Swab or brush the Brass Black on every surface, into the rebate and the tapped holes; let it act about one minute. Rinse in cold water; pat dry."

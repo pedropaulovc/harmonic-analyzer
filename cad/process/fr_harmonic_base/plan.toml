@@ -1752,7 +1752,7 @@ inspection = "R2 less R1, in X and in Y, within .001 of the same difference writ
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.r_pick_x_low_mm}}", "{{process.r_pick_x_high_mm}}"] }]
 
 [[setups.operations]]
-instruction = "`G0 Z2.5000`, then A2: `G0 X<A2's transferred X> Y<A2's transferred Y>`, `G10 L20 P3 X0 Y0` (`G56`); A4: `G0 X<A4's transferred X> Y<A4's transferred Y>`, `G10 L20 P5 X0 Y0` (`G58`): X and Y only here. Each land's height h over Z0, at its centre: Reading a size on Z, its first note on Z0 as it stands, the second by Z zero + setter reference on the land (the ball .12–.31 over it); Z0 put back as that row says, then Setter reference with current tool. Log h for A2 and for A4 (nominal {{process.land_height_mm:in.4dot}})."
+instruction = "`G0 Z2.5000`, then A2: `G0 X<A2's transferred X> Y<A2's transferred Y>`, `G10 L20 P3 X0 Y0` (`G56`); A4: `G0 X<A4's transferred X> Y<A4's transferred Y>`, `G10 L20 P5 X0 Y0` (`G58`): X and Y only here. Each land's height h over Z0, at its centre: Reading a size on Z, its first note on Z0 as it stands, the second by Z zero + setter reference on the land (the ball .12–.31 over it); Z0 back as Reading a size says. Log h for A2 and for A4 (nominal {{process.land_height_mm:in.4dot}})."
 
 [[setups.operations]]
 instruction = "Probe out; console `M6 T1` (the 3/8 end mill). This departs from the standing page's tool changes: Measure tool moves only `G54` Z, so `G56` and `G58` take their Z now, with T1 in: `G10 L20 P3 Z<the DRO Z − A2's h + {{process.land_height_mm:in.4dot}}>`, `G10 L20 P5 Z<the DRO Z − A4's h + {{process.land_height_mm:in.4dot}}>`: each land at {{process.land_height_mm:in.4dot}}, the floor {{cad.socket_a1_depth_in:.3dot}} under it, for T1 only."
@@ -1784,7 +1784,7 @@ title = "Cross-screw threads, edge breaks, stamp, inspect, paint"
 machine = "Bench"
 indexing = "none"
 uses = ["deburr", "files", "stamps", "tape", "depth-mic", "acetone", "primer", "enamel", "black"]
-diagram = { file = "diagrams/inspect.svg", alt = "The finished base from above and in section: the deck, lands, pad and flange, the four sockets A1-A4, B1 and C1-C5, the four cross-screw seats, the STAMP 2 on the deck top at its E-rear corner; shaded, the deck and underside black, the body green, the bores and threads masked." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished base from above and in section: the deck, lands, pad and flange, the four sockets A1-A4, B1 and C1-C5, the four cross-screw seats, the STAMP 2 on the deck top at its E-rear corner; shaded, the deck and underside black, the body green, the bores, threads and STAMP 2 masked." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -1802,7 +1802,7 @@ fluid = "tap"
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_seat_west_front_thread_depth_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Break every sharp edge not chamfered R{{cad.edge_break_in:.3dot}} or .010 × 45° at most (file, deburring set); deburr each hole's mouth, inside the pocket too, and the socket bores where the cross holes cross them (scraper, lightly: the bore is a fit). Grind the weld spatter in the pocket flush to the eye."
+instruction = "Break every sharp edge not chamfered R{{cad.edge_break_in:.3dot}} or .010 × 45° at most (file, deburring set); deburr the pocket-side exits of B1, C1–C5, R1 and R2 (Op 500 did their deck-side mouths), both mouths of each cross-screw hole, and the socket bores where the cross holes cross them (scraper, lightly: the bore is a fit). Grind the weld spatter in the pocket flush to the eye."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1815,8 +1815,8 @@ feed = "by hand, hammer"
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Wipe the frame clean with acetone on a rag (no {{fluid.drill}} or marker left). Mask the sockets, B1, C1–C5 and the cross-screw seats (tape, and plugs of rolled tape in the holes). Prime every face: light coats a few minutes apart, at 50–90 °F."
-inspection = "Primer covers every face but the masked ones."
+instruction = "Wipe the frame clean with acetone on a rag (no {{fluid.drill}} or marker left). Mask the sockets, B1, C1–C5, the cross-screw seats (tape, and plugs of rolled tape in the holes) and the stamped \"2\" (a tape patch; it stays on until Op 780). Prime every face: light coats a few minutes apart, at 50–90 °F."
+inspection = "Primer covers every face but the masked ones; the stamped figure bare under its patch."
 gauge_checks = "other"
 feed = "by hand, aerosol"
 
@@ -1827,12 +1827,12 @@ gauge_checks = "other"
 feed = "by hand, aerosol"
 
 [[setups.operations]]
-instruction = "Unmask the deck's top and the underside; tape the green along each of their edges. Flat black on the deck's top and the underside, two or more light coats a few minutes apart. Leave it 24 h."
-inspection = "Black covers the deck's top and the underside; each edge clean against the green, no black past the tape."
+instruction = "Unmask the deck's top and the underside, the stamp's patch left on; tape the green along each of their edges. Flat black on the deck's top and the underside, two or more light coats a few minutes apart. Leave it 24 h."
+inspection = "Black covers the deck's top (but the stamp's patch) and the underside; each edge clean against the green, no black past the tape."
 gauge_checks = "other"
 feed = "by hand, aerosol"
 
 [[setups.operations]]
-instruction = "Unmask everything; wipe the sockets and the threads with {{fluid.finish}}."
-inspection = "No paint in a socket or a thread."
+instruction = "Unmask everything; wipe the sockets, the threads and the stamped figure with {{fluid.finish}}."
+inspection = "No paint in a socket or a thread; the stamped figure bare and oiled, no paint on it."
 gauge_checks = "other"
