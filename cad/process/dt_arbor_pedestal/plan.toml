@@ -924,7 +924,7 @@ instruction = "`G54` X0 and Y from the bore: 3D probe on its walls; the seat is 
 instruction_detailed = "3D probe in the bore, its ball .10 below F. X: on the bore's left wall `G10 L20 P1 X0`; on its right wall read the DRO X; MDI `G0 X<half that reading>`; `G10 L20 P1 X0`. Y: on the bore's wall toward the moving jaw `G10 L20 P1 Y0`; on the wall toward the fixed jaw read the DRO Y; MDI `G0 Y<half that reading>`; `G10 L20 P1 Y-{{cad.arbor_bore_height_mm:in.4dot}}` (bore centre −{{cad.arbor_bore_height_mm:in.4dot}} from the seat); the ball is centred, so no probe radius enters, and Y0 is the seat."
 
 [[setups.operations]]
-instruction = "Before dt-arbor-pedestal-08-outline cuts W away: 3D probe on W toward −X, its ball .10 below F: the DRO X less .0571 (the probe's radius) is the bore from W."
+instruction = "First pedestal only (Setup 5's program holds the second, W on the same fixed jaw), before dt-arbor-pedestal-08-outline cuts W away: 3D probe on W toward −X, its ball .10 below F: the DRO X less .0571 (the probe's radius) is the bore from W."
 inspection = "Bore from W {{cad.arbor_bore_lateral_min_in:.3dot}}–{{cad.arbor_bore_lateral_max_in:.3dot}}, the DRO X less .0571.\nStop: Outside: the part is scrap; note the reading in the logbook."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.arbor_bore_lateral_band_mm}}" }]
 
