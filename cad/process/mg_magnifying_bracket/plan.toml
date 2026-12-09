@@ -122,15 +122,15 @@ high_level_mm = 11.889
 # come out up to .004 farther from L: .2304, inside .231. The width, the notch
 # (its halves still overlap) and the lever tap (Setup 9, from L) are unchanged.
 high_relevel_max_mm = 0.1016
-# A foot over its band after mg-magnifying-bracket-04-low (Main's ruling
-# 2026-12-09, after #3870's failure actions as precedent: there a brass wall
+# A foot over its band after mg-magnifying-bracket-04-low (delegated ruling
+# (Main) 2026-12-09; precedent #3870's failure actions; #2144: there a brass wall
 # with metal left is filed back; here it is 1018, so the filing is capped):
 # over by up to foot_file_max_mm (.010), or a step where the halves meet,
 # file the underside flat and square back into the band and measure again;
 # more than that, or under the band, scrap.
 foot_file_max_mm = 0.254
 # The web over Setup 4's half-notch, H down in Setup 6, has nothing under it
-# (Main's ruling 2026-12-09, option a): two 1018 fillers, sawn from the 3/4
+# (delegated ruling (Main) 2026-12-09, option a; no precedent; #2144): two 1018 fillers, sawn from the 3/4
 # square bar (stock.1018-square-3-4: its 36 in carry about 30.4 in of other
 # plans' blanks and kerfs, leaving about 5.6), milled together in Setup 5 to
 # the 1/2 in pair's .500 plus the recess's depth D as read in Setup 4

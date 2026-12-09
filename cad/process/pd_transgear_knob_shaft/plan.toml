@@ -299,8 +299,8 @@ check_behind_in = 1.0
 check_dx_in = 0.3
 probe_radius_mm = 1.4515
 # X0 on F's edge: the ball's centre .19 off the axis, F's edge at r .17665:
-# sqrt(.0571² - (.19 - .17665)²) = .0532 along X, the probe radius less a
-# .0017 shortfall.
+# sqrt(.0571² - (.19 - .17665)²) = .05552 along X, set as .0556 (within
+# .0001): the probe radius less a .0015 shortfall.
 x_probe_set_in = 0.0556
 x_probe_short_in = 0.0015
 probe_x_start_in = 0.15

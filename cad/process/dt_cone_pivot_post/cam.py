@@ -118,9 +118,9 @@ PLAN_TOL_MM = 0.01
 # ±.01 about its printed size (drawing guidelines rule 3,
 # cad/scripts/_wizard_pocket_band.py); the export carries the .XXX band.
 WIZARD_POCKET_BAND_MM = 0.01 * IN
-# The M drill through 12 diameters (the plan's [parameters] note; owner
-# question timed out 2026-12-09, default (B) applied, owner may reverse;
-# precedent delegated ruling Q77; #2144): the shop setting less the Irwin
+# The M drill through 12 diameters (the plan's [parameters] note; delegated
+# ruling (Main) 2026-12-09: owner question timed out, default (B) applied,
+# owner may reverse; no owner precedent (follows delegated ruling Q77); #2144): the shop setting less the Irwin
 # "Metal Drilling" deep-hole table's deepest row, speed 40 % and feed per
 # rev 20 % less, the rpm set to the nearest 10; pecks of one diameter at most.
 DEEP_SPEED = 0.6

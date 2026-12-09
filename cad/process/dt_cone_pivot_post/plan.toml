@@ -259,11 +259,11 @@ crank_bore_depth_in = 2.836
 journal_bore_depth_in = 1.654
 peck_in = 0.25
 peck_mm = 6.35
-# The M drill right through from each counterbore floor in Setup 16, its
+# The M drill right through from each counterbore floor in Setup 17, its
 # full diameter .04 past the foot face: 3.49 + .04 = 3.53 below the floor,
 # 11.97 diameters, one drill and one setup, so the hole has no meeting step
 # (drilled from both ends, Setups 16 and 17 lined the halves up to .0066
-# worst case, over the M drill's .004 oversize; owner question timed out 2026-12-09; default (B) applied; owner may reverse; precedent delegated ruling Q77 (long drill, peck ≤1×D, reduced feed); #2144).
+# worst case, over the M drill's .004 oversize; delegated ruling (Main) 2026-12-09: owner question timed out, default (B) applied, owner may reverse; no owner precedent (follows delegated ruling Q77's long drill, peck ≤1×D, reduced feed); #2144).
 # Pecks .15 (half a diameter), full retract. The shop's M setting (1030 rpm,
 # 3.1 in/min, .0030 ipr) less the Irwin deep-hole table's deepest row as Q77
 # took it (speed less 40 %, feed less 20 %): 620 rpm, .0024 ipr, 1.49 in/min.
