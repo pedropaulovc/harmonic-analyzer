@@ -549,6 +549,7 @@ def shop(tmp_path, monkeypatch):
 def test_standing_renders_the_shop_page_and_prints_it_beside(process, shop, monkeypatch):
     out, _author = process
     calls = _uv_stub(monkeypatch)
+    monkeypatch.setattr(wrapper._config, "release_revision", lambda: "v99")
     assert wrapper.main(["--standing", "--out", str(out)]) == 0
     probe, render, printing = calls
     assert probe[:5] == [_UV, "tool", "run", "--from", "prechips@latest"]
@@ -557,9 +558,11 @@ def test_standing_renders_the_shop_page_and_prints_it_beside(process, shop, monk
     assert (html, pdf) == (
         directory / "shop-standing-instructions.html", directory / "shop-standing-instructions.pdf",
     )
+    # The header names the page and the release it ships in (release.yaml).
     assert render == [
         _UV, "tool", "run", "--from", f"prechips=={_VERSION}", "prechips", "standing",
-        str(shop), "--out", str(html),
+        str(shop), "--out", str(html), "--identifier", "shop-standing-instructions",
+        "--revision", "v99",
     ]
     assert html.read_text(encoding="utf-8") == "standing"
     assert printing[-1] == html.resolve().as_uri()

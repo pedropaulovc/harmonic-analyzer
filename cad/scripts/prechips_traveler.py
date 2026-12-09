@@ -32,7 +32,10 @@ PDF once and each part's placeholder under the part's name.
 instead: the one page of rules common to every traveler, which no traveler
 repeats. With the same version resolution and print path it runs ``prechips
 standing cad/process/shop --out cad/out/travelers/shop-standing-instructions/
-shop-standing-instructions.html`` and prints that page to
+shop-standing-instructions.html --identifier shop-standing-instructions
+--revision <cad/config/release.yaml next_revision>`` (the page's running
+header then names it and the release it ships in, as a traveler's names its
+part and revision) and prints that page to
 ``shop-standing-instructions.pdf`` beside it; a release ships the PDF under
 ``travelers/``. A resolved prechips without the ``standing`` command (argparse
 ``invalid choice``) exits 1 with a message naming the release it needs. The
@@ -117,6 +120,7 @@ from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
 import _features_provenance
+import _config
 import _shop_equipment
 import stock_bom
 import _telemetry
@@ -363,10 +367,10 @@ def availability_mismatch(stem: str, listed: dict) -> list[str]:
     ]
 
 
-def standing_command(uv: str, version: str, shop: Path, html: Path) -> list[str]:
+def standing_command(uv: str, version: str, shop: Path, html: Path, revision: str) -> list[str]:
     return [
         uv, "tool", "run", "--from", f"{PACKAGE}=={version}", PACKAGE, "standing",
-        str(shop), "--out", str(html),
+        str(shop), "--out", str(html), "--identifier", STANDING_NAME, "--revision", revision,
     ]
 
 
@@ -427,9 +431,10 @@ def _standing(out: Path) -> int:
             f"{STANDING_STEM}: prechips {version} (latest PyPI release)", prechips_version=version,
         )
         html.parent.mkdir(parents=True, exist_ok=True)
+        revision = _config.release_revision()
         with _telemetry.span("prechips.standing", stem=STANDING_STEM) as sp:
             sp.set_attribute("prechips.version", version)
-            code, stderr = _run_prechips(standing_command(uv, version, shop, html))
+            code, stderr = _run_prechips(standing_command(uv, version, shop, html, revision))
         if code != 0:
             if "invalid choice: 'standing'" in stderr:
                 exc = RuntimeError(
