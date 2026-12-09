@@ -53,8 +53,8 @@
 #   feed, on the form cutter's peripheral teeth (no end cutting), then feeds
 #   +X out through the toothed face.
 #   The drills start in a spot, the reamers in a drilled hole.
-# - Probe paths: the ball works on the operator's side of the neck (Op 130)
-#   and on the toothed face .22 off the axis (Op 140), the V-block not yet on
+# - Probe paths: the ball works on the operator's side of the neck and on
+#   the toothed face .22 off the axis (Op 140), the V-block not yet on
 #   (Op 180) and always on the far (+Y) side; the cutter's Z touch is made
 #   past the toothed face (X+.925), its spacers and nut over nothing.
 # - Walls at the drawing's limits: the bore Ø.3135 in the Ø.55 boss leaves
@@ -156,9 +156,15 @@ axis_agree_in = 0.001
 check_dx_in = 0.4
 probe_radius_mm = 1.4515
 x_probe_set_in = 0.0571
-# The probe's Y0 on the neck's axis: .28 + .0571 from the ball's centre. The
-# neck runs .60-1.29 from the jaw faces: the touches are at .75 and 1.15.
+# The neck runs .60-1.29 from the jaw faces. Op 130's lever indicator reads
+# it at .75 and 1.15 (check_dx_in on). The probe's Y0 on the neck's axis
+# (Op 140): .28 + .0571 from the ball's centre, the ball probe_station_in
+# from the jaw faces, so its body (#4213: Ø1.65, at least .80 of stylus out
+# of it) stands clear of the chuck's face plane by .17 past its .83 radius
+# (a Ø5 body flush with its jaws, none of it on record); the ball's far
+# side at 1.06, short of the tips.
 neck_r_in = 0.28               # half of boss_dia_aim_in: the neck's surface to its axis
+probe_station_in = 1.0
 probe_y_set_in = -0.3371
 cutter_rpm = 108
 cutter_feed_in_min = 1.5
@@ -449,11 +455,11 @@ gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "probe"
+tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Its ball beside the neck's operator side, .75 from the jaw faces, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (neck to axis −{{process.neck_r_in:.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}): the probe's Y0 on the neck's axis. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the neck. Touch toward +Y again; read DRO Y. Raise the probe clear."
-inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of {{process.probe_y_set_in:.4dot}}: the head's axis runs along X. Not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
+instruction = "Lever indicator's magnetic base on the mill's head casting. Stylus on the neck's operator side at the axis's height by eye, .75 from the jaw faces, a little preload: zero the dial. `G91 G1 X{{process.check_dx_in:.4dot}} F5.`, `G90`: along the neck; read the dial. Stylus up; base off the head."
+inspection = "The dial within {{process.axis_agree_in:.4dot}} (25 divisions) of zero: the head's axis runs along X. Not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -461,7 +467,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. The ball past the toothed face, level with the axis by eye, about .22 off the axis toward the operator (on the face, between the bore and the roots). Touch the toothed face toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`. Raise; probe out."
+instruction = "3D probe in (console `M6 T99`). Y0: the ball beside the neck's operator side, {{process.probe_station_in:.2dot}} from the jaw faces (rule; nearer, its body meets the chuck), at the axis's height by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (neck to axis −{{process.neck_r_in:.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). X0: the ball past the toothed face, at the axis's height, about .22 toward you (between the bore and the roots): touch toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -477,7 +483,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Z up clear of the piece; `G0 X{{process.x_touch_z_in:.4dot}}`, past the toothed face; `G0 Y0`: the cutter's centre over the piece's axis (Op 130). Turn a tooth to point −X: it stands over the tips' crest near X-.2000. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>` (D from Op 50)."
+instruction = "Z0. Z up clear of the piece; `G0 X{{process.x_touch_z_in:.4dot}}`, past the toothed face; `G0 Y0`: the cutter's centre over the piece's axis (Op 140). Turn a tooth to point −X: it stands over the tips' crest near X-.2000. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>` (D from Op 50)."
 
 [[setups.operations]]
 speed_kind = "other"
