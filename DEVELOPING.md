@@ -2471,3 +2471,5 @@ relation solve status stays UNKNOWN rather than joining fresh wrappers by
 Python identity. Failed reads remain unavailable evidence, not empty proof;
 diagnostic failure never masks the strict sketch failure. Before-FIX and
 successful final inventories are DEBUG only; the escalation WARN remains.
+
+<!-- throwaway probe: docs-only change -->
