@@ -82,7 +82,7 @@ KEEP_EDGE_FINDER: dict[str, dict[str, str]] = {
     },
     "ch_rocker_strap_tl_sub_plate": {
         "(edge finder: they stand only .074 over the plate, too low for the probe's ball)": _LOW,
-        "Spindle off: tap guide out, the edge finder in the collet; MDI `M3`, set 900 rpm by hand. Finder on the cut fence face from the front, at its middle, between the notches: `G10 L20 P1 Y-.1000`; on the cut stop face from the right: `G10 L20 P1 X.1000` (its .100 radius).": _LOW,
+        "Spindle off: tap guide out, the edge finder in the collet; MDI `M3`, set 900 rpm by hand. Finder on the cut fence face from the front, at its middle, between the notches: `G10 L20 P1 Y-.1000` (fence face .0000 − edge finder radius .1000); on the cut stop face from the right: `G10 L20 P1 X.1000` (stop face .0000 + edge finder radius .1000).": _LOW,
         "`M5`, spindle stopped: edge finder out, 3D probe in.": "the edge finder kept for the cut fence and stop faces comes out before the probe goes in: " + _LOW,
     },
     "dt_arbor_pedestal": {

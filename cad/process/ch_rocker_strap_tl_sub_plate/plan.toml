@@ -615,7 +615,7 @@ fluid = "tap"
 
 [[setups.operations]]
 instruction = "Before unclamping: pick up X0 and Y0 again on the cut stop face and on the cut fence face at its middle, between the notches (edge finder: they stand only .074 over the plate, too low for the probe's ball): the drawing dimensions the walls and hub from them."
-instruction_detailed = "Before unclamping. Spindle off: tap guide out, the edge finder in the collet; MDI `M3`, set 900 rpm by hand. Finder on the cut fence face from the front, at its middle, between the notches: `G10 L20 P1 Y-.1000`; on the cut stop face from the right: `G10 L20 P1 X.1000` (its .100 radius). The drawing dimensions the walls and hub from these faces."
+instruction_detailed = "Before unclamping. Spindle off: tap guide out, the edge finder in the collet; MDI `M3`, set 900 rpm by hand. Finder on the cut fence face from the front, at its middle, between the notches: `G10 L20 P1 Y-.1000` (fence face .0000 − edge finder radius .1000); on the cut stop face from the right: `G10 L20 P1 X.1000` (stop face .0000 + edge finder radius .1000). The drawing dimensions the walls and hub from these faces."
 
 [[setups.operations]]
 instruction = "The pockets' far walls (3D probe), against this setup's Inspection."
