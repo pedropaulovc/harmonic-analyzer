@@ -525,7 +525,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 the seat (the RIGHT end), Y0 the fixed jaw's face (W): 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; on the seat (the part's RIGHT end) toward −X, `G10 L20 P1 X.0571` (plus: the ball's centre is right of the end)."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; on the seat (the part's RIGHT end) toward −X, `G10 L20 P1 X.0571` (seat .0000 + probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, touched with the 3D probe on the fixed-jaw parallel right of the part."
@@ -646,13 +646,19 @@ gauge_checks = [
 
 
 [[setups.operations]]
-instruction = "Any of the three under its band: the part is scrap. Foot over its band (the X of the last pass sets it; a Z drop cannot): in the re-cut below, after the X0 pick-up, `G10 L20 P1 X<the DRO X + the excess>`. Ear over: the drop d = the ear reading − {{cad.outboard_face_thickness_mm:in.4dot}}; d thins the length too (one Z0). If the length reading − d would fall under {{cad.foot_end_length_min_in:.3dot}}: no drop (d = 0; re-cut only for the foot); rub the outboard face flat on the stone's 320 face until the ear miks in its band."
+instruction = "If any of the three reads under its band (Op 240): the part is scrap; make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Only the length over: d = the length reading − {{cad.foot_end_length_mm:in.3dot}}, but never more than the ear reading − {{cad.outboard_face_thickness_min_in:.4dot}} − .001 (the ear stays in its band). If that cap leaves the length over: after the re-cut, rub the foot end flat on the stone's 320 face, square to I, until the calipers read the length in its band."
+instruction = "If the ear, the length or the foot reads over its band (Op 240): work out the re-cut's two shifts. X shift e: the foot over: the foot reading − {{cad.foot_top_height_mm:in.3dot}}; else 0. Z drop d (one drop thins the ear and shortens the length alike): the ear over: the ear reading − {{cad.outboard_face_thickness_mm:in.4dot}}; only the length over: the length reading − {{cad.foot_end_length_mm:in.3dot}}, at most the ear reading − {{cad.outboard_face_thickness_min_in:.4dot}} − .001 and never under 0; only the foot over: 0. If the length reading − d would fall under {{cad.foot_end_length_min_in:.3dot}}: d = 0. Then Op 270."
 
 [[setups.operations]]
-instruction = "If the ear, length or foot read over its band in Op 240: re-cut by d (only the foot over: d = 0, Z0 unchanged). Reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the parallels' top). `G10 L20 P1 Z<the DRO Z + d>`. Run ch-pivot-bracket-05-step again (its upper levels cut air), then unclamp and repeat Op 240's check. All three in band: on to Setup 7."
+instruction = "If the ear, the length or the foot read over (Op 260): with e or d not 0: first, the end mill still in: `G10 L20 P1 Z<the DRO Z + d>` (Z0 then sits d under the parallels' top). Then reclamp as before; the 3D probe in, pick up X0 (the seat) and Y0 (the fixed jaw) as at this setup's start, then `G10 L20 P1 X<the DRO X + e>`; run ch-pivot-bracket-05-step again (its upper levels cut air); unclamp and measure as in Op 240. With both 0: no re-cut; the Check below with Op 240's readings."
+inspection = "All three in band: Setup 7. The ear still over (d was 0): rub the outboard face flat on the stone's 320 face, the foot hanging past the stone's edge, until it miks in band. The length still over (d was capped): rub the foot end flat on the stone's 320 face, square to I, until the calipers read it in band. Then Setup 7."
+gauge_checks = [
+  { gauge = "micrometers", band_mm = "{{cad.outboard_face_thickness_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.foot_end_length_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.foot_top_height_band_mm}}" },
+]
 
 [[setups]]
 machine_kind = "other"
@@ -670,11 +676,11 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.arch_overall_he
 
 [[setups.operations]]
 instruction = "Before each part goes in, `G54` Z0: the parallels' top (the seat), touched with the 3D probe on the fixed-jaw parallel, the jaws open."
-instruction_detailed = "Before each part goes in, the jaws open: 3D probe, ball over the fixed-jaw parallel, clear of the jaw: `G10 L20 P1 Z0`. Raise Z. ch-pivot-bracket-06-apex's `M6 T2` then measures the centre drill against it."
+instruction_detailed = "Before each part goes in, the jaws open: 3D probe, ball over the fixed-jaw parallel, clear of the jaw: `G10 L20 P1 Z0`. Raise Z."
 
 [[setups.operations]]
 instruction = "The part clamped as Holding says: `G54` X0 the inboard face I (the RIGHT side), Y0 the fixed jaw's face (W): 3D probe, its ball on the ear above the jaws."
-instruction_detailed = "The part clamped as Holding says. 3D probe: on the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the arch's sides (above the jaws), on I toward −X, `G10 L20 P1 X.0571`."
+instruction_detailed = "The part clamped as Holding says. 3D probe: on the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the arch's sides (above the jaws), on I toward −X, `G10 L20 P1 X.0571` (I .0000 + probe radius .0571)."
 
 [[setups.operations]]
 fluid = "drill"
