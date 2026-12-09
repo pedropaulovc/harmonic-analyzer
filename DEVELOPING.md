@@ -2163,6 +2163,35 @@ and grants `Storage Blob Data Contributor` to the signed-in operator and the
 `vm-solidworks` managed identity. Run it once with `az` logged into the Dev/Test
 subscription.
 
+### Offline gates in CI
+
+`.github/workflows/offline-gates.yml` runs every `dodo._CHECK_NAMES` gate in
+five jobs: `check` runs all gates but `check:recipe`, and `check:recipe 1/4` to
+`4/4` each run `check:recipe` over the quarter of its tests whose node id
+hashes to that shard (`HARMONIC_TEST_SHARD=i/N`, read by the root
+`conftest.py`). The shards partition the tests exactly, whatever is added, and
+each job uses all the runner's CPUs (`HARMONIC_LOCAL_CHECK_CPU_SLOTS`).
+
+Each job keeps `cad/out/.doit.db` and its `check-*.ok` stamps in the actions
+cache, so doit skips a gate whose dependencies have not changed since that
+job last passed it. A PR restores its own latest state, else main's. doit
+compares every dependency by content: `.github/scripts/ci_doit_state.py` zeroes
+the recorded mtimes, since a fresh checkout's mtimes say nothing. A change to
+the dependency list, a missing stamp or a failed gate re-runs it; the cache key
+names what no `file_dep` tracks (runner image, `uv.lock`, `pyproject.toml`,
+the workflow), so changing any of those starts from no state. A skip is only
+as complete as the gate's `file_dep`, the same contract a local `doit` relies on.
+
+The trade-off: `check:recipe` depends on every test and its import closure,
+so a PR that changes any script those tests import re-runs the whole gate;
+only the split makes that faster (it reads about 3,900 files, every
+`cad/process` plan and recipe among them). A PR that changes no gate input
+(`AGENTS.md`, `DEVELOPING.md`, farm and web tooling no test imports) skips the
+gates in every job. Five jobs pay five
+checkouts, uv syncs and graph loads, and each recipe shard collects the full
+test list before deselecting, so a full run uses more runner minutes than the
+single job did.
+
 ### CI read access (GitHub Actions OIDC)
 
 The `cam` job in `.github/workflows/offline-cam.yml` restores feature

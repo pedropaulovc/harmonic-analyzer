@@ -2,6 +2,7 @@
 
 import _thread
 import atexit
+import hashlib
 import importlib
 import importlib.util
 import os
@@ -28,6 +29,12 @@ _SCRATCH = tempfile.TemporaryDirectory(
 atexit.register(_SCRATCH.cleanup)
 # Never pull from or publish to the shared remote cache (the default mode is rw).
 os.environ["HARMONIC_REMOTE_CACHE_MODE"] = "off"
+# CI splits check:recipe across jobs (.github/workflows/offline-gates.yml):
+# HARMONIC_TEST_SHARD="i/N" keeps only the tests whose node id hashes to shard
+# i of N (pytest_collection_modifyitems). Read once and removed, so a pytest
+# that a test starts runs its whole selection; xdist workers get it from the
+# controller instead (pytest_configure_node).
+_TEST_SHARD = os.environ.pop("HARMONIC_TEST_SHARD", None)
 # Never reach the real build farm: no inherited executor or farm run identity,
 # and a pool configuration path that does not exist.
 for _name in [*os.environ]:
@@ -633,3 +640,30 @@ def saved_native_bytes():
         )
 
     return native
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_configure_node(node):
+    """xdist controller: hand this session's test shard to each worker."""
+    node.workerinput["harmonic_test_shard"] = _TEST_SHARD
+
+
+def pytest_collection_modifyitems(config, items):
+    """Keep only this session's test shard (``HARMONIC_TEST_SHARD``, ``i/N``).
+
+    A test's shard is a hash of its node id, so the N shards partition every
+    selection exactly: each test runs in one shard, whatever else is added or
+    removed, and xdist workers collecting the same files agree on it."""
+    shard = getattr(config, "workerinput", {}).get("harmonic_test_shard", _TEST_SHARD)
+    if not shard:
+        return
+    index, _, count = shard.partition("/")
+    if not (index.isdigit() and count.isdigit() and 1 <= int(index) <= int(count)):
+        raise pytest.UsageError(f"HARMONIC_TEST_SHARD must be i/N with 1 <= i <= N, not {shard!r}")
+    keep, drop = [], []
+    for item in items:
+        bucket = int.from_bytes(hashlib.sha256(item.nodeid.encode()).digest()[:8], "big")
+        (keep if bucket % int(count) == int(index) - 1 else drop).append(item)
+    if drop:
+        config.hook.pytest_deselected(items=drop)
+    items[:] = keep
