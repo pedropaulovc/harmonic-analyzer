@@ -28,5 +28,9 @@
   <text class="label" x="40" y="300">each line {{process.saw_offset_mm:in.3dot}} past an arbor end's apex, across the bridge, the kerf on its far</text>
   <text class="label" x="40" y="316">side from the strap: the strap drops free; file the stub back to the round</text>
   <line class="leader" x1="300" y1="282" x2="316.25" y2="219.38"/>
+  <circle class="leader" cx="306" cy="74" r="6"/>
+  <line class="leader" x1="301.76" y1="69.76" x2="310.24" y2="78.24"/>
+  <line class="leader" x1="301.76" y1="78.24" x2="310.24" y2="69.76"/>
+  <text class="label" x="294" y="78" text-anchor="end">blade fed down into the page (⊗)</text>
   <circle class="leader-dot" cx="316.25" cy="219.38" r="2"/>
 </svg>
