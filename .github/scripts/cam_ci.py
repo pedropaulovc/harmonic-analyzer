@@ -243,12 +243,14 @@ def preflight(stems: list[str], json_path: str | None) -> int:
             "Missing leaves: " + ", ".join(f"`{label}`" for label in missing),
             "",
         ]
-        # tools/cam_ci_watcher.py reads the selection after "farm selection: ".
+        # tools/cam_ci_watcher.py reads the counted selection, first so that
+        # GitHub's annotation length cap cuts the missing list instead; a
+        # count that disagrees with the labels read means a truncated message.
         print(
-            f"::error title=CAM cache preflight::{len(missing)} cache leaves missing: "
-            + ", ".join(missing)
-            + "; farm selection: "
+            f"::error title=CAM cache preflight::farm selection ({len(rebuild)}): "
             + ", ".join(rebuild)
+            + f"; {len(missing)} cache leaves missing: "
+            + ", ".join(missing)
         )
     _summary(lines)
     return 1 if missing else 0

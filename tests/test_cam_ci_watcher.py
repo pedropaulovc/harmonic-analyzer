@@ -37,8 +37,8 @@ def test_the_selection_is_read_from_the_preflight_annotation():
         {"title": "", "message": "Process completed with exit code 1."},
         {
             "title": watcher.PREFLIGHT_STEP,
-            "message": "2 cache leaves missing: package:features:a, part:a; "
-            "farm selection: package:features:a, package:features:b",
+            "message": "farm selection (2): package:features:a, package:features:b; "
+            "2 cache leaves missing: package:features:a, part:a",
         },
     ]
     assert watcher.selection(notes) == ["package:features:a", "package:features:b"]
@@ -50,8 +50,38 @@ def test_an_annotation_without_a_selection_builds_nothing():
 
 
 def test_an_empty_selection_builds_nothing():
-    notes = [{"title": watcher.PREFLIGHT_STEP, "message": "x; farm selection: "}]
+    notes = [{"title": watcher.PREFLIGHT_STEP, "message": "farm selection (0): ; 0 cache"}]
     assert watcher.selection(notes) is None
+
+
+def test_a_selection_cut_by_the_annotation_cap_builds_nothing():
+    # GitHub truncates a long annotation: fewer labels than the count, the
+    # last one possibly cut mid-name.
+    notes = [{"title": watcher.PREFLIGHT_STEP,
+              "message": "farm selection (40): package:features:a, package:feat"}]
+    assert watcher.selection(notes) is None
+
+
+def test_a_cancel_that_did_not_settle_is_not_advanced_to_farm_failed(monkeypatch, tmp_path):
+    entry = {"state": "launched", "owner": watcher.TAG, "farm_run": "r1", "ci_run": 5}
+    watch = _watcher(monkeypatch, tmp_path, {"7@c1": dict(entry)})
+    calls = []
+
+    def farm(*args, **kw):
+        calls.append(args[0])
+        # cancel stopped the supervisor without settling: status says it died
+        if args[0] == "status":
+            return _Done(0, stdout='{"state": "launcher-died"}')
+        return _Done(1, stderr="remote leaves still running")
+
+    monkeypatch.setattr(watcher, "_farm", farm)
+    monkeypatch.setattr(watcher, "open_heads", lambda repo: {7: "c2"})
+    monkeypatch.setattr(watcher.Watcher, "discover", lambda self, heads: None)
+    watch.tick()
+    watch.tick()
+    assert watch.state["7@c1"]["state"] == "cancelling"
+    assert watch.active() == 1
+    assert calls == ["cancel", "cancel"]
 
 
 class _Done:
@@ -88,12 +118,12 @@ def test_a_failed_rerun_is_retried_next_poll(monkeypatch, tmp_path):
     assert watch.state["7@c1"]["state"] == "rerun"
 
 
-def test_an_unsettled_cancel_stays_launched_and_counted(monkeypatch, tmp_path):
+def test_an_unsettled_cancel_is_retried_until_it_settles(monkeypatch, tmp_path):
     entry = {"state": "launched", "owner": watcher.TAG, "farm_run": "r1", "ci_run": 5}
     watch = _watcher(monkeypatch, tmp_path, {"7@c1": dict(entry)})
     monkeypatch.setattr(watcher, "_farm", lambda *a, **kw: _Done(1, stderr="leaves still running"))
     watch.cancel_superseded({7: "c2"})
-    assert watch.state["7@c1"]["state"] == "launched"
+    assert watch.state["7@c1"]["state"] == "cancelling"
     assert watch.active() == 1
     monkeypatch.setattr(watcher, "_farm", lambda *a, **kw: _Done(0))
     watch.cancel_superseded({7: "c2"})

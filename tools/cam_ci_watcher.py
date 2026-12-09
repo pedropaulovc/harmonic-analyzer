@@ -18,7 +18,8 @@ printed), then, once per head:
 * otherwise waits until fewer than ``--max-active`` watcher runs are in
   flight, then launches ``farm_build.py run <selection>`` (tag ``cam-watch``)
   from a scratch worktree of the head;
-* cancels its run when the PR's head moves or the PR closes or turns draft;
+* cancels its run when the PR's head moves or the PR closes or turns draft,
+  retrying a cancel that did not settle (``cancelling``, still counted);
 * when the farm run succeeded and the workflow run has completed (GitHub
   re-runs only completed runs), ``gh run rerun <run> --failed``.
 
@@ -31,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import time
@@ -47,7 +49,8 @@ import farm_build  # noqa: E402
 WORKFLOW_FILE = "offline-cam.yml"
 JOB = "cam"
 PREFLIGHT_STEP = "CAM cache preflight"
-SELECTION_MARK = "farm selection: "
+# "farm selection (N): a, b; ..." (cam_ci.py preflight).
+SELECTION = re.compile(r"farm selection \((\d+)\): ([^;]*)")
 TAG = "cam-watch"
 # Terminal entry states: nothing more to do for that head.
 DONE = frozenset({"ok", "other-failure", "skipped", "farm-failed", "rerun", "superseded"})
@@ -73,14 +76,17 @@ def cam_outcome(job: dict) -> str:
 
 
 def selection(annotations: list[dict]) -> list[str] | None:
-    """The farm selection in the preflight's ``::error`` annotation, if any."""
+    """The farm selection in the preflight's ``::error`` annotation, if any.
+    None when the labels read disagree with the count the preflight printed
+    (GitHub cut a long annotation inside the selection) or there are none."""
     for note in annotations:
         if note.get("title") != PREFLIGHT_STEP:
             continue
-        message = note.get("message", "")
-        if SELECTION_MARK in message:
-            tail = message.split(SELECTION_MARK, 1)[1]
-            return [label.strip() for label in tail.split(",") if label.strip()] or None
+        match = SELECTION.search(note.get("message", ""))
+        if match is None:
+            continue
+        labels = [label.strip() for label in match[2].split(",") if label.strip()]
+        return labels if labels and len(labels) == int(match[1]) else None
     return None
 
 
@@ -147,7 +153,8 @@ def farm_state(run_id: str) -> str:
 
 def _git(*args: str) -> None:
     subprocess.run(
-        ["git", "-C", str(REPO_ROOT), *args], capture_output=True, text=True, check=True
+        ["git", "-C", str(REPO_ROOT), "-c", "core.longpaths=true", *args],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
     )
 
 
@@ -157,8 +164,7 @@ def launch(head: str, number: int, targets: list[str], leaf_timeout: int) -> str
     root = farm_build.runs_root(None)
     scratch = root / "snapshots" / f"watch-{head[:12]}-{uuid.uuid4().hex[:8]}"
     _git("fetch", "-q", "origin")
-    _git("-c", "core.longpaths=true", "worktree", "add", "--quiet", "--detach",
-         str(scratch), head)
+    _git("worktree", "add", "--quiet", "--detach", str(scratch), head)
     try:
         done = _farm(
             "run", ",".join(targets),
@@ -169,7 +175,8 @@ def launch(head: str, number: int, targets: list[str], leaf_timeout: int) -> str
         )
     finally:
         subprocess.run(
-            ["git", "-C", str(REPO_ROOT), "worktree", "remove", "--force", str(scratch)],
+            ["git", "-C", str(REPO_ROOT), "-c", "core.longpaths=true",
+             "worktree", "remove", "--force", str(scratch)],
             capture_output=True, check=False,
         )
     for line in done.stdout.splitlines():
@@ -200,7 +207,7 @@ class Watcher:
     def active(self) -> int:
         return sum(
             1 for entry in self.state.values()
-            if entry["state"] == "launched" and entry.get("owner") == TAG
+            if entry["state"] in ("launched", "cancelling") and entry.get("owner") == TAG
         )
 
     def tick(self) -> None:
@@ -212,22 +219,29 @@ class Watcher:
         self.discover(heads)
 
     def cancel_superseded(self, heads: dict[int, str]) -> None:
-        """Our runs whose PR moved on, closed or turned draft: cancel them."""
+        """Our runs whose PR moved on, closed or turned draft: cancel them. A
+        cancel that did not settle (exit 1) leaves the entry ``cancelling``:
+        still counted against --max-active, ignored by :meth:`advance`, and
+        retried every poll until it settles."""
         for key, entry in list(self.state.items()):
             number, _, sha = key.partition("@")
-            if entry["state"] in DONE or heads.get(int(number)) == sha:
+            if entry["state"] in DONE:
                 continue
-            if entry["state"] == "launched" and entry.get("owner") == TAG and not self.options.dry_run:
-                # Exit 1 means the run did not settle: stay launched (still
-                # counted against --max-active) and retry next poll.
+            if entry["state"] != "cancelling" and heads.get(int(number)) == sha:
+                continue
+            ours = entry.get("owner") == TAG and entry["state"] in ("launched", "cancelling")
+            if ours and not self.options.dry_run:
                 done = _farm(
                     "cancel", entry["farm_run"], "--why",
                     f"superseded: PR #{number} head is {heads.get(int(number), 'closed')}",
                     check=False,
                 )
-                if done.returncode:
+                # 0: settled; 2: no such run record, nothing left to settle.
+                if done.returncode not in (0, 2):
                     _log(f"{key}: cancel of {entry['farm_run']} did not settle "
                          f"(exit {done.returncode}), retrying: {done.stderr.strip()}")
+                    if entry["state"] != "cancelling":
+                        self.set(key, state="cancelling")
                     continue
             self.set(key, state="superseded")
 
@@ -253,7 +267,7 @@ class Watcher:
                 continue
             done = subprocess.run(
                 ["gh", "run", "rerun", str(entry["ci_run"]), "--failed", "--repo", repo],
-                capture_output=True, text=True, check=False,
+                capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
             )
             if done.returncode:
                 _log(f"{key}: gh run rerun failed (exit {done.returncode}), retrying: "
@@ -302,6 +316,10 @@ class Watcher:
                 continue
             try:
                 farm_run = launch(run["head_sha"], number, targets, options.leaf_timeout)
+            except subprocess.CalledProcessError as problem:  # git: retry next poll
+                _log(f"{key}: git failed, retrying next poll: {problem.cmd}: "
+                     f"{(problem.stderr or '').strip()}")
+                continue
             except RuntimeError as problem:  # farm_build.py refused or failed
                 self.set(key, state="farm-failed", why=f"launch: {problem}")
                 continue
