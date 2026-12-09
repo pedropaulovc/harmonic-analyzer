@@ -1339,6 +1339,13 @@ indexing = "none"
 holding = "The PM 6 in vise, no parallels. The post upside down, centred along the jaws, its top face on the wiped vise bed, the foot up; the jaws on the crank boss's two faces (the boss across the jaws, its faces square to the axis); the pads clear of the jaws. The N face stands only about .002 past the head's radius, so the jaw on that side may bear on the head's O.D. as well: either holds. A full firm pull; tap the foot down so the top face sits on the bed: the drill's push goes down the post to the bed."
 datum = "Program dt-cone-pivot-post-08-mount-holes-foot. `G54`: X0 Y0 the post's axis, +Y along the crank boss toward its S end; Z0 the foot face."
 envelope = { x_span_mm = ["{{cad.head_dia_mm}}", 12.7], y_span_mm = ["{{cad.crank_boss_sleeve_length_mm}}", 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.body_height_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.body_height_min_mm}}", -47.717], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.m_drill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.spot_projection_min_mm}}"] }
+# Note on vertical grip: prechips' prismatic vise_holding check credits the full
+# 44.95 mm jaw height (47.3 % of 95.00 mm max height), whereas actual jaw bearing
+# is the Ø.86 (21.844 mm, 23.0 %) circular crank-boss faces at 2.6924–24.5364 mm
+# above the bed (open air above the boss). Kept on vise-pm-6 to screen opening,
+# centring, and machined-face contact: actual contact (21.844 mm) is well over
+# limits.vise_grip_min_mm (6 mm), beam.clamp_mm records the true boss span, and
+# Setup 17 runs axial-only spotting and drilling straight down onto the vise bed.
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.crank_boss_faces_length_mm}}", along_jaws_mm = "{{cad.crank_boss_dia_mm}}", part_height_mm = "{{process.body_height_max_mm}}", parallel_height_mm = 0, overhang_mm = [-68.4149, "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [2.6924, 24.5364], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
 
