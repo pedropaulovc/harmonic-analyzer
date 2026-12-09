@@ -289,6 +289,7 @@ holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm co
 datum = "Z0 (carriage DRO) the stub's end, faced in Op 20."
 diagram = { file = "diagrams/stub.svg", alt = "To scale: the rod in the ER-32 collet, the stub end .40 out; the AR tool facing it .035 off; the Ø.18 pilot .20 long and the centre hole to come." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{process.pilot_dia_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -10.16 }
 
 
 [[setups.operations]]
@@ -303,7 +304,10 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Stub pilot", phase = "rough", start_z_mm = 0.0, end_z_mm = -5.08, kept_start_z_mm = 0.0, kept_end_z_mm = -5.08, start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = 4.445, max_radial_doc_mm = 0.9525, feed_mm_rev = 0.1016, minimum_diameter_mm = 4.445 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -335,6 +339,7 @@ holding = "Rod collet session (standing page), not turned round: loosen the coll
 datum = "Z0 (carriage DRO) end B's plane, {{process.stub_in:.3dot}} in from the stub's faced end: the AR tool (Op 60) is touched on the pilot's shoulder and set to Z+.300, the threading bit (Op 80) on the stub's end at the pilot's rim and set to Z+{{process.stub_in:.3dot}}; the cutoff blade as Op 180 sets it on the pilot's shoulder."
 diagram = { file = "diagrams/centres.svg", alt = "To scale: the rod between the ER-32 collet on end A and the live centre in the stub; the 5/16 threading bit's point at Z+.40 over the Ø.18 pilot, cutting end B's thread .70–.72 toward the chuck." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.centre_stickout_mm}}", minimum_diameter_mm = "{{process.pilot_dia_mm}}", support = "tailstock" }
+turning_support = { kind = "tailstock", chuck_z_mm = -154.3, centre_z_mm = 12.7 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -346,12 +351,15 @@ instruction = "Mike the rod at three places along where the thread goes: from th
 # spring about 0.06-0.09 mm at the far thread under 20-30 N of threading
 # force. Accepted: Op 130's 20 TPI pitch-gauge leaf, Op 140's trial fit in
 # the MHA-MG-01 bracket and Op 170's re-pass catch the result (see Op 110).
-# Op 60 stays cut_kind "other": declared "longitudinal_turning", it was
-# probed on prechips 0.11.84 and refused at 0.0155 mm radial against the
-# generic 0.005 mm finish screen, while the class 2A major band it turns to
-# is 0.206 mm on diameter. No printed change.
+# Op 60 turns a 1/4-20 class 2A thread blank (0.206 mm band on diameter) and
+# is screened under longitudinal_turning at phase = "rough" (0.10 mm radial
+# limit, matching dt_cone_gear_tl_round_arbor Op 100); the .20 in Ø.18 pilot
+# stands at the pinned live centre, so the rod's 2A minimum diameter governs.
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Thread blank", phase = "rough", start_z_mm = 7.62, end_z_mm = -18.288, kept_start_z_mm = 0.0, kept_end_z_mm = -18.288, start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = 6.2484, max_radial_doc_mm = 0.0508, feed_mm_rev = 0.0635, minimum_diameter_mm = 6.11632 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"

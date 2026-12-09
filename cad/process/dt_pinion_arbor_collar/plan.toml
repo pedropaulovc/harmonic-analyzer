@@ -244,6 +244,7 @@ holding = "3-jaw on the blank, {{process.stickout_mm:in.2f}} in out of the jaw f
 datum = "Z0 (carriage DRO) the end faced in Op 20: the collar's datum end. The pin hole's station and the part-off run from it."
 diagram = { file = "diagrams/lathe.svg", alt = "Op 20, to scale: the blank 1.00 in out of the 3-jaw; the AR tool faces face F square, {{process.face_allowance_in:.2f}} off, to the centre: Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -25.4 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -257,7 +258,11 @@ power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "O.D. rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -20.32, kept_start_z_mm = 0.0, kept_end_z_mm = -16.764, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 15.24, max_radial_doc_mm = 0.3175, feed_mm_rev = 0.1016, minimum_diameter_mm = 15.24 },
+  { name = "O.D. finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -20.32, kept_start_z_mm = 0.0, kept_end_z_mm = -16.764, start_diameter_mm = 15.24, end_diameter_mm = 14.732, max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = 14.732 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"

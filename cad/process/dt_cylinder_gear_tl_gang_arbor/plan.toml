@@ -245,6 +245,7 @@ holding = "3-jaw on the piece: {{process.face_stickout_in:.2dot}} in out of the 
 datum = "Z0 (carriage DRO) the free end, faced in Op 20 and touched again in Op 50: the thread end. Every station is −Z from it, the drawing's from the grip end less the 5.95 overall."
 diagram = { file = "diagrams/face.svg", alt = "To scale: the piece in the 3-jaw {{process.face_stickout_in:.2dot}} in out, the AR tool on the free end's rim facing toward the axis; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.relief_min_mm}}", support = "tailstock" }
+turning_support = { kind = "tailstock", chuck_z_mm = -158.75, centre_z_mm = 0.0 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -275,7 +276,10 @@ cut_kind = "other"
 instruction = "Loosen the chuck, draw the piece out to {{process.stickout_in:.2dot}} in (rule), tighten. Wipe the centre hole; a dab of {{fluid.centre}} on the MT3 dead centre's point. Bring it into the hole, the quill just snug (light pressure, the cone is small) and locked. Feel it again before each pass: the arbor lengthens as it warms."
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Grip", phase = "rough", start_z_mm = 0.0, end_z_mm = -151.638, kept_start_z_mm = -96.52, kept_end_z_mm = -151.13, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = "{{process.grip_aim_mm}}", max_radial_doc_mm = 0.3175, feed_mm_rev = 0.1016, minimum_diameter_mm = 15.24 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -289,12 +293,17 @@ inspection = "Calipers: the grip Ø{{cad.grip_dia_min_in:.2dot}}–{{cad.grip_di
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.grip_dia_band_mm}}" }]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Seat rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -96.012, kept_start_z_mm = -22.352, kept_end_z_mm = -96.012, start_diameter_mm = "{{process.grip_aim_mm}}", end_diameter_mm = "{{process.seat_rough_mm}}", max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{process.seat_rough_mm}}" },
+  { name = "Pilot", phase = "rough", start_z_mm = 0.0, end_z_mm = -22.352, kept_start_z_mm = -16.764, kept_end_z_mm = -22.352, start_diameter_mm = "{{process.seat_rough_mm}}", end_diameter_mm = 6.985, max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = 6.858 },
+  { name = "Thread major", phase = "rough", start_z_mm = 0.0, end_z_mm = -14.986, kept_start_z_mm = 0.0, kept_end_z_mm = -14.986, start_diameter_mm = 6.985, end_diameter_mm = "{{process.thread_aim_mm}}", max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{process.thread_major_min_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Step the rest down in passes of .030 a side, each from Z0 toward the chuck: Z-{{process.groove_far_z_in:.3dot}} to Ø{{process.seat_rough_in:.3dot}} (the seat, rough); Z-{{process.seat_end_z_in:.3dot}} to Ø{{process.pilot_aim_in:.3dot}} (the pilot); Z-{{process.relief_z_in:.3dot}} to Ø{{process.thread_aim_in:.4dot}} (the thread's major). Spindle stopped: read each."
+instruction = "Step the rest down in passes of .010 a side, each from Z0 toward the chuck: Z-{{process.groove_far_z_in:.3dot}} to Ø{{process.seat_rough_in:.3dot}} (the seat, rough); Z-{{process.seat_end_z_in:.3dot}} to Ø{{process.pilot_aim_in:.3dot}} (the pilot); Z-{{process.relief_z_in:.3dot}} to Ø{{process.thread_aim_in:.4dot}} (the thread's major). Spindle stopped: read each."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.grip_aim_mm}}"
@@ -316,12 +325,16 @@ inspection = "Groove Ø{{cad.shoulder_groove_dia_min_in:.2dot}}–{{cad.shoulder
 gauge_checks = "other"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Seat semi-finish", phase = "rough", start_z_mm = -22.352, end_z_mm = -96.393, kept_start_z_mm = -22.352, kept_end_z_mm = -96.012, start_diameter_mm = "{{process.seat_rough_mm}}", end_diameter_mm = 9.57072, max_radial_doc_mm = 0.0508, feed_mm_rev = 0.1016, minimum_diameter_mm = 9.5377 },
+  { name = "Seat finish", phase = "finish", start_z_mm = -22.352, end_z_mm = -96.393, kept_start_z_mm = -22.352, kept_end_z_mm = -96.012, start_diameter_mm = 9.57072, end_diameter_mm = 9.5377, max_radial_doc_mm = 0.0127, feed_mm_rev = 0.1016, minimum_diameter_mm = 9.5377 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "AR tool back. Spindle stopped: touch it on the faced end's rim, DRO Z0 again. Finish the seat from Z-{{process.seat_end_z_in:.3dot}} to Z-{{process.seat_finish_z_in:.3dot}} (into the groove) to Ø{{process.seat_aim_in:.4dot}}, then .0002 a side a pass; after each, spindle stopped, tailstock back, try every gear on to the shoulder by the fingers, until all twenty slide on. Each gear's play: on the seat by the shoulder, the lever indicator on its rim's top; lift it, let it down. Then the live centre in, snug and locked."
+instruction = "AR tool back; spindle stopped, touch the faced end's rim, DRO Z0. Seat, Z-{{process.seat_end_z_in:.3dot}} to Z-{{process.seat_finish_z_in:.3dot}}: step to Ø.3768 (.002 a side), finish to Ø{{process.seat_aim_in:.4dot}} (.0005 a side), then .0002 a side a pass; after each, spindle stopped, tailstock back, try every gear to the shoulder until all twenty slide on. Play: gear by the shoulder, lever indicator on its rim, lift and release. Live centre in, snug and locked."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.seat_rough_mm}}"

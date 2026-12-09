@@ -402,6 +402,7 @@ holding = "3-jaw on the 1/2 in piece: for Ops 10–20 the end {{process.s1_face_
 datum = "Z0 (carriage DRO) the nose, faced in Op 10, touched again with the AR tool in Op 30 after the draw-out and with the sharp-nose tool in Op 50. Tips, boss, step and bore are all cut in that one chucking: they run true together, and the step stands square to the bore within the drawing's .001 (not gauged)."
 diagram = { file = "diagrams/face.svg", alt = "To scale, from above, at Op 10: the 1/2 in piece in the 3-jaw {{process.s1_face_out_in:.2dot}} in out, no tailstock; the AR tool facing the end toward the centre, the .02 off hatched." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s1_out_mm}}", minimum_diameter_mm = "{{process.boss_dia_mm}}", support = "tailstock" }
+turning_support = { kind = "tailstock", chuck_z_mm = -41.91, centre_z_mm = 0.0 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -425,7 +426,11 @@ settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Tips rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -36.068, kept_start_z_mm = -9.0678, kept_end_z_mm = -22.6568, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 11.72972, max_radial_doc_mm = 0.4826, feed_mm_rev = 0.1016, minimum_diameter_mm = 11.72972 },
+  { name = "Tips finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -36.068, kept_start_z_mm = -9.0678, kept_end_z_mm = -22.6568, start_diameter_mm = 11.72972, end_diameter_mm = 11.39952, max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = 11.39952 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -439,7 +444,10 @@ inspection = "Ø{{cad.tips_dia_min_in:.4dot}}–{{cad.tips_dia_max_in:.4dot}}. O
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_dia_band_mm}}" }]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Boss rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -8.89, kept_start_z_mm = 0.0, kept_end_z_mm = -8.89, start_diameter_mm = 11.47572, end_diameter_mm = 8.382, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 8.382 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -450,7 +458,10 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Boss finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -9.0678, kept_start_z_mm = 0.0, kept_end_z_mm = -9.0678, start_diameter_mm = 8.382, end_diameter_mm = 7.9248, max_radial_doc_mm = 0.0508, feed_mm_rev = 0.0508, minimum_diameter_mm = 7.9248 },
+]
 speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"

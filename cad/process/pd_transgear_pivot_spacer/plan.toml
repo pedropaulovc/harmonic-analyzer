@@ -276,6 +276,7 @@ holding = "The bar left in the 3-jaw from Setup 2, the jaws not opened: a stub m
 datum = "Two Z0s on the carriage DRO, in turn. First, the bar end faced in Op 110: Op 120's pilot and body lengths. Then, from the end of Op 120: the spacer's rear face as finished in Op 160, {{cad.length_in:.3dot}} out from the mandrel's shoulder, set by touching the AR on the shoulder and setting DRO Z-{{cad.length_in:.3dot}} there (Ops 160–180). The P1 blade (Ops 130, 170) works from its own holder: the AR's holder comes off and goes back on the toolpost dovetail with its height nut untouched. Op 170's micrometer reading, not the DRO, accepts the length."
 diagram = { file = "diagrams/mandrel-turn.svg", alt = "To scale: the bar stub in the 3-jaw, the AR facing its parted end back .07, fed toward the centre; hatched, what comes off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = 8.38, minimum_diameter_mm = 4.318, support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -8.38 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -297,12 +298,17 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Mandrel pilot rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -3.81, kept_start_z_mm = 0.0, kept_end_z_mm = -3.81, start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = 5.08, max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = 4.8514 },
+  { name = "Mandrel body", phase = "rough", start_z_mm = -3.81, end_z_mm = -6.35, kept_start_z_mm = -3.81, kept_end_z_mm = -6.35, start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = 9.652, max_radial_doc_mm = 1.524, feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = 9.652 },
+  { name = "Mandrel pilot fit", phase = "finish", start_z_mm = 0.0, end_z_mm = -3.81, kept_start_z_mm = 0.0, kept_end_z_mm = -3.81, start_diameter_mm = 5.08, end_diameter_mm = 4.8514, max_radial_doc_mm = 0.00508, feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = 4.8514 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the pilot from the tip back to Z-{{process.pilot_length_in:.2dot}}, until the spacer's hole will not quite start on it; feed the AR out along Z-{{process.pilot_length_in:.2dot}} on the last pass: the shoulder's face. Turn the body behind it to Ø{{process.mandrel_body_dia_in:.2dot}}, {{process.mandrel_body_length_in:.2dot}} long. Then fit the pilot: passes of .0002 a side, trying the spacer between, front face first (the mouth deburred in Op 100), until it starts by hand about .05 and goes no further. Touch the AR on the shoulder and set DRO Z-{{cad.length_in:.3dot}} there."
+instruction = "Turn the pilot from the tip back to Z-{{process.pilot_length_in:.2dot}} (.020 a side), until the spacer's hole will not quite start on it; feed the AR out along Z-{{process.pilot_length_in:.2dot}} on the last pass: the shoulder's face. Turn the body behind it to Ø{{process.mandrel_body_dia_in:.2dot}}, {{process.mandrel_body_length_in:.2dot}} long. Then fit the pilot: passes of .0002 a side, trying the spacer between, front face first (Op 100), until it starts by hand about .05 and stops. Touch the AR on the shoulder and set DRO Z-{{cad.length_in:.3dot}} there."
 diagram = { file = "diagrams/mandrel-pilot.svg", alt = "To scale: the AR turning the faced bar end into the stub mandrel, body Ø{{process.mandrel_body_dia_in:.2dot}} and pilot {{process.pilot_length_in:.2dot}} long, passing toward the chuck; hatched, what comes off." }
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"

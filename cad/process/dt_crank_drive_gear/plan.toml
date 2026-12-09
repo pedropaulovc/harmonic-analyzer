@@ -368,6 +368,7 @@ holding = "3-jaw on the Ø3 × {{process.blank_z_in:g}} in piece: {{process.s1_o
 datum = "Z0 (carriage DRO) the end faced in Op 10: the gear's chamfered face. Every size here is cut in this one chucking, so the outside runs true to the bore."
 diagram = { file = "diagrams/face.svg", alt = "To scale, from above: the 3 in piece in the 3-jaw {{process.s1_out_in:.2dot}} in out, the AR tool facing its end toward the axis; Z0 the faced end, the chamfered face." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s1_out_mm}}", minimum_diameter_mm = "{{process.neck_dia_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -22.86 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -381,7 +382,11 @@ power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Outside rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -11.43, kept_start_z_mm = 0.0, kept_end_z_mm = -6.6472, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 71.2724, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 71.2724 },
+  { name = "Outside finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -11.43, kept_start_z_mm = 0.0, kept_end_z_mm = -6.6472, start_diameter_mm = 71.2724, end_diameter_mm = 70.6628, max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = 70.6628 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
