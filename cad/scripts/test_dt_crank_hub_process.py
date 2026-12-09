@@ -206,3 +206,27 @@ def test_the_seat_is_cut_after_the_push_from_the_face_as_it_stands() -> None:
     for slip in (0.0, 0.003, 0.02):
         _, end = _walk_regrip(slip)[-1]
         assert end["seat"] and end["bore"], slip
+
+
+def test_setup_3_models_the_parallel_gap() -> None:
+    for setup in PLAN["setups"]:
+        beam = setup.get("beam")
+        if isinstance(beam, dict):
+            assert beam.get("hold") != "solid"
+    cross = PLAN["setups"][2]
+    beam = cross["beam"]
+    assert beam["axis"] == "y"
+    assert beam["hold"] == "between"
+    p = PLAN["parameters"]
+    barrel_dia = FEATURES["features"]["barrel"]["nominal_dia"]
+    assert beam["supports_mm"] == [
+        "{{process.parallel_thickness_mm}}",
+        pytest.approx(barrel_dia - p["parallel_thickness_mm"]),
+    ]
+    cuts = {
+        cut["name"]: cut
+        for op in cross["operations"]
+        for cut in op.get("milling_cuts", ())
+    }
+    assert cuts["pin spot"]["stations_mm"] == "{{process.barrel_radius_mm}}"
+    assert cuts["pin drill"]["stations_mm"] == "{{process.barrel_radius_mm}}"

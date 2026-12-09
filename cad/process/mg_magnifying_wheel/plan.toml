@@ -806,9 +806,15 @@ datum = "Program mg-magnifying-wheel-04-tie-2 (`cam:mg_magnifying_wheel`). `G54`
 diagram = { file = "diagrams/mill-edge.svg", alt = "To scale. From the front, the moving jaw and the two front blocks left out: the wheel on edge on the vise bed, the fixed jaw and the two back 1-2-3 blocks behind it, one each side of the hub, the #60 drill over the rim's top at X0, the dot behind its point. Section across the jaws: jaw, block, rim, block, jaw; the drill in the groove's bottom." }
 envelope = { x_span_mm = ["{{process.rim_dia_max_mm}}", 6.35], y_span_mm = ["{{process.spigot_face_length_max_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.rim_dia_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.rim_dia_min_mm}}", "{{process.tie2_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_60_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.tie2_out_min_mm}}"] }
 # Gripped through the four blocks (comment above): declared, not modelled.
-# The only cut is the #60 drill, straight down the rim's own plane.
+# At TDC (x = 50.0) the #60 drills through the rim wall directly into the open
+# window milled in Setup 4. Modelled as a simply supported rim beam spanning
+# between the two flanking spoke centrelines (unrolled along the R = 47.0 mm
+# rim neutral radius at worst-case 42° left / 18° right within 43° ± 1°:
+# 50 - 34.453 = 15.547 and 50 + 14.765 = 64.765 mm, omitting spoke width,
+# fillets and arch thrust). Section: minimum rim width (7.62 mm) by radial wall
+# below the groove bottom (tie2_wall_mm = 5.0984 mm).
 vise_hold = "other"
-beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.rim_dia_mm}}"], seat = "the rim on the vise bed under the drill, its two faces between the four 1-2-3 blocks in the vise jaws", seat_mm = [0, "{{cad.rim_dia_mm}}"] }
+beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.rim_dia_mm}}"], supports_mm = [15.547, 64.765], section_mm = { y = 7.62, z = "{{process.tie2_wall_mm}}" } }
 
 [[setups.operations]]
 instruction = "`G54` Z0: the rim's top, the 3D probe."
@@ -842,7 +848,7 @@ settings = "mg-wheel-drill-60-1018"
 hole_depth_mm = 5.6
 peck = { step_mm = 0.5, retract = "full" }
 milling_cuts = [
-  { name = "tie 2 drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.016, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_60_feed_per_min_mm}}", stations_mm = [50.0] },
+  { name = "tie 2 drill", kind = "drill", phase = "finish", cutter_dia_mm = 1.016, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_60_feed_per_min_mm}}", stations_mm = [50.0] },
 ]
 inspection = "Radial wire tie hole: the #60 drill's shank passes through from the groove. Its clock {{cad.tie2_from_spoke_deg:g}}° ±{{cad.tie2_from_spoke_tol_deg:g}}° from the spoke: not gauged, held by the dot (Op 380)."
 gauge_checks = "other"

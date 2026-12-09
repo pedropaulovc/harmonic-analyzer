@@ -453,6 +453,11 @@ def test_release_ships_a_family_traveler_once_and_a_placeholder_per_part(
     monkeypatch.setattr(_process_plans, "SHOP_DIR", shop.parent)
     monkeypatch.setattr(cut_release, "TRAVELER_STEMS", (stem,))
     monkeypatch.setattr(cut_release, "CAD_ROOT", out.parent)
+    # The standing page's header carries release.yaml's revision.
+    release = tmp_path / "release.yaml"
+    release.write_text("next_revision: v42\n", encoding="utf-8")
+    os.utime(release, (0, 0))
+    monkeypatch.setattr(cut_release, "RELEASE_VERSION_FILE", release)
     manifests = [export_features.bundle_paths(part, out)[0] for part in parts]
     for manifest in manifests:
         manifest.parent.mkdir(parents=True)
@@ -502,6 +507,10 @@ def test_release_ships_a_family_traveler_once_and_a_placeholder_per_part(
         cut_release.stage_travelers(tmp_path / "no-standing")
     standing.write_bytes(b"%PDF-1.4 standing")
     newer = standing.stat().st_mtime + 60
+    os.utime(release, (newer, newer))
+    with pytest.raises(RuntimeError, match=r"traveler is stale.*release\.yaml.*prechips:standing"):
+        cut_release.stage_travelers(tmp_path / "stale-revision")
+    os.utime(release, (0, 0))
     os.utime(shop, (newer, newer))
     with pytest.raises(RuntimeError, match=r"traveler is stale.*common\.toml.*prechips:standing"):
         cut_release.stage_travelers(tmp_path / "stale-standing")

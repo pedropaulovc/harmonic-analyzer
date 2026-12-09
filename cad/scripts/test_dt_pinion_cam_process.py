@@ -214,3 +214,25 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(ctx, key, old, new)
     _post(seeded, tmp_path)
     assert {finding.check for finding in _findings(seeded, tmp_path)} >= {check}
+
+
+def test_setups_2_and_3_model_the_parallel_gaps() -> None:
+    for setup in PLAN["setups"]:
+        beam = setup.get("beam")
+        if isinstance(beam, dict):
+            assert beam.get("hold") != "solid"
+    p = PLAN["parameters"]
+    cam_od = FEATURES["features"]["cam_od"]["nominal_dia"]
+    expected_supports = [
+        "{{process.parallel_thickness_mm}}",
+        pytest.approx(cam_od - p["parallel_thickness_mm"]),
+    ]
+    for index in (1, 2):
+        setup = PLAN["setups"][index]
+        beam = setup["beam"]
+        assert beam["axis"] == "y"
+        assert beam["hold"] == "between"
+        assert beam["supports_mm"] == expected_supports
+        for op in setup["operations"]:
+            for cut in op.get("milling_cuts", ()):
+                assert cut["stations_mm"] == "{{process.cam_outer_radius_mm}}"

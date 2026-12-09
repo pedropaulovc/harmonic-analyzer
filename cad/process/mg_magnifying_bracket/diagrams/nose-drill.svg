@@ -10,7 +10,6 @@
   <line class="hidden" x1="200" y1="221.8" x2="200" y2="380"/>
   <line class="datum" x1="200" y1="240" x2="200" y2="392"/>
   <text class="label" x="206" y="392">jaws' right side</text>
-  <line class="leader" x1="120" y1="340" x2="120" y2="345"/>
   <text class="label-halo" x="60" y="345">1 in parallels</text>
   <path class="part-kept" d="M40 250 H259.4 V300 H40 Z"/>
   <!-- The nose: a half-cylinder about the tap's axis (R.217, 22 px), seen

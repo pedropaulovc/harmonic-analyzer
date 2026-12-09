@@ -38,8 +38,8 @@
   <text class="label" x="480" y="252">mark reaches the back face: its</text>
   <text class="label" x="480" y="268">point {{process.tap_point_depth_mm:in.2dot}} below it, through F,</text>
   <text class="label" x="480" y="284">between the parallels</text>
-  <line class="leader" x1="478" y1="248" x2="310.33" y2="310.46"/>
-  <circle class="leader-dot" cx="310.33" cy="310.46" r="2"/>
+  <line class="leader" x1="476" y1="252" x2="310.33" y2="252"/>
+  <circle class="leader-dot" cx="310.33" cy="252" r="2"/>
   <text class="label" x="480" y="400">three 1.5 in risers; the 1/8 vise rod on</text>
   <text class="label" x="480" y="416">the outer one, the moving jaw on it</text>
   <line class="leader" x1="478" y1="396" x2="252.76" y2="430"/>

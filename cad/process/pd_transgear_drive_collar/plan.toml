@@ -411,7 +411,12 @@ datum = "Program pd-transgear-drive-collar-01-holes (`cam:pd_transgear_drive_col
 diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the slug's axis: the slug on its parted end on the fixed jaw's stack of parallels (the moving jaw's in front of the cut, not drawn), gripped on its stub, the jaw tops under the turned outside; the pilot up, the reamed bore; the #43 drill in dowel hole A at X+{{cad.dowel_a_offset_in:.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the longest body's rear face, in the stub. From above: the drill on the X axis beside the pilot, X0 Y0 the outside's axis." }
 envelope = { x_span_mm = [22.225, 6.35], y_span_mm = [22.225, 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.slug_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.slug_mm}}", -3.6322, "{{process.dowel_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_0930_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spot_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 22.225, along_jaws_mm = 22.225, part_height_mm = 24.13, parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-68.2244, -68.2244], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
-beam = { axis = "x", hold = "solid", extent_mm = [0, 22.225], seat = "gripped across the slug's stub in the vise jaws, its parted end on the stacked parallels", seat_mm = [0, 22.225] }
+# Across the jaws the slug rests on two 1/8 in parallel stacks against the jaws
+# (y = 3.175..19.05, a 15.875 mm air gap beneath both dowel holes on Y = 0,
+# y = 11.1125 mm). Section: stub chord width at the parallel inner edges
+# (15.556 mm) by the uncut solid stub height below the turned outside and bore
+# (12.7 mm), omitting the collar body above it.
+beam = { axis = "y", hold = "between", extent_mm = [0, 22.225], supports_mm = [3.175, 19.05], section_mm = { x = 15.556, z = 12.7 } }
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0: the turned outside's axis, the 3D probe on the outside."
@@ -429,7 +434,7 @@ sizing = "other"
 instruction = "Run pd-transgear-drive-collar-01-holes (`M6 T1`, #1 centre drill; set 2800): spot the two dowel holes on the seat face beside the pilot, Ø{{process.spot_dia_mm:in.3dot}} on the drill's pilot point, under the #43."
 settings = "pd-hub-spot-1-c360"
 milling_cuts = [
-  { name = "spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.dowel_a_offset_mm}}"] },
+  { name = "spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = [11.1125] },
 ]
 
 [[setups.operations]]
@@ -443,7 +448,7 @@ hole_depth_mm = 6.326
 peck = { step_mm = 2.032, retract = "full" }
 peck_reason = "a blind hole into the slug's stub, about 3 diameters deep with its point: a full retract every .080 keeps the #43's brass chips from packing in its flutes"
 milling_cuts = [
-  { name = "dowel drill", kind = "drill", phase = "rough", cutter_dia_mm = 2.2606, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = ["{{cad.dowel_a_offset_mm}}"] },
+  { name = "dowel drill", kind = "drill", phase = "rough", cutter_dia_mm = 2.2606, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = [11.1125] },
 ]
 
 [[setups.operations]]
@@ -457,7 +462,7 @@ settings = "pd-collar-ream-0930-c360"
 inspection = "Dowel holes: the MHA-SH-VN-60 dowel is the gauge. It does not enter either hole by hand past its lead. Drawing note 1 (hole to rim .018 MIN) is held by the program: half the least outside (Ø.685) less the .2756 offset from the probed axis less the hole's .0465 radius leaves .0204."
 gauge_checks = "other"
 milling_cuts = [
-  { name = "dowel ream", kind = "drill", phase = "finish", cutter_dia_mm = 2.3622, flutes = 4, rpm = 1400, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = ["{{cad.dowel_a_offset_mm}}"] },
+  { name = "dowel ream", kind = "drill", phase = "finish", cutter_dia_mm = 2.3622, flutes = 4, rpm = 1400, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = [11.1125] },
 ]
 
 [[setups.operations]]

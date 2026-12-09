@@ -445,7 +445,12 @@ datum = "Program pd-transgear-front-nut-01-spanner-holes (`cam:pd_transgear_fron
 diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the slug's axis: the slug on its parted end on the fixed jaw's stack of parallels, gripped on its stub, the jaw tops under the turned outside; the 1/16 drill in spanner hole 1 at X+.1400, its full diameter .09 below the front face. From above: the two holes on the X axis either side of the tapped hole." }
 envelope = { x_span_mm = [12.7, 6.35], y_span_mm = [12.7, 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.slug_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.slug_mm}}", "{{process.spanner_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_1_16_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spanner_tool_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 12.7, along_jaws_mm = 12.7, part_height_mm = 22.86, parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-72.9869, -72.9869], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
-beam = { axis = "x", hold = "solid", extent_mm = [0, 12.7], seat = "gripped across the slug's stub in the vise jaws, its parted end on the stacked parallels", seat_mm = [0, 12.7] }
+# Across the jaws the slug rests on two 1/8 in parallel stacks against the jaws
+# (y = 3.175..9.525, a 6.35 mm air gap beneath both spanner holes on Y = 0,
+# y = 6.35 mm). Section: stub chord width at the parallel inner edges
+# (10.998 mm) by the solid uncut stub height below the #43 tap drill (11.43 mm),
+# omitting the tapped nut body above it.
+beam = { axis = "y", hold = "between", extent_mm = [0, 12.7], supports_mm = [3.175, 9.525], section_mm = { x = 10.998, z = 11.43 } }
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0: the turned outside's axis, the 3D probe on the outside."
@@ -463,7 +468,7 @@ sizing = "other"
 instruction = "Run pd-transgear-front-nut-01-spanner-holes (`M6 T1`, #1 centre drill; set 2800): spot the two holes on the front face, Ø{{process.spot_dia_mm:in.3dot}} on the drill's pilot point, under the 1/16."
 settings = "pd-hub-spot-1-c360"
 milling_cuts = [
-  { name = "spanner spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.spanner_hole_1_x_mm}}"] },
+  { name = "spanner spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = [6.35] },
 ]
 
 [[setups.operations]]
@@ -476,7 +481,7 @@ settings = "pd-nut-drill-1-16-c360"
 hole_depth_mm = "{{process.spanner_depth_mm}}"
 peck = "none"
 milling_cuts = [
-  { name = "spanner drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.5875, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = ["{{cad.spanner_hole_1_x_mm}}"] },
+  { name = "spanner drill", kind = "drill", phase = "finish", cutter_dia_mm = 1.5875, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = [6.35] },
 ]
 inspection = "Not gauged: the holes' 1/16 size, their {{cad.spanner_hole_1_depth_min_in:.2dot}}–{{cad.spanner_hole_1_depth_max_in:.2dot}} depth and the Ø{{cad.spanner_hole_1_bolt_circle_dia_in:.2dot}} circle are the drill's and the program's, from the zeros of Ops 110–120."
 gauge_checks = "other"

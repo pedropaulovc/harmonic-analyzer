@@ -728,10 +728,11 @@ def stage_travelers(stage: Path) -> list[str]:
         rerun = f"run `doit -s prechips:{STANDING_STEM}`"
         if not source.is_file() or source.stat().st_size == 0:
             raise RuntimeError(f"required traveler is missing: {source} ({rerun})")
-        for shop in shop_files():
-            if source.stat().st_mtime < shop.stat().st_mtime:
+        # The header carries release.yaml's revision; the rows, the shop files.
+        for input_file in (*shop_files(), RELEASE_VERSION_FILE):
+            if source.stat().st_mtime < input_file.stat().st_mtime:
                 raise RuntimeError(
-                    f"traveler is stale: {source} is older than its shop file {shop} ({rerun})"
+                    f"traveler is stale: {source} is older than its input {input_file} ({rerun})"
                 )
         shutil.copy2(source, destination_dir / source.name)
         staged.append(f"travelers/{source.name}")

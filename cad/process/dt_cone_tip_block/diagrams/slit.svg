@@ -37,7 +37,7 @@
   <circle class="leader-dot" cx="534" cy="244.8" r="2"/>
   <text class="label" x="20" y="180">spacer strip on end</text>
   <text class="label" x="20" y="196">on the vise bed</text>
-  <line class="leader" x1="60" y1="196" x2="117.92" y2="224"/>
+  <line class="leader" x1="60" y1="203" x2="117.92" y2="224"/>
   <circle class="leader-dot" cx="117.92" cy="224" r="2"/>
   <text class="label" x="120" y="372">moving jaw (in front, outline); N behind</text>
   <line class="leader" x1="174" y1="360" x2="174" y2="232.2"/>

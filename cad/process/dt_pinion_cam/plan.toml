@@ -370,7 +370,11 @@ datum = "Program dt-pinion-cam-01-bore (`cam:dt_pinion_cam`). `G54`: X0 Y0 the O
 diagram = { file = "diagrams/bore.svg", alt = "dt-pinion-cam-01-bore T2, to scale: a section from the front, the cam upright on the two 1-3/8 in parallels, face F down, its whole length in the jaws, its rear face up at Z0 {{process.bore_jaw_top_mm:in.3dot}} below the jaw tops; the C drill at X+{{cad.bore_eccentricity_mm:in.4dot}} through it, its point at Z{{process.bore_drill_tip_mm:in.4dot}} in the gap between the parallels. Beside it, from above: the drill at the bore, {{cad.bore_eccentricity_in:.3dot}} along the jaws from the O.D.'s axis." }
 envelope = { x_span_mm = ["{{cad.cam_od_dia_mm}}", 6.35], y_span_mm = ["{{cad.cam_od_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.envelope_z_mm}}", "{{process.bore_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_2510_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.cam_od_dia_mm}}", along_jaws_mm = "{{cad.cam_od_dia_mm}}", part_height_mm = "{{cad.envelope_z_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = [-72.0369, "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
-beam = { axis = "z", hold = "solid", extent_mm = [0, "{{cad.envelope_z_mm}}"], seat = "gripped full length across the O.D. in the vise jaws, face F on the 1-3/8 in parallels", seat_mm = [0, "{{cad.envelope_z_mm}}"] }
+# Across the jaws face F rests on two 1/8 in parallels against the jaws
+# (y = 3.175..11.425, bore_parallel_gap_mm = 8.25 mm air gap beneath the bore
+# at y = cam_outer_radius_mm). Section: net ligament across the finished bore
+# on least O.D. (14.478 - 6.3754 = 8.10 mm) by minimum printed length (8.636 mm).
+beam = { axis = "y", hold = "between", extent_mm = [0, "{{cad.cam_od_dia_mm}}"], supports_mm = ["{{process.parallel_thickness_mm}}", 11.425], section_mm = { x = 8.1, z = 8.636 } }
 
 [[setups.operations]]
 instruction = "Start only with the .2510 reamer and an MHA-DT-17 rod (or a length of its 1/4 ground stock) in hand. Mike each cam's O.D. and write it on a tag with the cam."
@@ -393,7 +397,7 @@ instruction = "Run dt-pinion-cam-01-bore (`M6 T1`, centre drill; set 1800): spot
 rpm = 1800
 feed = "{{process.bore_spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "bore spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.bore_spot_dia_mm}}", flutes = 2, rpm = 1800, feed_mm_min = "{{process.bore_spot_feed_per_min_mm}}", stations_mm = "{{cad.bore_eccentricity_mm}}" },
+  { name = "bore spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.bore_spot_dia_mm}}", flutes = 2, rpm = 1800, feed_mm_min = "{{process.bore_spot_feed_per_min_mm}}", stations_mm = "{{process.cam_outer_radius_mm}}" },
 ]
 
 [[setups.operations]]
@@ -408,7 +412,7 @@ feed = "{{process.drill_c_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.envelope_z_mm}}"
 peck = "none"
 milling_cuts = [
-  { name = "bore drill", kind = "drill", phase = "rough", cutter_dia_mm = 6.1468, flutes = 2, rpm = 1000, feed_mm_min = "{{process.drill_c_feed_per_min_mm}}", stations_mm = "{{cad.bore_eccentricity_mm}}" },
+  { name = "bore drill", kind = "drill", phase = "rough", cutter_dia_mm = 6.1468, flutes = 2, rpm = 1000, feed_mm_min = "{{process.drill_c_feed_per_min_mm}}", stations_mm = "{{process.cam_outer_radius_mm}}" },
 ]
 
 [[setups.operations]]
@@ -422,7 +426,7 @@ diagram = { file = "diagrams/bore-ream.svg", alt = "dt-pinion-cam-01-bore T3, to
 rpm = 400
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "bore ream", kind = "drill", phase = "finish", cutter_dia_mm = 6.3754, flutes = 6, rpm = 400, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = "{{cad.bore_eccentricity_mm}}" },
+  { name = "bore ream", kind = "drill", phase = "finish", cutter_dia_mm = 6.3754, flutes = 6, rpm = 400, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = "{{process.cam_outer_radius_mm}}" },
 ]
 inspection = "Before unclamping, chips blown out and the bore wiped with {{fluid.fit}}: an MHA-DT-17 rod (or a length of its 1/4 ground stock) slides into the bore by hand and through it (.2510 REAM THRU, the rod is the gauge)."
 gauge_checks = "other"
@@ -445,7 +449,11 @@ datum = "Programs dt-pinion-cam-02-set-screw and dt-pinion-cam-03-set-screw-tap.
 diagram = { file = "diagrams/cross.svg", alt = "dt-pinion-cam-02-set-screw T4, to scale: a section at the hole seen from the jaws' right ends, the fixed jaw at the right: the cam on the inner top edges of the 6 in set's two 1 in parallels, the bore below the O.D.'s centre (thick wall up), the orienting shank out; the #50 down from the top line, its point at Z{{process.tap_drill_tip_mm:in.4dot}}, its full diameter at the bore's axis. Beside it, from the front: face F at the left, the hole at X {{cad.set_screw_tap_station_mm:in.4dot}}, the fixed jaw and its parallel behind; the balance cam at the jaws' left ends called out." }
 envelope = { x_span_mm = ["{{cad.envelope_z_mm}}", 12.7], y_span_mm = ["{{cad.cam_od_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_axis_height_mm}}", "{{process.cam_outer_radius_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_axis_height_mm}}", "{{process.cam_outer_radius_mm}}", "{{process.tap_drill_tip_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.cam_od_dia_mm}}", along_jaws_mm = "{{cad.envelope_z_mm}}", part_height_mm = "{{cad.cam_od_dia_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-143.3238, "rest"], jaw_offset = "balanced", balance = "twin_part", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
-beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.envelope_z_mm}}"], seat = "gripped full length across the O.D. in the vise jaws, on the parallels' edges", seat_mm = [0, "{{cad.envelope_z_mm}}"] }
+# Across the jaws the O.D. rests on the inner top edges of two 1/8 in parallels
+# (y = 3.175..11.425, 8.25 mm air gap under the #50 at y = cam_outer_radius_mm).
+# Section: minimum printed length minus the #50 hole (8.636 - 1.778 = 6.858 mm)
+# by the thick upper wall alone above the eccentric bore (6.05 mm on least O.D.).
+beam = { axis = "y", hold = "between", extent_mm = [0, "{{cad.cam_od_dia_mm}}"], supports_mm = ["{{process.parallel_thickness_mm}}", 11.425], section_mm = { x = 6.858, z = 6.05 } }
 
 [[setups.operations]]
 instruction = "`G54` Y0: the O.D. axis, half the miked O.D. from the fixed jaw, as Setup 2."
@@ -476,7 +484,7 @@ instruction = "Run dt-pinion-cam-02-set-screw (`M6 T1`, centre drill; set 2800):
 rpm = 2800
 feed = "{{process.tap_spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "tap spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.tap_spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.tap_spot_feed_per_min_mm}}", stations_mm = "{{cad.set_screw_tap_station_mm}}" },
+  { name = "tap spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.tap_spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.tap_spot_feed_per_min_mm}}", stations_mm = "{{process.cam_outer_radius_mm}}" },
 ]
 
 [[setups.operations]]
@@ -491,7 +499,7 @@ feed = "{{process.drill_50_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.set_screw_tap_into_axis_mm}}"
 peck = { step_mm = 1.016, retract = "full" }
 milling_cuts = [
-  { name = "tap drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.778, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_50_feed_per_min_mm}}", stations_mm = "{{cad.set_screw_tap_station_mm}}" },
+  { name = "tap drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.778, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_50_feed_per_min_mm}}", stations_mm = "{{process.cam_outer_radius_mm}}" },
 ]
 
 [[setups.operations]]
