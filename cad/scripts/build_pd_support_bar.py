@@ -1404,3 +1404,5 @@ def build(adapter) -> dict[str, str]:
 
 if __name__ == "__main__":
     sys.exit(run_build(build))
+
+_CI_PREFLIGHT_PROBE = 2  # throwaway: re-keys part:pd_support_bar
