@@ -2209,6 +2209,22 @@ restored part's exact bytes, so the preflight restores each present part first;
 a missing part makes its bundle missing too, and the farm command names only
 the bundle (it builds the part on the way).
 
+On a pull request the job posts only the CAM stems whose fingerprint differs
+from the PR base's (`cam_ci.fingerprints`); a push to main posts every stem.
+A stem's fingerprint digests its whole `cam:<stem>` closure: each cache leaf's
+key as its own action computes it (before anything is restored, so a bundle's
+key sees its part's `.execution` token as absent on both sides and moves with
+its other inputs and the part's key), every other task's source inputs (each
+file_dep no task in the closure produces) by doit's own content digest, the
+closure's task names, and the bytes of `dodo.py`, `pyproject.toml` and
+`uv.lock`, which no file_dep names. Every generated input of the closure is
+produced inside it from those inputs, and a cache key names one archive, so a
+stem with an unchanged fingerprint posts what the base posts. The base is a
+second checkout fingerprinted by the same script in its own environment while
+the head is fingerprinted, so scoping adds about a minute; a base that cannot
+be fingerprinted scopes to every stem. With nothing in scope the job skips
+FreeCAD and the post.
+
 ### CAM CI watcher (opt-in)
 
 `tools/cam_ci_watcher.py` closes the loop when an author did not run

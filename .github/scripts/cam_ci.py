@@ -19,17 +19,25 @@ each present part whose bundle it must key; a missing part leaves its bundle
 missing too. ``--json PATH`` also writes the result (every leaf, the missing
 ones and the farm selection) for ``farm_build.py run --ci-prereqs``.
 
+On a PR, ``--probe-only --base DIR`` scopes the job to the CAM stems whose
+fingerprint (:func:`fingerprints`) differs from that of DIR, a checkout of the
+PR base, and ``--stems-file PATH`` hands the scoped stems to the post
+(``cam_ci.py --stems-file PATH``). ``--fingerprints PATH`` writes a
+checkout's fingerprints; the scope runs it in the base.
+
 Posts the checkout it runs in (the working directory), which need not be the
 one holding this script: CI runs the workflow commit's copy against the PR
 head. From the repository root:
 
-``uv run --frozen python .github/scripts/cam_ci.py [--probe-only [--json PATH]]``
+``uv run --frozen python .github/scripts/cam_ci.py [--probe-only [--json PATH]
+[--base DIR]] [--stems-file PATH] [--fingerprints PATH]``
 """
 
 from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import json
 import os
 import re
@@ -80,19 +88,26 @@ def _farm_command(targets: list[str]) -> str:
 # --- the preflight -------------------------------------------------------------
 
 
-def _closure(stems: list[str]):
-    """Every task ``cam:<stem>`` needs, from the generators in ``_GENERATORS``."""
+def _graph():
+    """doit's ``TaskControl`` over every ``cam:*`` task, from the generators in
+    ``_GENERATORS`` (it adds the file_dep -> producing task edges)."""
     from doit import loader
-    from doit.cmd_base import tasks_and_deps_iter
     from doit.control import TaskControl
 
     namespace = {
         name: getattr(dodo, name) for name in ("DOIT_CONFIG", *_GENERATORS)
     }
     tasks = loader.load_tasks(namespace, allow_delayed=True, args=[])
-    control = TaskControl(tasks)  # adds the file_dep -> target task edges
-    control.process([f"cam:{stem}" for stem in stems])
-    closure = list(tasks_and_deps_iter(control.tasks, control.selected_tasks))
+    control = TaskControl(tasks)
+    control.process([f"cam:{stem}" for stem in _cam_programs.CAM_STEMS])
+    return control
+
+
+def _closure(control, stems: list[str]) -> list:
+    """Every task ``cam:<stem>`` needs, for each of ``stems``."""
+    from doit.cmd_base import tasks_and_deps_iter
+
+    closure = list(tasks_and_deps_iter(control.tasks, [f"cam:{stem}" for stem in stems]))
     produced = {target for task in closure for target in task.targets}
     for task in closure:
         if task.calc_dep:
@@ -108,6 +123,74 @@ def _closure(stems: list[str]):
                 "add its generator to cam_ci._GENERATORS"
             )
     return closure
+
+
+# Inputs of every cam:* closure that no file_dep names: the graph and its
+# actions (dodo.py) and the Python environment the posts run in.
+_GLOBAL_INPUTS = ("dodo.py", "pyproject.toml", "uv.lock")
+
+
+def fingerprints(control) -> dict[str, str]:
+    """One digest per CAM stem of everything its posted programs depend on.
+
+    Over the stem's ``cam:<stem>`` closure: each cache leaf's own key (as
+    :func:`_leaf_key` computes it, BEFORE anything is restored, so a bundle's
+    key folds its part's absent ``.execution`` token on both sides alike and
+    is moved only by its other inputs and, through the part's key, by the
+    part), each other task's source inputs (every file_dep no task of the
+    closure produces) by doit's own content digest, the closure's task names,
+    and the bytes of ``_GLOBAL_INPUTS``. Every generated input of the closure
+    is produced inside it from those, and a cache key names its archive
+    (create-only), so two checkouts with equal digests post the same programs.
+    """
+    shared = hashlib.sha256()
+    for name in _GLOBAL_INPUTS:
+        path = REPO / name
+        shared.update(f"{name}\0".encode())
+        shared.update(hashlib.sha256(path.read_bytes()).digest() if path.is_file() else b"-")
+    parts: dict[str, str] = {}
+
+    def part(task) -> str:
+        if task.name not in parts:
+            if _keyed(task):
+                parts[task.name] = f"key {_leaf_key(task)}"
+            else:
+                produced = {
+                    dep for dep in task.file_dep
+                    if dep in control.targets and control.targets[dep] != task.name
+                }
+                key, _pairs = _artifact_cache.key_inputs(
+                    sorted(set(task.file_dep) - produced), dodo.ContentChecker._digest,
+                    salt="cam-scope",
+                )
+                parts[task.name] = f"inputs {key}"
+        return parts[task.name]
+
+    result = {}
+    for stem in _cam_programs.CAM_STEMS:
+        digest = shared.copy()
+        for task in sorted(_closure(control, [stem]), key=lambda task: task.name):
+            digest.update(f"{task.name}\0{part(task)}\0".encode())
+        result[stem] = digest.hexdigest()
+    return result
+
+
+def _scope(control, base: Path) -> tuple[list[str], str]:
+    """The CAM stems whose fingerprint differs from ``base``'s (a checkout of
+    the PR's base), and why; every stem when the base cannot be fingerprinted."""
+    out = base.parent / f"{base.name}-cam-fingerprints.json"
+    # The base's own graph, in its own environment, beside this one's.
+    other = subprocess.Popen(
+        ["uv", "run", "--frozen", "python", str(Path(__file__).resolve()),
+         "--fingerprints", str(out)],
+        cwd=base,
+    )
+    mine = fingerprints(control)
+    if other.wait() != 0 or not out.is_file():
+        return list(mine), f"the base could not be fingerprinted (exit {other.returncode})"
+    theirs = json.loads(out.read_text(encoding="utf-8"))
+    changed = [stem for stem, digest in mine.items() if theirs.get(stem) != digest]
+    return changed, f"{len(changed)} of {len(mine)} CAM stems differ from the PR base"
 
 
 def _keyed(task) -> list:
@@ -154,7 +237,7 @@ def _restore(task) -> None:
         action.py_callable(*action.args, **action.kwargs)
 
 
-def probe(stems: list[str]) -> dict:
+def probe(control, stems: list[str]) -> dict:
     """The cache leaves of the ``cam:<stem>`` closures, and which are missing.
 
     ``missing`` names every leaf the cache does not hold at this checkout's
@@ -162,7 +245,7 @@ def probe(stems: list[str]) -> dict:
     after it). ``rebuild`` is the farm selection that publishes all of them:
     the missing leaves no other missing leaf feeds (a bundle builds its part
     on the way)."""
-    closure = _closure(stems)
+    closure = _closure(control, stems)
     leaves = {task.name: task for task in closure if _keyed(task)}
     producer = {target: task for task in closure for target in task.targets}
     upstream: dict[str, set[str]] = {}
@@ -212,15 +295,30 @@ def probe(stems: list[str]) -> dict:
     return {"leaves": sorted(leaves), "missing": sorted(missing), "rebuild": rebuild}
 
 
-def preflight(stems: list[str], json_path: str | None) -> int:
+def preflight(options: argparse.Namespace) -> int:
     started = time.monotonic()
-    result = probe(stems)
+    control = _graph()
+    stems, why = list(_cam_programs.CAM_STEMS), "every CAM stem"
+    if options.base:
+        # Before the probe restores anything: a bundle's key read after its
+        # part is restored folds the part's token, which the base's cannot.
+        stems, why = _scope(control, Path(options.base))
+    result = probe(control, stems)
     elapsed = time.monotonic() - started
-    if json_path:
-        Path(json_path).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    if options.json:
+        Path(options.json).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    if options.stems_file:
+        Path(options.stems_file).write_text(json.dumps(stems) + "\n", encoding="utf-8")
+    if output := os.environ.get("GITHUB_OUTPUT"):
+        with open(output, "a", encoding="utf-8") as handle:
+            handle.write(f"stems={len(stems)}\n")
     missing, rebuild = result["missing"], result["rebuild"]
     lines = [
         "## CAM cache preflight",
+        "",
+        f"Scope: {why}"
+        + (": " + ", ".join(f"`{stem}`" for stem in stems) if options.base and stems else "")
+        + ".",
         "",
         f"Probed {len(result['leaves'])} cache leaves for {len(stems)} CAM stems "
         f"in {elapsed:.0f} s: {len(missing)} missing.",
@@ -260,6 +358,10 @@ def preflight(stems: list[str], json_path: str | None) -> int:
 
 
 def run(stems: list[str]) -> int:
+    if not stems:
+        # A bare doit would run the default `build` instead.
+        _summary(["## CAM (FreeCAD, restored feature bundles)", "", "No CAM stem in scope.", ""])
+        return 0
     stamps = {stem: Path(dodo._canonical_targets(f"cam:{stem}")[0]) for stem in stems}
     for stamp in stamps.values():
         stamp.unlink(missing_ok=True)
@@ -332,16 +434,36 @@ def main(argv: list[str] | None = None) -> int:
         help="list the cache leaves the cam:* closure misses, then stop",
     )
     parser.add_argument("--json", metavar="PATH", help="with --probe-only: write the result")
+    parser.add_argument(
+        "--base", metavar="DIR",
+        help="with --probe-only: a checkout of the PR base; scope to the CAM stems "
+        "whose fingerprint differs from its",
+    )
+    parser.add_argument(
+        "--stems-file", metavar="PATH",
+        help="with --probe-only: write the scoped stems; else: post only those",
+    )
+    parser.add_argument(
+        "--fingerprints", metavar="PATH",
+        help="write every CAM stem's fingerprint (see fingerprints()), then stop",
+    )
     options = parser.parse_args(argv)
-    if options.json and not options.probe_only:
-        parser.error("--json requires --probe-only")
+    if (options.json or options.base) and not options.probe_only:
+        parser.error("--json and --base require --probe-only")
+    if options.fingerprints:
+        Path(options.fingerprints).write_text(
+            json.dumps(fingerprints(_graph()), indent=2) + "\n", encoding="utf-8"
+        )
+        return 0
     if os.environ.get("HARMONIC_EXECUTOR") != dodo.RESTORE_ONLY_EXECUTOR:
         raise SystemExit(f"set HARMONIC_EXECUTOR={dodo.RESTORE_ONLY_EXECUTOR}")
     if os.environ.get("HARMONIC_REMOTE_CACHE_MODE") != "ro":
         raise SystemExit("set HARMONIC_REMOTE_CACHE_MODE=ro")
-    stems = list(_cam_programs.CAM_STEMS)
     if options.probe_only:
-        return preflight(stems, options.json)
+        return preflight(options)
+    stems = list(_cam_programs.CAM_STEMS)
+    if options.stems_file:
+        stems = json.loads(Path(options.stems_file).read_text(encoding="utf-8"))
     return run(stems)
 
 

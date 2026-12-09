@@ -53,6 +53,21 @@ jobs:
           sparse-checkout: .github/scripts
           submodules: false
           persist-credentials: false
+      # A PR posts only the CAM stems whose fingerprint (cam_ci.fingerprints:
+      # every cache key and source input of the stem's cam:* closure) differs
+      # from the PR base's; a push to main posts every stem. The base is
+      # moved out of the workspace so that no glob of the head's graph sees it.
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: _base
+          submodules: false
+          persist-credentials: false
+      - name: Move the PR base out of the workspace
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: Move-Item _base "$env:RUNNER_TEMP/base"
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
@@ -70,27 +85,35 @@ jobs:
       - name: Cache identity is read-only
         shell: pwsh
         run: ./_workflow/.github/scripts/cache_reader_probe.ps1
-      # Fail fast, before FreeCAD: probe every cache leaf the cam:* closure
-      # needs and list all the missing ones with the farm command that
+      # Fail fast, before FreeCAD: probe every cache leaf the in-scope cam:*
+      # closures need and list all the missing ones with the farm command that
       # publishes them, instead of finding them one by one in the CAM step.
       - name: CAM cache preflight
+        id: preflight
         env:
           HARMONIC_REMOTE_CACHE_MODE: ro
           HARMONIC_EXECUTOR: restore-only
-        run: uv run --frozen python _workflow/.github/scripts/cam_ci.py --probe-only
+        shell: pwsh
+        run: |
+          $base = if ($env:GITHUB_EVENT_NAME -eq 'pull_request') { @('--base', "$env:RUNNER_TEMP/base") } else { @() }
+          uv run --frozen python _workflow/.github/scripts/cam_ci.py --probe-only --stems-file "$env:RUNNER_TEMP/cam-stems.json" @base
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      # Nothing in scope: no FreeCAD, no post.
       - name: Cache FreeCAD
+        if: steps.preflight.outputs.stems != '0'
         id: freecad-cache
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/freecad.7z
           key: freecad-${{ env.FREECAD_VERSION }}-${{ env.FREECAD_SHA256 }}
       - name: Download FreeCAD
-        if: steps.freecad-cache.outputs.cache-hit != 'true'
+        if: steps.freecad-cache.outputs.cache-hit != 'true' && steps.preflight.outputs.stems != '0'
         shell: pwsh
         run: |
           curl.exe -fsSL --retry 3 -o "$env:RUNNER_TEMP/freecad.7z" "https://github.com/FreeCAD/FreeCAD/releases/download/$env:FREECAD_VERSION/$env:FREECAD_ASSET"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Install FreeCAD
+        if: steps.preflight.outputs.stems != '0'
         shell: pwsh
         run: |
           $archive = "$env:RUNNER_TEMP/freecad.7z"
@@ -104,15 +127,17 @@ jobs:
           & $exe.FullName --version
       # Fails loud (no skip) when FreeCAD is unusable, so the control below runs.
       - name: FreeCAD positive control
+        if: steps.preflight.outputs.stems != '0'
         run: |
           uv run --frozen python -c "import sys; sys.path.insert(0, 'cad/scripts'); import cam_nc; print(cam_nc.resolve_freecadcmd())"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           uv run --frozen python -m pytest -q -p no:cacheprovider cad/scripts/test_cam_nc_freecad.py
       - name: CAM
+        if: steps.preflight.outputs.stems != '0'
         env:
           HARMONIC_REMOTE_CACHE_MODE: ro
           HARMONIC_EXECUTOR: restore-only
-        run: uv run --frozen python _workflow/.github/scripts/cam_ci.py
+        run: uv run --frozen python _workflow/.github/scripts/cam_ci.py --stems-file "$env:RUNNER_TEMP/cam-stems.json"
       - name: Upload NC programs
         if: always()
         uses: actions/upload-artifact@v7
