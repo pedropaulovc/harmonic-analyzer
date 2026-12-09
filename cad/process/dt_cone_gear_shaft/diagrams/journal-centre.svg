@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
   <!-- Hand picture: from above, to scale at 165 px/in: land 1 in the 4-jaw over brass shim strips (drawn 5 px thick), the collar's seat .25 from the jaw fronts (process.journal_gap_in), the collar, the journal and the .73 stub beyond toward the tailstock. The chuck and the steady rest's fingers (two of its three drawn) are schematic; the AR tool's insert is its 60° triangle, schematic size. The No. 1 centre drill (1/8 body, 3/64 pilot) from the tailstock in the faced stub end, at process.centre_quill_depth_in; its body ends in a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">Setup 5, Op 200: the No. 1 centre drill in the stub's end, the steady rest still on (to scale)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 220: the No. 1 centre drill in the stub's end, the steady rest still on (to scale)</text>
   <rect class="clamp" x="51" y="83.06" width="99" height="46"/>
   <rect class="clamp" x="51" y="200.94" width="99" height="46"/>
   <rect class="fixture-vise" x="25" y="63.06" width="26" height="203.88"/>

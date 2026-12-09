@@ -358,6 +358,7 @@ holding = "The backing plate in the 6 in 4-jaw on its four edges, seated flat on
 datum = "Z0 (carriage DRO) the out face, then the faced front face (Op 70). Every size here is cut in this one chucking: the outside runs true to the bore."
 diagram = { file = "diagrams/face.svg", alt = "Op 70, to scale: a section through the 4-jaw, the 4 in backing plate on the jaw steps and the blank taped and glued to its front face; the AR tool faces the out face from the centre out." }
 lathe_hold = "other"
+turning_support = { kind = "chuck_only", chuck_z_mm = -16.0 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -392,12 +393,16 @@ power_feed = "cross"
 cut_diameter_mm = "{{process.blank_swing_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Outside rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -3.1242, kept_start_z_mm = 0.0, kept_end_z_mm = -2.9972, start_diameter_mm = "{{process.blank_swing_mm}}", end_diameter_mm = 80.5561, max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.tips_dia_least_mm}}" },
+  { name = "Outside finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -3.1242, kept_start_z_mm = 0.0, kept_end_z_mm = -2.9972, start_diameter_mm = 80.5561, end_diameter_mm = "{{cad.tips_dia_least_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.tips_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside across the blank's thickness with the carriage handwheel, never past Z−{{process.od_cut_z_in:.4dot}} (into the tape, short of the plate), light cuts at the sawn flats, the last two .002 a side, to Ø{{process.od_aim_in:.4dot}}. Spindle stopped: calipers over it at three places."
+instruction = "Turn the outside across the blank's thickness with the carriage handwheel, never past Z−{{process.od_cut_z_in:.4dot}} (into the tape, short of the plate), light cuts (.010 a side) at the sawn flats, the last two .002 a side, to Ø{{process.od_aim_in:.4dot}}. Spindle stopped: calipers over it at three places."
 diagram = { file = "diagrams/turn.svg", alt = "Op 80, to scale: the AR tool turning the blank's outside to Ø{{process.od_aim_in:.4dot}}, its tip through the blank into the tape at Z−{{process.od_cut_z_in:.4dot}}, short of the plate." }
 settings = "lathe-ar-c360"
 feed = "carriage handwheel, light"
