@@ -176,27 +176,35 @@ def probe(stems: list[str]) -> dict:
         upstream[name] = feeders
     downstream = {name: {d for d, up in upstream.items() if name in up} for name in leaves}
 
-    if _artifact_cache.probe("0" * 64) is None:
-        raise SystemExit("the remote cache is unreachable from this runner (see above)")
+    backend = _artifact_cache._backend()
+    if backend is None:
+        raise SystemExit("the remote cache is not reachable from here (cache.connect failed)")
+
+    def present(item: tuple[str, str]) -> bool:
+        name, key = item
+        try:
+            return backend.exists(key)
+        except Exception as exc:  # noqa: BLE001 - named, then fatal
+            raise SystemExit(f"cache probe failed for {name} ({key[:12]}): {exc!r}") from exc
+
     missing: set[str] = set()
     restored: set[str] = set()
     pending = set(leaves)
     with ThreadPoolExecutor(_PROBE_THREADS) as pool:
         while pending:
+            # Everything keyed, however indirectly, on a missing leaf is missing.
+            while blocked := {n for n in pending if upstream[n] & missing}:
+                missing |= blocked
+                pending -= blocked
             ready = sorted(n for n in pending if upstream[n] <= restored)
-            blocked = sorted(n for n in pending if upstream[n] & missing)
-            missing.update(blocked)
-            pending.difference_update(blocked)
             if not ready:
                 if pending:
                     raise SystemExit(f"cannot order the cache leaves {sorted(pending)}")
                 break
             keys = {name: _leaf_key(leaves[name]) for name in ready}  # one at a time
-            present = dict(zip(ready, pool.map(_artifact_cache.probe, keys.values())))
-            if unknown := sorted(n for n, hit in present.items() if hit is None):
-                raise SystemExit(f"cache probe failed for {', '.join(unknown)} (see above)")
-            missing.update(n for n, hit in present.items() if not hit)
-            feeding = [n for n, hit in present.items() if hit and downstream[n] & pending]
+            hits = dict(zip(ready, pool.map(present, keys.items())))
+            missing.update(n for n, hit in hits.items() if not hit)
+            feeding = [n for n, hit in hits.items() if hit and downstream[n] & pending]
             list(pool.map(lambda name: _restore(leaves[name]), feeding))
             restored.update(feeding)
             pending.difference_update(ready)
