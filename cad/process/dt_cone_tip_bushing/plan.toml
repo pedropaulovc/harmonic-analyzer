@@ -205,7 +205,7 @@ settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 inspection = "Chamfer {{cad.chamfer_datum_leg_min_in:.3dot}}–{{cad.chamfer_datum_leg_max_in:.3dot}} × 45°: DRO X = −2 × (leg + {{process.chamfer_nose_in:.4dot}} for the nose), so DRO X −{{process.chamfer_dro_min_in:.4dot}} to −{{process.chamfer_dro_max_in:.4dot}}; an even ring all round the end."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "lathe-x-dro", band_mm = "{{cad.chamfer_datum_leg_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -297,7 +297,7 @@ settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 inspection = "Chamfer {{cad.chamfer_far_leg_min_in:.3dot}}–{{cad.chamfer_far_leg_max_in:.3dot}} × 45°: DRO X = −2 × (leg + {{process.chamfer_nose_in:.4dot}} for the nose), so DRO X −{{process.chamfer_dro_min_in:.4dot}} to −{{process.chamfer_dro_max_in:.4dot}}; an even ring all round the end."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "lathe-x-dro", band_mm = "{{cad.chamfer_far_leg_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -321,7 +321,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Break both bore mouths {{process.bore_break_min_in:.3dot}}–{{process.bore_break_max_in:.3dot}} with a twist of the deburring set's RD16.5 countersink by hand: either end may seat on MHA-DT-37's pivot root, R.004 max. Keep off the faces' flats and the bore's wall."
 inspection = "Each mouth (Ø.0615 + twice the break): the {{process.bore_pin_caught_in:.3dot}} pin's end drops in and is caught; the {{process.bore_pin_sliding_in:.3dot}} pin's end sits flat on the face and slides across.\nStop: The {{process.bore_pin_caught_in:.3dot}} slides off: another twist, check again. The {{process.bore_pin_sliding_in:.3dot}} caught: scrapped; make another from Setup 1."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = [1.8288, 1.9558] }]
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the bushing clean and give its outside a light coat of {{fluid.finish}}; keep the bore clean and oil-free for the Loctite 638 bond on MHA-DT-37's pivot."

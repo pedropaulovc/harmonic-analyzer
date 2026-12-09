@@ -206,7 +206,7 @@ settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 inspection = "Each land miked in the aim; the strap slides over it by hand, no force."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", band_mm = [10.1092, 10.14222] }]
 
 [[setups.operations]]
 cut_kind = "other"

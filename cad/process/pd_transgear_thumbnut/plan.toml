@@ -287,7 +287,7 @@ settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_knurl_blank_mm}}"
 inspection = "Knurl blank Ø{{cad.outer_knurl_blank_in:.4dot}} ±.001, micrometer."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", band_mm = [20.349, 20.3998] }]
 
 [[setups.operations]]
 cut_kind = "other"

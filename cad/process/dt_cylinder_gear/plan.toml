@@ -575,7 +575,7 @@ sizing = "other"
 instruction = "Twenty slices: for each, scribe {{process.slice_in:.2dot}} in from the bar's end and saw on the waste side of the line. File the burr off both faces' edges."
 feed = "saw arm lowered by hand, steady"
 inspection = "In-process target: each slice, calipers at three places near its rim, {{process.slice_in:.2dot}}–.37 everywhere, the three within .010 of each other. Thinner, or out of square: it will not face to the thickness or clear the jaws; saw another in its place."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", band_mm = [8.636, 9.398] }]
 
 [[setups]]
 machine_kind = "lathe"

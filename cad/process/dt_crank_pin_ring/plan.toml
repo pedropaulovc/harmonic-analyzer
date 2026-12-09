@@ -105,7 +105,7 @@ sizing = "other"
 instruction = "Turn the piece over, clamp it with the other end standing just above the jaws' top and file it down, checking with the calipers, to the developed length {{cad.ring_developed_length_in:.3dot}} (the wire's centreline round the closed ring, less the butt gap)."
 diagram = { file = "diagrams/cut-length.svg", alt = "Op 30, to scale: the piece turned over, its other end just above the jaws' top, filed down flush to the developed length {{cad.ring_developed_length_in:.3dot}}." }
 inspection = "Length {{cad.ring_developed_length_in:.3dot}} ±{{process.length_band_in:.3dot}} (calipers), an in-process aim: Op 80's ID check accepts the ring."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", band_mm = [36.9963, 37.7583] }]
 
 [[setups.operations]]
 speed_kind = "other"

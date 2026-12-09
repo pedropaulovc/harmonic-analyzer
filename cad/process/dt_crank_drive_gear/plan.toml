@@ -569,7 +569,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Raise the ball clear above the grip; `G0 Y0`: over its crest. `G91 G0 X-{{process.check_dx_in:.4dot}}`, `G90`: back beside the jaws. Touch the crest downward: `G10 L20 P1 Z0`. `G91 G0 Z.2000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`; touch the crest downward again; read DRO Z."
 inspection = "DRO Z {{process.check_dz_min_in:.3dot}}–{{process.check_dz_max_in:.3dot}}: the head stands at {{process.tilt_deg:g}}° within the drawing's {{process.tilt_tol_deg:g}}°. Not: unlock the swivel, tap the nose up for a low reading (down for a high one), lock; this op again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = [3.4798, 4.0894] }]
 
 [[setups.operations]]
 speed_kind = "other"

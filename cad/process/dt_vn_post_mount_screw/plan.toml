@@ -225,7 +225,7 @@ rpm = 1200
 feed = "cross-slide handwheel, light skims"
 fluid = "copper_alloys.turn"
 inspection = "Bush {{process.bush_length_min_in:.2dot}}–{{process.bush_length_max_in:.2dot}} long (calipers, out of the jaws). Long: another skim. Short: saw another piece and start again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", band_mm = [11.176, 11.684] }]
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
 [[setups.operations]]
@@ -330,7 +330,7 @@ settings = "lathe-al-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.head_dia_ref}}"
 inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° (the drawing's band): DRO Z {{process.chamfer_z_min_in:.4dot}}–{{process.chamfer_z_max_in:.4dot}} (the leg + .0092 for the nose radius).\nStop: Under: another .002 pass. Over: the head's bearing ring is short; scrap the screw, make another."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.head_chamfer_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

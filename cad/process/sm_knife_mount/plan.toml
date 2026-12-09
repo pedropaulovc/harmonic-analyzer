@@ -730,7 +730,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Bottoming tap, as the plug tap: stop when the DRO Z reads the noted Z less ({{cad.stud_tap_thread_depth_in:.3dot}} + c), or less D where Op 450 says: the full thread ends {{cad.stud_tap_thread_depth_min_in:.3dot}}–{{cad.stud_tap_thread_depth_max_in:.3dot}} deep (the drawing's; it sets the MHA-SM-VN-52 stud's tip clearance). Do not force it past: its point is then at the drill's full diameter. Jog Z up clear, back the tap out by hand; blow the hole out."
 inspection = "Thread full to {{cad.stud_tap_thread_depth_min_in:.3dot}}–{{cad.stud_tap_thread_depth_max_in:.3dot}} by the DRO at the stop; a #10-24 screw runs in by hand to the bottom without binding."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.stud_tap_thread_depth_band_mm}}" }]
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
