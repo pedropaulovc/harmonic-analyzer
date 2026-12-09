@@ -661,6 +661,10 @@ RELIEF_DETAIL_SHEET_RADIUS = RELIEF_DETAIL_RADIUS_MM * _RELIEF_S
 # right of the bore callout's leader and left of the .28 dimension's arrow
 # (x 0.205).
 RELIEF_DETAIL_PARENT_LETTER_XY = (0.189, 0.1145)
+# The native "DETAIL D / SCALE 4 : 1" label (~31 x 14 mm), centred under
+# the circle. SolidWorks put it 60 mm lower, into the title block, on leaf
+# 20261209T060927Z.
+RELIEF_DETAIL_LABEL_LOWER_LEFT = (0.3293, 0.1305)
 _DIMENSION_TEXT_CALLOUT_ABOVE = 3  # swDimensionTextCalloutAbove
 # The .42 sits over the detail circle, with its name above it.
 RELIEF_WIDTH_TEXT_XY = (
@@ -2738,6 +2742,12 @@ def _place_holes_sheet(adapter: Any) -> list[Any]:
         detail,
         DETAIL_LABEL_LOWER_LEFT,
         label="detail B label",
+    )
+    _position_view_label(
+        adapter,
+        relief_detail,
+        RELIEF_DETAIL_LABEL_LOWER_LEFT,
+        label="detail D label",
     )
     _assert_one_post_tap_callout(plan, label="hole-pattern plan")
     return [*plan_annotations, *detail_annotations]
