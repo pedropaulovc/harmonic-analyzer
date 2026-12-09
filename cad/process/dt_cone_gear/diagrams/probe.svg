@@ -1,25 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 150 px/in, from above: the BS-0's 3-jaw turned so one jaw stands toward the operator; the 3D probe's ball (Ø3.007 mm ruby, r .0592) touching that jaw's front face .50 from the bar, its stylus and body standing over it (not drawn); S from the jaw faces to the free face, X0. -->
+  <!-- Hand picture, to scale at 150 px/in, from above (X right, the operator's side down): the BS-0's 3-jaw, its body taken as Ø5.0 with its face flush with the jaw faces (not on record), cut off at the picture's edges; the bar's .30 out of the jaws to its step at X-.95, the neck, the gear (T018's Ø.4154 drawn) and its Ø.0615 bore; the 3D probe's ball (r .0592) on the free face .09 to the operator's side of the axis, its centre at the axis's height; the probe's body (R .83) dashed round it, .48 clear of the jaw faces 1.25 behind X0; X0 the free face. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Op 300: X0 from a jaw's front face (to scale, 150 px/in)</text>
-  <rect class="part-kept" x="267.50" y="103.12" width="150.00" height="93.75"/>
+  <text class="title" x="20" y="22">Op 310: X0 on the free face (to scale, 150 px/in)</text>
+  <rect class="fixture-vise" x="282.50" y="34.00" width="90.00" height="360.00"/>
+  <rect class="part-kept" x="372.50" y="103.12" width="45.00" height="93.75"/>
   <rect class="part-kept" x="417.50" y="136.50" width="82.50" height="27.00"/>
   <rect class="part-kept" x="500.00" y="118.84" width="60.00" height="62.31"/>
-  <rect class="clamp" x="320.00" y="196.88" width="52.50" height="112.50"/>
-  <rect class="fixture-vise" x="282.50" y="34.00" width="37.50" height="360.00"/>
+  <line class="hidden" x1="500.00" y1="145.39" x2="560.00" y2="145.39"/>
+  <line class="hidden" x1="500.00" y1="154.61" x2="560.00" y2="154.61"/>
   <line class="centre-line" x1="20.00" y1="150.00" x2="740.00" y2="150.00"/>
-  <circle class="cutter" cx="381.38" cy="271.88" r="8.88"/>
-  <line class="arrow" x1="434.38" y1="253.88" x2="396.88" y2="253.88"/>
-  <text class="label" x="441.9" y="257.9">touch toward −X</text>
-  <line class="dims" x1="372.50" y1="75.00" x2="560.00" y2="75.00"/>
-  <text class="label" x="466.2" y="69.0" text-anchor="middle">S</text>
-  <line class="datum" x1="560.00" y1="45.00" x2="560.00" y2="210.00"/>
-  <text class="datum-label" x="564.0" y="57.0">X0</text>
-  <text class="label" x="40.0" y="380.0">the jaw toward the operator</text>
-  <line class="leader" x1="42.00" y1="366.00" x2="342.50" y2="285.00"/>
-  <circle class="leader-dot" cx="342.50" cy="285.00" r="2.00"/>
-  <text class="label" x="745.0" y="362.0" text-anchor="end">3D probe's ball, seen from above</text>
-  <text class="label" x="745.0" y="378.0" text-anchor="end">(its stylus and body stand over it)</text>
-  <line class="leader" x1="743.00" y1="348.00" x2="381.38" y2="280.76"/>
-  <circle class="leader-dot" cx="381.38" cy="280.76" r="2.00"/>
+  <circle class="hidden" cx="568.88" cy="163.50" r="124.50"/>
+  <circle class="cutter" cx="568.88" cy="163.50" r="8.88"/>
+  <line class="arrow" x1="612.00" y1="163.50" x2="582.00" y2="163.50"/>
+  <text class="label" x="617.0" y="167.5">touch toward −X</text>
+  <line class="dims" x1="372.50" y1="64.00" x2="560.00" y2="64.00"/>
+  <text class="label" x="466.2" y="58.0" text-anchor="middle">1.25</text>
+  <line class="datum" x1="560.00" y1="40.00" x2="560.00" y2="300.00"/>
+  <text class="datum-label" x="564.0" y="52.0">X0</text>
+  <text class="label" x="20.0" y="362.0">the 3-jaw: its body taken as Ø5.0,</text>
+  <text class="label" x="20.0" y="378.0">its face flush with the jaw faces</text>
+  <line class="leader" x1="150.00" y1="350.00" x2="300.00" y2="330.00"/>
+  <circle class="leader-dot" cx="300.00" cy="330.00" r="2.00"/>
+  <text class="label" x="745.0" y="346.0" text-anchor="end">3D probe's ball on the free face, .09 off the axis</text>
+  <text class="label" x="745.0" y="362.0" text-anchor="end">dashed: its body as taken, R .83 (not measured)</text>
+  <line class="leader" x1="660.00" y1="334.00" x2="573.00" y2="171.00"/>
+  <circle class="leader-dot" cx="573.00" cy="171.00" r="2.00"/>
 </svg>
