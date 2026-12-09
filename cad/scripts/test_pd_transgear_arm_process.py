@@ -290,3 +290,30 @@ def test_the_lathe_setup_has_no_program(ctx) -> None:
     lathe = next(s for s in PLAN["setups"] if s["machine_kind"] == "lathe")
     assert lathe["title"].startswith("Latch-pin hole")
     assert math.isclose(PLAN["parameters"]["arm_length_mm"], 141.4)
+
+
+def test_setup_2_models_the_parallel_gap_and_plunge_cuts() -> None:
+    for setup in PLAN["setups"]:
+        beam = setup.get("beam")
+        if isinstance(beam, dict):
+            assert beam.get("hold") != "solid"
+    holes = PLAN["setups"][1]
+    beam = holes["beam"]
+    assert beam["axis"] == "y"
+    assert beam["hold"] == "between"
+    p = PLAN["parameters"]
+    assert beam["supports_mm"] == [
+        "{{process.parallel_thickness_mm}}",
+        pytest.approx(p["blank_width_mm"] - p["parallel_thickness_mm"]),
+    ]
+    centre_y = p["blank_width_mm"] / 2
+    cuts = {
+        cut["name"]: (op.get("tool"), cut)
+        for op in holes["operations"]
+        for cut in op.get("milling_cuts", ())
+    }
+    assert all(cut["stations_mm"] == pytest.approx(centre_y) for _t, cut in cuts.values())
+    assert cuts["spot face"][0] == "em-half"
+    assert cuts["spot face"][1]["kind"] == "plunge"
+    assert cuts["pin mouth"][0] == "chamfer"
+    assert cuts["pin mouth"][1]["kind"] == "plunge"

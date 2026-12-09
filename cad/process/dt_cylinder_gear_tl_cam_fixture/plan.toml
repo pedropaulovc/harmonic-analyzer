@@ -263,6 +263,7 @@ holding = "3-jaw on the slice's Ø{{process.bar_dia_in:.3dot}} outside, {{proces
 datum = "Z0 (carriage DRO): the back face, faced in Op 20."
 diagram = { file = "diagrams/lathe-back.svg", alt = "To scale: the 4 in slice {{process.s2_out_mm:in.2dot}} out of the 3-jaw; the AR facing the sawn end to Z0, the back face; hatched, the face it takes off. The register's back length comes next (Op 30)." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 101.6, stock_diameter_mm = 101.6, stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{cad.register_dia_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -17.78 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -276,7 +277,11 @@ power_feed = "cross"
 cut_diameter_mm = 101.6
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Register back rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -13.97, kept_start_z_mm = 0.0, kept_end_z_mm = -13.97, start_diameter_mm = 101.6, end_diameter_mm = 83.058, max_radial_doc_mm = 1.27, feed_mm_rev = 0.1016, minimum_diameter_mm = 83.058 },
+  { name = "Register back finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -13.97, kept_start_z_mm = 0.0, kept_end_z_mm = -13.97, start_diameter_mm = 83.058, end_diameter_mm = "{{cad.register_dia_mm}}", max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.register_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -303,6 +308,7 @@ holding = "3-jaw on {{process.s3_grip_in:.2dot}} of the register length turned i
 datum = "Z0 (carriage DRO): the front face, faced in Op 60 at 1.000 from the back face, preset from the thickness L read in Op 50."
 diagram = { file = "diagrams/lathe-front.svg", alt = "To scale: the slice turned round, {{process.s3_grip_in:.2dot}} of its Ø3.25 register in the 3-jaw, the raw ring out; the AR facing the sawn front face to Z0, 1.000 from the back face; hatched, what it takes off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.register_dia_mm}}", stock_diameter_mm = 101.6, stickout_mm = "{{process.s3_out_mm}}", minimum_diameter_mm = "{{cad.register_dia_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -19.05 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -320,12 +326,16 @@ power_feed = "cross"
 cut_diameter_mm = 101.6
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Register front rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -12.7, kept_start_z_mm = 0.0, kept_end_z_mm = -12.7, start_diameter_mm = 101.6, end_diameter_mm = 83.058, max_radial_doc_mm = 1.27, feed_mm_rev = 0.1016, minimum_diameter_mm = 83.058 },
+  { name = "Register front finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -12.7, kept_start_z_mm = 0.0, kept_end_z_mm = -12.7, start_diameter_mm = 83.058, end_diameter_mm = "{{cad.register_dia_mm}}", max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.register_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Same chucking: turn the register from Z0 back to Z-{{process.s3_turn_in:.4dot}}, .05 onto Op 30's length and .10 short of the jaw fronts: rough to Ø3.27, finish to Ø{{cad.register_dia_in:.3dot}}. Faced and turned in one chucking, the seat stands square to this length."
+instruction = "Same chucking: turn the register from Z0 back to Z-{{process.s3_turn_in:.4dot}}, .05 onto Op 30's length and .10 short of the jaw fronts: rough in .050 cuts per side to Ø3.27, finish to Ø{{cad.register_dia_in:.3dot}}. Faced and turned in one chucking, the seat stands square to this length."
 diagram = { file = "diagrams/lathe-front-turn.svg", alt = "To scale: the AR turning the register's front length Ø{{cad.register_dia_in:.3dot}} from the front face Z0 back to Z-{{process.s3_turn_in:.4dot}}, over the end of Op 30's length; hatched, the ring it takes off." }
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"

@@ -222,6 +222,16 @@ quarter_mill_insert_projection_mm = 44.45
 ball_insert_projection_mm = 31.75
 stub_parallel_mm = 12.7
 insert_shank_min_mm = 10.9       # Lower bound of finished shank height over vise bed in Setup 7.
+# Setup 7-8 vise holds (mm): Flat 1 grips both blanks end to end (.25 in from
+# the jaws' left end, .50 in apart: 6.35..113.284 mm); Flats 2-4 centre one
+# blank along the 158.6738 mm jaws (55.7784..102.8954 mm, inside the 0..114.28 mm
+# flat sweep); Setup 8 overhangs the .855 in stub plus 1/16 in gap (23.3045 mm).
+insert_pair_span_mm = 106.934
+insert_pair_inset_mm = -6.35
+insert_centred_inset_mm = -55.7784
+insert_flat1_height_mm = 11.8872
+insert_shank_mm = 11.0744
+stub_overhang_mm = 23.3045
 
 [[tools]]
 id = "em-half"
@@ -585,11 +595,15 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "On the vise bed, no parallels, along the fixed jaw: the first place .25 from the jaws' left end, the second .50 after it. Flat 1: both blanks, gripped on the round. Flats 2, 3 and 4: one blank at a time at the first place, the other place empty."
+holding = "On the vise bed, no parallels, along the fixed jaw. Flat 1: both blanks, gripped on the round, the first .25 from the jaws' left end and the second .50 after it. Flats 2, 3 and 4: one blank at a time centred along the jaws (its left end about 2.20 from the jaws' left end, inside the program's 4.50 sweep)."
 datum = "Programs sm-summing-lever-33 to -36, one per flat. `G54`: X0 the jaws' left end, Y0 the fixed jaw, Z0 the vise bed. -33 and -35 cut the first flat of each pair to .4680 over the bed (half the .064 off the round), -34 and -36 the second to the nominal .4360 shank; before flats 2 and 4 on a blank, Z0 is raised by its slot's reading (wE or wF) less .4375 (lowered for a narrower slot)."
 envelope = { x_span_mm = ["{{process.insert_length_max_mm}}", "{{process.insert_length_max_mm}}", 19.05, 12.7], y_span_mm = [12.7, 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.insert_shank_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_insert_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_insert_projection_mm}}"] }
-vise_hold = "other"
-beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [0, "{{process.insert_length_mm}}"], section_mm = { diameter = 12.7 } }
+vise_hold = [
+  { vise = "vise-pm-6", across_jaws_mm = "{{cad.knife_slots_insert_bar_dia_mm}}", along_jaws_mm = "{{process.insert_pair_span_mm}}", part_height_mm = "{{cad.knife_slots_insert_bar_dia_mm}}", parallel_height_mm = 0, overhang_mm = ["{{process.insert_pair_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" },
+  { vise = "vise-pm-6", across_jaws_mm = "{{cad.knife_slots_insert_bar_dia_mm}}", along_jaws_mm = "{{process.insert_length_mm}}", part_height_mm = "{{process.insert_flat1_height_mm}}", parallel_height_mm = 0, overhang_mm = ["{{process.insert_centred_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" },
+  { vise = "vise-pm-6", across_jaws_mm = "{{process.insert_shank_mm}}", along_jaws_mm = "{{process.insert_length_mm}}", part_height_mm = "{{cad.knife_slots_insert_bar_dia_mm}}", parallel_height_mm = 0, overhang_mm = ["{{process.insert_centred_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" },
+]
+beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [0, "{{process.insert_length_mm}}"], section_mm = { diameter = 12.7 }, vise_left = "start", vise_hold = 2 }
 material = "4140 HT, 28–32 HRC"
 material_key = "4140-ht-28-32-hrc"
 milling_material = "steel_o1"
@@ -615,21 +629,25 @@ instruction = "Blank E alone, flat 1 down, Z0 up wE − .4375: run sm-summing-le
 diagram = { file = "diagrams/flat3.svg", alt = "To scale, end view: a blank a quarter turn on, gripped on flats 1 and 2 on the vise bed, the 1/4 in end mill on flat 3's first pass, the pass into the page." }
 inspection = "Across each pair of flats: its own slot's reading w (wE or wF) less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, corners left round, micrometers. Over: that blank, W (for sW) or S down, gripped on the other two flats, Z0 on the bed raised by `<2w − reading − .4390>`: -36 again. Under: scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.knife_slots_shank_clearance_band_mm}}" }]
+beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [0, "{{process.insert_length_mm}}"], section_mm = { y = "{{process.insert_shank_mm}}", z = "{{process.insert_shank_mm}}" }, vise_left = "start", vise_hold = 3 }
 milling_cuts = [{ name = "flats 3 and 4", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
 
 [[setups]]
 machine_kind = "other"
 title = "Knife stubs"
-diagram = { file = "diagrams/stub.svg", alt = "To scale: plan, an insert gripped on its shank, W on the fixed jaw, the stub past the jaws' left end, the 1/4 in end mill on its side; the stub's end view with its ridge .219 from W." }
-uses = ["probe", "loupe", "deburr"]
+diagram = { file = "diagrams/stub.svg", alt = "To scale: plan, an insert gripped on its shank, W on the fixed jaw, the stub past the jaws' left end, the other insert mirrored at the right end to balance the jaws, the 1/4 in end mill on its side; the stub's end view with its ridge .219 from W." }
+uses = ["probe", "loupe", "deburr", "feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank (the marked end in the jaws), its other end .92 past the jaws' left end (the program's {{cad.knife_stubs_length_nominal_in:.3dot}} stub and 1/16 in, steel rule), the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end."
+holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank (the marked end in the jaws), its other end {{process.stub_overhang_mm:in.2dot}} past the jaws' left end (the program's {{cad.knife_stubs_length_nominal_in:.3dot}} stub and 1/16 in, steel rule), the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). The other insert lies mirrored on the parallels at the jaws' right end, gripped on its shank, to balance the jaws: if the two shanks' sW readings (Op 190) differ by more than .0002, equalize them against the moving jaw with owned feeler leaves (for .0005 or .0010, .0015 beside the thicker shank and .002 or .0025 beside the thinner; from .0015 up, the matching leaf beside the thinner, or .0015 beside the thicker and d + .0015 beside the thinner for a half-thousandth), then tug both shanks by hand to confirm neither moves. For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end, and the balance insert mirrored at the jaws' left end."
 datum = "Programs sm-summing-lever-37 and -38, one insert at a time. `G54`: X0 the stub's end; Y0 for F W (on the fixed jaw), for E .4375 from W toward the fixed jaw (the ridge midway, .21875 from either); Z0 for -37 .4360 over S (on the parallels), for -38 S (then up)."
 envelope = { x_span_mm = ["{{process.insert_length_max_mm}}", 12.7], y_span_mm = [12.7, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.stub_parallel_mm}}", -0.508], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_insert_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_insert_projection_mm}}"] }
-vise_hold = "other"
-beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [23.3172, "{{process.insert_length_mm}}"], section_mm = { y = 11.0744, z = 11.0744 } }
+vise_hold = [
+  { vise = "vise-pm-6", across_jaws_mm = "{{process.insert_shank_mm}}", along_jaws_mm = "{{process.insert_length_mm}}", part_height_mm = "{{process.insert_shank_mm}}", parallel_height_mm = "{{process.stub_parallel_mm}}", overhang_mm = ["{{process.stub_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "twin_part", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" },
+  { vise = "vise-pm-6", across_jaws_mm = "{{process.insert_shank_mm}}", along_jaws_mm = "{{process.insert_length_mm}}", part_height_mm = "{{process.insert_shank_mm}}", parallel_height_mm = "{{process.stub_parallel_mm}}", overhang_mm = ["rest", "{{process.stub_overhang_mm}}"], jaw_offset = "balanced", balance = "twin_part", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" },
+]
+beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = ["{{process.stub_overhang_mm}}", "{{process.insert_length_mm}}"], section_mm = { y = "{{process.insert_shank_mm}}", z = "{{process.insert_shank_mm}}" }, vise_left = "start", vise_hold = 1 }
 material = "4140 HT, 28–32 HRC"
 material_key = "4140-ht-28-32-hrc"
 milling_material = "steel_o1"
@@ -666,7 +684,8 @@ sizing = "other"
 fluid = "mill"
 settings = "ball-endmill-carbide-2fl-1-4-4140-ht"
 instruction = "When both inserts have had Ops 210 and 220: each turned end for end as in Holding (S up, the shoulder past the jaws' right end), `G54` picked up again (Op 200): run sm-summing-lever-38-stub-bottom (T3, set 2600), the two lower flanks."
-diagram = { file = "diagrams/stub-bottom.svg", alt = "To scale: plan, the insert turned end for end, the stub past the jaws' right end, S up; the 1/4 in ball end mill on a lower flank." }
+diagram = { file = "diagrams/stub-bottom.svg", alt = "To scale: plan, the insert turned end for end, the stub past the jaws' right end, S up, the other insert mirrored at the left end to balance the jaws; the 1/4 in ball end mill on a lower flank." }
+beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = ["{{process.stub_overhang_mm}}", "{{process.insert_length_mm}}"], section_mm = { y = "{{process.insert_shank_mm}}", z = "{{process.insert_shank_mm}}" }, vise_left = "end", vise_hold = 2 }
 milling_cuts = [{ name = "stub flanks b", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.0, radial_woc_mm = 0.25, stations_mm = [0.0, 18.542] }]
 
 [[setups.operations]]

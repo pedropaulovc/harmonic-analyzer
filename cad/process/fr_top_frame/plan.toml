@@ -1216,7 +1216,7 @@ holding = "Vise back on the table, square to X as Setup 3. Each boss in turn (B1
 datum = "fr-top-frame-13 and -14. `G54` X0 the boss's left end (its top); Y0 Z0 its axis."
 diagram = { file = "diagrams/boss-cross.svg", alt = "File 13, to scale: the boss in the vise on the 3/4 in parallels, the 5/16 end mill in the 3/8 collet at the Ø.350 counterbore's floor on its crest, .66 above the axis; from above, the counterbore .960 from the boss's left end." }
 envelope = { x_span_mm = ["{{process.boss_faced_length_mm}}", 7.9375], y_span_mm = [44.45, 7.9375], work_top_mm = ["{{process.vise_bed_height_mm}}", 52.723], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", 6.07], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.cbore_projection_mm}}"] }
-vise_hold = "other"
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = 44.45, along_jaws_mm = "{{process.boss_faced_length_mm}}", part_height_mm = 44.45, parallel_height_mm = "{{process.boss_parallel_height_mm}}", overhang_mm = [-54.83, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 # The boss gripped along its whole length between the jaws and the
 # parallels' edges; taken as a beam between its ends, its section the
 # square of the Ø1-3/4 bar's own stiffness (side .876 × 1.75; the 33/64

@@ -323,6 +323,7 @@ holding = "3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.chuck_grip
 datum = "Z0 (carriage DRO): the bar end faced in Op 10, the nut's front face. The tailstock quill's scale sets the hole's and the tap's depths."
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/2 in bar in the 3-jaw; the AR tool facing the end to Z0, the nut's front face; hatched, the face it takes off. The outside, the bevel, the hole, the tap and the slug's part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 12.7, stock_diameter_mm = 12.7, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_dia_least_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -27.813 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -336,15 +337,19 @@ power_feed = "cross"
 cut_diameter_mm = 12.7
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 back to Z-{{process.outer_run_in:.2dot}} by the DRO, past the nut's part-off and its kerf, to Ø{{cad.outer_dia_in:.3dot}} (the band's middle), the calipers between passes (spindle stopped, the tool backed off) and taking the last one light. Write the last reading down as D."
+instruction = "Turn the outside from Z0 back to Z-{{process.outer_run_in:.2dot}} by the DRO, past the nut's part-off and its kerf: rough in .020 cuts per side to Ø.460, then finish in .005-a-side max passes to Ø{{cad.outer_dia_in:.3dot}} (calipers between passes, spindle stopped). Write the last reading as D."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
+turning_cuts = [
+  { name = "Outside rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -8.128, kept_start_z_mm = 0.0, kept_end_z_mm = -5.6896, start_diameter_mm = 12.7, end_diameter_mm = 11.684, max_radial_doc_mm = 0.508, feed_mm_rev = 0.1016, minimum_diameter_mm = 11.684 },
+  { name = "Outside finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -8.128, kept_start_z_mm = 0.0, kept_end_z_mm = -5.6896, start_diameter_mm = 11.684, end_diameter_mm = "{{cad.outer_dia_mm}}", max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.outer_dia_least_mm}}" },
+]
 inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
