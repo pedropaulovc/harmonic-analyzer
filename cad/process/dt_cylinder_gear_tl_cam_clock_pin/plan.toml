@@ -220,9 +220,7 @@ machine_ref = "pm-1127vf-lb"
 holding = "A {{process.bush_length_in:.2dot}} in piece sawn off the Ø{{process.bush_dia_in:.2dot}} brass bar, in the 6 in 4-jaw, its back face on the chuck's face, {{process.bush_face_out_in:.2dot}} in out of the jaw fronts, centred by eye on the chuck's face rings: Setups 3 and 4 hold the 1/16 rod in it."
 datum = "None read: the hole is drilled from the tailstock, on the spindle's axis, right through the piece."
 diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 4-jaw, .10 out of the jaw fronts; the AR tool facing its end. The hole is drilled later, in its own picture." }
-# Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6, whose
-# body length is not on record: #3754).
-lathe_hold = "other"
+lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.bush_face_out_mm}}", minimum_diameter_mm = "{{process.bush_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -291,9 +289,9 @@ machine_ref = "pm-1127vf-lb"
 holding = "The blank in the split bush, end A (the filed end) {{process.end_stickout_in:.2dot}} in out of the bush's front face, set with the calipers' depth rod; the bush in the 4-jaw as in Setup 2, its slit midway between two jaws, the jaws closed in turn until the blank cannot be turned by hand. The jaws never touch the blank; dialled in (as in Op 140) before the polish. The AR tool's point on centre height to the tailstock centre's point."
 datum = "None read: end A is faced square to clean up, and the length is set from it in Setup 4."
 diagram = { file = "diagrams/end-a.svg", alt = "To scale: the blank in the split bush, the bush in the 4-jaw, end A .18 out: the AR tool faces it square." }
-# Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6, whose
-# body length is not on record: #3754).
-lathe_hold = "other"
+# The jaws hold the split bush (grip and stock its Ø.50); the polished
+# shank's least diameter is what the stick-out is screened on.
+lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.end_stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -339,9 +337,9 @@ machine_ref = "pm-1127vf-lb"
 holding = "Turned round in the split bush: the sawn end {{process.tip_stickout_in:.2dot}} in out of the bush's front face (calipers' depth rod), end A toward the chuck; the bush in the 4-jaw, its slit midway between two jaws, jaws snug, then dialled in (Op 140) and tightened in turn. The rod between the bush and every cut stays the full shank. Each tool's point on centre height to the tailstock centre's point before its first cut."
 datum = "Z0 (carriage DRO) the sawn end, touched with the AR tool (Op 150); then the faced tip end, touched with the sharp-nose tool (Op 170). The shoulder is at Z−.0900: the {{cad.length_nominal_in:.3dot}} overall less the {{cad.shoulder_in:.3dot}} shank."
 diagram = { file = "diagrams/tip-face.svg", alt = "To scale: the blank turned round in the split bush, the sawn end .18 out; the AR tool faces it to the .280 length." }
-# Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6, whose
-# body length is not on record: #3754).
-lathe_hold = "other"
+# The jaws hold the split bush (grip and stock its Ø.50); the tip is
+# step-turned toward the bush so the load section stays the full shank.
+lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.tip_stickout_mm}}", minimum_diameter_mm = "{{cad.step_tip_turn_min_mm}}", support = "none", load_diameter_mm = "{{cad.outer_turn_min_mm}}" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -4.064 }
 
 [[setups.operations]]
@@ -360,6 +358,7 @@ instruction = "Spindle stopped, touch the AR tool on the sawn end through a ciga
 settings = "lathe-ar-o1"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
+load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -371,6 +370,7 @@ instruction = "Polish the rod as in Op 110, miking it by the bush; stop at D −
 rpm = 600
 feed = "strip on the smooth file, stroked toward the bush"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
+load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 diagram = { file = "diagrams/tip-polish.svg", alt = "To scale: the faced tip end .16 out of the split bush; the abrasive strip on the smooth file laid along the rod, stroked toward the bush." }
 
 [[setups.operations]]

@@ -525,14 +525,21 @@ body_length_mm = 72.0
 # body_diameter_mm below. Grip range: the owner's least grip 2026-11-24,
 # verbatim "0.2865 in min dia for 4 jaw" (7.2771 mm), to the 140 mm maximum
 # opening (cad/config/shop-equipment/fixtures.toml, same key, cites both).
-# Plans holding work in it still set lathe_hold = "other" (independent jaws
-# dialled in by hand). Work under the least grip is brought inside it: the
-# end screw's thread in a brass split bush (dt_cone_tip_end_screw, #3496),
-# the pen rod's square over packing strips (pn_pen_rod, #3495).
+# Its body length is a conservative upper bound, not a measurement: at most
+# the 8 in shipping box (203.2 mm, Precision Matthews' accessory page above;
+# the same bound workholding.er32-shank-4jaw uses), so the between-centres
+# check errs safe until the physical chuck is measured (#3754). Round work
+# (including round split bushes) held in it declares lathe_hold on this
+# record; non-round holds (square/rectangular stock, backing plates) and
+# custom fixtures stay lathe_hold = "other" (pedropaulovc/prechips#705). Work
+# under the least grip is brought inside it: the end screw's thread in a brass
+# split bush (dt_cone_tip_end_screw, #3496), the pen rod's square over packing
+# strips (pn_pen_rod, #3495).
 [workholding.chuck-4jaw-6]
 kind = "chuck"
 grip_range_mm = [7.2771, 140.0]
 body_diameter_mm = 160.0
+body_length_mm = 203.2
 
 # The ESAO engraving bit (cad/config/shop-equipment/tools.engravers-esao-30-0-1,
 # on hand): MHA-MS-01's graduations (ms.toml, its brass setting) and the

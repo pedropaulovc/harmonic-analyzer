@@ -874,9 +874,7 @@ machine_ref = "pm-1127vf-lb"
 holding = "6 in 4-jaw on the tips over one wrap of .002 brass shim (ends butted), the stud in the chuck, the jaw fronts {{process.s6_jaw_back_in:.2dot}} behind R (rule): .13 of the teeth gripped. The MT3 dead centre, a dab of {{fluid.centre}}, in the rear stub's centre, snug, locked, for Op 270's roughing from the stub's end (the AR's holder would reach the live centre's nose); from Op 270's end the MT3 live centre in its place, the quill snug and locked."
 datum = "Z0 (carriage DRO) R, touched with each tool. The rear end is Z+{{cad.rear_end_length_in:.3dot}}, the rear stub's end Z+{{process.stub_end_z_in:.3dot}}."
 diagram = { file = "diagrams/journal.svg", alt = "To scale, from above: the piece in the 4-jaw on its tips over the shim, R {{process.s6_jaw_back_in:.2dot}} out of the jaws, the dead centre in the rear stub; the AR tool roughing the journal toward R." }
-# Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6, whose
-# body length is not recorded): the hold's numbers are the header's.
-lathe_hold = "other"
+lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{process.tips_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s6_stickout_mm}}", minimum_diameter_mm = "{{process.journal_dia_mm}}", support = "tailstock" }
 
 [[setups.operations]]
 cut_kind = "other"

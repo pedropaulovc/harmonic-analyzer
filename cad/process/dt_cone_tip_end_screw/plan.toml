@@ -75,6 +75,10 @@ blank_z_in = 0.414
 # DTI's tip on the crests and for the drill chuck, the head and .35 of the
 # shank behind it.
 stickout_in = 0.4
+stickout_mm = 10.16
+# Derived minimum minor of the 1/4-28 UNF-2A thread (_mcmaster_91794a559.THREAD_MINOR_MIN_MM,
+# .1993 in): the least section the unsupported stick-out is screened on.
+thread_minor_min_mm = 5.0623
 # The split bush (#3496): a piece of the 1/2 in C360 bar on hand, faced
 # and drilled E (.250) through standing .10 out of the 4-jaw's jaw fronts
 # (so the AR tool clears the jaws), then slit along one side. The 4-jaw
@@ -82,6 +86,7 @@ stickout_in = 0.4
 # .30 long: the screw's .75 shank less the .40 out leaves .35, and .05 of it
 # stays clear between the bush and the head.
 bush_face_out_in = 0.1
+bush_face_out_mm = 2.54
 bush_dia_in = 0.5
 bush_dia_mm = 12.7
 bush_length_in = 0.3
@@ -166,8 +171,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The Setup 1 piece in the 6 in 4-jaw on the jaws' front step, a sawn face {{process.bush_face_out_in:.2dot}} in out of the jaw fronts (the AR tool's room), centred by eye on the chuck's face rings: it need not run true, as Setup 3 dials the screw. The screw's .249 crests are under the 4-jaw's least grip (Ø.2865): this bush holds it in Setup 3."
 datum = "None read: the hole is drilled from the tailstock right through the piece."
-# Independent jaws set by hand (shop workholding.chuck-4jaw-6).
-lathe_hold = "other"
+lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.bush_face_out_mm}}", minimum_diameter_mm = "{{process.bush_dia_mm}}", support = "none" }
 diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 4-jaw on the front step, its face .10 out of the jaw fronts; the AR tool facing it. The E hole is drilled later, in its own picture." }
 
 [[setups.operations]]
@@ -228,8 +232,9 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The screw's threaded shank in the split bush, the threaded end {{process.stickout_in:.2dot}} in out of the bush's front face and the head behind the bush; the bush in the 6 in 4-jaw on the jaws' front step, its face at the jaw fronts and its slit midway between two jaws, the head inside the jaws' opening, clear of them. The jaws never touch the thread. Jaws snug, then dialled in (Op 60) and tightened in turn."
 datum = "The threaded end face as bought: the hole's depth is measured from it (the tailstock quill scale zeroed on it)."
-# Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6).
-lathe_hold = "other"
+# The jaws hold the split bush (grip and stock its Ø.50); the 1/4-28 thread's
+# minimum minor is the least diameter the stick-out is screened on.
+lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.thread_minor_min_mm}}", support = "none" }
 diagram = { file = "diagrams/lathe.svg", alt = "Op 80, to scale: the bought screw in the split bush, the bush in the 4-jaw on the jaws' front step, the head behind it, the threaded end .40 out; the 1/16 drill from the tailstock, its full diameter .118 deep in the end." }
 
 [[setups.operations]]
