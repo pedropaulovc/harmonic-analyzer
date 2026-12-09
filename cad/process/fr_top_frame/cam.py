@@ -2165,21 +2165,30 @@ def context(
     frame_rear = col_z + boss_r  # the bosses stand past the rails' edges
     socket_reach = col_z + socket_r - probe_r
     web_reach = col_z + web / 2 + touch
+    # Ops 570 and 610 zero Y on the crossbar pocket's far end wall, touched
+    # toward +Y: its near wall stands in front of the table.
+    _agree(plan, "frame_pocket_half_mm", pocket_end_z)
+    pocket_touch = pocket_end_z - probe_r
+    # The gooseneck's four touches (Ops 920, 940), either half's zero.
+    goose_reach = abs(goose_z) + goose["nominal_dia"] / 2 - probe_r
     frame_stations = {
-        # Setup 17: each cut half's bosses, touched on their outboard side.
-        16: [col_z + boss_r + touch],
+        # Setup 17: the web's sides 1.00 short of the pocket's far end, that
+        # wall and each cut half's bosses on their outboard side.
+        16: [pocket_touch - IN, pocket_touch, col_z + boss_r + touch],
         # Setup 18 touches only inside the E hole, which files 16 and 17
         # drilled from this place.
         18: [],
-        # Setup 19: the sockets' touches and the cut rail's web's outer face.
-        20: [socket_reach, web_reach],
-        # Setup 20: the sockets' and recesses' touches.
-        22: [socket_reach, col_z + recess_r - probe_r],
+        # Setup 19: the sockets' touches, the cut rail's web's outer face
+        # and the side rails' webs at Y2.0000.
+        20: [socket_reach, web_reach, 2 * IN],
+        # Setup 20: the sockets' and recesses' touches and the gooseneck's.
+        22: [socket_reach, col_z + recess_r - probe_r, goose_reach, -goose_reach],
     }
     clampings = [
         {"name": "12 crossbar ends", "programs": ["fr-top-frame-12-crossbar-ends"],
-         # CB's middle midway between the front and middle T-slots.
-         "table_y0_mm": _r(TABLE_HALF_WIDTH_MM - T_SLOT_PITCH_MM / 2), "rear_mm": rear_of("fr-top-frame-12-crossbar-ends")},
+         # CB's middle over the middle T-slot, the clamps' studs in the
+         # front and rear T-slots beside its blocks.
+         "table_y0_mm": _r(TABLE_HALF_WIDTH_MM), "rear_mm": rear_of("fr-top-frame-12-crossbar-ends")},
         # The plate's foot centred on the middle T-slot, the upright centred
         # on the plate: Y0 (the upright's face toward you) 1/2 in in front.
         {"name": "15 side rail pin", "programs": [quartered], "reach": {"y": [touch]},

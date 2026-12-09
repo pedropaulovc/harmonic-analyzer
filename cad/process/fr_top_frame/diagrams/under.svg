@@ -70,12 +70,12 @@
   <text class="label" x="755.9" y="242.0">WEST</text>
   <text class="label" x="144.1" y="242.0" text-anchor="end">EAST</text>
   <text class="label" x="742.0" y="75.7">table's back edge<tspan x="742.0" y="90.7">(column behind)</tspan></text>
-  <circle class="clamp" cx="305.2" cy="232.0" r="10.6"/>
+  <circle class="hidden" cx="305.2" cy="232.0" r="6.8" fill="none"/>
   <circle class="hidden" cx="305.2" cy="111.3" r="6.8" fill="none"/>
-  <circle class="clamp" cx="594.8" cy="232.0" r="10.6"/>
+  <circle class="hidden" cx="594.8" cy="232.0" r="6.8" fill="none"/>
   <circle class="hidden" cx="594.8" cy="111.3" r="6.8" fill="none"/>
-  <line class="leader" x1="600.0" y1="470.0" x2="585.2" y2="232.0"/>
-  <text class="label" x="600.0" y="482.0">each bar: kit stud, T-nut and<tspan x="600.0" y="497.0">flange nut in the front T-slot</tspan></text>
+  <line class="leader" x1="600.0" y1="470.0" x2="588.0" y2="232.0"/>
+  <text class="label" x="600.0" y="482.0">each bar: a cap screw in its<tspan x="600.0" y="497.0">counterbore, front T-slot (dashed)</tspan></text>
   <line class="leader" x1="40.0" y1="195.0" x2="299.5" y2="111.3"/>
   <circle class="leader-dot" cx="299.5" cy="111.3" r="2.0"/>
   <text class="label" x="40.0" y="207.0">cap screws in their<tspan x="40.0" y="222.0">counterbores</tspan><tspan x="40.0" y="237.0">(dashed)</tspan></text>

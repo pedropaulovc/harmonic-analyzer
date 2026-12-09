@@ -58,9 +58,9 @@
   <text class="label" x="144.1" y="348.4" text-anchor="end">R1 FRONT</text>
   <text class="label" x="755.9" y="242.0">EAST</text>
   <text class="label" x="144.1" y="242.0" text-anchor="end">WEST</text>
-  <circle class="clamp" cx="305.2" cy="232.0" r="10.6"/>
+  <circle class="hidden" cx="305.2" cy="232.0" r="6.8" fill="none"/>
   <circle class="hidden" cx="305.2" cy="111.3" r="6.8" fill="none"/>
-  <circle class="clamp" cx="594.8" cy="232.0" r="10.6"/>
+  <circle class="hidden" cx="594.8" cy="232.0" r="6.8" fill="none"/>
   <circle class="hidden" cx="594.8" cy="111.3" r="6.8" fill="none"/>
   <text class="label" x="40.0" y="44.0">Outrigger bars, their blocks and screws, the jacks and the table as Setup 17.</text>
 </svg>
