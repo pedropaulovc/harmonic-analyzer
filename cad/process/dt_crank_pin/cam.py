@@ -269,6 +269,9 @@ def context(
     # on the axis).
     _agree(plan, "web_min_mm", features["features"][HOLE]["web_min"])
     _agree(plan, "web_max_mm", (dia - d45) / 2)
+    # The web's reading error: the height gauge's .001 resolution over two
+    # readings, halved, plus the pin gauge's under-.001 shake, halved.
+    _agree(plan, "web_read_error_mm", 0.001 * IN / 2 + 0.001 * IN / 2)
 
     # Setup 2's X0: the 3D probe's ball, its centre on the axis, touches the
     # crown's apex, so the touch-off is its effective radius plus the crown's

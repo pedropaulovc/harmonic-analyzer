@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, Op 140, looking along the pin from its big end, the pin and pin gauge D to scale at 400 px/in (the pin's Ø.216 at the hole, cad.ring_hole station; D about the hole's .084): the pin in a 90° V of one of the 1.5 x 2 in V-blocks (the block drawn only round its V, behind: the hole's station overhangs its end face), D through the hole level across the pin in front of the block, broken (its length is not on record); the height gauge's scriber on D's top just beside the pin; the surface plate under the block. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="20" y="22">Setup 3, Op 140: the web, read over pin gauge D in the hole, the pin in a V-block (pin and D to scale, 400 px/in)</text>
+  <rect class="fixture-table" x="40" y="290" width="680" height="30"/>
+  <text class="label" x="48" y="310">surface plate</text>
+  <path class="fixture-support" d="M200 290L200 150L300 150L380 230L460 150L560 150L560 290Z"/>
+  <text class="label-halo" x="208" y="278">V-block, behind (its end face)</text>
+  <circle class="part-kept" cx="380" cy="168.9" r="43.2"/>
+  <line class="centre-line" x1="320" y1="168.9" x2="440" y2="168.9"/>
+  <path class="part-rest" d="M230 152.3L560 152.3L557 160.6L560 168.9L557 177.2L560 185.5L230 185.5L233 177.2L230 168.9L233 160.6Z"/>
+  <text class="label" x="40" y="166">pin gauge D through</text>
+  <text class="label" x="40" y="182">the hole, level</text>
+  <rect class="cutter" x="480" y="142.3" width="110" height="10"/>
+  <rect class="cutter" x="580" y="40" width="16" height="250"/>
+  <line class="arrow" x1="500" y1="106" x2="500" y2="140"/>
+  <text class="label" x="612" y="60">height gauge,</text>
+  <text class="label" x="612" y="76">scriber lowered</text>
+  <text class="label" x="612" y="92">onto D's top</text>
+  <text class="label" x="40" y="60">read H1 on D's top beside the pin (D level:</text>
+  <text class="label" x="40" y="76">both sides agree); roll the pin a half turn,</text>
+  <text class="label" x="40" y="92">level D again, read H2</text>
+</svg>
