@@ -240,13 +240,24 @@ cite = ["Delegated ruling 2026-12-06 (Main), Q75 option (a), auto-selected after
 name = "3D touch probe, XUNKUANER WP-500, wired, normally open"
 kind = "touch_probe"
 status = "on_hand"
-source = "https://www.amazon.com/dp/B0FWX6XD7Y (listing; figures to measure, #4213)"
+source = "https://www.amazon.com/dp/B0FWX6XD7Y (listing); body, shank and reach from the vendor drawing in #4213; Z pre-travel to measure"
 approach = "±X, ±Y and +Z (stylus pushed up)"
+# The vendor's nominal dimensions (dimension drawing, owner-supplied in
+# #4213 2026-12-08): shank Ø8 x 25; body Ø42 x 51 from the shank's
+# shoulder to its bottom face; that face 36 above the ball's bottom, the
+# Ø3 ball's centre 34.5 below it. Z pre-travel is not given (#4213).
+shank_diameter_mm = 8.0
+shank_length_mm = 25.0
+body_diameter_mm = 42.0
+body_length_mm = 51.0
+body_face_to_ball_centre_mm = 34.5
+body_face_to_ball_bottom_mm = 36.0
 wiring = "jack P5, on the FluidNC probe pin (cnc.toml cnc.pm-30mv-controller probe_pin); a CR2032 battery"
 note = "Spindle off with the probe in the spindle; never start the spindle with it in. It sets X0, Y0 and Z0 by the standing page's touch, then the cncjs-probe widget's Setter reference with current tool measures it on the setter (fixtures.tool-setter-bobbercycle) as the new reference; Z zero + setter reference does both at once and asks for a stylus tap first. Do not leave the stylus deflected (the next probe move refuses to start, ALARM 4). Its effective tip (2.903 mm at F30 mm/min, cnc.touch-probe) and ball (.1184 mic'd) are measured; its body diameter and length, reach (stylus face to ball centre), Z pre-travel, shank and collet are not (#4213)."
 cite = [
   "Owner (Pedro) 2026-12-07, relayed by Main: the XUNKUANER WP-500 replaced the old probe; its radius, body and reach are unproven: to measure (#4213).",
   "Owner (Pedro) 2026-12-08, relayed by Main: the travelers adopt the WP-500 calibration at the widget's feed, 2.903 mm effective tip at F30 mm/min; body, reach and shank stay to measure (#4213; comment 7528271303: ball mic'd 0.1184 in, stock M4 x 30 stylus).",
+  "Vendor drawing, owner-supplied in #4213 2026-12-08 (https://github.com/user-attachments/assets/ba234be6-66e7-4931-a336-ffd3d4629943): shank 8 x 25, body 42 x 51, body face to ball bottom 36, ball 3 (mm, nominal).",
   "pedropaulovc/cncjs-whb04b6-el400-integration docs/probing/README.md (PR #40, merged 2026-12-08): sections 1-4 (cncjs-probe 0.2.0 Tool change and Zero tabs), Appendix B (calibration), Appendix C (macro fallback).",
   "pedropaulovc/cncjs-whb04b6-el400-integration PR #38 (docs/probing-manual, head 014da763): README (XUNKUANER WP-500 3D probe, Pn:P, normally open, jack P5, gpio.5:low:pu), section 1 (unplugged reads as not touched; tap gate), section 7 (CR2032), Appendix B (5 slow touches on stock spread 0.012 mm).",
   "WP-500 listings read 2026-12-07 (web search): XUNKUANER Amazon B0FWX6XD7Y (M4 thread, 3 mm ruby ball, normally open, 1 N); WP-500 manual at forum.linuxcnc.org (10 mm clamping diameter, 30 mm probe, 3 mm ball, 42 mm outer diameter); stepperdirect.com WP500 (10 mm shank, 3 mm ball, 30 mm stylus); mehanika.net.ua (8 mm shank).",

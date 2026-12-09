@@ -257,14 +257,15 @@ def _expected_rows() -> Iterator[tuple[str, str, list[str]]]:
     probe = inventory["cnc"]["touch-probe"]
     yield "Probe radius", "cnc.touch-probe", [probe_radius_in(), f"{probe['effective_tip_dia_mm']:g} mm"]
     body = inventory["gauges"]["touch-probe-3d"]
-    # The WP-500's body is not measured yet (#4213): the row says so until
-    # the record carries it.
-    measured = all(key in body for key in ("body_diameter_mm", "body_length_mm", "stylus_length_mm"))
+    # The WP-500's body: the vendor's nominal figures, printed to three places.
+    def nominal(mm: float) -> str:
+        return f"{mm / IN:.3f}".removeprefix("0")
+
     yield "Probe body", "gauges.touch-probe-3d", [
-        f"Ø{_in(body['body_diameter_mm'])}",
-        _in(body["body_length_mm"]),
-        _in(body["stylus_length_mm"]),
-    ] if measured else ["Not measured yet"]
+        f"Ø{nominal(body['body_diameter_mm'])}",
+        f"{nominal(body['body_length_mm'])} long",
+        f"{nominal(body['body_face_to_ball_centre_mm'])} above the ball's centre",
+    ]
     ball = shop["tools"]["touch-probe-3d"]["diameter_mm"]
     yield "Ball radius", "tools.touch-probe-3d", [_in(ball / 2), f"Ø{ball:g} mm"]
     finder = inventory["tools"]["edge-finder"]

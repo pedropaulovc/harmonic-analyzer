@@ -25,6 +25,7 @@ import _cam_programs
 import _gcode
 import _live_centre_tools as centre_tools
 import _process_plans
+from _test_probe_body import BODY_R_IN
 import cam_nc
 import dt_cone_tip_gear_spec as spec
 import dt_cone_tip_gear_tl_cutter_spec as kit
@@ -215,10 +216,10 @@ def test_x0_is_touched_on_the_leaves_edge() -> None:
     assert 0 < drop < probe
     assert P["x_probe_set_in"] == pytest.approx(math.sqrt(probe**2 - drop**2), abs=1e-4)
     assert P["x_probe_set_in"] == pytest.approx(probe - P["probe_edge_lead_in"], abs=1e-4)
-    # The probe's body (R .83, the WP-500's .80 reach) stays off the
+    # The probe's body (_test_probe_body) stays off the
     # 3-jaw's face (its body taken as flush with the jaw faces) at the touch.
     jaw_faces_x = P["z_north_in"] - P["head_out_in"]
-    assert P["x_probe_set_in"] - jaw_faces_x >= 0.83
+    assert P["x_probe_set_in"] - jaw_faces_x >= BODY_R_IN
 
 
 def test_the_index_is_the_heads() -> None:

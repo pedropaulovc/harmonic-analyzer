@@ -25,6 +25,7 @@ import _cam_programs
 import _gcode
 import _live_centre_tools as tools
 import _process_plans
+from _test_probe_body import BODY_R_IN
 import cam_nc
 import export_features
 import pd_transgear_feed_pinion_spec as spec
@@ -191,7 +192,7 @@ def test_the_probe_body_clears_the_chuck_the_tailstock_and_the_work() -> None:
     keeps the probe's axis more than R in X from the jaw faces; the 1-2-3
     block's top (3 in, under the axis's 3.94) is read with the axis more than
     R off the tips as well."""
-    body_r = 0.83
+    body_r = BODY_R_IN
     jaws = -P["stick_out_in"]
     first = -(P["step_z_in"] + 0.15)
     for x in (first, first - P["check_dx_in"]):

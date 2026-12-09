@@ -23,6 +23,7 @@ import pytest
 import _cam_programs
 import _gcode
 import _process_plans
+from _test_probe_body import BODY_R_IN
 import cam_nc
 import export_features
 
@@ -147,9 +148,9 @@ def test_the_probe_body_clears_the_clamps() -> None:
         (length - 0.5, -r),
     ]
     for x, y in touches:
-        assert off(x, y) > 0.83 + 0.5
+        assert off(x, y) > BODY_R_IN + 0.5
     # The Y0 touch on the back edge, anywhere along it.
-    assert min(off(x / 10, -r) for x in range(int(length * 10) + 1)) > 0.83 + 0.5
+    assert min(off(x / 10, -r) for x in range(int(length * 10) + 1)) > BODY_R_IN + 0.5
 
 
 def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -> None:

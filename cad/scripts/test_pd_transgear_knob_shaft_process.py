@@ -24,6 +24,7 @@ import _gcode
 import _live_centre_tools as tools
 import _process_plans
 import _shop_equipment
+from _test_probe_body import BODY_R_IN, REACH_IN
 import cam_nc
 import export_features
 import pd_transgear_knob_shaft_spec as spec
@@ -303,8 +304,8 @@ def test_the_probe_body_clears_the_chuck_and_the_centre() -> None:
     (taken as Ø5.0, rising 2.5 over the axis, its face flush with the jaw
     faces) must stand more than R from the probe's axis, and so must the
     tailstock centre's point (the front stub's end, f_z_in past F) unless
-    its 60° cone is still under .80 there."""
-    body_r, reach = 0.83, 0.80
+    its 60° cone is still under the reach there."""
+    body_r, reach = BODY_R_IN, REACH_IN
     tail = P["f_z_in"]
     assert reach / math.tan(math.radians(30)) > body_r  # the cone alone never reaches it
     for out in (P["s4_out_in"], P["s9_out_in"]):
