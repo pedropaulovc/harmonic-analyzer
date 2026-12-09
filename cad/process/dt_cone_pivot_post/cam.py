@@ -370,6 +370,8 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "north": north,
         "south": south,
         "pad_face": pad_face,
+        "pad_station": pad["station"],
+        "pad_length": pad["length"],
         "cross_bore": crank["cross_bore_dia"],
         "sleeve_r": crank["nominal_dia"] / 2,
         "sleeve_length": crank["sleeve_length"],
@@ -405,6 +407,21 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         _agree(plan, key, value)
     _agree(plan, "crank_bore_depth_in", g["north"] + g["south"])
     _agree(plan, "journal_bore_depth_in", 2 * g["pad_face"])
+    # The 1/2 end mill's printed stickout: the cross-bore's bottom below the
+    # head's crown, plus .25 for the collet nut.
+    if p["endmill_out_in"] * IN < g["head_r_max"] - p["cross_bore_bottom_in"] * IN + 0.25 * IN:
+        raise ValueError("process.endmill_out_in leaves the collet nut on the head's crown")
+    # Op 770 narrows pad 2's window by pad 1's reading R (Op 690) so the faces
+    # stay cone_boss_north_face's length apart: Z from length_min - R to
+    # length_max - R, inside the station band. Every R the station band
+    # accepts leaves pad 2 a window, and the aim lies in it when R is the aim.
+    (s_lo, s_hi), (l_lo, l_hi) = g["pad_station"], g["pad_length"]
+    for r in (s_lo, g["pad_face"], s_hi):
+        lo, hi = max(s_lo, l_lo - r), min(s_hi, l_hi - r)
+        if lo > hi:
+            raise ValueError(f"pad 1 at {r:.4f} mm leaves pad 2 no window")
+    if not max(s_lo, l_lo - g["pad_face"]) <= g["pad_face"] <= min(s_hi, l_hi - g["pad_face"]):
+        raise ValueError("process.pad_face_in is outside pad 2's window when pad 1 is at it")
     # Both holds drive the post by the BS-0's carrier on the foot spigot.
     if p["carrier_grip_min_in"] > p["spigot_dia_in"]:
         raise ValueError(f"the BS-0 carrier does not close on the Ø{p['spigot_dia_in']:g} in foot spigot")
