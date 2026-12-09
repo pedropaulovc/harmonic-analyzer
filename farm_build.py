@@ -651,11 +651,14 @@ def ci_prereq_targets(root: Path, common: Path, commit: str) -> list[str]:
         }
     )
     env.pop("GITHUB_STEP_SUMMARY", None)
-    added = subprocess.run(
-        [*git, "worktree", "add", "--quiet", "--detach", str(snapshot), commit],
-        check=False,
-    )
-    if added.returncode != 0:
+    try:
+        added = subprocess.run(
+            [*git, "worktree", "add", "--quiet", "--detach", str(snapshot), commit],
+            check=False,
+        ).returncode
+    except OSError as problem:
+        raise LaunchError(f"could not run git worktree add: {problem}") from None
+    if added != 0:
         raise LaunchError(f"could not check out {commit[:12]} at {snapshot}")
     try:
         code = subprocess.call(
@@ -677,12 +680,21 @@ def ci_prereq_targets(root: Path, common: Path, commit: str) -> list[str]:
         raise LaunchError(f"the CAM CI preflight did not run: {problem}") from None
     finally:
         if subprocess.call([*git, "worktree", "remove", "--force", str(snapshot)]):
-            print(f"farm-run: could not remove the probe snapshot {snapshot}", flush=True)
+            print(
+                f"farm-run: could not remove the probe snapshot {snapshot}",
+                file=sys.stderr,
+                flush=True,
+            )
         result_path.unlink(missing_ok=True)
+    rebuild = result.get("rebuild") if isinstance(result, dict) else None
     # The preflight exits 1 exactly when it found leaves to build.
-    if not isinstance(result, dict) or code != (1 if result.get("rebuild") else 0):
+    if (
+        not isinstance(rebuild, list)
+        or not all(isinstance(label, str) for label in rebuild)
+        or code != (1 if rebuild else 0)
+    ):
         raise LaunchError(f"the CAM CI preflight failed (exit {code}); see above")
-    return result["rebuild"]
+    return rebuild
 
 
 def launch(options: argparse.Namespace) -> Path | None:

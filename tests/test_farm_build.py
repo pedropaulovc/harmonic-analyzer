@@ -303,7 +303,8 @@ _PROBE_STUB = textwrap.dedent('''\
     if mode == "crash":
         sys.exit(2)
     rebuild = ["package:features:a"] if mode == "missing" else []
-    result = {"leaves": [], "missing": rebuild, "rebuild": rebuild}
+    # A result without the selection: exit 0 must not read as "nothing to build".
+    result = {} if mode == "shapeless" else {"leaves": [], "missing": rebuild, "rebuild": rebuild}
     Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps(result))
     sys.exit(1 if rebuild else 0)
 ''')
@@ -312,7 +313,7 @@ _PROBE_STUB = textwrap.dedent('''\
 @windows_only
 @pytest.mark.parametrize(
     ("mode", "expected"),
-    [("missing", ["package:features:a"]), ("warm", []), ("crash", None)],
+    [("missing", ["package:features:a"]), ("warm", []), ("crash", None), ("shapeless", None)],
 )
 def test_ci_prereqs_probe_runs_on_a_snapshot_it_removes(
     mode, expected, farm, tmp_path, monkeypatch
