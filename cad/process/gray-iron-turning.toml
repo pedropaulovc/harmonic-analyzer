@@ -1,0 +1,13 @@
+# Partial prechips turning config for the plans whose material is gray iron
+# (the materials cad/process/shop/fluids.toml's [cutting_fluids.cast_iron]
+# lists): prechips_traveler.py renders them with it as --turning-config;
+# every other plan keeps prechips' packaged limits.
+#
+# delegated ruling (Main) 2026-12-09, Q78: gray iron drill_pecking max_ld 12 (short, breaking chips; pecked ≤1×D with full retract and reduced feed); precedent owner ruling Q41 a (wood max_ld 12); #2144.
+# Gray iron's chip is short and breaks (graphite flakes), so a twist drill
+# clears it past 10 diameters when pecked at most one diameter with full
+# retract at the deep-hole speed and feed. MHA-DT-05's 2X Ø.295 holes are
+# drilled right through from the counterbore floors, 11.97 diameters. The
+# 12 D cap is authored, as the wood config's is.
+[pecking]
+max_ld = 12.0
