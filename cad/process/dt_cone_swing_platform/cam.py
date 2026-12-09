@@ -1244,6 +1244,12 @@ def context(
         ("holddown seat", "plate_drill_rpm", "drill_43_feed_per_min_mm"),
     ):
         op, cut = _op_with_cut(plan, name)
+        expected_setting = {
+            "em_quarter_rpm": QUARTER_SETTING,
+            "em_eighth_rpm": EIGHTH_SETTING,
+        }.get(rpm_key)
+        if expected_setting is not None and op.get("settings") != expected_setting:
+            raise ValueError(f"'{name}' operation settings is not {expected_setting!r}")
         rpm = _resolve(plan, cut.get("rpm", op.get("rpm", p[rpm_key])), f"'{name}' rpm")
         if not math.isclose(rpm, p[rpm_key]):
             raise ValueError(f"'{name}' rpm {rpm:g} is not process.{rpm_key}")
@@ -1251,6 +1257,8 @@ def context(
             feed = _cut(plan, name, "feed_mm_min")
             if not math.isclose(feed, p[feed_key], abs_tol=1e-6):
                 raise ValueError(f"'{name}' feed_mm_min is not process.{feed_key}")
+        elif expected_setting is None:
+            raise ValueError(f"'{name}' cut has no feed_mm_min")
         speeds[name] = (p[rpm_key], p[feed_key])
     # Holes at most 3 diameters deep go in one feed (prechips drill_pecking:
     # no peck without a reason there); the plate's #25 and #43 holes peck.

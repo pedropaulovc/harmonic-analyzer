@@ -616,10 +616,8 @@ sizing = "other"
 instruction = "Run dt-cone-swing-platform-01-holes (`M6 T1`, 1/4 in end mill; set 2800): face the marked end {{process.south_face_mm:in.3dot}} in and the pivot end to {{process.faced_length_mm:in.3f}} overall, the end mill's side square across the bar, {{process.end_levels:d}} levels of {{process.end_level_mm:in.3dot}} through, each plunged in air beside an edge. Why: Setup 4's outline takes only the last {{process.south_waste_mm:in.3dot}} and {{process.north_waste_mm:in.3dot}} off the faced ends in its one rough pass; a sawn end stands too far out (and out of square) for it."
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-1018-cf"
-rpm = 2800
-feed = "{{process.em_quarter_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "ends", kind = "side", phase = "rough", cutter_dia_mm = 6.35, flutes = 3, rpm = 2800, feed_mm_min = "{{process.em_quarter_feed_per_min_mm}}", axial_doc_mm = "{{process.end_level_mm}}", radial_woc_mm = "{{process.north_face_max_mm}}", stations_mm = [0, "{{process.blank_length_mm}}"] },
+  { name = "ends", kind = "side", phase = "rough", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.end_level_mm}}", radial_woc_mm = "{{process.north_face_max_mm}}", stations_mm = [0, "{{process.blank_length_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -659,10 +657,8 @@ sizing = "other"
 instruction = "Same file, `M6 T2` (1/8 in end mill, at least {{process.eighth_projection_min_mm:in.2f}} out of its collet; set 2800): counterbore the hold-down from the underside, a `G2` helix of {{process.cbore_path_radius_mm:in.4dot}} radius about its axis, {{process.cbore_helix_pitch_mm:in.3dot}} a turn to {{cad.holddown_cbore_depth_nominal_in:.3dot}} deep, one level turn there: Ø{{cad.holddown_cbore_dia_nominal_in:.3dot}}, its floor corner the end mill's own square corner (R{{cad.holddown_cbore_corner_r_max_in:.3dot}} max: the screw head seats there)."
 diagram = { file = "diagrams/holes-cbore.svg", alt = "As Op 110's picture: the 1/8 in end mill at the last turn of its G2 helix, the counterbore Ø{{cad.holddown_cbore_dia_nominal_in:.3dot}} and {{cad.holddown_cbore_depth_nominal_in:.3dot}} deep from the underside." }
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
-rpm = 2800
-feed = "{{process.em_eighth_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "holddown cbore", kind = "slot", phase = "finish", cutter_dia_mm = 3.175, flutes = 3, rpm = 2800, feed_mm_min = "{{process.em_eighth_feed_per_min_mm}}", axial_doc_mm = "{{process.cbore_helix_pitch_mm}}", radial_woc_mm = 3.175, stations_mm = "{{process.holddown_x2_mm}}" },
+  { name = "holddown cbore", kind = "slot", phase = "finish", cutter_dia_mm = 3.175, axial_doc_mm = "{{process.cbore_helix_pitch_mm}}", radial_woc_mm = 3.175, stations_mm = "{{process.holddown_x2_mm}}" },
 ]
 
 [[setups.operations]]
@@ -953,11 +949,9 @@ instruction = "Run dt-cone-swing-platform-08-outline (`M6 T1`, 1/4 in end mill, 
 fluid = "mill"
 diagram = { file = "diagrams/outline-mill.svg", alt = "Plan, 2.5 px/mm: the 1/4 in end mill on dt-cone-swing-platform-08-outline's first pass, along the chamfer at Z.2206, taking the blank's corner; then round the outline anticlockwise. Under the plate (dashed) the left blocks and the pivot block; the left step clamps on the plate; the post screws' ends in the post taps." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"
-rpm = 2800
-feed = "{{process.em_quarter_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "outline rough", kind = "slot", phase = "rough", cutter_dia_mm = 6.35, flutes = 3, rpm = 2800, feed_mm_min = "{{process.em_quarter_feed_per_min_mm}}", axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = 6.35, stations_mm = [-235.0, -112.0, 7.0] },
-  { name = "outline finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, rpm = 2800, feed_mm_min = "{{process.em_quarter_feed_per_min_mm}}", axial_doc_mm = "{{process.finish_level_mm}}", radial_woc_mm = "{{process.finish_stock_mm}}", stations_mm = [-235.0, -112.0, 7.0] },
+  { name = "outline rough", kind = "slot", phase = "rough", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = 6.35, stations_mm = [-235.0, -112.0, 7.0] },
+  { name = "outline finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.finish_level_mm}}", radial_woc_mm = "{{process.finish_stock_mm}}", stations_mm = [-235.0, -112.0, 7.0] },
 ]
 
 [[setups.operations]]
@@ -987,10 +981,8 @@ sizing = "other"
 instruction = "FIT branch only. Run dt-cone-swing-platform-09-relief (`M6 T1`; set 2800): one level at Z0 (L above the underside), in from beside the pivot-end edge along E's side, round the pivot (`G2`) and out along the far side: the relief {{cad.pivot_bore_top_relief_width_nominal_in:.2dot}} wide, R{{cad.pivot_bore_top_relief_end_radius_nominal_in:.2dot}} about the pivot, open to the pivot-end edge, its floor corners the end mill's own square corner (R{{cad.pivot_bore_top_relief_floor_corner_r_max_in:.3dot}} max: VN-52's head seats on the floor)."
 diagram = { file = "diagrams/outline-relief.svg", alt = "Plan of the pivot end, 8 px/mm: the 1/4 in end mill on the relief's floor, in from the pivot-end edge along E's side, round the pivot and out along the far side." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"
-rpm = 2800
-feed = "{{process.em_quarter_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "relief", kind = "slot", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, rpm = 2800, feed_mm_min = "{{process.em_quarter_feed_per_min_mm}}", axial_doc_mm = "{{process.relief_stock_top_mm}}", radial_woc_mm = 6.35, stations_mm = [0.0, 7.0] },
+  { name = "relief", kind = "slot", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.relief_stock_top_mm}}", radial_woc_mm = 6.35, stations_mm = [0.0, 7.0] },
 ]
 
 [[setups.operations]]
