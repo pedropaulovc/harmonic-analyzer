@@ -47,3 +47,62 @@ def test_the_selection_is_read_from_the_preflight_annotation():
 def test_an_annotation_without_a_selection_builds_nothing():
     notes = [{"title": watcher.PREFLIGHT_STEP, "message": "1 cache leaves missing: part:a"}]
     assert watcher.selection(notes) is None
+
+
+def test_an_empty_selection_builds_nothing():
+    notes = [{"title": watcher.PREFLIGHT_STEP, "message": "x; farm selection: "}]
+    assert watcher.selection(notes) is None
+
+
+class _Done:
+    def __init__(self, returncode=0, stdout="", stderr=""):
+        self.returncode, self.stdout, self.stderr, self.args = returncode, stdout, stderr, []
+
+
+def _watcher(monkeypatch, tmp_path, state):
+    monkeypatch.setattr(watcher.farm_build, "runs_root", lambda _: tmp_path)
+    options = watcher.argparse.Namespace(
+        repo="o/r", dry_run=False, max_leaves=16, max_active=2, leaf_timeout=90
+    )
+    watch = watcher.Watcher(options)
+    watch.state = state
+    return watch
+
+
+def test_a_focused_run_of_the_same_commit_is_not_adopted(monkeypatch):
+    rows = '{"run_id": "focused", "commit": "c1", "targets": ["drawing:a"]}\n'
+    rows += '{"run_id": "prereqs", "commit": "c1", "targets": ["package:features:a", "package:features:b"]}\n'
+    monkeypatch.setattr(watcher, "_farm", lambda *args, **kw: _Done(stdout=rows))
+    assert watcher.running_farm_run("c1", ["package:features:a"]) == "prereqs"
+    assert watcher.running_farm_run("c1", ["package:features:c"]) is None
+
+
+def test_a_failed_rerun_is_retried_next_poll(monkeypatch, tmp_path):
+    watch = _watcher(monkeypatch, tmp_path, {"7@c1": {"state": "built", "ci_run": 5}})
+    monkeypatch.setattr(watcher, "_gh", lambda *a: {"status": "completed", "conclusion": "failure"})
+    monkeypatch.setattr(watcher.subprocess, "run", lambda *a, **kw: _Done(1, stderr="HTTP 502"))
+    watch.advance()
+    assert watch.state["7@c1"]["state"] == "built"
+    monkeypatch.setattr(watcher.subprocess, "run", lambda *a, **kw: _Done(0))
+    watch.advance()
+    assert watch.state["7@c1"]["state"] == "rerun"
+
+
+def test_an_unsettled_cancel_stays_launched_and_counted(monkeypatch, tmp_path):
+    entry = {"state": "launched", "owner": watcher.TAG, "farm_run": "r1", "ci_run": 5}
+    watch = _watcher(monkeypatch, tmp_path, {"7@c1": dict(entry)})
+    monkeypatch.setattr(watcher, "_farm", lambda *a, **kw: _Done(1, stderr="leaves still running"))
+    watch.cancel_superseded({7: "c2"})
+    assert watch.state["7@c1"]["state"] == "launched"
+    assert watch.active() == 1
+    monkeypatch.setattr(watcher, "_farm", lambda *a, **kw: _Done(0))
+    watch.cancel_superseded({7: "c2"})
+    assert watch.state["7@c1"]["state"] == "superseded"
+
+
+def test_a_status_error_is_not_read_as_a_missing_run(monkeypatch):
+    monkeypatch.setattr(watcher, "_farm", lambda *a, **kw: _Done(1, stderr="sharing violation"))
+    with pytest.raises(watcher.subprocess.CalledProcessError):
+        watcher.farm_state("r1")
+    monkeypatch.setattr(watcher, "_farm", lambda *a, **kw: _Done(2))
+    assert watcher.farm_state("r1") == "missing"
