@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
   <!-- Hand picture: from above, to scale at 260 px/in: land 1 in the 3-jaw over a brass shim wrap (drawn 5 px thick; the shim is about .005), .15 of land 1 out, land 2 beyond. The chuck is schematic. The #53 drill (Ø.0595) from the tailstock drill chuck, its point at process.socket_drill_depth_in, drawn short to a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">Setup 4, Op 150: the #53 drill in the tip (to scale)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 170: the #53 drill in the tip (to scale)</text>
   <rect class="clamp" x="55" y="70.25" width="195" height="46"/>
   <rect class="clamp" x="55" y="223.75" width="195" height="46"/>
   <rect class="fixture-vise" x="29" y="50.25" width="26" height="239.5"/>

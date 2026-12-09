@@ -150,6 +150,17 @@ sfm = 800
 feed_mm_rev = 0.1016
 feed_unit = "in/rev"
 
+# AR turning on slender 1018 shafts between the chuck and a centre at the
+# lathe's finest longitudinal power feed (.0025 in/rev, feed column 1 knob C).
+# Moved from pd.toml: MHA-PD-23, MHA-PD-08, MHA-DT-01 and MHA-DT-04 turn with it.
+[settings.lathe-ar-light-1018]
+fluid = "turn"
+tool = "lathe-ar-tcmt-hfp"
+material = "lathe-1018-cold-finished"
+sfm = 800
+feed_mm_rev = 0.0635
+feed_unit = "in/rev"
+
 [settings.lathe-al-1018]
 fluid = "turn"
 tool = "lathe-al-tcmt-hfp"
