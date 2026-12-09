@@ -167,6 +167,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         # Hold B's rod sits toward the jaws (the space on tap 3's tooth's
         # left): 119.0 clears hold A but not hold B.
         ("measure_overhang_mm", 119.0, "the edge finder would reach the jaws"),
+        ("tap_inset_mm", 2.6, "tap_inset_mm"),
         ("y_touch_mm", 5.0, "y_touch_mm"),
         ("spot_dia_mm", 2.0, "spot"),
         ("peck_mm", 1.5, "peck_mm"),
