@@ -139,7 +139,7 @@
 #   The block only stands as a height under a feeler leaf; nothing is held
 #   on it. It stays where it stands (a clean rag over it, beyond the cutter's
 #   reach in X) until the saw's Z is set, and both tools find it by its
-#   machine position (CNCjs MPos, taken with the probe in Op 220), which no
+#   machine position (CNCjs MPos, taken with the probe in Op 230), which no
 #   G54 change moves. It is lifted away before the saw runs.
 # - The notch goes through the last space cut (any space serves: the notch is
 #   the gear's only clock, and the cam is turned to it).
@@ -305,7 +305,7 @@ cutter_rpm = 323
 cutter_feed_in_min = 3.23
 plunge_feed_in_min = 1.0
 cutter_dia_in = 1.75
-# The cutter's O.D. as read at Op 230: the record's 1-3/4 OD within .02, so
+# The cutter's O.D. as read at Op 240: the record's 1-3/4 OD within .02, so
 # its rim lands within .01 of where the console moves (the .21 approach off
 # the tips, the in-air entry, the teeth over the block) place it.
 cutter_dia_min_in = 1.73
@@ -821,7 +821,14 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Y0, with A1 and A10 agreed: blank 10's near side again, `G91 G38.2 Y.3000 F1.18`, `G90`, `G10 L20 P1 Y0`; over to its far side: `G91 G0 Y-.1000`, `G0 Z1.0000`, `G0 Y{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`; `G91 G38.2 Y-.8000 F1.18`, `G90`; `G10 L20 P1 Y<half the DRO Y>`: Y0 on the gang's axis, for the probe's moves. `G91 G0 Y.1000`, `G90`. Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); `G91 G38.2 Z-.4000 F1.18`, `G90`, `G10 L20 P1 Z<half blank 5's tips (card)>`: Z0 the axis. `G0 Z3.0000`."
+instruction = "Y0, with A1 and A10 agreed: blank 10's near side again, `G91 G38.2 Y.3000 F1.18`, `G90`, `G10 L20 P1 Y0`; over to its far side: `G91 G0 Y-.1000`, `G0 Z1.0000`, `G0 Y{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`; `G91 G38.2 Y-.8000 F1.18`, `G90`; `G10 L20 P1 Y<half the DRO Y>`: Y0 on the gang's axis, for the probe's moves. `G91 G0 Y.1000`, `G90`."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "probe"
+drilling = "none"
+sizing = "other"
+instruction = "Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); `G91 G38.2 Z-.4000 F1.18`, `G90`, `G10 L20 P1 Z<half blank 5's tips (card)>`: Z0 the axis. `G0 Z3.0000`."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1014,7 +1021,7 @@ diagram = { file = "diagrams/camfinish.svg", alt = "To scale, the operator's hal
 settings = "dt-lathe-sharp-nose-c360-slow"
 feed = "carriage handwheel along, cross-slide handwheel out of the corner, light"
 cut_diameter_mm = "{{cad.cam_dia_mm}}"
-inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps and skim. Under: scrap the gear; its replacement as in Op 370. Gears 0 and 10 (the first of each load): through Setup 8 now; the next gear only when they pass."
+inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps and skim. Under: scrap the gear; its replacement as in Op 380. Gears 0 and 10 (the first of each load): through Setup 8 now; the next gear only when they pass."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_dia_band_mm}}" }]
 
 [[setups]]
@@ -1034,7 +1041,7 @@ speed_kind = "other"
 tool = "dial"
 drilling = "none"
 sizing = "other"
-instruction = "Before the first gear: the mandrel's top {{process.mandrel_top_min_in:.2dot}} or over the plate on the height gauge, as in Op 380. Throw: gears 0 and 10 as Op 400 finishes each, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
+instruction = "Before the first gear: the mandrel's top {{process.mandrel_top_min_in:.2dot}} or over the plate on the height gauge, as in Op 390. Throw: gears 0 and 10 as Op 410 finishes each, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
 inspection = "Swing {{process.throw_swing_min_in:.4dot}}–{{process.throw_swing_max_in:.4dot}}: twice the throw's {{cad.cam_throw_min_in:.4dot}}–{{cad.cam_throw_max_in:.4dot}}. Out: the gear is scrap; set the fixture again by the sheet's steps 16–22 before the next."
 gauge_checks = "other"
 
@@ -1043,7 +1050,7 @@ speed_kind = "other"
 tool = "phase-pin"
 drilling = "none"
 sizing = "other"
-instruction = "Phase: gears 0 and 10 as Op 400 finishes each. Height gauge on the surface plate, the scriber from above: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top: the drop is `<mandrel top − {{process.axis_below_mandrel_in:.4dot}} − cam top + Dc/2>` (the axis less the cam's centre)."
+instruction = "Phase: gears 0 and 10 as Op 410 finishes each. Height gauge on the surface plate, the scriber from above: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top: the drop is `<mandrel top − {{process.axis_below_mandrel_in:.4dot}} − cam top + Dc/2>` (the axis less the cam's centre)."
 inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (the sheet's steps 9–12) before the next."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.phase_drop_min_mm}}", "{{process.phase_drop_max_mm}}"] }]
 
@@ -1063,7 +1070,7 @@ instruction = "Polish the cosmetic faces (the back face, the web face and the ca
 
 [[setups.operations]]
 instruction = "Final check, each gear: mike it over the cam (cam face to back face) and across the rim; write the final thickness on the tally card."
-inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}; rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}}. Out: scrap the gear; its replacement as in Op 370."
+inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}; rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}}. Out: scrap the gear; its replacement as in Op 380."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_face_thickness_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.web_face_width_band_mm}}" }]
 
 [[setups.operations]]
