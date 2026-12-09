@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 300 px/in, from the front (looking +Y, X right, Z up): the bar (Ø.625, cut short) and its face, the spigot, the leaves, the pivot and the Ø.110 tail stub; the probe's 1/8 ball on the bar's face with its centre .2625 over the axis, its bottom .20, above the spigot; X0 the leaves' tail-side face, 1.0534 toward the tail. -->
+  <!-- Hand picture, to scale at 300 px/in, from the front (looking +Y, X right, Z up): the bar (Ø.625, cut short) and its face, the spigot, the leaves, the pivot and the Ø.110 tail stub; the probe's ball (r .0592) on the bar's face with its centre .2592 over the axis, its bottom .20, above the spigot; X0 the leaves' tail-side face, 1.0534 toward the tail. -->
   <rect class="paper" x="0" y="0" width="760" height="350"/>
   <text class="title" x="20" y="22">Op 110: X0 from the bar's face (to scale, 300 px/in)</text>
   <rect class="part-kept" x="21.00" y="146.25" width="99.00" height="187.50"/>
@@ -8,11 +8,11 @@
   <rect class="part-kept" x="436.02" y="230.90" width="75.00" height="18.21"/>
   <rect class="part-kept" x="511.02" y="223.50" width="90.00" height="33.00"/>
   <line class="centre-line" x1="20.00" y1="240.00" x2="740.00" y2="240.00"/>
-  <rect class="cutter" x="132.75" y="53.25" width="12.00" height="108.00"/>
-  <circle class="cutter" cx="138.75" cy="161.25" r="18.75"/>
-  <line class="arrow" x1="178.75" y1="161.25" x2="163.75" y2="161.25"/>
+  <rect class="cutter" x="131.76" y="53.25" width="12.00" height="108.99"/>
+  <circle class="cutter" cx="137.76" cy="162.24" r="17.76"/>
+  <line class="arrow" x1="178.75" y1="162.24" x2="163.75" y2="162.24"/>
   <line class="dims" x1="168.75" y1="240.00" x2="168.75" y2="180.00"/>
-  <line class="dims" x1="138.75" y1="180.00" x2="174.75" y2="180.00"/>
+  <line class="dims" x1="137.76" y1="180.00" x2="174.75" y2="180.00"/>
   <text class="label" x="174.8" y="214.6">{{process.probe_over_axis_in:.2dot}}</text>
   <line class="datum" x1="436.02" y1="80.00" x2="436.02" y2="320.00"/>
   <text class="datum-label" x="440.0" y="92.0">X0</text>
@@ -20,8 +20,8 @@
   <line class="dims" x1="120.00" y1="330.00" x2="436.02" y2="330.00"/>
   <text class="label" x="278.0" y="324.0" text-anchor="middle">{{process.face_to_north_in:.4dot}}</text>
   <text class="label" x="260.0" y="70.0">3D probe, its ball on the bar's face</text>
-  <line class="leader" x1="262.00" y1="75.00" x2="144.75" y2="86.25"/>
-  <circle class="leader-dot" cx="144.75" cy="86.25" r="2.00"/>
+  <line class="leader" x1="262.00" y1="75.00" x2="143.76" y2="86.25"/>
+  <circle class="leader-dot" cx="143.76" cy="86.25" r="2.00"/>
   <text class="label" x="560.0" y="200.0">the leaves' tail-side face</text>
   <line class="leader" x1="562.00" y1="205.00" x2="433.02" y2="222.62"/>
   <circle class="leader-dot" cx="433.02" cy="222.62" r="2.00"/>

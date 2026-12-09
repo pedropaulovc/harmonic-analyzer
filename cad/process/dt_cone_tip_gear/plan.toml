@@ -107,7 +107,7 @@
 #   reaches X.21. The head's tailstock centre is past X.55. The probe
 #   (Op 110) leaves the crest by G0 Z.5000, .19 over the bar's Ø.625, before
 #   it is jogged along X; its touch on the bar's face is at Z.2000 (centre
-#   .2625 over the axis), over the spigot (.030) and under the bar's .3125.
+#   .2592 over the axis), over the spigot (.030) and under the bar's .3125.
 # - Tool length offsets: Op 110 loads the probe by console `M6 T99` and ends
 #   with console `G49`, so Op 130's hand Z0 is stored with no offset active;
 #   the file loads no tool. A Reset after a Feed Hold keeps G54 and clears
@@ -218,7 +218,7 @@ leaves_tir_mm = 0.0254
 # stem. X0 is set from the bar's face instead (the spigot's end, facing the
 # tail, a ring from the spigot's .030 to the bar's .3125), turned in the
 # same chucking as the tail-side face, 1.0534 from it. The ball's bottom .20
-# over the axis (touched off on the crest), its centre .2625: clear of the
+# over the axis (touched off on the crest), its centre .2592: clear of the
 # spigot, its equator on the ring.
 probe_radius_mm = 1.4515
 probe_over_axis_in = 0.2
