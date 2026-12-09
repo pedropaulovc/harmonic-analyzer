@@ -163,7 +163,7 @@ def run_freecad(recipe: Path, ctx: dict[str, Any], programs, staging: Path, free
         "ctx": ctx,
         "programs": [[name, list(keys)] for name, keys in programs],
         "out_dir": str(staging.resolve()),
-        "machine": str(_cam_programs.MACHINE_PATH.resolve()),
+        "machine": str(stage_machine(staging).resolve()),
         "result": str(result.resolve()),
     }), encoding="utf-8")
     completed = subprocess.run(
@@ -400,16 +400,33 @@ def printed_coordinate_findings(plan_path: Path, diagrams: list[Path], directory
     return list(findings.values())
 
 
+def stage_machine(directory: Path) -> Path:
+    """``pm-30mv.fcm`` written into ``directory`` with each axis's soft
+    limits from the shop's one travel record (``common.toml``
+    machines.pm-30mv travel_mm): every axis homes toward + to machine 0 and
+    travels to minus its travel. The tracked file carries no limits of its
+    own, so a new travel reading is a one-file change."""
+    machine = json.loads(_cam_programs.MACHINE_PATH.read_text(encoding="utf-8"))
+    travel = _process_plans.load_shop()["machines"]["pm-30mv"]["travel_mm"]
+    for name, axis in machine["machine"]["axes"].items():
+        axis["limits"] = {"min": -float(travel[name.lower()]), "max": 0.0}
+    path = directory / _cam_programs.MACHINE_PATH.name
+    path.write_text(json.dumps(machine, indent=2), encoding="utf-8")
+    return path
+
+
 def table_y_reach_mm() -> dict[str, float]:
-    """Where the PM-30MV's spindle reaches over its table (``cnc.toml``
-    cnc.pm-30mv, the owner's measurements): ``front`` and ``back``, the span
-    of the table it reaches in Y measured back from the table's front edge,
-    and the ``margin`` a placement keeps inside each end; ``column``, how far
-    behind the spindle the column's bellows bracket stands, and the
+    """Where the PM-30MV's spindle reaches over its table: ``front``, the
+    spindle's place at the Y front limit back from the table's front edge
+    (``cnc.toml`` cnc.pm-30mv table_y_front_mm), and ``back``, that plus the
+    Y travel (``common.toml`` machines.pm-30mv travel_mm, the one travel
+    record); the ``margin`` a placement keeps inside each end; ``column``,
+    how far behind the spindle the column's bellows bracket stands, and the
     ``floor`` anything on the table keeps short of it."""
     record = _shop_equipment.merge([_cam_programs.CNC_EQUIPMENT_PATH])["cnc"]["pm-30mv"]
-    front, back = record["table_y_reach_mm"]
-    return {"front": float(front), "back": float(back), "margin": float(record["table_y_reach_margin_mm"]),
+    front = float(record["table_y_front_mm"])
+    back = front + float(_process_plans.load_shop()["machines"]["pm-30mv"]["travel_mm"]["y"])
+    return {"front": front, "back": back, "margin": float(record["table_y_reach_margin_mm"]),
             "column": float(record["column_reach_mm"]), "floor": float(record["column_floor_mm"])}
 
 

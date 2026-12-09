@@ -39,8 +39,10 @@ rpm_ranges = [[100, 2800]]
 # what a program can reach, not the catalogue's 584.2/222.25/355.6. Y is
 # the owner measurement 2026-12-08: usable Y travel 180 mm, limit to limit
 # (where it sits over the table, and why it is short of the catalogue's:
-# cad/config/shop-equipment/cnc.toml cnc.pm-30mv; #4225). pm-30mv.fcm
-# repeats it as axis limits (test_pm30mv_machine.py).
+# cad/config/shop-equipment/cnc.toml cnc.pm-30mv; #4225). The shop's one
+# travel record: cam_nc writes pm-30mv.fcm's axis limits and the spindle's
+# reach over the table from it, so a new reading changes only this line
+# (#4238).
 travel_mm = { x = 531.0, y = 180.0, z = 356.0 }
 # HA: envelope spindle_to_table_min_in 2.46 (62.484 mm), max 17 in (431.8 mm).
 spindle_to_table_mm = [62.484, 431.8]

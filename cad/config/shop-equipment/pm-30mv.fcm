@@ -23,7 +23,7 @@
       "tcp_supported": false,
       "dwo_supported": false,
       "rotation_strategy": "none",
-      "notes": "3-axis. Every axis homes toward + to machine 0 and travels to minus its max_travel_mm."
+      "notes": "3-axis. Every axis homes toward + to machine 0 and travels to minus its travel (cam_nc.stage_machine writes the limits from common.toml machines.pm-30mv travel_mm)."
     },
     "axes": {
       "X": {
@@ -43,10 +43,6 @@
             0.0
           ]
         ],
-        "limits": {
-          "min": -531.0,
-          "max": 0.0
-        },
         "max_velocity": 3000.0
       },
       "Y": {
@@ -66,10 +62,6 @@
             0.0
           ]
         ],
-        "limits": {
-          "min": -180.0,
-          "max": 0.0
-        },
         "max_velocity": 3000.0
       },
       "Z": {
@@ -89,10 +81,6 @@
             1.0
           ]
         ],
-        "limits": {
-          "min": -356.0,
-          "max": 0.0
-        },
         "max_velocity": 2000.0
       }
     },
