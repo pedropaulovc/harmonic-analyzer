@@ -363,6 +363,7 @@ holding = "3-jaw on the slice's Ø{{process.bar_dia_in:.3dot}} outside, {{proces
 datum = "Z0 (carriage DRO): the hub's back face, faced in Op 30; each tool is touched on it. The cross-slide DRO reads diameter: set on a measured diameter."
 diagram = { file = "diagrams/lathe-back.svg", alt = "To scale, a section on the axis: the slice {{process.s2_out_mm:in.2dot}} out of the 3-jaw, the AR turning the rim Ø{{cad.rim_dia_in:.2dot}} from the faced back, Z0, to Z-{{process.s2_turn_in:.4dot}}; hatched, the face and the ring it takes off; dashed, the wheel inside the slice." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 101.6, stock_diameter_mm = 101.6, stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{cad.rim_dia_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -13.97 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -376,15 +377,19 @@ power_feed = "cross"
 cut_diameter_mm = 101.6
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the rim from Z0 back to Z-{{process.s2_turn_in:.4dot}} by the DRO, .05 or more short of the jaw fronts: a clean-up pass, measure, then finish to Ø{{cad.rim_dia_in:.2dot}}. Then face the rim's back face: from the rim in to Ø{{process.rim_skim_in_dia_in:.2dot}}, to Z-{{cad.rim_back_face_z_from_max_in:.4dot}}."
+instruction = "Turn the rim from Z0 back to Z-{{process.s2_turn_in:.4dot}} by the DRO, .05 or more short of the jaw fronts: a .020-a-side clean-up pass, measure, then finish to Ø{{cad.rim_dia_in:.2dot}}. Then face the rim's back face: from the rim in to Ø{{process.rim_skim_in_dia_in:.2dot}}, to Z-{{cad.rim_back_face_z_from_max_in:.4dot}}."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = 101.6
+turning_cuts = [
+  { name = "Rim rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -11.43, kept_start_z_mm = -0.09, kept_end_z_mm = -8.09, start_diameter_mm = 101.6, end_diameter_mm = 100.584, max_radial_doc_mm = 0.508, feed_mm_rev = 0.1016, minimum_diameter_mm = 100.584 },
+  { name = "Rim finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -11.43, kept_start_z_mm = -0.09, kept_end_z_mm = -8.09, start_diameter_mm = 100.584, end_diameter_mm = "{{cad.rim_dia_mm}}", max_radial_doc_mm = 0.381, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.rim_dia_least_mm}}" },
+]
 inspection = "Rim Ø{{cad.rim_dia_min_in:.2dot}}–{{cad.rim_dia_max_in:.2dot}}, calipers, at two places 90° apart."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rim_dia_band_mm}}" }]
 
@@ -436,7 +441,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -445,6 +450,10 @@ instruction = "Tool post back, the AR square to the axis; touch it on the hub's 
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.boss_dia_mm}}"
+turning_cuts = [
+  { name = "Back boss rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -2.09, kept_start_z_mm = 0.0, kept_end_z_mm = -2.09, start_diameter_mm = 33.02, end_diameter_mm = 30.48, max_radial_doc_mm = 1.27, feed_mm_rev = 0.1016, minimum_diameter_mm = 30.48 },
+  { name = "Back boss finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -2.09, kept_start_z_mm = 0.0, kept_end_z_mm = -2.09, start_diameter_mm = 30.48, end_diameter_mm = "{{cad.boss_dia_mm}}", max_radial_doc_mm = 0.381, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.boss_dia_least_mm}}" },
+]
 inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}}, calipers."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.boss_dia_band_mm}}" }]
 
@@ -497,7 +506,8 @@ machine_ref = "pm-1127vf-lb"
 holding = "6 in 4-jaw, each jaw on the rim's O.D. over a soft strip (This job: Soft strips), the back toward the chuck, the rim's front face {{process.rim_proud_in:.2dot}} proud of the jaw fronts, nothing behind the wheel. Jaws snug, indicated (Op 140), then tightened in turn."
 datum = "Z0 (carriage DRO): the spigot's face, {{cad.rim_front_face_z_from_min_in:.4dot}} in front of the rim's front face (Op 160). Op 150 runs to a provisional Z0 in the blade's gap before it."
 diagram = { file = "diagrams/lathe-front.svg", alt = "To scale, a section on the axis: the wheel in the 4-jaw on its rim over the soft strips, the rim's front face proud of the jaws; the lever indicator's point in the gap on the rim's front face; the raw front, the waste ring still on it, toward the tailstock." }
-lathe_hold = "other"
+lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{cad.rim_dia_mm}}", stock_diameter_mm = 101.6, stickout_mm = "{{process.s3_out_mm}}", minimum_diameter_mm = "{{cad.spigot_dia_least_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -14.05 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -507,7 +517,7 @@ inspection = "Rim's front face and rim O.D. each within {{process.indicate_tir_i
 gauge_checks = "other"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -517,13 +527,17 @@ diagram = { file = "diagrams/lathe-front-waste.svg", alt = "To scale, a section 
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = 101.6
+turning_support = { kind = "chuck_only", chuck_z_mm = -3.97 }
+turning_cuts = [
+  { name = "Waste ring rough", phase = "rough", start_z_mm = 14.43, end_z_mm = 0.0, kept_start_z_mm = 14.43, kept_end_z_mm = 0.0, start_diameter_mm = 101.6, end_diameter_mm = 87.376, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 87.376 },
+]
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: the calipers' depth rod from the faced front down to the rim's front face at four places 90° apart; write the mean as D. Spindle running, touch the AR on the faced front and set DRO Z to D − {{cad.rim_front_face_z_from_min_in:.4dot}}. Z0 is then the spigot's face."
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -533,6 +547,10 @@ diagram = { file = "diagrams/lathe-front-rough.svg", alt = "To scale, a section 
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = 87.376
+turning_cuts = [
+  { name = "Front boss rough", phase = "rough", start_z_mm = 0.254, end_z_mm = -11.2522, kept_start_z_mm = 0.0, kept_end_z_mm = -11.2522, start_diameter_mm = 87.376, end_diameter_mm = 30.48, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 30.48 },
+  { name = "Spigot rough", phase = "rough", start_z_mm = 0.254, end_z_mm = -8.7376, kept_start_z_mm = 0.0, kept_end_z_mm = -8.7376, start_diameter_mm = 30.48, end_diameter_mm = 13.208, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 13.208 },
+]
 inspection = "Boss face {{cad.boss_face_station_min_in:.3dot}}–{{cad.boss_face_station_max_in:.3dot}} from the spigot's face, calipers' depth rod, two places."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.boss_face_station_band_mm}}" }]
 
@@ -551,7 +569,7 @@ inspection = "Rim bore Ø{{cad.rim_bore_dia_min_in:.2dot}}–{{cad.rim_bore_dia_
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rim_bore_dia_band_mm}}" }]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
 speed_kind = "spindle"
 tool = "ar"
 uses = ["telescoping"]
@@ -562,6 +580,10 @@ diagram = { file = "diagrams/lathe-front-spigot.svg", alt = "To scale, a section
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.boss_dia_mm}}"
+turning_cuts = [
+  { name = "Front boss finish", phase = "finish", start_z_mm = -9.0, end_z_mm = -13.51026, kept_start_z_mm = -9.0, kept_end_z_mm = -13.51026, start_diameter_mm = 30.48, end_diameter_mm = "{{cad.boss_dia_mm}}", max_radial_doc_mm = 0.381, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.boss_dia_least_mm}}" },
+  { name = "Spigot finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -9.0, kept_start_z_mm = 0.0, kept_end_z_mm = -9.0, start_diameter_mm = 13.208, end_diameter_mm = "{{cad.spigot_dia_ref_mm}}", max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.spigot_dia_least_mm}}" },
+]
 inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}}, calipers. Spigot B − {{cad.spigot_diametral_clearance_max_in:.4dot}} to B − {{cad.spigot_diametral_clearance_min_in:.4dot}}, micrometer, two places 90° apart: the drawing's clearance in the drum's bore. Over: another light pass, mike again. Under: the wheel is scrap (This job: Stock)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.boss_dia_band_mm}}" },

@@ -560,19 +560,25 @@ holding = "Turned round: 3-jaw on 1.00 in of the blank's other end, F {{process.
 datum = "Z0 (carriage DRO) the faced end F, set by each tool on F before it cuts a station (this setup's first op for the AR tool); every station is −Z from F. Cross-slide DRO in inch diameter mode."
 diagram = { file = "diagrams/turn.svg", alt = "Plan from above, 4 px/mm: the blank in the 3-jaw and on the dead centre in F, the finished shaft drawn inside the stock; the AR tool on its first {{process.rough_doc_in:.3dot}} roughing pass, from F toward the chuck; the part-off line past the stub's end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.turn_stickout_mm}}", minimum_diameter_mm = "{{cad.pinion_seat_dia_least_mm}}", support = "tailstock" }
+turning_support = { kind = "tailstock", chuck_z_mm = -139.192, centre_z_mm = 0.0 }
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Before the centre goes in, spindle stopped: with a .002 feeler leaf between the AR tool's left edge and F, set DRO Z to +.002, then take the leaf out. Then bring the dead centre into F and lock the quill."
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Blank rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -135.89, kept_start_z_mm = 0.0, kept_end_z_mm = -132.08, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 18.288, max_radial_doc_mm = 1.016, feed_mm_rev = 0.0635, minimum_diameter_mm = 18.288 },
+  { name = "Journals run rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -92.659, kept_start_z_mm = 0.0, kept_end_z_mm = -92.659, start_diameter_mm = 18.288, end_diameter_mm = 12.192, max_radial_doc_mm = 1.016, feed_mm_rev = 0.0635, minimum_diameter_mm = 12.192 },
+  { name = "Stub rough", phase = "rough", start_z_mm = -104.47, end_z_mm = -135.89, kept_start_z_mm = -104.47, kept_end_z_mm = -132.08, start_diameter_mm = 18.288, end_diameter_mm = 10.16, max_radial_doc_mm = 1.016, feed_mm_rev = 0.0635, minimum_diameter_mm = 10.16 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Rough from F to Z-{{process.stub_end_z_in:.2f}} in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.rough_dia_in:.3dot}}; then F to Z-{{cad.collar_rear_station_in:.3dot}} to Ø{{process.journal_rough_in:.3dot}}, stopped .010 short of the shoulder; then the stub to Ø{{process.stub_rough_in:.3dot}} to Z-{{process.stub_end_z_in:.2f}}, each pass started .30 past the spigot's stub-side face Z-{{cad.collar_seat_station_in:.3dot}}: the insert's trailing edge then clears that face."
-settings = "lathe-ar-1018"
+settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
@@ -604,35 +610,50 @@ cut_kind = "other"
 instruction = "If MHA-DT-05's two bores are more than .0013 apart: one journal diameter cannot fit both; the post goes back to its own traveler. Meanwhile run Ops 100 and 120 (the spigot, the stub, the pinion seat) and leave the shaft in the chuck on the dead centre; when the post returns, read its bores again (Ops 70–80), run Op 110 and go on at Op 130."
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Spigot semi-finish", phase = "rough", start_z_mm = -92.917, end_z_mm = -96.854, kept_start_z_mm = -92.917, kept_end_z_mm = -96.854, start_diameter_mm = 18.288, end_diameter_mm = 17.6022, max_radial_doc_mm = 0.381, feed_mm_rev = 0.0635, minimum_diameter_mm = 10.16 },
+  { name = "Spigot finish", phase = "finish", start_z_mm = -92.917, end_z_mm = -96.854, kept_start_z_mm = -92.917, kept_end_z_mm = -96.854, start_diameter_mm = 17.6022, end_diameter_mm = "{{cad.spigot_dia_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.0635, minimum_diameter_mm = 10.16 },
+  { name = "Stub semi-finish", phase = "rough", start_z_mm = -104.47, end_z_mm = -135.89, kept_start_z_mm = -104.47, kept_end_z_mm = -128.524, start_diameter_mm = 10.16, end_diameter_mm = 9.5758, max_radial_doc_mm = 0.254, feed_mm_rev = 0.0635, minimum_diameter_mm = 9.5758 },
+  { name = "Stub finish", phase = "finish", start_z_mm = -104.47, end_z_mm = -135.89, kept_start_z_mm = -104.47, kept_end_z_mm = -128.524, start_diameter_mm = 9.5758, end_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish the spigot from Z-{{cad.collar_rear_station_in:.3dot}} to Z-{{cad.collar_seat_station_in:.3dot}} to Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}}, aiming {{cad.spigot_dia_in:.3dot}}; then the stub from .30 past Z-{{cad.collar_seat_station_in:.3dot}} to Z-{{process.stub_end_z_in:.2f}} to B31 less {{cad.hub_shaft_diametral_clearance_min_in:.4dot}}–{{cad.hub_shaft_diametral_clearance_max_in:.4dot}}, aiming B31 less {{cad.hub_shaft_diametral_clearance_in:.4dot}} (drawing: Ø{{cad.hub_shaft_dia_ref_in:.4dot}} REF, note 3), miking between the last light passes."
-settings = "lathe-ar-1018"
+instruction = "Spigot (Z-{{cad.collar_rear_station_in:.3dot}} to Z-{{cad.collar_seat_station_in:.3dot}}): step to Ø.693 (.015 a side), then finish in .002-a-side max passes to Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}} (aim {{cad.spigot_dia_in:.3dot}}). Stub (.30 past Z-{{cad.collar_seat_station_in:.3dot}} to Z-{{process.stub_end_z_in:.2f}}): step to B31 + .002 (.010 a side), then .002-a-side max passes, miking between, to B31 less {{cad.hub_shaft_diametral_clearance_min_in:.4dot}}–{{cad.hub_shaft_diametral_clearance_max_in:.4dot}} (aim B31 less {{cad.hub_shaft_diametral_clearance_in:.4dot}}, Ø{{cad.hub_shaft_dia_ref_in:.4dot}} REF, note 3)."
+settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.spigot_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Journals semi-finish", phase = "rough", start_z_mm = 0.0, end_z_mm = -91.44, kept_start_z_mm = 0.0, kept_end_z_mm = -91.44, start_diameter_mm = 12.192, end_diameter_mm = 11.1633, max_radial_doc_mm = 0.254, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}" },
+  { name = "Journals finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -91.44, kept_start_z_mm = 0.0, kept_end_z_mm = -91.44, start_diameter_mm = 11.1633, end_diameter_mm = 11.05408, max_radial_doc_mm = 0.0254, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}" },
+  { name = "Relief", phase = "rough", start_z_mm = -42.418, end_z_mm = -78.867, kept_start_z_mm = -42.418, kept_end_z_mm = -78.867, start_diameter_mm = "{{cad.outboard_journal_dia_ref}}", end_diameter_mm = "{{cad.relief_dia_mm}}", max_radial_doc_mm = 0.254, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish F to Z-{{cad.outboard_journal_end_station_in:.2dot}} in one pass to between B05L less {{cad.outboard_journal_diametral_clearance_max_in:.4dot}} and B05 less {{cad.outboard_journal_diametral_clearance_min_in:.4dot}}, aiming halfway between the two (drawing: 2X Ø.4375 REF, note 3, in both bores), miking between the last light passes: both journals, smooth to the nail (Ra 63). Then the relief to Ø{{cad.relief_dia_min_in:.3dot}}–{{cad.relief_dia_max_in:.3dot}}, aiming {{process.relief_aim_in:.3dot}}, in .010 cuts per side, each started .05 past Z-{{cad.inboard_journal_end_station_in:.2dot}} (clear of that end) and stopped .005 short of Z-{{cad.outboard_journal_station_in:.2dot}}."
-settings = "lathe-ar-1018"
+instruction = "Journals (F to Z-{{cad.outboard_journal_end_station_in:.2dot}}): step in .010-a-side cuts to .002 over aim, then .001-a-side max finish passes, miking between, to B05L less {{cad.outboard_journal_diametral_clearance_max_in:.4dot}} to B05 less {{cad.outboard_journal_diametral_clearance_min_in:.4dot}}, aiming midway (2X Ø.4375 REF, note 3, Ra 63). Relief to Ø{{cad.relief_dia_min_in:.3dot}}–{{cad.relief_dia_max_in:.3dot}} (aim {{process.relief_aim_in:.3dot}}) in .010 cuts per side, .05 past Z-{{cad.inboard_journal_end_station_in:.2dot}} to .005 short of Z-{{cad.outboard_journal_station_in:.2dot}}."
+settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outboard_journal_dia_ref}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Pinion seat rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -22.479, kept_start_z_mm = 0.0, kept_end_z_mm = -22.479, start_diameter_mm = "{{cad.outboard_journal_dia_ref}}", end_diameter_mm = 8.0391, max_radial_doc_mm = 0.254, feed_mm_rev = 0.0635, minimum_diameter_mm = 8.0391 },
+  { name = "Pinion seat finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -22.479, kept_start_z_mm = 0.0, kept_end_z_mm = -22.479, start_diameter_mm = 8.0391, end_diameter_mm = "{{cad.pinion_seat_dia_least_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{cad.pinion_seat_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The pinion seat from F to Z-{{cad.seat_step_station_in:.2dot}} in .010 cuts per side to B10 less {{cad.pinion_seat_diametral_clearance_min_in:.4dot}}–{{cad.pinion_seat_diametral_clearance_max_in:.4dot}}, aiming B10 less {{cad.pinion_seat_diametral_clearance_in:.4dot}} (drawing: Ø{{cad.pinion_seat_dia_ref_in:.4dot}} REF, note 3), miking between the last light passes; stop .005 short of the step."
-settings = "lathe-ar-1018"
+instruction = "The pinion seat from F to Z-{{cad.seat_step_station_in:.2dot}}: rough in .010 cuts per side to .004 over aim, then .002-a-side max finish passes, miking between, to B10 less {{cad.pinion_seat_diametral_clearance_min_in:.4dot}}–{{cad.pinion_seat_diametral_clearance_max_in:.4dot}}, aiming B10 less {{cad.pinion_seat_diametral_clearance_in:.4dot}} (drawing: Ø{{cad.pinion_seat_dia_ref_in:.4dot}} REF, note 3); stop .005 short of the step."
+settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.pinion_seat_dia_ref_mm}}"
 
@@ -686,7 +707,11 @@ feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
 fluid = "form"
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Relief step rough", phase = "rough", start_z_mm = -42.418, end_z_mm = -41.148, kept_start_z_mm = -42.418, kept_end_z_mm = -41.148, start_diameter_mm = "{{cad.outboard_journal_dia_ref}}", end_diameter_mm = 10.4648, max_radial_doc_mm = 0.254, feed_mm_rev = 0.0254, minimum_diameter_mm = "{{cad.pinion_seat_dia_least_mm}}" },
+  { name = "Stub step rough", phase = "rough", start_z_mm = -104.47, end_z_mm = -96.854, kept_start_z_mm = -104.47, kept_end_z_mm = -96.854, start_diameter_mm = "{{cad.spigot_dia_mm}}", end_diameter_mm = 9.5758, max_radial_doc_mm = 0.254, feed_mm_rev = 0.0254, minimum_diameter_mm = "{{cad.pinion_seat_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
@@ -697,12 +722,16 @@ feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
 fluid = "form"
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Relief step finish", phase = "finish", start_z_mm = -42.418, end_z_mm = -41.148, kept_start_z_mm = -42.418, kept_end_z_mm = -41.148, start_diameter_mm = 10.4648, end_diameter_mm = "{{cad.relief_dia_least_mm}}", max_radial_doc_mm = 0.0254, feed_mm_rev = 0.0254, minimum_diameter_mm = "{{cad.pinion_seat_dia_least_mm}}" },
+  { name = "Stub step finish", phase = "finish", start_z_mm = -104.47, end_z_mm = -96.854, kept_start_z_mm = -104.47, kept_end_z_mm = -96.854, start_diameter_mm = 9.5758, end_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}", max_radial_doc_mm = 0.0254, feed_mm_rev = 0.0254, minimum_diameter_mm = "{{cad.pinion_seat_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "The last passes on those steps to the finished sizes: spindle stopped, the nose touched on the miked stub (then on the miked relief) and the cross-slide DRO set to that diameter; each step's last pass at that reading, so it meets the AR-turned diameter."
+instruction = "The last passes on those steps to the finished sizes: spindle stopped, the nose touched on the miked stub (then on the miked relief) and the cross-slide DRO set to that diameter; each step's last pass (.001 a side max) at that reading, so it meets the AR-turned diameter."
 rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
@@ -867,6 +896,7 @@ holding = "3-jaw on the 4.00 slug blank, {{process.slug_stickout_mm:in.2f}} in o
 datum = "Z0 (carriage DRO) the slug's faced end, set by each tool on it; stations −Z."
 diagram = { file = "diagrams/slug.svg", alt = "Plan from above, 4 px/mm: the {{process.slug_blank_in:.2f}} in slug blank in the 3-jaw, {{process.slug_stickout_mm:in.2f}} in out; the AR tool facing its end square, feeding in toward the centre." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.slug_stickout_mm}}", minimum_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}", support = "tailstock" }
+turning_support = { kind = "tailstock", chuck_z_mm = -73.66, centre_z_mm = 0.0 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -891,24 +921,37 @@ settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Slug blank rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -69.85, kept_start_z_mm = 0.0, kept_end_z_mm = -66.5988, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 18.288, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 18.288 },
+  { name = "Slug journal rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -40.64, kept_start_z_mm = 0.0, kept_end_z_mm = -40.64, start_diameter_mm = 18.288, end_diameter_mm = 11.3, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 11.3 },
+  { name = "Slug journal finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -40.64, kept_start_z_mm = 0.0, kept_end_z_mm = -40.64, start_diameter_mm = 11.3, end_diameter_mm = 11.05408, max_radial_doc_mm = 0.0508, feed_mm_rev = 0.1016, minimum_diameter_mm = 11.05408 },
+  { name = "Slug spigot semi-finish", phase = "rough", start_z_mm = -40.64, end_z_mm = -44.577, kept_start_z_mm = -40.64, kept_end_z_mm = -44.577, start_diameter_mm = 18.288, end_diameter_mm = 17.6022, max_radial_doc_mm = 0.3556, feed_mm_rev = 0.1016, minimum_diameter_mm = 11.05408 },
+  { name = "Slug spigot finish", phase = "finish", start_z_mm = -40.64, end_z_mm = -44.577, kept_start_z_mm = -40.64, kept_end_z_mm = -44.577, start_diameter_mm = 17.6022, end_diameter_mm = "{{cad.spigot_dia_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.1016, minimum_diameter_mm = 11.05408 },
+  { name = "Slug stub rough", phase = "rough", start_z_mm = -52.705, end_z_mm = -69.85, kept_start_z_mm = -52.705, kept_end_z_mm = -66.5988, start_diameter_mm = 18.288, end_diameter_mm = 9.9, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 9.9 },
+  { name = "Slug stub finish", phase = "finish", start_z_mm = -52.705, end_z_mm = -69.85, kept_start_z_mm = -52.705, kept_end_z_mm = -66.5988, start_diameter_mm = 9.9, end_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough to Ø{{process.rough_dia_in:.3dot}} from Z0 to Z-{{process.slug_stub_end_z_in:.2f}}. Finish the journal Z0 to Z-{{process.slug_rear_z_in:.3dot}} to the shaft's smaller journal (the journal with the smallest of its Op 220 readings), aiming .0002 under it, miking between the last light passes; the spigot to Z-{{process.slug_seat_z_in:.3dot}} to Ø{{cad.spigot_dia_in:.3dot}}; the stub to the shaft's stub reading on to Z-{{process.slug_stub_end_z_in:.2f}}, each pass started .32 past Z-{{process.slug_seat_z_in:.3dot}}, clear of the spigot face."
+instruction = "Rough in .040-a-side cuts to Ø{{process.rough_dia_in:.3dot}} from Z0 to Z-{{process.slug_stub_end_z_in:.2f}}, then rough and finish (.002 a side max on the last passes, miking between) the journal Z0 to Z-{{process.slug_rear_z_in:.3dot}} to the shaft's smaller journal (aim .0002 under), the spigot to Z-{{process.slug_seat_z_in:.3dot}} to Ø{{cad.spigot_dia_in:.3dot}}, and the stub to the shaft's stub reading on to Z-{{process.slug_stub_end_z_in:.2f}} (.32 past Z-{{process.slug_seat_z_in:.3dot}})."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
 fluid = "form"
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Slug stub step rough", phase = "rough", start_z_mm = -52.705, end_z_mm = -44.577, kept_start_z_mm = -52.705, kept_end_z_mm = -44.577, start_diameter_mm = "{{cad.spigot_dia_mm}}", end_diameter_mm = 9.6266, max_radial_doc_mm = 0.254, feed_mm_rev = 0.0254, minimum_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}" },
+  { name = "Slug stub step finish", phase = "finish", start_z_mm = -52.705, end_z_mm = -44.577, kept_start_z_mm = -52.705, kept_end_z_mm = -44.577, start_diameter_mm = 9.6266, end_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.0254, minimum_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: swap the dead centre for the MT3 live centre, snug and locked. Sharp-nose tool: touch its left side on the faced end's rim, DRO Z0; read its tip's width with the calipers; mike the stub, touch the nose on it and set the cross-slide DRO to that diameter. Turn off the .32 step beside the spigot face, .010 per side per pass, fed toward it and stopped at −({{process.slug_seat_z_in:.3dot}} + the tip's width); the last pass at the stub's reading."
+instruction = "Spindle stopped: swap to the MT3 live centre, snug and locked. Sharp-nose tool: touch its left side on the faced end's rim, DRO Z0; read tip width with calipers; mike the stub, touch the nose on it and set cross-slide DRO to it. Turn the .32 step beside the spigot face in .010-a-side passes to −({{process.slug_seat_z_in:.3dot}} + tip width), finishing .002 a side max at the stub's reading."
 diagram = { file = "diagrams/slug-sharp.svg", alt = "As Setup 5's picture, the journal, the Ø{{cad.spigot_dia_in:.3dot}} spigot and the stub turned, the live centre in: the sharp-nose tool on the stub, fed toward the spigot face." }
 rpm = 400
 feed = "carriage and cross-slide handwheels, light"
