@@ -116,7 +116,7 @@ from pd_transgear_arm_geometry import (
     PLATE_TAP_STATIONS,
     PLATE_TAP_ENTRY_BREAK_MAX_MM,
     PLATE_TAP_EXIT_BREAK_MAX_MM,
-    SPOT_FACE_CORNER_R_MAX,
+    SPOT_FACE_CORNER_CHAMFER_MAX,
     SPOT_FACE_DEPTH,
     SPOT_FACE_DIA,
     SPOT_FACE_FLOOR_FROM_FRONT,
@@ -127,8 +127,8 @@ from pd_transgear_arm_geometry import (
 from pd_transgear_arm_spec import (
     BASIC_REDUCER_DIMENSIONS,
     COUNTERBORE_PREFIX,
+    CORNER_CHAMFER_SUFFIX,
     GEOMETRIC_CONTROLS,
-    MAX_SUFFIX,
     MIN_SUFFIX,
     PART_DATUMS,
     DRAWING_DIMENSIONS,
@@ -191,13 +191,11 @@ def _csk_volume(csk: float, r: float) -> float:
     return math.pi * csk**2 * (r + csk / 3.0)
 
 
-def _floor_corner_volume(radius: float, wall_r: float) -> float:
-    """Metal a floor corner arc of ``radius`` leaves inside a pocket wall at
-    ``wall_r``: the (1 - pi/4) r^2 spandrel, revolved at its centroid, which
-    stands r (10 - 3 pi) / (3 (4 - pi)) in from the wall
-    (build_pd_transgear_knob_cup)."""
-    centroid_in = radius * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi))
-    return (1.0 - math.pi / 4.0) * radius**2 * 2.0 * math.pi * (wall_r - centroid_in)
+def _floor_corner_chamfer_volume(leg: float, wall_r: float) -> float:
+    """Metal a 45-degree floor corner chamfer of ``leg`` leaves inside a
+    pocket wall at ``wall_r``: the leg^2 / 2 triangle, revolved at its
+    centroid, leg / 3 in from the wall."""
+    return math.pi * leg**2 * (wall_r - leg / 3.0)
 
 
 V_ARM = _outline_area() * THICKNESS
@@ -209,8 +207,8 @@ V_PLATE_EDGE_BREAKS = len(PLATE_TAP_STATIONS) * (
     _csk_volume(PLATE_TAP_ENTRY_BREAK_MAX_MM, _R_PLATE)
     + _csk_volume(PLATE_TAP_EXIT_BREAK_MAX_MM, _R_PLATE)
 )
-V_SPOT = math.pi * (_R_SPOT**2 - _R_BORE**2) * SPOT_FACE_DEPTH - _floor_corner_volume(
-    SPOT_FACE_CORNER_R_MAX, _R_SPOT
+V_SPOT = math.pi * (_R_SPOT**2 - _R_BORE**2) * SPOT_FACE_DEPTH - _floor_corner_chamfer_volume(
+    SPOT_FACE_CORNER_CHAMFER_MAX, _R_SPOT
 )
 V_PIN = math.pi * _R_PIN**2 * PIN_HOLE_DEPTH
 V_PIN_POINT = math.pi * _R_PIN**2 * PIN_HOLE_POINT_LENGTH / 3.0
@@ -404,7 +402,7 @@ def build(adapter: Any) -> dict[str, str]:
         ("PinMouthChamfer", PIN_MOUTH_CHAMFER),
         ("SpotFaceDia", SPOT_FACE_DIA),
         ("SpotFaceFloor", SPOT_FACE_FLOOR_FROM_FRONT),
-        ("SpotCornerR", SPOT_FACE_CORNER_R_MAX),
+        ("SpotCornerChamfer", SPOT_FACE_CORNER_CHAMFER_MAX),
         ("PinStation", PIN_STATION),
         ("PlateTapStation1", PLATE_TAP_STATIONS[0]),
         ("PlateTapStation2", PLATE_TAP_STATIONS[1]),
@@ -733,9 +731,10 @@ def build(adapter: Any) -> dict[str, str]:
 
     # --- Rear spot face: revolved in the centreline section so its floor is
     # dimensioned from the FRONT face (the pivot end play, contract §13).
-    # Top-plane sketch v is model -Z.  The floor's corner is a tangent arc
-    # at its largest acceptable radius, R.020 MAX (the spring's rim seats
-    # on the floor; build_pd_transgear_knob_cup's floor corners).
+    # Top-plane sketch v is model -Z.  The floor's corner is a 45-degree
+    # chamfer at its largest acceptable leg, .020 X 45° MAX (owner ruling
+    # 2026-12-09, #4073: the Haas 03-0060's corner chamfer makes it; the
+    # spring's rim seats on the floor clear of it).
     spot = SketchDims()
     check("create_sketch spot face", adapter.create_sketch("Top"))
     set_sketch_direct_db(adapter, True)
@@ -744,21 +743,12 @@ def build(adapter: Any) -> dict[str, str]:
         adapter.add_centerline(0.0, 0.0, 0.0, -SPOT_FACE_FLOOR_FROM_FRONT),
     )
     top = -(THICKNESS + SPOT_FACE_OVERRUN)
-    rc = SPOT_FACE_CORNER_R_MAX
-    floor_end = (_R_SPOT - rc, -SPOT_FACE_FLOOR_FROM_FRONT)
-    wall_start = (_R_SPOT, -SPOT_FACE_FLOOR_FROM_FRONT - rc)
-    (spot_floor,) = add_line_chain(
-        adapter, [(0.0, -SPOT_FACE_FLOOR_FROM_FRONT), floor_end], close=False
-    )
-    # add_arc is CCW: wall (0 deg) -> floor (90 deg) is the quarter arc.
-    spot_corner = check(
-        "spot face floor corner",
-        adapter.add_arc(_R_SPOT - rc, wall_start[1], *wall_start, *floor_end),
-    )
-    spot_wall, spot_top, spot_axis_side = add_line_chain(
+    leg = SPOT_FACE_CORNER_CHAMFER_MAX
+    floor_end = (_R_SPOT - leg, -SPOT_FACE_FLOOR_FROM_FRONT)
+    wall_start = (_R_SPOT, -SPOT_FACE_FLOOR_FROM_FRONT - leg)
+    spot_floor, spot_corner, spot_wall, spot_top, spot_axis_side = add_line_chain(
         adapter,
-        [wall_start, (_R_SPOT, top), (0.0, top), (0.0, -SPOT_FACE_FLOOR_FROM_FRONT)],
-        close=False,
+        [(0.0, -SPOT_FACE_FLOOR_FROM_FRONT), floor_end, wall_start, (_R_SPOT, top), (0.0, top)],
     )
     set_sketch_direct_db(adapter, False)
     for line, relation in (
@@ -770,14 +760,6 @@ def build(adapter: Any) -> dict[str, str]:
         check(
             f"spot face profile {relation} {line}",
             adapter.add_sketch_constraint(line, None, relation),
-        )
-    for first, second, label in (
-        (spot_floor, spot_corner, "floor"),
-        (spot_corner, spot_wall, "wall"),
-    ):
-        check(
-            f"spot face corner tangent to the {label}",
-            adapter.add_sketch_constraint(first, second, "tangent"),
         )
     check(
         "spot face axis vertical",
@@ -799,11 +781,18 @@ def build(adapter: Any) -> dict[str, str]:
         "spot-face floor from the front face",
     )
     spot.record("FloorDepth", '"SpotFaceFloor"')
-    check(
-        "spot face floor corner radius",
-        adapter.add_sketch_dimension(spot_corner, None, "radial", rc),
+    # The printed leg, across the floor (section A-A shows it on the cut);
+    # the equal leg up the wall holds the 45 degrees.
+    dimension_between(
+        adapter, f"{spot_corner}.start", f"{spot_corner}.end", "horizontal_distance",
+        leg, "spot face floor corner leg on the floor",
     )
-    spot.record("SpotCornerR", '"SpotCornerR"')
+    spot.record("SpotCornerChamfer", '"SpotCornerChamfer"')
+    dimension_between(
+        adapter, f"{spot_corner}.start", f"{spot_corner}.end", "vertical_distance",
+        leg, "spot face floor corner leg up the wall",
+    )
+    spot.record("SpotCornerChamferDepth", '"SpotCornerChamfer"')
     # The profile's height past the floor only has to clear the rear face;
     # it is not printed.
     check(
@@ -812,7 +801,7 @@ def build(adapter: Any) -> dict[str, str]:
             spot_wall,
             None,
             "linear",
-            THICKNESS + SPOT_FACE_OVERRUN - SPOT_FACE_FLOOR_FROM_FRONT - rc,
+            THICKNESS + SPOT_FACE_OVERRUN - SPOT_FACE_FLOOR_FROM_FRONT - leg,
         ),
     )
     spot.record("SpotFaceHeight")
@@ -1140,10 +1129,10 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, "SpotFaceProfile", "FloorDepth", SPOT_FACE_FLOOR_TOLERANCE,
         display_unit=UNIT,
     )
-    # The floor corner's one limit: the model value with a " MAX" suffix.
+    # The floor corner's one limit: the model leg with a " X 45° MAX" suffix.
     _author_dimension_text(
-        adapter, "SpotFaceProfile", "SpotCornerR", lane=2, text=MAX_SUFFIX,
-        limit=SPOT_FACE_CORNER_R_MAX,
+        adapter, "SpotFaceProfile", "SpotCornerChamfer", lane=2,
+        text=CORNER_CHAMFER_SUFFIX, limit=SPOT_FACE_CORNER_CHAMFER_MAX,
     )
     # The locating reams and the latch-pin ream print their set reamer's
     # size and no band (fit audit 2026-11-23): each is accepted with its

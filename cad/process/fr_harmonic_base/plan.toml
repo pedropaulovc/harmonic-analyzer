@@ -53,8 +53,8 @@
 #    reach; nothing may stand behind the work: the column's bellows
 #    bracket, owner 2026-12-08); each band file stops once for its clamps
 #    to move from the front T-slot onto the span it has cut (no fixture:
-#    owner question timed out 2026-12-08; default applied; owner may
-#    reverse; no precedent; #2144).
+#    owner ruling (Pedro) 2026-12-09, confirming the two-span hold with a
+#    stop, no fixture; #2144).
 # 6. Unclamp; rest overnight at room temperature (Q54).
 # 7. Finish: the top (file 09 in two clampings turned end for end: the
 #    deck, the lands, the flange top, the pad, flange and deck outlines,
@@ -72,8 +72,8 @@
 #    frame's ends, feet out along X, the uprights bolted through their
 #    drilled legs (the column's bracket, owner 2026-12-08: no plate or
 #    clamp behind the uprights; the webbed ends rule out the frame on the
-#    feet; owner question timed out 2026-12-08; default applied; owner may
-#    reverse; no precedent; #2144). Each upright, a cantilever the
+#    feet; owner ruling (Pedro) 2026-12-09, confirming the angle plates
+#    beside the frame's ends, feet out along X; #2144). Each upright, a cantilever the
 #    full 10.1 in from the table to its C-clamp (E 29e6 psi): the push
 #    toward or off the uprights (Y) bends it about its strong axis (2 in
 #    deep, I .667 in^4), about 57,000 lb/in, .0004 in at 20 lbf; a push
@@ -137,8 +137,8 @@
 # 5386 has no slots); fixtures.upright-1x2 and fixtures.angle-plate-4. The
 # uprights' two 3/8-16 holes go through a 2 in face (the 1 in thickness),
 # so each stands on edge against its plate's leg beside the frame's end
-# (owner question timed out 2026-12-08; default applied; owner may
-# reverse; no precedent; #2144).
+# (owner ruling (Pedro) 2026-12-09, confirming Setup 14's angle plates
+# beside the frame's ends, feet out along X; #2144).
 #
 # NC (cam:fr_harmonic_base, cad/process/fr_harmonic_base/cam.py): files 01
 # to 19. Program names, the [parameters] and the milling_cuts names are a
@@ -693,9 +693,9 @@ drill_21_start_feed_mm = 22.352
 # upright's inner side (8.06) and the land's end (8.75). The table is
 # table_x_mm long (PM-30MV, 33 x 8-1/4 in: Precision Matthews manual,
 # manualslib 2014569, read 2026-12-08); the frame centred on it, the
-# plates and clamps reach 15.31 of its 16.50 each side. Owner question
-# timed out 2026-12-08; default applied; owner may reverse; no
-# precedent; #2144.
+# plates and clamps reach 15.31 of its 16.50 each side. Owner ruling
+# (Pedro) 2026-12-09, confirming Setup 14's angle plates beside the
+# frame's ends, feet out along X; #2144.
 cross_plate_gap_mm = 1.5875
 cross_strap_out_mm = 57.15
 cross_clamp_arm_mm = 25.4

@@ -513,11 +513,9 @@ sizing = "other"
 instruction = "Run pd-transgear-arm-plate-01-holes (`M6 T1`, 3/8 in end mill; set 2800): face the rear face in two levels, the second at {{process.thickness_target_mm:in.4dot}} above face A, passes along X no wider than {{process.face_stepover_mm:in.3dot}}, each entered in air past the blank's end. One face only: any bow it leaves is checked and straightened once the plate is free (Setup 3)."
 fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-1018-cf"
-rpm = 2800
-feed = "{{process.em_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "face rough", kind = "end", phase = "rough", cutter_dia_mm = 9.525, flutes = 3, rpm = 2800, feed_mm_min = "{{process.em_feed_per_min_mm}}", axial_doc_mm = 0.66, radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [-48.514, 14.986] },
-  { name = "face finish", kind = "end", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, rpm = 2800, feed_mm_min = "{{process.em_feed_per_min_mm}}", axial_doc_mm = 0.6862, radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [-48.514, 14.986] },
+  { name = "face rough", kind = "end", phase = "rough", cutter_dia_mm = 9.525, axial_doc_mm = 0.66, radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [-48.514, 14.986] },
+  { name = "face finish", kind = "end", phase = "finish", cutter_dia_mm = 9.525, axial_doc_mm = 0.6862, radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [-48.514, 14.986] },
 ]
 
 [[setups.operations]]
@@ -613,10 +611,8 @@ instruction = "Run pd-transgear-arm-plate-03-outline (`M6 T1`, 3/8 in end mill; 
 fluid = "mill"
 diagram = { file = "diagrams/bond-corners.svg", alt = "To scale, from above: the drilled, reamed and countersunk blank on the taped spoil block; the 3/8 in end mill on the half circle about K round the R end, the corners it clears hatched." }
 settings = "endmill-carbide-3fl-3-8-1018-cf"
-rpm = 2800
-feed = "{{process.em_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "corner clear", kind = "slot", phase = "rough", cutter_dia_mm = 9.525, flutes = 3, rpm = 2800, feed_mm_min = "{{process.em_feed_per_min_mm}}", axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = 9.525, stations_mm = 0 },
+  { name = "corner clear", kind = "slot", phase = "rough", cutter_dia_mm = 9.525, axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = 9.525, stations_mm = 0 },
 ]
 
 [[setups.operations]]
@@ -627,10 +623,8 @@ sizing = "other"
 instruction = "Same file, no stop: the end round and the tapers, then the top edge, with the cutter's side, the plate on its left (conventional), the same levels, through both tapes and the glue into the spoil block. Each pass enters and leaves in air past a side edge; the side edges are not touched."
 diagram = { file = "diagrams/bond-outline.svg", alt = "To scale, from above: the blank, its R end's corners cleared; the 3/8 in end mill's side on the end round, the plate on its left; hatched, what the end round, the tapers and the top edge take off outside the plate's outline." }
 settings = "endmill-carbide-3fl-3-8-1018-cf"
-rpm = 2800
-feed = "{{process.em_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "outline", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, rpm = 2800, feed_mm_min = "{{process.em_feed_per_min_mm}}", axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = 9.525, traverse_mm = [-42.4464, 12.446] },
+  { name = "outline", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = 9.525, traverse_mm = [-42.4464, 12.446] },
 ]
 
 [[setups]]

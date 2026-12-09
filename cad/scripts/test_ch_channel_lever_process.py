@@ -321,8 +321,8 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         # A face row skipped: a strip of B left standing.
         (
             "face_b",
-            lambda line: line.startswith("G1 Y-82.410"),
-            lambda line: "G1 Y-76.030 F{feed}",
+            lambda line: line.startswith("G1 Y-83.647"),
+            lambda line: "G1 Y-77.662 F{feed}",
             "face",
         ),
         # The D drill stopped short of the plate.

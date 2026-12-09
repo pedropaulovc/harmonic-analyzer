@@ -435,7 +435,7 @@ def test_the_plate_is_faced_on_the_1_1_2_pair_above_the_jaws() -> None:
     ops = [op["instruction"] for op in PLAN["setups"][1]["operations"]]
     width_op = ops[ops.index(facing) - 1]
     assert "the plate's width" in width_op and "parallels" not in width_op
-    assert "set 2650 and start the spindle" in facing
+    assert "set 2800 and start the spindle" in facing
     assert "stop the spindle" in facing and "the 1-1/2 in pair out" in facing
     jaw = SHOP["workholding"]["vise-pm-6"]["jaw_height_mm"]
     assert jaw - p["facing_riser_height_mm"] >= SHOP["limits"]["vise_grip_min_mm"]

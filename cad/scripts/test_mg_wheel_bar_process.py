@@ -135,7 +135,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("pickup_reach_min_mm", 70.0, "pickup_reach_min_mm"),
         ("z_touch_right_x_mm", 150.0, "z_touch_right_x_mm"),
         ("parallel_thickness_mm", 8.0, "reaches the parallels"),
-        ("half_mill_projection_mm", 12.0, "collet would reach"),
+        ("half_mill_projection_mm", 12.0, "holder would reach"),
         ("tap_stack_max_mm", 280.0, "tap_stack_max_mm"),
         ("tap_wrench_reach_max_mm", 200.0, "tap_wrench_reach_max_mm"),
     ],

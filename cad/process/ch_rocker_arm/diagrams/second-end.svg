@@ -7,7 +7,7 @@
        first pass, Y +5.080 (face_pass_y_mm), Z 2.286, fed -X from X +14.000
        to -14.000; drawn at X 0, over the hub. Its square end drawn as the
        near half of the end face, 12 % deep; drawn short to a break line,
-       1.12 in out of the collet (half_mill_projection_mm 28.45; the collet
+       1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder
        is not drawn). The 3D probe that trams the strap is not drawn (a
        touch-off tool); the F drill and the #47 have their own pictures. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
@@ -49,7 +49,7 @@
   <!-- The 1/2 in end mill on ch-rocker-arm-02-second-end-holes's first pass, at the end's height. -->
   <path class="cutter" d="M430 300L430 236L425.83 239L421.67 236L417.5 239L413.33 236L409.17 239L405 236L400.83 239L396.67 236L392.5 239L388.33 236L384.17 239L380 236L375.83 239L371.67 236L367.5 239L363.33 236L359.17 239L355 236L350.83 239L346.67 236L342.5 239L338.33 236L334.17 239L330 236L330 300A50 12 0 0 0 430 300Z"/>
   <text class="label" x="440" y="256">1/2 in end mill, to scale, {{process.half_mill_projection_mm:in.2f}} out</text>
-  <text class="label" x="440" y="272">of the collet (drawn short), on the Y +{{process.face_pass_y_mm:in.3dot}} pass</text>
+  <text class="label" x="440" y="272">of the Weldon holder (drawn short), on the Y +{{process.face_pass_y_mm:in.3dot}} pass</text>
   <line class="arrow" x1="324" y1="296" x2="296" y2="296"/>
   <line class="dims" x1="455" y1="312" x2="455" y2="330"/>
   <line class="leader" x1="420" y1="312" x2="470" y2="312"/>

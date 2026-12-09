@@ -302,9 +302,11 @@ def socket_note(tags: list[str]) -> str:
 # them: A drills the seats in front of the middle (C1, C3, C5, with R1/R2), B
 # finishes the rear face their Y LOC runs from and re-picks A through R1/R2.
 # Probed and turned, those three Y LOC stack to 0.156-0.178 mm worst case,
-# past the .XXX row's ±.005. Delegated ruling, option (c) (owner question
-# timed out 2026-12-08; default applied; owner may reverse; no precedent;
-# #2144): their mates take the .XX row's ±.01 -- MHA-FR-05's Ø.313
+# past the .XXX row's ±.005. Owner ruling (Pedro) 2026-12-09, confirming
+# delegated ruling option (c) (#4225, #2144): "C1, C3 and C5 hold ±.01 in Y
+# from the rear face; the second clamping's pick-up can't hold tighter, and
+# the lock stud and hold-downs still clear." Their mates take the .XX row's
+# ±.01 -- MHA-FR-05's Ø.313
 # drills still float its 1/4-20 hold-downs .011 past C3/C5's bands, and
 # MHA-DT-20's .31 notch keeps the lock stud .001 off its walls at the plate's
 # nominal pose (.006 at ±.005); test_fr_harmonic_base_drawing books both at

@@ -96,6 +96,7 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         "drill-37": 3,
         "drill-7": 4,
         "tap-guide": 5,
+        "em-half-long": 6,
     }
     assert RECIPE.LOAD_FIRST_TOOL == tuple(name for name, _ops in RECIPE.PROGRAMS)
     # The mounting holes from the seat at their stations from F (X0), on
@@ -158,11 +159,11 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("neck_overhang_mm", 6.0, "neck_overhang_mm"),
         ("nose_jaw_side_mm", 85.0, "nose_jaw_side_mm"),
         ("mount_y_mm", 5.75, "mount_y_mm"),
-        # A short stick-out: the collet would reach the foot at the last level.
-        ("neck_mill_projection_min_mm", 40.0, "collet reaches the foot"),
-        ("neck_mill_projection_min_mm", 52.0, "less than 1 in"),
-        # The 1/2 in end mill set too short: its collet reaches mg-magnifying-bracket-03-notch's part.
-        ("half_mill_projection_mm", 10.0, "mg-magnifying-bracket-03-notch: the end mill's collet"),
+        # A short stick-out: the holder would reach the foot at the last level.
+        ("neck_mill_projection_mm", 40.0, "holder reaches the foot"),
+        ("neck_mill_projection_mm", 80.0, "less than 1 in"),
+        # The 1/2 in end mill set too short: its holder reaches mg-magnifying-bracket-03-notch's part.
+        ("half_mill_projection_mm", 10.0, "mg-magnifying-bracket-03-notch: the end mill's holder"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:

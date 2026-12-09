@@ -13,18 +13,17 @@
   <circle class="part-rest" cx="197.25" cy="243.75" r="6.25"/>
   <rect class="part-kept" x="203.5" y="212.5" width="84" height="37.5"/>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 50 px),
-       half_mill_projection_mm 28.45 (112 px) out of the collet, in front of
+       drawn 28.45 mm (112 px) of the half_mill_projection_mm 36.32 it stands out of the Weldon holder, in front of
        the bar's right end on its last side pass (its side on the length),
        mid-way across the bar (Y -10.668), its tip end_past_mm .020 under F,
        passing +Y (toward the fixed jaw). Square end drawn as the near half
-       of the end face, 12 % deep. The collet is not drawn (its size is not
-       on record). -->
+       of the end face, 12 % deep. The holder is not drawn. -->
   <path class="cutter" d="M270.5 246.0L270.5 140.0L220.5 140.0L220.5 246.0A25.0 6.0 0 0 0 270.5 246.0Z"/>
   <line class="arrow" x1="228" y1="125" x2="264" y2="125"/>
   <text class="label" x="272" y="129">+Y, conventional</text>
   <line class="leader" x1="235" y1="160" x2="140" y2="96"/>
   <text class="label" x="20" y="74">1/2 in end mill's side on the right end,</text>
-  <text class="label" x="20" y="90">{{process.half_mill_projection_mm:in.2f}} out of the collet, the full depth at once</text>
+  <text class="label" x="20" y="90">{{process.half_mill_projection_mm:in.2f}} out of the Weldon holder, the full depth at once</text>
   <line class="datum" x1="80" y1="250" x2="125" y2="250"/>
   <text class="datum-label" x="30" y="246">Z0 (F)</text>
   <line class="datum" x1="287.5" y1="190" x2="287.5" y2="216"/>

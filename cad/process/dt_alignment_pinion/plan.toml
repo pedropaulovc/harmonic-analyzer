@@ -410,9 +410,13 @@ holding = "3-jaw on the far end's stub, {{process.grip_in:.2dot}} in the jaws, e
 datum = "Z0 (carriage DRO) end A's rim: touched with the AR tool beside the dead centre (Op 30, and again in Op 60), and with the blade's chuck-side face in Op 50."
 diagram = { file = "diagrams/rough.svg", alt = "To scale, from above: the piece between the 3-jaw on its stub and the dead centre in end A; the AR tool at end A's rim, fed toward the chuck, roughing the drum to Ø.702 over 6.08." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.neck_dia_mm}}", support = "tailstock" }
+turning_support = { kind = "tailstock", chuck_z_mm = -183.642, centre_z_mm = 0.0 }
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Drum rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -154.432, kept_start_z_mm = 0.0, kept_end_z_mm = -153.924, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 17.8308, max_radial_doc_mm = 0.6096, feed_mm_rev = 0.1016, minimum_diameter_mm = 17.8308 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -423,7 +427,11 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Neck rough", phase = "rough", start_z_mm = -158.75, end_z_mm = -181.864, kept_start_z_mm = -158.75, kept_end_z_mm = -181.864, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 14.986, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 14.986 },
+  { name = "Neck finish", phase = "finish", start_z_mm = -158.75, end_z_mm = -181.864, kept_start_z_mm = -158.75, kept_end_z_mm = -181.864, start_diameter_mm = 14.986, end_diameter_mm = 14.478, max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = 14.478 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -448,12 +456,16 @@ settings = "lathe-part-c360"
 cut_diameter_mm = 17.8308
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Drum semi-finish", phase = "rough", start_z_mm = 0.0, end_z_mm = -154.432, kept_start_z_mm = 0.0, kept_end_z_mm = -153.924, start_diameter_mm = 17.8308, end_diameter_mm = 17.6276, max_radial_doc_mm = 0.1016, feed_mm_rev = 0.1016, minimum_diameter_mm = 14.478 },
+  { name = "Drum finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -154.432, kept_start_z_mm = 0.0, kept_end_z_mm = -153.924, start_diameter_mm = 17.6276, end_diameter_mm = 17.526, max_radial_doc_mm = 0.0381, feed_mm_rev = 0.1016, minimum_diameter_mm = 14.478 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: the AR tool's left side on end A's rim again, DRO Z0 (Op 50 set it for the blade). Finish the drum, Z0 to Z-{{process.drum_to_z_in:.2dot}}: skim .25 in at end A .002 over Ø{{process.od_aim_in:.3dot}}, mike it, set the cross slide in by half the difference, and take the pass. Spindle stopped: mike it by end A, at the middle and by the chuck-side end; write the mean as D (Setup 3 reads it)."
+instruction = "Spindle stopped: the AR tool's left side on end A's rim again, DRO Z0 (Op 50 set it for the blade). Finish the drum, Z0 to Z-{{process.drum_to_z_in:.2dot}}: take one pass .002 over Ø{{process.od_aim_in:.3dot}} (.004 a side), mike it, set in half the difference (.0015 a side max), and take the finish pass. Spindle stopped: mike it by end A, at the middle and by the chuck-side end; write the mean as D (Setup 3 reads it)."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"

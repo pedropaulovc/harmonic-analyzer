@@ -613,11 +613,13 @@ def context(
     em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
     r = em / 2
     _agree(plan, "face_cutter_dia_mm", em)
-    # Face B runs on its own (measured) setting; the two pockets share one.
+    # Face B and the two pockets run on one cutter; the pockets share one
+    # setting. The tool table prints the flutes of face B's setting.
     face_rpm, face_feed = _setting(plan, shop, "face b")
     em_rpm, em_feed = _setting(plan, shop, "pocket b")
     if _setting(plan, shop, "pocket a") != (em_rpm, em_feed):
         raise ValueError("'pocket a' runs at another setting than 'pocket b'")
+    em_flutes = shop["settings"][_op_with_cut(plan, "face b")[0]["settings"]]["flutes"]
     woc = _cut(plan, "face b", "radial_woc_mm")
     if r - g["bar_half"] < 1.0 or r < g["tip_r"] + 1.0:
         raise ValueError(
@@ -991,7 +993,7 @@ def context(
             "b",
             stock_b,
             face,
-            3,
+            em_flutes,
         ),
         job(
             "pocket_b",
@@ -1005,7 +1007,7 @@ def context(
             "b",
             stock,
             pocket(levels_b),
-            3,
+            em_flutes,
         ),
         job(
             "rings_b",
@@ -1147,7 +1149,7 @@ def context(
             "a",
             stock,
             pocket(levels_a),
-            3,
+            em_flutes,
         ),
         job(
             "rings_a",

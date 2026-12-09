@@ -378,12 +378,13 @@ def test_keeper_relief_is_a_chord_step_that_leaves_the_cap_recess_its_wall() -> 
     assert 0.85 * prism < part._keeper_relief_removal() < prism
     # Each foot's outboard end rests on the relief's floor, inside the
     # barrel's footprint, so the floor is the faced top and the step's
-    # root is held under the foot tip's stand-off at the printed limits (the
-    # title block's R.040 would not be: codjiflo, PR #2599).
+    # root's chamfer (owner ruling 2026-12-09, #4073: .020 X 45° MAX, the
+    # Haas 03-0060's own corner) reaches under no foot tip at the printed
+    # limits (the title block's R.040 would: codjiflo, PR #2599).
     assert part.KEEPER_FOOT_TIP_Z_FRONT < part.FRONT_COLUMN_Z + part.BOSS_DIA / 2.0
     assert part.KEEPER_FOOT_TIP_Z_REAR > part.REAR_COLUMN_Z - part.BOSS_DIA / 2.0
-    root = spec.KEEPER_BOSS_RELIEF_ROOT_R_MAX
-    assert root / spec.IN == pytest.approx(0.02)
+    root = spec.KEEPER_BOSS_RELIEF_ROOT_CHAMFER_MAX
+    assert root / spec.IN == pytest.approx(0.020)
     assert part.KEEPER_FOOT_RELIEF_ROOT_MARGIN == pytest.approx(
         min(part.KEEPER_FOOT_PRINTED_BOSS_MARGINS) - root
     )
@@ -413,7 +414,7 @@ def test_section_a_a_locates_the_keeper_relief_step_from_its_socket_axis() -> No
     # (machinist review, farm run 20261112T014216327Z), of two rows of
     # words (rule 7; farm run 20261112T030307472Z).
     assert drawing.KEEPER_RELIEF_CALLOUT == (
-        "2X MHA-CH-07 FOOT STEP TO\nFACED TOP, ROOT R.02 MAX"
+        "2X MHA-CH-07 FOOT STEP TO\nFACED TOP, ROOT .020 X 45° MAX"
     )
     scale = drawing.DETAIL_SECTION_SCALE[0] / drawing.DETAIL_SECTION_SCALE[1] / 1000.0
     axis_x = drawing.DETAIL_SECTION_CENTER[0] + part.REAR_COLUMN_Z * scale
@@ -449,10 +450,62 @@ def test_section_a_a_locates_the_keeper_relief_step_from_its_socket_axis() -> No
     front_axis_x = drawing.DETAIL_SECTION_CENTER[0] + part.FRONT_COLUMN_Z * scale
     front_step_x = front_axis_x + spec.KEEPER_BOSS_RELIEF_FROM_SOCKET * scale
     assert front_step_x - front_axis_x > part.CAP_RECESS_DIAMETER / 2.0 * scale
-    # The leader runs down-left to the front step's root from past it.
-    assert note_x - front_step_x > 0.005
     assert note_y - len(rows) * row_h > rail_top_y + 0.002
     assert note_y < chamfer_rows_bottom - 0.002
+    # The note stands right of the front boss's recess witnesses: its left
+    # edge no further left than the front step's root (half a millimetre).
+    assert note_x > front_step_x - 0.0005
+    # The leader lands on the front step's root (the step meets the rail
+    # top) and crosses neither the note's rows nor the station's, from
+    # wherever SolidWorks starts it on the note's left side or at the box's
+    # point nearest the root.
+    root = (front_step_x, rail_top_y)
+    note_box = (note_x, note_y - len(rows) * row_h, note_x + note_w, note_y)
+    station_box = (text_x - half_w, text_y - row_h, text_x + half_w, text_y + row_h)
+    assert not _inside(root, note_box) and not _inside(root, station_box)
+    nearest = (
+        min(max(root[0], note_box[0]), note_box[2]),
+        min(max(root[1], note_box[1]), note_box[3]),
+    )
+    starts = [nearest] + [(note_x, y) for y in (note_box[1], (note_box[1] + note_y) / 2.0, note_y)]
+    note_interior = _shrunk(note_box, 1e-4)
+    for start in starts:
+        assert not _segment_crosses_box(start, root, station_box), start
+        assert not _segment_crosses_box(start, root, note_interior), start
+
+
+def _inside(point: tuple[float, float], box: tuple[float, float, float, float]) -> bool:
+    return box[0] <= point[0] <= box[2] and box[1] <= point[1] <= box[3]
+
+
+def _shrunk(box: tuple[float, float, float, float], by: float) -> tuple[float, float, float, float]:
+    return (box[0] + by, box[1] + by, box[2] - by, box[3] - by)
+
+
+def _segment_crosses_box(
+    start: tuple[float, float], end: tuple[float, float], box: tuple[float, float, float, float]
+) -> bool:
+    """Liang-Barsky: does the segment start-end pass through the box?"""
+    t0, t1 = 0.0, 1.0
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    for p, q in (
+        (-dx, start[0] - box[0]),
+        (dx, box[2] - start[0]),
+        (-dy, start[1] - box[1]),
+        (dy, box[3] - start[1]),
+    ):
+        if p == 0.0:
+            if q < 0.0:
+                return False
+            continue
+        t = q / p
+        if p < 0.0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return False
+    return True
 
 
 @pytest.mark.parametrize("front_station_direction", (-1, 1))
@@ -2385,6 +2438,37 @@ def _layout_box(box):
     from _layout_geometry import Box
 
     return Box(*box)
+
+
+# VIEW G as farm run 20261209T173541352Z prints it (sheet 5): the 2.36's
+# right extension line's ink at x 161.50 mm, from y 87.63 down to 74.51; the
+# rail-end block's ink starts at x 190.25 (its chamfered lower-left corner)
+# and comes down to y 83.40.  The span's two rows about its text point:
+# (half width, bottom, top), "2.36 ±.03" then "GUSSET SPAN".
+_GUSSET_SPAN_EXTENSION = (0.16150, 0.07451, 0.08763)
+_RAIL_END_BLOCK_CORNER = (0.19025, 0.08340)
+_GUSSET_SPAN_ROWS = ((0.00969, -0.00043, 0.00596), (0.01477, -0.00597, 0.00042))
+
+
+def test_gusset_span_rows_clear_the_rail_end_block_and_their_extension() -> None:
+    """Machinist review of 1dc813cfbd (rule 14): the ".03" ran into the rail-
+    end block's chamfered corner.  Each row stands an ink clearance right of
+    its own right extension line; the value row an ink clearance left of the
+    block; the GUSSET SPAN row, under the block's bottom edge, keeps the
+    1.98 mm it prints there (the text's height is the view's)."""
+    ink = drawing.INK_CLEARANCE
+    x, y = drawing.HUB_GUSSET_SPAN_TEXT_XY
+    ext_x, ext_bottom, ext_top = _GUSSET_SPAN_EXTENSION
+    corner_x, corner_y = _RAIL_END_BLOCK_CORNER
+    boxes = [(x - half, y + lo, x + half, y + hi) for half, lo, hi in _GUSSET_SPAN_ROWS]
+    for box in boxes:
+        assert box[1] < ext_top and box[3] > ext_bottom  # the line runs beside it
+        assert box[0] - ext_x >= ink, box
+    value, label = boxes
+    assert value[3] > corner_y  # beside the block, not under it
+    assert corner_x - value[2] >= ink
+    assert label[2] > corner_x  # under the block
+    assert corner_y - label[3] >= 0.0019
 
 
 def test_hub_side_boss_width_and_spot_face_stand_clear_of_their_ink() -> None:

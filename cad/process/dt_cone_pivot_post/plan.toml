@@ -195,10 +195,12 @@ crank_x_in = 0.529
 # (.845 at most) to .05 past the axis, from both sides; .030 a turn.
 cross_bore_top_in = 0.87
 cross_bore_bottom_in = -0.05
-# The 1/2 end mill out of its collet at every `M6 T1`: the cross-bore's
-# bottom is .895 below the head's crown (R.845), and .25 more keeps the
-# collet nut clear of the crown and the tailstock centre (cam.py checks it).
-endmill_out_in = 1.15
+# The 1/2 end mill (Haas 03-0060) out of the Weldon holder at every `M6 T1`,
+# fixed by the holder (holders.end-mill-holder-r8-1-2 projection_in): the
+# cross-bore's bottom is .895 below the head's crown (R.845), and .25 more
+# keeps the holder's nose clear of the crown and the tailstock centre
+# (cam.py checks it).
+endmill_out_in = 1.43
 helix_pitch_in = 0.03
 # Faces: .010 levels from the end's highest stock; drills' full diameters
 # and the reamers' tips .12 past the far face: over three times reamer-4385's
@@ -221,9 +223,10 @@ socket_top_in = 0.83
 # readings' mean less .00175. cam.py checks both against note 4's band.
 bond_aim_in = 0.00175
 bond_window_min_in = 0.0015
-# Sheet 2's socket floor corners R.010 MAX (the manifest's cone_boss
-# socket_floor_corner_r_max 0.254 mm, a field with no _mm key).
-socket_corner_r_max_in = 0.01
+# Sheet 2's socket floor corners .020 X 45° MAX (the manifest's cone_boss
+# socket_floor_corner_chamfer_max 0.508 mm, a field with no _mm key): the
+# Haas 03-0060's own .020 × 45° corner chamfer (owner ruling 2026-12-09).
+socket_corner_chamfer_max_in = 0.02
 # Setups 8-9 (small bar): .75 in the jaws. Plugs from the end, 1.30 out
 # (no tailstock, under 1 diameter); the sleeve after, 3.30 out on the
 # tailstock centre (3.20 once the plugs' Ø.72 rough is faced off the end).
@@ -316,8 +319,8 @@ ref = "cutoff-blade-p1"
 
 [[tools]]
 id = "endmill-1-2"
-name = "1/2 carbide end mill"
-ref = "endmill-carbide-3fl-1-2"
+name = "1/2 carbide end mill, Haas 03-0060"
+ref = "endmill-ferrous-1-2-var-4fl"
 
 [[tools]]
 id = "endmill-carbide-3fl-1-4"
@@ -665,8 +668,11 @@ speed_kind = "spindle"
 tool = "endmill-1-2"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-pivot-post-01-cross-bore (`M6 T1`, the 1/2 end mill, {{process.endmill_out_in:.2dot}} of it out of the collet; set 2250): at X+{{process.separation_aim_in:.3dot}} Y0 a Ø{{cad.crank_boss_cross_bore_dia_in:.3dot}} hole by helix, {{process.helix_pitch_in:.3dot}} a turn, from Z+{{process.cross_bore_top_in:.2dot}} to Z{{process.cross_bore_bottom_in:.2dot}} (past the axis), then one full circle there."
-settings = "endmill-carbide-3fl-1-2-gray-iron"
+instruction = "Run dt-cone-pivot-post-01-cross-bore (`M6 T1`, the 1/2 end mill, Haas 03-0060, in the Weldon holder; set 2800): at X+{{process.separation_aim_in:.3dot}} Y0 a Ø{{cad.crank_boss_cross_bore_dia_in:.3dot}} hole by helix, {{process.helix_pitch_in:.3dot}} a turn, from Z+{{process.cross_bore_top_in:.2dot}} to Z{{process.cross_bore_bottom_in:.2dot}} (past the axis), then one full circle there."
+# The helixes cut the full 1/2 in width: the Haas chart's slotting rule (IPT
+# less 20 %), settings.endmill-ferrous-1-2-var-4fl-gray-iron-haas-slot (shop
+# iron.toml; chart setting, NOT measured; #4076 is the slot session).
+settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas-slot"
 milling_cuts = [
   { name = "cross bore", kind = "slot", phase = "rough", cutter_dia_mm = 12.7, axial_doc_mm = 0.762, radial_woc_mm = 12.7, stations_mm = 13.4366 },
 ]
@@ -694,8 +700,8 @@ speed_kind = "spindle"
 tool = "endmill-1-2"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-pivot-post-02-socket (`M6 T1`, {{process.endmill_out_in:.2dot}} out; set 2250): at X0 Y0 a Ø{{cad.cone_boss_socket_dia_in:.3dot}} socket by helix, {{process.helix_pitch_in:.3dot}} a turn, from Z+{{process.socket_top_in:.2dot}} to the flat floor at Z+{{cad.cone_boss_socket_floor_in:.2dot}}, one full circle and a pass over the centre there (the end mill's square corner leaves the floor's corners under R{{process.socket_corner_r_max_in:.3dot}})."
-settings = "endmill-carbide-3fl-1-2-gray-iron"
+instruction = "Run dt-cone-pivot-post-02-socket (`M6 T1`; set 2800): at X0 Y0 a Ø{{cad.cone_boss_socket_dia_in:.3dot}} socket by helix, {{process.helix_pitch_in:.3dot}} a turn, from Z+{{process.socket_top_in:.2dot}} to the flat floor at Z+{{cad.cone_boss_socket_floor_in:.2dot}}, one full circle and a pass over the centre there (the end mill's .020 × 45° corner chamfer leaves the floor's corners within the sheet's {{process.socket_corner_chamfer_max_in:.3dot}} X 45° MAX)."
+settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas-slot"
 milling_cuts = [
   { name = "socket", kind = "slot", phase = "rough", cutter_dia_mm = 12.7, axial_doc_mm = 0.762, radial_woc_mm = 12.7, stations_mm = 56.642 },
 ]
@@ -731,8 +737,8 @@ speed_kind = "spindle"
 tool = "endmill-1-2"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-pivot-post-01-cross-bore again (`M6 T1`, the 1/2 end mill, {{process.endmill_out_in:.2dot}} out; set 2250): the second half meets the first past the axis."
-settings = "endmill-carbide-3fl-1-2-gray-iron"
+instruction = "Run dt-cone-pivot-post-01-cross-bore again (`M6 T1`, the 1/2 end mill; set 2800): the second half meets the first past the axis."
+settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas-slot"
 milling_cuts = [
   { name = "cross bore second side", kind = "slot", phase = "rough", cutter_dia_mm = 12.7, axial_doc_mm = 0.762, radial_woc_mm = 12.7, stations_mm = 13.4366 },
 ]
@@ -772,8 +778,8 @@ speed_kind = "spindle"
 tool = "endmill-1-2"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-pivot-post-02-socket again (`M6 T1`, the 1/2 end mill, {{process.endmill_out_in:.2dot}} out; set 2250): the second socket opposite the first."
-settings = "endmill-carbide-3fl-1-2-gray-iron"
+instruction = "Run dt-cone-pivot-post-02-socket again (`M6 T1`, the 1/2 end mill; set 2800): the second socket opposite the first."
+settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas-slot"
 milling_cuts = [
   { name = "socket two", kind = "slot", phase = "rough", cutter_dia_mm = 12.7, axial_doc_mm = 0.762, radial_woc_mm = 12.7, stations_mm = 56.642 },
 ]
@@ -831,7 +837,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Finish Z0 to Z-.5500 (the first plug's length and its kerf) toward `<(S1min + S1max)/2 − {{process.bond_aim_in:.5dot}}>`, the middle of its window, miking between the last light passes, the last reading at two places 90° apart; the rest stays at the rough Ø for the second plug. Then the end's corner chamfered {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side (the plug's seated end); the loupe on the end face: the chamfer's band from the rim inward is its leg."
 diagram = { file = "diagrams/plugs.svg", alt = "Plan from above, 4 px/mm, as this setup's picture: the plug turned to the middle of its window with its end chamfer; the parting line {{cad.cone_boss_plug_length_in:.2dot}} from the end." }
-inspection = "Both readings between `<S1max − .003>` and `<S1min − .0005>` (note 4's .0005–.003 at every reading of the socket). Chamfer leg 3¾–6¼ reticle divisions (.004 each: the drawing's {{cad.cone_boss_plug_seat_chamfer_min_in:.3dot}}–{{cad.cone_boss_plug_seat_chamfer_max_in:.3dot}}); under 3¾: a touch more with the tool's side."
+inspection = "Both readings between `<S1max − .003>` and `<S1min − .0005>` (note 4's .0005–.003 at every reading of the socket). Chamfer leg 6¼–8¾ reticle divisions (.004 each: the drawing's {{cad.cone_boss_plug_seat_chamfer_min_in:.3dot}}–{{cad.cone_boss_plug_seat_chamfer_max_in:.3dot}}); under 6¼: a touch more with the tool's side."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cone_boss_bond_clearance_band_mm}}" }]
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
@@ -839,7 +845,7 @@ cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over `<S1min − .0005>` (plug 2: `<S2min − .0005>`): another light pass and mike again. Under `<S1max − .003>` (plug 2: `<S2max − .003>`), or a chamfer leg over 6¼ divisions: part the plug off as Op 400 and throw it away; draw the bar out about .55 more, face the end back past the parted stub (about .05) and DRO Z0 on it. Plug 1: on from Op 370's roughing. Plug 2: rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}} (no further: about .75 is out of the jaws); then Op 410 from its finish, the power feed stopped at Z-.5000 and the last .05 to the bar's shoulder by the handwheel. Either way, the sleeve then from a second bar, as in Op 470."
+instruction = "Over `<S1min − .0005>` (plug 2: `<S2min − .0005>`): another light pass and mike again. Under `<S1max − .003>` (plug 2: `<S2max − .003>`), or a chamfer leg over 8¾ divisions: part the plug off as Op 400 and throw it away; draw the bar out about .55 more, face the end back past the parted stub (about .05) and DRO Z0 on it. Plug 1: on from Op 370's roughing. Plug 2: rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}} (no further: about .75 is out of the jaws); then Op 410 from its finish, the power feed stopped at Z-.5000 and the last .05 to the bar's shoulder by the handwheel. Either way, the sleeve then from a second bar, as in Op 470."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -859,7 +865,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "The second plug: face the parted end clean, DRO Z0 on it, finish Z0 to Z-.5500 toward `<(S2min + S2max)/2 − {{process.bond_aim_in:.5dot}}>` as above, miking between the last light passes, and chamfer the end's corner {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side; the loupe on it as in Op 380."
-inspection = "Both readings between `<S2max − .003>` and `<S2min − .0005>`; chamfer leg 3¾–6¼ divisions (under 3¾: a touch more with the tool's side). Out: Op 390's plug 2 remedies."
+inspection = "Both readings between `<S2max − .003>` and `<S2min − .0005>`; chamfer leg 6¼–8¾ divisions (under 6¼: a touch more with the tool's side). Out: Op 390's plug 2 remedies."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cone_boss_bond_clearance_band_mm}}" }]
 settings = "lathe-ar-gray-iron"
 power_feed = "longitudinal"
@@ -1045,8 +1051,8 @@ speed_kind = "spindle"
 tool = "endmill-1-2"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-pivot-post-03-crank (`M6 T1`, the 1/2 end mill, {{process.endmill_out_in:.2dot}} out; set 2250): face the sleeve's top end at X+{{process.separation_aim_in:.3dot}} Y0 down to Z+{{process.south_face_in:.3dot}} in .010 steps, the cutter circling the Ø{{cad.crank_boss_dia_in:.2dot}} end."
-settings = "endmill-carbide-3fl-1-2-gray-iron"
+instruction = "Run dt-cone-pivot-post-03-crank (`M6 T1`, the 1/2 end mill; set 2800): face the sleeve's top end at X+{{process.separation_aim_in:.3dot}} Y0 down to Z+{{process.south_face_in:.3dot}} in .010 steps, the cutter circling the Ø{{cad.crank_boss_dia_in:.2dot}} end."
+settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
 milling_cuts = [
   { name = "south face", kind = "face", phase = "finish", cutter_dia_mm = 12.7, axial_doc_mm = 0.254, radial_woc_mm = 6.35, stations_mm = 13.4366 },
 ]
@@ -1114,8 +1120,8 @@ speed_kind = "spindle"
 tool = "endmill-1-2"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-pivot-post-05-pad-face (`M6 T1`, {{process.endmill_out_in:.2dot}} out; set 2250): face the pad at X0 Y0 down to Z+{{process.pad_face_in:.3dot}} in .010 steps, circling its Ø{{cad.cone_boss_dia_in:.2dot}} end (smooth: Ra 63)."
-settings = "endmill-carbide-3fl-1-2-gray-iron"
+instruction = "Run dt-cone-pivot-post-05-pad-face (`M6 T1`; set 2800): face the pad at X0 Y0 down to Z+{{process.pad_face_in:.3dot}} in .010 steps, circling its Ø{{cad.cone_boss_dia_in:.2dot}} end (smooth: Ra 63)."
+settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
 milling_cuts = [
   { name = "pad face", kind = "face", phase = "finish", cutter_dia_mm = 12.7, axial_doc_mm = 0.254, radial_woc_mm = 6.35, stations_mm = 56.642 },
 ]
@@ -1151,8 +1157,8 @@ speed_kind = "spindle"
 tool = "endmill-1-2"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-pivot-post-04-north-face (`M6 T1`, {{process.endmill_out_in:.2dot}} out; set 2250): face the N end down to Z+{{process.north_face_in:.3dot}} in .010 steps, circling it."
-settings = "endmill-carbide-3fl-1-2-gray-iron"
+instruction = "Run dt-cone-pivot-post-04-north-face (`M6 T1`; set 2800): face the N end down to Z+{{process.north_face_in:.3dot}} in .010 steps, circling it."
+settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
 milling_cuts = [
   { name = "north face", kind = "face", phase = "finish", cutter_dia_mm = 12.7, axial_doc_mm = 0.254, radial_woc_mm = 6.35, stations_mm = 13.4366 },
 ]
@@ -1188,8 +1194,8 @@ speed_kind = "spindle"
 tool = "endmill-1-2"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-pivot-post-05-pad-face again (`M6 T1`, the 1/2 end mill, {{process.endmill_out_in:.2dot}} out; set 2250): this pad to Z+{{process.pad_face_in:.3dot}}."
-settings = "endmill-carbide-3fl-1-2-gray-iron"
+instruction = "Run dt-cone-pivot-post-05-pad-face again (`M6 T1`, the 1/2 end mill; set 2800): this pad to Z+{{process.pad_face_in:.3dot}}."
+settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
 milling_cuts = [
   { name = "pad face two", kind = "face", phase = "finish", cutter_dia_mm = 12.7, axial_doc_mm = 0.254, radial_woc_mm = 6.35, stations_mm = 56.642 },
 ]

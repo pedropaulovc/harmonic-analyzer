@@ -204,9 +204,8 @@ def _plunge(xy: tuple[float, float], top: float, z: float, clear: float) -> list
 def _face(top: float, z: float, y: float, x: float, clear: float) -> list[str]:
     """Two X passes at ``z``: the cutter's centre at Y +``y`` along -X, then
     at Y -``y`` along +X, from and to ``x`` either side of the hub (off it);
-    both conventional with the M3 spindle, the hub on the cutter's left (the
-    side em-half-carbide-1018-3439-face was measured on). The entry rapids to
-    SAFE_MM over ``top``, the end's highest, off the hub."""
+    both conventional with the M3 spindle, the hub on the cutter's left. The
+    entry rapids to SAFE_MM over ``top``, the end's highest, off the hub."""
     clear = _r(clear)
     return [
         f"G0 Z{clear:.3f}",

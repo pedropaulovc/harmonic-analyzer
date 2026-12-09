@@ -807,7 +807,7 @@ def context(
             ],
         },
         {
-            **tool("em-half", "spot face", dia=em2, shape="endmill", flutes=3),
+            **tool("em-half", "spot face", dia=em2, shape="endmill", flutes=int(_cut(plan, "spot face", "flutes"))),
             "frame": "holes",
             "label": "spot face",
             "stock": holes_stock,

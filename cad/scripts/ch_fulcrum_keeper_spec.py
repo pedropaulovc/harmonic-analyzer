@@ -32,6 +32,7 @@ from _inch_wall_limits import WALL_TARGET_MM
 from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
+    inside_corner_radius_mm,
     printed_band_mm,
 )
 from _cone_axis_constants import CHANNEL_Z0, FRAME_FRONT_COLUMN_Z
@@ -298,14 +299,14 @@ FOOT_HEAD_LUG_CLEARANCE_MM = (
 )  # 1.0577 (.0416)
 if FOOT_HEAD_LUG_CLEARANCE_MM <= 0.0:
     raise AssertionError("the foot-screw head runs into the lug's outer face")
-# Foot-to-lug inside corner (drawing-guidelines.md rule 16; owner ruling
-# 2026-11-26, Pedro, #3744 Panel F): R.02 MAX (matching ch_pivot_bracket) so
-# the Ø.140 fillister head seats flat on the .227 step clear of the fillet
-# root. Modelled at the limit with swTolMAX so the sheet prints "R.02 MAX".
-CORNER_R_PLACES = 2
-CORNER_R_MAX = 0.508  # .02 in
-CORNER_R_BAND = (0.0, -CORNER_R_MAX)  # (upper, lower)
-CORNER_R_TOL_TYPE = 6  # swTolType_e.swTolMAX: prints "R.02 MAX"
+# Foot-to-lug inside corner (drawing-guidelines.md rules 2 and 16): the title
+# block's INSIDE CORNERS R.040 MAX governs it and the sheet prints nothing of
+# its own (owner ruling 2026-12-09, Pedro, #4073: the R.02 MAX of #3744 Panel
+# F relaxes to R.04 MAX so the Haas 03-0060's .020x45° corner chamfer, about
+# R.034, finishes it; R.04 MAX is the title block's row, so no callout). The
+# part models it at that limit, and the Ø.140 fillister head still seats flat
+# on the .227 step clear of the fillet root at the worst case.
+CORNER_R_MAX = inside_corner_radius_mm(unit=UNIT)  # 1.016 (.040 in)
 if not 0.0 < CORNER_R_MAX <= FOOT_HEAD_LUG_CLEARANCE_MM:
     raise AssertionError("the foot-to-lug corner round lifts the foot-screw head")
 FOOT_SIDE_WALL_MM = min(
@@ -375,7 +376,6 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "LugBody": {"LugThickness"},
     "FootProfile": {"FootRise"},
     "Foot": {"Depth"},
-    "CornerFillet": {"CornerRadius"},
     "LugCrownProfile": {"CrownRadius"},
     "ShaftBoreProfile": {"BoreDia"},
     "SetScrewReference": {"SetScrewLocation"},
@@ -394,13 +394,12 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # functions (rule 4): BoreDia (DRILLED HOLES row), FootRise (.227, #3744
 # Panel F, frame-tap engagement), ScrewFromSide (centres transferred MHA-FR-02
 # tap in rail web), plus exact .275 references (CrownRadius, BoreFromSide).
-# CornerRadius prints R.02 MAX at .XX (rule 3); OverallHeight prints .XX REF.
+# OverallHeight prints .XX REF; the foot-to-lug corner is the title block's.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "LugProfile": {"LugRise": 2},
     "LugBody": {"LugThickness": 2},
     "FootProfile": {"FootRise": FOOT_RISE_PLACES},
     "Foot": {"Depth": KEEPER_WIDTH_PLACES},
-    "CornerFillet": {"CornerRadius": CORNER_R_PLACES},
     "LugCrownProfile": {"CrownRadius": 3},
     "ShaftBoreProfile": {"BoreDia": 3},
     "SetScrewReference": {"SetScrewLocation": 2},

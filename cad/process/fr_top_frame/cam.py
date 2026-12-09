@@ -208,7 +208,11 @@ PROJECTION = {
 # quill_collar_od_in and quill_collar_underside_over_nose_in, the owner's
 # caliper, 2026-11-26); test_fr_top_frame_process holds both to the record.
 # A tool in the ER16 chuck stands its chuck's gauge lower than one in the
-# R8 collet.
+# R8 collet. The 1/2 in end mill (Haas 03-0060) sits in the Weldon holder
+# instead (holders.end-mill-holder-r8-1-2): over its face, the holder's
+# nose (weldon_holder_nose_od_mm) up to the spindle nose
+# (weldon_holder_gauge_mm above it), and from there up the quill's collar
+# taken whole (its Ø4.2415 covers the Ø3 quill below its underside).
 QUILL_RADIUS_MM = 38.1
 QUILL_COLLAR_RADIUS_MM = 4.2415 * IN / 2
 QUILL_COLLAR_OVER_NOSE_MM = 1.0005 * IN
@@ -216,8 +220,8 @@ QUILL_COLLAR_OVER_NOSE_MM = 1.0005 * IN
 # the column cover's 7.50 behind the spindle's axis (PM-30MV manual,
 # macclab PM-30MV-v3-2020-10 p. 6; machines.toml
 # column_cover_behind_spindle_in) less the Y bellows fully compressed (.50;
-# owner question timed out 2026-12-08; default applied (Y bellows is the way
-# cover, no fold step); owner may reverse; no precedent; #2144): 7.00
+# owner ruling (Pedro) 2026-12-09, confirming the .50 bellows allowance in
+# the column check (Y bellows is the way cover, no fold step); #2144): 7.00
 # (cnc.toml cnc.pm-30mv column_reach_mm). The table passes under it (owner
 # 2026-12-08: "the column bellows lower bracket is just above the table
 # height"); everything standing on the table stays COLUMN_FLOOR_MM short of
@@ -302,6 +306,11 @@ def _stack(p: dict[str, Any], s: dict[str, Any]) -> dict[str, Any]:
     else:
         lowest = min(float(m.group(1)) for op in s["ops"] for line in op[2] for m in re.finditer(r"Z(-?\d+\.\d+)", line))
         reach = (s["over"] if s["over"] is not None else s["top"]) - lowest + SAFE_MM
+    if s["tool"] == "em-half":
+        gauge = p["weldon_holder_gauge_mm"]
+        return {"radius": s["dia"] / 2, "reach": _r(reach), "holder_radius": p["weldon_holder_nose_od_mm"] / 2,
+                "collar": [_r(QUILL_COLLAR_RADIUS_MM), _r(reach + gauge)],
+                "shape": "ball" if s["shape"] == "ballend" else "flat"}
     gauge = p["er16_projection_mm"] if s.get("holder") == "er16" else p["r8_collet_gauge_mm"]
     return {"radius": s["dia"] / 2, "reach": _r(reach), "holder_radius": QUILL_RADIUS_MM,
             "collar": [_r(QUILL_COLLAR_RADIUS_MM), _r(reach + gauge + QUILL_COLLAR_OVER_NOSE_MM)],
@@ -1089,7 +1098,7 @@ def context(
         raise ValueError("the mouth chamfer is outside its band")
     _agree(plan, "slot_depth_mm", crossbar["tongue_ref"] + p["slot_clear_mm"])
     shapes_of = {
-        "em-half": ("endmill", 3),
+        "em-half": ("endmill", 4),
         "ball": ("ballend", 2),
         "em-3-8": ("endmill", 3),
         "em-quarter": ("endmill", 3),

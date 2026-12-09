@@ -25,7 +25,7 @@ Side 2 (the fork's far face) up: ch-connecting-rod-01-rough-2 skims the fork's f
 side 2 to .020 over its floors. Side 1 (the datum face, as bought) up: ch-connecting-rod-02-rough-1
 roughs side 1; the blanks are released and reseated; ch-connecting-rod-03-finish-1 finishes side 1.
 Side 2 up again: ch-connecting-rod-04-end-trim trims the blank's right end to the fork's crown on
-the measured deep setting; ch-connecting-rod-05-finish-2 finishes side 2 and clears the waste beside
+its side-milling setting; ch-connecting-rod-05-finish-2 finishes side 2 and clears the waste beside
 the fork's end through; ch-connecting-rod-06-bore bores
 the ring by interpolation; ch-connecting-rod-07-slot saws the fork slot with the slitting saw
 running horizontally; ch-connecting-rod-08-pin spots, drills and reams the pin hole; ch-connecting-rod-09-outline cuts
@@ -695,8 +695,10 @@ def context(
     for name in ("skim 2", "rough 1", "finish 1", "finish 2", "end zone"):
         if _setting(plan, shop, name) != (em_rpm, em_feed):
             raise ValueError(f"'{name}' runs at another setting than 'rough 2'")
-    # The end trim runs on its own (measured) setting, in its own program.
+    # The end trim runs on its own setting, in its own program. The tool
+    # table prints the flutes of the roughs' setting (one cutter for all).
     trim_rpm, trim_feed = _setting(plan, shop, "end trim")
+    em_flutes = shop["settings"][_op_with_cut(plan, "rough 2")[0]["settings"]]["flutes"]
     e8 = _shop_tool(plan, shop, "em-eighth")["diameter_mm"]
     r8 = e8 / 2
     _agree(plan, "eighth_cutter_dia_mm", e8)
@@ -952,7 +954,7 @@ def context(
     # ch-connecting-rod-06-bore leaves T1 parked over that station, its tip CLEAR_MM over the
     # stock top, and higher by as much as the arbor mounted in its place (its
     # lowest point no more than saw_arbor_length_mm from the nose; T1's tip
-    # its collet and its set projection out) hangs lower than T1: the saw
+    # its Weldon holder and its set projection out) hangs lower than T1: the saw
     # never moves in X or Y on a height the controller does not know.
     park_z = (
         t_max
@@ -960,7 +962,7 @@ def context(
         + max(
             0.0,
             p["saw_arbor_length_mm"]
-            - (p["r8_collet_gauge_mm"] + p["half_mill_projection_mm"]),
+            - (p["weldon_holder_gauge_mm"] + p["half_mill_projection_mm"]),
         )
     )
     _agree(plan, "saw_park_z_mm", park_z)
@@ -1586,7 +1588,7 @@ def context(
             "two",
             stock_two,
             rough2,
-            3,
+            em_flutes,
         ),
         job(
             "band_rough_2",
@@ -1614,7 +1616,7 @@ def context(
             "one",
             stock_one,
             rough1,
-            3,
+            em_flutes,
         ),
         job(
             "band_rough_1",
@@ -1642,7 +1644,7 @@ def context(
             "one",
             stock_one,
             finish1,
-            3,
+            em_flutes,
         ),
         job(
             "band_1",
@@ -1670,7 +1672,7 @@ def context(
             "two",
             stock_two,
             trim,
-            3,
+            em_flutes,
         ),
         job(
             "finish_2",
@@ -1684,7 +1686,7 @@ def context(
             "two",
             stock_two,
             finish2,
-            3,
+            em_flutes,
         ),
         job(
             "band_2",
@@ -1712,7 +1714,7 @@ def context(
             "two",
             stock_two,
             bore,
-            3,
+            em_flutes,
         ),
         job(
             "slot_light",

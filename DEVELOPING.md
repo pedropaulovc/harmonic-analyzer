@@ -2163,9 +2163,41 @@ and grants `Storage Blob Data Contributor` to the signed-in operator and the
 `vm-solidworks` managed identity. Run it once with `az` logged into the Dev/Test
 subscription.
 
+### Offline gates in CI
+
+`.github/workflows/offline-gates.yml` runs every `dodo._CHECK_NAMES` gate in
+five jobs: `check` runs all gates but `check:recipe`, and `check:recipe 1/4` to
+`4/4` each run `check:recipe` over the quarter of its tests whose node id
+hashes to that shard (`HARMONIC_TEST_SHARD=i/N`, read by the root
+`conftest.py`). The shards partition the tests exactly, whatever is added, and
+each job uses all the runner's CPUs (`HARMONIC_LOCAL_CHECK_CPU_SLOTS`).
+
+Each job keeps `cad/out/.doit.db` and its `check-*.ok` stamps in the actions
+cache, so doit skips a gate whose dependencies have not changed since that
+job last passed it. A PR restores its own latest state, else main's. doit
+compares every dependency by content: `.github/scripts/ci_doit_state.py` zeroes
+the recorded mtimes, since a fresh checkout's mtimes say nothing. A change to
+the dependency list, a missing stamp or a failed gate re-runs it; the cache key
+names what no `file_dep` tracks (the runner's OS image family and exact
+Python, `uv.lock`, `pyproject.toml`, the workflow, `conftest.py` and the
+child guards, which only `check:recipe` lists), so changing any of those
+starts from no state. It leaves out the image's full version, which GitHub
+rolls out runner by runner over days; a key on it missed on alternate runs. A skip is only
+as complete as the gate's `file_dep`, the same contract a local `doit` relies on.
+
+The trade-off: `check:recipe` depends on every test and its import closure,
+so a PR that changes any script those tests import re-runs the whole gate;
+only the split makes that faster (it reads about 3,900 files, every
+`cad/process` plan and recipe among them). A PR that changes no gate input
+(`AGENTS.md`, `DEVELOPING.md`, farm and web tooling no test imports) skips the
+gates in every job. Five jobs pay five
+checkouts, uv syncs and graph loads, and each recipe shard collects the full
+test list before deselecting, so a full run uses more runner minutes than the
+single job did.
+
 ### CI read access (GitHub Actions OIDC)
 
-The `cam` job in `.github/workflows/offline-gates.yml` restores feature
+The `cam` job in `.github/workflows/offline-cam.yml` restores feature
 bundles from the cache with no stored secret. GitHub's OIDC token is federated
 to the user-assigned managed identity `id-harmonic-ci-cache-reader`
 (`RG-SOLIDWORKS-DEV`). That identity holds one role, `Storage Blob Data Reader`
@@ -2208,6 +2240,52 @@ the CAM step would probe. A bundle (`package:features:<part>`) is keyed on its
 restored part's exact bytes, so the preflight restores each present part first;
 a missing part makes its bundle missing too, and the farm command names only
 the bundle (it builds the part on the way).
+
+On a pull request the job posts only the CAM stems whose fingerprint differs
+from the PR base's (`cam_ci.fingerprints`); a push to main posts every stem.
+A stem's fingerprint digests its whole `cam:<stem>` closure: each cache leaf's
+key as its own action computes it (before anything is restored, so a bundle's
+key sees its part's `.execution` token as absent on both sides and moves with
+its other inputs and the part's key), every other task's source inputs (each
+file_dep no task in the closure produces) by doit's own content digest, the
+closure's task names, and `cam_ci._GLOBAL_INPUTS`, which no file_dep names:
+`dodo.py`, `pyproject.toml`, `uv.lock`, and the job itself (`offline-cam.yml`,
+which pins FreeCAD, `cam_ci.py`, and the FreeCAD positive control
+`test_cam_nc_freecad.py`). A global input that differs from the base scopes
+to every stem at once. Every generated input of the closure is
+produced inside it from those inputs, and a cache key names one archive, so a
+stem with an unchanged fingerprint posts what the base posts. The base is a
+second checkout fingerprinted by the same script in its own environment while
+the head is fingerprinted, so scoping adds about a minute; a base that cannot
+be fingerprinted scopes to every stem. With nothing in scope the job skips
+FreeCAD and the post.
+
+### CAM CI watcher (opt-in)
+
+`tools/cam_ci_watcher.py` closes the loop when an author did not run
+`farm_build.py run --ci-prereqs`. It needs farm access, so it runs on the
+submitter box from a clean checkout of main, outside OMP:
+
+```
+uv run --frozen python tools/cam_ci_watcher.py            # poll every 120 s
+uv run --frozen python tools/cam_ci_watcher.py --once --dry-run   # decide and log only
+```
+
+For a PR's current head whose `cam` job failed at `CAM cache preflight`, it
+reads the farm selection from that step's `::error` annotation and, once per
+head, launches `farm_build.py run <selection>` (tag `cam-watch`), cancels it if
+the head moves or the PR closes or turns draft, and after a green farm run
+re-runs the failed job (`gh run rerun <run> --failed`; `Offline CAM` is its own
+workflow so that its run has completed by then, since GitHub re-runs only
+completed runs). It skips draft and fork PRs and
+any selection over `--max-leaves` (16: a re-key that wide belongs to main or a
+release), adopts a farm run of the same commit that is already running instead
+of launching a second, keeps at most `--max-active` (2) runs of its own in
+flight, and never retries a failed farm run. Its state is
+`<runs root>/cam-watch/state.json`; to keep it running across logons, register
+the command as a scheduled task (`schtasks /Create /SC ONLOGON /TN
+HarmonicCamCiWatcher /TR "..."`) in a dedicated main worktree that you
+fast-forward with main.
 
 ### Caveats
 

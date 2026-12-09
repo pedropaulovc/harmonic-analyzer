@@ -26,10 +26,10 @@ necessity:
     reason: "sets installed height of bought spring MHA-PD-VN-63"
     source: "transgear_hanger_joints.SPRING_ROOM_MIN: .0003 over the working height at ±.002, .0027 under it at ±.005"
   - id: N-05
-    feature: "sheet 1, section A-A, counterbore floor corner R.020 MAX"
+    feature: "sheet 1, section A-A, counterbore floor corner .020 X 45° MAX"
     kind: gap
     reason: "a larger corner lifts spring MHA-PD-VN-63's rim"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); transgear_hanger_joints.SPRING_RIM_CLEARANCE covers pd_transgear_arm_geometry.SPOT_FACE_CORNER_R_MAX"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); owner ruling 2026-12-09, #4073 (R.020 MAX became .020 X 45° MAX, the Haas 03-0060's corner chamfer); transgear_hanger_joints.SPRING_RIM_CLEARANCE covers pd_transgear_arm_geometry.SPOT_FACE_CORNER_CHAMFER_MAX"
   - id: N-06
     feature: "sheet 2, section D-D, pin bore rear mouth .006-.010 X 45° MOUTH OPPOSITE DATUM A"
     kind: gap

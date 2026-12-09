@@ -128,18 +128,17 @@ def test_side_station_names_the_frame_tap_and_the_web_needs_xx() -> None:
     assert spec.SET_SCREW_WEB_MM + 2.0 * (bands[2] - bands[1]) < 1.5
 
 
-def test_corner_round_prints_r_02_max_clearing_the_fillister_head() -> None:
+def test_corner_round_is_the_title_blocks_and_clears_the_fillister_head() -> None:
+    # Owner ruling 2026-12-09 (#4073): the corner relaxes to R.04 MAX, the
+    # title block's INSIDE CORNERS row, so the sheet restates nothing (rule 2).
     spec = ch_fulcrum_keeper_spec
     ceiling = inside_corner_radius_mm(unit=spec.UNIT)
-    assert spec.CORNER_R_MAX == pytest.approx(0.508)
-    assert spec.CORNER_R_MAX < ceiling
-    assert spec.CORNER_R_BAND == (0.0, -spec.CORNER_R_MAX)
-    assert spec.CORNER_R_TOL_TYPE == 6
+    assert spec.CORNER_R_MAX == pytest.approx(_in(0.040))
+    assert spec.CORNER_R_MAX == ceiling
     assert 0.0 < spec.CORNER_R_MAX <= spec.FOOT_HEAD_LUG_CLEARANCE_MM
-    assert spec.DRAWING_DIMENSIONS["CornerFillet"] == {"CornerRadius"}
-    assert spec.DRAWING_PRECISION["CornerFillet"] == {"CornerRadius": 2}
-    assert "CornerRadius" in drawing.FRONT_KEEP
-    assert drawing.DIMENSION_CALLOUTS["CornerRadius"] == "CLEARS HEAD OF\nMHA-CH-VN-52"
+    assert "CornerFillet" not in spec.DRAWING_DIMENSIONS
+    assert "CornerRadius" not in drawing.FRONT_KEEP
+    assert "CornerRadius" not in drawing.DIMENSION_CALLOUTS
     assert (
         part.V_CORNER
         == (1.0 - math.pi / 4.0) * spec.CORNER_R_MAX**2 * spec.KEEPER_WIDTH
@@ -344,7 +343,7 @@ def test_print_carries_no_datums_or_frames_and_no_assembly_steps() -> None:
         ch_fulcrum_keeper_notes.FOOT_HOLE_MATE,
     ):
         assert len(rows.splitlines()) <= 3
-    for key in ("BoreDia", "CrownRadius", "FootRise", "CornerRadius"):
+    for key in ("BoreDia", "CrownRadius", "FootRise"):
         assert len(drawing.DIMENSION_CALLOUTS[key].splitlines()) <= 2
 
 
@@ -480,9 +479,6 @@ def test_end_view_callouts_stand_clear_of_the_part_and_each_other() -> None:
         "iso note": Box(0.3098, 0.1459, 0.3694, 0.1502),
         "iso view": Box(0.3136, 0.165, 0.3464, 0.215),
         "foot-hole callout": _foot_hole_block(),
-        "corner radius": _value_block(
-            drawing.FRONT_KEEP["CornerRadius"], "R.02 MAX", callouts["CornerRadius"]
-        ),
         "foot rise": _value_block(
             drawing.FOOT_RISE_TEXT_XY, ".227", callouts["FootRise"]
         ),
@@ -593,7 +589,6 @@ def test_function_callouts_stand_clear_of_the_views_and_each_other() -> None:
         "LugThickness": ".32",
         "ScrewFromSide": ".275",
         "FootRise": ".227",
-        "CornerRadius": "R.02 MAX",
     }
     blocks = {
         name: _value_block(keeps[name], value, callouts.get(name, ""))
@@ -627,8 +622,6 @@ def test_function_callouts_stand_clear_of_the_views_and_each_other() -> None:
     assert blocks["LugThickness"].xmax <= lug.xmin - _AIR
     assert blocks["ScrewFromSide"].ymax <= cy - _AIR
     assert blocks["ScrewFromSide"].xmin >= plan.xmax + _AIR
-    assert blocks["CornerRadius"].xmin >= lug.xmax + _AIR
-    assert blocks["CornerRadius"].ymin >= foot_top + _AIR
     assert blocks["FootRise"].xmin >= drawing.FRONT_KEEP["FootRise"][0] + 0.001
     assert blocks["FootRise"].ymax <= seat - _AIR
     assert blocks["LugThickness"].ymin - (overall_length.ymax + 0.003) >= _AIR
@@ -727,8 +720,6 @@ def test_notes_and_callouts_name_each_mate_once() -> None:
     assert "BLACK OXIDE" not in notes.upper()
     assert "REAM" not in notes
     assert "MHA-CH-VN-55" in drawing.SET_SCREW_QUALIFIER
-    assert "MHA-CH-VN-52" in drawing.DIMENSION_CALLOUTS["CornerRadius"]
-    assert "MHA-CH-VN-52" not in ch_fulcrum_keeper_notes.FOOT_HOLE_MATE
     assert "MHA-FR-02" in ch_fulcrum_keeper_notes.FOOT_HOLE_MATE
     assert "MHA-FR-02" in drawing.DIMENSION_CALLOUTS["FootRise"]
     assert "MHA-CH-04" in drawing.DIMENSION_CALLOUTS["BoreDia"]
@@ -829,7 +820,7 @@ def test_keeper_feature_bands_are_the_printed_ones() -> None:
     assert features["lug_outer_face"]["thickness"] == pytest.approx([_in(0.31), _in(0.33)])
     assert features["foot_tip"]["length"] == pytest.approx([_in(0.64), _in(0.66)])
     assert features["far_side"]["width"] == pytest.approx([_in(0.54), _in(0.56)])
-    assert features["inside_corner"]["radius"] == pytest.approx([0.0, _in(0.02)])
+    assert features["inside_corner"]["radius"] == pytest.approx([0.0, _in(0.04)])
     bore = features["bore"]
     assert bore["dia"] == pytest.approx([6.528, 6.6296])
     assert bore["process"] == "drill" and bore["drill"] == "F" and bore["thru"] is True

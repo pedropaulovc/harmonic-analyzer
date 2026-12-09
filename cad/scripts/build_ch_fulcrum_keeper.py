@@ -7,8 +7,8 @@ The round-topped lug sits against the outermost lever hub and carries the plain
 the outer face. A #1-72 cup-point set screw (MHA-CH-VN-55) in the crown tap
 bears on the shaft flat to lock it. The foot extends outboard and steps down to
 .227 (#3744 Panel F) so a slotted #2-56 fillister frame-side screw
-(MHA-CH-VN-52) sits flush at .310; the inside corner is filleted at R.02 MAX
-(``CornerFillet``) for head clearance.
+(MHA-CH-VN-52) sits flush at .310; the inside corner is filleted at the title
+block's R.040 MAX (``CornerFillet``; #4073), which the head clears.
 
 Layout (part frame): +X outboard along the shaft (lug mid-plane and set-screw
 axis at x = 0), +Y up from the flat seat (y = 0 lands on rail top, machine
@@ -44,7 +44,6 @@ from _part_properties import part_drawing_unit
 from _part_save import save_part_and_images
 from _rebuild import force_rebuild
 from _session import run_build
-from _single_limit_tolerance import set_single_limit
 from _sketch import (
     SketchDims,
     add_line_chain,
@@ -72,9 +71,7 @@ from ch_fulcrum_keeper_notes import DRAWING_NOTES
 from ch_fulcrum_keeper_spec import (
     BORE_DIA,
     BORE_FROM_SIDE,
-    CORNER_R_BAND,
     CORNER_R_MAX,
-    CORNER_R_TOL_TYPE,
     CROWN_R,
     CROWN_TOP_Y,
     DRAWING_DIMENSIONS,
@@ -370,9 +367,10 @@ def build(adapter) -> dict[str, str]:
     v_foot = FOOT_L * FOOT_H * KEEPER_WIDTH
     volume = volume_check(adapter, "foot", volume + v_foot, 0.005 * v_foot)
 
-    # Foot-to-lug inside corner (drawing-guidelines.md rule 16; #3744 Panel F):
-    # the edge where the .227 foot top meets the lug's outer face, modelled at
-    # R.02 MAX (CORNER_R_MAX) so the Ø.140 fillister head clears the root.
+    # Foot-to-lug inside corner (drawing-guidelines.md rule 16): the edge where
+    # the .227 foot top meets the lug's outer face, modelled at the title
+    # block's INSIDE CORNERS R.040 MAX (CORNER_R_MAX; owner ruling 2026-12-09,
+    # #4073), which the Ø.140 fillister head still clears.
     check(
         "fillet foot-to-lug corner",
         adapter.add_fillet(
@@ -506,14 +504,6 @@ def build(adapter) -> dict[str, str]:
     # bore uses the DRILLED HOLES row (owner ruling 2026-11-24, fit audit
     # question 1) with no native band.
     apply_drawing_precision(adapter, DRAWING_PRECISION)
-    set_single_limit(
-        adapter,
-        "CornerFillet",
-        "CornerRadius",
-        limit=CORNER_R_MAX,
-        band=CORNER_R_BAND,
-        tol_type=CORNER_R_TOL_TYPE,
-    )
 
     # Manufacturing drawing support: mark exactly the print's dimensions and
     # stamp the make-critical title-block properties.

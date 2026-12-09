@@ -19,18 +19,19 @@
   <circle class="leader-dot" cx="488" cy="336" r="2"/>
   <text class="label" x="532" y="332">the offcut on the bed,</text>
   <text class="label" x="532" y="348">F to O up</text>
-  <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 31.75 px at
-       2.5 px/mm), neck_mill_projection_min_mm 46.99 (117.5 px) out of the
-       collet, on mg-magnifying-bracket-05-neck's last level (the neck's face) at the end of a pass,
+  <!-- The 1/2 in long end mill (Haas 03-0074) to scale across
+       (face_cutter_dia_mm 12.7 = 31.75 px at 2.5 px/mm), drawn 46.99 out
+       (117.5 px), shorter than the 57.66 (neck_mill_projection_mm) the Weldon
+       holder sets, on mg-magnifying-bracket-05-neck's last level (the neck's face) at the end of a pass,
        X 9.525: its side on the foot's underside. Square end drawn as the
-       near half of the end face, 12 % deep. The collet is yellow (it turns
-       with the cutter) and schematic: its size is not on record. -->
+       near half of the end face, 12 % deep. The holder is yellow (it turns
+       with the cutter) and schematic. -->
   <path class="cutter" d="M139.7 264.9L139.7 151.2L107.9 151.2L107.9 264.9A15.9 3.8 0 0 0 139.7 264.9Z"/>
   <rect class="cutter" x="96" y="121" width="55.4" height="30.25"/>
   <line class="arrow" x1="180" y1="200" x2="145" y2="200"/>
   <line class="leader" x1="151.4" y1="128" x2="250" y2="114"/>
   <circle class="leader-dot" cx="151.4" cy="128" r="2"/>
-  <text class="label" x="254" y="118">the collet: the end mill {{process.neck_mill_projection_min_mm:in.2dot}}–2.00 out, so it passes above the foot</text>
+  <text class="label" x="254" y="118">the Weldon holder: the long end mill {{process.neck_mill_projection_mm:in.2dot}} out, so it passes above the foot</text>
   <circle class="datum" cx="100" cy="300" r="3.5"/>
   <text class="datum-label" x="20" y="320">X0 the seat</text>
   <text class="datum-label" x="20" y="336">Z0 the stacks (O)</text>

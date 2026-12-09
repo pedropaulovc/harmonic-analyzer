@@ -2,6 +2,7 @@
 
 import _thread
 import atexit
+import hashlib
 import importlib
 import importlib.util
 import os
@@ -28,6 +29,12 @@ _SCRATCH = tempfile.TemporaryDirectory(
 atexit.register(_SCRATCH.cleanup)
 # Never pull from or publish to the shared remote cache (the default mode is rw).
 os.environ["HARMONIC_REMOTE_CACHE_MODE"] = "off"
+# CI splits check:recipe across jobs (.github/workflows/offline-gates.yml):
+# HARMONIC_TEST_SHARD="i/N" keeps only the tests whose node id hashes to shard
+# i of N (pytest_collection_modifyitems). Read once and removed, so a pytest
+# that a test starts runs its whole selection; xdist workers get it from the
+# controller instead (pytest_configure_node).
+_TEST_SHARD = os.environ.pop("HARMONIC_TEST_SHARD", None)
 # Never reach the real build farm: no inherited executor or farm run identity,
 # and a pool configuration path that does not exist.
 for _name in [*os.environ]:
@@ -419,6 +426,8 @@ def pytest_configure(config):
     and whatever ``NOSW_GUARD`` says, the watchdog's hard exit is refused the
     same way instead of ending pytest.
     """
+    if _TEST_SHARD:
+        _test_shard(_TEST_SHARD)  # a bad value fails before any worker starts
     _install_cloud_guard(config)
     _memoize_doit_plugin_entry_points()
     if "HARMONIC_BUILDGRAPH_CACHE" not in os.environ:
@@ -633,3 +642,38 @@ def saved_native_bytes():
         )
 
     return native
+
+
+def _test_shard(shard: str) -> tuple[int, int]:
+    """``(i, N)`` from ``HARMONIC_TEST_SHARD`` (``i/N``, ``1 <= i <= N``)."""
+    index, _, count = shard.partition("/")
+    if not all(part.isascii() and part.isdigit() for part in (index, count)) or not (
+        1 <= int(index) <= int(count)
+    ):
+        raise pytest.UsageError(f"HARMONIC_TEST_SHARD must be i/N with 1 <= i <= N, not {shard!r}")
+    return int(index), int(count)
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_configure_node(node):
+    """xdist controller: hand this session's test shard to each worker."""
+    node.workerinput["harmonic_test_shard"] = _TEST_SHARD
+
+
+def pytest_collection_modifyitems(config, items):
+    """Keep only this session's test shard (``HARMONIC_TEST_SHARD``, ``i/N``).
+
+    A test's shard is a hash of its node id, so the N shards partition every
+    selection exactly: each test runs in one shard, whatever else is added or
+    removed, and xdist workers collecting the same files agree on it."""
+    shard = getattr(config, "workerinput", {}).get("harmonic_test_shard", _TEST_SHARD)
+    if not shard:
+        return
+    index, count = _test_shard(shard)
+    keep, drop = [], []
+    for item in items:
+        bucket = int.from_bytes(hashlib.sha256(item.nodeid.encode()).digest()[:8], "big")
+        (keep if bucket % count == index - 1 else drop).append(item)
+    if drop:
+        config.hook.pytest_deselected(items=drop)
+    items[:] = keep

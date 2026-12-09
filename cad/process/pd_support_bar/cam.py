@@ -682,8 +682,8 @@ def context(
     step_max = p["face_stepover_max_mm"]
     for name in ("top face", "end a"):
         _same(plan, name, "cutter_dia_mm", em, "the end mill's diameter")
-    # The top skim runs at its measured setting, END A (deeper than it was
-    # measured) at the chart's.
+    # The top skim and END A each read their own setting (both the Haas
+    # chart's today; #4074 and #4075 may part them).
     face_rpm, face_feed = _setting(plan, shop, "top face")
     end_rpm, end_feed = _setting(plan, shop, "end a")
     _agree(plan, "face_cutter_dia_mm", em)
@@ -701,13 +701,13 @@ def context(
     _same(plan, "end a", "axial_doc_mm", -end_z, "process.end_axial_doc_mm")
     if em_record["flute_length_mm"] < -end_z:
         raise ValueError("the 1/2 in end mill's flutes are shorter than END A's cut")
-    # The end mill's collet: its nose half_mill_projection_mm above the tip
-    # stays clear of the bar's top (over the jaws, the risers and the pin)
-    # at the deepest end-mill cut, END A's one level.
+    # The end mill's Weldon holder: its face half_mill_projection_mm above
+    # the tip stays clear of the bar's top (over the jaws, the risers and the
+    # pin) at the deepest end-mill cut, END A's one level.
     em_depth = max(width_max - height, -end_z)
     if p["half_mill_projection_mm"] < em_depth + CLEAR_MM:
         raise ValueError(
-            f"the 1/2 in end mill's collet would reach the bar {em_depth:.3f} below its top"
+            f"the 1/2 in end mill's holder would reach the bar {em_depth:.3f} below its top"
         )
     end_faces = _end_stations(skim, 0.0, end_step)
 
@@ -1029,11 +1029,13 @@ def context(
     }
     models = {"top": "top", "a": "front", "b": "front", "c": "back"}
 
+    # The end mill's flutes from the face setting it runs at.
+    face_setting = shop["settings"][_op_with_cut(plan, "top face")[0]["settings"]]
     em_tool = {
         "tool": "em-half",
         "dia": em,
         "shape": "endmill",
-        "flutes": 3,
+        "flutes": face_setting["flutes"],
         "rpm": face_rpm,
         "feed": face_feed,
         "plunge": face_feed,

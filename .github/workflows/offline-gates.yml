@@ -1,9 +1,16 @@
 name: Offline gates
 
-# SolidWorks-free work on Windows runners: the doit check:* gates, and CAM
-# posted under FreeCAD from feature bundles restored from the remote cache.
+# SolidWorks-free work on Windows runners: the doit check:* gates. CAM posted
+# under FreeCAD is the separate Offline CAM workflow (offline-cam.yml).
 # Advisory for now (owner rulings 2026-11-29): not a required check; a red run
 # must be explained in the PR.
+#
+# Incremental: each job keeps doit's state and the gates' stamps in the actions
+# cache, so doit skips a gate whose dependencies (compared by content; see
+# .github/scripts/ci_doit_state.py) are unchanged since it last passed in that
+# job. A PR restores its own latest state, else main's. check:recipe, the long
+# pole, runs as RECIPE_SHARDS jobs, each running the tests that hash to its
+# shard (conftest.py, HARMONIC_TEST_SHARD) and keeping its own state.
 on:
   pull_request:
   push:
@@ -18,19 +25,33 @@ concurrency:
   group: offline-gates-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # Never pull from or publish to the shared Azure artefact cache; these jobs
+  # hold no Azure credentials. The test suite's own cloud guard (conftest.py)
+  # stays active underneath.
+  HARMONIC_REMOTE_CACHE_MODE: 'off'
+  # No collector on the runner: the OTLP exporters' loopback probe finds
+  # none and disables them (fail silent); JSONL capture stays in cad/out.
+  # Name every skipped test and its reason in the log.
+  PYTEST_ADDOPTS: '-rs'
+  # The recipe rows of the matrix below (and the job name): changing it
+  # reshuffles every test's shard, and the state key names it.
+  RECIPE_SHARDS: '4'
+
 jobs:
   check:
+    name: ${{ matrix.gates == 'recipe' && format('check:recipe {0}/4', matrix.shard) || 'check' }}
     runs-on: windows-latest
     timeout-minutes: 60
-    env:
-      # Never pull from or publish to the shared Azure artefact cache; this job
-      # holds no Azure credentials. The test suite's own cloud guard
-      # (conftest.py) stays active underneath.
-      HARMONIC_REMOTE_CACHE_MODE: 'off'
-      # No collector on the runner: the OTLP exporters' loopback probe finds
-      # none and disables them (fail silent); JSONL capture stays in cad/out.
-      # Name every skipped test and its reason in the log.
-      PYTEST_ADDOPTS: '-rs'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { gates: other, shard: 0 }
+          - { gates: recipe, shard: 1 }
+          - { gates: recipe, shard: 2 }
+          - { gates: recipe, shard: 3 }
+          - { gates: recipe, shard: 4 }
     steps:
       # No submodules: `references` is excluded from builds (.farm-sources.json).
       - uses: actions/checkout@v7
@@ -45,126 +66,79 @@ jobs:
           cache-dependency-glob: uv.lock
       - name: uv sync
         run: uv sync --frozen
+      # The key names everything a gate's verdict can depend on that no doit
+      # file_dep tracks: the OS image family and the exact Python (the image's,
+      # not uv-managed), the locked environment and this workflow (the
+      # commands, the environment and the shard count), and the test session
+      # setup that is no file_dep of the gates outside check:recipe
+      # (conftest.py, the child guards). Not the image's full
+      # version: GitHub rolls a new one out over days, runner by runner, and a
+      # state keyed on it would miss on every other run meanwhile.
+      - name: State key
+        id: key
+        shell: pwsh
+        env:
+          # A branch name is the PR author's: pass it as data, never as code.
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          $python = uv run --frozen python -c "import platform; print(platform.python_implementation() + platform.python_version())"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $prefix = "offline-gates-v1-${{ matrix.gates }}-${{ matrix.shard }}of$env:RECIPE_SHARDS-$env:ImageOS-$python-${{ hashFiles('uv.lock', 'pyproject.toml', '.python-version', '.github/workflows/offline-gates.yml', '.github/scripts/ci_doit_state.py', '**/conftest.py', '!.venv/**', '!cad/out/**', 'tests/_child_guard/*.py') }}"
+          # main by name (every PR's fallback); any other branch by a digest of
+          # its name, which no character or length of it can break.
+          $branch = if ($env:BRANCH -eq 'main') { 'main' } else {
+            'b' + (-join ([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($env:BRANCH)) | ForEach-Object { $_.ToString('x2') })).Substring(0, 16)
+          }
+          "prefix=$prefix" >> $env:GITHUB_OUTPUT
+          "branch=$prefix-$branch-" >> $env:GITHUB_OUTPUT
+      - name: Restore gate state
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            cad/out/.doit.db
+            cad/out/reports/check-*.ok
+          key: ${{ steps.key.outputs.branch }}${{ github.run_id }}-${{ github.run_attempt }}
+          # This branch's latest state, else main's (a PR may read its base's
+          # and the default branch's caches, and no other branch's).
+          restore-keys: |
+            ${{ steps.key.outputs.branch }}
+            ${{ steps.key.outputs.prefix }}-main-
+      - name: Compare restored deps by content
+        run: uv run --frozen python .github/scripts/ci_doit_state.py
       - name: Offline gates
+        id: gates
         shell: pwsh
         # Every-build gates come from dodo._CHECK_NAMES, so a new one is picked
-        # up here. check:recipe (the long pole) is scheduled first.
+        # up here.
         run: |
-          $gates = uv run --frozen python -c "import dodo; names = sorted(dodo._CHECK_NAMES, key=lambda n: n != 'recipe'); print(' '.join(f'check:{n}' for n in names))"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # The runner is this job's alone: let the gates use every CPU, not
+          # the 80% the host-wide budget leaves a shared workstation
+          # (DEVELOPING.md, Recipe gate scheduling).
+          $env:HARMONIC_LOCAL_CHECK_CPU_SLOTS = $env:NUMBER_OF_PROCESSORS
+          if ('${{ matrix.gates }}' -eq 'recipe') {
+            $env:HARMONIC_TEST_SHARD = "${{ matrix.shard }}/$env:RECIPE_SHARDS"
+            $gates = 'check:recipe'
+          } else {
+            $gates = uv run --frozen python -c "import dodo; print(' '.join(f'check:{n}' for n in sorted(dodo._CHECK_NAMES) if n != 'recipe'))"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
           Write-Output "gates: $gates"
           uv run --frozen python -m doit --continue -n $env:NUMBER_OF_PROCESSORS @($gates -split ' ')
+      # doit records a gate only once it passed, and checkpoints after each
+      # one, so the state is worth keeping whatever the outcome, even when a
+      # newer push cancelled this run.
+      - name: Save gate state
+        if: always() && steps.gates.outcome != 'skipped'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            cad/out/.doit.db
+            cad/out/reports/check-*.ok
+          key: ${{ steps.key.outputs.branch }}${{ github.run_id }}-${{ github.run_attempt }}
       - name: Upload logs
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: offline-gates-logs-${{ github.run_id }}-${{ github.run_attempt }}
-          path: cad/out/logs/
-          if-no-files-found: warn
-
-  cam:
-    # OIDC tokens exist only for this repository's own branches; a fork PR
-    # cannot read the cache.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: windows-latest
-    timeout-minutes: 60
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      FREECAD_VERSION: '26.3'
-      FREECAD_ASSET: 'FreeCAD_26.3-Windows-x86_64.7z'
-      FREECAD_SHA256: '097f7bb05e43770583599ed9f079ae3a70649be23a776fa7c426cb33c3413a5a'
-      PYTEST_ADDOPTS: '-rs'
-    steps:
-      # The PR head itself, not the merge with main: the cache holds the
-      # author's farm build of this commit, at this commit's keys.
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          submodules: false
-          persist-credentials: false
-      # This job's own scripts come from the commit this workflow file was
-      # read from (on a PR, the merge with main), not from the head above: a
-      # head branched before the scripts landed has none of them.
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          path: _workflow
-          sparse-checkout: .github/scripts
-          submodules: false
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.4.0
-        with:
-          enable-cache: true
-          cache-python: true
-          cache-dependency-glob: uv.lock
-      - name: uv sync
-        run: uv sync --frozen
-      # Keyless: GitHub OIDC federated to the id-harmonic-ci-cache-reader
-      # managed identity (Storage Blob Data Reader on the cache container only).
-      - uses: azure/login@v3.1.0
-        with:
-          client-id: 70daf5bc-95de-4217-b65f-a3737e58de1b
-          tenant-id: 6f10d2eb-7cce-444c-bf11-d6fe61d7b8f8
-          allow-no-subscriptions: true
-      - name: Cache identity is read-only
-        shell: pwsh
-        run: ./_workflow/.github/scripts/cache_reader_probe.ps1
-      # Fail fast, before FreeCAD: probe every cache leaf the cam:* closure
-      # needs and list all the missing ones with the farm command that
-      # publishes them, instead of finding them one by one in the CAM step.
-      - name: CAM cache preflight
-        env:
-          HARMONIC_REMOTE_CACHE_MODE: ro
-          HARMONIC_EXECUTOR: restore-only
-        run: uv run --frozen python _workflow/.github/scripts/cam_ci.py --probe-only
-      - name: Cache FreeCAD
-        id: freecad-cache
-        uses: actions/cache@v6
-        with:
-          path: ${{ runner.temp }}/freecad.7z
-          key: freecad-${{ env.FREECAD_VERSION }}-${{ env.FREECAD_SHA256 }}
-      - name: Download FreeCAD
-        if: steps.freecad-cache.outputs.cache-hit != 'true'
-        shell: pwsh
-        run: |
-          curl.exe -fsSL --retry 3 -o "$env:RUNNER_TEMP/freecad.7z" "https://github.com/FreeCAD/FreeCAD/releases/download/$env:FREECAD_VERSION/$env:FREECAD_ASSET"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Install FreeCAD
-        shell: pwsh
-        run: |
-          $archive = "$env:RUNNER_TEMP/freecad.7z"
-          $actual = (Get-FileHash -Algorithm SHA256 $archive).Hash.ToLowerInvariant()
-          if ($actual -ne $env:FREECAD_SHA256) { throw "FreeCAD archive SHA-256 $actual, expected $env:FREECAD_SHA256" }
-          7z x -y -bso0 "-o$env:RUNNER_TEMP/freecad" $archive
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $exe = Get-ChildItem "$env:RUNNER_TEMP/freecad" -Recurse -Filter freecadcmd.exe | Select-Object -First 1
-          if (-not $exe) { throw 'no freecadcmd.exe in the FreeCAD archive' }
-          "HARMONIC_FREECAD=$($exe.FullName)" >> $env:GITHUB_ENV
-          & $exe.FullName --version
-      # Fails loud (no skip) when FreeCAD is unusable, so the control below runs.
-      - name: FreeCAD positive control
-        run: |
-          uv run --frozen python -c "import sys; sys.path.insert(0, 'cad/scripts'); import cam_nc; print(cam_nc.resolve_freecadcmd())"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          uv run --frozen python -m pytest -q -p no:cacheprovider cad/scripts/test_cam_nc_freecad.py
-      - name: CAM
-        env:
-          HARMONIC_REMOTE_CACHE_MODE: ro
-          HARMONIC_EXECUTOR: restore-only
-        run: uv run --frozen python _workflow/.github/scripts/cam_ci.py
-      - name: Upload NC programs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: cam-nc-${{ github.run_id }}-${{ github.run_attempt }}
-          path: cad/out/nc/
-          if-no-files-found: ignore
-      - name: Upload logs
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: cam-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          name: offline-gates-logs-${{ matrix.gates }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: cad/out/logs/
           if-no-files-found: warn

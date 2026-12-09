@@ -23,8 +23,9 @@ seat every bar at least half its width. Foot ends past the left jaw side:
 ch-amplitude-bar-01-foot-end faces them, ch-amplitude-bar-02-foot-notch saws the foot notch. Rolled over, top ends past the
 right jaw side: ch-amplitude-bar-03-top-end faces them to the length, ch-amplitude-bar-04-top-notch saws the top notch,
 ch-amplitude-bar-05-pin-hole spots, drills and reams the pin holes through both cheeks. The riser
-lifts the bars so each holder's nose, its tool set out by its stated
-projection, stays above the jaw tops at the deepest cut. ch-amplitude-bar-00-riser-face, once for a
+lifts the bars so each holder's nose (the Weldon holder's face, the drill
+chuck's), its tool set out by its stated projection, stays above the jaw
+tops at the deepest cut. ch-amplitude-bar-00-riser-face, once for a
 new riser, faces its two blocks side by side along the jaws, each standing
 across them on both 1 in parallels, their tops over the jaw tops: passes
 past both jaw sides, from over the fixed jaw to past the moving jaw. Every
@@ -89,7 +90,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 LOAD_FIRST_TOOL = ("ch-amplitude-bar-00-riser-face", "ch-amplitude-bar-01-foot-end", "ch-amplitude-bar-03-top-end", "ch-amplitude-bar-05-pin-hole")
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the cutoff saw, the press and the files are not).
-CAM_TOOLS = ("em-half", "saw", "spot", "drill-49", "reamer-0775")
+CAM_TOOLS = ("em-half", "saw", "spot", "drill-49", "reamer-0775", "em-half-long")
 IN = 25.4
 # ANSI #1 combined drill and countersink, 60° included (McMaster 2925A11,
 # "for 3/64 in drill bit"): the shop record names the tool, not its geometry.
@@ -818,13 +819,15 @@ def context(
             f"process.saw_drive_torque_max_nm {drive:.1f}"
         )
 
-    # Ends: the end mill on its side, full height in one level.
-    em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
+    # Ends: the long end mill (Haas 03-0074) on its side, full height in one
+    # level.
+    em = _shop_tool(plan, shop, "em-half-long")["diameter_mm"]
     r = em / 2
     _agree(plan, "face_cutter_dia_mm", em)
     em_rpm, em_feed = _setting(plan, shop, "foot end")
     if _setting(plan, shop, "top end") != (em_rpm, em_feed):
         raise ValueError("'top end' runs at another setting than 'foot end'")
+    em_flutes = shop["settings"][_op_with_cut(plan, "foot end")[0]["settings"]]["flutes"]
     if not math.isclose(_cut(plan, "foot end", "radial_woc_mm"), skim, abs_tol=1e-6):
         raise ValueError("'foot end' radial_woc_mm is not process.foot_skim_mm")
     step = p["end_step_max_mm"]
@@ -836,20 +839,22 @@ def context(
             raise ValueError(
                 f"'{name}' axial_doc_mm is under the bar's height and the tip's overrun"
             )
-    projection("the end mill", end_z, "half_mill_projection_min_mm", "half_mill_oal_mm")
-    # ch-amplitude-bar-01-foot-end and ch-amplitude-bar-03-top-end leave T1 parked over the saw's touch-off station, its tip
+    projection(
+        "the long end mill", end_z, "half_mill_long_projection_mm", "half_mill_long_oal_mm"
+    )
+    # ch-amplitude-bar-01-foot-end and ch-amplitude-bar-03-top-end leave the long end mill parked over the saw's touch-off station, its tip
     # CLEAR_MM over the bars' top, and higher if the arbor mounted in its
     # place (its lowest point no more than saw_arbor_length_mm from the nose;
-    # T1's tip at least its collet and projection out) would hang lower than
-    # that: the saw never moves in X or Y on a height the controller does not
-    # know.
+    # the end mill's tip its Weldon holder and projection out) would hang
+    # lower than that: the saw never moves in X or Y on a height the
+    # controller does not know.
     park_z = (
         section
         + CLEAR_MM
         + max(
             0.0,
             p["saw_arbor_length_mm"]
-            - (p["r8_collet_gauge_mm"] + p["half_mill_projection_min_mm"]),
+            - (p["weldon_holder_gauge_mm"] + p["half_mill_long_projection_mm"]),
         )
     )
     _agree(plan, "saw_park_z_mm", park_z)
@@ -963,7 +968,7 @@ def context(
         "top_light": ([radius - lights["top"]], top_zs[:1], saw_y),
         "top_notch": (top_saw_x, top_zs, saw_y),
     }
-    # The end mill's programs end with T1 parked for the saw's mounting and
+    # The long end mill's programs end with it parked for the saw's mounting and
     # touch-off: up to the park height, then along X past the ends, then
     # along Y over the bar against the fixed jaw.
     park = {
@@ -986,7 +991,7 @@ def context(
         "top_light": "top",
         "top_notch": "top",
     }
-    end_mill = ("em-half", em, "endmill", 3, em_rpm, em_feed)
+    end_mill = ("em-half-long", em, "endmill", em_flutes, em_rpm, em_feed)
     slitting = ("saw", saw, "slittingsaw", None, saw_rpm, saw_feed)
     tools_of = {
         key: slitting if key.endswith(("_light", "_notch")) else end_mill
@@ -1064,8 +1069,12 @@ def context(
         raise ValueError("'riser face' radial_woc_mm is not within the cutter's radius")
     if not math.isclose(_cut(plan, "riser face", "axial_doc_mm"), face, abs_tol=1e-6):
         raise ValueError("'riser face' axial_doc_mm is not process.riser_face_mm")
-    if _setting(plan, shop, "riser face") != (em_rpm, em_feed):
-        raise ValueError("'riser face' runs at another setting than 'foot end'")
+    # The riser is faced with the 1/2 in end mill (Haas 03-0060) on its own
+    # setting.
+    riser_em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
+    _agree(plan, "face_cutter_dia_mm", riser_em)
+    riser_rpm, riser_feed = _setting(plan, shop, "riser face")
+    riser_flutes = shop["settings"][_op_with_cut(plan, "riser face")[0]["settings"]]["flutes"]
     riser_ys = [r - face_woc]
     while riser_ys[-1] - r > -length_max - FACE_OVERHANG_MM + 1e-9:
         riser_ys.append(riser_ys[-1] - face_woc)
@@ -1075,12 +1084,12 @@ def context(
         0,
         {
             "tool": "em-half",
-            "dia": em,
+            "dia": riser_em,
             "shape": "endmill",
-            "flutes": 3,
-            "rpm": em_rpm,
-            "feed": em_feed,
-            "plunge": em_feed,
+            "flutes": riser_flutes,
+            "rpm": riser_rpm,
+            "feed": riser_feed,
+            "plunge": riser_feed,
             "frame": "foot",
             "label": "riser face",
             "stock": (
@@ -1109,7 +1118,7 @@ def context(
             "tool_changes",
             {"z_top": 0.0, "tools": [numbers["em-half"]], "loads_first": True},
         ],
-        [name, "spindle", {"rpm": [[em_rpm]]}],
+        [name, "spindle", {"rpm": [[riser_rpm]]}],
         [name, "pauses", {"z_top": 0.0, "count": 0}],
         [name, "depth", {"z_min": _r(-face)}],
         [name, "rapids_clear", {"z_top": 0.0}],
@@ -1239,7 +1248,7 @@ def context(
     tn = numbers
     expect: list[list[Any]] = list(riser_expect)
     for name, key, final, raw, max_step, direction, rpm, tool, loads in (
-        ("ch-amplitude-bar-01-foot-end", "foot_end", -r, -r - skim, skim, -1, em_rpm, "em-half", True),
+        ("ch-amplitude-bar-01-foot-end", "foot_end", -r, -r - skim, skim, -1, em_rpm, "em-half-long", True),
         (
             "ch-amplitude-bar-02-foot-notch",
             "foot_notch",
@@ -1259,7 +1268,7 @@ def context(
             step,
             1,
             em_rpm,
-            "em-half",
+            "em-half-long",
             True,
         ),
         (
@@ -1275,7 +1284,7 @@ def context(
         ),
     ):
         zs = side[key][1]
-        cutter_r = r if tool == "em-half" else radius
+        cutter_r = r if tool == "em-half-long" else radius
         expect += [
             [
                 name,

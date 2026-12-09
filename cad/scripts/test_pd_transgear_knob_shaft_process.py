@@ -347,8 +347,13 @@ def test_the_holds_are_the_headers() -> None:
     # Setup 6: the jaws on the tips, inside the 4-jaw's grip range.
     lo, _hi = SHOP["workholding"]["chuck-4jaw-6"]["grip_range_mm"]
     assert TIPS["dia"][0] > lo
+    assert P["tips_dia_mm"] == pytest.approx(TIPS["dia"][1], abs=1e-4)
     stickout = P["s6_jaw_back_in"] + P["stub_end_z_in"]
     assert P["s6_stickout_mm"] == pytest.approx(stickout * IN, abs=1e-3)
+    s6_hold = PLAN["setups"][5]["lathe_hold"]
+    assert isinstance(s6_hold, dict)
+    assert s6_hold["chuck"] == "chuck-4jaw-6"
+    assert s6_hold["stickout_mm"] == "{{process.s6_stickout_mm}}"
     # Setup 7: .12 out on the journal, inside three diameters.
     assert P["s7_out_in"] < 3 * P["journal_dia_mm"] / IN
     assert P["journal_dia_mm"] > SHOP["workholding"]["chuck-3jaw-6"]["grip_range_mm"][0]

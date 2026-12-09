@@ -85,7 +85,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the tap, the saw and the files are not).
-CAM_TOOLS = ("em-half", "spot", "drill-37", "drill-7", "tap-guide")
+CAM_TOOLS = ("em-half", "spot", "drill-37", "drill-7", "tap-guide", "em-half-long")
 IN = 25.4
 # ANSI #2 combined drill and countersink, 60° included: the shop record names
 # the tool, not its geometry.
@@ -180,6 +180,11 @@ def _setting(
                 f"'{cut}' {key} {_cut(plan, cut, key):g} is not its setting's {expected:g}"
             )
     return rpm, feed
+
+
+def _flutes(plan: dict[str, Any], shop: dict[str, Any], cut: str) -> int:
+    """The flutes of the shop setting the operation holding ``cut`` names."""
+    return shop["settings"][_op_with_cut(plan, cut)[0]["settings"]]["flutes"]
 
 
 def _shop_tool(plan: dict[str, Any], shop: dict[str, Any], tool: str) -> dict[str, Any]:
@@ -495,6 +500,8 @@ def context(
     _agree(plan, "width_level_mm", (w_max - width) / len(width_levels))
 
     em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
+    if not math.isclose(_shop_tool(plan, shop, "em-half-long")["diameter_mm"], em, abs_tol=1e-6):
+        raise ValueError("the long end mill is not the end mill's Ø")
     d37 = _shop_tool(plan, shop, "drill-37")["diameter_mm"]
     d7 = _shop_tool(plan, shop, "drill-7")["diameter_mm"]
     tap_drill = _shop_tool(plan, shop, "tap-1-4-20")["tap_drill_mm"]
@@ -520,25 +527,27 @@ def context(
             raise ValueError(
                 f"'{name}' cutter Ø{_cut(plan, name, 'cutter_dia_mm')}, the end mill is Ø{em}"
             )
-    # F and the seat (mg-magnifying-bracket-01-width, mg-magnifying-bracket-02-seat) run at their measured setting; mg-magnifying-bracket-03-notch to mg-magnifying-bracket-06-nose
-    # (the notch's full-width stepovers, the neck at a longer stick-out, the
-    # nose's deep finish) at the chart's, one speed among them.
+    # F and the seat (mg-magnifying-bracket-01-width, mg-magnifying-bracket-02-seat) run at the 1/2 in end mill's
+    # side-milling setting; mg-magnifying-bracket-03-notch and mg-magnifying-bracket-04-low (the notch's full-width
+    # stepovers) at its slotting setting; mg-magnifying-bracket-05-neck with the long end mill at its own;
+    # mg-magnifying-bracket-06-nose at the side-milling setting.
     face_rpm, face_feed = _setting(plan, shop, "width")
     if _setting(plan, shop, "seat") != (face_rpm, face_feed):
         raise ValueError("'seat' runs at another setting than 'width'")
-    chart_rpm, chart_feed = _setting(plan, shop, "high side")
+    notch_rpm, notch_feed = _setting(plan, shop, "high side")
     for name in (
         "low side",
-        "neck",
         "notch",
         "foot wall",
         "notch through",
         "foot wall through",
-        "nose rough",
-        "nose finish",
     ):
-        if _setting(plan, shop, name) != (chart_rpm, chart_feed):
+        if _setting(plan, shop, name) != (notch_rpm, notch_feed):
             raise ValueError(f"'{name}' runs at another setting than 'high side'")
+    neck_rpm, neck_feed = _setting(plan, shop, "neck")
+    nose_rpm, nose_feed = _setting(plan, shop, "nose rough")
+    if _setting(plan, shop, "nose finish") != (nose_rpm, nose_feed):
+        raise ValueError("'nose finish' runs at another setting than 'nose rough'")
     for name, woc in (
         ("width", skim_step),
         ("seat", skim_step),
@@ -803,8 +812,26 @@ def context(
     def tool(key: str, rpm: float, feed: float, **extra: Any) -> dict[str, Any]:
         return {"tool": key, "rpm": rpm, "feed": feed, "plunge": feed, **extra}
 
-    em_tool = tool("em-half", face_rpm, face_feed, dia=em, shape="endmill", flutes=3)
-    chart_tool = {**em_tool, "rpm": chart_rpm, "feed": chart_feed, "plunge": chart_feed}
+    em_tool = tool(
+        "em-half", face_rpm, face_feed, dia=em, shape="endmill", flutes=_flutes(plan, shop, "width")
+    )
+    notch_tool = {
+        **em_tool,
+        "rpm": notch_rpm,
+        "feed": notch_feed,
+        "plunge": notch_feed,
+        "flutes": _flutes(plan, shop, "high side"),
+    }
+    nose_tool = {
+        **em_tool,
+        "rpm": nose_rpm,
+        "feed": nose_feed,
+        "plunge": nose_feed,
+        "flutes": _flutes(plan, shop, "nose rough"),
+    }
+    neck_tool = tool(
+        "em-half-long", neck_rpm, neck_feed, dia=em, shape="endmill", flutes=_flutes(plan, shop, "neck")
+    )
     spot_tool = tool(
         "spot",
         spot_rpm,
@@ -862,20 +889,20 @@ def context(
     # mg-magnifying-bracket-05-neck and mg-magnifying-bracket-06-nose stand the part on edge: the foot rises to the part's
     # width above O. Every section opens and closes at ``travel``, above the
     # foot and every jaw, so no XY rapid after an M6 can reach either. At the
-    # neck's last level the end mill stands beside the foot: its projection
-    # out of the collet keeps the collet above the foot's top, and a 3 in
-    # end mill still has 1 in in the collet.
+    # neck's last level the long end mill stands beside the foot: its
+    # projection out of the Weldon holder keeps the holder's face above the
+    # foot's top, and the 4 in end mill still has 1 in in the holder.
     travel = _r(width + CLEAR_MM)
-    projection = p["neck_mill_projection_min_mm"]
+    projection = p["neck_mill_projection_mm"]
     if projection < width - neck + CLEAR_MM:
         raise ValueError(
-            "neck_mill_projection_min_mm: the collet reaches the foot at the "
+            "neck_mill_projection_mm: the holder reaches the foot at the "
             "neck's last level"
         )
-    if projection > p["half_mill_oal_mm"] - IN:
+    if projection > p["neck_mill_oal_mm"] - IN:
         raise ValueError(
-            "neck_mill_projection_min_mm: less than 1 in of the end mill left "
-            "in the collet"
+            "neck_mill_projection_mm: less than 1 in of the end mill left "
+            "in the holder"
         )
     # After each level's zigzag, one pass along the foot's underside at its
     # station, from beside L to beside H (climb: the foot on the cutter's
@@ -958,8 +985,8 @@ def context(
             ]
     nose_lines.append(f"G0 Z{travel:.3f}")
     # The end mill set half_mill_projection_mm out (mg-magnifying-bracket-01-width to mg-magnifying-bracket-04-low and, at the
-    # shortest, mg-magnifying-bracket-06-nose): its collet's nose clears the stock's top and the jaw
-    # tops at each program's deepest end-mill cut. mg-magnifying-bracket-05-neck's longer set is
+    # shortest, mg-magnifying-bracket-06-nose): its holder's face clears the stock's top and the jaw
+    # tops at each program's deepest end-mill cut. mg-magnifying-bracket-05-neck's long end mill is
     # checked above.
     for program, deepest, highest in (
         ("mg-magnifying-bracket-01-width", width, max(w_max, jaw_h)),
@@ -970,7 +997,7 @@ def context(
     ):
         if deepest + p["half_mill_projection_mm"] < highest + CLEAR_MM:
             raise ValueError(
-                f"{program}: the end mill's collet would reach the part or the jaws"
+                f"{program}: the end mill's holder would reach the part or the jaws"
             )
 
     def from_travel(lines: list[str]) -> list[str]:
@@ -1036,14 +1063,14 @@ def context(
             ],
         },
         {
-            **chart_tool,
+            **notch_tool,
             "frame": "notch",
             "label": "notch",
             "stock": stocks["notch"],
             "ops": [["notch", "face H, mill the notch", high_lines[:-1] + notch_lines]],
         },
         {
-            **chart_tool,
+            **notch_tool,
             "frame": "low",
             "label": "low side",
             "stock": stocks["low"],
@@ -1056,14 +1083,14 @@ def context(
             ],
         },
         {
-            **chart_tool,
+            **neck_tool,
             "frame": "neck",
             "label": "neck",
             "stock": stocks["neck"],
             "ops": [["neck", "face the neck, square the corner", neck_lines]],
         },
         {
-            **chart_tool,
+            **nose_tool,
             "frame": "nose",
             "label": "nose",
             "stock": stocks["nose"],
@@ -1267,7 +1294,7 @@ def context(
             ["keep_out", {"radius": radius, "boxes": keep[frame]}],
         ]
 
-    def single(name, top, z_min, checks, rpm, change_top=None) -> list[list[Any]]:
+    def single(name, top, z_min, checks, rpm, change_top=None, tool="em-half") -> list[list[Any]]:
         """``change_top``: what an XY rapid after the M6 must clear, when it
         stands higher than the stock top (the foot, mg-magnifying-bracket-05-neck)."""
         return [
@@ -1276,7 +1303,7 @@ def context(
                 "tool_changes",
                 {
                     "z_top": top if change_top is None else change_top,
-                    "tools": [tn["em-half"]],
+                    "tools": [tn[tool]],
                     "loads_first": True,
                 },
             ],
@@ -1365,14 +1392,14 @@ def context(
         t_max,
         split,
         notch_checks("notch", t_max, high_level, split, notch_xs, air_x, 1.0),
-        chart_rpm,
+        notch_rpm,
     )
     expect += single(
         "mg-magnifying-bracket-04-low",
         high_level,
         through,
         notch_checks("low", high_level, thick, through, through_xs, -air_x, -1.0),
-        chart_rpm,
+        notch_rpm,
     )
     corner_points = [[_r(foot + 0.1), _r(y)] for y in (-0.1, -thick / 2, -thick + 0.1)]
     expect += single(
@@ -1399,8 +1426,9 @@ def context(
             ["cleared", {"points": corner_points, "radius": r, "z": _r(neck)}],
             ["keep_out", {"radius": r, "boxes": keep["neck"]}],
         ],
-        chart_rpm,
+        neck_rpm,
         change_top=width,
+        tool="em-half-long",
     )
 
     name = "mg-magnifying-bracket-06-nose"
@@ -1414,7 +1442,7 @@ def context(
                 "loads_first": True,
             },
         ],
-        [name, "spindle", {"rpm": [[chart_rpm], [spot_rpm], [tap_rpm]]}],
+        [name, "spindle", {"rpm": [[nose_rpm], [spot_rpm], [tap_rpm]]}],
         [name, "pauses", {"z_top": neck, "count": 0}],
         [name, "depth", {"z_min": _r(tap_tip)}],
     ]

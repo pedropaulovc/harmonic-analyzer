@@ -105,6 +105,20 @@ rpm = 1300
 chip_load_mm_per_tooth = 0.0508  # .002 in; 1300 × 3 × .002 = 7.8 in/min
 flutes = 3
 feed_unit = "in/min"
+# Haas 03-0060 (common.toml tools.endmill-ferrous-1-2-var-4fl) on the same
+# 4140 HT: chart setting, NOT measured; #4078 replaces it. Haas Tooling
+# "4-Flute Variable Pitch Feeds & Speeds" (HSPM, Style 2, PDF read
+# 2026-12-09), group P3 (alloy steels, <35 HRC, <330 HB), side milling:
+# 390-520 SFM, .0029 in/tooth at 1/2 in. 390 SFM is 2979 rpm at 1/2 in, over
+# the mill's 2800 top, so 2800 (367 ft/min). 2800 × 4 × .0029 = 32.5 in/min.
+[settings.endmill-ferrous-1-2-var-4fl-4140-ht-haas]
+fluid = "mill"
+tool = "endmill-ferrous-1-2-var-4fl"
+material = "4140-ht-28-32-hrc"
+rpm = 2800
+chip_load_mm_per_tooth = 0.07366  # .0029 in
+flutes = 4
+feed_unit = "in/min"
 # MHA-SM-03 summing lever's two knife inserts (cad/process/sm_summing_lever/
 # plan.toml), cut from 1/2 in 4140 HT round on the PM-30MV with the 1/4 in
 # tools: the same handbook row, 170 × 3.82 / .25 = 2598, set 2600; .001

@@ -86,6 +86,31 @@ rpm = 2250
 chip_load_mm_per_tooth = 0.07112  # .0028 in; 2250 × 3 × .0028 = 18.9 in/min
 flutes = 3
 feed_unit = "in/min"
+# Haas 03-0060 (common.toml tools.endmill-ferrous-1-2-var-4fl) on the same
+# gray iron: chart setting, NOT measured. Haas Tooling "4-Flute Variable
+# Pitch Feeds & Speeds" (HSPM, Style 2, PDF read 2026-12-09), group K1 (gray
+# cast iron, 120-290 HB; ASTM A48 class 40 is in it), side milling:
+# 390-490 SFM, .0034 in/tooth at 1/2 in. 390 SFM is 2979 rpm at 1/2 in, over
+# the mill's 2800 top, so 2800. 2800 × 4 × .0034 = 38.1 in/min.
+[settings.endmill-ferrous-1-2-var-4fl-gray-iron-haas]
+fluid = "mill"
+tool = "endmill-ferrous-1-2-var-4fl"
+material = "gray-iron"
+rpm = 2800
+chip_load_mm_per_tooth = 0.08636  # .0034 in
+flutes = 4
+feed_unit = "in/min"
+# Full-width (12.7 mm wide) cuts on the same cutter and iron: the chart's
+# slotting rule, IPT less 20 %: .0034 × .8 = .00272 in/tooth.
+# 2800 × 4 × .00272 = 30.5 in/min. NOT measured.
+[settings.endmill-ferrous-1-2-var-4fl-gray-iron-haas-slot]
+fluid = "mill"
+tool = "endmill-ferrous-1-2-var-4fl"
+material = "gray-iron"
+rpm = 2800
+chip_load_mm_per_tooth = 0.069088  # .00272 in
+flutes = 4
+feed_unit = "in/min"
 # The 1/4 in 2-flute ball end mill (common.toml, tools.ball-endmill-carbide-2fl-1-4;
 # MHA-SM-03's pivot cylinder, rib tops and R.13 rib corners): the same table,
 # row and .0017 in/tooth as the 1/4 in end mill above, two flutes.

@@ -356,6 +356,7 @@ holding = "3-jaw on the piece: {{process.face_stickout_in:.2dot}} in out of the 
 datum = "Z0 (carriage DRO) the free end, faced in Op 20 and touched again in Op 50: the thread end. Every station is −Z from it, the drawing's from the grip end less the 2.98 overall."
 diagram = { file = "diagrams/face.svg", alt = "To scale: the piece in the 3-jaw {{process.face_stickout_in:.2dot}} in out, the AR tool on the free end's rim facing toward the axis; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.relief_min_mm}}", support = "tailstock" }
+turning_support = { kind = "tailstock", chuck_z_mm = -82.55, centre_z_mm = 0.0 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -384,7 +385,10 @@ cut_kind = "other"
 instruction = "Loosen the chuck, draw the piece out to {{process.stickout_in:.2dot}} in (rule), tighten. Wipe the centre hole; a dab of {{fluid.centre}} on the MT3 dead centre's point. Bring it into the hole, the quill just snug (light pressure, the cone is small) and locked. Feel it again before each pass: the arbor lengthens as it warms."
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Grip", phase = "rough", start_z_mm = 0.0, end_z_mm = -76.2, kept_start_z_mm = -32.766, kept_end_z_mm = -75.692, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = "{{process.grip_aim_mm}}", max_radial_doc_mm = 0.3175, feed_mm_rev = 0.1016, minimum_diameter_mm = 15.24 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -396,7 +400,13 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Neck", phase = "rough", start_z_mm = 0.0, end_z_mm = -32.766, kept_start_z_mm = -24.13, kept_end_z_mm = -32.766, start_diameter_mm = "{{process.grip_aim_mm}}", end_diameter_mm = "{{process.neck_aim_mm}}", max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 12.446 },
+  { name = "Seat rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -23.622, kept_start_z_mm = -18.288, kept_end_z_mm = -23.622, start_diameter_mm = "{{process.neck_aim_mm}}", end_diameter_mm = "{{process.seat_rough_mm}}", max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{process.seat_rough_mm}}" },
+  { name = "Pilot", phase = "rough", start_z_mm = 0.0, end_z_mm = -18.034, kept_start_z_mm = -13.462, kept_end_z_mm = -18.034, start_diameter_mm = "{{process.seat_rough_mm}}", end_diameter_mm = 6.985, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 6.858 },
+  { name = "Thread major", phase = "rough", start_z_mm = 0.0, end_z_mm = -12.192, kept_start_z_mm = 0.0, kept_end_z_mm = -11.8745, start_diameter_mm = 6.985, end_diameter_mm = "{{process.thread_aim_mm}}", max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{process.thread_major_min_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -409,7 +419,10 @@ inspection = "Neck Ø{{process.neck_aim_in:.3dot}} ±.005 (the drawing's {{cad.n
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pilot_dia_band_mm}}" }, { gauge = "micrometers", band_mm = ["{{process.thread_major_min_mm}}", "{{process.thread_major_max_mm}}"] }]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Seat end root", phase = "rough", start_z_mm = -18.034, end_z_mm = -18.288, kept_start_z_mm = -18.034, kept_end_z_mm = -18.288, start_diameter_mm = "{{process.seat_rough_mm}}", end_diameter_mm = 6.985, max_radial_doc_mm = 1.4097, feed_mm_rev = 0.0254, minimum_diameter_mm = 6.858 },
+]
 speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
@@ -432,12 +445,16 @@ feed = "cross-slide handwheel, light"
 cut_diameter_mm = "{{process.neck_aim_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Seat semi-finish", phase = "rough", start_z_mm = -18.034, end_z_mm = -23.622, kept_start_z_mm = -18.288, kept_end_z_mm = -23.622, start_diameter_mm = "{{process.seat_rough_mm}}", end_diameter_mm = 9.5758, max_radial_doc_mm = 0.0635, feed_mm_rev = 0.1016, minimum_diameter_mm = 9.5377 },
+  { name = "Seat finish", phase = "finish", start_z_mm = -18.034, end_z_mm = -23.622, kept_start_z_mm = -18.288, kept_end_z_mm = -23.622, start_diameter_mm = 9.5758, end_diameter_mm = 9.5377, max_radial_doc_mm = 0.0127, feed_mm_rev = 0.1016, minimum_diameter_mm = 9.5377 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "AR tool back in the post. Spindle stopped: touch it on the faced end's rim, DRO Z0 again. Finish the seat from Z-.7100 to Z-{{process.groove_far_z_in:.3dot}} (into the groove) toward Ø{{process.seat_aim_in:.4dot}}, the last passes .0005 a side or less. Spindle stopped, tailstock back: try each keyed blank (MHA-DT-03, MHA-DT-07) on from the thread end to the shoulder by the fingers; then the MT3 live centre in place of the dead centre, the quill snug and locked."
+instruction = "AR tool back in the post. Spindle stopped: touch it on the faced end's rim, DRO Z0 again. Seat, Z-.7100 to Z-{{process.groove_far_z_in:.3dot}} (into the groove): step to Ø.3770 (.0025 a side max), then finish toward Ø{{process.seat_aim_in:.4dot}} at .0005 a side or less. Spindle stopped, tailstock back: try each keyed blank (MHA-DT-03, MHA-DT-07) on from the thread end to the shoulder by the fingers; then the MT3 live centre in place of the dead centre, snug and locked."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.seat_rough_mm}}"

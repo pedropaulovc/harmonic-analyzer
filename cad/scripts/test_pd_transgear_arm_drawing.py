@@ -162,12 +162,12 @@ def test_the_latch_pin_hole_depth_is_a_min_over_a_drill_point() -> None:
     assert authored == {
         "'SpotFaceDia'": {"lane": "1", "text": "COUNTERBORE_PREFIX"},
         "'PinHoleDepth'": {"lane": "2", "text": "MIN_SUFFIX", "limit": "PIN_HOLE_DEPTH"},
-        "'SpotCornerR'": {
-            "lane": "2", "text": "MAX_SUFFIX", "limit": "SPOT_FACE_CORNER_R_MAX",
+        "'SpotCornerChamfer'": {
+            "lane": "2", "text": "CORNER_CHAMFER_SUFFIX", "limit": "SPOT_FACE_CORNER_CHAMFER_MAX",
         },
     }
     assert spec.MIN_SUFFIX == " MIN"
-    assert spec.MAX_SUFFIX == " MAX"
+    assert spec.CORNER_CHAMFER_SUFFIX == " X 45° MAX"
     assert "set_single_limit" not in Path(part.__file__).read_text(encoding="utf-8")
     # The MIN's analysis record: the deepest hole that still holds the wall
     # target at the faces (run-off charged) and from its point to the pin
@@ -1277,6 +1277,9 @@ def test_the_arm_declares_one_owner_per_face() -> None:
         "pivot_bore": cylinder(geometry.PIVOT_BORE_DIA, (-2.5, -2.5, 0.0, 2.5, 2.5, floor)),
         "spot_face/wall": cylinder(geometry.SPOT_FACE_DIA, (-6.4, -6.4, floor, 6.4, 6.4, t)),
         "spot_face/floor": plane((0.0, 0.0, 1.0), floor),
+        "spot_face/corner": cone(
+            45.0, (-6.4, -6.4, floor, 6.4, 6.4, floor + geometry.SPOT_FACE_CORNER_CHAMFER_MAX)
+        ),
         "pin_bore": cylinder(geometry.PIN_BORE_DIA, (s - 1.6, -1.6, 0.0, s + 1.6, 1.6, t - 0.2)),
         "pin_mouth": cone(45.0, (s - 1.8, -1.8, t - 0.2, s + 1.8, 1.8, t)),
         "latch_pin_hole": cylinder(geometry.PIN_HOLE_DIA, (tip - depth, -1.6, 3.2, tip, 1.6, 6.4)),

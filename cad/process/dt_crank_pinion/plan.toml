@@ -340,6 +340,7 @@ holding = "3-jaw on the 7/8 in piece, the trial hole's end in the chuck: {{proce
 datum = "Z0 (carriage DRO) the end faced in Op 40: the pinion's toothed face. Every diameter and the bore are cut in this one chucking, so the tips run true to the bore."
 diagram = { file = "diagrams/face.svg", alt = "To scale, from above: the 7/8 in piece in the 3-jaw {{process.s2_out_in:.2dot}} in out, the AR tool facing its end toward the axis; Z0 the faced end, the toothed face. The turned shape to come is dashed: tips, boss and neck." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.boss_dia_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -33.02 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -353,7 +354,11 @@ power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Tips rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -12.7, kept_start_z_mm = 0.0, kept_end_z_mm = -11.684, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 19.3548, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 19.3548 },
+  { name = "Tips finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -12.7, kept_start_z_mm = 0.0, kept_end_z_mm = -11.684, start_diameter_mm = 19.3548, end_diameter_mm = 18.7198, max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = 18.7198 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -379,7 +384,11 @@ inspection = "The blade's DRO reading at the wall: Z-{{cad.tips_face_width_min_i
 gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.tips_face_width_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.boss_dia_band_mm}}" }]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Boss rough", phase = "rough", start_z_mm = -17.272, end_z_mm = -29.21, kept_start_z_mm = -17.272, kept_end_z_mm = -20.066, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 14.732, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 13.97 },
+  { name = "Boss finish", phase = "finish", start_z_mm = -17.272, end_z_mm = -29.21, kept_start_z_mm = -17.272, kept_end_z_mm = -20.066, start_diameter_mm = 14.732, end_diameter_mm = 13.97, max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = 13.97 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"

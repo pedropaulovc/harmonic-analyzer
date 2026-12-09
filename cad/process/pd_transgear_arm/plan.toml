@@ -202,6 +202,12 @@ reamer_oal_mm = 88.9
 tap_stack_max_mm = 289.052
 tap_wrench_reach_max_mm = 209.55
 quarter_mill_projection_min_mm = 19.05
+# The 1/2 in end mill, Haas 03-0060, in the Shars 202-5303 Weldon R8 holder
+# (owner, Pedro, 2026-12-09, #4073): its set screw on the shank flat fixes
+# the stick-out at 1.43 in (36.32 mm) from the holder's face to the tip
+# (holders.end-mill-holder-r8-1-2, the owner's caliper reading), past the
+# .375 blank and the spot face's depth with room to spare.
+half_mill_projection_mm = 36.32
 
 [[tools]]
 id = "spot"
@@ -218,8 +224,8 @@ name = "#32 drill"
 ref = "drill-32"
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill"
-ref = "endmill-carbide-3fl-1-2"
+name = "1/2 in carbide end mill, Haas 03-0060"
+ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "drill-9"
 name = "#9 drill"
@@ -410,18 +416,23 @@ milling_cuts = [
   { name = "pin drill", kind = "drill", phase = "rough", cutter_dia_mm = 2.9464, flutes = 2, rpm = 2400, feed_mm_min = 91.44, stations_mm = "{{cad.pin_bore_x_mm}}" },
 ]
 
+# The spot-face plunge runs the Haas 03-0060 at its chart setting's speed and
+# flutes (settings.endmill-ferrous-1-2-var-4fl-1018-cf-haas: 2800 rpm, 4
+# flutes; chart setting, NOT measured; no #4074-#4076 session covers a
+# plunge); the plunge keeps its own 1.4 in/min, a drill-like feed the
+# chart's side-milling chip load does not cover.
 [[setups.operations]]
 fluid = "mill"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T4` (1/2 in end mill, at least .75 in out of the collet; set 2650): plunge once over the pivot, at 1.4 in/min, to {{cad.spot_face_floor_in:.4dot}} above face A, and out at feed: the Ø.50 counterbore. The end mill's own square corner makes the floor's corner, the sheet's R.020 MAX."
+instruction = "Same file, `M6 T4` (1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2dot}} in out); set 2800): plunge once over the pivot, at 1.4 in/min, to {{cad.spot_face_floor_in:.4dot}} above face A, and out at feed: the Ø.50 counterbore. The end mill's own .020 × 45° corner chamfer makes the floor's corner, the sheet's .020 X 45° MAX."
 diagram = { file = "diagrams/holes-spot.svg", alt = "To scale, the section at the pivot: the 1/2 in end mill plunged to {{cad.spot_face_floor_in:.4dot}} above face A, the Ø.50 spot face, over the #14 hole." }
-rpm = 2650
+rpm = 2800
 feed = "1.4 in/min"
 milling_cuts = [
-  { name = "spot face", kind = "drill", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, rpm = 2650, feed_mm_min = 35.56, stations_mm = "{{process.pivot_from_end_mm}}" },
+  { name = "spot face", kind = "drill", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, rpm = 2800, feed_mm_min = 35.56, stations_mm = "{{process.pivot_from_end_mm}}" },
 ]
 
 [[setups.operations]]
@@ -480,7 +491,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "The spot face: its depth below the rear face (the calipers' depth rod), subtracted from the thickness written at the blank's left end (the pivot end)."
-inspection = "Spot face floor {{cad.spot_face_floor_min_in:.4dot}}–{{cad.spot_face_floor_max_in:.4dot}} above face A (that thickness less the depth); Ø{{cad.spot_face_dia_min_in:.3dot}}–{{cad.spot_face_dia_max_in:.3dot}} (the calipers' inside jaws). Floor high by E, still clamped: console `M6 T4`; set 2650, `M3`; `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z1.0000`, `G0 Z.4000`, `G1 Z<{{cad.spot_face_floor_in:.4dot}} − E> F1.4` (spot face floor {{cad.spot_face_floor_in:.4dot}} − E, the excess), `G0 Z1.0000`, `M5`; check again. Floor low or Ø outside: scrap it and make another from Setup 1."
+inspection = "Spot face floor {{cad.spot_face_floor_min_in:.4dot}}–{{cad.spot_face_floor_max_in:.4dot}} above face A (that thickness less the depth); Ø{{cad.spot_face_dia_min_in:.3dot}}–{{cad.spot_face_dia_max_in:.3dot}} (the calipers' inside jaws). Floor high by E, still clamped: console `M6 T4`; set 2800, `M3`; `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z1.0000`, `G0 Z.4000`, `G1 Z<{{cad.spot_face_floor_in:.4dot}} − E> F1.4` (spot face floor {{cad.spot_face_floor_in:.4dot}} − E, the excess), `G0 Z1.0000`, `M5`; check again. Floor low or Ø outside: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.spot_face_floor_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.spot_face_dia_band_mm}}" },
