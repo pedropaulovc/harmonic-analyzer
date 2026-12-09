@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
-  <!-- Front view, 2.4 px/mm, as Setup 4's picture. The sleeve upright (probe readings at Z+1.00 and +1.90 agree), its S end up. The 1/2 end mill faces the end down to Z+1.994 (hatched); the crank bore (hidden) then spotted, drilled 27/64 and reamed .4385 through the sleeve at X+1.701. -->
+  <!-- Front view, 2.4 px/mm, as Setup 4's picture. The sleeve upright (probe readings at Z+1.30 and +1.90 agree), its S end up. The 1/2 end mill faces the end down to Z+1.994 (hatched); the crank bore (hidden) then spotted, drilled 27/64 and reamed .4385 through the sleeve at X+1.701. -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
   <text class="title" x="20" y="22">Setup 11 (dt-cone-pivot-post-03-crank): the sleeve upright, its S end faced; then spot, 27/64, reamer (2.4 px/mm)</text>
   <line class="centre-line" x1="130.56" y1="270.0" x2="573.94" y2="270.0"/>
