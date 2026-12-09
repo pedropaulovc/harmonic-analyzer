@@ -157,6 +157,8 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ({"pivot_block_y_mm": 66.0}, "wedge hole through the plate lies over"),
         ({"pivot_block_x_mm": 330.0}, "holddown is not over the pivot block"),
         ({"post_screw_washers_mm": 0.0}, "does not end flush"),
+        # The FIT branch's printed relief width band is the drawing's.
+        ({"relief_width_max_mm": 11.43}, "relief_width_max_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(changes, detail) -> None:
