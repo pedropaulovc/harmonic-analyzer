@@ -27,7 +27,7 @@
   <!-- Hole size. -->
   <path class="leader" d="M180 182 L90 62"/>
   <text class="label" x="20" y="40">2X Ø{{cad.clearance_hole_1_dia_min_in:.3dot}}–{{cad.clearance_hole_1_dia_max_in:.3dot}}</text>
-  <text class="label" x="20" y="56">#40 shank must not enter</text>
+  <text class="label" x="20" y="56">.098 minus pin must not enter</text>
   <!-- Pair mark across the locating corner. -->
   <line class="datum" x1="388" y1="150" x2="406" y2="150"/>
   <path class="leader" d="M406 150 L470 170"/>

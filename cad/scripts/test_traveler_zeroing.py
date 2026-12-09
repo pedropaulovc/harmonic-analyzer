@@ -75,7 +75,7 @@ _DEEP = "on N, .20 tall and .70 from the strap, the probe's body would come down
 KEEP_EDGE_FINDER: dict[str, dict[str, str]] = {
     "ms_stop_plate": {
         "the edge finder, then the 3D probe.": _THIN_EDGE,
-        "Edge finder (900 rpm) on the plate's locating edge from the left, its tip in the .040 plate only (too thin for the ball), `G10 L20 P1 X-.1000`.": _THIN_EDGE,
+        "Edge finder (900 rpm) on the plate's locating edge from the left, its tip in the .040 plate only (too thin for the ball), `G10 L20 P1 X-.1000` (locating edge .0000 − edge finder radius .1000).": _THIN_EDGE,
     },
     "ch_rocker_strap": {
         "The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out": _LOW,

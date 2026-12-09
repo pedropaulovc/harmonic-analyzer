@@ -808,7 +808,7 @@ instruction = "A dot of thick CA under the base's place; mist the accelerator on
 
 [[setups.operations]]
 instruction = "`G54` X0 the ear's outer face, Y0 the base's low edge: 3D probe on the standing ear."
-instruction_detailed = "3D probe; ball .25 above the plate. X: at the middle of the ear's width, touch the ear's outer face toward −X, `G10 L20 P1 X.0571`. Y: raise Z clear of the ear; jog +Y until the ball is past the ear's edge, between it and the fixed jaw; MDI `G0 X-.0160` (the middle of the ear's thickness); lower the ball to .25 above the plate; touch the ear's edge toward −Y, `G10 L20 P1 Y<w + .0571>` (top bar width w + probe radius .0571), w from Op 220."
+instruction_detailed = "3D probe; ball .25 above the plate. X: at the middle of the ear's width, touch the ear's outer face toward −X, `G10 L20 P1 X.0571` (ear's outer face 0 + probe radius .0571). Y: raise Z clear of the ear; jog +Y until the ball is past the ear's edge, between it and the fixed jaw; MDI `G0 X-.0160` (the middle of the ear's thickness); lower the ball to .25 above the plate; touch the ear's edge toward −Y, `G10 L20 P1 Y<w + .0571>` (top bar width w + probe radius .0571), w from Op 220."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the spoil plate's bare top beside the tape: `G10 L20 P1 Z0`. Probe out; console `M6 T3` (#30 drill, at least {{process.drill_30_projection_min_mm:in.2dot}} out of the chuck, so the chuck clears the ear)."
