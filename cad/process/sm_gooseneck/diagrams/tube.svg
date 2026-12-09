@@ -19,5 +19,5 @@
   <line class="dims" x1="30.0" y1="180.0" x2="386.2" y2="180.0"/>
   <text class="label" x="120.0" y="198.0">blank {{process.blank_length_in:.1f}} in (tape measure)</text>
   <line class="dims" x1="386.2" y1="180.0" x2="725.0" y2="180.0"/>
-  <text class="label" x="400.0" y="198.0">rest (about 23 in): the trial piece; checks the grooves first</text>
+  <text class="label" x="330.0" y="198.0">rest, about 22 in: the trial piece; a 1-1/4 packing off its end</text>
 </svg>
