@@ -1250,7 +1250,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "File each stub flush with its face, the file laid flat across the face so it takes the stub and never the face round it; finish with no step under a fingernail. Then the post on its foot on the surface plate: press on the head at four places round it."
+instruction = "File each stub flush with its face, the file laid flat across the face so it takes the stub and never the face round it; finish with no step under a fingernail. The foot's stub then with the 8 in smooth file, straight strokes one way, until it looks and drags under a fingernail like the faced ring round it (the foot, datum B, is Ra 125). Then the post on its foot on the surface plate: press on the head at four places round it."
 inspection = "The foot does not rock (the foot is datum B)."
 gauge_checks = "other"
 
@@ -1402,7 +1402,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crank_boss_faces_length_b
 instruction = "Held by the process, not gauged here: the crank bore's angle within Ø.004 to A and B (12.0247° to the journal bore): one hold for both bores (Setups 11-14), its sweeps in Setup 11 (top within .001), the head running true within .002 in Setup 3 (so the foot face there is faced square to it) and the plate's 12.0000° index. The mounting holes .51 each side of the axis: the program, from the axis probed in Setup 16."
 
 [[setups.operations]]
-instruction = "Held by the process as well: both bores are the .4385 reamer's own size (the MHA-DT-11 and MHA-DT-04 journals are turned to them) and its Ra 63; the faces' Ra 63 and the foot's Ra 125, the finishing passes; the counterbore floors' corners R.005 max, the end mill's square corner; WALL .065 MIN, every hole placed from the probed axis within its band."
+instruction = "Held by the process as well: both bores are the .4385 reamer's own size (the MHA-DT-11 and MHA-DT-04 journals are turned to them) and its Ra 63; the faces' Ra 63, the finishing passes; the foot's Ra 125, its finishing pass and the smooth-filed stub; the counterbore floors' corners R.005 max, the end mill's square corner; WALL .065 MIN, every hole placed from the probed axis within its band."
 
 [[setups.operations]]
 instruction = "Out of a band here: the post is scrap (the bores and faces cannot be cut back)."
