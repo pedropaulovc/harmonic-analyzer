@@ -505,6 +505,7 @@ OP_REFERENCES = {
     ("Setup 5 inspection", 250): "`G54` X0 on the milled DATUM END",
     ("Setup 5 inspection", 290): "find the DATUM END",
     ("Setup 5 inspection", 260): "ball over the RULED FACE",
+    ("Setup 5 inspection", 340): "Break the other edges",
 }
 
 
