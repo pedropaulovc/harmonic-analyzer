@@ -393,8 +393,8 @@ milling_cuts = [{ name = "face b", kind = "face", phase = "finish", cutter_dia_m
 instruction = "`G54` again with the 3D probe as Op 20: X0 on the new left end (E), Y0 on the fixed jaw, Z on the fixed jaw's top `G10 L20 P1 Z.7695` (the jaw's top .7695 over the parallels). `M6 T1`, the 1/2 in end mill 1.12 out of its collet; set 2250. Run sm-summing-lever-02-face-b: zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
 
 [[setups.operations]]
-instruction = "Still clamped: the thickness at the two ends standing out of the jaws, calipers; in the middle, the 3D probe touched on B reads it as Z. Write t, the average of the three, on the sheet."
-inspection = "Thickness {{process.faced_thickness_min_mm:in.3dot}}–{{process.faced_thickness_max_mm:in.3dot}} at all three. If over: probe the jaw's top again, `G10 L20 P1 Z<.7695 + t − {{process.faced_thickness_mm:in.4dot}}>` ({{process.faced_thickness_mm:in.4dot}}, the programmed thickness), run the file again. If under: the plate and the web, cut later {{cad.plate_top_crest_above_c_nominal_in:.4dot}} under each face, would come out `<t − .9244>`, under {{cad.plate_underside_thickness_min_in:.3dot}}; the blank is scrap."
+instruction = "Still clamped: the thickness at the two ends standing out of the jaws, calipers. In the middle: console `M6 T99`, the 3D probe, Measure tool, spindle off; touch B, the DRO's Z is the thickness there. Write t, the average of the three, on the sheet."
+inspection = "Thickness {{process.faced_thickness_min_mm:in.3dot}}–{{process.faced_thickness_max_mm:in.3dot}} at all three. If over: probe the jaw's top again, `G10 L20 P1 Z<.7695 + t − {{process.faced_thickness_mm:in.4dot}}>` ({{process.faced_thickness_mm:in.4dot}}, the programmed thickness), run the file again: its own `M6` brings the end mill back. If under: the plate and the web, cut later {{cad.plate_top_crest_above_c_nominal_in:.4dot}} under each face, would come out `<t − .9244>`, under {{cad.plate_underside_thickness_min_in:.3dot}}; the blank is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.faced_thickness_min_mm}}", "{{process.faced_thickness_max_mm}}"] }]
 
 [[setups]]
@@ -440,7 +440,7 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
 rpm = 2800
-instruction = "Run sm-summing-lever-04-side-a-finish: `M6 T2`, the 1/4 in end mill; set 2800. The plate and web faces, the rib walls, the boss and the outline's walls to the axis's plane. Then the 3D probe: touch C at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}; the DRO's Z less its sign is c, C's depth under A: on the sheet. c sets the slot floors' room for the inserts, VIEW G, and with t (Op 50) the plate `<t − c − {{cad.plate_top_crest_above_c_nominal_in:.4dot}}>` and the boss `<t − c + .0122>`."
+instruction = "Run sm-summing-lever-04-side-a-finish: `M6 T2`, the 1/4 in end mill; set 2800. Faces, rib walls, boss and outline to the axis's plane. Then console `M6 T99`, the 3D probe, Measure tool, spindle off: touch C at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}; c, C's depth under A, is the DRO's Z less its sign: on the sheet. It sets the slots' room for the inserts, VIEW G, and with t (Op 50) the plate `<t − c − {{cad.plate_top_crest_above_c_nominal_in:.4dot}}>` and the boss `<t − c + .0122>`."
 inspection = "c {{process.c_min_mm:in.3dot}}–{{cad.plate_top_crest_above_c_max_in:.3dot}} and `<t − {{process.c_min_from_t_mm:in.4dot}}>`–`<t − {{process.c_max_from_t_mm:in.4dot}}>`. If under: on A at E's end block, `G10 L20 P1 Z<{{cad.plate_top_crest_above_c_nominal_in:.4dot}} − c>` ({{cad.plate_top_crest_above_c_nominal_in:.4dot}}, C's programmed depth), -04 again; `G10 L20 P1 Z0` there again; read c again. If over: scrap."
 gauge_checks = "other"
 diagram = { file = "diagrams/a-finish.svg", alt = "To scale, a section across the bar in a bay, A up: the side A half left by the rough, the 1/4 in end mill on a finish pass over the plate's face." }
@@ -729,9 +729,9 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-gray-iron"
 rpm = 2800
-instruction = "The slot at E: probe C at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}, `G10 L20 P1 Z<hE − {{process.floor_set_mm:in.4dot}}>` (hE, Op 270; {{process.floor_set_mm:in.4dot}}: -39's floor {{process.slot_floor_below_top_mm:in.5dot}} under Z0 plus {{cad.knife_stubs_ridge_above_c_nominal_in:.4dot}}, the ridge over C). `M6 T7`; set 2800. Run sm-summing-lever-39-floor-e. Then probe the floor at X{{process.slot_e_middle_x_mm:in.4f}} Y0 and C again, the DRO's Z read at each."
+instruction = "The slot at E: probe C at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}, `G10 L20 P1 Z<hE − {{process.floor_set_mm:in.4dot}}>` (hE, Op 270; {{process.floor_set_mm:in.4dot}}: -39's floor {{process.slot_floor_below_top_mm:in.5dot}} under Z0 plus {{cad.knife_stubs_ridge_above_c_nominal_in:.4dot}}, the ridge over C). `M6 T7`; set 2800. Run sm-summing-lever-39-floor-e. Then console `M6 T99`, the 3D probe, Measure tool, spindle off; touch the floor at X{{process.slot_e_middle_x_mm:in.4f}} Y0 and C again, the DRO's Z read at each."
 diagram = { file = "diagrams/floor.svg", alt = "To scale, a section across the end rib through the slot at E, A up: the floor left .010 high by -07 (dashed), the 3/8 in end mill on its pass at the floor made to the insert." }
-inspection = "C less the floor `<hE − {{cad.knife_stubs_ridge_above_c_max_in:.3dot}}>`–`<hE − {{cad.knife_stubs_ridge_above_c_min_in:.3dot}}>`. If under: Z lower by the shortfall, -39 again. If over: the lever is scrap."
+inspection = "C less the floor `<hE − {{cad.knife_stubs_ridge_above_c_max_in:.3dot}}>`–`<hE − {{cad.knife_stubs_ridge_above_c_min_in:.3dot}}>`. If under: Z lower by the shortfall, -39 again (its own `M6` brings the end mill back). If over: the lever is scrap."
 gauge_checks = "other"
 milling_cuts = [{ name = "floor e", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 0.254, radial_woc_mm = 9.525, stations_mm = ["{{process.slot_e_middle_x_mm}}"] }]
 
@@ -743,8 +743,8 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-gray-iron"
 rpm = 2800
-instruction = "The far slot the same: C at X{{process.slot_f_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}, `G10 L20 P1 Z<hF − {{process.floor_set_mm:in.4dot}}>`; run sm-summing-lever-40-floor-f (T7, set 2800); the floor at X{{process.slot_f_middle_x_mm:in.4f}} Y0 and C read again."
-inspection = "C less the floor `<hF − {{cad.knife_stubs_ridge_above_c_max_in:.3dot}}>`–`<hF − {{cad.knife_stubs_ridge_above_c_min_in:.3dot}}>`. If under: Z lower by the shortfall, -40 again. If over: the lever is scrap."
+instruction = "The far slot the same: C at X{{process.slot_f_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}, `G10 L20 P1 Z<hF − {{process.floor_set_mm:in.4dot}}>`; run sm-summing-lever-40-floor-f (T7, set 2800); then console `M6 T99`, the 3D probe, Measure tool, spindle off; the floor at X{{process.slot_f_middle_x_mm:in.4f}} Y0 and C read again."
+inspection = "C less the floor `<hF − {{cad.knife_stubs_ridge_above_c_max_in:.3dot}}>`–`<hF − {{cad.knife_stubs_ridge_above_c_min_in:.3dot}}>`. If under: Z lower by the shortfall, -40 again (its own `M6` brings the end mill back). If over: the lever is scrap."
 gauge_checks = "other"
 milling_cuts = [{ name = "floor f", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 0.254, radial_woc_mm = 9.525, stations_mm = ["{{process.slot_f_middle_x_mm}}"] }]
 
