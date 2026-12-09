@@ -410,17 +410,12 @@ LINEAR_BAND_MM = printed_band_mm(2, unit=UNIT)
 # finished after welding.  Every dimension with an end the welding can move carries the top
 # frame's as-welded band (owner ruling B2's ±.03, fr_top_frame_spec): the
 # pocket outline and the ribs, socket bosses and lugs standing in it, and the
-# rib relief and lug bottoms off the faced underside.  The pocket depth, from
-# the faced underside to the deck plate's underside, takes it too: the
-# facing is measured from that welded face, and a looser band costs nothing
-# (machinist review of farm run 20261209T141301901Z, raised non-gating on
-# main's v55 review as well; delegated ruling 2026-12-09 (Fr01YTravel),
-# precedent owner ruling B2, 2026-11-10, the as-welded ±.03; owner may
-# reverse; #2144).
+# rib relief and lug bottoms off the faced underside.  The pocket depth keeps
+# the title block: the underside is faced to it, measured from the plate's
+# underside, so the facing absorbs the fit-up.
 AS_WELDED_BAND_MM = 0.762  # ±.03
 AS_WELDED_DIMENSIONS: dict[str, tuple[str, ...]] = {
     "PocketProfile": ("PocketLen", "PocketWid"),
-    "Pocket": ("PocketDepth",),
     # The flange's edge to the pocket's wall: the wall is a welded piece's
     # face (delegated ruling (Main) 2026-12-05, Q67 a; precedent owner ruling
     # B2, 2026-11-10, the as-welded ±.03; #2144).
