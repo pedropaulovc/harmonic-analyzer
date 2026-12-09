@@ -527,7 +527,7 @@ instruction = "If the leaf enters, snug or tight: loosen the vise to snug, tap t
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the bar's axis: 3D probe on the left and right faces, then on the fixed jaw 1.50 left of the blank."
-instruction_detailed = "Read the first blank across the gripped faces with the calipers. 3D probe. X: ball .10 below the sawn top, touch the LEFT face toward +X, `G10 L20 P1 X0`; the RIGHT face toward −X, `G10 L20 P1 X<half the DRO X reading>`. Y: raise Z clear of the blank; MDI `G0 X-1.8750`: the ball 1.50 left of the blank's LEFT face, so the probe's body comes down clear of the blank, which stands about 1.0 above the ball. Ball .10 below the jaw top, touch the fixed jaw's face toward +Y, `G10 L20 P1 Y<half that reading − .0571>` (half the reading − probe radius .0571); for .750, `G10 L20 P1 Y.3179` (half width .3750 − probe radius .0571)."
+instruction_detailed = "Calipers: the first blank's width across the gripped faces. 3D probe, ball .10 below the sawn top: the LEFT face toward +X, `G10 L20 P1 X0`; the RIGHT face toward −X, `G10 L20 P1 X<half the DRO X reading>`. Raise Z; MDI `G0 X-1.8750` (the ball 1.50 left of the blank, the probe's body clear of it). Ball .10 below the jaw top, the fixed jaw's face toward +Y: `G10 L20 P1 Y<half the width − .0571>` (half the width − probe radius .0571); for .750, `G10 L20 P1 Y.3179` (half width .3750 − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced first end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
@@ -623,7 +623,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], c
 
 [[setups.operations]]
 instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; touch the blank's LEFT end toward +X, `G10 L20 P1 X-.0571`."
+instruction_detailed = "3D probe: ball .10 below the jaw top, touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; touch the blank's LEFT end toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, touched with the probe on the fixed-jaw parallel left of the blank."
@@ -715,7 +715,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], c
 
 [[setups.operations]]
 instruction = "`G54` X0 the N end, Y0 the fixed jaw's face (B): 3D probe, by the table's row for the half in the vise."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; then the blank's N end, with the entry in the table's row for the half in the vise."
+instruction_detailed = "3D probe: ball .10 below the jaw top, touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; then the blank's N end, with the entry in the table's row for the half in the vise."
 table = { columns = ["Half", "Program", "N end (X0)", "Probe on the N end", "Z0 touch: MDI, then the probe"], rows = [
   ["Front, F1–F3", "sh-column-clamp-front-05-mating", "LEFT; the part to +X", "toward +X: `G10 L20 P1 X-.0571`", "`G0 X-.5000 Y-.0900` (the parallel left of the blank)"],
   ["Back, K1–K3", "sh-column-clamp-back-07-mating", "RIGHT; the part to −X", "toward −X: `G10 L20 P1 X.0571` (right end .0000 + probe radius .0571)", "`G0 X.5000 Y-.0900` (the parallel right of the blank)"],
@@ -766,7 +766,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], c
 
 [[setups.operations]]
 instruction = "`G54` X0 the RIGHT end (N, marked in Setup 4), Y0 the fixed jaw's face (B): 3D probe. N, marked in Setup 4, is that end here."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; touch the part's RIGHT end (N) toward −X, `G10 L20 P1 X.0571` (right end .0000 + probe radius .0571). N, scribed in Setup 4, is the right end here: it is the near side the stations and the bore count from, here and in the pair (Setup 9)."
+instruction_detailed = "3D probe: ball .10 below the jaw top, touch the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; touch the part's RIGHT end (N) toward −X, `G10 L20 P1 X.0571` (right end .0000 + probe radius .0571). N, scribed in Setup 4, is the right end here: it is the near side the stations and the bore count from, here and in the pair (Setup 9)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, touched with the probe on the fixed-jaw parallel left of the part."
@@ -857,7 +857,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], c
 
 [[setups.operations]]
 instruction = "`G54` X0 the LEFT end (N), Y0 the fixed jaw's face (B): 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; touch the part's LEFT end toward +X, `G10 L20 P1 X-.0571`. N, scribed in Setup 4, is the left end here and in the pair."
+instruction_detailed = "3D probe: ball .10 below the jaw top, touch the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; touch the part's LEFT end toward +X, `G10 L20 P1 X-.0571`. N, scribed in Setup 4, is the left end here and in the pair."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, touched with the probe on the fixed-jaw parallel right of the part."
@@ -971,11 +971,11 @@ fluid = "tap"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand and blow the hole out."
-inspection = "One of the pair's MHA-SH-VN-53 screws runs through the thread by hand."
+inspection = "An MHA-SH-VN-53 screw (McMaster 90280A201, #8-32 × 1-1/4 narrow fillister; two per pair, the two that will bolt this back to its front in Setup 9) runs through the thread by hand."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Only if the screw binds: run the tap through again under the tap guide and try the screw again. Still binds: try the pair's other screw; it binds too: run an unused 8-32 plug tap through under the tap guide the same way and try again. Still binds: scrap the back and make another from Setup 1 (no hand tap cuts the thread larger)."
+instruction = "Only if the screw binds: run the tap through again under the tap guide and try the screw again. Still binds: try the other of the two; it binds too: run an unused 8-32 plug tap through under the tap guide the same way and try again. Still binds: scrap the back and make another from Setup 1 (no hand tap cuts the thread larger)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -993,7 +993,7 @@ uses = ["stone", "deburr", "work-stop", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The bolted pair in the vise: the back's outside face against the FIXED jaw; a 1-2-3 block standing on the vise bed on a 1 x 3 in face, 2 in tall, its 1 x 2 in face against the front's outside face centred between the screw heads ({{cad.block_head_clear_in:.3dot}} clear of each head); the MOVING jaw on the block's far 1 x 2 in face. Under the pair, the 4 in set's 1 in parallels: one under the front, against the block; one against the fixed jaw under the back's N end only, its end {{process.back_parallel_end_mm:in.3dot}} from the bore axis ({{cad.back_parallel_clear_in:.3dot}} clear of the bore)."
+holding = "The bolted pair in the vise: the back's outside face against the FIXED jaw; the halves bolted with two MHA-SH-VN-53 screws (McMaster 90280A201, #8-32 × 1-1/4 narrow fillister, head Ø{{process.screw_head_dia_mm:in.3dot}} × {{process.screw_head_height_mm:in.3dot}} tall, heads on the front's outside face); a 1-2-3 block standing on the vise bed on a 1 x 3 in face, 2 in tall, its 1 x 2 in face against the front's outside face centred between the screw heads ({{cad.block_head_clear_in:.3dot}} clear of each head); the MOVING jaw on the block's far 1 x 2 in face. Under the pair, the 4 in set's 1 in parallels: one under the front, against the block; one against the fixed jaw under the back's N end only, its end {{process.back_parallel_end_mm:in.3dot}} from the bore axis ({{cad.back_parallel_clear_in:.3dot}} clear of the bore)."
 serves = ["front", "back"]
 programs = ["sh-column-clamp-11-pair-bore", "sh-column-clamp-12-bore-open"]
 datum = "Program sh-column-clamp-11-pair-bore. `G54`: X0 the two N ends (flush, on the LEFT), the pair to +X; Y0 the split line, +Y toward the fixed jaw (the back); Z0 the parallels' top (both B faces). The bore at X {{cad.bore_location_in:.3f}} in, Y0. No work stop here. Every pair: every touch-off again (Y0 is that back's own depth)."
@@ -1111,7 +1111,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], c
 
 [[setups.operations]]
 instruction = "`G54` X0 the RIGHT end (N), Y0 the fixed jaw's face (B): 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; touch the part's RIGHT end (N) toward −X, `G10 L20 P1 X.0571` (right end .0000 + probe radius .0571)."
+instruction_detailed = "3D probe: ball .10 below the jaw top, touch the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; touch the part's RIGHT end (N) toward −X, `G10 L20 P1 X.0571` (right end .0000 + probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the mating face as it stands, touched with the 3D probe on its N-end pad, beside the bore. A back written SHORT in Setup 9: Z0 then {{process.short_face_raise_mm:in.3dot}} higher, so the face-off takes {{process.short_face_off_mm:in.3dot}}."
