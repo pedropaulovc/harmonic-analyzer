@@ -27,7 +27,8 @@
   <line class="datum" x1="197.0" y1="258.0" x2="233.0" y2="258.0"/>
   <text class="datum-label" x="221.0" y="288.0">X0 Y0</text>
   <text class="label" x="372.4" y="383.5">front edge</text>
-  <text class="label" x="62.6" y="428.4">FOOT edge, toward you, 1.13 off the table</text>
+  <text class="label" x="230.0" y="428.4">FOOT edge, toward you,</text>
+  <text class="label" x="230.0" y="444.4">1.13 off the table</text>
   <text class="label" x="10.0" y="40.0">dash-dot: the three T-slots; four 1-2-3 blocks lying flat, 3 in along Y</text>
   <text class="label" x="440.0" y="60.0">stud holes on the middle T-slot,</text>
   <text class="label" x="440.0" y="76.0">the 13/32 drill in the right one</text>

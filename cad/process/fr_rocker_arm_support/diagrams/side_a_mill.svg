@@ -29,20 +29,21 @@
   <text class="label" x="30.0" y="76.0">(left of it) is cut turned end for end, in Setup 4</text>
   <line class="leader" x1="200.0" y1="82.0" x2="322.9" y2="166.0"/>
   <circle class="leader-dot" cx="322.9" cy="166.0" r="2.0"/>
-  <text class="label" x="440.0" y="60.0">3/8 in end mill, 2.50 out of the collet, on the</text>
-  <text class="label" x="440.0" y="76.0">outline at the top face, .100 under Z0</text>
-  <line class="leader" x1="600.0" y1="82.0" x2="553.5" y2="125.0"/>
-  <circle class="leader-dot" cx="553.5" cy="125.0" r="2.0"/>
-  <text class="label" x="440.0" y="100.0">stud and flange nut in its counterbore, 1.25 in</text>
-  <text class="label" x="440.0" y="116.0">behind the middle (off this section); clamps off</text>
-  <line class="leader" x1="470.0" y1="122.0" x2="427.6" y2="205.8"/>
+  <text class="label" x="440.0" y="60.0">stud and flange nut in its counterbore, 1.25 in</text>
+  <text class="label" x="440.0" y="76.0">behind the middle (off this section); clamps off</text>
+  <line class="leader" x1="470.0" y1="82.0" x2="427.6" y2="205.8"/>
   <circle class="leader-dot" cx="427.6" cy="205.8" r="2.0"/>
+  <text class="label" x="575.0" y="140.0">3/8 in end mill, 2.50 out</text>
+  <text class="label" x="575.0" y="156.0">of the collet, on the outline</text>
+  <text class="label" x="575.0" y="172.0">at the top face, .100 under Z0</text>
+  <line class="leader" x1="571.0" y1="136.0" x2="554.5" y2="128.0"/>
+  <circle class="leader-dot" cx="554.5" cy="128.0" r="2.0"/>
   <text class="label" x="250.0" y="220.8">uncut</text>
   <text class="label" x="458.0" y="277.8">web face</text>
   <line class="leader" x1="479.0" y1="263.8" x2="479.0" y2="235.2"/>
   <circle class="leader-dot" cx="479.0" cy="235.2" r="2.0"/>
-  <text class="label" x="60.0" y="386.0">the table's front edge at the left; the datum hole in this section, over the front T-slot;</text>
-  <text class="label" x="60.0" y="402.0">corner blocks, 1 in up, 3 in along Y (behind it); the stud in a T-nut in the middle T-slot</text>
-  <line class="leader" x1="272.5" y1="380.0" x2="270.5" y2="370.0"/>
+  <text class="label" x="60.0" y="396.0">the table's front edge at the left; the datum hole in this section, over the front T-slot;</text>
+  <text class="label" x="60.0" y="412.0">corner blocks, 1 in up, 3 in along Y (behind it); the stud in a T-nut in the middle T-slot</text>
+  <line class="leader" x1="262.0" y1="381.0" x2="270.5" y2="370.0"/>
   <circle class="leader-dot" cx="270.5" cy="370.0" r="2.0"/>
 </svg>

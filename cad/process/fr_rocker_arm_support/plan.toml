@@ -619,7 +619,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-rocker-arm-support-03-a-top-mill (`M6 T1`, the same end mill; set 2800; about 140 min). The top half: everything from the joint line, Y{{process.joint_y_mm:in.3f}}, back. Rough levels of {{process.rough_level_mm:in.3dot}} down to {{process.outline_past_mm:in.3dot}} under Z0, passes along X from the far bar edge forward to just past the joint, {{process.finish_stock_mm:in.3dot}} left on every finished face; the middle (the boss, under the nuts) stays uncut. Plunges a level deep at {{process.em_plunge_feed_mm:in.1f}} in/min. Blow the chips out of the pocket ring with the air gun as it cuts, hands outside the guard."
+instruction = "Run fr-rocker-arm-support-03-a-top-mill (`M6 T1`, the same end mill; set 2800; about 140 min): the top half, from the joint line Y{{process.joint_y_mm:in.3f}} back. Rough levels of {{process.rough_level_mm:in.3dot}} to {{process.outline_past_mm:in.3dot}} under Z0, passes along X from the far bar edge forward, {{process.finish_stock_mm:in.3dot}} left on finished faces; the boss stays uncut. Plunges at {{process.em_plunge_feed_mm:in.1f}} in/min. Air-gun the chips out of the pocket ring, hands outside the guard."
 diagram = { file = "diagrams/side_a_mill.svg", alt = "Files 03 to 05, to scale. Section along Y at X0, the FOOT edge on the left, out past the table's front edge: the slab on its corner blocks, held by the two studs and flange nuts in the boss, each stud in a T-nut in the middle T-slot, the clamps off; side A's top half milled to the slant, the pocket ring to the web behind the joint line; the 3/8 in end mill at the bottom of the outline pass at the top face, .100 under Z0, over a back corner block's line." }
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
@@ -811,10 +811,10 @@ gauge_checks = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Z0: the probe's ball on side B's boss, between the nuts: `G10 L20 P1 Z<H>`. Touch side B at six places, 1/4 in in from the sawn ends: 1/4 in in from the far bar edge, at the middle and over the front jacks; write the readings down." },
-  { kind = "action", text = "Jacks, as the Holding says: run each of the seven up by hand until its top just touches the slant face. Touch the six places again." },
-  { kind = "check", text = "Each within .001 of its first reading: no jack has lifted the part." },
-  { kind = "stop", text = "If a place has risen: back off the jacks near it, run them up more lightly, touch again." },
+  { kind = "action", text = "Z0 on side B's boss between the nuts: `G10 L20 P1 Z<H>`. Touch side B at six places 1/4 in in from the sawn ends (by the far bar edge, the middle, over the front jacks); note the readings." },
+  { kind = "action", text = "Run each of the seven jacks up by hand to just touch the slant face (see Holding). Touch the six places again." },
+  { kind = "check", text = "Each within .001 of its first reading." },
+  { kind = "stop", text = "A place has risen: back off the jacks near it, run them up lighter, touch again." },
 ]
 
 [[setups.operations]]
@@ -915,10 +915,10 @@ gauge_checks = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Z0: the probe's ball on side B's boss, between the nuts: `G10 L20 P1 Z<H>`. Touch side B at six places, 1/4 in in from the sawn ends: 1/4 in in from the far bar edge, at the middle and over the front jacks; write the readings down." },
-  { kind = "action", text = "Jacks, as the Holding says: run each of the seven up by hand until its top just touches the slant face. Touch the six places again." },
-  { kind = "check", text = "Each within .001 of its first reading: no jack has lifted the part." },
-  { kind = "stop", text = "If a place has risen: back off the jacks near it, run them up more lightly, touch again." },
+  { kind = "action", text = "Z0 on side B's boss between the nuts: `G10 L20 P1 Z<H>`. Touch side B at six places 1/4 in in from the sawn ends (by the far bar edge, the middle, over the front jacks); note the readings." },
+  { kind = "action", text = "Run each of the seven jacks up by hand to just touch the slant face (see Holding). Touch the six places again." },
+  { kind = "check", text = "Each within .001 of its first reading." },
+  { kind = "stop", text = "A place has risen: back off the jacks near it, run them up lighter, touch again." },
 ]
 
 [[setups.operations]]
@@ -1060,7 +1060,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "First file the steps where the outline passes meet flush, smooth file, strokes along the face: round the mid-plane (side A's passes against side B's), and across each end face 1-1/2 in from the middle toward the foot (where each side's two halves meet); on the foot underside leave it as smooth as the milled face. Then the two end faces' foot edges (along the foot's width; not the top edges): scribe {{cad.rim_chamfer_leg_in:.2dot}} from the edge on the end face and on the foot (height gauge on the surface plate), file the chamfer to both lines."
+instruction = "File the outline passes' steps flush, smooth file along the face: round the mid-plane, and across each end face 1-1/2 in toward the foot from the middle (where the halves meet); the foot underside as smooth as the milled face. Then chamfer both end faces' foot edges (not the top edges): scribe {{cad.rim_chamfer_leg_in:.2dot}} from the edge on the end face and the foot (height gauge, surface plate), file to both lines."
 inspection = "Each leg filed to its scribed line, the line just split, on the end face and on the foot. If a line still shows whole: file on to it."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.rim_chamfer_leg_band_mm}}" }]
 
