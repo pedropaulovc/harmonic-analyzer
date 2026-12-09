@@ -85,7 +85,7 @@ standing = true
 title = "This job"
 rows = [
   ["Items", "Item 1 the body (Setups 2-7), item 2 the crank sleeve and items 3 the two pad plugs (Setups 8-9): drawing sheet 2."],
-  ["Readings to write", "Lb (Setup 1), the body bar; Dh (Setup 2), the head; L and Db (Setup 3), the body; H1, S1min, S1max, Cmin, Cmax, H2, S2min, S2max (Setups 5-7), the socket floors and each hole's smallest and largest reading; P1 and P2 (Setup 8), the plugs' lengths; R (Setup 12), the first pad's face; F (Setup 13), the sleeve's N end from the axis."],
+  ["Readings to write", "Lb (Setup 1), the body bar; Dh (Setup 2), the head; L and Db (Setup 3), the body; H1, S1min, S1max, Cmin, Cmax, H2, S2min, S2max (Setups 5-7), socket floors and each hole's smallest and largest reading; P1, P2 (Setup 8), plug lengths; R (Setup 12), the first pad faced; F (Setup 13), the N end."],
   ["Dividing head", "Hold 1 (Setups 4-7) and hold 2 (Setups 11-14): the BS-0 on the left of the table, its tailstock on the right; plate A on, the crank on the 15-hole circle."],
 ]
 
@@ -1120,7 +1120,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); down on the faced pad beside its centre; read the `G54` Z. Write it on the sheet as R: Op 770 sets pad 2's window from it."
+instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); down on the faced pad beside its centre; read the `G54` Z. Write it on the sheet as R: Op 770 sets the second pad's window from it."
 inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}}."
 gauge_checks = "other"
 
@@ -1194,7 +1194,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); probe the faced pad as in Setup 12. Its window: from {{cad.cone_boss_north_face_length_min_in:.3dot}} − R to {{cad.cone_boss_north_face_length_max_in:.3dot}} − R (R pad 1's reading, Op 690), inside the band below."
+instruction = "3D probe in (console `M6 T99`, Measure tool (it reads `G54` Z)); probe the faced pad as in Setup 12. Its window: from {{cad.cone_boss_north_face_length_min_in:.3dot}} − R to {{cad.cone_boss_north_face_length_max_in:.3dot}} − R (R the first pad's reading, Op 690), inside the band below."
 inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}} and inside its window: the faces {{cad.cone_boss_north_face_length_min_in:.3dot}}–{{cad.cone_boss_north_face_length_max_in:.3dot}} apart."
 gauge_checks = "other"
 
