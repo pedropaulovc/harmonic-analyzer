@@ -13,7 +13,8 @@
   <rect class="cutter" x="358.5" y="258.5" width="22" height="25"/>
   <path class="cutter" d="M401.25 205.88L401.25 30L397.28 33L393.31 30L389.34 33L385.38 30L381.41 33L377.44 30L373.47 33L369.5 30L365.53 33L361.56 30L357.59 33L353.62 30L349.66 33L345.69 30L341.72 33L337.75 30L337.75 205.88A31.75 7.62 0 0 0 401.25 205.88Z"/>
   <path class="cutter" d="M357.59 212.5L381.41 212.5L381.41 243.5L369.5 258.5L357.59 243.5Z"/>
-  <text class="label" x="20" y="262.83">#10-32 plug tap, by hand, through,</text>
+  <line class="arrow" x1="345" y1="290" x2="345" y2="324"/>
+  <text class="label" x="20" y="262.83">#10-32 plug tap, fed down by hand, through,</text>
   <text class="label" x="20" y="278.83">its point drawn at the underside</text>
   <line class="leader" x1="60" y1="282.83" x2="357.44" y2="378.83"/>
   <circle class="leader-dot" cx="357.44" cy="378.83" r="2"/>
