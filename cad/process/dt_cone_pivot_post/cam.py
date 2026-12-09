@@ -414,6 +414,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         if not math.isclose(_cut(plan, name, "cutter_dia_mm"), dia, abs_tol=1e-3):
             raise ValueError(f"'{name}' cutter_dia_mm is not its tool's Ø{dia}")
     speeds = {name: _setting(plan, shop, name) for name in cuts}
+    # The 1/2 end mill's flutes, from its setting (every 1/2 end mill cut runs at it).
+    em_flutes = shop["settings"][_op_with_cut(plan, "cross bore")[0]["settings"]]["flutes"]
     if not g["bore_dia"][0] <= ream <= g["bore_dia"][1] or not g["journal_dia"][0] <= ream <= g["journal_dia"][1]:
         raise ValueError(f"reamer Ø{ream} is outside a bore's band")
     if not 0 < ream - d27 <= 0.5:
@@ -619,7 +621,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     name = PROGRAMS[0][0]
     top, safe = g["head_r_max"], g["head_r_max"] + SAFE_MM
     job("endmill-1-2", "endmill", "cross bore", "dh0", "cross_bore", "cross-bore half",
-        _helix(cross, cross_r, cross_top, cross_bottom, pitch, safe, clear("0", False)), flutes=3)
+        _helix(cross, cross_r, cross_top, cross_bottom, pitch, safe, clear("0", False)), flutes=em_flutes)
     program(name, ["endmill-1-2"], ["cross bore"], top, cross_bottom)
     helix_checks(f"{name}@0", top, [cross], cross_r, em, hold_boxes)
 
@@ -627,7 +629,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     name = PROGRAMS[1][0]
     top, safe = g["body_r_max"], g["body_r_max"] + SAFE_MM
     job("endmill-1-2", "endmill", "socket", "dh12", "socket", "socket",
-        _helix(centre, socket_r, socket_top, floor, pitch, safe, clear("12", False)), flutes=3)
+        _helix(centre, socket_r, socket_top, floor, pitch, safe, clear("12", False)), flutes=em_flutes)
     program(name, ["endmill-1-2"], ["socket"], top, floor)
     helix_checks(f"{name}@0", top, [centre], socket_r, em, hold_boxes)
 
@@ -637,7 +639,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     s_safe = g["south"] + SAFE_MM
     job("endmill-1-2", "endmill", "south face", "dh0", "south_face", "S end face",
         _face(cross, sleeve_circle, levels(g["south"], south_max), g["sleeve_r"] + em / 2 + SAFE_MM,
-              south_max + SAFE_MM, c03), flutes=3)
+              south_max + SAFE_MM, c03), flutes=em_flutes)
     job("spot", "drill", "crank spot", "dh0", "crank_spot", "crank bore spot",
         _spot(cross, g["south"] - spot, s_safe, c03) + [f"G0 Z{_r(c03):.3f}"], tip_angle=SPOT_DEG)
     job("drill-27-64", "drill", "crank drill", "dh0", "crank_drill", "crank bore drill",
@@ -657,7 +659,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     name = PROGRAMS[3][0]
     job("endmill-1-2", "endmill", "north face", "dh180", "north_face", "N end face",
         _face(cross, sleeve_circle, levels(g["north"], north_max), g["sleeve_r"] + em / 2 + SAFE_MM,
-              north_max + SAFE_MM, clear("180", True)), flutes=3)
+              north_max + SAFE_MM, clear("180", True)), flutes=em_flutes)
     program(name, ["endmill-1-2"], ["north face"], north_max, g["north"])
     face_checks(f"{name}@0", north_max, g["north"], hold_boxes)
 
@@ -665,7 +667,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     name = PROGRAMS[4][0]
     job("endmill-1-2", "endmill", "pad face", "dh12", "pad_face", "pad face",
         _face(centre, pad_circle, levels(g["pad_face"], pad_max), g["plug_r"] + em / 2 + SAFE_MM,
-              pad_max + SAFE_MM, clear("12", True)), flutes=3)
+              pad_max + SAFE_MM, clear("12", True)), flutes=em_flutes)
     program(name, ["endmill-1-2"], ["pad face"], pad_max, g["pad_face"])
     face_checks(f"{name}@0", pad_max, g["pad_face"], hold_boxes)
 

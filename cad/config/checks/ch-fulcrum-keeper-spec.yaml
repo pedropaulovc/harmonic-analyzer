@@ -11,5 +11,5 @@ checks:
     check: "CORNER_R_MAX"
     kind: gap
     reason: "a larger corner radius lifts the foot-screw head"
-    source: "owner ruling 2026-11-26 (Pedro), issue #3744 (Panel F); R.02 MAX against FOOT_HEAD_LUG_CLEARANCE_MM .0416 (shank at its 2A minimum major, owner ruling 2026-11-29 (Pedro)): .0216 to spare"
+    source: "owner ruling 2026-12-09 (Pedro), issue #4073 (R.02 MAX of #3744 Panel F relaxed to R.04 MAX, the title block's INSIDE CORNERS R.040 MAX); R.040 against FOOT_HEAD_LUG_CLEARANCE_MM .0416 (shank at its 2A minimum major, owner ruling 2026-11-29 (Pedro)): .0016 to spare"
     basis: worst_case

@@ -47,3 +47,8 @@ necessity:
     kind: gap
     reason: "past .003 the 638 bond loses strength"
     source: "Henkel Retaining Compound Design Guide, pp. 8-12: optimal strength at a diametral bond gap of .003 in or less; dt_cone_pivot_post_pieces.BOND_CLEARANCE"
+  - id: N-08
+    feature: "sheet 2, section E-E, 2X Ø.685 FOR ITEMS 3, CORNERS .020 X 45° MAX"
+    kind: gap
+    reason: "a larger floor corner lifts the pad plug"
+    source: "dt_cone_pivot_post_pieces.SOCKET_FLOOR_CORNER_CHAMFER_MAX against the plug's seat chamfer PLUG_SEAT_CHAMFER (least .025, .005 spare; check C-11); the title block's R.040 lifts the plug; owner ruling 2026-12-09 (#4073): the limit is the Haas 03-0060's own .020 x 45 corner chamfer, the plug's chamfer grown to clear it"

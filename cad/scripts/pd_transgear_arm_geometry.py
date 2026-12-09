@@ -177,15 +177,16 @@ SPOT_FACE_FLOOR_BAND = printed_reach_mm(
 )
 SPOT_FACE_DEPTH = THICKNESS - SPOT_FACE_FLOOR_FROM_FRONT
 # The floor's corner: the MHA-PD-VN-63 spring's rim seats on the floor, so
-# the corner prints its largest radius as the single limit R.020 MAX (owner
+# the corner prints its largest 45-degree chamfer as the single limit
+# .020 X 45° MAX (owner ruling 2026-12-09, #4073: the Haas 03-0060's own
+# .020 x 45 deg corner chamfer makes it, plunged; it was R.020 MAX, owner
 # audit 2026-11-29, inside-corner seats: the title block's R.040 would let
-# the rim, pushed to the wall, ride the fillet).  The 1/2 end mill's own
-# square corner makes it.  transgear_hanger_joints checks that the rim's
-# least radial clearance to the wall clears it.  Modelled at the limit, a
-# tangent arc in the spot-face profile, " MAX" its suffix with no native
-# tolerance (MHA-PD-28's shoulder root).
-SPOT_FACE_CORNER_R_MAX = 0.508  # .020 MAX
-SPOT_FACE_CORNER_R_PLACES = 3
+# the rim, pushed to the wall, ride the corner).  transgear_hanger_joints
+# checks that the rim's least radial clearance to the wall clears its leg.
+# Modelled at the limit, a 45-degree line in the spot-face profile, its leg
+# printed with " X 45° MAX" its suffix and no native tolerance.
+SPOT_FACE_CORNER_CHAMFER_MAX = 0.508  # .020 X 45° MAX
+SPOT_FACE_CORNER_CHAMFER_PLACES = 3
 
 PIVOT_BEARING_LENGTH_MAX = SPOT_FACE_FLOOR_FROM_FRONT + SPOT_FACE_FLOOR_BAND
 PIVOT_BORE_TO_FRONT_FACE_ANGLE_DEG = 90.0
@@ -600,14 +601,13 @@ def material_properties(pivot_bore_mm: float, *, density_kg_m3: float = 7870.0) 
         math.pi * ((SPOT_FACE_DIA / 2.0)**2 - bore_radius**2) * SPOT_FACE_DEPTH,
         0.0, 0.0, (SPOT_FACE_FLOOR_FROM_FRONT + THICKNESS) / 2.0,
     )
-    # The floor corner's R.020 MAX spandrel, modelled at its limit, stays
-    # metal: (1 - pi/4) r^2 revolved at its centroid, which stands
-    # r (10 - 3 pi) / (3 (4 - pi)) in from the wall and up from the floor.
-    corner = SPOT_FACE_CORNER_R_MAX
-    corner_in = corner * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi))
+    # The floor corner's .020 X 45° MAX chamfer, modelled at its limit, stays
+    # metal: a c^2 / 2 triangle revolved at its centroid, which stands c / 3
+    # in from the wall and up from the floor.
+    corner = SPOT_FACE_CORNER_CHAMFER_MAX
     remove(
-        -(1.0 - math.pi / 4.0) * corner**2 * 2.0 * math.pi * (SPOT_FACE_DIA / 2.0 - corner_in),
-        0.0, 0.0, SPOT_FACE_FLOOR_FROM_FRONT + corner_in,
+        -corner**2 / 2.0 * 2.0 * math.pi * (SPOT_FACE_DIA / 2.0 - corner / 3.0),
+        0.0, 0.0, SPOT_FACE_FLOOR_FROM_FRONT + corner / 3.0,
     )
     remove(
         math.pi * (PIN_HOLE_DIA / 2.0)**2 * PIN_HOLE_DEPTH,

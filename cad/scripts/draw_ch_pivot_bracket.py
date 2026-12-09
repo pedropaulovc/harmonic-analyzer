@@ -60,10 +60,9 @@ from _surface_finish import surface_finish_by_key
 import _telemetry
 from ch_pivot_bracket_drawing_spec import (
     BORE_DIA_BAND,
-    CORNER_R_BAND,
-    CORNER_R_MAX,
-    CORNER_R_PLACES,
-    CORNER_R_TOL_TYPE,
+    CORNER_CHAMFER_MAX,
+    CORNER_CHAMFER_PLACES,
+    CORNER_CHAMFER_SUFFIX,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     SURFACE_FINISHES,
@@ -159,9 +158,10 @@ def _right_y(model_y: float) -> float:
     return RIGHT_CENTER[1] + (model_y - _PART_MID_Y) * _S
 
 
-# Foot-to-ear inside corner and its R MAX text offset (sheet m along view +Z/+Y)
-# projected from the real view frame. Offset places the three-line callout into
-# the open corner above the foot top, left of the ear and right of the bore callout.
+# Foot-to-ear inside corner and its .020 X 45° MAX text offset (sheet m along
+# view +Z/+Y) projected from the real view frame. Offset places the three-line
+# callout into the open corner above the foot top, left of the ear and right
+# of the bore callout.
 CORNER_MODEL_MM = (0.0, FOOT_H, EAR_T / 2.0)
 CORNER_TEXT_OFFSET = (0.030, 0.030)
 _CORNER_FRAME_TOL_M = 2.5e-4
@@ -215,17 +215,17 @@ EAR_THICK_TEXT_OFFSET = (0.042, 0.010)
 # hold the apex 4-40 tap wall >= .080 (ch_pivot_bracket_spec.EAR_WALL_TEXT;
 # #3114: nothing bears on ear faces; rocker_bank_layout.SET_SCREW_TO_FLAT_BAND).
 # Tap station carries value only (mate rides SET_SCREW_MATE on the tap callout);
-# corner R MAX clears the hold-down screw head (CORNER_R_MAX).
+# the corner chamfer's MAX leg clears the hold-down screw head (CORNER_CHAMFER_MAX).
 DIMENSION_CALLOUTS = {
     "ShaftBoreDia": (
         f"{drill_process(BORE_HOLE_SPEC)} THRU\nSLIDING CLEARANCE ON\n{PIVOT_SHAFT_NUMBER}"
     ),
     "HoleDia": "DRILL THRU",
-    "CornerRadius": f"CLEARS HEAD OF\n{HOLD_DOWN_SCREW_NUMBER}",
+    "CornerChamfer": f"CLEARS HEAD OF\n{HOLD_DOWN_SCREW_NUMBER}",
     "EarThick": EAR_WALL_TEXT,
 }
-# The right view prints the corner radius and the ear thickness.
-RIGHT_KEEP_NAMES = ("CornerRadius", "EarThick")
+# The right view prints the corner chamfer and the ear thickness.
+RIGHT_KEEP_NAMES = ("CornerChamfer", "EarThick")
 # Apex tap breaks into the bore (both <hw-thru> extents read TO BORE); thread
 # class inherits the title block. Arch lift provides 1.5D full thread
 # (ch_pivot_bracket_spec), and SET_SCREW_MATE names the set screw and shaft flat.
@@ -280,7 +280,7 @@ part_metadata(
     precision_sources=(
         (_DS, "DRAWING_PRECISION"),
         (_DS, "DRAWING_PRECISION_BY_NAME"),
-        (_DS, "CORNER_R_PLACES"),
+        (_DS, "CORNER_CHAMFER_PLACES"),
         (_SELF, "SET_SCREW_CALLOUT_PRECISION"),
         (_SELF, "APEX_REFERENCE_PLACES"),
     ),
@@ -559,32 +559,40 @@ requirement(
     },
 )
 # The foot-to-ear inside corner (the foot top meets the outboard face, along
-# X): the single limit R.02 MAX (RIGHT_KEEP_NAMES "CornerRadius"), sharp up to
-# CORNER_R_MAX, with its callout; the part models it at the limit.
+# X): the single limit .020 X 45° MAX (owner ruling 2026-12-09, #4073;
+# RIGHT_KEEP_NAMES "CornerChamfer"), sharp up to CORNER_CHAMFER_MAX, with its
+# callout; the part models the chamfer at the limit, its face leaning 45
+# degrees between +Y and +Z.
+_CHAMFER_NORMAL = (0.0, math.sqrt(0.5), math.sqrt(0.5))
 requirement(
     "inside_corner",
-    kind="fillet",
-    faces=(CylinderFace(2.0 * CORNER_R_MAX),),
-    requirements=("radius",),
+    kind="chamfer",
+    faces=(
+        PlanarFace(
+            _CHAMFER_NORMAL,
+            (FOOT_H + EAR_T / 2.0 + CORNER_CHAMFER_MAX) * math.sqrt(0.5),
+        ),
+    ),
+    requirements=("leg",),
     fields={
         "at": (list(CORNER_MODEL_MM), ("FOOT_H", "EAR_T", (_SELF, "CORNER_MODEL_MM"))),
         "axis": ((1.0, 0.0, 0.0), ("__frame__",)),
-        "radius": (
-            limits(CORNER_R_MAX, CORNER_R_PLACES, CORNER_R_BAND, unit=UNIT),
+        "leg": (
+            [0.0, CORNER_CHAMFER_MAX],
             (
-                (_DS, "CORNER_R_MAX"),
-                (_DS, "CORNER_R_BAND"),
-                (_DS, "CORNER_R_TOL_TYPE"),
+                (_DS, "CORNER_CHAMFER_MAX"),
+                (_DS, "CORNER_CHAMFER_SUFFIX"),
                 (_SELF, "RIGHT_KEEP_NAMES"),
             ),
         ),
-        "radius_nominal": (CORNER_R_MAX, ((_DS, "CORNER_R_MAX"),)),
+        "leg_nominal": (CORNER_CHAMFER_MAX, ((_DS, "CORNER_CHAMFER_MAX"),)),
+        "angle_deg": (45.0, ((_DS, "CORNER_CHAMFER_SUFFIX"),)),
         "callout": (
-            DIMENSION_CALLOUTS["CornerRadius"],
+            DIMENSION_CALLOUTS["CornerChamfer"],
             ((_SELF, "DIMENSION_CALLOUTS"),),
         ),
     },
-    precision={"radius": CORNER_R_PLACES},
+    precision={"leg": CORNER_CHAMFER_PLACES},
 )
 
 
@@ -853,11 +861,11 @@ def _hide_diameter_leader_lines(
 
 @_telemetry.traced("drawing.pivot_bracket.right_keep")
 def _right_keep(adapter: Any, view: Any) -> dict[str, tuple[float, float]]:
-    """The R MAX and ear-thickness texts' sheet points, off the corner and
+    """The corner chamfer's and ear-thickness texts' sheet points, off the corner and
     the ear top the view really shows.
 
     Projects the inside corner and one millimetre along model +Z and +Y, so
-    the R MAX text stands CORNER_TEXT_OFFSET up into the open corner whichever
+    the chamfer's text stands CORNER_TEXT_OFFSET up into the open corner whichever
     way the view lays the foot, and the ear's outboard face at its top, so
     the ear thickness stands EAR_THICK_TEXT_OFFSET off it along the same +Z
     and +Y; a frame off the planned one is logged.
@@ -902,51 +910,46 @@ def _right_keep(adapter: Any, view: Any) -> dict[str, tuple[float, float]]:
         for axis in range(2)
     )
     _telemetry.info(
-        f"right view corner {corner!r}, R MAX text {text!r}; "
+        f"right view corner {corner!r}, chamfer text {text!r}; "
         f"ear top {ear_top!r}, EarThick text {ear_text!r}"
     )
     return {
-        "CornerRadius": (text[0], text[1]),
+        "CornerChamfer": (text[0], text[1]),
         "EarThick": (ear_text[0], ear_text[1]),
     }
 
 
-@_telemetry.traced("drawing.pivot_bracket.corner_radius")
-def _dress_corner_radius(adapter: Any, annotations: list[Any]) -> None:
-    """Prove the right view's CornerRadius prints the part's R MAX and stop
-    its leader at the arc (draw_pn_pen_rod's shoulder radius).
+@_telemetry.traced("drawing.pivot_bracket.corner_chamfer")
+def _dress_corner_chamfer(adapter: Any, annotations: list[Any]) -> None:
+    """Prove the right view's CornerChamfer prints the part's .020 X 45° MAX.
 
-    Read back: radial, measuring CORNER_R_MAX, the native swTolMAX the part
-    set. ``ArcExtensionLineOrOppositeSide`` False keeps the leader from
-    running on through the arc centre into the part.
+    Read back: the leg measures CORNER_CHAMFER_MAX, carries no native
+    tolerance, and keeps the suffix the part authored.
     """
     found = [
         annotation
         for annotation in annotations
-        if dimension_name(adapter, annotation) == "CornerRadius"
+        if dimension_name(adapter, annotation) == "CornerChamfer"
     ]
     if len(found) != 1:
         raise RuntimeError(
-            f"expected one CornerRadius on the right view, found {len(found)}"
+            f"expected one CornerChamfer on the right view, found {len(found)}"
         )
     annotation = _early_bound(found[0], "IAnnotation")
     display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
-    if bool(display.Diametric):
-        raise RuntimeError("the imported corner radius is not radial")
     dimension = _early_bound(display.GetDimension2(0), "IDimension")
     tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
-    if int(tolerance.Type) != CORNER_R_TOL_TYPE:
+    if int(tolerance.Type) != 0:  # swTolType_e.swTolNONE
         raise RuntimeError(
-            f"CornerRadius lost its native MAX type: {int(tolerance.Type)}"
+            f"CornerChamfer carries native tolerance type {int(tolerance.Type)}"
         )
     if not math.isclose(
-        float(dimension.SystemValue), CORNER_R_MAX / 1000.0, abs_tol=1e-9
+        float(dimension.SystemValue), CORNER_CHAMFER_MAX / 1000.0, abs_tol=1e-9
     ):
-        raise RuntimeError("CornerRadius does not measure the corner fillet")
-    display.ArcExtensionLineOrOppositeSide = False
-    if bool(display.ArcExtensionLineOrOppositeSide):
-        raise RuntimeError("CornerRadius leader still runs to the opposite side")
-    _telemetry.info(f"corner radius: text {display.GetText(1)!r}, MAX type")
+        raise RuntimeError("CornerChamfer does not measure the corner chamfer's leg")
+    if str(display.GetText(2) or "") != CORNER_CHAMFER_SUFFIX:
+        raise RuntimeError("the corner chamfer lost its X 45° MAX suffix")
+    _telemetry.info(f"corner chamfer: suffix {display.GetText(2)!r}")
 
 
 def build(adapter: Any) -> dict[str, str]:
@@ -1027,7 +1030,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     imported_annotations = [*front_annotations, *top_annotations, *right_annotations]
     set_dimension_callouts(adapter, imported_annotations, DIMENSION_CALLOUTS)
-    _dress_corner_radius(adapter, right_annotations)
+    _dress_corner_chamfer(adapter, right_annotations)
     # The right view's arch-to-block tangent line is no edge the shop cuts.
     for view, label in ((front, "front"), (top, "plan"), (right, "right")):
         view.SetDisplayTangentEdges2(0)

@@ -112,8 +112,8 @@
 # .002 feeler leaf: the tool setter cannot measure a saw's lower face, so
 # the saw itself touches the P1 bar.
 #
-# Holders: the riser lifts the bars so that every holder's nose (collet,
-# drill chuck) stays above the jaw tops at its deepest cut, each tool set out
+# Holders: the riser lifts the bars so that every holder's nose (the Weldon
+# holder's face, the drill chuck's) stays above the jaw tops at its deepest cut, each tool set out
 # of its holder by at least its stated projection (cam.py checks each
 # against the jaw tops and the tool's length less a 1/2 in grip). The saw
 # arbor never stands over the jaws: its body, cap and screw stay beyond the
@@ -125,8 +125,9 @@
 # ch-amplitude-bar-03-top-end, ch-amplitude-bar-04-top-notch, ch-amplitude-bar-05-pin-hole.
 # Program names, the [parameters] and the milling_cuts names are a contract
 # with that recipe. Tool numbers are the places in the tools list among the
-# mill's tools: T1 1/2 in end mill, T2 slitting saw, T3 #1 centre drill, T4
-# #49 drill, T5 .0775 reamer.
+# mill's tools: T1 1/2 in end mill (Haas 03-0060, the riser face), T2
+# slitting saw, T3 #1 centre drill, T4 #49 drill, T5 .0775 reamer, T6 1/2 in
+# long end mill (Haas 03-0074, the ends).
 title = "Amplitude bar"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -250,9 +251,12 @@ ledge_margin_min_mm = 0.0127
 end_protrusion_mm = 19.05
 # The ends stand .75 in past the jaw side for every cut: the top notch's
 # deflection grows with the overhang cubed.
-# Ends: the 1/2 in carbide end mill (shop endmill-carbide-3fl-1-2) on its
+# Ends: the 1/2 in long carbide end mill, Haas 03-0074 (shop
+# endmill-ferrous-1-2-var-5fl-long, 2 in of flute, 4 in overall), on its
 # side, full bar height in one level, its tip .1 mm under the bars' down
-# face (past the jaw side, in air), passes no deeper than .020 into the end.
+# face (past the jaw side, in air), passes no deeper than .020 into the end;
+# on its chart setting (settings.endmill-ferrous-1-2-var-5fl-long-1018-cf-haas:
+# chart setting, NOT measured; #4077 replaces it).
 face_cutter_dia_mm = 12.7
 end_step_max_mm = 0.508
 foot_skim_mm = 0.508
@@ -367,9 +371,9 @@ top_saw_radial_tir_max_mm = 0.4064
 # The saw's touch-off station: over the middle of the bar against the fixed
 # jaw, the saw's rim 3 mm in over the ends (its centre the saw's radius less
 # 3 mm past them, X mirrored for the top ends), the cap and its screw beyond
-# the ends. ch-amplitude-bar-01-foot-end and ch-amplitude-bar-03-top-end end with T1 parked over it: up to saw_park_z_mm,
-# along X past the ends, along Y over the bar. T1 (its collet and its 2 in
-# projection: 2.25 from the nose) is longer than the arbor
+# the ends. ch-amplitude-bar-01-foot-end and ch-amplitude-bar-03-top-end end with T6 parked over it: up to saw_park_z_mm,
+# along X past the ends, along Y over the bar. T6 (its Weldon holder and its
+# 2.27 in projection: 3.52 from the nose) is longer than the arbor
 # (saw_arbor_length_mm), so its tip parks 5 mm over the bars' top and the
 # arbor, swapped in for it, hangs higher still. An R8 shank goes up into
 # the spindle from below, so for every change of the arbor the builder jogs
@@ -467,14 +471,20 @@ foot_flush_max_mm = 0.0254
 # Machine-capacity inputs (mm): heights from the table, tool lengths from
 # spindle nose to tip.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
+weldon_holder_gauge_mm = 31.75   # HA: holders.end-mill-holder-r8-1-2.gauge_len_in (1.25 in)
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
 # Each tool's least projection out of its holder: at its deepest tip (the
 # riser's least height plus its Z) the holder's nose stands at least 1 mm above
 # the jaw tops; none more than the tool's length less a holder_grip_min_mm
-# grip (cam.py checks both). The 1/2 in end mill, 3 in overall, 2 in out.
+# grip (cam.py checks both). Both 1/2 in end mills ride in the Shars 202-5303
+# Weldon R8 holder (shop-equipment holders.end-mill-holder-r8-1-2), whose set
+# screw on the shank's flat fixes each one's stick-out from the holder's face
+# (projection_in, owner's calipers 2026-12-09): the Haas 03-0060 (riser face)
+# 1.43 in, the Haas 03-0074 (ends, 4 in overall) 2.27 in.
 holder_grip_min_mm = 12.7
-half_mill_oal_mm = 76.2
-half_mill_projection_min_mm = 50.8
+half_mill_projection_mm = 36.32
+half_mill_long_oal_mm = 101.6
+half_mill_long_projection_mm = 57.66
 # ANSI #1 centre drill, 1-1/4 in overall: .70 in out.
 centre_drill_oal_mm = 31.75
 spot_projection_mm = 17.78
@@ -484,7 +494,7 @@ ream_projection_mm = 25.4
 # The saw arbor's lowest point from the spindle nose: the record's 1.4 in to
 # the cap's lower face with no saw on (saw_arbor_nose_to_cap_mm) plus the
 # .064 saw is 1.464; taken as 1.5 (saw_arbor_below_nose_mm), plus the screw
-# head's stand bound: the length the T1 parks before it (saw_park_z_mm)
+# head's stand bound: the length T6 parks before it (saw_park_z_mm)
 # allow for (cam.py checks them). The saw's own Z is always touched off.
 saw_arbor_below_nose_mm = 38.1
 saw_arbor_length_mm = 41.021
@@ -494,8 +504,8 @@ reamer_oal_mm = 63.5
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill"
-ref = "endmill-carbide-3fl-1-2"
+name = "1/2 in carbide end mill, Haas 03-0060"
+ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "saw"
 name = "2-3/4 x .064 HSS slitting saw, 1 in hole, on the R8 stepped saw arbor"
@@ -541,6 +551,10 @@ ref = "drill-49"
 id = "reamer-0775"
 name = ".0775 reamer"
 ref = "reamer-0775"
+[[tools]]
+id = "em-half-long"
+name = "1/2 in long carbide end mill, Haas 03-0074"
+ref = "endmill-ferrous-1-2-var-5fl-long"
 [[tools]]
 id = "cutoff-saw"
 name = "Evolution miter saw"
@@ -652,7 +666,7 @@ machine_ref = "pm-30mv"
 holding = "Skip this setup if a riser is kept from an earlier lot. The two new blocks in the PM 6 in vise on the 1 in pair from the parallel set, one parallel against each jaw. Each block stands across the jaws, TOP up, its 3 in length between them: the bar's as-bought edges against the jaws, never a sawn face, and it rests on both parallels. The two side by side along the jaws, centred. Their tops stand about .2 above the jaw tops; the jaws grip their lower .77 in."
 datum = "Program ch-amplitude-bar-00-riser-face (end mill). `G54`: X0 the vise's left jaw side, Y0 the fixed jaw's face, Z0 the higher riser top. +X along the jaws to the right, +Y toward the fixed jaw."
 diagram = { file = "diagrams/riser.svg", alt = "From above: the two riser blocks side by side along the jaws, on a 1 in parallel at each jaw; the 1/2 in end mill, to scale, on a pass over both blocks, travelling along the jaws. From the left: one block across the jaws on the two parallels, its top above the jaw tops, the end mill facing it." }
-envelope = { x_span_mm = ["{{process.vise_jaw_width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.riser_length_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_parallel_height_mm}}", "{{process.riser_blank_height_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_parallel_height_mm}}", "{{process.riser_height_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
+envelope = { x_span_mm = ["{{process.vise_jaw_width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.riser_length_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_parallel_height_mm}}", "{{process.riser_blank_height_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_parallel_height_mm}}", "{{process.riser_height_min_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.riser_length_max_mm}}", along_jaws_mm = "{{process.riser_pair_width_max_mm}}", part_height_mm = "{{process.riser_blank_height_max_mm}}", parallel_height_mm = "{{process.riser_parallel_height_mm}}", overhang_mm = ["{{process.riser_face_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "y", hold = "cantilever", extent_mm = [0, "{{process.riser_length_max_mm}}"], clamp_mm = [0, "{{process.riser_length_max_mm}}"], section_mm = { x = "{{process.riser_width_min_mm}}", z = "{{process.riser_height_min_mm}}" }, vise_left = "other" }
 
@@ -666,15 +680,15 @@ inspection = "Each block tight: pushed along the jaws by hand, neither moves. Lo
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "3D probe, ball over the higher riser top (the higher reading written in Setup 1): `G10 L20 P1 Z0`. Console `M6 T1` (1/2 in end mill, 2.00 in out of the collet)."
+instruction = "3D probe, ball over the higher riser top (the higher reading written in Setup 1): `G10 L20 P1 Z0`. Console `M6 T1` (1/2 in end mill, Haas 03-0060, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out)."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-amplitude-bar-00-riser-face (`M6 T1`; set 2650). It faces both tops {{process.riser_face_mm:in.3dot}} at one Z, in passes along X past both jaw sides, stepping from over the fixed jaw's top to past the moving jaw's face: both blocks edge to edge, wherever they stand along the jaws."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run ch-amplitude-bar-00-riser-face (`M6 T1`; set 2800). It faces both tops {{process.riser_face_mm:in.3dot}} at one Z, in passes along X past both jaw sides, stepping from over the fixed jaw's top to past the moving jaw's face: both blocks edge to edge, wherever they stand along the jaws."
+settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "riser face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.riser_face_mm}}", radial_woc_mm = "{{process.riser_face_woc_mm}}", stations_mm = 0 },
 ]
@@ -705,7 +719,7 @@ diagram = { file = "diagrams/foot.svg", alt = "From the front: the four bars on 
 # The saw arbor is now the shortest tool: its saw's lower face is at least
 # the saw's own thickness below the nose (the shoulder's height below the
 # nose is not on record: at most .90, the record's 1.4 less the cap).
-envelope = { x_span_mm = ["{{process.saw_dia_mm}}", "{{process.foot_notch_depth_mm}}", 5.0], y_span_mm = ["{{process.saw_dia_mm}}", "{{process.load_width_mm}}", 4.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_max_mm}}", "{{cad.envelope_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = "{{process.saw_thickness_mm}}" }
+envelope = { x_span_mm = ["{{process.saw_dia_mm}}", "{{process.foot_notch_depth_mm}}", 5.0], y_span_mm = ["{{process.saw_dia_mm}}", "{{process.load_width_mm}}", 4.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_max_mm}}", "{{cad.envelope_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_min_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_long_projection_mm}}"], shortest_tool_mm = "{{process.saw_thickness_mm}}" }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.load_width_mm}}", along_jaws_mm = "{{cad.envelope_length_mm}}", part_height_mm = "{{cad.envelope_thickness_mm}}", parallel_height_mm = "{{process.riser_height_min_mm}}", overhang_mm = ["{{process.end_protrusion_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_length_mm}}"], clamp_mm = ["{{process.end_protrusion_mm}}", "{{process.foot_clamp_end_mm}}"], section_mm = { y = "{{process.bar_section_min_mm}}", z = "{{process.bar_section_min_mm}}" }, vise_left = "start" }
 
@@ -731,16 +745,16 @@ instruction = "`G54` Y0 the fixed jaw's face; X0 the faced foot end, {{process.f
 instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, on the fixed jaw's face from the bars' side toward +Y, `G10 L20 P1 Y-.0549`. X: its ball .10 below the bars' top, on the foot end nearest the jaws toward +X: `G10 L20 P1 X-.0749` (foot end −{{process.foot_skim_mm:in.4dot}} skim − probe radius .0549); the skim is the stock left of X0."
 
 [[setups.operations]]
-instruction = "`G54` Z0: the bars' down face, from the top face of the bar against the fixed jaw and its miked section (3D probe). The end mill 2.00 in out of the collet, so the collet clears the jaw tops at the cut."
-instruction_detailed = "3D probe, ball over the top of the bar against the fixed jaw, inside the jaws: `G10 L20 P1 Z<that bar's L-to-R reading>`; for .2490, Z.2490. Console `M6 T1` (1/2 in end mill, at least 2.00 in out of the collet, so the collet nose is above the jaw tops at the cut)."
+instruction = "`G54` Z0: the bars' down face, from the top face of the bar against the fixed jaw and its miked section (3D probe). T6, the long end mill, in the Weldon holder ({{process.half_mill_long_projection_mm:in.2dot}} in out), so the holder clears the jaw tops at the cut."
+instruction_detailed = "3D probe, ball over the top of the bar against the fixed jaw, inside the jaws: `G10 L20 P1 Z<that bar's L-to-R reading>`; for .2490, Z.2490. Console `M6 T6` (1/2 in long end mill, Haas 03-0074, in the Weldon holder, {{process.half_mill_long_projection_mm:in.2dot}} in out, so the holder's face is above the jaw tops at the cut)."
 
 [[setups.operations]]
 speed_kind = "spindle"
-tool = "em-half"
+tool = "em-half-long"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-amplitude-bar-01-foot-end (`M6 T1`, 1/2 in end mill; set 2650): face the four foot ends at X0 with the cutter's side, the full bar height in one pass along −Y (conventional: the ends on the cutter's left), {{process.foot_skim_mm:in.3dot}} off the shortest. It ends with T1 parked for the saw: up, left of the ends, over the P1 bar."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run ch-amplitude-bar-01-foot-end (`M6 T6`, 1/2 in long end mill; set 2800): face the four foot ends at X0 with the cutter's side, the full bar height in one pass along −Y (conventional: the ends on the cutter's left), {{process.foot_skim_mm:in.3dot}} off the shortest. It ends with T6 parked for the saw: up, left of the ends, over the P1 bar."
+settings = "endmill-ferrous-1-2-var-5fl-long-1018-cf-haas"
 inspection = "Every foot end cut clean across. A sawn patch left: do the next op."
 gauge_checks = "other"
 milling_cuts = [
@@ -760,7 +774,7 @@ speed_kind = "other"
 tool = "saw-arbor"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`), the head where ch-amplitude-bar-01-foot-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the collet and end mill. Wipe the R8 stepped saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight). Do not move the bars. Loads after the first: the saw is still clamped on it."
+instruction = "Spindle stopped (`M5`), the head where ch-amplitude-bar-01-foot-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the end mill in its Weldon holder. Wipe the R8 stepped saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight). Do not move the bars. Loads after the first: the saw is still clamped on it."
 inspection = "Loads after the first: both witness lines on the saw (drawn below) unbroken. A line broken: the saw has turned on the arbor: do the first-load saw ops below again (wipe, torque, new witness lines, A and R) before any cut."
 gauge_checks = "other"
 
@@ -796,7 +810,7 @@ inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.foot_
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Only after homing (`$H`) since ch-amplitude-bar-01-foot-end parked T1: from the homed Z, MDI `G0 X-{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (the station, X and Y only), then the touch-off below, Z only."
+instruction = "Only after homing (`$H`) since ch-amplitude-bar-01-foot-end parked T6: from the homed Z, MDI `G0 X-{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (the station, X and Y only), then the touch-off below, Z only."
 
 [[setups.operations]]
 instruction = "`G54` Z0 again, from the saw's lower face (the tool setter cannot measure a saw): spindle stopped, turn the saw by hand until the tooth marked LOW is over the end of the P1 bar, the rim .12 in over it. Jog Z only, down in CNCjs ({{process.saw_touch_step_mm:in.4dot}} steps near the leaf), until a .002 leaf just drags under the saw on that bar's top; `G10 L20 P1 Z<that bar's L-to-R reading + .0020>`. ch-amplitude-bar-02-foot-notch loads no tool."
@@ -847,7 +861,7 @@ inspection = "Depth {{cad.foot_notch_depth_min_in:.3dot}}–{{cad.foot_notch_dep
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.foot_notch_depth_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "After every load, the fifth included: spindle stopped (`M5`). Jog Z only, up (X and Y untouched), until the clamped saw clears the bars and the arbor can drop out of the spindle. Lift the arbor out with the saw still clamped on it (the screw untouched); back to the collet."
+instruction = "After every load, the fifth included: spindle stopped (`M5`). Jog Z only, up (X and Y untouched), until the clamped saw clears the bars and the arbor can drop out of the spindle. Lift the arbor out with the saw still clamped on it (the screw untouched); back to T6 in its Weldon holder."
 
 [[setups.operations]]
 instruction = "Unclamp the load, the riser left in place, and repeat this setup with the next four from the loading op, skipping the riser's and the first-load ops: 5 loads for the 20 bars. The X0 each load's foot notch is cut from is the end ch-amplitude-bar-01-foot-end faced in that same clamping."
@@ -923,16 +937,16 @@ instruction = "`G54` Y0 the fixed jaw's face; X0 the top end at the length: 3D p
 instruction_detailed = "3D probe. Y: its ball .10 below the jaw top (well above the bars), on the fixed jaw's face from the bars' side toward +Y; every load after the first, read the DRO Y there first, the axes stopped, and write it on this sheet (−.0549: Y0 comes back where the load before set it); then `G10 L20 P1 Y-.0549`. X: its ball .10 below the bars' top, on the top end farthest right (the bar with the largest x of the four; if not, stop and recheck the x written on them), toward −X: `G10 L20 P1 X<.0549 + that bar's x>`; for x = .060, X.1149."
 
 [[setups.operations]]
-instruction = "`G54` Z0: the bars' down face, from the top face of the bar against the fixed jaw and its miked section (3D probe), then T1 as in Setup 3 (2.00 in out of the collet)."
-instruction_detailed = "3D probe, ball over the top of the bar against the fixed jaw, inside the jaws: `G10 L20 P1 Z<that bar's L-to-R reading>`. Console `M6 T1` (at least 2.00 in out of the collet, so the collet nose is above the jaw tops at the cut)."
+instruction = "`G54` Z0: the bars' down face, from the top face of the bar against the fixed jaw and its miked section (3D probe), then T6 as in Setup 3 (in the Weldon holder, {{process.half_mill_long_projection_mm:in.2dot}} in out)."
+instruction_detailed = "3D probe, ball over the top of the bar against the fixed jaw, inside the jaws: `G10 L20 P1 Z<that bar's L-to-R reading>`. Console `M6 T6` (in the Weldon holder, {{process.half_mill_long_projection_mm:in.2dot}} in out, so the holder's face is above the jaw tops at the cut)."
 
 [[setups.operations]]
 speed_kind = "spindle"
-tool = "em-half"
+tool = "em-half-long"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-amplitude-bar-03-top-end (`M6 T1`; set 2650): face the four top ends to X0 with the cutter's side in passes along +Y (conventional: the ends on the cutter's left) no deeper than {{process.end_step_max_mm:in.3dot}}, starting {{process.top_excess_max_mm:in.3dot}} out (the longest blank: a shorter bar cuts air first). It ends with T1 parked for the saw: up, right of the ends, over the P1 bar."
-settings = "endmill-carbide-3fl-1-2-1018-cf"
+instruction = "Run ch-amplitude-bar-03-top-end (`M6 T6`; set 2800): face the four top ends to X0 with the cutter's side in passes along +Y (conventional: the ends on the cutter's left) no deeper than {{process.end_step_max_mm:in.3dot}}, starting {{process.top_excess_max_mm:in.3dot}} out (the longest blank: a shorter bar cuts air first). It ends with T6 parked for the saw: up, right of the ends, over the P1 bar."
+settings = "endmill-ferrous-1-2-var-5fl-long-1018-cf-haas"
 milling_cuts = [
   { name = "top end", kind = "side", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 6.45, radial_woc_mm = "{{process.end_step_max_mm}}", stations_mm = 0 },
 ]
@@ -940,7 +954,7 @@ milling_cuts = [
 # The length is accepted to ±1/32 only: owner ruling 2026-11-23, tool audit
 # Q3: "absolute length accepted to +/-1/32. Does not prove the printed +/-.01."
 [[setups.operations]]
-instruction = "Still clamped: ch-amplitude-bar-03-top-end has ended with the spindle stopped (`M5`) and T1 parked up, right of the ends; confirm it has stopped. Rule each bar in place from its foot end (the 1-2-3 block square across the four) to its top end, to the nearest 1/64 in."
+instruction = "Still clamped: ch-amplitude-bar-03-top-end has ended with the spindle stopped (`M5`) and T6 parked up, right of the ends; confirm it has stopped. Rule each bar in place from its foot end (the 1-2-3 block square across the four) to its top end, to the nearest 1/64 in."
 inspection = "Each bar {{process.length_rule_min_mm:in.3f}}–{{process.length_rule_max_mm:in.3f}} ({{cad.top_end_length_in:.2f}} ± 1/32) is accepted: the length is accepted to ±1/32 only. This does NOT prove the printed ±.01 ({{cad.top_end_length_min_in:.2f}}–{{cad.top_end_length_max_in:.2f}}): the rule cannot read it. Over: the next op. Under: the bar is short: mark it REJECT, scrap it once unclamped and make another."
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.length_rule_min_mm}}", "{{process.length_rule_max_mm}}"] }]
 
@@ -954,7 +968,7 @@ speed_kind = "other"
 tool = "saw-arbor"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`), the head where ch-amplitude-bar-03-top-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the collet and end mill. Wipe the saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight), the saw still clamped on it as checked in Setup 3, teeth cutting with `M3`. Do not move the bars."
+instruction = "Spindle stopped (`M5`), the head where ch-amplitude-bar-03-top-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the end mill in its Weldon holder. Wipe the saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight), the saw still clamped on it as checked in Setup 3, teeth cutting with `M3`. Do not move the bars."
 inspection = "Witness lines unbroken and the screw untouched since Setup 3: its t, D and R hold for the top notch, because Setup 3 set them to the limits of both notches' widths and depths. Otherwise: redo Setup 3's first-load saw ops, from the miking, to the same limits."
 gauge_checks = "other"
 
@@ -968,7 +982,7 @@ inspection = "A ≤ ({{process.saw_swept_max_mm:in.4dot}} − t) × {{process.sa
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Only after homing (`$H`) since ch-amplitude-bar-03-top-end parked T1: from the homed Z, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (the station, X and Y only), then the touch-off below, Z only."
+instruction = "Only after homing (`$H`) since ch-amplitude-bar-03-top-end parked T6: from the homed Z, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (the station, X and Y only), then the touch-off below, Z only."
 
 [[setups.operations]]
 instruction = "`G54` Z0 again, from the saw's lower face (the tool setter cannot measure a saw): spindle stopped, turn the saw by hand until the tooth marked LOW is over the end of the P1 bar, the rim .12 in over it. Jog Z only, down in CNCjs ({{process.saw_touch_step_mm:in.4dot}} steps near the leaf), until a .002 leaf just drags under the saw on that bar's top; `G10 L20 P1 Z<that bar's L-to-R reading + .0020>`."
@@ -1088,7 +1102,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Back to the collet (3D probe, then T1) and repeat this setup with the next four from the loading op, skipping the first-load-only ops (the X pick-up uses that load's own largest-x bar and its x): 5 loads."
+instruction = "Back to the 3D probe, then T6, and repeat this setup with the next four from the loading op, skipping the first-load-only ops (the X pick-up uses that load's own largest-x bar and its x): 5 loads."
 
 [[setups]]
 machine_kind = "other"

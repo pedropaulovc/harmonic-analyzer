@@ -1183,11 +1183,11 @@ def test_pieces_sheet_states_the_bond_and_the_items() -> None:
     assert notes.ITEM_TABLE_ROWS[0][2] == "BODY: SHEET 1 OUTSIDE, HOLES ON SECTIONS D-D, E-E"
     # Rule 3: each three-place hole names the item it is made for.
     assert notes.CROSS_BORE_CALLOUT.splitlines() == ["Ø.862 THRU", "FOR ITEM 2"]
-    assert notes.SOCKET_CALLOUT.splitlines() == ["2X Ø.685 FOR ITEMS 3", "CORNERS R.010 MAX"]
+    assert notes.SOCKET_CALLOUT.splitlines() == ["2X Ø.685 FOR ITEMS 3", "CORNERS .020 X 45° MAX"]
     assert notes.SOCKET_FLOOR_PREFIX == "2X "
-    # Each plug lands on its floor: the corner fillet is shorter than the
-    # chamfer's least leg.
-    assert ".020 X 45° CHAMFER ON THE SEATED END" in pieces_text
+    # Each plug lands on its floor: the corner chamfer's leg is shorter than
+    # the plug chamfer's least leg (owner ruling 2026-12-09, #4073).
+    assert ".030 X 45° CHAMFER ON THE SEATED END" in pieces_text
     # D and E: A, B and C already name sheet 1's section, datums and view.
     assert {drawing.SLEEVE_SECTION_LETTER, drawing.PLUG_SECTION_LETTER} == {"D", "E"}
     assert len(pieces.sleeve_seam_segments()) == 4

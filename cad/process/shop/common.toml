@@ -609,13 +609,27 @@ helix_deg = 30
 # Haas Tooling 03-0060 (shop-equipment tools-cutting.toml
 # tools.endmill-ferrous-1-2-var-4fl, on hand since 2026-12-02): 1/2 in
 # 4-flute variable-pitch carbide, Hybrid AlCrN, 1-1/4 in length of cut, 3 in
-# OAL, .020 in × 45° corner chamfer. No helix_deg: its flutes are cut at 35°
-# and 37° (variable pitch), no single helix.
+# OAL, .020 in × 45° corner chamfer. Its flutes are cut at 35° and 37°
+# (variable pitch); helix_deg takes the steeper 37°, whose larger axial share
+# (tan 37° = .754 against tan 35° = .700) keeps prechips' deflection estimate
+# on the safe side (#4073).
 [tools.endmill-ferrous-1-2-var-4fl]
 description = "1/2 in 4-flute variable-pitch AlCrN carbide end mill, 1-1/4 in LOC, 3 in OAL (Haas Tooling 03-0060)"
 short = "1/2 end mill"
 diameter_mm = 12.7
 flute_length_mm = 31.75
+helix_deg = 37
+
+# Haas Tooling 03-0074 (shop-equipment tools-cutting.toml
+# tools.endmill-ferrous-1-2-var-5fl-long, on hand since 2026-12-02): 1/2 in
+# 5-flute variable-pitch carbide, 2 in length of cut, 4 in OAL, Weldon shank.
+# The long reach of the amplitude bar's end trims and the magnifying
+# bracket's neck. No helix_deg: variable pitch.
+[tools.endmill-ferrous-1-2-var-5fl-long]
+description = "1/2 in 5-flute variable-pitch AlTiN carbide end mill, 2 in LOC, 4 in OAL (Haas Tooling 03-0074)"
+short = "1/2 long end mill"
+diameter_mm = 12.7
+flute_length_mm = 50.8
 
 # Their cutting settings on 1018 cold-finished steel at the PM-30MV. Material
 # key: settings.rocker-profile-hss-low-carbon-steel's, unchanged.
@@ -789,6 +803,35 @@ material = "rocker-1018-cold-finished"
 rpm = 2800
 chip_load_mm_per_tooth = 0.08636  # .0034 in
 flutes = 4
+feed_unit = "in/min"
+# The same chart's slotting rule (column B, full-width cuts up to 1 × D
+# deep): "For slotting (B), reduce IPT by 20%": .0034 × .8 = .00272 in/tooth.
+# Every full-width (12.7 mm wide) cut on the 03-0060 in 1018 runs here.
+# 2800 × 4 × .00272 = 30.5 in/min. NOT measured; #4076 replaces it.
+[settings.endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot]
+fluid = "mill"
+tool = "endmill-ferrous-1-2-var-4fl"
+material = "rocker-1018-cold-finished"
+rpm = 2800
+chip_load_mm_per_tooth = 0.069088  # .00272 in
+flutes = 4
+feed_unit = "in/min"
+
+# --- Haas 03-0074 (tools.endmill-ferrous-1-2-var-5fl-long) on 1018 CF: chart
+# setting, NOT measured; #4077 replaces it. Haas Tooling "5-Flute Variable
+# Pitch Feeds & Speeds" (HSPM cutting data, Style 2, lists 03-0073/03-0074;
+# PDF read 2026-12-09,
+# https://www.haastooling.com/content/dam/haascnc/ecommerce-assets/speeds-and-feeds/5-Flute%5FHSPM%5FCutting%20Data%5FStyle%202.pdf),
+# group P1, side milling: 490-660 SFM, .0034 in/tooth at 1/2 in. The chart
+# gives one row for the standard and long cutters; held at the mill's top,
+# 2800 rpm, as the 4-flute. 2800 × 5 × .0034 = 47.6 in/min.
+[settings.endmill-ferrous-1-2-var-5fl-long-1018-cf-haas]
+fluid = "mill"
+tool = "endmill-ferrous-1-2-var-5fl-long"
+material = "rocker-1018-cold-finished"
+rpm = 2800
+chip_load_mm_per_tooth = 0.08636  # .0034 in
+flutes = 5
 feed_unit = "in/min"
 
 # --- MHA-CH-13 rocker strap (cad/process/ch_rocker_strap/plan.toml), also

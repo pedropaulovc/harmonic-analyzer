@@ -23,7 +23,7 @@ on the origin, built from a block to BORE_H + ARCH_LIFT plus a Ø EAR_W boss
 whose upper half forms the arch (arbor-pedestal crown idiom). Features: Ø
 BORE_DIA cross-bore along Z, #4-40 apex tap into the bore (``SetScrewTap``),
 foot hold-down hole on x = 0 located from FOOT_Z0 (``HoleStation``), and
-foot-to-ear inside fillet at MAX radius (``CornerFillet``).
+foot-to-ear inside corner chamfer at its MAX leg (``CornerChamfer``).
 
 Drawing contract (``ch_pivot_bracket_drawing_spec``): four hidden reference
 sketches carry lateral bore/hole offsets off the west face, tap station off the
@@ -31,7 +31,7 @@ inboard face, and overall height off the seat; the model owns drawing marks,
 decimal places, tolerances, and seat surface finish.
 
 Volume (``V_TOTAL``): foot + ear block + arch half-disc - bore - apex tap drill
-(``V_TAP``) - hold-down hole + corner fillet spandrel (``V_CORNER``).
+(``V_TAP``) - hold-down hole + corner chamfer triangle (``V_CORNER``).
 
 Run (SolidWorks already open)::
 
@@ -71,15 +71,13 @@ from _drawing_marks import (
     mark_dimensions_for_drawing,
 )
 from _drawing_precision import _named_dimension, apply_drawing_precision
-from _fit_deviations import deviations
 from _hole_spec import blind_cut_dia_mm
 from _holes import cross_hole_volume_mm3, wizard_hole_on_cylinder
 from _part_pmi import author_part_pmi
 import _telemetry
 from ch_pivot_bracket_drawing_spec import (
-    CORNER_R_BAND,
-    CORNER_R_MAX,
-    CORNER_R_TOL_TYPE,
+    CORNER_CHAMFER_MAX,
+    CORNER_CHAMFER_SUFFIX,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     REFERENCE_SKETCHES,
@@ -123,9 +121,9 @@ V_TAP = (
     cross_hole_volume_mm3(TAP_DRILL_DIA, 2.0 * EAR_ARCH_R)
     - cross_hole_volume_mm3(TAP_DRILL_DIA, BORE_DIA)
 ) / 2.0 + math.pi * (TAP_DRILL_DIA / 2.0) ** 2 * ARCH_LIFT
-# The foot-to-ear inside corner's fillet adds its spandrel, (1 - pi/4) R^2,
-# along the ear's width.
-V_CORNER = (1.0 - math.pi / 4.0) * CORNER_R_MAX**2 * EAR_W
+# The foot-to-ear inside corner's chamfer adds its triangle, C^2 / 2, along
+# the ear's width.
+V_CORNER = CORNER_CHAMFER_MAX**2 / 2.0 * EAR_W
 V_TOTAL = V_FOOT + V_BLOCK + V_ARCH - V_BORE - V_TAP - V_HOLE + V_CORNER
 if EAR_ARCH_R != EAR_W / 2.0 or ARCH_CENTER_Y - EAR_ARCH_R <= FOOT_H:
     raise AssertionError("the ear boss must be the block's width and clear the foot")
@@ -255,32 +253,25 @@ def _hide_reference_sketches(adapter) -> None:
         raise RuntimeError(f"reference sketches still visible after blanking: {shown}")
 
 
-def _corner_radius_max_limit(adapter) -> None:
-    """CornerRadius as the single limit "R.02 MAX" carrying the band's
-    deviations (build_pn_pen_rod._shoulder_fillet_max_limit's recipe)."""
-    lower, upper = deviations(CORNER_R_BAND)
-    _, dimension = _named_dimension(adapter, "CornerFillet", "CornerRadius")
-    label = "CornerRadius@CornerFillet"
+def _corner_chamfer_max_text(adapter) -> None:
+    """CornerChamfer as the single limit ".020 X 45° MAX": the model leg (the
+    limit) with the suffix authored on lane 2 and no native tolerance
+    (build_pd_transgear_arm's spot-face corner)."""
+    label = "CornerChamfer@CornerChamferProfile"
+    display, dimension = _named_dimension(adapter, "CornerChamferProfile", "CornerChamfer")
     value = float(dimension.SystemValue)
-    if not math.isclose(value, CORNER_R_MAX / 1000.0, abs_tol=1e-9):
+    if not math.isclose(value, CORNER_CHAMFER_MAX / 1000.0, abs_tol=1e-9):
         raise RuntimeError(
-            f"{label}: nominal {value * 1000.0:.7f} is not the band's max {CORNER_R_MAX}"
+            f"{label}: nominal {value * 1000.0:.7f} is not the limit {CORNER_CHAMFER_MAX}"
         )
     tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
-    tolerance.Type = CORNER_R_TOL_TYPE
-    if not tolerance.SetValues(lower / 1000.0, upper / 1000.0):
-        raise RuntimeError(f"{label}: SetValues rejected {lower:+g}/{upper:+g} mm")
-    if (
-        int(tolerance.Type) != CORNER_R_TOL_TYPE
-        or not math.isclose(
-            float(tolerance.GetMinValue()), lower / 1000.0, abs_tol=1e-12
-        )
-        or not math.isclose(
-            float(tolerance.GetMaxValue()), upper / 1000.0, abs_tol=1e-12
-        )
-    ):
-        raise RuntimeError(f"{label}: MAX-limit tolerance readback changed")
-    _telemetry.success(f"{label}: single limit {CORNER_R_MAX:g} MAX")
+    if int(tolerance.Type) != 0:  # swTolType_e.swTolNONE
+        raise RuntimeError(f"{label}: carries native tolerance type {int(tolerance.Type)}")
+    display = _early_bound(display, "IDisplayDimension")
+    display.SetText(2, CORNER_CHAMFER_SUFFIX)  # swDimensionTextSuffix
+    if str(display.GetText(2) or "") != CORNER_CHAMFER_SUFFIX:
+        raise RuntimeError(f"{label}: its suffix did not persist")
+    _telemetry.success(f"{label}: suffix {CORNER_CHAMFER_SUFFIX!r}")
 
 
 def build(adapter) -> dict[str, str]:
@@ -300,7 +291,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "TopH", f"{EAR_TOP_Y}mm")
     set_global(adapter, "BoreDia", f"{BORE_DIA}mm")
     set_global(adapter, "HoleDia", f"{HOLE_DIA}mm")
-    set_global(adapter, "CornerR", f"{CORNER_R_MAX}mm")
+    set_global(adapter, "CornerChamfer", f"{CORNER_CHAMFER_MAX}mm")
 
     drive_jobs: list[tuple[str, str]] = []
 
@@ -506,20 +497,61 @@ def build(adapter) -> dict[str, str]:
     expected -= V_HOLE
     volume_check(adapter, "hold-down hole", expected, 0.02 * V_HOLE)
 
-    # Foot-to-ear inside corner (drawing-guidelines.md rule 16): filleted at
-    # CORNER_R_MAX (largest radius clearing the hold-down head), printed as a
-    # single MAX limit.
+    # Foot-to-ear inside corner (drawing-guidelines.md rule 16; owner ruling
+    # 2026-12-09, #4073): a 45-degree chamfer at its MAX leg, .020, the Haas
+    # 03-0060's own corner chamfer, clear of the hold-down head. A triangle
+    # on Right (sketch x = model -Z, y = Y) at the ear's outboard face and the
+    # foot top, extruded mid-plane across the ear's width; the leg along the
+    # foot top prints (the arbor key's sketch-profile chamfer), the equal leg
+    # up the face holds the 45 degrees.
+    corner = SketchDims()
+    check("create_sketch corner chamfer", adapter.create_sketch("Right"))
+    face_u = -EAR_T / 2.0
+    set_sketch_direct_db(adapter, True)
+    leg_foot, _hypotenuse, leg_face = add_line_chain(
+        adapter,
+        [
+            (face_u, FOOT_H),
+            (face_u - CORNER_CHAMFER_MAX, FOOT_H),
+            (face_u, FOOT_H + CORNER_CHAMFER_MAX),
+        ],
+    )
+    set_sketch_direct_db(adapter, False)
+    for line, relation in ((leg_foot, "horizontal"), (leg_face, "vertical")):
+        check(
+            f"corner chamfer {relation} {line}",
+            adapter.add_sketch_constraint(line, None, relation),
+        )
+    dimension_between(
+        adapter, f"{leg_foot}.start", f"{leg_foot}.end", "horizontal_distance",
+        CORNER_CHAMFER_MAX, "corner chamfer leg along the foot top",
+    )
+    corner.record("CornerChamfer", '"CornerChamfer"')
+    dimension_between(
+        adapter, f"{leg_face}.start", f"{leg_face}.end", "vertical_distance",
+        CORNER_CHAMFER_MAX, "corner chamfer leg up the outboard face",
+    )
+    corner.record("CornerChamferHeight", '"CornerChamfer"')
+    anchor_point_to_origin(
+        adapter, f"{leg_foot}.start", face_u, FOOT_H, "corner chamfer at the corner"
+    )
+    corner.record("CornerChamferAnchorZ", '"EarT" / 2')
+    corner.record("CornerChamferAnchorY", '"FootH"')
+    ensure_fully_defined(adapter, "corner chamfer sketch")
+    check("exit_sketch corner chamfer", adapter.exit_sketch())
+    name_last_feature(adapter, "CornerChamferProfile")
+    drive_jobs += corner.apply(adapter, "CornerChamferProfile")
     check(
-        "fillet foot-to-ear corner",
-        adapter.add_fillet(
-            CORNER_R_MAX, [[0.0, FOOT_H, EAR_T / 2.0]], propagate=False
+        "extrude corner chamfer",
+        adapter.create_extrusion(
+            ExtrusionParameters(depth=EAR_W, both_directions=True)
         ),
     )
-    name_last_feature(adapter, "CornerFillet")
-    corner_dim = name_dimensions(adapter, "CornerFillet", ["CornerRadius"])
-    drive_jobs.append((corner_dim[0], '"CornerR"'))
+    name_last_feature(adapter, "CornerChamfer")
+    chamfer_width = name_dimensions(adapter, "CornerChamfer", ["CornerChamferWidth"])
+    drive_jobs.append((chamfer_width[0], '"EarW"'))
     expected += V_CORNER
-    volume_check(adapter, "foot-to-ear corner fillet", expected, 0.1 * V_CORNER)
+    volume_check(adapter, "foot-to-ear corner chamfer", expected, 0.1 * V_CORNER)
 
     for row in REFERENCE_LINES:
         drive_jobs += _reference_line(adapter, *row)
@@ -542,7 +574,7 @@ def build(adapter) -> dict[str, str]:
     # MHA-CH-08); the F-drilled cross-bore uses DRILLED HOLES (owner ruling
     # 2026-11-24, fit audit question 1) with no native band.
     apply_drawing_precision(adapter, DRAWING_PRECISION)
-    _corner_radius_max_limit(adapter)
+    _corner_chamfer_max_text(adapter)
 
     report_mass_properties(adapter)
     clear_dimensions_for_drawing(adapter)

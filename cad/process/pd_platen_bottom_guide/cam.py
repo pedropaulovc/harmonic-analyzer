@@ -491,8 +491,8 @@ def context(
         if not low - SIZE_TOL_MM <= d43 <= high:
             raise ValueError(f"#43 Ø{d43} is outside {tap['name']}'s band {tap['dia']}")
     step_max = p["face_stepover_max_mm"]
-    # The four faces run at one setting and the two ends at another: the
-    # ends' depth lies past the faces' measured envelope (plan.toml).
+    # The four faces run at one setting and the two ends at another (both
+    # the Haas chart's today; #4074 and #4075 may part them).
     face_rpm, face_feed = _setting(plan, shop, "underside")
     end_rpm, end_feed = _setting(plan, shop, "left end")
     for names, first, speeds in (
@@ -659,11 +659,13 @@ def context(
                 f"the lock hole at Y {y} reaches the parallels against the fixed jaw ({2 * t} wide)"
             )
 
+    # The end mill's flutes from the face setting it runs at.
+    face_setting = shop["settings"][_op_with_cut(plan, "underside")[0]["settings"]]
     em_tool = {
         "tool": "em-half",
         "dia": em,
         "shape": "endmill",
-        "flutes": 3,
+        "flutes": face_setting["flutes"],
         "rpm": face_rpm,
         "feed": face_feed,
         "plunge": face_feed,

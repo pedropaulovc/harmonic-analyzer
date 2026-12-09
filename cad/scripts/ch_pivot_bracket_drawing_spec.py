@@ -10,8 +10,6 @@ authors the marks, places, bands and PMI) and its drawing
 
 from __future__ import annotations
 
-import math
-
 from _gtol_planar import PlanarFace
 from _surface_finish import SEAT_UM, SurfaceFinishControl
 from ch_pivot_bracket_sides import HEAD_TO_EAR_FACE_MIN
@@ -34,24 +32,22 @@ SURFACE_FINISHES = (
 BORE_DIA_BAND = (DRILL_GROWTH, 0.0)
 
 # The foot-to-ear inside corner (drawing-guidelines.md rule 16): the largest
-# radius the shop may leave there, so it can pick a rigid cutter. The
+# corner the shop may leave there, so it can pick a rigid cutter. The
 # hold-down screw's head seats on the foot top beside the ear's outboard face
 # (ch_pivot_bracket_sides.HEAD_TO_EAR_FACE_MIN, the worst-case gap), so a
-# corner radius past that gap would lift the head's edge; the limit is that
-# gap rounded DOWN to the inch places it prints at. The part models the
-# corner AT the limit and prints it as the single limit "R.02 MAX" (swTolMAX
-# prints the nominal, so nominal = limit; the band runs from sharp up to it).
-CORNER_R_PLACES = 2
-CORNER_R_MAX = (
-    math.floor(HEAD_TO_EAR_FACE_MIN / 25.4 * 10**CORNER_R_PLACES + 1e-9)
-    / 10**CORNER_R_PLACES
-    * 25.4
-)
-CORNER_R_BAND = (0.0, -CORNER_R_MAX)  # (upper, lower)
-CORNER_R_TOL_TYPE = 6  # swTolType_e.swTolMAX: prints "R.02 MAX"
-if not 0.0 < CORNER_R_MAX <= HEAD_TO_EAR_FACE_MIN:
+# corner reaching along the foot top past that gap would lift the head's
+# edge. Owner ruling 2026-12-09 (#4073): the corner prints ".020 X 45° MAX",
+# the Haas 03-0060's own .020 x 45 deg corner chamfer (it was R.02 MAX,
+# that gap rounded down to two places). The part models the chamfer AT the
+# limit, a triangle on the corner, and prints its leg along the foot top with
+# " X 45° MAX" its suffix and no native tolerance (the arbor key's " X 45°"
+# form, dt_cone_gear_tl_arbor_key_spec.BOTTOM_CHAMFER_SUFFIX).
+CORNER_CHAMFER_PLACES = 3
+CORNER_CHAMFER_MAX = 0.020 * 25.4
+CORNER_CHAMFER_SUFFIX = " X 45° MAX"
+if not 0.0 < CORNER_CHAMFER_MAX <= HEAD_TO_EAR_FACE_MIN:
     raise AssertionError(
-        "the foot-to-ear corner has no printable radius the screw head clears"
+        "the foot-to-ear corner chamfer reaches under the screw head"
         f" ({HEAD_TO_EAR_FACE_MIN:.4f})"
     )
 
@@ -84,8 +80,8 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "HoleLateralReference": {"HoleLateral"},
     "SetScrewReference": {"SetScrewLocation"},
     "HeightReference": {"OverallHeight"},
-    # The foot-to-ear inside corner's single-limit radius (CORNER_R_MAX).
-    "CornerFillet": {"CornerRadius"},
+    # The foot-to-ear inside corner's single-limit chamfer leg (CORNER_CHAMFER_MAX).
+    "CornerChamferProfile": {"CornerChamfer"},
 }
 
 # Decimal places ARE the tolerance statement, so the MODEL owns them:
@@ -103,8 +99,8 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 #   (rocker_bracket_seat_layout.FOOT_H_RANGE);
 # - the bore lateral is a routine location of a fitted bore; the cross-bore
 #   (+.004/0) and the drilled hold-down hole print their size at .XXX;
-# - the corner radius is a single limit at CORNER_R_PLACES (rule 3: no extra
-#   places on radii).
+# - the corner chamfer's leg is a single limit at CORNER_CHAMFER_PLACES
+#   (".020 X 45° MAX", the owner's ruling, read as written).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "FootProfile": {"FootW": 2, "FootLen": 2},
     "Foot": {"FootHt": 2},
@@ -116,7 +112,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "HoleLateralReference": {"HoleLateral": 2},
     "SetScrewReference": {"SetScrewLocation": 2},
     "HeightReference": {"OverallHeight": 2},
-    "CornerFillet": {"CornerRadius": CORNER_R_PLACES},
+    "CornerChamferProfile": {"CornerChamfer": CORNER_CHAMFER_PLACES},
 }
 
 _PRECISION_NAMES = [

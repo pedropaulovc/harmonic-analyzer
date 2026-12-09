@@ -336,9 +336,9 @@ def test_december_2026_arrivals_and_weldon_holder_order() -> None:
     inventory = _shop_equipment.load()
     repo_root = CAD_ROOT.parent
 
-    # Newly ordered 1/2 in Weldon R8 end mill holder.
+    # 1/2 in Weldon R8 end mill holder, on hand since 2026-12-09.
     holder = inventory["holders"]["end-mill-holder-r8-1-2"]
-    assert holder["status"] == "not_received"
+    assert holder["status"] == "on_hand"
     assert holder["sku"] == "202-5303"
     assert holder["bore_in"] == 0.5
     assert holder["taper"] == "R8"

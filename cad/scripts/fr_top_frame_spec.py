@@ -160,10 +160,13 @@ KEEPER_BOSS_RELIEF_HALF_CHORD = sqrt(
 # The step's root: the title block's R.040 inside corner would reach under a
 # foot tip that stands .029 off the step at the printed limits and lift it
 # off the faced top, so the root prints its own limit (codjiflo, PR #2599;
-# ``build_fr_top_frame.KEEPER_FOOT_RELIEF_ROOT_MARGIN``).  The model's root
-# is sharp.
-KEEPER_BOSS_RELIEF_ROOT_R_MAX = 0.508  # .02
-KEEPER_BOSS_RELIEF_ROOT_R_PLACES = 2
+# ``build_fr_top_frame.KEEPER_FOOT_RELIEF_ROOT_MARGIN``).  Owner ruling
+# 2026-12-09 (#4073): ".020 X 45° MAX", the Haas 03-0060's own corner
+# chamfer, which finishes the step (files 22/23); it was R.02 MAX.  The
+# chamfer reaches .020 along the faced top, under the .029.  The model's
+# root is sharp.
+KEEPER_BOSS_RELIEF_ROOT_CHAMFER_MAX = 0.508  # .020
+KEEPER_BOSS_RELIEF_ROOT_CHAMFER_PLACES = 3
 # The step's own leader callout on section A-A, two rows of words (rule 7;
 # machinist review, farm run 20261112T030307472Z, gated three): the mate by
 # its drawing number (farm run 20261111T233555541Z: "KEEPER" alone named
@@ -173,7 +176,8 @@ KEEPER_BOSS_RELIEF_ROOT_R_PLACES = 2
 # read as a depth (farm run 20261112T014216327Z).
 KEEPER_RELIEF_CALLOUT = (
     "2X MHA-CH-07 FOOT STEP TO\nFACED TOP, ROOT "
-    f"R{render_number(KEEPER_BOSS_RELIEF_ROOT_R_MAX / IN, UNIT, KEEPER_BOSS_RELIEF_ROOT_R_PLACES)} MAX"
+    f"{render_number(KEEPER_BOSS_RELIEF_ROOT_CHAMFER_MAX / IN, UNIT, KEEPER_BOSS_RELIEF_ROOT_CHAMFER_PLACES)}"
+    " X 45° MAX"
 )
 BORE_DIA = COLUMN_SOCKET_DIAMETER
 # Every rail's web thickness, centred on its centreline (the keeper plan of

@@ -168,7 +168,7 @@ from fr_top_frame_spec import (
     DRAWING_PRECISION,
     KEEPER_BOSS_RELIEF_FROM_SOCKET,
     KEEPER_BOSS_RELIEF_PLACES,
-    KEEPER_BOSS_RELIEF_ROOT_R_MAX,
+    KEEPER_BOSS_RELIEF_ROOT_CHAMFER_MAX,
     DRAWING_REFERENCE_PRECISION,
     EDGE_CHAMFER,
     FLANGE_THICKNESS_MM,
@@ -1382,14 +1382,16 @@ if min(KEEPER_FOOT_PRINTED_BOSS_MARGINS) <= 0.0:
     raise AssertionError("fit-up keeper foot hits a boss at the printed bands")
 if min(KEEPER_TAP_BOSS_MARGINS) <= 0.0:
     raise AssertionError("keeper tap does not clear the relieved boss")
-# The step's root radius lies under no foot: at the printed limits the foot
-# tip stands off the step by more than the largest printed root (the foot's
-# own edge break is not credited), so the whole foot bears on the flat.
+# The step's root chamfer lies under no foot: at the printed limits the foot
+# tip stands off the step by more than the largest printed chamfer's reach
+# along the faced top, its .020 leg (owner ruling 2026-12-09, #4073: the Haas
+# 03-0060's corner chamfer; the foot's own edge break is not credited), so
+# the whole foot bears on the flat.
 KEEPER_FOOT_RELIEF_ROOT_MARGIN = (
-    min(KEEPER_FOOT_PRINTED_BOSS_MARGINS) - KEEPER_BOSS_RELIEF_ROOT_R_MAX
+    min(KEEPER_FOOT_PRINTED_BOSS_MARGINS) - KEEPER_BOSS_RELIEF_ROOT_CHAMFER_MAX
 )  # 0.127 (C10 front face at the title block's band)
 if KEEPER_FOOT_RELIEF_ROOT_MARGIN <= 0.0:
-    raise AssertionError("a keeper foot reaches the relief step's root radius")
+    raise AssertionError("a keeper foot reaches the relief step's root chamfer")
 # Relief step retention (K5): chord stays inside the smallest barrel and keeps
 # .080 wall round the cap recess (charging ±.005 axis coaxiality). On the boss
 # top, subtracting the recess lead-in and .010 step break leaves .071 (1.803),

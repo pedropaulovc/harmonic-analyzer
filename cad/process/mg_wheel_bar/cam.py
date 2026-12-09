@@ -498,8 +498,8 @@ def context(
             raise ValueError(
                 f"'{name}' cutter Ø{_cut(plan, name, 'cutter_dia_mm')}, the end mill is Ø{em}"
             )
-    # The faces run at their measured setting, the ends (deeper than it was
-    # measured) at the chart's: each pair at one speed.
+    # The faces and the ends each run as a pair at one speed (both on the
+    # Haas chart setting today; #4074 and #4075 may part them).
     face_rpm, face_feed = _setting(plan, shop, "top face")
     if _setting(plan, shop, "height") != (face_rpm, face_feed):
         raise ValueError("'height' runs at another setting than 'top face'")
@@ -529,13 +529,14 @@ def context(
             _cut(plan, name, "axial_doc_mm"), depth_hi - end_z, abs_tol=1e-6
         ):
             raise ValueError(f"'{name}' axial_doc_mm is not process.end_axial_doc_mm")
-    # The end mill's collet: its nose half_mill_projection_mm above the tip
-    # stays clear of the stock's top (over the jaws, the parallels and the pin)
-    # at the deepest end-mill cut: a face's levels or an end's one level.
+    # The end mill's Weldon holder: its face half_mill_projection_mm above
+    # the tip stays clear of the stock's top (over the jaws, the parallels
+    # and the pin) at the deepest end-mill cut: a face's levels or an end's
+    # one level.
     em_depth = max(width_max - top_w, top_w - height, depth_hi - end_z)
     if p["half_mill_projection_mm"] < em_depth + CLEAR_MM:
         raise ValueError(
-            f"the end mill's collet would reach the bar {em_depth:.3f} below its top"
+            f"the end mill's holder would reach the bar {em_depth:.3f} below its top"
         )
     right_raw = blank_max - left_skim
     left_faces = _end_stations(-left_skim, 0.0, end_step)
@@ -739,11 +740,13 @@ def context(
         "height": ((0.0, length), (-bar_t, 0.0), (0.0, top_w)),
     }
 
+    # The end mill's flutes from the face setting it runs at.
+    face_setting = shop["settings"][_op_with_cut(plan, "top face")[0]["settings"]]
     em_tool = {
         "tool": "em-half",
         "dia": em,
         "shape": "endmill",
-        "flutes": 3,
+        "flutes": face_setting["flutes"],
         "rpm": face_rpm,
         "feed": face_feed,
         "plunge": face_feed,

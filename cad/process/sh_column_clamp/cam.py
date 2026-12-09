@@ -174,10 +174,11 @@ PARALLEL_LENGTH_MM = 4 * IN
 LYING_PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
-# The pair bore's shop setting: the chart record for the 1/2 in carbide end
-# mill in 1018, which its authored rpm and feed follow (the bore's cuts lie
-# outside the measured face envelope; the faces run on the measured one).
-BORE_SETTING = "endmill-carbide-3fl-1-2-1018-cf"
+# The pair bore's shop setting: the Haas chart's slotting record for the
+# 1/2 in end mill (03-0060) in 1018, which its authored rpm and feed follow:
+# the rough helix cuts the cutter's full width, and the finish and open
+# turns, on the same feed, run under it (chart setting, NOT measured; #4076).
+BORE_SETTING = "endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot"
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -644,11 +645,13 @@ def _front_context(
         if not (-height + t < y - d9 / 2 and y + d9 / 2 < -t):
             raise ValueError(f"the ear hole at Y {y} reaches a parallel ({t} thick)")
 
+    # The end mill's flutes from the face setting it runs at.
+    face_setting = shop["settings"][_op_with_cut(plan, "first end")[0]["settings"]]
     em_tool = {
         "tool": "em-half",
         "dia": em,
         "shape": "endmill",
-        "flutes": 3,
+        "flutes": face_setting["flutes"],
         "rpm": face_rpm,
         "feed": face_feed,
         "plunge": face_feed,
@@ -1250,10 +1253,9 @@ def _back_context(
         _cut(plan, "bore rough", "axial_doc_mm"), p["helix_pitch_mm"], abs_tol=1e-6
     ):
         raise ValueError("'bore rough' axial_doc_mm is not process.helix_pitch_mm")
-    # The bore's feeds: the chart setting's chip load holds at the cutter's
+    # The bore's feeds: the slot setting's chip load holds at the cutter's
     # edge, which runs (r_rough + r)/r_rough faster than its centre on the
-    # helix. The bore lies outside the measured face envelope, so it keeps
-    # the chart setting the faces ran on before they were measured.
+    # helix (BORE_SETTING).
     chart = shop["settings"][BORE_SETTING]
     bore_rpm = float(chart["rpm"])
     chart_feed = chart["chip_load_mm_per_tooth"] * chart["flutes"] * bore_rpm
@@ -1283,25 +1285,25 @@ def _back_context(
     _agree(
         plan, "pair_jaw_span_mm", front_depth + pre_depth + p["spacer_block_length_mm"]
     )
-    # The collet's face stays above the 1-2-3 block and the fixed jaw (the
-    # collet nose overhangs both from the bore's edge) with the cutter at the
-    # bottom of the bore: the plan's least projection sets it.
+    # The Weldon holder's face stays above the 1-2-3 block and the fixed jaw
+    # (its Ø34.90 nose overhangs both from the bore's edge) with the cutter
+    # at the bottom of the bore: the holder's fixed projection sets it.
     _agree(plan, "bore_tip_height_mm", bore_bottom)
-    collet_face = bore_bottom + p["bore_mill_projection_min_mm"]
+    holder_face = bore_bottom + p["bore_mill_projection_min_mm"]
     for what, z in (
         ("the 1-2-3 block", p["spacer_block_height_mm"] - p["pair_parallel_height_mm"]),
         ("the fixed jaw", p["vise_jaw_height_mm"] - p["pair_parallel_height_mm"]),
     ):
-        if collet_face <= z:
+        if holder_face <= z:
             raise ValueError(
-                f"at the bore's bottom the collet's face, Z {collet_face:.2f}, is not above {what}, Z {z:.2f}"
+                f"at the bore's bottom the holder's face, Z {holder_face:.2f}, is not above {what}, Z {z:.2f}"
             )
 
     em_tool = {
         "tool": "em-half",
         "dia": em,
         "shape": "endmill",
-        "flutes": 3,
+        "flutes": shop["settings"][_op_with_cut(plan, "first end")[0]["settings"]]["flutes"],
         "rpm": face_rpm,
         "feed": face_feed,
         "plunge": face_feed,

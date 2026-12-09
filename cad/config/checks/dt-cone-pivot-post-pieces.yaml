@@ -64,6 +64,6 @@ checks:
   - id: C-11
     check: "PLUG_SEAT_CHAMFER"
     kind: gap
-    reason: "a plug rides the floor fillet, off its seat"
-    source: "the module computes it: the chamfer's least printed leg (.015) past the largest floor fillet SOCKET_FLOOR_CORNER_R_MAX (R.010); the title block alone allows R.040"
+    reason: "a plug rides the floor corner, off its seat"
+    source: "the module computes it: the chamfer's least printed leg (.025) past the largest floor corner chamfer SOCKET_FLOOR_CORNER_CHAMFER_MAX (.020 X 45° MAX, owner ruling 2026-12-09, #4073); the title block alone allows R.040"
     basis: worst_case

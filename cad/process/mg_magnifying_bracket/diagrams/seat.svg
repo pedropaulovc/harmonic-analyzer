@@ -30,15 +30,16 @@
   <line class="active-face" x1="137" y1="144.2" x2="162.4" y2="144.2"/>
   <line class="hidden" x1="137" y1="150.5" x2="162.4" y2="150.5"/>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 25.4 px at
-       2 px/mm), half_mill_projection_mm 28.45 (57 px) out of the collet, on
+       2 px/mm), drawn short to 28.45 (57 px) out of the Weldon holder
+       (half_mill_projection_mm 36.32), on
        mg-magnifying-bracket-02-seat's seat skim (one level, Z0) on its pass at Y -6.977 (cutter
        centre), the pass least past the blank's sides. Square end drawn as
-       the near half of the end face, 12 % deep. The collet is not drawn (its
-       size is not on record). The #37 holes: their own op's picture. -->
+       the near half of the end face, 12 % deep. The holder is not drawn.
+       The #37 holes: their own op's picture. -->
   <path class="cutter" d="M161.1 141.2L161.1 87.3L135.7 87.3L135.7 141.2A12.7 3.0 0 0 0 161.1 141.2Z"/>
   <line class="leader" x1="148.4" y1="100" x2="250" y2="64"/>
   <circle class="leader-dot" cx="148.4" cy="100" r="2"/>
-  <text class="label" x="250" y="60">1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet</text>
+  <text class="label" x="250" y="60">1/2 in end mill, {{process.half_mill_projection_mm:in.2dot}} out of the Weldon holder</text>
   <line class="leader" x1="160" y1="144.2" x2="250" y2="100"/>
   <circle class="leader-dot" cx="160" cy="144.2" r="2"/>
   <text class="label" x="250" y="96">the seat: {{process.seat_skim_mm:in.3dot}} off the sawn end; Z0</text>

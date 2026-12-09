@@ -27,16 +27,12 @@ CROWN_CALLOUT = "FULL R"
 # The stepped .227 foot height prints at three places (#3744 Panel F) and
 # states the engagement it sets in MHA-FR-02 (rules 3 and 4).
 FOOT_RISE_CALLOUT = "SETS SCREW ENGAGEMENT\nIN MHA-FR-02"
-# The foot-to-lug inside corner R.02 MAX (#3744 Panel F), tighter than the
-# title block's INSIDE CORNERS R.040 MAX, names the screw head it clears.
-CORNER_CALLOUT = "CLEARS HEAD OF\nMHA-CH-VN-52"
 # The crown tap's rows under its native size and TO BORE extents: its mate.
 # Rows of at most 24 characters keep the block between the front view and
 # the plan.
 SET_SCREW_QUALIFIER = "FOR MHA-CH-VN-55\nSET SCREW"
 # The foot hole's row under its native through size: the frame tap it is
-# transferred to (the reason for the .275's three places, RV-02); MHA-CH-VN-52
-# is already named on CornerRadius.
+# transferred to (the reason for the .275's three places, RV-02).
 FOOT_HOLE_MATE = "CENTERS MHA-FR-02 TAP"
 # True free-text facts only; the material and finish are the title block's.
 # Note 1 is the quantity and that the two are one part, not handed; where

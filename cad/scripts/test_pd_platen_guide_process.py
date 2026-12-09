@@ -217,8 +217,8 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         # The left end's first pass dropped: the second takes both steps.
         (
             "ends",
-            lambda line: line == "G0 X-7.705 Y8.890",
-            lambda line: "G0 X-7.535 Y8.890",
+            lambda line: line == "G0 X-7.765 Y8.890",
+            lambda line: "G0 X-7.656 Y8.890",
             "passes",
         ),
         # A right-end pass run the other way (-Y, the rail on the cutter's

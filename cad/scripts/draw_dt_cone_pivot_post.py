@@ -420,14 +420,14 @@ _PLUG_FIELDS = {
     # axis: the frame's origin, so no feature names it (``_from`` names one).
     "socket_floor": (_band(pieces.SOCKET_FLOOR, pieces.SOCKET_FLOOR_PLACES, unit=cone.UNIT), ((_PIECES, "SOCKET_FLOOR"), "UNIT")),
     "socket_floor_nominal": (pieces.SOCKET_FLOOR, ((_PIECES, "SOCKET_FLOOR"),)),
-    "socket_floor_corner_r_max": (pieces.SOCKET_FLOOR_CORNER_R_MAX, ((_PIECES, "SOCKET_FLOOR_CORNER_R_MAX"), (_PIECE_NOTES, "SOCKET_CALLOUT"))),
+    "socket_floor_corner_chamfer_max": (pieces.SOCKET_FLOOR_CORNER_CHAMFER_MAX, ((_PIECES, "SOCKET_FLOOR_CORNER_CHAMFER_MAX"), (_PIECE_NOTES, "SOCKET_CALLOUT"))),
     "plug_seat_chamfer": (_band(pieces.PLUG_SEAT_CHAMFER, pieces.PLUG_SEAT_CHAMFER_PLACES, unit=cone.UNIT), ((_PIECES, "PLUG_SEAT_CHAMFER"), (_PIECE_NOTES, "ITEM_TABLE_ROWS"), "UNIT")),
     "plug_seat_chamfer_nominal": (pieces.PLUG_SEAT_CHAMFER, ((_PIECES, "PLUG_SEAT_CHAMFER"),)),
     **_BOND_FIELDS,
 }
 _PLUG_REQUIREMENTS = (
     "plug_count", "plug_length", "socket_dia", "socket_floor", "bond_clearance",
-    "socket_floor_corner_r_max", "plug_seat_chamfer",
+    "socket_floor_corner_chamfer_max", "plug_seat_chamfer",
 )
 _PLUG_PRECISION = {
     "plug_length": pieces.PLUG_LENGTH_PLACES,

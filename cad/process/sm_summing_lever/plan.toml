@@ -133,7 +133,13 @@ face_left_overhang_mm = 6.35
 face_right_overhang_mm = 54.05
 face_cutter_dia_mm = 12.7
 r8_collet_gauge_mm = 6.3
-half_mill_projection_mm = 28.45
+# The 1/2 in end mill, Haas 03-0060, in the Shars 202-5303 Weldon holder
+# (shop-equipment holders.end-mill-holder-r8-1-2): the set screw on the
+# shank's flat fixes its stick-out, 1.43 in (36.32 mm) from the holder's face
+# to the tip (owner's calipers, 2026-12-09); the holder's face stands 1.25 in
+# (31.75 mm) below the spindle nose.
+weldon_holder_gauge_mm = 31.75  # HA: holders.end-mill-holder-r8-1-2.gauge_len_in (1.25 in)
+half_mill_projection_mm = 36.32
 # Table (Setups 4, 10 and 11): two 1-2-3 blocks on their 1 x 2 faces, 3 in up, one
 # under the outer part of each end block; a jack screw (HHIP 3900-0266) set
 # to 3.000 under the body's middle.
@@ -213,8 +219,8 @@ stub_width_max_mm = 8.1788
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill"
-ref = "endmill-carbide-3fl-1-2"
+name = "1/2 in carbide end mill, Haas 03-0060"
+ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "em-quarter"
 name = "1/4 in carbide end mill"
@@ -347,7 +353,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the vise bed, one against each jaw. The blank on them A up, gripped on its long edges, P against the fixed jaw, its left end {{process.face_left_overhang_mm:in.2dot}} past the jaws' left ends; the right end overhangs about 2.13 with the machinist's jack (HHIP 3900-0070) under it .75 from that end, screwed up snug."
 datum = "Program sm-summing-lever-01-face-a. `G54`: X0 the blank's left end, Y0 the fixed jaw (P), Z0 the parallels' top (set from the fixed jaw's top, .7695 over them)."
-envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.gate_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.gate_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.gate_width_max_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.gate_thickness_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.face_left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.face_left_overhang_mm}}", 165.0238], section_mm = { y = "{{process.gate_width_min_mm}}", z = "{{process.face_a_thickness_mm}}" }, vise_left = "start" }
 
@@ -360,9 +366,12 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-settings = "endmill-carbide-3fl-1-2-gray-iron"
-milling_cuts = [{ name = "face a", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
-instruction = "Run sm-summing-lever-01-face-a: `M6 T1`, the 1/2 in end mill {{process.half_mill_projection_mm:in.2f}} out of its collet; set 2250. Zigzag passes along X until A is clean, down to {{process.face_a_thickness_mm:in.3f}} above the parallels."
+# The Haas 03-0060 at its gray-iron chart setting (shop iron.toml
+# settings.endmill-ferrous-1-2-var-4fl-gray-iron-haas: chart setting, NOT
+# measured; no dechatter session yet): 2800 rpm, 4 flutes, .0034 in/tooth.
+settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
+milling_cuts = [{ name = "face a", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
+instruction = "Run sm-summing-lever-01-face-a: `M6 T1`, the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Zigzag passes along X until A is clean, down to {{process.face_a_thickness_mm:in.3f}} above the parallels."
 inspection = "A clean all over, no as-cast skin left. If skin is left: the blank is too thin to clean up; it goes back to the supplier."
 gauge_checks = "other"
 
@@ -376,7 +385,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the blank turned end for end and over: A down on the parallels, P still against the fixed jaw, E now the left end, .25 past the jaws; tapped down."
 datum = "Program sm-summing-lever-02-face-b. `G54`: X0, Y0 as Setup 2, X0 picked up again on the new left end; Z0 the parallels' top, set from the fixed jaw's top as in Op 20."
-envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.faced_thickness_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.faced_thickness_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.gate_width_max_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.face_a_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.face_left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.face_left_overhang_mm}}", 165.0238], section_mm = { y = "{{process.gate_width_min_mm}}", z = "{{process.faced_thickness_mm}}" }, vise_left = "start" }
 
@@ -386,9 +395,9 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-settings = "endmill-carbide-3fl-1-2-gray-iron"
-milling_cuts = [{ name = "face b", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
-instruction = "`G54` again with the 3D probe as Op 20: X0 on the new left end (E), Y0 on the fixed jaw, Z on the fixed jaw's top `G10 L20 P1 Z.7695` (the jaw's top .7695 over the parallels). `M6 T1`, the 1/2 in end mill 1.12 out of its collet; set 2250. Run sm-summing-lever-02-face-b: zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
+settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
+milling_cuts = [{ name = "face b", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
+instruction = "`G54` again with the 3D probe as Op 20: X0 on the new left end (E), Y0 on the fixed jaw, Z on the fixed jaw's top `G10 L20 P1 Z.7695` (the jaw's top .7695 over the parallels). `M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Run sm-summing-lever-02-face-b: zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
 
 [[setups.operations]]
 instruction = "Still clamped: the thickness at the two ends standing out of the jaws, calipers; in the middle, the 3D probe touched on B reads it as Z. Write t, the average of the three, on the sheet."
@@ -425,9 +434,9 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-settings = "endmill-carbide-3fl-1-2-gray-iron"
-instruction = "Run sm-summing-lever-03-side-a-rough: `M6 T1`, the 1/2 in end mill {{process.half_mill_projection_mm:in.2f}} out; set 2250. Level by level across the bar, .020 left on every surface, to just past the axis's plane."
-milling_cuts = [{ name = "side a rough", kind = "side", phase = "rough", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 5.08, traverse_mm = [-87.0, 81.0] }]
+settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
+instruction = "Run sm-summing-lever-03-side-a-rough: `M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Level by level across the bar, .020 left on every surface, to just past the axis's plane."
+milling_cuts = [{ name = "side a rough", kind = "side", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 5.08, traverse_mm = [-87.0, 81.0] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -772,9 +781,9 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-settings = "endmill-carbide-3fl-1-2-gray-iron"
-instruction = "Run sm-summing-lever-08-side-b-rough (T1, set 2250), as Setup 4's rough, mirrored."
-milling_cuts = [{ name = "side b rough", kind = "side", phase = "rough", cutter_dia_mm = 12.7, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 5.08, traverse_mm = [-87.0, 81.0] }]
+settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
+instruction = "Run sm-summing-lever-08-side-b-rough (T1, set 2800), as Setup 4's rough, mirrored."
+milling_cuts = [{ name = "side b rough", kind = "side", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 5.08, traverse_mm = [-87.0, 81.0] }]
 
 [[setups.operations]]
 speed_kind = "spindle"

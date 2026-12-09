@@ -1,6 +1,6 @@
 necessity:
   - id: N-01
-    feature: "foot-to-ear inside corner R.02 MAX, CLEARS HEAD OF the hold-down screw"
+    feature: "foot-to-ear inside corner .020 X 45° MAX, CLEARS HEAD OF the hold-down screw"
     kind: gap
-    reason: "a larger corner radius lifts the hold-down screw head"
-    source: "ch_pivot_bracket_drawing_spec.CORNER_R_MAX; ch_pivot_bracket_sides.HEAD_TO_EAR_FACE_MIN (.0239 at the .XXX ear thickness)"
+    reason: "a larger corner chamfer lifts the hold-down screw head"
+    source: "ch_pivot_bracket_drawing_spec.CORNER_CHAMFER_MAX (owner ruling 2026-12-09, #4073: the Haas 03-0060's corner chamfer); ch_pivot_bracket_sides.HEAD_TO_EAR_FACE_MIN (.0239 at the .XXX ear thickness, .0039 spare)"

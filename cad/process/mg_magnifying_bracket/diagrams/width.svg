@@ -12,14 +12,15 @@
   <rect class="part-removed" x="130" y="208.5" width="38.1" height="8.8"/>
   <line class="active-face" x1="130" y1="217.3" x2="168.1" y2="217.3"/>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 38.1 px at
-       3 px/mm), half_mill_projection_mm 28.45 (85 px) out of the collet, on
+       3 px/mm), drawn short to 28.45 (85 px) out of the Weldon holder
+       (half_mill_projection_mm 36.32), on
        mg-magnifying-bracket-01-width's first level (Z 56.268, the widest bar) on its pass at Y -6.977
        (cutter centre), the pass least past the blank's sides: .025 past the
        moving-jaw side. Square end drawn as the near half of the end face,
-       12 % deep. The collet is not drawn (its size is not on record). -->
+       12 % deep. The holder is not drawn. -->
   <path class="cutter" d="M166.2 206.6L166.2 125.8L128.1 125.8L128.1 206.6A19.1 4.6 0 0 0 166.2 206.6Z"/>
   <line class="arrow" x1="173.8" y1="116" x2="147.2" y2="116"/>
-  <text class="label" x="190" y="100">1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet, on the first level</text>
+  <text class="label" x="190" y="100">1/2 in end mill, {{process.half_mill_projection_mm:in.2dot}} out of the Weldon holder, on the first level</text>
   <text class="label" x="190" y="120">stepovers Y +.0751, −.0998, −.2747 (cutter centre), each pass along the blank</text>
   <line class="leader" x1="166" y1="217.3" x2="300" y2="217.3"/>
   <circle class="leader-dot" cx="166" cy="217.3" r="2"/>
