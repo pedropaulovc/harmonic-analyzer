@@ -482,7 +482,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Still clamped, blow out the chips: the pivot bore."
 inspection = "Pivot bore (drawing: Ø.196 +.004/0): the .196 pin enters by hand, the .200 pin does not. .196 stops: scrape both mouths' burrs, gauge again; still stops, still clamped: the #8 drill (.199) in T5's chuck, console `M6 T5`; set 1600, `M3`; `G0 Z1.0000`, `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z.4000`, `G1 Z{{process.drill_8_tip_mm:in.4dot}} F3.2`, `G0 Z1.0000`, `M5`; gauge again. .200 enters: oversize; scrap it and make another from Setup 1."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.pivot_bore_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "The pin bore."
@@ -757,7 +757,10 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "Re-gauge both bores after deburring, then their spacing. Not gauged, held by pd-transgear-arm-01-holes's one clamping from one `G54` with face A on the parallels: C's Y position and its squareness to A."
 inspection = "The pivot bore's .196 and .200 pins and the pin bore's .127 pin as in Setup 2; spacing B to C: the largest set pin in B and the set's .126 pin in C, the calipers over both less half of each, {{cad.pin_bore_x_mm:in.4dot}} ±.002. A pin stopping at a mouth: scrape that burr again and re-gauge. The .200 pin entering B, the .127 entering C, or the spacing outside: scrap it; make another from Setup 1."
-gauge_checks = "other"
+gauge_checks = [
+  { gauge = "pin-gauges", band_mm = "{{cad.pivot_bore_dia_band_mm}}" },
+  { gauge = "calipers", band_mm = [68.7642, 68.8658] },
+]
 
 # --- Setup 6 ------------------------------------------------------------------
 [[setups]]

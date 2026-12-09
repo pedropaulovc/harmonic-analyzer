@@ -927,7 +927,12 @@ sizing = "other"
 instruction = "Saw square, each bar flat on the saw bed against the fence, the cut marked with the square: from the 2 x 2-1/2 bar two end bars {{process.end_bar_length_mm:in.2f}} long, the blade on the waste side of the line (at most {{process.end_bar_saw_mm:in.2f}}; the rest of the bar is the top frame's crossbar); from the 3/4 x 1-3/4 bar two walls {{process.wall_saw_mm:in.2f}}; from the 3/8 x 1-1/2 bar the long rib {{process.long_rib_saw_mm:in.2f}} and the cross rib {{process.cross_rib_saw_mm:in.2f}}. The plate is used as cut. File each sawn burr off."
 feed = "saw arm lowered by hand"
 inspection = "End bars {{process.end_bar_length_mm:in.2dot}}–{{process.end_bar_saw_mm:in.2dot}} long; walls {{process.wall_saw_mm:in.2dot}}, ribs {{process.long_rib_saw_mm:in.2dot}} and {{process.cross_rib_saw_mm:in.2dot}}, each ±1/16 (steel rule)."
-gauge_checks = "other"
+gauge_checks = [
+  { gauge = "steel-rule-48", band_mm = ["{{process.end_bar_length_mm}}", "{{process.end_bar_saw_mm}}"] },
+  { gauge = "steel-rule-48", band_mm = [334.9625, 338.1375] },
+  { gauge = "steel-rule-48", band_mm = [421.3225, 424.4975] },
+  { gauge = "steel-rule-48", band_mm = [251.1425, 254.3175] },
+]
 
 [[setups.operations]]
 instruction = "Marker: write on each piece its item and name (1 PLATE, 2 BAR E, 2 BAR W, 3 WALL F, 3 WALL R, 4 LONG RIB, 5 CROSS RIB). Mark TOP: on a 2-1/2 in face of each end bar, on a 3/4 in edge of each wall, on one 3/8 in edge of each rib (rolled faces and edges); on the plate, on the face with fewer marks. On the long rib, E on a side face near one end, by the edge without TOP; on the cross rib, R the same way (the ends are milled off; Op 150 grinds the TOP edge's side)."
@@ -1249,7 +1254,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-230.124, 230.124], supports
 instruction = "Clamping A: `G54` X0 midway between the end bars' outer ends, Y0 the frame's middle, Z0 {{process.finish_stock_mm:in.3dot}} above the blocks' tops (3D probe, off the table)."
 instruction_detailed = "3D probe. Ball on the table beside the frame: `G10 L20 P1 Z-{{process.table_z_mm:in.4dot}}` (the table, a block's 1.0000 and the .0200 the rough underside keeps below Z0). Then at `G54` Z1.0000 (walls and end bars, below the plate): touch the left end bar's outer end toward +X: `G10 L20 P1 X0`; raise, cross over, the right toward −X: `G10 L20 P1 X<half the DRO X>`; raise. At X0, ball behind the far wall, touch its outer face toward −Y: `G10 L20 P1 Y{{process.wall_probe_y_mm:in.4dot}}` (wall face {{process.welded_wall_face_mm:in.4dot}} + probe radius {{process.probe_radius_mm:in.4dot}}). Jog to `G54` Y-{{process.rough_a_jog_lo_mm:in.4dot}} and Y{{process.rough_a_jog_hi_mm:in.4dot}} (this clamping's reach): short of either, slide the frame along Y by the shortfall and set `G54` again."
 inspection = "The plate's top at X0 Y0 (ball on it) {{process.plate_top_min_mm:in.3dot}}–{{process.plate_top_max_mm:in.3dot}} above Z0. Out of band: a block or chip under the frame; clean and set it again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = ["{{process.plate_top_min_mm}}", "{{process.plate_top_max_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1540,7 +1545,7 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "The widths: at X0, ball behind them, touch the flange's (ball at Z.2500), pad's (Z1.2000) and deck's (Z1.9050, below its chamfer) far faces toward −Y; each width is that Y plus the same face's Y logged in clamping A (the other side, R1 and R2 tying the two zeros) less {{process.probe_ball_mm:in.4dot}} (2 × probe radius); log the flange's. The deck's rise: 3D probe on the lands and the deck's top at the four corners, the DRO Z. Unclamp."
 inspection = "Widths: flange {{cad.flange_front_width_min_in:.2dot}}–{{cad.flange_front_width_max_in:.2dot}}, pad {{cad.pad_front_width_min_in:.2dot}}–{{cad.pad_front_width_max_in:.2dot}}, deck {{cad.deck_front_width_min_in:.2dot}}–{{cad.deck_front_width_max_in:.2dot}}. Deck rise {{cad.deck_top_rise_min_in:.3dot}}–{{cad.deck_top_rise_max_in:.3dot}} over the lands (the flange and the lands are read from the finished underside, Op 590)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.deck_top_rise_band_mm}}" }]
 
 [[setups]]
 machine_kind = "other"
@@ -1770,7 +1775,7 @@ diagram = { file = "diagrams/cross-tap.svg", alt = "To scale, from one end: the 
 inspection = "Spot face's floor (depth micrometer) {{cad.cross_seat_west_front_spotface_depth_min_in:.3dot}}–{{cad.cross_seat_west_front_spotface_depth_max_in:.3dot}} below the pad's face. Full thread {{cad.cross_seat_west_front_thread_depth_min_in:.2dot}}–{{cad.cross_seat_west_front_thread_depth_max_in:.2dot}}: a full-thread #10-32 screw, tape flags {{cad.cross_seat_west_front_thread_depth_min_in:.3dot}} and {{cad.cross_seat_west_front_thread_depth_max_in:.3dot}} from its first full thread (depth rod), run in by hand to its stop: the first flag at or below the floor, the second above it."
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_seat_west_front_thread_depth_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Break every sharp edge not chamfered R{{cad.edge_break_in:.3dot}} or .010 × 45° at most (file, deburring set); deburr each hole's mouth, inside the pocket too, and the socket bores where the cross holes cross them (scraper, lightly: the bore is a fit). Grind the weld spatter in the pocket flush to the eye."

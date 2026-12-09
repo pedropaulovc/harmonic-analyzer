@@ -403,7 +403,7 @@ instruction = "Before turning, have ready the reamed MHA-PD-18 arm and the reame
 cut_kind = "other"
 instruction = "Try the pin-gauge set's .126 pin, then its .127 pin, in the MHA-PD-18 pin bore from each face, by hand and clean, never forced."
 inspection = "Drawing note 1, the bond's clearance in MHA-PD-18 (.0010-.0025) on a journal polished to .1250 or just under (Op 130): the .126 pin enters and the .127 pin does not enter the pin bore."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "pin-gauges", band_mm = [3.2004, 3.2258] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -501,13 +501,13 @@ settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 inspection = "Stock left for polishing, not an acceptance. A station over {{process.polish_dia_max_in:.4dot}}: one more light pass. Every station {{process.polish_stop_in:.4dot}} to {{process.polish_dia_max_in:.4dot}}: go on to Op 130. A station already .1245 to {{process.polish_stop_in:.4dot}}: do not polish there in Op 130. A station under .1245: scrap, start again from Op 40."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", band_mm = [3.175, "{{process.polish_dia_max_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Polish the journal (Ra 63 or finer): spindle about 600 rpm, 400-grit abrasive cloth backed by a flat file, stroked steadily along the journal from the seat to Z-.3300 (the tail starts there), never wrapped round the work; keep it off the seat's face. Every few strokes stop the spindle and mike it at three stations: by the seat, the middle and by Z-.4000. Stop when every station first reads {{process.polish_stop_in:.4dot}} or just under: the mates are tried in Op 430."
 inspection = "No station reads over {{process.polish_stop_in:.4dot}} (note 1's .0010 least clearance in a bore the .126 pin enters) or under .1245 (drawing note 1: the bond's clearance in MHA-PD-18 stays at or under .0025 in a bore the .127 pin does not enter); the three stations read alike, no taper you can mike. The running fit itself is accepted in Op 430, on the mates."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", band_mm = [3.1623, 3.175] }]
 
 [[setups.operations]]
 cut_kind = "other"
