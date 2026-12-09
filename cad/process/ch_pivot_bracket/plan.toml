@@ -759,7 +759,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the air chamfer tool on the outside edges but the seat's (steel inserts, depth 0.2 mm, tried on a scrap edge first), the smooth file along the seat's edges (Ra {{cad.seat_finish_callout}}), the scraper from the deburring set on the bore's, the hold-down hole's and the apex hole's mouths (no countersink). Leave the step's inside corner as cut ({{cad.inside_corner_leg_max_in:.3dot}} × 45° max: the end mill's own .020 × 45° corner chamfer; no filed radius)."
+instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the air chamfer tool on the outside edges but the seat's (steel inserts, depth 0.2 mm, tried on a scrap edge first), the smooth file along the seat's edges (Ra {{cad.seat_finish_callout}}), the scraper from the deburring set on the bore's, the hold-down hole's and the apex hole's mouths (no countersink). Leave the step's inside corner as the end mill cuts it ({{cad.inside_corner_leg_max_in:.3dot}} × 45° max; no filed radius)."
 inspection = "No burr stands proud."
 gauge_checks = "other"
 

@@ -321,8 +321,12 @@ SECTION_KEEP = {
     # The floor corner's .020 X 45° MAX under the section, right of the spot
     # face, its extension lines up to the chamfer's leg on the floor; above
     # the floor callout's two lines (FLOOR_TEXT_XY) and left of the
-    # section's caption.
-    "SpotCornerChamfer": (_front_x(SPOT_FACE_DIA / 2.0) + 0.016, SECTION_CENTER[1] - 0.018),
+    # section's caption.  Its ~34 mm of text centres 21.5 mm right of the
+    # spot face's edge, so its left end stands ~4.5 mm clear of the right
+    # extension line: at 16 mm the line ran through the leading decimal
+    # point and the value read "020" (machinist review, farm run
+    # 20261209T164536790Z, rule 14).
+    "SpotCornerChamfer": (_front_x(SPOT_FACE_DIA / 2.0) + 0.0215, SECTION_CENTER[1] - 0.018),
 }
 # Its left edge stands ~12 mm right of the line.  SOLIDWORKS centres its
 # two lines (the value and the spring the floor seats) on this point;
