@@ -1431,7 +1431,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Then each boss in the near half, the same way, ball .25 below the underside: at Y-4.4100, from 1 in inside it, toward its end; at its X (±7.7560), from Y-3.0000, toward the near face. L: Op 480's DRO X − .1143; W: Op 470's flange width; |X|, |Y|: the readings' sizes."
-inspection = "From the W end: W bosses L/2 − |X| − .8721, {{cad.socket_bosses_near_x_min_in:.2dot}}–{{cad.socket_bosses_near_x_max_in:.2dot}}; E bosses L/2 + |X| + .8721, {{cad.socket_bosses_far_x_min_in:.2dot}}–{{cad.socket_bosses_far_x_max_in:.2dot}}. From the rear face: rear bosses (second run) 4.7829 − |Y|, {{cad.socket_bosses_near_y_min_in:.2dot}}–{{cad.socket_bosses_near_y_max_in:.2dot}}; front ones W − 4.7851 + |Y|, {{cad.socket_bosses_far_y_min_in:.2dot}}–{{cad.socket_bosses_far_y_max_in:.2dot}}. Out: stop and note it."
+inspection = "From the W end: W bosses L/2 − |X| − .8721, {{cad.socket_bosses_near_x_min_in:.2dot}}–{{cad.socket_bosses_near_x_max_in:.2dot}}; E bosses L/2 + |X| + .8721, {{cad.socket_bosses_far_x_min_in:.2dot}}–{{cad.socket_bosses_far_x_max_in:.2dot}}. From the rear face: rear bosses (second run) 4.7829 − |Y|, {{cad.socket_bosses_near_y_min_in:.2dot}}–{{cad.socket_bosses_near_y_max_in:.2dot}}; front ones W − 4.7829 + |Y|, {{cad.socket_bosses_far_y_min_in:.2dot}}–{{cad.socket_bosses_far_y_max_in:.2dot}}. Out: stop and note it."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.socket_bosses_near_x_band_mm}}" }]
 
 [[setups.operations]]

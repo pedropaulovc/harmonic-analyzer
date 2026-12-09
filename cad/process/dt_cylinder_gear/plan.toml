@@ -812,7 +812,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "`G0 X{{process.probe_x_near_in:.4dot}}` (over blank 1's rim): `G91 G38.2 Y.9500 F1.18`, `G90`; A1 = DRO Y + half blank 1's tips (card). `G91 G0 Y-.1000`, `G90`; `G0 X{{process.probe_x_far_in:.4dot}}` (over blank 10's rim): `G91 G38.2 Y.3000 F1.18`, `G90`; A10 = DRO Y + half blank 10's tips; then `G10 L20 P1 Y0`. Over to its far side: `G91 G0 Y-.1000`, `G0 Z1.0000`, `G0 Y{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`; `G91 G38.2 Y-.8000 F1.18`, `G90`; `G10 L20 P1 Y<half the DRO Y>`: Y0 on the gang's axis, for the probe's moves. `G91 G0 Y.1000`, `G90`."
+instruction = "`G0 X{{process.probe_x_near_in:.4dot}}` (over blank 1's rim): `G91 G38.2 Y.9500 F1.18`, `G90`; A1 = DRO Y + half blank 1's tips (card). `G91 G0 Y-.1000`, `G90`; `G0 X{{process.probe_x_far_in:.4dot}}` (over blank 10's rim): `G91 G38.2 Y.3000 F1.18`, `G90`; A10 = DRO Y + half blank 10's tips. `G91 G0 Y-.1000`, `G90`."
 inspection = "A1 and A10 agree within {{process.axis_agree_in:.4dot}}: the gang's axis runs along X. Not: slacken the tailstock's bolts, tap it over in Y to bring A10 toward A1 by their difference, tighten; this op again."
 gauge_checks = "other"
 
@@ -821,7 +821,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); `G91 G38.2 Z-.4000 F1.18`, `G90`, `G10 L20 P1 Z<half blank 5's tips (card)>`: Z0 the axis. `G0 Z3.0000`."
+instruction = "Y0, with A1 and A10 agreed: blank 10's near side again, `G91 G38.2 Y.3000 F1.18`, `G90`, `G10 L20 P1 Y0`; over to its far side: `G91 G0 Y-.1000`, `G0 Z1.0000`, `G0 Y{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`; `G91 G38.2 Y-.8000 F1.18`, `G90`; `G10 L20 P1 Y<half the DRO Y>`: Y0 on the gang's axis, for the probe's moves. `G91 G0 Y.1000`, `G90`. Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); `G91 G38.2 Z-.4000 F1.18`, `G90`, `G10 L20 P1 Z<half blank 5's tips (card)>`: Z0 the axis. `G0 Z3.0000`."
 
 [[setups.operations]]
 speed_kind = "other"

@@ -123,8 +123,11 @@ od_tir_in = 0.001
 od_tir_mm = 0.0254
 # The probe (cnc.toml cnc.touch-probe): .0571 effective radius. Y0 on the
 # body's axis, half of A + .0571 from the ball's centre (A miked); the
-# second touch .50 on. R, the blank's outside radius, is read by the same
-# ball from the same side, so the ball's radius error cancels.
+# second touch .50 on. R, the blank's outside radius, is its top touched
+# downward at Y0 less the axis's height (H, the body's crest touched the
+# same way, less half of A), so the ball's radius and pre-travel cancel; a
+# side touch at the axis's height would bring the WP-500's body (reach not
+# measured, #4213) down onto the Ø3.1655 blank.
 probe_radius_mm = 1.4515
 check_dx_in = 0.5
 axis_agree_in = 0.001
@@ -511,7 +514,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0 and R. .3 past the outer disc's tail-side face, `G0 Y0`, `G0 Z<H − half of A + 1.1375>` (between the nut and the rim). From .05 off, touch toward −X: `G10 L20 P1 X<t + .0571>` (disc t + probe radius .0571). `G0 Z<H − half of A + 1.7500>` (over the rims), `G0 X{{process.x_touch_y_in:.4dot}} Y-1.8000`, `G0 Z<H − half of A − .0625>` (the axis's height). From .05 off, touch toward +Y: R = −(DRO Y) − probe radius .0571. Raise; probe out."
+instruction = "X0 and R. .3 past the outer disc's tail-side face, `G0 Y0`, `G0 Z<H − half of A + 1.1375>` (between the nut and the rim). From .05 off, touch toward −X: `G10 L20 P1 X<t + .0571>` (disc t + probe radius .0571). `G0 Z<H − half of A + 1.7500>` (over the rims), `G0 X{{process.x_touch_y_in:.4dot}} Y0` (over the blank's rim). Lower to .03–.05 over its top and touch downward: R = DRO Z − (H − half of A). Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"

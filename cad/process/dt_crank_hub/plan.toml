@@ -496,7 +496,7 @@ instruction = "`G54` Z0: the barrel's top line, the 3D probe over it."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 Y0`; jog X until the ball is over the barrel about .7 in right of the front face (by eye); ball down onto the barrel's top: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
-instruction = "`G54` X0: the front face, the 3D probe touching toward +X at Y0, its ball's centre .157 below the top line (on the face, between the seat's top and the bore)."
+instruction = "`G54` X0: the front face, the 3D probe touching toward +X at Y0, its ball's centre .160 below the top line (on the face, between the seat's top and the bore)."
 instruction_detailed = "Raise Z clear; jog X until the ball is about .3 left of the front face; MDI `G0 Z-.2195` (Z0 was set on the ball's bottom; its ball's centre then stands .160 below the top line); touch the face toward +X: `G10 L20 P1 X-.0571`. Raise Z clear. Probe out."
 
 [[setups.operations]]

@@ -131,8 +131,11 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     assert P["x_cross_in"] == pytest.approx(-crossing / c, abs=1e-4)
     assert P["x_north_in"] == pytest.approx(-width / c, abs=1e-4)
     # The probe's ball on the leaning chamfered face.
-    assert P["x_probe_set_in"] == pytest.approx(probe / c, abs=1e-4)
-    assert P["x_probe_set_in"] == pytest.approx(probe + P["x_probe_lean_in"], abs=1e-4)
+    # Touched x0_touch_rise_in over the cutter's height, where the leaning
+    # face stands its drift, rise tan 12°, toward −X.
+    assert P["x0_drift_in"] == pytest.approx(P["x0_touch_rise_in"] * t, abs=1e-4)
+    assert P["x_probe_lean_in"] == pytest.approx(probe / c - probe, abs=1e-4)
+    assert P["x_probe_set_in"] == pytest.approx(probe / c - P["x0_drift_in"], abs=1e-4)
     # The probe's Y0 on the grip's axis; the axis's rise along the check.
     assert P["grip_dia_in"] == pytest.approx(kit.arbor.GRIP_DIA / IN, abs=5e-3)
     assert P["grip_r_in"] == pytest.approx(P["grip_dia_in"] / 2, abs=1e-4)
@@ -162,7 +165,7 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     standoff = (P["standoff_min_in"] + P["standoff_max_in"]) / 2
     rise = (standoff - 0.15 + width - crossing) * s
     crest = P["grip_r_in"] / c + P["probe_ball_r_in"] * (1 / c - 1)
-    assert P["x0_probe_z_in"] == pytest.approx(rise - crest - P["probe_ball_r_in"], abs=2e-4)
+    assert P["x0_probe_z_in"] == pytest.approx(rise - crest - P["probe_ball_r_in"] + P["x0_touch_rise_in"], abs=2e-4)
 
 
 def test_the_span_sets_the_depth() -> None:

@@ -152,8 +152,18 @@ probe_clear_z_in = 1.7
 # (1.3217 s: 1.28 - .15 to the shoulder, .2617 - .07 on to the crossing)
 # under the crossing, the ball's bottom .0013 (r (1/c - 1)) over the sloped
 # crest. The crossing's height is then -.0378 and the 3 mm ball's bottom
-# goes its .0592 radius lower: the touch reads X0 on the face where it is defined.
-x0_probe_z_in = -0.0970
+# goes its .0592 radius lower. The touch is made .900 higher, at Y0 over
+# the nut: the WP-500's body and reach are not measured (#4213), and at the
+# cutter's height beside the nut its body would come down over the blank;
+# its stock M4 x 30 stylus leaves at least .80 of it out of the body, so
+# .900 up puts the body's face 1.70 over the crossing, over the rim's top
+# corner at 1.377, the ball's contact 1.20 out from the axis on the face
+# (its rim 1.393). The face there stands its drift, .900 tan 12° = .1917,
+# toward -X of where it is at the cutter's height, which the entry takes
+# back: the touch reads X0 on the face where it is defined.
+x0_touch_rise_in = 0.9
+x0_drift_in = 0.1917
+x0_probe_z_in = 0.803
 probe_ball_r_in = 0.0592
 # Y0 the cutter's tooth tip .004 short of the outside (the first run's
 # allowance): with the tip on the .002 leaf it stands at Y.0020. The file
@@ -169,7 +179,7 @@ y_touch_set_in = 0.002
 # The probe (cnc.toml cnc.touch-probe): .0571 effective radius; on the
 # chamfered face, 12° off square to X, the ball's centre stands .0571 / cos off.
 probe_radius_mm = 1.4515
-x_probe_set_in = 0.0584
+x_probe_set_in = -0.1333
 x_probe_lean_in = 0.0013       # .0571 / cos − .0571: the face's lean adds this
 # Ops 150 and 160, on the arbor's Ø.61 grip (the kit arbor's GRIP_DIA): Y0 for
 # the probe on the grip's axis, .305 + .0571 from the ball's centre; the
@@ -580,7 +590,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. The ball beside the nut on the operator's side, .30 in from the blank's outside and .08 past the chamfered face, `G0 Z{{process.x0_probe_z_in:.4dot}}` (the ball at the cutter's height): touch the chamfered face toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (probe radius {{process.probe_radius_mm:in.4dot}} + face lean {{process.x_probe_lean_in:.4dot}}). `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X{{process.x_rim_in:.4dot}} Y0`: touch the rim's top downward, DRO Z: R. `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X3.0000 Y0`: touch the block's top downward, DRO Z: K. Raise; probe out."
+instruction = "X0. From `G0 Z{{process.probe_clear_z_in:.4dot}}`, the ball at Y0 .08 past the chamfered face, `G0 Z{{process.x0_probe_z_in:.4dot}}` (its centre {{process.x0_touch_rise_in:.3dot}} over the cutter's height, over the nut): touch the chamfered face toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (probe radius {{process.probe_radius_mm:in.4dot}} + face lean {{process.x_probe_lean_in:.4dot}} − the face's drift up {{process.x0_drift_in:.4dot}}). `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X{{process.x_rim_in:.4dot}} Y0`: touch the rim's top downward, DRO Z: R. `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X3.0000 Y0`: touch the block's top downward, DRO Z: K. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
