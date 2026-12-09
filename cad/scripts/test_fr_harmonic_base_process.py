@@ -161,6 +161,8 @@ def test_a_cross_seat_holding_that_does_not_fit_is_refused(key, value, match) ->
         ("deck_rough_mm", 51.0),
         ("flange_rough_mm", 13.0),
         ("end_bar_lug_mm", 26.416),
+        ("lug_rise_mm", 20.0),
+        ("lug_set_in_mm", 35.0),
         ("socket_helix_dia_mm", 20.0),
         ("socket_last_dia_mm", 25.7),
         ("plate_finish_depth_mm", 19.05),

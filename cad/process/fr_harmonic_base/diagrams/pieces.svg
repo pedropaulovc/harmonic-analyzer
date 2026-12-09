@@ -13,6 +13,23 @@
   <text class="label" x="369.2" y="216.6">3 WALL F, 3/4 x 1-3/4 x 13-1/4</text>
   <rect class="part-rest" x="362.0" y="247.2" width="318.0" height="42.0"/>
   <text class="label" x="369.2" y="273.0">3 WALL R, 3/4 x 1-3/4 x 13-1/4</text>
+  <!-- The saw: plan of one bar flat on the miter saw's bed against its fence, the marked cut and the blade on its waste side (schematic: the saw's sizes are not on record). -->
+  <text class="label" x="700" y="56">Sawing (plan, schematic)</text>
+  <rect class="fixture-table" x="700" y="66" width="188" height="120"/>
+  <rect class="fixture-support" x="700" y="66" width="188" height="12"/>
+  <rect class="part-kept" x="700" y="78" width="122" height="42"/>
+  <rect class="part-rest" x="828" y="78" width="60" height="42"/>
+  <line class="dims" x1="822" y1="72" x2="822" y2="128"/>
+  <rect class="cutter" x="822" y="70" width="6" height="58"/>
+  <line class="leader" x1="760" y1="205" x2="760" y2="72"/>
+  <circle class="leader-dot" cx="760" cy="72" r="2"/>
+  <text class="label" x="700" y="220">fence; the bar flat on</text>
+  <text class="label" x="700" y="236">the bed against it</text>
+  <line class="leader" x1="858" y1="250" x2="826" y2="126"/>
+  <circle class="leader-dot" cx="826" cy="126" r="2"/>
+  <text class="label" x="700" y="264">blade on the waste side</text>
+  <text class="label" x="700" y="280">of the marked line</text>
+  <text class="label" x="700" y="300">saw bed: the shaded field</text>
   <rect class="part-rest" x="20.0" y="346.8" width="399.6" height="36.0"/>
   <text class="label" x="27.2" y="369.6">4 LONG RIB, 3/8 x 1-1/2 x 16.65 (E on one end)</text>
   <rect class="part-rest" x="440.0" y="346.8" width="238.8" height="36.0"/>

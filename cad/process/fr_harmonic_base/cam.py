@@ -561,6 +561,11 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     lug_x_in = flange[1] - sum(lug["near_y"]) / 2
     lug_y_lo = -(welded_end - (flange[0] - sum(lug["near_x"]) / 2))
     _agree(plan, "end_bar_lug_mm", lug["bottom_nominal"] + p["weld_allow_mm"])
+    # Op 570 reads the lugs' stations off file 05's programmed offsets: the
+    # lug's inner face off the share's back wall, its end face from its boss's
+    # centre.
+    _agree(plan, "lug_rise_mm", abs(lug_y_lo - back))
+    _agree(plan, "lug_set_in_mm", abs(bosses[0][0]) - abs(lug_x_in))
     bp = Path(CLAMP_RISE_MM, 0.0)
     # The bar is deeper than the end mill's flutes. A rough level below them
     # stands SHANK_STANDOFF_MM further off the walls, so the shank passes
