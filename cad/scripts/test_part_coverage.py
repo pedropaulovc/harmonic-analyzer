@@ -7,6 +7,7 @@ import _config
 import _drawing_registry as registry
 import export_features
 import hardware_schedule
+from _assembly_as_required import AS_REQUIRED
 
 PART_DRAWING_EXEMPTIONS = {
     "pd_platen_paper": "consumable recording paper sheet; not manufactured",
@@ -87,6 +88,14 @@ def test_part_and_assembly_coverage():
     referenced_fixtures = fixtures & machine_references
     components = _components()
     reachable |= {stem for stem, parent in components.items() if parent in reachable}
+    # A part an assembly lists as required without placing it is in the
+    # machine through that assembly (_assembly_as_required).
+    reachable |= {
+        stem.replace("-", "_")
+        for assembly, stems in AS_REQUIRED.items()
+        if assembly in reachable
+        for stem in stems
+    }
     violations = {
         "orphans": parts - fixtures - reachable,
         "shop fixtures referenced by machine assemblies (#1239)": referenced_fixtures,

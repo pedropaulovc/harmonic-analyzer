@@ -62,7 +62,7 @@ from _drawing_dimensions import (
     set_reference_dimension,
 )
 from _drawing_edge_dimensions import assert_dimension_measures
-from _drawing_edges import scan_view_edges, visible_view_entities
+from _drawing_edges import visible_view_entities
 from _drawing_finish import add_surface_finish
 from _drawing_hole_callout import (
     add_native_hole_callout,
@@ -70,15 +70,22 @@ from _drawing_hole_callout import (
 )
 from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note
-from _drawing_projection import model_point_in_view
+from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
+from _transgear_zone_line import (
+    CENTER_LINE_STYLE,
+    CENTER_LINE_WEIGHT,
+    dimension_input_suppressed,
+    require_placed,
+    sheet_to_sketch,
+    sketch_lines,
+)
 from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _printed_limits import drilled_limits, limits
 from _drawing_scan import _zoomed_on
 from _drawing_sections import create_section_view
-from _drawing_selection import _select_view_entity
 from _drawing_sheets import create_blank_drawing_sheets
 from _drawing_view_display import set_hidden_lines_removed
 from _hole_callout_thread_class import omit_title_block_thread_class
@@ -121,7 +128,8 @@ from dt_cone_swing_platform_spec import (
     HOLDDOWN_CLEARANCE_DIA,
     HOLDDOWN_LOCAL_X,
     HOLDDOWN_LOCAL_Z,
-    PIVOT_BEARING_RELIEF_DEPTH,
+    PIVOT_RELIEF_IF_NOT,
+    PIVOT_RELIEF_IF_THICKER,
     PLATE_STOCK_CALLOUT,
     PLATE_THICKNESS,
     POST_MOUNT_ENGAGEMENT_NOTE,
@@ -284,12 +292,6 @@ PROFILE_KEEP = {
     "CornerSWR": _planned(0.110, 0.2545),
 }
 FEATURE_KEEP = {
-    # Short lines (12 characters, ~34 mm at most) between the 195.09 line
-    # (x 0.130) and the plate's west edge (x 0.1679): on three the 50 mm
-    # "OPEN TO NORTH EDGE" ran through both (8783776d).  The block stands on
-    # its shelf (y 0.1438 at r1) and grows up, 5.6 mm a line, under the
-    # 13.12 row.
-    "PivotBearingReliefDia": _planned(0.1490, 0.155),
     "PostMountWestX": _planned(0.150, 0.185),
     "PostMountWestZ": _planned(0.225, 0.175),
     "PostMountEastX": _planned(0.205, 0.185),
@@ -323,10 +325,6 @@ SECTION_KEEP = {
     # the top witness, the set-back last line beside the arrowhead (aa9766da:
     # "AS SUPPLIED" there ran its D into it).
     "PlateThk": _shifted(0.300, 0.114),
-    # Text right of the dimension line on its shelf, over the strip's head:
-    # with the relief now at the head, the shelf (~0.132) stands over the
-    # upper arrowhead (top ~0.1302) and the text 2 mm clear of it.
-    "PivotBearingReliefDepth": _shifted(0.365, 0.1195),
 }
 
 # Tip-block hold-down hole (user ruling 2026-09-29): its station from the
@@ -567,20 +565,18 @@ DETAIL_KEEP = {
 # 0.015: HoldDownZ's arrow stood 1.91 mm over the label's text (layout audit
 # arrow-near-text, clearance 2.0).
 DETAIL_LABEL_LOWER_LEFT = (0.016, 0.0145)
-# The pivot relief's flag to note 1 (2.5 mm text, one row "SEE NOTE 1",
-# ~19 mm), anchored by its upper-left corner in the open field over section
-# A-A: right of the 213.56 dimension line (x 0.296), under the 213.56 text
-# (bottom ~0.169) and the isometric caption, well over the PlateThk text
-# (top 0.1366).  Its leader leaves the flag's right end (~0.357, where the
-# former four-row note's ended) and drops to the top relief's floor on the
-# left-hand piece (relief_floor_tip_xy), at A-A's head: rule 7, a matched
-# fit is flagged at the feature (machinist review r1: under section C-C it
-# read as C-C's).  The leader falls nearly straight, between the seat's Ra
-# symbol (x <= ~0.353) and the TOP FACE label on the right-hand piece.
+# Note 1's flag (2.5 mm text, one row "SEE NOTE 1", ~19 mm), anchored by its
+# upper-left corner in the open field over section A-A: right of the 213.56
+# dimension line (x 0.296), under the 213.56 text (bottom ~0.169) and the
+# isometric caption, well over the PlateThk text (top 0.1366).  Its leader
+# leaves the flag's right end (~0.357) and drops to the plate's top face on
+# the left-hand piece beside the pivot bore (pivot_top_tip_xy), where the
+# conditional top relief would open: rule 7, a fit is flagged at the
+# feature (machinist review r1: under section C-C it read as C-C's).  The
+# leader falls nearly straight, between the seat's Ra symbol (x <= ~0.353)
+# and the TOP FACE label on the right-hand piece.
 RELIEF_NOTE_XY = (0.338, 0.1653)
-# The leader's tip, this far (model mm) into the relief floor from the bore
-# wall: mid-floor (the floor runs 2.075 from the bore to the relief wall), so
-# the leader meets the floor through the relief's open air, off the hatch.
+# The leader's tip, this far (model mm) out from the bore's wall on the top.
 RELIEF_TIP_INSET_MM = 1.0
 # The isometric's caption, 22 mm higher than r1's 0.158 (still 9 mm under
 # the isometric's ink, ~0.189), to free the field the relief note stands in.
@@ -594,8 +590,8 @@ ENGAGEMENT_NOTE_XY = (0.222, 0.0795)
 # Numbered notes, flagged from the feature each governs (rule 7): a callout
 # keeps its size/process rows and at most two rows of words.  Each sheet
 # carries the notes its own flags name, numbered once across the drawing.
-# Sheet 1: note 1, the top relief's matched depth, flagged from the leader on
-# section A-A's relief floor.  Sheet 2: note 2, the post-mount taps'
+# Sheet 1: note 1, the conditional top relief, flagged from the leader on
+# section A-A's top face at the pivot.  Sheet 2: note 2, the post-mount taps'
 # engagement shortfall (owner exception RV-02, value unchanged), flagged
 # from their callout, over note 3 (TIP_DOWEL_NOTE), flagged from the
 # dowel ream in detail B.  Each stands in the band over the title block
@@ -607,47 +603,117 @@ ENGAGEMENT_NOTE_NUMBER = 2
 RELIEF_FLAG = f"SEE NOTE {RELIEF_NOTE_NUMBER}"
 NOTE_CHAR_HEIGHT = 0.0025
 NOTE_ROW_HEIGHT = 0.0044
-NOTE_WIDTH = 58
-# The relief's floor corners (owner audit 2026-11-29, inside-corner seats):
-# MHA-DT-VN-52's head seats on that floor, so the note the floor's leader
-# flags states their limit after the fit (RELIEF_CORNER_TEXT).  The fit
-# names the shim washers that take up the shake at MHA-DT-00 (owner ruling
-# 2026-11-22, #3363 option B; note 1 amended by ruling Q9, auto-selected
-# after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, precedent owner ruling 2026-11-22 #3363, owner review #2144): the note takes a third row,
-# its upper-left kept, its last row's ink still over the title block (0.066).
-RELIEF_FIT_TEXT = (
-    "FIT TOP RELIEF DEPTH TO MHA-DT-VN-52 SHOULDER: SWINGS FREE. "
-    "SHIM WASHERS SET AT MHA-DT-00 TAKE UP AXIAL SHAKE."
-)
+# 48 characters (~1.93 mm each) end note 1 near x 0.315, 14 mm left of the
+# SECTION A-A label's 0.329 (run 20261208T215117851Z: at 58 its rows ran
+# into that label and read as one block with it, rule 15).
+NOTE_WIDTH = 48
+# Note 1 states when the top relief is cut and its fit, only for a bar
+# thicker than the MHA-DT-VN-52 shoulder (owner ruling 2026-12-08, Pedro,
+# "(c) relief only when needed"; dt_cone_swing_platform_spec): the model, a
+# nominal bar equal to the shoulder, has no relief, so the relief is drawn in
+# its own view, detail D on sheet 2 (RELIEF_DETAIL_*).  Its floor corners
+# (RELIEF_CORNER_TEXT, owner audit 2026-11-29, inside-corner seats: the
+# MHA-DT-VN-52 head seats on that floor) follow the fit, before the other
+# branch: no relief, the shake shimmed at MHA-DT-00 (MHA-DT-VN-73).
+RELIEF_FIT_TEXT = f"{PIVOT_RELIEF_IF_THICKER} {RELIEF_CORNER_TEXT} {PIVOT_RELIEF_IF_NOT}"
 RELIEF_NOTE = textwrap.fill(
-    f"{RELIEF_FIT_TEXT} {RELIEF_CORNER_TEXT}",
+    RELIEF_FIT_TEXT,
     width=NOTE_WIDTH,
     initial_indent=f"{RELIEF_NOTE_NUMBER}. ",
     subsequent_indent="   ",
     break_on_hyphens=False,
 )
-if len(RELIEF_NOTE.splitlines()) != 3:
-    raise AssertionError("note 1 outgrew its three rows over the title block")
-# The relief's round end, dimensioned in detail B on its arc (the .42 width
-# alone left its radius and centre unstated, and a sentence in note 1 that
-# located them read as a location in words: proof runs 20261109T134133430Z
-# and 20261109T143813883Z, rules 1, 7, 12 and 26).  The arc stands about the
-# pivot bore's centre mark; the value is half the width, at the width's
-# places (DRAWING_REFERENCE_PRECISION).  Its text stands right of the
-# plate's edge under HoldDownX's .04 (bottom about 0.046), the leader rising
-# about 10 degrees from the pivot onto the arc's east shoulder.
-RELIEF_END_RADIUS_MM = _part.PIVOT_BEARING_RELIEF_DIAMETER / 2.0
-RELIEF_END_TEXT_XY = (DETAIL_KEEP["HoldDownX"][0], DETAIL_PIVOT_Y + 0.0055)
+if len(RELIEF_NOTE.splitlines()) != 5:
+    raise AssertionError("note 1 outgrew its five rows over the title block")
 ENGAGEMENT_NOTE = f"{ENGAGEMENT_NOTE_NUMBER}. {POST_MOUNT_ENGAGEMENT_NOTE}"
-# Sheet 1's only note, where the integration proof (run
-# 20261109T062834910Z) printed its two rows: ink 0.0756..0.0835, under
-# section A-A's label and over the title block; the third row (ruling Q9)
-# ends about 0.0712.
-RELIEF_NOTE_XY_UPPER_LEFT = (0.222, 0.0835)
-# The pivot relief's width names the feature only: the .42 is centred on the
-# pivot bore's centre line and the open end shows in the plan (rule 26: a
-# location is a dimension, not a sentence).
-RELIEF_WIDTH_CALLOUT = "TOP RELIEF"
+# Sheet 1's only note.  Three rows (ruling Q9) stood at 0.0835, ink
+# 0.0712..0.0835 under section A-A's label and over the title block (top
+# 0.066); the conditional relief's five rows stand two rows (8.8 mm) higher,
+# in the open field left of that label, so the last row ends where the
+# third did.
+RELIEF_NOTE_XY_UPPER_LEFT = (0.222, 0.0835 + 2 * NOTE_ROW_HEIGHT)
+# The conditional top relief is drawn in solid lines in its own labelled
+# view, DETAIL D at 4:1 of the pivot end on sheet 2's plan. It shows the
+# plate as it is once relieved: the round end about the pivot and the two
+# sides out through the north edge, dimensioned there with the .42 width
+# and R.21 on the arc, centred on the bore's centre mark.
+# History:
+# - Machinist review of 5cbe989cdc: "Draw the conditional relief in a
+#   labelled view" (Main, 2026-12-08).
+# - Machinist review of 20f1da266e, r1 and r3: the earlier phantom drew a
+#   5 mm plan side as a solid line and a 3:2 arc as even dashes, which read
+#   as hidden lines. That review suggested "draw it in solid lines in its own
+#   labelled view".
+# Each side stops where it meets the outline: the north edge, or the corner
+# round it runs into. The NW .31 round meets the +x side 5.74 north of the
+# pivot (Codjiflo on #4233).
+RELIEF_LINE_STYLE, RELIEF_LINE_WIDTH = 0, 2  # swLineCONTINUOUS, swLW_THICK
+RELIEF_HALF_WIDTH_MM = _sp.PIVOT_BEARING_RELIEF_DIAMETER / 2.0
+RELIEF_DETAIL_LETTER = "D"
+RELIEF_DETAIL_RADIUS_MM = 10.0
+RELIEF_DETAIL_SCALE = (4, 1)
+_RELIEF_S = RELIEF_DETAIL_SCALE[0] / RELIEF_DETAIL_SCALE[1] / 1000.0
+# The open field right of sheet 2's plan: its 8.84 dimension stands at
+# x 0.251; the border is at 0.42.
+RELIEF_DETAIL_CENTER = (0.345, 0.190)
+RELIEF_DETAIL_SHEET_RADIUS = RELIEF_DETAIL_RADIUS_MM * _RELIEF_S
+# The parent letter stands under the plate's north edge (sheet y 0.1231),
+# right of the bore callout's leader and left of the .28 dimension's arrow
+# (x 0.205).
+RELIEF_DETAIL_PARENT_LETTER_XY = (0.189, 0.1145)
+# The native "DETAIL D / SCALE 4 : 1" label (~31 x 14 mm), centred under
+# the circle. SolidWorks put it 60 mm lower, into the title block, on leaf
+# 20261209T060927Z.
+RELIEF_DETAIL_LABEL_LOWER_LEFT = (0.3293, 0.1305)
+_DIMENSION_TEXT_CALLOUT_ABOVE = 3  # swDimensionTextCalloutAbove
+# The .42 sits over the detail circle, with its name above it.
+RELIEF_WIDTH_TEXT_XY = (
+    RELIEF_DETAIL_CENTER[0],
+    RELIEF_DETAIL_CENTER[1] + RELIEF_DETAIL_SHEET_RADIUS + 0.006,
+)
+RELIEF_WIDTH_CALLOUT = f"TOP RELIEF IF CUT (NOTE {RELIEF_NOTE_NUMBER})"
+# R.21 stands outside the circle, up and to the right, with its leader
+# running onto the arc's crown side.
+RELIEF_END_TEXT_XY = (
+    RELIEF_DETAIL_CENTER[0] + 0.85 * RELIEF_DETAIL_SHEET_RADIUS,
+    RELIEF_DETAIL_CENTER[1] + 0.85 * RELIEF_DETAIL_SHEET_RADIUS,
+)
+
+
+def relief_side_north_mm(x_mm: float) -> float:
+    """Where a relief side at local ``x_mm`` meets the plan outline north of
+    the pivot: on a north corner's round when it runs into one, else on the
+    north edge."""
+    vertices = [(x, z) for _label, x, z in _geo.PLATE_OUTLINE]
+    labels = [label for label, _x, _z in _geo.PLATE_OUTLINE]
+    for label, corner_x, corner_z, radius in _geo.ROUNDED_CORNERS:
+        if corner_z != _geo.NORTH_OVERHANG:
+            continue
+        index = labels.index(label)
+        rays = []
+        for neighbour in (vertices[index - 1], vertices[(index + 1) % len(vertices)]):
+            dx, dz = neighbour[0] - corner_x, neighbour[1] - corner_z
+            length = math.hypot(dx, dz)
+            rays.append((dx / length, dz / length))
+        half = math.acos(rays[0][0] * rays[1][0] + rays[0][1] * rays[1][1]) / 2.0
+        bx, bz = rays[0][0] + rays[1][0], rays[0][1] + rays[1][1]
+        reach = radius / math.sin(half) / math.hypot(bx, bz)
+        centre_x, centre_z = corner_x + bx * reach, corner_z + bz * reach
+        # Past the round's tangent on the north edge (x = centre_x), toward
+        # the corner, the outline is the round.
+        if (x_mm - centre_x) * (corner_x - centre_x) > 0.0 and abs(x_mm - centre_x) < radius:
+            return centre_z + math.sqrt(radius**2 - (x_mm - centre_x) ** 2)
+    return _geo.NORTH_OVERHANG
+
+
+RELIEF_SIDE_NORTH_MM = (
+    relief_side_north_mm(-RELIEF_HALF_WIDTH_MM),
+    relief_side_north_mm(RELIEF_HALF_WIDTH_MM),
+)
+if max(
+    math.hypot(RELIEF_HALF_WIDTH_MM, north) for north in RELIEF_SIDE_NORTH_MM
+) >= RELIEF_DETAIL_RADIUS_MM:
+    raise AssertionError("detail D's circle cuts the relief's open end")
 # SECTION C-C cuts across the plate through the hold-down hole's axis, so
 # the counterbore opening from the underside shows in solid lines and the
 # native Hole Wizard callout lands on its wall.  Its cutting line lives on
@@ -832,22 +898,107 @@ def _set_connected_section_lines(drawing_model: Any) -> None:
         raise RuntimeError("section cutting-line style did not persist")
 
 
-def _place_detail_parent_letter(adapter: Any, parent: Any) -> None:
-    circles = tuple(_read_member(_early_bound(parent, "IView"), "GetDetailCircles") or ())
+def _place_detail_parent_letter(
+    adapter: Any, parent: Any, letter: str, xy: tuple[float, float]
+) -> None:
+    circles = [
+        circle
+        for circle in (
+            _early_bound(item, "IDetailCircle")
+            for item in _read_member(_early_bound(parent, "IView"), "GetDetailCircles") or ()
+        )
+        if circle.GetLabel() == letter
+    ]
     if len(circles) != 1:
-        raise RuntimeError(f"expected one detail circle, found {len(circles)}")
-    circle = _early_bound(circles[0], "IDetailCircle")
-    if circle.GetLabel() != "B":
-        raise RuntimeError("expected detail B on the hole-location plan")
-    circle.SetLabelPosition(*DETAIL_PARENT_LETTER_XY)  # VT_VOID; prove by readback.
-    rebuild_drawing(adapter, label="place detail B parent letter")
+        raise RuntimeError(f"expected one detail {letter} circle, found {len(circles)}")
+    circle = circles[0]
+    circle.SetLabelPosition(*xy)  # VT_VOID; prove by readback.
+    rebuild_drawing(adapter, label=f"place detail {letter} parent letter")
     actual = tuple(float(value) for value in circle.GetLabelPosition())
     if (
         len(actual) != 2
         or not all(math.isfinite(value) for value in actual)
-        or math.dist(actual, DETAIL_PARENT_LETTER_XY) > 1e-8
+        or math.dist(actual, xy) > 1e-8
     ):
-        raise RuntimeError(f"detail B parent letter did not persist: {actual}")
+        raise RuntimeError(f"detail {letter} parent letter did not persist: {actual}")
+
+
+# What is left of each pivot-axis extension line next to its dimension line
+# once the axis prints as a centre line.
+PIVOT_WITNESS_STUB = 0.002
+
+
+def _pivot_witnesses_as_centerlines(
+    adapter: Any, view: Any, annotations: list[Any], *, label: str
+) -> None:
+    """Draw the pivot bore's axis as a centre line where the dimensions run
+    from it (machinist review of 20f1da266e, r1 and r3: their extension
+    lines ran continuous the length of the plate and read as an edge).
+
+    Each such extension line is the dimension's vertical ink at the pivot's
+    sheet x.  Its gap is widened until only PIVOT_WITNESS_STUB is left next
+    to the dimension line.  Which of the two gaps owns that line is found by
+    trial and read back, never assumed, as in ``_start_witness_past``.
+    ``SetExtensionLineAsCenterline`` cannot do this: leaf 20261209T054348Z
+    read it back False on a witness from a sketch point.  A centre line
+    (thin, swLineCENTER) is then sketched along the axis over the span the
+    extension lines covered."""
+    pivot_x = model_point_in_view(adapter, view, (0.0, 0.0, 0.0), label=f"{label} pivot")[0]
+    span: list[float] = []
+    for annotation in annotations:
+
+        def pivot_ink(a: Any = annotation) -> list[tuple[float, float]]:
+            return [
+                (min(segment.y0, segment.y1), max(segment.y0, segment.y1))
+                for segment in _display_lines(adapter, _display_data(adapter, a))
+                if abs(segment.x0 - segment.x1) < 1e-8
+                and abs(segment.x0 - pivot_x) < 0.0003
+                and abs(segment.y1 - segment.y0) > 0.001
+            ]
+
+        lines = pivot_ink()
+        if not lines:
+            continue
+        name = dimension_name(adapter, annotation)
+        if len(lines) != 1:
+            raise RuntimeError(f"{label} {name}: {len(lines)} lines at the pivot axis")
+        low, high = lines[0]
+        display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+        shortened = False
+        for index in (0, 1):
+            ok, _use_doc, gap = display.GetWitnessLineGap(index, False, 0.0)
+            if ok is not True:
+                raise RuntimeError(f"{label} {name}: witness gap {index} could not be read")
+            widened = float(gap) + (high - low) - PIVOT_WITNESS_STUB
+            if display.SetWitnessLineGap(index, False, widened) is not True:
+                raise RuntimeError(f"{label} {name}: witness gap {index} was refused")
+            rebuild_drawing(adapter, label=f"{label} {name} witness {index}")
+            moved = pivot_ink()
+            if len(moved) == 1 and abs(moved[0][1] - moved[0][0] - PIVOT_WITNESS_STUB) < 0.0005:
+                shortened = True
+                break
+            if display.SetWitnessLineGap(index, False, float(gap)) is not True:
+                raise RuntimeError(f"{label} {name}: witness gap {index} not restored")
+            rebuild_drawing(adapter, label=f"{label} {name} witness {index} restored")
+        if not shortened:
+            raise RuntimeError(f"{label} {name}: neither witness gap shortened the pivot line")
+        print(f"{label} {name}: pivot witness {index} cut to its stub; it spanned {low}..{high}")
+        span += [low, high]
+    if not span:
+        raise RuntimeError(f"{label}: no dimension runs from the pivot axis")
+    ends = {"axis": ((pivot_x, min(span)), (pivot_x, max(span)))}
+    axis = sketch_lines(
+        adapter, view, ends, style=CENTER_LINE_STYLE, width=CENTER_LINE_WEIGHT, label=f"{label} pivot axis"
+    )
+    rebuild_drawing(adapter, label=f"{label} pivot axis")
+    require_placed(
+        adapter,
+        axis,
+        style=CENTER_LINE_STYLE,
+        width=CENTER_LINE_WEIGHT,
+        label=f"{label} pivot axis",
+        stage="after rebuild",
+    )
 
 
 _COSMETIC_THREAD_LAYER = "COSMETIC-THREADS-HIDDEN"
@@ -1701,23 +1852,23 @@ def section_point_xy(
     return (float(tip[0]), float(tip[1]))
 
 
-def relief_floor_tip_xy(adapter: Any, section: Any) -> tuple[float, float]:
-    """Sheet point on the top relief's floor on A-A's left-hand piece,
-    RELIEF_TIP_INSET_MM out from the pivot bore's wall.
+def pivot_top_tip_xy(adapter: Any, section: Any) -> tuple[float, float]:
+    """Sheet point on the plate's top face on A-A's left-hand piece,
+    RELIEF_TIP_INSET_MM out from the pivot bore's wall: where note 1's
+    conditional top relief would open, round the pivot.
 
-    The section is cut on the pivot's axis (model z = 0), so the floor stands
-    PIVOT_BEARING_RELIEF_DEPTH under the plate's top face either side of the
-    bore.
+    The section is cut on the pivot's axis (model z = 0), so the top face
+    stands PLATE_THICKNESS over the underside either side of the bore.
     """
     x = PIVOT_HOLE_DIA / 2.0 + RELIEF_TIP_INSET_MM
     return section_point_xy(
         adapter,
         section,
         (-x, x),
-        PLATE_THICKNESS - PIVOT_BEARING_RELIEF_DEPTH,
+        PLATE_THICKNESS,
         0.0,
         pick="min",
-        label="relief floor tip",
+        label="pivot top tip",
     )
 
 
@@ -1776,50 +1927,6 @@ def _visible_plan_controls(adapter: Any, view: Any) -> tuple[Any, Any]:
     if not pivot_edges or len(mount_edges) < 2:
         raise RuntimeError("cone-platform plan view is missing pivot/mount controls")
     return pivot_edges[0], min(mount_edges, key=lambda item: item[0])[1]
-
-
-def _add_relief_end_radius(adapter: Any, detail: Any) -> None:
-    """Dimension the top relief's round end on its arc in detail B.
-
-    The arc is picked as a native entity from the detail's edge scan (the
-    rim at the plate top, or the floor's rim under it: both project onto the
-    same curve), so a moved relief fails loud in ``circle_at``; the radial
-    must attach to that arc and measure half the relief width.  Its centre
-    is the pivot bore's, whose centre mark the arc surrounds in the view.
-    """
-    label = "top relief end"
-    edges = scan_view_edges(detail, label="hold-down station detail edges")
-    arc = None
-    misses: list[str] = []
-    for rim_y in (PLATE_THICKNESS, PLATE_THICKNESS - _part.PIVOT_BEARING_RELIEF_DEPTH):
-        try:
-            arc = edges.circle_at(
-                (0.0, rim_y, 0.0), RELIEF_END_RADIUS_MM, axis=(0.0, 1.0, 0.0), label=label
-            ).edge
-            break
-        except RuntimeError as error:
-            misses.append(str(error))
-    if arc is None:
-        raise RuntimeError("; ".join(misses))
-    draw = adapter.currentModel
-    _select_view_entity(adapter, detail, "EDGE", None, label=label, entity=arc)
-    display = draw.AddRadialDimension2(*RELIEF_END_TEXT_XY, 0.0)
-    draw.ClearSelection2(True)
-    if display is None:
-        raise RuntimeError(f"failed to dimension the {label}")
-    display = _early_bound(display, "IDisplayDimension")
-    assert_dimension_measures(
-        adapter,
-        display,
-        expected_mm=RELIEF_END_RADIUS_MM,
-        label=label,
-        entities=(arc,),
-        entity_types=("EDGE",),
-    )
-    places = DRAWING_REFERENCE_PRECISION[label]
-    display.SetPrecision3(DRAWING_REFERENCE_PRECISION[label], -1, -1, -1)
-    if int(display.GetPrimaryPrecision2()) != places:
-        raise RuntimeError(f"{label}: {places} decimal places did not persist")
 
 
 # swSFSymType_e.swSFBasic: the any-process symbol (open vee, no bar).
@@ -1945,18 +2052,6 @@ def _section_edge_midpoint(
     return (sheet[0], sheet[1])
 
 
-def expected_corner_arcs(feature_name: str) -> int:
-    """Visible plan arcs a corner fillet leaves: 2 where the W18 relief crosses it.
-
-    Derived from the same overlap the part build credits in its fillet volume
-    gate (``_north_fillet_relief_overlap``), so the drawing and the model agree
-    on where the open relief splits a fillet's top edge.
-    """
-    label = feature_name.removeprefix("Corner")
-    radius = {corner[0]: corner[3] for corner in _part.PLATE_CORNERS}[label]
-    return 2 if _part._north_fillet_relief_overlap(label, radius) > 0.0 else 1
-
-
 def check_corner_arc_plan(
     name: str, plan: list[tuple[float, float, float]], expected: int
 ) -> None:
@@ -2027,12 +2122,11 @@ def _assert_corner_radius_attachment(
                 continue
             center = model_point_in_view(adapter, view, circle[:3], label=f"{name} owned circle")
             candidates.append((edge, circle, center))
-    # W18 (5db29554, run d9711228): the open pivot relief crosses the NW
-    # fillet, so its plan arc is two physical edges on one circle -- one on
-    # the 6.35 top, one on the 6.10 relief floor.  Every owned visible arc
-    # must share the plan centre and radius; the arrow must land on one.
+    # Every owned visible arc must share the plan centre and radius; with no
+    # top relief in the model (owner ruling 2026-12-08, "(c) relief only when
+    # needed") each fillet leaves one, on the plate's top.
     plan = [(circle[0], circle[2], circle[6]) for _edge, circle, _center in candidates]
-    check_corner_arc_plan(name, plan, expected_corner_arcs(feature_name))
+    check_corner_arc_plan(name, plan, 1)
     distances = []
     for edge, circle, center in candidates:
         # Invert the measured plan-view X/Z basis at this owned edge's model Y.
@@ -2062,8 +2156,7 @@ def _assert_corner_radius_attachment(
         )
     if not min(distances) <= 0.00002:  # 0.01 mm on this 1:2 sheet; unchanged physical-edge bound.
         raise RuntimeError(f"{name} arrow does not land on its owned physical corner arc")
-    # Which face's arc the arrow names: a reader should see the radius on the
-    # 6.35 top outline, not the 6.10 relief floor (Main, 2026-09-24).
+    # Which face's arc the arrow names.
     hit = candidates[distances.index(min(distances))][1]
     _telemetry.info(
         f"{name} arrow lands on the arc at model y={hit[1] * 1000.0:.3f} mm "
@@ -2400,6 +2493,113 @@ def _add_sized_note(
     return note
 
 
+def _sketch_relief(adapter: Any, view: Any, *, label: str) -> tuple[Any, Any, Any]:
+    """The conditional top relief in solid lines in ``view``'s sketch: its
+    round end about the pivot axis (south of it) and its two sides (at -x,
+    +x) north to the outline (RELIEF_SIDE_NORTH_MM), on the plate's top face.
+    Returns (-x side, +x side, end arc) as ISketchSegments, placed and read
+    back."""
+    r = RELIEF_HALF_WIDTH_MM / 1000.0
+    top = PLATE_THICKNESS / 1000.0
+    north_a, north_b = (value / 1000.0 for value in RELIEF_SIDE_NORTH_MM)
+    sheet = model_points_in_view(
+        adapter,
+        view,
+        [(-r, top, 0.0), (r, top, 0.0), (0.0, top, -r), (-r, top, north_a), (r, top, north_b)],
+        label=label,
+        names=("end a", "end b", "end apex", "side a north", "side b north"),
+    )
+    sides = sketch_lines(
+        adapter,
+        view,
+        {"a": (sheet[0], sheet[3]), "b": (sheet[1], sheet[4])},
+        style=RELIEF_LINE_STYLE,
+        width=RELIEF_LINE_WIDTH,
+        label=label,
+    )
+    # sketch_lines left ``view`` active.
+    ends = sheet_to_sketch(adapter, view, sheet[:3])
+    model = adapter.currentModel
+    manager = _early_bound(model.SketchManager, "ISketchManager")
+    previous = bool(manager.AddToDB)
+    manager.AddToDB = True
+    try:
+        arc = manager.Create3PointArc(*ends[0], *ends[1], *ends[2])
+    finally:
+        manager.AddToDB = previous
+    if arc is None:
+        raise RuntimeError(f"failed to sketch the {label} end arc")
+    arc_segment = _early_bound(arc, "ISketchSegment")
+    arc_segment.Color = 0
+    arc_segment.Style = RELIEF_LINE_STYLE
+    arc_segment.Width = RELIEF_LINE_WIDTH
+    model.ClearSelection2(True)
+    rebuild_drawing(adapter, label=label)
+    require_placed(
+        adapter,
+        sides,
+        style=RELIEF_LINE_STYLE,
+        width=RELIEF_LINE_WIDTH,
+        label=label,
+        stage="after rebuild",
+    )
+    font = (int(arc_segment.Color), int(arc_segment.Style), int(arc_segment.Width))
+    if font != (0, RELIEF_LINE_STYLE, RELIEF_LINE_WIDTH):
+        raise RuntimeError(f"{label} end arc font reads {font!r}")
+    return sides["a"].segment, sides["b"].segment, arc_segment
+
+
+def _set_reference_places(display: Any, *, label: str) -> None:
+    display.SetPrecision3(DRAWING_REFERENCE_PRECISION[label], -1, -1, -1)
+    if int(display.GetPrimaryPrecision2()) != DRAWING_REFERENCE_PRECISION[label]:
+        raise RuntimeError(f"{label}: its reference places did not persist")
+
+
+def _draw_relief_detail(adapter: Any, detail: Any) -> None:
+    """Note 1's conditional top relief, drawn in solid lines in DETAIL D
+    with its .42 width and its R.21 end.  Each dimension is made on segments
+    selected as objects, so it cannot pick a neighbour, and its value is
+    read back."""
+    model = adapter.currentModel
+    side_a, side_b, end_arc = _sketch_relief(adapter, detail, label="detail D top relief")
+    with dimension_input_suppressed(adapter):
+        for segments, add, at, expected, label in (
+            (
+                (side_a, side_b),
+                model.AddHorizontalDimension2,
+                RELIEF_WIDTH_TEXT_XY,
+                _sp.PIVOT_BEARING_RELIEF_DIAMETER,
+                "top relief width",
+            ),
+            (
+                (end_arc,),
+                model.AddRadialDimension2,
+                RELIEF_END_TEXT_XY,
+                RELIEF_HALF_WIDTH_MM,
+                "top relief end",
+            ),
+        ):
+            if not _early_bound(model, "IDrawingDoc").ActivateView(view_name(adapter, detail)):
+                raise RuntimeError(f"failed to activate detail D to dimension the {label}")
+            model.ClearSelection2(True)
+            selection = _early_bound(model.SelectionManager, "ISelectionMgr").CreateSelectData()
+            selection.View = detail
+            for index, segment in enumerate(segments):
+                if not segment.Select4(index > 0, selection):
+                    raise RuntimeError(f"failed to select the {label} line")
+            display = add(at[0], at[1], 0.0)
+            model.ClearSelection2(True)
+            if display is None:
+                raise RuntimeError(f"failed to dimension the {label}")
+            display = _early_bound(display, "IDisplayDimension")
+            # Value-only: the picks were the relief's own segments, selected
+            # as objects, not by a coordinate hit-test.
+            assert_dimension_measures(adapter, display, expected_mm=expected, label=label)
+            _set_reference_places(display, label=label)
+            if label == "top relief width":
+                display.SetText(_DIMENSION_TEXT_CALLOUT_ABOVE, RELIEF_WIDTH_CALLOUT)
+
+
 def _place_holes_sheet(adapter: Any) -> list[Any]:
     """Sheet 2 (active): the hole pattern and lock notch on one unlabelled
     principal plan, detail B cut from it, the plan's hole callouts and notes
@@ -2416,7 +2616,21 @@ def _place_holes_sheet(adapter: Any) -> list[Any]:
         scale=DETAIL_SCALE,
         label="hold-down station detail",
     )
-    _place_detail_parent_letter(adapter, plan)
+    _place_detail_parent_letter(adapter, plan, "B", DETAIL_PARENT_LETTER_XY)
+    relief_detail = _create_detail_view(
+        adapter,
+        plan,
+        model_center_mm=(0.0, PLATE_THICKNESS, 0.0),
+        radius_mm=RELIEF_DETAIL_RADIUS_MM,
+        view_xy=RELIEF_DETAIL_CENTER,
+        detail_label=RELIEF_DETAIL_LETTER,
+        scale=RELIEF_DETAIL_SCALE,
+        label="top relief detail",
+    )
+    _place_detail_parent_letter(
+        adapter, plan, RELIEF_DETAIL_LETTER, RELIEF_DETAIL_PARENT_LETTER_XY
+    )
+    set_hidden_lines_removed(adapter, relief_detail)
     # Hidden lines removed: HoldDownZ and HoldDownX run between the pivot bore
     # and the hold-down hole's visible top-face rims, never to the underside
     # counterbore.
@@ -2429,13 +2643,6 @@ def _place_holes_sheet(adapter: Any) -> list[Any]:
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
     _hide_cosmetic_threads(adapter, plan, label="hole-pattern plan")
-    # Name the relief so the reader ties the width to note 1's depth; its
-    # open end and round end show in the plan (rule 17 W18).
-    set_dimension_callouts(
-        adapter,
-        plan_annotations,
-        {"PivotBearingReliefDia": RELIEF_WIDTH_CALLOUT},
-    )
     detail_annotations = curate_view_dimensions(
         adapter,
         detail,
@@ -2447,7 +2654,6 @@ def _place_holes_sheet(adapter: Any) -> list[Any]:
     # banded size and the flag to note 3 (rule-23 retention, owner ruling
     # 2026-11-07 (MHA-DT-00 rubric sample, PR #2248); round 6, #7).
     set_dimension_callouts(adapter, detail_annotations, {"TipDowelDia": TIP_DOWEL_CALLOUT})
-    _add_relief_end_radius(adapter, detail)
     # Its station from the pivot-bore axis is a reference (round 6, #6); the
     # chained TipDowelX controls (dt_cone_swing_platform_spec.
     # TIP_DOWEL_STATION_TOL_MM says why).
@@ -2460,6 +2666,8 @@ def _place_holes_sheet(adapter: Any) -> list[Any]:
     set_reference_dimension(
         adapter, tip_dowel_pivot[0], label="tip dowel pivot-axis reference station"
     )
+    _draw_relief_detail(adapter, relief_detail)
+    _pivot_witnesses_as_centerlines(adapter, plan, plan_annotations, label="hole-pattern plan")
     north_edge = [a for a in plan_annotations if dimension_name(adapter, a) == "NorthEdgeZ"]
     if len(north_edge) != 1:
         raise RuntimeError("expected one NorthEdgeZ on the hole-pattern plan")
@@ -2526,7 +2734,7 @@ def _place_holes_sheet(adapter: Any) -> list[Any]:
         label="tip dowel hole note",
     )
     # Annotation insertion can invalidate the exported display geometry.
-    for view in (plan, detail):
+    for view in (plan, detail, relief_detail):
         set_hidden_lines_removed(adapter, view)
     # Last, after every annotation and display-mode regen could re-lay it.
     _position_view_label(
@@ -2534,6 +2742,12 @@ def _place_holes_sheet(adapter: Any) -> list[Any]:
         detail,
         DETAIL_LABEL_LOWER_LEFT,
         label="detail B label",
+    )
+    _position_view_label(
+        adapter,
+        relief_detail,
+        RELIEF_DETAIL_LABEL_LOWER_LEFT,
+        label="detail D label",
     )
     _assert_one_post_tap_callout(plan, label="hole-pattern plan")
     return [*plan_annotations, *detail_annotations]
@@ -2591,7 +2805,7 @@ _SE_START_X = _geo.SE_CHAMFER_RUN - _geo.EAST_HALF_S
 # The lock notch's two walls, either side of its run through the seat centre.
 _NOTCH_N = (_geo.SLOT_TZ, 0.0, -_geo.SLOT_TX)
 _NOTCH_MID = _NOTCH_N[0] * _geo.SLOT_E_X + _NOTCH_N[2] * _geo.SLOT_E_Z
-_RELIEF_HALF = _sp.PIVOT_BEARING_RELIEF_DIAMETER / 2.0
+_RELIEF_WIDTH_PLACES = DRAWING_REFERENCE_PRECISION["top relief width"]
 _DOWEL_BAND = (_sp.TIP_DOWEL_STATION_TOL_MM, -_sp.TIP_DOWEL_STATION_TOL_MM)
 # The hold-down counterbore's wizard Ø and depth: three places, the .XX
 # grade (rule 3; dt_cone_swing_platform_spec.HOLDDOWN_CBORE_BAND_MM).
@@ -2652,12 +2866,18 @@ requirement(
 # .2510 reamer's size, REAM THRU, no band; the MHA-DT-VN-52 shoulder is the
 # gauge (owner ruling 2026-11-24, fit audit question 10).  ``dia`` is the
 # spec's ANALYSIS band (what the reamer is modelled to cut), carried for the
-# traveler's reamer check only; it is not a requirement.
+# traveler's reamer check only; it is not a requirement.  The conditional
+# top relief round it (note 1; owner ruling 2026-12-08, "(c) relief only
+# when needed") has no face in the nominal model, so it rides here as
+# ``top_relief_*``: drawn in phantom on sheet 2, .42 wide at the title
+# block's .XX, R.21 on this bore's axis, open through the pivot (north) end;
+# note 1 gives its floor, fitted to the shoulder on a bar thicker than it,
+# and its floor corners R.015 MAX.
 requirement(
     "pivot_bore",
     kind="hole",
     faces=(CylinderFace(PIVOT_HOLE_DIA),),
-    requirements=("thru", "process", "mate"),
+    requirements=("thru", "process", "mate", "top_relief_fit"),
     fields={
         "at": ([0.0, _T, 0.0], (_FRAME, "PLATE_THICKNESS")),
         "axis": (_DOWN, (_FRAME,)),
@@ -2673,8 +2893,30 @@ requirement(
             " ".join(PIVOT_BORE_CALLOUT_BELOW),
             ((_DSPEC, "PIVOT_BORE_CALLOUT_BELOW"),),
         ),
+        "top_relief_fit": (RELIEF_FIT_TEXT, ((_SELF, "RELIEF_NOTE"), "PIVOT_RELIEF_FIT_REQUIREMENT")),
+        "top_relief_width": (
+            limits(_sp.PIVOT_BEARING_RELIEF_DIAMETER, _RELIEF_WIDTH_PLACES, unit=UNIT),
+            ("PIVOT_BEARING_RELIEF_DIAMETER", _UNIT, (_DSPEC, "DRAWING_REFERENCE_PRECISION"), (_SELF, "_draw_relief_detail")),
+        ),
+        "top_relief_width_nominal": (
+            _sp.PIVOT_BEARING_RELIEF_DIAMETER,
+            ("PIVOT_BEARING_RELIEF_DIAMETER", (_SELF, "_draw_relief_detail")),
+        ),
+        "top_relief_end_radius_nominal": (
+            RELIEF_HALF_WIDTH_MM,
+            ("PIVOT_BEARING_RELIEF_DIAMETER", (_SELF, "RELIEF_HALF_WIDTH_MM"), (_SELF, "_draw_relief_detail")),
+        ),
+        "top_relief_open_to": ("north_edge", ((_SELF, "_sketch_relief"),)),
+        "top_relief_floor_corner_r_max": (
+            _sp.PIVOT_RELIEF_FLOOR_CORNER_R_MAX,
+            ("PIVOT_RELIEF_FLOOR_CORNER_R_MAX", (_DSPEC, "RELIEF_CORNER_TEXT"), (_SELF, "RELIEF_NOTE")),
+        ),
+        "top_relief_fit_depth_max": (
+            _sp.PIVOT_RELIEF_FIT_DEPTH_MAX,
+            ("PIVOT_RELIEF_FIT_DEPTH_MAX",),
+        ),
     },
-    precision={"dia": 4},
+    precision={"dia": 4, "top_relief_width": _RELIEF_WIDTH_PLACES},
 )
 # The plan outline (sheet 1's profile plan, .XX): the north edge .28 from
 # the pivot and the south edge 9.54 on from it; the east edge .63 at the
@@ -2809,55 +3051,6 @@ requirement(
         "run_ref": (_geo.SE_CHAMFER_RUN, ((_GEO, "SE_CHAMFER_RUN"),)),
     },
     precision={"start_x": _P["CornerSEStartX"], "rise": _P["CornerSERise"]},
-)
-# The top relief: .42 wide (FEATURE_KEEP), its round end R.21 about the
-# pivot (detail B), open through the pivot (north) end; its depth fitted to
-# the MHA-DT-VN-52 shoulder (note 1), (.010) a reference (SECTION_KEEP).
-requirement(
-    "top_relief",
-    kind="notch",
-    faces=(
-        PlanarFace(_Y, _sp.PIVOT_BEARING_THICKNESS),
-        CylinderFace(_sp.PIVOT_BEARING_RELIEF_DIAMETER),
-        PlanarFace((1.0, 0.0, 0.0), -_RELIEF_HALF),
-        PlanarFace((-1.0, 0.0, 0.0), -_RELIEF_HALF),
-    ),
-    requirements=("width", "end_radius", "depth_ref", "depth_fit", "floor_corner_r_max"),
-    fields={
-        "width": (
-            limits(_sp.PIVOT_BEARING_RELIEF_DIAMETER, _P["PivotBearingReliefDia"], unit=UNIT),
-            ("PIVOT_BEARING_RELIEF_DIAMETER", _UNIT, (_SELF, "FEATURE_KEEP")),
-        ),
-        "width_nominal": (
-            _sp.PIVOT_BEARING_RELIEF_DIAMETER,
-            ("PIVOT_BEARING_RELIEF_DIAMETER",),
-        ),
-        "end_radius": (
-            limits(_RELIEF_HALF, DRAWING_REFERENCE_PRECISION["top relief end"], unit=UNIT),
-            ("PIVOT_BEARING_RELIEF_DIAMETER", _UNIT, (_DSPEC, "DRAWING_REFERENCE_PRECISION")),
-        ),
-        "end_radius_nominal": (_RELIEF_HALF, ("PIVOT_BEARING_RELIEF_DIAMETER",)),
-        "centre_at": ([0.0, _T, 0.0], (_FRAME, "PLATE_THICKNESS")),
-        "depth_ref": (
-            PIVOT_BEARING_RELIEF_DEPTH,
-            ("PIVOT_BEARING_RELIEF_DEPTH", (_SELF, "SECTION_KEEP")),
-        ),
-        "depth_from": ("top_face", ((_SELF, "SECTION_KEEP"),)),
-        "depth_fit": (
-            RELIEF_FIT_TEXT,
-            ((_SELF, "RELIEF_NOTE"), "PIVOT_RELIEF_FIT_REQUIREMENT"),
-        ),
-        "floor_corner_r_max": (
-            _sp.PIVOT_RELIEF_FLOOR_CORNER_R_MAX,
-            ("PIVOT_RELIEF_FLOOR_CORNER_R_MAX", (_DSPEC, "RELIEF_CORNER_TEXT"), (_SELF, "RELIEF_NOTE")),
-        ),
-        "open_to": ("north_edge", ((_DSPEC, "RELIEF_WIDTH_CALLOUT"),)),
-        "callout": (" ".join(RELIEF_WIDTH_CALLOUT.split()), ((_DSPEC, "RELIEF_WIDTH_CALLOUT"),)),
-    },
-    precision={
-        "width": _P["PivotBearingReliefDia"],
-        "end_radius": DRAWING_REFERENCE_PRECISION["top relief end"],
-    },
 )
 # The two 1/4-20 UNC post-mount taps, Ø.201 drill THRU (three places,
 # POST_MOUNT_CALLOUT_PRECISION, the drilled-hole row), each located .499
@@ -3208,6 +3401,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     _add_profile_virtual_sharps(adapter, profile)
     _hide_cosmetic_threads(adapter, profile, label="profile")
+    _pivot_witnesses_as_centerlines(adapter, profile, profile_annotations, label="profile plan")
     section_annotations = curate_view_dimensions(
         adapter,
         section,
@@ -3266,15 +3460,6 @@ def build(adapter: Any) -> dict[str, str]:
     set_dimension_callouts(
         adapter, thickness_annotations, {"PlateThk": PLATE_STOCK_CALLOUT}
     )
-    relief_annotations = [
-        item for item in section_annotations
-        if dimension_name(adapter, item) == "PivotBearingReliefDepth"
-    ]
-    if len(relief_annotations) != 1:
-        raise RuntimeError("expected one native pivot relief depth")
-    relief_reference = set_reference_dimension(
-        adapter, relief_annotations[0], label="matched pivot relief reference depth"
-    )
     annotations = [*profile_annotations, *section_annotations]
     # The section shows the top seat at its head and the base slide at its
     # foot.  Arrows land mid-face so neither symbol reads as controlling a
@@ -3317,8 +3502,8 @@ def build(adapter: Any) -> dict[str, str]:
         adapter,
         RELIEF_FLAG,
         text_xy=RELIEF_NOTE_XY,
-        attach_xy=relief_floor_tip_xy(adapter, section),
-        label="pivot relief fit flag",
+        attach_xy=pivot_top_tip_xy(adapter, section),
+        label="pivot relief note flag",
         view=section,
         height=NOTE_CHAR_HEIGHT,
     )
@@ -3342,8 +3527,6 @@ def build(adapter: Any) -> dict[str, str]:
         raise RuntimeError("failed to activate the hole-pattern sheet")
     annotations += _place_holes_sheet(adapter)
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
-    if (str(relief_reference.GetText(1)), str(relief_reference.GetText(2))) != ("(", ")"):
-        raise RuntimeError("pivot relief reference state did not persist")
     if (
         str(thickness_reference.GetText(1)),
         str(thickness_reference.GetText(2)),

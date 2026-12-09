@@ -233,6 +233,13 @@ dt-vn-pinion-cam-set-screw:
   why: "ASME B18.3 socket set screw, used as supplied"
   designation: "#2-56 UNC-3A x 3/16 hex socket set screw, flat point, 18-8 stainless"
   standard: "ASME B18.3"
+dt-vn-cone-pivot-shim:
+  tier: 1
+  why: "commodity steel arbor shims defined by ID, OD and thickness, stacked from the set as MHA-DT-00 requires"
+  designation: "1/4 ID x 3/8 OD steel arbor shim set, 19 thicknesses .001-.125, stacked in .001 steps as required"
+  standard: "—"
+  envelope:
+    "OD": "dt_vn_cone_pivot_shim_spec OD"
 pd-vn-feed-rack-screw:
   tier: 1
   why: "ASME B18.6.3 slotted machine screw, used as supplied"

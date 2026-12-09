@@ -45,6 +45,7 @@ _STOCK_REQUIREMENTS = {
     "sh-vn-sprocket-drive-pin": (("98381A433",), "MHA-SH-VN-60", 4),
     "pd-vn-transgear-hub-set-screw": (("91375A053",), "MHA-PD-VN-73", 2),
     "dt-vn-pinion-cam-set-screw": (("94355A085",), "MHA-DT-VN-72", 2),
+    "dt-vn-cone-pivot-shim": (("25100",), "MHA-DT-VN-73", 1),
     "pd-vn-feed-rack-screw": (("91794A060",), "MHA-PD-VN-72", 4),
     "pd-vn-transgear-knob-cup-screw": (("91794A079",), "MHA-PD-VN-71", 1),
     "sh-vn-fillister-screw-91794a055": (("91794A055",), "MHA-SH-VN-59", 3),
@@ -63,10 +64,12 @@ _STOCK_REQUIREMENTS = {
     "ch-rocker-strap-tl-vn-hub-washer": (("96659A104",), "MHA-CH-13-TL-VN-52", 1),
 }
 # The post-mount screw's 1/4-20 x 4 in stock is sourced from MSC; the strap
-# fixture's edge clamp from Mitee-Bite.
+# fixture's edge clamp from Mitee-Bite; the cone pivot shims from Precision
+# Brand's 25100 set.
 _SUPPLIERS = {
     "dt-vn-post-mount-screw": "MSC Industrial Supply",
     "ch-rocker-strap-tl-vn-edge-clamp": "Mitee-Bite Products",
+    "dt-vn-cone-pivot-shim": "Precision Brand",
 }
 
 

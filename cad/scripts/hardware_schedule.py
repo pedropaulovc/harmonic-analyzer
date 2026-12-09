@@ -5,7 +5,8 @@ reason, and each tier-1 (standard) part its generic designation, standard and
 the pure per-SKU sources of its seat envelope. Numbers, titles, SKUs and
 quantities come from the part registry; envelope values from the
 ``_mcmaster_*`` / ``*_spec`` providers the part recipes already consume;
-assembly membership from the build graph. cut_release stages the document
+assembly membership from the build graph and ``_assembly_as_required``.
+cut_release stages the document
 beside ASSEMBLY.md; run this module to print it. No SolidWorks.
 """
 
@@ -22,6 +23,7 @@ import yaml
 
 import _buildgraph as bg
 import _config
+from _assembly_as_required import AS_REQUIRED
 
 DOCUMENT_NAME = "HARDWARE.md"
 TIERS: dict[str, dict[str, Any]] = yaml.safe_load(
@@ -64,11 +66,13 @@ def _envelope_text(row: dict[str, Any]) -> str:
 
 @cache
 def used_in() -> dict[str, tuple[str, ...]]:
-    """Dashed part stem -> dashed assemblies whose builder references it. A
-    machine part lists machine assemblies only; tooling lists its fixture."""
+    """Dashed part stem -> dashed assemblies whose builder references it, or
+    that list it as required without placing it. A machine part lists
+    machine assemblies only; tooling lists its fixture."""
     found: dict[str, list[str]] = {}
     for assembly in bg.ASSEMBLY_ORDER:
-        for stem in bg.references_of(assembly):
+        required = (stem.replace("-", "_") for stem in AS_REQUIRED.get(assembly, ()))
+        for stem in [*bg.references_of(assembly), *required]:
             if bg.is_shop_fixture(assembly) and not bg.is_shop_fixture(stem):
                 continue
             found.setdefault(stem.replace("_", "-"), []).append(

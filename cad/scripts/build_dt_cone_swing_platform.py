@@ -9,11 +9,11 @@ cone-lock-knob; the swing stop screw only limits disengaged travel.
 Plan shape is an asymmetric wedge (east half-width tapers 16 to 24 mm; west
 flares 8 to 37 mm with an open lock notch in the west edge). Three corners are
 rounded; the south-east corner is chamfered 1.04 x .34 in to clear the green
-column when swung (#1038). Features: Ø6.756 pivot bore over the Ø6.35 shoulder,
-10.50 x 0.25 mm open north top relief (drawing-guidelines.md rule 17 W18, local
-thickness 6.10 mm for 0.25 mm axial clearance), and paired 1/4-20 tapped post
-mounts transformed into the plate's engaged local frame. No crank-gear pocket
-is needed.
+column when swung (#1038). Features: Ø6.756 pivot bore over the Ø6.35 shoulder
+and paired 1/4-20 tapped post mounts transformed into the plate's engaged
+local frame. No top relief: the nominal bar is the MHA-DT-VN-52 shoulder, and
+only a thicker bar takes the relief note 1 defines (owner ruling 2026-12-08,
+"(c) relief only when needed"). No crank-gear pocket is needed.
 
 Placed at Ry(+INCLINE) in the assembly, where part-local +x points machine
 west, so the west flare and lock notch are authored at +x. Named mate
@@ -116,8 +116,6 @@ from dt_cone_swing_platform_spec import (
     HOLDDOWN_HOLE_SPEC,
     HOLDDOWN_LOCAL_X,
     HOLDDOWN_LOCAL_Z,
-    PIVOT_BEARING_RELIEF_DEPTH,
-    PIVOT_BEARING_RELIEF_DIAMETER,
     PIVOT_RELIEF_FIT_REQUIREMENT,
     POST_MOUNT_ENGAGEMENT_NOTE,
     POST_MOUNT_SPEC,
@@ -231,90 +229,6 @@ def _add_notch_run_angle(
     dims.record("NotchRunAngle")
 
 
-# The top relief's sketch runs this far past the north edge, so its cut
-# opens the edge cleanly (the plate stops at NORTH_OVERHANG).
-PIVOT_RELIEF_RUNOUT = 3.0
-if PIVOT_BEARING_RELIEF_DIAMETER / 2.0 >= NORTH_OVERHANG:
-    raise AssertionError("pivot relief no longer runs out through the north edge")
-
-
-def _sketch_pivot_relief(adapter, dims: SketchDims) -> None:
-    """Top relief: a south half-circle about the pivot plus two lines north.
-
-    Sketched on the plate top.  The arc's centre is the pivot, the two lines
-    are vertical and tangent to it, and the closing line lies
-    PIVOT_RELIEF_RUNOUT past the north edge, so the cut is one round-ended
-    slot open to that edge.  The width between the lines is the relief
-    diameter (the end-mill size).
-    """
-    r = PIVOT_BEARING_RELIEF_DIAMETER / 2.0
-    far = -(NORTH_OVERHANG + PIVOT_RELIEF_RUNOUT)  # sketch y -> part -Z
-    set_sketch_direct_db(adapter, True)
-    arc = check(
-        "pivot relief south arc", adapter.add_arc(0.0, 0.0, r, 0.0, -r, 0.0)
-    )
-    line_w = check("pivot relief line a", adapter.add_line(-r, 0.0, -r, far))
-    line_n = check("pivot relief runout", adapter.add_line(-r, far, r, far))
-    line_e = check("pivot relief line b", adapter.add_line(r, far, r, 0.0))
-    set_sketch_direct_db(adapter, False)
-    anchor_point_to_origin(adapter, f"{arc}.center", 0.0, 0.0, "pivot relief")
-    for line, relation in (
-        (line_w, "vertical"),
-        (line_e, "vertical"),
-        (line_n, "horizontal"),
-    ):
-        check(
-            f"pivot relief {relation} {line}",
-            adapter.add_sketch_constraint(line, None, relation),
-        )
-    for junction, e1, e2 in (("a", arc, line_w), ("b", line_e, arc)):
-        check(
-            f"pivot relief tangent {junction}",
-            adapter.add_sketch_constraint(e1, e2, "tangent"),
-        )
-    dimension_between(
-        adapter,
-        f"{line_w}.end",
-        f"{line_e}.start",
-        "horizontal_distance",
-        2.0 * r,
-        "pivot relief width",
-    )
-    dims.record("PivotBearingReliefDia", '"PivotBearingReliefDia"')
-    dimension_between(
-        adapter,
-        f"{line_n}.start",
-        "origin",
-        "vertical_distance",
-        -far,
-        "pivot relief runout",
-    )
-    dims.record("PivotReliefRunout")
-
-
-def _north_fillet_relief_overlap(label: str, r: float) -> float:
-    """Plan area of a north corner fillet that lies over the open relief.
-
-    The fillet is cut after the relief, so where its removed wedge overlaps
-    the 10.50 slot it takes 0.25 less thickness.  A north corner's first edge
-    is the north edge (horizontal), so the fillet circle is tangent to it at
-    ``x_t`` and the removed wedge above the arc spans ``x_t`` to the corner.
-    """
-    idx = [c[0] for c in PLATE_CORNERS].index(label)
-    x, z = PLATE_CORNERS[idx][1], PLATE_CORNERS[idx][2]
-    if abs(z - NORTH_OVERHANG) > 1e-9:
-        return 0.0
-    tangent = r / math.tan(_corner_theta(label) / 2.0)
-    half = PIVOT_BEARING_RELIEF_DIAMETER / 2.0
-    run = half - (abs(x) - tangent)  # slot edge past the tangent point
-    if run <= 0.0:
-        return 0.0
-    run = min(run, r)
-    return r * run - (
-        0.5 * run * math.sqrt(r * r - run * run) + 0.5 * r * r * math.asin(run / r)
-    )
-
-
 def _corner_theta(label: str) -> float:
     """Interior angle of the named sharp plan corner, radians."""
     idx = [c[0] for c in PLATE_CORNERS].index(label)
@@ -416,12 +330,6 @@ def build(adapter) -> dict[str, str]:
 
     # Editable globals (mm suffixes required in this inch document).
     set_global(adapter, "PlateT", f"{PLATE_T}mm")
-    set_global(
-        adapter, "PivotBearingReliefDia", f"{PIVOT_BEARING_RELIEF_DIAMETER}mm"
-    )
-    set_global(
-        adapter, "PivotBearingReliefDepth", f"{PIVOT_BEARING_RELIEF_DEPTH}mm"
-    )
     set_global(adapter, "HalfWidthN", f"{HALF_WIDTH_N}mm")
     set_global(adapter, "WestHalfN", f"{WEST_HALF_N}mm")
     set_global(adapter, "EastHalfS", f"{EAST_HALF_S}mm")
@@ -544,9 +452,11 @@ def build(adapter) -> dict[str, str]:
         adapter, "pivot hole", volume - v_hole, 0.01 * v_hole
     )
 
-    # Nominal reconstruction of the shallow top relief. The finished depth is
-    # matched to the actual purchased shoulder and plate under the user-approved
-    # functional acceptance; 0.25 is reference, not an independent depth limit.
+    # The plate's top as a named plane: no feature is sketched on it since
+    # the top relief left the model (owner ruling 2026-12-08, "(c) relief
+    # only when needed"; note 1 defines it for a bar thicker than the
+    # shoulder), but it keeps the generated plane ordinals that
+    # blank_reference_geometry names below.
     check(
         "create_plane PivotBearingTop",
         adapter.create_plane(
@@ -554,41 +464,6 @@ def build(adapter) -> dict[str, str]:
         ),
     )
     name_last_feature(adapter, "PivotBearingTop")
-    bearing_relief = SketchDims()
-    check(
-        "create_sketch pivot bearing relief",
-        adapter.create_sketch("PivotBearingTop"),
-    )
-    _sketch_pivot_relief(adapter, bearing_relief)
-    ensure_fully_defined(adapter, "pivot bearing relief sketch")
-    check("exit_sketch pivot bearing relief", adapter.exit_sketch())
-    name_last_feature(adapter, "PivotBearingReliefProfile")
-    drive_jobs += bearing_relief.apply(adapter, "PivotBearingReliefProfile")
-    check(
-        "cut pivot bearing relief",
-        adapter.create_cut_extrude(
-            ExtrusionParameters(depth=PIVOT_BEARING_RELIEF_DEPTH)
-        ),
-    )
-    name_last_feature(adapter, "PivotBearingRelief")
-    relief_depth_dim = name_dimensions(
-        adapter, "PivotBearingRelief", ["PivotBearingReliefDepth"]
-    )
-    drive_jobs += [(relief_depth_dim[0], '"PivotBearingReliefDepth"')]
-    # The plan corners are still sharp here, so the relief is exactly a
-    # half disc plus a 10.50 x NORTH_OVERHANG strip, less the pivot hole.
-    relief_r = PIVOT_BEARING_RELIEF_DIAMETER / 2.0
-    v_relief = (
-        (
-            math.pi * relief_r**2 / 2.0
-            + 2.0 * relief_r * NORTH_OVERHANG
-            - math.pi * (pivot_dia / 2.0) ** 2
-        )
-        * PIVOT_BEARING_RELIEF_DEPTH
-    )
-    volume = volume_check(
-        adapter, "pivot bearing relief", volume - v_relief, 0.01 * v_relief
-    )
 
     # The v2 casting's two Fillister-head attachment bores land on matching
     # native 1/4-20 UNC-2B through taps in the platform.  One Hole Wizard
@@ -910,7 +785,6 @@ def build(adapter) -> dict[str, str]:
         name_last_feature(adapter, f"Corner{lbl}")
         name_dimensions(adapter, f"Corner{lbl}", [f"Corner{lbl}R"])
         v_fillets += _corner_fillet_area(lbl, r) * PLATE_T
-        v_fillets -= _north_fillet_relief_overlap(lbl, r) * PIVOT_BEARING_RELIEF_DEPTH
     volume = volume_check(
         adapter, "rounded corners", volume - v_fillets, 0.01 * v_fillets
     )

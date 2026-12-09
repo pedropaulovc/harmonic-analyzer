@@ -435,13 +435,6 @@ material = "rocker-1018-cold-finished"
 rpm = 1250
 feed = "5 in/min"
 
-# --- MHA-DT-20 cone swing platform (cad/process/dt_cone_swing_platform/plan.toml) ---
-# The platform's assembly shims (owner ruling 2026-11-22, issue #3363):
-# description only; the record is fixtures.shim-washers-1-4-id-arbor-19.
-[tools.shim-washers-1-4-id-arbor-19]
-description = "Steel arbor shim assortment, 1/4 in ID x 3/8 in OD, .001-.125 in, Precision Brand 25100"
-short = "shim washers"
-
 # --- MHA-DT-16 pinion engage lever (cad/process/dt_pinion_lever/plan.toml) -----
 # The owned 1/4 in 2-flute carbide ball end mill (common.toml
 # tools.ball-endmill-carbide-2fl-1-4, McMaster 8878A17) on 1018 cold-finished

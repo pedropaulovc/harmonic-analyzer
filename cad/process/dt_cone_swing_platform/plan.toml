@@ -24,10 +24,10 @@
 # limit), then drills the plate through the hold-down and wedge holes;
 # dt-cone-swing-platform-06-holddown-tap to dt-cone-swing-platform-07-wedge-tap bring the tap guide over each (4-40, 10-24); the hold-down and
 # wedge screws go in; dt-cone-swing-platform-08-outline cuts the outline through (the SE corner cleared,
-# roughed in levels, finished); the bar's thickness and the shoulder
-# screw's length pick the relief's floor and dt-cone-swing-platform-09-relief cuts the top relief
-# (drawing note 1); a fitted relief is swing-tested on the wedge seat, the
-# flat face its shoulder was measured on.
+# roughed in levels, finished); the bar's thickness t and the shoulder
+# screw's length L pick the branch: t over L, dt-cone-swing-platform-09-relief
+# cuts the top relief to L (drawing note 1) and it is swing-tested on the
+# wedge seat, the flat face L was measured on; t at or under L, no relief.
 # Setup 5, bench: deburr, inspect. Setup 6: black oxide (Brownells Oxpho-Blue).
 #
 # Rigidity (owner ruling 2026-11-29, rule T9: the blind traveler review found
@@ -74,21 +74,25 @@
 # inspected by eye and fingernail in Setup 1 and kept off the vise's jaws'
 # grit by the parallels. The top face is as supplied too (Ra 125).
 #
-# Drawing note 1, FIT TOP RELIEF DEPTH TO MHA-DT-VN-52 SHOULDER: SWINGS
-# FREE. SHIM WASHERS SET AT MHA-DT-00 TAKE UP AXIAL SHAKE (amended by ruling
-# Q9, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, precedent owner ruling 2026-11-22 #3363, owner review #2144). Owner
-# decision 2026-09-22 (cnc rulings record):
-# "fit the actual purchased shoulder and finished plate; do not invent a
-# numerical axial-clearance band." Owner ruling 2026-11-22 (issue #3363,
-# option B of C:/farm-runs/triage-2026-11-19/cnc/questions/flat-a-platform-
-# relief-fit.json): "keep the screw as bought; relief to the sheet's .010
-# REF; steel shim washers under the head, 1/4 ID, .001 steps, stacked at
-# assembly until it swings free with no shake". Setup 4 mics the bar's
-# thickness t beside the pivot and measures the shoulder's length L with
-# gauge blocks under its head. t over L (the fit branch): the relief's floor
-# L above the underside, then the swing test. t at or under L (the REF
-# branch): the floor .010 below the top; no swing test here, the shims go
-# under the head at assembly (MHA-DT-00, #3363).
+# Drawing note 1: IF THE PLATE IS THICKER THAN THE MHA-DT-VN-52 SHOULDER:
+# CUT THE TOP RELIEF (DETAIL D, SHEET 2), FLOOR FIT TO THE SHOULDER: SWINGS
+# FREE. FLOOR CORNERS R.015 MAX. IF NOT: NO RELIEF; MHA-DT-00 SHIMS THE
+# SHAKE. Sheet 2's detail D draws the relief: .42 wide, R.21 on the pivot
+# axis, open through the pivot (north) end. Owner ruling 2026-12-08 (Pedro; Q: pivot
+# relief and shims; his choice "(c) relief only when needed"): a bar thicker
+# than the shoulder (t over L) gets the relief cut to fit, no shim; a bar at
+# or under it (t at or under L) gets no relief and MHA-DT-00 shims the
+# .000-.007 shake (MHA-DT-VN-73). It supersedes owner ruling 2026-11-22
+# (issue #3363, option B: "keep the screw as bought; relief to the sheet's
+# .010 REF; steel shim washers under the head, 1/4 ID, .001 steps, stacked
+# at assembly until it swings free with no shake") where they conflict, and
+# the owner decision 2026-09-22 ("fit the actual purchased shoulder and
+# finished plate; do not invent a numerical axial-clearance band") still
+# governs the fit. Setup 4 mics the bar's thickness t beside the pivot and
+# measures the shoulder's length L with gauge blocks under its head. t over
+# L (the FIT branch): the relief's floor L above the underside, then the
+# swing test. t at or under L (the NO-RELIEF branch): no relief cut, no
+# swing test here; the shims go under the head at assembly (MHA-DT-00).
 #
 # FLAGGED: to buy before Setup 4: the .2510 reamer (tools.reamer-2510,
 # to_order; owner ruling 2026-11-24, fit audit question 10: the bore prints
@@ -97,9 +101,9 @@
 # platform-hold-down-screws, to_order: one #4-40 x 1/2 SHCS and one #10-24 x
 # 1/2 SHCS; the post screws are the owned 1/4-20 x 7/8) and the MHA-DT-VN-52 shoulder screw that
 # will be assembled with this platform (McMaster 91829A560, the assembly's
-# bought part). For the REF branch's assembly: the steel shim washer
-# assortment, 1/4 ID x 3/8 OD, .001 steps (fixtures.shim-washers-1-4-id-
-# arbor-19, Precision Brand 25100, to_order; #3363). Before Setup 1: the
+# bought part). For the NO-RELIEF branch's assembly: the MHA-DT-VN-73 shim
+# washers, 1/4 ID x 3/8 OD, .001 steps (Precision Brand 25100, a MHA-DT-00
+# part listed as required). Before Setup 1: the
 # 48 in steel rule (tools.steel-rule-48, to_order).
 #
 # Black oxide: the drawing's finish, matte black oxide, oil sealed (the
@@ -144,9 +148,9 @@ standing = true
 title = "This job"
 rows = [
   ["As supplied", "Thickness and edge E are the bar's, as supplied: neither face is machined."],
-  # The shim washers: owner ruling 2026-11-22; GitHub issue 3363 adds them
-  # to the assembly's hardware.
-  ["Not made here", "Made at assembly (MHA-DT-00), not here: the #52 tip-dowel hole (step 3) and, on a bar thinner than the VN-52 shoulder, the steel shim washers under its head."],
+  # The shim washers (MHA-DT-VN-73): owner ruling 2026-12-08, "(c) relief
+  # only when needed" and M3; MHA-DT-00 lists them as required.
+  ["Not made here", "Made at assembly (MHA-DT-00), not here: the #52 tip-dowel hole (step 3) and, on a bar at or under the VN-52 shoulder (no relief), the MHA-DT-VN-73 shim washers under its head."],
 ]
 
 [cad]
@@ -382,17 +386,16 @@ platform_narrowest_mm = 27.5
 finish_levels = 2
 finish_level_mm = 3.4925
 clear_offset_mm = 6.4
-# The relief: Z0 its floor. Fit branch (the bar t thicker than the
-# shoulder's length L): the floor L above the plate's top, the bar's top at
-# most the thickest bar less the shortest shoulder (shoulder_min_mm:
-# McMaster 91829A560, 1/4 in +.002/-0) over it. REF branch (t at or under
-# L, owner ruling 2026-11-22, #3363): the floor relief_ref_mm (the sheet's
-# .010 REF) below the bar's top. relief_stock_top_mm: the larger of the two.
-# The 1/4 in end mill's centre on a U, relief_path_radius_mm about the pivot.
+# The relief, FIT branch only (owner ruling 2026-12-08, "(c) relief only
+# when needed": the bar t thicker than the shoulder's length L): Z0 its
+# floor, L above the plate's top; the bar's top at most the thickest bar
+# less the shortest shoulder (shoulder_min_mm: McMaster 91829A560, 1/4 in
+# +.002/-0) over it: relief_stock_top_mm, the drawing's deepest fit. A bar
+# at or under L takes no relief. The 1/4 in end mill's centre on a U,
+# relief_path_radius_mm about the pivot.
 relief_path_radius_mm = 2.159
 shoulder_min_mm = 6.35
-relief_ref_mm = 0.25
-relief_stock_top_mm = 0.25
+relief_stock_top_mm = 0.127
 # The pivot-end edge's station band (the feature export's north_edge
 # station), printed in mm for the DRO check after dt-cone-swing-platform-08-outline.
 north_station_min_mm = 6.858
@@ -488,10 +491,6 @@ ref = "deburring-set"
 id = "gauge-blocks"
 name = "Gauge blocks, 81-piece inch set"
 ref = "gauge-blocks-mitutoyo"
-[[tools]]
-id = "shims"
-name = "Steel shim washers 1/4 ID x 3/8 OD, .001 steps (for assembly)"
-ref = "shim-washers-1-4-id-arbor-19"
 
 [[tools]]
 id = "air-chamfer"
@@ -792,14 +791,14 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / spoil plate on the table"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The spoil plate as Setup 3, blocks and clamps untouched. The blank TOP UP (U down) on the plate, E toward you (front), its marked end to the LEFT over the two L holes; two 1/4-20 x 7/8 SHCS, 1/8 in of washers under each head, up through the holes from under the plate into the post taps, snug. Trammed: E along X within .001 over its length (DTI), then both screws tight. Later ops add a #4-40 x 1/2 SHCS (hold-down) and a #10-24 x 1/2 SHCS (the waste wedge on the far edge)."
-datum = "Programs dt-cone-swing-platform-05-seat-drills to dt-cone-swing-platform-09-relief (T1, T5, T6, T9, T10, T11). `G54`: X0 Y0 the pivot hole's axis (the B drill's shank standing in it, 3D probe), +X toward the pivot end, +Y away from E; Z0 the plate's top (3D probe), until the re-zero before dt-cone-swing-platform-09-relief moves it to the relief's floor. Every move between cuts runs above the screw heads."
+datum = "Programs dt-cone-swing-platform-05-seat-drills to dt-cone-swing-platform-09-relief (T1, T5, T6, T9, T10, T11). `G54`: X0 Y0 the pivot hole's axis (the B drill's shank standing in it, 3D probe), +X toward the pivot end, +Y away from E; Z0 the plate's top (3D probe), until the FIT branch's re-zero before dt-cone-swing-platform-09-relief moves it to the relief's floor. Every move between cuts runs above the screw heads."
 diagram = { file = "diagrams/outline.svg", alt = "Plan from above, 1 px/mm: the whole spoil plate, the blank top up on it, E to the front, the two post screws' ends at its post taps; under the plate the five 1-2-3 blocks on edge (dashed under the blank), over it the four step clamps on the cross blocks. Below left, a section at Y0 from the front, 1 px/mm: the blocks on the table, the back post screw's washers and head under the plate, the B drill at the pivot. Below right, the pivot at 8 px/mm: the B drill down its own hole into the plate, the pivot block under it." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 6.35, 6.35, 6.4, 3.0], y_span_mm = ["{{cad.blank_width_mm}}", 6.35, 6.35, 6.4, 3.0], work_top_mm = [50.8, "{{process.spoil_plate_thickness_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = [50.8, "{{process.spoil_plate_thickness_mm}}", "{{process.drill_25_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_projection_min_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "plate", extent_mm = [-235.997, 8.642], seat = "the 1/2 x 6 in 6061 spoil plate", seat_mm = [-342.28, 114.92], clamps_mm = [-213.887, -207.669, -16.635], section_mm = { y = "{{process.platform_narrowest_mm}}", z = "{{process.blank_thickness_min_mm}}" } }
 
 [[setups.operations]]
-instruction = "Before seating: mic the blank's thickness beside the pivot hole, 1/4 in in from each long edge: t, the thinner reading, to .0001 on the job card (it picks the relief's branch below)."
+instruction = "Before seating: mic the blank's thickness beside the pivot hole, 1/4 in in from each long edge: t, the thicker reading (the VN-52 head must clear the highest point it sweeps), to .0001 on the job card. With L, read later on this plate, it picks the relief's branch: t over L, cut the relief; t at or under L, no relief."
 
 [[setups.operations]]
 instruction = "Seat the blank: brush the plate clean and lay the blank top up over the L holes, E to the front. Under the plate, 1/8 in of washers on each 1/4-20 x 7/8 SHCS: push it up through its L hole and run it into the post tap with the 3/16 hex key, snug. The screws' ends sit about flush with the top face."
@@ -968,19 +967,19 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.lock_notch_width_band_mm}
 
 [[setups.operations]]
 instruction = "Unscrew the wedge screw and lift the waste wedge off (it is free: never lever it against the part). Screw the VN-52 shoulder screw into the wedge seat until its shoulder seats on the plate; find the gauge-block stack that just slides between the plate and the head's underside: L, the shoulder's length. Take the screw out."
-inspection = "L read to .0001 on the job card beside t. t over L: the FIT branch (floor L above the underside, drawing note 1). t at or under L: the REF branch (floor .010 below the top; shims at assembly)."
+inspection = "L read to .0001 on the job card beside t. t over L: the FIT branch, the next four ops (the relief's floor L above the underside, drawing note 1). t at or under L: the NO-RELIEF branch: no relief (drawing note 1); skip to the shims op."
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = [6.35, 6.4008] }]
 
 [[setups.operations]]
-instruction = "3D probe still in. FIT branch: ball over the plate's top (X.9843 Y0), `G10 L20 P1 Z<−L>`. REF branch: over the platform's top (X−1.5748 Y0), `G10 L20 P1 Z.0100` (the relief's REF depth). Probe out. Z0 is now the relief's floor."
-instruction_detailed = "3D probe still in; raise Z clear of the work. FIT branch: MDI `G0 X.9843 Y0`; ball over the plate's top: `G10 L20 P1 Z<−L>`: the plate's top reads −L. REF branch: MDI `G0 X−1.5748 Y0` (over the platform, clear of the hold-down head); ball over the platform's top: `G10 L20 P1 Z.0100` (the relief's REF depth): the top reads .0100. Probe out."
+instruction = "FIT branch only. 3D probe still in: ball over the plate's top (X.9843 Y0), `G10 L20 P1 Z<−L>`. Probe out. Z0 is now the relief's floor."
+instruction_detailed = "FIT branch only. 3D probe still in; raise Z clear of the work. MDI `G0 X.9843 Y0`; ball over the plate's top: `G10 L20 P1 Z<−L>`: the plate's top reads −L. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-swing-platform-09-relief (`M6 T1`; set 2800): one level at Z0 (the branch's floor), in from beside the pivot-end edge along E's side, round the pivot (`G2`) and out along the far side: the relief {{cad.top_relief_width_nominal_in:.2dot}} wide, R{{cad.top_relief_end_radius_nominal_in:.2dot}} about the pivot, open to the pivot-end edge, its floor corners the end mill's own square corner (R{{cad.top_relief_floor_corner_r_max_in:.3dot}} max: VN-52's head seats on the floor)."
+instruction = "FIT branch only. Run dt-cone-swing-platform-09-relief (`M6 T1`; set 2800): one level at Z0 (L above the underside), in from beside the pivot-end edge along E's side, round the pivot (`G2`) and out along the far side: the relief {{cad.pivot_bore_top_relief_width_nominal_in:.2dot}} wide, R{{cad.pivot_bore_top_relief_end_radius_nominal_in:.2dot}} about the pivot, open to the pivot-end edge, its floor corners the end mill's own square corner (R{{cad.pivot_bore_top_relief_floor_corner_r_max_in:.3dot}} max: VN-52's head seats on the floor)."
 diagram = { file = "diagrams/outline-relief.svg", alt = "Plan of the pivot end, 8 px/mm: the 1/4 in end mill on the relief's floor, in from the pivot-end edge along E's side, round the pivot and out along the far side." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 rpm = 2800
@@ -990,19 +989,15 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "FIT branch only (REF: skip to the shims op). Take out the hold-down and the post screws. Lay the platform on the plate, its bore over the wedge seat (the flat face L was read on); VN-52 down through the bore into that seat, tight. Swing the platform a few degrees each way, clear of the clamps; push and pull its free end along the screw's axis."
-inspection = "Swings free with no tight spot (drawing note 1); shake along the screw felt or not. Free, no shake: skip the next op. Tight: the next op. Shake: the floor is too deep for the shoulder alone: cut no more; the shim washers set at MHA-DT-00 take up the shake (drawing note 1), as the REF branch (the shims op)."
+instruction = "FIT branch only (NO-RELIEF: skip to the shims op). Take out the hold-down and the post screws. Lay the platform on the plate, its bore over the wedge seat (the flat face L was read on); VN-52 down through the bore into that seat, tight. Swing the platform a few degrees each way, clear of the clamps; push and pull its free end along the screw's axis."
+inspection = "Swings free with no tight spot (drawing note 1); shake along the screw felt or not. Free, no shake: skip the next op. Tight: the next op. Shake: the floor went below the shoulder: cut no more; the MHA-DT-VN-73 shims set at MHA-DT-00 take up the shake, as on the NO-RELIEF branch (the shims op)."
 gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 out of its collet, its 1/4 in shank stood down in the bore: pick up `G54` X/Y on it as above; shank and probe out, T1 back. `G10 L20 P1 Z<the DRO Z + .0005>` (no touch-off). Run dt-cone-swing-platform-09-relief again (its `M6 T1` measures T1); repeat the swing test."
 
 [[setups.operations]]
-speed_kind = "other"
-tool = "shims"
-drilling = "none"
-sizing = "other"
-instruction = "REF branch, or a FIT relief that shook: no swing test here. The shim washers go under the VN-52 head at assembly (MHA-DT-00), stacked until it swings free with no shake. Write \"REF branch\" (or \"FIT, shims\"), t and L on the job card that goes with the platform."
+instruction = "NO-RELIEF branch, or a FIT relief that shook: no swing test here. The MHA-DT-VN-73 shim washers go under the VN-52 head at assembly (MHA-DT-00), stacked until it swings free with no shake. Write \"NO-RELIEF branch\" (or \"FIT, shims\"), t and L on the job card that goes with the platform."
 
 [[setups.operations]]
 instruction = "Take the hold-down and post screws out and lift the platform off the plate. Keep the VN-52 with the platform for assembly."
@@ -1038,8 +1033,8 @@ instruction = "Run the 1/4-20 tap through both post taps again by hand to clear 
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
-instruction = "Look at the relief: one flat floor, open to the pivot-end edge and round the bore, no step where the end mill went in or came out."
-inspection = "Not gauged: its width ({{cad.top_relief_width_min_in:.2dot}}–{{cad.top_relief_width_max_in:.2dot}}) is dt-cone-swing-platform-09-relief's path ({{process.relief_path_radius_mm:in.3dot}} each side of the centre line) plus the 1/4 in end mill; its wall, {{process.relief_ref_mm:in.3dot}} high or less, is too low for the calipers' jaws to bear on. A ridge on the floor: scrape it off with the deburring tool."
+instruction = "FIT branch only (NO-RELIEF: the top is flat round the bore; skip this op). Look at the relief: one flat floor, open to the pivot-end edge and round the bore, no step where the end mill went in or came out."
+inspection = "Not gauged: its width ({{cad.pivot_bore_top_relief_width_min_in:.2dot}}–{{cad.pivot_bore_top_relief_width_max_in:.2dot}}) is dt-cone-swing-platform-09-relief's path ({{process.relief_path_radius_mm:in.3dot}} each side of the centre line) plus the 1/4 in end mill; its wall, {{process.relief_stock_top_mm:in.3dot}} high or less, is too low for the calipers' jaws to bear on. A ridge on the floor: scrape it off with the deburring tool."
 gauge_checks = "other"
 
 [[setups]]

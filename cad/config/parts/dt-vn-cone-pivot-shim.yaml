@@ -1,0 +1,14 @@
+dt-vn-cone-pivot-shim:
+  title: Cone Pivot Shim
+  number: MHA-DT-VN-73
+  stock_name: Steel Arbor Shim Assortment, 1/4 ID x 3/8 OD
+  supplier: Precision Brand
+  supplier_skus: ["25100"]
+  material: Plain Carbon Steel
+  material_specification: "Low-carbon full-hard cold-rolled steel; 1/4 ID x 3/8 OD arbor shims, 19 thicknesses .001-.125 in; Precision Brand 25100"
+  finish: as supplied
+  quantity: 1
+  tolerance_class: machined_block
+  fit_class: fastener_clearance
+  process: purchased
+  drawing_unit: in

@@ -179,7 +179,7 @@ def test_bom_catalog_numbers_match_the_parts_registry() -> None:
         if not path.exists():
             continue
         skus = _config.parts(stem).get("supplier_skus")
-        printed = re.findall(r"\b(?:MCMASTER|MSC) (\S+)$", text)
+        printed = re.findall(r"\b(?:MCMASTER|MSC|PRECISION) (\S+)$", text)
         if not skus:
             assert not printed, stem
             continue
@@ -450,6 +450,12 @@ def test_native_bom_requires_the_combined_screw_quantity(
         def GetRowHeight(self, row):
             return self.heights[row]
 
+        def InsertRow(self, where, _index):
+            assert where == 4  # swTableItemInsertPosition_Last
+            self.cells.append(["", "", "", ""])
+            self.RowCount = len(self.cells)
+            return True
+
     table = Table()
     monkeypatch.setattr(drawing, "_early_bound", lambda value, _interface: value)
     adapter = SimpleNamespace(currentModel=SimpleNamespace(EditRebuild3=lambda: True))
@@ -462,6 +468,16 @@ def test_native_bom_requires_the_combined_screw_quantity(
     assert len(items) == len(facts.components)
     rows = [row for row in table.cells[1:] if row[1] == "MHA-SH-VN-52"]
     assert len(rows) == 1 and rows[0][3] == "2"
+    # The declared as-required shim row (owner ruling 2026-12-08, M3) follows
+    # the model's rows: next item, its Number and description, quantity A/R.
+    drawing._append_as_required_rows(adapter, table, first_item=len(items) + 1)
+    assert table.cells[-1] == [
+        str(len(facts.components) + 1),
+        "MHA-DT-VN-73",
+        drawing.BOM_DESCRIPTIONS["dt-vn-cone-pivot-shim"],
+        "A/R",
+    ]
+    assert table.RowCount == len(facts.components) + 2
 
 
 @pytest.mark.parametrize("proud", [0.0, 1.75])
@@ -1397,7 +1413,8 @@ def test_the_pivot_seat_is_transferred_and_trusted() -> None:
         "SPOT-DRILL THE PUNCH MARK.",
         f"DRILL AND TAP {pivot_screw.THREAD} THERE PER MHA-FR-01.",
         "CHECK THAT MHA-DT-20 SWINGS FREELY UNDER THE HEAD WITH NO SHAKE.",
-        f"IF IT SHAKES, REDO {number}K-{number}M WITH 1/4 ID X 3/8 OD STEEL SHIM",
+        f"IF IT SHAKES, REDO {number}K-{number}M WITH "
+        f"{drawing.BOM_PART_NUMBERS['dt-vn-cone-pivot-shim']} SHIM WASHERS",
     ]
     assert f"{number}A." in step
     positions = [step.index(part) for part in route]
@@ -1824,7 +1841,9 @@ def test_bom_split_keeps_the_first_column_no_taller() -> None:
 
 def test_bom_reference_view_and_metadata_fit_below_the_first_piece() -> None:
     # Historical header height is an offline budget input, not native-head proof.
-    data_rows = len(drawing.bom_components(drawing.instance_counts(_instances())))
+    data_rows = len(drawing.bom_components(drawing.instance_counts(_instances()))) + len(
+        drawing.AS_REQUIRED_STEMS
+    )
     first_rows = drawing.bom_split_row(data_rows)
     first_height = 0.0102 + first_rows * drawing.BOM_ROW_HEIGHT
     first_bottom = drawing.BOM_ANCHOR[1] - first_height

@@ -34,8 +34,8 @@ into the plate and reams the pivot (the bar flat on the plate takes the
 reamer's thrust), then drills the plate through the hold-down and wedge
 holes; dt-cone-swing-platform-06-holddown-tap to dt-cone-swing-platform-07-wedge-tap bring the tap guide over each; dt-cone-swing-platform-08-outline cuts the outline
 through (the SE corner cleared, roughed level by level, finished), the
-wedge of waste screwed down; dt-cone-swing-platform-09-relief cuts the top relief to its floor (the
-shoulder screw's measured length, or the sheet's .010 REF below the top).
+wedge of waste screwed down; dt-cone-swing-platform-09-relief cuts the top relief to its floor, the
+shoulder screw's measured length, on a bar thicker than that shoulder only.
 
 Work frames (G54), each set in its setup (S3 = the plate frame):
 - dt-cone-swing-platform-01-holes to dt-cone-swing-platform-03-post-near-tap: X0 the sawn blank's south end (left), +X north along E; Y0 the
@@ -340,17 +340,16 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
     if not math.isclose(ch["start_x_nominal"] - se[0], ch["run_ref"], abs_tol=1e-6):
         raise ValueError("the chamfer's run is not its start less the SE corner")
     notch = f["lock_notch"]
-    relief = f["top_relief"]
-    if (
-        relief["open_to"] != "north_edge"
-        or relief["centre_at"][0] != 0.0
-        or relief["centre_at"][2] != 0.0
-    ):
-        raise ValueError(
-            "the top relief is not round the pivot, open to the north edge"
-        )
+    # The top relief (drawing note 1) is cut only on a bar thicker than the
+    # MHA-DT-VN-52 shoulder (owner ruling 2026-12-08, "(c) relief only when
+    # needed"), so the nominal model has none: the pivot bore carries its
+    # words, round that bore and open to the north edge.
+    if pivot["top_relief_open_to"] != "north_edge":
+        raise ValueError("the top relief is not open to the north edge")
     if not math.isclose(
-        relief["width_nominal"], 2 * relief["end_radius_nominal"], abs_tol=1e-6
+        pivot["top_relief_width_nominal"],
+        2 * pivot["top_relief_end_radius_nominal"],
+        abs_tol=1e-6,
     ):
         raise ValueError("the top relief's end is not a full round of its width")
 
@@ -371,8 +370,8 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "seat": (notch["seat_at"][0], notch["seat_at"][2]),
         "run": (notch["run_dir"][0], notch["run_dir"][2]),
         "notch_half": notch["width_nominal"] / 2,
-        "relief_r": relief["end_radius_nominal"],
-        "relief_ref": relief["depth_ref"],
+        "relief_r": pivot["top_relief_end_radius_nominal"],
+        "relief_fit_depth_max": pivot["top_relief_fit_depth_max"],
         "north_station": f["north_edge"]["station"],
         "pivot_band": pivot["dia"],
         "holddown": xz("holddown"),
@@ -1154,14 +1153,15 @@ def context(
         for k in (0.0, math.pi / 2, math.pi, -math.pi / 2)
         if (a_east - k) % math.tau <= sweep
     ]
-    # Owner ruling 2026-11-22 (#3363): a bar thinner than the shoulder takes
-    # the relief at the sheet's REF depth below its top (Z0 the floor, the
-    # top at relief_ref_mm); a thicker bar takes it fitted to the shoulder
-    # (Z0 the shoulder's length over the plate, the top at most the
-    # thickest bar less the shortest shoulder). The file is the same: one
-    # level at Z0, the bar's top at most relief_stock_top_mm above it.
-    _agree(plan, "relief_ref_mm", g["relief_ref"])
-    relief_top = max(t_max - p["shoulder_min_mm"], p["relief_ref_mm"])
+    # Owner ruling 2026-12-08 ("(c) relief only when needed"): only a bar
+    # thicker than the shoulder takes the relief, fitted to it (Z0 the
+    # shoulder's length over the plate, the bar's top at most the thickest
+    # bar less the shortest shoulder above it); a bar at or under the
+    # shoulder skips this file. One level at Z0, the bar's top at most
+    # relief_stock_top_mm above it.
+    relief_top = t_max - p["shoulder_min_mm"]
+    if not math.isclose(relief_top, g["relief_fit_depth_max"], abs_tol=1e-6):
+        raise ValueError("the plan's bar and shoulder limits disagree with the drawing's deepest fit")
     _agree(plan, "relief_stock_top_mm", relief_top)
     # The pivot-end edge's station band, printed in the controller's mm.
     _agree(plan, "north_station_min_mm", g["north_station"][0])
