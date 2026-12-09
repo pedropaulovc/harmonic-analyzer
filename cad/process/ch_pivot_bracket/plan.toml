@@ -652,7 +652,7 @@ instruction = "Any of the three under its band: the part is scrap. Foot over its
 instruction = "Only the length over: d = the length reading − {{cad.foot_end_length_mm:in.3dot}}, but never more than the ear reading − {{cad.outboard_face_thickness_min_in:.4dot}} − .001 (the ear stays in its band). If that cap leaves the length over: after the re-cut, rub the foot end flat on the stone's 320 face, square to I, until the calipers read the length in its band."
 
 [[setups.operations]]
-instruction = "If the ear, length or foot read over its band in Op 240: re-cut by d (only the foot over: d = 0, Z0 unchanged). Reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the parallels' top). `G10 L20 P1 Z<the DRO Z + d>`. Run ch-pivot-bracket-05-step again (its upper levels cut air), then unclamp and repeat Op 240's check. All three in band: on to Setup 7."
+instruction = "If the ear, length or foot read over its band in Op 240: re-cut by d (only the foot over: d = 0, Z0 unchanged). First, the end mill still in: `G10 L20 P1 Z<the DRO Z + d>`. Then reclamp as before; the 3D probe in, pick up X0 (the seat) and Y0 (the fixed jaw) again as at this setup's start. Run ch-pivot-bracket-05-step again (its upper levels cut air), then unclamp and repeat Op 240's check. All three in band: on to Setup 7."
 
 [[setups]]
 machine_kind = "other"
