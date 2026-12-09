@@ -7,8 +7,6 @@
   <rect class="holes" x="401.5" y="84.95" width="18" height="20.1"/>
   <rect class="holes" x="434.97" y="247" width="14.06" height="34"/>
   <line class="centre-line" x1="330" y1="200" x2="600" y2="200"/>
-  <line class="leader" x1="380" y1="128.45" x2="300" y2="90"/>
-  <text class="label" x="60" y="86">spigot Ø{{cad.spigot_dia_ref_mm:in.3dot}} REF, to MHA-PD-06</text>
   <line class="leader" x1="419.5" y1="95" x2="560" y2="60"/>
   <text class="label" x="564" y="56">#51 thru, 3X on Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}}</text>
   <line class="leader" x1="449" y1="275" x2="560" y2="330"/>
@@ -16,8 +14,4 @@
   <text class="label" x="564" y="342">the flange's rear face</text>
   <line class="leader" x1="455" y1="220" x2="560" y2="250"/>
   <text class="label" x="564" y="254">bore .3135 reamed thru</text>
-  <line class="leader" x1="464.5" y1="150" x2="560" y2="130"/>
-  <text class="label" x="564" y="126">overall {{cad.spigot_end_length_min_in:.3dot}}–{{cad.spigot_end_length_max_in:.3dot}}</text>
-  <line class="leader" x1="445" y1="119" x2="560" y2="96"/>
-  <text class="label" x="564" y="92">step Ø{{cad.step_dia_mm:in.2dot}}</text>
 </svg>
