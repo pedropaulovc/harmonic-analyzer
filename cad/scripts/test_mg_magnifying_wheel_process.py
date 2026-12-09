@@ -344,3 +344,24 @@ def test_every_level_ends_round_its_outline_and_the_spring_pass_is_the_outline_a
     assert [round(z, 3) for z in _fillet_arcs(again)] == [bottom] * (6 * 4)
     assert sum(1 for line in again if line.startswith("G1 Z")) == 6
     assert len(again) < len(ops["windows"]) / 5
+
+
+def test_setup_5_models_the_rim_window_span() -> None:
+    for setup in PLAN["setups"]:
+        beam = setup.get("beam")
+        if isinstance(beam, dict):
+            assert beam.get("hold") != "solid"
+    edge = PLAN["setups"][4]
+    beam = edge["beam"]
+    assert beam["axis"] == "x"
+    assert beam["hold"] == "between"
+    a, b = beam["supports_mm"]
+    assert 0.0 < a < 50.0 < b < FEATURES["features"]["rim"]["nominal_dia"]
+    tie2_cuts = [
+        cut
+        for op in edge["operations"]
+        for cut in op.get("milling_cuts", ())
+    ]
+    assert [(c["name"], c["phase"], c["stations_mm"]) for c in tie2_cuts] == [
+        ("tie 2 drill", "finish", [50.0])
+    ]

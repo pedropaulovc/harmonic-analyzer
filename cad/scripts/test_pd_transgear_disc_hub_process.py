@@ -441,3 +441,28 @@ def test_a_seeded_fault_in_the_program_is_caught(
     seeded = _seed(ctx, key, old, new)
     _post(seeded, tmp_path)
     assert {finding.check for finding in _findings(seeded, tmp_path)} >= {check}
+
+
+def test_setup_3_models_the_flange_cantilever() -> None:
+    for setup in PLAN["setups"]:
+        beam = setup.get("beam")
+        if isinstance(beam, dict):
+            assert beam.get("hold") != "solid"
+    flange = PLAN["setups"][2]
+    beam = flange["beam"]
+    assert beam["axis"] == "x"
+    assert beam["hold"] == "cantilever"
+    assert beam["vise_left"] == "other"
+    mandrel_r = PLAN["parameters"]["mandrel_dia_mm"] / 2
+    assert beam["clamp_mm"] == [0, pytest.approx(mandrel_r)]
+    bolt_r = FEATURES["features"]["flange_hole_1"]["bolt_circle_dia_nominal"] / 2
+    assert bolt_r > mandrel_r
+    cuts = {
+        cut["name"]: cut
+        for op in flange["operations"]
+        for cut in op.get("milling_cuts", ())
+    }
+    assert cuts["flange drill"]["phase"] == "finish"
+    assert all(
+        c["stations_mm"] == ["{{cad.flange_hole_1_x_mm}}"] for c in cuts.values()
+    )
