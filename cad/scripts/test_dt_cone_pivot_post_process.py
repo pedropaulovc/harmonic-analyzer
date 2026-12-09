@@ -299,3 +299,47 @@ def test_the_bond_window_holds_note_4_at_every_reading(feature: str) -> None:
         for piece in window:
             for hole in (hole_min, hole_max):
                 assert lo - 1e-9 <= hole - piece <= hi + 1e-9
+
+
+def test_vise_setups_declare_centred_pm6_holds() -> None:
+    """Setups 16 and 17 stand directly on the PM 6 in vise bed (no parallels)
+    and declare full vise_hold tables instead of bypassing vise_holding.
+
+    Setup 17 note: prechips' prismatic grip-fraction check credits the full
+    44.95 mm jaw height, whereas actual jaw contact is the Ø.86 (21.844 mm,
+    23.0 % of 95.00 mm max height) crank-boss faces recorded in beam.clamp_mm.
+    That bearing is well over limits.vise_grip_min_mm (6 mm) and Setup 17 runs
+    axial-only drilling straight down onto the vise bed."""
+    vise = SHOP["workholding"]["vise-pm-6"]
+    jaw_width = vise["jaw_width_mm"]
+    jaw_height = vise["jaw_height_mm"]
+    grip_min = SHOP["limits"]["vise_grip_min_mm"]
+    body_dia = F["body"]["nominal_dia"]
+    boss_dia = F["crank_boss"]["nominal_dia"]
+    vise_setups = [
+        setup
+        for setup in PLAN["setups"]
+        if setup.get("machine_ref") == "pm-30mv" and "/ vise" in setup.get("machine", "")
+    ]
+    assert len(vise_setups) == 2
+    s16, s17 = vise_setups
+    for setup, along in ((s16, body_dia), (s17, boss_dia)):
+        hold = setup["vise_hold"]
+        assert isinstance(hold, dict)
+        assert hold["vise"] == "vise-pm-6"
+        assert hold["parallel_height_mm"] == 0
+        assert hold["jaw_offset"] == "centred"
+        assert hold["overhang_mm"][0] == pytest.approx(-(jaw_width - along) / 2, abs=0.01)
+    assert s16["vise_hold"]["across_jaws_mm"] == "{{cad.body_dia_mm}}"
+    assert s17["vise_hold"]["across_jaws_mm"] == "{{cad.crank_boss_faces_length_mm}}"
+    # Setup 17 actual vertical bearing on the circular crank boss faces:
+    lo, hi = s17["beam"]["clamp_mm"]
+    assert hi - lo == pytest.approx(boss_dia, abs=0.01)
+    assert hi <= jaw_height + 0.01
+    assert hi - lo >= grip_min
+    s17_cuts = [
+        cut
+        for op in s17.get("operations", ())
+        for cut in op.get("milling_cuts", ())
+    ]
+    assert s17_cuts and all(cut["kind"] == "drill" for cut in s17_cuts)
