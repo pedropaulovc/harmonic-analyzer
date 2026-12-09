@@ -17,12 +17,12 @@
   <rect class="part-kept" x="208.8" y="70" width="45.7" height="34.3"/>
   <rect class="clamp" x="66.0" y="104.3" width="285.6" height="20"/>
   <text class="label-on-clamp" x="110" y="118.3" text-anchor="middle">moving jaw</text>
-  <!-- The three passes at Y −.15, −.35, −.55 (6.9, 16.0, 25.1 px below the
-       fixed jaw's face) from X −.35 to 2.35 (147.1 to 270.5); the 1/2 in
-       end mill to scale (22.9 px) at the first pass's start. -->
-  <line class="arrow" x1="147.1" y1="76.9" x2="270.5" y2="76.9"/>
-  <line class="arrow" x1="270.5" y1="86.0" x2="147.1" y2="86.0"/>
-  <line class="arrow" x1="147.1" y1="95.1" x2="270.5" y2="95.1"/>
+  <!-- Four passes at Y .05, −.15, −.35, −.55 (.200 stepover, 9.1 px)
+       from X −.35 to 2.35 (147.1 to 270.5): one pass drawn, the third
+       (Y −.35, +X, 86.0), with the 1/2 in end mill to scale (22.9 px) on it
+       and the stepover arrow to the fourth. -->
+  <line class="arrow" x1="147.1" y1="86.0" x2="270.5" y2="86.0"/>
+  <line class="arrow" x1="278" y1="86.0" x2="278" y2="95.1"/>
   <circle class="cutter" cx="230" cy="86.0" r="11.43"/>
   <circle class="datum" cx="163.1" cy="70" r="3.5"/>
   <line class="leader" x1="166" y1="72" x2="376" y2="84"/>
@@ -33,8 +33,8 @@
   <line class="leader" x1="340" y1="101" x2="376" y2="156"/>
   <circle class="leader-dot" cx="340" cy="101" r="2"/>
   <text class="label" x="380" y="160">1-1/4 in parallels, one against each jaw</text>
-  <text class="label" x="20" y="160">three passes: Y −.1500, −.3500, −.5500;</text>
-  <text class="label" x="20" y="176">X −.3500 to 2.3500</text>
+  <text class="label" x="20" y="160">four passes: Y .0500, −.1500, −.3500, −.5500;</text>
+  <text class="label" x="20" y="176">X −.3500 to 2.3500, .2000 stepover</text>
   <!-- Section across the jaws, 3 px/mm, the bed at y 360: parallels 31.75
        tall (95.25 px) to y 264.75; jaw tops 44.95 above the bed (134.8 px)
        at y 225.2; the fillers 19.05 tall (57.15 px) to y 207.6, faced to
