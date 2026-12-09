@@ -784,7 +784,12 @@ HUB_SET_SPOT_OFFSET_XY = (0.3640, 0.2460)
 # One ramp, three numbers: the 60.0 feather span, the 8.0 drop below the
 # rail underside and the 20 DEG ramp all park in the band under the hub
 # side view, so nobody has to hold one of them on another sheet.
-HUB_GUSSET_SPAN_TEXT_XY = (0.180, 0.0810)
+# The span's rows stand right of its right extension line and its value row
+# left of the rail-end block's chamfered lower-left corner, an ink
+# clearance off each: at x 180 the ".03" ran into that corner (machinist
+# review, farm run 20261209T173541352Z, rule 14).  The window is 0.3 mm
+# wide (test_gusset_span_rows_clear_the_rail_end_block_and_their_extension).
+HUB_GUSSET_SPAN_TEXT_XY = (0.1784, 0.0810)
 HUB_BOSS_DROP_TEXT_XY = (0.120, 0.0848)
 HUB_BOSS_DROP_OFFSET_XY = (0.085, 0.0600)
 # 186, not 190: centred any further right, the angle's block crosses the

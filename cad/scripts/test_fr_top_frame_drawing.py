@@ -2440,6 +2440,37 @@ def _layout_box(box):
     return Box(*box)
 
 
+# VIEW G as farm run 20261209T173541352Z prints it (sheet 5): the 2.36's
+# right extension line's ink at x 161.50 mm, from y 87.63 down to 74.51; the
+# rail-end block's ink starts at x 190.25 (its chamfered lower-left corner)
+# and comes down to y 83.40.  The span's two rows about its text point:
+# (half width, bottom, top), "2.36 ±.03" then "GUSSET SPAN".
+_GUSSET_SPAN_EXTENSION = (0.16150, 0.07451, 0.08763)
+_RAIL_END_BLOCK_CORNER = (0.19025, 0.08340)
+_GUSSET_SPAN_ROWS = ((0.00969, -0.00043, 0.00596), (0.01477, -0.00597, 0.00042))
+
+
+def test_gusset_span_rows_clear_the_rail_end_block_and_their_extension() -> None:
+    """Machinist review of 1dc813cfbd (rule 14): the ".03" ran into the rail-
+    end block's chamfered corner.  Each row stands an ink clearance right of
+    its own right extension line; the value row an ink clearance left of the
+    block; the GUSSET SPAN row, under the block's bottom edge, keeps the
+    1.98 mm it prints there (the text's height is the view's)."""
+    ink = drawing.INK_CLEARANCE
+    x, y = drawing.HUB_GUSSET_SPAN_TEXT_XY
+    ext_x, ext_bottom, ext_top = _GUSSET_SPAN_EXTENSION
+    corner_x, corner_y = _RAIL_END_BLOCK_CORNER
+    boxes = [(x - half, y + lo, x + half, y + hi) for half, lo, hi in _GUSSET_SPAN_ROWS]
+    for box in boxes:
+        assert box[1] < ext_top and box[3] > ext_bottom  # the line runs beside it
+        assert box[0] - ext_x >= ink, box
+    value, label = boxes
+    assert value[3] > corner_y  # beside the block, not under it
+    assert corner_x - value[2] >= ink
+    assert label[2] > corner_x  # under the block
+    assert corner_y - label[3] >= 0.0019
+
+
 def test_hub_side_boss_width_and_spot_face_stand_clear_of_their_ink() -> None:
     """Q5: the 1:2 side view sees the boss face on.  The width's rows stand
     straight over it: the model's own .71 ±.03 with SET-SCREW BOSS (the
