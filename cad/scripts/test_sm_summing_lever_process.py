@@ -326,3 +326,52 @@ def test_a_rapid_into_the_stock_is_caught(ctx, tmp_path) -> None:
     lines.insert(at + 1, "G0 Y0.000")
     _post(ctx, tmp_path, {"a_finish": lines})
     assert any(f.check == "rapid" for f in _findings(ctx, tmp_path))
+
+
+def test_insert_vise_setups_declare_balanced_holds_clear_of_cutters(ctx) -> None:
+    """Setups 7 and 8 declare PM 6 in vise_hold tables; S7's centred single-blank
+    holds stay inside -34..-36's existing sweep, and S8's twin balance stays clear
+    of -37/-38's stub sweeps."""
+    p = PLAN["parameters"]
+    jaw_width = SHOP["workholding"]["vise-pm-6"]["jaw_width_mm"]
+    cutter_r = 1 / 4 * IN / 2
+
+    # Every PM-30MV mill-vise setup in this plan declares a vise_hold table/list.
+    vise_setups = [
+        setup
+        for setup in PLAN["setups"]
+        if setup.get("machine_ref") == "pm-30mv" and "/ vise" in setup.get("machine", "")
+    ]
+    assert len(vise_setups) == 4
+    for setup in vise_setups:
+        assert setup["vise_hold"] != "other"
+
+    s7 = next(s for s in PLAN["setups"] if s["title"] == "Insert shanks square")
+    s8 = next(s for s in PLAN["setups"] if s["title"] == "Knife stubs")
+    assert isinstance(s7["vise_hold"], list) and len(s7["vise_hold"]) == 3
+    assert isinstance(s8["vise_hold"], list) and len(s8["vise_hold"]) == 2
+
+    # Setup 7: centred single blank (Holds 2-3) lies strictly within -34..-36's
+    # full-width sweep even at max blank length, and is dead-centred on the jaws.
+    inset = -p["insert_centred_inset_mm"]
+    left_end = inset
+    right_end_max = inset + p["insert_length_max_mm"]
+    assert inset + p["insert_length_mm"] / 2 == pytest.approx(jaw_width / 2, abs=0.01)
+    for key in ("flat_2", "flat_3", "flat_4"):
+        xs = _feed_points(_lines(ctx, key))[:, 0]
+        assert xs.min() + cutter_r < left_end
+        assert right_end_max < xs.max() - cutter_r
+
+    # Setup 8: overhang matches stub + 1/16 in gap, both holds declare twin_part,
+    # and the mirrored balance insert at the opposite jaw end is far from the cutter.
+    g = ctx["geometry"]
+    expected_overhang = g["stub_length"] + RECIPE.STUB_JAW_GAP_MM
+    assert p["stub_overhang_mm"] == pytest.approx(expected_overhang, abs=0.01)
+    for hold in s8["vise_hold"]:
+        assert hold["jaw_offset"] == "balanced"
+        assert hold["balance"] == "twin_part"
+    top_xs = _feed_points(_lines(ctx, "stub_sides"))[:, 0]
+    twin_left_x = expected_overhang + jaw_width - (p["insert_length_max_mm"] - expected_overhang)
+    assert top_xs.max() + cutter_r < twin_left_x - 100.0
+    bot_xs = _feed_points(_lines(ctx, "stub_bottom"))[:, 0]
+    assert bot_xs.min() - cutter_r > -twin_left_x + 100.0

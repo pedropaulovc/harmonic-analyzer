@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <!-- Top: plan from above, the insert's shank in the jaws, W on the fixed jaw, the stub past the jaws' left end; the 1/4 in end mill on the side nearer W. Bottom: the stub's end view, the ridge .219 from W, the hexagon it is cut to. -->
+  <!-- Top: plan from above, the insert's shank in the jaws, W on the fixed jaw, the stub past the jaws' left end, the other insert mirrored at the jaws' right end to balance the jaws; the 1/4 in end mill on the side nearer W. Bottom: the stub's end view, the ridge .219 from W, the hexagon it is cut to. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="14" y="20">Setup 8: a knife stub's sides and flanks (to scale, 6 px/mm)</text>
   <path class="clamp" d="M199.83 150.0L559.83 150.0L559.83 30.0L199.83 30.0Z"/>
   <path class="clamp" d="M199.83 336.45L559.83 336.45L559.83 216.45L199.83 216.45Z"/>
   <path class="part-rest" d="M60.0 216.45L342.7 216.45L342.7 150.0L60.0 150.0Z"/>
+  <path class="fixture-support" d="M416.96 216.45L699.66 216.45L699.66 150.0L416.96 150.0Z"/>
   <path class="hidden" d="M211.83 216.45L547.83 216.45L547.83 197.4L211.83 197.4Z"/>
   <path class="hidden" d="M211.83 169.05L547.83 169.05L547.83 150.0L211.83 150.0Z"/>
   <circle class="leader-dot" cx="229.83" cy="206.85" r="2.2"/>
@@ -18,10 +19,14 @@
   <line class="leader" x1="121.2" y1="126.7" x2="160.4" y2="44"/>
   <text class="label-halo" x="154.4" y="48" text-anchor="end">1/4 in end mill, T2</text>
   <text class="label" x="154.4" y="48" text-anchor="end">1/4 in end mill, T2</text>
-  <circle class="leader-dot" cx="439.83" cy="150.0" r="2.2"/>
-  <line class="leader" x1="439.83" y1="150.0" x2="474" y2="60"/>
-  <text class="label-halo" x="480" y="64" text-anchor="start">W on the fixed jaw (insert F)</text>
-  <text class="label" x="480" y="64" text-anchor="start">W on the fixed jaw (insert F)</text>
+  <circle class="leader-dot" cx="315.0" cy="150.0" r="2.2"/>
+  <line class="leader" x1="315.0" y1="150.0" x2="560" y2="50"/>
+  <text class="label-halo" x="566" y="54" text-anchor="start">W on the fixed jaw (insert F)</text>
+  <text class="label" x="566" y="54" text-anchor="start">W on the fixed jaw (insert F)</text>
+  <circle class="leader-dot" cx="590.0" cy="150.0" r="2.2"/>
+  <line class="leader" x1="590.0" y1="150.0" x2="600" y2="118"/>
+  <text class="label-halo" x="606" y="122" text-anchor="start">other insert (balance)</text>
+  <text class="label" x="606" y="122" text-anchor="start">other insert (balance)</text>
   <path class="part-rest" d="M606.78 363.22L673.22 363.22L673.22 296.78L606.78 296.78Z"/>
   <path class="section" d="M640.0 299.2L664.24 314.58L664.24 345.42L640.0 360.8L615.76 345.42L615.76 314.58Z"/>
   <circle class="leader-dot" cx="640.0" cy="299.2" r="2.2"/>

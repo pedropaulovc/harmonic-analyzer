@@ -299,3 +299,27 @@ def test_the_bond_window_holds_note_4_at_every_reading(feature: str) -> None:
         for piece in window:
             for hole in (hole_min, hole_max):
                 assert lo - 1e-9 <= hole - piece <= hi + 1e-9
+
+
+def test_vise_setups_declare_centred_pm6_holds() -> None:
+    """Setups 16 and 17 stand directly on the PM 6 in vise bed (no parallels)
+    and declare full vise_hold tables instead of bypassing vise_holding."""
+    jaw_width = SHOP["workholding"]["vise-pm-6"]["jaw_width_mm"]
+    body_dia = F["body"]["nominal_dia"]
+    boss_dia = F["crank_boss"]["nominal_dia"]
+    vise_setups = [
+        setup
+        for setup in PLAN["setups"]
+        if setup.get("machine_ref") == "pm-30mv" and "/ vise" in setup.get("machine", "")
+    ]
+    assert len(vise_setups) == 2
+    s16, s17 = vise_setups
+    for setup, along in ((s16, body_dia), (s17, boss_dia)):
+        hold = setup["vise_hold"]
+        assert isinstance(hold, dict)
+        assert hold["vise"] == "vise-pm-6"
+        assert hold["parallel_height_mm"] == 0
+        assert hold["jaw_offset"] == "centred"
+        assert hold["overhang_mm"][0] == pytest.approx(-(jaw_width - along) / 2, abs=0.01)
+    assert s16["vise_hold"]["across_jaws_mm"] == "{{cad.body_dia_mm}}"
+    assert s17["vise_hold"]["across_jaws_mm"] == "{{cad.crank_boss_faces_length_mm}}"
