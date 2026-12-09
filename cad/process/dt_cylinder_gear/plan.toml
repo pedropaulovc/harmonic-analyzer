@@ -121,9 +121,10 @@
 #   touching level with the axis once the reach is measured. Out by
 #   `G91 G0 X-.1 Y-1.3`, the ball outside the rims (1.52 or more off the
 #   axis). The axis check's touches at X.0590 and
-#   X2.7590 then run in X0's frame at that height: A1 and A10 compare
-#   (same height, same side); Y0 on the gang's axis is the midpoint of blank
-#   10's two sides, the ball carried 1.0 up over its rim between them. Z0 on
+#   X2.7590 then run in X0's frame at that height: A1 and A10 are each the
+#   midpoint of a blank's two sides (true at any height), the ball carried
+#   1.0 up over the rim between them; Y0 on the gang's axis from A10, the
+#   ball first backed .30 off blank 10 whatever the check reads. Z0 on
 #   blank 5's crest at X1.2600 Y0 from 1.0 up by `G91`. The block's top and its face toward you are touched in that
 #   frame; the tailstock's centre enters at X3.80. Rapids run at Z3.0000 once
 #   Z0 is set, or with the tool out at Y-1.0000 (the cutter's index
@@ -820,7 +821,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Blank 10 the same, from its far side: `G0 X{{process.probe_x_far_in:.4dot}}`; `G91 G38.2 Y-.3000 F1.18`, `G90`; `G91 G0 Y.1000`, `G0 Z1.0000`, `G0 Y-{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`; `G91 G38.2 Y.9500 F1.18`, `G90`: A10 = half the sum. A1 and A10 agreed (Check): `G10 L20 P1 Y<the DRO Y − A10>` (+ the DRO Y, the ball now; − A10, blank 10's midpoint): Y0 on the gang's axis, for the probe's moves. `G91 G0 Y-.1000`, `G90`."
+instruction = "Blank 10 the same, from its far side: `G0 X{{process.probe_x_far_in:.4dot}}`; `G91 G38.2 Y-.3000 F1.18`, `G90`; `G91 G0 Y.1000`, `G0 Z1.0000`, `G0 Y-{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`; `G91 G38.2 Y.9500 F1.18`, `G90`: A10 = half the sum. Whatever the Check, out first: `G91 G0 Y-.3000`, `G90`. A1 and A10 agreed: `G10 L20 P1 Y<the DRO Y − A10>` (+ the DRO Y, the ball now; − A10, blank 10's midpoint): Y0 on the gang's axis."
 inspection = "A1 and A10 (midpoints: true at any ball height) agree within {{process.axis_agree_in:.4dot}}: the gang's axis runs along X. Not: slacken the tailstock's bolts, tap it over in Y to bring A10 toward A1 by their difference, tighten; the op before and this one again."
 gauge_checks = "other"
 
