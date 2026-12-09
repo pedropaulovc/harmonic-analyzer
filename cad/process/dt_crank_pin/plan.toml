@@ -315,12 +315,12 @@ instruction = "If the station is outside {{cad.ring_hole_station_min_in:.2dot}}�
 
 [[setups.operations]]
 diagram = { file = "diagrams/web.svg", alt = "Op 140, looking along the pin from its big end: the pin in a V-block's V on the surface plate, pin gauge D level through the hole in front of the block's end face, the height gauge's scriber on D's top beside the pin." }
-instruction = "Web: the pin in one of the 1.5 x 2 in V-blocks on the surface plate, the big end out past the block's end, D (Op 120) through the hole across it. Height gauge on D's top just beside the pin on each side: roll the pin until the two agree (D level); read H1 there. Roll it a half turn, level D again, read H2. Web = <(B − D − {{process.station_taper_mm:in.4dot}})/2 − |H1 − H2|/2> (B, Op 10; − {{process.station_taper_mm:in.4dot}}, the 1:48 taper from the rim to the hole; |H1 − H2|/2, the hole off the axis); write it on this sheet. The web reads within ±{{process.web_read_error_mm:in.3dot}} (the height gauge's .001 over two readings, halved, and D's shake in the hole, under .001, halved)."
-inspection = "Web {{process.web_min_mm:in.3dot}} MIN: accepted at a reading of {{process.web_min_mm:in.3dot}} + {{process.web_read_error_mm:in.3dot}} (its error) or more."
+instruction = "Web: the pin in one of the 1.5 x 2 in V-blocks on the surface plate, the big end out past the block's end, D (Op 120) through the hole across it. Height gauge on D's top just beside the pin on each side: roll the pin until the two agree (D level); read H1 there. Roll it a half turn, level D again, read H2. Web = (B − D − {{process.station_taper_mm:in.4dot}})/2 − |H1 − H2|/2 (B, Op 10; − {{process.station_taper_mm:in.4dot}}, the 1:48 taper from the rim to the hole; |H1 − H2|/2, the hole off the axis); write it on this sheet."
+inspection = "Web {{process.web_min_mm:in.3dot}} MIN."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.web_min_mm}}", "{{process.web_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "If the web reads under {{process.web_min_mm:in.3dot}} + {{process.web_read_error_mm:in.3dot}} (the reading's error): level D and read H1 and H2 again. Still under {{process.web_min_mm:in.3dot}} + {{process.web_read_error_mm:in.3dot}}: the web is not shown to be {{process.web_min_mm:in.3dot}} MIN, the hole off the axis (Y0, Op 40); scrap the pin, take another from the pack (Setup 1) and set Y0 again."
+instruction = "If the web reads under {{process.web_min_mm:in.3dot}} + {{process.web_read_error_mm:in.3dot}}, inside the reading's ±{{process.web_read_error_mm:in.3dot}}: level D and read H1 and H2 again with care. Under {{process.web_min_mm:in.3dot}} on that re-read: the hole is off the axis (Y0, Op 40); scrap the pin, take another from the pack (Setup 1) and set Y0 again."
 
 [[setups.operations]]
 instruction = "Wipe the pin with {{fluid.finish}} (FINISH: {{cad.finish}}) and bag it. MHA-DT-00 drives it into the crank hub and crankshaft, taper-reamed together at assembly."
