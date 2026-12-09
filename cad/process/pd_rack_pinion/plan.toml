@@ -345,7 +345,7 @@ feed = "saw arm lowered by hand"
 [[setups.operations]]
 instruction = "Mike the thickness at four places: {{process.thickness_gate_in:.3dot}} or over everywhere (Op 70 needs at least .002 to face), else stop. Write the thinnest reading down as T: Op 70 faces from it."
 inspection = "Thickness at least {{process.thickness_gate_in:.3dot}} (micrometer, four places)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", min_mm = 3.048 }]
 
 [[setups]]
 machine_kind = "lathe"
@@ -502,7 +502,7 @@ drilling = "none"
 sizing = "other"
 instruction = "3D probe in (console `M6 T99`). Over the body's crest, .15 from the jaw faces: touch downward. `G91 G0 Z.1000`, `G0 Y-.6000`, `G0 Z<−(.1 + half of A + .0625)>`, `G90`: the ball at the axis's height. Jog +Y to .05 off the body; touch toward +Y, `G10 L20 P1 Y<−(half of A + .0549)>` (−half of A − probe radius .0549): Y0 on the axis. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the axis. Touch toward +Y again; read DRO Y."
 inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of −(half of A + probe radius .0549): the head's axis runs along X. Not: slacken the head's and the tailstock's bolts, tap both round together toward the reading, tighten; Op 170, then this op again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", offset_band_mm = [-0.0254, 0.0254] }]
 
 [[setups.operations]]
 speed_kind = "other"

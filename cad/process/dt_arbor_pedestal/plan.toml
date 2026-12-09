@@ -805,7 +805,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "The 4-40 tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole."
 inspection = "The tap's point to the wrench's centre hole at most {{process.tap_wrench_reach_max_mm:in.2f}} in, calipers or the combination square's 12 in blade: longer will not fit under the tap guide.\nStop: Over: the part stays clamped; put the tap in a shorter T-handle wrench with a centre hole in its top, then this check again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

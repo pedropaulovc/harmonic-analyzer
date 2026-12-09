@@ -700,13 +700,13 @@ turning_support = { kind = "tailstock", chuck_z_mm = -9.53, centre_z_mm = 68.956
 cut_kind = "other"
 instruction = "Dial the roughed journal true: the DTI's tip on it beside the collar, the chuck turned by hand, the jaws adjusted in opposite pairs; then the tip near the stub, the stub's end tapped with a soft mallet; beside the collar again. Tighten all four jaws evenly and sweep both places once more."
 inspection = "Total indicator reading {{process.dial_tir_in:.3dot}} or less at both places through a full turn. Over: adjust again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dti", max_mm = 0.0254 }]
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: set the steady rest on the bed with its fingers over the roughed journal, just short of the stub. A drop of {{fluid.finish}} on the journal there; bring each finger up until it just touches, the DTI's tip on the journal beside it showing no movement as each one lands, and lock them."
 inspection = "The chuck turns freely by hand; the DTI still reads {{process.dial_tir_in:.3dot}} or less beside the fingers. Moved: back the fingers off and set them again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dti", max_mm = 0.0254 }]
 
 [[setups.operations]]
 cut_kind = "other"

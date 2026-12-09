@@ -740,7 +740,7 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "Set the 4-40 tap in the T-handle tap wrench with the centre hole in its top (the tap guide's point seats in that hole), then measure it from its point to the wrench's centre hole."
 inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, this block, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down).\nStop: Over: slide the tap farther into the wrench's chuck and measure again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -844,7 +844,7 @@ instruction_detailed = "3D probe: on the fixed jaw's face beside the block towar
 [[setups.operations]]
 instruction = "The 2-56 taps go in the T-handle tap wrench with the centre hole in its top, one at a time; measure each from its point to the wrench's centre hole."
 inspection = "Each at most {{process.tap_wrench_reach_max_mm:in.2f}} in, the 4-40's limit (the block stands lower here).\nStop: Over: slide the tap farther into the wrench's chuck and measure again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

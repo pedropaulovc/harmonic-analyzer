@@ -290,6 +290,11 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[tools]]
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
+
+[[tools]]
 id = "file"
 name = "Smooth file, 8 in"
 short = "smooth file"
@@ -489,7 +494,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Drill and tap the set-screw hole, 90° from the spanner holes"
-uses = ["probe"]
+uses = ["probe", "square"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -548,7 +553,9 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Before the tap file: measure the #0-80 tap in the T-handle wrench from its point to the wrench's centre hole (calipers). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's opening less the vise, the parallels, this nut, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). If it is over: fit the tap in a shorter T-handle wrench, measure again, then Op 230."
+instruction = "Before the tap file: measure the #0-80 tap in the T-handle wrench from its point to the wrench's centre hole (the combination square's 12 in blade)."
+inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's opening less the vise, the parallels, this nut, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: fit the tap in a shorter T-handle wrench, measure again, then Op 230."
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

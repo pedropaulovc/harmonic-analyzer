@@ -708,7 +708,9 @@ instruction = "Counterbore shallow, its Ø inside the band: `G10 L20 P1 Z<the DR
 # the bar, the collet, the tap guide's 3 1/8 in and 1 in to bring the point
 # down onto the wrench.
 [[setups.operations]]
-instruction = "Stop check before the tap files: the 1/4-20 tap in the T-handle tap wrench with the centre hole in its top (the one the #4-40 tap uses in Setup 4), its point to the wrench's centre hole at most {{process.tap_wrench_reach_max_mm:in.2f}} in (calipers), or it will not fit under the tap guide. Over: skip Ops 180–200; in Op 210, after unclamping and before the deburr, tap both post holes at the bench from U: the blank on its edges in the bench vise between scrap wood blocks, the tap square against the combination square's blade, until its full threads show past the top face."
+instruction = "Stop check before the tap files: set the 1/4-20 tap in the T-handle tap wrench with the centre hole in its top (the one the #4-40 tap uses in Setup 4) and measure from its point to that hole with the combination square's 12 in blade. If over: skip Ops 180–200; in Op 210, after unclamping and before the deburr, tap both post holes at the bench from U, clamped on edge between scrap wood blocks, squared against the combination square's blade, until full threads show past the top face."
+inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in, or it will not fit under the tap guide (if over: bench-tap as above)."
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

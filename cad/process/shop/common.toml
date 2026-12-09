@@ -1007,6 +1007,14 @@ description = "Pin gauge sets .011-.500 in by .001, class ZZ, minus (Shars 303-4
 [tools.pin-gauges-minus]  # the minus boxes of A1-pin-set-011-060, -061-250 and -251-500; ownership: inventory gauges.pin-gauges-minus
 description = "Pin gauge sets .011-.500 in by .001, class ZZ minus (Shars 303-4501M0 .011-.060; Haas Tooling 09-0101 .061-.250 and 09-0116 .251-.500)"
 short = "minus pin gauges"
+# PEC rectangular-head protractor, LMS 2748 / PEC 5190 (cad/config/
+# shop-equipment/gauges.toml gauges.protractor, on hand; its kind stays
+# there): 0-180 deg dual-direction scale etched in 1 deg graduations
+# (littlemachineshop.com/products/protractor-rectangular-head-pec and its
+# 2748-1.jpg detail photo; PEC 5190 spec, 1 deg angle graduation).
+[gauges.protractor]
+range_deg = [0.0, 180.0]
+resolution_deg = 1.0
 [tools.protractor]  # F-protractor
 description = "PEC rectangular-head protractor (LMS 2748)"
 short = "protractor"
@@ -1176,6 +1184,13 @@ sizes_mm = [1.524, 2.032]
 [tools.radius-gages-starrett-167-060-080]  # inventory gauges.radius-gages-starrett-167-060-080 (to order; delegated ruling 2026-12-06 (Main), Q75 (a), precedent owner ruling 2026-11-28, owner review #2144); R.07 .XX (R.060-.080): MHA-MG-07 dome, MHA-PD-23 tip dome, MHA-PD-12 4X corners
 description = "Starrett 167 decimal radius gauges, .060 and .080 in, one each"
 short = ".060 and .080 radius gauges"
+# Starrett C11H-12-4R 12 in combination square (cad/config/shop-equipment/
+# tools-hand.toml tools.combination-square-starrett-c11h-12, on hand):
+# 12 in blade (304.8 mm), 4R graduation (8ths, 16ths, quick-reading 32nds and
+# 64ths -> finest graduation 1/64 in = 0.396875 mm; Starrett C11H-12-4R spec).
+[gauges.combination-square-starrett-c11h-12]
+range_mm = [0.0, 304.8]
+resolution_mm = 0.396875
 [tools.combination-square-starrett-c11h-12]  # inventory tools.combination-square-starrett-c11h-12; MHA-PD-12 filed edges and ends square
 description = "Starrett C11H-12-4R 12 in combination square"
 short = "combination square"

@@ -399,7 +399,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Scribe a line 10.75 from the rack's end with the combination square. The rack in the aluminium soft jaws, the line 1/16 out past them; saw on the waste side with the 12 in hacksaw, light strokes. File both ends' burrs off and mark the rack's own end LEFT: every X counts from it."
 inspection = "Piece {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long on the combination square's 12 in blade. Shorter: saw another; longer: saw again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups]]
 machine_kind = "other"

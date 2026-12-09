@@ -275,7 +275,7 @@ sizing = "other"
 instruction = "Look the square over and pick its clearest {{process.blank_length_in:.2dot}}: straight grain along its length, no knot or check. Mark that length, square round all four faces, and saw on the waste side of each line."
 feed = "hacksaw strokes, light at the break-through"
 inspection = "The piece is {{process.blank_length_in:.2dot}} or longer and sound. Short or checked: saw another."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", min_mm = 88.9 }]
 
 [[setups]]
 machine_kind = "lathe"

@@ -764,7 +764,7 @@ drilling = "none"
 sizing = "other"
 instruction = "3D probe in (console `M6 T99`); turn the head so no jaw stands at the top. The ball beside the .375's operator side, about {{process.check_behind_in:.2dot}} behind F (between the jaws and the run-out), level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (O.D. to axis −.1875 − probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`. Touch toward +Y again; read DRO Y. Raise clear."
 inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of {{process.probe_y_set_in:.4dot}}: the head's axis runs along X. If not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", offset_band_mm = [-0.0254, 0.0254] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1090,7 +1090,7 @@ drilling = "none"
 sizing = "other"
 instruction = "3D probe in (console `M6 T99`). The ball beside the journal's operator side, about {{process.s9_check_behind_in:.2dot}} behind F (just clear of the jaws), level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_journal_in:.4dot}}` (O.D. to axis −.1243 − probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 Y-.1000`, `G0 X{{process.s9_check_dx_in:.4dot}}`, `G90`. Touch toward +Y again; read DRO Y. Raise clear."
 inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of {{process.probe_y_journal_in:.4dot}}: the head's axis runs along X. If not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", offset_band_mm = [-0.0254, 0.0254] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1191,7 +1191,7 @@ fluid = "knurl"
 settings = "lathe-knurl-1018"
 cut_diameter_mm = "{{process.stud_dia_mm}}"
 inspection = "One sharp, single-tracked straight pattern from the neck forward; the crests b + {{process.crest_stock_over_b_in:.4dot}} or more (b from the collar's tag), the aim: stock for the crests' turning. The 31 ridges: one anvil sits on a crest, the other across two, so the crests are the micrometer's reading + {{process.crest_read_low_in:.4dot}}."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", min_mm = 6.4516 }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1212,7 +1212,7 @@ feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{cad.knurl_dia_ref}}"
 diagram = { file = "diagrams/crests.svg", alt = "To scale, from above: the sharp-nose tool's point at Z+{{process.crest_to_z_in:.3dot}} in the neck, at the end of a crest pass toward the chuck; the crests' stock hatched." }
 inspection = "Crests b + {{cad.knurl_diametral_interference_min_in:.4dot}} to b + {{cad.knurl_diametral_interference_max_in:.4dot}}, b the collar's measured bore from its tag (the drawing's interference). If over: one more pass. If under: scrap; a new piece from Setup 1."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", offset_band_mm = "{{cad.knurl_diametral_interference_band_mm}}", nominal_mm = "{{cad.knurl_dia_ref}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
