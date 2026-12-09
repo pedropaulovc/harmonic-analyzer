@@ -5,9 +5,6 @@
   <rect class="fixture-vise" x="110.95" y="66.39" width="45.0" height="207.22"/>
   <rect class="clamp" x="155.95" y="75.39" width="45.0" height="27.0"/>
   <rect class="clamp" x="155.95" y="237.61" width="45.0" height="27.0"/>
-  <text class="label" x="40" y="52">3-jaw (schematic)</text>
-  <line class="leader" x1="134.95" y1="59" x2="134.95" y2="66.39"/>
-  <circle class="leader-dot" cx="134.95" cy="66.39" r="2"/>
   <rect class="part-kept" x="139.99" y="105.99" width="80.01" height="128.02"/>
   <rect class="part-kept" x="124.75" y="150.95" width="15.24" height="38.1"/>
   <rect class="part-kept" x="220.0" y="109.04" width="204.22" height="121.92"/>
@@ -23,10 +20,6 @@
   <text class="label" x="300" y="316">short of Z+{{process.foot_face_z_in:.2dot}}: the foot spigot Ø{{process.spigot_dia_in:.2dot}}</text>
   <line class="leader" x1="420.0" y1="290" x2="464.3" y2="234.55"/>
   <circle class="leader-dot" cx="464.3" cy="234.55" r="2"/>
-  <text class="label" x="20" y="290">head in the jaws over a brass</text>
-  <text class="label" x="20" y="306">shim, shoulder {{process.shoulder_out_in:.2dot}} out</text>
-  <line class="leader" x1="182.95" y1="275" x2="182.95" y2="235.81"/>
-  <circle class="leader-dot" cx="182.95" cy="235.81" r="2"/>
   <text class="label" x="470" y="52">MT3 dead centre (schematic)</text>
   <text class="label" x="470" y="68">in the end, a dab of {{fluid.centre}}</text>
   <line class="leader" x1="530" y1="74" x2="530" y2="152.1"/>

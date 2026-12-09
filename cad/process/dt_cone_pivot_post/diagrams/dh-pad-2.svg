@@ -37,16 +37,4 @@
   <text class="label" x="560" y="116">through both pads</text>
   <line class="leader" x1="557" y1="120" x2="343.37" y2="217.81"/>
   <circle class="leader-dot" cx="343.37" cy="217.81" r="2"/>
-  <text class="label" x="20" y="356">BS-0 head (schematic), carrier</text>
-  <text class="label" x="20" y="372">on the foot spigot, its tail</text>
-  <text class="label" x="20" y="388">shimmed in the driver slot</text>
-  <line class="leader" x1="190.56" y1="341" x2="190.56" y2="269.24"/>
-  <circle class="leader-dot" cx="190.56" cy="269.24" r="2"/>
-  <text class="label" x="560" y="372">BS-0 tailstock centre in</text>
-  <text class="label" x="560" y="388">the top spigot</text>
-  <line class="leader" x1="557" y1="360" x2="514.13" y2="242.0"/>
-  <circle class="leader-dot" cx="514.13" cy="242.0" r="2"/>
-  <text class="label" x="250" y="404">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
-  <line class="leader" x1="272.09" y1="389" x2="272.09" y2="307.57"/>
-  <circle class="leader-dot" cx="272.09" cy="307.57" r="2"/>
 </svg>

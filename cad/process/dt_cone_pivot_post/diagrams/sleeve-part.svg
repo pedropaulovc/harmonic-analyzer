@@ -5,9 +5,6 @@
   <rect class="fixture-vise" x="292.93" y="89.29" width="36.0" height="141.42"/>
   <rect class="clamp" x="328.93" y="96.49" width="36.0" height="21.6"/>
   <rect class="clamp" x="328.93" y="201.91" width="36.0" height="21.6"/>
-  <text class="label" x="40" y="52">3-jaw (schematic)</text>
-  <line class="leader" x1="158.6" y1="56" x2="312.13" y2="89.29"/>
-  <circle class="leader-dot" cx="312.13" cy="89.29" r="2"/>
   <rect class="part-rest" x="319.21" y="118.09" width="45.72" height="83.82"/>
   <rect class="part-rest" x="364.93" y="118.09" width="9.14" height="83.82"/>
   <rect class="part-rest" x="374.07" y="133.73" width="5.34" height="52.54"/>

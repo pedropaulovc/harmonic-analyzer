@@ -234,7 +234,7 @@ def _line(ctx: dict, key: str, start: str, index: int = 0) -> str:
         # The cross-bore helix turned climb (G3) inside the hole.
         ("cross_bore", "G2 X", 0, ("G2", "G3"), "cut"),
         # A mounting hole from the top moved into the moving jaw.
-        ("mount_drill", "G0 X", 1, "G0 X0.000 Y30.000", "keep_out"),
+        ("mount_drill", "G0 X", 0, "G0 X0.000 Y30.000", "keep_out"),
         # The M drill's first peck taken 13.9 deep, over the one-diameter peck.
         ("mount_drill", "G1 Z", 0, "G1 Z-20.000 F{feed}", "pecks"),
         # The journal bore moved past the top face, into the tailstock end.
