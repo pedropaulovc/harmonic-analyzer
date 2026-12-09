@@ -539,7 +539,7 @@ inspection = "The {{process.slot_nogo_pin_in:.3dot}} pin does NOT enter the test
 gauge_checks = [{ gauge = "pin-gauges", band_mm = ["{{process.slot_cut_min_mm}}", "{{process.slot_cut_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "If the {{process.slot_nogo_pin_in:.3dot}} pin enters: set another unchipped 1/8 in end mill at least .60 out, console `M6 T2`, and repeat the test plunge and the pin at X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_far_y_mm:in.4dot}} (the waste end by the moving jaw). It enters there too: do not run the rebate; get a 1/8 in end mill that passes and note the two failed cutters in the logbook."
+instruction = "If the {{process.slot_nogo_pin_in:.3dot}} pin enters: set another unchipped 1/8 in end mill at least .60 out, console `M6 T2`, and repeat Op 200's MDI with `G0 X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_far_y_mm:in.4dot}}` (the waste end by the moving jaw), then the pin. It enters there too: do not run the rebate; get a 1/8 in end mill that passes and note the two failed cutters in the logbook."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -952,4 +952,4 @@ instruction = "Fits after blackening: the plate's 2-56 screws and the 4-40 thumb
 instruction = "Still tight, a thread: chase it by hand with its tap, nothing larger: the 2-56 bottoming tap marked {{process.plate_tap_reach_mm:in.3dot}} from its point, stopped with the mark at the mating face; the 4-40 plug tap until its point just shows in the rebate, the roof untouched. Brush Brass Black into it, rinse, wipe on Barricade oil, try again. Still tight: scrap the block and make another from Setup 1; it pairs with the plate as Setup 12's last op says."
 
 [[setups.operations]]
-instruction = "Still tight, the rebate: try the {{cad.rebate_floor_rebate_height_min_in:.3dot}} gauge block in it. It does not slip in: scrape the burr as Setup 11 does and try again; still not, scrap the block and make another from Setup 1; it pairs with the plate as Setup 12's last op says. It slips in: the rebate is in its drawing and the stick is out of its own: the block is done; tag it STICK TIGHT, REBATE GAUGED and send the stick back to the MHA-MS-01 traveler."
+instruction = "Still tight, the rebate: try the {{cad.rebate_floor_rebate_height_min_in:.3dot}} gauge block in it. It does not slip in: scrape the burr as Setup 11 does; degrease the scraped edges, brush Brass Black on them, rinse, wipe on Barricade oil, and try the gauge block and the stick again; still not, scrap the block and make another from Setup 1; it pairs with the plate as Setup 12's last op says. It slips in: the rebate is in its drawing and the stick is out of its own: the block is done; tag it STICK TIGHT, REBATE GAUGED and send the stick back to the MHA-MS-01 traveler."

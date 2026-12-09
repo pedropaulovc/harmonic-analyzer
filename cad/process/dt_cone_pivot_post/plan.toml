@@ -691,7 +691,7 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }, { gauge = "dti", band_
 
 [[setups.operations]]
 instruction = "`G54` Y0, Z0: 3D probe on the head near the top face."
-instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball .40 above the head's axis, X about .15 left of the top face: touch the head from −Y, `G10 L20 P1 Y0`; Z up clear, across, down, touch from +Y, `G10 L20 P1 Y<half the work Y reading>`; Z up, over Y0, touch the head's top from above, `G10 L20 P1 Z<Dh/2>` (Dh the head reading written in Setup 2)."
+instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball .40 above the head's axis, X about .15 left of the top face: Y0 midway between the head's two sides as Reading a size says, from −Y first, Z up clear, across and down between them; Z up, over Y0, touch the head's top from above, `G10 L20 P1 Z<Dh/2>` (Dh the head reading written in Setup 2)."
 
 [[setups.operations]]
 instruction = "`G54` X0: 3D probe toward −X on the top face, {{process.probe_face_z_in:.2dot}} above the axis (clear of the spigot and the tailstock centre)."
@@ -1073,7 +1073,7 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }, { gauge = "dti", band_
 
 [[setups.operations]]
 instruction = "3D probe in. `G54` Y0, Z0 on the body about .75 toward the foot from the cone axis (between the pads and the foot face, the probe's body clear of the sleeve); `G54` X0 on the top face as in Setup 4, the sleeve level."
-instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball .40 above the axis about .75 left of the pads' axis: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up, over Y0 on the body's top, `G10 L20 P1 Z<Db/2>` (Db the body reading, Setup 3). Then Z up to `Z1.0000` (clear over the level sleeve), X right until the ball stands about .15 right of the top face, Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571); X right .2, Z up clear."
+instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball .40 above the axis about .75 left of the pads' axis: Y0 midway between the body's two sides as Reading a size says, from −Y first, Z up, across and down between them; Z up, over Y0 on the body's top, `G10 L20 P1 Z<Db/2>` (Db the body reading, Setup 3). Then Z up to `Z1.0000` (clear over the level sleeve), X right until the ball stands about .15 right of the top face, Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571); X right .2, Z up clear."
 
 [[setups.operations]]
 instruction = "Sleeve upright: 30 more crank turns the same way to the same hole; then the jack set back under the sleeve's N end, run up to touch. At X+{{process.separation_aim_in:.3dot}} touch the probe on the sleeve's −Y side at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}; read the work Y each time. Lower the jack, move the crank one hole of the 15-hole circle toward the readings agreeing, always arriving at the hole the standard way (going back: past it by half a turn, then forward onto it), raise the jack, and touch again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero."
@@ -1334,7 +1334,7 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.127] }]
 
 [[setups.operations]]
 instruction = "`G54` Y0: 3D probe on the head's sides; Z0: the top face; X0: the crank boss's N face, from F (Setup 13)."
-instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball about .30 below the top face beside the head: touch from −Y, `G10 L20 P1 Y0`; Z up, across, down, from +Y, `G10 L20 P1 Y<half the reading>`; Z up. Over the top face at Y.3000 beside the filed stub: `G10 L20 P1 Z0`. The ball at Y.3000, `Z-.5400`, left of the N face: touch toward +X, `G10 L20 P1 X<−F − .0571>` (N face −F − probe radius .0571); X left .2, Z up clear."
+instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball about .30 below the top face beside the head: Y0 midway between the head's two sides as Reading a size says, from −Y first, Z up, across and down between them; Z up. Over the top face at Y.3000 beside the filed stub: `G10 L20 P1 Z0`. The ball at Y.3000, `Z-.5400`, left of the N face: touch toward +X, `G10 L20 P1 X<−F − .0571>` (N face −F − probe radius .0571); X left .2, Z up clear."
 
 [[setups.operations]]
 fluid = "mill"
@@ -1375,7 +1375,7 @@ instruction = "Lower the jack screw (or the stack) and take it out; unclamp; the
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 on the first counterbore's centre; Z0 the top face: 3D probe."
-instruction_detailed = "3D probe in (console `M6 T99`, no Measure tool: it sets Z0). The ball in the counterbore, .13 below the top face: touch toward −X, `G10 L20 P1 X0`; toward +X, `G10 L20 P1 X<half the reading>`; `G0 X0`; toward −Y, `G10 L20 P1 Y0`; toward +Y, `G10 L20 P1 Y<half the reading>`; `G0 Y0`; Z up clear. Over the top face at `X.4000 Y0`: `G10 L20 P1 Z0`; Z up clear."
+instruction_detailed = "3D probe in (console `M6 T99`, no Measure tool: it sets Z0). The ball in the counterbore, .13 below the top face: X0 midway between its walls as Reading a size says, toward −X first; `G0 X0`; Y0 midway the same way, toward −Y first; `G0 Y0`; Z up clear. Over the top face at `X.4000 Y0`: `G10 L20 P1 Z0`; Z up clear."
 
 [[setups.operations]]
 fluid = "drill"
