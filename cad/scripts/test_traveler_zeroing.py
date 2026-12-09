@@ -91,6 +91,8 @@ KEEP_EDGE_FINDER: dict[str, dict[str, str]] = {
     },
     "pd_feed_rack": {
         "edge finder (900 rpm), its tip .008 over the crests": "the rod's centre stands .008 over the crests: the probe's 3 mm ball would meet the crests before the rod's widest point",
+        "the edge finder in": "the probe comes out before the edge finder goes in for the rod touches over the crests, which the probe's ball cannot reach",
+        "Edge finder out.": "the edge finder kept for the rod touches over the crests comes out after them",
     },
 }
 # Plans that keep a hand Z touch: {stem: {exact printed text: why the 3D
