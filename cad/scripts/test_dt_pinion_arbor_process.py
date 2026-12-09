@@ -241,3 +241,85 @@ def test_the_back_crowns_last_step_needs_the_dead_centre():
         z - back_end, dia / 2, AR_WIDTH_IN, AR_RISE_DEG, p["centre_mouth_in"]
     )
     assert room < 0.03
+
+
+def test_setup_7_steady_rest_and_leading_follow_rest_geometry():
+    """Setup 7 turns the Z+.41..1.00 stub with the steady rest at Z+4.0 and
+    turns the rest of the shaft (both journals, lands and relief) with the
+    leading follow rest at L <= .50 in; every lathe turning/facing op is
+    screened by turning_deflection (except Op 650 pending prechips follower
+    support on facing)."""
+    plan = _plan()
+    p = plan["parameters"]
+    f = _features()["features"]
+
+    # Setup 7 stickout and centre_z bound worst-case blank length + .25 rear-face stickout.
+    setup7 = plan["setups"][6]
+    assert set(setup7["uses"]) >= {"steady-rest", "follow-rest", "live-centre", "dead-centre"}
+    tool_refs = {t["id"]: t["ref"] for t in plan["tools"]}
+    assert tool_refs["steady-rest"] == "steady-rest-pm-1127"
+    assert tool_refs["follow-rest"] == "follow-rest-pm-1127"
+
+    max_back_apex_mm = (p["overall_max_in"] - p["head_rear_min_in"]) * IN
+    rear_face_stickout_mm = 0.25 * IN
+    assert setup7["lathe_hold"]["stickout_mm"] >= max_back_apex_mm + rear_face_stickout_mm - 0.05
+
+    # Stage 7a joint keeps the entire front journal inside Stage 7b (on the leading follow rest)
+    # and leaves >= 2.5 in carriage clearance to the steady rest at Z+4.0.
+    joint_mm = p["rest_joint_in"] * IN
+    steady_mm = p["steady_rest_z_in"] * IN
+    assert joint_mm < f["front_journal"]["station_nominal"]
+    assert steady_mm - joint_mm >= 2.5 * IN
+
+    # Stage 7b default leading follower: L = offset + pad_width/2 <= .50 in, stopping clear of neck.
+    sup7 = setup7["turning_support"]
+    assert sup7["kind"] == "follower"
+    assert sup7["side"] == "leading"
+    assert sup7["chuck_z_mm"] == pytest.approx(-rear_face_stickout_mm, abs=1e-3)
+    assert sup7["centre_z_mm"] >= max_back_apex_mm - 1e-3
+    assert sup7["disengage_z_mm"] == pytest.approx(joint_mm, abs=1e-3)
+    lead_mm = sup7["offset_mm"] + sup7["pad_width_mm"] / 2
+    assert lead_mm == pytest.approx(p["rest_lead_max_in"] * IN, abs=1e-3)
+    assert sup7["disengage_z_mm"] - lead_mm > f["neck"]["length_nominal"] + 2.0
+
+    # Walk all lathe ops: verify Stage 7a steady-rest overrides, Op 670 step-up clearance,
+    # and complete turning_deflection coverage across Setups 2, 3, 6 and 7.
+    op_num = 0
+    screened_ops: dict[int, dict] = {}
+    unscreened_spindle_ops: dict[int, str] = {}
+    for setup in plan["setups"]:
+        for op in setup["operations"]:
+            op_num += 10
+            if setup.get("machine_kind") != "lathe":
+                continue
+            if op["cut_kind"] in {"longitudinal_turning", "facing"}:
+                assert op.get("turning_cuts"), f"Op {op_num} missing turning_cuts"
+                screened_ops[op_num] = op
+            elif op.get("speed_kind") == "spindle":
+                unscreened_spindle_ops[op_num] = op.get("tool", "")
+
+    for stage7a_op in (430, 480, 490, 500):
+        sup = screened_ops[stage7a_op]["turning_support"]
+        assert sup["kind"] == "tailstock"
+        assert sup["centre_z_mm"] == pytest.approx(steady_mm, abs=1e-3)
+
+    # Op 670 relief rework disengages its leading follower strictly clear of the Z+4.20 step-up.
+    sup670 = screened_ops[670]["turning_support"]
+    assert sup670["kind"] == "follower" and sup670["side"] == "leading"
+    assert sup670["disengage_z_mm"] - (sup670["offset_mm"] + sup670["pad_width_mm"] / 2) > (
+        f["bond_relief"]["station_nominal"] + 1.0
+    )
+
+    # Only centre-drilling (Op 60), filing (Ops 360/410/700/710/740), and Op 650
+    # (relief-end facing with follow rest on, pending prechips follower-on-facing support)
+    # remain cut_kind = "other".
+    assert unscreened_spindle_ops == {
+        60: "centre-1",
+        360: "lathe-file",
+        410: "lathe-file",
+        650: "sharp",
+        700: "lathe-file",
+        710: "lathe-file",
+        740: "lathe-file",
+    }
+
