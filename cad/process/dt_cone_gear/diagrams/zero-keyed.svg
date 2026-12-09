@@ -10,13 +10,13 @@
   <rect class="cutter" x="231.25" y="168.00" width="112.50" height="99.00"/>
   <rect class="cutter" x="242.50" y="136.50" width="90.00" height="13.50"/>
   <path class="cutter" d="M253.75 136.50L253.75 70.00L258.94 74.00L264.13 70.00L269.33 74.00L274.52 70.00L279.71 74.00L284.90 70.00L290.10 74.00L295.29 70.00L300.48 74.00L305.67 70.00L310.87 74.00L316.06 70.00L321.25 74.00L321.25 136.50Z"/>
-  <line class="arrow" x1="192.75" y1="105.00" x2="192.75" y2="159.00"/>
+  <line class="arrow" x1="192.75" y1="121.00" x2="192.75" y2="159.00"/>
   <text class="label" x="186.8" y="141.0" text-anchor="end">jog Z down</text>
   <line class="centre-line" x1="400.00" y1="56.00" x2="400.00" y2="454.00"/>
   <circle class="part-rest" cx="400.00" cy="85.67" r="29.64"/>
   <line class="centre-line" x1="370.00" y1="85.67" x2="430.00" y2="85.67"/>
   <line class="dims" x1="526.00" y1="170.00" x2="526.00" y2="85.67"/>
-  <line class="dims" x1="449.00" y1="170.00" x2="535.00" y2="170.00"/>
+  <line class="dims" x1="449.00" y1="170.00" x2="530.00" y2="170.00"/>
   <line class="dims" x1="433.64" y1="85.67" x2="535.00" y2="85.67"/>
   <text class="label" x="532.0" y="123.8">A = R − K − G/2</text>
   <text class="label" x="532.0" y="139.8">(the axis over the block's top)</text>
