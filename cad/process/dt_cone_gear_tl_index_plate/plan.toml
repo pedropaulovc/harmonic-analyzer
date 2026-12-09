@@ -259,7 +259,12 @@ datum = "Programs dt-cone-gear-tl-index-plate-01-plate (T1–T4) and -03-outline
 diagram = { file = "diagrams/setup.svg", alt = "Plan, fixed jaw at the top: the blank in the vise on the spoil plate (hidden, narrower), the plate's outline and its holes, the #31 drill at the first hole of the 57-hole circle. Section across the jaws through the plate's centre: the parallels against the jaws, the spoil plate on them, the blank on it gripped by the jaws, the #31 drill to scale entering its spot." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 5.08], y_span_mm = ["{{process.blank_width_mm}}", 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.thickness_max_mm}}", "{{process.drill_15_64_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_15_64_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_width_mm}}", along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.thickness_min_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.blank_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
-beam = { axis = "y", hold = "solid", extent_mm = [0, "{{process.blank_width_mm}}"], seat = "the spoil plate under the blank's whole face", seat_mm = [0, "{{process.blank_width_mm}}"] }
+# The blank rests on the 1/2 in 6061 spoil plate, which spans the 4.75 in air
+# gap between the two 1 in x 1/8 in parallels (y = 3.175..123.825 mm) above
+# the vise bed. Under downward drill thrust the spoil plate carries the span
+# (sizing it at the blank's min X length and ignoring the blank's own parallel
+# stiffness is conservative).
+beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_width_mm}}"], supports_mm = ["{{process.parallel_thickness_mm}}", 123.825], section_mm = { x = "{{process.blank_length_min_mm}}", z = "{{process.spoil_thickness_mm}}" } }
 
 [[setups.operations]]
 instruction = "Two 1 in parallels on the vise bed, one against each jaw; the spoil plate on them, its 6 in along the jaws, centred, as in Holding. No blank yet."
@@ -325,8 +330,8 @@ sizing = "other"
 instruction = "Same file, `M6 T4` (1/4 end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet, set 2800): each counterbore once round at its depth; then the bore, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper, and once round at size. At the stop, {{fluid.mill}} on the four 15/64 holes."
 diagram = { file = "diagrams/cbore.svg", alt = "Section across the jaws through the plate's centre: the 1/4 end mill, to scale, at the floor of the counterbore on the moving jaw's side, the bore's 15/64 centre hole beside it." }
 settings = "endmill-carbide-3fl-1-4-6061"
-# The drills' thrust goes into the spoil plate (the setup's solid seat); a
-# side or slot cut's cross force and lift bend the blank between the jaws.
+# Under a side or slot cut's cross force and upward helix lift, the spoil plate
+# beneath the blank provides no restraint; the blank bends alone between the jaws.
 beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_width_mm}}"], supports_mm = [0, "{{process.blank_width_mm}}"], section_mm = { x = "{{process.blank_length_min_mm}}", z = "{{process.thickness_min_mm}}" } }
 milling_cuts = [
   { name = "counterbores", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = 3.8735, radial_woc_mm = 1.27, stations_mm = [55.499, 63.5, 79.502] },
@@ -346,8 +351,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Only on a bore under {{process.bore_min_mm:in.4dot}}: run dt-cone-gear-tl-index-plate-02-bore-spring (`M6 T4`, set 2800): once round the bore again at size, then op 120 again."
 settings = "endmill-carbide-3fl-1-4-6061"
-# The drills' thrust goes into the spoil plate (the setup's solid seat); a
-# side or slot cut's cross force and lift bend the blank between the jaws.
+# Under a side or slot cut's cross force and upward helix lift, the spoil plate
+# beneath the blank provides no restraint; the blank bends alone between the jaws.
 beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_width_mm}}"], supports_mm = [0, "{{process.blank_width_mm}}"], section_mm = { x = "{{process.blank_length_min_mm}}", z = "{{process.thickness_min_mm}}" } }
 milling_cuts = [
   { name = "bore spring", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.thickness_max_mm}}", radial_woc_mm = 0.0254, stations_mm = [63.5] },
@@ -362,8 +367,8 @@ sizing = "other"
 instruction = "Run dt-cone-gear-tl-index-plate-03-outline (`M6 T4`, set 2800): the OD anticlockwise, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper; the last lifts over four tabs, {{process.tab_width_mm:in.2dot}} wide. Plunges at {{process.plunge_feed_per_min_mm:in.1f}} in/min. At the stop, {{fluid.mill}} round the OD's line."
 diagram = { file = "diagrams/outline.svg", alt = "Plan: the OD's cutter path round the plate with the four tabs at the plate's left, right, back and front; the 1/4 end mill, to scale, lifting over the tab toward the fixed jaw on the last level. Section through it: the tab left standing on the spoil plate, the end mill's end at the tab's top." }
 settings = "endmill-carbide-3fl-1-4-6061"
-# The drills' thrust goes into the spoil plate (the setup's solid seat); a
-# side or slot cut's cross force and lift bend the blank between the jaws.
+# Under a side or slot cut's cross force and upward helix lift, the spoil plate
+# beneath the blank provides no restraint; the blank bends alone between the jaws.
 beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_width_mm}}"], supports_mm = [0, "{{process.blank_width_mm}}"], section_mm = { x = "{{process.blank_length_min_mm}}", z = "{{process.thickness_min_mm}}" } }
 milling_cuts = [
   { name = "outline", kind = "slot", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.level_depth_mm}}", radial_woc_mm = 6.35, traverse_mm = [10.287, 116.713] },
