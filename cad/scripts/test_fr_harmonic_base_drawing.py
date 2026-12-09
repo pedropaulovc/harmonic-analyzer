@@ -978,28 +978,28 @@ def test_socket_note_two_is_flagged_from_the_rows_under_note_one() -> None:
     assert sheet.SOCKET_NOTE_XY[0] + width < 0.215
 
 
-def test_front_seat_rows_band_their_y_loc_in_the_note_cell() -> None:
+def test_front_seat_rows_name_their_mate_over_the_y_loc_band() -> None:
     # #4225 owner default 2026-12-08, option (c): C1, C3 and C5, drilled in
     # clamping A, print .XXX in the native table and take the .XX row's ±.01
-    # on Y LOC in their own NOTE cells (machinist review of farm run
-    # 20261208T230245067Z: not in a numbered note away from the cell).
+    # on Y LOC in their own NOTE cells (review of run 20261208T230245067Z:
+    # not in a numbered note away from the cell), under the mate that holds
+    # the .XXX X LOC (review of run 20261208T231132938Z: name the mate).
     from _feature_requirements import requirements_for
     from _printed_tolerance import printed_band_mm
     import draw_fr_harmonic_base as sheet
 
-    assert sheet.FRONT_BAND_ROW_NOTE == "Y LOC <MOD-PM>.01"
     assert printed_band_mm(sheet.FRONT_BAND_Y_PLACES, unit=sheet.UNIT) == pytest.approx(0.254)
-    front = (part.LOCK_KNOB_XZ, part.HOLE_XZ[1], part.HOLE_XZ[3])
-    assert set(sheet.FRONT_BAND_SEATS) == set(front)
-    banded = {
-        station for station, text in sheet.HOLE_TABLE_ROW_NOTES.items()
-        if text == sheet.FRONT_BAND_ROW_NOTE
-    }
-    assert banded == set(front)
-    assert sheet.HOLE_TABLE_ROW_NOTES[part.HOLE_XZ[0]] == sheet.HOLE_TABLE_ROW_NOTES[part.HOLE_XZ[2]] == "MHA-FR-05"
-    assert sheet.HOLE_TABLE_ROW_NOTES[part.STOP_SCREW_XZ] == "MHA-DT-20"
-    # The printed cell is no wider than the column's SEE NOTE 1.
-    assert len(sheet.FRONT_BAND_ROW_NOTE.replace("<MOD-PM>", "±")) <= len(sheet.PIVOT_SEAT_FLAG)
+    notes = sheet.HOLE_TABLE_ROW_NOTES
+    assert notes[part.LOCK_KNOB_XZ] == "MHA-DT-20\nY LOC <MOD-PM>.01"
+    assert notes[part.HOLE_XZ[1]] == notes[part.HOLE_XZ[3]] == "MHA-FR-05\nY LOC <MOD-PM>.01"
+    assert notes[part.HOLE_XZ[0]] == notes[part.HOLE_XZ[2]] == "MHA-FR-05"
+    assert notes[part.STOP_SCREW_XZ] == "MHA-DT-20"
+    assert set(sheet.FRONT_BAND_SEATS) == {part.LOCK_KNOB_XZ, part.HOLE_XZ[1], part.HOLE_XZ[3]}
+    assert {station for station, text in notes.items() if "Y LOC" in text} == set(sheet.FRONT_BAND_SEATS)
+    # Each printed row is no wider than the column's SEE NOTE 1.
+    for text in notes.values():
+        for line in text.split("\n"):
+            assert len(line.replace("<MOD-PM>", "±")) <= len(sheet.PIVOT_SEAT_FLAG)
     assert "NOTE 3" not in sheet.DRAWING_NOTES
     rows = requirements_for(sheet)
     xxx = printed_band_mm(3, unit=sheet.UNIT)

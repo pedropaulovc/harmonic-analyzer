@@ -309,15 +309,20 @@ def socket_note(tags: list[str]) -> str:
 # MHA-DT-20's .31 notch keeps the lock stud .001 off its walls at the plate's
 # nominal pose (.006 at ±.005); test_fr_harmonic_base_drawing books both at
 # the printed bands. The native table prints one location precision, so
-# those rows' NOTE cells carry the band beside the .XXX cell (machinist
-# review of farm run 20261208T230245067Z: a band in a numbered note away from
-# its cell read as a second controlling value); X LOC keeps ±.005. The band
-# is the title block's, so the rows need no mate to justify it.
+# each of those rows' NOTE cells names its mate, as C2/C4 and B1 do (machinist
+# review of farm run 20261208T231132938Z: a .XXX row with no mate is over-
+# specified), over the Y LOC band beside the .XXX cell (review of run
+# 20261208T230245067Z: not in a numbered note away from it); X LOC keeps
+# ±.005. The two-row cells grow those three rows, so the R table stands lower.
 FRONT_BAND_Y_PLACES = 2  # the title block row whose ±.01 the cells print
-FRONT_BAND_ROW_NOTE = "Y LOC <MOD-PM>.01"
 FRONT_BAND_SEATS = tuple(xz for xz in (LOCK_KNOB_XZ, STOP_SCREW_XZ, *HOLE_XZ) if xz[1] < 0.0)
 if FRONT_BAND_SEATS != (LOCK_KNOB_XZ, *(xz for xz in HOLE_XZ if xz[1] < 0.0)) or len(FRONT_BAND_SEATS) != 3:
     raise AssertionError("the Y LOC band is the lock's and the two front hold-downs' only")
+
+
+def front_band_row_note(mate: str) -> str:
+    """A front seat's NOTE cell: its mate over its Y LOC band."""
+    return f"{mate}\nY LOC <MOD-PM>.01"
 
 
 # hb-render-6's sheet-2 notes at the default note height: 2.49 mm per
@@ -480,9 +485,9 @@ HOLE_ORIGIN_NOTE_XY = (0.165, 0.1775)
 # model-linked values. The column takes its width from the TAG and LOC
 # columns' slack, so the table keeps its native extent beside the notes lane.
 # Review b2: the other .XXX-located taps name the part whose pattern they
-# match -- MHA-FR-05's rear hold-downs C2/C4 and MHA-DT-20's stop; C1, C3
-# and C5 print their Y LOC band instead (FRONT_BAND_ROW_NOTE). The A1-A4
-# sockets cite numbered note 2, which names both the tube they fit and
+# match -- the four MHA-FR-05 hold-downs and MHA-DT-20's lock and stop; C1,
+# C3 and C5 add their Y LOC band on a second row (front_band_row_note). The
+# A1-A4 sockets cite numbered note 2, which names both the tube they fit and
 # MHA-FR-02, whose four column sockets their pattern matches.
 HOLE_TABLE_NOTE_COLUMN = "NOTE"
 HOLE_TABLE_NOTE_COLUMN_WIDTH = 0.029  # SEE NOTE 1 prints ~24.7 mm
@@ -491,10 +496,13 @@ HOLE_TABLE_ROW_NOTES: dict[tuple[float, float], str] = {
     STOP_SCREW_XZ: "MHA-DT-20",
     **dict.fromkeys(HOLE_XZ, "MHA-FR-05"),
     **dict.fromkeys(COLUMN_SOCKET_XZ, SOCKET_FLAG),
-    **dict.fromkeys(FRONT_BAND_SEATS, FRONT_BAND_ROW_NOTE),
+    LOCK_KNOB_XZ: front_band_row_note("MHA-DT-20"),
+    **dict.fromkeys(FRONT_BAND_SEATS[1:], front_band_row_note("MHA-FR-05")),
 }
 if len(HOLE_TABLE_ROW_NOTES) != 3 + len(HOLE_XZ) + len(COLUMN_SOCKET_XZ) or max(
-    len(note.replace("<MOD-PM>", "±")) for note in HOLE_TABLE_ROW_NOTES.values()
+    len(line.replace("<MOD-PM>", "±"))
+    for note in HOLE_TABLE_ROW_NOTES.values()
+    for line in note.split("\n")
 ) > len(PIVOT_SEAT_FLAG):
     raise AssertionError("hole-table notes overlap or outgrow the NOTE column")
 HOLE_TABLE_TAG_WIDTH = 0.013
@@ -1175,7 +1183,11 @@ def _check_hole_table_notes(
         HOLE_TABLE_NOTE_COLUMN if index == 0 else notes.get(index, "")
         for index, row in enumerate(cells)
     )
-    actual = tuple(row[4].upper() if index == 0 else row[4] for index, row in enumerate(cells))
+    # A two-row cell may read back with CRLF breaks.
+    actual = tuple(
+        row[4].upper() if index == 0 else row[4].replace("\r\n", "\n")
+        for index, row in enumerate(cells)
+    )
     if actual != expected:
         raise RuntimeError(f"hole-table NOTE column did not persist: {actual!r}")
     actual_width = sum(float(table.GetColumnWidth(column)) for column in range(5))
@@ -1519,8 +1531,11 @@ REFERENCE_TABLE_HOLES = tuple((x, z, REFERENCE_HOLE_DIA) for x, z in REFERENCE_H
 REFERENCE_TABLE_TAG = "R"
 REFERENCE_TABLE_PRECISION = 2
 REFERENCE_TABLE_NOTE = "TOOLING HOLE"
-# Left of the plan, under the main table and over note 1's block.
-REFERENCE_TABLE_ANCHOR = (0.018, 0.157)
+# Left of the plan, under the main table and over note 1's block: 14 mm
+# lower than before C1, C3 and C5's NOTE cells took a second row each (about
+# 4.1 mm a row, the two-row B1 row against a one-row row on farm run
+# 20261208T225611175Z's sheet 2), keeping the 6 mm gap under the main table.
+REFERENCE_TABLE_ANCHOR = (0.018, 0.143)
 REFERENCE_TABLE_NOTE_COLUMN_WIDTH = 0.033  # 12 glyphs at ~2.47 mm
 # The R table's own origin mark repeats the main table's X0 Y0; it is parked
 # on this non-printing layer.
@@ -2066,7 +2081,7 @@ for _tag, (_x, _z), _seat, _drill, _mate, _station_name, _spec_source in _TAPPED
             "nominal_dia": (_drill, (_spec_source,)),
             "thru": (True, (_spec_source,)),
             "tag": (_tag.upper(), _TABLE),
-            "mates": (_mate, ((_BUILD, _station_name),) if _front else ((_SELF, "HOLE_TABLE_ROW_NOTES"),)),
+            "mates": (_mate, ((_SELF, "HOLE_TABLE_ROW_NOTES"),)),
             "station": (limits(_HALF_LENGTH + _x, HOLE_TABLE_PRECISION, unit=UNIT), _sources),
             "station_nominal": (_HALF_LENGTH + _x, ((_BUILD, _station_name),)),
             "station_from": ("flange_west", _TABLE),
@@ -3340,6 +3355,10 @@ def build(adapter: Any) -> dict[str, str]:
     if table_height > HOLE_TABLE_ANCHOR[1] - 0.025:
         raise RuntimeError(
             f"base hole table exceeds the inner border: {table_height} m"
+        )
+    if HOLE_TABLE_ANCHOR[1] - table_height < REFERENCE_TABLE_ANCHOR[1] + 0.003:
+        raise RuntimeError(
+            f"base hole table ({table_height} m) runs within 3 mm of the R table"
         )
     drawing_model.EditRebuild3()
     _spread_hole_tags(hole_top, hole_table)
