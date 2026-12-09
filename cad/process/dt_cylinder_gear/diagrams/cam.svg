@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -70 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from the tailstock, to scale at 80 px/in: the fixture's Ø3.25 body in the 4-jaw, its four jaws (schematic size) on the body's rim, turning about the cam's axis; the gear (teeth not drawn) on its stub, bore .3402 off that axis, the Ø.47 washer and the Ø5/16 head of the 10-32 screw over the bore; the clock pin (Ø.0375 tip, at -.0708, +.9254 from the spindle's axis) in the notch; the Ø1.92 boss (shaded, removed) and the Ø1.204 cam; the AR tool's insert (schematic) at the cam. -->
   <rect class="paper" x="0" y="-70" width="760" height="430"/>
-  <text class="title" x="20" y="-48">Setup 7, Op 390: the cam turned on the fixture, eccentric to the bore (to scale, 80 px/in)</text>
+  <text class="title" x="20" y="-48">Setup 7, Op 400: the cam turned on the fixture, eccentric to the bore (to scale, 80 px/in)</text>
   <circle class="fixture-plate" cx="330" cy="152.78" r="130.0"/>
   <rect class="clamp" x="300" y="-17.22" width="60" height="40"/>
   <rect class="clamp" x="300" y="282.78" width="60" height="40"/>

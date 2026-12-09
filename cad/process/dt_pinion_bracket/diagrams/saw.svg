@@ -13,4 +13,8 @@
   <rect class="cutter" x="316" y="90" width="5.67" height="120"/>
   <text class="label" x="40" y="98">blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in: both straps end to end</text>
   <text class="label" x="40" y="240">the kerf on the bar's side of the line</text>
+  <circle class="leader" cx="319" cy="231" r="6"/>
+  <line class="leader" x1="314.76" y1="226.76" x2="323.24" y2="235.24"/>
+  <line class="leader" x1="314.76" y1="235.24" x2="323.24" y2="226.76"/>
+  <text class="label" x="332" y="236">blade fed down into the page (⊗): the arm lowered</text>
 </svg>
