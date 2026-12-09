@@ -3358,7 +3358,7 @@ def build(adapter: Any) -> dict[str, str]:
         )
     if HOLE_TABLE_ANCHOR[1] - table_height < REFERENCE_TABLE_ANCHOR[1] + 0.003:
         raise RuntimeError(
-            f"base hole table ({table_height} m) runs within 3 mm of the R table"
+            f"base hole table ({table_height} m) leaves less than 3 mm above the R table"
         )
     drawing_model.EditRebuild3()
     _spread_hole_tags(hole_top, hole_table)
