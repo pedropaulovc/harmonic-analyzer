@@ -485,12 +485,23 @@ bar_finish_level_mm = 25.781
 bar_block_height_mm = 25.4
 bar_block_cut_mm = 24.638
 # --- joint preparation and layout (Setup 6): bevel legs W1 .38, W2 .25,
-# W3 .50; the layout lines from the plate's edges and ends.
+# W3 .50; the layout lines from the plate's edges and ends. Setup 7 Op 180
+# checks both tacked ribs ±.010 with the 6 in calipers and two 1-2-3 blocks
+# (one 2 in tall on the weld table against the lower vertical face below the
+# W1/W2 bevel; for the cross rib, a second flat with its 3.000 in length
+# along X against the rib's W face between tacks, bringing 6.820 down to
+# cross_rib_gap_mm = 3.820 inside the 6 in calipers' range).
 w1_bevel_mm = 9.652
 w2_bevel_mm = 6.35
 w3_bevel_mm = 12.7
 long_rib_line_mm = 133.096
+long_rib_line_min_mm = 132.842
+long_rib_line_max_mm = 133.35
 cross_rib_line_mm = 173.228
+cross_rib_spacer_mm = 76.2
+cross_rib_gap_mm = 97.028
+cross_rib_gap_min_mm = 96.774
+cross_rib_gap_max_mm = 97.282
 wall_line_mm = 12.7
 wall_out_mm = 6.35
 wall_out_min_mm = 6.223
@@ -1141,9 +1152,12 @@ speed_kind = "other"
 tool = "welder"
 drilling = "none"
 sizing = "other"
-instruction = "Tack each rib to the plate: 1/2 in tacks at both of its ends on the plate and either side of the half-lap, on the side the drawing's W4 arrow names (the long rib's rear face, the cross rib's face toward the W end). Square each rib to the plate at every tack; the ribs' upper edges flush where they cross. Before W4, dry-fit: a wall held on its line at each cross-rib end, an end bar held against each plate end over the long rib's end."
-inspection = "Each rib's face {{process.long_rib_line_mm:in.3dot}} (long) or {{process.cross_rib_line_mm:in.3dot}} (cross) from the R edge or W end within .010, both ends (depth rod; the weld's pull and the plate's place take the rest of the drawing's ±.03). A .005 leaf enters at each rib end by its dry-fitted wall or share; tight: break those tacks, file, tack again."
-gauge_checks = "other"
+instruction = "Tack each rib on its W4 side (long rear, cross W): 1/2 in tacks at both of its ends on the plate and both sides of the half-lap, square, upper edges flush. Dry-fit walls on their lines at cross-rib ends and end bars against the plate ends over the long rib. Gauge both ends (calipers' inside jaws) to a 1-2-3 block 2 in tall against the edge below the bevel; cross rib adds a flat block ({{process.cross_rib_spacer_mm:in.3dot}} in along X on its W face between tacks)."
+inspection = "Long rib's rear face {{process.long_rib_line_min_mm:in.3dot}}–{{process.long_rib_line_max_mm:in.3dot}} from R; cross-rib block {{process.cross_rib_gap_min_mm:in.3dot}}–{{process.cross_rib_gap_max_mm:in.3dot}} from W ({{process.cross_rib_line_mm:in.3dot}} less {{process.cross_rib_spacer_mm:in.3dot}}; weld pull and plate placement take the rest of ±.03). A .005 leaf enters each dry-fitted end; out or tight: break tacks, reset or file, tack again."
+gauge_checks = [
+  { gauge = "calipers", band_mm = ["{{process.long_rib_line_min_mm}}", "{{process.long_rib_line_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.cross_rib_gap_min_mm}}", "{{process.cross_rib_gap_max_mm}}"] },
+]
 
 [[setups.operations]]
 speed_kind = "other"

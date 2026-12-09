@@ -89,6 +89,36 @@ def test_plan_binds_the_base_from_its_feature_export() -> None:
     assert set(re.findall(r"\{\{process\.(\w+)", PLAN_TEXT)) <= set(PLAN["parameters"])
 
 
+def test_setup_7_rib_checks_fit_inside_six_inch_calipers() -> None:
+    """#4279: Op 180 checks both tacked ribs with the owned 6 in calipers
+    (using a 3.000 in 1-2-3 block spacer for the 6.820 in cross-rib line)."""
+    p = PLAN["parameters"]
+    assert p["cross_rib_gap_mm"] == pytest.approx(p["cross_rib_line_mm"] - p["cross_rib_spacer_mm"])
+    for nominal, lo, hi in (
+        ("long_rib_line_mm", "long_rib_line_min_mm", "long_rib_line_max_mm"),
+        ("cross_rib_gap_mm", "cross_rib_gap_min_mm", "cross_rib_gap_max_mm"),
+    ):
+        assert p[nominal] - p[lo] == pytest.approx(0.254)
+        assert p[hi] - p[nominal] == pytest.approx(0.254)
+    op180 = PLAN["setups"][6]["operations"][1]
+    checks = op180["gauge_checks"]
+    assert isinstance(checks, list) and len(checks) == 2
+    caliper = SHOP["gauges"]["calipers"]
+    lo_cal, hi_cal = caliper["range_mm"]
+    for check, (lo_key, hi_key) in zip(
+        checks,
+        (
+            ("long_rib_line_min_mm", "long_rib_line_max_mm"),
+            ("cross_rib_gap_min_mm", "cross_rib_gap_max_mm"),
+        ),
+        strict=True,
+    ):
+        assert check["gauge"] == "calipers"
+        assert check["band_mm"] == [f"{{{{process.{lo_key}}}}}", f"{{{{process.{hi_key}}}}}"]
+        assert lo_cal <= p[lo_key] < p[hi_key] <= hi_cal
+        assert p[hi_key] - p[lo_key] >= caliper["resolution_mm"]
+
+
 def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
     assert ctx["numbers"] == {
         "em-3-8": 1,
