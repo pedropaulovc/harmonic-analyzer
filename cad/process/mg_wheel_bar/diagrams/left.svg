@@ -32,22 +32,20 @@
   <text class="datum-label" x="30" y="246">Z0 (F)</text>
   <line class="datum" x1="191" y1="196" x2="191" y2="222"/>
   <text class="datum-label" x="120" y="200">Y0 (T)</text>
-  <line class="leader" x1="236" y1="252" x2="236" y2="300"/>
-  <text class="label-halo" x="190" y="314">tip {{process.end_past_mm:in.3dot}} under F</text>
+  <line class="leader" x1="233" y1="252" x2="233" y2="304"/>
+  <text class="label" x="204" y="318">tip {{process.end_past_mm:in.3dot}}</text>
+  <text class="label" x="204" y="334">under F</text>
   <line class="leader" x1="281" y1="238" x2="330" y2="200"/>
   <text class="label" x="334" y="200">1/8 vise rod at B</text>
   <line class="leader" x1="270" y1="370" x2="360" y2="370"/>
   <text class="label" x="364" y="366">both 1-1/2 in parallels at the moving jaw,</text>
   <text class="label" x="364" y="382">under B, inside the jaws' sides</text>
-  <!-- Plan, fixed jaw at the top, 1 in = 25 px: X0 the milled left end at x 461.5, T at y 140; the hanger taps and the axle bore on the row .197 from T. -->
+  <!-- Plan, fixed jaw at the top, 1 in = 25 px: X0 the milled left end at x 461.5, T at y 140; the hanger taps and the axle bore (row .197 from T) are not drilled yet, so not drawn. -->
   <text class="title" x="430" y="60">Plan (fixed jaw at the top, 1 in = 25 px)</text>
   <rect class="clamp" x="472.5" y="110" width="156.2" height="30"/>
   <rect class="clamp" x="472.5" y="161" width="156.2" height="30"/>
   <rect class="part-removed" x="460" y="140" width="1.5" height="21"/>
   <rect class="part-kept" x="461.5" y="140" width="232.25" height="21"/>
-  <circle class="holes" cx="466.1" cy="144.9" r="1.4"/>
-  <circle class="holes" cx="476.1" cy="144.9" r="1.4"/>
-  <circle class="holes" cx="521.5" cy="144.9" r="2.3"/>
   <!-- The same end mill, the same place: Ø.5 = 12.5 px. -->
   <circle class="cutter" cx="455.25" cy="150.5" r="6.25"/>
   <line class="arrow" x1="442" y1="115" x2="442" y2="185"/>
@@ -59,10 +57,7 @@
   <line class="dims" x1="472.5" y1="192" x2="472.5" y2="230"/>
   <line class="leader" x1="466" y1="225" x2="530" y2="236"/>
   <text class="label" x="532" y="240">sawn end .50 out past the jaws</text>
-  <line class="dims" x1="461.5" y1="250" x2="521.5" y2="250"/>
-  <line class="dims" x1="521.5" y1="165" x2="521.5" y2="255"/>
-  <text class="label" x="470" y="268">axle {{cad.axle_bore_station_mm:in.4f}}</text>
   <text class="label" x="430" y="300">2X hanger #43 at {{cad.hanger_tap_1_station_in:.3f}} &amp; {{cad.hanger_tap_2_station_in:.3f}}; axle 3/16</text>
   <text class="label" x="430" y="316">at {{cad.axle_bore_station_mm:in.4f}}, from the left end, {{cad.axle_bore_height_in:.3dot}} from T;</text>
-  <text class="label" x="430" y="332">each drill: its own op's picture</text>
+  <text class="label" x="430" y="332">not drilled yet: each drill in its own op's picture</text>
 </svg>

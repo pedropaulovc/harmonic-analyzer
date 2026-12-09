@@ -315,13 +315,6 @@ VIEWS: dict[str, View] = {
         Frame(78 / MM_PER_IN, (30, 100), y_up=False),
         _wheel_bar_row(),
     ),
-    # Comment: 1 in = 25 px, X0 the milled left end at x 461.5, T at y 140.
-    "mg_wheel_bar left plan": View(
-        "mg_wheel_bar/diagrams/left.svg",
-        Frame(25 / MM_PER_IN, (461.5, 140), y_up=False),
-        _wheel_bar_row(clamps=()),
-        region=(400, 0, 780, 260),
-    ),
     # Comment: 1 in = 35 px, X0 the milled left end at x 420, T at y 140.
     "mg_wheel_bar right plan": View(
         "mg_wheel_bar/diagrams/right.svg",
