@@ -845,7 +845,7 @@ def context(
     # the nose end, then zigzag X passes to the foot's station and back.
     neck_top = neck_raw + r
     neck_in = _r(part_max - r + FACE_OVERHANG_MM)
-    # The offcut spacer of Setups 7 and 8 stands on the vise bed, F to O up,
+    # The offcut spacer of Setups 8 and 9 stands on the vise bed, F to O up,
     # a sawn face flush with the jaws' far end, past the stacks' or the
     # parallels' ends: offcut_long along the jaws, width tall.
     offcut_long = blank_max - seat_skim - part_min - p["kerf_in"] * IN

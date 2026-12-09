@@ -657,9 +657,25 @@ def context(
     _agree(plan, "thumb_tip_height_mm", thumb_tip)
     if height - thumb_tip >= ceiling - 1.0:
         raise ValueError("the thumb drill's point comes within 1 mm of the roof")
-    roof_low = height - f["rebate_ceiling"]["roof_thickness"][1]
-    if p["thumb_tap_reach_mm"] > roof_low - 0.25:
-        raise ValueError("the thumb tap's reach comes within .010 of the lowest roof")
+    # The tap stop is set per part from the locating edge: the part's own
+    # height H (Op 160) less its own roof R (Op 220) less the clearance, so the
+    # point stops that clearance under the roof whatever H and R read inside
+    # their bands; it passes the floor by the rebate height less the clearance.
+    # thumb_tap_reach_mm is that stop at the nominal H and R.
+    clear = p["thumb_tap_roof_clear_mm"]
+    if clear < 0.25:
+        raise ValueError(
+            f"thumb_tap_roof_clear_mm {clear:g} leaves under .010 under the roof"
+        )
+    if f["rebate_floor"]["rebate_height"][0] - clear <= 0.0:
+        raise ValueError(
+            "thumb_tap_roof_clear_mm: the tap's point does not pass the rebate floor"
+        )
+    _agree(
+        plan,
+        "thumb_tap_reach_mm",
+        height - mid(f["rebate_ceiling"]["roof_thickness"]) - clear,
+    )
     if p["thumb_tap_reach_mm"] <= model_floor:
         raise ValueError("the thumb tap's reach does not pass the rebate floor")
     spot_rpm, spot_feed = _setting(plan, shop, "thumb spot")

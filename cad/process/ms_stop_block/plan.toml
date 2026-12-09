@@ -191,11 +191,15 @@ spot_dia_mm = 2.032
 peck_43_mm = 2.032
 thumb_drill_past_mm = 0.5
 thumb_tip_height_mm = 4.51
-# Tap reaches below the face the tap enters, read on the DRO: the 4-40 plug
-# tap's point .450 up from the locating edge (into the rebate, .020 under the
-# roof: a plug tap's 3-5 thread lead then ends inside the rebate, the thread
-# full through the floor); both 2-56 taps' points .280 below the mating face
-# (past the .255 thread, short of the .295 drilled depth).
+# Tap reaches below the face the tap enters, read on the DRO. The 4-40 plug
+# tap stops per part: the locating end's height H (Op 160) less its roof R
+# (Op 220) less thumb_tap_roof_clear_mm (.020), so its point is .020 under
+# that roof whatever H and R read in their bands, and a plug tap's 3-5
+# thread lead ends inside the rebate, the thread full through the floor;
+# thumb_tap_reach_mm is that stop at the nominal H and R (cam.py checks
+# both). Both 2-56 taps' points .280 below the mating face (past the .255
+# thread, short of the .295 drilled depth).
+thumb_tap_roof_clear_mm = 0.508
 thumb_tap_reach_mm = 11.43
 plate_tap_reach_mm = 7.112
 # Feeds the holes run (mm/min), the shop settings' (shop/ms.toml
@@ -375,7 +379,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_width_m
 
 [[setups.operations]]
 instruction = "`G54` X0 the slice's left end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the slice toward +Y, `G10 L20 P1 Y-.0571`; on the slice's LEFT end (L) toward +X, `G10 L20 P1 X-.0571`."
+instruction_detailed = "3D probe: its ball .10 below the jaw top (above the parallel), on the fixed jaw's face beside the slice toward +Y, `G10 L20 P1 Y-.0571`; on the slice's LEFT end (L) toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced back face, the sawn top's high point less the {{process.back_skim_mm:in.3dot}} skim."
@@ -487,7 +491,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stop-block-04-height (`M6 T1`; set 2800): face the top down to Z {{cad.envelope_y_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.height_top_mm:in.3dot}}. Unclamp; calipers the height at both ends and write each down: the chamfer legs (Ops 290 and 360) are taken from them."
+instruction = "Run ms-stop-block-04-height (`M6 T1`; set 2800): face the top down to Z {{cad.envelope_y_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.height_top_mm:in.3dot}}. Unclamp; calipers the height at both ends and write each down, the end-L one as H: the chamfer legs (Ops 290 and 360) and the thumb tap's stop (Op 450) are taken from them."
 settings = "stop-em-half-c360"
 inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}, locating edge to top face, calipers at both ends. The rebate is set from the top face, so aim {{cad.top_face_height_in:.3dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_face_height_band_mm}}" }]
@@ -515,7 +519,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}
 
 [[setups.operations]]
 instruction = "`G54` X0 the top face (left), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the slice toward +Y, `G10 L20 P1 Y-.0571`; on the slice's TOP face (left) toward +X, its ball .10 below the mating face, `G10 L20 P1 X-.0571`."
+instruction_detailed = "3D probe: its ball .10 below the jaw top (above the parallel), on the fixed jaw's face beside the slice toward +Y, `G10 L20 P1 Y-.0571`; on the slice's TOP face (left) toward +X, its ball .10 below the mating face, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "Sight the square 1/8 in carbide end mill's cutting corners under a loupe before loading (its corner cuts the rebate's R{{cad.rebate_corner_radius_max_in:.3dot}} MAX roof-to-back corner; replace a chipped cutter). `G54` Z0: the mating face, touched with the 3D probe."
@@ -542,9 +546,9 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stop-block-05-rebate (`M6 T2`, 1/8 in end mill; set 2800): it slots the rebate down its middle in levels of {{process.rebate_step_mm:in.3dot}} to Z −{{process.rebate_depth_aim_mm:in.4dot}}, plunging at a slot end at half feed, then finishes the floor wall and the ceiling full depth, each {{process.rebate_wall_mm:in.4dot}}. Air blast the chips out; no flood. Measure it still clamped, near both ends of the cut and midway."
+instruction = "Run ms-stop-block-05-rebate (`M6 T2`, 1/8 in end mill; set 2800): it slots the rebate down its middle in levels of {{process.rebate_step_mm:in.3dot}} to Z −{{process.rebate_depth_aim_mm:in.4dot}}, plunging at a slot end at half feed, then finishes the floor wall and the ceiling full depth, each {{process.rebate_wall_mm:in.4dot}}. Air blast the chips out; no flood. Measure it still clamped, near both ends of the cut and midway; write the roof at the end-L end down as R (Op 450's tap stop)."
 settings = "stop-em-eighth-c360"
-inspection = "Calipers: height {{cad.rebate_floor_rebate_height_min_in:.3dot}}–{{cad.rebate_floor_rebate_height_max_in:.3dot}} (inside jaws); roof {{cad.rebate_ceiling_roof_thickness_min_in:.3dot}}–{{cad.rebate_ceiling_roof_thickness_max_in:.3dot}} (jaw tips in the rebate and on the top face); depth {{cad.rebate_back_rebate_width_min_in:.3dot}}–{{cad.rebate_back_rebate_width_max_in:.3dot}} (depth rod), the back wall {{cad.back_face_back_wall_min_in:.3dot}}–{{cad.back_face_back_wall_max_in:.3dot}} (Op 90's depth written down, less it). Corner sharp (R{{cad.rebate_corner_radius_max_in:.3dot}} MAX); ceiling Ra {{process.ceiling_ra_uin:d}} µin: no step catches a fingernail."
+inspection = "Calipers: height {{cad.rebate_floor_rebate_height_min_in:.3dot}}–{{cad.rebate_floor_rebate_height_max_in:.3dot}} (inside jaws); roof {{cad.rebate_ceiling_roof_thickness_min_in:.3dot}}–{{cad.rebate_ceiling_roof_thickness_max_in:.3dot}} (jaw tips in the rebate and on the top face); depth {{cad.rebate_back_rebate_width_min_in:.3dot}}–{{cad.rebate_back_rebate_width_max_in:.3dot}} (depth rod), back wall {{cad.back_face_back_wall_min_in:.3dot}}–{{cad.back_face_back_wall_max_in:.3dot}} (Op 90's depth less it). Corner R{{cad.rebate_corner_radius_max_in:.3dot}} MAX: held by Op 190's cutter check. Ceiling Ra {{process.ceiling_ra_uin:d}} µin: no step catches a fingernail."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.rebate_floor_rebate_height_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.rebate_ceiling_roof_thickness_band_mm}}" },
@@ -668,7 +672,7 @@ instruction = "Before the block goes in, `G54` Z0: the parallels' top, the jaws 
 
 [[setups.operations]]
 instruction = "The block clamped as Holding says: `G54` X0 the far end (right), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "The block clamped as Holding says. 3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; on the far end (RIGHT) toward −X, `G10 L20 P1 X.0571` (far end .0000 + probe radius .0571)."
+instruction_detailed = "The block clamped as Holding says. 3D probe: its ball .10 below the jaw top (above the parallel), on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; on the far end (RIGHT) toward −X, `G10 L20 P1 X.0571` (far end .0000 + probe radius .0571)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -706,7 +710,7 @@ instruction_detailed = "Before the block goes in, the parallels in place and the
 
 [[setups.operations]]
 instruction = "The block clamped as Holding says: `G54` X0 the locating end (right), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "The block clamped as Holding says. 3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; on the locating end (RIGHT) toward −X, `G10 L20 P1 X.0571` (locating end .0000 + probe radius .0571)."
+instruction_detailed = "The block clamped as Holding says. 3D probe: its ball .10 below the jaw top (above the parallel), on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; on the locating end (RIGHT) toward −X, `G10 L20 P1 X.0571` (locating end .0000 + probe radius .0571)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -759,8 +763,8 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Tap by hand under the tap guide, spindle off: the spring keeps the point in the wrench as the tap feeds. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z less {{process.thumb_tap_reach_mm:in.3dot}}: the point is then in the rebate, .020 under the roof, and the thread full through the floor. Never past it: the roof is not to be touched."
-instruction_detailed = "Tap's point in the hole; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn. To read, push the point fully home again: stop at the noted Z less {{process.thumb_tap_reach_mm:in.3dot}}."
+instruction = "Tap by hand under the tap guide, spindle off: the spring keeps the point in the wrench as the tap feeds. Read the depth with the point pushed fully home: stop when the DRO Z reads `<noted Z − (H − R − {{process.thumb_tap_roof_clear_mm:in.4dot}})>` (H the locating end's Op 160 height, R Op 220's roof at end L, − roof clearance {{process.thumb_tap_roof_clear_mm:in.4dot}}); for {{cad.top_face_height_in:.3dot}} and {{process.roof_aim_mm:in.3dot}}, the noted Z less {{process.thumb_tap_reach_mm:in.3dot}}. The point is then {{process.thumb_tap_roof_clear_mm:in.3dot}} under the roof, the thread full through the floor. Never past it."
+instruction_detailed = "Tap's point in the hole; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn. To read, push the point fully home again: stop at the noted Z − (H − R − {{process.thumb_tap_roof_clear_mm:in.4dot}})."
 fluid = "tap"
 feed = "by hand, T-handle tap wrench"
 
@@ -839,7 +843,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 the locating edge (right), Y0 the fixed jaw's face: 3D probe. Z0 is not used: the tap files move Z only to the machine top."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; on the locating edge (RIGHT) toward −X, `G10 L20 P1 X.0571` (locating edge .0000 + probe radius .0571)."
+instruction_detailed = "3D probe: its ball .10 below the jaw top (above the parallel), on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; on the locating edge (RIGHT) toward −X, `G10 L20 P1 X.0571` (locating edge .0000 + probe radius .0571)."
 
 [[setups.operations]]
 instruction = "The 2-56 taps go in the T-handle tap wrench with the centre hole in its top, one at a time; measure each from its point to the wrench's centre hole."
