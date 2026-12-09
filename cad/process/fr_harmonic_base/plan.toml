@@ -380,10 +380,10 @@ finish_a_jog_lo_mm = 12.7
 finish_a_jog_hi_mm = 148.3995
 finish_b_jog_lo_mm = 19.0647
 finish_b_jog_hi_mm = 148.3995
-socket_a_jog_lo_mm = 19.0647
-socket_a_jog_hi_mm = 112.014
+socket_a_jog_lo_mm = 16.7493
+socket_a_jog_hi_mm = 120.0785
 socket_b_jog_lo_mm = 19.0647
-socket_b_jog_hi_mm = 112.014
+socket_b_jog_hi_mm = 120.0785
 cross_jog_lo_mm = 51.687
 cross_jog_hi_mm = 6.35
 
