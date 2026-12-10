@@ -1015,7 +1015,7 @@ speed_kind = "other"
 tool = "saw-arbor"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`), the head where ch-connecting-rod-06-bore left it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the blanks. Take out T1 in its Weldon holder. Wipe the R8 stepped saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight). Do not move the blanks. Loads after the first: the saw is still clamped on it."
+instruction = "Spindle off at its switch, stopped, the head where ch-connecting-rod-06-bore left it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the blanks. Take out T1 in its Weldon holder. Wipe the R8 stepped saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight). Do not move the blanks. Loads after the first: the saw is still clamped on it."
 inspection = "Loads after the first: both witness lines on the saw (drawn below) unbroken. A line broken: the saw has turned on the arbor: do the first-load saw ops below again (wipe, torque, new witness lines, A and R) before any cut."
 gauge_checks = "other"
 
@@ -1061,7 +1061,7 @@ speed_kind = "spindle"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-connecting-rod-07-slot (the saw; set 100): first one light pass along +Y across the whole load, {{process.slot_light_mm:in.3dot}} into both forks' crowns, the saw's lower face {{process.saw_low_mm:in.4dot}} above Z0 (conventional: clockwise right of the forks, each tooth cuts from the floor outward; fed the other way the saw would climb and turn on the arbor). The file then stops (`M0`): spindle off, the saw raised clear past the fixed jaw."
+instruction = "Run ch-connecting-rod-07-slot (the saw; set 100): first one light pass along +Y across the whole load, {{process.slot_light_mm:in.3dot}} into both forks' crowns, the saw's lower face {{process.saw_low_mm:in.4dot}} above Z0 (conventional: clockwise right of the forks, each tooth cuts from the floor outward; fed the other way the saw would climb and turn on the arbor). The file then stops (`M0`), the saw raised clear past the fixed jaw: spindle off at its switch, stopped."
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 fluid = "saw"
@@ -1070,8 +1070,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "At ch-connecting-rod-07-slot's `M0` stop, the spindle stopped: look at both witness lines on the saw."
-inspection = "Both unbroken: Cycle Start (the file restarts the spindle; 100 still set). A line broken: the saw has slipped on the arbor: do not restart; Reset, do the first-load saw ops and the Z0 touch-off again, then run the file again from its start."
+instruction = "At ch-connecting-rod-07-slot's `M0` stop, spindle off at its switch, stopped: look at both witness lines on the saw."
+inspection = "Both unbroken: hands clear, spindle on at its switch (100 still set), Cycle Start. A line broken: the saw has slipped on the arbor: do not restart; Reset, do the first-load saw ops and the Z0 touch-off again, then run the file again from its start."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1089,7 +1089,7 @@ milling_cuts = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Every load, ch-connecting-rod-07-slot ended, spindle stopped, still clamped: the witness lines and the slot of the fork against the fixed jaw." },
+  { kind = "action", text = "Every load, ch-connecting-rod-07-slot ended, spindle off at its switch, stopped, still clamped: the witness lines and the slot of the fork against the fixed jaw." },
   { kind = "check", text = "Lines unbroken; width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .1040 gauge block enters, the .1080 does not." },
   { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z<the DRO Z − s>`, s = .1040 − the largest block that enters + .001; run ch-connecting-rod-07-slot again; check again. A line broken: redo the first-load saw ops before the next load." },
 ]

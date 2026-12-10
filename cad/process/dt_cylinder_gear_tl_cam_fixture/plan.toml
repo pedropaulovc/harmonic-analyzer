@@ -450,7 +450,7 @@ speed_kind = "spindle"
 tool = "reamer-0615"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T5` (the .0615 reamer, at least {{process.ream_0615_out_min_in:.2dot}} out of the chuck; set 2585): ream the clock-pin hole blind, its end at Z{{process.pin_ream_tip_mm:in.4dot}}, fed in and fed out. The file ends with the spindle stopped and the reamer raised clear."
+instruction = "Same file, `M6 T5` (the .0615 reamer, at least {{process.ream_0615_out_min_in:.2dot}} out of the chuck; set 2585): ream the clock-pin hole blind, its end at Z{{process.pin_ream_tip_mm:in.4dot}}, fed in and fed out. The file ends with the reamer raised clear; spindle off at its switch, stopped."
 diagram = { file = "diagrams/mill-ream-pin.svg", alt = "To scale, the same section: the .0615 reamer in the clock-pin hole, its end {{process.pin_ream_station_in:.3dot}} below the front face, inside the drilled hole; its lead chamfer drawn schematic." }
 settings = "dt-cam-fixture-ream-0615-1018"
 milling_cuts = [

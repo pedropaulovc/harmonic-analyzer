@@ -366,7 +366,7 @@ speed_kind = "spindle"
 tool = "endmill"
 drilling = "none"
 sizing = "other"
-instruction = "Run the wheel's hub file (`M6 T1`, 1/4 in end mill, at least {{process.endmill_out_min_in:.2dot}} out of the collet; set 2800): the hub milled off in levels of {{process.hub_level_mm:in.3dot}} at most, each entered by one helical turn down round the outermost circle (inside the teeth), then circles from just inside the gap pins in to the supplied bore, the last level at Z0. The file ends with the cutter raised and the spindle stopped."
+instruction = "Run the wheel's hub file (`M6 T1`, 1/4 in end mill, at least {{process.endmill_out_min_in:.2dot}} out of the collet; set 2800): the hub milled off in levels of {{process.hub_level_mm:in.3dot}} at most, each entered by one helical turn down round the outermost circle (inside the teeth), then circles from just inside the gap pins in to the supplied bore, the last level at Z0. The file ends with the cutter raised; spindle off at its switch, stopped."
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 inspection = "Flush (drawing: HUB REMOVED FLUSH): the square's blade on edge across the plate along X, over where the hub stood; no step a fingernail catches, at most a witness line, and the blade does not rock."
 gauge_checks = "other"
@@ -430,7 +430,7 @@ speed_kind = "spindle"
 tool = "drill-40"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.pin_hole_a_dia_band_mm}}", depth_mm = 3.308 }
-instruction = "Same file, `M6 T4` (#40, {{process.drill_out_min_in:.2dot}}–{{process.drill_out_max_in:.2dot}} out of the chuck: short, so it starts in its spot without bending; set 2369): both pin holes through, no peck. The file ends with the drill raised and the spindle stopped: still clamped, try the bore."
+instruction = "Same file, `M6 T4` (#40, {{process.drill_out_min_in:.2dot}}–{{process.drill_out_max_in:.2dot}} out of the chuck: short, so it starts in its spot without bending; set 2369): both pin holes through, no peck. The file ends with the drill raised; spindle off at its switch, stopped: still clamped, try the bore."
 diagram = { file = "diagrams/drill.svg", alt = "Op 100, to scale, the 24-tooth wheel drawn. From above: the #40 drill in pin hole 1, the two holes in line with two teeth, 7.5° off the line of the gap pins; the drilled bore. Seen from +X, cut through pin hole 1 and the axis: the drill through the plate, its point in the air between the parallels." }
 settings = "pd-removable-drill-40-steel"
 hole_depth_mm = 3.308

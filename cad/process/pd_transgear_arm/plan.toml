@@ -489,7 +489,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Still clamped, blow out the chips: the pivot bore."
-inspection = "Pivot bore (drawing: Ø.196 +.004/0): the .196 pin enters by hand, the .200 pin does not. .196 stops: scrape both mouths' burrs, gauge again; still stops, still clamped: the #8 drill (.199) in T5's chuck, console `M6 T5`; set 1600, `M3`; `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z1.0000`, `G0 Z.4000`, `G1 Z{{process.drill_8_tip_mm:in.4dot}} F3.2`, `G0 Z1.0000`, `M5`; gauge again. .200 enters: oversize; scrap it and make another from Setup 1."
+inspection = "Pivot bore Ø.196 +.004/0: the .196 pin enters by hand, the .200 pin does not. .196 stops: scrape both mouths' burrs, gauge again; still stops, still clamped: the #8 drill (.199) in T5's chuck, console `M6 T5`; spindle on, set 1600; `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z1.0000`, `G0 Z.4000`, `G1 Z{{process.drill_8_tip_mm:in.4dot}} F3.2`, `G0 Z1.0000`, `M5`; spindle off at its switch, stopped; gauge again. .200 enters: oversize; scrap it, another from Setup 1."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.pivot_bore_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -499,7 +499,7 @@ gauge_checks = [{ gauge = "pin-gauges", nogo_mm = 3.2258 }]
 
 [[setups.operations]]
 instruction = "The spot face: its depth below the rear face (the calipers' depth rod), subtracted from the thickness written at the blank's left end (the pivot end)."
-inspection = "Spot face floor {{cad.spot_face_floor_min_in:.4dot}}–{{cad.spot_face_floor_max_in:.4dot}} above face A (that thickness less the depth); Ø{{cad.spot_face_dia_min_in:.3dot}}–{{cad.spot_face_dia_max_in:.3dot}} (the calipers' inside jaws). Floor high by E, still clamped: console `M6 T4`; set 2800, `M3`; `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z1.0000`, `G0 Z.4000`, `G1 Z<{{cad.spot_face_floor_in:.4dot}} − E> F1.4` (spot face floor {{cad.spot_face_floor_in:.4dot}} − E, the excess), `G0 Z1.0000`, `M5`; check again. Floor low or Ø outside: scrap it and make another from Setup 1."
+inspection = "Spot face floor {{cad.spot_face_floor_min_in:.4dot}}–{{cad.spot_face_floor_max_in:.4dot}} above face A (that thickness less the depth); Ø{{cad.spot_face_dia_min_in:.3dot}}–{{cad.spot_face_dia_max_in:.3dot}} (the calipers' inside jaws). Floor high by E, still clamped: console `M6 T4`; spindle on, set 2800; `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z1.0000`, `G0 Z.4000`, `G1 Z<{{cad.spot_face_floor_in:.4dot}} − E> F1.4` (E the excess), `G0 Z1.0000`, `M5`; spindle off at its switch, stopped; check again. Floor low or Ø outside: scrap it, another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.spot_face_floor_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.spot_face_dia_band_mm}}" },
@@ -641,8 +641,8 @@ tool = "em-quarter"
 drilling = "none"
 sizing = "other"
 instruction = "If the station is over: set `G54` X on the square end and cut it back by D, straight passes along Y with the 1/4 in end mill's side at full depth, at most .010 a pass; set 2800."
-instruction_detailed = "If the station is over: 3D probe on the square end's face toward −X at Y −1.5000, its ball at mid-thickness: `G10 L20 P1 X{{process.end_x_set_mm:in.4dot}}` (square end station {{process.arm_end_on_plate_mm:in.4dot}} + probe radius .0571). Console `M6 T11`; set 2800, `M3`; each pass `G0 X<its X> Y-1.0500`, `G0 Z1.0000`, `G1 Z-.0100 F1.0`, `G1 Y-1.9500 F14.3`, `G0 Z1.0000`; then `M5`. Passes at X {{process.end_cut_x_mm:in.4dot}} less .010, .010 lower each, the last at {{process.end_cut_x_mm:in.4dot}} less D (that one alone if D ≤ .010)."
-inspection = "Arm lifted off, the station as in Op 280 and the width across the corners (it grows about .085 x D): station {{cad.end_face_station_min_in:.2f}}–{{cad.end_face_station_max_in:.2f}}, width {{cad.end_face_width_min_in:.2f}}–{{cad.end_face_width_max_in:.2f}}. Both in band: Setup 4. Still over: both ops again. Station under or width over: scrap it and make another from Setup 1."
+instruction_detailed = "If the station is over: 3D probe on the square end's face toward −X at Y −1.5000, its ball at mid-thickness: `G10 L20 P1 X{{process.end_x_set_mm:in.4dot}}` (square end station {{process.arm_end_on_plate_mm:in.4dot}} + probe radius .0571). Console `M6 T11`; spindle on, set 2800; each pass `G0 X<its X> Y-1.0500`, `G0 Z1.0000`, `G1 Z-.0100 F1.0`, `G1 Y-1.9500 F14.3`, `G0 Z1.0000`. Passes at X {{process.end_cut_x_mm:in.4dot}} less .010, .010 lower each, the last at {{process.end_cut_x_mm:in.4dot}} less D (that one alone if D ≤ .010)."
+inspection = "Spindle row first; arm lifted off, the station as in Op 280 and the width across the corners (it grows about .085 x D): station {{cad.end_face_station_min_in:.2f}}–{{cad.end_face_station_max_in:.2f}}, width {{cad.end_face_width_min_in:.2f}}–{{cad.end_face_width_max_in:.2f}}. Both in band: Setup 4. Still over: both ops again. Station under or width over: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.end_face_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.end_face_width_band_mm}}" },

@@ -1729,7 +1729,7 @@ fluid = "ream"
 # Op 560's sweep holds square to the table: the drawing's perpendicularity
 # to A. Not printed (rule T15).
 instruction = "Same file, `M6 T11` (the .1240 reamer; set 300): the rear ream in and out at feed; the reamer sizes it."
-inspection = "At the `M6 T12` stop, spindle stopped: no MHA-SM-VN-53 dowel enters the ream by hand. The largest minus pins in the ream (.50 deep or more) and its E hole, pushed toward −X: calipers over them, less half their sizes, .295–.305. Out: stop, note it in the logbook."
+inspection = "At the `M6 T12` stop, spindle off at its switch, stopped: no MHA-SM-VN-53 dowel enters the ream by hand. The largest minus pins in the ream (.50 deep or more) and its E hole, pushed toward −X: calipers over them, less half their sizes, .295–.305. Out: stop, note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [7.493, 7.747] }]
 rpm = 300
 feed = "1.2 in/min"
@@ -1948,7 +1948,7 @@ milling_cuts = [
 ]
 hole_depth_mm = 12.2
 peck = { step_mm = 1.524, retract = "full" }
-inspection = "The .060 pin gauge passes through from the ream into the top face. If not: console `M6 T12` (set 2800), `M3 S2800`, `G0 X.2906 Y3.5491`, `G0 Z1.4764`, `G1 Z.9387 F2.8`, `G0 Z1.4764`, `M5`: .020 past the file's Z.9587; the pin again; still not: stop and note it in the logbook."
+inspection = "The .060 pin gauge passes through from the ream into the top face. If not: console `M6 T12`; MDI `G0 X.2906 Y3.5491`, `G0 Z1.4764`; spindle on, set 2800; `G1 Z.9387 F2.8`, `G0 Z1.4764` (.020 past the file); Spindle row, the pin again; still not: stop, note it in the logbook."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 
 # Recess depth (Ops 910, 990). The ball is Ø3.007 (common.toml
@@ -2039,7 +2039,7 @@ milling_cuts = [
 ]
 hole_depth_mm = 12.2
 peck = { step_mm = 1.524, retract = "full" }
-inspection = "The .060 pin gauge passes through from the ream into the top face. If not: console `M6 T12` (set 2800), `M3 S2800`, `G0 X-.2906 Y3.5560`, `G0 Z1.4764`, `G1 Z.9387 F2.8`, `G0 Z1.4764`, `M5`: .020 past the file's Z.9587; the pin again; still not: stop and note it in the logbook."
+inspection = "The .060 pin gauge passes through from the ream into the top face. If not: console `M6 T12`; MDI `G0 X-.2906 Y3.5560`, `G0 Z1.4764`; spindle on, set 2800; `G1 Z.9387 F2.8`, `G0 Z1.4764` (.020 past the file); Spindle row, the pin again; still not: stop, note it in the logbook."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 
 [[setups.operations]]

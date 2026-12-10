@@ -788,7 +788,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`): the 7/8 stub arbor in the 3/4 R8 collet, the #7 cutter on it between its spacers, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand."
+instruction = "Spindle row first. The 7/8 stub arbor in the 3/4 R8 collet, the #7 cutter on it between its spacers, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand."
 inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less (25 divisions). If over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
@@ -1118,7 +1118,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`): the #7 cutter on the stub arbor as Setup 4, teeth leaning clockwise seen from above. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand."
+instruction = "Spindle row first. The #7 cutter on the stub arbor as Setup 4, teeth leaning clockwise seen from above. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand."
 inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less (25 divisions). If over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
@@ -1137,7 +1137,7 @@ sizing = "other"
 instruction = "Y0 for the moves. Jog Z up .05; unlock the head's spindle, crank on, the same way, to 40 holes past Op 420's hole (one tooth on): a tip again at −Y; lock. `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a cutter tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`, D as Setup 3 wrote it. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
-instruction = "Re-pick a space. Spindle stopped (`M5`), the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, turning the piece by hand in the snug jaws so the tooth enters a space; rock the cutter and turn the piece until the tooth touches neither flank. Tighten the jaws evenly. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Re-pick a space. Spindle off at its switch, stopped, the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, turning the piece by hand in the snug jaws so the tooth enters a space; rock the cutter and turn the piece until the tooth touches neither flank. Tighten the jaws evenly. `G0 Y{{process.y_index_in:.4dot}}`."
 inspection = "At Y{{process.phase_y_in:.4dot}} the tooth rocks free, the light the same both sides, the jaws tight. If not: jaws snug, turn the piece away from the near flank, tighten, again."
 gauge_checks = "other"
 diagram = { file = "diagrams/phase.svg", alt = "To scale, end view: the stopped cutter's tooth in a space of the 15 teeth, short of the first pass's root, an equal gap of light between it and each flank." }
@@ -1159,7 +1159,7 @@ sizing = "other"
 instruction = "Z0 again, on the tightened piece. Unlock the head's spindle; crank to a crest at the top as Op 440 (10 holes, or 30, the same way); lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_seated_in:.4dot}}` (in Op 450's Y). A cutter tooth over the crest; jog Z down, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags under its flat side: `G10 L20 P1 Z<half of D + .0020 + half of w>`. Z up; unlock; crank on to 40 holes past the re-picked hole: a space at −Y; lock."
 
 [[setups.operations]]
-instruction = "Y from the seated tooth. Spindle stopped (`M5`), the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, `G0 Z0`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, then in .0001 steps, rocking, until the tooth drags on both flanks at once: it sits at the last depth cut. `G10 L20 P1 Y<the depth written last>`; `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y from the seated tooth. Spindle off at its switch, stopped, the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, `G0 Z0`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, then in .0001 steps, rocking, until the tooth drags on both flanks at once: it sits at the last depth cut. `G10 L20 P1 Y<the depth written last>`; `G0 Y{{process.y_index_in:.4dot}}`."
 inspection = "At the last depth it drags both flanks together. If it drags one flank first: back to Op 460, the space re-picked."
 gauge_checks = "other"
 

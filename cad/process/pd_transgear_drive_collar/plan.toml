@@ -458,7 +458,7 @@ speed_kind = "spindle"
 tool = "reamer-0930"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T3` (the .0930 reamer, at least {{process.tool_out_min_in:.2dot}} out of the chuck): ream both dowel holes, its end {{process.ream_past_mm:in.3dot}} past the longest body's rear face, fed in and fed out, no peck; set 1400. The file ends with the spindle stopped and the reamer raised clear: still clamped, offer a MHA-SH-VN-60 dowel to each hole's mouth by hand."
+instruction = "Same file, `M6 T3` (the .0930 reamer, at least {{process.tool_out_min_in:.2dot}} out of the chuck): ream both dowel holes, its end {{process.ream_past_mm:in.3dot}} past the longest body's rear face, fed in and fed out, no peck; set 1400. The file ends with the reamer raised clear; spindle off at its switch, stopped: still clamped, offer a MHA-SH-VN-60 dowel to each hole's mouth by hand."
 diagram = { file = "diagrams/mill-ream-dowel.svg", alt = "To scale, the same section: the .0930 reamer in dowel hole A, its end {{process.ream_past_mm:in.3dot}} past the longest body's rear face, above the drill's cone; its lead chamfer drawn schematic." }
 settings = "pd-collar-ream-0930-c360"
 inspection = "Dowel holes: the MHA-SH-VN-60 dowel is the gauge. It does not enter either hole by hand past its lead. Drawing note 1 (hole to rim .018 MIN) is held by the program: half the least outside (Ø.685) less the .2756 offset from the probed axis less the hole's .0465 radius leaves .0204."

@@ -641,7 +641,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If the shaft refused: blow out the chips, flood the reamer with {{fluid.ream}}; re-ream by MDI, still clamped:\n1. `M3 S650`, `G0 Z{{process.ream_r_plane_mm:in.4dot}}`\n2. `G0 X{{cad.pivot_bore_y_from_min_mm:in.4dot}} Y-{{cad.pivot_bore_x_from_min_mm:in.4dot}}` (pivot bore)\n3. `G1 Z{{process.ream_tip_height_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.2f}}`, `G1 Z{{process.ream_r_plane_mm:in.4dot}}`\n4. `G0 Z{{process.ream_clear_mm:in.4dot}}`, `G0 X-.3150 Y-.2697` (off the block, left of B), `M5`; then try the shaft again (still refused: Op 370)."
+instruction = "If the shaft refused: blow out the chips, flood the reamer with {{fluid.ream}}; re-ream by MDI, still clamped:\n1. `M3 S650`, `G0 Z{{process.ream_r_plane_mm:in.4dot}}`; spindle on at its switch, set 650, hands clear\n2. `G0 X{{cad.pivot_bore_y_from_min_mm:in.4dot}} Y-{{cad.pivot_bore_x_from_min_mm:in.4dot}}` (pivot bore)\n3. `G1 Z{{process.ream_tip_height_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.2f}}`, `G1 Z{{process.ream_r_plane_mm:in.4dot}}`\n4. `G0 Z{{process.ream_clear_mm:in.4dot}}`, `G0 X-.3150 Y-.2697` (off the block, left of B), `M5`; spindle off at its switch, stopped; then try the shaft again (still refused: Op 370)."
 inspection = "MHA-DT-19 enters its whole length and turns by hand."
 gauge_checks = "other"
 

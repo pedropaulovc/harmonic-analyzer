@@ -340,7 +340,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "When the file has ended, spindle stopped: the bore's Ø with a telescoping gauge read on the micrometer, two places 90° apart."
+instruction = "When the file has ended, spindle off at its switch, stopped: the bore's Ø with a telescoping gauge read on the micrometer, two places 90° apart."
 inspection = "Both {{process.bore_min_mm:in.4dot}}–{{process.bore_max_mm:in.4dot}} (in-process: the hub is .8245; under .8270 it may not enter, over .8320 it shakes). Under: op 130, then read again; still under: op 130 once more, then op 210's hub trial decides. Over: scrap it; saw another blank (Setup 1)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.bore_min_mm}}", "{{process.bore_max_mm}}"] }]
 

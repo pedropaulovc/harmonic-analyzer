@@ -1050,7 +1050,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`): the stub arbor in the 3/4 R8 collet, the cutter (#8 for T012, #6 for T018) on it on the arbor's key, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the mill head, stylus on a tooth's flat side: one turn by hand."
+instruction = "Spindle off at its switch, stopped: the stub arbor in the 3/4 R8 collet, the cutter (#8 for T012, #6 for T018) on it on the arbor's key, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the mill head, stylus on a tooth's flat side: one turn by hand."
 inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} ({{process.cutter_side_tir_mm:.3f}} mm) total or less. Over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
@@ -1074,7 +1074,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Lock; run dt-cone-gear-01-bar-end: space 1, a rough pass and the finish pass; it ends spindle stopped, the cutter at Y-.2000. Unlock, index on to the opposite space (T012: 12 holes; T018: 20 crank turns, one way), lock; run it again. Z up 1.00 (`G91 G0 Z1.0000`, `G90`; the file's start returns to Z0). A Ø.040 pin in each space, the micrometer over them, rocked for the most: W (first run {{process.first_run_shallow_in:.3dot}} shallow: W near the band's top, within .002)."
+instruction = "Lock; run dt-cone-gear-01-bar-end: space 1, rough and finish passes; it ends at Y-.2000. Spindle row first: unlock, index to the opposite space (T012: 12 holes; T018: 20 crank turns, one way), lock; spindle on, run again, then off. Z up 1.00 (`G91 G0 Z1.0000`, `G90`; the file's start returns to Z0). A Ø.040 pin in each space, the micrometer over them, rocked for the most: W (first run {{process.first_run_shallow_in:.3dot}} shallow: W near the band's top, within .002)."
 diagram = { file = "diagrams/pins.svg", alt = "To scale: a gear end-on with two opposite spaces cut, a Ø.040 pin in each, the micrometer's faces over the pins reading W." }
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [
@@ -1295,7 +1295,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`): the stub arbor in the 3/4 R8 collet, the #5 cutter on it as Op 320. Mike w across its teeth's flat sides. Lever indicator on a tooth's flat side, one turn by hand."
+instruction = "Spindle off at its switch, stopped: the stub arbor in the 3/4 R8 collet, the #5 cutter on it as Op 320. Mike w across its teeth's flat sides. Lever indicator on a tooth's flat side, one turn by hand."
 inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} ({{process.cutter_side_tir_mm:.3f}} mm) total or less. Over: remount as Op 320."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
@@ -1328,7 +1328,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-02-round-arbor: space 1. The file ends with the spindle stopped and the cutter back at Y-.2000, clear. Unlock, the plunger out, turn the dividing head's spindle by hand 12 holes (the opposite space), plunger in, lock; run it again. Spindle stopped, Z up 1.00 as Op 350: the Ø.040 pins in the two, W over them (the first run is {{process.first_run_shallow_in:.3dot}} shallow: W lands near .5704, within about .002 of it)."
+instruction = "Run dt-cone-gear-02-round-arbor: space 1. The file ends with the cutter back at Y-.2000, clear; spindle off at its switch, stopped. Unlock, the plunger out, turn the dividing head's spindle by hand 12 holes (the opposite space), plunger in, lock; spindle on, run it again, then off; Z up 1.00 as Op 350: the Ø.040 pins in the two, W over them (the first run is {{process.first_run_shallow_in:.3dot}} shallow: W lands near .5704, within about .002 of it)."
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [
   { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_round_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_c675_mm_min}}", stations_mm = "{{process.round_station_mm}}" },
@@ -1400,7 +1400,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`): the stub arbor in the 3/4 R8 collet, the cutter for the next range on it (table 'Gears': #4 T030, #3 T036–T054, #2 T060–T120) as Op 320. Mike w across its teeth's flat sides. Lever indicator on a tooth's flat side, one turn by hand."
+instruction = "Spindle off at its switch, stopped: the stub arbor in the 3/4 R8 collet, the cutter for the next range on it (table 'Gears': #4 T030, #3 T036–T054, #2 T060–T120) as Op 320. Mike w across its teeth's flat sides. Lever indicator on a tooth's flat side, one turn by hand."
 inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} ({{process.cutter_side_tir_mm:.3f}} mm) total or less. Over: remount as Op 320."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
@@ -1458,7 +1458,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-03-keyed: space 1. The file ends with the spindle stopped and the cutter back at Y-.2000, clear. Unlock, 20 full crank turns clockwise (the opposite space), lock; run it again. Spindle stopped, Z up 1.00 as Op 350: the Ø.040 pins in the two, W over them (the first run is {{process.first_run_shallow_in:.3dot}} shallow: W lands near the blank's band top, within about .002 of it)."
+instruction = "Run dt-cone-gear-03-keyed: space 1. The file ends with the cutter back at Y-.2000, clear; spindle off at its switch, stopped. Unlock, 20 full crank turns clockwise (the opposite space), lock; spindle on, run it again, then off; Z up 1.00 as Op 350: the Ø.040 pins in the two, W over them (the first run is {{process.first_run_shallow_in:.3dot}} shallow: W lands near the blank's band top, within about .002 of it)."
 diagram = { file = "diagrams/pins-keyed.svg", alt = "To scale: T030 end-on on the arbor, two opposite spaces cut, a Ø.040 pin in each, the micrometer's faces over the pins reading W." }
 settings = "gear-cutter-48dp-c360"
 milling_cuts = [
