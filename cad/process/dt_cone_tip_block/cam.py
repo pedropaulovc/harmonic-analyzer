@@ -1435,17 +1435,18 @@ def context(
         "tap_pinch": tap_stop("4-40 PLUG TAP IN THE PINCH HOLE FROM E", tap_pinch_xy),
         "tap_adjuster": tap_stop("1/4-28 PLUG TAP THROUGH THE ADJUSTER", adj_xy),
         # The saw's stop after its first pass: raised clear past the top end
-        # (the pass's last move), the spindle stopped, the same tool kept (no
-        # M6); the next section starts the spindle again. CNCjs shows the
-        # %msg line when the M0 pauses it.
+        # (the pass's last move), the same tool kept (no M6); the operator
+        # switches the spindle off at its switch (cnc.toml NoSpindle) to look,
+        # and on again for the next section. CNCjs shows the %msg line when
+        # the M0 pauses it.
         "slit_check": {
             "tool": numbers["slit-saw"],
             "label": names["slit-saw"],
-            "setting": "SPINDLE STOPPED",
+            "setting": "SPINDLE STAYS OFF",
             "gcode": [
                 "M5",
-                "%msg PAUSE: SPINDLE STOPPED. BOTH MARKER LINES (CAP TO SAW, SAW TO"
-                " THE ARBOR'S BODY) UNBROKEN: CYCLE START. A LINE BROKEN: STOP,"
+                "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. BOTH MARKER LINES (CAP TO SAW, SAW TO"
+                " THE ARBOR'S BODY) UNBROKEN: SPINDLE ON, CYCLE START. A LINE BROKEN: STOP,"
                 " THE SAW SLIPPED ON THE ARBOR",
                 "M0",
             ],
@@ -1760,7 +1761,7 @@ def context(
         [name, "tool_changes", {"z_top": width, "tools": [], "loads_first": False}],
         [name, "spindle", {"rpm": [[saw_rpm]]}],
         # One stop, after the first pass: the saw raised clear where that pass
-        # ended, the spindle stopped before the operator looks at the arbor.
+        # ended, the spindle off at its switch before the operator looks at the arbor.
         [
             name,
             "pauses",

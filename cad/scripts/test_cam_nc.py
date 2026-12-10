@@ -333,6 +333,38 @@ def test_cncjs_msg_is_the_stop_comment_and_other_directives_are_refused(tmp_path
         _program(tmp_path, "G0 X0 Y0 Z5\n%_x=posx\n")
 
 
+@pytest.mark.parametrize(
+    "message",
+    [
+        "%msg PAUSE: SPINDLE STOPPED. MOVE THE TWO CLAMPS: CYCLE START",
+        "%msg PAUSE: SPINDLE OFF. LENGTH CHECK: CYCLE START",
+        "%msg TOOL CHANGE: T5 slitting saw, SPINDLE STOPPED",
+        "%msg PAUSE: the spindle is off, try the tube",
+        "(M5 STOPS THE SPINDLE)",
+        "(spindle stops here)",
+    ],
+)
+def test_a_message_crediting_the_controller_with_a_spindle_stop_is_refused(tmp_path, message):
+    # cnc.toml NoSpindle: M5, M0, Feed Hold and Reset leave the spindle
+    # turning (#4353); the builder reads %msg banners at the machine.
+    (tmp_path / "p.nc").write_text(f"G20\nG0 X0 Y0 Z1\nM5\n%wait\n{message}\nM0\nM2\n", encoding="utf-8")
+    assert [f.check for f in cam_nc.verify([("p", "inches", {})], tmp_path, known={})] == ["spindle_claim"]
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. MOVE THE TWO CLAMPS: SPINDLE ON, CYCLE START",
+        "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. CLAMPS MOVED: CYCLE START, SPINDLE STILL OFF (T1 NEXT)",
+        "%msg TOOL CHANGE: T6 Fisher spring tap guide, SPINDLE STAYS OFF. NEXT: 4-40 TAP IN CLAMP HOLE 1",
+        "%msg PAUSE: SET SPINDLE TO 1250 RPM, THEN CYCLE START",
+    ],
+)
+def test_switch_wording_passes_the_spindle_claim_check(tmp_path, message):
+    (tmp_path / "p.nc").write_text(f"G20\nG0 X0 Y0 Z1\nM5\n%wait\n{message}\nM0\nM2\n", encoding="utf-8")
+    assert cam_nc.verify([("p", "inches", {})], tmp_path, known={}) == []
+
+
 def test_tool_changes_split_the_program_into_tool_sections(tmp_path):
     # T2 loaded before the file runs; M6 T1 and M6 T3 each start a section.
     text = _inches(

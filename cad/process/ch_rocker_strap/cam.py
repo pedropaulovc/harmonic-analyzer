@@ -687,15 +687,16 @@ def context(
     if missing:
         raise ValueError(f"plan tools lack {missing}")
 
-    # The flip: the end mill lifted, the spindle stopped, the blank turned
-    # over end for end by hand (the same edge on the fence); face 2's section
-    # then restarts the spindle. The instruction is a CNCjs %msg line, which
-    # CNCjs shows when the M0 pauses it.
+    # The flip: the end mill lifted, the spindle off at its switch (no
+    # controller stop reaches it, cnc.toml NoSpindle), the blank turned over
+    # end for end by hand (the same edge on the fence), the spindle on again
+    # for face 2's section. The instruction is a CNCjs %msg line, which CNCjs
+    # shows when the M0 pauses it.
     flip_gcode = [
         f"G0 Z{FLIP_LIFT_MM:.3f}",
         "M5",
-        "%msg PAUSE: SPINDLE STOPPED. RELEASE THE EDGE CLAMPS, TURN THE BLANK OVER END FOR END, SAME EDGE ON THE FENCE,"
-        " LEFT END ON THE END STOP, PLATE WIPED CLEAN, RE-CLAMP, THEN CYCLE START",
+        "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. RELEASE THE EDGE CLAMPS, TURN THE BLANK OVER END FOR END, SAME EDGE ON THE FENCE,"
+        " LEFT END ON THE END STOP, PLATE WIPED CLEAN, RE-CLAMP, SPINDLE ON, THEN CYCLE START",
         "M0",
     ]
 
@@ -735,8 +736,8 @@ def context(
         f"G0 X{cx:.4f} Y{cy:.4f}",
         f"G0 Z{top4_max + SAFE_MM:.4f}",
         f"G1 Z{gap:.4f} F{outline_plunge:.1f}",
-        f"%msg PAUSE: SPINDLE OFF. LENGTH CHECK, THE CUTTER {gap_in} OVER THE BARE SPOT BETWEEN CLAMP POCKETS 1 AND 2: THE {go_in}"
-        f" FEELER SLIDES UNDER IT, THE {no_go_in} DOES NOT. EITHER FAILS: ABORT, CLEAN THE TOOL SETTER, RUN THE FILE AGAIN. BOTH PASS: CYCLE START",
+        f"%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. LENGTH CHECK, THE CUTTER {gap_in} OVER THE BARE SPOT BETWEEN CLAMP POCKETS 1 AND 2: THE {go_in}"
+        f" FEELER SLIDES UNDER IT, THE {no_go_in} DOES NOT. EITHER FAILS: ABORT, CLEAN THE TOOL SETTER, RUN THE FILE AGAIN. BOTH PASS: SPINDLE ON, CYCLE START",
         "M0",
         f"G1 Z{top4_max + SAFE_MM:.4f} F{outline_plunge:.1f}",
         f"G0 Z{FLIP_LIFT_MM:.3f}",
