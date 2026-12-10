@@ -227,6 +227,11 @@ def findings(
 SIDE_TOUCH = re.compile(r"G10 L20 P1 [XY]|\btoward [+−-][XY]\b|\bfrom [+−-][XY]\b|\b[XY]0 (?:on|\()|\bX0 Y0\b|\b[XY]0 and [XY]0\b")
 RAPID_XY = re.compile(r"MDI (?:`G0[^`]*[XY]|the table's `G0`)")
 RAISE = re.compile(r"\braise\b|\bZ up\b|\bup clear\b|\bprobe out\b|\bclear of the (?:work|shank)\b|\bmachine top\b|\bback the probe off\b|\brun [a-z]+(?:-[a-z0-9]+)+", re.IGNORECASE)
+# A Reading a size step (a midway zero, a face's place, a middle) ends with
+# the ball beside the last face it touched, whatever raise it makes between
+# its touches: its sentence counts as one side touch.
+READING = re.compile(r"\bReading a size\b")
+SENTENCE_END = re.compile(r"\.(?:\s|$)")
 # A rapid to a bore's centre keeps the ball inside the bore it touched.
 RAPID_INSIDE = ("MDI `G0 X<half that reading>`", "MDI `G0 Y<half that reading>`")
 
@@ -253,6 +258,10 @@ def _beside(beside: bool, segment: str) -> bool:
     """Whether the ball ends the segment beside the work: the later of the
     last side touch and the last raise decides."""
     touch = max((m.end() for m in SIDE_TOUCH.finditer(segment)), default=-1)
+    for m in READING.finditer(segment):
+        # A rapid inside the step's own sentence comes between its touches.
+        end = SENTENCE_END.search(segment, m.end())
+        touch = max(touch, end.start() if end else m.end())
     lift = max((m.end() for m in RAISE.finditer(segment)), default=-1)
     if touch == lift == -1:
         return beside
@@ -262,13 +271,17 @@ def _beside(beside: bool, segment: str) -> bool:
 @pytest.mark.parametrize(
     "segment",
     [
-        "Raise it, cross over, lower it again; Y0 midway as Reading a size says, toward −Y last. ",
+        "Y0 midway between its sides as Reading a size says, from −Y first; between them raise, cross over and lower. ",
         "Repeat Setup 2's X0 Y0 (the blank was turned over), then ",
         "3D probe Y0 on the fixed jaw and X0 on T, then ",
     ],
 )
 def test_a_side_touch_after_a_raise_leaves_the_ball_beside(segment: str) -> None:
     assert _beside(False, segment)
+
+
+def test_a_raise_after_a_reading_lifts_the_ball_clear() -> None:
+    assert not _beside(False, "X0 midway between its walls as Reading a size says, from −X first. Raise Z clear; ")
 
 
 def test_the_table_rapid_is_a_rapid() -> None:
