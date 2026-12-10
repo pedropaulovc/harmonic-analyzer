@@ -828,8 +828,8 @@ gauge_checks = [{ gauge = "mill-x-dro", band_width_mm = 0.0254 }]
 
 [[setups.operations]]
 instruction = "`G54` Y0: the rim's mid-width, the 3D probe on both faces at X0."
-instruction_detailed = "At X0, the ball {{process.face_probe_below_in:.2dot}} below the rim's top, off its −Y face: Y0 midway between the rim's two faces as Reading a size says, from −Y first; between them raise Z above the rim, cross over and lower to the same Z. Then Z0 again at X0, beside the groove, by Z zero + setter reference."
-inspection = "The rim's middle on Y again (Reading a size, a pin's middle; Y0 kept): within .0005 of 0; else set Y0 again."
+instruction_detailed = "At X0, the ball {{process.face_probe_below_in:.2dot}} below the rim's top, off its −Y face: Y0 midway between the rim's two faces as Reading a size says, from −Y first; between them raise Z above the rim, cross over and lower to the same Z. Then, before the probe leaves the rim, its middle on Y again the same way (Reading a size, a pin's middle; Y0 kept) for the check below. Then Z0 again at X0, beside the groove, by Z zero + setter reference."
+inspection = "That middle within .0005 of 0; else set Y0 again."
 gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0254 }]
 
 [[setups.operations]]

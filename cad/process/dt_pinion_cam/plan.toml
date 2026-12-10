@@ -466,8 +466,8 @@ instruction = "Orient: the shank resting on the bore's bottom (do not lift it), 
 instruction = "That middle more than {{process.orient_band_mm:in.4dot}} from 0: loosen, turn the cam a touch by the shank (.0014 of shank movement is 1° of turn), snug, and repeat op 170."
 
 [[setups.operations]]
-instruction = "Average inside: tighten the vise, touch both sides once more, then pull the shank out of the bore."
-inspection = "After tightening: the shank's average Y reading at most {{process.orient_band_mm:in.4dot}} from Y0, either side (the drawn 180° ±1° from the thin side, at the .079 eccentricity)."
+instruction = "Middle inside: tighten the vise, the shank's middle on Y once more (Reading a size, a pin's middle; Y0 kept), then pull the shank out of the bore."
+inspection = "After tightening: the shank's middle at most {{process.orient_band_mm:in.4dot}} from Y0, either side (the drawn 180° ±1° from the thin side, at the .079 eccentricity)."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, "{{process.orient_band_mm}}"] }]
 
 [[setups.operations]]
