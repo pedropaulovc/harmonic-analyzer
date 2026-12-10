@@ -184,15 +184,17 @@ short_face_raise_mm = 0.1016
 # jaw (its Y0 is that jaw less the back's pre-face depth): a tip proud of it
 # holds the back off the jaw and the bore off the split line. Nothing else
 # meets the tip: the outside face is last cut in Setup 8, and the screws are
-# out before Setup 10 faces the mating face. The minimum is the least
-# reading the calipers' depth rod tells from flush, two counts of its .0005
-# (shop gauges.calipers). The least pair Setup 9 accepts leaves
-# screw_tip_least_pair_mm (.026, #4336): the .680 front
-# (other_half_depth_min_mm) and a .596 SHORT back (pre_face_short_min_mm)
-# less the 1.250 screw (screw_length_mm, its longest: ASME B18.6.3 holds a
-# #8 machine screw 1 to 2 in long to −.06/+0). cam.py recomputes it and
-# refuses it under the minimum.
-screw_tip_below_min_mm = 0.0254
+# out before Setup 10 faces the mating face. The minimum is what the
+# calipers' depth rod reads as surely under the face: its reading seats
+# twice, the beam on the face and the rod on the recessed tip, each to the
+# calipers' ~.001 repeatability (cad/docs/tolerance-gdt-assessment.md's
+# instrument table, cad/config/gauge-choice.toml), so .002 (cam.py floors it
+# there). The least pair Setup 9 accepts leaves screw_tip_least_pair_mm
+# (.026, #4336): the .680 front (other_half_depth_min_mm) and a .596 SHORT
+# back (pre_face_short_min_mm) less the 1.250 screw (screw_length_mm, its
+# longest: ASME B18.6.3 holds a #8 machine screw 1 to 2 in long to
+# −.06/+0). cam.py recomputes it and refuses it under the minimum.
+screw_tip_below_min_mm = 0.0508
 screw_tip_least_pair_mm = 0.6604
 # Tap drills: spot Ø.120 with the #2 centre drill, under the #29 (no chamfer
 # at the mouth; the tap's start is the drill's), then the #29 through,

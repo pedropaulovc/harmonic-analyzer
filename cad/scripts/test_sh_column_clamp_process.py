@@ -410,7 +410,7 @@ def test_no_cutter_comes_within_the_promised_clearance_of_the_work_stop(
         ("back", "screw_length_mm", 33.0, "stand out"),
         ("back", "screw_tip_least_pair_mm", 0.762, "screw_tip_least_pair_mm"),
         ("back", "screw_tip_below_min_mm", 0.762, "least pair's screw tip"),
-        ("back", "screw_tip_below_min_mm", 0.0127, "two counts of the calipers"),
+        ("back", "screw_tip_below_min_mm", 0.0254, "caliper repeatability"),
         ("back", "bore_mill_projection_min_mm", 25.4, "holder's face"),
         ("back", "grip_offset_mm", 0.635, "export's grip offset"),
     ],

@@ -147,6 +147,11 @@ CENTRE_DRILL = {
 }
 # Jobber drills' point (the shop records give the diameter only).
 DRILL_POINT_DEG = 118.0
+# The calipers' realistic repeatability, ~.001 in (the shop records it in
+# cad/docs/tolerance-gdt-assessment.md's instrument table and
+# cad/config/gauge-choice.toml; common.toml's gauges.calipers records only
+# the .0005 resolution).
+CALIPER_REPEATABILITY_MM = 0.0254
 # A tap file's first motion: G53 G0 to machine Z0, the homed top (as the
 # magnifying clamp's recipe: FluidNC sets an axis's machine position to its
 # homing mpos_mm, default 0, and Z homes up); the owner (Pedro) confirmed
@@ -1288,10 +1293,12 @@ def _back_context(
             "the screws stand out of the back face against the fixed jaw in the least pair"
         )
     _agree(plan, "screw_tip_least_pair_mm", tip)
-    calipers = shop["gauges"]["calipers"]["resolution_mm"]
-    if p["screw_tip_below_min_mm"] < 2 * calipers - 1e-9:
+    # A depth-rod reading seats twice, the beam on the back face and the rod
+    # on the recessed tip: each carries the calipers' repeatability.
+    if p["screw_tip_below_min_mm"] < 2 * CALIPER_REPEATABILITY_MM - 1e-9:
         raise ValueError(
-            "process.screw_tip_below_min_mm is under two counts of the calipers"
+            "process.screw_tip_below_min_mm is under the depth reading's two "
+            "seats' caliper repeatability"
         )
     if tip < p["screw_tip_below_min_mm"]:
         raise ValueError(
