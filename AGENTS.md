@@ -642,7 +642,10 @@ macros, which leave `G21 G94 G90 G49` and the head parked over the tool
 setter), then `G17 G20 G90 G94 G54` and a `G0` to the section's first X Y
 before any Z move (`_gcode.resume_after_tool_changes`; every feed carries its
 F), a `%msg` and `M0` at a hand-set speed change, and the recipe's own manual
-sections (operator stops, touch-probe zeroing). A file may also be one
+sections (operator stops, touch-probe zeroing). Every `M0` and `M6` follows a
+CNCjs `%wait` (`_gcode.prepare_for_sender`, held by `_gcode.check_stops_wait`):
+CNCjs streams a planner's worth of moves ahead and would otherwise pause, and
+show the stop, when it queues the line, while the previous tool still cuts. A file may also be one
 manual section alone, a hand-tap stop: it loads its tool first (`M6`), retracts
 with `G53 G0 Z`, rapids over the hole and ends `M30` so the controller is Idle
 where FluidNC allows jogging, proved by `_gcode.check_tap_stop`. The driver then

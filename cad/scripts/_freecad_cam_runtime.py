@@ -495,8 +495,10 @@ def post(sections, path, name, comment, load_first=False):
     speed is set by hand); one after a manual section of its tool, or with
     the tool and speed running, carries on. Each posted section runs from its
     own ``M3 S`` word (the macros stop the spindle) and its feed moves carry
-    their F words;
-    earlier postambles and later preambles are dropped.
+    their F words; earlier postambles and later preambles are dropped. Every
+    ``M0`` and ``M6`` follows a CNCjs ``%wait``, so CNCjs pauses there only
+    once the machine has run every move before it (it streams ahead and
+    would pause when it queues the line, while the previous tool still cuts).
 
     With ``load_first`` the program loads its first tool the same way, right
     after the preamble's ``G54`` and before any move, so it never runs on the
@@ -573,7 +575,7 @@ def post(sections, path, name, comment, load_first=False):
         out += body
         previous = (number, rpm)
     out += postamble or []
-    out = _gcode.resume_after_tool_changes(out)
+    out = _gcode.prepare_for_sender(out)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(out) + "\n")
     return path, None if manual_only else os.path.abspath(sources.pop())

@@ -750,7 +750,11 @@ A recipe has five parts (and the as-machined declaration, below):
   (`_gcode.check_tool_change_resume` holds every `M6` to that). The
   PM-30MV's speed is set by hand on the knob, so the same tool at a new speed
   starts at `%msg` and `M0`. CNCjs strips comments before sending and shows
-  the pending `%msg` text at the next M0 or M6 pause. `_gcode` splits a file at its `M6`s into
+  the pending `%msg` text at the next M0 or M6 pause. Every M0 and M6 follows
+  a `%wait` (`_gcode.check_stops_wait`): CNCjs streams ahead of the machine and
+  pauses at a stop when it queues the line, so without one it shows the tool
+  change while the previous tool still cuts, and a Resume then runs the next
+  section on that tool. `_gcode` splits a file at its `M6`s into
   tool sections, named `FILE@k` in expectations, and checks the tools called,
   each stop and tool change (retracted above the stock, spindle stopped where
   hands go in, commented), each section's S words and the probe's single

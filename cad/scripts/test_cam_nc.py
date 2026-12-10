@@ -153,11 +153,13 @@ def test_silent_freecad_output_is_a_failure(tmp_path):
 # A two-tool program as the runtime joins it: T2 cuts, then M6 T3 and T3 cuts.
 _TWO_TOOLS = (
     "G17 G90\nG20\nG54\nM3 S2000\nG0 X1.0000 Y0.5000\nG0 Z0.1000\nG1 Z-0.0500 F2.0000\nG1 X2.0000 F8.0000\n"
-    "G0 Z0.5000\nM5\n%msg TOOL CHANGE: T3 drill, SET SPINDLE TO 1200 RPM\nM6 T3\n{resume}M3 S1200\n"
+    "G0 Z0.5000\nM5\n{wait}%msg TOOL CHANGE: T3 drill, SET SPINDLE TO 1200 RPM\nM6 T3\n{resume}M3 S1200\n"
     "{xy}G0 Z0.3000\nG0 X1.5000 Y0.2500\nG0 Z0.1000\nG1 Z-0.2000 F1.5000\nG0 Z0.5000\nM5\nM2\n"
 )
-_OLD = _TWO_TOOLS.format(resume="", xy="")
-_RESUMED = _TWO_TOOLS.format(resume=f"{_gcode.RESUME_LINE}\n", xy="G0 X1.5000 Y0.2500\n")
+# As v55 and earlier posted it: no %wait (that comes last, wait_before_stops), no resume.
+_OLD = _TWO_TOOLS.format(wait="", resume="", xy="")
+_RESUMED = _TWO_TOOLS.format(wait="", resume=f"{_gcode.RESUME_LINE}\n", xy="G0 X1.5000 Y0.2500\n")
+_POSTED = _TWO_TOOLS.format(wait=f"{_gcode.WAIT_LINE}\n", resume=f"{_gcode.RESUME_LINE}\n", xy="G0 X1.5000 Y0.2500\n")
 # What the operator's tool-change macros leave at the M6 pause
 # (cncjs-whb04b6-el400-integration PR #38): millimetres, no tool length
 # offset, the head parked at machine Z -5 over the setter, F30.
@@ -261,9 +263,38 @@ def test_verify_holds_every_m6_to_the_resume(tmp_path):
     # A file whose recipe declares no tool_changes check still resumes right.
     (tmp_path / "p.nc").write_text(_OLD, encoding="utf-8")
     found = cam_nc.verify([("p", "spindle", {"rpm": [2000, 1200]})], tmp_path)
-    assert [f.detail for f in found] == [_UNSTATED, _Z_FIRST, _UNFED]
-    (tmp_path / "p.nc").write_text(_RESUMED, encoding="utf-8")
+    assert [f.detail for f in found] == [_UNWAITED, _UNSTATED, _Z_FIRST, _UNFED]
+    (tmp_path / "p.nc").write_text(_POSTED, encoding="utf-8")
     assert cam_nc.verify([("p", "spindle", {"rpm": [2000, 1200]}), ("p", "tool_changes", {"z_top": 0.0, "tools": [3]})], tmp_path) == []
+
+
+_UNWAITED = "line 12: M6 without a %wait before it (CNCjs would pause while the moves before it still run)"
+
+
+def test_the_post_waits_for_the_machine_before_each_stop():
+    # CNCjs pauses at an M0/M6 when it queues the line, a planner's worth of
+    # moves early; %wait (ahead of the stop's %msg, which it would otherwise
+    # take as its own banner) holds the stream until the machine has stopped.
+    lines = ["G1 X1 F5", "M5", "%msg TOOL CHANGE: T3", "M6 T3", "G1 X2", "%msg PAUSE: FLIP", "M0", "G1 X3", "M0"]
+    waited = _gcode.wait_before_stops(lines)
+    assert waited == [
+        "G1 X1 F5", "M5", "%wait", "%msg TOOL CHANGE: T3", "M6 T3",
+        "G1 X2", "%wait", "%msg PAUSE: FLIP", "M0", "G1 X3", "%wait", "M0",
+    ]
+    assert _gcode.wait_before_stops(waited) == waited
+    assert _gcode.prepare_for_sender(["M5", "%msg T3", "M6 T3"]) == ["M5", "%wait", "%msg T3", "M6 T3", _gcode.RESUME_LINE]
+
+
+def test_a_stop_counts_as_waited_only_with_no_line_sent_after_the_wait(tmp_path):
+    program = _program(
+        tmp_path,
+        "G20\nG0 X0 Y0 Z1\n%wait\n(comment)\n%msg TOOL CHANGE: T3\nM6 T3\n"
+        "G17 G20 G90 G94 G54\nG0 X1 Y1\n%wait\nG0 Z2\n%msg PAUSE\nM0\nM2\n",
+    )
+    assert [(s.kind, s.waited, s.comment) for s in program.stops] == [("M6", True, "TOOL CHANGE: T3"), ("M0", False, "PAUSE")]
+    assert [f.detail for f in _gcode.check_stops_wait(program)] == [
+        "line 12: M0 without a %wait before it (CNCjs would pause while the moves before it still run)"
+    ]
 
 
 def test_m0_stops_need_a_retract_and_an_operator_comment(tmp_path):
@@ -289,8 +320,8 @@ def test_cncjs_msg_is_the_stop_comment_and_other_directives_are_refused(tmp_path
     program = _program(tmp_path, "G0 X0 Y0 Z5\nM5\n%msg PAUSE: FLIP THE BAR, THEN CYCLE START\nM0\n")
     assert program.pauses[0].comment == "PAUSE: FLIP THE BAR, THEN CYCLE START"
     assert _gcode.check_pauses(program, 0.0, 1, spindle_off=True) == []
-    with pytest.raises(ValueError, match="%msg"):
-        _program(tmp_path, "G0 X0 Y0 Z5\n%wait\n")
+    with pytest.raises(ValueError, match="%msg and %wait"):
+        _program(tmp_path, "G0 X0 Y0 Z5\n%_x=posx\n")
 
 
 def test_tool_changes_split_the_program_into_tool_sections(tmp_path):

@@ -74,7 +74,7 @@ def _post(ctx: dict, out: Path) -> None:
                 ),
             ]
         text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, _gcode.resume_after_tool_changes(text))) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, _gcode.prepare_for_sender(text))) + "\n", encoding="utf-8")
 
 
 def _findings(ctx: dict, out: Path) -> list:
