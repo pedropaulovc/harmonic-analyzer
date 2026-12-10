@@ -194,10 +194,11 @@ status = "on_hand"
 note = "Owner confirmed on hand 2026-11-19: Pittsburgh SAE/metric 32-piece feeler gauge. Owned (Pedro, 2026-11-17, PR #2874), superseding the archived inventory's 2026-10-11 \"feeler gauges are not owned\". Harbor Freight SKU 63665 (also sold as 32214), 32 blades in 31 sizes, each etched with its inch and metric size: .0015, .002, .0025, .003 to .026 by .001 (the .010 twice), .028, .030, .032, .035 in; the page states no accuracy (harborfreight.com/saemetric-feeler-gauge-32-piece-63665.html, read 2026-11-23). The placeholder process plans name this set where the quote workbook named the Starrett 66MA (owner 2026-11-19), and MHA-DT-00 builds every set feeler and shim from its inch leaves (cad/scripts/dt_feeler_leaves.py; owner ruling 2026-11-23, #3042: \"arent all measurements be done in inches by now\"), so the metric Starrett 66MA ($94.05, #3083 row 16) is not bought."
 
 [gauges.digital-angle-gauge]
-name = "Digital angle gauge"
+name = "Digital angle gauge, 0-90 deg (4x90 deg), 0.01 deg resolution"
 kind = "angle_gauge"
 status = "on_hand"
-note = "Owner confirmed on hand 2026-11-19."
+cite = ["Owner (Pedro) 2026-12-09 (#4299): \"digital-angle-gauge generic 0-90 0.01 deg resolution\""]
+note = "Owner confirmed on hand 2026-11-19; generic 0-90 deg (4x90 deg) cube, 0.01 deg resolution (2026-12-09, #4299; range_deg and resolution_deg in cad/process/shop/common.toml)."
 
 [gauges.protractor]
 name = "PEC rectangular-head protractor (LMS 2748)"

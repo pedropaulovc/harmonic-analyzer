@@ -60,10 +60,11 @@ status = "to_order"
 length_in = 48
 
 [tools.tape-measure]
-name = "Tape measure"
+name = "Tape measure, 10 ft, 1/16 in and 1 mm graduations"
 kind = "tape_measure"
 status = "on_hand"
-note = "Owned (owner, Pedro, 2026-11-17, recorded in #3083)."
+cite = ["Owner (Pedro) 2026-12-09 (#4299): \"tape measure 10 ft 1/16in / 1mm\""]
+note = "Owned (owner, Pedro, 2026-11-17, recorded in #3083); 10 ft (120 in / 3048 mm) blade graduated in 1/16 in and 1 mm (2026-12-09, #4299; range_mm and resolution_mm in cad/process/shop/common.toml)."
 
 [tools.combination-square-starrett-c11h-12]
 name = "Starrett C11H-12-4R 12 in combination square (archived inventory)"

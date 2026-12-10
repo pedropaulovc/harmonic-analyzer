@@ -636,7 +636,7 @@ instruction_detailed = "Clamp the bar as Holding says. 3D probe on the milled EN
 [[setups.operations]]
 instruction = "The length, before the slots are cut: a tape measure along the bar from END A to the far end."
 inspection = "Length {{cad.far_end_length_min_in:.1f}}–{{cad.far_end_length_max_in:.1f}} (tape measure). Longer: unclamp, file the far end and repeat this setup; shorter: the far end is gone: scrap it and make another from Setup 1."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "tape-measure", band_mm = "{{cad.far_end_length_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "`G54` Z0: the front face F, the 3D probe touched on it over the jaws."

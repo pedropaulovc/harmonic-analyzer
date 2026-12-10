@@ -638,7 +638,7 @@ steps = [
   { kind = "stop", text = "Over: bend no blank on this form, which overbends no farther than {{process.wrap_max_deg:.0f}}°: get another 48 in of the stock list's tube and trial-bend it." },
 ]
 inspection = "Springback (90° less the reading) at most {{process.springback_max_deg:.0f}}°: write it in the logbook; it is the blank's overbend; bend on."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "digital-angle-gauge", max_deg = "{{process.springback_max_deg}}" }]
 
 [[setups.operations]]
 instruction = "Lay the blank in A's channel as the trial piece. Plate B on as before: back edges flush, no step at the arc, nuts tight; the square on the back edges as for the trial."
@@ -656,7 +656,7 @@ instruction = "Both nuts off, plate B off. Lift the tube out of A's channel."
 [[setups.operations]]
 instruction = "Read the bend's angle with the digital angle gauge as the trial's: zeroed on the table, the leg between the two 1-2-3 blocks, the gauge's base on the arm's outer side."
 inspection = "Bend {{cad.bend_angle_min_deg:.0f}}–{{cad.bend_angle_max_deg:.0f}}° (digital angle gauge)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "digital-angle-gauge", offset_band_deg = [-1.0, 1.0] }]
 
 [[setups.operations]]
 instruction = "Bend out of its band: back in the form as before (blank in A's channel, plate B on, flush, nuts tight, the square on the back edges). Under: pull on until the gap just past the head less the gap 6 in out is .21 in more than the logbook's (2° more). Over: push the leg back past where it rests by the logbook's springback plus 1°, each degree .105 in on that difference. Then read it again as the op before."
