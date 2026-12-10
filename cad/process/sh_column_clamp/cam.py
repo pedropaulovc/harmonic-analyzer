@@ -1278,9 +1278,25 @@ def _back_context(
     station = min(h["station"] for h in g["holes"])
     if p["spacer_block_width_mm"] / 2 >= station - head:
         raise ValueError("the 1-2-3 block reaches the screw heads")
-    if p["screw_length_mm"] >= front_min + pre_min:
+    # The least pair Setup 9 accepts: the thinnest front and a SHORT back at
+    # the window's floor, the screw at its longest (its nominal: ASME
+    # B18.6.3 holds the length to −.06/+0). Its tip must stand under the
+    # back face by the bench check's printed minimum (#4336).
+    tip = front_min + min(pre_min, p["pre_face_short_min_mm"]) - p["screw_length_mm"]
+    if tip <= 0:
         raise ValueError(
             "the screws stand out of the back face against the fixed jaw in the least pair"
+        )
+    _agree(plan, "screw_tip_least_pair_mm", tip)
+    calipers = shop["gauges"]["calipers"]["resolution_mm"]
+    if p["screw_tip_below_min_mm"] < 2 * calipers - 1e-9:
+        raise ValueError(
+            "process.screw_tip_below_min_mm is under two counts of the calipers"
+        )
+    if tip < p["screw_tip_below_min_mm"]:
+        raise ValueError(
+            f"the least pair's screw tip, {tip:.3f} under the back face, is under "
+            "process.screw_tip_below_min_mm"
         )
     _agree(
         plan, "pair_jaw_span_mm", front_depth + pre_depth + p["spacer_block_length_mm"]
