@@ -616,9 +616,9 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "ms-stick-04-numerals has ended with the spindle stopped, T2 raised. T2 out, 3D probe in, its ball's centre .04 below the stick's top: find the DATUM END toward −X again and read the console's work X."
-inspection = "X .0561–.0581 on the console ({{process.probe_radius_mm:in.4dot}} ±.001 in): X0 has not moved since it was set on this face, so every station counts from the datum end.\nStop: Outside: the table lost position during the engraving and the stations are not proven: scrap it and make another from Setup 1."
-gauge_checks = [{ gauge = "mill-x-dro", band_mm = [1.4265, 1.4765] }]
+instruction = "ms-stick-04-numerals has ended with the spindle stopped, T2 raised. T2 out, 3D probe in, its ball's centre .04 below the stick's top: the DATUM END's place on X, toward −X (Reading a size, a face's place; X0 kept)."
+inspection = "That place within ±.001 of 0: X0 has not moved since it was set on this face, so every station counts from the datum end.\nStop: Outside: the table lost position during the engraving and the stations are not proven: scrap it and make another from Setup 1."
+gauge_checks = [{ gauge = "mill-x-dro", band_mm = [-0.0254, 0.0254] }]
 
 [[setups]]
 machine_kind = "other"

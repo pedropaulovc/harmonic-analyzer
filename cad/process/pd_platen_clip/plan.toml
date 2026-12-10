@@ -438,7 +438,7 @@ instruction = "3D probe, ball over the spoil plate's bare top right of the tape:
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Check, stack: 3D probe, ball over each blank's top 1/2 in in from each end; read Z. Stack = reading − that end's op 70 thickness. Probe out; console `M6 T1` (1/16 in end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet)." },
+  { kind = "action", text = "Check, stack: 3D probe, ball over each blank's top 1/2 in in from each end: its place on Z there (Reading a size, a face's place; Z0 kept). Stack = that place − that end's op 70 thickness. Probe out; console `M6 T1` (1/16 in end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet)." },
   { kind = "check", text = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}; each blank's two ends within .002 of each other." },
   { kind = "stop", text = "Out of band or ends apart by more: op 180, then this op again." },
 ]

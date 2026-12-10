@@ -476,10 +476,6 @@ def context(
             f"leaves under 0.5 mm on the right end over the length {length:.3f}"
         )
     _agree(plan, "right_end_station_mm", left_skim + length)
-    # The right end touched from the right with the 3D probe: the length
-    # band plus its effective radius (test_traveler_zeroing pins it).
-    _agree(plan, "length_dro_min_mm", g["length_band"][0] + p["probe_radius_mm"])
-    _agree(plan, "length_dro_max_mm", g["length_band"][1] + p["probe_radius_mm"])
     # The top face's cut, B to T: the narrowest bar still loses a skim off
     # edge A, and mg-wheel-bar-05-height still takes a skim off edge B down to the height.
     top_w = p["top_width_mm"]

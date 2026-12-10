@@ -160,7 +160,6 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("length_target_mm", 269.6, "length_target_mm"),
         ("section_max_mm", 4.95, "section_max_mm"),
         ("blank_length_max_in", 10.9, "blank_length_max_mm"),
-        ("length_dro_min_mm", 271.9, "length_dro_min_mm"),
         ("end_overhang_mm", 3.0, "left_clamp_end_mm"),
         ("right_hold_overhang_mm", 100.0, "right_hold_overhang_mm"),
         ("measure_overhang_mm", 101.6, "measure_overhang_mm"),

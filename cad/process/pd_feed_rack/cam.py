@@ -419,13 +419,7 @@ def context(
             f"the shortest blank less the skim, {blank_min - skim:.3f}, leaves under "
             f"0.5 mm on the right end over the length {length:.3f}"
         )
-    # The length read on the work X DRO: the right end touched with the 3D
-    # probe from the right, X0 set again on the milled left end. Its
-    # effective radius is the plan's (test_traveler_zeroing pins it to
-    # cnc.touch-probe).
     probe_r = p["probe_radius_mm"]
-    _agree(plan, "length_dro_min_mm", g["length_band"][0] + probe_r)
-    _agree(plan, "length_dro_max_mm", g["length_band"][1] + probe_r)
 
     # Holding: one stack of the parallels against the fixed jaw under the
     # strip (two 1/8 in parallels side by side would not fit a 3/16 strip),

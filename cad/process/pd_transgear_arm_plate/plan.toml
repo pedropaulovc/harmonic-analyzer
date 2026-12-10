@@ -494,8 +494,8 @@ instruction = "`G54` X0 and Y0 at K with the 3D probe: toward −X on the R end,
 instruction_detailed = "3D probe in, its ball's centre about .12 above the block's top (between the blank's top and face A, clear of the block). On the R end toward −X, at mid-width: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (end round .4900 + waste {{process.round_waste_mm:in.4dot}} + probe radius .0571). On the C edge toward −Y, 1/2 in in from the R end: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (C edge .7500 + probe radius .0571)."
 
 [[setups.operations]]
-instruction = "The blank lies along X: back the probe off .10 in +Y; MDI `G0 X-1.2992` (1/2 in in from the far end of the shortest blank), touch the C edge again toward −Y and read the work Y."
-inspection = "The second C-edge reading within .002 of the first (the blank lies along X). More: peel the blank off as Setup 3 frees the plate, clean both faces, and tape and bond again from this setup's first op."
+instruction = "The blank lies along X: back the probe off .10 in +Y; MDI `G0 X-1.2992` (1/2 in in from the far end of the shortest blank): the C edge's place on Y there, toward −Y (Reading a size, a face's place; Y0 kept)."
+inspection = "That place within .002 of .7500, where the first touch set it (the blank lies along X). More: peel the blank off as Setup 3 frees the plate, clean both faces, and tape and bond again from this setup's first op."
 gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0508 }]
 
 [[setups.operations]]
