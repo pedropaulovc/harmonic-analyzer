@@ -582,7 +582,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top
 # before the first blank goes in.
 [[setups.operations]]
 instruction = "Before the first blank goes in: `G54` Z0 on the parallels' top, the 3D probe on the fixed jaw's parallel. The vise holds no blank yet: beside a standing blank, {{process.upright_top_max_mm:in.2dot}} above the parallels, the probe's body would come down on its top."
-instruction_detailed = "Before the first blank goes in, the vise holding only the parallels, its jaws open wide: 3D probe, ball over the middle of the fixed jaw's parallel: `G10 L20 P1 Z0`. Raise Z to the top of its travel before loading the blank."
+instruction_detailed = "Before the first blank goes in, the vise holding only the parallels, its jaws open wide: 3D probe, ball over the outer half of the fixed jaw's parallel (the half away from the jaw, the ball clear of the jaw's face): `G10 L20 P1 Z0`. Raise Z to the top of its travel before loading the blank."
 
 [[setups.operations]]
 instruction = "Clamp the first blank as the Holding line says. Repeat Setup 2's probe touch-off: X0 Y0 on the bar's axis (the blank was turned over). Z0 stands."
