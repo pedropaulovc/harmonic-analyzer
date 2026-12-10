@@ -1275,14 +1275,14 @@ speed_kind = "spindle"
 tool = "slit-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-11-slit (the saw; set 100): one light pass along +Y across the block's depth, {{process.slit_first_pass_mm:in.3dot}} into TOP. Conventional: the saw turns clockwise right of TOP, so at the block its teeth run +Y, the way it is fed, and the cut pushes back against the feed (fed −Y it would grab and turn on the arbor). The file then lifts the saw clear and stops the spindle (`M0`)."
+instruction = "Run dt-cone-tip-block-11-slit (the saw; set 100): one light pass along +Y across the block's depth, {{process.slit_first_pass_mm:in.3dot}} into TOP. Conventional: the saw turns clockwise right of TOP, so at the block its teeth run +Y, the way it is fed, and the cut pushes back against the feed (fed −Y it would grab and turn on the arbor). The file then lifts the saw clear and stops (`M0`)."
 fluid = "saw"
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
   { name = "slit first", kind = "side", phase = "rough", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, rpm = 100, feed_mm_min = "{{process.saw_feed_per_min_mm}}", axial_doc_mm = "{{process.saw_thickness_mm}}", radial_woc_mm = "{{process.slit_first_pass_mm}}", stations_mm = 0 },
 ]
-inspection = "At the `M0`: both marker lines unbroken: Cycle Start.\nStop: A line broken (the saw slipped): Reset; MDI `G53 G0 Z0`; torque the saw again, mount it, check both runouts, redraw the lines, touch Z0 again; run the file from its start."
+inspection = "At the `M0`, spindle off at its switch, stopped: both marker lines unbroken: spindle on (100 still set), Cycle Start.\nStop: A line broken (the saw slipped): Reset; MDI `G53 G0 Z0`; torque the saw again, mount it, check both runouts, redraw the lines, touch Z0 again; run the file from its start."
 gauge_checks = "other"
 
 [[setups.operations]]

@@ -668,7 +668,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-03-finish-face-2-hub (`M6 T1` at its start, the 1/2 in end mill; 2800): the face at Z {{cad.thickness_in:.4dot}}. It stops at its `M6 T3`, before the centre drill goes in."
+instruction = "Run ch-rocker-strap-03-finish-face-2-hub (`M6 T1` at its start, the 1/2 in end mill; 2800): the face at Z {{cad.thickness_in:.4dot}}. It stops at its `M6 T3`, before the centre drill goes in, the cutter raised clear: spindle off at its switch, stopped, before Op 130's hands go in."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "face finish", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_finish_doc_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [0, "{{cad.blank_length_mm}}"] },

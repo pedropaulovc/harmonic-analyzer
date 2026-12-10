@@ -1071,7 +1071,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "At ch-connecting-rod-07-slot's `M0` stop, spindle off at its switch, stopped: look at both witness lines on the saw."
-inspection = "Both unbroken: Cycle Start (the file restarts the spindle; 100 still set). A line broken: the saw has slipped on the arbor: do not restart; Reset, do the first-load saw ops and the Z0 touch-off again, then run the file again from its start."
+inspection = "Both unbroken: hands clear, spindle on at its switch (100 still set), Cycle Start. A line broken: the saw has slipped on the arbor: do not restart; Reset, do the first-load saw ops and the Z0 touch-off again, then run the file again from its start."
 gauge_checks = "other"
 
 [[setups.operations]]
