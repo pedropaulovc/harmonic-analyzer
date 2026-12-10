@@ -24,3 +24,13 @@ necessity:
     kind: gap
     reason: "a smaller chamfer rides MHA-PD-10's boss root, tilting the hub"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pd_transgear_disc_hub_spec.BORE_MOUTH_CHAMFER_LIMITS against MHA-PD-10's R.004 max. boss root; the .010 is the title block's chamfer cap, printed with the minimum by ruling Q10 (auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144)"
+  - id: N-06
+    feature: "sheet 1, side view, flange rear face ⊥ .001 A"
+    kind: gap
+    reason: "tilts the disc into the MHA-PD-22 collar air D21 shares"
+    source: "pd_cluster_air.COLLAR_AIR (statistical, floor 0.1016 mm; the flange term is not feeler-accepted at MHA-PD-00): at .002 the pairs D21 allows close the air, the MHA-PD-28 hub face station with the sleeve's bore 0.1003 and the seat with the sleeve's bore 0.0948 (test_pd_transgear_disc_hub_necessity). #4372: owner question timed out 2026-12-10, default (.002) applied to the spigot end only; owner may reverse; no precedent; #2144"
+  - id: N-07
+    feature: "sheet 1, side view, spigot end ⊥ .002 A"
+    kind: gap
+    reason: "tilts the disc toward the MHA-PD-02 platen"
+    source: "build_pd_paper_drive_assembly.PLATEN_AIR (statistical, floor 0.03 mm, the platen float at the .013 leaf): 0.0860 at .002, 0.0438 at .0035, 0.0253 at .004, under the floor (test_pd_transgear_disc_hub_necessity). #4372: owner question timed out 2026-12-10; default applied; owner may reverse; no precedent; #2144"

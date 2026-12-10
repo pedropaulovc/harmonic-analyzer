@@ -42,7 +42,7 @@ necessity:
     feature: "step 7A and setting table row 5, lock front face to bar back face: A .004 LEAF ENTERS AND A .013 LEAF DOES NOT"
     kind: gap
     reason: "bounds the platen's float forward toward the disc"
-    source: "pd_platen_guide_spec.LOCK_GAP_FIT; owner ruling 2026-11-28 (Pedro), audit part 2 question C4 option B (rails .383 +.000/-.003, frameless MHA-PD-20 spacer): at the .013 leaf the MHA-PD-06 disc keeps 0.102 mm of statistical air to the platen (floor 0.03, build_pd_paper_drive_assembly.PLATEN_AIR; widest passing leaf .0148). No seat is milled: the two rail sheets hold the as-made gap at .005 to .012 (build_pd_platen_guide, checks/build-pd-platen-guide.yaml C-01)"
+    source: "pd_platen_guide_spec.LOCK_GAP_FIT; owner ruling 2026-11-28 (Pedro), audit part 2 question C4 option B (rails .383 +.000/-.003, frameless MHA-PD-20 spacer): at the .013 leaf the MHA-PD-06 disc keeps 0.086 mm of statistical air to the platen (floor 0.03, build_pd_paper_drive_assembly.PLATEN_AIR, with MHA-PD-17's spigot end square within .002 since #4372; widest passing leaf .0144). No seat is milled: the two rail sheets hold the as-made gap at .005 to .012 (build_pd_platen_guide, checks/build-pd-platen-guide.yaml C-01)"
   - id: N-10
     feature: "step 23A and setting table row 16, collar pilot .002 TO .006 proud of each MHA-PD-09 wheel"
     kind: gap

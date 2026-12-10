@@ -839,7 +839,7 @@ def test_the_spigot_seats_on_the_step_square_and_clear_of_the_disc() -> None:
     assert spec.BORE_DATUM == sleeve.BORE_DATUM == "A"
     assert spec.GEOMETRIC_TOLERANCES_IN == {
         "flange rear face perpendicularity to bore": ".001",
-        "spigot end perpendicularity to bore": ".001",
+        "spigot end perpendicularity to bore": ".002",
     }
     tilt = (
         sleeve.STEP_FACE_PERPENDICULARITY / sleeve.STEP_FACE_PERPENDICULARITY_ZONE_DIA
@@ -1572,7 +1572,7 @@ def test_hub_feature_bands_are_the_printed_ones() -> None:
 
     assert features["spigot_end"]["length"] == band(0.353, 0.355)
     assert features["spigot_end"]["length_from"] == "front_face"
-    assert features["spigot_end"]["perpendicularity_max"] == pytest.approx(0.001 * IN)
+    assert features["spigot_end"]["perpendicularity_max"] == pytest.approx(0.002 * IN)
     assert features["flange_rear_face"]["perpendicularity_max"] == pytest.approx(
         0.001 * IN
     )

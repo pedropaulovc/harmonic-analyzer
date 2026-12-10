@@ -339,16 +339,23 @@ SEAT_ISLAND_FRACTION = SEAT_CONTACT_AREA / SEAT_ANNULUS_AREA
 # step, so both are held square to A: the paper-drive assembly's disc tilt
 # reads each value over its zone (the flange's diameter; the seat's contact
 # circle) plus the hub's rock on the boss, the greatest clearance over the
-# shortest round engagement, unpreloaded on the step.  Both print at the
+# shortest round engagement, unpreloaded on the step.  Both printed at the
 # shop's .001 row (owner ruling 2026-11-08 (Pedro), #2144 item 3.2, for the
-# spigot end): the collar-to-disc air the spigot end's squareness closes is
+# spigot end) until #4372.  The spigot end now prints .002 (owner question
+# timed out 2026-12-10; default applied to the spigot end only; owner may
+# reverse; no precedent; #2144): its term charges the platen air
+# (statistical), which keeps .0860 mm at .002 and closes under its .03 mm
+# floor with the spigot end at .004.  The collar-to-disc air it closes is
 # felt at MHA-PD-00 and recovered there if short (pd_cluster_air.
-# ASSEMBLY_ACCEPTED_COLLAR_SOURCES); the platen air still charges it.
+# ASSEMBLY_ACCEPTED_COLLAR_SOURCES).  The flange's rear face stays .001: its
+# term is in the collar air's D21 budget, and at .002 the pairs D21 allows
+# close the air (the hub face station or the seat with the sleeve's bore,
+# .1003 and .0948 mm under the .1016 floor).
 BORE_DATUM = "A"
 # The frame prints GEOMETRIC_TOLERANCES_IN; readers take the derived mm.
 GEOMETRIC_TOLERANCES_IN: dict[str, str] = {
     "flange rear face perpendicularity to bore": ".001",
-    "spigot end perpendicularity to bore": ".001",
+    "spigot end perpendicularity to bore": ".002",
 }
 GEOMETRIC_TOLERANCES_MM: dict[str, float] = {
     key: float(value) * MM_PER_IN for key, value in GEOMETRIC_TOLERANCES_IN.items()

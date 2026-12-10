@@ -26,8 +26,9 @@
 #   with the sharp-nose tool (the root R.004 MAX), then centre, drill N and
 #   ream .3135 through by hand with the adjustable reamer set by micrometer:
 #   the bore, the flange's rear face and the spigot's end are cut in one
-#   chucking, so both faces run square to the bore (datum A), checked there
-#   with the DTI. Nothing ties the bore to the step across chuckings (the
+#   chucking; Op 170 reads both faces' swing to the spindle and Op 180 the
+#   bore's tilt to it, so together they read each face against the bore
+#   (datum A; #4372: the swing alone never saw the bore). Nothing ties the bore to the step across chuckings (the
 #   sheet's only frames are to datum A, made here), so the step is not
 #   indicated true (traveler review 2026-12-01, rule T16).
 # - Setup 3, PM-30MV, vise: the base step, .150 long since design F, is
@@ -655,15 +656,28 @@ gauge_checks = [{ gauge = "zz-pins-3135-3140", band_mm = "{{cad.bore_dia_band_mm
 cut_kind = "other"
 instruction = "If the GO is refused in Op 150: still chucked, spindle stopped, open the reamer {{process.ream_open_step_in:.4dot}} by the micrometer, ream the bore again as Op 150 and try both pins; refused again, repeat; then Op 170. If the NO-GO enters the bore: scrapped, not reworked; make another from Setup 1."
 
+# Square to the bore (#4372): the faces are read against the spindle (Op
+# 170) and the bore's tilt against it (Op 180), the 180° way: zeroed at
+# Z-.05, read at depth, then the chuck half a turn and again; the ways'
+# own error cancels in the difference and half of it is the bore's tilt
+# over the span L in that plane. A face's zone is its swing scaled from
+# the read radius to its rim plus its zone diameter times the tilt (both
+# planes together, sqrt 2 of one). Flange (⊥ .001 A, Ø.84, read at r .37):
+# .0004 TIR gives .00045; differences of 0.004 mm (.00016) each over
+# L .20 give .00057 rad, .00048 across Ø.84: .00093. Spigot end (⊥ .002 A,
+# zone Ø.449, read at r .2085): .001 TIR gives .00108, plus .00025: .00133.
+# Over L .10 (the stylus short of Z-.25) the differences halve.
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Still chucked, the DTI on the carriage, its tip on the flange's rear face .05 in from the rim; turn the chuck one turn by hand and read the swing. Then the same on the spigot's end, .03 in from its rim."
-inspection = "Flange rear face and spigot end each swing {{cad.flange_rear_face_perpendicularity_max_mm:in.3dot}} TIR max (square to the bore within {{cad.spigot_end_perpendicularity_max_mm:in.3dot}}, datum {{cad.bore_datum}})."
-gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{cad.flange_rear_face_perpendicularity_max_mm}}"] }]
+instruction = "Still chucked, spindle stopped, the DTI on the carriage, its tip on the flange's rear face .05 in from the rim; turn the chuck one turn by hand and read the swing. Then the same on the spigot's end, .03 in from its rim."
+inspection = "Flange rear face swing 0.010 mm (.0004) TIR max, its .001 shared with the bore's tilt (Op 180); spigot end 0.025 mm (.001) TIR max. Over: scrapped, not reworked; make another from Setup 1."
+gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.01] }, { gauge = "dti", band_mm = [0.0, 0.0254] }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If a face swings over .001 TIR in Op 170: scrapped, not reworked; make another from Setup 1."
+instruction = "The bore against the spindle: the DTI's ball on the bore's wall at Z-.05 (carriage DRO), preloaded; zero. Wind in to Z-.25 (Z-.15 if the stylus will not reach) and read: a. Back to Z-.05, the chuck half a turn by hand, zero, the same depth: b. Then at a quarter and three quarters of a turn: c, d."
+inspection = "a − b and c − d each within 0.004 mm to Z-.25 (0.002 mm to Z-.15): with Op 170, the flange square to the bore within {{cad.flange_rear_face_perpendicularity_max_mm:in.3dot}} and the spigot end within {{cad.spigot_end_perpendicularity_max_mm:in.3dot}}, datum {{cad.bore_datum}}. Over: scrapped; make another from Setup 1."
+gauge_checks = [{ gauge = "dti", offset_band_mm = [-0.004, 0.004] }]
 
 [[setups]]
 machine_kind = "other"
