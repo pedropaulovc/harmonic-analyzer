@@ -342,8 +342,9 @@ SEAT_ISLAND_FRACTION = SEAT_CONTACT_AREA / SEAT_ANNULUS_AREA
 # shortest round engagement, unpreloaded on the step.  Both printed at the
 # shop's .001 row (owner ruling 2026-11-08 (Pedro), #2144 item 3.2, for the
 # spigot end) until #4372.  The spigot end now prints .002 (owner question
-# timed out 2026-12-10; default applied to the spigot end only; owner may
-# reverse; no precedent; #2144): its term charges the platen air
+# timed out 2026-12-10, default applied to the spigot end only, owner may
+# reverse; delegated ruling 2026-12-10 (Main), no precedent, owner review
+# #2144): its term charges the platen air
 # (statistical), which keeps .0860 mm at .002 and closes under its .03 mm
 # floor with the spigot end at .004.  The collar-to-disc air it closes is
 # felt at MHA-PD-00 and recovered there if short (pd_cluster_air.
