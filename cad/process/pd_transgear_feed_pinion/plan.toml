@@ -487,7 +487,7 @@ diagram = { file = "diagrams/boss.svg", alt = "To scale, from above: the sharp-n
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, light"
 cut_diameter_mm = "{{process.boss_dia_mm}}"
-inspection = "The hub slides on to the step by hand with no shake and no rock. Shake or rock: scrap; a new piece."
+inspection = "The hub slides on to the step by hand, no rock (the drawing's SLIDES ON, NO ROCK). Rock: scrap; a new piece."
 gauge_checks = "other"
 
 [[setups.operations]]
