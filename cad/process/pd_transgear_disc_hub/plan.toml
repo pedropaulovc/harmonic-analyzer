@@ -670,13 +670,13 @@ instruction = "If the GO is refused in Op 150: still chucked, spindle stopped, o
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Still chucked, spindle stopped, the DTI on the carriage, its tip on the flange's rear face .05 in from the rim; turn the chuck one turn by hand and read the swing. Then the same on the spigot's end, .03 in from its rim."
-inspection = "Flange rear face swing 0.010 mm (.0004) TIR max, its .001 shared with the bore's tilt (Op 180); spigot end 0.025 mm (.001) TIR max. Over: scrapped, not reworked; make another from Setup 1."
+inspection = "Flange rear face swing .0004 TIR max (0.010 mm on the indicator), its .001 shared with the bore's tilt (Op 180); spigot end .001 TIR max (0.025 mm on the indicator). Over: scrapped, not reworked; make another from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.01] }, { gauge = "dti", band_mm = [0.0, 0.0254] }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The bore against the spindle: the DTI's ball on the bore's wall at Z-.05 (carriage DRO), preloaded; zero. Wind in to Z-.25 (Z-.15 if the stylus will not reach) and read: a. Back to Z-.05, the chuck half a turn by hand, zero, the same depth: b. Then at a quarter and three quarters of a turn: c, d."
-inspection = "a − b and c − d each within 0.004 mm to Z-.25 (0.002 mm to Z-.15): with Op 170, the flange square to the bore within {{cad.flange_rear_face_perpendicularity_max_mm:in.3dot}} and the spigot end within {{cad.spigot_end_perpendicularity_max_mm:in.3dot}}, datum {{cad.bore_datum}}. Over: scrapped; make another from Setup 1."
+instruction = "The bore against the spindle: the DTI's ball on the bore's wall at Z-.0500 (carriage DRO), preloaded; zero. Wind in to Z-.2500 (Z-.1500 if the stylus will not reach) and read: a. Back to Z-.0500, the chuck half a turn by hand, zero, the same depth: b. The same at a quarter and at three quarters of a turn: c, d."
+inspection = "a − b and c − d each within .00016 (0.004 mm on the indicator) to Z-.2500, .00008 (0.002 mm on the indicator) to Z-.1500: with Op 170, the flange square to the bore within {{cad.flange_rear_face_perpendicularity_max_mm:in.3dot}} and the spigot end within {{cad.spigot_end_perpendicularity_max_mm:in.3dot}}, datum {{cad.bore_datum}}. Over: scrapped; make another from Setup 1."
 gauge_checks = [{ gauge = "dti", offset_band_mm = [-0.004, 0.004] }]
 
 [[setups]]
