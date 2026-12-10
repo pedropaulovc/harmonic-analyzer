@@ -1236,7 +1236,7 @@ instruction = "`G54` X0 TOP (right), Y0 the fixed jaw's face: 3D probe; then Z f
 instruction_detailed = "3D probe, in its collet: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0571`; TOP toward −X, `G10 L20 P1 X.0571` (TOP 0 + probe radius .0571): the ball's centre is right of TOP. Then MDI `G53 G0 Z0`: Z goes to the machine top."
 
 [[setups.operations]]
-instruction = "Spindle stopped (`M5`). Take out the collet. Wipe the arbor's shank and the spindle's taper clean; the arbor with its saw into the spindle, cap down, drawbar tight. Calipers' depth rod: the arbor's body from the saw's upper face up to the first thing wider than it (the arbor's flange or the spindle nose)."
+instruction = "Spindle off at its switch, stopped. Take out the collet. Wipe the arbor's shank and the spindle's taper clean; the arbor with its saw into the spindle, cap down, drawbar tight. Calipers' depth rod: the arbor's body from the saw's upper face up to the first thing wider than it (the arbor's flange or the spindle nose)."
 inspection = "{{process.saw_nose_above_min_mm:in.3dot}} or more (about .90 expected). Less: reseat the saw on the shoulder and the arbor in the taper; read again. Rod on a flange under Ø{{process.saw_flange_dia_max_mm:in.3dot}}: it passes right of TOP; read outside it, saw face to spindle nose. Still less: it is not the R8 stepped arbor in Tools; fit that one with its saw, then this op again."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.saw_nose_above_min_mm}}", "{{process.saw_arbor_nose_to_cap_mm}}"] }]
 
@@ -1290,7 +1290,7 @@ speed_kind = "spindle"
 tool = "slit-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Same file after Cycle Start (the saw; still 100): three more passes along +Y, each {{process.slit_step_mm:in.3dot}} deeper into TOP, to {{process.slit_depth_mm:in.3dot}} REF: into the adjuster. The file ends with the spindle stopped (`M5`), the saw clear past TOP. Still clamped: feeler leaves in the slit at TOP and at the adjuster; look into the adjuster."
+instruction = "Same file after Cycle Start (the saw; still 100): three more passes along +Y, each {{process.slit_step_mm:in.3dot}} deeper into TOP, to {{process.slit_depth_mm:in.3dot}} REF: into the adjuster. The file ends with the saw clear past TOP; spindle off at its switch, stopped. Still clamped: feeler leaves in the slit at TOP and at the adjuster; look into the adjuster."
 fluid = "saw"
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"

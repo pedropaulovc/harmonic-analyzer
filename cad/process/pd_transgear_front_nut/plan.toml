@@ -482,7 +482,7 @@ speed_kind = "spindle"
 tool = "drill-1-16"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.spanner_hole_1_dia_band_mm}}", depth_mm = "{{process.spanner_depth_mm}}" }
-instruction = "Same file, `M6 T2` (1/16, at least {{process.spanner_tool_out_min_in:.2dot}} out of the chuck): both holes, the full diameter {{cad.spanner_hole_1_depth_in:.2dot}} below the front face, one feed each; set 2800. The file ends with the spindle stopped and the drill raised clear."
+instruction = "Same file, `M6 T2` (1/16, at least {{process.spanner_tool_out_min_in:.2dot}} out of the chuck): both holes, the full diameter {{cad.spanner_hole_1_depth_in:.2dot}} below the front face, one feed each; set 2800. The file ends with the drill raised clear; spindle off at its switch, stopped."
 settings = "pd-nut-drill-1-16-c360"
 hole_depth_mm = "{{process.spanner_depth_mm}}"
 peck = "none"
@@ -546,7 +546,7 @@ speed_kind = "spindle"
 tool = "drill-3-64"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-0-80" }
-instruction = "Same file, `M6 T3` (3/64, at least {{process.tap_tool_out_min_in:.2dot}} out of the chuck): down through the wall into the thread, its full diameter to the thread's axis ({{cad.set_screw_tap_into_axis_in:.3dot}} below the top line), {{process.peck_3_64_mm:in.3dot}} pecks with full retract; set 2800. The file ends with the spindle stopped."
+instruction = "Same file, `M6 T3` (3/64, at least {{process.tap_tool_out_min_in:.2dot}} out of the chuck): down through the wall into the thread, its full diameter to the thread's axis ({{cad.set_screw_tap_into_axis_in:.3dot}} below the top line), {{process.peck_3_64_mm:in.3dot}} pecks with full retract; set 2800. The file ends; spindle off at its switch, stopped."
 settings = "pd-hub-drill-3-64-c360"
 hole_depth_mm = "{{cad.set_screw_tap_into_axis_mm}}"
 peck = { step_mm = 1.0, retract = "full" }

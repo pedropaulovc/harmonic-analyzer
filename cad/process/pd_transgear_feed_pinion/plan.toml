@@ -592,7 +592,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`): the end mill out; the 1 in R8 stub arbor in, the #8 cutter on it between its spacers on the arbor's key, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
+instruction = "Spindle off at its switch, stopped: the end mill out; the 1 in R8 stub arbor in, the #8 cutter on it between its spacers on the arbor's key, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
 inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less ({{process.cutter_side_tir_mm:.3f}} mm on the indicator). Over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
@@ -615,7 +615,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-feed-pinion-02-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass. Each run ends with the cutter at Y{{process.y_index_in:.4dot}}, its edge clear of the tips, and the spindle stopped (`M5`). Between runs: unlock the head's spindle, index one space (the Index line), lock, tally the space. After space {{process.span_stop_space:g}}: calipers' knife edges over the 2 teeth between the three spaces, square to the teeth, rocked for the least reading: W."
+instruction = "Run pd-transgear-feed-pinion-02-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass. Each run ends with the cutter at Y{{process.y_index_in:.4dot}}, its edge clear of the tips. Between runs, spindle off at its switch, stopped: unlock the head's spindle, index one space (the Index line), lock, tally the space. After space {{process.span_stop_space:g}}: calipers' knife edges over the 2 teeth between the three spaces, square to the teeth, rocked for the least reading: W."
 inspection = "Acceptance, the depth {{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}} from Ø{{process.od_nominal_in:.4dot}}: each finish pass with the Y DRO at Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}} (aim Y{{process.plunge_in:.4dot}}). Outside it: stop; Op 190. Reference check only (the span is REF on the drawing), W after space 3: {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}, carry on to space 12; out of it, Op 190."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = "{{cad.tips_plunge_band_mm}}" }, { gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/teeth.svg", alt = "pd-transgear-feed-pinion-02-teeth, to scale, from above: the head's 3-jaw, the piece's stub in it, the turned tips, step and boss, the tailstock centre in the nose bore's mouth; the cutter on the operator's side at its Y entry behind the rear face's place, the feed +X arrowed." }

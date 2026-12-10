@@ -610,7 +610,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-01-rough-faces (`M6 T1`, the 1/2 in end mill; set 2800): face 1 at Z {{cad.rough_face_1_z_in:.4dot}}. At its `M0` (spindle off, cutter retracted): unclamp, turn the blank over end for end (face 2 up, the same long edge on the fence, the other end on the end stop), reclamp, Cycle Start: face 2 at Z {{cad.rough_face_2_z_in:.4dot}}."
+instruction = "Run ch-rocker-strap-01-rough-faces (`M6 T1`, the 1/2 in end mill; set 2800): face 1 at Z {{cad.rough_face_1_z_in:.4dot}}. At its `M0`, the cutter retracted, spindle off at its switch, stopped: unclamp, turn the blank over end for end (face 2 up, the same long edge on the fence, the other end on the end stop), reclamp, spindle on, Cycle Start: face 2 at Z {{cad.rough_face_2_z_in:.4dot}}."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "face rough", kind = "end", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_rough_doc_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [0, "{{cad.blank_length_mm}}"] },
@@ -879,7 +879,7 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Run ch-rocker-strap-04-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800). First stop (`M0`), spindle off: the cutter {{process.length_check_gap_mm:in.3dot}} over that bare spot, left of the jaws." },
+  { kind = "action", text = "Run ch-rocker-strap-04-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800). First stop (`M0`), spindle off at its switch, stopped: the cutter {{process.length_check_gap_mm:in.3dot}} over that bare spot, left of the jaws." },
   { kind = "check", text = "The {{process.length_check_go_mm:in.3dot}} feeler slides under the cutter; the {{process.length_check_no_go_mm:in.3dot}} does not." },
   { kind = "stop", text = "Either fails: abort, clean the tool setter, run the file again." },
   { kind = "action", text = "Both pass: Cycle Start. No other stop: the next four ops are its stages." },

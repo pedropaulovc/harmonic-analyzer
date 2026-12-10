@@ -140,7 +140,14 @@ rows = [
   # AN E-STOP: reboots controller; motors/spindle NOT cut. After: reconnect
   # CNCjs, re-home. For a stop use CNCjs feed hold (!) or Ctrl-X." The switch
   # is the controller's 2-pin EN-GND header (cnc.toml pm-30mv-controller reset).
-  ["Feed Hold", "Then CNCjs Reset with the axes stopped: position and `G54` are kept, no homing; run the file again from its start (cuts made cut air). The controller's reset switch is no E-stop: it restarts the controller; home after it."],
+  ["Feed Hold", "Then the spindle off at its switch (Spindle row), and CNCjs Reset with the axes stopped: position and `G54` are kept, no homing; spindle on again, run the file again from its start (cuts made cut air). The controller's reset switch is no E-stop: it restarts the controller; home after it."],
+  # The mill's FluidNC has no spindle class (cnc.toml cnc.pm-30mv-controller:
+  # NoSpindle, the speed set by hand; owner's config export 2026-12-07), so
+  # no controller stop reaches the spindle. Main 2026-12-09 (#4346, P1):
+  # every hands-in step says the spindle is off at its switch and stopped,
+  # and never puts the stop down to `M5`, `M0`, Reset, Feed Hold or a file's
+  # end; test_traveler_spindle_stop.py holds the plans to it.
+  ["Spindle", "The mill's controller neither starts nor stops the spindle: a file's `M3` and `M5`, an `M0` or `M6` stop, Feed Hold and Reset all leave it turning. Switch it on and off at its own switch. Hands, a tool swap, a probe, a gauge or a feeler go in only with the switch off and the spindle stopped."],
   # "Press Cycle Start only with hands clear": delegated ruling 2026-11-26
   # (Main), no precedent, owner review #2144 (D43). The sentence was in the
   # plans' notes (ms_stop_block: "At every M6 stop ... press Cycle Start only
@@ -162,7 +169,7 @@ rows = [
   # Measure tool (its interlock would stop it, or its Z0 is about to be
   # replaced): delegated ruling 2026-12-08 (Main; owner question timed out,
   # default applied), no precedent; the owner may reverse it on #2144.
-  ["Tool changes", "A file's `M6` or a step's console `M6 T<n>` (`T99` the 3D probe), on the Tool change tab: Go to tool change, swap the tool, Measure tool, `G20`; State OK, `G54` Z moved by the length difference. The head parks over the setter: X and Y over the work before any Z move. A file: the widget's Resume program, not CNCjs's. `ALARM 5` from Measure tool: unlock, Status, `G20`, the setup's Z0 tool in, Z0 again as its step set it, its setter reference, then the tool change again. A tool loaded to set a new Z0, or for Z-free readings: Go to tool change, swap, `G20`, no Measure tool. Press Cycle Start only with hands clear."],
+  ["Tool changes", "A file's `M6` or a step's console `M6 T<n>` (`T99` the 3D probe), on the Tool change tab: the spindle off at its switch and stopped (Spindle row), Go to tool change, swap the tool, Measure tool, `G20`; State OK, `G54` Z moved by the length difference. The head parks over the setter: X and Y over the work before any Z move. A file: spindle on again if the new tool cuts, then the widget's Resume program, not CNCjs's. `ALARM 5` from Measure tool: unlock, Status, `G20`, the setup's Z0 tool in, Z0 again as its step set it, its setter reference, then the tool change again. A tool loaded to set a new Z0, or for Z-free readings: Go to tool change, swap, `G20`, no Measure tool. Press Cycle Start only with hands clear."],
   # A value the builder works out inside a line to type (#4009): written
   # `Z<...>` so a line sent as printed fails. FluidNC reads a parenthesis
   # as a comment, so the old `Z(the DRO Z + d)` sent as printed was a valid

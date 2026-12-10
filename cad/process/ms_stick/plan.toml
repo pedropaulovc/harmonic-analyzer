@@ -439,7 +439,7 @@ milling_cuts = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "ms-stick-01-fixture-face has ended with the spindle stopped, T1 raised. Leave the bar clamped. Brush the chips off the faced top." },
+  { kind = "action", text = "ms-stick-01-fixture-face has ended, T1 raised; spindle off at its switch, stopped. Leave the bar clamped. Brush the chips off the faced top." },
   { kind = "check", text = "The whole top is freshly cut from end to end: no as-bought skin left." },
   { kind = "stop", text = "Skin left: touch the 3D probe off on the top again (`G10 L20 P1 Z0`) and run ms-stick-01-fixture-face again." },
 ]
@@ -552,7 +552,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "ms-stick-02-outline has ended with the spindle stopped, T1 raised. Brush the chips away; the stick stays on its tape. Calipers across the two milled edges at both ends and the middle."
+instruction = "ms-stick-02-outline has ended, T1 raised; spindle off at its switch, stopped. Brush the chips away; the stick stays on its tape. Calipers across the two milled edges at both ends and the middle."
 inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three.\nStop: All three over, within .003: d = mean − {{cad.ruled_edge_width_in:.3dot}}; `G10 L20 P1 Y<the DRO Y + d>`; run ms-stick-02-outline again; `G10 L20 P1 Y<the DRO Y − the same>`; measure again. Under, or over .003 apart: scrap it; make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ruled_edge_width_band_mm}}" }]
 
@@ -608,7 +608,7 @@ speed_kind = "spindle"
 tool = "engraver"
 drilling = "none"
 sizing = "other"
-instruction = "ms-stick-03-graduations has ended with the spindle stopped, T2 raised: brush the chips off the stick. Run ms-stick-04-numerals (`M6 T2`, the bit already in; set 2800): the numerals 0 to 10, each stroke plunged at half feed and cut in {{process.numeral_rough_levels:d}} levels and a last {{process.engrave_finish_mm:in.3dot}} at half feed, {{process.numeral_depth_mm:in.3dot}} deep. About {{process.numerals_run_min:d}} minutes."
+instruction = "ms-stick-03-graduations has ended, T2 raised; spindle off at its switch, stopped: brush the chips off the stick. Run ms-stick-04-numerals (`M6 T2`, the bit already in; set 2800): the numerals 0 to 10, each stroke plunged at half feed and cut in {{process.numeral_rough_levels:d}} levels and a last {{process.engrave_finish_mm:in.3dot}} at half feed, {{process.numeral_depth_mm:in.3dot}} deep. About {{process.numerals_run_min:d}} minutes."
 settings = "ms-stick-engrave-brass"
 fluid = "mill"
 milling_cuts = [
@@ -616,7 +616,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "ms-stick-04-numerals has ended with the spindle stopped, T2 raised. T2 out, 3D probe in, its ball's centre .04 below the stick's top: the DATUM END's place on X, toward −X (Reading a size, a face's place; X0 kept)."
+instruction = "ms-stick-04-numerals has ended, T2 raised; spindle off at its switch, stopped. T2 out, 3D probe in, its ball's centre .04 below the stick's top: the DATUM END's place on X, toward −X (Reading a size, a face's place; X0 kept)."
 inspection = "That place within ±.001 of 0: X0 has not moved since it was set on this face, so every station counts from the datum end.\nStop: Outside: the table lost position during the engraving and the stations are not proven: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "mill-x-dro", offset_band_mm = [-0.0254, 0.0254] }]
 

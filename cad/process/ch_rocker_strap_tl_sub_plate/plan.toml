@@ -632,7 +632,7 @@ instruction_detailed = "Before unclamping. Spindle off: tap guide out, the edge 
 
 [[setups.operations]]
 instruction = "The pockets' far walls (3D probe), against this setup's Inspection."
-instruction_detailed = "`M5`, spindle stopped: edge finder out, 3D probe in (console `M6 T99` and Measure tool, as the standing page's Tool changes row: `G54` Z0 stays the plate top). Each pocket in turn: Z up clear; MDI `G0 X<its station> Y-1.6900` (its middle; stations X {{cad.pocket_stations_in}}); `G0 Z-.1000` (the ball's bottom .100 below the plate top, its centre about .04 below); its far wall's place (the one farthest from the fence), touching toward −Y (Reading a size, a face's place; `G54` kept). Band: this setup's Inspection."
+instruction_detailed = "`M5`; spindle off at its switch, stopped: edge finder out, 3D probe in (console `M6 T99` and Measure tool, as the standing page's Tool changes row: `G54` Z0 stays the plate top). Each pocket in turn: Z up clear; MDI `G0 X<its station> Y-1.6900` (its middle; stations X {{cad.pocket_stations_in}}); `G0 Z-.1000` (the ball's bottom .100 below the plate top, its centre about .04 below); its far wall's place (the one farthest from the fence), touching toward −Y (Reading a size, a face's place; `G54` kept). Band: this setup's Inspection."
 
 [[setups.operations]]
 instruction = "Before unclamping: the counterbore's centre (DTI), against this setup's Inspection."

@@ -364,7 +364,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The program has ended with the spindle stopped (`M5`) and T2 raised clear. Jog Z up clear, X and Y untouched; blow the chips out and unclamp the bar."
+instruction = "The program has ended with T2 raised clear; spindle off at its switch, stopped. Jog Z up clear, X and Y untouched; blow the chips out and unclamp the bar."
 
 [[setups]]
 machine_kind = "lathe"

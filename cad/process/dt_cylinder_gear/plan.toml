@@ -872,7 +872,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped (`M5`): the 7/8 stub arbor in the 3/4 R8 collet, the #2 cutter (Ø{{process.cutter_dia_in:.2dot}} over its tips) on it over its key, teeth cutting with `M3` (clockwise seen from above), its nut tight. Count the cutter's teeth; calipers across its tips; mike its width across the flat sides of its teeth, inside the form: write w; calipers across the arbor's nut. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
+instruction = "Spindle off at its switch, stopped: the 7/8 stub arbor in the 3/4 R8 collet, the #2 cutter (Ø{{process.cutter_dia_in:.2dot}} over its tips) on it over its key, teeth cutting with `M3` (clockwise seen from above), nut tight. Count the cutter's teeth; calipers across its tips; mike its width across the flat sides of its teeth, inside the form: write w; calipers across the arbor's nut. Lever indicator on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
 inspection = "{{process.cutter_teeth_min:g}} teeth or more, tips Ø{{process.cutter_dia_min_in:.2dot}}–{{process.cutter_dia_max_in:.2dot}}, nut Ø{{process.stub_nut_max_in:.2dot}} or under, side to side {{process.cutter_side_tir_in:.3dot}} or less ({{process.cutter_side_tir_mm:.3f}} mm). Teeth, tips or nut out: not this cutter or arbor (the moves and the arbor's bending assume them). Runout over: wipe the faces, mount again, read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
