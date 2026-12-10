@@ -359,7 +359,7 @@ feed = "saw arm lowered by hand"
 instruction = "Each blank: vise on, parallels as in Holding; the blank on them, centred on the jaws; tighten, then tap it down until neither parallel moves."
 
 [[setups.operations]]
-instruction = "3D probe: on the blank's left end, `G10 L20 P1 X0`; on its right end, read X and enter `G10 L20 P1 X<half that reading>`. On its front face, toward +Y, the ball's centre .10 under the blank's top (over the moving jaw): `G10 L20 P1 Y-.0571`."
+instruction = "3D probe: X0 midway between the blank's left and right ends as Reading a size says, the left end first. On its front face, toward +Y, the ball's centre .10 under the blank's top (over the moving jaw): `G10 L20 P1 Y-.0571`."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the blank's top near its left end: `G10 L20 P1 Z0`. Console `M6 T5` (the 1/2 in HSS end mill, about {{process.hss_half_projection_mm:in.2f}} in out of the collet)."
@@ -523,7 +523,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "The 3D probe, its ball's centre .08 above the strap, on the hub's top end: X on its left side, `G10 L20 P1 X0`; on its right side, read X and enter `G10 L20 P1 X<half that reading>`. Y the same way, front then back."
+instruction = "The 3D probe, its ball's centre .08 above the strap, on the hub's top end: X0 midway between its left and right sides as Reading a size says, the left side first; Y0 midway the same way, front then back."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the strap over the left block, about 1 in left of X0: `G10 L20 P1 Z0`. Console `M6 T1` (the 1/2 in end mill, Haas 03-0060, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out)."

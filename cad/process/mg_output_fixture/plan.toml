@@ -356,11 +356,11 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_length_
 
 [[setups.operations]]
 instruction = "`G54` Y0 the spigot's axis, between two touches on its sides; X0 the spigot face."
-instruction_detailed = "3D probe, its ball level with the spigot's middle. On the spigot's front side (toward the moving jaw), toward +Y: `G10 L20 P1 Y0`. On its back side, toward −Y: `G10 L20 P1 Y<half the DRO Y reading>`. On the spigot face toward +X, at Y.1300 (on the flat ring between the tapped hole and the spigot's edge): `G10 L20 P1 X-.0571`."
+instruction_detailed = "3D probe, its ball level with the spigot's middle: Y0 midway between the spigot's two sides as Reading a size says, the front side (toward the moving jaw) first. On the spigot face toward +X, at Y.1300 (on the flat ring between the tapped hole and the spigot's edge): `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top corner, touched with the 3D probe at the bore's station."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{cad.rod_bore_face_station_mm:in.4dot}} Y0`, the ball over the top corner; probe down: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{cad.rod_bore_face_station_mm:in.4dot}} Y0`, the ball over the top corner: Z0 there by Z zero + setter reference, as Zeroing says."
 
 [[setups.operations]]
 speed_kind = "spindle"
