@@ -26,8 +26,9 @@
 #   with the sharp-nose tool (the root R.004 MAX), then centre, drill N and
 #   ream .3135 through by hand with the adjustable reamer set by micrometer:
 #   the bore, the flange's rear face and the spigot's end are cut in one
-#   chucking, so both faces run square to the bore (datum A), checked there
-#   with the DTI. Nothing ties the bore to the step across chuckings (the
+#   chucking; Op 170 reads both faces' swing to the spindle and Op 180 the
+#   bore's tilt to it, so together they read each face against the bore
+#   (datum A; #4372: the swing alone never saw the bore). Nothing ties the bore to the step across chuckings (the
 #   sheet's only frames are to datum A, made here), so the step is not
 #   indicated true (traveler review 2026-12-01, rule T16).
 # - Setup 3, PM-30MV, vise: the base step, .150 long since design F, is
@@ -655,15 +656,32 @@ gauge_checks = [{ gauge = "zz-pins-3135-3140", band_mm = "{{cad.bore_dia_band_mm
 cut_kind = "other"
 instruction = "If the GO is refused in Op 150: still chucked, spindle stopped, open the reamer {{process.ream_open_step_in:.4dot}} by the micrometer, ream the bore again as Op 150 and try both pins; refused again, repeat; then Op 170. If the NO-GO enters the bore: scrapped, not reworked; make another from Setup 1."
 
+# Square to the bore (#4372): the faces are read against the spindle (Op
+# 170) and the bore's tilt against it (Op 180), the 180° way: the DRO and
+# the indicator zeroed with the ball .05 inside the mouth, read at depth,
+# then the chuck half a turn and again; the ways' own error cancels in the
+# difference and half of it is the bore's tilt over the span L in that
+# plane, R/2 over L for both planes together. Each face is accepted on one
+# result against the drawing's own limit (review r1: no split of the
+# allowance): its swing scaled from the read radius to its rim plus its
+# diameter times the tilt, their worst sum. Flange (Ø.84, read at r .37):
+# Wf × .42/.37 = 1.14 Wf, plus .84 × R / (2 × .20) = 2.1 R. Spigot end
+# (Ø.477, read at r .2085): Ws × .2385/.2085 = 1.15 Ws, plus .477 × R /
+# .40 = 1.19 R. Over L .10 (the stylus short of .20 in) R's factors double. The
+# limits, on the 0.001 mm indicator: ⊥ .001 is 0.025 mm, ⊥ .002 is
+# 0.051 mm. A face's dish about the spindle (a cross-slide out of square)
+# reads no swing at any radius and is held by the facing, not read: the
+# flange's annulus spans .18 radially, so a cross-slide .001 out of square
+# over 6 in dishes it .00003, 3% of .001 (Codjiflo r1 on #4389).
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Still chucked, the DTI on the carriage, its tip on the flange's rear face .05 in from the rim; turn the chuck one turn by hand and read the swing. Then the same on the spigot's end, .03 in from its rim."
-inspection = "Flange rear face and spigot end each swing {{cad.flange_rear_face_perpendicularity_max_mm:in.3dot}} TIR max (square to the bore within {{cad.spigot_end_perpendicularity_max_mm:in.3dot}}, datum {{cad.bore_datum}})."
-gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{cad.flange_rear_face_perpendicularity_max_mm}}"] }]
+instruction = "Still chucked, spindle stopped, the DTI on the carriage, its tip on the flange's rear face .05 in from the rim; turn the chuck one turn by hand and write the swing, in the indicator's mm: Wf. Then the same on the spigot's end, .03 in from its rim: Ws."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If a face swings over .001 TIR in Op 170: scrapped, not reworked; make another from Setup 1."
+instruction = "The bore against the spindle: the DTI's ball on the bore's wall about .05 in inside the spigot's end, preloaded; zero it and set the carriage DRO to Z0 there. Wind in to Z-.2000 (Z-.1000 if the stylus will not reach) and read, signed (+ clockwise on the dial, for all four): a. Back to Z0, the chuck half a turn by hand, zero, the same depth: b. The same at a quarter and at three quarters of a turn: c, d."
+inspection = "R = √((a − b)² + (c − d)²). Flange 1.14 Wf + 2.1 R, {{cad.flange_rear_face_perpendicularity_max_mm:.3f}} mm or less (⊥ {{cad.flange_rear_face_perpendicularity_max_mm:in.3dot}} {{cad.bore_datum}}); spigot end 1.15 Ws + 1.19 R, {{cad.spigot_end_perpendicularity_max_mm:.3f}} mm or less (⊥ {{cad.spigot_end_perpendicularity_max_mm:in.3dot}} {{cad.bore_datum}}); to Z-.1000, R's factors doubled. Over: scrapped; make another from Setup 1."
+gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{cad.flange_rear_face_perpendicularity_max_mm}}"] }, { gauge = "dti", band_mm = [0.0, "{{cad.spigot_end_perpendicularity_max_mm}}"] }]
 
 [[setups]]
 machine_kind = "other"

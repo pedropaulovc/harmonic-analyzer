@@ -107,12 +107,13 @@ def test_platen_float_checked_by_leaves_keeps_the_disc_clear_of_the_platen() -> 
     """Owner ruling 2026-11-28 (Pedro), audit part 2 question C4 option B:
     frameless MHA-PD-20 spacer, rails .383 +.000/-.003, check "A .004 LEAF
     ENTERS AND A .013 LEAF DOES NOT". The air is the assembly's statistical
-    disc-to-platen stack with the float at the .013 leaf: 0.1020 on this
-    stack since design F (owner ruling 2026-11-30, #3902: the shim window
-    left the stack and the hub's rock, frozen by its set screw, is a set
-    tolerance, delegated ruling 2026-11-30 (Main)); 0.0403 before it, 0.051
-    on the stack the owner's sketch read. His 2026-11-24 .017 leaf closes
-    it (about -0.06 here)."""
+    disc-to-platen stack with the float at the .013 leaf: 0.0860 on this
+    stack since #4372 (the hub's spigot end square to its bore within .002;
+    0.1020 with it at .001), on design F's stack (owner ruling 2026-11-30,
+    #3902: the shim window left the stack and the hub's rock, frozen by its
+    set screw, is a set tolerance, delegated ruling 2026-11-30 (Main));
+    0.0403 before design F, 0.051 on the stack the owner's sketch read. His
+    2026-11-24 .017 leaf closes it (about -0.07 here)."""
     import build_pd_paper_drive_assembly as assembly
 
     assert guide.LOCK_GAP_FIT == pytest.approx((0.004 * IN, 0.013 * IN))
@@ -121,7 +122,7 @@ def test_platen_float_checked_by_leaves_keeps_the_disc_clear_of_the_platen() -> 
         guide.LOCK_GAP_FIT[1] * assembly.PLATEN_YAW_LEVER
     )
     assert assembly.DISC_PLATEN_AIR >= assembly.DISC_PLATEN_AIR_MIN
-    assert assembly.DISC_PLATEN_AIR == pytest.approx(0.1020, abs=5e-4)
+    assert assembly.DISC_PLATEN_AIR == pytest.approx(0.0860, abs=5e-4)
     # As made, rail .380-.383 on bar .371-.375 (#1563 option C): .005 to
     # .012, inside the two leaves on every part the sheets allow.
     as_made = ((0.383 - 0.003) * IN - 0.375 * IN, 0.383 * IN - 0.371 * IN)

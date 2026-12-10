@@ -183,6 +183,11 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
         "{{process.step_zero_mm:.3f}} mm on the indicator": _DTI,
         "{{cad.tips_runout_max_mm:.3f}} mm on the indicator": _DTI,
     },
+    # #4372: the faces square to the bore, against the 1 µm indicator.
+    "pd_transgear_disc_hub": {
+        "{{cad.flange_rear_face_perpendicularity_max_mm:.3f}} mm or less": _DTI,
+        "{{cad.spigot_end_perpendicularity_max_mm:.3f}} mm or less": _DTI,
+    },
     "pd_transgear_arm_plate": _CHAMFER,
     "pd_transgear_knob_bush": {
         "{{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator": _DTI,

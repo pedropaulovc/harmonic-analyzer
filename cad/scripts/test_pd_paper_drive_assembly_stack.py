@@ -402,7 +402,7 @@ def _cluster_settings_and_acceptances(paper) -> None:
     # Both airs clear their floors (statistical: pd_cluster_air.require_air).
     assert paper.CLUSTER_AIRS["method"] == "statistical"
     assert paper.CLUSTER_AIRS["collar_air"] == pytest.approx(0.2111, abs=5e-5)
-    assert paper.PLATEN_AIR.statistical_mm == pytest.approx(0.1020, abs=5e-5)
+    assert paper.PLATEN_AIR.statistical_mm == pytest.approx(0.0860, abs=5e-5)
     assert paper.PLATEN_AIR.statistical_mm >= CLUSTER_AIR.PLATEN_AIR_MIN
     # The platen leaf: the owned set's thinnest single leaf that proves the
     # floor at its least (etched size less LEAF_TOLERANCE), and whose most

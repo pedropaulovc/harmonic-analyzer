@@ -98,8 +98,8 @@ def test_hub_never_stands_proud_of_the_nose():
 
 def test_mha_pd_00_feels_the_air_its_feeler_accepted_sources_close():
     """Owner rulings 2026-11-08 (#2144 items 3.2 and 4.1) and the MHA-PD-10
-    step face route: the hub spigot end, the sleeve step face and MHA-PD-18's
-    pin bore S print ⊥ .001, and their collar-air terms are accepted by
+    step face route: the hub spigot end (⊥ .002 since #4372), the sleeve step
+    face and MHA-PD-18's pin bore S print their frames, and their collar-air terms are accepted by
     MHA-PD-00's .004 feeler (re-face the step if short, which sets back a
     disc on a tilted S too). Delegated ruling 2026-11-30 (Main), #3902 (1):
     the locked nut's tilt and its feeler window are accepted the same way,
@@ -109,7 +109,7 @@ def test_mha_pd_00_feels_the_air_its_feeler_accepted_sources_close():
     import paper_drive_arm_registration as registration
     import pd_transgear_disc_hub_spec as hub
 
-    assert hub.GEOMETRIC_TOLERANCES_IN["spigot end perpendicularity to bore"] == ".001"
+    assert hub.GEOMETRIC_TOLERANCES_IN["spigot end perpendicularity to bore"] == ".002"
     assert AIR.ASSEMBLY_ACCEPTED_COLLAR_SOURCES == {
         "sleeve step face perpendicularity",
         "hub spigot end perpendicularity",
