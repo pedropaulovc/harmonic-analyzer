@@ -846,7 +846,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Blank 10 the same, from its far side: `G0 X{{process.probe_x_far_in:.4dot}}`; `G91 G38.2 Y-.3000 F1.18`, `G90`; `G91 G0 Y.1000`, `G0 Z1.0000`, `G0 Y-{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`; `G91 G38.2 Y.9500 F1.18`, `G90`: A10 = half the sum. Whatever the Check, out first: `G91 G0 Y-.3000`, `G90`. A1 and A10 agreed: `G10 L20 P1 Y<the DRO Y − A10>` (+ the DRO Y, the ball now; − A10, blank 10's midpoint): Y0 on the gang's axis."
 inspection = "A1 and A10 (midpoints: true at any ball height) agree within {{process.axis_agree_in:.4dot}}: the gang's axis runs along X. Not: slacken the tailstock's bolts, tap it over in Y to bring A10 toward A1 by their difference, tighten; the op before and this one again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0127 }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -981,7 +981,7 @@ milling_cuts = [
   { name = "notch", kind = "side", phase = "finish", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, axial_doc_mm = "{{process.saw_width_mm}}", radial_woc_mm = "{{process.notch_mm}}", rpm = 215, feed_mm_min = "{{process.saw_feed_mm_min}}", traverse_mm = [0.0, "{{process.rim_end_mm}}"] },
 ]
 inspection = "Spindle stopped: the .016 minus pin does not enter the notch at blank 1 or blank 10 (the drawing's {{cad.notch_width_max_mm:in.3dot}} MAX). It enters: the notch is wide; the load is scrap, and the saw is changed before the next. Depth {{cad.notch_depth_min_in:.2dot}}–{{cad.notch_depth_max_in:.2dot}}: the program's, not gauged."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "pin-gauges-minus", nogo_mm = 0.4064 }]
 
 [[setups.operations]]
 instruction = "Saw clear; spindle stopped. Tailstock back. Nut and collar off; the ten gears off the seat one at a time, blank 10 first, each straight into its own envelope. The arbor out of the head."

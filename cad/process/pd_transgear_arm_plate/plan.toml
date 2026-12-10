@@ -496,7 +496,7 @@ instruction_detailed = "3D probe in, its ball's centre about .12 above the block
 [[setups.operations]]
 instruction = "The blank lies along X: back the probe off .10 in +Y; MDI `G0 X-1.2992` (1/2 in in from the far end of the shortest blank), touch the C edge again toward −Y and read the work Y."
 inspection = "The second C-edge reading within .002 of the first (the blank lies along X). More: peel the blank off as Setup 3 frees the plate, clean both faces, and tape and bond again from this setup's first op."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0508 }]
 
 [[setups.operations]]
 instruction = "`G54` Z0: face A, from the thickness written on the blank and the 3D probe touched on its top over the miked spot."
@@ -593,7 +593,7 @@ gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] },
 ]
 milling_cuts = [
-  { name = "screw sink", kind = "drill", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, rpm = 420, feed_mm_min = "{{process.sink_feed_per_min_mm}}", stations_mm = -30.7277 },
+  { name = "screw sink", kind = "plunge", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, rpm = 420, feed_mm_min = "{{process.sink_feed_per_min_mm}}", stations_mm = -30.7277 },
 ]
 
 [[setups.operations]]

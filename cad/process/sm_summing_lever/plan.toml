@@ -437,12 +437,12 @@ beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports
 [[setups.operations]]
 instruction = "Load as in Holding: blocks, blank A up, clamps snug, the four jacks up until each just bears and locked; clamps tight."
 inspection = "Every clamp's top, nut included, at most 1.50 above A (steel rule); the toes on the end blocks only. If a clamp stands higher: change its step block for a lower one before Op 70."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = 38.1 }]
 
 [[setups.operations]]
 instruction = "`G54` with the 3D probe: Z0 on A beside the middle. X0 first: probe toward −X on E about 1 in from P (jogged by eye), Z −.3000, `G10 L20 P1 X<x>` (E 3.0000 + (L − 6.2500)/2 + probe radius .0571), L the length from Op 10. Then Y0: probe toward −Y on P at X −3.0000 and +3.0000, Z −.3000, `G10 L20 P1 Y<y>` after the second touch (P 1.7500 + (w − 5.1250)/2 + probe radius .0571), w the width from Op 10."
 inspection = "P's two readings within .020 of each other. If over: loosen the clamps, tap the blank square, set again from Op 70."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.508 }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -463,7 +463,10 @@ fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
 instruction = "Run sm-summing-lever-04-side-a-finish: `M6 T2`, the 1/4 in end mill; set 2800. Faces, rib walls, boss and outline to the axis's plane. Then console `M6 T99`, the 3D probe, Measure tool: touch C at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}; c, C's depth under A, is the DRO's Z less its sign: on the sheet. It sets the slots' room for the inserts, VIEW G, and with t (Op 50) the plate `<t − c − {{cad.plate_top_crest_above_c_nominal_in:.4dot}}>` and the boss `<t − c + .0122>`."
 inspection = "c {{process.c_min_mm:in.3dot}}–{{cad.plate_top_crest_above_c_max_in:.3dot}} and `<t − {{process.c_min_from_t_mm:in.4dot}}>`–`<t − {{process.c_max_from_t_mm:in.4dot}}>`. If under: the probe still in, on A at E's end block `G10 L20 P1 Z<{{cad.plate_top_crest_above_c_nominal_in:.4dot}} − c>` ({{cad.plate_top_crest_above_c_nominal_in:.4dot}}, C's programmed depth); -04 again (its `M6` loads T2); console `M6 T99`, no Measure tool, `G10 L20 P1 Z0` there again; read c again. If over: scrap."
-gauge_checks = "other"
+gauge_checks = [
+  { gauge = "mill-z-dro", band_mm = ["{{process.c_min_mm}}", 11.938] },
+  { gauge = "mill-z-dro", offset_band_mm = [-18.994, -18.598], nominal_mm = "{{process.faced_thickness_mm}}" },
+]
 diagram = { file = "diagrams/a-finish.svg", alt = "To scale, a section across the bar in a bay, A up: the side A half left by the rough, the 1/4 in end mill on a finish pass over the plate's face." }
 milling_cuts = [{ name = "side a finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] }]
 
@@ -720,7 +723,7 @@ gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_
 [[setups.operations]]
 instruction = "Each insert's shank dry in its own slot (the bar on the bench): S on the floor, W against the plate-side wall, the shoulder to the end face; then the feeler gauge's .002 leaf tried beside the face opposite W."
 inspection = "The shank slides in to the floor by hand with no force and no rock; the .002 leaf does not enter. If tight: Setup 7 again on that insert, W down, gripped on flats 3 and 4, Z0 on the bed raised by `<wE − .4380>` or `<wF − .4380>` (Op 150): -36 then cuts flat 2 to that reading less .002; deburr as Op 250; this Op again. Still tight, or the leaf enters: scrap; the job stops for a new bar."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups]]
 machine_kind = "other"
@@ -739,7 +742,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports
 [[setups.operations]]
 instruction = "Load as in Holding: the bar A up, clamps snug, the four jacks up until each just bears and locked; clamps tight. Then `G54` with the 3D probe: Z0 on A where it is still uncut, the top of E's end block beside its clamp. Y0 from P: probe toward −Y on P at X −3.0000 and +3.0000, Z −.3000; `G10 L20 P1 Y1.8071` (P 1.7500 + probe radius .0571). X0 from the X reference on E's block end: probe toward −X at Y .7000, Z −.3000; `G10 L20 P1 X4.1321` (X reference 4.0750 + probe radius .0571)."
 inspection = "Every clamp's top at most 1.50 above A, the toes on the end blocks only; P's two readings within .001. If over: loosen the clamps, tap the bar square, set again from this Op."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0254 }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -751,7 +754,7 @@ settings = "endmill-carbide-3fl-3-8-gray-iron"
 instruction = "The slot at E: probe C at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}, `G10 L20 P1 Z<hE − {{process.floor_set_mm:in.4dot}}>` (hE, Op 270; {{process.floor_set_mm:in.4dot}}: -39's floor {{process.slot_floor_below_top_mm:in.5dot}} under Z0 plus {{cad.knife_stubs_ridge_above_c_nominal_in:.4dot}}, the ridge over C). `M6 T7`; set 2800. Run sm-summing-lever-39-floor-e. Then console `M6 T99`, the 3D probe, Measure tool; touch the floor at X{{process.slot_e_middle_x_mm:in.4f}} Y0 and C again, the DRO's Z read at each."
 diagram = { file = "diagrams/floor.svg", alt = "To scale, a section across the end rib through the slot at E, A up: the floor left .010 high by -07 (dashed), the 3/8 in end mill on its pass at the floor made to the insert." }
 inspection = "C less the floor `<hE − {{cad.knife_stubs_ridge_above_c_max_in:.3dot}}>`–`<hE − {{cad.knife_stubs_ridge_above_c_min_in:.3dot}}>`. If under, the probe in: `G10 L20 P1 Z<the DRO Z + the shortfall>`; -39 again (its `M6` loads T7); console `M6 T99`, Measure tool; the floor and C read again. If over: the lever is scrap."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", offset_band_mm = [-1.7526, -1.4986], nominal_mm = "{{process.h_sharp_mm}}" }]
 milling_cuts = [{ name = "floor e", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 0.254, radial_woc_mm = 9.525, stations_mm = ["{{process.slot_e_middle_x_mm}}"] }]
 
 [[setups.operations]]
@@ -763,13 +766,13 @@ fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-gray-iron"
 instruction = "The far slot the same: C at X{{process.slot_f_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}}, `G10 L20 P1 Z<hF − {{process.floor_set_mm:in.4dot}}>`; run sm-summing-lever-40-floor-f (T7, set 2800); then console `M6 T99`, the 3D probe, Measure tool; the floor at X{{process.slot_f_middle_x_mm:in.4f}} Y0 and C read again."
 inspection = "C less the floor `<hF − {{cad.knife_stubs_ridge_above_c_max_in:.3dot}}>`–`<hF − {{cad.knife_stubs_ridge_above_c_min_in:.3dot}}>`. If under: as Op 300, with -40. If over: the lever is scrap."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", offset_band_mm = [-1.7526, -1.4986], nominal_mm = "{{process.h_sharp_mm}}" }]
 milling_cuts = [{ name = "floor f", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 0.254, radial_woc_mm = 9.525, stations_mm = ["{{process.slot_f_middle_x_mm}}"] }]
 
 [[setups.operations]]
 instruction = "The #6-32 and the #10-24 taps each go in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole. Measure each in the wrench from its point to the centre hole (the combination square's 12 in blade). A blue-tape flag round the #6-32 tap .44 from its point."
 inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in: the mill's 17 in opening less the blocks, the bar, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench. If over: a shorter T-handle tap wrench, measure again, then the next op."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -798,7 +801,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports
 [[setups.operations]]
 instruction = "`G54` with the 3D probe: Z0 on B beside the middle. Y0 from P: probe toward +Y on P at X −3.0000 and +3.0000, Z −.3000; `G10 L20 P1 Y-1.8071` (P −1.7500 − probe radius .0571). X0 from the X reference on E's block end: probe toward −X at Y −.7000, Z −.3000; `G10 L20 P1 X4.1321` (X reference 4.0750 + probe radius .0571)."
 inspection = "P's two readings within .001. If over: loosen the clamps, tap the bar square, set again from Op 340."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0254 }]
 
 [[setups.operations]]
 speed_kind = "spindle"

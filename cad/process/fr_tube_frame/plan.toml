@@ -129,7 +129,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Each piece, on the bench: lay the 48 in rule along it, its zero at one end, and read the other end."
 inspection = "Every piece {{process.accept_length_in:.2dot}} long or more (steel rule): the supply minimum {{cad.blank_developed_length_in:.2dot}} and {{process.file_allowance_in:.2dot}} for the filing of the bottom end."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "steel-rule-48", min_mm = 1030.224 }]
 
 [[setups.operations]]
 instruction = "If a piece is short: set it aside; it is not a column, not the spare, and is not worked further. Four good pieces are the columns and a fifth good one the spare; with fewer than four good pieces, order more of the same tube, then Op 10 on the new pieces."
@@ -142,7 +142,7 @@ sizing = "other"
 uses = ["feelers"]
 instruction = "One piece at a time, each end: the square's head flat along the tube, its blade across the end face. Turn the tube one full turn and slide feeler leaves into the widest gap under the blade, at either edge. The end with the smaller gap is the bottom end: blue the other end's face with layout blue before the next piece. From here on the blued end is the top end."
 inspection = "Bottom end square within ±1°: the {{process.square_gap_in:.3dot}} leaf does not enter under the blade at either edge, anywhere in one full turn of the tube (feelers)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.4318 }]
 
 [[setups.operations]]
 speed_kind = "other"

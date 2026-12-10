@@ -538,7 +538,7 @@ turning_cuts = [
   { name = "Spacer finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -10.16, kept_start_z_mm = 0.0, kept_end_z_mm = -7.62, start_diameter_mm = 13.97, end_diameter_mm = "{{cad.step_dia_mm}}", max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = 13.462 },
 ]
 inspection = "Spacer Ø within .002 of the hub's step, micrometer (it balances the vise's moving jaw, no more)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", offset_band_mm = [-0.0508, 0.0508], nominal_mm = "{{cad.step_dia_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

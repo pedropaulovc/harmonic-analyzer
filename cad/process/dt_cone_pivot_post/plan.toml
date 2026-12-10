@@ -501,9 +501,16 @@ machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on {{process.grip_1_in:.2dot}} of the {{process.body_bar_listed_in:fraction}} bar's one end, the rest (Lb less {{process.grip_1_in:.2dot}}, {{process.stickout_1_mm:in.2f}} on a {{process.body_bar_length_in:.2f}} bar) out of the jaw fronts; the jaws closed firmly with the key. The free end becomes the post's top. Ops 40–50 on the MT3 live centre, the quill snug and locked; from Op 60 on the MT3 dead centre (Op 60 swaps them)."
 datum = "Z0 (carriage DRO) the faced free end, the top spigot's end, set by each tool on it; stations are −Z from it. Cross-slide DRO in inch diameter mode."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.body_bar_dia_mm}}", stock_diameter_mm = "{{process.body_bar_dia_mm}}", stickout_mm = "{{process.stickout_1_mm}}", minimum_diameter_mm = "{{process.spigot_dia_mm}}", support = "tailstock" }
+# 4.50 + 1/8 Speedy cut max - .55 grip = 4.075 in (103.505 mm) worst-case stickout from jaw fronts; live/dead centre at Z0.
+turning_support = { kind = "tailstock", chuck_z_mm = -103.505, centre_z_mm = 0.0 }
 
 [[setups.operations]]
-cut_kind = "other"
+# End facing precedes Op 30 centre-drilling (chuck_only); bounds .030 face on min accepted Ø1.75 (44.45 mm) bar.
+cut_kind = "facing"
+turning_support = { kind = "chuck_only", chuck_z_mm = -103.505 }
+turning_cuts = [
+  { name = "Free end face", phase = "finish", cut_z_mm = 0.0, start_diameter_mm = "{{process.body_bar_dia_mm}}", end_diameter_mm = 0.0, minimum_diameter_mm = "{{process.body_bar_min_mm}}", max_axial_doc_mm = 0.762, feed_mm_rev = 0.1016 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -525,7 +532,10 @@ settings = "lathe-centre-gray-iron"
 cut_diameter_mm = 1.191
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Head rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -31.496, kept_start_z_mm = -5.08, kept_end_z_mm = -31.496, start_diameter_mm = "{{process.body_bar_dia_mm}}", end_diameter_mm = 43.688, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 43.688 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -537,7 +547,11 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{process.body_bar_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+# max_radial_doc_mm = 0.635 bounds the full .025/side finish allowance (Ø1.72 -> Ø1.67 min) in one pass; the trailing .010 shoulder face at Z-31.75 deflects ~0.00004 mm.
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Head finish", phase = "finish", start_z_mm = -5.08, end_z_mm = -31.75, kept_start_z_mm = -5.08, kept_end_z_mm = -31.75, start_diameter_mm = 43.688, end_diameter_mm = "{{cad.head_dia_least_mm}}", max_radial_doc_mm = 0.635, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.head_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -548,7 +562,11 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.head_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+# Sacrificial Ø.50 ±.01 centre spigot (min Ø.49 = 12.446 mm), sawn off in Setup 15; phase = "rough" matches its ±.01 band. Trailing .005 top-face skim at Z-5.08 deflects ~0.00028 mm.
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Top spigot", phase = "rough", start_z_mm = 0.0, end_z_mm = -4.953, kept_start_z_mm = 0.0, kept_end_z_mm = -4.953, start_diameter_mm = 43.688, end_diameter_mm = 12.446, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 12.446 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -580,6 +598,8 @@ machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw over a brass shim wrap on {{process.grip_2_in:.2dot}} of the head from the top face (the top spigot back in the chuck), the shoulder {{process.shoulder_out_in:.2dot}} out of the jaw fronts and {{process.stickout_2_mm:in.2f}} in of bar out; the jaws closed firmly with the key. Ops 120–130 on the MT3 live centre, the quill snug and locked; from Op 140 on the MT3 dead centre (Op 140 swaps them)."
 datum = "Z0 (carriage DRO) the head's shoulder plane, set from the bar's faced end (Op 100's calipers reading); stations toward the tailstock are +Z from it, the foot face at Z+{{process.foot_face_z_in:.2dot}}. Cross-slide DRO in inch diameter mode."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.head_dia_mm}}", stock_diameter_mm = "{{process.body_bar_dia_mm}}", stickout_mm = "{{process.stickout_2_mm}}", minimum_diameter_mm = "{{process.spigot_dia_mm}}", support = "tailstock" }
+# Max head height 1.06 - .80 grip = .26 in (6.604 mm) from jaws to Z0 shoulder; live/dead centre at Z+3.18 (80.772 mm).
+turning_support = { kind = "tailstock", chuck_z_mm = -6.604, centre_z_mm = 80.772 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -588,12 +608,18 @@ inspection = "The head within .002 all round (0.05 mm on the lever indicator: th
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }]
 
 [[setups.operations]]
-cut_kind = "other"
+# End facing precedes Op 110 centre-drilling (chuck_only); Z+85.217 bounds max +1/8 bar length (4.625 - .03 - .20 - 1.04 min head = 3.355 in).
+cut_kind = "facing"
+turning_support = { kind = "chuck_only", chuck_z_mm = -6.604 }
+turning_cuts = [
+  { name = "Bar end face rough", phase = "rough", cut_z_mm = 85.217, start_diameter_mm = "{{process.body_bar_dia_mm}}", end_diameter_mm = 0.0, minimum_diameter_mm = "{{cad.head_dia_least_mm}}", max_axial_doc_mm = 1.016, feed_mm_rev = 0.1016 },
+  { name = "Bar end face finish", phase = "finish", cut_z_mm = 80.772, start_diameter_mm = "{{process.body_bar_dia_mm}}", end_diameter_mm = 0.0, minimum_diameter_mm = "{{cad.head_dia_least_mm}}", max_axial_doc_mm = 1.016, feed_mm_rev = 0.1016 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the bar's end clean, to the centre with no pip. Calipers across the shoulder's ring (the head's step, facing the chuck) and the faced end; touch the AR tool on the end and set the DRO Z to that reading (plus: the end is toward the tailstock). Then face the end to Z+{{process.foot_end_z_in:.2dot}}."
+instruction = "Face the bar's end clean, to the centre with no pip. Calipers across the shoulder's ring (the head's step, facing the chuck) and the faced end; touch the AR tool on the end and set the DRO Z to that reading (plus: the end is toward the tailstock). Then face the end to Z+{{process.foot_end_z_in:.2dot}} in {{process.rough_doc_in:.3dot}} cuts at most."
 settings = "lathe-ar-gray-iron"
 power_feed = "cross"
 cut_diameter_mm = "{{process.body_bar_dia_mm}}"
@@ -610,7 +636,10 @@ settings = "lathe-centre-gray-iron"
 cut_diameter_mm = 1.191
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Body rough", phase = "rough", start_z_mm = 80.772, end_z_mm = 0.254, kept_start_z_mm = 68.072, kept_end_z_mm = 0.254, start_diameter_mm = "{{process.body_bar_dia_mm}}", end_diameter_mm = 41.656, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 41.656 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -622,7 +651,11 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{process.body_bar_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+# max_radial_doc_mm = 0.635 bounds the full .025/side finish allowance (Ø1.64 -> Ø1.59 min) in one pass.
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Body finish", phase = "finish", start_z_mm = 80.772, end_z_mm = 0.0, kept_start_z_mm = 68.072, kept_end_z_mm = 0.0, start_diameter_mm = 41.656, end_diameter_mm = "{{cad.body_dia_least_mm}}", max_radial_doc_mm = 0.635, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.body_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -633,7 +666,12 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.body_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+# Sacrificial Ø.50 ±.01 driving spigot (min Ø.49 = 12.446 mm), sawn off in Setup 15; phase = "rough" matches its ±.01 band (exact stepped-beam bending at .020/side is 0.00079 mm pinned-pinned / 0.00049 mm fixed-pinned).
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Foot spigot rough", phase = "rough", start_z_mm = 80.772, end_z_mm = 68.199, kept_start_z_mm = 80.772, kept_end_z_mm = 68.199, start_diameter_mm = "{{cad.body_dia_mm}}", end_diameter_mm = 13.716, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 13.716 },
+  { name = "Foot spigot size", phase = "rough", start_z_mm = 80.772, end_z_mm = 68.072, kept_start_z_mm = 80.772, kept_end_z_mm = 68.072, start_diameter_mm = 13.716, end_diameter_mm = 12.446, max_radial_doc_mm = 0.635, feed_mm_rev = 0.1016, minimum_diameter_mm = 12.446 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -645,7 +683,11 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.body_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+# Shoulder facing on the dead centre: .005 (0.127 mm) left by Op 140 stopping .005 short of Z+2.68.
+cut_kind = "facing"
+turning_cuts = [
+  { name = "Foot face", phase = "finish", cut_z_mm = 68.072, start_diameter_mm = "{{cad.body_dia_mm}}", end_diameter_mm = "{{process.spigot_dia_mm}}", minimum_diameter_mm = 12.446, max_axial_doc_mm = 0.127, feed_mm_rev = 0.1016 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -841,9 +883,15 @@ machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on {{process.small_grip_in:.2dot}} of the {{process.small_bar_listed_in:fraction}} bar's one end, {{process.plug_stickout_mm:in.2f}} in out of the jaw fronts; the jaws closed firmly with the key."
 datum = "Z0 (carriage DRO) the faced end, set by each tool on it. Cross-slide DRO in inch diameter mode."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.small_bar_dia_mm}}", stock_diameter_mm = "{{process.small_bar_dia_mm}}", stickout_mm = "{{process.plug_stickout_mm}}", minimum_diameter_mm = "{{cad.cone_boss_dia_least_mm}}", support = "none" }
+# -plug_stickout_mm (-33.02): 1.30 in out of the 3-jaw for plug 1; plug 2 (Ops 410-420) overrides after plug 1 parts off.
+turning_support = { kind = "chuck_only", chuck_z_mm = -33.02 }
 
 [[setups.operations]]
-cut_kind = "other"
+# Bounds up to .040 (1.016 mm) cleanup skim on min accepted Ø1.25 (31.75 mm) bar.
+cut_kind = "facing"
+turning_cuts = [
+  { name = "Small bar end face", phase = "finish", cut_z_mm = 0.0, start_diameter_mm = "{{process.small_bar_dia_mm}}", end_diameter_mm = 0.0, minimum_diameter_mm = "{{process.small_bar_min_mm}}", max_axial_doc_mm = 1.016, feed_mm_rev = 0.1016 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -854,7 +902,10 @@ power_feed = "cross"
 cut_diameter_mm = "{{process.small_bar_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Plugs rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -27.94, kept_start_z_mm = 0.0, kept_end_z_mm = -27.94, start_diameter_mm = "{{process.small_bar_dia_mm}}", end_diameter_mm = 18.288, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 18.288 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -865,12 +916,16 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{process.small_bar_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Plug 1 semi-finish", phase = "rough", start_z_mm = 0.0, end_z_mm = -13.97, kept_start_z_mm = 0.0, kept_end_z_mm = -11.43, start_diameter_mm = 18.288, end_diameter_mm = 17.78, max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = 17.78 },
+  { name = "Plug 1 finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -13.97, kept_start_z_mm = 0.0, kept_end_z_mm = -11.43, start_diameter_mm = 17.78, end_diameter_mm = "{{cad.cone_boss_dia_least_mm}}", max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.cone_boss_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish Z0 to Z-.5500 (the first plug's length and its kerf) toward `<(S1min + S1max)/2 − {{process.bond_aim_in:.5dot}}>`, the middle of its window, miking between the last light passes, the last reading at two places 90° apart; the rest stays at the rough Ø for the second plug. Then the end's corner chamfered {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side (the plug's seated end); the loupe on the end face: the chamfer's band from the rim inward is its leg."
+instruction = "Finish Z0 to Z-.5500 (plug 1 and its kerf): semi-finish to Ø.70, then light passes (.005 a side max) toward `<(S1min + S1max)/2 − {{process.bond_aim_in:.5dot}}>`, miking between them (last reading at two places 90° apart); the rest stays rough for plug 2. Chamfer the end corner {{cad.cone_boss_plug_seat_chamfer_in:.3dot}} × 45° with the AR tool's side (seated end); the loupe on the end face: the band inward is its leg."
 diagram = { file = "diagrams/plugs.svg", alt = "Plan from above, 4 px/mm, as this setup's picture: the plug turned to the middle of its window with its end chamfer; the parting line {{cad.cone_boss_plug_length_in:.2dot}} from the end." }
 inspection = "Both readings between `<S1max − .003>` and `<S1min − .0005>` (note 4's .0005–.003 at every reading of the socket). Chamfer leg 6¼–8¾ reticle divisions (.004 each: the drawing's {{cad.cone_boss_plug_seat_chamfer_min_in:.3dot}}–{{cad.cone_boss_plug_seat_chamfer_max_in:.3dot}}); under 6¼: a touch more with the tool's side."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cone_boss_bond_clearance_band_mm}}" }]
@@ -883,18 +938,28 @@ cut_kind = "other"
 instruction = "Over `<S1min − .0005>` (plug 2: `<S2min − .0005>`): another light pass and mike again. Under `<S1max − .003>` (plug 2: `<S2max − .003>`), or a chamfer leg over 8¾ divisions: part the plug off as Op 400 and throw it away; draw the bar out about .55 more, face the end back past the parted stub (about .05) and DRO Z0 on it. Plug 1: on from Op 370's roughing. Plug 2: rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}} (no further: about .75 is out of the jaws); then Op 410 from its finish, the power feed stopped at Z-.5000 and the last .05 to the bar's shoulder by the handwheel. Either way, the sleeve then from a second bar, as in Op 470."
 
 [[setups.operations]]
-cut_kind = "other"
+# P1 HSS blade 1/16 x 1/2 in (1.5875 x 12.7 mm), 3/4 in (19.05 mm = 12w) stickout so the AXA No. 7 holder clears the Ø1.375 (r = 17.46 mm) un-turned bar shoulder by 1/16 in in Ops 400/420 (and .1225 in in Op 480); cut_z_mm = -10.922 (.43 min plug length) bounds max overhang; handwheel feed bounded at .003 in/rev (0.0762 mm/rev).
+cut_kind = "parting"
+turning_cuts = [
+  { name = "Part plug 1", phase = "rough", cut_z_mm = -10.922, start_diameter_mm = 17.526, end_diameter_mm = 0.0, minimum_diameter_mm = "{{cad.cone_boss_dia_least_mm}}", feed_mm_rev = 0.0762, blade_width_mm = 1.5875, blade_stickout_mm = 19.05, blade_height_mm = 12.7, blade_material = "steel" },
+]
 speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.cone_boss_plug_length_in:.2dot}}: the plug {{cad.cone_boss_plug_length_min_in:.2dot}}–{{cad.cone_boss_plug_length_max_in:.2dot}} long. Scribe one line across its unchamfered end: plug 1."
+instruction = "Set the blade 3/4 in out of its holder. Spindle stopped: bring its chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the tailstock-side face. Part off with that face at Z-{{cad.cone_boss_plug_length_in:.2dot}}: plug {{cad.cone_boss_plug_length_min_in:.2dot}}–{{cad.cone_boss_plug_length_max_in:.2dot}} long. Scribe one line across its unchamfered end: plug 1."
 diagram = { file = "diagrams/plugs-part.svg", alt = "Plan from above, 4 px/mm: the plug turned and chamfered; the 1/16 parting blade square to the bar, its tailstock-side face {{cad.cone_boss_plug_length_in:.2dot}} from the faced end, fed in toward the axis." }
 settings = "lathe-part-gray-iron"
 cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+# Plug 1 (.43 min + .0625 kerf) parted off and end faced clean -> jaws at most 1.30 - .4925 = .8075 in (20.5105 mm) from Z0; initial end skim at Z0 deflects ~0.0014 mm.
+cut_kind = "longitudinal_turning"
+turning_support = { kind = "chuck_only", chuck_z_mm = -20.5105 }
+turning_cuts = [
+  { name = "Plug 2 semi-finish", phase = "rough", start_z_mm = 0.0, end_z_mm = -13.97, kept_start_z_mm = 0.0, kept_end_z_mm = -11.43, start_diameter_mm = 18.288, end_diameter_mm = 17.78, max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = 17.78 },
+  { name = "Plug 2 finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -13.97, kept_start_z_mm = 0.0, kept_end_z_mm = -11.43, start_diameter_mm = 17.78, end_diameter_mm = "{{cad.cone_boss_dia_least_mm}}", max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.cone_boss_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -907,7 +972,12 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+# Same chuck distance as Op 410 (-20.5105 mm) and blade setup as Op 400 (19.05 mm stickout, clearing the Ø1.375 un-turned shoulder by 1/16 in).
+cut_kind = "parting"
+turning_support = { kind = "chuck_only", chuck_z_mm = -20.5105 }
+turning_cuts = [
+  { name = "Part plug 2", phase = "rough", cut_z_mm = -10.922, start_diameter_mm = 17.526, end_diameter_mm = 0.0, minimum_diameter_mm = "{{cad.cone_boss_dia_least_mm}}", feed_mm_rev = 0.0762, blade_width_mm = 1.5875, blade_stickout_mm = 19.05, blade_height_mm = 12.7, blade_material = "steel" },
+]
 speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
@@ -933,14 +1003,22 @@ machine_ref = "pm-1127vf-lb"
 holding = "The bar left in the 3-jaw from Setup 8, drawn out to {{process.sleeve_stickout_mm:in.2f}} in out of the jaw fronts; the jaws closed firmly with the key; Op 440 with no tailstock support; from Op 460 on the MT3 live centre, the quill snug and locked (Op 450 centre-drills the end and puts it in)."
 datum = "Z0 (carriage DRO) the faced end, set by each tool on it. Cross-slide DRO in inch diameter mode."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.small_bar_dia_mm}}", stock_diameter_mm = "{{process.small_bar_dia_mm}}", stickout_mm = "{{process.sleeve_stickout_mm}}", minimum_diameter_mm = "{{cad.crank_boss_dia_least_mm}}", support = "tailstock" }
+# -sleeve_stickout_mm (-83.82): conservatively bounds the full 3.30 in drawn out of the 3-jaw (3.20 in = 81.28 mm after Op 440 faces the .10 rough stub off); live centre at Z0.
+turning_support = { kind = "tailstock", chuck_z_mm = -83.82, centre_z_mm = 0.0 }
 
 [[setups.operations]]
-cut_kind = "other"
+# End facing precedes Op 450 centre-drilling (chuck_only); the outermost .10 in of Ø.72 rough stub lies at the free end (M -> 0, <0.03% stiffness effect on the 3.20 in Ø1.25+ bar behind it).
+cut_kind = "facing"
+turning_support = { kind = "chuck_only", chuck_z_mm = -83.82 }
+turning_cuts = [
+  { name = "Stub face rough", phase = "rough", cut_z_mm = 0.0, start_diameter_mm = "{{process.small_bar_dia_mm}}", end_diameter_mm = 0.0, minimum_diameter_mm = "{{process.small_bar_min_mm}}", max_axial_doc_mm = 1.016, feed_mm_rev = 0.1016 },
+  { name = "Stub face finish", phase = "finish", cut_z_mm = 0.0, start_diameter_mm = "{{process.small_bar_dia_mm}}", end_diameter_mm = 0.0, minimum_diameter_mm = "{{process.small_bar_min_mm}}", max_axial_doc_mm = 1.016, feed_mm_rev = 0.1016 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the end back until the tool cuts the bar's full Ø across the whole face (about .10 off: the plugs' Ø{{process.plug_rough_in:.2dot}} rough ends there); DRO Z0 on it."
+instruction = "Face the end back until the tool cuts the bar's full Ø across the whole face (about .10 off, {{process.rough_doc_in:.3dot}} a pass at most: the plugs' Ø{{process.plug_rough_in:.2dot}} rough ends there); DRO Z0 on it."
 settings = "lathe-ar-gray-iron"
 power_feed = "cross"
 cut_diameter_mm = "{{process.small_bar_dia_mm}}"
@@ -957,7 +1035,12 @@ settings = "lathe-centre-gray-iron"
 cut_diameter_mm = 1.191
 
 [[setups.operations]]
-cut_kind = "other"
+# Sleeve finish max_radial_doc_mm = 0.635 bounds the full .025/side allowance (Ø.90 -> Ø.85 min) in one pass.
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Sleeve rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -77.47, kept_start_z_mm = 0.0, kept_end_z_mm = -73.914, start_diameter_mm = "{{process.small_bar_dia_mm}}", end_diameter_mm = 22.86, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 22.86 },
+  { name = "Sleeve finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -77.47, kept_start_z_mm = 0.0, kept_end_z_mm = -73.914, start_diameter_mm = 22.86, end_diameter_mm = "{{cad.crank_boss_dia_least_mm}}", max_radial_doc_mm = 0.635, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.crank_boss_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -975,6 +1058,7 @@ cut_kind = "other"
 instruction = "Over `<Cmin − .0005>`: another light pass and mike again. Under `<Cmax − .003>`: make the sleeve again from a second {{process.small_bar_listed_in:fraction}} x {{process.small_bar_length_in:fraction}} bar, ordered as the stock line's (the first bar has too little left): .75 of it in the 3-jaw, drawn out 3.30, and on from Op 440."
 
 [[setups.operations]]
+# Stays cut_kind = "other": parting to a Ø.12 (3.048 mm) neck with the live centre engaged cannot use prechips parting (requires chuck_only) and prechips grooving models the full 81.3 mm post-face span as a uniform Ø3.048 mm wire (1.74 mm at .003 in/rev vs 0.10 mm); exact stepped-beam bending (Ø21.59 sleeve + Ø31.75 stub with a 1.5875 mm kerf at .003 in/rev) is 0.0786 mm pinned-pinned / 0.00015 mm fixed-pinned (+ 0.0209 mm blade at 19.05 mm stickout = 0.0995 / 0.0210 mm <= 0.10 mm; holder clears the Ø1.375 shoulder by .1225 in).
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "cutoff"
@@ -1078,7 +1162,7 @@ instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool:
 [[setups.operations]]
 instruction = "Sleeve upright: 30 more crank turns the same way to the same hole; then the jack set back under the sleeve's N end, run up to touch. At X+{{process.separation_aim_in:.3dot}} the place of the sleeve's −Y side (Reading a size; Op 610's Y0 kept) at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}. Lower the jack, move the crank one hole of the 15-hole circle toward the places agreeing, always arriving at the hole the standard way (going back: past it by half a turn, then forward onto it), raise the jack, and read both again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero."
 inspection = "The two places within {{process.upright_tol_in:.3dot}} of each other."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.1524 }]
 
 [[setups.operations]]
 fluid = "mill"
@@ -1164,7 +1248,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "3D probe in (console `M6 T99`, Measure tool); the faced pad's place on Z beside its centre, `G54` kept (Reading a size, a face's place). Write it on the sheet as R: Op 770 sets the second pad's window from it."
 inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}}."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.cone_boss_north_face_station_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "High: lower Z0 by the excess, run the file again, set Z0 back and probe again. Low: the post is scrap."
@@ -1201,7 +1285,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "3D probe in (console `M6 T99`, Measure tool); the faced N end's place on Z beside the bore, `G54` kept (Reading a size, a face's place): write it as F on the traveler (Setup 16 sets X0 from it)."
 inspection = "N face Z+{{cad.crank_boss_faces_station_min_in:.3dot}}–{{cad.crank_boss_faces_station_max_in:.3dot}} (its distance from the post's axis)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.crank_boss_faces_station_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "High: lower Z0 by the excess, run the file again, set Z0 back and probe again. Low: the face is under its band and the post is scrap."
@@ -1238,7 +1322,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "3D probe in (console `M6 T99`, Measure tool); the faced pad's place on Z as in Setup 12. Its window: from {{cad.cone_boss_north_face_length_min_in:.3dot}} − R to {{cad.cone_boss_north_face_length_max_in:.3dot}} − R (R the first pad's place, Op 690), inside the band below."
 inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}} and inside its window: the faces {{cad.cone_boss_north_face_length_min_in:.3dot}}–{{cad.cone_boss_north_face_length_max_in:.3dot}} apart."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.cone_boss_north_face_station_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Over the window's top: lower Z0 by the excess, run the file again, set Z0 back and probe again. Under its bottom: the post is scrap."

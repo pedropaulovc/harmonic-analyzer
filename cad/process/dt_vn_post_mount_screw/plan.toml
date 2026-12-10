@@ -263,7 +263,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Caliper the 1/4-20 tap from the top of its lead (where its threads reach full size) to the end of its threads."
 inspection = "Full thread {{process.tap_mark_in:.2dot}} or more, so it runs through the bush. Under {{process.tap_mark_in:.2dot}}: stop; get a regular 1/4-20 plug hand tap (1.00 of thread) before going on."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", min_mm = 12.7 }]
 
 [[setups.operations]]
 cut_kind = "other"

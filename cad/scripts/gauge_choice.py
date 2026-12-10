@@ -58,7 +58,7 @@ def checks(path):
         declared = owner.get("gauge_checks")
         if isinstance(declared, list):
             for item in declared:
-                found.append({"where": where, "gauge": item["gauge"], "band_mm": item["band_mm"]})
+                found.append({"where": where, **item})
 
     for index, setup in enumerate(plan.data["setups"], 1):
         note(setup, f"Setup {index}")
@@ -115,9 +115,40 @@ def load_declarations(path: Path = DECLARATIONS) -> list[dict[str, Any]]:
     return list(tomllib.loads(path.read_text(encoding="utf-8")).get("micrometer", ()))
 
 
-def _wide(check: Mapping[str, Any]) -> bool:
-    low, high = check["band_mm"]
-    return check["gauge"] == "micrometers" and high - low >= CALIPER_BAND_MM - _TIE_MM
+def _wide_detail(check: Mapping[str, Any]) -> str | None:
+    """Description when a micrometer check's width is caliper-wide, else None.
+
+    Only modes that carry a defined band width are screened: ``band_mm``,
+    ``offset_band_mm``, ``band_width_mm``, and paired ``go_mm``/``nogo_mm``.
+    One-sided bounds (``min_mm``, ``max_mm``, single ``go_mm``/``nogo_mm``)
+    do not declare a tolerance width.
+    """
+    if check.get("gauge") != "micrometers":
+        return None
+    if "band_mm" in check:
+        low, high = check["band_mm"]
+        width = high - low
+        if width >= CALIPER_BAND_MM - _TIE_MM:
+            return f"{low / 25.4:.4f}–{high / 25.4:.4f} in (band {width / 25.4:.4f} in, .010 or wider)"
+        return None
+    if "offset_band_mm" in check:
+        low, high = check["offset_band_mm"]
+        width = high - low
+        if width >= CALIPER_BAND_MM - _TIE_MM:
+            return f"offset {low / 25.4:+.4f}–{high / 25.4:+.4f} in (band {width / 25.4:.4f} in, .010 or wider)"
+        return None
+    if "band_width_mm" in check:
+        width = float(check["band_width_mm"])
+        if width >= CALIPER_BAND_MM - _TIE_MM:
+            return f"band width {width / 25.4:.4f} in (.010 or wider)"
+        return None
+    if "go_mm" in check and "nogo_mm" in check:
+        go_val, nogo_val = float(check["go_mm"]), float(check["nogo_mm"])
+        width = abs(nogo_val - go_val)
+        if width >= CALIPER_BAND_MM - _TIE_MM:
+            return f"go/nogo {go_val / 25.4:.4f}–{nogo_val / 25.4:.4f} in (band {width / 25.4:.4f} in, .010 or wider)"
+        return None
+    return None
 
 
 def findings(
@@ -131,17 +162,15 @@ def findings(
     if isinstance(checks, Mapping):
         return [f"{stem}: prechips could not load the plan, so its gauge checks went unread: {checks['refused']}"]
     declared = {item["where"] for item in declarations if item["plan"] == stem}
-    wide = [check for check in checks if _wide(check)]
+    wide = [(check, detail) for check in checks if (detail := _wide_detail(check)) is not None]
     found = [
-        f"{stem} {check['where']}: micrometers on "
-        f"{check['band_mm'][0] / 25.4:.4f}–{check['band_mm'][1] / 25.4:.4f} in "
-        f"(band {(check['band_mm'][1] - check['band_mm'][0]) / 25.4:.4f} in, .010 or wider): "
+        f"{stem} {check['where']}: micrometers on {detail}: "
         "read it with the calipers, or declare why the micrometer is needed "
         "in cad/config/gauge-choice.toml"
-        for check in wide
+        for check, detail in wide
         if check["where"] not in declared
     ]
-    needed = {check["where"] for check in wide}
+    needed = {check["where"] for check, _ in wide}
     found += [
         f"{stem} {where}: declared in cad/config/gauge-choice.toml, but it has no "
         "micrometer check on a band of .010 in or wider: delete the declaration"

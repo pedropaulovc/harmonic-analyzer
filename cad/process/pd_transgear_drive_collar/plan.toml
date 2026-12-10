@@ -519,7 +519,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Find the largest pin of the set that passes the full length of the bore by hand, never forced: b. Write it on the collar's tag as the bore's size: MHA-PD-08's knurl crests are turned to it."
 inspection = "Drawing note 4's walls over the bore: b .251 or under (the .252 pin does not pass) holds them on the least pilot (Ø.393) and the least undercut floor (Ø.373)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "pin-gauges", nogo_mm = 6.4008 }]
 
 # Note 4 (WALL OVER BORE: PILOT .070 MIN, UNDERCUT .060 MIN) is the bore's
 # only printed limit: the bore itself is accepted by MHA-PD-08's knurl,

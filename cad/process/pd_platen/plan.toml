@@ -468,7 +468,10 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_thickness_min_
 [[setups.operations]]
 instruction = "Measure the blank's length and width with the combination square's 12 in blade."
 inspection = "Length {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}}, width {{process.blank_width_min_mm:in.2f}}–{{process.blank_width_max_mm:in.2f}}. Outside: do not use this blank."
-gauge_checks = "other"
+gauge_checks = [
+  { gauge = "combination-square-starrett-c11h-12", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] },
+  { gauge = "combination-square-starrett-c11h-12", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
+]
 
 [[setups.operations]]
 speed_kind = "other"

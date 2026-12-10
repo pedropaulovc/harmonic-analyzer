@@ -167,7 +167,7 @@ feed = "saw arm lowered by hand"
 [[setups.operations]]
 instruction = "Read the thickness with the calipers at four places: .112 or over everywhere (Op 70 needs at least .002 to face), else stop. Write the thinnest reading down: Op 70 faces from it."
 inspection = "Thickness at least .112 (calipers, four places)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", min_mm = 2.8448 }]
 
 [[setups]]
 machine_kind = "lathe"
@@ -258,14 +258,19 @@ holding = "On the 3/8-16 x 1-1/2 in fully threaded bolt, head outboard: head, fe
 datum = "The disc's faces between the washers; only the outside is cut."
 diagram = { file = "diagrams/mandrel.svg", alt = "Op 120, to scale: the blank on the 3/8-16 bolt between fender washers, head outboard, the nut toward the chuck, the bolt's threads in the 3-jaw; the AR tool turns the outside to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bolt_dia_mm}}", stock_diameter_mm = "{{process.blank_swing_mm}}", stickout_mm = "{{process.mandrel_stickout_mm}}", minimum_diameter_mm = "{{process.bolt_root_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = -21.0 }
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Outside rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -3.81, kept_start_z_mm = 0.0, kept_end_z_mm = -2.794, start_diameter_mm = "{{process.blank_swing_mm}}", end_diameter_mm = 55.3212, max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{process.bolt_root_mm}}" },
+  { name = "Outside finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -3.81, kept_start_z_mm = 0.0, kept_end_z_mm = -2.794, start_diameter_mm = 55.3212, end_diameter_mm = 54.864, max_radial_doc_mm = 0.0508, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{process.bolt_root_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Touch the tool's tip on the disc's out face and zero the DRO Z. Spindle off, the tip at Z −.1500 and just inside the blank's sawn flats: turn the chuck by hand, nothing touches. Turn the outside across its thickness with the carriage handwheel, never past Z −.1500, light cuts at the sawn flats' interruptions, to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}."
+instruction = "Touch the tool's tip on the disc's out face and zero the DRO Z. Spindle off, the tip at Z −.1500 and just inside the blank's sawn flats: turn the chuck by hand, nothing touches. Turn the outside across its thickness with the carriage handwheel, never past Z −.1500, light cuts (.010 a side at the sawn flats' interruptions, the last two .002 a side), to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}."
 settings = "lathe-ar-c360"
 feed = "carriage handwheel, light"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"

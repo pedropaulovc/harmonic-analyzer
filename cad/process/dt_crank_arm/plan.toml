@@ -297,6 +297,10 @@ ref = "steel-rule-48"
 id = "feelers"
 name = "Feeler gauges"
 ref = "feeler-gauges"
+[[tools]]
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
 
 [[tools]]
 id = "probe"
@@ -336,7 +340,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Hub end: seat, round, anchor hole and mark spot"
-uses = ["feelers", "probe"]
+uses = ["feelers", "square", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -350,9 +354,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 [[setups.operations]]
 instruction = "Load: the parallels' left ends {{process.parallel_inset_min_mm:in.2dot}}–{{process.parallel_inset_max_mm:in.2dot}} right of the jaws' left end faces (steel rule). The blank's hub end {{process.overhang_min_mm:in.2dot}}–{{process.overhang_max_mm:in.2dot}} past the jaws' left ends (steel rule from the jaws' left end face to the blank's end): the anchor hole between the jaws, the seat's axis .25–.35 past them and the R.50 round's tip .75–.85. The spacer's right end level with the jaws' right end faces. Tap the blank down on both parallels with a soft hammer and tighten."
 inspection = "The .0015 feeler leaf, tried between each jaw face and the spacer at its right end, enters on neither; neither parallel slides when pushed by hand at its right end. A leaf enters: set the spacer fully between the jaw plates; a parallel slides: tap the blank down again. Tighten and check again."
-# A fit-up, not a measured band: the leaf is the NO-GO for the jaw plates
-# bearing on the spacer (D49), the parallels' hold a hand check.
-gauge_checks = "other"
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0381 }]
 
 [[setups.operations]]
 instruction = "`G54` Y0 on the fixed jaw's face, X0 on the blank's left end, Z0 on the O face: 3D probe."
@@ -412,7 +414,9 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Stop check before the tap file: measure the 2-56 tap in the T-handle wrench from its point to the wrench's centre hole (calipers). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the bar, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: fit a shorter T-handle tap wrench and measure again; the tap file runs only once this check passes."
+instruction = "Stop check before the tap file: measure the 2-56 tap in the T-handle wrench from its point to the wrench's centre hole (the combination square's 12 in blade)."
+inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the bar, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: fit a shorter T-handle tap wrench and measure again; the tap file runs only once this check passes."
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -440,7 +444,7 @@ instruction = "Unclamp. Keep the spacer for Setup 3."
 [[setups]]
 machine_kind = "other"
 title = "Handle end: round, pivot hole, countersink and tap"
-uses = ["feelers", "probe"]
+uses = ["feelers", "square", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -454,7 +458,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [-104.14, 0], clamp_mm = [
 [[setups.operations]]
 instruction = "Check the hold as in Setup 2: the .0015 feeler leaf between each jaw face and the spacer at its right end; each parallel pushed by hand at its right end."
 inspection = "The .0015 leaf enters at the spacer on neither jaw, and neither parallel slides. A leaf enters or a parallel slides: reseat the spacer or the arm as in Setup 2, tighten and check again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0381 }]
 
 [[setups.operations]]
 instruction = "`G54` Y0 on the fixed jaw's face; X0 on the hub end's tip (3D probe toward −X, at Y −.5000, the tip's crown); Z0 on the O face at X −1.1811 (solid face between the seat and the anchor hole)."
@@ -515,7 +519,9 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Stop check before the tap file: the 4-40 tap in the T-handle wrench, point to the wrench's centre hole, at most {{process.tap_wrench_reach_max_mm:in.2f}} in (as Setup 2). Over: fit a shorter T-handle tap wrench and measure again; the tap file runs only once this check passes."
+instruction = "Stop check before the tap file: measure the 4-40 tap in the T-handle wrench from its point to the wrench's centre hole (the combination square's 12 in blade, as Setup 2)."
+inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in. Over: fit a shorter T-handle tap wrench and measure again; the tap file runs only once this check passes."
+gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

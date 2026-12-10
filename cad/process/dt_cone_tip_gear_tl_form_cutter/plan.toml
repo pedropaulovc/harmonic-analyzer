@@ -439,7 +439,7 @@ instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip i
 instruction = "Plunge the bit, still in the pliers, straight down into the quench oil at once, point first, the pliers' tips in the oil with it; stir in small circles until it is cool, then open the pliers. Wipe it clean. As quenched, a file run lightly along a flank's wall, below the face and away from the edge, skates; mark {{cad.flat_hardened_length_max_mm:in.2dot}} back from the tip with the calipers: on the round just behind the mark it bites (the set screw bears about {{process.screw_station_in:.2dot}} back)."
 diagram = { file = "diagrams/quench.svg", alt = "To scale, from the side: the bit still in the chain-nose pliers by its shank end, plunged point first into the quench oil, the pliers' tips in the oil with it." }
 inspection = "As quenched: tip file-hard over at most {{cad.flat_hardened_length_max_mm:in.2dot}} in; the shank soft where the set screw bears ({{cad.finish}})."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", max_mm = "{{cad.flat_hardened_length_max_mm}}" }]
 
 [[setups.operations]]
 instruction = "The file skates behind the {{cad.flat_hardened_length_max_mm:in.2dot}} mark: the hard zone is too long. In the pliers, heat the whole bit to red in the mouth, set it down on the chamber's floor, close the mouth with a brick and let it cool there (annealed), then harden again from Op 180 with the flame on a shorter zone. The file bites the flank: harden again from Op 180."

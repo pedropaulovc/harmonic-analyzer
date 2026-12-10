@@ -186,18 +186,12 @@ feed = "2.8 in/min"
 # in/rev, both fed with the carriage handwheel, in the passes
 # turning_deflection's 0.10 and 0.005 mm screens allow (the plan's
 # rough_radial_doc_mm and finish_radial_doc_mm; at the .0025 power feed both
-# bend over the screens). The head beside the chuck runs on this setting's
-# .0025 in/rev, the lathe's finest longitudinal power feed. Every speed
+# bend over the screens). The head beside the chuck runs on lathe.toml's
+# lathe-ar-light-1018 (.0025 in/rev, the lathe's finest longitudinal power
+# feed; moved to lathe.toml when MHA-DT-04 also took it). Every speed
 # clamps to the lathe's 2200 rpm top speed at these diameters. The
 # sharp-nose setting (lathe-sharp-nose-1018) is in lathe.toml: MHA-DT-03-TL-07
 # turns with it too.
-[settings.lathe-ar-light-1018]
-fluid = "turn"
-tool = "lathe-ar-tcmt-hfp"
-material = "lathe-1018-cold-finished"
-sfm = 800
-feed_mm_rev = 0.0635
-feed_unit = "in/rev"
 # The pin's seat, faced out to the head on the cross power feed: the lathe's
 # finest cross feed, .0015 in/rev (the chart plate, common.toml
 # machines.pm-1127vf-lb feed_chart: knob A on feed column 1), lathe.toml's
@@ -391,7 +385,7 @@ helix_deg = 30
 
 # --- MHA-PD-08 transgear knob shaft (cad/process/pd_transgear_knob_shaft) -----
 # Lathe: facing, turning, the centre drill and parting take shop/lathe.toml's
-# 1018 rows (and lathe-ar-light-1018 above, between the chuck and the dead
+# 1018 rows (including lathe-ar-light-1018, between the chuck and the dead
 # centre); the sharp-nose finishing lathe.toml's lathe-sharp-nose-1018.
 # - The 1/4-20 thread: lathe.toml's 1018 threading rows at 20 TPI (a row of
 #   the lathe's thread_chart, common.toml), the lathe's lowest speed, belt

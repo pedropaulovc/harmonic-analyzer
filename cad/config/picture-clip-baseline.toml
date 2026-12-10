@@ -12,9 +12,5 @@
 # text clipped or crossed ("a / b" for two overlapping texts). Entries count:
 # a finding occurring twice in one picture is listed twice. Recorded from
 # 52b3709d61 with main db73d3fde2 merged, every enrolled plan rendered on prechips 0.11.53, 2026-11-26:
-# 58 findings (58 LEADER) on 26 plans.
-
-[plans.mg_magnifying_clamp]
-findings = [
-  "LEADER | The clamp lying along the jaws, corner up, its lower diagonal flats on the parallels' inner edges at the bottom end; the centre drill spots the top corner and the F drill drills through both corners .79 from the bottom end, into air below. | X0: bottom end",
-]
+# 58 findings (58 LEADER) on 26 plans. Cleared to 0 findings under prechips 0.11.87
+# (final entry, mg_magnifying_clamp, resolved by prechips 0.11.87 hex_diagrams.py).

@@ -232,13 +232,32 @@ def test_pictures_sharing_an_alt_are_named_by_their_place_on_the_sheet(tmp_path)
     ]
 
 
+def test_an_empty_comment_only_baseline_parses_and_refuses_findings(tmp_path):
+    baseline = tmp_path / "picture-clip-baseline.toml"
+    baseline.write_text("# 0 findings remain.\n", encoding="utf-8")
+    assert clip.baseline("tip", baseline) == {}
+    sheet = _sheet(tmp_path, ("From the front, 2.6 px/mm: the block", _TIP_BLOCK))
+    assert clip.check("tip", sheet, baseline) == [
+        "new: LEADER | From the front, 2.6 px/mm: the block | on the vise bed ((60,196)->(118,224))"
+    ]
+    clean = _sheet(
+        tmp_path,
+        (
+            "From the front, 2.6 px/mm: the block",
+            _TIP_BLOCK.replace('y1="196"', 'y1="200"'),
+        ),
+    )
+    assert clip.check("tip", clean, baseline) == []
+
+
 def test_the_repo_baseline_names_only_enrolled_plans_and_known_kinds():
     import tomllib
 
     import _process_plans
 
     with clip.BASELINE.open("rb") as handle:
-        plans = tomllib.load(handle)["plans"]
+        plans = tomllib.load(handle).get("plans", {})
+    assert plans == {}
     assert set(plans) <= set(_process_plans.enrolled_stems())
     for stem, entry in plans.items():
         assert entry["findings"], stem

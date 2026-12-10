@@ -331,7 +331,7 @@ diagram = { file = "diagrams/trial-crown.svg", alt = "To scale: the trial offcut
 cut_kind = "other"
 instruction = "Spindle stopped: hold the radius gauges' {{cad.dome_far_form_radius_in:fraction}} leaf (concave) square across the crown through the axis, at two places 90° apart, against a light."
 inspection = "Trial crown R{{cad.dome_far_form_radius_in:.3dot}}, the leaf's own size (inside the drawing's R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}): no light under the {{cad.dome_far_form_radius_in:fraction}} leaf; no pip, flat or ring at the apex."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "radius-gauges", go_mm = "{{cad.dome_far_form_radius_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

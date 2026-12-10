@@ -375,3 +375,20 @@ def test_a_seeded_fault_in_the_tap_stop_is_caught(ctx, tmp_path, old, new) -> No
     gcode[at : at + 1] = new.split("\n")
     _post(seeded, tmp_path)
     assert "tap_stop" in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_pivot_countersinks_are_plunge_cuts() -> None:
+    s3_cuts = {
+        cut["name"]: (op.get("tool"), cut)
+        for op in PLAN["setups"][2]["operations"]
+        for cut in op.get("milling_cuts", ())
+    }
+    s5_cuts = {
+        cut["name"]: (op.get("tool"), cut)
+        for op in PLAN["setups"][4]["operations"]
+        for cut in op.get("milling_cuts", ())
+    }
+    assert s3_cuts["front countersink"][0] == "chamfer"
+    assert s3_cuts["front countersink"][1]["kind"] == "plunge"
+    assert s5_cuts["back countersink"][0] == "chamfer"
+    assert s5_cuts["back countersink"][1]["kind"] == "plunge"

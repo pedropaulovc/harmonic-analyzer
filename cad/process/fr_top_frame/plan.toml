@@ -1419,7 +1419,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Set the OmniPro 220 on its 240 V cord: main control knob to MIG; gun power cable in +, ground clamp in −; a .035 contact tip in the gun; C25 at 20–30 SCFH; left knob .035, right knob 3/16 (the screen's own WFS and volts). Trial joint on two offcuts of the 1018, one stood on the other's face: a 3/16 fillet 2 in long down one side."
 inspection = "Wire ER70S-6 .035 (spool), gas C25 (cylinder). Wire not ER70S-6 or an equal 70 ksi solid: stop, load ER70S-6; only Ø or gas differs: left knob, tip and the screen's gas to what is loaded, trial joint again. Fillet wets both faces, no undercut; legs 3/16 or more (steel rule)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "steel-rule-48", min_mm = 4.7625 }]
 
 # Fit-up (r18/r20): each boss seated in its two copes (cut from the rails'
 # picked ends) and CB centred in R1's and R2's slots (file 03, on R1's

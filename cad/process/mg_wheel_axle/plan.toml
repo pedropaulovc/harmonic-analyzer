@@ -338,7 +338,7 @@ sizing = "other"
 instruction = "Low range, the tailstock away: file the steps off the dome with the smooth file in its handle, held left-handed clear of the collet nut, light strokes from the apex out to the rim, blending in the Ø{{cad.dome_far_step_3_dia_in:.2dot}} apex face, until the step corners are just gone. Spindle stopped: hold each of the {{process.leaf_radius_min_in:.3dot}} and {{process.leaf_radius_max_in:.3dot}} radius gauges' half-round notch across the dome through the axis, against the light: the {{process.leaf_radius_min_in:.3dot}} rests on the rim, the {{process.leaf_radius_max_in:.3dot}} touches at the apex."
 rpm = 200
 inspection = "Dome R{{cad.dome_far_radius_min_in:.3dot}}–{{cad.dome_far_radius_max_in:.3dot}}: the {{process.leaf_radius_min_in:.3dot}} radius gauge rests on the rim (light at the apex or none), the {{process.leaf_radius_max_in:.3dot}} touches at the apex (light at the rim or none); no flat, no step."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "radius-gages-starrett-167-060-080", band_mm = "{{cad.dome_far_radius_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

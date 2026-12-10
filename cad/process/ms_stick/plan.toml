@@ -394,7 +394,7 @@ instruction = "The face with fewer marks is the RULED FACE (up on the mill). Wit
 [[setups.operations]]
 instruction = "Lay the blank on the surface plate, BACK down, and try a .010 feeler leaf under it all round."
 inspection = "The leaf passes under it nowhere.\nStop: A leaf passes: straighten it by hand over the plate's edge and check again; still bowed: saw another."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.254 }]
 tool = "feeler"
 speed_kind = "other"
 drilling = "none"

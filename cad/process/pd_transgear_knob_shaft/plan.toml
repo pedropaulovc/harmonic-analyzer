@@ -647,9 +647,14 @@ holding = "Not turned round: draw the piece out until the faced front end stands
 datum = "Z0 (carriage DRO) the faced front end, touched with the AR tool. F stands at Z-{{process.f_z_in:.3dot}}, R at Z-{{process.r_z_in:.3dot}}."
 diagram = { file = "diagrams/turn.svg", alt = "To scale, from above: the piece {{process.s3_out_in:.2dot}} in out of the 3-jaw, the dead centre in its front end; the AR tool turning the tips toward the chuck. The turned shape to come is dashed: stub, stud, neck, tips, run-out." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s3_out_mm}}", minimum_diameter_mm = "{{process.stub_dia_mm}}", support = "tailstock" }
+turning_support = { kind = "tailstock", chuck_z_mm = -45.72, centre_z_mm = 0.0 }
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Tips rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -40.6908, kept_start_z_mm = -24.638, kept_end_z_mm = -30.5308, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 9.06018, max_radial_doc_mm = 0.2032, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{cad.tips_dia_least_mm}}" },
+  { name = "Tips finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -40.6908, kept_start_z_mm = -24.638, kept_end_z_mm = -30.5308, start_diameter_mm = 9.06018, end_diameter_mm = "{{cad.tips_dia_least_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{cad.tips_dia_least_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -662,7 +667,11 @@ inspection = "Ø{{cad.tips_dia_min_in:.4dot}}–{{cad.tips_dia_max_in:.4dot}}. I
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_dia_band_mm}}" }]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Stud rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -23.876, kept_start_z_mm = -5.08, kept_end_z_mm = -23.876, start_diameter_mm = "{{cad.tips_dia_mm}}", end_diameter_mm = 6.3754, max_radial_doc_mm = 0.254, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{process.stud_min_mm}}" },
+  { name = "Stud finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -23.876, kept_start_z_mm = -5.08, kept_end_z_mm = -23.876, start_diameter_mm = 6.3754, end_diameter_mm = "{{process.stud_min_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{process.stud_min_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -675,7 +684,10 @@ inspection = "Ø{{process.stud_min_in:.4dot}}–{{process.stud_max_in:.4dot}} ev
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.stud_min_mm}}", "{{process.stud_max_mm}}"] }]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Front stub", phase = "rough", start_z_mm = 0.0, end_z_mm = -5.08, kept_start_z_mm = 0.0, kept_end_z_mm = -5.08, start_diameter_mm = "{{process.stud_max_mm}}", end_diameter_mm = "{{process.stub_dia_mm}}", max_radial_doc_mm = 0.254, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{process.stub_dia_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -711,12 +723,15 @@ settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Run-out", phase = "rough", start_z_mm = -30.5308, end_z_mm = -40.6908, kept_start_z_mm = -30.5308, kept_end_z_mm = -40.6908, start_diameter_mm = "{{cad.tips_dia_mm}}", end_diameter_mm = 6.477, max_radial_doc_mm = 0.254, feed_mm_rev = 0.0635, minimum_diameter_mm = "{{process.stub_dia_mm}}" },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Touch the AR tool on F's rim, DRO Z-{{process.f_z_in:.3dot}}. The run-out: from the groove toward the chuck to Z-{{process.runout_z_in:.3dot}} to Ø{{process.runout_dia_in:.3dot}}, each pass starting in the groove. The cutter runs out over it in Setup 4; Setup 6's journal starts in it."
+instruction = "Touch the AR tool on F's rim, DRO Z-{{process.f_z_in:.3dot}}. The run-out: from the groove toward the chuck to Z-{{process.runout_z_in:.3dot}} in passes of .010 a side to Ø{{process.runout_dia_in:.3dot}}, each pass starting in the groove. The cutter runs out over it in Setup 4; Setup 6's journal starts in it."
 settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
@@ -882,6 +897,7 @@ holding = "6 in 4-jaw on the tips over one wrap of .002 brass shim (ends butted)
 datum = "Z0 (carriage DRO) R, touched with each tool. The rear end is Z+{{cad.rear_end_length_in:.3dot}}, the rear stub's end Z+{{process.stub_end_z_in:.3dot}}."
 diagram = { file = "diagrams/journal.svg", alt = "To scale, from above: the piece in the 4-jaw on its tips over the shim, R {{process.s6_jaw_back_in:.2dot}} out of the jaws, the dead centre in the rear stub; the AR tool roughing the journal toward R." }
 lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{process.tips_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s6_stickout_mm}}", minimum_diameter_mm = "{{process.journal_dia_mm}}", support = "tailstock" }
+turning_support = { kind = "tailstock", chuck_z_mm = -2.54, centre_z_mm = 45.6692 }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -894,7 +910,10 @@ inspection = "Within {{process.tir_in:.3dot}} total (25 divisions). If not: adju
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Journal rough", phase = "rough", start_z_mm = 45.6692, end_z_mm = 9.906, kept_start_z_mm = 39.37, kept_end_z_mm = 9.906, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 6.5532, max_radial_doc_mm = 0.254, feed_mm_rev = 0.0635, minimum_diameter_mm = 6.477 },
+]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
@@ -923,7 +942,10 @@ sizing = "other"
 instruction = "Off the lathe: the largest pin of the set that passes the knob bush's reamed bore in MHA-PD-19 its full length by hand, never forced: write it as p. The journal is turned to the bush itself; p only aims the first pass."
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Journal finish", phase = "finish", start_z_mm = 45.6692, end_z_mm = 0.0, kept_start_z_mm = 39.37, kept_end_z_mm = 0.0, start_diameter_mm = 6.5532, end_diameter_mm = "{{process.journal_dia_mm}}", max_radial_doc_mm = 0.0508, feed_mm_rev = 0.0254, minimum_diameter_mm = "{{process.journal_dia_mm}}" },
+]
 speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
@@ -1162,6 +1184,7 @@ machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over one wrap of .002 brass shim on the journal's rear .35, the rear end toward the chuck: the tip's plane {{process.s10_tip_out_in:.2dot}} in out of the jaw fronts (rule). The MT3 live centre in the front stub's centre, the quill snug and locked."
 datum = "Z0 (carriage DRO) F, +Z toward the tailstock: each tool touched on F's rim (outside the stud) and the DRO zeroed for it. The tip's plane is Z+{{process.tip_z_in:.3dot}}."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.journal_dia_mm}}", stock_diameter_mm = "{{process.journal_dia_mm}}", stickout_mm = "{{process.s10_out_mm}}", minimum_diameter_mm = "{{process.stub_dia_mm}}", support = "tailstock" }
+turning_support = { kind = "tailstock", chuck_z_mm = -36.3728, centre_z_mm = 24.638 }
 diagram = { file = "diagrams/knurl.svg", alt = "To scale, from above: the fitted shaft, the live centre in the front stub; the 40 TPI wheel in the bump holder plunged radially on the band, its chuck-side edge {{process.knurl_edge_z_in:.3dot}} ahead of F, its front edge over the relief." }
 
 [[setups.operations]]
@@ -1175,14 +1198,17 @@ fluid = "knurl"
 settings = "lathe-knurl-1018"
 cut_diameter_mm = "{{process.stud_dia_mm}}"
 inspection = "One sharp, single-tracked straight pattern from the neck forward; the crests b + {{process.crest_stock_over_b_in:.4dot}} or more (b from the collar's tag), the aim: stock for the crests' turning. The 31 ridges: one anvil sits on a crest, the other across two, so the crests are the micrometer's reading + {{process.crest_read_low_in:.4dot}}."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", min_mm = 6.4516 }]
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "If double-tracked, or the crests under b + {{cad.knurl_diametral_interference_min_in:.4dot}} with the teeth full: the knurl is spoilt; scrap, a new piece from Setup 1. If the teeth are not yet full: plunge again, firmer. Crests between: turn them with what there is."
 
 [[setups.operations]]
-cut_kind = "other"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Knurl crests", phase = "finish", start_z_mm = 2.54, end_z_mm = 0.381, kept_start_z_mm = 2.286, kept_end_z_mm = 0.762, start_diameter_mm = 6.5024, end_diameter_mm = "{{cad.knurl_dia_ref}}", max_radial_doc_mm = 0.0127, feed_mm_rev = 0.0254, minimum_diameter_mm = 4.191 },
+]
 speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
@@ -1193,7 +1219,7 @@ feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{cad.knurl_dia_ref}}"
 diagram = { file = "diagrams/crests.svg", alt = "To scale, from above: the sharp-nose tool's point at Z+{{process.crest_to_z_in:.3dot}} in the neck, at the end of a crest pass toward the chuck; the crests' stock hatched." }
 inspection = "Crests b + {{cad.knurl_diametral_interference_min_in:.4dot}} to b + {{cad.knurl_diametral_interference_max_in:.4dot}}, b the collar's measured bore from its tag (the drawing's interference). If over: one more pass. If under: scrap; a new piece from Setup 1."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", offset_band_mm = "{{cad.knurl_diametral_interference_band_mm}}", nominal_mm = "{{cad.knurl_dia_ref}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

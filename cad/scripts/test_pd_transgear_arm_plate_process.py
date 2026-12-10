@@ -240,3 +240,13 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(ctx, key, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_setup_2_screw_sink_is_a_plunge_cut() -> None:
+    cuts = {
+        cut["name"]: (op.get("tool"), cut)
+        for op in PLAN["setups"][1]["operations"]
+        for cut in op.get("milling_cuts", ())
+    }
+    assert cuts["screw sink"][0] == "sink"
+    assert cuts["screw sink"][1]["kind"] == "plunge"

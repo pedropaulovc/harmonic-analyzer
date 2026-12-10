@@ -568,7 +568,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], 
 [[setups.operations]]
 instruction = "Spindle stopped. The lever indicator on its magnetic base on the mill's head, its stylus pointing −X, tipped down about 30°. Jog its ball into the gap from the jaws' right end, over the tip and the full-O.D. collar, centred between the jaws by eye, just above the middle of the flat (about .17 in in); Z down until the dial reads mid-range. Watching the dial (at its stop: Feed Hold, then Op 330): `G91 G1 Y-.0472 F2.0`, read; `G1 Y.0944`, read; `G1 Y-.0472`; `G90`."
 inspection = "The two readings within 0.025 mm (.001 in) of each other: the flat level across, inside the title block's ±1° angle."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dti", band_width_mm = 0.025 }]
 diagram = { file = "diagrams/level-flat.svg", alt = "Op 320, to scale: a section across the jaws through the datum-end flat, the lever indicator's ball on it at Y −.0472 and +.0472, clear of both jaw faces; from the front, the stylus tipped down 30° entering the jaws' right end over the datum-end tip and the full-O.D. collar, its ball on the flat's middle." }
 
 [[setups.operations]]

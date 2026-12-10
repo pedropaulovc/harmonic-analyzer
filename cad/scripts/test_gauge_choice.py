@@ -72,3 +72,25 @@ def test_every_declaration_names_an_enrolled_plan_a_place_and_a_reason_once():
         assert item["reason"].strip(), item
         assert (item["plan"], item["where"]) not in seen, item
         seen.add((item["plan"], item["where"]))
+
+
+def test_prechips_01187_non_band_modes_screen_wide_micrometers_and_pass_others():
+    checks = [
+        {"where": "Op 10", "gauge": "dti", "max_mm": 0.0127},
+        {"where": "Op 20", "gauge": "calipers", "min_mm": 100.584},
+        {"where": "Op 30", "gauge": "pin-gauges-minus", "nogo_mm": 6.4008},
+        {"where": "Op 40", "gauge": "micrometers", "offset_band_mm": [-0.05842, -0.0254], "nominal_mm": 9.525},
+        {"where": "Op 50", "gauge": "micrometers", "band_width_mm": 0.1016, "nominal_mm": 12.7},
+        {"where": "Op 60", "gauge": "micrometers", "max_mm": 12.7},
+        {"where": "Op 70", "gauge": "micrometers", "min_mm": 2.8448},
+        {"where": "Op 80", "gauge": "radius-gauges", "go_mm": 3.175},
+    ]
+    assert gauge_choice.findings("part", checks, []) == []
+
+    wide = [
+        {"where": "Op 90", "gauge": "micrometers", "offset_band_mm": [-0.254, 0.0]},
+        {"where": "Op 100", "gauge": "micrometers", "band_width_mm": 0.3048},
+        {"where": "Op 110", "gauge": "micrometers", "go_mm": 10.0, "nogo_mm": 10.254},
+    ]
+    found = gauge_choice.findings("part", wide, [])
+    assert [line.split(":")[0] for line in found] == ["part Op 90", "part Op 100", "part Op 110"]

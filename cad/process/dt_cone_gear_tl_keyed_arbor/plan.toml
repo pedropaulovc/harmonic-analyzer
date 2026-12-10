@@ -569,7 +569,7 @@ tool = "probe"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0254 }]
 
 [[setups.operations]]
 speed_kind = "spindle"

@@ -468,7 +468,10 @@ settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.seat_dia_ref_mm}}"
 inspection = "D1 − D {{cad.seat_diametral_clearance_min_in:.4dot}}–{{process.seat_cut_max_in:.4dot}}: the first slide-on fit's 0–.0004 plus that gives the drawing's BORE LESS {{cad.seat_diametral_clearance_min_in:.4dot}}–{{cad.seat_diametral_clearance_max_in:.3dot}} (MHA-DT-00 bonds it with LOCTITE 638). Shoulder: touch the AR on it, the DRO reads −T to −(T − .010)."
-gauge_checks = "other"
+gauge_checks = [
+  { gauge = "micrometers", offset_band_mm = [-0.06604, -0.0127], nominal_mm = "{{cad.seat_dia_ref_mm}}" },
+  { gauge = "lathe-z-dro", offset_band_mm = "{{cad.shoulder_station_match_band_mm}}", nominal_mm = "{{cad.shoulder_station_mm}}" },
+]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -486,7 +489,7 @@ diagram = { file = "diagrams/regrip-sharp.svg", alt = "Op 160, to scale: the sea
 rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 inspection = "The arm slides on again by hand and its inboard face meets the shoulder all round, no light under it; touch the sharp-nose tool on the shoulder: the DRO still reads −T to −(T − .010)."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "lathe-z-dro", offset_band_mm = "{{cad.shoulder_station_match_band_mm}}", nominal_mm = "{{cad.shoulder_station_mm}}" }]
 
 [[setups]]
 machine_kind = "other"

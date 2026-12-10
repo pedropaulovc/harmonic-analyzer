@@ -1,14 +1,20 @@
-"""Every beam.hold = "solid" declaration must be physically solid beneath the cut.
+"""Every beam.hold = "solid" declaration and kind = "drill" cut must match physics.
 
-Issue #4269: declaring ``beam.hold = "solid"`` suppresses prechips'
-``milling_deflection`` beam-bending screen. Setups over parallel gaps, spoked
-windows, or cantilevered flanges must model their real bending span instead
-(``between`` or ``cantilever``). Only setups audited as seated on continuous
-solid metal directly beneath every cut remain in ``AUDITED_SOLID_BEAMS``.
+Issue #4269:
+- Declaring ``beam.hold = "solid"`` suppresses prechips' ``milling_deflection``
+  beam-bending screen. Setups over parallel gaps, spoked windows, or
+  cantilevered flanges must model their real bending span instead
+  (``between`` or ``cantilever``). Only setups audited as seated on continuous
+  solid metal directly beneath every cut remain in ``AUDITED_SOLID_BEAMS``.
+- Declaring ``kind = "drill"`` applies the twist-drill thrust model. Only
+  drills (twist, centre, or spot drills) and chucking reamers (prechips has no
+  ``"ream"`` kind) may use ``kind = "drill"``; end mills, chamfer mills, and
+  countersinks taking pure axial Z plunges must use ``kind = "plunge"``.
 """
 
 from __future__ import annotations
 
+import re
 import tomllib
 
 import pytest
@@ -17,6 +23,19 @@ import _process_plans
 
 ALL_PLANS = sorted(
     path.parent.name for path in _process_plans.PROCESS_ROOT.glob("*/plan.toml")
+)
+SHOP_TOOLS = _process_plans.load_shop()["tools"]
+
+_CENTRE_OR_SPOT_DRILL_RE = re.compile(
+    r"\b(?:cent(?:re|er)|spot(?:ting)?)\s+drills?\b"
+    r"|\bcombined\s+drill\s+and\s+countersink\b",
+    re.I,
+)
+_DRILL_OR_REAMER_RE = re.compile(r"\b(?:drills?|reamers?)\b", re.I)
+_NON_DRILL_TOOL_RE = re.compile(
+    r"\b(?:end\s*mills?|chamfer(?:ing)?|countersinks?"
+    r"|drill\s+(?:chuck|rod|cover|america)|dies?|taps?|boring|broach|saws?)\b",
+    re.I,
 )
 
 # (stem, 1-based setup index, 1-based operation index inside setup or None)
@@ -156,3 +175,90 @@ def test_audited_solid_and_non_solid_beams_pass() -> None:
         )
         == []
     )
+
+
+def is_drill_or_reamer_tool(tool_entry: dict, shop_tools: dict[str, dict]) -> bool:
+    """Return True iff ``tool_entry`` names a twist/centre/spot drill or reamer."""
+    ref = tool_entry.get("ref", "")
+    description = shop_tools.get(ref, {}).get("description") or tool_entry.get(
+        "name", ""
+    )
+    if _CENTRE_OR_SPOT_DRILL_RE.search(description):
+        return True
+    if _NON_DRILL_TOOL_RE.search(description):
+        return False
+    return bool(_DRILL_OR_REAMER_RE.search(description))
+
+
+def non_drill_kind_drill_cuts(
+    document: dict,
+    stem: str,
+    shop_tools: dict[str, dict] = SHOP_TOOLS,
+) -> list[str]:
+    """Return findings for ``kind == 'drill'`` cuts paired with non-drill tools."""
+    tools = {
+        tool["id"]: tool
+        for tool in document.get("tools", ())
+        if isinstance(tool, dict) and "id" in tool
+    }
+    findings: list[str] = []
+    for setup_idx, setup in enumerate(document.get("setups", ()), 1):
+        for op_idx, op in enumerate(setup.get("operations", ()), 1):
+            cuts = op.get("milling_cuts", ())
+            if not isinstance(cuts, list):
+                continue
+            tool_id = op.get("tool")
+            tool_entry = tools.get(tool_id, {})
+            for cut in cuts:
+                if not isinstance(cut, dict) or cut.get("kind") != "drill":
+                    continue
+                if is_drill_or_reamer_tool(tool_entry, shop_tools):
+                    continue
+                ref = tool_entry.get("ref", "<missing>")
+                findings.append(
+                    f"{stem} Setup {setup_idx} op#{op_idx} ({cut.get('name', '?')}): "
+                    f'kind = "drill" used with non-drill tool {tool_id!r} (ref {ref!r})'
+                )
+    return findings
+
+
+@pytest.mark.parametrize("stem", ALL_PLANS)
+def test_no_plan_uses_kind_drill_with_a_non_drill_tool(stem: str) -> None:
+    document = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
+    found = non_drill_kind_drill_cuts(document, stem)
+    assert found == [], "\n".join(found)
+
+
+def test_non_drill_tools_with_kind_drill_are_refused() -> None:
+    document = {
+        "tools": [
+            {"id": "chamfer", "name": "1/4 in 90° chamfer mill", "ref": "chamfer-mill-carbide-1-4-90"},
+            {"id": "sink", "name": "3/8 in 82° countersink", "ref": "riser-countersink"},
+            {"id": "em", "name": "1/2 in end mill", "ref": "endmill-carbide-3fl-1-2"},
+            {"id": "spot", "name": "#2 centre drill", "ref": "jig-spot"},
+            {"id": "drill-9", "name": "#9 drill", "ref": "riser-drill-9"},
+            {"id": "reamer", "name": ".4385 reamer", "ref": "reamer-4385"},
+            {"id": "combined", "name": "#2 combined drill and countersink"},
+        ],
+        "setups": [
+            {
+                "operations": [
+                    {"tool": "chamfer", "milling_cuts": [{"name": "csk", "kind": "drill"}]},
+                    {"tool": "sink", "milling_cuts": [{"name": "sink", "kind": "drill"}]},
+                    {"tool": "em", "milling_cuts": [{"name": "cbore", "kind": "drill"}]},
+                    {"milling_cuts": [{"name": "mystery", "kind": "drill"}]},
+                    {"tool": "chamfer", "milling_cuts": [{"name": "csk ok", "kind": "plunge"}]},
+                    {"tool": "spot", "milling_cuts": [{"name": "spot", "kind": "drill"}]},
+                    {"tool": "drill-9", "milling_cuts": [{"name": "drill", "kind": "drill"}]},
+                    {"tool": "reamer", "milling_cuts": [{"name": "ream", "kind": "drill"}]},
+                    {"tool": "combined", "milling_cuts": [{"name": "comb", "kind": "drill"}]},
+                ]
+            }
+        ],
+    }
+    assert non_drill_kind_drill_cuts(document, "synthetic") == [
+        "synthetic Setup 1 op#1 (csk): kind = \"drill\" used with non-drill tool 'chamfer' (ref 'chamfer-mill-carbide-1-4-90')",
+        "synthetic Setup 1 op#2 (sink): kind = \"drill\" used with non-drill tool 'sink' (ref 'riser-countersink')",
+        "synthetic Setup 1 op#3 (cbore): kind = \"drill\" used with non-drill tool 'em' (ref 'endmill-carbide-3fl-1-2')",
+        "synthetic Setup 1 op#4 (mystery): kind = \"drill\" used with non-drill tool None (ref '<missing>')",
+    ]

@@ -308,7 +308,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 cut_kind = "other"
 instruction = "Between skims, take the shaft out, stand it on end A on the surface plate, held upright by hand against the side of a 1-2-3 block, and read end B with the height gauge (the 0–6 in calipers do not reach). Set it in the collet again {{process.end_stickout_in:.2dot}} out and touch the facing tool on end B before the next skim."
 inspection = "Faced length: the body {{cad.body_length_min_in:.3dot}}–{{cad.body_length_max_in:.3dot}} plus twice the Op 120 crown height."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "height-gauge", band_width_mm = 0.508, nominal_mm = "{{cad.dome_far_apex_z_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

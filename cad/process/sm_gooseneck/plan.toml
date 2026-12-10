@@ -772,7 +772,7 @@ steps = [
   { kind = "stop", text = "First pin slides off: countersink a little more; both pins again. Second caught: scrap (facing back loses the reach); Setup 1 again." },
 ]
 inspection = "The pin of Ø B + 2 × {{cad.arm_mouth_leg_min_in:.3dot}}: its end drops into the mouth and is caught. The pin of Ø B + 2 × {{cad.arm_mouth_leg_max_in:.3dot}}: its end sits flat on the faced end and slides across the mouth."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "pin-gauges-minus", offset_band_mm = [0.508, 1.016], nominal_mm = 9.398 }]
 
 [[setups.operations]]
 speed_kind = "other"

@@ -965,7 +965,7 @@ instruction = "Let it work 60 seconds without drying, then wipe it nearly dry in
 [[setups.operations]]
 instruction = "A thin darker coat: a small damp cotton pad of the solution over it, wipe dry, burnish with the steel wool. Repeat for a darker blue. Then a thin film of {{fluid.finish}} against rust."
 inspection = "An even blue all over, no bare spot. A 1/4-20 screw still runs through the tap by hand and the {{cad.mounting_hole_1_dia_min_in:.3dot}} pin into each mounting hole."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "pin-gauges", go_mm = "{{cad.mounting_hole_1_dia_mm}}" }]
 
 [[setups.operations]]
 instruction = "If tight: run the 1/4-20 tap ({{fluid.tap}}), or turn the #37 drill, through that hole by hand; blow out, swab Oxpho-Blue in as above, wipe dry and wipe on {{fluid.finish}}; try again. Still tight: scrap."

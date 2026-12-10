@@ -430,7 +430,7 @@ feed = "saw arm lowered by hand"
 instruction = "Find the top edge. Stand the blank on each long edge in turn on the clean mill table, along the land between two T-slots. The edge it rocks on (bowed outward) becomes the top face: mark it T with marking fluid. No rock on either edge: mark either one T."
 inspection = "The blank standing on its other edge (T up): the .003 feeler leaf does not enter under its middle. Enters: the next op."
 diagram = { file = "diagrams/bow.svg", alt = "The blank standing on its bottom edge on the mill table, seen on F, T up, the bow drawn large: the {{process.bow_max_mm:in.3dot}} feeler leaf at the middle must not enter under it." }
-gauge_checks = "other"
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = "{{process.bow_max_mm}}" }]
 
 # Bow over the gate (owner 2026-11-29, soften scrap: "bow: straighten and
 # re-check"): three-point bending edgewise in the bench vise, the bar's middle
@@ -600,7 +600,7 @@ diagram = { file = "diagrams/csk-front.svg", alt = "To scale, a section across t
 rpm = 2000
 feed = "{{process.csk_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "front countersink", kind = "drill", phase = "finish", cutter_dia_mm = "{{process.csk_dia_mm}}", flutes = 2, rpm = 2000, feed_mm_min = "{{process.csk_feed_per_min_mm}}", stations_mm = "{{cad.pivot_tap_station_mm}}" },
+  { name = "front countersink", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.csk_dia_mm}}", flutes = 2, rpm = 2000, feed_mm_min = "{{process.csk_feed_per_min_mm}}", stations_mm = "{{cad.pivot_tap_station_mm}}" },
 ]
 
 [[setups.operations]]
@@ -719,7 +719,7 @@ instruction = "Run pd-support-bar-05-back-csk (`M6 T6`; set 2000): countersink t
 rpm = 2000
 feed = "{{process.csk_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "back countersink", kind = "drill", phase = "finish", cutter_dia_mm = "{{process.csk_dia_mm}}", flutes = 2, rpm = 2000, feed_mm_min = "{{process.csk_feed_per_min_mm}}", stations_mm = "{{cad.pivot_tap_station_mm}}" },
+  { name = "back countersink", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.csk_dia_mm}}", flutes = 2, rpm = 2000, feed_mm_min = "{{process.csk_feed_per_min_mm}}", stations_mm = "{{cad.pivot_tap_station_mm}}" },
 ]
 
 [[setups.operations]]

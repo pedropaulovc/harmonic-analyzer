@@ -544,7 +544,7 @@ drilling = "none"
 sizing = "other"
 instruction = "3D probe in (console `M6 T99`). Its ball beside the tips' operator side, .15 behind the step, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y<−(half of D + .0571)>` (−half of D − probe radius .0571): Y0 on the axis. `G91 G0 Y-.1000`, `G0 X-{{process.check_dx_in:.4dot}}`, `G90`: along the tips. Toward +Y again, its place (Reading a size, a face's place)."
 inspection = "Its Y within {{process.axis_agree_in:.4dot}} of −(half of D): the head's axis runs along X. Not: slacken the head's and the tailstock's bolts, tap both round together toward the reading, tighten; Op 90, then this op again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "mill-y-dro", offset_band_mm = [-0.0254, 0.0254] }]
 
 [[setups.operations]]
 speed_kind = "other"

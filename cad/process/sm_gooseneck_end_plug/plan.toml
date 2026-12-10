@@ -234,7 +234,7 @@ sizing = "other"
 instruction = "Finish with the bottoming tap the same way until its point is {{cad.tap_reach_min_in:.3dot}}–{{cad.tap_reach_max_in:.3dot}} deep (a pencil mark on the tap): full thread {{cad.tap_thread_depth_min_in:.2dot}}–{{cad.tap_thread_depth_max_in:.2dot}}."
 feed = "by hand, T-handle tap wrench"
 inspection = "Full thread at least {{cad.tap_thread_depth_min_in:.2dot}} deep: mark a #10-24 screw {{cad.tap_thread_depth_min_in:.2dot}} from its end (calipers' depth rod against the screw, marker); it runs in by hand until the mark reaches the head-end face. The {{cad.tap_thread_depth_max_in:.2dot}} maximum is held by stopping the bottoming tap at its pencil mark."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", min_mm = 10.922 }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -293,7 +293,7 @@ settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Spigot Ø the recorded MHA-SM-01 bore less {{cad.step_clearance_min_in:.3dot}}–{{cad.step_clearance_max_in:.3dot}}, by micrometer."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", offset_band_mm = [-0.2286, -0.1016], nominal_mm = 9.398 }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -316,7 +316,7 @@ instruction = "Feed the plunge by hand on the cross-slide handwheel (power feed 
 settings = "sm-end-plug-sharp-nose-1018"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Root: square to the eye, no fillet, step or groove at the spigot's end (MHA-SM-01's arm end seats on this face); the spigot by micrometer next to the root as Op 110."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", offset_band_mm = [-0.2286, -0.1016], nominal_mm = 9.398 }]
 
 [[setups.operations]]
 cut_kind = "other"

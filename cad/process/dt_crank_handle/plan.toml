@@ -275,7 +275,7 @@ sizing = "other"
 instruction = "Look the square over and pick its clearest {{process.blank_length_in:.2dot}}: straight grain along its length, no knot or check. Mark that length, square round all four faces, and saw on the waste side of each line."
 feed = "hacksaw strokes, light at the break-through"
 inspection = "The piece is {{process.blank_length_in:.2dot}} or longer and sound. Short or checked: saw another."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "calipers", min_mm = 88.9 }]
 
 [[setups]]
 machine_kind = "lathe"
@@ -389,6 +389,12 @@ cut_diameter_mm = 5.1
 inspection = "Not gauged: the 60° cone fed {{process.seat_feed_in:.3dot}} past its touch leaves legs of {{process.seat_feed_in:.3dot}} along the hole and {{process.seat_leg_in:.3dot}} across the floor, inside the {{cad.chamfer_max_in:.3dot}} MAX chamfer."
 gauge_checks = "other"
 
+# Ops 100 and 110 stay cut_kind = "other": prechips turning.toml carries only
+# metal materials (no white oak turning_material, and wood-turning.toml
+# overrides only [pecking].max_ld per test_prechips_traveler.py); Op 100 is
+# interrupted square-to-round oak roughing and Op 110 is 20-band contoured
+# grip stepping, both handwheel-fed on white oak between the 4-jaw and dead
+# centre.
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
