@@ -397,13 +397,13 @@ fluid = "drill"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-plug" }
-instruction = "Drill #43 from the tailstock: feed it in until its lips just touch the spot's rim and zero the quill scale there. Drill, pecking every .06 to clear chips, until the scale reads {{process.tap_drill_depth_in:.3dot}}: the drill breaks into the cross hole about .28 in."
+instruction = "Drill #43 from the tailstock. First the cutting end's stickout from the jaw fronts (the calipers' depth rod): S. Feed the drill in until its lips just touch the spot's rim and zero the quill scale there. Drill, pecking every .06 to clear chips, until the scale reads {{process.tap_drill_depth_in:.3dot}}: the drill breaks into the cross hole about .28 in."
 settings = "dt-lathe-drill-43-1018"
 cut_diameter_mm = "{{cad.set_screw_tap_dia_mm}}"
 hole_depth_mm = "{{process.tap_drill_depth_mm}}"
 peck = { step_mm = 1.524, retract = "full" }
-inspection = "Then the cutting end still {{process.end_stickout_mm:in.2dot}} out of the jaw fronts within .01 (the calipers' depth rod): the bar has not moved back. Less: the hole is short by that much; the bar as it is, drill on that much past {{process.tap_drill_depth_in:.3dot}} on the quill scale, then this check."
-gauge_checks = [{ gauge = "calipers", band_mm = [18.796, 19.304] }]
+inspection = "Then the stickout again: within .01 of S, the bar has not moved back. Less: the hole is short by the difference; the bar as it is, drill on that much past {{process.tap_drill_depth_in:.3dot}} on the quill scale, then read the stickout again: within .01 of the reading before that drilling-on."
+gauge_checks = [{ gauge = "calipers", band_width_mm = 0.508 }]
 
 [[setups.operations]]
 cut_kind = "other"
