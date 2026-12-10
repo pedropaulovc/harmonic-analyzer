@@ -2255,10 +2255,17 @@ def context(
         "b2": [stud_y - hole, stud_y + hole, *tram, *jack_rows, back_wall, probe_y, -(cav - PROBE_OFF_MM), cav - PROBE_OFF_MM],
     }
     # What stands farthest back on the table in each clamping, in its frame:
-    # the slab's far face (every block, jack, stud and clamp stands under or
-    # in front of it); cam_nc holds it column_floor_mm short of the column's
-    # bellows bracket at the clamping's front-most Y (cnc.toml cnc.pm-30mv).
-    rear = {"edge": top, **{key: ys for key in ("a1", "a2", "b1", "b2")}}
+    # the slab's far face (Setup 5's back-row bridging parallels extend
+    # top_back_parallel_overhang_mm behind it); cam_nc holds it column_floor_mm
+    # short of the column's bellows bracket at the clamping's front-most Y
+    # (cnc.toml cnc.pm-30mv).
+    rear = {
+        "edge": top,
+        "a1": ys,
+        "a2": ys,
+        "b1": ys + p["top_back_parallel_overhang_mm"],
+        "b2": ys,
+    }
     # The supports' front rows: side A's front corner blocks, side B's front
     # jacks; the slab in front of them is never cut, and they stand on the table.
     front_support = {"a": -p["front_block_y_mm"], "b": -fjy}
@@ -2308,6 +2315,7 @@ def context(
         _agree(plan, f"{half}_half_y_max_mm", high)
         _agree(plan, f"{half}_half_y_span_mm", high - low)
         _agree(plan, f"{half}_half_column_gap_mm", column - (ys - low))
+    _agree(plan, "top_b_column_gap_mm", column - (rear["b1"] - spans["b1"][0]))
 
     return {
         "stem": STEM,

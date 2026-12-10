@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 530" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in). Left, plan of the table, +Y (back from the front edge) up, the front edge at page y 362.5, T-slots at 41.275, 104.775 and 168.275; the slab 203.2 square, its middle 77.597 behind the front edge; the part's outline (±96.0 x ±88.9), pocket wall (±82.55) and boss (±50.8) dashed; two 1-2-3 blocks 25.4 x 76.2 side by side under the boss on stacked 1/8 x 4 in parallels (1/4 in lift); seven jacks at (±90.17, 86.36), (0, 86.36), (±90.17, 0), (±90.17, -43.18) from the middle in G54. Right, section along X through the studs (drawn 490 px up from the source composite): the boss on its blocks 57.15 up, studs at ±31.75 in T-nuts in the slot the section runs down, a jack screw under each end face at ±90.17. Setup 6, turned: the top half milled by Setup 5 (its margin gone, the outline ±96.0 to Y -88.9; the section through the studs, in it, shows side B's pocket ring and rim as Setup 5 left them); the studs' flange nuts at Y -36.322 over the front T-slot, the datum hole at Y +36.322; each front screw-jack block and end-face middle jack on a 7/8 x 4 in parallel bridging the front T-slot, and the three back-row jacks on 4 in parallels along X flush with the slab's far face bridging the back T-slot. The 3/8 end mill in the plan on file 12's first pass (X 109.7 to 55.7 at Y 45.2), drawn at X 95.25, feeding toward -X; it cuts nothing on the section's line. -->
+  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in). Left, plan of the table, +Y (back from the front edge) up, the front edge at page y 362.5, T-slots at 41.275, 104.775 and 168.275; the slab 203.2 square, its middle 77.597 behind the front edge; the part's outline (±96.0 x ±88.9), pocket wall (±82.55) and boss (±50.8) dashed; two 1-2-3 blocks 25.4 x 76.2 side by side under the boss on stacked 1/8 x 4 in parallels (1/4 in lift); seven jacks at (±90.17, 86.36), (0, 86.36), (±90.17, 0), (±90.17, -43.18) from the middle in G54. Right, section along X through the studs (drawn 490 px up from the source composite): the boss on its blocks 57.15 up, studs at ±31.75 in T-nuts in the slot the section runs down, a jack screw under each end face at ±90.17. Setup 6, turned: the top half milled by Setup 5 (its margin gone, the outline ±96.0 to Y -88.9; the section through the studs, in it, shows side B's pocket ring and rim as Setup 5 left them); the studs' flange nuts at Y -36.322 over the front T-slot, the datum hole at Y +36.322; each front screw-jack block on a 1-1/2 x 6 in parallel along X bridging the front T-slot, the end-face middle jack screws directly on the table land, and the three back-row jacks on 1-5/8 x 6 in parallels along X flush with the slab's far face bridging the back T-slot. The 3/8 end mill in the plan on file 12's first pass (X 109.7 to 55.7 at Y 45.2), drawn at X 95.25, feeding toward -X; it cuts nothing on the section's line. -->
   <rect class="paper" x="0" y="0" width="900" height="530"/>
   <text class="title" x="20.0" y="18.0">Setup 6, file 12: plan of the supports (left) and section along X through the studs (right), to scale, 38 px/in</text>
   <g transform="translate(-450,0)">
@@ -18,16 +18,16 @@
     <circle class="clamp" cx="617.4" cy="300.6" r="19.0"/>
     <circle class="clamp" cx="712.6" cy="300.6" r="19.0"/>
     <circle class="holes" cx="665.0" cy="191.6" r="7.7"/>
-    <rect class="fixture-support" x="513.0" y="210.1" width="33.3" height="152.4"/>
-    <rect class="hidden" x="513.0" y="210.1" width="33.3" height="152.4" fill="none"/>
-    <rect class="fixture-support" x="783.6" y="210.1" width="33.3" height="152.4"/>
-    <rect class="hidden" x="783.6" y="210.1" width="33.3" height="152.4" fill="none"/>
-    <rect class="fixture-support" x="455.0" y="93.7" width="133.8" height="38.1"/>
-    <rect class="hidden" x="455.0" y="93.7" width="133.8" height="38.1" fill="none"/>
-    <rect class="fixture-support" x="588.8" y="93.7" width="152.4" height="35.7"/>
-    <rect class="hidden" x="588.8" y="93.7" width="152.4" height="35.7" fill="none"/>
-    <rect class="fixture-support" x="741.2" y="93.7" width="133.8" height="38.1"/>
-    <rect class="hidden" x="741.2" y="93.7" width="133.8" height="38.1" fill="none"/>
+    <rect class="fixture-support" x="455.0" y="278.7" width="133.8" height="57.1"/>
+    <rect class="hidden" x="455.0" y="278.7" width="133.8" height="57.1" fill="none"/>
+    <rect class="fixture-support" x="741.2" y="278.7" width="133.8" height="57.1"/>
+    <rect class="hidden" x="741.2" y="278.7" width="133.8" height="57.1" fill="none"/>
+    <rect class="fixture-support" x="455.0" y="93.7" width="95.7" height="61.9"/>
+    <rect class="hidden" x="455.0" y="93.7" width="95.7" height="61.9" fill="none"/>
+    <rect class="fixture-support" x="550.7" y="93.7" width="228.6" height="61.9"/>
+    <rect class="hidden" x="550.7" y="93.7" width="228.6" height="61.9" fill="none"/>
+    <rect class="fixture-support" x="779.3" y="93.7" width="95.7" height="61.9"/>
+    <rect class="hidden" x="779.3" y="93.7" width="95.7" height="61.9" fill="none"/>
     <rect class="fixture-support" x="472.6" y="291.8" width="114.3" height="38.1"/>
     <rect class="hidden" x="472.6" y="291.8" width="114.3" height="38.1" fill="none"/>
     <circle class="fixture-support" cx="529.7" cy="310.8" r="14.2"/>
@@ -52,8 +52,8 @@
   <text class="label" x="62.6" y="423.4">turned: the top face toward you, studs in the front T-slot</text>
   <text class="label" x="372.4" y="378.5">front edge</text>
   <text class="label" x="10.0" y="448.0">dashed: outline, pocket wall and boss, under side B; dash-dot: the T-slots; small circle: the datum hole;</text>
-  <text class="label" x="10.0" y="464.0">large discs: the studs' flange nuts; discs: jack screws; on blocks: a screw jack on a corner block on a parallel bridging the front T-slot;</text>
-  <text class="label" x="10.0" y="480.0">back jacks on parallels bridging the back T-slot; right of the boss, the 3/8 in end mill on file 12's first pass</text>
+  <text class="label" x="10.0" y="464.0">large discs: the studs' flange nuts; discs: jack screws; on blocks: a screw jack on a corner block on a 1-1/2 x 6 in parallel bridging the front T-slot;</text>
+  <text class="label" x="10.0" y="480.0">back jacks on 1-5/8 x 6 in parallels bridging the back T-slot; right of the boss, the 3/8 in end mill on file 12's first pass</text>
   <g transform="translate(0,-490)">
     <rect class="fixture-table" x="460.0" y="855.0" width="380.0" height="30.0"/>
     <rect class="holes" x="460.0" y="855.0" width="380.0" height="24.0"/>
