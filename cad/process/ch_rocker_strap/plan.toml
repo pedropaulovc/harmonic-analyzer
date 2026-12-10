@@ -882,7 +882,7 @@ steps = [
   { kind = "action", text = "Run ch-rocker-strap-04-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800). First stop (`M0`), spindle off at its switch, stopped: the cutter {{process.length_check_gap_mm:in.3dot}} over that bare spot, left of the jaws." },
   { kind = "check", text = "The {{process.length_check_go_mm:in.3dot}} feeler slides under the cutter; the {{process.length_check_no_go_mm:in.3dot}} does not." },
   { kind = "stop", text = "Either fails: abort, clean the tool setter, run the file again." },
-  { kind = "action", text = "Both pass: Cycle Start. No other stop: the next four ops are its stages." },
+  { kind = "action", text = "Both pass: spindle on, Cycle Start. It runs the next four ops, no stop." },
 ]
 rpm = 2800
 feed = "{{process.outline_plunge_feed_per_min_mm:in.1f}} in/min plunge"

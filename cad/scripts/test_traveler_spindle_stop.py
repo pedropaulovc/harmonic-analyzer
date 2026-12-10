@@ -40,7 +40,7 @@ CONTROLLER_STOP = re.compile(
             # credited to the file's end
             r"\b(?:ends?|ended)\s+(?:with\s+)?(?:the\s+\w+\s+(?:raised|lifted)(?:\s+clear)?\s+and\s+)?"
             r"(?:the\s+)?spindle\s+(?:stopped|off)" + SWITCH,
-            r"\bended,\s+(?:the\s+)?spindle\s+stopped",
+            r"\bended,\s+(?:the\s+)?spindle\s+(?:stopped|off)" + SWITCH,
             # a stop or the file's end described as leaving the spindle stopped
             r"\b(?:stop|stops|pauses|paused|file's\s+end)\b(?:[^.;]|\.\d){0,40}?\bspindle\s+(?:stopped|off)\b"
             + SWITCH,
@@ -50,6 +50,9 @@ CONTROLLER_STOP = re.compile(
             # a start credited to the file or to an MDI M3
             r"\b(?:file|`M3`|Cycle\s+Start)\s+(?:re)?starts\s+the\s+spindle",
             r"\bMDI\s+`M3`,\s+set\b",
+            r"\bset\s+\d+,\s+`M3`",
+            # an `M3` typed by hand, then a feed, with no switch-on between
+            r"`M3(?:\s+S\d+)?`(?:(?!spindle\s+on)[\s\S]){0,400}?`G1\s",
         )
     ),
     re.IGNORECASE,
@@ -64,7 +67,25 @@ def findings(texts: Iterator[tuple[str, str]]) -> list[str]:
     ]
 
 
-@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+# MDI remedies that still lean on `M3` in travelers this change does not
+# touch (#4361). Strict: the test fails once a plan is fixed, and its entry
+# must go.
+WAITING = {
+    "dt_cone_swing_platform": "#4361",
+    "dt_pinion_bracket": "#4361",
+    "pd_transgear_arm_plate": "#4361",
+}
+
+
+@pytest.mark.parametrize(
+    "stem",
+    [
+        pytest.param(stem, marks=pytest.mark.xfail(strict=True, reason=WAITING[stem]))
+        if stem in WAITING
+        else stem
+        for stem in _process_plans.TRAVELER_STEMS
+    ],
+)
 def test_no_plan_credits_the_controller_with_a_spindle_stop(stem: str) -> None:
     plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
     assert findings(plan_text(plan, stem)) == []
@@ -112,6 +133,9 @@ def test_the_standing_page_says_the_switch_stops_it() -> None:
         "Each run ends with the cutter at Y-.5000, clear of the outside, and the spindle stopped.",
         "its last lines lift T3 and stop the spindle (`M5`).",
         "`G0 Z.5000`, `M5`, spindle stopped: probe in.",
+        "console `M6 T5`; set 1600, `M3`; `G0 X.5000 Y-.5000`, `G1 Z-.2000 F3.2`.",
+        "MDI `G0 X.3672 Y0 Z.0394`, `M3 S400`, `G1 Z-.6841 F1.6`, `G0 Z.3937`, `M5`.",
+        "p-07 has ended, spindle off; probe in.",
     ],
 )
 def test_a_controller_stop_is_caught(text: str) -> None:
@@ -132,6 +156,7 @@ def test_a_controller_stop_is_caught(text: str) -> None:
         "MDI: `M3 S1050`, `G0 X.5000 Y-.2500`, `G0 Z.0394`.",
         "At its stop (end mill 1.50 up), spindle off at its switch, stopped: move the two clamps.",
         "Every few strokes stop the spindle and mike it at three stations.",
+        "`G0 Z.0394`, `M3 S400`; spindle on at its switch, set 400, hands clear; `G1 Z-.6841 F1.6`.",
     ],
 )
 def test_switch_wording_passes(text: str) -> None:
