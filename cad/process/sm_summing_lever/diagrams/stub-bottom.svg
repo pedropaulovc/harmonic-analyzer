@@ -4,7 +4,7 @@
   <text class="title" x="14" y="20">Setup 8, Op 230: -38, the insert turned end for end (to scale, 6 px/mm; plan)</text>
   <path class="clamp" d="M200.17 150.0L560.17 150.0L560.17 90.0L200.17 90.0Z"/>
   <path class="clamp" d="M200.17 276.45L560.17 276.45L560.17 216.45L200.17 216.45Z"/>
-  <path class="fixture-support" d="M60.34 216.45L343.04 216.45L343.04 150.0L60.34 150.0Z"/>
+  <path class="part-rest" d="M60.34 216.45L343.04 216.45L343.04 150.0L60.34 150.0Z"/>
   <path class="part-rest" d="M417.3 216.45L700.0 216.45L700.0 150.0L417.3 150.0Z"/>
   <path class="part-kept" d="M569.7 207.58L700.0 207.58L700.0 159.1L569.7 159.1Z"/>
   <circle class="cutter" cx="652.0" cy="174.34" r="19.05"/>

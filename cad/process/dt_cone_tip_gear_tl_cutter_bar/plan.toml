@@ -373,7 +373,7 @@ uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the bar, the marked cutting end {{process.end_stickout_mm:in.2dot}} in out of the jaw fronts (the cross hole .34 from it stays out of the jaws)."
+holding = "3-jaw on the bar, the marked cutting end {{process.end_stickout_mm:in.2dot}} in out of the jaw fronts (the calipers' depth rod; the cross hole .34 from it stays out of the jaws). Nothing stands behind the bar: Ops 160–190 open the hole by hand in light steps, and Op 190 checks afterwards that it has not moved back."
 zero = { offset = "Tailstock quill scale", z = "the spot's rim, at the drill's lips" }
 datum = "The cutting end, faced in Setup 3."
 diagram = { file = "diagrams/tap-drill.svg", alt = "To scale: the bar {{process.end_stickout_mm:in.2dot}} in out of the 3-jaw, the cross hole across it; the #43 drill from the tailstock, its full diameter {{process.tap_drill_depth_in:.2dot}} deep at the cross hole's axis, its point in the hole short of the far wall." }
@@ -422,6 +422,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Tap {{cad.set_screw_tap_thread}}: turn the chuck by hand with one hand, winding the tailstock handwheel in with the other so the centre follows the tap (.025 a turn). Back off every half turn; stop when the mark reaches the cutting end: the point is then in the cross hole, short of its far wall."
 diagram = { file = "diagrams/tap.svg", alt = "To scale: the 4-40 plug tap in the drilled hole, its pencil mark at the cutting end, its point {{process.tap_mark_in:.2dot}} in, inside the cross hole; the T-handle wrench and the MT3 dead centre in its centre hole following it." }
+inspection = "Then the cutting end still {{process.end_stickout_mm:in.2dot}} out of the jaw fronts within .01 (the calipers' depth rod): the bar has not moved back. Less: the hole is short by that much; set the bar {{process.end_stickout_mm:in.2dot}} out again, tighten, and Ops 170–190 again (each tool follows its own hole), then this check."
+gauge_checks = [{ gauge = "calipers", band_mm = [18.796, 19.304] }]
 feed = "by hand, T-handle tap wrench"
 
 [[setups]]

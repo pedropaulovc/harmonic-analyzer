@@ -42,7 +42,7 @@
 #   at the drum's far end, out of its reach: the live centre.
 # - Setup 5, lathe: the drum on its teeth (paper) by end B, the steady rest
 #   on the tips by end A: drill 5/16 3.10 deep from end A (the drill starts
-#   in the seat and takes it out); its 60° mouth Ø.324.
+#   in the seat and takes it out); its 60° mouth .005 past the first touch.
 # - Setup 6, lathe: the drum on its teeth by end A, the steady rest by end
 #   B: face end B to the length; drill 5/16 3.10 deep to meet end A's hole;
 #   the same mouth.
@@ -57,7 +57,7 @@
 # paper and the steady rest on the tips, over (b) a split bushing (end A
 # likewise, Setup 5). Also: a neck behind the drum for the cutter's run-out
 # and the part-off; Z0 touched before the tailstock goes on; both bore
-# mouths cut to a 60° seat, Ø.324, both legs inside the title block's .010
+# mouths cut to a 60° seat by quill travel past the first touch, .010 at most, both legs inside the title block's .010
 # chamfer.
 #
 # Checked with numbers:
@@ -156,10 +156,15 @@ centre_seat_dia_in = 0.2
 # drum, .13 of overlap.
 drill_depth_in = 3.1
 drill_depth_mm = 78.74
-# The mouths' 60° seat: the title block's CHAMFER .010 MAX holds both legs,
-# so the 30° cone's axial leg .010 is .010 tan 30° = .0058 a side: Ø.3125 +
-# .0115 = Ø.324.
-seat_dia_in = 0.324
+# The mouths' 60° seat: the title block's CHAMFER .010 MAX holds both legs.
+# The 30° cone's axial leg is the quill's travel past the cone's first touch
+# on the mouth, whatever the bore's size, so .010 of travel is the limit
+# (radial leg .010 tan 30° = .0058). Aim .005 (ring about Ø.3125 + .0058 =
+# Ø.318 on a .3125 bore); at least .002, so the edge is broken all round.
+seat_dia_in = 0.318
+seat_travel_aim_in = 0.005
+seat_travel_min_in = 0.002
+seat_travel_max_in = 0.010
 # Setup 2: the stub .60 in the jaws: the jaw fronts 7.23 from end A.
 grip_in = 0.6
 s2_out_in = 7.23
@@ -505,7 +510,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Its ball beside the drum's operator side, .50 from its chuck-side end, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y0` (drum face +{{process.probe_radius_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}: Y0 at the ball's centre). `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the drum. Toward +Y again, its place (Reading a size, a face's place; Y0 kept). Raise the probe clear."
+instruction = "3D probe in (console `M6 T99`). Its ball beside the drum's operator side, .50 from its chuck-side end, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y0` (drum face +{{process.probe_radius_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}); Y0 at the ball's centre. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the drum. Toward +Y again, its place (Reading a size, a face's place; Y0 kept). Raise the probe clear."
 inspection = "That place within {{process.axis_agree_in:.4dot}} of {{process.probe_radius_mm:in.4dot}} (the face stands a probe radius past Y0): the head's axis runs along X. Not: slacken the head's bolts, tap its tail round, toward −Y when the place reads under {{process.probe_radius_mm:in.4dot}} and toward +Y when over, tighten; this op again."
 gauge_checks = [{ gauge = "mill-y-dro", offset_band_mm = [-0.0254, 0.0254] }]
 
@@ -656,12 +661,12 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "End A's mouth: the No. 6 centre drill from the tailstock into it until its 60° cone cuts a ring Ø{{process.seat_dia_in:.3dot}} across (calipers' jaws over the ring)."
-diagram = { file = "diagrams/seat-a.svg", alt = "To scale, section: the No. 6 centre drill from the tailstock, its 60° cone cutting the ring Ø.324 at end A's mouth, the steady rest's jaws by it." }
+instruction = "End A's mouth: the No. 6 centre drill from the tailstock, spindle running, fed in until its 60° cone just touches the mouth all round; zero the quill scale there, then feed {{process.seat_travel_aim_in:.3dot}} more."
+diagram = { file = "diagrams/seat-a.svg", alt = "To scale, section: the No. 6 centre drill from the tailstock, its 60° cone .005 past its first touch on end A's mouth (a ring about Ø{{process.seat_dia_in:.3dot}}), the steady rest's jaws by it." }
 settings = "lathe-centre-c360-steady"
 cut_diameter_mm = 8.382
-inspection = "Ring Ø{{process.seat_dia_in:.3dot}} or less: the cone's legs within the title block's chamfer .010 max. Over: scrap; a new piece."
-gauge_checks = [{ gauge = "calipers", max_mm = 8.2296 }]
+inspection = "A bright ring all round the mouth, the scale {{process.seat_travel_min_in:.3dot}}–{{process.seat_travel_max_in:.3dot}} past the touch: the cone's axial leg, within the title block's chamfer .010 max. Under {{process.seat_travel_min_in:.3dot}} or a gap in the ring: feed on to {{process.seat_travel_aim_in:.3dot}}. Over {{process.seat_travel_max_in:.3dot}}: scrap; a new piece."
+gauge_checks = [{ gauge = "lathe-tailstock-quill", band_mm = [0.0508, 0.254] }]
 
 [[setups]]
 machine_kind = "lathe"
@@ -729,12 +734,12 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "End B's mouth: the No. 6 centre drill into it until its cone cuts a ring Ø{{process.seat_dia_in:.3dot}} across, as at end A."
-diagram = { file = "diagrams/seat-b.svg", alt = "To scale, section: the No. 6 centre drill from the tailstock, its 60° cone cutting the ring Ø.324 at end B's mouth, the steady rest's jaws by it." }
+instruction = "End B's mouth: the No. 6 centre drill into it as at end A: zero the quill scale where its cone just touches the mouth all round, then feed {{process.seat_travel_aim_in:.3dot}} more."
+diagram = { file = "diagrams/seat-b.svg", alt = "To scale, section: the No. 6 centre drill from the tailstock, its 60° cone .005 past its first touch on end B's mouth (a ring about Ø{{process.seat_dia_in:.3dot}}), the steady rest's jaws by it." }
 settings = "lathe-centre-c360-steady"
 cut_diameter_mm = 8.382
-inspection = "Ring Ø{{process.seat_dia_in:.3dot}} or less, as at end A. Over: scrap; a new piece."
-gauge_checks = [{ gauge = "calipers", max_mm = 8.2296 }]
+inspection = "A bright ring all round the mouth, the scale {{process.seat_travel_min_in:.3dot}}–{{process.seat_travel_max_in:.3dot}} past the touch, as at end A. Under {{process.seat_travel_min_in:.3dot}} or a gap in the ring: feed on to {{process.seat_travel_aim_in:.3dot}}. Over {{process.seat_travel_max_in:.3dot}}: scrap; a new piece."
+gauge_checks = [{ gauge = "lathe-tailstock-quill", band_mm = [0.0508, 0.254] }]
 
 [[setups]]
 machine_kind = "other"

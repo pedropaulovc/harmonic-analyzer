@@ -734,7 +734,7 @@ gauge_checks = "other"
 instruction = "Every load: lay the four blanks on the riser as in Holding. Hold a 1-2-3 block's 2 in face across the four foot ends and its 1 in face along the P4 bar, and push the ends against it so they are flush; then slide the four together until the foot ends stand {{process.end_protrusion_mm:in.2dot}} past the left jaw side (the calipers' depth rod). Tap each blank down onto the riser while closing the vise."
 
 [[setups.operations]]
-instruction = "Every load, clamped as above, the seat sweep: spindle stopped, the lever indicator on the test indicator holder, its post in the 3/8 in collet. Its tip on the P1 bar's top .20 in in from its foot end, preloaded to mid-range; zero the dial there."
+instruction = "Every load, clamped as above, the seat sweep: spindle stopped, the tool in it out (after Op 380 it is already empty), the lever indicator on the test indicator holder, its post in the 3/8 in collet. Its tip on the P1 bar's top .20 in in from its foot end, preloaded to mid-range; zero the dial there."
 uses = ["dti", "dti-holder"]
 
 [[setups.operations]]
@@ -863,7 +863,7 @@ inspection = "Depth {{cad.foot_notch_depth_min_in:.3dot}}–{{cad.foot_notch_dep
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.foot_notch_depth_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "After every load, the fifth included: spindle stopped (`M5`). Jog Z only, up (X and Y untouched), until the clamped saw clears the bars and the arbor can drop out of the spindle. Lift the arbor out with the saw still clamped on it (the screw untouched); back to T6 in its Weldon holder."
+instruction = "After every load, the fifth included: spindle stopped (`M5`). Jog Z only, up (X and Y untouched), until the clamped saw clears the bars and the arbor can drop out of the spindle. Lift the arbor out with the saw still clamped on it (the screw untouched); the spindle stays empty."
 
 [[setups.operations]]
 instruction = "Unclamp the load, the riser left in place, and repeat this setup with the next four from the loading op, skipping the riser's and the first-load ops: 5 loads for the 20 bars. The X0 each load's foot notch is cut from is the end ch-amplitude-bar-01-foot-end faced in that same clamping."
@@ -922,7 +922,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = ["{{process.top_extent_sta
 instruction = "Every load: lay the four bars on the riser as in Holding. At the far (foot) ends, beyond the table, hold the 1-2-3 block's 2 in face across the four foot ends and its 1 in face along the P4 bar, and push the ends flush against it; slide the four together until the top ends stand {{process.end_protrusion_mm:in.2dot}} past the right jaw side. Tap each down onto the riser while closing the vise."
 
 [[setups.operations]]
-instruction = "Every load, clamped as above, the seat sweep: spindle stopped, the lever indicator on the test indicator holder in the collet, as in Setup 3. Its tip on the P1 bar's top .20 in in from its top end, preloaded to mid-range; zero the dial there."
+instruction = "Every load, clamped as above, the seat sweep: spindle stopped, the tool in it out (the first load: Op 380 left it empty), the lever indicator on the test indicator holder in the collet, as in Setup 3. Its tip on the P1 bar's top .20 in in from its top end, preloaded to mid-range; zero the dial there."
 uses = ["dti", "dti-holder"]
 
 [[setups.operations]]
@@ -937,7 +937,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.foot_flush_max_mm
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face; X0 the top end at the length: 3D probe on the top end that stands farthest right, less that bar's x (Setup 4). It is the bar of the four with the largest x: if not, stop and recheck the x written on them."
-instruction_detailed = "3D probe. Y: its ball .10 below the jaw top (well above the bars), on the fixed jaw's face from the bars' side toward +Y: `G10 L20 P1 Y-.0571`. Every load after the first, write that touch's face place in the load before's frame on this sheet ((last − first) ÷ 25.4 from the `G54` Y in Status before and after, as Reading a size; 0: Y0 came back). X: its ball .10 below the bars' top, on the top end farthest right (the bar with the largest x of the four; if not, stop and recheck the x written on them), toward −X: `G10 L20 P1 X<that bar's x + .0571>` (top end + that bar's x + probe radius .0571); for x = .060, X.1171."
+instruction_detailed = "3D probe. Y: loads 2–5, Status, note `G54` Y. The ball .10 below the jaw top, on the fixed jaw's face from the bars' side toward +Y: `G10 L20 P1 Y-.0571`. Loads 2–5: Status, note `G54` Y again; write the face's place in the load before's frame ((the last note − the first) ÷ 25.4, Reading a size; 0: Y0 came back). X: the ball .10 below the bars' top, toward −X on the top end farthest right (the bar with the largest x; if not, stop and recheck the x written on them): `G10 L20 P1 X<that bar's x + .0571>`; for x = .060, `G10 L20 P1 X.1171` (top end +.0600 x + probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the bars' down face, from the top face of the bar against the fixed jaw and its miked section (3D probe), then T6 as in Setup 3 (in the Weldon holder, {{process.half_mill_long_projection_mm:in.2dot}} in out)."
@@ -1105,7 +1105,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Back to the 3D probe, then T6, and repeat this setup with the next four from the loading op, skipping the first-load-only ops (the X pick-up uses that load's own largest-x bar and its x): 5 loads."
+instruction = "Repeat this setup with the next four from the loading op, skipping the first-load-only ops (the X pick-up uses that load's own largest-x bar and its x): 5 loads."
 
 [[setups]]
 machine_kind = "other"

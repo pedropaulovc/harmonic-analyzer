@@ -534,7 +534,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: the bore's ends at both corners and inside, the top tap's mouth and the clamp's edges, scraper from the deburring set and a smooth file, to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. The bottom end and its rod-hole mouth: burr off only, no chamfer, no spotface (the MHA-MG-04 shoulder seat)."
+instruction = "Deburr: the bore's ends at both corners and inside, the top tap's mouth and the clamp's edges, the bottom end's outer edges included, scraper from the deburring set and a smooth file, to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. The rod-hole mouth on the bottom end: burr off only, no chamfer or spotface (the MHA-MG-04 shoulder seat)."
 
 [[setups.operations]]
 instruction = "Tag the clamp AWAITING BRASS BLACK unless Setup 6 follows now."
