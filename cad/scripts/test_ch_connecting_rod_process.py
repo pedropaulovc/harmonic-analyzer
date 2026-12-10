@@ -88,7 +88,7 @@ def _post(ctx: dict, out: Path) -> None:
             ]
             previous = number
         text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, _gcode.resume_after_tool_changes(text))) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, _gcode.prepare_for_sender(text))) + "\n", encoding="utf-8")
 
 
 def _findings(ctx: dict, out: Path) -> list:
@@ -238,7 +238,7 @@ def test_the_slot_program_stops_after_a_light_pass_for_the_witness_lines(
     text = (tmp_path / "ch-connecting-rod-07-slot.nc").read_text(encoding="utf-8").splitlines()
     stop = text.index("M0")
     assert text.count("M0") == 1 and "M6" not in " ".join(text)
-    assert text[stop - 2] == "M5" and "WITNESS LINES" in text[stop - 1]
+    assert text[stop - 3 : stop - 1] == ["M5", "%wait"] and "WITNESS LINES" in text[stop - 1]
     assert text[stop + 1] == "M3 S100"
     assert sum(line.startswith("G1 Y") for line in text[:stop]) == 1
 

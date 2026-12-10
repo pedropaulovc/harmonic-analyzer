@@ -287,8 +287,9 @@ def ream_end_face_clear(
 
 def verify(expectations, directory: Path, known: dict[str, str] | None = None) -> list[_gcode.Finding]:
     """Run every expectation against its posted program or tool section, and
-    :func:`_gcode.check_inches` against every file they name: every program
-    runs in inches. Every ``M6`` in those files resumes as
+    :func:`_gcode.check_inches` and :func:`_gcode.check_stops_wait` against
+    every file they name: every program runs in inches and pauses only once
+    the machine has stopped. Every ``M6`` in those files resumes as
     :func:`_gcode.check_tool_change_resume` requires, through the file's
     ``tool_changes``/``tap_stop`` expectation or, without one, on its own.
 
@@ -319,6 +320,7 @@ def verify(expectations, directory: Path, known: dict[str, str] | None = None) -
             resumed |= {(checked.path.name, stop.line) for stop in checked.tool_changes}
     for nc in cache.values():
         findings += _gcode.check_inches(nc)
+        findings += _gcode.check_stops_wait(nc)
         if unchecked := tuple(s for s in nc.stops if s.kind == "M6" and (nc.path.name, s.line) not in resumed):
             findings += _gcode.check_tool_change_resume(dataclasses.replace(nc, stops=unchecked))
     kept: list[_gcode.Finding] = []

@@ -134,7 +134,8 @@ class Stop:
     line is not a comment), the tool position there (``None`` per axis while
     unknown), how many moves precede it, the tool an ``M6`` calls (``T`` on its
     line) and whether the spindle was still on (an ``M3``/``M4`` since the last
-    ``M5``). For an ``M6``, what follows it in its section: the G words
+    ``M5``), and whether a CNCjs ``%wait`` came after the last line sent to the
+    controller (``waited``). For an ``M6``, what follows it in its section: the G words
     restated before the first line that holds a length or feed word or moves
     the machine (``restated``); whether a part-coordinate Z move came before
     X and Y were both positioned in part coordinates (``z_first``; ``None``
@@ -154,6 +155,7 @@ class Stop:
     z_first: bool | None = None
     moded: bool | None = None
     fed: bool | None = None
+    waited: bool = False
 
 
 @dataclass(frozen=True)
@@ -280,13 +282,25 @@ def read_program(path: Path) -> Program:
     # The M6 whose section has not moved (or fed) yet: what follows it.
     after: dict | None = None
     following: dict[int, dict] = {}
+    # A %wait since the last line sent to the controller: CNCjs holds the
+    # stream there until the controller has run every queued move.
+    waited = False
+    # A %msg not yet taken: CNCjs's %wait takes it as its own hold message.
+    pending_msg = False
     for number, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
         # A CNCjs "%msg" line is the operator's instruction CNCjs shows at the
-        # next M0 (it sends no comment); any other "%" directive is not modelled.
+        # next pause (it sends no comment); "%wait" holds the stream until the
+        # planner is empty, taking any %msg before it; any other "%" directive
+        # is not modelled.
         if raw.strip().startswith("%"):
+            if raw.strip().lower() == "%wait":
+                waited = True
+                if pending_msg:
+                    previous, pending_msg = "", False
+                continue
             if not raw.strip().lower().startswith("%msg "):
-                raise ValueError(f"{Path(path).name}:{number}: only the CNCjs %msg directive is modelled: {raw.strip()}")
-            previous = f"({raw.strip()[5:].strip()})"
+                raise ValueError(f"{Path(path).name}:{number}: only the CNCjs %msg and %wait directives are modelled: {raw.strip()}")
+            previous, pending_msg = f"({raw.strip()[5:].strip()})", True
             continue
         line = _COMMENT.sub("", raw).strip().upper()
         words = [(letter, float(value)) for letter, value in _WORD.findall(line)]
@@ -306,7 +320,7 @@ def read_program(path: Path) -> Program:
             if code in mcodes:
                 comment = previous[1:-1].strip() if previous.startswith("(") and previous.endswith(")") else None
                 tool = next((int(v) for letter, v in words if letter == "T"), None) if code == 6 else None
-                stops.append(Stop(number, kind, comment, (position[0], position[1], position[2]), len(moves), tool, rotation != 0))
+                stops.append(Stop(number, kind, comment, (position[0], position[1], position[2]), len(moves), tool, rotation != 0, waited=waited))
                 if code == 6:
                     after = following[number] = {
                         "restated": set(), "frozen": False, "inches": False, "f": False, "moded": None,
@@ -320,7 +334,9 @@ def read_program(path: Path) -> Program:
         if 5 in mcodes:
             rotation = 0
         if raw.strip():
-            previous = raw.strip()
+            previous, pending_msg = raw.strip(), False
+        if words:
+            waited = False
         for letter, value in words:
             if letter == "G" and value in (0, 1, 2, 3):
                 motion = Motion(int(value))
@@ -694,6 +710,63 @@ def resume_after_tool_changes(lines: list[str]) -> list[str]:
         if n + 1 < len(changes):
             out.append(lines[end])
     return out
+
+
+WAIT_LINE = "%wait"
+
+
+def _is_stop(line: str) -> bool:
+    return any(letter == "M" and float(value) in (0, 6) for letter, value in _words(line))
+
+
+def _silent(line: str) -> bool:
+    """CNCjs sends the controller nothing for ``line``: blank, a comment, a
+    ``%msg`` or a ``%wait``."""
+    text = line.strip().lower()
+    if text.startswith("%"):
+        return text == WAIT_LINE or text.startswith("%msg ")
+    return not _words(line)
+
+
+def wait_before_stops(lines: list[str]) -> list[str]:
+    """``lines`` with :data:`WAIT_LINE` before each ``M0`` and ``M6``, ahead of
+    the ``%msg`` lines that introduce it, as :func:`check_stops_wait`
+    requires. CNCjs streams ahead of the machine and pauses at a stop when it
+    queues the line, while the moves before it still run; ``%wait`` holds the
+    stream there until the controller has run them (its ``G4`` dwell is
+    answered only once the planner is empty), so the pause and its banner come
+    with the machine stopped."""
+    out: list[str] = []
+    for line in lines:
+        if _is_stop(line):
+            # The lines CNCjs sends nothing for (%msg, %wait, comments, blank)
+            # since the last code line: one %wait goes first among them.
+            at = len(out)
+            while at and _silent(out[at - 1]):
+                at -= 1
+            out[at:] = [WAIT_LINE, *(kept for kept in out[at:] if kept.strip().lower() != WAIT_LINE)]
+        out.append(line)
+    return out
+
+
+def prepare_for_sender(lines: list[str]) -> list[str]:
+    """A joined program's ``lines`` as CNCjs must receive them: each ``M6``
+    resumed (:func:`resume_after_tool_changes`) and each stop held until the
+    machine has stopped (:func:`wait_before_stops`)."""
+    return wait_before_stops(resume_after_tool_changes(lines))
+
+
+def check_stops_wait(program: Program) -> list[Finding]:
+    """Every ``M0`` and ``M6`` has a CNCjs ``%wait`` after the last line sent
+    before it. Without one CNCjs pauses when it queues the stop, up to a
+    planner's worth of moves early: it shows the pause (an ``M6`` is never sent,
+    so nothing stops the machine) while the previous tool still cuts, and a
+    Resume pressed then runs the next section on that tool."""
+    return [
+        Finding(program.name, "stops", f"line {stop.line}: {stop.kind} without a %wait before it (CNCjs would pause while the moves before it still run)")
+        for stop in program.stops
+        if not stop.waited
+    ]
 
 
 def check_tool_changes(
