@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 300 px/in along and across the axis, from above: the bar, the turned outside and bevel as in bar-drill.svg, the #43 hole to Z-.45 (tap_drill_run_in). The #4-40 plug tap to scale across (major Ø.112 = 33.6 px), its point at the pencil mark's depth, Z-.40 (tap_mark_in); its shank, the T-handle wrench's body and the MT3 dead centre's point in its centre hole are schematic (their sizes are not on record), drawn short to a break line; the wrench's bar is not drawn. Styles: prechips.palette. -->
+  <!-- The tap's end: the near half of its end face, an arc 12 % of its 33.6 px diameter deep (4 px), its apex at the stop point Z-.40 (rule T20 P4b). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 1, Op 90: tap #4-40 by hand from the tailstock, spindle off (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="61.5" y="84" width="56" height="242"/>
@@ -9,7 +10,7 @@
   <path class="part-kept" d="M384 137.5L468 137.5L480 141.87L480 268.13L468 272.5L384 272.5Z"/>
   <rect class="holes" x="345" y="191.65" width="135" height="26.7"/>
   <line class="centre-line" x1="20" y1="205" x2="740" y2="205"/>
-  <path class="cutter" d="M560 188.2L372 188.2L360 193.65L360 216.35L372 221.8L560 221.8Z"/>
+  <path class="cutter" d="M560 188.2L364 188.2Q356 205 364 221.8L560 221.8Z"/>
   <rect class="cutter" x="560" y="175" width="44" height="60"/>
   <path class="cutter" d="M604 205L616 197L730 197L730 213L616 213Z"/>
   <line class="datum" x1="480" y1="72" x2="480" y2="128"/>

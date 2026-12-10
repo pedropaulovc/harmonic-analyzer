@@ -689,7 +689,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-latch-hook-02-former (`M6 T2`: set 2800, then Cycle Start; about 25 min): the channel in five levels to {{process.die_tip_into_plate_mm:in.3dot}} into the plate, then each half round. Air blast the chips out; {{fluid.aluminium.mill}} only a drop on the cutter, never in the channel (wet tape lets go)."
+instruction = "Run pd-latch-hook-02-former (`M6 T2`: set 2800; spindle stopped, one drop of {{fluid.aluminium.mill}} on the cutter, never in the channel (wet tape lets go); then Cycle Start; about 25 min): the channel in five levels to {{process.die_tip_into_plate_mm:in.3dot}} into the plate, then each half round. Air blast the chips out as it runs."
 rpm = 2800
 feed = "18.5 in/min"
 fluid = "aluminium.mill"
@@ -759,7 +759,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "With the square and a marker, mark a line across the top bar {{process.ear_mark_from_end_mm:in.3dot}} from the ear's end (the end the arm hangs below). Grip the hook in the vise, the ear and the arm between the jaws, the base standing up above them, the mark level with the jaw tops; seen from the front (the moving jaw), the arm runs to the left of the ear. Lay the 3/32 drill's shank across the hook against the moving jaw's side, its top {{process.shank_top_over_jaw_mm:in.3dot}} over the jaw tops (the calipers' depth rod), and close the vise on hook and shank: the bend starts at the shank's axis."
+instruction = "Die halves and their flat parallels out of the vise; keep them, marked OUT and IN, for Setup 8. With the square and a marker, mark a line across the top bar {{process.ear_mark_from_end_mm:in.3dot}} from the ear's end (the end the arm hangs below). Grip the hook in the vise, the ear and the arm between the jaws, the base standing up above them, the mark level with the jaw tops; seen from the front (the moving jaw), the arm runs to the left of the ear. Lay the 3/32 drill's shank across the hook against the moving jaw's side, its top {{process.shank_top_over_jaw_mm:in.3dot}} over the jaw tops (the calipers' depth rod), and close the vise on hook and shank: the bend starts at the shank's axis."
 
 [[setups.operations]]
 speed_kind = "other"

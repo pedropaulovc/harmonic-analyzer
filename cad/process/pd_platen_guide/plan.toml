@@ -463,7 +463,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over .347 or a patch left: wipe U and the parallels clean (a chip under it is the usual cause), then repeat this setup from its first op with the new middle reading (it sets Z0 again) and run pd-platen-guide-02-top again. Under .343, every reading at least {{process.rough_height_min_mm:in.3dot}}: go on (Setup 6's parallel still clears the hole exits). A reading under {{process.rough_height_min_mm:in.3dot}}: no 1/8 in parallel fits beside the hole exits in Setup 6: scrap it and make another from Setup 1."
+instruction = "Over .347 or a patch left: wipe U and the parallels clean, then repeat this setup from its first op with the new middle reading (it sets Z0 again) and run pd-platen-guide-02-top again. Under .343, every reading at least {{process.rough_height_min_mm:in.3dot}}: go on (Setup 6's parallel still clears the hole exits). A reading under {{process.rough_height_min_mm:in.3dot}}: no 1/8 in parallel fits beside the hole exits in Setup 6: scrap it and make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -536,7 +536,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.rear_face_depth_max_in:.3dot}}: wipe F and the parallels clean (a chip under it is the usual cause), then repeat this setup from its first op with the new middle reading (it sets Z0 again) and run pd-platen-guide-04-depth again; it faces only what stands above Z {{process.depth_target_mm:in.4dot}}. Under {{cad.rear_face_depth_min_in:.3dot}}: the rail is scrap."
+instruction = "Over {{cad.rear_face_depth_max_in:.3dot}}: wipe F and the parallels clean, then repeat this setup from its first op with the new middle reading (it sets Z0 again) and run pd-platen-guide-04-depth again; it faces only what stands above Z {{process.depth_target_mm:in.4dot}}. Under {{cad.rear_face_depth_min_in:.3dot}}: the rail is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -570,7 +570,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-guide-05-ends-drill (`M6 T1`; set 2800): each end with the cutter's side, from R to {{process.end_past_mm:in.3dot}} under F, the full depth at once, in side passes no wider than {{process.end_step_max_mm:in.3dot}} into the end, each across the rail one way (conventional): the left end to X0, the right end to X {{process.length_target_mm:in.3f}} in."
+instruction = "Run pd-platen-guide-05-ends-drill (`M6 T1`; set 2800): each end with the cutter's side, from R to {{process.end_past_mm:in.3dot}} under F, the full depth at once, in side passes no wider than {{process.end_step_max_mm:in.4dot}} into the end, each across the rail one way, the rail on the cutter's left (conventional): the left end to X0, the right end to X {{process.length_target_mm:in.3f}} in."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "left end", kind = "side", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.end_axial_doc_mm}}", radial_woc_mm = "{{process.end_step_max_mm}}", stations_mm = "{{process.left_end_skim_mm}}" },
@@ -702,7 +702,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.top_face_height_max_in:.3dot}}: wipe U and the stacks clean (a chip under it is the usual cause), then repeat this setup from its first op with the new middle reading (it sets Z0 again) and run pd-platen-guide-15-height again; it faces only what stands above Z {{process.height_target_mm:in.4dot}}. Under {{cad.top_face_height_min_in:.3dot}}: the rail is scrap."
+instruction = "Over {{cad.top_face_height_max_in:.3dot}}: wipe U and the stacks clean, then repeat this setup from its first op with the new middle reading (it sets Z0 again) and run pd-platen-guide-15-height again; it faces only what stands above Z {{process.height_target_mm:in.4dot}}. Under {{cad.top_face_height_min_in:.3dot}}: the rail is scrap."
 
 [[setups]]
 machine_kind = "other"

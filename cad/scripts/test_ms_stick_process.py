@@ -498,7 +498,7 @@ OP_REFERENCES = {
     ("Op 190", 150): "lower the blank, BACK down",
     ("Op 190", 160): "`G54` Y0 the blank's rear edge",
     ("Op 200", 180): "note each work Z",
-    ("Op 250", 220): "Calipers across the two milled edges",
+    ("Op 210", 190): "free the blank with a razor blade",
     ("Setup 3 zero", 200): "Z0 is now the face itself",
     ("Setup 4 zero", 250): "`G54` X0 on the milled DATUM END",
     ("Setup 4 zero", 260): "ball over the RULED FACE",
