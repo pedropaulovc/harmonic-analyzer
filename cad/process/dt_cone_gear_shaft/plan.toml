@@ -404,7 +404,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the piece, one end {{process.face_stickout_in:.2dot}} in out of the jaw fronts (rule), the rest back through the chuck. The end out is end T (its burr unfiled): mark the bar beside it with a felt pen."
-zero = { z = "the faced end T" }
+zero = { offset = "Tailstock quill scale", z = "the faced end T" }
 diagram = { file = "diagrams/face.svg", alt = "To scale: the piece in the 3-jaw {{process.face_stickout_in:.2dot}} in out, the AR tool on the free end's rim facing toward the axis." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.face_stickout_mm}}", minimum_diameter_mm = "{{process.bar_dia_mm}}", support = "none" }
 

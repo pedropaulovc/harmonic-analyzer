@@ -257,6 +257,7 @@ machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw on the blank, the unfaced end {{process.end_stickout_mm:in.2dot}} in out of the jaw fronts, the collet end in the jaws. That end is the cutting end: mark the bar beside it with a felt pen."
+zero = { offset = "DRO", z = "the cutting end" }
 datum = "The faced collet end: the bar is calipered out of the chuck, then the rest is faced off the cutting end on the DRO Z."
 diagram = { file = "diagrams/cutting-end.svg", alt = "To scale: the blank turned round, the cutting end {{process.end_stickout_mm:in.2dot}} in out; the AR tool faces it on the DRO Z, from the calipered length, to the {{process.length_aim_in:.2f}} length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.end_stickout_mm}}", minimum_diameter_mm = "{{process.bar_dia_mm}}", support = "none" }
@@ -373,7 +374,8 @@ machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the bar, the marked cutting end {{process.end_stickout_mm:in.2dot}} in out of the jaw fronts (the cross hole .34 from it stays out of the jaws)."
-datum = "The cutting end, faced in Setup 3: the drill's depth is the tailstock quill scale's from the lips' touch on the spot."
+zero = { offset = "Tailstock quill scale", z = "the spot's rim, at the drill's lips" }
+datum = "The cutting end, faced in Setup 3."
 diagram = { file = "diagrams/tap-drill.svg", alt = "To scale: the bar {{process.end_stickout_mm:in.2dot}} in out of the 3-jaw, the cross hole across it; the #43 drill from the tailstock, its full diameter {{process.tap_drill_depth_in:.2dot}} deep at the cross hole's axis, its point in the hole short of the far wall." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.end_stickout_mm}}", minimum_diameter_mm = "{{process.bar_dia_mm}}", support = "none" }
 

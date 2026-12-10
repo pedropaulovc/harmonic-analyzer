@@ -159,7 +159,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in in the jaws from the Setup 1 faced end (a pencil line that far from it at the jaw fronts); the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the spacer axially: the jaw tips may stand proud of the chuck face."
-zero = { z = "the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end" }
+zero = { offset = "Carriage DRO", z = "the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end" }
 datum = "Z0 is preset from the length read in Op 60; the setting error, about .001 either way, plus a touch mark of at most .001, which only shortens it, stays well inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band."
 diagram = { file = "diagrams/regrip.svg", alt = "The spacer turned round, its faced end {{process.regrip_grip_in:.2dot}} in the jaws over the brass shim wrap with nothing behind it; the AR tool faces the parted end to length, fed in to the centre." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }

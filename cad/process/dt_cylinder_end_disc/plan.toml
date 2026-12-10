@@ -177,6 +177,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The backing plate in the 6 in 4-jaw on its four edges, seated flat on the jaw steps, the jaws tight. The blank bonded to the plate's front face: blue tape on each, thick CA between. The plate lies under the whole cut and the drill ends in it."
+zero = { offset = "DRO", z = "the out face" }
 datum = "The blank's back face, bonded to the plate; the out face is faced to the thickness from it."
 diagram = { file = "diagrams/block.svg", alt = "Op 70, to scale: a section through the 4-jaw, the backing plate on the jaw steps and the blank taped and glued to its front face; the AR tool faces the out face from the centre out to Ø2.25." }
 lathe_hold = "other"
@@ -255,6 +256,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "On the 3/8-16 x 1-1/2 in fully threaded bolt, head outboard: head, fender washer, the blank (its V hole on the bolt), fender washer, nut, the nut tight. The bolt's threaded end in the 3-jaw up to the nut, the jaws on the threads."
+zero = { offset = "DRO", z = "the disc's out face" }
 datum = "The disc's faces between the washers; only the outside is cut."
 diagram = { file = "diagrams/mandrel.svg", alt = "Op 120, to scale: the blank on the 3/8-16 bolt between fender washers, head outboard, the nut toward the chuck, the bolt's threads in the 3-jaw; the AR tool turns the outside to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bolt_dia_mm}}", stock_diameter_mm = "{{process.blank_swing_mm}}", stickout_mm = "{{process.mandrel_stickout_mm}}", minimum_diameter_mm = "{{process.bolt_root_mm}}", support = "none" }
