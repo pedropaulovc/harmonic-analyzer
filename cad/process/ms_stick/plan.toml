@@ -699,5 +699,5 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Drawing NOTE 1 (STICK SLIDES FULL LENGTH) is tried in the MHA-MS-02 stop block's rebate, by that block's traveler (Setups 11 and 15). If the block is already made, try it now: slide the stick through its rebate end to end by hand. Then wrap the stick in clean paper and tag it MHA-MS-01. It goes to the measuring-stick assembly."
-inspection = "If tried: it slides the full length without binding.\nStop: It binds, or comes back from the MHA-MS-02 traveler tagged STICK TIGHT, REBATE GAUGED: break the burr where it binds as Op 340 does (never on the RULED FACE), check it flat as Op 350, try again; still tight: scrap it and make another from Setup 1."
+inspection = "If tried: it slides the full length without binding.\nStop: It binds here: first the block's rebate, washed and gauged as MHA-MS-02's Setup 15 does. Rebate in its drawing, or the stick back tagged STICK TIGHT, REBATE GAUGED: break its burr as Op 340, check it flat as Op 350, try again; still tight: scrap it and make another from Setup 1."
 gauge_checks = "other"
