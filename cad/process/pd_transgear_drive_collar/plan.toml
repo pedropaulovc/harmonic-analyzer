@@ -422,7 +422,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, 22.225], supports_mm = [3
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0: the turned outside's axis, the 3D probe on the outside."
-instruction_detailed = "3D probe in. Raise Z clear of the pilot; jog to X0 about .5 off the outside toward −Y and lower the ball to about .10 below the seat face: Y0 midway between the outside's two sides as Reading a size says, from −Y first; between them raise Z clear of the pilot, cross over and lower. Raise Z clear; jog to Y0 about .5 off the outside toward −X, lower: X0 midway the same way, from −X first. X0 Y0 is then the turned outside's axis, the axis the bore was reamed on."
+instruction_detailed = "3D probe in. Raise Z clear of the pilot; jog to X0 off the outside on its −Y side and lower the ball to about .10 below the seat face: Y0 midway between the outside's two sides as Reading a size says, from −Y first; between them raise Z clear of the pilot, cross over and lower. Raise Z clear; jog to Y0 off the outside on its −X side, lower: X0 midway the same way, from −X first. X0 Y0 is then the turned outside's axis, the axis the bore was reamed on."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the seat face, the 3D probe."

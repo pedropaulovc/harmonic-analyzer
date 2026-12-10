@@ -734,7 +734,7 @@ A recipe has five parts (and the as-machined declaration, below):
   (`test_cam_program_names.py`). Each lists its operations, flat (one FreeCAD
   Job, posted as it is) or in sections (one Job per tool and spindle speed,
   or a manual section: G-code the recipe writes itself, such as an operator
-  stop or a probing cycle). Sections join into one file. A file may be one
+  stop). Sections join into one file. A file may be one
   manual section alone, a hand-tap stop: it must load its tool first (`M6`,
   so the guide's length is set: the Fisher spring tap guide in the 1/2 in R8
   collet, shop `tools.tap-guide-fisher`, owner ruling 2026-11-21), retract

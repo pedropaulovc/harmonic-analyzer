@@ -571,7 +571,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "`G54` Z0 the flanges' far ends: 3D probe, its ball over the middle of each flange end in turn (clear of the packing blocks); Z0 on the higher one."
-instruction_detailed = "3D probe, ball over the middle of the lower flange end: Z0 there by Z zero + setter reference, as Zeroing says. Then X and Y over the middle of the upper flange end: its place on Z (Reading a size, a face's place; Z0 kept). Above 0: Z0 again there the same way."
+instruction_detailed = "3D probe, ball over the middle of the lower flange end: Z0 there by Z zero + setter reference, as Zeroing says. Then X and Y over the middle of the upper flange end: Z zero + setter reference there too, and its place on Z reckoned as Reading a size says ((last − first) ÷ 25.4 from the `G54` Z in Status before and after). Above 0: that Z0 stands. 0 or below: put Z0 back on the lower end as Reading a size says."
 inspection = "That place within ±.008 of 0 (inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}). Over .008: do not cut the slots; scrap the hanger and make a new one from Setup 1."
 gauge_checks = [{ gauge = "mill-z-dro", band_width_mm = 0.2032 }]
 
