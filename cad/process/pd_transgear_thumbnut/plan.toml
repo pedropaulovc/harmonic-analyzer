@@ -463,7 +463,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Rechuck the nut as Holding. Swing the compound {{cad.recess_flank_deg:.1f}}° off the cross slide (fed out, the tool goes toward the tailstock); set it with the .001 in dial indicator on the compound, plunger on the faced rim by the drilled hole. Lock the swivel; wind the slide back in {{process.compound_check_travel_in:.3dot}} and zero its dial there. Turn the toolpost so the AR's chuck-side edge is 20°–25° off the face (never past 30°) and lock it."
 inspection = "Compound: fed out {{process.compound_check_travel_in:.3dot}}, the plunger extends {{process.compound_check_rise_min_in:.3dot}}–{{process.compound_check_rise_max_in:.3dot}} (±0.2°); then back at its dial's zero."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dial-indicators", band_mm = [2.3876, 2.4384] }]
 
 [[setups.operations]]
 cut_kind = "other"

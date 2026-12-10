@@ -807,7 +807,7 @@ drilling = "none"
 sizing = "other"
 instruction = "First load, and whenever the screw has been loosened: the .001 in dial indicator on its magnetic base, its plunger square on the tips of the teeth. Turn the spindle one turn backward by hand (counter-clockwise seen from above, so no tooth catches the plunger). The needle drops into every gullet: read its peaks, on the tips, only. R = the highest peak less the lowest."
 inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.foot_saw_radial_tir_max_mm:in.3dot}} to {{process.foot_saw_radial_tir_max_mm:in.3dot}} (the files are posted for a {{process.saw_dia_mm:in.3dot}} saw). Over: re-seat the saw as for A and read both again. Over after two tries, or under: note D and R in the logbook, set this saw aside, fit another and redo the first-load saw ops."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dial-indicators", offset_band_mm = [-0.4063, 0.4063] }]
 
 [[setups.operations]]
 instruction = "Only after homing (`$H`) since ch-amplitude-bar-01-foot-end parked T6: from the homed Z, MDI `G0 X-{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (the station, X and Y only), then the touch-off below, Z only."
