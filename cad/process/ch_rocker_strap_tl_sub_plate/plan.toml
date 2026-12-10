@@ -324,7 +324,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw {{process.quantity:d}} × {{process.blank_length_in:.1f}} in from the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:g}} in bar, flat on the saw bed; the sawn length is the plate's finished length. Deburr both sawn ends."
 inspection = "Length {{cad.length_min_in:.1f}}–{{cad.length_max_in:.1f}} (tape measure). Thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} at both ends (calipers), else stop: the programs are posted for that band."
-gauge_checks = [{ gauge = "calipers", band_mm = [12.573, 12.827] }]
+gauge_checks = [{ gauge = "tape-measure", band_mm = [327.66, 332.74] }, { gauge = "calipers", band_mm = [12.573, 12.827] }]
 feed = "saw arm lowered by hand"
 
 # ch-rocker-strap-tl-sub-plate-01-split-edges, one clamping. The strip that becomes the plate sits on its own three
