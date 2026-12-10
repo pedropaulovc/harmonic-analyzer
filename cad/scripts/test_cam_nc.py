@@ -283,6 +283,12 @@ def test_the_post_waits_for_the_machine_before_each_stop():
     ]
     assert _gcode.wait_before_stops(waited) == waited
     assert _gcode.prepare_for_sender(["M5", "%msg T3", "M6 T3"]) == ["M5", "%wait", "%msg T3", "M6 T3", _gcode.RESUME_LINE]
+    # One %wait, first among the lines CNCjs sends nothing for: a %msg already
+    # behind a %wait, or past a comment, still reaches the stop's banner.
+    assert _gcode.wait_before_stops(["G0 Z1", "%msg PAUSE", "%wait", "M0"]) == ["G0 Z1", "%wait", "%msg PAUSE", "M0"]
+    assert _gcode.wait_before_stops(["G0 Z1", "%msg PAUSE", "(note)", "M0"]) == ["G0 Z1", "%wait", "%msg PAUSE", "(note)", "M0"]
+    posted = ["G0 Z1", "%wait", "(comment)", "%msg T3", "M6 T3"]
+    assert _gcode.wait_before_stops(posted) == posted
 
 
 def test_a_stop_counts_as_waited_only_with_no_line_sent_after_the_wait(tmp_path):
@@ -295,6 +301,9 @@ def test_a_stop_counts_as_waited_only_with_no_line_sent_after_the_wait(tmp_path)
     assert [f.detail for f in _gcode.check_stops_wait(program)] == [
         "line 12: M0 without a %wait before it (CNCjs would pause while the moves before it still run)"
     ]
+    # A %msg before the %wait is the wait's own message: the stop shows none.
+    taken = _program(tmp_path, "G20\nG0 X0 Y0 Z1\n%msg TOOL CHANGE: T3\n%wait\nM6 T3\n")
+    assert [(s.waited, s.comment) for s in taken.stops] == [(True, None)]
 
 
 def test_m0_stops_need_a_retract_and_an_operator_comment(tmp_path):

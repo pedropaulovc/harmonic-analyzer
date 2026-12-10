@@ -285,17 +285,22 @@ def read_program(path: Path) -> Program:
     # A %wait since the last line sent to the controller: CNCjs holds the
     # stream there until the controller has run every queued move.
     waited = False
+    # A %msg not yet taken: CNCjs's %wait takes it as its own hold message.
+    pending_msg = False
     for number, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
         # A CNCjs "%msg" line is the operator's instruction CNCjs shows at the
         # next pause (it sends no comment); "%wait" holds the stream until the
-        # planner is empty; any other "%" directive is not modelled.
+        # planner is empty, taking any %msg before it; any other "%" directive
+        # is not modelled.
         if raw.strip().startswith("%"):
             if raw.strip().lower() == "%wait":
                 waited = True
+                if pending_msg:
+                    previous, pending_msg = "", False
                 continue
             if not raw.strip().lower().startswith("%msg "):
                 raise ValueError(f"{Path(path).name}:{number}: only the CNCjs %msg and %wait directives are modelled: {raw.strip()}")
-            previous = f"({raw.strip()[5:].strip()})"
+            previous, pending_msg = f"({raw.strip()[5:].strip()})", True
             continue
         line = _COMMENT.sub("", raw).strip().upper()
         words = [(letter, float(value)) for letter, value in _WORD.findall(line)]
@@ -329,7 +334,7 @@ def read_program(path: Path) -> Program:
         if 5 in mcodes:
             rotation = 0
         if raw.strip():
-            previous = raw.strip()
+            previous, pending_msg = raw.strip(), False
         if words:
             waited = False
         for letter, value in words:
@@ -714,6 +719,15 @@ def _is_stop(line: str) -> bool:
     return any(letter == "M" and float(value) in (0, 6) for letter, value in _words(line))
 
 
+def _silent(line: str) -> bool:
+    """CNCjs sends the controller nothing for ``line``: blank, a comment, a
+    ``%msg`` or a ``%wait``."""
+    text = line.strip().lower()
+    if text.startswith("%"):
+        return text == WAIT_LINE or text.startswith("%msg ")
+    return not _words(line)
+
+
 def wait_before_stops(lines: list[str]) -> list[str]:
     """``lines`` with :data:`WAIT_LINE` before each ``M0`` and ``M6``, ahead of
     the ``%msg`` lines that introduce it, as :func:`check_stops_wait`
@@ -725,11 +739,12 @@ def wait_before_stops(lines: list[str]) -> list[str]:
     out: list[str] = []
     for line in lines:
         if _is_stop(line):
+            # The lines CNCjs sends nothing for (%msg, %wait, comments, blank)
+            # since the last code line: one %wait goes first among them.
             at = len(out)
-            while at and out[at - 1].strip().lower().startswith("%msg "):
+            while at and _silent(out[at - 1]):
                 at -= 1
-            if not (at and out[at - 1].strip().lower() == WAIT_LINE):
-                out.insert(at, WAIT_LINE)
+            out[at:] = [WAIT_LINE, *(kept for kept in out[at:] if kept.strip().lower() != WAIT_LINE)]
         out.append(line)
     return out
 
