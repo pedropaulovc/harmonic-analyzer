@@ -149,8 +149,9 @@ def test_every_clamping_stays_inside_the_mills_reach(ctx, tmp_path) -> None:
         ("chamfer_foot_wall_mm", 1.5),
         ("chamfer_top_wall_mm", 1.5),
         ("stud_tip_mm", -40.0),
-        ("stud_y_mm", 30.0),
-        ("slab_y0_mm", 70.0),
+        ("slab_strap_y_mm", 30.0),
+        ("top_slab_y0_mm", 70.0),
+        ("foot_slab_y0_mm", 70.0),
         ("wall_probe_y_mm", 50.0),
         ("top_half_y_min_mm", -40.0),
         ("foot_half_y_span_mm", 160.0),
@@ -182,6 +183,8 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value) -> None:
         ({"front_jack_y_mm": 12.7}, "in front of its front supports"),
         # Side B's boss blocks widened over the stud holes.
         ({"boss_block_x_mm": 28.0}, "meets a block"),
+        # The stud line pushed far enough back that its counterbore leaves the boss.
+        ({"stud_y_mm": 37.5, "slab_strap_y_mm": 37.5}, "reaches past the boss"),
         # Jacks on the rim but drawn in toward the pocket: the slab's corners overhang them.
         ({"rim_jack_x_mm": 83.0, "rim_jack_y_mm": 83.0}, "past its corner jacks"),
         # The chamfer mill so far out of the collet that under 2.5 diameters stay in it.

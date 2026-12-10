@@ -23,8 +23,9 @@ in two clampings A and B), rested overnight and finished (09-13 deck up,
 four sockets bored in their transferred work offsets (16-19). Taps go by hand
 under the tap guide (11, 13).
 
-The PM-30MV reaches Y 0-180 mm back from the table's front edge (owner
-measurement 2026-12-08: usable Y travel 180 mm; cnc.toml cnc.pm-30mv) and the
+The PM-30MV reaches Y 10.92-190.92 mm back from the table's front edge (owner
+measurement 2026-12-09, #4238: 0.43 in at Y min, usable Y travel 180 mm;
+cnc.toml cnc.pm-30mv) and the
 column's bellows bracket stands just above the table behind it (owner
 2026-12-08): every table setup cuts the band of the part toward the column,
 its other half over the table's front edge, and the part is turned end for

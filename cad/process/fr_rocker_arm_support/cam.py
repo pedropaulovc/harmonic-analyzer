@@ -24,13 +24,14 @@ file 01 spots and drills the four foot holes down through the margin and
 the foot into what the pockets will clear. Then on the table on four 1-2-3
 blocks lying flat under its corners, under two step clamps, side A (+Z) up:
 file 02 spots and drills two 13/32 stud holes through the slab inside the
-cavity, on a line half a T-slot pitch behind the slab's middle, over the
+cavity, on a line ``stud_y_mm`` behind the slab's middle, over the
 middle T-slot, and counterbores them in the boss (waste) for the flange
 nuts. Studs up through them hold the slab by the uncut boss, nuts and stud
 ends below the top; the clamps come off.
 
-The mill's spindle reaches the table only from its front edge to 180 mm
-behind it (cnc.toml cnc.pm-30mv, #4225), less than the slab is wide, and
+The mill's spindle reaches the table only from 10.92 mm (.43 in) to 190.92 mm
+behind its front edge (cnc.toml cnc.pm-30mv, #4225/#4238), less than the slab
+is wide, and
 the column's bellows bracket stands 177.8 mm behind the spindle just above
 the table, so whatever is on the table stays within 167.8 mm behind the
 spindle's front-most position. So each side is cut in two clampings, each
@@ -1429,14 +1430,16 @@ def context(
     spot_z = top - _spot_depth(spot_dia)
     if spot_dia >= d1332:
         raise ValueError("the stud spot would chamfer its hole")
-    # The stud line half a T-slot pitch behind the middle: in the first
-    # clamping it stands over the middle T-slot, turned end for end over the
-    # front one, the part's middle at one place on the table in both. The
-    # datum hole on the middle line as far in front of the middle: every
-    # later clamping picks X0 Y0 on it (the bar's front edge overhangs the
-    # table, out of the spindle's reach), clear of the studs in each.
-    _agree(plan, "stud_y_mm", p["slot_pitch_mm"] / 2)
+    # The stud line stud_y_mm behind the middle: in the first clamping it
+    # stands over the middle T-slot (top_slab_y0_mm = slot_y - stud_y), turned
+    # end for end over the front one (foot_slab_y0_mm = slot_y - slot_pitch +
+    # stud_y), placing the turned foot half's cavity-rim chamfer inside the
+    # spindle's Y-min reach (#4238). The datum hole sits on the middle line as
+    # far in front of the middle: every later clamping picks X0 Y0 on it (the
+    # bar's front edge overhangs the table, out of the spindle's reach), clear
+    # of the studs in each.
     stud_y = p["stud_y_mm"]
+    _agree(plan, "slab_strap_y_mm", stud_y)
     studs = [(-stud_x, stud_y), (stud_x, stud_y)]
     datum_hole = (0.0, -stud_y)
     drilled = [*studs, datum_hole]
@@ -2214,21 +2217,24 @@ def context(
         [fr_foot, "depth", {"z_min": _r(foot_tip)}],
     ]
 
-    # --- The clampings and their reach on the table (#4225) -----------------
-    # The slab's middle stands stud_y_mm in front of the middle T-slot's
-    # centre line in every side clamping (the stud line on the middle slot,
-    # turned end for end on the front one); Setup 2's slab stands on the
-    # middle slot. Each clamping reaches its files' moves and the plan's
-    # touches and trams, in its own frame: the sawn ends' touches and tram
-    # (from 1/4 in in from the far bar edge), the slot's walls, the datum
-    # hole and the stud holes, the pocket's back wall and its X walls, the
-    # tram along the first clamping's end face, the jacks' check touches
-    # over each row. The plan prints each half's extremes for the jog checks.
+    # --- The clampings and their reach on the table (#4225/#4238) -----------
+    # The slab's middle stands top_slab_y0_mm behind the table's front edge in
+    # each side's top-half clamping (the stud line over the middle T-slot) and
+    # foot_slab_y0_mm turned end for end (over the front T-slot); Setup 2's
+    # slab stands on the middle slot. Each clamping reaches its files' moves
+    # and the plan's touches and trams, in its own frame: the sawn ends'
+    # touches and tram (from 1/4 in in from the far bar edge), the slot's
+    # walls, the datum hole and the stud holes, the pocket's back wall and its
+    # X walls, the tram along the first clamping's end face, the jacks' check
+    # touches over each row. The plan prints each half's extremes for the jog
+    # checks.
     _agree(plan, "slot_y_mm", p["table_depth_mm"] / 2)
     _agree(plan, "wall_probe_y_mm", (g["pocket"] - g["pocket_r"] - joint) / 2)
     _agree(plan, "edge_y_reach_mm", top + PROBE_OFF_MM)
-    _agree(plan, "slab_y0_mm", p["slot_y_mm"] - stud_y)
-    _agree(plan, "slab_overhang_mm", ys - p["slab_y0_mm"])
+    _agree(plan, "top_slab_y0_mm", p["slot_y_mm"] - stud_y)
+    _agree(plan, "top_slab_overhang_mm", ys - p["top_slab_y0_mm"])
+    _agree(plan, "foot_slab_y0_mm", p["slot_y_mm"] - p["slot_pitch_mm"] + stud_y)
+    _agree(plan, "foot_slab_overhang_mm", ys - p["foot_slab_y0_mm"])
     lines_of = {key: lines for job in jobs for key, _label, lines in job["ops"]}
     sections_of = dict(PROGRAMS)
     far = ys - EDGE_IN_MM
@@ -2249,16 +2255,24 @@ def context(
         "b2": [stud_y - hole, stud_y + hole, *tram, *jack_rows, back_wall, probe_y, -(cav - PROBE_OFF_MM), cav - PROBE_OFF_MM],
     }
     # What stands farthest back on the table in each clamping, in its frame:
-    # the slab's far face (every block, jack, stud and clamp stands under or
-    # in front of it); cam_nc holds it column_floor_mm short of the column's
-    # bellows bracket at the clamping's front-most Y (cnc.toml cnc.pm-30mv).
-    rear = {"edge": top, **{key: ys for key in ("a1", "a2", "b1", "b2")}}
+    # the slab's far face (Setup 5's back-row bridging parallels extend
+    # top_back_parallel_overhang_mm behind it); cam_nc holds it column_floor_mm
+    # short of the column's bellows bracket at the clamping's front-most Y
+    # (cnc.toml cnc.pm-30mv).
+    rear = {
+        "edge": top,
+        "a1": ys,
+        "a2": ys,
+        "b1": ys + p["top_back_parallel_overhang_mm"],
+        "b2": ys,
+    }
     # The supports' front rows: side A's front corner blocks, side B's front
     # jacks; the slab in front of them is never cut, and they stand on the table.
     front_support = {"a": -p["front_block_y_mm"], "b": -fjy}
-    for side, y in front_support.items():
-        if p["slab_y0_mm"] + y < 0.0:
-            raise ValueError(f"side {side.upper()}'s front supports stand off the table's front edge")
+    for y0_key in ("top_slab_y0_mm", "foot_slab_y0_mm"):
+        for side, y in front_support.items():
+            if p[y0_key] + y < 0.0:
+                raise ValueError(f"side {side.upper()}'s front supports stand off the table's front edge")
     clampings = []
     spans = {}
     for name, key, programs in CLAMPINGS:
@@ -2278,7 +2292,13 @@ def context(
                 "name": name,
                 "programs": list(programs),
                 "reach": {"y": [_r(y) for y in stations[key]]},
-                "table_y0_mm": p["slot_y_mm"] if key == "edge" else p["slab_y0_mm"],
+                "table_y0_mm": (
+                    p["slot_y_mm"]
+                    if key == "edge"
+                    else p["top_slab_y0_mm"]
+                    if key in ("a1", "b1")
+                    else p["foot_slab_y0_mm"]
+                ),
                 "rear_mm": _r(rear[key]),
             }
         )
@@ -2295,6 +2315,7 @@ def context(
         _agree(plan, f"{half}_half_y_max_mm", high)
         _agree(plan, f"{half}_half_y_span_mm", high - low)
         _agree(plan, f"{half}_half_column_gap_mm", column - (ys - low))
+    _agree(plan, "top_b_column_gap_mm", column - (rear["b1"] - spans["b1"][0]))
 
     return {
         "stem": STEM,

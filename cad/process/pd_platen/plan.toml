@@ -165,20 +165,20 @@ y0_from_bar_front_mm = 143.637
 x_set_mm = -95.1775
 y_set_mm = -145.0885
 # Where the bar goes on the table (Setups 2-6: it stays clamped, so every
-# file runs in one placement): the spindle reaches only Y 0-180 mm back
-# from the table's front edge (owner measurement 2026-12-08; cnc.toml
-# cnc.pm-30mv, held 3 mm inside each end) and the column's bellows bracket
-# stands just above the table behind it. The bar's front edge
-# bar_front_table_mm (.52 in) behind the table's front edge puts G54 Y0
+# file runs in one placement): the spindle reaches only Y 10.92-190.92 mm back
+# from the table's front edge (owner measurement 2026-12-09, #4238; cnc.toml
+# cnc.pm-30mv, held 3 mm inside each end, 13.92-187.92 mm) and the column's
+# bellows bracket stands just above the table behind it. The bar's front edge
+# bar_front_table_mm (.95 in) behind the table's front edge puts G54 Y0
 # bar_y0_table_mm behind it (cam.py agrees it): about the middle of the
-# 11.94-14.39 pd-platen-04-platen's reach allows (Setups 2-5 allow
-# 6.94-15.71, Setup 2's touch on the bar's front edge the lower); the
+# 22.86-25.31 pd-platen-04-platen's reach allows (Setups 2-5 allow
+# 17.86-26.63, Setup 2's touch on the bar's front edge the lower); the
 # largest blank's back edge then stands 13.6 short of the bracket at that
 # file's front-most Y. Each setup's jog check before
 # cutting (G54 Y, sizes: the plan prints the signs): the lowest and
 # highest Y its files and touches take the spindle to (cam.py agrees them).
-bar_front_table_mm = 13.208
-bar_y0_table_mm = 156.845
+bar_front_table_mm = 24.13
+bar_y0_table_mm = 167.767
 bar_jog_lo_mm = 151.439
 bar_jog_hi_mm = 17.653
 face_jog_lo_mm = 139.374
@@ -489,7 +489,7 @@ uses = ["square", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off the table. The 1/2 × 6 × 18 in 6061 bar on the two 1-2-3 blocks lying flat (1 in up), one crosswise under each end, 1/2 in in from the end; the 1 in pair of the thin parallel set standing on edge across the bar under it, 5 in from each end, 1 in in from its front edge; the two screw jacks under its middle, one near each long edge, run up finger-tight. No span under the bar is over 4 in. The bar's front edge {{process.bar_front_table_mm:in.2f}} in behind the table's front edge, measured with the combination square's blade at each end: the spindle reaches no further back and the column's bellows bracket stands just above the table behind it, so nothing may stand behind the bar's back edge. Two step clamps (LMS 1268 kit) on each end from studs beyond the ends, bearing over the block; no clamp, stud or nut more than 2 in in from an end, and every one within the bar's width (none in the T-slot behind its back edge). Long edges along X by eye, within 1/16 in over the bar. The bar stays clamped until op 590."
+holding = "Vise off the table. The 1/2 × 6 × 18 in 6061 bar on the two 1-2-3 blocks lying flat (1 in up), one crosswise under each end, 1/2 in in from the end; the 1 in pair of the thin parallel set standing on edge across the bar under it, 5 in from each end, 1 in in from its front edge; the two screw jacks under its middle, one near each long edge, run up finger-tight. No span under the bar is over 4 in. The bar's front edge {{process.bar_front_table_mm:in.2f}} in behind the table's front edge, measured with the combination square's blade at each end: the spindle reaches no further back and the column's bellows bracket stands just above the table behind it, so nothing may stand behind the bar's back edge. Two step clamps (LMS 1268 kit) on each end from studs beyond the ends, bearing over the block; no clamp, stud or nut more than 2 in in from an end, and studs in the front and middle T-slots only (none in the back T-slot, which now sits under the bar's back edge, so no clamp or heel protrudes behind the bar). Long edges along X by eye, within 1/16 in over the bar. The bar stays clamped until op 590."
 zero = { offset = "`G54`", x = "{{process.x0_from_bar_left_mm:in.3f}} right of the bar's left end (where the platen's left edge will be)", y = "{{process.y0_from_bar_front_mm:in.3f}} behind the bar's front edge (where the platen's bottom edge will be); +Y toward the back of the table", z = "the skimmed bar top, its high point less {{process.bar_skim_mm:in.3dot}}" }
 datum = "Programs pd-platen-01-bar-skim and pd-platen-02-bar-relief. `G54` X and Y, set here once for every program of this traveler; Z0 here only."
 diagram = { file = "diagrams/bar.svg", alt = "To scale, from above: the fixture bar on the table, a 1-2-3 block under each end, a 1 in parallel on edge across it 5 in from each end, two screw jacks under the middle and two step clamps on each end; the 1/2 in end mill on a middle pass of pd-platen-01-bar-skim, along X, over the hatched patch where the blank goes; X0 {{process.x0_from_bar_left_mm:in.3f}} from the bar's left end, Y0 {{process.y0_from_bar_front_mm:in.3f}} behind its front edge." }

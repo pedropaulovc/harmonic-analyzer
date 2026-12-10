@@ -149,18 +149,18 @@ outline_level_mm = 3.461
 tip_over_underside_mm = -1.27
 tool_y_span_mm = 170.815
 # Where each plate goes on the table (Setups 3 and 4): the spindle reaches
-# only Y 0-180 mm back from the table's front edge (owner measurement
-# 2026-12-08; cnc.toml cnc.pm-30mv, held 3 mm inside each end) and the
-# column's bellows bracket stands just above the table behind it. The
-# plate's back edge (the board's, flush) form_back_table_mm behind the
-# table's front edge puts G54 Y0 form_y0_table_mm behind it (the recipe
-# agrees it), about the middle of the 113.94-117.12 the file's reach
+# only Y 10.92-190.92 mm back from the table's front edge (owner measurement
+# 2026-12-09, #4238; cnc.toml cnc.pm-30mv, held 3 mm inside each end,
+# 13.92-187.92 mm) and the column's bellows bracket stands just above the table
+# behind it. The plate's back edge (the board's, flush) form_back_table_mm
+# behind the table's front edge puts G54 Y0 form_y0_table_mm behind it (the
+# recipe agrees it), about the middle of the 124.86-128.04 the file's reach
 # allows; the back edge then stands 15.9 short of the bracket at the
 # front-most Y. The jog check before cutting (G54 Y, sizes: the plan
 # prints the signs): the lowest and highest Y each file and its touches
 # take the spindle to (the recipe agrees them).
-form_back_table_mm = 166.37
-form_y0_table_mm = 115.382
+form_back_table_mm = 177.292
+form_y0_table_mm = 126.304
 form_jog_lo_mm = 110.937
 form_jog_hi_mm = 59.878
 # Stud holes: two, on a line square to the lead (one T-slot takes both in

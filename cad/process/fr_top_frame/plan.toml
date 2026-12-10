@@ -45,7 +45,7 @@
 # it, owner 2026-12-08): every file 16-23 spans Y -.25 to 5.085 of its
 # G54 (its touches to 5.448), the half it cuts always toward the column,
 # the frame's middle 2.75 toward you from the table's (cam_nc holds each
-# clamping inside 3-177 mm, #4225); the frame is turned end
+# clamping inside 13.92-187.92 mm, #4225/#4238); the frame is turned end
 # for end about its boss pattern's centre between halves (owner ruling
 # 2026-12-07, C2), never slid. The four bosses (10.4 apart in Y) cannot be
 # probed in one clamping, so each half's bosses are probed in Setup 17
@@ -303,12 +303,13 @@ frame_top_clamp_stud_out_mm = 25.4
 # Setups 17-20 (owner ruling 2026-12-07, C2): the frame 3 in up on 1-2-3
 # blocks lying on two 1 x 2 outrigger bars (1 + 2 in), six jack screws
 # (2.25-3.375 in) under the half being cut, the cut half toward the
-# column. The spindle reaches the table only from its front edge to 180 mm
-# behind it (owner measurement 2026-12-08), and the column's bellows
+# column. The spindle reaches the table only from 10.92 mm (.43 in) to
+# 190.92 mm behind its front edge (owner measurement 2026-12-09, #4238), and
+# the column's bellows
 # bracket, 7.00 behind the spindle, stands just above the table (owner
 # 2026-12-08): so the frame's middle stands this far toward you from the
 # table's middle (the middle T-slot that far into the cut half; cam_nc holds
-# every file and touch inside 3-177 mm), and the bars' back ends stand
+# every file and touch inside 13.92-187.92 mm), and the bars' back ends stand
 # outrigger_bar_back_mm in front of the table's back edge (C2's "flush
 # with the table's back edge" would bring them within the column's 10 mm;
 # owner question timed out 2026-12-09; delegated ruling 2026-12-09:
