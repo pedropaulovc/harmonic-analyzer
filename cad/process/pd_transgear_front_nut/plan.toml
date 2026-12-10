@@ -516,7 +516,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, 22.86], clamp_mm = ["{
 instruction = "Load the slug as Holding, the offcut at the jaws' right ends. Tap it down onto the parallels while snugging the vise; Ops 160–180 orient it. 3D probe in (console `M6 T99`)."
 
 [[setups.operations]]
-instruction = "Orient: the 1/16 drill, shank first, pushed to the floor of spanner hole 1 and resting there (do not lift it); the 3D probe over the shank's top about .2 out from the front face (its top line is level along it); note the DRO X. Z0 there by Z zero + setter reference, a working zero (Op 190 sets Z0 again); axes stopped, Status, note `G54` Z. Move the shank to hole 2; the ball over its top at the noted X: Z zero + setter reference; Status, note `G54` Z. Hole 2's place: (the last note − the first) ÷ 25.4. That Z0 stands: hole 1's working zero is not used again."
+instruction = "Orient: the 1/16 drill, shank first, pushed to the floor of spanner hole 1 and resting there (do not lift it); the 3D probe over the shank's top about .2 out from the front face (its top line is level along it); note the DRO X. Z0 there by Z zero + setter reference, a working zero (Op 190 sets Z0 again). Move the shank to hole 2; the ball over its top at the noted X: Z zero + setter reference there too, and hole 2's place read as Reading a size says. That Z0 stands: hole 1's working zero is not used again."
 
 [[setups.operations]]
 instruction = "If that place is more than {{process.orient_band_mm:in.4dot}} from 0: loosen, turn the slug a touch by the stub (the higher hole down), snug, and repeat Op 160."

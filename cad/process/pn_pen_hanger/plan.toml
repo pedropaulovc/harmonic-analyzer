@@ -252,6 +252,11 @@ name = "12 in combination square"
 ref = "combination-square-starrett-c11h-12"
 
 [[tools]]
+id = "screw-jacks"
+name = "Small screw jacks, HHIP 3901-0076, two, .91 to 1.18 in"
+ref = "screw-jacks-hhip-3901-0076"
+
+[[tools]]
 id = "steel-wool"
 name = "#0 steel wool"
 ref = "steel-wool-0"
@@ -511,10 +516,10 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Bond U-guide web to strap front (Loctite 638), 24 h cure"
-uses = ["feelers", "cleaner-degreaser", "square"]
+uses = ["feelers", "cleaner-degreaser", "square", "screw-jacks"]
 machine = "PM-30MV vise, swivel off (no spindle)"
 indexing = "none"
-holding = "Support 1-2-3 block laid flat (1 in high) on the bare vise bed, centred across the jaws, its 3 in along the jaws from the strap foot. The screw jack on the bed under the strap 3.8 in from the foot (its Ø1.34 base between the support block's end and the jaws' right ends), run up to touch its underside without lifting it. Two matched 1-3/16 in parallel stacks on each side of the support block (1/2 + 11/16 in against each jaw; 9/16 + 5/8 in just outside the support block, 1/2 in clear of the strap edges), carrying two packing 1-2-3 blocks (laid flat, 1 in high x 2 in across jaws x 3 in along jaws) whose undersides sit .060 above the strap front so the flared strap edges clear both packing blocks and both vise jaws. Strap FRONT up on the support block, foot end to the left, 1.62 in inside the jaws' left ends, flush against a fourth parchment-wrapped 1-2-3 block end-stop (its 1 in side along the jaws); bent U-guide web down on the strap front between the two packing blocks, its lower flange flush with the strap foot and its sides square over the foot corners; the packing blocks hold it there through the cure."
+holding = "Support 1-2-3 block laid flat (1 in high) on the bare vise bed, centred across the jaws, its 3 in along the jaws from the strap foot. One HHIP 3901-0076 screw jack on the bed under the strap 3.8 in from the foot (its Ø1.34 base between the support block's end and the jaws' right ends), run up to touch its underside without lifting it. Two matched 1-3/16 in parallel stacks on each side of the support block (1/2 + 11/16 in against each jaw; 9/16 + 5/8 in just outside the support block, 1/2 in clear of the strap edges), carrying two packing 1-2-3 blocks (laid flat, 1 in high x 2 in across jaws x 3 in along jaws) whose undersides sit .060 above the strap front so the flared strap edges clear both packing blocks and both vise jaws. Strap FRONT up on the support block, foot end to the left, 1.62 in inside the jaws' left ends, flush against a fourth parchment-wrapped 1-2-3 block end-stop (its 1 in side along the jaws); bent U-guide web down on the strap front between the two packing blocks, its lower flange flush with the strap foot and its sides square over the foot corners; the packing blocks hold it there through the cure."
 datum = "None (no NC). Twin packing 1-2-3 blocks on 1-3/16 in parallel stacks align the U-guide parallel to the jaws and clear of the flared strap edges; parchment-wrapped 1-2-3 end-stop flushes the lower flange with the strap foot."
 diagram = { file = "diagrams/bond.svg", alt = "Strap front up on support 1-2-3 block in vise; bent brass U-guide clamped between two packing 1-2-3 blocks on 1-3/16 in parallel stacks clear above the flared strap edges, Loctite 638 under its flat vertical web." }
 envelope = "other"
