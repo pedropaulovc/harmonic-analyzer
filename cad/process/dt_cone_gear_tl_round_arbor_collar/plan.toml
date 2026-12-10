@@ -104,7 +104,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} × {{process.bar_length_in:g}} in piece, never the whole bar (it would run out past the spindle's rear end): {{cad.stickout_in:.2dot}} in out of the jaw fronts, measured with the rule, the rest of the piece in the jaws and the chuck."
-datum = "Z0 (carriage DRO) the end faced in Op 10."
+zero = { offset = "Carriage DRO", z = "the end faced in Op 10" }
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 3/8 bar {{cad.stickout_in:.2dot}} out of the 3-jaw; the AR tool facing the end .02 off to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 

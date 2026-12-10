@@ -337,7 +337,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the 7/8 in piece, the trial hole's end in the chuck: {{process.s2_out_in:.2dot}} in out of the jaw fronts (rule)."
-datum = "Z0 (carriage DRO) the end faced in Op 40: the pinion's toothed face. Every diameter and the bore are cut in this one chucking, so the tips run true to the bore."
+zero = { offset = "Carriage DRO", z = "the end faced in Op 40: the pinion's toothed face" }
+datum = "Every diameter and the bore are cut in this one chucking, so the tips run true to the bore."
 diagram = { file = "diagrams/face.svg", alt = "To scale, from above: the 7/8 in piece in the 3-jaw {{process.s2_out_in:.2dot}} in out, the AR tool facing its end toward the axis; Z0 the faced end, the toothed face. The turned shape to come is dashed: tips, boss and neck." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.boss_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -33.02 }
@@ -444,7 +445,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 16 }
 holding = "The piece's 7/8 in stub in the head's 3-jaw, the turned end out: the toothed face {{process.stick_out_in:.2dot}} in from the jaw faces (rule), 1.25 in the jaws. Behind the piece, on the side away from the cutter: a V-block on its side on a 1-2-3 block, a 1/8 parallel and feeler leaves, its V's centre at the axis, touching the tips along the teeth, strapped to the table (Op 180). The head's spindle locked for every cut."
-datum = "Program dt-crank-pinion-01-teeth (`cam:dt_crank_pinion`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the toothed face, +X away from the head (Op 140); Z0 the cutter's central plane at the piece's axis (Op 160); Y0 the cutter's tooth tip on the tips' nominal Ø{{process.od_nominal_in:.3dot}}, +Y into the piece (Op 170)."
+zero = { offset = "`G54`", x = "the toothed face, +X away from the head", y = "the cutter's tooth tip on the tips' nominal Ø{{process.od_nominal_in:.3dot}}, +Y into the piece", z = "the cutter's central plane at the piece's axis" }
+datum = "Program dt-crank-pinion-01-teeth (`cam:dt_crank_pinion`); it loads no tool and runs on the cutter's own touch-offs. X0 is set in Op 140, Z0 in Op 160, Y0 in Op 170."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-pinion-01-teeth, to scale, from above: the head's 3-jaw, the piece's stub in it, neck, boss and tips; the V-block behind; the cutter on the operator's side at its Y entry over the boss, just behind the teeth; the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -540,7 +542,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the piece's 7/8 in stub, the pinion out: the toothed face {{process.s4_out_in:.2dot}} in from the jaw fronts (rule)."
-datum = "Z0 (carriage DRO) the toothed face, touched with the blade in Op 220."
+zero = { offset = "Carriage DRO", z = "the toothed face" }
+datum = "Touched with the blade in Op 220."
 diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the piece in the 3-jaw, the P1 blade's tailstock-side face {{process.part_z_in:.2dot}} from the toothed face, in the neck just beyond the boss, plunged through to the bore." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s4_out_mm}}", minimum_diameter_mm = "{{process.boss_dia_mm}}", support = "none" }
 
@@ -561,7 +564,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the tooth tips over a strip of paper, the toothed face back flat on the jaws' step, the boss out: its parted end about {{process.s5_out_in:.2dot}} in from the jaw fronts. Snug only: the jaws bear on the tips."
-datum = "Z0 (carriage DRO) the parted end, touched with the AR tool in Op 230. The length is read out of the chuck."
+zero = { offset = "Carriage DRO", z = "the parted end" }
+datum = "Touched with the AR tool in Op 230. The length is read out of the chuck."
 diagram = { file = "diagrams/boss.svg", alt = "To scale, from above: the pinion in the 3-jaw on its tooth tips, toothed face back on the jaws' step, the boss out; the AR tool facing the parted end toward the bore." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.tips_dia_mm}}", stock_diameter_mm = "{{cad.tips_dia_mm}}", stickout_mm = "{{process.s5_out_mm}}", minimum_diameter_mm = "{{process.boss_dia_mm}}", support = "none" }
 

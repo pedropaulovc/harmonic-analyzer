@@ -212,7 +212,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} × {{process.bar_length_in:g}} in piece, {{process.short_stickout_mm:in.2dot}} in out of the jaw fronts (rule), the rest in the jaws and the chuck."
-datum = "Z0 (carriage DRO) the thread's end plane, {{process.centre_stub_in:.3dot}} in back from the end faced in Op 10."
+zero = { offset = "Carriage DRO", z = "the thread's end plane, {{process.centre_stub_in:.3dot}} in back from the end faced in Op 10" }
 diagram = { file = "diagrams/short.svg", alt = "To scale: the 5/8 piece .32 out of the 3-jaw; the AR tool facing the sawn end to Z+.300; the stub tip Ø.110 to come on the stub's outer .20." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.short_stickout_mm}}", minimum_diameter_mm = "{{process.pilot_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = 0.0 }
@@ -261,7 +261,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Loosen the jaws, draw the piece out until the stub's faced end stands {{cad.stickout_in:.3dot}} in from the jaw fronts (rule), and tighten: {{process.bar_length_in:g}} − {{cad.stickout_in:.3dot}} in stays in the jaws. The MT3 live centre in the stub tip's centre hole until Op 190, the quill snug and locked; the tailstock backed off only where an op says."
-datum = "Z0 (carriage DRO) the thread's end plane again: each tool is touched on the stub's faced end and set to Z+{{process.centre_stub_in:.3dot}} (Ops 50, 140), the sharp-nose tool on the shoulder (Op 120), the blade as its ops say."
+zero = { offset = "Carriage DRO", z = "the thread's end plane again" }
+datum = "Each tool is touched on the stub's faced end and set to Z+{{process.centre_stub_in:.3dot}} (Ops 50, 140), the sharp-nose tool on the shoulder (Op 120), the blade as its ops say."
 diagram = { file = "diagrams/long.svg", alt = "To scale: the piece {{cad.stickout_in:.2dot}} out of the 3-jaw, the live centre in the stub tip; the AR tool turning the grip Ø.61 from Z+.20 toward the chuck, past the part-off kerf." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.step_relief_turn_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.jaw_z_mm}}", centre_z_mm = "{{process.centre_stub_mm}}" }
@@ -464,7 +465,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a brass shim wrap on the Ø.61 grip, the grip end {{process.grip_stickout_in:.2dot}} in out of the jaw fronts; the rest of the arbor runs back into the chuck's bore, clear of everything."
-datum = "Z0 (carriage DRO) the parted grip end, the AR tool touched on it in Op 220."
+zero = { offset = "Carriage DRO", z = "the parted grip end" }
+datum = "Z0 touched with the AR tool in Op 220."
 diagram = { file = "diagrams/grip.svg", alt = "To scale: the arbor's grip in the 3-jaw over the shim wrap, its end .25 out; the AR tool facing the parted end to the 2.56 length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{process.grip_stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 

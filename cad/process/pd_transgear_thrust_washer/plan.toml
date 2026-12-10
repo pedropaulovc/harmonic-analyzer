@@ -147,7 +147,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The {{process.bar_length_in:g}} in blank in the 3-jaw, {{process.chuck_grip_in:.2dot}} in in the jaws, the rest inside the chuck (nothing past the spindle's rear end); {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the bar end faced in Op 20: the washer's nose face, against MHA-PD-10."
+zero = { offset = "Carriage DRO", z = "the bar end faced in Op 20: the washer's nose face, against MHA-PD-10" }
 diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in steel bar in the 3-jaw: the AR facing the end to Z0, the nose face. The drill and the part-off each have their own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }

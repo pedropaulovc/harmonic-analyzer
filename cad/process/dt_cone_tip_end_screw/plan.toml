@@ -231,7 +231,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The screw's threaded shank in the split bush, the threaded end {{process.stickout_in:.2dot}} in out of the bush's front face and the head behind the bush; the bush in the 6 in 4-jaw on the jaws' front step, its face at the jaw fronts and its slit midway between two jaws, the head inside the jaws' opening, clear of them. The jaws never touch the thread. Jaws snug, then dialled in (Op 60) and tightened in turn."
-datum = "The threaded end face as bought: the hole's depth is measured from it (the tailstock quill scale zeroed on it)."
+zero = { offset = "Tailstock quill scale", z = "the threaded end face as bought" }
+datum = "The hole's depth is measured from the threaded end face."
 # The jaws hold the split bush (grip and stock its Ø.50); the 1/4-28 thread's
 # minimum minor is the least diameter the stick-out is screened on.
 lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.thread_minor_min_mm}}", support = "none" }

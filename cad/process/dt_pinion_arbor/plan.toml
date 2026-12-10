@@ -484,7 +484,8 @@ machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw on the blank's 5/8 bar, the back end {{process.end_stickout_mm:in.2f}} in out of the jaw fronts, the head end back through the chuck into the spindle bore."
-datum = "Z0 (carriage DRO) the back end faced in the first op; the length is read from the faced head end with the height gauge."
+zero = { offset = "Carriage DRO", z = "the back end faced in the first op" }
+datum = "The length is read from the faced head end with the height gauge."
 diagram = { file = "diagrams/back-end.svg", alt = "To scale: the blank turned round, the back end {{process.end_stickout_mm:in.2f}} in out; the AR tool faces it in light skims toward the length, DRO Z0 on the last." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.end_stickout_mm}}", minimum_diameter_mm = "{{process.bar_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -25.4 }
@@ -533,7 +534,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The blank (still 5/8 bar its whole length) on its top edge along the jaws, the marked head end to the LEFT, {{process.cross_jaw_left_mm:in.2f}} in out past the jaws' left face (calipers' depth rod), never under .70 nor over .80; the blank runs on past the jaws' right end. Tap it down onto the parallel while closing the vise. Under the hole nothing but air."
-datum = "Program dt-pinion-arbor-01-cross-hole (`cam:dt_pinion_arbor`). `G54`: X0 the faced head end (Setup 2), +X toward the back end; Y0 the bar's axis; Z0 the top of the 5/8 bar. The file starts with an `M6` for the centre drill."
+zero = { offset = "`G54`", x = "the faced head end (Setup 2), +X toward the back end", y = "the bar's axis", z = "the top of the 5/8 bar" }
+datum = "Program dt-pinion-arbor-01-cross-hole (`cam:dt_pinion_arbor`). The file starts with an `M6` for the centre drill."
 diagram = { file = "diagrams/cross-hole.svg", alt = "dt-pinion-arbor-01-cross-hole T2, to scale: a section along the bar from the front, the bar on a 1 in parallel on edge, the head end {{process.cross_jaw_left_mm:in.2f}} in past the jaws' left face; the C drill at X{{cad.cross_hole_z_from_min_mm:in.4dot}}, its point at Z{{process.cross_drill_tip_mm:in.4dot}}, into air left of the jaws and the parallel. Beside it, the bar end-on from the head end, the fixed jaw on the left." }
 envelope = { x_span_mm = ["{{process.part_length_mm}}", 6.35], y_span_mm = ["{{process.bar_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_dia_mm}}", "{{process.cross_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_2510_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.cross_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", along_jaws_mm = "{{process.part_length_mm}}", part_height_mm = "{{process.bar_dia_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.cross_jaw_left_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -618,7 +620,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, but the marked head end {{process.jaw_left_x_mm:in.2f}} in out past the jaws' left face (calipers' depth rod), never under 2.22 nor over 2.28. Before closing the vise, push an MHA-DT-15 rod (or an offcut of its 1/4 bar) through the cross hole (it stands proud above and below the bar) and roll the bar until the rod stands upright by eye; the next op proves it. Under the pin hole nothing but air."
-datum = "Program dt-pinion-arbor-02-pin-hole (`cam:dt_pinion_arbor`). `G54` as Setup 4, picked up again: X0 the faced head end, Y0 the bar's axis, Z0 the top of the 5/8 bar. The file starts with an `M6` for the centre drill."
+zero = { offset = "`G54`, as Setup 4, picked up again", x = "the faced head end", y = "the bar's axis", z = "the top of the 5/8 bar" }
+datum = "Program dt-pinion-arbor-02-pin-hole (`cam:dt_pinion_arbor`). The file starts with an `M6` for the centre drill."
 diagram = { file = "diagrams/holes.svg", alt = "dt-pinion-arbor-02-pin-hole T4, to scale: the head end {{process.jaw_left_x_mm:in.2f}} in past the jaws' left face, the reamed cross hole at X{{cad.cross_hole_z_from_min_mm:in.4dot}}; the 1/16 drill at X{{cad.pin_hole_z_from_min_mm:in.4dot}}, its point at Z{{process.pin_drill_tip_mm:in.4dot}}, into air left of the jaws. Beside it, end-on from the head end." }
 envelope = { x_span_mm = ["{{process.part_length_mm}}", 6.35], y_span_mm = ["{{process.bar_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_dia_mm}}", "{{process.pin_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_1_16_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", along_jaws_mm = "{{process.part_length_mm}}", part_height_mm = "{{process.bar_dia_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -691,7 +694,8 @@ machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the blank, the head end {{process.head_stickout_mm:in.2f}} in out of the jaw fronts (rule), the rest of the blank back through the chuck into the spindle bore."
-datum = "Z0 (carriage DRO) the head end faced in Setup 2 (the crown's apex), touched with the AR tool's point in the first op. The head's rear face is at Z-{{process.head_rear_z_in:.4dot}}."
+zero = { offset = "Carriage DRO", z = "the head end faced in Setup 2 (the crown's apex)" }
+datum = "Touched with the AR tool's point in the first op. The head's rear face is at Z-{{process.head_rear_z_in:.4dot}}."
 diagram = { file = "diagrams/head.svg", alt = "To scale: the head end {{process.head_stickout_mm:in.2f}} in out of the 3-jaw; the AR tool turns the head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}} from Z0 to Z-{{process.neck_end_z_in:.3dot}}. The neck comes later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.head_stickout_mm}}", minimum_diameter_mm = "{{cad.neck_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -27.94 }
@@ -849,7 +853,8 @@ machine = "PM-1127VF-LB lathe / 6 in 3-jaw, steady and follow rests"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a brass shim wrap on the Ø.59 head, its rear face .25 out of the jaw fronts and the shim (rule), the neck and the bar out of the jaws; the back end's centre hole on the MT3 live centre, the quill snug and locked (swapped to the MT3 dead centre from Op 510). Stage 7a (head-end stub, shoulder to Z+{{process.rest_joint_in:.2f}}): steady rest on the bed at Z+{{process.steady_rest_z_in:.1f}} over the uncut 5/8 bar (closer if the carriage clears), follow rest off. Stage 7b (Op 510 on): steady rest lifted off; follow rest bolted to the saddle's headstock side — trailing behind the AR tool (far face T {{process.rest_trail_max_in:.2dot}} max behind AR left edge) for the full-length shaft passes to Z+{{process.rest_joint_in:.2f}}, then leading ahead of the tool (chuck-side face L {{process.rest_lead_max_in:.2dot}} max ahead) for local journal/land skims and the Ø.28 relief once the shaft is at uniform A. For every Z0 touch-off, clamp the tool to its trailing or leading position against the bolted-on rest first, lift the rest off (two bolts) leaving the tool clamped, touch off on the head's rear face, and bolt the rest back without moving the tool."
-datum = "Z0 (carriage DRO) the head's rear face (faced with the sharp-nose tool in Setup 6), touched with each tool's left edge, the follow rest off; every station is +Z from it."
+zero = { offset = "Carriage DRO", z = "the head's rear face (faced with the sharp-nose tool in Setup 6)" }
+datum = "Touched with each tool's left edge, the follow rest off; every station is +Z from it."
 diagram = { file = "diagrams/shaft.svg", alt = "To scale: the blank between the 3-jaw on the head (over a brass shim) and the MT3 live centre in the back end, Z0 the head's rear face; steady rest on the uncut 5/8 bar at Z+{{process.steady_rest_z_in:.1f}}; the AR tool roughs the head-end stub from Z+{{process.rest_joint_in:.2f}} toward the shoulder, the follow rest OFF." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.head_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = 245.36, minimum_diameter_mm = "{{cad.bond_relief_dia_mm}}", support = "tailstock" }
 # Default Setup 7 support (Stage 7b full-length passes, Ops 520-540, trailing follow rest): chuck_z -6.35 (.25 rear-face stickout),

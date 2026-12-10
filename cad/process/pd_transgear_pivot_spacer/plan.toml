@@ -184,7 +184,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts. Leave the bar in the jaws after Op 90: Setup 3 turns its mandrel on it."
-datum = "Z0 (carriage DRO) the bar end faced in Op 20."
+zero = { offset = "Carriage DRO", z = "the bar end faced in Op 20" }
 diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in bar in the 3-jaw: the AR tool facing the end to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
@@ -276,7 +276,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The bar left in the 3-jaw from Setup 2, the jaws not opened: a stub mandrel turned on its end runs true to the spindle. The spacer pushed onto the mandrel's pilot by a flat pusher in the tailstock drill chuck, spindle stopped, until its front face (faced in Setup 2) seats on the mandrel's shoulder; its rim overhangs the shoulder all round."
-datum = "Two Z0s on the carriage DRO, in turn. First, the bar end faced in Op 110: Op 120's pilot and body lengths. Then, from the end of Op 120: the spacer's rear face as finished in Op 160, {{cad.length_in:.3dot}} out from the mandrel's shoulder, set by touching the AR on the shoulder and setting DRO Z-{{cad.length_in:.3dot}} there (Ops 160–180). The P1 blade (Ops 130, 170) works from its own holder: the AR's holder comes off and goes back on the toolpost dovetail with its height nut untouched. Op 170's micrometer reading, not the DRO, accepts the length."
+zero = { offset = "Carriage DRO", z = "first, the bar end faced in Op 110 (Op 120's pilot and body lengths); then, from the end of Op 120, the spacer's rear face as finished in Op 160, {{cad.length_in:.3dot}} out from the mandrel's shoulder" }
+datum = "Two Z0s on the carriage DRO, in turn; the second set by touching the AR on the shoulder and setting DRO Z-{{cad.length_in:.3dot}} there (Ops 160–180). The P1 blade (Ops 130, 170) works from its own holder: the AR's holder comes off and goes back on the toolpost dovetail with its height nut untouched. Op 170's micrometer reading, not the DRO, accepts the length."
 diagram = { file = "diagrams/mandrel-turn.svg", alt = "To scale: the bar stub in the 3-jaw, the AR facing its parted end back .07, fed toward the centre; hatched, what comes off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = 8.38, minimum_diameter_mm = 4.318, support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -8.38 }

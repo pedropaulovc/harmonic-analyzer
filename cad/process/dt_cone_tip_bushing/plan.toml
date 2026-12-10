@@ -157,7 +157,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on a {{process.bar_length_in:g}} in piece sawn off the Ø{{process.stock_dia_in:.3dot}} bar (the whole bar would run out past the spindle's rear end), {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the bar end faced in Op 10. DRO X reads diameter."
+zero = { offset = "Carriage DRO", z = "the bar end faced in Op 10" }
+datum = "DRO X reads diameter."
 diagram = { file = "diagrams/bar.svg", alt = "The 1/4 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} in out of the jaw fronts: the AR facing the end to Z0, the stock it takes off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
@@ -265,7 +266,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the chamfered Setup 1 end, the wrap cut no wider than that so it stands no further out than the jaws; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the bushing axially: the jaw tips may stand proud of the chuck face."
-datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length read in Op 100; the setting error, about .001 either way, plus a touch mark of at most .001, which only shortens it, stays inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band. DRO X reads diameter."
+zero = { z = "the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end" }
+datum = "Preset from the length read in Op 100; the setting error, about .001 either way, plus a touch mark of at most .001, which only shortens it, stays inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band. DRO X reads diameter."
 diagram = { file = "diagrams/regrip.svg", alt = "The bushing turned round, its chamfered end in the jaws over a shim wrap with nothing behind it: the parted end faced to length from the length read." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 

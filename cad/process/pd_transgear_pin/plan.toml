@@ -390,7 +390,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The {{process.bar_length_in:g}} in blank, sawn off the bar with the metal-cutting saw, in the 3-jaw, the rest inside the chuck: nothing projects past the spindle's rear end. Ops 40–50 face and centre its end {{process.face_stickout_in:.2dot}} in out of the jaw fronts; Op 60 draws it out to {{cad.stickout_in:.2dot}} in (the pin, its kerf, the jaws' clearance and the {{process.centre_stub_in:.2dot}} in stub) onto the tailstock live centre, which stays in the stub's centre hole, the quill snug and locked, until the pin is sawn off the bar in Op 210. A restart is the same from Op 40; with under {{process.chuck_grip_in:.2dot}} in (the grip) + {{cad.stickout_in:.2dot}} in left a new blank is sawn."
-datum = "Z0 (carriage DRO) the tip plane, {{process.centre_stub_in:.3dot}} in back from the bar end faced in Op 40, set on that end once drawn out (Op 60); the sharp-nose tool is set on that faced end (Op 100); the blade is set on the seat in Op 180, its chuck-side face read to the end of the setup."
+zero = { offset = "Carriage DRO", z = "the tip plane, {{process.centre_stub_in:.3dot}} in back from the bar end faced in Op 40" }
+datum = "Z0 set on the faced end once drawn out (Op 60); the sharp-nose tool is set on that faced end (Op 100); the blade is set on the seat in Op 180, its chuck-side face read to the end of the setup."
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/4 in bar in the 3-jaw, its end {{process.face_stickout_in:.2dot}} out; the AR tool facing it to the stub's end; hatched, the face it takes off; the stub dotted, waste. Op 60 then draws the bar out to {{cad.stickout_in:.2dot}} onto the live centre." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.jaw_z_mm}}", centre_z_mm = "{{process.centre_stub_mm}}" }
@@ -760,7 +761,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The pin's shank in the split bush, the head out {{cad.outer_stickout_datum_mm:in.2dot}} in from the bush's front face; the bush in the 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, the jaws closed until the pin cannot be turned by hand. The rest of the pin runs on through the bush into the chuck. The jaws never touch the pin."
-datum = "DRO Z0 the head's faced end (Op 360, the AR tool); the dome's steps (Op 380) are read from it."
+zero = { offset = "DRO", z = "the head's faced end (Op 360, the AR tool)" }
+datum = "The dome's steps (Op 380) are read from Z0."
 diagram = { file = "diagrams/head.svg", alt = "To scale: the pin's shank in the split bush, the bush in the 3-jaw with its nick at jaw 1, the head {{cad.outer_stickout_datum_mm:in.2dot}} out; the AR tool facing the head; the R.18 dome's steps have their own picture." }
 # The jaws hold the bush (grip and stock its Ø.50); the pin's shank is the
 # least diameter the stick-out is screened on.

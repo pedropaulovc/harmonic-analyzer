@@ -48,6 +48,7 @@ BARE = (G_WORD, M_WORD, CONSOLE, TASK)
 # The sheet's own title prints as typed (no markup), like part and revision.
 PLAN_TEXT = ("material", "stock", "note", "standing")
 SETUP_TEXT = ("title", "holding", "datum")
+ZERO_TEXT = ("offset", "x", "y", "z")
 OPERATION_TEXT = ("instruction", "instruction_detailed", "feed", "inspection")
 
 
@@ -87,6 +88,7 @@ def plan_text(plan: dict, where: str) -> Iterator[tuple[str, str]]:
     for s, setup in enumerate(plan.get("setups", [])):
         at = f"{where}.setups[{s}]"
         yield from _fields(setup, SETUP_TEXT, at)
+        yield from _fields(setup.get("zero", {}), ZERO_TEXT, f"{at}.zero")
         checks = setup.get("inspection", [])
         for i, check in enumerate([checks] if isinstance(checks, str) else checks):
             yield f"{at}.inspection[{i}]", check

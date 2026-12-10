@@ -353,7 +353,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the piece: {{process.face_stickout_in:.2dot}} in out of the jaw fronts for Ops 20–30; from Op 40 {{process.stickout_in:.2dot}} in out (rule), the rest in the jaws; the MT3 dead centre in the free end's centre hole for Ops 40–90, the MT3 live centre from the end of Op 90, as those ops say."
-datum = "Z0 (carriage DRO) the free end, faced in Op 20 and touched again in Op 50: the thread end. Every station is −Z from it, the drawing's from the grip end less the 2.98 overall."
+zero = { offset = "Carriage DRO", z = "the free end: the thread end" }
+datum = "The free end is faced in Op 20 and touched again in Op 50. Every station is −Z from it, the drawing's from the grip end less the 2.98 overall."
 diagram = { file = "diagrams/face.svg", alt = "To scale: the piece in the 3-jaw {{process.face_stickout_in:.2dot}} in out, the AR tool on the free end's rim facing toward the axis; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.relief_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = -82.55, centre_z_mm = 0.0 }
@@ -507,7 +508,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø.61 grip over a strip of paper, the parted end {{process.grip_stickout_mm:in.2dot}} in out of the jaw fronts; the neck, seat and thread back into the chuck, touching nothing."
-datum = "Z0 (carriage DRO) the parted face's rim, touched with the AR tool in Op 150."
+zero = { offset = "Carriage DRO", z = "the parted face's rim" }
+datum = "The rim is touched with the AR tool in Op 150."
 diagram = { file = "diagrams/grip-end.svg", alt = "To scale: the arbor in the 3-jaw on its grip over a paper strip, the parted end .25 out; the AR tool facing the neck's stub off to the overall length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.grip_dia_mm}}", stock_diameter_mm = "{{cad.grip_dia_mm}}", stickout_mm = "{{process.grip_stickout_mm}}", minimum_diameter_mm = "{{cad.grip_dia_mm}}", support = "none" }
 
@@ -536,7 +538,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in parallel of the 1/8 thick set on edge, centred between the jaws; the arbor on it along the jaws, the grip end to the LEFT and the Ø.61 grip centred along the jaws: the grip end {{process.grip_inset_mm:in.2dot}} in from their left side (rule). The jaws grip the grip only; the neck, seat and thread lie between them clear of them."
-datum = "Programs dt-cone-gear-tl-keyed-arbor-01-flat to -08-walls-0630 (`cam:dt_cone_gear_tl_keyed_arbor`). `G54`: X0 the thread end (Setup 2's Z0), +X toward it; Y0 the arbor's axis, +Y toward the fixed jaw; Z0 the seat's top over the axis. 01 and 02 start with an `M6` for their end mill; the walls programs run on 02's."
+zero = { offset = "`G54`", x = "the thread end (Setup 2's Z0), +X toward it", y = "the arbor's axis, +Y toward the fixed jaw", z = "the seat's top over the axis" }
+datum = "Programs dt-cone-gear-tl-keyed-arbor-01-flat to -08-walls-0630 (`cam:dt_cone_gear_tl_keyed_arbor`). 01 and 02 start with an `M6` for their end mill; the walls programs run on 02's."
 diagram = { file = "diagrams/flat.svg", alt = "dt-cone-gear-tl-keyed-arbor-01-flat T1, to scale: from above, the arbor between the vise jaws, its grip centred in them; from the front, on the 1 in parallel, the 1/4 end mill at the witness flat's plane over the grip, come down over the neck." }
 envelope = { x_span_mm = ["{{cad.envelope_z_mm}}", 0.0], y_span_mm = ["{{cad.envelope_y_mm}}", 0.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.grip_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 11.43], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_quarter_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_one_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.grip_dia_mm}}", along_jaws_mm = "{{process.arbor_length_mm}}", part_height_mm = "{{cad.grip_dia_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-57.874, "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }

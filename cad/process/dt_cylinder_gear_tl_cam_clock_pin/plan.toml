@@ -335,7 +335,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round in the split bush: the sawn end {{process.tip_stickout_in:.2dot}} in out of the bush's front face (calipers' depth rod), end A toward the chuck; the bush in the 4-jaw, its slit midway between two jaws, jaws snug, then dialled in (Op 140) and tightened in turn. The rod between the bush and every cut stays the full shank. Each tool's point on centre height to the tailstock centre's point before its first cut."
-datum = "Z0 (carriage DRO) the sawn end, touched with the AR tool (Op 150); then the faced tip end, touched with the sharp-nose tool (Op 170). The shoulder is at Z−.0900: the {{cad.length_nominal_in:.3dot}} overall less the {{cad.shoulder_in:.3dot}} shank."
+zero = { offset = "Carriage DRO", z = "the sawn end, touched with the AR tool (Op 150); then the faced tip end, touched with the sharp-nose tool (Op 170)" }
+datum = "The shoulder is at Z−.0900: the {{cad.length_nominal_in:.3dot}} overall less the {{cad.shoulder_in:.3dot}} shank."
 diagram = { file = "diagrams/tip-face.svg", alt = "To scale: the blank turned round in the split bush, the sawn end .18 out; the AR tool faces it to the .280 length." }
 # The jaws hold the split bush (grip and stock its Ø.50); the tip is
 # step-turned toward the bush so the load section stays the full shank.

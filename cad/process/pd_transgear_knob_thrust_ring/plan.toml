@@ -132,7 +132,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the bar end faced in Op 10: the ring's front face."
+zero = { offset = "Carriage DRO", z = "the bar end faced in Op 10: the ring's front face" }
 diagram = { file = "diagrams/bar.svg", alt = "The 5/8 in bar in the 3-jaw: the AR tool facing the end to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
@@ -213,7 +213,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the Setup 1 faced end (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the ring axially: the jaw tips may stand proud of the chuck face."
-datum = "Z0 (carriage DRO): the parted face faced in Op 80, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length miked in Op 70 through a {{process.touch_leaf_in:.3dot}} feeler leaf, so the touch leaves no mark."
+zero = { offset = "Carriage DRO", z = "the parted face faced in Op 80, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end" }
+datum = "Z0 is preset from the length miked in Op 70 through a {{process.touch_leaf_in:.3dot}} feeler leaf, so the touch leaves no mark."
 diagram = { file = "diagrams/regrip.svg", alt = "The ring turned round, its front end in the jaws over a shim wrap with nothing behind it; the parted end faced to length from the miked length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 

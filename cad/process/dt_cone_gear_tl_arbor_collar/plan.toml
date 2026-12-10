@@ -133,7 +133,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.2dot}} × {{process.bar_length_in:g}} in piece: {{cad.stickout_in:.2dot}} in out of the jaw fronts, measured with the rule, and the rest of the piece behind them, in the jaws (at least {{process.chuck_grip_in:.2dot}} in gripped), its back end against the chuck face if it reaches it."
-datum = "Z0 (carriage DRO) the end faced in Op 20."
+zero = { offset = "Carriage DRO", z = "the end faced in Op 20" }
 diagram = { file = "diagrams/bar.svg", alt = "The 1-3/4 in piece in the 3-jaw, {{cad.stickout_in:.2dot}} out of the jaw fronts; the AR tool facing the end {{process.face_allowance_in:.2dot}} off to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
@@ -189,7 +189,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the {{process.saw_piece_in:g}} in piece of Ø{{process.stock_dia_c100_in:.2dot}} bar sawn in Op 10; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the end faced in Op 60."
+zero = { offset = "Carriage DRO", z = "the end faced in Op 60" }
 diagram = { file = "diagrams/bar-c100.svg", alt = "The 1 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} out of the jaw fronts; the AR tool facing the end {{process.face_allowance_in:.2dot}} off to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_c100_dia_mm}}", stock_diameter_mm = "{{cad.outer_c100_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_c100_dia_mm}}", support = "none" }
 
@@ -245,7 +245,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the {{process.saw_piece_in:g}} in piece of Ø{{process.stock_dia_c050_in:.2dot}} bar sawn in Op 10; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the end faced in Op 100."
+zero = { offset = "Carriage DRO", z = "the end faced in Op 100" }
 diagram = { file = "diagrams/bar-c050.svg", alt = "The 1/2 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} out of the jaw fronts; the AR tool facing the end {{process.face_allowance_in:.2dot}} off to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_c050_dia_mm}}", stock_diameter_mm = "{{cad.outer_c050_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_c050_dia_mm}}", support = "none" }
 

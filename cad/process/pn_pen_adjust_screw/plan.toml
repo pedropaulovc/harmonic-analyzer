@@ -238,7 +238,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the blank, the head end {{process.end_stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the head end, faced in Op 40: the eye's station and the head's length run from it."
+zero = { offset = "Carriage DRO", z = "the head end, faced in Op 40" }
+datum = "The eye's station and the head's length run from it."
 diagram = { file = "diagrams/head-end.svg", alt = "The blank in the 3-jaw, the head end out: faced square." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -10.16 }
@@ -281,7 +282,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw on the blank, the thread end {{process.end_stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the thread end as faced; the length is read with the calipers across both faces (Op 80), from the head end faced in Op 40."
+zero = { offset = "Carriage DRO", z = "the thread end as faced" }
+datum = "The length is read with the calipers across both faces (Op 80), from the head end faced in Op 40."
 diagram = { file = "diagrams/thread-end.svg", alt = "The blank turned round, the thread end out: faced to the screw's length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -314,7 +316,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each, its left end flush with the jaws' left face (a rule across both). The blank on its top edge along the jaws, the head end to the LEFT, set {{process.head_overhang_mm:in.2dot}} in out past the jaws' left face with the calipers' depth rod, never under .24; the 1 in offcut (Op 10) on the parallel's right end, so the moving jaw closes square. Tap both down onto the parallel while closing the vise. Under the eye nothing but air."
-datum = "Program pn-pen-adjust-screw-01-eye (`cam:pn_pen_adjust_screw`). `G54`: X0 the head end (faced in Op 40), +X along the blank; Y0 the blank's axis, +Y toward the fixed jaw; Z0 the top of the O.D. The file starts with an `M6` for the centre drill."
+zero = { offset = "`G54`", x = "the head end (faced in Op 40), +X along the blank", y = "the blank's axis, +Y toward the fixed jaw", z = "the top of the O.D." }
+datum = "Program pn-pen-adjust-screw-01-eye (`cam:pn_pen_adjust_screw`). The file starts with an `M6` for the centre drill."
 diagram = { file = "diagrams/eye.svg", alt = "To scale: the blank on a 1 x 4 in parallel on edge between the jaws, its head end .25 in out past the jaws' left face; the #54 drill through the eye .16 in from the head end, its point in the air under it; a 1 in offcut on the parallel's right end balances the jaws." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", 3.175], y_span_mm = ["{{cad.stock_dia_mm}}", 3.175], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.stock_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.eye_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_54_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along_jaws_mm = "{{cad.length_mm}}", part_height_mm = "{{cad.stock_dia_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.head_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -367,7 +370,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Thread end out, as in Setup 3: 3-jaw over a brass shim wrap on the head, the wrap trimmed to stay behind the jaw fronts; the thread end set {{process.spigot_stickout_mm:in.3dot}} in out of the jaw fronts with the calipers' depth rod (3 × the head's least Ø.245, the shop's limit for a step-turned hold); the head end toward the chuck."
-datum = "Z0 (carriage DRO) the thread end, touched with the AR tool. The shoulder is at Z−(the Op 80 length − {{process.shoulder_aim_in:.3dot}}), .025–.045 in out of the jaw fronts."
+zero = { offset = "Carriage DRO", z = "the thread end" }
+datum = "Touched with the AR tool. The shoulder is at Z−(the Op 80 length − {{process.shoulder_aim_in:.3dot}}), .025–.045 in out of the jaw fronts."
 diagram = { file = "diagrams/spigot.svg", alt = "To scale: the head in the 3-jaw over a shim wrap, the thread end .735 in out; the spigot turned to Ø.058 in .080 in steps toward the chuck; the AR tool's square left edge at the shoulder, .025–.045 in clear of the jaw fronts." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.spigot_stickout_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "none", load_diameter_mm = "{{process.head_load_dia_mm}}" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -18.669 }

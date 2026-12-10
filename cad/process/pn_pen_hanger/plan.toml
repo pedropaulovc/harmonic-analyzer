@@ -355,7 +355,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 7.25 in spoil plate on the two 1 in parallels of the 6 in set, bonded under its long edges (Op 40), on the vise bed between the jaws, centred; strap blank on the spoil plate, BACK up, gripped on its as-supplied edges, spoil plate left end .05–.15 inside blank left end (its right end then past the blank's). Close vise snug."
-datum = "Program pn-pen-hanger-01-strap (T1, T2, T3, T4). `G54`: X0 blank left end (strap top end .315 from X0), Y0 fixed jaw face, Z0 spoil plate top."
+zero = { offset = "`G54`", x = "blank left end (strap top end .315 from X0)", y = "fixed jaw face", z = "spoil plate top" }
+datum = "Program pn-pen-hanger-01-strap (T1, T2, T3, T4)."
 diagram = { file = "diagrams/strap.svg", alt = "Plan and section: strap blank across jaws on spoil plate, back up, 2x #29 screw holes, 2x 1/16 pin pilot holes and 14-tab outline." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.eighth_cutter_dia_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [38.1, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_29_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 38.1, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_min_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -544,7 +545,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from Setup 5: bonded hanger front up on support 1-2-3 block and screw jack, U-guide clamped between twin packing 1-2-3 blocks resting on 1-3/16 in parallel stacks (1/2 + 11/16 outer, 9/16 + 5/8 inner) clear above the flared strap edges."
-datum = "Program pn-pen-hanger-02-slots (T4). `G54`: X0 strap foot end (lower flange outer face), Y0 fixed-side packing block's inner face (U-guide outer side), Z0 flange far ends (higher of the two)."
+zero = { offset = "`G54`", x = "strap foot end (lower flange outer face)", y = "fixed-side packing block's inner face (U-guide outer side)", z = "flange far ends (higher of the two)" }
+datum = "Program pn-pen-hanger-02-slots (T4)."
 diagram = { file = "diagrams/slots.svg", alt = "Side view: 1/8 in end mill cutting both slots in line along X through the bonded brass U-guide's two flanges, clamped between twin packing 1-2-3 blocks on 1-3/16 in parallel stacks." }
 envelope = { x_span_mm = [49.69, "{{process.slot_cutter_dia_mm}}", "{{process.slot_cutter_dia_mm}}", 5.08], y_span_mm = [113.792, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.packing_support_mm}}", "{{process.packing_block_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.bond_seat_mm}}", 13.97], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 38.1], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.slot_projection_min_mm}}"] }
 # Jaws grip the twin packing 1-2-3 blocks (25.4 high x 76.2 along x 113.792 across

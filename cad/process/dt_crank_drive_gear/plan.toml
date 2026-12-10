@@ -388,7 +388,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø3 × {{process.blank_z_in:g}} in piece: {{process.s1_out_in:.2dot}} in out of the jaw fronts (rule), the other 1.10 in the jaws."
-datum = "Z0 (carriage DRO) the end faced in Op 10: the gear's chamfered face. Every size here is cut in this one chucking, so the outside runs true to the bore."
+zero = { offset = "Carriage DRO", z = "the end faced in Op 10: the gear's chamfered face" }
+datum = "Every size here is cut in this one chucking, so the outside runs true to the bore."
 diagram = { file = "diagrams/face.svg", alt = "To scale, from above: the 3 in piece in the 3-jaw {{process.s1_out_in:.2dot}} in out, the AR tool facing its end toward the axis; Z0 the faced end, the chamfered face." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s1_out_mm}}", minimum_diameter_mm = "{{process.neck_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -22.86 }
@@ -488,7 +489,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the turned Ø{{process.od_aim_in:.3dot}} over a strip of paper, the chamfered face pressed back flat on the ledge of the jaw step that takes it while the chuck is tightened; the parted face out, about {{process.s2_out_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the parted face's rim, touched with the AR tool in Op 90. The width is read out of the chuck."
+zero = { offset = "Carriage DRO", z = "the parted face's rim" }
+datum = "Touched with the AR tool in Op 90. The width is read out of the chuck."
 diagram = { file = "diagrams/north.svg", alt = "To scale, from above: the blank in the 3-jaw on its turned outside, its chamfered face back on the jaws' step, the parted face {{process.s2_out_in:.2dot}} in out; the AR tool facing the neck's stub off toward the axis." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.tips_dia_mm}}", stock_diameter_mm = "{{cad.tips_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{cad.tips_dia_mm}}", support = "none" }
 
@@ -558,7 +560,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 64 }
 holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. The blank on its seat over the key: parted face on the shoulder, chamfered face against the Ø{{process.collar_dia_in:.2dot}} collar MHA-DT-03-TL-04, the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb, dry: clamped across its whole width, the rim {{process.rim_past_collar_in:.2dot}} past the collar. No tail centre. The head's spindle locked for every cut."
-datum = "Program dt-crank-drive-gear-01-teeth (`cam:dt_crank_drive_gear`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the chamfered face at the cutter's height, +X toward the tail (Op 180); Z0 the cutter's central plane where it crosses the gear's axis {{cad.tips_crossing_nominal_mm:in.2dot}} from the chamfered face (Op 200); Y0 the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the blank's outside, +Y into the blank (Op 210)."
+zero = { offset = "`G54`", x = "the chamfered face at the cutter's height, +X toward the tail", y = "the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the blank's outside, +Y into the blank", z = "the cutter's central plane where it crosses the gear's axis {{cad.tips_crossing_nominal_mm:in.2dot}} from the chamfered face" }
+datum = "Program dt-crank-drive-gear-01-teeth (`cam:dt_crank_drive_gear`); it loads no tool and runs on the cutter's own touch-offs. X0 is set in Op 180, Z0 in Op 200, Y0 in Op 210."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-drive-gear-01-teeth, to scale. From the front: the head's 3-jaw tilted 12°, the arbor, the blank on it against the collar and nut, the cutter's edge at the axis's height. From above: the cutter on the operator's side at its Y entry behind the parted face, the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}", "{{process.rim_over_plane_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"

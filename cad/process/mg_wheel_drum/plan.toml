@@ -126,7 +126,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the bar end faced in Op 10."
+zero = { offset = "Carriage DRO", z = "the bar end" }
+datum = "Z0 faced in Op 10."
 diagram = { file = "diagrams/bar.svg", alt = "The 7/8 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} out of the jaw fronts: the AR tool faces {{process.face_allowance_in:.2dot}} off the end, fed in to the centre; Z0 on the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
@@ -223,7 +224,8 @@ holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}
 # most .001, which only shortens it, stays well inside the length band
 # (traveler review r3 of ruling Q10's PR: the budget is a plan comment, not
 # a printed row).
-datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length read in Op 80."
+zero = { z = "the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end" }
+datum = "Z0 preset from the length read in Op 80."
 diagram = { file = "diagrams/regrip.svg", alt = "The drum turned round, {{process.regrip_grip_in:.2dot}} of its outside in the jaws over the brass shim wrap with nothing behind it; the AR tool faces the parted end to length, fed in to the bore." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
