@@ -628,7 +628,8 @@ indexing = "none"
 uses = ["hacksaw"]
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the piece, {{process.s2_out_in:.2dot}} in out of the jaw fronts (rule), at least .80 in the jaws; drawn out again for each blank. Pieces and gears: the table 'Pieces'."
-datum = "Z0 (carriage DRO) the end faced in Op 20: the blank's first face. Outside, bore and part-off are cut in that one chucking, so the outside runs true to the bore."
+zero = { offset = "Carriage DRO", z = "the end faced in Op 20: the blank's first face" }
+datum = "Outside, bore and part-off are cut in that one chucking, so the outside runs true to the bore."
 diagram = { file = "diagrams/face.svg", alt = "To scale, from above: a piece in the 3-jaw {{process.s2_out_in:.2dot}} in out, the AR tool facing its end toward the axis; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 19.05, stock_diameter_mm = 19.05, stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = 16.73, support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{process.s2_chuck_z_mm}}" }
@@ -722,7 +723,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the 1.5 in piece, {{process.s2_out_in:.2dot}} in out of the jaw fronts (rule), the rest in the jaws."
-datum = "Z0 (carriage DRO) the end faced in Op 90: the blank's first face. All in one chucking, as Setup 2."
+zero = { offset = "Carriage DRO", z = "the end faced in Op 90: the blank's first face" }
+datum = "All in one chucking, as Setup 2."
 diagram = { file = "diagrams/face24.svg", alt = "To scale, from above: the 5/8 C675 piece in the 3-jaw {{process.s2_out_in:.2dot}} in out, the AR tool facing its end; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.piece_min_dia_mm}}", stock_diameter_mm = "{{process.piece_min_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.od_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{process.s2_chuck_z_mm}}" }
@@ -810,7 +812,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the blank's turned outside over a strip of paper, the parted face (no dab) out, {{process.s4_out_in:.2dot}} in out of the jaw fronts; tapped back square with a soft mallet before the jaws are fully tight."
-datum = "Z0 (carriage DRO) the parted face's rim, touched with the AR tool. The width is miked out of the chuck."
+zero = { offset = "Carriage DRO", z = "the parted face's rim" }
+datum = "Z0 touched with the AR tool. The width is miked out of the chuck."
 diagram = { file = "diagrams/width.svg", alt = "To scale, from above: a blank in the 3-jaw on its turned outside, the parted face {{process.s4_out_in:.2dot}} in out; the AR tool facing it toward the axis." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.od_min_mm}}", stock_diameter_mm = "{{process.od_min_mm}}", stickout_mm = "{{process.s4_out_mm}}", minimum_diameter_mm = "{{cad.bore_dia_mm}}", support = "none" }
 
@@ -895,7 +898,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the 2.5 in C675 piece, {{process.s6_out_in:.2dot}} in out of the jaw fronts (rule), the rest in the jaws; no tailstock. Each piece in turn: T012's, then T018's. The gear's outside is turned in one step and the neck plunged with the blade toward the chuck, each plunge finished before the next, so the uncut bar is always between the cut and the jaws. Never a pass back over a finished step."
-datum = "Z0 (carriage DRO) the end faced in Op 210: the gear's free face. The outside, bore and neck are cut in this one chucking."
+zero = { offset = "Carriage DRO", z = "the end faced in Op 210: the gear's free face" }
+datum = "The outside, bore and neck are cut in this one chucking."
 diagram = { file = "diagrams/faceend.svg", alt = "To scale, from above: T018's 2.5 in piece, Ø.625, {{process.s6_out_in:.2dot}} in out of the 3-jaw; the AR tool facing its sawn end toward the axis; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.piece_min_dia_mm}}", stock_diameter_mm = "{{process.piece_min_dia_mm}}", stickout_mm = "{{process.s6_out_mm}}", minimum_diameter_mm = "{{process.neck_mm}}", support = "none", load_diameter_mm = "{{process.piece_min_dia_mm}}" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{process.s6_chuck_z_mm}}" }
@@ -1007,7 +1011,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table'
 machine_ref = "pm-30mv"
 indexing = "none"
 holding = "The piece's bar in the dividing head's 3-jaw, the jaw faces {{process.bs0_out_in:.2dot}} from the gear's free face (rule): .30 of bar out beyond the neck's step, 1.25 in the jaws. The outside indicated {{process.bar_tir_in:.4dot}} TIR. No tail centre. Indexing: each gear's own, by the table 'Gears' (T012 the direct plate, T018 plate A). The dividing head's spindle locked for every cut. For the probe: a 1-2-3 block standing 3 in tall under the axis's line, 2 to 4 in past the free face."
-datum = "Program dt-cone-gear-01-bar-end (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 310). `G54`: X0 the free face, +X away from the dividing head (Op 310); Z0 the cutter's central plane on the gear's axis (Op 330); Y0 the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the outside, +Y into the work (Op 340). Each pass enters by Y at .5 in/min."
+zero = { offset = "`G54`", x = "the free face; +X away from the dividing head (Op 310)", y = "the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the outside; +Y into the work (Op 340)", z = "the cutter's central plane on the gear's axis (Op 330)" }
+datum = "Program dt-cone-gear-01-bar-end (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 310). Each pass enters by Y at .5 in/min."
 diagram = { file = "diagrams/teeth-bar.svg", alt = "dt-cone-gear-01-bar-end, to scale, from above: the piece in the dividing head's 3-jaw, the neck and the gear at its end; the cutter on the operator's side with its centre .010 behind the gear's finished back face, the Y entry and the +X feed to .05 past the free face arrowed; its rim clear of the bar's step and the jaws." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", 8.0], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.stub_arbor_out_mm}}", shortest_tool_mm = "{{process.stub_arbor_out_mm}}" }
 vise_hold = "other"
@@ -1139,7 +1144,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Ops 410–460: 3-jaw on the 2.0 in piece of 3/4 C360, {{process.bush_out_in:.2dot}} in out; one bush at a time, T012's then T018's: Ops 410 and 420, its drill (Op 430 for T012's, Op 440 for T018's), Op 450, then Op 460 at the bench vise. Ops 470 and 480: 3-jaw on the split bush, jaw 1 against its slit, the gear in it with its sawn end {{process.gear_out_of_bush_in:.2dot}} out of the bush's face."
-datum = "Ops 410–450: Z0 (carriage DRO) the piece's faced end. Ops 470 and 480: Z0 the gear's sawn end's rim, touched with the AR tool; the width is miked out of the bush."
+zero = { offset = "Carriage DRO", z = "Ops 410–450: the piece's faced end. Ops 470 and 480: the gear's sawn end's rim" }
+datum = "Ops 470 and 480: Z0 touched with the AR tool; the width is miked out of the bush."
 diagram = { file = "diagrams/bushface.svg", alt = "To scale, from above: the 2.0 in piece of 3/4 C360 {{process.bush_out_in:.2dot}} in out of the 3-jaw; the AR tool facing its end toward the axis; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 19.05, stock_diameter_mm = 19.05, stickout_mm = "{{process.bush_out_mm}}", minimum_diameter_mm = 7.3558, support = "none" }
 
@@ -1251,7 +1257,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table'
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 24 }
 holding = "The round arbor MHA-DT-03-TL-07 by its Ø.61 grip in the dividing head's 3-jaw, its shoulder {{process.round_standoff_in:.2dot}} or more from the jaw faces. T024 on its seat, first face on the shoulder, the collar TL-08 against the parted face, the #8-32 nut at {{process.round_nut_torque_in_lb:g}} in-lb, dry. No tail centre. The dividing head's spindle locked for every cut. For the probe: a 1-2-3 block standing 3 in tall under the axis's line, 2 to 4 in past the arbor's end."
-datum = "Program dt-cone-gear-02-round-arbor (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 520). `G54`: X0 the blank's parted face, +X away from the dividing head (Op 520); Z0 the cutter's central plane on the arbor's axis, touched on the 1-2-3 block (Op 550); Y0 the tooth tip {{process.first_run_shallow_in:.3dot}} short of the outside (Op 560)."
+zero = { offset = "`G54`", x = "the blank's parted face; +X away from the dividing head (Op 520)", y = "the tooth tip {{process.first_run_shallow_in:.3dot}} short of the outside (Op 560)", z = "the cutter's central plane on the arbor's axis (Op 550)" }
+datum = "Program dt-cone-gear-02-round-arbor (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 520). Z0 touched on the 1-2-3 block."
 diagram = { file = "diagrams/teeth-round.svg", alt = "dt-cone-gear-02-round-arbor, to scale, from above: the round arbor in the dividing head's 3-jaw, T024 against its shoulder, the collar and nut; the #5 cutter on the operator's side, its centre .05 behind the blank's first face, the Y entry and the +X feed arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", 7.0], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.stub_arbor_out_mm}}", shortest_tool_mm = "{{process.stub_arbor_out_mm}}" }
 vise_hold = "other"
@@ -1355,7 +1362,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table'
 machine_ref = "pm-30mv"
 indexing = "none"
 holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the dividing head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces, by the kit sheet MHA-DT-03-TL-05's steps 10–13. Each blank by its steps 14–36: on the key to the shoulder, its collar (table 'Gears'), the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb dry, the tail centre in the arbor's end. Indexing: each blank's own plate and circle, by the table 'Gears'. The dividing head's spindle locked for every cut. For the probe: a 1-2-3 block standing 3 in tall under the axis's line, 2 to 4 in past the tailstock."
-datum = "Program dt-cone-gear-03-keyed (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 630). `G54`: X0 the blank's parted face, +X away from the dividing head (Op 630); Z0 the cutter's central plane on the arbor's axis, touched on the 1-2-3 block at each cutter range (Op 690); Y0 the tooth tip {{process.first_run_shallow_in:.3dot}} short of each blank's outside (Op 710)."
+zero = { offset = "`G54`", x = "the blank's parted face; +X away from the dividing head (Op 630)", y = "the tooth tip {{process.first_run_shallow_in:.3dot}} short of each blank's outside (Op 710)", z = "the cutter's central plane on the arbor's axis (Op 690)" }
+datum = "Program dt-cone-gear-03-keyed (`cam:dt_cone_gear`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 630). Z0 touched on the 1-2-3 block at each cutter range."
 diagram = { file = "diagrams/teeth-keyed.svg", alt = "dt-cone-gear-03-keyed, to scale, from above: the keyed arbor between the dividing head's 3-jaw and the tail centre, T120 on it with the Ø1.75 collar and nut; the #2 cutter on the operator's side, its centre .05 behind the blank's first face, the Y entry into the blank's corner and the +X feed arrowed." }
 envelope = { x_span_mm = 80.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", 33.0], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.stub_arbor_out_mm}}", shortest_tool_mm = "{{process.stub_arbor_out_mm}}" }
 vise_hold = "other"

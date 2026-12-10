@@ -171,7 +171,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.2dot}} in out of the jaw fronts (rule)."
-datum = "Z0 (carriage DRO): the bar end faced in Op 10, the cup's front face as supplied (MHA-PD-00 step 24 faces it again at fit-up). Hole depths run from it by the tailstock quill scale."
+zero = { offset = "Carriage DRO", z = "the bar end, the cup's front face as supplied (MHA-PD-00 step 24 faces it again at fit-up)" }
+datum = "Z0 faced in Op 10. Hole depths run from it by the tailstock quill scale."
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 7/8 in bar in the 3-jaw, front end out; the AR tool facing the end to Z0, the front face; hatched, the face it takes off. The outside, the pilot, the #33 hole and the part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 22.225, stock_diameter_mm = 22.225, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.outside_dia_least_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -15.24 }
@@ -294,7 +295,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the front face (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly (the pilot's wall is about .095); the parted end about .20 in out. Nothing seats the cup axially, so Tailstock thrust (standing page) is met by light hand feeds: the pocket is plunged by hand in light steps over the #33 hole, and the rear face is read again after it (Op 140)."
-datum = "Z0 (carriage DRO): the rear face, {{cad.rear_face_length_in:.2dot}} from the front face, preset from the length read in Op 100 through a {{process.touch_leaf_in:.3dot}} feeler leaf. The pocket's depth runs from it by the tailstock quill scale."
+zero = { offset = "Carriage DRO", z = "the rear face, {{cad.rear_face_length_in:.2dot}} from the front face" }
+datum = "Z0 preset from the length read in Op 100 through a {{process.touch_leaf_in:.3dot}} feeler leaf. The pocket's depth runs from it by the tailstock quill scale."
 diagram = { file = "diagrams/regrip.svg", alt = "To scale: the cup turned round, the front end's {{process.regrip_grip_in:.2dot}} in the jaws over a shim wrap, nothing behind it; the AR tool facing the parted end to Z0, the rear face; the head pocket has its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outside_dia_mm}}", stock_diameter_mm = "{{cad.outside_dia_mm}}", stickout_mm = 5.08, minimum_diameter_mm = "{{cad.outside_dia_mm}}", support = "none" }
 

@@ -404,7 +404,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the piece, one end {{process.face_stickout_in:.2dot}} in out of the jaw fronts (rule), the rest back through the chuck. The end out is end T (its burr unfiled): mark the bar beside it with a felt pen."
-datum = "Z0 the faced end T."
+zero = { offset = "Tailstock quill scale", z = "the faced end T" }
 diagram = { file = "diagrams/face.svg", alt = "To scale: the piece in the 3-jaw {{process.face_stickout_in:.2dot}} in out, the AR tool on the free end's rim facing toward the axis." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.face_stickout_mm}}", minimum_diameter_mm = "{{process.bar_dia_mm}}", support = "none" }
 
@@ -466,7 +466,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw on the other end, end T {{process.stickout_in:.2dot}} in out of the jaw fronts (rule), about .48 in the jaws. Ops 60–90: wipe end T's centre hole; a dab of {{fluid.centre}} on the MT3 dead centre's point; bring it in, the quill snug and locked. Feel the centre again before each pass: the shaft lengthens as it warms. From Op 100 (Op 90 swaps them): the MT3 live centre in end T, the quill snug and locked. Land 1's passes on the follow rest (Ops 60 and 100): it bolts to the saddle's headstock side, its two fingers (top and back) ahead of the AR tool toward the chuck. Bolted on, measure its lead L with the rule, from the AR tool's point to the fingers' chuck-side faces, and write it: under {{process.rest_lead_max_in:.2dot}}; if not, slide the rest along the saddle and measure again. Before each such pass, spindle stopped, the tool at the pass's start: bring each finger in onto the diameter the pass has not yet cut until it just touches, a drop of {{fluid.finish}} on each, and lock them. Drop the power feed at DRO Z−({{process.rest_feed_off_z_in:.3dot}} − L) and hand-feed to Z−({{process.rest_stop_z_in:.3dot}} − L), the fingers' faces then {{process.rest_clear_in:.2dot}} short of the collar's face; stop the spindle and back them off; on a full-length pass, start it again and feed on to Z-{{process.rough_seat_z_in:.3dot}}."
-datum = "Z0 (carriage DRO) end T, set by each tool on its rim before it cuts a station; every station is −Z from it. Cross-slide DRO in inch diameter mode."
+zero = { offset = "Carriage DRO", z = "end T" }
+datum = "Z0 set by each tool on end T's rim before it cuts a station; every station is −Z from it. Cross-slide DRO in inch diameter mode."
 diagram = { file = "diagrams/turn.svg", alt = "To scale: the piece in the 3-jaw {{process.stickout_in:.2dot}} in out, the MT3 dead centre in end T (Z0); the AR tool roughing the lands toward the chuck, the follow rest's fingers a lead L ahead of it on the diameter it has not yet cut, the finished lands dashed." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.land_2_dia_least_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = -196.85, centre_z_mm = 0.0 }
@@ -632,7 +633,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a brass shim wrap on land 1 (a sliding fit: the shim keeps the jaws off it), the stub's end {{process.tip_stickout_in:.2dot}} in out of the jaw fronts (rule): .15 of land 1 shows. The collar and the journal's end back through the chuck in the spindle bore, touching nothing."
-datum = "Z0 (carriage DRO) the tip: the AR tool's point touched on the step, DRO Z-{{process.tip_from_step_in:.4dot}}."
+zero = { offset = "Carriage DRO", z = "the tip" }
+datum = "The AR tool's point touched on the step, DRO Z-{{process.tip_from_step_in:.4dot}}."
 diagram = { file = "diagrams/tip.svg", alt = "To scale: land 1 in the 3-jaw over the shim wrap, land 2 and the stub out; the AR tool facing the stub off to the tip, {{process.tip_from_step_in:.3dot}} from the step." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.land_1_dia_ref_mm}}", stock_diameter_mm = "{{cad.land_1_dia_ref_mm}}", stickout_mm = "{{process.tip_stickout_mm}}", minimum_diameter_mm = "{{cad.land_2_dia_least_mm}}", support = "none" }
 
@@ -691,7 +693,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "4-jaw on land 1 over a brass shim strip under each jaw, the collar's tip-side face {{process.journal_gap_in:.2dot}} in from the jaw fronts (rule), the tip back in the spindle bore: the collar, the roughed journal and the stub stand {{process.journal_stickout_in:.2dot}} in out. Ops 200–220: the steady rest's fingers on the roughed journal beside the stub. From Op 230: the MT3 live centre in the stub's centre hole, the quill snug and locked, and the steady rest off."
-datum = "Z0 (carriage DRO): for Op 230 the collar's roughed thrust face; from Op 240 the faced thrust face, set there. Stations +Z from it toward the tailstock. Cross-slide DRO in inch diameter mode."
+zero = { offset = "Carriage DRO", z = "for Op 230 the collar's roughed thrust face; from Op 240 the faced thrust face, set there" }
+datum = "Stations +Z from Z0 toward the tailstock. Cross-slide DRO in inch diameter mode."
 diagram = { file = "diagrams/journal.svg", alt = "To scale: land 1 in the 4-jaw over shim strips, the collar, the roughed journal and the stub out, the steady rest's fingers on the roughed journal beside the stub; the AR tool facing the stub's end." }
 lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{cad.land_1_dia_ref_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.journal_stickout_mm}}", minimum_diameter_mm = "{{cad.land_1_dia_least_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = -9.53, centre_z_mm = 68.956 }
@@ -797,7 +800,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in parallel of the 1/8 thick set on edge, centred between the jaws; the shaft on it along the jaws, the journal to the LEFT, the collar outside the jaws' left side with its tip-side face 1/16 in from it (rule). The jaws grip land 1 along its whole length; tap it down onto the parallel while closing. Land 1's top stands {{process.jaw_top_over_land_mm:in.3dot}} under the jaw tops: the cutter works down between the jaw faces."
-datum = "Program dt-cone-gear-shaft-01-keyseat (`cam:dt_cone_gear_shaft`). `G54`: X0 the collar's tip-side face, +X toward the tip; Y0 the shaft's axis, +Y toward the fixed jaw; Z0 land 1's top over the axis. The file opens with `M6 T1`: the end mill goes in there."
+zero = { offset = "`G54`", x = "the collar's tip-side face, +X toward the tip", y = "the shaft's axis, +Y toward the fixed jaw", z = "land 1's top over the axis" }
+datum = "Program dt-cone-gear-shaft-01-keyseat (`cam:dt_cone_gear_shaft`). The file opens with `M6 T1`: the end mill goes in there."
 diagram = { file = "diagrams/keyseat.svg", alt = "dt-cone-gear-shaft-01-keyseat T1, to scale: from above, the shaft between the vise jaws, the collar outside their left side, the 1/16 end mill in the keyseat; from the front, the shaft on the 1 in parallel under the jaw tops." }
 envelope = { x_span_mm = ["{{cad.envelope_z_mm}}", 0.0], y_span_mm = ["{{cad.envelope_y_mm}}", 0.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 8.4582], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.land_1_dia_ref_mm}}", along_jaws_mm = "{{process.shaft_length_mm}}", part_height_mm = "{{cad.land_1_dia_ref_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.front_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }

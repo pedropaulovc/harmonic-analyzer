@@ -601,7 +601,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the slice's sawn rim, {{process.s1_grip_in:.2dot}} in the jaws and {{process.s1_out_in:.2dot}} out of the jaw fronts (rule), square by eye; jaws tight. Nothing seats it: the bore is opened in light hand-fed steps before the boss and web face are cut, and the cam face is touched again after it (Op 80)."
-datum = "Z0 (carriage DRO) the out face, faced in the first op: the cam face. The bore is cut first, then the boss and its shoulder (the web face) from Z0, in this one chucking, so the web face is square to the bore."
+zero = { offset = "Carriage DRO", z = "the out face, faced in the first op: the cam face" }
+datum = "The bore is cut first, then the boss and its shoulder (the web face) from Z0, in this one chucking, so the web face is square to the bore."
 diagram = { file = "diagrams/chuck1.svg", alt = "To scale: the slice in the 3-jaw {{process.s1_out_in:.2dot}} in out; faced, the bore drilled and reamed through, then the Ø1.92 boss turned .182 long to the web face." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.slice_dia_mm}}", stock_diameter_mm = "{{process.slice_dia_mm}}", stickout_mm = "{{process.s1_out_mm}}", minimum_diameter_mm = "{{cad.bore_dia_mm}}", support = "none" }
 # -s1_out_mm (-6.35): full pre-facing stickout from jaw fronts.
@@ -705,7 +706,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø1.92 boss its full .182, the web face flat on the three jaw fronts (tapped down onto them with a brass rod before the jaws are tightened); the sawn back face {{process.s2_out_in:.2dot}} in out."
-datum = "Z0 (carriage DRO) the sawn back face's rim, touched with the AR tool. The thickness is read out of the chuck."
+zero = { offset = "Carriage DRO", z = "the sawn back face's rim" }
+datum = "The rim is touched with the AR tool. The thickness is read out of the chuck."
 diagram = { file = "diagrams/chuck2.svg", alt = "To scale: the blank reversed, the boss in the jaws, the web face on the jaw fronts; the AR tool facing the back face toward the bore." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.boss_dia_mm}}", stock_diameter_mm = "{{process.slice_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{cad.bore_dia_mm}}", support = "none" }
 # Max .37 slice (Op 10) - .02 cam face - .181 min boss = .169 in (4.2926 mm) worst-case from jaw fronts.
@@ -749,7 +751,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The gang arbor by its Ø.61 grip in the 3-jaw, {{process.grip_min_in:.2dot}} in or more in the jaws, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw fronts (calipers' depth rod); ten blanks on its seat, back faces toward the shoulder, the C175 collar and the nut on; the MT3 live centre in its tail centre, the quill snug and locked."
-datum = "Z0 (carriage DRO) blank 1's back face, on the shoulder: blank k's rim from (k − 1) × .300 to .118 further."
+zero = { offset = "Carriage DRO", z = "blank 1's back face, on the shoulder" }
+datum = "Blank k's rim from (k − 1) × .300 to .118 further."
 diagram = { file = "diagrams/gang.svg", alt = "To scale: the gang arbor in the 3-jaw by its grip, ten blanks on the seat against the shoulder, the collar and nut, the live centre in the tail; the AR tool turning the ten rims." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.grip_dia_mm}}", stock_diameter_mm = "{{process.slice_dia_mm}}", stickout_mm = "{{process.gang_out_mm}}", minimum_diameter_mm = "{{process.relief_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{process.beam_start_mm}}", centre_z_mm = "{{process.beam_end_mm}}" }
@@ -807,7 +810,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 120 }
 holding = "The gang arbor by its Ø.61 grip in the BS-0's 3-jaw, {{process.grip_min_in:.2dot}} in or more in the jaws, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw fronts; the ten blanks clamped as Setup 4 left them. The BS-0 tailstock's centre in the arbor's tail centre, snug, locked. The head's spindle locked for every cut."
-datum = "Programs dt-cylinder-gear-01-teeth and dt-cylinder-gear-02-notch (`cam:dt_cylinder_gear`); they load no tool and run on the cutter's and the saw's own touch-offs. `G54`: X0 blank 1's back face, +X toward the tailstock; Y0 the cutting tool's tip {{process.first_run_shallow_in:.3dot}} short of the tips (the cutter) or on the tips' circle (the saw), +Y into the gang, and for the probe's moves before them the gang's axis; Z0 the gang's axis, the tool's central plane there."
+zero = { offset = "`G54`", x = "blank 1's back face, +X toward the tailstock", y = "the cutting tool's tip {{process.first_run_shallow_in:.3dot}} short of the tips (the cutter) or on the tips' circle (the saw), +Y into the gang, and for the probe's moves before them the gang's axis", z = "the gang's axis, the tool's central plane there" }
+datum = "Programs dt-cylinder-gear-01-teeth and dt-cylinder-gear-02-notch (`cam:dt_cylinder_gear`); they load no tool and run on the cutter's and the saw's own touch-offs."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-cylinder-gear-01-teeth, to scale, from above: the gang on the arbor between the BS-0's 3-jaw and its tailstock; the cutter on the operator's side at its Y entry in the air .33 behind blank 1's back face, the feed +X arrowed past blank 10." }
 envelope = { x_span_mm = 170.0, y_span_mm = 105.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.rim_over_axis_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.saw_arbor_nose_mm}}" }
 vise_hold = "other"
@@ -1031,7 +1035,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by sheet MHA-DT-12-TL-00 steps 13–22. Each gear on it by steps 23–29: bore on the stub, cam boss out, its notch over the clock pin, turned clockwise onto it, the washer and screw snug."
-datum = "The fixture's stub (the bore) and clock pin (the notch) set the cam's throw and its phase; Z0 (carriage DRO) the web face, touched beyond the boss."
+zero = { offset = "Carriage DRO", z = "the web face" }
+datum = "The fixture's stub (the bore) and clock pin (the notch) set the cam's throw and its phase; the web face is touched beyond the boss."
 diagram = { file = "diagrams/cam.svg", alt = "To scale: a gear on the cam fixture in the 4-jaw, its boss out, turning eccentric to the bore; the AR tool roughing the boss toward the cam." }
 lathe_hold = "other"
 # Fixture body 1.00 thick gripped >= .50 in 4-jaw (TL-00 step 14: face >= .30 clear) + max .120 rim -> web face (Z0) <= .620 in (15.748 mm) from jaw fronts.

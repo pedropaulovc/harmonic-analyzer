@@ -260,7 +260,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the slice's Ø{{process.bar_dia_in:.3dot}} outside, {{process.s2_out_mm:in.2dot}} in out of the jaw fronts (rule); either sawn face out: it becomes the back face."
-datum = "Z0 (carriage DRO): the back face, faced in Op 20."
+zero = { offset = "Carriage DRO", z = "the back face, faced in Op 20" }
 diagram = { file = "diagrams/lathe-back.svg", alt = "To scale: the 4 in slice {{process.s2_out_mm:in.2dot}} out of the 3-jaw; the AR facing the sawn end to Z0, the back face; hatched, the face it takes off. The register's back length comes next (Op 30)." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 101.6, stock_diameter_mm = 101.6, stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{cad.register_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -17.78 }
@@ -305,7 +305,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on {{process.s3_grip_in:.2dot}} of the register length turned in Op 30, the back face toward the chuck, about {{process.s3_out_mm:in.2dot}} out of the jaw fronts before facing (.60 once faced; rule); the raw Ø{{process.bar_dia_in:.3dot}} ring out."
-datum = "Z0 (carriage DRO): the front face, faced in Op 60 at 1.000 from the back face, preset from the thickness L read in Op 50."
+zero = { offset = "Carriage DRO", z = "the front face, faced in Op 60 at 1.000 from the back face" }
+datum = "Z0 preset from the thickness L read in Op 50."
 diagram = { file = "diagrams/lathe-front.svg", alt = "To scale: the slice turned round, {{process.s3_grip_in:.2dot}} of its Ø3.25 register in the 3-jaw, the raw ring out; the AR facing the sawn front face to Z0, 1.000 from the back face; hatched, what it takes off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.register_dia_mm}}", stock_diameter_mm = 101.6, stickout_mm = "{{process.s3_out_mm}}", minimum_diameter_mm = "{{cad.register_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -19.05 }
@@ -361,7 +362,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat), a 1 in parallel along each jaw. The body back face down on both parallels, front face up, gripped across the register, centred along the jaws; tap it down onto both while closing the vise. The front face then stands {{process.front_over_jaws_mm:in.3dot}} above the jaw tops: the probe reaches the register all round."
-datum = "Program dt-cylinder-gear-tl-cam-fixture-01-holes; Op 200 only, dt-cylinder-gear-tl-cam-fixture-02-pin-deepen (`cam:dt_cylinder_gear_tl_cam_fixture`). `G54`: X0 Y0 the register's axis (3D probe, Ops 100–110), +Y toward the fixed jaw; Z0 the front face (Op 120). The stub hole at X0 Y{{cad.stub_hole_offset_mm:in.4dot}}, the clock-pin hole at X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}}. The body disturbed before the spots: seat it again, repeat Ops 100–120. Disturbed after: seat it, Ops 100–120, then turn it until the centre drill jogged over each hole and lowered centres in it; run the file again from its start."
+zero = { offset = "`G54`", x = "the register's axis (3D probe, Ops 100–110)", y = "the register's axis (3D probe, Ops 100–110), +Y toward the fixed jaw", z = "the front face (Op 120)" }
+datum = "Program dt-cylinder-gear-tl-cam-fixture-01-holes; Op 200 only, dt-cylinder-gear-tl-cam-fixture-02-pin-deepen (`cam:dt_cylinder_gear_tl_cam_fixture`). The stub hole at X0 Y{{cad.stub_hole_offset_mm:in.4dot}}, the clock-pin hole at X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}}. The body disturbed before the spots: seat it again, repeat Ops 100–120. Disturbed after: seat it, Ops 100–120, then turn it until the centre drill jogged over each hole and lowered centres in it; run the file again from its start."
 diagram = { file = "diagrams/mill.svg", alt = "To scale, a section through the register's axis and the stub hole: the body back face down on the parallels, gripped across the register, its front face {{process.front_over_jaws_mm:in.3dot}} above the jaw tops; the 23/64 drill through the stub hole at Y{{cad.stub_hole_offset_mm:in.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the back face. From above: both holes, X0 Y0 the register's axis." }
 envelope = { x_span_mm = ["{{cad.register_dia_mm}}", 6.35], y_span_mm = ["{{cad.register_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.front_face_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.front_face_min_mm}}", "{{process.stub_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_3740_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spot_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.register_dia_mm}}", along_jaws_mm = "{{cad.register_dia_mm}}", part_height_mm = "{{cad.front_face_station_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-38.0619, -38.0619], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }

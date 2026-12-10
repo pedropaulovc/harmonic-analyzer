@@ -180,7 +180,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the ground O.D., {{process.end_stickout_in:.2dot}} in out of the collet's nose; the rest of the blank back through the collet into the holder's bore. The O.D. and the collet wiped dry; the nut tightened with the ER-32 spanner."
-datum = "Z0 (carriage DRO) end A, faced in Op 20."
+zero = { offset = "Carriage DRO", z = "end A, faced in Op 20" }
 diagram = { file = "diagrams/end-a.svg", alt = "The blank in the ER-32 collet, end A out a half inch: faced square." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -203,7 +203,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the trial offcut, {{process.end_stickout_in:.2dot}} in out of the collet's nose; the nut tightened with the ER-32 spanner."
-datum = "Z0 (carriage DRO) the offcut's end, faced in Op 40, touched with the ball turner's tip in Op 80."
+zero = { offset = "Carriage DRO", z = "the offcut's end, faced in Op 40" }
+datum = "Z0 touched with the ball turner's tip in Op 80."
 diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the ER-32 collet: its end faced square." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -289,7 +290,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page), flipped end for end: the {{process.collet_mm:d}} mm collet on the O.D., {{process.end_stickout_in:.2dot}} in out of the collet's nose, end A back through the collet into the holder's bore; the nut tightened with the ER-32 spanner."
-datum = "DRO Z touched on end B with the facing tool before each skim (Op 140), and with the ball turner's tip in Op 170."
+zero = { offset = "DRO", z = "end B" }
+datum = "DRO Z touched with the facing tool before each skim (Op 140), and with the ball turner's tip in Op 170."
 diagram = { file = "diagrams/end-b.svg", alt = "The shaft flipped end for end in the ER-32 collet, end B out: faced to length." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -368,7 +370,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page), flipped end for end again: the {{process.collet_mm:d}} mm collet on the O.D., {{process.end_stickout_in:.2dot}} in out of the collet's nose, crown B back through the collet into the holder's bore; the nut tightened with the ER-32 spanner."
-datum = "DRO Z zeroed with the ball turner's tip on end A (faced in Op 20) in Op 250."
+zero = { offset = "DRO", z = "end A (faced in Op 20)" }
+datum = "DRO Z zeroed with the ball turner's tip in Op 250."
 diagram = { file = "diagrams/end-a-chamfer.svg", alt = "The shaft flipped end for end again in the ER-32 collet, end A out: its corner roughed off with a 45° chamfer." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 

@@ -285,7 +285,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "4-jaw on the square, each jaw on the middle of a face, one sawn end {{process.stickout_in:.2dot}} out of the jaw fronts (rule), about {{process.grip_in:.2dot}} in the jaws. Centre it by the chuck's face rings, then turn the chuck by hand past the tool's point: the four corners pass it within 1/32 of each other. Snug all four jaws: firm, not crushing the oak. From Op 90: the MT3 dead centre's cone in its seat in the hole's mouth on the counterbore's floor, a smear of {{fluid.centre}} on it, the quill just snug and locked."
-datum = "Ops 20-70: Z0 (carriage DRO) the faced butt end, set in Op 20. From Op 80: Z0 the counterbore's floor; stations −Z from it toward the chuck. Cross-slide DRO in inch diameter mode."
+zero = { offset = "Carriage DRO", z = "Ops 20-70: the faced butt end; from Op 80: the counterbore's floor, stations −Z from it toward the chuck" }
+datum = "Ops 20-70: Z0 set in Op 20. Cross-slide DRO in inch diameter mode."
 diagram = { file = "diagrams/face.svg", alt = "To scale: the oak square in the 4-jaw {{process.stickout_in:.2dot}} out, the sharp-nose tool facing the butt end to Z0." }
 lathe_hold = "other"
 

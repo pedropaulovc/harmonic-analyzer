@@ -286,7 +286,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "A 3 in piece sawn off the Ø{{process.bar_dia_in:.3dot}} bar with the metal-cutting saw, in the 3-jaw {{process.stickout_mm:in.2dot}} in out of the jaw fronts (rule), the rest inside the chuck."
-datum = "Z0 (carriage DRO): the bar end faced in Op 10, the pilot's front face. The tailstock quill's scale sets the bore's depths."
+zero = { offset = "Carriage DRO", z = "the bar end, the pilot's front face" }
+datum = "Z0 faced in Op 10. The tailstock quill's scale sets the bore's depths."
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 7/8 in bar in the 3-jaw; the AR tool facing the end to Z0, the pilot's front face; hatched, the face it takes off. The bore, the outside, the pilot and the slug's part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 22.225, stock_diameter_mm = 22.225, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.pilot_dia_least_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -29.21 }
@@ -407,7 +408,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a stack of the 3/4 in and the 9/16 in parallels, 1/8 thick ({{process.parallel_stack_mm:in.3f}} tall). The slug stands on its parted end on both stacks' tops, pilot up, the parting pip in the gap between them; gripped on its uncut Ø{{process.bar_dia_in:.3dot}} stub, centred along the jaws. Wipe the stub and the jaw faces dry. Tap the slug down onto both stacks while closing the vise, then close it with a full firm pull of the handle and check both stacks are pinned: neither slides under a finger. The jaw tops then stand {{process.seat_over_jaws_mm:in.3dot}} below the seat face, under the turned outside."
-datum = "Program pd-transgear-drive-collar-01-holes (`cam:pd_transgear_drive_collar`). `G54`: X0 Y0 the turned outside's axis (3D probe on the outside); Z0 the seat face. The holes lie on the X axis: dowels at X ±{{cad.dowel_a_offset_in:.4f}}. The slug disturbed before any cut: seat it again and repeat Ops 100–110. Disturbed once a hole is spotted: seat it again, ease the vise and turn the slug until the centre drill's point, jogged to X{{cad.dowel_a_offset_in:.4f}} Y0 and lowered, centres in that hole's spot or mouth; close the vise, repeat Ops 100–110 and run the file again (the dowel check in Op 140 follows the second ream)."
+zero = { offset = "`G54`", x = "the turned outside's axis (3D probe on the outside)", y = "the turned outside's axis (3D probe on the outside)", z = "the seat face" }
+datum = "Program pd-transgear-drive-collar-01-holes (`cam:pd_transgear_drive_collar`). The holes lie on the X axis: dowels at X ±{{cad.dowel_a_offset_in:.4f}}. The slug disturbed before any cut: seat it again and repeat Ops 100–110. Disturbed once a hole is spotted: seat it again, ease the vise and turn the slug until the centre drill's point, jogged to X{{cad.dowel_a_offset_in:.4f}} Y0 and lowered, centres in that hole's spot or mouth; close the vise, repeat Ops 100–110 and run the file again (the dowel check in Op 140 follows the second ream)."
 diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the slug's axis: the slug on its parted end on the fixed jaw's stack of parallels (the moving jaw's in front of the cut, not drawn), gripped on its stub, the jaw tops under the turned outside; the pilot up, the reamed bore; the #43 drill in dowel hole A at X+{{cad.dowel_a_offset_in:.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the longest body's rear face, in the stub. From above: the drill on the X axis beside the pilot, X0 Y0 the outside's axis." }
 envelope = { x_span_mm = [22.225, 6.35], y_span_mm = [22.225, 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.slug_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.slug_mm}}", -3.6322, "{{process.dowel_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_0930_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spot_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 22.225, along_jaws_mm = 22.225, part_height_mm = 24.13, parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-68.2244, -68.2244], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -475,7 +477,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the slug's uncut Ø{{process.bar_dia_in:.3dot}} stub, the collar out, its pilot's front face {{process.partoff_stickout_mm:in.2dot}} in out of the jaw fronts (rule)."
-datum = "Z0 (carriage DRO): the pilot's front face, set with the blade in Op 160."
+zero = { offset = "Carriage DRO", z = "the pilot's front face" }
+datum = "Z0 set with the blade in Op 160."
 diagram = { file = "diagrams/part-off.svg", alt = "Op 160, to scale: the slug's stub in the 3-jaw; the 1/16 P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}, its tip breaking into the reamed bore; the dowel holes' ream stops in its kerf, and only the #43 drill runs on into the stub." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 22.225, stock_diameter_mm = 22.225, stickout_mm = "{{process.partoff_stickout_mm}}", minimum_diameter_mm = "{{cad.pilot_dia_least_mm}}", support = "none" }
 

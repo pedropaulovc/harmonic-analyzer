@@ -48,6 +48,7 @@ BARE = (G_WORD, M_WORD, CONSOLE, TASK)
 # The sheet's own title prints as typed (no markup), like part and revision.
 PLAN_TEXT = ("material", "stock", "note", "standing")
 SETUP_TEXT = ("title", "holding", "datum")
+ZERO_TEXT = ("offset", "x", "y", "z")
 OPERATION_TEXT = ("instruction", "instruction_detailed", "feed", "inspection")
 
 
@@ -87,6 +88,7 @@ def plan_text(plan: dict, where: str) -> Iterator[tuple[str, str]]:
     for s, setup in enumerate(plan.get("setups", [])):
         at = f"{where}.setups[{s}]"
         yield from _fields(setup, SETUP_TEXT, at)
+        yield from _fields(setup.get("zero", {}), ZERO_TEXT, f"{at}.zero")
         checks = setup.get("inspection", [])
         for i, check in enumerate([checks] if isinstance(checks, str) else checks):
             yield f"{at}.inspection[{i}]", check
@@ -149,6 +151,7 @@ def test_bare_commands_are_caught() -> None:
         "note": "Home (`$H`) once; never $# or G10 L2.",
         "tools": [{"description": "R8 arbor, M8 x 1.25 countersunk screw"}],
         "setups": [{
+            "zero": {"offset": "G54", "z": "the plate's top (`G10 L20 P1 Z0`)"},
             "datum": "Program p-01 (cam:p). `G54`: X0 the left end.",
             "operations": [
                 {"instruction": "Console M6 T1. Spindle stopped: `G10 L20 P1 Z.0020`; its M8 screw."},
@@ -160,6 +163,7 @@ def test_bare_commands_are_caught() -> None:
         "plan.note: 'G10' outside backticks",
         "plan.note: '$#' outside backticks",
         "plan.setups[0].datum: 'cam:p' outside backticks",
+        "plan.setups[0].zero.offset: 'G54' outside backticks",
         "plan.setups[0].operations[0].instruction: 'M6' outside backticks",
         "plan.setups[0].operations[1].steps[0]: 'G0' outside backticks",
     ]

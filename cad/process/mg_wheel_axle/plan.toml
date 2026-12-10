@@ -235,7 +235,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the rod, the nut tightened with the ER-32 spanner: the tip end {{process.face_stickout_in:.2dot}} in out of the collet's nose for Ops 20–30, then pulled out to {{process.tip_pull_in:.2dot}} in (the tip {{process.end_stickout_in:.2dot}} in out plus the {{process.tip_stub_in:.2dot}} in centre stub); the rest of the blank back in the collet. The tailstock dead centre in the stub's centre hole for Ops 40–90; the tailstock backed away for Ops 100–110 and brought up again, its centre out, to square the die in Op 120."
-datum = "Z0 (carriage DRO) the tip's finished plane: set {{process.tip_stub_in:.3dot}} in back from the stub's faced end in Op 40; the dome's steps (Op 80) are read from it and the stub is parted off to it (Op 90)."
+zero = { offset = "Carriage DRO", z = "the tip's finished plane, {{process.tip_stub_in:.3dot}} in back from the stub's faced end" }
+datum = "Set in Op 40; the dome's steps (Op 80) are read from it and the stub is parted off to it (Op 90)."
 diagram = { file = "diagrams/tip.svg", alt = "The rod in the ER-32 collet, {{process.face_stickout_in:.2dot}} out of the collet's nose: the AR tool faces the end, fed in to the centre." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.tip_pull_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.end_jaw_z_mm}}", centre_z_mm = "{{process.tip_stub_mm}}" }
@@ -390,7 +391,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page), turned round: the {{process.collet_mm:d}} mm collet on the shank, the threaded end back through the collet, the back end {{process.end_stickout_in:.2dot}} in out of the collet's nose, the nut tightened with the ER-32 spanner."
-datum = "DRO Z0 the back end (the drawing's datum end), touched again with the facing tool each time the axle is chucked; the shank length is read to the shoulder face from Setup 2, the axle out of the chuck."
+zero = { offset = "DRO", z = "the back end (the drawing's datum end)" }
+datum = "Touched again with the facing tool each time the axle is chucked; the shank length is read to the shoulder face from Setup 2, the axle out of the chuck."
 diagram = { file = "diagrams/back.svg", alt = "The axle turned round in the ER-32 collet, the shank {{process.end_stickout_in:.2dot}} out of the collet's nose: the AR tool faces the back end, fed in to the centre." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 

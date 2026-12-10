@@ -242,7 +242,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the piece: {{process.face_stickout_in:.2dot}} in out of the jaw fronts for Ops 20–30; from Op 40 {{process.stickout_in:.2dot}} in out (rule), the other 1.00 in the jaws; the MT3 dead centre in the free end's centre hole for Ops 40–80, the MT3 live centre from the end of Op 80, as those ops say."
-datum = "Z0 (carriage DRO) the free end, faced in Op 20 and touched again in Op 50: the thread end. Every station is −Z from it, the drawing's from the grip end less the 5.95 overall."
+zero = { offset = "Carriage DRO", z = "the free end: the thread end" }
+datum = "Faced in Op 20 and touched again in Op 50. Every station is −Z from it, the drawing's from the grip end less the 5.95 overall."
 diagram = { file = "diagrams/face.svg", alt = "To scale: the piece in the 3-jaw {{process.face_stickout_in:.2dot}} in out, the AR tool on the free end's rim facing toward the axis; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.relief_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = -158.75, centre_z_mm = 0.0 }
@@ -392,7 +393,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø.61 grip over a strip of paper, the parted end {{process.grip_stickout_mm:in.2dot}} in out of the jaw fronts; the rest of the grip, the seat and the thread back through the chuck into the spindle bore, touching nothing."
-datum = "Z0 (carriage DRO) the parted face's rim, touched with the AR tool in Op 140."
+zero = { offset = "Carriage DRO", z = "the parted face's rim" }
+datum = "Touched with the AR tool in Op 140."
 diagram = { file = "diagrams/grip-end.svg", alt = "To scale: the arbor in the 3-jaw on its grip over a paper strip, the parted end .25 out; the AR tool facing the neck's stub off to the overall length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.grip_dia_mm}}", stock_diameter_mm = "{{cad.grip_dia_mm}}", stickout_mm = "{{process.grip_stickout_mm}}", minimum_diameter_mm = "{{cad.grip_dia_mm}}", support = "none" }
 

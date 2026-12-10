@@ -288,7 +288,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The bar pulled out: 3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts. The bar stays in the jaws from Op 50 to Op 190: the B hole, the press diameter and the shoulder share this chucking."
-datum = "Z0 (carriage DRO): the bar end faced in Op 50, the bush's rear face. The shoulder (datum A) is at Z{{cad.step_far_out_far_z_mm:in.3dot}}, the hub face {{cad.length_in:.3dot}} in."
+zero = { offset = "Carriage DRO", z = "the bar end faced in Op 50, the bush's rear face" }
+datum = "The shoulder (datum A) is at Z{{cad.step_far_out_far_z_mm:in.3dot}}, the hub face {{cad.length_in:.3dot}} in."
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 3/4 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} out, rear end out; the AR tool facing the rear face to Z0; hatched, the face it takes off. The Ø.64 section, the press diameter, the B hole and the part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "none", load_diameter_mm = "{{cad.outer_turn_min_mm}}" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
@@ -463,7 +464,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the Ø.64 in the jaws from the shoulder (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, the press diameter clear of the jaws behind it; the parted end (the hub face) out. The Ø.64, the wrap and the jaws wiped dry; the chuck closed firmly at each key socket in turn. Nothing seats the bush axially."
-datum = "Z0 (carriage DRO): the hub face as faced in Op 210, {{cad.shoulder_in:.3dot}} from the shoulder, preset in Op 200 from the shoulder's reading over the .350 gauge block through a {{process.touch_leaf_in:.3dot}} feeler leaf. The boss's step is at Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}."
+zero = { offset = "Carriage DRO", z = "the hub face as faced in Op 210, {{cad.shoulder_in:.3dot}} from the shoulder" }
+datum = "Z0 is preset in Op 200 from the shoulder's reading over the .350 gauge block through a {{process.touch_leaf_in:.3dot}} feeler leaf. The boss's step is at Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}."
 diagram = { file = "diagrams/regrip.svg", alt = "The bush turned round, its Ø.64 in the jaws over a shim wrap with nothing behind it: the parted end faced to the shoulder station and the Ø.52 boss turned back to its step." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_datum_mm}}", minimum_diameter_mm = "{{cad.step_boss_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.outer_regrip_jaw_z_datum_mm}}" }

@@ -371,7 +371,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the 3/4 in piece, end A {{process.s1_out_in:.2dot}} in out of the jaw fronts (rule), the rest of the piece in the spindle."
-datum = "Z0 (carriage DRO) end A, faced in Op 10."
+zero = { offset = "Carriage DRO", z = "end A, faced in Op 10" }
 diagram = { file = "diagrams/face-a.svg", alt = "To scale, from above: the 3/4 in piece in the 3-jaw .60 out; the AR tool at end A's rim, fed across to the centre, .02 off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s1_out_mm}}", minimum_diameter_mm = "{{process.bar_dia_mm}}", support = "none" }
 
@@ -407,7 +407,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the far end's stub, {{process.grip_in:.2dot}} in the jaws, end A out: {{process.s2_out_in:.2dot}} in from the jaw fronts (rule). The MT3 dead centre in end A's seat, a dab of {{fluid.centre}} on its point, the quill snug and locked."
-datum = "Z0 (carriage DRO) end A's rim: touched with the AR tool beside the dead centre (Op 30, and again in Op 60), and with the blade's chuck-side face in Op 50."
+zero = { offset = "Carriage DRO", z = "end A's rim" }
+datum = "Z0 touched with the AR tool beside the dead centre (Op 30, and again in Op 60), and with the blade's chuck-side face in Op 50."
 diagram = { file = "diagrams/rough.svg", alt = "To scale, from above: the piece between the 3-jaw on its stub and the dead centre in end A; the AR tool at end A's rim, fed toward the chuck, roughing the drum to Ø.702 over 6.08." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.neck_dia_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = -183.642, centre_z_mm = 0.0 }
@@ -480,7 +481,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 32 }
 holding = "The piece's stub in the head's 3-jaw, {{process.grip_in:.2dot}} in the jaws, end A out {{process.s2_out_in:.2dot}} in from the jaw faces (rule). From Op 130: the head's tailstock centre in end A's seat, snug and locked. From Op 150: behind the drum's middle, on the side away from the cutter, a V-block on its side on a 1-2-3 block, a 1/8 parallel and feeler leaves, its V on the tips, strapped to the table. The head's spindle locked for every cut."
-datum = "Program dt-alignment-pinion-01-teeth (`cam:dt_alignment_pinion`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 end A, +X away from the head (Op 100); Z0 the cutter's central plane at the drum's axis (Op 120); Y0 the cutter's tooth tip .004 short of the drum's outside, +Y into the drum (Op 140)."
+zero = { offset = "`G54`", x = "end A, +X away from the head (Op 100)", y = "the cutter's tooth tip .004 short of the drum's outside, +Y into the drum (Op 140)", z = "the cutter's central plane at the drum's axis (Op 120)" }
+datum = "Program dt-alignment-pinion-01-teeth (`cam:dt_alignment_pinion`); it loads no tool and runs on the cutter's own touch-offs."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-alignment-pinion-01-teeth, to scale. From the front: the head's 3-jaw on the stub, neck and drum, the tailstock centre in end A, the cutter edge on at the axis's height. From above: the cutter on the operator's side at its Y entry over the neck, the V-block and its step clamp behind the drum's middle, the tailstock centre at end A; the feed +X arrowed." }
 envelope = { x_span_mm = 220.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -617,7 +619,8 @@ machine = "PM-1127VF-LB lathe / 6 in 3-jaw, steady rest"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the tooth tips at end B over a strip of paper, end B {{process.s5_grip_in:.2dot}} in the jaws, snug only. The steady rest on the bed, its three jaws on the tips {{process.steady_from_end_in:.2dot}} from end A, set by feel with a film of {{fluid.finish}}. Nothing seats the drum axially: the 5/16 goes in by light hand-fed pecks, and the AR tool's touch on end A before and after it shows any slip (Op 220)."
-datum = "Depths on the tailstock quill scale from end A's face (Setup 1's). DRO Z0 (carriage) end A's face, touched with the AR tool before the drill."
+zero = { offset = "Carriage DRO", z = "end A's face" }
+datum = "Depths on the tailstock quill scale from end A's face (Setup 1's). Z0 touched with the AR tool before the drill."
 diagram = { file = "diagrams/hold-a.svg", alt = "To scale, from above, the drum drawn short: end B .50 in the 3-jaw on its tips over paper; the steady rest's jaws on the tips .75 from end A; end A's Ø.20 seat." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.tips_dia_mm}}", stock_diameter_mm = "{{cad.tips_dia_mm}}", stickout_mm = "{{process.s5_out_mm}}", minimum_diameter_mm = "{{cad.tips_dia_mm}}", support = "steady_rest" }
 
@@ -668,7 +671,8 @@ machine = "PM-1127VF-LB lathe / 6 in 3-jaw, steady rest"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the tooth tips at end A over a strip of paper, end A {{process.s5_grip_in:.2dot}} in the jaws, snug only. The steady rest on the bed, its three jaws on the tips {{process.steady_from_end_in:.2dot}} from end B, set by feel with a film of {{fluid.finish}}. Nothing seats the drum axially: the 5/16 goes in by light hand-fed pecks, and the AR tool's touch on end B after it shows any slip (Op 270)."
-datum = "Z0 (carriage DRO) end B, touched with the AR tool in Op 250; faced end B stands at Z−<L − {{process.length_aim_in:.2dot}}>. The length is read out of the chuck on the surface plate."
+zero = { offset = "Carriage DRO", z = "end B" }
+datum = "Z0 touched with the AR tool in Op 250; faced end B stands at Z−<L − {{process.length_aim_in:.2dot}}>. The length is read out of the chuck on the surface plate."
 diagram = { file = "diagrams/face-b.svg", alt = "To scale, from above: the drum in the 3-jaw on its teeth at end A over paper, the steady rest's jaws on the tips .75 from end B; the AR tool facing end B." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.tips_dia_mm}}", stock_diameter_mm = "{{cad.tips_dia_mm}}", stickout_mm = "{{process.s5_out_mm}}", minimum_diameter_mm = "{{cad.tips_dia_mm}}", support = "steady_rest" }
 

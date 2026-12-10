@@ -200,7 +200,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The Ø{{process.stock_dia_in:.3dot}} rod through the split bush, {{cad.outer_stickout_datum_mm:in.2dot}} in out of the bush's front face; the bush in the 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, the jaws closed until the rod cannot be turned by hand. The rest of the 3 in piece runs back through the bush into the spindle bore. The jaws never touch the rod."
-datum = "Z0 (carriage DRO) the rod end faced in Op 70."
+zero = { offset = "Carriage DRO", z = "the rod end" }
+datum = "Z0 faced in Op 70."
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/8 in drill rod through the split bush, the bush in the 3-jaw with its nick at jaw 1, the rod end .18 out: the AR tool faces it square." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{cad.outer_stickout_datum_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
@@ -241,7 +242,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The piece turned round in the split bush, the faced end {{process.regrip_grip_in:.2dot}} in in the bush; the sawn end {{cad.outer_stickout_far_mm:in.2dot}} in out of the bush's front face. The bush in the 3-jaw as in Setup 3, the jaws closed until the piece cannot be turned by hand. The jaws never touch the piece."
-datum = "Z0 (carriage DRO) the sawn end, the AR tool touched on it and Z zeroed again after each reseat; the length is measured across both faces."
+zero = { offset = "Carriage DRO", z = "the sawn end" }
+datum = "The AR tool touched on the sawn end and Z zeroed again after each reseat; the length is measured across both faces."
 diagram = { file = "diagrams/second-end.svg", alt = "To scale: the .58 piece turned round in the split bush, the faced end inside it, the sawn end .18 out: the AR tool faces it to the pin's length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 

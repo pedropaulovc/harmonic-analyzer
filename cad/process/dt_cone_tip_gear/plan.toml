@@ -401,7 +401,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the piece, {{process.s2_out_in:.2dot}} in out of the jaw fronts (rule), the rest in the jaws; no tailstock. Each diameter is cut from the 5/8 bar in steps toward the chuck, each step finished before the next, so the uncut bar is always between the cut and the jaws. Never a pass back over a finished step."
-datum = "Z0 (carriage DRO) the tail end faced in Op 20. The sharp-nose tool is set on that end's rim in Op 40 and stays in its holder for Ops 50–80."
+zero = { offset = "Carriage DRO", z = "the tail end faced in Op 20" }
+datum = "The sharp-nose tool is set on the tail end's rim in Op 40 and stays in its holder for Ops 50–80."
 diagram = { file = "diagrams/face.svg", alt = "To scale, from above: the 3 in piece in the 3-jaw {{process.s2_out_in:.2dot}} out, the AR tool facing its end toward the axis, {{process.face_allowance_in:.2dot}} off; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.stem_aim_mm}}", support = "none", load_diameter_mm = "{{process.bar_dia_mm}}" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{process.chuck_z_mm}}" }
@@ -520,7 +521,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table'
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 6 }
 holding = "The piece's bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (the bar's face .15 out); the tail end's centre hole on the head tailstock's centre, snug, a dab of {{fluid.centre}} on it. The leaves' outside indicated {{process.leaves_tir_in:.4dot}} TIR. The head's spindle locked for every cut."
-datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs, made with no tool length offset (`G49`, Op 110) and no setter reference (no tool here is measured). `G54`: X0 the tail-side face, +X toward the tail, touched on its outer edge (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140)."
+zero = { offset = "`G54`", x = "the tail-side face; +X toward the tail", y = "the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside; +Y into the work (Op 140)", z = "the bit's axis on the gear's axis (Op 130)" }
+datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs, made with no tool length offset (`G49`, Op 110) and no setter reference (no tool here is measured). X0 touched on the tail-side face's outer edge (Op 110)."
 diagram = { file = "diagrams/leaves.svg", alt = "dt-cone-tip-gear-01-leaves, to scale, from above: the piece between the head's 3-jaw and its tailstock centre; the fly cutter's swing (R.288) on the operator's side with its centre .20 before the bar-side face over the spigot, the Y entry and the +X feed to .06 past the tail-side face arrowed." }
 envelope = { x_span_mm = 30.0, y_span_mm = 30.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.work_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.bar_out_mm}}", shortest_tool_mm = "{{process.bar_out_mm}}" }
 vise_hold = "other"
@@ -613,7 +615,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the piece's bar end, the jaw fronts {{process.s2_out_in:.2dot}} from the tail end as in Setup 2 (the bar's face .15 out); the MT3 live centre in the tail end's centre hole, the quill snug and locked."
-datum = "Z0 (carriage DRO) the bar's face, the spigot's end: set from the blade's chuck-side face in Op 180."
+zero = { offset = "Carriage DRO", z = "the bar's face, the spigot's end" }
+datum = "Z0 set from the blade's chuck-side face in Op 180."
 diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the live centre in the tail stub; the blade's tailstock-side face at Z0, the bar's face, plunged into the bar until a Ø{{process.core_in:.3dot}} core is left; the bar end in the 3-jaw." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.stem_aim_mm}}", support = "tailstock" }
 

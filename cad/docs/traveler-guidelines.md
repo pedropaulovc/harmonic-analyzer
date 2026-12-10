@@ -238,10 +238,13 @@ still asks of every hole whether the sheet's route drills it in solid.
 
 ### Rule T6 — Work zero (`G54` / DRO) pick-up and persistence
 
-- Every machining setup states **Datum**: each axis zero (`X0`, `Y0`, `Z0`) is
-  placed on a real physical feature the builder can touch off, probe, indicate
-  or edge-find (a faced fixture top, a milled fence or stop face, a vise fixed
-  jaw, a faced bar end, a reamed bore axis — rule 10).
+- Every machining setup states its work zero in the setup's **Zero** table
+  (`zero = { offset, x, y, z }` in the plan, one row per axis), each axis zero
+  (`X0`, `Y0`, `Z0`) placed on a real physical feature the builder can touch
+  off, probe, indicate or edge-find (a faced fixture top, a milled fence or
+  stop face, a vise fixed jaw, a faced bar end, a reamed bore axis — rule 10).
+  The **Datum** prose does not repeat the table: it keeps the program, how and
+  when the zero is set or checked, and what to do when it cannot be.
 - On the CNC mill, the traveler makes clear how `Z0` ties to `M6` tool-length
   measurement on the tool setter, and when `G54` must be picked up or
   re-verified (once per vise/fixture installation, and after any fixture move,

@@ -116,7 +116,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the Ø{{process.stock_dia_in:.3dot}} piece (the rod's as-received O.D.), {{cad.outer_stickout_datum_mm:in.2dot}} in out of the collet's nose; the rest of the piece runs back through the collet into the holder's bore. The piece and the collet wiped dry; the nut tightened with the ER-32 spanner."
-datum = "Z0 (carriage DRO) the end faced in Op 20."
+zero = { offset = "Carriage DRO", z = "the end" }
+datum = "Z0 faced in Op 20."
 diagram = { file = "diagrams/bar.svg", alt = "The 1/4 in piece in the ER-32 collet with little out: one sawn end faced square." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_datum_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 

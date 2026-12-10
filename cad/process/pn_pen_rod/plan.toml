@@ -258,7 +258,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "6 in 4-jaw, each jaw on a flat over a soft packing strip (This job: Packing; the 4-jaw cannot close on the bare square), the top end {{process.top_stickout_in:.2dot}} in out of the jaw fronts, the rest of the blank back through the spindle bore. Indicate two adjacent flats next to the jaws with the dial test indicator, turning the chuck by hand, and adjust opposite jaws until each pair reads within {{process.indicate_tir_in:.3dot}} TIR."
-datum = "Z0 (carriage DRO) the top face, faced in Op 30. The tailstock quill's scale for the drill's depth, zeroed in Op 50."
+zero = { offset = "Carriage DRO", z = "the top face, faced in Op 30" }
+datum = "The tailstock quill's scale for the drill's depth, zeroed in Op 50."
 diagram = { file = "diagrams/top.svg", alt = "The square in the 4-jaw on its flats over four packing strips, the top end .50 in out: the AR tool faces it to Z0, the top face. Drawn to scale but for the chuck and the tool." }
 lathe_hold = "other"
 turning_support = { kind = "chuck_only", chuck_z_mm = -12.7 }
@@ -354,7 +355,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: the 4-jaw on the flats over the same packing strips, the sawn pivot end {{process.pivot_stickout_in:.2dot}} + (L − {{process.overall_in:.2dot}}) in out of the jaw fronts (L from Op 100), set with the calipers' depth rod, the beam's end on the jaw fronts, so the faced end stands {{process.pivot_stickout_in:.2dot}} out; the tapped end back through the spindle bore; indicated again as Setup 2 to {{process.indicate_tir_in:.3dot}} TIR."
-datum = "Z0 (carriage DRO) the pivot end's finished plane, {{process.overall_in:.3dot}} from the top face: the DRO preset from L (Op 100) in Op 130, the blade touched on it again in Op 170. The shoulder at Z−{{process.pivot_len_in:.3dot}}."
+zero = { offset = "Carriage DRO", z = "the pivot end's finished plane, {{process.overall_in:.3dot}} from the top face" }
+datum = "The DRO is preset from L (Op 100) in Op 130, the blade touched on it again in Op 170. The shoulder at Z−{{process.pivot_len_in:.3dot}}."
 diagram = { file = "diagrams/pivot.svg", alt = "The square turned round in the 4-jaw, the pivot end {{process.pivot_stickout_in:.2dot}} in out: the AR tool faces it to Z0, the sawn excess hatched. Drawn to scale but for the chuck and the tool." }
 lathe_hold = "other"
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{process.jaw_front_z_mm}}" }

@@ -360,7 +360,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the slice's Ø{{process.bar_dia_in:.3dot}} outside, {{process.s2_out_mm:in.2dot}} in out of the jaw fronts (rule), pressed back square against the jaws' step; either sawn face out: it becomes the back."
-datum = "Z0 (carriage DRO): the hub's back face, faced in Op 30; each tool is touched on it. The cross-slide DRO reads diameter: set on a measured diameter."
+zero = { offset = "Carriage DRO", z = "the hub's back face" }
+datum = "Z0 faced in Op 30; each tool is touched on it. The cross-slide DRO reads diameter: set on a measured diameter."
 diagram = { file = "diagrams/lathe-back.svg", alt = "To scale, a section on the axis: the slice {{process.s2_out_mm:in.2dot}} out of the 3-jaw, the AR turning the rim Ø{{cad.rim_dia_in:.2dot}} from the faced back, Z0, to Z-{{process.s2_turn_in:.4dot}}; hatched, the face and the ring it takes off; dashed, the wheel inside the slice." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 101.6, stock_diameter_mm = 101.6, stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{cad.rim_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -13.97 }
@@ -504,7 +505,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "6 in 4-jaw, each jaw on the rim's O.D. over a soft strip (This job: Soft strips), the back toward the chuck, the rim's front face {{process.rim_proud_in:.2dot}} proud of the jaw fronts, nothing behind the wheel. Jaws snug, indicated (Op 140), then tightened in turn."
-datum = "Z0 (carriage DRO): the spigot's face, {{cad.rim_front_face_z_from_min_in:.4dot}} in front of the rim's front face (Op 160). Op 150 runs to a provisional Z0 in the blade's gap before it."
+zero = { offset = "Carriage DRO", z = "the spigot's face, {{cad.rim_front_face_z_from_min_in:.4dot}} in front of the rim's front face (Op 160)" }
+datum = "Op 150 runs to a provisional Z0 in the blade's gap before it."
 diagram = { file = "diagrams/lathe-front.svg", alt = "To scale, a section on the axis: the wheel in the 4-jaw on its rim over the soft strips, the rim's front face proud of the jaws; the lever indicator's point in the gap on the rim's front face; the raw front, the waste ring still on it, toward the tailstock." }
 lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{cad.rim_dia_mm}}", stock_diameter_mm = 101.6, stickout_mm = "{{process.s3_out_mm}}", minimum_diameter_mm = "{{cad.spigot_dia_least_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -14.05 }
@@ -649,7 +651,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the vise bed, one against each jaw; the spoil plate on them, its 6 in along the jaws, centred, gripped across its 5 in. The wheel back down on the plate, about central, bonded by its rim's back face: blue tape in a ring on the plate, blue tape all round the rim's back face, thick CA between, {{process.tape_stack_mm:in.3dot}} in all. The hub's back face, .0035 proud of the rim's, is taped too and stands about {{process.hub_gap_mm:in.3dot}} off the bare plate: a spot of thick CA fills that and carries the hub. The spokes stand {{cad.spokes_station_in:.2dot}} over the rim's back face."
-datum = "Programs mg-magnifying-wheel-01-windows (T1–T4) and mg-magnifying-wheel-03-clock-point (T1) (`cam:mg_magnifying_wheel`). `G54`: X0 Y0 the spigot's axis (3D probe, Ops 250–260), +Y toward the fixed jaw; Z0 the spigot's face (Op 270). The wheel's clock on the plate is free: the file places the boss-face wire tie hole (on +Y, toward the fixed jaw), the spokes and the dot together."
+zero = { offset = "`G54`", x = "the spigot's axis (3D probe, Ops 250–260)", y = "the spigot's axis (3D probe, Ops 250–260), +Y toward the fixed jaw", z = "the spigot's face (Op 270)" }
+datum = "Programs mg-magnifying-wheel-01-windows (T1–T4) and mg-magnifying-wheel-03-clock-point (T1) (`cam:mg_magnifying_wheel`). The wheel's clock on the plate is free: the file places the boss-face wire tie hole (on +Y, toward the fixed jaw), the spokes and the dot together."
 diagram = { file = "diagrams/mill-flat.svg", alt = "To scale, a section across the jaws through the wheel's axis: the spoil plate on the parallels in the vise, the wheel back down on it, taped under the rim, a pad of CA under the hub; the #50 drill in the drill chuck counter-drilling the boss-face wire tie hole beside the spigot, on the fixed jaw's side." }
 envelope = { x_span_mm = ["{{process.rim_dia_max_mm}}", 4.7625], y_span_mm = ["{{process.rim_dia_max_mm}}", 4.7625], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.plate_parallel_mm}}", "{{process.plate_thickness_mm}}", "{{process.tape_stack_mm}}", "{{process.spigot_face_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.plate_parallel_mm}}", "{{process.plate_thickness_mm}}", "{{process.tape_stack_mm}}", "{{process.spigot_face_length_min_mm}}", "{{process.drill_60_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_50_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 127.0, along_jaws_mm = 152.4, part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.plate_parallel_mm}}", overhang_mm = [-3.1369, -3.1369], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -802,7 +805,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The wheel on edge on the vise bed, the spigot toward you, the dot uppermost by eye. Four 1-2-3 blocks stood 3 in tall on the bed, their 1 in across the jaws: one between each jaw and the rim each side of the hub, each about {{process.block_from_axis_in:.1dot}} from the wheel's axis, touching neither hub, boss nor spigot. The jaws close on the blocks and the blocks on the rim's two faces, up to {{process.support_below_top_in:.2dot}} below the rim's top."
-datum = "Program mg-magnifying-wheel-04-tie-2 (`cam:mg_magnifying_wheel`). `G54`: X0 the wheel's axis (3D probe on the rim, Op 360), Y0 the rim's mid-width (Op 370), Z0 the rim's top (Op 350); +Y toward the fixed jaw. The drill meets the groove's bottom at Z-{{process.groove_depth_mm:in.4dot}}."
+zero = { offset = "`G54`", x = "the wheel's axis (3D probe on the rim, Op 360)", y = "the rim's mid-width (Op 370); +Y toward the fixed jaw", z = "the rim's top (Op 350)" }
+datum = "Program mg-magnifying-wheel-04-tie-2 (`cam:mg_magnifying_wheel`). The drill meets the groove's bottom at Z-{{process.groove_depth_mm:in.4dot}}."
 diagram = { file = "diagrams/mill-edge.svg", alt = "To scale. From the front, the moving jaw and the two front blocks left out: the wheel on edge on the vise bed, the fixed jaw and the two back 1-2-3 blocks behind it, one each side of the hub, the #60 drill over the rim's top at X0, the dot behind its point. Section across the jaws: jaw, block, rim, block, jaw; the drill in the groove's bottom." }
 envelope = { x_span_mm = ["{{process.rim_dia_max_mm}}", 6.35], y_span_mm = ["{{process.spigot_face_length_max_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.rim_dia_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.rim_dia_min_mm}}", "{{process.tie2_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_60_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.tie2_out_min_mm}}"] }
 # Gripped through the four blocks (comment above): declared, not modelled.
