@@ -269,6 +269,14 @@ resolution_mm = 0.005
 range_mm = [0.0, 84.582]
 resolution_mm = 0.005
 
+# PM-1127VF-LB tailstock quill scale read as a depth gauge (owner, Pedro,
+# 2026-12-09, #4300: "quill 4in 0.001 resolution"; ownership and citation in
+# cad/config/shop-equipment/gauges.toml, same key). 4 in = 101.6 mm travel,
+# .001 in = 0.0254 mm resolution.
+[gauges.lathe-tailstock-quill]
+range_mm = [0.0, 101.6]
+resolution_mm = 0.0254
+
 # The owned Mitutoyo 81-piece inch gauge block set (cad/config/shop-equipment/
 # gauges.gauge-blocks-mitutoyo), read as go/no-go blocks across a slot. Range:
 # the 81-piece inch set's smallest and largest blocks, .050 and 4.000 in
@@ -511,13 +519,16 @@ body_length_mm = 394.7
 # inventory: body Ø158 x 72, #1413 placeholders). Grip range: least grip
 # measured by the owner 2026-11-24, verbatim "3 jaw min 0.1750" (4.445 mm);
 # the 140 mm top is still the prechips v0.10 example shop's (not measured;
-# the owner facts to measure are #3754). Work under 4.445 mm is never
-# gripped in it: the plan makes a brass split bush the jaws grip and holds
-# the work in that (pd_transgear_pin, #3494; dt_crank_pinion_pin, #3498;
-# dt_pinion_cam_pin, #3499).
+# the owner facts to measure are #3754). Through-bore: 1.55 in (39.37 mm),
+# measured by the owner 2026-12-09 (#4300; citation in fixtures.toml); the
+# lathe's 1.5 in (38.1 mm) spindle bore behind it still limits bar through
+# the headstock. Work under 4.445 mm is never gripped in it: the plan makes a
+# brass split bush the jaws grip and holds the work in that (pd_transgear_pin,
+# #3494; dt_crank_pinion_pin, #3498; dt_pinion_cam_pin, #3499).
 [workholding.chuck-3jaw-6]
 kind = "chuck"
 grip_range_mm = [4.445, 140.0]
+through_bore_mm = 39.37
 body_diameter_mm = 158.0
 body_length_mm = 72.0
 

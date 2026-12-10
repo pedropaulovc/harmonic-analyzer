@@ -212,7 +212,7 @@ cut_diameter_mm = "{{cad.tap_drill_dia_mm}}"
 hole_depth_mm = "{{cad.tap_drill_depth_mm}}"
 peck = { step_mm = "{{cad.tap_drill_dia_mm}}", retract = "full" }
 inspection = "Drill depth {{cad.tap_drill_depth_min_in:.2dot}}–{{cad.tap_drill_depth_max_in:.2dot}} to full diameter: quill scale .56–.57 from the lips touching the spot's rim."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "lathe-tailstock-quill", band_mm = [14.224, 14.478] }]
 
 [[setups.operations]]
 cut_kind = "other"
