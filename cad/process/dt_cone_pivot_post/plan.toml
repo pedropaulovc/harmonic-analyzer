@@ -348,6 +348,7 @@ ref = "drill-27-64"
 id = "reamer-4385"
 name = ".4385 reamer, 7/16 over"
 ref = "reamer-4385"
+reach_mm = "{{process.reamer_4385_projection_mm}}"
 
 [[tools]]
 id = "drill-m-taper-length"
@@ -1153,7 +1154,7 @@ fluid = "ream"
 speed_kind = "spindle"
 tool = "reamer-4385"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.crank_bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.crank_bore_dia_band_mm}}", depth_mm = "{{cad.crank_boss_faces_length_mm}}" }
 instruction = "Same file, `M6 T5`, the .4385 reamer in the drill chuck (at most {{process.reamer_4385_projection_mm:in.2f}} out): through, fed in and back out running, its full diameter past the sleeve's lower end (set 430). The bore is the reamer's size (no band to gauge: the journals of MHA-DT-11 are turned to it)."
 diagram = { file = "diagrams/dh-crank-ream.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the .4385 reamer through the sleeve, its tip {{process.ream_past_mm:in.2dot}} past the finished N face below; its end chamfer drawn schematic." }
 settings = "dt-post-ream-4385-gray-iron"
@@ -1304,7 +1305,7 @@ fluid = "ream"
 speed_kind = "spindle"
 tool = "reamer-4385"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.journal_bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.journal_bore_dia_band_mm}}", depth_mm = "{{cad.cone_boss_north_face_length_mm}}" }
 instruction = "Same file, `M6 T5`: the .4385 reamer through, fed in and back out running (set 430). The bore is the reamer's size (MHA-DT-04's journals are turned to it)."
 diagram = { file = "diagrams/dh-journal-ream.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the .4385 reamer through both pads, its tip {{process.ream_past_mm:in.2dot}} past the lower pad's face; its end chamfer drawn schematic." }
 settings = "dt-post-ream-4385-gray-iron"
@@ -1394,7 +1395,7 @@ fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-m-taper-length"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.mount_east_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.mount_east_dia_band_mm}}", depth_mm = "{{process.m_top_depth_mm}}" }
 instruction = "Same file, `M6 T6`, the taper-length M drill in the drill chuck (at most {{process.m_drill_projection_mm:in.2f}} out): each hole's full diameter {{process.m_top_depth_in:.2dot}} below its counterbore floor (Z-2.0400, the point .09 deeper) in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set 1030). Setup 17 meets them from the foot."
 diagram = { file = "diagrams/vise-top-drill.svg", alt = "From the side, 2.2 px/mm, as this setup's picture: the M drill in the second hole, its full diameter {{process.m_top_depth_in:.2dot}} below the counterbore floor; the first hole drilled (hidden)." }
 settings = "dt-post-drill-m-gray-iron"
@@ -1454,7 +1455,7 @@ fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-m-taper-length"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.mount_east_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.mount_east_dia_band_mm}}", depth_mm = "{{process.m_foot_depth_mm}}" }
 instruction = "Same file, `M6 T6` (at most {{process.m_drill_projection_mm:in.2f}} out of the chuck): each hole's full diameter {{process.m_foot_depth_in:.2dot}} up from the foot face (Z-1.7900, the point .09 deeper) in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set 1030); its full diameter runs .10 into the hole from the top. Then, before unclamping, each hole with pin gauges from the foot."
 inspection = "The {{cad.mount_east_dia_min_in:.3dot}} pin, held by its end, slides in from the foot to 1.85 deep (past the meeting zone, 1.69 to 1.79 from the foot face) with no step felt; the {{cad.mount_east_dia_max_in:.3dot}} pin does not enter."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.mount_east_dia_band_mm}}" }]

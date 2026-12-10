@@ -26,6 +26,7 @@ short = "wrench"
 [tools.drill-36]  # Drills #36
 description = "#36 (.1065 in) drill, 115-piece index"
 diameter_mm = 2.7051
+flute_length_mm = 36.5125  # ASME B94.11M jobber, 1-7/16 in (owner 2026-12-09: LMS 6955)
 [tools.tap-10-24-bottoming]  # Tap coverage #10-24 UNC
 description = "#10-24 UNC bottoming hand tap (OSG 1025000)"
 short = "#10-24 bottoming tap"
@@ -242,9 +243,11 @@ fluid = "form"
 [tools.drill-35]  # Drills #35
 description = "#35 (.1100 in) drill, 115-piece index"
 diameter_mm = 2.794
+flute_length_mm = 38.1  # ASME B94.11M jobber, 1-1/2 in
 [tools.drill-24]  # Drills #24
 description = "#24 (.1520 in) drill, 115-piece index"
 diameter_mm = 3.8608
+flute_length_mm = 50.8  # ASME B94.11M jobber, 2 in
 
 # The knife inserts' bar, a second piece of the owned TL-03 washer bar
 # (the 4.000 in piece on hand cannot give the washer and both inserts).

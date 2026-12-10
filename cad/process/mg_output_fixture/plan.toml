@@ -377,7 +377,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.rod_bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.rod_bore_dia_band_mm}}", depth_mm = "{{cad.hex_ac_mm}}" }
 instruction = "Same file, `M6 T2`: F drill through both corners in one feed, its full diameter {{process.cross_drill_past_mm:in.3dot}} past the lower corner, into the air left of the parallels; set 2400. At least 1.10 out of its chuck: it reaches .94 below the jaw tops."
 settings = "fixture-drill-f-c360"
 hole_depth_mm = "{{cad.hex_ac_mm}}"

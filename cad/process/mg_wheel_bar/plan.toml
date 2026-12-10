@@ -442,7 +442,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-3-16"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.axle_bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.axle_bore_dia_band_mm}}", depth_mm = "{{cad.back_face_depth_mm}}" }
 instruction = "Same file, `M6 T3`: 3/16 drill through the axle bore, its full diameter {{process.drill_past_mm:in.3dot}} past F, beside the parallels, no peck; set 1292."
 fluid = "drill"
 diagram = { file = "diagrams/left-drill-3-16.svg", alt = "Section at the axle bore from the right end: the 3/16 drill, to scale, through the bar, its full diameter .039 past F into the air beside the parallels at the moving jaw. From above: the drill in the axle bore." }
@@ -555,7 +555,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}", depth_mm = "{{cad.back_face_depth_mm}}" }
 instruction = "Same file, `M6 T5`: #9 drill through both clamp holes, its full diameter {{process.drill_past_mm:in.3dot}} past F, beside the parallels, no peck; set 1150."
 fluid = "drill"
 diagram = { file = "diagrams/right-drill.svg", alt = "Section at clamp hole 1 from the right end: the #9 drill, to scale, through the bar, its full diameter .039 past F into the air beside the parallels. From above: the drill in clamp hole 1; hole 2 the same." }

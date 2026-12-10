@@ -735,7 +735,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "hub-reamer"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.hub_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.hub_dia_band_mm}}", depth_mm = "{{cad.thickness_mm}}" }
 instruction = "Same file, `M6 T5`: ream through, .4000 reamer in the drill chuck; set 400. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Then unclamp the blank and lift it out."
 diagram = { file = "diagrams/hub-ream.svg", alt = "Section across the jaws at the hub hole: the .4000 reamer, to scale, through the blank into the plate's counterbore, its end stopped above the counterbore's floor." }
 rpm = 400

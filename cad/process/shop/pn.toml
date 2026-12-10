@@ -165,3 +165,4 @@ description = "Pen V-block MHA-PN-05 (its own traveler)"
 [tools.drill-1-8]  # Drills 1/8
 description = "1/8 (.1250 in) drill, 115-piece index"
 diameter_mm = 3.175
+flute_length_mm = 41.275  # ASME B94.11M jobber, 1-5/8 in (owner 2026-12-09: LMS 6955)

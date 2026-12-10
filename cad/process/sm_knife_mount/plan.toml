@@ -823,7 +823,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "reamer-4990"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.knife_bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.knife_bore_dia_band_mm}}", depth_mm = "{{cad.back_face_depth_mm}}" }
 instruction = "Same file, `M6 T6`: ream the bore through, the .4990 reamer in the 7/16 collet {{process.reamer_projection_mm:in.2f}} in out; set 190; flood the reamer with {{fluid.ream}}. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Leave the block clamped for the check."
 fluid = "ream"
 diagram = { file = "diagrams/bore-ream.svg", alt = "Across the jaws and in plan: the .4990 reamer, to scale, through the bore, its tip .079 past K between the parallels, fed in and back out." }

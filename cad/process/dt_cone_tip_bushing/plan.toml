@@ -239,7 +239,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{cad.run_mm}}" }
 instruction = "Ream .0615 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{cad.run_in:.2dot}} (past the parting line), then withdraw."
 diagram = { file = "diagrams/bar-ream.svg", alt = "The bar in the 3-jaw: the .0615 reamer from the tailstock at the end of its cut, through the bushing and past the parting line." }
 inspection = "The bore: not gauged; the .0615 reamer holds its size. MHA-DT-37's pivot, made to its own printed band, is tried in it at assembly before the Loctite 638 bond."

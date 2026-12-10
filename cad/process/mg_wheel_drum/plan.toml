@@ -193,7 +193,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-1-2"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{cad.run_mm}}" }
 instruction = "Open the hole with the 1/2 drill: lips on the pilot's edge, zero the quill scale, drill until it reads {{cad.run_in:.2dot}}, blind into the bar past the parting line (the DRILLED HOLES row, Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}; MHA-MG-05's spigot is turned to this bore)."
 settings = "lathe-drill-1-2-c360"
 cut_diameter_mm = 12.7

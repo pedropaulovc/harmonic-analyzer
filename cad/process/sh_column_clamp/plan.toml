@@ -808,7 +808,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.ear_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.ear_dia_band_mm}}", depth_mm = "{{cad.depth_mm}}" }
 instruction = "Same file, `M6 T3`: #9 drill through both ear holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the parallels; set 1200."
 diagram = { file = "diagrams/drill.svg", alt = "The front as in the setup picture: the #9 drill through the near ear hole, its point past the mating face between the parallels; the work stop's rod against its RIGHT end (N)." }
 rpm = 1200

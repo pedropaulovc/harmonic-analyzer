@@ -1072,7 +1072,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-3"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.adjuster_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.adjuster_dia_band_mm}}", depth_mm = "{{process.depth_target_mm}}" }
 instruction = "Same file, `M6 T5` (#3 drill; set 1200): drill the adjuster through, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past S, between the parallels."
 fluid = "drill"
 rpm = 1200
